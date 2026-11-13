@@ -35,7 +35,7 @@ namespace Community.Zabbix;
 ///         "ServerActive": "zbx-server-01;zbx-server-02:10052",
 ///         "MaxItems": 10000,
 ///         "Send": { "BatchSize": 250, "FlushInterval": "00:00:05" },
-///         "Connection": { "Tls": { "Mode": "PreSharedKey", "PskIdentity": "edge", "Psk": "..." } },
+///         "Connection": { "Tls": { "Mode": "Psk", "PskIdentity": "edge", "Psk": "..." } },
 ///         "Trapper": { "Port": 10051, "AllowedPeers": [ "10.0.0.0/8" ] }
 ///       }
 ///     },

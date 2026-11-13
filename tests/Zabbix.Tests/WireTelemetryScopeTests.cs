@@ -46,7 +46,7 @@ public sealed class WireTelemetryScopeTests
         ActivitySource.AddActivityListener(listener);
         using var telemetry = new ZabbixWireTelemetry(null);
 
-        ZabbixOperation operation = telemetry.StartExchange(notify: false, ZabbixTlsMode.PreSharedKey, """{"request":"proxy config"}"""u8);
+        ZabbixOperation operation = telemetry.StartExchange(notify: false, ZabbixTlsConnectMode.Psk, """{"request":"proxy config"}"""u8);
         telemetry.Finish(operation);
 
         Assert.Contains(sampled, tags => tags.GetValueOrDefault("rpc.method") is "proxy config" && tags.GetValueOrDefault("zabbix.tls.mode") is "psk"

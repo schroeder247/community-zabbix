@@ -96,7 +96,7 @@ public sealed class OptionsGraphTests
     /// <summary>The known secret-bearing members stay classified: a locked list, not just the pattern above.</summary>
     [Theory]
     [InlineData(typeof(ZabbixClientOptions), nameof(ZabbixClientOptions.ApiToken))]
-    [InlineData(typeof(ZabbixListenerOptions), nameof(ZabbixListenerOptions.PreSharedKeys))]
+    [InlineData(typeof(ZabbixListenerOptions), nameof(ZabbixListenerOptions.AllowedPsks))]
     public void A_known_secret_member_is_classified(Type section, string property)
         => Assert.True(section.GetProperty(property)!.IsDefined(typeof(ZabbixSecretAttribute), inherit: true), $"{section.Name}.{property} lost its [ZabbixSecret] classification");
 }

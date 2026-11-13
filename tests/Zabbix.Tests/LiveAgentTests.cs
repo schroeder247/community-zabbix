@@ -118,7 +118,7 @@ public sealed class LiveAgentTests
                 o.RefreshInterval = TimeSpan.FromSeconds(2);
                 o.HeartbeatInterval = TimeSpan.Zero;
                 o.Send.FlushInterval = TimeSpan.FromSeconds(1);
-                o.Connection.Tls = new ZabbixTlsOptions { Mode = ZabbixTlsMode.PreSharedKey, PskIdentity = identity, Psk = psk };
+                o.Connection.Tls = new ZabbixTlsOptions { Mode = ZabbixTlsConnectMode.Psk, PskIdentity = identity, Psk = psk };
             }));
         try
         {

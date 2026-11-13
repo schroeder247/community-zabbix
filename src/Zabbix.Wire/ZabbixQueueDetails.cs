@@ -4,10 +4,23 @@
 namespace Community.Zabbix;
 
 /// <summary>The queue in detail: the most overdue items first, and how many are overdue in all.</summary>
-/// <param name="Items">Up to the limit asked for, most overdue first.</param>
-/// <param name="Total">How many items are overdue.</param>
-public sealed record ZabbixQueueDetails(IReadOnlyList<ZabbixQueuedItem> Items, long Total)
+public sealed record ZabbixQueueDetails
 {
+    /// <summary>Initializes the queue's details.</summary>
+    /// <param name="items">Up to the limit asked for, most overdue first.</param>
+    /// <param name="total">How many items are overdue.</param>
+    public ZabbixQueueDetails(IReadOnlyList<ZabbixQueuedItem> items, long total)
+    {
+        Items = items;
+        Total = total;
+    }
+
+    /// <summary>Gets the overdue items, up to the limit asked for, most overdue first.</summary>
+    public IReadOnlyList<ZabbixQueuedItem> Items { get; init; }
+
+    /// <summary>Gets how many items are overdue.</summary>
+    public long Total { get; init; }
+
     /// <summary>Whether <paramref name="other"/> lists the same items in the same order, and the same total.</summary>
     /// <param name="other">The other queue.</param>
     /// <returns><see langword="true"/> when the totals and every item are equal; otherwise <see langword="false"/>.</returns>

@@ -9,24 +9,46 @@ namespace Community.Zabbix;
 /// planes (what a history read yields, what a watcher yields, what an item on an agent produces, what a proxy stores,
 /// what the sender frames), converted to another schema only at the edge that needs it.
 /// </summary>
-/// <param name="HostName">The monitored host's technical name — the sender wire's <c>host</c>.</param>
-/// <param name="Key">The item key.</param>
-/// <param name="Value">The value in its canonical text form; the wire carries every value as text. When
-/// <see cref="IsSupported"/> is <see langword="false"/>, the reason the item is not supported.</param>
-/// <param name="Time">When the value was observed.</param>
-public sealed record ZabbixValue(string HostName, ZabbixItemKey Key, string Value, DateTimeOffset Time)
+public sealed record ZabbixValue
 {
-    /// <summary>When the value was observed, to 100 ns: the wire's <c>clock</c> and <c>ns</c>.</summary>
+    /// <summary>A sample.</summary>
+    /// <param name="hostName">The monitored host's technical name: the sender wire's <c>host</c>.</param>
+    /// <param name="key">The item key.</param>
+    /// <param name="value">The value in its canonical text form, or why the item is not supported.</param>
+    /// <param name="time">When the value was observed.</param>
+    public ZabbixValue(string hostName, ZabbixItemKey key, string value, DateTimeOffset time)
+    {
+        HostName = hostName;
+        Key = key;
+        Value = value;
+        Time = time;
+    }
+
+    internal ZabbixValue(string hostName, ZabbixItemKey key, string value, ZabbixClock clock)
+    {
+        HostName = hostName;
+        Key = key;
+        Value = value;
+        Clock = clock;
+    }
+
+    /// <summary>Gets the monitored host's technical name: the sender wire's <c>host</c>.</summary>
+    public string HostName { get; init; }
+
+    /// <summary>Gets the item key.</summary>
+    public ZabbixItemKey Key { get; init; }
+
+    /// <summary>
+    /// Gets the value in its canonical text form: the wire carries every value as text. When <see cref="IsSupported"/> is
+    /// <see langword="false"/>, it's the reason the item is not supported.
+    /// </summary>
+    public string Value { get; init; }
+
+    /// <summary>Gets when the value was observed, to 100 ns: the wire's <c>clock</c> and <c>ns</c>.</summary>
     public DateTimeOffset Time { get => Clock.ToDateTimeOffset(); init => Clock = ZabbixClock.FromDateTimeOffset(value); }
 
     // The exact instant, to the nanosecond, for the SDK's own paths: history's key is (itemid, clock, ns).
-    internal ZabbixClock Clock { get; init; } = ZabbixClock.FromDateTimeOffset(Time);
-
-    internal ZabbixValue(string hostName, ZabbixItemKey key, string value, ZabbixClock clock)
-        : this(hostName, key, value, default(DateTimeOffset))
-    {
-        Clock = clock;
-    }
+    internal ZabbixClock Clock { get; init; }
 
     internal ZabbixValue(string hostName, string key, string value, ZabbixClock clock)
         : this(hostName, ZabbixItemKey.Parse(key), value, clock)
@@ -90,7 +112,7 @@ public sealed record ZabbixValue(string HostName, ZabbixItemKey Key, string Valu
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="value"/> is NaN or infinite.</exception>
     public static ZabbixValue From<T>(string hostName, ZabbixItemKey<T> key, T value, DateTimeOffset time)
         where T : ISpanParsable<T>
-        => new(hostName, key.Key, key.Format(value), time);
+        => new(hostName, key.Key, key.FormatValue(value), time);
 
     /// <summary>Reads this value as a <typeparamref name="T"/>.</summary>
     /// <typeparam name="T">The type the item holds.</typeparam>

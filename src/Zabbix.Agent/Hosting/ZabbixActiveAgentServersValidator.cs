@@ -11,7 +11,7 @@ internal sealed class ZabbixActiveAgentServersValidator : IValidateOptions<Zabbi
     public ValidateOptionsResult Validate(string? name, ZabbixActiveAgentOptions options)
     {
         ArgumentNullException.ThrowIfNull(options);
-        if (options.Overflow == BoundedChannelFullMode.Wait) return ValidateOptionsResult.Fail("Overflow cannot be Wait for an active agent: its checks are on a schedule; use DropOldest or DropWrite");
+        if (options.FullMode == BoundedChannelFullMode.Wait) return ValidateOptionsResult.Fail("FullMode cannot be Wait for an active agent: its checks are on a schedule; use DropOldest or DropWrite");
         // The server takes heartbeat_freq as 1..3600 whole seconds and drops anything else (trapper.c 8.0:1136,
         // ZBX_AGENT_HEARTBEAT_FREQUENCY_MAX); zero turns the heartbeat off here, as HeartbeatFrequency=0 does upstream.
         TimeSpan heartbeat = options.HeartbeatInterval;

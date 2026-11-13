@@ -38,7 +38,7 @@ public sealed class AdversarialPskThreadTests
         var time = new FakeTimeProvider();
         var options = new ZabbixListenerOptions { Address = "127.0.0.1", Port = 0, Timeout = TimeSpan.FromSeconds(5), TlsAccept = ZabbixTlsAcceptModes.Psk, MaxConnectionsPerPeer = 1024 };
         options.AllowedPeers.Add("127.0.0.1");
-        options.PreSharedKeys["edge-01"] = Key;
+        options.AllowedPsks["edge-01"] = Key;
         var listener = new ZabbixListener(options, static (request, _) => ValueTask.FromResult(request.Payload), ListenerTests.Transport(), loggers: null, time, meters: null);
         await listener.StartingAsync(TestContext.Current.CancellationToken);
         await listener.StartAsync(TestContext.Current.CancellationToken);
@@ -101,7 +101,7 @@ public sealed class AdversarialPskThreadTests
         }, TestContext.Current.CancellationToken);
         var time = new FakeTimeProvider();
         var node = new ZabbixServerNode("127.0.0.1", ((IPEndPoint)server.LocalEndpoint).Port);
-        var words = new ZabbixConnectionOptions { Timeout = TimeSpan.FromSeconds(5), Tls = new ZabbixTlsOptions { Mode = ZabbixTlsMode.PreSharedKey, PskIdentity = "edge-01", Psk = Key } };
+        var words = new ZabbixConnectionOptions { Timeout = TimeSpan.FromSeconds(5), Tls = new ZabbixTlsOptions { Mode = ZabbixTlsConnectMode.Psk, PskIdentity = "edge-01", Psk = Key } };
         int threadsBefore = ThreadPool.ThreadCount;
         List<Task<Exception?>> exchanges = [.. Enumerable.Range(0, Peers).Select(_ => Record.ExceptionAsync(async () => await ZabbixFrames.Connect(node, words, time)("x"u8.ToArray(), TestContext.Current.CancellationToken)).AsTask())];
         using (var failsafe = new CancellationTokenSource(Failsafe, TimeProvider.System))

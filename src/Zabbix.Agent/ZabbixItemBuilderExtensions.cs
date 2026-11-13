@@ -83,7 +83,7 @@ public static class ZabbixItemBuilderExtensions
             return builder.AddServiceSet(key, provider =>
             {
                 ZabbixServiceDelegates.Require<TService>(provider, key.Key.Name);
-                return (asked, _) => ValueTask.FromResult(ZabbixAgentAnswer.Supported(asked, key.Format(ZabbixServiceDelegates.Read(provider, answer))));
+                return (asked, _) => ValueTask.FromResult(ZabbixAgentAnswer.Supported(asked, key.FormatValue(ZabbixServiceDelegates.Read(provider, answer))));
             });
         }
 
@@ -105,7 +105,7 @@ public static class ZabbixItemBuilderExtensions
             {
                 ZabbixServiceDelegates.Require<TService>(provider, key.Key.Name);
                 return async (asked, cancellationToken) =>
-                    ZabbixAgentAnswer.Supported(asked, key.Format(await ZabbixServiceDelegates.ReadAsync(provider, answer, cancellationToken).ConfigureAwait(false)));
+                    ZabbixAgentAnswer.Supported(asked, key.FormatValue(await ZabbixServiceDelegates.ReadAsync(provider, answer, cancellationToken).ConfigureAwait(false)));
             });
         }
 

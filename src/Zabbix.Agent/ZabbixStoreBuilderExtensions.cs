@@ -12,7 +12,7 @@ namespace Community.Zabbix;
 /// </summary>
 /// <remarks>
 /// A push agent builds a store for each destination, and a proxy one for its history. The store's policy is the
-/// component's: its <c>MaxItems</c> and <c>Overflow</c>, and a proxy's offline buffer and admission rule.
+/// component's: its <c>MaxItems</c> and <c>FullMode</c>, and a proxy's offline buffer and admission rule.
 /// </remarks>
 [SuppressMessage("Design", "CA1034:Nested types should not be visible",
     Justification = "The extension block is C# 14 syntax for extension members; the type the compiler emits for it is not one a caller names.")]

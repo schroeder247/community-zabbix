@@ -77,14 +77,14 @@ builder.AddTrapper(10051, o =>
 {
     o.AllowedPeers.Add("10.0.0.0/8");
     o.TlsAccept = ZabbixTlsAcceptModes.Psk;                                  // unencrypted connections are refused
-    o.PreSharedKeys["web-01"] = File.ReadAllText("web-01.psk").Trim();       // identity to hex key, [ZabbixSecret]
+    o.AllowedPsks["web-01"] = File.ReadAllText("web-01.psk").Trim();       // identity to hex key, [ZabbixSecret]
 });
 ```
 
 - For certificate mode, set `o.Tls = new ZabbixTlsOptions { CertificateFile = …, KeyFile = …, CaFile = … }`. Leave `Tls.Mode`
   unset, because `TlsAccept` decides.
 - The builders of a passive agent, a proxy, and a listener take a peer's key as bytes: `AllowPsk("web-01", key)` adds it to
-  `PreSharedKeys` as hex. A listener that took only unencrypted connections, its default, then takes pre-shared-key ones only.
+  `AllowedPsks` as hex. A listener that took only unencrypted connections, its default, then takes pre-shared-key ones only.
 - A credential the accept set never uses, such as a key set while `TlsAccept` stays `Unencrypted`, fails validation.
 
 See [TLS and PSK](tls-and-psk.md), and [Security](../../SECURITY.md) for what the TLS checks and what it doesn't.
@@ -104,7 +104,7 @@ peers. `AddTrapper` takes these options on a push agent and on a proxy alike.
 | `MaxPayloadBytes` | 16 MiB | The largest frame accepted. |
 | `Compress` | `false` | Whether replies are compressed. |
 | `TlsAccept` | `Unencrypted` | A set of `ZabbixTlsAcceptModes`: `Unencrypted`, `Psk`, `Certificate`. |
-| `Tls`, `PreSharedKeys` | None | The certificate files, or PSK identities and their hex keys. |
+| `Tls`, `AllowedPsks` | None | The certificate files, or PSK identities and their hex keys. |
 
 A relay's intake buffer holds as many values as each of the push agent's stores: its `MaxItems`, 100,000 unless set.
 

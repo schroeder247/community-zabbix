@@ -136,7 +136,8 @@ ZabbixAgentAnswer answer = await wire.GetAgentItemAsync("web-01", "system.cpu.lo
 Console.WriteLine(answer.IsSupported ? answer.Value : $"not supported: {answer.Error}");
 ```
 
-Name the agent as `host` or `host:port`. The port is `ZabbixWireClient.DefaultAgentPort` (10050) unless you name another. The
+Name the agent as `host` or `host:port`, or pass a `DnsEndPoint`: `GetAgentItemAsync(new DnsEndPoint("web-01", 10050), key)`. The
+port is `ZabbixWireClient.DefaultAgentPort` (10050) unless the text names another, and a `DnsEndPoint` must name its port. The
 agent's `Server` setting must allow your address.
 
 A key the agent doesn't support is an answer with `Error` set, not an exception. A typed read, `GetAgentItemAsync(agent, key)`
@@ -232,13 +233,16 @@ The builder's verbs set what `ZabbixWireClientOptions` holds, in the order you c
 | --- | --- |
 | `WithServer` | The server or proxy: one node, or the nodes of one HA cluster. Pass `DnsEndPoint` nodes, or Zabbix's spelling as text. A later call replaces it. |
 | `WithToken` | The API token the server's requests carry. |
-| `WithPsk`, `WithCertificate` | TLS with a pre-shared key, given as bytes, or with certificate files. A later call replaces an earlier one. See [TLS and PSK](tls-and-psk.md). |
+| `WithPsk`, `WithCertificate` | TLS with a pre-shared key, given as bytes, or with certificates, as files or as an `X509Certificate2`. A later call replaces an earlier one. See [TLS and PSK](tls-and-psk.md). |
+| `WithPeerCertificateIssuer`, `WithPeerCertificateSubject` | The issuer and subject the peer's certificate must carry. |
 | `WithTimeout` | How long one attempt on one node may take. |
 | `WithCompression` | Whether a request is compressed when that makes it smaller. |
 | `WithBatchSize`, `WithCheckTimeout` | The most values one frame carries, and how long an agent may take to answer. |
 | `Configure` | Any option, through a delegate. |
 | `Bind` | The options in a configuration section, keyed by their names. |
-| `UseLogging`, `UseTimeProvider` | Where the client logs, and the clock it reads. Only the builder from `CreateBuilder()` has these: in a host, the client uses the host's. |
+| `UseLogging`, `UseTimeProvider`, `UseMeterFactory` | Where the client logs, the clock it reads, and the meters it counts on. Only the builder from `CreateBuilder()` has these: in a host, the client uses the host's. |
+
+The connection verbs, `WithPsk` through `WithCompression`, are the ones the agents' and the proxies' builders have too.
 
 - `Build()` checks the options with the rules a host checks at start. If they don't validate, it throws `InvalidOperationException`,
   with each failure in the `OptionsValidationException` inside.
@@ -253,7 +257,7 @@ the constructor copies the options, so a later change to that object doesn't rea
 | Option | Default | Meaning |
 | --- | --- | --- |
 | `Server` | None | The server or proxy, or the nodes of one HA cluster. A client that only reads from agents doesn't need one. |
-| `SessionId` | None | The API token the server's requests carry, which `WithToken` sets, or a `user.login` session's id. It's never logged. |
+| `Token` | None | The API token the server's requests carry, which `WithToken` sets, or a `user.login` session's id. It's never logged. |
 | `BatchSize` | 250 (`DefaultBatchSize`) | The most values one frame carries. |
 | `MaxBatchBytes` | 1 GiB (`DefaultMaxBatchBytes`) | The most bytes one frame's JSON payload carries, before compression. |
 | `CheckTimeout` | 3 s | How long a read from an agent may take: whole seconds, 1 to 600. |
@@ -298,7 +302,8 @@ ZabbixServerStatistics stats = await wire.GetStatisticsAsync();
 - `AsExchange(ZabbixExchangeOptions.FollowRedirects)` follows a proxy group's redirect once, and
   `ZabbixExchangeOptions.AcceptLargeReplies` accepts a reply of up to 16 GiB, as a proxy's configuration needs. Combine them with `|`.
 - A client built on an exchange sends everything over it. To also pass a token, logging, or a batch size, use
-  `new ZabbixWireClient(exchange, options, loggers, time)`. The options' `Server` then only names the other end in logs and failures.
+  `new ZabbixWireClient(exchange, options, loggers, time, meters)`. The options' `Server` then only names the other end in logs and
+  failures.
 - The client owns nothing it was given. You must dispose the link after the clients that use it, because the link holds what
   certificate mode read from its files.
 
@@ -308,7 +313,8 @@ The client is thread-safe and meant to be shared. Each call opens its own connec
 release what certificate mode read from its files. A client from a container is the container's: see
 [Register it in a host](#register-it-in-a-host).
 
-Without a logger factory, the client logs nowhere. Pass one to `UseLogging`, or to the longest constructor:
+Without a logger factory, the client logs nowhere. Pass one to `UseLogging`, or to the constructor
+`new ZabbixWireClient(options, loggers, time, meters)`:
 
 ```csharp
 using ILoggerFactory loggers = LoggerFactory.Create(logging => logging.AddConsole());
@@ -319,8 +325,9 @@ await using ZabbixWireClient wire = ZabbixWireClient.CreateBuilder()
     .Build();
 ```
 
-The client logs under the category `Community.Zabbix.ZabbixWireClient`. See [Telemetry](telemetry.md) for its event ids, spans,
-and metrics.
+The client logs under the category `Community.Zabbix.ZabbixWireClient`. Its metrics go to the meter factory you pass to
+`UseMeterFactory` or to that constructor, and to the wire's own meter without one. See [Telemetry](telemetry.md) for its event ids,
+spans, and metrics.
 
 ## Register it in a host
 
@@ -339,7 +346,7 @@ await wire.SendAsync("web-01", new ZabbixItemKey<long>("app.requests"), 42);
 ```
 
 - `AddZabbixWireClient` returns an `IZabbixWireClientBuilder`, which takes the verbs of [Create a client](#create-a-client) except
-  `UseLogging` and `UseTimeProvider`.
+  `UseLogging`, `UseTimeProvider`, and `UseMeterFactory`: the client uses the container's logging, clock, and meters.
 - `IZabbixWireClientFactory.Create(name)` returns the client registered under the name, built once and shared. It throws
   `KeyNotFoundException` for a name nobody registered, and `TryCreate` asks first.
 - The container owns the client. A `Dispose` or `DisposeAsync` on the client it hands out leaves it running for everyone else, as

@@ -65,7 +65,7 @@ internal sealed class ZabbixWireTelemetry : ZabbixLayerTelemetry
     /// </summary>
     internal static ZabbixWireTelemetry Shared => s_fallback.Value;
 
-    internal ZabbixOperation StartExchange(bool notify, ZabbixTlsMode tls, ReadOnlySpan<byte> request)
+    internal ZabbixOperation StartExchange(bool notify, ZabbixTlsConnectMode tls, ReadOnlySpan<byte> request)
         => Start(notify ? NotifySpan : ExchangeSpan, ActivityKind.Client, new TagList
         {
             { "network.transport", "tcp" },
@@ -107,10 +107,10 @@ internal sealed class ZabbixWireTelemetry : ZabbixLayerTelemetry
         Event(operation, RedirectEvent, tags);
     }
 
-    private static string TlsModeTag(ZabbixTlsMode tls) => tls switch
+    private static string TlsModeTag(ZabbixTlsConnectMode tls) => tls switch
     {
-        ZabbixTlsMode.Certificate => "cert",
-        ZabbixTlsMode.PreSharedKey => "psk",
+        ZabbixTlsConnectMode.Certificate => "cert",
+        ZabbixTlsConnectMode.Psk => "psk",
         _ => "unencrypted",
     };
 }

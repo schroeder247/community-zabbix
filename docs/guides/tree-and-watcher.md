@@ -135,7 +135,7 @@ item beneath the node, and yields each value once, whatever each item's own `del
 | `RefreshInterval` | 1 minute | How often the item set is read again (`item.get`), so added items join and deleted ones leave. |
 | `AllowedLateness` | One `Interval` | How late a value may reach the server's history and still be yielded. |
 | `MaxItems` | 4096 | How many values each reader may fall behind before its buffer sheds. |
-| `WhenFull` | `DropOldest` | What a full reader buffer does. `Wait` throws `ArgumentException`, because a reader must never pace the poll. |
+| `FullMode` | `DropOldest` | What a full reader buffer does. `Wait` throws `ArgumentException`, because a reader must never pace the poll. |
 
 What to expect:
 

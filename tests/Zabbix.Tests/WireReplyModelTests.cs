@@ -24,7 +24,7 @@ public sealed class WireReplyModelTests
         {
             sent?.Add(JsonDocument.Parse(request).RootElement.Clone());
             return ValueTask.FromResult<ReadOnlyMemory<byte>>(Encoding.UTF8.GetBytes(reply));
-        }, new ZabbixWireClientOptions(), null, time);
+        }, new ZabbixWireClientOptions(), null, time, null);
 
     // ----- status.get ----------------------------------------------------------------------------------------------------
 

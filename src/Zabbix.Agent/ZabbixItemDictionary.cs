@@ -210,7 +210,7 @@ public sealed class ZabbixItemDictionary : IDictionary<string, ZabbixItemCallbac
         where T : ISpanParsable<T>
     {
         ArgumentNullException.ThrowIfNull(answer);
-        return Add(key.Key.Name, (asked, _) => ValueTask.FromResult(ZabbixAgentAnswer.Supported(asked, key.Format(answer()))));
+        return Add(key.Key.Name, (asked, _) => ValueTask.FromResult(ZabbixAgentAnswer.Supported(asked, key.FormatValue(answer()))));
     }
 
     /// <summary>
@@ -226,7 +226,7 @@ public sealed class ZabbixItemDictionary : IDictionary<string, ZabbixItemCallbac
         where T : ISpanParsable<T>
     {
         ArgumentNullException.ThrowIfNull(answer);
-        return Add(key.Key.Name, (asked, _) => ValueTask.FromResult(ZabbixAgentAnswer.Supported(asked, key.Format(answer(asked)))));
+        return Add(key.Key.Name, (asked, _) => ValueTask.FromResult(ZabbixAgentAnswer.Supported(asked, key.FormatValue(answer(asked)))));
     }
 
     /// <summary>
@@ -242,7 +242,7 @@ public sealed class ZabbixItemDictionary : IDictionary<string, ZabbixItemCallbac
         where T : ISpanParsable<T>
     {
         ArgumentNullException.ThrowIfNull(answer);
-        return Add(key.Key.Name, async (asked, cancellationToken) => ZabbixAgentAnswer.Supported(asked, key.Format(await answer(asked, cancellationToken).ConfigureAwait(false))));
+        return Add(key.Key.Name, async (asked, cancellationToken) => ZabbixAgentAnswer.Supported(asked, key.FormatValue(await answer(asked, cancellationToken).ConfigureAwait(false))));
     }
 
     /// <summary>

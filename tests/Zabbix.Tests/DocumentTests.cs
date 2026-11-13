@@ -25,7 +25,7 @@ public sealed class DocumentTests
               "staging": { "Endpoint": "https://staging.example/api_jsonrpc.php" } },
             "PushAgents": {
               "edge-01": { "ServerActive": "zbx-server-01;zbx-server-02:10052", "MaxItems": 10000, "Send": { "BatchSize": 100, "FlushInterval": "00:00:02" },
-                           "Connection": { "Timeout": "00:00:03", "Tls": { "Mode": "PreSharedKey", "PskIdentity": "edge", "Psk": "0123456789abcdef0123456789abcdef" } },
+                           "Connection": { "Timeout": "00:00:03", "Tls": { "Mode": "Psk", "PskIdentity": "edge", "Psk": "0123456789abcdef0123456789abcdef" } },
                            "Trapper": { "Port": 0, "AllowedPeers": [ "127.0.0.1" ] } } },
             "ActiveAgents": {
               "roaming-01": { "ServerActive": "zbx-server-01", "Hostname": "roamer" } },
@@ -56,7 +56,7 @@ public sealed class DocumentTests
             options.Send.BatchSize = 100;
             options.Send.FlushInterval = TimeSpan.FromSeconds(2);
             options.Connection.Timeout = TimeSpan.FromSeconds(3);
-            options.Connection.Tls = new ZabbixTlsOptions { Mode = ZabbixTlsMode.PreSharedKey, PskIdentity = "edge", Psk = "0123456789abcdef0123456789abcdef" };
+            options.Connection.Tls = new ZabbixTlsOptions { Mode = ZabbixTlsConnectMode.Psk, PskIdentity = "edge", Psk = "0123456789abcdef0123456789abcdef" };
         }).AddTrapper(0, o => o.AllowedPeers.Add("127.0.0.1"));
         services.AddZabbixActiveAgent("roaming-01").AddServer("zbx-server-01").Configure(o => o.HostName = "roamer");
         services.AddZabbixPassiveAgent("probe-01").Configure(o => { o.Port = 0; o.AllowedPeers.Add("127.0.0.1"); o.HostName = "prober"; });
@@ -83,7 +83,7 @@ public sealed class DocumentTests
         Assert.Equal(100, edge.Send.BatchSize);
         Assert.Equal(TimeSpan.FromSeconds(2), edge.Send.FlushInterval);
         Assert.Equal(TimeSpan.FromSeconds(3), edge.Connection.Timeout);
-        Assert.Equal(ZabbixTlsMode.PreSharedKey, edge.Connection.Tls!.Mode);
+        Assert.Equal(ZabbixTlsConnectMode.Psk, edge.Connection.Tls!.Mode);
         Assert.Equal("edge", edge.Connection.Tls.PskIdentity);
 
         ZabbixActiveAgentOptions roaming = provider.GetRequiredService<IOptionsMonitor<ZabbixActiveAgentOptions>>().Get("roaming-01");

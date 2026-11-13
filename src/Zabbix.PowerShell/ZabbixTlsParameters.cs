@@ -22,17 +22,17 @@ internal static class ZabbixTlsParameters
     /// <param name="words">The command's TLS parameters.</param>
     /// <param name="mode">The command's <c>-Tls</c>, if given.</param>
     /// <exception cref="ZabbixParameterException">Credentials of both kinds are given without <c>-Tls</c> to choose.</exception>
-    public static ZabbixTlsOptions? Connecting(IZabbixTlsParameters words, ZabbixTlsMode? mode)
+    public static ZabbixTlsOptions? Connecting(IZabbixTlsParameters words, ZabbixTlsConnectMode? mode)
     {
         ArgumentNullException.ThrowIfNull(words);
         (bool psk, bool certificate) = Kinds(words);
         if (mode is null && !psk && !certificate) return null;
-        ZabbixTlsMode chosen = mode ?? (psk, certificate) switch
+        ZabbixTlsConnectMode chosen = mode ?? (psk, certificate) switch
         {
-            (true, false) => ZabbixTlsMode.PreSharedKey,
-            (false, true) => ZabbixTlsMode.Certificate,
+            (true, false) => ZabbixTlsConnectMode.Psk,
+            (false, true) => ZabbixTlsConnectMode.Certificate,
             _ => throw new ZabbixParameterException("ZabbixTlsModeAmbiguous", "Tls",
-                "Both a pre-shared key and a certificate are given: say which the connection uses with -Tls PreSharedKey or -Tls Certificate."),
+                "Both a pre-shared key and a certificate are given: say which the connection uses with -Tls Psk or -Tls Certificate."),
         };
         return Options(words, chosen);
     }
@@ -40,7 +40,7 @@ internal static class ZabbixTlsParameters
     /// <summary>
     /// The TLS words of a listener (<c>TLSAccept</c>): the modes accepted, <paramref name="accept"/> when given, else
     /// those the credentials given allow (unencrypted when none is given), and the credentials, whose mode stays
-    /// <see cref="ZabbixTlsMode.Unencrypted"/> as a listener's options require.
+    /// <see cref="ZabbixTlsConnectMode.Unencrypted"/> as a listener's options require.
     /// </summary>
     /// <param name="words">The command's TLS parameters.</param>
     /// <param name="accept">The command's <c>-TlsAccept</c>, if given.</param>
@@ -52,7 +52,7 @@ internal static class ZabbixTlsParameters
             ? accept.Aggregate(ZabbixTlsAcceptModes.None, (mask, mode) => mask | mode)
             : (psk ? ZabbixTlsAcceptModes.Psk : ZabbixTlsAcceptModes.None) | (certificate ? ZabbixTlsAcceptModes.Certificate : ZabbixTlsAcceptModes.None);
         if (modes == ZabbixTlsAcceptModes.None) modes = ZabbixTlsAcceptModes.Unencrypted;
-        return (modes, psk || certificate ? Options(words, ZabbixTlsMode.Unencrypted) : null);
+        return (modes, psk || certificate ? Options(words, ZabbixTlsConnectMode.Unencrypted) : null);
     }
 
     /// <summary>
@@ -87,7 +87,7 @@ internal static class ZabbixTlsParameters
             (words.Certificate ?? words.CertificateKey ?? words.CertificateAuthority ?? words.CertificateRevocationList ?? words.ServerIssuer ?? words.ServerSubject) is not null);
 
     // NetworkCredential is the BCL's SecureString → string conversion; the string lives only in the classified option.
-    private static ZabbixTlsOptions Options(IZabbixTlsParameters words, ZabbixTlsMode mode) => new()
+    private static ZabbixTlsOptions Options(IZabbixTlsParameters words, ZabbixTlsConnectMode mode) => new()
     {
         Mode = mode,
         PskIdentity = words.PskIdentity,

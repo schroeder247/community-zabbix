@@ -135,13 +135,17 @@ cluster are tried in order, with failover at connect only, never after the reque
 The options keep the destinations as Zabbix's `ServerActive` text, `zbx1:10051;zbx2:10051,proxy-b:10051`, so configuration can
 bind them. `Configure` sets any option, and `Bind` binds a configuration section, each in order with the other verbs.
 
+The connection verbs set the connection every destination shares, on the push and the active agent alike: `WithPsk` and
+`WithCertificate` for [TLS](tls-and-psk.md), `WithPeerCertificateIssuer` and `WithPeerCertificateSubject` for the server's
+certificate, `WithTimeout` for one attempt on one node, and `WithCompression`. They're the wire client's and the proxies' verbs too.
+
 | `ZabbixPushAgentOptions` | Default | Meaning |
 | --- | --- | --- |
 | `HostName` | The builder's name | The host typed polls and meters report for. A `ZabbixValue` names its own host. |
 | `ServerActive` | None | The destinations, which `AddServer` adds to. |
 | `Connection` | 10 s, no TLS | Timeout, [TLS](tls-and-psk.md), compression, and reply cap. |
 | `MaxItems` | 100,000 | The store's cap, per destination, and the most values a trapper's intake holds. |
-| `Overflow` | `DropOldest` | What a full store sheds. `Wait` is refused, because sources run on a schedule. |
+| `FullMode` | `DropOldest` | What a full store sheds. `Wait` is refused, because sources run on a schedule. |
 | `Send.BatchSize` | 250 | The most values in one frame. |
 | `Send.FlushInterval` | 5 s | How long a partial batch waits before it's sent anyway. |
 | `Send.RetryDelay`, `Send.MaxRetryDelay` | 0.5 s, 30 s | The backoff between attempts on one batch. |
@@ -177,7 +181,7 @@ a time, in order. The server's answer decides what happens to the batch:
 | --- | --- | --- | --- |
 | Delivered | The trapper answered `success`. | It leaves the store. Values the server counted as failed inside that answer are its verdict on each value, and they aren't sent again. | 1002 |
 | Rejected | The trapper refused the batch for good. | It's dropped and logged. | 3105 |
-| Retried | The exchange failed (unreachable, timed out, TLS refused, a redirect that couldn't be followed), or the server paused data collection. | It's kept and sent again after an exponential backoff with jitter, from `RetryDelay` up to `MaxRetryDelay`, for as long as the failure lasts. Meanwhile the store fills, and its `Overflow` policy decides what survives a long outage. | 3104 |
+| Retried | The exchange failed (unreachable, timed out, TLS refused, a redirect that couldn't be followed), or the server paused data collection. | It's kept and sent again after an exponential backoff with jitter, from `RetryDelay` up to `MaxRetryDelay`, for as long as the failure lasts. Meanwhile the store fills, and its `FullMode` policy decides what survives a long outage. | 3104 |
 
 At stop, an agent stops its sources, then gives the send loop `DrainTimeout` to deliver what it holds. What's still undelivered
 goes back to the store: a durable store keeps it for the next process, and a memory store loses it with the process. A value
@@ -238,7 +242,7 @@ On the server, `web-01` must have items of type "Zabbix agent (active)" with the
 | `CheckTimeout` | 3 s | How long a check may take when the server doesn't say. |
 | `MaxConcurrentChecks` | 4 per processor | How many checks run at once. |
 | `KeyRules`, `BundledItems` | None, `true` | Which keys the agent answers. See [Bundled items](bundled-items.md). |
-| `ServerActive`, `Connection`, `MaxItems`, `Overflow`, `Send` | [As on the push agent](#send-to-several-destinations) | `Wait` is refused here too, because checks run on a schedule. |
+| `ServerActive`, `Connection`, `MaxItems`, `FullMode`, `Send` | [As on the push agent](#send-to-several-destinations) | `Wait` is refused here too, because checks run on a schedule. |
 
 ## Answer the server's polls
 

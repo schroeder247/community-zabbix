@@ -81,11 +81,11 @@ internal static class ZabbixTls
     {
         ArgumentNullException.ThrowIfNull(connection);
         ArgumentNullException.ThrowIfNull(logger);
-        if (options is null || options.Mode == ZabbixTlsMode.Unencrypted) return connection;
+        if (options is null || options.Mode == ZabbixTlsConnectMode.Unencrypted) return connection;
         Validate(options);
         switch (options.Mode)
         {
-            case ZabbixTlsMode.Certificate:
+            case ZabbixTlsConnectMode.Certificate:
                 {
                     ZabbixCertificateTrust certificates = trust ?? throw new ArgumentException("Certificate mode needs the trust its owner loaded from the options.", nameof(trust));
                     var tls = new SslStream(connection, leaveInnerStreamOpen: false, certificates.Callback(host, logger));
@@ -99,7 +99,7 @@ internal static class ZabbixTls
                     return tls;
                 }
 
-            case ZabbixTlsMode.PreSharedKey:
+            case ZabbixTlsConnectMode.Psk:
                 return await ConnectPskAsync(connection, host, options, logger, DecodePsk, cancellationToken).ConfigureAwait(false);
 
             default:
@@ -152,6 +152,25 @@ internal static class ZabbixTls
         if (hex.Length > 512) throw new FormatException("A PSK is at most 512 hex characters (2048 bits), as upstream reads it.");
         return Convert.FromHexString(hex);
     }
+
+    /// <summary>
+    /// A pre-shared key as the hex text a <c>TLSPSKFile</c> holds and the options keep: 16 to 256 bytes, as Zabbix reads
+    /// the file (32 to 512 hex digits), in lower case.
+    /// </summary>
+    /// <param name="key">The key.</param>
+    /// <param name="parameter">The caller's parameter, which an exception names.</param>
+    /// <returns>The key's hex digits.</returns>
+    /// <exception cref="ArgumentException">The key isn't 16 to 256 bytes.</exception>
+    internal static string PskHex(ReadOnlySpan<byte> key, string parameter)
+    {
+        if (key.Length is < MinPskBytes or > MaxPskBytes)
+            throw new ArgumentException($"A pre-shared key is {MinPskBytes} to {MaxPskBytes} bytes, as Zabbix reads it.", parameter);
+        return Convert.ToHexStringLower(key);
+    }
+
+    // A pre-shared key's length in bytes, as Zabbix reads a TLSPSKFile: 32 to 512 hex digits.
+    private const int MinPskBytes = 16;
+    private const int MaxPskBytes = 256;
 
     internal static void Validate(ZabbixTlsOptions options)
     {

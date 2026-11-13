@@ -80,14 +80,14 @@ The builder's verbs apply in the order you call them:
 | `ConfigureResilience`, `ConfigureHttpClientBuilder` | The standard resilience handler's options, and the builder of the client's `HttpClient`. |
 | `Configure` | Any option, through a delegate. [Configuration](configuration.md) lists the options. |
 | `Bind` | The options in a configuration section, keyed by their names. |
-| `UseLogging`, `UseTimeProvider` | Where the client logs, and the clock it reads. Only the builder from `CreateBuilder()` has these: in a host, the client uses the host's. |
+| `UseLogging`, `UseTimeProvider`, `UseMeterFactory` | Where the client logs, the clock it reads, and the meters it counts on. Only the builder from `CreateBuilder()` has these: in a host, the client uses the host's. |
 
 - `Build()` checks the options with the rules a host checks at start. If they don't validate, it throws `InvalidOperationException`,
   with each failure in the `OptionsValidationException` inside. A constructor throws the `OptionsValidationException` itself.
 - `Build()` runs once. To build another client, create another builder.
 - You must dispose the client you build. The logger factory you pass to `UseLogging` stays yours.
 - Without `UseLogging`, the client logs nowhere. Its traces and metrics still flow, because activity sources and meters are
-  process-wide.
+  process-wide. With `UseMeterFactory`, its instruments are created on your meter factory.
 - `AddConsole` comes from the `Microsoft.Extensions.Logging.Console` package.
 
 ## Authenticate
@@ -420,7 +420,7 @@ ZabbixClient zabbix = app.Services.GetRequiredService<IZabbixClientFactory>().Cr
 ```
 
 - `AddZabbixClient("prod")` registers one client under a name and returns an `IZabbixClientBuilder`, which takes the verbs of
-  [Create a client](#create-a-client) except `UseLogging` and `UseTimeProvider`.
+  [Create a client](#create-a-client) except `UseLogging`, `UseTimeProvider`, and `UseMeterFactory`.
 - `AddZabbixClient()` without a name registers the unnamed client, which is also injected as plain `ZabbixClient`.
 - Registering a name again continues setting up the same client. It never adds a second pipeline.
 - `Bind` reads the options from a section, keyed by their names. `AddZabbixClients` registers every server a configuration

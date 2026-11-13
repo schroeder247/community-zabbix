@@ -99,7 +99,7 @@ public class ZabbixHostNode : ZabbixNode
     /// <exception cref="FormatException">The value isn't a <typeparamref name="T"/>.</exception>
     public virtual async Task<T> GetLastAsync<T>(ZabbixItemKey<T> key, CancellationToken cancellationToken = default)
         where T : ISpanParsable<T>
-        => key.Parse((await Items[key.Key].GetLastValueAsync(cancellationToken).ConfigureAwait(false)).Value);
+        => key.ParseValue((await Items[key.Key].GetLastValueAsync(cancellationToken).ConfigureAwait(false)).Value);
 
     /// <summary>Reads a typed item's last value and when it was collected, or <see langword="null"/> when it has never collected one.</summary>
     /// <typeparam name="T">The item's value type.</typeparam>
@@ -111,7 +111,7 @@ public class ZabbixHostNode : ZabbixNode
     public virtual async Task<ZabbixSample<T>?> FindLastAsync<T>(ZabbixItemKey<T> key, CancellationToken cancellationToken = default)
         where T : ISpanParsable<T>
         => await Items[key.Key].FindLastValueAsync(cancellationToken).ConfigureAwait(false) is { } value
-            ? new ZabbixSample<T>(value.Time, key.Parse(value.Value))
+            ? new ZabbixSample<T>(value.Time, key.ParseValue(value.Value))
             : null;
 
     /// <summary>
@@ -142,6 +142,6 @@ public class ZabbixHostNode : ZabbixNode
         where T : ISpanParsable<T>
     {
         await foreach (ZabbixValue value in Items[key.Key].GetHistoryAsync(from, to, cancellationToken).ConfigureAwait(false))
-            yield return new ZabbixSample<T>(value.Time, key.Parse(value.Value));
+            yield return new ZabbixSample<T>(value.Time, key.ParseValue(value.Value));
     }
 }

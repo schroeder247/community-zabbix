@@ -2,16 +2,19 @@
 // License, v. 2.0. Copyright (c) 2026 schroeder247. SPDX-License-Identifier: MPL-2.0
 
 using System.Buffers.Binary;
+using System.Diagnostics.Metrics;
 using System.Net;
 using System.Net.Sockets;
+using System.Security.Cryptography;
+using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
 using System.Threading.Channels;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
 using Community.Zabbix;
 using Community.Zabbix.Listening;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 
 // Every entry point, composed by a host and without one: the API client (generated records and the JSON context), the
 // agents, one with a trapper listener, the proxies, a listener of its own, and the wire client, constructed, registered by
@@ -172,7 +175,8 @@ catch (System.Net.Sockets.SocketException e)
 // The registered client, and one its builder binds from configuration: the generated binder and the options' validator.
 IConfiguration wireSection = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { ["Server"] = "127.0.0.1:9", ["BatchSize"] = "10" }).Build();
 ZabbixWireClient registered = provider.GetRequiredService<IZabbixWireClientFactory>().Create("smoke");
-await using ZabbixWireClient built = ZabbixWireClient.CreateBuilder().Bind(wireSection).WithTimeout(TimeSpan.FromSeconds(5)).Build();
+await using ZabbixWireClient built = ZabbixWireClient.CreateBuilder().Bind(wireSection).WithTimeout(TimeSpan.FromSeconds(5))
+    .UseMeterFactory(provider.GetRequiredService<IMeterFactory>()).Build();
 var bindings = new ServiceCollection();
 bindings.AddZabbixWireClient("bound").Bind(wireSection);
 await using (ServiceProvider bound = bindings.BuildServiceProvider())
@@ -215,6 +219,8 @@ await using (var direct = new ZabbixClient("http://127.0.0.1:9/", ZabbixCredenti
 ZabbixItemKey<long> pending = new("smoke.pending");
 ZabbixPushAgentBuilder pushing = ZabbixPushAgent.CreateBuilder("smoke")
     .AddServer("127.0.0.1:9")
+    .WithTimeout(TimeSpan.FromSeconds(5))
+    .WithCompression()
     .AddTrapper(10098, o => o.AllowedPeers.Add("127.0.0.1"))
     .AddPoll(pending, TimeSpan.FromMinutes(1), (Counter counter) => counter.Value);
 pushing.Services.AddSingleton(new Counter(5));
@@ -307,6 +313,41 @@ await using (ZabbixPassiveProxy passive = ZabbixPassiveProxy.CreateBuilder("smok
         return 1;
     }
     Console.WriteLine("passive proxy: answered");
+}
+
+// Certificates given as objects, on both ends: a passive proxy's trapper presents one, and the wire client sends to it with
+// another, each trusting the authority given as a certificate, through SslStream and the connection verbs.
+using (RSA authorityKey = RSA.Create(2048))
+using (RSA serverKey = RSA.Create(2048))
+using (RSA clientKey = RSA.Create(2048))
+{
+    var authorityRequest = new CertificateRequest("CN=Smoke CA", authorityKey, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
+    authorityRequest.CertificateExtensions.Add(new X509BasicConstraintsExtension(true, false, 0, true));
+    authorityRequest.CertificateExtensions.Add(new X509KeyUsageExtension(X509KeyUsageFlags.KeyCertSign, true));
+    using X509Certificate2 authority = authorityRequest.CreateSelfSigned(DateTimeOffset.UtcNow.AddDays(-1), DateTimeOffset.UtcNow.AddDays(1));
+    using X509Certificate2 serverCertificate = Issue(authority, serverKey, "CN=Smoke server", 1);
+    using X509Certificate2 clientCertificate = Issue(authority, clientKey, "CN=Smoke client", 2);
+    using X509Certificate2 trustAnchor = X509CertificateLoader.LoadCertificate(authority.RawData);
+    X509Certificate2Collection trusted = [trustAnchor];
+    await using ZabbixPassiveProxy secured = ZabbixPassiveProxy.CreateBuilder("smoke")
+        .WithVersion("7.4")
+        .AddTrapper(0, o => o.Address = "127.0.0.1")
+        .AllowPeer(IPAddress.Loopback)
+        .WithCertificate(serverCertificate, trusted)
+        .Build();
+    await secured.StartAsync().ConfigureAwait(false);
+    await using ZabbixWireClient certified = ZabbixWireClient.CreateBuilder()
+        .WithServer(new DnsEndPoint("127.0.0.1", ((IPEndPoint)secured.Listener!.LocalEndPoint!).Port))
+        .WithCertificate(clientCertificate, trusted)
+        .WithPeerCertificateSubject("CN=Smoke server")
+        .Build();
+    ZabbixSenderResponse answered = await certified.SendAsync("smoke", pending, 1L, CancellationToken.None).ConfigureAwait(false);
+    if (answered.Total != 1)
+    {
+        Console.WriteLine($"aot smoke: the certificate exchange answered {answered.Info}");
+        return 1;
+    }
+    Console.WriteLine("certificate objects: exchanged");
 }
 
 // The bundled keys, answered with nothing else composed. A handler's failure comes back as the reason a key is not
@@ -445,6 +486,15 @@ static async Task<string> AskAsync(IPEndPoint endPoint, string request)
     byte[] reply = new byte[BinaryPrimitives.ReadInt32LittleEndian(header.AsSpan(5))];
     await stream.ReadExactlyAsync(reply).ConfigureAwait(false);
     return Encoding.UTF8.GetString(reply);
+}
+
+// A certificate the authority issued for the key, with the key, as an application holds one from a vault.
+static X509Certificate2 Issue(X509Certificate2 authority, RSA key, string subject, byte serial)
+{
+    var request = new CertificateRequest(subject, key, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
+    request.CertificateExtensions.Add(new X509BasicConstraintsExtension(false, false, 0, false));
+    using X509Certificate2 issued = request.Create(authority, authority.NotBefore, authority.NotAfter, [serial, 7, 7]);
+    return issued.CopyWithPrivateKey(key);
 }
 
 /// <summary>A service a poll and an item read from the agent's container.</summary>

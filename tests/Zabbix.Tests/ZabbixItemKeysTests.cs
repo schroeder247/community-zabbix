@@ -28,10 +28,10 @@ public sealed class ZabbixItemKeysTests
         { ZabbixItemKeys.Host.LocalTime.ToString(), "system.localtime" },
         { ZabbixItemKeys.Host.LocalTimeText.ToString(), "system.localtime[local]" },
         { ZabbixItemKeys.Host.Architecture.ToString(), "system.sw.arch" },
-        { ZabbixItemKeys.Host.OsVersion.ToString(), "system.sw.os" },
-        { ZabbixItemKeys.Host.OsShortVersion.ToString(), "system.sw.os[short]" },
-        { ZabbixItemKeys.Host.OsName.ToString(), "system.sw.os[name]" },
-        { ZabbixItemKeys.Host.OsDetails.ToString(), "system.sw.os.get" },
+        { ZabbixItemKeys.Host.OSVersion.ToString(), "system.sw.os" },
+        { ZabbixItemKeys.Host.OSShortVersion.ToString(), "system.sw.os[short]" },
+        { ZabbixItemKeys.Host.OSName.ToString(), "system.sw.os[name]" },
+        { ZabbixItemKeys.Host.OSDetails.ToString(), "system.sw.os.get" },
         { ZabbixItemKeys.Host.HostName().ToString(), "system.hostname" },
         { ZabbixItemKeys.Host.HostName(ZabbixHostNameKind.ShortHostName).ToString(), "system.hostname[shorthost]" },
         { ZabbixItemKeys.Host.HostName(ZabbixHostNameKind.FullyQualifiedName, lowercase: true).ToString(), "system.hostname[fqdn,lower]" },
@@ -155,15 +155,15 @@ public sealed class ZabbixItemKeysTests
         { ZabbixItemKeys.Network.TcpSocketCount(state: TcpState.SynReceived).ToString(), "net.tcp.socket.count[,,,,syn_recv]" },
         { ZabbixItemKeys.Network.UdpSocketCount(localPort: 68).ToString(), "net.udp.socket.count[,68]" },
         { ZabbixItemKeys.Network.UdpSocketCount(state: ZabbixUdpSocketState.Unconnected).ToString(), "net.udp.socket.count[,,,,unconn]" },
-        { ZabbixItemKeys.Network.IsTcpPortOpen(80).ToString(), "net.tcp.port[,80]" },
-        { ZabbixItemKeys.Network.IsTcpPortOpen(80, "10.0.0.1").ToString(), "net.tcp.port[10.0.0.1,80]" },
+        { ZabbixItemKeys.Network.IsTcpPortOpen(null, 80).ToString(), "net.tcp.port[,80]" },
+        { ZabbixItemKeys.Network.IsTcpPortOpen("10.0.0.1", 80).ToString(), "net.tcp.port[10.0.0.1,80]" },
         { ZabbixItemKeys.Network.IsTcpServiceUp(ZabbixTcpService.Ssh).ToString(), "net.tcp.service[ssh]" },
         { ZabbixItemKeys.Network.IsTcpServiceUp(ZabbixTcpService.Tcp, port: 8080).ToString(), "net.tcp.service[tcp,,8080]" },
         { ZabbixItemKeys.Network.TcpServiceResponseTime(ZabbixTcpService.Https, "10.0.0.1", 8443).ToString(), "net.tcp.service.perf[https,10.0.0.1,8443]" },
         { ZabbixItemKeys.Network.IsNtpUp().ToString(), "net.udp.service[ntp]" },
         { ZabbixItemKeys.Network.NtpResponseTime("10.0.0.1").ToString(), "net.udp.service.perf[ntp,10.0.0.1]" },
         { ZabbixItemKeys.Network.DnsResolves("example.com").ToString(), "net.dns[,example.com]" },
-        { ZabbixItemKeys.Network.DnsResolves("example.com", recordType: ZabbixDnsRecordType.Ipv6Address).ToString(), "net.dns[,example.com,AAAA]" },
+        { ZabbixItemKeys.Network.DnsResolves("example.com", recordType: ZabbixDnsRecordType.IPv6Address).ToString(), "net.dns[,example.com,AAAA]" },
         { ZabbixItemKeys.Network.DnsResponseTime("example.com", "10.0.0.2", ZabbixDnsRecordType.Address, TimeSpan.FromSeconds(2), 3, useTcp: true).ToString(), "net.dns.perf[10.0.0.2,example.com,A,2,3,tcp]" },
         { ZabbixItemKeys.Network.DnsRecords("example.com", useTcp: true).ToString(), "net.dns.record[,example.com,SOA,,,tcp]" },
         { ZabbixItemKeys.Network.ServerStatistics().ToString(), "zabbix.stats" },
@@ -221,40 +221,40 @@ public sealed class ZabbixItemKeysTests
     [Fact]
     public void An_entry_reads_the_text_its_key_answers_with()
     {
-        Assert.True(ZabbixItemKeys.Agent.Ping.Parse("1"));
-        Assert.Equal(2L, ZabbixItemKeys.Agent.Variant.Parse("2"));
-        Assert.Equal(TimeSpan.FromHours(1), ZabbixItemKeys.Host.Uptime.Parse("3600"));
-        Assert.Equal(DateTimeOffset.FromUnixTimeSeconds(1_700_000_000), ZabbixItemKeys.Host.BootTime.Parse("1700000000"));
-        Assert.Equal(DateTimeOffset.FromUnixTimeSeconds(1_700_000_000), ZabbixItemKeys.Host.LocalTime.Parse("1700000000"));
-        Assert.Equal("2026-11-04,09:30:00.000,+01:00", ZabbixItemKeys.Host.LocalTimeText.Parse("2026-11-04,09:30:00.000,+01:00"));
-        Assert.Equal(1.5, ZabbixItemKeys.Cpu.Load().Parse("1.500000"));
-        Assert.Equal(12.5, ZabbixItemKeys.Cpu.UserPercent().Parse("12.500000"));
-        Assert.Equal(18_446_744_073_709_551_615UL, ZabbixItemKeys.Cpu.ContextSwitches.Parse("18446744073709551615"));
-        Assert.Equal(3_400_000_000L, ZabbixItemKeys.Cpu.MaxFrequencyHertz(0).Parse("3400000000"));
-        Assert.Equal("processor 0: 3400MHz", ZabbixItemKeys.Cpu.MaxFrequencies.Parse("processor 0: 3400MHz"));
-        Assert.Equal(8_192L, ZabbixItemKeys.Memory.AvailableBytes.Parse("8192"));
-        Assert.Equal(50.0, ZabbixItemKeys.Memory.AvailablePercent.Parse("50.000000"));
-        Assert.Equal(1_024L, ZabbixItemKeys.Swap.FreeBytes.Parse("1024"));
-        Assert.Equal(25.0, ZabbixItemKeys.Swap.FreePercent.Parse("25.000000"));
-        Assert.Equal(1_024L, ZabbixItemKeys.Disk.FreeBytes("/").Parse("1024"));
-        Assert.Equal(25.0, ZabbixItemKeys.Disk.FreePercent("/").Parse("25.000000"));
-        Assert.Equal(100UL, ZabbixItemKeys.Disk.ReadSectors().Parse("100"));
-        Assert.Equal(2.5, ZabbixItemKeys.Disk.ReadSectorsPerSecond().Parse("2.500000"));
-        Assert.False(ZabbixItemKeys.File.Exists("/p").Parse("0"));
-        Assert.True(ZabbixItemKeys.File.HasMatchingLine("/p", "x").Parse("1"));
-        Assert.Equal(DateTimeOffset.FromUnixTimeSeconds(1_700_000_000), ZabbixItemKeys.File.ModifiedTime("/p").Parse("1700000000"));
-        Assert.Equal("S-1-5-18", ZabbixItemKeys.File.OwnerId("C:\\p").Parse("S-1-5-18"));
-        Assert.Equal("0644", ZabbixItemKeys.File.Permissions("/p").Parse("0644"));
-        Assert.Equal(4_294_967_295L, ZabbixItemKeys.File.Crc32Checksum("/p").Parse("4294967295"));
-        Assert.Equal("d41d8cd98f00b204e9800998ecf8427e", ZabbixItemKeys.File.Md5Checksum("/p").Parse("d41d8cd98f00b204e9800998ecf8427e"));
-        Assert.Equal(4_096L, ZabbixItemKeys.Process.MemoryBytes().Parse("4096"));
-        Assert.Equal(4_096.5, ZabbixItemKeys.Process.AverageMemoryBytes().Parse("4096.500000"));
-        Assert.Equal(1.25, ZabbixItemKeys.Process.MemoryPercent().Parse("1.250000"));
-        Assert.Equal(4.0, ZabbixItemKeys.Process.Info("x.exe").Parse("4.000000"));
-        Assert.Equal(TimeSpan.FromSeconds(0.25), ZabbixItemKeys.Network.TcpServiceResponseTime(ZabbixTcpService.Ssh).Parse("0.250000"));
-        Assert.Equal(TimeSpan.Zero, ZabbixItemKeys.Network.DnsResponseTime("x").Parse("0.000000"));
-        Assert.Equal("""{"response":"success","data":{"queue":3}}""", ZabbixItemKeys.Network.ServerQueue().Parse("""{"response":"success","data":{"queue":3}}"""));
-        Assert.Equal(TimeSpan.FromSeconds(0.5), ZabbixItemKeys.Web.PageLoadTime("x").Parse("0.500000"));
+        Assert.True(ZabbixItemKeys.Agent.Ping.ParseValue("1"));
+        Assert.Equal(2L, ZabbixItemKeys.Agent.Variant.ParseValue("2"));
+        Assert.Equal(TimeSpan.FromHours(1), ZabbixItemKeys.Host.Uptime.ParseValue("3600"));
+        Assert.Equal(DateTimeOffset.FromUnixTimeSeconds(1_700_000_000), ZabbixItemKeys.Host.BootTime.ParseValue("1700000000"));
+        Assert.Equal(DateTimeOffset.FromUnixTimeSeconds(1_700_000_000), ZabbixItemKeys.Host.LocalTime.ParseValue("1700000000"));
+        Assert.Equal("2026-11-04,09:30:00.000,+01:00", ZabbixItemKeys.Host.LocalTimeText.ParseValue("2026-11-04,09:30:00.000,+01:00"));
+        Assert.Equal(1.5, ZabbixItemKeys.Cpu.Load().ParseValue("1.500000"));
+        Assert.Equal(12.5, ZabbixItemKeys.Cpu.UserPercent().ParseValue("12.500000"));
+        Assert.Equal(18_446_744_073_709_551_615UL, ZabbixItemKeys.Cpu.ContextSwitches.ParseValue("18446744073709551615"));
+        Assert.Equal(3_400_000_000L, ZabbixItemKeys.Cpu.MaxFrequencyHertz(0).ParseValue("3400000000"));
+        Assert.Equal("processor 0: 3400MHz", ZabbixItemKeys.Cpu.MaxFrequencies.ParseValue("processor 0: 3400MHz"));
+        Assert.Equal(8_192L, ZabbixItemKeys.Memory.AvailableBytes.ParseValue("8192"));
+        Assert.Equal(50.0, ZabbixItemKeys.Memory.AvailablePercent.ParseValue("50.000000"));
+        Assert.Equal(1_024L, ZabbixItemKeys.Swap.FreeBytes.ParseValue("1024"));
+        Assert.Equal(25.0, ZabbixItemKeys.Swap.FreePercent.ParseValue("25.000000"));
+        Assert.Equal(1_024L, ZabbixItemKeys.Disk.FreeBytes("/").ParseValue("1024"));
+        Assert.Equal(25.0, ZabbixItemKeys.Disk.FreePercent("/").ParseValue("25.000000"));
+        Assert.Equal(100UL, ZabbixItemKeys.Disk.ReadSectors().ParseValue("100"));
+        Assert.Equal(2.5, ZabbixItemKeys.Disk.ReadSectorsPerSecond().ParseValue("2.500000"));
+        Assert.False(ZabbixItemKeys.File.Exists("/p").ParseValue("0"));
+        Assert.True(ZabbixItemKeys.File.HasMatchingLine("/p", "x").ParseValue("1"));
+        Assert.Equal(DateTimeOffset.FromUnixTimeSeconds(1_700_000_000), ZabbixItemKeys.File.ModifiedTime("/p").ParseValue("1700000000"));
+        Assert.Equal("S-1-5-18", ZabbixItemKeys.File.OwnerId("C:\\p").ParseValue("S-1-5-18"));
+        Assert.Equal("0644", ZabbixItemKeys.File.Permissions("/p").ParseValue("0644"));
+        Assert.Equal(4_294_967_295L, ZabbixItemKeys.File.Crc32Checksum("/p").ParseValue("4294967295"));
+        Assert.Equal("d41d8cd98f00b204e9800998ecf8427e", ZabbixItemKeys.File.Md5Checksum("/p").ParseValue("d41d8cd98f00b204e9800998ecf8427e"));
+        Assert.Equal(4_096L, ZabbixItemKeys.Process.MemoryBytes().ParseValue("4096"));
+        Assert.Equal(4_096.5, ZabbixItemKeys.Process.AverageMemoryBytes().ParseValue("4096.500000"));
+        Assert.Equal(1.25, ZabbixItemKeys.Process.MemoryPercent().ParseValue("1.250000"));
+        Assert.Equal(4.0, ZabbixItemKeys.Process.Info("x.exe").ParseValue("4.000000"));
+        Assert.Equal(TimeSpan.FromSeconds(0.25), ZabbixItemKeys.Network.TcpServiceResponseTime(ZabbixTcpService.Ssh).ParseValue("0.250000"));
+        Assert.Equal(TimeSpan.Zero, ZabbixItemKeys.Network.DnsResponseTime("x").ParseValue("0.000000"));
+        Assert.Equal("""{"response":"success","data":{"queue":3}}""", ZabbixItemKeys.Network.ServerQueue().ParseValue("""{"response":"success","data":{"queue":3}}"""));
+        Assert.Equal(TimeSpan.FromSeconds(0.5), ZabbixItemKeys.Web.PageLoadTime("x").ParseValue("0.500000"));
     }
 
     /// <summary>The bundled items' real answers, for keys every platform has, parse as their entries say.</summary>
@@ -265,15 +265,15 @@ public sealed class ZabbixItemKeysTests
         using var fileSystems = new ZabbixFileSystemItems();
         string fileSystem = (Path.GetPathRoot(Path.GetTempPath()) ?? "/").TrimEnd('\\');
 
-        Assert.True(ZabbixItemKeys.Memory.TotalBytes.Parse(await Answer(system, ZabbixItemKeys.Memory.TotalBytes.Key)) > 0);
-        Assert.InRange(ZabbixItemKeys.Memory.AvailablePercent.Parse(await Answer(system, ZabbixItemKeys.Memory.AvailablePercent.Key)), 0.0, 100.0);
-        Assert.True(ZabbixItemKeys.Host.Uptime.Parse(await Answer(system, ZabbixItemKeys.Host.Uptime.Key)) > TimeSpan.Zero);
-        Assert.True(ZabbixItemKeys.Host.BootTime.Parse(await Answer(system, ZabbixItemKeys.Host.BootTime.Key)).Year > 2000);
-        Assert.True(ZabbixItemKeys.Host.LocalTime.Parse(await Answer(system, ZabbixItemKeys.Host.LocalTime.Key)).Year > 2000);
-        Assert.Contains(",", ZabbixItemKeys.Host.LocalTimeText.Parse(await Answer(system, ZabbixItemKeys.Host.LocalTimeText.Key)), StringComparison.Ordinal);
-        Assert.True(ZabbixItemKeys.Cpu.Count.Parse(await Answer(system, ZabbixItemKeys.Cpu.Count.Key)) > 0);
-        Assert.True(ZabbixItemKeys.Disk.TotalBytes(fileSystem).Parse(await Answer(fileSystems, ZabbixItemKeys.Disk.TotalBytes(fileSystem).Key)) > 0);
-        Assert.InRange(ZabbixItemKeys.Disk.UsedPercent(fileSystem).Parse(await Answer(fileSystems, ZabbixItemKeys.Disk.UsedPercent(fileSystem).Key)), 0.0, 100.0);
+        Assert.True(ZabbixItemKeys.Memory.TotalBytes.ParseValue(await Answer(system, ZabbixItemKeys.Memory.TotalBytes.Key)) > 0);
+        Assert.InRange(ZabbixItemKeys.Memory.AvailablePercent.ParseValue(await Answer(system, ZabbixItemKeys.Memory.AvailablePercent.Key)), 0.0, 100.0);
+        Assert.True(ZabbixItemKeys.Host.Uptime.ParseValue(await Answer(system, ZabbixItemKeys.Host.Uptime.Key)) > TimeSpan.Zero);
+        Assert.True(ZabbixItemKeys.Host.BootTime.ParseValue(await Answer(system, ZabbixItemKeys.Host.BootTime.Key)).Year > 2000);
+        Assert.True(ZabbixItemKeys.Host.LocalTime.ParseValue(await Answer(system, ZabbixItemKeys.Host.LocalTime.Key)).Year > 2000);
+        Assert.Contains(",", ZabbixItemKeys.Host.LocalTimeText.ParseValue(await Answer(system, ZabbixItemKeys.Host.LocalTimeText.Key)), StringComparison.Ordinal);
+        Assert.True(ZabbixItemKeys.Cpu.Count.ParseValue(await Answer(system, ZabbixItemKeys.Cpu.Count.Key)) > 0);
+        Assert.True(ZabbixItemKeys.Disk.TotalBytes(fileSystem).ParseValue(await Answer(fileSystems, ZabbixItemKeys.Disk.TotalBytes(fileSystem).Key)) > 0);
+        Assert.InRange(ZabbixItemKeys.Disk.UsedPercent(fileSystem).ParseValue(await Answer(fileSystems, ZabbixItemKeys.Disk.UsedPercent(fileSystem).Key)), 0.0, 100.0);
     }
 
     [Fact]

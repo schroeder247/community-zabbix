@@ -39,7 +39,7 @@ public sealed class HostingStoreTests
         var services = new ServiceCollection();
         services.AddZabbixPushAgent("edge")
             .AddServer(new DnsEndPoint("127.0.0.1", 10061)).AddServer(new DnsEndPoint("127.0.0.2", 10061))
-            .Configure(o => { o.MaxItems = 7; o.Overflow = BoundedChannelFullMode.DropWrite; })
+            .Configure(o => { o.MaxItems = 7; o.FullMode = BoundedChannelFullMode.DropWrite; })
             .UseStore((policy, store) =>
             {
                 built.Add((policy, store));
@@ -51,7 +51,7 @@ public sealed class HostingStoreTests
 
         Assert.Equal(2, built.Count);
         Assert.Equal(2, built.Select(store => store.Services.Name).Distinct().Count());          // a durable backing gets a table per destination
-        Assert.All(built, store => Assert.Equal((7, BoundedChannelFullMode.DropWrite), (store.Policy.MaxItems, store.Policy.Overflow)));
+        Assert.All(built, store => Assert.Equal((7, BoundedChannelFullMode.DropWrite), (store.Policy.MaxItems, store.Policy.FullMode)));
         Assert.All(built, store => Assert.Same(provider.GetRequiredService<IMeterFactory>(), store.Services.Meters));
         Assert.All(built, store => Assert.Same(provider.GetRequiredService<TimeProvider>(), store.Services.Time));
         await StoppedAsync(hosted);

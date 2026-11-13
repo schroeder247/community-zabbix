@@ -116,7 +116,7 @@ public sealed class AgentTests
         var abandoned = new List<int>();
         Channel<int> edge = Channel.CreateUnbounded<int>();
         for (int i = 0; i < 5; i++) edge.Writer.TryWrite(i);
-        await using var storage = new ZabbixMemoryStore<int>(new ZabbixStorePolicy<int> { MaxItems = 1, Overflow = BoundedChannelFullMode.Wait });
+        await using var storage = new ZabbixMemoryStore<int>(new ZabbixStorePolicy<int> { MaxItems = 1, FullMode = BoundedChannelFullMode.Wait });
         storage.TryWrite(-1);                                                                     // full: the pump waits with the first value in hand
         using var agent = new ZabbixSourcePump<int>(storage, [new ZabbixCompletingSource<int>(edge.Reader)], new FakeLogger<ZabbixSourcePump<int>>(logs));
         using var abandoning = new CancellationTokenSource();
@@ -134,7 +134,7 @@ public sealed class AgentTests
     [Fact]
     public async Task One_full_destination_does_not_keep_a_value_from_the_others()
     {
-        await using var full = new ZabbixMemoryStore<int>(new ZabbixStorePolicy<int> { MaxItems = 1, Overflow = BoundedChannelFullMode.Wait });
+        await using var full = new ZabbixMemoryStore<int>(new ZabbixStorePolicy<int> { MaxItems = 1, FullMode = BoundedChannelFullMode.Wait });
         await using var open = new ZabbixMemoryStore<int>();
         full.TryWrite(0);
         var fanOut = new ZabbixFanOutWriter<int>([full, open]);

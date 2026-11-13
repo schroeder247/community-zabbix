@@ -13,16 +13,37 @@ namespace Community.Zabbix;
 /// <c>failed</c> reply never becomes one of these — it is a <see cref="ZabbixServerRefusedException"/>. The client's own
 /// methods read their replies into model types; this is the low-level path's.
 /// </summary>
-/// <param name="Response">Always <c>success</c>.</param>
-/// <param name="Data">The data, when the request has any.</param>
-/// <param name="Info">The server's info line, when it sent one.</param>
-/// <param name="Total">The total, when the request counts.</param>
-public sealed record ZabbixServerReply(
-    [property: JsonPropertyName("response")] string? Response,
-    [property: JsonPropertyName("data")] JsonElement? Data,
-    [property: JsonPropertyName("info")] string? Info,
-    [property: JsonPropertyName("total")] long? Total)
+public sealed record ZabbixServerReply
 {
+    /// <summary>Initializes a reply.</summary>
+    /// <param name="response">Always <c>success</c>.</param>
+    /// <param name="data">The data, when the request has any.</param>
+    /// <param name="info">The server's info line, when it sent one.</param>
+    /// <param name="total">The total, when the request counts.</param>
+    public ZabbixServerReply(string? response, JsonElement? data, string? info, long? total)
+    {
+        Response = response;
+        Data = data;
+        Info = info;
+        Total = total;
+    }
+
+    /// <summary>Gets the reply's <c>response</c>: always <c>success</c>.</summary>
+    [JsonPropertyName("response")]
+    public string? Response { get; init; }
+
+    /// <summary>Gets the data, when the request has any.</summary>
+    [JsonPropertyName("data")]
+    public JsonElement? Data { get; init; }
+
+    /// <summary>Gets the server's info line, when it sent one.</summary>
+    [JsonPropertyName("info")]
+    public string? Info { get; init; }
+
+    /// <summary>Gets the total, when the request counts.</summary>
+    [JsonPropertyName("total")]
+    public long? Total { get; init; }
+
     /// <summary>Whether <paramref name="other"/> is the same reply, its data by its JSON.</summary>
     /// <param name="other">The other reply.</param>
     /// <returns><see langword="true"/> when every member holds the same value; otherwise <see langword="false"/>.</returns>

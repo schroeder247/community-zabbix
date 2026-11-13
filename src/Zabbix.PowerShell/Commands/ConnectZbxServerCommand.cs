@@ -167,13 +167,13 @@ public sealed class ConnectZbxServerCommand : ZabbixCmdlet, IZabbixTlsParameters
     }
 
     /// <summary>
-    /// How the trapper connection is protected (Zabbix's <c>TLSConnect</c>): <c>Unencrypted</c>, <c>PreSharedKey</c> (or
-    /// <c>psk</c>) or <c>Certificate</c> (or <c>cert</c>). When omitted, <c>PreSharedKey</c> if <c>-TrapperPsk</c> or
+    /// How the trapper connection is protected (Zabbix's <c>TLSConnect</c>): <c>Unencrypted</c>, <c>Psk</c> or
+    /// <c>Certificate</c> (or <c>cert</c>). When omitted, <c>Psk</c> if <c>-TrapperPsk</c> or
     /// <c>-TrapperPskIdentity</c> is given, <c>Certificate</c> if a certificate parameter is, and unencrypted if neither is.
     /// </summary>
     [Parameter]
     [ZabbixTlsMode]
-    public ZabbixTlsMode? TrapperTls { get; set; }
+    public ZabbixTlsConnectMode? TrapperTls { get; set; }
 
     /// <summary>The trapper's pre-shared-key identity (Zabbix's <c>TLSPSKIdentity</c>), at most 512 bytes of UTF-8.</summary>
     [Parameter]

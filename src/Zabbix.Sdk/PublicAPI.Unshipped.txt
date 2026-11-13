@@ -64,6 +64,7 @@ Community.Zabbix.ZabbixClientBuilder.Build() -> Community.Zabbix.ZabbixClient!
 Community.Zabbix.ZabbixClientBuilder.Name.get -> string!
 Community.Zabbix.ZabbixClientBuilder.Services.get -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
 Community.Zabbix.ZabbixClientBuilder.UseLogging(Microsoft.Extensions.Logging.ILoggerFactory! loggers) -> Community.Zabbix.ZabbixClientBuilder!
+Community.Zabbix.ZabbixClientBuilder.UseMeterFactory(System.Diagnostics.Metrics.IMeterFactory! meters) -> Community.Zabbix.ZabbixClientBuilder!
 Community.Zabbix.ZabbixClientBuilder.UseTimeProvider(System.TimeProvider! time) -> Community.Zabbix.ZabbixClientBuilder!
 Community.Zabbix.ZabbixClientBuilder.ZabbixClientBuilder() -> void
 Community.Zabbix.ZabbixClientBuilderExtensions
@@ -348,14 +349,14 @@ Community.Zabbix.ZabbixWatchPlan.AllowedLateness.get -> System.TimeSpan?
 Community.Zabbix.ZabbixWatchPlan.AllowedLateness.init -> void
 Community.Zabbix.ZabbixWatchPlan.Deconstruct(out System.TimeSpan Interval) -> void
 Community.Zabbix.ZabbixWatchPlan.Equals(Community.Zabbix.ZabbixWatchPlan? other) -> bool
+Community.Zabbix.ZabbixWatchPlan.FullMode.get -> System.Threading.Channels.BoundedChannelFullMode
+Community.Zabbix.ZabbixWatchPlan.FullMode.init -> void
 Community.Zabbix.ZabbixWatchPlan.Interval.get -> System.TimeSpan
 Community.Zabbix.ZabbixWatchPlan.Interval.init -> void
 Community.Zabbix.ZabbixWatchPlan.MaxItems.get -> int
 Community.Zabbix.ZabbixWatchPlan.MaxItems.init -> void
 Community.Zabbix.ZabbixWatchPlan.RefreshInterval.get -> System.TimeSpan
 Community.Zabbix.ZabbixWatchPlan.RefreshInterval.init -> void
-Community.Zabbix.ZabbixWatchPlan.WhenFull.get -> System.Threading.Channels.BoundedChannelFullMode
-Community.Zabbix.ZabbixWatchPlan.WhenFull.init -> void
 Community.Zabbix.ZabbixWatchPlan.ZabbixWatchPlan(System.TimeSpan Interval) -> void
 override Community.Zabbix.ZabbixWatchPlan.Equals(object? obj) -> bool
 override Community.Zabbix.ZabbixWatchPlan.GetHashCode() -> int

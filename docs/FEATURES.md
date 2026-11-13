@@ -59,7 +59,9 @@ What each package and module does. To choose one, see [Key concepts](../README.m
   registers a named client in a host with the same verbs, and `IZabbixWireClientFactory` returns it. The container owns
   that client: disposing it where you use it leaves it running for the rest of the application.
 - TLS with certificates or a pre-shared key (PSK), set with Zabbix's own setting names, including certificate
-  revocation lists and issuer and subject checks.
+  revocation lists and issuer and subject checks. The builders of the wire client, the agents and the proxies share one set
+  of connection verbs: `WithPsk`, `WithCertificate` (PEM files, or an `X509Certificate2` and the authorities to trust),
+  `WithPeerCertificateIssuer`, `WithPeerCertificateSubject`, `WithTimeout` and `WithCompression`.
 
 ### `Community.Zabbix.Agent`: agents in your application
 
@@ -73,7 +75,8 @@ What each package and module does. To choose one, see [Key concepts](../README.m
 - The active agent runs Zabbix active checks: the server says which item keys to collect, and your items answer them.
   `AddItem` takes a delegate whose shape says what it needs (a value at hand, the key's parameters, a read that waits on
   I/O, or a service), and the key's type fixes the type of the value.
-- `AddServer` adds a destination, and several nodes in one call are an HA cluster. An agent sends to every destination it has.
+- `AddServer` adds a destination, and several nodes in one call are an HA cluster. An agent sends to every destination it has,
+  over the connection the connection verbs set (`WithPsk`, `WithCertificate`, `WithTimeout` and the rest).
 - Item providers: a library's keys, implemented against `Community.Zabbix.Abstractions` alone, added to an active or a
   passive agent with `AddItems`, or `agent.Items.Add` while it runs.
 - Zabbix's own item keys, answered by every active and passive agent: memory, processors, file systems, processes,
@@ -95,7 +98,8 @@ What each package and module does. To choose one, see [Key concepts](../README.m
   `AllowPsk` a peer's key as bytes.
 - `ZabbixActiveProxy.CreateBuilder("proxy-01")` and `ZabbixPassiveProxy.CreateBuilder("dmz-proxy")` build the proxies, and
   `AddZabbixActiveProxy` and `AddZabbixPassiveProxy` register them in a host, with the same verbs: `WithServer` for the one
-  server or HA cluster an active proxy reports to, `WithVersion`, `WithPsk` for the proxy's own key, `AllowPeer` and
+  server or HA cluster an active proxy reports to, `WithVersion`, `WithPsk` for the proxy's own key and the other connection
+  verbs, `AllowPeer` and
   `AllowPsk`, the store's verbs, `AddTrapper`, `AddProvider`, and `OnTask`, `OnConfig`, and `OnStats` for what answers the
   server.
 - `ZabbixListener.CreateBuilder()` builds a listener of your own on Kestrel's socket transport (`UseSocketTransport`), with

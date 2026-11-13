@@ -8,7 +8,7 @@ Asks a Zabbix agent for item values, as zabbix_get does.
 ## SYNTAX
 
 ```
-Get-ZbxAgentItem [-Agent] <DnsEndPoint> [-Key] <string[]> [-Timeout <TimeSpan>] [-Tls <ZabbixTlsMode>] [-PskIdentity <string>] [-Psk <SecureString>] [-Certificate <string>] [-CertificateKey <string>] [-CertificateAuthority <string>] [-CertificateRevocationList <string>] [-ServerIssuer <string>] [-ServerSubject <string>] [<CommonParameters>]
+Get-ZbxAgentItem [-Agent] <DnsEndPoint> [-Key] <string[]> [-Timeout <TimeSpan>] [-Tls <ZabbixTlsConnectMode>] [-PskIdentity <string>] [-Psk <SecureString>] [-Certificate <string>] [-CertificateKey <string>] [-CertificateAuthority <string>] [-CertificateRevocationList <string>] [-ServerIssuer <string>] [-ServerSubject <string>] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -92,11 +92,11 @@ The connect/read timeout, 1 to 300 seconds; 10 seconds by default. Takes Zabbix'
 
 ### -Tls
 
-How the connection is protected (Zabbix's TLSConnect): Unencrypted, PreSharedKey (or psk) or Certificate (or cert). When omitted, PreSharedKey if -Psk or -PskIdentity is given, Certificate if a certificate parameter is, and unencrypted if neither is.
+How the connection is protected (Zabbix's TLSConnect): Unencrypted, Psk or Certificate (or cert). When omitted, Psk if -Psk or -PskIdentity is given, Certificate if a certificate parameter is, and unencrypted if neither is.
 
 | | |
 | --- | --- |
-| Type | `ZabbixTlsMode` |
+| Type | `ZabbixTlsConnectMode` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

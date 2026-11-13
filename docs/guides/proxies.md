@@ -122,7 +122,7 @@ await using ZabbixActiveProxy proxy = ZabbixActiveProxy.CreateBuilder("proxy-01"
     .Build();
 ```
 
-- History is in memory, capped by `MaxItems` and `Overflow`, unless the builder chooses a store.
+- History is in memory, capped by `MaxItems` and `FullMode`, unless the builder chooses a store.
 - `UseEntityFrameworkStore`, in `Community.Zabbix.Agent.Storage.EntityFrameworkCore`, puts history in a database, which keeps
   unacknowledged pages across a restart. `UseStore` takes a store of your own, and `UseMemoryStore` goes back to memory. They're
   the push agent's verbs too. See [Stores](stores.md).
@@ -177,7 +177,9 @@ await using ZabbixPassiveProxy proxy = ZabbixPassiveProxy.CreateBuilder("dmz-pro
 - `WithPsk` sets the proxy's own identity and key, Zabbix's `TLSPSKIdentity` and `TLSPSKFile`. An active proxy connects to its
   server with them, and a passive proxy takes its server's connections with them. In the server's settings for the proxy, the
   same identity and key must be allowed.
-- `AllowPsk` lets an agent or a sender connect with its own identity and key, as an entry of the trapper's `PreSharedKeys`.
+- `WithCertificate`, `WithPeerCertificateIssuer`, `WithPeerCertificateSubject`, `WithTimeout` and `WithCompression` are the other
+  connection verbs, the wire client's and the agents' too. On a passive proxy they set the trapper its server connects to.
+- `AllowPsk` lets an agent or a sender connect with its own identity and key, as an entry of the trapper's `AllowedPsks`.
 - A key is 16 to 256 bytes. The options keep it as the hex digits a `TLSPSKFile` holds.
 - A trapper that took only unencrypted connections, its default, takes pre-shared-key connections only after either verb. To take
   both, set `TlsAccept` with `AddTrapper` or `Configure` after it. See [TLS and PSK](tls-and-psk.md).
@@ -200,7 +202,7 @@ make `Build()` throw `InvalidOperationException`, or `StartAsync` on a proxy you
 | `OfflineBuffer` | 1 hour | How long history is kept when it can't be sent: 1 to 720 hours. |
 | `DrainTimeout` | 30 s | Active only. How long a stopping proxy tries to send what it holds. |
 | `MaxItems` | 100,000 | The store's cap, in values. |
-| `Overflow` | `DropOldest` | What a full store does. See [Stores](stores.md#set-a-policy). |
+| `FullMode` | `DropOldest` | What a full store does. See [Stores](stores.md#set-a-policy). |
 | `Trapper` | Port 10051 | The listener for agents and senders, and for the server on a passive proxy. `AddTrapper`, `AllowPeer`, and `AllowPsk` set it. See [Set a listener's options](listeners.md#set-a-listeners-options). |
 
 ## In an application with a host

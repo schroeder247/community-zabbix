@@ -103,7 +103,7 @@ public sealed class StoreContractTests
     public async Task Every_writer_waiting_for_room_resumes_when_the_consumer_makes_room(string kind)
     {
         // Under Wait a full store paces its writers; room made for three must resume all three, not the first one only.
-        await using Backing backing = Backing.Open(kind, new ZabbixStorePolicy<ZabbixValue> { MaxItems = 3, Overflow = BoundedChannelFullMode.Wait });
+        await using Backing backing = Backing.Open(kind, new ZabbixStorePolicy<ZabbixValue> { MaxItems = 3, FullMode = BoundedChannelFullMode.Wait });
         ZabbixStore<ZabbixValue> store = backing.Store;
         for (int i = 0; i < 3; i++) await store.WriteAsync(Value(i), TestContext.Current.CancellationToken);
         Task[] writers = [.. Enumerable.Range(3, 3).Select(i => store.WriteAsync(Value(i), TestContext.Current.CancellationToken).AsTask())];

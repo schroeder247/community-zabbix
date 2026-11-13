@@ -118,14 +118,14 @@ public sealed class AdversarialWireClientTests
     {
         var options = new ZabbixListenerOptions { Address = "127.0.0.1", Port = 0, Timeout = TimeSpan.FromSeconds(5), TlsAccept = ZabbixTlsAcceptModes.Psk };
         options.AllowedPeers.Add("127.0.0.1");
-        options.PreSharedKeys["edge-01"] = Key;
+        options.AllowedPsks["edge-01"] = Key;
         await using var listener = new ZabbixListener(options, static (request, _) => ValueTask.FromResult(request.Payload), ListenerTests.Transport());
         await listener.StartingAsync(TestContext.Current.CancellationToken);
         await listener.StartAsync(TestContext.Current.CancellationToken);
         var node = new ZabbixServerNode("127.0.0.1", ((IPEndPoint)listener.LocalEndPoint!).Port);
         var logs = new FakeLogCollector();
-        ZabbixExchangeCallback stranger = ZabbixFrames.Connect(node, new ZabbixConnectionOptions { Tls = new ZabbixTlsOptions { Mode = ZabbixTlsMode.PreSharedKey, PskIdentity = "edge-99", Psk = Key } }, logger: new FakeLogger(logs));
-        ZabbixExchangeCallback known = ZabbixFrames.Connect(node, new ZabbixConnectionOptions { Tls = new ZabbixTlsOptions { Mode = ZabbixTlsMode.PreSharedKey, PskIdentity = "edge-01", Psk = Key } });
+        ZabbixExchangeCallback stranger = ZabbixFrames.Connect(node, new ZabbixConnectionOptions { Tls = new ZabbixTlsOptions { Mode = ZabbixTlsConnectMode.Psk, PskIdentity = "edge-99", Psk = Key } }, logger: new FakeLogger(logs));
+        ZabbixExchangeCallback known = ZabbixFrames.Connect(node, new ZabbixConnectionOptions { Tls = new ZabbixTlsOptions { Mode = ZabbixTlsConnectMode.Psk, PskIdentity = "edge-01", Psk = Key } });
 
         await Assert.ThrowsAsync<AuthenticationException>(async () => await stranger("x"u8.ToArray(), TestContext.Current.CancellationToken));
         ReadOnlyMemory<byte> echo = await known("x"u8.ToArray(), TestContext.Current.CancellationToken);
@@ -143,7 +143,7 @@ public sealed class AdversarialWireClientTests
         {
             string empty = Path.Combine(directory, "empty.pem");
             File.WriteAllText(empty, "not a pem file");
-            var words = new ZabbixTlsOptions { Mode = ZabbixTlsMode.Certificate, CaFile = empty, CertificateFile = empty, KeyFile = empty, CrlFile = Path.Combine(directory, "missing.crl") };
+            var words = new ZabbixTlsOptions { Mode = ZabbixTlsConnectMode.Certificate, CaFile = empty, CertificateFile = empty, KeyFile = empty, CrlFile = Path.Combine(directory, "missing.crl") };
 
             Exception failure = Assert.ThrowsAny<Exception>(() => ZabbixFrames.Over([new ZabbixServerNode("127.0.0.1")], new ZabbixConnectionOptions { Tls = words }));
 

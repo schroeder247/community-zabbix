@@ -61,7 +61,9 @@ ADRs: a lower document may add to a higher one and never contradicts it. Where t
   proxy's side of the server conversation (`ZabbixProxyUplink`), a **feed** is the connector's stream, a **wire** is
   the server's own request set (`ZabbixWireClient`). `ZabbixProxyClient`, `ZabbixConnector` and `ZabbixHostClient` are
   generated API clients, so a protocol façade never ends in `Client` and never takes an API object's bare name.
-- **Two TLS vocabularies, two types.** `ZabbixTlsMode` is how the SDK's sender connects (one mode);
+- **Two TLS vocabularies, two types.** `ZabbixTlsConnectMode` is how a connection is made (one mode), the API's
+  `tls_connect` and the wire's `ZabbixTlsOptions.Mode` alike: `Community.Zabbix.Abstractions` declares it, because
+  `Community.Zabbix.Wire` can't reference the API (ADR 0006), and the generator names it without writing it.
   `ZabbixTlsAcceptModes` is the generated `[Flags]` enum of Zabbix's 1/2/4 bits, so a listener's `TlsAccept` is a set
   (`psk,cert` is `Psk | Certificate`), enforced per connection.
 - **A set is plural, a choice is singular.** A `[Flags]` enum is named in the plural (`ZabbixTlsAcceptModes`,
@@ -229,7 +231,7 @@ guarantees and measured on the same harness:
 
 The send loop pays a fraction of a microsecond per value for reading one item at a time, below measurement at an
 agent's rates. *Consequence:* `ZabbixStore<T>` is a `ChannelWriter<T>` and an `IAsyncEnumerable<T>`; the policy's
-`Overflow` is `BoundedChannelFullMode` itself; no project references Dataflow.
+`FullMode` is `BoundedChannelFullMode` itself; no project references Dataflow.
 
 ### Failover walks the node list as upstream does
 
@@ -725,7 +727,7 @@ Shapes that do not fit this SDK, each with the reason and what is used instead, 
 | a connection limiter on `SemaphoreSlim`, unlimited by default | PSK handshakes each pin a thread | `ConcurrencyLimiter` + leases |
 | `event EventHandler<>` hooks and settable `Func<…>` properties on agents and proxies | not a callback list, not events | the component *is* the stream; faults are completion; counts are the meter |
 | hand-trimmed `ConcurrentQueue`s, `List<T>` + `lock` buffers, `InMemory`/`File`/`Sqlite` stores with own locks; Dataflow storage blocks | hand-rolled bounded queues; three durabilities for one concept | one `ZabbixStore<T>`; `ZabbixEntityFrameworkStore<T>` for durability |
-| TLS modes as `string` on many option types | a fixed vocabulary is an enum | `ZabbixTlsMode`, `ZabbixTlsAcceptModes` |
+| TLS modes as `string` on many option types | a fixed vocabulary is an enum | `ZabbixTlsConnectMode`, `ZabbixTlsAcceptModes` |
 | a process-wide static PowerShell session, watcher registry and graph host | two runspaces share one client | a per-runspace context |
 | cancellable runs as `Task.Run(sync)` + `Wait(token)` over a path passing `CancellationToken.None` | Ctrl+C abandons an in-flight write | the async API with the stop token |
 | `[ValidatePattern('^\d+$')]` on every id and `-GroupIds`/`-HostGroups` twins merged by hand | a parsed value is its own type | `ulong : IParsable<ulong>`; `ZabbixReference<T>` |

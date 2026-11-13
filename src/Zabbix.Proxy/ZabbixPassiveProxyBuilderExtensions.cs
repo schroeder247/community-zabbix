@@ -13,7 +13,9 @@ namespace Community.Zabbix;
 /// Provides the verbs of a passive proxy's builder, the same on the builder <see cref="ZabbixPassiveProxy.CreateBuilder"/>
 /// returns and on the one <see cref="ZabbixPassiveProxyServiceCollectionExtensions.AddZabbixPassiveProxy"/> returns. Each verb
 /// writes the proxy's named options, which apply in the order of the calls, and returns the builder it was called on. The
-/// verbs an active proxy has too are <see cref="ZabbixProxyBuilderExtensions"/>'.
+/// verbs an active proxy has too are <see cref="ZabbixProxyBuilderExtensions"/>', and the connection verbs,
+/// <see cref="ZabbixConnectionBuilderExtensions"/>', set the trapper the server connects to: <c>WithPsk</c> is the proxy's
+/// own key, as Zabbix's <c>TLSAccept=psk</c>, <c>TLSPSKIdentity</c> and <c>TLSPSKFile</c> are.
 /// </summary>
 [SuppressMessage("Design", "CA1034:Nested types should not be visible",
     Justification = "The extension block is C# 14 syntax for extension members; the type the compiler emits for it is not one a caller names.")]
@@ -21,34 +23,6 @@ public static class ZabbixPassiveProxyBuilderExtensions
 {
     extension<TBuilder>(TBuilder builder) where TBuilder : IZabbixPassiveProxyBuilder
     {
-        /// <summary>
-        /// Takes the server's connections over TLS with the proxy's pre-shared key, as Zabbix's <c>TLSAccept=psk</c>,
-        /// <c>TLSPSKIdentity</c> and <c>TLSPSKFile</c> do: the server connects with the identity and key it has for the proxy.
-        /// A listener that accepted only unencrypted connections, as it does unless set, then accepts pre-shared-key ones only;
-        /// one that accepted more kinds keeps them. A later <c>WithPsk</c> replaces it.
-        /// </summary>
-        /// <param name="identity">The proxy's identity, as the server has it.</param>
-        /// <param name="key">
-        /// The key, 16 to 256 bytes: what Zabbix's <c>TLSPSKFile</c> holds as hex digits. The options keep it as that text.
-        /// </param>
-        /// <returns>The builder.</returns>
-        /// <exception cref="ArgumentException"><paramref name="identity"/> is empty, or <paramref name="key"/> isn't 16 to 256 bytes.</exception>
-        /// <exception cref="ArgumentNullException"><paramref name="identity"/> is <see langword="null"/>.</exception>
-        public TBuilder WithPsk(string identity, [ZabbixSecret] ReadOnlySpan<byte> key)
-        {
-            ArgumentNullException.ThrowIfNull(builder);
-            ArgumentException.ThrowIfNullOrEmpty(identity);
-            string hex = ZabbixListenerTls.Hex(key, nameof(key));
-            builder.ConfigureListener(options =>
-            {
-                options.Tls ??= new ZabbixTlsOptions();
-                options.Tls.PskIdentity = identity;
-                options.Tls.Psk = hex;
-                ZabbixListenerTls.Accept(options, ZabbixTlsAcceptModes.Psk);
-            });
-            return builder;
-        }
-
         /// <summary>
         /// Shows each configuration the server pushes to <paramref name="handler"/> before it replaces the one held, which it
         /// may refuse: <see cref="ZabbixProxyConfigVerdict.Refuse"/> keeps the one held, and the server reads the reason in

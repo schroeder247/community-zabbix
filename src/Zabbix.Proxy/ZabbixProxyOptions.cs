@@ -69,8 +69,8 @@ public sealed class ZabbixProxyOptions : IValidatableObject
     [Range(1, int.MaxValue)]
     public int? MaxItems { get; set; }
 
-    /// <inheritdoc cref="ZabbixStorePolicy{T}.Overflow"/>
-    public BoundedChannelFullMode Overflow { get; set; } = BoundedChannelFullMode.DropOldest;
+    /// <inheritdoc cref="ZabbixStorePolicy{T}.FullMode"/>
+    public BoundedChannelFullMode FullMode { get; set; } = BoundedChannelFullMode.DropOldest;
 
     /// <summary>The listener: the trapper agents and senders reach the proxy on, and for a passive proxy the server too.</summary>
     [ValidateObjectMembers]
@@ -105,7 +105,7 @@ public sealed class ZabbixProxyOptions : IValidatableObject
     internal ZabbixStorePolicy<ZabbixValue> StoragePolicy(Func<ZabbixValue, bool> admit) => new()
     {
         MaxItems = MaxItems ?? ZabbixStorePolicy<ZabbixValue>.DefaultMaxItems,
-        Overflow = Overflow,
+        FullMode = FullMode,
         MaxAge = OfflineBuffer,
         Admit = admit,
     };
@@ -118,7 +118,7 @@ public sealed class ZabbixProxyOptions : IValidatableObject
     internal ZabbixStorePolicy<T> SimpleStoragePolicy<T>() => new()
     {
         MaxItems = MaxItems ?? ZabbixStorePolicy<T>.DefaultMaxItems,
-        Overflow = Overflow,
+        FullMode = FullMode,
         MaxAge = OfflineBuffer,
     };
 

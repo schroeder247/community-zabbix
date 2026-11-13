@@ -8,12 +8,13 @@ namespace Community.Zabbix;
 
 /// <summary>
 /// Represents a proxy being set up, in the shape of <c>IHttpClientBuilder</c>: its name and the container it's registered
-/// in. <see cref="ZabbixProxyBuilderExtensions"/> holds the verbs both proxies have, and the store's verbs
+/// in. <see cref="ZabbixProxyBuilderExtensions"/> holds the verbs both proxies have, the store's verbs
 /// (<see cref="ZabbixStoreBuilderExtensions"/>) and the listener's (<see cref="ZabbixListenerBuilderExtensions"/>) are the
-/// ones a push agent and a passive agent have. <see cref="IZabbixActiveProxyBuilder"/> and
-/// <see cref="IZabbixPassiveProxyBuilder"/> are each proxy's own.
+/// ones a push agent and a passive agent have, and the connection verbs (<see cref="ZabbixConnectionBuilderExtensions"/>)
+/// the ones the wire client and the agents have. <see cref="IZabbixActiveProxyBuilder"/> and
+/// <see cref="IZabbixPassiveProxyBuilder"/> are each proxy's own, and each says where its connection is kept.
 /// </summary>
-public interface IZabbixProxyBuilder : IZabbixStoreBuilder, IZabbixListenerBuilder
+public interface IZabbixProxyBuilder : IZabbixStoreBuilder, IZabbixListenerBuilder, IZabbixConnectionBuilder
 {
     /// <summary>The proxy's name as the server knows it: the name of its options, and the key it's registered under.</summary>
     new string Name { get; }

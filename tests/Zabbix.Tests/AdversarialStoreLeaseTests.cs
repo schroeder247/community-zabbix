@@ -108,7 +108,7 @@ public sealed class AdversarialStoreLeaseTests
     [InlineData("durable", BoundedChannelFullMode.DropOldest, new[] { 2, 3, 4 })]
     public async Task The_item_cap_holds_exactly_max_items_and_counts_exactly_one_drop_for_one_record_over_it(string kind, BoundedChannelFullMode overflow, int[] kept)
     {
-        await using ZabbixStore<int> store = Store(kind, new ZabbixStorePolicy<int> { MaxItems = 3, Overflow = overflow });
+        await using ZabbixStore<int> store = Store(kind, new ZabbixStorePolicy<int> { MaxItems = 3, FullMode = overflow });
         for (int i = 1; i <= 3; i++) await store.WriteAsync(i, TestContext.Current.CancellationToken);
         Assert.Equal((3, 0L), (store.Count, store.DroppedCount));                                 // at the cap: nothing shed yet
 
@@ -133,7 +133,7 @@ public sealed class AdversarialStoreLeaseTests
     [Fact]
     public async Task A_memory_store_s_cap_counts_what_is_not_yet_leased_so_a_leased_page_is_held_on_top_of_it()
     {
-        await using var store = new ZabbixMemoryStore<int>(new ZabbixStorePolicy<int> { MaxItems = 2, Overflow = BoundedChannelFullMode.DropWrite });
+        await using var store = new ZabbixMemoryStore<int>(new ZabbixStorePolicy<int> { MaxItems = 2, FullMode = BoundedChannelFullMode.DropWrite });
         await store.WriteAsync(1, TestContext.Current.CancellationToken);
         await store.WriteAsync(2, TestContext.Current.CancellationToken);
         LeaseAll(store);                                                                    // in flight, not acknowledged
@@ -147,7 +147,7 @@ public sealed class AdversarialStoreLeaseTests
     [Fact]
     public async Task A_durable_store_s_cap_counts_leased_records_too()
     {
-        await using var store = new AdversarialRowStore<int>(new ZabbixStorePolicy<int> { MaxItems = 2, Overflow = BoundedChannelFullMode.DropWrite });
+        await using var store = new AdversarialRowStore<int>(new ZabbixStorePolicy<int> { MaxItems = 2, FullMode = BoundedChannelFullMode.DropWrite });
         await store.WriteAsync(1, TestContext.Current.CancellationToken);
         await store.WriteAsync(2, TestContext.Current.CancellationToken);
         LeaseAll(store);

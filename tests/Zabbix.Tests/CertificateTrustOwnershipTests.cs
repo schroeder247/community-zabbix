@@ -34,7 +34,7 @@ public sealed class CertificateTrustOwnershipTests : IDisposable
         using X509Certificate2 leaf = request.Create(ca, ca.NotBefore, ca.NotAfter, [1, 2, 3]);   // the CA's own dates: a second clock read could fall past them
         _certificate = new ZabbixTlsOptions
         {
-            Mode = ZabbixTlsMode.Certificate,
+            Mode = ZabbixTlsConnectMode.Certificate,
             CaFile = Write("ca.pem", ca.ExportCertificatePem()),
             CertificateFile = Write("leaf.pem", leaf.ExportCertificatePem()),
             KeyFile = Write("leaf.key", key.ExportPkcs8PrivateKeyPem()),
@@ -61,7 +61,7 @@ public sealed class CertificateTrustOwnershipTests : IDisposable
     [Fact]
     public async Task A_certificate_file_that_cannot_be_read_fails_a_wire_client_s_first_request_as_its_state()
     {
-        var unreadable = new ZabbixTlsOptions { Mode = ZabbixTlsMode.Certificate, CaFile = Path.Combine(_directory, "absent.pem"), CertificateFile = _certificate.CertificateFile, KeyFile = _certificate.KeyFile };
+        var unreadable = new ZabbixTlsOptions { Mode = ZabbixTlsConnectMode.Certificate, CaFile = Path.Combine(_directory, "absent.pem"), CertificateFile = _certificate.CertificateFile, KeyFile = _certificate.KeyFile };
         using var wire = new ZabbixWireClient(new ZabbixWireClientOptions { Server = "127.0.0.1", Connection = new ZabbixConnectionOptions { Tls = unreadable } });
 
         InvalidOperationException failed = await Assert.ThrowsAsync<InvalidOperationException>(() => wire.PingAsync(TestContext.Current.CancellationToken));

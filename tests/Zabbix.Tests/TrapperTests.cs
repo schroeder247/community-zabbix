@@ -100,7 +100,7 @@ public sealed class TrapperTests
     [Fact]
     public async Task A_store_that_sheds_the_incoming_value_has_the_trapper_answer_it_failed()
     {
-        await using var store = new ZabbixMemoryStore<ZabbixValue>(new ZabbixStorePolicy<ZabbixValue> { MaxItems = 1, Overflow = BoundedChannelFullMode.DropWrite });
+        await using var store = new ZabbixMemoryStore<ZabbixValue>(new ZabbixStorePolicy<ZabbixValue> { MaxItems = 1, FullMode = BoundedChannelFullMode.DropWrite });
         var trapper = new ZabbixTrapper(store);
 
         await trapper.Handler(new ZabbixRequest(ThreeValues, null), TestContext.Current.CancellationToken);

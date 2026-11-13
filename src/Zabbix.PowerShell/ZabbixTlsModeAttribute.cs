@@ -5,9 +5,9 @@ using System.Management.Automation;
 namespace Community.Zabbix.PowerShell;
 
 /// <summary>
-/// A connection's TLS mode (<c>-Tls</c>), a <see cref="ZabbixTlsMode"/>: its member names bind as any enum's do, and so
-/// do the words of Zabbix's own <c>TLSConnect</c> (<c>unencrypted</c>, <c>psk</c>, <c>cert</c>) and the member names
-/// <c>-TlsAccept</c> takes (<c>Psk</c>), which the enum's own conversion would refuse.
+/// A connection's TLS mode (<c>-Tls</c>), a <see cref="ZabbixTlsConnectMode"/>: its member names bind as any enum's do
+/// (<c>Psk</c>, the name <c>-TlsAccept</c> takes too), and so does <c>cert</c>, Zabbix's own word in <c>TLSConnect</c>,
+/// which the enum's own conversion would refuse.
 /// </summary>
 [AttributeUsage(AttributeTargets.Property | AttributeTargets.Field, AllowMultiple = false)]
 internal sealed class ZabbixTlsModeAttribute : ArgumentTransformationAttribute
@@ -16,11 +16,6 @@ internal sealed class ZabbixTlsModeAttribute : ArgumentTransformationAttribute
     public override object? Transform(EngineIntrinsics engineIntrinsics, object? inputData)
     {
         object? input = inputData is PSObject wrapped ? wrapped.BaseObject : inputData;
-        return input is string text ? text.Trim().ToUpperInvariant() switch
-        {
-            "PSK" => ZabbixTlsMode.PreSharedKey,
-            "CERT" => ZabbixTlsMode.Certificate,
-            _ => input,
-        } : input;
+        return input is string text && text.Trim().Equals("cert", StringComparison.OrdinalIgnoreCase) ? ZabbixTlsConnectMode.Certificate : input;
     }
 }

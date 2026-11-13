@@ -27,6 +27,8 @@ using MeterProvider metrics = Sdk.CreateMeterProviderBuilder()
 ```
 
 - The sources and meters are process-wide, so these providers see every client and agent in the process.
+- A builder's `UseMeterFactory` puts a client's or an agent's instruments on your `IMeterFactory`, as a host's container does.
+  The wire client's constructor `new ZabbixWireClient(options, loggers, time, meters)` takes one too.
 - The exporters read `OTEL_EXPORTER_OTLP_ENDPOINT` and the other `OTEL_*` variables.
 - Every source and meter is named under `Community.Zabbix.`, so the wildcard picks up a layer added later.
 - To take one layer only, name it: `AddSource(ZabbixTelemetryNames.Api)`.
@@ -151,7 +153,7 @@ state, because a plain logger drops it.
 
 | Class | Attribute | What it holds | What the SDK's redactor does |
 | --- | --- | --- | --- |
-| `Secret` | `[ZabbixSecret]` | Tokens, passwords, and pre-shared keys: `ZabbixClientOptions.ApiToken`, `ZabbixListenerOptions.PreSharedKeys`, `ZabbixConnectorOptions.BearerToken` | Erases it in every environment |
+| `Secret` | `[ZabbixSecret]` | Tokens, passwords, and pre-shared keys: `ZabbixClientOptions.ApiToken`, `ZabbixListenerOptions.AllowedPsks`, `ZabbixConnectorOptions.BearerToken` | Erases it in every environment |
 | `ItemKey` | `[ZabbixItemKeyData]` | Item keys | Keeps the name and masks the parameters (`ZabbixItemKeyRedactor`): `web.page.get[host,,user:password]` is logged as `web.page.get[***]` |
 | `PeerText` | `[ZabbixPeerText]` | A server's, proxy's, or agent's own explanation | Writes `[redacted]` (`ZabbixPeerTextRedactor`), because Zabbix echoes the request into it |
 | `Personal` | `[ZabbixPersonal]` | User names | Nothing: your fallback redactor handles it, as it handles any class without a redactor. The default fallback erases it |

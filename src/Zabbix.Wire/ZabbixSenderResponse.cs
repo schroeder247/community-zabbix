@@ -11,13 +11,38 @@ namespace Community.Zabbix;
 /// send of several frames answers with the sum of their replies: the counters add up, <see cref="Frames"/> says how many
 /// there were, and <see cref="Info"/> reads as one reply of the server's.
 /// </summary>
-/// <param name="Processed">Values the server took.</param>
-/// <param name="Failed">Values the server refused (an unknown host or key, a wrong type, a denied <c>trapper_hosts</c>).</param>
-/// <param name="Total">Values in the request.</param>
-/// <param name="TimeSpent">How long the server took over the values, its own timing (<c>seconds spent</c>).</param>
-/// <param name="Info">The raw <c>info</c> line; for several frames, the summed counters written in the server's format.</param>
-public sealed record ZabbixSenderResponse(int Processed, int Failed, int Total, TimeSpan TimeSpent, string Info)
+public sealed record ZabbixSenderResponse
 {
+    /// <summary>Initializes an answer.</summary>
+    /// <param name="processed">Values the server took.</param>
+    /// <param name="failed">Values the server refused (an unknown host or key, a wrong type, a denied <c>trapper_hosts</c>).</param>
+    /// <param name="total">Values in the request.</param>
+    /// <param name="timeSpent">How long the server took over the values, its own timing (<c>seconds spent</c>).</param>
+    /// <param name="info">The raw <c>info</c> line; for several frames, the summed counters written in the server's format.</param>
+    public ZabbixSenderResponse(int processed, int failed, int total, TimeSpan timeSpent, string info)
+    {
+        Processed = processed;
+        Failed = failed;
+        Total = total;
+        TimeSpent = timeSpent;
+        Info = info;
+    }
+
+    /// <summary>Gets how many values the server took.</summary>
+    public int Processed { get; init; }
+
+    /// <summary>Gets how many values the server refused: an unknown host or key, a wrong type, a denied <c>trapper_hosts</c>.</summary>
+    public int Failed { get; init; }
+
+    /// <summary>Gets how many values the request held.</summary>
+    public int Total { get; init; }
+
+    /// <summary>Gets how long the server took over the values, its own timing (<c>seconds spent</c>).</summary>
+    public TimeSpan TimeSpent { get; init; }
+
+    /// <summary>Gets the raw <c>info</c> line; for several frames, the summed counters written in the server's format.</summary>
+    public string Info { get; init; }
+
     /// <summary>Gets how many frames, each answered by the server, this answer sums; 1 for one reply.</summary>
     public int Frames { get; init; } = 1;
 

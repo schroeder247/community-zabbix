@@ -526,7 +526,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 - `ZabbixHostUpdateMacroRequest[]`: Bound to -Macro (ByPropertyName). macros of a ZabbixHostUpdateRequest.
 - `ZabbixMonitoredBy`: Bound to -MonitoredBy (ByPropertyName). The monitored by values: ZBX_MONITORED_BY_* in defines.inc.php.
 - `ulong`: Bound to -ProxyId (ByPropertyName), -ProxyGroupId (ByPropertyName).
-- `ZabbixTlsConnectMode`: Bound to -TlsConnect (ByPropertyName). The TLS connect mode values: HOST_ENCRYPTION_* in defines.inc.php.
+- `ZabbixTlsConnectMode`: Bound to -TlsConnect (ByPropertyName). How a connection is protected: Zabbix's TLSConnect, which an agent, a proxy and the wire client connect with, and the tls_connect of a host or proxy in the API.
 - `ZabbixTlsAcceptModes`: Bound to -TlsAccept (ByPropertyName). The connections a host or proxy accepts: a set of HOST_ENCRYPTION_* bits.
 - `string`: Bound to -TlsPskIdentity (ByPropertyName), -TlsIssuer (ByPropertyName), -TlsSubject (ByPropertyName), -Name (ByPropertyName), -IpmiUserName (ByPropertyName), -DisplayName (ByPropertyName), -Description (ByPropertyName). Text.
 - `ZabbixReference<ZabbixHostGroup>[]`: Bound to -Group (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.

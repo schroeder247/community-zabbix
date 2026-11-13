@@ -8,7 +8,7 @@ Pulls an active proxy's configuration once, with no session.
 ## SYNTAX
 
 ```
-Receive-ZbxProxyConfig [-ProxyName] <string> [-Server] <DnsEndPoint[]> [-Held <ZabbixProxyConfig>] [-Tls <ZabbixTlsMode>] [-PskIdentity <string>] [-Psk <SecureString>] [-Certificate <string>] [-CertificateKey <string>] [-CertificateAuthority <string>] [-CertificateRevocationList <string>] [-ServerIssuer <string>] [-ServerSubject <string>] [<CommonParameters>]
+Receive-ZbxProxyConfig [-ProxyName] <string> [-Server] <DnsEndPoint[]> [-Held <ZabbixProxyConfig>] [-Tls <ZabbixTlsConnectMode>] [-PskIdentity <string>] [-Psk <SecureString>] [-Certificate <string>] [-CertificateKey <string>] [-CertificateAuthority <string>] [-CertificateRevocationList <string>] [-ServerIssuer <string>] [-ServerSubject <string>] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -93,11 +93,11 @@ The configuration already held (a prior pull's result); everything is asked for 
 
 ### -Tls
 
-How the connection is protected (Zabbix's TLSConnect): Unencrypted, PreSharedKey (or psk) or Certificate (or cert). When omitted, PreSharedKey if -Psk or -PskIdentity is given, Certificate if a certificate parameter is, and unencrypted if neither is.
+How the connection is protected (Zabbix's TLSConnect): Unencrypted, Psk or Certificate (or cert). When omitted, Psk if -Psk or -PskIdentity is given, Certificate if a certificate parameter is, and unencrypted if neither is.
 
 | | |
 | --- | --- |
-| Type | `ZabbixTlsMode` |
+| Type | `ZabbixTlsConnectMode` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

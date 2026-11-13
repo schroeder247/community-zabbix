@@ -48,6 +48,12 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api)
     // them (ZabbixExtensionDataGuard.ReplyShapes); CountAsync counts, adding countOutput to the parameters it sends.
     private static readonly HashSet<string> s_replyShapes = new(StringComparer.Ordinal) { "countOutput", "groupCount", "groupBy", "preservekeys" };
 
+    // The enums Community.Zabbix.Abstractions declares, by hand, with the same name, values and JSON converter, because a
+    // package below the API uses them too: the wire's connection options connect with the API's TLSConnect modes
+    // (Community.Zabbix.Wire can't reference the API, ADR 0006). The records name them as they name any enum, and the
+    // description still holds their members for the cmdlets' help; only the declaration isn't written here.
+    private static readonly HashSet<string> s_declaredInAbstractions = new(StringComparer.Ordinal) { "ZabbixTlsConnectMode" };
+
     /// <summary>The generated files of one part, and what was refused.</summary>
     /// <param name="part">Which assembly is being built.</param>
     /// <param name="cancellationToken">Stops between files.</param>
@@ -62,6 +68,7 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api)
             foreach (EnumDescription e in api.Enums)
             {
                 cancellationToken.ThrowIfCancellationRequested();
+                if (s_declaredInAbstractions.Contains(Prefixed(e.Name))) continue;
                 files.Add(new(Prefixed(e.Name) + ".g.cs", EmitEnum(e)));
             }
             foreach (TypeDescription t in api.Types)

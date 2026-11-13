@@ -136,7 +136,7 @@ Community.Zabbix.PowerShell.Commands.ConnectZbxServerCommand.TrapperServerIssuer
 Community.Zabbix.PowerShell.Commands.ConnectZbxServerCommand.TrapperServerIssuer.set -> void
 Community.Zabbix.PowerShell.Commands.ConnectZbxServerCommand.TrapperServerSubject.get -> string?
 Community.Zabbix.PowerShell.Commands.ConnectZbxServerCommand.TrapperServerSubject.set -> void
-Community.Zabbix.PowerShell.Commands.ConnectZbxServerCommand.TrapperTls.get -> Community.Zabbix.ZabbixTlsMode?
+Community.Zabbix.PowerShell.Commands.ConnectZbxServerCommand.TrapperTls.get -> Community.Zabbix.ZabbixTlsConnectMode?
 Community.Zabbix.PowerShell.Commands.ConnectZbxServerCommand.TrapperTls.set -> void
 Community.Zabbix.PowerShell.Commands.ConnectZbxServerCommand.Uri.get -> System.Uri?
 Community.Zabbix.PowerShell.Commands.ConnectZbxServerCommand.Uri.set -> void
@@ -5469,7 +5469,7 @@ Community.Zabbix.PowerShell.ZabbixServerWireCmdlet.ServerIssuer.get -> string?
 Community.Zabbix.PowerShell.ZabbixServerWireCmdlet.ServerIssuer.set -> void
 Community.Zabbix.PowerShell.ZabbixServerWireCmdlet.ServerSubject.get -> string?
 Community.Zabbix.PowerShell.ZabbixServerWireCmdlet.ServerSubject.set -> void
-Community.Zabbix.PowerShell.ZabbixServerWireCmdlet.Tls.get -> Community.Zabbix.ZabbixTlsMode?
+Community.Zabbix.PowerShell.ZabbixServerWireCmdlet.Tls.get -> Community.Zabbix.ZabbixTlsConnectMode?
 Community.Zabbix.PowerShell.ZabbixServerWireCmdlet.Tls.set -> void
 Community.Zabbix.PowerShell.ZabbixServerWireCmdlet.ZabbixServerWireCmdlet() -> void
 Community.Zabbix.PowerShell.ZabbixSetCmdlet<TEntity, TRequest>
@@ -5511,7 +5511,7 @@ Community.Zabbix.PowerShell.ZabbixTlsCmdlet.ServerSubject.get -> string?
 Community.Zabbix.PowerShell.ZabbixTlsCmdlet.ServerSubject.set -> void
 Community.Zabbix.PowerShell.ZabbixTlsCmdlet.ZabbixTlsCmdlet() -> void
 Community.Zabbix.PowerShell.ZabbixWireCmdlet
-Community.Zabbix.PowerShell.ZabbixWireCmdlet.Tls.get -> Community.Zabbix.ZabbixTlsMode?
+Community.Zabbix.PowerShell.ZabbixWireCmdlet.Tls.get -> Community.Zabbix.ZabbixTlsConnectMode?
 Community.Zabbix.PowerShell.ZabbixWireCmdlet.Tls.set -> void
 Community.Zabbix.PowerShell.ZabbixWireCmdlet.ZabbixWireCmdlet() -> void
 const Community.Zabbix.PowerShell.Commands.ZabbixTagCommand.ByName = "ByName" -> string!

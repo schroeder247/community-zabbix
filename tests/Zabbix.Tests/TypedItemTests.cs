@@ -35,24 +35,24 @@ public sealed class TypedItemTests
     [Fact]
     public void An_item_reads_and_writes_each_type_as_Zabbix_carries_it()
     {
-        Assert.Equal(42L, Requests.Parse("42"));
-        Assert.Equal("42", Requests.Format(42L));
-        Assert.Equal(0.75, new ZabbixItemKey<double>("a").Parse("0.75"));
-        Assert.Equal("0.75", new ZabbixItemKey<double>("a").Format(0.75));
-        Assert.True(new ZabbixItemKey<bool>("a").Parse("1"));
-        Assert.False(new ZabbixItemKey<bool>("a").Parse("0"));
-        Assert.Equal("1", new ZabbixItemKey<bool>("a").Format(true));
-        Assert.Equal(TimeSpan.FromSeconds(90), new ZabbixItemKey<TimeSpan>("a").Parse("90"));
-        Assert.Equal(DateTimeOffset.UnixEpoch.AddSeconds(100), new ZabbixItemKey<DateTimeOffset>("a").Parse("100"));
-        Assert.Equal("100", new ZabbixItemKey<DateTimeOffset>("a").Format(DateTimeOffset.UnixEpoch.AddSeconds(100)));
-        Assert.Equal("text", Version.Parse("text"));
+        Assert.Equal(42L, Requests.ParseValue("42"));
+        Assert.Equal("42", Requests.FormatValue(42L));
+        Assert.Equal(0.75, new ZabbixItemKey<double>("a").ParseValue("0.75"));
+        Assert.Equal("0.75", new ZabbixItemKey<double>("a").FormatValue(0.75));
+        Assert.True(new ZabbixItemKey<bool>("a").ParseValue("1"));
+        Assert.False(new ZabbixItemKey<bool>("a").ParseValue("0"));
+        Assert.Equal("1", new ZabbixItemKey<bool>("a").FormatValue(true));
+        Assert.Equal(TimeSpan.FromSeconds(90), new ZabbixItemKey<TimeSpan>("a").ParseValue("90"));
+        Assert.Equal(DateTimeOffset.UnixEpoch.AddSeconds(100), new ZabbixItemKey<DateTimeOffset>("a").ParseValue("100"));
+        Assert.Equal("100", new ZabbixItemKey<DateTimeOffset>("a").FormatValue(DateTimeOffset.UnixEpoch.AddSeconds(100)));
+        Assert.Equal("text", Version.ParseValue("text"));
     }
 
     [Fact]
     public void A_value_of_another_type_says_so_and_Zabbix_stores_no_NaN()
     {
-        Assert.Throws<FormatException>(() => Requests.Parse("not a number"));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new ZabbixItemKey<double>("a").Format(double.NaN));
+        Assert.Throws<FormatException>(() => Requests.ParseValue("not a number"));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new ZabbixItemKey<double>("a").FormatValue(double.NaN));
     }
 
     [Fact]

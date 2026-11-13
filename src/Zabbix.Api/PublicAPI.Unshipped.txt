@@ -17421,11 +17421,6 @@ Community.Zabbix.ZabbixTlsAcceptModes.Certificate = 4 -> Community.Zabbix.Zabbix
 Community.Zabbix.ZabbixTlsAcceptModes.None = 0 -> Community.Zabbix.ZabbixTlsAcceptModes
 Community.Zabbix.ZabbixTlsAcceptModes.Psk = 2 -> Community.Zabbix.ZabbixTlsAcceptModes
 Community.Zabbix.ZabbixTlsAcceptModes.Unencrypted = 1 -> Community.Zabbix.ZabbixTlsAcceptModes
-Community.Zabbix.ZabbixTlsConnectMode
-Community.Zabbix.ZabbixTlsConnectMode.Certificate = 4 -> Community.Zabbix.ZabbixTlsConnectMode
-Community.Zabbix.ZabbixTlsConnectMode.None = 0 -> Community.Zabbix.ZabbixTlsConnectMode
-Community.Zabbix.ZabbixTlsConnectMode.Psk = 2 -> Community.Zabbix.ZabbixTlsConnectMode
-Community.Zabbix.ZabbixTlsConnectMode.Unencrypted = 1 -> Community.Zabbix.ZabbixTlsConnectMode
 Community.Zabbix.ZabbixToken
 Community.Zabbix.ZabbixToken.<Clone>$() -> Community.Zabbix.ZabbixToken!
 Community.Zabbix.ZabbixToken.CreatedAt.get -> System.DateTimeOffset?

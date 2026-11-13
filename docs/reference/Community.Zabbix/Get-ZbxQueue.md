@@ -10,13 +10,13 @@ Gets how many items are overdue on the server, and by how much.
 ### Overview (Default)
 
 ```
-Get-ZbxQueue [-Server <DnsEndPoint[]>] [-ByProxy] [-Tls <ZabbixTlsMode>] [-PskIdentity <string>] [-Psk <SecureString>] [-Certificate <string>] [-CertificateKey <string>] [-CertificateAuthority <string>] [-CertificateRevocationList <string>] [-ServerIssuer <string>] [-ServerSubject <string>] [-Connection <ZabbixConnection>] [<CommonParameters>]
+Get-ZbxQueue [-Server <DnsEndPoint[]>] [-ByProxy] [-Tls <ZabbixTlsConnectMode>] [-PskIdentity <string>] [-Psk <SecureString>] [-Certificate <string>] [-CertificateKey <string>] [-CertificateAuthority <string>] [-CertificateRevocationList <string>] [-ServerIssuer <string>] [-ServerSubject <string>] [-Connection <ZabbixConnection>] [<CommonParameters>]
 ```
 
 ### Details
 
 ```
-Get-ZbxQueue [-Server <DnsEndPoint[]>] -Details [-Limit <int>] [-Tls <ZabbixTlsMode>] [-PskIdentity <string>] [-Psk <SecureString>] [-Certificate <string>] [-CertificateKey <string>] [-CertificateAuthority <string>] [-CertificateRevocationList <string>] [-ServerIssuer <string>] [-ServerSubject <string>] [-Connection <ZabbixConnection>] [<CommonParameters>]
+Get-ZbxQueue [-Server <DnsEndPoint[]>] -Details [-Limit <int>] [-Tls <ZabbixTlsConnectMode>] [-PskIdentity <string>] [-Psk <SecureString>] [-Certificate <string>] [-CertificateKey <string>] [-CertificateAuthority <string>] [-CertificateRevocationList <string>] [-ServerIssuer <string>] [-ServerSubject <string>] [-Connection <ZabbixConnection>] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -105,11 +105,11 @@ How many overdue items to list; 100 by default.
 
 ### -Tls
 
-How the connection to the trapper is protected (Zabbix's TLSConnect): Unencrypted, PreSharedKey (or psk) or Certificate (or cert). When omitted, PreSharedKey if -Psk or -PskIdentity is given, Certificate if a certificate parameter is; with no TLS parameter at all, the connection's (Connect-ZbxServer -TrapperTls), unencrypted when it has none.
+How the connection to the trapper is protected (Zabbix's TLSConnect): Unencrypted, Psk or Certificate (or cert). When omitted, Psk if -Psk or -PskIdentity is given, Certificate if a certificate parameter is; with no TLS parameter at all, the connection's (Connect-ZbxServer -TrapperTls), unencrypted when it has none.
 
 | | |
 | --- | --- |
-| Type | `ZabbixTlsMode` |
+| Type | `ZabbixTlsConnectMode` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

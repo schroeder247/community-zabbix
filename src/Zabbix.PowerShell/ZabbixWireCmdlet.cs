@@ -12,13 +12,13 @@ namespace Community.Zabbix.PowerShell;
 public abstract class ZabbixWireCmdlet : ZabbixTlsCmdlet
 {
     /// <summary>
-    /// How the connection is protected (Zabbix's <c>TLSConnect</c>): <c>Unencrypted</c>, <c>PreSharedKey</c> (or
-    /// <c>psk</c>) or <c>Certificate</c> (or <c>cert</c>). When omitted, <c>PreSharedKey</c> if <c>-Psk</c> or
+    /// How the connection is protected (Zabbix's <c>TLSConnect</c>): <c>Unencrypted</c>, <c>Psk</c> or
+    /// <c>Certificate</c> (or <c>cert</c>). When omitted, <c>Psk</c> if <c>-Psk</c> or
     /// <c>-PskIdentity</c> is given, <c>Certificate</c> if a certificate parameter is, and unencrypted if neither is.
     /// </summary>
     [Parameter]
     [ZabbixTlsMode]
-    public ZabbixTlsMode? Tls { get; set; }
+    public ZabbixTlsConnectMode? Tls { get; set; }
 
     /// <summary>The TLS words of this command, or <see langword="null"/> when none is given (unencrypted); read once <see cref="BeginProcessing"/> has run.</summary>
     private protected ZabbixTlsOptions? TlsOptions { get; private set; }

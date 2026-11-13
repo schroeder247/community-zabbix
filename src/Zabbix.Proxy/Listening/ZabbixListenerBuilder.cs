@@ -131,14 +131,8 @@ public sealed class ZabbixListenerBuilder : IZabbixListenerBuilder
         ArgumentException.ThrowIfNullOrWhiteSpace(certificateFile);
         ArgumentException.ThrowIfNullOrWhiteSpace(keyFile);
         ArgumentException.ThrowIfNullOrWhiteSpace(caFile);
-        return Configure(options =>
-        {
-            options.Tls ??= new ZabbixTlsOptions();
-            options.Tls.CertificateFile = certificateFile;
-            options.Tls.KeyFile = keyFile;
-            options.Tls.CaFile = caFile;
-            ZabbixListenerTls.Accept(options, ZabbixTlsAcceptModes.Certificate);
-        });
+        var certificate = new Protocol.ZabbixConnectionSetting.Certificate(certificateFile, keyFile, caFile);
+        return Configure(options => ZabbixListenerTls.Connect(options, certificate));
     }
 
     /// <summary>Sets any of the listener's options, in order with the other verbs.</summary>

@@ -62,7 +62,7 @@ public sealed class AdversarialTlsTests : IDisposable
     }
 
     private static ZabbixExchangeCallback PskClient(ZabbixServerNode node, string identity, string key, ILogger? logger = null)
-        => ZabbixFrames.Connect(node, new ZabbixConnectionOptions { Tls = new ZabbixTlsOptions { Mode = ZabbixTlsMode.PreSharedKey, PskIdentity = identity, Psk = key } }, logger: logger);
+        => ZabbixFrames.Connect(node, new ZabbixConnectionOptions { Tls = new ZabbixTlsOptions { Mode = ZabbixTlsConnectMode.Psk, PskIdentity = identity, Psk = key } }, logger: logger);
 
     // Every rendering a record or an exception has: the message, the exception chain, the structured values.
     private static IEnumerable<string> Rendered(FakeLogCollector logs, params Exception?[] thrown)
@@ -82,7 +82,7 @@ public sealed class AdversarialTlsTests : IDisposable
     {
         var serverLogs = new FakeLogCollector();
         var clientLogs = new FakeLogCollector();
-        (ZabbixListener listener, ZabbixServerNode node) = await StartAsync(o => { o.TlsAccept = ZabbixTlsAcceptModes.Psk; o.PreSharedKeys["edge-01"] = Key; }, new FakeLogger<ZabbixListener>(serverLogs));
+        (ZabbixListener listener, ZabbixServerNode node) = await StartAsync(o => { o.TlsAccept = ZabbixTlsAcceptModes.Psk; o.AllowedPsks["edge-01"] = Key; }, new FakeLogger<ZabbixListener>(serverLogs));
         Exception failure;
         try
         {
@@ -99,7 +99,7 @@ public sealed class AdversarialTlsTests : IDisposable
     public async Task An_unknown_identity_is_refused_and_the_configured_key_is_not_rendered()
     {
         var serverLogs = new FakeLogCollector();
-        (ZabbixListener listener, ZabbixServerNode node) = await StartAsync(o => { o.TlsAccept = ZabbixTlsAcceptModes.Psk; o.PreSharedKeys["edge-01"] = Key; }, new FakeLogger<ZabbixListener>(serverLogs));
+        (ZabbixListener listener, ZabbixServerNode node) = await StartAsync(o => { o.TlsAccept = ZabbixTlsAcceptModes.Psk; o.AllowedPsks["edge-01"] = Key; }, new FakeLogger<ZabbixListener>(serverLogs));
         Exception failure;
         try
         {
@@ -156,7 +156,7 @@ public sealed class AdversarialTlsTests : IDisposable
     [Fact]
     public void An_identity_longer_than_upstream_s_512_bytes_is_refused_at_validation()
     {
-        var options = new ZabbixTlsOptions { Mode = ZabbixTlsMode.PreSharedKey, PskIdentity = new string('i', 513), Psk = Key };
+        var options = new ZabbixTlsOptions { Mode = ZabbixTlsConnectMode.Psk, PskIdentity = new string('i', 513), Psk = Key };
 
         List<ValidationResult> failures = [.. options.Validate(new ValidationContext(options))];
 
@@ -168,7 +168,7 @@ public sealed class AdversarialTlsTests : IDisposable
     [InlineData("zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz")]
     public void A_client_with_a_malformed_key_fails_validation_without_repeating_the_key(string bad)
     {
-        var options = new ZabbixTlsOptions { Mode = ZabbixTlsMode.PreSharedKey, PskIdentity = "edge-01", Psk = bad };
+        var options = new ZabbixTlsOptions { Mode = ZabbixTlsConnectMode.Psk, PskIdentity = "edge-01", Psk = bad };
 
         List<ValidationResult> failures = [.. options.Validate(new ValidationContext(options))];
 
@@ -183,7 +183,7 @@ public sealed class AdversarialTlsTests : IDisposable
     {
         var options = new ZabbixListenerOptions { TlsAccept = ZabbixTlsAcceptModes.Psk };
         options.AllowedPeers.Add("127.0.0.1");
-        options.PreSharedKeys["edge-01"] = bad;
+        options.AllowedPsks["edge-01"] = bad;
 
         List<ValidationResult> failures = [.. options.Validate(new ValidationContext(options))];
 
@@ -204,7 +204,7 @@ public sealed class AdversarialTlsTests : IDisposable
     public async Task Garbage_on_the_socket_after_a_completed_psk_handshake_closes_the_connection_and_the_handler_never_runs()
     {
         var logs = new FakeLogCollector();
-        (ZabbixListener listener, ZabbixServerNode node) = await StartAsync(o => { o.TlsAccept = ZabbixTlsAcceptModes.Psk; o.PreSharedKeys["edge-01"] = Key; }, new FakeLogger<ZabbixListener>(logs));
+        (ZabbixListener listener, ZabbixServerNode node) = await StartAsync(o => { o.TlsAccept = ZabbixTlsAcceptModes.Psk; o.AllowedPsks["edge-01"] = Key; }, new FakeLogger<ZabbixListener>(logs));
         int read;
         try
         {
@@ -241,7 +241,7 @@ public sealed class AdversarialTlsTests : IDisposable
         {
             o.TlsAccept = ZabbixTlsAcceptModes.Psk | ZabbixTlsAcceptModes.Certificate;
             o.Tls = new ZabbixTlsOptions { CaFile = ca, CertificateFile = certificate, KeyFile = key };
-            o.PreSharedKeys["edge-01"] = Key;
+            o.AllowedPsks["edge-01"] = Key;
         }, new FakeLogger<ZabbixListener>(logs), time: time);
         int read;
         try
@@ -316,7 +316,7 @@ public sealed class AdversarialTlsTests : IDisposable
         Exception failure;
         try
         {
-            ZabbixExchangeCallback exchange = ZabbixFrames.Connect(node, new ZabbixConnectionOptions { Tls = new ZabbixTlsOptions { Mode = ZabbixTlsMode.Certificate, CaFile = ca, CertificateFile = clientCertificate, KeyFile = clientKey } });
+            ZabbixExchangeCallback exchange = ZabbixFrames.Connect(node, new ZabbixConnectionOptions { Tls = new ZabbixTlsOptions { Mode = ZabbixTlsConnectMode.Certificate, CaFile = ca, CertificateFile = clientCertificate, KeyFile = clientKey } });
             failure = await Assert.ThrowsAnyAsync<Exception>(async () => await exchange("pinned"u8.ToArray(), TestContext.Current.CancellationToken));
         }
         finally { await StopAsync(listener); }
@@ -343,7 +343,7 @@ public sealed class AdversarialTlsTests : IDisposable
         }, new FakeLogger<ZabbixListener>(logs));
         try
         {
-            ZabbixExchangeCallback exchange = ZabbixFrames.Connect(node, new ZabbixConnectionOptions { Tls = new ZabbixTlsOptions { Mode = ZabbixTlsMode.Certificate, CaFile = ca, CertificateFile = clientCertificate, KeyFile = clientKey } });
+            ZabbixExchangeCallback exchange = ZabbixFrames.Connect(node, new ZabbixConnectionOptions { Tls = new ZabbixTlsOptions { Mode = ZabbixTlsConnectMode.Certificate, CaFile = ca, CertificateFile = clientCertificate, KeyFile = clientKey } });
             await Assert.ThrowsAnyAsync<Exception>(async () => await exchange("pinned"u8.ToArray(), TestContext.Current.CancellationToken));
         }
         finally { await StopAsync(listener); }
@@ -363,7 +363,7 @@ public sealed class AdversarialTlsTests : IDisposable
         ReadOnlyMemory<byte> reply;
         try
         {
-            ZabbixExchangeCallback exchange = ZabbixFrames.Connect(node, new ZabbixConnectionOptions { Tls = new ZabbixTlsOptions { Mode = ZabbixTlsMode.Certificate, CaFile = ca, CertificateFile = clientCertificate, KeyFile = clientKey } });
+            ZabbixExchangeCallback exchange = ZabbixFrames.Connect(node, new ZabbixConnectionOptions { Tls = new ZabbixTlsOptions { Mode = ZabbixTlsConnectMode.Certificate, CaFile = ca, CertificateFile = clientCertificate, KeyFile = clientKey } });
             reply = await exchange("pinned"u8.ToArray(), TestContext.Current.CancellationToken);
         }
         finally { await StopAsync(listener); }

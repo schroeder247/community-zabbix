@@ -205,7 +205,7 @@ per-item delays are its due queue over `ZabbixItemDelay`.
   oldest, so the poll keeps its cadence; the trapper's edge holds the push agent's `MaxItems` (100,000) values and
   refuses what does not fit, so the sender is told "failed" for those values rather than "processed" for a value that
   was dropped. The store is where values wait for delivery and where durability lives. Its policy is one closed options type (`ZabbixStorePolicy<T>`, a sealed record
-  with init properties, handed to the store's constructor) — `MaxItems`, `Overflow` (the BCL's `BoundedChannelFullMode`), `MaxAge` (the offline
+  with init properties, handed to the store's constructor) — `MaxItems`, `FullMode` (the BCL's `BoundedChannelFullMode`), `MaxAge` (the offline
   buffer), and two predicates, `Admit` and `Discard` — because "drop the oldest" is a strategy the engine implements
   and "which values are stale" is a selection only the caller can state. It has **two read faces**: the stream (a
   record leaves as it is read) and the **acknowledged face** (`WaitToLeaseAsync`, `TryLease`,

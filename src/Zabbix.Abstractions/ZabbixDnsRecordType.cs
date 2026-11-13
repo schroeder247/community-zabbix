@@ -15,7 +15,7 @@ public enum ZabbixDnsRecordType
     Address,
 
     /// <summary>An IPv6 address (<c>AAAA</c>).</summary>
-    Ipv6Address,
+    IPv6Address,
 
     /// <summary>An authoritative name server (<c>NS</c>).</summary>
     NameServer,

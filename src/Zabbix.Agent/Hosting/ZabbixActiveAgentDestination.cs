@@ -173,7 +173,7 @@ internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IA
     public async Task StartingAsync(CancellationToken cancellationToken)
     {
         _store = new ZabbixMemoryStore<ZabbixAgentDataItem>(
-            new ZabbixStorePolicy<ZabbixAgentDataItem> { MaxItems = _options.MaxItems ?? ZabbixStorePolicy<ZabbixAgentDataItem>.DefaultMaxItems, Overflow = _options.Overflow },
+            new ZabbixStorePolicy<ZabbixAgentDataItem> { MaxItems = _options.MaxItems ?? ZabbixStorePolicy<ZabbixAgentDataItem>.DefaultMaxItems, FullMode = _options.FullMode },
             new ZabbixStoreServices { Name = StoreName, LoggerFactory = _loggers, Meters = _meters, Time = _time });
         Status.Attach(_store);
         ILogger wireLogger = _loggers.CreateLogger<ZabbixActiveAgentDestination>();

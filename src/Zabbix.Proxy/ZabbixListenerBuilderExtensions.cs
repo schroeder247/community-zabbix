@@ -58,7 +58,7 @@ public static class ZabbixListenerBuilderExtensions
 
         /// <summary>
         /// Lets a peer that presents <paramref name="identity"/> connect over TLS with <paramref name="key"/>, as an entry of the
-        /// listener's <see cref="ZabbixListenerOptions.PreSharedKeys"/>: a trapper takes each sending host by its own identity.
+        /// listener's <see cref="ZabbixListenerOptions.AllowedPsks"/>: a trapper takes each sending host by its own identity.
         /// A listener that accepted only unencrypted connections, as it does unless set, then accepts pre-shared-key ones
         /// only; one that accepted more kinds keeps them. A later call for the same identity replaces its key.
         /// </summary>
@@ -76,7 +76,7 @@ public static class ZabbixListenerBuilderExtensions
             string hex = ZabbixListenerTls.Hex(key, nameof(key));
             builder.ConfigureListener(options =>
             {
-                options.PreSharedKeys[identity] = hex;
+                options.AllowedPsks[identity] = hex;
                 ZabbixListenerTls.Accept(options, ZabbixTlsAcceptModes.Psk);
             });
             return builder;

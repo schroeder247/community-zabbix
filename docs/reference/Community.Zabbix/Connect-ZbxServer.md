@@ -10,19 +10,19 @@ Connects the session to a Zabbix server with an endpoint and a credential.
 ### Anonymous (Default)
 
 ```
-Connect-ZbxServer [-Uri] <Uri> [-Name <string>] [-Trapper <DnsEndPoint[]>] [-FrontendUri <Uri>] [-SkipCertificateCheck] [-AllowUnencryptedCredential] [-TimeoutSec <int>] [-Proxy <Uri>] [-ProxyCredential <PSCredential>] [-NoDefault] [-PassThru] [-TrapperTls <ZabbixTlsMode>] [-TrapperPskIdentity <string>] [-TrapperPsk <SecureString>] [-TrapperCertificate <string>] [-TrapperCertificateKey <string>] [-TrapperCertificateAuthority <string>] [-TrapperCertificateRevocationList <string>] [-TrapperServerIssuer <string>] [-TrapperServerSubject <string>] [<CommonParameters>]
+Connect-ZbxServer [-Uri] <Uri> [-Name <string>] [-Trapper <DnsEndPoint[]>] [-FrontendUri <Uri>] [-SkipCertificateCheck] [-AllowUnencryptedCredential] [-TimeoutSec <int>] [-Proxy <Uri>] [-ProxyCredential <PSCredential>] [-NoDefault] [-PassThru] [-TrapperTls <ZabbixTlsConnectMode>] [-TrapperPskIdentity <string>] [-TrapperPsk <SecureString>] [-TrapperCertificate <string>] [-TrapperCertificateKey <string>] [-TrapperCertificateAuthority <string>] [-TrapperCertificateRevocationList <string>] [-TrapperServerIssuer <string>] [-TrapperServerSubject <string>] [<CommonParameters>]
 ```
 
 ### ApiToken
 
 ```
-Connect-ZbxServer [-Uri] <Uri> -ApiToken <SecureString> [-Name <string>] [-Trapper <DnsEndPoint[]>] [-FrontendUri <Uri>] [-SkipCertificateCheck] [-AllowUnencryptedCredential] [-TimeoutSec <int>] [-Proxy <Uri>] [-ProxyCredential <PSCredential>] [-NoDefault] [-PassThru] [-TrapperTls <ZabbixTlsMode>] [-TrapperPskIdentity <string>] [-TrapperPsk <SecureString>] [-TrapperCertificate <string>] [-TrapperCertificateKey <string>] [-TrapperCertificateAuthority <string>] [-TrapperCertificateRevocationList <string>] [-TrapperServerIssuer <string>] [-TrapperServerSubject <string>] [<CommonParameters>]
+Connect-ZbxServer [-Uri] <Uri> -ApiToken <SecureString> [-Name <string>] [-Trapper <DnsEndPoint[]>] [-FrontendUri <Uri>] [-SkipCertificateCheck] [-AllowUnencryptedCredential] [-TimeoutSec <int>] [-Proxy <Uri>] [-ProxyCredential <PSCredential>] [-NoDefault] [-PassThru] [-TrapperTls <ZabbixTlsConnectMode>] [-TrapperPskIdentity <string>] [-TrapperPsk <SecureString>] [-TrapperCertificate <string>] [-TrapperCertificateKey <string>] [-TrapperCertificateAuthority <string>] [-TrapperCertificateRevocationList <string>] [-TrapperServerIssuer <string>] [-TrapperServerSubject <string>] [<CommonParameters>]
 ```
 
 ### Credential
 
 ```
-Connect-ZbxServer [-Uri] <Uri> -Credential <PSCredential> [-Name <string>] [-Trapper <DnsEndPoint[]>] [-FrontendUri <Uri>] [-SkipCertificateCheck] [-AllowUnencryptedCredential] [-TimeoutSec <int>] [-Proxy <Uri>] [-ProxyCredential <PSCredential>] [-NoDefault] [-PassThru] [-TrapperTls <ZabbixTlsMode>] [-TrapperPskIdentity <string>] [-TrapperPsk <SecureString>] [-TrapperCertificate <string>] [-TrapperCertificateKey <string>] [-TrapperCertificateAuthority <string>] [-TrapperCertificateRevocationList <string>] [-TrapperServerIssuer <string>] [-TrapperServerSubject <string>] [<CommonParameters>]
+Connect-ZbxServer [-Uri] <Uri> -Credential <PSCredential> [-Name <string>] [-Trapper <DnsEndPoint[]>] [-FrontendUri <Uri>] [-SkipCertificateCheck] [-AllowUnencryptedCredential] [-TimeoutSec <int>] [-Proxy <Uri>] [-ProxyCredential <PSCredential>] [-NoDefault] [-PassThru] [-TrapperTls <ZabbixTlsConnectMode>] [-TrapperPskIdentity <string>] [-TrapperPsk <SecureString>] [-TrapperCertificate <string>] [-TrapperCertificateKey <string>] [-TrapperCertificateAuthority <string>] [-TrapperCertificateRevocationList <string>] [-TrapperServerIssuer <string>] [-TrapperServerSubject <string>] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -288,11 +288,11 @@ Writes the connection to the pipeline.
 
 ### -TrapperTls
 
-How the trapper connection is protected (Zabbix's TLSConnect): Unencrypted, PreSharedKey (or psk) or Certificate (or cert). When omitted, PreSharedKey if -TrapperPsk or -TrapperPskIdentity is given, Certificate if a certificate parameter is, and unencrypted if neither is.
+How the trapper connection is protected (Zabbix's TLSConnect): Unencrypted, Psk or Certificate (or cert). When omitted, Psk if -TrapperPsk or -TrapperPskIdentity is given, Certificate if a certificate parameter is, and unencrypted if neither is.
 
 | | |
 | --- | --- |
-| Type | `ZabbixTlsMode` |
+| Type | `ZabbixTlsConnectMode` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

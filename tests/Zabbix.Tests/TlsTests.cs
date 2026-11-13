@@ -101,13 +101,13 @@ public sealed class TlsTests : IDisposable
         _authorities.Add(ca);
         Issued server = Issue("server", ca, ServerName, serverAuth: true);
         Issued client = Issue("client", ca, new X500DistinguishedName("CN=Zabbix agent"), serverAuth: false, serial: 2);
-        var words = new ZabbixTlsOptions { Mode = ZabbixTlsMode.Certificate, CaFile = server.CaFile, CertificateFile = server.CertificateFile, KeyFile = server.KeyFile };
+        var words = new ZabbixTlsOptions { Mode = ZabbixTlsConnectMode.Certificate, CaFile = server.CaFile, CertificateFile = server.CertificateFile, KeyFile = server.KeyFile };
         return (words, server, client);
     }
 
     private static ZabbixTlsOptions Client(Issued client, string? caFile = null) => new()
     {
-        Mode = ZabbixTlsMode.Certificate,
+        Mode = ZabbixTlsConnectMode.Certificate,
         CaFile = caFile ?? client.CaFile,
         CertificateFile = client.CertificateFile,
         KeyFile = client.KeyFile,
@@ -139,7 +139,7 @@ public sealed class TlsTests : IDisposable
         _ = version;                                                                          // the bound is the same in all three
         static bool Valid(string identity)
         {
-            var options = new ZabbixTlsOptions { Mode = ZabbixTlsMode.PreSharedKey, PskIdentity = identity, Psk = "1f87b595725ac58dd977beef14b97461" };
+            var options = new ZabbixTlsOptions { Mode = ZabbixTlsConnectMode.Psk, PskIdentity = identity, Psk = "1f87b595725ac58dd977beef14b97461" };
             return !options.Validate(new System.ComponentModel.DataAnnotations.ValidationContext(options)).Any();
         }
         string fourBytes = char.ConvertFromUtf32(0x1F600);
@@ -208,7 +208,7 @@ public sealed class TlsTests : IDisposable
     [Fact]
     public void Certificate_mode_without_a_ca_file_is_refused_when_the_exchange_is_built()
     {
-        var words = new ZabbixTlsOptions { Mode = ZabbixTlsMode.Certificate, CertificateFile = "c.pem", KeyFile = "c.key" };
+        var words = new ZabbixTlsOptions { Mode = ZabbixTlsConnectMode.Certificate, CertificateFile = "c.pem", KeyFile = "c.key" };
 
         ArgumentException refused = Assert.Throws<ArgumentException>(() => ZabbixFrames.Over([new ZabbixServerNode("127.0.0.1")], new ZabbixConnectionOptions { Tls = words }));
 
@@ -220,7 +220,7 @@ public sealed class TlsTests : IDisposable
     {
         var services = new Microsoft.Extensions.DependencyInjection.ServiceCollection();
         Community.Zabbix.ZabbixPushAgentServiceCollectionExtensions.AddZabbixPushAgent(services, "edge").AddServer("127.0.0.1").Configure(options =>
-            options.Connection.Tls = new ZabbixTlsOptions { Mode = ZabbixTlsMode.Certificate, CertificateFile = "c.pem", KeyFile = "c.key" });
+            options.Connection.Tls = new ZabbixTlsOptions { Mode = ZabbixTlsConnectMode.Certificate, CertificateFile = "c.pem", KeyFile = "c.key" });
         using Microsoft.Extensions.DependencyInjection.ServiceProvider provider = services.BuildValidated();
 
         Assert.Throws<Microsoft.Extensions.Options.OptionsValidationException>(() =>
@@ -440,7 +440,7 @@ public sealed class TlsTests : IDisposable
             await release.Task;
         }, TestContext.Current.CancellationToken);
         var time = new FakeTimeProvider();
-        ZabbixExchangeCallback exchange = ZabbixFrames.Connect(node, new ZabbixConnectionOptions { Timeout = TimeSpan.FromSeconds(3), Tls = new ZabbixTlsOptions { Mode = ZabbixTlsMode.PreSharedKey, PskIdentity = "edge-01", Psk = Psk } }, time);
+        ZabbixExchangeCallback exchange = ZabbixFrames.Connect(node, new ZabbixConnectionOptions { Timeout = TimeSpan.FromSeconds(3), Tls = new ZabbixTlsOptions { Mode = ZabbixTlsConnectMode.Psk, PskIdentity = "edge-01", Psk = Psk } }, time);
 
         ValueTask<ReadOnlyMemory<byte>> pending = exchange("x"u8.ToArray(), TestContext.Current.CancellationToken);
         await hello.Task;
@@ -470,7 +470,7 @@ public sealed class TlsTests : IDisposable
             await release.Task;
         }, TestContext.Current.CancellationToken);
         var time = new FakeTimeProvider();
-        ZabbixExchangeCallback exchange = ZabbixFrames.Connect(node, new ZabbixConnectionOptions { Timeout = TimeSpan.FromSeconds(3), Tls = new ZabbixTlsOptions { Mode = ZabbixTlsMode.PreSharedKey, PskIdentity = "edge-01", Psk = Psk } }, time);
+        ZabbixExchangeCallback exchange = ZabbixFrames.Connect(node, new ZabbixConnectionOptions { Timeout = TimeSpan.FromSeconds(3), Tls = new ZabbixTlsOptions { Mode = ZabbixTlsConnectMode.Psk, PskIdentity = "edge-01", Psk = Psk } }, time);
 
         ValueTask<ReadOnlyMemory<byte>> pending = exchange("x"u8.ToArray(), TestContext.Current.CancellationToken);
         await request.Task;
@@ -504,7 +504,7 @@ public sealed class TlsTests : IDisposable
         using var client = new TcpClient();
         await client.ConnectAsync((IPEndPoint)listener.LocalEndpoint, TestContext.Current.CancellationToken);
         byte[]? handed = null;
-        var words = new ZabbixTlsOptions { Mode = ZabbixTlsMode.PreSharedKey, PskIdentity = "edge-01", Psk = rightKey ? Psk : new string('a', 64) };
+        var words = new ZabbixTlsOptions { Mode = ZabbixTlsConnectMode.Psk, PskIdentity = "edge-01", Psk = rightKey ? Psk : new string('a', 64) };
 
         Exception? failure = await Record.ExceptionAsync(async () =>
         {
@@ -545,7 +545,7 @@ public sealed class TlsTests : IDisposable
     [Fact]
     public void A_certificate_file_that_is_missing_fails_when_the_exchange_is_built()
     {
-        var words = new ZabbixTlsOptions { Mode = ZabbixTlsMode.Certificate, CaFile = Path.Combine(_directory, "none-ca.pem"), CertificateFile = "c.pem", KeyFile = "c.key" };
+        var words = new ZabbixTlsOptions { Mode = ZabbixTlsConnectMode.Certificate, CaFile = Path.Combine(_directory, "none-ca.pem"), CertificateFile = "c.pem", KeyFile = "c.key" };
 
         Assert.ThrowsAny<IOException>(() => ZabbixFrames.Over([new ZabbixServerNode("127.0.0.1")], new ZabbixConnectionOptions { Tls = words }));
     }

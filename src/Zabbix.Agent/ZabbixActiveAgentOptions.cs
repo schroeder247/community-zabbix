@@ -79,7 +79,7 @@ public sealed class ZabbixActiveAgentOptions : IValidatableObject
     /// What a full store sheds (<see cref="BoundedChannelFullMode.DropOldest"/> by default). <see cref="BoundedChannelFullMode.Wait"/>
     /// is refused: checks run on their schedule, and a slow server must cost counted drops, never a late check.
     /// </summary>
-    public BoundedChannelFullMode Overflow { get; set; } = BoundedChannelFullMode.DropOldest;
+    public BoundedChannelFullMode FullMode { get; set; } = BoundedChannelFullMode.DropOldest;
 
     /// <summary>How values are batched and sent; <c>FlushInterval</c> is Zabbix's <c>BufferSend</c>.</summary>
     [ValidateObjectMembers]

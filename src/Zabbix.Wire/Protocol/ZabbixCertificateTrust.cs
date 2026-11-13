@@ -8,16 +8,22 @@ using Microsoft.Extensions.Logging;
 namespace Community.Zabbix.Protocol;
 
 /// <summary>
-/// Represents what certificate mode trusts and presents, read once from a <see cref="ZabbixTlsOptions"/>' files: the CA
-/// file as the only trust anchor, this end's certificate and key with the chain the certificate file carries after the
-/// leaf, the revocation lists of <see cref="ZabbixTlsOptions.CrlFile"/> and the issuer and subject pins. Upstream reads
-/// the same files once, when a process starts (<c>zbx_tls_init_child</c>), so a connection never re-reads or re-verifies
-/// them; one instance serves every connection of its owner, and disposing it releases the private key.
+/// Represents what certificate mode trusts and presents, read once from a <see cref="ZabbixTlsOptions"/>: the CA file or
+/// the trusted roots as the only trust anchor, this end's certificate and key with the chain the certificate file carries
+/// after the leaf, the revocation lists of <see cref="ZabbixTlsOptions.CrlFile"/> and the issuer and subject pins. Upstream
+/// reads the same files once, when a process starts (<c>zbx_tls_init_child</c>), so a connection never re-reads or
+/// re-verifies them; one instance serves every connection of its owner, and disposing it releases the private key it read.
 /// </summary>
+/// <remarks>
+/// A certificate the application gave as an object (<see cref="ZabbixTlsOptions.GetCertificate"/>) stays the application's:
+/// the trust presents it as it is and never disposes it, except on Windows, where it presents a copy it owns (see
+/// <see cref="Present"/>). The trusted roots it gave are copied, so disposing the trust releases only what it made.
+/// </remarks>
 internal sealed class ZabbixCertificateTrust : IDisposable
 {
     private readonly X509ChainPolicy _policy;
     private readonly X509Certificate2 _identity;
+    private readonly bool _ownsIdentity;
     private readonly X509Certificate2Collection _anchors;
     private readonly X509Certificate2Collection _chain;
     private readonly ZabbixRevocationLists? _revocation;
@@ -25,23 +31,40 @@ internal sealed class ZabbixCertificateTrust : IDisposable
     private readonly string? _subject;
     private readonly TimeProvider _time;
 
-    private ZabbixCertificateTrust(ZabbixTlsOptions options, string caFile, string certificateFile, string keyFile, TimeProvider time)
+    private ZabbixCertificateTrust(ZabbixTlsOptions options, TimeProvider time)
     {
         _anchors = [];
         _chain = [];
         try
         {
-            _anchors.ImportFromPemFile(caFile);
+            if (options.GetTrustedRoots() is { } roots)
+            {
+                foreach (X509Certificate2 root in roots) _anchors.Add(X509CertificateLoader.LoadCertificate(root.RawData));
+            }
+            else
+            {
+                _anchors.ImportFromPemFile(options.CaFile ?? throw new ArgumentException("Certificate mode needs CaFile, or the authorities WithCertificate gives.", nameof(options)));
+            }
             _policy = new X509ChainPolicy
             {
-                TrustMode = X509ChainTrustMode.CustomRootTrust,                              // the CA file, never the OS store
+                TrustMode = X509ChainTrustMode.CustomRootTrust,                              // the CA file or the roots, never the OS store
                 RevocationMode = X509RevocationMode.NoCheck,                                  // only TLSCRLFile, checked in the callback
             };
             _policy.CustomTrustStore.AddRange(_anchors);
 
-            // The certificate file may carry its chain after the leaf, as OpenSSL's use_certificate_chain_file reads it.
-            _chain.ImportFromPemFile(certificateFile);
-            _identity = LoadIdentity(certificateFile, keyFile);
+            if (options.GetCertificate() is { } given)
+            {
+                (_identity, _ownsIdentity) = Present(given);
+            }
+            else
+            {
+                string certificateFile = options.CertificateFile ?? throw new ArgumentException("Certificate mode needs CertificateFile, or the certificate WithCertificate gives.", nameof(options));
+                string keyFile = options.KeyFile ?? throw new ArgumentException("Certificate mode needs KeyFile beside CertificateFile.", nameof(options));
+                // The certificate file may carry its chain after the leaf, as OpenSSL's use_certificate_chain_file reads it.
+                _chain.ImportFromPemFile(certificateFile);
+                _identity = LoadIdentity(certificateFile, keyFile);
+                _ownsIdentity = true;
+            }
             Identity = SslStreamCertificateContext.Create(_identity, [.. _chain.Skip(1)], offline: true);
             _revocation = options.CrlFile is { } crl ? ZabbixRevocationLists.Load(crl) : null;
         }
@@ -64,15 +87,41 @@ internal sealed class ZabbixCertificateTrust : IDisposable
         if (!OperatingSystem.IsWindows()) return identity;
         using (identity)
         {
-            byte[] pkcs12 = identity.Export(X509ContentType.Pkcs12);
-            try
-            {
-                return X509CertificateLoader.LoadPkcs12(pkcs12, null);
-            }
-            finally
-            {
-                CryptographicOperations.ZeroMemory(pkcs12);
-            }
+            return CopyThroughPkcs12(identity);
+        }
+    }
+
+    /// <summary>
+    /// What this end presents for a certificate the application gave, and whether the trust owns it. The certificate itself
+    /// everywhere but Windows. On Windows, SChannel refuses an ephemeral key, as one made in memory is, so the trust presents
+    /// a PKCS#12 copy of its own, as it does for a key read from PEM; a key the platform won't export is one a key store
+    /// already holds, which SChannel takes as it is.
+    /// </summary>
+    /// <param name="given">The application's certificate, with its private key.</param>
+    /// <returns>The certificate to present, and whether the trust disposes it.</returns>
+    private static (X509Certificate2 Identity, bool Owned) Present(X509Certificate2 given)
+    {
+        if (!OperatingSystem.IsWindows()) return (given, false);
+        try
+        {
+            return (CopyThroughPkcs12(given), true);
+        }
+        catch (CryptographicException)
+        {
+            return (given, false);
+        }
+    }
+
+    private static X509Certificate2 CopyThroughPkcs12(X509Certificate2 certificate)
+    {
+        byte[] pkcs12 = certificate.Export(X509ContentType.Pkcs12);
+        try
+        {
+            return X509CertificateLoader.LoadPkcs12(pkcs12, null);
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(pkcs12);
         }
     }
 
@@ -82,11 +131,11 @@ internal sealed class ZabbixCertificateTrust : IDisposable
     /// <summary>Gets a fresh copy of the chain policy for one connection: the CA file as the only anchor, no online revocation.</summary>
     public X509ChainPolicy Policy => _policy.Clone();
 
-    /// <summary>Reads the files <paramref name="options"/> names.</summary>
+    /// <summary>Reads what <paramref name="options"/> names: its files, or the certificates it holds.</summary>
     /// <param name="options">Certificate-mode options that validate.</param>
     /// <param name="time">The clock a revocation list's validity is judged on.</param>
     /// <returns>The trust, owned by the caller.</returns>
-    /// <exception cref="ArgumentException"><paramref name="options"/> does not name the CA, certificate and key files.</exception>
+    /// <exception cref="ArgumentException"><paramref name="options"/> names no trust anchor (a CA file or trusted roots), or no certificate and key.</exception>
     /// <exception cref="System.Security.Cryptography.CryptographicException">A file is not PEM, or the key does not match the certificate.</exception>
     /// <exception cref="InvalidDataException">The CRL file holds no list, or a list is not RFC 5280.</exception>
     /// <exception cref="IOException">A file cannot be read.</exception>
@@ -94,10 +143,7 @@ internal sealed class ZabbixCertificateTrust : IDisposable
     {
         ArgumentNullException.ThrowIfNull(options);
         ArgumentNullException.ThrowIfNull(time);
-        string caFile = options.CaFile ?? throw new ArgumentException("Certificate mode needs CaFile.", nameof(options));
-        string certificateFile = options.CertificateFile ?? throw new ArgumentException("Certificate mode needs CertificateFile.", nameof(options));
-        string keyFile = options.KeyFile ?? throw new ArgumentException("Certificate mode needs KeyFile.", nameof(options));
-        return new ZabbixCertificateTrust(options, caFile, certificateFile, keyFile, time);
+        return new ZabbixCertificateTrust(options, time);
     }
 
     /// <summary>The callback that holds the peer's chain to the pins and the revocation lists, logging a refusal (1103).</summary>
@@ -112,16 +158,16 @@ internal sealed class ZabbixCertificateTrust : IDisposable
         return false;
     };
 
-    /// <summary>Gets whether every certificate this trust read has released its handle (its key included).</summary>
+    /// <summary>Gets whether every certificate this trust read or copied has released its handle (its key included).</summary>
     internal bool IsReleased
-        => _identity.Handle == IntPtr.Zero && _anchors.All(certificate => certificate.Handle == IntPtr.Zero) && _chain.All(certificate => certificate.Handle == IntPtr.Zero);
+        => (!_ownsIdentity || _identity.Handle == IntPtr.Zero) && _anchors.All(certificate => certificate.Handle == IntPtr.Zero) && _chain.All(certificate => certificate.Handle == IntPtr.Zero);
 
     /// <inheritdoc/>
     public void Dispose() => Release();
 
     private void Release()
     {
-        _identity?.Dispose();
+        if (_ownsIdentity) _identity?.Dispose();
         foreach (X509Certificate2 certificate in _anchors) certificate.Dispose();
         foreach (X509Certificate2 certificate in _chain) certificate.Dispose();
     }

@@ -54,7 +54,7 @@ public sealed class AdversarialStoreStressTests
     [MemberData(nameof(WaitStores))]
     public async Task Many_writers_under_wait_and_one_stream_reader_lose_and_duplicate_nothing(string kind, int capacity)
     {
-        await using ZabbixStore<int> store = Store(kind, new ZabbixStorePolicy<int> { MaxItems = capacity, Overflow = BoundedChannelFullMode.Wait });
+        await using ZabbixStore<int> store = Store(kind, new ZabbixStorePolicy<int> { MaxItems = capacity, FullMode = BoundedChannelFullMode.Wait });
 
         List<int> got = await ProduceAndDrainAsync(store, static async (store, token) => await store.ToListAsync(token));
 
@@ -64,7 +64,7 @@ public sealed class AdversarialStoreStressTests
     [Fact]
     public async Task Sequences_leased_from_a_memory_store_fed_by_concurrent_writers_only_increase()
     {
-        await using var store = new ZabbixMemoryStore<int>(new ZabbixStorePolicy<int> { MaxItems = 64, Overflow = BoundedChannelFullMode.Wait });
+        await using var store = new ZabbixMemoryStore<int>(new ZabbixStorePolicy<int> { MaxItems = 64, FullMode = BoundedChannelFullMode.Wait });
 
         List<int> got = await ProduceAndDrainAsync(store, static async (store, token) =>
         {
@@ -92,7 +92,7 @@ public sealed class AdversarialStoreStressTests
     [InlineData("durable", 1)]
     public async Task Many_writers_and_one_lease_reader_that_releases_every_third_page_lose_and_duplicate_nothing(string kind, int capacity)
     {
-        await using ZabbixStore<int> store = Store(kind, new ZabbixStorePolicy<int> { MaxItems = capacity, Overflow = BoundedChannelFullMode.Wait });
+        await using ZabbixStore<int> store = Store(kind, new ZabbixStorePolicy<int> { MaxItems = capacity, FullMode = BoundedChannelFullMode.Wait });
 
         List<int> got = await ProduceAndDrainAsync(store, static async (store, token) =>
         {

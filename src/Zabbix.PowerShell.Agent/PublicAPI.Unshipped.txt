@@ -81,7 +81,7 @@ Community.Zabbix.PowerShell.Commands.StartZbxActiveAgentCommand.RefreshInterval.
 Community.Zabbix.PowerShell.Commands.StartZbxActiveAgentCommand.Server.get -> string!
 Community.Zabbix.PowerShell.Commands.StartZbxActiveAgentCommand.Server.set -> void
 Community.Zabbix.PowerShell.Commands.StartZbxActiveAgentCommand.StartZbxActiveAgentCommand() -> void
-Community.Zabbix.PowerShell.Commands.StartZbxActiveAgentCommand.Tls.get -> Community.Zabbix.ZabbixTlsMode?
+Community.Zabbix.PowerShell.Commands.StartZbxActiveAgentCommand.Tls.get -> Community.Zabbix.ZabbixTlsConnectMode?
 Community.Zabbix.PowerShell.Commands.StartZbxActiveAgentCommand.Tls.set -> void
 Community.Zabbix.PowerShell.Commands.StartZbxPassiveAgentCommand
 Community.Zabbix.PowerShell.Commands.StartZbxPassiveAgentCommand.Address.get -> string!

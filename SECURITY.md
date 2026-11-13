@@ -63,8 +63,8 @@ Out of scope:
 The framed-TCP protocols (sender, getter, server wire, agents, proxies, listeners) hold TLS to Zabbix's own rules, so
 the SDK accepts exactly the peers a Zabbix server, proxy or agent configured the same way would accept:
 
-- **Certificate mode trusts the configured CA file only** (`TLSCAFile`, `ZabbixTlsOptions.CaFile`); the operating
-  system's store is never consulted.
+- **Certificate mode trusts the configured CA file only** (`TLSCAFile`, `ZabbixTlsOptions.CaFile`), or the authorities a
+  builder's `WithCertificate` gives as certificates in its place; the operating system's store is never consulted.
 - **The host name is not checked.** Upstream sets no host to verify (`tls_openssl.c`); the issuer and subject pins
   (`PeerCertificateIssuer`, `PeerCertificateSubject`, upstream's `TLSServerCertIssuer` and `TLSServerCertSubject`) are
   how a peer is told apart. Without pins, any certificate the CA signed is accepted: set the pins where the CA signs more
@@ -78,7 +78,7 @@ the SDK accepts exactly the peers a Zabbix server, proxy or agent configured the
   starts, as upstream reads them at start; a changed CA, certificate or CRL file is picked up by building a new one.
 - **A pre-shared key is decoded into one array**, handed to BouncyCastle and zeroed when the handshake ends, with the
   secret derived from it, on both the client and the listener. The configured hex text (`ZabbixTlsOptions.Psk`,
-  `ZabbixListenerOptions.PreSharedKeys`) is a string: it lives as long as the options that hold it, the options cache
+  `ZabbixListenerOptions.AllowedPsks`) is a string: it lives as long as the options that hold it, the options cache
   and the configuration providers that read it, and a string cannot be zeroed.
 
 The JSON-RPC client never follows an HTTP redirect and sends its token only to the configured endpoint.

@@ -500,7 +500,7 @@ public sealed partial class AdversarialDesignConformanceTests
                 .Where(field => typeof(IAsyncDisposable).IsAssignableFrom(field.FieldType))
                 .Select(field => $"{type.FullName}.{field.Name}"));
 
-    [GeneratedRegex("(password|passwd|passphrase|psk|presharedkeys|secret|token|sessionid)$|^_?sid$", RegexOptions.IgnoreCase)]
+    [GeneratedRegex("(password|passwd|passphrase|psks?|presharedkeys|secret|token|sessionid)$|^_?sid$", RegexOptions.IgnoreCase)]
     private static partial Regex SecretName();
 
     internal static IEnumerable<string> UnclassifiedSecrets(IEnumerable<Type> types)

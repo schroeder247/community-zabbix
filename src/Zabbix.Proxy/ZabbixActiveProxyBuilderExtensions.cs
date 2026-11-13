@@ -3,7 +3,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Net;
 using Community.Zabbix.Hosting;
-using Community.Zabbix.Listening;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 
@@ -13,11 +12,12 @@ namespace Community.Zabbix;
 /// Provides the verbs of an active proxy's builder, the same on the builder <see cref="ZabbixActiveProxy.CreateBuilder"/>
 /// returns and on the one <see cref="ZabbixActiveProxyServiceCollectionExtensions.AddZabbixActiveProxy"/> returns. Each verb
 /// writes the proxy's named options, which apply in the order of the calls, and returns the builder it was called on. The
-/// verbs a passive proxy has too are <see cref="ZabbixProxyBuilderExtensions"/>'.
+/// verbs a passive proxy has too are <see cref="ZabbixProxyBuilderExtensions"/>', and the connection verbs, <c>WithPsk</c>
+/// and the rest, <see cref="ZabbixConnectionBuilderExtensions"/>'.
 /// </summary>
 /// <remarks>
-/// The options keep the text that configuration spells, a server as <c>host:port</c> and a key as hex digits, so
-/// <c>Bind</c> can fill them. The verbs take the .NET types and write that text.
+/// The options keep the text that configuration spells, a server as <c>host:port</c>, so <c>Bind</c> can fill them. The
+/// verbs take the .NET types and write that text.
 /// </remarks>
 [SuppressMessage("Design", "CA1034:Nested types should not be visible",
     Justification = "The extension block is C# 14 syntax for extension members; the type the compiler emits for it is not one a caller names.")]
@@ -57,28 +57,6 @@ public static class ZabbixActiveProxyBuilderExtensions
             ArgumentNullException.ThrowIfNull(builder);
             string text = ZabbixServerActiveText.Destination(nodes, nameof(nodes));
             builder.Services.Configure<ZabbixProxyOptions>(builder.Name, options => options.Server = text);
-            return builder;
-        }
-
-        /// <summary>
-        /// Encrypts the proxy's connection to its server with the proxy's pre-shared key, as Zabbix's <c>TLSConnect=psk</c>,
-        /// <c>TLSPSKIdentity</c> and <c>TLSPSKFile</c> do. The server's settings for the proxy must accept the same identity
-        /// and key. A later <c>WithPsk</c> replaces it.
-        /// </summary>
-        /// <param name="identity">The proxy's identity, as the server has it.</param>
-        /// <param name="key">
-        /// The key, 16 to 256 bytes: what Zabbix's <c>TLSPSKFile</c> holds as hex digits. The options keep it as that text.
-        /// </param>
-        /// <returns>The builder.</returns>
-        /// <exception cref="ArgumentException"><paramref name="identity"/> is empty, or <paramref name="key"/> isn't 16 to 256 bytes.</exception>
-        /// <exception cref="ArgumentNullException"><paramref name="identity"/> is <see langword="null"/>.</exception>
-        public TBuilder WithPsk(string identity, [ZabbixSecret] ReadOnlySpan<byte> key)
-        {
-            ArgumentNullException.ThrowIfNull(builder);
-            ArgumentException.ThrowIfNullOrEmpty(identity);
-            string hex = ZabbixListenerTls.Hex(key, nameof(key));
-            builder.Services.Configure<ZabbixProxyOptions>(builder.Name, options =>
-                options.Connection.Tls = new ZabbixTlsOptions { Mode = ZabbixTlsMode.PreSharedKey, PskIdentity = identity, Psk = hex });
             return builder;
         }
 

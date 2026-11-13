@@ -1,5 +1,7 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 schroeder247. SPDX-License-Identifier: MPL-2.0
+using System.Diagnostics.Metrics;
+using System.Net;
 using System.Security.Cryptography;
 using System.Text.Json;
 using Community.Zabbix.Hosting;
@@ -57,6 +59,7 @@ public class ZabbixWireClient : IDisposable, IAsyncDisposable
     private readonly ZabbixExchangeCallback? _exchange;
     private readonly ILoggerFactory _loggers;
     private readonly TimeProvider _time;
+    private readonly ZabbixWireTelemetry? _telemetry;                    // on the application's meters, when it gave them
     private readonly Lock _gate = new();
     private readonly List<ZabbixNodeLink> _links = [];
     private readonly Dictionary<string, ZabbixGetter> _getters = new(StringComparer.Ordinal);
@@ -86,21 +89,26 @@ public class ZabbixWireClient : IDisposable, IAsyncDisposable
     /// <param name="options">The client's options, copied: a later change to them doesn't reach the client.</param>
     /// <exception cref="ArgumentNullException"><paramref name="options"/> is <see langword="null"/>.</exception>
     public ZabbixWireClient(ZabbixWireClientOptions options)
-        : this(options, null, null)
+        : this(options, null, null, null)
     {
     }
 
-    /// <summary>A client as <paramref name="options"/> says, with the application's logging and clock.</summary>
+    /// <summary>A client as <paramref name="options"/> says, with the application's logging, clock and meters.</summary>
     /// <param name="options">The client's options, copied: a later change to them doesn't reach the client.</param>
     /// <param name="loggers">Where to log; nowhere when <see langword="null"/>. The caller keeps owning it.</param>
     /// <param name="time">The clock the deadlines run on; the system's when <see langword="null"/>.</param>
+    /// <param name="meters">
+    /// The application's meter factory, which the client's metrics are created on; the wire's own meter when
+    /// <see langword="null"/>. The caller keeps owning it.
+    /// </param>
     /// <exception cref="ArgumentNullException"><paramref name="options"/> is <see langword="null"/>.</exception>
-    public ZabbixWireClient(ZabbixWireClientOptions options, ILoggerFactory? loggers, TimeProvider? time)
+    public ZabbixWireClient(ZabbixWireClientOptions options, ILoggerFactory? loggers, TimeProvider? time, IMeterFactory? meters)
     {
         ArgumentNullException.ThrowIfNull(options);
         Options = options.Clone();
         _loggers = loggers ?? NullLoggerFactory.Instance;
         _time = time ?? TimeProvider.System;
+        _telemetry = meters is null ? null : new ZabbixWireTelemetry(meters, _time);
     }
 
     /// <summary>
@@ -110,18 +118,22 @@ public class ZabbixWireClient : IDisposable, IAsyncDisposable
     /// <param name="exchange">The transport. It decides where a request goes, and the caller keeps owning it.</param>
     /// <exception cref="ArgumentNullException"><paramref name="exchange"/> is <see langword="null"/>.</exception>
     public ZabbixWireClient(ZabbixExchangeCallback exchange)
-        : this(exchange, new ZabbixWireClientOptions(), null, null)
+        : this(exchange, new ZabbixWireClientOptions(), null, null, null)
     {
     }
 
-    /// <summary>A client whose every request goes over <paramref name="exchange"/>, with the application's options, logging and clock.</summary>
+    /// <summary>A client whose every request goes over <paramref name="exchange"/>, with the application's options, logging, clock and meters.</summary>
     /// <param name="exchange">The transport. It decides where a request goes, and the caller keeps owning it.</param>
     /// <param name="options">The client's options, copied. <see cref="ZabbixWireClientOptions.Connection"/> doesn't apply, because the transport has its own, and <see cref="ZabbixWireClientOptions.Server"/> only names the other end in logs and failures.</param>
     /// <param name="loggers">Where to log; nowhere when <see langword="null"/>. The caller keeps owning it.</param>
     /// <param name="time">The clock the deadlines run on; the system's when <see langword="null"/>.</param>
+    /// <param name="meters">
+    /// The application's meter factory, which the client's metrics are created on; the wire's own meter when
+    /// <see langword="null"/>. The caller keeps owning it.
+    /// </param>
     /// <exception cref="ArgumentNullException"><paramref name="exchange"/> or <paramref name="options"/> is <see langword="null"/>.</exception>
-    public ZabbixWireClient(ZabbixExchangeCallback exchange, ZabbixWireClientOptions options, ILoggerFactory? loggers, TimeProvider? time)
-        : this(options, loggers, time)
+    public ZabbixWireClient(ZabbixExchangeCallback exchange, ZabbixWireClientOptions options, ILoggerFactory? loggers, TimeProvider? time, IMeterFactory? meters)
+        : this(options, loggers, time, meters)
     {
         ArgumentNullException.ThrowIfNull(exchange);
         _exchange = exchange;
@@ -224,10 +236,19 @@ public class ZabbixWireClient : IDisposable, IAsyncDisposable
     /// <exception cref="FormatException">The value isn't a <typeparamref name="T"/>.</exception>
     public virtual async Task<T> GetAgentItemAsync<T>(string agent, ZabbixItemKey<T> key, CancellationToken cancellationToken = default)
         where T : ISpanParsable<T>
-    {
-        ZabbixAgentAnswer answer = await GetAgentItemAsync(agent, key.Key, cancellationToken).ConfigureAwait(false);
-        return answer is { IsSupported: true, Value: { } value } ? key.Parse(value) : throw new ZabbixItemNotSupportedException(key.Key, answer.Error);
-    }
+        => Typed(key, await GetAgentItemAsync(agent, key.Key, cancellationToken).ConfigureAwait(false));
+
+    /// <summary>Reads a typed item from an agent, as <c>zabbix_get</c> does.</summary>
+    /// <typeparam name="T">The item's value type.</typeparam>
+    /// <param name="agent">The agent's host and port.</param>
+    /// <param name="key">The typed key of the item to read.</param>
+    /// <param name="cancellationToken">A cancellation token.</param>
+    /// <returns>The value.</returns>
+    /// <exception cref="ZabbixItemNotSupportedException">The agent doesn't support the item.</exception>
+    /// <exception cref="FormatException">The value isn't a <typeparamref name="T"/>.</exception>
+    public virtual async Task<T> GetAgentItemAsync<T>(DnsEndPoint agent, ZabbixItemKey<T> key, CancellationToken cancellationToken = default)
+        where T : ISpanParsable<T>
+        => Typed(key, await GetAgentItemAsync(agent, key.Key, cancellationToken).ConfigureAwait(false));
 
     /// <summary>Reads an item from an agent, as <c>zabbix_get</c> does.</summary>
     /// <param name="agent">The agent: <c>host</c> or <c>host:port</c> (port <see cref="DefaultAgentPort"/> when omitted).</param>
@@ -247,6 +268,22 @@ public class ZabbixWireClient : IDisposable, IAsyncDisposable
     /// <exception cref="ZabbixAgentRefusedException">The agent refused the request.</exception>
     /// <exception cref="ObjectDisposedException">The client was disposed.</exception>
     public virtual Task<ZabbixAgentAnswer> GetAgentItemAsync(string agent, ZabbixItemKey key, CancellationToken cancellationToken = default) => Getter(agent).GetAsync(key, cancellationToken);
+
+    /// <summary>Reads an item from an agent, as <c>zabbix_get</c> does.</summary>
+    /// <param name="agent">The agent's host and port.</param>
+    /// <param name="key">The item key, with its parameters.</param>
+    /// <param name="cancellationToken">A cancellation token.</param>
+    /// <returns>The value, or why the agent does not support the key.</returns>
+    /// <exception cref="ArgumentException"><paramref name="agent"/> has no host name or address, or its port is 0.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="agent"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ZabbixAgentRefusedException">The agent refused the request.</exception>
+    /// <exception cref="ObjectDisposedException">The client was disposed.</exception>
+    public virtual Task<ZabbixAgentAnswer> GetAgentItemAsync(DnsEndPoint agent, ZabbixItemKey key, CancellationToken cancellationToken = default) => Getter(Node(agent)).GetAsync(key, cancellationToken);
+
+    // A typed read's value, or why the agent doesn't support the key.
+    private static T Typed<T>(ZabbixItemKey<T> key, ZabbixAgentAnswer answer)
+        where T : ISpanParsable<T>
+        => answer is { IsSupported: true, Value: { } value } ? key.ParseValue(value) : throw new ZabbixItemNotSupportedException(key.Key, answer.Error);
 
     /// <summary>
     /// <c>zabbix.stats</c>: the internal statistics of the server or proxy, the values of its <c>zabbix[...]</c> items
@@ -411,6 +448,7 @@ public class ZabbixWireClient : IDisposable, IAsyncDisposable
             }
             foreach (ZabbixGetter getter in _getters.Values) getter.Dispose();
             foreach (ZabbixNodeLink link in _links) link.Dispose();
+            _telemetry?.Dispose();
             (container, _container) = (_container, null);
         }
 
@@ -481,7 +519,7 @@ public class ZabbixWireClient : IDisposable, IAsyncDisposable
         ZabbixNodeLink link;
         try
         {
-            link = new ZabbixNodeLink(nodes, Options.Connection, _time, logger, telemetry: null);
+            link = new ZabbixNodeLink(nodes, Options.Connection, _time, logger, _telemetry);
         }
         catch (Exception unusable) when (unusable is IOException or InvalidDataException or UnauthorizedAccessException or CryptographicException or ArgumentException)
         {
@@ -517,15 +555,25 @@ public class ZabbixWireClient : IDisposable, IAsyncDisposable
             }
             (ZabbixSender, ZabbixServerWire) built = (
                 new ZabbixSender(sending, nodes is null ? "the given exchange" : string.Join(", ", nodes), logger) { BatchSize = Options.BatchSize, MaxBatchBytes = Options.MaxBatchBytes },
-                new ZabbixServerWire(asking, Options.SessionId, logger, nodes?[0]));
+                new ZabbixServerWire(asking, Options.Token, logger, _telemetry, nodes?[0]));
             _connected = built;
             return built;
         }
     }
 
+    // An agent named as text, read at its first request: on the agent's port when it names none. Over a given exchange the
+    // text only names the agent in logs and failures.
     private ZabbixGetter Getter(string agent)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(agent);
+        return Getter(agent, node: null);
+    }
+
+    private ZabbixGetter Getter(ZabbixServerNode node) => Getter(node.ToString(), node);
+
+    // One getter for each agent, by the name it was asked for.
+    private ZabbixGetter Getter(string agent, ZabbixServerNode? node)
+    {
         lock (_gate)
         {
             ObjectDisposedException.ThrowIf(_disposed, this);
@@ -539,11 +587,20 @@ public class ZabbixWireClient : IDisposable, IAsyncDisposable
             }
             else
             {
-                ZabbixServerNode node = ZabbixServerNode.Parse(agent, DefaultAgentPort, nameof(agent));
-                getter = new ZabbixGetter(Open([node], logger).Exchange(followRedirects: false), node.ToString(), logger) { CheckTimeout = Options.CheckTimeout };
+                ZabbixServerNode reached = node ?? ZabbixServerNode.Parse(agent, DefaultAgentPort, nameof(agent));
+                getter = new ZabbixGetter(Open([reached], logger).Exchange(followRedirects: false), reached.ToString(), logger) { CheckTimeout = Options.CheckTimeout };
             }
             _getters.Add(agent, getter);
             return getter;
         }
+    }
+
+    // An agent's endpoint as a node; a port of 0 is no port, so it refuses one rather than guessing.
+    private static ZabbixServerNode Node(DnsEndPoint agent)
+    {
+        ArgumentNullException.ThrowIfNull(agent);
+        if (string.IsNullOrWhiteSpace(agent.Host)) throw new ArgumentException("The agent's endpoint names no host.", nameof(agent));
+        if (agent.Port == 0) throw new ArgumentException("The agent's endpoint has port 0: give the agent's port, 10050 unless it listens elsewhere.", nameof(agent));
+        return agent;
     }
 }

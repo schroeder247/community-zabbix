@@ -71,10 +71,10 @@ public sealed class PskStreamTests
         var toServer = new Pipe();
         var toClient = new Pipe();
         var listening = new ZabbixListenerOptions { TlsAccept = ZabbixTlsAcceptModes.Psk };
-        listening.PreSharedKeys[Identity] = Key;
+        listening.AllowedPsks[Identity] = Key;
         var acceptor = new ZabbixTlsAcceptor(listening, NullLogger.Instance, TimeProvider.System);
         ValueTask<ZabbixAcceptedConnection> accepting = acceptor.AcceptAsync(new DuplexPipe(toServer.Reader, toClient.Writer), "client", TestContext.Current.CancellationToken);
-        var words = new ZabbixTlsOptions { Mode = ZabbixTlsMode.PreSharedKey, PskIdentity = Identity, Psk = Key };
+        var words = new ZabbixTlsOptions { Mode = ZabbixTlsConnectMode.Psk, PskIdentity = Identity, Psk = Key };
         Stream client = await ZabbixTls.WrapClientAsync(new DuplexPipeStream(new DuplexPipe(toClient.Reader, toServer.Writer)), "server", words, null, NullLogger.Instance, TestContext.Current.CancellationToken);
         ZabbixAcceptedConnection accepted = await accepting;
         return new Connected(acceptor, client, accepted.Owned!);

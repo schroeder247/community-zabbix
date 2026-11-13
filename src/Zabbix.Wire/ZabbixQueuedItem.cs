@@ -5,8 +5,23 @@ using System.Text.Json.Serialization;
 namespace Community.Zabbix;
 
 /// <summary>One overdue item: its id and when it was due.</summary>
-/// <param name="ItemId">The item.</param>
-/// <param name="NextCheck">When it was due (the wire's <c>nextcheck</c>, Unix seconds).</param>
-public sealed record ZabbixQueuedItem(
-    [property: JsonPropertyName("itemid")] ulong ItemId,
-    [property: JsonPropertyName("nextcheck"), JsonConverter(typeof(ZabbixUnixTimeConverter))] DateTimeOffset NextCheck);
+public sealed record ZabbixQueuedItem
+{
+    /// <summary>Initializes an overdue item.</summary>
+    /// <param name="itemId">The item.</param>
+    /// <param name="nextCheck">When it was due.</param>
+    public ZabbixQueuedItem(ulong itemId, DateTimeOffset nextCheck)
+    {
+        ItemId = itemId;
+        NextCheck = nextCheck;
+    }
+
+    /// <summary>Gets the item's id.</summary>
+    [JsonPropertyName("itemid")]
+    public ulong ItemId { get; init; }
+
+    /// <summary>Gets when the item was due: the wire's <c>nextcheck</c>, Unix seconds.</summary>
+    [JsonPropertyName("nextcheck")]
+    [JsonConverter(typeof(ZabbixUnixTimeConverter))]
+    public DateTimeOffset NextCheck { get; init; }
+}

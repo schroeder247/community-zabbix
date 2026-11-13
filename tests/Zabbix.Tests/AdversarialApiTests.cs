@@ -75,10 +75,13 @@ public sealed class AdversarialApiTests
             .ToListAsync(cancellationToken: TestContext.Current.CancellationToken));
     }
 
+    // The model's enums: the ones the generator writes, and the one Community.Zabbix.Abstractions declares for the wire too
+    // (ZabbixTlsConnectMode), which the model's records name.
     public static TheoryData<Type> ModelEnums()
     {
         var rows = new TheoryData<Type>();
-        foreach (Type type in typeof(ZabbixHost).Assembly.GetExportedTypes().Where(type => type.IsEnum && type.GetCustomAttributes(typeof(System.Text.Json.Serialization.JsonConverterAttribute), false).Length > 0))
+        foreach (Type type in new[] { typeof(ZabbixHost).Assembly, typeof(ZabbixTlsConnectMode).Assembly }.SelectMany(assembly => assembly.GetExportedTypes())
+                     .Where(type => type.IsEnum && type.GetCustomAttributes(typeof(System.Text.Json.Serialization.JsonConverterAttribute), false).Length > 0))
             rows.Add(type);
         return rows;
     }

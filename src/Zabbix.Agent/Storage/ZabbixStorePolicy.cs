@@ -35,7 +35,7 @@ public sealed record ZabbixStorePolicy<T>
     /// drops nothing and paces the writer. A store fed by a cadence refuses <c>Wait</c>: a slow reader must never stretch
     /// the schedule.
     /// </summary>
-    public BoundedChannelFullMode Overflow { get; init; } = BoundedChannelFullMode.DropOldest;
+    public BoundedChannelFullMode FullMode { get; init; } = BoundedChannelFullMode.DropOldest;
 
     /// <summary>The ingress gate: a record it answers <see langword="false"/> for is refused at the door (counted).</summary>
     public Func<T, bool>? Admit { get; init; }

@@ -486,7 +486,6 @@ Community.Zabbix.ZabbixActiveProxyBuilderExtensions
 Community.Zabbix.ZabbixActiveProxyBuilderExtensions.extension<TBuilder>(TBuilder)
 Community.Zabbix.ZabbixActiveProxyBuilderExtensions.extension<TBuilder>(TBuilder).AddHealthCheck() -> TBuilder
 Community.Zabbix.ZabbixActiveProxyBuilderExtensions.extension<TBuilder>(TBuilder).AddHealthCheck(System.Action<Community.Zabbix.Hosting.ZabbixComponentHealthCheckOptions!>! configure) -> TBuilder
-Community.Zabbix.ZabbixActiveProxyBuilderExtensions.extension<TBuilder>(TBuilder).WithPsk(string! identity, System.ReadOnlySpan<byte> key) -> TBuilder
 Community.Zabbix.ZabbixActiveProxyBuilderExtensions.extension<TBuilder>(TBuilder).WithServer(params System.ReadOnlySpan<System.Net.DnsEndPoint!> nodes) -> TBuilder
 Community.Zabbix.ZabbixActiveProxyBuilderExtensions.extension<TBuilder>(TBuilder).WithServer(string! server) -> TBuilder
 Community.Zabbix.ZabbixActiveProxyServiceCollectionExtensions
@@ -500,6 +499,7 @@ Community.Zabbix.ZabbixListenerOptions
 Community.Zabbix.ZabbixListenerOptions.Address.get -> string!
 Community.Zabbix.ZabbixListenerOptions.Address.set -> void
 Community.Zabbix.ZabbixListenerOptions.AllowedPeers.get -> System.Collections.Generic.IList<string!>!
+Community.Zabbix.ZabbixListenerOptions.AllowedPsks.get -> System.Collections.Generic.IDictionary<string!, string!>!
 Community.Zabbix.ZabbixListenerOptions.Compress.get -> bool
 Community.Zabbix.ZabbixListenerOptions.Compress.set -> void
 Community.Zabbix.ZabbixListenerOptions.MaxConcurrentConnections.get -> int
@@ -511,7 +511,6 @@ Community.Zabbix.ZabbixListenerOptions.MaxPayloadBytes.set -> void
 Community.Zabbix.ZabbixListenerOptions.ParseAllowedPeers() -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixPeer>!
 Community.Zabbix.ZabbixListenerOptions.Port.get -> int
 Community.Zabbix.ZabbixListenerOptions.Port.set -> void
-Community.Zabbix.ZabbixListenerOptions.PreSharedKeys.get -> System.Collections.Generic.IDictionary<string!, string!>!
 Community.Zabbix.ZabbixListenerOptions.Timeout.get -> System.TimeSpan
 Community.Zabbix.ZabbixListenerOptions.Timeout.set -> void
 Community.Zabbix.ZabbixListenerOptions.Tls.get -> Community.Zabbix.ZabbixTlsOptions?
@@ -584,7 +583,6 @@ Community.Zabbix.ZabbixPassiveProxyBuilderExtensions.extension<TBuilder>(TBuilde
 Community.Zabbix.ZabbixPassiveProxyBuilderExtensions.extension<TBuilder>(TBuilder).AddHealthCheck() -> TBuilder
 Community.Zabbix.ZabbixPassiveProxyBuilderExtensions.extension<TBuilder>(TBuilder).OnConfig(System.Func<Community.Zabbix.Proxy.ZabbixProxyConfig!, Community.Zabbix.Proxy.ZabbixProxyConfig!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<Community.Zabbix.Proxy.ZabbixProxyConfigVerdict>>! handler) -> TBuilder
 Community.Zabbix.ZabbixPassiveProxyBuilderExtensions.extension<TBuilder>(TBuilder).OnStats(System.Func<System.ReadOnlyMemory<byte>, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyDictionary<string!, System.Text.Json.JsonElement>?>>! handler) -> TBuilder
-Community.Zabbix.ZabbixPassiveProxyBuilderExtensions.extension<TBuilder>(TBuilder).WithPsk(string! identity, System.ReadOnlySpan<byte> key) -> TBuilder
 Community.Zabbix.ZabbixPassiveProxyServiceCollectionExtensions
 Community.Zabbix.ZabbixProxiesServiceCollectionExtensions
 Community.Zabbix.ZabbixProxyBuilderExtensions
@@ -605,14 +603,14 @@ Community.Zabbix.ZabbixProxyOptions.DataInterval.get -> System.TimeSpan
 Community.Zabbix.ZabbixProxyOptions.DataInterval.set -> void
 Community.Zabbix.ZabbixProxyOptions.DrainTimeout.get -> System.TimeSpan
 Community.Zabbix.ZabbixProxyOptions.DrainTimeout.set -> void
+Community.Zabbix.ZabbixProxyOptions.FullMode.get -> System.Threading.Channels.BoundedChannelFullMode
+Community.Zabbix.ZabbixProxyOptions.FullMode.set -> void
 Community.Zabbix.ZabbixProxyOptions.MaxItems.get -> int?
 Community.Zabbix.ZabbixProxyOptions.MaxItems.set -> void
 Community.Zabbix.ZabbixProxyOptions.Name.get -> string?
 Community.Zabbix.ZabbixProxyOptions.Name.set -> void
 Community.Zabbix.ZabbixProxyOptions.OfflineBuffer.get -> System.TimeSpan
 Community.Zabbix.ZabbixProxyOptions.OfflineBuffer.set -> void
-Community.Zabbix.ZabbixProxyOptions.Overflow.get -> System.Threading.Channels.BoundedChannelFullMode
-Community.Zabbix.ZabbixProxyOptions.Overflow.set -> void
 Community.Zabbix.ZabbixProxyOptions.PageSize.get -> int
 Community.Zabbix.ZabbixProxyOptions.PageSize.set -> void
 Community.Zabbix.ZabbixProxyOptions.Server.get -> string?
@@ -757,7 +755,6 @@ static Community.Zabbix.Proxy.ZabbixProxyUplink.DefaultVersion.get -> System.Ver
 static Community.Zabbix.ZabbixActiveProxy.CreateBuilder(string! name) -> Community.Zabbix.ZabbixActiveProxyBuilder!
 static Community.Zabbix.ZabbixActiveProxyBuilderExtensions.AddHealthCheck<TBuilder>(this TBuilder builder) -> TBuilder
 static Community.Zabbix.ZabbixActiveProxyBuilderExtensions.AddHealthCheck<TBuilder>(this TBuilder builder, System.Action<Community.Zabbix.Hosting.ZabbixComponentHealthCheckOptions!>! configure) -> TBuilder
-static Community.Zabbix.ZabbixActiveProxyBuilderExtensions.WithPsk<TBuilder>(this TBuilder builder, string! identity, System.ReadOnlySpan<byte> key) -> TBuilder
 static Community.Zabbix.ZabbixActiveProxyBuilderExtensions.WithServer<TBuilder>(this TBuilder builder, params System.ReadOnlySpan<System.Net.DnsEndPoint!> nodes) -> TBuilder
 static Community.Zabbix.ZabbixActiveProxyBuilderExtensions.WithServer<TBuilder>(this TBuilder builder, string! server) -> TBuilder
 static Community.Zabbix.ZabbixActiveProxyServiceCollectionExtensions.AddZabbixActiveProxy(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, string! name) -> Community.Zabbix.IZabbixActiveProxyBuilder!
@@ -776,7 +773,6 @@ static Community.Zabbix.ZabbixPassiveProxy.CreateBuilder(string! name) -> Commun
 static Community.Zabbix.ZabbixPassiveProxyBuilderExtensions.AddHealthCheck<TBuilder>(this TBuilder builder) -> TBuilder
 static Community.Zabbix.ZabbixPassiveProxyBuilderExtensions.OnConfig<TBuilder>(this TBuilder builder, System.Func<Community.Zabbix.Proxy.ZabbixProxyConfig!, Community.Zabbix.Proxy.ZabbixProxyConfig!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<Community.Zabbix.Proxy.ZabbixProxyConfigVerdict>>! handler) -> TBuilder
 static Community.Zabbix.ZabbixPassiveProxyBuilderExtensions.OnStats<TBuilder>(this TBuilder builder, System.Func<System.ReadOnlyMemory<byte>, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyDictionary<string!, System.Text.Json.JsonElement>?>>! handler) -> TBuilder
-static Community.Zabbix.ZabbixPassiveProxyBuilderExtensions.WithPsk<TBuilder>(this TBuilder builder, string! identity, System.ReadOnlySpan<byte> key) -> TBuilder
 static Community.Zabbix.ZabbixPassiveProxyServiceCollectionExtensions.AddZabbixPassiveProxy(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, string! name) -> Community.Zabbix.IZabbixPassiveProxyBuilder!
 static Community.Zabbix.ZabbixProxiesServiceCollectionExtensions.AddZabbixProxies(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, Microsoft.Extensions.Configuration.IConfiguration! document) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
 static Community.Zabbix.ZabbixProxyBuilderExtensions.AddProvider<TBuilder>(this TBuilder builder, System.Func<Community.Zabbix.Proxy.ZabbixProxyConfig!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<Community.Zabbix.Proxy.ZabbixProxyDataPage?>>! provider) -> TBuilder

@@ -480,7 +480,7 @@ public sealed class ActiveAgentTests
     public void Wait_is_refused_as_the_overflow_of_an_active_agent()
     {
         var services = new ServiceCollection();
-        services.AddZabbixActiveAgent("edge").AddServer(new DnsEndPoint("127.0.0.1", 10051)).Configure(o => o.Overflow = BoundedChannelFullMode.Wait);
+        services.AddZabbixActiveAgent("edge").AddServer(new DnsEndPoint("127.0.0.1", 10051)).Configure(o => o.FullMode = BoundedChannelFullMode.Wait);
         using ServiceProvider provider = services.BuildServiceProvider();
 
         Assert.Throws<OptionsValidationException>(() => provider.GetRequiredService<IOptionsMonitor<ZabbixActiveAgentOptions>>().Get("edge"));

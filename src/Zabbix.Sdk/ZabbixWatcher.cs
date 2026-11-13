@@ -56,10 +56,10 @@ internal sealed class ZabbixWatcher : IZabbixWatcher
 
     internal ZabbixWatcher(ZabbixNode node, ZabbixWatchPlan plan, ILogger logger)
     {
-        if (plan.WhenFull == BoundedChannelFullMode.Wait)
+        if (plan.FullMode == BoundedChannelFullMode.Wait)
             throw new ArgumentException("A reader may not pace the poll: the plan's full mode must drop, not wait.", nameof(plan));
-        if (!Enum.IsDefined(plan.WhenFull))
-            throw new ArgumentOutOfRangeException(nameof(plan), plan.WhenFull, "The plan's full mode is not a BoundedChannelFullMode.");
+        if (!Enum.IsDefined(plan.FullMode))
+            throw new ArgumentOutOfRangeException(nameof(plan), plan.FullMode, "The plan's full mode is not a BoundedChannelFullMode.");
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(plan.MaxItems, nameof(plan));
         ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(plan.Interval, TimeSpan.Zero);
         ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(plan.RefreshInterval, TimeSpan.Zero);
@@ -263,7 +263,7 @@ internal sealed class ZabbixWatcher : IZabbixWatcher
     public IAsyncEnumerator<ZabbixValue> GetAsyncEnumerator(CancellationToken cancellationToken = default)
     {
         Channel<ZabbixValue> channel = Channel.CreateBounded<ZabbixValue>(
-            new BoundedChannelOptions(Plan.MaxItems) { FullMode = Plan.WhenFull, SingleReader = true },
+            new BoundedChannelOptions(Plan.MaxItems) { FullMode = Plan.FullMode, SingleReader = true },
             OnDropped);
         _readers.Attach(channel);
         if (_stopped) _ = channel.Writer.TryComplete();                                   // a stopped watcher has nothing more to say

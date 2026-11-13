@@ -75,7 +75,7 @@ public sealed class LiveSenderTests
         string psk = Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(32));
         LiveFixtures.LiveHost host = await LiveFixtures.HostAsync(scope, "psk", [("zbxtest.float", ZabbixItemValueType.Float)],
             r => r with { TlsAccept = ZabbixTlsAcceptModes.Psk, TlsConnect = ZabbixTlsConnectMode.Psk, TlsPskIdentity = identity, TlsPsk = psk });
-        using var overPsk = new ZabbixSender([trapper], new ZabbixConnectionOptions { Tls = new ZabbixTlsOptions { Mode = ZabbixTlsMode.PreSharedKey, PskIdentity = identity, Psk = psk } });
+        using var overPsk = new ZabbixSender([trapper], new ZabbixConnectionOptions { Tls = new ZabbixTlsOptions { Mode = ZabbixTlsConnectMode.Psk, PskIdentity = identity, Psk = psk } });
         using var plain = new ZabbixSender([trapper]);
 
         ZabbixSenderResponse sent = await LiveFixtures.SendWhenKnownAsync(overPsk, [new ZabbixValue(host.Host, "zbxtest.float", "7", DateTimeOffset.UtcNow)]);
@@ -95,7 +95,7 @@ public sealed class LiveSenderTests
         string psk = Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(32));
         LiveFixtures.LiveHost host = await LiveFixtures.HostAsync(scope, "psk-wrong", [("zbxtest.float", ZabbixItemValueType.Float)],
             r => r with { TlsAccept = ZabbixTlsAcceptModes.Psk, TlsConnect = ZabbixTlsConnectMode.Psk, TlsPskIdentity = identity, TlsPsk = psk });
-        ZabbixSender With(string key) => new([trapper], new ZabbixConnectionOptions { Timeout = TimeSpan.FromSeconds(5), Tls = new ZabbixTlsOptions { Mode = ZabbixTlsMode.PreSharedKey, PskIdentity = identity, Psk = key } });
+        ZabbixSender With(string key) => new([trapper], new ZabbixConnectionOptions { Timeout = TimeSpan.FromSeconds(5), Tls = new ZabbixTlsOptions { Mode = ZabbixTlsConnectMode.Psk, PskIdentity = identity, Psk = key } });
         using ZabbixSender sender2 = With(psk);
         await LiveFixtures.SendWhenKnownAsync(sender2, [new ZabbixValue(host.Host, "zbxtest.float", "1", DateTimeOffset.UtcNow)]);   // the identity is in the cache now
 
@@ -113,7 +113,7 @@ public sealed class LiveSenderTests
             r => r with { TlsAccept = ZabbixTlsAcceptModes.Certificate, TlsConnect = ZabbixTlsConnectMode.Certificate });
         var tls = new ZabbixTlsOptions
         {
-            Mode = ZabbixTlsMode.Certificate,
+            Mode = ZabbixTlsConnectMode.Certificate,
             CaFile = Path.Combine(pki, "ca.crt"),
             CertificateFile = Path.Combine(pki, "client.crt"),
             KeyFile = Path.Combine(pki, "client.key"),

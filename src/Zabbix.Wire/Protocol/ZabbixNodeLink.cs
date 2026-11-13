@@ -41,7 +41,7 @@ internal sealed class ZabbixNodeLink : IDisposable
     private readonly TimeProvider _time;
     private readonly ILogger _logger;
     private readonly ZabbixWireTelemetry _telemetry;
-    private readonly ZabbixTlsMode _tls;
+    private readonly ZabbixTlsConnectMode _tls;
     private readonly ZabbixCertificateTrust? _trust;
     private volatile bool _disposed;
 
@@ -55,11 +55,11 @@ internal sealed class ZabbixNodeLink : IDisposable
         if (_options.Timeout <= TimeSpan.Zero) throw new ArgumentException("Timeout must be positive.", nameof(options));
         if (_options.MaxPayloadBytes is <= 0) throw new ArgumentException("MaxPayloadBytes must be positive.", nameof(options));
         if (_options.Tls is { } tls) ZabbixTls.Validate(tls);
-        _tls = _options.Tls?.Mode ?? ZabbixTlsMode.Unencrypted;
+        _tls = _options.Tls?.Mode ?? ZabbixTlsConnectMode.Unencrypted;
         _time = time ?? TimeProvider.System;
         // Certificate mode's files are read once, here, as upstream reads them once per process: a missing or unreadable
         // file fails the composition, not every exchange. The trust lives as long as this link, and Dispose releases it.
-        _trust = _tls == ZabbixTlsMode.Certificate && _options.Tls is { } certificate ? ZabbixCertificateTrust.Load(certificate, _time) : null;
+        _trust = _tls == ZabbixTlsConnectMode.Certificate && _options.Tls is { } certificate ? ZabbixCertificateTrust.Load(certificate, _time) : null;
         _logger = logger ?? NullLogger.Instance;
         _telemetry = telemetry ?? ZabbixWireTelemetry.Shared;
     }

@@ -93,7 +93,7 @@ public sealed class AdversarialSecretTests
     [Fact]
     public void A_pre_shared_key_that_fails_validation_is_not_echoed_in_the_failure()
     {
-        var options = new ZabbixTlsOptions { Mode = ZabbixTlsMode.PreSharedKey, PskIdentity = "", Psk = Secret, CrlFile = "x" };
+        var options = new ZabbixTlsOptions { Mode = ZabbixTlsConnectMode.Psk, PskIdentity = "", Psk = Secret, CrlFile = "x" };
 
         string failures = string.Join('\n', options.Validate(new System.ComponentModel.DataAnnotations.ValidationContext(options)).Select(failure => failure.ErrorMessage));
 

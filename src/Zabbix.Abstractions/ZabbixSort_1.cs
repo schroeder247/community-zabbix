@@ -15,10 +15,32 @@ namespace Community.Zabbix;
 /// list of these.
 /// </remarks>
 /// <typeparam name="TRecord">The record the field belongs to.</typeparam>
-/// <param name="Field">The field to sort by.</param>
-/// <param name="Direction">Whether the lowest value comes first or last.</param>
-public readonly record struct ZabbixSort<TRecord>(ZabbixField<TRecord> Field, ListSortDirection Direction)
+public readonly record struct ZabbixSort<TRecord>
 {
+    /// <summary>Initializes a sort by one field.</summary>
+    /// <param name="field">The field to sort by.</param>
+    /// <param name="direction">Whether the lowest value comes first or last.</param>
+    public ZabbixSort(ZabbixField<TRecord> field, ListSortDirection direction)
+    {
+        Field = field;
+        Direction = direction;
+    }
+
+    /// <summary>Gets the field to sort by.</summary>
+    public ZabbixField<TRecord> Field { get; init; }
+
+    /// <summary>Gets whether the lowest value comes first or last.</summary>
+    public ListSortDirection Direction { get; init; }
+
+    /// <summary>Gets the sort's field and direction, as a tuple takes them: <c>var (field, direction) = sort</c>.</summary>
+    /// <param name="field">The field to sort by.</param>
+    /// <param name="direction">Whether the lowest value comes first or last.</param>
+    public void Deconstruct(out ZabbixField<TRecord> field, out ListSortDirection direction)
+    {
+        field = Field;
+        direction = Direction;
+    }
+
     /// <summary>Converts a field to its ascending sort.</summary>
     /// <param name="field">The field to sort by.</param>
     /// <returns>The sort, from the lowest value to the highest.</returns>

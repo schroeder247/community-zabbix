@@ -66,7 +66,7 @@ public sealed class StorageTests
     [Fact]
     public async Task DropWrite_at_the_threshold_takes_the_newcomer_and_drops_it()
     {
-        await using var store = new ZabbixMemoryStore<int>(new ZabbixStorePolicy<int> { MaxItems = 2, Overflow = BoundedChannelFullMode.DropWrite });
+        await using var store = new ZabbixMemoryStore<int>(new ZabbixStorePolicy<int> { MaxItems = 2, FullMode = BoundedChannelFullMode.DropWrite });
         Assert.True(store.TryWrite(1));
         Assert.True(store.TryWrite(2));
         Assert.True(store.TryWrite(3));                                                 // a channel takes it and drops it, counted
@@ -80,7 +80,7 @@ public sealed class StorageTests
     [Fact]
     public async Task Wait_at_the_threshold_paces_the_producer_and_loses_nothing()
     {
-        await using var store = new ZabbixMemoryStore<int>(new ZabbixStorePolicy<int> { MaxItems = 2, Overflow = BoundedChannelFullMode.Wait });
+        await using var store = new ZabbixMemoryStore<int>(new ZabbixStorePolicy<int> { MaxItems = 2, FullMode = BoundedChannelFullMode.Wait });
         Assert.True(store.TryWrite(1));
         Assert.True(store.TryWrite(2));
         Assert.False(store.TryWrite(3));                                                // full: the producer waits, nothing is dropped
@@ -141,10 +141,10 @@ public sealed class StorageTests
     [Fact]
     public async Task The_store_carries_the_policy_it_was_given()
     {
-        await using ZabbixStore<int> store = new ZabbixMemoryStore<int>(new ZabbixStorePolicy<int> { MaxItems = 500, Overflow = BoundedChannelFullMode.DropWrite });
+        await using ZabbixStore<int> store = new ZabbixMemoryStore<int>(new ZabbixStorePolicy<int> { MaxItems = 500, FullMode = BoundedChannelFullMode.DropWrite });
 
         Assert.Equal(500, store.Policy.MaxItems);
-        Assert.Equal(BoundedChannelFullMode.DropWrite, store.Policy.Overflow);
+        Assert.Equal(BoundedChannelFullMode.DropWrite, store.Policy.FullMode);
         Assert.IsType<ZabbixMemoryStore<int>>(store);
     }
 
@@ -199,7 +199,7 @@ public sealed class StorageTests
     [Fact]
     public async Task A_durable_store_under_wait_resumes_the_writer_when_the_reader_takes_a_record_with_no_clock()
     {
-        await using var store = new QueueStore<int>(new ZabbixStorePolicy<int> { MaxItems = 2, Overflow = BoundedChannelFullMode.Wait });
+        await using var store = new QueueStore<int>(new ZabbixStorePolicy<int> { MaxItems = 2, FullMode = BoundedChannelFullMode.Wait });
         await store.WriteAsync(1, TestContext.Current.CancellationToken);
         await store.WriteAsync(2, TestContext.Current.CancellationToken);
         ValueTask third = store.WriteAsync(3, TestContext.Current.CancellationToken);
@@ -242,7 +242,7 @@ public sealed class StorageTests
     [Fact]
     public void A_durable_store_refuses_drop_newest_at_construction()
     {
-        ArgumentOutOfRangeException error = Assert.Throws<ArgumentOutOfRangeException>(() => new QueueStore<int>(new ZabbixStorePolicy<int> { Overflow = BoundedChannelFullMode.DropNewest }));
+        ArgumentOutOfRangeException error = Assert.Throws<ArgumentOutOfRangeException>(() => new QueueStore<int>(new ZabbixStorePolicy<int> { FullMode = BoundedChannelFullMode.DropNewest }));
         Assert.Equal("policy", error.ParamName);
     }
 

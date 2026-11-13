@@ -46,7 +46,7 @@ internal static partial class WireLog
     // ----- 1100: the exchange ---------------------------------------------------------------------------------
 
     [LoggerMessage(EventId = 1100, Level = LogLevel.Debug, Message = "Frame → {Node}: {Bytes} byte(s), TLS {Tls}")]
-    public static partial void FrameSending(ILogger logger, ZabbixServerNode node, int bytes, ZabbixTlsMode tls);
+    public static partial void FrameSending(ILogger logger, ZabbixServerNode node, int bytes, ZabbixTlsConnectMode tls);
 
     [LoggerMessage(EventId = 1101, Level = LogLevel.Debug, Message = "Frame ← {Node}: {Bytes} byte(s) in {ElapsedSeconds:F3} s")]
     public static partial void FrameReceived(ILogger logger, ZabbixServerNode node, int bytes, double elapsedSeconds);
@@ -79,7 +79,7 @@ internal static partial class WireLog
     public static partial void ExchangeFailed(ILogger logger, ZabbixServerNode node, string errorType, ZabbixServerNode next, Exception exception);
 
     [LoggerMessage(EventId = 1107, Level = LogLevel.Debug, Message = "Notification → {Node}: {Bytes} byte(s), TLS {Tls}")]
-    public static partial void NotificationSent(ILogger logger, ZabbixServerNode node, int bytes, ZabbixTlsMode tls);
+    public static partial void NotificationSent(ILogger logger, ZabbixServerNode node, int bytes, ZabbixTlsConnectMode tls);
 
     /// <summary>A notification was answered with something that is not a redirect; upstream ignores it, and so does this.</summary>
     [LoggerMessage(EventId = 1108, Level = LogLevel.Debug, Message = "Notification to {Node} answered with {Bytes} byte(s) that are not a redirect; ignored")]

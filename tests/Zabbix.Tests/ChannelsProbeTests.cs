@@ -33,7 +33,7 @@ public sealed class ChannelsProbeTests
         // The buffer is bounded and paced (Wait), so what is measured is the allocation per value through the store, not
         // how far a lagging reader lets the buffer grow: that growth is the scheduler's, and each held entry carries its
         // sequence and stored time (32 bytes for an int), so an unbounded buffer crossed the ceiling on a loaded machine.
-        await using var store = new ZabbixMemoryStore<int>(new ZabbixStorePolicy<int> { MaxItems = 4096, Overflow = BoundedChannelFullMode.Wait });
+        await using var store = new ZabbixMemoryStore<int>(new ZabbixStorePolicy<int> { MaxItems = 4096, FullMode = BoundedChannelFullMode.Wait });
         long sum = 0;
         Task reader = Task.Run(async () => { await foreach (int x in store) sum += x; }, TestContext.Current.CancellationToken);
         for (int i = 0; i < N; i++) await store.WriteAsync(i, TestContext.Current.CancellationToken);
@@ -80,7 +80,7 @@ public sealed class ChannelsProbeTests
         long before = GC.GetTotalAllocatedBytes(precise: true);
         var watch = Stopwatch.StartNew();
         long delivered = 0;
-        await using var store = new ZabbixMemoryStore<int>(new ZabbixStorePolicy<int> { MaxItems = size * 4, Overflow = BoundedChannelFullMode.Wait });
+        await using var store = new ZabbixMemoryStore<int>(new ZabbixStorePolicy<int> { MaxItems = size * 4, FullMode = BoundedChannelFullMode.Wait });
         Task loop = ZabbixSendLoop.RunAsync<int>(store, (batch, _) => { delivered += batch.Count; return new ValueTask<ZabbixSendOutcome>(ZabbixSendOutcome.Delivered); }, new ZabbixSendLoopOptions { Send = new ZabbixSendOptions { BatchSize = size }, Time = new FakeTimeProvider() }, cancellationToken: TestContext.Current.CancellationToken);
         for (int i = 0; i < N; i++) await store.WriteAsync(i, TestContext.Current.CancellationToken);
         store.Complete();

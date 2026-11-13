@@ -36,7 +36,7 @@ await agent.StartAsync();
 
 Values the server hasn't taken when the process stops stay in the table, and the next process sends them.
 
-- The store's policy carries the agent's `MaxItems` and `Overflow`.
+- The store's policy carries the agent's `MaxItems` and `FullMode`.
 - The store's name is the agent's name. With several destinations, it's the agent's name and the destination's nodes, so each
   destination gets its own table. Give two agents that share a database names of their own.
 - `UseStore` chooses any other store, built from the agent's policy and the destination's services:
@@ -120,12 +120,12 @@ You state the policy once, in the store's constructor. It's an immutable record,
 | Member | Default | Meaning |
 | --- | --- | --- |
 | `MaxItems` | 100,000 (`DefaultMaxItems`) | The cap, counted in records, or `null` for none. It's about 28 hours of one value a second. |
-| `Overflow` | `DropOldest` | What a full store does. |
+| `FullMode` | `DropOldest` | What a full store does. |
 | `Admit` | None | A record it answers `false` for is refused at the door. |
 | `Discard` | None | A record it answers `true` for is refused at the door and dropped on the way out, to shed stale records. |
 | `MaxAge` | None | A record held longer is dropped on the way out, as Zabbix's `ProxyOfflineBuffer` does. |
 
-`Overflow` takes the channel's own `BoundedChannelFullMode`:
+`FullMode` takes the channel's own `BoundedChannelFullMode`:
 
 | Mode | What a full store does |
 | --- | --- |

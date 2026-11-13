@@ -66,7 +66,7 @@ public sealed class WireTlsCommandsTests : IDisposable
     public void Every_connecting_command_takes_Tls_as_the_connection_s_mode(Type command)
     {
         PropertyInfo property = command.GetProperty(Named(command, "Tls")) ?? throw new Xunit.Sdk.XunitException($"{command.Name} has no -{Named(command, "Tls")}");
-        Assert.Equal(typeof(ZabbixTlsMode?), property.PropertyType);
+        Assert.Equal(typeof(ZabbixTlsConnectMode?), property.PropertyType);
         Assert.Equal(Shape(typeof(ZabbixWireCmdlet).GetProperty("Tls")!), Shape(property));
         Assert.Null(command.GetProperty("TlsAccept"));
     }
@@ -251,7 +251,7 @@ public sealed class WireTlsCommandsTests : IDisposable
 
     [Theory]
     [InlineData("psk")]
-    [InlineData("PreSharedKey")]
+    [InlineData("Psk")]
     public async Task Tls_takes_Zabbix_s_words_and_the_member_names(string mode)
     {
         await using FakeTrapper agent = FakeTrapper.StartPsk(Identity, Key);

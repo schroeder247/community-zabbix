@@ -86,8 +86,8 @@ public abstract class ZabbixPersistentStore<T> : ZabbixStore<T>
         : base(services)
     {
         _policy = policy ?? new ZabbixStorePolicy<T>();
-        if (_policy.Overflow is not (BoundedChannelFullMode.DropOldest or BoundedChannelFullMode.DropWrite or BoundedChannelFullMode.Wait))
-            throw new ArgumentOutOfRangeException(nameof(policy), _policy.Overflow, "A persistent store sheds the oldest (DropOldest), refuses the incoming (DropWrite) or waits (Wait).");
+        if (_policy.FullMode is not (BoundedChannelFullMode.DropOldest or BoundedChannelFullMode.DropWrite or BoundedChannelFullMode.Wait))
+            throw new ArgumentOutOfRangeException(nameof(policy), _policy.FullMode, "A persistent store sheds the oldest (DropOldest), refuses the incoming (DropWrite) or waits (Wait).");
         if (_policy.MaxItems is < 1) throw new ArgumentOutOfRangeException(nameof(policy), "MaxItems must be at least 1 when set");
     }
 
@@ -235,7 +235,7 @@ public abstract class ZabbixPersistentStore<T> : ZabbixStore<T>
             if (_disposed || _completed) return Accepted.Closed;
             if (IsFullLocked())
             {
-                switch (_policy.Overflow)
+                switch (_policy.FullMode)
                 {
                     case BoundedChannelFullMode.DropWrite:
                         _shed.Add(ZabbixStoreDropReason.DropWrite);
@@ -270,7 +270,7 @@ public abstract class ZabbixPersistentStore<T> : ZabbixStore<T>
     public override async ValueTask<bool> WaitToWriteAsync(CancellationToken cancellationToken = default)
     {
         if (_completed) return false;
-        if (_policy.Overflow != BoundedChannelFullMode.Wait) return true;
+        if (_policy.FullMode != BoundedChannelFullMode.Wait) return true;
         await OpenedAsync(cancellationToken).ConfigureAwait(false);
         return await WaitForRoomAsync(cancellationToken).ConfigureAwait(false);
     }
@@ -622,8 +622,8 @@ public abstract class ZabbixPersistentStore<T> : ZabbixStore<T>
             // Writes accepted before the backend's count was known may have filled it past the cap.
             if (_policy.MaxItems is int max)
             {
-                while (_held > max && _policy.Overflow == BoundedChannelFullMode.DropOldest && ShedOldestLocked()) { }
-                while (_held > max && _policy.Overflow == BoundedChannelFullMode.DropWrite && PendingLocked > 0)
+                while (_held > max && _policy.FullMode == BoundedChannelFullMode.DropOldest && ShedOldestLocked()) { }
+                while (_held > max && _policy.FullMode == BoundedChannelFullMode.DropWrite && PendingLocked > 0)
                 {
                     _pending[^1].Done?.TrySetResult(false);
                     _pending.RemoveAt(_pending.Count - 1);

@@ -515,7 +515,7 @@ public sealed class AdversarialHostTests
         builder.Services.AddZabbixPushAgent("adv")
             .AddTrapper(0, o => { o.Address = "127.0.0.1"; o.AllowedPeers.Add("127.0.0.1"); })
             .AddServer(new DnsEndPoint(destination.Node.Host, destination.Node.Port))
-            .UseStore((_, _) => new AdversarialRowStore<ZabbixValue>(new ZabbixStorePolicy<ZabbixValue> { MaxItems = 1, Overflow = System.Threading.Channels.BoundedChannelFullMode.Wait }))
+            .UseStore((_, _) => new AdversarialRowStore<ZabbixValue>(new ZabbixStorePolicy<ZabbixValue> { MaxItems = 1, FullMode = System.Threading.Channels.BoundedChannelFullMode.Wait }))
             .Configure(o => { o.Send.BatchSize = 1; o.Send.DrainTimeout = TimeSpan.FromSeconds(10); });
         using IHost host = builder.Build();
         await host.StartAsync(TestContext.Current.CancellationToken);

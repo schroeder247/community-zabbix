@@ -62,7 +62,7 @@ public sealed class ListenerTests
     private static ServiceProvider Metrics() => new ServiceCollection().AddMetrics().BuildServiceProvider();
 
     private static ZabbixExchangeCallback PskClient(ZabbixServerNode node, string identity, string key)
-        => ZabbixFrames.Connect(node, new ZabbixConnectionOptions { Tls = new ZabbixTlsOptions { Mode = ZabbixTlsMode.PreSharedKey, PskIdentity = identity, Psk = key } });
+        => ZabbixFrames.Connect(node, new ZabbixConnectionOptions { Tls = new ZabbixTlsOptions { Mode = ZabbixTlsConnectMode.Psk, PskIdentity = identity, Psk = key } });
 
     [Fact]
     public async Task One_frame_in_one_frame_out_over_the_platform_s_transport()
@@ -381,7 +381,7 @@ public sealed class ListenerTests
     {
         const string other = "00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff";
         var logs = new FakeLogCollector();
-        (ZabbixListener listener, ZabbixServerNode node) = await StartAsync(Echo, o => { o.TlsAccept = ZabbixTlsAcceptModes.Psk; o.PreSharedKeys["host-a"] = Psk; o.PreSharedKeys["host-b"] = other; }, new FakeLogger<ZabbixListener>(logs));
+        (ZabbixListener listener, ZabbixServerNode node) = await StartAsync(Echo, o => { o.TlsAccept = ZabbixTlsAcceptModes.Psk; o.AllowedPsks["host-a"] = Psk; o.AllowedPsks["host-b"] = other; }, new FakeLogger<ZabbixListener>(logs));
         ReadOnlyMemory<byte> a;
         ReadOnlyMemory<byte> b;
         try
@@ -448,7 +448,7 @@ public sealed class ListenerTests
             try
             {
                 psk = await PskClient(node, "edge-01", Psk)("psk"u8.ToArray(), TestContext.Current.CancellationToken);
-                cert = await ZabbixFrames.Connect(node, new ZabbixConnectionOptions { Tls = new ZabbixTlsOptions { Mode = ZabbixTlsMode.Certificate, CaFile = certificateFile, CertificateFile = certificateFile, KeyFile = keyFile } })("cert"u8.ToArray(), TestContext.Current.CancellationToken);
+                cert = await ZabbixFrames.Connect(node, new ZabbixConnectionOptions { Tls = new ZabbixTlsOptions { Mode = ZabbixTlsConnectMode.Certificate, CaFile = certificateFile, CertificateFile = certificateFile, KeyFile = keyFile } })("cert"u8.ToArray(), TestContext.Current.CancellationToken);
                 await Assert.ThrowsAnyAsync<Exception>(async () => await ZabbixFrames.Connect(node)("plain"u8.ToArray(), TestContext.Current.CancellationToken));
             }
             finally { await StopAsync(listener); }
@@ -466,7 +466,7 @@ public sealed class ListenerTests
     [Fact]
     public void A_connect_mode_on_a_listener_s_tls_words_is_refused_in_favour_of_the_accept_set()
     {
-        var options = new ZabbixListenerOptions { Tls = new ZabbixTlsOptions { Mode = ZabbixTlsMode.PreSharedKey, PskIdentity = "edge", Psk = Psk } };
+        var options = new ZabbixListenerOptions { Tls = new ZabbixTlsOptions { Mode = ZabbixTlsConnectMode.Psk, PskIdentity = "edge", Psk = Psk } };
         options.AllowedPeers.Add("127.0.0.1");
 
         ValidateOptionsResult result = new ZabbixListenerOptionsValidator().Validate(null, options);
@@ -491,7 +491,7 @@ public sealed class ListenerTests
     {
         var options = new ZabbixListenerOptions { TlsAccept = ZabbixTlsAcceptModes.Psk };
         options.AllowedPeers.Add("127.0.0.1");
-        options.PreSharedKeys["edge"] = "not-hex";
+        options.AllowedPsks["edge"] = "not-hex";
 
         ValidateOptionsResult result = new ZabbixListenerOptionsValidator().Validate(null, options);
 

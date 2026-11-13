@@ -267,7 +267,7 @@ public static class ZabbixPushAgentBuilderExtensions
 
         /// <summary>
         /// Binds the agent's options to a configuration section, in order with the other verbs: <c>ServerActive</c>,
-        /// <c>HostName</c>, <c>MaxItems</c>, <c>Overflow</c>, and the <c>Connection</c> and <c>Send</c> subsections, as
+        /// <c>HostName</c>, <c>MaxItems</c>, <c>FullMode</c>, and the <c>Connection</c> and <c>Send</c> subsections, as
         /// <see cref="ZabbixPushAgentOptions"/> names them. The section is read when the agent is built.
         /// </summary>
         /// <param name="section">The agent's section.</param>

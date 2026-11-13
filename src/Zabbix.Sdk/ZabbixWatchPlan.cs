@@ -15,7 +15,7 @@ public sealed record ZabbixWatchPlan(TimeSpan Interval)
     public int MaxItems { get; init; } = 4096;
 
     /// <summary>What a full reader buffer does; the oldest is shed by default.</summary>
-    public System.Threading.Channels.BoundedChannelFullMode WhenFull { get; init; } = System.Threading.Channels.BoundedChannelFullMode.DropOldest;
+    public System.Threading.Channels.BoundedChannelFullMode FullMode { get; init; } = System.Threading.Channels.BoundedChannelFullMode.DropOldest;
 
     /// <summary>
     /// How often the watched item set itself is re-read (<c>item.get</c>), to pick up items created since; between

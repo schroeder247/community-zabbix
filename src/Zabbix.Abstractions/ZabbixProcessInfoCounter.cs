@@ -27,20 +27,20 @@ public enum ZabbixProcessInfoCounter
     UserObjects,
 
     /// <summary>The bytes it has read.</summary>
-    IoReadBytes,
+    IOReadBytes,
 
     /// <summary>The read operations it has done.</summary>
-    IoReadOperations,
+    IOReadOperations,
 
     /// <summary>The bytes it has written.</summary>
-    IoWriteBytes,
+    IOWriteBytes,
 
     /// <summary>The write operations it has done.</summary>
-    IoWriteOperations,
+    IOWriteOperations,
 
     /// <summary>The bytes it has moved in operations other than reads and writes.</summary>
-    IoOtherBytes,
+    IOOtherBytes,
 
     /// <summary>The operations it has done other than reads and writes.</summary>
-    IoOtherOperations,
+    IOOtherOperations,
 }

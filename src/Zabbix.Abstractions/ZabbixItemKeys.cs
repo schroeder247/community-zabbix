@@ -94,19 +94,19 @@ public static class ZabbixItemKeys
 
         /// <summary>The operating system's long version text: <c>system.sw.os</c>.</summary>
         /// <remarks>Linux and Windows only.</remarks>
-        public static ZabbixItemKey<string> OsVersion { get; } = Item<string>("system.sw.os");
+        public static ZabbixItemKey<string> OSVersion { get; } = Item<string>("system.sw.os");
 
         /// <summary>The operating system's version in brief: <c>system.sw.os[short]</c>.</summary>
         /// <remarks>Linux and Windows only.</remarks>
-        public static ZabbixItemKey<string> OsShortVersion { get; } = Item<string>("system.sw.os", "short");
+        public static ZabbixItemKey<string> OSShortVersion { get; } = Item<string>("system.sw.os", "short");
 
         /// <summary>The operating system's product name: <c>system.sw.os[name]</c>.</summary>
         /// <remarks>Linux and Windows only.</remarks>
-        public static ZabbixItemKey<string> OsName { get; } = Item<string>("system.sw.os", "name");
+        public static ZabbixItemKey<string> OSName { get; } = Item<string>("system.sw.os", "name");
 
         /// <summary>The operating system's name, architecture and version parts, as JSON: <c>system.sw.os.get</c>.</summary>
         /// <remarks>Linux and Windows only.</remarks>
-        public static ZabbixItemKey<string> OsDetails { get; } = Item<string>("system.sw.os.get");
+        public static ZabbixItemKey<string> OSDetails { get; } = Item<string>("system.sw.os.get");
 
         private static string Text(ZabbixHostNameKind kind) => kind switch
         {
@@ -177,7 +177,7 @@ public static class ZabbixItemKeys
         /// <param name="window">How far back the average reaches.</param>
         /// <returns>The item for that processor and window.</returns>
         /// <remarks>Linux only.</remarks>
-        public static ZabbixItemKey<double> IoWaitPercent(int? processor = null, ZabbixAverageWindow window = ZabbixAverageWindow.OneMinute)
+        public static ZabbixItemKey<double> IOWaitPercent(int? processor = null, ZabbixAverageWindow window = ZabbixAverageWindow.OneMinute)
             => Utilization("iowait", processor, window);
 
         /// <summary>The percentage of time spent serving hardware interrupts: <c>system.cpu.util[cpu,interrupt,mode]</c>.</summary>
@@ -454,19 +454,19 @@ public static class ZabbixItemKeys
         /// <param name="path">The file system's mount point.</param>
         /// <returns>The item for that file system.</returns>
         /// <remarks>Linux and macOS only, and not on 32-bit Linux.</remarks>
-        public static ZabbixItemKey<ulong> InodesTotal(string path) => Item<ulong>("vfs.fs.inode", Required(path), "total");
+        public static ZabbixItemKey<long> InodesTotal(string path) => Item<long>("vfs.fs.inode", Required(path), "total");
 
         /// <summary>How many of a file system's inodes are free: <c>vfs.fs.inode[path,free]</c>.</summary>
         /// <param name="path">The file system's mount point.</param>
         /// <returns>The item for that file system.</returns>
         /// <remarks>Linux and macOS only, and not on 32-bit Linux.</remarks>
-        public static ZabbixItemKey<ulong> InodesFree(string path) => Item<ulong>("vfs.fs.inode", Required(path), "free");
+        public static ZabbixItemKey<long> InodesFree(string path) => Item<long>("vfs.fs.inode", Required(path), "free");
 
         /// <summary>How many of a file system's inodes are in use: <c>vfs.fs.inode[path,used]</c>.</summary>
         /// <param name="path">The file system's mount point.</param>
         /// <returns>The item for that file system.</returns>
         /// <remarks>Linux and macOS only, and not on 32-bit Linux.</remarks>
-        public static ZabbixItemKey<ulong> InodesUsed(string path) => Item<ulong>("vfs.fs.inode", Required(path), "used");
+        public static ZabbixItemKey<long> InodesUsed(string path) => Item<long>("vfs.fs.inode", Required(path), "used");
 
         /// <summary>The free share of a file system's inodes, as a percentage: <c>vfs.fs.inode[path,pfree]</c>.</summary>
         /// <param name="path">The file system's mount point.</param>
@@ -954,12 +954,12 @@ public static class ZabbixItemKeys
             ZabbixProcessInfoCounter.UserTimeMilliseconds => "utime",
             ZabbixProcessInfoCounter.GdiObjects => "gdiobj",
             ZabbixProcessInfoCounter.UserObjects => "userobj",
-            ZabbixProcessInfoCounter.IoReadBytes => "io_read_b",
-            ZabbixProcessInfoCounter.IoReadOperations => "io_read_op",
-            ZabbixProcessInfoCounter.IoWriteBytes => "io_write_b",
-            ZabbixProcessInfoCounter.IoWriteOperations => "io_write_op",
-            ZabbixProcessInfoCounter.IoOtherBytes => "io_other_b",
-            ZabbixProcessInfoCounter.IoOtherOperations => "io_other_op",
+            ZabbixProcessInfoCounter.IOReadBytes => "io_read_b",
+            ZabbixProcessInfoCounter.IOReadOperations => "io_read_op",
+            ZabbixProcessInfoCounter.IOWriteBytes => "io_write_b",
+            ZabbixProcessInfoCounter.IOWriteOperations => "io_write_op",
+            ZabbixProcessInfoCounter.IOOtherBytes => "io_other_b",
+            ZabbixProcessInfoCounter.IOOtherOperations => "io_other_op",
             _ => throw Undefined(counter),
         };
 
@@ -1172,10 +1172,10 @@ public static class ZabbixItemKeys
             => Item<long>("net.udp.socket.count", localAddress, Port(localPort), remoteAddress, Port(remotePort), Text(state));
 
         /// <summary>Whether a TCP connection to a port can be made: <c>net.tcp.port[address,port]</c>.</summary>
+        /// <param name="address">The address to connect to; 127.0.0.1 when <see langword="null"/>.</param>
         /// <param name="port">The TCP port to connect to.</param>
-        /// <param name="address">The address to connect to; 127.0.0.1 when left out.</param>
         /// <returns>The item for that port.</returns>
-        public static ZabbixItemKey<bool> IsTcpPortOpen(int port, string? address = null) => Item<bool>("net.tcp.port", address, Port(port));
+        public static ZabbixItemKey<bool> IsTcpPortOpen(string? address, int port) => Item<bool>("net.tcp.port", address, Port(port));
 
         /// <summary>Whether a service answers over TCP: <c>net.tcp.service[service,address,port]</c>.</summary>
         /// <param name="service">The service to check.</param>
@@ -1317,7 +1317,7 @@ public static class ZabbixItemKeys
             ZabbixDnsRecordType.StartOfAuthority => Default("SOA"),
             ZabbixDnsRecordType.Any => "ANY",
             ZabbixDnsRecordType.Address => "A",
-            ZabbixDnsRecordType.Ipv6Address => "AAAA",
+            ZabbixDnsRecordType.IPv6Address => "AAAA",
             ZabbixDnsRecordType.NameServer => "NS",
             ZabbixDnsRecordType.CanonicalName => "CNAME",
             ZabbixDnsRecordType.Mailbox => "MB",
@@ -1372,13 +1372,13 @@ public static class ZabbixItemKeys
         public static ZabbixItemKey<string> PageMatch(string host, string pattern, string? path = null, int? port = null, int? length = null, string? output = null)
             => Item<string>("web.page.regexp", Required(host), path, Port(port), Required(pattern), Whole(length, 1), output);
 
-        /// <summary>A site's TLS certificate and whether it is valid, as JSON: <c>web.certificate.get[host name,port,address]</c>.</summary>
-        /// <param name="hostName">The host name the certificate must be good for.</param>
+        /// <summary>A site's TLS certificate and whether it is valid, as JSON: <c>web.certificate.get[host,port,address]</c>.</summary>
+        /// <param name="host">The host the certificate must be good for: its DNS name.</param>
         /// <param name="port">The port to connect to; 443 when left out.</param>
-        /// <param name="address">The IPv4 address or name to connect to; the host name when left out.</param>
+        /// <param name="address">The IPv4 address or name to connect to; <paramref name="host"/> when left out.</param>
         /// <returns>The item for that site.</returns>
-        public static ZabbixItemKey<string> Certificate(string hostName, int? port = null, string? address = null)
-            => Item<string>("web.certificate.get", Required(hostName), Port(port), address);
+        public static ZabbixItemKey<string> Certificate(string host, int? port = null, string? address = null)
+            => Item<string>("web.certificate.get", Required(host), Port(port), address);
     }
 
     // One parameter of a key, and whether the key may leave it out when nothing after it is written. Absent or empty text may go,

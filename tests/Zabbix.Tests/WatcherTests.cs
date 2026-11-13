@@ -188,7 +188,7 @@ public sealed class WatcherTests
     {
         using Watched w = Build(new ScriptedApi().On("item.get", "[]"));
 
-        Assert.Throws<ArgumentException>(() => w.Server.Watch(new ZabbixWatchPlan(TimeSpan.FromSeconds(1)) { WhenFull = BoundedChannelFullMode.Wait }));
+        Assert.Throws<ArgumentException>(() => w.Server.Watch(new ZabbixWatchPlan(TimeSpan.FromSeconds(1)) { FullMode = BoundedChannelFullMode.Wait }));
     }
 
     [Theory]
@@ -206,7 +206,7 @@ public sealed class WatcherTests
     {
         using Watched w = Build(new ScriptedApi().On("item.get", "[]"));
 
-        Assert.Throws<ArgumentOutOfRangeException>(() => w.Server.Watch(new ZabbixWatchPlan(TimeSpan.FromSeconds(1)) { WhenFull = (BoundedChannelFullMode)42 }));
+        Assert.Throws<ArgumentOutOfRangeException>(() => w.Server.Watch(new ZabbixWatchPlan(TimeSpan.FromSeconds(1)) { FullMode = (BoundedChannelFullMode)42 }));
     }
 
     [Fact]

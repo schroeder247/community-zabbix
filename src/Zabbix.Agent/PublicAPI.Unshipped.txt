@@ -90,7 +90,11 @@ Community.Zabbix.Items.ZabbixSystemItems.ZabbixSystemItems(System.TimeProvider? 
 Community.Zabbix.Items.ZabbixWebItems
 Community.Zabbix.Items.ZabbixWebItems.ZabbixWebItems(System.TimeProvider? time = null) -> void
 Community.Zabbix.IZabbixActiveAgentBuilder
+Community.Zabbix.IZabbixActiveAgentBuilder.Name.get -> string!
+Community.Zabbix.IZabbixActiveAgentBuilder.Services.get -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
 Community.Zabbix.IZabbixPushAgentBuilder
+Community.Zabbix.IZabbixPushAgentBuilder.Name.get -> string!
+Community.Zabbix.IZabbixPushAgentBuilder.Services.get -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
 Community.Zabbix.IZabbixStoreBuilder
 Community.Zabbix.IZabbixStoreBuilder.Name.get -> string!
 Community.Zabbix.IZabbixStoreBuilder.Services.get -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
@@ -135,12 +139,12 @@ Community.Zabbix.Storage.ZabbixStorePolicy<T>.Admit.init -> void
 Community.Zabbix.Storage.ZabbixStorePolicy<T>.Discard.get -> System.Func<T, bool>?
 Community.Zabbix.Storage.ZabbixStorePolicy<T>.Discard.init -> void
 Community.Zabbix.Storage.ZabbixStorePolicy<T>.Equals(Community.Zabbix.Storage.ZabbixStorePolicy<T>? other) -> bool
+Community.Zabbix.Storage.ZabbixStorePolicy<T>.FullMode.get -> System.Threading.Channels.BoundedChannelFullMode
+Community.Zabbix.Storage.ZabbixStorePolicy<T>.FullMode.init -> void
 Community.Zabbix.Storage.ZabbixStorePolicy<T>.MaxAge.get -> System.TimeSpan?
 Community.Zabbix.Storage.ZabbixStorePolicy<T>.MaxAge.init -> void
 Community.Zabbix.Storage.ZabbixStorePolicy<T>.MaxItems.get -> int?
 Community.Zabbix.Storage.ZabbixStorePolicy<T>.MaxItems.init -> void
-Community.Zabbix.Storage.ZabbixStorePolicy<T>.Overflow.get -> System.Threading.Channels.BoundedChannelFullMode
-Community.Zabbix.Storage.ZabbixStorePolicy<T>.Overflow.init -> void
 Community.Zabbix.Storage.ZabbixStorePolicy<T>.ZabbixStorePolicy() -> void
 Community.Zabbix.Storage.ZabbixStoreServices
 Community.Zabbix.Storage.ZabbixStoreServices.<Clone>$() -> Community.Zabbix.Storage.ZabbixStoreServices!
@@ -189,6 +193,8 @@ Community.Zabbix.ZabbixActiveAgentOptions.CheckTimeout.get -> System.TimeSpan
 Community.Zabbix.ZabbixActiveAgentOptions.CheckTimeout.set -> void
 Community.Zabbix.ZabbixActiveAgentOptions.Connection.get -> Community.Zabbix.ZabbixConnectionOptions!
 Community.Zabbix.ZabbixActiveAgentOptions.Connection.set -> void
+Community.Zabbix.ZabbixActiveAgentOptions.FullMode.get -> System.Threading.Channels.BoundedChannelFullMode
+Community.Zabbix.ZabbixActiveAgentOptions.FullMode.set -> void
 Community.Zabbix.ZabbixActiveAgentOptions.HeartbeatInterval.get -> System.TimeSpan
 Community.Zabbix.ZabbixActiveAgentOptions.HeartbeatInterval.set -> void
 Community.Zabbix.ZabbixActiveAgentOptions.HostMetadata.get -> string?
@@ -202,8 +208,6 @@ Community.Zabbix.ZabbixActiveAgentOptions.MaxItems.get -> int?
 Community.Zabbix.ZabbixActiveAgentOptions.MaxItems.set -> void
 Community.Zabbix.ZabbixActiveAgentOptions.Name.get -> string?
 Community.Zabbix.ZabbixActiveAgentOptions.Name.set -> void
-Community.Zabbix.ZabbixActiveAgentOptions.Overflow.get -> System.Threading.Channels.BoundedChannelFullMode
-Community.Zabbix.ZabbixActiveAgentOptions.Overflow.set -> void
 Community.Zabbix.ZabbixActiveAgentOptions.RefreshInterval.get -> System.TimeSpan
 Community.Zabbix.ZabbixActiveAgentOptions.RefreshInterval.set -> void
 Community.Zabbix.ZabbixActiveAgentOptions.Send.get -> Community.Zabbix.ZabbixSendOptions!
@@ -314,14 +318,14 @@ Community.Zabbix.ZabbixPushAgentBuilderExtensions.extension<TBuilder>(TBuilder).
 Community.Zabbix.ZabbixPushAgentOptions
 Community.Zabbix.ZabbixPushAgentOptions.Connection.get -> Community.Zabbix.ZabbixConnectionOptions!
 Community.Zabbix.ZabbixPushAgentOptions.Connection.set -> void
+Community.Zabbix.ZabbixPushAgentOptions.FullMode.get -> System.Threading.Channels.BoundedChannelFullMode
+Community.Zabbix.ZabbixPushAgentOptions.FullMode.set -> void
 Community.Zabbix.ZabbixPushAgentOptions.HostName.get -> string?
 Community.Zabbix.ZabbixPushAgentOptions.HostName.set -> void
 Community.Zabbix.ZabbixPushAgentOptions.MaxItems.get -> int?
 Community.Zabbix.ZabbixPushAgentOptions.MaxItems.set -> void
 Community.Zabbix.ZabbixPushAgentOptions.Name.get -> string?
 Community.Zabbix.ZabbixPushAgentOptions.Name.set -> void
-Community.Zabbix.ZabbixPushAgentOptions.Overflow.get -> System.Threading.Channels.BoundedChannelFullMode
-Community.Zabbix.ZabbixPushAgentOptions.Overflow.set -> void
 Community.Zabbix.ZabbixPushAgentOptions.Send.get -> Community.Zabbix.ZabbixSendOptions!
 Community.Zabbix.ZabbixPushAgentOptions.Send.set -> void
 Community.Zabbix.ZabbixPushAgentOptions.ServerActive.get -> string?

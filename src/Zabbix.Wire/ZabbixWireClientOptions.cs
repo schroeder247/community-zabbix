@@ -24,9 +24,12 @@ public sealed class ZabbixWireClientOptions : IValidatableObject
     /// </summary>
     public string? Server { get; set; }
 
-    /// <summary>A <c>user.login</c> session or an API token, for the server's requests that need one. It is never logged.</summary>
+    /// <summary>
+    /// The API token the server's requests carry, for the ones that need one: the ping, the status, the queue, and the tests.
+    /// A <c>user.login</c> session's id works too. It's never logged.
+    /// </summary>
     [ZabbixSecret]
-    public string? SessionId { get; set; }
+    public string? Token { get; set; }
 
     /// <summary>How the client connects: its deadline, TLS and compression, for the server and for every agent it reads from.</summary>
     [ValidateObjectMembers(typeof(ZabbixConnectionOptionsValidator))]
@@ -48,7 +51,7 @@ public sealed class ZabbixWireClientOptions : IValidatableObject
     internal ZabbixWireClientOptions Clone() => new()
     {
         Server = Server,
-        SessionId = SessionId,
+        Token = Token,
         Connection = Connection?.Clone() ?? new(),
         BatchSize = BatchSize,
         MaxBatchBytes = MaxBatchBytes,

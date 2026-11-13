@@ -260,9 +260,9 @@ public sealed class AdversarialHostsSurfaceTests
         switch (shape)
         {
             case "psk-unaccepted": options.Tls = new ZabbixTlsOptions { PskIdentity = "edge", Psk = new string('a', 32) }; break;
-            case "table-unaccepted": options.PreSharedKeys["edge"] = new string('a', 32); break;
+            case "table-unaccepted": options.AllowedPsks["edge"] = new string('a', 32); break;
             case "cert-unaccepted": options.Tls = new ZabbixTlsOptions { CertificateFile = "/x.crt", KeyFile = "/x.key" }; break;
-            case "identity-alone": options.TlsAccept = ZabbixTlsAcceptModes.Psk; options.PreSharedKeys["other"] = new string('b', 32); options.Tls = new ZabbixTlsOptions { PskIdentity = "edge" }; break;
+            case "identity-alone": options.TlsAccept = ZabbixTlsAcceptModes.Psk; options.AllowedPsks["other"] = new string('b', 32); options.Tls = new ZabbixTlsOptions { PskIdentity = "edge" }; break;
             case "crl-alone": options.Tls = new ZabbixTlsOptions { CrlFile = "/x.crl" }; break;
         }
 
@@ -277,7 +277,7 @@ public sealed class AdversarialHostsSurfaceTests
     {
         ZabbixListenerOptions options = Loopback();
         options.TlsAccept = ZabbixTlsAcceptModes.Unencrypted | ZabbixTlsAcceptModes.Psk;
-        options.PreSharedKeys["edge"] = new string('a', 32);
+        options.AllowedPsks["edge"] = new string('a', 32);
 
         Assert.True(new ZabbixListenerOptionsValidator().Validate(null, options).Succeeded);
     }
@@ -299,7 +299,7 @@ public sealed class AdversarialHostsSurfaceTests
     public async Task Eight_writers_against_one_reader_account_for_every_record(string kind, System.Threading.Channels.BoundedChannelFullMode overflow)
     {
         const int Writers = 8, Each = 500;
-        var policy = new Zabbix.Storage.ZabbixStorePolicy<int> { MaxItems = 64, Overflow = overflow };
+        var policy = new Zabbix.Storage.ZabbixStorePolicy<int> { MaxItems = 64, FullMode = overflow };
         await using Community.Zabbix.Storage.ZabbixStore<int> store = kind == "memory" ? new Zabbix.Storage.ZabbixMemoryStore<int>(policy) : new AdversarialRowStore<int>(policy);
         using var failsafe = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         failsafe.CancelAfter(Failsafe);

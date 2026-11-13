@@ -4,6 +4,7 @@ using System.Net.Sockets;
 using System.Text;
 using System.Text.Json;
 using Community.Zabbix.Protocol;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Testing;
@@ -114,7 +115,7 @@ public sealed class ZabbixWireClientTests
     public async Task The_session_goes_with_the_server_s_requests()
     {
         var sent = new List<JsonElement>();
-        using var wire = new ZabbixWireClient(Answering(Pong, sent), new ZabbixWireClientOptions { SessionId = "the-session" }, null, null);
+        using var wire = new ZabbixWireClient(Answering(Pong, sent), new ZabbixWireClientOptions { Token = "the-session" }, null, null, null);
 
         await wire.PingAsync(TestContext.Current.CancellationToken);
 
@@ -122,11 +123,22 @@ public sealed class ZabbixWireClientTests
     }
 
     [Fact]
-    public void The_builder_s_token_is_the_options_session()
+    public void The_builder_s_token_is_the_options_token()
     {
         using ZabbixWireClient wire = ZabbixWireClient.CreateBuilder().WithServer("zbx-server-01").WithToken("the-session").Build();
 
-        Assert.Equal(("zbx-server-01:10051", "the-session"), (wire.Options.Server, wire.Options.SessionId));
+        Assert.Equal(("zbx-server-01:10051", "the-session"), (wire.Options.Server, wire.Options.Token));
+    }
+
+    [Fact]
+    public void Configuration_sets_the_token_by_its_name()
+    {
+        IConfiguration section = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?> { ["Server"] = "zbx-server-01", ["Token"] = "the-token" }).Build();
+
+        using ZabbixWireClient wire = ZabbixWireClient.CreateBuilder().Bind(section).Build();
+
+        Assert.Equal("the-token", wire.Options.Token);
     }
 
     [Fact]
@@ -139,7 +151,7 @@ public sealed class ZabbixWireClientTests
             frames.Add(values);
             return ValueTask.FromResult<ReadOnlyMemory<byte>>(Encoding.UTF8.GetBytes(Processed(values)));
         };
-        using var wire = new ZabbixWireClient(exchange, new ZabbixWireClientOptions { BatchSize = 2 }, null, null);
+        using var wire = new ZabbixWireClient(exchange, new ZabbixWireClientOptions { BatchSize = 2 }, null, null, null);
 
         ZabbixSenderResponse sent = await wire.SendAsync(Enumerable.Repeat(Value, 5).ToArray(), TestContext.Current.CancellationToken);
 
@@ -151,7 +163,7 @@ public sealed class ZabbixWireClientTests
     public async Task The_check_timeout_goes_with_an_agent_read()
     {
         var sent = new List<JsonElement>();
-        using var wire = new ZabbixWireClient(Answering(AgentAnswer, sent), new ZabbixWireClientOptions { CheckTimeout = TimeSpan.FromSeconds(7) }, null, null);
+        using var wire = new ZabbixWireClient(Answering(AgentAnswer, sent), new ZabbixWireClientOptions { CheckTimeout = TimeSpan.FromSeconds(7) }, null, null, null);
 
         await wire.GetAgentItemAsync("web-01", "agent.ping", TestContext.Current.CancellationToken);
 
@@ -168,8 +180,8 @@ public sealed class ZabbixWireClientTests
     public async Task A_setting_outside_what_the_protocol_takes_is_refused_at_the_first_request(int batchSize, long maxBatchBytes, double checkTimeout)
     {
         ZabbixWireClientOptions options = new() { BatchSize = batchSize, MaxBatchBytes = maxBatchBytes, CheckTimeout = TimeSpan.FromSeconds(checkTimeout) };
-        using var sending = new ZabbixWireClient(Answering(Processed(1)), options, null, null);
-        using var reading = new ZabbixWireClient(Answering(AgentAnswer), options, null, null);
+        using var sending = new ZabbixWireClient(Answering(Processed(1)), options, null, null, null);
+        using var reading = new ZabbixWireClient(Answering(AgentAnswer), options, null, null, null);
 
         await Assert.ThrowsAsync<InvalidOperationException>(() => sending.SendAsync([Value], TestContext.Current.CancellationToken));
         await Assert.ThrowsAsync<InvalidOperationException>(() => reading.GetAgentItemAsync("web-01", "agent.ping", TestContext.Current.CancellationToken));
@@ -190,6 +202,32 @@ public sealed class ZabbixWireClientTests
         Assert.Equal(("1", "1"), (a.Value, b.Value));
         Assert.Contains("agent.ping", await first.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken), StringComparison.Ordinal);
         Assert.Contains("agent.hostname", await second.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task An_agent_named_by_its_endpoint_is_read_as_its_text_reads_it()
+    {
+        (int one, Task<string> first) = MockTrapper.Answer(AgentAnswer);
+        (int two, Task<string> second) = MockTrapper.Answer(AgentAnswer);
+        using var wire = new ZabbixWireClient();
+
+        ZabbixAgentAnswer answer = await wire.GetAgentItemAsync(new System.Net.DnsEndPoint("127.0.0.1", one), ZabbixItemKeys.Agent.HostName.Key, TestContext.Current.CancellationToken);
+        bool ping = await wire.GetAgentItemAsync(new System.Net.DnsEndPoint("127.0.0.1", two), ZabbixItemKeys.Agent.Ping, TestContext.Current.CancellationToken);
+
+        Assert.Equal(("1", true), (answer.Value, ping));
+        Assert.Contains("agent.hostname", await first.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken), StringComparison.Ordinal);
+        Assert.Contains("agent.ping", await second.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task An_agent_endpoint_without_a_port_is_refused_as_the_argument()
+    {
+        using var wire = new ZabbixWireClient();
+
+        ArgumentException portless = await Assert.ThrowsAsync<ArgumentException>(() => wire.GetAgentItemAsync(new System.Net.DnsEndPoint("web-01", 0), ZabbixItemKeys.Agent.Ping.Key, TestContext.Current.CancellationToken));
+        ArgumentNullException missing = await Assert.ThrowsAsync<ArgumentNullException>(() => wire.GetAgentItemAsync((System.Net.DnsEndPoint)null!, ZabbixItemKeys.Agent.Ping, TestContext.Current.CancellationToken));
+
+        Assert.Equal(("agent", "agent"), (portless.ParamName, missing.ParamName));
     }
 
     [Fact]
@@ -318,7 +356,7 @@ public sealed class ZabbixWireClientTests
         using var loggers = new LoggerFactory([provider]);
         ZabbixExchangeCallback exchange = (request, _) => ValueTask.FromResult<ReadOnlyMemory<byte>>(Encoding.UTF8.GetBytes(
             request.Span.IndexOf("sender data"u8) >= 0 ? Processed(1) : request.Span.IndexOf("status.get"u8) >= 0 ? Pong : AgentAnswer));
-        using var wire = new ZabbixWireClient(exchange, new ZabbixWireClientOptions(), loggers, null);
+        using var wire = new ZabbixWireClient(exchange, new ZabbixWireClientOptions(), loggers, null, null);
 
         await wire.SendAsync([Value], TestContext.Current.CancellationToken);
         await wire.PingAsync(TestContext.Current.CancellationToken);

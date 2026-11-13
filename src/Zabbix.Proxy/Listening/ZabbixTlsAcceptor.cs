@@ -63,16 +63,19 @@ internal sealed class ZabbixTlsAcceptor : IDisposable
         _accept = options.TlsAccept;
         if (_accept.HasFlag(ZabbixTlsAcceptModes.Certificate) && options.Tls is { } tls)
         {
-            _certificate = ZabbixCertificateTrust.Load(new ZabbixTlsOptions
+            var certificate = new ZabbixTlsOptions
             {
-                Mode = ZabbixTlsMode.Certificate,
+                Mode = ZabbixTlsConnectMode.Certificate,
                 CertificateFile = tls.CertificateFile,
                 KeyFile = tls.KeyFile,
                 CaFile = tls.CaFile,
                 CrlFile = tls.CrlFile,
                 PeerCertificateIssuer = tls.PeerCertificateIssuer,
                 PeerCertificateSubject = tls.PeerCertificateSubject,
-            }, time);
+            };
+            certificate.SetCertificate(tls.GetCertificate());                              // the one a builder's WithCertificate gave
+            certificate.SetTrustedRoots(tls.GetTrustedRoots());
+            _certificate = ZabbixCertificateTrust.Load(certificate, time);
         }
         _psk = [.. options.PskTable().Select(entry => (Encoding.UTF8.GetBytes(entry.Key), entry.Value))];
     }

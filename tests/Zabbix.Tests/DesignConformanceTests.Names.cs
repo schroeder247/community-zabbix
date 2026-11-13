@@ -13,7 +13,8 @@ namespace Community.Zabbix.Tests;
 /// keeps a spelling <c>schema/words.json</c>'s <c>respell</c> section retires (an abbreviation, <c>Username</c>, a
 /// two-letter acronym not in capitals), and no member keeps a wire name its type says more than; every simple enum has a
 /// zero value and every flags enum names its zero <c>None</c>; a client looks up by id only records with an id of their
-/// own; and a typed item key's parameter is <c>key</c>.
+/// own; a typed item key's parameter is <c>key</c>; and a parameter is camelCase, a record's constructor's too, which a
+/// positional record's would name as its properties, PascalCase.
 /// </summary>
 public sealed partial class DesignConformanceTests
 {
@@ -116,6 +117,41 @@ public sealed partial class DesignConformanceTests
             ["ItemKeyProbe.Send(item)", "ItemKeyProbe.Watch(itemKey)"],
             ItemKeyParametersNotNamedKey([typeof(ItemKeyProbe)]).Order(StringComparer.Ordinal));
 
+    // The packages whose records take their values through a constructor of camelCase parameters, as every other
+    // constructor does; Zabbix.Agent's and Zabbix.Proxy's positional records follow.
+    private static readonly string[] CamelCaseParameterPackages = ["Community.Zabbix.Abstractions", "Community.Zabbix.Wire"];
+
+    [Fact]
+    public void Every_public_parameter_of_the_lower_packages_is_camel_case_a_record_s_constructor_s_too()
+        => AssertNone(PascalCaseParameters(Libraries.PublicTypes.Where(type => CamelCaseParameterPackages.Contains(type.Assembly.GetName().Name))));
+
+    [Fact]
+    public void The_parameter_casing_rule_finds_a_positional_record_s_constructor()
+        => Assert.Equal(
+            ["PositionalRecordProbe..ctor(HostName)", "PositionalRecordProbe..ctor(Port)", "PositionalRecordProbe.Deconstruct(HostName)", "PositionalRecordProbe.Deconstruct(Port)"],
+            PascalCaseParameters([typeof(PositionalRecordProbe), typeof(CamelCaseRecordProbe)]).Order(StringComparer.Ordinal));
+
+    // A parameter of a public or protected constructor or method that starts with a capital: a positional record's primary
+    // constructor, and its deconstruction, name their parameters after the properties.
+    internal static IEnumerable<string> PascalCaseParameters(IEnumerable<Type> types)
+    {
+        foreach (Type type in types.Where(type => !IsCompilerGenerated(type) && !type.Name.Contains('<', StringComparison.Ordinal) && !type.Name.Contains('$', StringComparison.Ordinal)))
+        {
+            IEnumerable<MethodBase> members = type.GetConstructors(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance)
+                .Cast<MethodBase>()
+                .Concat(type.GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly))
+                .Where(member => member.IsPublic || member.IsFamily || member.IsFamilyOrAssembly);
+            foreach (MethodBase member in members)
+            {
+                foreach (ParameterInfo parameter in member.GetParameters())
+                {
+                    if (parameter.Name is { Length: > 0 } name && char.IsUpper(name[0]))
+                        yield return $"{type.Name}.{(member is ConstructorInfo ? ".ctor" : member.Name)}({name})";
+                }
+            }
+        }
+    }
+
     internal static IEnumerable<string> RetiredSpellings(IEnumerable<Type> types)
     {
         foreach (Type type in types.Where(type => !IsCompilerGenerated(type) && !type.Name.Contains('<', StringComparison.Ordinal)))
@@ -198,6 +234,19 @@ public sealed partial class DesignConformanceTests
                 }
             }
         }
+    }
+
+    /// <summary>A positional record: its primary constructor's parameters are its properties' names.</summary>
+    private sealed record PositionalRecordProbe(string HostName, int Port);
+
+    /// <summary>The same record with its properties declared, and a constructor of camelCase parameters.</summary>
+    private sealed record CamelCaseRecordProbe
+    {
+        public CamelCaseRecordProbe(string hostName, int port) => (HostName, Port) = (hostName, port);
+
+        public string HostName { get; init; }
+
+        public int Port { get; init; }
     }
 
     private sealed class SpellingProbe

@@ -25,6 +25,13 @@ public static class ZabbixEndPoint
     /// <exception cref="ArgumentException"><paramref name="text"/> is empty or isn't an endpoint.</exception>
     public static DnsEndPoint Parse(string text, int defaultPort) => ZabbixServerNode.Parse(text, defaultPort, nameof(text));
 
+    /// <summary>Tries to read <paramref name="text"/>, on the trapper port, 10051, where it names no port.</summary>
+    /// <param name="text">A host, <c>host:port</c>, an IPv6 address, or <c>[ipv6]:port</c>.</param>
+    /// <param name="endPoint">The endpoint, when the text is one.</param>
+    /// <returns>Whether the text was an endpoint.</returns>
+    public static bool TryParse([NotNullWhen(true)] string? text, [NotNullWhen(true)] out DnsEndPoint? endPoint)
+        => TryParse(text, ZabbixWireClient.DefaultServerPort, out endPoint);
+
     /// <summary>Tries to read <paramref name="text"/>, on <paramref name="defaultPort"/> where it names no port.</summary>
     /// <param name="text">A host, <c>host:port</c>, an IPv6 address, or <c>[ipv6]:port</c>.</param>
     /// <param name="defaultPort">The port when <paramref name="text"/> names none.</param>

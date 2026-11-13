@@ -22,13 +22,13 @@ public abstract class ZabbixServerWireCmdlet : ZabbixServerCmdlet, IZabbixTlsPar
 {
     /// <summary>
     /// How the connection to the trapper is protected (Zabbix's <c>TLSConnect</c>): <c>Unencrypted</c>,
-    /// <c>PreSharedKey</c> (or <c>psk</c>) or <c>Certificate</c> (or <c>cert</c>). When omitted, <c>PreSharedKey</c> if
+    /// <c>Psk</c> or <c>Certificate</c> (or <c>cert</c>). When omitted, <c>Psk</c> if
     /// <c>-Psk</c> or <c>-PskIdentity</c> is given, <c>Certificate</c> if a certificate parameter is; with no TLS
     /// parameter at all, the connection's (<c>Connect-ZbxServer -TrapperTls</c>), unencrypted when it has none.
     /// </summary>
     [Parameter]
     [ZabbixTlsMode]
-    public ZabbixTlsMode? Tls { get; set; }
+    public ZabbixTlsConnectMode? Tls { get; set; }
 
     /// <summary>
     /// The pre-shared-key identity (Zabbix's <c>TLSPSKIdentity</c>), at most 512 bytes of UTF-8. With <c>-Psk</c>, TLS
@@ -142,7 +142,7 @@ public abstract class ZabbixServerWireCmdlet : ZabbixServerCmdlet, IZabbixTlsPar
         IReadOnlyList<DnsEndPoint> nodes = await ResolveTrapperAsync(server, cancellationToken).ConfigureAwait(false);
         string? token = await Connected.GetTokenAsync(cancellationToken).ConfigureAwait(false);
         using ZabbixWireLink link = ZabbixWireLinks.Open(nodes, options, Connected.Time, Connected.Loggers);
-        using var wire = new ZabbixWireClient(link.AsExchange(), new ZabbixWireClientOptions { Server = string.Join(';', nodes.Distinct().Select(ZabbixEndPoint.Format)), SessionId = token }, Connected.Loggers, Connected.Time);
+        using var wire = new ZabbixWireClient(link.AsExchange(), new ZabbixWireClientOptions { Server = string.Join(';', nodes.Distinct().Select(ZabbixEndPoint.Format)), Token = token }, Connected.Loggers, Connected.Time, meters: null);
         return await call(wire, cancellationToken).ConfigureAwait(false);
     }
 }

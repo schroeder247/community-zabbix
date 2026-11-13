@@ -31,7 +31,7 @@ bool up = await zabbix.Hosts["web-01"].GetLastAsync(ZabbixItemKeys.Agent.Ping);
 | Group | What it reads | For example |
 | --- | --- | --- |
 | `Agent` | The agent itself | `Ping`, `Version`, `HostName` |
-| `Host` | The host | `Uptime`, `LocalTime`, `OsVersion` |
+| `Host` | The host | `Uptime`, `LocalTime`, `OSVersion` |
 | `Cpu` | Processors | `Load()`, `Count` |
 | `Memory`, `Swap` | Memory and swap | `FreeBytes`, `Memory.AvailablePercent` |
 | `Disk` | File systems and block devices | `FreeBytes(path)`, `FreePercent(path)` |

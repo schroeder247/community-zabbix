@@ -227,8 +227,8 @@ public sealed class FluentApiTests
             .Build();
 
         Assert.Equal("zbx-1:10051;zbx-2:10052", wire.Options.Server);
-        Assert.Equal("token", wire.Options.SessionId);
-        Assert.Equal(ZabbixTlsMode.PreSharedKey, wire.Options.Connection.Tls?.Mode);
+        Assert.Equal("token", wire.Options.Token);
+        Assert.Equal(ZabbixTlsConnectMode.Psk, wire.Options.Connection.Tls?.Mode);
         Assert.Equal("web-01", wire.Options.Connection.Tls?.PskIdentity);
         Assert.Equal("0123456789abcdef0123456789abcdef", wire.Options.Connection.Tls?.Psk);   // the bytes, as the hex a TLSPSKFile holds
         Assert.Equal(TimeSpan.FromSeconds(5), wire.Options.Connection.Timeout);
@@ -350,7 +350,7 @@ public sealed class FluentApiTests
         ZabbixWireClient wire = clients.Create("prod");
 
         Assert.Equal("prod", prod.Name);
-        Assert.Equal(("zbx-1:10051;zbx-2:10052", "token", 10), (wire.Options.Server, wire.Options.SessionId, wire.Options.BatchSize));
+        Assert.Equal(("zbx-1:10051;zbx-2:10052", "token", 10), (wire.Options.Server, wire.Options.Token, wire.Options.BatchSize));
         Assert.Same(wire, provider.GetRequiredKeyedService<ZabbixWireClient>("prod"));
         Assert.Equal("zbx-lab:10051", provider.GetRequiredKeyedService<ZabbixWireClient>("lab").Options.Server);
         Assert.False(clients.TryCreate("other", out _));
@@ -733,12 +733,12 @@ public sealed class FluentApiTests
             .Build();
 
         // An active proxy connects to its server with its own key, and its trapper takes an agent's by identity.
-        Assert.Equal((ZabbixTlsMode.PreSharedKey, "proxy-01", "0123456789abcdef0123456789abcdef"),
+        Assert.Equal((ZabbixTlsConnectMode.Psk, "proxy-01", "0123456789abcdef0123456789abcdef"),
             (active.Options.Connection.Tls!.Mode, active.Options.Connection.Tls.PskIdentity, active.Options.Connection.Tls.Psk));
-        Assert.Equal("0123456789abcdef0123456789abcdef", active.Options.Trapper.PreSharedKeys["web-01"]);
+        Assert.Equal("0123456789abcdef0123456789abcdef", active.Options.Trapper.AllowedPsks["web-01"]);
         Assert.Equal(ZabbixTlsAcceptModes.Psk, active.Options.Trapper.TlsAccept);                         // pre-shared keys only
         // A passive proxy takes its server with its own key.
-        Assert.Equal(("proxy-dmz", "0123456789abcdef0123456789abcdef", ZabbixTlsMode.Unencrypted),
+        Assert.Equal(("proxy-dmz", "0123456789abcdef0123456789abcdef", ZabbixTlsConnectMode.Unencrypted),
             (passive.Options.Trapper.Tls!.PskIdentity, passive.Options.Trapper.Tls.Psk, passive.Options.Trapper.Tls.Mode));
         Assert.Equal(ZabbixTlsAcceptModes.Psk, passive.Options.Trapper.TlsAccept);
         Assert.Null(passive.Options.Connection.Tls);
@@ -845,7 +845,7 @@ public sealed class FluentApiTests
         {
             Assert.Equal((built.Server, built.Version, built.PageSize, built.Trapper.Timeout, built.Trapper.TlsAccept), (hosted.Server, hosted.Version, hosted.PageSize, hosted.Trapper.Timeout, hosted.Trapper.TlsAccept));
             Assert.Equal(built.Trapper.AllowedPeers, hosted.Trapper.AllowedPeers);
-            Assert.Equal(built.Trapper.PreSharedKeys, hosted.Trapper.PreSharedKeys);
+            Assert.Equal(built.Trapper.AllowedPsks, hosted.Trapper.AllowedPsks);
             Assert.Equal((built.Storage is null, built.Providers.Count, built.ConfigHandler is null), (hosted.Storage is null, hosted.Providers.Count, hosted.ConfigHandler is null));
         }
         Assert.Equal(("zbx-1:10051;zbx-2:10051", "7.4.0"), (active.Options.Server, passive.Options.Version));
@@ -999,7 +999,7 @@ public sealed class FluentApiTests
 
         Assert.Equal(ZabbixTlsAcceptModes.Certificate | ZabbixTlsAcceptModes.Psk, seen.TlsAccept);
         Assert.Equal(("/etc/zabbix/listener.crt", "/etc/zabbix/listener.key", "/etc/zabbix/ca.crt"), (seen.Tls!.CertificateFile, seen.Tls.KeyFile, seen.Tls.CaFile));
-        Assert.Equal(ZabbixTlsMode.Unencrypted, seen.Tls.Mode);                                // a listener's accept set decides, not Mode
+        Assert.Equal(ZabbixTlsConnectMode.Unencrypted, seen.Tls.Mode);                                // a listener's accept set decides, not Mode
     }
 
     // ----- the API client's builder: one set of verbs, on its own container or the application's ------------------------
@@ -1356,6 +1356,9 @@ public sealed class FluentApiTests
         Assert.Equal(new System.Net.DnsEndPoint("::1", 10051), ZabbixEndPoint.Parse("[::1]:10051"));
         Assert.Equal("[::1]:10051", ZabbixEndPoint.Format(new System.Net.DnsEndPoint("::1", 10051)));
         Assert.False(ZabbixEndPoint.TryParse("not a host", 10051, out _));
+        Assert.True(ZabbixEndPoint.TryParse("web-01", out System.Net.DnsEndPoint? onTheTrapperPort));
+        Assert.Equal(new System.Net.DnsEndPoint("web-01", 10051), onTheTrapperPort);         // as Parse(text) reads it
+        Assert.False(ZabbixEndPoint.TryParse(null, out _));
 
         IReadOnlyList<IReadOnlyList<System.Net.DnsEndPoint>> active = ZabbixEndPoint.ParseServerActive("a;b:1,c");
         Assert.Equal(2, active.Count);

@@ -183,8 +183,9 @@ These are the known gaps and deliberate limits of the alpha, before 1.0.0.
   the model gives the entity none of them, and its commands take only ids.
 - **TLS credentials are files.** The wire commands' `-Certificate`, `-CertificateKey`, `-CertificateAuthority` and
   `-CertificateRevocationList` take PEM files, as Zabbix's own `TLSCertFile`/`TLSKeyFile`/`TLSCAFile`/`TLSCRLFile` do;
-  an `X509Certificate2` or a certificate store is not taken, because `ZabbixTlsOptions` names files. A key given as
-  `-Psk` is held as text by the connection's options for as long as the connection (or session) lives.
+  an `X509Certificate2` or a certificate store is not taken: only the SDK's builders take a certificate object, through
+  `WithCertificate`. A key given as `-Psk` is held as text by the connection's options for as long as the connection (or
+  session) lives.
 - **`-AdditionalProperty` with a `$null` value takes the field out of the request**, whatever a named parameter set it to; it
   never sends the API's `null`.
 - **A hand-written change command matches piped properties by name.** A `Get-` reference filter and a generated

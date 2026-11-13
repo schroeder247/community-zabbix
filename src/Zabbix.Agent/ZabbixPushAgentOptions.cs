@@ -42,8 +42,8 @@ public sealed class ZabbixPushAgentOptions
     [Range(1, int.MaxValue)]
     public int? MaxItems { get; set; }
 
-    /// <inheritdoc cref="ZabbixStorePolicy{T}.Overflow"/>
-    public BoundedChannelFullMode Overflow { get; set; } = BoundedChannelFullMode.DropOldest;
+    /// <inheritdoc cref="ZabbixStorePolicy{T}.FullMode"/>
+    public BoundedChannelFullMode FullMode { get; set; } = BoundedChannelFullMode.DropOldest;
 
     /// <inheritdoc cref="ZabbixSendOptions"/>
     [ValidateObjectMembers]

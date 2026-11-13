@@ -46,18 +46,21 @@ public readonly record struct ZabbixItemKey<T>
     /// <exception cref="ArgumentException">A parameter can't be written in a key.</exception>
     public ZabbixItemKey<T> With([ZabbixItemKeyData] params ReadOnlySpan<string> parameters) => new(ZabbixItemKey.Create(Key.Name, parameters));
 
-    /// <summary>Reads a value of this item from the text Zabbix carries.</summary>
+    /// <summary>
+    /// Reads a value of this item from the text Zabbix carries. The key's own text is read by
+    /// <see cref="ZabbixItemKey.Parse(string)"/>.
+    /// </summary>
     /// <param name="value">The text Zabbix carries.</param>
     /// <returns>The value.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="value"/> is <see langword="null"/>.</exception>
     /// <exception cref="FormatException"><paramref name="value"/> isn't a <typeparamref name="T"/>: the item holds another type on the server.</exception>
-    public T Parse(string value) => ZabbixItemValues.Parse<T>(value);
+    public T ParseValue(string value) => ZabbixItemValues.Parse<T>(value);
 
     /// <summary>Writes a value of this item as the text Zabbix carries.</summary>
     /// <param name="value">The value to write.</param>
     /// <returns>The text.</returns>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="value"/> is NaN or infinite, which Zabbix doesn't store.</exception>
-    public string Format(T value) => ZabbixItemValues.Format(value);
+    public string FormatValue(T value) => ZabbixItemValues.Format(value);
 
     /// <summary>The key.</summary>
     /// <returns>The key's text.</returns>

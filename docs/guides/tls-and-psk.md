@@ -25,7 +25,10 @@ await using ZabbixWireClient wire = ZabbixWireClient.CreateBuilder()
 ```
 
 `WithPsk` takes the key as bytes, 16 to 256 of them, and sets `ZabbixTlsOptions` on the connection, with the key as the hex text a
-`TLSPSKFile` holds. To set the same options yourself, assign `Connection.Tls`, as the next example does.
+`TLSPSKFile` holds. The builders of the wire client, the push and active agents, and the active and passive proxies all have
+`WithPsk`, `WithCertificate`, `WithPeerCertificateIssuer`, `WithPeerCertificateSubject`, `WithTimeout`, and `WithCompression`: each
+is an `IZabbixConnectionBuilder`, so a helper of your own written over `TBuilder : IZabbixConnectionBuilder` serves them all. To set
+the same options yourself, assign `Connection.Tls`.
 
 The server must accept the same identity and key for the host it receives values for. In the host's encryption settings,
 "Connections from host" must include PSK. In the API, those settings are `tls_accept`, `tls_psk_identity`, and `tls_psk`, which a
@@ -43,26 +46,39 @@ await zabbix.Hosts["web-01"].UpdateAsync(h =>
 ## Connect with certificates
 
 ```csharp
-var connection = new ZabbixConnectionOptions
-{
-    Tls = new ZabbixTlsOptions
-    {
-        Mode = ZabbixTlsMode.Certificate,
-        CaFile = "/etc/zabbix/ca.crt",
-        CertificateFile = "/etc/zabbix/web-01.crt",
-        KeyFile = "/etc/zabbix/web-01.key",
-        CrlFile = "/etc/zabbix/ca.crl",                                 // optional: the only revocation check
-        PeerCertificateIssuer = "CN=Zabbix CA,O=Example",
-        PeerCertificateSubject = "CN=zabbix-server,O=Example",            // the server's certificate
-    },
-};
-using var wire = new ZabbixWireClient(new ZabbixWireClientOptions { Server = "zabbix.example", Connection = connection });
+await using ZabbixWireClient wire = ZabbixWireClient.CreateBuilder()
+    .WithServer("zabbix.example")
+    .WithCertificate("/etc/zabbix/web-01.crt", "/etc/zabbix/web-01.key", "/etc/zabbix/ca.crt")
+    .WithPeerCertificateIssuer("CN=Zabbix CA,O=Example")
+    .WithPeerCertificateSubject("CN=zabbix-server,O=Example")             // the server's certificate
+    .Build();
 ```
 
-- You must set `CaFile`, `CertificateFile`, and `KeyFile` together, because this end always presents its certificate.
+- `WithCertificate` takes this end's certificate, its key, and the CA file, which is the only trust anchor. This end always presents
+  its certificate.
 - The issuer and subject are pins on the peer you connect to: the server or proxy for what a `ZabbixWireClient` sends or asks, and the
   agent for what it reads from an agent. Without pins, any certificate the CA signed is accepted.
 - The host name isn't checked. Set the pins wherever the CA signs more than the peers you mean.
+- A revocation list is `CrlFile`, which you set with `Configure` or in configuration. It's the only revocation check.
+
+### Use a certificate that isn't in a file
+
+```csharp
+using System.Security.Cryptography.X509Certificates;
+
+X509Certificate2Collection bundle = X509CertificateLoader.LoadPkcs12CollectionFromFile("web-01.pfx", pfxPassword);
+X509Certificate2 certificate = bundle.First(c => c.HasPrivateKey);
+
+await using ZabbixWireClient wire = ZabbixWireClient.CreateBuilder()
+    .WithServer("zabbix.example")
+    .WithCertificate(certificate, [.. bundle.Where(c => !c.HasPrivateKey)])   // this end's certificate, and the CAs to trust
+    .Build();
+```
+
+- The certificate must carry its private key. The component presents it as it is, so keep it undisposed while the component runs.
+- The collection is the only trust anchor, as a CA file is. Without one, `WithCertificate(certificate)` keeps the `CaFile` that
+  configuration set.
+- Configuration can't hold a certificate object, so only the builders take one.
 
 The SDK accepts exactly the peers a Zabbix server, proxy, or agent configured the same way would accept.
 [What the wire's TLS checks](../../SECURITY.md#what-the-wires-tls-checks-and-what-it-does-not) lists every rule (the trust anchor,
@@ -73,13 +89,13 @@ revocation, protocol versions, and how the key is held) and how redirects are he
 ```csharp
 await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("edge-01")
     .AddServer("zabbix.example")
-    .Configure(o => o.Connection.Tls = new ZabbixTlsOptions { Mode = ZabbixTlsMode.PreSharedKey, PskIdentity = "edge-01", Psk = edgeKey })
+    .WithPsk("edge-01", edgeKey)
     .Build();
 await agent.StartAsync();
 ```
 
 `ZabbixConnectionOptions` is the `Connection` option of `ZabbixWireClientOptions`, `ZabbixPushAgentOptions`, `ZabbixActiveAgentOptions`, and
-`ZabbixProxyOptions`.
+`ZabbixProxyOptions`. The connection verbs write it, and `Configure(o => o.Connection.Tls = …)` sets it too.
 
 A proxy's builder takes the proxy's own key as bytes, as Zabbix's `TLSPSKIdentity` and `TLSPSKFile` hold it:
 
@@ -94,19 +110,21 @@ await using ZabbixActiveProxy proxy = ZabbixActiveProxy.CreateBuilder("proxy-01"
 await proxy.StartAsync();
 ```
 
-An active proxy connects to its server with the key `WithPsk` sets, and a passive proxy takes the server's connections with it. In
-the server's settings for the proxy, the same identity and key must be allowed.
+An active proxy connects to its server with the key `WithPsk` sets. A passive proxy's server connects to its trapper, so on a passive
+proxy `WithPsk` and `WithCertificate` set what the trapper takes the server's connections with, and `WithTimeout` and
+`WithCompression` set the trapper's deadline and compression. In the server's settings for the proxy, the same identity and key must
+be allowed.
 
 ## Set options
 
 | `ZabbixTlsOptions` | Zabbix setting | PowerShell | Meaning |
 | --- | --- | --- | --- |
-| `Mode` | `TLSConnect` | `-Tls` | `Unencrypted` (the default, also when `Tls` isn't set), `PreSharedKey`, or `Certificate`. |
+| `Mode` | `TLSConnect` | `-Tls` | `Unencrypted` (the default, also when `Tls` isn't set), `Psk`, or `Certificate`. A `ZabbixTlsConnectMode`, the type a host's `TlsConnect` has in the API. |
 | `PskIdentity` | `TLSPSKIdentity` | `-PskIdentity` | Pre-shared-key mode, required. At most 512 bytes of UTF-8. |
 | `Psk` | `TLSPSKFile`'s contents | `-Psk` | Pre-shared-key mode, required. An even number of hex digits, 32 to 512. |
-| `CaFile` | `TLSCAFile` | `-CertificateAuthority` | Certificate mode, required. PEM. The only trust anchor. |
-| `CertificateFile` | `TLSCertFile` | `-Certificate` | Certificate mode, required. PEM. It may carry its chain after the certificate. |
-| `KeyFile` | `TLSKeyFile` | `-CertificateKey` | Certificate mode, required. PEM. |
+| `CaFile` | `TLSCAFile` | `-CertificateAuthority` | Certificate mode, required unless `WithCertificate` gives the authorities as certificates. PEM. The only trust anchor. |
+| `CertificateFile` | `TLSCertFile` | `-Certificate` | Certificate mode, required unless `WithCertificate` gives a certificate object. PEM. It may carry its chain after the certificate. |
+| `KeyFile` | `TLSKeyFile` | `-CertificateKey` | Certificate mode, required beside `CertificateFile`. PEM. |
 | `CrlFile` | `TLSCRLFile` | `-CertificateRevocationList` | Certificate mode, optional. PEM. |
 | `PeerCertificateIssuer` | `TLSServerCertIssuer` | `-ServerIssuer` | Certificate mode, optional. RFC 2253 form, as OpenSSL prints it. |
 | `PeerCertificateSubject` | `TLSServerCertSubject` | `-ServerSubject` | Certificate mode, optional. RFC 2253 form, as OpenSSL prints it. |
@@ -116,12 +134,14 @@ the server's settings for the proxy, the same identity and key must be allowed.
 ## Renew a certificate or key
 
 The CA, certificate, key, and CRL files are read once. A `ZabbixWireClient` reads them at its first request to the server and at its
-first read from each agent. An agent, a proxy, or a listener reads them when it starts, and a `ZabbixWireLink` when you construct it.
+first read from each agent. An agent, a proxy, or a listener reads them when it starts, and a `ZabbixWireLink` when you construct it. A
+certificate and roots you give as objects are taken at the same moments.
 
 To pick up a renewed certificate or CRL, build another client or agent, or restart the host that runs the agent or the listener.
 
 The private key is released when you dispose the object that read it. On Windows, SChannel needs the key in a key store, so until then
-it's held in the key store of the account the application runs under.
+it's held in the key store of the account the application runs under. A certificate you give as an object stays yours: disposing the
+client releases only the copies it made, a PKCS#12 copy of the certificate on Windows and copies of the roots.
 
 ## Handle failures
 
@@ -143,7 +163,7 @@ A file that can't be used fails when it's read:
 | `IOException`, `UnauthorizedAccessException` | A file can't be read. |
 | `CryptographicException` | A file isn't PEM, or a key doesn't match its certificate. |
 | `InvalidDataException` | The CRL file holds no list, or a list isn't valid. |
-| `ArgumentException` | A listener accepts certificates and has no `CaFile`. |
+| `ArgumentException` | A listener accepts certificates and has no `CaFile`, nor authorities `WithCertificate` gave. |
 
 `ZabbixWireClient` wraps these in `InvalidOperationException`, with the cause inside, except `InvalidDataException`. Elsewhere they
 come from `StartAsync` or the `ZabbixWireLink` constructor as they are, and a host doesn't start.
@@ -157,7 +177,7 @@ check that goes degraded, then unhealthy.
 `TlsAccept` says which protections a listener accepts, as a set of `ZabbixTlsAcceptModes`: `Unencrypted` (the default), `Psk`, and
 `Certificate`. It's Zabbix's `TLSAccept`.
 
-`PreSharedKeys` is a table of identity to hex key, for a trapper that receives from many hosts:
+`AllowedPsks` is a table of identity to hex key, for a trapper that receives from many hosts:
 
 ```csharp
 await using ZabbixPushAgent relay = ZabbixPushAgent.CreateBuilder("relay")
@@ -166,15 +186,15 @@ await using ZabbixPushAgent relay = ZabbixPushAgent.CreateBuilder("relay")
     {
         options.AllowedPeers.Add("10.0.0.0/8");
         options.TlsAccept = ZabbixTlsAcceptModes.Psk;
-        options.PreSharedKeys["web-01"] = web01Key;                        // one identity per sending host, its hex key
-        options.PreSharedKeys["web-02"] = web02Key;                        // read from your secret store
+        options.AllowedPsks["web-01"] = web01Key;                          // one identity per sending host, its hex key
+        options.AllowedPsks["web-02"] = web02Key;                          // read from your secret store
     })
     .Build();
 await relay.StartAsync();
 ```
 
 The builders of a passive agent, a proxy, and a listener take a peer's key as bytes: `AllowPsk("web-01", key)` adds it to
-`PreSharedKeys` as hex. A listener that took only unencrypted connections, its default, then takes pre-shared-key ones only.
+`AllowedPsks` as hex. A listener that took only unencrypted connections, its default, then takes pre-shared-key ones only.
 
 `Tls` holds a listener's credentials. Its `Mode` must stay `Unencrypted`:
 
@@ -203,7 +223,7 @@ certificate with `WithCertificate(certificateFile, keyFile, caFile)` on `ZabbixL
 connections only, unless it took more kinds already.
 
 - Each accepted kind needs its credentials. `Certificate` needs the CA, certificate, and key files. `Psk` needs an identity and key in
-  `Tls` or in `PreSharedKeys`, and every key in the table must be valid.
+  `Tls` or in `AllowedPsks`, and every key in the table must be valid.
 - A credential for a kind `TlsAccept` doesn't include fails validation, though Zabbix accepts it. See
   [Known limitations](../KNOWN-LIMITATIONS.md).
 - In certificate mode, the listener requires the peer's certificate and holds it to the same rules a client does.
@@ -212,16 +232,17 @@ connections only, unless it took more kinds already.
 
 ## In an application with a host
 
-The builders `AddZabbixPushAgent("edge-01")` and `AddZabbixActiveAgent("web-01")` return set the same options with
-`Configure(o => o.Connection.Tls = …)`. For a listener, use `AddTrapper` on `AddZabbixPushAgent("relay")`, `AllowPsk` or `Configure`
-on `AddZabbixPassiveAgent("probe-01")`, and `WithPsk` and `AllowPsk` on a proxy's builder.
+The builders `AddZabbixWireClient("prod")`, `AddZabbixPushAgent("edge-01")`, `AddZabbixActiveAgent("web-01")`, and the proxies'
+registrations return have the same connection verbs, `WithPsk` and the rest. For a listener, use `AddTrapper` on
+`AddZabbixPushAgent("relay")`, `AllowPsk` or `Configure` on `AddZabbixPassiveAgent("probe-01")`, and `WithPsk` and `AllowPsk` on a
+proxy's builder.
 
 Configuration binds the same keys, with `AddZabbixAgents(builder.Configuration)`:
 
 ```json
 { "Zabbix": { "PushAgents": { "edge-01": {
     "ServerActive": "zabbix.example",
-    "Connection": { "Tls": { "Mode": "PreSharedKey", "PskIdentity": "edge-01", "Psk": "…" } } } } } }
+    "Connection": { "Tls": { "Mode": "Psk", "PskIdentity": "edge-01", "Psk": "…" } } } } } }
 ```
 
 Keep the key out of the file. An environment variable or the user-secrets store binds to the same key,

@@ -9,14 +9,14 @@ namespace Community.Zabbix.Tests;
 /// <summary>
 /// Every buffer the libraries hold is a reviewed decision. A store is the buffer between collection and delivery; a
 /// channel anywhere else is a second drop point with its own policy, which a user who sets the store's
-/// <c>MaxItems</c>/<c>Overflow</c> does not control. Each <c>Channel.Create*</c> site is listed here with the reason it
+/// <c>MaxItems</c>/<c>FullMode</c> does not control. Each <c>Channel.Create*</c> site is listed here with the reason it
 /// exists, so a new one fails this rule until it is given one.
 /// </summary>
 public sealed partial class DesignConformanceTests
 {
     private static readonly Dictionary<string, (int Sites, string Reason)> ReviewedChannels = new(StringComparer.Ordinal)
     {
-        ["ZabbixMemoryStore.cs"] = (2, "the store itself: bounded by MaxItems under its Overflow, or unbounded"),
+        ["ZabbixMemoryStore.cs"] = (2, "the store itself: bounded by MaxItems under its FullMode, or unbounded"),
         ["ZabbixPersistentStore.cs"] = (3, "three coalescing signals of capacity one (work, wake, room), which hold no records"),
         ["ZabbixPoll.cs"] = (1, "the poll's cadence runs whatever its reader does; DropOldest sheds what a slow reader misses, counted (3006), and what it holds at stop is counted (3007)"),
         ["ZabbixTrapperSource.cs"] = (1, "the edge between the listener and the agent's pump, in Wait mode: a full edge is answered failed to the sender, never dropped silently"),

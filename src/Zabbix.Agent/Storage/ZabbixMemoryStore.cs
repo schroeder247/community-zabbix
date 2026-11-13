@@ -7,7 +7,7 @@ namespace Community.Zabbix.Storage;
 
 /// <summary>
 /// Represents an in-memory store: a <see cref="Channel{T}"/> with the policy as its options.
-/// <see cref="ZabbixStorePolicy{T}.MaxItems"/> is the bound and <see cref="ZabbixStorePolicy{T}.Overflow"/> is the
+/// <see cref="ZabbixStorePolicy{T}.MaxItems"/> is the bound and <see cref="ZabbixStorePolicy{T}.FullMode"/> is the
 /// channel's own <see cref="BoundedChannelFullMode"/>; a drop is the channel's <c>itemDropped</c> callback, counted.
 /// <see cref="BoundedChannelFullMode.DropWrite"/> is the one mode the store sheds itself, over a channel that waits, so a
 /// receiver that answers per value (a trapper) learns which value was not kept. No cap means an unbounded channel. The predicates gate the door (<c>Admit</c>, <c>Discard</c>); <c>Discard</c> and
@@ -45,7 +45,7 @@ public sealed class ZabbixMemoryStore<T> : ZabbixStore<T>
 
         // DropWrite sheds the incoming record, and the channel's TryWrite answers true for it as for a kept one: the store
         // sheds it itself over a waiting channel instead, so it knows.
-        BoundedChannelFullMode mode = _policy.Overflow == BoundedChannelFullMode.DropWrite ? BoundedChannelFullMode.Wait : _policy.Overflow;
+        BoundedChannelFullMode mode = _policy.FullMode == BoundedChannelFullMode.DropWrite ? BoundedChannelFullMode.Wait : _policy.FullMode;
         // The channel calls back only when it sheds, which a waiting channel never does.
         ZabbixStoreDropReason shed = mode == BoundedChannelFullMode.Wait ? ZabbixStoreDropReason.DropWrite : DropReasonOf(mode);
         // SingleReader is a promise: only the consumer reads the channel. The store's bound is its item cap,
@@ -98,14 +98,14 @@ public sealed class ZabbixMemoryStore<T> : ZabbixStore<T>
         }
         if (_channel.Writer.TryWrite(Entry(item))) return Offered.Kept;                   // under DropOldest or DropNewest an older record was shed, counted
         if (_completed) return Offered.Closed;
-        if (_policy.Overflow != BoundedChannelFullMode.DropWrite) return Offered.Full;
+        if (_policy.FullMode != BoundedChannelFullMode.DropWrite) return Offered.Full;
         Drop(ZabbixStoreDropReason.DropWrite);
         return Offered.Shed;
     }
 
     /// <inheritdoc/>
     public override ValueTask<bool> WaitToWriteAsync(CancellationToken cancellationToken = default)
-        => _policy.Overflow == BoundedChannelFullMode.DropWrite && !_completed ? ValueTask.FromResult(true) : _channel.Writer.WaitToWriteAsync(cancellationToken);
+        => _policy.FullMode == BoundedChannelFullMode.DropWrite && !_completed ? ValueTask.FromResult(true) : _channel.Writer.WaitToWriteAsync(cancellationToken);
 
     /// <inheritdoc/>
     public override ValueTask WriteAsync(T item, CancellationToken cancellationToken = default)
@@ -115,7 +115,7 @@ public sealed class ZabbixMemoryStore<T> : ZabbixStore<T>
             Drop(refusal);
             return ValueTask.CompletedTask;
         }
-        if (_policy.Overflow == BoundedChannelFullMode.DropWrite && !_completed)
+        if (_policy.FullMode == BoundedChannelFullMode.DropWrite && !_completed)
         {
             ZabbixStoreEntry<T> entry = Entry(item);
             if (_channel.Writer.TryWrite(entry)) return ValueTask.CompletedTask;

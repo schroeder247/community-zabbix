@@ -288,7 +288,7 @@ public sealed class AdversarialStoreTests
         var store = new System.Runtime.CompilerServices.StrongBox<ZabbixStore<int>?>();
         using var probing = new ProbingLoggerProvider(() => Task.Run(() => store.Value!.TryPeek(out _)).Wait(TimeSpan.FromSeconds(2)));
         using var loggers = LoggerFactory.Create(builder => builder.AddProvider(probing));
-        await using (store.Value = new AdversarialRowStore<int>(new ZabbixStorePolicy<int> { MaxItems = 1, Overflow = BoundedChannelFullMode.DropWrite }, new ZabbixStoreServices { LoggerFactory = loggers }))
+        await using (store.Value = new AdversarialRowStore<int>(new ZabbixStorePolicy<int> { MaxItems = 1, FullMode = BoundedChannelFullMode.DropWrite }, new ZabbixStoreServices { LoggerFactory = loggers }))
         {
             Assert.True(store.Value.TryWrite(1));
             Assert.True(store.Value.TryWrite(2));                                       // full: shed, counted and logged
@@ -303,7 +303,7 @@ public sealed class AdversarialStoreTests
     {
         var committing = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         const int Cap = 30_000;
-        await using var store = new StalledRowStore(committing.Task, new ZabbixStorePolicy<int> { MaxItems = Cap, Overflow = BoundedChannelFullMode.DropOldest });
+        await using var store = new StalledRowStore(committing.Task, new ZabbixStorePolicy<int> { MaxItems = Cap, FullMode = BoundedChannelFullMode.DropOldest });
         var watch = System.Diagnostics.Stopwatch.StartNew();
 
         for (int i = 0; i < 3 * Cap; i++) store.TryWrite(i);                           // the commit is stalled: every write past the cap sheds the oldest pending one

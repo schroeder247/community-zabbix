@@ -1,5 +1,6 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 schroeder247. SPDX-License-Identifier: MPL-2.0
+using System.Diagnostics.Metrics;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
@@ -67,6 +68,21 @@ public sealed class ZabbixWireClientBuilder : IZabbixWireClientBuilder
     {
         ArgumentNullException.ThrowIfNull(time);
         _services.Replace(ServiceDescriptor.Singleton(time));
+        return this;
+    }
+
+    /// <summary>
+    /// Makes the client count on the application's meters: its instruments are created on <paramref name="meters"/>. Without
+    /// it, the client counts on the wire's own meter. A later call replaces it.
+    /// </summary>
+    /// <param name="meters">The application's meter factory. The application keeps owning it.</param>
+    /// <returns>This builder.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="meters"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException"><see cref="Build"/> ran.</exception>
+    public ZabbixWireClientBuilder UseMeterFactory(IMeterFactory meters)
+    {
+        ArgumentNullException.ThrowIfNull(meters);
+        _services.Replace(ServiceDescriptor.Singleton(meters));
         return this;
     }
 

@@ -212,7 +212,7 @@ public sealed class FramesTests
         var options = new ZabbixConnectionOptions
         {
             Timeout = TimeSpan.FromSeconds(5),
-            Tls = new ZabbixTlsOptions { Mode = ZabbixTlsMode.PreSharedKey, PskIdentity = "edge-01", Psk = "1f87b595725ac58dd977beef14b97461a7c1045b9a1c963065002c5473194952" },
+            Tls = new ZabbixTlsOptions { Mode = ZabbixTlsConnectMode.Psk, PskIdentity = "edge-01", Psk = "1f87b595725ac58dd977beef14b97461a7c1045b9a1c963065002c5473194952" },
         };
         ZabbixExchangeCallback exchange = ZabbixFrames.Over([first.Node, second.Node], options, time);
 

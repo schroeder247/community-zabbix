@@ -8,7 +8,7 @@ Starts an active agent as a session: it asks its servers which items to collect,
 ## SYNTAX
 
 ```
-Start-ZbxActiveAgent [-Name] <string> [[-HostName] <string>] [-Server] <string> [-HostMetadata <string>] [-RefreshInterval <TimeSpan>] [-HeartbeatInterval <TimeSpan>] [-Tls <ZabbixTlsMode>] [-PassThru] [-KeyRule <string[]>] [-NoBundledItems] [-Plugin <string[]>] [-PluginPath <string>] [-PluginSetting <Hashtable>] [-PskIdentity <string>] [-Psk <SecureString>] [-Certificate <string>] [-CertificateKey <string>] [-CertificateAuthority <string>] [-CertificateRevocationList <string>] [-ServerIssuer <string>] [-ServerSubject <string>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Start-ZbxActiveAgent [-Name] <string> [[-HostName] <string>] [-Server] <string> [-HostMetadata <string>] [-RefreshInterval <TimeSpan>] [-HeartbeatInterval <TimeSpan>] [-Tls <ZabbixTlsConnectMode>] [-PassThru] [-KeyRule <string[]>] [-NoBundledItems] [-Plugin <string[]>] [-PluginPath <string>] [-PluginSetting <Hashtable>] [-PskIdentity <string>] [-Psk <SecureString>] [-Certificate <string>] [-CertificateKey <string>] [-CertificateAuthority <string>] [-CertificateRevocationList <string>] [-ServerIssuer <string>] [-ServerSubject <string>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -129,11 +129,11 @@ How often to send an empty heartbeat when nothing else is flowing: Zabbix's time
 
 ### -Tls
 
-How the connection is protected (Zabbix's TLSConnect): Unencrypted, PreSharedKey (or psk) or Certificate (or cert). When omitted, PreSharedKey if -Psk or -PskIdentity is given, Certificate if a certificate parameter is, and unencrypted if neither is.
+How the connection is protected (Zabbix's TLSConnect): Unencrypted, Psk or Certificate (or cert). When omitted, Psk if -Psk or -PskIdentity is given, Certificate if a certificate parameter is, and unencrypted if neither is.
 
 | | |
 | --- | --- |
-| Type | `ZabbixTlsMode` |
+| Type | `ZabbixTlsConnectMode` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
