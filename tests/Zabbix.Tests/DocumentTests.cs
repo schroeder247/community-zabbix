@@ -57,10 +57,10 @@ public sealed class DocumentTests
             options.Send.FlushInterval = TimeSpan.FromSeconds(2);
             options.Connection.Timeout = TimeSpan.FromSeconds(3);
             options.Connection.Tls = new ZabbixTlsOptions { Mode = ZabbixTlsConnectMode.Psk, PskIdentity = "edge", Psk = "0123456789abcdef0123456789abcdef" };
-        }).AddTrapper(0, o => o.AllowedPeers.Add("127.0.0.1"));
+        }).WithTrapper(0, o => o.AllowedPeers.Add("127.0.0.1"));
         services.AddZabbixActiveAgent("roaming-01").AddServer("zbx-server-01").Configure(o => o.HostName = "roamer");
         services.AddZabbixPassiveAgent("probe-01").Configure(o => { o.Port = 0; o.AllowedPeers.Add("127.0.0.1"); o.HostName = "prober"; });
-        services.AddZabbixPassiveProxy("proxy-01").WithVersion("7.4.15").AddTrapper(0).AllowPeer(System.Net.IPAddress.Loopback);
+        services.AddZabbixPassiveProxy("proxy-01").WithVersion("7.4.15").WithTrapper(0).AllowPeer(System.Net.IPAddress.Loopback);
         return services.BuildValidated();
     }
 

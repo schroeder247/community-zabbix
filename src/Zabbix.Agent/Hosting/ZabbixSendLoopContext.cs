@@ -7,9 +7,11 @@ namespace Community.Zabbix.Hosting;
 
 /// <summary>
 /// What one run of a send loop is given beside its source and its destination: the batching and retry it follows, the
-/// clock it runs on, where it logs, and who is told what became of each batch.
+/// clock it runs on, where it logs, and who is told what became of each batch. It holds services as well as settings, so
+/// it's a run's context rather than options a configuration binds: the settings a configuration binds are its
+/// <see cref="Send"/>, a <see cref="ZabbixSendOptions"/>.
 /// </summary>
-public sealed record ZabbixSendLoopOptions
+public sealed record ZabbixSendLoopContext
 {
     /// <summary>Batching, cadence, retry and the drain window.</summary>
     public ZabbixSendOptions Send { get; init; } = new();

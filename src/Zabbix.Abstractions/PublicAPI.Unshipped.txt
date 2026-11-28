@@ -400,6 +400,7 @@ const Community.Zabbix.ZabbixConfigurationSections.PushAgents = "PushAgents" -> 
 const Community.Zabbix.ZabbixConfigurationSections.Section = "Zabbix" -> string!
 const Community.Zabbix.ZabbixConfigurationSections.Servers = "Servers" -> string!
 const Community.Zabbix.ZabbixConfigurationSections.Trapper = "Trapper" -> string!
+const Community.Zabbix.ZabbixConfigurationSections.WireClients = "WireClients" -> string!
 const Community.Zabbix.ZabbixDataClassifications.TaxonomyName = "Zabbix" -> string!
 override Community.Zabbix.ZabbixAgentAnswer.Equals(object? obj) -> bool
 override Community.Zabbix.ZabbixAgentAnswer.GetHashCode() -> int

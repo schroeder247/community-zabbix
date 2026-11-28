@@ -17,7 +17,7 @@ namespace Community.Zabbix;
 /// <summary>
 /// Provides a push agent's trapper verb, the same on the builder <see cref="ZabbixPushAgent.CreateBuilder"/> returns and on
 /// the one <c>AddZabbixPushAgent</c> returns. It lives in this package because the listener is this package's, and it takes
-/// the options a proxy's <c>AddTrapper</c> takes, <see cref="ZabbixListenerOptions"/>.
+/// the options a proxy's <c>WithTrapper</c> takes, <see cref="ZabbixListenerOptions"/>.
 /// </summary>
 [SuppressMessage("Design", "CA1034:Nested types should not be visible",
     Justification = "The extension block is C# 14 syntax for extension members; the type the compiler emits for it is not one a caller names.")]
@@ -26,17 +26,17 @@ public static class ZabbixTrapperAgentBuilderExtensions
     extension<TBuilder>(TBuilder builder) where TBuilder : IZabbixPushAgentBuilder
     {
         /// <summary>
-        /// Adds a trapper on <paramref name="port"/> as a source: values that <c>zabbix_sender</c> or another agent sends flow
-        /// into the agent's stores and on to its servers, a sender relay. The trapper starts after the agent and stops before
-        /// it, and its intake holds as many values as each of the agent's stores, <see cref="ZabbixPushAgentOptions.MaxItems"/>.
-        /// Calling it again for the same agent sets up the same trapper, the last word winning, and the listener is
-        /// registered once. You must name its <see cref="ZabbixListenerOptions.AllowedPeers"/>. The options are read once, at
-        /// start, so a reload doesn't move the port.
+        /// Sets the agent's trapper on <paramref name="port"/>, a source: values that <c>zabbix_sender</c> or another agent
+        /// sends flow into the agent's stores and on to its servers, a sender relay. The trapper starts after the agent and
+        /// stops before it, and its intake holds as many values as each of the agent's stores,
+        /// <see cref="ZabbixPushAgentOptions.MaxItems"/>. An agent has one trapper: a later <c>WithTrapper</c> sets it again,
+        /// its port and settings applied after the earlier call's. You must name its
+        /// <see cref="ZabbixListenerOptions.AllowedPeers"/>. The options are read once, at start, so a reload doesn't move the port.
         /// </summary>
         /// <param name="port">The port; <c>0</c> lets the platform pick one.</param>
         /// <param name="configure">The rest of the trapper's options: its peers and its TLS.</param>
         /// <returns>The builder.</returns>
-        public TBuilder AddTrapper(int port, Action<ZabbixListenerOptions>? configure = null)
+        public TBuilder WithTrapper(int port, Action<ZabbixListenerOptions>? configure = null)
         {
             ArgumentNullException.ThrowIfNull(builder);
             OptionsBuilder<ZabbixListenerOptions> options = builder.Services.AddOptions<ZabbixListenerOptions>(builder.Name).Configure(o => { o.Port = port; configure?.Invoke(o); });
@@ -44,12 +44,12 @@ public static class ZabbixTrapperAgentBuilderExtensions
         }
 
         /// <summary>
-        /// Adds a trapper bound to a configuration section, a push agent's document row's <c>Trapper</c> subsection, as
-        /// <c>AddTrapper(port, configure)</c> adds one in code. The port is the trapper port, 10051, when the section names none.
+        /// Sets the agent's trapper from a configuration section, a push agent's document row's <c>Trapper</c> subsection, as
+        /// <c>WithTrapper(port, configure)</c> sets it in code. The port is the trapper port, 10051, when the section names none.
         /// </summary>
         /// <param name="section">The trapper's section.</param>
         /// <returns>The builder.</returns>
-        public TBuilder AddTrapper(IConfiguration section)
+        public TBuilder WithTrapper(IConfiguration section)
         {
             ArgumentNullException.ThrowIfNull(builder);
             ArgumentNullException.ThrowIfNull(section);

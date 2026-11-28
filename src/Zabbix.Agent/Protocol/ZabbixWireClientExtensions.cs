@@ -16,7 +16,7 @@ public static class ZabbixWireClientExtensions
     /// <param name="cancellationToken">Stops reading; the batch in flight gets the drain window.</param>
     /// <returns>How many values were taken off the stream.</returns>
     public static Task<long> DrainAsync(this ZabbixWireClient wire, IAsyncEnumerable<ZabbixValue> source, CancellationToken cancellationToken = default)
-        => wire.DrainAsync(source, new ZabbixSendLoopOptions(), cancellationToken);
+        => wire.DrainAsync(source, new ZabbixSendLoopContext(), cancellationToken);
 
     /// <summary>Drains a store into the server or proxy through its acknowledged face with the default batching, retry and clock, silently.</summary>
     /// <param name="wire">The client.</param>
@@ -24,7 +24,7 @@ public static class ZabbixWireClientExtensions
     /// <param name="cancellationToken">Stops leasing; the batch in flight gets the drain window.</param>
     /// <returns>How many values reached a final answer.</returns>
     public static Task<long> DrainAsync(this ZabbixWireClient wire, ZabbixStore<ZabbixValue> store, CancellationToken cancellationToken = default)
-        => wire.DrainAsync(store, new ZabbixSendLoopOptions(), cancellationToken);
+        => wire.DrainAsync(store, new ZabbixSendLoopContext(), cancellationToken);
 
     /// <summary>
     /// Drains a stream of values into the server or proxy: batched by size or cadence, each batch retried until acknowledged,
@@ -32,13 +32,13 @@ public static class ZabbixWireClientExtensions
     /// </summary>
     /// <param name="wire">The client.</param>
     /// <param name="source">The values — a store, a watcher, any stream.</param>
-    /// <param name="options">Batching and retry, the clock, the logger and the progress the drain reports to.</param>
+    /// <param name="context">Batching and retry, the clock, the logger and the progress the drain reports to.</param>
     /// <param name="cancellationToken">Stops reading; the batch in flight gets the drain window.</param>
     /// <returns>How many values were taken off the stream.</returns>
-    public static Task<long> DrainAsync(this ZabbixWireClient wire, IAsyncEnumerable<ZabbixValue> source, ZabbixSendLoopOptions options, CancellationToken cancellationToken = default)
+    public static Task<long> DrainAsync(this ZabbixWireClient wire, IAsyncEnumerable<ZabbixValue> source, ZabbixSendLoopContext context, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(wire);
-        return ZabbixSendLoop.RunAsync(source, wire.DeliverAsync, options, cancellationToken);
+        return ZabbixSendLoop.RunAsync(source, wire.DeliverAsync, context, cancellationToken);
     }
 
     /// <summary>
@@ -48,13 +48,13 @@ public static class ZabbixWireClientExtensions
     /// </summary>
     /// <param name="wire">The client.</param>
     /// <param name="store">The store.</param>
-    /// <param name="options">Batching and retry, the clock, the logger and the progress the drain reports to.</param>
+    /// <param name="context">Batching and retry, the clock, the logger and the progress the drain reports to.</param>
     /// <param name="cancellationToken">Stops leasing; the batch in flight gets the drain window, and is released back to the store if it is not delivered in it.</param>
     /// <returns>How many values reached a final answer.</returns>
-    public static Task<long> DrainAsync(this ZabbixWireClient wire, ZabbixStore<ZabbixValue> store, ZabbixSendLoopOptions options, CancellationToken cancellationToken = default)
+    public static Task<long> DrainAsync(this ZabbixWireClient wire, ZabbixStore<ZabbixValue> store, ZabbixSendLoopContext context, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(wire);
-        return ZabbixSendLoop.RunAsync(store, wire.DeliverAsync, options, cancellationToken);
+        return ZabbixSendLoop.RunAsync(store, wire.DeliverAsync, context, cancellationToken);
     }
 
     /// <summary>

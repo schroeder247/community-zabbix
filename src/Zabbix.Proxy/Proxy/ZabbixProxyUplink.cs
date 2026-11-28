@@ -1,6 +1,7 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 schroeder247. SPDX-License-Identifier: MPL-2.0
 using System.Diagnostics;
+using System.Diagnostics.Metrics;
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text.Json;
@@ -42,28 +43,32 @@ public sealed class ZabbixProxyUplink
 
     /// <summary>
     /// An uplink for the proxy named <paramref name="proxyName"/> over <paramref name="exchange"/>: it announces
-    /// <see cref="DefaultVersion"/> first, in a new session, on the system's clock, and logs nowhere.
+    /// <see cref="DefaultVersion"/> first, in a new session, on the system's clock, logs nowhere, and counts on the process's meter.
     /// </summary>
     /// <param name="exchange">What carries a request to the server and returns its reply, such as a link's <c>AsExchange()</c>.</param>
     /// <param name="proxyName">The proxy's name as the server knows it.</param>
     /// <exception cref="ArgumentException"><paramref name="proxyName"/> is empty.</exception>
     /// <exception cref="ArgumentNullException"><paramref name="exchange"/> or <paramref name="proxyName"/> is <see langword="null"/>.</exception>
     public ZabbixProxyUplink(ZabbixExchangeCallback exchange, string proxyName)
-        : this(exchange, proxyName, version: null, session: null, loggers: null, time: null)
+        : this(exchange, proxyName, options: null, loggers: null, time: null, meters: null)
     {
     }
 
-    /// <summary>An uplink for the proxy named <paramref name="proxyName"/> over <paramref name="exchange"/>, with the application's logging and clock.</summary>
+    /// <summary>
+    /// An uplink for the proxy named <paramref name="proxyName"/> over <paramref name="exchange"/>, as <paramref name="options"/>
+    /// says, with the application's logging, clock and meters.
+    /// </summary>
     /// <param name="exchange">What carries a request to the server and returns its reply, such as a link's <c>AsExchange()</c>.</param>
     /// <param name="proxyName">The proxy's name as the server knows it.</param>
-    /// <param name="version">The protocol version to announce first; <see cref="DefaultVersion"/> when <see langword="null"/>.</param>
-    /// <param name="session">The session; a new random 32-hex-digit one when <see langword="null"/> (the server refuses any other length).</param>
+    /// <param name="options">The version to announce first and the session; the defaults when <see langword="null"/>.</param>
     /// <param name="loggers">Where to log; nowhere when <see langword="null"/>. The caller keeps owning it.</param>
     /// <param name="time">The clock; the system's when <see langword="null"/>.</param>
+    /// <param name="meters">The meter factory to count with; the process's meter when <see langword="null"/>.</param>
     /// <exception cref="ArgumentException"><paramref name="proxyName"/> is empty.</exception>
     /// <exception cref="ArgumentNullException"><paramref name="exchange"/> or <paramref name="proxyName"/> is <see langword="null"/>.</exception>
-    public ZabbixProxyUplink(ZabbixExchangeCallback exchange, string proxyName, Version? version, string? session, ILoggerFactory? loggers, TimeProvider? time)
-        : this(exchange, proxyName, version is null ? null : ZabbixComponentVersion.FromVersion(version), time, loggers?.CreateLogger<ZabbixProxyUplink>(), session, telemetry: null)
+    public ZabbixProxyUplink(ZabbixExchangeCallback exchange, string proxyName, ZabbixProxyUplinkOptions? options, ILoggerFactory? loggers, TimeProvider? time, IMeterFactory? meters)
+        : this(exchange, proxyName, options?.Version is { } version ? ZabbixComponentVersion.FromVersion(version) : null, time, loggers?.CreateLogger<ZabbixProxyUplink>(), options?.Session,
+            meters is null ? null : new ZabbixProxyTelemetry(meters, time))
     {
     }
 
@@ -97,25 +102,25 @@ public sealed class ZabbixProxyUplink
 
     /// <summary>
     /// Pulls the configuration: everything when <paramref name="held"/> is at revision 0, a delta otherwise; the reply is
-    /// merged into <paramref name="held"/> (<see cref="ZabbixProxyConfig.Merge"/>).
+    /// merged into <paramref name="held"/> (<see cref="ZabbixProxyConfiguration.Merge"/>).
     /// </summary>
     /// <param name="held">The configuration held.</param>
     /// <param name="cancellationToken">A cancellation token.</param>
     /// <returns>The configuration after the reply; <paramref name="held"/> itself when nothing changed.</returns>
     /// <exception cref="ZabbixProxyRefusedException">The server refused (after adopting its version once, when it named one).</exception>
-    public Task<ZabbixProxyConfig> GetConfigAsync(ZabbixProxyConfig held, CancellationToken cancellationToken = default)
+    public Task<ZabbixProxyConfiguration> GetConfigurationAsync(ZabbixProxyConfiguration held, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(held);
-        return GetConfigCoreAsync(held, cancellationToken);
+        return GetConfigurationCoreAsync(held, cancellationToken);
     }
 
-    private async Task<ZabbixProxyConfig> GetConfigCoreAsync(ZabbixProxyConfig held, CancellationToken cancellationToken)
+    private async Task<ZabbixProxyConfiguration> GetConfigurationCoreAsync(ZabbixProxyConfiguration held, CancellationToken cancellationToken)
     {
         ZabbixOperation operation = _telemetry.StartConfig(ProxyName, passive: false);
         try
         {
-            ZabbixProxyConfig config = await PullAsync(held, adopt: true, cancellationToken).ConfigureAwait(false);
-            _telemetry.Finish(operation, extra: new TagList { { "zabbix.proxy.config_revision", config.ConfigRevision } });
+            ZabbixProxyConfiguration config = await PullAsync(held, adopt: true, cancellationToken).ConfigureAwait(false);
+            _telemetry.Finish(operation, extra: new TagList { { "zabbix.proxy.config_revision", config.ConfigurationRevision } });
             return config;
         }
         catch (Exception failure)
@@ -125,15 +130,15 @@ public sealed class ZabbixProxyUplink
         }
     }
 
-    private async Task<ZabbixProxyConfig> PullAsync(ZabbixProxyConfig held, bool adopt, CancellationToken cancellationToken)
+    private async Task<ZabbixProxyConfiguration> PullAsync(ZabbixProxyConfiguration held, bool adopt, CancellationToken cancellationToken)
     {
         ZabbixComponentVersion version = ProtocolVersion;
         string announced = version.ToString();
-        var request = new ZabbixProxyConfigRequest("proxy config", ProxyName, announced, Session, held.ConfigRevision, held.HostmapRevision is 0 ? null : held.HostmapRevision);
+        var request = new ZabbixProxyConfigurationRequest("proxy config", ProxyName, announced, Session, held.ConfigurationRevision, held.HostmapRevision is 0 ? null : held.HostmapRevision);
         ReadOnlyMemory<byte> reply;
         try
         {
-            reply = await _exchange(JsonSerializer.SerializeToUtf8Bytes(request, ZabbixProxyJson.Default.ZabbixProxyConfigRequest), cancellationToken).ConfigureAwait(false);
+            reply = await _exchange(JsonSerializer.SerializeToUtf8Bytes(request, ZabbixProxyJson.Default.ZabbixProxyConfigurationRequest), cancellationToken).ConfigureAwait(false);
         }
         catch (InvalidDataException silent) when (ZabbixHeader.IsNoReply(silent))
         {
@@ -161,10 +166,10 @@ public sealed class ZabbixProxyUplink
             throw new ZabbixProxyRefusedException("proxy config", info,
                 ZabbixComponentVersion.TryParse(serverVersion, CultureInfo.InvariantCulture, out ZabbixComponentVersion parsed) ? parsed.ToVersion() : null);
         }
-        ZabbixProxyConfig merged = held.Merge(root);
-        bool fullSync = ZabbixProxyConfig.IsFullSync(root);
+        ZabbixProxyConfiguration merged = held.Merge(root);
+        bool fullSync = ZabbixProxyConfiguration.IsFullSync(root);
         if (!ReferenceEquals(merged, held))
-            ProxyLog.ProxyConfigReceived(_logger, ProxyName, merged.ConfigRevision, fullSync, merged.Hosts.Count, merged.Items.Count);
+            ProxyLog.ProxyConfigReceived(_logger, ProxyName, merged.ConfigurationRevision, fullSync, merged.Hosts.Count, merged.Items.Count);
         return merged;
     }
 
@@ -218,7 +223,7 @@ public sealed class ZabbixProxyUplink
                 page.Autoregistration is { Count: > 0 } autoreg ? autoreg : null,
                 page.Availability is { Count: > 0 } availability ? availability : null,
                 page.Tasks is { Count: > 0 } tasks ? tasks : null,
-                more ? 1 : null, Version, now, proxyDelay > 0 ? proxyDelay : null);
+                more ? ZabbixProxyBacklog.More : null, Version, now, proxyDelay > 0 ? TimeSpan.FromSeconds(proxyDelay) : null);
             ReadOnlyMemory<byte> reply = await _exchange(JsonSerializer.SerializeToUtf8Bytes(request, ZabbixProxyJson.Default.ZabbixProxyDataRequest), cancellationToken).ConfigureAwait(false);
             ZabbixProxyResponse response = JsonSerializer.Deserialize(reply.Span, ZabbixProxyJson.Default.ZabbixProxyResponse)
                 ?? throw new JsonException("The server answered proxy data with null.");

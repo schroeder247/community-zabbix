@@ -944,6 +944,7 @@ static Community.Zabbix.ZabbixWireClientBuilderExtensions.WithServer<TBuilder>(t
 static Community.Zabbix.ZabbixWireClientBuilderExtensions.WithToken<TBuilder>(this TBuilder builder, string! token) -> TBuilder
 static Community.Zabbix.ZabbixWireClientServiceCollectionExtensions.AddZabbixWireClient(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Community.Zabbix.IZabbixWireClientBuilder!
 static Community.Zabbix.ZabbixWireClientServiceCollectionExtensions.AddZabbixWireClient(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, string! name) -> Community.Zabbix.IZabbixWireClientBuilder!
+static Community.Zabbix.ZabbixWireClientServiceCollectionExtensions.AddZabbixWireClients(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, Microsoft.Extensions.Configuration.IConfiguration! document) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
 static Community.Zabbix.ZabbixWireJson.Options.get -> System.Text.Json.JsonSerializerOptions!
 static Community.Zabbix.ZabbixWireJson.TypeInfoResolver.get -> System.Text.Json.Serialization.Metadata.IJsonTypeInfoResolver!
 static Community.Zabbix.ZabbixWriteCacheStatistics.operator !=(Community.Zabbix.ZabbixWriteCacheStatistics? left, Community.Zabbix.ZabbixWriteCacheStatistics? right) -> bool

@@ -8,7 +8,6 @@ using System.Text.Json;
 using Community.Zabbix.Diagnostics;
 using Community.Zabbix.Protocol;
 using Community.Zabbix.Proxy;
-using Community.Zabbix.Storage.EntityFrameworkCore;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -33,7 +32,7 @@ public sealed class ProxyTests
     {
         public ZabbixSender Sender()
         {
-            var bound = (IPEndPoint)Proxy.Trapper!.LocalEndPoint!;
+            var bound = (IPEndPoint)Proxy.Listener!.LocalEndPoint!;
             return new ZabbixSender(bound.Address.ToString(), bound.Port);
         }
 
@@ -54,9 +53,9 @@ public sealed class ProxyTests
         services.AddMetrics();
         IZabbixActiveProxyBuilder proxy = services.AddZabbixActiveProxy("proxy-01")
             .WithServer(server.ToDnsEndPoint())
-            .AddTrapper(0, o => o.Address = "127.0.0.1")
+            .WithTrapper(0, o => o.Address = "127.0.0.1")
             .AllowPeer(IPAddress.Loopback)
-            .Configure(o => { o.DataInterval = TimeSpan.FromMilliseconds(20); o.ConfigInterval = TimeSpan.FromMinutes(1); configure?.Invoke(o); });
+            .Configure(o => { o.DataInterval = TimeSpan.FromMilliseconds(20); o.ConfigurationInterval = TimeSpan.FromMinutes(1); configure?.Invoke(o); });
         compose?.Invoke(proxy);
         ServiceProvider provider = services.BuildValidated();
         var hosted = (IHostedLifecycleService)provider.GetServices<IHostedService>().Single();
@@ -87,7 +86,7 @@ public sealed class ProxyTests
     {
         await using FakeZabbixServer server = await ServerAsync();
         await using Running proxy = await StartAsync(server.Node);
-        Assert.Single(proxy.Proxy.Config.Items);                                              // pulled before the trapper opened
+        Assert.Single(proxy.Proxy.Configuration.Items);                                              // pulled before the trapper opened
 
         using ZabbixSender sender = proxy.Sender();
         ZabbixSenderResponse response = await sender.SendAsync([new ZabbixValue("web-01", "cpu", "0.5", DateTimeOffset.FromUnixTimeSeconds(1_700_000_000)), new ZabbixValue("nobody", "cpu", "1", DateTimeOffset.UnixEpoch)], TestContext.Current.CancellationToken);
@@ -109,7 +108,7 @@ public sealed class ProxyTests
         await using Running proxy = await StartAsync(server.Node);
         using var exchanges = new MetricCollector<double>(proxy.Provider.GetRequiredService<IMeterFactory>(), ZabbixTelemetryNames.Wire, ZabbixWireTelemetry.DurationInstrument);
 
-        proxy.Proxy.DiscoveryStore!.TryWrite(new ZabbixProxyDiscoveryItem(DateTimeOffset.FromUnixTimeSeconds(1_700_000_000), NetworkDiscoveryRuleId: 5, NetworkDiscoveryCheckId: 6, Ip: "10.0.0.1", Dns: null, Port: 22, Value: "ssh", Status: 0));
+        proxy.Proxy.DiscoveryStore!.TryWrite(new ZabbixProxyDiscoveryItem(DateTimeOffset.FromUnixTimeSeconds(1_700_000_000), networkDiscoveryRuleId: 5, networkDiscoveryCheckId: 6, ip: "10.0.0.1", dns: null, port: 22, value: "ssh", status: 0));
         await exchanges.WaitForMeasurementsAsync(1, TestContext.Current.CancellationToken).WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken);   // the upload it causes
 
         Assert.All(exchanges.GetMeasurementSnapshot(), sample => Assert.True(sample.Value >= 0));
@@ -122,7 +121,7 @@ public sealed class ProxyTests
         await using Running proxy = await StartAsync(server.Node);
         using var records = new MetricCollector<long>(proxy.Provider.GetRequiredService<IMeterFactory>(), ZabbixTelemetryNames.Proxy, ZabbixProxyTelemetry.ValuesInstrument);
 
-        proxy.Proxy.DiscoveryStore!.TryWrite(new ZabbixProxyDiscoveryItem(DateTimeOffset.FromUnixTimeSeconds(1_700_000_000), NetworkDiscoveryRuleId: 5, NetworkDiscoveryCheckId: 6, Ip: "10.0.0.1", Dns: null, Port: 22, Value: "ssh", Status: 0));
+        proxy.Proxy.DiscoveryStore!.TryWrite(new ZabbixProxyDiscoveryItem(DateTimeOffset.FromUnixTimeSeconds(1_700_000_000), networkDiscoveryRuleId: 5, networkDiscoveryCheckId: 6, ip: "10.0.0.1", dns: null, port: 22, value: "ssh", status: 0));
         using ZabbixSender sender = proxy.Sender();
         await sender.SendAsync([new ZabbixValue("web-01", "cpu", "0.5", DateTimeOffset.FromUnixTimeSeconds(1_700_000_000))], TestContext.Current.CancellationToken);
         while (true)
@@ -144,8 +143,8 @@ public sealed class ProxyTests
         await using FakeZabbixServer server = await ServerAsync();
         await using Running proxy = await StartAsync(server.Node);
 
-        proxy.Proxy.DiscoveryStore!.TryWrite(new ZabbixProxyDiscoveryItem(DateTimeOffset.FromUnixTimeSeconds(1_700_000_000), NetworkDiscoveryRuleId: 5, NetworkDiscoveryCheckId: 6, Ip: "10.0.0.1", Dns: null, Port: 22, Value: "ssh", Status: 0));
-        proxy.Proxy.AutoregistrationStore!.TryWrite(new ZabbixProxyAutoregistrationItem(DateTimeOffset.FromUnixTimeSeconds(1_700_000_000), "new-host", Ip: "10.0.0.2", Dns: null, Port: 10050, HostMetadata: "linux", Flags: 0, TlsAccepted: 1));
+        proxy.Proxy.DiscoveryStore!.TryWrite(new ZabbixProxyDiscoveryItem(DateTimeOffset.FromUnixTimeSeconds(1_700_000_000), networkDiscoveryRuleId: 5, networkDiscoveryCheckId: 6, ip: "10.0.0.1", dns: null, port: 22, value: "ssh", status: 0));
+        proxy.Proxy.AutoregistrationStore!.TryWrite(new ZabbixProxyAutoregistrationItem(DateTimeOffset.FromUnixTimeSeconds(1_700_000_000), "new-host", ip: IPAddress.Parse("10.0.0.2"), dns: null, port: 10050, hostMetadata: "linux", flags: 0, tlsAccepted: ZabbixTlsConnectMode.Unencrypted));
 
         JsonElement page = await FrameAsync(server, "discovery data");
 
@@ -175,9 +174,9 @@ public sealed class ProxyTests
     {
         await using FakeZabbixServer server = await ServerAsync();
         await using Running proxy = await StartAsync(server.Node);
-        var found = new ZabbixProxyDiscoveredHost(NetworkDiscoveryRuleId: 5, Ip: "10.0.0.1", Clock: DateTimeOffset.FromUnixTimeSeconds(1_700_000_000),
-            Services: [new ZabbixProxyDiscoveredService(NetworkDiscoveryCheckId: 6, Port: 22, IsUp: true, Value: "ssh"), new ZabbixProxyDiscoveredService(NetworkDiscoveryCheckId: 7, Port: 80, IsUp: false)],
-            Dns: "web-01.example");
+        var found = new ZabbixProxyDiscoveredHost(networkDiscoveryRuleId: 5, ip: "10.0.0.1", clock: DateTimeOffset.FromUnixTimeSeconds(1_700_000_000),
+            services: [new ZabbixProxyDiscoveredService(networkDiscoveryCheckId: 6, port: 22, isUp: true, value: "ssh"), new ZabbixProxyDiscoveredService(networkDiscoveryCheckId: 7, port: 80, isUp: false)],
+            dns: "web-01.example");
 
         await proxy.Proxy.DiscoveryStore!.WriteAsync(found, TestContext.Current.CancellationToken);
         var rows = new List<JsonElement>();
@@ -206,7 +205,7 @@ public sealed class ProxyTests
         using var records = new MetricCollector<long>(proxy.Provider.GetRequiredService<IMeterFactory>(), ZabbixTelemetryNames.Proxy, ZabbixProxyTelemetry.ValuesInstrument);
 
         // With NetworkDiscoveryCheckId a long, only null! still writes a row the server cannot read: here, one without its ip.
-        proxy.Proxy.DiscoveryStore!.TryWrite(new ZabbixProxyDiscoveryItem(DateTimeOffset.FromUnixTimeSeconds(1_700_000_000), NetworkDiscoveryRuleId: 5, NetworkDiscoveryCheckId: 6, Ip: null!, Dns: null, Port: 22, Value: "ssh", Status: 0));
+        proxy.Proxy.DiscoveryStore!.TryWrite(new ZabbixProxyDiscoveryItem(DateTimeOffset.FromUnixTimeSeconds(1_700_000_000), networkDiscoveryRuleId: 5, networkDiscoveryCheckId: 6, ip: null!, dns: null, port: 22, value: "ssh", status: 0));
         using ZabbixSender sender = proxy.Sender();
         await sender.SendAsync([new ZabbixValue("web-01", "cpu", "1", DateTimeOffset.UnixEpoch)], TestContext.Current.CancellationToken);
         using ZabbixSender second = proxy.Sender();
@@ -235,7 +234,7 @@ public sealed class ProxyTests
         server.RefuseProxy = true;
         await using Running proxy = await StartAsync(server.Node);
 
-        proxy.Proxy.DiscoveryStore!.TryWrite(new ZabbixProxyDiscoveryItem(DateTimeOffset.FromUnixTimeSeconds(1_700_000_000), NetworkDiscoveryRuleId: 5, NetworkDiscoveryCheckId: 6, Ip: "10.0.0.1", Dns: null, Port: 22, Value: "ssh", Status: 0));
+        proxy.Proxy.DiscoveryStore!.TryWrite(new ZabbixProxyDiscoveryItem(DateTimeOffset.FromUnixTimeSeconds(1_700_000_000), networkDiscoveryRuleId: 5, networkDiscoveryCheckId: 6, ip: "10.0.0.1", dns: null, port: 22, value: "ssh", status: 0));
         using ZabbixSender sender2 = proxy.Sender();
         await sender2.SendAsync([new ZabbixValue("web-01", "cpu", "1", DateTimeOffset.UnixEpoch)], TestContext.Current.CancellationToken);
         JsonElement both;
@@ -283,7 +282,7 @@ public sealed class ProxyTests
         {
             await using Running proxy = await StartAsync(new ZabbixServerNode("127.0.0.1", ((IPEndPoint)listener.LocalEndpoint).Port));
 
-            Assert.Equal(100UL, Assert.Single(proxy.Proxy.Config.Items).Key);
+            Assert.Equal(100UL, Assert.Single(proxy.Proxy.Configuration.Items).Key);
             Assert.DoesNotContain(proxy.Logs.GetSnapshot(), record => record.Id.Id == 7001);
         }
         finally
@@ -329,7 +328,7 @@ public sealed class ProxyTests
         await using Running proxy = await StartAsync(server.Node);                           // announces 7.4.0 first
 
         Assert.Equal(new Version(7, 0, 31), proxy.Proxy.Uplink!.Version);
-        Assert.Single(proxy.Proxy.Config.Items);
+        Assert.Single(proxy.Proxy.Configuration.Items);
         FakeLogRecord refused = Assert.Single(proxy.Logs.GetSnapshot(), record => record.Id.Id == 7002);
         Assert.Equal(LogLevel.Warning, refused.Level);
         // The server's words echo item keys and names: classified peer text, erased from the log by the fallback redactor.
@@ -445,7 +444,7 @@ public sealed class ProxyTests
 
         await using Running proxy = await StartAsync(new ZabbixServerNode("127.0.0.1", port), o => o.Connection.Timeout = TimeSpan.FromSeconds(5));
 
-        Assert.Equal(0, proxy.Proxy.Config.ConfigRevision);
+        Assert.Equal(0, proxy.Proxy.Configuration.ConfigurationRevision);
         Assert.Contains(proxy.Logs.GetSnapshot(), record => record.Id.Id == 7001 && record.Level == LogLevel.Warning);
     }
 
@@ -483,7 +482,7 @@ public sealed class ProxyTests
     /// <summary>One frame to the proxy's trapper and its reply, as an agent exchanges it.</summary>
     private static async Task<JsonElement> ExchangeAsync(Running proxy, string json)
     {
-        var bound = (IPEndPoint)proxy.Proxy.Trapper!.LocalEndPoint!;
+        var bound = (IPEndPoint)proxy.Proxy.Listener!.LocalEndPoint!;
         using var client = new TcpClient();
         await client.ConnectAsync(bound.Address, bound.Port, TestContext.Current.CancellationToken);
         await using NetworkStream stream = client.GetStream();
@@ -512,7 +511,7 @@ public sealed class ProxyTests
     {
         await using FakeZabbixServer server = await AgentServerAsync();
         await using Running proxy = await StartAsync(server.Node);
-        var bound = (IPEndPoint)proxy.Proxy.Trapper!.LocalEndPoint!;
+        var bound = (IPEndPoint)proxy.Proxy.Listener!.LocalEndPoint!;
         var services = new ServiceCollection();
         services.AddLogging();
         services.AddMetrics();

@@ -73,6 +73,7 @@ public class ZabbixPassiveAgent : ZabbixComponent
         _meters = meters;
         _containerCollector = collector;
         Items = new ZabbixItemDictionary { Owner = this };
+        Status = new ZabbixComponentStatus(Name);
     }
 
     // Over a table a test composed, which is answered as it stands.
@@ -85,6 +86,7 @@ public class ZabbixPassiveAgent : ZabbixComponent
         _meters = meters;
         _itemsAreComplete = true;
         Items = items;
+        Status = new ZabbixComponentStatus(Name);
     }
 
     /// <summary>
@@ -109,12 +111,18 @@ public class ZabbixPassiveAgent : ZabbixComponent
 
     /// <summary>
     /// The keys this agent answers: what you add, and from the start the keys every agent answers and the bundled items
-    /// (<see cref="ZabbixPassiveAgentOptions.BundledItems"/>) under every name you left free.
+    /// (<see cref="ZabbixPassiveAgentOptions.IncludeBundledItems"/>) under every name you left free.
     /// </summary>
     public ZabbixItemDictionary Items { get; }
 
     /// <summary>The listener, once the agent has started: its local endpoint and the connections in flight.</summary>
     public ZabbixListener? Listener => Volatile.Read(ref _listener);
+
+    /// <summary>
+    /// What the agent is doing, as every agent and proxy reports it: its name and when it started. A passive agent stores and
+    /// delivers nothing, since the server polls it; its health is its listener's.
+    /// </summary>
+    public ZabbixComponentStatus Status { get; }
 
     /// <inheritdoc/>
     private protected override string DefaultName => Options.Name ?? Options.HostName;
@@ -155,30 +163,34 @@ public class ZabbixPassiveAgent : ZabbixComponent
         if (!_itemsAreComplete)
         {
             ZabbixItemCollector? collector = _containerCollector;
-            if (collector is null && Options.BundledItems) collector = _collector = new ZabbixItemCollector(ZabbixHostFiles.Host, Time);
+            if (collector is null && Options.IncludeBundledItems) collector = _collector = new ZabbixItemCollector(ZabbixHostFiles.Host, Time);
             Items.KeyRules = ZabbixKeyRules.Parse(Options.KeyRules);
-            Items.AddDefaults(Options.HostName, null, Options.BundledItems, collector);
+            Items.AddDefaults(Options.HostName, null, Options.IncludeBundledItems, collector);
         }
-        var responder = new ZabbixPassiveCheckResponder(Items, Options.CheckTimeout, Loggers, Time);
+        var responder = new ZabbixPassiveCheckResponder(Items, Options, Loggers, Time);
         var listener = new ZabbixListener(Options, responder.Handler, _transport ?? ZabbixSocketTransport.Create(Loggers), Loggers, Time, _meters);
         Volatile.Write(ref _listener, listener);
-        return listener.StartingAsync(cancellationToken);
+        return listener.OnStartingAsync(cancellationToken);
     }
 
     /// <inheritdoc/>
-    private protected override Task OnStartAsync(CancellationToken cancellationToken) => Started.StartAsync(cancellationToken);
+    private protected override Task OnStartAsync(CancellationToken cancellationToken)
+    {
+        Status.Started(Time.GetUtcNow());
+        return Started.OnStartAsync(cancellationToken);
+    }
 
     /// <inheritdoc/>
-    private protected override Task OnStartedAsync(CancellationToken cancellationToken) => Started.StartedAsync(cancellationToken);
+    private protected override Task OnStartedAsync(CancellationToken cancellationToken) => Task.CompletedTask;
 
     /// <inheritdoc/>
-    private protected override Task OnStoppingAsync(CancellationToken cancellationToken) => _listener?.StoppingAsync(cancellationToken) ?? Task.CompletedTask;
+    private protected override Task OnStoppingAsync(CancellationToken cancellationToken) => _listener?.OnStoppingAsync(cancellationToken) ?? Task.CompletedTask;
 
     /// <inheritdoc/>
-    private protected override Task OnStopAsync(CancellationToken cancellationToken) => _listener?.StopAsync(cancellationToken) ?? Task.CompletedTask;
+    private protected override Task OnStopAsync(CancellationToken cancellationToken) => _listener?.OnStopAsync(cancellationToken) ?? Task.CompletedTask;
 
     /// <inheritdoc/>
-    private protected override Task OnStoppedAsync(CancellationToken cancellationToken) => _listener?.StoppedAsync(cancellationToken) ?? Task.CompletedTask;
+    private protected override Task OnStoppedAsync(CancellationToken cancellationToken) => _listener?.OnStoppedAsync(cancellationToken) ?? Task.CompletedTask;
 
     private ZabbixListener Started => _listener ?? throw new System.Diagnostics.UnreachableException("The starting phase builds the listener.");
 }

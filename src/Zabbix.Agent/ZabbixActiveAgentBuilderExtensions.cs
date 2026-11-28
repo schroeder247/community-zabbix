@@ -5,7 +5,6 @@ using System.Net;
 using Community.Zabbix.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Options;
 
 namespace Community.Zabbix;
 
@@ -60,27 +59,6 @@ public static class ZabbixActiveAgentBuilderExtensions
             ArgumentNullException.ThrowIfNull(builder);
             string destination = ZabbixServerActiveText.Destination(nodes, nameof(nodes));
             builder.Services.Configure<ZabbixActiveAgentOptions>(builder.Name, options => options.ServerActive = ZabbixServerActiveText.Add(options.ServerActive, destination));
-            return builder;
-        }
-
-        /// <summary>
-        /// Adds the agent's health check to the container's health checks, as <c>zabbix-active-agent-{name}</c> with the
-        /// <c>zabbix</c> and <c>agent</c> tags. A web host maps them with <c>MapHealthChecks</c>, and a worker publishes them
-        /// through an <c>IHealthCheckPublisher</c>. With several destinations, the check reports the worst.
-        /// </summary>
-        /// <returns>The builder.</returns>
-        public TBuilder AddHealthCheck() => builder.AddHealthCheck(static _ => { });
-
-        /// <summary>Adds the agent's health check, as <c>AddHealthCheck()</c> does, with its thresholds set.</summary>
-        /// <param name="configure">Sets the thresholds.</param>
-        /// <returns>The builder.</returns>
-        /// <exception cref="OptionsValidationException">The thresholds don't validate.</exception>
-        public TBuilder AddHealthCheck(Action<ZabbixComponentHealthCheckOptions> configure)
-        {
-            ArgumentNullException.ThrowIfNull(builder);
-            ArgumentNullException.ThrowIfNull(configure);
-            string name = builder.Name;
-            ZabbixComponentHealthChecks.Add(builder.Services, "zabbix-active-agent-" + name, provider => provider.GetRequiredKeyedService<ZabbixActiveAgent>(name).Statuses, configure);
             return builder;
         }
 

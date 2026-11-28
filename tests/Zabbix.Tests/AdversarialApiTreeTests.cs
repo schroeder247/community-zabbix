@@ -73,7 +73,7 @@ public sealed class AdversarialApiTreeTests
         await harness.PolledAsync(2);
 
         Assert.Empty(watcher.Current);
-        Assert.Equal(0, watcher.FailedPolls);
+        Assert.Equal(0, watcher.FailedPollCount);
         Assert.Empty(api.ParamsOf("history.get"));                                              // nothing to ask history for
     }
 

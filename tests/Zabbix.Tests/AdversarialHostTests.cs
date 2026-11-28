@@ -60,12 +60,12 @@ public sealed class AdversarialHostTests
             return ValueTask.FromResult<ReadOnlyMemory<byte>>(Encoding.UTF8.GetBytes(replies[turn++]));
         };
         var uplink = new ZabbixProxyUplink(exchange, "adv-proxy");
-        ZabbixProxyConfig held = await uplink.GetConfigAsync(ZabbixProxyConfig.Empty, TestContext.Current.CancellationToken);
+        ZabbixProxyConfiguration held = await uplink.GetConfigurationAsync(ZabbixProxyConfiguration.Empty, TestContext.Current.CancellationToken);
 
-        ZabbixProxyConfig older = await uplink.GetConfigAsync(held, TestContext.Current.CancellationToken);
-        await uplink.GetConfigAsync(older, TestContext.Current.CancellationToken);
+        ZabbixProxyConfiguration older = await uplink.GetConfigurationAsync(held, TestContext.Current.CancellationToken);
+        await uplink.GetConfigurationAsync(older, TestContext.Current.CancellationToken);
 
-        Assert.Equal(4, older.ConfigRevision);
+        Assert.Equal(4, older.ConfigurationRevision);
         Assert.Equal(2, older.Hosts.Count);                                                  // the delta merged over what was held
         Assert.Equal(4, sent[2].GetProperty("config_revision").GetInt64());
     }
@@ -77,10 +77,10 @@ public sealed class AdversarialHostTests
         // 7.0:201, 8.0:205) means "the global macros are gone"
         // (delete_globalmacros); a stale {$TRAPPERS} would keep admitting or refusing trappers by a macro that no longer exists.
         using JsonDocument full = JsonDocument.Parse(FullSync);
-        ZabbixProxyConfig held = ZabbixProxyConfig.Empty.Merge(full.RootElement);
+        ZabbixProxyConfiguration held = ZabbixProxyConfiguration.Empty.Merge(full.RootElement);
         using JsonDocument delta = JsonDocument.Parse("""{"data":{},"del_macro_hostids":[0],"config_revision":11}""");
 
-        ZabbixProxyConfig merged = held.Merge(delta.RootElement);
+        ZabbixProxyConfiguration merged = held.Merge(delta.RootElement);
 
         Assert.Single(held.GlobalMacros);
         Assert.Empty(merged.GlobalMacros);
@@ -94,9 +94,9 @@ public sealed class AdversarialHostTests
              "items":{"fields":["itemid","type","hostid","key_","status","trapper_hosts","allow_traps"],"data":[[100,2,10,"cpu",0,"",0],[100,2,10,"mem",0,"",0]]}}}
             """);
 
-        ZabbixProxyConfig config = ZabbixProxyConfig.Empty.Merge(full.RootElement);
+        ZabbixProxyConfiguration config = ZabbixProxyConfiguration.Empty.Merge(full.RootElement);
 
-        ZabbixProxyConfigItem item = Assert.Single(config.Items.Values);
+        ZabbixProxyConfigurationItem item = Assert.Single(config.Items.Values);
         Assert.Equal("mem", item.Key);
         Assert.Equal(item, Assert.Single(config.ItemsByKey.Values));                      // no stale (web-01, cpu) mapping to item 100
     }
@@ -250,7 +250,7 @@ public sealed class AdversarialHostTests
     {
         public async Task<ZabbixSenderResponse> SendAsync(params ZabbixValue[] values)
         {
-            var bound = (IPEndPoint)Host.Trapper!.LocalEndPoint!;
+            var bound = (IPEndPoint)Host.Listener!.LocalEndPoint!;
             using ZabbixSender sender = new ZabbixSender(bound.Address.ToString(), bound.Port);
             return await sender.SendAsync(values, TestContext.Current.CancellationToken);
         }
@@ -270,9 +270,9 @@ public sealed class AdversarialHostTests
         services?.Invoke(collection);
         IZabbixActiveProxyBuilder proxy = collection.AddZabbixActiveProxy("adv-proxy")
             .WithServer(server.ToDnsEndPoint())
-            .AddTrapper(0, o => o.Address = "127.0.0.1")
+            .WithTrapper(0, o => o.Address = "127.0.0.1")
             .AllowPeer(System.Net.IPAddress.Loopback)
-            .Configure(o => { o.DataInterval = TimeSpan.FromMilliseconds(20); o.ConfigInterval = TimeSpan.FromMinutes(1); configure?.Invoke(o); });
+            .Configure(o => { o.DataInterval = TimeSpan.FromMilliseconds(20); o.ConfigurationInterval = TimeSpan.FromMinutes(1); configure?.Invoke(o); });
         compose?.Invoke(proxy);
         ServiceProvider provider = collection.BuildValidated();
         if (start)
@@ -390,7 +390,7 @@ public sealed class AdversarialHostTests
             try
             {
                 await using (Proxy proxy = await ProxyAsync(server.Node, o => o.DrainTimeout = TimeSpan.FromMilliseconds(200),
-                    compose: builder => builder.UseStore((policy, services) => new ZabbixEntityFrameworkStore<ZabbixValue>(o => o.UseSqlite($"Data Source={file};Pooling=False"), policy, services))))
+                    compose: builder => builder.UseStore((policy, loggers, time, meters) => new ZabbixEntityFrameworkStore<ZabbixValue>(o => o.UseSqlite($"Data Source={file};Pooling=False"), policy, loggers, time, meters))))
                 {
                     await proxy.SendAsync(Values(0, 3));
                     JsonElement page;
@@ -401,7 +401,7 @@ public sealed class AdversarialHostTests
                     await stopping.WaitAsync(Failsafe, TestContext.Current.CancellationToken);
                 }
 
-                await using var reopened = new ZabbixEntityFrameworkStore<ZabbixValue>(o => o.UseSqlite($"Data Source={file};Pooling=False"), services: new ZabbixStoreServices { Name = "adv-proxy" });
+                await using var reopened = new ZabbixEntityFrameworkStore<ZabbixValue>(o => o.UseSqlite($"Data Source={file};Pooling=False"), new ZabbixStorePolicy<ZabbixValue> { Name = "adv-proxy" });
                 reopened.TryPeek(out _);                                                   // open the table
                 await reopened.FlushAsync();
                 Assert.Equal(3, reopened.Count);
@@ -435,7 +435,7 @@ public sealed class AdversarialHostTests
 
             await StopAsync(hosted).WaitAsync(Failsafe, TestContext.Current.CancellationToken);
 
-            Assert.Equal(1, provider.GetRequiredKeyedService<ZabbixActiveAgent>("adv").Sessions[0].Status.Abandoned);   // counted, not silent
+            Assert.Equal(1, provider.GetRequiredKeyedService<ZabbixActiveAgent>("adv").Sessions[0].Status.AbandonedCount);   // counted, not silent
         }
         finally
         {
@@ -450,7 +450,7 @@ public sealed class AdversarialHostTests
         var clock = new WatchedClock();
         await using Proxy proxy = await ProxyAsync(server.Node, o =>
         {
-            o.ConfigInterval = TimeSpan.FromMinutes(7);
+            o.ConfigurationInterval = TimeSpan.FromMinutes(7);
             o.DataInterval = TimeSpan.FromSeconds(3);
             o.Connection.Timeout = TimeSpan.FromDays(1);
         }, services: s => s.AddSingleton<TimeProvider>(clock));
@@ -513,9 +513,9 @@ public sealed class AdversarialHostTests
         await using AdversarialScriptedServer destination = await AdversarialScriptedServer.StartAsync((_, nth, frame) => nth == 0 ? release.Task : Task.FromResult(Taken(frame)));
         var builder = new HostApplicationBuilder(new HostApplicationBuilderSettings { DisableDefaults = true });
         builder.Services.AddZabbixPushAgent("adv")
-            .AddTrapper(0, o => { o.Address = "127.0.0.1"; o.AllowedPeers.Add("127.0.0.1"); })
+            .WithTrapper(0, o => { o.Address = "127.0.0.1"; o.AllowedPeers.Add("127.0.0.1"); })
             .AddServer(new DnsEndPoint(destination.Node.Host, destination.Node.Port))
-            .UseStore((_, _) => new AdversarialRowStore<ZabbixValue>(new ZabbixStorePolicy<ZabbixValue> { MaxItems = 1, FullMode = System.Threading.Channels.BoundedChannelFullMode.Wait }))
+            .UseStore((_, _, _, _) => new AdversarialRowStore<ZabbixValue>(new ZabbixStorePolicy<ZabbixValue> { MaxItems = 1, FullMode = System.Threading.Channels.BoundedChannelFullMode.Wait }))
             .Configure(o => { o.Send.BatchSize = 1; o.Send.DrainTimeout = TimeSpan.FromSeconds(10); });
         using IHost host = builder.Build();
         await host.StartAsync(TestContext.Current.CancellationToken);
@@ -562,7 +562,7 @@ public sealed class AdversarialHostTests
 
         Assert.Null(thrown);                                                                  // a fault that escapes is answered "failed" for all four
         Assert.Equal(2, writer.Kept.Count);
-        Assert.Equal(2, trapper.Received);
-        Assert.Equal(2, trapper.Failed);
+        Assert.Equal(2, trapper.ReceivedCount);
+        Assert.Equal(2, trapper.FailedCount);
     }
 }

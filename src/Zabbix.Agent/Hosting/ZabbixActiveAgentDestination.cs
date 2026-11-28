@@ -173,8 +173,8 @@ internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IA
     public async Task StartingAsync(CancellationToken cancellationToken)
     {
         _store = new ZabbixMemoryStore<ZabbixAgentDataItem>(
-            new ZabbixStorePolicy<ZabbixAgentDataItem> { MaxItems = _options.MaxItems ?? ZabbixStorePolicy<ZabbixAgentDataItem>.DefaultMaxItems, FullMode = _options.FullMode },
-            new ZabbixStoreServices { Name = StoreName, LoggerFactory = _loggers, Meters = _meters, Time = _time });
+            new ZabbixStorePolicy<ZabbixAgentDataItem> { Name = StoreName, MaxItems = _options.MaxItems ?? ZabbixStorePolicy<ZabbixAgentDataItem>.DefaultMaxItems, FullMode = _options.FullMode },
+            _loggers, _time, _meters);
         Status.Attach(_store);
         ILogger wireLogger = _loggers.CreateLogger<ZabbixActiveAgentDestination>();
         // One address list for the item list, the uploads and the heartbeat, as upstream's active-checks thread has one
@@ -196,7 +196,7 @@ internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IA
         Status.Started(_time.GetUtcNow());
         ZabbixStore<ZabbixAgentDataItem> store = _store ?? throw new System.Diagnostics.UnreachableException("StartingAsync builds the store.");
         _draining = ZabbixAgentLoop.PassAsync(_name, "send", Status, _logger,
-            async stopping => await ZabbixSendLoop.RunAsync(store, DeliverAsync, new ZabbixSendLoopOptions { Send = _options.Send, Time = _time, Logger = _logger, Progress = Status }, stopping, _abandoningDrain.Token).ConfigureAwait(false),
+            async stopping => await ZabbixSendLoop.RunAsync(store, DeliverAsync, new ZabbixSendLoopContext { Send = _options.Send, Time = _time, Logger = _logger, Progress = Status }, stopping, _abandoningDrain.Token).ConfigureAwait(false),
             _stoppingDrain.Token);
         _refreshing = RefreshLoopAsync(_stoppingLoops.Token);
         _heartbeat = _options.HeartbeatInterval > TimeSpan.Zero ? HeartbeatLoopAsync(_stoppingLoops.Token) : Task.CompletedTask;
@@ -314,9 +314,9 @@ internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IA
         Upload(response.Upload);
         if (response.Data is null) return;                                                // the revision matched: nothing changed
         FrozenDictionary<ulong, ZabbixItemAssignment> assignments = Assign(response.Data);
-        Volatile.Write(ref _configRevision, response.ConfigRevision ?? 0);
+        Volatile.Write(ref _configRevision, response.ConfigurationRevision ?? 0);
         Volatile.Write(ref _assignments, assignments);
-        AgentLog.ActiveChecksReceived(_logger, _name, assignments.Count, response.ConfigRevision ?? 0);
+        AgentLog.ActiveChecksReceived(_logger, _name, assignments.Count, response.ConfigurationRevision ?? 0);
         await RestartChecksAsync(assignments).ConfigureAwait(false);
     }
 
@@ -350,7 +350,7 @@ internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IA
     // ----- the checks ------------------------------------------------------------------------------------------
 
     /// <summary>A check's next due instant, kept across a refresh for as long as its key and delay do not change.</summary>
-    private readonly record struct Due(string Key, ZabbixInterval Delay, DateTimeOffset At);
+    private readonly record struct Due(ZabbixItemKey Key, ZabbixInterval Delay, DateTimeOffset At);
 
     /// <summary>An assigned item ready to collect.</summary>
     private sealed record Check(ulong ItemId, ZabbixItemKey Key, ZabbixItemDelay Delay, TimeSpan Timeout, ZabbixItemAssignment Assignment);
@@ -391,14 +391,14 @@ internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IA
         var due = new Dictionary<ulong, Due>(assignments.Count);
         foreach (ZabbixItemAssignment assignment in assignments.Values)
         {
-            if (!ZabbixItemKey.TryParse(assignment.Key, out ZabbixItemKey key))
+            if (!ZabbixItemKey.TryParse(assignment.Key.ToString(), out ZabbixItemKey key))
             {
                 Admit(assignment.ItemId, "Invalid item key format.", supported: false, now);
                 continue;
             }
             if (!ZabbixItemDelay.TryParse(assignment.Delay.ToString(), out ZabbixItemDelay? delay, out string? error))
             {
-                AgentLog.ItemDelayInvalid(_logger, _name, assignment.ItemId, assignment.Key, error);
+                AgentLog.ItemDelayInvalid(_logger, _name, assignment.ItemId, assignment.Key.ToString(), error);
                 Admit(assignment.ItemId, error, supported: false, now);
                 continue;
             }

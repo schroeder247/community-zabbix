@@ -85,7 +85,7 @@ public sealed class AdversarialOptionsTests
     }
 
     [Theory]
-    [InlineData(nameof(ZabbixProxyOptions.ConfigInterval), 0)]
+    [InlineData(nameof(ZabbixProxyOptions.ConfigurationInterval), 0)]
     [InlineData(nameof(ZabbixProxyOptions.DataInterval), 0)]
     [InlineData(nameof(ZabbixProxyOptions.DrainTimeout), -1)]
     [InlineData(nameof(ZabbixProxyOptions.OfflineBuffer), 0)]

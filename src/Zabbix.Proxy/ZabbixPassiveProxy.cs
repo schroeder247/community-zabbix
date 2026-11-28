@@ -48,7 +48,7 @@ namespace Community.Zabbix;
 public class ZabbixPassiveProxy : ZabbixComponent
 {
     private int _released;
-    private readonly Func<ZabbixStorePolicy<ZabbixValue>, ZabbixStoreServices, ZabbixStore<ZabbixValue>>? _history;
+    private readonly Func<ZabbixStorePolicy<ZabbixValue>, ILoggerFactory, TimeProvider, IMeterFactory?, ZabbixStore<ZabbixValue>>? _history;
     private readonly IConnectionListenerFactory? _transport;
     private readonly ILogger _logger;
     private readonly IMeterFactory? _meters;
@@ -58,6 +58,7 @@ public class ZabbixPassiveProxy : ZabbixComponent
     private readonly string _session = Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(16));
     private ZabbixProxyAdmission _admission = ZabbixProxyAdmission.Empty;
     private ZabbixProxyStores? _stores;
+    private ZabbixProxyDataSender? _sender;
     private ZabbixListener? _listener;
     // The server pulls one page at a time; a second pull waits for the first, as upstream's LOCK_PROXY_HISTORY makes it.
     // The queue is bounded: a server pulls one page at a time, so more than a handful waiting is not a server; past it a
@@ -66,9 +67,9 @@ public class ZabbixPassiveProxy : ZabbixComponent
 
     /// <summary>How many <c>proxy data</c> or <c>proxy tasks</c> pulls may wait for the one in progress.</summary>
     internal const int MaxPullsWaiting = 16;
-    // What the builder's OnConfig and OnStats gave, read with the rest of the options at start.
-    private ZabbixPassiveProxyConfigCallback? _onConfig;
-    private ZabbixProxyStatsCallback? _onStats;
+    // What the builder's OnConfiguration and OnStatistics gave, read with the rest of the options at start.
+    private ZabbixPassiveProxyConfigurationCallback? _onConfiguration;
+    private ZabbixProxyStatisticsCallback? _onStatistics;
     private int _configuring;
 
     /// <summary>A proxy to set up through <see cref="Options"/>; <see cref="ZabbixProxyOptions.Name"/> is required by the start.</summary>
@@ -110,7 +111,7 @@ public class ZabbixPassiveProxy : ZabbixComponent
     /// <param name="loggers">Where to log.</param>
     /// <param name="time">The clock.</param>
     /// <param name="meters">Where to count.</param>
-    internal ZabbixPassiveProxy(string? name, ZabbixProxyOptions options, Func<ZabbixStorePolicy<ZabbixValue>, ZabbixStoreServices, ZabbixStore<ZabbixValue>>? history,
+    internal ZabbixPassiveProxy(string? name, ZabbixProxyOptions options, Func<ZabbixStorePolicy<ZabbixValue>, ILoggerFactory, TimeProvider, IMeterFactory?, ZabbixStore<ZabbixValue>>? history,
         IConnectionListenerFactory? transport, ILoggerFactory? loggers, TimeProvider? time, IMeterFactory? meters)
         : base(name, loggers, time)
     {
@@ -122,6 +123,7 @@ public class ZabbixPassiveProxy : ZabbixComponent
         _meters = meters;
         _telemetry = new ZabbixProxyTelemetry(meters, Time);
         _agentSessions = new ZabbixAgentSessions(Time);
+        Status = new ZabbixComponentStatus(Name);
     }
 
     /// <summary>
@@ -163,7 +165,7 @@ public class ZabbixPassiveProxy : ZabbixComponent
     public string Session => _session;
 
     /// <summary>The configuration held now.</summary>
-    public ZabbixProxyConfig Config => Volatile.Read(ref _admission).Config;
+    public ZabbixProxyConfiguration Configuration => Volatile.Read(ref _admission).Configuration;
 
     /// <summary>The admission rule in force.</summary>
     public ZabbixProxyAdmission Admission => Volatile.Read(ref _admission);
@@ -186,6 +188,12 @@ public class ZabbixPassiveProxy : ZabbixComponent
     /// <summary>Where a caller writes task results to be sent as <c>tasks</c>; <see langword="null"/> before start and after stop.</summary>
     public ZabbixStore<ZabbixProxyTaskResult>? TasksStore => _stores?.Tasks;
 
+    /// <summary>Whether the server has disabled uploads and the proxy is holding its history.</summary>
+    public bool IsHeld => _sender?.IsHeld ?? false;
+
+    /// <summary>What the proxy is doing: its store, the pages the server took and its faults, as an active proxy reports them.</summary>
+    public ZabbixComponentStatus Status { get; private set; }
+
     private protected override Task OnStartingAsync(CancellationToken cancellationToken) => PrepareAsync(cancellationToken);
 
     private async Task<ZabbixListener> PrepareAsync(CancellationToken cancellationToken)
@@ -194,39 +202,42 @@ public class ZabbixPassiveProxy : ZabbixComponent
         ZabbixStorePolicy<ZabbixValue> policy = Options.StoragePolicy(value => Admission.Knows(value));
         ZabbixProxyStores stores = ZabbixProxyStores.Create(Name, Options, _history, policy, Loggers, _meters, Time);
         _stores = stores;
-        // What the builder's AddProvider, OnTask, OnConfig and OnStats gave, read with the rest of the options at start.
+        // What the builder's AddProvider, OnTask, OnConfiguration and OnStatistics gave, read with the rest of the options at start.
         IReadOnlyList<ZabbixProxyDataCallback> providers = [.. Options.Providers];
         ZabbixProxyTaskCallback? onTask = Options.TaskHandler;
-        _onConfig = Options.ConfigHandler;
-        _onStats = Options.StatsHandler;
-        var sender = new ZabbixProxyDataSender(Name, stores, Options.PageSize, () => Config, () => providers, () => onTask, _telemetry, _logger, Time, status: null);
+        _onConfiguration = Options.ConfigurationHandler;
+        _onStatistics = Options.StatisticsHandler;
+        Status = new ZabbixComponentStatus(Name);
+        Status.Attach(stores.History);
+        var sender = new ZabbixProxyDataSender(Name, stores, Options.PageSize, () => Configuration, () => providers, () => onTask, _telemetry, _logger, Time, Status);
+        _sender = sender;
         // The stores are handed to the conversation, never read back from a field that stop may have cleared.
         _listener = new ZabbixListener(Options.Trapper, (conversation, cancellation) => ConverseAsync(stores, sender, conversation, cancellation), _transport ?? ZabbixSocketTransport.Create(Loggers), Loggers,
             Time, _meters);
         ZabbixListener listener = _listener;
-        await listener.StartingAsync(cancellationToken).ConfigureAwait(false);
+        await listener.OnStartingAsync(cancellationToken).ConfigureAwait(false);
         return listener;
     }
 
     private protected override async Task OnStartAsync(CancellationToken cancellationToken)
     {
         ZabbixListener listener = await PrepareAsync(cancellationToken).ConfigureAwait(false);
-        await listener.StartAsync(cancellationToken).ConfigureAwait(false);
+        await listener.OnStartAsync(cancellationToken).ConfigureAwait(false);
     }
 
-    private protected override Task OnStartedAsync(CancellationToken cancellationToken) => _listener?.StartedAsync(cancellationToken) ?? Task.CompletedTask;
+    private protected override Task OnStartedAsync(CancellationToken cancellationToken) => Task.CompletedTask;
 
-    private protected override Task OnStoppingAsync(CancellationToken cancellationToken) => _listener?.StoppingAsync(cancellationToken) ?? Task.CompletedTask;
+    private protected override Task OnStoppingAsync(CancellationToken cancellationToken) => _listener?.OnStoppingAsync(cancellationToken) ?? Task.CompletedTask;
 
     private protected override async Task OnStopAsync(CancellationToken cancellationToken)
     {
-        if (_listener is not null) await _listener.StopAsync(cancellationToken).ConfigureAwait(false);
+        if (_listener is not null) await _listener.OnStopAsync(cancellationToken).ConfigureAwait(false);
         _stores?.Complete();
     }
 
     private protected override async Task OnStoppedAsync(CancellationToken cancellationToken)
     {
-        if (_listener is not null) await _listener.StoppedAsync(cancellationToken).ConfigureAwait(false);
+        if (_listener is not null) await _listener.OnStoppedAsync(cancellationToken).ConfigureAwait(false);
         if (Interlocked.Exchange(ref _stores, null) is { } stores) await stores.DisposeAsync().ConfigureAwait(false);
     }
 
@@ -274,7 +285,7 @@ public class ZabbixPassiveProxy : ZabbixComponent
                 await TasksAsync(sender, conversation, cancellationToken).ConfigureAwait(false);
                 break;
             case "active checks":
-                await conversation.WriteAsync(ZabbixProxyPaging.ActiveChecks(conversation.Request, Config), cancellationToken).ConfigureAwait(false);
+                await conversation.WriteAsync(ZabbixProxyPaging.ActiveChecks(conversation.Request, Configuration), cancellationToken).ConfigureAwait(false);
                 break;
             case "zabbix.stats":
                 await conversation.WriteAsync(await StatsAsync(conversation.Request, cancellationToken).ConfigureAwait(false), cancellationToken).ConfigureAwait(false);
@@ -301,17 +312,17 @@ public class ZabbixPassiveProxy : ZabbixComponent
         {
             ZabbixProxyAdmission held = Admission;
             string version = ProtocolVersion.ToString();
-            var state = new ZabbixProxyConfigState(version, _session, held.Config.ConfigRevision, 0, held.Config.HostmapRevision is 0 ? null : held.Config.HostmapRevision);
-            await conversation.WriteAsync(JsonSerializer.SerializeToUtf8Bytes(state, ZabbixProxyJson.Default.ZabbixProxyConfigState), cancellationToken).ConfigureAwait(false);
+            var state = new ZabbixProxyConfigurationState(version, _session, held.Configuration.ConfigurationRevision, 0, held.Configuration.HostmapRevision is 0 ? null : held.Configuration.HostmapRevision);
+            await conversation.WriteAsync(JsonSerializer.SerializeToUtf8Bytes(state, ZabbixProxyJson.Default.ZabbixProxyConfigurationState), cancellationToken).ConfigureAwait(false);
 
             ReadOnlyMemory<byte> frame = await conversation.ReadLargeAsync(cancellationToken).ConfigureAwait(false);   // zbx_tcp_recv_ext(…, ZBX_TCP_LARGE)
-            ZabbixProxyConfig merged;
+            ZabbixProxyConfiguration merged;
             bool fullSync;
             try
             {
                 using JsonDocument document = JsonDocument.Parse(frame);
-                merged = held.Config.Merge(document.RootElement);
-                fullSync = ZabbixProxyConfig.IsFullSync(document.RootElement);
+                merged = held.Configuration.Merge(document.RootElement);
+                fullSync = ZabbixProxyConfiguration.IsFullSync(document.RootElement);
             }
             catch (JsonException invalid)
             {
@@ -323,24 +334,24 @@ public class ZabbixPassiveProxy : ZabbixComponent
                 _telemetry.Finish(operation, invalid);
                 return;
             }
-            if (!ReferenceEquals(merged, held.Config))
+            if (!ReferenceEquals(merged, held.Configuration))
             {
-                if (_onConfig is { } onConfig)
+                if (_onConfiguration is { } onConfig)
                 {
-                    ZabbixProxyConfigVerdict verdict = await onConfig(merged, held.Config, cancellationToken).ConfigureAwait(false);
+                    ZabbixProxyConfigurationVerdict verdict = await onConfig(merged, held.Configuration, cancellationToken).ConfigureAwait(false);
                     if (verdict.Reason is { } veto)
                     {
-                        ProxyLog.ProxyConfigVetoed(_logger, Name, merged.ConfigRevision, veto);
+                        ProxyLog.ProxyConfigVetoed(_logger, Name, merged.ConfigurationRevision, veto);
                         await conversation.WriteAsync(Failed(veto), cancellationToken).ConfigureAwait(false);
                         _telemetry.Finish(operation, errorType: "vetoed");
                         return;
                     }
                 }
-                Volatile.Write(ref _admission, await ZabbixProxyAdmission.BuildAsync(merged, ProtocolVersion, Options.Resolve, cancellationToken).ConfigureAwait(false));
-                ProxyLog.ProxyConfigReceived(_logger, Name, merged.ConfigRevision, fullSync, merged.Hosts.Count, merged.Items.Count);
+                Volatile.Write(ref _admission, await ZabbixProxyAdmission.CreateAsync(merged, ProtocolVersion, Options.Resolve, cancellationToken).ConfigureAwait(false));
+                ProxyLog.ProxyConfigReceived(_logger, Name, merged.ConfigurationRevision, fullSync, merged.Hosts.Count, merged.Items.Count);
             }
             await conversation.WriteAsync(JsonSerializer.SerializeToUtf8Bytes(new ZabbixProxyResponse("success", null, null, ProtocolVersion.ToVersion(), null), ZabbixProxyJson.Default.ZabbixProxyResponse), cancellationToken).ConfigureAwait(false);
-            _telemetry.Finish(operation, extra: new TagList { { "zabbix.proxy.config_revision", merged.ConfigRevision } });
+            _telemetry.Finish(operation, extra: new TagList { { "zabbix.proxy.config_revision", merged.ConfigurationRevision } });
         }
         catch (Exception failure) when (ZabbixProxyPaging.IsTransient(failure, cancellationToken))
         {
@@ -360,18 +371,18 @@ public class ZabbixPassiveProxy : ZabbixComponent
     /// <summary>
     /// Answers <c>zabbix.stats</c> (<c>zbxtrapper/trapper.c</c>'s stats family). This SDK keeps no internal counters of
     /// its own to report — unlike the upstream C proxy, whose <c>zbx_zabbix_stats_get</c> reads process-table gauges this
-    /// managed host has no equivalent of — so the reply's <c>data</c> object is entirely what the builder's <c>OnStats</c>
+    /// managed host has no equivalent of — so the reply's <c>data</c> object is entirely what the builder's <c>OnStatistics</c>
     /// answers; with none the proxy still answers <c>success</c> with an empty object, as a real proxy does for a
     /// permitted caller it has nothing to say to.
     /// </summary>
     private async ValueTask<byte[]> StatsAsync(ZabbixRequest request, CancellationToken cancellationToken)
     {
         IReadOnlyDictionary<string, JsonElement>? data = null;
-        if (_onStats is { } provider)
+        if (_onStatistics is { } provider)
         {
             try
             {
-                data = await provider(request.Payload, cancellationToken).ConfigureAwait(false);
+                data = await provider(ZabbixProxyStatisticsRequest.Read(request.Payload.Span, request.Peer), cancellationToken).ConfigureAwait(false);
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
             {
@@ -423,7 +434,7 @@ public class ZabbixPassiveProxy : ZabbixComponent
             {
                 DateTimeOffset now = Time.GetUtcNow();
                 var request = new ZabbixProxyDataRequest(null, null, _session, page.History, page.Discovery, page.Autoregistration, page.Availability, page.Tasks,
-                    more ? 1 : null, ProtocolVersion.ToVersion(), now, delay > 0 ? delay : null);
+                    more ? ZabbixProxyBacklog.More : null, ProtocolVersion.ToVersion(), now, delay > 0 ? TimeSpan.FromSeconds(delay) : null);
                 await conversation.WriteAsync(JsonSerializer.SerializeToUtf8Bytes(request, ZabbixProxyJson.Default.ZabbixProxyDataRequest), cancellation).ConfigureAwait(false);
                 ZabbixProxyResponse ack = JsonSerializer.Deserialize((await conversation.ReadAsync(cancellation).ConfigureAwait(false)).Span, ZabbixProxyJson.Default.ZabbixProxyResponse)
                     ?? throw new JsonException("The server acknowledged proxy data with null.");

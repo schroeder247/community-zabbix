@@ -32,33 +32,39 @@ public sealed class ZabbixPassiveCheckResponder
 {
     private static ReadOnlySpan<byte> NotSupported => "ZBX_NOTSUPPORTED\0"u8;
 
+    // Zabbix's agent's own Timeout, which a request that names none takes.
+    private static readonly TimeSpan s_defaultCheckTimeout = TimeSpan.FromSeconds(3);
+
     private readonly ZabbixItemDictionary _handlers;
     private readonly TimeProvider _time;
     private readonly ILogger _logger;
 
     /// <summary>
-    /// A passive agent answering with <paramref name="handlers"/>: a key may take Zabbix's 3 seconds when the request doesn't
+    /// A passive agent answering with <paramref name="items"/>: a key may take Zabbix's 3 seconds when the request doesn't
     /// say, on the table's clock, and nothing is logged.
     /// </summary>
-    /// <param name="handlers">The keys it answers.</param>
-    /// <exception cref="ArgumentNullException"><paramref name="handlers"/> is <see langword="null"/>.</exception>
-    public ZabbixPassiveCheckResponder(ZabbixItemDictionary handlers)
-        : this(handlers, TimeSpan.FromSeconds(3), loggers: null, time: null)
+    /// <param name="items">The keys it answers.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="items"/> is <see langword="null"/>.</exception>
+    public ZabbixPassiveCheckResponder(ZabbixItemDictionary items)
+        : this(items, options: null, loggers: null, time: null)
     {
     }
 
-    /// <summary>A passive agent answering with <paramref name="handlers"/>, with the application's logging and clock.</summary>
-    /// <param name="handlers">The keys it answers.</param>
-    /// <param name="checkTimeout">How long one key may take when the request doesn't say.</param>
+    /// <summary>A passive agent answering with <paramref name="items"/> as <paramref name="options"/> says, with the application's logging and clock.</summary>
+    /// <param name="items">The keys it answers.</param>
+    /// <param name="options">
+    /// The agent's options: their <see cref="ZabbixPassiveAgentOptions.CheckTimeout"/> is how long one key may take when the
+    /// request doesn't say. Zabbix's 3 seconds when <see langword="null"/>.
+    /// </param>
     /// <param name="loggers">Where to log; nowhere when <see langword="null"/>. The caller keeps owning it.</param>
     /// <param name="time">The clock deadlines run on; the table's when <see langword="null"/>.</param>
-    /// <exception cref="ArgumentNullException"><paramref name="handlers"/> is <see langword="null"/>.</exception>
-    public ZabbixPassiveCheckResponder(ZabbixItemDictionary handlers, TimeSpan checkTimeout, ILoggerFactory? loggers, TimeProvider? time)
+    /// <exception cref="ArgumentNullException"><paramref name="items"/> is <see langword="null"/>.</exception>
+    public ZabbixPassiveCheckResponder(ZabbixItemDictionary items, ZabbixPassiveAgentOptions? options, ILoggerFactory? loggers, TimeProvider? time)
     {
-        ArgumentNullException.ThrowIfNull(handlers);
-        _handlers = handlers;
-        CheckTimeout = checkTimeout;
-        _time = time ?? handlers.Time;
+        ArgumentNullException.ThrowIfNull(items);
+        _handlers = items;
+        CheckTimeout = options?.CheckTimeout ?? s_defaultCheckTimeout;
+        _time = time ?? items.Time;
         _logger = (ILogger?)loggers?.CreateLogger<ZabbixPassiveCheckResponder>() ?? NullLogger<ZabbixPassiveCheckResponder>.Instance;
     }
 

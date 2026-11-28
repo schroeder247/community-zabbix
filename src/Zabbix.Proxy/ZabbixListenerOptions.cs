@@ -97,6 +97,12 @@ public class ZabbixListenerOptions : IValidatableObject
     internal ZabbixAllowedPeers Allowed() => ZabbixAllowedPeers.Parse(string.Join(',', AllowedPeers), null);
 
     /// <summary>
+    /// What answers a connection of a listener <c>AddZabbixListener</c> registered, which its <c>OnRequest</c> sets; code
+    /// only, never bound. A trapper, a passive agent and a proxy answer with their own and leave it unset.
+    /// </summary>
+    internal ZabbixConversationCallback? Conversation { get; set; }
+
+    /// <summary>
     /// The rules the attributes cannot say: a parseable address, a non-empty allowed-peer list, a known accept set, and
     /// credentials for every TLS kind accepted. Run by the generated validator at start (<c>ValidateOnStart</c>) and by
     /// the listener itself before it binds.

@@ -1,8 +1,6 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 schroeder247. SPDX-License-Identifier: MPL-2.0
 using System.Diagnostics.CodeAnalysis;
-using Community.Zabbix.Hosting;
-using Community.Zabbix.Listening;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -24,25 +22,6 @@ public static class ZabbixPassiveAgentBuilderExtensions
 {
     extension<TBuilder>(TBuilder builder) where TBuilder : IZabbixPassiveAgentBuilder
     {
-        /// <summary>
-        /// Adds the agent's health check to the container's health checks, as <c>zabbix-passive-agent-{name}</c> with the
-        /// <c>zabbix</c> and <c>agent</c> tags: healthy while it listens, degraded before it starts, and unhealthy when it
-        /// stopped listening. A web host maps them with <c>MapHealthChecks</c>, and a worker publishes them through an
-        /// <c>IHealthCheckPublisher</c>.
-        /// </summary>
-        /// <returns>The builder.</returns>
-        public TBuilder AddHealthCheck()
-        {
-            ArgumentNullException.ThrowIfNull(builder);
-            string name = builder.Name;
-            ZabbixComponentHealthChecks.Add(builder.Services, "zabbix-passive-agent-" + name, provider =>
-            {
-                ZabbixPassiveAgent agent = provider.GetRequiredKeyedService<ZabbixPassiveAgent>(name);
-                return new ZabbixListenerHealthCheck(agent.Name, "agent", () => agent.Listener);
-            });
-            return builder;
-        }
-
         /// <summary>Sets any of the agent's options, in order with the other verbs.</summary>
         /// <param name="configure">Sets the options.</param>
         /// <returns>The builder.</returns>

@@ -11,5 +11,5 @@ internal sealed record ZabbixActiveChecksRequest(
     [property: JsonPropertyName("host_metadata")] string? HostMetadata,
     [property: JsonPropertyName("version")] string Version,
     [property: JsonPropertyName("variant")] int Variant,
-    [property: JsonPropertyName("config_revision")] long ConfigRevision,
+    [property: JsonPropertyName("config_revision")] long ConfigurationRevision,
     [property: JsonPropertyName("session")] string Session);

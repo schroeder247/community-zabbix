@@ -21,7 +21,6 @@ destination, at start:
 
 ```csharp
 using Microsoft.EntityFrameworkCore;
-using Community.Zabbix.Storage.EntityFrameworkCore;
 
 string buffer = Environment.GetEnvironmentVariable("ZABBIX_BUFFER")!;          // the database's connection string
 ZabbixItemKey<long> memory = new("app.memory");
@@ -36,13 +35,14 @@ await agent.StartAsync();
 
 Values the server hasn't taken when the process stops stay in the table, and the next process sends them.
 
+- `UseEntityFrameworkStore` is in the `Community.Zabbix` namespace, beside the other verbs, so it needs no `using` of its own.
 - The store's policy carries the agent's `MaxItems` and `FullMode`.
 - The store's name is the agent's name. With several destinations, it's the agent's name and the destination's nodes, so each
   destination gets its own table. Give two agents that share a database names of their own.
-- `UseStore` chooses any other store, built from the agent's policy and the destination's services:
-  `UseStore((policy, services) => new MyStore(policy, services))`. A store that needs the agent's container takes it first:
-  `UseStore((provider, policy, services) => …)`. Each destination must get a store of its own: a factory that returns one store
-  for two destinations is refused at start.
+- `UseStore` chooses any other store, built from what its constructor takes, the destination's policy and the agent's logging,
+  clock and meters: `UseStore((policy, loggers, time, meters) => new MyStore(policy, loggers, time, meters))`. A store that needs
+  the agent's container takes it first: `UseStore((provider, policy, loggers, time, meters) => …)`. Each destination must get a
+  store of its own: a factory that returns one store for two destinations is refused at start.
 - `UseMemoryStore()` chooses the in-memory store, the default. A later `Use…Store` replaces an earlier one.
 - A [proxy's](proxies.md#keep-values-through-an-outage) builder has the same verbs, and builds one store for its history, named
   after the proxy. Its policy also carries the proxy's offline buffer and admission rule.
@@ -143,16 +143,17 @@ the store's name and the reason: `refused`, `discarded`, `expired`, `drop_oldest
 ```csharp
 using Community.Zabbix.Storage;
 
-var store = new ZabbixMemoryStore<ZabbixValue>(services: new ZabbixStoreServices { Name = "edge-01" });
+var store = new ZabbixMemoryStore<ZabbixValue>(new ZabbixStorePolicy<ZabbixValue> { Name = "edge-01" });
 ```
 
-`new ZabbixMemoryStore<T>(policy, services)` is a channel with the policy as its options. Nothing survives the process: `Acknowledge`
-only counts, and what the store holds goes with its disposal. Its cap counts records not yet leased, so a leased batch that isn't yet
+`new ZabbixMemoryStore<T>(policy)` is a channel with the policy as its options. Nothing survives the process: `Acknowledge` only
+counts, and what the store holds goes with its disposal. Its cap counts records not yet leased, so a leased batch that isn't yet
 acknowledged is held on top of `MaxItems`. A durable store counts it.
 
-A store built outside an agent takes its services as a `ZabbixStoreServices`: its `Name` (the tag on its telemetry, and a durable
-store's table or file), a `LoggerFactory`, the host's `Meters`, and the clock (`Time`), each with a default.
-`ZabbixStoreServices.Default` is named `default`, logs nothing, and runs on the system clock.
+Every store takes `(policy, loggers, time, meters)`, as the agents do: the policy, and with it the store's `Name` (the tag on its
+telemetry, and a durable store's table or file); an `ILoggerFactory`; the clock a record's age runs on; and the host's
+`IMeterFactory`. Each may be `null`: a store with none is named `default`, logs nothing, runs on the system clock, and counts on a
+meter of its own.
 
 ## Rely on a durable store
 
@@ -171,7 +172,8 @@ until it's acknowledged, so:
   leased record that wasn't acknowledged stays for the next process.
 
 For a backend of your own, subclass `ZabbixPersistentStore<T>` and supply `OpenAsync`, `AppendAsync`, `LoadAfterAsync`, and
-`RemoveAsync`, and `DisposeStoreAsync` if it holds a connection or a file. `AppendAsync` must commit all or nothing, and every
+`RemoveAsync`. A backend that holds a connection or a file overrides `DisposeAsyncCore`, calls the base first, which commits what
+was written through the backend, and then releases it. `AppendAsync` must commit all or nothing, and every
 sequence it returns must exceed every sequence the backend ever gave.
 
 ## Use the EF Core store
@@ -183,7 +185,7 @@ using Community.Zabbix.Storage.EntityFrameworkCore;
 
 await using var store = new ZabbixEntityFrameworkStore<ZabbixValue>(
     o => o.UseSqlite("Data Source=buffer.db"),
-    services: new ZabbixStoreServices { Name = "edge-01" });
+    new ZabbixStorePolicy<ZabbixValue> { Name = "edge-01" });
 Console.WriteLine(store.Table);
 ```
 
@@ -205,7 +207,6 @@ The constructor takes EF Core's own options builder, so the provider is your cho
 
 ```csharp
 using Microsoft.EntityFrameworkCore;
-using Community.Zabbix.Storage.EntityFrameworkCore;
 
 builder.Services.AddZabbixPushAgent("edge-01")
     .AddServer("zabbix.example")

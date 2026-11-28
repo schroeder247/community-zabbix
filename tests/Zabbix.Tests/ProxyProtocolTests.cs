@@ -59,7 +59,7 @@ public sealed class ProxyProtocolTests
     public async Task What_a_page_leaves_behind_is_more_and_its_age_since_stored_is_proxy_delay()
     {
         var time = new FakeTimeProvider(DateTimeOffset.UnixEpoch.AddDays(1));
-        await using var store = new ZabbixMemoryStore<ZabbixValue>(services: new ZabbixStoreServices { Time = time });
+        await using var store = new ZabbixMemoryStore<ZabbixValue>(policy: null, loggers: null, time, meters: null);
         store.TryWrite(new ZabbixValue("h", "k", "1", DateTimeOffset.UnixEpoch));
         store.TryWrite(new ZabbixValue("h", "k", "2", DateTimeOffset.UnixEpoch));
         time.Advance(TimeSpan.FromSeconds(42));

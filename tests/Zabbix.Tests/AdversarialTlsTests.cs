@@ -46,7 +46,7 @@ public sealed class AdversarialTlsTests : IDisposable
         configure(options);
         using ILoggerFactory? loggers = SingleLoggerFactory.Of(logger);
         var listener = new ZabbixListener(options, static (request, _) => ValueTask.FromResult(request.Payload), ListenerTests.Transport(), loggers, time, meters);
-        await listener.StartingAsync(TestContext.Current.CancellationToken);
+        await listener.OnStartingAsync(TestContext.Current.CancellationToken);
         await listener.StartAsync(TestContext.Current.CancellationToken);
         var bound = (IPEndPoint)listener.LocalEndPoint!;
         return (listener, new ZabbixServerNode(bound.Address.ToString(), bound.Port));
@@ -54,10 +54,10 @@ public sealed class AdversarialTlsTests : IDisposable
 
     private static async Task StopAsync(ZabbixListener listener)
     {
-        await listener.StoppingAsync(TestContext.Current.CancellationToken);
+        await listener.OnStoppingAsync(TestContext.Current.CancellationToken);
         using var patience = new CancellationTokenSource(Failsafe, TimeProvider.System);
-        await listener.StopAsync(patience.Token);
-        await listener.StoppedAsync(TestContext.Current.CancellationToken);
+        await listener.OnStopAsync(patience.Token);
+        await listener.OnStoppedAsync(TestContext.Current.CancellationToken);
         await listener.DisposeAsync();
     }
 

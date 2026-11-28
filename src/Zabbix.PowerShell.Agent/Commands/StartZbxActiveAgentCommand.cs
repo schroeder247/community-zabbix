@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Management.Automation;
 using Community.Zabbix.Hosting;
 using Community.Zabbix.PowerShell.Diagnostics;
+using Microsoft.Extensions.Configuration;
 
 namespace Community.Zabbix.PowerShell.Commands;
 
@@ -68,7 +69,7 @@ public sealed class StartZbxActiveAgentCommand : ZabbixAgentSessionCommand
     {
         if (NameInUse<ZabbixAgentSession>()) return;
         if (!ShouldProcess(Name, "Start active agent")) return;
-        if (!TryPluginOptions(out ZabbixPluginOptions? plugins)) return;
+        if (!TryPluginOptions(out ZabbixPluginOptions? plugins, out IConfiguration? pluginSettings)) return;
 
         ZabbixTlsOptions? tls;
         try
@@ -92,9 +93,9 @@ public sealed class StartZbxActiveAgentCommand : ZabbixAgentSessionCommand
             options.RefreshInterval = RefreshInterval;
             options.HeartbeatInterval = HeartbeatInterval;
             options.Connection.Tls = tls;
-            ApplyKeys(options.KeyRules, bundled => options.BundledItems = bundled);
+            ApplyKeys(options.KeyRules, bundled => options.IncludeBundledItems = bundled);
         }
-        if (TryRun(cancellationToken => ZabbixAgentSession.StartActiveAsync(Name, Configure, plugins, time, cancellationToken), out ZabbixAgentSession? session, Name)
+        if (TryRun(cancellationToken => ZabbixAgentSession.StartActiveAsync(Name, Configure, plugins, pluginSettings, time, cancellationToken), out ZabbixAgentSession? session, Name)
             && !ZabbixContext.Sessions.TryAdd(session!))
         {
             TryRun(async cancellationToken => { await session!.DisposeAsync().ConfigureAwait(false); return true; }, out _, Name);

@@ -13,7 +13,12 @@ namespace Community.Zabbix.Tests;
 /// </summary>
 public sealed partial class DesignConformanceTests
 {
-    private static readonly HashSet<string> OverloadedLibraries = new(StringComparer.Ordinal) { "Community.Zabbix.Abstractions", "Community.Zabbix.Api", "Community.Zabbix.Sdk", "Community.Zabbix.Wire" };
+    // Zabbix.Agent joins when the bundled items' classes take overloads (docs/design/decisions.md, "Documented divergences").
+    private static readonly HashSet<string> OverloadedLibraries = new(StringComparer.Ordinal)
+    {
+        "Community.Zabbix.Abstractions", "Community.Zabbix.Api", "Community.Zabbix.Sdk", "Community.Zabbix.Wire", "Community.Zabbix.Proxy",
+        "Community.Zabbix.Agent.Storage.EntityFrameworkCore", "Community.Zabbix.Agent.Plugins",
+    };
 
     [Fact]
     public void No_public_constructor_of_a_client_library_takes_a_default_argument()

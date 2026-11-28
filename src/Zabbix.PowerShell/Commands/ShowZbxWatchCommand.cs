@@ -56,6 +56,6 @@ public sealed class ShowZbxWatchCommand : ZabbixCmdlet
             .Select(entry => new string?[] { entry.Key.HostName, entry.Key.Key.ToString(), entry.Value.Value, entry.Value.Time.ToString("O", CultureInfo.InvariantCulture) })
             .ToList();
         string table = ZabbixAnsiRendering.Table(["Host", "Key", "Value", "Clock"], rows);
-        return $"{watch.Name}  (succeeded={watch.SucceededPolls} failed={watch.FailedPolls} dropped={watch.Dropped})\n{table}";
+        return $"{watch.Name}  (succeeded={watch.SucceededPollCount} failed={watch.FailedPollCount} dropped={watch.DroppedCount})\n{table}";
     }
 }

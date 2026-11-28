@@ -1,6 +1,5 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 schroeder247. SPDX-License-Identifier: MPL-2.0
-using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace Community.Zabbix.Connector;
@@ -20,9 +19,13 @@ public sealed record ZabbixConnectorValue : ZabbixConnectorRecord
     [JsonPropertyName("type")]
     public ZabbixItemValueType Type { get; init; }
 
-    /// <summary>The value, in whatever JSON form the type takes.</summary>
+    /// <summary>
+    /// The value as history keeps it, the text the API's <c>history.get</c> answers: a number as the server wrote it, a
+    /// string as it is, and a JSON item's value as its JSON. <see cref="Type"/> says how to read it.
+    /// </summary>
     [JsonPropertyName("value")]
-    public JsonElement Value { get; init; }
+    [JsonConverter(typeof(ZabbixConnectorValueTextConverter))]
+    public string? Value { get; init; }
 
     /// <summary>The host.</summary>
     [JsonPropertyName("host")]
@@ -36,15 +39,20 @@ public sealed record ZabbixConnectorValue : ZabbixConnectorRecord
     [JsonPropertyName("item_tags")]
     public IReadOnlyList<ZabbixTag>? ItemTags { get; init; }
 
-    /// <summary>A log value's own timestamp (value type 2), in seconds; <see langword="null"/> for other types.</summary>
+    /// <summary>A log value's own time (value type 2), to the second, as the log line gave it; <see langword="null"/> for other types.</summary>
     [JsonPropertyName("timestamp")]
-    public long? Timestamp { get; init; }
+    [JsonConverter(typeof(ZabbixUnixTimeConverter))]
+    public DateTimeOffset? Timestamp { get; init; }
 
     /// <summary>A log value's source (value type 2).</summary>
     [JsonPropertyName("source")]
     public string? Source { get; init; }
 
-    /// <summary>A log value's severity (value type 2).</summary>
+    /// <summary>
+    /// A log value's severity (value type 2), as the API's history records carry it: for a Windows event log item, the
+    /// entry's level as Zabbix numbers it (<c>ITEM_LOGTYPE_*</c>: 1 information, 2 warning, 4 error, 7 failure audit,
+    /// 8 success audit, 9 critical, 10 verbose). It isn't a trigger's <see cref="ZabbixSeverity"/>.
+    /// </summary>
     [JsonPropertyName("severity")]
     public int? Severity { get; init; }
 
@@ -52,11 +60,11 @@ public sealed record ZabbixConnectorValue : ZabbixConnectorRecord
     [JsonPropertyName("eventid")]
     public long? LogEventId { get; init; }
 
-    /// <summary>Whether <paramref name="other"/> is the same value: its groups and tags in order, its JSON by content.</summary>
+    /// <summary>Whether <paramref name="other"/> is the same value: its groups and tags in order.</summary>
     /// <param name="other">The other value.</param>
     public bool Equals(ZabbixConnectorValue? other)
         => base.Equals(other) && ItemId == other.ItemId && string.Equals(Name, other.Name, StringComparison.Ordinal) && Type == other.Type
-            && ZabbixValueEquality.JsonEqual(Value, other.Value) && Equals(Host, other.Host)
+            && string.Equals(Value, other.Value, StringComparison.Ordinal) && Equals(Host, other.Host)
             && ZabbixValueEquality.ListEqual(Groups, other.Groups) && ZabbixValueEquality.ListEqual(ItemTags, other.ItemTags)
             && Timestamp == other.Timestamp && string.Equals(Source, other.Source, StringComparison.Ordinal) && Severity == other.Severity
             && LogEventId == other.LogEventId;
@@ -68,7 +76,7 @@ public sealed record ZabbixConnectorValue : ZabbixConnectorRecord
         hash.Add(base.GetHashCode());
         hash.Add(ItemId);
         hash.Add(Name, StringComparer.Ordinal);
-        ZabbixValueEquality.AddJson(ref hash, Value);
+        hash.Add(Value, StringComparer.Ordinal);
         ZabbixValueEquality.AddList(ref hash, Groups);
         ZabbixValueEquality.AddList(ref hash, ItemTags);
         return hash.ToHashCode();

@@ -89,10 +89,10 @@ internal sealed class ZabbixWatcher : IZabbixWatcher
     public IReadOnlyDictionary<(string HostName, ZabbixItemKey Key), ZabbixValue> Current => Volatile.Read(ref _current);
 
     /// <inheritdoc/>
-    public long SucceededPolls => Interlocked.Read(ref _succeeded);
+    public long SucceededPollCount => Interlocked.Read(ref _succeeded);
 
     /// <inheritdoc/>
-    public long FailedPolls => Interlocked.Read(ref _failed);
+    public long FailedPollCount => Interlocked.Read(ref _failed);
 
     /// <inheritdoc/>
     public long DroppedCount => Interlocked.Read(ref _dropped);

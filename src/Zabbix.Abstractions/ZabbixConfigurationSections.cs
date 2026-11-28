@@ -3,15 +3,16 @@
 namespace Community.Zabbix;
 
 /// <summary>
-/// Names the sections of the <c>Zabbix</c> configuration document: servers, push agents, active agents, passive agents and
-/// proxies, each a map from name to its options, so declaring a name twice continues configuring that row. A fluent chain
+/// Names the sections of the <c>Zabbix</c> configuration document: servers, wire clients, push agents, active agents,
+/// passive agents and proxies, each a map from name to its options, so declaring a name twice continues configuring that row. A fluent chain
 /// (<c>AddZabbixClient("prod")</c> and its verbs), a configuration file (JSON, or any other <c>IConfiguration</c> source) and a hashtable
 /// all bind to the same named options through the same verbs, so the forms cannot drift.
 /// </summary>
 /// <remarks>
 /// <para>
 /// Each package binds only the sections it builds, from the same <see cref="Section"/>: <c>Zabbix.Sdk</c>'s
-/// <c>AddZabbixClients</c> binds <see cref="Servers"/>; <c>Zabbix.Agent</c>'s <c>AddZabbixAgents</c> binds
+/// <c>AddZabbixClients</c> binds <see cref="Servers"/>; <c>Zabbix.Wire</c>'s <c>AddZabbixWireClients</c> binds
+/// <see cref="WireClients"/>; <c>Zabbix.Agent</c>'s <c>AddZabbixAgents</c> binds
 /// <see cref="PushAgents"/> and <see cref="ActiveAgents"/>; <c>Zabbix.Proxy</c>'s <c>AddZabbixProxies</c> binds
 /// <see cref="PushAgents"/>, each agent's <see cref="Trapper"/>, <see cref="PassiveAgents"/> and <see cref="Proxies"/>. A
 /// document written for the wider graph still binds through a narrower root, leaving the other sections unregistered,
@@ -30,6 +31,7 @@ namespace Community.Zabbix;
 ///     "Servers": {
 ///       "prod": { "Endpoint": "https://zbx.example/api_jsonrpc.php", "ApiToken": "...", "Resilience": { "Retry": { "MaxRetryAttempts": 5 } } }
 ///     },
+///     "WireClients": { "trapper": { "Server": "zbx-server-01;zbx-server-02", "Connection": { "Timeout": "00:00:05" } } },
 ///     "PushAgents": {
 ///       "edge-01": {
 ///         "ServerActive": "zbx-server-01;zbx-server-02:10052",
@@ -45,7 +47,8 @@ namespace Community.Zabbix;
 ///   }
 /// }
 /// </code>
-/// <c>Servers</c> is bound by <c>Zabbix.Sdk</c>'s <c>AddZabbixClients</c>; <c>PushAgents</c> by <c>Zabbix.Agent</c>'s
+/// <c>Servers</c> is bound by <c>Zabbix.Sdk</c>'s <c>AddZabbixClients</c>; <c>WireClients</c> by <c>Zabbix.Wire</c>'s
+/// <c>AddZabbixWireClients</c>; <c>PushAgents</c> by <c>Zabbix.Agent</c>'s
 /// <c>AddZabbixAgents</c> and <c>Zabbix.Proxy</c>'s <c>AddZabbixProxies</c>; <c>ActiveAgents</c> by
 /// <c>AddZabbixAgents</c> only; <c>PassiveAgents</c>, <c>Proxies</c> and an agent's <c>Trapper</c> by
 /// <c>Zabbix.Proxy</c>'s <c>AddZabbixProxies</c> only. In <c>ServerActive</c>, <c>;</c> separates the HA nodes of
@@ -58,6 +61,9 @@ public static class ZabbixConfigurationSections
 
     /// <summary>The key of the servers map; bound by <c>Zabbix.Sdk</c>'s <c>AddZabbixClients</c>.</summary>
     public const string Servers = "Servers";
+
+    /// <summary>The key of the wire clients map; bound by <c>Zabbix.Wire</c>'s <c>AddZabbixWireClients</c>.</summary>
+    public const string WireClients = "WireClients";
 
     /// <summary>The key of the push agents map; bound by <c>Zabbix.Agent</c>'s <c>AddZabbixAgents</c> and <c>Zabbix.Proxy</c>'s <c>AddZabbixProxies</c>.</summary>
     public const string PushAgents = "PushAgents";
@@ -78,5 +84,5 @@ public static class ZabbixConfigurationSections
     /// The keys of every map, by which each root tells the document from the host's whole configuration passed in its
     /// place: a configuration that holds none of them but a <see cref="Section"/> is read from that section.
     /// </summary>
-    internal static IReadOnlyList<string> Maps { get; } = [Servers, PushAgents, ActiveAgents, PassiveAgents, Proxies];
+    internal static IReadOnlyList<string> Maps { get; } = [Servers, WireClients, PushAgents, ActiveAgents, PassiveAgents, Proxies];
 }

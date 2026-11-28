@@ -69,10 +69,10 @@ public sealed class AdversarialStoreEfTests
 
         public ZabbixEntityFrameworkStore<T> Store<T>(string name, ZabbixStorePolicy<T>? policy = null) where T : class
         {
-            var services = new ZabbixStoreServices { Name = name };
+            ZabbixStorePolicy<T> named = (policy ?? new ZabbixStorePolicy<T>()) with { Name = name };
             ZabbixEntityFrameworkStore<T> store = Provider == "sqlite"
-                ? new ZabbixEntityFrameworkStore<T>(options => options.UseSqlite(Connection), policy, services)
-                : new ZabbixEntityFrameworkStore<T>(options => options.UseNpgsql(Connection), policy, services);
+                ? new ZabbixEntityFrameworkStore<T>(options => options.UseSqlite(Connection), named)
+                : new ZabbixEntityFrameworkStore<T>(options => options.UseNpgsql(Connection), named);
             if (!_tables.Contains(store.Table)) _tables.Add(store.Table);
             return store;
         }
@@ -211,7 +211,7 @@ public sealed class AdversarialStoreEfTests
         await using Database database = await Database.OpenAsync(provider);
         string name = UniqueName();
         await using (ZabbixEntityFrameworkStore<Zabbix.Proxy.ZabbixProxyAvailabilityItem> other = database.Store<Zabbix.Proxy.ZabbixProxyAvailabilityItem>(name))
-            await other.WriteAsync(new Zabbix.Proxy.ZabbixProxyAvailabilityItem(7, 1), TestContext.Current.CancellationToken);   // an older schema, or another record, holds the table
+            await other.WriteAsync(new Zabbix.Proxy.ZabbixProxyAvailabilityItem(7, ZabbixAvailability.True), TestContext.Current.CancellationToken);   // an older schema, or another record, holds the table
         await using ZabbixEntityFrameworkStore<ZabbixValue> store = database.Store<ZabbixValue>(name);
 
         InvalidOperationException failure = await Assert.ThrowsAsync<InvalidOperationException>(() => store.WriteAsync(Value(1), TestContext.Current.CancellationToken).AsTask());
@@ -337,7 +337,7 @@ public sealed class AdversarialStoreEfTests
         await using Database database = await Database.OpenAsync("sqlite");
         var failing = new FailDeletes();
         string name = UniqueName();
-        await using (var store = new ZabbixEntityFrameworkStore<ZabbixValue>(options => options.UseSqlite(database.Connection).AddInterceptors(failing), services: new ZabbixStoreServices { Name = name }))
+        await using (var store = new ZabbixEntityFrameworkStore<ZabbixValue>(options => options.UseSqlite(database.Connection).AddInterceptors(failing), new ZabbixStorePolicy<ZabbixValue> { Name = name }))
         {
             for (int i = 1; i <= 3; i++) await store.WriteAsync(Value(i), TestContext.Current.CancellationToken);
             List<ZabbixStoreEntry<ZabbixValue>> page = LeaseAll(store);

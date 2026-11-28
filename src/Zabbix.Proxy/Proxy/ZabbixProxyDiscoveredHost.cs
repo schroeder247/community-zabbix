@@ -9,26 +9,58 @@ namespace Community.Zabbix.Proxy;
 /// discovery store as the rows the server reads (<see cref="ToRows"/>; the verb is
 /// <see cref="ZabbixProxyDiscovery.WriteAsync(ChannelWriter{ZabbixProxyDiscoveryItem}, ZabbixProxyDiscoveredHost, CancellationToken)"/>).
 /// </summary>
-/// <param name="NetworkDiscoveryRuleId">The discovery rule (<c>druleid</c>); not 0.</param>
-/// <param name="Ip">The address.</param>
-/// <param name="Clock">When the checks ran; the rows carry it in whole seconds.</param>
-/// <param name="Services">The services found; empty when none answered, which makes the host down.</param>
-/// <param name="Dns">The address's name, when the rule resolved one.</param>
-public sealed record ZabbixProxyDiscoveredHost(ulong NetworkDiscoveryRuleId, string Ip, DateTimeOffset Clock, IReadOnlyList<ZabbixProxyDiscoveredService> Services, string? Dns = null)
+public sealed record ZabbixProxyDiscoveredHost
 {
-    /// <summary>The discovery rule; positive.</summary>
-    public ulong NetworkDiscoveryRuleId { get; init; } = NetworkDiscoveryRuleId != 0 ? NetworkDiscoveryRuleId : throw new ArgumentOutOfRangeException(nameof(NetworkDiscoveryRuleId), NetworkDiscoveryRuleId, "A discovery rule id is not 0.");
+    /// <summary>Initializes a host whose address the rule did not resolve to a name.</summary>
+    /// <param name="networkDiscoveryRuleId">The discovery rule (<c>druleid</c>); not 0.</param>
+    /// <param name="ip">The address.</param>
+    /// <param name="clock">When the checks ran; the rows carry it in whole seconds.</param>
+    /// <param name="services">The services found; empty when none answered, which makes the host down.</param>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="networkDiscoveryRuleId"/> is 0.</exception>
+    /// <exception cref="ArgumentException"><paramref name="ip"/> is empty.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="services"/> is <see langword="null"/>.</exception>
+    public ZabbixProxyDiscoveredHost(ulong networkDiscoveryRuleId, string ip, DateTimeOffset clock, IReadOnlyList<ZabbixProxyDiscoveredService> services)
+        : this(networkDiscoveryRuleId, ip, clock, services, dns: null)
+    {
+    }
 
-    /// <summary>The address.</summary>
-    public string Ip { get; init; } = string.IsNullOrWhiteSpace(Ip) ? throw new ArgumentException("A discovered host has an address.", nameof(Ip)) : Ip;
+    /// <summary>Initializes a host with its address's name.</summary>
+    /// <param name="networkDiscoveryRuleId">The discovery rule (<c>druleid</c>); not 0.</param>
+    /// <param name="ip">The address.</param>
+    /// <param name="clock">When the checks ran; the rows carry it in whole seconds.</param>
+    /// <param name="services">The services found; empty when none answered, which makes the host down.</param>
+    /// <param name="dns">The address's name, when the rule resolved one.</param>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="networkDiscoveryRuleId"/> is 0.</exception>
+    /// <exception cref="ArgumentException"><paramref name="ip"/> is empty.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="services"/> is <see langword="null"/>.</exception>
+    public ZabbixProxyDiscoveredHost(ulong networkDiscoveryRuleId, string ip, DateTimeOffset clock, IReadOnlyList<ZabbixProxyDiscoveredService> services, string? dns)
+    {
+        NetworkDiscoveryRuleId = networkDiscoveryRuleId != 0 ? networkDiscoveryRuleId : throw new ArgumentOutOfRangeException(nameof(networkDiscoveryRuleId), networkDiscoveryRuleId, "A discovery rule id is not 0.");
+        IP = string.IsNullOrWhiteSpace(ip) ? throw new ArgumentException("A discovered host has an address.", nameof(ip)) : ip;
+        Clock = clock;
+        Services = services ?? throw new ArgumentNullException(nameof(services));
+        Dns = dns;
+    }
 
-    /// <summary>The services found.</summary>
-    public IReadOnlyList<ZabbixProxyDiscoveredService> Services { get; init; } = Services ?? throw new ArgumentNullException(nameof(Services));
+    /// <summary>Gets the discovery rule; positive.</summary>
+    public ulong NetworkDiscoveryRuleId { get; init; }
+
+    /// <summary>Gets the address.</summary>
+    public string IP { get; init; }
+
+    /// <summary>Gets when the checks ran; the rows carry it in whole seconds.</summary>
+    public DateTimeOffset Clock { get; init; }
+
+    /// <summary>Gets the services found; empty when none answered.</summary>
+    public IReadOnlyList<ZabbixProxyDiscoveredService> Services { get; init; }
+
+    /// <summary>Gets the address's name, when the rule resolved one.</summary>
+    public string? Dns { get; init; }
 
     /// <summary>Whether <paramref name="other"/> is the same host, its services element by element in order.</summary>
     /// <param name="other">The other host.</param>
     public bool Equals(ZabbixProxyDiscoveredHost? other)
-        => other is not null && NetworkDiscoveryRuleId == other.NetworkDiscoveryRuleId && string.Equals(Ip, other.Ip, StringComparison.Ordinal) && Clock == other.Clock
+        => other is not null && NetworkDiscoveryRuleId == other.NetworkDiscoveryRuleId && string.Equals(IP, other.IP, StringComparison.Ordinal) && Clock == other.Clock
             && ZabbixValueEquality.ListEqual(Services, other.Services) && string.Equals(Dns, other.Dns, StringComparison.Ordinal);
 
     /// <inheritdoc/>
@@ -36,7 +68,7 @@ public sealed record ZabbixProxyDiscoveredHost(ulong NetworkDiscoveryRuleId, str
     {
         var hash = new HashCode();
         hash.Add(NetworkDiscoveryRuleId);
-        hash.Add(Ip, StringComparer.Ordinal);
+        hash.Add(IP, StringComparer.Ordinal);
         hash.Add(Clock);
         ZabbixValueEquality.AddList(ref hash, Services);
         return hash.ToHashCode();
@@ -61,9 +93,9 @@ public sealed record ZabbixProxyDiscoveredHost(ulong NetworkDiscoveryRuleId, str
         {
             ZabbixProxyDiscoveredService service = Services[i];
             anyUp |= service.IsUp;
-            rows[i] = new ZabbixProxyDiscoveryItem(clock, NetworkDiscoveryRuleId, service.NetworkDiscoveryCheckId, Ip, dns, service.Port, service.Value ?? string.Empty, service.IsUp ? Up : Down);
+            rows[i] = new ZabbixProxyDiscoveryItem(clock, NetworkDiscoveryRuleId, service.NetworkDiscoveryCheckId, IP, dns, service.Port, service.Value ?? string.Empty, service.IsUp ? Up : Down);
         }
-        rows[^1] = new ZabbixProxyDiscoveryItem(clock, NetworkDiscoveryRuleId, NetworkDiscoveryCheckId: 0UL, Ip, dns, Port: 0, Value: string.Empty, anyUp ? Up : Down);
+        rows[^1] = new ZabbixProxyDiscoveryItem(clock, NetworkDiscoveryRuleId, networkDiscoveryCheckId: 0UL, IP, dns, port: 0, value: string.Empty, anyUp ? Up : Down);
         return rows;
     }
 }

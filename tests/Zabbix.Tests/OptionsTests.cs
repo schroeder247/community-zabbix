@@ -119,7 +119,7 @@ public sealed class OptionsTests
             ["MaxConcurrentConnections"] = "500",
         }).Build();
         var services = new ServiceCollection();
-        services.AddZabbixPushAgent("edge").AddServer("zbx1").AddTrapper(section);
+        services.AddZabbixPushAgent("edge").AddServer("zbx1").WithTrapper(section);
         using ServiceProvider provider = services.BuildValidated();
 
         ZabbixListenerOptions options = provider.GetRequiredService<IOptionsMonitor<ZabbixListenerOptions>>().Get("edge");
@@ -137,7 +137,7 @@ public sealed class OptionsTests
             ["AllowedPeers:0"] = "10.0.0.0/8",
         }).Build();
         var services = new ServiceCollection();
-        services.AddZabbixPushAgent("edge").AddTrapper(section);
+        services.AddZabbixPushAgent("edge").WithTrapper(section);
         using ServiceProvider provider = services.BuildValidated();
 
         Assert.Equal(ZabbixServerNode.DefaultPort, provider.GetRequiredService<IOptionsMonitor<ZabbixListenerOptions>>().Get("edge").Port);
@@ -179,7 +179,7 @@ public sealed class OptionsTests
             ["Trapper:AllowedPeers:0"] = "10.0.0.0/8",
         }).Build();
         var services = new ServiceCollection();
-        services.AddZabbixActiveProxy("p").Bind(row).AddTrapper(0);
+        services.AddZabbixActiveProxy("p").Bind(row).WithTrapper(0);
         using ServiceProvider provider = services.BuildValidated();
 
         Assert.Equal("zbx1", provider.GetRequiredKeyedService<ZabbixActiveProxy>("p").Options.Server);

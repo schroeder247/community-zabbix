@@ -56,7 +56,7 @@ Start-ZbxActiveAgent -Name 'web-agent' -Hostname 'web-01' -Server 'zabbix.exampl
 try {
     Start-Sleep -Seconds 6
     $status = (Get-ZbxActiveAgentStatus -Name 'web-agent').AgentStatus
-    'Delivered {0} value(s), {1} rejected' -f $status.Delivered, $status.Rejected
+    'Delivered {0} value(s), {1} rejected' -f $status.DeliveredCount, $status.RejectedCount
 }
 finally {
     Stop-ZbxActiveAgent -Name 'web-agent'

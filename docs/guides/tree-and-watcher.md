@@ -120,7 +120,7 @@ try
 }
 catch (OperationCanceledException) when (stop.IsCancellationRequested)
 {
-    Console.WriteLine($"{watcher.SucceededPolls} polls, {watcher.FailedPolls} failed, {watcher.DroppedCount} dropped");
+    Console.WriteLine($"{watcher.SucceededPollCount} polls, {watcher.FailedPollCount} failed, {watcher.DroppedCount} dropped");
 }
 ```
 
@@ -146,7 +146,7 @@ What to expect:
   arrive from then on.
 - A slow reader loses counted values (`DroppedCount`, logged as event 5009). It never delays the poll.
 - `Current` holds the latest value of every item seen so far, by host and key.
-- A failed tick never ends the watch. It's logged (event 5003), counted in `FailedPolls`, and skipped, and the next tick tries again.
+- A failed tick never ends the watch. It's logged (event 5003), counted in `FailedPollCount`, and skipped, and the next tick tries again.
   A group that doesn't exist yet is such a failure.
 - A value that reaches the server's history later than `AllowedLateness` after the watcher read a newer value, such as a proxy
   delivering a backlog, isn't seen by the watcher. `GetHistoryAsync` over that window reads it.

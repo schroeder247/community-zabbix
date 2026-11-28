@@ -20,10 +20,10 @@ public interface IZabbixWatcher : IAsyncEnumerable<ZabbixValue>, IAsyncDisposabl
     IReadOnlyDictionary<(string HostName, ZabbixItemKey Key), ZabbixValue> Current { get; }
 
     /// <summary>How many ticks read what they had to read.</summary>
-    long SucceededPolls { get; }
+    long SucceededPollCount { get; }
 
     /// <summary>How many ticks failed (each logged and skipped; the cadence kept).</summary>
-    long FailedPolls { get; }
+    long FailedPollCount { get; }
 
     /// <summary>How many values readers have lost to their buffers' bounds, in total.</summary>
     long DroppedCount { get; }

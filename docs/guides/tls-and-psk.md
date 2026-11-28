@@ -153,7 +153,7 @@ Settings that don't validate, including a malformed key, fail before any connect
 | An agent's, a proxy's, or a listener's builder | `InvalidOperationException` from `Build()`, saying what to set |
 | An agent or a proxy you construct | `InvalidOperationException` from `StartAsync`, saying what to set |
 | `ZabbixWireLink` | `ArgumentException` from the constructor |
-| `ZabbixListener` you construct | `OptionsValidationException` from `StartingAsync` |
+| `ZabbixListener` you construct | `OptionsValidationException` from `StartAsync` |
 | Any of them in a host | The host doesn't start |
 
 A file that can't be used fails when it's read:
@@ -182,7 +182,7 @@ check that goes degraded, then unhealthy.
 ```csharp
 await using ZabbixPushAgent relay = ZabbixPushAgent.CreateBuilder("relay")
     .AddServer("zbx-server-01")
-    .AddTrapper(10051, options =>
+    .WithTrapper(10051, options =>
     {
         options.AllowedPeers.Add("10.0.0.0/8");
         options.TlsAccept = ZabbixTlsAcceptModes.Psk;
@@ -218,9 +218,21 @@ await using ZabbixPassiveAgent probe = ZabbixPassiveAgent.CreateBuilder("probe-0
 await probe.StartAsync();
 ```
 
-For a passive agent, the server's side is the host's "Connections to host" (`tls_connect`). A listener you build takes its
-certificate with `WithCertificate(certificateFile, keyFile, caFile)` on `ZabbixListener.CreateBuilder()`, which then takes certificate
-connections only, unless it took more kinds already.
+For a passive agent, the server's side is the host's "Connections to host" (`tls_connect`). A passive agent's builder and a listener's
+take the connection verbs too, as a passive proxy's does: `WithCertificate(certificateFile, keyFile, caFile)`, or an
+`X509Certificate2` with its trusted roots, is the certificate the listener presents, and `WithPsk(identity, key)` its key. A
+listener that took only unencrypted connections then takes certificate or pre-shared-key connections only, unless it took more
+kinds already.
+
+```csharp
+using System.Net;
+
+await using ZabbixPassiveAgent probe = ZabbixPassiveAgent.CreateBuilder("probe-01")
+    .AllowPeer(IPAddress.Parse("192.0.2.10"))
+    .WithCertificate("/etc/zabbix/probe-01.crt", "/etc/zabbix/probe-01.key", "/etc/zabbix/ca.crt")
+    .WithPeerCertificateSubject("CN=zabbix-server,O=Example")
+    .Build();
+```
 
 - Each accepted kind needs its credentials. `Certificate` needs the CA, certificate, and key files. `Psk` needs an identity and key in
   `Tls` or in `AllowedPsks`, and every key in the table must be valid.
@@ -233,7 +245,7 @@ connections only, unless it took more kinds already.
 ## In an application with a host
 
 The builders `AddZabbixWireClient("prod")`, `AddZabbixPushAgent("edge-01")`, `AddZabbixActiveAgent("web-01")`, and the proxies'
-registrations return have the same connection verbs, `WithPsk` and the rest. For a listener, use `AddTrapper` on
+registrations return have the same connection verbs, `WithPsk` and the rest. For a listener, use `WithTrapper` on
 `AddZabbixPushAgent("relay")`, `AllowPsk` or `Configure` on `AddZabbixPassiveAgent("probe-01")`, and `WithPsk` and `AllowPsk` on a
 proxy's builder.
 

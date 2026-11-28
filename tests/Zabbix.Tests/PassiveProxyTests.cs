@@ -53,7 +53,7 @@ public sealed class PassiveProxyTests
         var services = new ServiceCollection();
         services.AddLogging(logging => logging.AddFakeLogging().SetMinimumLevel(LogLevel.Debug));
         IZabbixPassiveProxyBuilder proxy = services.AddZabbixPassiveProxy("proxy-02")
-            .AddTrapper(0, o => o.Address = "127.0.0.1")
+            .WithTrapper(0, o => o.Address = "127.0.0.1")
             .AllowPeer(IPAddress.Loopback)
             .WithVersion("7.4.0")
             .Configure(o => o.PageSize = 2);
@@ -130,8 +130,8 @@ public sealed class PassiveProxyTests
         Assert.Equal("7.4.0", state.GetProperty("version").GetString());
         Assert.Equal(proxy.Proxy.Session, state.GetProperty("session").GetString());
         Assert.Equal("success", ack.GetProperty("response").GetString());
-        Assert.Equal(9, proxy.Proxy.Config.ConfigRevision);
-        Assert.Single(proxy.Proxy.Config.Items);                                              // the request itself was never taken as the config
+        Assert.Equal(9, proxy.Proxy.Configuration.ConfigurationRevision);
+        Assert.Single(proxy.Proxy.Configuration.Items);                                              // the request itself was never taken as the config
     }
 
     [Fact]
@@ -170,7 +170,7 @@ public sealed class PassiveProxyTests
         await using Running proxy = await StartAsync();
         await ConfigureAsync(proxy);
         const string Unreadable = """{"response":"failed","info":"cannot find pair with name \"ip\""}""";
-        proxy.Proxy.DiscoveryStore!.TryWrite(new ZabbixProxyDiscoveryItem(DateTimeOffset.FromUnixTimeSeconds(1_700_000_000), NetworkDiscoveryRuleId: 5, NetworkDiscoveryCheckId: 6, Ip: null!, Dns: null, Port: 22, Value: "ssh", Status: 0));
+        proxy.Proxy.DiscoveryStore!.TryWrite(new ZabbixProxyDiscoveryItem(DateTimeOffset.FromUnixTimeSeconds(1_700_000_000), networkDiscoveryRuleId: 5, networkDiscoveryCheckId: 6, ip: null!, dns: null, port: 22, value: "ssh", status: 0));
         using ZabbixSender sender2 = new ZabbixSender([proxy.Node]);
         await sender2.SendAsync([new ZabbixValue("web-01", "cpu", "1", DateTimeOffset.UnixEpoch)], TestContext.Current.CancellationToken);
 
@@ -217,9 +217,9 @@ public sealed class PassiveProxyTests
     {
         await using Running proxy = await StartAsync(builder => builder
             .AddProvider((_, _) => ValueTask.FromResult<ZabbixProxyDataPage?>(
-                new ZabbixProxyDataPage(History: [new ZabbixProxyHistoryItem(1, 100, new ZabbixClock(1_700_000_000, 0), "first")])))
+                new ZabbixProxyDataPage { History = [new ZabbixProxyHistoryItem(1, 100, new ZabbixClock(1_700_000_000, 0), "first")] }))
             .AddProvider((_, _) => ValueTask.FromResult<ZabbixProxyDataPage?>(
-                new ZabbixProxyDataPage(History: [new ZabbixProxyHistoryItem(2, 100, new ZabbixClock(1_700_000_000, 0), "second")]))));
+                new ZabbixProxyDataPage { History = [new ZabbixProxyHistoryItem(2, 100, new ZabbixClock(1_700_000_000, 0), "second")] })));
         await ConfigureAsync(proxy);
 
         JsonElement provided = await PullAsync(proxy, """{"response":"success"}""");
@@ -233,8 +233,8 @@ public sealed class PassiveProxyTests
     public async Task Discovery_and_availability_entries_written_to_their_stores_are_pulled_under_their_own_wire_keys()
     {
         await using Running proxy = await StartAsync();
-        proxy.Proxy.DiscoveryStore!.TryWrite(new ZabbixProxyDiscoveryItem(DateTimeOffset.FromUnixTimeSeconds(1_700_000_000), NetworkDiscoveryRuleId: 5, NetworkDiscoveryCheckId: 6, Ip: "10.0.0.1", Dns: null, Port: 22, Value: "ssh", Status: 0));
-        proxy.Proxy.AvailabilityStore!.TryWrite(new ZabbixProxyAvailabilityItem(InterfaceId: 7, Available: 1, Error: null));
+        proxy.Proxy.DiscoveryStore!.TryWrite(new ZabbixProxyDiscoveryItem(DateTimeOffset.FromUnixTimeSeconds(1_700_000_000), networkDiscoveryRuleId: 5, networkDiscoveryCheckId: 6, ip: "10.0.0.1", dns: null, port: 22, value: "ssh", status: 0));
+        proxy.Proxy.AvailabilityStore!.TryWrite(new ZabbixProxyAvailabilityItem(interfaceId: 7, available: ZabbixAvailability.True, error: null));
 
         JsonElement page = await PullAsync(proxy, """{"response":"success"}""");
 
@@ -269,7 +269,7 @@ public sealed class PassiveProxyTests
         await server.ReceiveAsync().ContinueWith(static _ => { }, TaskScheduler.Default);
 
         Assert.Equal("failed", ack.GetProperty("response").GetString());
-        Assert.Equal(0, proxy.Proxy.Config.ConfigRevision);
+        Assert.Equal(0, proxy.Proxy.Configuration.ConfigurationRevision);
         Assert.Contains(proxy.Logs.GetSnapshot(), record => record.Id.Id == 7031 && record.Level == LogLevel.Warning);
     }
 
@@ -338,7 +338,7 @@ public sealed class PassiveProxyTests
     public void A_passive_proxy_without_a_version_fails_at_start()
     {
         var services = new ServiceCollection();
-        services.AddZabbixPassiveProxy("proxy-02").AddTrapper(0).AllowPeer(IPAddress.Loopback);
+        services.AddZabbixPassiveProxy("proxy-02").WithTrapper(0).AllowPeer(IPAddress.Loopback);
         using ServiceProvider provider = services.BuildValidated();
 
         // The server never tells a passive proxy its version (proxy.c zbx_get_proxy_compatibility), so none is guessed.
@@ -375,24 +375,24 @@ public sealed class PassiveProxyTests
         Assert.Equal("""host "agent-02" not monitored""", answer.GetProperty("info").GetString());
     }
 
-    // ----- the extension points: OnConfig, providers, OnStats ---------------------------------------------------------------
+    // ----- the extension points: OnConfiguration, providers, OnStatistics ---------------------------------------------------------------
 
     [Fact]
     public void A_verdict_takes_the_configuration_unless_it_gives_a_reason()
     {
-        ZabbixProxyConfigVerdict refused = ZabbixProxyConfigVerdict.Refuse("This proxy takes at most 10,000 hosts.");
+        ZabbixProxyConfigurationVerdict refused = ZabbixProxyConfigurationVerdict.Refuse("This proxy takes at most 10,000 hosts.");
 
-        Assert.Equal((true, null), (default(ZabbixProxyConfigVerdict).IsAccepted, default(ZabbixProxyConfigVerdict).Reason));
-        Assert.Equal(ZabbixProxyConfigVerdict.Accepted, default);
+        Assert.Equal((true, null), (default(ZabbixProxyConfigurationVerdict).IsAccepted, default(ZabbixProxyConfigurationVerdict).Reason));
+        Assert.Equal(ZabbixProxyConfigurationVerdict.Accepted, default);
         Assert.Equal((false, "This proxy takes at most 10,000 hosts."), (refused.IsAccepted, refused.Reason));
-        Assert.NotEqual(ZabbixProxyConfigVerdict.Accepted, refused);
-        Assert.Throws<ArgumentException>(() => ZabbixProxyConfigVerdict.Refuse(" "));        // a refusal says why
+        Assert.NotEqual(ZabbixProxyConfigurationVerdict.Accepted, refused);
+        Assert.Throws<ArgumentException>(() => ZabbixProxyConfigurationVerdict.Refuse(" "));        // a refusal says why
     }
 
     [Fact]
     public async Task A_registered_config_handler_can_veto_a_pushed_configuration()
     {
-        await using Running proxy = await StartAsync(builder => builder.OnConfig((_, _, _) => ValueTask.FromResult(ZabbixProxyConfigVerdict.Refuse("not today"))));
+        await using Running proxy = await StartAsync(builder => builder.OnConfiguration((_, _, _) => ValueTask.FromResult(ZabbixProxyConfigurationVerdict.Refuse("not today"))));
         await using ServerSide server = await ServerSide.ConnectAsync(proxy.Node);
 
         await server.SendAsync("""{"request":"proxy config"}""");
@@ -402,24 +402,24 @@ public sealed class PassiveProxyTests
 
         Assert.Equal("failed", ack.GetProperty("response").GetString());
         Assert.Equal("not today", ack.GetProperty("info").GetString());
-        Assert.Equal(0, proxy.Proxy.Config.ConfigRevision);
+        Assert.Equal(0, proxy.Proxy.Configuration.ConfigurationRevision);
         Assert.Contains(proxy.Logs.GetSnapshot(), record => record.Id.Id == 7032 && record.Level == LogLevel.Warning);
     }
 
     [Fact]
     public async Task A_registered_config_handler_that_accepts_lets_the_configuration_through()
     {
-        await using Running proxy = await StartAsync(builder => builder.OnConfig((_, _, _) => ValueTask.FromResult(ZabbixProxyConfigVerdict.Accepted)));
+        await using Running proxy = await StartAsync(builder => builder.OnConfiguration((_, _, _) => ValueTask.FromResult(ZabbixProxyConfigurationVerdict.Accepted)));
         await ConfigureAsync(proxy);
 
-        Assert.Equal(9, proxy.Proxy.Config.ConfigRevision);
+        Assert.Equal(9, proxy.Proxy.Configuration.ConfigurationRevision);
     }
 
     [Fact]
     public async Task A_registered_data_provider_s_page_is_merged_into_the_pulled_page()
     {
         await using Running proxy = await StartAsync(builder => builder.AddProvider((_, _) => ValueTask.FromResult<ZabbixProxyDataPage?>(
-            new ZabbixProxyDataPage(History: [new ZabbixProxyHistoryItem(1, 100, new ZabbixClock(1_700_000_000, 0), "provided")]))));
+            new ZabbixProxyDataPage { History = [new ZabbixProxyHistoryItem(1, 100, new ZabbixClock(1_700_000_000, 0), "provided")] })));
 
         JsonElement page = await PullAsync(proxy, """{"response":"success"}""");
 
@@ -443,7 +443,7 @@ public sealed class PassiveProxyTests
     [Fact]
     public async Task Zabbix_stats_is_answered_by_the_registered_provider()
     {
-        await using Running proxy = await StartAsync(builder => builder.OnStats((_, _) => ValueTask.FromResult<IReadOnlyDictionary<string, JsonElement>?>(
+        await using Running proxy = await StartAsync(builder => builder.OnStatistics((_, _) => ValueTask.FromResult<IReadOnlyDictionary<string, JsonElement>?>(
             new Dictionary<string, JsonElement> { ["uptime"] = JsonSerializer.SerializeToElement(123) })));
         await using ServerSide server = await ServerSide.ConnectAsync(proxy.Node);
 
@@ -457,7 +457,7 @@ public sealed class PassiveProxyTests
     [Fact]
     public async Task A_stats_provider_that_throws_is_logged_and_the_reply_carries_no_data()
     {
-        await using Running proxy = await StartAsync(builder => builder.OnStats((_, _) => throw new InvalidOperationException("stats boom")));
+        await using Running proxy = await StartAsync(builder => builder.OnStatistics((_, _) => throw new InvalidOperationException("stats boom")));
         await using ServerSide server = await ServerSide.ConnectAsync(proxy.Node);
 
         await server.SendAsync("""{"request":"zabbix.stats"}""");
@@ -475,7 +475,7 @@ public sealed class PassiveProxyTests
         await using Running proxy = await StartAsync(builder => builder.OnTask((task, _) =>
         {
             seen.TrySetResult(task);
-            return ValueTask.FromResult(new ZabbixProxyTaskResult(ZabbixProxyTaskType.RemoteCommandResult, task.Clock, task.Ttl, Status: 0, "done", task.ParentTaskId ?? 0UL));
+            return ValueTask.FromResult(new ZabbixProxyTaskResult(ZabbixProxyTaskType.RemoteCommandResult, task.Clock, task.Ttl, status: 0, "done", task.ParentTaskId ?? 0UL));
         }));
 
         await PullAsync(proxy, """{"response":"success","tasks":[{"type":2,"clock":9,"ttl":0,"command_type":0,"command":"ls","execute_on":1,"parent_taskid":3}]}""");
@@ -522,7 +522,7 @@ public sealed class PassiveProxyTests
     public async Task Task_results_travel_with_proxy_tasks_and_leave_their_store_only_on_the_acknowledgement()
     {
         await using Running proxy = await StartAsync();
-        proxy.Proxy.TasksStore!.TryWrite(new ZabbixProxyTaskResult(ZabbixProxyTaskType.RemoteCommandResult, DateTimeOffset.FromUnixTimeSeconds(9), 0, Status: 0, "done", 3));
+        proxy.Proxy.TasksStore!.TryWrite(new ZabbixProxyTaskResult(ZabbixProxyTaskType.RemoteCommandResult, DateTimeOffset.FromUnixTimeSeconds(9), TimeSpan.Zero, status: 0, "done", 3));
 
         JsonElement unacknowledged = await TasksAsync(proxy, ack: null);                    // the server went away before its ack
         JsonElement again = await TasksAsync(proxy, """{"response":"success"}""");
@@ -540,7 +540,7 @@ public sealed class PassiveProxyTests
         await using Running proxy = await StartAsync(builder => builder.OnTask((task, _) =>
         {
             seen.TrySetResult(task);
-            return ValueTask.FromResult(new ZabbixProxyTaskResult(ZabbixProxyTaskType.RemoteCommandResult, task.Clock, task.Ttl, Status: 0, "ran", task.ParentTaskId ?? 0UL));
+            return ValueTask.FromResult(new ZabbixProxyTaskResult(ZabbixProxyTaskType.RemoteCommandResult, task.Clock, task.Ttl, status: 0, "ran", task.ParentTaskId ?? 0UL));
         }));
 
         await TasksAsync(proxy, """{"response":"success","tasks":[{"type":2,"clock":9,"ttl":0,"command_type":0,"command":"uptime","execute_on":1,"parent_taskid":4}]}""");

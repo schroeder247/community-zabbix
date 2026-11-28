@@ -16,7 +16,7 @@ public sealed class ZabbixComponentHealthCheckOptions
     public TimeSpan StaleAfter { get; set; } = TimeSpan.FromMinutes(5);
 }
 
-/// <summary>The generated half of <see cref="ZabbixComponentHealthCheckOptions"/>'s validation (<see cref="ZabbixComponentHealthCheckOptions.DegradedFillFraction"/>'s <see cref="RangeAttribute"/>); run where <c>AddHealthCheck</c> builds the options (they are never a DI <c>IOptions&lt;T&gt;</c>: one host check per call, configured once).</summary>
+/// <summary>The generated half of <see cref="ZabbixComponentHealthCheckOptions"/>'s validation (<see cref="ZabbixComponentHealthCheckOptions.DegradedFillFraction"/>'s <see cref="RangeAttribute"/>); run where a health checks builder's <c>AddZabbix…</c> builds the options (they are never a DI <c>IOptions&lt;T&gt;</c>: one host check per call, configured once).</summary>
 [OptionsValidator]
 internal sealed partial class ZabbixComponentHealthCheckOptionsValidator : IValidateOptions<ZabbixComponentHealthCheckOptions>
 {

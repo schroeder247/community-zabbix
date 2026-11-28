@@ -24,7 +24,7 @@ await agent.StartAsync();
 ```
 
 In an application with a host, `builder.Services.AddZabbixPushAgent("web-01")` registers the same class as a hosted service and
-returns a builder with the same verbs, and a health check (`.AddHealthCheck()`).
+returns a builder with the same verbs, and `builder.Services.AddHealthChecks().AddZabbixPushAgent("web-01")` adds its health check.
 
 Requires .NET 10 (`net10.0`). Works with Zabbix 7.0, 7.4 and 8.0 ([known limitations](https://github.com/schroeder247/community-zabbix/blob/main/docs/KNOWN-LIMITATIONS.md)).
 

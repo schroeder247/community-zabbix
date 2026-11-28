@@ -114,7 +114,7 @@ public sealed class WatcherTests
         Assert.Equal(["2", "3", "4"], values);                                               // 3 collected, 3 yielded, none skipped
         Assert.Equal("4", watcher.Current[("web-01", ZabbixItemKey.Parse("cpu"))].Value);
         Assert.Equal(0, watcher.DroppedCount);
-        Assert.Equal(2, watcher.SucceededPolls);
+        Assert.Equal(2, watcher.SucceededPollCount);
     }
 
     [Fact]
@@ -274,8 +274,8 @@ public sealed class WatcherTests
         w.Time.Advance(TimeSpan.FromSeconds(30));
         await w.TicksAsync(3);
 
-        Assert.Equal(1, watcher.FailedPolls);
-        Assert.Equal(2, watcher.SucceededPolls);
+        Assert.Equal(1, watcher.FailedPollCount);
+        Assert.Equal(2, watcher.SucceededPollCount);
         CollectedMeasurement<long> failure = Assert.Single(w.Failures.GetMeasurementSnapshot());
         Assert.True(failure.Tags.ContainsKey("error.type"));
         Assert.Contains(w.Logs.GetSnapshot(), record => record.Id.Id == 5003 && record.Level == LogLevel.Error);
@@ -298,7 +298,7 @@ public sealed class WatcherTests
 
         Assert.Equal(3, w.Api.ParamsOf("item.get").Count());                                 // the item set was re-read every tick here…
         Assert.Single(w.Logs.GetSnapshot(), record => record.Id.Id == 5005);                  // …and the bad key logged once
-        Assert.Equal(3, watcher.SucceededPolls);                                              // the good item kept the node alive
+        Assert.Equal(3, watcher.SucceededPollCount);                                              // the good item kept the node alive
     }
 
     [Fact]

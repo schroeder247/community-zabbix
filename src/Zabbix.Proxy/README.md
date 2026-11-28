@@ -15,7 +15,7 @@ using Community.Zabbix;
 // A trapper that relays what it takes to zbx-server-01:
 await using ZabbixPushAgent relay = ZabbixPushAgent.CreateBuilder("relay")
     .AddServer("zbx-server-01")
-    .AddTrapper(10051, o => o.AllowedPeers.Add("10.0.0.0/8"))
+    .WithTrapper(10051, o => o.AllowedPeers.Add("10.0.0.0/8"))
     .Build();
 await relay.StartAsync();
 
@@ -35,8 +35,9 @@ await proxy.StartAsync();
 ```
 
 `ZabbixPassiveProxy.CreateBuilder("dmz-proxy").WithVersion("7.4")` builds the passive proxy, and `ZabbixListener.CreateBuilder()` a
-listener of your own. In an application with a host, `AddZabbixPushAgent`, `AddZabbixPassiveAgent`, `AddZabbixActiveProxy` and
-`AddZabbixPassiveProxy` register the same classes and return a builder with the verbs `CreateBuilder` has.
+listener of your own. In an application with a host, `AddZabbixPassiveAgent`, `AddZabbixActiveProxy`, `AddZabbixPassiveProxy` and
+`AddZabbixListener` register the same classes and return a builder with the verbs `CreateBuilder` has, and
+`services.AddHealthChecks().AddZabbixActiveProxy("proxy-01")` and its siblings add their health checks.
 
 Requires .NET 10 (`net10.0`). Works with Zabbix 7.0, 7.4 and 8.0 ([known limitations](https://github.com/schroeder247/community-zabbix/blob/main/docs/KNOWN-LIMITATIONS.md)).
 

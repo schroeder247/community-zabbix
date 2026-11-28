@@ -5,13 +5,20 @@ using System.Threading.Channels;
 namespace Community.Zabbix.Storage;
 
 /// <summary>
-/// Represents a store's policy. What the store does at its threshold is the platform's own vocabulary,
-/// <see cref="BoundedChannelFullMode"/>; which records are admitted or discarded is a selection only the caller can
-/// state, so those two are predicates. Immutable: a store keeps the policy it was built with, and a variant is <c>policy with { … }</c>.
+/// Represents a store's policy: its name, and the rules it keeps records by. What the store does at its threshold is the
+/// platform's own vocabulary, <see cref="BoundedChannelFullMode"/>; which records are admitted or discarded is a selection
+/// only the caller can state, so those two are predicates. Immutable: a store keeps the policy it was built with, and a
+/// variant is <c>policy with { … }</c>.
 /// </summary>
 /// <typeparam name="T">The record.</typeparam>
 public sealed record ZabbixStorePolicy<T>
 {
+    /// <summary>
+    /// The store's name: the tag on its telemetry, and a durable store's table or file. <c>default</c> unless set. A
+    /// component names the stores it builds after itself, and each destination's after its nodes too.
+    /// </summary>
+    public string Name { get; init; } = "default";
+
     /// <summary>
     /// The item cap: <see cref="DefaultMaxItems"/> unless set, <see langword="null"/> for no cap. The store's bound is its own
     /// count, never the machine's memory load: a busy neighbour must not make an agent drop its samples (the runtime's

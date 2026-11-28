@@ -10,6 +10,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.Metrics.Testing;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 
 namespace Community.Zabbix.Tests;
 
@@ -35,25 +36,25 @@ public sealed class HostingStoreTests
     [Fact]
     public async Task An_agent_s_own_store_is_built_once_per_destination_from_the_agent_s_policy_and_the_host_s_services()
     {
-        var built = new List<(ZabbixStorePolicy<ZabbixValue> Policy, ZabbixStoreServices Services)>();
+        var built = new List<(ZabbixStorePolicy<ZabbixValue> Policy, TimeProvider Time, IMeterFactory? Meters)>();
         var services = new ServiceCollection();
         services.AddZabbixPushAgent("edge")
             .AddServer(new DnsEndPoint("127.0.0.1", 10061)).AddServer(new DnsEndPoint("127.0.0.2", 10061))
             .Configure(o => { o.MaxItems = 7; o.FullMode = BoundedChannelFullMode.DropWrite; })
-            .UseStore((policy, store) =>
+            .UseStore((policy, loggers, time, meters) =>
             {
-                built.Add((policy, store));
-                return new ZabbixMemoryStore<ZabbixValue>(policy, store);
+                built.Add((policy, time, meters));
+                return new ZabbixMemoryStore<ZabbixValue>(policy, loggers, time, meters);
             });
         await using ServiceProvider provider = services.BuildValidated();
 
         IHostedLifecycleService hosted = await StartingAsync(provider);
 
         Assert.Equal(2, built.Count);
-        Assert.Equal(2, built.Select(store => store.Services.Name).Distinct().Count());          // a durable backing gets a table per destination
+        Assert.Equal(2, built.Select(store => store.Policy.Name).Distinct().Count());            // a durable backing gets a table per destination
         Assert.All(built, store => Assert.Equal((7, BoundedChannelFullMode.DropWrite), (store.Policy.MaxItems, store.Policy.FullMode)));
-        Assert.All(built, store => Assert.Same(provider.GetRequiredService<IMeterFactory>(), store.Services.Meters));
-        Assert.All(built, store => Assert.Same(provider.GetRequiredService<TimeProvider>(), store.Services.Time));
+        Assert.All(built, store => Assert.Same(provider.GetRequiredService<IMeterFactory>(), store.Meters));
+        Assert.All(built, store => Assert.Same(provider.GetRequiredService<TimeProvider>(), store.Time));
         await StoppedAsync(hosted);
     }
 
@@ -63,7 +64,7 @@ public sealed class HostingStoreTests
         // Two send loops draining one store would each take a share of the values: every destination must get every value.
         await using var shared = new ZabbixMemoryStore<ZabbixValue>();
         var services = new ServiceCollection();
-        services.AddZabbixPushAgent("edge").AddServer(new DnsEndPoint("127.0.0.1", 10061)).AddServer(new DnsEndPoint("127.0.0.2", 10061)).UseStore((_, _) => shared);
+        services.AddZabbixPushAgent("edge").AddServer(new DnsEndPoint("127.0.0.1", 10061)).AddServer(new DnsEndPoint("127.0.0.2", 10061)).UseStore((_, _, _, _) => shared);
         await using ServiceProvider provider = services.BuildValidated();
         var hosted = (IHostedLifecycleService)provider.GetServices<IHostedService>().Single();
 
@@ -76,17 +77,17 @@ public sealed class HostingStoreTests
     public async Task A_later_use_of_a_store_replaces_an_earlier_one()
     {
         var built = new List<string>();
-        static ZabbixStore<ZabbixValue> Memory(List<string> built, string which, ZabbixStorePolicy<ZabbixValue> policy, ZabbixStoreServices services)
+        static ZabbixStore<ZabbixValue> Memory(List<string> built, string which, ZabbixStorePolicy<ZabbixValue> policy, ILoggerFactory loggers, TimeProvider time, IMeterFactory? meters)
         {
             built.Add(which);
-            return new ZabbixMemoryStore<ZabbixValue>(policy, services);
+            return new ZabbixMemoryStore<ZabbixValue>(policy, loggers, time, meters);
         }
         await using ZabbixPushAgent replaced = ZabbixPushAgent.CreateBuilder("edge").AddServer(new DnsEndPoint("127.0.0.1", 10061))
-            .UseStore((policy, services) => Memory(built, "first", policy, services))
-            .UseStore((provider, policy, services) => Memory(built, "second", policy, services))
+            .UseStore((policy, loggers, time, meters) => Memory(built, "first", policy, loggers, time, meters))
+            .UseStore((provider, policy, loggers, time, meters) => Memory(built, "second", policy, loggers, time, meters))
             .Build();
         await using ZabbixPushAgent memory = ZabbixPushAgent.CreateBuilder("edge").AddServer(new DnsEndPoint("127.0.0.1", 10061))
-            .UseStore((policy, services) => Memory(built, "dropped", policy, services))
+            .UseStore((policy, loggers, time, meters) => Memory(built, "dropped", policy, loggers, time, meters))
             .UseMemoryStore()
             .Build();
 
@@ -107,7 +108,7 @@ public sealed class HostingStoreTests
                 .UseEntityFrameworkStore(db => db.UseSqlite($"Data Source={file};Pooling=False"))
                 .Build())
             await using (ServiceProvider none = new ServiceCollection().BuildServiceProvider())
-            await using (ZabbixStore<ZabbixValue> store = agent.Options.Storage!(none, new ZabbixStorePolicy<ZabbixValue>(), new ZabbixStoreServices { Name = "edge" }))
+            await using (ZabbixStore<ZabbixValue> store = agent.Options.Storage!(none, new ZabbixStorePolicy<ZabbixValue> { Name = "edge" }, Microsoft.Extensions.Logging.Abstractions.NullLoggerFactory.Instance, TimeProvider.System, null))
             {
                 Assert.StartsWith("zbx_store_edge_", Assert.IsType<ZabbixEntityFrameworkStore<ZabbixValue>>(store).Table, StringComparison.Ordinal);
             }
@@ -157,17 +158,17 @@ public sealed class HostingStoreTests
     [Fact]
     public async Task A_proxy_s_own_store_gets_the_proxy_s_policy_and_the_host_s_services()
     {
-        (ZabbixStorePolicy<ZabbixValue> Policy, ZabbixStoreServices Services)? built = null;
+        (ZabbixStorePolicy<ZabbixValue> Policy, TimeProvider Time, IMeterFactory? Meters)? built = null;
         var services = new ServiceCollection();
         services.AddZabbixPassiveProxy("proxy-01")
-            .AddTrapper(0, o => o.Address = "127.0.0.1")
+            .WithTrapper(0, o => o.Address = "127.0.0.1")
             .AllowPeer(System.Net.IPAddress.Loopback)
             .WithVersion("7.4.15")
             .Configure(o => o.MaxItems = 9)
-            .UseStore((policy, store) =>
+            .UseStore((policy, loggers, time, meters) =>
             {
-                built = (policy, store);
-                return new ZabbixMemoryStore<ZabbixValue>(policy, store);
+                built = (policy, time, meters);
+                return new ZabbixMemoryStore<ZabbixValue>(policy, loggers, time, meters);
             });
         await using ServiceProvider provider = services.BuildValidated();
 
@@ -176,8 +177,8 @@ public sealed class HostingStoreTests
         Assert.NotNull(built);
         Assert.Equal(9, built.Value.Policy.MaxItems);
         Assert.NotNull(built.Value.Policy.Admit);                                                // the proxy's admission rule travels with it
-        Assert.Equal("proxy-01", built.Value.Services.Name);
-        Assert.Same(provider.GetRequiredService<IMeterFactory>(), built.Value.Services.Meters);
+        Assert.Equal("proxy-01", built.Value.Policy.Name);
+        Assert.Same(provider.GetRequiredService<IMeterFactory>(), built.Value.Meters);
         await StoppedAsync(hosted);
     }
 }

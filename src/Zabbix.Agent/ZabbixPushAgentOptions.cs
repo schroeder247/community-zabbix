@@ -53,7 +53,7 @@ public sealed class ZabbixPushAgentOptions
     internal List<Func<IServiceProvider, IAsyncEnumerable<ZabbixValue>>> Sources { get; } = [];
 
     /// <summary>A store other than the in-memory default, built per destination from the agent's policy and services; code only.</summary>
-    internal Func<IServiceProvider, ZabbixStorePolicy<ZabbixValue>, ZabbixStoreServices, ZabbixStore<ZabbixValue>>? Storage { get; set; }
+    internal ZabbixStoreFactory? Storage { get; set; }
 
     /// <summary>Whether a source reports for <see cref="HostName"/> (a typed poll, a meter), which the validator then requires.</summary>
     internal bool ReportsForHost { get; set; }

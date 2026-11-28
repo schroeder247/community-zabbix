@@ -6,20 +6,58 @@ namespace Community.Zabbix.Proxy;
 /// One <c>proxy data</c> page to send: the four typed lists (history, discovery, auto-registration, interface
 /// availability) plus task results, each <see langword="null"/> or empty when this page carries none of that kind.
 /// </summary>
-/// <param name="History">Values, by item id, with the store's sequence as their id.</param>
-/// <param name="Discovery">Discovery check results.</param>
-/// <param name="Autoregistration">Unknown active-agent hosts offered for registration.</param>
-/// <param name="Availability">Interface availability changes.</param>
-/// <param name="Tasks">Task results, for a task the server hands back on <see cref="ZabbixProxyResponse.Tasks"/>.</param>
-public sealed record ZabbixProxyDataPage(
-    IReadOnlyList<ZabbixProxyHistoryItem>? History = null,
-    IReadOnlyList<ZabbixProxyDiscoveryItem>? Discovery = null,
-    IReadOnlyList<ZabbixProxyAutoregistrationItem>? Autoregistration = null,
-    IReadOnlyList<ZabbixProxyAvailabilityItem>? Availability = null,
-    IReadOnlyList<ZabbixProxyTaskResult>? Tasks = null)
+public sealed record ZabbixProxyDataPage
 {
+    /// <summary>Initializes an empty page, whose lists an initializer sets: <c>new ZabbixProxyDataPage { History = history }</c>.</summary>
+    public ZabbixProxyDataPage()
+        : this(history: null, discovery: null, autoregistration: null, availability: null, tasks: null)
+    {
+    }
+
+    /// <summary>Initializes a page of values.</summary>
+    /// <param name="history">Values, by item id, with the store's sequence as their id.</param>
+    public ZabbixProxyDataPage(IReadOnlyList<ZabbixProxyHistoryItem>? history)
+        : this(history, discovery: null, autoregistration: null, availability: null, tasks: null)
+    {
+    }
+
+    /// <summary>Initializes a page of each kind.</summary>
+    /// <param name="history">Values, by item id, with the store's sequence as their id.</param>
+    /// <param name="discovery">Discovery check results.</param>
+    /// <param name="autoregistration">Unknown active-agent hosts offered for registration.</param>
+    /// <param name="availability">Interface availability changes.</param>
+    /// <param name="tasks">Task results, for a task the server hands back on <see cref="ZabbixProxyResponse.Tasks"/>.</param>
+    public ZabbixProxyDataPage(
+        IReadOnlyList<ZabbixProxyHistoryItem>? history,
+        IReadOnlyList<ZabbixProxyDiscoveryItem>? discovery,
+        IReadOnlyList<ZabbixProxyAutoregistrationItem>? autoregistration,
+        IReadOnlyList<ZabbixProxyAvailabilityItem>? availability,
+        IReadOnlyList<ZabbixProxyTaskResult>? tasks)
+    {
+        History = history;
+        Discovery = discovery;
+        Autoregistration = autoregistration;
+        Availability = availability;
+        Tasks = tasks;
+    }
+
     /// <summary>An empty page: the probe a held proxy sends.</summary>
     public static ZabbixProxyDataPage Empty { get; } = new();
+
+    /// <summary>Gets the values, by item id, with the store's sequence as their id.</summary>
+    public IReadOnlyList<ZabbixProxyHistoryItem>? History { get; init; }
+
+    /// <summary>Gets the discovery check results.</summary>
+    public IReadOnlyList<ZabbixProxyDiscoveryItem>? Discovery { get; init; }
+
+    /// <summary>Gets the unknown active-agent hosts offered for registration.</summary>
+    public IReadOnlyList<ZabbixProxyAutoregistrationItem>? Autoregistration { get; init; }
+
+    /// <summary>Gets the interface availability changes.</summary>
+    public IReadOnlyList<ZabbixProxyAvailabilityItem>? Availability { get; init; }
+
+    /// <summary>Gets the task results, for a task the server hands back on <see cref="ZabbixProxyResponse.Tasks"/>.</summary>
+    public IReadOnlyList<ZabbixProxyTaskResult>? Tasks { get; init; }
 
     /// <summary>Whether every list is empty or absent.</summary>
     public bool IsEmpty => Count(History) == 0 && Count(Discovery) == 0 && Count(Autoregistration) == 0 && Count(Availability) == 0 && Count(Tasks) == 0;

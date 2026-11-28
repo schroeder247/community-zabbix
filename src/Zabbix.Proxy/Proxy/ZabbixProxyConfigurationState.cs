@@ -5,9 +5,9 @@ using System.Text.Json.Serialization;
 namespace Community.Zabbix.Proxy;
 
 /// <summary>What a passive proxy answers the server's <c>proxy config</c> with, before the configuration arrives (<c>zbx_recv_proxyconfig</c>).</summary>
-internal sealed record ZabbixProxyConfigState(
+internal sealed record ZabbixProxyConfigurationState(
     [property: JsonPropertyName("version")] string Version,
     [property: JsonPropertyName("session")] string Session,
-    [property: JsonPropertyName("config_revision")] long ConfigRevision,
+    [property: JsonPropertyName("config_revision")] long ConfigurationRevision,
     [property: JsonPropertyName("proxy_secrets_provider")] int ProxySecretsProvider,
     [property: JsonPropertyName("hostmap_revision")] long? HostmapRevision);

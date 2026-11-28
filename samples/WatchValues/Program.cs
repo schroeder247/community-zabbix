@@ -24,5 +24,5 @@ try
 }
 catch (OperationCanceledException) when (stop.IsCancellationRequested)
 {
-    Console.WriteLine($"{watcher.SucceededPolls} polls, {watcher.FailedPolls} failed");
+    Console.WriteLine($"{watcher.SucceededPollCount} polls, {watcher.FailedPollCount} failed");
 }

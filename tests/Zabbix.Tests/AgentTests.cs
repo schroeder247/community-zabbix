@@ -208,7 +208,7 @@ public sealed class AgentTests
         await using var storage = new ZabbixMemoryStore<ZabbixValue>();
         var wire = new ZabbixWireClient($"127.0.0.1:{port}");
 #pragma warning disable CA2025 // the drain is awaited to its end before the client is disposed
-        Task<long> draining = wire.DrainAsync(storage, new ZabbixSendLoopOptions { Send = new ZabbixSendOptions { BatchSize = 2 } }, cancellationToken: TestContext.Current.CancellationToken);
+        Task<long> draining = wire.DrainAsync(storage, new ZabbixSendLoopContext { Send = new ZabbixSendOptions { BatchSize = 2 } }, cancellationToken: TestContext.Current.CancellationToken);
 #pragma warning restore CA2025
 
         storage.TryWrite(new ZabbixValue("web01", "k1", "1", DateTimeOffset.UnixEpoch));

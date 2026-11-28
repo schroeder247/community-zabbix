@@ -104,7 +104,7 @@ public class ZabbixActiveAgent : ZabbixComponent
 
     /// <summary>
     /// The keys this agent answers, every destination alike: what you add, and from the start the keys every agent answers
-    /// and the bundled items (<see cref="ZabbixActiveAgentOptions.BundledItems"/>) under every name you left free.
+    /// and the bundled items (<see cref="ZabbixActiveAgentOptions.IncludeBundledItems"/>) under every name you left free.
     /// </summary>
     public ZabbixItemDictionary Items { get; }
 
@@ -155,9 +155,9 @@ public class ZabbixActiveAgent : ZabbixComponent
     private protected override Task OnStartingAsync(CancellationToken cancellationToken)
     {
         ZabbixItemCollector? collector = _containerCollector;
-        if (collector is null && Options.BundledItems) collector = _collector = new ZabbixItemCollector(ZabbixHostFiles.Host, Time);
+        if (collector is null && Options.IncludeBundledItems) collector = _collector = new ZabbixItemCollector(ZabbixHostFiles.Host, Time);
         Items.KeyRules = ZabbixKeyRules.Parse(Options.KeyRules);
-        Items.AddDefaults(Options.HostName, Options.HostMetadata, Options.BundledItems, collector);
+        Items.AddDefaults(Options.HostName, Options.HostMetadata, Options.IncludeBundledItems, collector);
         ZabbixAgentTelemetry telemetry = _containerTelemetry ?? (_telemetry = new ZabbixAgentTelemetry(_meters, Time));
         int count = Math.Max(ZabbixServerActiveValidation.Parse(Options.ServerActive).Count, 1);
         string name = Name;

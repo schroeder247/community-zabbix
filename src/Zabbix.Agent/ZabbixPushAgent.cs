@@ -45,7 +45,7 @@ public class ZabbixPushAgent : ZabbixComponent
     private readonly ILogger _logger;
     private readonly IMeterFactory? _meters;
     private readonly List<Func<IServiceProvider, IAsyncEnumerable<ZabbixValue>>> _sources;
-    private readonly Func<IServiceProvider, ZabbixStorePolicy<ZabbixValue>, ZabbixStoreServices, ZabbixStore<ZabbixValue>>? _storage;
+    private readonly ZabbixStoreFactory? _storage;
     private readonly ZabbixAgentTelemetry _telemetry;
     private readonly ZabbixWireTelemetry? _wire;
     private readonly bool _ownsTelemetry;
@@ -147,13 +147,12 @@ public class ZabbixPushAgent : ZabbixComponent
     /// <summary>One <c>ServerActive</c> destination: a store every value is written to, a sender over its HA nodes, and its accounting.</summary>
     private sealed record Destination(ZabbixStore<ZabbixValue> Store, ZabbixSender Sender, ZabbixComponentStatus Status);
 
-    /// <summary>One destination's store: the one <c>UseStore</c> chose, else in memory; the agent's policy and the host's services either way.</summary>
+    /// <summary>One destination's store: the one <c>UseStore</c> chose, else in memory; the agent's policy and the agent's logging, clock and meters either way.</summary>
     private ZabbixStore<ZabbixValue> StoreFor(ZabbixPushAgentOptions agent, string name)
     {
-        var policy = new ZabbixStorePolicy<ZabbixValue> { MaxItems = agent.MaxItems ?? ZabbixStorePolicy<ZabbixValue>.DefaultMaxItems, FullMode = agent.FullMode };
-        var services = new ZabbixStoreServices { Name = name, LoggerFactory = Loggers, Meters = _meters, Time = Time };
-        if (_storage is { } storage) return storage(_provider, policy, services);
-        return new ZabbixMemoryStore<ZabbixValue>(policy, services);
+        var policy = new ZabbixStorePolicy<ZabbixValue> { Name = name, MaxItems = agent.MaxItems ?? ZabbixStorePolicy<ZabbixValue>.DefaultMaxItems, FullMode = agent.FullMode };
+        if (_storage is { } storage) return storage(_provider, policy, Loggers, Time, _meters);
+        return new ZabbixMemoryStore<ZabbixValue>(policy, Loggers, Time, _meters);
     }
 
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope", Justification = "Each sender is held by its Destination, whose disposal (OnStoppedAsync, OnDisposeAsync, OnDispose) disposes it; a failed start disposes those already built.")]
@@ -199,7 +198,7 @@ public class ZabbixPushAgent : ZabbixComponent
         {
             destination.Status.Started(Time.GetUtcNow());
             return ZabbixAgentLoop.PassAsync(destination.Status.Name, "send", destination.Status, _logger,
-                async stopping => await ZabbixSendLoop.RunAsync(destination.Store, destination.Sender.DeliverAsync, new ZabbixSendLoopOptions { Send = send, Time = Time, Logger = Loggers.CreateLogger<ZabbixWireClient>(), Progress = destination.Status }, stopping, _abandoningDrain.Token).ConfigureAwait(false),
+                async stopping => await ZabbixSendLoop.RunAsync(destination.Store, destination.Sender.DeliverAsync, new ZabbixSendLoopContext { Send = send, Time = Time, Logger = Loggers.CreateLogger<ZabbixWireClient>(), Progress = destination.Status }, stopping, _abandoningDrain.Token).ConfigureAwait(false),
                 _stoppingDrain.Token);
         }));
         _abandoning = new CancellationTokenSource(Timeout.InfiniteTimeSpan, Time);

@@ -104,7 +104,7 @@ internal sealed class FakeZabbixServer : IAsyncDisposable
 
     public async Task StartAsync()
     {
-        await _listener.StartingAsync(default);
+        await _listener.OnStartingAsync(default);
         await _listener.StartAsync(default);
     }
 
@@ -225,9 +225,9 @@ internal sealed class FakeZabbixServer : IAsyncDisposable
     public async ValueTask DisposeAsync()
     {
         Frames.Writer.TryComplete();
-        await _listener.StoppingAsync(default);
-        await _listener.StopAsync(default);
-        await _listener.StoppedAsync(default);
+        await _listener.OnStoppingAsync(default);
+        await _listener.OnStopAsync(default);
+        await _listener.OnStoppedAsync(default);
         await _listener.DisposeAsync();
     }
 }

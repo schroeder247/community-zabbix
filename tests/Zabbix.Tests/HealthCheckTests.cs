@@ -107,7 +107,7 @@ public sealed class HealthCheckTests
         HealthCheckResult result = await check.CheckHealthAsync(Context, TestContext.Current.CancellationToken);
 
         Assert.Equal(delivered, status.LastDelivered);
-        Assert.Equal(3, status.Rejected);
+        Assert.Equal(3, status.RejectedCount);
         Assert.Equal(HealthStatus.Degraded, result.Status);
     }
 
@@ -128,24 +128,26 @@ public sealed class HealthCheckTests
     }
 
     [Fact]
-    public async Task With_health_check_registers_the_agent_on_the_host_s_health_checks()
+    public async Task A_push_agent_s_check_is_added_to_the_health_checks_by_its_name_with_its_thresholds()
     {
         var services = new ServiceCollection();
-        services.AddZabbixPushAgent("edge").AddServer(new DnsEndPoint("127.0.0.1", 10051)).AddHealthCheck(o => o.StaleAfter = TimeSpan.FromSeconds(30));
+        services.AddZabbixPushAgent("edge").AddServer(new DnsEndPoint("127.0.0.1", 10051));
+        services.AddHealthChecks().AddZabbixPushAgent("edge", configure: o => o.StaleAfter = TimeSpan.FromSeconds(30));
         using ServiceProvider provider = services.BuildValidated();
 
         HealthReport report = await provider.GetRequiredService<HealthCheckService>().CheckHealthAsync(TestContext.Current.CancellationToken);
 
-        HealthReportEntry entry = report.Entries["zabbix-agent-edge"];
+        HealthReportEntry entry = report.Entries["zabbix-push-agent-edge"];
         Assert.Equal(HealthStatus.Healthy, entry.Status);
-        Assert.Contains("zabbix", entry.Tags);
+        Assert.Equal(["agent", "zabbix"], entry.Tags.Order(StringComparer.Ordinal));
     }
 
     [Fact]
-    public async Task With_health_check_registers_the_active_agent_on_the_host_s_health_checks()
+    public async Task An_active_agent_s_check_is_added_to_the_health_checks_by_its_name()
     {
         var services = new ServiceCollection();
-        services.AddZabbixActiveAgent("edge").AddServer(new DnsEndPoint("127.0.0.1", 10051)).AddHealthCheck();
+        services.AddZabbixActiveAgent("edge").AddServer(new DnsEndPoint("127.0.0.1", 10051));
+        services.AddHealthChecks().AddZabbixActiveAgent("edge");
         using ServiceProvider provider = services.BuildValidated();
 
         HealthReport report = await provider.GetRequiredService<HealthCheckService>().CheckHealthAsync(TestContext.Current.CancellationToken);
@@ -154,10 +156,11 @@ public sealed class HealthCheckTests
     }
 
     [Fact]
-    public async Task With_health_check_registers_the_passive_agent_degraded_before_it_starts_healthy_while_it_listens_and_unhealthy_after()
+    public async Task A_passive_agent_s_check_is_degraded_before_it_starts_healthy_while_it_listens_and_unhealthy_after()
     {
         var services = new ServiceCollection();
-        services.AddZabbixPassiveAgent("edge").AllowPeer(IPAddress.Loopback).Configure(o => { o.Address = "127.0.0.1"; o.Port = 0; }).AddHealthCheck();
+        services.AddZabbixPassiveAgent("edge").AllowPeer(IPAddress.Loopback).Configure(o => { o.Address = "127.0.0.1"; o.Port = 0; });
+        services.AddHealthChecks().AddZabbixPassiveAgent("edge");
         using ServiceProvider provider = services.BuildValidated();
         HealthCheckService checks = provider.GetRequiredService<HealthCheckService>();
         ZabbixPassiveAgent agent = provider.GetRequiredKeyedService<ZabbixPassiveAgent>("edge");
@@ -173,24 +176,70 @@ public sealed class HealthCheckTests
     }
 
     [Fact]
-    public async Task Each_agent_s_builder_adds_its_health_check_on_its_own_container_too()
+    public async Task An_active_proxy_s_check_reads_its_upload_state()
     {
-        static TBuilder Checked<TBuilder>(TBuilder builder) where TBuilder : IZabbixActiveAgentBuilder => builder.AddServer("127.0.0.1:10051").AddHealthCheck();
         var services = new ServiceCollection();
-        Checked(services.AddZabbixActiveAgent("edge"));
+        services.AddZabbixActiveProxy("proxy-01").WithServer("127.0.0.1:10051").AllowPeer(IPAddress.Loopback);
+        services.AddHealthChecks().AddZabbixActiveProxy("proxy-01", configure: o => o.DegradedFillFraction = 0.5);
         using ServiceProvider provider = services.BuildValidated();
-        ZabbixActiveAgentBuilder builder = Checked(ZabbixActiveAgent.CreateBuilder("edge"));
-        await using ZabbixActiveAgent agent = builder.Build();
 
-        Assert.Contains("zabbix-active-agent-edge", (await provider.GetRequiredService<HealthCheckService>().CheckHealthAsync(TestContext.Current.CancellationToken)).Entries.Keys);
-        Assert.Single(builder.Services, descriptor => descriptor.ServiceType == typeof(HealthCheckService));     // a publisher the application registers there reports it
-        Assert.Throws<ArgumentNullException>(() => ZabbixPushAgent.CreateBuilder("edge").AddHealthCheck(null!));
+        HealthReportEntry entry = (await provider.GetRequiredService<HealthCheckService>().CheckHealthAsync(TestContext.Current.CancellationToken)).Entries["zabbix-active-proxy-proxy-01"];
+
+        Assert.Equal(HealthStatus.Healthy, entry.Status);                                      // nothing stored, nothing refused
+        Assert.Equal(["proxy", "zabbix"], entry.Tags.Order(StringComparer.Ordinal));
+        Assert.Equal(0, entry.Data["stored"]);
     }
 
     [Fact]
-    public void A_health_check_s_thresholds_are_checked_where_they_are_set()
-        => Assert.Throws<Microsoft.Extensions.Options.OptionsValidationException>(() =>
-            ZabbixPushAgent.CreateBuilder("edge").AddHealthCheck(o => o.StaleAfter = TimeSpan.Zero));
+    public async Task A_passive_proxy_s_check_reads_its_listening_state()
+    {
+        var services = new ServiceCollection();
+        services.AddZabbixPassiveProxy("proxy-dmz").WithVersion("7.4").WithTrapper(0, o => o.Address = "127.0.0.1").AllowPeer(IPAddress.Loopback);
+        services.AddHealthChecks().AddZabbixPassiveProxy("proxy-dmz");
+        using ServiceProvider provider = services.BuildValidated();
+        HealthCheckService checks = provider.GetRequiredService<HealthCheckService>();
+        ZabbixPassiveProxy proxy = provider.GetRequiredKeyedService<ZabbixPassiveProxy>("proxy-dmz");
+
+        HealthReportEntry before = (await checks.CheckHealthAsync(TestContext.Current.CancellationToken)).Entries["zabbix-passive-proxy-proxy-dmz"];
+        await proxy.StartAsync(TestContext.Current.CancellationToken);
+        HealthReportEntry listening = (await checks.CheckHealthAsync(TestContext.Current.CancellationToken)).Entries["zabbix-passive-proxy-proxy-dmz"];
+        await proxy.StopAsync(TestContext.Current.CancellationToken);
+        HealthReportEntry stopped = (await checks.CheckHealthAsync(TestContext.Current.CancellationToken)).Entries["zabbix-passive-proxy-proxy-dmz"];
+
+        Assert.Equal((HealthStatus.Degraded, HealthStatus.Healthy, HealthStatus.Unhealthy), (before.Status, listening.Status, stopped.Status));
+        Assert.Equal(["proxy", "zabbix"], listening.Tags.Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public void A_check_takes_the_caller_s_name_failure_status_and_tags_for_every_component()
+    {
+        var services = new ServiceCollection();
+        services.AddHealthChecks()
+            .AddZabbixPushAgent("push", name: "a", failureStatus: HealthStatus.Degraded, tags: ["ready"])
+            .AddZabbixActiveAgent("active", name: "b", failureStatus: HealthStatus.Degraded, tags: ["ready"])
+            .AddZabbixPassiveAgent("passive", name: "c", failureStatus: HealthStatus.Degraded, tags: ["ready"])
+            .AddZabbixActiveProxy("proxy", name: "d", failureStatus: HealthStatus.Degraded, tags: ["ready"])
+            .AddZabbixPassiveProxy("dmz", name: "e", failureStatus: HealthStatus.Degraded, tags: ["ready"]);
+        using ServiceProvider provider = services.BuildServiceProvider();
+
+        IReadOnlyList<HealthCheckRegistration> registrations = [.. provider.GetRequiredService<Microsoft.Extensions.Options.IOptions<HealthCheckServiceOptions>>().Value.Registrations];
+
+        Assert.Equal(["a", "b", "c", "d", "e"], registrations.Select(registration => registration.Name));
+        Assert.All(registrations, registration => Assert.Equal(HealthStatus.Degraded, registration.FailureStatus));
+        Assert.All(registrations, registration => Assert.Equal(["ready"], registration.Tags));
+    }
+
+    [Fact]
+    public void A_check_s_arguments_and_thresholds_are_checked_where_they_are_set()
+    {
+        IHealthChecksBuilder checks = new ServiceCollection().AddHealthChecks();
+
+        Assert.Throws<ArgumentNullException>(() => checks.AddZabbixPushAgent(null!));
+        Assert.Throws<ArgumentException>(() => checks.AddZabbixActiveProxy(string.Empty));
+        Assert.Throws<ArgumentNullException>(() => ((IHealthChecksBuilder)null!).AddZabbixPassiveAgent("edge"));
+        Assert.Throws<Microsoft.Extensions.Options.OptionsValidationException>(() => checks.AddZabbixPushAgent("edge", configure: o => o.StaleAfter = TimeSpan.Zero));
+        Assert.Throws<Microsoft.Extensions.Options.OptionsValidationException>(() => checks.AddZabbixActiveAgent("edge", configure: o => o.DegradedFillFraction = 2));
+    }
 
     [Fact]
     public void Every_named_host_is_resolved_by_its_name()
@@ -198,7 +247,7 @@ public sealed class HealthCheckTests
         var services = new ServiceCollection();
         services.AddZabbixPushAgent("edge").AddServer("zbx1").AddServer("zbx2");
         services.AddZabbixActiveAgent("roamer").AddServer("zbx1");
-        services.AddZabbixActiveProxy("proxy").WithServer("zbx1").AddTrapper(0).AllowPeer(System.Net.IPAddress.Loopback);
+        services.AddZabbixActiveProxy("proxy").WithServer("zbx1").WithTrapper(0).AllowPeer(System.Net.IPAddress.Loopback);
         using ServiceProvider provider = services.BuildValidated();
 
         Assert.Equal("edge", Assert.Single(provider.GetRequiredKeyedService<IReadOnlyList<ZabbixComponentStatus>>("edge")).Name);   // one per destination once started

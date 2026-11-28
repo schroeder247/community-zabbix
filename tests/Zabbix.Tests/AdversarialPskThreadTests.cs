@@ -40,7 +40,7 @@ public sealed class AdversarialPskThreadTests
         options.AllowedPeers.Add("127.0.0.1");
         options.AllowedPsks["edge-01"] = Key;
         var listener = new ZabbixListener(options, static (request, _) => ValueTask.FromResult(request.Payload), ListenerTests.Transport(), loggers: null, time, meters: null);
-        await listener.StartingAsync(TestContext.Current.CancellationToken);
+        await listener.OnStartingAsync(TestContext.Current.CancellationToken);
         await listener.StartAsync(TestContext.Current.CancellationToken);
         var clients = new List<TcpClient>();
         int threadsBefore = ThreadPool.ThreadCount;
@@ -69,9 +69,9 @@ public sealed class AdversarialPskThreadTests
         finally
         {
             foreach (TcpClient client in clients) client.Dispose();
-            await listener.StoppingAsync(TestContext.Current.CancellationToken);
-            await listener.StopAsync(TestContext.Current.CancellationToken);
-            await listener.StoppedAsync(TestContext.Current.CancellationToken);
+            await listener.OnStoppingAsync(TestContext.Current.CancellationToken);
+            await listener.OnStopAsync(TestContext.Current.CancellationToken);
+            await listener.OnStoppedAsync(TestContext.Current.CancellationToken);
             await listener.DisposeAsync();
         }
 

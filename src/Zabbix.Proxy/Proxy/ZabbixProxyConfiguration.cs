@@ -21,19 +21,19 @@ namespace Community.Zabbix.Proxy;
 /// Only the tables the SDK acts on are kept: hosts, items, and the macros that resolve <c>trapper_hosts</c>. A proxy that
 /// polls (interfaces, preprocessing, discovery rules, web scenarios) is not what this type models.
 /// </remarks>
-public sealed class ZabbixProxyConfig
+public sealed class ZabbixProxyConfiguration
 {
-    private ZabbixProxyConfig(
+    private ZabbixProxyConfiguration(
         long configRevision,
         long hostmapRevision,
-        FrozenDictionary<ulong, ZabbixProxyConfigHost> hosts,
-        FrozenDictionary<ulong, ZabbixProxyConfigItem> items,
+        FrozenDictionary<ulong, ZabbixProxyConfigurationHost> hosts,
+        FrozenDictionary<ulong, ZabbixProxyConfigurationItem> items,
         IReadOnlyDictionary<string, string> globalMacros,
         FrozenDictionary<ulong, IReadOnlyDictionary<string, string>> hostMacros,
         FrozenDictionary<ulong, ImmutableArray<ulong>> templates,
-        string agentTimeout)
+        ZabbixDuration? agentTimeout)
     {
-        ConfigRevision = configRevision;
+        ConfigurationRevision = configRevision;
         AgentTimeout = agentTimeout;
         HostmapRevision = hostmapRevision;
         Hosts = hosts;
@@ -41,44 +41,44 @@ public sealed class ZabbixProxyConfig
         GlobalMacros = globalMacros;
         HostMacros = hostMacros;
         Templates = templates;
-        var byKey = new Dictionary<(string Host, string Key), ZabbixProxyConfigItem>(items.Count);
-        var byHost = new Dictionary<ulong, List<ZabbixProxyConfigItem>>(hosts.Count);
-        foreach (ZabbixProxyConfigItem item in items.Values)
+        var byKey = new Dictionary<(string Host, string Key), ZabbixProxyConfigurationItem>(items.Count);
+        var byHost = new Dictionary<ulong, List<ZabbixProxyConfigurationItem>>(hosts.Count);
+        foreach (ZabbixProxyConfigurationItem item in items.Values)
         {
-            if (hosts.TryGetValue(item.HostId, out ZabbixProxyConfigHost? host)) byKey[(host.HostName, item.Key)] = item;
-            if (!byHost.TryGetValue(item.HostId, out List<ZabbixProxyConfigItem>? held)) byHost[item.HostId] = held = [];
+            if (hosts.TryGetValue(item.HostId, out ZabbixProxyConfigurationHost? host)) byKey[(host.HostName, item.Key)] = item;
+            if (!byHost.TryGetValue(item.HostId, out List<ZabbixProxyConfigurationItem>? held)) byHost[item.HostId] = held = [];
             held.Add(item);
         }
         ItemsByKey = byKey.ToFrozenDictionary();
-        ItemsByHost = byHost.ToFrozenDictionary(pair => pair.Key, pair => (IReadOnlyList<ZabbixProxyConfigItem>)[.. pair.Value]);
+        ItemsByHost = byHost.ToFrozenDictionary(pair => pair.Key, pair => (IReadOnlyList<ZabbixProxyConfigurationItem>)[.. pair.Value]);
         HostsByName = hosts.Values.ToFrozenDictionary(host => host.HostName, StringComparer.Ordinal);
     }
 
     /// <summary>Nothing held: revision 0, which asks the server for a full sync.</summary>
-    public static ZabbixProxyConfig Empty { get; } = new(0, 0,
-        FrozenDictionary<ulong, ZabbixProxyConfigHost>.Empty, FrozenDictionary<ulong, ZabbixProxyConfigItem>.Empty,
-        FrozenDictionary<string, string>.Empty, FrozenDictionary<ulong, IReadOnlyDictionary<string, string>>.Empty, FrozenDictionary<ulong, ImmutableArray<ulong>>.Empty, string.Empty);
+    public static ZabbixProxyConfiguration Empty { get; } = new(0, 0,
+        FrozenDictionary<ulong, ZabbixProxyConfigurationHost>.Empty, FrozenDictionary<ulong, ZabbixProxyConfigurationItem>.Empty,
+        FrozenDictionary<string, string>.Empty, FrozenDictionary<ulong, IReadOnlyDictionary<string, string>>.Empty, FrozenDictionary<ulong, ImmutableArray<ulong>>.Empty, null);
 
     /// <summary>The configuration revision held: what the next request says it has.</summary>
-    public long ConfigRevision { get; }
+    public long ConfigurationRevision { get; }
 
     /// <summary>The host map's revision (a proxy in a proxy group); 0 otherwise.</summary>
     public long HostmapRevision { get; }
 
     /// <summary>The hosts, by id.</summary>
-    public IReadOnlyDictionary<ulong, ZabbixProxyConfigHost> Hosts { get; }
+    public IReadOnlyDictionary<ulong, ZabbixProxyConfigurationHost> Hosts { get; }
 
     /// <summary>The items, by id.</summary>
-    public IReadOnlyDictionary<ulong, ZabbixProxyConfigItem> Items { get; }
+    public IReadOnlyDictionary<ulong, ZabbixProxyConfigurationItem> Items { get; }
 
     /// <summary>The items by (host name, key), the key compared literally as Zabbix does.</summary>
-    public IReadOnlyDictionary<(string Host, string Key), ZabbixProxyConfigItem> ItemsByKey { get; }
+    public IReadOnlyDictionary<(string Host, string Key), ZabbixProxyConfigurationItem> ItemsByKey { get; }
 
     /// <summary>Each host's items, by host id: what <c>active checks</c> answers a host from without a scan of every item.</summary>
-    internal FrozenDictionary<ulong, IReadOnlyList<ZabbixProxyConfigItem>> ItemsByHost { get; }
+    internal FrozenDictionary<ulong, IReadOnlyList<ZabbixProxyConfigurationItem>> ItemsByHost { get; }
 
     /// <summary>The hosts by their technical name: what <c>active checks</c> looks a requesting agent up by.</summary>
-    public IReadOnlyDictionary<string, ZabbixProxyConfigHost> HostsByName { get; }
+    public IReadOnlyDictionary<string, ZabbixProxyConfigurationHost> HostsByName { get; }
 
     /// <summary>The global user macros, <c>{$NAME}</c> → value.</summary>
     public IReadOnlyDictionary<string, string> GlobalMacros { get; }
@@ -90,13 +90,13 @@ public sealed class ZabbixProxyConfig
     public IReadOnlyDictionary<ulong, ImmutableArray<ulong>> Templates { get; }
 
     /// <summary>
-    /// The Zabbix agent check timeout this proxy applies to an item without its own, verbatim; empty until the server sent
-    /// one. The server sends the proxy's own override when it has one, else the global value: 7.0 as the <c>config</c>
-    /// table's <c>timeout_zabbix_agent</c> column, 7.4 and 8.0 as the <c>settings</c> row of that name
-    /// (<c>proxyconfigread.c</c> 7.0:385-453, 8.0:370-470). <c>active checks</c> answers it for such an item, as the
-    /// server's <c>timeout_orig</c> does (<c>dbconfig.c</c> <c>dc_get_global_item_type_timeout</c>).
+    /// The Zabbix agent check timeout this proxy applies to an item without its own, as the server sent it (a user macro
+    /// stays one); <see langword="null"/> until the server sends one. The server sends the proxy's own override when it has
+    /// one, else the global value: 7.0 as the <c>config</c> table's <c>timeout_zabbix_agent</c> column, 7.4 and 8.0 as the
+    /// <c>settings</c> row of that name (<c>proxyconfigread.c</c> 7.0:385-453, 8.0:370-470). <c>active checks</c> answers it
+    /// for such an item, as the server's <c>timeout_orig</c> does (<c>dbconfig.c</c> <c>dc_get_global_item_type_timeout</c>).
     /// </summary>
-    public string AgentTimeout { get; }
+    public ZabbixDuration? AgentTimeout { get; }
 
     /// <summary>Whether a reply was a full sync; <see langword="false"/> for a delta or an empty reply.</summary>
     /// <param name="reply">The server's reply.</param>
@@ -113,12 +113,12 @@ public sealed class ZabbixProxyConfig
     /// <returns>The configuration after the reply.</returns>
     /// <exception cref="JsonException">The reply is not an object, a table's fields are not names or its rows do not match them, or two hosts
     /// would hold one technical name.</exception>
-    public ZabbixProxyConfig Merge(JsonElement reply)
+    public ZabbixProxyConfiguration Merge(JsonElement reply)
     {
         if (reply.ValueKind != JsonValueKind.Object) throw new JsonException($"A proxy configuration is a JSON object, not {reply.ValueKind}.");
         if (!reply.EnumerateObject().Any()) return this;                                  // no configuration updates
 
-        ZabbixProxyConfig basis = IsFullSync(reply) ? Empty : this;
+        ZabbixProxyConfiguration basis = IsFullSync(reply) ? Empty : this;
         JsonElement data = reply.TryGetProperty("data", out JsonElement tables) && tables.ValueKind == JsonValueKind.Object ? tables : default;
         var draft = new Draft(basis);
         draft.ApplyHosts(data);
@@ -127,37 +127,39 @@ public sealed class ZabbixProxyConfig
         draft.ApplyMacros(data);
         draft.DeleteMacros(reply);
         draft.RefuseSharedNames();
-        return new ZabbixProxyConfig(ConfigRevisionOf(reply, basis), HostmapRevisionOf(reply, basis), draft.Hosts.ToFrozenDictionary(), draft.Items.ToFrozenDictionary(),
+        return new ZabbixProxyConfiguration(ConfigRevisionOf(reply, basis), HostmapRevisionOf(reply, basis), draft.Hosts.ToFrozenDictionary(), draft.Items.ToFrozenDictionary(),
             draft.GlobalMacros, draft.HostMacros.ToFrozenDictionary(), draft.Templates.ToFrozenDictionary(), AgentTimeoutOf(data, basis));
     }
 
-    private static long ConfigRevisionOf(JsonElement reply, ZabbixProxyConfig basis)
-        => reply.TryGetProperty("config_revision", out JsonElement revision) && Long(revision) is { } number ? number : basis.ConfigRevision;
+    private static long ConfigRevisionOf(JsonElement reply, ZabbixProxyConfiguration basis)
+        => reply.TryGetProperty("config_revision", out JsonElement revision) && Long(revision) is { } number ? number : basis.ConfigurationRevision;
 
-    private static long HostmapRevisionOf(JsonElement reply, ZabbixProxyConfig basis)
+    private static long HostmapRevisionOf(JsonElement reply, ZabbixProxyConfiguration basis)
         => reply.TryGetProperty("proxy_group", out JsonElement group) && group.ValueKind == JsonValueKind.Object
            && group.TryGetProperty("hostmap_revision", out JsonElement map) && Long(map) is { } mapNumber
             ? mapNumber
             : basis.HostmapRevision;
 
-    // The agent timeout: sent with the settings when they changed, kept otherwise.
-    private static string AgentTimeoutOf(JsonElement data, ZabbixProxyConfig basis)
+    // The agent timeout: sent with the settings when they changed, kept otherwise; an empty value is none.
+    private static ZabbixDuration? AgentTimeoutOf(JsonElement data, ZabbixProxyConfiguration basis)
     {
-        string agentTimeout = basis.AgentTimeout;
+        ZabbixDuration? agentTimeout = basis.AgentTimeout;
         if (TryTable(data, "config", out List<Dictionary<string, JsonElement>>? configRows) && configRows.Count > 0 && Text(configRows[0], "timeout_zabbix_agent") is { } configured)
-            agentTimeout = configured;
+            agentTimeout = DurationOf(configured);
         if (TryTable(data, "settings", out List<Dictionary<string, JsonElement>>? settingRows))
             foreach (Dictionary<string, JsonElement> row in settingRows)
-                if (Text(row, "name") == "timeout_zabbix_agent" && Text(row, "value_str") is { } setting) agentTimeout = setting;
+                if (Text(row, "name") == "timeout_zabbix_agent" && Text(row, "value_str") is { } setting) agentTimeout = DurationOf(setting);
         return agentTimeout;
     }
 
-    /// <summary>The configuration being built from a basis and a reply, one table at a time, in upstream's order.</summary>
-    private sealed class Draft(ZabbixProxyConfig basis)
-    {
-        public Dictionary<ulong, ZabbixProxyConfigHost> Hosts { get; } = new(basis.Hosts);
+    private static ZabbixDuration? DurationOf(string text) => text.Length > 0 ? ZabbixDuration.FromReply(text) : null;
 
-        public Dictionary<ulong, ZabbixProxyConfigItem> Items { get; } = new(basis.Items);
+    /// <summary>The configuration being built from a basis and a reply, one table at a time, in upstream's order.</summary>
+    private sealed class Draft(ZabbixProxyConfiguration basis)
+    {
+        public Dictionary<ulong, ZabbixProxyConfigurationHost> Hosts { get; } = new(basis.Hosts);
+
+        public Dictionary<ulong, ZabbixProxyConfigurationItem> Items { get; } = new(basis.Items);
 
         public Dictionary<ulong, IReadOnlyDictionary<string, string>> HostMacros { get; } = basis.HostMacros.ToDictionary(pair => pair.Key, pair => pair.Value);
 
@@ -173,7 +175,7 @@ public sealed class ZabbixProxyConfig
             foreach (Dictionary<string, JsonElement> row in hostRows)
             {
                 if (Id(row, "hostid") is not { } hostId || Text(row, "host") is not { } host) continue;
-                Hosts[hostId] = new ZabbixProxyConfigHost(hostId, host, Text(row, "name") ?? host, (ZabbixHostStatus)(Long(row, "status") ?? 0));
+                Hosts[hostId] = new ZabbixProxyConfigurationHost(hostId, host, Text(row, "name") ?? host, (ZabbixHostStatus)(Long(row, "status") ?? 0));
                 updated.Add(hostId);
             }
             RemoveItemsOf(Items, updated);
@@ -185,7 +187,7 @@ public sealed class ZabbixProxyConfig
             foreach (Dictionary<string, JsonElement> row in itemRows)
             {
                 if (Id(row, "itemid") is not { } itemId || Id(row, "hostid") is not { } hostId || Text(row, "key_") is not { } key) continue;
-                Items[itemId] = new ZabbixProxyConfigItem(itemId, hostId, key, (ZabbixItemType)(Long(row, "type") ?? 0), (ZabbixItemStatus)(Long(row, "status") ?? 0),
+                Items[itemId] = new ZabbixProxyConfigurationItem(itemId, hostId, key, (ZabbixItemType)(Long(row, "type") ?? 0), (ZabbixItemStatus)(Long(row, "status") ?? 0),
                     [.. ZabbixPeer.FromReply(Text(row, "trapper_hosts") ?? string.Empty)], Long(row, "allow_traps") == 1, ZabbixInterval.FromReply(Text(row, "delay") ?? string.Empty),
                     Text(row, "timeout") is { Length: > 0 } timeout ? ZabbixDuration.FromReply(timeout) : null);
             }
@@ -235,7 +237,7 @@ public sealed class ZabbixProxyConfig
         public void RefuseSharedNames()
         {
             var named = new Dictionary<string, ulong>(Hosts.Count, StringComparer.Ordinal);
-            foreach (ZabbixProxyConfigHost host in Hosts.Values)
+            foreach (ZabbixProxyConfigurationHost host in Hosts.Values)
                 if (!named.TryAdd(host.HostName, host.HostId))
                     throw new JsonException($"Hosts {named[host.HostName]} and {host.HostId} have one technical name, \"{host.HostName}\".");
         }
@@ -249,7 +251,7 @@ public sealed class ZabbixProxyConfig
         private static ulong HostOf(Dictionary<string, JsonElement> row) => Id(row, "hostid") ?? 0UL;
     }
 
-    private static void RemoveItemsOf(Dictionary<ulong, ZabbixProxyConfigItem> items, HashSet<ulong> hostIds)
+    private static void RemoveItemsOf(Dictionary<ulong, ZabbixProxyConfigurationItem> items, HashSet<ulong> hostIds)
     {
         if (hostIds.Count == 0) return;
         foreach (ulong itemId in items.Values.Where(item => hostIds.Contains(item.HostId)).Select(item => item.ItemId).ToList()) items.Remove(itemId);

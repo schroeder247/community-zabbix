@@ -155,7 +155,7 @@ public sealed class ServerActiveTests
 
         Assert.True(toFirst >= 3 && toSecond >= 3);
         Assert.Equal(2, host.Statuses.Count);
-        Assert.All(host.Statuses, status => Assert.True(status.Delivered >= 3));
+        Assert.All(host.Statuses, status => Assert.True(status.DeliveredCount >= 3));
         Assert.Equal($"edge[127.0.0.1:{second}]", host.Statuses[1].Name);
     }
 

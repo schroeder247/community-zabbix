@@ -1,6 +1,7 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 schroeder247. SPDX-License-Identifier: MPL-2.0
 using System.Collections.Concurrent;
+using System.Diagnostics.Metrics;
 using System.Net;
 using System.Text;
 using System.Text.Json;
@@ -8,6 +9,7 @@ using System.Threading.Channels;
 using Community.Zabbix.Listening;
 using Community.Zabbix.Storage;
 using Microsoft.AspNetCore.Server.Kestrel.Transport.Sockets;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
@@ -26,8 +28,9 @@ public sealed class AdversarialHostsStress
 /// restart over the same table is. <see cref="FailAppends"/> makes every append throw (a full disk);
 /// <see cref="FailLoads"/> every load (a backend that is down).
 /// </summary>
-internal class ListBackedStore<T>(ZabbixStorePolicy<T>? policy = null, ZabbixStoreServices? services = null, SortedList<long, (DateTimeOffset Stored, T Record)>? rows = null)
-    : ZabbixPersistentStore<T>(policy, services)
+internal class ListBackedStore<T>(ZabbixStorePolicy<T>? policy = null, ILoggerFactory? loggers = null, TimeProvider? time = null, IMeterFactory? meters = null,
+    SortedList<long, (DateTimeOffset Stored, T Record)>? rows = null)
+    : ZabbixPersistentStore<T>(policy, loggers, time, meters)
 {
     private readonly Lock _rows = new();
 
@@ -91,7 +94,7 @@ internal class ListBackedStore<T>(ZabbixStorePolicy<T>? policy = null, ZabbixSto
 }
 
 /// <summary>The sorted-list backend under the name the adversarial store tests use.</summary>
-internal sealed class AdversarialRowStore<T>(ZabbixStorePolicy<T>? policy = null, ZabbixStoreServices? services = null) : ListBackedStore<T>(policy, services);
+internal sealed class AdversarialRowStore<T>(ZabbixStorePolicy<T>? policy = null, ILoggerFactory? loggers = null, IMeterFactory? meters = null) : ListBackedStore<T>(policy, loggers, meters: meters);
 
 /// <summary>
 /// A wall clock that can be stepped backwards or forwards (an NTP step, a restored VM) while the monotonic clock and every
@@ -155,7 +158,7 @@ internal sealed class AdversarialScriptedServer : IAsyncDisposable
     public static async Task<AdversarialScriptedServer> StartAsync(Func<string, int, JsonElement, Task<string>> script)
     {
         var server = new AdversarialScriptedServer(script);
-        await server._listener.StartingAsync(default);
+        await server._listener.OnStartingAsync(default);
         await server._listener.StartAsync(default);
         return server;
     }
@@ -185,9 +188,9 @@ internal sealed class AdversarialScriptedServer : IAsyncDisposable
     public async ValueTask DisposeAsync()
     {
         foreach (Channel<JsonElement> channel in _frames.Values) channel.Writer.TryComplete();
-        await _listener.StoppingAsync(default);
-        await _listener.StopAsync(default);
-        await _listener.StoppedAsync(default);
+        await _listener.OnStoppingAsync(default);
+        await _listener.OnStopAsync(default);
+        await _listener.OnStoppedAsync(default);
         await _listener.DisposeAsync();
     }
 }

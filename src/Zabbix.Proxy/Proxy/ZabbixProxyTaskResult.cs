@@ -10,17 +10,48 @@ namespace Community.Zabbix.Proxy;
 /// SDK does not execute remote commands; a caller that accepts one from <see cref="ZabbixProxyResponse.Tasks"/> and runs it
 /// elsewhere reports the outcome back through this shape.
 /// </summary>
-/// <param name="Type">The task's own type, echoed back (<see cref="ZabbixProxyTaskType.RemoteCommandResult"/>).</param>
-/// <param name="Clock">When the result was produced.</param>
-/// <param name="Ttl">Echoed from the task; 0 when the task carried none.</param>
-/// <param name="Status">0 success, 1 failure.</param>
-/// <param name="Info">The command's output or the failure reason.</param>
-/// <param name="ParentTaskId">The task this is the result of.</param>
-public sealed record ZabbixProxyTaskResult(
-    [property: JsonPropertyName("type")] ZabbixProxyTaskType Type,
-    [property: JsonPropertyName("clock"), JsonConverter(typeof(ZabbixUnixTimeConverter))] DateTimeOffset Clock,
-    [property: JsonPropertyName("ttl")] long Ttl,
-    [property: JsonPropertyName("status")] int Status,
-    [property: JsonPropertyName("info")] string? Info,
-    [property: JsonPropertyName("parent_taskid")] ulong ParentTaskId)
-;
+public sealed record ZabbixProxyTaskResult
+{
+    /// <summary>Initializes a result.</summary>
+    /// <param name="type">The task's own type, echoed back (<see cref="ZabbixProxyTaskType.RemoteCommandResult"/>).</param>
+    /// <param name="clock">When the result was produced.</param>
+    /// <param name="ttl">Echoed from the task; <see cref="TimeSpan.Zero"/> when the task carried none.</param>
+    /// <param name="status">0 success, 1 failure.</param>
+    /// <param name="info">The command's output or the failure reason.</param>
+    /// <param name="parentTaskId">The task this is the result of.</param>
+    public ZabbixProxyTaskResult(ZabbixProxyTaskType type, DateTimeOffset clock, TimeSpan ttl, int status, string? info, ulong parentTaskId)
+    {
+        Type = type;
+        Clock = clock;
+        Ttl = ttl;
+        Status = status;
+        Info = info;
+        ParentTaskId = parentTaskId;
+    }
+
+    /// <summary>Gets the task's own type, echoed back.</summary>
+    [JsonPropertyName("type")]
+    public ZabbixProxyTaskType Type { get; init; }
+
+    /// <summary>Gets when the result was produced.</summary>
+    [JsonPropertyName("clock")]
+    [JsonConverter(typeof(ZabbixUnixTimeConverter))]
+    public DateTimeOffset Clock { get; init; }
+
+    /// <summary>Gets the task's time to live, echoed from it, to the second; <see cref="TimeSpan.Zero"/> when the task carried none.</summary>
+    [JsonPropertyName("ttl")]
+    [JsonConverter(typeof(ZabbixSecondsConverter))]
+    public TimeSpan Ttl { get; init; }
+
+    /// <summary>Gets 0 for success, 1 for failure.</summary>
+    [JsonPropertyName("status")]
+    public int Status { get; init; }
+
+    /// <summary>Gets the command's output or the failure reason.</summary>
+    [JsonPropertyName("info")]
+    public string? Info { get; init; }
+
+    /// <summary>Gets the task this is the result of.</summary>
+    [JsonPropertyName("parent_taskid")]
+    public ulong ParentTaskId { get; init; }
+}

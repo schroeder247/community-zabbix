@@ -80,7 +80,7 @@ A send can succeed and still report failed values. Check `Failed` on the respons
 | `InvalidOperationException` from `StartAsync` | An option is missing or can't be used. Nothing has started. | Its message says what to set, and `InnerException` lists each failure. Fix it and call `StartAsync` again. |
 | An active agent's checks never run | The server has no active checks for the host. | The host must exist under the name you passed, with items of type "Zabbix agent (active)". Look for event 3201, a refused request. |
 | A passive agent or listener refuses the server | The server's address isn't an allowed peer. | Add it to the allowed peers. Look for event 6003, a refused connection. |
-| Values pile up | The server isn't taking them. | Read `agent.Status`: its `Delivered`, `Rejected`, `Stored`, `Held`, `LastDelivered`, and `Fault`. See [Agents](guides/zabbix-agents.md). |
+| Values pile up | The server isn't taking them. | Read `agent.Status`: its `DeliveredCount`, `RejectedCount`, `Stored`, `Held`, `LastDelivered`, and `Fault`. See [Agents](guides/zabbix-agents.md). |
 | A plugin won't load | It's missing, names no entry, or was built against a later major version. On Linux and macOS, other accounts can write to its files or a folder above them. | `InvalidOperationException` says which. See [Plugins](guides/plugins.md). |
 
 ## TLS and PSK

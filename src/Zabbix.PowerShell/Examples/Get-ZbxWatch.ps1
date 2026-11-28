@@ -12,13 +12,13 @@ with its name, when it started, how many reads succeeded and failed, and how man
 only the runspace's own watches and sends nothing to the server.
 #>
 #region List the running watches
-# SucceededPolls and FailedPolls count the watch's reads of the server.
-Get-ZbxWatch | Select-Object Name, Started, SucceededPolls, FailedPolls
+# SucceededPollCount and FailedPollCount count the watch's reads of the server.
+Get-ZbxWatch | Select-Object Name, Started, SucceededPollCount, FailedPollCount
 #endregion
 
 #region Check whether a reader lost values
-# Dropped counts the values a slow Receive-ZbxWatch reader lost to its full buffer.
-(Get-ZbxWatch -Name 'requests').Dropped
+# DroppedCount counts the values a slow Receive-ZbxWatch reader lost to its full buffer.
+(Get-ZbxWatch -Name 'requests').DroppedCount
 #endregion
 
 Get-ZbxWatch | Stop-ZbxWatch

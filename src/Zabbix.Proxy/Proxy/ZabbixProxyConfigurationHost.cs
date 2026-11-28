@@ -1,0 +1,32 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. Copyright (c) 2026 schroeder247. SPDX-License-Identifier: MPL-2.0
+namespace Community.Zabbix.Proxy;
+
+/// <summary>A host the proxy monitors, as the server's <c>hosts</c> table sends it.</summary>
+public sealed record ZabbixProxyConfigurationHost
+{
+    /// <summary>Initializes a host.</summary>
+    /// <param name="hostId">The host's id.</param>
+    /// <param name="hostName">The technical name, which senders and agents use.</param>
+    /// <param name="name">The visible name.</param>
+    /// <param name="status">Whether it is monitored.</param>
+    public ZabbixProxyConfigurationHost(ulong hostId, string hostName, string name, ZabbixHostStatus status)
+    {
+        HostId = hostId;
+        HostName = hostName;
+        Name = name;
+        Status = status;
+    }
+
+    /// <summary>Gets the host's id.</summary>
+    public ulong HostId { get; init; }
+
+    /// <summary>Gets the technical name, which senders and agents use.</summary>
+    public string HostName { get; init; }
+
+    /// <summary>Gets the visible name.</summary>
+    public string Name { get; init; }
+
+    /// <summary>Gets whether it is monitored.</summary>
+    public ZabbixHostStatus Status { get; init; }
+}

@@ -139,7 +139,7 @@ public sealed class AdversarialStressHostTests
         await using AdversarialScriptedServer destination = await AdversarialScriptedServer.StartAsync((_, _, frame) => SenderSuccess(frame));
         HostApplicationBuilder builder = Builder();
         builder.Services.AddZabbixPushAgent("stress")
-            .AddTrapper(0, o => { o.Address = "127.0.0.1"; o.AllowedPeers.Add("127.0.0.1"); })                    // its intake holds the agent's MaxItems, 100,000
+            .WithTrapper(0, o => { o.Address = "127.0.0.1"; o.AllowedPeers.Add("127.0.0.1"); })                    // its intake holds the agent's MaxItems, 100,000
             .AddServer(new DnsEndPoint(destination.Node.Host, destination.Node.Port))
             .Configure(o => { o.Send.BatchSize = 50; o.Send.FlushInterval = TimeSpan.FromMilliseconds(20); o.Send.DrainTimeout = TimeSpan.FromSeconds(5); });
         using IHost host = builder.Build();
@@ -210,7 +210,7 @@ public sealed class AdversarialStressHostTests
             HostApplicationBuilder builder = Builder();
             builder.Services.AddZabbixActiveProxy("stress-proxy")
                 .WithServer(server.Node.ToDnsEndPoint())
-                .AddTrapper(0, o => o.Address = "127.0.0.1")
+                .WithTrapper(0, o => o.Address = "127.0.0.1")
                 .AllowPeer(IPAddress.Loopback)
                 .UseEntityFrameworkStore(o => o.UseSqlite($"Data Source={file};Pooling=False"))
                 .Configure(o => { o.DataInterval = TimeSpan.FromMilliseconds(20); o.PageSize = 25; o.DrainTimeout = TimeSpan.FromSeconds(2); });
@@ -218,7 +218,7 @@ public sealed class AdversarialStressHostTests
             using (IHost host = builder.Build())
             {
                 await host.StartAsync(TestContext.Current.CancellationToken);
-                var bound = (IPEndPoint)host.Services.GetRequiredKeyedService<ZabbixActiveProxy>("stress-proxy").Trapper!.LocalEndPoint!;
+                var bound = (IPEndPoint)host.Services.GetRequiredKeyedService<ZabbixActiveProxy>("stress-proxy").Listener!.LocalEndPoint!;
                 var trapper = new ZabbixServerNode(bound.Address.ToString(), bound.Port);
                 var midpoint = new Midpoint(StopAfter);
                 using var producers = new CancellationTokenSource();
@@ -230,7 +230,7 @@ public sealed class AdversarialStressHostTests
 
             List<string> stored;
             lock (server.Stored) stored = [.. server.Stored.Select(value => value.Value)];
-            await using var reopened = new ZabbixEntityFrameworkStore<ZabbixValue>(o => o.UseSqlite($"Data Source={file};Pooling=False"), services: new ZabbixStoreServices { Name = "stress-proxy" });
+            await using var reopened = new ZabbixEntityFrameworkStore<ZabbixValue>(o => o.UseSqlite($"Data Source={file};Pooling=False"), new ZabbixStorePolicy<ZabbixValue> { Name = "stress-proxy" });
             var kept = new List<string>();
             while (reopened.TryLease(out ZabbixStoreEntry<ZabbixValue> entry)) kept.Add(entry.Record.Value);
             Assert.Equal(stored.Count, stored.Distinct(StringComparer.Ordinal).Count());
@@ -268,7 +268,7 @@ public sealed class AdversarialStressHostTests
     public async Task A_passive_proxy_pulled_while_trapping_and_stopped_mid_traffic_never_hands_a_value_out_twice()
     {
         HostApplicationBuilder builder = Builder();
-        builder.Services.AddZabbixPassiveProxy("stress-passive").AddTrapper(0, o => o.Address = "127.0.0.1").AllowPeer(IPAddress.Loopback).WithVersion("7.4.0").Configure(o => o.PageSize = 25);
+        builder.Services.AddZabbixPassiveProxy("stress-passive").WithTrapper(0, o => o.Address = "127.0.0.1").AllowPeer(IPAddress.Loopback).WithVersion("7.4.0").Configure(o => o.PageSize = 25);
         using IHost host = builder.Build();
         await host.StartAsync(TestContext.Current.CancellationToken);
         var bound = (IPEndPoint)host.Services.GetRequiredKeyedService<ZabbixPassiveProxy>("stress-passive").Listener!.LocalEndPoint!;
@@ -414,10 +414,10 @@ public sealed class AdversarialStressHostTests
         services.AddLogging();
         _ = registration switch
         {
-            "agent" => (object)services.AddZabbixPushAgent("never").AddTrapper(0, o => o.AllowedPeers.Add("127.0.0.1")).AddServer(new DnsEndPoint("127.0.0.1", 1)),
+            "agent" => (object)services.AddZabbixPushAgent("never").WithTrapper(0, o => o.AllowedPeers.Add("127.0.0.1")).AddServer(new DnsEndPoint("127.0.0.1", 1)),
             "active agent" => services.AddZabbixActiveAgent("never").AddServer(new DnsEndPoint("127.0.0.1", 1)),
-            "proxy" => services.AddZabbixActiveProxy("never").WithServer(new DnsEndPoint("127.0.0.1", 1)).AddTrapper(0).AllowPeer(IPAddress.Loopback),
-            "passive proxy" => services.AddZabbixPassiveProxy("never").AddTrapper(0).AllowPeer(IPAddress.Loopback).WithVersion("7.4.0"),
+            "proxy" => services.AddZabbixActiveProxy("never").WithServer(new DnsEndPoint("127.0.0.1", 1)).WithTrapper(0).AllowPeer(IPAddress.Loopback),
+            "passive proxy" => services.AddZabbixPassiveProxy("never").WithTrapper(0).AllowPeer(IPAddress.Loopback).WithVersion("7.4.0"),
             "passive agent" => services.AddZabbixPassiveAgent("never").Configure(o => { o.Port = 0; o.AllowedPeers.Add("127.0.0.1"); }),
             _ => throw new ArgumentOutOfRangeException(nameof(registration), registration, "no such registration"),
         };

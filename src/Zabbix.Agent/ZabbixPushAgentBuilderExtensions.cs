@@ -133,38 +133,38 @@ public static class ZabbixPushAgentBuilderExtensions
         }
 
         /// <summary>
-        /// Sends what <paramref name="collect"/> returns every <paramref name="interval"/>: a value for any host and key, for
+        /// Sends what <paramref name="read"/> returns every <paramref name="interval"/>: a value for any host and key, for
         /// items known only at run time.
         /// </summary>
         /// <param name="interval">How often to collect and send.</param>
-        /// <param name="collect">One value: <c>() =&gt; new ZabbixValue("web-01", "app.memory", memory, DateTimeOffset.UtcNow)</c>.</param>
+        /// <param name="read">One value: <c>() =&gt; new ZabbixValue("web-01", "app.memory", memory, DateTimeOffset.UtcNow)</c>.</param>
         /// <returns>The builder.</returns>
-        public TBuilder AddPoll(TimeSpan interval, Func<ZabbixValue> collect)
+        public TBuilder AddPoll(TimeSpan interval, Func<ZabbixValue> read)
         {
-            ArgumentNullException.ThrowIfNull(collect);
-            return builder.AddPoll(interval, _ => ValueTask.FromResult<IEnumerable<ZabbixValue>>([collect()]));
+            ArgumentNullException.ThrowIfNull(read);
+            return builder.AddPoll(interval, _ => ValueTask.FromResult<IEnumerable<ZabbixValue>>([read()]));
         }
 
-        /// <summary>Sends what <paramref name="collect"/> returns every <paramref name="interval"/>: a value for any host and key, read asynchronously.</summary>
+        /// <summary>Sends what <paramref name="read"/> returns every <paramref name="interval"/>: a value for any host and key, read asynchronously.</summary>
         /// <param name="interval">How often to collect and send.</param>
-        /// <param name="collect">One value, collected within the poll's cancellation.</param>
+        /// <param name="read">One value, collected within the poll's cancellation.</param>
         /// <returns>The builder.</returns>
-        public TBuilder AddPoll(TimeSpan interval, Func<CancellationToken, ValueTask<ZabbixValue>> collect)
+        public TBuilder AddPoll(TimeSpan interval, Func<CancellationToken, ValueTask<ZabbixValue>> read)
         {
-            ArgumentNullException.ThrowIfNull(collect);
-            return builder.AddPoll(interval, async cancellationToken => (IEnumerable<ZabbixValue>)[await collect(cancellationToken).ConfigureAwait(false)]);
+            ArgumentNullException.ThrowIfNull(read);
+            return builder.AddPoll(interval, async cancellationToken => (IEnumerable<ZabbixValue>)[await read(cancellationToken).ConfigureAwait(false)]);
         }
 
-        /// <summary>Sends what <paramref name="collect"/> returns every <paramref name="interval"/>: several values for any hosts and keys.</summary>
+        /// <summary>Sends what <paramref name="read"/> returns every <paramref name="interval"/>: several values for any hosts and keys.</summary>
         /// <param name="interval">How often to collect and send.</param>
-        /// <param name="collect">The values, collected within the poll's cancellation.</param>
+        /// <param name="read">The values, collected within the poll's cancellation.</param>
         /// <returns>The builder.</returns>
         /// <exception cref="ArgumentOutOfRangeException"><paramref name="interval"/> isn't positive.</exception>
-        public TBuilder AddPoll(TimeSpan interval, Func<CancellationToken, ValueTask<IEnumerable<ZabbixValue>>> collect)
+        public TBuilder AddPoll(TimeSpan interval, Func<CancellationToken, ValueTask<IEnumerable<ZabbixValue>>> read)
         {
-            ArgumentNullException.ThrowIfNull(collect);
+            ArgumentNullException.ThrowIfNull(read);
             ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(interval, TimeSpan.Zero);
-            return builder.AddSource(provider => ZabbixPoll.Every(interval, collect,
+            return builder.AddSource(provider => ZabbixPoll.Every(interval, read,
                 provider.GetRequiredService<TimeProvider>(), provider.GetRequiredService<ILoggerFactory>().CreateLogger(typeof(ZabbixPoll))));
         }
 
@@ -226,27 +226,6 @@ public static class ZabbixPushAgentBuilderExtensions
                 return new ZabbixMeterSource(meterName, interval, () => HostOf(options.Get(name), name),
                     provider.GetRequiredService<TimeProvider>(), provider.GetRequiredService<ILoggerFactory>().CreateLogger<ZabbixMeterSource>());
             });
-        }
-
-        /// <summary>
-        /// Adds the agent's health check to the container's health checks, as <c>zabbix-agent-{name}</c> with the
-        /// <c>zabbix</c> and <c>agent</c> tags. A web host maps them with <c>MapHealthChecks</c>, and a worker publishes them
-        /// through an <c>IHealthCheckPublisher</c>. With several destinations, the check reports the worst.
-        /// </summary>
-        /// <returns>The builder.</returns>
-        public TBuilder AddHealthCheck() => builder.AddHealthCheck(static _ => { });
-
-        /// <summary>Adds the agent's health check, as <c>AddHealthCheck()</c> does, with its thresholds set.</summary>
-        /// <param name="configure">Sets the thresholds.</param>
-        /// <returns>The builder.</returns>
-        /// <exception cref="OptionsValidationException">The thresholds don't validate.</exception>
-        public TBuilder AddHealthCheck(Action<ZabbixComponentHealthCheckOptions> configure)
-        {
-            ArgumentNullException.ThrowIfNull(builder);
-            ArgumentNullException.ThrowIfNull(configure);
-            string name = builder.Name;
-            ZabbixComponentHealthChecks.Add(builder.Services, "zabbix-agent-" + name, provider => provider.GetRequiredKeyedService<ZabbixPushAgent>(name).Statuses, configure);
-            return builder;
         }
 
         /// <summary>Sets any of the agent's options, in order with the other verbs.</summary>

@@ -39,7 +39,7 @@ public sealed class AdversarialListenerEdgeTests
         var options = new ZabbixListenerOptions { Address = "127.0.0.1", Port = 0, Timeout = TimeSpan.FromMinutes(2), MaxPayloadBytes = 16 * 1024 * 1024 };
         options.AllowedPeers.Add("127.0.0.1");
         var listener = new ZabbixListener(options, (request, _) => ValueTask.FromResult<ReadOnlyMemory<byte>>(Encoding.ASCII.GetBytes(request.Payload.Length.ToString(System.Globalization.CultureInfo.InvariantCulture))), transport);
-        await listener.StartingAsync(TestContext.Current.CancellationToken);
+        await listener.OnStartingAsync(TestContext.Current.CancellationToken);
         await listener.StartAsync(TestContext.Current.CancellationToken);
         try
         {
@@ -57,9 +57,9 @@ public sealed class AdversarialListenerEdgeTests
         }
         finally
         {
-            await listener.StoppingAsync(TestContext.Current.CancellationToken);
-            await listener.StopAsync(TestContext.Current.CancellationToken);
-            await listener.StoppedAsync(TestContext.Current.CancellationToken);
+            await listener.OnStoppingAsync(TestContext.Current.CancellationToken);
+            await listener.OnStopAsync(TestContext.Current.CancellationToken);
+            await listener.OnStoppedAsync(TestContext.Current.CancellationToken);
             await listener.DisposeAsync();
         }
     }
@@ -139,7 +139,7 @@ public sealed class AdversarialListenerEdgeTests
     private static async Task RunAsync(ZabbixListenerOptions options, IConnectionListenerFactory transport, int rounds)
     {
         var listener = new ZabbixListener(options, (_, _) => ValueTask.FromResult<ReadOnlyMemory<byte>>("{\"response\":\"success\"}"u8.ToArray()), transport);
-        await listener.StartingAsync(TestContext.Current.CancellationToken);
+        await listener.OnStartingAsync(TestContext.Current.CancellationToken);
         await listener.StartAsync(TestContext.Current.CancellationToken);
         var endPoint = (IPEndPoint)listener.LocalEndPoint!;
         for (int i = 0; i < rounds; i++)
@@ -158,9 +158,9 @@ public sealed class AdversarialListenerEdgeTests
             try { while (await garbage.GetStream().ReadAsync(sink, TestContext.Current.CancellationToken).AsTask().WaitAsync(Failsafe, TimeProvider.System, TestContext.Current.CancellationToken) > 0) { } }
             catch (IOException) { /* reset */ }
         }
-        await listener.StoppingAsync(TestContext.Current.CancellationToken);
-        await listener.StopAsync(TestContext.Current.CancellationToken);
-        await listener.StoppedAsync(TestContext.Current.CancellationToken);
+        await listener.OnStoppingAsync(TestContext.Current.CancellationToken);
+        await listener.OnStopAsync(TestContext.Current.CancellationToken);
+        await listener.OnStoppedAsync(TestContext.Current.CancellationToken);
         await listener.DisposeAsync();
     }
 }

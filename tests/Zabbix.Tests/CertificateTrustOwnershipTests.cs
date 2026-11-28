@@ -173,7 +173,7 @@ public sealed class CertificateTrustOwnershipTests : IDisposable
         var services = new ServiceCollection();
         services.AddLogging();
         services.AddZabbixActiveProxy("proxy-01").WithServer(new System.Net.DnsEndPoint("127.0.0.1", ClosedPort()))
-            .AddTrapper(0, o => o.Address = "127.0.0.1")
+            .WithTrapper(0, o => o.Address = "127.0.0.1")
             .AllowPeer(System.Net.IPAddress.Loopback)
             .Configure(o => o.Connection.Tls = _certificate);
         ServiceProvider provider = services.BuildServiceProvider();
@@ -199,7 +199,7 @@ public sealed class CertificateTrustOwnershipTests : IDisposable
             Tls = new ZabbixTlsOptions { CaFile = _certificate.CaFile, CertificateFile = _certificate.CertificateFile, KeyFile = _certificate.KeyFile },
         };
         var listener = new ZabbixListener(options, (_, _) => ValueTask.FromResult(ReadOnlyMemory<byte>.Empty), ListenerTests.Transport());
-        await listener.StartingAsync(TestContext.Current.CancellationToken);
+        await listener.OnStartingAsync(TestContext.Current.CancellationToken);
         ZabbixCertificateTrust trust = listener.CertificateTrust!;
         Assert.False(trust.IsReleased);
 

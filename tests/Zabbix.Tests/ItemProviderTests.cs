@@ -123,7 +123,7 @@ public sealed class ItemProviderTests
         ZabbixItemDictionary chained = agent.Items
             .Add("app.one", _ => "1")
             .Register(items => items.AddItems(new FixedItems("2", "app.two")).AddItem("app.three", _ => "3"))
-            .AddPlugins(new ZabbixPluginOptions());                                       // lists none: loads nothing
+            .Register(items => items.AddPlugins(new ZabbixPluginOptions()));              // lists none: loads nothing
         IZabbixItemRegistry registry = agent.Items;
 
         Assert.Same(agent.Items, chained);

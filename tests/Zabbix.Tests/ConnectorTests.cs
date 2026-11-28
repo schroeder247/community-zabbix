@@ -40,7 +40,7 @@ public sealed class ConnectorTests
         ZabbixConnectorEvent @event = Assert.IsType<ZabbixConnectorEvent>(records[1]);
         Assert.Equal(100UL, value.ItemId);
         Assert.Equal("web-01", value.Host!.HostName);
-        Assert.Equal(0.42, value.Value.GetDouble());
+        Assert.Equal("0.42", value.Value);
         Assert.Equal(new ZabbixClock(1_700_000_000, 501), value.Exact);
         Assert.Equal("cpu", value.ItemTags![0].Value);
         Assert.Equal(77UL, @event.EventId);
@@ -58,12 +58,12 @@ public sealed class ConnectorTests
         ZabbixConnectorValue log = Assert.IsType<ZabbixConnectorValue>(ZabbixConnectorFeed.Parse(Encoding.UTF8.GetBytes(LogLine)));
 
         Assert.Equal(200UL, log.ItemId);
-        Assert.Equal(1_699_999_999, log.Timestamp);
+        Assert.Equal(DateTimeOffset.FromUnixTimeSeconds(1_699_999_999), log.Timestamp);
         Assert.Equal("kernel", log.Source);
         Assert.Equal(4, log.Severity);                                                    // a log's own severity, not a trigger's
         Assert.Equal(ZabbixItemValueType.Log, log.Type);
         Assert.Equal(1234, log.LogEventId);
-        Assert.Equal("oops", log.Value.GetString());
+        Assert.Equal("oops", log.Value);
     }
 
     [Theory]

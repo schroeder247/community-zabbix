@@ -88,7 +88,7 @@ public sealed class AdversarialTrapperRowTests
         Directory.CreateDirectory(directory);
         try
         {
-            await using (var store = new ZabbixEntityFrameworkStore<ZabbixValue>(options => options.UseSqlite($"Data Source={Path.Combine(directory, "store.db")};Pooling=False"), services: new ZabbixStoreServices { Name = "trap" }))
+            await using (var store = new ZabbixEntityFrameworkStore<ZabbixValue>(options => options.UseSqlite($"Data Source={Path.Combine(directory, "store.db")};Pooling=False"), new ZabbixStorePolicy<ZabbixValue> { Name = "trap" }))
             {
                 var trapper = new ZabbixTrapper(store);
 

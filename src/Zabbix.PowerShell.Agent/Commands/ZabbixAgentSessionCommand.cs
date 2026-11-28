@@ -76,9 +76,10 @@ public abstract class ZabbixAgentSessionCommand : ZabbixTlsCmdlet
 
     // The plugins -Plugin lists, as an application's AddPlugins takes them; null when none is listed. Writes the error
     // and answers false when -Plugin has nowhere to load from.
-    private protected bool TryPluginOptions(out ZabbixPluginOptions? plugins)
+    private protected bool TryPluginOptions(out ZabbixPluginOptions? plugins, out IConfiguration? settings)
     {
         plugins = null;
+        settings = null;
         if (Plugin is null) return true;
         if (PluginPath is null)
         {
@@ -86,17 +87,14 @@ public abstract class ZabbixAgentSessionCommand : ZabbixTlsCmdlet
                 "ZabbixPluginPathMissing", ErrorCategory.InvalidArgument, Plugin));
             return false;
         }
-        plugins = new ZabbixPluginOptions
-        {
-            Path = SessionState.Path.GetUnresolvedProviderPathFromPSPath(PluginPath),
-            Settings = new ConfigurationBuilder().AddInMemoryCollection(Flatten(PluginSetting, prefix: null)).Build(),
-        };
-        foreach (string name in Plugin) plugins.Load.Add(name);
+        plugins = new ZabbixPluginOptions { Path = SessionState.Path.GetUnresolvedProviderPathFromPSPath(PluginPath) };
+        foreach (string name in Plugin) plugins.Assemblies.Add(name);
+        settings = new ConfigurationBuilder().AddInMemoryCollection(Flatten(PluginSetting, prefix: null)).Build();
         return true;
     }
 
     // A hashtable as configuration keys: nested hashtables are sections (SqlServer:ConnectionString), a list's items
-    // are numbered (Load:0), and a value is its invariant text.
+    // are numbered (Assemblies:0), and a value is its invariant text.
     private static IEnumerable<KeyValuePair<string, string?>> Flatten(IDictionary? table, string? prefix)
     {
         if (table is null) yield break;

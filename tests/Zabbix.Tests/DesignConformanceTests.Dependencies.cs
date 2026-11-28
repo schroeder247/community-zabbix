@@ -105,9 +105,10 @@ public sealed partial class DesignConformanceTests
         Assert.Equal(ProxyAspNetCoreAssemblies.AsEnumerable(), assemblies.Where(name => name.StartsWith("Microsoft.AspNetCore.", StringComparison.Ordinal)));
         Assert.Equal(
         [
-            "Community.Zabbix.ZabbixHostStatus", "Community.Zabbix.ZabbixItemStatus", "Community.Zabbix.ZabbixItemType",
-            "Community.Zabbix.ZabbixItemValueType", "Community.Zabbix.ZabbixProxyOperatingMode", "Community.Zabbix.ZabbixSeverity",
-            "Community.Zabbix.ZabbixTag", "Community.Zabbix.ZabbixTagOrigin", "Community.Zabbix.ZabbixTlsAcceptModes",
+            "Community.Zabbix.ZabbixAvailability", "Community.Zabbix.ZabbixHostStatus", "Community.Zabbix.ZabbixItemAuthenticationType",
+            "Community.Zabbix.ZabbixItemStatus", "Community.Zabbix.ZabbixItemType", "Community.Zabbix.ZabbixItemValueType",
+            "Community.Zabbix.ZabbixProxyOperatingMode", "Community.Zabbix.ZabbixScriptExecuteOn", "Community.Zabbix.ZabbixScriptType",
+            "Community.Zabbix.ZabbixSeverity", "Community.Zabbix.ZabbixTag", "Community.Zabbix.ZabbixTagOrigin", "Community.Zabbix.ZabbixTlsAcceptModes",
         ], apiTypes);
     }
 

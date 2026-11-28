@@ -208,11 +208,11 @@ try
 }
 catch (OperationCanceledException)
 {
-    Console.WriteLine($"stopped: {watcher.SucceededPolls} polls, {watcher.FailedPolls} failed, {watcher.DroppedCount} dropped");
+    Console.WriteLine($"stopped: {watcher.SucceededPollCount} polls, {watcher.FailedPollCount} failed, {watcher.DroppedCount} dropped");
 }
 ```
 
-A failed tick doesn't end the watcher. A group that doesn't exist yet counts in `FailedPolls`, and the next tick tries again. A one-time
+A failed tick doesn't end the watcher. A group that doesn't exist yet counts in `FailedPollCount`, and the next tick tries again. A one-time
 read, such as `GetLatestAsync`, of a name that matches nothing throws `ZabbixNotFoundException`. To check first, call `ExistsAsync`.
 
 ## Run an agent
@@ -343,8 +343,8 @@ An agent is a hosted service in the same application. Add this before `builder.B
 ```csharp
 builder.Services.AddZabbixPushAgent("web-01")
     .AddServer("zbx-server-01")
-    .AddPoll(new ZabbixItemKey<long>("app.requests"), TimeSpan.FromSeconds(30), () => Environment.ProcessorCount)
-    .AddHealthCheck();
+    .AddPoll(new ZabbixItemKey<long>("app.requests"), TimeSpan.FromSeconds(30), () => Environment.ProcessorCount);
+builder.Services.AddHealthChecks().AddZabbixPushAgent("web-01");
 ```
 
 The API's standard resilience handler logs one `Polly` line per call at `Information`. To quiet it, raise the `Polly` category to

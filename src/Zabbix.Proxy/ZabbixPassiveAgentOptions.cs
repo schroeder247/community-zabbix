@@ -38,7 +38,7 @@ public sealed class ZabbixPassiveAgentOptions : ZabbixListenerOptions, IValidata
     /// four every agent answers (docs/guides/bundled-items.md); on by default. A handler or a provider of the same name
     /// is answered instead.
     /// </summary>
-    public bool BundledItems { get; set; } = true;
+    public bool IncludeBundledItems { get; set; } = true;
 
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
         => Validate(validationContext).Concat(Hosting.ZabbixOptionsRanges.Failures(

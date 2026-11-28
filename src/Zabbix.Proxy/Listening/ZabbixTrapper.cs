@@ -82,7 +82,7 @@ internal sealed partial class ZabbixTrapperJson : JsonSerializerContext
 /// it is, so a channel in a drop mode (whose <c>TryWrite</c> answers <see langword="true"/> for a value it drops) must
 /// not be handed to a trapper: give it a channel in <see cref="BoundedChannelFullMode.Wait"/> mode. A
 /// <see cref="ChannelWriter{T}"/> does not expose its full mode, so the trapper cannot refuse one in a drop mode. The counts are the <see cref="ValuesInstrument"/> counter (by
-/// <see cref="OutcomeTag"/>); <see cref="Received"/>/<see cref="Failed"/> read the same totals atomically.
+/// <see cref="OutcomeTag"/>); <see cref="ReceivedCount"/>/<see cref="FailedCount"/> read the same totals atomically.
 /// <para>A row's <c>state</c> 1 is a not-supported value (<see cref="ZabbixValue.IsSupported"/>); a row without a value
 /// is processed but writes nothing, as <see cref="ZabbixValue"/> has no value-less form. A 4.4 or later agent names its
 /// items by id, which only a receiver holding the configuration resolves (<see cref="Proxy.ZabbixProxyAdmission"/>); this
@@ -140,10 +140,10 @@ public sealed class ZabbixTrapper
     public ZabbixRequestCallback Handler => HandleAsync;
 
     /// <summary>Values received since start; an atomic read of the counter's processed total.</summary>
-    public long Received => Interlocked.Read(ref _received);
+    public long ReceivedCount => Interlocked.Read(ref _received);
 
     /// <summary>Values refused since start (unnamed, or not taken by the writer); an atomic read of the failed total.</summary>
-    public long Failed => Interlocked.Read(ref _failed);
+    public long FailedCount => Interlocked.Read(ref _failed);
 
     private const int NotSupported = 1;                                                 // ITEM_STATE_NOTSUPPORTED
     private const int SessionTokenLength = 32;                                          // ZBX_SESSION_TOKEN_SIZE

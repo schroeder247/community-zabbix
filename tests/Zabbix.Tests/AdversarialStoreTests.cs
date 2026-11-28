@@ -24,8 +24,8 @@ public sealed class AdversarialStoreTests
 
     public static TheoryData<string> Kinds => new("memory", "durable");
 
-    private static ZabbixStore<int> Store(string kind, ZabbixStorePolicy<int>? policy = null, ZabbixStoreServices? services = null)
-        => kind == "memory" ? new ZabbixMemoryStore<int>(policy, services) : new AdversarialRowStore<int>(policy, services);
+    private static ZabbixStore<int> Store(string kind, ZabbixStorePolicy<int>? policy = null, IMeterFactory? meters = null)
+        => kind == "memory" ? new ZabbixMemoryStore<int>(policy, loggers: null, time: null, meters) : new AdversarialRowStore<int>(policy, meters: meters);
 
     [Theory]
     [MemberData(nameof(Kinds))]
@@ -66,7 +66,7 @@ public sealed class AdversarialStoreTests
         using ServiceProvider provider = new ServiceCollection().AddMetrics().BuildServiceProvider();
         IMeterFactory meters = provider.GetRequiredService<IMeterFactory>();
         using var acknowledged = new MetricCollector<long>(meters, ZabbixTelemetryNames.Store, "zabbix.store.acknowledged");
-        await using ZabbixStore<int> store = Store(kind, services: new ZabbixStoreServices { Name = "adv", Meters = meters });
+        await using ZabbixStore<int> store = Store(kind, new ZabbixStorePolicy<int> { Name = "adv" }, meters);
         for (int i = 1; i <= 3; i++) await store.WriteAsync(i, TestContext.Current.CancellationToken);
         var leased = new List<ZabbixStoreEntry<int>>();
         while (store.TryLease(out ZabbixStoreEntry<int> entry)) leased.Add(entry);
@@ -163,7 +163,7 @@ public sealed class AdversarialStoreTests
         // The write that waits for its commit is told; the commit runs on the store's loop, not on the writer's thread.
         var logs = new FakeLogCollector();
         using ILoggerFactory loggers = LoggerFactory.Create(logging => logging.AddProvider(new FakeLoggerProvider(logs)).SetMinimumLevel(LogLevel.Trace));
-        await using var store = new AdversarialRowStore<int>(services: new ZabbixStoreServices { Name = "adv", LoggerFactory = loggers }) { FailAppends = true };
+        await using var store = new AdversarialRowStore<int>(new ZabbixStorePolicy<int> { Name = "adv" }, loggers) { FailAppends = true };
 
         Exception? thrown = await Record.ExceptionAsync(() => store.WriteAsync(1, TestContext.Current.CancellationToken).AsTask());
 
@@ -288,7 +288,7 @@ public sealed class AdversarialStoreTests
         var store = new System.Runtime.CompilerServices.StrongBox<ZabbixStore<int>?>();
         using var probing = new ProbingLoggerProvider(() => Task.Run(() => store.Value!.TryPeek(out _)).Wait(TimeSpan.FromSeconds(2)));
         using var loggers = LoggerFactory.Create(builder => builder.AddProvider(probing));
-        await using (store.Value = new AdversarialRowStore<int>(new ZabbixStorePolicy<int> { MaxItems = 1, FullMode = BoundedChannelFullMode.DropWrite }, new ZabbixStoreServices { LoggerFactory = loggers }))
+        await using (store.Value = new AdversarialRowStore<int>(new ZabbixStorePolicy<int> { MaxItems = 1, FullMode = BoundedChannelFullMode.DropWrite }, loggers))
         {
             Assert.True(store.Value.TryWrite(1));
             Assert.True(store.Value.TryWrite(2));                                       // full: shed, counted and logged

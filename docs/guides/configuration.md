@@ -9,6 +9,7 @@ Bind servers, agents, and listeners from one document: the `Zabbix` section of `
 
 ```bash
 dotnet add package Community.Zabbix.Sdk      # AddZabbixClients: the servers
+dotnet add package Community.Zabbix.Wire     # AddZabbixWireClients: the wire clients (optional)
 dotnet add package Community.Zabbix.Agent    # AddZabbixAgents: the push and active agents (optional)
 dotnet add package Community.Zabbix.Proxy    # AddZabbixProxies: the push agents with their trappers, the passive agents, and the proxies (optional)
 ```
@@ -64,18 +65,19 @@ Every section is a map from a name to one row of options. A row's keys are the o
 | Section | Bound by | Options of a row |
 | --- | --- | --- |
 | `Zabbix:Servers:{name}` | `AddZabbixClients` | `ZabbixClientOptions`, with a `Resilience` subsection in the shape of `HttpStandardResilienceOptions` |
+| `Zabbix:WireClients:{name}` | `AddZabbixWireClients` | `ZabbixWireClientOptions`: the server or proxy, the token, and the `Connection` subsection |
 | `Zabbix:PushAgents:{name}` | `AddZabbixAgents`, `AddZabbixProxies` | `ZabbixPushAgentOptions` |
 | `Zabbix:PushAgents:{name}:Trapper` | `AddZabbixProxies` only | `ZabbixListenerOptions`: the agent's trapper listener |
 | `Zabbix:ActiveAgents:{name}` | `AddZabbixAgents` only | `ZabbixActiveAgentOptions` |
 | `Zabbix:PassiveAgents:{name}` | `AddZabbixProxies` only | `ZabbixPassiveAgentOptions` |
-| `Zabbix:ActiveAgents:{name}:Plugins`, `Zabbix:PassiveAgents:{name}:Plugins` | `AddPlugins(section)` on the agent's builder, from `Community.Zabbix.Agent.Plugins`. No document root calls it. | `Path`, `Load`, and each plugin's settings under its name ([Plugins](plugins.md)) |
+| `Zabbix:ActiveAgents:{name}:Plugins`, `Zabbix:PassiveAgents:{name}:Plugins` | `AddPlugins(section)` on the agent's builder, from `Community.Zabbix.Agent.Plugins`. No document root calls it. | `Path`, `Assemblies`, and each plugin's settings under its name ([Plugins](plugins.md)) |
 | `Zabbix:Proxies:{name}` | `AddZabbixProxies` only | `ZabbixProxyOptions`. `Mode` picks an active (the default) or a passive proxy. |
 
 - A root binds only its own sections and leaves the rest alone, so one document can serve several processes.
 - A process that hosts active agents and listeners calls both hosting roots. One that also calls the API adds `AddZabbixClients`.
 - Each root reads the names once, when you call it. A name that a configuration reload adds isn't registered.
-- A wire client has no section in the document. Its builder's `Bind` reads a section you name, with the names of `ZabbixWireClientOptions`.
-  See [Register it in a host](wire-client.md#register-it-in-a-host).
+- A wire client's row is `AddZabbixWireClient(name).Bind(row)`, so a call of the same name in code adds to it, and
+  `IZabbixWireClientFactory.Create(name)` returns it. See [Register it in a host](wire-client.md#register-it-in-a-host).
 
 ## Configure a server
 
@@ -150,7 +152,7 @@ builder.Services.AddZabbixProxies(builder.Configuration);   // PushAgents with t
 - **An agent's `Trapper`.** Without `Community.Zabbix.Proxy`, this subsection isn't bound.
 - **`KeyRules`.** On an active or passive agent, these are Zabbix's `AllowKey` and `DenyKey` lines, tried in order. Rules that don't
   parse, or that allow every key, fail validation at start.
-- **`BundledItems`.** The agents answer Zabbix's own keys by default, and `"BundledItems": false` leaves them out. See
+- **`IncludeBundledItems`.** The agents answer Zabbix's own keys by default, and `"IncludeBundledItems": false` leaves them out. See
   [Bundled items](bundled-items.md).
 
 ## Combine a document with code

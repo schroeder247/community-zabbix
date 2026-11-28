@@ -16,7 +16,7 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// the certificate parameters.</para>
 /// </summary>
 [Cmdlet(VerbsCommunications.Receive, "ZbxProxyConfig")]
-[OutputType(typeof(ZabbixProxyConfig))]
+[OutputType(typeof(ZabbixProxyConfiguration))]
 public sealed class ReceiveZbxProxyConfigCommand : ZabbixWireCmdlet
 {
     /// <summary>The proxy's name as the server knows it.</summary>
@@ -35,7 +35,7 @@ public sealed class ReceiveZbxProxyConfigCommand : ZabbixWireCmdlet
 
     /// <summary>The configuration already held (a prior pull's result); everything is asked for when omitted.</summary>
     [Parameter(ValueFromPipeline = true)]
-    public ZabbixProxyConfig? Held { get; set; }
+    public ZabbixProxyConfiguration? Held { get; set; }
 
     /// <inheritdoc/>
     protected override void ProcessRecord()
@@ -48,9 +48,9 @@ public sealed class ReceiveZbxProxyConfigCommand : ZabbixWireCmdlet
                 // The connection lives for the pull: disposing it releases what certificate mode read. Large replies:
                 // upstream's proxy receives its configuration as a large frame (zbx_tcp_recv_large).
                 using ZabbixWireLink link = ZabbixWireLinks.Open(nodes, options, time, loggers: null);
-                var uplink = new ZabbixProxyUplink(link.AsExchange(ZabbixExchangeOptions.AcceptLargeReplies), ProxyName, version: null, session: null, loggers: null, time);
-                return await uplink.GetConfigAsync(Held ?? ZabbixProxyConfig.Empty, cancellationToken).ConfigureAwait(false);
-            }, out ZabbixProxyConfig? config, ProxyName))
+                var uplink = new ZabbixProxyUplink(link.AsExchange(ZabbixExchangeOptions.AcceptLargeReplies), ProxyName, options: null, loggers: null, time, meters: null);
+                return await uplink.GetConfigurationAsync(Held ?? ZabbixProxyConfiguration.Empty, cancellationToken).ConfigureAwait(false);
+            }, out ZabbixProxyConfiguration? config, ProxyName))
         {
             WriteObject(config);
         }

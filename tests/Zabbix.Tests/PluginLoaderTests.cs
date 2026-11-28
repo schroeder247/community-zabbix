@@ -38,7 +38,7 @@ public sealed class PluginLoaderTests : IDisposable
         Plugin("Beta", "plugin.beta", dependencyVersion: 2);
         var agent = new Agent();
 
-        agent.AddPlugins(new ZabbixPluginOptions { Path = _root.FullName, Load = { "Alpha", "Beta" } });
+        agent.AddPlugins(new ZabbixPluginOptions { Path = _root.FullName, Assemblies = { "Alpha", "Beta" } });
 
         using ServiceProvider services = agent.Services.BuildServiceProvider();
         ZabbixItemProvider[] providers = [.. services.GetKeyedServices<ZabbixItemProvider>(new ZabbixItemsKey(agent.Name))];
@@ -55,7 +55,7 @@ public sealed class PluginLoaderTests : IDisposable
         OwnerOnly(folder);
         var agent = new Agent();
 
-        agent.AddPlugins(new ZabbixPluginOptions { Path = _root.FullName, Load = { "Copied" } });
+        agent.AddPlugins(new ZabbixPluginOptions { Path = _root.FullName, Assemblies = { "Copied" } });
 
         using ServiceProvider services = agent.Services.BuildServiceProvider();
         ZabbixItemProvider provider = Assert.Single(services.GetKeyedServices<ZabbixItemProvider>(new ZabbixItemsKey(agent.Name)));
@@ -69,7 +69,7 @@ public sealed class PluginLoaderTests : IDisposable
         IConfiguration configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
         {
             ["Plugins:Path"] = _root.FullName,
-            ["Plugins:Load"] = "Alpha",                                          // a comma-separated list
+            ["Plugins:Assemblies"] = "Alpha",                                          // a comma-separated list
             ["Plugins:Alpha:Prefix"] = "configured ",
         }).Build();
 
@@ -90,8 +90,8 @@ public sealed class PluginLoaderTests : IDisposable
         IConfiguration section = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
         {
             ["Path"] = _root.FullName,
-            ["Load:0"] = "Alpha",
-            ["Load:1"] = "Beta",
+            ["Assemblies:0"] = "Alpha",
+            ["Assemblies:1"] = "Beta",
         }).Build();
         var agent = new Agent();
 
@@ -102,13 +102,34 @@ public sealed class PluginLoaderTests : IDisposable
     }
 
     [Fact]
+    public async Task Options_given_in_code_take_each_plugin_s_settings_from_its_subsection_of_the_settings()
+    {
+        Plugin("Alpha", "plugin.alpha", dependencyVersion: 1);
+        IConfiguration settings = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["Alpha:Prefix"] = "coded ",
+            ["Beta:Prefix"] = "not loaded ",                                              // a plugin the options don't list
+        }).Build();
+        var withSettings = new Agent();
+        var withoutSettings = new Agent();
+
+        withSettings.AddPlugins(new ZabbixPluginOptions { Path = _root.FullName, Assemblies = { "Alpha" } }, settings);
+        withoutSettings.AddPlugins(new ZabbixPluginOptions { Path = _root.FullName, Assemblies = { "Alpha" } });
+
+        using ServiceProvider configured = withSettings.Services.BuildServiceProvider();
+        using ServiceProvider bare = withoutSettings.Services.BuildServiceProvider();
+        Assert.Equal("coded dependency 1", await Answer(Assert.Single(configured.GetKeyedServices<ZabbixItemProvider>(new ZabbixItemsKey(withSettings.Name))), "plugin.alpha"));
+        Assert.Equal("dependency 1", await Answer(Assert.Single(bare.GetKeyedServices<ZabbixItemProvider>(new ZabbixItemsKey(withoutSettings.Name))), "plugin.alpha"));
+    }
+
+    [Fact]
     public void A_plugin_nothing_lists_is_never_opened()
     {
         Plugin("Alpha", "plugin.alpha", dependencyVersion: 1);
         Plugin("Unlisted", "plugin.unlisted", dependencyVersion: 1);
         var agent = new Agent();
 
-        agent.AddPlugins(new ZabbixPluginOptions { Path = _root.FullName, Load = { "Alpha" } });
+        agent.AddPlugins(new ZabbixPluginOptions { Path = _root.FullName, Assemblies = { "Alpha" } });
 
         Assert.DoesNotContain(AssemblyLoadContext.All, context => context.Name == "Zabbix plugin Unlisted");
     }
@@ -117,7 +138,7 @@ public sealed class PluginLoaderTests : IDisposable
     public void A_listed_plugin_that_is_missing_fails_naming_where_it_was_looked_for()
     {
         InvalidOperationException failure = Assert.Throws<InvalidOperationException>(
-            () => new Agent().AddPlugins(new ZabbixPluginOptions { Path = _root.FullName, Load = { "Missing" } }));
+            () => new Agent().AddPlugins(new ZabbixPluginOptions { Path = _root.FullName, Assemblies = { "Missing" } }));
 
         Assert.Contains(Path.Combine(_root.FullName, "Missing", "Missing.dll"), failure.Message, StringComparison.Ordinal);
     }
@@ -129,7 +150,7 @@ public sealed class PluginLoaderTests : IDisposable
         OwnerOnly(_root.FullName);
 
         InvalidOperationException failure = Assert.Throws<InvalidOperationException>(
-            () => new Agent().AddPlugins(new ZabbixPluginOptions { Path = _root.FullName, Load = { "Bare" } }));
+            () => new Agent().AddPlugins(new ZabbixPluginOptions { Path = _root.FullName, Assemblies = { "Bare" } }));
 
         Assert.Contains("names no entry", failure.Message, StringComparison.Ordinal);
     }
@@ -145,7 +166,7 @@ public sealed class PluginLoaderTests : IDisposable
         OwnerOnly(_root.FullName);
 
         InvalidOperationException failure = Assert.Throws<InvalidOperationException>(
-            () => new Agent().AddPlugins(new ZabbixPluginOptions { Path = _root.FullName, Load = { "Future" } }));
+            () => new Agent().AddPlugins(new ZabbixPluginOptions { Path = _root.FullName, Assemblies = { "Future" } }));
 
         Assert.Contains("later major version", failure.Message, StringComparison.Ordinal);
     }
@@ -159,7 +180,7 @@ public sealed class PluginLoaderTests : IDisposable
         if (!OperatingSystem.IsWindows()) File.SetUnixFileMode(assembly, File.GetUnixFileMode(assembly) | UnixFileMode.GroupWrite);
 
         InvalidOperationException failure = Assert.Throws<InvalidOperationException>(
-            () => new Agent().AddPlugins(new ZabbixPluginOptions { Path = _root.FullName, Load = { "Open" } }));
+            () => new Agent().AddPlugins(new ZabbixPluginOptions { Path = _root.FullName, Assemblies = { "Open" } }));
 
         Assert.Contains("writable by accounts other than its owner", failure.Message, StringComparison.Ordinal);
     }
@@ -172,7 +193,7 @@ public sealed class PluginLoaderTests : IDisposable
         if (!OperatingSystem.IsWindows()) File.SetUnixFileMode(_root.FullName, File.GetUnixFileMode(_root.FullName) | UnixFileMode.OtherWrite);
 
         InvalidOperationException failure = Assert.Throws<InvalidOperationException>(
-            () => new Agent().AddPlugins(new ZabbixPluginOptions { Path = _root.FullName, Load = { "Under" } }));
+            () => new Agent().AddPlugins(new ZabbixPluginOptions { Path = _root.FullName, Assemblies = { "Under" } }));
 
         Assert.Contains("a folder above it", failure.Message, StringComparison.Ordinal);
     }
@@ -199,7 +220,7 @@ public sealed class PluginLoaderTests : IDisposable
         OwnerOnly(folder);
 
         InvalidOperationException failure = Assert.Throws<InvalidOperationException>(
-            () => new Agent().AddPlugins(new ZabbixPluginOptions { Path = _root.FullName, Load = { "Broken" } }));
+            () => new Agent().AddPlugins(new ZabbixPluginOptions { Path = _root.FullName, Assemblies = { "Broken" } }));
 
         Assert.Contains("The plugin 'Broken' could not be loaded", failure.Message, StringComparison.Ordinal);
     }
@@ -211,7 +232,7 @@ public sealed class PluginLoaderTests : IDisposable
     {
         Plugin("Alpha", "plugin.alpha", dependencyVersion: 1);
         var options = new ZabbixPluginOptions { Path = _root.FullName };
-        foreach (string name in load.Split(',')) options.Load.Add(name);
+        foreach (string name in load.Split(',')) options.Assemblies.Add(name);
 
         InvalidOperationException failure = Assert.Throws<InvalidOperationException>(() => new Agent().AddPlugins(options));
 
@@ -221,7 +242,7 @@ public sealed class PluginLoaderTests : IDisposable
     [Fact]
     public void A_list_without_a_path_is_refused_and_an_empty_list_loads_nothing()
     {
-        Assert.Throws<InvalidOperationException>(() => new Agent().AddPlugins(new ZabbixPluginOptions { Load = { "Alpha" } }));
+        Assert.Throws<InvalidOperationException>(() => new Agent().AddPlugins(new ZabbixPluginOptions { Assemblies = { "Alpha" } }));
 
         var agent = new Agent();
         agent.AddPlugins(new ZabbixPluginOptions());

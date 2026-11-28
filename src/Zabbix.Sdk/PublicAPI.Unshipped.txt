@@ -14,9 +14,9 @@ Community.Zabbix.IZabbixWatchable.Watch(Community.Zabbix.ZabbixWatchPlan! plan) 
 Community.Zabbix.IZabbixWatcher
 Community.Zabbix.IZabbixWatcher.Current.get -> System.Collections.Generic.IReadOnlyDictionary<(string! HostName, Community.Zabbix.ZabbixItemKey Key), Community.Zabbix.ZabbixValue!>!
 Community.Zabbix.IZabbixWatcher.DroppedCount.get -> long
-Community.Zabbix.IZabbixWatcher.FailedPolls.get -> long
+Community.Zabbix.IZabbixWatcher.FailedPollCount.get -> long
 Community.Zabbix.IZabbixWatcher.Plan.get -> Community.Zabbix.ZabbixWatchPlan!
-Community.Zabbix.IZabbixWatcher.SucceededPolls.get -> long
+Community.Zabbix.IZabbixWatcher.SucceededPollCount.get -> long
 Community.Zabbix.ZabbixActionClient
 Community.Zabbix.ZabbixActionClient.CountAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<long>!
 Community.Zabbix.ZabbixActionClient.GetAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixAction!>!>!
@@ -347,7 +347,6 @@ Community.Zabbix.ZabbixWatchPlan
 Community.Zabbix.ZabbixWatchPlan.<Clone>$() -> Community.Zabbix.ZabbixWatchPlan!
 Community.Zabbix.ZabbixWatchPlan.AllowedLateness.get -> System.TimeSpan?
 Community.Zabbix.ZabbixWatchPlan.AllowedLateness.init -> void
-Community.Zabbix.ZabbixWatchPlan.Deconstruct(out System.TimeSpan Interval) -> void
 Community.Zabbix.ZabbixWatchPlan.Equals(Community.Zabbix.ZabbixWatchPlan? other) -> bool
 Community.Zabbix.ZabbixWatchPlan.FullMode.get -> System.Threading.Channels.BoundedChannelFullMode
 Community.Zabbix.ZabbixWatchPlan.FullMode.init -> void
@@ -357,7 +356,7 @@ Community.Zabbix.ZabbixWatchPlan.MaxItems.get -> int
 Community.Zabbix.ZabbixWatchPlan.MaxItems.init -> void
 Community.Zabbix.ZabbixWatchPlan.RefreshInterval.get -> System.TimeSpan
 Community.Zabbix.ZabbixWatchPlan.RefreshInterval.init -> void
-Community.Zabbix.ZabbixWatchPlan.ZabbixWatchPlan(System.TimeSpan Interval) -> void
+Community.Zabbix.ZabbixWatchPlan.ZabbixWatchPlan(System.TimeSpan interval) -> void
 override Community.Zabbix.ZabbixWatchPlan.Equals(object? obj) -> bool
 override Community.Zabbix.ZabbixWatchPlan.GetHashCode() -> int
 override Community.Zabbix.ZabbixWatchPlan.ToString() -> string!

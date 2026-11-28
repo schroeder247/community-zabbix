@@ -60,10 +60,10 @@ public sealed class EfStorageTests
 
         public ZabbixEntityFrameworkStore<ZabbixValue> Store(string name)
         {
-            var services = new ZabbixStoreServices { Name = name };
+            var policy = new ZabbixStorePolicy<ZabbixValue> { Name = name };
             ZabbixEntityFrameworkStore<ZabbixValue> store = Provider == "sqlite"
-                ? new ZabbixEntityFrameworkStore<ZabbixValue>(options => options.UseSqlite(Connection), services: services)
-                : new ZabbixEntityFrameworkStore<ZabbixValue>(options => options.UseNpgsql(Connection), services: services);
+                ? new ZabbixEntityFrameworkStore<ZabbixValue>(options => options.UseSqlite(Connection), policy)
+                : new ZabbixEntityFrameworkStore<ZabbixValue>(options => options.UseNpgsql(Connection), policy);
             if (!_tables.Contains(store.Table)) _tables.Add(store.Table);
             return store;
         }
@@ -236,7 +236,7 @@ public sealed class EfStorageTests
                 await create.ExecuteNonQueryAsync(TestContext.Current.CancellationToken);
             }
             await using var store = new ZabbixEntityFrameworkStore<ZabbixValue>(options => options.UseSqlite($"Data Source={file};Mode=ReadOnly;Pooling=False"),
-                services: new ZabbixStoreServices { Name = UniqueName() });
+                new ZabbixStorePolicy<ZabbixValue> { Name = UniqueName() });
 
             InvalidOperationException refused = await Assert.ThrowsAsync<InvalidOperationException>(() => store.WriteAsync(Value(1), TestContext.Current.CancellationToken).AsTask());
 
@@ -259,7 +259,7 @@ public sealed class EfStorageTests
         try
         {
             await using var store = new ZabbixEntityFrameworkStore<ZabbixValue>(options => options.UseSqlite($"Data Source={file};Pooling=False"),
-                services: new ZabbixStoreServices { Name = UniqueName() });
+                new ZabbixStorePolicy<ZabbixValue> { Name = UniqueName() });
             Assert.Matches("^[a-z0-9_]+$", store.Table);
             await using (var seed = new SqliteConnection($"Data Source={file};Pooling=False"))
             {
@@ -288,7 +288,7 @@ public sealed class EfStorageTests
         try
         {
             ZabbixStore<ZabbixValue> built = new ZabbixEntityFrameworkStore<ZabbixValue>(
-                options => options.UseSqlite($"Data Source={file};Pooling=False"), new ZabbixStorePolicy<ZabbixValue> { MaxItems = 3 }, new ZabbixStoreServices { Name = UniqueName() });
+                options => options.UseSqlite($"Data Source={file};Pooling=False"), new ZabbixStorePolicy<ZabbixValue> { Name = UniqueName(), MaxItems = 3 });
             await using (built)
             {
                 ZabbixEntityFrameworkStore<ZabbixValue> store = Assert.IsType<ZabbixEntityFrameworkStore<ZabbixValue>>(built);

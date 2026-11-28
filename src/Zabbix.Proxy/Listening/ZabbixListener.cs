@@ -22,15 +22,22 @@ namespace Community.Zabbix.Listening;
 /// Accepts Zabbix connections and serves one framed request per connection through a handler.
 /// </summary>
 /// <remarks>
-/// <see cref="CreateBuilder"/> builds one on Kestrel's socket transport. The constructors take a transport of the caller's:
-/// <see cref="IConnectionListenerFactory"/>, an in-memory one in a test. It refuses a peer outside <see cref="ZabbixListenerOptions.AllowedPeers"/>, leases a slot from a per-peer
+/// <see cref="CreateBuilder"/> builds one on Kestrel's socket transport, and
+/// <see cref="ZabbixListenerServiceCollectionExtensions.AddZabbixListener"/> registers one in an application's host, which
+/// runs it. The constructors take a transport of the caller's: <see cref="IConnectionListenerFactory"/>, an in-memory one
+/// in a test. It refuses a peer outside <see cref="ZabbixListenerOptions.AllowedPeers"/>, leases a slot from a per-peer
 /// partition and a global concurrency limiter, admits the connection's protection against
 /// <see cref="ZabbixListenerOptions.TlsAccept"/>, then hands the first frame to the handler and writes the reply; a
-/// handler fault is answered <c>failed</c>. <c>StartingAsync</c> binds, <c>StoppingAsync</c> unbinds and
-/// <c>StopAsync</c> waits for the connections in flight.
+/// handler fault is answered <c>failed</c>. <see cref="StartAsync"/> binds and starts accepting, and <see cref="StopAsync"/>
+/// stops accepting, waits for the connections in flight and releases the port.
 /// <para>It owns its accept loop rather than using Kestrel's connection pipeline because <c>KestrelServer</c> needs a
 /// web host, which every trapper, passive agent and passive proxy consumer would then have to host. It publishes the
 /// equivalent instruments itself, on the <see cref="Diagnostics.ZabbixTelemetryNames.Listener"/> meter.</para>
+/// <para>
+/// A listener the application's container builds is the container's: whoever resolves it shares it, a caller's
+/// <see cref="Dispose"/> or <see cref="DisposeAsync"/> leaves it running, and the container disposes it. A listener you
+/// construct, or build with its builder, is yours to dispose.
+/// </para>
 /// </remarks>
 public sealed class ZabbixListener : IHostedLifecycleService, IAsyncDisposable, IDisposable
 {
@@ -56,13 +63,16 @@ public sealed class ZabbixListener : IHostedLifecycleService, IAsyncDisposable, 
     private int _active;
     private int _started;
     private int _disposed;
+    private int _shared;                                                                // the container's: a caller's dispose leaves it running
+    private int _released;                                                              // the container let it go
     private IConnectionListener? _listener;
     private IDisposable? _container;                                                    // the builder's, disposed with the listener
     private Task _accepting = Task.CompletedTask;
 
     /// <summary>
     /// Starts a builder for a listener on Kestrel's socket transport: where it binds, who may connect, and what answers a
-    /// request.
+    /// request. In an application with a host, <see cref="ZabbixListenerServiceCollectionExtensions.AddZabbixListener"/>
+    /// returns a builder with the same verbs.
     /// </summary>
     /// <returns>A builder whose <see cref="ZabbixListenerBuilder.Build"/> returns the listener.</returns>
     /// <example>
@@ -132,7 +142,7 @@ public sealed class ZabbixListener : IHostedLifecycleService, IAsyncDisposable, 
         _unresolved = new ZabbixLogOnce<string>(1024, TimeSpan.FromHours(1), _time);
     }
 
-    /// <summary>Where the listener is bound; <see langword="null"/> before <see cref="StartingAsync"/>.</summary>
+    /// <summary>Where the listener is bound; <see langword="null"/> before <see cref="StartAsync"/>.</summary>
     public EndPoint? LocalEndPoint => _listener?.EndPoint;
 
     /// <summary>Connections being handled now.</summary>
@@ -147,16 +157,70 @@ public sealed class ZabbixListener : IHostedLifecycleService, IAsyncDisposable, 
     /// <summary>How an allowed-peer name is resolved; the system resolver, asynchronously. Tests substitute it.</summary>
     internal Func<string, CancellationToken, Task<IPAddress[]>> Resolver { get; init; } = Dns.GetHostAddressesAsync;
 
+    /// <summary>
+    /// Binds the port and starts accepting connections. A second call does nothing: one listener runs one accept loop.
+    /// </summary>
+    /// <param name="cancellationToken">Cancels the bind.</param>
+    /// <returns>A task that completes when the listener accepts connections; <see cref="LocalEndPoint"/> then names where it's bound.</returns>
+    /// <exception cref="OptionsValidationException">The options don't validate: the exception holds each failure.</exception>
+    /// <exception cref="ObjectDisposedException">The listener was disposed.</exception>
+    public Task StartAsync(CancellationToken cancellationToken = default)
+    {
+        ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed) != 0, this);
+        return StartCoreAsync(cancellationToken);
+    }
+
+    private async Task StartCoreAsync(CancellationToken cancellationToken)
+    {
+        await OnStartingAsync(cancellationToken).ConfigureAwait(false);
+        await OnStartAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Stops accepting connections, waits for the ones in flight until <paramref name="cancellationToken"/> is cancelled, when
+    /// it cuts them, and releases the port. A listener that isn't bound is left as it is.
+    /// </summary>
+    /// <param name="cancellationToken">Ends the wait for the connections in flight.</param>
+    /// <returns>A task that completes when the port is released.</returns>
+    public async Task StopAsync(CancellationToken cancellationToken = default)
+    {
+        if (Volatile.Read(ref _listener) is null) return;
+        try
+        {
+            await OnStoppingAsync(cancellationToken).ConfigureAwait(false);
+            await OnStopAsync(cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            await OnStoppedAsync(cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    // A host's phases: an application's host runs a listener its registration made, phase by phase, and a passive agent,
+    // a proxy and a trapper run their own in their phases. A host without the lifecycle phases calls StartAsync alone,
+    // which binds first.
+    Task IHostedLifecycleService.StartingAsync(CancellationToken cancellationToken) => OnStartingAsync(cancellationToken);
+
+    Task IHostedService.StartAsync(CancellationToken cancellationToken) => OnStartAsync(cancellationToken);
+
+    Task IHostedLifecycleService.StartedAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+
+    Task IHostedLifecycleService.StoppingAsync(CancellationToken cancellationToken) => OnStoppingAsync(cancellationToken);
+
+    Task IHostedService.StopAsync(CancellationToken cancellationToken) => OnStopAsync(cancellationToken);
+
+    Task IHostedLifecycleService.StoppedAsync(CancellationToken cancellationToken) => OnStoppedAsync(cancellationToken);
+
     /// <summary>Validates the options (<see cref="OptionsValidationException"/> when they are wrong) and binds the port.</summary>
-    /// <inheritdoc/>
-    public async Task StartingAsync(CancellationToken cancellationToken = default)
+    /// <param name="cancellationToken">Cancels the bind.</param>
+    internal async Task OnStartingAsync(CancellationToken cancellationToken)
     {
         ValidateOptionsResult valid = new ZabbixListenerOptionsValidator().Validate(null, _options);
         if (valid.Failed) throw new OptionsValidationException(Options.DefaultName, typeof(ZabbixListenerOptions), valid.Failures);
         var admission = new Admission(_options, _logger, _time);
         if (Interlocked.CompareExchange(ref _admission, admission, null) is not null)
         {
-            admission.Dispose();                                                           // a second StartingAsync keeps the first's
+            admission.Dispose();                                                           // a second start keeps the first's
             return;
         }
         _listener = await _transport.BindAsync(_options.ToEndPoint(), cancellationToken).ConfigureAwait(false);
@@ -167,40 +231,39 @@ public sealed class ZabbixListener : IHostedLifecycleService, IAsyncDisposable, 
         }
     }
 
-    /// <inheritdoc/>
-    /// <remarks>A second call does nothing: one listener runs one accept loop.</remarks>
-    public Task StartAsync(CancellationToken cancellationToken = default)
+    /// <summary>Starts the accept loop, binding first when nothing has; a second call does nothing.</summary>
+    /// <param name="cancellationToken">Cancels a bind this has to do.</param>
+    internal async Task OnStartAsync(CancellationToken cancellationToken)
     {
-        if (_listener is null || _admission is null) throw new InvalidOperationException("The listener is not bound: StartingAsync runs first.");
-        if (Interlocked.Exchange(ref _started, 1) != 0) return Task.CompletedTask;
-        _accepting = AcceptAsync(_listener, _admission, _stopping.Token);
-        return Task.CompletedTask;
+        if (_listener is null || _admission is null) await OnStartingAsync(cancellationToken).ConfigureAwait(false);
+        if (_listener is not { } listener || _admission is not { } admission) throw new InvalidOperationException("The listener couldn't bind its port.");
+        if (Interlocked.Exchange(ref _started, 1) != 0) return;
+        _accepting = AcceptAsync(listener, admission, _stopping.Token);
     }
 
-    /// <inheritdoc/>
-    public Task StartedAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
-
-    /// <inheritdoc/>
-    public async Task StoppingAsync(CancellationToken cancellationToken = default)
+    /// <summary>Unbinds, so nothing more is accepted, and waits for the accept loop to end.</summary>
+    /// <param name="cancellationToken">Ends the wait.</param>
+    internal async Task OnStoppingAsync(CancellationToken cancellationToken)
     {
         if (_listener is not null) await _listener.UnbindAsync(cancellationToken).ConfigureAwait(false);   // no more accepts; the loop ends
         try { await _accepting.WaitAsync(cancellationToken).ConfigureAwait(false); }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { /* the host gave up waiting */ }
     }
 
-    /// <inheritdoc/>
-    public async Task StopAsync(CancellationToken cancellationToken = default)
+    /// <summary>Waits for the connections in flight; when the wait is cancelled, cuts them.</summary>
+    /// <param name="cancellationToken">Ends the wait.</param>
+    internal async Task OnStopAsync(CancellationToken cancellationToken)
     {
         // What is in flight finishes within the host's shutdown timeout; after that it is cut.
         try { await Task.WhenAll(_inFlight.Values).WaitAsync(cancellationToken).ConfigureAwait(false); }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { await _stopping.CancelAsync().ConfigureAwait(false); }
     }
 
-    /// <inheritdoc/>
-    public async Task StoppedAsync(CancellationToken cancellationToken = default)
+    /// <summary>Releases the port.</summary>
+    /// <param name="cancellationToken">Not used.</param>
+    internal async Task OnStoppedAsync(CancellationToken cancellationToken)
     {
-        if (_listener is not null) await _listener.DisposeAsync().ConfigureAwait(false);
-        _listener = null;
+        if (Interlocked.Exchange(ref _listener, null) is { } listener) await listener.DisposeAsync().ConfigureAwait(false);
         ListenerLog.ListenerStopped(_logger);
     }
 
@@ -211,12 +274,12 @@ public sealed class ZabbixListener : IHostedLifecycleService, IAsyncDisposable, 
     /// </remarks>
     public async ValueTask DisposeAsync()
     {
-        if (Interlocked.Exchange(ref _disposed, 1) != 0) return;
+        if (IsKept || Interlocked.Exchange(ref _disposed, 1) != 0) return;            // shared: its container releases it
         await _stopping.CancelAsync().ConfigureAwait(false);
         if (Interlocked.Exchange(ref _listener, null) is { } listener) await listener.DisposeAsync().ConfigureAwait(false);
         await _accepting.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
         await Task.WhenAll(_inFlight.Values).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);   // faults were logged where they happened
-        Release();
+        ReleaseHeld();
     }
 
     /// <summary>
@@ -226,14 +289,14 @@ public sealed class ZabbixListener : IHostedLifecycleService, IAsyncDisposable, 
     /// </summary>
     public void Dispose()
     {
-        if (Interlocked.Exchange(ref _disposed, 1) != 0) return;
+        if (IsKept || Interlocked.Exchange(ref _disposed, 1) != 0) return;            // shared: its container releases it
         _stopping.Cancel();
         if (Interlocked.Exchange(ref _listener, null) is { } listener)
         {
             ValueTask unbinding = listener.DisposeAsync();
             if (!unbinding.IsCompletedSuccessfully) _ = ObserveUnbindAsync(unbinding, _logger);   // its fault is logged, never unobserved
         }
-        Release();
+        ReleaseHeld();
     }
 
     private static async Task ObserveUnbindAsync(ValueTask unbinding, ILogger logger)
@@ -242,7 +305,7 @@ public sealed class ZabbixListener : IHostedLifecycleService, IAsyncDisposable, 
         catch (Exception failure) when (failure is not OutOfMemoryException) { ListenerLog.UnbindFailed(logger, failure); }
     }
 
-    private void Release()
+    private void ReleaseHeld()
     {
         _stopping.Dispose();
         _admission?.Dispose();
@@ -250,9 +313,39 @@ public sealed class ZabbixListener : IHostedLifecycleService, IAsyncDisposable, 
         Interlocked.Exchange(ref _container, null)?.Dispose();
     }
 
-    /// <summary>Gives the listener the container a <see cref="ZabbixListenerBuilder"/> built it from, to dispose with itself.</summary>
+    /// <summary>Gives the listener the container a <see cref="ZabbixListenerBuilder"/> built it in, to dispose with itself: the builder's caller owns it.</summary>
     /// <param name="container">The builder's container.</param>
-    internal void OwnContainer(IDisposable container) => _container = container;
+    internal void OwnContainer(IDisposable container)
+    {
+        _container = container;
+        Volatile.Write(ref _shared, 0);
+    }
+
+    /// <summary>Whether a dispose leaves the listener running: it's shared, and its container hasn't released it.</summary>
+    private bool IsKept => Volatile.Read(ref _shared) != 0 && Volatile.Read(ref _released) == 0;
+
+    /// <summary>Makes the listener its container's, which <see cref="ZabbixListenerOwner"/> releases.</summary>
+    /// <returns>This listener.</returns>
+    internal ZabbixListener Share()
+    {
+        Volatile.Write(ref _shared, 1);
+        return this;
+    }
+
+    /// <summary>Releases the listener, shared or not: its container's disposal, through <see cref="ZabbixListenerOwner"/>.</summary>
+    /// <returns>A task that completes when the listener is released.</returns>
+    internal ValueTask ReleaseAsync()
+    {
+        Volatile.Write(ref _released, 1);
+        return DisposeAsync();
+    }
+
+    /// <summary>Releases the listener at once, shared or not: its container's synchronous disposal.</summary>
+    internal void Release()
+    {
+        Volatile.Write(ref _released, 1);
+        Dispose();
+    }
 
     private async Task AcceptAsync(IConnectionListener listener, Admission admission, CancellationToken stopping)
     {

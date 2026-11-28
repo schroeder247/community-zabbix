@@ -8,9 +8,15 @@ namespace Community.Zabbix;
 /// (<see cref="System.Threading.Channels.BoundedChannelFullMode"/>), and <c>Wait</c> is refused because a reader must never
 /// pace the poll.
 /// </summary>
-/// <param name="Interval">How often to read what the items collected (every value since the last read, whatever each item's own <c>delay</c>).</param>
-public sealed record ZabbixWatchPlan(TimeSpan Interval)
+public sealed record ZabbixWatchPlan
 {
+    /// <summary>Initializes a plan that reads every <paramref name="interval"/>.</summary>
+    /// <param name="interval">How often to read what the items collected (every value since the last read, whatever each item's own <c>delay</c>).</param>
+    public ZabbixWatchPlan(TimeSpan interval) => Interval = interval;
+
+    /// <summary>Gets how often to read what the items collected: every value since the last read, whatever each item's own <c>delay</c>.</summary>
+    public TimeSpan Interval { get; init; }
+
     /// <summary>How many values each reader holds before its buffer sheds: the most a reader may fall behind.</summary>
     public int MaxItems { get; init; } = 4096;
 

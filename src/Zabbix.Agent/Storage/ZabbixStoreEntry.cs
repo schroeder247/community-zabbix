@@ -3,13 +3,42 @@
 namespace Community.Zabbix.Storage;
 
 /// <summary>
-/// A record as a store holds it: the <paramref name="Sequence"/> the store gave it when it was admitted, when it was
-/// <paramref name="Stored"/>, and the record. Sequences only grow: within one store's life, and — for a durable store —
+/// A record as a store holds it: the <see cref="Sequence"/> the store gave it when it was admitted, when it was
+/// <see cref="Stored"/>, and the record. Sequences only grow: within one store's life, and — for a durable store —
 /// across restarts, because the sequence is written with the record. It is therefore an id a protocol can carry and a
 /// peer can de-duplicate on (Zabbix's <c>proxy data</c> <c>id</c>, checked against the session's <c>last_id</c>).
 /// </summary>
 /// <typeparam name="T">The record.</typeparam>
-/// <param name="Sequence">The store's id for the record, positive and increasing in admission order.</param>
-/// <param name="Stored">When the record entered the store (Zabbix's <c>write_clock</c>): the age an offline buffer trims by.</param>
-/// <param name="Record">The record.</param>
-public readonly record struct ZabbixStoreEntry<T>(long Sequence, DateTimeOffset Stored, T Record);
+public readonly record struct ZabbixStoreEntry<T>
+{
+    /// <summary>Initializes an entry.</summary>
+    /// <param name="sequence">The store's id for the record, positive and increasing in admission order.</param>
+    /// <param name="stored">When the record entered the store (Zabbix's <c>write_clock</c>): the age an offline buffer trims by.</param>
+    /// <param name="record">The record.</param>
+    public ZabbixStoreEntry(long sequence, DateTimeOffset stored, T record)
+    {
+        Sequence = sequence;
+        Stored = stored;
+        Record = record;
+    }
+
+    /// <summary>Gets the store's id for the record, positive and increasing in admission order.</summary>
+    public long Sequence { get; init; }
+
+    /// <summary>Gets when the record entered the store (Zabbix's <c>write_clock</c>): the age an offline buffer trims by.</summary>
+    public DateTimeOffset Stored { get; init; }
+
+    /// <summary>Gets the record.</summary>
+    public T Record { get; init; }
+
+    /// <summary>Gets the entry's parts, as a tuple takes them: <c>var (sequence, stored, record) = entry</c>.</summary>
+    /// <param name="sequence">The store's id for the record.</param>
+    /// <param name="stored">When the record entered the store.</param>
+    /// <param name="record">The record.</param>
+    public void Deconstruct(out long sequence, out DateTimeOffset stored, out T record)
+    {
+        sequence = Sequence;
+        stored = Stored;
+        record = Record;
+    }
+}

@@ -480,6 +480,7 @@ public sealed partial class DesignConformanceTests
             return Expression.Lambda(type, body, parameters).Compile();
         }
         if (type == typeof(DateTimeOffset)) return DateTimeOffset.UnixEpoch;
+        if (type == typeof(TimeSpan)) return TimeSpan.FromSeconds(1);
         if (!type.IsValueType && new NullabilityInfoContext().Create(parameter).WriteState == NullabilityState.Nullable) return null;
         throw new NotSupportedException($"no synthesis for a {type} argument — extend Synthesize when a verb or constructor grows one");
     }

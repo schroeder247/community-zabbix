@@ -1,6 +1,7 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 schroeder247. SPDX-License-Identifier: MPL-2.0
 using System.Diagnostics.Metrics;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
@@ -72,6 +73,51 @@ public static class ZabbixWireClientServiceCollectionExtensions
 
         return builder;
     }
+
+    /// <summary>
+    /// Registers a wire client for every row <paramref name="document"/> declares under
+    /// <see cref="ZabbixConfigurationSections.WireClients"/>, by name, bound to its own subsection: each is
+    /// <c>AddZabbixWireClient(name).Bind(row)</c>, so a call of the same name in code adds to the client a row declares. The
+    /// names are read once, here, so a name a reload adds isn't registered; what is under a name is bound, so its options
+    /// monitor sees a reload. The document's other sections are bound by their own packages' roots
+    /// (<see cref="ZabbixConfigurationSections"/>).
+    /// </summary>
+    /// <param name="services">The container.</param>
+    /// <param name="document">
+    /// The <c>Zabbix</c> section, or the host's whole configuration (<c>builder.Configuration</c>): a configuration that
+    /// holds none of the document's maps but a <see cref="ZabbixConfigurationSections.Section"/> is read from that section, as
+    /// the other roots read it.
+    /// </param>
+    /// <returns>The container, so that calls can be chained.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="services"/> or <paramref name="document"/> is <see langword="null"/>.</exception>
+    /// <example>
+    /// <code language="json">
+    /// { "Zabbix": { "WireClients": { "trapper": { "Server": "zbx-server-01;zbx-server-02", "Connection": { "Timeout": "00:00:05" } } } } }
+    /// </code>
+    /// <code language="csharp">
+    /// builder.Services.AddZabbixWireClients(builder.Configuration);
+    /// // later, from the container
+    /// ZabbixWireClient trapper = services.GetRequiredService&lt;IZabbixWireClientFactory&gt;().Create("trapper");
+    /// </code>
+    /// </example>
+    public static IServiceCollection AddZabbixWireClients(this IServiceCollection services, IConfiguration document)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        ArgumentNullException.ThrowIfNull(document);
+
+        foreach (IConfigurationSection client in DocumentOf(document).GetSection(ZabbixConfigurationSections.WireClients).GetChildren())
+            services.AddZabbixWireClient(client.Key).Bind(client);
+
+        return services;
+    }
+
+    // The host's whole configuration passed for the document would otherwise register nothing, and say so only when a
+    // client is first resolved by its name (ZabbixConfigurationSections.Maps; the other roots apply the same rule).
+    private static IConfiguration DocumentOf(IConfiguration configuration)
+        => !ZabbixConfigurationSections.Maps.Any(map => configuration.GetSection(map).Exists())
+           && configuration.GetSection(ZabbixConfigurationSections.Section) is { } section && section.Exists()
+            ? section
+            : configuration;
 
     // A keyed registration is resolved by the client's name, the key it was registered under.
     private static string NameOf(object? key) => key as string ?? throw new InvalidOperationException("A wire client is resolved by its name.");

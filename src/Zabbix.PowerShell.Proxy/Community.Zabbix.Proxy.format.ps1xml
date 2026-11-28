@@ -19,7 +19,7 @@
           <TableColumnItem><PropertyName>ProxyName</PropertyName></TableColumnItem>
           <TableColumnItem><PropertyName>Started</PropertyName></TableColumnItem>
           <TableColumnItem><PropertyName>LastPulledAt</PropertyName></TableColumnItem>
-          <TableColumnItem><PropertyName>ConfigRevision</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>ConfigurationRevision</PropertyName></TableColumnItem>
           <TableColumnItem><PropertyName>Fault</PropertyName></TableColumnItem>
         </TableColumnItems></TableRowEntry></TableRowEntries>
       </TableControl>
@@ -42,11 +42,11 @@
       <TableControl>
         <TableHeaders><TableColumnHeader /><TableColumnHeader /><TableColumnHeader /><TableColumnHeader /><TableColumnHeader /></TableHeaders>
         <TableRowEntries><TableRowEntry><TableColumnItems>
-          <TableColumnItem><PropertyName>Id</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>Sequence</PropertyName></TableColumnItem>
           <TableColumnItem><PropertyName>ItemId</PropertyName></TableColumnItem>
           <TableColumnItem><PropertyName>Clock</PropertyName></TableColumnItem>
-          <TableColumnItem><PropertyName>Ns</PropertyName></TableColumnItem>
           <TableColumnItem><PropertyName>Value</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>State</PropertyName></TableColumnItem>
         </TableColumnItems></TableRowEntry></TableRowEntries>
       </TableControl>
     </View>
@@ -80,10 +80,10 @@
       </ListItems></ListEntry></ListEntries></ListControl>
     </View>
     <View>
-      <Name>ZabbixProxyConfig.List</Name>
-      <ViewSelectedBy><TypeName>Community.Zabbix.Proxy.ZabbixProxyConfig</TypeName></ViewSelectedBy>
+      <Name>ZabbixProxyConfiguration.List</Name>
+      <ViewSelectedBy><TypeName>Community.Zabbix.Proxy.ZabbixProxyConfiguration</TypeName></ViewSelectedBy>
       <ListControl><ListEntries><ListEntry><ListItems>
-        <ListItem><PropertyName>ConfigRevision</PropertyName></ListItem>
+        <ListItem><PropertyName>ConfigurationRevision</PropertyName></ListItem>
         <ListItem><PropertyName>HostmapRevision</PropertyName></ListItem>
         <ListItem><Label>Hosts</Label><ScriptBlock>@($_.Hosts).Count</ScriptBlock></ListItem>
         <ListItem><Label>Items</Label><ScriptBlock>@($_.Items).Count</ScriptBlock></ListItem>

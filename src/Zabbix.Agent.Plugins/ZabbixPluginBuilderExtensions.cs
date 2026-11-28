@@ -11,7 +11,8 @@ namespace Community.Zabbix;
 /// folder its configuration names, in a load context of its own; its entry registers its item providers as a library's
 /// registration does (docs/adr/0008-item-providers-and-plugins.md). The plugins load when this is called, while the
 /// agent's registration runs, and a listed plugin that cannot be loaded throws <see cref="InvalidOperationException"/>,
-/// so the agent does not start without it.
+/// so the agent does not start without it. A running agent loads plugins through its items' <c>Register</c>:
+/// <c>agent.Items.Register(items =&gt; items.AddPlugins(section))</c>.
 /// </summary>
 /// <remarks>
 /// A plugin runs in the agent's process, with its account. A handler that throws is answered as not supported, as any
@@ -27,7 +28,7 @@ public static class ZabbixPluginBuilderExtensions
     extension<TBuilder>(TBuilder builder) where TBuilder : IZabbixItemsBuilder
     {
         /// <summary>
-        /// Loads the plugins a configuration section lists: <c>Path</c> (the folder), <c>Load</c> (the names, an array
+        /// Loads the plugins a configuration section lists: <c>Path</c> (the folder), <c>Assemblies</c> (the names, an array
         /// or a comma-separated list) and, for each plugin, its settings in the subsection named after it.
         /// </summary>
         /// <param name="configuration">The section, conventionally the agent's own <c>Plugins</c> (<c>Zabbix:ActiveAgents:web-01:Plugins</c>).</param>
@@ -37,7 +38,7 @@ public static class ZabbixPluginBuilderExtensions
         /// <code>
         /// "Plugins": {
         ///   "Path": "/opt/zabbix-dotnet/plugins",
-        ///   "Load": [ "SqlServer" ],
+        ///   "Assemblies": [ "SqlServer" ],
         ///   "SqlServer": { "ConnectionString": "Server=db-01;…" }
         /// }
         /// </code>
@@ -46,14 +47,12 @@ public static class ZabbixPluginBuilderExtensions
         [RequiresDynamicCode(Reason)]
         public TBuilder AddPlugins(IConfiguration configuration)
         {
-            ArgumentNullException.ThrowIfNull(builder);
             ArgumentNullException.ThrowIfNull(configuration);
-            ZabbixPluginLoader.Load(builder, ZabbixPluginOptions.From(configuration));
-            return builder;
+            return builder.AddPlugins(ZabbixPluginOptions.From(configuration), configuration);
         }
 
-        /// <summary>Loads the plugins <paramref name="options"/> lists.</summary>
-        /// <param name="options">The folder, the names, and where each plugin's settings are.</param>
+        /// <summary>Loads the plugins <paramref name="options"/> lists, each with no settings of its own.</summary>
+        /// <param name="options">The folder and the names.</param>
         /// <returns>The builder.</returns>
         /// <exception cref="InvalidOperationException">A listed plugin cannot be loaded, or its entry fails to register.</exception>
         [RequiresUnreferencedCode(Reason)]
@@ -62,7 +61,27 @@ public static class ZabbixPluginBuilderExtensions
         {
             ArgumentNullException.ThrowIfNull(builder);
             ArgumentNullException.ThrowIfNull(options);
-            ZabbixPluginLoader.Load(builder, options);
+            ZabbixPluginLoader.Load(builder, options, settings: null);
+            return builder;
+        }
+
+        /// <summary>
+        /// Loads the plugins <paramref name="options"/> lists, each with its settings from the subsection of
+        /// <paramref name="settings"/> named after it: <c>settings:SqlServer</c> is what the <c>SqlServer</c> plugin's entry
+        /// receives.
+        /// </summary>
+        /// <param name="options">The folder and the names.</param>
+        /// <param name="settings">Where each plugin's settings are, one subsection per plugin.</param>
+        /// <returns>The builder.</returns>
+        /// <exception cref="InvalidOperationException">A listed plugin cannot be loaded, or its entry fails to register.</exception>
+        [RequiresUnreferencedCode(Reason)]
+        [RequiresDynamicCode(Reason)]
+        public TBuilder AddPlugins(ZabbixPluginOptions options, IConfiguration settings)
+        {
+            ArgumentNullException.ThrowIfNull(builder);
+            ArgumentNullException.ThrowIfNull(options);
+            ArgumentNullException.ThrowIfNull(settings);
+            ZabbixPluginLoader.Load(builder, options, settings);
             return builder;
         }
     }

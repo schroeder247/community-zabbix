@@ -24,6 +24,7 @@ public sealed class OptionsGraphTests
     private static readonly IReadOnlyDictionary<string, string> DocumentSectionOf = new Dictionary<string, string>(StringComparer.Ordinal)
     {
         ["AddZabbixClient"] = ZabbixConfigurationSections.Servers,                    // Zabbix
+        ["AddZabbixWireClient"] = ZabbixConfigurationSections.WireClients,            // Zabbix.Wire
         ["AddZabbixPushAgent"] = ZabbixConfigurationSections.PushAgents,                // Zabbix
         ["AddZabbixActiveAgent"] = ZabbixConfigurationSections.ActiveAgents,    // Zabbix
         ["AddZabbixPassiveAgent"] = ZabbixConfigurationSections.PassiveAgents,  // Zabbix.Proxy
@@ -37,7 +38,7 @@ public sealed class OptionsGraphTests
     /// </summary>
     private static readonly IReadOnlyDictionary<string, string> WithoutADocumentSection = new Dictionary<string, string>(StringComparer.Ordinal)
     {
-        ["AddZabbixWireClient"] = "The document's servers are the API's; a wire client binds the section its registration names.",   // Zabbix.Wire
+        ["AddZabbixListener"] = "A listener answers with code, OnRequest, which a document can't hold; its options bind through its builder's Bind(section).",   // Zabbix.Proxy
     };
 
     private static IEnumerable<MethodInfo> NamedAddExtensions()
@@ -61,6 +62,7 @@ public sealed class OptionsGraphTests
     /// <summary>Every section this table names actually exists as a constant on the document that is supposed to bind it.</summary>
     [Theory]
     [InlineData(ZabbixConfigurationSections.Servers)]
+    [InlineData(ZabbixConfigurationSections.WireClients)]
     [InlineData(ZabbixConfigurationSections.PushAgents)]
     [InlineData(ZabbixConfigurationSections.ActiveAgents)]
     [InlineData(ZabbixConfigurationSections.PassiveAgents)]

@@ -273,7 +273,7 @@ The modules use the SDK as an application does, so whatever a script does, a C# 
   `Configure` with the parameters, `UseLogging`, `UseTimeProvider` and `UseMeterFactory` with the module's logging, clock and
   meters, `ZabbixSessionHost`): its scriptblocks go into the agent's `Items`, its plugins load through the builder's
   `AddPlugins`, and `Test-ZbxAgentItem` is `ZabbixItemDictionary.AnswerAsync`. A passive proxy session builds
-  `ZabbixPassiveProxy` the same way, with `OnConfig`, `OnStats` and one `AddProvider` that answer from what the
+  `ZabbixPassiveProxy` the same way, with `OnConfiguration`, `OnStatistics` and one `AddProvider` that answer from what the
   `Register-ZbxPassiveProxy*` commands register while it runs; an active proxy session is a `ZabbixProxyUplink` over a link.
 
 No library but `Zabbix.Abstractions` grants the modules its internals, and that one only for the telemetry and

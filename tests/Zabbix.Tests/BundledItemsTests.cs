@@ -9,6 +9,7 @@ using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Text.Json;
 using Community.Zabbix.Items;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
 
@@ -526,6 +527,43 @@ public sealed class BundledItemsTests : IDisposable
         Assert.True((await getter.GetAsync(OperatingSystem.IsWindows() ? "vfs.fs.size[C:,pfree]" : "vfs.fs.size[/,pfree]", Ct)).IsSupported);
         Assert.Equal("This agent does not answer the key.", (await getter.GetAsync("vfs.fs.discovery", Ct)).Error);   // vfs.fs.*[*] needs brackets
         Assert.Equal("This agent does not answer the key.", (await getter.GetAsync("proc.num", Ct)).Error);
+    }
+
+    [Fact]
+    public async Task An_agent_whose_bound_options_leave_the_bundled_items_out_answers_only_the_keys_every_agent_answers()
+    {
+        IConfiguration row = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["Address"] = "127.0.0.1",
+            ["Port"] = "0",
+            ["AllowedPeers:0"] = "127.0.0.1",
+            ["IncludeBundledItems"] = "false",
+        }).Build();
+        await using ZabbixPassiveAgent agent = ZabbixPassiveAgent.CreateBuilder("edge-01").Bind(row).Build();
+        await agent.StartAsync(Ct);
+        int port = ((IPEndPoint)agent.Listener!.LocalEndPoint!).Port;
+        using var getter = new ZabbixGetter($"127.0.0.1:{port}");
+
+        Assert.False(agent.Options.IncludeBundledItems);
+        Assert.Equal("1", (await getter.GetAsync("agent.ping", Ct)).Value);
+        Assert.Equal("This agent does not answer the key.", (await getter.GetAsync("system.uptime", Ct)).Error);
+    }
+
+    [Fact]
+    public void An_active_agent_s_row_binds_include_bundled_items()
+    {
+        IConfiguration row = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["ServerActive"] = "zbx-1",
+            ["IncludeBundledItems"] = "false",
+        }).Build();
+        var services = new ServiceCollection();
+        services.AddZabbixActiveAgent("roaming-01").Bind(row);
+        services.AddZabbixActiveAgent("default-01").AddServer("zbx-1");
+        using ServiceProvider provider = services.BuildValidated();
+        Microsoft.Extensions.Options.IOptionsMonitor<ZabbixActiveAgentOptions> options = provider.GetRequiredService<Microsoft.Extensions.Options.IOptionsMonitor<ZabbixActiveAgentOptions>>();
+
+        Assert.Equal((false, true), (options.Get("roaming-01").IncludeBundledItems, options.Get("default-01").IncludeBundledItems));
     }
 
     private sealed class FixedSize : ZabbixItemProvider

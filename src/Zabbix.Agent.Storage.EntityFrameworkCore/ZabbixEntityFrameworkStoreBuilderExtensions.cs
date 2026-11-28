@@ -1,9 +1,14 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 schroeder247. SPDX-License-Identifier: MPL-2.0
 using System.Diagnostics.CodeAnalysis;
+using Community.Zabbix.Storage.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
-namespace Community.Zabbix.Storage.EntityFrameworkCore;
+// The builder's verbs live where the builders do, so UseEntityFrameworkStore is found beside UseStore without a second
+// using; the store itself stays in its own namespace.
+#pragma warning disable IDE0130 // Namespace does not match folder structure
+namespace Community.Zabbix;
+#pragma warning restore IDE0130
 
 /// <summary>
 /// Provides <c>UseEntityFrameworkStore</c>, which gives a push agent or a proxy a durable store on EF Core, the same on every
@@ -28,7 +33,7 @@ public static class ZabbixEntityFrameworkStoreBuilderExtensions
         public TBuilder UseEntityFrameworkStore(Action<DbContextOptionsBuilder> configureDatabase)
         {
             ArgumentNullException.ThrowIfNull(configureDatabase);
-            return builder.UseStore((policy, services) => new ZabbixEntityFrameworkStore<ZabbixValue>(configureDatabase, policy, services));
+            return builder.UseStore((policy, loggers, time, meters) => new ZabbixEntityFrameworkStore<ZabbixValue>(configureDatabase, policy, loggers, time, meters));
         }
     }
 }

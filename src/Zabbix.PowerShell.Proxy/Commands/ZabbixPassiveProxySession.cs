@@ -14,7 +14,7 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// <summary>
 /// Represents a passive proxy's listener kept running as a session: the server comes to it. Built as an application on the
 /// SDK builds one, with <see cref="ZabbixPassiveProxy.CreateBuilder"/> on the session's logging and meters
-/// (<see cref="ZabbixSessionHost"/>). The proxy's <c>OnConfig</c>, <c>OnStats</c> and <c>AddProvider</c> answer with what the
+/// (<see cref="ZabbixSessionHost"/>). The proxy's <c>OnConfiguration</c>, <c>OnStatistics</c> and <c>AddProvider</c> answer with what the
 /// <c>Register-ZbxPassiveProxy*</c> commands register while the session runs.
 /// </summary>
 public sealed class ZabbixPassiveProxySession : IZabbixSession, IZabbixLoggedSession
@@ -45,8 +45,8 @@ public sealed class ZabbixPassiveProxySession : IZabbixSession, IZabbixLoggedSes
     }
 
     /// <summary>
-    /// Registers <paramref name="scriptBlock"/> as what answers this session's proxy's <c>OnConfig</c>: invoked with the
-    /// incoming and held <see cref="ZabbixProxyConfig"/>; a non-empty string result (or a thrown error) vetoes the
+    /// Registers <paramref name="scriptBlock"/> as what answers this session's proxy's <c>OnConfiguration</c>: invoked with the
+    /// incoming and held <see cref="ZabbixProxyConfiguration"/>; a non-empty string result (or a thrown error) vetoes the
     /// configuration, anything else accepts it. A later registration replaces it.
     /// </summary>
     internal void RegisterConfigHandler(ScriptBlock scriptBlock)
@@ -61,7 +61,7 @@ public sealed class ZabbixPassiveProxySession : IZabbixSession, IZabbixLoggedSes
                 PSDataCollection<PSObject> output = await bridge.InvokeAsync(scriptText, [incoming, held], cancellationToken).ConfigureAwait(false);
                 PSObject? last = output.Count > 0 ? output[^1] : null;
                 string? veto = last is null ? null : LanguagePrimitives.ConvertTo<string>(last.BaseObject);
-                return string.IsNullOrWhiteSpace(veto) ? ZabbixProxyConfigVerdict.Accepted : ZabbixProxyConfigVerdict.Refuse(veto);
+                return string.IsNullOrWhiteSpace(veto) ? ZabbixProxyConfigurationVerdict.Accepted : ZabbixProxyConfigurationVerdict.Refuse(veto);
             }
             catch (OperationCanceledException)
             {
@@ -69,14 +69,14 @@ public sealed class ZabbixPassiveProxySession : IZabbixSession, IZabbixLoggedSes
             }
             catch (Exception failure) when (failure is not OutOfMemoryException)
             {
-                return ZabbixProxyConfigVerdict.Refuse(string.IsNullOrWhiteSpace(failure.Message) ? failure.GetType().Name : failure.Message);
+                return ZabbixProxyConfigurationVerdict.Refuse(string.IsNullOrWhiteSpace(failure.Message) ? failure.GetType().Name : failure.Message);
             }
         };
     }
 
     /// <summary>
     /// Registers <paramref name="scriptBlock"/> as one more of the providers this session's proxy asks before each pull:
-    /// invoked with the held <see cref="ZabbixProxyConfig"/>, its last output converted to a <see cref="ZabbixProxyDataPage"/>
+    /// invoked with the held <see cref="ZabbixProxyConfiguration"/>, its last output converted to a <see cref="ZabbixProxyDataPage"/>
     /// (<see langword="null"/> or no output contributes nothing this turn).
     /// </summary>
     internal void RegisterDataProvider(ScriptBlock scriptBlock)
@@ -93,8 +93,8 @@ public sealed class ZabbixPassiveProxySession : IZabbixSession, IZabbixLoggedSes
     }
 
     /// <summary>
-    /// Registers <paramref name="scriptBlock"/> as what answers this session's proxy's <c>OnStats</c>: invoked with the
-    /// <c>zabbix.stats</c> request's raw JSON text, its last output (an <see cref="IDictionary"/>, typically a hashtable)
+    /// Registers <paramref name="scriptBlock"/> as what answers this session's proxy's <c>OnStatistics</c>: invoked with the
+    /// <c>zabbix.stats</c> request (<see cref="ZabbixProxyStatisticsRequest"/>: its type, and the queue's range), its last output (an <see cref="IDictionary"/>, typically a hashtable)
     /// converted key by key into the reply's <c>data</c> object. A later registration replaces it.
     /// </summary>
     internal void RegisterStatsProvider(ScriptBlock scriptBlock)
@@ -104,7 +104,7 @@ public sealed class ZabbixPassiveProxySession : IZabbixSession, IZabbixLoggedSes
         string scriptText = scriptBlock.ToString();
         _registered.Stats = async (request, cancellationToken) =>
         {
-            PSDataCollection<PSObject> output = await bridge.InvokeAsync(scriptText, [System.Text.Encoding.UTF8.GetString(request.Span)], cancellationToken).ConfigureAwait(false);
+            PSDataCollection<PSObject> output = await bridge.InvokeAsync(scriptText, [request], cancellationToken).ConfigureAwait(false);
             PSObject? last = output.Count > 0 ? output[^1] : null;
             if (last?.BaseObject is not IDictionary map) return null;
             var data = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
@@ -124,7 +124,7 @@ public sealed class ZabbixPassiveProxySession : IZabbixSession, IZabbixLoggedSes
     public ZabbixListener? Listener => _host.Listener;
 
     /// <summary>The configuration held now (merged from the server's <c>proxy config</c> pushes).</summary>
-    public ZabbixProxyConfig Config => _host.Config;
+    public ZabbixProxyConfiguration Config => _host.Configuration;
 
     /// <summary>The store the server's <c>proxy data</c> pulls page from; where <c>Send-ZbxPassiveProxyHistory</c> writes.</summary>
     internal Storage.ZabbixStore<ZabbixValue>? Store => _host.Store;
@@ -143,8 +143,8 @@ public sealed class ZabbixPassiveProxySession : IZabbixSession, IZabbixLoggedSes
             ILogger log = loggers.CreateLogger("Community.Zabbix.PowerShell.Sessions.PassiveProxy");
             proxy = ZabbixPassiveProxy.CreateBuilder(name)
                 .Configure(configure)
-                .OnConfig(registered.ConfigAsync)
-                .OnStats(registered.StatsAsync)
+                .OnConfiguration(registered.ConfigAsync)
+                .OnStatistics(registered.StatsAsync)
                 .AddProvider((config, cancellation) => registered.ProvideAsync(config, failure => ZabbixPowerShellLog.SessionTickFailed(log, "PassiveProxy", name, failure), cancellation))
                 .UseLogging(loggers)
                 .UseTimeProvider(time)
@@ -175,16 +175,16 @@ public sealed class ZabbixPassiveProxySession : IZabbixSession, IZabbixLoggedSes
     {
         private readonly Lock _gate = new();
         private readonly List<ZabbixProxyDataCallback> _providers = [];
-        private ZabbixPassiveProxyConfigCallback? _config;
-        private ZabbixProxyStatsCallback? _stats;
+        private ZabbixPassiveProxyConfigurationCallback? _config;
+        private ZabbixProxyStatisticsCallback? _stats;
 
-        public ZabbixPassiveProxyConfigCallback? Config
+        public ZabbixPassiveProxyConfigurationCallback? Config
         {
             get => Volatile.Read(ref _config);
             set => Volatile.Write(ref _config, value);
         }
 
-        public ZabbixProxyStatsCallback? Stats
+        public ZabbixProxyStatisticsCallback? Stats
         {
             get => Volatile.Read(ref _stats);
             set => Volatile.Write(ref _stats, value);
@@ -195,17 +195,17 @@ public sealed class ZabbixPassiveProxySession : IZabbixSession, IZabbixLoggedSes
             lock (_gate) _providers.Add(provider);
         }
 
-        // Nothing registered accepts the configuration, as a proxy without OnConfig does.
-        public ValueTask<ZabbixProxyConfigVerdict> ConfigAsync(ZabbixProxyConfig incoming, ZabbixProxyConfig held, CancellationToken cancellationToken)
-            => Config is { } config ? config(incoming, held, cancellationToken) : ValueTask.FromResult(ZabbixProxyConfigVerdict.Accepted);
+        // Nothing registered accepts the configuration, as a proxy without OnConfiguration does.
+        public ValueTask<ZabbixProxyConfigurationVerdict> ConfigAsync(ZabbixProxyConfiguration incoming, ZabbixProxyConfiguration held, CancellationToken cancellationToken)
+            => Config is { } config ? config(incoming, held, cancellationToken) : ValueTask.FromResult(ZabbixProxyConfigurationVerdict.Accepted);
 
-        // Nothing registered answers an empty data object, as a proxy without OnStats does.
-        public ValueTask<IReadOnlyDictionary<string, JsonElement>?> StatsAsync(ReadOnlyMemory<byte> request, CancellationToken cancellationToken)
+        // Nothing registered answers an empty data object, as a proxy without OnStatistics does.
+        public ValueTask<IReadOnlyDictionary<string, JsonElement>?> StatsAsync(ZabbixProxyStatisticsRequest request, CancellationToken cancellationToken)
             => Stats is { } stats ? stats(request, cancellationToken) : ValueTask.FromResult<IReadOnlyDictionary<string, JsonElement>?>(null);
 
         // Every registered scriptblock's page, merged as the proxy merges its providers' pages; one that throws is logged and
         // skipped, so it doesn't cost the others theirs.
-        public async ValueTask<ZabbixProxyDataPage?> ProvideAsync(ZabbixProxyConfig config, Action<Exception> onFailed, CancellationToken cancellationToken)
+        public async ValueTask<ZabbixProxyDataPage?> ProvideAsync(ZabbixProxyConfiguration config, Action<Exception> onFailed, CancellationToken cancellationToken)
         {
             IReadOnlyList<ZabbixProxyDataCallback> providers;
             lock (_gate) providers = [.. _providers];

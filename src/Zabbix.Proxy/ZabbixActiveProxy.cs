@@ -41,7 +41,7 @@ namespace Community.Zabbix;
 public class ZabbixActiveProxy : ZabbixComponent
 {
     private int _released;
-    private readonly Func<ZabbixStorePolicy<ZabbixValue>, ZabbixStoreServices, ZabbixStore<ZabbixValue>>? _history;
+    private readonly Func<ZabbixStorePolicy<ZabbixValue>, ILoggerFactory, TimeProvider, IMeterFactory?, ZabbixStore<ZabbixValue>>? _history;
     private readonly IConnectionListenerFactory? _transport;
     private readonly ILogger _logger;
     private readonly IMeterFactory? _meters;
@@ -55,6 +55,8 @@ public class ZabbixActiveProxy : ZabbixComponent
     private ZabbixProxyStores? _stores;                                                    // the stores until they are disposed
     private ZabbixListener? _trapper;                                                      // owned: disposed with the host
     private ZabbixNodeLink? _link;                                                         // the uplink's connection, owned
+    // A session per process, as the upstream proxy's token: 32 hex digits, the only length the server accepts.
+    private readonly string _session = Convert.ToHexStringLower(System.Security.Cryptography.RandomNumberGenerator.GetBytes(16));
     private Task _pullingConfig = Task.CompletedTask;
     private Task _uploading = Task.CompletedTask;
     private int _started;
@@ -93,7 +95,7 @@ public class ZabbixActiveProxy : ZabbixComponent
     /// <param name="time">The clock.</param>
     /// <param name="meters">Where to count.</param>
     /// <param name="wire">The framed wire's telemetry from the container, which the uplink's exchanges report to; the process-wide one when <see langword="null"/>.</param>
-    internal ZabbixActiveProxy(string? name, ZabbixProxyOptions options, Func<ZabbixStorePolicy<ZabbixValue>, ZabbixStoreServices, ZabbixStore<ZabbixValue>>? history, IConnectionListenerFactory? transport,
+    internal ZabbixActiveProxy(string? name, ZabbixProxyOptions options, Func<ZabbixStorePolicy<ZabbixValue>, ILoggerFactory, TimeProvider, IMeterFactory?, ZabbixStore<ZabbixValue>>? history, IConnectionListenerFactory? transport,
         ILoggerFactory? loggers, TimeProvider? time, IMeterFactory? meters = null, ZabbixWireTelemetry? wire = null)
         : base(name, loggers, time)
     {
@@ -142,7 +144,7 @@ public class ZabbixActiveProxy : ZabbixComponent
     }
 
     /// <summary>The configuration held now.</summary>
-    public ZabbixProxyConfig Config => Volatile.Read(ref _admission).Config;
+    public ZabbixProxyConfiguration Configuration => Volatile.Read(ref _admission).Configuration;
 
     /// <summary>The admission rule in force: the configuration's, for the protocol version announced.</summary>
     public ZabbixProxyAdmission Admission => Volatile.Read(ref _admission);
@@ -153,11 +155,14 @@ public class ZabbixActiveProxy : ZabbixComponent
     /// <summary>The uplink; <see langword="null"/> before start.</summary>
     internal ZabbixProxyUplink? Uplink => _running?.Uplink;
 
-    /// <summary>The trapper's listener; <see langword="null"/> before start.</summary>
-    internal ZabbixListener? Trapper => _running?.Trapper;
+    /// <summary>The session the server de-duplicates the proxy's history on: one per process, as Zabbix's proxy has one.</summary>
+    public string Session => _session;
 
-    /// <summary>The history store; <see langword="null"/> before start and after stop.</summary>
-    internal ZabbixStore<ZabbixValue>? Store => _stores?.History;
+    /// <summary>The trapper's listener, once the proxy has started: its local endpoint and the connections in flight.</summary>
+    public ZabbixListener? Listener => _running?.Trapper;
+
+    /// <summary>Where the proxy keeps its history until the server has it; <see langword="null"/> before start and after stop.</summary>
+    public ZabbixStore<ZabbixValue>? Store => _stores?.History;
 
     /// <summary>
     /// Where a caller writes discovery check results to be uploaded as <c>discovery data</c>; <see langword="null"/> before
@@ -202,17 +207,17 @@ public class ZabbixActiveProxy : ZabbixComponent
         var link = new ZabbixNodeLink(nodes, Options.Connection, Time, Loggers.CreateLogger<ZabbixProxyUplink>(), _wire);
         Interlocked.Exchange(ref _link, link)?.Dispose();
         var uplink = new ZabbixProxyUplink(link.Exchange(followRedirects: false, allowLarge: true), Name,
-            Options.ProtocolVersion, Time, Loggers.CreateLogger<ZabbixProxyUplink>(), session: null, _telemetry);
+            Options.ProtocolVersion, Time, Loggers.CreateLogger<ZabbixProxyUplink>(), _session, _telemetry);
         _trapper = new ZabbixListener(Options.Trapper, (request, cancellation) => HandleAsync(stores, request, cancellation), _transport ?? ZabbixSocketTransport.Create(Loggers), Loggers, Time, _meters);
         ZabbixListener trapper = _trapper;
         // What the builder's AddProvider and OnTask gave, read with the rest of the options at start.
         IReadOnlyList<ZabbixProxyDataCallback> providers = [.. Options.Providers];
         ZabbixProxyTaskCallback? onTask = Options.TaskHandler;
-        var sender = new ZabbixProxyDataSender(Name, stores, Options.PageSize, () => Config, () => providers, () => onTask, _telemetry, _logger, Time, Status);
+        var sender = new ZabbixProxyDataSender(Name, stores, Options.PageSize, () => Configuration, () => providers, () => onTask, _telemetry, _logger, Time, Status);
         var running = new Running(stores, uplink, trapper, sender, providers);
         _running = running;
         await PullConfigAsync(uplink, cancellationToken).ConfigureAwait(false);            // the first configuration before the port opens
-        await trapper.StartingAsync(cancellationToken).ConfigureAwait(false);
+        await trapper.OnStartingAsync(cancellationToken).ConfigureAwait(false);
         return running;
     }
 
@@ -222,20 +227,20 @@ public class ZabbixActiveProxy : ZabbixComponent
         Running running = await PrepareAsync(cancellationToken).ConfigureAwait(false);
         _pullingConfig = ZabbixProxyPaging.RunAsync("configuration", stopping => PullConfigLoopAsync(running.Uplink, stopping), _logger, Name, _stoppingConfig.Token);
         _uploading = ZabbixProxyPaging.RunAsync("upload", stopping => UploadLoopAsync(running, stopping), _logger, Name, _stoppingUpload.Token);
-        await running.Trapper.StartAsync(cancellationToken).ConfigureAwait(false);
+        await running.Trapper.OnStartAsync(cancellationToken).ConfigureAwait(false);
     }
 
-    private protected override Task OnStartedAsync(CancellationToken cancellationToken) => _running?.Trapper.StartedAsync(cancellationToken) ?? Task.CompletedTask;
+    private protected override Task OnStartedAsync(CancellationToken cancellationToken) => Task.CompletedTask;
 
     private protected override async Task OnStoppingAsync(CancellationToken cancellationToken)
     {
-        if (_running is { } running) await running.Trapper.StoppingAsync(cancellationToken).ConfigureAwait(false);   // no more values arrive
+        if (_running is { } running) await running.Trapper.OnStoppingAsync(cancellationToken).ConfigureAwait(false);   // no more values arrive
         await _stoppingConfig.CancelAsync().ConfigureAwait(false);
     }
 
     private protected override async Task OnStopAsync(CancellationToken cancellationToken)
     {
-        if (_running is { } running) await running.Trapper.StopAsync(cancellationToken).ConfigureAwait(false);
+        if (_running is { } running) await running.Trapper.OnStopAsync(cancellationToken).ConfigureAwait(false);
         _stores?.Complete();
         try { await _uploading.WaitAsync(Options.DrainTimeout, Time, cancellationToken).ConfigureAwait(false); }
         catch (TimeoutException)
@@ -252,7 +257,7 @@ public class ZabbixActiveProxy : ZabbixComponent
 
     private protected override async Task OnStoppedAsync(CancellationToken cancellationToken)
     {
-        if (_running is { } running) await running.Trapper.StoppedAsync(cancellationToken).ConfigureAwait(false);
+        if (_running is { } running) await running.Trapper.OnStoppedAsync(cancellationToken).ConfigureAwait(false);
         if (Interlocked.Exchange(ref _stores, null) is { } stores) await stores.DisposeAsync().ConfigureAwait(false);
     }
 
@@ -297,7 +302,7 @@ public class ZabbixActiveProxy : ZabbixComponent
     {
         string kind = ZabbixProxyPaging.KindOf(request.Payload);
         return kind == "active checks"
-            ? ValueTask.FromResult(ZabbixProxyPaging.ActiveChecks(request, Config))
+            ? ValueTask.FromResult(ZabbixProxyPaging.ActiveChecks(request, Configuration))
             : ZabbixProxyPaging.TrapAsync(request, kind, Admission, _agentSessions, stores.History, Name, Time, Loggers, _meters, _logger, _telemetry, cancellationToken);
     }
 
@@ -305,7 +310,7 @@ public class ZabbixActiveProxy : ZabbixComponent
 
     private async Task PullConfigLoopAsync(ZabbixProxyUplink uplink, CancellationToken stopping)
     {
-        using var timer = new PeriodicTimer(Options.ConfigInterval, Time);
+        using var timer = new PeriodicTimer(Options.ConfigurationInterval, Time);
         while (await timer.WaitForNextTickAsync(stopping).ConfigureAwait(false))
             await PullConfigAsync(uplink, stopping).ConfigureAwait(false);
     }
@@ -315,9 +320,9 @@ public class ZabbixActiveProxy : ZabbixComponent
         ZabbixProxyAdmission held = Admission;
         try
         {
-            ZabbixProxyConfig pulled = await uplink.GetConfigAsync(held.Config, cancellationToken).ConfigureAwait(false);
-            if (ReferenceEquals(pulled, held.Config) && held.ProtocolVersion == uplink.ProtocolVersion) return;
-            Volatile.Write(ref _admission, await ZabbixProxyAdmission.BuildAsync(pulled, uplink.ProtocolVersion, Options.Resolve, cancellationToken).ConfigureAwait(false));
+            ZabbixProxyConfiguration pulled = await uplink.GetConfigurationAsync(held.Configuration, cancellationToken).ConfigureAwait(false);
+            if (ReferenceEquals(pulled, held.Configuration) && held.ProtocolVersion == uplink.ProtocolVersion) return;
+            Volatile.Write(ref _admission, await ZabbixProxyAdmission.CreateAsync(pulled, uplink.ProtocolVersion, Options.Resolve, cancellationToken).ConfigureAwait(false));
         }
         catch (ZabbixProxyRefusedException)
         {
@@ -325,7 +330,7 @@ public class ZabbixActiveProxy : ZabbixComponent
         }
         catch (Exception failure) when (ZabbixProxyPaging.IsTransient(failure, cancellationToken))
         {
-            ProxyLog.ProxyConfigPullFailed(_logger, Name, held.Config.ConfigRevision, failure);   // the held configuration stays
+            ProxyLog.ProxyConfigPullFailed(_logger, Name, held.Configuration.ConfigurationRevision, failure);   // the held configuration stays
         }
     }
 

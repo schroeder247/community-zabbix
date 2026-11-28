@@ -1,8 +1,10 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 schroeder247. SPDX-License-Identifier: MPL-2.0
 using System.Diagnostics;
+using System.Diagnostics.Metrics;
 using System.Runtime.ExceptionServices;
 using System.Threading.Channels;
+using Microsoft.Extensions.Logging;
 
 namespace Community.Zabbix.Storage;
 
@@ -44,7 +46,7 @@ public abstract class ZabbixPersistentStore<T> : ZabbixStore<T>
     // The most records one commit takes; the rest go in the next.
     private const int MaxBatch = 1024;
 
-    private readonly ZabbixStorePolicy<T> _policy;
+    private readonly ZabbixStorePolicy<T> _policy;                                   // the base's Policy, read on every write
     private readonly Lock _gate = new();
     // The loop's work signal, the lease waiter's and a waiting writer's: one slot each, extra writes dropped, because
     // "there is something to do", "there is something to lease" and "there is room" need saying once.
@@ -77,22 +79,21 @@ public abstract class ZabbixPersistentStore<T> : ZabbixStore<T>
     private volatile bool _completed;
     private volatile bool _disposed;
 
-    /// <summary>Initialises the machinery.</summary>
-    /// <param name="policy">The policy; the defaults when <see langword="null"/>.</param>
-    /// <param name="services">The store's name, logging, meters and clock; the defaults when <see langword="null"/>.</param>
+    /// <summary>Initializes the machinery.</summary>
+    /// <param name="policy">The policy, and the store's name: its table or file; the defaults when <see langword="null"/>.</param>
+    /// <param name="loggers">Where to log; nowhere when <see langword="null"/>. The caller keeps owning it.</param>
+    /// <param name="time">The clock a record is stamped with; the system's when <see langword="null"/>.</param>
+    /// <param name="meters">The meter factory to count with; the store owns its meter when <see langword="null"/>.</param>
     /// <exception cref="ArgumentOutOfRangeException">The policy asks for <see cref="BoundedChannelFullMode.DropNewest"/>
     /// or a mode the channel does not define, or <c>MaxItems</c> below 1.</exception>
-    protected ZabbixPersistentStore(ZabbixStorePolicy<T>? policy = null, ZabbixStoreServices? services = null)
-        : base(services)
+    protected ZabbixPersistentStore(ZabbixStorePolicy<T>? policy, ILoggerFactory? loggers, TimeProvider? time, IMeterFactory? meters)
+        : base(policy, loggers, time, meters)
     {
-        _policy = policy ?? new ZabbixStorePolicy<T>();
+        _policy = Policy;
         if (_policy.FullMode is not (BoundedChannelFullMode.DropOldest or BoundedChannelFullMode.DropWrite or BoundedChannelFullMode.Wait))
             throw new ArgumentOutOfRangeException(nameof(policy), _policy.FullMode, "A persistent store sheds the oldest (DropOldest), refuses the incoming (DropWrite) or waits (Wait).");
         if (_policy.MaxItems is < 1) throw new ArgumentOutOfRangeException(nameof(policy), "MaxItems must be at least 1 when set");
     }
-
-    /// <inheritdoc/>
-    public override ZabbixStorePolicy<T> Policy => _policy;
 
     /// <summary>Records held: committed and not acknowledged (leased or not), and written and not yet committed. Never touches the backend.</summary>
     public override int Count => Volatile.Read(ref _held);
@@ -127,10 +128,6 @@ public abstract class ZabbixPersistentStore<T> : ZabbixStore<T>
     /// <param name="cancellationToken">A cancellation token.</param>
     /// <returns>How many were removed.</returns>
     protected abstract ValueTask<int> RemoveAsync(long first, long last, CancellationToken cancellationToken);
-
-    /// <summary>Releases the store (a connection, a file); a subclass that holds one overrides this.</summary>
-    /// <returns>When released.</returns>
-    protected virtual ValueTask DisposeStoreAsync() => ValueTask.CompletedTask;
 
     // ----- the writer face ---------------------------------------------------------------------------------------
 
@@ -256,7 +253,7 @@ public abstract class ZabbixPersistentStore<T> : ZabbixStore<T>
             }
             if (!dropped)
             {
-                _pending.Add(new Pending(item, Services.Time.GetUtcNow(), done));
+                _pending.Add(new Pending(item, Time.GetUtcNow(), done));
                 _held++;
             }
         }
@@ -435,7 +432,7 @@ public abstract class ZabbixPersistentStore<T> : ZabbixStore<T>
             _leased.RemoveRange(0, count);
             _held -= count;
         }
-        Acknowledged(count);
+        OnAcknowledged(count);
         Signal(_room);
         Kick();
     }
@@ -847,13 +844,16 @@ public abstract class ZabbixPersistentStore<T> : ZabbixStore<T>
     }
 
     /// <summary>
-    /// Completes the writer face, lets the loop commit what was written and remove what was acknowledged, and releases the
-    /// backend. A pending <see cref="WaitToLeaseAsync"/> or stream read ends (as at completion) and a writer waiting for
-    /// room is refused; a leased record that was not acknowledged stays in the backend, so the next process leases it again
-    /// with the same sequence.
+    /// Completes the writer face and lets the loop commit what was written and remove what was acknowledged. A pending
+    /// <see cref="WaitToLeaseAsync"/> or stream read ends (as at completion) and a writer waiting for room is refused; a
+    /// leased record that was not acknowledged stays in the backend, so the next process leases it again with the same
+    /// sequence. A store that holds a connection or a file overrides this: it calls this base first, which still uses the
+    /// backend, and then releases the backend.
     /// </summary>
-    /// <returns>When released.</returns>
-    public override async ValueTask DisposeAsync()
+    /// <returns>When the loop has ended.</returns>
+#pragma warning disable IDE1006 // DisposeAsyncCore is the name the dispose pattern gives this method
+    protected override async ValueTask DisposeAsyncCore()
+#pragma warning restore IDE1006
     {
         lock (_gate)
         {
@@ -866,9 +866,7 @@ public abstract class ZabbixPersistentStore<T> : ZabbixStore<T>
         Kick();                                                                         // a last turn for what is pending
         _ = _work.Writer.TryComplete();
         if (Volatile.Read(ref _loop) is { } loop) await loop.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
-        await DisposeStoreAsync().ConfigureAwait(false);
-        await base.DisposeAsync().ConfigureAwait(false);
-        GC.SuppressFinalize(this);
+        await base.DisposeAsyncCore().ConfigureAwait(false);
     }
 
     /// <summary>

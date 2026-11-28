@@ -37,7 +37,7 @@ public sealed class StorageTests
         (FakeLogCollector logs, ILoggerFactory loggers) = Logging();
         using (loggers)
         {
-            await using var store = new ZabbixMemoryStore<int>(new ZabbixStorePolicy<int> { MaxItems = 3 }, new ZabbixStoreServices { LoggerFactory = loggers });
+            await using var store = new ZabbixMemoryStore<int>(new ZabbixStorePolicy<int> { MaxItems = 3 }, loggers, time: null, meters: null);
             for (int i = 0; i < 20; i++) Assert.True(store.TryWrite(i));
 
             Assert.Equal(3, store.Count);
@@ -126,8 +126,7 @@ public sealed class StorageTests
         IMeterFactory meters = provider.GetRequiredService<IMeterFactory>();
         using var dropped = new MetricCollector<long>(meters, ZabbixTelemetryNames.Store, "zabbix.store.dropped");
         await using var store = new ZabbixMemoryStore<int>(
-            new ZabbixStorePolicy<int> { MaxItems = 1, Admit = x => x >= 0 },
-            new ZabbixStoreServices { Name = "edge-01", Meters = meters });
+            new ZabbixStorePolicy<int> { Name = "edge-01", MaxItems = 1, Admit = x => x >= 0 }, loggers: null, time: null, meters);
 
         store.TryWrite(1);
         store.TryWrite(2);                                                              // sheds 1
@@ -170,8 +169,9 @@ public sealed class StorageTests
     /// A backend that is a sorted list: the "four members" formula, proven without an external store. Its rows can be
     /// handed to a second instance, which is what a restart over the same table is.
     /// </summary>
-    private sealed class QueueStore<T>(ZabbixStorePolicy<T>? policy = null, ZabbixStoreServices? services = null, SortedList<long, (DateTimeOffset Stored, T Record)>? rows = null)
-        : ListBackedStore<T>(policy, services, rows)
+    private sealed class QueueStore<T>(ZabbixStorePolicy<T>? policy = null, ILoggerFactory? loggers = null, TimeProvider? time = null, IMeterFactory? meters = null,
+        SortedList<long, (DateTimeOffset Stored, T Record)>? rows = null)
+        : ListBackedStore<T>(policy, loggers, time, meters, rows)
     {
         /// <summary>Every load fails while set.</summary>
         public bool Broken
@@ -254,7 +254,7 @@ public sealed class StorageTests
         {
             // A record left by an earlier process: the store must load it, and the load fails.
             var rows = new SortedList<long, (DateTimeOffset Stored, int Record)> { [1] = (DateTimeOffset.UnixEpoch, 1) };
-            await using var store = new QueueStore<int>(services: new ZabbixStoreServices { LoggerFactory = loggers }, rows: rows) { Broken = true, HighWater = 1 };
+            await using var store = new QueueStore<int>(loggers: loggers, rows: rows) { Broken = true, HighWater = 1 };
 
             await Assert.ThrowsAsync<InvalidOperationException>(async () => await store.ToListAsync(cancellationToken: TestContext.Current.CancellationToken));
             Assert.Contains(logs.GetSnapshot(), record => record.Id.Id == 2000 && record.Level == LogLevel.Error);
@@ -384,8 +384,7 @@ public sealed class StorageTests
     {
         var time = new Microsoft.Extensions.Time.Testing.FakeTimeProvider(DateTimeOffset.UnixEpoch.AddDays(1));
         var policy = new ZabbixStorePolicy<int> { MaxAge = TimeSpan.FromHours(1) };
-        var services = new ZabbixStoreServices { Time = time };
-        await using ZabbixStore<int> store = durable ? new QueueStore<int>(policy, services) : new ZabbixMemoryStore<int>(policy, services);
+        await using ZabbixStore<int> store = durable ? new QueueStore<int>(policy, time: time) : new ZabbixMemoryStore<int>(policy, loggers: null, time, meters: null);
         await store.WriteAsync(1, TestContext.Current.CancellationToken);
         time.Advance(TimeSpan.FromMinutes(61));
         await store.WriteAsync(2, TestContext.Current.CancellationToken);
@@ -484,7 +483,7 @@ public sealed class StorageTests
         IMeterFactory meters = provider.GetRequiredService<IMeterFactory>();
         using var acknowledged = new MetricCollector<long>(meters, ZabbixTelemetryNames.Store, "zabbix.store.acknowledged");
         using var pending = new MetricCollector<long>(meters, ZabbixTelemetryNames.Store, "zabbix.store.pending");
-        await using var store = new QueueStore<int>(services: new ZabbixStoreServices { Name = "proxy-01", Meters = meters });
+        await using var store = new QueueStore<int>(new ZabbixStorePolicy<int> { Name = "proxy-01" }, meters: meters);
         await store.WriteAsync(1, TestContext.Current.CancellationToken);
         await store.WriteAsync(2, TestContext.Current.CancellationToken);
         Assert.True(store.TryLease(out _));
@@ -498,5 +497,59 @@ public sealed class StorageTests
         Assert.All(acknowledged.GetMeasurementSnapshot(), m => Assert.Equal("proxy-01", m.Tags["zabbix.store.name"]));
         Assert.Equal([2L, 0L], pending.GetMeasurementSnapshot().Select(m => m.Value));                // leased is still held; acknowledged is gone
         Assert.All(pending.GetMeasurementSnapshot(), m => Assert.Equal("proxy-01", m.Tags["zabbix.store.name"]));
+    }
+
+    // ----- construction and disposal ---------------------------------------------------------------------------
+
+    [Fact]
+    public async Task A_store_takes_its_name_from_its_policy_and_its_clock_from_the_constructor()
+    {
+        var time = new Microsoft.Extensions.Time.Testing.FakeTimeProvider(DateTimeOffset.UnixEpoch.AddDays(1));
+        await using var named = new ZabbixMemoryStore<int>(new ZabbixStorePolicy<int> { Name = "edge-01", MaxAge = TimeSpan.FromMinutes(1) },
+            Microsoft.Extensions.Logging.Abstractions.NullLoggerFactory.Instance, time, meters: null);
+        await using var unnamed = new ZabbixMemoryStore<int>();
+        await named.WriteAsync(1, TestContext.Current.CancellationToken);
+
+        time.Advance(TimeSpan.FromMinutes(2));                                                   // older than the policy's MaxAge on the store's clock
+
+        Assert.Equal(("edge-01", "default"), (named.Name, unnamed.Name));
+        Assert.False(named.TryLease(out _));
+    }
+
+    [Fact]
+    public async Task DisposeAsync_runs_a_derived_store_s_DisposeAsyncCore_whose_base_completes_the_store()
+    {
+        var store = new DisposalProbe();
+        Assert.True(store.TryWrite(1));
+
+        await store.DisposeAsync();
+
+        Assert.Equal(1, store.CoreCalls);
+        Assert.False(store.TryWrite(2));                                                         // complete: nothing more enters
+    }
+
+    [Fact]
+    public async Task A_disposed_memory_store_is_complete_and_hands_nothing_out()
+    {
+        var store = new ZabbixMemoryStore<int>(new ZabbixStorePolicy<int> { Name = "edge-01" });
+        await store.WriteAsync(1, TestContext.Current.CancellationToken);
+
+        await store.DisposeAsync();
+
+        Assert.False(store.TryWrite(2));
+        Assert.False(store.TryLease(out _));
+    }
+
+    // A durable store that adds to the dispose pattern, as a store over a connection or a file does: its own release,
+    // then the base's, which completes it and releases its telemetry.
+    private sealed class DisposalProbe() : ListBackedStore<int>(new ZabbixStorePolicy<int> { Name = "probe" })
+    {
+        public int CoreCalls { get; private set; }
+
+        protected override ValueTask DisposeAsyncCore()
+        {
+            CoreCalls++;
+            return base.DisposeAsyncCore();
+        }
     }
 }

@@ -13,7 +13,7 @@ Register-ZbxPassiveProxyStatsProvider [-Name] <string> [-ScriptBlock] <ScriptBlo
 
 ## DESCRIPTION
 
-The Register-ZbxPassiveProxyStatsProvider cmdlet sets how the passive proxy session named in -Name answers a zabbix.stats request, the internal statistics a server's zabbix[stats,...] item asks a proxy for. The session keeps no counters of its own, so the scriptblock runs on the session's runspace with the request's JSON text and returns a hashtable that becomes the answer's data. It writes the session only with -PassThru.
+The Register-ZbxPassiveProxyStatsProvider cmdlet sets how the passive proxy session named in -Name answers a zabbix.stats request, the internal statistics a server's zabbix[stats,...] item asks a proxy for. The session keeps no counters of its own, so the scriptblock runs on the session's runspace with the request, whose Type is queue when it asks for the queue's statistics, and returns a hashtable that becomes the answer's data. It writes the session only with -PassThru.
 
 ## EXAMPLES
 
@@ -47,7 +47,7 @@ The running passive-proxy session's name.
 
 ### -ScriptBlock
 
-The provider; receives the request's raw JSON text, returns a hashtable of the reply's data object.
+The provider; receives the request (its Type, From and To), returns a hashtable of the reply's data object.
 
 | | |
 | --- | --- |

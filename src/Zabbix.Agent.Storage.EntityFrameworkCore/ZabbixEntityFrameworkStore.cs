@@ -2,15 +2,17 @@
 // License, v. 2.0. Copyright (c) 2026 schroeder247. SPDX-License-Identifier: MPL-2.0
 using System.Data.Common;
 using System.Diagnostics.CodeAnalysis;
+using System.Diagnostics.Metrics;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Storage;
+using Microsoft.Extensions.Logging;
 
 namespace Community.Zabbix.Storage.EntityFrameworkCore;
 
 /// <summary>
 /// Represents a durable store on EF Core. The columns are generated from the record; the provider is EF's own options
-/// builder, so any database works. The table is named after the store (<see cref="ZabbixStoreServices.Name"/>) and
+/// builder, so any database works. The table is named after the store (<see cref="ZabbixStorePolicy{T}.Name"/>) and
 /// created at first use, not in the constructor. A push agent's builder uses one for each destination with
 /// <c>UseEntityFrameworkStore(db =&gt; db.UseNpgsql(cs))</c>.
 /// </summary>
@@ -37,12 +39,35 @@ public sealed class ZabbixEntityFrameworkStore<T> : ZabbixPersistentStore<T> whe
     private readonly DbContextOptions<RecordContext<T>> _options;
     private readonly string _table;
 
-    /// <summary>A store on the database <paramref name="configureDatabase"/> describes, e.g. <c>o =&gt; o.UseNpgsql(connectionString)</c>.</summary>
+    /// <summary>
+    /// A store on the database <paramref name="configureDatabase"/> describes, e.g. <c>o =&gt; o.UseNpgsql(connectionString)</c>,
+    /// with the default policy: named <c>default</c>, 100,000 records, drop oldest.
+    /// </summary>
     /// <param name="configureDatabase">EF's native options builder.</param>
-    /// <param name="policy">The policy.</param>
-    /// <param name="services">The store's name (its table), logging, meters and clock.</param>
-    public ZabbixEntityFrameworkStore(Action<DbContextOptionsBuilder> configureDatabase, ZabbixStorePolicy<T>? policy = null, ZabbixStoreServices? services = null)
-        : base(policy, services)
+    public ZabbixEntityFrameworkStore(Action<DbContextOptionsBuilder> configureDatabase)
+        : this(configureDatabase, policy: null, loggers: null, time: null, meters: null)
+    {
+    }
+
+    /// <summary>A store on the database <paramref name="configureDatabase"/> describes, with <paramref name="policy"/>.</summary>
+    /// <param name="configureDatabase">EF's native options builder.</param>
+    /// <param name="policy">The policy, and the store's name: its table; the defaults when <see langword="null"/>.</param>
+    public ZabbixEntityFrameworkStore(Action<DbContextOptionsBuilder> configureDatabase, ZabbixStorePolicy<T>? policy)
+        : this(configureDatabase, policy, loggers: null, time: null, meters: null)
+    {
+    }
+
+    /// <summary>
+    /// A store on the database <paramref name="configureDatabase"/> describes, with <paramref name="policy"/> and the
+    /// application's logging, clock and meters.
+    /// </summary>
+    /// <param name="configureDatabase">EF's native options builder.</param>
+    /// <param name="policy">The policy, and the store's name: its table; the defaults when <see langword="null"/>.</param>
+    /// <param name="loggers">Where to log; nowhere when <see langword="null"/>. The caller keeps owning it.</param>
+    /// <param name="time">The clock a record is stamped with; the system's when <see langword="null"/>.</param>
+    /// <param name="meters">The meter factory to count with; the store owns its meter when <see langword="null"/>.</param>
+    public ZabbixEntityFrameworkStore(Action<DbContextOptionsBuilder> configureDatabase, ZabbixStorePolicy<T>? policy, ILoggerFactory? loggers, TimeProvider? time, IMeterFactory? meters)
+        : base(policy, loggers, time, meters)
     {
         ArgumentNullException.ThrowIfNull(configureDatabase);
         var builder = new DbContextOptionsBuilder<RecordContext<T>>();

@@ -8,10 +8,10 @@ namespace Community.Zabbix.Hosting;
 /// One item the server assigns: its id, its key and delay as the server resolved them, its timeout, and where a log item
 /// left off. <c>lastlogsize</c> and <c>mtime</c> are always sent (<c>active.c</c>: "The agent expects ALWAYS to have
 /// lastlogsize and mtime tags"): a C agent skips an item without <c>lastlogsize</c> and Agent 2 refuses the whole list
-/// without either (<c>active_checks.c</c> 7.0:577-582, <c>serverconnector.go</c> 8.0:278-290). The delay is a
-/// <see cref="ZabbixInterval"/> and the timeout a <see cref="ZabbixDuration"/>, each kept as the server wrote it, and the
-/// key stays the server's text, not a <see cref="ZabbixItemKey"/>: the agent reads each when it schedules the item, so one
-/// it cannot read is that item's "not supported", as upstream's agent answers it, and never a refusal of the whole list.
+/// without either (<c>active_checks.c</c> 7.0:577-582, <c>serverconnector.go</c> 8.0:278-290). The key, the delay and the
+/// timeout are each kept as the server wrote it, a key the grammar doesn't read among them: the agent reads each when it
+/// schedules the item, so one it can't read is that item's "not supported", as upstream's agent answers it, and never a
+/// refusal of the whole list.
 /// </summary>
 public sealed record ZabbixItemAssignment
 {
@@ -20,8 +20,8 @@ public sealed record ZabbixItemAssignment
     /// <param name="key">The key, macros resolved.</param>
     /// <param name="delay">The update interval, macros resolved.</param>
     /// <param name="timeout">The check timeout; <see langword="null"/> leaves the agent's own <c>Timeout</c>.</param>
-    public ZabbixItemAssignment(ulong itemId, string key, ZabbixInterval delay, ZabbixDuration? timeout)
-        : this(itemId, key, delay, timeout, lastLogSize: 0, modifiedTime: 0)
+    public ZabbixItemAssignment(ulong itemId, ZabbixItemKey key, ZabbixInterval delay, ZabbixDuration? timeout)
+        : this(itemId, key, delay, timeout, lastLogSize: 0, modifiedTime: DateTimeOffset.UnixEpoch)
     {
     }
 
@@ -31,9 +31,9 @@ public sealed record ZabbixItemAssignment
     /// <param name="delay">The update interval, macros resolved.</param>
     /// <param name="timeout">The check timeout; <see langword="null"/> leaves the agent's own <c>Timeout</c>.</param>
     /// <param name="lastLogSize">How far into its log a log item has read; 0 otherwise.</param>
-    /// <param name="modifiedTime">The modification time, in seconds since the Unix epoch, of the log file a log item has read to (<c>mtime</c>); 0 otherwise.</param>
+    /// <param name="modifiedTime">When the log file a log item has read to was last modified (<c>mtime</c>); the Unix epoch otherwise.</param>
     [JsonConstructor]
-    public ZabbixItemAssignment(ulong itemId, string key, ZabbixInterval delay, ZabbixDuration? timeout, long lastLogSize, int modifiedTime)
+    public ZabbixItemAssignment(ulong itemId, ZabbixItemKey key, ZabbixInterval delay, ZabbixDuration? timeout, long lastLogSize, DateTimeOffset modifiedTime)
     {
         ItemId = itemId;
         Key = key;
@@ -47,9 +47,9 @@ public sealed record ZabbixItemAssignment
     [JsonPropertyName("itemid")]
     public ulong ItemId { get; init; }
 
-    /// <summary>The key, macros resolved.</summary>
+    /// <summary>The key, macros resolved, as the server wrote it.</summary>
     [JsonPropertyName("key")]
-    public string Key { get; init; }
+    public ZabbixItemKey Key { get; init; }
 
     /// <summary>The update interval, macros resolved.</summary>
     [JsonPropertyName("delay")]
@@ -63,7 +63,11 @@ public sealed record ZabbixItemAssignment
     [JsonPropertyName("lastlogsize")]
     public long LastLogSize { get; init; }
 
-    /// <summary>The modification time, in seconds since the Unix epoch, of the log file a log item has read to (<c>mtime</c>); 0 otherwise.</summary>
+    /// <summary>
+    /// When the log file a log item has read to was last modified, to the second, as the server keeps it (<c>mtime</c>);
+    /// the Unix epoch otherwise.
+    /// </summary>
     [JsonPropertyName("mtime")]
-    public int ModifiedTime { get; init; }
+    [JsonConverter(typeof(ZabbixUnixTimeConverter))]
+    public DateTimeOffset ModifiedTime { get; init; }
 }

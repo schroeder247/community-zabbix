@@ -6,6 +6,7 @@ using Community.Zabbix.Items;
 using Community.Zabbix.Listening;
 using Community.Zabbix.PowerShell.Diagnostics;
 using Community.Zabbix.PowerShell.Sessions;
+using Microsoft.Extensions.Configuration;
 
 namespace Community.Zabbix.PowerShell.Commands;
 
@@ -152,7 +153,7 @@ public sealed class ZabbixAgentSession : IZabbixSession, IZabbixLoggedSession
     ZabbixPowerShellLoggerProvider IZabbixLoggedSession.Logs => Logs;
 
     /// <summary>An active agent: the SDK's class, built by its builder, one destination per <c>ServerActive</c> element over the session's one table.</summary>
-    internal static async Task<ZabbixAgentSession> StartActiveAsync(string name, Action<ZabbixActiveAgentOptions> configure, ZabbixPluginOptions? plugins, TimeProvider time,
+    internal static async Task<ZabbixAgentSession> StartActiveAsync(string name, Action<ZabbixActiveAgentOptions> configure, ZabbixPluginOptions? plugins, IConfiguration? pluginSettings, TimeProvider time,
         CancellationToken cancellationToken)
     {
         ZabbixActiveAgent? agent = null;
@@ -163,7 +164,8 @@ public sealed class ZabbixAgentSession : IZabbixSession, IZabbixLoggedSession
                 .UseLogging(loggers)
                 .UseTimeProvider(time)
                 .UseMeterFactory(meters);
-            if (plugins is not null) builder.AddPlugins(plugins);
+            if (plugins is not null && pluginSettings is not null) builder.AddPlugins(plugins, pluginSettings);
+            else if (plugins is not null) builder.AddPlugins(plugins);
             agent = builder.Build();
             return new ZabbixSessionComponent(agent.StartAsync, agent.StopAsync, agent.DisposeAsync);
         }, cancellationToken).ConfigureAwait(false);
@@ -172,7 +174,7 @@ public sealed class ZabbixAgentSession : IZabbixSession, IZabbixLoggedSession
     }
 
     /// <summary>A passive agent: the SDK's class, built by its builder, its listener on the SDK's socket transport.</summary>
-    internal static async Task<ZabbixAgentSession> StartPassiveAsync(string name, Action<ZabbixPassiveAgentOptions> configure, ZabbixPluginOptions? plugins, TimeProvider time,
+    internal static async Task<ZabbixAgentSession> StartPassiveAsync(string name, Action<ZabbixPassiveAgentOptions> configure, ZabbixPluginOptions? plugins, IConfiguration? pluginSettings, TimeProvider time,
         CancellationToken cancellationToken)
     {
         ZabbixPassiveAgent? agent = null;
@@ -183,7 +185,8 @@ public sealed class ZabbixAgentSession : IZabbixSession, IZabbixLoggedSession
                 .UseLogging(loggers)
                 .UseTimeProvider(time)
                 .UseMeterFactory(meters);
-            if (plugins is not null) builder.AddPlugins(plugins);
+            if (plugins is not null && pluginSettings is not null) builder.AddPlugins(plugins, pluginSettings);
+            else if (plugins is not null) builder.AddPlugins(plugins);
             agent = builder.Build();
             return new ZabbixSessionComponent(agent.StartAsync, agent.StopAsync, agent.DisposeAsync);
         }, cancellationToken).ConfigureAwait(false);

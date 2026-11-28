@@ -64,9 +64,9 @@ public sealed class ZabbixComponentHealthCheck : IHealthCheck
         {
             ["stored"] = stored,
             ["held"] = held,
-            ["delivered"] = _status.Delivered,
-            ["rejected"] = _status.Rejected,
-            ["abandoned"] = _status.Abandoned,
+            ["delivered"] = _status.DeliveredCount,
+            ["rejected"] = _status.RejectedCount,
+            ["abandoned"] = _status.AbandonedCount,
         };
         if (_status.MaxItems is { } maxItems) data["maxItems"] = maxItems;
         if (_status.StartedAt is { } started) data["startedAt"] = started;
@@ -89,7 +89,7 @@ public sealed class ZabbixComponentHealthCheck : IHealthCheck
             return ReportAsync(HealthCheckResult.Degraded($"{name}: the destination rejected the last batch at {refused:u}", data: data));
         if (silent && _status.LastDelivered is null)
             return ReportAsync(HealthCheckResult.Degraded($"{name}: nothing delivered since the start at {since:u}", data: data));
-        return ReportAsync(HealthCheckResult.Healthy($"{name}: {_status.Delivered} delivered, {stored} stored", data));
+        return ReportAsync(HealthCheckResult.Healthy($"{name}: {_status.DeliveredCount} delivered, {stored} stored", data));
     }
 
     private static Task<HealthCheckResult> ReportAsync(HealthCheckResult result) => Task.FromResult(result);

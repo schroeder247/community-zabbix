@@ -15,7 +15,7 @@ in a host, which runs the same class with the same verbs. Pick the agent by who 
 
 ```bash
 dotnet add package Community.Zabbix.Agent
-dotnet add package Community.Zabbix.Proxy    # for ZabbixPassiveAgent or AddTrapper; it brings Community.Zabbix.Agent
+dotnet add package Community.Zabbix.Proxy    # for ZabbixPassiveAgent or WithTrapper; it brings Community.Zabbix.Agent
 ```
 
 `Community.Zabbix.Agent` brings `Community.Zabbix.Wire`, and not the API client.
@@ -79,7 +79,7 @@ Channel<ZabbixValue> orders = Channel.CreateUnbounded<ZabbixValue>();
 await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("web-01")
     .AddServer("zbx-server-01")
     .AddSource(_ => orders.Reader)                                     // a channel your application writes to
-    .AddTrapper(10051, o => o.AllowedPeers.Add("10.0.0.0/8"))          // values from senders, with Community.Zabbix.Proxy
+    .WithTrapper(10051, o => o.AllowedPeers.Add("10.0.0.0/8"))          // values from senders, with Community.Zabbix.Proxy
     .Build();
 ```
 
@@ -89,7 +89,7 @@ await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("web-01")
 | `AddPoll(interval, collect)` | A cycle for values known only at run time. `collect` returns one `ZabbixValue`, also asynchronously, or several. | A cycle that throws is logged (event 3005) and skipped. A poll holds up to 4,096 values for a reader that falls behind and drops the oldest (event 3006), so it keeps its cadence. |
 | `AddSource(services => …)` | Any `IAsyncEnumerable<ZabbixValue>`, or a `ChannelReader<ZabbixValue>` that ends by completion, made from the agent's container when it starts. | At stop the agent reads such a channel to its end rather than cutting it short. |
 | `AddMeter(meterName)` | What a `Meter` of your application records. | See [Send your application's metrics](#send-your-applications-metrics). |
-| `AddTrapper(port, …)` | Values from senders on a trapper port. It starts after the agent and stops before it. | It takes the `ZabbixListenerOptions` a proxy's trapper takes. See [Listeners](listeners.md). |
+| `WithTrapper(port, …)` | Values from senders on a trapper port. It starts after the agent and stops before it. | It takes the `ZabbixListenerOptions` a proxy's trapper takes. See [Listeners](listeners.md). |
 
 A source that faults is logged (event 3002), and the others continue.
 
@@ -166,9 +166,9 @@ using Community.Zabbix.Storage;
 
 await using var store = new ZabbixMemoryStore<ZabbixValue>();
 using var wire = new ZabbixWireClient("zabbix.example");
-var options = new ZabbixSendLoopOptions { Send = new ZabbixSendOptions { BatchSize = 100 } };
+var context = new ZabbixSendLoopContext { Send = new ZabbixSendOptions { BatchSize = 100 } };
 
-Task<long> drain = wire.DrainAsync(store, options);
+Task<long> drain = wire.DrainAsync(store, context);
 await store.WriteAsync(new ZabbixValue("web-01", "app.requests", 42, DateTimeOffset.UtcNow));
 store.TryComplete();                 // no more values: the drain ends once the store is empty
 long answered = await drain;         // values delivered or rejected
@@ -191,8 +191,8 @@ generic host's 30-second `HostOptions.ShutdownTimeout`.
 - A source is any `IAsyncEnumerable<ZabbixValue>`, or a store, read through its acknowledged face.
 - `ZabbixSendLoop.RunAsync` drains into a destination of your own: a delegate that takes a batch and a `CancellationToken` and
   answers a `ZabbixSendOutcome`, `Delivered`, `Rejected`, `Retried`, or `Held`. `DeliverAsync` on a `ZabbixWireClient` is one.
-- `ZabbixSendLoopOptions` also takes a `Logger`, a clock (`Time`), and a `Progress` that receives a `ZabbixSendProgress` (an
-  outcome, a count, and a time) for every batch.
+- `ZabbixSendLoopContext` also takes a `Logger`, a clock (`Time`), and a `Progress` that receives a `ZabbixSendProgress` (an
+  outcome, a count, and a time) for every batch. Its `Send` holds the settings a configuration binds, a `ZabbixSendOptions`.
 - Each of these takes an optional `CancellationToken` last, which stops reading and starts the drain window; without one, the loop
   runs until its source ends.
 
@@ -241,7 +241,7 @@ On the server, `web-01` must have items of type "Zabbix agent (active)" with the
 | `HeartbeatInterval` | 60 s | How often a heartbeat goes: whole seconds, 1 to 3600. Zero turns it off. |
 | `CheckTimeout` | 3 s | How long a check may take when the server doesn't say. |
 | `MaxConcurrentChecks` | 4 per processor | How many checks run at once. |
-| `KeyRules`, `BundledItems` | None, `true` | Which keys the agent answers. See [Bundled items](bundled-items.md). |
+| `KeyRules`, `IncludeBundledItems` | None, `true` | Which keys the agent answers. See [Bundled items](bundled-items.md). |
 | `ServerActive`, `Connection`, `MaxItems`, `FullMode`, `Send` | [As on the push agent](#send-to-several-destinations) | `Wait` is refused here too, because checks run on a schedule. |
 
 ## Answer the server's polls
@@ -279,9 +279,10 @@ await agent.StartAsync();
 | `AllowedPeers` | None (required) | Who may poll this agent, as Zabbix's `Server=` text, which `AllowPeer` adds to. |
 | `Address`, `Port` | `0.0.0.0`, 10050 | Where to bind. Port `0` lets the platform pick, and `agent.Listener.LocalEndPoint` then names it. |
 | `CheckTimeout` | 3 s | How long one key may take when the request doesn't say. |
-| `KeyRules`, `BundledItems` | None, `true` | Which keys the agent answers. See [Bundled items](bundled-items.md). |
+| `KeyRules`, `IncludeBundledItems` | None, `true` | Which keys the agent answers. See [Bundled items](bundled-items.md). |
 
-The rest, including connection limits and TLS, are the options every listener has. See [Listeners](listeners.md).
+The rest, including connection limits and TLS, are the options every listener has. See [Listeners](listeners.md). The connection
+verbs, `WithPsk` and `WithCertificate`, set the key or certificate the agent presents to the server that polls it.
 
 ## Answer your own item keys
 
@@ -298,8 +299,8 @@ the value it returns:
 | `(IOrderQueue queue) => queue.Count` | A service from the agent's container |
 | `(IOrderQueue queue, CancellationToken ct) => queue.CountAsync(ct)` | A service, and a read that waits on I/O |
 
-While an agent runs, `agent.Items.Add` adds a key, `agent.Items.Register` runs a library's registration, and
-`agent.Items.AddPlugins` loads plugins; each returns `Items`, so the calls chain. See [Items](items.md), which also covers the
+While an agent runs, `agent.Items.Add` adds a key, and `agent.Items.Register` runs a library's registration or loads plugins,
+`agent.Items.Register(items => items.AddPlugins(section))`; each returns `Items`, so the calls chain. See [Items](items.md), which also covers the
 PowerShell sessions' scriptblocks, and [Plugins](plugins.md).
 
 ## Start and stop an agent
@@ -344,13 +345,14 @@ and disposes it. An application that sets the options itself constructs the agen
 
 ## Read an agent's status
 
-A push or active agent keeps a `ZabbixComponentStatus` for each destination, with its `Delivered`, `Rejected`, `Abandoned`, `Stored`,
-`Held`, `LastDelivered`, and `Fault`, among others. `Statuses` lists them, in `ServerActive` order, and `Status` is the first. An
-active proxy reports the same states, so it has a `ZabbixComponentStatus` too.
+A push or active agent keeps a `ZabbixComponentStatus` for each destination, with its counters, `DeliveredCount`, `RejectedCount`,
+and `AbandonedCount`, what it holds now, `Stored` and `Held`, and its `LastDelivered` and `Fault`, among others. `Statuses` lists
+them, in `ServerActive` order, and `Status` is the first. Every agent and proxy has a `Status`: the proxies report the same states,
+and a passive agent, which the server polls, its name and its start.
 
 ```csharp
 foreach (ZabbixComponentStatus status in agent.Statuses)
-    Console.WriteLine($"{status.Name}: {status.Delivered} delivered, {status.Stored} stored, {status.Held} held");
+    Console.WriteLine($"{status.Name}: {status.DeliveredCount} delivered, {status.Stored} stored, {status.Held} held");
 ```
 
 ## Alert on log events
@@ -386,17 +388,19 @@ HostApplicationBuilder builder = Host.CreateApplicationBuilder(args);
 
 builder.Services.AddZabbixPushAgent("edge-01")
     .AddServer("zbx-server-01;zbx-server-02")
-    .AddPoll(memory, TimeSpan.FromSeconds(30), () => GC.GetTotalMemory(false))
-    .AddHealthCheck();
+    .AddPoll(memory, TimeSpan.FromSeconds(30), () => GC.GetTotalMemory(false));
 
 builder.Services.AddZabbixActiveAgent("web-01")
     .AddServer("zbx-server-01")
-    .AddItem(version, () => "2.4.1")
-    .AddHealthCheck();
+    .AddItem(version, () => "2.4.1");
 
 builder.Services.AddZabbixPassiveAgent("web-01")
-    .AllowPeer(IPNetwork.Parse("10.0.0.0/24"))
-    .AddHealthCheck();
+    .AllowPeer(IPNetwork.Parse("10.0.0.0/24"));
+
+builder.Services.AddHealthChecks()
+    .AddZabbixPushAgent("edge-01")
+    .AddZabbixActiveAgent("web-01")
+    .AddZabbixPassiveAgent("web-01");
 
 await builder.Build().RunAsync();
 ```
@@ -417,10 +421,13 @@ await builder.Build().RunAsync();
 
 ### Add a health check
 
-`AddHealthCheck()` puts an agent on the host's health checks, as `zabbix-agent-{name}`, `zabbix-active-agent-{name}`, or
-`zabbix-passive-agent-{name}`, tagged `zabbix` and `agent`. A web host maps them with `MapHealthChecks`, and a worker publishes them
-through an `IHealthCheckPublisher`. A push or active agent with several destinations reports the worst. To set its thresholds,
-call `AddHealthCheck(o => o.StaleAfter = TimeSpan.FromMinutes(2))`.
+`AddZabbixPushAgent`, `AddZabbixActiveAgent` and `AddZabbixPassiveAgent` on `services.AddHealthChecks()` put an agent on the host's
+health checks, by the name you registered it under. Each check is named `zabbix-push-agent-{name}`, `zabbix-active-agent-{name}`,
+or `zabbix-passive-agent-{name}`, and tagged `zabbix` and `agent`, unless you pass a `name` and `tags` of your own; `failureStatus`
+says what an unhealthy agent reports. A web host maps the checks with `MapHealthChecks`, and a worker publishes them through an
+`IHealthCheckPublisher`. A push or active agent with several destinations reports the worst. To set its thresholds, pass
+`configure: o => o.StaleAfter = TimeSpan.FromMinutes(2)`. An agent built by its own builder, outside the application's container,
+takes a check over its status: `AddCheck("edge-01", new ZabbixComponentHealthCheck(agent.Status))`.
 
 | Status | A push or active agent | A passive agent |
 | --- | --- | --- |

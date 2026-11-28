@@ -17,7 +17,7 @@ public sealed class ProxyAdmissionTests
     private static readonly ZabbixComponentVersion V70 = new(7, 0, 31);
     private static readonly ZabbixComponentVersion V80 = new(8, 0, 0);
 
-    private static ZabbixProxyConfig Config(string items, string macros = "")
+    private static ZabbixProxyConfiguration Config(string items, string macros = "")
     {
         string reply = """
             {"full_sync":1,"config_revision":1,"data":{
@@ -25,11 +25,11 @@ public sealed class ProxyAdmissionTests
              "items":{"fields":["itemid","type","hostid","key_","status","trapper_hosts","allow_traps"],"data":[
             """ + items + "]}" + macros + "}}";
         using JsonDocument document = JsonDocument.Parse(reply);
-        return ZabbixProxyConfig.Empty.Merge(document.RootElement);
+        return ZabbixProxyConfiguration.Empty.Merge(document.RootElement);
     }
 
-    private static ValueTask<ZabbixProxyAdmission> RuleAsync(ZabbixProxyConfig config, ZabbixComponentVersion? protocol = null, ZabbixPeerResolverCallback? resolve = null)
-        => ZabbixProxyAdmission.BuildAsync(config, protocol ?? V70, resolve ?? ((_, _) => ValueTask.FromResult<IReadOnlyList<IPAddress>>([])), TestContext.Current.CancellationToken);
+    private static ValueTask<ZabbixProxyAdmission> RuleAsync(ZabbixProxyConfiguration config, ZabbixComponentVersion? protocol = null, ZabbixPeerResolverCallback? resolve = null)
+        => ZabbixProxyAdmission.CreateAsync(config, protocol ?? V70, resolve ?? ((_, _) => ValueTask.FromResult<IReadOnlyList<IPAddress>>([])), TestContext.Current.CancellationToken);
 
     private static ZabbixValue Value(string key, string host = "web-01") => new(host, key, "1", DateTimeOffset.UnixEpoch);
 
@@ -43,7 +43,7 @@ public sealed class ProxyAdmissionTests
     {
         ZabbixProxyAdmission rule = await RuleAsync(Config($"[100,{type},10,\"k\",0,\"\",{allowTraps}]"));
 
-        Assert.Equal(refusal, rule.Refusal(Value("k"), "sender data", IPAddress.Loopback));
+        Assert.Equal(refusal, rule.GetRefusalReason(Value("k"), "sender data", IPAddress.Loopback));
     }
 
     [Fact]
@@ -51,8 +51,8 @@ public sealed class ProxyAdmissionTests
     {
         ZabbixProxyAdmission rule = await RuleAsync(Config("""[100,7,10,"active",0,"",0],[101,2,10,"trap",0,"",0]"""));
 
-        Assert.Null(rule.Refusal(Value("active"), "agent data", IPAddress.Loopback));
-        Assert.NotNull(rule.Refusal(Value("trap"), "agent data", IPAddress.Loopback));
+        Assert.Null(rule.GetRefusalReason(Value("active"), "agent data", IPAddress.Loopback));
+        Assert.NotNull(rule.GetRefusalReason(Value("trap"), "agent data", IPAddress.Loopback));
     }
 
     [Theory]
@@ -62,21 +62,21 @@ public sealed class ProxyAdmissionTests
     {
         ZabbixProxyAdmission rule = await RuleAsync(Config("""[100,2,10,"k",0,"",0]"""), protocol == "7.0" ? V70 : V80);
 
-        Assert.Equal(admitted, rule.Refusal(Value("k"), "sender data", IPAddress.Parse("192.0.2.7")) is null);
+        Assert.Equal(admitted, rule.GetRefusalReason(Value("k"), "sender data", IPAddress.Parse("192.0.2.7")) is null);
     }
 
     [Fact]
     public async Task The_8_0_default_resolves_through_the_global_macro_and_a_mapped_peer_matches_its_ipv4_form()
     {
         using JsonDocument document = JsonDocument.Parse(ProxyConfigFixtures.Full80);
-        ZabbixProxyConfig config = ZabbixProxyConfig.Empty.Merge(document.RootElement);
+        ZabbixProxyConfiguration config = ZabbixProxyConfiguration.Empty.Merge(document.RootElement);
         ZabbixProxyAdmission rule = await RuleAsync(config, V80);
         ZabbixValue value = Value("zbx.trap", "zbx-proxy-h1");
 
-        Assert.Null(rule.Refusal(value, "sender data", IPAddress.Loopback));
-        Assert.Null(rule.Refusal(value, "sender data", IPAddress.Parse("::ffff:127.0.0.1")));
-        Assert.Null(rule.Refusal(value, "sender data", IPAddress.IPv6Loopback));
-        Assert.StartsWith("connection from \"192.0.2.7\" rejected", rule.Refusal(value, "sender data", IPAddress.Parse("192.0.2.7")), StringComparison.Ordinal);
+        Assert.Null(rule.GetRefusalReason(value, "sender data", IPAddress.Loopback));
+        Assert.Null(rule.GetRefusalReason(value, "sender data", IPAddress.Parse("::ffff:127.0.0.1")));
+        Assert.Null(rule.GetRefusalReason(value, "sender data", IPAddress.IPv6Loopback));
+        Assert.StartsWith("connection from \"192.0.2.7\" rejected", rule.GetRefusalReason(value, "sender data", IPAddress.Parse("192.0.2.7")), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -89,10 +89,10 @@ public sealed class ProxyAdmissionTests
             """;
         ZabbixProxyAdmission rule = await RuleAsync(Config("""[100,2,10,"a",0,"{$A}",0],[101,2,10,"b",0,"{$B}",0],[102,2,10,"c",0,"{$C}",0]""", Macros));
 
-        Assert.Null(rule.Refusal(Value("a"), "sender data", IPAddress.Parse("198.51.100.1")));    // the host's
-        Assert.Null(rule.Refusal(Value("b"), "sender data", IPAddress.Parse("198.51.100.2")));    // the template's
-        Assert.Null(rule.Refusal(Value("c"), "sender data", IPAddress.Parse("203.0.113.3")));     // the global
-        Assert.NotNull(rule.Refusal(Value("a"), "sender data", IPAddress.Parse("198.51.100.9")));
+        Assert.Null(rule.GetRefusalReason(Value("a"), "sender data", IPAddress.Parse("198.51.100.1")));    // the host's
+        Assert.Null(rule.GetRefusalReason(Value("b"), "sender data", IPAddress.Parse("198.51.100.2")));    // the template's
+        Assert.Null(rule.GetRefusalReason(Value("c"), "sender data", IPAddress.Parse("203.0.113.3")));     // the global
+        Assert.NotNull(rule.GetRefusalReason(Value("a"), "sender data", IPAddress.Parse("198.51.100.9")));
     }
 
     [Fact]
@@ -101,9 +101,9 @@ public sealed class ProxyAdmissionTests
         ZabbixPeerResolverCallback resolve = (name, _) => ValueTask.FromResult<IReadOnlyList<IPAddress>>(name == "collector.example" ? [IPAddress.Parse("192.0.2.50")] : []);
         ZabbixProxyAdmission rule = await RuleAsync(Config("""[100,2,10,"k",0,"10.0.0.0/8,collector.example",0]"""), resolve: resolve);
 
-        Assert.Null(rule.Refusal(Value("k"), "sender data", IPAddress.Parse("10.20.30.40")));
-        Assert.Null(rule.Refusal(Value("k"), "sender data", IPAddress.Parse("192.0.2.50")));
-        Assert.NotNull(rule.Refusal(Value("k"), "sender data", IPAddress.Parse("192.0.2.51")));
+        Assert.Null(rule.GetRefusalReason(Value("k"), "sender data", IPAddress.Parse("10.20.30.40")));
+        Assert.Null(rule.GetRefusalReason(Value("k"), "sender data", IPAddress.Parse("192.0.2.50")));
+        Assert.NotNull(rule.GetRefusalReason(Value("k"), "sender data", IPAddress.Parse("192.0.2.51")));
     }
 
     [Fact]
@@ -111,9 +111,9 @@ public sealed class ProxyAdmissionTests
     {
         ZabbixProxyAdmission rule = await RuleAsync(Config("""[100,2,10,"cpu",0,"",0]"""));
 
-        Assert.Null(rule.Refusal(Value("cpu"), "sender data", IPAddress.Loopback));
-        Assert.NotNull(rule.Refusal(Value("CPU"), "sender data", IPAddress.Loopback));
-        Assert.NotNull(rule.Refusal(Value("cpu", "WEB-01"), "sender data", IPAddress.Loopback));
+        Assert.Null(rule.GetRefusalReason(Value("cpu"), "sender data", IPAddress.Loopback));
+        Assert.NotNull(rule.GetRefusalReason(Value("CPU"), "sender data", IPAddress.Loopback));
+        Assert.NotNull(rule.GetRefusalReason(Value("cpu", "WEB-01"), "sender data", IPAddress.Loopback));
     }
 
     [Fact]
@@ -121,8 +121,8 @@ public sealed class ProxyAdmissionTests
     {
         ZabbixProxyAdmission rule = await RuleAsync(Config("""[100,2,10,"off",1,"",0],[101,2,11,"k",0,"",0]"""));
 
-        Assert.Equal("the item is disabled", rule.Refusal(Value("off"), "sender data", IPAddress.Loopback));
-        Assert.Equal("the host is not monitored", rule.Refusal(Value("k", "off-01"), "sender data", IPAddress.Loopback));
+        Assert.Equal("the item is disabled", rule.GetRefusalReason(Value("off"), "sender data", IPAddress.Loopback));
+        Assert.Equal("the host is not monitored", rule.GetRefusalReason(Value("k", "off-01"), "sender data", IPAddress.Loopback));
         Assert.False(rule.Knows(Value("off")));
     }
 
@@ -132,8 +132,8 @@ public sealed class ProxyAdmissionTests
         ZabbixProxyAdmission rule = await RuleAsync(Config("""[100,2,10,"k",0,"192.0.2.1",0]"""));
         await using var store = new ZabbixMemoryStore<ZabbixValue>();
         var refused = new List<string>();
-        System.Threading.Channels.ChannelWriter<ZabbixValue> fromAllowed = rule.For(store, "sender data", IPAddress.Parse("192.0.2.1"), (_, reason) => refused.Add(reason));
-        System.Threading.Channels.ChannelWriter<ZabbixValue> fromOther = rule.For(store, "sender data", IPAddress.Parse("192.0.2.2"), (_, reason) => refused.Add(reason));
+        System.Threading.Channels.ChannelWriter<ZabbixValue> fromAllowed = rule.CreateWriter(store, "sender data", IPAddress.Parse("192.0.2.1"), (_, reason) => refused.Add(reason));
+        System.Threading.Channels.ChannelWriter<ZabbixValue> fromOther = rule.CreateWriter(store, "sender data", IPAddress.Parse("192.0.2.2"), (_, reason) => refused.Add(reason));
 
         Assert.True(fromAllowed.TryWrite(Value("k")));
         Assert.False(fromOther.TryWrite(Value("k")));

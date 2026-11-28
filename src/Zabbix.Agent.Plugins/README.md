@@ -17,14 +17,14 @@ using Community.Zabbix;
 // /opt/zabbix-dotnet/plugins/SqlServer/ holds the plugin's dotnet publish output, SqlServer.dll among it.
 await using ZabbixActiveAgent agent = ZabbixActiveAgent.CreateBuilder("web-01")
     .AddServer("zbx-server-01")
-    .AddPlugins(new ZabbixPluginOptions { Path = "/opt/zabbix-dotnet/plugins", Load = { "SqlServer" } })
+    .AddPlugins(new ZabbixPluginOptions { Path = "/opt/zabbix-dotnet/plugins", Assemblies = { "SqlServer" } })
     .Build();
 await agent.StartAsync();
 ```
 
 `AddPlugins(configuration.GetSection("Zabbix:ActiveAgents:web-01:Plugins"))` on the agent's builder, the one
-`CreateBuilder` or `AddZabbixActiveAgent` returns, reads the same list (`Path`, `Load`) and each plugin's settings under its
-name. A running agent loads plugins with `agent.Items.AddPlugins(…)`.
+`CreateBuilder` or `AddZabbixActiveAgent` returns, reads the same list (`Path`, `Assemblies`) and each plugin's settings under
+its name. A running agent loads plugins through its items: `agent.Items.Register(items => items.AddPlugins(…))`.
 
 A plugin is a class library that references `Community.Zabbix.Abstractions`, implements `ZabbixItemProvider` and names
 its `ZabbixPluginEntry` with `[assembly: ZabbixPlugin(typeof(…))]` (namespace `Community.Zabbix`). A listed plugin that

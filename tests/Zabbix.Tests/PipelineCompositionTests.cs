@@ -152,7 +152,7 @@ public sealed class PipelineCompositionTests
         {
             lock (sent) sent.AddRange(batch);
             return await sender.DeliverAsync(batch, token);
-        }, new ZabbixSendLoopOptions { Send = new ZabbixSendOptions { BatchSize = 3, FlushInterval = TimeSpan.FromHours(1) }, Time = time }, cancellationToken: TestContext.Current.CancellationToken);
+        }, new ZabbixSendLoopContext { Send = new ZabbixSendOptions { BatchSize = 3, FlushInterval = TimeSpan.FromHours(1) }, Time = time }, cancellationToken: TestContext.Current.CancellationToken);
 
         await polls.WaitForMeasurementsAsync(1, TestContext.Current.CancellationToken).WaitAsync(Wait, TestContext.Current.CancellationToken);   // seeded
         for (int tick = 2; tick <= 7; tick++)
@@ -253,7 +253,7 @@ public sealed class PipelineCompositionTests
             values.Add(stayer.Current.Value);
         }
         Assert.Equal(0, watcher.DroppedCount);
-        Assert.Equal(2, watcher.SucceededPolls);
+        Assert.Equal(2, watcher.SucceededPollCount);
     }
 
     [Fact]

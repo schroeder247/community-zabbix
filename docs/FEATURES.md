@@ -84,7 +84,7 @@ What each package and module does. To choose one, see [Key concepts](../README.m
   Zabbix's `AllowKey` and `DenyKey` rules to restrict them.
 - A send loop that batches and retries, and keeps each value until the server confirms it.
 - In-memory and durable stores (`UseStore`, `UseMemoryStore`), the same verbs on a push agent's and a proxy's builder, and
-  health checks for the application's health endpoint.
+  health checks for the application's health endpoint, added as a library adds them: `services.AddHealthChecks().AddZabbixActiveAgent("web-01")`.
 
 ### `Community.Zabbix.Proxy`: listeners and proxies
 
@@ -100,11 +100,12 @@ What each package and module does. To choose one, see [Key concepts](../README.m
   `AddZabbixActiveProxy` and `AddZabbixPassiveProxy` register them in a host, with the same verbs: `WithServer` for the one
   server or HA cluster an active proxy reports to, `WithVersion`, `WithPsk` for the proxy's own key and the other connection
   verbs, `AllowPeer` and
-  `AllowPsk`, the store's verbs, `AddTrapper`, `AddProvider`, and `OnTask`, `OnConfig`, and `OnStats` for what answers the
+  `AllowPsk`, the store's verbs, `WithTrapper`, `AddProvider`, and `OnTask`, `OnConfiguration`, and `OnStatistics` for what answers the
   server.
-- `ZabbixListener.CreateBuilder()` builds a listener of your own on Kestrel's socket transport (`UseSocketTransport`), with
-  `AllowPeer`, `AllowPsk`, `WithCertificate`, and `OnRequest`. A trapper is a source of a push agent (`AddTrapper`), with the
-  options a proxy's trapper takes. The connector endpoint maps into an ASP.NET Core application.
+- `ZabbixListener.CreateBuilder()` builds a listener of your own on Kestrel's socket transport (`UseSocketTransport`), and
+  `AddZabbixListener("intake")` registers one in a host, with `AllowPeer`, `AllowPsk`, the connection verbs (`WithPsk`,
+  `WithCertificate`), and `OnRequest`. A trapper is a source of a push agent (`WithTrapper`), with the options a proxy's
+  trapper takes. The connector endpoint maps into an ASP.NET Core application.
 
 ### `Community.Zabbix.Agent.Storage.EntityFrameworkCore`: a durable store
 

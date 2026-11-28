@@ -7,8 +7,8 @@ namespace Community.Zabbix.Proxy;
 
 /// <summary>The proxy protocol's JSON context.</summary>
 [JsonSourceGenerationOptions(DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull, NumberHandling = JsonNumberHandling.AllowReadingFromString, Converters = [typeof(ZabbixIdNumberConverter)])]
-[JsonSerializable(typeof(ZabbixProxyConfigRequest))]
-[JsonSerializable(typeof(ZabbixProxyConfigState))]
+[JsonSerializable(typeof(ZabbixProxyConfigurationRequest))]
+[JsonSerializable(typeof(ZabbixProxyConfigurationState))]
 [JsonSerializable(typeof(ZabbixProxyDataRequest))]
 [JsonSerializable(typeof(ZabbixProxyTasksAnswer))]
 [JsonSerializable(typeof(ZabbixProxyResponse))]

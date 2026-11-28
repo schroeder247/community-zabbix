@@ -13,40 +13,86 @@ namespace Community.Zabbix.Proxy;
 /// <c>ZBX_TM_TASK_REMOTE_COMMAND</c> = 2) and a forced item check (<see cref="ItemId"/> present,
 /// <c>ZBX_TM_TASK_CHECK_NOW</c> = 6); any other <see cref="Type"/> carries only the common fields.
 /// </summary>
-/// <param name="Type">The task's own type (<c>ZBX_TM_TASK_*</c>).</param>
-/// <param name="Clock">When the task was created.</param>
-/// <param name="Ttl">How long the task is valid for, in seconds; 0 for none.</param>
-/// <param name="ItemId">The item to check now (<c>ZBX_TM_TASK_CHECK_NOW</c>).</param>
-/// <param name="CommandType">The remote command's kind (<c>ZBX_SCRIPT_TYPE_*</c>).</param>
-/// <param name="Command">The remote command's text.</param>
-/// <param name="ExecuteOn">Where to run it: 0 agent, 1 server/proxy, 2 proxy (<c>ZBX_SCRIPT_EXECUTE_ON_*</c>).</param>
-/// <param name="Port">The agent port to run it on, when <paramref name="ExecuteOn"/> is the agent.</param>
-/// <param name="AuthType">The connection's authentication type, for an SSH/Telnet script.</param>
-/// <param name="UserName">The connection's user name.</param>
-/// <param name="Password">The connection's password.</param>
-/// <param name="PublicKey">The SSH public key file name.</param>
-/// <param name="PrivateKey">The SSH private key file name.</param>
-/// <param name="AlertId">The alert this command answers, when it was sent for one.</param>
-/// <param name="HostId">The host the command targets.</param>
-/// <param name="ParentTaskId">The task id to echo back in the result (<see cref="ZabbixProxyTaskResult.ParentTaskId"/>).</param>
-public sealed record ZabbixProxyTask(
-    [property: JsonPropertyName("type")] ZabbixProxyTaskType Type,
-    [property: JsonPropertyName("clock"), JsonConverter(typeof(ZabbixUnixTimeConverter))] DateTimeOffset Clock,
-    [property: JsonPropertyName("ttl")] long Ttl,
-    [property: JsonPropertyName("itemid")] ulong? ItemId = null,
-    [property: JsonPropertyName("command_type")] int? CommandType = null,
-    [property: JsonPropertyName("command")] string? Command = null,
-    [property: JsonPropertyName("execute_on")] int? ExecuteOn = null,
-    [property: JsonPropertyName("port")] int? Port = null,
-    [property: JsonPropertyName("authtype")] int? AuthType = null,
-    [property: JsonPropertyName("username")] string? UserName = null,
-    [property: JsonPropertyName("password"), ZabbixSecret] string? Password = null,
-    [property: JsonPropertyName("publickey")] string? PublicKey = null,
-    [property: JsonPropertyName("privatekey")] string? PrivateKey = null,
-    [property: JsonPropertyName("alertid")] ulong? AlertId = null,
-    [property: JsonPropertyName("hostid")] ulong? HostId = null,
-    [property: JsonPropertyName("parent_taskid")] ulong? ParentTaskId = null)
+public sealed record ZabbixProxyTask
 {
+    /// <summary>Initializes a task with its common fields; a kind's own fields are set with an initializer.</summary>
+    /// <param name="type">The task's own type (<c>ZBX_TM_TASK_*</c>).</param>
+    /// <param name="clock">When the task was created.</param>
+    /// <param name="ttl">How long the task is valid for, to the second; <see cref="TimeSpan.Zero"/> for no limit.</param>
+    public ZabbixProxyTask(ZabbixProxyTaskType type, DateTimeOffset clock, TimeSpan ttl)
+    {
+        Type = type;
+        Clock = clock;
+        Ttl = ttl;
+    }
+
+    /// <summary>Gets the task's own type (<c>ZBX_TM_TASK_*</c>).</summary>
+    [JsonPropertyName("type")]
+    public ZabbixProxyTaskType Type { get; init; }
+
+    /// <summary>Gets when the task was created.</summary>
+    [JsonPropertyName("clock")]
+    [JsonConverter(typeof(ZabbixUnixTimeConverter))]
+    public DateTimeOffset Clock { get; init; }
+
+    /// <summary>Gets how long the task is valid for, to the second; <see cref="TimeSpan.Zero"/> for no limit.</summary>
+    [JsonPropertyName("ttl")]
+    [JsonConverter(typeof(ZabbixSecondsConverter))]
+    public TimeSpan Ttl { get; init; }
+
+    /// <summary>Gets the item to check now (<c>ZBX_TM_TASK_CHECK_NOW</c>).</summary>
+    [JsonPropertyName("itemid")]
+    public ulong? ItemId { get; init; }
+
+    /// <summary>Gets the remote command's kind: a script, IPMI, SSH or Telnet (<c>ZBX_SCRIPT_TYPE_*</c>).</summary>
+    [JsonPropertyName("command_type")]
+    public ZabbixScriptType? CommandType { get; init; }
+
+    /// <summary>Gets the remote command's text.</summary>
+    [JsonPropertyName("command")]
+    public string? Command { get; init; }
+
+    /// <summary>Gets where to run the command: on the agent, the server or the proxy (<c>ZBX_SCRIPT_EXECUTE_ON_*</c>).</summary>
+    [JsonPropertyName("execute_on")]
+    public ZabbixScriptExecuteOn? ExecuteOn { get; init; }
+
+    /// <summary>Gets the agent port to run it on, when <see cref="ExecuteOn"/> is the agent.</summary>
+    [JsonPropertyName("port")]
+    public int? Port { get; init; }
+
+    /// <summary>Gets how an SSH command authenticates: with a password or a key pair.</summary>
+    [JsonPropertyName("authtype")]
+    public ZabbixItemAuthenticationType? AuthType { get; init; }
+
+    /// <summary>Gets the connection's user name.</summary>
+    [JsonPropertyName("username")]
+    public string? UserName { get; init; }
+
+    /// <summary>Gets the connection's password.</summary>
+    [JsonPropertyName("password")]
+    [ZabbixSecret]
+    public string? Password { get; init; }
+
+    /// <summary>Gets the SSH public key file name.</summary>
+    [JsonPropertyName("publickey")]
+    public string? PublicKey { get; init; }
+
+    /// <summary>Gets the SSH private key file name.</summary>
+    [JsonPropertyName("privatekey")]
+    public string? PrivateKey { get; init; }
+
+    /// <summary>Gets the alert this command answers, when it was sent for one.</summary>
+    [JsonPropertyName("alertid")]
+    public ulong? AlertId { get; init; }
+
+    /// <summary>Gets the host the command targets.</summary>
+    [JsonPropertyName("hostid")]
+    public ulong? HostId { get; init; }
+
+    /// <summary>Gets the task id to echo back in the result (<see cref="ZabbixProxyTaskResult.ParentTaskId"/>).</summary>
+    [JsonPropertyName("parent_taskid")]
+    public ulong? ParentTaskId { get; init; }
+
     // The text form (ToString, a debugger, a log line that formats the record) carries every member but the password.
     [System.Diagnostics.CodeAnalysis.SuppressMessage("CodeQuality", "IDE0051", Justification = "The record's synthesized ToString calls it; the analyser does not see the call.")]
     private bool PrintMembers(StringBuilder builder)

@@ -80,17 +80,17 @@ internal static class ZabbixProxyPaging
         IPAddress? peer = (request.Peer as IPEndPoint)?.Address;
         // A trapper per request: its writer carries this request's peer and kind (ZabbixProxyAdmission.For); it is a few
         // fields, and its counter is the meter factory's cached instrument.
-        var trapper = new ZabbixTrapper(admission.For(store, kind, peer, ZabbixProxyAdmissionLogging.Refused(logger, proxy, peer, telemetry)),
-            new AgentItems(admission.Config, sessions), loggers, time, meters);
+        var trapper = new ZabbixTrapper(admission.CreateWriter(store, kind, peer, ZabbixProxyAdmissionLogging.Refused(logger, proxy, peer, telemetry)),
+            new AgentItems(admission.Configuration, sessions), loggers, time, meters);
         return trapper.Handler(request, cancellationToken);
     }
 
     /// <summary>An agent's items and sessions as the proxy holds them: its configuration, its session table.</summary>
-    private sealed class AgentItems(ZabbixProxyConfig config, ZabbixAgentSessions sessions) : IZabbixAgentItems
+    private sealed class AgentItems(ZabbixProxyConfiguration config, ZabbixAgentSessions sessions) : IZabbixAgentItems
     {
         public bool TryGetHost(string host, out ulong hostId)
         {
-            bool found = config.HostsByName.TryGetValue(host, out ZabbixProxyConfigHost? known);
+            bool found = config.HostsByName.TryGetValue(host, out ZabbixProxyConfigurationHost? known);
             hostId = known?.HostId ?? 0UL;
             return found;
         }
@@ -99,7 +99,7 @@ internal static class ZabbixProxyPaging
         {
             host = null;
             key = default;
-            return config.Items.TryGetValue(itemId, out ZabbixProxyConfigItem? item) && config.Hosts.TryGetValue(item.HostId, out ZabbixProxyConfigHost? owner)
+            return config.Items.TryGetValue(itemId, out ZabbixProxyConfigurationItem? item) && config.Hosts.TryGetValue(item.HostId, out ZabbixProxyConfigurationHost? owner)
                    && ZabbixItemKey.TryParse(item.Key, out key) && (host = owner.HostName) is not null;
         }
 
@@ -115,7 +115,7 @@ internal static class ZabbixProxyPaging
     /// repeat with the same revision gets no <c>data</c> at all; this proxy answers every call in full: a larger reply than
     /// upstream's, not a wrong one, and no per-agent session store to own for it.
     /// </summary>
-    public static ReadOnlyMemory<byte> ActiveChecks(ZabbixRequest request, ZabbixProxyConfig config)
+    public static ReadOnlyMemory<byte> ActiveChecks(ZabbixRequest request, ZabbixProxyConfiguration config)
     {
         ZabbixActiveChecksRequest? ask;
         try
@@ -127,11 +127,11 @@ internal static class ZabbixProxyPaging
             return ActiveChecksFailed(failure.Message);
         }
         if (ask?.Host is not { Length: > 0 } host) return ActiveChecksFailed("no host name was sent");
-        if (!config.HostsByName.TryGetValue(host, out ZabbixProxyConfigHost? found)) return ActiveChecksFailed($"host [{host}] not found");
+        if (!config.HostsByName.TryGetValue(host, out ZabbixProxyConfigurationHost? found)) return ActiveChecksFailed($"host [{host}] not found");
         if (found.Status != ZabbixHostStatus.Enabled) return ActiveChecksFailed($"host \"{host}\" not monitored");
 
         var assignments = new List<ZabbixItemAssignment>();
-        foreach (ZabbixProxyConfigItem item in config.ItemsByHost.GetValueOrDefault(found.HostId, []))
+        foreach (ZabbixProxyConfigurationItem item in config.ItemsByHost.GetValueOrDefault(found.HostId, []))
         {
             if (item.Type == ZabbixItemType.ZabbixActive && item.Status == ZabbixItemStatus.Active)
             {
@@ -139,12 +139,12 @@ internal static class ZabbixProxyPaging
                 // item without its own timeout carries the proxy's agent timeout (dbconfig.c timeout_orig), and none is
                 // sent only while the server has sent none (the agent's own Timeout then applies).
                 ZabbixInterval delay = ZabbixInterval.FromReply(ZabbixProxyAdmission.ResolveMacros(item.Delay.ToString(), found, config));
-                string held = item.Timeout?.ToString() ?? config.AgentTimeout;
-                ZabbixDuration? timeout = held.Length > 0 ? ZabbixDuration.FromReply(ZabbixProxyAdmission.ResolveMacros(held, found, config)) : null;
-                assignments.Add(new ZabbixItemAssignment(item.ItemId, item.Key, delay, timeout));
+                ZabbixDuration? held = item.Timeout ?? config.AgentTimeout;
+                ZabbixDuration? timeout = held is { } text ? ZabbixDuration.FromReply(ZabbixProxyAdmission.ResolveMacros(text.ToString(), found, config)) : null;
+                assignments.Add(new ZabbixItemAssignment(item.ItemId, ZabbixItemKey.FromReply(item.Key), delay, timeout));
             }
         }
-        var response = new ZabbixActiveChecksResponse("success", assignments, config.ConfigRevision, null);
+        var response = new ZabbixActiveChecksResponse("success", assignments, config.ConfigurationRevision, null);
         return JsonSerializer.SerializeToUtf8Bytes(response, ZabbixActiveAgentJson.Default.ZabbixActiveChecksResponse);
     }
 
@@ -155,7 +155,7 @@ internal static class ZabbixProxyPaging
     /// Leases up to <paramref name="size"/> more entries into <paramref name="page"/> without waiting, and maps the page to
     /// <c>history data</c> by item id; an entry whose item left the configuration cannot be sent and is counted.
     /// </summary>
-    public static (List<ZabbixProxyHistoryItem> History, int Unmapped) Fill(List<ZabbixStoreEntry<ZabbixValue>> page, int size, ZabbixStore<ZabbixValue> store, ZabbixProxyConfig config)
+    public static (List<ZabbixProxyHistoryItem> History, int Unmapped) Fill(List<ZabbixStoreEntry<ZabbixValue>> page, int size, ZabbixStore<ZabbixValue> store, ZabbixProxyConfiguration config)
     {
         while (page.Count < size && store.TryLease(out ZabbixStoreEntry<ZabbixValue> entry)) page.Add(entry);
         var history = new List<ZabbixProxyHistoryItem>(page.Count);
@@ -163,7 +163,7 @@ internal static class ZabbixProxyPaging
         foreach (ZabbixStoreEntry<ZabbixValue> entry in page)
         {
             ZabbixValue value = entry.Record;
-            if (config.ItemsByKey.TryGetValue((value.HostName, value.Key.ToString()), out ZabbixProxyConfigItem? item))
+            if (config.ItemsByKey.TryGetValue((value.HostName, value.Key.ToString()), out ZabbixProxyConfigurationItem? item))
                 history.Add(new ZabbixProxyHistoryItem(entry.Sequence, item.ItemId, value.Clock, value.Value, value.IsSupported ? null : 1));
             else
                 unmapped++;
@@ -208,7 +208,7 @@ internal static class ZabbixProxyPaging
     /// provider that throws is logged (7017) and skipped — one caller's scriptblock must not stop the turn any more than
     /// a bad store entry does (the same transient discipline as <see cref="IsTransient"/>'s callers).
     /// </summary>
-    public static async ValueTask<ZabbixProxyDataPage> AskProvidersAsync(ZabbixProxyDataPage page, IReadOnlyList<ZabbixProxyDataCallback> providers, ZabbixProxyConfig config,
+    public static async ValueTask<ZabbixProxyDataPage> AskProvidersAsync(ZabbixProxyDataPage page, IReadOnlyList<ZabbixProxyDataCallback> providers, ZabbixProxyConfiguration config,
         ILogger logger, string proxy, CancellationToken cancellationToken)
     {
         if (providers.Count == 0) return page;
@@ -218,7 +218,7 @@ internal static class ZabbixProxyPaging
     }
 
     /// <summary>
-    /// Runs <paramref name="handler"/> over every task in <paramref name="response"/> (<see cref="ZabbixProxyResponseTasks.DeserializeTasks"/>),
+    /// Runs <paramref name="handler"/> over every task in <paramref name="response"/> (<see cref="ZabbixProxyResponse.Tasks"/>),
     /// writing each result to <paramref name="tasksStore"/> for the next turn to upload; a handler failure is logged
     /// (7018) and reported back as a failed <see cref="ZabbixProxyTaskResult"/> rather than dropped, so the server is
     /// told the task did not run. With no handler the tasks are only logged (7015).
@@ -232,7 +232,7 @@ internal static class ZabbixProxyPaging
             ProxyLog.ProxyTasksIgnored(logger, proxy, response.TaskCount);
             return;
         }
-        foreach (ZabbixProxyTask task in response.DeserializeTasks())
+        foreach (ZabbixProxyTask task in response.Tasks ?? [])
         {
             ZabbixProxyTaskResult result;
             try
@@ -246,7 +246,7 @@ internal static class ZabbixProxyPaging
             catch (Exception failure) when (failure is not OutOfMemoryException)
             {
                 ProxyLog.ProxyTaskHandlerFailed(logger, proxy, task.Type, failure);
-                result = new ZabbixProxyTaskResult(ZabbixProxyTaskType.RemoteCommandResult, task.Clock, task.Ttl, Status: 1, failure.Message, task.ParentTaskId ?? 0UL);
+                result = new ZabbixProxyTaskResult(ZabbixProxyTaskType.RemoteCommandResult, task.Clock, task.Ttl, status: 1, failure.Message, task.ParentTaskId ?? 0UL);
             }
             // TryWrite, not the awaited WriteAsync: this runs on the upload loop's own thread, the store's single
             // reader — the channel's own WriteAsync path can invoke a blocked reader's continuation before returning,

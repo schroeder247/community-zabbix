@@ -118,8 +118,12 @@ public sealed partial class DesignConformanceTests
             ItemKeyParametersNotNamedKey([typeof(ItemKeyProbe)]).Order(StringComparer.Ordinal));
 
     // The packages whose records take their values through a constructor of camelCase parameters, as every other
-    // constructor does; Zabbix.Agent's and Zabbix.Proxy's positional records follow.
-    private static readonly string[] CamelCaseParameterPackages = ["Community.Zabbix.Abstractions", "Community.Zabbix.Wire"];
+    // constructor does.
+    private static readonly string[] CamelCaseParameterPackages =
+    [
+        "Community.Zabbix.Abstractions", "Community.Zabbix.Wire", "Community.Zabbix.Sdk", "Community.Zabbix.Agent", "Community.Zabbix.Agent.Plugins",
+        "Community.Zabbix.Agent.Storage.EntityFrameworkCore", "Community.Zabbix.Proxy",
+    ];
 
     [Fact]
     public void Every_public_parameter_of_the_lower_packages_is_camel_case_a_record_s_constructor_s_too()

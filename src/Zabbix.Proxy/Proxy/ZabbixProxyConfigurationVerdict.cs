@@ -3,23 +3,23 @@
 namespace Community.Zabbix.Proxy;
 
 /// <summary>
-/// Represents what a passive proxy's <c>OnConfig</c> handler decides about a configuration the server pushes: take it
+/// Represents what a passive proxy's <c>OnConfiguration</c> handler decides about a configuration the server pushes: take it
 /// (<see cref="Accepted"/>), or refuse it with a reason the server reads in the proxy's <c>failed</c> answer
 /// (<see cref="Refuse"/>). The default value takes it.
 /// </summary>
 /// <example>
 /// <code language="csharp">
-/// builder.OnConfig((incoming, held, cancellationToken) => ValueTask.FromResult(incoming.Hosts.Count > 10_000
-///     ? ZabbixProxyConfigVerdict.Refuse("This proxy takes at most 10,000 hosts.")
-///     : ZabbixProxyConfigVerdict.Accepted));
+/// builder.OnConfiguration((incoming, held, cancellationToken) => ValueTask.FromResult(incoming.Hosts.Count > 10_000
+///     ? ZabbixProxyConfigurationVerdict.Refuse("This proxy takes at most 10,000 hosts.")
+///     : ZabbixProxyConfigurationVerdict.Accepted));
 /// </code>
 /// </example>
-public readonly record struct ZabbixProxyConfigVerdict
+public readonly record struct ZabbixProxyConfigurationVerdict
 {
-    private ZabbixProxyConfigVerdict(string reason) => Reason = reason;
+    private ZabbixProxyConfigurationVerdict(string reason) => Reason = reason;
 
     /// <summary>Gets the verdict that takes the configuration.</summary>
-    public static ZabbixProxyConfigVerdict Accepted => default;
+    public static ZabbixProxyConfigurationVerdict Accepted => default;
 
     /// <summary>Gets whether the configuration is taken.</summary>
     public bool IsAccepted => Reason is null;
@@ -32,9 +32,9 @@ public readonly record struct ZabbixProxyConfigVerdict
     /// <returns>The verdict.</returns>
     /// <exception cref="ArgumentException"><paramref name="reason"/> is empty.</exception>
     /// <exception cref="ArgumentNullException"><paramref name="reason"/> is <see langword="null"/>.</exception>
-    public static ZabbixProxyConfigVerdict Refuse(string reason)
+    public static ZabbixProxyConfigurationVerdict Refuse(string reason)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(reason);
-        return new ZabbixProxyConfigVerdict(reason);
+        return new ZabbixProxyConfigurationVerdict(reason);
     }
 }

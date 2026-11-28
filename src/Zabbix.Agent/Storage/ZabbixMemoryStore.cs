@@ -1,7 +1,9 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 schroeder247. SPDX-License-Identifier: MPL-2.0
 using System.Diagnostics.CodeAnalysis;
+using System.Diagnostics.Metrics;
 using System.Threading.Channels;
+using Microsoft.Extensions.Logging;
 
 namespace Community.Zabbix.Storage;
 
@@ -25,7 +27,7 @@ namespace Community.Zabbix.Storage;
 public sealed class ZabbixMemoryStore<T> : ZabbixStore<T>
 {
     private readonly Channel<ZabbixStoreEntry<T>> _channel;
-    private readonly ZabbixStorePolicy<T> _policy;
+    private readonly ZabbixStorePolicy<T> _policy;                                   // the base's Policy, read on every write
     private readonly List<ZabbixStoreEntry<T>> _leased = [];          // leased and not yet acknowledged, ascending sequence
     private readonly Queue<ZabbixStoreEntry<T>> _released = new();   // released, ahead of the channel: TryLease drains this first
     private readonly Lock _gate = new();
@@ -33,14 +35,30 @@ public sealed class ZabbixMemoryStore<T> : ZabbixStore<T>
     private volatile bool _completed;
     private volatile bool _disposed;
 
-    /// <summary>A store with <paramref name="policy"/> (the defaults when <see langword="null"/>: 100,000 records, drop oldest).</summary>
-    /// <param name="policy">The policy.</param>
-    /// <param name="services">The store's name, logging, meters and clock; the defaults when <see langword="null"/>.</param>
-    /// <exception cref="ArgumentOutOfRangeException"><c>MaxItems</c> is below 1.</exception>
-    public ZabbixMemoryStore(ZabbixStorePolicy<T>? policy = null, ZabbixStoreServices? services = null)
-        : base(services)
+    /// <summary>A store with the default policy: named <c>default</c>, 100,000 records, drop oldest; silent, on the system clock.</summary>
+    public ZabbixMemoryStore()
+        : this(policy: null, loggers: null, time: null, meters: null)
     {
-        _policy = policy ?? new ZabbixStorePolicy<T>();
+    }
+
+    /// <summary>A store with <paramref name="policy"/>, silent, on the system clock, counting on a meter of its own.</summary>
+    /// <param name="policy">The policy, and the store's name; the defaults when <see langword="null"/>: <c>default</c>, 100,000 records, drop oldest.</param>
+    /// <exception cref="ArgumentOutOfRangeException"><c>MaxItems</c> is below 1.</exception>
+    public ZabbixMemoryStore(ZabbixStorePolicy<T>? policy)
+        : this(policy, loggers: null, time: null, meters: null)
+    {
+    }
+
+    /// <summary>A store with <paramref name="policy"/>, with the application's logging, clock and meters.</summary>
+    /// <param name="policy">The policy, and the store's name; the defaults when <see langword="null"/>: <c>default</c>, 100,000 records, drop oldest.</param>
+    /// <param name="loggers">Where to log; nowhere when <see langword="null"/>. The caller keeps owning it.</param>
+    /// <param name="time">The clock a record's age runs on; the system's when <see langword="null"/>.</param>
+    /// <param name="meters">The meter factory to count with; the store owns its meter when <see langword="null"/>.</param>
+    /// <exception cref="ArgumentOutOfRangeException"><c>MaxItems</c> is below 1.</exception>
+    public ZabbixMemoryStore(ZabbixStorePolicy<T>? policy, ILoggerFactory? loggers, TimeProvider? time, IMeterFactory? meters)
+        : base(policy, loggers, time, meters)
+    {
+        _policy = Policy;
         if (_policy.MaxItems is < 1) throw new ArgumentOutOfRangeException(nameof(policy), "MaxItems must be at least 1 when set");
 
         // DropWrite sheds the incoming record, and the channel's TryWrite answers true for it as for a kept one: the store
@@ -54,9 +72,6 @@ public sealed class ZabbixMemoryStore<T> : ZabbixStore<T>
             ? Channel.CreateBounded<ZabbixStoreEntry<T>>(new BoundedChannelOptions(cap) { FullMode = mode, SingleReader = true }, _ => Drop(shed))
             : Channel.CreateUnbounded<ZabbixStoreEntry<T>>(new UnboundedChannelOptions { SingleReader = true });
     }
-
-    /// <inheritdoc/>
-    public override ZabbixStorePolicy<T> Policy => _policy;
 
     /// <summary>Records held and not leased: those in the channel, and those released back to it.</summary>
     public override int Count
@@ -129,7 +144,7 @@ public sealed class ZabbixMemoryStore<T> : ZabbixStore<T>
     }
 
     // Not yet numbered: TryLease gives the sequence as it takes the entry out of the channel, in the channel's order.
-    private ZabbixStoreEntry<T> Entry(T item) => new(0, Services.Time.GetUtcNow(), item);
+    private ZabbixStoreEntry<T> Entry(T item) => new(0, Time.GetUtcNow(), item);
 
     /// <inheritdoc/>
     public override bool TryComplete(Exception? error = null)
@@ -210,7 +225,7 @@ public sealed class ZabbixMemoryStore<T> : ZabbixStore<T>
             while (count < _leased.Count && _leased[count].Sequence <= sequence) count++;
             if (count > 0) _leased.RemoveRange(0, count);
         }
-        Acknowledged(count);
+        OnAcknowledged(count);
     }
 
     /// <inheritdoc/>
@@ -243,12 +258,12 @@ public sealed class ZabbixMemoryStore<T> : ZabbixStore<T>
 
     /// <summary>Completes the writer face: a pending lease wait or stream read ends, and what the store held is gone with it.</summary>
     /// <returns>When done.</returns>
-    public override async ValueTask DisposeAsync()
+    protected override ValueTask DisposeAsyncCore()
     {
         _completed = true;
         lock (_gate) _disposed = true;                                                  // after this no lease or peek hands anything out
         _ = _channel.Writer.TryComplete();                                                 // false: completed before disposal
-        await base.DisposeAsync().ConfigureAwait(false);
+        return base.DisposeAsyncCore();
     }
 
     private bool Expired(in ZabbixStoreEntry<T> entry)

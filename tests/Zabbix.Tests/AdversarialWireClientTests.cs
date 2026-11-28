@@ -120,7 +120,7 @@ public sealed class AdversarialWireClientTests
         options.AllowedPeers.Add("127.0.0.1");
         options.AllowedPsks["edge-01"] = Key;
         await using var listener = new ZabbixListener(options, static (request, _) => ValueTask.FromResult(request.Payload), ListenerTests.Transport());
-        await listener.StartingAsync(TestContext.Current.CancellationToken);
+        await listener.OnStartingAsync(TestContext.Current.CancellationToken);
         await listener.StartAsync(TestContext.Current.CancellationToken);
         var node = new ZabbixServerNode("127.0.0.1", ((IPEndPoint)listener.LocalEndPoint!).Port);
         var logs = new FakeLogCollector();

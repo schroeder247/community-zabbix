@@ -149,8 +149,8 @@ public sealed class ProxyClientCommandsTests
             Run run = shell.Invoke($"Receive-ZbxProxyConfig zbx-proxy '127.0.0.1:{server.Port}'");
 
             Assert.Empty(run.Errors);
-            var config = Assert.IsType<ZabbixProxyConfig>(Assert.Single(run.Output).BaseObject);
-            Assert.Equal(0, config.ConfigRevision);
+            var config = Assert.IsType<ZabbixProxyConfiguration>(Assert.Single(run.Output).BaseObject);
+            Assert.Equal(0, config.ConfigurationRevision);
             Assert.Empty(shell.Context.Sessions.All);                       // no session: one call, no bookkeeping left behind
         }
         finally
@@ -265,7 +265,7 @@ public sealed class ProxyClientCommandsTests
         var request = Assert.IsType<ZabbixProxyDataRequest>(Assert.Single(run.Output).BaseObject);
         Assert.Equal("zbx-proxy", request.Host);
         Assert.Equal("session123", request.Session);
-        Assert.Equal(5, request.ProxyDelay);
+        Assert.Equal(TimeSpan.FromSeconds(5), request.ProxyDelay);
         Assert.Single(request.History!);
     }
 

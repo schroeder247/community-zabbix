@@ -8,9 +8,9 @@ ZabbixItemKey<string> version = new("app.version");
 HostApplicationBuilder builder = Host.CreateApplicationBuilder(args);
 builder.Services.AddZabbixClients(builder.Configuration);
 builder.Services.AddZabbixAgents(builder.Configuration);
-builder.Services.AddZabbixActiveAgent("web-01")          // the agent the configuration declares: its items and its health check
-    .AddItem(version, () => "2.4.1")
-    .AddHealthCheck();
+builder.Services.AddZabbixActiveAgent("web-01")          // the agent the configuration declares: its items
+    .AddItem(version, () => "2.4.1");
+builder.Services.AddHealthChecks().AddZabbixActiveAgent("web-01");   // and its health check
 builder.Services.AddHostedService<Inventory>();
 
 await builder.Build().RunAsync();

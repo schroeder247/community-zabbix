@@ -15,22 +15,26 @@ internal static class ZabbixPluginLoader
 {
     private const string Contract = "Community.Zabbix.Abstractions";
 
-    internal static void Load(IZabbixItemsBuilder builder, ZabbixPluginOptions options)
+    /// <summary>Loads the plugins <paramref name="options"/> lists into <paramref name="builder"/>'s agent.</summary>
+    /// <param name="builder">The agent's builder.</param>
+    /// <param name="options">The folder and the names.</param>
+    /// <param name="settings">Where each plugin's settings are, the subsection named after it; none when <see langword="null"/>.</param>
+    internal static void Load(IZabbixItemsBuilder builder, ZabbixPluginOptions options, IConfiguration? settings)
     {
-        if (options.Load.Count == 0)
+        if (options.Assemblies.Count == 0)
             return;
         if (string.IsNullOrWhiteSpace(options.Path))
             throw new InvalidOperationException(
-                $"The agent '{builder.Name}' lists plugins ({string.Join(", ", options.Load)}) but no Path to load them from.");
+                $"The agent '{builder.Name}' lists plugins ({string.Join(", ", options.Assemblies)}) but no Path to load them from.");
         string root = Path.GetFullPath(options.Path);
         var listed = new HashSet<string>(StringComparer.Ordinal);
-        foreach (string name in options.Load)
+        foreach (string name in options.Assemblies)
         {
             if (!IsPluginName(name))
                 throw new InvalidOperationException($"'{name}' is not a plugin name: a name is a folder under {root}, without a path.");
             if (!listed.Add(name))
                 throw new InvalidOperationException($"The plugin '{name}' is listed twice.");
-            Register(builder, root, name, options.Settings?.GetSection(name) ?? new ZabbixEmptyConfiguration(name));
+            Register(builder, root, name, settings?.GetSection(name) ?? new ZabbixEmptyConfiguration(name));
         }
     }
 

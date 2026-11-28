@@ -5,10 +5,10 @@ using System.Text.Json.Serialization;
 namespace Community.Zabbix.Proxy;
 
 /// <summary><c>proxy config</c>: what an active proxy asks the server, with the revisions it already holds.</summary>
-internal sealed record ZabbixProxyConfigRequest(
+internal sealed record ZabbixProxyConfigurationRequest(
     [property: JsonPropertyName("request")] string Request,
     [property: JsonPropertyName("host")] string Host,
     [property: JsonPropertyName("version")] string Version,
     [property: JsonPropertyName("session")] string Session,
-    [property: JsonPropertyName("config_revision")] long ConfigRevision,
+    [property: JsonPropertyName("config_revision")] long ConfigurationRevision,
     [property: JsonPropertyName("hostmap_revision")] long? HostmapRevision);

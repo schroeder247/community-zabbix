@@ -79,7 +79,7 @@ public sealed class LiveStreamTests
         Assert.All(streamed, v =>
         {
             Assert.Equal(host.Host, v.Host?.HostName);
-            Assert.Contains(stored, r => r.Clock == v.Clock && double.Parse(r.Value!, CultureInfo.InvariantCulture) == v.Value.GetDouble());
+            Assert.Contains(stored, r => r.Clock == v.Clock && double.Parse(r.Value!, CultureInfo.InvariantCulture) == double.Parse(v.Value!, CultureInfo.InvariantCulture));
             Assert.Contains(v.ItemTags ?? [], t => t.Tag == "zbx-run" && t.Value == scope.Run);
         });
     }
@@ -167,7 +167,7 @@ public sealed class LiveStreamTests
         {
             await PipelineAsync(version, "pipeline-ef", run =>
             {
-                var store = new ZabbixEntityFrameworkStore<ZabbixValue>(o => o.UseNpgsql(Lab.Postgres), services: new ZabbixStoreServices { Name = run.Replace('-', '_') });
+                var store = new ZabbixEntityFrameworkStore<ZabbixValue>(o => o.UseNpgsql(Lab.Postgres), new ZabbixStorePolicy<ZabbixValue> { Name = run.Replace('-', '_') });
                 table = store.Table;
                 return store;
             });
@@ -204,7 +204,7 @@ public sealed class LiveStreamTests
         ZabbixItemKey dst = ZabbixItemKey.Parse("zbxtest.dst");
         // Attached before anything is sent, and sent only after the first poll: a watcher starts at its first poll.
         await using IAsyncEnumerator<ZabbixValue> reader = watcher.GetAsyncEnumerator(Cancel);
-        await LiveApi.EventuallyAsync(() => Task.FromResult<string?>(watcher.SucceededPolls > 0 ? "polled" : null), "the watcher's first poll");
+        await LiveApi.EventuallyAsync(() => Task.FromResult<string?>(watcher.SucceededPollCount > 0 ? "polled" : null), "the watcher's first poll");
         long second = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
         ZabbixValue[] sent = [.. Enumerable.Range(1, 3).Select(i => new ZabbixValue(source.Host, "zbxtest.src", (i * 1.5).ToString(CultureInfo.InvariantCulture), new ZabbixClock(second, i * 111_111_111)))];
 
@@ -221,10 +221,10 @@ public sealed class LiveStreamTests
             buffer.Complete();
         }, Cancel);
         using var wire = new ZabbixWireClient(trapper.ToString());
-        Task<long> drain = wire.DrainAsync(buffer, new ZabbixSendLoopOptions { Send = new ZabbixSendOptions { FlushInterval = TimeSpan.FromMilliseconds(200) } }, cancellationToken: Cancel);
+        Task<long> drain = wire.DrainAsync(buffer, new ZabbixSendLoopContext { Send = new ZabbixSendOptions { FlushInterval = TimeSpan.FromMilliseconds(200) } }, cancellationToken: Cancel);
         await sender.SendAsync(sent, Cancel);
         await Task.WhenAny(pump, Task.Delay(TimeSpan.FromSeconds(60), TimeProvider.System, Cancel));
-        Assert.True(pump.IsCompleted, $"the watcher yielded {Volatile.Read(ref taken)} of {sent.Length} value(s) in 60 s ({watcher.SucceededPolls} poll(s), {watcher.FailedPolls} failed)");
+        Assert.True(pump.IsCompleted, $"the watcher yielded {Volatile.Read(ref taken)} of {sent.Length} value(s) in 60 s ({watcher.SucceededPollCount} poll(s), {watcher.FailedPollCount} failed)");
         await pump;
         long drained = await drain.WaitAsync(TimeSpan.FromSeconds(60), TimeProvider.System, Cancel);
         sender.Dispose();                                                                   // after the drain that uses it

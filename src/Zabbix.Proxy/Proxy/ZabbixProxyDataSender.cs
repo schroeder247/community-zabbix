@@ -32,7 +32,7 @@ internal sealed class ZabbixProxyDataSender
     private readonly string _proxy;
     private readonly ZabbixProxyStores _stores;
     private readonly int _pageSize;
-    private readonly Func<ZabbixProxyConfig> _config;
+    private readonly Func<ZabbixProxyConfiguration> _config;
     private readonly Func<IReadOnlyList<ZabbixProxyDataCallback>> _providers;
     private readonly Func<ZabbixProxyTaskCallback?> _taskHandler;
     private readonly ZabbixProxyTelemetry _telemetry;
@@ -55,7 +55,7 @@ internal sealed class ZabbixProxyDataSender
     /// <param name="cancellationToken">Cancels the exchange.</param>
     public delegate Task<ZabbixProxyResponse> Exchange(ZabbixProxyDataPage page, bool more, long delay, CancellationToken cancellationToken);
 
-    public ZabbixProxyDataSender(string proxy, ZabbixProxyStores stores, int pageSize, Func<ZabbixProxyConfig> config, Func<IReadOnlyList<ZabbixProxyDataCallback>> providers,
+    public ZabbixProxyDataSender(string proxy, ZabbixProxyStores stores, int pageSize, Func<ZabbixProxyConfiguration> config, Func<IReadOnlyList<ZabbixProxyDataCallback>> providers,
         Func<ZabbixProxyTaskCallback?> taskHandler, ZabbixProxyTelemetry telemetry, ILogger logger, TimeProvider time, ZabbixComponentStatus? status)
     {
         _proxy = proxy;
@@ -156,9 +156,14 @@ internal sealed class ZabbixProxyDataSender
         bool more = moreHistory || moreDiscovery || moreAutoregistration || moreAvailability || moreTasks;
         long delay = Math.Max(delayHistory, Math.Max(delayDiscovery, Math.Max(delayAutoregistration, Math.Max(delayAvailability, delayTasks))));
 
-        var page = new ZabbixProxyDataPage(
-            history.Count > 0 ? history : null, discovery.Count > 0 ? discovery : null, autoregistration.Count > 0 ? autoregistration : null,
-            availability.Count > 0 ? availability : null, tasks.Count > 0 ? tasks : null);
+        var page = new ZabbixProxyDataPage
+        {
+            History = history.Count > 0 ? history : null,
+            Discovery = discovery.Count > 0 ? discovery : null,
+            Autoregistration = autoregistration.Count > 0 ? autoregistration : null,
+            Availability = availability.Count > 0 ? availability : null,
+            Tasks = tasks.Count > 0 ? tasks : null,
+        };
         page = await ZabbixProxyPaging.AskProvidersAsync(page, providers, _config(), _logger, _proxy, cancellationToken).ConfigureAwait(false);
         if (page.IsEmpty && !answerAlways)
         {
@@ -205,7 +210,7 @@ internal sealed class ZabbixProxyDataSender
         ZabbixProxyDataPage refused = isolation.Page;
         int values = refused.History?.Count ?? 0;
         ZabbixProxyResponse control = values > 0
-            ? await exchange(new ZabbixProxyDataPage(History: refused.History), isolation.More, isolation.Delay, cancellationToken).ConfigureAwait(false)
+            ? await exchange(new ZabbixProxyDataPage { History = refused.History }, isolation.More, isolation.Delay, cancellationToken).ConfigureAwait(false)
             : await exchange(ZabbixProxyDataPage.Empty, more: false, delay: 0, cancellationToken).ConfigureAwait(false);
         if (!control.IsSuccess)
         {
@@ -226,10 +231,10 @@ internal sealed class ZabbixProxyDataSender
         ZabbixProxyDataPage refused = isolation.Page;
         ZabbixProxyDataPage alone = isolation.Kind switch
         {
-            0 => new ZabbixProxyDataPage(Discovery: refused.Discovery),
-            1 => new ZabbixProxyDataPage(Autoregistration: refused.Autoregistration),
-            2 => new ZabbixProxyDataPage(Availability: refused.Availability),
-            _ => new ZabbixProxyDataPage(Tasks: refused.Tasks),
+            0 => new ZabbixProxyDataPage { Discovery = refused.Discovery },
+            1 => new ZabbixProxyDataPage { Autoregistration = refused.Autoregistration },
+            2 => new ZabbixProxyDataPage { Availability = refused.Availability },
+            _ => new ZabbixProxyDataPage { Tasks = refused.Tasks },
         };
         ZabbixProxyResponse response = await exchange(alone, more: false, delay: 0, cancellationToken).ConfigureAwait(false);
         Task settled = isolation.Kind switch

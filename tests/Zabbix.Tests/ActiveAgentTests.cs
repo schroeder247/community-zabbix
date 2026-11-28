@@ -53,7 +53,7 @@ public sealed class ActiveAgentTests
         public static async Task<FakeServer> StartAsync(Func<string, int, string> script)
         {
             var server = new FakeServer(script);
-            await server._listener.StartingAsync(default);
+            await server._listener.OnStartingAsync(default);
             await server._listener.StartAsync(default);
             return server;
         }
@@ -81,7 +81,7 @@ public sealed class ActiveAgentTests
             return ValueTask.FromResult<ReadOnlyMemory<byte>>(Encoding.UTF8.GetBytes(_script(kind, nth)));
         }
 
-        public async ValueTask DisposeAsync() { await _listener.StoppingAsync(default); await _listener.StopAsync(default); await _listener.StoppedAsync(default); await _listener.DisposeAsync(); }
+        public async ValueTask DisposeAsync() { await _listener.OnStoppingAsync(default); await _listener.OnStopAsync(default); await _listener.OnStoppedAsync(default); await _listener.DisposeAsync(); }
     }
 
     private static string Script(string kind, int nth) => kind == "active checks" ? Items : Success;
@@ -136,10 +136,10 @@ public sealed class ActiveAgentTests
             .SelectMany(type => type.GetConstructors())
             .Where(constructor => constructor.GetParameters().Any(parameter => parameter.IsOptional))
             .Select(constructor => constructor.ToString()!)];
-        var log = new ZabbixItemAssignment(7UL, "log[/var/log/app]", TimeSpan.FromMinutes(1), null);
+        var log = new ZabbixItemAssignment(7UL, ZabbixItemKey.Parse("log[/var/log/app]"), TimeSpan.FromMinutes(1), null);
 
         Assert.Empty(defaulted);
-        Assert.Equal((0L, 0), (log.LastLogSize, log.ModifiedTime));
+        Assert.Equal((0L, DateTimeOffset.UnixEpoch), (log.LastLogSize, log.ModifiedTime));
     }
 
     [Fact]
@@ -210,7 +210,7 @@ public sealed class ActiveAgentTests
         var agent = provider.GetRequiredKeyedService<ZabbixActiveAgent>("repeats").Sessions[0];
 
         Assert.Equal(2, agent.Assignments.Count);
-        Assert.Equal("agent.ping[x]", agent.Assignments[100].Key);                    // the last row of the id
+        Assert.Equal("agent.ping[x]", agent.Assignments[100].Key.ToString());                    // the last row of the id
         Assert.Contains(logs.Events, entry => entry.Id == 3208 && entry.Level == LogLevel.Warning);
         await StopAsync(hosted);
     }

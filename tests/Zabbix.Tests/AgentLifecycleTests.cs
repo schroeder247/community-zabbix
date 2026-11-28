@@ -37,7 +37,7 @@ public sealed class AgentLifecycleTests
         await hosted.StoppedAsync(TestContext.Current.CancellationToken);
 
         ZabbixComponentStatus status = provider.GetRequiredKeyedService<ZabbixPushAgent>("edge").Status;
-        Assert.Equal(2, status.Delivered);
+        Assert.Equal(2, status.DeliveredCount);
         Assert.NotNull(status.LastDelivered);
         Assert.Equal(0, status.Stored);
     }
@@ -66,7 +66,7 @@ public sealed class AgentLifecycleTests
 
         Assert.Equal(2, await received.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken));
         await provider.DisposeAsync();                                                // the container stops it and releases it
-        Assert.Equal(2, agent.Status.Delivered);
+        Assert.Equal(2, agent.Status.DeliveredCount);
         await Assert.ThrowsAsync<ObjectDisposedException>(() => agent.StartAsync(TestContext.Current.CancellationToken));
     }
 
@@ -85,7 +85,8 @@ public sealed class AgentLifecycleTests
             throw new TaskCanceledException("The request was canceled due to the configured HttpClient.Timeout.");
         }
         var services = new ServiceCollection();
-        services.AddZabbixPushAgent("edge").AddSource(_ => TimesOut()).AddServer(new DnsEndPoint("127.0.0.1", port)).AddHealthCheck();
+        services.AddZabbixPushAgent("edge").AddSource(_ => TimesOut()).AddServer(new DnsEndPoint("127.0.0.1", port));
+        services.AddHealthChecks().AddZabbixPushAgent("edge");
         using ServiceProvider provider = services.BuildValidated();
         IHostedLifecycleService hosted = new Hosting.ZabbixHostedComponent(provider.GetRequiredKeyedService<ZabbixPushAgent>("edge"));
 
@@ -99,7 +100,7 @@ public sealed class AgentLifecycleTests
         HealthReport report = await provider.GetRequiredService<HealthCheckService>().CheckHealthAsync(TestContext.Current.CancellationToken);
 
         Assert.IsType<TaskCanceledException>(status.Fault);
-        Assert.Equal(HealthStatus.Unhealthy, report.Entries["zabbix-agent-edge"].Status);
+        Assert.Equal(HealthStatus.Unhealthy, report.Entries["zabbix-push-agent-edge"].Status);
         await hosted.StopAsync(TestContext.Current.CancellationToken);
         await hosted.StoppedAsync(TestContext.Current.CancellationToken);
         await serving.CancelAsync();
@@ -118,7 +119,7 @@ public sealed class AgentLifecycleTests
         }
         ZabbixMemoryStore<ZabbixValue>? store = null;
         services.AddZabbixPushAgent("edge").AddSource(_ => Source()).AddServer(new DnsEndPoint("127.0.0.1", silent.Node.Port))
-            .UseStore((policy, storeServices) => store = new ZabbixMemoryStore<ZabbixValue>(policy, storeServices))
+            .UseStore((policy, loggers, time, meters) => store = new ZabbixMemoryStore<ZabbixValue>(policy, loggers, time, meters))
             .Configure(o => { o.Send.BatchSize = 1; o.Connection.Timeout = TimeSpan.FromMinutes(5); });
         using ServiceProvider provider = services.BuildValidated();
         IHostedLifecycleService hosted = Assert.IsAssignableFrom<IHostedLifecycleService>(provider.GetServices<IHostedService>().Single());
@@ -137,8 +138,8 @@ public sealed class AgentLifecycleTests
         await hosted.StoppedAsync(TestContext.Current.CancellationToken).WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
 
         ZabbixComponentStatus status = provider.GetRequiredKeyedService<ZabbixPushAgent>("edge").Status;
-        Assert.Equal(0, status.Rejected);                                                    // never sent, so never refused
-        Assert.Equal(1, status.Abandoned);
+        Assert.Equal(0, status.RejectedCount);                                                    // never sent, so never refused
+        Assert.Equal(1, status.AbandonedCount);
         Assert.DoesNotContain(provider.GetFakeLogCollector().GetSnapshot(), record => record.Level >= LogLevel.Error);
     }
 }

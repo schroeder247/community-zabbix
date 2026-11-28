@@ -62,7 +62,7 @@ public sealed class ZabbixActiveAgentOptions : IValidatableObject
     /// four every agent answers (docs/guides/bundled-items.md); on by default. A handler or a provider of the same name
     /// is answered instead.
     /// </summary>
-    public bool BundledItems { get; set; } = true;
+    public bool IncludeBundledItems { get; set; } = true;
 
     /// <summary>
     /// How many checks of one round run at once; four per processor by default. Upstream's agent 2 runs a bounded pool of

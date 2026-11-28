@@ -33,9 +33,9 @@ Every way of adding keys ends in that table, in C# and in PowerShell:
 | Answer one key | `AddItem` on the agent's builder | `Register-ZbxAgentHandler -Name web -Key app.health -ScriptBlock { 'ok' }` |
 | Add keys while the agent runs | `agent.Items.Add(…)` | `Register-ZbxAgentHandler` after `Start-`: a session's table is always live |
 | Ship several keys as one unit | A `ZabbixItemProvider`, added with `AddItems`, or `agent.Items.Add(provider)` while the agent runs | Several `New-ZbxAgentHandler` bindings piped to `Register-ZbxAgentHandler` |
-| [Load keys from a folder](plugins.md) | `AddPlugins(section)`, or `agent.Items.AddPlugins(options)` while the agent runs | `Start-ZbxActiveAgent -Name web -HostName web-01 -Server zbx-server-01 -Plugin Queues -PluginPath /opt/plugins` |
+| [Load keys from a folder](plugins.md) | `AddPlugins(section)`, or `agent.Items.Register(items => items.AddPlugins(section))` while the agent runs | `Start-ZbxActiveAgent -Name web -HostName web-01 -Server zbx-server-01 -Plugin Queues -PluginPath /opt/plugins` |
 | Try a key without a server | `agent.Items.AnswerAsync(key, timeout)` | `Test-ZbxAgentItem 'app.queue.depth[orders]' -Session web` |
-| Use the built-in keys: the four every agent answers, and [Zabbix's own keys](bundled-items.md) | `ZabbixItemDictionary.BuiltIn(hostname)`; `KeyRules`, `BundledItems` | Answered by every session; `-KeyRule`, `-NoBundledItems` |
+| Use the built-in keys: the four every agent answers, and [Zabbix's own keys](bundled-items.md) | `ZabbixItemDictionary.BuiltIn(hostname)`; `KeyRules`, `IncludeBundledItems` | Answered by every session; `-KeyRule`, `-NoBundledItems` |
 
 The push agent (`ZabbixPushAgent`) answers no keys. It sends the values its own polls and sources collect to trapper items. See
 [Agents](zabbix-agents.md#send-values-on-a-schedule).
@@ -200,12 +200,12 @@ agent.Items["agent.hostname"] = (key, cancellationToken) =>           // the ind
 - **One table.** `Items` behaves as a dictionary does. `Add` refuses a name held, with `ArgumentException`, and the indexer, like
   a PowerShell registration, replaces. A name has no parameters: use `app.queue.depth`, not `app.queue.depth[orders]`.
 - **The built-in keys fill what's free.** When the agent starts, it adds the four keys every agent answers and, unless
-  `BundledItems` is off, the [bundled items](bundled-items.md), under every name left free. So a key you added first answers
+  `IncludeBundledItems` is off, the [bundled items](bundled-items.md), under every name left free. So a key you added first answers
   instead of Zabbix's. After the start those names are held, so you must use the indexer to replace one.
 - **Providers follow the same rule.** `Add(provider)` adds a provider's keys all or none.
 - **Allowed keys.** The agent's `KeyRules`, Zabbix's `AllowKey` and `DenyKey` lines, decide which keys it answers. A denied key is
   answered as one nobody answers, and `system.run` is denied unless a rule allows it.
-- **Options.** The agent reads its options, `KeyRules` and `BundledItems` among them, when it starts. `Build()`, or `StartAsync` for
+- **Options.** The agent reads its options, `KeyRules` and `IncludeBundledItems` among them, when it starts. `Build()`, or `StartAsync` for
   an agent you construct, throws `InvalidOperationException` saying what to set when they don't validate.
 - **Not supported.** A key with no handler isn't supported. A handler that throws makes the check not supported with its message
   (event 3211, logged the first time each key throws).

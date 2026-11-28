@@ -9,8 +9,8 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// <para type="description">
 /// The session keeps no internal counters of its own,
 /// so a real answer needs a provider: the scriptblock runs on the session's own dedicated runspace, receiving the
-/// request's raw JSON text as its argument; its last output, a dictionary (a <c>@{}</c> hashtable), becomes the
-/// reply's <c>data</c> object, key by key.
+/// request as its argument (its <c>Type</c>, <c>queue</c> for the queue's statistics, and the queue's <c>From</c> and
+/// <c>To</c>); its last output, a dictionary (a <c>@{}</c> hashtable), becomes the reply's <c>data</c> object, key by key.
 /// </para>
 /// </summary>
 /// <remarks>
@@ -27,7 +27,7 @@ public sealed class RegisterZbxPassiveProxyStatsProviderCommand : ZabbixCmdlet
     [ValidateNotNullOrWhiteSpace]
     public string Name { get; set; } = null!;
 
-    /// <summary>The provider; receives the request's raw JSON text, returns a hashtable of the reply's <c>data</c> object.</summary>
+    /// <summary>The provider; receives the request (its <c>Type</c>, <c>From</c> and <c>To</c>), returns a hashtable of the reply's <c>data</c> object.</summary>
     [Parameter(Mandatory = true, Position = 1)]
     public ScriptBlock ScriptBlock { get; set; } = null!;
 

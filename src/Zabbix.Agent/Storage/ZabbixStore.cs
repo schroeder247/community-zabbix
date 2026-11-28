@@ -5,6 +5,7 @@ using System.Diagnostics.Metrics;
 using System.Threading.Channels;
 using Community.Zabbix.Diagnostics;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Community.Zabbix.Storage;
 
@@ -27,26 +28,30 @@ public abstract class ZabbixStore<T> : ChannelWriter<T>, IAsyncEnumerable<T>, IA
 {
     private readonly ZabbixStoreTelemetry _telemetry;
 
-    /// <summary>Initialises the store's name, logging and telemetry.</summary>
-    /// <param name="services">The store's services; <see cref="ZabbixStoreServices.Default"/> when <see langword="null"/>.</param>
-    protected ZabbixStore(ZabbixStoreServices? services = null)
+    /// <summary>Initializes the store's policy, logging, clock and telemetry.</summary>
+    /// <param name="policy">The policy, and the store's name; the defaults when <see langword="null"/>: <c>default</c>, 100,000 records, drop oldest.</param>
+    /// <param name="loggers">Where to log; nowhere when <see langword="null"/>. The caller keeps owning it.</param>
+    /// <param name="time">The clock a record's age runs on; the system's when <see langword="null"/>.</param>
+    /// <param name="meters">The meter factory to count with; the store owns its meter when <see langword="null"/>.</param>
+    protected ZabbixStore(ZabbixStorePolicy<T>? policy, ILoggerFactory? loggers, TimeProvider? time, IMeterFactory? meters)
     {
-        Services = services ?? ZabbixStoreServices.Default;
-        Logger = Services.LoggerFactory.CreateLogger(GetType());
-        _telemetry = new ZabbixStoreTelemetry(Services.Meters, Name, () => Count);
+        Policy = policy ?? new ZabbixStorePolicy<T>();
+        Time = time ?? TimeProvider.System;
+        Logger = (loggers ?? NullLoggerFactory.Instance).CreateLogger(GetType());
+        _telemetry = new ZabbixStoreTelemetry(meters, Name, () => Count);
     }
 
-    /// <summary>The services the store was built with.</summary>
-    public ZabbixStoreServices Services { get; }
-
-    /// <summary>The store's name.</summary>
-    public string Name => Services.Name;
+    /// <summary>The store's name, its policy's: the tag on its telemetry, and a durable store's table or file.</summary>
+    public string Name => Policy.Name;
 
     /// <summary>Where the store logs, categorised to the concrete type; a subclass may log through it too.</summary>
     protected ILogger Logger { get; }
 
-    /// <summary>The policy this store enforces.</summary>
-    public abstract ZabbixStorePolicy<T> Policy { get; }
+    /// <summary>The clock the store stamps a record with, and measures its age on.</summary>
+    protected TimeProvider Time { get; }
+
+    /// <summary>The policy this store enforces, as it was built with it.</summary>
+    public ZabbixStorePolicy<T> Policy { get; }
 
     /// <summary>Records currently held; on a durable store this includes records leased and not yet acknowledged.</summary>
     public abstract int Count { get; }
@@ -146,11 +151,22 @@ public abstract class ZabbixStore<T> : ChannelWriter<T>, IAsyncEnumerable<T>, IA
 
     bool IZabbixTakingWriter<T>.TryTake(T item) => TryTake(item);
 
-    /// <inheritdoc/>
-    public virtual ValueTask DisposeAsync()
+    /// <summary>Completes the store and releases what it holds; <see cref="DisposeAsyncCore"/> is what a derived store adds to it.</summary>
+    /// <returns>A task that completes when the store is released.</returns>
+    public async ValueTask DisposeAsync()
+    {
+        await DisposeAsyncCore().ConfigureAwait(false);
+        GC.SuppressFinalize(this);
+    }
+
+    /// <summary>
+    /// Releases what the store holds: its telemetry here. A derived store overrides it to complete itself and release its
+    /// backend, and calls this base last.
+    /// </summary>
+    /// <returns>A task that completes when the store is released.</returns>
+    protected virtual ValueTask DisposeAsyncCore()
     {
         _telemetry.Dispose();
-        GC.SuppressFinalize(this);
         return ValueTask.CompletedTask;
     }
 
@@ -172,7 +188,7 @@ public abstract class ZabbixStore<T> : ChannelWriter<T>, IAsyncEnumerable<T>, IA
     /// when the record may be handed out.
     /// </returns>
     protected ZabbixStoreDropReason? GetExpiryReason(in ZabbixStoreEntry<T> entry)
-        => Policy.MaxAge is { } age && Services.Time.GetUtcNow() - entry.Stored > age ? ZabbixStoreDropReason.Expired
+        => Policy.MaxAge is { } age && Time.GetUtcNow() - entry.Stored > age ? ZabbixStoreDropReason.Expired
         : Policy.Discard is { } discard && discard(entry.Record) ? ZabbixStoreDropReason.Discarded
         : null;
 
@@ -201,9 +217,12 @@ public abstract class ZabbixStore<T> : ChannelWriter<T>, IAsyncEnumerable<T>, IA
         _ => throw new ArgumentOutOfRangeException(nameof(reason), reason, "The drop reason is not one the store knows."),
     };
 
-    /// <summary>Counts records the consumer acknowledged.</summary>
-    /// <param name="count">How many.</param>
-    protected void Acknowledged(long count) => _telemetry.Acknowledged(Name, count);
+    /// <summary>
+    /// Counts records the consumer acknowledged, on <c>zabbix.store.acknowledged</c>. A derived store calls it from
+    /// <see cref="Acknowledge"/> with how many records left it.
+    /// </summary>
+    /// <param name="count">How many records the acknowledgement took out of the store.</param>
+    protected void OnAcknowledged(long count) => _telemetry.Acknowledged(Name, count);
 
     /// <summary>The drop reason a channel full mode sheds under.</summary>
     /// <param name="mode">The mode.</param>

@@ -12,12 +12,13 @@ namespace Community.Zabbix.Listening;
 /// <summary>
 /// Provides a trapper as a push agent's source: a listener whose handler is a <see cref="ZabbixTrapper"/> writing into one
 /// bounded channel (the intake); the agent pumps the intake into its stores. The intake has one reader
-/// (<see cref="ReadAllAsync"/> may be called once). Hosted with the listener's phases, so the port is bound after the agent
-/// starts and released before it stops.
+/// (<see cref="ReadAllAsync"/> may be called once). A push agent hosts it with the listener's phases, so the port is bound
+/// after the agent starts and released before it stops.
 /// </summary>
 /// <remarks>
-/// A push agent's <c>AddTrapper</c> adds one, and the agent starts it. To take values on a listener of your own, build one
-/// with <see cref="ZabbixListener.CreateBuilder"/> and answer with a <see cref="ZabbixTrapper"/> over a channel you read.
+/// A push agent's <c>WithTrapper</c> sets one up, and the agent starts it. To take values on a listener of your own, build
+/// one with <see cref="ZabbixListener.CreateBuilder"/>, or register one with <c>AddZabbixListener</c>, and answer with a
+/// <see cref="ZabbixTrapper"/> over a channel you read.
 /// </remarks>
 public sealed class ZabbixTrapperSource : IHostedLifecycleService, IAsyncDisposable, IDisposable
 {
@@ -89,36 +90,56 @@ public sealed class ZabbixTrapperSource : IHostedLifecycleService, IAsyncDisposa
             : throw new InvalidOperationException("A trapper source's edge has one reader, and ReadAllAsync was already called.");
 
     /// <summary>
-    /// The edge itself, for the agent's registration: a source that ends when <see cref="StopAsync"/> completes it, which
-    /// the agent reads to its end at stop, because every value in it was reported processed to its sender. Taken once,
-    /// with <see cref="ReadAllAsync"/>.
+    /// The edge itself, for the agent's registration: a source that ends when the stop completes it, which the agent reads
+    /// to its end at stop, because every value in it was reported processed to its sender. Taken once, with
+    /// <see cref="ReadAllAsync"/>.
     /// </summary>
     internal ChannelReader<ZabbixValue> TakeEdge()
         => Interlocked.Exchange(ref _read, 1) == 0
             ? _edge.Reader
             : throw new InvalidOperationException("A trapper source's edge has one reader, and ReadAllAsync was already called.");
 
-    /// <inheritdoc/>
-    public Task StartingAsync(CancellationToken cancellationToken = default) => _listener.StartingAsync(cancellationToken);
-
-    /// <inheritdoc/>
+    /// <summary>Binds the trapper's port and starts taking values.</summary>
+    /// <param name="cancellationToken">Cancels the bind.</param>
+    /// <returns>A task that completes when the trapper accepts connections.</returns>
+    /// <exception cref="Microsoft.Extensions.Options.OptionsValidationException">The listener's options don't validate.</exception>
     public Task StartAsync(CancellationToken cancellationToken = default) => _listener.StartAsync(cancellationToken);
 
-    /// <inheritdoc/>
-    public Task StartedAsync(CancellationToken cancellationToken = default) => _listener.StartedAsync(cancellationToken);
-
-    /// <inheritdoc/>
-    public Task StoppingAsync(CancellationToken cancellationToken = default) => _listener.StoppingAsync(cancellationToken);
-
-    /// <inheritdoc/>
+    /// <summary>
+    /// Stops taking values, waits for the senders in flight until <paramref name="cancellationToken"/> is cancelled, releases
+    /// the port, and completes the intake: <see cref="ReadAllAsync"/> ends once it has read what arrived.
+    /// </summary>
+    /// <param name="cancellationToken">Ends the wait for the senders in flight.</param>
+    /// <returns>A task that completes when the port is released and the intake completed.</returns>
     public async Task StopAsync(CancellationToken cancellationToken = default)
     {
-        await _listener.StopAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            await _listener.StopAsync(cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            _ = _edge.Writer.TryComplete();                                           // nothing more arrives: the agent's source ends (false: already ended)
+        }
+    }
+
+    // A host's phases, the listener's, and the intake completed once the listener has drained: a push agent's container
+    // hosts the source beside the agent, which starts and stops it in these phases.
+    Task IHostedLifecycleService.StartingAsync(CancellationToken cancellationToken) => _listener.OnStartingAsync(cancellationToken);
+
+    Task IHostedService.StartAsync(CancellationToken cancellationToken) => _listener.OnStartAsync(cancellationToken);
+
+    Task IHostedLifecycleService.StartedAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+
+    Task IHostedLifecycleService.StoppingAsync(CancellationToken cancellationToken) => _listener.OnStoppingAsync(cancellationToken);
+
+    async Task IHostedService.StopAsync(CancellationToken cancellationToken)
+    {
+        await _listener.OnStopAsync(cancellationToken).ConfigureAwait(false);
         _ = _edge.Writer.TryComplete();                                               // nothing more arrives: the agent's source ends (false: already ended)
     }
 
-    /// <inheritdoc/>
-    public Task StoppedAsync(CancellationToken cancellationToken = default) => _listener.StoppedAsync(cancellationToken);
+    Task IHostedLifecycleService.StoppedAsync(CancellationToken cancellationToken) => _listener.OnStoppedAsync(cancellationToken);
 
     /// <inheritdoc/>
     public async ValueTask DisposeAsync()

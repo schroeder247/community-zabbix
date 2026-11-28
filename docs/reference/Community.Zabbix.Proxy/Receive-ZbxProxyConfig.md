@@ -8,7 +8,7 @@ Pulls an active proxy's configuration once, with no session.
 ## SYNTAX
 
 ```
-Receive-ZbxProxyConfig [-ProxyName] <string> [-Server] <DnsEndPoint[]> [-Held <ZabbixProxyConfig>] [-Tls <ZabbixTlsConnectMode>] [-PskIdentity <string>] [-Psk <SecureString>] [-Certificate <string>] [-CertificateKey <string>] [-CertificateAuthority <string>] [-CertificateRevocationList <string>] [-ServerIssuer <string>] [-ServerSubject <string>] [<CommonParameters>]
+Receive-ZbxProxyConfig [-ProxyName] <string> [-Server] <DnsEndPoint[]> [-Held <ZabbixProxyConfiguration>] [-Tls <ZabbixTlsConnectMode>] [-PskIdentity <string>] [-Psk <SecureString>] [-Certificate <string>] [-CertificateKey <string>] [-CertificateAuthority <string>] [-CertificateRevocationList <string>] [-ServerIssuer <string>] [-ServerSubject <string>] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -21,7 +21,7 @@ One proxy config exchange with the server, as the proxy named -ProxyName; nothin
 
 ```powershell
 Receive-ZbxProxyConfig -ProxyName 'proxy-01' -Server 'zabbix.example:10051' |
-    Select-Object ConfigRevision, @{ n = 'Hosts'; e = { $_.Hosts.Count } }, @{ n = 'Items'; e = { $_.Items.Count } }
+    Select-Object ConfigurationRevision, @{ n = 'Hosts'; e = { $_.Hosts.Count } }, @{ n = 'Items'; e = { $_.Items.Count } }
 ```
 
 Asks the server's trapper for proxy-01's configuration, as the proxy itself would ('proxy config'), with no session left running. The proxy must exist on the server in active mode (New-ZbxProxy -OperatingMode Active).
@@ -39,10 +39,10 @@ Hosts, Items and their ...ByName/...ByKey indexes are read-only dictionaries; .V
 
 ```powershell
 $config = Receive-ZbxProxyConfig -ProxyName 'proxy-01' -Server 'zabbix.example:10051'
-$config | Receive-ZbxProxyConfig -ProxyName 'proxy-01' -Server 'zabbix.example:10051' | Select-Object ConfigRevision
+$config | Receive-ZbxProxyConfig -ProxyName 'proxy-01' -Server 'zabbix.example:10051' | Select-Object ConfigurationRevision
 ```
 
--Held (or the pipeline) takes the configuration already held: the server sends the difference since its ConfigRevision and the result is the merged configuration, or the same one when nothing changed.
+-Held (or the pipeline) takes the configuration already held: the server sends the difference since its ConfigurationRevision and the result is the merged configuration, or the same one when nothing changed.
 
 ## PARAMETERS
 
@@ -82,7 +82,7 @@ The configuration already held (a prior pull's result); everything is asked for 
 
 | | |
 | --- | --- |
-| Type | `ZabbixProxyConfig` |
+| Type | `ZabbixProxyConfiguration` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -232,11 +232,11 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ZabbixProxyConfig`: Bound to -Held (ByValue). Represents the configuration a proxy holds: the server's tables, merged revision by revision, frozen per revision.
+- `ZabbixProxyConfiguration`: Bound to -Held (ByValue). Represents the configuration a proxy holds: the server's tables, merged revision by revision, frozen per revision.
 
 ## OUTPUTS
 
-- `ZabbixProxyConfig`: Represents the configuration a proxy holds: the server's tables, merged revision by revision, frozen per revision.
+- `ZabbixProxyConfiguration`: Represents the configuration a proxy holds: the server's tables, merged revision by revision, frozen per revision.
 
 ## RELATED LINKS
 

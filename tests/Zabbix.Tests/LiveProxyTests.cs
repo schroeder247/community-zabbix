@@ -28,15 +28,15 @@ public sealed class LiveProxyTests
 
         IHost app = await LiveHosting.StartAsync(services => services.AddZabbixActiveProxy(proxyName)
             .WithServer(new System.Net.DnsEndPoint(trapper.Host, trapper.Port))
-            .AddTrapper(0, o => o.Address = "127.0.0.1")
+            .WithTrapper(0, o => o.Address = "127.0.0.1")
             .AllowPeer(System.Net.IPAddress.Loopback)
-            .Configure(o => { o.ConfigInterval = TimeSpan.FromSeconds(1); o.DataInterval = TimeSpan.FromSeconds(1); }));
+            .Configure(o => { o.ConfigurationInterval = TimeSpan.FromSeconds(1); o.DataInterval = TimeSpan.FromSeconds(1); }));
         IHost? agent = null;
         try
         {
             ZabbixActiveProxy proxy = app.Services.GetRequiredKeyedService<ZabbixActiveProxy>(proxyName);
-            await LiveApi.EventuallyAsync(() => Task.FromResult(proxy.Config.HostsByName.ContainsKey(host.Host) ? "configured" : null), $"the proxy's configuration to hold {host.Host}");
-            int port = ((IPEndPoint)proxy.Trapper!.LocalEndPoint!).Port;
+            await LiveApi.EventuallyAsync(() => Task.FromResult(proxy.Configuration.HostsByName.ContainsKey(host.Host) ? "configured" : null), $"the proxy's configuration to hold {host.Host}");
+            int port = ((IPEndPoint)proxy.Listener!.LocalEndPoint!).Port;
 
             // The proxy accepting a value says the PROXY knows the item; the server stores it only once its own configuration
             // cache does, and drops it otherwise (answering the proxy with success) — so fresh values are sent per attempt
@@ -93,14 +93,14 @@ public sealed class LiveProxyTests
 
         IHost app = await LiveHosting.StartAsync(services => services.AddZabbixActiveProxy(proxyName)
             .WithServer(new System.Net.DnsEndPoint(relay.Node.Host, relay.Node.Port))
-            .AddTrapper(0, o => o.Address = "127.0.0.1")
+            .WithTrapper(0, o => o.Address = "127.0.0.1")
             .AllowPeer(System.Net.IPAddress.Loopback)
-            .Configure(o => { o.ConfigInterval = TimeSpan.FromSeconds(1); o.DataInterval = TimeSpan.FromSeconds(1); }));
+            .Configure(o => { o.ConfigurationInterval = TimeSpan.FromSeconds(1); o.DataInterval = TimeSpan.FromSeconds(1); }));
         try
         {
             ZabbixActiveProxy proxy = app.Services.GetRequiredKeyedService<ZabbixActiveProxy>(proxyName);
-            await LiveApi.EventuallyAsync(() => Task.FromResult(proxy.Config.HostsByName.ContainsKey(host.Host) ? "configured" : null), $"the proxy's configuration to hold {host.Host}");
-            using var sender = new ZabbixSender("127.0.0.1", ((IPEndPoint)proxy.Trapper!.LocalEndPoint!).Port);
+            await LiveApi.EventuallyAsync(() => Task.FromResult(proxy.Configuration.HostsByName.ContainsKey(host.Host) ? "configured" : null), $"the proxy's configuration to hold {host.Host}");
+            using var sender = new ZabbixSender("127.0.0.1", ((IPEndPoint)proxy.Listener!.LocalEndPoint!).Port);
             // A page sent before the cache holds zbxtest.trap would be dropped with its ids recorded, so the re-sent page would pass for a duplicate.
             await LiveFixtures.UntilProxiedValuesAreStoredAsync(scope, host, probe, sender);
             long second = DateTimeOffset.UtcNow.AddSeconds(-30).ToUnixTimeSeconds();
@@ -156,14 +156,14 @@ public sealed class LiveProxyTests
 
         IHost app = await LiveHosting.StartAsync(services => services.AddZabbixActiveProxy(proxyName)
             .WithServer(new System.Net.DnsEndPoint(trapper.Host, trapper.Port))
-            .AddTrapper(0, o => o.Address = "127.0.0.1")
+            .WithTrapper(0, o => o.Address = "127.0.0.1")
             .AllowPeer(System.Net.IPAddress.Loopback)
-            .Configure(o => { o.ConfigInterval = TimeSpan.FromSeconds(1); o.DataInterval = TimeSpan.FromSeconds(1); }));
+            .Configure(o => { o.ConfigurationInterval = TimeSpan.FromSeconds(1); o.DataInterval = TimeSpan.FromSeconds(1); }));
         try
         {
             ZabbixActiveProxy proxy = app.Services.GetRequiredKeyedService<ZabbixActiveProxy>(proxyName);
-            await LiveApi.EventuallyAsync(() => Task.FromResult(proxy.Config.ConfigRevision > 0 ? "configured" : null), "the proxy's first configuration");
-            await proxy.AutoregistrationStore!.WriteAsync(new ZabbixProxyAutoregistrationItem(DateTimeOffset.FromUnixTimeSeconds(DateTimeOffset.UtcNow.ToUnixTimeSeconds()), registered, "192.0.2.77", "", 10050, scope.Run), TestContext.Current.CancellationToken);
+            await LiveApi.EventuallyAsync(() => Task.FromResult(proxy.Configuration.ConfigurationRevision > 0 ? "configured" : null), "the proxy's first configuration");
+            await proxy.AutoregistrationStore!.WriteAsync(new ZabbixProxyAutoregistrationItem(DateTimeOffset.FromUnixTimeSeconds(DateTimeOffset.UtcNow.ToUnixTimeSeconds()), registered, System.Net.IPAddress.Parse("192.0.2.77"), "", 10050, scope.Run), TestContext.Current.CancellationToken);
 
             JsonElement host = await LiveApi.EventuallyAsync<JsonElement?>(async () =>
             {
@@ -202,13 +202,13 @@ public sealed class LiveProxyTests
 
         IHost app = await LiveHosting.StartAsync(services => services.AddZabbixActiveProxy(proxyName)
             .WithServer(new System.Net.DnsEndPoint(trapper.Host, trapper.Port))
-            .AddTrapper(0, o => o.Address = "127.0.0.1")
+            .WithTrapper(0, o => o.Address = "127.0.0.1")
             .AllowPeer(System.Net.IPAddress.Loopback)
-            .Configure(o => { o.ConfigInterval = TimeSpan.FromSeconds(1); o.DataInterval = TimeSpan.FromSeconds(1); }));
+            .Configure(o => { o.ConfigurationInterval = TimeSpan.FromSeconds(1); o.DataInterval = TimeSpan.FromSeconds(1); }));
         try
         {
             ZabbixActiveProxy proxy = app.Services.GetRequiredKeyedService<ZabbixActiveProxy>(proxyName);
-            await LiveApi.EventuallyAsync(() => Task.FromResult(proxy.Config.ConfigRevision > 0 ? "configured" : null), "the proxy's first configuration");
+            await LiveApi.EventuallyAsync(() => Task.FromResult(proxy.Configuration.ConfigurationRevision > 0 ? "configured" : null), "the proxy's first configuration");
             long clock = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             ulong ruleId = ulong.Parse(druleId, System.Globalization.CultureInfo.InvariantCulture);
             // Upstream's row protocol (proxy.c process_services): the IP's service rows, then one row with dcheck 0 that
@@ -238,7 +238,7 @@ public sealed class LiveProxyTests
         await using LiveScope scope = LiveScope.Open(version, "passive-proxy");
         string proxyName = scope.Name("passive-proxy");
         IHost app = await LiveHosting.StartAsync(services => services.AddZabbixPassiveProxy(proxyName)
-            .AddTrapper(0, o => o.Address = LiveHosting.ListenAddress)
+            .WithTrapper(0, o => o.Address = LiveHosting.ListenAddress)
             .AllowPeer(System.Net.IPNetwork.Parse("0.0.0.0/0"))
             .AllowPeer(System.Net.IPNetwork.Parse("::/0"))
             .WithVersion(version));                                                            // the server's major.minor: it never tells a passive proxy
@@ -250,7 +250,7 @@ public sealed class LiveProxyTests
             LiveFixtures.LiveHost host = await LiveFixtures.HostAsync(scope, "passive-proxied", [("zbxtest.trap", ZabbixItemValueType.Float)], r => r with { MonitoredBy = ZabbixMonitoredBy.Proxy, ProxyId = ulong.Parse(proxyId, System.Globalization.CultureInfo.InvariantCulture) });
             LiveFixtures.LiveItem probe = await LiveFixtures.ProxyProbeAsync(scope, host);
 
-            await LiveApi.EventuallyAsync(() => Task.FromResult(proxy.Config.HostsByName.ContainsKey(host.Host) ? "configured" : null), $"the server to push a configuration holding {host.Host}", TimeSpan.FromSeconds(90));
+            await LiveApi.EventuallyAsync(() => Task.FromResult(proxy.Configuration.HostsByName.ContainsKey(host.Host) ? "configured" : null), $"the server to push a configuration holding {host.Host}", TimeSpan.FromSeconds(90));
             using ZabbixSender sender = new ZabbixSender("127.0.0.1", port);
             await LiveFixtures.UntilProxiedValuesAreStoredAsync(scope, host, probe, sender);
             ZabbixSenderResponse sent = await LiveFixtures.SendWhenKnownAsync(sender, [new ZabbixValue(host.Host, "zbxtest.trap", "6.5", DateTimeOffset.UtcNow)]);

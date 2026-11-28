@@ -8,31 +8,68 @@ namespace Community.Zabbix.Proxy;
 /// One value as <c>proxy data</c> carries it: by item id, with its id — the store's sequence, which the server
 /// de-duplicates on — and its state (<c>pb_history.c</c> <c>zbx_pb_history_get_rows</c>).
 /// </summary>
-/// <param name="Sequence">The store's sequence, the row's <c>id</c> on the wire.</param>
-/// <param name="ItemId">The item.</param>
-/// <param name="Clock">When the value was taken, to the nanosecond (the wire's <c>clock</c> and <c>ns</c>).</param>
-/// <param name="Value">The value, or the not-supported reason when <paramref name="State"/> is 1; absent (a row that
-/// carries no value, <c>ZBX_PROXY_HISTORY_FLAG_NOVALUE</c>) when <see langword="null"/>.</param>
-/// <param name="State">1 when the item is not supported; absent for a supported value, as upstream writes it only
-/// when it is not <c>ITEM_STATE_NORMAL</c>.</param>
-public sealed record ZabbixProxyHistoryItem(
-    [property: JsonPropertyName("id")] long Sequence,
-    [property: JsonPropertyName("itemid")] ulong ItemId,
-    DateTimeOffset Clock,
-    [property: JsonPropertyName("value")] string? Value,
-    [property: JsonPropertyName("state")] int? State = null)
+public sealed record ZabbixProxyHistoryItem
 {
-    internal ZabbixProxyHistoryItem(long sequence, ulong itemId, ZabbixClock clock, string? value, int? state = null)
-        : this(sequence, itemId, default(DateTimeOffset), value, state)
+    /// <summary>Initializes a supported value.</summary>
+    /// <param name="sequence">The store's sequence, the row's <c>id</c> on the wire.</param>
+    /// <param name="itemId">The item.</param>
+    /// <param name="clock">When the value was taken, to 100 ns (the wire's <c>clock</c> and <c>ns</c>).</param>
+    /// <param name="value">The value; absent (a row that carries no value, <c>ZBX_PROXY_HISTORY_FLAG_NOVALUE</c>) when
+    /// <see langword="null"/>.</param>
+    public ZabbixProxyHistoryItem(long sequence, ulong itemId, DateTimeOffset clock, string? value)
+        : this(sequence, itemId, clock, value, state: null)
     {
-        Exact = clock;
     }
 
-    /// <summary>When the value was taken, to 100 ns.</summary>
+    /// <summary>Initializes a value with its state.</summary>
+    /// <param name="sequence">The store's sequence, the row's <c>id</c> on the wire.</param>
+    /// <param name="itemId">The item.</param>
+    /// <param name="clock">When the value was taken, to 100 ns (the wire's <c>clock</c> and <c>ns</c>).</param>
+    /// <param name="value">The value, or the not-supported reason when <paramref name="state"/> is 1; absent (a row that
+    /// carries no value, <c>ZBX_PROXY_HISTORY_FLAG_NOVALUE</c>) when <see langword="null"/>.</param>
+    /// <param name="state">1 when the item is not supported; <see langword="null"/> for a supported value, as upstream
+    /// writes it only when it is not <c>ITEM_STATE_NORMAL</c>.</param>
+    public ZabbixProxyHistoryItem(long sequence, ulong itemId, DateTimeOffset clock, string? value, int? state)
+        : this(sequence, itemId, ZabbixClock.FromDateTimeOffset(clock), value, state)
+    {
+    }
+
+    [JsonConstructor]
+    internal ZabbixProxyHistoryItem(long sequence, ulong itemId, string? value, int? state)
+        : this(sequence, itemId, default(ZabbixClock), value, state)
+    {
+    }
+
+    internal ZabbixProxyHistoryItem(long sequence, ulong itemId, ZabbixClock clock, string? value, int? state = null)
+    {
+        Sequence = sequence;
+        ItemId = itemId;
+        Exact = clock;
+        Value = value;
+        State = state;
+    }
+
+    /// <summary>Gets the store's sequence, the row's <c>id</c> on the wire.</summary>
+    [JsonPropertyName("id")]
+    public long Sequence { get; init; }
+
+    /// <summary>Gets the item.</summary>
+    [JsonPropertyName("itemid")]
+    public ulong ItemId { get; init; }
+
+    /// <summary>Gets when the value was taken, to 100 ns.</summary>
     [JsonIgnore]
     public DateTimeOffset Clock { get => Exact.ToDateTimeOffset(); init => Exact = ZabbixClock.FromDateTimeOffset(value); }
 
-    internal ZabbixClock Exact { get; init; } = ZabbixClock.FromDateTimeOffset(Clock);
+    /// <summary>Gets the value, or the not-supported reason when <see cref="State"/> is 1; <see langword="null"/> for a row that carries no value.</summary>
+    [JsonPropertyName("value")]
+    public string? Value { get; init; }
+
+    /// <summary>Gets 1 when the item is not supported; <see langword="null"/> for a supported value.</summary>
+    [JsonPropertyName("state")]
+    public int? State { get; init; }
+
+    internal ZabbixClock Exact { get; init; }
 
     [JsonInclude]
     [JsonPropertyName("clock")]

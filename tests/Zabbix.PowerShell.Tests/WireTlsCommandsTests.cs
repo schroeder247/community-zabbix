@@ -276,7 +276,7 @@ public sealed class WireTlsCommandsTests : IDisposable
         Run data = shell.Invoke($"New-ZbxHistoryValue -ItemId 42 -Value 7 | Send-ZbxProxyData zbx-proxy 127.0.0.1:{server.Port} -PskIdentity {Identity} -Psk {KeyArgument} -Confirm:$false");
 
         Assert.Empty(config.Errors);
-        Assert.IsType<ZabbixProxyConfig>(Assert.Single(config.Output).BaseObject);
+        Assert.IsType<ZabbixProxyConfiguration>(Assert.Single(config.Output).BaseObject);
         Assert.Empty(data.Errors);
         Assert.True(Assert.IsType<ZabbixProxyResponse>(Assert.Single(data.Output).BaseObject).IsSuccess);
     }

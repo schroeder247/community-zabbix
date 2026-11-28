@@ -402,7 +402,7 @@ public sealed class TlsTests : IDisposable
         var logs = new FakeLogCollector();
         using var loggers = new SingleLoggerFactory(new FakeLogger<Zabbix.Listening.ZabbixListener>(logs));
         var listener = new Zabbix.Listening.ZabbixListener(options, (request, _) => ValueTask.FromResult(request.Payload), ListenerTests.Transport(), loggers, new FakeTimeProvider(now.AddDays(daysLater)), meters: null);
-        await listener.StartingAsync(TestContext.Current.CancellationToken);
+        await listener.OnStartingAsync(TestContext.Current.CancellationToken);
         await listener.StartAsync(TestContext.Current.CancellationToken);
         try
         {
@@ -411,9 +411,9 @@ public sealed class TlsTests : IDisposable
         }
         finally
         {
-            await listener.StoppingAsync(TestContext.Current.CancellationToken);
-            await listener.StopAsync(TestContext.Current.CancellationToken);
-            await listener.StoppedAsync(TestContext.Current.CancellationToken);
+            await listener.OnStoppingAsync(TestContext.Current.CancellationToken);
+            await listener.OnStopAsync(TestContext.Current.CancellationToken);
+            await listener.OnStoppedAsync(TestContext.Current.CancellationToken);
             await listener.DisposeAsync();
         }
 

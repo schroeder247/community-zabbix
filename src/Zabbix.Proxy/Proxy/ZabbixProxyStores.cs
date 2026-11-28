@@ -13,36 +13,36 @@ namespace Community.Zabbix.Proxy;
 /// </summary>
 internal sealed class ZabbixProxyStores : IAsyncDisposable, IDisposable
 {
-    private ZabbixProxyStores(ZabbixStore<ZabbixValue> history, string name, ZabbixProxyOptions options, ZabbixStoreServices services)
+    private ZabbixProxyStores(ZabbixStore<ZabbixValue> history, string name, ZabbixProxyOptions options, ILoggerFactory loggers, IMeterFactory? meters, TimeProvider time)
     {
         History = history;
-        Discovery = Memory(name + ".discovery", options.SimpleStoragePolicy<ZabbixProxyDiscoveryItem>(), services);
-        Autoregistration = Memory(name + ".autoregistration", options.SimpleStoragePolicy<ZabbixProxyAutoregistrationItem>(), services);
-        Availability = Memory(name + ".availability", options.SimpleStoragePolicy<ZabbixProxyAvailabilityItem>(), services);
-        Tasks = Memory(name + ".tasks", options.SimpleStoragePolicy<ZabbixProxyTaskResult>(), services);
+        Discovery = new ZabbixMemoryStore<ZabbixProxyDiscoveryItem>(options.SimpleStoragePolicy<ZabbixProxyDiscoveryItem>() with { Name = name + ".discovery" }, loggers, time, meters);
+        Autoregistration = new ZabbixMemoryStore<ZabbixProxyAutoregistrationItem>(options.SimpleStoragePolicy<ZabbixProxyAutoregistrationItem>() with { Name = name + ".autoregistration" }, loggers, time, meters);
+        Availability = new ZabbixMemoryStore<ZabbixProxyAvailabilityItem>(options.SimpleStoragePolicy<ZabbixProxyAvailabilityItem>() with { Name = name + ".availability" }, loggers, time, meters);
+        Tasks = new ZabbixMemoryStore<ZabbixProxyTaskResult>(options.SimpleStoragePolicy<ZabbixProxyTaskResult>() with { Name = name + ".tasks" }, loggers, time, meters);
     }
 
     /// <summary>The stores of the proxy named <paramref name="name"/>, the history store built by <paramref name="history"/> (in memory when <see langword="null"/>) under <paramref name="policy"/>.</summary>
-    public static ZabbixProxyStores Create(string name, ZabbixProxyOptions options, Func<ZabbixStorePolicy<ZabbixValue>, ZabbixStoreServices, ZabbixStore<ZabbixValue>>? history, ZabbixStorePolicy<ZabbixValue> policy,
+    public static ZabbixProxyStores Create(string name, ZabbixProxyOptions options, Func<ZabbixStorePolicy<ZabbixValue>, ILoggerFactory, TimeProvider, IMeterFactory?, ZabbixStore<ZabbixValue>>? history, ZabbixStorePolicy<ZabbixValue> policy,
         ILoggerFactory loggers, IMeterFactory? meters, TimeProvider time)
     {
-        var services = new ZabbixStoreServices { Name = name, LoggerFactory = loggers, Meters = meters, Time = time };
-        return new ZabbixProxyStores(HistoryStore(history, policy, services), name, options, services);
+        ZabbixStorePolicy<ZabbixValue> named = policy with { Name = name };
+        return new ZabbixProxyStores(HistoryStore(history, named, loggers, time, meters), name, options, loggers, meters, time);
     }
 
-    private static ZabbixStore<ZabbixValue> HistoryStore(Func<ZabbixStorePolicy<ZabbixValue>, ZabbixStoreServices, ZabbixStore<ZabbixValue>>? history, ZabbixStorePolicy<ZabbixValue> policy,
-        ZabbixStoreServices services)
+    private static ZabbixStore<ZabbixValue> HistoryStore(Func<ZabbixStorePolicy<ZabbixValue>, ILoggerFactory, TimeProvider, IMeterFactory?, ZabbixStore<ZabbixValue>>? history,
+        ZabbixStorePolicy<ZabbixValue> policy, ILoggerFactory loggers, TimeProvider time, IMeterFactory? meters)
     {
-        if (history is not null) return history(policy, services);
-        return new ZabbixMemoryStore<ZabbixValue>(policy, services);
+        if (history is not null) return history(policy, loggers, time, meters);
+        return new ZabbixMemoryStore<ZabbixValue>(policy, loggers, time, meters);
     }
 
     /// <summary>
     /// The history store's factory a registration's <see cref="ZabbixProxyOptions.Storage"/> names, bound to the container it
     /// was registered in; <see langword="null"/> for the in-memory default.
     /// </summary>
-    public static Func<ZabbixStorePolicy<ZabbixValue>, ZabbixStoreServices, ZabbixStore<ZabbixValue>>? HistoryFactory(ZabbixProxyOptions options, IServiceProvider provider)
-        => options.Storage is { } storage ? (policy, services) => storage(provider, policy, services) : null;
+    public static Func<ZabbixStorePolicy<ZabbixValue>, ILoggerFactory, TimeProvider, IMeterFactory?, ZabbixStore<ZabbixValue>>? HistoryFactory(ZabbixProxyOptions options, IServiceProvider provider)
+        => options.Storage is { } storage ? (policy, loggers, time, meters) => storage(provider, policy, loggers, time, meters) : null;
 
     public ZabbixStore<ZabbixValue> History { get; }
 
@@ -98,7 +98,4 @@ internal sealed class ZabbixProxyStores : IAsyncDisposable, IDisposable
 
     // Awaited, never rethrown: a fault of a disposal nobody waits for is observed here, not left to UnobservedTaskException.
     private static async Task ObserveAsync(Task disposing) => await disposing.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
-
-    private static ZabbixMemoryStore<T> Memory<T>(string name, ZabbixStorePolicy<T> policy, ZabbixStoreServices services)
-        => new(policy, services with { Name = name });
 }

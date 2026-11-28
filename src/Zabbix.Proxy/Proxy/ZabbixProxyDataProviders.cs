@@ -15,14 +15,14 @@ public static class ZabbixProxyDataProviders
     /// provider that throws is reported to <paramref name="onFailed"/> (a proxy host logs it as event 7017) and skipped
     /// — one caller's scriptblock must not stop the turn.
     /// </summary>
-    public static ValueTask<IReadOnlyList<ZabbixProxyDataPage>> AskAsync(IReadOnlyList<ZabbixProxyDataCallback> providers, ZabbixProxyConfig config,
+    public static ValueTask<IReadOnlyList<ZabbixProxyDataPage>> AskAsync(IReadOnlyList<ZabbixProxyDataCallback> providers, ZabbixProxyConfiguration config,
         Action<Exception>? onFailed, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(providers);
         return AskCoreAsync(providers, config, onFailed, cancellationToken);
     }
 
-    private static async ValueTask<IReadOnlyList<ZabbixProxyDataPage>> AskCoreAsync(IReadOnlyList<ZabbixProxyDataCallback> providers, ZabbixProxyConfig config,
+    private static async ValueTask<IReadOnlyList<ZabbixProxyDataPage>> AskCoreAsync(IReadOnlyList<ZabbixProxyDataCallback> providers, ZabbixProxyConfiguration config,
         Action<Exception>? onFailed, CancellationToken cancellationToken)
     {
         var pages = new List<ZabbixProxyDataPage>(providers.Count);

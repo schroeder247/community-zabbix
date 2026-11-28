@@ -100,7 +100,7 @@ These are the known gaps and deliberate limits of the alpha, before 1.0.0.
   one transaction. `WriteAsync` returns when the record is committed and throws the backend's fault; `TryWrite`
   (synchronous by the `ChannelWriter<T>` contract) returns once the policy accepted the record, and one whose commit then
   fails is dropped and counted `faulted`. A proxy's trapper writes durably: it answers `processed` only for committed values. A push agent's trapper
-  (`AddTrapper`) writes to an in-memory intake buffer first, so it can answer `processed` for a value a crash then loses.
+  (`WithTrapper`) writes to an in-memory intake buffer first, so it can answer `processed` for a value a crash then loses.
   An acknowledgement leaves the count at once and the table on the loop's next turn, so one acknowledged just before a
   crash is leased again by the next process. A proxy's upload carries ids the server de-duplicates by `last_id`; an
   agent's sender values carry none, so the server may receive that value twice. After a restart the lease face

@@ -26,14 +26,15 @@ public static class ZabbixProxyBuilderExtensions
     extension<TBuilder>(TBuilder builder) where TBuilder : IZabbixProxyBuilder
     {
         /// <summary>
-        /// Sets up the proxy's trapper, the listener that agents and senders reach it on, and the server too for a passive
-        /// proxy: its port, Zabbix's <c>ListenPort</c>, and the rest of its options. Calling it again sets up the same trapper,
-        /// the last word winning. The options are read once, at start, so a reload doesn't move the port.
+        /// Sets the proxy's trapper, the listener that agents and senders reach it on, and the server too for a passive proxy:
+        /// its port, Zabbix's <c>ListenPort</c>, and the rest of its options. A proxy has one trapper: a later
+        /// <c>WithTrapper</c> sets it again, its port and settings applied after the earlier call's. The options are read once,
+        /// at start, so a reload doesn't move the port.
         /// </summary>
         /// <param name="port">The port; <c>0</c> lets the platform pick one.</param>
         /// <param name="configure">The rest of the trapper's options, the ones a push agent's trapper takes too.</param>
         /// <returns>The builder.</returns>
-        public TBuilder AddTrapper(int port, Action<ZabbixListenerOptions>? configure = null)
+        public TBuilder WithTrapper(int port, Action<ZabbixListenerOptions>? configure = null)
         {
             ArgumentNullException.ThrowIfNull(builder);
             builder.ConfigureListener(options =>
@@ -45,13 +46,27 @@ public static class ZabbixProxyBuilderExtensions
         }
 
         /// <summary>
+        /// Sets the proxy's trapper from a configuration section, as <c>WithTrapper(port, configure)</c> sets it in code: the
+        /// keys of <see cref="ZabbixListenerOptions"/>, the ones a proxy's document row holds under <c>Trapper</c>.
+        /// </summary>
+        /// <param name="section">The trapper's section.</param>
+        /// <returns>The builder.</returns>
+        public TBuilder WithTrapper(IConfiguration section)
+        {
+            ArgumentNullException.ThrowIfNull(builder);
+            ArgumentNullException.ThrowIfNull(section);
+            builder.ConfigureListener(options => section.Bind(options));
+            return builder;
+        }
+
+        /// <summary>
         /// Adds a provider of the proxy's own values: before each upload, the proxy asks it for a page and sends what it answers
         /// with what the proxy holds. A provider that throws is logged and skipped for that turn.
         /// </summary>
         /// <param name="provider">Answers a page for the configuration held, or <see langword="null"/> for nothing this turn.</param>
         /// <returns>The builder.</returns>
         /// <exception cref="ArgumentNullException"><paramref name="provider"/> is <see langword="null"/>.</exception>
-        public TBuilder AddProvider(Func<ZabbixProxyConfig, CancellationToken, ValueTask<ZabbixProxyDataPage?>> provider)
+        public TBuilder AddProvider(Func<ZabbixProxyConfiguration, CancellationToken, ValueTask<ZabbixProxyDataPage?>> provider)
         {
             ArgumentNullException.ThrowIfNull(builder);
             ArgumentNullException.ThrowIfNull(provider);

@@ -68,7 +68,7 @@ internal static partial class ProxyLog
     [LoggerMessage(EventId = 7018, Level = LogLevel.Warning, Message = "Proxy {Proxy}: the task handler failed on a type {Type} task")]
     public static partial void ProxyTaskHandlerFailed(ILogger logger, string proxy, ZabbixProxyTaskType type, Exception exception);
 
-    /// <summary>A registered <see cref="ZabbixProxyStatsCallback"/> threw answering <c>zabbix.stats</c>; the reply carries no data.</summary>
+    /// <summary>A registered <see cref="ZabbixProxyStatisticsCallback"/> threw answering <c>zabbix.stats</c>; the reply carries no data.</summary>
     [LoggerMessage(EventId = 7019, Level = LogLevel.Warning, Message = "Proxy {Proxy}: the stats provider failed")]
     public static partial void ProxyStatsProviderFailed(ILogger logger, string proxy, Exception exception);
 
@@ -92,7 +92,7 @@ internal static partial class ProxyLog
     [LoggerMessage(EventId = 7031, Level = LogLevel.Warning, Message = "Proxy {Proxy}: the {Request} conversation with {Peer} failed: {Reason}")]
     public static partial void ProxyConversationFailed(ILogger logger, string proxy, string request, string? peer, string reason, Exception? exception = null);
 
-    /// <summary>A registered <see cref="ZabbixPassiveProxyConfigCallback"/> vetoed an incoming configuration; the held configuration is kept.</summary>
+    /// <summary>A registered <see cref="ZabbixPassiveProxyConfigurationCallback"/> vetoed an incoming configuration; the held configuration is kept.</summary>
     [LoggerMessage(EventId = 7032, Level = LogLevel.Warning, Message = "Proxy {Proxy}: the configuration handler vetoed revision {Revision}: {Reason}")]
     public static partial void ProxyConfigVetoed(ILogger logger, string proxy, long revision, string reason);
 

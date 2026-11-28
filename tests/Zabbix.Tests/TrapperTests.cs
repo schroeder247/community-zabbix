@@ -26,7 +26,6 @@ public sealed class TrapperTests
         var options = new ZabbixListenerOptions { Address = "127.0.0.1", Port = 0 };
         options.AllowedPeers.Add("127.0.0.1");
         await using var source = new ZabbixTrapperSource(options, ListenerTests.Transport());
-        await source.StartingAsync(TestContext.Current.CancellationToken);
         await source.StartAsync(TestContext.Current.CancellationToken);
         var bound = (IPEndPoint)source.Listener.LocalEndPoint!;
         using var sender = new ZabbixSender(bound.Address.ToString(), bound.Port);
@@ -38,10 +37,8 @@ public sealed class TrapperTests
         Assert.Equal(0, response.Failed);
         Assert.Equal(["cpu", "mem"], got.Select(value => value.Key.ToString()));
         Assert.Equal(DateTimeOffset.FromUnixTimeSeconds(1_700_000_000), got[0].Clock);
-        Assert.Equal(2, source.Trapper.Received);
-        await source.StoppingAsync(TestContext.Current.CancellationToken);
+        Assert.Equal(2, source.Trapper.ReceivedCount);
         await source.StopAsync(TestContext.Current.CancellationToken);
-        await source.StoppedAsync(TestContext.Current.CancellationToken);
     }
 
     [Fact]
@@ -49,7 +46,7 @@ public sealed class TrapperTests
     {
         var (port, received) = MockTrapper.Collect(2);
         var services = new ServiceCollection();
-        services.AddZabbixPushAgent("relay").AddTrapper(0, o => { o.Address = "127.0.0.1"; o.AllowedPeers.Add("127.0.0.1"); }).AddServer(new DnsEndPoint("127.0.0.1", port)).Configure(o => o.Send.BatchSize = 2);
+        services.AddZabbixPushAgent("relay").WithTrapper(0, o => { o.Address = "127.0.0.1"; o.AllowedPeers.Add("127.0.0.1"); }).AddServer(new DnsEndPoint("127.0.0.1", port)).Configure(o => o.Send.BatchSize = 2);
         using ServiceProvider provider = services.BuildValidated();
         IHostedLifecycleService[] hosted = [.. provider.GetServices<IHostedService>().Cast<IHostedLifecycleService>()];
         foreach (IHostedLifecycleService service in hosted) await service.StartingAsync(TestContext.Current.CancellationToken);
@@ -80,7 +77,7 @@ public sealed class TrapperTests
 
         Assert.Equal(1, values.GetMeasurementSnapshot().Single(m => (string?)m.Tags[ZabbixTrapper.OutcomeTag] == "processed").Value);
         Assert.Equal(1, values.GetMeasurementSnapshot().Single(m => (string?)m.Tags[ZabbixTrapper.OutcomeTag] == "failed").Value);
-        Assert.Equal((1, 1), (trapper.Received, trapper.Failed));
+        Assert.Equal((1, 1), (trapper.ReceivedCount, trapper.FailedCount));
     }
 
     private static readonly byte[] ThreeValues = """{"request":"sender data","data":[{"host":"web01","key":"a","value":"1"},{"host":"web01","key":"b","value":"2"},{"host":"web01","key":"c","value":"3"}]}"""u8.ToArray();
@@ -94,7 +91,7 @@ public sealed class TrapperTests
 
         await source.Trapper.Handler(new ZabbixRequest(ThreeValues, null), TestContext.Current.CancellationToken);
 
-        Assert.Equal((1, 2), (source.Trapper.Received, source.Trapper.Failed));          // one taken; the two the full edge could not take are failed
+        Assert.Equal((1, 2), (source.Trapper.ReceivedCount, source.Trapper.FailedCount));          // one taken; the two the full edge could not take are failed
     }
 
     [Fact]
@@ -105,7 +102,7 @@ public sealed class TrapperTests
 
         await trapper.Handler(new ZabbixRequest(ThreeValues, null), TestContext.Current.CancellationToken);
 
-        Assert.Equal((1, 2), (trapper.Received, trapper.Failed));
+        Assert.Equal((1, 2), (trapper.ReceivedCount, trapper.FailedCount));
         Assert.Equal(1, store.Count);
     }
 
@@ -125,9 +122,9 @@ public sealed class TrapperTests
         await overDropping.Handler(new ZabbixRequest(ThreeValues, null), TestContext.Current.CancellationToken);
         await overWaiting.Handler(new ZabbixRequest(ThreeValues, null), TestContext.Current.CancellationToken);
 
-        Assert.Equal((3, 0), (overDropping.Received, overDropping.Failed));             // two of the three were dropped
+        Assert.Equal((3, 0), (overDropping.ReceivedCount, overDropping.FailedCount));             // two of the three were dropped
         Assert.Equal(1, dropping.Reader.Count);
-        Assert.Equal((1, 2), (overWaiting.Received, overWaiting.Failed));
+        Assert.Equal((1, 2), (overWaiting.ReceivedCount, overWaiting.FailedCount));
     }
 
     [Fact]
@@ -138,7 +135,7 @@ public sealed class TrapperTests
 
         await Parallel.ForAsync(0, 5_000, async (_, token) => await trapper.Handler(new ZabbixRequest(TwoValues, null), token));
 
-        Assert.Equal(10_000, trapper.Received);
+        Assert.Equal(10_000, trapper.ReceivedCount);
     }
 
     [Fact]
@@ -201,12 +198,12 @@ public sealed class TrapperTests
     }
 
     [Fact]
-    public void Adding_a_trapper_twice_hosts_one_listener_and_the_last_word_wins()
+    public void Setting_the_trapper_twice_hosts_one_listener_and_the_last_word_wins()
     {
         var services = new ServiceCollection();
         services.AddZabbixPushAgent("relay")
-            .AddTrapper(0, o => { o.AllowedPeers.Add("127.0.0.1"); o.MaxConcurrentConnections = 5; })
-            .AddTrapper(0, o => o.MaxConcurrentConnections = 50)
+            .WithTrapper(0, o => { o.AllowedPeers.Add("127.0.0.1"); o.MaxConcurrentConnections = 5; })
+            .WithTrapper(0, o => o.MaxConcurrentConnections = 50)
             .AddServer(new DnsEndPoint("127.0.0.1", 10051));
         using ServiceProvider provider = services.BuildValidated();
 
@@ -218,13 +215,13 @@ public sealed class TrapperTests
     public async Task A_relay_s_intake_holds_as_many_values_as_each_of_its_stores()
     {
         var services = new ServiceCollection();
-        services.AddZabbixPushAgent("relay").AddServer("zbx-1").AddTrapper(0, o => o.AllowedPeers.Add("127.0.0.1")).Configure(o => o.MaxItems = 1);
+        services.AddZabbixPushAgent("relay").AddServer("zbx-1").WithTrapper(0, o => o.AllowedPeers.Add("127.0.0.1")).Configure(o => o.MaxItems = 1);
         await using ServiceProvider provider = services.BuildValidated();
         ZabbixTrapperSource source = provider.GetRequiredKeyedService<ZabbixTrapperSource>(new ZabbixTrapperKey("relay"));
 
         await source.Trapper.Handler(new ZabbixRequest(ThreeValues, null), TestContext.Current.CancellationToken);
 
-        Assert.Equal((1, 2), (source.Trapper.Received, source.Trapper.Failed));          // the agent's cap, 1, is the intake's
+        Assert.Equal((1, 2), (source.Trapper.ReceivedCount, source.Trapper.FailedCount));          // the agent's cap, 1, is the intake's
     }
 
     [Fact]
@@ -233,7 +230,7 @@ public sealed class TrapperTests
         var (port, received) = MockTrapper.Collect(2);
         await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("relay")
             .AddServer(new DnsEndPoint("127.0.0.1", port))
-            .AddTrapper(0, o => { o.Address = "127.0.0.1"; o.AllowedPeers.Add("127.0.0.1"); })
+            .WithTrapper(0, o => { o.Address = "127.0.0.1"; o.AllowedPeers.Add("127.0.0.1"); })
             .Configure(o => o.Send.BatchSize = 2)
             .Build();
         ZabbixTrapperSource trapper = Assert.IsType<ZabbixTrapperSource>(Assert.Single(agent.Companions));

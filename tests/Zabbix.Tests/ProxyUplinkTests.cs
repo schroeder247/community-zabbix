@@ -2,6 +2,7 @@
 // License, v. 2.0. Copyright (c) 2026 schroeder247. SPDX-License-Identifier: MPL-2.0
 using System.Diagnostics;
 using System.Diagnostics.Metrics;
+using System.Net;
 using System.Text;
 using System.Text.Json;
 using Community.Zabbix.Protocol;
@@ -40,11 +41,11 @@ public sealed class ProxyUplinkTests
     public async Task A_config_pull_sends_the_revisions_held_and_merges_the_reply()
     {
         var server = new Scripted(ProxyConfigFixtures.Delta80);
-        var uplink = new ZabbixProxyUplink(server.Exchange, "zbx-proxy-probe", new Version(8, 0, 0), Session, loggers: null, time: null);
+        var uplink = new ZabbixProxyUplink(server.Exchange, "zbx-proxy-probe", new ZabbixProxyUplinkOptions { Version = new Version(8, 0, 0), Session = Session }, loggers: null, time: null, meters: null);
         using JsonDocument full = JsonDocument.Parse(ProxyConfigFixtures.Full80);
-        ZabbixProxyConfig held = ZabbixProxyConfig.Empty.Merge(full.RootElement);
+        ZabbixProxyConfiguration held = ZabbixProxyConfiguration.Empty.Merge(full.RootElement);
 
-        ZabbixProxyConfig config = await uplink.GetConfigAsync(held, TestContext.Current.CancellationToken);
+        ZabbixProxyConfiguration config = await uplink.GetConfigurationAsync(held, TestContext.Current.CancellationToken);
 
         JsonElement request = Assert.Single(server.Sent);
         Assert.Equal("proxy config", request.GetProperty("request").GetString());
@@ -63,7 +64,7 @@ public sealed class ProxyUplinkTests
         var logger = new FakeLogger<ZabbixProxyUplink>();
         var uplink = new ZabbixProxyUplink(server.Exchange, "proxy-01", version: null, time: null, logger: logger, session: Session, telemetry: null);
 
-        ZabbixProxyRefusedException refused = await Assert.ThrowsAsync<ZabbixProxyRefusedException>(() => uplink.GetConfigAsync(ZabbixProxyConfig.Empty, TestContext.Current.CancellationToken));
+        ZabbixProxyRefusedException refused = await Assert.ThrowsAsync<ZabbixProxyRefusedException>(() => uplink.GetConfigurationAsync(ZabbixProxyConfiguration.Empty, TestContext.Current.CancellationToken));
 
         Assert.Equal("cannot collect configuration data", refused.Info);
         FakeLogRecord record = Assert.Single(logger.Collector.GetSnapshot(), record => record.Id.Id == 7002);
@@ -82,7 +83,7 @@ public sealed class ProxyUplinkTests
         var uplink = new ZabbixProxyUplink((_, cancellationToken) => new ValueTask<ReadOnlyMemory<byte>>(ZabbixHeader.ReadAsync(Stream.Null, cancellationToken)),
             "proxy-new", version: null, time: null, logger: logger, session: Session, telemetry: null);
 
-        ZabbixProxyRefusedException refused = await Assert.ThrowsAsync<ZabbixProxyRefusedException>(() => uplink.GetConfigAsync(ZabbixProxyConfig.Empty, TestContext.Current.CancellationToken));
+        ZabbixProxyRefusedException refused = await Assert.ThrowsAsync<ZabbixProxyRefusedException>(() => uplink.GetConfigurationAsync(ZabbixProxyConfiguration.Empty, TestContext.Current.CancellationToken));
 
         Assert.True(ZabbixHeader.IsNoReply(refused.InnerException!));
         Assert.Contains("does not know proxy 'proxy-new'", refused.Message, StringComparison.Ordinal);
@@ -93,9 +94,9 @@ public sealed class ProxyUplinkTests
     public async Task A_refusal_naming_the_server_s_version_is_answered_by_announcing_it_and_asking_again()
     {
         var server = new Scripted("""{"response":"failed","info":"proxy and server major versions do not match","version":"8.0.0rc1"}""", ProxyConfigFixtures.Full80);
-        var uplink = new ZabbixProxyUplink(server.Exchange, "proxy-01", new Version(7, 4, 0), Session, loggers: null, time: null);
+        var uplink = new ZabbixProxyUplink(server.Exchange, "proxy-01", new ZabbixProxyUplinkOptions { Version = new Version(7, 4, 0), Session = Session }, loggers: null, time: null, meters: null);
 
-        ZabbixProxyConfig config = await uplink.GetConfigAsync(ZabbixProxyConfig.Empty, TestContext.Current.CancellationToken);
+        ZabbixProxyConfiguration config = await uplink.GetConfigurationAsync(ZabbixProxyConfiguration.Empty, TestContext.Current.CancellationToken);
 
         Assert.Equal(["7.4.0", "8.0.0"], server.Sent.Select(request => request.GetProperty("version").GetString()));
         Assert.Equal(new Version(8, 0, 0), uplink.Version);
@@ -106,10 +107,10 @@ public sealed class ProxyUplinkTests
     public async Task History_is_pushed_with_the_ids_given_more_and_proxy_delay()
     {
         var server = new Scripted("""{"upload":"enabled","response":"success"}""", """{"upload":"disabled","response":"failed"}""");
-        var uplink = new ZabbixProxyUplink(server.Exchange, "proxy-01", version: null, Session, loggers: null, time: null);
+        var uplink = new ZabbixProxyUplink(server.Exchange, "proxy-01", new ZabbixProxyUplinkOptions { Session = Session }, loggers: null, time: null, meters: null);
 
-        ZabbixProxyResponse first = await uplink.UploadAsync(new ZabbixProxyDataPage(History: [new ZabbixProxyHistoryItem(41, 100, new ZabbixClock(1_700_000_000, 500), "0.5")]), ZabbixProxyBacklog.More, TimeSpan.FromSeconds(12), TestContext.Current.CancellationToken);
-        ZabbixProxyResponse second = await uplink.UploadAsync(new ZabbixProxyDataPage(History: [new ZabbixProxyHistoryItem(42, 101, new ZabbixClock(1_700_000_001, 0), "1")]), ZabbixProxyBacklog.None, TimeSpan.Zero, TestContext.Current.CancellationToken);
+        ZabbixProxyResponse first = await uplink.UploadAsync(new ZabbixProxyDataPage { History = [new ZabbixProxyHistoryItem(41, 100, new ZabbixClock(1_700_000_000, 500), "0.5")] }, ZabbixProxyBacklog.More, TimeSpan.FromSeconds(12), TestContext.Current.CancellationToken);
+        ZabbixProxyResponse second = await uplink.UploadAsync(new ZabbixProxyDataPage { History = [new ZabbixProxyHistoryItem(42, 101, new ZabbixClock(1_700_000_001, 0), "1")] }, ZabbixProxyBacklog.None, TimeSpan.Zero, TestContext.Current.CancellationToken);
 
         JsonElement page = server.Sent[0];
         Assert.Equal("proxy data", page.GetProperty("request").GetString());
@@ -130,7 +131,7 @@ public sealed class ProxyUplinkTests
         // The protocol's proxy_delay is the age of the oldest value left behind, in whole seconds.
         var server = new Scripted("""{"upload":"enabled","response":"success"}""");
         var uplink = new ZabbixProxyUplink(server.Exchange, "proxy-01");
-        ZabbixProxyDataPage page = new(History: [new ZabbixProxyHistoryItem(1, 100, new ZabbixClock(1_700_000_000, 0), "1")]);
+        ZabbixProxyDataPage page = new() { History = [new ZabbixProxyHistoryItem(1, 100, new ZabbixClock(1_700_000_000, 0), "1")] };
 
         await uplink.UploadAsync(page, ZabbixProxyBacklog.More, TimeSpan.FromMilliseconds(1_999), TestContext.Current.CancellationToken);
 
@@ -143,7 +144,7 @@ public sealed class ProxyUplinkTests
     public async Task A_probe_carries_no_history_data_key()
     {
         var server = new Scripted("""{"upload":"disabled","response":"success"}""");
-        var uplink = new ZabbixProxyUplink(server.Exchange, "proxy-01", version: null, Session, loggers: null, time: null);
+        var uplink = new ZabbixProxyUplink(server.Exchange, "proxy-01", new ZabbixProxyUplinkOptions { Session = Session }, loggers: null, time: null, meters: null);
 
         ZabbixProxyResponse probe = await uplink.ProbeAsync(TestContext.Current.CancellationToken);
 
@@ -155,12 +156,14 @@ public sealed class ProxyUplinkTests
     public async Task A_page_carries_discovery_autoregistration_availability_and_task_results_under_their_own_wire_keys()
     {
         var server = new Scripted("""{"upload":"enabled","response":"success"}""");
-        var uplink = new ZabbixProxyUplink(server.Exchange, "proxy-01", version: null, Session, loggers: null, time: null);
-        var page = new ZabbixProxyDataPage(
-            Discovery: [new ZabbixProxyDiscoveryItem(DateTimeOffset.FromUnixTimeSeconds(1_700_000_000), NetworkDiscoveryRuleId: 5, NetworkDiscoveryCheckId: 6, Ip: "10.0.0.1", Dns: null, Port: 22, Value: "ssh", Status: 0)],
-            Autoregistration: [new ZabbixProxyAutoregistrationItem(DateTimeOffset.FromUnixTimeSeconds(1_700_000_000), "new-host", Ip: "10.0.0.2", Dns: null, Port: 10050, HostMetadata: "linux", Flags: 0, TlsAccepted: 1)],
-            Availability: [new ZabbixProxyAvailabilityItem(InterfaceId: 7, Available: 1, Error: null)],
-            Tasks: [new ZabbixProxyTaskResult(Type: ZabbixProxyTaskType.RemoteCommandResult, Clock: DateTimeOffset.FromUnixTimeSeconds(1_700_000_000), Ttl: 0, Status: 0, Info: "done", ParentTaskId: 9)]);
+        var uplink = new ZabbixProxyUplink(server.Exchange, "proxy-01", new ZabbixProxyUplinkOptions { Session = Session }, loggers: null, time: null, meters: null);
+        var page = new ZabbixProxyDataPage
+        {
+            Discovery = [new ZabbixProxyDiscoveryItem(DateTimeOffset.FromUnixTimeSeconds(1_700_000_000), networkDiscoveryRuleId: 5, networkDiscoveryCheckId: 6, ip: "10.0.0.1", dns: null, port: 22, value: "ssh", status: 0)],
+            Autoregistration = [new ZabbixProxyAutoregistrationItem(DateTimeOffset.FromUnixTimeSeconds(1_700_000_000), "new-host", ip: IPAddress.Parse("10.0.0.2"), dns: null, port: 10050, hostMetadata: "linux", flags: 0, tlsAccepted: ZabbixTlsConnectMode.Unencrypted)],
+            Availability = [new ZabbixProxyAvailabilityItem(interfaceId: 7, available: ZabbixAvailability.True, error: null)],
+            Tasks = [new ZabbixProxyTaskResult(type: ZabbixProxyTaskType.RemoteCommandResult, clock: DateTimeOffset.FromUnixTimeSeconds(1_700_000_000), ttl: TimeSpan.Zero, status: 0, info: "done", parentTaskId: 9)],
+        };
 
         ZabbixProxyResponse response = await uplink.UploadAsync(page, ZabbixProxyBacklog.None, TimeSpan.Zero, TestContext.Current.CancellationToken);
 
@@ -183,7 +186,7 @@ public sealed class ProxyUplinkTests
     public void A_discovered_host_s_rows_are_its_services_then_the_dcheck_0_row_that_closes_it()
     {
         var clock = DateTimeOffset.FromUnixTimeSeconds(1_700_000_000);
-        var up = new ZabbixProxyDiscoveredHost(5, "10.0.0.1", clock, [new ZabbixProxyDiscoveredService(6, 22, IsUp: false), new ZabbixProxyDiscoveredService(7, 80, IsUp: true, "http")]);
+        var up = new ZabbixProxyDiscoveredHost(5, "10.0.0.1", clock, [new ZabbixProxyDiscoveredService(6, 22, isUp: false), new ZabbixProxyDiscoveredService(7, 80, isUp: true, "http")]);
         var down = new ZabbixProxyDiscoveredHost(5, "10.0.0.2", clock, []);
 
         IReadOnlyList<ZabbixProxyDiscoveryItem> rows = up.ToRows();
@@ -193,8 +196,8 @@ public sealed class ProxyUplinkTests
             rows);
         Assert.Equal([new ZabbixProxyDiscoveryItem(DateTimeOffset.FromUnixTimeSeconds(1_700_000_000), 5, 0, "10.0.0.2", "", 0, "", 1)], down.ToRows());
         Assert.Contains("\"dcheck\":0", JsonSerializer.Serialize(rows[^1], ZabbixProxyJson.Default.ZabbixProxyDiscoveryItem), StringComparison.Ordinal);
-        Assert.Equal("NetworkDiscoveryCheckId", Assert.Throws<ArgumentOutOfRangeException>(() => new ZabbixProxyDiscoveredService(0, 22, IsUp: true)).ParamName);
-        Assert.Equal("NetworkDiscoveryRuleId", Assert.Throws<ArgumentOutOfRangeException>(() => new ZabbixProxyDiscoveredHost(0, "10.0.0.1", clock, [])).ParamName);
+        Assert.Equal("networkDiscoveryCheckId", Assert.Throws<ArgumentOutOfRangeException>(() => new ZabbixProxyDiscoveredService(0, 22, isUp: true)).ParamName);
+        Assert.Equal("networkDiscoveryRuleId", Assert.Throws<ArgumentOutOfRangeException>(() => new ZabbixProxyDiscoveredHost(0, "10.0.0.1", clock, [])).ParamName);
         Assert.Throws<ArgumentException>(() => new ZabbixProxyDiscoveredHost(5, " ", clock, []));
     }
 
@@ -225,8 +228,8 @@ public sealed class ProxyUplinkTests
         var server = new Scripted("""{"response":"failed","info":"no"}""", """{"upload":"enabled","response":"success"}""");
         var uplink = new ZabbixProxyUplink(server.Exchange, proxy, null, null, null, Session, telemetry);
 
-        await Assert.ThrowsAsync<ZabbixProxyRefusedException>(() => uplink.GetConfigAsync(ZabbixProxyConfig.Empty, TestContext.Current.CancellationToken));
-        await uplink.UploadAsync(new ZabbixProxyDataPage(History: [new ZabbixProxyHistoryItem(1, 100, new ZabbixClock(0, 0), "1")]), ZabbixProxyBacklog.None, TimeSpan.Zero, TestContext.Current.CancellationToken);
+        await Assert.ThrowsAsync<ZabbixProxyRefusedException>(() => uplink.GetConfigurationAsync(ZabbixProxyConfiguration.Empty, TestContext.Current.CancellationToken));
+        await uplink.UploadAsync(new ZabbixProxyDataPage { History = [new ZabbixProxyHistoryItem(1, 100, new ZabbixClock(0, 0), "1")] }, ZabbixProxyBacklog.None, TimeSpan.Zero, TestContext.Current.CancellationToken);
 
         Activity[] seen = [.. spans];
         Assert.Equal([ZabbixProxyTelemetry.ConfigSpan, ZabbixProxyTelemetry.DataSpan], seen.Select(span => span.OperationName));

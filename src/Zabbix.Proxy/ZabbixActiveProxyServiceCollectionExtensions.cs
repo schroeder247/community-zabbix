@@ -42,8 +42,8 @@ public static class ZabbixActiveProxyServiceCollectionExtensions
     /// <code language="csharp">
     /// builder.Services.AddZabbixActiveProxy("proxy-01")
     ///     .WithServer("zbx-server-01")
-    ///     .AllowPeer(IPNetwork.Parse("10.0.0.0/8"))
-    ///     .AddHealthCheck();
+    ///     .AllowPeer(IPNetwork.Parse("10.0.0.0/8"));
+    /// builder.Services.AddHealthChecks().AddZabbixActiveProxy("proxy-01");
     /// </code>
     /// </example>
     public static IZabbixActiveProxyBuilder AddZabbixActiveProxy(this IServiceCollection services, string name)

@@ -22,7 +22,7 @@ Reads the values a watch collects, as they arrive.
 The Receive-ZbxWatch cmdlet writes each value the watch named in -Name collects, as a ZabbixValue with its host, key,
 value and clock, and keeps waiting for the next until the watch stops or the pipeline ends (Ctrl+C, or Select-Object
 -First). Each call is its own reader with a bounded buffer, so a slow reader loses the oldest values, which Get-ZbxWatch
-counts in Dropped. It sends nothing to the server itself; the watch does the reading.
+counts in DroppedCount. It sends nothing to the server itself; the watch does the reading.
 #>
 #region Read the next value of a watched item
 # The reader sees the values that arrive after it starts; Select-Object -First ends it after one.

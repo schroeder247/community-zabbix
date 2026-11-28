@@ -169,7 +169,7 @@ public sealed class AdversarialStreamTests
                 await TicksAsync(polls, tick);
             }
 
-            Assert.Equal(4, watcher.SucceededPolls);
+            Assert.Equal(4, watcher.SucceededPollCount);
             Assert.Equal(1, ((ZabbixWatcher)watcher).Readers);                               // held until disposed: the watcher cannot know it was abandoned
             Assert.Equal(90 - 4, watcher.DroppedCount);                                            // everything past its four is shed, counted
             await abandoned.DisposeAsync();

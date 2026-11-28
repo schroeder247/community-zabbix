@@ -47,7 +47,7 @@ public sealed class ZabbixProxyOptions : IValidatableObject
     public string? Version { get; set; }
 
     /// <summary>How often an active proxy pulls its configuration; Zabbix's <c>ProxyConfigFrequency</c>.</summary>
-    public TimeSpan ConfigInterval { get; set; } = TimeSpan.FromSeconds(10);
+    public TimeSpan ConfigurationInterval { get; set; } = TimeSpan.FromSeconds(10);
 
     /// <summary>How often an active proxy sends history when there is no <c>more</c>; Zabbix's <c>DataSenderFrequency</c>.</summary>
     public TimeSpan DataInterval { get; set; } = TimeSpan.FromSeconds(1);
@@ -77,7 +77,7 @@ public sealed class ZabbixProxyOptions : IValidatableObject
     public ZabbixListenerOptions Trapper { get; set; } = new();
 
     /// <summary>A store other than the in-memory default; code only.</summary>
-    internal Func<IServiceProvider, ZabbixStorePolicy<ZabbixValue>, ZabbixStoreServices, ZabbixStore<ZabbixValue>>? Storage { get; set; }
+    internal ZabbixStoreFactory? Storage { get; set; }
 
     /// <summary>The data providers asked for a page before each upload, in the order they were added; code only.</summary>
     internal List<ZabbixProxyDataCallback> Providers { get; } = [];
@@ -86,10 +86,10 @@ public sealed class ZabbixProxyOptions : IValidatableObject
     internal ZabbixProxyTaskCallback? TaskHandler { get; set; }
 
     /// <summary>What may veto a configuration the server pushes to a passive proxy; code only. Without it, every one is taken.</summary>
-    internal ZabbixPassiveProxyConfigCallback? ConfigHandler { get; set; }
+    internal ZabbixPassiveProxyConfigurationCallback? ConfigurationHandler { get; set; }
 
     /// <summary>What answers <c>zabbix.stats</c> on a passive proxy; code only. Without it, the reply's <c>data</c> is empty.</summary>
-    internal ZabbixProxyStatsCallback? StatsHandler { get; set; }
+    internal ZabbixProxyStatisticsCallback? StatisticsHandler { get; set; }
 
     /// <summary>DNS for the names in items' allowed hosts; code only (tests).</summary>
     internal ZabbixPeerResolverCallback? Resolve { get; set; }
@@ -124,7 +124,7 @@ public sealed class ZabbixProxyOptions : IValidatableObject
 
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
         => Hosting.ZabbixOptionsRanges.Failures(
-            Hosting.ZabbixOptionsRanges.Duration(ConfigInterval, nameof(ConfigInterval)),
+            Hosting.ZabbixOptionsRanges.Duration(ConfigurationInterval, nameof(ConfigurationInterval)),
             Hosting.ZabbixOptionsRanges.Duration(DataInterval, nameof(DataInterval)),
             Hosting.ZabbixOptionsRanges.Duration(OfflineBuffer, nameof(OfflineBuffer), longest: TimeSpan.FromHours(720)),
             Hosting.ZabbixOptionsRanges.Duration(DrainTimeout, nameof(DrainTimeout), zeroAllowed: true));

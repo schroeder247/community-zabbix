@@ -14,26 +14,88 @@ namespace Community.Zabbix.Proxy;
 /// row arrives. Most callers write a <see cref="ZabbixProxyDiscoveredHost"/>, which emits exactly these rows
 /// (<see cref="ZabbixProxyDiscovery.WriteAsync(System.Threading.Channels.ChannelWriter{ZabbixProxyDiscoveryItem}, ZabbixProxyDiscoveredHost, CancellationToken)"/>).
 /// </remarks>
-/// <param name="Clock">When the check ran.</param>
-/// <param name="NetworkDiscoveryRuleId">The discovery rule (wire tag <c>drule</c>).</param>
-/// <param name="NetworkDiscoveryCheckId">
-/// The check within the rule (wire tag <c>dcheck</c>); 0 for the row that closes a host and for a finalized rule's row, as
-/// upstream's proxy writes them. Always sent: every server refuses a whole <c>proxy data</c> message with a service row that
-/// lacks it ("cannot find pair with name "dcheck"", on 7.0, 7.4 and 8.0).
-/// </param>
-/// <param name="Ip">The address checked.</param>
-/// <param name="Dns">The name resolved, when the check does that.</param>
-/// <param name="Port">The port checked.</param>
-/// <param name="Value">What the check returned.</param>
-/// <param name="Status">0 up, 1 down (<c>DOBJECT_STATUS_UP</c>/<c>DOWN</c>); 2 is a finalized rule (<c>DOBJECT_STATUS_FINALIZED</c>, <see cref="Error"/> instead of <see cref="Value"/>).</param>
-/// <param name="Error">Why a finalized rule stopped, when it did.</param>
-public sealed record ZabbixProxyDiscoveryItem(
-    [property: JsonPropertyName("clock"), JsonConverter(typeof(ZabbixUnixTimeConverter))] DateTimeOffset Clock,
-    [property: JsonPropertyName("drule")] ulong NetworkDiscoveryRuleId,
-    [property: JsonPropertyName("dcheck")] ulong NetworkDiscoveryCheckId,
-    [property: JsonPropertyName("ip")] string Ip,
-    [property: JsonPropertyName("dns")] string? Dns,
-    [property: JsonPropertyName("port")] int Port,
-    [property: JsonPropertyName("value")] string? Value,
-    [property: JsonPropertyName("status")] int Status,
-    [property: JsonPropertyName("error")] string? Error = null);
+public sealed record ZabbixProxyDiscoveryItem
+{
+    /// <summary>Initializes a service's row, or the row that closes a host.</summary>
+    /// <param name="clock">When the check ran.</param>
+    /// <param name="networkDiscoveryRuleId">The discovery rule (wire tag <c>drule</c>).</param>
+    /// <param name="networkDiscoveryCheckId">
+    /// The check within the rule (wire tag <c>dcheck</c>); 0 for the row that closes a host, as upstream's proxy writes it.
+    /// Always sent: every server refuses a whole <c>proxy data</c> message with a service row that lacks it ("cannot find
+    /// pair with name "dcheck"", on 7.0, 7.4 and 8.0).
+    /// </param>
+    /// <param name="ip">The address checked.</param>
+    /// <param name="dns">The name resolved, when the check does that.</param>
+    /// <param name="port">The port checked.</param>
+    /// <param name="value">What the check returned.</param>
+    /// <param name="status">0 up, 1 down (<c>DOBJECT_STATUS_UP</c>/<c>DOWN</c>).</param>
+    public ZabbixProxyDiscoveryItem(DateTimeOffset clock, ulong networkDiscoveryRuleId, ulong networkDiscoveryCheckId, string ip, string? dns, int port, string? value, int status)
+        : this(clock, networkDiscoveryRuleId, networkDiscoveryCheckId, ip, dns, port, value, status, error: null)
+    {
+    }
+
+    /// <summary>Initializes a row with an error: a finalized rule's.</summary>
+    /// <param name="clock">When the check ran.</param>
+    /// <param name="networkDiscoveryRuleId">The discovery rule (wire tag <c>drule</c>).</param>
+    /// <param name="networkDiscoveryCheckId">
+    /// The check within the rule (wire tag <c>dcheck</c>); 0 for the row that closes a host and for a finalized rule's row, as
+    /// upstream's proxy writes them. Always sent: every server refuses a whole <c>proxy data</c> message with a service row that
+    /// lacks it ("cannot find pair with name "dcheck"", on 7.0, 7.4 and 8.0).
+    /// </param>
+    /// <param name="ip">The address checked.</param>
+    /// <param name="dns">The name resolved, when the check does that.</param>
+    /// <param name="port">The port checked.</param>
+    /// <param name="value">What the check returned.</param>
+    /// <param name="status">0 up, 1 down (<c>DOBJECT_STATUS_UP</c>/<c>DOWN</c>); 2 is a finalized rule (<c>DOBJECT_STATUS_FINALIZED</c>, <paramref name="error"/> instead of <paramref name="value"/>).</param>
+    /// <param name="error">Why a finalized rule stopped, when it did.</param>
+    [JsonConstructor]
+    public ZabbixProxyDiscoveryItem(DateTimeOffset clock, ulong networkDiscoveryRuleId, ulong networkDiscoveryCheckId, string ip, string? dns, int port, string? value, int status, string? error)
+    {
+        Clock = clock;
+        NetworkDiscoveryRuleId = networkDiscoveryRuleId;
+        NetworkDiscoveryCheckId = networkDiscoveryCheckId;
+        IP = ip;
+        Dns = dns;
+        Port = port;
+        Value = value;
+        Status = status;
+        Error = error;
+    }
+
+    /// <summary>Gets when the check ran.</summary>
+    [JsonPropertyName("clock")]
+    [JsonConverter(typeof(ZabbixUnixTimeConverter))]
+    public DateTimeOffset Clock { get; init; }
+
+    /// <summary>Gets the discovery rule (wire tag <c>drule</c>).</summary>
+    [JsonPropertyName("drule")]
+    public ulong NetworkDiscoveryRuleId { get; init; }
+
+    /// <summary>Gets the check within the rule (wire tag <c>dcheck</c>); 0 for the row that closes a host and for a finalized rule's row.</summary>
+    [JsonPropertyName("dcheck")]
+    public ulong NetworkDiscoveryCheckId { get; init; }
+
+    /// <summary>Gets the address checked.</summary>
+    [JsonPropertyName("ip")]
+    public string IP { get; init; }
+
+    /// <summary>Gets the name resolved, when the check does that.</summary>
+    [JsonPropertyName("dns")]
+    public string? Dns { get; init; }
+
+    /// <summary>Gets the port checked.</summary>
+    [JsonPropertyName("port")]
+    public int Port { get; init; }
+
+    /// <summary>Gets what the check returned.</summary>
+    [JsonPropertyName("value")]
+    public string? Value { get; init; }
+
+    /// <summary>Gets 0 up, 1 down; 2 for a finalized rule.</summary>
+    [JsonPropertyName("status")]
+    public int Status { get; init; }
+
+    /// <summary>Gets why a finalized rule stopped, when it did.</summary>
+    [JsonPropertyName("error")]
+    public string? Error { get; init; }
+}

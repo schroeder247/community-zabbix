@@ -34,41 +34,41 @@ namespace Community.Zabbix.Hosting;
 /// </remarks>
 public static class ZabbixSendLoop
 {
-    /// <summary>Runs until <paramref name="source"/> ends, or until <paramref name="cancellationToken"/> stops it and the drain is over, with the default options.</summary>
+    /// <summary>Runs until <paramref name="source"/> ends, or until <paramref name="cancellationToken"/> stops it and the drain is over, with the default context.</summary>
     /// <typeparam name="T">The record.</typeparam>
     /// <param name="source">The values.</param>
     /// <param name="deliver">The destination.</param>
     /// <param name="cancellationToken">Stops waiting for values; the drain follows.</param>
     /// <returns>How many values were delivered or rejected: every value that reached a final answer.</returns>
     public static Task<long> RunAsync<T>(IAsyncEnumerable<T> source, Func<IReadOnlyList<T>, CancellationToken, ValueTask<ZabbixSendOutcome>> deliver, CancellationToken cancellationToken = default)
-        => RunAsync(source, deliver, new ZabbixSendLoopOptions(), cancellationToken);
+        => RunAsync(source, deliver, new ZabbixSendLoopContext(), cancellationToken);
 
     /// <summary>Runs until <paramref name="source"/> ends, or until <paramref name="cancellationToken"/> stops it and the drain is over.</summary>
     /// <typeparam name="T">The record.</typeparam>
     /// <param name="source">The values.</param>
     /// <param name="deliver">The destination.</param>
-    /// <param name="options">Batching and retry, the clock, the logger and the progress the run reports to.</param>
+    /// <param name="context">Batching and retry, the clock, the logger and the progress the run reports to.</param>
     /// <param name="cancellationToken">Stops waiting for values; the drain follows.</param>
     /// <returns>How many values were delivered or rejected: every value that reached a final answer.</returns>
     /// <remarks>A source that faults ends the run with its exception, rethrown once everything it yielded before the fault has been delivered.</remarks>
-    public static Task<long> RunAsync<T>(IAsyncEnumerable<T> source, Func<IReadOnlyList<T>, CancellationToken, ValueTask<ZabbixSendOutcome>> deliver, ZabbixSendLoopOptions options, CancellationToken cancellationToken = default)
+    public static Task<long> RunAsync<T>(IAsyncEnumerable<T> source, Func<IReadOnlyList<T>, CancellationToken, ValueTask<ZabbixSendOutcome>> deliver, ZabbixSendLoopContext context, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(deliver);
-        ArgumentNullException.ThrowIfNull(options);
-        ZabbixSendOptions send = options.Send;
-        var run = new Run<T>(deliver, send, options.Time, options.Logger, options.Progress);
-        return RunAsync(new Batcher<T>(source, send.BatchSize, send.FlushInterval, options.Time, run), run, send.DrainTimeout, options.Time, cancellationToken, CancellationToken.None);
+        ArgumentNullException.ThrowIfNull(context);
+        ZabbixSendOptions send = context.Send;
+        var run = new Run<T>(deliver, send, context.Time, context.Logger, context.Progress);
+        return RunAsync(new Batcher<T>(source, send.BatchSize, send.FlushInterval, context.Time, run), run, send.DrainTimeout, context.Time, cancellationToken, CancellationToken.None);
     }
 
-    /// <summary>Runs over <paramref name="store"/>'s acknowledged face with the default options.</summary>
+    /// <summary>Runs over <paramref name="store"/>'s acknowledged face with the default context.</summary>
     /// <typeparam name="T">The record.</typeparam>
     /// <param name="store">The store.</param>
     /// <param name="deliver">The destination.</param>
     /// <param name="cancellationToken">Stops waiting for values; the drain follows.</param>
     /// <returns>How many values were delivered or rejected: every value that reached a final answer.</returns>
     public static Task<long> RunAsync<T>(ZabbixStore<T> store, Func<IReadOnlyList<T>, CancellationToken, ValueTask<ZabbixSendOutcome>> deliver, CancellationToken cancellationToken = default)
-        => RunAsync(store, deliver, new ZabbixSendLoopOptions(), cancellationToken, CancellationToken.None);
+        => RunAsync(store, deliver, new ZabbixSendLoopContext(), cancellationToken, CancellationToken.None);
 
     /// <summary>
     /// Runs over <paramref name="store"/>'s acknowledged face until the store is complete and empty, or until
@@ -79,22 +79,22 @@ public static class ZabbixSendLoop
     /// <typeparam name="T">The record.</typeparam>
     /// <param name="store">The store.</param>
     /// <param name="deliver">The destination.</param>
-    /// <param name="options">Batching and retry, the clock, the logger and the progress the run reports to.</param>
+    /// <param name="context">Batching and retry, the clock, the logger and the progress the run reports to.</param>
     /// <param name="cancellationToken">Stops waiting for values; the drain follows.</param>
     /// <returns>How many values were delivered or rejected: every value that reached a final answer.</returns>
     /// <remarks>A lease wait that faults (the store completed with an error, a backend that cannot load) ends the run with its exception, once what was leased before it has been delivered.</remarks>
-    public static Task<long> RunAsync<T>(ZabbixStore<T> store, Func<IReadOnlyList<T>, CancellationToken, ValueTask<ZabbixSendOutcome>> deliver, ZabbixSendLoopOptions options, CancellationToken cancellationToken = default)
-        => RunAsync(store, deliver, options, cancellationToken, CancellationToken.None);
+    public static Task<long> RunAsync<T>(ZabbixStore<T> store, Func<IReadOnlyList<T>, CancellationToken, ValueTask<ZabbixSendOutcome>> deliver, ZabbixSendLoopContext context, CancellationToken cancellationToken = default)
+        => RunAsync(store, deliver, context, cancellationToken, CancellationToken.None);
 
     /// <summary>The store form a host stops with: <paramref name="abandoning"/> closes the drain window at once (a disposal, or a host that gave up waiting).</summary>
-    internal static Task<long> RunAsync<T>(ZabbixStore<T> store, Func<IReadOnlyList<T>, CancellationToken, ValueTask<ZabbixSendOutcome>> deliver, ZabbixSendLoopOptions options, CancellationToken cancellationToken, CancellationToken abandoning)
+    internal static Task<long> RunAsync<T>(ZabbixStore<T> store, Func<IReadOnlyList<T>, CancellationToken, ValueTask<ZabbixSendOutcome>> deliver, ZabbixSendLoopContext context, CancellationToken cancellationToken, CancellationToken abandoning)
     {
         ArgumentNullException.ThrowIfNull(store);
         ArgumentNullException.ThrowIfNull(deliver);
-        ArgumentNullException.ThrowIfNull(options);
-        ZabbixSendOptions send = options.Send;
-        var run = new Run<T>(deliver, send, options.Time, options.Logger, options.Progress);
-        return RunAsync(new LeaseBatcher<T>(store, send.BatchSize, send.FlushInterval, options.Time, run), run, send.DrainTimeout, options.Time, cancellationToken, abandoning);
+        ArgumentNullException.ThrowIfNull(context);
+        ZabbixSendOptions send = context.Send;
+        var run = new Run<T>(deliver, send, context.Time, context.Logger, context.Progress);
+        return RunAsync(new LeaseBatcher<T>(store, send.BatchSize, send.FlushInterval, context.Time, run), run, send.DrainTimeout, context.Time, cancellationToken, abandoning);
     }
 
     private static async Task<long> RunAsync<T>(IBatches<T> batches, Run<T> run, TimeSpan window, TimeProvider time, CancellationToken cancellationToken, CancellationToken abandoning)

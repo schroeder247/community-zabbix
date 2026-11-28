@@ -9,8 +9,8 @@ using Microsoft.Extensions.DependencyInjection;
 namespace Community.Zabbix.Tests;
 
 /// <summary>
-/// The connection verbs are written once (ADR 0013, section 1): every builder of a component that speaks to a server is an
-/// <see cref="IZabbixConnectionBuilder"/> and takes them from <see cref="ZabbixConnectionBuilderExtensions"/>, so no such
+/// The connection verbs are written once (ADR 0013, section 1): every builder of a component that speaks to a server, or that
+/// a server connects to (a listener, a passive agent), is an <see cref="IZabbixConnectionBuilder"/> and takes them from <see cref="ZabbixConnectionBuilderExtensions"/>, so no such
 /// builder declares <c>WithPsk</c>, <c>WithCertificate</c>, <c>WithPeerCertificateIssuer</c>,
 /// <c>WithPeerCertificateSubject</c>, <c>WithTimeout</c> or <c>WithCompression</c> of its own: as a member, or as an
 /// extension of its own.
@@ -42,6 +42,8 @@ public sealed partial class DesignConformanceTests
             typeof(ZabbixActiveAgentBuilder), typeof(IZabbixActiveAgentBuilder),
             typeof(ZabbixActiveProxyBuilder), typeof(IZabbixActiveProxyBuilder),
             typeof(ZabbixPassiveProxyBuilder), typeof(IZabbixPassiveProxyBuilder),
+            typeof(Listening.ZabbixListenerBuilder), typeof(IZabbixListenerBuilder),
+            typeof(ZabbixPassiveAgentBuilder), typeof(IZabbixPassiveAgentBuilder),
         ];
 
         Assert.All(builders, builder => Assert.True(typeof(IZabbixConnectionBuilder).IsAssignableFrom(builder), $"{builder.Name} isn't an IZabbixConnectionBuilder"));

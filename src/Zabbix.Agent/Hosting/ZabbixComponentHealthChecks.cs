@@ -7,8 +7,9 @@ using Microsoft.Extensions.Options;
 namespace Community.Zabbix.Hosting;
 
 /// <summary>
-/// Puts an agent or a proxy on its container's health checks, under the <c>zabbix</c> tag and its role's, <c>agent</c> or
-/// <c>proxy</c>: the one registration the builders' <c>AddHealthCheck</c> verbs make.
+/// Puts an agent or a proxy on a container's health checks, under the caller's name and tags or the defaults: the
+/// <c>zabbix</c> tag and its role's, <c>agent</c> or <c>proxy</c>. The one registration every <c>IHealthChecksBuilder</c>
+/// extension of the agents and proxies makes; the check resolves its component by name when it runs.
 /// </summary>
 internal static class ZabbixComponentHealthChecks
 {
@@ -22,30 +23,43 @@ internal static class ZabbixComponentHealthChecks
     /// A check over a push or active agent's statuses, or an active proxy's: as healthy as its worst destination. The
     /// statuses are read when the check runs, so destinations built at start are seen.
     /// </summary>
-    /// <param name="services">The component's container.</param>
+    /// <param name="builder">The container's health checks.</param>
     /// <param name="name">The check's name.</param>
     /// <param name="statuses">Reads the component's statuses from the container.</param>
-    /// <param name="configure">Sets the thresholds.</param>
+    /// <param name="configure">Sets the thresholds; the defaults when <see langword="null"/>.</param>
+    /// <param name="failureStatus">What a failing check reports; <see cref="HealthStatus.Unhealthy"/> when <see langword="null"/>.</param>
+    /// <param name="tags">The check's tags; <c>zabbix</c> and <paramref name="role"/> when <see langword="null"/>.</param>
     /// <param name="role">The role's tag: <see cref="Agent"/> or <see cref="Proxy"/>.</param>
+    /// <returns>The health checks.</returns>
     /// <exception cref="OptionsValidationException">The thresholds don't validate.</exception>
-    public static void Add(IServiceCollection services, string name, Func<IServiceProvider, IReadOnlyList<ZabbixComponentStatus>> statuses, Action<ZabbixComponentHealthCheckOptions> configure,
-        string role = Agent)
+    public static IHealthChecksBuilder AddStatuses(IHealthChecksBuilder builder, string name, Func<IServiceProvider, IReadOnlyList<ZabbixComponentStatus>> statuses,
+        Action<ZabbixComponentHealthCheckOptions>? configure, HealthStatus? failureStatus, IEnumerable<string>? tags, string role)
     {
         var options = new ZabbixComponentHealthCheckOptions();
-        configure(options);
+        configure?.Invoke(options);
         List<string> failures = [.. new IValidateOptions<ZabbixComponentHealthCheckOptions>[] { new ZabbixComponentHealthCheckOptionsValidator(), new ZabbixComponentHealthCheckStaleAfterValidator() }
             .Select(validator => validator.Validate(name, options)).Where(result => result.Failed).SelectMany(result => result.Failures ?? [])];
         if (failures.Count > 0) throw new OptionsValidationException(name, typeof(ZabbixComponentHealthCheckOptions), failures);
-        Add(services, name, provider => new Destinations(() => statuses(provider), provider.GetService<TimeProvider>(), options, role), role);
+        return Add(builder, name, provider => new Destinations(() => statuses(provider), provider.GetService<TimeProvider>(), options, role), failureStatus, tags, role);
     }
 
-    /// <summary>A check of the caller's own, under the <c>zabbix</c> tag and its role's.</summary>
-    /// <param name="services">The component's container.</param>
+    /// <summary>A check of the caller's own, under the caller's name and tags or the defaults.</summary>
+    /// <param name="builder">The container's health checks.</param>
     /// <param name="name">The check's name.</param>
     /// <param name="check">Makes the check from the container.</param>
+    /// <param name="failureStatus">What a failing check reports; <see cref="HealthStatus.Unhealthy"/> when <see langword="null"/>.</param>
+    /// <param name="tags">The check's tags; <c>zabbix</c> and <paramref name="role"/> when <see langword="null"/>.</param>
     /// <param name="role">The role's tag: <see cref="Agent"/> or <see cref="Proxy"/>.</param>
-    public static void Add(IServiceCollection services, string name, Func<IServiceProvider, IHealthCheck> check, string role = Agent)
-        => services.AddHealthChecks().Add(new HealthCheckRegistration(name, check, failureStatus: null, tags: ["zabbix", role]));
+    /// <returns>The health checks.</returns>
+    public static IHealthChecksBuilder Add(IHealthChecksBuilder builder, string name, Func<IServiceProvider, IHealthCheck> check, HealthStatus? failureStatus, IEnumerable<string>? tags, string role)
+        => builder.Add(new HealthCheckRegistration(name, check, failureStatus, tags ?? ["zabbix", role]));
+
+    /// <summary>The check's name: the caller's, or the default made of the component's kind and name.</summary>
+    /// <param name="name">The caller's name for the check, if any.</param>
+    /// <param name="kind">The component's kind, as the default spells it: <c>active-agent</c>.</param>
+    /// <param name="component">The component's name, the key it's registered under.</param>
+    /// <returns>The check's name.</returns>
+    public static string NameOf(string? name, string kind, string component) => name ?? $"zabbix-{kind}-{component}";
 
     private sealed class Destinations(Func<IReadOnlyList<ZabbixComponentStatus>> statuses, TimeProvider? time, ZabbixComponentHealthCheckOptions options, string role) : IHealthCheck
     {

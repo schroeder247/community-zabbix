@@ -41,8 +41,8 @@ public static class ZabbixPassiveAgentServiceCollectionExtensions
     /// <code language="csharp">
     /// builder.Services.AddZabbixPassiveAgent("web-01")
     ///     .AllowPeer(IPNetwork.Parse("10.0.0.0/24"))
-    ///     .AddItem(pending, (IOrderQueue queue) =&gt; queue.Count)
-    ///     .AddHealthCheck();
+    ///     .AddItem(pending, (IOrderQueue queue) =&gt; queue.Count);
+    /// builder.Services.AddHealthChecks().AddZabbixPassiveAgent("web-01");
     /// </code>
     /// </example>
     public static IZabbixPassiveAgentBuilder AddZabbixPassiveAgent(this IServiceCollection services, string name)

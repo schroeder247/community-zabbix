@@ -17,7 +17,7 @@ using Community.Zabbix;
 
 await using ZabbixActiveAgent agent = ZabbixActiveAgent.CreateBuilder("web-01")
     .AddServer("zbx-server-01")
-    .AddPlugins(new ZabbixPluginOptions { Path = "/opt/zabbix-dotnet/plugins", Load = { "Queues" } })
+    .AddPlugins(new ZabbixPluginOptions { Path = "/opt/zabbix-dotnet/plugins", Assemblies = { "Queues" } })
     .Build();
 await agent.StartAsync();
 ```
@@ -70,17 +70,18 @@ assembly `<Name>.dll` among it.
 
 | `ZabbixPluginOptions` | Default | Meaning |
 | --- | --- | --- |
-| `Path` | None | The folder the plugins are in. Required when `Load` names a plugin. |
-| `Load` | Empty | The plugins to load, by name, in order. A file in the folder that nothing lists is never opened. |
-| `Settings` | None | Where each plugin's settings are: the section named after the plugin is what its entry receives. Without it, each plugin gets an empty section. |
+| `Path` | None | The folder the plugins are in. Required when `Assemblies` names a plugin. |
+| `Assemblies` | Empty | The plugins to load, each by its assembly's name, in order. A file in the folder that nothing lists is never opened. |
 
-`AddPlugins` also takes a configuration section. A running agent loads plugins through its `Items`:
-`agent.Items.AddPlugins(options)`, which returns `Items`.
+A configuration binder fills the options from a section's `Path` and `Assemblies`. Each plugin's settings go to `AddPlugins` beside
+them: `AddPlugins(options, settings)` gives each plugin the subsection of `settings` named after it, and `AddPlugins(options)` gives
+each an empty one. `AddPlugins(section)` reads the list and the settings from one section. A running agent loads plugins through
+its `Items`: `agent.Items.Register(items => items.AddPlugins(section))`, which returns `Items`.
 
 ## In an application with a host
 
-A section of the configuration holds the list and the settings. `Load` is an array or a comma-separated list, and each plugin's
-settings are the subsection named after it:
+A section of the configuration holds the list and the settings. `Assemblies` is an array or a comma-separated list, and each
+plugin's settings are the subsection named after it:
 
 ```json
 {
@@ -90,7 +91,7 @@ settings are the subsection named after it:
         "ServerActive": "zbx-server-01",
         "Plugins": {
           "Path": "/opt/zabbix-dotnet/plugins",
-          "Load": [ "Queues" ],
+          "Assemblies": [ "Queues" ],
           "Queues": { "ConnectionString": "Server=mq-01" }
         }
       }
@@ -111,12 +112,12 @@ the `Plugins` section.
 
 ## Handle a plugin that won't load
 
-`AddPlugins` loads the plugins when you call it, on a builder or on `Items`. It throws `InvalidOperationException`, saying why, so
+`AddPlugins` loads the plugins when you call it, on a builder or in `Items.Register`. It throws `InvalidOperationException`, saying why, so
 the agent doesn't start, when:
 
 - A listed plugin is missing, doesn't load, or names no entry.
 - A plugin was built against a later major version of `Community.Zabbix.Abstractions`.
-- `Load` names plugins and `Path` isn't set, or `Load` lists a plugin twice or holds a name that isn't a folder name.
+- `Assemblies` names plugins and `Path` isn't set, or `Assemblies` lists a plugin twice or holds a name that isn't a folder name.
 - A plugin's entry can't be created, or its `Register` fails.
 - On Linux or macOS, other accounts can write to a plugin's files, or to a folder above it whose sticky bit doesn't stop them
   replacing the plugin.

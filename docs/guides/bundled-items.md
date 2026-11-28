@@ -52,7 +52,7 @@ key, or a plugin's key of the same name answers instead. See [The rules every ke
 | To | C# | Configuration | PowerShell |
 | --- | --- | --- | --- |
 | Restrict the keys | `agent.Options.KeyRules.Add("DenyKey=vfs.file.contents[*]")` | `"KeyRules": [ "AllowKey=agent.*", "DenyKey=*" ]` | `-KeyRule 'AllowKey=agent.*', 'DenyKey=*'` |
-| Leave the bundled keys out | `agent.Options.BundledItems = false` | `"BundledItems": false` | `-NoBundledItems` |
+| Leave the bundled keys out | `agent.Options.IncludeBundledItems = false` | `"IncludeBundledItems": false` | `-NoBundledItems` |
 
 `KeyRules` are Zabbix's `AllowKey` and `DenyKey` lines. They're tried in order, and the first that matches decides. A key no rule
 matches is allowed. A pattern is one item key in which `*` matches any characters:
@@ -238,5 +238,5 @@ These Zabbix keys are answered as "This agent does not answer the key." unless a
 
 - [Items](items.md): handlers, providers, and the rules an agent's table follows.
 - [Plugins](plugins.md): item keys loaded from a folder.
-- [Configuration](configuration.md): `KeyRules` and `BundledItems` in a document.
+- [Configuration](configuration.md): `KeyRules` and `IncludeBundledItems` in a document.
 - [ADR 0009](../adr/0009-bundled-items.md): the decision, and how each key is measured.

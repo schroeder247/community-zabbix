@@ -2,8 +2,6 @@
 // License, v. 2.0. Copyright (c) 2026 schroeder247. SPDX-License-Identifier: MPL-2.0
 using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
-using Community.Zabbix.Hosting;
-using Community.Zabbix.Listening;
 using Community.Zabbix.Proxy;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -25,60 +23,41 @@ public static class ZabbixPassiveProxyBuilderExtensions
     {
         /// <summary>
         /// Shows each configuration the server pushes to <paramref name="handler"/> before it replaces the one held, which it
-        /// may refuse: <see cref="ZabbixProxyConfigVerdict.Refuse"/> keeps the one held, and the server reads the reason in
-        /// the proxy's <c>failed</c> answer; <see cref="ZabbixProxyConfigVerdict.Accepted"/> takes it. Without it, every
-        /// configuration is taken. A later <c>OnConfig</c> replaces it.
+        /// may refuse: <see cref="ZabbixProxyConfigurationVerdict.Refuse"/> keeps the one held, and the server reads the reason in
+        /// the proxy's <c>failed</c> answer; <see cref="ZabbixProxyConfigurationVerdict.Accepted"/> takes it. Without it, every
+        /// configuration is taken. A later <c>OnConfiguration</c> replaces it.
         /// </summary>
         /// <param name="handler">Takes the configuration pushed and the one held, and answers whether to take it.</param>
         /// <returns>The builder.</returns>
         /// <exception cref="ArgumentNullException"><paramref name="handler"/> is <see langword="null"/>.</exception>
         /// <example>
         /// <code language="csharp">
-        /// builder.OnConfig((incoming, held, cancellationToken) => ValueTask.FromResult(incoming.Hosts.Count > 10_000
-        ///     ? ZabbixProxyConfigVerdict.Refuse("This proxy takes at most 10,000 hosts.")
-        ///     : ZabbixProxyConfigVerdict.Accepted));
+        /// builder.OnConfiguration((incoming, held, cancellationToken) => ValueTask.FromResult(incoming.Hosts.Count > 10_000
+        ///     ? ZabbixProxyConfigurationVerdict.Refuse("This proxy takes at most 10,000 hosts.")
+        ///     : ZabbixProxyConfigurationVerdict.Accepted));
         /// </code>
         /// </example>
-        public TBuilder OnConfig(Func<ZabbixProxyConfig, ZabbixProxyConfig, CancellationToken, ValueTask<ZabbixProxyConfigVerdict>> handler)
+        public TBuilder OnConfiguration(Func<ZabbixProxyConfiguration, ZabbixProxyConfiguration, CancellationToken, ValueTask<ZabbixProxyConfigurationVerdict>> handler)
         {
             ArgumentNullException.ThrowIfNull(builder);
             ArgumentNullException.ThrowIfNull(handler);
-            builder.Services.Configure<ZabbixProxyOptions>(builder.Name, options => options.ConfigHandler = handler);
+            builder.Services.Configure<ZabbixProxyOptions>(builder.Name, options => options.ConfigurationHandler = handler);
             return builder;
         }
 
         /// <summary>
         /// Answers the <c>zabbix.stats</c> requests the proxy receives with what <paramref name="handler"/> returns, as the
         /// reply's <c>data</c>. Without it, or when it answers <see langword="null"/> or throws, the reply is <c>success</c> with
-        /// an empty <c>data</c>, and a failure is logged. A later <c>OnStats</c> replaces it.
+        /// an empty <c>data</c>, and a failure is logged. A later <c>OnStatistics</c> replaces it.
         /// </summary>
-        /// <param name="handler">Takes the request's JSON and answers the reply's <c>data</c>.</param>
+        /// <param name="handler">Takes the request, the internal statistics or the queue's, and answers the reply's <c>data</c>.</param>
         /// <returns>The builder.</returns>
         /// <exception cref="ArgumentNullException"><paramref name="handler"/> is <see langword="null"/>.</exception>
-        public TBuilder OnStats(Func<ReadOnlyMemory<byte>, CancellationToken, ValueTask<IReadOnlyDictionary<string, JsonElement>?>> handler)
+        public TBuilder OnStatistics(Func<ZabbixProxyStatisticsRequest, CancellationToken, ValueTask<IReadOnlyDictionary<string, JsonElement>?>> handler)
         {
             ArgumentNullException.ThrowIfNull(builder);
             ArgumentNullException.ThrowIfNull(handler);
-            builder.Services.Configure<ZabbixProxyOptions>(builder.Name, options => options.StatsHandler = handler);
-            return builder;
-        }
-
-        /// <summary>
-        /// Adds the proxy's health check to the container's health checks, as <c>zabbix-passive-proxy-{name}</c> with the
-        /// <c>zabbix</c> and <c>proxy</c> tags: healthy while it listens, degraded before it starts, and unhealthy when it
-        /// stopped listening. A web host maps them with <c>MapHealthChecks</c>, and a worker publishes them through an
-        /// <c>IHealthCheckPublisher</c>.
-        /// </summary>
-        /// <returns>The builder.</returns>
-        public TBuilder AddHealthCheck()
-        {
-            ArgumentNullException.ThrowIfNull(builder);
-            string name = builder.Name;
-            ZabbixComponentHealthChecks.Add(builder.Services, "zabbix-passive-proxy-" + name, provider =>
-            {
-                ZabbixPassiveProxy proxy = provider.GetRequiredKeyedService<ZabbixPassiveProxy>(name);
-                return new ZabbixListenerHealthCheck(proxy.Name, "proxy", () => proxy.Listener);
-            }, ZabbixComponentHealthChecks.Proxy);
+            builder.Services.Configure<ZabbixProxyOptions>(builder.Name, options => options.StatisticsHandler = handler);
             return builder;
         }
     }

@@ -66,7 +66,7 @@ Community.Zabbix.PowerShell.Commands.ReadZbxConnectorStreamCommand.Path.get -> s
 Community.Zabbix.PowerShell.Commands.ReadZbxConnectorStreamCommand.Path.set -> void
 Community.Zabbix.PowerShell.Commands.ReadZbxConnectorStreamCommand.ReadZbxConnectorStreamCommand() -> void
 Community.Zabbix.PowerShell.Commands.ReceiveZbxProxyConfigCommand
-Community.Zabbix.PowerShell.Commands.ReceiveZbxProxyConfigCommand.Held.get -> Community.Zabbix.Proxy.ZabbixProxyConfig?
+Community.Zabbix.PowerShell.Commands.ReceiveZbxProxyConfigCommand.Held.get -> Community.Zabbix.Proxy.ZabbixProxyConfiguration?
 Community.Zabbix.PowerShell.Commands.ReceiveZbxProxyConfigCommand.Held.set -> void
 Community.Zabbix.PowerShell.Commands.ReceiveZbxProxyConfigCommand.ProxyName.get -> string!
 Community.Zabbix.PowerShell.Commands.ReceiveZbxProxyConfigCommand.ProxyName.set -> void
@@ -182,7 +182,7 @@ Community.Zabbix.PowerShell.Commands.StopZbxActiveProxyCommand.StopZbxActiveProx
 Community.Zabbix.PowerShell.Commands.StopZbxPassiveProxyCommand
 Community.Zabbix.PowerShell.Commands.StopZbxPassiveProxyCommand.StopZbxPassiveProxyCommand() -> void
 Community.Zabbix.PowerShell.Commands.ZabbixActiveProxySession
-Community.Zabbix.PowerShell.Commands.ZabbixActiveProxySession.ConfigRevision.get -> long
+Community.Zabbix.PowerShell.Commands.ZabbixActiveProxySession.ConfigurationRevision.get -> long
 Community.Zabbix.PowerShell.Commands.ZabbixActiveProxySession.DisposeAsync() -> System.Threading.Tasks.ValueTask
 Community.Zabbix.PowerShell.Commands.ZabbixActiveProxySession.Fault.get -> System.Exception?
 Community.Zabbix.PowerShell.Commands.ZabbixActiveProxySession.LastPulledAt.get -> System.DateTimeOffset?
@@ -193,7 +193,7 @@ Community.Zabbix.PowerShell.Commands.ZabbixActiveProxySession.Session.get -> str
 Community.Zabbix.PowerShell.Commands.ZabbixActiveProxySession.Started.get -> System.DateTimeOffset
 Community.Zabbix.PowerShell.Commands.ZabbixActiveProxySession.Version.get -> System.Version!
 Community.Zabbix.PowerShell.Commands.ZabbixPassiveProxySession
-Community.Zabbix.PowerShell.Commands.ZabbixPassiveProxySession.Config.get -> Community.Zabbix.Proxy.ZabbixProxyConfig!
+Community.Zabbix.PowerShell.Commands.ZabbixPassiveProxySession.Config.get -> Community.Zabbix.Proxy.ZabbixProxyConfiguration!
 Community.Zabbix.PowerShell.Commands.ZabbixPassiveProxySession.DisposeAsync() -> System.Threading.Tasks.ValueTask
 Community.Zabbix.PowerShell.Commands.ZabbixPassiveProxySession.Listener.get -> Community.Zabbix.Listening.ZabbixListener?
 Community.Zabbix.PowerShell.Commands.ZabbixPassiveProxySession.Name.get -> string!

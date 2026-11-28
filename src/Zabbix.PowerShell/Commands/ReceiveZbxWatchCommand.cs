@@ -6,7 +6,7 @@ namespace Community.Zabbix.PowerShell.Commands;
 
 /// <summary>
 /// <para type="synopsis">Reads the values a watch collects, as they arrive, until stopped.</para>
-/// <para type="description">Each call is its own reader on the watch's own bounded buffer; a slow reader loses values to it, counted in <c>Get-ZbxWatch</c>'s <c>Dropped</c>.</para>
+/// <para type="description">Each call is its own reader on the watch's own bounded buffer; a slow reader loses values to it, counted in <c>Get-ZbxWatch</c>'s <c>DroppedCount</c>.</para>
 /// </summary>
 [Cmdlet(VerbsCommunications.Receive, "ZbxWatch")]
 [OutputType(typeof(ZabbixValue))]

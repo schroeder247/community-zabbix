@@ -12,14 +12,14 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// <para type="description">
 /// The scriptblock runs on the session's own dedicated
 /// runspace (as <c>Register-ZbxAgentHandler</c> scriptblocks do), with the incoming and currently-held configuration
-/// (<c>ZabbixProxyConfig</c>) as its two arguments. Returning nothing (or <c>$null</c>) accepts
+/// (<c>ZabbixProxyConfiguration</c>) as its two arguments. Returning nothing (or <c>$null</c>) accepts
 /// the configuration; returning a non-empty string, or throwing, vetoes it — the string (or the exception's message)
 /// becomes the <c>"failed"</c> reply's <c>info</c>, and the proxy keeps the configuration it already held.
 /// </para>
 /// </summary>
 /// <remarks>
 /// The runspace is <see cref="ZabbixScriptRunspace"/>, the same bridge <c>Register-ZbxAgentHandler</c> uses; the
-/// configurations are <see cref="ZabbixProxyConfig"/>.
+/// configurations are <see cref="ZabbixProxyConfiguration"/>.
 /// </remarks>
 [Cmdlet(VerbsLifecycle.Register, "ZbxPassiveProxyConfigHandler")]
 [OutputType(typeof(ZabbixPassiveProxySession))]

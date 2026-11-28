@@ -20,7 +20,7 @@ settings alone. Only the connector endpoint runs in a web application.
 ```csharp
 await using ZabbixPushAgent relay = ZabbixPushAgent.CreateBuilder("relay")
     .AddServer("zbx-server-01")
-    .AddTrapper(10051, o => o.AllowedPeers.Add("10.0.0.0/8"))     // required: an empty list is refused
+    .WithTrapper(10051, o => o.AllowedPeers.Add("10.0.0.0/8"))     // required: an empty list is refused
     .Build();
 await relay.StartAsync();
 ```
@@ -30,7 +30,7 @@ Values sent to port 10051 by anyone in `10.0.0.0/8` go into the agent's store an
 
 - It starts after the agent and stops before it, and goes with the agent.
 - What it reported as processed reaches the store before the agent drains, unless the drain window closes first (event 3008).
-- A later `AddTrapper` for the same agent sets up the same trapper, and the last call wins.
+- A later `WithTrapper` for the same agent sets up the same trapper, and the last call wins.
 
 Point `zabbix_sender` at a relay, and active agents at a [proxy](proxies.md). A trapper reads rows by host and key, which is how
 `zabbix_sender` names them. An active agent of 4.4 or later names its items by id, which only a proxy can resolve, because a proxy
@@ -41,7 +41,7 @@ holds the server's configuration. Its rows count as failed at a relay.
 Every listener fails closed: it needs a list of who may connect.
 
 ```csharp
-builder.AddTrapper(10051, o =>
+builder.WithTrapper(10051, o =>
 {
     o.AllowedPeers.Add("10.0.0.0/8");                     // a CIDR block
     o.AllowedPeers.Add("192.0.2.10, zbx-01.example");     // an address and a DNS name, comma-separated
@@ -73,7 +73,7 @@ logged the same way, with the reason `timeout`.
 ## Accept encrypted connections
 
 ```csharp
-builder.AddTrapper(10051, o =>
+builder.WithTrapper(10051, o =>
 {
     o.AllowedPeers.Add("10.0.0.0/8");
     o.TlsAccept = ZabbixTlsAcceptModes.Psk;                                  // unencrypted connections are refused
@@ -92,7 +92,7 @@ See [TLS and PSK](tls-and-psk.md), and [Security](../../SECURITY.md) for what th
 ## Set a listener's options
 
 A listener reads `ZabbixListenerOptions` once, at start. A configuration reload doesn't rebind a port or change a running listener's
-peers. `AddTrapper` takes these options on a push agent and on a proxy alike.
+peers. `WithTrapper` takes these options on a push agent and on a proxy alike.
 
 | Option | Default | Meaning |
 | --- | --- | --- |
@@ -147,8 +147,9 @@ app.MapZabbixConnector("/zabbix/connector", records.Writer, connector);
 await app.RunAsync();
 ```
 
-Read `records.Reader`. Each record is a `ZabbixConnectorValue` (an item value: `ItemId`, `Host`, `Value`, `Clock`) or a
-`ZabbixConnectorEvent` (an event: `EventId`, `Name`, `Severity`, `Hosts`, `Tags`).
+Read `records.Reader`. Each record is a `ZabbixConnectorValue` (an item value: `ItemId`, `Host`, `Type`, `Value`, `Clock`) or a
+`ZabbixConnectorEvent` (an event: `EventId`, `Name`, `Severity`, `Hosts`, `Tags`). A value's `Value` is its text, as the API's
+`history.get` answers it, and a log value's `Timestamp` is a `DateTimeOffset`.
 
 The endpoint fails closed: mapping it with no `BearerToken`, no `AllowedPeers`, and no explicit `AllowAnonymous = true` throws
 `ArgumentException`. The peer is the connection's remote address, so behind a reverse proxy, configure forwarded headers.
@@ -185,23 +186,25 @@ await using ZabbixListener listener = ZabbixListener.CreateBuilder()
     .AllowPeer(IPAddress.Loopback)
     .OnRequest(new ZabbixTrapper(values.Writer).Handler)
     .Build();
-await listener.StartingAsync(cancellationToken);                     // binds the port
-await listener.StartAsync(cancellationToken);                        // starts accepting
+await listener.StartAsync(cancellationToken);                        // binds the port and starts accepting
 Console.WriteLine(listener.LocalEndPoint);
 ```
 
 - `UseSocketTransport` binds Kestrel's socket transport: on a port of every interface, or on an `IPEndPoint`. You don't build the
   transport yourself.
-- `AllowPeer` and `AllowPsk` are the verbs a passive agent and a proxy have. `WithCertificate` gives the listener its certificate,
-  `Configure` sets any other option, and `UseLogging`, `UseTimeProvider`, and `UseMeterFactory` set its logging, clock, and meters.
+- `AllowPeer` and `AllowPsk` are the verbs a passive agent and a proxy have. The connection verbs every component has set how a
+  connection is protected and timed: `WithPsk` and `WithCertificate` give the listener the key or the certificate it presents,
+  and `WithTimeout` and `WithCompression` set its deadline and its replies' compression. `Configure` and `Bind` set any other
+  option, and `UseLogging`, `UseTimeProvider`, and `UseMeterFactory` set its logging, clock, and meters.
 - The builder holds a container of its own, `Services`, as a proxy's and an agent's builders do: the verbs write the listener's
   options there, and the listener that `Build()` returns owns that container and disposes it.
 - `OnRequest` takes a `ZabbixRequestCallback`, one frame in and one out, or a `ZabbixConversationCallback`, for a protocol of
   several frames. A later call replaces it.
 - `Build()` checks the options with the rules the listener checks at start, and throws `InvalidOperationException` saying what to
   set. It runs once.
-- You must call `StartingAsync` before `StartAsync`. After it, `LocalEndPoint` names the bound address, so a listener on port `0`
-  reports the port it got.
+- `StartAsync` binds the port and starts accepting. After it, `LocalEndPoint` names the bound address, so a listener on port `0`
+  reports the port it got. `StopAsync` stops accepting, waits for the connections in flight until its token is cancelled, and
+  releases the port.
 - To bring a transport of your own, such as an in-memory one in a test, construct the listener with it:
   `new ZabbixListener(options, handler, transport)`.
 
@@ -210,10 +213,10 @@ Console.WriteLine(listener.LocalEndPoint);
 | `ZabbixListener` | Serves one framed request per connection through a `ZabbixRequestCallback`, which receives a `ZabbixRequest` (`Payload`, `Peer`) and returns the reply's payload. A handler that throws is answered `failed` (event 6005). `CreateBuilder` builds one on Kestrel's socket transport, and its constructors take an `IConnectionListenerFactory` of your own. |
 | `ZabbixConversationCallback` | Takes the connection whole, for a protocol of several frames. `ZabbixConversationContext.Reply(handler)` is the one-frame case. |
 | `ZabbixTrapper` | `Handler` writes each value into a `ChannelWriter<ZabbixValue>`. Give it a channel in `BoundedChannelFullMode.Wait` mode: a channel that drops reports a dropped value as kept. |
-| `ZabbixTrapperSource` | Pairs the trapper with its listener as a hosted service: a push agent's `AddTrapper`. Read its values once, from `ReadAllAsync`. |
+| `ZabbixTrapperSource` | Pairs the trapper with its listener: a push agent's `WithTrapper`. `StartAsync` and `StopAsync` run it on its own, and its stop completes what `ReadAllAsync` reads. Read its values once. |
 | `ZabbixPassiveCheckResponder` | `Handler` answers keys from a `ZabbixItemDictionary` table. `ZabbixPassiveAgent` pairs it with its listener. |
-| `ZabbixProxyUplink` | The active proxy's side of the server conversation, over any `ZabbixExchangeCallback` ([the link](wire-client.md#the-link-beneath-the-client)). `GetConfigAsync(held)` pulls `proxy config` and merges it into the configuration held, `UploadAsync(page, backlog, proxyDelay)` sends a `proxy data` page, with `ZabbixProxyBacklog.More` when more waits behind it and the age of the oldest value left behind as a `TimeSpan`, and `ProbeAsync` asks a server that disabled uploads whether it has enabled them. |
-| `ZabbixProxyAdmission` | `BuildAsync(config, protocol)` builds the admission rule for a configuration, and `Refusal` says why a value is refused. |
+| `ZabbixProxyUplink` | The active proxy's side of the server conversation, over any `ZabbixExchangeCallback` ([the link](wire-client.md#the-link-beneath-the-client)). `GetConfigurationAsync(held)` pulls `proxy config` and merges it into the configuration held, `UploadAsync(page, backlog, proxyDelay)` sends a `proxy data` page, with `ZabbixProxyBacklog.More` when more waits behind it and the age of the oldest value left behind as a `TimeSpan`, and `ProbeAsync` asks a server that disabled uploads whether it has enabled them. |
+| `ZabbixProxyAdmission` | `CreateAsync(configuration, protocol)` creates the admission rule for a configuration, `GetRefusalReason` says why a value is refused, and `CreateWriter` writes what one request admits to a store. |
 | `ZabbixProxyDataProviders` | Asks providers for pages and merges them. |
 | `ZabbixListenerOptions.ParseAllowedPeers()` | Reads `AllowedPeers` as the listeners read it, so you can check a list before you use it. Each entry is a `ZabbixPeer`: its `Network` is an address or a block as an `IPNetwork`, and its `HostName` a name the listener resolves at each connection. |
 
@@ -222,18 +225,33 @@ Console.WriteLine(listener.LocalEndPoint);
 ```csharp
 builder.Services.AddZabbixPushAgent("relay")
     .AddServer("zbx-server-01")
-    .AddTrapper(10051, o => o.AllowedPeers.Add("10.0.0.0/8"));
+    .WithTrapper(10051, o => o.AllowedPeers.Add("10.0.0.0/8"));
 ```
 
 - The registration creates the same classes, and the host runs them: the trapper is a hosted service, registered after the agent,
   so it starts after it and stops before it. See [Agents](zabbix-agents.md#in-an-application-with-a-host).
-- A later `AddTrapper` for the same agent configures the same trapper, and the last call wins.
-- A proxy's `AddTrapper` takes the same `ZabbixListenerOptions`, and sets up the proxy's own trapper.
+- An agent has one trapper. A later `WithTrapper` for the same agent sets it again, its port and settings applied after the
+  earlier call's.
+- A proxy's `WithTrapper` takes the same `ZabbixListenerOptions`, or a configuration section, and sets the proxy's own trapper.
 - Every registration calls `AddZabbixSocketTransport`, which registers the transport under its own service key,
   `ZabbixListener.TransportKey`. To replace it, register another `IConnectionListenerFactory` under that key. A class you construct
   builds the transport itself.
-- A listener of your own has no registration: in a host, a passive agent, a proxy, or a push agent's trapper is the listener the
-  host runs.
+- `AddZabbixListener(name)` registers a listener of your own under a name, with the verbs `CreateBuilder` has, and the host binds
+  it at start and closes it at stop. The container owns it: `GetRequiredKeyedService<ZabbixListener>(name)` shares it.
+
+```csharp
+using System.Net;
+using System.Threading.Channels;
+using Community.Zabbix.Listening;
+
+Channel<ZabbixValue> intake = Channel.CreateBounded<ZabbixValue>(
+    new BoundedChannelOptions(10_000) { FullMode = BoundedChannelFullMode.Wait });
+
+builder.Services.AddZabbixListener("intake")
+    .UseSocketTransport(10052)
+    .AllowPeer(IPNetwork.Parse("10.0.0.0/8"))
+    .OnRequest(new ZabbixTrapper(intake.Writer).Handler);
+```
 
 From a configuration file, `AddZabbixProxies` registers every `Zabbix:PushAgents:{name}:Trapper` subsection, whose port is 10051 unless
 it names another, and every `Zabbix:PassiveAgents:{name}` and `Zabbix:Proxies:{name}` row. See [Configuration](configuration.md).

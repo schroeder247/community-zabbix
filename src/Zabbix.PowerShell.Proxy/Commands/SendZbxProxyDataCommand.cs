@@ -72,8 +72,8 @@ public sealed class SendZbxProxyDataCommand : ZabbixWireCmdlet
             {
                 // The connection lives for the upload: disposing it releases what certificate mode read.
                 using ZabbixWireLink link = ZabbixWireLinks.Open(nodes, options, time, loggers: null);
-                var uplink = new ZabbixProxyUplink(link.AsExchange(), ProxyName, Version, session: null, loggers: null, time);
-                return await uplink.UploadAsync(new ZabbixProxyDataPage(History: history), More ? ZabbixProxyBacklog.More : ZabbixProxyBacklog.None,
+                var uplink = new ZabbixProxyUplink(link.AsExchange(), ProxyName, new ZabbixProxyUplinkOptions { Version = Version }, loggers: null, time, meters: null);
+                return await uplink.UploadAsync(new ZabbixProxyDataPage { History = history }, More ? ZabbixProxyBacklog.More : ZabbixProxyBacklog.None,
                     TimeSpan.FromSeconds(ProxyDelay), cancellationToken).ConfigureAwait(false);
             }, out ZabbixProxyResponse? response, ProxyName))
         {

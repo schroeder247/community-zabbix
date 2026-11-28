@@ -35,7 +35,7 @@ public sealed class ZabbixActiveProxySession : IZabbixSession, IZabbixLoggedSess
     private readonly Lock _bridgeGate = new();
     private ZabbixScriptRunspace? _bridge;
     private ZabbixProxyTaskCallback? _taskHandler;
-    private ZabbixProxyConfig _held;
+    private ZabbixProxyConfiguration _held;
     private Exception? _lastFault;
     private DateTimeOffset? _lastPulledAt;
     private int _stopped;
@@ -44,7 +44,7 @@ public sealed class ZabbixActiveProxySession : IZabbixSession, IZabbixLoggedSess
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "CA2213:Disposable fields should be disposed", Justification = "Owned and disposed by RefreshAsync's `using var timer`; this field only aliases it for Retune.")]
     private PeriodicTimer? _timer;
 
-    private ZabbixActiveProxySession(string name, DateTimeOffset started, ZabbixWireLink link, ZabbixProxyUplink uplink, ZabbixProxyConfig held, TimeProvider time, TimeSpan refreshInterval,
+    private ZabbixActiveProxySession(string name, DateTimeOffset started, ZabbixWireLink link, ZabbixProxyUplink uplink, ZabbixProxyConfiguration held, TimeProvider time, TimeSpan refreshInterval,
         ZabbixPowerShellLoggerProvider logs, ILoggerFactory loggers, ZabbixPowerShellTelemetry telemetry, ActivityContext? sessionContext)
     {
         Name = name;
@@ -76,7 +76,7 @@ public sealed class ZabbixActiveProxySession : IZabbixSession, IZabbixLoggedSess
     public Version Version => _uplink.Version;
 
     /// <summary>The configuration revision last pulled.</summary>
-    public long ConfigRevision => Volatile.Read(ref _held).ConfigRevision;
+    public long ConfigurationRevision => Volatile.Read(ref _held).ConfigurationRevision;
 
     /// <summary>When the configuration was last pulled; <see langword="null"/> before the first tick.</summary>
     public DateTimeOffset? LastPulledAt => _lastPulledAt;
@@ -152,7 +152,7 @@ public sealed class ZabbixActiveProxySession : IZabbixSession, IZabbixLoggedSess
                 PSDataCollection<PSObject> output = await bridge.InvokeAsync(scriptText, [task], cancellationToken).ConfigureAwait(false);
                 PSObject? last = output.Count > 0 ? output[^1] : null;
                 string? info = last is null ? null : LanguagePrimitives.ConvertTo<string>(last.BaseObject);
-                return new ZabbixProxyTaskResult(ZabbixProxyTaskType.RemoteCommandResult, task.Clock, task.Ttl, Status: 0, info, task.ParentTaskId ?? 0UL);
+                return new ZabbixProxyTaskResult(ZabbixProxyTaskType.RemoteCommandResult, task.Clock, task.Ttl, status: 0, info, task.ParentTaskId ?? 0UL);
             }
             catch (OperationCanceledException)
             {
@@ -160,7 +160,7 @@ public sealed class ZabbixActiveProxySession : IZabbixSession, IZabbixLoggedSess
             }
             catch (Exception failure) when (failure is not OutOfMemoryException)
             {
-                return new ZabbixProxyTaskResult(ZabbixProxyTaskType.RemoteCommandResult, task.Clock, task.Ttl, Status: 1, failure.Message, task.ParentTaskId ?? 0UL);
+                return new ZabbixProxyTaskResult(ZabbixProxyTaskType.RemoteCommandResult, task.Clock, task.Ttl, status: 1, failure.Message, task.ParentTaskId ?? 0UL);
             }
         });
     }
@@ -186,10 +186,10 @@ public sealed class ZabbixActiveProxySession : IZabbixSession, IZabbixLoggedSess
         ZabbixProxyTaskCallback? handler = Volatile.Read(ref _taskHandler);
         if (handler is null) return;
         var results = new List<ZabbixProxyTaskResult>();
-        foreach (ZabbixProxyTask task in response.DeserializeTasks())
+        foreach (ZabbixProxyTask task in response.Tasks ?? [])
             results.Add(await handler(task, stopping).ConfigureAwait(false));
         if (results.Count > 0)
-            await _uplink.UploadAsync(new ZabbixProxyDataPage(Tasks: results), ZabbixProxyBacklog.None, TimeSpan.Zero, stopping).ConfigureAwait(false);
+            await _uplink.UploadAsync(new ZabbixProxyDataPage { Tasks = results }, ZabbixProxyBacklog.None, TimeSpan.Zero, stopping).ConfigureAwait(false);
     }
 
     internal static ZabbixActiveProxySession Start(string name, string proxyName, IReadOnlyList<DnsEndPoint> nodes, TimeProvider time, TimeSpan refreshInterval, ZabbixConnectionOptions? connection = null)
@@ -205,9 +205,9 @@ public sealed class ZabbixActiveProxySession : IZabbixSession, IZabbixLoggedSess
             // Large replies: upstream's proxy receives its configuration as a large frame (zbx_tcp_recv_large), as the
             // proxy host's uplink does.
             link = ZabbixWireLinks.Open(nodes, connection ?? new ZabbixConnectionOptions(), time, loggers);
-            var uplink = new ZabbixProxyUplink(link.AsExchange(ZabbixExchangeOptions.AcceptLargeReplies), proxyName, version: null, session: null, loggers, time);
+            var uplink = new ZabbixProxyUplink(link.AsExchange(ZabbixExchangeOptions.AcceptLargeReplies), proxyName, options: null, loggers, time, meters: null);
             telemetry.FinishSessionPhase(started);
-            return new ZabbixActiveProxySession(name, time.GetUtcNow(), link, uplink, ZabbixProxyConfig.Empty, time, refreshInterval, logs, loggers,
+            return new ZabbixActiveProxySession(name, time.GetUtcNow(), link, uplink, ZabbixProxyConfiguration.Empty, time, refreshInterval, logs, loggers,
                 telemetry, started.Activity?.Context);
         }
         catch (Exception failure)
@@ -229,7 +229,7 @@ public sealed class ZabbixActiveProxySession : IZabbixSession, IZabbixLoggedSess
         {
             try
             {
-                _held = await _uplink.GetConfigAsync(_held, stopping).ConfigureAwait(false);
+                _held = await _uplink.GetConfigurationAsync(_held, stopping).ConfigureAwait(false);
                 _lastPulledAt = time.GetUtcNow();
                 _lastFault = null;
                 await UploadTurnAsync(stopping).ConfigureAwait(false);

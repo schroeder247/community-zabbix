@@ -54,10 +54,10 @@ public sealed class AdversarialProxyHardeningTests
         options.AllowedPeers.Add("127.0.0.1");
         using var loggers = new SingleLoggerFactory(new FakeLogger<ZabbixListener>(logs));
         await using var listener = new ZabbixListener(options, (_, _) => ValueTask.FromResult(ReadOnlyMemory<byte>.Empty), transport, loggers: loggers, time: null, meters: null);
-        await listener.StartingAsync(TestContext.Current.CancellationToken);
+        await listener.OnStartingAsync(TestContext.Current.CancellationToken);
 
         await listener.StartAsync(TestContext.Current.CancellationToken);
-        await listener.StoppingAsync(TestContext.Current.CancellationToken).WaitAsync(Failsafe, TimeProvider.System, TestContext.Current.CancellationToken);
+        await listener.OnStoppingAsync(TestContext.Current.CancellationToken).WaitAsync(Failsafe, TimeProvider.System, TestContext.Current.CancellationToken);
 
         Assert.Equal(3, transport.Calls);                                                    // two failures, then the unbind that ends the loop
         Assert.Equal(2, logs.GetSnapshot().Count(record => record.Id.Id == 6008 && record.Level == LogLevel.Error));
@@ -84,7 +84,7 @@ public sealed class AdversarialProxyHardeningTests
                 return Task.FromResult(new[] { IPAddress.Loopback });
             },
         };
-        await listener.StartingAsync(TestContext.Current.CancellationToken);
+        await listener.OnStartingAsync(TestContext.Current.CancellationToken);
         await listener.StartAsync(TestContext.Current.CancellationToken);
         var endPoint = (IPEndPoint)listener.LocalEndPoint!;
         var clients = new List<TcpClient>();
@@ -114,9 +114,9 @@ public sealed class AdversarialProxyHardeningTests
         {
             holding.TrySetResult();
             foreach (TcpClient client in clients) client.Dispose();
-            await listener.StoppingAsync(TestContext.Current.CancellationToken);
-            await listener.StopAsync(TestContext.Current.CancellationToken);
-            await listener.StoppedAsync(TestContext.Current.CancellationToken);
+            await listener.OnStoppingAsync(TestContext.Current.CancellationToken);
+            await listener.OnStopAsync(TestContext.Current.CancellationToken);
+            await listener.OnStoppedAsync(TestContext.Current.CancellationToken);
             await listener.DisposeAsync();
         }
     }
@@ -143,7 +143,7 @@ public sealed class AdversarialProxyHardeningTests
         tasks.Complete();
         ZabbixProxyResponse response = JsonSerializer.Deserialize("""{"response":"success","tasks":[{"type":2,"clock":1,"ttl":0,"command":"echo"}]}""", ZabbixProxyJson.Default.ZabbixProxyResponse)!;
 
-        await ZabbixProxyPaging.HandleTasksAsync(response, (task, _) => ValueTask.FromResult(new ZabbixProxyTaskResult(ZabbixProxyTaskType.RemoteCommandResult, task.Clock, task.Ttl, Status: 0, "ok", 0UL)),
+        await ZabbixProxyPaging.HandleTasksAsync(response, (task, _) => ValueTask.FromResult(new ZabbixProxyTaskResult(ZabbixProxyTaskType.RemoteCommandResult, task.Clock, task.Ttl, status: 0, "ok", 0UL)),
             tasks, new FakeLogger(logs), "proxy-01", TestContext.Current.CancellationToken);
 
         Assert.Contains(logs.GetSnapshot(), record => record.Id.Id == 7021 && record.Level == LogLevel.Warning);

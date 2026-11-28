@@ -33,7 +33,7 @@ public sealed class ZabbixComponentTests
         Assert.Equal(2, await directReceived.WaitAsync(TimeSpan.FromSeconds(10), Ct));
         await host.StopAsync(Ct);
         await direct.StopAsync(Ct);
-        Assert.Equal(host.Services.GetRequiredKeyedService<ZabbixPushAgent>("edge").Status.Delivered, direct.Status.Delivered);
+        Assert.Equal(host.Services.GetRequiredKeyedService<ZabbixPushAgent>("edge").Status.DeliveredCount, direct.Status.DeliveredCount);
     }
 
     [Fact]

@@ -40,7 +40,7 @@ public sealed class AdversarialHostsSurfaceTests
         var logs = new FakeLogCollector();
         using var loggers = new SingleLoggerFactory(new FakeLogger<ZabbixListener>(logs));
         var listener = new ZabbixListener(Loopback(), Never, new FailingUnbindTransport(), loggers: loggers, time: null, meters: null);
-        await listener.StartingAsync(TestContext.Current.CancellationToken);
+        await listener.OnStartingAsync(TestContext.Current.CancellationToken);
 
 #pragma warning disable CA1849 // the synchronous disposal is the path under test
         listener.Dispose();
@@ -70,18 +70,20 @@ public sealed class AdversarialHostsSurfaceTests
     }
 
     [Fact]
-    public async Task A_listener_started_before_it_is_bound_says_so_and_a_second_bind_keeps_the_first_port()
+    public async Task A_listener_binds_when_it_starts_and_a_second_bind_keeps_the_first_port()
     {
         var services = new ServiceCollection();
         services.AddZabbixSocketTransport();
         await using ServiceProvider provider = services.BuildServiceProvider();
         await using var listener = new ZabbixListener(Loopback(), Never, provider.GetRequiredKeyedService<IConnectionListenerFactory>(ZabbixListener.TransportKey));
 
-        await Assert.ThrowsAsync<InvalidOperationException>(() => listener.StartAsync(TestContext.Current.CancellationToken));
-        await listener.StartingAsync(TestContext.Current.CancellationToken);
+        Assert.Null(listener.LocalEndPoint);
+        await listener.StartAsync(TestContext.Current.CancellationToken);
         EndPoint? first = listener.LocalEndPoint;
-        await listener.StartingAsync(TestContext.Current.CancellationToken);
+        await listener.OnStartingAsync(TestContext.Current.CancellationToken);
+        await listener.StartAsync(TestContext.Current.CancellationToken);
 
+        Assert.NotNull(first);
         Assert.Equal(first, listener.LocalEndPoint);
     }
 
@@ -99,7 +101,7 @@ public sealed class AdversarialHostsSurfaceTests
         options.AllowedPeers.Add("10.0.0.0/8");
         using var loggers = new SingleLoggerFactory(new FakeLogger<ZabbixListener>(logs));
         var listener = new ZabbixListener(options, Never, provider.GetRequiredKeyedService<IConnectionListenerFactory>(ZabbixListener.TransportKey), loggers: loggers, time: null, meters: provider.GetRequiredService<IMeterFactory>());
-        await listener.StartingAsync(TestContext.Current.CancellationToken);
+        await listener.OnStartingAsync(TestContext.Current.CancellationToken);
         await listener.StartAsync(TestContext.Current.CancellationToken);
         var bound = (IPEndPoint)listener.LocalEndPoint!;
         try
@@ -110,9 +112,9 @@ public sealed class AdversarialHostsSurfaceTests
         }
         finally
         {
-            await listener.StoppingAsync(TestContext.Current.CancellationToken);
-            await listener.StopAsync(TestContext.Current.CancellationToken);
-            await listener.StoppedAsync(TestContext.Current.CancellationToken);
+            await listener.OnStoppingAsync(TestContext.Current.CancellationToken);
+            await listener.OnStopAsync(TestContext.Current.CancellationToken);
+            await listener.OnStoppedAsync(TestContext.Current.CancellationToken);
             await listener.DisposeAsync();
         }
 
@@ -237,9 +239,9 @@ public sealed class AdversarialHostsSurfaceTests
             """;
         using JsonDocument full = JsonDocument.Parse(Full);
         using JsonDocument delta = JsonDocument.Parse("""{"config_revision":2,"del_hostids":[10,11]}""");
-        ZabbixProxyConfig held = ZabbixProxyConfig.Empty.Merge(full.RootElement);
+        ZabbixProxyConfiguration held = ZabbixProxyConfiguration.Empty.Merge(full.RootElement);
 
-        ZabbixProxyConfig removed = held.Merge(delta.RootElement);
+        ZabbixProxyConfiguration removed = held.Merge(delta.RootElement);
         ReadOnlyMemory<byte> answer = ZabbixProxyPaging.ActiveChecks(new ZabbixRequest("""{"request":"active checks","host":"c"}"""u8.ToArray(), null), removed);
 
         Assert.Equal<ulong>([102, 103], removed.Items.Keys.Order());

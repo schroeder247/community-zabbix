@@ -27,17 +27,17 @@ namespace Community.Zabbix.Proxy;
 /// an IPv4-mapped peer matching its IPv4 form. An empty list admits everyone on a 7.x protocol and no one from 8.0
 /// (by the protocol version the server announced).</item>
 /// </list>
-/// <see cref="Knows"/> is the peer-free part (the store's <c>Admit</c> predicate) and <see cref="Refusal"/> the whole
+/// <see cref="Knows"/> is the peer-free part (the store's <c>Admit</c> predicate) and <see cref="GetRefusalReason"/> the whole
 /// rule for one request. Not modelled: the host's <c>tls_accept</c> against the connection's security (<c>zbx_host_check_permissions</c>) —
 /// the listener does not hand a handler the connection's TLS state — and macros other than user macros,
 /// <c>{HOST.HOST}</c> and <c>{HOST.NAME}</c>.
 /// </remarks>
 public sealed partial class ZabbixProxyAdmission
 {
-    private readonly ZabbixProxyConfig _config;
+    private readonly ZabbixProxyConfiguration _config;
     private readonly FrozenDictionary<ulong, PeerList> _peers;              // by item id, trap items only
 
-    private ZabbixProxyAdmission(ZabbixProxyConfig config, ZabbixComponentVersion protocol, FrozenDictionary<ulong, PeerList> peers)
+    private ZabbixProxyAdmission(ZabbixProxyConfiguration config, ZabbixComponentVersion protocol, FrozenDictionary<ulong, PeerList> peers)
     {
         _config = config;
         ProtocolVersion = protocol;
@@ -45,10 +45,10 @@ public sealed partial class ZabbixProxyAdmission
     }
 
     /// <summary>Nothing is admitted: no configuration yet.</summary>
-    public static ZabbixProxyAdmission Empty { get; } = new(ZabbixProxyConfig.Empty, ZabbixProxyProtocol.Default, FrozenDictionary<ulong, PeerList>.Empty);
+    public static ZabbixProxyAdmission Empty { get; } = new(ZabbixProxyConfiguration.Empty, ZabbixProxyProtocol.Default, FrozenDictionary<ulong, PeerList>.Empty);
 
     /// <summary>The configuration the rule was built from.</summary>
-    public ZabbixProxyConfig Config => _config;
+    public ZabbixProxyConfiguration Configuration => _config;
 
     /// <summary>Gets the protocol version whose rules apply.</summary>
     public Version Protocol => ProtocolVersion.ToVersion();
@@ -66,7 +66,7 @@ public sealed partial class ZabbixProxyAdmission
     /// <param name="cancellationToken">A cancellation token.</param>
     /// <returns>The rule.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="config"/> or <paramref name="protocol"/> is <see langword="null"/>.</exception>
-    public static ValueTask<ZabbixProxyAdmission> BuildAsync(ZabbixProxyConfig config, Version protocol, ZabbixPeerResolverCallback? resolve = null, CancellationToken cancellationToken = default)
+    public static ValueTask<ZabbixProxyAdmission> CreateAsync(ZabbixProxyConfiguration config, Version protocol, ZabbixPeerResolverCallback? resolve = null, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(config);
         ArgumentNullException.ThrowIfNull(protocol);
@@ -79,13 +79,13 @@ public sealed partial class ZabbixProxyAdmission
     /// <param name="resolve">DNS; the system's when <see langword="null"/>.</param>
     /// <param name="cancellationToken">A cancellation token.</param>
     /// <returns>The rule.</returns>
-    internal static ValueTask<ZabbixProxyAdmission> BuildAsync(ZabbixProxyConfig config, ZabbixComponentVersion protocol, ZabbixPeerResolverCallback? resolve, CancellationToken cancellationToken)
+    internal static ValueTask<ZabbixProxyAdmission> CreateAsync(ZabbixProxyConfiguration config, ZabbixComponentVersion protocol, ZabbixPeerResolverCallback? resolve, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(config);
         return BuildCoreAsync(config, protocol, resolve, cancellationToken);
     }
 
-    private static async ValueTask<ZabbixProxyAdmission> BuildCoreAsync(ZabbixProxyConfig config, ZabbixComponentVersion protocol, ZabbixPeerResolverCallback? resolve, CancellationToken cancellationToken)
+    private static async ValueTask<ZabbixProxyAdmission> BuildCoreAsync(ZabbixProxyConfiguration config, ZabbixComponentVersion protocol, ZabbixPeerResolverCallback? resolve, CancellationToken cancellationToken)
     {
         resolve ??= static async (name, token) =>
         {
@@ -95,7 +95,7 @@ public sealed partial class ZabbixProxyAdmission
         bool strict = ZabbixProxyProtocol.DeniesEmptyTrapperHosts(protocol);
         var byText = new Dictionary<string, PeerList>(StringComparer.Ordinal);
         var peers = new Dictionary<ulong, PeerList>();
-        foreach (ZabbixProxyConfigItem item in config.Items.Values)
+        foreach (ZabbixProxyConfigurationItem item in config.Items.Values)
         {
             if (item.Type is not (ZabbixItemType.Trapper or ZabbixItemType.HttpAgent)) continue;
             if (item.TrapperHosts.Count == 0 && !strict)
@@ -104,7 +104,7 @@ public sealed partial class ZabbixProxyAdmission
                 continue;
             }
             string written = string.Join(',', item.TrapperHosts);
-            string resolved = config.Hosts.TryGetValue(item.HostId, out ZabbixProxyConfigHost? host) ? ResolveMacros(written, host, config) : written;
+            string resolved = config.Hosts.TryGetValue(item.HostId, out ZabbixProxyConfigurationHost? host) ? ResolveMacros(written, host, config) : written;
             if (!byText.TryGetValue(resolved, out PeerList? list))
             {
                 list = await PeerList.ParseAsync(resolved, resolve, cancellationToken).ConfigureAwait(false);
@@ -121,7 +121,7 @@ public sealed partial class ZabbixProxyAdmission
     public bool Knows(ZabbixValue value)
     {
         ArgumentNullException.ThrowIfNull(value);
-        return _config.ItemsByKey.TryGetValue((value.HostName, value.Key.ToString()), out ZabbixProxyConfigItem? item)
+        return _config.ItemsByKey.TryGetValue((value.HostName, value.Key.ToString()), out ZabbixProxyConfigurationItem? item)
                && item.Status == ZabbixItemStatus.Active && _config.Hosts[item.HostId].Status == ZabbixHostStatus.Enabled
                && item.Type is ZabbixItemType.Trapper or ZabbixItemType.HttpAgent or ZabbixItemType.ZabbixActive;
     }
@@ -131,10 +131,10 @@ public sealed partial class ZabbixProxyAdmission
     /// <param name="request">The request that carried it: <c>sender data</c> or <c>agent data</c>.</param>
     /// <param name="peer">Who sent it.</param>
     /// <returns>The refusal in Zabbix's words, or <see langword="null"/>.</returns>
-    public string? Refusal(ZabbixValue value, string request, IPAddress? peer)
+    public string? GetRefusalReason(ZabbixValue value, string request, IPAddress? peer)
     {
         ArgumentNullException.ThrowIfNull(value);
-        if (!_config.ItemsByKey.TryGetValue((value.HostName, value.Key.ToString()), out ZabbixProxyConfigItem? item)) return "no such host and key in the configuration";
+        if (!_config.ItemsByKey.TryGetValue((value.HostName, value.Key.ToString()), out ZabbixProxyConfigurationItem? item)) return "no such host and key in the configuration";
         if (_config.Hosts[item.HostId].Status != ZabbixHostStatus.Enabled) return "the host is not monitored";
         if (item.Status != ZabbixItemStatus.Active) return "the item is disabled";
         if (string.Equals(request, "agent data", StringComparison.Ordinal))
@@ -166,7 +166,7 @@ public sealed partial class ZabbixProxyAdmission
     /// <param name="peer">The request's peer.</param>
     /// <param name="refused">Told of each refusal (to log and count it).</param>
     /// <returns>The writer.</returns>
-    public ChannelWriter<ZabbixValue> For(ChannelWriter<ZabbixValue> store, string request, IPAddress? peer, Action<ZabbixValue, string>? refused = null)
+    public ChannelWriter<ZabbixValue> CreateWriter(ChannelWriter<ZabbixValue> store, string request, IPAddress? peer, Action<ZabbixValue, string>? refused = null)
     {
         ArgumentNullException.ThrowIfNull(store);
         return new Intake(this, store, request, peer, refused);
@@ -178,7 +178,7 @@ public sealed partial class ZabbixProxyAdmission
     private static partial Regex MacroPattern();
 
     /// <summary>Resolves user macros (host, its templates breadth-first, global; a context macro falls back to its base) and <c>{HOST.HOST}</c>/<c>{HOST.NAME}</c>. An unknown macro stays as written, which matches no peer.</summary>
-    internal static string ResolveMacros(string text, ZabbixProxyConfigHost host, ZabbixProxyConfig config)
+    internal static string ResolveMacros(string text, ZabbixProxyConfigurationHost host, ZabbixProxyConfiguration config)
         => MacroPattern().Replace(text, match => match.Value switch
         {
             "{HOST.HOST}" => host.HostName,
@@ -186,7 +186,7 @@ public sealed partial class ZabbixProxyAdmission
             _ => UserMacro(match.Value, host.HostId, config) ?? match.Value,
         });
 
-    private static string? UserMacro(string macro, ulong hostId, ZabbixProxyConfig config)
+    private static string? UserMacro(string macro, ulong hostId, ZabbixProxyConfiguration config)
     {
         int colon = macro.IndexOf(':', StringComparison.Ordinal);
         string? plain = colon < 0 ? null : string.Concat(macro.AsSpan(0, colon), "}");
@@ -269,7 +269,7 @@ public sealed partial class ZabbixProxyAdmission
 
         private bool Admitted(ZabbixValue item)
         {
-            if (rule.Refusal(item, request, peer) is not { } reason) return true;
+            if (rule.GetRefusalReason(item, request, peer) is not { } reason) return true;
             refused?.Invoke(item, reason);
             return false;
         }

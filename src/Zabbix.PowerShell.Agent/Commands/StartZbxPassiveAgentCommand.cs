@@ -3,6 +3,7 @@
 using System.Diagnostics;
 using System.Management.Automation;
 using Community.Zabbix.PowerShell.Diagnostics;
+using Microsoft.Extensions.Configuration;
 
 namespace Community.Zabbix.PowerShell.Commands;
 
@@ -64,7 +65,7 @@ public sealed class StartZbxPassiveAgentCommand : ZabbixAgentSessionCommand
     {
         if (NameInUse<ZabbixAgentSession>()) return;
         if (!ShouldProcess(Name, "Start passive agent")) return;
-        if (!TryPluginOptions(out ZabbixPluginOptions? plugins)) return;
+        if (!TryPluginOptions(out ZabbixPluginOptions? plugins, out IConfiguration? pluginSettings)) return;
 
         (ZabbixTlsAcceptModes accept, ZabbixTlsOptions? tls) = ZabbixTlsParameters.Listening(this, TlsAccept);
         // The SDK's options, as an application's builder writes them with Configure(...).
@@ -77,12 +78,12 @@ public sealed class StartZbxPassiveAgentCommand : ZabbixAgentSessionCommand
             options.TlsAccept = accept;
             options.Tls = tls;
             foreach (string peer in AllowedPeer) options.AllowedPeers.Add(peer);
-            ApplyKeys(options.KeyRules, bundled => options.BundledItems = bundled);
+            ApplyKeys(options.KeyRules, bundled => options.IncludeBundledItems = bundled);
         }
 
         TimeProvider time = ZabbixContext.Time;
         using Activity? span = ZabbixPowerShellTelemetry.StartCommandSpan(MyInvocation.MyCommand.Name);
-        if (TryRun(cancellationToken => ZabbixAgentSession.StartPassiveAsync(Name, Configure, plugins, time, cancellationToken), out ZabbixAgentSession? session, Name)
+        if (TryRun(cancellationToken => ZabbixAgentSession.StartPassiveAsync(Name, Configure, plugins, pluginSettings, time, cancellationToken), out ZabbixAgentSession? session, Name)
             && !ZabbixContext.Sessions.TryAdd(session!))
         {
             TryRun(async cancellationToken => { await session!.DisposeAsync().ConfigureAwait(false); return true; }, out _, Name);

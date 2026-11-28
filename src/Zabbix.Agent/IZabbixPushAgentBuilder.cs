@@ -2,7 +2,6 @@
 // License, v. 2.0. Copyright (c) 2026 schroeder247. SPDX-License-Identifier: MPL-2.0
 using System.Diagnostics.CodeAnalysis;
 using Community.Zabbix.Protocol;
-using Community.Zabbix.Storage;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Community.Zabbix;
@@ -27,7 +26,7 @@ public interface IZabbixPushAgentBuilder : IZabbixStoreBuilder, IZabbixConnectio
     // A push agent keeps its store in its named options, built at start once for each destination.
     [SuppressMessage("Design", "CA1033:Interface methods should be callable by child types",
         Justification = "The member is internal: the shared verbs call it to reach this builder's options, and a type that implements the interface has no use for it.")]
-    void IZabbixStoreBuilder.SetStore(Func<IServiceProvider, ZabbixStorePolicy<ZabbixValue>, ZabbixStoreServices, ZabbixStore<ZabbixValue>>? create)
+    void IZabbixStoreBuilder.SetStore(ZabbixStoreFactory? create)
         => Services.Configure<ZabbixPushAgentOptions>(Name, options => options.Storage = create);
 
     // A push agent keeps its connection in its named options, one for every destination.

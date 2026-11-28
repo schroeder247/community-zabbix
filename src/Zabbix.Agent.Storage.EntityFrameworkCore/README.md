@@ -2,8 +2,9 @@
 
 A durable store for the Community Zabbix SDK on EF Core: one table per store, the record's properties as its columns, and a leased
 batch kept until its destination acknowledges it, so a restart loses nothing. It is tested on PostgreSQL and SQLite;
-another relational EF Core provider (SQL Server, for example) is expected to work but is not tested. It builds on the store contract in `Community.Zabbix.Agent` and needs nothing of `Community.Zabbix.Proxy`; the
-namespace is `Community.Zabbix.Storage.EntityFrameworkCore`.
+another relational EF Core provider (SQL Server, for example) is expected to work but is not tested. It builds on the store contract in `Community.Zabbix.Agent` and needs nothing of `Community.Zabbix.Proxy`. The
+store is in the `Community.Zabbix.Storage.EntityFrameworkCore` namespace, and the builder verb `UseEntityFrameworkStore` in
+`Community.Zabbix`, beside the other verbs.
 
 ```shell
 dotnet add package Community.Zabbix.Agent.Storage.EntityFrameworkCore
@@ -11,8 +12,7 @@ dotnet add package Community.Zabbix.Agent.Storage.EntityFrameworkCore
 
 ```csharp
 using Microsoft.EntityFrameworkCore;            // UseNpgsql, from the provider's package (Npgsql.EntityFrameworkCore.PostgreSQL)
-using Community.Zabbix;
-using Community.Zabbix.Storage.EntityFrameworkCore;
+using Community.Zabbix;                         // UseEntityFrameworkStore, beside the other builder verbs
 
 string buffer = Environment.GetEnvironmentVariable("ZABBIX_BUFFER")!;          // the database's connection string
 await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("web-01")
@@ -25,7 +25,7 @@ await agent.StartAsync();
 
 In an application with a host, `builder.Services.AddZabbixPushAgent("web-01")` registers the same class, and its builder takes
 the same `UseEntityFrameworkStore`. A proxy's builder, from `Community.Zabbix.Proxy`, takes it too, for the proxy's history. A
-store of your own construction goes to `UseStore((policy, services) => …)`.
+store of your own construction goes to `UseStore((policy, loggers, time, meters) => …)`.
 
 Requires .NET 10 (`net10.0`). Works with Zabbix 7.0, 7.4 and 8.0 ([known limitations](https://github.com/schroeder247/community-zabbix/blob/main/docs/KNOWN-LIMITATIONS.md)).
 

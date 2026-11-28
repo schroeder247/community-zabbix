@@ -11,25 +11,98 @@ namespace Community.Zabbix.Proxy;
 /// (<see cref="Request"/>, <see cref="Host"/>); a passive proxy's page, pulled by the server, carries neither
 /// (<c>send_proxy_data</c>).
 /// </summary>
-public sealed record ZabbixProxyDataRequest(
-    [property: JsonPropertyName("request")] string? Request,
-    [property: JsonPropertyName("host")] string? Host,
-    [property: JsonPropertyName("session")] string Session,
-    [property: JsonPropertyName("history data")] IReadOnlyList<ZabbixProxyHistoryItem>? History,
-    [property: JsonPropertyName("discovery data")] IReadOnlyList<ZabbixProxyDiscoveryItem>? Discovery,
-    [property: JsonPropertyName("auto registration")] IReadOnlyList<ZabbixProxyAutoregistrationItem>? Autoregistration,
-    [property: JsonPropertyName("interface availability")] IReadOnlyList<ZabbixProxyAvailabilityItem>? Availability,
-    [property: JsonPropertyName("tasks")] IReadOnlyList<ZabbixProxyTaskResult>? Tasks,
-    [property: JsonPropertyName("more")] int? More,
-    [property: JsonPropertyName("version"), JsonConverter(typeof(ZabbixVersionTextConverter))] Version Version,
-    DateTimeOffset Clock,
-    [property: JsonPropertyName("proxy_delay")] long? ProxyDelay)
+public sealed record ZabbixProxyDataRequest
 {
-    /// <summary>When the value was taken, to 100 ns.</summary>
+    /// <summary>Initializes a request.</summary>
+    /// <param name="request">The request's name, <c>proxy data</c>, for an active proxy; <see langword="null"/> for a passive one.</param>
+    /// <param name="host">The proxy's name, for an active proxy; <see langword="null"/> for a passive one.</param>
+    /// <param name="session">The session the server de-duplicates the history on.</param>
+    /// <param name="history">The values.</param>
+    /// <param name="discovery">The discovery check results.</param>
+    /// <param name="autoregistration">The unknown active-agent hosts offered for registration.</param>
+    /// <param name="availability">The interface availability changes.</param>
+    /// <param name="tasks">The task results.</param>
+    /// <param name="more">Whether more waits behind the page; <see langword="null"/> when nothing does, as the tag is then left out.</param>
+    /// <param name="version">The protocol version the proxy announces.</param>
+    /// <param name="clock">When the page was sent, to 100 ns.</param>
+    /// <param name="proxyDelay">How long the oldest value left behind has waited, to the second; <see langword="null"/> when none has.</param>
+    public ZabbixProxyDataRequest(string? request, string? host, string session, IReadOnlyList<ZabbixProxyHistoryItem>? history, IReadOnlyList<ZabbixProxyDiscoveryItem>? discovery,
+        IReadOnlyList<ZabbixProxyAutoregistrationItem>? autoregistration, IReadOnlyList<ZabbixProxyAvailabilityItem>? availability, IReadOnlyList<ZabbixProxyTaskResult>? tasks,
+        ZabbixProxyBacklog? more, Version version, DateTimeOffset clock, TimeSpan? proxyDelay)
+        : this(request, host, session, history, discovery, autoregistration, availability, tasks, more, version, proxyDelay)
+    {
+        Exact = ZabbixClock.FromDateTimeOffset(clock);
+    }
+
+    [JsonConstructor]
+    internal ZabbixProxyDataRequest(string? request, string? host, string session, IReadOnlyList<ZabbixProxyHistoryItem>? history, IReadOnlyList<ZabbixProxyDiscoveryItem>? discovery,
+        IReadOnlyList<ZabbixProxyAutoregistrationItem>? autoregistration, IReadOnlyList<ZabbixProxyAvailabilityItem>? availability, IReadOnlyList<ZabbixProxyTaskResult>? tasks,
+        ZabbixProxyBacklog? more, Version version, TimeSpan? proxyDelay)
+    {
+        Request = request;
+        Host = host;
+        Session = session;
+        History = history;
+        Discovery = discovery;
+        Autoregistration = autoregistration;
+        Availability = availability;
+        Tasks = tasks;
+        More = more;
+        Version = version;
+        ProxyDelay = proxyDelay;
+    }
+
+    /// <summary>Gets the request's name, <c>proxy data</c>, for an active proxy; <see langword="null"/> for a passive one.</summary>
+    [JsonPropertyName("request")]
+    public string? Request { get; init; }
+
+    /// <summary>Gets the proxy's name, for an active proxy; <see langword="null"/> for a passive one.</summary>
+    [JsonPropertyName("host")]
+    public string? Host { get; init; }
+
+    /// <summary>Gets the session the server de-duplicates the history on.</summary>
+    [JsonPropertyName("session")]
+    public string Session { get; init; }
+
+    /// <summary>Gets the values.</summary>
+    [JsonPropertyName("history data")]
+    public IReadOnlyList<ZabbixProxyHistoryItem>? History { get; init; }
+
+    /// <summary>Gets the discovery check results.</summary>
+    [JsonPropertyName("discovery data")]
+    public IReadOnlyList<ZabbixProxyDiscoveryItem>? Discovery { get; init; }
+
+    /// <summary>Gets the unknown active-agent hosts offered for registration.</summary>
+    [JsonPropertyName("auto registration")]
+    public IReadOnlyList<ZabbixProxyAutoregistrationItem>? Autoregistration { get; init; }
+
+    /// <summary>Gets the interface availability changes.</summary>
+    [JsonPropertyName("interface availability")]
+    public IReadOnlyList<ZabbixProxyAvailabilityItem>? Availability { get; init; }
+
+    /// <summary>Gets the task results.</summary>
+    [JsonPropertyName("tasks")]
+    public IReadOnlyList<ZabbixProxyTaskResult>? Tasks { get; init; }
+
+    /// <summary>Gets whether more waits behind the page; <see langword="null"/> when nothing does.</summary>
+    [JsonPropertyName("more")]
+    public ZabbixProxyBacklog? More { get; init; }
+
+    /// <summary>Gets the protocol version the proxy announces.</summary>
+    [JsonPropertyName("version")]
+    [JsonConverter(typeof(ZabbixVersionTextConverter))]
+    public Version Version { get; init; }
+
+    /// <summary>Gets when the page was sent, to 100 ns.</summary>
     [JsonIgnore]
     public DateTimeOffset Clock { get => Exact.ToDateTimeOffset(); init => Exact = ZabbixClock.FromDateTimeOffset(value); }
 
-    internal ZabbixClock Exact { get; init; } = ZabbixClock.FromDateTimeOffset(Clock);
+    /// <summary>Gets how long the oldest value left behind has waited, to the second; <see langword="null"/> when none has.</summary>
+    [JsonPropertyName("proxy_delay")]
+    [JsonConverter(typeof(ZabbixSecondsConverter))]
+    public TimeSpan? ProxyDelay { get; init; }
+
+    internal ZabbixClock Exact { get; init; }
 
     [JsonInclude]
     [JsonPropertyName("clock")]

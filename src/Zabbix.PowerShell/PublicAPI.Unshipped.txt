@@ -5330,12 +5330,12 @@ Community.Zabbix.PowerShell.Commands.ZabbixTagCommand.ZabbixTagCommand() -> void
 Community.Zabbix.PowerShell.Commands.ZabbixWatch
 Community.Zabbix.PowerShell.Commands.ZabbixWatch.Current.get -> System.Collections.Generic.IReadOnlyDictionary<(string! HostName, Community.Zabbix.ZabbixItemKey Key), Community.Zabbix.ZabbixValue!>!
 Community.Zabbix.PowerShell.Commands.ZabbixWatch.DisposeAsync() -> System.Threading.Tasks.ValueTask
-Community.Zabbix.PowerShell.Commands.ZabbixWatch.Dropped.get -> long
-Community.Zabbix.PowerShell.Commands.ZabbixWatch.FailedPolls.get -> long
+Community.Zabbix.PowerShell.Commands.ZabbixWatch.DroppedCount.get -> long
+Community.Zabbix.PowerShell.Commands.ZabbixWatch.FailedPollCount.get -> long
 Community.Zabbix.PowerShell.Commands.ZabbixWatch.Name.get -> string!
 Community.Zabbix.PowerShell.Commands.ZabbixWatch.Plan.get -> Community.Zabbix.ZabbixWatchPlan!
 Community.Zabbix.PowerShell.Commands.ZabbixWatch.Started.get -> System.DateTimeOffset
-Community.Zabbix.PowerShell.Commands.ZabbixWatch.SucceededPolls.get -> long
+Community.Zabbix.PowerShell.Commands.ZabbixWatch.SucceededPollCount.get -> long
 Community.Zabbix.PowerShell.Diagnostics.ZabbixSessionLogEntry
 Community.Zabbix.PowerShell.Diagnostics.ZabbixSessionLogEntry.<Clone>$() -> Community.Zabbix.PowerShell.Diagnostics.ZabbixSessionLogEntry!
 Community.Zabbix.PowerShell.Diagnostics.ZabbixSessionLogEntry.Category.get -> string!

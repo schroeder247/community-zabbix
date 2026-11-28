@@ -39,9 +39,9 @@ public sealed class ProxyProviderTests
         services.AddMetrics();
         IZabbixActiveProxyBuilder proxy = services.AddZabbixActiveProxy("proxy-01")
             .WithServer(server.ToDnsEndPoint())
-            .AddTrapper(0, o => o.Address = "127.0.0.1")
+            .WithTrapper(0, o => o.Address = "127.0.0.1")
             .AllowPeer(System.Net.IPAddress.Loopback)
-            .Configure(o => { o.DataInterval = TimeSpan.FromMilliseconds(20); o.ConfigInterval = TimeSpan.FromMinutes(1); });
+            .Configure(o => { o.DataInterval = TimeSpan.FromMilliseconds(20); o.ConfigurationInterval = TimeSpan.FromMinutes(1); });
         compose?.Invoke(proxy);
         ServiceProvider provider = services.BuildValidated();
         var hosted = (IHostedLifecycleService)provider.GetServices<IHostedService>().Single();
@@ -63,7 +63,7 @@ public sealed class ProxyProviderTests
     {
         await using FakeZabbixServer server = await ServerAsync();
         await using Running proxy = await StartAsync(server.Node, builder => builder.AddProvider((_, _) => ValueTask.FromResult<ZabbixProxyDataPage?>(
-            new ZabbixProxyDataPage(History: [new ZabbixProxyHistoryItem(1, 100, new ZabbixClock(1_700_000_000, 0), "provided")]))));
+            new ZabbixProxyDataPage { History = [new ZabbixProxyHistoryItem(1, 100, new ZabbixClock(1_700_000_000, 0), "provided")] })));
 
         JsonElement page = await server.NextAsync("proxy data").WaitAsync(Guard, TestContext.Current.CancellationToken);
 
@@ -81,10 +81,10 @@ public sealed class ProxyProviderTests
             .OnTask((task, _) =>
             {
                 seen.TrySetResult(task);
-                return ValueTask.FromResult(new ZabbixProxyTaskResult(ZabbixProxyTaskType.RemoteCommandResult, task.Clock, task.Ttl, Status: 0, "ok", task.ParentTaskId ?? 0UL));
+                return ValueTask.FromResult(new ZabbixProxyTaskResult(ZabbixProxyTaskType.RemoteCommandResult, task.Clock, task.Ttl, status: 0, "ok", task.ParentTaskId ?? 0UL));
             })
             .AddProvider((_, _) => ValueTask.FromResult<ZabbixProxyDataPage?>(
-                new ZabbixProxyDataPage(History: [new ZabbixProxyHistoryItem(1, 100, new ZabbixClock(1_700_000_000, 0), "kick")]))));
+                new ZabbixProxyDataPage { History = [new ZabbixProxyHistoryItem(1, 100, new ZabbixClock(1_700_000_000, 0), "kick")] })));
 
         ZabbixProxyTask task = await seen.Task.WaitAsync(Guard, TestContext.Current.CancellationToken);
 
@@ -103,7 +103,7 @@ public sealed class ProxyProviderTests
         await using Running proxy = await StartAsync(server.Node, builder => builder
             .AddProvider((_, _) => throw new InvalidOperationException("boom"))
             .AddProvider((_, _) => ValueTask.FromResult<ZabbixProxyDataPage?>(
-                new ZabbixProxyDataPage(History: [new ZabbixProxyHistoryItem(1, 100, new ZabbixClock(1_700_000_000, 0), "still-sent")]))));
+                new ZabbixProxyDataPage { History = [new ZabbixProxyHistoryItem(1, 100, new ZabbixClock(1_700_000_000, 0), "still-sent")] })));
 
         JsonElement page = await server.NextAsync("proxy data").WaitAsync(Guard, TestContext.Current.CancellationToken);
 
@@ -124,7 +124,7 @@ public sealed class ProxyProviderTests
                 throw new InvalidOperationException("handler boom");
             })
             .AddProvider((_, _) => ValueTask.FromResult<ZabbixProxyDataPage?>(
-                new ZabbixProxyDataPage(History: [new ZabbixProxyHistoryItem(1, 100, new ZabbixClock(1_700_000_000, 0), "kick")]))));
+                new ZabbixProxyDataPage { History = [new ZabbixProxyHistoryItem(1, 100, new ZabbixClock(1_700_000_000, 0), "kick")] })));
 
         await handled.Task.WaitAsync(Guard, TestContext.Current.CancellationToken);
         JsonElement frame = await WaitForAsync(server, static frame => frame.TryGetProperty("tasks", out _));
@@ -141,10 +141,10 @@ public sealed class ProxyProviderTests
         await using FakeZabbixServer server = await ServerAsync();
         await using Running proxy = await StartAsync(server.Node, builder => builder
             .AddProvider((_, _) => ValueTask.FromResult<ZabbixProxyDataPage?>(
-                new ZabbixProxyDataPage(History: [new ZabbixProxyHistoryItem(1, 100, new ZabbixClock(1_700_000_000, 0), "first")])))
+                new ZabbixProxyDataPage { History = [new ZabbixProxyHistoryItem(1, 100, new ZabbixClock(1_700_000_000, 0), "first")] }))
             .AddProvider((_, _) => ValueTask.FromResult<ZabbixProxyDataPage?>(null))
             .AddProvider((_, _) => ValueTask.FromResult<ZabbixProxyDataPage?>(
-                new ZabbixProxyDataPage(History: [new ZabbixProxyHistoryItem(2, 100, new ZabbixClock(1_700_000_000, 0), "second")]))));
+                new ZabbixProxyDataPage { History = [new ZabbixProxyHistoryItem(2, 100, new ZabbixClock(1_700_000_000, 0), "second")] })));
 
         JsonElement page = await WaitForAsync(server, static frame => frame.TryGetProperty("history data", out _));
 
@@ -157,12 +157,12 @@ public sealed class ProxyProviderTests
         await using FakeZabbixServer server = await ServerAsync();
         await using Running proxy = await StartAsync(server.Node);
 
-        await proxy.Proxy.AvailabilityStore!.WriteAsync(new ZabbixProxyAvailabilityItem(InterfaceId: 7, Available: 1, Error: null), TestContext.Current.CancellationToken);
-        await proxy.Proxy.TasksStore!.WriteAsync(new ZabbixProxyTaskResult(ZabbixProxyTaskType.RemoteCommandResult, Clock: DateTimeOffset.FromUnixTimeSeconds(42), Ttl: 0, Status: 0, "done", ParentTaskId: 11), TestContext.Current.CancellationToken);
+        await proxy.Proxy.AvailabilityStore!.WriteAsync(new ZabbixProxyAvailabilityItem(interfaceId: 7, available: ZabbixAvailability.True, error: null), TestContext.Current.CancellationToken);
+        await proxy.Proxy.TasksStore!.WriteAsync(new ZabbixProxyTaskResult(ZabbixProxyTaskType.RemoteCommandResult, clock: DateTimeOffset.FromUnixTimeSeconds(42), ttl: TimeSpan.Zero, status: 0, "done", parentTaskId: 11), TestContext.Current.CancellationToken);
         await WaitForAsync(server, frame => server.StoredAvailability.Count > 0 && server.StoredTasks.Count > 0);
 
         ZabbixProxyAvailabilityItem availability = Assert.Single(server.StoredAvailability);
-        Assert.Equal((7UL, 1), (availability.InterfaceId, availability.Available));
+        Assert.Equal((7UL, ZabbixAvailability.True), (availability.InterfaceId, availability.Available));
         ZabbixProxyTaskResult result = Assert.Single(server.StoredTasks);
         Assert.Equal(("done", 11UL), (result.Info, result.ParentTaskId));
     }

@@ -8,6 +8,6 @@ namespace Community.Zabbix.Hosting;
 internal sealed record ZabbixActiveChecksResponse(
     [property: JsonPropertyName("response")] string? Response,
     [property: JsonPropertyName("data")] IReadOnlyList<ZabbixItemAssignment>? Data,
-    [property: JsonPropertyName("config_revision")] long? ConfigRevision,
+    [property: JsonPropertyName("config_revision")] long? ConfigurationRevision,
     [property: JsonPropertyName("info")] string? Info,
     [property: JsonPropertyName("upload")] string? Upload = null);

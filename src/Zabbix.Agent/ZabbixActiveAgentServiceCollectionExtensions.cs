@@ -40,8 +40,8 @@ public static class ZabbixActiveAgentServiceCollectionExtensions
     /// <code language="csharp">
     /// builder.Services.AddZabbixActiveAgent("web-01")
     ///     .AddServer("zbx-server-01")
-    ///     .AddItem(pending, (IOrderQueue queue) =&gt; queue.Count)
-    ///     .AddHealthCheck();
+    ///     .AddItem(pending, (IOrderQueue queue) =&gt; queue.Count);
+    /// builder.Services.AddHealthChecks().AddZabbixActiveAgent("web-01");
     /// </code>
     /// </example>
     public static IZabbixActiveAgentBuilder AddZabbixActiveAgent(this IServiceCollection services, string name)

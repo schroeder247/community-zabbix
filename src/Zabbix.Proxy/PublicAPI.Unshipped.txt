@@ -2,11 +2,10 @@
 abstract Community.Zabbix.Connector.ZabbixConnectorRecord.<Clone>$() -> Community.Zabbix.Connector.ZabbixConnectorRecord!
 Community.Zabbix.Connector.ZabbixConnectorError
 Community.Zabbix.Connector.ZabbixConnectorError.<Clone>$() -> Community.Zabbix.Connector.ZabbixConnectorError!
-Community.Zabbix.Connector.ZabbixConnectorError.Deconstruct(out string! Error) -> void
 Community.Zabbix.Connector.ZabbixConnectorError.Equals(Community.Zabbix.Connector.ZabbixConnectorError? other) -> bool
 Community.Zabbix.Connector.ZabbixConnectorError.Error.get -> string!
 Community.Zabbix.Connector.ZabbixConnectorError.Error.init -> void
-Community.Zabbix.Connector.ZabbixConnectorError.ZabbixConnectorError(string! Error) -> void
+Community.Zabbix.Connector.ZabbixConnectorError.ZabbixConnectorError(string! error) -> void
 Community.Zabbix.Connector.ZabbixConnectorEvent
 Community.Zabbix.Connector.ZabbixConnectorEvent.Equals(Community.Zabbix.Connector.ZabbixConnectorEvent? other) -> bool
 Community.Zabbix.Connector.ZabbixConnectorEvent.EventId.get -> ulong
@@ -29,13 +28,12 @@ Community.Zabbix.Connector.ZabbixConnectorEvent.ZabbixConnectorEvent() -> void
 Community.Zabbix.Connector.ZabbixConnectorFeed
 Community.Zabbix.Connector.ZabbixConnectorHost
 Community.Zabbix.Connector.ZabbixConnectorHost.<Clone>$() -> Community.Zabbix.Connector.ZabbixConnectorHost!
-Community.Zabbix.Connector.ZabbixConnectorHost.Deconstruct(out string? HostName, out string? Name) -> void
 Community.Zabbix.Connector.ZabbixConnectorHost.Equals(Community.Zabbix.Connector.ZabbixConnectorHost? other) -> bool
 Community.Zabbix.Connector.ZabbixConnectorHost.HostName.get -> string?
 Community.Zabbix.Connector.ZabbixConnectorHost.HostName.init -> void
 Community.Zabbix.Connector.ZabbixConnectorHost.Name.get -> string?
 Community.Zabbix.Connector.ZabbixConnectorHost.Name.init -> void
-Community.Zabbix.Connector.ZabbixConnectorHost.ZabbixConnectorHost(string? HostName, string? Name) -> void
+Community.Zabbix.Connector.ZabbixConnectorHost.ZabbixConnectorHost(string? hostName, string? name) -> void
 Community.Zabbix.Connector.ZabbixConnectorOptions
 Community.Zabbix.Connector.ZabbixConnectorOptions.AllowAnonymous.get -> bool
 Community.Zabbix.Connector.ZabbixConnectorOptions.AllowAnonymous.set -> void
@@ -66,11 +64,11 @@ Community.Zabbix.Connector.ZabbixConnectorValue.Severity.get -> int?
 Community.Zabbix.Connector.ZabbixConnectorValue.Severity.init -> void
 Community.Zabbix.Connector.ZabbixConnectorValue.Source.get -> string?
 Community.Zabbix.Connector.ZabbixConnectorValue.Source.init -> void
-Community.Zabbix.Connector.ZabbixConnectorValue.Timestamp.get -> long?
+Community.Zabbix.Connector.ZabbixConnectorValue.Timestamp.get -> System.DateTimeOffset?
 Community.Zabbix.Connector.ZabbixConnectorValue.Timestamp.init -> void
 Community.Zabbix.Connector.ZabbixConnectorValue.Type.get -> Community.Zabbix.ZabbixItemValueType
 Community.Zabbix.Connector.ZabbixConnectorValue.Type.init -> void
-Community.Zabbix.Connector.ZabbixConnectorValue.Value.get -> System.Text.Json.JsonElement
+Community.Zabbix.Connector.ZabbixConnectorValue.Value.get -> string?
 Community.Zabbix.Connector.ZabbixConnectorValue.Value.init -> void
 Community.Zabbix.Connector.ZabbixConnectorValue.ZabbixConnectorValue() -> void
 Community.Zabbix.IZabbixActiveProxyBuilder
@@ -81,6 +79,9 @@ Community.Zabbix.IZabbixPassiveAgentBuilder
 Community.Zabbix.IZabbixPassiveAgentBuilder.Name.get -> string!
 Community.Zabbix.IZabbixPassiveAgentBuilder.Services.get -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
 Community.Zabbix.IZabbixPassiveProxyBuilder
+Community.Zabbix.IZabbixPeersBuilder
+Community.Zabbix.IZabbixPeersBuilder.Name.get -> string!
+Community.Zabbix.IZabbixPeersBuilder.Services.get -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
 Community.Zabbix.IZabbixProxyBuilder
 Community.Zabbix.IZabbixProxyBuilder.Name.get -> string!
 Community.Zabbix.IZabbixProxyBuilder.Services.get -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
@@ -96,47 +97,37 @@ Community.Zabbix.Listening.ZabbixListener.DisposeAsync() -> System.Threading.Tas
 Community.Zabbix.Listening.ZabbixListener.InFlight.get -> int
 Community.Zabbix.Listening.ZabbixListener.LocalEndPoint.get -> System.Net.EndPoint?
 Community.Zabbix.Listening.ZabbixListener.StartAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
-Community.Zabbix.Listening.ZabbixListener.StartedAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
-Community.Zabbix.Listening.ZabbixListener.StartingAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 Community.Zabbix.Listening.ZabbixListener.StopAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
-Community.Zabbix.Listening.ZabbixListener.StoppedAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
-Community.Zabbix.Listening.ZabbixListener.StoppingAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 Community.Zabbix.Listening.ZabbixListener.ZabbixListener(Community.Zabbix.ZabbixListenerOptions! options, System.Func<Community.Zabbix.Listening.ZabbixConversationContext!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask>! conversation, Microsoft.AspNetCore.Connections.IConnectionListenerFactory! transport) -> void
 Community.Zabbix.Listening.ZabbixListener.ZabbixListener(Community.Zabbix.ZabbixListenerOptions! options, System.Func<Community.Zabbix.Listening.ZabbixConversationContext!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask>! conversation, Microsoft.AspNetCore.Connections.IConnectionListenerFactory! transport, Microsoft.Extensions.Logging.ILoggerFactory? loggers, System.TimeProvider? time, System.Diagnostics.Metrics.IMeterFactory? meters) -> void
 Community.Zabbix.Listening.ZabbixListener.ZabbixListener(Community.Zabbix.ZabbixListenerOptions! options, System.Func<Community.Zabbix.Listening.ZabbixRequest, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<System.ReadOnlyMemory<byte>>>! handler, Microsoft.AspNetCore.Connections.IConnectionListenerFactory! transport) -> void
 Community.Zabbix.Listening.ZabbixListener.ZabbixListener(Community.Zabbix.ZabbixListenerOptions! options, System.Func<Community.Zabbix.Listening.ZabbixRequest, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<System.ReadOnlyMemory<byte>>>! handler, Microsoft.AspNetCore.Connections.IConnectionListenerFactory! transport, Microsoft.Extensions.Logging.ILoggerFactory? loggers, System.TimeProvider? time, System.Diagnostics.Metrics.IMeterFactory? meters) -> void
 Community.Zabbix.Listening.ZabbixListenerBuilder
 Community.Zabbix.Listening.ZabbixListenerBuilder.Build() -> Community.Zabbix.Listening.ZabbixListener!
-Community.Zabbix.Listening.ZabbixListenerBuilder.Configure(System.Action<Community.Zabbix.ZabbixListenerOptions!>! configure) -> Community.Zabbix.Listening.ZabbixListenerBuilder!
 Community.Zabbix.Listening.ZabbixListenerBuilder.Name.get -> string!
-Community.Zabbix.Listening.ZabbixListenerBuilder.OnRequest(System.Func<Community.Zabbix.Listening.ZabbixConversationContext!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask>! conversation) -> Community.Zabbix.Listening.ZabbixListenerBuilder!
-Community.Zabbix.Listening.ZabbixListenerBuilder.OnRequest(System.Func<Community.Zabbix.Listening.ZabbixRequest, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<System.ReadOnlyMemory<byte>>>! handler) -> Community.Zabbix.Listening.ZabbixListenerBuilder!
 Community.Zabbix.Listening.ZabbixListenerBuilder.Services.get -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
 Community.Zabbix.Listening.ZabbixListenerBuilder.UseLogging(Microsoft.Extensions.Logging.ILoggerFactory! loggers) -> Community.Zabbix.Listening.ZabbixListenerBuilder!
 Community.Zabbix.Listening.ZabbixListenerBuilder.UseMeterFactory(System.Diagnostics.Metrics.IMeterFactory! meters) -> Community.Zabbix.Listening.ZabbixListenerBuilder!
-Community.Zabbix.Listening.ZabbixListenerBuilder.UseSocketTransport(int port) -> Community.Zabbix.Listening.ZabbixListenerBuilder!
-Community.Zabbix.Listening.ZabbixListenerBuilder.UseSocketTransport(System.Net.IPEndPoint! endPoint) -> Community.Zabbix.Listening.ZabbixListenerBuilder!
 Community.Zabbix.Listening.ZabbixListenerBuilder.UseTimeProvider(System.TimeProvider! time) -> Community.Zabbix.Listening.ZabbixListenerBuilder!
-Community.Zabbix.Listening.ZabbixListenerBuilder.WithCertificate(string! certificateFile, string! keyFile, string! caFile) -> Community.Zabbix.Listening.ZabbixListenerBuilder!
 Community.Zabbix.Listening.ZabbixListenerBuilder.ZabbixListenerBuilder() -> void
 Community.Zabbix.Listening.ZabbixPassiveCheckResponder
 Community.Zabbix.Listening.ZabbixPassiveCheckResponder.CheckTimeout.get -> System.TimeSpan
 Community.Zabbix.Listening.ZabbixPassiveCheckResponder.Handler.get -> System.Func<Community.Zabbix.Listening.ZabbixRequest, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<System.ReadOnlyMemory<byte>>>!
-Community.Zabbix.Listening.ZabbixPassiveCheckResponder.ZabbixPassiveCheckResponder(Community.Zabbix.ZabbixItemDictionary! handlers) -> void
-Community.Zabbix.Listening.ZabbixPassiveCheckResponder.ZabbixPassiveCheckResponder(Community.Zabbix.ZabbixItemDictionary! handlers, System.TimeSpan checkTimeout, Microsoft.Extensions.Logging.ILoggerFactory? loggers, System.TimeProvider? time) -> void
+Community.Zabbix.Listening.ZabbixPassiveCheckResponder.ZabbixPassiveCheckResponder(Community.Zabbix.ZabbixItemDictionary! items) -> void
+Community.Zabbix.Listening.ZabbixPassiveCheckResponder.ZabbixPassiveCheckResponder(Community.Zabbix.ZabbixItemDictionary! items, Community.Zabbix.ZabbixPassiveAgentOptions? options, Microsoft.Extensions.Logging.ILoggerFactory? loggers, System.TimeProvider? time) -> void
 Community.Zabbix.Listening.ZabbixRequest
-Community.Zabbix.Listening.ZabbixRequest.Deconstruct(out System.ReadOnlyMemory<byte> Payload, out System.Net.EndPoint? Peer) -> void
+Community.Zabbix.Listening.ZabbixRequest.Deconstruct(out System.ReadOnlyMemory<byte> payload, out System.Net.EndPoint? peer) -> void
 Community.Zabbix.Listening.ZabbixRequest.Equals(Community.Zabbix.Listening.ZabbixRequest other) -> bool
 Community.Zabbix.Listening.ZabbixRequest.Payload.get -> System.ReadOnlyMemory<byte>
 Community.Zabbix.Listening.ZabbixRequest.Payload.init -> void
 Community.Zabbix.Listening.ZabbixRequest.Peer.get -> System.Net.EndPoint?
 Community.Zabbix.Listening.ZabbixRequest.Peer.init -> void
 Community.Zabbix.Listening.ZabbixRequest.ZabbixRequest() -> void
-Community.Zabbix.Listening.ZabbixRequest.ZabbixRequest(System.ReadOnlyMemory<byte> Payload, System.Net.EndPoint? Peer) -> void
+Community.Zabbix.Listening.ZabbixRequest.ZabbixRequest(System.ReadOnlyMemory<byte> payload, System.Net.EndPoint? peer) -> void
 Community.Zabbix.Listening.ZabbixTrapper
-Community.Zabbix.Listening.ZabbixTrapper.Failed.get -> long
+Community.Zabbix.Listening.ZabbixTrapper.FailedCount.get -> long
 Community.Zabbix.Listening.ZabbixTrapper.Handler.get -> System.Func<Community.Zabbix.Listening.ZabbixRequest, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<System.ReadOnlyMemory<byte>>>!
-Community.Zabbix.Listening.ZabbixTrapper.Received.get -> long
+Community.Zabbix.Listening.ZabbixTrapper.ReceivedCount.get -> long
 Community.Zabbix.Listening.ZabbixTrapper.ZabbixTrapper(System.Threading.Channels.ChannelWriter<Community.Zabbix.ZabbixValue!>! values) -> void
 Community.Zabbix.Listening.ZabbixTrapper.ZabbixTrapper(System.Threading.Channels.ChannelWriter<Community.Zabbix.ZabbixValue!>! values, Microsoft.Extensions.Logging.ILoggerFactory? loggers, System.TimeProvider? time, System.Diagnostics.Metrics.IMeterFactory? meters) -> void
 Community.Zabbix.Listening.ZabbixTrapperSource
@@ -145,25 +136,20 @@ Community.Zabbix.Listening.ZabbixTrapperSource.DisposeAsync() -> System.Threadin
 Community.Zabbix.Listening.ZabbixTrapperSource.Listener.get -> Community.Zabbix.Listening.ZabbixListener!
 Community.Zabbix.Listening.ZabbixTrapperSource.ReadAllAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<Community.Zabbix.ZabbixValue!>!
 Community.Zabbix.Listening.ZabbixTrapperSource.StartAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
-Community.Zabbix.Listening.ZabbixTrapperSource.StartedAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
-Community.Zabbix.Listening.ZabbixTrapperSource.StartingAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 Community.Zabbix.Listening.ZabbixTrapperSource.StopAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
-Community.Zabbix.Listening.ZabbixTrapperSource.StoppedAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
-Community.Zabbix.Listening.ZabbixTrapperSource.StoppingAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 Community.Zabbix.Listening.ZabbixTrapperSource.Trapper.get -> Community.Zabbix.Listening.ZabbixTrapper!
 Community.Zabbix.Listening.ZabbixTrapperSource.ZabbixTrapperSource(Community.Zabbix.ZabbixListenerOptions! options, Microsoft.AspNetCore.Connections.IConnectionListenerFactory! transport) -> void
 Community.Zabbix.Listening.ZabbixTrapperSource.ZabbixTrapperSource(Community.Zabbix.ZabbixListenerOptions! options, Microsoft.AspNetCore.Connections.IConnectionListenerFactory! transport, Microsoft.Extensions.Logging.ILoggerFactory? loggers, System.TimeProvider? time, System.Diagnostics.Metrics.IMeterFactory? meters) -> void
 Community.Zabbix.Proxy.ZabbixProxyAdmission
-Community.Zabbix.Proxy.ZabbixProxyAdmission.Config.get -> Community.Zabbix.Proxy.ZabbixProxyConfig!
-Community.Zabbix.Proxy.ZabbixProxyAdmission.For(System.Threading.Channels.ChannelWriter<Community.Zabbix.ZabbixValue!>! store, string! request, System.Net.IPAddress? peer, System.Action<Community.Zabbix.ZabbixValue!, string!>? refused = null) -> System.Threading.Channels.ChannelWriter<Community.Zabbix.ZabbixValue!>!
+Community.Zabbix.Proxy.ZabbixProxyAdmission.Configuration.get -> Community.Zabbix.Proxy.ZabbixProxyConfiguration!
+Community.Zabbix.Proxy.ZabbixProxyAdmission.CreateWriter(System.Threading.Channels.ChannelWriter<Community.Zabbix.ZabbixValue!>! store, string! request, System.Net.IPAddress? peer, System.Action<Community.Zabbix.ZabbixValue!, string!>? refused = null) -> System.Threading.Channels.ChannelWriter<Community.Zabbix.ZabbixValue!>!
+Community.Zabbix.Proxy.ZabbixProxyAdmission.GetRefusalReason(Community.Zabbix.ZabbixValue! value, string! request, System.Net.IPAddress? peer) -> string?
 Community.Zabbix.Proxy.ZabbixProxyAdmission.Knows(Community.Zabbix.ZabbixValue! value) -> bool
 Community.Zabbix.Proxy.ZabbixProxyAdmission.Protocol.get -> System.Version!
-Community.Zabbix.Proxy.ZabbixProxyAdmission.Refusal(Community.Zabbix.ZabbixValue! value, string! request, System.Net.IPAddress? peer) -> string?
 Community.Zabbix.Proxy.ZabbixProxyAutoregistrationItem
 Community.Zabbix.Proxy.ZabbixProxyAutoregistrationItem.<Clone>$() -> Community.Zabbix.Proxy.ZabbixProxyAutoregistrationItem!
 Community.Zabbix.Proxy.ZabbixProxyAutoregistrationItem.Clock.get -> System.DateTimeOffset
 Community.Zabbix.Proxy.ZabbixProxyAutoregistrationItem.Clock.init -> void
-Community.Zabbix.Proxy.ZabbixProxyAutoregistrationItem.Deconstruct(out System.DateTimeOffset Clock, out string! HostName, out string? Ip, out string? Dns, out int? Port, out string? HostMetadata, out int? Flags, out int? TlsAccepted) -> void
 Community.Zabbix.Proxy.ZabbixProxyAutoregistrationItem.Dns.get -> string?
 Community.Zabbix.Proxy.ZabbixProxyAutoregistrationItem.Dns.init -> void
 Community.Zabbix.Proxy.ZabbixProxyAutoregistrationItem.Equals(Community.Zabbix.Proxy.ZabbixProxyAutoregistrationItem? other) -> bool
@@ -173,87 +159,87 @@ Community.Zabbix.Proxy.ZabbixProxyAutoregistrationItem.HostMetadata.get -> strin
 Community.Zabbix.Proxy.ZabbixProxyAutoregistrationItem.HostMetadata.init -> void
 Community.Zabbix.Proxy.ZabbixProxyAutoregistrationItem.HostName.get -> string!
 Community.Zabbix.Proxy.ZabbixProxyAutoregistrationItem.HostName.init -> void
-Community.Zabbix.Proxy.ZabbixProxyAutoregistrationItem.Ip.get -> string?
-Community.Zabbix.Proxy.ZabbixProxyAutoregistrationItem.Ip.init -> void
+Community.Zabbix.Proxy.ZabbixProxyAutoregistrationItem.IP.get -> System.Net.IPAddress?
+Community.Zabbix.Proxy.ZabbixProxyAutoregistrationItem.IP.init -> void
 Community.Zabbix.Proxy.ZabbixProxyAutoregistrationItem.Port.get -> int?
 Community.Zabbix.Proxy.ZabbixProxyAutoregistrationItem.Port.init -> void
-Community.Zabbix.Proxy.ZabbixProxyAutoregistrationItem.TlsAccepted.get -> int?
+Community.Zabbix.Proxy.ZabbixProxyAutoregistrationItem.TlsAccepted.get -> Community.Zabbix.ZabbixTlsConnectMode?
 Community.Zabbix.Proxy.ZabbixProxyAutoregistrationItem.TlsAccepted.init -> void
-Community.Zabbix.Proxy.ZabbixProxyAutoregistrationItem.ZabbixProxyAutoregistrationItem(System.DateTimeOffset Clock, string! HostName, string? Ip, string? Dns, int? Port, string? HostMetadata = null, int? Flags = null, int? TlsAccepted = null) -> void
+Community.Zabbix.Proxy.ZabbixProxyAutoregistrationItem.ZabbixProxyAutoregistrationItem(System.DateTimeOffset clock, string! hostName, System.Net.IPAddress? ip, string? dns, int? port) -> void
+Community.Zabbix.Proxy.ZabbixProxyAutoregistrationItem.ZabbixProxyAutoregistrationItem(System.DateTimeOffset clock, string! hostName, System.Net.IPAddress? ip, string? dns, int? port, string? hostMetadata) -> void
+Community.Zabbix.Proxy.ZabbixProxyAutoregistrationItem.ZabbixProxyAutoregistrationItem(System.DateTimeOffset clock, string! hostName, System.Net.IPAddress? ip, string? dns, int? port, string? hostMetadata, int? flags, Community.Zabbix.ZabbixTlsConnectMode? tlsAccepted) -> void
 Community.Zabbix.Proxy.ZabbixProxyAvailabilityItem
 Community.Zabbix.Proxy.ZabbixProxyAvailabilityItem.<Clone>$() -> Community.Zabbix.Proxy.ZabbixProxyAvailabilityItem!
-Community.Zabbix.Proxy.ZabbixProxyAvailabilityItem.Available.get -> int?
+Community.Zabbix.Proxy.ZabbixProxyAvailabilityItem.Available.get -> Community.Zabbix.ZabbixAvailability?
 Community.Zabbix.Proxy.ZabbixProxyAvailabilityItem.Available.init -> void
-Community.Zabbix.Proxy.ZabbixProxyAvailabilityItem.Deconstruct(out ulong InterfaceId, out int? Available, out string? Error) -> void
 Community.Zabbix.Proxy.ZabbixProxyAvailabilityItem.Equals(Community.Zabbix.Proxy.ZabbixProxyAvailabilityItem? other) -> bool
 Community.Zabbix.Proxy.ZabbixProxyAvailabilityItem.Error.get -> string?
 Community.Zabbix.Proxy.ZabbixProxyAvailabilityItem.Error.init -> void
 Community.Zabbix.Proxy.ZabbixProxyAvailabilityItem.InterfaceId.get -> ulong
 Community.Zabbix.Proxy.ZabbixProxyAvailabilityItem.InterfaceId.init -> void
-Community.Zabbix.Proxy.ZabbixProxyAvailabilityItem.ZabbixProxyAvailabilityItem(ulong InterfaceId, int? Available = null, string? Error = null) -> void
+Community.Zabbix.Proxy.ZabbixProxyAvailabilityItem.ZabbixProxyAvailabilityItem(ulong interfaceId, Community.Zabbix.ZabbixAvailability? available) -> void
+Community.Zabbix.Proxy.ZabbixProxyAvailabilityItem.ZabbixProxyAvailabilityItem(ulong interfaceId, Community.Zabbix.ZabbixAvailability? available, string? error) -> void
 Community.Zabbix.Proxy.ZabbixProxyBacklog
 Community.Zabbix.Proxy.ZabbixProxyBacklog.More = 1 -> Community.Zabbix.Proxy.ZabbixProxyBacklog
 Community.Zabbix.Proxy.ZabbixProxyBacklog.None = 0 -> Community.Zabbix.Proxy.ZabbixProxyBacklog
-Community.Zabbix.Proxy.ZabbixProxyConfig
-Community.Zabbix.Proxy.ZabbixProxyConfig.AgentTimeout.get -> string!
-Community.Zabbix.Proxy.ZabbixProxyConfig.ConfigRevision.get -> long
-Community.Zabbix.Proxy.ZabbixProxyConfig.GlobalMacros.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
-Community.Zabbix.Proxy.ZabbixProxyConfig.HostMacros.get -> System.Collections.Generic.IReadOnlyDictionary<ulong, System.Collections.Generic.IReadOnlyDictionary<string!, string!>!>!
-Community.Zabbix.Proxy.ZabbixProxyConfig.HostmapRevision.get -> long
-Community.Zabbix.Proxy.ZabbixProxyConfig.Hosts.get -> System.Collections.Generic.IReadOnlyDictionary<ulong, Community.Zabbix.Proxy.ZabbixProxyConfigHost!>!
-Community.Zabbix.Proxy.ZabbixProxyConfig.HostsByName.get -> System.Collections.Generic.IReadOnlyDictionary<string!, Community.Zabbix.Proxy.ZabbixProxyConfigHost!>!
-Community.Zabbix.Proxy.ZabbixProxyConfig.Items.get -> System.Collections.Generic.IReadOnlyDictionary<ulong, Community.Zabbix.Proxy.ZabbixProxyConfigItem!>!
-Community.Zabbix.Proxy.ZabbixProxyConfig.ItemsByKey.get -> System.Collections.Generic.IReadOnlyDictionary<(string! Host, string! Key), Community.Zabbix.Proxy.ZabbixProxyConfigItem!>!
-Community.Zabbix.Proxy.ZabbixProxyConfig.Merge(System.Text.Json.JsonElement reply) -> Community.Zabbix.Proxy.ZabbixProxyConfig!
-Community.Zabbix.Proxy.ZabbixProxyConfig.Templates.get -> System.Collections.Generic.IReadOnlyDictionary<ulong, System.Collections.Immutable.ImmutableArray<ulong>>!
-Community.Zabbix.Proxy.ZabbixProxyConfigHost
-Community.Zabbix.Proxy.ZabbixProxyConfigHost.<Clone>$() -> Community.Zabbix.Proxy.ZabbixProxyConfigHost!
-Community.Zabbix.Proxy.ZabbixProxyConfigHost.Deconstruct(out ulong HostId, out string! HostName, out string! Name, out Community.Zabbix.ZabbixHostStatus Status) -> void
-Community.Zabbix.Proxy.ZabbixProxyConfigHost.Equals(Community.Zabbix.Proxy.ZabbixProxyConfigHost? other) -> bool
-Community.Zabbix.Proxy.ZabbixProxyConfigHost.HostId.get -> ulong
-Community.Zabbix.Proxy.ZabbixProxyConfigHost.HostId.init -> void
-Community.Zabbix.Proxy.ZabbixProxyConfigHost.HostName.get -> string!
-Community.Zabbix.Proxy.ZabbixProxyConfigHost.HostName.init -> void
-Community.Zabbix.Proxy.ZabbixProxyConfigHost.Name.get -> string!
-Community.Zabbix.Proxy.ZabbixProxyConfigHost.Name.init -> void
-Community.Zabbix.Proxy.ZabbixProxyConfigHost.Status.get -> Community.Zabbix.ZabbixHostStatus
-Community.Zabbix.Proxy.ZabbixProxyConfigHost.Status.init -> void
-Community.Zabbix.Proxy.ZabbixProxyConfigHost.ZabbixProxyConfigHost(ulong HostId, string! HostName, string! Name, Community.Zabbix.ZabbixHostStatus Status) -> void
-Community.Zabbix.Proxy.ZabbixProxyConfigItem
-Community.Zabbix.Proxy.ZabbixProxyConfigItem.<Clone>$() -> Community.Zabbix.Proxy.ZabbixProxyConfigItem!
-Community.Zabbix.Proxy.ZabbixProxyConfigItem.AllowTraps.get -> bool
-Community.Zabbix.Proxy.ZabbixProxyConfigItem.AllowTraps.init -> void
-Community.Zabbix.Proxy.ZabbixProxyConfigItem.Deconstruct(out ulong ItemId, out ulong HostId, out string! Key, out Community.Zabbix.ZabbixItemType Type, out Community.Zabbix.ZabbixItemStatus Status, out System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixPeer>! TrapperHosts, out bool AllowTraps, out Community.Zabbix.ZabbixInterval Delay, out Community.Zabbix.ZabbixDuration? Timeout) -> void
-Community.Zabbix.Proxy.ZabbixProxyConfigItem.Delay.get -> Community.Zabbix.ZabbixInterval
-Community.Zabbix.Proxy.ZabbixProxyConfigItem.Delay.init -> void
-Community.Zabbix.Proxy.ZabbixProxyConfigItem.Equals(Community.Zabbix.Proxy.ZabbixProxyConfigItem? other) -> bool
-Community.Zabbix.Proxy.ZabbixProxyConfigItem.HostId.get -> ulong
-Community.Zabbix.Proxy.ZabbixProxyConfigItem.HostId.init -> void
-Community.Zabbix.Proxy.ZabbixProxyConfigItem.ItemId.get -> ulong
-Community.Zabbix.Proxy.ZabbixProxyConfigItem.ItemId.init -> void
-Community.Zabbix.Proxy.ZabbixProxyConfigItem.Key.get -> string!
-Community.Zabbix.Proxy.ZabbixProxyConfigItem.Key.init -> void
-Community.Zabbix.Proxy.ZabbixProxyConfigItem.Status.get -> Community.Zabbix.ZabbixItemStatus
-Community.Zabbix.Proxy.ZabbixProxyConfigItem.Status.init -> void
-Community.Zabbix.Proxy.ZabbixProxyConfigItem.Timeout.get -> Community.Zabbix.ZabbixDuration?
-Community.Zabbix.Proxy.ZabbixProxyConfigItem.Timeout.init -> void
-Community.Zabbix.Proxy.ZabbixProxyConfigItem.TrapperHosts.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixPeer>!
-Community.Zabbix.Proxy.ZabbixProxyConfigItem.TrapperHosts.init -> void
-Community.Zabbix.Proxy.ZabbixProxyConfigItem.Type.get -> Community.Zabbix.ZabbixItemType
-Community.Zabbix.Proxy.ZabbixProxyConfigItem.Type.init -> void
-Community.Zabbix.Proxy.ZabbixProxyConfigItem.ZabbixProxyConfigItem(ulong ItemId, ulong HostId, string! Key, Community.Zabbix.ZabbixItemType Type, Community.Zabbix.ZabbixItemStatus Status, System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixPeer>! TrapperHosts, bool AllowTraps, Community.Zabbix.ZabbixInterval Delay = default(Community.Zabbix.ZabbixInterval), Community.Zabbix.ZabbixDuration? Timeout = null) -> void
-Community.Zabbix.Proxy.ZabbixProxyConfigVerdict
-Community.Zabbix.Proxy.ZabbixProxyConfigVerdict.Equals(Community.Zabbix.Proxy.ZabbixProxyConfigVerdict other) -> bool
-Community.Zabbix.Proxy.ZabbixProxyConfigVerdict.IsAccepted.get -> bool
-Community.Zabbix.Proxy.ZabbixProxyConfigVerdict.Reason.get -> string?
-Community.Zabbix.Proxy.ZabbixProxyConfigVerdict.ZabbixProxyConfigVerdict() -> void
+Community.Zabbix.Proxy.ZabbixProxyConfiguration
+Community.Zabbix.Proxy.ZabbixProxyConfiguration.AgentTimeout.get -> Community.Zabbix.ZabbixDuration?
+Community.Zabbix.Proxy.ZabbixProxyConfiguration.ConfigurationRevision.get -> long
+Community.Zabbix.Proxy.ZabbixProxyConfiguration.GlobalMacros.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+Community.Zabbix.Proxy.ZabbixProxyConfiguration.HostMacros.get -> System.Collections.Generic.IReadOnlyDictionary<ulong, System.Collections.Generic.IReadOnlyDictionary<string!, string!>!>!
+Community.Zabbix.Proxy.ZabbixProxyConfiguration.HostmapRevision.get -> long
+Community.Zabbix.Proxy.ZabbixProxyConfiguration.Hosts.get -> System.Collections.Generic.IReadOnlyDictionary<ulong, Community.Zabbix.Proxy.ZabbixProxyConfigurationHost!>!
+Community.Zabbix.Proxy.ZabbixProxyConfiguration.HostsByName.get -> System.Collections.Generic.IReadOnlyDictionary<string!, Community.Zabbix.Proxy.ZabbixProxyConfigurationHost!>!
+Community.Zabbix.Proxy.ZabbixProxyConfiguration.Items.get -> System.Collections.Generic.IReadOnlyDictionary<ulong, Community.Zabbix.Proxy.ZabbixProxyConfigurationItem!>!
+Community.Zabbix.Proxy.ZabbixProxyConfiguration.ItemsByKey.get -> System.Collections.Generic.IReadOnlyDictionary<(string! Host, string! Key), Community.Zabbix.Proxy.ZabbixProxyConfigurationItem!>!
+Community.Zabbix.Proxy.ZabbixProxyConfiguration.Merge(System.Text.Json.JsonElement reply) -> Community.Zabbix.Proxy.ZabbixProxyConfiguration!
+Community.Zabbix.Proxy.ZabbixProxyConfiguration.Templates.get -> System.Collections.Generic.IReadOnlyDictionary<ulong, System.Collections.Immutable.ImmutableArray<ulong>>!
+Community.Zabbix.Proxy.ZabbixProxyConfigurationHost
+Community.Zabbix.Proxy.ZabbixProxyConfigurationHost.<Clone>$() -> Community.Zabbix.Proxy.ZabbixProxyConfigurationHost!
+Community.Zabbix.Proxy.ZabbixProxyConfigurationHost.Equals(Community.Zabbix.Proxy.ZabbixProxyConfigurationHost? other) -> bool
+Community.Zabbix.Proxy.ZabbixProxyConfigurationHost.HostId.get -> ulong
+Community.Zabbix.Proxy.ZabbixProxyConfigurationHost.HostId.init -> void
+Community.Zabbix.Proxy.ZabbixProxyConfigurationHost.HostName.get -> string!
+Community.Zabbix.Proxy.ZabbixProxyConfigurationHost.HostName.init -> void
+Community.Zabbix.Proxy.ZabbixProxyConfigurationHost.Name.get -> string!
+Community.Zabbix.Proxy.ZabbixProxyConfigurationHost.Name.init -> void
+Community.Zabbix.Proxy.ZabbixProxyConfigurationHost.Status.get -> Community.Zabbix.ZabbixHostStatus
+Community.Zabbix.Proxy.ZabbixProxyConfigurationHost.Status.init -> void
+Community.Zabbix.Proxy.ZabbixProxyConfigurationHost.ZabbixProxyConfigurationHost(ulong hostId, string! hostName, string! name, Community.Zabbix.ZabbixHostStatus status) -> void
+Community.Zabbix.Proxy.ZabbixProxyConfigurationItem
+Community.Zabbix.Proxy.ZabbixProxyConfigurationItem.<Clone>$() -> Community.Zabbix.Proxy.ZabbixProxyConfigurationItem!
+Community.Zabbix.Proxy.ZabbixProxyConfigurationItem.AllowTraps.get -> bool
+Community.Zabbix.Proxy.ZabbixProxyConfigurationItem.AllowTraps.init -> void
+Community.Zabbix.Proxy.ZabbixProxyConfigurationItem.Delay.get -> Community.Zabbix.ZabbixInterval
+Community.Zabbix.Proxy.ZabbixProxyConfigurationItem.Delay.init -> void
+Community.Zabbix.Proxy.ZabbixProxyConfigurationItem.Equals(Community.Zabbix.Proxy.ZabbixProxyConfigurationItem? other) -> bool
+Community.Zabbix.Proxy.ZabbixProxyConfigurationItem.HostId.get -> ulong
+Community.Zabbix.Proxy.ZabbixProxyConfigurationItem.HostId.init -> void
+Community.Zabbix.Proxy.ZabbixProxyConfigurationItem.ItemId.get -> ulong
+Community.Zabbix.Proxy.ZabbixProxyConfigurationItem.ItemId.init -> void
+Community.Zabbix.Proxy.ZabbixProxyConfigurationItem.Key.get -> string!
+Community.Zabbix.Proxy.ZabbixProxyConfigurationItem.Key.init -> void
+Community.Zabbix.Proxy.ZabbixProxyConfigurationItem.Status.get -> Community.Zabbix.ZabbixItemStatus
+Community.Zabbix.Proxy.ZabbixProxyConfigurationItem.Status.init -> void
+Community.Zabbix.Proxy.ZabbixProxyConfigurationItem.Timeout.get -> Community.Zabbix.ZabbixDuration?
+Community.Zabbix.Proxy.ZabbixProxyConfigurationItem.Timeout.init -> void
+Community.Zabbix.Proxy.ZabbixProxyConfigurationItem.TrapperHosts.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixPeer>!
+Community.Zabbix.Proxy.ZabbixProxyConfigurationItem.TrapperHosts.init -> void
+Community.Zabbix.Proxy.ZabbixProxyConfigurationItem.Type.get -> Community.Zabbix.ZabbixItemType
+Community.Zabbix.Proxy.ZabbixProxyConfigurationItem.Type.init -> void
+Community.Zabbix.Proxy.ZabbixProxyConfigurationItem.ZabbixProxyConfigurationItem(ulong itemId, ulong hostId, string! key, Community.Zabbix.ZabbixItemType type, Community.Zabbix.ZabbixItemStatus status, System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixPeer>! trapperHosts, bool allowTraps) -> void
+Community.Zabbix.Proxy.ZabbixProxyConfigurationItem.ZabbixProxyConfigurationItem(ulong itemId, ulong hostId, string! key, Community.Zabbix.ZabbixItemType type, Community.Zabbix.ZabbixItemStatus status, System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixPeer>! trapperHosts, bool allowTraps, Community.Zabbix.ZabbixInterval delay, Community.Zabbix.ZabbixDuration? timeout) -> void
+Community.Zabbix.Proxy.ZabbixProxyConfigurationVerdict
+Community.Zabbix.Proxy.ZabbixProxyConfigurationVerdict.Equals(Community.Zabbix.Proxy.ZabbixProxyConfigurationVerdict other) -> bool
+Community.Zabbix.Proxy.ZabbixProxyConfigurationVerdict.IsAccepted.get -> bool
+Community.Zabbix.Proxy.ZabbixProxyConfigurationVerdict.Reason.get -> string?
+Community.Zabbix.Proxy.ZabbixProxyConfigurationVerdict.ZabbixProxyConfigurationVerdict() -> void
 Community.Zabbix.Proxy.ZabbixProxyDataPage
 Community.Zabbix.Proxy.ZabbixProxyDataPage.<Clone>$() -> Community.Zabbix.Proxy.ZabbixProxyDataPage!
 Community.Zabbix.Proxy.ZabbixProxyDataPage.Autoregistration.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.Proxy.ZabbixProxyAutoregistrationItem!>?
 Community.Zabbix.Proxy.ZabbixProxyDataPage.Autoregistration.init -> void
 Community.Zabbix.Proxy.ZabbixProxyDataPage.Availability.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.Proxy.ZabbixProxyAvailabilityItem!>?
 Community.Zabbix.Proxy.ZabbixProxyDataPage.Availability.init -> void
-Community.Zabbix.Proxy.ZabbixProxyDataPage.Deconstruct(out System.Collections.Generic.IReadOnlyList<Community.Zabbix.Proxy.ZabbixProxyHistoryItem!>? History, out System.Collections.Generic.IReadOnlyList<Community.Zabbix.Proxy.ZabbixProxyDiscoveryItem!>? Discovery, out System.Collections.Generic.IReadOnlyList<Community.Zabbix.Proxy.ZabbixProxyAutoregistrationItem!>? Autoregistration, out System.Collections.Generic.IReadOnlyList<Community.Zabbix.Proxy.ZabbixProxyAvailabilityItem!>? Availability, out System.Collections.Generic.IReadOnlyList<Community.Zabbix.Proxy.ZabbixProxyTaskResult!>? Tasks) -> void
 Community.Zabbix.Proxy.ZabbixProxyDataPage.Discovery.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.Proxy.ZabbixProxyDiscoveryItem!>?
 Community.Zabbix.Proxy.ZabbixProxyDataPage.Discovery.init -> void
 Community.Zabbix.Proxy.ZabbixProxyDataPage.Equals(Community.Zabbix.Proxy.ZabbixProxyDataPage? other) -> bool
@@ -262,7 +248,9 @@ Community.Zabbix.Proxy.ZabbixProxyDataPage.History.init -> void
 Community.Zabbix.Proxy.ZabbixProxyDataPage.IsEmpty.get -> bool
 Community.Zabbix.Proxy.ZabbixProxyDataPage.Tasks.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.Proxy.ZabbixProxyTaskResult!>?
 Community.Zabbix.Proxy.ZabbixProxyDataPage.Tasks.init -> void
-Community.Zabbix.Proxy.ZabbixProxyDataPage.ZabbixProxyDataPage(System.Collections.Generic.IReadOnlyList<Community.Zabbix.Proxy.ZabbixProxyHistoryItem!>? History = null, System.Collections.Generic.IReadOnlyList<Community.Zabbix.Proxy.ZabbixProxyDiscoveryItem!>? Discovery = null, System.Collections.Generic.IReadOnlyList<Community.Zabbix.Proxy.ZabbixProxyAutoregistrationItem!>? Autoregistration = null, System.Collections.Generic.IReadOnlyList<Community.Zabbix.Proxy.ZabbixProxyAvailabilityItem!>? Availability = null, System.Collections.Generic.IReadOnlyList<Community.Zabbix.Proxy.ZabbixProxyTaskResult!>? Tasks = null) -> void
+Community.Zabbix.Proxy.ZabbixProxyDataPage.ZabbixProxyDataPage() -> void
+Community.Zabbix.Proxy.ZabbixProxyDataPage.ZabbixProxyDataPage(System.Collections.Generic.IReadOnlyList<Community.Zabbix.Proxy.ZabbixProxyHistoryItem!>? history) -> void
+Community.Zabbix.Proxy.ZabbixProxyDataPage.ZabbixProxyDataPage(System.Collections.Generic.IReadOnlyList<Community.Zabbix.Proxy.ZabbixProxyHistoryItem!>? history, System.Collections.Generic.IReadOnlyList<Community.Zabbix.Proxy.ZabbixProxyDiscoveryItem!>? discovery, System.Collections.Generic.IReadOnlyList<Community.Zabbix.Proxy.ZabbixProxyAutoregistrationItem!>? autoregistration, System.Collections.Generic.IReadOnlyList<Community.Zabbix.Proxy.ZabbixProxyAvailabilityItem!>? availability, System.Collections.Generic.IReadOnlyList<Community.Zabbix.Proxy.ZabbixProxyTaskResult!>? tasks) -> void
 Community.Zabbix.Proxy.ZabbixProxyDataProviders
 Community.Zabbix.Proxy.ZabbixProxyDataRequest
 Community.Zabbix.Proxy.ZabbixProxyDataRequest.<Clone>$() -> Community.Zabbix.Proxy.ZabbixProxyDataRequest!
@@ -272,7 +260,6 @@ Community.Zabbix.Proxy.ZabbixProxyDataRequest.Availability.get -> System.Collect
 Community.Zabbix.Proxy.ZabbixProxyDataRequest.Availability.init -> void
 Community.Zabbix.Proxy.ZabbixProxyDataRequest.Clock.get -> System.DateTimeOffset
 Community.Zabbix.Proxy.ZabbixProxyDataRequest.Clock.init -> void
-Community.Zabbix.Proxy.ZabbixProxyDataRequest.Deconstruct(out string? Request, out string? Host, out string! Session, out System.Collections.Generic.IReadOnlyList<Community.Zabbix.Proxy.ZabbixProxyHistoryItem!>? History, out System.Collections.Generic.IReadOnlyList<Community.Zabbix.Proxy.ZabbixProxyDiscoveryItem!>? Discovery, out System.Collections.Generic.IReadOnlyList<Community.Zabbix.Proxy.ZabbixProxyAutoregistrationItem!>? Autoregistration, out System.Collections.Generic.IReadOnlyList<Community.Zabbix.Proxy.ZabbixProxyAvailabilityItem!>? Availability, out System.Collections.Generic.IReadOnlyList<Community.Zabbix.Proxy.ZabbixProxyTaskResult!>? Tasks, out int? More, out System.Version! Version, out System.DateTimeOffset Clock, out long? ProxyDelay) -> void
 Community.Zabbix.Proxy.ZabbixProxyDataRequest.Discovery.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.Proxy.ZabbixProxyDiscoveryItem!>?
 Community.Zabbix.Proxy.ZabbixProxyDataRequest.Discovery.init -> void
 Community.Zabbix.Proxy.ZabbixProxyDataRequest.Equals(Community.Zabbix.Proxy.ZabbixProxyDataRequest? other) -> bool
@@ -280,9 +267,9 @@ Community.Zabbix.Proxy.ZabbixProxyDataRequest.History.get -> System.Collections.
 Community.Zabbix.Proxy.ZabbixProxyDataRequest.History.init -> void
 Community.Zabbix.Proxy.ZabbixProxyDataRequest.Host.get -> string?
 Community.Zabbix.Proxy.ZabbixProxyDataRequest.Host.init -> void
-Community.Zabbix.Proxy.ZabbixProxyDataRequest.More.get -> int?
+Community.Zabbix.Proxy.ZabbixProxyDataRequest.More.get -> Community.Zabbix.Proxy.ZabbixProxyBacklog?
 Community.Zabbix.Proxy.ZabbixProxyDataRequest.More.init -> void
-Community.Zabbix.Proxy.ZabbixProxyDataRequest.ProxyDelay.get -> long?
+Community.Zabbix.Proxy.ZabbixProxyDataRequest.ProxyDelay.get -> System.TimeSpan?
 Community.Zabbix.Proxy.ZabbixProxyDataRequest.ProxyDelay.init -> void
 Community.Zabbix.Proxy.ZabbixProxyDataRequest.Request.get -> string?
 Community.Zabbix.Proxy.ZabbixProxyDataRequest.Request.init -> void
@@ -292,26 +279,25 @@ Community.Zabbix.Proxy.ZabbixProxyDataRequest.Tasks.get -> System.Collections.Ge
 Community.Zabbix.Proxy.ZabbixProxyDataRequest.Tasks.init -> void
 Community.Zabbix.Proxy.ZabbixProxyDataRequest.Version.get -> System.Version!
 Community.Zabbix.Proxy.ZabbixProxyDataRequest.Version.init -> void
-Community.Zabbix.Proxy.ZabbixProxyDataRequest.ZabbixProxyDataRequest(string? Request, string? Host, string! Session, System.Collections.Generic.IReadOnlyList<Community.Zabbix.Proxy.ZabbixProxyHistoryItem!>? History, System.Collections.Generic.IReadOnlyList<Community.Zabbix.Proxy.ZabbixProxyDiscoveryItem!>? Discovery, System.Collections.Generic.IReadOnlyList<Community.Zabbix.Proxy.ZabbixProxyAutoregistrationItem!>? Autoregistration, System.Collections.Generic.IReadOnlyList<Community.Zabbix.Proxy.ZabbixProxyAvailabilityItem!>? Availability, System.Collections.Generic.IReadOnlyList<Community.Zabbix.Proxy.ZabbixProxyTaskResult!>? Tasks, int? More, System.Version! Version, System.DateTimeOffset Clock, long? ProxyDelay) -> void
+Community.Zabbix.Proxy.ZabbixProxyDataRequest.ZabbixProxyDataRequest(string? request, string? host, string! session, System.Collections.Generic.IReadOnlyList<Community.Zabbix.Proxy.ZabbixProxyHistoryItem!>? history, System.Collections.Generic.IReadOnlyList<Community.Zabbix.Proxy.ZabbixProxyDiscoveryItem!>? discovery, System.Collections.Generic.IReadOnlyList<Community.Zabbix.Proxy.ZabbixProxyAutoregistrationItem!>? autoregistration, System.Collections.Generic.IReadOnlyList<Community.Zabbix.Proxy.ZabbixProxyAvailabilityItem!>? availability, System.Collections.Generic.IReadOnlyList<Community.Zabbix.Proxy.ZabbixProxyTaskResult!>? tasks, Community.Zabbix.Proxy.ZabbixProxyBacklog? more, System.Version! version, System.DateTimeOffset clock, System.TimeSpan? proxyDelay) -> void
 Community.Zabbix.Proxy.ZabbixProxyDiscoveredHost
 Community.Zabbix.Proxy.ZabbixProxyDiscoveredHost.<Clone>$() -> Community.Zabbix.Proxy.ZabbixProxyDiscoveredHost!
 Community.Zabbix.Proxy.ZabbixProxyDiscoveredHost.Clock.get -> System.DateTimeOffset
 Community.Zabbix.Proxy.ZabbixProxyDiscoveredHost.Clock.init -> void
-Community.Zabbix.Proxy.ZabbixProxyDiscoveredHost.Deconstruct(out ulong NetworkDiscoveryRuleId, out string! Ip, out System.DateTimeOffset Clock, out System.Collections.Generic.IReadOnlyList<Community.Zabbix.Proxy.ZabbixProxyDiscoveredService!>! Services, out string? Dns) -> void
 Community.Zabbix.Proxy.ZabbixProxyDiscoveredHost.Dns.get -> string?
 Community.Zabbix.Proxy.ZabbixProxyDiscoveredHost.Dns.init -> void
 Community.Zabbix.Proxy.ZabbixProxyDiscoveredHost.Equals(Community.Zabbix.Proxy.ZabbixProxyDiscoveredHost? other) -> bool
-Community.Zabbix.Proxy.ZabbixProxyDiscoveredHost.Ip.get -> string!
-Community.Zabbix.Proxy.ZabbixProxyDiscoveredHost.Ip.init -> void
+Community.Zabbix.Proxy.ZabbixProxyDiscoveredHost.IP.get -> string!
+Community.Zabbix.Proxy.ZabbixProxyDiscoveredHost.IP.init -> void
 Community.Zabbix.Proxy.ZabbixProxyDiscoveredHost.NetworkDiscoveryRuleId.get -> ulong
 Community.Zabbix.Proxy.ZabbixProxyDiscoveredHost.NetworkDiscoveryRuleId.init -> void
 Community.Zabbix.Proxy.ZabbixProxyDiscoveredHost.Services.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.Proxy.ZabbixProxyDiscoveredService!>!
 Community.Zabbix.Proxy.ZabbixProxyDiscoveredHost.Services.init -> void
 Community.Zabbix.Proxy.ZabbixProxyDiscoveredHost.ToRows() -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.Proxy.ZabbixProxyDiscoveryItem!>!
-Community.Zabbix.Proxy.ZabbixProxyDiscoveredHost.ZabbixProxyDiscoveredHost(ulong NetworkDiscoveryRuleId, string! Ip, System.DateTimeOffset Clock, System.Collections.Generic.IReadOnlyList<Community.Zabbix.Proxy.ZabbixProxyDiscoveredService!>! Services, string? Dns = null) -> void
+Community.Zabbix.Proxy.ZabbixProxyDiscoveredHost.ZabbixProxyDiscoveredHost(ulong networkDiscoveryRuleId, string! ip, System.DateTimeOffset clock, System.Collections.Generic.IReadOnlyList<Community.Zabbix.Proxy.ZabbixProxyDiscoveredService!>! services) -> void
+Community.Zabbix.Proxy.ZabbixProxyDiscoveredHost.ZabbixProxyDiscoveredHost(ulong networkDiscoveryRuleId, string! ip, System.DateTimeOffset clock, System.Collections.Generic.IReadOnlyList<Community.Zabbix.Proxy.ZabbixProxyDiscoveredService!>! services, string? dns) -> void
 Community.Zabbix.Proxy.ZabbixProxyDiscoveredService
 Community.Zabbix.Proxy.ZabbixProxyDiscoveredService.<Clone>$() -> Community.Zabbix.Proxy.ZabbixProxyDiscoveredService!
-Community.Zabbix.Proxy.ZabbixProxyDiscoveredService.Deconstruct(out ulong NetworkDiscoveryCheckId, out int Port, out bool IsUp, out string? Value) -> void
 Community.Zabbix.Proxy.ZabbixProxyDiscoveredService.Equals(Community.Zabbix.Proxy.ZabbixProxyDiscoveredService? other) -> bool
 Community.Zabbix.Proxy.ZabbixProxyDiscoveredService.IsUp.get -> bool
 Community.Zabbix.Proxy.ZabbixProxyDiscoveredService.IsUp.init -> void
@@ -321,20 +307,20 @@ Community.Zabbix.Proxy.ZabbixProxyDiscoveredService.Port.get -> int
 Community.Zabbix.Proxy.ZabbixProxyDiscoveredService.Port.init -> void
 Community.Zabbix.Proxy.ZabbixProxyDiscoveredService.Value.get -> string?
 Community.Zabbix.Proxy.ZabbixProxyDiscoveredService.Value.init -> void
-Community.Zabbix.Proxy.ZabbixProxyDiscoveredService.ZabbixProxyDiscoveredService(ulong NetworkDiscoveryCheckId, int Port, bool IsUp, string? Value = null) -> void
+Community.Zabbix.Proxy.ZabbixProxyDiscoveredService.ZabbixProxyDiscoveredService(ulong networkDiscoveryCheckId, int port, bool isUp) -> void
+Community.Zabbix.Proxy.ZabbixProxyDiscoveredService.ZabbixProxyDiscoveredService(ulong networkDiscoveryCheckId, int port, bool isUp, string? value) -> void
 Community.Zabbix.Proxy.ZabbixProxyDiscovery
 Community.Zabbix.Proxy.ZabbixProxyDiscoveryItem
 Community.Zabbix.Proxy.ZabbixProxyDiscoveryItem.<Clone>$() -> Community.Zabbix.Proxy.ZabbixProxyDiscoveryItem!
 Community.Zabbix.Proxy.ZabbixProxyDiscoveryItem.Clock.get -> System.DateTimeOffset
 Community.Zabbix.Proxy.ZabbixProxyDiscoveryItem.Clock.init -> void
-Community.Zabbix.Proxy.ZabbixProxyDiscoveryItem.Deconstruct(out System.DateTimeOffset Clock, out ulong NetworkDiscoveryRuleId, out ulong NetworkDiscoveryCheckId, out string! Ip, out string? Dns, out int Port, out string? Value, out int Status, out string? Error) -> void
 Community.Zabbix.Proxy.ZabbixProxyDiscoveryItem.Dns.get -> string?
 Community.Zabbix.Proxy.ZabbixProxyDiscoveryItem.Dns.init -> void
 Community.Zabbix.Proxy.ZabbixProxyDiscoveryItem.Equals(Community.Zabbix.Proxy.ZabbixProxyDiscoveryItem? other) -> bool
 Community.Zabbix.Proxy.ZabbixProxyDiscoveryItem.Error.get -> string?
 Community.Zabbix.Proxy.ZabbixProxyDiscoveryItem.Error.init -> void
-Community.Zabbix.Proxy.ZabbixProxyDiscoveryItem.Ip.get -> string!
-Community.Zabbix.Proxy.ZabbixProxyDiscoveryItem.Ip.init -> void
+Community.Zabbix.Proxy.ZabbixProxyDiscoveryItem.IP.get -> string!
+Community.Zabbix.Proxy.ZabbixProxyDiscoveryItem.IP.init -> void
 Community.Zabbix.Proxy.ZabbixProxyDiscoveryItem.NetworkDiscoveryCheckId.get -> ulong
 Community.Zabbix.Proxy.ZabbixProxyDiscoveryItem.NetworkDiscoveryCheckId.init -> void
 Community.Zabbix.Proxy.ZabbixProxyDiscoveryItem.NetworkDiscoveryRuleId.get -> ulong
@@ -345,12 +331,12 @@ Community.Zabbix.Proxy.ZabbixProxyDiscoveryItem.Status.get -> int
 Community.Zabbix.Proxy.ZabbixProxyDiscoveryItem.Status.init -> void
 Community.Zabbix.Proxy.ZabbixProxyDiscoveryItem.Value.get -> string?
 Community.Zabbix.Proxy.ZabbixProxyDiscoveryItem.Value.init -> void
-Community.Zabbix.Proxy.ZabbixProxyDiscoveryItem.ZabbixProxyDiscoveryItem(System.DateTimeOffset Clock, ulong NetworkDiscoveryRuleId, ulong NetworkDiscoveryCheckId, string! Ip, string? Dns, int Port, string? Value, int Status, string? Error = null) -> void
+Community.Zabbix.Proxy.ZabbixProxyDiscoveryItem.ZabbixProxyDiscoveryItem(System.DateTimeOffset clock, ulong networkDiscoveryRuleId, ulong networkDiscoveryCheckId, string! ip, string? dns, int port, string? value, int status) -> void
+Community.Zabbix.Proxy.ZabbixProxyDiscoveryItem.ZabbixProxyDiscoveryItem(System.DateTimeOffset clock, ulong networkDiscoveryRuleId, ulong networkDiscoveryCheckId, string! ip, string? dns, int port, string? value, int status, string? error) -> void
 Community.Zabbix.Proxy.ZabbixProxyHistoryItem
 Community.Zabbix.Proxy.ZabbixProxyHistoryItem.<Clone>$() -> Community.Zabbix.Proxy.ZabbixProxyHistoryItem!
 Community.Zabbix.Proxy.ZabbixProxyHistoryItem.Clock.get -> System.DateTimeOffset
 Community.Zabbix.Proxy.ZabbixProxyHistoryItem.Clock.init -> void
-Community.Zabbix.Proxy.ZabbixProxyHistoryItem.Deconstruct(out long Sequence, out ulong ItemId, out System.DateTimeOffset Clock, out string? Value, out int? State) -> void
 Community.Zabbix.Proxy.ZabbixProxyHistoryItem.Equals(Community.Zabbix.Proxy.ZabbixProxyHistoryItem? other) -> bool
 Community.Zabbix.Proxy.ZabbixProxyHistoryItem.ItemId.get -> ulong
 Community.Zabbix.Proxy.ZabbixProxyHistoryItem.ItemId.init -> void
@@ -360,7 +346,8 @@ Community.Zabbix.Proxy.ZabbixProxyHistoryItem.State.get -> int?
 Community.Zabbix.Proxy.ZabbixProxyHistoryItem.State.init -> void
 Community.Zabbix.Proxy.ZabbixProxyHistoryItem.Value.get -> string?
 Community.Zabbix.Proxy.ZabbixProxyHistoryItem.Value.init -> void
-Community.Zabbix.Proxy.ZabbixProxyHistoryItem.ZabbixProxyHistoryItem(long Sequence, ulong ItemId, System.DateTimeOffset Clock, string? Value, int? State = null) -> void
+Community.Zabbix.Proxy.ZabbixProxyHistoryItem.ZabbixProxyHistoryItem(long sequence, ulong itemId, System.DateTimeOffset clock, string? value) -> void
+Community.Zabbix.Proxy.ZabbixProxyHistoryItem.ZabbixProxyHistoryItem(long sequence, ulong itemId, System.DateTimeOffset clock, string? value, int? state) -> void
 Community.Zabbix.Proxy.ZabbixProxyRefusedException
 Community.Zabbix.Proxy.ZabbixProxyRefusedException.Info.get -> string?
 Community.Zabbix.Proxy.ZabbixProxyRefusedException.Request.get -> string?
@@ -371,7 +358,6 @@ Community.Zabbix.Proxy.ZabbixProxyRefusedException.ZabbixProxyRefusedException(s
 Community.Zabbix.Proxy.ZabbixProxyRefusedException.ZabbixProxyRefusedException(string! request, string? info, System.Version? serverVersion) -> void
 Community.Zabbix.Proxy.ZabbixProxyResponse
 Community.Zabbix.Proxy.ZabbixProxyResponse.<Clone>$() -> Community.Zabbix.Proxy.ZabbixProxyResponse!
-Community.Zabbix.Proxy.ZabbixProxyResponse.Deconstruct(out string? Response, out string? Info, out string? Upload, out System.Version? Version, out System.Text.Json.JsonElement? Tasks) -> void
 Community.Zabbix.Proxy.ZabbixProxyResponse.Equals(Community.Zabbix.Proxy.ZabbixProxyResponse? other) -> bool
 Community.Zabbix.Proxy.ZabbixProxyResponse.Info.get -> string?
 Community.Zabbix.Proxy.ZabbixProxyResponse.Info.init -> void
@@ -379,30 +365,41 @@ Community.Zabbix.Proxy.ZabbixProxyResponse.IsSuccess.get -> bool
 Community.Zabbix.Proxy.ZabbixProxyResponse.Response.get -> string?
 Community.Zabbix.Proxy.ZabbixProxyResponse.Response.init -> void
 Community.Zabbix.Proxy.ZabbixProxyResponse.TaskCount.get -> int
-Community.Zabbix.Proxy.ZabbixProxyResponse.Tasks.get -> System.Text.Json.JsonElement?
+Community.Zabbix.Proxy.ZabbixProxyResponse.Tasks.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.Proxy.ZabbixProxyTask!>?
 Community.Zabbix.Proxy.ZabbixProxyResponse.Tasks.init -> void
 Community.Zabbix.Proxy.ZabbixProxyResponse.Upload.get -> string?
 Community.Zabbix.Proxy.ZabbixProxyResponse.Upload.init -> void
 Community.Zabbix.Proxy.ZabbixProxyResponse.UploadDisabled.get -> bool
 Community.Zabbix.Proxy.ZabbixProxyResponse.Version.get -> System.Version?
 Community.Zabbix.Proxy.ZabbixProxyResponse.Version.init -> void
-Community.Zabbix.Proxy.ZabbixProxyResponse.ZabbixProxyResponse(string? Response, string? Info, string? Upload, System.Version? Version, System.Text.Json.JsonElement? Tasks) -> void
-Community.Zabbix.Proxy.ZabbixProxyResponseTasks
+Community.Zabbix.Proxy.ZabbixProxyResponse.ZabbixProxyResponse(string? response, string? info, string? upload, System.Version? version, System.Collections.Generic.IReadOnlyList<Community.Zabbix.Proxy.ZabbixProxyTask!>? tasks) -> void
+Community.Zabbix.Proxy.ZabbixProxyStatisticsRequest
+Community.Zabbix.Proxy.ZabbixProxyStatisticsRequest.<Clone>$() -> Community.Zabbix.Proxy.ZabbixProxyStatisticsRequest!
+Community.Zabbix.Proxy.ZabbixProxyStatisticsRequest.Equals(Community.Zabbix.Proxy.ZabbixProxyStatisticsRequest? other) -> bool
+Community.Zabbix.Proxy.ZabbixProxyStatisticsRequest.From.get -> Community.Zabbix.ZabbixDuration?
+Community.Zabbix.Proxy.ZabbixProxyStatisticsRequest.From.init -> void
+Community.Zabbix.Proxy.ZabbixProxyStatisticsRequest.IsQueue.get -> bool
+Community.Zabbix.Proxy.ZabbixProxyStatisticsRequest.Peer.get -> System.Net.EndPoint?
+Community.Zabbix.Proxy.ZabbixProxyStatisticsRequest.Peer.init -> void
+Community.Zabbix.Proxy.ZabbixProxyStatisticsRequest.To.get -> Community.Zabbix.ZabbixDuration?
+Community.Zabbix.Proxy.ZabbixProxyStatisticsRequest.To.init -> void
+Community.Zabbix.Proxy.ZabbixProxyStatisticsRequest.Type.get -> string?
+Community.Zabbix.Proxy.ZabbixProxyStatisticsRequest.Type.init -> void
+Community.Zabbix.Proxy.ZabbixProxyStatisticsRequest.ZabbixProxyStatisticsRequest(string? type, Community.Zabbix.ZabbixDuration? from, Community.Zabbix.ZabbixDuration? to, System.Net.EndPoint? peer) -> void
 Community.Zabbix.Proxy.ZabbixProxyTask
 Community.Zabbix.Proxy.ZabbixProxyTask.<Clone>$() -> Community.Zabbix.Proxy.ZabbixProxyTask!
 Community.Zabbix.Proxy.ZabbixProxyTask.AlertId.get -> ulong?
 Community.Zabbix.Proxy.ZabbixProxyTask.AlertId.init -> void
-Community.Zabbix.Proxy.ZabbixProxyTask.AuthType.get -> int?
+Community.Zabbix.Proxy.ZabbixProxyTask.AuthType.get -> Community.Zabbix.ZabbixItemAuthenticationType?
 Community.Zabbix.Proxy.ZabbixProxyTask.AuthType.init -> void
 Community.Zabbix.Proxy.ZabbixProxyTask.Clock.get -> System.DateTimeOffset
 Community.Zabbix.Proxy.ZabbixProxyTask.Clock.init -> void
 Community.Zabbix.Proxy.ZabbixProxyTask.Command.get -> string?
 Community.Zabbix.Proxy.ZabbixProxyTask.Command.init -> void
-Community.Zabbix.Proxy.ZabbixProxyTask.CommandType.get -> int?
+Community.Zabbix.Proxy.ZabbixProxyTask.CommandType.get -> Community.Zabbix.ZabbixScriptType?
 Community.Zabbix.Proxy.ZabbixProxyTask.CommandType.init -> void
-Community.Zabbix.Proxy.ZabbixProxyTask.Deconstruct(out Community.Zabbix.Proxy.ZabbixProxyTaskType Type, out System.DateTimeOffset Clock, out long Ttl, out ulong? ItemId, out int? CommandType, out string? Command, out int? ExecuteOn, out int? Port, out int? AuthType, out string? UserName, out string? Password, out string? PublicKey, out string? PrivateKey, out ulong? AlertId, out ulong? HostId, out ulong? ParentTaskId) -> void
 Community.Zabbix.Proxy.ZabbixProxyTask.Equals(Community.Zabbix.Proxy.ZabbixProxyTask? other) -> bool
-Community.Zabbix.Proxy.ZabbixProxyTask.ExecuteOn.get -> int?
+Community.Zabbix.Proxy.ZabbixProxyTask.ExecuteOn.get -> Community.Zabbix.ZabbixScriptExecuteOn?
 Community.Zabbix.Proxy.ZabbixProxyTask.ExecuteOn.init -> void
 Community.Zabbix.Proxy.ZabbixProxyTask.HostId.get -> ulong?
 Community.Zabbix.Proxy.ZabbixProxyTask.HostId.init -> void
@@ -418,18 +415,17 @@ Community.Zabbix.Proxy.ZabbixProxyTask.PrivateKey.get -> string?
 Community.Zabbix.Proxy.ZabbixProxyTask.PrivateKey.init -> void
 Community.Zabbix.Proxy.ZabbixProxyTask.PublicKey.get -> string?
 Community.Zabbix.Proxy.ZabbixProxyTask.PublicKey.init -> void
-Community.Zabbix.Proxy.ZabbixProxyTask.Ttl.get -> long
+Community.Zabbix.Proxy.ZabbixProxyTask.Ttl.get -> System.TimeSpan
 Community.Zabbix.Proxy.ZabbixProxyTask.Ttl.init -> void
 Community.Zabbix.Proxy.ZabbixProxyTask.Type.get -> Community.Zabbix.Proxy.ZabbixProxyTaskType
 Community.Zabbix.Proxy.ZabbixProxyTask.Type.init -> void
 Community.Zabbix.Proxy.ZabbixProxyTask.UserName.get -> string?
 Community.Zabbix.Proxy.ZabbixProxyTask.UserName.init -> void
-Community.Zabbix.Proxy.ZabbixProxyTask.ZabbixProxyTask(Community.Zabbix.Proxy.ZabbixProxyTaskType Type, System.DateTimeOffset Clock, long Ttl, ulong? ItemId = null, int? CommandType = null, string? Command = null, int? ExecuteOn = null, int? Port = null, int? AuthType = null, string? UserName = null, string? Password = null, string? PublicKey = null, string? PrivateKey = null, ulong? AlertId = null, ulong? HostId = null, ulong? ParentTaskId = null) -> void
+Community.Zabbix.Proxy.ZabbixProxyTask.ZabbixProxyTask(Community.Zabbix.Proxy.ZabbixProxyTaskType type, System.DateTimeOffset clock, System.TimeSpan ttl) -> void
 Community.Zabbix.Proxy.ZabbixProxyTaskResult
 Community.Zabbix.Proxy.ZabbixProxyTaskResult.<Clone>$() -> Community.Zabbix.Proxy.ZabbixProxyTaskResult!
 Community.Zabbix.Proxy.ZabbixProxyTaskResult.Clock.get -> System.DateTimeOffset
 Community.Zabbix.Proxy.ZabbixProxyTaskResult.Clock.init -> void
-Community.Zabbix.Proxy.ZabbixProxyTaskResult.Deconstruct(out Community.Zabbix.Proxy.ZabbixProxyTaskType Type, out System.DateTimeOffset Clock, out long Ttl, out int Status, out string? Info, out ulong ParentTaskId) -> void
 Community.Zabbix.Proxy.ZabbixProxyTaskResult.Equals(Community.Zabbix.Proxy.ZabbixProxyTaskResult? other) -> bool
 Community.Zabbix.Proxy.ZabbixProxyTaskResult.Info.get -> string?
 Community.Zabbix.Proxy.ZabbixProxyTaskResult.Info.init -> void
@@ -437,11 +433,11 @@ Community.Zabbix.Proxy.ZabbixProxyTaskResult.ParentTaskId.get -> ulong
 Community.Zabbix.Proxy.ZabbixProxyTaskResult.ParentTaskId.init -> void
 Community.Zabbix.Proxy.ZabbixProxyTaskResult.Status.get -> int
 Community.Zabbix.Proxy.ZabbixProxyTaskResult.Status.init -> void
-Community.Zabbix.Proxy.ZabbixProxyTaskResult.Ttl.get -> long
+Community.Zabbix.Proxy.ZabbixProxyTaskResult.Ttl.get -> System.TimeSpan
 Community.Zabbix.Proxy.ZabbixProxyTaskResult.Ttl.init -> void
 Community.Zabbix.Proxy.ZabbixProxyTaskResult.Type.get -> Community.Zabbix.Proxy.ZabbixProxyTaskType
 Community.Zabbix.Proxy.ZabbixProxyTaskResult.Type.init -> void
-Community.Zabbix.Proxy.ZabbixProxyTaskResult.ZabbixProxyTaskResult(Community.Zabbix.Proxy.ZabbixProxyTaskType Type, System.DateTimeOffset Clock, long Ttl, int Status, string? Info, ulong ParentTaskId) -> void
+Community.Zabbix.Proxy.ZabbixProxyTaskResult.ZabbixProxyTaskResult(Community.Zabbix.Proxy.ZabbixProxyTaskType type, System.DateTimeOffset clock, System.TimeSpan ttl, int status, string? info, ulong parentTaskId) -> void
 Community.Zabbix.Proxy.ZabbixProxyTaskType
 Community.Zabbix.Proxy.ZabbixProxyTaskType.Acknowledge = 4 -> Community.Zabbix.Proxy.ZabbixProxyTaskType
 Community.Zabbix.Proxy.ZabbixProxyTaskType.CheckNow = 6 -> Community.Zabbix.Proxy.ZabbixProxyTaskType
@@ -453,23 +449,32 @@ Community.Zabbix.Proxy.ZabbixProxyTaskType.RemoteCommandResult = 3 -> Community.
 Community.Zabbix.Proxy.ZabbixProxyTaskType.Undefined = 0 -> Community.Zabbix.Proxy.ZabbixProxyTaskType
 Community.Zabbix.Proxy.ZabbixProxyTaskType.UpdateEventNames = 5 -> Community.Zabbix.Proxy.ZabbixProxyTaskType
 Community.Zabbix.Proxy.ZabbixProxyUplink
-Community.Zabbix.Proxy.ZabbixProxyUplink.GetConfigAsync(Community.Zabbix.Proxy.ZabbixProxyConfig! held, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Community.Zabbix.Proxy.ZabbixProxyConfig!>!
+Community.Zabbix.Proxy.ZabbixProxyUplink.GetConfigurationAsync(Community.Zabbix.Proxy.ZabbixProxyConfiguration! held, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Community.Zabbix.Proxy.ZabbixProxyConfiguration!>!
 Community.Zabbix.Proxy.ZabbixProxyUplink.ProbeAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Community.Zabbix.Proxy.ZabbixProxyResponse!>!
 Community.Zabbix.Proxy.ZabbixProxyUplink.ProxyName.get -> string!
 Community.Zabbix.Proxy.ZabbixProxyUplink.Session.get -> string!
 Community.Zabbix.Proxy.ZabbixProxyUplink.UploadAsync(Community.Zabbix.Proxy.ZabbixProxyDataPage! page, Community.Zabbix.Proxy.ZabbixProxyBacklog backlog, System.TimeSpan proxyDelay, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Community.Zabbix.Proxy.ZabbixProxyResponse!>!
 Community.Zabbix.Proxy.ZabbixProxyUplink.Version.get -> System.Version!
 Community.Zabbix.Proxy.ZabbixProxyUplink.ZabbixProxyUplink(System.Func<System.ReadOnlyMemory<byte>, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<System.ReadOnlyMemory<byte>>>! exchange, string! proxyName) -> void
-Community.Zabbix.Proxy.ZabbixProxyUplink.ZabbixProxyUplink(System.Func<System.ReadOnlyMemory<byte>, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<System.ReadOnlyMemory<byte>>>! exchange, string! proxyName, System.Version? version, string? session, Microsoft.Extensions.Logging.ILoggerFactory? loggers, System.TimeProvider? time) -> void
+Community.Zabbix.Proxy.ZabbixProxyUplink.ZabbixProxyUplink(System.Func<System.ReadOnlyMemory<byte>, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<System.ReadOnlyMemory<byte>>>! exchange, string! proxyName, Community.Zabbix.Proxy.ZabbixProxyUplinkOptions? options, Microsoft.Extensions.Logging.ILoggerFactory? loggers, System.TimeProvider? time, System.Diagnostics.Metrics.IMeterFactory? meters) -> void
+Community.Zabbix.Proxy.ZabbixProxyUplinkOptions
+Community.Zabbix.Proxy.ZabbixProxyUplinkOptions.Session.get -> string?
+Community.Zabbix.Proxy.ZabbixProxyUplinkOptions.Session.set -> void
+Community.Zabbix.Proxy.ZabbixProxyUplinkOptions.Version.get -> System.Version?
+Community.Zabbix.Proxy.ZabbixProxyUplinkOptions.Version.set -> void
+Community.Zabbix.Proxy.ZabbixProxyUplinkOptions.ZabbixProxyUplinkOptions() -> void
 Community.Zabbix.ZabbixActiveProxy
 Community.Zabbix.ZabbixActiveProxy.Admission.get -> Community.Zabbix.Proxy.ZabbixProxyAdmission!
 Community.Zabbix.ZabbixActiveProxy.AutoregistrationStore.get -> Community.Zabbix.Storage.ZabbixStore<Community.Zabbix.Proxy.ZabbixProxyAutoregistrationItem!>?
 Community.Zabbix.ZabbixActiveProxy.AvailabilityStore.get -> Community.Zabbix.Storage.ZabbixStore<Community.Zabbix.Proxy.ZabbixProxyAvailabilityItem!>?
-Community.Zabbix.ZabbixActiveProxy.Config.get -> Community.Zabbix.Proxy.ZabbixProxyConfig!
+Community.Zabbix.ZabbixActiveProxy.Configuration.get -> Community.Zabbix.Proxy.ZabbixProxyConfiguration!
 Community.Zabbix.ZabbixActiveProxy.DiscoveryStore.get -> Community.Zabbix.Storage.ZabbixStore<Community.Zabbix.Proxy.ZabbixProxyDiscoveryItem!>?
 Community.Zabbix.ZabbixActiveProxy.IsHeld.get -> bool
+Community.Zabbix.ZabbixActiveProxy.Listener.get -> Community.Zabbix.Listening.ZabbixListener?
 Community.Zabbix.ZabbixActiveProxy.Options.get -> Community.Zabbix.ZabbixProxyOptions!
+Community.Zabbix.ZabbixActiveProxy.Session.get -> string!
 Community.Zabbix.ZabbixActiveProxy.Status.get -> Community.Zabbix.ZabbixComponentStatus!
+Community.Zabbix.ZabbixActiveProxy.Store.get -> Community.Zabbix.Storage.ZabbixStore<Community.Zabbix.ZabbixValue!>?
 Community.Zabbix.ZabbixActiveProxy.TasksStore.get -> Community.Zabbix.Storage.ZabbixStore<Community.Zabbix.Proxy.ZabbixProxyTaskResult!>?
 Community.Zabbix.ZabbixActiveProxy.ZabbixActiveProxy() -> void
 Community.Zabbix.ZabbixActiveProxy.ZabbixActiveProxy(Community.Zabbix.ZabbixProxyOptions! options) -> void
@@ -484,17 +489,17 @@ Community.Zabbix.ZabbixActiveProxyBuilder.UseTimeProvider(System.TimeProvider! t
 Community.Zabbix.ZabbixActiveProxyBuilder.ZabbixActiveProxyBuilder(string! name) -> void
 Community.Zabbix.ZabbixActiveProxyBuilderExtensions
 Community.Zabbix.ZabbixActiveProxyBuilderExtensions.extension<TBuilder>(TBuilder)
-Community.Zabbix.ZabbixActiveProxyBuilderExtensions.extension<TBuilder>(TBuilder).AddHealthCheck() -> TBuilder
-Community.Zabbix.ZabbixActiveProxyBuilderExtensions.extension<TBuilder>(TBuilder).AddHealthCheck(System.Action<Community.Zabbix.Hosting.ZabbixComponentHealthCheckOptions!>! configure) -> TBuilder
 Community.Zabbix.ZabbixActiveProxyBuilderExtensions.extension<TBuilder>(TBuilder).WithServer(params System.ReadOnlySpan<System.Net.DnsEndPoint!> nodes) -> TBuilder
 Community.Zabbix.ZabbixActiveProxyBuilderExtensions.extension<TBuilder>(TBuilder).WithServer(string! server) -> TBuilder
 Community.Zabbix.ZabbixActiveProxyServiceCollectionExtensions
 Community.Zabbix.ZabbixListenerBuilderExtensions
 Community.Zabbix.ZabbixListenerBuilderExtensions.extension<TBuilder>(TBuilder)
-Community.Zabbix.ZabbixListenerBuilderExtensions.extension<TBuilder>(TBuilder).AllowPeer(string! hostName) -> TBuilder
-Community.Zabbix.ZabbixListenerBuilderExtensions.extension<TBuilder>(TBuilder).AllowPeer(System.Net.IPAddress! address) -> TBuilder
-Community.Zabbix.ZabbixListenerBuilderExtensions.extension<TBuilder>(TBuilder).AllowPeer(System.Net.IPNetwork network) -> TBuilder
-Community.Zabbix.ZabbixListenerBuilderExtensions.extension<TBuilder>(TBuilder).AllowPsk(string! identity, System.ReadOnlySpan<byte> key) -> TBuilder
+Community.Zabbix.ZabbixListenerBuilderExtensions.extension<TBuilder>(TBuilder).Bind(Microsoft.Extensions.Configuration.IConfiguration! section) -> TBuilder
+Community.Zabbix.ZabbixListenerBuilderExtensions.extension<TBuilder>(TBuilder).Configure(System.Action<Community.Zabbix.ZabbixListenerOptions!>! configure) -> TBuilder
+Community.Zabbix.ZabbixListenerBuilderExtensions.extension<TBuilder>(TBuilder).OnRequest(System.Func<Community.Zabbix.Listening.ZabbixConversationContext!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask>! conversation) -> TBuilder
+Community.Zabbix.ZabbixListenerBuilderExtensions.extension<TBuilder>(TBuilder).OnRequest(System.Func<Community.Zabbix.Listening.ZabbixRequest, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<System.ReadOnlyMemory<byte>>>! handler) -> TBuilder
+Community.Zabbix.ZabbixListenerBuilderExtensions.extension<TBuilder>(TBuilder).UseSocketTransport(int port) -> TBuilder
+Community.Zabbix.ZabbixListenerBuilderExtensions.extension<TBuilder>(TBuilder).UseSocketTransport(System.Net.IPEndPoint! endPoint) -> TBuilder
 Community.Zabbix.ZabbixListenerOptions
 Community.Zabbix.ZabbixListenerOptions.Address.get -> string!
 Community.Zabbix.ZabbixListenerOptions.Address.set -> void
@@ -520,10 +525,12 @@ Community.Zabbix.ZabbixListenerOptions.TlsAccept.set -> void
 Community.Zabbix.ZabbixListenerOptions.ToEndPoint() -> System.Net.IPEndPoint!
 Community.Zabbix.ZabbixListenerOptions.Validate(System.ComponentModel.DataAnnotations.ValidationContext! validationContext) -> System.Collections.Generic.IEnumerable<System.ComponentModel.DataAnnotations.ValidationResult!>!
 Community.Zabbix.ZabbixListenerOptions.ZabbixListenerOptions() -> void
+Community.Zabbix.ZabbixListenerServiceCollectionExtensions
 Community.Zabbix.ZabbixPassiveAgent
 Community.Zabbix.ZabbixPassiveAgent.Items.get -> Community.Zabbix.ZabbixItemDictionary!
 Community.Zabbix.ZabbixPassiveAgent.Listener.get -> Community.Zabbix.Listening.ZabbixListener?
 Community.Zabbix.ZabbixPassiveAgent.Options.get -> Community.Zabbix.ZabbixPassiveAgentOptions!
+Community.Zabbix.ZabbixPassiveAgent.Status.get -> Community.Zabbix.ZabbixComponentStatus!
 Community.Zabbix.ZabbixPassiveAgent.ZabbixPassiveAgent() -> void
 Community.Zabbix.ZabbixPassiveAgent.ZabbixPassiveAgent(Community.Zabbix.ZabbixPassiveAgentOptions! options) -> void
 Community.Zabbix.ZabbixPassiveAgent.ZabbixPassiveAgent(Community.Zabbix.ZabbixPassiveAgentOptions! options, Microsoft.Extensions.Logging.ILoggerFactory? loggers, System.TimeProvider? time, System.Diagnostics.Metrics.IMeterFactory? meters) -> void
@@ -541,16 +548,15 @@ Community.Zabbix.ZabbixPassiveAgentBuilderExtensions.extension(Community.Zabbix.
 Community.Zabbix.ZabbixPassiveAgentBuilderExtensions.extension(Community.Zabbix.ZabbixPassiveAgentBuilder!)
 Community.Zabbix.ZabbixPassiveAgentBuilderExtensions.extension(Community.Zabbix.ZabbixPassiveAgentBuilder!).AddItems<TProvider>() -> Community.Zabbix.ZabbixPassiveAgentBuilder!
 Community.Zabbix.ZabbixPassiveAgentBuilderExtensions.extension<TBuilder>(TBuilder)
-Community.Zabbix.ZabbixPassiveAgentBuilderExtensions.extension<TBuilder>(TBuilder).AddHealthCheck() -> TBuilder
 Community.Zabbix.ZabbixPassiveAgentBuilderExtensions.extension<TBuilder>(TBuilder).Bind(Microsoft.Extensions.Configuration.IConfiguration! section) -> TBuilder
 Community.Zabbix.ZabbixPassiveAgentBuilderExtensions.extension<TBuilder>(TBuilder).Configure(System.Action<Community.Zabbix.ZabbixPassiveAgentOptions!>! configure) -> TBuilder
 Community.Zabbix.ZabbixPassiveAgentOptions
-Community.Zabbix.ZabbixPassiveAgentOptions.BundledItems.get -> bool
-Community.Zabbix.ZabbixPassiveAgentOptions.BundledItems.set -> void
 Community.Zabbix.ZabbixPassiveAgentOptions.CheckTimeout.get -> System.TimeSpan
 Community.Zabbix.ZabbixPassiveAgentOptions.CheckTimeout.set -> void
 Community.Zabbix.ZabbixPassiveAgentOptions.HostName.get -> string!
 Community.Zabbix.ZabbixPassiveAgentOptions.HostName.set -> void
+Community.Zabbix.ZabbixPassiveAgentOptions.IncludeBundledItems.get -> bool
+Community.Zabbix.ZabbixPassiveAgentOptions.IncludeBundledItems.set -> void
 Community.Zabbix.ZabbixPassiveAgentOptions.KeyRules.get -> System.Collections.Generic.IList<string!>!
 Community.Zabbix.ZabbixPassiveAgentOptions.Name.get -> string?
 Community.Zabbix.ZabbixPassiveAgentOptions.Name.set -> void
@@ -560,11 +566,13 @@ Community.Zabbix.ZabbixPassiveProxy
 Community.Zabbix.ZabbixPassiveProxy.Admission.get -> Community.Zabbix.Proxy.ZabbixProxyAdmission!
 Community.Zabbix.ZabbixPassiveProxy.AutoregistrationStore.get -> Community.Zabbix.Storage.ZabbixStore<Community.Zabbix.Proxy.ZabbixProxyAutoregistrationItem!>?
 Community.Zabbix.ZabbixPassiveProxy.AvailabilityStore.get -> Community.Zabbix.Storage.ZabbixStore<Community.Zabbix.Proxy.ZabbixProxyAvailabilityItem!>?
-Community.Zabbix.ZabbixPassiveProxy.Config.get -> Community.Zabbix.Proxy.ZabbixProxyConfig!
+Community.Zabbix.ZabbixPassiveProxy.Configuration.get -> Community.Zabbix.Proxy.ZabbixProxyConfiguration!
 Community.Zabbix.ZabbixPassiveProxy.DiscoveryStore.get -> Community.Zabbix.Storage.ZabbixStore<Community.Zabbix.Proxy.ZabbixProxyDiscoveryItem!>?
+Community.Zabbix.ZabbixPassiveProxy.IsHeld.get -> bool
 Community.Zabbix.ZabbixPassiveProxy.Listener.get -> Community.Zabbix.Listening.ZabbixListener?
 Community.Zabbix.ZabbixPassiveProxy.Options.get -> Community.Zabbix.ZabbixProxyOptions!
 Community.Zabbix.ZabbixPassiveProxy.Session.get -> string!
+Community.Zabbix.ZabbixPassiveProxy.Status.get -> Community.Zabbix.ZabbixComponentStatus!
 Community.Zabbix.ZabbixPassiveProxy.Store.get -> Community.Zabbix.Storage.ZabbixStore<Community.Zabbix.ZabbixValue!>?
 Community.Zabbix.ZabbixPassiveProxy.TasksStore.get -> Community.Zabbix.Storage.ZabbixStore<Community.Zabbix.Proxy.ZabbixProxyTaskResult!>?
 Community.Zabbix.ZabbixPassiveProxy.ZabbixPassiveProxy() -> void
@@ -580,23 +588,30 @@ Community.Zabbix.ZabbixPassiveProxyBuilder.UseTimeProvider(System.TimeProvider! 
 Community.Zabbix.ZabbixPassiveProxyBuilder.ZabbixPassiveProxyBuilder(string! name) -> void
 Community.Zabbix.ZabbixPassiveProxyBuilderExtensions
 Community.Zabbix.ZabbixPassiveProxyBuilderExtensions.extension<TBuilder>(TBuilder)
-Community.Zabbix.ZabbixPassiveProxyBuilderExtensions.extension<TBuilder>(TBuilder).AddHealthCheck() -> TBuilder
-Community.Zabbix.ZabbixPassiveProxyBuilderExtensions.extension<TBuilder>(TBuilder).OnConfig(System.Func<Community.Zabbix.Proxy.ZabbixProxyConfig!, Community.Zabbix.Proxy.ZabbixProxyConfig!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<Community.Zabbix.Proxy.ZabbixProxyConfigVerdict>>! handler) -> TBuilder
-Community.Zabbix.ZabbixPassiveProxyBuilderExtensions.extension<TBuilder>(TBuilder).OnStats(System.Func<System.ReadOnlyMemory<byte>, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyDictionary<string!, System.Text.Json.JsonElement>?>>! handler) -> TBuilder
+Community.Zabbix.ZabbixPassiveProxyBuilderExtensions.extension<TBuilder>(TBuilder).OnConfiguration(System.Func<Community.Zabbix.Proxy.ZabbixProxyConfiguration!, Community.Zabbix.Proxy.ZabbixProxyConfiguration!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<Community.Zabbix.Proxy.ZabbixProxyConfigurationVerdict>>! handler) -> TBuilder
+Community.Zabbix.ZabbixPassiveProxyBuilderExtensions.extension<TBuilder>(TBuilder).OnStatistics(System.Func<Community.Zabbix.Proxy.ZabbixProxyStatisticsRequest!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyDictionary<string!, System.Text.Json.JsonElement>?>>! handler) -> TBuilder
 Community.Zabbix.ZabbixPassiveProxyServiceCollectionExtensions
+Community.Zabbix.ZabbixPeersBuilderExtensions
+Community.Zabbix.ZabbixPeersBuilderExtensions.extension<TBuilder>(TBuilder)
+Community.Zabbix.ZabbixPeersBuilderExtensions.extension<TBuilder>(TBuilder).AllowPeer(string! hostName) -> TBuilder
+Community.Zabbix.ZabbixPeersBuilderExtensions.extension<TBuilder>(TBuilder).AllowPeer(System.Net.IPAddress! address) -> TBuilder
+Community.Zabbix.ZabbixPeersBuilderExtensions.extension<TBuilder>(TBuilder).AllowPeer(System.Net.IPNetwork network) -> TBuilder
+Community.Zabbix.ZabbixPeersBuilderExtensions.extension<TBuilder>(TBuilder).AllowPsk(string! identity, System.ReadOnlySpan<byte> key) -> TBuilder
 Community.Zabbix.ZabbixProxiesServiceCollectionExtensions
 Community.Zabbix.ZabbixProxyBuilderExtensions
 Community.Zabbix.ZabbixProxyBuilderExtensions.extension<TBuilder>(TBuilder)
-Community.Zabbix.ZabbixProxyBuilderExtensions.extension<TBuilder>(TBuilder).AddProvider(System.Func<Community.Zabbix.Proxy.ZabbixProxyConfig!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<Community.Zabbix.Proxy.ZabbixProxyDataPage?>>! provider) -> TBuilder
-Community.Zabbix.ZabbixProxyBuilderExtensions.extension<TBuilder>(TBuilder).AddTrapper(int port, System.Action<Community.Zabbix.ZabbixListenerOptions!>? configure = null) -> TBuilder
+Community.Zabbix.ZabbixProxyBuilderExtensions.extension<TBuilder>(TBuilder).AddProvider(System.Func<Community.Zabbix.Proxy.ZabbixProxyConfiguration!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<Community.Zabbix.Proxy.ZabbixProxyDataPage?>>! provider) -> TBuilder
 Community.Zabbix.ZabbixProxyBuilderExtensions.extension<TBuilder>(TBuilder).Bind(Microsoft.Extensions.Configuration.IConfiguration! section) -> TBuilder
 Community.Zabbix.ZabbixProxyBuilderExtensions.extension<TBuilder>(TBuilder).Configure(System.Action<Community.Zabbix.ZabbixProxyOptions!>! configure) -> TBuilder
 Community.Zabbix.ZabbixProxyBuilderExtensions.extension<TBuilder>(TBuilder).OnTask(System.Func<Community.Zabbix.Proxy.ZabbixProxyTask!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<Community.Zabbix.Proxy.ZabbixProxyTaskResult!>>! handler) -> TBuilder
+Community.Zabbix.ZabbixProxyBuilderExtensions.extension<TBuilder>(TBuilder).WithTrapper(int port, System.Action<Community.Zabbix.ZabbixListenerOptions!>? configure = null) -> TBuilder
+Community.Zabbix.ZabbixProxyBuilderExtensions.extension<TBuilder>(TBuilder).WithTrapper(Microsoft.Extensions.Configuration.IConfiguration! section) -> TBuilder
 Community.Zabbix.ZabbixProxyBuilderExtensions.extension<TBuilder>(TBuilder).WithVersion(string! version) -> TBuilder
 Community.Zabbix.ZabbixProxyBuilderExtensions.extension<TBuilder>(TBuilder).WithVersion(System.Version! version) -> TBuilder
+Community.Zabbix.ZabbixProxyHealthChecksBuilderExtensions
 Community.Zabbix.ZabbixProxyOptions
-Community.Zabbix.ZabbixProxyOptions.ConfigInterval.get -> System.TimeSpan
-Community.Zabbix.ZabbixProxyOptions.ConfigInterval.set -> void
+Community.Zabbix.ZabbixProxyOptions.ConfigurationInterval.get -> System.TimeSpan
+Community.Zabbix.ZabbixProxyOptions.ConfigurationInterval.set -> void
 Community.Zabbix.ZabbixProxyOptions.Connection.get -> Community.Zabbix.ZabbixConnectionOptions!
 Community.Zabbix.ZabbixProxyOptions.Connection.set -> void
 Community.Zabbix.ZabbixProxyOptions.DataInterval.get -> System.TimeSpan
@@ -623,8 +638,8 @@ Community.Zabbix.ZabbixProxyOptions.ZabbixProxyOptions() -> void
 Community.Zabbix.ZabbixSocketTransportServiceCollectionExtensions
 Community.Zabbix.ZabbixTrapperAgentBuilderExtensions
 Community.Zabbix.ZabbixTrapperAgentBuilderExtensions.extension<TBuilder>(TBuilder)
-Community.Zabbix.ZabbixTrapperAgentBuilderExtensions.extension<TBuilder>(TBuilder).AddTrapper(int port, System.Action<Community.Zabbix.ZabbixListenerOptions!>? configure = null) -> TBuilder
-Community.Zabbix.ZabbixTrapperAgentBuilderExtensions.extension<TBuilder>(TBuilder).AddTrapper(Microsoft.Extensions.Configuration.IConfiguration! section) -> TBuilder
+Community.Zabbix.ZabbixTrapperAgentBuilderExtensions.extension<TBuilder>(TBuilder).WithTrapper(int port, System.Action<Community.Zabbix.ZabbixListenerOptions!>? configure = null) -> TBuilder
+Community.Zabbix.ZabbixTrapperAgentBuilderExtensions.extension<TBuilder>(TBuilder).WithTrapper(Microsoft.Extensions.Configuration.IConfiguration! section) -> TBuilder
 const Community.Zabbix.Listening.ZabbixListener.TransportKey = "Zabbix" -> string!
 const Community.Zabbix.Listening.ZabbixTrapper.OutcomeTag = "zabbix.listener.trapper.outcome" -> string!
 const Community.Zabbix.Listening.ZabbixTrapper.ValuesInstrument = "zabbix.listener.trapper.values" -> string!
@@ -652,13 +667,13 @@ override Community.Zabbix.Proxy.ZabbixProxyAutoregistrationItem.ToString() -> st
 override Community.Zabbix.Proxy.ZabbixProxyAvailabilityItem.Equals(object? obj) -> bool
 override Community.Zabbix.Proxy.ZabbixProxyAvailabilityItem.GetHashCode() -> int
 override Community.Zabbix.Proxy.ZabbixProxyAvailabilityItem.ToString() -> string!
-override Community.Zabbix.Proxy.ZabbixProxyConfigHost.Equals(object? obj) -> bool
-override Community.Zabbix.Proxy.ZabbixProxyConfigHost.GetHashCode() -> int
-override Community.Zabbix.Proxy.ZabbixProxyConfigHost.ToString() -> string!
-override Community.Zabbix.Proxy.ZabbixProxyConfigItem.Equals(object? obj) -> bool
-override Community.Zabbix.Proxy.ZabbixProxyConfigItem.GetHashCode() -> int
-override Community.Zabbix.Proxy.ZabbixProxyConfigItem.ToString() -> string!
-override Community.Zabbix.Proxy.ZabbixProxyConfigVerdict.GetHashCode() -> int
+override Community.Zabbix.Proxy.ZabbixProxyConfigurationHost.Equals(object? obj) -> bool
+override Community.Zabbix.Proxy.ZabbixProxyConfigurationHost.GetHashCode() -> int
+override Community.Zabbix.Proxy.ZabbixProxyConfigurationHost.ToString() -> string!
+override Community.Zabbix.Proxy.ZabbixProxyConfigurationItem.Equals(object? obj) -> bool
+override Community.Zabbix.Proxy.ZabbixProxyConfigurationItem.GetHashCode() -> int
+override Community.Zabbix.Proxy.ZabbixProxyConfigurationItem.ToString() -> string!
+override Community.Zabbix.Proxy.ZabbixProxyConfigurationVerdict.GetHashCode() -> int
 override Community.Zabbix.Proxy.ZabbixProxyDataPage.Equals(object? obj) -> bool
 override Community.Zabbix.Proxy.ZabbixProxyDataPage.GetHashCode() -> int
 override Community.Zabbix.Proxy.ZabbixProxyDataPage.ToString() -> string!
@@ -680,6 +695,9 @@ override Community.Zabbix.Proxy.ZabbixProxyHistoryItem.ToString() -> string!
 override Community.Zabbix.Proxy.ZabbixProxyResponse.Equals(object? obj) -> bool
 override Community.Zabbix.Proxy.ZabbixProxyResponse.GetHashCode() -> int
 override Community.Zabbix.Proxy.ZabbixProxyResponse.ToString() -> string!
+override Community.Zabbix.Proxy.ZabbixProxyStatisticsRequest.Equals(object? obj) -> bool
+override Community.Zabbix.Proxy.ZabbixProxyStatisticsRequest.GetHashCode() -> int
+override Community.Zabbix.Proxy.ZabbixProxyStatisticsRequest.ToString() -> string!
 override Community.Zabbix.Proxy.ZabbixProxyTask.Equals(object? obj) -> bool
 override Community.Zabbix.Proxy.ZabbixProxyTask.GetHashCode() -> int
 override Community.Zabbix.Proxy.ZabbixProxyTask.ToString() -> string!
@@ -712,26 +730,26 @@ static Community.Zabbix.Listening.ZabbixConversationContext.Reply(System.Func<Co
 static Community.Zabbix.Listening.ZabbixListener.CreateBuilder() -> Community.Zabbix.Listening.ZabbixListenerBuilder!
 static Community.Zabbix.Listening.ZabbixRequest.operator !=(Community.Zabbix.Listening.ZabbixRequest left, Community.Zabbix.Listening.ZabbixRequest right) -> bool
 static Community.Zabbix.Listening.ZabbixRequest.operator ==(Community.Zabbix.Listening.ZabbixRequest left, Community.Zabbix.Listening.ZabbixRequest right) -> bool
-static Community.Zabbix.Proxy.ZabbixProxyAdmission.BuildAsync(Community.Zabbix.Proxy.ZabbixProxyConfig! config, System.Version! protocol, System.Func<string!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyList<System.Net.IPAddress!>!>>? resolve = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Community.Zabbix.Proxy.ZabbixProxyAdmission!>
+static Community.Zabbix.Proxy.ZabbixProxyAdmission.CreateAsync(Community.Zabbix.Proxy.ZabbixProxyConfiguration! config, System.Version! protocol, System.Func<string!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyList<System.Net.IPAddress!>!>>? resolve = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Community.Zabbix.Proxy.ZabbixProxyAdmission!>
 static Community.Zabbix.Proxy.ZabbixProxyAdmission.Empty.get -> Community.Zabbix.Proxy.ZabbixProxyAdmission!
 static Community.Zabbix.Proxy.ZabbixProxyAutoregistrationItem.operator !=(Community.Zabbix.Proxy.ZabbixProxyAutoregistrationItem? left, Community.Zabbix.Proxy.ZabbixProxyAutoregistrationItem? right) -> bool
 static Community.Zabbix.Proxy.ZabbixProxyAutoregistrationItem.operator ==(Community.Zabbix.Proxy.ZabbixProxyAutoregistrationItem? left, Community.Zabbix.Proxy.ZabbixProxyAutoregistrationItem? right) -> bool
 static Community.Zabbix.Proxy.ZabbixProxyAvailabilityItem.operator !=(Community.Zabbix.Proxy.ZabbixProxyAvailabilityItem? left, Community.Zabbix.Proxy.ZabbixProxyAvailabilityItem? right) -> bool
 static Community.Zabbix.Proxy.ZabbixProxyAvailabilityItem.operator ==(Community.Zabbix.Proxy.ZabbixProxyAvailabilityItem? left, Community.Zabbix.Proxy.ZabbixProxyAvailabilityItem? right) -> bool
-static Community.Zabbix.Proxy.ZabbixProxyConfig.Empty.get -> Community.Zabbix.Proxy.ZabbixProxyConfig!
-static Community.Zabbix.Proxy.ZabbixProxyConfig.IsFullSync(System.Text.Json.JsonElement reply) -> bool
-static Community.Zabbix.Proxy.ZabbixProxyConfigHost.operator !=(Community.Zabbix.Proxy.ZabbixProxyConfigHost? left, Community.Zabbix.Proxy.ZabbixProxyConfigHost? right) -> bool
-static Community.Zabbix.Proxy.ZabbixProxyConfigHost.operator ==(Community.Zabbix.Proxy.ZabbixProxyConfigHost? left, Community.Zabbix.Proxy.ZabbixProxyConfigHost? right) -> bool
-static Community.Zabbix.Proxy.ZabbixProxyConfigItem.operator !=(Community.Zabbix.Proxy.ZabbixProxyConfigItem? left, Community.Zabbix.Proxy.ZabbixProxyConfigItem? right) -> bool
-static Community.Zabbix.Proxy.ZabbixProxyConfigItem.operator ==(Community.Zabbix.Proxy.ZabbixProxyConfigItem? left, Community.Zabbix.Proxy.ZabbixProxyConfigItem? right) -> bool
-static Community.Zabbix.Proxy.ZabbixProxyConfigVerdict.Accepted.get -> Community.Zabbix.Proxy.ZabbixProxyConfigVerdict
-static Community.Zabbix.Proxy.ZabbixProxyConfigVerdict.operator !=(Community.Zabbix.Proxy.ZabbixProxyConfigVerdict left, Community.Zabbix.Proxy.ZabbixProxyConfigVerdict right) -> bool
-static Community.Zabbix.Proxy.ZabbixProxyConfigVerdict.operator ==(Community.Zabbix.Proxy.ZabbixProxyConfigVerdict left, Community.Zabbix.Proxy.ZabbixProxyConfigVerdict right) -> bool
-static Community.Zabbix.Proxy.ZabbixProxyConfigVerdict.Refuse(string! reason) -> Community.Zabbix.Proxy.ZabbixProxyConfigVerdict
+static Community.Zabbix.Proxy.ZabbixProxyConfiguration.Empty.get -> Community.Zabbix.Proxy.ZabbixProxyConfiguration!
+static Community.Zabbix.Proxy.ZabbixProxyConfiguration.IsFullSync(System.Text.Json.JsonElement reply) -> bool
+static Community.Zabbix.Proxy.ZabbixProxyConfigurationHost.operator !=(Community.Zabbix.Proxy.ZabbixProxyConfigurationHost? left, Community.Zabbix.Proxy.ZabbixProxyConfigurationHost? right) -> bool
+static Community.Zabbix.Proxy.ZabbixProxyConfigurationHost.operator ==(Community.Zabbix.Proxy.ZabbixProxyConfigurationHost? left, Community.Zabbix.Proxy.ZabbixProxyConfigurationHost? right) -> bool
+static Community.Zabbix.Proxy.ZabbixProxyConfigurationItem.operator !=(Community.Zabbix.Proxy.ZabbixProxyConfigurationItem? left, Community.Zabbix.Proxy.ZabbixProxyConfigurationItem? right) -> bool
+static Community.Zabbix.Proxy.ZabbixProxyConfigurationItem.operator ==(Community.Zabbix.Proxy.ZabbixProxyConfigurationItem? left, Community.Zabbix.Proxy.ZabbixProxyConfigurationItem? right) -> bool
+static Community.Zabbix.Proxy.ZabbixProxyConfigurationVerdict.Accepted.get -> Community.Zabbix.Proxy.ZabbixProxyConfigurationVerdict
+static Community.Zabbix.Proxy.ZabbixProxyConfigurationVerdict.operator !=(Community.Zabbix.Proxy.ZabbixProxyConfigurationVerdict left, Community.Zabbix.Proxy.ZabbixProxyConfigurationVerdict right) -> bool
+static Community.Zabbix.Proxy.ZabbixProxyConfigurationVerdict.operator ==(Community.Zabbix.Proxy.ZabbixProxyConfigurationVerdict left, Community.Zabbix.Proxy.ZabbixProxyConfigurationVerdict right) -> bool
+static Community.Zabbix.Proxy.ZabbixProxyConfigurationVerdict.Refuse(string! reason) -> Community.Zabbix.Proxy.ZabbixProxyConfigurationVerdict
 static Community.Zabbix.Proxy.ZabbixProxyDataPage.Empty.get -> Community.Zabbix.Proxy.ZabbixProxyDataPage!
 static Community.Zabbix.Proxy.ZabbixProxyDataPage.operator !=(Community.Zabbix.Proxy.ZabbixProxyDataPage? left, Community.Zabbix.Proxy.ZabbixProxyDataPage? right) -> bool
 static Community.Zabbix.Proxy.ZabbixProxyDataPage.operator ==(Community.Zabbix.Proxy.ZabbixProxyDataPage? left, Community.Zabbix.Proxy.ZabbixProxyDataPage? right) -> bool
-static Community.Zabbix.Proxy.ZabbixProxyDataProviders.AskAsync(System.Collections.Generic.IReadOnlyList<System.Func<Community.Zabbix.Proxy.ZabbixProxyConfig!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<Community.Zabbix.Proxy.ZabbixProxyDataPage?>>!>! providers, Community.Zabbix.Proxy.ZabbixProxyConfig! config, System.Action<System.Exception!>? onFailed, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyList<Community.Zabbix.Proxy.ZabbixProxyDataPage!>!>
+static Community.Zabbix.Proxy.ZabbixProxyDataProviders.AskAsync(System.Collections.Generic.IReadOnlyList<System.Func<Community.Zabbix.Proxy.ZabbixProxyConfiguration!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<Community.Zabbix.Proxy.ZabbixProxyDataPage?>>!>! providers, Community.Zabbix.Proxy.ZabbixProxyConfiguration! config, System.Action<System.Exception!>? onFailed, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyList<Community.Zabbix.Proxy.ZabbixProxyDataPage!>!>
 static Community.Zabbix.Proxy.ZabbixProxyDataProviders.Merge(Community.Zabbix.Proxy.ZabbixProxyDataPage! page, System.Collections.Generic.IReadOnlyList<Community.Zabbix.Proxy.ZabbixProxyDataPage!>! extra) -> Community.Zabbix.Proxy.ZabbixProxyDataPage!
 static Community.Zabbix.Proxy.ZabbixProxyDataRequest.operator !=(Community.Zabbix.Proxy.ZabbixProxyDataRequest? left, Community.Zabbix.Proxy.ZabbixProxyDataRequest? right) -> bool
 static Community.Zabbix.Proxy.ZabbixProxyDataRequest.operator ==(Community.Zabbix.Proxy.ZabbixProxyDataRequest? left, Community.Zabbix.Proxy.ZabbixProxyDataRequest? right) -> bool
@@ -746,49 +764,57 @@ static Community.Zabbix.Proxy.ZabbixProxyHistoryItem.operator !=(Community.Zabbi
 static Community.Zabbix.Proxy.ZabbixProxyHistoryItem.operator ==(Community.Zabbix.Proxy.ZabbixProxyHistoryItem? left, Community.Zabbix.Proxy.ZabbixProxyHistoryItem? right) -> bool
 static Community.Zabbix.Proxy.ZabbixProxyResponse.operator !=(Community.Zabbix.Proxy.ZabbixProxyResponse? left, Community.Zabbix.Proxy.ZabbixProxyResponse? right) -> bool
 static Community.Zabbix.Proxy.ZabbixProxyResponse.operator ==(Community.Zabbix.Proxy.ZabbixProxyResponse? left, Community.Zabbix.Proxy.ZabbixProxyResponse? right) -> bool
-static Community.Zabbix.Proxy.ZabbixProxyResponseTasks.DeserializeTasks(this Community.Zabbix.Proxy.ZabbixProxyResponse! response) -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.Proxy.ZabbixProxyTask!>!
+static Community.Zabbix.Proxy.ZabbixProxyStatisticsRequest.operator !=(Community.Zabbix.Proxy.ZabbixProxyStatisticsRequest? left, Community.Zabbix.Proxy.ZabbixProxyStatisticsRequest? right) -> bool
+static Community.Zabbix.Proxy.ZabbixProxyStatisticsRequest.operator ==(Community.Zabbix.Proxy.ZabbixProxyStatisticsRequest? left, Community.Zabbix.Proxy.ZabbixProxyStatisticsRequest? right) -> bool
 static Community.Zabbix.Proxy.ZabbixProxyTask.operator !=(Community.Zabbix.Proxy.ZabbixProxyTask? left, Community.Zabbix.Proxy.ZabbixProxyTask? right) -> bool
 static Community.Zabbix.Proxy.ZabbixProxyTask.operator ==(Community.Zabbix.Proxy.ZabbixProxyTask? left, Community.Zabbix.Proxy.ZabbixProxyTask? right) -> bool
 static Community.Zabbix.Proxy.ZabbixProxyTaskResult.operator !=(Community.Zabbix.Proxy.ZabbixProxyTaskResult? left, Community.Zabbix.Proxy.ZabbixProxyTaskResult? right) -> bool
 static Community.Zabbix.Proxy.ZabbixProxyTaskResult.operator ==(Community.Zabbix.Proxy.ZabbixProxyTaskResult? left, Community.Zabbix.Proxy.ZabbixProxyTaskResult? right) -> bool
 static Community.Zabbix.Proxy.ZabbixProxyUplink.DefaultVersion.get -> System.Version!
 static Community.Zabbix.ZabbixActiveProxy.CreateBuilder(string! name) -> Community.Zabbix.ZabbixActiveProxyBuilder!
-static Community.Zabbix.ZabbixActiveProxyBuilderExtensions.AddHealthCheck<TBuilder>(this TBuilder builder) -> TBuilder
-static Community.Zabbix.ZabbixActiveProxyBuilderExtensions.AddHealthCheck<TBuilder>(this TBuilder builder, System.Action<Community.Zabbix.Hosting.ZabbixComponentHealthCheckOptions!>! configure) -> TBuilder
 static Community.Zabbix.ZabbixActiveProxyBuilderExtensions.WithServer<TBuilder>(this TBuilder builder, params System.ReadOnlySpan<System.Net.DnsEndPoint!> nodes) -> TBuilder
 static Community.Zabbix.ZabbixActiveProxyBuilderExtensions.WithServer<TBuilder>(this TBuilder builder, string! server) -> TBuilder
 static Community.Zabbix.ZabbixActiveProxyServiceCollectionExtensions.AddZabbixActiveProxy(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, string! name) -> Community.Zabbix.IZabbixActiveProxyBuilder!
-static Community.Zabbix.ZabbixListenerBuilderExtensions.AllowPeer<TBuilder>(this TBuilder builder, string! hostName) -> TBuilder
-static Community.Zabbix.ZabbixListenerBuilderExtensions.AllowPeer<TBuilder>(this TBuilder builder, System.Net.IPAddress! address) -> TBuilder
-static Community.Zabbix.ZabbixListenerBuilderExtensions.AllowPeer<TBuilder>(this TBuilder builder, System.Net.IPNetwork network) -> TBuilder
-static Community.Zabbix.ZabbixListenerBuilderExtensions.AllowPsk<TBuilder>(this TBuilder builder, string! identity, System.ReadOnlySpan<byte> key) -> TBuilder
+static Community.Zabbix.ZabbixListenerBuilderExtensions.Bind<TBuilder>(this TBuilder builder, Microsoft.Extensions.Configuration.IConfiguration! section) -> TBuilder
+static Community.Zabbix.ZabbixListenerBuilderExtensions.Configure<TBuilder>(this TBuilder builder, System.Action<Community.Zabbix.ZabbixListenerOptions!>! configure) -> TBuilder
+static Community.Zabbix.ZabbixListenerBuilderExtensions.OnRequest<TBuilder>(this TBuilder builder, System.Func<Community.Zabbix.Listening.ZabbixConversationContext!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask>! conversation) -> TBuilder
+static Community.Zabbix.ZabbixListenerBuilderExtensions.OnRequest<TBuilder>(this TBuilder builder, System.Func<Community.Zabbix.Listening.ZabbixRequest, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<System.ReadOnlyMemory<byte>>>! handler) -> TBuilder
+static Community.Zabbix.ZabbixListenerBuilderExtensions.UseSocketTransport<TBuilder>(this TBuilder builder, int port) -> TBuilder
+static Community.Zabbix.ZabbixListenerBuilderExtensions.UseSocketTransport<TBuilder>(this TBuilder builder, System.Net.IPEndPoint! endPoint) -> TBuilder
+static Community.Zabbix.ZabbixListenerServiceCollectionExtensions.AddZabbixListener(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, string! name) -> Community.Zabbix.IZabbixListenerBuilder!
 static Community.Zabbix.ZabbixPassiveAgent.CreateBuilder(string! hostName) -> Community.Zabbix.ZabbixPassiveAgentBuilder!
-static Community.Zabbix.ZabbixPassiveAgentBuilderExtensions.AddHealthCheck<TBuilder>(this TBuilder builder) -> TBuilder
 static Community.Zabbix.ZabbixPassiveAgentBuilderExtensions.AddItems<TProvider>(this Community.Zabbix.IZabbixPassiveAgentBuilder! builder) -> Community.Zabbix.IZabbixPassiveAgentBuilder!
 static Community.Zabbix.ZabbixPassiveAgentBuilderExtensions.AddItems<TProvider>(this Community.Zabbix.ZabbixPassiveAgentBuilder! builder) -> Community.Zabbix.ZabbixPassiveAgentBuilder!
 static Community.Zabbix.ZabbixPassiveAgentBuilderExtensions.Bind<TBuilder>(this TBuilder builder, Microsoft.Extensions.Configuration.IConfiguration! section) -> TBuilder
 static Community.Zabbix.ZabbixPassiveAgentBuilderExtensions.Configure<TBuilder>(this TBuilder builder, System.Action<Community.Zabbix.ZabbixPassiveAgentOptions!>! configure) -> TBuilder
 static Community.Zabbix.ZabbixPassiveAgentServiceCollectionExtensions.AddZabbixPassiveAgent(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, string! name) -> Community.Zabbix.IZabbixPassiveAgentBuilder!
 static Community.Zabbix.ZabbixPassiveProxy.CreateBuilder(string! name) -> Community.Zabbix.ZabbixPassiveProxyBuilder!
-static Community.Zabbix.ZabbixPassiveProxyBuilderExtensions.AddHealthCheck<TBuilder>(this TBuilder builder) -> TBuilder
-static Community.Zabbix.ZabbixPassiveProxyBuilderExtensions.OnConfig<TBuilder>(this TBuilder builder, System.Func<Community.Zabbix.Proxy.ZabbixProxyConfig!, Community.Zabbix.Proxy.ZabbixProxyConfig!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<Community.Zabbix.Proxy.ZabbixProxyConfigVerdict>>! handler) -> TBuilder
-static Community.Zabbix.ZabbixPassiveProxyBuilderExtensions.OnStats<TBuilder>(this TBuilder builder, System.Func<System.ReadOnlyMemory<byte>, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyDictionary<string!, System.Text.Json.JsonElement>?>>! handler) -> TBuilder
+static Community.Zabbix.ZabbixPassiveProxyBuilderExtensions.OnConfiguration<TBuilder>(this TBuilder builder, System.Func<Community.Zabbix.Proxy.ZabbixProxyConfiguration!, Community.Zabbix.Proxy.ZabbixProxyConfiguration!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<Community.Zabbix.Proxy.ZabbixProxyConfigurationVerdict>>! handler) -> TBuilder
+static Community.Zabbix.ZabbixPassiveProxyBuilderExtensions.OnStatistics<TBuilder>(this TBuilder builder, System.Func<Community.Zabbix.Proxy.ZabbixProxyStatisticsRequest!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyDictionary<string!, System.Text.Json.JsonElement>?>>! handler) -> TBuilder
 static Community.Zabbix.ZabbixPassiveProxyServiceCollectionExtensions.AddZabbixPassiveProxy(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, string! name) -> Community.Zabbix.IZabbixPassiveProxyBuilder!
+static Community.Zabbix.ZabbixPeersBuilderExtensions.AllowPeer<TBuilder>(this TBuilder builder, string! hostName) -> TBuilder
+static Community.Zabbix.ZabbixPeersBuilderExtensions.AllowPeer<TBuilder>(this TBuilder builder, System.Net.IPAddress! address) -> TBuilder
+static Community.Zabbix.ZabbixPeersBuilderExtensions.AllowPeer<TBuilder>(this TBuilder builder, System.Net.IPNetwork network) -> TBuilder
+static Community.Zabbix.ZabbixPeersBuilderExtensions.AllowPsk<TBuilder>(this TBuilder builder, string! identity, System.ReadOnlySpan<byte> key) -> TBuilder
 static Community.Zabbix.ZabbixProxiesServiceCollectionExtensions.AddZabbixProxies(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, Microsoft.Extensions.Configuration.IConfiguration! document) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
-static Community.Zabbix.ZabbixProxyBuilderExtensions.AddProvider<TBuilder>(this TBuilder builder, System.Func<Community.Zabbix.Proxy.ZabbixProxyConfig!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<Community.Zabbix.Proxy.ZabbixProxyDataPage?>>! provider) -> TBuilder
-static Community.Zabbix.ZabbixProxyBuilderExtensions.AddTrapper<TBuilder>(this TBuilder builder, int port, System.Action<Community.Zabbix.ZabbixListenerOptions!>? configure = null) -> TBuilder
+static Community.Zabbix.ZabbixProxyBuilderExtensions.AddProvider<TBuilder>(this TBuilder builder, System.Func<Community.Zabbix.Proxy.ZabbixProxyConfiguration!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<Community.Zabbix.Proxy.ZabbixProxyDataPage?>>! provider) -> TBuilder
 static Community.Zabbix.ZabbixProxyBuilderExtensions.Bind<TBuilder>(this TBuilder builder, Microsoft.Extensions.Configuration.IConfiguration! section) -> TBuilder
 static Community.Zabbix.ZabbixProxyBuilderExtensions.Configure<TBuilder>(this TBuilder builder, System.Action<Community.Zabbix.ZabbixProxyOptions!>! configure) -> TBuilder
 static Community.Zabbix.ZabbixProxyBuilderExtensions.OnTask<TBuilder>(this TBuilder builder, System.Func<Community.Zabbix.Proxy.ZabbixProxyTask!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<Community.Zabbix.Proxy.ZabbixProxyTaskResult!>>! handler) -> TBuilder
+static Community.Zabbix.ZabbixProxyBuilderExtensions.WithTrapper<TBuilder>(this TBuilder builder, int port, System.Action<Community.Zabbix.ZabbixListenerOptions!>? configure = null) -> TBuilder
+static Community.Zabbix.ZabbixProxyBuilderExtensions.WithTrapper<TBuilder>(this TBuilder builder, Microsoft.Extensions.Configuration.IConfiguration! section) -> TBuilder
 static Community.Zabbix.ZabbixProxyBuilderExtensions.WithVersion<TBuilder>(this TBuilder builder, string! version) -> TBuilder
 static Community.Zabbix.ZabbixProxyBuilderExtensions.WithVersion<TBuilder>(this TBuilder builder, System.Version! version) -> TBuilder
+static Community.Zabbix.ZabbixProxyHealthChecksBuilderExtensions.AddZabbixActiveProxy(this Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder! builder, string! proxyName, string? name = null, Microsoft.Extensions.Diagnostics.HealthChecks.HealthStatus? failureStatus = null, System.Collections.Generic.IEnumerable<string!>? tags = null, System.Action<Community.Zabbix.Hosting.ZabbixComponentHealthCheckOptions!>? configure = null) -> Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder!
+static Community.Zabbix.ZabbixProxyHealthChecksBuilderExtensions.AddZabbixPassiveAgent(this Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder! builder, string! agentName, string? name = null, Microsoft.Extensions.Diagnostics.HealthChecks.HealthStatus? failureStatus = null, System.Collections.Generic.IEnumerable<string!>? tags = null) -> Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder!
+static Community.Zabbix.ZabbixProxyHealthChecksBuilderExtensions.AddZabbixPassiveProxy(this Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder! builder, string! proxyName, string? name = null, Microsoft.Extensions.Diagnostics.HealthChecks.HealthStatus? failureStatus = null, System.Collections.Generic.IEnumerable<string!>? tags = null) -> Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder!
 static Community.Zabbix.ZabbixSocketTransportServiceCollectionExtensions.AddZabbixSocketTransport(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
-static Community.Zabbix.ZabbixTrapperAgentBuilderExtensions.AddTrapper<TBuilder>(this TBuilder builder, int port, System.Action<Community.Zabbix.ZabbixListenerOptions!>? configure = null) -> TBuilder
-static Community.Zabbix.ZabbixTrapperAgentBuilderExtensions.AddTrapper<TBuilder>(this TBuilder builder, Microsoft.Extensions.Configuration.IConfiguration! section) -> TBuilder
+static Community.Zabbix.ZabbixTrapperAgentBuilderExtensions.WithTrapper<TBuilder>(this TBuilder builder, int port, System.Action<Community.Zabbix.ZabbixListenerOptions!>? configure = null) -> TBuilder
+static Community.Zabbix.ZabbixTrapperAgentBuilderExtensions.WithTrapper<TBuilder>(this TBuilder builder, Microsoft.Extensions.Configuration.IConfiguration! section) -> TBuilder
 virtual Community.Zabbix.Connector.ZabbixConnectorRecord.EqualityContract.get -> System.Type!
 virtual Community.Zabbix.Connector.ZabbixConnectorRecord.Equals(Community.Zabbix.Connector.ZabbixConnectorRecord? other) -> bool
 virtual Community.Zabbix.Connector.ZabbixConnectorRecord.PrintMembers(System.Text.StringBuilder! builder) -> bool
 ~override Community.Zabbix.Listening.ZabbixRequest.Equals(object obj) -> bool
 ~override Community.Zabbix.Listening.ZabbixRequest.ToString() -> string
-~override Community.Zabbix.Proxy.ZabbixProxyConfigVerdict.Equals(object obj) -> bool
-~override Community.Zabbix.Proxy.ZabbixProxyConfigVerdict.ToString() -> string
+~override Community.Zabbix.Proxy.ZabbixProxyConfigurationVerdict.Equals(object obj) -> bool
+~override Community.Zabbix.Proxy.ZabbixProxyConfigurationVerdict.ToString() -> string

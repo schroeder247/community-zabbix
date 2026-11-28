@@ -10,10 +10,37 @@ namespace Community.Zabbix.Proxy;
 /// <c>error</c> for the agent check alone: there is no <c>errors_from</c>/<c>disable_until</c> on this wire (measured on
 /// 7.0.31, 7.4.15 and 8.0.0rc1 — those are DB columns the server derives, never sent).
 /// </summary>
-/// <param name="InterfaceId">The interface.</param>
-/// <param name="Available">0 unknown, 1 available, 2 not available (<c>ZBX_INTERFACE_AVAILABLE_*</c>); omitted to leave it as the server has it.</param>
-/// <param name="Error">The last poll's error, when <paramref name="Available"/> is not available.</param>
-public sealed record ZabbixProxyAvailabilityItem(
-    [property: JsonPropertyName("interfaceid")] ulong InterfaceId,
-    [property: JsonPropertyName("available")] int? Available = null,
-    [property: JsonPropertyName("error")] string? Error = null);
+public sealed record ZabbixProxyAvailabilityItem
+{
+    /// <summary>Initializes a row that says whether an interface is available.</summary>
+    /// <param name="interfaceId">The interface.</param>
+    /// <param name="available">Whether the interface is available, as the API's interfaces say it (<c>ZBX_INTERFACE_AVAILABLE_*</c>); <see langword="null"/> to leave it as the server has it.</param>
+    public ZabbixProxyAvailabilityItem(ulong interfaceId, ZabbixAvailability? available)
+        : this(interfaceId, available, error: null)
+    {
+    }
+
+    /// <summary>Initializes a row with the last poll's error.</summary>
+    /// <param name="interfaceId">The interface.</param>
+    /// <param name="available">Whether the interface is available, as the API's interfaces say it (<c>ZBX_INTERFACE_AVAILABLE_*</c>); <see langword="null"/> to leave it as the server has it.</param>
+    /// <param name="error">The last poll's error, when the interface is not available.</param>
+    [JsonConstructor]
+    public ZabbixProxyAvailabilityItem(ulong interfaceId, ZabbixAvailability? available, string? error)
+    {
+        InterfaceId = interfaceId;
+        Available = available;
+        Error = error;
+    }
+
+    /// <summary>Gets the interface.</summary>
+    [JsonPropertyName("interfaceid")]
+    public ulong InterfaceId { get; init; }
+
+    /// <summary>Gets whether the interface is available; <see langword="null"/> leaves it as the server has it.</summary>
+    [JsonPropertyName("available")]
+    public ZabbixAvailability? Available { get; init; }
+
+    /// <summary>Gets the last poll's error, when the interface is not available.</summary>
+    [JsonPropertyName("error")]
+    public string? Error { get; init; }
+}

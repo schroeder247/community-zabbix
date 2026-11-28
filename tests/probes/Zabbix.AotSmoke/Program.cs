@@ -23,7 +23,7 @@ using Microsoft.Extensions.DependencyInjection;
 // Native AOT.
 var services = new ServiceCollection();
 services.AddZabbixClient("smoke").WithEndpoint("http://127.0.0.1:9/api_jsonrpc.php");
-services.AddZabbixPushAgent("relay").AddTrapper(10099, o => o.AllowedPeers.Add("127.0.0.1")).AddServer("127.0.0.1:9");
+services.AddZabbixPushAgent("relay").WithTrapper(10099, o => o.AllowedPeers.Add("127.0.0.1")).AddServer("127.0.0.1:9");
 services.AddZabbixWireClient("smoke").WithServer("127.0.0.1:9").WithTimeout(TimeSpan.FromSeconds(5));
 await using ServiceProvider provider = services.BuildServiceProvider();
 ZabbixClient client = provider.GetRequiredService<IZabbixClientFactory>().Create("smoke");
@@ -221,7 +221,7 @@ ZabbixPushAgentBuilder pushing = ZabbixPushAgent.CreateBuilder("smoke")
     .AddServer("127.0.0.1:9")
     .WithTimeout(TimeSpan.FromSeconds(5))
     .WithCompression()
-    .AddTrapper(10098, o => o.AllowedPeers.Add("127.0.0.1"))
+    .WithTrapper(10098, o => o.AllowedPeers.Add("127.0.0.1"))
     .AddPoll(pending, TimeSpan.FromMinutes(1), (Counter counter) => counter.Value);
 pushing.Services.AddSingleton(new Counter(5));
 await using (ZabbixPushAgent relay = pushing.Build())
@@ -272,7 +272,6 @@ await using (ZabbixListener listener = ZabbixListener.CreateBuilder()
     .OnRequest(new ZabbixTrapper(trapped.Writer).Handler)
     .Build())
 {
-    await listener.StartingAsync().ConfigureAwait(false);
     await listener.StartAsync().ConfigureAwait(false);
     using var sending = new ZabbixWireClient($"127.0.0.1:{((IPEndPoint)listener.LocalEndPoint!).Port}");
     await sending.SendAsync("smoke", pending, 3L, CancellationToken.None).ConfigureAwait(false);
@@ -285,24 +284,24 @@ await using (ZabbixListener listener = ZabbixListener.CreateBuilder()
 }
 
 // The proxies' builders: an active proxy whose server isn't there, which starts on the configuration it holds, and a
-// passive proxy whose zabbix.stats answer is the builder's OnStats.
+// passive proxy whose zabbix.stats answer is the builder's OnStatistics.
 await using (ZabbixActiveProxy active = ZabbixActiveProxy.CreateBuilder("smoke")
     .WithServer("127.0.0.1:9")
-    .AddTrapper(0, o => o.Address = "127.0.0.1")
+    .WithTrapper(0, o => o.Address = "127.0.0.1")
     .AllowPeer(IPAddress.Loopback)
     .UseMemoryStore()
     .Build())
 {
     await active.StartAsync().ConfigureAwait(false);
-    Console.WriteLine($"active proxy: started, holding configuration revision {active.Config.ConfigRevision}");
+    Console.WriteLine($"active proxy: started, holding configuration revision {active.Configuration.ConfigurationRevision}");
 }
 
 JsonElement one = JsonDocument.Parse("1").RootElement.Clone();
 await using (ZabbixPassiveProxy passive = ZabbixPassiveProxy.CreateBuilder("smoke")
     .WithVersion("7.4")
-    .AddTrapper(0, o => o.Address = "127.0.0.1")
+    .WithTrapper(0, o => o.Address = "127.0.0.1")
     .AllowPeer(IPAddress.Loopback)
-    .OnStats((_, _) => ValueTask.FromResult<IReadOnlyDictionary<string, JsonElement>?>(new Dictionary<string, JsonElement> { ["smoke"] = one }))
+    .OnStatistics((_, _) => ValueTask.FromResult<IReadOnlyDictionary<string, JsonElement>?>(new Dictionary<string, JsonElement> { ["smoke"] = one }))
     .Build())
 {
     await passive.StartAsync().ConfigureAwait(false);
@@ -331,7 +330,7 @@ using (RSA clientKey = RSA.Create(2048))
     X509Certificate2Collection trusted = [trustAnchor];
     await using ZabbixPassiveProxy secured = ZabbixPassiveProxy.CreateBuilder("smoke")
         .WithVersion("7.4")
-        .AddTrapper(0, o => o.Address = "127.0.0.1")
+        .WithTrapper(0, o => o.Address = "127.0.0.1")
         .AllowPeer(IPAddress.Loopback)
         .WithCertificate(serverCertificate, trusted)
         .Build();

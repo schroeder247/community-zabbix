@@ -1,7 +1,9 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 schroeder247. SPDX-License-Identifier: MPL-2.0
 using System.Diagnostics.CodeAnalysis;
+using System.Diagnostics.Metrics;
 using Community.Zabbix.Storage;
+using Microsoft.Extensions.Logging;
 
 namespace Community.Zabbix;
 
@@ -22,31 +24,32 @@ public static class ZabbixStoreBuilderExtensions
     {
         /// <summary>
         /// Uses a store other than the in-memory one, a durable one, which <paramref name="create"/> builds at start from the
-        /// component's policy and services: once for each destination of a push agent, and once for a proxy's history. Each
-        /// must get a store of its own. A later <c>Use…Store</c> replaces it.
+        /// store's policy and the component's logging, clock and meters: once for each destination of a push agent, and once
+        /// for a proxy's history. The policy carries the component's cap and full mode, and names the store after the
+        /// component. Each call must return a store of its own. A later <c>Use…Store</c> replaces it.
         /// </summary>
-        /// <param name="create">Builds one store: <c>(policy, services) =&gt; new MyStore(policy, services)</c>.</param>
+        /// <param name="create">Builds one store from what its constructor takes: <c>(policy, loggers, time, meters) =&gt; new MyStore(policy, loggers, time, meters)</c>.</param>
         /// <returns>The builder.</returns>
         /// <exception cref="ArgumentNullException"><paramref name="create"/> is <see langword="null"/>.</exception>
-        public TBuilder UseStore(Func<ZabbixStorePolicy<ZabbixValue>, ZabbixStoreServices, ZabbixStore<ZabbixValue>> create)
+        public TBuilder UseStore(Func<ZabbixStorePolicy<ZabbixValue>, ILoggerFactory, TimeProvider, IMeterFactory?, ZabbixStore<ZabbixValue>> create)
         {
             ArgumentNullException.ThrowIfNull(create);
-            return builder.UseStore((_, policy, services) => create(policy, services));
+            return builder.UseStore((_, policy, loggers, time, meters) => create(policy, loggers, time, meters));
         }
 
         /// <summary>
         /// Uses a store other than the in-memory one, which <paramref name="create"/> builds at start from the component's
-        /// container, policy and services: once for each destination of a push agent, and once for a proxy's history. Each
-        /// must get a store of its own. A later <c>Use…Store</c> replaces it.
+        /// container, the store's policy, and the component's logging, clock and meters: once for each destination of a push
+        /// agent, and once for a proxy's history. Each call must return a store of its own. A later <c>Use…Store</c> replaces it.
         /// </summary>
-        /// <param name="create">Builds one store: <c>(provider, policy, services) =&gt; …</c>.</param>
+        /// <param name="create">Builds one store: <c>(provider, policy, loggers, time, meters) =&gt; …</c>.</param>
         /// <returns>The builder.</returns>
         /// <exception cref="ArgumentNullException"><paramref name="create"/> is <see langword="null"/>.</exception>
-        public TBuilder UseStore(Func<IServiceProvider, ZabbixStorePolicy<ZabbixValue>, ZabbixStoreServices, ZabbixStore<ZabbixValue>> create)
+        public TBuilder UseStore(Func<IServiceProvider, ZabbixStorePolicy<ZabbixValue>, ILoggerFactory, TimeProvider, IMeterFactory?, ZabbixStore<ZabbixValue>> create)
         {
             ArgumentNullException.ThrowIfNull(builder);
             ArgumentNullException.ThrowIfNull(create);
-            builder.SetStore(create);
+            builder.SetStore((provider, policy, loggers, time, meters) => create(provider, policy, loggers, time, meters));
             return builder;
         }
 

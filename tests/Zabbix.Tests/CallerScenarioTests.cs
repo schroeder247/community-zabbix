@@ -105,8 +105,8 @@ public sealed class CallerScenarioTests
             .AddServer("zbx-server-01")
             .AddItem(Pending, (IOrders orders) => orders.Pending)
             .AddItem(ByStatus, key => key[0].Length)
-            .AddItems<Community.Zabbix.Items.ZabbixFileSystemItems>()
-            .AddHealthCheck();
+            .AddItems<Community.Zabbix.Items.ZabbixFileSystemItems>();
+        builder.Services.AddHealthChecks().AddZabbixActiveAgent("web-01");
         builder.Services.AddZabbixPassiveAgent("web-01")
             .AllowPeer(IPNetwork.Parse("10.0.0.0/8"))
             .AddItem(Pending, (IOrders orders, CancellationToken ct) => orders.CountAsync(ct));

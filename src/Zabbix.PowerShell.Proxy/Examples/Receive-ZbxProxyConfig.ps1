@@ -29,7 +29,7 @@ Stop-ZbxActiveProxy -Name 'cache-wait' -WarningAction SilentlyContinue
 # Asks the server's trapper for proxy-01's configuration, as the proxy itself would ('proxy config'), with no
 # session left running. The proxy must exist on the server in active mode (New-ZbxProxy -OperatingMode Active).
 Receive-ZbxProxyConfig -ProxyName 'proxy-01' -Server 'zabbix.example:10051' |
-    Select-Object ConfigRevision, @{ n = 'Hosts'; e = { $_.Hosts.Count } }, @{ n = 'Items'; e = { $_.Items.Count } }
+    Select-Object ConfigurationRevision, @{ n = 'Hosts'; e = { $_.Hosts.Count } }, @{ n = 'Items'; e = { $_.Items.Count } }
 #endregion
 
 #region List the items the proxy is to collect
@@ -40,7 +40,7 @@ $config.Items.Values | Select-Object ItemId, HostId, Key | Sort-Object Key
 
 #region Pull only what changed since the last pull
 # -Held (or the pipeline) takes the configuration already held: the server sends the difference since its
-# ConfigRevision and the result is the merged configuration, or the same one when nothing changed.
+# ConfigurationRevision and the result is the merged configuration, or the same one when nothing changed.
 $config = Receive-ZbxProxyConfig -ProxyName 'proxy-01' -Server 'zabbix.example:10051'
-$config | Receive-ZbxProxyConfig -ProxyName 'proxy-01' -Server 'zabbix.example:10051' | Select-Object ConfigRevision
+$config | Receive-ZbxProxyConfig -ProxyName 'proxy-01' -Server 'zabbix.example:10051' | Select-Object ConfigurationRevision
 #endregion

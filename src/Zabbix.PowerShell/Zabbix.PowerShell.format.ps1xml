@@ -131,9 +131,9 @@
         <TableRowEntries><TableRowEntry><TableColumnItems>
           <TableColumnItem><PropertyName>Name</PropertyName></TableColumnItem>
           <TableColumnItem><PropertyName>Started</PropertyName></TableColumnItem>
-          <TableColumnItem><PropertyName>SucceededPolls</PropertyName></TableColumnItem>
-          <TableColumnItem><PropertyName>FailedPolls</PropertyName></TableColumnItem>
-          <TableColumnItem><PropertyName>Dropped</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>SucceededPollCount</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>FailedPollCount</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>DroppedCount</PropertyName></TableColumnItem>
         </TableColumnItems></TableRowEntry></TableRowEntries>
       </TableControl>
     </View>

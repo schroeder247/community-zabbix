@@ -38,17 +38,17 @@ public sealed class AdversarialListenerTests
         configure?.Invoke(options);
         using ILoggerFactory? loggers = SingleLoggerFactory.Of(logger);
         var listener = new ZabbixListener(options, handler, ListenerTests.Transport(), loggers, time, meters);
-        await listener.StartingAsync(TestContext.Current.CancellationToken);
+        await listener.OnStartingAsync(TestContext.Current.CancellationToken);
         await listener.StartAsync(TestContext.Current.CancellationToken);
         return (listener, (IPEndPoint)listener.LocalEndPoint!);
     }
 
     private static async Task StopAsync(ZabbixListener listener)
     {
-        await listener.StoppingAsync(TestContext.Current.CancellationToken);
+        await listener.OnStoppingAsync(TestContext.Current.CancellationToken);
         using var patience = new CancellationTokenSource(Failsafe, TimeProvider.System);
-        await listener.StopAsync(patience.Token);
-        await listener.StoppedAsync(TestContext.Current.CancellationToken);
+        await listener.OnStopAsync(patience.Token);
+        await listener.OnStoppedAsync(TestContext.Current.CancellationToken);
         await listener.DisposeAsync();
     }
 
@@ -353,12 +353,12 @@ public sealed class AdversarialListenerTests
         await client.GetStream().WriteAsync(Frame("{}"u8), TestContext.Current.CancellationToken);
         await entered.Task.WaitAsync(Failsafe, TimeProvider.System, TestContext.Current.CancellationToken);
 
-        await listener.StoppingAsync(TestContext.Current.CancellationToken);
-        await listener.StopAsync(new CancellationToken(canceled: true));                          // the host gave up waiting
+        await listener.OnStoppingAsync(TestContext.Current.CancellationToken);
+        await listener.OnStopAsync(new CancellationToken(canceled: true));                          // the host gave up waiting
         await cancelled.Task.WaitAsync(Failsafe, TimeProvider.System, TestContext.Current.CancellationToken);
         byte[] reply = await ReadToCloseAsync(client.GetStream());
         await InFlightAsync(listener, 0);
-        await listener.StoppedAsync(TestContext.Current.CancellationToken);
+        await listener.OnStoppedAsync(TestContext.Current.CancellationToken);
         await listener.DisposeAsync();
 
         Assert.Empty(reply);
@@ -380,13 +380,13 @@ public sealed class AdversarialListenerTests
         await client.GetStream().WriteAsync(Frame("{}"u8), TestContext.Current.CancellationToken);
         await entered.Task.WaitAsync(Failsafe, TimeProvider.System, TestContext.Current.CancellationToken);
 
-        await listener.StoppingAsync(TestContext.Current.CancellationToken);
-        Task stopping = listener.StopAsync(TestContext.Current.CancellationToken);
+        await listener.OnStoppingAsync(TestContext.Current.CancellationToken);
+        Task stopping = listener.OnStopAsync(TestContext.Current.CancellationToken);
         Assert.False(stopping.IsCompleted);                                                        // it waits for the one in flight
         gate.SetResult();
         await stopping.WaitAsync(Failsafe, TimeProvider.System, TestContext.Current.CancellationToken);
         byte[] reply = await ReadToCloseAsync(client.GetStream());
-        await listener.StoppedAsync(TestContext.Current.CancellationToken);
+        await listener.OnStoppedAsync(TestContext.Current.CancellationToken);
         await listener.DisposeAsync();
 
         Assert.Equal(Frame("done"u8), reply);

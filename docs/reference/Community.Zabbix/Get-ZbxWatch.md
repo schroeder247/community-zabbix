@@ -20,18 +20,18 @@ The Get-ZbxWatch cmdlet writes the watches Watch-ZbxItem started in this runspac
 ### Example 1: List the running watches
 
 ```powershell
-Get-ZbxWatch | Select-Object Name, Started, SucceededPolls, FailedPolls
+Get-ZbxWatch | Select-Object Name, Started, SucceededPollCount, FailedPollCount
 ```
 
-SucceededPolls and FailedPolls count the watch's reads of the server.
+SucceededPollCount and FailedPollCount count the watch's reads of the server.
 
 ### Example 2: Check whether a reader lost values
 
 ```powershell
-(Get-ZbxWatch -Name 'requests').Dropped
+(Get-ZbxWatch -Name 'requests').DroppedCount
 ```
 
-Dropped counts the values a slow Receive-ZbxWatch reader lost to its full buffer.
+DroppedCount counts the values a slow Receive-ZbxWatch reader lost to its full buffer.
 
 ## PARAMETERS
 

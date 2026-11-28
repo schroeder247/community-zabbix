@@ -36,12 +36,12 @@ public sealed class StoreContractTests
 
         private static ZabbixStore<ZabbixValue> Create(string kind, string? file, ZabbixStorePolicy<ZabbixValue>? policy)
         {
-            var services = new ZabbixStoreServices { Name = "contract_" + Guid.NewGuid().ToString("N")[..8] };
+            ZabbixStorePolicy<ZabbixValue> named = (policy ?? new ZabbixStorePolicy<ZabbixValue>()) with { Name = "contract_" + Guid.NewGuid().ToString("N")[..8] };
             return kind switch
             {
-                "memory" => new ZabbixMemoryStore<ZabbixValue>(policy, services),
-                "durable" => new ListStore<ZabbixValue>(policy, services),
-                _ => new ZabbixEntityFrameworkStore<ZabbixValue>(options => options.UseSqlite($"Data Source={file};Pooling=False"), policy, services),
+                "memory" => new ZabbixMemoryStore<ZabbixValue>(named),
+                "durable" => new ListStore<ZabbixValue>(named),
+                _ => new ZabbixEntityFrameworkStore<ZabbixValue>(options => options.UseSqlite($"Data Source={file};Pooling=False"), named),
             };
         }
 
@@ -55,7 +55,7 @@ public sealed class StoreContractTests
     }
 
     /// <summary>The smallest honest durable backend: a sorted list, sequences that only grow.</summary>
-    private sealed class ListStore<T>(ZabbixStorePolicy<T>? policy, ZabbixStoreServices? services) : ListBackedStore<T>(policy, services);
+    private sealed class ListStore<T>(ZabbixStorePolicy<T>? policy) : ListBackedStore<T>(policy);
 
     private static ZabbixValue Value(int i) => new("web01", $"cpu[{i}]", i.ToString(System.Globalization.CultureInfo.InvariantCulture), DateTimeOffset.UnixEpoch.AddSeconds(i));
 

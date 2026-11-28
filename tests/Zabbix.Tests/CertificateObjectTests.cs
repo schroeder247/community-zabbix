@@ -146,7 +146,7 @@ public sealed class CertificateObjectTests : IDisposable
             })
             .OnRequest(new ZabbixTrapper(trapped.Writer).Handler)
             .Build();
-        await listener.StartingAsync(Cancel);
+        await listener.OnStartingAsync(Cancel);
         await listener.StartAsync(Cancel);
         using ZabbixWireClient wire = ZabbixWireClient.CreateBuilder()
             .WithServer(new DnsEndPoint("127.0.0.1", ((IPEndPoint)listener.LocalEndPoint!).Port))

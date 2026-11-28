@@ -59,13 +59,13 @@ public sealed class ZabbixComponentStatus : IProgress<ZabbixSendProgress>
     public int Held => Volatile.Read(ref _held);
 
     /// <summary>Values acknowledged since start.</summary>
-    public long Delivered => Interlocked.Read(ref _delivered);
+    public long DeliveredCount => Interlocked.Read(ref _delivered);
 
     /// <summary>Values refused for good since start.</summary>
-    public long Rejected => Interlocked.Read(ref _rejected);
+    public long RejectedCount => Interlocked.Read(ref _rejected);
 
     /// <summary>Values lost at stop since start (neither delivered nor taken back by the source).</summary>
-    public long Abandoned => Interlocked.Read(ref _abandoned);
+    public long AbandonedCount => Interlocked.Read(ref _abandoned);
 
     /// <summary>When the component started; <see langword="null"/> before.</summary>
     public DateTimeOffset? StartedAt => At(ref _startedTicks);

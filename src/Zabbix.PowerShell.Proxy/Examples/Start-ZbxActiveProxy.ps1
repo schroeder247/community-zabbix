@@ -28,10 +28,10 @@ Stop-ZbxActiveProxy -Name 'cache-wait' -WarningAction SilentlyContinue
 #region Start an active proxy's uplink
 # The session pulls proxy-01's configuration from the server's trapper now and every -RefreshInterval (60 s by
 # default) until Stop-ZbxActiveProxy. Version is the protocol it speaks: the server's own, adopted from its first
-# refusal. ConfigRevision is 0 before the first pull; Fault holds the last failed pull's error.
+# refusal. ConfigurationRevision is 0 before the first pull; Fault holds the last failed pull's error.
 Start-ZbxActiveProxy -Name 'uplink' -ProxyName 'proxy-01' -Server 'zabbix.example:10051'
 Start-Sleep -Seconds 2
-Get-ZbxActiveProxyStatus -Name 'uplink' | Select-Object Name, ProxyName, Version, ConfigRevision, LastPulledAt, Fault
+Get-ZbxActiveProxyStatus -Name 'uplink' | Select-Object Name, ProxyName, Version, ConfigurationRevision, LastPulledAt, Fault
 Stop-ZbxActiveProxy -Name 'uplink'
 #endregion
 

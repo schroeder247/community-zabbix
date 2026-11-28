@@ -41,13 +41,13 @@ public sealed class ZabbixWatch : IZabbixSession
     public IReadOnlyDictionary<(string HostName, ZabbixItemKey Key), ZabbixValue> Current => _watcher.Current;
 
     /// <summary>How many ticks read what they had to read.</summary>
-    public long SucceededPolls => _watcher.SucceededPolls;
+    public long SucceededPollCount => _watcher.SucceededPollCount;
 
     /// <summary>How many ticks failed (each logged and skipped).</summary>
-    public long FailedPolls => _watcher.FailedPolls;
+    public long FailedPollCount => _watcher.FailedPollCount;
 
     /// <summary>How many values readers have lost to their buffers' bounds, in total.</summary>
-    public long Dropped => _watcher.DroppedCount;
+    public long DroppedCount => _watcher.DroppedCount;
 
     /// <summary>The watcher itself, for <c>Receive-ZbxWatch</c> to enumerate (each enumeration is its own reader).</summary>
     internal IZabbixWatcher Watcher => _watcher;

@@ -177,14 +177,14 @@ public sealed class ZabbixItemDictionary : IDictionary<string, ZabbixItemCallbac
     /// <see cref="Dictionary{TKey, TValue}.Add"/> does; the indexer replaces.
     /// </summary>
     /// <param name="keyName">The key's name, without parameters.</param>
-    /// <param name="handler">The handler.</param>
+    /// <param name="answer">The answer for a key, its value or why it isn't supported, read within the request's cancellation.</param>
     /// <returns>The dictionary.</returns>
     /// <exception cref="ArgumentException"><paramref name="keyName"/> is already held, or is not a key's name.</exception>
-    public ZabbixItemDictionary Add(string keyName, ZabbixItemCallback handler)
+    public ZabbixItemDictionary Add(string keyName, ZabbixItemCallback answer)
     {
         RefuseAsName(keyName);
-        ArgumentNullException.ThrowIfNull(handler);
-        if (!_handlers.TryAdd(keyName, handler))
+        ArgumentNullException.ThrowIfNull(answer);
+        if (!_handlers.TryAdd(keyName, answer))
             throw new ArgumentException($"The item key '{keyName}' is already answered; set the indexer to replace it.", nameof(keyName));
         return this;
     }

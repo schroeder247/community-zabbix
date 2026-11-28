@@ -42,7 +42,7 @@ public sealed class ListenerTests
         configure?.Invoke(options);
         using ILoggerFactory? loggers = SingleLoggerFactory.Of(logger);
         var listener = new ZabbixListener(options, handler, Transport(), loggers, time, meters);
-        await listener.StartingAsync(default);
+        await listener.OnStartingAsync(default);
         await listener.StartAsync(default);
         var bound = (IPEndPoint)listener.LocalEndPoint!;
         return (listener, new ZabbixServerNode(bound.Address.ToString(), bound.Port));
@@ -51,9 +51,9 @@ public sealed class ListenerTests
     // Stopping waits for the connections in flight, so everything a connection logs or measures has happened after it.
     private static async Task StopAsync(ZabbixListener listener)
     {
-        await listener.StoppingAsync(default);
-        await listener.StopAsync(default);
-        await listener.StoppedAsync(default);
+        await listener.OnStoppingAsync(default);
+        await listener.OnStopAsync(default);
+        await listener.OnStoppedAsync(default);
         await listener.DisposeAsync();
     }
 
@@ -226,7 +226,7 @@ public sealed class ListenerTests
         var options = new ZabbixListenerOptions { Address = "127.0.0.1", Port = 0 };
         await using var listener = new ZabbixListener(options, Echo, Transport());
 
-        OptionsValidationException refused = await Assert.ThrowsAsync<OptionsValidationException>(() => listener.StartingAsync(TestContext.Current.CancellationToken));
+        OptionsValidationException refused = await Assert.ThrowsAsync<OptionsValidationException>(() => listener.OnStartingAsync(TestContext.Current.CancellationToken));
 
         Assert.Contains(refused.Failures, failure => failure.Contains("empty", StringComparison.Ordinal));
         Assert.DoesNotContain(refused.Failures, failure => failure.Contains("AllowedPeers: AllowedPeers", StringComparison.Ordinal));   // the setting is named once
@@ -272,7 +272,7 @@ public sealed class ListenerTests
         {
             Resolver = (_, _) => Task.FromException<IPAddress[]>(new SocketException((int)SocketError.HostNotFound)),
         };
-        await listener.StartingAsync(TestContext.Current.CancellationToken);
+        await listener.OnStartingAsync(TestContext.Current.CancellationToken);
         await listener.StartAsync(TestContext.Current.CancellationToken);
         var bound = (IPEndPoint)listener.LocalEndPoint!;
         try

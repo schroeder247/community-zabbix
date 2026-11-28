@@ -30,12 +30,12 @@ await proxy.StartAsync();
 - `CreateBuilder` takes the proxy's name as the server knows it.
 - `WithServer` sets the server the proxy reports to.
 - `AllowPeer` says who may reach the proxy's trapper: an `IPNetwork`, an `IPAddress`, or a DNS name. The trapper listens on 10051
-  unless `AddTrapper` sets another port, and follows the rules in [Choose who may connect](listeners.md#choose-who-may-connect).
+  unless `WithTrapper` sets another port, and follows the rules in [Choose who may connect](listeners.md#choose-who-may-connect).
 - `Build()` checks the options with the rules a host checks at start, and throws `InvalidOperationException` saying what to set.
 
 For its configuration, the proxy:
 
-- Pulls `proxy config` before its trapper opens and every `ConfigInterval`, and merges each delta into what it holds. Until the
+- Pulls `proxy config` before its trapper opens and every `ConfigurationInterval`, and merges each delta into what it holds. Until the
   first configuration arrives, every value sent to it is refused.
 - Keeps what it holds when a pull fails (event 7001).
 - Announces `Version` until a server refuses it and names its own, which the proxy adopts (events 7002, 7003).
@@ -95,6 +95,19 @@ One listener answers the server, the agents, and the senders:
 You must set the server's version with `WithVersion`. No server message tells a passive proxy the server's version, and a server
 never configures a proxy of another major.minor. Without it, `Build()` throws `InvalidOperationException`, and a host fails at start.
 
+### Read what a proxy is doing
+
+Both proxies have the same members:
+
+| Member | What it holds |
+| --- | --- |
+| `Configuration` | The configuration held now, which `Admission` admits values by. |
+| `Status` | Its store, the pages the server took, and its faults, as an agent's `Status` reports them. |
+| `IsHeld` | Whether the server has disabled uploads and the proxy holds its history. |
+| `Session` | The session the server de-duplicates the proxy's history on, one per process. |
+| `Listener` | The trapper's listener once the proxy has started: its local endpoint and the connections in flight. |
+| `Store`, `DiscoveryStore`, `AutoregistrationStore`, `AvailabilityStore`, `TasksStore` | Where the proxy keeps each kind of record until the server has it. |
+
 ## Send values to a proxy
 
 Point `zabbix_sender` and agents at the proxy's trapper, as you would point them at a server. The proxy takes a value by Zabbix's
@@ -113,7 +126,6 @@ agents' `active checks` from its configuration. See [Read what a trapper answers
 ```csharp
 using System.Net;
 using Microsoft.EntityFrameworkCore;
-using Community.Zabbix.Storage.EntityFrameworkCore;
 
 await using ZabbixActiveProxy proxy = ZabbixActiveProxy.CreateBuilder("proxy-01")
     .WithServer("zbx-server-01")
@@ -123,8 +135,8 @@ await using ZabbixActiveProxy proxy = ZabbixActiveProxy.CreateBuilder("proxy-01"
 ```
 
 - History is in memory, capped by `MaxItems` and `FullMode`, unless the builder chooses a store.
-- `UseEntityFrameworkStore`, in `Community.Zabbix.Agent.Storage.EntityFrameworkCore`, puts history in a database, which keeps
-  unacknowledged pages across a restart. `UseStore` takes a store of your own, and `UseMemoryStore` goes back to memory. They're
+- `UseEntityFrameworkStore`, from the `Community.Zabbix.Agent.Storage.EntityFrameworkCore` package, puts history in a database,
+  which keeps unacknowledged pages across a restart. `UseStore` takes a store of your own, and `UseMemoryStore` goes back to memory. They're
   the push agent's verbs too. See [Stores](stores.md).
 - A value older than `OfflineBuffer` is dropped as `expired`.
 - At stop, an active proxy has `DrainTimeout` to send what it holds.
@@ -139,7 +151,7 @@ await using ZabbixActiveProxy proxy = ZabbixActiveProxy.CreateBuilder("proxy-01"
     .WithServer("zbx-server-01")
     .AllowPeer(IPNetwork.Parse("10.0.0.0/8"))
     .OnTask((task, cancellationToken) => ValueTask.FromResult(new ZabbixProxyTaskResult(
-        ZabbixProxyTaskType.RemoteCommandResult, task.Clock, task.Ttl, Status: 0, "done", task.ParentTaskId ?? 0UL)))
+        ZabbixProxyTaskType.RemoteCommandResult, task.Clock, task.Ttl, status: 0, "done", task.ParentTaskId ?? 0UL)))
     .Build();
 ```
 
@@ -147,10 +159,10 @@ await using ZabbixActiveProxy proxy = ZabbixActiveProxy.CreateBuilder("proxy-01"
 | --- | --- | --- |
 | `OnTask` | Both | Runs a task the server hands back, and returns the result to upload. Without it, tasks are only logged (event 7015). A handler that throws is logged (event 7018), and the task is reported as failed. |
 | `AddProvider` | Both | Adds a page of your own values to each upload. A provider that throws is skipped for that turn (event 7017). |
-| `OnConfig` | Passive | Can veto a pushed configuration: return `ZabbixProxyConfigVerdict.Refuse(reason)`, or `ZabbixProxyConfigVerdict.Accepted` to take it. A veto keeps the configuration held, and the server reads the reason (event 7032). |
-| `OnStats` | Passive | Answers `zabbix.stats`. Without it, the reply's `data` is empty. |
+| `OnConfiguration` | Passive | Can veto a pushed configuration: return `ZabbixProxyConfigurationVerdict.Refuse(reason)`, or `ZabbixProxyConfigurationVerdict.Accepted` to take it. A veto keeps the configuration held, and the server reads the reason (event 7032). |
+| `OnStatistics` | Passive | Answers `zabbix.stats`: the handler takes the request, a `ZabbixProxyStatisticsRequest` (its `Type`, `queue` for the queue's statistics, and the queue's `From` and `To`). Without it, the reply's `data` is empty. |
 
-A later `OnTask`, `OnConfig`, or `OnStats` replaces an earlier one, and each `AddProvider` adds one. A proxy's handlers are set when
+A later `OnTask`, `OnConfiguration`, or `OnStatistics` replaces an earlier one, and each `AddProvider` adds one. A proxy's handlers are set when
 it's built.
 
 `DiscoveryStore`, `AutoregistrationStore`, `AvailabilityStore`, and `TasksStore` on the proxy are where you write other rows to
@@ -182,7 +194,7 @@ await using ZabbixPassiveProxy proxy = ZabbixPassiveProxy.CreateBuilder("dmz-pro
 - `AllowPsk` lets an agent or a sender connect with its own identity and key, as an entry of the trapper's `AllowedPsks`.
 - A key is 16 to 256 bytes. The options keep it as the hex digits a `TLSPSKFile` holds.
 - A trapper that took only unencrypted connections, its default, takes pre-shared-key connections only after either verb. To take
-  both, set `TlsAccept` with `AddTrapper` or `Configure` after it. See [TLS and PSK](tls-and-psk.md).
+  both, set `TlsAccept` with `WithTrapper` or `Configure` after it. See [TLS and PSK](tls-and-psk.md).
 
 ## Set options
 
@@ -196,14 +208,14 @@ make `Build()` throw `InvalidOperationException`, or `StartAsync` on a proxy you
 | `Server` | None | Active only. The server, or the nodes of one HA cluster joined by `;`, as Zabbix's `Server` spells them. `WithServer` sets it. |
 | `Connection` | See [Set options](wire-client.md#set-options) | Active only. How the proxy connects to the server. |
 | `Version` | 7.4.0 when active, none when passive | `major.minor[.patch]`. Required on a passive proxy. `WithVersion` sets it from a `Version` or from Zabbix's spelling. |
-| `ConfigInterval` | 10 s | Active only. How often to pull the configuration. |
+| `ConfigurationInterval` | 10 s | Active only. How often to pull the configuration. |
 | `DataInterval` | 1 s | Active only. How often to send history when no more is waiting. |
 | `PageSize` | 1000 | The most values one page carries: 1 to 100,000. |
 | `OfflineBuffer` | 1 hour | How long history is kept when it can't be sent: 1 to 720 hours. |
 | `DrainTimeout` | 30 s | Active only. How long a stopping proxy tries to send what it holds. |
 | `MaxItems` | 100,000 | The store's cap, in values. |
 | `FullMode` | `DropOldest` | What a full store does. See [Stores](stores.md#set-a-policy). |
-| `Trapper` | Port 10051 | The listener for agents and senders, and for the server on a passive proxy. `AddTrapper`, `AllowPeer`, and `AllowPsk` set it. See [Set a listener's options](listeners.md#set-a-listeners-options). |
+| `Trapper` | Port 10051 | The listener for agents and senders, and for the server on a passive proxy. `WithTrapper`, `AllowPeer`, and `AllowPsk` set it. See [Set a listener's options](listeners.md#set-a-listeners-options). |
 
 ## In an application with a host
 
@@ -217,13 +229,15 @@ HostApplicationBuilder builder = Host.CreateApplicationBuilder(args);
 
 builder.Services.AddZabbixActiveProxy("proxy-01")
     .WithServer("zbx-server-01")
-    .AllowPeer(IPNetwork.Parse("10.0.0.0/8"))
-    .AddHealthCheck();
+    .AllowPeer(IPNetwork.Parse("10.0.0.0/8"));
 
 builder.Services.AddZabbixPassiveProxy("dmz-proxy")
     .WithVersion("7.4")
-    .AllowPeer(IPNetwork.Parse("10.0.0.0/8"))
-    .AddHealthCheck();
+    .AllowPeer(IPNetwork.Parse("10.0.0.0/8"));
+
+builder.Services.AddHealthChecks()
+    .AddZabbixActiveProxy("proxy-01")
+    .AddZabbixPassiveProxy("dmz-proxy");
 
 await builder.Build().RunAsync();
 ```
@@ -231,8 +245,9 @@ await builder.Build().RunAsync();
 - The proxy is a keyed service under its name: `GetRequiredKeyedService<ZabbixActiveProxy>("proxy-01")`, or
   `GetRequiredKeyedService<ZabbixPassiveProxy>("dmz-proxy")`. Registering a name again continues setting up the same proxy.
 - The container owns the proxy. Disposing the one you resolve leaves it running, and the container disposes it at shutdown.
-- `UseStore` also takes the container, as `(provider, policy, services)`.
-- `AddHealthCheck` adds `zabbix-active-proxy-{name}` or `zabbix-passive-proxy-{name}`, with the `zabbix` and `proxy` tags. An active
+- `UseStore` also takes the container, as `(provider, policy, loggers, time, meters)`.
+- `AddZabbixActiveProxy` and `AddZabbixPassiveProxy` on `services.AddHealthChecks()` add `zabbix-active-proxy-{name}` or
+  `zabbix-passive-proxy-{name}`, with the `zabbix` and `proxy` tags, unless you pass a `name` and `tags` of your own. An active
   proxy's check reports its uploads as an agent's check does, and a passive proxy's check reports whether it listens.
 - Options that can't be used throw `OptionsValidationException` at start.
 

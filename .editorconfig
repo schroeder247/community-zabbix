@@ -204,8 +204,8 @@ dotnet_diagnostic.IDE0052.severity = error
 
 # Cyclomatic complexity (CA1502) at 15 (CodeMetricsConfig.txt, read by every library through
 # Directory.Build.targets), on the files whose members are written as named steps to stay under it:
-# ZabbixProxyConfig.Merge and ZabbixItemKey.TryParse. The rule is on for the whole file, so neither those members nor a
+# ZabbixProxyConfiguration.Merge and ZabbixItemKey.TryParse. The rule is on for the whole file, so neither those members nor a
 # sibling can grow past it. ZabbixListenerOptions.cs is under it too: its validation reads as one named step per
 # rule family (endpoint, accept set, certificate pair, PSK pair, PSK table). The rest of the code is not under the rule yet.
-[{src/Zabbix.Proxy/Proxy/ZabbixProxyConfig.cs,src/Zabbix.Abstractions/ZabbixItemKey.cs,src/Zabbix.Proxy/Listening/ZabbixListenerOptions.cs}]
+[{src/Zabbix.Proxy/Proxy/ZabbixProxyConfiguration.cs,src/Zabbix.Abstractions/ZabbixItemKey.cs,src/Zabbix.Proxy/Listening/ZabbixListenerOptions.cs}]
 dotnet_diagnostic.CA1502.severity = error

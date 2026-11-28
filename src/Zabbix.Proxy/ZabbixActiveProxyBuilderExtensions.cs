@@ -4,7 +4,6 @@ using System.Diagnostics.CodeAnalysis;
 using System.Net;
 using Community.Zabbix.Hosting;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Options;
 
 namespace Community.Zabbix;
 
@@ -57,29 +56,6 @@ public static class ZabbixActiveProxyBuilderExtensions
             ArgumentNullException.ThrowIfNull(builder);
             string text = ZabbixServerActiveText.Destination(nodes, nameof(nodes));
             builder.Services.Configure<ZabbixProxyOptions>(builder.Name, options => options.Server = text);
-            return builder;
-        }
-
-        /// <summary>
-        /// Adds the proxy's health check to the container's health checks, as <c>zabbix-active-proxy-{name}</c> with the
-        /// <c>zabbix</c> and <c>proxy</c> tags: unhealthy when values wait and nothing has reached the server for a while,
-        /// and degraded when the store fills or the server refuses a page. A web host maps them with <c>MapHealthChecks</c>,
-        /// and a worker publishes them through an <c>IHealthCheckPublisher</c>.
-        /// </summary>
-        /// <returns>The builder.</returns>
-        public TBuilder AddHealthCheck() => builder.AddHealthCheck(static _ => { });
-
-        /// <summary>Adds the proxy's health check, as <c>AddHealthCheck()</c> does, with its thresholds set.</summary>
-        /// <param name="configure">Sets the thresholds.</param>
-        /// <returns>The builder.</returns>
-        /// <exception cref="OptionsValidationException">The thresholds don't validate.</exception>
-        public TBuilder AddHealthCheck(Action<ZabbixComponentHealthCheckOptions> configure)
-        {
-            ArgumentNullException.ThrowIfNull(builder);
-            ArgumentNullException.ThrowIfNull(configure);
-            string name = builder.Name;
-            ZabbixComponentHealthChecks.Add(builder.Services, "zabbix-active-proxy-" + name, provider => [provider.GetRequiredKeyedService<ZabbixActiveProxy>(name).Status],
-                configure, ZabbixComponentHealthChecks.Proxy);
             return builder;
         }
     }

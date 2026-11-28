@@ -90,7 +90,7 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   prototype's and a discovery rule's update interval is a `ZabbixInterval`,
   which converts from a `TimeSpan` (`Delay = TimeSpan.FromMinutes(5)` sends `5m`) and parses macros and flexible and
   scheduling intervals; so is the interval an active agent is assigned (`ZabbixItemAssignment.Delay`) and the one a proxy's
-  configuration holds (`ZabbixProxyConfigItem.Delay`), and `GetNextCheck` answers when an agent checks it. Every length of time
+  configuration holds (`ZabbixProxyConfigurationItem.Delay`), and `GetNextCheck` answers when an agent checks it. Every length of time
   the API takes is a `ZabbixDuration`, from a `TimeSpan` (`History = TimeSpan.FromDays(90)` sends `90d`) or a macro: an
   item's history, trends and timeout, a discovery rule's lifetimes, an action's escalation period, a web scenario's and a
   network discovery rule's interval, a proxy's and the settings' timeouts, the housekeeper's periods and the rest. Every port
@@ -105,7 +105,8 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   `host.Items["system.uptime"]`, and host groups answer `GetLatestAsync`, `GetHistoryAsync` and `Watch`; a group's node
   (`zabbix.HostGroups["Linux"]`) also reads, updates and deletes the group, and reaches its hosts by name; a typed read takes
   its key, `host.GetLastAsync(ZabbixItemKeys.Cpu.Load())`; every `Get…Async` throws `ZabbixNotFoundException` when there's
-  nothing to return, and its `Find…Async` returns `null`; `IZabbixWatcher` streams the history collected since its last read.
+  nothing to return, and its `Find…Async` returns `null`; `IZabbixWatcher` streams the history collected since its last read, and counts its reads as `SucceededPollCount` and
+  `FailedPollCount` and what a slow reader lost as `DroppedCount`.
   A client finds a record by id only where the record has an id of its own: history and trends, whose rows share their
   item's id, are read with `GetAsync`.
 - **The framed-TCP wire** (`Community.Zabbix.Wire`, a package of its own: an API consumer takes no TLS stack). `ZabbixWireClient`
@@ -142,8 +143,13 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   the key's parameters, a read that waits on I/O, or a service from the agent's container, resolved in a scope of its own), the
   key's type fixing the value's; `AllowPeer` takes an `IPAddress`, an `IPNetwork` or a DNS name; `UseStore`,
   `UseMemoryStore` and `UseEntityFrameworkStore` choose the store; the connection verbs protect and time the push and the
-  active agent's connection; `AddHealthCheck` is on all three. `UseLogging`,
-  `UseTimeProvider` and `UseMeterFactory` are on the standalone builders. An active and a passive agent of one name answer
+  active agent's connection and the passive agent's listener. `UseLogging`,
+  `UseTimeProvider` and `UseMeterFactory` are on the standalone builders. A health check is added where the host's
+  checks are: `services.AddHealthChecks().AddZabbixPushAgent("web-01")`, and `AddZabbixActiveAgent`,
+  `AddZabbixPassiveAgent`, `AddZabbixActiveProxy` and `AddZabbixPassiveProxy` for the others, each with the
+  `(name, failureStatus, tags)` that Microsoft's own checks take. Every agent and proxy has a `Status`, a
+  `ZabbixComponentStatus` whose counters are `DeliveredCount`, `RejectedCount` and `AbandonedCount`, as the trapper's are
+  `ReceivedCount` and `FailedCount`. An active and a passive agent of one name answer
   the same items. A send loop with a store between collection and delivery, Zabbix's `ServerActive` grammar with HA
   failover, flexible and scheduling item intervals (`ZabbixInterval`). The classes keep the `()`, `(options)` and
   `(options, loggers, time, meters)` constructors for an application that sets the options itself.
@@ -151,7 +157,11 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   (`ZabbixPassiveAgent`), the active and passive proxy (`ZabbixActiveProxy`, `ZabbixPassiveProxy`), and the connector
   endpoint (`MapZabbixConnector`). Every listener requires an explicit `AllowedPeers` list.
   `ZabbixListener.CreateBuilder()` builds a listener of your own on the socket transport (`UseSocketTransport(port)` or an
-  `IPEndPoint`), with `OnRequest` for a handler or a conversation, and validates it in `Build()`; its constructors take a
+  `IPEndPoint`), with `OnRequest` for a handler or a conversation, and validates it in `Build()`; `AddZabbixListener("edge")`
+  registers one as a hosted service and returns an `IZabbixListenerBuilder` with the same verbs, written once for both. A
+  listener's builder and a passive agent's take the connection verbs (`WithPsk`, `WithCertificate`, `WithTimeout`,
+  `WithCompression`), which set the listener's options. `StartAsync` binds the port and accepts, and `StopAsync` stops; the
+  host's lifecycle phases are the `IHostedLifecycleService` interface's, implemented explicitly. Its constructors take a
   transport of your own.
 - **Proxies** ([ADR 0013](docs/adr/0013-builders-verbs-and-typed-values.md)). `ZabbixActiveProxy.CreateBuilder("proxy-01")` and
   `ZabbixPassiveProxy.CreateBuilder("dmz-proxy")` build a proxy on a container of its own, validated in `Build()`, and
@@ -161,20 +171,29 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   `WithVersion` sets the version announced, a `System.Version` or Zabbix's spelling (`"8.0.0rc1"`), which a passive proxy
   requires; `WithPsk` sets the proxy's own key as bytes, and the other connection verbs its certificate and deadline: an active
   proxy connects to its server with them, and a passive proxy's trapper takes its server's connections with them; `OnTask`,
-  `OnConfig` (a `ZabbixProxyConfigVerdict` accepts or refuses
-  a configuration) and `OnStats` set what answers the server, and `AddProvider` adds a page of the application's own values;
-  `AddHealthCheck` checks either proxy. The verbs a passive agent, a push agent or a listener has mean the same on a proxy and
-  are written once for all of them: `AllowPeer` and `AllowPsk` on every builder of a listener, `UseStore`, `UseMemoryStore` and
-  `UseEntityFrameworkStore` on a push agent's and a proxy's, and `AddTrapper(port, configure)` taking `ZabbixListenerOptions`
-  on both; a push agent's trapper intake holds the agent's `MaxItems`. The proxies keep the `()`, `(options)` and
-  `(options, loggers, time, meters)` constructors for an application that sets the options itself. `ZabbixTrapper` and
-  `ZabbixTrapperSource` take `(…, loggers, time, meters)`, and the listener's and the trapper source's lifecycle methods take
-  an optional token. A proxy's records take the API's enums (`ZabbixHostStatus`, `ZabbixItemStatus`, `ZabbixItemType`,
-  `ZabbixItemValueType`, `ZabbixSeverity`), and a configuration row's `Mode` chooses an active or a passive proxy.
-  `ZabbixProxyUplink.UploadAsync(page, backlog, proxyDelay)` takes a `ZabbixProxyBacklog` and a `TimeSpan`.
+  `OnConfiguration` (a `ZabbixProxyConfigurationVerdict` accepts or refuses a configuration) and `OnStatistics` (given a
+  `ZabbixProxyStatisticsRequest`) set what answers the server, and `AddProvider` adds a page of the application's own values.
+  The verbs a passive agent, a push agent or a listener has mean the same on a proxy and are written once for all of them:
+  `AllowPeer` and `AllowPsk` on every builder of a listener (`IZabbixPeersBuilder`), `UseStore`, `UseMemoryStore` and
+  `UseEntityFrameworkStore` on a push agent's and a proxy's, and `WithTrapper(port, configure)` taking `ZabbixListenerOptions`
+  on both, a later call replacing the trapper; a push agent's trapper intake holds the agent's `MaxItems`. Both proxies
+  have `Status`, `IsHeld` and `Store`, and an active proxy its `Session` and `Listener`. The proxies keep the `()`,
+  `(options)` and `(options, loggers, time, meters)` constructors for an application that sets the options itself. `ZabbixTrapper` and
+  `ZabbixTrapperSource` take `(…, loggers, time, meters)`, `ZabbixPassiveCheckResponder` takes `(items, options, loggers,
+  time)`, and `ZabbixProxyUplink` takes `(exchange, proxyName, options, loggers, time, meters)`, its session and version in a
+  `ZabbixProxyUplinkOptions`, and asks for the configuration after the one held with `GetConfigurationAsync`; the
+  listener's and the trapper source's lifecycle methods take an optional token. A proxy's records take the API's enums
+  (`ZabbixHostStatus`, `ZabbixItemStatus`, `ZabbixItemType`, `ZabbixItemValueType`, `ZabbixSeverity`,
+  `ZabbixAvailability`), and a configuration row's `Mode` chooses an active or a passive proxy. Each record declares its
+  properties, takes a constructor of camelCase parameters, and types what it carries: a time is a `DateTimeOffset`, a
+  length of time a `TimeSpan` or a `ZabbixDuration` (`ZabbixProxyConfiguration.AgentTimeout`), an address an
+  `IPAddress` (an auto-registration's `IP`), a TLS mode a `ZabbixTlsConnectMode`, and a backlog a `ZabbixProxyBacklog`
+  (`ZabbixProxyDataRequest.More`). A server's reply carries its tasks as `ZabbixProxyResponse.Tasks`, and a connector's
+  value is the text `history.get` answers. `ZabbixProxyUplink.UploadAsync(page, backlog, proxyDelay)` takes a
+  `ZabbixProxyBacklog` and a `TimeSpan`, and a `ZabbixProxyDataPage` takes its values, all five lists, or an initializer.
 - **One set of connection verbs** ([ADR 0013](docs/adr/0013-builders-verbs-and-typed-values.md)). The builders of the wire
-  client, the push and active agents and the active and passive proxies, standalone and registered, are an
-  `IZabbixConnectionBuilder`, and `ZabbixConnectionBuilderExtensions` writes their verbs once: `WithPsk(identity, key)` with the
+  client, the push, active and passive agents, the listener and the active and passive proxies, standalone and registered,
+  are an `IZabbixConnectionBuilder`, and `ZabbixConnectionBuilderExtensions` writes their verbs once: `WithPsk(identity, key)` with the
   key as bytes, `WithCertificate` with PEM files or with an `X509Certificate2` and the authorities to trust, which `SslStream`
   presents and trusts as it does the files' (the application keeps owning the certificate), `WithPeerCertificateIssuer` and
   `WithPeerCertificateSubject`, `WithTimeout` and `WithCompression`. One TLS mode, `ZabbixTlsConnectMode` in
@@ -202,10 +221,11 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   `Community.Zabbix.Abstractions` lists a set of keys and answers them, so a library implements keys against the
   contracts alone. The active and the passive agent each own one table of keys, `Items`, a `ZabbixItemDictionary`: `Add`
   takes an answer that gives text, a typed key's delegate, or a provider, and refuses a name held; the indexer
-  replaces; and at start the built-in keys fill the names left free. `Items.Add`, `Items.Register` and `Items.AddPlugins`
-  return `Items`. A key name is one provider's. The builders' `AddItem` and `AddItems` register the same, written once for
+  replaces; and at start the built-in keys fill the names left free. `Items.Add` and `Items.Register`
+  return `Items`, and `Items.Register(items => items.AddPlugins(section))` loads plugins into a running agent. A key name is one provider's. The builders' `AddItem` and `AddItems` register the same, written once for
   both agents over `IZabbixItemsBuilder`, and `AddItem` replaces a provider's key. `Community.Zabbix.Agent.Plugins` loads providers
-  from a folder the configuration names (`AddPlugins`): only listed plugins, each in a load context of its own,
+  from a folder the configuration names (`AddPlugins(section)`, or `AddPlugins(options)` with the plugins' settings beside the
+  `ZabbixPluginOptions` that name the folder and the `Assemblies`): only listed plugins, each in a load context of its own,
   refused when another account can write its files; the agent module's sessions take `-Plugin`, `-PluginPath` and
   `-PluginSetting`. `ZabbixItemDictionary.AnswerAsync` answers a key as an agent would, without a server, as
   `Test-ZbxAgentItem` does.
@@ -219,16 +239,19 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   `proc.cpu.util` and the per-second `vfs.dev` types are sampled once a second, from a key's first request until it goes
   unrequested. `KeyRules` on both agents'
   options are Zabbix's `AllowKey` and `DenyKey` lines (`ZabbixKeyRules`), `system.run` denied unless allowed, and
-  `BundledItems = false` leaves the bundled keys out; the agent module's sessions take `-KeyRule` and `-NoBundledItems`.
+  `IncludeBundledItems = false` leaves the bundled keys out; the agent module's sessions take `-KeyRule` and `-NoBundledItems`.
 - **Stores** (`Community.Zabbix.Agent`). `ZabbixStore<T>` is a `ChannelWriter<T>` and an `IAsyncEnumerable<T>` with an
   acknowledged face, which sheds as its policy's `FullMode` says, the channel's own `BoundedChannelFullMode`, as an agent's, a
   proxy's and a watch plan's `FullMode` does; `ZabbixMemoryStore<T>`, and `ZabbixEntityFrameworkStore<T>` on EF Core (`Community.Zabbix.Agent.Storage.EntityFrameworkCore`, tested on
   SQLite and PostgreSQL, and chosen with `UseEntityFrameworkStore`), which keeps a leased batch until the server acknowledges
   it. `DrainAsync` and `ZabbixSendLoop.RunAsync` run the send loop without an agent, each with an optional token. A
   `ZabbixSendOutcome` says what became of a batch, and a `ZabbixStoreDropReason` says why a store didn't keep a
-  record, as the `zabbix.store.reason` tag of `zabbix.store.dropped` spells it.
-- **Configuration.** `AddZabbixClients`, `AddZabbixAgents` and `AddZabbixProxies` bind servers, agents and
-  listeners from any configuration source.
+  record, as the `zabbix.store.reason` tag of `zabbix.store.dropped` spells it. A store takes `(policy, loggers, time,
+  meters)`, its name in its policy (`ZabbixStorePolicy<T>.Name`), and so does `UseStore`'s delegate; it follows the async
+  dispose pattern (`DisposeAsync` calls the protected virtual `DisposeAsyncCore`), and a durable store counts what the server
+  took with `OnAcknowledged`. `ZabbixSendLoopContext` carries the send loop's batch options, logger, clock and progress.
+- **Configuration.** `AddZabbixClients`, `AddZabbixWireClients`, `AddZabbixAgents` and `AddZabbixProxies` bind API
+  clients, wire clients, agents and listeners from any configuration source.
 - **Telemetry.** Activity sources and meters named under `Community.Zabbix.` (one subscription, `Community.Zabbix.*`), durations in
   seconds, the OpenTelemetry RPC conventions; every log event a `[LoggerMessage]` with a fixed id; secrets and item keys
   (whose parameters can carry a credential, `ZabbixDataClassifications.ItemKey`) classified, and the SDK's redactor for each
@@ -278,9 +301,9 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   section 6), so the libraries suppress RS0026 and RS0027 for it, with that reason; the conformance tests hold the rest of
   what the two rules held, generated members and hand-written ones alike: no other parameter of an overload is optional unless
   it's on the one longest overload, and a public constructor takes no default argument, its shorter forms being overloads of
-  their own that call the longest. A public parameter of `Community.Zabbix.Abstractions` and `Community.Zabbix.Wire` is camelCase,
-  a record's constructor's too, so a record declares its properties rather than a positional parameter list, and no builder of a
-  connection declares a connection verb of its own.
+  their own that call the longest. A public parameter of every package below the modules is camelCase, a record's
+  constructor's too, so a record declares its properties rather than a positional parameter list, and no builder of a
+  connection, a listener's and a passive agent's included, declares a connection verb of its own.
   CA1000, CA1720 and CA1812 are errors, answered by a `[SuppressMessage]` with its reason on each symbol a
   framework instantiates or Zabbix names; CA1307 is an error, and the CA1806/IDE0051/IDE0052 results rule covers every
   package.
@@ -292,7 +315,7 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
 - **Three operating systems in CI.** CI's `build` job builds the solution and runs both test suites on Linux, Windows
   and macOS.
 - **A complexity limit.** `CodeMetricsConfig.txt` sets CA1502 to 15, and the rule is an error in the files of
-  `ZabbixProxyConfig.Merge`, `ZabbixItemKey.TryParse` and `ZabbixListenerOptions`'s validation, which are kept below it.
+  `ZabbixProxyConfiguration.Merge`, `ZabbixItemKey.TryParse` and `ZabbixListenerOptions`'s validation, which are kept below it.
 - **A reproducible build.** `global.json` pins the SDK exactly (10.0.403, no roll-forward: the lock files record the SDK's implicit packages, so CI's locked restore needs the very same patch), `LangVersion` is 14 and
   `AnalysisLevel` is `10.0-all`, and the Kestrel files the listener modules carry come from the runtime packs of one
   pinned version (`Directory.Packages.props`), so a newer SDK cannot change what a tagged commit builds to.

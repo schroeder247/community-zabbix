@@ -5,6 +5,29 @@ using System.Net;
 namespace Community.Zabbix.Listening;
 
 /// <summary>One framed request as the listener hands it to a handler.</summary>
-/// <param name="Payload">The frame's payload.</param>
-/// <param name="Peer">Who sent it.</param>
-public readonly record struct ZabbixRequest(ReadOnlyMemory<byte> Payload, EndPoint? Peer);
+public readonly record struct ZabbixRequest
+{
+    /// <summary>Initializes a request.</summary>
+    /// <param name="payload">The frame's payload.</param>
+    /// <param name="peer">Who sent it.</param>
+    public ZabbixRequest(ReadOnlyMemory<byte> payload, EndPoint? peer)
+    {
+        Payload = payload;
+        Peer = peer;
+    }
+
+    /// <summary>Gets the frame's payload.</summary>
+    public ReadOnlyMemory<byte> Payload { get; init; }
+
+    /// <summary>Gets who sent it.</summary>
+    public EndPoint? Peer { get; init; }
+
+    /// <summary>Gets the request's parts, as a tuple takes them: <c>var (payload, peer) = request</c>.</summary>
+    /// <param name="payload">The frame's payload.</param>
+    /// <param name="peer">Who sent it.</param>
+    public void Deconstruct(out ReadOnlyMemory<byte> payload, out EndPoint? peer)
+    {
+        payload = Payload;
+        peer = Peer;
+    }
+}

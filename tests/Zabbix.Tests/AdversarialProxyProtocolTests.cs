@@ -32,9 +32,9 @@ public sealed class AdversarialProxyProtocolTests
         };
     }
 
-    private static ZabbixProxyUplink Uplink(Scripted server) => new(server.Exchange, "proxy-01", new Version(7, 4, 0), Session, loggers: null, time: null);
+    private static ZabbixProxyUplink Uplink(Scripted server) => new(server.Exchange, "proxy-01", new ZabbixProxyUplinkOptions { Version = new Version(7, 4, 0), Session = Session }, loggers: null, time: null, meters: null);
 
-    private static ZabbixProxyConfig Merge(ZabbixProxyConfig held, string reply)
+    private static ZabbixProxyConfiguration Merge(ZabbixProxyConfiguration held, string reply)
     {
         using JsonDocument document = JsonDocument.Parse(reply);
         return held.Merge(document.RootElement);
@@ -52,7 +52,7 @@ public sealed class AdversarialProxyProtocolTests
     {
         ZabbixProxyUplink uplink = Uplink(new Scripted(reply));
 
-        Exception? thrown = await Record.ExceptionAsync(() => uplink.GetConfigAsync(ZabbixProxyConfig.Empty, TestContext.Current.CancellationToken));
+        Exception? thrown = await Record.ExceptionAsync(() => uplink.GetConfigurationAsync(ZabbixProxyConfiguration.Empty, TestContext.Current.CancellationToken));
 
         Assert.True(IsTransient(thrown), $"{thrown?.GetType().Name}: {thrown?.Message}");
     }
@@ -67,7 +67,7 @@ public sealed class AdversarialProxyProtocolTests
     {
         ZabbixProxyUplink uplink = Uplink(new Scripted(reply));
 
-        Exception? thrown = await Record.ExceptionAsync(() => uplink.GetConfigAsync(ZabbixProxyConfig.Empty, TestContext.Current.CancellationToken));
+        Exception? thrown = await Record.ExceptionAsync(() => uplink.GetConfigurationAsync(ZabbixProxyConfiguration.Empty, TestContext.Current.CancellationToken));
 
         Assert.True(IsTransient(thrown), $"{thrown?.GetType().Name}: {thrown?.Message}");
     }
@@ -77,7 +77,7 @@ public sealed class AdversarialProxyProtocolTests
     {
         ZabbixProxyUplink uplink = Uplink(new Scripted("""{"response":"failed"}"""));
 
-        ZabbixProxyRefusedException refused = await Assert.ThrowsAsync<ZabbixProxyRefusedException>(() => uplink.GetConfigAsync(ZabbixProxyConfig.Empty, TestContext.Current.CancellationToken));
+        ZabbixProxyRefusedException refused = await Assert.ThrowsAsync<ZabbixProxyRefusedException>(() => uplink.GetConfigurationAsync(ZabbixProxyConfiguration.Empty, TestContext.Current.CancellationToken));
 
         Assert.Null(refused.Info);
         Assert.Contains("proxy config", refused.Message, StringComparison.Ordinal);
@@ -93,7 +93,7 @@ public sealed class AdversarialProxyProtocolTests
         var server = new Scripted($$"""{"response":"failed","info":"proxy and server major versions do not match","version":"{{version}}"}""");
         ZabbixProxyUplink uplink = Uplink(server);
 
-        await Assert.ThrowsAsync<ZabbixProxyRefusedException>(() => uplink.GetConfigAsync(ZabbixProxyConfig.Empty, TestContext.Current.CancellationToken));
+        await Assert.ThrowsAsync<ZabbixProxyRefusedException>(() => uplink.GetConfigurationAsync(ZabbixProxyConfiguration.Empty, TestContext.Current.CancellationToken));
 
         Assert.Equal(1, server.Calls);
         Assert.Equal(new Version(7, 4, 0), uplink.Version);
@@ -105,7 +105,7 @@ public sealed class AdversarialProxyProtocolTests
         var server = new Scripted("""{"response":"failed","info":"proxy and server major versions do not match","version":"8.0.0"}""");
         ZabbixProxyUplink uplink = Uplink(server);
 
-        await Assert.ThrowsAsync<ZabbixProxyRefusedException>(() => uplink.GetConfigAsync(ZabbixProxyConfig.Empty, TestContext.Current.CancellationToken));
+        await Assert.ThrowsAsync<ZabbixProxyRefusedException>(() => uplink.GetConfigurationAsync(ZabbixProxyConfiguration.Empty, TestContext.Current.CancellationToken));
 
         Assert.Equal(2, server.Calls);
         Assert.Equal(new Version(8, 0, 0), uplink.Version);
@@ -143,7 +143,7 @@ public sealed class AdversarialProxyProtocolTests
             """{"response":"success","tasks":[{"type":99,"clock":1700000000,"ttl":3600,"data":{"x":1}},{"type":6,"clock":1,"ttl":0,"itemid":5}]}""",
             ZabbixProxyJson.Default.ZabbixProxyResponse)!;
 
-        IReadOnlyList<ZabbixProxyTask> tasks = response.DeserializeTasks();
+        IReadOnlyList<ZabbixProxyTask> tasks = response.Tasks ?? [];
 
         Assert.Equal([(ZabbixProxyTaskType)99, ZabbixProxyTaskType.CheckNow], tasks.Select(task => task.Type));                  // an unknown type reads as its number
     }
@@ -155,7 +155,7 @@ public sealed class AdversarialProxyProtocolTests
             {"full_sync":1,"config_revision":2,"data":{"hosts":{"fields":["hostid","host","status"],"data":[[10,"web-01",0],[11,"web-01",0]]}}}
             """;
 
-        Exception? thrown = Record.Exception(() => Merge(ZabbixProxyConfig.Empty, Reply));
+        Exception? thrown = Record.Exception(() => Merge(ZabbixProxyConfiguration.Empty, Reply));
 
         Assert.IsAssignableFrom<JsonException>(thrown);
     }
@@ -163,7 +163,7 @@ public sealed class AdversarialProxyProtocolTests
     [Fact]
     public void A_delta_that_gives_a_new_host_the_name_of_a_held_one_without_removing_it_is_refused_as_invalid()
     {
-        ZabbixProxyConfig held = Merge(ZabbixProxyConfig.Empty, """{"full_sync":1,"config_revision":1,"data":{"hosts":{"fields":["hostid","host","status"],"data":[[10,"web-01",0]]}}}""");
+        ZabbixProxyConfiguration held = Merge(ZabbixProxyConfiguration.Empty, """{"full_sync":1,"config_revision":1,"data":{"hosts":{"fields":["hostid","host","status"],"data":[[10,"web-01",0]]}}}""");
 
         Exception? thrown = Record.Exception(() => Merge(held, """{"config_revision":2,"data":{"hosts":{"fields":["hostid","host","status"],"data":[[11,"web-01",0]]}}}"""));
 
@@ -173,9 +173,9 @@ public sealed class AdversarialProxyProtocolTests
     [Fact]
     public void A_delta_that_swaps_two_host_names_is_taken()
     {
-        ZabbixProxyConfig held = Merge(ZabbixProxyConfig.Empty, """{"full_sync":1,"config_revision":1,"data":{"hosts":{"fields":["hostid","host","status"],"data":[[10,"a",0],[11,"b",0]]}}}""");
+        ZabbixProxyConfiguration held = Merge(ZabbixProxyConfiguration.Empty, """{"full_sync":1,"config_revision":1,"data":{"hosts":{"fields":["hostid","host","status"],"data":[[10,"a",0],[11,"b",0]]}}}""");
 
-        ZabbixProxyConfig swapped = Merge(held, """{"config_revision":2,"data":{"hosts":{"fields":["hostid","host","status"],"data":[[10,"b",0],[11,"a",0]]}}}""");
+        ZabbixProxyConfiguration swapped = Merge(held, """{"config_revision":2,"data":{"hosts":{"fields":["hostid","host","status"],"data":[[10,"b",0],[11,"a",0]]}}}""");
 
         Assert.Equal(11UL, swapped.HostsByName["a"].HostId);
         Assert.Equal(10UL, swapped.HostsByName["b"].HostId);
@@ -188,7 +188,7 @@ public sealed class AdversarialProxyProtocolTests
     [InlineData("""{"config_revision":2,"data":{"hosts":{"fields":["hostid","host"],"data":[[10]]}}}""")]
     public void A_table_whose_fields_are_not_names_is_refused_as_invalid(string reply)
     {
-        Exception? thrown = Record.Exception(() => Merge(ZabbixProxyConfig.Empty, reply));
+        Exception? thrown = Record.Exception(() => Merge(ZabbixProxyConfiguration.Empty, reply));
 
         Assert.IsAssignableFrom<JsonException>(thrown);
     }
@@ -198,8 +198,8 @@ public sealed class AdversarialProxyProtocolTests
     {
         const string Tables = "\"hosts\":{\"fields\":[\"hostid\",\"host\",\"status\"],\"data\":[[10,\"web-01\",0]]},"
             + "\"items\":{\"fields\":[\"itemid\",\"type\",\"hostid\",\"key_\",\"status\",\"trapper_hosts\",\"allow_traps\"],\"data\":[[100,TYPE,10,\"cpu\",0,\"\",0]]}";
-        ZabbixProxyConfig trapper = Merge(ZabbixProxyConfig.Empty, "{\"full_sync\":1,\"config_revision\":1,\"data\":{" + Tables.Replace("TYPE", "2", StringComparison.Ordinal) + "}}");
-        ZabbixProxyConfig active = Merge(trapper, "{\"config_revision\":2,\"data\":{" + Tables.Replace("TYPE", "7", StringComparison.Ordinal) + "}}");
+        ZabbixProxyConfiguration trapper = Merge(ZabbixProxyConfiguration.Empty, "{\"full_sync\":1,\"config_revision\":1,\"data\":{" + Tables.Replace("TYPE", "2", StringComparison.Ordinal) + "}}");
+        ZabbixProxyConfiguration active = Merge(trapper, "{\"config_revision\":2,\"data\":{" + Tables.Replace("TYPE", "7", StringComparison.Ordinal) + "}}");
 
         Assert.Equal(ZabbixItemType.Trapper, trapper.Items[100].Type);
         Assert.Equal(ZabbixItemType.ZabbixActive, active.Items[100].Type);
@@ -209,13 +209,13 @@ public sealed class AdversarialProxyProtocolTests
     [Fact]
     public void A_delta_that_removes_a_host_also_removes_its_items_and_its_key_lookup()
     {
-        ZabbixProxyConfig held = Merge(ZabbixProxyConfig.Empty, """{"full_sync":1,"config_revision":1,"data":{"hosts":{"fields":["hostid","host","status"],"data":[[10,"web-01",0]]},"items":{"fields":["itemid","type","hostid","key_","status"],"data":[[100,2,10,"cpu",0]]}}}""");
+        ZabbixProxyConfiguration held = Merge(ZabbixProxyConfiguration.Empty, """{"full_sync":1,"config_revision":1,"data":{"hosts":{"fields":["hostid","host","status"],"data":[[10,"web-01",0]]},"items":{"fields":["itemid","type","hostid","key_","status"],"data":[[100,2,10,"cpu",0]]}}}""");
 
-        ZabbixProxyConfig removed = Merge(held, """{"config_revision":2,"del_hostids":[10]}""");
+        ZabbixProxyConfiguration removed = Merge(held, """{"config_revision":2,"del_hostids":[10]}""");
 
         Assert.Empty(removed.Hosts);
         Assert.Empty(removed.Items);
         Assert.Empty(removed.ItemsByKey);
-        Assert.Equal(2, removed.ConfigRevision);
+        Assert.Equal(2, removed.ConfigurationRevision);
     }
 }
