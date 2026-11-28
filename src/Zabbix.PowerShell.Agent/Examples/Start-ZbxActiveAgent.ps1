@@ -1,5 +1,5 @@
 # This Source Code Form is subject to the terms of the Mozilla Public
-# License, v. 2.0. Copyright (c) 2026 schroeder247. SPDX-License-Identifier: MPL-2.0
+# License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 # Active items for the agent on web-01, then wait until the server's configuration cache has loaded them (up to
 # CacheUpdateFrequency, 60 s by default): a trapper item created after them receives a probe value once it has (a cache
 # that still holds a deleted host of the same name accepts values too, so check that the value reached this item).

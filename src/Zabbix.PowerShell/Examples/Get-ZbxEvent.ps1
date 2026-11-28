@@ -1,5 +1,5 @@
 # This Source Code Form is subject to the terms of the Mozilla Public
-# License, v. 2.0. Copyright (c) 2026 schroeder247. SPDX-License-Identifier: MPL-2.0
+# License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 #region Get the last day's events of a host
 # -Host takes a host's name, id or object; -From takes a date, Unix seconds or a clock.
 Get-ZbxEvent -Host 'web-01' -From (Get-Date).AddDays(-1) | Select-Object EventId, Name, Severity, Clock

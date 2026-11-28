@@ -1,5 +1,5 @@
 # This Source Code Form is subject to the terms of the Mozilla Public
-# License, v. 2.0. Copyright (c) 2026 schroeder247. SPDX-License-Identifier: MPL-2.0
+# License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 # Vocabulary: App endpoints; Mounted filesystems
 #region Create a low-level discovery rule that receives its data
 # A trapper LLD rule (-Type Trapper) takes discovery JSON sent to its key (Send-ZbxData); -HostId takes the host's

@@ -1,6 +1,6 @@
 <!--
 This Source Code Form is subject to the terms of the Mozilla Public
-License, v. 2.0. Copyright (c) 2026 schroeder247. SPDX-License-Identifier: MPL-2.0
+License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 -->
 # 0001. Repository layout: the rebuild is the root, the 26.x line is archived outside the repository
 

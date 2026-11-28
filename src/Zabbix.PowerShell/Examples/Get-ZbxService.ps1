@@ -1,5 +1,5 @@
 # This Source Code Form is subject to the terms of the Mozilla Public
-# License, v. 2.0. Copyright (c) 2026 schroeder247. SPDX-License-Identifier: MPL-2.0
+# License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 # Setup: 'Checkout' follows problems tagged env=prod (web-01's host tag, which its problems inherit); a value over
 # the threshold of the trigger 'Too many requests on web-01' opens such a problem. Resent until the server has the new item in its cache.
 # Zabbix 8.0 limits trapper items to {$TRAPPER.ALLOWED_HOSTS} (127.0.0.1,::1) by default; allow any sender here.

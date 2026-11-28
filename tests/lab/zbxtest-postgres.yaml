@@ -1,5 +1,5 @@
 # This Source Code Form is subject to the terms of the Mozilla Public
-# License, v. 2.0. Copyright (c) 2026 schroeder247. SPDX-License-Identifier: MPL-2.0
+# License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 #
 # The EF store's own throwaway database (never a Zabbix one), on 127.0.0.1:55432:
 #   ZABBIX_TEST_POSTGRES='Host=127.0.0.1;Port=55432;Database=zbxtest;Username=zbxtest;Password=zbxtest;Timeout=3'

@@ -1,5 +1,5 @@
 # This Source Code Form is subject to the terms of the Mozilla Public
-# License, v. 2.0. Copyright (c) 2026 schroeder247. SPDX-License-Identifier: MPL-2.0
+# License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 #
 # The module against every live server of the matrix, in a real pwsh importing the built module folder. The servers come
 # from the live matrix's one environment contract (ZABBIX_TEST_APIS, ZABBIX_TEST_TRAPPERS; printed by

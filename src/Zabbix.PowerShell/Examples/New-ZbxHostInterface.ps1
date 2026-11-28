@@ -1,5 +1,5 @@
 # This Source Code Form is subject to the terms of the Mozilla Public
-# License, v. 2.0. Copyright (c) 2026 schroeder247. SPDX-License-Identifier: MPL-2.0
+# License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 #region Add a second agent interface to a host
 # -HostId takes the host's id; -Main 0 makes it an additional interface of its type (each type has one main
 # interface). The API requires -Dns even when the interface connects by IP, so pass '' for an IP-only interface.

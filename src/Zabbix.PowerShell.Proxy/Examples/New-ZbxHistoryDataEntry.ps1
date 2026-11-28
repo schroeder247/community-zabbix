@@ -1,5 +1,5 @@
 # This Source Code Form is subject to the terms of the Mozilla Public
-# License, v. 2.0. Copyright (c) 2026 schroeder247. SPDX-License-Identifier: MPL-2.0
+# License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 #region Build one history value for an item
 # One entry of a proxy's 'history data' array: the item's id, the value as text, and now as its clock (Unix seconds,
 # with a stamped sub-second -Ns so two values in one second never collide). Id is a sequence number, auto-assigned.

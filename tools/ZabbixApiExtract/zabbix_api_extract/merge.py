@@ -1,5 +1,5 @@
 # This Source Code Form is subject to the terms of the Mozilla Public
-# License, v. 2.0. Copyright (c) 2026 schroeder247. SPDX-License-Identifier: MPL-2.0
+# License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 """Every version's facts, merged into the one description the generator reads (``schema/zabbix-api.json``).
 
 Structure comes from the facts only: which records exist, which fields they carry, their kinds, which are required,

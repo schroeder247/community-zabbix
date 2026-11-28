@@ -1,5 +1,5 @@
 # This Source Code Form is subject to the terms of the Mozilla Public
-# License, v. 2.0. Copyright (c) 2026 schroeder247. SPDX-License-Identifier: MPL-2.0
+# License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 # Vocabulary: Escalate web problems; Restart web service
 $null = New-ZbxScript -Name 'Restart web service' -Scope Action -Type Script -ExecuteOn Agent -Command 'systemctl restart nginx'
 

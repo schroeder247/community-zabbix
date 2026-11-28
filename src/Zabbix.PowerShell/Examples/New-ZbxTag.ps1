@@ -1,5 +1,5 @@
 # This Source Code Form is subject to the terms of the Mozilla Public
-# License, v. 2.0. Copyright (c) 2026 schroeder247. SPDX-License-Identifier: MPL-2.0
+# License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 #region Build a tag
 # New-ZbxTag writes a hashtable with the API's tag and value keys; nothing is sent to the server.
 New-ZbxTag -Tag 'env' -Value 'prod'

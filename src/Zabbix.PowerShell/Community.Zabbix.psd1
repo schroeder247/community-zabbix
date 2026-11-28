@@ -1,5 +1,5 @@
 # This Source Code Form is subject to the terms of the Mozilla Public
-# License, v. 2.0. Copyright (c) 2026 schroeder247. SPDX-License-Identifier: MPL-2.0
+# License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 #
 # The module manifest. CmdletsToExport lists exactly the [Cmdlet] types the assembly compiles and AliasesToExport exactly
 # their [Alias]es (ModuleShapeTests.The_manifest_exports_exactly_the_compiled_cmdlets); never a wildcard, so command
@@ -25,9 +25,9 @@
     RequiredAssemblies   = @('Community.Zabbix.Api.dll')
     ModuleVersion        = '1.0.0'
     GUID                 = '5f0d8a4e-6a0b-4d52-9b1e-3c7a2f4d9e61'
-    Author               = 'schroeder247'
+    Author               = 'Community Zabbix contributors'
     CompanyName          = 'Community Zabbix contributors'
-    Copyright            = 'Copyright (c) 2026 schroeder247 and Community Zabbix contributors'
+    Copyright            = 'Copyright (c) 2026 Community Zabbix contributors'
     Description          = 'Zabbix from PowerShell: the API, the sender and getter, history, watches and configuration documents, over the Community Zabbix SDK. Provided "as is", without warranty of any kind: use at your own risk. This project is not affiliated with, endorsed by or sponsored by Zabbix LLC. Zabbix is a registered trademark of Zabbix LLC.'
     # net10.0: pwsh 7.6 is the first PowerShell on .NET 10.
     PowerShellVersion    = '7.6'

@@ -1,6 +1,6 @@
 <!--
 This Source Code Form is subject to the terms of the Mozilla Public
-License, v. 2.0. Copyright (c) 2026 schroeder247. SPDX-License-Identifier: MPL-2.0
+License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 -->
 # Contributing to Community Zabbix
 
@@ -95,7 +95,7 @@ a "do not edit" line instead.
 
 ```csharp
 // This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. Copyright (c) 2026 schroeder247. SPDX-License-Identifier: MPL-2.0
+// License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 ```
 
 Code copied from a third-party MPL-2.0-compatible source keeps its original notice, with your attribution beside it.

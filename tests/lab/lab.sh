@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # This Source Code Form is subject to the terms of the Mozilla Public
-# License, v. 2.0. Copyright (c) 2026 schroeder247. SPDX-License-Identifier: MPL-2.0
+# License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 #
 # The live matrix's lab: three throwaway Zabbix servers (7.0.31, 7.4.15, and 8.0 at 8.0.0rc1's API) and the EF store's
 # own PostgreSQL, each a `podman kube play` of a definition in this folder, plus the Admin API token each server's tests

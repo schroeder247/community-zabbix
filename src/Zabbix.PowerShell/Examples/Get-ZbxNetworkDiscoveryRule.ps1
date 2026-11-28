@@ -1,5 +1,5 @@
 # This Source Code Form is subject to the terms of the Mozilla Public
-# License, v. 2.0. Copyright (c) 2026 schroeder247. SPDX-License-Identifier: MPL-2.0
+# License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 # Vocabulary: Office printers
 $null = New-ZbxNetworkDiscoveryRule -Name 'Local network' -IPRange '192.0.2.1-254' -Status Disabled `
     -Check (New-ZbxNetworkDiscoveryCheck -Type Icmp), (New-ZbxNetworkDiscoveryCheck -Type ZabbixAgent -Key 'system.hostname' -Unique)

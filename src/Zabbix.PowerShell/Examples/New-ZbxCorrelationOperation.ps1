@@ -1,5 +1,5 @@
 # This Source Code Form is subject to the terms of the Mozilla Public
-# License, v. 2.0. Copyright (c) 2026 schroeder247. SPDX-License-Identifier: MPL-2.0
+# License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 #region Build an operation that closes the old problems
 # -Type is positional: Old closes the open problems the new event matches, New closes the new event itself.
 New-ZbxCorrelationOperation Old

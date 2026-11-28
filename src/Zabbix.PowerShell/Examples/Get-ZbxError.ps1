@@ -1,5 +1,5 @@
 # This Source Code Form is subject to the terms of the Mozilla Public
-# License, v. 2.0. Copyright (c) 2026 schroeder247. SPDX-License-Identifier: MPL-2.0
+# License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 # Vocabulary: web-98; web-99
 #region See the failures a script caught
 # Get-ZbxError reads the session's own $Error, keeping only the module's failures, newest first, so failures a

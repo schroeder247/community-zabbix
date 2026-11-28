@@ -1,5 +1,5 @@
 # This Source Code Form is subject to the terms of the Mozilla Public
-# License, v. 2.0. Copyright (c) 2026 schroeder247. SPDX-License-Identifier: MPL-2.0
+# License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 # script.execute runs through the server, which knows a host only once its configuration cache has loaded it (up to
 # CacheUpdateFrequency, 60 s by default): a trapper item created now receives a probe value once it has.
 $web = Get-ZbxHost -Name 'web-01'

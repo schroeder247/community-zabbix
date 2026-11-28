@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   This Source Code Form is subject to the terms of the Mozilla Public
-  License, v. 2.0. Copyright (c) 2026 schroeder247. SPDX-License-Identifier: MPL-2.0
+  License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 
   The views of the Community.Zabbix.Proxy module's own output types, hand-written because the types are (the Community.Zabbix module's
   Zabbix.PowerShell.format.ps1xml carries the shared ones: connections, the session log). A new output type here with

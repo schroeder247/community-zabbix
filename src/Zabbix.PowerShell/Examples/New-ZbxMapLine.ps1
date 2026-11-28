@@ -1,5 +1,5 @@
 # This Source Code Form is subject to the terms of the Mozilla Public
-# License, v. 2.0. Copyright (c) 2026 schroeder247. SPDX-License-Identifier: MPL-2.0
+# License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 #region Build a line and use it in a new map
 # The builder writes one line hashtable: the two end points (-X1/-Y1, -X2/-Y2), style, width and hex colour.
 # New-ZbxMap sends it in -Line.

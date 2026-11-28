@@ -1,5 +1,5 @@
 # This Source Code Form is subject to the terms of the Mozilla Public
-# License, v. 2.0. Copyright (c) 2026 schroeder247. SPDX-License-Identifier: MPL-2.0
+# License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 # Vocabulary: App endpoints; Mounted filesystems
 $web = Get-ZbxHost -Name 'web-01'
 $null = New-ZbxDiscoveryRule -HostId $web.HostId -Name 'App endpoints' -Key 'app.endpoints.discovery' -Type Trapper

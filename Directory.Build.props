@@ -1,6 +1,6 @@
 <!--
 This Source Code Form is subject to the terms of the Mozilla Public
-License, v. 2.0. Copyright (c) 2026 schroeder247. SPDX-License-Identifier: MPL-2.0
+License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 
 CONTRIBUTORS: read CONTRIBUTING.md, docs/design/architecture.md and docs/design/decisions.md before adding code. This file is evaluated BEFORE each project body, so nothing here may depend on a property a project
 sets (OutputType, IsTestProject, IsRoslynComponent). Those conditions live in Directory.Build.targets.
@@ -46,8 +46,8 @@ sets (OutputType, IsTestProject, IsRoslynComponent). Those conditions live in Di
     <!-- Binding is generated, never reflected. Inert in a project that does not reference the Binder package. -->
     <EnableConfigurationBindingGenerator>true</EnableConfigurationBindingGenerator>
     <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
-    <Authors>schroeder247</Authors>
-    <Copyright>Copyright (c) 2026 schroeder247 and Community Zabbix contributors</Copyright>
+    <Authors>Community Zabbix contributors</Authors>
+    <Copyright>Copyright (c) 2026 Community Zabbix contributors</Copyright>
     <PackageLicenseExpression>MPL-2.0</PackageLicenseExpression>
     <RepositoryUrl>https://github.com/schroeder247/community-zabbix</RepositoryUrl>
     <!-- Package metadata as dotnet/runtime's and dotnet/extensions' packages carry it (Learn, "Package authoring best

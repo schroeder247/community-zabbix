@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # This Source Code Form is subject to the terms of the Mozilla Public
-# License, v. 2.0. Copyright (c) 2026 schroeder247. SPDX-License-Identifier: MPL-2.0
+# License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 #
 # Moves every library's declared public API from PublicAPI.Unshipped.txt into PublicAPI.Shipped.txt: the step of the
 # release commit that removes VersionSuffix (CONTRIBUTING.md, "Releasing"). After it, Unshipped holds only

@@ -1,5 +1,5 @@
 # This Source Code Form is subject to the terms of the Mozilla Public
-# License, v. 2.0. Copyright (c) 2026 schroeder247. SPDX-License-Identifier: MPL-2.0
+# License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 #
 # The module manifest of Community.Zabbix.Agent (docs/adr/0003-powershell-module-split.md). It requires the module Community.Zabbix, whose
 # connection, context and sessions its commands use; Import-Module Community.Zabbix.Agent imports Community.Zabbix first.
@@ -12,9 +12,9 @@
     RootModule           = 'Community.Zabbix.PowerShell.Agent.dll'
     ModuleVersion        = '1.0.0'
     GUID                 = '8f3c1e52-4d7a-4b19-9a6e-2c5d8b0f7a13'
-    Author               = 'schroeder247'
+    Author               = 'Community Zabbix contributors'
     CompanyName          = 'Community Zabbix contributors'
-    Copyright            = 'Copyright (c) 2026 schroeder247 and Community Zabbix contributors'
+    Copyright            = 'Copyright (c) 2026 Community Zabbix contributors'
     Description          = 'Zabbix agents from PowerShell: active and passive agent sessions with scriptblock item handlers, and agent-host provisioning, over the Community Zabbix SDK. Provided "as is", without warranty of any kind: use at your own risk. This project is not affiliated with, endorsed by or sponsored by Zabbix LLC. Zabbix is a registered trademark of Zabbix LLC.'
     # net10.0: pwsh 7.6 is the first PowerShell on .NET 10.
     PowerShellVersion    = '7.6'

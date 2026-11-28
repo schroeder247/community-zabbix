@@ -1,5 +1,5 @@
 # This Source Code Form is subject to the terms of the Mozilla Public
-# License, v. 2.0. Copyright (c) 2026 schroeder247. SPDX-License-Identifier: MPL-2.0
+# License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 $null = New-ZbxService -Name 'Checkout' -Algorithm MostCritical -Position 0 -Tag @{ tag = 'service'; value = 'checkout' }
 $null = New-ZbxSla -Name 'Business hours SLA' -Period Weekly -Slo 99.9 -EffectiveDate ([DateTimeOffset]::UtcNow.AddDays(-30).ToUnixTimeSeconds()) -Timezone 'UTC' -ServiceTag @{ tag = 'service'; value = 'checkout' }
 

@@ -1,5 +1,5 @@
 # This Source Code Form is subject to the terms of the Mozilla Public
-# License, v. 2.0. Copyright (c) 2026 schroeder247. SPDX-License-Identifier: MPL-2.0
+# License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 #
 # Zabbix 7.0.31 LTS: a throwaway server for the live matrix, one pod (its own PostgreSQL, the server, the frontend) sharing
 # one network namespace, so every component reaches the others on 127.0.0.1 as the official compose files do.

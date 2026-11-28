@@ -1,5 +1,5 @@
 # This Source Code Form is subject to the terms of the Mozilla Public
-# License, v. 2.0. Copyright (c) 2026 schroeder247. SPDX-License-Identifier: MPL-2.0
+# License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 #
 # The lab from PowerShell: which throwaway servers the live matrix's environment contract names (ZABBIX_TEST_APIS,
 # ZABBIX_TEST_TRAPPERS, printed by lab.sh env), each one's API token, and a leak sweep over raw JSON-RPC that finds and

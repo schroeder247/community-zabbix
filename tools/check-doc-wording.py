@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # This Source Code Form is subject to the terms of the Mozilla Public
-# License, v. 2.0. Copyright (c) 2026 schroeder247. SPDX-License-Identifier: MPL-2.0
+# License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 """Checks that every description in schema/overlay.json is the project's own wording.
 
 Zabbix's API documentation is proprietary: reproducing it in whole or in part needs Zabbix's written consent. The

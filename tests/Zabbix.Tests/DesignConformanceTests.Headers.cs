@@ -1,5 +1,5 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. Copyright (c) 2026 schroeder247. SPDX-License-Identifier: MPL-2.0
+// License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.Diagnostics;
 
 namespace Community.Zabbix.Tests;
@@ -23,7 +23,7 @@ public sealed class DesignConformanceHeaderTests
 
     /// <summary>The header's two lines; each is checked without its comment marker, which differs by file kind.</summary>
     private const string FirstLine = "This Source Code Form is subject to the terms of the Mozilla Public";
-    private const string SecondLine = "License, v. 2.0. Copyright (c) 2026 schroeder247. SPDX-License-Identifier: MPL-2.0";
+    private const string SecondLine = "License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0";
 
     /// <summary>How far down the header may start: after a <c>#!</c> line, a project's opening tag, or a comment opener.</summary>
     private const int HeaderWindow = 6;

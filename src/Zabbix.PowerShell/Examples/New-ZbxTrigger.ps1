@@ -1,5 +1,5 @@
 # This Source Code Form is subject to the terms of the Mozilla Public
-# License, v. 2.0. Copyright (c) 2026 schroeder247. SPDX-License-Identifier: MPL-2.0
+# License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 #region Create a trigger on an item's last value
 # -Name (position 0) is the trigger's name and -Expression (position 1) the problem expression; -Severity is
 # the severity of the problems it raises.

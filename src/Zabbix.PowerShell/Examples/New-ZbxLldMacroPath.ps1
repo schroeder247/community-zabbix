@@ -1,5 +1,5 @@
 # This Source Code Form is subject to the terms of the Mozilla Public
-# License, v. 2.0. Copyright (c) 2026 schroeder247. SPDX-License-Identifier: MPL-2.0
+# License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 # Vocabulary: Mounted filesystems
 #region Build a macro path
 # -LowLevelDiscoveryMacro and -Path are both required: the macro the prototypes use, and the JSONPath that reads it from each entry.

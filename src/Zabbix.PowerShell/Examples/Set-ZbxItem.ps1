@@ -1,5 +1,5 @@
 # This Source Code Form is subject to the terms of the Mozilla Public
-# License, v. 2.0. Copyright (c) 2026 schroeder247. SPDX-License-Identifier: MPL-2.0
+# License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 #region Change an item's units and history period
 # An item piped from Get-ZbxItem binds -InputObject; a parameter not given keeps its value.
 Get-ZbxItem -Host 'web-01' -Name 'Requests' | Set-ZbxItem -Units 'rps' -History '7d'

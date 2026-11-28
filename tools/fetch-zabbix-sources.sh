@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # This Source Code Form is subject to the terms of the Mozilla Public
-# License, v. 2.0. Copyright (c) 2026 schroeder247. SPDX-License-Identifier: MPL-2.0
+# License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 #
 # Fetches the Zabbix sources the API model is extracted from, as tools/zabbix-sources.lock pins them: for each version a
 # shallow, sparse, blob-filtered clone of the pinned commit into $ZABBIX_SOURCES/<version> (default: .zabbix-sources/ at

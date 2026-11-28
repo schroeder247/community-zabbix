@@ -1,5 +1,5 @@
 # This Source Code Form is subject to the terms of the Mozilla Public
-# License, v. 2.0. Copyright (c) 2026 schroeder247. SPDX-License-Identifier: MPL-2.0
+# License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 # Dependabot opens pull requests as a signal, not as the way a bump lands. House rule: package bumps are applied locally
 # in one gated commit (the full build with -warnaserror, both suites at their floors, pack, docfx and the live matrix),
 # because packages that move together (the Microsoft.Extensions and EF Core 10.0.x line, the Roslyn and MSBuild pairs,

@@ -1,5 +1,5 @@
 # This Source Code Form is subject to the terms of the Mozilla Public
-# License, v. 2.0. Copyright (c) 2026 schroeder247. SPDX-License-Identifier: MPL-2.0
+# License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 """A lexer, parser and abstract interpreter for the subset of PHP the Zabbix frontend's API services are written in.
 
 The interpreter never runs PHP for effect. It follows an API method from its entry point through the class chain and

@@ -1,5 +1,5 @@
 # This Source Code Form is subject to the terms of the Mozilla Public
-# License, v. 2.0. Copyright (c) 2026 schroeder247. SPDX-License-Identifier: MPL-2.0
+# License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 <#
 .SYNOPSIS
     Stages the three PowerShell modules as module folders under one root: Community.Zabbix, Community.Zabbix.Agent and Community.Zabbix.Proxy, the

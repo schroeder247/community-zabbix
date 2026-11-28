@@ -1,5 +1,5 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. Copyright (c) 2026 schroeder247. SPDX-License-Identifier: MPL-2.0
+// License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 // The generator targets netstandard2.0, the Roslyn convention for an analyzer (it loads in every compiler host); the
 // compiler features it is written with need these marker types, which netstandard2.0 does not have. Defined here,
 // internal, never a third-party polyfill package (the compiler binds to them by name).

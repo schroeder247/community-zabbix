@@ -1,5 +1,5 @@
 # This Source Code Form is subject to the terms of the Mozilla Public
-# License, v. 2.0. Copyright (c) 2026 schroeder247. SPDX-License-Identifier: MPL-2.0
+# License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 # Push a few values. They arrive once the server's configuration cache knows the new items (up to a minute).
 $now = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
 $sw = [Diagnostics.Stopwatch]::StartNew()

@@ -1,5 +1,5 @@
 # This Source Code Form is subject to the terms of the Mozilla Public
-# License, v. 2.0. Copyright (c) 2026 schroeder247. SPDX-License-Identifier: MPL-2.0
+# License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 #
 # Analyzer policy. AnalysisLevel is 10.0-all (Directory.Build.props) with
 # CodeAnalysisTreatWarningsAsErrors, so most rules are already errors; the ids listed here pin the severity

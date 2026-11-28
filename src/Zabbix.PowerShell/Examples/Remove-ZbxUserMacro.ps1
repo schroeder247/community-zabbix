@@ -1,5 +1,5 @@
 # This Source Code Form is subject to the terms of the Mozilla Public
-# License, v. 2.0. Copyright (c) 2026 schroeder247. SPDX-License-Identifier: MPL-2.0
+# License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 $null = Get-ZbxHost -Group 'Linux servers' | New-ZbxUserMacro -Macro '{$APP.TIMEOUT}' -Value '30s'
 
 #region Delete one macro of a host

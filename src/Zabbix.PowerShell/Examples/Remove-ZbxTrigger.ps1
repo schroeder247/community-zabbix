@@ -1,5 +1,5 @@
 # This Source Code Form is subject to the terms of the Mozilla Public
-# License, v. 2.0. Copyright (c) 2026 schroeder247. SPDX-License-Identifier: MPL-2.0
+# License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 $null = New-ZbxTrigger -Name 'Request backlog on web-01' -Expression 'last(/web-01/app.requests)>500' -Severity Average
 
 #region Delete a trigger by name

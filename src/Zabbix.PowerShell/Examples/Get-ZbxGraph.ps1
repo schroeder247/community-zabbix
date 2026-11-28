@@ -1,5 +1,5 @@
 # This Source Code Form is subject to the terms of the Mozilla Public
-# License, v. 2.0. Copyright (c) 2026 schroeder247. SPDX-License-Identifier: MPL-2.0
+# License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 # Vocabulary: Request rate
 $item = Get-ZbxItem -Host 'web-01' | Where-Object Key -EQ 'app.requests'
 $null = New-ZbxGraph -Name 'Request rate' -Width 900 -Height 200 -AdditionalProperty @{ gitems = @(@{ itemid = [string]$item.ItemId; color = '00AA00' }) }

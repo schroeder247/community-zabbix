@@ -1,5 +1,5 @@
 # This Source Code Form is subject to the terms of the Mozilla Public
-# License, v. 2.0. Copyright (c) 2026 schroeder247. SPDX-License-Identifier: MPL-2.0
+# License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 """One Zabbix version's API as its source states it: objects, methods, the rules each method validates its input with,
 what a ``.get`` returns, who may call what, and which methods write. Everything here is read from the PHP; nothing is
 typed in by hand (the reviewed overrides are applied later, in merge.py)."""
