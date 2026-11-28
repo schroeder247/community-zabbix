@@ -277,6 +277,7 @@ public sealed class AdversarialStressHostTests
         var acknowledged = new ConcurrentBag<string>();
         var pulled = new ConcurrentBag<string>();
         var midpoint = new Midpoint(StopAfter);
+        var pulledSome = new Midpoint(1);                                                          // the puller has taken a value too
         using var producers = new CancellationTokenSource();
         Task pulling = Task.Run(async () =>
         {
@@ -286,13 +287,18 @@ public sealed class AdversarialStressHostTests
                 {
                     JsonElement page = await ConverseAsync(node, """{"request":"proxy data"}""", """{"response":"success"}""", producers.Token);
                     if (page.TryGetProperty("history data", out JsonElement rows))
+                    {
                         foreach (JsonElement row in rows.EnumerateArray()) pulled.Add(row.GetProperty("value").GetString()!);
+                        pulledSome.Add(rows.GetArrayLength());
+                    }
                 }
                 catch (Exception failure) when (IsStopFailure(failure) || failure is JsonException) { /* stopped mid-conversation */ }
             }
         }, CancellationToken.None);
         Task traffic = Task.WhenAll(pulling, Produce((index, stop) => TrapAsync(node, index, acknowledged, midpoint, "web-01", "cpu", stop), producers.Token));
-        await midpoint.Reached;
+        // Mid-traffic on both sides: the trappers past the midpoint and the puller holding a page (warm, the trappers reach
+        // the midpoint in milliseconds, before a puller the scheduler runs late has pulled anything).
+        await Task.WhenAll(midpoint.Reached, pulledSome.Reached);
 
         await StopMidTrafficAsync(host, producers, traffic);
 

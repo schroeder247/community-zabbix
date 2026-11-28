@@ -123,13 +123,13 @@ public sealed class AdversarialCancellationTests
         // disposes drops the last lease and disposes the container on the pipeline thread, blocking on the resilience
         // registry until the login ends.
         await using FakeZabbix server = await FakeZabbix.StartAsync();
-        server.On("user.login", """{"userid":"1","username":"Admin","mfaid":0,"sessionid":"session-1"}""").Stall("user.login");
+        server.On("user.login", """{"userid":"1","username":"Admin","mfaid":0,"sessionid":"session-1"}""");
+        // Armed inside the version probe's own answer, before the client can send the login: re-armed from here, after the
+        // probe was seen, the login could arrive first and complete the old signal.
+        TaskCompletionSource<string> login = Arm(server, "user.login", "apiinfo.version");
         using Shell shell = Shell.Open();
-        TaskCompletionSource<string> arrived = server.ExpectArrival();
         await using Call call = shell.Start($"Connect-ZbxServer -Uri '{server.Endpoint}' -Credential ([pscredential]::new('Admin', (ConvertTo-SecureString 'zabbix' -AsPlainText -Force)))");
-        Assert.Equal("apiinfo.version", await arrived.Task.WaitAsync(Failsafe, TestContext.Current.CancellationToken));
-        arrived = server.ExpectArrival();
-        Assert.Equal("user.login", await arrived.Task.WaitAsync(Failsafe, TestContext.Current.CancellationToken));
+        Assert.Equal("user.login", await login.Task.WaitAsync(Failsafe, TestContext.Current.CancellationToken));
         try
         {
             await call.StopAsync().WaitAsync(StopBound, TestContext.Current.CancellationToken);
@@ -286,6 +286,7 @@ public sealed class AdversarialCancellationTests
             "host.get" => FakeZabbix.Hosts(("10084", "web-01")),
             "hostgroup.get" => """[{"groupid":"5","name":"g"}]""",
             "hostgroup.create" or "hostgroup.update" => """{"groupids":["5"]}""",
+            "apiinfo.version" => "\"7.0.31\"",
             _ => "[]",
         };
         server.On(before, parameters =>

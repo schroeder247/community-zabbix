@@ -471,7 +471,10 @@ public sealed class PlatformItemsTests : IDisposable
         using var system = new ZabbixSystemItems();
         ulong memory = Number(await ValueAsync(system, "vm.memory.size"));
         Assert.True(memory > 0);
-        Assert.Equal(await ValueAsync(system, "vm.memory.size[free]"), await ValueAsync(system, "vm.memory.size[available]"));
+        // Free and available are one figure (win32/memory.c), but each key is its own GlobalMemoryStatusEx sample, and
+        // the available memory of a busy machine moves between two: each is held to the total, not to the other.
+        Assert.InRange(Number(await ValueAsync(system, "vm.memory.size[free]")), 1UL, memory);
+        Assert.InRange(Number(await ValueAsync(system, "vm.memory.size[available]")), 1UL, memory);
         Assert.True(Number(await ValueAsync(system, "vm.memory.size[used]")) <= memory);
         Assert.InRange(Percent(await ValueAsync(system, "vm.memory.size[pused]")), 0.001, 100);
         Assert.InRange(Percent(await ValueAsync(system, "vm.memory.size[pavailable]")), 0, 100);

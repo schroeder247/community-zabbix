@@ -151,9 +151,10 @@ public sealed class AdversarialListenerTests
         using ServiceProvider metrics = Metrics();
         using var rejected = new MetricCollector<long>(metrics.GetRequiredService<IMeterFactory>(), ZabbixListenerTelemetry.Name, ZabbixListenerTelemetry.RejectedConnections);
         int handled = 0;
+        var serving = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         (ZabbixListener listener, IPEndPoint endPoint) = await StartAsync(async (_, token) =>
         {
-            Interlocked.Increment(ref handled);
+            if (Interlocked.Increment(ref handled) == Cap) serving.TrySetResult();
             await new TaskCompletionSource().Task.WaitAsync(token);
             return default;
         }, time, o => { o.MaxConcurrentConnections = Cap; o.MaxConnectionsPerPeer = 65536; }, meters: metrics.GetRequiredService<IMeterFactory>());
@@ -167,9 +168,12 @@ public sealed class AdversarialListenerTests
                 await client.GetStream().WriteAsync(Frame("{}"u8), TestContext.Current.CancellationToken);
             }
             await rejected.WaitForMeasurementsAsync(Peers - (2 * Cap), Failsafe);
+            // InFlight and the refusals count a connection before its frame is read: the handler's own signal says
+            // the Cap admitted connections reached it.
+            await serving.Task.WaitAsync(Failsafe, TimeProvider.System, TestContext.Current.CancellationToken);
             await InFlightAsync(listener, 2 * Cap);
 
-            Assert.Equal(Cap, Volatile.Read(ref handled));
+            Assert.Equal(Cap, Volatile.Read(ref handled));                                         // still exactly Cap: no queued one ran
             Assert.All(rejected.GetMeasurementSnapshot(), refusal => Assert.Equal("listener_full", refusal.Tags[ZabbixListenerTelemetry.RejectionTag]));
 
             time.Advance(TimeSpan.FromSeconds(5));                                                  // every held connection's deadline

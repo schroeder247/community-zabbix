@@ -127,9 +127,19 @@ internal sealed class Shell : IDisposable
         return completing.Result;
     }
 
-    /// <summary>Connects the runspace to <paramref name="server"/> with a token.</summary>
+    /// <summary>
+    /// Connects the runspace to <paramref name="server"/> with a token. A connect that fails fails the test here, with its
+    /// own error, rather than as the next command's <c>not connected</c>. The token is a variable, never
+    /// <c>ConvertTo-SecureString</c>: that command autoloads Microsoft.PowerShell.Security, and fresh runspaces doing that
+    /// at the same moment (the first tests of a run) race in the engine's module cache.
+    /// </summary>
     public Run Connect(FakeZabbix server, string extra = "")
-        => Invoke($"Connect-ZbxServer -Uri '{server.Endpoint}' -ApiToken (ConvertTo-SecureString 'test-token' -AsPlainText -Force) {extra}");
+    {
+        Run run = Invoke($"Connect-ZbxServer -Uri '{server.Endpoint}' -ApiToken $zbxToken {extra}",
+            new Dictionary<string, object?> { ["zbxToken"] = new System.Net.NetworkCredential(string.Empty, "test-token").SecurePassword });
+        Assert.Empty(run.Errors);
+        return run;
+    }
 
     public void Dispose()
     {
