@@ -294,8 +294,9 @@ public sealed class AgentResilienceTests
         var second = new ZabbixPipelineKey(typeof(ZabbixActiveAgent), "two-destinations", ZabbixConnectionRole.Config, b.Node.ToString());
         await ActiveAgentTests.StopAsync(hosted);
 
+        // Both sides sorted: the two ports are the system's, in either order.
         Assert.Equal(
-            [$"two-destinations[{a.Node}]", $"two-destinations[{b.Node}]"],
+            new[] { $"two-destinations[{a.Node}]", $"two-destinations[{b.Node}]" }.Order(StringComparer.Ordinal),
             attempts.GetMeasurementSnapshot()
                 .Where(measurement => "ZabbixActiveAgent.Config".Equals(measurement.Tags.GetValueOrDefault("pipeline.name")) && measurement.Tags.GetValueOrDefault("pipeline.instance") is string instance && instance.StartsWith("two-destinations", StringComparison.Ordinal))
                 .Select(measurement => (string)measurement.Tags["pipeline.instance"]!).Distinct().Order(StringComparer.Ordinal));
