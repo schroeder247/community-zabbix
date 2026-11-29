@@ -6,6 +6,7 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
 
 - **Status:** Accepted; amended 2026-11-03 (what a template gets, the reasons' wording and corrections; below)
 - **Date:** 2026-11-03
+- **Amended by:** [0015](0015-dotnet-measures-as-items.md): the SDK's own keys, under `dotnet.`; the Windows package split into `Community.Zabbix.Agent.Windows` and `.Wmi`; other .NET processes' counters as a package.
 
 ## Context
 

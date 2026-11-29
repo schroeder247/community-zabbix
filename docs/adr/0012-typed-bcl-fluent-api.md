@@ -8,7 +8,7 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
 - **Date:** 2026-11-05
 - **Reverses:** [0006](0006-protocol-split.md) §3, for `AddMeter`. Its reason for removing the query provider stands in part (see Rejected).
 - **Amends:** [0010](0010-agent-proxy-client-classes.md) §5, which named delegates with `Callback`.
-- **Amended by:** [0013](0013-builders-verbs-and-typed-values.md), for §1 (`ZabbixItem<T>` is `ZabbixItemKey<T>`), §3 and §5.
+- **Amended by:** [0013](0013-builders-verbs-and-typed-values.md), for §1 (`ZabbixItem<T>` is `ZabbixItemKey<T>`), §3 and §5; [0015](0015-dotnet-measures-as-items.md), for `AddMeter`: histograms, the active agent, and Microsoft's metrics rules.
 
 ## Context
 
