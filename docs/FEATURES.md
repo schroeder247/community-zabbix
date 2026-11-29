@@ -29,7 +29,7 @@ What each package and module does. To choose one, see [Key concepts](../README.m
   clients registered with `AddZabbixClient("prod")` and bound from `appsettings.json`, with the same verbs (`WithEndpoint`,
   `WithToken`, `WithTimeout`, `ConfigureResilience`) and the same HTTP pipeline either way.
 - Timeouts, a circuit breaker and a concurrency limit on every call; a read is retried with backoff on a transient
-  failure, a write never is.
+  failure, and a write only when it never left.
 - A tree of hosts, groups and items: `zabbix.Hosts["web-01"].GetLastAsync(ZabbixItemKeys.Cpu.Load())` reads a value as its
   type, `zabbix.Hosts[10084]` is the same host by its id, `host.Items["system.uptime"]` reaches an item,
   `zabbix.HostGroups["Linux"].Hosts["web-01"]` reaches a host through its group, and `GetLatestAsync` and `GetHistoryAsync`
@@ -62,6 +62,10 @@ What each package and module does. To choose one, see [Key concepts](../README.m
   revocation lists and issuer and subject checks. The builders of the wire client, the agents and the proxies share one set
   of connection verbs: `WithPsk`, `WithCertificate` (PEM files, or an `X509Certificate2` and the authorities to trust),
   `WithPeerCertificateIssuer`, `WithPeerCertificateSubject`, `WithTimeout` and `WithCompression`.
+- Retries on Polly's resilience pipelines, around the HA node walk: a call is tried again with backoff when no node received
+  it or when it's a read, and a write the server may have received is never sent twice. `ConfigureResilience` and
+  `AddResilience`, on the wire client's, the agents' and the active proxy's builders, tune them and add to them, and a
+  configuration section binds them.
 
 ### `Community.Zabbix.Agent`: agents in your application
 
@@ -82,7 +86,8 @@ What each package and module does. To choose one, see [Key concepts](../README.m
 - Zabbix's own item keys, answered by every active and passive agent: memory, processors, file systems, processes,
   files, network interfaces and services, web pages and certificates, with Zabbix's parameters and values, and
   Zabbix's `AllowKey` and `DenyKey` rules to restrict them.
-- A send loop that batches and retries, and keeps each value until the server confirms it.
+- A send loop that batches and retries, and keeps each value until the server confirms it. An active agent whose item
+  list can't be fetched asks again with backoff, as Zabbix's agent does.
 - In-memory and durable stores (`UseStore`, `UseMemoryStore`), the same verbs on a push agent's and a proxy's builder, and
   health checks for the application's health endpoint, added as a library adds them: `services.AddHealthChecks().AddZabbixActiveAgent("web-01")`.
 

@@ -49,6 +49,14 @@ public sealed class ZabbixPushAgentOptions
     [ValidateObjectMembers]
     public ZabbixSendOptions Send { get; set; } = new();
 
+    /// <summary>
+    /// How the agent retries: its <see cref="ZabbixResilienceOptions.Upload"/>, which offers each destination's batch until
+    /// the server takes it, from 0.5 to 30 seconds with exponential backoff and jitter. A push agent uses no other role. It
+    /// reloads while the agent runs.
+    /// </summary>
+    [ValidateObjectMembers(typeof(ZabbixResilienceOptionsValidator))]
+    public ZabbixResilienceOptions Resilience { get; set; } = new();
+
     /// <summary>What produces records; code only.</summary>
     internal List<Func<IServiceProvider, IAsyncEnumerable<ZabbixValue>>> Sources { get; } = [];
 

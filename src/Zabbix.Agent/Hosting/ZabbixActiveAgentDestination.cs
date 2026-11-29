@@ -9,6 +9,7 @@ using Community.Zabbix.Protocol;
 using Community.Zabbix.Storage;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using Polly;
 
 namespace Community.Zabbix.Hosting;
 
@@ -18,7 +19,11 @@ namespace Community.Zabbix.Hosting;
 /// </summary>
 /// <remarks>
 /// <para>
-/// A refresh loop asks for the item list; when the revision moves, a new check loop replaces the old one. The check loop
+/// A refresh loop asks for the item list on its cadence; when the revision moves, a new check loop replaces the old one. A
+/// refresh that fails, or that the server refuses, is asked again through the agent's <see cref="ZabbixConnectionRole.Config"/>
+/// pipeline, from 2 to 60 seconds with jitter until the server answers, as upstream's agent backs off (<c>active_checks.c</c>,
+/// <c>RETRY_INTERVAL_MIN</c> and <c>RETRY_INTERVAL_MAX</c>), rather than at the next tick. The uploads go through its
+/// <see cref="ZabbixConnectionRole.Upload"/> pipeline; the heartbeat has none. The check loop
 /// keeps the items on a due queue keyed by the instant on the injected <see cref="TimeProvider"/> and schedules each by
 /// its <see cref="ZabbixItemDelay"/>, as upstream's <c>active_checks.c</c> does. A reply other than <c>success</c> keeps
 /// the batch and retries it, and <c>"upload":"disabled"</c> holds history until a later reply says otherwise. A delay
@@ -30,6 +35,10 @@ internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IA
 {
     private const string Disabled = "disabled";
 
+    // The requests a destination makes, which name the pipelines' executions (their operation keys).
+    private const string ActiveChecks = "active checks";
+    private const string AgentData = "agent data";
+
     private readonly string _name;
     private readonly ZabbixActiveAgentOptions _options;
     private readonly ZabbixItemDictionary _handlers;
@@ -40,6 +49,9 @@ internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IA
     private readonly ZabbixAgentTelemetry _telemetry;
     private readonly bool _ownsTelemetry;
     private readonly ZabbixWireTelemetry? _wire;
+    private readonly ZabbixPipelines? _ownPipelines;                     // a destination built without its agent's pipelines builds its own
+    private readonly ResiliencePipeline _config;
+    private readonly ResiliencePipeline _upload;
     private readonly CancellationTokenSource _stoppingLoops = new();
     private readonly CancellationTokenSource _stoppingDrain = new();
     private readonly CancellationTokenSource _abandoningDrain = new();     // closes the drain window at once: disposal, or a host that gave up
@@ -52,6 +64,7 @@ internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IA
     private long _configRevision;
     private long _nextId;
     private int _uploadPaused;
+    private Exception? _refreshFailure;                                  // the first ask failed: the refresh loop backs off from it
     // The check loop's own token source, linked to _stoppingLoops. Whoever takes it out from under the gate owns it (the
     // refresh replacing it, a disposal ending it) and is the only one to cancel or dispose it.
     private readonly Lock _generationGate = new();
@@ -75,7 +88,7 @@ internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IA
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="destination"/> is not one of the options' destinations.</exception>
     public ZabbixActiveAgentDestination(string name, ZabbixActiveAgentOptions options, ZabbixItemDictionary handlers, ILoggerFactory loggers, TimeProvider time, string? session, IMeterFactory? meters,
         int destination)
-        : this(name, options, handlers, loggers, time, session, meters, destination, telemetry: null, wire: null)
+        : this(name, options, handlers, loggers, time, session, meters, destination, telemetry: null, wire: null, pipelines: null)
     {
     }
 
@@ -114,8 +127,9 @@ internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IA
     /// <param name="destination">Which <c>ServerActive</c> destination this agent talks to.</param>
     /// <param name="telemetry">The agents' telemetry from the container; the agent owns one when <see langword="null"/>.</param>
     /// <param name="wire">The wire's telemetry from the container; the process-wide one when <see langword="null"/>.</param>
+    /// <param name="pipelines">The agent's pipelines, whose instances for this destination it uses; its own, from the options, when <see langword="null"/>.</param>
     internal ZabbixActiveAgentDestination(string name, ZabbixActiveAgentOptions options, ZabbixItemDictionary handlers, ILoggerFactory loggers, TimeProvider time, string? session, IMeterFactory? meters,
-        int destination, ZabbixAgentTelemetry? telemetry, ZabbixWireTelemetry? wire)
+        int destination, ZabbixAgentTelemetry? telemetry, ZabbixWireTelemetry? wire, ZabbixPipelines? pipelines)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
         ArgumentNullException.ThrowIfNull(options);
@@ -140,6 +154,12 @@ internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IA
         StoreName = serverActive.Count > 1 ? $"{name}[{string.Join(';', Destination)}]" : name;
         Session = session ?? Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(16));
         Status = new ZabbixComponentStatus(StoreName, _telemetry);
+        // Each destination has its own instances, named after it when the agent has several.
+        ZabbixPipelines own = pipelines ?? (_ownPipelines = ZabbixPipelines.Create(typeof(ZabbixActiveAgent), name, options.Resilience, loggers, time,
+            new ZabbixPipelineRole(ZabbixConnectionRole.Config, ZabbixRetryGates.Config), new ZabbixPipelineRole(ZabbixConnectionRole.Upload, ZabbixSendLoop.Gate)));
+        string? key = serverActive.Count > 1 ? string.Join(';', Destination) : null;
+        _config = own.Get(ZabbixConnectionRole.Config, key);
+        _upload = own.Get(ZabbixConnectionRole.Upload, key);
     }
 
     /// <summary>The destination's HA nodes, in order (one <c>,</c>-separated element of <c>ServerActive</c>).</summary>
@@ -184,7 +204,7 @@ internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IA
         Interlocked.Exchange(ref _link, link)?.Dispose();
         _exchange = link.Exchange(followRedirects: true);
         _notify = link.NotifyAsync;                                                      // answered only to redirect it
-        await ZabbixAgentLoop.PassAsync(_name, "refresh", Status, _logger, RefreshAsync, cancellationToken).ConfigureAwait(false);   // the first item list before the loops start
+        await ZabbixAgentLoop.PassAsync(_name, "refresh", Status, _logger, RefreshFirstAsync, cancellationToken).ConfigureAwait(false);   // the first item list before the loops start
     }
 
     /// <inheritdoc/>
@@ -196,7 +216,8 @@ internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IA
         Status.Started(_time.GetUtcNow());
         ZabbixStore<ZabbixAgentDataItem> store = _store ?? throw new System.Diagnostics.UnreachableException("StartingAsync builds the store.");
         _draining = ZabbixAgentLoop.PassAsync(_name, "send", Status, _logger,
-            async stopping => await ZabbixSendLoop.RunAsync(store, DeliverAsync, new ZabbixSendLoopContext { Send = _options.Send, Time = _time, Logger = _logger, Progress = Status }, stopping, _abandoningDrain.Token).ConfigureAwait(false),
+            async stopping => await ZabbixSendLoop.RunAsync(store, DeliverAsync, new ZabbixSendLoopContext { Send = _options.Send, Time = _time, Logger = _logger, Progress = Status }, _upload, AgentData,
+                stopping, _abandoningDrain.Token).ConfigureAwait(false),
             _stoppingDrain.Token);
         _refreshing = RefreshLoopAsync(_stoppingLoops.Token);
         _heartbeat = _options.HeartbeatInterval > TimeSpan.Zero ? HeartbeatLoopAsync(_stoppingLoops.Token) : Task.CompletedTask;
@@ -257,6 +278,7 @@ internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IA
         TakeGeneration()?.Dispose();
         if (_store is not null) await _store.DisposeAsync().ConfigureAwait(false);
         Interlocked.Exchange(ref _link, null)?.Dispose();
+        if (_ownPipelines is not null) await _ownPipelines.DisposeAsync().ConfigureAwait(false);
         _stoppingLoops.Dispose();
         _stoppingDrain.Dispose();
         _abandoningDrain.Dispose();
@@ -272,6 +294,7 @@ internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IA
         _abandoningDrain.Cancel();
         TakeGeneration()?.Dispose();
         Interlocked.Exchange(ref _link, null)?.Dispose();
+        _ownPipelines?.Dispose();
         _stoppingLoops.Dispose();
         _stoppingDrain.Dispose();
         _abandoningDrain.Dispose();
@@ -283,13 +306,51 @@ internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IA
     private async Task RefreshLoopAsync(CancellationToken stopping)
     {
         using var timer = new PeriodicTimer(_options.RefreshInterval, _time);
+        if (Interlocked.Exchange(ref _refreshFailure, null) is { } failed)
+            await ZabbixAgentLoop.PassAsync(_name, "refresh", Status, _logger, token => RefreshAsync(failed, token), stopping).ConfigureAwait(false);
         while (await timer.WaitForNextTickAsync(stopping).ConfigureAwait(false))
-            await ZabbixAgentLoop.PassAsync(_name, "refresh", Status, _logger, RefreshAsync, stopping).ConfigureAwait(false);
+            await ZabbixAgentLoop.PassAsync(_name, "refresh", Status, _logger, token => RefreshAsync(failed: null, token), stopping).ConfigureAwait(false);
     }
 
-    private async Task RefreshAsync(CancellationToken cancellationToken)
+    // The first item list, before the loops start: one ask, so a server that is down doesn't hold the host's start. A
+    // failure is kept for the refresh loop, whose pipeline backs off from it rather than waiting for its first tick.
+    private async Task RefreshFirstAsync(CancellationToken cancellationToken)
     {
-        var request = new ZabbixActiveChecksRequest("active checks", _options.HostName, _options.HostMetadata, ZabbixWire.AgentVersion, ZabbixWire.AgentVariant, Volatile.Read(ref _configRevision), Session);
+        ZabbixActiveChecksResponse response;
+        try
+        {
+            response = await AskAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exception failure) when (IsRefreshFailure(failure, cancellationToken))
+        {
+            _refreshFailure = failure;                                                   // logged by the ask
+            return;
+        }
+        await ApplyAsync(response).ConfigureAwait(false);
+    }
+
+    // One refresh through the Config pipeline, which asks again after a failure or a refusal, with backoff, until the server
+    // answers; `failed` is a failure that already happened, the first attempt's. The held list stays meanwhile.
+    private async Task RefreshAsync(Exception? failed, CancellationToken cancellationToken)
+    {
+        ZabbixActiveChecksResponse response;
+        try
+        {
+            response = await ZabbixPipelineExecution.ExecuteAsync(_config, ActiveChecks, AskAsync, cancellationToken, replay: failed).ConfigureAwait(false);
+        }
+        catch (Exception failure)
+        {
+            if (!IsRefreshFailure(failure, cancellationToken)) throw;
+            return;                                                                       // the retries stopped: each attempt was logged
+        }
+        await ApplyAsync(response).ConfigureAwait(false);
+    }
+
+    // One attempt: the exchange and its reply. A failure and a refusal are logged here, once each, and thrown, so the pipeline
+    // backs off from them; a refusal is the server's answer, a ZabbixServerRefusedException.
+    private async ValueTask<ZabbixActiveChecksResponse> AskAsync(CancellationToken cancellationToken)
+    {
+        var request = new ZabbixActiveChecksRequest(ActiveChecks, _options.HostName, _options.HostMetadata, ZabbixWire.AgentVersion, ZabbixWire.AgentVariant, Volatile.Read(ref _configRevision), Session);
         ZabbixOperation exchange = _telemetry.StartExchange(_name, request.Request);
         ZabbixActiveChecksResponse? response;
         try
@@ -300,17 +361,27 @@ internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IA
         catch (Exception failure)
         {
             _telemetry.Finish(exchange, failure);
-            if (!ZabbixAgentLoop.IsExchangeFailure(failure, cancellationToken)) throw;
-            AgentLog.ActiveChecksFailed(_logger, _name, failure);
-            return;
+            if (ZabbixAgentLoop.IsExchangeFailure(failure, cancellationToken)) AgentLog.ActiveChecksFailed(_logger, _name, failure);
+            throw;
         }
         if (response is null || !string.Equals(response.Response, "success", StringComparison.Ordinal))
         {
             _telemetry.Finish(exchange, errorType: "refused");
-            AgentLog.ActiveChecksRefused(_logger, _name, response?.Info ?? "no reply");
-            return;
+            string reason = response?.Info ?? "no reply";
+            AgentLog.ActiveChecksRefused(_logger, _name, reason);
+            throw new ZabbixServerRefusedException(ActiveChecks, reason);
         }
         _telemetry.Finish(exchange);
+        return response;
+    }
+
+    // A failure an ask logged: the exchange's, or the server's refusal. Anything else is a defect, PassAsync's to log.
+    private static bool IsRefreshFailure(Exception failure, CancellationToken cancellationToken)
+        => failure is ZabbixServerRefusedException || ZabbixAgentLoop.IsExchangeFailure(failure, cancellationToken);
+
+    // A list the server handed over: its word on uploads, and its items when the revision moved.
+    private async Task ApplyAsync(ZabbixActiveChecksResponse response)
+    {
         Upload(response.Upload);
         if (response.Data is null) return;                                                // the revision matched: nothing changed
         FrozenDictionary<ulong, ZabbixItemAssignment> assignments = Assign(response.Data);
@@ -516,7 +587,7 @@ internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IA
     private async ValueTask<ZabbixSendOutcome> DeliverAsync(IReadOnlyList<ZabbixAgentDataItem> batch, CancellationToken cancellationToken)
     {
         if (IsUploadPaused) return ZabbixSendOutcome.Held;                                  // the server's word: hold, do not send
-        var request = new ZabbixAgentDataRequest("agent data", batch, Session, _options.HostName, ZabbixWire.AgentVersion, ZabbixWire.AgentVariant);
+        var request = new ZabbixAgentDataRequest(AgentData, batch, Session, _options.HostName, ZabbixWire.AgentVersion, ZabbixWire.AgentVariant);
         ZabbixOperation exchange = _telemetry.StartExchange(_name, request.Request);
         ZabbixAgentResponse? response;
         try

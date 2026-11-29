@@ -52,7 +52,7 @@ Console.WriteLine(await prod.GetApiVersionAsync());
   [Keep secrets out of the document](#keep-secrets-out-of-the-document).
 - Each root also takes the whole `builder.Configuration`, and finds the `Zabbix` section in it.
 - The `"Polly": "Warning"` line quiets the one `Information` line the standard resilience handler logs for every call. A failed
-  attempt is still logged.
+  attempt is still logged. The wire clients', the agents', and the proxies' pipelines log their attempts and retries at `Debug`.
 
 An agent's builder binds a section of your own with `Bind`, and an agent you construct takes the same options through its
 constructor. See [Agents](zabbix-agents.md).
@@ -65,7 +65,7 @@ Every section is a map from a name to one row of options. A row's keys are the o
 | Section | Bound by | Options of a row |
 | --- | --- | --- |
 | `Zabbix:Servers:{name}` | `AddZabbixClients` | `ZabbixClientOptions`, with a `Resilience` subsection in the shape of `HttpStandardResilienceOptions` |
-| `Zabbix:WireClients:{name}` | `AddZabbixWireClients` | `ZabbixWireClientOptions`: the server or proxy, the token, and the `Connection` subsection |
+| `Zabbix:WireClients:{name}` | `AddZabbixWireClients` | `ZabbixWireClientOptions`: the server or proxy, the token, and the `Connection` and `Resilience` subsections |
 | `Zabbix:PushAgents:{name}` | `AddZabbixAgents`, `AddZabbixProxies` | `ZabbixPushAgentOptions` |
 | `Zabbix:PushAgents:{name}:Trapper` | `AddZabbixProxies` only | `ZabbixListenerOptions`: the agent's trapper listener |
 | `Zabbix:ActiveAgents:{name}` | `AddZabbixAgents` only | `ZabbixActiveAgentOptions` |
@@ -119,6 +119,7 @@ Every section is a map from a name to one row of options. A row's keys are the o
       "edge-01": {
         "ServerActive": "zbx-server-01;zbx-server-02,zbx-dr",
         "Send": { "BatchSize": 250, "FlushInterval": "00:00:05" },
+        "Resilience": { "Upload": { "Retry": { "MaxDelay": "00:01:00" } } },
         "Trapper": { "Port": 10051, "AllowedPeers": [ "10.0.0.0/8" ] }
       }
     },
@@ -154,6 +155,10 @@ builder.Services.AddZabbixProxies(builder.Configuration);   // PushAgents with t
   parse, or that allow every key, fail validation at start.
 - **`IncludeBundledItems`.** The agents answer Zabbix's own keys by default, and `"IncludeBundledItems": false` leaves them out. See
   [Bundled items](bundled-items.md).
+- **`Resilience`.** On a push agent, an active agent, an active proxy, and a wire client, how each role retries, under `Request`,
+  `Config`, or `Upload`: `Retry` with Polly's own keys (`MaxRetryAttempts`, `Delay`, `MaxDelay`, `BackoffType`, `UseJitter`), and
+  `TotalTimeout`. It reloads while the component runs. A setting Polly refuses fails validation at start. See
+  [Tune how an agent retries](zabbix-agents.md#tune-how-an-agent-retries).
 
 ## Combine a document with code
 

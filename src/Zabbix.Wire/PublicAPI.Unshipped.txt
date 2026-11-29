@@ -2,7 +2,12 @@
 Community.Zabbix.IZabbixConnectionBuilder
 Community.Zabbix.IZabbixConnectionBuilder.Name.get -> string!
 Community.Zabbix.IZabbixConnectionBuilder.Services.get -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+Community.Zabbix.IZabbixResilienceBuilder
+Community.Zabbix.IZabbixResilienceBuilder.Name.get -> string!
+Community.Zabbix.IZabbixResilienceBuilder.Services.get -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
 Community.Zabbix.IZabbixWireClientBuilder
+Community.Zabbix.IZabbixWireClientBuilder.Name.get -> string!
+Community.Zabbix.IZabbixWireClientBuilder.Services.get -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
 Community.Zabbix.IZabbixWireClientFactory
 Community.Zabbix.IZabbixWireClientFactory.Create(string! name) -> Community.Zabbix.ZabbixWireClient!
 Community.Zabbix.IZabbixWireClientFactory.TryCreate(string! name, out Community.Zabbix.ZabbixWireClient? client) -> bool
@@ -71,6 +76,10 @@ Community.Zabbix.ZabbixConnectionOptions.Tls.get -> Community.Zabbix.ZabbixTlsOp
 Community.Zabbix.ZabbixConnectionOptions.Tls.set -> void
 Community.Zabbix.ZabbixConnectionOptions.Validate(System.ComponentModel.DataAnnotations.ValidationContext! validationContext) -> System.Collections.Generic.IEnumerable<System.ComponentModel.DataAnnotations.ValidationResult!>!
 Community.Zabbix.ZabbixConnectionOptions.ZabbixConnectionOptions() -> void
+Community.Zabbix.ZabbixConnectionRole
+Community.Zabbix.ZabbixConnectionRole.Config = 1 -> Community.Zabbix.ZabbixConnectionRole
+Community.Zabbix.ZabbixConnectionRole.Request = 0 -> Community.Zabbix.ZabbixConnectionRole
+Community.Zabbix.ZabbixConnectionRole.Upload = 2 -> Community.Zabbix.ZabbixConnectionRole
 Community.Zabbix.ZabbixEndPoint
 Community.Zabbix.ZabbixExpressionResult
 Community.Zabbix.ZabbixExpressionResult.<Clone>$() -> Community.Zabbix.ZabbixExpressionResult!
@@ -379,6 +388,21 @@ Community.Zabbix.ZabbixItemTestValue.OriginalSize.init -> void
 Community.Zabbix.ZabbixItemTestValue.Result.get -> string?
 Community.Zabbix.ZabbixItemTestValue.Result.init -> void
 Community.Zabbix.ZabbixItemTestValue.ZabbixItemTestValue() -> void
+Community.Zabbix.ZabbixPipelineKey
+Community.Zabbix.ZabbixPipelineKey.Component.get -> System.Type!
+Community.Zabbix.ZabbixPipelineKey.Destination.get -> string?
+Community.Zabbix.ZabbixPipelineKey.Equals(Community.Zabbix.ZabbixPipelineKey other) -> bool
+Community.Zabbix.ZabbixPipelineKey.Name.get -> string!
+Community.Zabbix.ZabbixPipelineKey.Role.get -> Community.Zabbix.ZabbixConnectionRole
+Community.Zabbix.ZabbixPipelineKey.ZabbixPipelineKey() -> void
+Community.Zabbix.ZabbixPipelineKey.ZabbixPipelineKey(System.Type! component, string! name, Community.Zabbix.ZabbixConnectionRole role) -> void
+Community.Zabbix.ZabbixPipelineKey.ZabbixPipelineKey(System.Type! component, string! name, Community.Zabbix.ZabbixConnectionRole role, string? destination) -> void
+Community.Zabbix.ZabbixPipelineOptions
+Community.Zabbix.ZabbixPipelineOptions.Retry.get -> Polly.Retry.RetryStrategyOptions!
+Community.Zabbix.ZabbixPipelineOptions.Retry.set -> void
+Community.Zabbix.ZabbixPipelineOptions.TotalTimeout.get -> System.TimeSpan?
+Community.Zabbix.ZabbixPipelineOptions.TotalTimeout.set -> void
+Community.Zabbix.ZabbixPipelineOptions.ZabbixPipelineOptions() -> void
 Community.Zabbix.ZabbixProcessUtilization
 Community.Zabbix.ZabbixProcessUtilization.<Clone>$() -> Community.Zabbix.ZabbixProcessUtilization!
 Community.Zabbix.ZabbixProcessUtilization.Busy.get -> Community.Zabbix.ZabbixUtilization?
@@ -481,6 +505,18 @@ Community.Zabbix.ZabbixReportTestResult.Equals(Community.Zabbix.ZabbixReportTest
 Community.Zabbix.ZabbixReportTestResult.Recipients.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixReportRecipient!>?
 Community.Zabbix.ZabbixReportTestResult.Recipients.init -> void
 Community.Zabbix.ZabbixReportTestResult.ZabbixReportTestResult() -> void
+Community.Zabbix.ZabbixResilienceBuilderExtensions
+Community.Zabbix.ZabbixResilienceBuilderExtensions.extension<TBuilder>(TBuilder)
+Community.Zabbix.ZabbixResilienceBuilderExtensions.extension<TBuilder>(TBuilder).AddResilience(System.Action<Polly.ResiliencePipelineBuilder!, Polly.DependencyInjection.AddResiliencePipelineContext<Community.Zabbix.ZabbixPipelineKey>!>! configure) -> TBuilder
+Community.Zabbix.ZabbixResilienceBuilderExtensions.extension<TBuilder>(TBuilder).ConfigureResilience(System.Action<Community.Zabbix.ZabbixResilienceOptions!>! configure) -> TBuilder
+Community.Zabbix.ZabbixResilienceOptions
+Community.Zabbix.ZabbixResilienceOptions.Config.get -> Community.Zabbix.ZabbixPipelineOptions!
+Community.Zabbix.ZabbixResilienceOptions.Config.set -> void
+Community.Zabbix.ZabbixResilienceOptions.Request.get -> Community.Zabbix.ZabbixPipelineOptions!
+Community.Zabbix.ZabbixResilienceOptions.Request.set -> void
+Community.Zabbix.ZabbixResilienceOptions.Upload.get -> Community.Zabbix.ZabbixPipelineOptions!
+Community.Zabbix.ZabbixResilienceOptions.Upload.set -> void
+Community.Zabbix.ZabbixResilienceOptions.ZabbixResilienceOptions() -> void
 Community.Zabbix.ZabbixSendBatch
 Community.Zabbix.ZabbixSendBatch.Add<T>(string! hostName, Community.Zabbix.ZabbixItemKey<T> key, T value) -> Community.Zabbix.ZabbixSendBatch!
 Community.Zabbix.ZabbixSendBatch.Add<T>(string! hostName, Community.Zabbix.ZabbixItemKey<T> key, T value, System.DateTimeOffset time) -> Community.Zabbix.ZabbixSendBatch!
@@ -721,6 +757,8 @@ Community.Zabbix.ZabbixWireClientOptions.Connection.get -> Community.Zabbix.Zabb
 Community.Zabbix.ZabbixWireClientOptions.Connection.set -> void
 Community.Zabbix.ZabbixWireClientOptions.MaxBatchBytes.get -> long
 Community.Zabbix.ZabbixWireClientOptions.MaxBatchBytes.set -> void
+Community.Zabbix.ZabbixWireClientOptions.Resilience.get -> Community.Zabbix.ZabbixResilienceOptions!
+Community.Zabbix.ZabbixWireClientOptions.Resilience.set -> void
 Community.Zabbix.ZabbixWireClientOptions.Server.get -> string?
 Community.Zabbix.ZabbixWireClientOptions.Server.set -> void
 Community.Zabbix.ZabbixWireClientOptions.Token.get -> string?
@@ -796,6 +834,7 @@ override Community.Zabbix.ZabbixItemTestStepResult.ToString() -> string!
 override Community.Zabbix.ZabbixItemTestValue.Equals(object? obj) -> bool
 override Community.Zabbix.ZabbixItemTestValue.GetHashCode() -> int
 override Community.Zabbix.ZabbixItemTestValue.ToString() -> string!
+override Community.Zabbix.ZabbixPipelineKey.GetHashCode() -> int
 override Community.Zabbix.ZabbixProcessUtilization.Equals(object? obj) -> bool
 override Community.Zabbix.ZabbixProcessUtilization.GetHashCode() -> int
 override Community.Zabbix.ZabbixProcessUtilization.ToString() -> string!
@@ -900,6 +939,8 @@ static Community.Zabbix.ZabbixItemTestStepResult.operator !=(Community.Zabbix.Za
 static Community.Zabbix.ZabbixItemTestStepResult.operator ==(Community.Zabbix.ZabbixItemTestStepResult? left, Community.Zabbix.ZabbixItemTestStepResult? right) -> bool
 static Community.Zabbix.ZabbixItemTestValue.operator !=(Community.Zabbix.ZabbixItemTestValue? left, Community.Zabbix.ZabbixItemTestValue? right) -> bool
 static Community.Zabbix.ZabbixItemTestValue.operator ==(Community.Zabbix.ZabbixItemTestValue? left, Community.Zabbix.ZabbixItemTestValue? right) -> bool
+static Community.Zabbix.ZabbixPipelineKey.operator !=(Community.Zabbix.ZabbixPipelineKey left, Community.Zabbix.ZabbixPipelineKey right) -> bool
+static Community.Zabbix.ZabbixPipelineKey.operator ==(Community.Zabbix.ZabbixPipelineKey left, Community.Zabbix.ZabbixPipelineKey right) -> bool
 static Community.Zabbix.ZabbixProcessUtilization.operator !=(Community.Zabbix.ZabbixProcessUtilization? left, Community.Zabbix.ZabbixProcessUtilization? right) -> bool
 static Community.Zabbix.ZabbixProcessUtilization.operator ==(Community.Zabbix.ZabbixProcessUtilization? left, Community.Zabbix.ZabbixProcessUtilization? right) -> bool
 static Community.Zabbix.ZabbixProxyLoad.operator !=(Community.Zabbix.ZabbixProxyLoad? left, Community.Zabbix.ZabbixProxyLoad? right) -> bool
@@ -916,6 +957,8 @@ static Community.Zabbix.ZabbixReportTestRequest.operator !=(Community.Zabbix.Zab
 static Community.Zabbix.ZabbixReportTestRequest.operator ==(Community.Zabbix.ZabbixReportTestRequest? left, Community.Zabbix.ZabbixReportTestRequest? right) -> bool
 static Community.Zabbix.ZabbixReportTestResult.operator !=(Community.Zabbix.ZabbixReportTestResult? left, Community.Zabbix.ZabbixReportTestResult? right) -> bool
 static Community.Zabbix.ZabbixReportTestResult.operator ==(Community.Zabbix.ZabbixReportTestResult? left, Community.Zabbix.ZabbixReportTestResult? right) -> bool
+static Community.Zabbix.ZabbixResilienceBuilderExtensions.AddResilience<TBuilder>(this TBuilder builder, System.Action<Polly.ResiliencePipelineBuilder!, Polly.DependencyInjection.AddResiliencePipelineContext<Community.Zabbix.ZabbixPipelineKey>!>! configure) -> TBuilder
+static Community.Zabbix.ZabbixResilienceBuilderExtensions.ConfigureResilience<TBuilder>(this TBuilder builder, System.Action<Community.Zabbix.ZabbixResilienceOptions!>! configure) -> TBuilder
 static Community.Zabbix.ZabbixSenderResponse.operator !=(Community.Zabbix.ZabbixSenderResponse? left, Community.Zabbix.ZabbixSenderResponse? right) -> bool
 static Community.Zabbix.ZabbixSenderResponse.operator ==(Community.Zabbix.ZabbixSenderResponse? left, Community.Zabbix.ZabbixSenderResponse? right) -> bool
 static Community.Zabbix.ZabbixServerReply.operator !=(Community.Zabbix.ZabbixServerReply? left, Community.Zabbix.ZabbixServerReply? right) -> bool
@@ -969,3 +1012,5 @@ virtual Community.Zabbix.ZabbixWireClient.SendAsync<T>(string! hostName, Communi
 virtual Community.Zabbix.ZabbixWireClient.SendRequestAsync(string! request, System.Text.Json.JsonElement data, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Community.Zabbix.ZabbixServerReply!>!
 virtual Community.Zabbix.ZabbixWireClient.TestItemAsync(Community.Zabbix.ZabbixItemTestRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Community.Zabbix.ZabbixItemTestResult!>!
 virtual Community.Zabbix.ZabbixWireClient.TestReportAsync(Community.Zabbix.ZabbixReportTestRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Community.Zabbix.ZabbixReportTestResult!>!
+~override Community.Zabbix.ZabbixPipelineKey.Equals(object obj) -> bool
+~override Community.Zabbix.ZabbixPipelineKey.ToString() -> string

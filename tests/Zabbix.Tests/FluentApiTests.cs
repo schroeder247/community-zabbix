@@ -403,7 +403,8 @@ public sealed class FluentApiTests
     public async Task A_built_wire_client_logs_through_the_logging_it_was_given_and_leaves_it_to_the_application()
     {
         using var loggers = new LoggingProbe();
-        using (ZabbixWireClient wire = ZabbixWireClient.CreateBuilder().WithServer($"127.0.0.1:{FramesTests.ClosedPort()}").UseLogging(loggers).Build())
+        using (ZabbixWireClient wire = ZabbixWireClient.CreateBuilder().WithServer($"127.0.0.1:{FramesTests.ClosedPort()}").UseLogging(loggers)
+            .ConfigureResilience(resilience => resilience.Request.Retry.Delay = TimeSpan.Zero).Build())
         {
             await Assert.ThrowsAsync<System.Net.Sockets.SocketException>(() => wire.SendAsync("web-01", new ZabbixItemKey<long>("app.requests"), 1, TestContext.Current.CancellationToken));
         }

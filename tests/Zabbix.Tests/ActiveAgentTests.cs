@@ -32,11 +32,11 @@ public sealed class ActiveAgentTests
 {
     private static readonly TimeSpan Guard = TimeSpan.FromSeconds(15);
 
-    private const string Items = """{"response":"success","data":[{"itemid":"100","key":"agent.ping","delay":"1s"},{"itemid":"101","key":"custom.fast","delay":"1s","timeout":"2"},{"itemid":"102","key":"nope","delay":"1s"},{"itemid":"103","key":"agent.ping[x]","delay":"1w"}],"config_revision":"7"}""";
-    private const string Success = """{"response":"success","info":"processed: 1; failed: 0; total: 1; seconds spent: 0.000100"}""";
+    internal const string Items = """{"response":"success","data":[{"itemid":"100","key":"agent.ping","delay":"1s"},{"itemid":"101","key":"custom.fast","delay":"1s","timeout":"2"},{"itemid":"102","key":"nope","delay":"1s"},{"itemid":"103","key":"agent.ping[x]","delay":"1w"}],"config_revision":"7"}""";
+    internal const string Success = """{"response":"success","info":"processed: 1; failed: 0; total: 1; seconds spent: 0.000100"}""";
 
     /// <summary>A fake server: answers each request kind from a script (by how many of that kind it has seen) and hands every frame to the test.</summary>
-    private sealed class FakeServer : IAsyncDisposable
+    internal sealed class FakeServer : IAsyncDisposable
     {
         private readonly ZabbixListener _listener;
         private readonly Func<string, int, string> _script;
@@ -87,7 +87,7 @@ public sealed class ActiveAgentTests
     private static string Script(string kind, int nth) => kind == "active checks" ? Items : Success;
 
     /// <summary>An active agent named <paramref name="name"/> on <paramref name="time"/>, pointed at <paramref name="node"/>.</summary>
-    private static ServiceProvider Agent(string name, ZabbixServerNode node, WatchedClock time, LogProbe logs, Action<ZabbixActiveAgentOptions> configure)
+    internal static ServiceProvider Agent(string name, ZabbixServerNode node, WatchedClock time, LogProbe logs, Action<ZabbixActiveAgentOptions> configure)
     {
         var services = new ServiceCollection();
         services.AddSingleton<TimeProvider>(time);
@@ -106,7 +106,7 @@ public sealed class ActiveAgentTests
         return services.BuildValidated();
     }
 
-    private static async Task StopAsync(IHostedLifecycleService hosted)
+    internal static async Task StopAsync(IHostedLifecycleService hosted)
     {
         await hosted.StoppingAsync(default);
         await hosted.StopAsync(default);
@@ -324,8 +324,8 @@ public sealed class ActiveAgentTests
         using ServiceProvider provider = Agent("refusal", server.Node, time, logs, o =>
         {
             o.Send.BatchSize = 4;
-            o.Send.RetryDelay = TimeSpan.FromSeconds(1);
-            o.Send.MaxRetryDelay = TimeSpan.FromSeconds(1);
+            o.Resilience.Upload.Retry.Delay = TimeSpan.FromSeconds(1);
+            o.Resilience.Upload.Retry.MaxDelay = TimeSpan.FromSeconds(1);
         });
         var hosted = (IHostedLifecycleService)provider.GetServices<IHostedService>().Single();
         using var durations = new MetricCollector<double>(provider.GetRequiredService<IMeterFactory>(), ZabbixAgentTelemetry.MeterName, ZabbixAgentTelemetry.ExchangeDurationInstrument);
@@ -365,8 +365,8 @@ public sealed class ActiveAgentTests
         using ServiceProvider provider = Agent("paused", server.Node, time, logs, o =>
         {
             o.Send.BatchSize = 4;
-            o.Send.RetryDelay = TimeSpan.FromSeconds(1);
-            o.Send.MaxRetryDelay = TimeSpan.FromSeconds(1);
+            o.Resilience.Upload.Retry.Delay = TimeSpan.FromSeconds(1);
+            o.Resilience.Upload.Retry.MaxDelay = TimeSpan.FromSeconds(1);
             o.RefreshInterval = TimeSpan.FromSeconds(5);
         });
         var hosted = (IHostedLifecycleService)provider.GetServices<IHostedService>().Single();

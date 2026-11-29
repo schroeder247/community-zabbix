@@ -7,7 +7,6 @@ using Microsoft.Extensions.Http.Resilience;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Polly;
-using Polly.Retry;
 
 namespace Community.Zabbix;
 
@@ -172,8 +171,8 @@ public static class ZabbixClientServiceCollectionExtensions
 
     /// <summary>
     /// The server's named <see cref="HttpClient"/>: one long-lived <see cref="SocketsHttpHandler"/>, no client-wide deadline,
-    /// the factory's request logging removed, the standard resilience handler with the read-only retry gate and the
-    /// per-method deadlines, and the buffering handler innermost.
+    /// the factory's request logging removed, the standard resilience handler with the retry gate and the per-method
+    /// deadlines, the handler <c>AddResilience</c> adds to inside it, and the buffering handler innermost.
     /// </summary>
     private static void AddHttpPipeline(IServiceCollection services, string name)
     {
@@ -207,28 +206,25 @@ public static class ZabbixClientServiceCollectionExtensions
             .AddStandardResilienceHandler()
             .Configure(options =>
             {
-                // Every JSON-RPC call is a POST, so the HTTP verb cannot say what is safe to send twice; the method
-                // can. Reads retry, on a transient HTTP outcome or on a transient API error delivered with HTTP 200
-                // (ZabbixApiException.IsTransient: -32603, the frontend could not start); an application error (-32500,
-                // "Database error occurred." included) is the method's own answer and is never retried. A write that
-                // failed may have happened, and is never repeated. When the retries run out the last reply is the
-                // outcome, so the caller sees its ZabbixApiException, never the pipeline's.
-                Func<RetryPredicateArguments<HttpResponseMessage>, ValueTask<bool>> transient = options.Retry.ShouldHandle;
-                options.Retry.ShouldHandle = async arguments =>
-                {
-                    HttpRequestMessage? request = arguments.Context.GetRequestMessage();
-                    if (request is null || !request.Options.TryGetValue(ZabbixHttp.Method, out ZabbixApiMethod method) || !ZabbixApiMethods.IsIdempotent(method))
-                        return false;
-                    if (await transient(arguments).ConfigureAwait(false)) return true;
-                    return arguments.Outcome.Result is { } response
-                           && ZabbixTransientReply.IsTransient(response);
-                };
+                // Which outcomes are retried is the gate's (ZabbixApiRetryGate), joined below to whatever ShouldHandle the
+                // caller's ConfigureResilience or Bind left, so a caller narrows the gate and never replaces it: a write
+                // that may have reached the server is never sent twice. Until a caller sets one, it narrows nothing.
+                options.Retry.ShouldHandle = ZabbixApiRetryGate.EveryOutcome;
 
                 // A method named in ZabbixClientOptions.Timeouts carries its own deadline (configuration.import is not a
                 // microservice call); every other request keeps the configured ones, read when the request starts.
                 options.AttemptTimeout.TimeoutGenerator = arguments => new(DeadlineOf(arguments.Context) ?? options.AttemptTimeout.Timeout);
                 options.TotalRequestTimeout.TimeoutGenerator = arguments => new(DeadlineOf(arguments.Context) ?? options.TotalRequestTimeout.Timeout);
             });
+        // After every Configure and Bind, and again on each reload: the gate in front of the caller's ShouldHandle.
+        services.PostConfigure<HttpStandardResilienceOptions>(ZabbixHttp.GetResilienceName(name), static options => options.Retry.ShouldHandle = ZabbixApiRetryGate.Join(options.Retry.ShouldHandle));
+        // Inside the standard handler, so a strategy AddResilience adds runs once for each attempt, as a handler
+        // AddResilienceHandler adds after the standard one does; empty, it passes each request on.
+        services.AddHttpClient(ZabbixHttp.GetClientName(name)).AddResilienceHandler(ZabbixHttp.AddedResilienceName, (pipeline, context) =>
+        {
+            foreach (Action<ResiliencePipelineBuilder<HttpResponseMessage>, ResilienceHandlerContext> strategy in context.GetOptions<ZabbixAddedResilience>(name).Strategies)
+                strategy(pipeline, context);
+        });
         // Innermost: the body is read under the attempt's token, so a stalled body is a timed-out attempt.
         services.AddHttpClient(ZabbixHttp.GetClientName(name)).AddHttpMessageHandler(provider =>
             new ZabbixResponseBufferingHandler(provider.GetRequiredService<IOptionsMonitor<ZabbixClientOptions>>().Get(name).MaxResponseContentBytes));

@@ -6,6 +6,7 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
 
 - **Status:** Accepted
 - **Date:** 2026-11-10
+- **Amended by:** [0014](0014-connection-resilience.md), for §2: `ConfigureResilience` and `AddResilience` on every builder that connects to a server.
 - **Amends:** [0012](0012-typed-bcl-fluent-api.md) §1 (the typed key's name), §3 (writes take a lambda, as reads do) and §5 (every component has a builder); [0010](0010-agent-proxy-client-classes.md) §2 (the positional constructors go); [0006](0006-protocol-split.md) §2 (`Zabbix.Wire`'s dependencies); [0008](0008-item-providers-and-plugins.md) (the items builder, and items keyed by the agent's name).
 
 ## Context
@@ -78,12 +79,12 @@ extension<TBuilder>(TBuilder builder) where TBuilder : IZabbixPushAgentBuilder
 
 | Verb | Means | Examples |
 | --- | --- | --- |
-| `Add…` | One more, never a replacement | `AddServer` (an agent's destinations), `AddPoll`, `AddItem`, `AddItems<T>`, `AddSource`, `AddMeter`, `AddTrapper`, `AddPlugins`, `AddHealthCheck` |
+| `Add…` | One more, never a replacement | `AddServer` (an agent's destinations), `AddPoll`, `AddItem`, `AddItems<T>`, `AddSource`, `AddMeter`, `AddPlugins`, `AddResilience` |
 | `Use…` | The one component of its kind; a later call replaces an earlier one | `UseStore`, `UseMemoryStore`, `UseEntityFrameworkStore`, `UseSocketTransport`, `UseLogging`, `UseTimeProvider` |
-| `With…` | One attribute of what's built | `WithServer` (the one server of the wire client or an active proxy), `WithEndpoint`, `WithToken`, `WithCredential`, `WithPsk`, `WithCertificate`, `WithTimeout`, `WithCompression`, `WithVersion` |
+| `With…` | One attribute of what's built | `WithServer` (the one server of the wire client or an active proxy), `WithEndpoint`, `WithToken`, `WithCredential`, `WithPsk`, `WithCertificate`, `WithTimeout`, `WithCompression`, `WithTrapper`, `WithVersion` |
 | `Allow…` | Who may connect | `AllowPeer`, `AllowPsk`, `AllowUnencryptedCredentials` |
-| `On…` | What answers a request the component receives | `OnTask`, `OnConfig`, `OnStats`, `OnRequest` |
-| `Configure` | Any option, through a delegate, applied in order | `Configure(o => o.Send.BatchSize = 100)` |
+| `On…` | What answers a request the component receives | `OnTask`, `OnConfiguration`, `OnStatistics`, `OnRequest` |
+| `Configure`, `Configure…` | Any option, or one part's options, through a delegate, applied in order | `Configure(o => o.Send.BatchSize = 100)`, `ConfigureResilience(r => r.Upload.Retry.MaxDelay = TimeSpan.FromMinutes(1))`, `ConfigureHttpClientBuilder(...)` |
 | `Bind` | Options from configuration | `Bind(configuration.GetSection("Zabbix:Agent"))` |
 
 | Was | Is |
@@ -92,7 +93,7 @@ extension<TBuilder>(TBuilder builder) where TBuilder : IZabbixPushAgentBuilder
 | `AddStore(...)` | `UseStore(...)`, `UseMemoryStore()` or `UseEntityFrameworkStore(db => ...)` |
 | `WithSession(token)` | `WithToken(token)` |
 | `WithLogging(...)`, `WithTimeProvider(...)` | `UseLogging(...)`, `UseTimeProvider(...)` |
-| `proxy.TaskHandler = ...` and the other handler properties | `OnTask(...)`, `OnConfig(...)` |
+| `proxy.TaskHandler = ...` and the other handler properties | `OnTask(...)`, `OnConfiguration(...)` |
 | `AddPoll(interval, key, read)` | `AddPoll(key, interval, read)`: the key first, as in `AddItem`, and the delegate last |
 | `AddProvider`, `Items.Register` and `AddPlugins`, returning `void` | Each returns its builder |
 
@@ -200,8 +201,9 @@ builder.Services.AddZabbixActiveAgent("web-01")
     .AddServer("zbx-server-01")
     .AddItem(Pending, (IOrderQueue queue) => queue.Count)
     .AddItem(ByStatus, key => orders.Count(key[0]))
-    .AddItems<DiskItems>()
-    .AddHealthCheck();
+    .AddItems<DiskItems>();
+
+builder.Services.AddHealthChecks().AddZabbixActiveAgent("web-01");
 
 builder.Services.AddZabbixPassiveProxy("proxy-dmz")
     .WithVersion("7.4")

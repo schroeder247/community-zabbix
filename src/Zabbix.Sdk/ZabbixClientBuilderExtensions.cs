@@ -6,6 +6,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Http.Resilience;
+using Polly;
 
 namespace Community.Zabbix;
 
@@ -253,8 +254,11 @@ public static class ZabbixClientBuilderExtensions
 
         /// <summary>
         /// Configures the client's standard resilience handler: its retry, attempt and total timeouts, circuit breaker and
-        /// rate limiter. The SDK's read-only retry gate and per-method deadlines are set first; a <c>Retry.ShouldHandle</c>
-        /// given here replaces the gate, so a write could then be sent twice.
+        /// rate limiter. The SDK's per-method deadlines are set first. Which outcomes are retried is decided first by the SDK's
+        /// gate, which retries a read after a transient failure and a write only when it never left (a name resolution,
+        /// connection or TLS failure), and then by <c>Retry.ShouldHandle</c>: one given here narrows the gate and never
+        /// widens it, so a write that may have reached the server is never sent twice. To stop retrying, narrow it to
+        /// nothing: <c>Retry.ShouldHandle = _ =&gt; PredicateResult.False()</c>.
         /// </summary>
         /// <param name="configure">Configures the client's <see cref="HttpStandardResilienceOptions"/>.</param>
         /// <returns>The builder.</returns>
@@ -264,6 +268,30 @@ public static class ZabbixClientBuilderExtensions
             ArgumentNullException.ThrowIfNull(builder);
             ArgumentNullException.ThrowIfNull(configure);
             builder.Services.Configure(ZabbixHttp.GetResilienceName(builder.Name), configure);
+            return builder;
+        }
+
+        /// <summary>
+        /// Adds a strategy to the client's HTTP pipeline, inside the standard resilience handler, so it runs once for each
+        /// attempt, as a handler <c>AddResilienceHandler</c> adds after the standard one does: a circuit breaker of your own,
+        /// or a chaos fault in a test. It adds to the standard handler and never replaces it or its gate, and the response
+        /// buffering handler stays innermost. Don't add a retry here: it would retry inside the standard handler's own.
+        /// </summary>
+        /// <param name="configure">Adds the strategy: <c>(pipeline, context) =&gt; pipeline.AddTimeout(…)</c>.</param>
+        /// <returns>The builder.</returns>
+        /// <exception cref="ArgumentNullException"><paramref name="configure"/> is <see langword="null"/>.</exception>
+        /// <example>
+        /// <code language="csharp">
+        /// builder.Services.AddZabbixClient("prod")
+        ///     .WithEndpoint(new Uri("https://zabbix.example/"))
+        ///     .AddResilience((pipeline, _) =&gt; pipeline.AddTimeout(TimeSpan.FromSeconds(5)));
+        /// </code>
+        /// </example>
+        public TBuilder AddResilience(Action<ResiliencePipelineBuilder<HttpResponseMessage>, ResilienceHandlerContext> configure)
+        {
+            ArgumentNullException.ThrowIfNull(builder);
+            ArgumentNullException.ThrowIfNull(configure);
+            builder.Services.Configure<ZabbixAddedResilience>(builder.Name, options => options.Strategies.Add(configure));
             return builder;
         }
     }

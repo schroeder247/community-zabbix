@@ -77,7 +77,7 @@ The builder's verbs apply in the order you call them:
 | `WithFrontend` | Where the web frontend is, when it isn't at the endpoint's folder. |
 | `WithMaxConnectionsPerServer`, `WithMaxResponseContentBytes` | The most connections to the server, and the largest reply the client reads. |
 | `WithTimeout` | How long a call may take, retries included, or how long one method's calls may take. See [Change retries and timeouts](#change-retries-and-timeouts). |
-| `ConfigureResilience`, `ConfigureHttpClientBuilder` | The standard resilience handler's options, and the builder of the client's `HttpClient`. |
+| `ConfigureResilience`, `AddResilience`, `ConfigureHttpClientBuilder` | The standard resilience handler's options, a strategy that runs inside it, and the builder of the client's `HttpClient`. See [Change retries and timeouts](#change-retries-and-timeouts). |
 | `Configure` | Any option, through a delegate. [Configuration](configuration.md) lists the options. |
 | `Bind` | The options in a configuration section, keyed by their names. |
 | `UseLogging`, `UseTimeProvider`, `UseMeterFactory` | Where the client logs, the clock it reads, and the meters it counts on. Only the builder from `CreateBuilder()` has these: in a host, the client uses the host's. |
@@ -356,19 +356,26 @@ The pipeline keeps the standard handler's defaults:
   application runs.
 - The standard handler validates its own options. The total timeout must exceed the attempt timeout, and the circuit breaker's
   sampling duration must be at least twice the attempt timeout.
-- Setting `Retry.ShouldHandle` replaces the read-only gate, so a write could then go twice.
+- A `Retry.ShouldHandle` you set narrows the SDK's gate and never widens it, so a write that may have happened is never sent twice. To
+  stop retrying, narrow it to nothing: `Retry.ShouldHandle = _ => PredicateResult.False()`.
+- `AddResilience` adds a strategy inside the standard handler, so it runs once for each attempt: a timeout of your own, or a chaos fault
+  in a test. It never replaces the standard handler or its gate. Don't add a retry there, because it would retry inside the standard
+  handler's own.
 - `ConfigureHttpClientBuilder` adds a delegating handler inside the SDK's pipeline. A primary handler given there replaces the SDK's own.
 - Nothing limits the request rate per endpoint ([known limitations](../KNOWN-LIMITATIONS.md#behaviour)).
 
 ### What gets retried
 
-Every JSON-RPC call is a POST, so the SDK decides by the method. A read is retried after a transient failure. A write never is, because
-a write that failed may still have happened.
+Every JSON-RPC call is a POST, so the SDK decides by the method. A read is retried after a transient failure. A write is retried only
+when it never left: its server's name didn't resolve, or the connection or its TLS handshake failed. After any other failure, a write
+may still have happened, so it isn't sent again.
 
 - A read is a method the model marks as safe to send twice (`ZabbixApiMethods.IsIdempotent(method)`). A method the model doesn't know
   isn't retried. A handler you add reads a request's method from its `ZabbixHttp.Method` option.
 - A transient failure is the standard handler's (a 5xx, 408, or 429 status, a connection failure, or an attempt timeout) or the API's
   `-32603` answer (`ZabbixApiException.IsTransient`).
+- A request that never left fails with an `HttpRequestException` whose `HttpRequestError` is `NameResolutionError`,
+  `ConnectionError`, or `SecureConnectionError`.
 - An application error (`-32500`, `Database` included) is never retried.
 - When the retries run out, you get the last outcome, such as the `ZabbixApiException` itself.
 

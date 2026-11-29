@@ -72,6 +72,8 @@ Community.Zabbix.Connector.ZabbixConnectorValue.Value.get -> string?
 Community.Zabbix.Connector.ZabbixConnectorValue.Value.init -> void
 Community.Zabbix.Connector.ZabbixConnectorValue.ZabbixConnectorValue() -> void
 Community.Zabbix.IZabbixActiveProxyBuilder
+Community.Zabbix.IZabbixActiveProxyBuilder.Name.get -> string!
+Community.Zabbix.IZabbixActiveProxyBuilder.Services.get -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
 Community.Zabbix.IZabbixListenerBuilder
 Community.Zabbix.IZabbixListenerBuilder.Name.get -> string!
 Community.Zabbix.IZabbixListenerBuilder.Services.get -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
@@ -628,6 +630,8 @@ Community.Zabbix.ZabbixProxyOptions.OfflineBuffer.get -> System.TimeSpan
 Community.Zabbix.ZabbixProxyOptions.OfflineBuffer.set -> void
 Community.Zabbix.ZabbixProxyOptions.PageSize.get -> int
 Community.Zabbix.ZabbixProxyOptions.PageSize.set -> void
+Community.Zabbix.ZabbixProxyOptions.Resilience.get -> Community.Zabbix.ZabbixResilienceOptions!
+Community.Zabbix.ZabbixProxyOptions.Resilience.set -> void
 Community.Zabbix.ZabbixProxyOptions.Server.get -> string?
 Community.Zabbix.ZabbixProxyOptions.Server.set -> void
 Community.Zabbix.ZabbixProxyOptions.Trapper.get -> Community.Zabbix.ZabbixListenerOptions!

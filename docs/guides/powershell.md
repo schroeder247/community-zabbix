@@ -141,6 +141,10 @@ Stop-ZbxWatch -Name cpu
 The commands that speak a Zabbix protocol take TLS parameters named after Zabbix's own configuration, as PEM files. Given once on `Connect-ZbxServer`, they
 apply to every command that uses the trapper. See [TLS and PSK](tls-and-psk.md).
 
+They retry as the wire client does: a request that fails is tried again up to three times within 30 seconds, and a write the server may
+have received, such as `Send-ZbxData`'s values, is never sent twice. So a server that is down takes up to 30 seconds to fail. See
+[Retry a call](wire-client.md#retry-a-call).
+
 ## Open an object in the frontend
 
 `Show-ZbxPage` opens the frontend page of any object piped from a `Get-` command, such as a host, a trigger, a problem, or a dashboard.

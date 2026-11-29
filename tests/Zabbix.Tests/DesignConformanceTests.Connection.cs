@@ -53,6 +53,37 @@ public sealed partial class DesignConformanceTests
             .Select(method => method.Name).Distinct().Order(StringComparer.Ordinal));
     }
 
+    /// <summary>
+    /// The resilience verbs are written once too (docs/adr/0014-connection-resilience.md, section 5): every builder of a
+    /// component that connects to a server and retries, the wire client, the push and active agents and the active proxy, is
+    /// an <see cref="IZabbixResilienceBuilder"/>, and a builder of something a server connects to is not, since it has nothing
+    /// to retry.
+    /// </summary>
+    [Fact]
+    public void Every_builder_of_a_component_that_connects_to_a_server_is_a_resilience_builder_and_no_other_is()
+    {
+        Type[] connecting =
+        [
+            typeof(ZabbixWireClientBuilder), typeof(IZabbixWireClientBuilder),
+            typeof(ZabbixPushAgentBuilder), typeof(IZabbixPushAgentBuilder),
+            typeof(ZabbixActiveAgentBuilder), typeof(IZabbixActiveAgentBuilder),
+            typeof(ZabbixActiveProxyBuilder), typeof(IZabbixActiveProxyBuilder),
+        ];
+        Type[] connectedTo =
+        [
+            typeof(ZabbixPassiveProxyBuilder), typeof(IZabbixPassiveProxyBuilder),
+            typeof(Listening.ZabbixListenerBuilder), typeof(IZabbixListenerBuilder),
+            typeof(ZabbixPassiveAgentBuilder), typeof(IZabbixPassiveAgentBuilder),
+        ];
+
+        Assert.All(connecting, builder => Assert.True(typeof(IZabbixResilienceBuilder).IsAssignableFrom(builder), $"{builder.Name} isn't an IZabbixResilienceBuilder"));
+        Assert.All(connectedTo, builder => Assert.False(typeof(IZabbixResilienceBuilder).IsAssignableFrom(builder), $"{builder.Name} is an IZabbixResilienceBuilder"));
+        Assert.Equal(["AddResilience", "ConfigureResilience"], typeof(ZabbixResilienceBuilderExtensions)
+            .GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly)
+            .Where(method => method.IsDefined(typeof(ExtensionAttribute), false))
+            .Select(method => method.Name).Distinct().Order(StringComparer.Ordinal));
+    }
+
     // A connection verb a type declares: an instance member of a connection builder, or an extension whose receiver is one.
     internal static IEnumerable<string> ConnectionVerbCopies(IEnumerable<Type> types)
     {

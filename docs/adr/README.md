@@ -29,3 +29,4 @@ guidance wins, and the ADR gains a dated amendment that cites it ([the precedenc
 | [0011](0011-documentation-structure.md) | The documentation follows Microsoft's structure and voice: the README's sections, guides as tasks, `samples/`, and tests that compile every sample and resolve every link |
 | [0012](0012-typed-bcl-fluent-api.md) | The public API is typed, built on the BCL, and fluent: `ZabbixItem<T>`, `AddMeter`, BCL types at the surface, and a fluent generated API |
 | [0013](0013-builders-verbs-and-typed-values.md) | One builder shape for every component, one meaning per verb, delegates and generics for items, lambdas for writes, and types for what was text |
+| [0014](0014-connection-resilience.md) | Connections to a server retry on Polly pipelines: failover inside an attempt, retry around it, and a committed write never sent twice |

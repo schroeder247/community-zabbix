@@ -1,6 +1,7 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.Diagnostics.Metrics;
+using Community.Zabbix.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -55,6 +56,10 @@ public static class ZabbixWireClientServiceCollectionExtensions
         services.AddOptions<ZabbixWireClientOptions>(name).ValidateOnStart();
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IValidateOptions<ZabbixWireClientOptions>, ZabbixWireClientOptionsValidator>());
         services.TryAddSingleton<IZabbixWireClientFactory, ZabbixWireClientFactory>();
+        // The client's pipeline, registered under its name with AddResiliencePipeline: it reads the client's options'
+        // Resilience, and reloads with them.
+        ZabbixPipelines.Register<ZabbixWireClientOptions>(services, typeof(ZabbixWireClient), name, static options => options.Resilience,
+            new ZabbixPipelineRole(ZabbixConnectionRole.Request, ZabbixRetryGates.Request));
 
         // The client's own constructor, from the named options. The container's logging, clock and meters are used when it
         // has them, and the client's defaults otherwise: no logging, the system's clock, and the wire's own meter. The
@@ -64,7 +69,8 @@ public static class ZabbixWireClientServiceCollectionExtensions
             provider.GetRequiredService<IOptionsMonitor<ZabbixWireClientOptions>>().Get(NameOf(key)),
             provider.GetService<ILoggerFactory>(),
             provider.GetService<TimeProvider>(),
-            provider.GetService<IMeterFactory>())));
+            provider.GetService<IMeterFactory>(),
+            ZabbixPipelines.FromContainer(provider, typeof(ZabbixWireClient), NameOf(key)))));
         services.TryAddKeyedSingleton(name, static (provider, key) => provider.GetRequiredKeyedService<ZabbixWireClientOwner>(key).Client);
 
         // The unnamed client is the plain unkeyed service too, so the one-client case injects ZabbixWireClient.

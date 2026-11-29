@@ -3,9 +3,11 @@
 using System.Buffers;
 using System.Text;
 using System.Text.Json;
+using Community.Zabbix.Hosting;
 using Community.Zabbix.Protocol;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
+using Polly;
 
 namespace Community.Zabbix;
 
@@ -121,6 +123,12 @@ internal sealed class ZabbixGetter : IDisposable
     /// </summary>
     public TimeSpan CheckTimeout { get; init; } = TimeSpan.FromSeconds(3);
 
+    /// <summary>
+    /// The pipeline each read runs through, the wire client's <see cref="ZabbixConnectionRole.Request"/>; none unless given.
+    /// A read changes nothing on the agent, so its gate asks again whether or not the agent received the request.
+    /// </summary>
+    internal ResiliencePipeline? Pipeline { get; init; }
+
     /// <summary>Asks the agent for one key.</summary>
     public Task<ZabbixAgentAnswer> GetAsync(ZabbixItemKey key, CancellationToken cancellationToken)
     {
@@ -134,8 +142,9 @@ internal sealed class ZabbixGetter : IDisposable
         ZabbixAgentAnswer answer;
         try
         {
-            ZabbixAgentAnswer? asked = _plaintext ? null : await AskInJsonAsync(key, cancellationToken).ConfigureAwait(false);
-            answer = asked ?? await AskInPlaintextAsync(key, cancellationToken).ConfigureAwait(false);
+            answer = Pipeline is { } pipeline
+                ? await ZabbixPipelineExecution.ExecuteAsync(pipeline, ZabbixRequestTable.PassiveChecks, token => AskOnceAsync(key, token), cancellationToken).ConfigureAwait(false)
+                : await AskOnceAsync(key, cancellationToken).ConfigureAwait(false);
         }
         catch (ZabbixAgentRefusedException refused)
         {
@@ -151,6 +160,13 @@ internal sealed class ZabbixGetter : IDisposable
         return answer;
     }
 
+    // One attempt: in JSON, and in plaintext to an agent that read the JSON as a key.
+    private async ValueTask<ZabbixAgentAnswer> AskOnceAsync(ZabbixItemKey key, CancellationToken cancellationToken)
+    {
+        ZabbixAgentAnswer? asked = _plaintext ? null : await AskInJsonAsync(key, cancellationToken).ConfigureAwait(false);
+        return asked ?? await AskInPlaintextAsync(key, cancellationToken).ConfigureAwait(false);
+    }
+
     // zbx_agent_prepare_request + the 7.0+ half of zbx_agent_handle_response; null when the reply is not JSON (an older agent).
     private async Task<ZabbixAgentAnswer?> AskInJsonAsync(ZabbixItemKey key, CancellationToken cancellationToken)
     {
@@ -158,7 +174,7 @@ internal sealed class ZabbixGetter : IDisposable
         using (var json = new Utf8JsonWriter(request))
         {
             json.WriteStartObject();
-            json.WriteString("request", "passive checks");
+            json.WriteString("request", ZabbixRequestTable.PassiveChecks);
             json.WriteStartArray("data");
             json.WriteStartObject();
             json.WriteString("key", key.ToString());

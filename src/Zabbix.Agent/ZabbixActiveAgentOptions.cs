@@ -85,6 +85,15 @@ public sealed class ZabbixActiveAgentOptions : IValidatableObject
     [ValidateObjectMembers]
     public ZabbixSendOptions Send { get; set; } = new();
 
+    /// <summary>
+    /// How the agent retries, for each destination: its <see cref="ZabbixResilienceOptions.Config"/>, which asks again for a
+    /// list it couldn't refresh or that the server refused, from 2 to 60 seconds, as Zabbix's agent backs off; and its
+    /// <see cref="ZabbixResilienceOptions.Upload"/>, which offers a batch of <c>agent data</c> until the server takes it. The
+    /// heartbeat isn't retried. It reloads while the agent runs.
+    /// </summary>
+    [ValidateObjectMembers(typeof(ZabbixResilienceOptionsValidator))]
+    public ZabbixResilienceOptions Resilience { get; set; } = new();
+
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
         => ZabbixOptionsRanges.Failures(
             ZabbixOptionsRanges.Duration(RefreshInterval, nameof(RefreshInterval)),

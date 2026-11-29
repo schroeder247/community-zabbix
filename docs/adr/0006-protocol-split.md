@@ -11,7 +11,7 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
   assembly name (`Community.Zabbix.Sdk`; [0002](0002-package-ids.md), amendment).
 - **Date:** 2026-10-05
 - **Reversed in part by:** [0012](0012-typed-bcl-fluent-api.md), which brings back `AddMeter` and makes the API fluent. `client.Api` is now `zabbix.Hosts`.
-- **Amended by:** [0013](0013-builders-verbs-and-typed-values.md), for §2: `Zabbix.Wire` takes the DI and configuration-binding pieces its builder composes.
+- **Amended by:** [0013](0013-builders-verbs-and-typed-values.md), for §2: `Zabbix.Wire` takes the DI and configuration-binding pieces its builder composes; [0014](0014-connection-resilience.md), for §2: `Zabbix.Wire` takes Polly for its connection policies.
 - **Amends:** [0002](0002-package-ids.md) (the package table) and [0003](0003-powershell-module-split.md) (the `Zabbix`
   module's references and count).
 
@@ -43,7 +43,7 @@ Zabbix itself speaks three protocols, and each has its own weight:
 | `Zabbix.Api` | JSON-RPC (vocabulary) | the generated records, enums, parameters and requests | `Zabbix.Abstractions` | 2.8 MB | 6 |
 | `Zabbix.Sdk` | JSON-RPC | `ZabbixClient`, `AddZabbix`, the transport, the generated clients, the 8.0 mass-update emulations, the tree and its watcher, redaction, options validation | `Zabbix.Api`, Microsoft.Extensions, HTTP resilience | 7.8 MB | 31 |
 | `Zabbix.Wire` | framed TCP | the frame, the exchange and its node walk, redirects, TLS (certificates, PSK), the sender, the getter, the server wire, the wire's options and endpoint grammar (`ZabbixServerNode`, `ZabbixServerActive`, `ZabbixTlsOptions`) | `Zabbix.Abstractions`, BouncyCastle, `Microsoft.Extensions.Telemetry.Abstractions` | 203 KB | 9 |
-| `Zabbix.Agent` | hosting | the agents, the active agent and its item delays (`ZabbixItemDelay`), the send loop, the poll source, item handlers, health, and the store (`ZabbixStore<T>`, `PersistentStore<T>`, `MemoryStore<T>`, the storage builder, `ZabbixDelivery`) | `Zabbix.Wire`, the generic host's abstractions, health checks, `Microsoft.Extensions.Resilience` (the send loop's retry), logging and metrics | 268 KB | 28 |
+| `Zabbix.Agent` | hosting | the agents, the active agent and its item delays (`ZabbixItemDelay`), the send loop, the poll source, item handlers, health, and the store (`ZabbixStore<T>`, `PersistentStore<T>`, `MemoryStore<T>`, the storage builder, `ZabbixDelivery`) | `Zabbix.Wire` (with Polly, the send loop's retry: [0014](0014-connection-resilience.md)), the generic host's abstractions, health checks, logging and metrics | 268 KB | 28 |
 | `Zabbix.Proxy` | listening | the listener, the trapper, the passive agent, the proxies, the connector | `Zabbix.Agent`, `Zabbix.Api` (the generated `ZabbixTlsAcceptModes`), the ASP.NET Core shared framework: its connection layer (`Microsoft.AspNetCore.Connections`, Kestrel's socket transport) for the listeners, and `Microsoft.AspNetCore.Http`, `Routing` and `Builder` for the connector endpoint (`MapZabbixConnector`, mapped onto the caller's own web application); no web host is started by the listeners | 528 KB | 12 + the shared framework |
 | `Zabbix.Agent.Storage.EntityFrameworkCore` | hosting (a store) | `EfStore<T>`, the durable store; namespace `Zabbix.Storage.EntityFrameworkCore` | `Zabbix.Agent`, EF Core Relational | 18 KB | 35 |
 
@@ -68,7 +68,9 @@ and the wire is small. `Zabbix.Agent` and `Zabbix.Proxy` keep their scope.
   is in its closure because dotnet/extensions' telemetry packages bring it; it is an abstraction, not the host.
 - `Zabbix.Wire` takes `Zabbix.Abstractions`, BouncyCastle, `Microsoft.Extensions.Telemetry.Abstractions`, and the DI and
   configuration-binding pieces its standalone builder composes ([0013](0013-builders-verbs-and-typed-values.md)), and
-  nothing of the API (`Zabbix.Sdk`, `Zabbix.Api`, the HTTP stack, Polly) and not `Microsoft.Extensions.Telemetry`. The
+  `Polly.Core` and `Polly.Extensions` for its connection policies ([0014](0014-connection-resilience.md)); nothing of the
+  API (`Zabbix.Sdk`, `Zabbix.Api`, the HTTP stack), and not `Microsoft.Extensions.Telemetry` or
+  `Microsoft.Extensions.Resilience`. The
   telemetry abstractions carry the extended `[LoggerMessage]` generator: the getter's events classify the item key, and
   the shared framework's generator would compile the same declarations and log the key in clear text. Every library
   that declares a classified log parameter takes the package, and `DesignConformanceTests.Redaction` proves it by

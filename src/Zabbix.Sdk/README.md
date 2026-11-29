@@ -18,7 +18,7 @@ await foreach (ZabbixValue value in zabbix.Hosts["web-01"].GetLatestAsync())
 ```
 
 The address is the frontend's; the client calls its `api_jsonrpc.php`. `ZabbixClient.CreateBuilder()` builds a client with
-more to set (`WithTimeout`, `ConfigureResilience`, `UseLogging`), and in an application with a host,
+more to set (`WithTimeout`, `ConfigureResilience`, `AddResilience`, `UseLogging`), and in an application with a host,
 `AddZabbixClient("prod")` registers the same client with the same verbs, and `IZabbixClientFactory.Create("prod")` returns it.
 A client from the container is shared: disposing it leaves it running, and the container disposes it.
 

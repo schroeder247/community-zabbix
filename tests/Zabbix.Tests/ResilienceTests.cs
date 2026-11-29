@@ -6,10 +6,13 @@ using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Http;
 using Microsoft.Extensions.Http.Resilience;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
+using Polly;
+using Polly.Simmy;
 using Polly.Timeout;
 
 namespace Community.Zabbix.Tests;
@@ -40,6 +43,13 @@ public sealed class ResilienceTests
             options.Retry.MaxRetryAttempts = 3;
             options.CircuitBreaker.MinimumThroughput = 1000;
         });
+
+    // Fast retries, then what a caller's ConfigureResilience sets.
+    private static void FastRetries(IServiceCollection services, Action<HttpStandardResilienceOptions> then)
+    {
+        FastRetries(services);
+        services.Configure(ZabbixHttp.GetResilienceName(), then);
+    }
 
     [Fact]
     public async Task A_read_that_hits_a_transient_failure_is_retried()
@@ -324,5 +334,104 @@ public sealed class ResilienceTests
 
         Assert.Equal(2 + 4, flaky.Attempts);
         Assert.Equal(new Uri("https://zbx.example/api_jsonrpc.php"), flaky.LastUri);
+    }
+    // ----- the gate joined to a caller's ShouldHandle, and writes that never left (docs/adr/0014-connection-resilience.md) ----
+
+    /// <summary>Fails each attempt's connect, as a server that is down does, until <paramref name="failuresBefore"/> attempts passed.</summary>
+    private sealed class Unreachable(int failuresBefore, HttpRequestError error = HttpRequestError.ConnectionError) : HttpMessageHandler
+    {
+        public int Attempts { get; private set; }
+
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            Attempts++;
+            if (Attempts <= failuresBefore) return Task.FromException<HttpResponseMessage>(new HttpRequestException(error, "No connection could be made."));
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("""{"jsonrpc":"2.0","result":{"hostids":["10"]},"id":1}""", Encoding.UTF8, "application/json") });
+        }
+    }
+
+    [Theory]
+    [InlineData(HttpRequestError.NameResolutionError)]
+    [InlineData(HttpRequestError.ConnectionError)]
+    [InlineData(HttpRequestError.SecureConnectionError)]
+    public async Task A_write_that_never_left_is_sent_again(HttpRequestError error)
+    {
+        using var unreachable = new Unreachable(failuresBefore: 1, error);
+        using Harness harness = TransportHarness.Build(unreachable, configure: FastRetries);
+
+        await harness.Transport.SendAsync("host.create", new OutputParameters("extend"), TestJson.Default.OutputParameters, TestContext.Current.CancellationToken);
+
+        Assert.Equal(2, unreachable.Attempts);
+    }
+
+    [Fact]
+    public async Task A_write_that_may_have_reached_the_server_is_not_sent_again_after_a_failure_of_another_kind()
+    {
+        using var unreachable = new Unreachable(failuresBefore: 1, HttpRequestError.ResponseEnded);
+        using Harness harness = TransportHarness.Build(unreachable, configure: FastRetries);
+
+        await Assert.ThrowsAsync<HttpRequestException>(async () =>
+            await harness.Transport.SendAsync("host.create", new OutputParameters("extend"), TestJson.Default.OutputParameters, TestContext.Current.CancellationToken));
+
+        Assert.Equal(1, unreachable.Attempts);
+    }
+
+    [Fact]
+    public async Task A_caller_s_should_handle_narrows_the_read_only_gate_and_never_widens_it()
+    {
+        using var flakyRead = new FlakyHandler(failuresBefore: 1);
+        using Harness narrowed = TransportHarness.Build(flakyRead, configure: services => FastRetries(services, resilience => resilience.Retry.ShouldHandle = _ => PredicateResult.False()));
+        using var flakyWrite = new FlakyHandler(failuresBefore: 1);
+        using Harness widened = TransportHarness.Build(flakyWrite, configure: services => FastRetries(services, resilience => resilience.Retry.ShouldHandle = _ => PredicateResult.True()));
+
+        await Assert.ThrowsAsync<HttpRequestException>(async () =>
+            await narrowed.Transport.SendAsync("host.get", new OutputParameters("extend"), TestJson.Default.OutputParameters, TestContext.Current.CancellationToken));
+        await Assert.ThrowsAsync<HttpRequestException>(async () =>
+            await widened.Transport.SendAsync("host.create", new OutputParameters("extend"), TestJson.Default.OutputParameters, TestContext.Current.CancellationToken));
+
+        Assert.Equal((1, 1), (flakyRead.Attempts, flakyWrite.Attempts));                // the read not retried; the write never retried
+    }
+
+    [Fact]
+    public async Task A_should_handle_that_narrows_still_leaves_what_it_allows_to_the_gate()
+    {
+        using var flaky = new FlakyHandler(failuresBefore: 2);
+        using Harness harness = TransportHarness.Build(flaky, configure: services => FastRetries(services, resilience =>
+            resilience.Retry.ShouldHandle = arguments => ValueTask.FromResult(arguments.Outcome.Result?.StatusCode == HttpStatusCode.InternalServerError)));
+
+        await harness.Transport.SendAsync("host.get", new OutputParameters("extend"), TestJson.Default.OutputParameters, TestContext.Current.CancellationToken);
+
+        Assert.Equal(3, flaky.Attempts);
+    }
+
+    [Fact]
+    public async Task A_strategy_added_runs_inside_the_standard_handler_once_for_each_attempt_and_the_buffering_handler_stays_innermost()
+    {
+        int faults = 0;
+        using var flaky = new FlakyHandler(failuresBefore: 0);
+        var services = new ServiceCollection();
+        services.AddZabbixClient().Configure(options =>
+        {
+            options.Endpoint = new Uri("https://zbx.example/api_jsonrpc.php");
+            options.ApiToken = "tok";
+        })
+        .AddResilience((pipeline, _) => pipeline.AddChaosFault(1.0, () =>
+        {
+            Interlocked.Increment(ref faults);
+            return new HttpRequestException(HttpRequestError.Unknown, "injected");
+        }));
+        services.AddHttpClient(ZabbixHttp.GetClientName()).ConfigurePrimaryHttpMessageHandler(() => flaky);
+        FastRetries(services);
+        await using ServiceProvider provider = services.BuildValidated();
+        HttpMessageHandlerBuilder handlers = provider.GetRequiredService<HttpMessageHandlerBuilder>();
+        handlers.Name = ZabbixHttp.GetClientName();
+        foreach (Action<HttpMessageHandlerBuilder> configure in provider.GetRequiredService<IOptionsMonitor<Microsoft.Extensions.Http.HttpClientFactoryOptions>>().Get(ZabbixHttp.GetClientName()).HttpMessageHandlerBuilderActions)
+            configure(handlers);
+
+        await Assert.ThrowsAsync<HttpRequestException>(async () =>
+            await provider.GetRequiredService<IZabbixTransport>().SendAsync("host.get", new OutputParameters("extend"), TestJson.Default.OutputParameters, TestContext.Current.CancellationToken));
+
+        Assert.Equal((4, 0), (faults, flaky.Attempts));                                       // each of the read's four attempts, and none reached the server
+        Assert.Equal(["ResilienceHandler", "ResilienceHandler", nameof(ZabbixResponseBufferingHandler)], handlers.AdditionalHandlers.Select(handler => handler.GetType().Name));
     }
 }

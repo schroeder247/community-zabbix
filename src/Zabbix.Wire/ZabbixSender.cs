@@ -4,9 +4,11 @@ using System.Buffers;
 using System.Globalization;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using Community.Zabbix.Hosting;
 using Community.Zabbix.Protocol;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
+using Polly;
 
 namespace Community.Zabbix;
 
@@ -43,6 +45,9 @@ internal sealed partial class ZabbixSender : IDisposable
 
     // A first guess at one item's JSON, so the encoding buffer rarely grows: host, key, value, clock and ns.
     private const int TypicalItemBytes = 128;
+
+    // The request every frame is, and the operation key of the pipeline its attempts run through.
+    private const string SenderData = "sender data";
 
     // The most the encoding buffer starts with; a larger call grows it.
     private const int MaxInitialBuffer = 1 << 20;
@@ -156,6 +161,15 @@ internal sealed partial class ZabbixSender : IDisposable
     /// </summary>
     public long MaxBatchBytes { get; init; } = DefaultMaxBatchBytes;
 
+    /// <summary>
+    /// The pipeline each frame of a <see cref="SendAsync(IReadOnlyCollection{ZabbixValue}, CancellationToken)"/> runs through,
+    /// the wire client's <see cref="ZabbixConnectionRole.Request"/>; none unless given. Its gate sends a frame again only when
+    /// no node received it, so a frame the server may have taken never goes twice. A send loop's frame
+    /// (<see cref="SendFrameAsync(IReadOnlyCollection{ZabbixValue}, CancellationToken)"/>) never runs through it: the loop
+    /// retries its batch on its own pipeline, and the two would stack.
+    /// </summary>
+    internal ResiliencePipeline? Pipeline { get; init; }
+
     /// <inheritdoc cref="SendAsync(IReadOnlyCollection{ZabbixValue}, CancellationToken)"/>
     public Task<ZabbixSenderResponse> SendAsync(IReadOnlyCollection<ZabbixValue> values) => SendAsync(values, CancellationToken.None);
 
@@ -248,7 +262,7 @@ internal sealed partial class ZabbixSender : IDisposable
             ReadOnlyMemory<byte> payload = Frame(encoded, sent, count);
             try
             {
-                answers.Add(await SendFrameAsync(payload, count, cancellationToken).ConfigureAwait(false));
+                answers.Add(await AttemptFrameAsync(payload, count, cancellationToken).ConfigureAwait(false));
             }
             catch (OperationCanceledException cancelled) when (answers.Count > 0 && cancellationToken.IsCancellationRequested)
             {
@@ -268,12 +282,18 @@ internal sealed partial class ZabbixSender : IDisposable
         return ZabbixSenderResponse.Sum(answers);
     }
 
+    // One frame of a call, through the pipeline when the client gave one: each attempt is the exchange and the parse.
+    private Task<ZabbixSenderResponse> AttemptFrameAsync(ReadOnlyMemory<byte> payload, int count, CancellationToken cancellationToken)
+        => Pipeline is { } pipeline
+            ? ZabbixPipelineExecution.ExecuteAsync(pipeline, SenderData, token => new ValueTask<ZabbixSenderResponse>(SendFrameAsync(payload, count, token)), cancellationToken).AsTask()
+            : SendFrameAsync(payload, count, cancellationToken);
+
     /// <summary>Sends <paramref name="values"/> as one frame, whatever <see cref="BatchSize"/> says: a send loop's batch is its frame.</summary>
     internal Task<ZabbixSenderResponse> SendFrameAsync(IReadOnlyCollection<ZabbixValue> values, CancellationToken cancellationToken)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         ZabbixSenderItem[] items = [.. values.Select(ZabbixSenderItem.From)];
-        byte[] payload = JsonSerializer.SerializeToUtf8Bytes(new SenderRequest("sender data", items), ZabbixSenderJson.Default.SenderRequest);
+        byte[] payload = JsonSerializer.SerializeToUtf8Bytes(new SenderRequest(SenderData, items), ZabbixSenderJson.Default.SenderRequest);
         return SendFrameAsync(payload, items.Length, cancellationToken);
     }
 

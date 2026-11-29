@@ -18,6 +18,13 @@ namespace Community.Zabbix;
 /// same verbs (<see cref="ZabbixActiveAgentBuilderExtensions"/> and the item verbs). An agent constructed directly reads its
 /// <see cref="Options"/> when it starts. <see cref="Items"/> is live: a key added while the agent runs is answered from the
 /// next check on.
+/// <para>
+/// Each destination asks for its item list and uploads its values through the agent's resilience pipelines, its
+/// <see cref="ZabbixActiveAgentOptions.Resilience"/>: a list that can't be refreshed, or that the server refused, is asked
+/// for again from 2 to 60 seconds with jitter until the server answers (<see cref="ZabbixResilienceOptions.Config"/>), and a
+/// batch of values is offered until the server takes it (<see cref="ZabbixResilienceOptions.Upload"/>). The server drops a
+/// value it already has from the session, so a batch sent again stores nothing twice.
+/// </para>
 /// </remarks>
 /// <example>
 /// <code language="csharp">
@@ -39,6 +46,8 @@ public class ZabbixActiveAgent : ZabbixComponent
     private IReadOnlyList<ZabbixComponentStatus> _statuses;
     private ZabbixItemCollector? _collector;    // this agent's own, when no container gave one
     private ZabbixAgentTelemetry? _telemetry;   // this agent's own, when no container gave one
+    private readonly ZabbixPipelines? _containerPipelines;
+    private ZabbixPipelines? _pipelines;        // this agent's own, when no container gave them
     private int _released;
 
     /// <summary>An active agent to set up through <see cref="Options"/> and <see cref="Items"/>.</summary>
@@ -62,13 +71,13 @@ public class ZabbixActiveAgent : ZabbixComponent
     /// <param name="meters">The meter factory to count with; the agent owns its meter when <see langword="null"/>.</param>
     /// <exception cref="ArgumentNullException"><paramref name="options"/> is <see langword="null"/>.</exception>
     public ZabbixActiveAgent(ZabbixActiveAgentOptions options, ILoggerFactory? loggers, TimeProvider? time, IMeterFactory? meters)
-        : this(null, options, loggers, time, meters, null, null, null)
+        : this(null, options, loggers, time, meters, null, null, null, null)
     {
     }
 
-    // A registration's: its name, and the container's telemetry and collector.
+    // A registration's: its name, and the container's telemetry, collector and pipelines.
     internal ZabbixActiveAgent(string? name, ZabbixActiveAgentOptions options, ILoggerFactory? loggers, TimeProvider? time, IMeterFactory? meters, ZabbixAgentTelemetry? telemetry, ZabbixWireTelemetry? wire,
-        ZabbixItemCollector? collector)
+        ZabbixItemCollector? collector, ZabbixPipelines? pipelines)
         : base(name, loggers, time)
     {
         ArgumentNullException.ThrowIfNull(options);
@@ -77,6 +86,7 @@ public class ZabbixActiveAgent : ZabbixComponent
         _containerTelemetry = telemetry;
         _wire = wire;
         _containerCollector = collector;
+        _containerPipelines = pipelines;
         Items = new ZabbixItemDictionary { Owner = this };
         _notStarted = new ZabbixComponentStatus(Name);
         _statuses = [_notStarted];
@@ -130,6 +140,7 @@ public class ZabbixActiveAgent : ZabbixComponent
         if (Interlocked.Exchange(ref _released, 1) != 0) return;
         foreach (ZabbixActiveAgentDestination destination in _destinations) await destination.DisposeAsync().ConfigureAwait(false);
         await Items.ReleaseAsync().ConfigureAwait(false);
+        if (_pipelines is not null) await _pipelines.DisposeAsync().ConfigureAwait(false);
         _collector?.Dispose();
         _telemetry?.Dispose();
     }
@@ -142,6 +153,7 @@ public class ZabbixActiveAgent : ZabbixComponent
         {
             foreach (ZabbixActiveAgentDestination destination in _destinations) destination.Dispose();
             Items.ReleaseAll();
+            _pipelines?.Dispose();
             _collector?.Dispose();
             _telemetry?.Dispose();
         }
@@ -161,7 +173,10 @@ public class ZabbixActiveAgent : ZabbixComponent
         ZabbixAgentTelemetry telemetry = _containerTelemetry ?? (_telemetry = new ZabbixAgentTelemetry(_meters, Time));
         int count = Math.Max(ZabbixServerActiveValidation.Parse(Options.ServerActive).Count, 1);
         string name = Name;
-        _destinations = [.. Enumerable.Range(0, count).Select(i => new ZabbixActiveAgentDestination(name, Options, Items, Loggers, Time, session: null, _meters, i, telemetry, _wire))];
+        // The container's pipelines, or, for an agent constructed without one, the agent's own, built from its options now.
+        ZabbixPipelines pipelines = _containerPipelines ?? (_pipelines = ZabbixPipelines.Create(typeof(ZabbixActiveAgent), name, Options.Resilience, Loggers, Time,
+            new ZabbixPipelineRole(ZabbixConnectionRole.Config, ZabbixRetryGates.Config), new ZabbixPipelineRole(ZabbixConnectionRole.Upload, ZabbixSendLoop.Gate)));
+        _destinations = [.. Enumerable.Range(0, count).Select(i => new ZabbixActiveAgentDestination(name, Options, Items, Loggers, Time, session: null, _meters, i, telemetry, _wire, pipelines))];
         Volatile.Write(ref _statuses, [.. _destinations.Select(destination => destination.Status)]);
         return Task.WhenAll(_destinations.Select(destination => destination.StartingAsync(cancellationToken)));
     }

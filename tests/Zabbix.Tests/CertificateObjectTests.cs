@@ -165,7 +165,8 @@ public sealed class CertificateObjectTests : IDisposable
     public async Task Disposing_what_presented_a_certificate_object_leaves_the_application_s_certificate_and_roots_usable()
     {
         X509Certificate2 client = Issue(_authority, "CN=Zabbix agent", serverAuth: false, serial: 7);
-        var wire = ZabbixWireClient.CreateBuilder().WithServer(new DnsEndPoint("127.0.0.1", FramesTests.ClosedPort())).WithCertificate(client, _roots).Build();
+        var wire = ZabbixWireClient.CreateBuilder().WithServer(new DnsEndPoint("127.0.0.1", FramesTests.ClosedPort())).WithCertificate(client, _roots)
+            .ConfigureResilience(resilience => resilience.Request.Retry.Delay = TimeSpan.Zero).Build();
         await Assert.ThrowsAsync<SocketException>(() => wire.PingAsync(Cancel));               // the first request read the certificate
         ZabbixCertificateTrust trust = Assert.Single(wire.Links).Trust!;
         Assert.False(trust.IsReleased);

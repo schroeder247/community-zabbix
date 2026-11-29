@@ -4,9 +4,11 @@ using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Community.Zabbix.Diagnostics;
+using Community.Zabbix.Hosting;
 using Community.Zabbix.Protocol;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
+using Polly;
 
 namespace Community.Zabbix;
 
@@ -156,6 +158,13 @@ internal sealed class ZabbixServerWire : IDisposable
 
     /// <summary>The connection this client built and owns; <see langword="null"/> over a given exchange.</summary>
     internal ZabbixNodeLink? Link => _link;
+
+    /// <summary>
+    /// The pipeline each request runs through, the wire client's <see cref="ZabbixConnectionRole.Request"/>; none unless
+    /// given. An attempt is the exchange and the reply's read, and its gate sends a request again after the server may have
+    /// received it only when the request is a read.
+    /// </summary>
+    internal ResiliencePipeline? Pipeline { get; init; }
 
     /// <summary><c>zabbix.stats</c>: the server's internal statistics (<c>StatsAllowedIP</c> must admit this address).</summary>
     public Task<ZabbixServerStatistics> GetStatisticsAsync(CancellationToken cancellationToken = default)
@@ -318,45 +327,9 @@ internal sealed class ZabbixServerWire : IDisposable
         ZabbixOperation operation = _telemetry.StartServerWireRequest(request, _node);
         try
         {
-            ReadOnlyMemory<byte> answer = await _exchange(payload, cancellationToken).ConfigureAwait(false);
-            JsonElement root;
-            try
-            {
-                using JsonDocument document = JsonDocument.Parse(answer);
-                root = document.RootElement.Clone();
-            }
-            catch (JsonException malformed)
-            {
-                throw new InvalidDataException($"The server's reply to {request} is not JSON.", malformed);
-            }
-            if (root.ValueKind != JsonValueKind.Object) throw Invalid(request, "the reply is not an object.");
-            ZabbixServerReply reply;
-            try
-            {
-                reply = root.Deserialize(ZabbixServerWireJson.Default.ZabbixServerReply) ?? throw Invalid(request, "the reply is null.");
-            }
-            catch (JsonException wrong)
-            {
-                throw Invalid(request, wrong.Message, wrong);                  // a member of the wrong kind ("info": 5)
-            }
-            if (string.Equals(reply.Response, "failed", StringComparison.Ordinal) && reply.Info is not null)
-            {
-                WireLog.ServerWireRefused(_logger, request, reply.Info);
-                throw new ZabbixServerRefusedException(request, reply.Info);
-            }
-            if (!string.Equals(reply.Response, "success", StringComparison.Ordinal))
-                throw Invalid(request, "the reply is neither success nor a failure with info.");
-            T result;
-            try
-            {
-                result = read(reply, root);
-            }
-            catch (Exception wrong) when (wrong is JsonException or InvalidOperationException && wrong is not ZabbixServerRefusedException)
-            {
-                // The typed read of `data` (a string where a list belongs, "abc" as an item id) is JsonException, and a
-                // JsonElement accessor on the wrong kind is InvalidOperationException: both are this reply, not the caller.
-                throw Invalid(request, wrong.Message, wrong);
-            }
+            T result = Pipeline is { } pipeline
+                ? await ZabbixPipelineExecution.ExecuteAsync(pipeline, request, token => AttemptAsync(request, payload, read, token), cancellationToken).ConfigureAwait(false)
+                : await AttemptAsync(request, payload, read, cancellationToken).ConfigureAwait(false);
             WireLog.ServerWireAnswered(_logger, request, "success");
             _telemetry.Finish(operation);
             return result;
@@ -381,6 +354,50 @@ internal sealed class ZabbixServerWire : IDisposable
         {
             _telemetry.Finish(operation, cancelled);
             throw;
+        }
+    }
+
+    // One attempt: the exchange, and the reply read by `read`, so a reply that says success but lacks what the request
+    // promises is a failed attempt too.
+    private async ValueTask<T> AttemptAsync<T>(string request, ReadOnlyMemory<byte> payload, Func<ZabbixServerReply, JsonElement, T> read, CancellationToken cancellationToken)
+    {
+        ReadOnlyMemory<byte> answer = await _exchange(payload, cancellationToken).ConfigureAwait(false);
+        JsonElement root;
+        try
+        {
+            using JsonDocument document = JsonDocument.Parse(answer);
+            root = document.RootElement.Clone();
+        }
+        catch (JsonException malformed)
+        {
+            throw new InvalidDataException($"The server's reply to {request} is not JSON.", malformed);
+        }
+        if (root.ValueKind != JsonValueKind.Object) throw Invalid(request, "the reply is not an object.");
+        ZabbixServerReply reply;
+        try
+        {
+            reply = root.Deserialize(ZabbixServerWireJson.Default.ZabbixServerReply) ?? throw Invalid(request, "the reply is null.");
+        }
+        catch (JsonException wrong)
+        {
+            throw Invalid(request, wrong.Message, wrong);                  // a member of the wrong kind ("info": 5)
+        }
+        if (string.Equals(reply.Response, "failed", StringComparison.Ordinal) && reply.Info is not null)
+        {
+            WireLog.ServerWireRefused(_logger, request, reply.Info);
+            throw new ZabbixServerRefusedException(request, reply.Info);
+        }
+        if (!string.Equals(reply.Response, "success", StringComparison.Ordinal))
+            throw Invalid(request, "the reply is neither success nor a failure with info.");
+        try
+        {
+            return read(reply, root);
+        }
+        catch (Exception wrong) when (wrong is JsonException or InvalidOperationException && wrong is not ZabbixServerRefusedException)
+        {
+            // The typed read of `data` (a string where a list belongs, "abc" as an item id) is JsonException, and a
+            // JsonElement accessor on the wrong kind is InvalidOperationException: both are this reply, not the caller.
+            throw Invalid(request, wrong.Message, wrong);
         }
     }
 

@@ -138,6 +138,7 @@ bind them. `Configure` sets any option, and `Bind` binds a configuration section
 The connection verbs set the connection every destination shares, on the push and the active agent alike: `WithPsk` and
 `WithCertificate` for [TLS](tls-and-psk.md), `WithPeerCertificateIssuer` and `WithPeerCertificateSubject` for the server's
 certificate, `WithTimeout` for one attempt on one node, and `WithCompression`. They're the wire client's and the proxies' verbs too.
+`ConfigureResilience` and `AddResilience` set how each destination retries. See [Tune how an agent retries](#tune-how-an-agent-retries).
 
 | `ZabbixPushAgentOptions` | Default | Meaning |
 | --- | --- | --- |
@@ -148,8 +149,8 @@ certificate, `WithTimeout` for one attempt on one node, and `WithCompression`. T
 | `FullMode` | `DropOldest` | What a full store sheds. `Wait` is refused, because sources run on a schedule. |
 | `Send.BatchSize` | 250 | The most values in one frame. |
 | `Send.FlushInterval` | 5 s | How long a partial batch waits before it's sent anyway. |
-| `Send.RetryDelay`, `Send.MaxRetryDelay` | 0.5 s, 30 s | The backoff between attempts on one batch. |
 | `Send.DrainTimeout` | 10 s | How long a stopping agent keeps delivering. |
+| `Resilience` | `Upload`: until delivered, 0.5 s to 30 s | How a batch that failed is sent again. See [Tune how an agent retries](#tune-how-an-agent-retries). |
 
 The store is in memory unless `UseStore` or `UseEntityFrameworkStore` chooses a durable one, as on a proxy's builder. See
 [Stores](stores.md).
@@ -181,7 +182,10 @@ a time, in order. The server's answer decides what happens to the batch:
 | --- | --- | --- | --- |
 | Delivered | The trapper answered `success`. | It leaves the store. Values the server counted as failed inside that answer are its verdict on each value, and they aren't sent again. | 1002 |
 | Rejected | The trapper refused the batch for good. | It's dropped and logged. | 3105 |
-| Retried | The exchange failed (unreachable, timed out, TLS refused, a redirect that couldn't be followed), or the server paused data collection. | It's kept and sent again after an exponential backoff with jitter, from `RetryDelay` up to `MaxRetryDelay`, for as long as the failure lasts. Meanwhile the store fills, and its `FullMode` policy decides what survives a long outage. | 3104 |
+| Retried | The exchange failed (unreachable, timed out, TLS refused, a redirect that couldn't be followed), or the server paused data collection. | It's kept and sent again by the `Upload` pipeline, after an exponential backoff with jitter from 0.5 up to 30 seconds, for as long as the failure lasts. Meanwhile the store fills, and its `FullMode` policy decides what survives a long outage. | 3104 |
+
+A batch the `Upload` pipeline stops retrying, because its options set `MaxRetryAttempts` or a `ShouldHandle` that says so, is
+dropped and logged (event 3108).
 
 At stop, an agent stops its sources, then gives the send loop `DrainTimeout` to deliver what it holds. What's still undelivered
 goes back to the store: a durable store keeps it for the next process, and a memory store loses it with the process. A value
@@ -192,7 +196,8 @@ generic host's 30-second `HostOptions.ShutdownTimeout`.
 - `ZabbixSendLoop.RunAsync` drains into a destination of your own: a delegate that takes a batch and a `CancellationToken` and
   answers a `ZabbixSendOutcome`, `Delivered`, `Rejected`, `Retried`, or `Held`. `DeliverAsync` on a `ZabbixWireClient` is one.
 - `ZabbixSendLoopContext` also takes a `Logger`, a clock (`Time`), and a `Progress` that receives a `ZabbixSendProgress` (an
-  outcome, a count, and a time) for every batch. Its `Send` holds the settings a configuration binds, a `ZabbixSendOptions`.
+  outcome, a count, and a time) for every batch. Its `Send` holds the settings a configuration binds, a `ZabbixSendOptions`, and
+  its `Resilience` the `Upload` pipeline that sends a batch again. The loop reads no other role.
 - Each of these takes an optional `CancellationToken` last, which stops reading and starts the drain window; without one, the loop
   runs until its source ends.
 
@@ -217,7 +222,8 @@ On the server, `web-01` must have items of type "Zabbix agent (active)" with the
 
 - **The item list.** Every `RefreshInterval`, the agent asks for its item list. When the list changes, the new schedule replaces
   the old, and an item whose key and delay didn't change keeps its next due time. A refused request is logged (event 3201), and a
-  list that can't be refreshed is kept (event 3202).
+  list that can't be refreshed is kept (event 3202). Either way, the agent asks again on its `Config` pipeline, from 2 seconds
+  and doubling up to 60, with jitter, until the server answers, rather than at the next refresh.
 - **The schedule.** Each item is collected on its own `delay`, a `ZabbixInterval` read as Zabbix reads it: an update interval
   (`30s`), flexible intervals (`50s;10s/1-5,09:00-18:00`), and scheduling intervals (`0;wd1-5h9m30`), in the agent's local time
   zone, with items of the same delay spread by their id. A delay that doesn't parse makes the item not supported (event 3205).
@@ -243,6 +249,39 @@ On the server, `web-01` must have items of type "Zabbix agent (active)" with the
 | `MaxConcurrentChecks` | 4 per processor | How many checks run at once. |
 | `KeyRules`, `IncludeBundledItems` | None, `true` | Which keys the agent answers. See [Bundled items](bundled-items.md). |
 | `ServerActive`, `Connection`, `MaxItems`, `FullMode`, `Send` | [As on the push agent](#send-to-several-destinations) | `Wait` is refused here too, because checks run on a schedule. |
+| `Resilience` | `Config` and `Upload` | How an item list and a batch that failed are asked for and sent again. See [Tune how an agent retries](#tune-how-an-agent-retries). |
+
+## Tune how an agent retries
+
+Each destination of a push or active agent retries on its own resilience pipelines, which Polly runs. Each pipeline has a role:
+
+| Role | What it carries | Retries | Delay |
+| --- | --- | --- | --- |
+| `Upload` | The push agent's `sender data` and the active agent's `agent data` | Until the batch is delivered | 0.5 s to 30 s, exponential, with jitter |
+| `Config` | The active agent's `active checks` | Until the server answers | 2 s to 60 s, exponential, with jitter |
+
+```csharp
+using Polly.CircuitBreaker;
+
+await using ZabbixActiveAgent agent = ZabbixActiveAgent.CreateBuilder("web-01")
+    .AddServer("zbx1;zbx2")
+    .ConfigureResilience(resilience => resilience.Upload.Retry.MaxDelay = TimeSpan.FromMinutes(1))
+    .AddResilience((pipeline, _) => pipeline.AddCircuitBreaker(new CircuitBreakerStrategyOptions()))
+    .Build();
+```
+
+- `ConfigureResilience` sets each role's `Retry`, Polly's `RetryStrategyOptions`, and its `TotalTimeout`. They're the agent's
+  `Resilience`, so `Bind` reads them from a section with Polly's own keys,
+  `"Resilience": { "Upload": { "Retry": { "MaxDelay": "00:01:00" } } }`, and they reload while the agent runs.
+- A `Retry.ShouldHandle` you set narrows what the agent retries and never widens it. To stop retrying, narrow it to nothing:
+  `Retry.ShouldHandle = _ => PredicateResult.False()`. Polly refuses `MaxRetryAttempts = 0`.
+- `AddResilience` adds a strategy inside the retry, so it runs once for each attempt: a circuit breaker, or a chaos fault in a
+  test. Don't add a retry there, because it would retry inside the agent's own.
+- The cadences stay the agent's own: the pipelines only space the attempts after a failure. A heartbeat isn't retried.
+- `Build()` builds each pipeline once, so a setting Polly refuses fails there. An agent you construct reads its options when it
+  starts.
+- Each destination has its own pipelines, which Polly's logs and metrics name after the agent, and after the destination when
+  the agent has several. See [Telemetry](telemetry.md#see-a-retry).
 
 ## Answer the server's polls
 

@@ -26,8 +26,17 @@ internal static class ZabbixProxyPaging
     /// logs it (7030) and stops, and stopping the proxy surfaces it. Cancellation by the caller is neither.
     /// </summary>
     public static bool IsTransient(Exception failure, CancellationToken stopping)
-        => Protocol.ZabbixFrames.IsExchangeFailure(failure) || failure is JsonException or ZabbixProxyRefusedException or DbException
+        => Protocol.ZabbixFrames.IsExchangeFailure(failure) || failure is JsonException or ZabbixProxyRefusedException or DbException or Polly.ExecutionRejectedException
            || (failure is OperationCanceledException && !stopping.IsCancellationRequested);
+
+    /// <summary>
+    /// What an active proxy's Upload pipeline may retry before a caller's <c>ShouldHandle</c> is asked: a turn that failed
+    /// under <see cref="IsTransient"/>. Its pages stay leased with their ids, so a turn sent again is de-duplicated by the
+    /// server's <c>last_id</c>. A defect, and the loop's own stop, are not retried.
+    /// </summary>
+    public static bool UploadGate(in Polly.Retry.RetryPredicateArguments<object> arguments)
+        => arguments.Outcome.Exception is { } failure && !arguments.Context.CancellationToken.IsCancellationRequested
+           && IsTransient(failure, arguments.Context.CancellationToken);
 
     /// <summary>Runs a loop under the contract: a defect is logged before the task faults with it.</summary>
     public static async Task RunAsync(string loop, Func<CancellationToken, Task> body, ILogger logger, string proxy, CancellationToken stopping)

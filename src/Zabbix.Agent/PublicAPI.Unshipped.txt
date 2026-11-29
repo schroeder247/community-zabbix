@@ -50,6 +50,8 @@ Community.Zabbix.Hosting.ZabbixSendLoopContext.Logger.get -> Microsoft.Extension
 Community.Zabbix.Hosting.ZabbixSendLoopContext.Logger.init -> void
 Community.Zabbix.Hosting.ZabbixSendLoopContext.Progress.get -> System.IProgress<Community.Zabbix.Hosting.ZabbixSendProgress>?
 Community.Zabbix.Hosting.ZabbixSendLoopContext.Progress.init -> void
+Community.Zabbix.Hosting.ZabbixSendLoopContext.Resilience.get -> Community.Zabbix.ZabbixResilienceOptions!
+Community.Zabbix.Hosting.ZabbixSendLoopContext.Resilience.init -> void
 Community.Zabbix.Hosting.ZabbixSendLoopContext.Send.get -> Community.Zabbix.ZabbixSendOptions!
 Community.Zabbix.Hosting.ZabbixSendLoopContext.Send.init -> void
 Community.Zabbix.Hosting.ZabbixSendLoopContext.Time.get -> System.TimeProvider!
@@ -201,6 +203,8 @@ Community.Zabbix.ZabbixActiveAgentOptions.Name.get -> string?
 Community.Zabbix.ZabbixActiveAgentOptions.Name.set -> void
 Community.Zabbix.ZabbixActiveAgentOptions.RefreshInterval.get -> System.TimeSpan
 Community.Zabbix.ZabbixActiveAgentOptions.RefreshInterval.set -> void
+Community.Zabbix.ZabbixActiveAgentOptions.Resilience.get -> Community.Zabbix.ZabbixResilienceOptions!
+Community.Zabbix.ZabbixActiveAgentOptions.Resilience.set -> void
 Community.Zabbix.ZabbixActiveAgentOptions.Send.get -> Community.Zabbix.ZabbixSendOptions!
 Community.Zabbix.ZabbixActiveAgentOptions.Send.set -> void
 Community.Zabbix.ZabbixActiveAgentOptions.ServerActive.get -> string?
@@ -316,6 +320,8 @@ Community.Zabbix.ZabbixPushAgentOptions.MaxItems.get -> int?
 Community.Zabbix.ZabbixPushAgentOptions.MaxItems.set -> void
 Community.Zabbix.ZabbixPushAgentOptions.Name.get -> string?
 Community.Zabbix.ZabbixPushAgentOptions.Name.set -> void
+Community.Zabbix.ZabbixPushAgentOptions.Resilience.get -> Community.Zabbix.ZabbixResilienceOptions!
+Community.Zabbix.ZabbixPushAgentOptions.Resilience.set -> void
 Community.Zabbix.ZabbixPushAgentOptions.Send.get -> Community.Zabbix.ZabbixSendOptions!
 Community.Zabbix.ZabbixPushAgentOptions.Send.set -> void
 Community.Zabbix.ZabbixPushAgentOptions.ServerActive.get -> string?
@@ -329,10 +335,6 @@ Community.Zabbix.ZabbixSendOptions.DrainTimeout.get -> System.TimeSpan
 Community.Zabbix.ZabbixSendOptions.DrainTimeout.set -> void
 Community.Zabbix.ZabbixSendOptions.FlushInterval.get -> System.TimeSpan
 Community.Zabbix.ZabbixSendOptions.FlushInterval.set -> void
-Community.Zabbix.ZabbixSendOptions.MaxRetryDelay.get -> System.TimeSpan
-Community.Zabbix.ZabbixSendOptions.MaxRetryDelay.set -> void
-Community.Zabbix.ZabbixSendOptions.RetryDelay.get -> System.TimeSpan
-Community.Zabbix.ZabbixSendOptions.RetryDelay.set -> void
 Community.Zabbix.ZabbixSendOptions.ZabbixSendOptions() -> void
 Community.Zabbix.ZabbixStoreBuilderExtensions
 Community.Zabbix.ZabbixStoreBuilderExtensions.extension<TBuilder>(TBuilder)

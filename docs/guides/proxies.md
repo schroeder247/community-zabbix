@@ -39,6 +39,10 @@ For its configuration, the proxy:
   first configuration arrives, every value sent to it is refused.
 - Keeps what it holds when a pull fails (event 7001).
 - Announces `Version` until a server refuses it and names its own, which the proxy adopts (events 7002, 7003).
+- Pulls again on its `Config` pipeline after a pull fails or is refused, from 2 seconds and doubling up to 60, with jitter, until the
+  server answers, rather than at the next `ConfigurationInterval`.
+- Gives a pull 600 seconds once it's connected, as Zabbix's proxy does, so a large configuration isn't cut at the connection's
+  `Timeout`. The connect and the TLS handshake keep `Timeout`.
 
 A server that doesn't know the proxy, or doesn't allow its address or encryption, closes the connection without an answer (event
 7002). A proxy you just created reaches the server's configuration cache at the next `CacheUpdateFrequency` refresh.
@@ -53,7 +57,8 @@ For its values, the proxy:
 - Leases a page of at most `PageSize` values from its store every `DataInterval`, and sends it with the store's sequence ids. When
   more values are waiting, the next page goes at once.
 - Treats only the server's `success` as an acknowledgement. A failed or refused page stays leased and goes again unchanged (events
-  7016, 7011), and the server's `last_id` drops what it already has.
+  7016, 7011), and the server's `last_id` drops what it already has. A failed exchange goes again on the proxy's `Upload`
+  pipeline, from 0.5 seconds and doubling up to 30, with jitter. A refused page goes again at the next `DataInterval`.
 - Holds its history while the server answers `upload: disabled` (`IsHeld`, event 7012).
 - Drops a value whose item has left the configuration (event 7014).
 
@@ -72,6 +77,23 @@ A proxy reports to one server or one HA cluster, as Zabbix's proxy does. Give `W
 by `;`, or as `DnsEndPoint`s. A later `WithServer` replaces the server, and a `,` in a bound `Server` setting fails at start, as
 Zabbix's proxy refuses it. The proxy walks the nodes as [the wire client](wire-client.md#ha-nodes-and-redirects) does, but it never
 follows a redirect.
+
+### Tune how an active proxy retries
+
+```csharp
+using System.Net;
+
+await using ZabbixActiveProxy proxy = ZabbixActiveProxy.CreateBuilder("proxy-01")
+    .WithServer("zbx-server-01;zbx-server-02")
+    .AllowPeer(IPNetwork.Parse("10.0.0.0/8"))
+    .ConfigureResilience(resilience => resilience.Config.Retry.MaxDelay = TimeSpan.FromMinutes(5))
+    .Build();
+```
+
+An active proxy has two resilience pipelines, which Polly runs: `Config` for `proxy config`, and `Upload` for `proxy data`.
+`ConfigureResilience` and `AddResilience` tune them as they tune an agent's, `Bind` reads them from the proxy's `Resilience`, and they
+reload while the proxy runs. See [Tune how an agent retries](zabbix-agents.md#tune-how-an-agent-retries). A passive proxy connects to
+no one, so it has none.
 
 ## Run a passive proxy
 
@@ -191,6 +213,7 @@ await using ZabbixPassiveProxy proxy = ZabbixPassiveProxy.CreateBuilder("dmz-pro
   same identity and key must be allowed.
 - `WithCertificate`, `WithPeerCertificateIssuer`, `WithPeerCertificateSubject`, `WithTimeout` and `WithCompression` are the other
   connection verbs, the wire client's and the agents' too. On a passive proxy they set the trapper its server connects to.
+  `ConfigureResilience` and `AddResilience` are an active proxy's only.
 - `AllowPsk` lets an agent or a sender connect with its own identity and key, as an entry of the trapper's `AllowedPsks`.
 - A key is 16 to 256 bytes. The options keep it as the hex digits a `TLSPSKFile` holds.
 - A trapper that took only unencrypted connections, its default, takes pre-shared-key connections only after either verb. To take
@@ -213,6 +236,7 @@ make `Build()` throw `InvalidOperationException`, or `StartAsync` on a proxy you
 | `PageSize` | 1000 | The most values one page carries: 1 to 100,000. |
 | `OfflineBuffer` | 1 hour | How long history is kept when it can't be sent: 1 to 720 hours. |
 | `DrainTimeout` | 30 s | Active only. How long a stopping proxy tries to send what it holds. |
+| `Resilience` | `Config` and `Upload` | Active only. How a pull and a page that failed are asked for and sent again. See [Tune how an active proxy retries](#tune-how-an-active-proxy-retries). |
 | `MaxItems` | 100,000 | The store's cap, in values. |
 | `FullMode` | `DropOldest` | What a full store does. See [Stores](stores.md#set-a-policy). |
 | `Trapper` | Port 10051 | The listener for agents and senders, and for the server on a passive proxy. `WithTrapper`, `AllowPeer`, and `AllowPsk` set it. See [Set a listener's options](listeners.md#set-a-listeners-options). |

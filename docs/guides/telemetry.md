@@ -140,6 +140,32 @@ instruments.
 The standard resilience handler logs one `Polly[3] Execution attempt` line at `Information` for every API call, under your application's `Polly`
 category. To quiet it, set `"Logging": { "LogLevel": { "Polly": "Warning" } }`. A failed try still logs at `Warning` or `Error`.
 
+## See a retry
+
+The wire client, the agents, and the active proxy retry on Polly's resilience pipelines, which report through Polly's own telemetry: the
+meter `Polly`, and logs under the category `Polly`. To collect the metrics, add the meter:
+
+```csharp
+using OpenTelemetry;
+using OpenTelemetry.Metrics;
+using Community.Zabbix.Diagnostics;
+
+using MeterProvider metrics = Sdk.CreateMeterProviderBuilder()
+    .AddMeter("Polly").AddMeter(ZabbixTelemetryNames.Subscription).AddOtlpExporter().Build();
+```
+
+| Tag | What it holds |
+| --- | --- |
+| `pipeline.name` | The component and the role, as `{component}.{role}`: `ZabbixWireClient.Request`, `ZabbixActiveAgent.Config`, `ZabbixActiveProxy.Upload` |
+| `pipeline.instance` | The component's name, with the destination when an agent has several: `web-01[zbx1:10051;zbx2:10051]` |
+| `operation.key` | The request: `sender data`, `active checks`, `proxy config`, and the others |
+
+- Polly logs each retry of these pipelines (`OnRetry`) and each attempt at `Debug`, because the component's own events already say what
+  failed and what became of it. Your application's other pipelines keep the levels Polly gives them.
+- A failover to the next HA node happens inside an attempt. It counts on `zabbix.wire.failovers`, not as a retry.
+- The roles, their defaults, and how to tune them are in [Retry a call](wire-client.md#retry-a-call) and
+  [Tune how an agent retries](zabbix-agents.md#tune-how-an-agent-retries).
+
 ## Redact logs
 
 ```csharp

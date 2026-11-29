@@ -64,13 +64,17 @@ public static class ZabbixActiveProxyServiceCollectionExtensions
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IValidateOptions<ZabbixProxyOptions>, ZabbixProxyProtocolValidator>());
         // This proxy's server, and not a passive proxy's of another name in the same container, which has none.
         services.AddSingleton<IValidateOptions<ZabbixProxyOptions>>(new ZabbixProxyServersValidator(name));
+        // The proxy's Config and Upload, registered under its name with AddResiliencePipeline: each reads the proxy's options'
+        // Resilience, and reloads with them.
+        ZabbixPipelines.Register<ZabbixProxyOptions>(services, typeof(ZabbixActiveProxy), name, static options => options.Resilience,
+            new ZabbixPipelineRole(ZabbixConnectionRole.Config, ZabbixRetryGates.Config), new ZabbixPipelineRole(ZabbixConnectionRole.Upload, ZabbixProxyPaging.UploadGate));
         ZabbixComponentRegistration.AddShared<ZabbixActiveProxy>(services, name, static (provider, key) =>
         {
             string proxy = NameOf(key);
             ZabbixProxyOptions options = provider.GetRequiredService<IOptionsMonitor<ZabbixProxyOptions>>().Get(proxy);
             return new ZabbixActiveProxy(proxy, options, ZabbixProxyStores.HistoryFactory(options, provider),
                 provider.GetRequiredKeyedService<IConnectionListenerFactory>(ZabbixListener.TransportKey), provider.GetRequiredService<ILoggerFactory>(), provider.GetRequiredService<TimeProvider>(),
-                provider.GetService<IMeterFactory>(), provider.GetService<ZabbixWireTelemetry>());
+                provider.GetService<IMeterFactory>(), provider.GetService<ZabbixWireTelemetry>(), ZabbixPipelines.FromContainer(provider, typeof(ZabbixActiveProxy), proxy));
         });
         services.AddSingleton<IHostedService>(provider => new ZabbixHostedComponent(provider.GetRequiredKeyedService<ZabbixActiveProxy>(name)));
         return builder;

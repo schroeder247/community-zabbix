@@ -63,14 +63,15 @@ A value the server refused isn't an exception; `Failed` counts it. If `Failed` i
 
 ### Handle failures
 
-Anything other than a counted success throws, so a value is never reported as delivered by mistake.
+Anything other than a counted success throws, so a value is never reported as delivered by mistake. What a call throws is the
+last attempt's failure, after the client's retries. See [Retry a call](#retry-a-call).
 
 | Exception | What happened | What the server took |
 | --- | --- | --- |
 | `ZabbixTrapperRefusedException` | The reply wasn't a counted success. `Response` and `Info` hold it. | Nothing |
 | `SocketException` | No node could be reached. | Nothing |
 | `AuthenticationException` | The TLS handshake was refused. | Nothing |
-| `TimeoutException` | The deadline passed. | Unknown for the frame in flight |
+| `TimeoutException` | A deadline passed: a node's `Timeout`, or the call's `TotalTimeout`. | Unknown for the frame in flight |
 | `IOException` | The connection was lost after the request was written, or a redirect couldn't be followed. | Nothing, for a redirect |
 | `InvalidDataException` | The reply wasn't a frame, wasn't JSON, or was larger than `MaxPayloadBytes`. | Unknown |
 | `ZabbixSenderIncompleteException` | A later frame failed after earlier ones were taken. | `Delivered` |
@@ -115,14 +116,56 @@ await using ZabbixWireClient wire = ZabbixWireClient.CreateBuilder()
 
 - A client has one server, so `WithServer` sets it, and a later call replaces it. Several nodes in one call are one HA cluster.
 
-- The client tries the next node only when a connect or TLS handshake fails. Nothing is sent again once a request is written.
-- The node that answered stays first for the next call, and a failed first node moves behind the others.
-- `Timeout` applies to each node, so the longest wait before a failure is the number of nodes times `Timeout`.
+- Within one attempt, the client tries the next node only when a connect or TLS handshake fails, never after the request is
+  written.
+- The node that answered stays first for the next call, and a failed first node moves behind the others, so a retry starts at the
+  next node.
+- `Timeout` applies to each node. The retries around the attempts, and the 30 seconds a whole call may take, are the client's
+  resilience pipeline. See [Retry a call](#retry-a-call).
 
 `SendAsync` follows a redirect, as `zabbix_sender` does. A server of an HA cluster or a proxy group answers with the address
 of the node that takes the values, and the frame goes there, with the same TLS settings. That address can be outside your list:
 read [What the wire's TLS checks](../../SECURITY.md#what-the-wires-tls-checks-and-what-it-does-not) before you rely on
 redirects across a network you don't trust. If a redirect can't be followed, the call throws `IOException` and nothing was taken.
+
+## Retry a call
+
+Every call runs through the client's resilience pipeline, which Polly runs: up to three retries, from 2 seconds with exponential
+backoff and jitter, within 30 seconds in all. Whether a call is sent again depends on whether the server could have received it:
+
+| Request | Sent again after a failed attempt |
+| --- | --- |
+| Any request no node received, because the connect or the TLS handshake failed on every node | Yes |
+| A read: `status.get`, `queue.get`, `zabbix.stats`, `expressions.evaluate`, and an agent's item | Yes, even after the request was written |
+| A write: `sender data`, `alert.send`, `report.test`, `item.test`, `history.push`, and a request the client doesn't model | Never, once the request was written |
+
+The server's refusal and your cancellation are never retried.
+
+```csharp
+await using ZabbixWireClient wire = ZabbixWireClient.CreateBuilder()
+    .WithServer("zbx-server-01;zbx-server-02")
+    .ConfigureResilience(resilience =>
+    {
+        resilience.Request.Retry.MaxRetryAttempts = 5;
+        resilience.Request.TotalTimeout = TimeSpan.FromMinutes(1);
+    })
+    .Build();
+```
+
+- `ConfigureResilience` sets the client's `Resilience`. Its `Request.Retry` is Polly's `RetryStrategyOptions`, and its
+  `Request.TotalTimeout` bounds a whole call. `Bind` reads them from a section with Polly's own keys,
+  `"Resilience": { "Request": { "Retry": { "MaxRetryAttempts": 5 } } }`, and a registered client reloads them while it runs.
+- A `Retry.ShouldHandle` you set narrows what the client retries and never widens it, so a write is never sent twice. To try
+  each call once, narrow it to nothing: `Retry.ShouldHandle = _ => PredicateResult.False()`. Polly refuses
+  `MaxRetryAttempts = 0`.
+- `AddResilience` adds a strategy inside the retry, which runs once for each attempt: a circuit breaker, or a chaos fault in a
+  test. A failure it raises counts as one the server may have received.
+- A call that outlasts `TotalTimeout` throws `TimeoutException`, with Polly's exception inside. A strategy you added that refuses
+  an attempt, such as an open circuit, makes the call throw `IOException`.
+- A send loop's delivery through `DrainAsync` or `DeliverAsync` is one attempt. The loop's own `Upload` pipeline sends a batch
+  again. See [Agents](zabbix-agents.md#tune-how-an-agent-retries).
+- `Build()` builds the pipeline once, so a setting Polly refuses fails there. A client you construct checks it at its first
+  request.
 
 ## Read an item from an agent
 
@@ -238,11 +281,13 @@ The builder's verbs set what `ZabbixWireClientOptions` holds, in the order you c
 | `WithTimeout` | How long one attempt on one node may take. |
 | `WithCompression` | Whether a request is compressed when that makes it smaller. |
 | `WithBatchSize`, `WithCheckTimeout` | The most values one frame carries, and how long an agent may take to answer. |
+| `ConfigureResilience`, `AddResilience` | How a call is retried, and a strategy that runs inside the retry. See [Retry a call](#retry-a-call). |
 | `Configure` | Any option, through a delegate. |
 | `Bind` | The options in a configuration section, keyed by their names. |
 | `UseLogging`, `UseTimeProvider`, `UseMeterFactory` | Where the client logs, the clock it reads, and the meters it counts on. Only the builder from `CreateBuilder()` has these: in a host, the client uses the host's. |
 
-The connection verbs, `WithPsk` through `WithCompression`, are the ones the agents' and the proxies' builders have too.
+The connection verbs, `WithPsk` through `WithCompression`, are the ones the agents' and the proxies' builders have too. The two
+resilience verbs are the push and active agents' and the active proxy's too.
 
 - `Build()` checks the options with the rules a host checks at start. If they don't validate, it throws `InvalidOperationException`,
   with each failure in the `OptionsValidationException` inside.
@@ -252,7 +297,8 @@ The connection verbs, `WithPsk` through `WithCompression`, are the ones the agen
 ## Set options
 
 Set them with the builder's verbs, or pass `ZabbixWireClientOptions` to the constructor. A client's settings are fixed when it's built:
-the constructor copies the options, so a later change to that object doesn't reach the client.
+the constructor copies the options, so a later change to that object doesn't reach the client. The one exception is a registered
+client's `Resilience`, which reloads with its configuration, as an `HttpClient`'s resilience handler does.
 
 | Option | Default | Meaning |
 | --- | --- | --- |
@@ -262,6 +308,7 @@ the constructor copies the options, so a later change to that object doesn't rea
 | `MaxBatchBytes` | 1 GiB (`DefaultMaxBatchBytes`) | The most bytes one frame's JSON payload carries, before compression. |
 | `CheckTimeout` | 3 s | How long a read from an agent may take: whole seconds, 1 to 600. |
 | `Connection` | See below | How the client connects, to the server and to every agent. |
+| `Resilience` | 3 retries, within 30 s | How a call is retried: its `Request` pipeline. See [Retry a call](#retry-a-call). |
 
 `ZabbixConnectionOptions` is the same for this client, the agents, and the proxies:
 
@@ -304,6 +351,8 @@ ZabbixServerStatistics stats = await wire.GetStatisticsAsync();
 - A client built on an exchange sends everything over it. To also pass a token, logging, or a batch size, use
   `new ZabbixWireClient(exchange, options, loggers, time, meters)`. The options' `Server` then only names the other end in logs and
   failures.
+- A client built on an exchange retries as any client does. A failure the link raised before it wrote the request says so, and
+  a decorator's own failure counts as one the server may have received, so a write isn't sent again after it.
 - The client owns nothing it was given. You must dispose the link after the clients that use it, because the link holds what
   certificate mode read from its files.
 

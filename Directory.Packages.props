@@ -48,6 +48,10 @@ its asset metadata (PrivateAssets, ExcludeAssets), never a Version. A version bu
     <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
     <PackageVersion Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.19.1" />
     <PackageVersion Include="OpenTelemetry.Extensions.Hosting" Version="1.19.1" />
+    <!-- The version Microsoft's resilience packages bring to Zabbix.Sdk (Microsoft.Extensions.Http.Resilience), so
+         Zabbix.Wire's own reference adds no second one to the graph (docs/adr/0014-connection-resilience.md, section 9). -->
+    <PackageVersion Include="Polly.Core" Version="8.4.2" />
+    <PackageVersion Include="Polly.Extensions" Version="8.4.2" />
   </ItemGroup>
 
   <!-- The version of the ASP.NET Core runtime packs whose Kestrel socket-transport assemblies the listener modules carry,

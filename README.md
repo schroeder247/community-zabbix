@@ -310,7 +310,7 @@ Read these in order. Each guide starts with the piece on its own and, where it r
 | [Getting started with PowerShell](src/Zabbix.PowerShell/GETTING-STARTED.md) | The same with the modules |
 | [The API client](docs/guides/api-client.md) | Credentials, the generated clients, errors, retries, and version gating |
 | [The tree and the watcher](docs/guides/tree-and-watcher.md) | Latest values and history by host and item, and watching them |
-| [The wire client](docs/guides/wire-client.md) | Sending values, reading agents, and asking a server |
+| [The wire client](docs/guides/wire-client.md) | Sending values, reading agents, asking a server, and retrying a call |
 | [Agents](docs/guides/zabbix-agents.md) | The push, active, and passive agents, and their lifetime and health |
 | [Items](docs/guides/items.md) | The keys an agent answers: handlers, providers, and scriptblocks |
 | [Plugins](docs/guides/plugins.md) | Item keys loaded from a folder |

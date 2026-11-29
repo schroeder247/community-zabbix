@@ -35,6 +35,7 @@ public sealed class ZabbixProxyUplink
     public static Version DefaultVersion { get; } = ZabbixProxyProtocol.Default.ToVersion();
 
     private readonly ZabbixExchangeCallback _exchange;
+    private readonly ZabbixExchangeCallback _configExchange;
     private readonly TimeProvider _time;
     private readonly ILogger _logger;
     private readonly ZabbixProxyTelemetry _telemetry;
@@ -72,11 +73,14 @@ public sealed class ZabbixProxyUplink
     {
     }
 
-    internal ZabbixProxyUplink(ZabbixExchangeCallback exchange, string proxyName, ZabbixComponentVersion? version, TimeProvider? time, ILogger? logger, string? session, ZabbixProxyTelemetry? telemetry)
+    // The active proxy's: `configExchange` carries proxy config alone, with the longer deadline upstream gives it.
+    internal ZabbixProxyUplink(ZabbixExchangeCallback exchange, string proxyName, ZabbixComponentVersion? version, TimeProvider? time, ILogger? logger, string? session, ZabbixProxyTelemetry? telemetry,
+        ZabbixExchangeCallback? configExchange = null)
     {
         ArgumentNullException.ThrowIfNull(exchange);
         ArgumentException.ThrowIfNullOrWhiteSpace(proxyName);
         _exchange = exchange;
+        _configExchange = configExchange ?? exchange;
         ProxyName = proxyName;
         _version = version ?? ZabbixProxyProtocol.Default;
         _time = time ?? TimeProvider.System;
@@ -138,7 +142,7 @@ public sealed class ZabbixProxyUplink
         ReadOnlyMemory<byte> reply;
         try
         {
-            reply = await _exchange(JsonSerializer.SerializeToUtf8Bytes(request, ZabbixProxyJson.Default.ZabbixProxyConfigurationRequest), cancellationToken).ConfigureAwait(false);
+            reply = await _configExchange(JsonSerializer.SerializeToUtf8Bytes(request, ZabbixProxyJson.Default.ZabbixProxyConfigurationRequest), cancellationToken).ConfigureAwait(false);
         }
         catch (InvalidDataException silent) when (ZabbixHeader.IsNoReply(silent))
         {

@@ -76,6 +76,16 @@ public sealed class ZabbixProxyOptions : IValidatableObject
     [ValidateObjectMembers]
     public ZabbixListenerOptions Trapper { get; set; } = new();
 
+    /// <summary>
+    /// How an active proxy retries: its <see cref="ZabbixResilienceOptions.Config"/>, which asks again for a configuration it
+    /// couldn't pull or that the server refused, from 2 to 60 seconds with jitter; and its
+    /// <see cref="ZabbixResilienceOptions.Upload"/>, which sends a turn of <c>proxy data</c> that failed again, from 0.5 to 30
+    /// seconds, with the same ids, so the server stores nothing twice. A passive proxy's server connects to it, so it reads
+    /// none of them. It reloads while the proxy runs.
+    /// </summary>
+    [ValidateObjectMembers(typeof(ZabbixResilienceOptionsValidator))]
+    public ZabbixResilienceOptions Resilience { get; set; } = new();
+
     /// <summary>A store other than the in-memory default; code only.</summary>
     internal ZabbixStoreFactory? Storage { get; set; }
 

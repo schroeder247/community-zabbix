@@ -57,6 +57,10 @@ public static class ZabbixPushAgentServiceCollectionExtensions
         services.AddOptions<ZabbixPushAgentOptions>(name).Configure(options => options.HostName = name).ValidateOnStart();
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IValidateOptions<ZabbixPushAgentOptions>, ZabbixPushAgentOptionsValidator>());
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IValidateOptions<ZabbixPushAgentOptions>, ZabbixPushAgentServersValidator>());
+        // The agent's Upload, registered under its name with AddResiliencePipeline: each destination's instance reads the
+        // agent's options' Resilience, and reloads with them.
+        ZabbixPipelines.Register<ZabbixPushAgentOptions>(services, typeof(ZabbixPushAgent), name, static options => options.Resilience,
+            new ZabbixPipelineRole(ZabbixConnectionRole.Upload, ZabbixSendLoop.Gate));
         // The agent's constructor, from the named options, over the container its sources and store resolve from. One hosted
         // service per name: AddHostedService<T> de-duplicates by type, so the agent is a keyed singleton and the hosted
         // service forwards to it.
@@ -66,7 +70,8 @@ public static class ZabbixPushAgentServiceCollectionExtensions
             ZabbixPushAgentOptions options = provider.GetRequiredService<IOptionsMonitor<ZabbixPushAgentOptions>>().Get(agent);
             foreach ((Type service, string keyName) in options.Requires) ZabbixServiceDelegates.Require(provider, service, keyName);
             return new ZabbixPushAgent(agent, options, provider, provider.GetRequiredService<ILoggerFactory>(),
-                provider.GetRequiredService<TimeProvider>(), provider.GetService<IMeterFactory>(), provider.GetRequiredService<ZabbixAgentTelemetry>(), provider.GetRequiredService<ZabbixWireTelemetry>());
+                provider.GetRequiredService<TimeProvider>(), provider.GetService<IMeterFactory>(), provider.GetRequiredService<ZabbixAgentTelemetry>(), provider.GetRequiredService<ZabbixWireTelemetry>(),
+                ZabbixPipelines.FromContainer(provider, typeof(ZabbixPushAgent), agent));
         });
         services.AddSingleton<IHostedService>(provider => new ZabbixHostedComponent(provider.GetRequiredKeyedService<ZabbixPushAgent>(name)));
         services.AddKeyedTransient<IReadOnlyList<ZabbixComponentStatus>>(name, static (provider, key) => provider.GetRequiredKeyedService<ZabbixPushAgent>(key).Statuses);

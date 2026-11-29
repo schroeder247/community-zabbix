@@ -1,5 +1,6 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+using System.ComponentModel.DataAnnotations;
 using System.Runtime.ExceptionServices;
 using System.Threading.Channels;
 using Community.Zabbix.Storage;
@@ -16,8 +17,11 @@ namespace Community.Zabbix.Hosting;
 /// <remarks>
 /// <para>A delivery answers a batch with a <see cref="ZabbixSendOutcome"/>. <see cref="ZabbixSendOutcome.Delivered"/> and
 /// <see cref="ZabbixSendOutcome.Rejected"/> end a batch; <see cref="ZabbixSendOutcome.Retried"/>,
-/// <see cref="ZabbixSendOutcome.Held"/> and a handler that throws keep it and offer it again after an exponential backoff with
-/// jitter (a throw is also logged at Error, event 3100). <see cref="ZabbixSendOutcome.Returned"/> and
+/// <see cref="ZabbixSendOutcome.Held"/> and a handler that throws keep it and offer it again, each delivery an attempt of the
+/// loop's resilience pipeline: the context's <see cref="ZabbixSendLoopContext.Resilience"/>'s
+/// <see cref="ZabbixResilienceOptions.Upload"/>, from 0.5 to 30 seconds with exponential backoff and jitter, until delivered
+/// (a throw is also logged at Error, event 3100). A batch the pipeline stops retrying, because a <c>ShouldHandle</c> or a
+/// <c>MaxRetryAttempts</c> said so, is dropped and logged (event 3108). <see cref="ZabbixSendOutcome.Returned"/> and
 /// <see cref="ZabbixSendOutcome.Abandoned"/> are what a stopping loop reports, so a delivery that answers with one is the
 /// handler's defect, as a throw is. A cancellation the handler throws is the handler's failure (a client's own timeout), not
 /// a stop: only the loop's own token stops it.</para>
@@ -51,13 +55,14 @@ public static class ZabbixSendLoop
     /// <param name="cancellationToken">Stops waiting for values; the drain follows.</param>
     /// <returns>How many values were delivered or rejected: every value that reached a final answer.</returns>
     /// <remarks>A source that faults ends the run with its exception, rethrown once everything it yielded before the fault has been delivered.</remarks>
+    /// <exception cref="ArgumentException">The context's <see cref="ZabbixSendLoopContext.Resilience"/> can't be used: Polly refuses its <c>Upload</c>.</exception>
     public static Task<long> RunAsync<T>(IAsyncEnumerable<T> source, Func<IReadOnlyList<T>, CancellationToken, ValueTask<ZabbixSendOutcome>> deliver, ZabbixSendLoopContext context, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(deliver);
         ArgumentNullException.ThrowIfNull(context);
         ZabbixSendOptions send = context.Send;
-        var run = new Run<T>(deliver, send, context.Time, context.Logger, context.Progress);
+        var run = new Run<T>(deliver, PipelineOf(context), operationKey: null, context.Time, context.Logger, context.Progress);
         return RunAsync(new Batcher<T>(source, send.BatchSize, send.FlushInterval, context.Time, run), run, send.DrainTimeout, context.Time, cancellationToken, CancellationToken.None);
     }
 
@@ -68,7 +73,7 @@ public static class ZabbixSendLoop
     /// <param name="cancellationToken">Stops waiting for values; the drain follows.</param>
     /// <returns>How many values were delivered or rejected: every value that reached a final answer.</returns>
     public static Task<long> RunAsync<T>(ZabbixStore<T> store, Func<IReadOnlyList<T>, CancellationToken, ValueTask<ZabbixSendOutcome>> deliver, CancellationToken cancellationToken = default)
-        => RunAsync(store, deliver, new ZabbixSendLoopContext(), cancellationToken, CancellationToken.None);
+        => RunAsync(store, deliver, new ZabbixSendLoopContext(), cancellationToken);
 
     /// <summary>
     /// Runs over <paramref name="store"/>'s acknowledged face until the store is complete and empty, or until
@@ -83,19 +88,61 @@ public static class ZabbixSendLoop
     /// <param name="cancellationToken">Stops waiting for values; the drain follows.</param>
     /// <returns>How many values were delivered or rejected: every value that reached a final answer.</returns>
     /// <remarks>A lease wait that faults (the store completed with an error, a backend that cannot load) ends the run with its exception, once what was leased before it has been delivered.</remarks>
+    /// <exception cref="ArgumentException">The context's <see cref="ZabbixSendLoopContext.Resilience"/> can't be used: Polly refuses its <c>Upload</c>.</exception>
     public static Task<long> RunAsync<T>(ZabbixStore<T> store, Func<IReadOnlyList<T>, CancellationToken, ValueTask<ZabbixSendOutcome>> deliver, ZabbixSendLoopContext context, CancellationToken cancellationToken = default)
-        => RunAsync(store, deliver, context, cancellationToken, CancellationToken.None);
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        return RunAsync(store, deliver, context, PipelineOf(context), operationKey: null, cancellationToken, CancellationToken.None);
+    }
 
-    /// <summary>The store form a host stops with: <paramref name="abandoning"/> closes the drain window at once (a disposal, or a host that gave up waiting).</summary>
-    internal static Task<long> RunAsync<T>(ZabbixStore<T> store, Func<IReadOnlyList<T>, CancellationToken, ValueTask<ZabbixSendOutcome>> deliver, ZabbixSendLoopContext context, CancellationToken cancellationToken, CancellationToken abandoning)
+    /// <summary>
+    /// The store form a host stops with, on the host's own pipeline: <paramref name="pipeline"/> is the component's
+    /// <see cref="ZabbixConnectionRole.Upload"/> for this destination, and <paramref name="abandoning"/> closes the drain window
+    /// at once (a disposal, or a host that gave up waiting).
+    /// </summary>
+    internal static Task<long> RunAsync<T>(ZabbixStore<T> store, Func<IReadOnlyList<T>, CancellationToken, ValueTask<ZabbixSendOutcome>> deliver, ZabbixSendLoopContext context, ResiliencePipeline pipeline,
+        string? operationKey, CancellationToken cancellationToken, CancellationToken abandoning)
     {
         ArgumentNullException.ThrowIfNull(store);
         ArgumentNullException.ThrowIfNull(deliver);
         ArgumentNullException.ThrowIfNull(context);
         ZabbixSendOptions send = context.Send;
-        var run = new Run<T>(deliver, send, context.Time, context.Logger, context.Progress);
+        var run = new Run<T>(deliver, pipeline, operationKey, context.Time, context.Logger, context.Progress);
         return RunAsync(new LeaseBatcher<T>(store, send.BatchSize, send.FlushInterval, context.Time, run), run, send.DrainTimeout, context.Time, cancellationToken, abandoning);
     }
+
+    // A loop run on its own builds its pipeline from its context, as a component builds its Upload; a setting Polly refuses is
+    // the caller's argument.
+    private static ResiliencePipeline PipelineOf(ZabbixSendLoopContext context)
+    {
+        if (context.Resilience?.Upload is not { } upload)
+            throw new ArgumentException("The context's Resilience must have an Upload: the loop retries a batch on it.", nameof(context));
+        try
+        {
+            return ZabbixPipelineFactory.Build(upload, Gate, context.Time, "ZabbixSendLoop.Upload");
+        }
+        catch (ValidationException refused)
+        {
+            throw new ArgumentException($"The context's Resilience.Upload cannot be used: {ZabbixPipelineFactory.Refusal(upload) ?? refused.Message}", nameof(context), refused);
+        }
+    }
+
+    /// <summary>
+    /// What the Upload pipeline may retry, before a caller's <c>ShouldHandle</c> is asked: a delivery that answered
+    /// <see cref="ZabbixSendOutcome.Retried"/> or <see cref="ZabbixSendOutcome.Held"/>, a failure of the exchange or a
+    /// server's refusal for as long as it lasts, as upstream's sender retries, and a cancellation the handler raised itself
+    /// (an <see cref="HttpClient"/>'s timeout). Any other throw is the handler's own defect (a value it cannot serialise, a
+    /// bug): retrying it forever would send nothing else, so it is retried a few times and the batch is then rejected. The
+    /// loop's own stop ends the attempts.
+    /// </summary>
+    internal static bool Gate(in RetryPredicateArguments<object> arguments) => arguments.Outcome.Exception switch
+    {
+        null => arguments.Outcome.Result is ZabbixSendOutcome.Retried or ZabbixSendOutcome.Held,
+        OperationCanceledException when arguments.Context.CancellationToken.IsCancellationRequested => false,
+        OperationCanceledException => true,
+        { } failure when IsTransient(failure) => true,
+        _ => arguments.AttemptNumber + 1 < MaxDefectAttempts,
+    };
 
     private static async Task<long> RunAsync<T>(IBatches<T> batches, Run<T> run, TimeSpan window, TimeProvider time, CancellationToken cancellationToken, CancellationToken abandoning)
     {
@@ -169,55 +216,43 @@ public static class ZabbixSendLoop
     /// <summary>How many times a batch is tried when its handler throws something other than an exchange failure.</summary>
     internal const int MaxDefectAttempts = 3;
 
-    /// <summary>One run's retry pipeline and reporting: what the loop does with a batch.</summary>
-    internal sealed class Run<T>
+    /// <summary>
+    /// A failure that is the destination's, not the handler's: worth retrying for as long as it lasts. A strategy an
+    /// <c>AddResilience</c> added that refuses an attempt (an open circuit) is the destination's too.
+    /// </summary>
+    internal static bool IsTransient(Exception failure)
+        => Protocol.ZabbixFrames.IsExchangeFailure(failure) || failure is ZabbixTrapperRefusedException or ZabbixServerRefusedException or System.Text.Json.JsonException or ExecutionRejectedException;
+
+    // A failure the loop keeps a batch for: the destination's, or a cancellation the handler raised itself (a client's own
+    // timeout), never the loop's own stop.
+    private static bool IsKept(Exception failure, CancellationToken stopping)
+        => IsTransient(failure) || (failure is OperationCanceledException && !stopping.IsCancellationRequested);
+
+    /// <summary>One run's deliveries through its pipeline, and their reporting: what the loop does with a batch.</summary>
+    internal sealed class Run<T> : IZabbixRetryObserver
     {
         private readonly Func<IReadOnlyList<T>, CancellationToken, ValueTask<ZabbixSendOutcome>> _deliver;
+        private readonly ResiliencePipeline _pipeline;
+        private readonly string? _operationKey;
         private readonly TimeProvider _time;
         private readonly ILogger _logger;
         private readonly IProgress<ZabbixSendProgress>? _progress;
-        private readonly ResiliencePipeline<ZabbixSendOutcome> _retry;
 
-        // DeliverAsync runs one batch at a time (RunAsync never starts the next before this one has a final answer), so a
-        // plain field — not a boxed int in the ResilienceContext's Properties bag, set and read once per batch either way
-        // — carries the count between DeliverAsync and OnRetryAsync without allocating.
+        // DeliverAsync runs one batch at a time (RunAsync never starts the next before this one has a final answer), so
+        // plain fields carry the batch's count and its attempts between DeliverAsync and OnRetry: the pipeline the
+        // container shares calls this run's OnRetry through the execution's context.
         private int _batchSize;
+        private int _attempts;
         private bool _heldLogged;
 
-        [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage(
-            "AOT",
-            "IL3050:RequiresDynamicCode",
-            Justification = "AddRetry keeps every member of its result type for its options' validation, which for an enum takes in the base class's Enum.GetValues(Type). Nothing calls it: the pipeline only compares the result's values.")]
-        public Run(Func<IReadOnlyList<T>, CancellationToken, ValueTask<ZabbixSendOutcome>> deliver, ZabbixSendOptions options, TimeProvider time, ILogger logger, IProgress<ZabbixSendProgress>? progress)
+        public Run(Func<IReadOnlyList<T>, CancellationToken, ValueTask<ZabbixSendOutcome>> deliver, ResiliencePipeline pipeline, string? operationKey, TimeProvider time, ILogger logger, IProgress<ZabbixSendProgress>? progress)
         {
             _deliver = deliver;
+            _pipeline = pipeline;
+            _operationKey = operationKey;
             _time = time;
             _logger = logger;
             _progress = progress;
-            _retry = new ResiliencePipelineBuilder<ZabbixSendOutcome> { TimeProvider = time }
-                .AddRetry(new RetryStrategyOptions<ZabbixSendOutcome>
-                {
-                    // Retry and Held keep the batch; so does a failure of the exchange or a server's refusal, for as long
-                    // as it lasts, as upstream's sender retries. Any other throw is the handler's own defect (a value it
-                    // cannot serialise, a bug): retrying it forever would send nothing else, so it is retried a few times
-                    // and the batch is then rejected (DeliverAsync). Only the delivery token's own cancellation ends the
-                    // attempts; a cancellation the handler raised itself (an HttpClient timeout) is a failed exchange.
-                    ShouldHandle = static arguments => ValueTask.FromResult(arguments.Outcome.Exception switch
-                    {
-                        null => arguments.Outcome.Result is ZabbixSendOutcome.Retried or ZabbixSendOutcome.Held,
-                        OperationCanceledException when arguments.Context.CancellationToken.IsCancellationRequested => false,
-                        OperationCanceledException => true,
-                        { } failure when IsTransient(failure) => true,
-                        _ => arguments.AttemptNumber + 1 < MaxDefectAttempts,
-                    }),
-                    MaxRetryAttempts = int.MaxValue,
-                    Delay = options.RetryDelay,
-                    MaxDelay = options.MaxRetryDelay,
-                    BackoffType = DelayBackoffType.Exponential,
-                    UseJitter = true,
-                    OnRetry = OnRetryAsync,
-                })
-                .Build();
         }
 
         // A delivery answers with one of the four verdicts; Returned and Abandoned are what a stopping loop reports, never a
@@ -227,47 +262,52 @@ public static class ZabbixSendLoop
                 ? outcome
                 : throw new InvalidOperationException($"A delivery answers Delivered, Rejected, Retried or Held; {outcome} is what a stopping send loop reports.");
 
-        /// <summary>A failure that is the destination's, not the handler's: worth retrying for as long as it lasts.</summary>
-        internal static bool IsTransient(Exception failure)
-            => Protocol.ZabbixFrames.IsExchangeFailure(failure) || failure is ZabbixTrapperRefusedException or ZabbixServerRefusedException or System.Text.Json.JsonException;
-
         /// <returns>The batch's size, once it has a final answer.</returns>
         /// <exception cref="OperationCanceledException">The delivery token was cancelled: the batch has no answer.</exception>
         public async Task<int> DeliverAsync(List<T> batch, CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();                        // the window closed: no new attempt
-            ResilienceContext context = ResilienceContextPool.Shared.Get(cancellationToken);
             _batchSize = batch.Count;
+            _attempts = 1;
             _heldLogged = false;
+            ZabbixSendOutcome outcome;
             try
             {
-                ZabbixSendOutcome outcome;
-                try
-                {
-                    outcome = await _retry.ExecuteAsync(
-                        static async (context, state) => Verdict(await state.Deliver(state.Batch, context.CancellationToken).ConfigureAwait(false)),
-                        context, (Deliver: _deliver, Batch: (IReadOnlyList<T>)batch)).ConfigureAwait(false);
-                }
-                catch (Exception defect) when (!(defect is OperationCanceledException && cancellationToken.IsCancellationRequested) && !IsTransient(defect))
-                {
-                    AgentLog.DeliveryDefect(_logger, batch.Count, MaxDefectAttempts, defect);
-                    outcome = ZabbixSendOutcome.Rejected;
-                }
-                if (outcome == ZabbixSendOutcome.Rejected)
-                {
-                    AgentLog.DeliveryRejected(_logger, batch.Count);
-                    Report(ZabbixSendOutcome.Rejected, batch.Count);
-                }
-                else
-                {
-                    Report(ZabbixSendOutcome.Delivered, batch.Count);
-                }
+                outcome = await ZabbixPipelineExecution.ExecuteAsync(_pipeline, _operationKey,
+                    async token => Verdict(await _deliver(batch, token).ConfigureAwait(false)), cancellationToken, observer: this).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                throw;                                                                // the window closed: the batch has no answer
+            }
+            catch (Exception failure) when (IsKept(failure, cancellationToken))
+            {
+                // The pipeline stopped retrying a failure it would keep the batch for: a caller's ShouldHandle or
+                // MaxRetryAttempts said so. Nothing keeps the batch from then on, so it is dropped, and said so.
+                AgentLog.DeliveryGivenUp(_logger, batch.Count, _attempts, failure);
+                Report(ZabbixSendOutcome.Rejected, batch.Count);
                 return batch.Count;
             }
-            finally
+            catch (Exception defect) when (!(defect is OperationCanceledException && cancellationToken.IsCancellationRequested))
             {
-                ResilienceContextPool.Shared.Return(context);
+                AgentLog.DeliveryDefect(_logger, batch.Count, _attempts, defect);
+                outcome = ZabbixSendOutcome.Rejected;
             }
+            switch (outcome)
+            {
+                case ZabbixSendOutcome.Rejected:
+                    AgentLog.DeliveryRejected(_logger, batch.Count);
+                    Report(ZabbixSendOutcome.Rejected, batch.Count);
+                    break;
+                case ZabbixSendOutcome.Retried or ZabbixSendOutcome.Held:
+                    AgentLog.DeliveryGivenUp(_logger, batch.Count, _attempts, null);
+                    Report(ZabbixSendOutcome.Rejected, batch.Count);
+                    break;
+                default:
+                    Report(ZabbixSendOutcome.Delivered, batch.Count);
+                    break;
+            }
+            return batch.Count;
         }
 
         /// <summary>The window closed on <paramref name="count"/> values a store took back: they stay in it, undelivered.</summary>
@@ -303,15 +343,17 @@ public static class ZabbixSendLoop
             Report(ZabbixSendOutcome.Abandoned, count);
         }
 
-        private ValueTask OnRetryAsync(OnRetryArguments<ZabbixSendOutcome> arguments)
+        /// <inheritdoc/>
+        public void OnRetry(in OnRetryArguments<object> arguments)
         {
             int count = _batchSize;
+            _attempts = arguments.AttemptNumber + 2;
             if (arguments.Outcome.Exception is { } failure)
             {
                 AgentLog.DeliveryFaulted(_logger, count, arguments.AttemptNumber + 1, failure);
                 Report(ZabbixSendOutcome.Retried, count);
             }
-            else if (arguments.Outcome.Result == ZabbixSendOutcome.Held)
+            else if (arguments.Outcome.Result is ZabbixSendOutcome.Held)
             {
                 if (!_heldLogged)
                 {
@@ -325,7 +367,6 @@ public static class ZabbixSendLoop
                 AgentLog.DeliveryRetrying(_logger, count, arguments.AttemptNumber + 1, arguments.RetryDelay.TotalSeconds);
                 Report(ZabbixSendOutcome.Retried, count);
             }
-            return default;
         }
 
         private void Report(ZabbixSendOutcome outcome, int count) => _progress?.Report(new ZabbixSendProgress(outcome, count, _time.GetUtcNow()));

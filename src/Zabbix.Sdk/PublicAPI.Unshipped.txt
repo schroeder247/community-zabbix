@@ -69,6 +69,7 @@ Community.Zabbix.ZabbixClientBuilder.UseTimeProvider(System.TimeProvider! time) 
 Community.Zabbix.ZabbixClientBuilder.ZabbixClientBuilder() -> void
 Community.Zabbix.ZabbixClientBuilderExtensions
 Community.Zabbix.ZabbixClientBuilderExtensions.extension<TBuilder>(TBuilder)
+Community.Zabbix.ZabbixClientBuilderExtensions.extension<TBuilder>(TBuilder).AddResilience(System.Action<Polly.ResiliencePipelineBuilder<System.Net.Http.HttpResponseMessage!>!, Microsoft.Extensions.Http.Resilience.ResilienceHandlerContext!>! configure) -> TBuilder
 Community.Zabbix.ZabbixClientBuilderExtensions.extension<TBuilder>(TBuilder).AllowUnencryptedCredentials() -> TBuilder
 Community.Zabbix.ZabbixClientBuilderExtensions.extension<TBuilder>(TBuilder).Bind(Microsoft.Extensions.Configuration.IConfiguration! section) -> TBuilder
 Community.Zabbix.ZabbixClientBuilderExtensions.extension<TBuilder>(TBuilder).Configure(System.Action<Community.Zabbix.ZabbixClientOptions!>! configure) -> TBuilder
@@ -361,6 +362,7 @@ override Community.Zabbix.ZabbixWatchPlan.Equals(object? obj) -> bool
 override Community.Zabbix.ZabbixWatchPlan.GetHashCode() -> int
 override Community.Zabbix.ZabbixWatchPlan.ToString() -> string!
 static Community.Zabbix.ZabbixClient.CreateBuilder() -> Community.Zabbix.ZabbixClientBuilder!
+static Community.Zabbix.ZabbixClientBuilderExtensions.AddResilience<TBuilder>(this TBuilder builder, System.Action<Polly.ResiliencePipelineBuilder<System.Net.Http.HttpResponseMessage!>!, Microsoft.Extensions.Http.Resilience.ResilienceHandlerContext!>! configure) -> TBuilder
 static Community.Zabbix.ZabbixClientBuilderExtensions.AllowUnencryptedCredentials<TBuilder>(this TBuilder builder) -> TBuilder
 static Community.Zabbix.ZabbixClientBuilderExtensions.Bind<TBuilder>(this TBuilder builder, Microsoft.Extensions.Configuration.IConfiguration! section) -> TBuilder
 static Community.Zabbix.ZabbixClientBuilderExtensions.Configure<TBuilder>(this TBuilder builder, System.Action<Community.Zabbix.ZabbixClientOptions!>! configure) -> TBuilder

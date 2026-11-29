@@ -46,8 +46,16 @@ public sealed class ZabbixWireClientOptions : IValidatableObject
     /// <summary>How long a read from an agent may take, which the request carries: whole seconds, 1 to 600; 3 seconds, Zabbix's default.</summary>
     public TimeSpan CheckTimeout { get; set; } = TimeSpan.FromSeconds(3);
 
+    /// <summary>
+    /// How the client retries a call that failed: its <see cref="ZabbixResilienceOptions.Request"/>, three retries within 30
+    /// seconds, for the server's requests and for every agent it reads from. A request no node received goes again, and so
+    /// does a read; a write the server may have received, such as <c>sender data</c>, never does.
+    /// </summary>
+    [ValidateObjectMembers(typeof(ZabbixResilienceOptionsValidator))]
+    public ZabbixResilienceOptions Resilience { get; set; } = new();
+
     /// <summary>A copy that changes to these options don't reach: what a client keeps.</summary>
-    /// <returns>The copy, with a copy of <see cref="Connection"/>.</returns>
+    /// <returns>The copy, with a copy of <see cref="Connection"/> and of <see cref="Resilience"/>.</returns>
     internal ZabbixWireClientOptions Clone() => new()
     {
         Server = Server,
@@ -56,6 +64,7 @@ public sealed class ZabbixWireClientOptions : IValidatableObject
         BatchSize = BatchSize,
         MaxBatchBytes = MaxBatchBytes,
         CheckTimeout = CheckTimeout,
+        Resilience = Resilience?.Clone() ?? new(),
     };
 
     /// <inheritdoc/>

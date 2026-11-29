@@ -91,6 +91,13 @@ internal static partial class AgentLog
     [LoggerMessage(EventId = 3107, Level = LogLevel.Warning, Message = "A source's reader faulted when it was released after the stop")]
     public static partial void SourceReleaseFaulted(ILogger logger, Exception exception);
 
+    /// <summary>
+    /// The Upload pipeline stopped retrying a batch it would have kept, because a <c>ShouldHandle</c> or a
+    /// <c>MaxRetryAttempts</c> set in its options said so: nothing keeps the batch from then on, so it is dropped.
+    /// </summary>
+    [LoggerMessage(EventId = 3108, Level = LogLevel.Warning, Message = "Delivery of {Count} value(s) not acknowledged after {Attempts} attempt(s), and the retry stopped there; dropping the batch")]
+    public static partial void DeliveryGivenUp(ILogger logger, int count, int attempts, Exception? exception);
+
     // ----- 32xx: the active agent ---------------------------------------------------------------------------------------
 
     /// <summary>The server handed the agent its item list.</summary>

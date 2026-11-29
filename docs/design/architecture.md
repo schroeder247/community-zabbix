@@ -80,7 +80,8 @@ guidelines](https://azure.github.io/azure-sdk/dotnet_introduction.html), `dotnet
 `dotnet-client-constructor-no-default-params`). The generated `ZabbixApi` and its clients are too: `ZabbixApi` has a
 protected constructor and a virtual client per object, and every generated client a protected constructor beside the
 public one. The builder that `AddZabbixClient` returns
-carries the verbs a container user needs: `WithCredential`, `ConfigureHttpClientBuilder` and `ConfigureResilience`. The wire's
+carries the verbs a container user needs: `WithCredential`, `ConfigureHttpClientBuilder`, `ConfigureResilience` and
+`AddResilience`, and every builder of a component that connects to a server over the wire has the last two as well. The wire's
 real transport is public too: `ZabbixWireLink` connects to a node list and hands out the `ZabbixExchangeCallback` every wire
 façade takes, so a caller can decorate it, as an `HttpClient` takes a `DelegatingHandler` over a `SocketsHttpHandler`.
 
@@ -222,8 +223,10 @@ per-item delays are its due queue over `ZabbixItemDelay`.
   A transport failure retains the batch and the store's policy decides what survives an outage.
   The HA node list is walked **as upstream walks it** (`commshigh.c`), not by a retry policy: the next node is tried
   only when a connect or TLS handshake fails, the node that answered stays first, and nothing is re-sent after the
-  write. A generic retry cannot tell the connect phase from the reply phase and would re-send written frames. Delay
-  and backoff belong to the send loop's retry. Proxy-group redirects are followed by the exchange.
+  write. A generic retry cannot tell the connect phase from the reply phase and would re-send written frames, so the
+  retry wraps the whole walk: each connection retries on a Polly pipeline of its role (`Request`, `Config`, `Upload`),
+  whose gate re-sends a committed request only when it's a read or the server drops the repeat
+  ([ADR 0014](../adr/0014-connection-resilience.md)). Proxy-group redirects are followed by the exchange.
 
 The public seams on this plane are the plainest shapes: a producer is `IAsyncEnumerable<ZabbixValue>`
 or a `ChannelWriter<ZabbixValue>` it is handed; a destination is a delegate returning a delivery
@@ -320,7 +323,7 @@ Zabbix speaks three protocols, and each is a package with its own dependency wei
 ([ADR 0006](../adr/0006-protocol-split.md)): the **JSON-RPC API** is `Zabbix.Sdk` (the server, the clients, the tree;
 Microsoft.Extensions and the HTTP resilience pipeline, no TCP, no BouncyCastle) over `Zabbix.Api` (the generated
 vocabulary); the **framed TCP wire** is `Zabbix.Wire` (frames, TLS and PSK, `ZabbixWireClient`;
-the contracts, BouncyCastle and the telemetry abstractions, nothing of the API); **listening and hosting** is `Zabbix.Agent` (the agents, the send
+the contracts, BouncyCastle, the telemetry abstractions and Polly, nothing of the API); **listening and hosting** is `Zabbix.Agent` (the agents, the send
 loop and the store) and `Zabbix.Proxy` (the listeners, the trapper, the proxies), with the durable store
 `Zabbix.Agent.Storage.EntityFrameworkCore` beside them. `Zabbix.Abstractions` is the seam all of them share: the
 sample, the key, the clock, the options, the credential, the API transport, the errors, the telemetry names, and the

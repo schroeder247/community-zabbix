@@ -51,7 +51,8 @@ A send can succeed and still report failed values. Check `Failed` on the respons
 | `Failed` above 0 on 8.0, from another machine | An item created through the API accepts only localhost by default. | Set the item's `TrapperHosts`. |
 | `ZabbixTrapperRefusedException` with `IsPaused` | The server paused data collection, and took nothing. | Keep the values and send them later. A send loop does this for you. |
 | `ZabbixTrapperRefusedException` otherwise | The reply wasn't a counted success. | Read `Response` and `Info`. |
-| `SocketException` | No node could be reached. | Check the address, port 10051, and any firewall. |
+| `SocketException` | No node could be reached, on any try. | Check the address, port 10051, and any firewall. |
+| A send takes up to 30 seconds to fail | The client tried again, up to three times, a request no node received. | To fail sooner, lower `Resilience.Request.TotalTimeout` or `MaxRetryAttempts` with `ConfigureResilience`. See [Retry a call](guides/wire-client.md#retry-a-call). |
 | `IOException` | The connection was lost after the request was written, which a standby HA node does, or a redirect couldn't be followed. | Name all the HA nodes, joined with `;`. See [HA nodes and redirects](guides/wire-client.md#ha-nodes-and-redirects). |
 | `ZabbixSenderIncompleteException` or `ZabbixSenderCanceledException` | Some frames were taken and others weren't. | Send `Unconfirmed` again. Nothing the server confirmed goes twice. |
 | `InvalidDataException` | The reply wasn't a frame or JSON, or was larger than `MaxPayloadBytes`. | Check that the port is the trapper's, and raise `MaxPayloadBytes` if the reply really is that large. |

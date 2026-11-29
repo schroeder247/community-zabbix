@@ -6,6 +6,7 @@ using Community.Zabbix.Hosting;
 using Community.Zabbix.Protocol;
 using Community.Zabbix.Storage;
 using Microsoft.Extensions.Logging;
+using Polly;
 
 namespace Community.Zabbix;
 
@@ -19,6 +20,12 @@ namespace Community.Zabbix;
 /// <see cref="CreateBuilder"/> builds one, and <c>AddZabbixPushAgent</c> registers one in an application's host, with the
 /// same verbs (<see cref="ZabbixPushAgentBuilderExtensions"/>). An agent constructed directly takes its options and has no
 /// sources: its options are read when it starts.
+/// </para>
+/// <para>
+/// Each destination's batches go through the agent's resilience pipeline, its <see cref="ZabbixPushAgentOptions.Resilience"/>'s
+/// <see cref="ZabbixResilienceOptions.Upload"/>, one instance for each destination: a batch is offered until the server takes
+/// it, from 0.5 to 30 seconds with exponential backoff and jitter. A batch whose reply was lost goes again, so the server may
+/// store its values twice: the store promises at-least-once delivery.
 /// </para>
 /// <para>
 /// A stop stops the producing sources (a poll), lets the pump finish, within <see cref="ZabbixSendOptions.DrainTimeout"/>,
@@ -49,6 +56,8 @@ public class ZabbixPushAgent : ZabbixComponent
     private readonly ZabbixAgentTelemetry _telemetry;
     private readonly ZabbixWireTelemetry? _wire;
     private readonly bool _ownsTelemetry;
+    private readonly ZabbixPipelines? _containerPipelines;
+    private ZabbixPipelines? _pipelines;                                // the agent's own, when no container gave them
     private readonly CancellationTokenSource _stoppingSources = new();
     private readonly CancellationTokenSource _stoppingDrain = new();
     private readonly CancellationTokenSource _abandoningDrain = new();     // closes the drain window at once: disposal, or a host that gave up
@@ -86,9 +95,9 @@ public class ZabbixPushAgent : ZabbixComponent
     {
     }
 
-    // A registration's: its name, the container its sources and store resolve from, and the container's telemetry.
+    // A registration's: its name, the container its sources and store resolve from, and the container's telemetry and pipelines.
     internal ZabbixPushAgent(string? name, ZabbixPushAgentOptions options, IServiceProvider provider, ILoggerFactory? loggers, TimeProvider? time,
-        IMeterFactory? meters = null, ZabbixAgentTelemetry? telemetry = null, ZabbixWireTelemetry? wire = null)
+        IMeterFactory? meters = null, ZabbixAgentTelemetry? telemetry = null, ZabbixWireTelemetry? wire = null, ZabbixPipelines? pipelines = null)
         : base(name, loggers, time)
     {
         ArgumentNullException.ThrowIfNull(options);
@@ -101,6 +110,7 @@ public class ZabbixPushAgent : ZabbixComponent
         _ownsTelemetry = telemetry is null;
         _telemetry = telemetry ?? new ZabbixAgentTelemetry(meters, Time);
         _wire = wire;
+        _containerPipelines = pipelines;
         Status = new ZabbixComponentStatus(Name, _telemetry);
         _statuses = [Status];
     }
@@ -144,8 +154,8 @@ public class ZabbixPushAgent : ZabbixComponent
     /// <summary>Each destination's sender, which owns its connection; empty before start and after disposal.</summary>
     internal IReadOnlyList<ZabbixSender> Senders => [.. Volatile.Read(ref _destinations).Select(destination => destination.Sender)];
 
-    /// <summary>One <c>ServerActive</c> destination: a store every value is written to, a sender over its HA nodes, and its accounting.</summary>
-    private sealed record Destination(ZabbixStore<ZabbixValue> Store, ZabbixSender Sender, ZabbixComponentStatus Status);
+    /// <summary>One <c>ServerActive</c> destination: a store every value is written to, a sender over its HA nodes, its accounting, and its Upload pipeline.</summary>
+    private sealed record Destination(ZabbixStore<ZabbixValue> Store, ZabbixSender Sender, ZabbixComponentStatus Status, ResiliencePipeline Upload);
 
     /// <summary>One destination's store: the one <c>UseStore</c> chose, else in memory; the agent's policy and the agent's logging, clock and meters either way.</summary>
     private ZabbixStore<ZabbixValue> StoreFor(ZabbixPushAgentOptions agent, string name)
@@ -159,6 +169,7 @@ public class ZabbixPushAgent : ZabbixComponent
     private protected override Task OnStartingAsync(CancellationToken cancellationToken)
     {
         ZabbixServerActive serverActive = ZabbixServerActiveValidation.Parse(Options.ServerActive);
+        ZabbixPipelines pipelines = Pipelines();
         var destinations = new Destination[serverActive.Count];
         for (int i = 0; i < destinations.Length; i++)
         {
@@ -178,7 +189,7 @@ public class ZabbixPushAgent : ZabbixComponent
             }
             var status = new ZabbixComponentStatus(name, _telemetry);
             status.Attach(store);
-            destinations[i] = new Destination(store, sender, status);
+            destinations[i] = new Destination(store, sender, status, pipelines.Get(ZabbixConnectionRole.Upload, destinations.Length == 1 ? null : string.Join(';', nodes)));
         }
         Volatile.Write(ref _destinations, destinations);
         Status = destinations[0].Status;
@@ -198,7 +209,8 @@ public class ZabbixPushAgent : ZabbixComponent
         {
             destination.Status.Started(Time.GetUtcNow());
             return ZabbixAgentLoop.PassAsync(destination.Status.Name, "send", destination.Status, _logger,
-                async stopping => await ZabbixSendLoop.RunAsync(destination.Store, destination.Sender.DeliverAsync, new ZabbixSendLoopContext { Send = send, Time = Time, Logger = Loggers.CreateLogger<ZabbixWireClient>(), Progress = destination.Status }, stopping, _abandoningDrain.Token).ConfigureAwait(false),
+                async stopping => await ZabbixSendLoop.RunAsync(destination.Store, destination.Sender.DeliverAsync, new ZabbixSendLoopContext { Send = send, Time = Time, Logger = Loggers.CreateLogger<ZabbixWireClient>(), Progress = destination.Status },
+                    destination.Upload, SenderData, stopping, _abandoningDrain.Token).ConfigureAwait(false),
                 _stoppingDrain.Token);
         }));
         _abandoning = new CancellationTokenSource(Timeout.InfiniteTimeSpan, Time);
@@ -251,6 +263,7 @@ public class ZabbixPushAgent : ZabbixComponent
             await destination.Store.DisposeAsync().ConfigureAwait(false);
             destination.Sender.Dispose();
         }
+        await ReleasePipelinesAsync().ConfigureAwait(false);
     }
 
     // The synchronous form, for a container disposed synchronously: the loops are cancelled and the stores' disposal is
@@ -277,6 +290,7 @@ public class ZabbixPushAgent : ZabbixComponent
             await destination.Store.DisposeAsync().ConfigureAwait(false);
             destination.Sender.Dispose();
         }
+        await ReleasePipelinesAsync().ConfigureAwait(false);
         _abandoning?.Dispose();
         _stoppingSources.Dispose();
         _stoppingDrain.Dispose();
@@ -301,6 +315,7 @@ public class ZabbixPushAgent : ZabbixComponent
                 destination.Sender.Dispose();
             }
             _pump?.Dispose();
+            _pipelines?.Dispose();
             _abandoning?.Dispose();
             _stoppingSources.Dispose();
             _stoppingDrain.Dispose();
@@ -308,6 +323,20 @@ public class ZabbixPushAgent : ZabbixComponent
             if (_ownsTelemetry) _telemetry.Dispose();
         }
         base.Dispose(disposing);
+    }
+
+    // The request each batch is: the operation key of the Upload pipeline it runs through.
+    private const string SenderData = "sender data";
+
+    // The container's pipelines, or, for an agent constructed without one, the agent's own, built from its options at start.
+    private ZabbixPipelines Pipelines()
+        => _containerPipelines ?? (_pipelines ??= ZabbixPipelines.Create(typeof(ZabbixPushAgent), Name, Options.Resilience, Loggers, Time,
+            new ZabbixPipelineRole(ZabbixConnectionRole.Upload, ZabbixSendLoop.Gate)));
+
+    // The agent's own pipelines go once the drains that used them have ended; the container's stay the container's.
+    private async ValueTask ReleasePipelinesAsync()
+    {
+        if (_pipelines is not null) await _pipelines.DisposeAsync().ConfigureAwait(false);
     }
 
 

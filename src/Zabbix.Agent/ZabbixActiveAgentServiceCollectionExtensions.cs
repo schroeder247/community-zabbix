@@ -62,6 +62,10 @@ public static class ZabbixActiveAgentServiceCollectionExtensions
         services.AddOptions<ZabbixActiveAgentOptions>(name).Configure(options => options.HostName = name).ValidateOnStart();
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IValidateOptions<ZabbixActiveAgentOptions>, ZabbixActiveAgentOptionsValidator>());
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IValidateOptions<ZabbixActiveAgentOptions>, ZabbixActiveAgentServersValidator>());
+        // The agent's Config and Upload, registered under its name with AddResiliencePipeline: each destination's instances
+        // read the agent's options' Resilience, and reload with them.
+        ZabbixPipelines.Register<ZabbixActiveAgentOptions>(services, typeof(ZabbixActiveAgent), name, static options => options.Resilience,
+            new ZabbixPipelineRole(ZabbixConnectionRole.Config, ZabbixRetryGates.Config), new ZabbixPipelineRole(ZabbixConnectionRole.Upload, ZabbixSendLoop.Gate));
         ZabbixComponentRegistration.AddShared<ZabbixActiveAgent>(services, name, static (provider, key) => Create(provider, NameOf(key)));
         services.AddSingleton<IHostedService>(provider => new ZabbixHostedComponent(provider.GetRequiredKeyedService<ZabbixActiveAgent>(name)));
         services.AddKeyedTransient<IReadOnlyList<ZabbixComponentStatus>>(name, static (provider, key) => provider.GetRequiredKeyedService<ZabbixActiveAgent>(key).Statuses);
@@ -73,7 +77,8 @@ public static class ZabbixActiveAgentServiceCollectionExtensions
     private static ZabbixActiveAgent Create(IServiceProvider provider, string name)
     {
         var agent = new ZabbixActiveAgent(name, provider.GetRequiredService<IOptionsMonitor<ZabbixActiveAgentOptions>>().Get(name), provider.GetRequiredService<ILoggerFactory>(), provider.GetRequiredService<TimeProvider>(),
-            provider.GetService<System.Diagnostics.Metrics.IMeterFactory>(), provider.GetRequiredService<ZabbixAgentTelemetry>(), provider.GetRequiredService<ZabbixWireTelemetry>(), provider.GetRequiredService<ZabbixItemCollector>());
+            provider.GetService<System.Diagnostics.Metrics.IMeterFactory>(), provider.GetRequiredService<ZabbixAgentTelemetry>(), provider.GetRequiredService<ZabbixWireTelemetry>(), provider.GetRequiredService<ZabbixItemCollector>(),
+            ZabbixPipelines.FromContainer(provider, typeof(ZabbixActiveAgent), name));
         var key = new ZabbixItemsKey(name);
         try
         {

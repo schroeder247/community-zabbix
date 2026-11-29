@@ -277,7 +277,7 @@ public sealed class ZabbixWireClientTests
         byte[] redirect = Encoding.UTF8.GetBytes($$"""{"redirect":{"revision":1,"address":"{{target.Node}}"},"response":"failed"}""");
         await using var moved = new FramesTests.Peer((stream, _, stopping) => ZabbixHeader.WriteAsync(stream, redirect, stopping));
         using var sending = new ZabbixWireClient(moved.Node.ToString());
-        using var asking = new ZabbixWireClient(moved.Node.ToString());
+        using var asking = new ZabbixWireClient(new ZabbixWireClientOptions { Server = moved.Node.ToString() }.RetryingAtOnce());
 
         ZabbixSenderResponse sent = await sending.SendAsync([Value], TestContext.Current.CancellationToken);
         Exception? refused = await Record.ExceptionAsync(() => asking.PingAsync(TestContext.Current.CancellationToken));
@@ -362,8 +362,11 @@ public sealed class ZabbixWireClientTests
         await wire.PingAsync(TestContext.Current.CancellationToken);
         await wire.GetAgentItemAsync("web-01", "agent.ping", TestContext.Current.CancellationToken);
 
+        // The client's resilience pipeline logs under Polly's own category, as every Polly pipeline does, and at Debug.
+        IReadOnlyList<FakeLogRecord> polly = [.. logs.GetSnapshot().Where(record => record.Category == "Polly")];
         Assert.NotEmpty(logs.GetSnapshot());
-        Assert.All(logs.GetSnapshot(), record => Assert.Equal(typeof(ZabbixWireClient).FullName, record.Category));
+        Assert.All(logs.GetSnapshot().Except(polly), record => Assert.Equal(typeof(ZabbixWireClient).FullName, record.Category));
+        Assert.All(polly, record => Assert.Equal(LogLevel.Debug, record.Level));
     }
 
     // ----- standing in for it ---------------------------------------------------------------------------------------
@@ -409,7 +412,7 @@ public sealed class ZabbixWireClientTests
     [Fact]
     public async Task A_connection_refused_is_the_failure_it_always_was()
     {
-        using var wire = new ZabbixWireClient($"127.0.0.1:{FramesTests.ClosedPort()}");
+        using var wire = new ZabbixWireClient(new ZabbixWireClientOptions { Server = $"127.0.0.1:{FramesTests.ClosedPort()}" }.RetryingAtOnce());
 
         await Assert.ThrowsAsync<SocketException>(() => wire.SendAsync([Value], TestContext.Current.CancellationToken));
     }

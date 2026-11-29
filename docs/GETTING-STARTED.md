@@ -148,8 +148,8 @@ catch (ZabbixApiException duplicate)
 }
 ```
 
-The SDK retries reads on a transient failure, and never retries a write. See [Troubleshooting](TROUBLESHOOTING.md) for the other
-failures.
+The SDK retries reads on a transient failure, and retries a write only when it never left, because the connection failed before
+it was sent. See [Troubleshooting](TROUBLESHOOTING.md) for the other failures.
 
 ## Clean up
 

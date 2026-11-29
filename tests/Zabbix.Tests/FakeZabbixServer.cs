@@ -136,8 +136,19 @@ internal sealed class FakeZabbixServer : IAsyncDisposable
         return ValueTask.FromResult<ReadOnlyMemory<byte>>(reply.Length == 0 ? ReadOnlyMemory<byte>.Empty : Encoding.UTF8.GetBytes(reply));
     }
 
+    /// <summary>How many <c>proxy config</c> requests to refuse as a server that doesn't know the proxy refuses them.</summary>
+    public int RefuseConfigs { get; set; }
+
     private string Config(JsonElement frame)
     {
+        lock (_gate)
+        {
+            if (RefuseConfigs > 0)
+            {
+                RefuseConfigs--;
+                return """{"response":"failed","info":"proxy \"proxy-01\" not found"}""";
+            }
+        }
         if (!ZabbixComponentVersion.TryParse(Version, System.Globalization.CultureInfo.InvariantCulture, out ZabbixComponentVersion server)) throw new InvalidOperationException($"not a version: {Version}");
         if (!ZabbixComponentVersion.TryParse(frame.GetProperty("version").GetString(), System.Globalization.CultureInfo.InvariantCulture, out ZabbixComponentVersion proxy) || !ZabbixProxyProtocol.ServesConfig(server, proxy))
             return $$"""{"response":"failed","info":"proxy and server major versions do not match","version":"{{Version}}"}""";

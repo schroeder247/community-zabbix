@@ -233,19 +233,26 @@ The send loop pays a fraction of a microsecond per value for reading one item at
 agent's rates. *Consequence:* `ZabbixStore<T>` is a `ChannelWriter<T>` and an `IAsyncEnumerable<T>`; the policy's
 `FullMode` is `BoundedChannelFullMode` itself; no project references Dataflow.
 
-### Failover walks the node list as upstream does
+### Failover walks the node list as upstream does, and a pipeline retries around the walk
 
-`ZabbixNodeLink` fails over only at connect or TLS handshake, keeps the node that answered first, and never re-sends
-after the write (`commshigh.c`). *Why:* a retry policy sees only the exception and cannot tell a connect-phase failure
-from a reply-phase one; a Polly retry re-sends frames the server has already received (measured: three sends reached
-both nodes three times). *Consequence:* delay and backoff stay in the send loop's retry.
+`ZabbixNodeLink` fails over only at connect or TLS handshake, keeps the node that answered first, moves a failed first
+node behind the others, and never re-sends after the write (`commshigh.c`). A Polly pipeline wraps that attempt and never
+runs inside the walk ([ADR 0014](../adr/0014-connection-resilience.md)). *Why:* a retry policy sees only the exception and
+cannot tell a connect-phase failure from a reply-phase one; a Polly retry around each node re-sent frames the server had
+already received (measured: three sends reached both nodes three times). So the link marks a failure that happened before
+a byte of the request was written (`ZabbixUnsent`, in the exception's `Data`), and the gate retries a committed request
+only when it's a read or the server drops the repeat (`ZabbixRequestTable`). *Consequence:* every connection to a server
+retries on one of three pipelines, `Request`, `Config` and `Upload`, registered with `AddResiliencePipeline` under a
+`ZabbixPipelineKey`; the gate is joined with a caller's `ShouldHandle` by "and", so a caller narrows it and never widens
+it; `Zabbix.Wire` takes `Polly.Core` and `Polly.Extensions`, and never `Microsoft.Extensions.Resilience`.
 
 ### Classify API errors once
 
 `ZabbixApiErrorKind` is derived from the JSON-RPC code and the `data` prefix in one place (`ZabbixApiException`), with
 `IsTransient` for the retry gate. *Why:* API mode always answers in English (`initLocales('en_us')`), so the prefix is
 exact; classifying once beats loose substring matches in each caller. *Consequence:* a read is retried on a transient
-kind; a write never is. `error.type` on the API span is the RPC status code itself, per the RPC semantic conventions.
+kind; a write only when it never left (a name resolution, connection or TLS failure, `HttpRequestError`). `error.type`
+on the API span is the RPC status code itself, per the RPC semantic conventions.
 
 ### Refusals and failures are two families
 

@@ -20,14 +20,14 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
 - **The API client** (`Community.Zabbix.Sdk`) ([ADR 0013](docs/adr/0013-builders-verbs-and-typed-values.md)).
   `new ZabbixClient("https://zabbix.example/", token)` takes an address and a token, a `NetworkCredential` or a
   `ZabbixCredential`; `ZabbixClient.CreateBuilder()` sets more (`WithEndpoint`, `WithToken`, `WithLogin`, `WithCredential`,
-  `WithTimeout`, `ConfigureResilience`, `ConfigureHttpClientBuilder`, `Configure`, `Bind`, `UseLogging`, `UseTimeProvider`,
+  `WithTimeout`, `ConfigureResilience`, `AddResilience`, `ConfigureHttpClientBuilder`, `Configure`, `Bind`, `UseLogging`, `UseTimeProvider`,
   `UseMeterFactory`) and validates it in `Build()`; and `AddZabbixClient("prod")` registers a named client and returns an
   `IZabbixClientBuilder` with the same verbs, written once for both builders, which `IZabbixClientFactory` returns. A client from the container or the
   factory is the container's: disposing it where it's used leaves it running, and the container disposes it. The
   constructors, the builder and the registration build the client through one registration, so its HTTP pipeline and
   resilience are the same whichever way it's made. One generated client per API
   object (`zabbix.Hosts`, `zabbix.Items`, …); the JSON-RPC transport over `IHttpClientFactory` and the standard resilience
-  handler (a read is retried on a transient failure, a write never is); API tokens or a session login that renews itself,
+  handler (a read is retried on a transient failure, a write only when it never left); API tokens or a session login that renews itself,
   which `LogOffAsync` ends (`user.logout`, as `Users.LogOffAsync`; `user.login` is `Users.LogOnAsync`, which answers a
   `ZabbixAuthenticatedUser`); every call the API answers with a record built by hand answers a record too
   (`Scripts.ExecuteAsync` a `ZabbixScriptExecuteResult` with a webhook's log, `Slas.GetSliAsync` a `ZabbixSliReport`,
@@ -200,6 +200,26 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   `Community.Zabbix.Abstractions`, is the API's `tls_connect` and the wire's `ZabbixTlsOptions.Mode`; `Psk` is the one spelling
   of a pre-shared key (`WithPsk`, `AllowPsk`, `ZabbixTlsConnectMode.Psk`, `ZabbixTlsAcceptModes.Psk`, and a listener's
   `AllowedPsks`).
+- **Connection policies on Polly** ([ADR 0014](docs/adr/0014-connection-resilience.md)). Every connection the wire client,
+  the push and active agents and the active proxy make to a server retries on a Polly pipeline of its role, registered with
+  `AddResiliencePipeline` under a `ZabbixPipelineKey` (the component, its name, the role and the destination): `Request`
+  for the wire client's calls (three retries from 2 seconds, within 30 seconds), `Config` for `active checks` and
+  `proxy config` (until the server answers, from 2 to 60 seconds, as Zabbix's agent backs off, instead of at the next
+  tick), and `Upload` for `sender data`, `agent data` and `proxy data` (until delivered, from 0.5 to 30 seconds). The HA
+  node walk stays inside each attempt. A request no node received is retried, and a committed one only when it's a read or
+  the server drops the repeat, so a `sender data` frame, an `alert.send` or an `item.test` the server may have received is
+  never sent twice. `ConfigureResilience` tunes the pipelines through `ZabbixResilienceOptions` (a `ZabbixPipelineOptions`
+  for each role: Polly's `RetryStrategyOptions` and a `TotalTimeout`), the component's `Resilience`, which `Bind` reads and
+  which reloads while the component runs; `AddResilience` adds a strategy inside the retry; both are on every builder that is an
+  `IZabbixResilienceBuilder`, and a caller's `ShouldHandle` narrows the gate and never widens it. `Build()` builds each
+  pipeline once. `ZabbixSendOptions` carries no retry settings: a send loop retries on `Resilience.Upload`, which
+  `ZabbixSendLoopContext.Resilience` carries, and drops a batch its retries run out on (event 3108). An active proxy's pull
+  has 600 seconds once connected. The API client's gate is the same join: a `Retry.ShouldHandle` given to its
+  `ConfigureResilience` narrows the read-only gate instead of replacing it, a write that never left (a name resolution,
+  connection or TLS failure) is retried, and its `AddResilience` adds a strategy inside the standard handler. Polly logs
+  these pipelines' retries at `Debug`, under `{component}.{role}` names, and counts them on its meter, `Polly`.
+  `Community.Zabbix.Wire` takes `Polly.Core` and `Polly.Extensions`, and `Community.Zabbix.Agent` no longer takes
+  `Microsoft.Extensions.Resilience`.
 - **Every entry point without a container** ([ADR 0007](docs/adr/0007-container-free-runners.md),
   [ADR 0010](docs/adr/0010-agent-proxy-client-classes.md)).
   `new ZabbixClient("https://zabbix.example/", token)` takes the frontend's address
@@ -359,6 +379,8 @@ The main ones; [docs/KNOWN-LIMITATIONS.md](docs/KNOWN-LIMITATIONS.md) lists them
 - The 8.0 emulation of the removed mass-update methods is not atomic (reads, then one batched write).
 - The passive proxy answers every `active checks` request in full; agent sessions are in memory and do not survive a
   restart.
+- A wire call that fails is retried for up to 30 seconds, so `Send-ZbxData` and a script that expects a fast failure
+  wait longer; the modules' wire commands take the defaults.
 - A durable store's `TryWrite` is accepted, not committed: `WriteAsync` waits for the commit, which the store's own loop
   makes asynchronously, batching what was written meanwhile ([KNOWN-LIMITATIONS](docs/KNOWN-LIMITATIONS.md)).
 - The tree has no trends read (`TrendsAsync`) and no template or proxy nodes.

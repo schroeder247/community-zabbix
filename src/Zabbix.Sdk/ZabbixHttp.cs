@@ -30,6 +30,12 @@ public static class ZabbixHttp
     /// <returns>The name of the client's resilience options.</returns>
     internal static string GetResilienceName(string name = "") => GetClientName(name) + "-standard";
 
+    /// <summary>
+    /// The name of the resilience handler inside the standard one, which runs what <see cref="ZabbixClientBuilderExtensions.AddResilience"/>
+    /// adds: its telemetry's pipeline is <c>Zabbix-added</c> for the default client.
+    /// </summary>
+    internal const string AddedResilienceName = "added";
+
     /// <summary>The JSON-RPC method a request carries, so the retry gate can tell a read from a write.</summary>
     public static HttpRequestOptionsKey<ZabbixApiMethod> Method { get; } = new("Zabbix.Method");
 
@@ -38,7 +44,8 @@ public static class ZabbixHttp
 
     // Every method is a POST, so the HTTP verb says nothing about safety; the JSON-RPC method does, and the generated
     // capability table (ZabbixApiMethods, read from each version's source: whether anything reachable from the method
-    // writes, and requiresAuthentication()) says which. A write is never retried (a host.create sent twice is two hosts).
+    // writes, and requiresAuthentication()) says which. A write that may have reached the server is never retried (a
+    // host.create sent twice is two hosts); one that never left is (ZabbixApiRetryGate).
     // Zabbix lower-cases the method before routing (strtolower in CLocalApiClient::callMethod), so the table ignores case.
 
     /// <summary>

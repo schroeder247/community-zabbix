@@ -6,7 +6,10 @@ using Community.Zabbix.Hosting;
 
 namespace Community.Zabbix;
 
-/// <summary>How a stream of values becomes frames on the wire: batch size, flush cadence, retry backoff, and the loss window at stop.</summary>
+/// <summary>
+/// How a stream of values becomes frames on the wire: batch size, flush cadence, and the loss window at stop. How a batch
+/// that failed is offered again is the component's <c>Resilience.Upload</c> (<see cref="ZabbixResilienceOptions.Upload"/>).
+/// </summary>
 public sealed class ZabbixSendOptions : IValidatableObject
 {
     /// <summary>How many values one frame carries at most.</summary>
@@ -15,12 +18,6 @@ public sealed class ZabbixSendOptions : IValidatableObject
 
     /// <summary>How long a partial batch waits before it is sent anyway.</summary>
     public TimeSpan FlushInterval { get; set; } = TimeSpan.FromSeconds(5);
-
-    /// <summary>The first backoff after a delivery that asked to be retried; doubled with jitter up to <see cref="MaxRetryDelay"/>.</summary>
-    public TimeSpan RetryDelay { get; set; } = TimeSpan.FromMilliseconds(500);
-
-    /// <summary>The longest backoff between retries.</summary>
-    public TimeSpan MaxRetryDelay { get; set; } = TimeSpan.FromSeconds(30);
 
     /// <summary>
     /// How long a stopped loop keeps delivering what it has taken and what its source still has ready: the loss window at
@@ -34,7 +31,5 @@ public sealed class ZabbixSendOptions : IValidatableObject
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
         => ZabbixOptionsRanges.Failures(
             ZabbixOptionsRanges.Duration(FlushInterval, nameof(FlushInterval)),
-            ZabbixOptionsRanges.Duration(RetryDelay, nameof(RetryDelay)),
-            ZabbixOptionsRanges.Duration(MaxRetryDelay, nameof(MaxRetryDelay)),
             ZabbixOptionsRanges.Duration(DrainTimeout, nameof(DrainTimeout), zeroAllowed: true));
 }

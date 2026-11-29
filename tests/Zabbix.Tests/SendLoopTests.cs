@@ -8,6 +8,7 @@ using Microsoft.Extensions.Diagnostics.Metrics.Testing;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Testing;
 using Microsoft.Extensions.Time.Testing;
+using Polly;
 
 namespace Community.Zabbix.Tests;
 
@@ -21,6 +22,9 @@ public sealed class SendLoopTests
 {
     private static readonly TimeSpan Guard = TimeSpan.FromSeconds(10);
 
+    // The Upload role with no delay between attempts: a test that retries runs its attempts back to back.
+    private static ZabbixResilienceOptions Immediately => new() { Upload = { Retry = { Delay = TimeSpan.Zero } } };
+
     private static ValueTask<ZabbixSendOutcome> Answer(ZabbixSendOutcome delivery) => new(delivery);
 
     [Theory]
@@ -33,7 +37,7 @@ public sealed class SendLoopTests
         store.TryWrite(1);
         store.Complete();
 
-        long taken = await ZabbixSendLoop.RunAsync<int>(store, (_, _) => Answer(answer), new ZabbixSendLoopContext { Send = new ZabbixSendOptions { RetryDelay = TimeSpan.Zero }, Time = new FakeTimeProvider(), Logger = new FakeLogger(logs) }, TestContext.Current.CancellationToken).WaitAsync(Guard, TestContext.Current.CancellationToken);
+        long taken = await ZabbixSendLoop.RunAsync<int>(store, (_, _) => Answer(answer), new ZabbixSendLoopContext { Resilience = Immediately, Time = new FakeTimeProvider(), Logger = new FakeLogger(logs) }, TestContext.Current.CancellationToken).WaitAsync(Guard, TestContext.Current.CancellationToken);
 
         FakeLogRecord defect = Assert.Single(logs.GetSnapshot(), record => record.Id.Id == 3103);
         Assert.Equal(1, taken);
@@ -87,7 +91,7 @@ public sealed class SendLoopTests
                 if (Interlocked.Increment(ref attempts) < 3) return Answer(ZabbixSendOutcome.Retried);
                 delivered.Add(batch);
                 return Answer(ZabbixSendOutcome.Delivered);
-            }, new ZabbixSendLoopContext { Send = new ZabbixSendOptions { BatchSize = 2, RetryDelay = TimeSpan.Zero }, Time = new FakeTimeProvider(), Logger = new FakeLogger(logs) }, cancellationToken: TestContext.Current.CancellationToken);
+            }, new ZabbixSendLoopContext { Send = new ZabbixSendOptions { BatchSize = 2 }, Resilience = Immediately, Time = new FakeTimeProvider(), Logger = new FakeLogger(logs) }, cancellationToken: TestContext.Current.CancellationToken);
         store.TryWrite(1);
         store.TryWrite(2);
         store.Complete();
@@ -115,7 +119,7 @@ public sealed class SendLoopTests
                 if (Interlocked.Increment(ref attempts) <= 2) throw new InvalidOperationException("the destination broke");
                 delivered.AddRange(batch);
                 return Answer(ZabbixSendOutcome.Delivered);
-            }, new ZabbixSendLoopContext { Send = new ZabbixSendOptions { BatchSize = 100, RetryDelay = TimeSpan.Zero }, Time = new FakeTimeProvider(), Logger = new FakeLogger(logs) }, cancellationToken: TestContext.Current.CancellationToken).WaitAsync(Guard, TestContext.Current.CancellationToken);
+            }, new ZabbixSendLoopContext { Send = new ZabbixSendOptions { BatchSize = 100 }, Resilience = Immediately, Time = new FakeTimeProvider(), Logger = new FakeLogger(logs) }, cancellationToken: TestContext.Current.CancellationToken).WaitAsync(Guard, TestContext.Current.CancellationToken);
 
         Assert.Equal(250, taken);
         Assert.Equal(Enumerable.Range(0, 250), delivered);
@@ -132,7 +136,7 @@ public sealed class SendLoopTests
         store.TryWrite(1);
         store.Complete();
 
-        long taken = await ZabbixSendLoop.RunAsync<int>(store, (_, _) => Answer(Interlocked.Increment(ref attempts) <= 3 ? ZabbixSendOutcome.Held : ZabbixSendOutcome.Delivered), new ZabbixSendLoopContext { Send = new ZabbixSendOptions { RetryDelay = TimeSpan.Zero }, Time = new FakeTimeProvider(), Logger = new FakeLogger(logs), Progress = new Progress(reports) }, TestContext.Current.CancellationToken).WaitAsync(Guard, TestContext.Current.CancellationToken);
+        long taken = await ZabbixSendLoop.RunAsync<int>(store, (_, _) => Answer(Interlocked.Increment(ref attempts) <= 3 ? ZabbixSendOutcome.Held : ZabbixSendOutcome.Delivered), new ZabbixSendLoopContext { Resilience = Immediately, Time = new FakeTimeProvider(), Logger = new FakeLogger(logs), Progress = new Progress(reports) }, TestContext.Current.CancellationToken).WaitAsync(Guard, TestContext.Current.CancellationToken);
 
         Assert.Equal(1, taken);
         Assert.Single(logs.GetSnapshot(), record => record.Id.Id == 3101);
@@ -313,7 +317,7 @@ public sealed class SendLoopTests
         store.TryWrite(2);
         store.Complete();
 
-        await ZabbixSendLoop.RunAsync<int>(store, (_, _) => Answer(Interlocked.Increment(ref attempts) == 1 ? ZabbixSendOutcome.Retried : ZabbixSendOutcome.Delivered), new ZabbixSendLoopContext { Send = new ZabbixSendOptions { RetryDelay = TimeSpan.Zero }, Time = new FakeTimeProvider(), Progress = status }, cancellationToken: TestContext.Current.CancellationToken).WaitAsync(Guard, TestContext.Current.CancellationToken);
+        await ZabbixSendLoop.RunAsync<int>(store, (_, _) => Answer(Interlocked.Increment(ref attempts) == 1 ? ZabbixSendOutcome.Retried : ZabbixSendOutcome.Delivered), new ZabbixSendLoopContext { Resilience = Immediately, Time = new FakeTimeProvider(), Progress = status }, cancellationToken: TestContext.Current.CancellationToken).WaitAsync(Guard, TestContext.Current.CancellationToken);
 
         IReadOnlyList<CollectedMeasurement<long>> measured = values.GetMeasurementSnapshot();
         Assert.Contains(measured, m => m.Value == 2 && m.MatchesTags(new KeyValuePair<string, object?>(ZabbixAgentTelemetry.OutcomeTag, "retried"), new KeyValuePair<string, object?>(ZabbixAgentTelemetry.AgentTag, "send-loop-probe")));
@@ -404,7 +408,7 @@ public sealed class SendLoopTests
 
         long taken = await ZabbixSendLoop.RunAsync<int>(store, (_, _) => Interlocked.Increment(ref attempts) == 1
                 ? throw new TaskCanceledException("The request was canceled due to the configured HttpClient.Timeout of 100 seconds elapsing.")
-                : Answer(ZabbixSendOutcome.Delivered), new ZabbixSendLoopContext { Send = new ZabbixSendOptions { RetryDelay = TimeSpan.Zero }, Time = new FakeTimeProvider() }, cancellationToken: TestContext.Current.CancellationToken).WaitAsync(Guard, TestContext.Current.CancellationToken);
+                : Answer(ZabbixSendOutcome.Delivered), new ZabbixSendLoopContext { Resilience = Immediately, Time = new FakeTimeProvider() }, cancellationToken: TestContext.Current.CancellationToken).WaitAsync(Guard, TestContext.Current.CancellationToken);
 
         Assert.Equal(2, taken);
         Assert.Equal(2, attempts);
@@ -416,7 +420,7 @@ public sealed class SendLoopTests
         var logs = new FakeLogCollector();
         var read = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
         await using var source = new StubbornSource(read.Task) { FailDisposal = true };
-        var run = new ZabbixSendLoop.Run<int>((_, _) => Answer(ZabbixSendOutcome.Delivered), new ZabbixSendOptions(), new FakeTimeProvider(), new FakeLogger(logs), null);
+        var run = new ZabbixSendLoop.Run<int>((_, _) => Answer(ZabbixSendOutcome.Delivered), ResiliencePipeline.Empty, operationKey: null, new FakeTimeProvider(), new FakeLogger(logs), null);
         var batches = new ZabbixSendLoop.Batcher<int>(source, 10, TimeSpan.FromSeconds(5), new FakeTimeProvider(), run);
         using var stop = new CancellationTokenSource();
         ValueTask<List<int>?> next = batches.NextAsync(stop.Token);

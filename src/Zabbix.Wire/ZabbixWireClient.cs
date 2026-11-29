@@ -8,6 +8,7 @@ using Community.Zabbix.Hosting;
 using Community.Zabbix.Protocol;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
+using Polly;
 
 namespace Community.Zabbix;
 
@@ -33,6 +34,13 @@ namespace Community.Zabbix;
 /// that object doesn't reach the client. The options are checked at the first request, which is where certificate mode's
 /// files are read. Options that can't be used, a certificate file that can't be read among them, throw
 /// <see cref="InvalidOperationException"/> there, with the cause inside, as does a request to the server when none is set.
+/// </para>
+/// <para>
+/// Every call runs through the client's resilience pipeline, its <see cref="ZabbixWireClientOptions.Resilience"/>'s
+/// <see cref="ZabbixResilienceOptions.Request"/>: up to three retries, with exponential backoff and jitter, within 30 seconds.
+/// A request no node received is sent again, and so is a read; a write the server may have received, such as a frame of
+/// <c>sender data</c>, never is, so a call that fails can take up to 30 seconds to say so. A client from a container uses
+/// the pipeline the container registered for it, which reloads with its options; one you construct builds its own.
 /// </para>
 /// <para>
 /// A client from a container, injected or returned by <see cref="IZabbixWireClientFactory"/>, is shared: the container owns
@@ -64,6 +72,8 @@ public class ZabbixWireClient : IDisposable, IAsyncDisposable
     private readonly List<ZabbixNodeLink> _links = [];
     private readonly Dictionary<string, ZabbixGetter> _getters = new(StringComparer.Ordinal);
     private (ZabbixSender Sender, ZabbixServerWire ServerWire)? _connected;
+    private ZabbixPipelines? _pipelines;                                 // the container's, or the client's own once built
+    private bool _ownsPipelines;
     private IDisposable? _container;
     private bool _checked;
     private bool _disposed;
@@ -109,6 +119,13 @@ public class ZabbixWireClient : IDisposable, IAsyncDisposable
         _loggers = loggers ?? NullLoggerFactory.Instance;
         _time = time ?? TimeProvider.System;
         _telemetry = meters is null ? null : new ZabbixWireTelemetry(meters, _time);
+    }
+
+    // A registration's: the pipelines the container registered under the client's name, which reload with its options.
+    internal ZabbixWireClient(ZabbixWireClientOptions options, ILoggerFactory? loggers, TimeProvider? time, IMeterFactory? meters, ZabbixPipelines pipelines)
+        : this(options, loggers, time, meters)
+    {
+        _pipelines = pipelines;
     }
 
     /// <summary>
@@ -448,6 +465,7 @@ public class ZabbixWireClient : IDisposable, IAsyncDisposable
             }
             foreach (ZabbixGetter getter in _getters.Values) getter.Dispose();
             foreach (ZabbixNodeLink link in _links) link.Dispose();
+            if (_ownsPipelines) _pipelines?.Dispose();
             _telemetry?.Dispose();
             (container, _container) = (_container, null);
         }
@@ -553,9 +571,10 @@ public class ZabbixWireClient : IDisposable, IAsyncDisposable
                 ZabbixNodeLink link = Open(nodes, logger);
                 (sending, asking) = (link.Exchange(followRedirects: true), link.Exchange(followRedirects: false));
             }
+            ResiliencePipeline request = RequestPipeline();
             (ZabbixSender, ZabbixServerWire) built = (
-                new ZabbixSender(sending, nodes is null ? "the given exchange" : string.Join(", ", nodes), logger) { BatchSize = Options.BatchSize, MaxBatchBytes = Options.MaxBatchBytes },
-                new ZabbixServerWire(asking, Options.Token, logger, _telemetry, nodes?[0]));
+                new ZabbixSender(sending, nodes is null ? "the given exchange" : string.Join(", ", nodes), logger) { BatchSize = Options.BatchSize, MaxBatchBytes = Options.MaxBatchBytes, Pipeline = request },
+                new ZabbixServerWire(asking, Options.Token, logger, _telemetry, nodes?[0]) { Pipeline = request });
             _connected = built;
             return built;
         }
@@ -581,18 +600,32 @@ public class ZabbixWireClient : IDisposable, IAsyncDisposable
             CheckOptions();
             ILogger logger = _loggers.CreateLogger<ZabbixWireClient>();
             ZabbixGetter getter;
+            ResiliencePipeline request = RequestPipeline();
             if (_exchange is { } exchange)
             {
-                getter = new ZabbixGetter(exchange, agent, logger) { CheckTimeout = Options.CheckTimeout };
+                getter = new ZabbixGetter(exchange, agent, logger) { CheckTimeout = Options.CheckTimeout, Pipeline = request };
             }
             else
             {
                 ZabbixServerNode reached = node ?? ZabbixServerNode.Parse(agent, DefaultAgentPort, nameof(agent));
-                getter = new ZabbixGetter(Open([reached], logger).Exchange(followRedirects: false), reached.ToString(), logger) { CheckTimeout = Options.CheckTimeout };
+                getter = new ZabbixGetter(Open([reached], logger).Exchange(followRedirects: false), reached.ToString(), logger) { CheckTimeout = Options.CheckTimeout, Pipeline = request };
             }
             _getters.Add(agent, getter);
             return getter;
         }
+    }
+
+    // The pipeline every call runs through: the container's, or, for a client constructed without one, the client's own,
+    // built from its options at its first request, which checked them. Called under the gate.
+    private ResiliencePipeline RequestPipeline()
+    {
+        if (_pipelines is null)
+        {
+            _pipelines = ZabbixPipelines.Create(typeof(ZabbixWireClient), Microsoft.Extensions.Options.Options.DefaultName, Options.Resilience, _loggers, _time,
+                new ZabbixPipelineRole(ZabbixConnectionRole.Request, ZabbixRetryGates.Request));
+            _ownsPipelines = true;
+        }
+        return _pipelines.Get(ZabbixConnectionRole.Request);
     }
 
     // An agent's endpoint as a node; a port of 0 is no port, so it refuses one rather than guessing.

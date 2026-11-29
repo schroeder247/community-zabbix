@@ -46,7 +46,7 @@ public sealed class CertificateTrustOwnershipTests : IDisposable
     [Fact]
     public async Task A_wire_client_releases_the_certificates_and_keys_it_read_when_disposed()
     {
-        var wire = new ZabbixWireClient(new ZabbixWireClientOptions { Server = $"127.0.0.1:{ClosedPort()}", Connection = new ZabbixConnectionOptions { Tls = _certificate } });
+        var wire = new ZabbixWireClient(new ZabbixWireClientOptions { Server = $"127.0.0.1:{ClosedPort()}", Connection = new ZabbixConnectionOptions { Tls = _certificate }, Resilience = RetryTesting.RequestAtOnce() });
         await Assert.ThrowsAsync<SocketException>(() => wire.PingAsync(TestContext.Current.CancellationToken));
         await Assert.ThrowsAsync<SocketException>(() => wire.GetAgentItemAsync($"127.0.0.1:{ClosedPort()}", "agent.ping", TestContext.Current.CancellationToken));
         ZabbixCertificateTrust[] trust = [.. wire.Links.Select(link => link.Trust!)];

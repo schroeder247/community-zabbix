@@ -8,8 +8,8 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
     (ZabbixFrames), TLS with certificates and PSK (ZabbixTls), redirects, and the typed clients over it: the sender,
     the getter and the server wire. A protocol of its own, so an application that only calls the JSON-RPC API does
     not take a TLS stack, and one that only sends values does not take the API's HTTP pipeline. It depends on the
-    contracts, BouncyCastle, the telemetry abstractions, the container and the options' configuration binding only; never
-    on Zabbix.Sdk or Zabbix.Api (DesignConformanceTests holds that).
+    contracts, BouncyCastle, the telemetry abstractions, the container, the options' configuration binding and Polly
+    only; never on Zabbix.Sdk or Zabbix.Api (DesignConformanceTests holds that).
   -->
   <PropertyGroup>
     <RootNamespace>Community.Zabbix</RootNamespace>
@@ -39,6 +39,12 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
     <!-- The builder's Bind verb: a section binds to the client's named options, by the generated binder. -->
     <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" />
+    <!-- The connection policies (docs/adr/0014-connection-resilience.md): a pipeline around each attempt, never inside the
+         node walk. Polly.Core has no dependencies; Polly.Extensions registers the pipelines with AddResiliencePipeline
+         (telemetry, the container's TimeProvider, reloads) and needs only the logging and options abstractions already
+         here. Not Microsoft.Extensions.Resilience, whose closure adds an enricher an application can add itself. -->
+    <PackageReference Include="Polly.Core" />
+    <PackageReference Include="Polly.Extensions" />
   </ItemGroup>
   <ItemGroup>
     <!-- The family's own assemblies share the wire's plumbing (frames, telemetry, the JSON contracts) without making

@@ -11,9 +11,10 @@ namespace Community.Zabbix.Tests;
 /// (<c>obj/project.assets.json</c>, the closure NuGet resolved for it, transitive packages included): <c>Zabbix.Sdk</c>,
 /// the JSON-RPC API, takes Microsoft.Extensions packages and the HTTP resilience pipeline and nothing of the wire, the
 /// hosts, the listeners or a database; <c>Zabbix.Wire</c>, the framed TCP wire, takes the contracts, BouncyCastle, the
-/// telemetry abstractions (the logging generator that honours a data classification), and the container and the options'
-/// configuration binding its client's builder composes (docs/adr/0013-builders-verbs-and-typed-values.md), and nothing of
-/// the API. The hosting
+/// telemetry abstractions (the logging generator that honours a data classification), the container and the options'
+/// configuration binding its client's builder composes (docs/adr/0013-builders-verbs-and-typed-values.md), and Polly's core
+/// and its registration for the connection policies (docs/adr/0014-connection-resilience.md), and nothing of the API or of
+/// Microsoft.Extensions.Resilience. The hosting
 /// packages' compiled references are read too: the proxy's ASP.NET Core assemblies and <c>Zabbix.Api</c> types, and the
 /// agent's and its EF Core store's frameworks.
 /// </summary>
@@ -52,11 +53,14 @@ public sealed partial class DesignConformanceTests
         Assert.Contains("Community.Zabbix.Abstractions", closure);
         Assert.Contains("Microsoft.Extensions.Telemetry.Abstractions", closure);   // the extended generator: classified log parameters
         Assert.Contains("Microsoft.Extensions.DependencyInjection", closure);      // the builder's own container, built as a host's is
+        Assert.Contains("Polly.Core", closure);                                    // the connection policies: a pipeline around each attempt
+        Assert.Contains("Polly.Extensions", closure);                              // registered with AddResiliencePipeline: telemetry, clock, reloads
         Assert.DoesNotContain("Microsoft.Extensions.Telemetry", closure);          // the implementation is the application's
         Assert.Equal([], [.. closure.Where(name => name.StartsWith("Community.Zabbix.", StringComparison.Ordinal) && name != "Community.Zabbix.Abstractions")]);
         Assert.Equal([], [.. closure.Where(name => name.StartsWith("Microsoft.Extensions.Http", StringComparison.Ordinal)
             || name.StartsWith("Microsoft.Extensions.Hosting", StringComparison.Ordinal) || name.StartsWith("Microsoft.AspNetCore", StringComparison.Ordinal)
-            || name.StartsWith("Microsoft.EntityFrameworkCore", StringComparison.Ordinal) || name.StartsWith("Polly", StringComparison.Ordinal))]);
+            || name.StartsWith("Microsoft.EntityFrameworkCore", StringComparison.Ordinal) || name.StartsWith("Microsoft.Extensions.Resilience", StringComparison.Ordinal)
+            || (name.StartsWith("Polly", StringComparison.Ordinal) && name is not ("Polly.Core" or "Polly.Extensions")))]);
         Assert.Equal(["Microsoft.NETCore.App"], FrameworkReferences("Zabbix.Wire"));
     }
 

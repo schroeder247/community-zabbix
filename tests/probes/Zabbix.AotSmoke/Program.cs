@@ -20,11 +20,31 @@ using Microsoft.Extensions.DependencyInjection;
 // agents, one with a trapper listener, the proxies, a listener of its own, and the wire client, constructed, registered by
 // name and built by their builders.
 // Nothing listens on port 9, so each call ends in a connection failure, which proves the code ran to the socket under
-// Native AOT.
+// Native AOT. A wire call no node received is retried by its Request pipeline, here at once, and each retry is counted.
+int registeredRetries = 0;
+int apiRetries = 0;
 var services = new ServiceCollection();
-services.AddZabbixClient("smoke").WithEndpoint("http://127.0.0.1:9/api_jsonrpc.php");
+services.AddZabbixClient("smoke").WithEndpoint("http://127.0.0.1:9/api_jsonrpc.php")
+    .ConfigureResilience(resilience =>
+    {
+        resilience.Retry.Delay = TimeSpan.Zero;
+        resilience.Retry.OnRetry = _ =>
+        {
+            Interlocked.Increment(ref apiRetries);
+            return default;
+        };
+    });
 services.AddZabbixPushAgent("relay").WithTrapper(10099, o => o.AllowedPeers.Add("127.0.0.1")).AddServer("127.0.0.1:9");
-services.AddZabbixWireClient("smoke").WithServer("127.0.0.1:9").WithTimeout(TimeSpan.FromSeconds(5));
+services.AddZabbixWireClient("smoke").WithServer("127.0.0.1:9").WithTimeout(TimeSpan.FromSeconds(5))
+    .ConfigureResilience(resilience =>
+    {
+        resilience.Request.Retry.Delay = TimeSpan.Zero;
+        resilience.Request.Retry.OnRetry = _ =>
+        {
+            Interlocked.Increment(ref registeredRetries);
+            return default;
+        };
+    });
 await using ServiceProvider provider = services.BuildServiceProvider();
 ZabbixClient client = provider.GetRequiredService<IZabbixClientFactory>().Create("smoke");
 try
@@ -53,6 +73,7 @@ if (!written.Contains("""{"type":1,"ip":"127.0.0.1","dns":"","port":"10050","use
     Console.WriteLine($"aot smoke: a host's create wrote {written}");
     return 1;
 }
+int beforeCreate = Volatile.Read(ref apiRetries);
 try
 {
     await client.Hosts.CreateAsync("smoke", [1UL], h => h.Tags = [("env", "smoke")]).ConfigureAwait(false);
@@ -60,6 +81,12 @@ try
 catch (HttpRequestException e)
 {
     Console.WriteLine($"create: {e.GetType().Name}");
+}
+// A write whose connection failed never left, so the gate retries it, as it retries a read.
+if (Volatile.Read(ref apiRetries) - beforeCreate != 3)
+{
+    Console.WriteLine($"aot smoke: a write that never left was retried {Volatile.Read(ref apiRetries) - beforeCreate} times, not 3");
+    return 1;
 }
 try
 {
@@ -162,7 +189,7 @@ await using (ZabbixClient bound = ZabbixClient.CreateBuilder().Bind(apiSection).
     }
 }
 
-await using var wire = new ZabbixWireClient("127.0.0.1:9");
+await using var wire = new ZabbixWireClient(new ZabbixWireClientOptions { Server = "127.0.0.1:9", Resilience = { Request = { Retry = { Delay = TimeSpan.Zero } } } });
 try
 {
     await wire.SendAsync("smoke", new ZabbixItemKey<long>("smoke.key"), 1L, CancellationToken.None).ConfigureAwait(false);
@@ -172,19 +199,32 @@ catch (System.Net.Sockets.SocketException e)
     Console.WriteLine($"sender: {e.GetType().Name}");
 }
 
-// The registered client, and one its builder binds from configuration: the generated binder and the options' validator.
-IConfiguration wireSection = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { ["Server"] = "127.0.0.1:9", ["BatchSize"] = "10" }).Build();
+// The registered client, and one its builder binds from configuration: the generated binder (Polly's retry options among
+// them) and the options' validator, which builds the pipeline once.
+IConfiguration wireSection = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+{
+    ["Server"] = "127.0.0.1:9",
+    ["BatchSize"] = "10",
+    ["Resilience:Request:Retry:Delay"] = "00:00:00",
+    ["Resilience:Request:Retry:MaxRetryAttempts"] = "2",
+}).Build();
 ZabbixWireClient registered = provider.GetRequiredService<IZabbixWireClientFactory>().Create("smoke");
+int builtRetries = 0;
 await using ZabbixWireClient built = ZabbixWireClient.CreateBuilder().Bind(wireSection).WithTimeout(TimeSpan.FromSeconds(5))
+    .ConfigureResilience(resilience => resilience.Request.Retry.OnRetry = _ =>
+    {
+        Interlocked.Increment(ref builtRetries);
+        return default;
+    })
     .UseMeterFactory(provider.GetRequiredService<IMeterFactory>()).Build();
 var bindings = new ServiceCollection();
 bindings.AddZabbixWireClient("bound").Bind(wireSection);
 await using (ServiceProvider bound = bindings.BuildServiceProvider())
 {
     ZabbixWireClientOptions boundOptions = bound.GetRequiredService<Microsoft.Extensions.Options.IOptionsMonitor<ZabbixWireClientOptions>>().Get("bound");
-    if (boundOptions is not { Server: "127.0.0.1:9", BatchSize: 10 })
+    if (boundOptions is not { Server: "127.0.0.1:9", BatchSize: 10, Resilience.Request.Retry: { MaxRetryAttempts: 2, Delay.Ticks: 0 } })
     {
-        Console.WriteLine($"aot smoke: the builder bound Server '{boundOptions.Server}' and BatchSize {boundOptions.BatchSize}");
+        Console.WriteLine($"aot smoke: the builder bound Server '{boundOptions.Server}', BatchSize {boundOptions.BatchSize} and {boundOptions.Resilience.Request.Retry.MaxRetryAttempts} retries");
         return 1;
     }
 }
@@ -201,6 +241,12 @@ foreach ((string kind, ZabbixWireClient sending) in new[] { ("registered", regis
         Console.WriteLine($"{kind} sender: {e.GetType().Name}");
     }
 }
+if ((registeredRetries, builtRetries) != (3, 2))
+{
+    Console.WriteLine($"aot smoke: the registered client retried {registeredRetries} times and the built one {builtRetries}, not 3 and 2");
+    return 1;
+}
+Console.WriteLine($"wire retries: {registeredRetries} and {builtRetries}");
 
 // The same without a container: a client built from the frontend's address, and an agent constructed directly.
 await using (var direct = new ZabbixClient("http://127.0.0.1:9/", ZabbixCredential.Anonymous))

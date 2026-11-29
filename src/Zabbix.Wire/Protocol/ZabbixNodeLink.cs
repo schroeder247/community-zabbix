@@ -12,10 +12,12 @@ namespace Community.Zabbix.Protocol;
 /// <summary>
 /// Represents one node list with its connection words, the node that last answered and the redirect it follows. The
 /// failover is a bounded walk over a list with no delay, as <c>zbx_tcp_connect_failover</c> is, and it must know which
-/// phase failed. A Polly retry cannot do this: its <c>ShouldHandle</c> sees only the exception, which cannot tell a
-/// connect-phase <see cref="IOException"/> from a reply-phase one, so it would re-send written requests, and its attempt
-/// number is not a node once the first node moves. Delay, backoff and jitter — what a resilience pipeline is for — belong
-/// to the caller's retry (the send loop), never to a node walk. The list is upstream's <c>addrs</c> vector: ordered
+/// phase failed. A Polly retry inside the walk cannot do this: its <c>ShouldHandle</c> sees only the exception, which cannot
+/// tell a connect-phase <see cref="IOException"/> from a reply-phase one, so it would re-send written requests, and its
+/// attempt number is not a node once the first node moves. So the walk is one attempt, and the link marks a failure that
+/// happened before a byte of the request was written (<see cref="ZabbixUnsent"/>): delay, backoff and jitter — what a
+/// resilience pipeline is for — wrap the attempt from outside (docs/adr/0014-connection-resilience.md), and never run
+/// inside the walk. The list is upstream's <c>addrs</c> vector: ordered
 /// entries, the first is where the next call starts, a failed first entry moves behind the others
 /// (<c>zbx_addrs_failover</c>), and a followed redirect is an entry with a revision in front (<c>comms_check_redirect</c>).
 /// It is a <see cref="List{T}"/> under a <see cref="Lock"/>: the agent's refresh, upload and heartbeat share one list, as
@@ -81,19 +83,30 @@ internal sealed class ZabbixNodeLink : IDisposable
 
     /// <summary>This link as an exchange delegate.</summary>
     public ZabbixExchangeCallback Exchange(bool followRedirects, bool allowLarge = false)
-        => (request, cancellationToken) => ExchangeAsync(request, followRedirects, allowLarge, cancellationToken);
+        => (request, cancellationToken) => ExchangeAsync(request, followRedirects, allowLarge, exchangeTimeout: null, cancellationToken);
 
-    public async ValueTask<ReadOnlyMemory<byte>> ExchangeAsync(ReadOnlyMemory<byte> request, bool followRedirects, bool allowLarge, CancellationToken cancellationToken)
+    /// <summary>
+    /// This link as an exchange delegate whose request and reply may take <paramref name="exchangeTimeout"/> once a node is
+    /// connected, as upstream's proxy gives its configuration 600 seconds after a connect that took its <c>Timeout</c>
+    /// (<c>proxyconfig.c</c>, <c>zbx_connect_to_server</c>): the connect and the handshake keep the options' deadline.
+    /// </summary>
+    public ZabbixExchangeCallback Exchange(bool followRedirects, bool allowLarge, TimeSpan exchangeTimeout)
+        => (request, cancellationToken) => ExchangeAsync(request, followRedirects, allowLarge, exchangeTimeout, cancellationToken);
+
+    public async ValueTask<ReadOnlyMemory<byte>> ExchangeAsync(ReadOnlyMemory<byte> request, bool followRedirects, bool allowLarge, TimeSpan? exchangeTimeout, CancellationToken cancellationToken)
     {
         ZabbixOperation operation = _telemetry.StartExchange(notify: false, _tls, request.Span);
         Attempt? attempt = null;
         bool redirected = false;
+        bool written = false;                                                            // a byte of the request may have left
         try
         {
             attempt = await ConnectAsync(operation, only: null, cancellationToken).ConfigureAwait(false);
             while (true)
             {
+                if (exchangeTimeout is { } longer) attempt.Extend(longer);
                 WireLog.FrameSending(_logger, attempt.Node, request.Length, _tls);
+                written = true;
                 ReadOnlyMemory<byte> reply = await RoundTripAsync(attempt, request, allowLarge).ConfigureAwait(false);
                 if (_logger.IsEnabled(LogLevel.Debug))
                 {
@@ -120,6 +133,7 @@ internal sealed class ZabbixNodeLink : IDisposable
         }
         catch (Exception failure)
         {
+            if (!written) MarkUnsent(failure);
             _telemetry.Finish(operation, failure, extra: ZabbixWireTelemetry.Peer(First));
             throw;
         }
@@ -134,11 +148,13 @@ internal sealed class ZabbixNodeLink : IDisposable
         ZabbixOperation operation = _telemetry.StartExchange(notify: true, _tls, notification.Span);
         Attempt? attempt = null;
         bool redirected = false;
+        bool written = false;
         try
         {
             attempt = await ConnectAsync(operation, only: null, cancellationToken).ConfigureAwait(false);
             while (true)
             {
+                written = true;
                 PipeWriter writer = PipeWriter.Create(attempt.Stream, new StreamPipeWriterOptions(leaveOpen: true));
                 try { await ZabbixHeader.WriteAsync(writer, notification, _options.Compress, attempt.Deadline.Token).ConfigureAwait(false); }
                 finally { await writer.CompleteAsync().ConfigureAwait(false); }
@@ -167,6 +183,7 @@ internal sealed class ZabbixNodeLink : IDisposable
         }
         catch (Exception failure)
         {
+            if (!written) MarkUnsent(failure);
             _telemetry.Finish(operation, failure, extra: ZabbixWireTelemetry.Peer(First));
             throw;
         }
@@ -174,6 +191,13 @@ internal sealed class ZabbixNodeLink : IDisposable
         {
             if (attempt is not null) await attempt.DisposeAsync().ConfigureAwait(false);
         }
+    }
+
+    // Every node refused the connect or its handshake, so no byte of the request left: a retry may send it however it is
+    // read (ZabbixUnsent). A cancellation is the caller's, and a disposed link a usage error, so neither is marked.
+    private static void MarkUnsent(Exception failure)
+    {
+        if (ZabbixFrames.IsExchangeFailure(failure)) ZabbixUnsent.Mark(failure);
     }
 
     private async ValueTask<ReadOnlyMemory<byte>> RoundTripAsync(Attempt attempt, ReadOnlyMemory<byte> request, bool allowLarge)
@@ -325,8 +349,8 @@ internal sealed class ZabbixNodeLink : IDisposable
 
     private TimeoutException Deadline(Attempt attempt, Exception failure)
     {
-        WireLog.DeadlineExpired(_logger, attempt.Node, _options.Timeout.TotalSeconds);
-        return failure as TimeoutException ?? new TimeoutException($"The exchange with {attempt.Node} passed its {_options.Timeout.TotalSeconds:F1} s deadline.", failure);
+        WireLog.DeadlineExpired(_logger, attempt.Node, attempt.Budget.TotalSeconds);
+        return failure as TimeoutException ?? new TimeoutException($"The exchange with {attempt.Node} passed its {attempt.Budget.TotalSeconds:F1} s deadline.", failure);
     }
 
     private void Fail(in ZabbixOperation operation, Attempt attempt, Exception failure)
@@ -383,10 +407,25 @@ internal sealed class ZabbixNodeLink : IDisposable
         public Attempt(Entry entry, TimeSpan timeout, TimeProvider time, CancellationToken cancellationToken)
         {
             Entry = entry;
+            Budget = timeout;
             _expiry = new CancellationTokenSource(timeout, time);                           // the deadline, on the injected clock
             Deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _expiry.Token);
             Socket = new Socket(SocketType.Stream, ProtocolType.Tcp) { NoDelay = true };
             _close = Deadline.Token.UnsafeRegister(static state => (state as Socket)?.Dispose(), Socket);
+        }
+
+        /// <summary>The deadline the attempt runs under now: the options' timeout, or what <see cref="Extend"/> gave the exchange.</summary>
+        public TimeSpan Budget { get; private set; }
+
+        /// <summary>
+        /// Gives the request and its reply <paramref name="timeout"/> from now, once the node is connected; one no longer than
+        /// the options' timeout leaves the deadline as it is.
+        /// </summary>
+        public void Extend(TimeSpan timeout)
+        {
+            if (timeout <= Budget || _expiry.IsCancellationRequested) return;
+            Budget = timeout;
+            _expiry.CancelAfter(timeout);                                                    // the timer is the injected clock's
         }
 
         public Entry Entry { get; }

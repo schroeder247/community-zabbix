@@ -25,8 +25,6 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
          Zabbix.Sdk, the generated API and the HTTP pipeline are not in an agent's closure (DesignConformanceTests). -->
     <ProjectReference Include="../Zabbix.Wire/Zabbix.Wire.csproj" />
     <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" />
-    <!-- The send loop's retry is a resilience pipeline (Polly v8 through Microsoft's package), not a loop. -->
-    <PackageReference Include="Microsoft.Extensions.Resilience" />
     <!-- The host's meters (AddMetrics) for the agents' and the wire's telemetry in a container, and its loggers
          (AddLogging) for an agent composed outside a generic host. -->
     <PackageReference Include="Microsoft.Extensions.Diagnostics" />

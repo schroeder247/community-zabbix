@@ -48,6 +48,7 @@
 3105	Community.Zabbix.Agent	Warning	DeliveryRejected
 3106	Community.Zabbix.Agent	Warning	DeliveryAbandoned
 3107	Community.Zabbix.Agent	Warning	SourceReleaseFaulted
+3108	Community.Zabbix.Agent	Warning	DeliveryGivenUp
 3200	Community.Zabbix.Agent	Information	ActiveChecksReceived
 3201	Community.Zabbix.Agent	Warning	ActiveChecksRefused
 3202	Community.Zabbix.Agent	Warning	ActiveChecksFailed
