@@ -65,8 +65,13 @@ public sealed class PipelineMatrixTests
     {
         Matrix.Case matrixCase = Matrix.All.Single(c => c.Key == key);
         await using FakeZabbix server = await FakeZabbix.StartAsync();
-        // The newest version the description covers, so no method is refused as not arrived yet.
-        server.On("apiinfo.version", "\"8.0.0\"").OnAny(Matrix.Answer);
+        // The newest version the description covers, so no method is refused as not arrived yet. 8.0 keeps only
+        // hostinterface.get of the interface methods, and the stand-ins for the others read the host's interfaces around
+        // their write, which the generic server answers with the same one object every time (HostInterfaceEmulationTests
+        // covers them): the interface commands meet 7.4, the newest version that has those methods.
+        string command = matrixCase.Key[..matrixCase.Key.IndexOf(' ', StringComparison.Ordinal)];
+        string version = command.EndsWith("-ZbxHostInterface", StringComparison.Ordinal) ? "7.4.16" : "8.0.0";
+        server.On("apiinfo.version", "\"" + version + "\"").OnAny(Matrix.Answer);
         using Shell shell = Shell.Open();
         shell.Connect(server);
 

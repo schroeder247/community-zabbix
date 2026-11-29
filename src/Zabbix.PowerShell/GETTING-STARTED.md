@@ -7,7 +7,7 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
 In this walk-through, you use the `Community.Zabbix` module to connect to a Zabbix server, create a host with a trapper item, change it,
 send it a value, read the value back, handle an error, and clean up.
 
-Every command runs against Zabbix 7.0, 7.4, and 8.0. The output is from a 7.0.31 server. 7.4 and 8.0 print the same, apart from the version,
+Every command runs against Zabbix 7.0, 7.4, and 8.0. The output is from a 7.0.32 server. 7.4 and 8.0 print the same, apart from the version,
 the ids, and the clock.
 
 > [!CAUTION]
@@ -48,11 +48,11 @@ Get-ZbxApiVersion
 ```text
 Name           ApiVersion Endpoint                                Trapper              IsClosed
 ----           ---------- --------                                -------              --------
-zabbix.example 7.0.31     https://zabbix.example/api_jsonrpc.php zabbix.example:10051 False
+zabbix.example 7.0.32     https://zabbix.example/api_jsonrpc.php zabbix.example:10051 False
 
 Major  Minor  Build  Revision
 -----  -----  -----  --------
-7      0      31     -1
+7      0      32     -1
 ```
 
 - `-Uri` takes the frontend URL or the API endpoint.

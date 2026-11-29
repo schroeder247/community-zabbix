@@ -26,7 +26,9 @@ paths=('/ui/include/*.php' '/ui/include/classes/' '/create/src/schema.tmpl')
 
 repository="$(awk '$1 == "repository" { print $2 }' "$lock")"
 [[ -n "$repository" ]] || { echo "fetch-zabbix-sources: no repository line in $lock" >&2; exit 1; }
-mapfile -t pins < <(awk '!/^#/ && NF == 3 && $1 != "repository" { print $1 " " $2 " " $3 }' "$lock")
+# A read loop, not mapfile: macOS's bash 3.2 has no mapfile.
+pins=()
+while read -r pin; do pins+=("$pin"); done < <(awk '!/^#/ && NF == 3 && $1 != "repository" { print $1 " " $2 " " $3 }' "$lock")
 wanted=("$@")
 
 mkdir -p "$dest"

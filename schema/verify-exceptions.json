@@ -50,6 +50,10 @@
    "reason": "role_rule.value_str grows from 255 (schema.inc.php 7.0:8749, 7.4:8333) to 2048 (8.0:8514); the record carries the newest length and a 7.x server refuses the excess itself"
   },
   {
+   "key": "7.* LENGTH trigger*.* /opdata",
+   "reason": "triggers.opdata grows from 255 (schema.inc.php 7.0:3224, 7.4:2607) to 2048 (8.0:2631); the record carries the newest length and a 7.x server refuses the excess itself"
+  },
+  {
    "key": "* KIND host.get /selectInheritedTags",
    "reason": "API_STRINGS_UTF8 of tag fields or 'extend' (CHost.php 7.0:2009): ZabbixOutput is exactly that shape"
   },
@@ -140,18 +144,6 @@
   {
    "key": "* OPTION-MISSING itemprototype.get /groupids",
    "reason": "a $defOptions default (CItemPrototype.php 8.0:78) that no query reads; the description leaves it out (overlay.json notFields)"
-  },
-  {
-   "key": "8.0 KIND hostinterface.* /details/max_repetitions",
-   "reason": "API_INT32 with API_ALLOW_USER_MACRO (CHostInterface.php 8.0:1076) over a text column (interface_snmp.max_repetitions, schema.inc.php 8.0): the value is a number or a user macro, and the record types it by its column, text, which carries both"
-  },
-  {
-   "key": "8.0 KIND hostinterface.* /details/retries",
-   "reason": "as /details/max_repetitions (CHostInterface.php 8.0:1095, interface_snmp.retries)"
-  },
-  {
-   "key": "8.0 FIELD-MISSING discoveryrule*.* /*",
-   "reason": "time_shift, lookback_limit and granularity are the telemetry query's (CItemTypeTelemetryQuery.php 8.0:27); a discovery rule's type is one of SUPPORTED_ITEM_TYPES (CDiscoveryRuleGeneral.php 8.0:35), which has no ITEM_TYPE_TELEMETRY_QUERY, so only their column defaults pass (CItemType.php 8.0:517); verify dispatches CItemGeneral::validateByType (CItemGeneral.php 8.0:331) over every item type class, and the description leaves them out (overlay.json notFields)"
   }
  ]
 }

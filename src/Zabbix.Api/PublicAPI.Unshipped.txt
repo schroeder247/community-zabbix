@@ -911,7 +911,7 @@ Community.Zabbix.ZabbixApmLogAttributeFilter.<Clone>$() -> Community.Zabbix.Zabb
 Community.Zabbix.ZabbixApmLogAttributeFilter.Equals(Community.Zabbix.ZabbixApmLogAttributeFilter? other) -> bool
 Community.Zabbix.ZabbixApmLogAttributeFilter.Key.get -> string!
 Community.Zabbix.ZabbixApmLogAttributeFilter.Key.init -> void
-Community.Zabbix.ZabbixApmLogAttributeFilter.Operator.get -> Community.Zabbix.ZabbixConditionOperator?
+Community.Zabbix.ZabbixApmLogAttributeFilter.Operator.get -> Community.Zabbix.ZabbixTagOperator?
 Community.Zabbix.ZabbixApmLogAttributeFilter.Operator.init -> void
 Community.Zabbix.ZabbixApmLogAttributeFilter.Value.get -> string?
 Community.Zabbix.ZabbixApmLogAttributeFilter.Value.init -> void
@@ -957,7 +957,7 @@ Community.Zabbix.ZabbixApmLogGetParameters.Limit.get -> int?
 Community.Zabbix.ZabbixApmLogGetParameters.Limit.set -> void
 Community.Zabbix.ZabbixApmLogGetParameters.LogAttributes.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixApmLogAttributeFilter!>?
 Community.Zabbix.ZabbixApmLogGetParameters.LogAttributes.set -> void
-Community.Zabbix.ZabbixApmLogGetParameters.LogAttributesEvaluationType.get -> Community.Zabbix.ZabbixConditionEvaluationType?
+Community.Zabbix.ZabbixApmLogGetParameters.LogAttributesEvaluationType.get -> Community.Zabbix.ZabbixTagEvaluationType?
 Community.Zabbix.ZabbixApmLogGetParameters.LogAttributesEvaluationType.set -> void
 Community.Zabbix.ZabbixApmLogGetParameters.Offset.get -> int?
 Community.Zabbix.ZabbixApmLogGetParameters.Offset.set -> void
@@ -965,11 +965,11 @@ Community.Zabbix.ZabbixApmLogGetParameters.Output.get -> Community.Zabbix.Zabbix
 Community.Zabbix.ZabbixApmLogGetParameters.Output.set -> void
 Community.Zabbix.ZabbixApmLogGetParameters.ResourceAttributes.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixApmLogResourceAttributeFilter!>?
 Community.Zabbix.ZabbixApmLogGetParameters.ResourceAttributes.set -> void
-Community.Zabbix.ZabbixApmLogGetParameters.ResourceAttributesEvaluationType.get -> Community.Zabbix.ZabbixConditionEvaluationType?
+Community.Zabbix.ZabbixApmLogGetParameters.ResourceAttributesEvaluationType.get -> Community.Zabbix.ZabbixTagEvaluationType?
 Community.Zabbix.ZabbixApmLogGetParameters.ResourceAttributesEvaluationType.set -> void
 Community.Zabbix.ZabbixApmLogGetParameters.ScopeAttributes.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixApmLogScopeAttributeFilter!>?
 Community.Zabbix.ZabbixApmLogGetParameters.ScopeAttributes.set -> void
-Community.Zabbix.ZabbixApmLogGetParameters.ScopeAttributesEvaluationType.get -> Community.Zabbix.ZabbixConditionEvaluationType?
+Community.Zabbix.ZabbixApmLogGetParameters.ScopeAttributesEvaluationType.get -> Community.Zabbix.ZabbixTagEvaluationType?
 Community.Zabbix.ZabbixApmLogGetParameters.ScopeAttributesEvaluationType.set -> void
 Community.Zabbix.ZabbixApmLogGetParameters.Search.get -> Community.Zabbix.ZabbixApmLogGetSearch!
 Community.Zabbix.ZabbixApmLogGetParameters.Search.set -> void
@@ -1022,7 +1022,7 @@ Community.Zabbix.ZabbixApmLogResourceAttributeFilter.<Clone>$() -> Community.Zab
 Community.Zabbix.ZabbixApmLogResourceAttributeFilter.Equals(Community.Zabbix.ZabbixApmLogResourceAttributeFilter? other) -> bool
 Community.Zabbix.ZabbixApmLogResourceAttributeFilter.Key.get -> string!
 Community.Zabbix.ZabbixApmLogResourceAttributeFilter.Key.init -> void
-Community.Zabbix.ZabbixApmLogResourceAttributeFilter.Operator.get -> Community.Zabbix.ZabbixConditionOperator?
+Community.Zabbix.ZabbixApmLogResourceAttributeFilter.Operator.get -> Community.Zabbix.ZabbixTagOperator?
 Community.Zabbix.ZabbixApmLogResourceAttributeFilter.Operator.init -> void
 Community.Zabbix.ZabbixApmLogResourceAttributeFilter.Value.get -> string?
 Community.Zabbix.ZabbixApmLogResourceAttributeFilter.Value.init -> void
@@ -1033,7 +1033,7 @@ Community.Zabbix.ZabbixApmLogScopeAttributeFilter.<Clone>$() -> Community.Zabbix
 Community.Zabbix.ZabbixApmLogScopeAttributeFilter.Equals(Community.Zabbix.ZabbixApmLogScopeAttributeFilter? other) -> bool
 Community.Zabbix.ZabbixApmLogScopeAttributeFilter.Key.get -> string!
 Community.Zabbix.ZabbixApmLogScopeAttributeFilter.Key.init -> void
-Community.Zabbix.ZabbixApmLogScopeAttributeFilter.Operator.get -> Community.Zabbix.ZabbixConditionOperator?
+Community.Zabbix.ZabbixApmLogScopeAttributeFilter.Operator.get -> Community.Zabbix.ZabbixTagOperator?
 Community.Zabbix.ZabbixApmLogScopeAttributeFilter.Operator.init -> void
 Community.Zabbix.ZabbixApmLogScopeAttributeFilter.Value.get -> string?
 Community.Zabbix.ZabbixApmLogScopeAttributeFilter.Value.init -> void
@@ -1110,7 +1110,7 @@ Community.Zabbix.ZabbixApmMetricAttributeFilter.<Clone>$() -> Community.Zabbix.Z
 Community.Zabbix.ZabbixApmMetricAttributeFilter.Equals(Community.Zabbix.ZabbixApmMetricAttributeFilter? other) -> bool
 Community.Zabbix.ZabbixApmMetricAttributeFilter.Key.get -> string!
 Community.Zabbix.ZabbixApmMetricAttributeFilter.Key.init -> void
-Community.Zabbix.ZabbixApmMetricAttributeFilter.Operator.get -> Community.Zabbix.ZabbixConditionOperator?
+Community.Zabbix.ZabbixApmMetricAttributeFilter.Operator.get -> Community.Zabbix.ZabbixTagOperator?
 Community.Zabbix.ZabbixApmMetricAttributeFilter.Operator.init -> void
 Community.Zabbix.ZabbixApmMetricAttributeFilter.Value.get -> string?
 Community.Zabbix.ZabbixApmMetricAttributeFilter.Value.init -> void
@@ -1157,7 +1157,7 @@ Community.Zabbix.ZabbixApmMetricGetParameters.AdditionalFields.get -> System.Col
 Community.Zabbix.ZabbixApmMetricGetParameters.AdditionalFields.set -> void
 Community.Zabbix.ZabbixApmMetricGetParameters.Attributes.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixApmMetricAttributeFilter!>?
 Community.Zabbix.ZabbixApmMetricGetParameters.Attributes.set -> void
-Community.Zabbix.ZabbixApmMetricGetParameters.AttributesEvaluationType.get -> Community.Zabbix.ZabbixConditionEvaluationType?
+Community.Zabbix.ZabbixApmMetricGetParameters.AttributesEvaluationType.get -> Community.Zabbix.ZabbixTagEvaluationType?
 Community.Zabbix.ZabbixApmMetricGetParameters.AttributesEvaluationType.set -> void
 Community.Zabbix.ZabbixApmMetricGetParameters.Equals(Community.Zabbix.ZabbixApmMetricGetParameters? other) -> bool
 Community.Zabbix.ZabbixApmMetricGetParameters.ExcludeSearch.get -> bool?
@@ -1172,11 +1172,11 @@ Community.Zabbix.ZabbixApmMetricGetParameters.Output.get -> Community.Zabbix.Zab
 Community.Zabbix.ZabbixApmMetricGetParameters.Output.set -> void
 Community.Zabbix.ZabbixApmMetricGetParameters.ResourceAttributes.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixApmMetricResourceAttributeFilter!>?
 Community.Zabbix.ZabbixApmMetricGetParameters.ResourceAttributes.set -> void
-Community.Zabbix.ZabbixApmMetricGetParameters.ResourceAttributesEvaluationType.get -> Community.Zabbix.ZabbixConditionEvaluationType?
+Community.Zabbix.ZabbixApmMetricGetParameters.ResourceAttributesEvaluationType.get -> Community.Zabbix.ZabbixTagEvaluationType?
 Community.Zabbix.ZabbixApmMetricGetParameters.ResourceAttributesEvaluationType.set -> void
 Community.Zabbix.ZabbixApmMetricGetParameters.ScopeAttributes.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixApmMetricScopeAttributeFilter!>?
 Community.Zabbix.ZabbixApmMetricGetParameters.ScopeAttributes.set -> void
-Community.Zabbix.ZabbixApmMetricGetParameters.ScopeAttributesEvaluationType.get -> Community.Zabbix.ZabbixConditionEvaluationType?
+Community.Zabbix.ZabbixApmMetricGetParameters.ScopeAttributesEvaluationType.get -> Community.Zabbix.ZabbixTagEvaluationType?
 Community.Zabbix.ZabbixApmMetricGetParameters.ScopeAttributesEvaluationType.set -> void
 Community.Zabbix.ZabbixApmMetricGetParameters.Search.get -> Community.Zabbix.ZabbixApmMetricGetSearch!
 Community.Zabbix.ZabbixApmMetricGetParameters.Search.set -> void
@@ -1225,7 +1225,7 @@ Community.Zabbix.ZabbixApmMetricResourceAttributeFilter.<Clone>$() -> Community.
 Community.Zabbix.ZabbixApmMetricResourceAttributeFilter.Equals(Community.Zabbix.ZabbixApmMetricResourceAttributeFilter? other) -> bool
 Community.Zabbix.ZabbixApmMetricResourceAttributeFilter.Key.get -> string!
 Community.Zabbix.ZabbixApmMetricResourceAttributeFilter.Key.init -> void
-Community.Zabbix.ZabbixApmMetricResourceAttributeFilter.Operator.get -> Community.Zabbix.ZabbixConditionOperator?
+Community.Zabbix.ZabbixApmMetricResourceAttributeFilter.Operator.get -> Community.Zabbix.ZabbixTagOperator?
 Community.Zabbix.ZabbixApmMetricResourceAttributeFilter.Operator.init -> void
 Community.Zabbix.ZabbixApmMetricResourceAttributeFilter.Value.get -> string?
 Community.Zabbix.ZabbixApmMetricResourceAttributeFilter.Value.init -> void
@@ -1236,7 +1236,7 @@ Community.Zabbix.ZabbixApmMetricScopeAttributeFilter.<Clone>$() -> Community.Zab
 Community.Zabbix.ZabbixApmMetricScopeAttributeFilter.Equals(Community.Zabbix.ZabbixApmMetricScopeAttributeFilter? other) -> bool
 Community.Zabbix.ZabbixApmMetricScopeAttributeFilter.Key.get -> string!
 Community.Zabbix.ZabbixApmMetricScopeAttributeFilter.Key.init -> void
-Community.Zabbix.ZabbixApmMetricScopeAttributeFilter.Operator.get -> Community.Zabbix.ZabbixConditionOperator?
+Community.Zabbix.ZabbixApmMetricScopeAttributeFilter.Operator.get -> Community.Zabbix.ZabbixTagOperator?
 Community.Zabbix.ZabbixApmMetricScopeAttributeFilter.Operator.init -> void
 Community.Zabbix.ZabbixApmMetricScopeAttributeFilter.Value.get -> string?
 Community.Zabbix.ZabbixApmMetricScopeAttributeFilter.Value.init -> void
@@ -1290,7 +1290,7 @@ Community.Zabbix.ZabbixApmSpanAttributeFilter.<Clone>$() -> Community.Zabbix.Zab
 Community.Zabbix.ZabbixApmSpanAttributeFilter.Equals(Community.Zabbix.ZabbixApmSpanAttributeFilter? other) -> bool
 Community.Zabbix.ZabbixApmSpanAttributeFilter.Key.get -> string!
 Community.Zabbix.ZabbixApmSpanAttributeFilter.Key.init -> void
-Community.Zabbix.ZabbixApmSpanAttributeFilter.Operator.get -> Community.Zabbix.ZabbixConditionOperator?
+Community.Zabbix.ZabbixApmSpanAttributeFilter.Operator.get -> Community.Zabbix.ZabbixTagOperator?
 Community.Zabbix.ZabbixApmSpanAttributeFilter.Operator.init -> void
 Community.Zabbix.ZabbixApmSpanAttributeFilter.Value.get -> string?
 Community.Zabbix.ZabbixApmSpanAttributeFilter.Value.init -> void
@@ -1356,7 +1356,7 @@ Community.Zabbix.ZabbixApmSpanGetParameters.ParentSpanIds.get -> System.Collecti
 Community.Zabbix.ZabbixApmSpanGetParameters.ParentSpanIds.set -> void
 Community.Zabbix.ZabbixApmSpanGetParameters.ResourceAttributes.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixApmSpanResourceAttributeFilter!>?
 Community.Zabbix.ZabbixApmSpanGetParameters.ResourceAttributes.set -> void
-Community.Zabbix.ZabbixApmSpanGetParameters.ResourceAttributesEvaluationType.get -> Community.Zabbix.ZabbixConditionEvaluationType?
+Community.Zabbix.ZabbixApmSpanGetParameters.ResourceAttributesEvaluationType.get -> Community.Zabbix.ZabbixTagEvaluationType?
 Community.Zabbix.ZabbixApmSpanGetParameters.ResourceAttributesEvaluationType.set -> void
 Community.Zabbix.ZabbixApmSpanGetParameters.Search.get -> Community.Zabbix.ZabbixApmSpanGetSearch!
 Community.Zabbix.ZabbixApmSpanGetParameters.Search.set -> void
@@ -1368,7 +1368,7 @@ Community.Zabbix.ZabbixApmSpanGetParameters.Sort.get -> System.Collections.Gener
 Community.Zabbix.ZabbixApmSpanGetParameters.Sort.set -> void
 Community.Zabbix.ZabbixApmSpanGetParameters.SpanAttributes.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixApmSpanAttributeFilter!>?
 Community.Zabbix.ZabbixApmSpanGetParameters.SpanAttributes.set -> void
-Community.Zabbix.ZabbixApmSpanGetParameters.SpanAttributesEvaluationType.get -> Community.Zabbix.ZabbixConditionEvaluationType?
+Community.Zabbix.ZabbixApmSpanGetParameters.SpanAttributesEvaluationType.get -> Community.Zabbix.ZabbixTagEvaluationType?
 Community.Zabbix.ZabbixApmSpanGetParameters.SpanAttributesEvaluationType.set -> void
 Community.Zabbix.ZabbixApmSpanGetParameters.SpanIds.get -> System.Collections.Generic.IReadOnlyList<string!>?
 Community.Zabbix.ZabbixApmSpanGetParameters.SpanIds.set -> void
@@ -1415,7 +1415,7 @@ Community.Zabbix.ZabbixApmSpanResourceAttributeFilter.<Clone>$() -> Community.Za
 Community.Zabbix.ZabbixApmSpanResourceAttributeFilter.Equals(Community.Zabbix.ZabbixApmSpanResourceAttributeFilter? other) -> bool
 Community.Zabbix.ZabbixApmSpanResourceAttributeFilter.Key.get -> string!
 Community.Zabbix.ZabbixApmSpanResourceAttributeFilter.Key.init -> void
-Community.Zabbix.ZabbixApmSpanResourceAttributeFilter.Operator.get -> Community.Zabbix.ZabbixConditionOperator?
+Community.Zabbix.ZabbixApmSpanResourceAttributeFilter.Operator.get -> Community.Zabbix.ZabbixTagOperator?
 Community.Zabbix.ZabbixApmSpanResourceAttributeFilter.Operator.init -> void
 Community.Zabbix.ZabbixApmSpanResourceAttributeFilter.Value.get -> string?
 Community.Zabbix.ZabbixApmSpanResourceAttributeFilter.Value.init -> void
@@ -1430,6 +1430,8 @@ Community.Zabbix.ZabbixApmTrace.ErrorCount.get -> long?
 Community.Zabbix.ZabbixApmTrace.ErrorCount.init -> void
 Community.Zabbix.ZabbixApmTrace.Events.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixApmTraceEvent!>?
 Community.Zabbix.ZabbixApmTrace.Events.init -> void
+Community.Zabbix.ZabbixApmTrace.HasRootSpan.get -> System.Text.Json.JsonElement?
+Community.Zabbix.ZabbixApmTrace.HasRootSpan.init -> void
 Community.Zabbix.ZabbixApmTrace.Links.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixApmTraceLink!>?
 Community.Zabbix.ZabbixApmTrace.Links.init -> void
 Community.Zabbix.ZabbixApmTrace.ResourceAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>?
@@ -1517,7 +1519,7 @@ Community.Zabbix.ZabbixApmTraceGetParameters.Output.get -> Community.Zabbix.Zabb
 Community.Zabbix.ZabbixApmTraceGetParameters.Output.set -> void
 Community.Zabbix.ZabbixApmTraceGetParameters.ResourceAttributes.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixApmTraceResourceAttributeFilter!>?
 Community.Zabbix.ZabbixApmTraceGetParameters.ResourceAttributes.set -> void
-Community.Zabbix.ZabbixApmTraceGetParameters.ResourceAttributesEvaluationType.get -> Community.Zabbix.ZabbixConditionEvaluationType?
+Community.Zabbix.ZabbixApmTraceGetParameters.ResourceAttributesEvaluationType.get -> Community.Zabbix.ZabbixTagEvaluationType?
 Community.Zabbix.ZabbixApmTraceGetParameters.ResourceAttributesEvaluationType.set -> void
 Community.Zabbix.ZabbixApmTraceGetParameters.Search.get -> Community.Zabbix.ZabbixApmTraceGetSearch!
 Community.Zabbix.ZabbixApmTraceGetParameters.Search.set -> void
@@ -1529,7 +1531,7 @@ Community.Zabbix.ZabbixApmTraceGetParameters.Sort.get -> System.Collections.Gene
 Community.Zabbix.ZabbixApmTraceGetParameters.Sort.set -> void
 Community.Zabbix.ZabbixApmTraceGetParameters.SpanAttributes.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixApmTraceSpanAttributeFilter!>?
 Community.Zabbix.ZabbixApmTraceGetParameters.SpanAttributes.set -> void
-Community.Zabbix.ZabbixApmTraceGetParameters.SpanAttributesEvaluationType.get -> Community.Zabbix.ZabbixConditionEvaluationType?
+Community.Zabbix.ZabbixApmTraceGetParameters.SpanAttributesEvaluationType.get -> Community.Zabbix.ZabbixTagEvaluationType?
 Community.Zabbix.ZabbixApmTraceGetParameters.SpanAttributesEvaluationType.set -> void
 Community.Zabbix.ZabbixApmTraceGetParameters.StartSearch.get -> bool?
 Community.Zabbix.ZabbixApmTraceGetParameters.StartSearch.set -> void
@@ -1574,7 +1576,7 @@ Community.Zabbix.ZabbixApmTraceResourceAttributeFilter.<Clone>$() -> Community.Z
 Community.Zabbix.ZabbixApmTraceResourceAttributeFilter.Equals(Community.Zabbix.ZabbixApmTraceResourceAttributeFilter? other) -> bool
 Community.Zabbix.ZabbixApmTraceResourceAttributeFilter.Key.get -> string!
 Community.Zabbix.ZabbixApmTraceResourceAttributeFilter.Key.init -> void
-Community.Zabbix.ZabbixApmTraceResourceAttributeFilter.Operator.get -> Community.Zabbix.ZabbixConditionOperator?
+Community.Zabbix.ZabbixApmTraceResourceAttributeFilter.Operator.get -> Community.Zabbix.ZabbixTagOperator?
 Community.Zabbix.ZabbixApmTraceResourceAttributeFilter.Operator.init -> void
 Community.Zabbix.ZabbixApmTraceResourceAttributeFilter.Value.get -> string?
 Community.Zabbix.ZabbixApmTraceResourceAttributeFilter.Value.init -> void
@@ -1585,7 +1587,7 @@ Community.Zabbix.ZabbixApmTraceSpanAttributeFilter.<Clone>$() -> Community.Zabbi
 Community.Zabbix.ZabbixApmTraceSpanAttributeFilter.Equals(Community.Zabbix.ZabbixApmTraceSpanAttributeFilter? other) -> bool
 Community.Zabbix.ZabbixApmTraceSpanAttributeFilter.Key.get -> string!
 Community.Zabbix.ZabbixApmTraceSpanAttributeFilter.Key.init -> void
-Community.Zabbix.ZabbixApmTraceSpanAttributeFilter.Operator.get -> Community.Zabbix.ZabbixConditionOperator?
+Community.Zabbix.ZabbixApmTraceSpanAttributeFilter.Operator.get -> Community.Zabbix.ZabbixTagOperator?
 Community.Zabbix.ZabbixApmTraceSpanAttributeFilter.Operator.init -> void
 Community.Zabbix.ZabbixApmTraceSpanAttributeFilter.Value.get -> string?
 Community.Zabbix.ZabbixApmTraceSpanAttributeFilter.Value.init -> void
@@ -2127,6 +2129,10 @@ Community.Zabbix.ZabbixCepRuleOperation.NewTag.get -> string?
 Community.Zabbix.ZabbixCepRuleOperation.NewTag.init -> void
 Community.Zabbix.ZabbixCepRuleOperation.Position.get -> int?
 Community.Zabbix.ZabbixCepRuleOperation.Position.init -> void
+Community.Zabbix.ZabbixCepRuleOperation.Scope.get -> Community.Zabbix.ZabbixCepRuleScope?
+Community.Zabbix.ZabbixCepRuleOperation.Scope.init -> void
+Community.Zabbix.ZabbixCepRuleOperation.ScopeFilter.get -> System.Text.Json.JsonElement?
+Community.Zabbix.ZabbixCepRuleOperation.ScopeFilter.init -> void
 Community.Zabbix.ZabbixCepRuleOperation.Severity.get -> Community.Zabbix.ZabbixSeverity?
 Community.Zabbix.ZabbixCepRuleOperation.Severity.init -> void
 Community.Zabbix.ZabbixCepRuleOperation.SuppressDuration.get -> Community.Zabbix.ZabbixDuration?
@@ -2178,6 +2184,10 @@ Community.Zabbix.ZabbixCepRuleOperationRequest.NewTag.get -> string?
 Community.Zabbix.ZabbixCepRuleOperationRequest.NewTag.init -> void
 Community.Zabbix.ZabbixCepRuleOperationRequest.Position.get -> int
 Community.Zabbix.ZabbixCepRuleOperationRequest.Position.init -> void
+Community.Zabbix.ZabbixCepRuleOperationRequest.Scope.get -> Community.Zabbix.ZabbixCepRuleScope?
+Community.Zabbix.ZabbixCepRuleOperationRequest.Scope.init -> void
+Community.Zabbix.ZabbixCepRuleOperationRequest.ScopeFilter.get -> Community.Zabbix.ZabbixCepRuleOperationScopeFilterRequest?
+Community.Zabbix.ZabbixCepRuleOperationRequest.ScopeFilter.init -> void
 Community.Zabbix.ZabbixCepRuleOperationRequest.Severity.get -> Community.Zabbix.ZabbixSeverity?
 Community.Zabbix.ZabbixCepRuleOperationRequest.Severity.init -> void
 Community.Zabbix.ZabbixCepRuleOperationRequest.SuppressDuration.get -> Community.Zabbix.ZabbixDuration?
@@ -2190,6 +2200,31 @@ Community.Zabbix.ZabbixCepRuleOperationRequest.Type.get -> int
 Community.Zabbix.ZabbixCepRuleOperationRequest.Type.init -> void
 Community.Zabbix.ZabbixCepRuleOperationRequest.ZabbixCepRuleOperationRequest() -> void
 Community.Zabbix.ZabbixCepRuleOperationRequest.ZabbixCepRuleOperationRequest(int position, int executeWhen, int type) -> void
+Community.Zabbix.ZabbixCepRuleOperationScopeFilterConditionRequest
+Community.Zabbix.ZabbixCepRuleOperationScopeFilterConditionRequest.<Clone>$() -> Community.Zabbix.ZabbixCepRuleOperationScopeFilterConditionRequest!
+Community.Zabbix.ZabbixCepRuleOperationScopeFilterConditionRequest.Equals(Community.Zabbix.ZabbixCepRuleOperationScopeFilterConditionRequest? other) -> bool
+Community.Zabbix.ZabbixCepRuleOperationScopeFilterConditionRequest.FormulaId.get -> string?
+Community.Zabbix.ZabbixCepRuleOperationScopeFilterConditionRequest.FormulaId.init -> void
+Community.Zabbix.ZabbixCepRuleOperationScopeFilterConditionRequest.Operator.get -> Community.Zabbix.ZabbixConditionOperator
+Community.Zabbix.ZabbixCepRuleOperationScopeFilterConditionRequest.Operator.init -> void
+Community.Zabbix.ZabbixCepRuleOperationScopeFilterConditionRequest.Tag.get -> string?
+Community.Zabbix.ZabbixCepRuleOperationScopeFilterConditionRequest.Tag.init -> void
+Community.Zabbix.ZabbixCepRuleOperationScopeFilterConditionRequest.TagValue.get -> string?
+Community.Zabbix.ZabbixCepRuleOperationScopeFilterConditionRequest.TagValue.init -> void
+Community.Zabbix.ZabbixCepRuleOperationScopeFilterConditionRequest.Type.get -> int
+Community.Zabbix.ZabbixCepRuleOperationScopeFilterConditionRequest.Type.init -> void
+Community.Zabbix.ZabbixCepRuleOperationScopeFilterConditionRequest.ZabbixCepRuleOperationScopeFilterConditionRequest() -> void
+Community.Zabbix.ZabbixCepRuleOperationScopeFilterConditionRequest.ZabbixCepRuleOperationScopeFilterConditionRequest(int type, Community.Zabbix.ZabbixConditionOperator operator) -> void
+Community.Zabbix.ZabbixCepRuleOperationScopeFilterRequest
+Community.Zabbix.ZabbixCepRuleOperationScopeFilterRequest.<Clone>$() -> Community.Zabbix.ZabbixCepRuleOperationScopeFilterRequest!
+Community.Zabbix.ZabbixCepRuleOperationScopeFilterRequest.Conditions.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixCepRuleOperationScopeFilterConditionRequest!>?
+Community.Zabbix.ZabbixCepRuleOperationScopeFilterRequest.Conditions.init -> void
+Community.Zabbix.ZabbixCepRuleOperationScopeFilterRequest.Equals(Community.Zabbix.ZabbixCepRuleOperationScopeFilterRequest? other) -> bool
+Community.Zabbix.ZabbixCepRuleOperationScopeFilterRequest.EvaluationType.get -> Community.Zabbix.ZabbixConditionEvaluationType?
+Community.Zabbix.ZabbixCepRuleOperationScopeFilterRequest.EvaluationType.init -> void
+Community.Zabbix.ZabbixCepRuleOperationScopeFilterRequest.Formula.get -> string?
+Community.Zabbix.ZabbixCepRuleOperationScopeFilterRequest.Formula.init -> void
+Community.Zabbix.ZabbixCepRuleOperationScopeFilterRequest.ZabbixCepRuleOperationScopeFilterRequest() -> void
 Community.Zabbix.ZabbixCepRuleResetTimeWindowsRequest
 Community.Zabbix.ZabbixCepRuleResetTimeWindowsRequest.<Clone>$() -> Community.Zabbix.ZabbixCepRuleResetTimeWindowsRequest!
 Community.Zabbix.ZabbixCepRuleResetTimeWindowsRequest.AdditionalFields.get -> System.Collections.Generic.IDictionary<string!, System.Text.Json.JsonElement>?
@@ -2205,6 +2240,10 @@ Community.Zabbix.ZabbixCepRuleResetTimeWindowsResult.CepRuleId.get -> ulong?
 Community.Zabbix.ZabbixCepRuleResetTimeWindowsResult.CepRuleId.init -> void
 Community.Zabbix.ZabbixCepRuleResetTimeWindowsResult.Equals(Community.Zabbix.ZabbixCepRuleResetTimeWindowsResult? other) -> bool
 Community.Zabbix.ZabbixCepRuleResetTimeWindowsResult.ZabbixCepRuleResetTimeWindowsResult() -> void
+Community.Zabbix.ZabbixCepRuleScope
+Community.Zabbix.ZabbixCepRuleScope.AllEvents = 2 -> Community.Zabbix.ZabbixCepRuleScope
+Community.Zabbix.ZabbixCepRuleScope.CurrentEvent = 0 -> Community.Zabbix.ZabbixCepRuleScope
+Community.Zabbix.ZabbixCepRuleScope.OtherEvents = 1 -> Community.Zabbix.ZabbixCepRuleScope
 Community.Zabbix.ZabbixCepRuleStatus
 Community.Zabbix.ZabbixCepRuleStatus.Disabled = 1 -> Community.Zabbix.ZabbixCepRuleStatus
 Community.Zabbix.ZabbixCepRuleStatus.Enabled = 0 -> Community.Zabbix.ZabbixCepRuleStatus
@@ -3818,6 +3857,8 @@ Community.Zabbix.ZabbixDiscoveryRule.Filter.get -> Community.Zabbix.ZabbixLowLev
 Community.Zabbix.ZabbixDiscoveryRule.Filter.init -> void
 Community.Zabbix.ZabbixDiscoveryRule.FollowRedirects.get -> bool?
 Community.Zabbix.ZabbixDiscoveryRule.FollowRedirects.init -> void
+Community.Zabbix.ZabbixDiscoveryRule.Granularity.get -> Community.Zabbix.ZabbixDuration?
+Community.Zabbix.ZabbixDiscoveryRule.Granularity.init -> void
 Community.Zabbix.ZabbixDiscoveryRule.Graphs.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixGraphPrototype!>?
 Community.Zabbix.ZabbixDiscoveryRule.Graphs.init -> void
 Community.Zabbix.ZabbixDiscoveryRule.Headers.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixDiscoveryRuleHeader!>?
@@ -3846,6 +3887,8 @@ Community.Zabbix.ZabbixDiscoveryRule.Lifetime.get -> Community.Zabbix.ZabbixDura
 Community.Zabbix.ZabbixDiscoveryRule.Lifetime.init -> void
 Community.Zabbix.ZabbixDiscoveryRule.LifetimeType.get -> Community.Zabbix.ZabbixLowLevelDiscoveryLifetimeType?
 Community.Zabbix.ZabbixDiscoveryRule.LifetimeType.init -> void
+Community.Zabbix.ZabbixDiscoveryRule.LookbackLimit.get -> Community.Zabbix.ZabbixDuration?
+Community.Zabbix.ZabbixDiscoveryRule.LookbackLimit.init -> void
 Community.Zabbix.ZabbixDiscoveryRule.LowLevelDiscoveryMacroPaths.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixDiscoveryRuleLowLevelDiscoveryMacroPath!>?
 Community.Zabbix.ZabbixDiscoveryRule.LowLevelDiscoveryMacroPaths.init -> void
 Community.Zabbix.ZabbixDiscoveryRule.MasterItemId.get -> ulong?
@@ -3870,6 +3913,8 @@ Community.Zabbix.ZabbixDiscoveryRule.PrivateKey.get -> string?
 Community.Zabbix.ZabbixDiscoveryRule.PrivateKey.init -> void
 Community.Zabbix.ZabbixDiscoveryRule.PublicKey.get -> string?
 Community.Zabbix.ZabbixDiscoveryRule.PublicKey.init -> void
+Community.Zabbix.ZabbixDiscoveryRule.Query.get -> Community.Zabbix.ZabbixDiscoveryRuleQuery?
+Community.Zabbix.ZabbixDiscoveryRule.Query.init -> void
 Community.Zabbix.ZabbixDiscoveryRule.QueryFields.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixDiscoveryRuleQueryField!>?
 Community.Zabbix.ZabbixDiscoveryRule.QueryFields.init -> void
 Community.Zabbix.ZabbixDiscoveryRule.RequestMethod.get -> Community.Zabbix.ZabbixHttpRequestMethod?
@@ -3894,6 +3939,8 @@ Community.Zabbix.ZabbixDiscoveryRule.TemplateId.get -> ulong?
 Community.Zabbix.ZabbixDiscoveryRule.TemplateId.init -> void
 Community.Zabbix.ZabbixDiscoveryRule.Timeout.get -> Community.Zabbix.ZabbixDuration?
 Community.Zabbix.ZabbixDiscoveryRule.Timeout.init -> void
+Community.Zabbix.ZabbixDiscoveryRule.TimeShift.get -> Community.Zabbix.ZabbixDuration?
+Community.Zabbix.ZabbixDiscoveryRule.TimeShift.init -> void
 Community.Zabbix.ZabbixDiscoveryRule.TrapperHosts.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixPeer>?
 Community.Zabbix.ZabbixDiscoveryRule.TrapperHosts.init -> void
 Community.Zabbix.ZabbixDiscoveryRule.Triggers.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixTriggerPrototype!>?
@@ -3945,6 +3992,8 @@ Community.Zabbix.ZabbixDiscoveryRuleCreateRequest.Filter.get -> Community.Zabbix
 Community.Zabbix.ZabbixDiscoveryRuleCreateRequest.Filter.set -> void
 Community.Zabbix.ZabbixDiscoveryRuleCreateRequest.FollowRedirects.get -> bool?
 Community.Zabbix.ZabbixDiscoveryRuleCreateRequest.FollowRedirects.set -> void
+Community.Zabbix.ZabbixDiscoveryRuleCreateRequest.Granularity.get -> Community.Zabbix.ZabbixDuration?
+Community.Zabbix.ZabbixDiscoveryRuleCreateRequest.Granularity.set -> void
 Community.Zabbix.ZabbixDiscoveryRuleCreateRequest.Headers.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixDiscoveryRuleHeaderRequest!>?
 Community.Zabbix.ZabbixDiscoveryRuleCreateRequest.Headers.set -> void
 Community.Zabbix.ZabbixDiscoveryRuleCreateRequest.HostId.get -> ulong
@@ -3963,6 +4012,8 @@ Community.Zabbix.ZabbixDiscoveryRuleCreateRequest.Lifetime.get -> Community.Zabb
 Community.Zabbix.ZabbixDiscoveryRuleCreateRequest.Lifetime.set -> void
 Community.Zabbix.ZabbixDiscoveryRuleCreateRequest.LifetimeType.get -> Community.Zabbix.ZabbixLowLevelDiscoveryLifetimeType?
 Community.Zabbix.ZabbixDiscoveryRuleCreateRequest.LifetimeType.set -> void
+Community.Zabbix.ZabbixDiscoveryRuleCreateRequest.LookbackLimit.get -> Community.Zabbix.ZabbixDuration?
+Community.Zabbix.ZabbixDiscoveryRuleCreateRequest.LookbackLimit.set -> void
 Community.Zabbix.ZabbixDiscoveryRuleCreateRequest.LowLevelDiscoveryMacroPaths.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixDiscoveryRuleLowLevelDiscoveryMacroPathRequest!>?
 Community.Zabbix.ZabbixDiscoveryRuleCreateRequest.LowLevelDiscoveryMacroPaths.set -> void
 Community.Zabbix.ZabbixDiscoveryRuleCreateRequest.MasterItemId.get -> ulong?
@@ -3987,6 +4038,8 @@ Community.Zabbix.ZabbixDiscoveryRuleCreateRequest.PrivateKey.get -> string?
 Community.Zabbix.ZabbixDiscoveryRuleCreateRequest.PrivateKey.set -> void
 Community.Zabbix.ZabbixDiscoveryRuleCreateRequest.PublicKey.get -> string?
 Community.Zabbix.ZabbixDiscoveryRuleCreateRequest.PublicKey.set -> void
+Community.Zabbix.ZabbixDiscoveryRuleCreateRequest.Query.get -> Community.Zabbix.ZabbixDiscoveryRuleQueryRequest?
+Community.Zabbix.ZabbixDiscoveryRuleCreateRequest.Query.set -> void
 Community.Zabbix.ZabbixDiscoveryRuleCreateRequest.QueryFields.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixDiscoveryRuleQueryFieldRequest!>?
 Community.Zabbix.ZabbixDiscoveryRuleCreateRequest.QueryFields.set -> void
 Community.Zabbix.ZabbixDiscoveryRuleCreateRequest.RequestMethod.get -> Community.Zabbix.ZabbixHttpRequestMethod?
@@ -4007,6 +4060,8 @@ Community.Zabbix.ZabbixDiscoveryRuleCreateRequest.StatusCodes.get -> string?
 Community.Zabbix.ZabbixDiscoveryRuleCreateRequest.StatusCodes.set -> void
 Community.Zabbix.ZabbixDiscoveryRuleCreateRequest.Timeout.get -> Community.Zabbix.ZabbixDuration?
 Community.Zabbix.ZabbixDiscoveryRuleCreateRequest.Timeout.set -> void
+Community.Zabbix.ZabbixDiscoveryRuleCreateRequest.TimeShift.get -> Community.Zabbix.ZabbixDuration?
+Community.Zabbix.ZabbixDiscoveryRuleCreateRequest.TimeShift.set -> void
 Community.Zabbix.ZabbixDiscoveryRuleCreateRequest.TrapperHosts.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixPeer>?
 Community.Zabbix.ZabbixDiscoveryRuleCreateRequest.TrapperHosts.set -> void
 Community.Zabbix.ZabbixDiscoveryRuleCreateRequest.Type.get -> Community.Zabbix.ZabbixItemType
@@ -4070,6 +4125,8 @@ Community.Zabbix.ZabbixDiscoveryRuleGetFilter.Error.get -> System.Collections.Ge
 Community.Zabbix.ZabbixDiscoveryRuleGetFilter.Error.set -> void
 Community.Zabbix.ZabbixDiscoveryRuleGetFilter.FollowRedirects.get -> System.Collections.Generic.IReadOnlyList<bool>?
 Community.Zabbix.ZabbixDiscoveryRuleGetFilter.FollowRedirects.set -> void
+Community.Zabbix.ZabbixDiscoveryRuleGetFilter.Granularity.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixDuration>?
+Community.Zabbix.ZabbixDiscoveryRuleGetFilter.Granularity.set -> void
 Community.Zabbix.ZabbixDiscoveryRuleGetFilter.HostId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
 Community.Zabbix.ZabbixDiscoveryRuleGetFilter.HostId.set -> void
 Community.Zabbix.ZabbixDiscoveryRuleGetFilter.HttpProxy.get -> System.Collections.Generic.IReadOnlyList<string!>?
@@ -4088,6 +4145,8 @@ Community.Zabbix.ZabbixDiscoveryRuleGetFilter.Lifetime.get -> System.Collections
 Community.Zabbix.ZabbixDiscoveryRuleGetFilter.Lifetime.set -> void
 Community.Zabbix.ZabbixDiscoveryRuleGetFilter.LifetimeType.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixLowLevelDiscoveryLifetimeType>?
 Community.Zabbix.ZabbixDiscoveryRuleGetFilter.LifetimeType.set -> void
+Community.Zabbix.ZabbixDiscoveryRuleGetFilter.LookbackLimit.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixDuration>?
+Community.Zabbix.ZabbixDiscoveryRuleGetFilter.LookbackLimit.set -> void
 Community.Zabbix.ZabbixDiscoveryRuleGetFilter.MasterItemId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
 Community.Zabbix.ZabbixDiscoveryRuleGetFilter.MasterItemId.set -> void
 Community.Zabbix.ZabbixDiscoveryRuleGetFilter.Name.get -> System.Collections.Generic.IReadOnlyList<string!>?
@@ -4122,6 +4181,8 @@ Community.Zabbix.ZabbixDiscoveryRuleGetFilter.TemplateId.get -> System.Collectio
 Community.Zabbix.ZabbixDiscoveryRuleGetFilter.TemplateId.set -> void
 Community.Zabbix.ZabbixDiscoveryRuleGetFilter.Timeout.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixDuration>?
 Community.Zabbix.ZabbixDiscoveryRuleGetFilter.Timeout.set -> void
+Community.Zabbix.ZabbixDiscoveryRuleGetFilter.TimeShift.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixDuration>?
+Community.Zabbix.ZabbixDiscoveryRuleGetFilter.TimeShift.set -> void
 Community.Zabbix.ZabbixDiscoveryRuleGetFilter.TrapperHosts.get -> System.Collections.Generic.IReadOnlyList<string!>?
 Community.Zabbix.ZabbixDiscoveryRuleGetFilter.TrapperHosts.set -> void
 Community.Zabbix.ZabbixDiscoveryRuleGetFilter.Type.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixItemType>?
@@ -4218,6 +4279,8 @@ Community.Zabbix.ZabbixDiscoveryRuleGetSearch.EnabledLifetime.set -> void
 Community.Zabbix.ZabbixDiscoveryRuleGetSearch.Equals(Community.Zabbix.ZabbixDiscoveryRuleGetSearch? other) -> bool
 Community.Zabbix.ZabbixDiscoveryRuleGetSearch.Error.get -> string?
 Community.Zabbix.ZabbixDiscoveryRuleGetSearch.Error.set -> void
+Community.Zabbix.ZabbixDiscoveryRuleGetSearch.Granularity.get -> string?
+Community.Zabbix.ZabbixDiscoveryRuleGetSearch.Granularity.set -> void
 Community.Zabbix.ZabbixDiscoveryRuleGetSearch.HttpProxy.get -> string?
 Community.Zabbix.ZabbixDiscoveryRuleGetSearch.HttpProxy.set -> void
 Community.Zabbix.ZabbixDiscoveryRuleGetSearch.IpmiSensor.get -> string?
@@ -4228,6 +4291,8 @@ Community.Zabbix.ZabbixDiscoveryRuleGetSearch.Key.get -> string?
 Community.Zabbix.ZabbixDiscoveryRuleGetSearch.Key.set -> void
 Community.Zabbix.ZabbixDiscoveryRuleGetSearch.Lifetime.get -> string?
 Community.Zabbix.ZabbixDiscoveryRuleGetSearch.Lifetime.set -> void
+Community.Zabbix.ZabbixDiscoveryRuleGetSearch.LookbackLimit.get -> string?
+Community.Zabbix.ZabbixDiscoveryRuleGetSearch.LookbackLimit.set -> void
 Community.Zabbix.ZabbixDiscoveryRuleGetSearch.Name.get -> string?
 Community.Zabbix.ZabbixDiscoveryRuleGetSearch.Name.set -> void
 Community.Zabbix.ZabbixDiscoveryRuleGetSearch.Posts.get -> string?
@@ -4246,6 +4311,8 @@ Community.Zabbix.ZabbixDiscoveryRuleGetSearch.StatusCodes.get -> string?
 Community.Zabbix.ZabbixDiscoveryRuleGetSearch.StatusCodes.set -> void
 Community.Zabbix.ZabbixDiscoveryRuleGetSearch.Timeout.get -> string?
 Community.Zabbix.ZabbixDiscoveryRuleGetSearch.Timeout.set -> void
+Community.Zabbix.ZabbixDiscoveryRuleGetSearch.TimeShift.get -> string?
+Community.Zabbix.ZabbixDiscoveryRuleGetSearch.TimeShift.set -> void
 Community.Zabbix.ZabbixDiscoveryRuleGetSearch.TrapperHosts.get -> string?
 Community.Zabbix.ZabbixDiscoveryRuleGetSearch.TrapperHosts.set -> void
 Community.Zabbix.ZabbixDiscoveryRuleGetSearch.TypeParameters.get -> string?
@@ -4491,6 +4558,8 @@ Community.Zabbix.ZabbixDiscoveryRulePrototype.Filter.get -> Community.Zabbix.Zab
 Community.Zabbix.ZabbixDiscoveryRulePrototype.Filter.init -> void
 Community.Zabbix.ZabbixDiscoveryRulePrototype.FollowRedirects.get -> bool?
 Community.Zabbix.ZabbixDiscoveryRulePrototype.FollowRedirects.init -> void
+Community.Zabbix.ZabbixDiscoveryRulePrototype.Granularity.get -> Community.Zabbix.ZabbixDuration?
+Community.Zabbix.ZabbixDiscoveryRulePrototype.Granularity.init -> void
 Community.Zabbix.ZabbixDiscoveryRulePrototype.Graphs.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixGraphPrototype!>?
 Community.Zabbix.ZabbixDiscoveryRulePrototype.Graphs.init -> void
 Community.Zabbix.ZabbixDiscoveryRulePrototype.Headers.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixDiscoveryRulePrototypeHeader!>?
@@ -4519,6 +4588,8 @@ Community.Zabbix.ZabbixDiscoveryRulePrototype.Lifetime.get -> Community.Zabbix.Z
 Community.Zabbix.ZabbixDiscoveryRulePrototype.Lifetime.init -> void
 Community.Zabbix.ZabbixDiscoveryRulePrototype.LifetimeType.get -> Community.Zabbix.ZabbixLowLevelDiscoveryLifetimeType?
 Community.Zabbix.ZabbixDiscoveryRulePrototype.LifetimeType.init -> void
+Community.Zabbix.ZabbixDiscoveryRulePrototype.LookbackLimit.get -> Community.Zabbix.ZabbixDuration?
+Community.Zabbix.ZabbixDiscoveryRulePrototype.LookbackLimit.init -> void
 Community.Zabbix.ZabbixDiscoveryRulePrototype.LowLevelDiscoveryMacroPaths.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixDiscoveryRulePrototypeLowLevelDiscoveryMacroPath!>?
 Community.Zabbix.ZabbixDiscoveryRulePrototype.LowLevelDiscoveryMacroPaths.init -> void
 Community.Zabbix.ZabbixDiscoveryRulePrototype.MasterItemId.get -> ulong?
@@ -4543,6 +4614,8 @@ Community.Zabbix.ZabbixDiscoveryRulePrototype.PrivateKey.get -> string?
 Community.Zabbix.ZabbixDiscoveryRulePrototype.PrivateKey.init -> void
 Community.Zabbix.ZabbixDiscoveryRulePrototype.PublicKey.get -> string?
 Community.Zabbix.ZabbixDiscoveryRulePrototype.PublicKey.init -> void
+Community.Zabbix.ZabbixDiscoveryRulePrototype.Query.get -> Community.Zabbix.ZabbixDiscoveryRulePrototypeQuery?
+Community.Zabbix.ZabbixDiscoveryRulePrototype.Query.init -> void
 Community.Zabbix.ZabbixDiscoveryRulePrototype.QueryFields.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryField!>?
 Community.Zabbix.ZabbixDiscoveryRulePrototype.QueryFields.init -> void
 Community.Zabbix.ZabbixDiscoveryRulePrototype.RequestMethod.get -> Community.Zabbix.ZabbixHttpRequestMethod?
@@ -4565,6 +4638,8 @@ Community.Zabbix.ZabbixDiscoveryRulePrototype.TemplateId.get -> ulong?
 Community.Zabbix.ZabbixDiscoveryRulePrototype.TemplateId.init -> void
 Community.Zabbix.ZabbixDiscoveryRulePrototype.Timeout.get -> Community.Zabbix.ZabbixDuration?
 Community.Zabbix.ZabbixDiscoveryRulePrototype.Timeout.init -> void
+Community.Zabbix.ZabbixDiscoveryRulePrototype.TimeShift.get -> Community.Zabbix.ZabbixDuration?
+Community.Zabbix.ZabbixDiscoveryRulePrototype.TimeShift.init -> void
 Community.Zabbix.ZabbixDiscoveryRulePrototype.TrapperHosts.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixPeer>?
 Community.Zabbix.ZabbixDiscoveryRulePrototype.TrapperHosts.init -> void
 Community.Zabbix.ZabbixDiscoveryRulePrototype.Triggers.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixTriggerPrototype!>?
@@ -4607,6 +4682,8 @@ Community.Zabbix.ZabbixDiscoveryRulePrototypeCreateRequest.Filter.get -> Communi
 Community.Zabbix.ZabbixDiscoveryRulePrototypeCreateRequest.Filter.set -> void
 Community.Zabbix.ZabbixDiscoveryRulePrototypeCreateRequest.FollowRedirects.get -> bool?
 Community.Zabbix.ZabbixDiscoveryRulePrototypeCreateRequest.FollowRedirects.set -> void
+Community.Zabbix.ZabbixDiscoveryRulePrototypeCreateRequest.Granularity.get -> Community.Zabbix.ZabbixDuration?
+Community.Zabbix.ZabbixDiscoveryRulePrototypeCreateRequest.Granularity.set -> void
 Community.Zabbix.ZabbixDiscoveryRulePrototypeCreateRequest.Headers.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixDiscoveryRulePrototypeHeaderRequest!>?
 Community.Zabbix.ZabbixDiscoveryRulePrototypeCreateRequest.Headers.set -> void
 Community.Zabbix.ZabbixDiscoveryRulePrototypeCreateRequest.HostId.get -> ulong
@@ -4625,6 +4702,8 @@ Community.Zabbix.ZabbixDiscoveryRulePrototypeCreateRequest.Lifetime.get -> Commu
 Community.Zabbix.ZabbixDiscoveryRulePrototypeCreateRequest.Lifetime.set -> void
 Community.Zabbix.ZabbixDiscoveryRulePrototypeCreateRequest.LifetimeType.get -> Community.Zabbix.ZabbixLowLevelDiscoveryLifetimeType?
 Community.Zabbix.ZabbixDiscoveryRulePrototypeCreateRequest.LifetimeType.set -> void
+Community.Zabbix.ZabbixDiscoveryRulePrototypeCreateRequest.LookbackLimit.get -> Community.Zabbix.ZabbixDuration?
+Community.Zabbix.ZabbixDiscoveryRulePrototypeCreateRequest.LookbackLimit.set -> void
 Community.Zabbix.ZabbixDiscoveryRulePrototypeCreateRequest.LowLevelDiscoveryMacroPaths.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixDiscoveryRulePrototypeLowLevelDiscoveryMacroPathRequest!>?
 Community.Zabbix.ZabbixDiscoveryRulePrototypeCreateRequest.LowLevelDiscoveryMacroPaths.set -> void
 Community.Zabbix.ZabbixDiscoveryRulePrototypeCreateRequest.MasterItemId.get -> ulong?
@@ -4649,6 +4728,8 @@ Community.Zabbix.ZabbixDiscoveryRulePrototypeCreateRequest.PrivateKey.get -> str
 Community.Zabbix.ZabbixDiscoveryRulePrototypeCreateRequest.PrivateKey.set -> void
 Community.Zabbix.ZabbixDiscoveryRulePrototypeCreateRequest.PublicKey.get -> string?
 Community.Zabbix.ZabbixDiscoveryRulePrototypeCreateRequest.PublicKey.set -> void
+Community.Zabbix.ZabbixDiscoveryRulePrototypeCreateRequest.Query.get -> Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryRequest?
+Community.Zabbix.ZabbixDiscoveryRulePrototypeCreateRequest.Query.set -> void
 Community.Zabbix.ZabbixDiscoveryRulePrototypeCreateRequest.QueryFields.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFieldRequest!>?
 Community.Zabbix.ZabbixDiscoveryRulePrototypeCreateRequest.QueryFields.set -> void
 Community.Zabbix.ZabbixDiscoveryRulePrototypeCreateRequest.RequestMethod.get -> Community.Zabbix.ZabbixHttpRequestMethod?
@@ -4671,6 +4752,8 @@ Community.Zabbix.ZabbixDiscoveryRulePrototypeCreateRequest.StatusCodes.get -> st
 Community.Zabbix.ZabbixDiscoveryRulePrototypeCreateRequest.StatusCodes.set -> void
 Community.Zabbix.ZabbixDiscoveryRulePrototypeCreateRequest.Timeout.get -> Community.Zabbix.ZabbixDuration?
 Community.Zabbix.ZabbixDiscoveryRulePrototypeCreateRequest.Timeout.set -> void
+Community.Zabbix.ZabbixDiscoveryRulePrototypeCreateRequest.TimeShift.get -> Community.Zabbix.ZabbixDuration?
+Community.Zabbix.ZabbixDiscoveryRulePrototypeCreateRequest.TimeShift.set -> void
 Community.Zabbix.ZabbixDiscoveryRulePrototypeCreateRequest.TrapperHosts.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixPeer>?
 Community.Zabbix.ZabbixDiscoveryRulePrototypeCreateRequest.TrapperHosts.set -> void
 Community.Zabbix.ZabbixDiscoveryRulePrototypeCreateRequest.Type.get -> Community.Zabbix.ZabbixItemType
@@ -4734,6 +4817,8 @@ Community.Zabbix.ZabbixDiscoveryRulePrototypeGetFilter.EnabledLifetimeType.set -
 Community.Zabbix.ZabbixDiscoveryRulePrototypeGetFilter.Equals(Community.Zabbix.ZabbixDiscoveryRulePrototypeGetFilter? other) -> bool
 Community.Zabbix.ZabbixDiscoveryRulePrototypeGetFilter.FollowRedirects.get -> System.Collections.Generic.IReadOnlyList<bool>?
 Community.Zabbix.ZabbixDiscoveryRulePrototypeGetFilter.FollowRedirects.set -> void
+Community.Zabbix.ZabbixDiscoveryRulePrototypeGetFilter.Granularity.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixDuration>?
+Community.Zabbix.ZabbixDiscoveryRulePrototypeGetFilter.Granularity.set -> void
 Community.Zabbix.ZabbixDiscoveryRulePrototypeGetFilter.HostId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
 Community.Zabbix.ZabbixDiscoveryRulePrototypeGetFilter.HostId.set -> void
 Community.Zabbix.ZabbixDiscoveryRulePrototypeGetFilter.HttpProxy.get -> System.Collections.Generic.IReadOnlyList<string!>?
@@ -4752,6 +4837,8 @@ Community.Zabbix.ZabbixDiscoveryRulePrototypeGetFilter.Lifetime.get -> System.Co
 Community.Zabbix.ZabbixDiscoveryRulePrototypeGetFilter.Lifetime.set -> void
 Community.Zabbix.ZabbixDiscoveryRulePrototypeGetFilter.LifetimeType.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixLowLevelDiscoveryLifetimeType>?
 Community.Zabbix.ZabbixDiscoveryRulePrototypeGetFilter.LifetimeType.set -> void
+Community.Zabbix.ZabbixDiscoveryRulePrototypeGetFilter.LookbackLimit.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixDuration>?
+Community.Zabbix.ZabbixDiscoveryRulePrototypeGetFilter.LookbackLimit.set -> void
 Community.Zabbix.ZabbixDiscoveryRulePrototypeGetFilter.MasterItemId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
 Community.Zabbix.ZabbixDiscoveryRulePrototypeGetFilter.MasterItemId.set -> void
 Community.Zabbix.ZabbixDiscoveryRulePrototypeGetFilter.Name.get -> System.Collections.Generic.IReadOnlyList<string!>?
@@ -4784,6 +4871,8 @@ Community.Zabbix.ZabbixDiscoveryRulePrototypeGetFilter.TemplateId.get -> System.
 Community.Zabbix.ZabbixDiscoveryRulePrototypeGetFilter.TemplateId.set -> void
 Community.Zabbix.ZabbixDiscoveryRulePrototypeGetFilter.Timeout.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixDuration>?
 Community.Zabbix.ZabbixDiscoveryRulePrototypeGetFilter.Timeout.set -> void
+Community.Zabbix.ZabbixDiscoveryRulePrototypeGetFilter.TimeShift.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixDuration>?
+Community.Zabbix.ZabbixDiscoveryRulePrototypeGetFilter.TimeShift.set -> void
 Community.Zabbix.ZabbixDiscoveryRulePrototypeGetFilter.TrapperHosts.get -> System.Collections.Generic.IReadOnlyList<string!>?
 Community.Zabbix.ZabbixDiscoveryRulePrototypeGetFilter.TrapperHosts.set -> void
 Community.Zabbix.ZabbixDiscoveryRulePrototypeGetFilter.Type.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixItemType>?
@@ -4882,6 +4971,8 @@ Community.Zabbix.ZabbixDiscoveryRulePrototypeGetSearch.Description.set -> void
 Community.Zabbix.ZabbixDiscoveryRulePrototypeGetSearch.EnabledLifetime.get -> string?
 Community.Zabbix.ZabbixDiscoveryRulePrototypeGetSearch.EnabledLifetime.set -> void
 Community.Zabbix.ZabbixDiscoveryRulePrototypeGetSearch.Equals(Community.Zabbix.ZabbixDiscoveryRulePrototypeGetSearch? other) -> bool
+Community.Zabbix.ZabbixDiscoveryRulePrototypeGetSearch.Granularity.get -> string?
+Community.Zabbix.ZabbixDiscoveryRulePrototypeGetSearch.Granularity.set -> void
 Community.Zabbix.ZabbixDiscoveryRulePrototypeGetSearch.HttpProxy.get -> string?
 Community.Zabbix.ZabbixDiscoveryRulePrototypeGetSearch.HttpProxy.set -> void
 Community.Zabbix.ZabbixDiscoveryRulePrototypeGetSearch.IpmiSensor.get -> string?
@@ -4892,6 +4983,8 @@ Community.Zabbix.ZabbixDiscoveryRulePrototypeGetSearch.Key.get -> string?
 Community.Zabbix.ZabbixDiscoveryRulePrototypeGetSearch.Key.set -> void
 Community.Zabbix.ZabbixDiscoveryRulePrototypeGetSearch.Lifetime.get -> string?
 Community.Zabbix.ZabbixDiscoveryRulePrototypeGetSearch.Lifetime.set -> void
+Community.Zabbix.ZabbixDiscoveryRulePrototypeGetSearch.LookbackLimit.get -> string?
+Community.Zabbix.ZabbixDiscoveryRulePrototypeGetSearch.LookbackLimit.set -> void
 Community.Zabbix.ZabbixDiscoveryRulePrototypeGetSearch.Name.get -> string?
 Community.Zabbix.ZabbixDiscoveryRulePrototypeGetSearch.Name.set -> void
 Community.Zabbix.ZabbixDiscoveryRulePrototypeGetSearch.Posts.get -> string?
@@ -4910,6 +5003,8 @@ Community.Zabbix.ZabbixDiscoveryRulePrototypeGetSearch.StatusCodes.get -> string
 Community.Zabbix.ZabbixDiscoveryRulePrototypeGetSearch.StatusCodes.set -> void
 Community.Zabbix.ZabbixDiscoveryRulePrototypeGetSearch.Timeout.get -> string?
 Community.Zabbix.ZabbixDiscoveryRulePrototypeGetSearch.Timeout.set -> void
+Community.Zabbix.ZabbixDiscoveryRulePrototypeGetSearch.TimeShift.get -> string?
+Community.Zabbix.ZabbixDiscoveryRulePrototypeGetSearch.TimeShift.set -> void
 Community.Zabbix.ZabbixDiscoveryRulePrototypeGetSearch.TrapperHosts.get -> string?
 Community.Zabbix.ZabbixDiscoveryRulePrototypeGetSearch.TrapperHosts.set -> void
 Community.Zabbix.ZabbixDiscoveryRulePrototypeGetSearch.TypeParameters.get -> string?
@@ -5124,6 +5219,76 @@ Community.Zabbix.ZabbixDiscoveryRulePrototypeParameterRequest.Value.get -> strin
 Community.Zabbix.ZabbixDiscoveryRulePrototypeParameterRequest.Value.init -> void
 Community.Zabbix.ZabbixDiscoveryRulePrototypeParameterRequest.ZabbixDiscoveryRulePrototypeParameterRequest() -> void
 Community.Zabbix.ZabbixDiscoveryRulePrototypeParameterRequest.ZabbixDiscoveryRulePrototypeParameterRequest(string! name, string! value) -> void
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQuery
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQuery.<Clone>$() -> Community.Zabbix.ZabbixDiscoveryRulePrototypeQuery!
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQuery.AggregatedColumns.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryAggregatedColumn!>?
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQuery.AggregatedColumns.init -> void
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQuery.Columns.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryColumn!>?
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQuery.Columns.init -> void
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQuery.Equals(Community.Zabbix.ZabbixDiscoveryRulePrototypeQuery? other) -> bool
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQuery.Filter.get -> Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFilter?
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQuery.Filter.init -> void
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQuery.MetricPointType.get -> Community.Zabbix.ZabbixTelemetryMetricPointType?
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQuery.MetricPointType.init -> void
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQuery.SignalType.get -> Community.Zabbix.ZabbixTelemetrySignalType?
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQuery.SignalType.init -> void
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQuery.ZabbixDiscoveryRulePrototypeQuery() -> void
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryAggregatedColumn
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryAggregatedColumn.<Clone>$() -> Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryAggregatedColumn!
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryAggregatedColumn.Alias.get -> string?
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryAggregatedColumn.Alias.init -> void
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryAggregatedColumn.Column.get -> string?
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryAggregatedColumn.Column.init -> void
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryAggregatedColumn.Equals(Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryAggregatedColumn? other) -> bool
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryAggregatedColumn.Function.get -> Community.Zabbix.ZabbixAggregate?
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryAggregatedColumn.Function.init -> void
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryAggregatedColumn.Parameters.get -> System.Collections.Generic.IReadOnlyList<double>?
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryAggregatedColumn.Parameters.init -> void
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryAggregatedColumn.ZabbixDiscoveryRulePrototypeQueryAggregatedColumn() -> void
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryAggregatedColumnRequest
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryAggregatedColumnRequest.<Clone>$() -> Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryAggregatedColumnRequest!
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryAggregatedColumnRequest.Alias.get -> string!
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryAggregatedColumnRequest.Alias.init -> void
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryAggregatedColumnRequest.Column.get -> string?
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryAggregatedColumnRequest.Column.init -> void
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryAggregatedColumnRequest.Equals(Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryAggregatedColumnRequest? other) -> bool
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryAggregatedColumnRequest.Function.get -> Community.Zabbix.ZabbixAggregate
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryAggregatedColumnRequest.Function.init -> void
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryAggregatedColumnRequest.Parameters.get -> System.Collections.Generic.IReadOnlyList<double>?
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryAggregatedColumnRequest.Parameters.init -> void
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryAggregatedColumnRequest.ZabbixDiscoveryRulePrototypeQueryAggregatedColumnRequest() -> void
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryAggregatedColumnRequest.ZabbixDiscoveryRulePrototypeQueryAggregatedColumnRequest(Community.Zabbix.ZabbixAggregate function, string! alias) -> void
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryColumn
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryColumn.<Clone>$() -> Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryColumn!
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryColumn.AttributeKey.get -> string?
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryColumn.AttributeKey.init -> void
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryColumn.Column.get -> string?
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryColumn.Column.init -> void
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryColumn.Equals(Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryColumn? other) -> bool
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryColumn.ZabbixDiscoveryRulePrototypeQueryColumn() -> void
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryColumnRequest
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryColumnRequest.<Clone>$() -> Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryColumnRequest!
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryColumnRequest.AttributeKey.get -> string?
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryColumnRequest.AttributeKey.init -> void
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryColumnRequest.Column.get -> string!
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryColumnRequest.Column.init -> void
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryColumnRequest.Equals(Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryColumnRequest? other) -> bool
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryColumnRequest.ZabbixDiscoveryRulePrototypeQueryColumnRequest() -> void
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryColumnRequest.ZabbixDiscoveryRulePrototypeQueryColumnRequest(string! column) -> void
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryCondition
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryCondition.<Clone>$() -> Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryCondition!
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryCondition.AttributeKey.get -> string?
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryCondition.AttributeKey.init -> void
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryCondition.Column.get -> string?
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryCondition.Column.init -> void
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryCondition.Equals(Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryCondition? other) -> bool
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryCondition.FormulaId.get -> string?
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryCondition.FormulaId.init -> void
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryCondition.Operator.get -> Community.Zabbix.ZabbixConditionOperator?
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryCondition.Operator.init -> void
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryCondition.Value.get -> string?
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryCondition.Value.init -> void
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryCondition.ZabbixDiscoveryRulePrototypeQueryCondition() -> void
 Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryField
 Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryField.<Clone>$() -> Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryField!
 Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryField.Equals(Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryField? other) -> bool
@@ -5141,6 +5306,57 @@ Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFieldRequest.Value.get -> stri
 Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFieldRequest.Value.init -> void
 Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFieldRequest.ZabbixDiscoveryRulePrototypeQueryFieldRequest() -> void
 Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFieldRequest.ZabbixDiscoveryRulePrototypeQueryFieldRequest(string! name, string! value) -> void
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFilter
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFilter.<Clone>$() -> Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFilter!
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFilter.Conditions.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryCondition!>?
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFilter.Conditions.init -> void
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFilter.Equals(Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFilter? other) -> bool
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFilter.EvaluationType.get -> Community.Zabbix.ZabbixConditionEvaluationType?
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFilter.EvaluationType.init -> void
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFilter.Formula.get -> string?
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFilter.Formula.init -> void
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFilter.ZabbixDiscoveryRulePrototypeQueryFilter() -> void
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFilterConditionRequest
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFilterConditionRequest.<Clone>$() -> Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFilterConditionRequest!
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFilterConditionRequest.AttributeKey.get -> string?
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFilterConditionRequest.AttributeKey.init -> void
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFilterConditionRequest.Column.get -> string!
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFilterConditionRequest.Column.init -> void
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFilterConditionRequest.Equals(Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFilterConditionRequest? other) -> bool
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFilterConditionRequest.FormulaId.get -> string?
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFilterConditionRequest.FormulaId.init -> void
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFilterConditionRequest.Operator.get -> Community.Zabbix.ZabbixConditionOperator
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFilterConditionRequest.Operator.init -> void
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFilterConditionRequest.Value.get -> string?
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFilterConditionRequest.Value.init -> void
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFilterConditionRequest.ZabbixDiscoveryRulePrototypeQueryFilterConditionRequest() -> void
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFilterConditionRequest.ZabbixDiscoveryRulePrototypeQueryFilterConditionRequest(string! column, Community.Zabbix.ZabbixConditionOperator operator) -> void
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFilterRequest
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFilterRequest.<Clone>$() -> Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFilterRequest!
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFilterRequest.Conditions.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFilterConditionRequest!>!
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFilterRequest.Conditions.init -> void
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFilterRequest.Equals(Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFilterRequest? other) -> bool
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFilterRequest.EvaluationType.get -> Community.Zabbix.ZabbixConditionEvaluationType
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFilterRequest.EvaluationType.init -> void
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFilterRequest.Formula.get -> string?
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFilterRequest.Formula.init -> void
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFilterRequest.ZabbixDiscoveryRulePrototypeQueryFilterRequest() -> void
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFilterRequest.ZabbixDiscoveryRulePrototypeQueryFilterRequest(Community.Zabbix.ZabbixConditionEvaluationType evaluationType, System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFilterConditionRequest!>! conditions) -> void
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryRequest
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryRequest.<Clone>$() -> Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryRequest!
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryRequest.AggregatedColumns.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryAggregatedColumnRequest!>!
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryRequest.AggregatedColumns.init -> void
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryRequest.Columns.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryColumnRequest!>!
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryRequest.Columns.init -> void
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryRequest.Equals(Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryRequest? other) -> bool
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryRequest.Filter.get -> Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFilterRequest!
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryRequest.Filter.init -> void
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryRequest.MetricPointType.get -> Community.Zabbix.ZabbixTelemetryMetricPointType?
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryRequest.MetricPointType.init -> void
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryRequest.SignalType.get -> Community.Zabbix.ZabbixTelemetrySignalType
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryRequest.SignalType.init -> void
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryRequest.ZabbixDiscoveryRulePrototypeQueryRequest() -> void
+Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryRequest.ZabbixDiscoveryRulePrototypeQueryRequest(Community.Zabbix.ZabbixTelemetrySignalType signalType, Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFilterRequest! filter, System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryColumnRequest!>! columns, System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryAggregatedColumnRequest!>! aggregatedColumns) -> void
 Community.Zabbix.ZabbixDiscoveryRulePrototypeUpdateRequest
 Community.Zabbix.ZabbixDiscoveryRulePrototypeUpdateRequest.<Clone>$() -> Community.Zabbix.ZabbixDiscoveryRulePrototypeUpdateRequest!
 Community.Zabbix.ZabbixDiscoveryRulePrototypeUpdateRequest.AdditionalFields.get -> System.Collections.Generic.IDictionary<string!, System.Text.Json.JsonElement>?
@@ -5164,6 +5380,8 @@ Community.Zabbix.ZabbixDiscoveryRulePrototypeUpdateRequest.Filter.get -> Communi
 Community.Zabbix.ZabbixDiscoveryRulePrototypeUpdateRequest.Filter.set -> void
 Community.Zabbix.ZabbixDiscoveryRulePrototypeUpdateRequest.FollowRedirects.get -> bool?
 Community.Zabbix.ZabbixDiscoveryRulePrototypeUpdateRequest.FollowRedirects.set -> void
+Community.Zabbix.ZabbixDiscoveryRulePrototypeUpdateRequest.Granularity.get -> Community.Zabbix.ZabbixDuration?
+Community.Zabbix.ZabbixDiscoveryRulePrototypeUpdateRequest.Granularity.set -> void
 Community.Zabbix.ZabbixDiscoveryRulePrototypeUpdateRequest.Headers.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixDiscoveryRulePrototypeHeaderRequest!>?
 Community.Zabbix.ZabbixDiscoveryRulePrototypeUpdateRequest.Headers.set -> void
 Community.Zabbix.ZabbixDiscoveryRulePrototypeUpdateRequest.HttpProxy.get -> string?
@@ -5182,6 +5400,8 @@ Community.Zabbix.ZabbixDiscoveryRulePrototypeUpdateRequest.Lifetime.get -> Commu
 Community.Zabbix.ZabbixDiscoveryRulePrototypeUpdateRequest.Lifetime.set -> void
 Community.Zabbix.ZabbixDiscoveryRulePrototypeUpdateRequest.LifetimeType.get -> Community.Zabbix.ZabbixLowLevelDiscoveryLifetimeType?
 Community.Zabbix.ZabbixDiscoveryRulePrototypeUpdateRequest.LifetimeType.set -> void
+Community.Zabbix.ZabbixDiscoveryRulePrototypeUpdateRequest.LookbackLimit.get -> Community.Zabbix.ZabbixDuration?
+Community.Zabbix.ZabbixDiscoveryRulePrototypeUpdateRequest.LookbackLimit.set -> void
 Community.Zabbix.ZabbixDiscoveryRulePrototypeUpdateRequest.LowLevelDiscoveryMacroPaths.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixDiscoveryRulePrototypeLowLevelDiscoveryMacroPathRequest!>?
 Community.Zabbix.ZabbixDiscoveryRulePrototypeUpdateRequest.LowLevelDiscoveryMacroPaths.set -> void
 Community.Zabbix.ZabbixDiscoveryRulePrototypeUpdateRequest.MasterItemId.get -> ulong?
@@ -5206,6 +5426,8 @@ Community.Zabbix.ZabbixDiscoveryRulePrototypeUpdateRequest.PrivateKey.get -> str
 Community.Zabbix.ZabbixDiscoveryRulePrototypeUpdateRequest.PrivateKey.set -> void
 Community.Zabbix.ZabbixDiscoveryRulePrototypeUpdateRequest.PublicKey.get -> string?
 Community.Zabbix.ZabbixDiscoveryRulePrototypeUpdateRequest.PublicKey.set -> void
+Community.Zabbix.ZabbixDiscoveryRulePrototypeUpdateRequest.Query.get -> Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryRequest?
+Community.Zabbix.ZabbixDiscoveryRulePrototypeUpdateRequest.Query.set -> void
 Community.Zabbix.ZabbixDiscoveryRulePrototypeUpdateRequest.QueryFields.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFieldRequest!>?
 Community.Zabbix.ZabbixDiscoveryRulePrototypeUpdateRequest.QueryFields.set -> void
 Community.Zabbix.ZabbixDiscoveryRulePrototypeUpdateRequest.RequestMethod.get -> Community.Zabbix.ZabbixHttpRequestMethod?
@@ -5226,6 +5448,8 @@ Community.Zabbix.ZabbixDiscoveryRulePrototypeUpdateRequest.StatusCodes.get -> st
 Community.Zabbix.ZabbixDiscoveryRulePrototypeUpdateRequest.StatusCodes.set -> void
 Community.Zabbix.ZabbixDiscoveryRulePrototypeUpdateRequest.Timeout.get -> Community.Zabbix.ZabbixDuration?
 Community.Zabbix.ZabbixDiscoveryRulePrototypeUpdateRequest.Timeout.set -> void
+Community.Zabbix.ZabbixDiscoveryRulePrototypeUpdateRequest.TimeShift.get -> Community.Zabbix.ZabbixDuration?
+Community.Zabbix.ZabbixDiscoveryRulePrototypeUpdateRequest.TimeShift.set -> void
 Community.Zabbix.ZabbixDiscoveryRulePrototypeUpdateRequest.TrapperHosts.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixPeer>?
 Community.Zabbix.ZabbixDiscoveryRulePrototypeUpdateRequest.TrapperHosts.set -> void
 Community.Zabbix.ZabbixDiscoveryRulePrototypeUpdateRequest.Type.get -> Community.Zabbix.ZabbixItemType?
@@ -5244,6 +5468,76 @@ Community.Zabbix.ZabbixDiscoveryRulePrototypeUpdateRequest.VerifyPeer.get -> boo
 Community.Zabbix.ZabbixDiscoveryRulePrototypeUpdateRequest.VerifyPeer.set -> void
 Community.Zabbix.ZabbixDiscoveryRulePrototypeUpdateRequest.ZabbixDiscoveryRulePrototypeUpdateRequest() -> void
 Community.Zabbix.ZabbixDiscoveryRulePrototypeUpdateRequest.ZabbixDiscoveryRulePrototypeUpdateRequest(ulong itemId) -> void
+Community.Zabbix.ZabbixDiscoveryRuleQuery
+Community.Zabbix.ZabbixDiscoveryRuleQuery.<Clone>$() -> Community.Zabbix.ZabbixDiscoveryRuleQuery!
+Community.Zabbix.ZabbixDiscoveryRuleQuery.AggregatedColumns.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixDiscoveryRuleQueryAggregatedColumn!>?
+Community.Zabbix.ZabbixDiscoveryRuleQuery.AggregatedColumns.init -> void
+Community.Zabbix.ZabbixDiscoveryRuleQuery.Columns.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixDiscoveryRuleQueryColumn!>?
+Community.Zabbix.ZabbixDiscoveryRuleQuery.Columns.init -> void
+Community.Zabbix.ZabbixDiscoveryRuleQuery.Equals(Community.Zabbix.ZabbixDiscoveryRuleQuery? other) -> bool
+Community.Zabbix.ZabbixDiscoveryRuleQuery.Filter.get -> Community.Zabbix.ZabbixDiscoveryRuleQueryFilter?
+Community.Zabbix.ZabbixDiscoveryRuleQuery.Filter.init -> void
+Community.Zabbix.ZabbixDiscoveryRuleQuery.MetricPointType.get -> Community.Zabbix.ZabbixTelemetryMetricPointType?
+Community.Zabbix.ZabbixDiscoveryRuleQuery.MetricPointType.init -> void
+Community.Zabbix.ZabbixDiscoveryRuleQuery.SignalType.get -> Community.Zabbix.ZabbixTelemetrySignalType?
+Community.Zabbix.ZabbixDiscoveryRuleQuery.SignalType.init -> void
+Community.Zabbix.ZabbixDiscoveryRuleQuery.ZabbixDiscoveryRuleQuery() -> void
+Community.Zabbix.ZabbixDiscoveryRuleQueryAggregatedColumn
+Community.Zabbix.ZabbixDiscoveryRuleQueryAggregatedColumn.<Clone>$() -> Community.Zabbix.ZabbixDiscoveryRuleQueryAggregatedColumn!
+Community.Zabbix.ZabbixDiscoveryRuleQueryAggregatedColumn.Alias.get -> string?
+Community.Zabbix.ZabbixDiscoveryRuleQueryAggregatedColumn.Alias.init -> void
+Community.Zabbix.ZabbixDiscoveryRuleQueryAggregatedColumn.Column.get -> string?
+Community.Zabbix.ZabbixDiscoveryRuleQueryAggregatedColumn.Column.init -> void
+Community.Zabbix.ZabbixDiscoveryRuleQueryAggregatedColumn.Equals(Community.Zabbix.ZabbixDiscoveryRuleQueryAggregatedColumn? other) -> bool
+Community.Zabbix.ZabbixDiscoveryRuleQueryAggregatedColumn.Function.get -> Community.Zabbix.ZabbixAggregate?
+Community.Zabbix.ZabbixDiscoveryRuleQueryAggregatedColumn.Function.init -> void
+Community.Zabbix.ZabbixDiscoveryRuleQueryAggregatedColumn.Parameters.get -> System.Collections.Generic.IReadOnlyList<double>?
+Community.Zabbix.ZabbixDiscoveryRuleQueryAggregatedColumn.Parameters.init -> void
+Community.Zabbix.ZabbixDiscoveryRuleQueryAggregatedColumn.ZabbixDiscoveryRuleQueryAggregatedColumn() -> void
+Community.Zabbix.ZabbixDiscoveryRuleQueryAggregatedColumnRequest
+Community.Zabbix.ZabbixDiscoveryRuleQueryAggregatedColumnRequest.<Clone>$() -> Community.Zabbix.ZabbixDiscoveryRuleQueryAggregatedColumnRequest!
+Community.Zabbix.ZabbixDiscoveryRuleQueryAggregatedColumnRequest.Alias.get -> string!
+Community.Zabbix.ZabbixDiscoveryRuleQueryAggregatedColumnRequest.Alias.init -> void
+Community.Zabbix.ZabbixDiscoveryRuleQueryAggregatedColumnRequest.Column.get -> string?
+Community.Zabbix.ZabbixDiscoveryRuleQueryAggregatedColumnRequest.Column.init -> void
+Community.Zabbix.ZabbixDiscoveryRuleQueryAggregatedColumnRequest.Equals(Community.Zabbix.ZabbixDiscoveryRuleQueryAggregatedColumnRequest? other) -> bool
+Community.Zabbix.ZabbixDiscoveryRuleQueryAggregatedColumnRequest.Function.get -> Community.Zabbix.ZabbixAggregate
+Community.Zabbix.ZabbixDiscoveryRuleQueryAggregatedColumnRequest.Function.init -> void
+Community.Zabbix.ZabbixDiscoveryRuleQueryAggregatedColumnRequest.Parameters.get -> System.Collections.Generic.IReadOnlyList<double>?
+Community.Zabbix.ZabbixDiscoveryRuleQueryAggregatedColumnRequest.Parameters.init -> void
+Community.Zabbix.ZabbixDiscoveryRuleQueryAggregatedColumnRequest.ZabbixDiscoveryRuleQueryAggregatedColumnRequest() -> void
+Community.Zabbix.ZabbixDiscoveryRuleQueryAggregatedColumnRequest.ZabbixDiscoveryRuleQueryAggregatedColumnRequest(Community.Zabbix.ZabbixAggregate function, string! alias) -> void
+Community.Zabbix.ZabbixDiscoveryRuleQueryColumn
+Community.Zabbix.ZabbixDiscoveryRuleQueryColumn.<Clone>$() -> Community.Zabbix.ZabbixDiscoveryRuleQueryColumn!
+Community.Zabbix.ZabbixDiscoveryRuleQueryColumn.AttributeKey.get -> string?
+Community.Zabbix.ZabbixDiscoveryRuleQueryColumn.AttributeKey.init -> void
+Community.Zabbix.ZabbixDiscoveryRuleQueryColumn.Column.get -> string?
+Community.Zabbix.ZabbixDiscoveryRuleQueryColumn.Column.init -> void
+Community.Zabbix.ZabbixDiscoveryRuleQueryColumn.Equals(Community.Zabbix.ZabbixDiscoveryRuleQueryColumn? other) -> bool
+Community.Zabbix.ZabbixDiscoveryRuleQueryColumn.ZabbixDiscoveryRuleQueryColumn() -> void
+Community.Zabbix.ZabbixDiscoveryRuleQueryColumnRequest
+Community.Zabbix.ZabbixDiscoveryRuleQueryColumnRequest.<Clone>$() -> Community.Zabbix.ZabbixDiscoveryRuleQueryColumnRequest!
+Community.Zabbix.ZabbixDiscoveryRuleQueryColumnRequest.AttributeKey.get -> string?
+Community.Zabbix.ZabbixDiscoveryRuleQueryColumnRequest.AttributeKey.init -> void
+Community.Zabbix.ZabbixDiscoveryRuleQueryColumnRequest.Column.get -> string!
+Community.Zabbix.ZabbixDiscoveryRuleQueryColumnRequest.Column.init -> void
+Community.Zabbix.ZabbixDiscoveryRuleQueryColumnRequest.Equals(Community.Zabbix.ZabbixDiscoveryRuleQueryColumnRequest? other) -> bool
+Community.Zabbix.ZabbixDiscoveryRuleQueryColumnRequest.ZabbixDiscoveryRuleQueryColumnRequest() -> void
+Community.Zabbix.ZabbixDiscoveryRuleQueryColumnRequest.ZabbixDiscoveryRuleQueryColumnRequest(string! column) -> void
+Community.Zabbix.ZabbixDiscoveryRuleQueryCondition
+Community.Zabbix.ZabbixDiscoveryRuleQueryCondition.<Clone>$() -> Community.Zabbix.ZabbixDiscoveryRuleQueryCondition!
+Community.Zabbix.ZabbixDiscoveryRuleQueryCondition.AttributeKey.get -> string?
+Community.Zabbix.ZabbixDiscoveryRuleQueryCondition.AttributeKey.init -> void
+Community.Zabbix.ZabbixDiscoveryRuleQueryCondition.Column.get -> string?
+Community.Zabbix.ZabbixDiscoveryRuleQueryCondition.Column.init -> void
+Community.Zabbix.ZabbixDiscoveryRuleQueryCondition.Equals(Community.Zabbix.ZabbixDiscoveryRuleQueryCondition? other) -> bool
+Community.Zabbix.ZabbixDiscoveryRuleQueryCondition.FormulaId.get -> string?
+Community.Zabbix.ZabbixDiscoveryRuleQueryCondition.FormulaId.init -> void
+Community.Zabbix.ZabbixDiscoveryRuleQueryCondition.Operator.get -> Community.Zabbix.ZabbixConditionOperator?
+Community.Zabbix.ZabbixDiscoveryRuleQueryCondition.Operator.init -> void
+Community.Zabbix.ZabbixDiscoveryRuleQueryCondition.Value.get -> string?
+Community.Zabbix.ZabbixDiscoveryRuleQueryCondition.Value.init -> void
+Community.Zabbix.ZabbixDiscoveryRuleQueryCondition.ZabbixDiscoveryRuleQueryCondition() -> void
 Community.Zabbix.ZabbixDiscoveryRuleQueryField
 Community.Zabbix.ZabbixDiscoveryRuleQueryField.<Clone>$() -> Community.Zabbix.ZabbixDiscoveryRuleQueryField!
 Community.Zabbix.ZabbixDiscoveryRuleQueryField.Equals(Community.Zabbix.ZabbixDiscoveryRuleQueryField? other) -> bool
@@ -5261,6 +5555,57 @@ Community.Zabbix.ZabbixDiscoveryRuleQueryFieldRequest.Value.get -> string!
 Community.Zabbix.ZabbixDiscoveryRuleQueryFieldRequest.Value.init -> void
 Community.Zabbix.ZabbixDiscoveryRuleQueryFieldRequest.ZabbixDiscoveryRuleQueryFieldRequest() -> void
 Community.Zabbix.ZabbixDiscoveryRuleQueryFieldRequest.ZabbixDiscoveryRuleQueryFieldRequest(string! name, string! value) -> void
+Community.Zabbix.ZabbixDiscoveryRuleQueryFilter
+Community.Zabbix.ZabbixDiscoveryRuleQueryFilter.<Clone>$() -> Community.Zabbix.ZabbixDiscoveryRuleQueryFilter!
+Community.Zabbix.ZabbixDiscoveryRuleQueryFilter.Conditions.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixDiscoveryRuleQueryCondition!>?
+Community.Zabbix.ZabbixDiscoveryRuleQueryFilter.Conditions.init -> void
+Community.Zabbix.ZabbixDiscoveryRuleQueryFilter.Equals(Community.Zabbix.ZabbixDiscoveryRuleQueryFilter? other) -> bool
+Community.Zabbix.ZabbixDiscoveryRuleQueryFilter.EvaluationType.get -> Community.Zabbix.ZabbixConditionEvaluationType?
+Community.Zabbix.ZabbixDiscoveryRuleQueryFilter.EvaluationType.init -> void
+Community.Zabbix.ZabbixDiscoveryRuleQueryFilter.Formula.get -> string?
+Community.Zabbix.ZabbixDiscoveryRuleQueryFilter.Formula.init -> void
+Community.Zabbix.ZabbixDiscoveryRuleQueryFilter.ZabbixDiscoveryRuleQueryFilter() -> void
+Community.Zabbix.ZabbixDiscoveryRuleQueryFilterConditionRequest
+Community.Zabbix.ZabbixDiscoveryRuleQueryFilterConditionRequest.<Clone>$() -> Community.Zabbix.ZabbixDiscoveryRuleQueryFilterConditionRequest!
+Community.Zabbix.ZabbixDiscoveryRuleQueryFilterConditionRequest.AttributeKey.get -> string?
+Community.Zabbix.ZabbixDiscoveryRuleQueryFilterConditionRequest.AttributeKey.init -> void
+Community.Zabbix.ZabbixDiscoveryRuleQueryFilterConditionRequest.Column.get -> string!
+Community.Zabbix.ZabbixDiscoveryRuleQueryFilterConditionRequest.Column.init -> void
+Community.Zabbix.ZabbixDiscoveryRuleQueryFilterConditionRequest.Equals(Community.Zabbix.ZabbixDiscoveryRuleQueryFilterConditionRequest? other) -> bool
+Community.Zabbix.ZabbixDiscoveryRuleQueryFilterConditionRequest.FormulaId.get -> string?
+Community.Zabbix.ZabbixDiscoveryRuleQueryFilterConditionRequest.FormulaId.init -> void
+Community.Zabbix.ZabbixDiscoveryRuleQueryFilterConditionRequest.Operator.get -> Community.Zabbix.ZabbixConditionOperator
+Community.Zabbix.ZabbixDiscoveryRuleQueryFilterConditionRequest.Operator.init -> void
+Community.Zabbix.ZabbixDiscoveryRuleQueryFilterConditionRequest.Value.get -> string?
+Community.Zabbix.ZabbixDiscoveryRuleQueryFilterConditionRequest.Value.init -> void
+Community.Zabbix.ZabbixDiscoveryRuleQueryFilterConditionRequest.ZabbixDiscoveryRuleQueryFilterConditionRequest() -> void
+Community.Zabbix.ZabbixDiscoveryRuleQueryFilterConditionRequest.ZabbixDiscoveryRuleQueryFilterConditionRequest(string! column, Community.Zabbix.ZabbixConditionOperator operator) -> void
+Community.Zabbix.ZabbixDiscoveryRuleQueryFilterRequest
+Community.Zabbix.ZabbixDiscoveryRuleQueryFilterRequest.<Clone>$() -> Community.Zabbix.ZabbixDiscoveryRuleQueryFilterRequest!
+Community.Zabbix.ZabbixDiscoveryRuleQueryFilterRequest.Conditions.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixDiscoveryRuleQueryFilterConditionRequest!>!
+Community.Zabbix.ZabbixDiscoveryRuleQueryFilterRequest.Conditions.init -> void
+Community.Zabbix.ZabbixDiscoveryRuleQueryFilterRequest.Equals(Community.Zabbix.ZabbixDiscoveryRuleQueryFilterRequest? other) -> bool
+Community.Zabbix.ZabbixDiscoveryRuleQueryFilterRequest.EvaluationType.get -> Community.Zabbix.ZabbixConditionEvaluationType
+Community.Zabbix.ZabbixDiscoveryRuleQueryFilterRequest.EvaluationType.init -> void
+Community.Zabbix.ZabbixDiscoveryRuleQueryFilterRequest.Formula.get -> string?
+Community.Zabbix.ZabbixDiscoveryRuleQueryFilterRequest.Formula.init -> void
+Community.Zabbix.ZabbixDiscoveryRuleQueryFilterRequest.ZabbixDiscoveryRuleQueryFilterRequest() -> void
+Community.Zabbix.ZabbixDiscoveryRuleQueryFilterRequest.ZabbixDiscoveryRuleQueryFilterRequest(Community.Zabbix.ZabbixConditionEvaluationType evaluationType, System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixDiscoveryRuleQueryFilterConditionRequest!>! conditions) -> void
+Community.Zabbix.ZabbixDiscoveryRuleQueryRequest
+Community.Zabbix.ZabbixDiscoveryRuleQueryRequest.<Clone>$() -> Community.Zabbix.ZabbixDiscoveryRuleQueryRequest!
+Community.Zabbix.ZabbixDiscoveryRuleQueryRequest.AggregatedColumns.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixDiscoveryRuleQueryAggregatedColumnRequest!>!
+Community.Zabbix.ZabbixDiscoveryRuleQueryRequest.AggregatedColumns.init -> void
+Community.Zabbix.ZabbixDiscoveryRuleQueryRequest.Columns.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixDiscoveryRuleQueryColumnRequest!>!
+Community.Zabbix.ZabbixDiscoveryRuleQueryRequest.Columns.init -> void
+Community.Zabbix.ZabbixDiscoveryRuleQueryRequest.Equals(Community.Zabbix.ZabbixDiscoveryRuleQueryRequest? other) -> bool
+Community.Zabbix.ZabbixDiscoveryRuleQueryRequest.Filter.get -> Community.Zabbix.ZabbixDiscoveryRuleQueryFilterRequest!
+Community.Zabbix.ZabbixDiscoveryRuleQueryRequest.Filter.init -> void
+Community.Zabbix.ZabbixDiscoveryRuleQueryRequest.MetricPointType.get -> Community.Zabbix.ZabbixTelemetryMetricPointType?
+Community.Zabbix.ZabbixDiscoveryRuleQueryRequest.MetricPointType.init -> void
+Community.Zabbix.ZabbixDiscoveryRuleQueryRequest.SignalType.get -> Community.Zabbix.ZabbixTelemetrySignalType
+Community.Zabbix.ZabbixDiscoveryRuleQueryRequest.SignalType.init -> void
+Community.Zabbix.ZabbixDiscoveryRuleQueryRequest.ZabbixDiscoveryRuleQueryRequest() -> void
+Community.Zabbix.ZabbixDiscoveryRuleQueryRequest.ZabbixDiscoveryRuleQueryRequest(Community.Zabbix.ZabbixTelemetrySignalType signalType, Community.Zabbix.ZabbixDiscoveryRuleQueryFilterRequest! filter, System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixDiscoveryRuleQueryColumnRequest!>! columns, System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixDiscoveryRuleQueryAggregatedColumnRequest!>! aggregatedColumns) -> void
 Community.Zabbix.ZabbixDiscoveryRuleUpdateRequest
 Community.Zabbix.ZabbixDiscoveryRuleUpdateRequest.<Clone>$() -> Community.Zabbix.ZabbixDiscoveryRuleUpdateRequest!
 Community.Zabbix.ZabbixDiscoveryRuleUpdateRequest.AdditionalFields.get -> System.Collections.Generic.IDictionary<string!, System.Text.Json.JsonElement>?
@@ -5282,6 +5627,8 @@ Community.Zabbix.ZabbixDiscoveryRuleUpdateRequest.Filter.get -> Community.Zabbix
 Community.Zabbix.ZabbixDiscoveryRuleUpdateRequest.Filter.set -> void
 Community.Zabbix.ZabbixDiscoveryRuleUpdateRequest.FollowRedirects.get -> bool?
 Community.Zabbix.ZabbixDiscoveryRuleUpdateRequest.FollowRedirects.set -> void
+Community.Zabbix.ZabbixDiscoveryRuleUpdateRequest.Granularity.get -> Community.Zabbix.ZabbixDuration?
+Community.Zabbix.ZabbixDiscoveryRuleUpdateRequest.Granularity.set -> void
 Community.Zabbix.ZabbixDiscoveryRuleUpdateRequest.Headers.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixDiscoveryRuleHeaderRequest!>?
 Community.Zabbix.ZabbixDiscoveryRuleUpdateRequest.Headers.set -> void
 Community.Zabbix.ZabbixDiscoveryRuleUpdateRequest.HttpProxy.get -> string?
@@ -5300,6 +5647,8 @@ Community.Zabbix.ZabbixDiscoveryRuleUpdateRequest.Lifetime.get -> Community.Zabb
 Community.Zabbix.ZabbixDiscoveryRuleUpdateRequest.Lifetime.set -> void
 Community.Zabbix.ZabbixDiscoveryRuleUpdateRequest.LifetimeType.get -> Community.Zabbix.ZabbixLowLevelDiscoveryLifetimeType?
 Community.Zabbix.ZabbixDiscoveryRuleUpdateRequest.LifetimeType.set -> void
+Community.Zabbix.ZabbixDiscoveryRuleUpdateRequest.LookbackLimit.get -> Community.Zabbix.ZabbixDuration?
+Community.Zabbix.ZabbixDiscoveryRuleUpdateRequest.LookbackLimit.set -> void
 Community.Zabbix.ZabbixDiscoveryRuleUpdateRequest.LowLevelDiscoveryMacroPaths.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixDiscoveryRuleLowLevelDiscoveryMacroPathRequest!>?
 Community.Zabbix.ZabbixDiscoveryRuleUpdateRequest.LowLevelDiscoveryMacroPaths.set -> void
 Community.Zabbix.ZabbixDiscoveryRuleUpdateRequest.MasterItemId.get -> ulong?
@@ -5324,6 +5673,8 @@ Community.Zabbix.ZabbixDiscoveryRuleUpdateRequest.PrivateKey.get -> string?
 Community.Zabbix.ZabbixDiscoveryRuleUpdateRequest.PrivateKey.set -> void
 Community.Zabbix.ZabbixDiscoveryRuleUpdateRequest.PublicKey.get -> string?
 Community.Zabbix.ZabbixDiscoveryRuleUpdateRequest.PublicKey.set -> void
+Community.Zabbix.ZabbixDiscoveryRuleUpdateRequest.Query.get -> Community.Zabbix.ZabbixDiscoveryRuleQueryRequest?
+Community.Zabbix.ZabbixDiscoveryRuleUpdateRequest.Query.set -> void
 Community.Zabbix.ZabbixDiscoveryRuleUpdateRequest.QueryFields.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixDiscoveryRuleQueryFieldRequest!>?
 Community.Zabbix.ZabbixDiscoveryRuleUpdateRequest.QueryFields.set -> void
 Community.Zabbix.ZabbixDiscoveryRuleUpdateRequest.RequestMethod.get -> Community.Zabbix.ZabbixHttpRequestMethod?
@@ -5344,6 +5695,8 @@ Community.Zabbix.ZabbixDiscoveryRuleUpdateRequest.StatusCodes.get -> string?
 Community.Zabbix.ZabbixDiscoveryRuleUpdateRequest.StatusCodes.set -> void
 Community.Zabbix.ZabbixDiscoveryRuleUpdateRequest.Timeout.get -> Community.Zabbix.ZabbixDuration?
 Community.Zabbix.ZabbixDiscoveryRuleUpdateRequest.Timeout.set -> void
+Community.Zabbix.ZabbixDiscoveryRuleUpdateRequest.TimeShift.get -> Community.Zabbix.ZabbixDuration?
+Community.Zabbix.ZabbixDiscoveryRuleUpdateRequest.TimeShift.set -> void
 Community.Zabbix.ZabbixDiscoveryRuleUpdateRequest.TrapperHosts.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixPeer>?
 Community.Zabbix.ZabbixDiscoveryRuleUpdateRequest.TrapperHosts.set -> void
 Community.Zabbix.ZabbixDiscoveryRuleUpdateRequest.Type.get -> Community.Zabbix.ZabbixItemType?
@@ -15860,6 +16213,11 @@ Community.Zabbix.ZabbixSeverity.High = 4 -> Community.Zabbix.ZabbixSeverity
 Community.Zabbix.ZabbixSeverity.Information = 1 -> Community.Zabbix.ZabbixSeverity
 Community.Zabbix.ZabbixSeverity.NotClassified = 0 -> Community.Zabbix.ZabbixSeverity
 Community.Zabbix.ZabbixSeverity.Warning = 2 -> Community.Zabbix.ZabbixSeverity
+Community.Zabbix.ZabbixSignalType
+Community.Zabbix.ZabbixSignalType.All = -1 -> Community.Zabbix.ZabbixSignalType
+Community.Zabbix.ZabbixSignalType.Logs = 2 -> Community.Zabbix.ZabbixSignalType
+Community.Zabbix.ZabbixSignalType.Metrics = 1 -> Community.Zabbix.ZabbixSignalType
+Community.Zabbix.ZabbixSignalType.Traces = 0 -> Community.Zabbix.ZabbixSignalType
 Community.Zabbix.ZabbixSlaCreateRequest
 Community.Zabbix.ZabbixSlaCreateRequest.<Clone>$() -> Community.Zabbix.ZabbixSlaCreateRequest!
 Community.Zabbix.ZabbixSlaCreateRequest.AdditionalFields.get -> System.Collections.Generic.IDictionary<string!, System.Text.Json.JsonElement>?
@@ -19128,6 +19486,8 @@ Community.Zabbix.ZabbixUserGetSearch.ZabbixUserGetSearch() -> void
 Community.Zabbix.ZabbixUserGetSearch.ZabbixUserGetSearch(System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<string!, Community.Zabbix.ZabbixFieldValue>>? fields) -> void
 Community.Zabbix.ZabbixUserGroup
 Community.Zabbix.ZabbixUserGroup.<Clone>$() -> Community.Zabbix.ZabbixUserGroup!
+Community.Zabbix.ZabbixUserGroup.ApmFilters.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixUserGroupApmFilter!>?
+Community.Zabbix.ZabbixUserGroup.ApmFilters.init -> void
 Community.Zabbix.ZabbixUserGroup.DebugMode.get -> bool?
 Community.Zabbix.ZabbixUserGroup.DebugMode.init -> void
 Community.Zabbix.ZabbixUserGroup.Equals(Community.Zabbix.ZabbixUserGroup? other) -> bool
@@ -19164,10 +19524,34 @@ Community.Zabbix.ZabbixUserGroup.Users.init -> void
 Community.Zabbix.ZabbixUserGroup.UsersStatus.get -> Community.Zabbix.ZabbixGroupStatus?
 Community.Zabbix.ZabbixUserGroup.UsersStatus.init -> void
 Community.Zabbix.ZabbixUserGroup.ZabbixUserGroup() -> void
+Community.Zabbix.ZabbixUserGroupApmFilter
+Community.Zabbix.ZabbixUserGroupApmFilter.<Clone>$() -> Community.Zabbix.ZabbixUserGroupApmFilter!
+Community.Zabbix.ZabbixUserGroupApmFilter.Equals(Community.Zabbix.ZabbixUserGroupApmFilter? other) -> bool
+Community.Zabbix.ZabbixUserGroupApmFilter.Key.get -> string?
+Community.Zabbix.ZabbixUserGroupApmFilter.Key.init -> void
+Community.Zabbix.ZabbixUserGroupApmFilter.SignalType.get -> Community.Zabbix.ZabbixSignalType?
+Community.Zabbix.ZabbixUserGroupApmFilter.SignalType.init -> void
+Community.Zabbix.ZabbixUserGroupApmFilter.Value.get -> string?
+Community.Zabbix.ZabbixUserGroupApmFilter.Value.init -> void
+Community.Zabbix.ZabbixUserGroupApmFilter.ZabbixUserGroupApmFilter() -> void
+Community.Zabbix.ZabbixUserGroupApmFilterFields
+Community.Zabbix.ZabbixUserGroupApmFilterRequest
+Community.Zabbix.ZabbixUserGroupApmFilterRequest.<Clone>$() -> Community.Zabbix.ZabbixUserGroupApmFilterRequest!
+Community.Zabbix.ZabbixUserGroupApmFilterRequest.Equals(Community.Zabbix.ZabbixUserGroupApmFilterRequest? other) -> bool
+Community.Zabbix.ZabbixUserGroupApmFilterRequest.Key.get -> string!
+Community.Zabbix.ZabbixUserGroupApmFilterRequest.Key.init -> void
+Community.Zabbix.ZabbixUserGroupApmFilterRequest.SignalType.get -> Community.Zabbix.ZabbixSignalType?
+Community.Zabbix.ZabbixUserGroupApmFilterRequest.SignalType.init -> void
+Community.Zabbix.ZabbixUserGroupApmFilterRequest.Value.get -> string?
+Community.Zabbix.ZabbixUserGroupApmFilterRequest.Value.init -> void
+Community.Zabbix.ZabbixUserGroupApmFilterRequest.ZabbixUserGroupApmFilterRequest() -> void
+Community.Zabbix.ZabbixUserGroupApmFilterRequest.ZabbixUserGroupApmFilterRequest(string! key) -> void
 Community.Zabbix.ZabbixUserGroupCreateRequest
 Community.Zabbix.ZabbixUserGroupCreateRequest.<Clone>$() -> Community.Zabbix.ZabbixUserGroupCreateRequest!
 Community.Zabbix.ZabbixUserGroupCreateRequest.AdditionalFields.get -> System.Collections.Generic.IDictionary<string!, System.Text.Json.JsonElement>?
 Community.Zabbix.ZabbixUserGroupCreateRequest.AdditionalFields.set -> void
+Community.Zabbix.ZabbixUserGroupCreateRequest.ApmFilters.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixUserGroupApmFilterRequest!>?
+Community.Zabbix.ZabbixUserGroupCreateRequest.ApmFilters.set -> void
 Community.Zabbix.ZabbixUserGroupCreateRequest.DebugMode.get -> bool?
 Community.Zabbix.ZabbixUserGroupCreateRequest.DebugMode.set -> void
 Community.Zabbix.ZabbixUserGroupCreateRequest.Equals(Community.Zabbix.ZabbixUserGroupCreateRequest? other) -> bool
@@ -19259,6 +19643,8 @@ Community.Zabbix.ZabbixUserGroupGetParameters.SearchByAny.get -> bool?
 Community.Zabbix.ZabbixUserGroupGetParameters.SearchByAny.set -> void
 Community.Zabbix.ZabbixUserGroupGetParameters.SearchWildcardsEnabled.get -> bool?
 Community.Zabbix.ZabbixUserGroupGetParameters.SearchWildcardsEnabled.set -> void
+Community.Zabbix.ZabbixUserGroupGetParameters.SelectApmFilters.get -> Community.Zabbix.ZabbixOutput<Community.Zabbix.ZabbixUserGroupApmFilter!>?
+Community.Zabbix.ZabbixUserGroupGetParameters.SelectApmFilters.set -> void
 Community.Zabbix.ZabbixUserGroupGetParameters.SelectHostGroupRights.get -> Community.Zabbix.ZabbixOutput<Community.Zabbix.ZabbixUserGroupHostGroupRight!>?
 Community.Zabbix.ZabbixUserGroupGetParameters.SelectHostGroupRights.set -> void
 Community.Zabbix.ZabbixUserGroupGetParameters.SelectProxies.get -> Community.Zabbix.ZabbixOutput<Community.Zabbix.ZabbixProxyGroup!>?
@@ -19395,6 +19781,8 @@ Community.Zabbix.ZabbixUserGroupUpdateRequest
 Community.Zabbix.ZabbixUserGroupUpdateRequest.<Clone>$() -> Community.Zabbix.ZabbixUserGroupUpdateRequest!
 Community.Zabbix.ZabbixUserGroupUpdateRequest.AdditionalFields.get -> System.Collections.Generic.IDictionary<string!, System.Text.Json.JsonElement>?
 Community.Zabbix.ZabbixUserGroupUpdateRequest.AdditionalFields.set -> void
+Community.Zabbix.ZabbixUserGroupUpdateRequest.ApmFilters.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixUserGroupApmFilterRequest!>?
+Community.Zabbix.ZabbixUserGroupUpdateRequest.ApmFilters.set -> void
 Community.Zabbix.ZabbixUserGroupUpdateRequest.DebugMode.get -> bool?
 Community.Zabbix.ZabbixUserGroupUpdateRequest.DebugMode.set -> void
 Community.Zabbix.ZabbixUserGroupUpdateRequest.Equals(Community.Zabbix.ZabbixUserGroupUpdateRequest? other) -> bool
@@ -20292,6 +20680,12 @@ override Community.Zabbix.ZabbixCepRuleOperationFilterRequest.ToString() -> stri
 override Community.Zabbix.ZabbixCepRuleOperationRequest.Equals(object? obj) -> bool
 override Community.Zabbix.ZabbixCepRuleOperationRequest.GetHashCode() -> int
 override Community.Zabbix.ZabbixCepRuleOperationRequest.ToString() -> string!
+override Community.Zabbix.ZabbixCepRuleOperationScopeFilterConditionRequest.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixCepRuleOperationScopeFilterConditionRequest.GetHashCode() -> int
+override Community.Zabbix.ZabbixCepRuleOperationScopeFilterConditionRequest.ToString() -> string!
+override Community.Zabbix.ZabbixCepRuleOperationScopeFilterRequest.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixCepRuleOperationScopeFilterRequest.GetHashCode() -> int
+override Community.Zabbix.ZabbixCepRuleOperationScopeFilterRequest.ToString() -> string!
 override Community.Zabbix.ZabbixCepRuleResetTimeWindowsRequest.Equals(object? obj) -> bool
 override Community.Zabbix.ZabbixCepRuleResetTimeWindowsRequest.GetHashCode() -> int
 override Community.Zabbix.ZabbixCepRuleResetTimeWindowsRequest.ToString() -> string!
@@ -20733,21 +21127,81 @@ override Community.Zabbix.ZabbixDiscoveryRulePrototypeParameter.ToString() -> st
 override Community.Zabbix.ZabbixDiscoveryRulePrototypeParameterRequest.Equals(object? obj) -> bool
 override Community.Zabbix.ZabbixDiscoveryRulePrototypeParameterRequest.GetHashCode() -> int
 override Community.Zabbix.ZabbixDiscoveryRulePrototypeParameterRequest.ToString() -> string!
+override Community.Zabbix.ZabbixDiscoveryRulePrototypeQuery.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixDiscoveryRulePrototypeQuery.GetHashCode() -> int
+override Community.Zabbix.ZabbixDiscoveryRulePrototypeQuery.ToString() -> string!
+override Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryAggregatedColumn.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryAggregatedColumn.GetHashCode() -> int
+override Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryAggregatedColumn.ToString() -> string!
+override Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryAggregatedColumnRequest.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryAggregatedColumnRequest.GetHashCode() -> int
+override Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryAggregatedColumnRequest.ToString() -> string!
+override Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryColumn.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryColumn.GetHashCode() -> int
+override Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryColumn.ToString() -> string!
+override Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryColumnRequest.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryColumnRequest.GetHashCode() -> int
+override Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryColumnRequest.ToString() -> string!
+override Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryCondition.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryCondition.GetHashCode() -> int
+override Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryCondition.ToString() -> string!
 override Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryField.Equals(object? obj) -> bool
 override Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryField.GetHashCode() -> int
 override Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryField.ToString() -> string!
 override Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFieldRequest.Equals(object? obj) -> bool
 override Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFieldRequest.GetHashCode() -> int
 override Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFieldRequest.ToString() -> string!
+override Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFilter.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFilter.GetHashCode() -> int
+override Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFilter.ToString() -> string!
+override Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFilterConditionRequest.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFilterConditionRequest.GetHashCode() -> int
+override Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFilterConditionRequest.ToString() -> string!
+override Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFilterRequest.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFilterRequest.GetHashCode() -> int
+override Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFilterRequest.ToString() -> string!
+override Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryRequest.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryRequest.GetHashCode() -> int
+override Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryRequest.ToString() -> string!
 override Community.Zabbix.ZabbixDiscoveryRulePrototypeUpdateRequest.Equals(object? obj) -> bool
 override Community.Zabbix.ZabbixDiscoveryRulePrototypeUpdateRequest.GetHashCode() -> int
 override Community.Zabbix.ZabbixDiscoveryRulePrototypeUpdateRequest.ToString() -> string!
+override Community.Zabbix.ZabbixDiscoveryRuleQuery.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixDiscoveryRuleQuery.GetHashCode() -> int
+override Community.Zabbix.ZabbixDiscoveryRuleQuery.ToString() -> string!
+override Community.Zabbix.ZabbixDiscoveryRuleQueryAggregatedColumn.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixDiscoveryRuleQueryAggregatedColumn.GetHashCode() -> int
+override Community.Zabbix.ZabbixDiscoveryRuleQueryAggregatedColumn.ToString() -> string!
+override Community.Zabbix.ZabbixDiscoveryRuleQueryAggregatedColumnRequest.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixDiscoveryRuleQueryAggregatedColumnRequest.GetHashCode() -> int
+override Community.Zabbix.ZabbixDiscoveryRuleQueryAggregatedColumnRequest.ToString() -> string!
+override Community.Zabbix.ZabbixDiscoveryRuleQueryColumn.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixDiscoveryRuleQueryColumn.GetHashCode() -> int
+override Community.Zabbix.ZabbixDiscoveryRuleQueryColumn.ToString() -> string!
+override Community.Zabbix.ZabbixDiscoveryRuleQueryColumnRequest.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixDiscoveryRuleQueryColumnRequest.GetHashCode() -> int
+override Community.Zabbix.ZabbixDiscoveryRuleQueryColumnRequest.ToString() -> string!
+override Community.Zabbix.ZabbixDiscoveryRuleQueryCondition.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixDiscoveryRuleQueryCondition.GetHashCode() -> int
+override Community.Zabbix.ZabbixDiscoveryRuleQueryCondition.ToString() -> string!
 override Community.Zabbix.ZabbixDiscoveryRuleQueryField.Equals(object? obj) -> bool
 override Community.Zabbix.ZabbixDiscoveryRuleQueryField.GetHashCode() -> int
 override Community.Zabbix.ZabbixDiscoveryRuleQueryField.ToString() -> string!
 override Community.Zabbix.ZabbixDiscoveryRuleQueryFieldRequest.Equals(object? obj) -> bool
 override Community.Zabbix.ZabbixDiscoveryRuleQueryFieldRequest.GetHashCode() -> int
 override Community.Zabbix.ZabbixDiscoveryRuleQueryFieldRequest.ToString() -> string!
+override Community.Zabbix.ZabbixDiscoveryRuleQueryFilter.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixDiscoveryRuleQueryFilter.GetHashCode() -> int
+override Community.Zabbix.ZabbixDiscoveryRuleQueryFilter.ToString() -> string!
+override Community.Zabbix.ZabbixDiscoveryRuleQueryFilterConditionRequest.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixDiscoveryRuleQueryFilterConditionRequest.GetHashCode() -> int
+override Community.Zabbix.ZabbixDiscoveryRuleQueryFilterConditionRequest.ToString() -> string!
+override Community.Zabbix.ZabbixDiscoveryRuleQueryFilterRequest.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixDiscoveryRuleQueryFilterRequest.GetHashCode() -> int
+override Community.Zabbix.ZabbixDiscoveryRuleQueryFilterRequest.ToString() -> string!
+override Community.Zabbix.ZabbixDiscoveryRuleQueryRequest.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixDiscoveryRuleQueryRequest.GetHashCode() -> int
+override Community.Zabbix.ZabbixDiscoveryRuleQueryRequest.ToString() -> string!
 override Community.Zabbix.ZabbixDiscoveryRuleUpdateRequest.Equals(object? obj) -> bool
 override Community.Zabbix.ZabbixDiscoveryRuleUpdateRequest.GetHashCode() -> int
 override Community.Zabbix.ZabbixDiscoveryRuleUpdateRequest.ToString() -> string!
@@ -22445,6 +22899,12 @@ override Community.Zabbix.ZabbixUserGetSearch.ToString() -> string!
 override Community.Zabbix.ZabbixUserGroup.Equals(object? obj) -> bool
 override Community.Zabbix.ZabbixUserGroup.GetHashCode() -> int
 override Community.Zabbix.ZabbixUserGroup.ToString() -> string!
+override Community.Zabbix.ZabbixUserGroupApmFilter.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixUserGroupApmFilter.GetHashCode() -> int
+override Community.Zabbix.ZabbixUserGroupApmFilter.ToString() -> string!
+override Community.Zabbix.ZabbixUserGroupApmFilterRequest.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixUserGroupApmFilterRequest.GetHashCode() -> int
+override Community.Zabbix.ZabbixUserGroupApmFilterRequest.ToString() -> string!
 override Community.Zabbix.ZabbixUserGroupCreateRequest.Equals(object? obj) -> bool
 override Community.Zabbix.ZabbixUserGroupCreateRequest.GetHashCode() -> int
 override Community.Zabbix.ZabbixUserGroupCreateRequest.ToString() -> string!
@@ -23228,6 +23688,10 @@ static Community.Zabbix.ZabbixCepRuleOperationFilterRequest.operator !=(Communit
 static Community.Zabbix.ZabbixCepRuleOperationFilterRequest.operator ==(Community.Zabbix.ZabbixCepRuleOperationFilterRequest? left, Community.Zabbix.ZabbixCepRuleOperationFilterRequest? right) -> bool
 static Community.Zabbix.ZabbixCepRuleOperationRequest.operator !=(Community.Zabbix.ZabbixCepRuleOperationRequest? left, Community.Zabbix.ZabbixCepRuleOperationRequest? right) -> bool
 static Community.Zabbix.ZabbixCepRuleOperationRequest.operator ==(Community.Zabbix.ZabbixCepRuleOperationRequest? left, Community.Zabbix.ZabbixCepRuleOperationRequest? right) -> bool
+static Community.Zabbix.ZabbixCepRuleOperationScopeFilterConditionRequest.operator !=(Community.Zabbix.ZabbixCepRuleOperationScopeFilterConditionRequest? left, Community.Zabbix.ZabbixCepRuleOperationScopeFilterConditionRequest? right) -> bool
+static Community.Zabbix.ZabbixCepRuleOperationScopeFilterConditionRequest.operator ==(Community.Zabbix.ZabbixCepRuleOperationScopeFilterConditionRequest? left, Community.Zabbix.ZabbixCepRuleOperationScopeFilterConditionRequest? right) -> bool
+static Community.Zabbix.ZabbixCepRuleOperationScopeFilterRequest.operator !=(Community.Zabbix.ZabbixCepRuleOperationScopeFilterRequest? left, Community.Zabbix.ZabbixCepRuleOperationScopeFilterRequest? right) -> bool
+static Community.Zabbix.ZabbixCepRuleOperationScopeFilterRequest.operator ==(Community.Zabbix.ZabbixCepRuleOperationScopeFilterRequest? left, Community.Zabbix.ZabbixCepRuleOperationScopeFilterRequest? right) -> bool
 static Community.Zabbix.ZabbixCepRuleResetTimeWindowsRequest.FromUInt64(ulong id) -> Community.Zabbix.ZabbixCepRuleResetTimeWindowsRequest!
 static Community.Zabbix.ZabbixCepRuleResetTimeWindowsRequest.implicit operator Community.Zabbix.ZabbixCepRuleResetTimeWindowsRequest!(ulong id) -> Community.Zabbix.ZabbixCepRuleResetTimeWindowsRequest!
 static Community.Zabbix.ZabbixCepRuleResetTimeWindowsRequest.operator !=(Community.Zabbix.ZabbixCepRuleResetTimeWindowsRequest? left, Community.Zabbix.ZabbixCepRuleResetTimeWindowsRequest? right) -> bool
@@ -23546,16 +24010,56 @@ static Community.Zabbix.ZabbixDiscoveryRulePrototypeParameter.operator !=(Commun
 static Community.Zabbix.ZabbixDiscoveryRulePrototypeParameter.operator ==(Community.Zabbix.ZabbixDiscoveryRulePrototypeParameter? left, Community.Zabbix.ZabbixDiscoveryRulePrototypeParameter? right) -> bool
 static Community.Zabbix.ZabbixDiscoveryRulePrototypeParameterRequest.operator !=(Community.Zabbix.ZabbixDiscoveryRulePrototypeParameterRequest? left, Community.Zabbix.ZabbixDiscoveryRulePrototypeParameterRequest? right) -> bool
 static Community.Zabbix.ZabbixDiscoveryRulePrototypeParameterRequest.operator ==(Community.Zabbix.ZabbixDiscoveryRulePrototypeParameterRequest? left, Community.Zabbix.ZabbixDiscoveryRulePrototypeParameterRequest? right) -> bool
+static Community.Zabbix.ZabbixDiscoveryRulePrototypeQuery.operator !=(Community.Zabbix.ZabbixDiscoveryRulePrototypeQuery? left, Community.Zabbix.ZabbixDiscoveryRulePrototypeQuery? right) -> bool
+static Community.Zabbix.ZabbixDiscoveryRulePrototypeQuery.operator ==(Community.Zabbix.ZabbixDiscoveryRulePrototypeQuery? left, Community.Zabbix.ZabbixDiscoveryRulePrototypeQuery? right) -> bool
+static Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryAggregatedColumn.operator !=(Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryAggregatedColumn? left, Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryAggregatedColumn? right) -> bool
+static Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryAggregatedColumn.operator ==(Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryAggregatedColumn? left, Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryAggregatedColumn? right) -> bool
+static Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryAggregatedColumnRequest.operator !=(Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryAggregatedColumnRequest? left, Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryAggregatedColumnRequest? right) -> bool
+static Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryAggregatedColumnRequest.operator ==(Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryAggregatedColumnRequest? left, Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryAggregatedColumnRequest? right) -> bool
+static Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryColumn.operator !=(Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryColumn? left, Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryColumn? right) -> bool
+static Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryColumn.operator ==(Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryColumn? left, Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryColumn? right) -> bool
+static Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryColumnRequest.operator !=(Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryColumnRequest? left, Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryColumnRequest? right) -> bool
+static Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryColumnRequest.operator ==(Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryColumnRequest? left, Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryColumnRequest? right) -> bool
+static Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryCondition.operator !=(Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryCondition? left, Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryCondition? right) -> bool
+static Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryCondition.operator ==(Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryCondition? left, Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryCondition? right) -> bool
 static Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryField.operator !=(Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryField? left, Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryField? right) -> bool
 static Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryField.operator ==(Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryField? left, Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryField? right) -> bool
 static Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFieldRequest.operator !=(Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFieldRequest? left, Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFieldRequest? right) -> bool
 static Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFieldRequest.operator ==(Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFieldRequest? left, Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFieldRequest? right) -> bool
+static Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFilter.operator !=(Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFilter? left, Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFilter? right) -> bool
+static Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFilter.operator ==(Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFilter? left, Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFilter? right) -> bool
+static Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFilterConditionRequest.operator !=(Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFilterConditionRequest? left, Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFilterConditionRequest? right) -> bool
+static Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFilterConditionRequest.operator ==(Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFilterConditionRequest? left, Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFilterConditionRequest? right) -> bool
+static Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFilterRequest.operator !=(Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFilterRequest? left, Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFilterRequest? right) -> bool
+static Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFilterRequest.operator ==(Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFilterRequest? left, Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFilterRequest? right) -> bool
+static Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryRequest.operator !=(Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryRequest? left, Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryRequest? right) -> bool
+static Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryRequest.operator ==(Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryRequest? left, Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryRequest? right) -> bool
 static Community.Zabbix.ZabbixDiscoveryRulePrototypeUpdateRequest.operator !=(Community.Zabbix.ZabbixDiscoveryRulePrototypeUpdateRequest? left, Community.Zabbix.ZabbixDiscoveryRulePrototypeUpdateRequest? right) -> bool
 static Community.Zabbix.ZabbixDiscoveryRulePrototypeUpdateRequest.operator ==(Community.Zabbix.ZabbixDiscoveryRulePrototypeUpdateRequest? left, Community.Zabbix.ZabbixDiscoveryRulePrototypeUpdateRequest? right) -> bool
+static Community.Zabbix.ZabbixDiscoveryRuleQuery.operator !=(Community.Zabbix.ZabbixDiscoveryRuleQuery? left, Community.Zabbix.ZabbixDiscoveryRuleQuery? right) -> bool
+static Community.Zabbix.ZabbixDiscoveryRuleQuery.operator ==(Community.Zabbix.ZabbixDiscoveryRuleQuery? left, Community.Zabbix.ZabbixDiscoveryRuleQuery? right) -> bool
+static Community.Zabbix.ZabbixDiscoveryRuleQueryAggregatedColumn.operator !=(Community.Zabbix.ZabbixDiscoveryRuleQueryAggregatedColumn? left, Community.Zabbix.ZabbixDiscoveryRuleQueryAggregatedColumn? right) -> bool
+static Community.Zabbix.ZabbixDiscoveryRuleQueryAggregatedColumn.operator ==(Community.Zabbix.ZabbixDiscoveryRuleQueryAggregatedColumn? left, Community.Zabbix.ZabbixDiscoveryRuleQueryAggregatedColumn? right) -> bool
+static Community.Zabbix.ZabbixDiscoveryRuleQueryAggregatedColumnRequest.operator !=(Community.Zabbix.ZabbixDiscoveryRuleQueryAggregatedColumnRequest? left, Community.Zabbix.ZabbixDiscoveryRuleQueryAggregatedColumnRequest? right) -> bool
+static Community.Zabbix.ZabbixDiscoveryRuleQueryAggregatedColumnRequest.operator ==(Community.Zabbix.ZabbixDiscoveryRuleQueryAggregatedColumnRequest? left, Community.Zabbix.ZabbixDiscoveryRuleQueryAggregatedColumnRequest? right) -> bool
+static Community.Zabbix.ZabbixDiscoveryRuleQueryColumn.operator !=(Community.Zabbix.ZabbixDiscoveryRuleQueryColumn? left, Community.Zabbix.ZabbixDiscoveryRuleQueryColumn? right) -> bool
+static Community.Zabbix.ZabbixDiscoveryRuleQueryColumn.operator ==(Community.Zabbix.ZabbixDiscoveryRuleQueryColumn? left, Community.Zabbix.ZabbixDiscoveryRuleQueryColumn? right) -> bool
+static Community.Zabbix.ZabbixDiscoveryRuleQueryColumnRequest.operator !=(Community.Zabbix.ZabbixDiscoveryRuleQueryColumnRequest? left, Community.Zabbix.ZabbixDiscoveryRuleQueryColumnRequest? right) -> bool
+static Community.Zabbix.ZabbixDiscoveryRuleQueryColumnRequest.operator ==(Community.Zabbix.ZabbixDiscoveryRuleQueryColumnRequest? left, Community.Zabbix.ZabbixDiscoveryRuleQueryColumnRequest? right) -> bool
+static Community.Zabbix.ZabbixDiscoveryRuleQueryCondition.operator !=(Community.Zabbix.ZabbixDiscoveryRuleQueryCondition? left, Community.Zabbix.ZabbixDiscoveryRuleQueryCondition? right) -> bool
+static Community.Zabbix.ZabbixDiscoveryRuleQueryCondition.operator ==(Community.Zabbix.ZabbixDiscoveryRuleQueryCondition? left, Community.Zabbix.ZabbixDiscoveryRuleQueryCondition? right) -> bool
 static Community.Zabbix.ZabbixDiscoveryRuleQueryField.operator !=(Community.Zabbix.ZabbixDiscoveryRuleQueryField? left, Community.Zabbix.ZabbixDiscoveryRuleQueryField? right) -> bool
 static Community.Zabbix.ZabbixDiscoveryRuleQueryField.operator ==(Community.Zabbix.ZabbixDiscoveryRuleQueryField? left, Community.Zabbix.ZabbixDiscoveryRuleQueryField? right) -> bool
 static Community.Zabbix.ZabbixDiscoveryRuleQueryFieldRequest.operator !=(Community.Zabbix.ZabbixDiscoveryRuleQueryFieldRequest? left, Community.Zabbix.ZabbixDiscoveryRuleQueryFieldRequest? right) -> bool
 static Community.Zabbix.ZabbixDiscoveryRuleQueryFieldRequest.operator ==(Community.Zabbix.ZabbixDiscoveryRuleQueryFieldRequest? left, Community.Zabbix.ZabbixDiscoveryRuleQueryFieldRequest? right) -> bool
+static Community.Zabbix.ZabbixDiscoveryRuleQueryFilter.operator !=(Community.Zabbix.ZabbixDiscoveryRuleQueryFilter? left, Community.Zabbix.ZabbixDiscoveryRuleQueryFilter? right) -> bool
+static Community.Zabbix.ZabbixDiscoveryRuleQueryFilter.operator ==(Community.Zabbix.ZabbixDiscoveryRuleQueryFilter? left, Community.Zabbix.ZabbixDiscoveryRuleQueryFilter? right) -> bool
+static Community.Zabbix.ZabbixDiscoveryRuleQueryFilterConditionRequest.operator !=(Community.Zabbix.ZabbixDiscoveryRuleQueryFilterConditionRequest? left, Community.Zabbix.ZabbixDiscoveryRuleQueryFilterConditionRequest? right) -> bool
+static Community.Zabbix.ZabbixDiscoveryRuleQueryFilterConditionRequest.operator ==(Community.Zabbix.ZabbixDiscoveryRuleQueryFilterConditionRequest? left, Community.Zabbix.ZabbixDiscoveryRuleQueryFilterConditionRequest? right) -> bool
+static Community.Zabbix.ZabbixDiscoveryRuleQueryFilterRequest.operator !=(Community.Zabbix.ZabbixDiscoveryRuleQueryFilterRequest? left, Community.Zabbix.ZabbixDiscoveryRuleQueryFilterRequest? right) -> bool
+static Community.Zabbix.ZabbixDiscoveryRuleQueryFilterRequest.operator ==(Community.Zabbix.ZabbixDiscoveryRuleQueryFilterRequest? left, Community.Zabbix.ZabbixDiscoveryRuleQueryFilterRequest? right) -> bool
+static Community.Zabbix.ZabbixDiscoveryRuleQueryRequest.operator !=(Community.Zabbix.ZabbixDiscoveryRuleQueryRequest? left, Community.Zabbix.ZabbixDiscoveryRuleQueryRequest? right) -> bool
+static Community.Zabbix.ZabbixDiscoveryRuleQueryRequest.operator ==(Community.Zabbix.ZabbixDiscoveryRuleQueryRequest? left, Community.Zabbix.ZabbixDiscoveryRuleQueryRequest? right) -> bool
 static Community.Zabbix.ZabbixDiscoveryRuleUpdateRequest.operator !=(Community.Zabbix.ZabbixDiscoveryRuleUpdateRequest? left, Community.Zabbix.ZabbixDiscoveryRuleUpdateRequest? right) -> bool
 static Community.Zabbix.ZabbixDiscoveryRuleUpdateRequest.operator ==(Community.Zabbix.ZabbixDiscoveryRuleUpdateRequest? left, Community.Zabbix.ZabbixDiscoveryRuleUpdateRequest? right) -> bool
 static Community.Zabbix.ZabbixEvent.operator !=(Community.Zabbix.ZabbixEvent? left, Community.Zabbix.ZabbixEvent? right) -> bool
@@ -24907,6 +25411,10 @@ static Community.Zabbix.ZabbixUserGetSearch.operator !=(Community.Zabbix.ZabbixU
 static Community.Zabbix.ZabbixUserGetSearch.operator ==(Community.Zabbix.ZabbixUserGetSearch? left, Community.Zabbix.ZabbixUserGetSearch? right) -> bool
 static Community.Zabbix.ZabbixUserGroup.operator !=(Community.Zabbix.ZabbixUserGroup? left, Community.Zabbix.ZabbixUserGroup? right) -> bool
 static Community.Zabbix.ZabbixUserGroup.operator ==(Community.Zabbix.ZabbixUserGroup? left, Community.Zabbix.ZabbixUserGroup? right) -> bool
+static Community.Zabbix.ZabbixUserGroupApmFilter.operator !=(Community.Zabbix.ZabbixUserGroupApmFilter? left, Community.Zabbix.ZabbixUserGroupApmFilter? right) -> bool
+static Community.Zabbix.ZabbixUserGroupApmFilter.operator ==(Community.Zabbix.ZabbixUserGroupApmFilter? left, Community.Zabbix.ZabbixUserGroupApmFilter? right) -> bool
+static Community.Zabbix.ZabbixUserGroupApmFilterRequest.operator !=(Community.Zabbix.ZabbixUserGroupApmFilterRequest? left, Community.Zabbix.ZabbixUserGroupApmFilterRequest? right) -> bool
+static Community.Zabbix.ZabbixUserGroupApmFilterRequest.operator ==(Community.Zabbix.ZabbixUserGroupApmFilterRequest? left, Community.Zabbix.ZabbixUserGroupApmFilterRequest? right) -> bool
 static Community.Zabbix.ZabbixUserGroupCreateRequest.operator !=(Community.Zabbix.ZabbixUserGroupCreateRequest? left, Community.Zabbix.ZabbixUserGroupCreateRequest? right) -> bool
 static Community.Zabbix.ZabbixUserGroupCreateRequest.operator ==(Community.Zabbix.ZabbixUserGroupCreateRequest? left, Community.Zabbix.ZabbixUserGroupCreateRequest? right) -> bool
 static Community.Zabbix.ZabbixUserGroupGetFilter.operator !=(Community.Zabbix.ZabbixUserGroupGetFilter? left, Community.Zabbix.ZabbixUserGroupGetFilter? right) -> bool
@@ -25128,6 +25636,7 @@ static readonly Community.Zabbix.ZabbixApmSpanFields.TraceState -> Community.Zab
 static readonly Community.Zabbix.ZabbixApmTraceFields.Duration -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixApmTrace!>
 static readonly Community.Zabbix.ZabbixApmTraceFields.ErrorCount -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixApmTrace!>
 static readonly Community.Zabbix.ZabbixApmTraceFields.Events -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixApmTrace!>
+static readonly Community.Zabbix.ZabbixApmTraceFields.HasRootSpan -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixApmTrace!>
 static readonly Community.Zabbix.ZabbixApmTraceFields.Links -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixApmTrace!>
 static readonly Community.Zabbix.ZabbixApmTraceFields.ResourceAttributes -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixApmTrace!>
 static readonly Community.Zabbix.ZabbixApmTraceFields.ScopeName -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixApmTrace!>
@@ -25194,6 +25703,8 @@ static readonly Community.Zabbix.ZabbixCepRuleOperationFields.ExecuteWhen -> Com
 static readonly Community.Zabbix.ZabbixCepRuleOperationFields.Filter -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixCepRuleOperation!>
 static readonly Community.Zabbix.ZabbixCepRuleOperationFields.NewTag -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixCepRuleOperation!>
 static readonly Community.Zabbix.ZabbixCepRuleOperationFields.Position -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixCepRuleOperation!>
+static readonly Community.Zabbix.ZabbixCepRuleOperationFields.Scope -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixCepRuleOperation!>
+static readonly Community.Zabbix.ZabbixCepRuleOperationFields.ScopeFilter -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixCepRuleOperation!>
 static readonly Community.Zabbix.ZabbixCepRuleOperationFields.Severity -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixCepRuleOperation!>
 static readonly Community.Zabbix.ZabbixCepRuleOperationFields.SuppressDuration -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixCepRuleOperation!>
 static readonly Community.Zabbix.ZabbixCepRuleOperationFields.Tag -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixCepRuleOperation!>
@@ -25302,6 +25813,7 @@ static readonly Community.Zabbix.ZabbixDiscoveryRuleFields.EnabledLifetimeType -
 static readonly Community.Zabbix.ZabbixDiscoveryRuleFields.Error -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDiscoveryRule!>
 static readonly Community.Zabbix.ZabbixDiscoveryRuleFields.Filter -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDiscoveryRule!>
 static readonly Community.Zabbix.ZabbixDiscoveryRuleFields.FollowRedirects -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDiscoveryRule!>
+static readonly Community.Zabbix.ZabbixDiscoveryRuleFields.Granularity -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDiscoveryRule!>
 static readonly Community.Zabbix.ZabbixDiscoveryRuleFields.Graphs -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDiscoveryRule!>
 static readonly Community.Zabbix.ZabbixDiscoveryRuleFields.Headers -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDiscoveryRule!>
 static readonly Community.Zabbix.ZabbixDiscoveryRuleFields.HostId -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDiscoveryRule!>
@@ -25316,6 +25828,7 @@ static readonly Community.Zabbix.ZabbixDiscoveryRuleFields.JmxEndpoint -> Commun
 static readonly Community.Zabbix.ZabbixDiscoveryRuleFields.Key -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDiscoveryRule!>
 static readonly Community.Zabbix.ZabbixDiscoveryRuleFields.Lifetime -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDiscoveryRule!>
 static readonly Community.Zabbix.ZabbixDiscoveryRuleFields.LifetimeType -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDiscoveryRule!>
+static readonly Community.Zabbix.ZabbixDiscoveryRuleFields.LookbackLimit -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDiscoveryRule!>
 static readonly Community.Zabbix.ZabbixDiscoveryRuleFields.LowLevelDiscoveryMacroPaths -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDiscoveryRule!>
 static readonly Community.Zabbix.ZabbixDiscoveryRuleFields.MasterItemId -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDiscoveryRule!>
 static readonly Community.Zabbix.ZabbixDiscoveryRuleFields.Name -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDiscoveryRule!>
@@ -25328,6 +25841,7 @@ static readonly Community.Zabbix.ZabbixDiscoveryRuleFields.PostType -> Community
 static readonly Community.Zabbix.ZabbixDiscoveryRuleFields.Preprocessing -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDiscoveryRule!>
 static readonly Community.Zabbix.ZabbixDiscoveryRuleFields.PrivateKey -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDiscoveryRule!>
 static readonly Community.Zabbix.ZabbixDiscoveryRuleFields.PublicKey -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDiscoveryRule!>
+static readonly Community.Zabbix.ZabbixDiscoveryRuleFields.Query -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDiscoveryRule!>
 static readonly Community.Zabbix.ZabbixDiscoveryRuleFields.QueryFields -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDiscoveryRule!>
 static readonly Community.Zabbix.ZabbixDiscoveryRuleFields.RequestMethod -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDiscoveryRule!>
 static readonly Community.Zabbix.ZabbixDiscoveryRuleFields.RetrieveMode -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDiscoveryRule!>
@@ -25340,6 +25854,7 @@ static readonly Community.Zabbix.ZabbixDiscoveryRuleFields.Status -> Community.Z
 static readonly Community.Zabbix.ZabbixDiscoveryRuleFields.StatusCodes -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDiscoveryRule!>
 static readonly Community.Zabbix.ZabbixDiscoveryRuleFields.TemplateId -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDiscoveryRule!>
 static readonly Community.Zabbix.ZabbixDiscoveryRuleFields.Timeout -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDiscoveryRule!>
+static readonly Community.Zabbix.ZabbixDiscoveryRuleFields.TimeShift -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDiscoveryRule!>
 static readonly Community.Zabbix.ZabbixDiscoveryRuleFields.TrapperHosts -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDiscoveryRule!>
 static readonly Community.Zabbix.ZabbixDiscoveryRuleFields.Triggers -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDiscoveryRule!>
 static readonly Community.Zabbix.ZabbixDiscoveryRuleFields.Type -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDiscoveryRule!>
@@ -25374,6 +25889,7 @@ static readonly Community.Zabbix.ZabbixDiscoveryRulePrototypeFields.EnabledLifet
 static readonly Community.Zabbix.ZabbixDiscoveryRulePrototypeFields.EnabledLifetimeType -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDiscoveryRulePrototype!>
 static readonly Community.Zabbix.ZabbixDiscoveryRulePrototypeFields.Filter -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDiscoveryRulePrototype!>
 static readonly Community.Zabbix.ZabbixDiscoveryRulePrototypeFields.FollowRedirects -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDiscoveryRulePrototype!>
+static readonly Community.Zabbix.ZabbixDiscoveryRulePrototypeFields.Granularity -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDiscoveryRulePrototype!>
 static readonly Community.Zabbix.ZabbixDiscoveryRulePrototypeFields.Graphs -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDiscoveryRulePrototype!>
 static readonly Community.Zabbix.ZabbixDiscoveryRulePrototypeFields.Headers -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDiscoveryRulePrototype!>
 static readonly Community.Zabbix.ZabbixDiscoveryRulePrototypeFields.HostId -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDiscoveryRulePrototype!>
@@ -25388,6 +25904,7 @@ static readonly Community.Zabbix.ZabbixDiscoveryRulePrototypeFields.JmxEndpoint 
 static readonly Community.Zabbix.ZabbixDiscoveryRulePrototypeFields.Key -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDiscoveryRulePrototype!>
 static readonly Community.Zabbix.ZabbixDiscoveryRulePrototypeFields.Lifetime -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDiscoveryRulePrototype!>
 static readonly Community.Zabbix.ZabbixDiscoveryRulePrototypeFields.LifetimeType -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDiscoveryRulePrototype!>
+static readonly Community.Zabbix.ZabbixDiscoveryRulePrototypeFields.LookbackLimit -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDiscoveryRulePrototype!>
 static readonly Community.Zabbix.ZabbixDiscoveryRulePrototypeFields.LowLevelDiscoveryMacroPaths -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDiscoveryRulePrototype!>
 static readonly Community.Zabbix.ZabbixDiscoveryRulePrototypeFields.MasterItemId -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDiscoveryRulePrototype!>
 static readonly Community.Zabbix.ZabbixDiscoveryRulePrototypeFields.Name -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDiscoveryRulePrototype!>
@@ -25400,6 +25917,7 @@ static readonly Community.Zabbix.ZabbixDiscoveryRulePrototypeFields.PostType -> 
 static readonly Community.Zabbix.ZabbixDiscoveryRulePrototypeFields.Preprocessing -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDiscoveryRulePrototype!>
 static readonly Community.Zabbix.ZabbixDiscoveryRulePrototypeFields.PrivateKey -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDiscoveryRulePrototype!>
 static readonly Community.Zabbix.ZabbixDiscoveryRulePrototypeFields.PublicKey -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDiscoveryRulePrototype!>
+static readonly Community.Zabbix.ZabbixDiscoveryRulePrototypeFields.Query -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDiscoveryRulePrototype!>
 static readonly Community.Zabbix.ZabbixDiscoveryRulePrototypeFields.QueryFields -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDiscoveryRulePrototype!>
 static readonly Community.Zabbix.ZabbixDiscoveryRulePrototypeFields.RequestMethod -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDiscoveryRulePrototype!>
 static readonly Community.Zabbix.ZabbixDiscoveryRulePrototypeFields.RetrieveMode -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDiscoveryRulePrototype!>
@@ -25411,6 +25929,7 @@ static readonly Community.Zabbix.ZabbixDiscoveryRulePrototypeFields.Status -> Co
 static readonly Community.Zabbix.ZabbixDiscoveryRulePrototypeFields.StatusCodes -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDiscoveryRulePrototype!>
 static readonly Community.Zabbix.ZabbixDiscoveryRulePrototypeFields.TemplateId -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDiscoveryRulePrototype!>
 static readonly Community.Zabbix.ZabbixDiscoveryRulePrototypeFields.Timeout -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDiscoveryRulePrototype!>
+static readonly Community.Zabbix.ZabbixDiscoveryRulePrototypeFields.TimeShift -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDiscoveryRulePrototype!>
 static readonly Community.Zabbix.ZabbixDiscoveryRulePrototypeFields.TrapperHosts -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDiscoveryRulePrototype!>
 static readonly Community.Zabbix.ZabbixDiscoveryRulePrototypeFields.Triggers -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDiscoveryRulePrototype!>
 static readonly Community.Zabbix.ZabbixDiscoveryRulePrototypeFields.Type -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDiscoveryRulePrototype!>
@@ -26812,6 +27331,10 @@ static readonly Community.Zabbix.ZabbixUserFields.UserDirectoryId -> Community.Z
 static readonly Community.Zabbix.ZabbixUserFields.UserGroups -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixUser!>
 static readonly Community.Zabbix.ZabbixUserFields.UserId -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixUser!>
 static readonly Community.Zabbix.ZabbixUserFields.UserName -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixUser!>
+static readonly Community.Zabbix.ZabbixUserGroupApmFilterFields.Key -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixUserGroupApmFilter!>
+static readonly Community.Zabbix.ZabbixUserGroupApmFilterFields.SignalType -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixUserGroupApmFilter!>
+static readonly Community.Zabbix.ZabbixUserGroupApmFilterFields.Value -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixUserGroupApmFilter!>
+static readonly Community.Zabbix.ZabbixUserGroupFields.ApmFilters -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixUserGroup!>
 static readonly Community.Zabbix.ZabbixUserGroupFields.DebugMode -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixUserGroup!>
 static readonly Community.Zabbix.ZabbixUserGroupFields.GuiAccess -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixUserGroup!>
 static readonly Community.Zabbix.ZabbixUserGroupFields.HostGroupRights -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixUserGroup!>

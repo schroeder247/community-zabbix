@@ -1090,6 +1090,8 @@ Community.Zabbix.PowerShell.Commands.Generated.GetUserGroupCommand.Proxy.get -> 
 Community.Zabbix.PowerShell.Commands.Generated.GetUserGroupCommand.Proxy.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.GetUserGroupCommand.ProxyGroup.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixProxyGroup!>![]?
 Community.Zabbix.PowerShell.Commands.Generated.GetUserGroupCommand.ProxyGroup.set -> void
+Community.Zabbix.PowerShell.Commands.Generated.GetUserGroupCommand.SelectApmFilters.get -> System.Management.Automation.SwitchParameter
+Community.Zabbix.PowerShell.Commands.Generated.GetUserGroupCommand.SelectApmFilters.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.GetUserGroupCommand.SelectHostGroupRights.get -> System.Management.Automation.SwitchParameter
 Community.Zabbix.PowerShell.Commands.Generated.GetUserGroupCommand.SelectHostGroupRights.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.GetUserGroupCommand.SelectProxies.get -> System.Management.Automation.SwitchParameter
@@ -1385,6 +1387,8 @@ Community.Zabbix.PowerShell.Commands.Generated.NewDiscoveryRuleCommand.Filter.ge
 Community.Zabbix.PowerShell.Commands.Generated.NewDiscoveryRuleCommand.Filter.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.NewDiscoveryRuleCommand.FollowRedirects.get -> bool?
 Community.Zabbix.PowerShell.Commands.Generated.NewDiscoveryRuleCommand.FollowRedirects.set -> void
+Community.Zabbix.PowerShell.Commands.Generated.NewDiscoveryRuleCommand.Granularity.get -> string?
+Community.Zabbix.PowerShell.Commands.Generated.NewDiscoveryRuleCommand.Granularity.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.NewDiscoveryRuleCommand.Header.get -> Community.Zabbix.ZabbixDiscoveryRuleHeaderRequest![]?
 Community.Zabbix.PowerShell.Commands.Generated.NewDiscoveryRuleCommand.Header.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.NewDiscoveryRuleCommand.HostId.get -> ulong?
@@ -1403,6 +1407,8 @@ Community.Zabbix.PowerShell.Commands.Generated.NewDiscoveryRuleCommand.Lifetime.
 Community.Zabbix.PowerShell.Commands.Generated.NewDiscoveryRuleCommand.Lifetime.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.NewDiscoveryRuleCommand.LifetimeType.get -> Community.Zabbix.ZabbixLowLevelDiscoveryLifetimeType?
 Community.Zabbix.PowerShell.Commands.Generated.NewDiscoveryRuleCommand.LifetimeType.set -> void
+Community.Zabbix.PowerShell.Commands.Generated.NewDiscoveryRuleCommand.LookbackLimit.get -> string?
+Community.Zabbix.PowerShell.Commands.Generated.NewDiscoveryRuleCommand.LookbackLimit.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.NewDiscoveryRuleCommand.LowLevelDiscoveryMacroPath.get -> Community.Zabbix.ZabbixDiscoveryRuleLowLevelDiscoveryMacroPathRequest![]?
 Community.Zabbix.PowerShell.Commands.Generated.NewDiscoveryRuleCommand.LowLevelDiscoveryMacroPath.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.NewDiscoveryRuleCommand.MasterItemId.get -> ulong?
@@ -1428,6 +1434,8 @@ Community.Zabbix.PowerShell.Commands.Generated.NewDiscoveryRuleCommand.PrivateKe
 Community.Zabbix.PowerShell.Commands.Generated.NewDiscoveryRuleCommand.PrivateKey.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.NewDiscoveryRuleCommand.PublicKey.get -> string?
 Community.Zabbix.PowerShell.Commands.Generated.NewDiscoveryRuleCommand.PublicKey.set -> void
+Community.Zabbix.PowerShell.Commands.Generated.NewDiscoveryRuleCommand.Query.get -> Community.Zabbix.ZabbixDiscoveryRuleQueryRequest?
+Community.Zabbix.PowerShell.Commands.Generated.NewDiscoveryRuleCommand.Query.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.NewDiscoveryRuleCommand.QueryField.get -> Community.Zabbix.ZabbixDiscoveryRuleQueryFieldRequest![]?
 Community.Zabbix.PowerShell.Commands.Generated.NewDiscoveryRuleCommand.QueryField.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.NewDiscoveryRuleCommand.RequestMethod.get -> Community.Zabbix.ZabbixHttpRequestMethod?
@@ -1448,6 +1456,8 @@ Community.Zabbix.PowerShell.Commands.Generated.NewDiscoveryRuleCommand.StatusCod
 Community.Zabbix.PowerShell.Commands.Generated.NewDiscoveryRuleCommand.StatusCodes.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.NewDiscoveryRuleCommand.Timeout.get -> string?
 Community.Zabbix.PowerShell.Commands.Generated.NewDiscoveryRuleCommand.Timeout.set -> void
+Community.Zabbix.PowerShell.Commands.Generated.NewDiscoveryRuleCommand.TimeShift.get -> string?
+Community.Zabbix.PowerShell.Commands.Generated.NewDiscoveryRuleCommand.TimeShift.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.NewDiscoveryRuleCommand.TrapperHosts.get -> string?
 Community.Zabbix.PowerShell.Commands.Generated.NewDiscoveryRuleCommand.TrapperHosts.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.NewDiscoveryRuleCommand.Type.get -> Community.Zabbix.ZabbixItemType?
@@ -1485,6 +1495,8 @@ Community.Zabbix.PowerShell.Commands.Generated.NewDiscoveryRulePrototypeCommand.
 Community.Zabbix.PowerShell.Commands.Generated.NewDiscoveryRulePrototypeCommand.Filter.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.NewDiscoveryRulePrototypeCommand.FollowRedirects.get -> bool?
 Community.Zabbix.PowerShell.Commands.Generated.NewDiscoveryRulePrototypeCommand.FollowRedirects.set -> void
+Community.Zabbix.PowerShell.Commands.Generated.NewDiscoveryRulePrototypeCommand.Granularity.get -> string?
+Community.Zabbix.PowerShell.Commands.Generated.NewDiscoveryRulePrototypeCommand.Granularity.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.NewDiscoveryRulePrototypeCommand.Header.get -> Community.Zabbix.ZabbixDiscoveryRulePrototypeHeaderRequest![]?
 Community.Zabbix.PowerShell.Commands.Generated.NewDiscoveryRulePrototypeCommand.Header.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.NewDiscoveryRulePrototypeCommand.HostId.get -> ulong?
@@ -1503,6 +1515,8 @@ Community.Zabbix.PowerShell.Commands.Generated.NewDiscoveryRulePrototypeCommand.
 Community.Zabbix.PowerShell.Commands.Generated.NewDiscoveryRulePrototypeCommand.Lifetime.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.NewDiscoveryRulePrototypeCommand.LifetimeType.get -> Community.Zabbix.ZabbixLowLevelDiscoveryLifetimeType?
 Community.Zabbix.PowerShell.Commands.Generated.NewDiscoveryRulePrototypeCommand.LifetimeType.set -> void
+Community.Zabbix.PowerShell.Commands.Generated.NewDiscoveryRulePrototypeCommand.LookbackLimit.get -> string?
+Community.Zabbix.PowerShell.Commands.Generated.NewDiscoveryRulePrototypeCommand.LookbackLimit.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.NewDiscoveryRulePrototypeCommand.LowLevelDiscoveryMacroPath.get -> Community.Zabbix.ZabbixDiscoveryRulePrototypeLowLevelDiscoveryMacroPathRequest![]?
 Community.Zabbix.PowerShell.Commands.Generated.NewDiscoveryRulePrototypeCommand.LowLevelDiscoveryMacroPath.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.NewDiscoveryRulePrototypeCommand.MasterItemId.get -> ulong?
@@ -1528,6 +1542,8 @@ Community.Zabbix.PowerShell.Commands.Generated.NewDiscoveryRulePrototypeCommand.
 Community.Zabbix.PowerShell.Commands.Generated.NewDiscoveryRulePrototypeCommand.PrivateKey.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.NewDiscoveryRulePrototypeCommand.PublicKey.get -> string?
 Community.Zabbix.PowerShell.Commands.Generated.NewDiscoveryRulePrototypeCommand.PublicKey.set -> void
+Community.Zabbix.PowerShell.Commands.Generated.NewDiscoveryRulePrototypeCommand.Query.get -> Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryRequest?
+Community.Zabbix.PowerShell.Commands.Generated.NewDiscoveryRulePrototypeCommand.Query.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.NewDiscoveryRulePrototypeCommand.QueryField.get -> Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFieldRequest![]?
 Community.Zabbix.PowerShell.Commands.Generated.NewDiscoveryRulePrototypeCommand.QueryField.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.NewDiscoveryRulePrototypeCommand.RequestMethod.get -> Community.Zabbix.ZabbixHttpRequestMethod?
@@ -1550,6 +1566,8 @@ Community.Zabbix.PowerShell.Commands.Generated.NewDiscoveryRulePrototypeCommand.
 Community.Zabbix.PowerShell.Commands.Generated.NewDiscoveryRulePrototypeCommand.StatusCodes.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.NewDiscoveryRulePrototypeCommand.Timeout.get -> string?
 Community.Zabbix.PowerShell.Commands.Generated.NewDiscoveryRulePrototypeCommand.Timeout.set -> void
+Community.Zabbix.PowerShell.Commands.Generated.NewDiscoveryRulePrototypeCommand.TimeShift.get -> string?
+Community.Zabbix.PowerShell.Commands.Generated.NewDiscoveryRulePrototypeCommand.TimeShift.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.NewDiscoveryRulePrototypeCommand.TrapperHosts.get -> string?
 Community.Zabbix.PowerShell.Commands.Generated.NewDiscoveryRulePrototypeCommand.TrapperHosts.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.NewDiscoveryRulePrototypeCommand.Type.get -> Community.Zabbix.ZabbixItemType?
@@ -2979,6 +2997,8 @@ Community.Zabbix.PowerShell.Commands.Generated.NewUserDirectoryCommand.UserUserN
 Community.Zabbix.PowerShell.Commands.Generated.NewUserGroupCommand
 Community.Zabbix.PowerShell.Commands.Generated.NewUserGroupCommand.AdditionalProperty.get -> System.Collections.Hashtable?
 Community.Zabbix.PowerShell.Commands.Generated.NewUserGroupCommand.AdditionalProperty.set -> void
+Community.Zabbix.PowerShell.Commands.Generated.NewUserGroupCommand.ApmFilter.get -> Community.Zabbix.ZabbixUserGroupApmFilterRequest![]?
+Community.Zabbix.PowerShell.Commands.Generated.NewUserGroupCommand.ApmFilter.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.NewUserGroupCommand.DebugMode.get -> bool?
 Community.Zabbix.PowerShell.Commands.Generated.NewUserGroupCommand.DebugMode.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.NewUserGroupCommand.GuiAccess.get -> Community.Zabbix.ZabbixGuiAccess?
@@ -3277,6 +3297,8 @@ Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRuleCommand.Filter.ge
 Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRuleCommand.Filter.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRuleCommand.FollowRedirects.get -> bool?
 Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRuleCommand.FollowRedirects.set -> void
+Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRuleCommand.Granularity.get -> string?
+Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRuleCommand.Granularity.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRuleCommand.Header.get -> Community.Zabbix.ZabbixDiscoveryRuleHeaderRequest![]?
 Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRuleCommand.Header.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRuleCommand.HttpProxy.get -> string?
@@ -3293,6 +3315,8 @@ Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRuleCommand.Lifetime.
 Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRuleCommand.Lifetime.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRuleCommand.LifetimeType.get -> Community.Zabbix.ZabbixLowLevelDiscoveryLifetimeType?
 Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRuleCommand.LifetimeType.set -> void
+Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRuleCommand.LookbackLimit.get -> string?
+Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRuleCommand.LookbackLimit.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRuleCommand.LowLevelDiscoveryMacroPath.get -> Community.Zabbix.ZabbixDiscoveryRuleLowLevelDiscoveryMacroPathRequest![]?
 Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRuleCommand.LowLevelDiscoveryMacroPath.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRuleCommand.MasterItemId.get -> ulong?
@@ -3317,6 +3341,8 @@ Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRuleCommand.PrivateKe
 Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRuleCommand.PrivateKey.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRuleCommand.PublicKey.get -> string?
 Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRuleCommand.PublicKey.set -> void
+Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRuleCommand.Query.get -> Community.Zabbix.ZabbixDiscoveryRuleQueryRequest?
+Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRuleCommand.Query.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRuleCommand.QueryField.get -> Community.Zabbix.ZabbixDiscoveryRuleQueryFieldRequest![]?
 Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRuleCommand.QueryField.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRuleCommand.RequestMethod.get -> Community.Zabbix.ZabbixHttpRequestMethod?
@@ -3338,6 +3364,8 @@ Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRuleCommand.StatusCod
 Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRuleCommand.StatusCodes.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRuleCommand.Timeout.get -> string?
 Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRuleCommand.Timeout.set -> void
+Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRuleCommand.TimeShift.get -> string?
+Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRuleCommand.TimeShift.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRuleCommand.TrapperHosts.get -> string?
 Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRuleCommand.TrapperHosts.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRuleCommand.Type.get -> Community.Zabbix.ZabbixItemType?
@@ -3375,6 +3403,8 @@ Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRulePrototypeCommand.
 Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRulePrototypeCommand.Filter.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRulePrototypeCommand.FollowRedirects.get -> bool?
 Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRulePrototypeCommand.FollowRedirects.set -> void
+Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRulePrototypeCommand.Granularity.get -> string?
+Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRulePrototypeCommand.Granularity.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRulePrototypeCommand.Header.get -> Community.Zabbix.ZabbixDiscoveryRulePrototypeHeaderRequest![]?
 Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRulePrototypeCommand.Header.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRulePrototypeCommand.HttpProxy.get -> string?
@@ -3391,6 +3421,8 @@ Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRulePrototypeCommand.
 Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRulePrototypeCommand.Lifetime.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRulePrototypeCommand.LifetimeType.get -> Community.Zabbix.ZabbixLowLevelDiscoveryLifetimeType?
 Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRulePrototypeCommand.LifetimeType.set -> void
+Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRulePrototypeCommand.LookbackLimit.get -> string?
+Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRulePrototypeCommand.LookbackLimit.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRulePrototypeCommand.LowLevelDiscoveryMacroPath.get -> Community.Zabbix.ZabbixDiscoveryRulePrototypeLowLevelDiscoveryMacroPathRequest![]?
 Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRulePrototypeCommand.LowLevelDiscoveryMacroPath.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRulePrototypeCommand.MasterItemId.get -> ulong?
@@ -3415,6 +3447,8 @@ Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRulePrototypeCommand.
 Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRulePrototypeCommand.PrivateKey.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRulePrototypeCommand.PublicKey.get -> string?
 Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRulePrototypeCommand.PublicKey.set -> void
+Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRulePrototypeCommand.Query.get -> Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryRequest?
+Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRulePrototypeCommand.Query.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRulePrototypeCommand.QueryField.get -> Community.Zabbix.ZabbixDiscoveryRulePrototypeQueryFieldRequest![]?
 Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRulePrototypeCommand.QueryField.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRulePrototypeCommand.RequestMethod.get -> Community.Zabbix.ZabbixHttpRequestMethod?
@@ -3436,6 +3470,8 @@ Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRulePrototypeCommand.
 Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRulePrototypeCommand.StatusCodes.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRulePrototypeCommand.Timeout.get -> string?
 Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRulePrototypeCommand.Timeout.set -> void
+Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRulePrototypeCommand.TimeShift.get -> string?
+Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRulePrototypeCommand.TimeShift.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRulePrototypeCommand.TrapperHosts.get -> string?
 Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRulePrototypeCommand.TrapperHosts.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRulePrototypeCommand.Type.get -> Community.Zabbix.ZabbixItemType?
@@ -4625,6 +4661,8 @@ Community.Zabbix.PowerShell.Commands.Generated.SetUserDirectoryCommand.UserUserN
 Community.Zabbix.PowerShell.Commands.Generated.SetUserGroupCommand
 Community.Zabbix.PowerShell.Commands.Generated.SetUserGroupCommand.AdditionalProperty.get -> System.Collections.Hashtable?
 Community.Zabbix.PowerShell.Commands.Generated.SetUserGroupCommand.AdditionalProperty.set -> void
+Community.Zabbix.PowerShell.Commands.Generated.SetUserGroupCommand.ApmFilter.get -> Community.Zabbix.ZabbixUserGroupApmFilterRequest![]?
+Community.Zabbix.PowerShell.Commands.Generated.SetUserGroupCommand.ApmFilter.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetUserGroupCommand.DebugMode.get -> bool?
 Community.Zabbix.PowerShell.Commands.Generated.SetUserGroupCommand.DebugMode.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetUserGroupCommand.GuiAccess.get -> Community.Zabbix.ZabbixGuiAccess?

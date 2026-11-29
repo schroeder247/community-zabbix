@@ -505,13 +505,15 @@ public sealed class GeneratedApiTests
     public void A_code_shaped_field_is_an_enum_or_a_flag_unless_reviewed()
     {
         // A field whose name says it holds a code (a type, a mode, a status, a state, a show_ flag) is an enum or a bool.
-        // Reviewed, each an integer for a reason: a CEP rule operation's type is a class constant whose set depends on
-        // the execution mode; a connector's item_value_type and a media type's tokens_status are bit sets no define names
-        // bit by bit; authtype is two enums by item type (HTTP_AUTH_* for HTTP agent items, ITEM_AUTHTYPE_* for SSH);
+        // Reviewed, each an integer for a reason: a CEP rule operation's type, and the type of a condition of its filter
+        // or its scope filter, is a class constant whose set depends on the execution mode; a connector's item_value_type
+        // and a media type's tokens_status are bit sets no define names bit by bit; authtype is two enums by item type
+        // (HTTP_AUTH_* for HTTP agent items, ITEM_AUTHTYPE_* for SSH);
         // a map element's viewtype has one define (SYSMAP_ELEMENT_AREA_VIEWTYPE_GRID).
         string[] reviewed =
         [
             "CepRuleOperation.type", "CepRuleOperationFilterConditionRequest.type", "CepRuleOperationRequest.type",
+            "CepRuleOperationScopeFilterConditionRequest.type",
             "Connector.item_value_type", "ConnectorCreateRequest.item_value_type", "ConnectorUpdateRequest.item_value_type",
             "DiscoveryRule.authtype", "DiscoveryRuleCreateRequest.authtype", "DiscoveryRulePrototype.authtype",
             "DiscoveryRulePrototypeCreateRequest.authtype", "DiscoveryRulePrototypeUpdateRequest.authtype", "DiscoveryRuleUpdateRequest.authtype",
@@ -695,17 +697,19 @@ public sealed class GeneratedApiTests
     }
 
     /// <summary>
-    /// The 8.0 model is the tag 8.0.0rc1's (<c>tools/zabbix-sources.lock</c>): an event processing rule's window types are
-    /// <c>CCepRuleHelper::WINDOW_*</c> as rc1 numbers them, its four APM objects exist from 8.0 only, and the version gates
-    /// the 7.0, 7.4 and 8.0 sources state hold on the client.
+    /// The 8.0 model is the tag 8.0.0's (<c>tools/zabbix-sources.lock</c>): an event processing rule's window types are
+    /// <c>CCepRuleHelper::WINDOW_*</c> as 8.0 numbers them, its four APM objects exist from 8.0 only, 8.0 keeps only
+    /// <c>hostinterface.get</c> of the interface methods while the host methods still take interfaces, a discovery rule
+    /// runs a telemetry query and a user group carries APM filters from 8.0 only, and the version gates the 7.0, 7.4 and
+    /// 8.0 sources state hold on the client.
     /// </summary>
     [Fact]
-    public void The_8_0_model_is_the_8_0_0rc1_tag_s_and_the_version_gates_follow_the_sources()
+    public void The_8_0_model_is_the_8_0_0_tag_s_and_the_version_gates_follow_the_sources()
     {
         Assert.Equal(
             [(0, "None"), (1, "SimpleMultiple"), (2, "CauseSymptom"), (3, "SimpleOnce"), (4, "PatternMatch")],
             System.Enum.GetValues<ZabbixCepRuleWindowType>().Select(value => ((int)value, value.ToString())));
-        Version v70 = new(7, 0, 31), v74 = new(7, 4, 15), v80 = new(8, 0, 0);
+        Version v70 = new(7, 0, 32), v74 = new(7, 4, 16), v80 = new(8, 0, 0);
         foreach (string api in new[] { "apmlog.get", "apmmetric.get", "apmspan.get", "apmtrace.get", "ceprule.get", "serverinfo.get", "device.get" })
         {
             Assert.False(ZabbixApiMethods.Supports(ZabbixApiMethod.Parse(api), v74), api);
@@ -719,6 +723,19 @@ public sealed class GeneratedApiTests
             Assert.True(ZabbixApiMethods.Supports(ZabbixApiMethod.Parse(api), v74), api);
             Assert.False(ZabbixApiMethods.Supports(ZabbixApiMethod.Parse(api), v80), api);
         }
+
+        foreach (string api in new[] { "hostinterface.create", "hostinterface.update", "hostinterface.delete", "hostinterface.massadd", "hostinterface.massremove", "hostinterface.replacehostinterfaces" })
+        {
+            Assert.True(ZabbixApiMethods.Supports(ZabbixApiMethod.Parse(api), v74), api);
+            Assert.False(ZabbixApiMethods.Supports(ZabbixApiMethod.Parse(api), v80), api);
+        }
+
+        Assert.True(ZabbixApiMethods.Supports(ZabbixApiMethod.Parse("hostinterface.get"), v80));
+        foreach (string api in new[] { "host.create", "host.update", "host.massadd", "host.massremove" })
+            Assert.True(ZabbixApiMethods.SupportsField(ZabbixApiMethod.Parse(api), "interfaces", v80), api);
+        Assert.Equal("8.0", typeof(ZabbixDiscoveryRuleCreateRequest).GetProperty(nameof(ZabbixDiscoveryRuleCreateRequest.Query))!.GetCustomAttribute<ZabbixSupportedAttribute>()!.Version);
+        Assert.Equal("8.0", typeof(ZabbixUserGroupCreateRequest).GetProperty(nameof(ZabbixUserGroupCreateRequest.ApmFilters))!.GetCustomAttribute<ZabbixSupportedAttribute>()!.Version);
+        Assert.Null(typeof(ZabbixHostCreateRequest).GetProperty(nameof(ZabbixHostCreateRequest.Interfaces))!.GetCustomAttribute<ZabbixUnsupportedAttribute>());
 
         Assert.False(ZabbixApiMethods.SupportsField(ZabbixApiMethod.MediaTypeCreate, "content_type", v74));
         Assert.False(ZabbixApiMethods.SupportsField(ZabbixApiMethod.MediaTypeCreate, "exec_params", v74));

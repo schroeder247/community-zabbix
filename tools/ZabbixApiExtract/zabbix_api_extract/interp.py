@@ -598,9 +598,14 @@ class Interpreter:
                 if value.kind == 'spread':
                     spread = self.eval(value.a, frame)
                     if isinstance(spread, dict):
-                        for item in spread.values():
-                            out[next_index] = item
-                            next_index += 1
+                        # PHP 8.1 keeps a spread array's string keys (a rule spread into an API_MULTIPLE arm,
+                        # CCepRule.php 8.0:794) and renumbers only its integer ones
+                        for skey, item in spread.items():
+                            if isinstance(skey, int):
+                                out[next_index] = item
+                                next_index += 1
+                            else:
+                                out[skey] = item
                     continue
                 v = self.eval(value, frame)
                 if key is None:

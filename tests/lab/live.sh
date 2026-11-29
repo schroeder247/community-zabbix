@@ -7,7 +7,7 @@
 #
 #   live.sh [--no-build] [--versions 7.0,7.4,8.0] [csharp|pester|examples|sweep ...]   (default: all four)
 #
-# CI runs `live.sh --versions 7.4 csharp pester sweep` on every push and pull request (the live smoke), and every suite
+# CI runs `live.sh --versions 8.0 csharp pester sweep` on every push and pull request (the live smoke), and every suite
 # against each version nightly and on demand (.github/workflows/ci.yml, jobs smoke and live).
 #
 #   csharp   Zabbix.Tests' live classes (Live*: drift, sender, agent, proxy, streams, server facts, defect pins); the

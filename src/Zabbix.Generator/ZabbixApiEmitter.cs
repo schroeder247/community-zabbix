@@ -1319,15 +1319,31 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api)
         {
             EmitFieldGate(code, Method(service, m), refused, parameterName, null, null, nullable: optional);
         }
+        // A delete's one-id overload stands for the ids overload, and so does its emulation: the ids emulation, given the one id.
+        bool oneOfIds = parameterName == "id";
         if (gated)
         {
             code.Append("        global::System.Version server = await ApiVersion(cancellationToken).ConfigureAwait(false);\n");
-            if (m.Emulation is not null && !many && parameterType is not null)
+            if (m.Emulation is not null && !many && parameterType is not null && oneOfIds)
+            {
+                code.Append("        if (!global::Community.Zabbix.ZabbixApiMethods.Supports(").Append(Method(service, m)).Append(", server))\n        {\n");
+                code.Append("            _ = await ").Append(m.Emulation).Append("(new ulong[] { id }, server, cancellationToken).ConfigureAwait(false);\n");
+                code.Append("            return;\n        }\n");
+            }
+            else if (m.Emulation is not null && !many && parameterType is not null)
             {
                 code.Append("        if (!global::Community.Zabbix.ZabbixApiMethods.Supports(").Append(Method(service, m)).Append(", server))\n");
                 // The emulation's parameter is never optional (it always has a request to work from); an optional public
                 // parameter defaults it here, the same default the direct call below uses.
                 code.Append("            return await ").Append(m.Emulation).Append('(').Append(parameterName).Append(optional ? " ?? new()" : string.Empty).Append(", server, cancellationToken).ConfigureAwait(false);\n");
+            }
+            else if (m.Emulation is not null && many && m.Result.StartsWith("ids:", StringComparison.Ordinal))
+            {
+                // Several requests: the emulation of several, all at once, so the server checks them together as the removed
+                // method checked its batch (one request after another would fail a batch that is only valid whole, such as
+                // a swap of the default interface); it answers with their ids in the order asked.
+                code.Append("        if (!global::Community.Zabbix.ZabbixApiMethods.Supports(").Append(Method(service, m)).Append(", server))\n");
+                code.Append("            return await ").Append(m.Emulation).Append('(').Append(refused.IsEmpty ? argument : "all").Append(", server, cancellationToken).ConfigureAwait(false);\n");
             }
             else
             {
@@ -1335,10 +1351,17 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api)
             }
         }
         code.Append("        ").Append(result.Body(send)).Append("\n    }\n");
-        if (m.Emulation is not null && !many && parameterType is not null)
+        if (m.Emulation is not null && !many && parameterType is not null && !oneOfIds)
         {
             code.Append("\n    // What stands in for ").Append(m.Api).Append(" where the server no longer has it: hand-written beside the client (src/Zabbix.Sdk).\n");
             code.Append("    private partial ").Append(result.ReturnType).Append(' ').Append(m.Emulation).Append('(').Append(parameterType).Append(' ').Append(parameterName).Append(", global::System.Version server, global::System.Threading.CancellationToken cancellationToken);\n");
+        }
+        else if (m.Emulation is not null && many && m.Result.StartsWith("ids:", StringComparison.Ordinal))
+        {
+            string element = parameterType![(parameterType!.IndexOf('<') + 1)..^1];
+            code.Append("\n    // What stands in for ").Append(m.Api).Append(" of several where the server no longer has it: hand-written beside the client (src/Zabbix.Sdk).\n");
+            code.Append("    private partial ").Append(result.ReturnType).Append(' ').Append(m.Emulation).Append("(global::System.Collections.Generic.IReadOnlyList<").Append(element)
+                .Append("> requests, global::System.Version server, global::System.Threading.CancellationToken cancellationToken);\n");
         }
     }
 

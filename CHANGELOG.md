@@ -293,7 +293,7 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   `ZabbixClientOptions.FrontendUri` names a frontend that is not at the API's address.
   `Show-ZbxPage` opens the page of each piped object in the browser, or writes its address (`-PassThru`).
 - **A model with a pinned provenance.** `tools/zabbix-sources.lock` pins the Zabbix commits the API model is extracted
-  from (the tags 7.0.31, 7.4.15 and 8.0.0rc1, the latest 8.0 tag when the model was extracted); `tools/regenerate-schema.sh`
+  from (the release tags 7.0.32, 7.4.16 and 8.0.0); `tools/regenerate-schema.sh`
   reproduces `schema/zabbix-api.json` from them byte for byte, and the `schema-drift` workflow checks it weekly and on
   every pull request that changes the model, the extractor or the pin.
 - **TLS on every wire command.** `Send-ZbxData`, `Get-ZbxAgentItem`, `Get-ZbxQueue`, `Get-ZbxServerStatus`,
@@ -330,7 +330,7 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   once, on Linux), `Category=Slow` and `Category=Process`; `dotnet test --solution Zabbix.slnx -p:ZabbixInnerLoop=true`
   leaves out the slow ones and those that start a process. Each suite's floor is the exact number it executes on each
   system. Every push and pull request builds on three systems (Release on Linux, which packs that build) and runs a live
-  smoke against Zabbix 7.4; the full live matrix runs nightly when `main` moved, and on demand.
+  smoke against Zabbix 8.0; the full live matrix runs nightly when `main` moved, and on demand.
 - **Build gates.** Every asynchronous member takes an optional cancellation token last, on every overload (ADR 0013,
   section 6), so the libraries suppress RS0026 and RS0027 for it, with that reason; the conformance tests hold the rest of
   what the two rules held, generated members and hand-written ones alike: no other parameter of an overload is optional unless
@@ -377,6 +377,33 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   own words instead of quoting their PHP. `docs/design/decisions.md` ("Zabbix's trademark and licences") records the
   position and the decisions on the names and the icon.
 
+### Changed
+
+- **Zabbix 7.0.32, 7.4.16 and 8.0.0.** The API model is extracted from the release tags 7.0.32, 7.4.16 and 8.0.0
+  (`tools/zabbix-sources.lock`), 8.0 from the 8.0.0 tag instead of 8.0.0rc1, and the live tests run against those three
+  releases' images; the per-push live smoke runs against 8.0 instead of 7.4. 7.0.32 and 7.4.16 change nothing in the
+  model. What 8.0.0 changes from 8.0.0rc1:
+  - 8.0 keeps only `hostinterface.get` of the host interface methods: `hostinterface.create`, `update`, `delete`,
+    `massadd` and `massremove` are gone, as `replacehostinterfaces` already was, while `host.create`, `host.update`,
+    `host.massadd` and `host.massremove` still take interfaces. On 8.0 the client makes the same changes with those host
+    methods, between reads of the hosts' interface ids (not atomic), so `HostInterfaces` and `New-`, `Set-` and
+    `Remove-ZbxHostInterface` work on every version. A batch goes to the server at once, which checks it whole as 7.x
+    does (a swap of the default interface included), and an update sends each changed interface's type and main: 8.0
+    checks the default interfaces with the stored values of an interface that names neither.
+  - A discovery rule and a discovery rule prototype can be telemetry query rules: `query`, `time_shift`,
+    `lookback_limit` and `granularity` on their records and requests (`ZabbixDiscoveryRuleQuery`,
+    `ZabbixDiscoveryRuleQueryRequest`, their columns, filters and conditions, the windows as `ZabbixDuration`), and as
+    parameters of `New-` and `Set-ZbxDiscoveryRule` and `New-` and `Set-ZbxDiscoveryRulePrototype`.
+  - A user group carries APM filters, the resource attributes that limit the APM data its members see: `apm_filters`
+    and `selectApmFilters` (`ZabbixUserGroupApmFilter`, `ZabbixSignalType`), `-ApmFilter` on `New-` and
+    `Set-ZbxUserGroup` and `-SelectApmFilters` on `Get-ZbxUserGroup`.
+  - An event processing rule's operation acts on a scope of events: `scope` (`ZabbixCepRuleScope`) and `scope_filter`
+    (`ZabbixCepRuleOperationScopeFilterRequest`).
+  - An APM trace says whether its root span is stored (`has_root_span`).
+  - **Breaking:** the APM objects' attribute filters take the tag evaluation types and operators
+    (`ZabbixTagEvaluationType`, `ZabbixTagOperator`) instead of the condition ones.
+  - A trigger's and a trigger prototype's operational data takes up to 2048 characters; 7.x takes 255.
+
 ### Known limitations
 
 - Zabbix's Windows-only sources (registry, performance counters, services, WMI, event logs), its log file keys and a few
@@ -386,11 +413,11 @@ The main ones; [docs/KNOWN-LIMITATIONS.md](docs/KNOWN-LIMITATIONS.md) lists them
 
 - Periods of the week stay seconds (an SLA schedule's periods); Zabbix's `0` for "not
   yet" reads as `ZabbixClock.UnixEpoch`.
-- Sixteen API fields stay untyped `JsonElement?` (free-form JSON whose shape Zabbix does not
+- Eighteen API fields stay untyped `JsonElement?` (free-form JSON whose shape Zabbix does not
   fix, and an entity in `configuration.importcompare`'s answer, a piece of the import format);
   `zabbix.stats`' parts that differ between components and versions are kept as the server sent them.
 - Version gating is at run time only (`ZabbixVersionException`); there is no compile-time version analyzer.
-- The 8.0 emulation of the removed mass-update methods is not atomic (reads, then one batched write).
+- The 8.0 emulations of the removed mass-update and host interface methods are not atomic (reads, then a write).
 - The passive proxy answers every `active checks` request in full; agent sessions are in memory and do not survive a
   restart.
 - A wire client's call that fails is retried for up to 30 seconds by default; the modules' commands try once unless
@@ -403,8 +430,6 @@ The main ones; [docs/KNOWN-LIMITATIONS.md](docs/KNOWN-LIMITATIONS.md) lists them
 - The modules' TLS parameters take certificate, key, CA and CRL files only, not an `X509Certificate2` or a
   certificate store.
 - Requires .NET 10 (`net10.0` only) and PowerShell 7.6 or later.
-- The 8.0 model is extracted from Zabbix's 8.0.0rc1 release (the latest 8.0 tag when it was extracted) and verified live against a
-  master build with that API.
 - The APM objects (`apmlog`, `apmmetric`, `apmspan`, `apmtrace`) have SDK clients and no cmdlets.
 
 [Unreleased]: https://github.com/schroeder247/community-zabbix/commits/main

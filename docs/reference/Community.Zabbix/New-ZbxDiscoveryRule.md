@@ -8,7 +8,7 @@ Creates a discovery rule.
 ## SYNTAX
 
 ```
-New-ZbxDiscoveryRule [[-Name] <string>] [[-Type] <ZabbixItemType>] [-HostId <ulong>] [-Uuid <string>] [-Key <string>] [-LifetimeType <ZabbixLowLevelDiscoveryLifetimeType>] [-Lifetime <string>] [-EnabledLifetimeType <ZabbixLowLevelDiscoveryEnabledLifetimeType>] [-EnabledLifetime <string>] [-Description <string>] [-Status <ZabbixItemStatus>] [-Preprocessing <ZabbixPreprocessingStepRequest[]>] [-LowLevelDiscoveryMacroPath <ZabbixDiscoveryRuleLowLevelDiscoveryMacroPathRequest[]>] [-Filter <ZabbixDiscoveryRuleFilterRequest>] [-Override <ZabbixDiscoveryRuleOverrideRequest[]>] [-Parameter <ZabbixDiscoveryRuleParameterRequest[]>] [-TypeParameters <string>] [-Timeout <string>] [-Delay <string>] [-UserName <string>] [-Password <SecureString>] [-MasterItemId <ulong>] [-InterfaceId <ulong>] [-Url <string>] [-QueryField <ZabbixDiscoveryRuleQueryFieldRequest[]>] [-RequestMethod <ZabbixHttpRequestMethod>] [-PostType <ZabbixItemPostType>] [-Posts <string>] [-Header <ZabbixDiscoveryRuleHeaderRequest[]>] [-StatusCodes <string>] [-FollowRedirects <bool>] [-RetrieveMode <ZabbixHttpTestRetrieveMode>] [-OutputFormat <ZabbixItemHttpOutputFormat>] [-HttpProxy <string>] [-AuthenticationType <int>] [-VerifyPeer <bool>] [-VerifyHost <bool>] [-SslCertificateFile <string>] [-SslKeyFile <string>] [-SslKeyPassword <SecureString>] [-AllowTraps <bool>] [-TrapperHosts <string>] [-IpmiSensor <string>] [-JmxEndpoint <string>] [-SnmpOid <string>] [-PublicKey <string>] [-PrivateKey <string>] [-AdditionalProperty <Hashtable>] [-Force] [-InputObject <PSObject>] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxDiscoveryRule [[-Name] <string>] [[-Type] <ZabbixItemType>] [-HostId <ulong>] [-Uuid <string>] [-Key <string>] [-LifetimeType <ZabbixLowLevelDiscoveryLifetimeType>] [-Lifetime <string>] [-EnabledLifetimeType <ZabbixLowLevelDiscoveryEnabledLifetimeType>] [-EnabledLifetime <string>] [-Description <string>] [-Status <ZabbixItemStatus>] [-Preprocessing <ZabbixPreprocessingStepRequest[]>] [-LowLevelDiscoveryMacroPath <ZabbixDiscoveryRuleLowLevelDiscoveryMacroPathRequest[]>] [-Filter <ZabbixDiscoveryRuleFilterRequest>] [-Override <ZabbixDiscoveryRuleOverrideRequest[]>] [-Parameter <ZabbixDiscoveryRuleParameterRequest[]>] [-TypeParameters <string>] [-Timeout <string>] [-Delay <string>] [-UserName <string>] [-Password <SecureString>] [-MasterItemId <ulong>] [-InterfaceId <ulong>] [-Url <string>] [-QueryField <ZabbixDiscoveryRuleQueryFieldRequest[]>] [-RequestMethod <ZabbixHttpRequestMethod>] [-PostType <ZabbixItemPostType>] [-Posts <string>] [-Header <ZabbixDiscoveryRuleHeaderRequest[]>] [-StatusCodes <string>] [-FollowRedirects <bool>] [-RetrieveMode <ZabbixHttpTestRetrieveMode>] [-OutputFormat <ZabbixItemHttpOutputFormat>] [-HttpProxy <string>] [-AuthenticationType <int>] [-VerifyPeer <bool>] [-VerifyHost <bool>] [-SslCertificateFile <string>] [-SslKeyFile <string>] [-SslKeyPassword <SecureString>] [-AllowTraps <bool>] [-TrapperHosts <string>] [-IpmiSensor <string>] [-JmxEndpoint <string>] [-SnmpOid <string>] [-PublicKey <string>] [-PrivateKey <string>] [-TimeShift <string>] [-LookbackLimit <string>] [-Granularity <string>] [-Query <ZabbixDiscoveryRuleQueryRequest>] [-AdditionalProperty <Hashtable>] [-Force] [-InputObject <PSObject>] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -754,6 +754,66 @@ Name of the private key file used by SSH agent rules with public key authenticat
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
+### -TimeShift
+
+How far a telemetry query rule shifts its processing window back from the current time, as a time unit from 0 to 1 day. The default is 15s.
+
+| | |
+| --- | --- |
+| Type | `string` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | True (ByPropertyName) |
+| Wildcards | False |
+
+### -LookbackLimit
+
+How far back a telemetry query rule looks for data when earlier checks are missing or too old, as a time unit from 1 second to 3 days; it must not be smaller than the granularity. The default is 10m.
+
+| | |
+| --- | --- |
+| Type | `string` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | True (ByPropertyName) |
+| Wildcards | False |
+
+### -Granularity
+
+The fixed length of each aggregation bucket in the processing window of a telemetry query rule, as a time unit from 1 second to 1 day. The default is 15s.
+
+| | |
+| --- | --- |
+| Type | `string` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | True (ByPropertyName) |
+| Wildcards | False |
+
+### -Query
+
+The telemetry query that a telemetry query rule runs to discover entities: the signal type, the columns to return or aggregate, and the filter conditions.
+
+| | |
+| --- | --- |
+| Type | `ZabbixDiscoveryRuleQueryRequest` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | True (ByPropertyName) |
+| Wildcards | False |
+
 ### -AdditionalProperty
 
 Extra fields merged onto the request last, winning over every parameter: keys are the API's field names (or the request's property names, case-insensitively); a nested value may be a hashtable or an array.
@@ -829,7 +889,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 ## INPUTS
 
 - `ulong`: Bound to -HostId (ByPropertyName), -MasterItemId (ByPropertyName), -InterfaceId (ByPropertyName).
-- `string`: Bound to -Uuid (ByPropertyName), -Name (ByPropertyName), -Key (ByPropertyName), -Lifetime (ByPropertyName), -EnabledLifetime (ByPropertyName), -Description (ByPropertyName), -TypeParameters (ByPropertyName), -Timeout (ByPropertyName), -Delay (ByPropertyName), -UserName (ByPropertyName), -Url (ByPropertyName), -Posts (ByPropertyName), -StatusCodes (ByPropertyName), -HttpProxy (ByPropertyName), -SslCertificateFile (ByPropertyName), -SslKeyFile (ByPropertyName), -TrapperHosts (ByPropertyName), -IpmiSensor (ByPropertyName), -JmxEndpoint (ByPropertyName), -SnmpOid (ByPropertyName), -PublicKey (ByPropertyName), -PrivateKey (ByPropertyName). Text.
+- `string`: Bound to -Uuid (ByPropertyName), -Name (ByPropertyName), -Key (ByPropertyName), -Lifetime (ByPropertyName), -EnabledLifetime (ByPropertyName), -Description (ByPropertyName), -TypeParameters (ByPropertyName), -Timeout (ByPropertyName), -Delay (ByPropertyName), -UserName (ByPropertyName), -Url (ByPropertyName), -Posts (ByPropertyName), -StatusCodes (ByPropertyName), -HttpProxy (ByPropertyName), -SslCertificateFile (ByPropertyName), -SslKeyFile (ByPropertyName), -TrapperHosts (ByPropertyName), -IpmiSensor (ByPropertyName), -JmxEndpoint (ByPropertyName), -SnmpOid (ByPropertyName), -PublicKey (ByPropertyName), -PrivateKey (ByPropertyName), -TimeShift (ByPropertyName), -LookbackLimit (ByPropertyName), -Granularity (ByPropertyName). Text.
 - `ZabbixItemType`: Bound to -Type (ByPropertyName). The item type values: ITEM_TYPE_* in defines.inc.php.
 - `ZabbixLowLevelDiscoveryLifetimeType`: Bound to -LifetimeType (ByPropertyName). The low level discovery lifetime type values: ZBX_LLD_DELETE_* in defines.inc.php.
 - `ZabbixLowLevelDiscoveryEnabledLifetimeType`: Bound to -EnabledLifetimeType (ByPropertyName). The low level discovery enabled lifetime type values: ZBX_LLD_DISABLE_* in defines.inc.php.
@@ -847,6 +907,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 - `ZabbixHttpTestRetrieveMode`: Bound to -RetrieveMode (ByPropertyName). The HTTP test retrieve mode values: HTTPTEST_STEP_RETRIEVE_MODE_* in defines.inc.php.
 - `ZabbixItemHttpOutputFormat`: Bound to -OutputFormat (ByPropertyName). The item HTTP output format values: HTTPCHECK_STORE_* in defines.inc.php.
 - `int`: Bound to -AuthenticationType (ByPropertyName). A number.
+- `ZabbixDiscoveryRuleQueryRequest`: Bound to -Query (ByPropertyName). query of a ZabbixDiscoveryRuleCreateRequest.
 - `PSObject`: Bound to -InputObject (ByValue). Each object as the API answers it.
 
 ## OUTPUTS

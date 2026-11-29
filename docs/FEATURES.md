@@ -38,7 +38,7 @@ What each package and module does. To choose one, see [Key concepts](../README.m
   `GetAsync(stoppingToken)`, `GetAsync(q => q.Limit = 10, stoppingToken)`.
 - `ZabbixItemKey<T>`, a key with its type, and `ZabbixItemKeys`, Zabbix's own keys with theirs.
 - Watchers that poll a host, a group or an item and yield each new value once.
-- The mass-update methods Zabbix 8.0 removed, emulated on 8.0.
+- The mass-update and host interface methods Zabbix 8.0 removed, emulated on 8.0.
 - A link to any object's page in the web frontend.
 - OpenTelemetry traces and metrics, and logs with fixed event ids that keep secrets and item keys out.
 

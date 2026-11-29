@@ -167,10 +167,10 @@ Console.WriteLine("deleted");
 dotnet run -- https://zabbix.example/ zabbix.token zabbix.example:10051
 ```
 
-On Zabbix 7.0.31, it prints this. Only the version, the ids, and the time differ on 7.4 and 8.0.
+On Zabbix 7.0.32, it prints this. Only the version, the ids, and the time differ on 7.4 and 8.0.
 
 ```text
-Zabbix API 7.0.31
+Zabbix API 7.0.32
 created gs-web-01 (11961)
 host:   11961 gs-web-01
 items:  app.requests

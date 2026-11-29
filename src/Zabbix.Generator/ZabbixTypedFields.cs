@@ -55,13 +55,13 @@ internal static class ZabbixTypedFields
     // connector's and a media type's attempt interval and timeout (CConnector.php, CMediatype.php), a discovery rule's
     // lifetimes (CDiscoveryRule.php), the housekeeper's periods (CHousekeeping.php), a web scenario's and a network
     // discovery rule's interval (CHttpTest.php, CDRule.php 7.0:236, which takes a length and no flexible interval), an
-    // 8.0 item's aggregation window (CItem.php 8.0), a proxy's and the settings' timeouts (CProxy.php, CSettings.php),
-    // a proxy group's failover delay (CProxyGroup.php), a script's timeout (CScript.php) and a user's session and
-    // refresh periods (CUser.php); the settings' failover delay, which the API only reads, is one too. A proxy's, a
-    // script's and a user directory's port is API_PORT (CProxy.php, CScript.php, CUserDirectory.php), and a media
-    // type's SMTP port, a discovered service's and an HA node's are ports too, though the API checks or writes them as
-    // numbers. An item key is an item's, a prototype's or a discovery rule's key_, and the key history.push names an
-    // item by.
+    // 8.0 item's and discovery rule's aggregation window (CItemTypeTelemetryQuery.php 8.0), a proxy's and the settings'
+    // timeouts (CProxy.php, CSettings.php), a proxy group's failover delay (CProxyGroup.php), a script's timeout
+    // (CScript.php) and a user's session and refresh periods (CUser.php); the settings' failover delay, which the API
+    // only reads, is one too. A proxy's, a script's and a user directory's port is API_PORT (CProxy.php, CScript.php,
+    // CUserDirectory.php), and a media type's SMTP port, a discovered service's and an HA node's are ports too, though
+    // the API checks or writes them as numbers. An item key is an item's, a prototype's or a discovery rule's key_, and
+    // the key history.push names an item by.
     private static readonly (string Object, string Wire, string Kind)[] s_objectFields =
     [
         ("item", "delay", Interval),
@@ -83,9 +83,15 @@ internal static class ZabbixTypedFields
         ("discoveryrule", "timeout", Duration),
         ("discoveryrule", "lifetime", Duration),
         ("discoveryrule", "enabled_lifetime", Duration),
+        ("discoveryrule", "granularity", Duration),
+        ("discoveryrule", "lookback_limit", Duration),
+        ("discoveryrule", "time_shift", Duration),
         ("discoveryruleprototype", "timeout", Duration),
         ("discoveryruleprototype", "lifetime", Duration),
         ("discoveryruleprototype", "enabled_lifetime", Duration),
+        ("discoveryruleprototype", "granularity", Duration),
+        ("discoveryruleprototype", "lookback_limit", Duration),
+        ("discoveryruleprototype", "time_shift", Duration),
         ("action", "esc_period", Duration),
         ("authentication", "jit_provision_interval", Duration),
         ("connector", "attempt_interval", Duration),

@@ -1,12 +1,8 @@
 # This Source Code Form is subject to the terms of the Mozilla Public
 # License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 #
-# Zabbix 8.0 at 8.0.0rc1's API: a throwaway server for the live matrix, one pod (its own PostgreSQL, the server, the
-# frontend) sharing one network namespace, so every component reaches the others on 127.0.0.1 as the official compose
-# files do. Docker Hub has no 8.0.0rc1 image; these are alpine-trunk builds pinned by their index digests (trunk moves
-# daily), a master build from after the 8.0.0rc1 tag: the server reports "zabbix_server (Zabbix) 8.0.0rc2, Revision
-# 0f4cbcd 1 October 2026", the frontend ZABBIX_VERSION 8.0.0rc2 and API version 8.0.0, with rc1's API (the APM objects,
-# CCepRuleHelper::WINDOW_SIMPLE_ONCE). Trunk builds from before the tag also call themselves 8.0.0rc1 but predate its API.
+# Zabbix 8.0.0 LTS: a throwaway server for the live matrix, one pod (its own PostgreSQL, the server, the frontend) sharing
+# one network namespace, so every component reaches the others on 127.0.0.1 as the official compose files do.
 # API http://localhost:18080/api_jsonrpc.php, trapper 127.0.0.1:18052.
 #
 # Not played directly: lab.sh renders @PKI@ (the directory holding the lab's CA, server certificate and key, made by
@@ -28,7 +24,7 @@ metadata:
   labels:
     app: zbxlab
     zabbix-version: "8.0"
-    zabbix-release: "8.0.0rc1"
+    zabbix-release: "8.0.0"
 spec:
   restartPolicy: Always
   containers:
@@ -40,7 +36,8 @@ spec:
         - { name: POSTGRES_PASSWORD, value: zabbix }
         - { name: POSTGRES_DB, value: zabbix }
     - name: server
-      image: docker.io/zabbix/zabbix-server-pgsql@sha256:79f853e7b254afe841a8b2b6720321076675f8ea44a1a41093367308a456b9b6
+      # zabbix-server-pgsql:alpine-8.0.0
+      image: docker.io/zabbix/zabbix-server-pgsql@sha256:27a82a0d504e63943697bdccc964e0a8270d7c0176f4f922161bd482eec5b95c
       env:
         - { name: DB_SERVER_HOST, value: 127.0.0.1 }
         - { name: POSTGRES_USER, value: zabbix }
@@ -58,7 +55,8 @@ spec:
       volumeMounts:
         - { name: pki, mountPath: /var/lib/zabbix/enc, readOnly: true }
     - name: web
-      image: docker.io/zabbix/zabbix-web-nginx-pgsql@sha256:2d5f30b6ac45b9834ee035f8d39c76de0b527e7eccb8d3bd7bf038b5402ccd39
+      # zabbix-web-nginx-pgsql:alpine-8.0.0
+      image: docker.io/zabbix/zabbix-web-nginx-pgsql@sha256:ed54de937d313cabb653464d0b5356c03a325ab44ee67a1784e881962382b113
       env:
         - { name: DB_SERVER_HOST, value: 127.0.0.1 }
         - { name: POSTGRES_USER, value: zabbix }

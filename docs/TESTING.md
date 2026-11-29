@@ -12,7 +12,7 @@ is also run by CI (`.github/workflows/ci.yml`).
 | Tier | When | What runs | Command or job |
 | --- | --- | --- | --- |
 | Inner loop | On your machine, any time | Both suites without the slow tests and those that start a process ([Traits](#traits)), with no floor | `dotnet test --solution Zabbix.slnx -p:ZabbixInnerLoop=true` |
-| Push and pull request | Every push to `main` and every pull request | Build and both suites on Linux (Release), Windows and macOS (Debug); the tests that read only the repository once, on Linux; the format, clean-tree, pack, versions and module-install gates on Linux; the Native AOT smoke; a live smoke against Zabbix 7.4 | `ci.yml` jobs `build`, `aot`, `smoke` |
+| Push and pull request | Every push to `main` and every pull request | Build and both suites on Linux (Release), Windows and macOS (Debug); the tests that read only the repository once, on Linux; the format, clean-tree, pack, versions and module-install gates on Linux; the Native AOT smoke; a live smoke against Zabbix 8.0 | `ci.yml` jobs `build`, `aot`, `smoke` |
 | Nightly | 03:17 UTC, only when `main` moved since the last nightly that passed | The live matrix on 7.0, 7.4 and 8.0, every Get-Help example included | `ci.yml` jobs `changes`, `live` |
 | On demand | A dispatch of `ci.yml` | The live matrix, whatever moved; with its `live` input cleared, as the nightly decides | `ci.yml` jobs `changes`, `live` |
 | Release | A `v*` tag | Release build, both suites with PostgreSQL, pack, publish | `release.yml` |
@@ -29,8 +29,8 @@ dotnet test --solution Zabbix.slnx -c Release                 # the same on the 
 - **The PowerShell suite** sets the inner loop's pace: each of its tests opens a runspace with the three modules, and most
   start a server of their own, so it takes about two minutes however it's filtered; `Zabbix.Tests` alone takes a fraction of that.
 - **A push or a pull request** cancels the run of the one before it; a nightly or a dispatch is never cancelled.
-- **The live smoke** (`smoke`) starts the lab's Zabbix 7.4 and PostgreSQL on the runner and runs
-  `tests/lab/live.sh --versions 7.4 csharp pester sweep`: the C# live classes, the Pester live suite and the leak sweep,
+- **The live smoke** (`smoke`) starts the lab's Zabbix 8.0 and PostgreSQL on the runner and runs
+  `tests/lab/live.sh --versions 8.0 csharp pester sweep`: the C# live classes, the Pester live suite and the leak sweep,
   without the Get-Help examples, which take most of a live job.
 - **The nightly** first reads this workflow's runs (job `changes`, with the run's own token and `actions: read`): when the
   last scheduled run that passed tested the commit `main` is at, the live matrix doesn't run. A nightly that failed
@@ -106,8 +106,8 @@ dotnet exec tests/Zabbix.Tests/bin/Debug/net10.0/Zabbix.Tests.dll --minimum-expe
 
 | Floor | Linux | Windows | macOS |
 | --- | --- | --- | --- |
-| `Zabbix.Tests`, whole | 3597 | 3586 | 3584 |
-| `Zabbix.Tests`, without `Scope=Repository` | 3063 | 3052 | 3050 |
+| `Zabbix.Tests`, whole | 3611 | 3600 | 3598 |
+| `Zabbix.Tests`, without `Scope=Repository` | 3077 | 3066 | 3064 |
 | `Zabbix.PowerShell.Tests`, whole | 1885 | 1885 | 1885 |
 | `Zabbix.PowerShell.Tests`, without `Scope=Repository` | 1812 | 1812 | 1812 |
 
@@ -181,12 +181,12 @@ export ZABBIX_TEST_POSTGRES='Host=127.0.0.1;Port=55432;Database=zbxtest;Username
 
 ## The lab
 
-`tests/lab/lab.sh` creates throwaway Zabbix servers with `podman kube play`: 7.0.31 (API port 18070, trapper 18051),
-7.4.15 (18074, 18053) and 8.0 (18080, 18052), plus the PostgreSQL above, and makes an Admin API token for each. The
-8.0 server is not a release image: Docker Hub has no `8.0.0rc1` image, so `tests/lab/zabbix-8.0.yaml` pins Zabbix's
-`alpine-trunk` images by their index digest (trunk moves daily; the digest keeps the lab reproducible): a master build
-from after the `8.0.0rc1` tag, with rc1's API. Its server reports `zabbix_server (Zabbix) 8.0.0rc2` (revision
-`0f4cbcd`, 1 October 2026) and its API `8.0.0`.
+`tests/lab/lab.sh` creates throwaway Zabbix servers with `podman kube play`: 7.0.32 (API port 18070, trapper 18051),
+7.4.16 (18074, 18053) and 8.0.0 (18080, 18052), plus the PostgreSQL above, and makes an Admin API token for each. Each
+server is the release `tools/zabbix-sources.lock` names, its images pinned by their index digests, and its pod's
+`zabbix-release` label names that release. The token is the built-in Admin's, a Super admin: on 8.0 the other built-in
+roles have no API access until a role grants it, so a live test that calls the API as another user gives that user a
+role with `api.access` on.
 
 ```bash
 tests/lab/lab.sh start [7.0|7.4|8.0|pg|all ...]   # create what is missing and wait until it answers
@@ -222,7 +222,7 @@ the script created) lives in `$ZBX_LAB_STATE`, `/tmp/zbxlab` by default.
 (`Zabbix.Tests` and the modules) unless `--no-build`, then runs the C# live classes (the live streams' tests read the lab's
 PostgreSQL), the Pester live suite, every Get-Help example (below) and a sweep for objects a live test or an example left
 behind; results (CTRF JSON, NUnit XML, examples and sweep JSON) land in `$LIVE_RESULTS`. It exits 0 only when nothing
-failed and the sweep found nothing. CI's `smoke` job runs `live.sh --versions 7.4 csharp pester sweep` on every push and
+failed and the sweep found nothing. CI's `smoke` job runs `live.sh --versions 8.0 csharp pester sweep` on every push and
 pull request, and its `live` job runs every suite against each version nightly and on demand. The EF store's PostgreSQL
 tests are the `build` job's, on Linux.
 

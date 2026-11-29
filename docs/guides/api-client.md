@@ -292,9 +292,10 @@ Its `Method`, `Field`, `ServerVersion`, `Since`, `RemovedIn`, and `Replacement` 
   one.
 - A method the model doesn't know goes to the server, which answers.
 
-Zabbix 8.0 removed `host.massupdate`, `template.massupdate`, `hostgroup.massupdate`, `templategroup.massupdate`, and
-`hostinterface.replacehostinterfaces`. The client doesn't refuse them on 8.0. `MassUpdateAsync` and `ReplaceHostInterfacesAsync` use
-the methods 8.0 kept, and a call that reads before it writes isn't atomic ([known limitations](../KNOWN-LIMITATIONS.md#behaviour)).
+Zabbix 8.0 removed `host.massupdate`, `template.massupdate`, `hostgroup.massupdate`, `templategroup.massupdate`, and every
+`hostinterface` method but `hostinterface.get`. The client doesn't refuse them on 8.0. `MassUpdateAsync` and the `HostInterfaces`
+client's writes use the methods 8.0 kept, and a call that reads before it writes isn't atomic
+([known limitations](../KNOWN-LIMITATIONS.md#behaviour)).
 
 ## Handle errors
 

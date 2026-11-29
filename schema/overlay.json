@@ -961,6 +961,31 @@
    "emulation": "ReplaceHostInterfacesEmulatedAsync",
    "_source": "the 7.0 and 7.4 frontends send the same request; the 8.0 frontend does the same (CControllerPopupMassupdateHost.php:477, CControllerTemplateMassupdate.php:353)"
   },
+  "hostinterface.create": {
+   "replacement": "use host.massadd with interfaces",
+   "emulation": "CreateEmulatedAsync",
+   "_source": "8.0 names only get in CHostInterface::ACCESS_RULES (CHostInterface.php 8.0:22); the host methods still take interfaces: host.massadd hands them to the internal massAdd (CHost.php 8.0:863), host.massremove to massRemove (CHost.php 8.0:1143), and host.update to replaceHostInterfaces (CHost.php 8.0:1021), which updates each interface it names by interfaceid, reading a missing type and main from the database (CHostInterface.php 8.0:837-866), creates those without one and deletes the rest"
+  },
+  "hostinterface.update": {
+   "replacement": "use host.update with interfaces",
+   "emulation": "UpdateEmulatedAsync",
+   "_source": "8.0 names only get in CHostInterface::ACCESS_RULES (CHostInterface.php 8.0:22); the host methods still take interfaces: host.massadd hands them to the internal massAdd (CHost.php 8.0:863), host.massremove to massRemove (CHost.php 8.0:1143), and host.update to replaceHostInterfaces (CHost.php 8.0:1021), which updates each interface it names by interfaceid, reading a missing type and main from the database (CHostInterface.php 8.0:837-866), creates those without one and deletes the rest"
+  },
+  "hostinterface.delete": {
+   "replacement": "use host.update with the interfaces to keep",
+   "emulation": "DeleteEmulatedAsync",
+   "_source": "8.0 names only get in CHostInterface::ACCESS_RULES (CHostInterface.php 8.0:22); the host methods still take interfaces: host.massadd hands them to the internal massAdd (CHost.php 8.0:863), host.massremove to massRemove (CHost.php 8.0:1143), and host.update to replaceHostInterfaces (CHost.php 8.0:1021), which updates each interface it names by interfaceid, reading a missing type and main from the database (CHostInterface.php 8.0:837-866), creates those without one and deletes the rest"
+  },
+  "hostinterface.massadd": {
+   "replacement": "use host.massadd with interfaces",
+   "emulation": "MassAddEmulatedAsync",
+   "_source": "8.0 names only get in CHostInterface::ACCESS_RULES (CHostInterface.php 8.0:22); the host methods still take interfaces: host.massadd hands them to the internal massAdd (CHost.php 8.0:863), host.massremove to massRemove (CHost.php 8.0:1143), and host.update to replaceHostInterfaces (CHost.php 8.0:1021), which updates each interface it names by interfaceid, reading a missing type and main from the database (CHostInterface.php 8.0:837-866), creates those without one and deletes the rest"
+  },
+  "hostinterface.massremove": {
+   "replacement": "use host.massremove with interfaces",
+   "emulation": "MassRemoveEmulatedAsync",
+   "_source": "8.0 names only get in CHostInterface::ACCESS_RULES (CHostInterface.php 8.0:22); the host methods still take interfaces: host.massadd hands them to the internal massAdd (CHost.php 8.0:863), host.massremove to massRemove (CHost.php 8.0:1143), and host.update to replaceHostInterfaces (CHost.php 8.0:1021), which updates each interface it names by interfaceid, reading a missing type and main from the database (CHostInterface.php 8.0:837-866), creates those without one and deletes the rest"
+  },
   "housekeeping.get": {
    "name": "GetAsync"
   },
@@ -2753,6 +2778,18 @@
     },
     "status_codes": {
      "summary": "HTTP status codes that HTTP agent rules accept as success, as a comma-separated list of codes and ranges with user macros allowed. Defaults to 200."
+    },
+    "time_shift": {
+     "summary": "How far a telemetry query rule shifts its processing window back from the current time, as a time unit from 0 to 1 day."
+    },
+    "lookback_limit": {
+     "summary": "How far back a telemetry query rule looks for data when earlier checks are missing or too old, as a time unit from 1 second to 3 days; it must not be smaller than the granularity."
+    },
+    "granularity": {
+     "summary": "The fixed length of each aggregation bucket in the processing window of a telemetry query rule, as a time unit from 1 second to 1 day."
+    },
+    "query": {
+     "summary": "The telemetry query that a telemetry query rule runs to discover entities: the signal type, the columns to return or aggregate, and the filter conditions."
     }
    }
   },
@@ -2910,6 +2947,18 @@
     },
     "interfaceid": {
      "summary": "ID of the host interface the discovery rule is polled through; 0 for a type that uses no interface."
+    },
+    "time_shift": {
+     "summary": "How far a telemetry query rule shifts its processing window back from the current time, as a time unit from 0 to 1 day. The default is 15s."
+    },
+    "lookback_limit": {
+     "summary": "How far back a telemetry query rule looks for data when earlier checks are missing or too old, as a time unit from 1 second to 3 days; it must not be smaller than the granularity. The default is 10m."
+    },
+    "granularity": {
+     "summary": "The fixed length of each aggregation bucket in the processing window of a telemetry query rule, as a time unit from 1 second to 1 day. The default is 15s."
+    },
+    "query": {
+     "summary": "The telemetry query that a telemetry query rule runs to discover entities: the signal type, the columns to return or aggregate, and the filter conditions."
     }
    }
   },
@@ -3266,6 +3315,18 @@
     "ruleid": {
      "name": "RuleId",
      "summary": "Rule id. Wire field ruleid."
+    },
+    "time_shift": {
+     "summary": "How far a telemetry query rule prototype shifts its processing window back from the current time, as a time unit from 0 to 1 day."
+    },
+    "lookback_limit": {
+     "summary": "How far back a telemetry query rule prototype looks for data when earlier checks are missing or too old, as a time unit from 1 second to 3 days; it must not be smaller than the granularity."
+    },
+    "granularity": {
+     "summary": "The fixed length of each aggregation bucket in the processing window of a telemetry query rule prototype, as a time unit from 1 second to 1 day."
+    },
+    "query": {
+     "summary": "The telemetry query that a telemetry query rule prototype runs to discover entities: the signal type, the columns to return or aggregate, and the filter conditions."
     }
    }
   },
@@ -13747,6 +13808,9 @@
     },
     "proxy_mode": {
      "summary": "Whether the proxy access list of the group is an allow list, granting access to only the listed proxies, or a deny list, granting access to every proxy except them; covers proxies that are not in a proxy group."
+    },
+    "apm_filters": {
+     "summary": "The resource attributes that limit the application performance monitoring data members of the group see; returned when <c>selectApmFilters</c> is requested."
     }
    }
   },
@@ -13810,6 +13874,9 @@
     },
     "users": {
      "summary": "The users to place in the group, identified by user ID."
+    },
+    "apm_filters": {
+     "summary": "The resource attribute filters that limit the application performance monitoring data members of the group see; a member who is not a Super admin sees only the traces, metrics and logs whose resource attributes match one of the filters of their groups."
     }
    }
   },
@@ -13916,6 +13983,9 @@
     },
     "selectRights": {
      "summary": "Return the host group permissions of each user group in the rights property. Deprecated in Zabbix 7.0 and removed in 7.4; use the host group rights selection instead."
+    },
+    "selectApmFilters": {
+     "summary": "Return the APM resource attribute filters of each user group in the apm_filters property."
     }
    }
   },
@@ -15311,6 +15381,12 @@
     },
     "type": {
      "summary": "The action that the operation performs: 1 set the event name, 2 close the event, 3 discard the event, 4 set severity, 5 increase severity, 6 decrease severity, 7 suppress, 8 unsuppress, 9 clone the first event, 10 clone the last event, 11 add a tag, 12 set a tag, 13 set a tag value, 14 increase a tag value, 15 decrease a tag value, 16 rename a tag, 17 remove a tag, 18 close the window, 19 set the event as cause."
+    },
+    "scope": {
+     "summary": "Which events the operation acts on: the event that triggered it, the other events in the window, or all events in the window."
+    },
+    "scope_filter": {
+     "summary": "The conditions that events in the window must meet to be acted on, with their evaluation type and formula."
     }
    }
   },
@@ -15378,6 +15454,12 @@
     },
     "type": {
      "summary": "Operation to perform: 1 set name, 2 close event, 3 discard, 4 set severity, 5 increase severity, 6 decrease severity, 7 suppress, 8 unsuppress, 9 clone first, 10 clone last, 11 add tag, 12 set tag, 13 set tag value, 14 increase tag value, 15 decrease tag value, 16 rename tag, 17 remove tag, 18 close window, 19 set cause."
+    },
+    "scope": {
+     "summary": "Which events the operation acts on: the current event only, the other events in the window, or all of them. An operation that runs when an event occurs acts on the current event; one that runs when the window closes or a pattern matches acts on all events."
+    },
+    "scope_filter": {
+     "summary": "Conditions that the window's events must meet to be acted on; used when the operation acts on the other events or all events, and empty otherwise."
     }
    }
   },
@@ -16761,6 +16843,18 @@
     },
     "interfaceid": {
      "summary": "ID of the host interface the discovery rule prototype is polled through; 0 for a type that uses no interface."
+    },
+    "time_shift": {
+     "summary": "How far a telemetry query rule prototype shifts its processing window back from the current time, as a time unit from 0 to 1 day. The default is 15s. Supports user macros and LLD macros."
+    },
+    "lookback_limit": {
+     "summary": "How far back a telemetry query rule prototype looks for data when earlier checks are missing or too old, as a time unit from 1 second to 3 days; it must not be smaller than the granularity. The default is 10m. Supports user macros and LLD macros."
+    },
+    "granularity": {
+     "summary": "The fixed length of each aggregation bucket in the processing window of a telemetry query rule prototype, as a time unit from 1 second to 1 day. The default is 15s. Supports user macros and LLD macros."
+    },
+    "query": {
+     "summary": "The telemetry query that a telemetry query rule prototype runs to discover entities: the signal type, the columns to return or aggregate, and the filter conditions."
     }
    }
   },
@@ -17179,6 +17273,18 @@
     },
     "interfaceid": {
      "summary": "ID of the host interface the discovery rule prototype is polled through; 0 for a type that uses no interface."
+    },
+    "time_shift": {
+     "summary": "How far a telemetry query rule prototype shifts its processing window back from the current time, as a time unit from 0 to 1 day. Supports user macros and LLD macros."
+    },
+    "lookback_limit": {
+     "summary": "How far back a telemetry query rule prototype looks for data when earlier checks are missing or too old, as a time unit from 1 second to 3 days; it must not be smaller than the granularity. Supports user macros and LLD macros."
+    },
+    "granularity": {
+     "summary": "The fixed length of each aggregation bucket in the processing window of a telemetry query rule prototype, as a time unit from 1 second to 1 day. Supports user macros and LLD macros."
+    },
+    "query": {
+     "summary": "The telemetry query that a telemetry query rule prototype runs to discover entities: the signal type, the columns to return or aggregate, and the filter conditions."
     }
    }
   },
@@ -17344,6 +17450,18 @@
     },
     "interfaceid": {
      "summary": "ID of the host interface the discovery rule is polled through; 0 for a type that uses no interface."
+    },
+    "time_shift": {
+     "summary": "How far a telemetry query rule shifts its processing window back from the current time, as a time unit from 0 to 1 day."
+    },
+    "lookback_limit": {
+     "summary": "How far back a telemetry query rule looks for data when earlier checks are missing or too old, as a time unit from 1 second to 3 days; it must not be smaller than the granularity."
+    },
+    "granularity": {
+     "summary": "The fixed length of each aggregation bucket in the processing window of a telemetry query rule, as a time unit from 1 second to 1 day."
+    },
+    "query": {
+     "summary": "The telemetry query that a telemetry query rule runs to discover entities: the signal type, the columns to return or aggregate, and the filter conditions."
     }
    }
   },
@@ -23816,6 +23934,9 @@
     },
     "userids": {
      "summary": "IDs of the users to place in the group; deprecated in 7.0 and removed in 7.4. Use <see cref=\"Users\"/>."
+    },
+    "apm_filters": {
+     "summary": "The resource attribute filters that limit the application performance monitoring data members of the group see; replaces the existing filters."
     }
    }
   },
@@ -24404,6 +24525,9 @@
     },
     "error_count": {
      "summary": "Number of spans in the trace whose status is Error."
+    },
+    "has_root_span": {
+     "summary": "Whether the stored spans of the trace include its root span, the span without a parent."
     }
    }
   },
@@ -25186,6 +25310,372 @@
      "summary": "ID of the trigger this trigger prototype depends on."
     }
    }
+  },
+  "DiscoveryRuleQuery": {
+   "fields": {
+    "signal_type": {
+     "summary": "Kind of telemetry data the query reads: traces, metrics, or logs."
+    },
+    "metric_point_type": {
+     "summary": "Kind of metric data point the query reads: sum, gauge, histogram, or exponential histogram; applies only when the query reads metrics."
+    },
+    "columns": {
+     "summary": "Columns of telemetry data that the query returns for each discovered row."
+    },
+    "aggregated_columns": {
+     "summary": "Aggregated columns that the query computes for each discovered row; at least one is required."
+    },
+    "filter": {
+     "summary": "Filter that selects which telemetry records the query reads."
+    }
+   }
+  },
+  "DiscoveryRuleQueryRequest": {
+   "fields": {
+    "signal_type": {
+     "summary": "The kind of telemetry signal that the query reads: traces, metrics or logs."
+    },
+    "metric_point_type": {
+     "summary": "The kind of metric data point that the query reads: sum, gauge, histogram or exponential histogram; required for metric queries."
+    },
+    "columns": {
+     "summary": "The columns that the query returns for each discovered row."
+    },
+    "aggregated_columns": {
+     "summary": "The aggregated columns that the query computes for each discovered row; at least one is required."
+    },
+    "filter": {
+     "summary": "The filter that selects the telemetry records that the query reads."
+    }
+   }
+  },
+  "DiscoveryRuleQueryColumn": {
+   "fields": {
+    "column": {
+     "summary": "Name of the telemetry column that the query returns, such as ServiceName; the allowed names depend on the signal type and metric point type."
+    },
+    "attribute_key": {
+     "summary": "Attribute key inside an attribute map column such as ResourceAttributes; required for those columns and empty for the others."
+    }
+   }
+  },
+  "DiscoveryRuleQueryColumnRequest": {
+   "fields": {
+    "column": {
+     "summary": "The name of the telemetry column to return; the available columns depend on the signal type and metric point type."
+    },
+    "attribute_key": {
+     "summary": "The key read from an attribute map column such as SpanAttributes; required for those columns and empty for the others."
+    }
+   }
+  },
+  "DiscoveryRuleQueryAggregatedColumn": {
+   "fields": {
+    "function": {
+     "summary": "Aggregate function applied to the column: minimum, maximum, average, count, sum or percentile."
+    },
+    "column": {
+     "summary": "Telemetry column that the function aggregates; empty for count, which takes no column."
+    },
+    "parameters": {
+     "summary": "Function arguments; percentile takes one value from 0 to 100, the other functions take none."
+    },
+    "alias": {
+     "summary": "Name under which the aggregated result appears in a discovered row; unique within the query."
+    }
+   }
+  },
+  "DiscoveryRuleQueryAggregatedColumnRequest": {
+   "fields": {
+    "function": {
+     "summary": "Aggregate function to apply: minimum, maximum, average, count, sum, or percentile."
+    },
+    "column": {
+     "summary": "Column the function aggregates; empty for count, which counts rows."
+    },
+    "parameters": {
+     "summary": "Function arguments; for percentile, one percentile from 0 to 100, and empty for the other functions."
+    },
+    "alias": {
+     "summary": "Name of the result column in a discovered row, unique within the query."
+    }
+   }
+  },
+  "DiscoveryRuleQueryFilter": {
+   "fields": {
+    "evaltype": {
+     "summary": "How the conditions are combined: and/or, and, or, or a custom expression."
+    },
+    "formula": {
+     "summary": "The custom expression that combines the conditions by their labels; set when the evaluation uses a custom expression."
+    },
+    "conditions": {
+     "summary": "The conditions that a telemetry record must meet."
+    }
+   }
+  },
+  "DiscoveryRuleQueryFilterRequest": {
+   "fields": {
+    "evaltype": {
+     "summary": "How the filter conditions combine: and/or, all must match, any must match, or a custom expression given in the formula."
+    },
+    "formula": {
+     "summary": "Custom expression that combines the conditions by their formula IDs; required when the evaluation type is a custom expression."
+    },
+    "conditions": {
+     "summary": "Conditions that telemetry records must meet; at least one is required when the filter uses a custom expression."
+    }
+   }
+  },
+  "DiscoveryRuleQueryCondition": {
+   "fields": {
+    "formulaid": {
+     "summary": "Letter that identifies the condition in a custom filter expression."
+    },
+    "column": {
+     "summary": "Telemetry column that the condition tests; the allowed names depend on the signal type and metric point type."
+    },
+    "attribute_key": {
+     "summary": "Attribute key inside an attribute map column that the condition tests; empty for the other columns."
+    },
+    "operator": {
+     "summary": "How the column is tested: equals, does not equal, contains or does not contain for plain columns; equals, does not equal or exists for attribute map columns."
+    },
+    "value": {
+     "summary": "Value the column is compared with; empty for exists."
+    }
+   }
+  },
+  "DiscoveryRuleQueryFilterConditionRequest": {
+   "fields": {
+    "formulaid": {
+     "summary": "Letter that refers to this condition from a custom filter expression; required only when the filter uses a custom expression."
+    },
+    "column": {
+     "summary": "Name of the telemetry column to test, such as ServiceName or SpanAttributes; the allowed columns depend on the signal type."
+    },
+    "attribute_key": {
+     "summary": "Attribute key to read from a map column such as SpanAttributes; required for such columns and empty for the others."
+    },
+    "operator": {
+     "summary": "How the column value is compared; map columns take equals, does not equal and exists, the other columns equals, does not equal, contains and does not contain."
+    },
+    "value": {
+     "summary": "Value to compare with; must not be empty for contains and does not contain, and is empty for exists."
+    }
+   }
+  },
+  "DiscoveryRulePrototypeQuery": {
+   "fields": {
+    "signal_type": {
+     "summary": "Kind of telemetry data the query reads: traces, metrics, or logs."
+    },
+    "metric_point_type": {
+     "summary": "Kind of metric data point the query reads: sum, gauge, histogram, or exponential histogram; applies only when the query reads metrics."
+    },
+    "columns": {
+     "summary": "Columns of telemetry data that the query returns for each discovered row."
+    },
+    "aggregated_columns": {
+     "summary": "Aggregated columns that the query computes for each discovered row; at least one is required."
+    },
+    "filter": {
+     "summary": "Filter that selects which telemetry records the query reads."
+    }
+   }
+  },
+  "DiscoveryRulePrototypeQueryRequest": {
+   "fields": {
+    "signal_type": {
+     "summary": "The kind of telemetry signal that the query reads: traces, metrics or logs."
+    },
+    "metric_point_type": {
+     "summary": "The kind of metric data point that the query reads: sum, gauge, histogram or exponential histogram; required for metric queries."
+    },
+    "columns": {
+     "summary": "The columns that the query returns for each discovered row."
+    },
+    "aggregated_columns": {
+     "summary": "The aggregated columns that the query computes for each discovered row; at least one is required."
+    },
+    "filter": {
+     "summary": "The filter that selects the telemetry records that the query reads."
+    }
+   }
+  },
+  "DiscoveryRulePrototypeQueryColumn": {
+   "fields": {
+    "column": {
+     "summary": "Name of the telemetry column that the query returns, such as ServiceName; the allowed names depend on the signal type and metric point type."
+    },
+    "attribute_key": {
+     "summary": "Attribute key inside an attribute map column such as ResourceAttributes; required for those columns and empty for the others."
+    }
+   }
+  },
+  "DiscoveryRulePrototypeQueryColumnRequest": {
+   "fields": {
+    "column": {
+     "summary": "The name of the telemetry column to return; the available columns depend on the signal type and metric point type."
+    },
+    "attribute_key": {
+     "summary": "The key read from an attribute map column such as SpanAttributes; required for those columns and empty for the others."
+    }
+   }
+  },
+  "DiscoveryRulePrototypeQueryAggregatedColumn": {
+   "fields": {
+    "function": {
+     "summary": "Aggregate function applied to the column: minimum, maximum, average, count, sum or percentile."
+    },
+    "column": {
+     "summary": "Telemetry column that the function aggregates; empty for count, which takes no column."
+    },
+    "parameters": {
+     "summary": "Function arguments; percentile takes one value from 0 to 100, the other functions take none."
+    },
+    "alias": {
+     "summary": "Name under which the aggregated result appears in a discovered row; unique within the query."
+    }
+   }
+  },
+  "DiscoveryRulePrototypeQueryAggregatedColumnRequest": {
+   "fields": {
+    "function": {
+     "summary": "Aggregate function to apply: minimum, maximum, average, count, sum, or percentile."
+    },
+    "column": {
+     "summary": "Column the function aggregates; empty for count, which counts rows."
+    },
+    "parameters": {
+     "summary": "Function arguments; for percentile, one percentile from 0 to 100, and empty for the other functions."
+    },
+    "alias": {
+     "summary": "Name of the result column in a discovered row, unique within the query."
+    }
+   }
+  },
+  "DiscoveryRulePrototypeQueryFilter": {
+   "fields": {
+    "evaltype": {
+     "summary": "How the conditions are combined: and/or, and, or, or a custom expression."
+    },
+    "formula": {
+     "summary": "The custom expression that combines the conditions by their labels; set when the evaluation uses a custom expression."
+    },
+    "conditions": {
+     "summary": "The conditions that a telemetry record must meet."
+    }
+   }
+  },
+  "DiscoveryRulePrototypeQueryFilterRequest": {
+   "fields": {
+    "evaltype": {
+     "summary": "How the filter conditions combine: and/or, all must match, any must match, or a custom expression given in the formula."
+    },
+    "formula": {
+     "summary": "Custom expression that combines the conditions by their formula IDs; required when the evaluation type is a custom expression."
+    },
+    "conditions": {
+     "summary": "Conditions that telemetry records must meet; at least one is required when the filter uses a custom expression."
+    }
+   }
+  },
+  "DiscoveryRulePrototypeQueryCondition": {
+   "fields": {
+    "formulaid": {
+     "summary": "Letter that identifies the condition in a custom filter expression."
+    },
+    "column": {
+     "summary": "Telemetry column that the condition tests; the allowed names depend on the signal type and metric point type."
+    },
+    "attribute_key": {
+     "summary": "Attribute key inside an attribute map column that the condition tests; empty for the other columns."
+    },
+    "operator": {
+     "summary": "How the column is tested: equals, does not equal, contains or does not contain for plain columns; equals, does not equal or exists for attribute map columns."
+    },
+    "value": {
+     "summary": "Value the column is compared with; empty for exists."
+    }
+   }
+  },
+  "DiscoveryRulePrototypeQueryFilterConditionRequest": {
+   "fields": {
+    "formulaid": {
+     "summary": "Letter that refers to this condition from a custom filter expression; required only when the filter uses a custom expression."
+    },
+    "column": {
+     "summary": "Name of the telemetry column to test, such as ServiceName or SpanAttributes; the allowed columns depend on the signal type."
+    },
+    "attribute_key": {
+     "summary": "Attribute key to read from a map column such as SpanAttributes; required for such columns and empty for the others."
+    },
+    "operator": {
+     "summary": "How the column value is compared; map columns take equals, does not equal and exists, the other columns equals, does not equal, contains and does not contain."
+    },
+    "value": {
+     "summary": "Value to compare with; must not be empty for contains and does not contain, and is empty for exists."
+    }
+   }
+  },
+  "CepRuleOperationScopeFilterRequest": {
+   "fields": {
+    "evaltype": {
+     "summary": "How the scope conditions are combined: and/or, and, or, or a custom expression."
+    },
+    "formula": {
+     "summary": "Custom expression that combines the scope conditions by their formula IDs; required when the filter uses a custom expression."
+    },
+    "conditions": {
+     "summary": "Conditions an event in the window must meet to be acted on."
+    }
+   }
+  },
+  "CepRuleOperationScopeFilterConditionRequest": {
+   "fields": {
+    "formulaid": {
+     "summary": "Letter that identifies the condition in a custom scope expression; required only when the filter uses a custom expression."
+    },
+    "type": {
+     "summary": "Type of the condition: event tag, event tag value, or whether the event is open, the first, the last, a symptom, a copy, or suppressed; the types allowed depend on when the operation runs."
+    },
+    "operator": {
+     "summary": "Comparison the condition applies: equals, does not equal, contains or does not contain for tags; those plus greater than or equal and less than or equal for tag values; yes or no for the event state conditions."
+    },
+    "tag": {
+     "summary": "Name of the event tag that the condition tests; required for tag and tag value conditions and empty otherwise."
+    },
+    "tag_value": {
+     "summary": "Tag value that the condition compares; used only by tag value conditions, and must not be empty for contains, does not contain and the range operators."
+    }
+   }
+  },
+  "UserGroupApmFilter": {
+   "fields": {
+    "key": {
+     "summary": "The resource attribute key that the APM data must carry."
+    },
+    "value": {
+     "summary": "The value that the resource attribute must have."
+    },
+    "signal_type": {
+     "summary": "The kind of APM data the filter applies to: traces, metrics, logs, or all of them."
+    }
+   }
+  },
+  "UserGroupApmFilterRequest": {
+   "fields": {
+    "key": {
+     "summary": "The resource attribute key that the APM data must carry; must not be empty."
+    },
+    "value": {
+     "summary": "The value that the resource attribute must have; empty by default."
+    },
+    "signal_type": {
+     "summary": "The kind of APM data the filter applies to: traces, metrics, logs, or all of them (the default)."
+    }
+   }
   }
  },
  "enums": {
@@ -25715,6 +26205,25 @@
    "memberSummaries": {
     "NORMAL": "The server created the event from its source.",
     "COPIED": "Event processing created the event as a copy of another event."
+   }
+  },
+  "CCepRuleHelper::SCOPE": {
+   "name": "CepRuleScope",
+   "summary": "The events an event processing rule operation acts on (<c>CCepRuleHelper::SCOPE_*</c>, <c>CCepRuleHelper.php</c>).",
+   "memberSummaries": {
+    "CURRENT_EVENT": "The event that made the operation run (0).",
+    "OTHER_EVENTS": "The other events in the window that the scope filter matches (1).",
+    "ALL_EVENTS": "Every event in the window that the scope filter matches (2)."
+   }
+  },
+  "SIGNAL_TYPE": {
+   "name": "SignalType",
+   "summary": "The kinds of application performance monitoring data a user group's APM filter applies to (<c>SIGNAL_TYPE_*</c>, <c>defines.inc.php</c>).",
+   "memberSummaries": {
+    "ALL": "Every kind of APM data: traces, metrics and logs (-1).",
+    "TRACES": "Traces (0).",
+    "METRICS": "Metrics (1).",
+    "LOGS": "Logs (2)."
    }
   }
  },
@@ -26642,7 +27151,7 @@
   }
  },
  "fieldKinds": {
-  "_source.": "a read field's kind where the select's table column says less than the service returns: a user's media sendto is text or a list of text (CUser::addRelatedObjects, 8.0:3540-3553; ZabbixTextListConverter reads either), its active flag MEDIA_STATUS_* (CUser.php 8.0:751); map lines are sysmap_shape rows the service renames (x1/y1/x2/y2, line_type/_width/_color, CMap.php 8.0:3778), typed as map.create validates them (CMap.php 8.0:2420); map.update's private is the flag map.create's is (PUBLIC_SHARING 0 / PRIVATE_SHARING 1, CMap.php 8.0:690); a service's problem tag operator is ZBX_SERVICE_PROBLEM_TAG_OPERATOR_* (CService.php 8.0, the rule service.create validates it with); a dashboard page's widgets are widget rows with their fields (type, name and the value its type names, CDashboardGeneral::addRelatedObjects, 8.0), not untyped JSON; computed read fields typed by what the service puts there: an event's and a problem's opdata is text, its urls name/url pairs (CProblem.php 8.0:472,556), suppressed ZBX_PROBLEM_SUPPRESSED_FALSE/TRUE; an event's, a problem's and a trigger's last event's acknowledged is EVENT_NOT_ACKNOWLEDGED 0 / EVENT_ACKNOWLEDGED 1 (defines.inc.php 8.0:1232-1233; CEvent.php 8.0:1060-1067 compares it with them); a host's assigned_proxyid and a dashboard's hostid are ids; a service's readonly is 0/1 (CService.php 8.0:158); user and media provisioned 0/1 (ZBX_USER_PROVISIONED); a user directory's *_hash are text; a device's lastaccess and enrollment_token_expires_at, serverinfo's lastaccess are unix times (token.lastaccess, CDevice.php 8.0:129), serverinfo's and settings' serverid a UUID (API_UUID_V7, CServerInfo.php 8.0:46); housekeeping's db_extension the extension's name (CHousekeeping.php 8.0:33); a value map's mappings are valuemap_mapping rows; an item/host value map read through selectValueMap; hostinterface.massadd's hosts are {hostid} (CHostInterface::massAdd), a provision group's user_groups {usrgrpid} (CUserDirectory.php 8.0), a provision media's userdirectory_mediaid an id, template.massadd/massupdate macro config the TemplateMacroConfigRequest template.create validates (CTemplate.php 8.0:381-391); a map's shapes and elements read as the enums map.create validates them with (CMap.php 8.0:2402, CMapElement.php 8.0), a graph's items their draw type and function; an action's, correlation's and discovery rule's filter and an action's operations are the resultRecords shapes; an operation's sub-rows are their tables' rows (opmessage, opmessage_grp … optag, CAction::addRelatedObjects 8.0:1576-1840); a map link's drawtype, show_label and indicator_type are the values CMap validates for a link (DRAWTYPE_* 8.0:2092, MAP_SHOW_LABEL_* 8.0:1115, MAP_INDICATOR_TYPE_* 8.0:1866), a map url's elementtype the SYSMAP_ELEMENT_TYPE_* it applies to (EX-3-08); a proxy's apm (selectApm) is what proxy.create/update validate it as (CProxy.php 8.0:836-850): data_collection_status PROXY_APM_DATA_COLLECTION_DISABLED/ENABLED, max_messages_per_second a number, additional_resource_attributes {key, value, signal_type} with SIGNAL_TYPE_* (the telemetry query's signal types); a CEP rule window's tags are a list of tag names (stored joined by newlines and split on read, CCepRule.php 8.0:281); a user directory's port is the integer column userdirectory_ldap.port (schema.inc.php 8.0); a code a nested read record carries that no rule names is the family the service writes it from: a preprocessing step's type and error handler ZBX_PREPROC_* and ZBX_PREPROC_FAIL_* (CItemGeneral.php 8.0), a value map mapping's type VALUEMAP_MAPPING_TYPE_*, a graph item's yaxisside GRAPH_YAXIS_SIDE_LEFT/RIGHT and type GRAPH_ITEM_SIMPLE/SUM (CGraphItem.php 8.0), discovery data's status ZBX_LLD_STATUS_* and disable_source ZBX_DISABLE_DEFAULT/ZBX_DISABLE_SOURCE_LLD (CItemGeneral.php 8.0), a proxy's assigned host's status HOST_STATUS_*, a script's action's status ACTION_STATUS_*, a template's link_type TEMPLATE_LINK_MANUAL/LLD, a correlation's operation type ZBX_CORR_OPERATION_CLOSE_*; a graph's show_3d, show_legend, show_triggers and show_work_period are 0/1 flags (CGraphGeneral.php 8.0 reads them as on when 1, graph.get returns 0 or 1); a nested read record that repeats another object's columns types them as that object's read record does: a user group's debug_mode, mfa_status, proxy_mode, proxy_group_mode and users_status under an MFA method or a user directory (CMfa.php, CUserDirectory.php 8.0 select the usrgrp columns), a proxy's assigned host's inventory_mode, ipmi_authtype and maintenance columns, a host's inventory's inventory_mode, an action operation's inventory_mode (HOST_INVENTORY_*) and its condition's conditiontype (ZBX_CONDITION_TYPE_*); an override's and a CEP rule filter's evaltype CONDITION_EVAL_TYPE_*; a regular expression's expression_type EXPRESSION_TYPE_*; graphitem.get's type GRAPH_ITEM_SIMPLE/SUM; a media type's content_type (7.0, removed in 7.4) is the message format message_format replaced (ZBX_MEDIA_MESSAGE_FORMAT_*, CMediatype.php 7.0); usergroup.get's status and mfa_status filter by the usrgrp columns users_status and mfa_status; an instant the service keeps as Unix seconds in an integer column and validates as API_INT32 or computes (an event's, a problem's, an alert's, an audit record's, a task's, a trend's and a history row's clock, a problem's r_clock, an item's lastclock, a trigger's lastchange, a host's maintenance_from, an interface's disable_until and errors_from, a discovered host's and service's lastup and lastdown, a token's created_at, expires_at and lastaccess, a device's activated_at, lastaccess and enrollment_token_expires_at, serverinfo's and an HA node's and a proxy's lastaccess, a report's lastsent, an SLA's effective_date and excluded downtimes, a service's created_at, discovery data's ts_delete and ts_disable, a user's attempt_clock and ts_provisioned, an acknowledgement's suppress_until, history.get's and auditlog.get's time_from and time_till, token.get's valid_at and expired_at) is a clock, as an API_TIMESTAMP field is; an SLA schedule's period_from and period_to are seconds of the week, not instants; a time of day the service keeps as seconds after midnight is a timeofday (a TimeOnly): a report's start_time (API_INT32 in 0:86340, CReport.php 8.0:156) and a maintenance period's read start_time (the timeperiods column its API_TIMESTAMP 'H:i' rule writes, CMaintenance.php 8.0:336)",
+  "_source.": "a read field's kind where the select's table column says less than the service returns: a user's media sendto is text or a list of text (CUser::addRelatedObjects, 8.0:3540-3553; ZabbixTextListConverter reads either), its active flag MEDIA_STATUS_* (CUser.php 8.0:751); map lines are sysmap_shape rows the service renames (x1/y1/x2/y2, line_type/_width/_color, CMap.php 8.0:3778), typed as map.create validates them (CMap.php 8.0:2420); map.update's private is the flag map.create's is (PUBLIC_SHARING 0 / PRIVATE_SHARING 1, CMap.php 8.0:690); a service's problem tag operator is ZBX_SERVICE_PROBLEM_TAG_OPERATOR_* (CService.php 8.0, the rule service.create validates it with); a dashboard page's widgets are widget rows with their fields (type, name and the value its type names, CDashboardGeneral::addRelatedObjects, 8.0), not untyped JSON; computed read fields typed by what the service puts there: an event's and a problem's opdata is text, its urls name/url pairs (CProblem.php 8.0:472,556), suppressed ZBX_PROBLEM_SUPPRESSED_FALSE/TRUE; an event's, a problem's and a trigger's last event's acknowledged is EVENT_NOT_ACKNOWLEDGED 0 / EVENT_ACKNOWLEDGED 1 (defines.inc.php 8.0:1232-1233; CEvent.php 8.0:1060-1067 compares it with them); a host's assigned_proxyid and a dashboard's hostid are ids; a service's readonly is 0/1 (CService.php 8.0:158); user and media provisioned 0/1 (ZBX_USER_PROVISIONED); a user directory's *_hash are text; a device's lastaccess and enrollment_token_expires_at, serverinfo's lastaccess are unix times (token.lastaccess, CDevice.php 8.0:129), serverinfo's and settings' serverid a UUID (API_UUID_V7, CServerInfo.php 8.0:46); housekeeping's db_extension the extension's name (CHousekeeping.php 8.0:33); a value map's mappings are valuemap_mapping rows; an item/host value map read through selectValueMap; hostinterface.massadd's hosts are {hostid} (CHostInterface::massAdd), a provision group's user_groups {usrgrpid} (CUserDirectory.php 8.0), a provision media's userdirectory_mediaid an id, template.massadd/massupdate macro config the TemplateMacroConfigRequest template.create validates (CTemplate.php 8.0:381-391); a map's shapes and elements read as the enums map.create validates them with (CMap.php 8.0:2402, CMapElement.php 8.0), a graph's items their draw type and function; an action's, correlation's and discovery rule's filter and an action's operations are the resultRecords shapes; an operation's sub-rows are their tables' rows (opmessage, opmessage_grp … optag, CAction::addRelatedObjects 8.0:1576-1840); a map link's drawtype, show_label and indicator_type are the values CMap validates for a link (DRAWTYPE_* 8.0:2092, MAP_SHOW_LABEL_* 8.0:1115, MAP_INDICATOR_TYPE_* 8.0:1866), a map url's elementtype the SYSMAP_ELEMENT_TYPE_* it applies to (EX-3-08); a proxy's apm (selectApm) is what proxy.create/update validate it as (CProxy.php 8.0:836-850): data_collection_status PROXY_APM_DATA_COLLECTION_DISABLED/ENABLED, max_messages_per_second a number, additional_resource_attributes {key, value, signal_type} with SIGNAL_TYPE_* (the telemetry query's signal types); a CEP rule window's tags are a list of tag names (stored joined by newlines and split on read, CCepRule.php 8.0:281); a user directory's port is the integer column userdirectory_ldap.port (schema.inc.php 8.0); a code a nested read record carries that no rule names is the family the service writes it from: a preprocessing step's type and error handler ZBX_PREPROC_* and ZBX_PREPROC_FAIL_* (CItemGeneral.php 8.0), a value map mapping's type VALUEMAP_MAPPING_TYPE_*, a graph item's yaxisside GRAPH_YAXIS_SIDE_LEFT/RIGHT and type GRAPH_ITEM_SIMPLE/SUM (CGraphItem.php 8.0), discovery data's status ZBX_LLD_STATUS_* and disable_source ZBX_DISABLE_DEFAULT/ZBX_DISABLE_SOURCE_LLD (CItemGeneral.php 8.0), a proxy's assigned host's status HOST_STATUS_*, a script's action's status ACTION_STATUS_*, a template's link_type TEMPLATE_LINK_MANUAL/LLD, a correlation's operation type ZBX_CORR_OPERATION_CLOSE_*; a graph's show_3d, show_legend, show_triggers and show_work_period are 0/1 flags (CGraphGeneral.php 8.0 reads them as on when 1, graph.get returns 0 or 1); a nested read record that repeats another object's columns types them as that object's read record does: a user group's debug_mode, mfa_status, proxy_mode, proxy_group_mode and users_status under an MFA method or a user directory (CMfa.php, CUserDirectory.php 8.0 select the usrgrp columns), a proxy's assigned host's inventory_mode, ipmi_authtype and maintenance columns, a host's inventory's inventory_mode, an action operation's inventory_mode (HOST_INVENTORY_*) and its condition's conditiontype (ZBX_CONDITION_TYPE_*); an override's and a CEP rule filter's evaltype CONDITION_EVAL_TYPE_*; a regular expression's expression_type EXPRESSION_TYPE_*; graphitem.get's type GRAPH_ITEM_SIMPLE/SUM; a media type's content_type (7.0, removed in 7.4) is the message format message_format replaced (ZBX_MEDIA_MESSAGE_FORMAT_*, CMediatype.php 7.0); usergroup.get's status and mfa_status filter by the usrgrp columns users_status and mfa_status; an instant the service keeps as Unix seconds in an integer column and validates as API_INT32 or computes (an event's, a problem's, an alert's, an audit record's, a task's, a trend's and a history row's clock, a problem's r_clock, an item's lastclock, a trigger's lastchange, a host's maintenance_from, an interface's disable_until and errors_from, a discovered host's and service's lastup and lastdown, a token's created_at, expires_at and lastaccess, a device's activated_at, lastaccess and enrollment_token_expires_at, serverinfo's and an HA node's and a proxy's lastaccess, a report's lastsent, an SLA's effective_date and excluded downtimes, a service's created_at, discovery data's ts_delete and ts_disable, a user's attempt_clock and ts_provisioned, an acknowledgement's suppress_until, history.get's and auditlog.get's time_from and time_till, token.get's valid_at and expired_at) is a clock, as an API_TIMESTAMP field is; an SLA schedule's period_from and period_to are seconds of the week, not instants; a time of day the service keeps as seconds after midnight is a timeofday (a TimeOnly): a report's start_time (API_INT32 in 0:86340, CReport.php 8.0:156) and a maintenance period's read start_time (the timeperiods column its API_TIMESTAMP 'H:i' rule writes, CMaintenance.php 8.0:336); a user group's APM filter is the usrgrp_apm_filter row the service renames (attribute_key read as key, CUserGroup.php 8.0:1739), its signal_type the SIGNAL_TYPE_* usergroup.create validates it with (CUserGroup.php 8.0:468); a CEP rule operation's read scope is the CCepRuleHelper::SCOPE_* ceprule.create validates it with (CCepRule.php 8.0:788)",
   "UserMedia.sendto": "list:string",
   "MaintenanceRecordTimeperiod.start_time": "timeofday",
   "Report.start_time": "timeofday",
@@ -26890,7 +27399,10 @@
   "User.attempt_clock": "clock",
   "User.ts_provisioned": "clock",
   "Event.flags": "enum:ZBX_EVENT_NORMAL,ZBX_EVENT_COPIED",
-  "Problem.flags": "enum:ZBX_EVENT_NORMAL,ZBX_EVENT_COPIED"
+  "Problem.flags": "enum:ZBX_EVENT_NORMAL,ZBX_EVENT_COPIED",
+  "UserGroupApmFilter.key": "string",
+  "UserGroupApmFilter.signal_type": "enum:SIGNAL_TYPE",
+  "CepRuleOperation.scope": "enum:CCepRuleHelper::SCOPE"
  },
  "serverDefines": {
   "_source": "the server's C defines a field's values are and no PHP file declares: ZBX_EVENT_NORMAL 0 and ZBX_EVENT_COPIED 1 (src/zabbix_server/cep/zbx_cep.h 8.0:43-44), event.flags and problem.flags",
@@ -27926,42 +28438,6 @@
     "templates.macros"
    ],
    "_source": "as host.massadd (CTemplate.php 8.0:493)"
-  },
-  "discoveryrule.create": {
-   "fields": [
-    "query",
-    "time_shift",
-    "lookback_limit",
-    "granularity"
-   ],
-   "_source": "the telemetry query fields CItemTypeTelemetryQuery validates (CItemTypeTelemetryQuery.php 8.0:27); a discovery rule's type is one of SUPPORTED_ITEM_TYPES (CDiscoveryRuleGeneral.php 8.0:35), which has no ITEM_TYPE_TELEMETRY_QUERY, and every other type takes each only at its column default (CItemType.php 8.0:58, 517); the extraction dispatches the item type classes without knowing the type"
-  },
-  "discoveryrule.update": {
-   "fields": [
-    "query",
-    "time_shift",
-    "lookback_limit",
-    "granularity"
-   ],
-   "_source": "the telemetry query fields CItemTypeTelemetryQuery validates (CItemTypeTelemetryQuery.php 8.0:27); a discovery rule's type is one of SUPPORTED_ITEM_TYPES (CDiscoveryRuleGeneral.php 8.0:35), which has no ITEM_TYPE_TELEMETRY_QUERY, and every other type takes each only at its column default (CItemType.php 8.0:58, 517); the extraction dispatches the item type classes without knowing the type"
-  },
-  "discoveryruleprototype.create": {
-   "fields": [
-    "query",
-    "time_shift",
-    "lookback_limit",
-    "granularity"
-   ],
-   "_source": "the telemetry query fields CItemTypeTelemetryQuery validates (CItemTypeTelemetryQuery.php 8.0:27); a discovery rule's type is one of SUPPORTED_ITEM_TYPES (CDiscoveryRuleGeneral.php 8.0:35), which has no ITEM_TYPE_TELEMETRY_QUERY, and every other type takes each only at its column default (CItemType.php 8.0:58, 517); the extraction dispatches the item type classes without knowing the type"
-  },
-  "discoveryruleprototype.update": {
-   "fields": [
-    "query",
-    "time_shift",
-    "lookback_limit",
-    "granularity"
-   ],
-   "_source": "the telemetry query fields CItemTypeTelemetryQuery validates (CItemTypeTelemetryQuery.php 8.0:27); a discovery rule's type is one of SUPPORTED_ITEM_TYPES (CDiscoveryRuleGeneral.php 8.0:35), which has no ITEM_TYPE_TELEMETRY_QUERY, and every other type takes each only at its column default (CItemType.php 8.0:58, 517); the extraction dispatches the item type classes without knowing the type"
   },
   "settings": {
    "fields": [

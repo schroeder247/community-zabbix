@@ -1290,6 +1290,12 @@ class Merger:
     def per_version(self, obj: str) -> dict[str, dict]:
         return {v: self.facts[v]['objects'][obj] for v in VERSIONS if obj in self.facts[v]['objects']}
 
+    def method_facts(self, version: str, obj: str, method: str) -> dict:
+        """One version's facts of a method: the API method's, else the internal method's another API method hands its
+        request to (8.0's hostinterface.create, facts.py VersionFacts.internal), which a reviewed extra field may lend."""
+        entry = self.facts[version]['objects'].get(obj) or {}
+        return (entry.get('methods') or {}).get(method) or (entry.get('internal') or {}).get(method) or {}
+
     def tables(self, versions: list[str]) -> dict:
         return self.facts[versions[-1]].get('tables', {})
 
@@ -1727,7 +1733,7 @@ class Merger:
             table = pv[latest].get('table')
             columns = self.facts[latest].get('tables', {}).get(table, {}) if table else {}
             for v in present:
-                for s in pv[v]['methods'][m].get('stores') or []:
+                for s in self.method_facts(v, obj, m).get('stores') or []:
                     if s['path'] == '[]' or s['path'] == '':
                         table = s['table']
                         columns = self.facts[v].get('tables', {}).get(table, columns)
@@ -1807,7 +1813,7 @@ class Merger:
         ``table:<name>`` (an object of a table's columns) or ``list:table:<name>`` (a list of them)."""
         if spec.startswith('list:') and '.' in spec:
             obj, _, method = spec[5:].partition('.')
-            per = {v: (self.facts[v]['objects'].get(obj, {}).get('methods', {}).get(method) or {}).get('params') for v in present}
+            per = {v: self.method_facts(v, obj, method).get('params') for v in present}
             per = {v: p for v, p in per.items() if p}
             if per:
                 merged = vmerge(per)
@@ -1822,7 +1828,7 @@ class Merger:
             # checked on the zbx_array_diff of the old and the new, CMap.php 8.0:3097-3110), its required flags dropped
             source, _, wire = spec[6:].partition('/')
             obj, _, method = source.partition('.')
-            per = {v: ((self.facts[v]['objects'].get(obj, {}).get('methods', {}).get(method) or {}).get('params') or {}).get('fields', {}).get(wire)
+            per = {v: (self.method_facts(v, obj, method).get('params') or {}).get('fields', {}).get(wire)
                    for v in present}
             per = {v: p for v, p in per.items() if p}
             if per:

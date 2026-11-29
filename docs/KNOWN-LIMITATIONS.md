@@ -10,11 +10,10 @@ These are the known gaps and deliberate limits of the alpha, before 1.0.0.
 
 - **.NET 10 and PowerShell 7.6 or later.** The libraries target `net10.0` only. The modules need pwsh 7.6, the first
   PowerShell on .NET 10. Windows PowerShell 5.1 is not supported.
-- **Zabbix 7.0, 7.4 and 8.0.** The API model is extracted from these three versions' sources, at the tags
-  `tools/zabbix-sources.lock` pins: 7.0.31, 7.4.15 and 8.0.0rc1. The 8.0 model comes from Zabbix's 8.0.0rc1 release,
-  as no 8.0.0 tag exists yet; the weekly `schema-drift` workflow reports any API change when the pin moves to a later
-  8.0 release. The live tests run 8.0 on a master build from after the rc1 tag, with its API
-  ([TESTING.md](TESTING.md)), as no 8.0.0rc1 image is published. Older servers are not supported.
+- **Zabbix 7.0, 7.4 and 8.0.** The API model is extracted from these three versions' sources, at the release tags
+  `tools/zabbix-sources.lock` pins: 7.0.32, 7.4.16 and 8.0.0. The live tests run against the same three releases
+  ([TESTING.md](TESTING.md)), and the weekly `schema-drift` workflow reports any API change when a pin moves to a later
+  release. Older servers are not supported.
 - **Certificate mode on macOS needs an RSA certificate.** .NET on macOS stops at TLS 1.2, and Zabbix's default TLS 1.2 ciphers
   are RSA only, so an ECDSA certificate fails the handshake there. Zabbix accepts one over TLS 1.3, which .NET uses on Linux and Windows.
 
@@ -27,7 +26,7 @@ These are the known gaps and deliberate limits of the alpha, before 1.0.0.
   `DateTimeOffset.UnixEpoch`, not as `null`.
 - **Times round to 100 ns.** Zabbix stores nanoseconds and a `DateTimeOffset` holds 100 ns ticks, so a public time, a
   PowerShell `-Clock` and `-Ns` round to that. The SDK keeps the exact instant when it reads history, watches, and forwards a value.
-- **Sixteen fields are untyped JSON.** Fields whose shape Zabbix does not fix (for example free-form parameter bags and
+- **Eighteen fields are untyped JSON.** Fields whose shape Zabbix does not fix (for example free-form parameter bags and
   fields whose content depends on another field's value) are `JsonElement?`; they are the fields marked
   `"kind": "json"` in `schema/zabbix-api.json`. Two of them hold an entity of `configuration.importcompare`'s answer
   (`ZabbixConfigurationChange.Before` and `After`): it is a piece of the import format, not an API object.
@@ -69,10 +68,16 @@ These are the known gaps and deliberate limits of the alpha, before 1.0.0.
   holds it. Until the cache's next `CacheUpdateFrequency` refresh, the server drops values for that item and answers `success`, so
   the proxy can't tell or send them again. Measured on 7.0.31, 7.4.15 and the lab's 8.0 build
   ([details](guides/proxies.md)).
-- **The 8.0 mass-update emulation is not atomic.** Zabbix 8.0 removed `host.massupdate`, `template.massupdate`,
-  `hostgroup.massupdate`, `templategroup.massupdate` and `hostinterface.replacehostinterfaces`. The SDK emulates the
-  mass updates with reads followed by one batched write, so a concurrent change between the read and the write can be
-  overwritten; `replacehostinterfaces` is one `host.update` followed by a read of the interfaces' ids.
+- **The 8.0 emulations are not atomic.** Zabbix 8.0 removed `host.massupdate`, `template.massupdate`,
+  `hostgroup.massupdate`, `templategroup.massupdate` and every `hostinterface` method but `hostinterface.get`. The SDK
+  emulates the mass updates with reads followed by one batched write, so a concurrent change between the read and the
+  write can be overwritten; `replacehostinterfaces` is one `host.update` followed by a read of the interfaces' ids.
+  Interface updates and deletes are one `host.update` naming every interface each host keeps, after a read of the hosts'
+  interfaces: an interface someone else adds to one of those hosts between the read and the write is deleted. Creates
+  are one `host.massadd` for each host, and a mass add or a mass remove is one `host.massadd` or `host.massremove`,
+  between reads of the hosts' interface ids; a create fails, after its write, when another change to the host's
+  interfaces lands between those reads. A batch is checked whole, as 7.x checks it, except that creates on several hosts
+  are separate writes.
 - **The tree has no trends read.** `ZabbixHostNode` and `ZabbixItemNode` read latest values and history, not trends;
   call `client.Trends.GetAsync` directly. There are no template or proxy nodes.
 - **Certificate files are read once.** A wire client reads its CA, certificate, key and CRL files at its first request to

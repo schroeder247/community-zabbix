@@ -20,9 +20,9 @@ git.zabbix.com):
 
 | Version | Ref | Commit |
 | --- | --- | --- |
-| 7.0 | tag `7.0.31` | `e7da53eea214` |
-| 7.4 | tag `7.4.15` | `bd350f540cdb` |
-| 8.0 | tag `8.0.0rc1` (no `8.0.0` tag on the mirror yet) | `dd0d9c26a3ad` |
+| 7.0 | tag `7.0.32` | `0d6fa36d0a0d` |
+| 7.4 | tag `7.4.16` | `b90dda2ec598` |
+| 8.0 | tag `8.0.0` | `c81e276e5059` |
 
 `tools/fetch-zabbix-sources.sh` makes a shallow, blob-filtered, sparse clone of each pinned commit into
 `<sources>/<version>` (default `.zabbix-sources/` at the repository root, ignored by git; `$ZABBIX_SOURCES` overrides
@@ -147,6 +147,11 @@ each method's input; `merge.py` merges the versions and applies the overlay.
   the API's (`CProxy::get`'s write-only `tls_psk`).
 - **Options no call reaches a service with.** What `CLocalApiClient` takes out of every external request
   (`unset($params['nopermissions'])`, `CLocalApiClient.php` 8.0:94) is no `*GetParameters` member.
+- **A method no call reaches.** A method an API method calls on another service, which that service's `ACCESS_RULES`
+  does not name, is no API method; its request and stores are recorded under the object's `internal`, where an
+  `extraFields` `list:<object>.<method>` that names it reads the shape it lends (8.0 names only `get` in
+  `CHostInterface::ACCESS_RULES`, and `host.create` still hands its interfaces to `hostinterface.create`, `CHost.php`
+  8.0:742).
 
 - **A removed field the server refuses.** A field gone from a later version carries `removed`; it also carries
   `refused` when that version's validator lists no such field *and* has no `API_ALLOW_UNEXPECTED` (so the server answers

@@ -7,18 +7,18 @@
  ],
  "sources": {
   "7.0": {
-   "ref": "7.0.31",
-   "commit": "e7da53eea214a08118288b78c3529a6d6bf45746",
-   "apiVersion": "7.0.31"
+   "ref": "7.0.32",
+   "commit": "0d6fa36d0a0df4552d8df07e5b13deb664089047",
+   "apiVersion": "7.0.32"
   },
   "7.4": {
-   "ref": "7.4.15",
-   "commit": "bd350f540cdb6665dbeb144503b5426f9a0dc2ad",
-   "apiVersion": "7.4.15"
+   "ref": "7.4.16",
+   "commit": "b90dda2ec5983a92c9671550b5e32947cf241cd2",
+   "apiVersion": "7.4.16"
   },
   "8.0": {
-   "ref": "8.0.0rc1",
-   "commit": "dd0d9c26a3ad7b394eebaaedb46446f7c9983547",
+   "ref": "8.0.0",
+   "commit": "c81e276e505924eaa115d0aa4bb81c388233f924",
    "apiVersion": "8.0.0"
   }
  },
@@ -76,6 +76,8 @@
    "flags": false,
    "summary": "<c>AGGREGATE_*</c> (<c>defines.inc.php</c>).",
    "fields": [
+    "discoveryrule.function",
+    "discoveryruleprototype.function",
     "item.function",
     "itemprototype.function"
    ],
@@ -706,6 +708,38 @@
    ]
   },
   {
+   "name": "CepRuleScope",
+   "family": "CCepRuleHelper::SCOPE",
+   "flags": false,
+   "summary": "The events an event processing rule operation acts on (<c>CCepRuleHelper::SCOPE_*</c>, <c>CCepRuleHelper.php</c>).",
+   "fields": [
+    "ceprule.scope"
+   ],
+   "members": [
+    {
+     "name": "CurrentEvent",
+     "value": 0,
+     "define": "CCepRuleHelper::SCOPE_CURRENT_EVENT",
+     "summary": "The event that made the operation run (0).",
+     "since": "8.0"
+    },
+    {
+     "name": "OtherEvents",
+     "value": 1,
+     "define": "CCepRuleHelper::SCOPE_OTHER_EVENTS",
+     "summary": "The other events in the window that the scope filter matches (1).",
+     "since": "8.0"
+    },
+    {
+     "name": "AllEvents",
+     "value": 2,
+     "define": "CCepRuleHelper::SCOPE_ALL_EVENTS",
+     "summary": "Every event in the window that the scope filter matches (2).",
+     "since": "8.0"
+    }
+   ]
+  },
+  {
    "name": "CepRuleStatus",
    "family": "CCepRuleHelper::STATUS",
    "flags": false,
@@ -780,6 +814,8 @@
    "flags": false,
    "summary": "<c>CItemTypeTelemetryQuery::METRICS_POINT_*</c> (<c>defines.inc.php</c>).",
    "fields": [
+    "discoveryrule.metric_point_type",
+    "discoveryruleprototype.metric_point_type",
     "item.metric_point_type",
     "itemprototype.metric_point_type"
    ],
@@ -816,6 +852,8 @@
    "flags": false,
    "summary": "<c>CItemTypeTelemetryQuery::SIGNAL_TYPE_*</c> (<c>defines.inc.php</c>).",
    "fields": [
+    "discoveryrule.signal_type",
+    "discoveryruleprototype.signal_type",
     "item.signal_type",
     "itemprototype.signal_type",
     "proxy.signal_type"
@@ -884,16 +922,6 @@
    "summary": "<c>CONDITION_EVAL_TYPE_*</c> (<c>defines.inc.php</c>).",
    "fields": [
     "action.evaltype",
-    "apmlog.log_attributes_evaltype",
-    "apmlog.resource_attributes_evaltype",
-    "apmlog.scope_attributes_evaltype",
-    "apmmetric.attributes_evaltype",
-    "apmmetric.resource_attributes_evaltype",
-    "apmmetric.scope_attributes_evaltype",
-    "apmspan.resource_attributes_evaltype",
-    "apmspan.span_attributes_evaltype",
-    "apmtrace.resource_attributes_evaltype",
-    "apmtrace.span_attributes_evaltype",
     "ceprule.evaltype",
     "connector.tags_evaltype",
     "correlation.evaltype",
@@ -933,10 +961,6 @@
    "summary": "<c>CONDITION_OPERATOR_*</c> (<c>defines.inc.php</c>).",
    "fields": [
     "action.operator",
-    "apmlog.operator",
-    "apmmetric.operator",
-    "apmspan.operator",
-    "apmtrace.operator",
     "ceprule.operator",
     "connector.operator",
     "correlation.operator",
@@ -3046,6 +3070,45 @@
    ]
   },
   {
+   "name": "SignalType",
+   "family": "SIGNAL_TYPE",
+   "flags": false,
+   "summary": "The kinds of application performance monitoring data a user group's APM filter applies to (<c>SIGNAL_TYPE_*</c>, <c>defines.inc.php</c>).",
+   "fields": [
+    "usergroup.signal_type"
+   ],
+   "members": [
+    {
+     "name": "All",
+     "value": -1,
+     "define": "SIGNAL_TYPE_ALL",
+     "summary": "Every kind of APM data: traces, metrics and logs (-1).",
+     "since": "8.0"
+    },
+    {
+     "name": "Traces",
+     "value": 0,
+     "define": "SIGNAL_TYPE_TRACES",
+     "summary": "Traces (0).",
+     "since": "8.0"
+    },
+    {
+     "name": "Metrics",
+     "value": 1,
+     "define": "SIGNAL_TYPE_METRICS",
+     "summary": "Metrics (1).",
+     "since": "8.0"
+    },
+    {
+     "name": "Logs",
+     "value": 2,
+     "define": "SIGNAL_TYPE_LOGS",
+     "summary": "Logs (2).",
+     "since": "8.0"
+    }
+   ]
+  },
+  {
    "name": "SmtpAuthentication",
    "family": "SMTP_AUTHENTICATION",
    "flags": false,
@@ -3473,6 +3536,16 @@
    "flags": false,
    "summary": "<c>TAG_EVAL_TYPE_*</c> (<c>defines.inc.php</c>).",
    "fields": [
+    "apmlog.log_attributes_evaltype",
+    "apmlog.resource_attributes_evaltype",
+    "apmlog.scope_attributes_evaltype",
+    "apmmetric.attributes_evaltype",
+    "apmmetric.resource_attributes_evaltype",
+    "apmmetric.scope_attributes_evaltype",
+    "apmspan.resource_attributes_evaltype",
+    "apmspan.span_attributes_evaltype",
+    "apmtrace.resource_attributes_evaltype",
+    "apmtrace.span_attributes_evaltype",
     "event.evaltype",
     "host.evaltype",
     "httptest.evaltype",
@@ -3502,6 +3575,10 @@
    "flags": false,
    "summary": "<c>TAG_OPERATOR_*</c> (<c>defines.inc.php</c>).",
    "fields": [
+    "apmlog.operator",
+    "apmmetric.operator",
+    "apmspan.operator",
+    "apmtrace.operator",
     "event.operator",
     "host.operator",
     "httptest.operator",
@@ -8214,7 +8291,7 @@
     {
      "name": "ResourceAttributesEvaltype",
      "wire": "resource_attributes_evaltype",
-     "kind": "enum:ConditionEvalType",
+     "kind": "enum:TagEvalType",
      "since": "8.0",
      "summary": "How the resource attribute conditions combine: <c>AndOr</c> (the default) combines conditions on the same key with or and the rest with and; <c>Or</c> combines all of them with or."
     },
@@ -8228,7 +8305,7 @@
     {
      "name": "ScopeAttributesEvaltype",
      "wire": "scope_attributes_evaltype",
-     "kind": "enum:ConditionEvalType",
+     "kind": "enum:TagEvalType",
      "since": "8.0",
      "summary": "How the scope attribute conditions combine: <c>AndOr</c> (the default) combines conditions on the same key with or and the rest with and; <c>Or</c> combines all of them with or."
     },
@@ -8242,7 +8319,7 @@
     {
      "name": "LogAttributesEvaltype",
      "wire": "log_attributes_evaltype",
-     "kind": "enum:ConditionEvalType",
+     "kind": "enum:TagEvalType",
      "since": "8.0",
      "summary": "How the log attribute conditions combine: <c>AndOr</c> (the default) combines conditions on the same key with or and the rest with and; <c>Or</c> combines all of them with or."
     },
@@ -8348,7 +8425,7 @@
     {
      "name": "Operator",
      "wire": "operator",
-     "kind": "enum:ConditionOperator",
+     "kind": "enum:TagOperator",
      "since": "8.0",
      "summary": "How the attribute is compared: contains, equals, does not contain, does not equal, exists or does not exist. Defaults to contains."
     },
@@ -8377,7 +8454,7 @@
     {
      "name": "Operator",
      "wire": "operator",
-     "kind": "enum:ConditionOperator",
+     "kind": "enum:TagOperator",
      "since": "8.0",
      "summary": "How the attribute is compared: contains, equals, does not contain, does not equal, exists or does not exist. Defaults to contains."
     },
@@ -8406,7 +8483,7 @@
     {
      "name": "Operator",
      "wire": "operator",
-     "kind": "enum:ConditionOperator",
+     "kind": "enum:TagOperator",
      "since": "8.0",
      "summary": "How the attribute is compared: contains, equals, does not contain, does not equal, exists or does not exist. Defaults to contains."
     },
@@ -8662,7 +8739,7 @@
     {
      "name": "Operator",
      "wire": "operator",
-     "kind": "enum:ConditionOperator",
+     "kind": "enum:TagOperator",
      "since": "8.0",
      "summary": "How the attribute is compared: contains, equals, does not contain, does not equal, exists or does not exist. Defaults to contains."
     },
@@ -8804,7 +8881,7 @@
     {
      "name": "ResourceAttributesEvaltype",
      "wire": "resource_attributes_evaltype",
-     "kind": "enum:ConditionEvalType",
+     "kind": "enum:TagEvalType",
      "since": "8.0",
      "summary": "How the resource attribute conditions combine: <c>AndOr</c> (the default) combines conditions on the same key with or and the rest with and; <c>Or</c> combines all of them with or."
     },
@@ -8818,7 +8895,7 @@
     {
      "name": "ScopeAttributesEvaltype",
      "wire": "scope_attributes_evaltype",
-     "kind": "enum:ConditionEvalType",
+     "kind": "enum:TagEvalType",
      "since": "8.0",
      "summary": "How the scope attribute conditions combine: <c>AndOr</c> (the default) combines conditions on the same key with or and the rest with and; <c>Or</c> combines all of them with or."
     },
@@ -8832,7 +8909,7 @@
     {
      "name": "AttributesEvaltype",
      "wire": "attributes_evaltype",
-     "kind": "enum:ConditionEvalType",
+     "kind": "enum:TagEvalType",
      "since": "8.0",
      "summary": "How the point attribute conditions combine: <c>AndOr</c> (the default) combines conditions on the same key with or and the rest with and; <c>Or</c> combines all of them with or."
     },
@@ -8938,7 +9015,7 @@
     {
      "name": "Operator",
      "wire": "operator",
-     "kind": "enum:ConditionOperator",
+     "kind": "enum:TagOperator",
      "since": "8.0",
      "summary": "How the attribute is compared: contains, equals, does not contain, does not equal, exists or does not exist. Defaults to contains."
     },
@@ -8967,7 +9044,7 @@
     {
      "name": "Operator",
      "wire": "operator",
-     "kind": "enum:ConditionOperator",
+     "kind": "enum:TagOperator",
      "since": "8.0",
      "summary": "How the attribute is compared: contains, equals, does not contain, does not equal, exists or does not exist. Defaults to contains."
     },
@@ -9228,7 +9305,7 @@
     {
      "name": "ResourceAttributesEvaltype",
      "wire": "resource_attributes_evaltype",
-     "kind": "enum:ConditionEvalType",
+     "kind": "enum:TagEvalType",
      "since": "8.0",
      "summary": "How the resource attribute conditions combine: <c>AndOr</c> (the default) combines conditions on the same key with or and the rest with and; <c>Or</c> combines all of them with or."
     },
@@ -9242,7 +9319,7 @@
     {
      "name": "SpanAttributesEvaltype",
      "wire": "span_attributes_evaltype",
-     "kind": "enum:ConditionEvalType",
+     "kind": "enum:TagEvalType",
      "since": "8.0",
      "summary": "How the span attribute conditions combine: <c>AndOr</c> (the default) combines conditions on the same key with or and the rest with and; <c>Or</c> combines all of them with or."
     },
@@ -9397,7 +9474,7 @@
     {
      "name": "Operator",
      "wire": "operator",
-     "kind": "enum:ConditionOperator",
+     "kind": "enum:TagOperator",
      "since": "8.0",
      "summary": "How the attribute is compared: contains, equals, does not contain, does not equal, exists or does not exist. Defaults to contains."
     },
@@ -9426,7 +9503,7 @@
     {
      "name": "Operator",
      "wire": "operator",
-     "kind": "enum:ConditionOperator",
+     "kind": "enum:TagOperator",
      "since": "8.0",
      "summary": "How the attribute is compared: contains, equals, does not contain, does not equal, exists or does not exist. Defaults to contains."
     },
@@ -9560,6 +9637,14 @@
      "summary": "Links from the span to spans of other traces, each with the linked trace and span and their attributes."
     },
     {
+     "name": "HasRootSpan",
+     "wire": "has_root_span",
+     "kind": "json",
+     "since": "8.0",
+     "summary": "Whether the stored spans of the trace include its root span, the span without a parent.",
+     "json": "a computed field the source gives no type for"
+    },
+    {
      "name": "SpanCount",
      "wire": "span_count",
      "kind": "long",
@@ -9678,7 +9763,7 @@
     {
      "name": "ResourceAttributesEvaltype",
      "wire": "resource_attributes_evaltype",
-     "kind": "enum:ConditionEvalType",
+     "kind": "enum:TagEvalType",
      "since": "8.0",
      "summary": "How the resource attribute conditions combine: <c>AndOr</c> (the default) combines conditions on the same key with or and the rest with and; <c>Or</c> combines all of them with or."
     },
@@ -9692,7 +9777,7 @@
     {
      "name": "SpanAttributesEvaltype",
      "wire": "span_attributes_evaltype",
-     "kind": "enum:ConditionEvalType",
+     "kind": "enum:TagEvalType",
      "since": "8.0",
      "summary": "How the span attribute conditions combine: <c>AndOr</c> (the default) combines conditions on the same key with or and the rest with and; <c>Or</c> combines all of them with or."
     },
@@ -9847,7 +9932,7 @@
     {
      "name": "Operator",
      "wire": "operator",
-     "kind": "enum:ConditionOperator",
+     "kind": "enum:TagOperator",
      "since": "8.0",
      "summary": "How the attribute is compared: contains, equals, does not contain, does not equal, exists or does not exist. Defaults to contains."
     },
@@ -9876,7 +9961,7 @@
     {
      "name": "Operator",
      "wire": "operator",
-     "kind": "enum:ConditionOperator",
+     "kind": "enum:TagOperator",
      "since": "8.0",
      "summary": "How the attribute is compared: contains, equals, does not contain, does not equal, exists or does not exist. Defaults to contains."
     },
@@ -11108,6 +11193,18 @@
      "wire": "tag_value",
      "kind": "string",
      "summary": "The tag value that the operation adds or sets; used when the operation adds a tag, sets a tag, or sets a tag value."
+    },
+    {
+     "name": "Scope",
+     "wire": "scope",
+     "kind": "enum:CepRuleScope",
+     "summary": "Which events the operation acts on: the event that triggered it, the other events in the window, or all events in the window."
+    },
+    {
+     "name": "ScopeFilter",
+     "wire": "scope_filter",
+     "kind": "json",
+     "summary": "The conditions that events in the window must meet to be acted on, with their evaluation type and formula."
     }
    ]
   },
@@ -11262,6 +11359,92 @@
      "kind": "string",
      "since": "8.0",
      "summary": "Tag value to write; required for the add tag, set tag and set tag value operations."
+    },
+    {
+     "name": "Scope",
+     "wire": "scope",
+     "kind": "enum:CepRuleScope",
+     "since": "8.0",
+     "summary": "Which events the operation acts on: the current event only, the other events in the window, or all of them. An operation that runs when an event occurs acts on the current event; one that runs when the window closes or a pattern matches acts on all events."
+    },
+    {
+     "name": "ScopeFilter",
+     "wire": "scope_filter",
+     "kind": "object:CepRuleOperationScopeFilterRequest",
+     "since": "8.0",
+     "summary": "Conditions that the window's events must meet to be acted on; used when the operation acts on the other events or all events, and empty otherwise."
+    }
+   ]
+  },
+  {
+   "name": "CepRuleOperationScopeFilterConditionRequest",
+   "role": "nested-request",
+   "summary": "<c>conditions</c> of a <see cref=\"ZabbixCepRuleOperationScopeFilterRequest\"/>.",
+   "fields": [
+    {
+     "name": "FormulaId",
+     "wire": "formulaid",
+     "kind": "string",
+     "since": "8.0",
+     "summary": "Letter that identifies the condition in a custom scope expression; required only when the filter uses a custom expression."
+    },
+    {
+     "name": "Type",
+     "wire": "type",
+     "kind": "int",
+     "required": true,
+     "since": "8.0",
+     "summary": "Type of the condition: event tag, event tag value, or whether the event is open, the first, the last, a symptom, a copy, or suppressed; the types allowed depend on when the operation runs."
+    },
+    {
+     "name": "Operator",
+     "wire": "operator",
+     "kind": "enum:ConditionOperator",
+     "required": true,
+     "since": "8.0",
+     "summary": "Comparison the condition applies: equals, does not equal, contains or does not contain for tags; those plus greater than or equal and less than or equal for tag values; yes or no for the event state conditions."
+    },
+    {
+     "name": "Tag",
+     "wire": "tag",
+     "kind": "string",
+     "since": "8.0",
+     "summary": "Name of the event tag that the condition tests; required for tag and tag value conditions and empty otherwise."
+    },
+    {
+     "name": "TagValue",
+     "wire": "tag_value",
+     "kind": "string",
+     "since": "8.0",
+     "summary": "Tag value that the condition compares; used only by tag value conditions, and must not be empty for contains, does not contain and the range operators."
+    }
+   ]
+  },
+  {
+   "name": "CepRuleOperationScopeFilterRequest",
+   "role": "nested-request",
+   "summary": "<c>scope_filter</c> of a <see cref=\"ZabbixCepRuleOperationRequest\"/>.",
+   "fields": [
+    {
+     "name": "Evaltype",
+     "wire": "evaltype",
+     "kind": "enum:ConditionEvalType",
+     "since": "8.0",
+     "summary": "How the scope conditions are combined: and/or, and, or, or a custom expression."
+    },
+    {
+     "name": "Formula",
+     "wire": "formula",
+     "kind": "string",
+     "since": "8.0",
+     "summary": "Custom expression that combines the scope conditions by their formula IDs; required when the filter uses a custom expression."
+    },
+    {
+     "name": "Conditions",
+     "wire": "conditions",
+     "kind": "list:object:CepRuleOperationScopeFilterConditionRequest",
+     "since": "8.0",
+     "summary": "Conditions an event in the window must meet to be acted on."
     }
    ]
   },
@@ -15476,6 +15659,34 @@
      "summary": "How HTTP agent rules store the response: as received, or converted to JSON. Defaults to as received."
     },
     {
+     "name": "TimeShift",
+     "wire": "time_shift",
+     "kind": "string",
+     "since": "8.0",
+     "summary": "How far a telemetry query rule shifts its processing window back from the current time, as a time unit from 0 to 1 day."
+    },
+    {
+     "name": "LookbackLimit",
+     "wire": "lookback_limit",
+     "kind": "string",
+     "since": "8.0",
+     "summary": "How far back a telemetry query rule looks for data when earlier checks are missing or too old, as a time unit from 1 second to 3 days; it must not be smaller than the granularity."
+    },
+    {
+     "name": "Granularity",
+     "wire": "granularity",
+     "kind": "string",
+     "since": "8.0",
+     "summary": "The fixed length of each aggregation bucket in the processing window of a telemetry query rule, as a time unit from 1 second to 1 day."
+    },
+    {
+     "name": "Query",
+     "wire": "query",
+     "kind": "object:DiscoveryRuleQuery",
+     "since": "8.0",
+     "summary": "The telemetry query that a telemetry query rule runs to discover entities: the signal type, the columns to return or aggregate, and the filter conditions."
+    },
+    {
      "name": "Hosts",
      "wire": "hosts",
      "kind": "list:object:Host",
@@ -15890,6 +16101,37 @@
      "wire": "privatekey",
      "kind": "string",
      "summary": "Name of the private key file used by SSH agent rules with public key authentication."
+    },
+    {
+     "name": "TimeShift",
+     "wire": "time_shift",
+     "kind": "string",
+     "since": "8.0",
+     "maxLength": 255,
+     "summary": "How far a telemetry query rule shifts its processing window back from the current time, as a time unit from 0 to 1 day. The default is 15s."
+    },
+    {
+     "name": "LookbackLimit",
+     "wire": "lookback_limit",
+     "kind": "string",
+     "since": "8.0",
+     "maxLength": 255,
+     "summary": "How far back a telemetry query rule looks for data when earlier checks are missing or too old, as a time unit from 1 second to 3 days; it must not be smaller than the granularity. The default is 10m."
+    },
+    {
+     "name": "Granularity",
+     "wire": "granularity",
+     "kind": "string",
+     "since": "8.0",
+     "maxLength": 255,
+     "summary": "The fixed length of each aggregation bucket in the processing window of a telemetry query rule, as a time unit from 1 second to 1 day. The default is 15s."
+    },
+    {
+     "name": "Query",
+     "wire": "query",
+     "kind": "object:DiscoveryRuleQueryRequest",
+     "since": "8.0",
+     "summary": "The telemetry query that a telemetry query rule runs to discover entities: the signal type, the columns to return or aggregate, and the filter conditions."
     }
    ]
   },
@@ -17023,6 +17265,34 @@
      "summary": "Whether an HTTP agent rule stores the response as received (the default) or converts it to JSON."
     },
     {
+     "name": "TimeShift",
+     "wire": "time_shift",
+     "kind": "string",
+     "since": "8.0",
+     "summary": "How far a telemetry query rule prototype shifts its processing window back from the current time, as a time unit from 0 to 1 day."
+    },
+    {
+     "name": "LookbackLimit",
+     "wire": "lookback_limit",
+     "kind": "string",
+     "since": "8.0",
+     "summary": "How far back a telemetry query rule prototype looks for data when earlier checks are missing or too old, as a time unit from 1 second to 3 days; it must not be smaller than the granularity."
+    },
+    {
+     "name": "Granularity",
+     "wire": "granularity",
+     "kind": "string",
+     "since": "8.0",
+     "summary": "The fixed length of each aggregation bucket in the processing window of a telemetry query rule prototype, as a time unit from 1 second to 1 day."
+    },
+    {
+     "name": "Query",
+     "wire": "query",
+     "kind": "object:DiscoveryRulePrototypeQuery",
+     "since": "8.0",
+     "summary": "The telemetry query that a telemetry query rule prototype runs to discover entities: the signal type, the columns to return or aggregate, and the filter conditions."
+    },
+    {
      "name": "DiscoveryRule",
      "wire": "discoveryRule",
      "kind": "object:DiscoveryRule",
@@ -17490,6 +17760,37 @@
      "kind": "string",
      "since": "7.4",
      "summary": "Private key file name; SSH agent rules that authenticate with a public key must set it."
+    },
+    {
+     "name": "TimeShift",
+     "wire": "time_shift",
+     "kind": "string",
+     "since": "8.0",
+     "maxLength": 255,
+     "summary": "How far a telemetry query rule prototype shifts its processing window back from the current time, as a time unit from 0 to 1 day. The default is 15s. Supports user macros and LLD macros."
+    },
+    {
+     "name": "LookbackLimit",
+     "wire": "lookback_limit",
+     "kind": "string",
+     "since": "8.0",
+     "maxLength": 255,
+     "summary": "How far back a telemetry query rule prototype looks for data when earlier checks are missing or too old, as a time unit from 1 second to 3 days; it must not be smaller than the granularity. The default is 10m. Supports user macros and LLD macros."
+    },
+    {
+     "name": "Granularity",
+     "wire": "granularity",
+     "kind": "string",
+     "since": "8.0",
+     "maxLength": 255,
+     "summary": "The fixed length of each aggregation bucket in the processing window of a telemetry query rule prototype, as a time unit from 1 second to 1 day. The default is 15s. Supports user macros and LLD macros."
+    },
+    {
+     "name": "Query",
+     "wire": "query",
+     "kind": "object:DiscoveryRulePrototypeQueryRequest",
+     "since": "8.0",
+     "summary": "The telemetry query that a telemetry query rule prototype runs to discover entities: the signal type, the columns to return or aggregate, and the filter conditions."
     }
    ]
   },
@@ -18382,6 +18683,207 @@
    ]
   },
   {
+   "name": "DiscoveryRulePrototypeQuery",
+   "role": "nested-read",
+   "summary": "<c>query</c> of a <see cref=\"ZabbixDiscoveryRulePrototype\"/>.",
+   "fields": [
+    {
+     "name": "SignalType",
+     "wire": "signal_type",
+     "kind": "enum:TelemetrySignalType",
+     "since": "8.0",
+     "summary": "Kind of telemetry data the query reads: traces, metrics, or logs."
+    },
+    {
+     "name": "MetricPointType",
+     "wire": "metric_point_type",
+     "kind": "enum:TelemetryMetricPointType",
+     "since": "8.0",
+     "summary": "Kind of metric data point the query reads: sum, gauge, histogram, or exponential histogram; applies only when the query reads metrics."
+    },
+    {
+     "name": "Columns",
+     "wire": "columns",
+     "kind": "list:object:DiscoveryRulePrototypeQueryColumn",
+     "since": "8.0",
+     "summary": "Columns of telemetry data that the query returns for each discovered row."
+    },
+    {
+     "name": "AggregatedColumns",
+     "wire": "aggregated_columns",
+     "kind": "list:object:DiscoveryRulePrototypeQueryAggregatedColumn",
+     "since": "8.0",
+     "summary": "Aggregated columns that the query computes for each discovered row; at least one is required."
+    },
+    {
+     "name": "Filter",
+     "wire": "filter",
+     "kind": "object:DiscoveryRulePrototypeQueryFilter",
+     "since": "8.0",
+     "summary": "Filter that selects which telemetry records the query reads."
+    }
+   ]
+  },
+  {
+   "name": "DiscoveryRulePrototypeQueryAggregatedColumn",
+   "role": "nested-read",
+   "summary": "<c>aggregated_columns</c> of a <see cref=\"ZabbixDiscoveryRulePrototypeQuery\"/>.",
+   "fields": [
+    {
+     "name": "Function",
+     "wire": "function",
+     "kind": "enum:Aggregate",
+     "since": "8.0",
+     "summary": "Aggregate function applied to the column: minimum, maximum, average, count, sum or percentile."
+    },
+    {
+     "name": "Column",
+     "wire": "column",
+     "kind": "string",
+     "since": "8.0",
+     "summary": "Telemetry column that the function aggregates; empty for count, which takes no column."
+    },
+    {
+     "name": "Parameters",
+     "wire": "parameters",
+     "kind": "list:double",
+     "since": "8.0",
+     "summary": "Function arguments; percentile takes one value from 0 to 100, the other functions take none."
+    },
+    {
+     "name": "Alias",
+     "wire": "alias",
+     "kind": "string",
+     "since": "8.0",
+     "maxLength": 255,
+     "summary": "Name under which the aggregated result appears in a discovered row; unique within the query."
+    }
+   ]
+  },
+  {
+   "name": "DiscoveryRulePrototypeQueryAggregatedColumnRequest",
+   "role": "nested-request",
+   "summary": "<c>aggregated_columns</c> of a <see cref=\"ZabbixDiscoveryRulePrototypeQueryRequest\"/>.",
+   "fields": [
+    {
+     "name": "Function",
+     "wire": "function",
+     "kind": "enum:Aggregate",
+     "required": true,
+     "since": "8.0",
+     "summary": "Aggregate function to apply: minimum, maximum, average, count, sum, or percentile."
+    },
+    {
+     "name": "Column",
+     "wire": "column",
+     "kind": "string",
+     "since": "8.0",
+     "summary": "Column the function aggregates; empty for count, which counts rows."
+    },
+    {
+     "name": "Parameters",
+     "wire": "parameters",
+     "kind": "list:double",
+     "since": "8.0",
+     "summary": "Function arguments; for percentile, one percentile from 0 to 100, and empty for the other functions."
+    },
+    {
+     "name": "Alias",
+     "wire": "alias",
+     "kind": "string",
+     "required": true,
+     "since": "8.0",
+     "maxLength": 255,
+     "summary": "Name of the result column in a discovered row, unique within the query."
+    }
+   ]
+  },
+  {
+   "name": "DiscoveryRulePrototypeQueryColumn",
+   "role": "nested-read",
+   "summary": "<c>columns</c> of a <see cref=\"ZabbixDiscoveryRulePrototypeQuery\"/>.",
+   "fields": [
+    {
+     "name": "Column",
+     "wire": "column",
+     "kind": "string",
+     "since": "8.0",
+     "summary": "Name of the telemetry column that the query returns, such as ServiceName; the allowed names depend on the signal type and metric point type."
+    },
+    {
+     "name": "AttributeKey",
+     "wire": "attribute_key",
+     "kind": "string",
+     "since": "8.0",
+     "summary": "Attribute key inside an attribute map column such as ResourceAttributes; required for those columns and empty for the others."
+    }
+   ]
+  },
+  {
+   "name": "DiscoveryRulePrototypeQueryColumnRequest",
+   "role": "nested-request",
+   "summary": "<c>columns</c> of a <see cref=\"ZabbixDiscoveryRulePrototypeQueryRequest\"/>.",
+   "fields": [
+    {
+     "name": "Column",
+     "wire": "column",
+     "kind": "string",
+     "required": true,
+     "since": "8.0",
+     "summary": "The name of the telemetry column to return; the available columns depend on the signal type and metric point type."
+    },
+    {
+     "name": "AttributeKey",
+     "wire": "attribute_key",
+     "kind": "string",
+     "since": "8.0",
+     "summary": "The key read from an attribute map column such as SpanAttributes; required for those columns and empty for the others."
+    }
+   ]
+  },
+  {
+   "name": "DiscoveryRulePrototypeQueryCondition",
+   "role": "nested-read",
+   "summary": "<c>conditions</c> of a <see cref=\"ZabbixDiscoveryRulePrototypeQueryFilter\"/>.",
+   "fields": [
+    {
+     "name": "FormulaId",
+     "wire": "formulaid",
+     "kind": "string",
+     "since": "8.0",
+     "summary": "Letter that identifies the condition in a custom filter expression."
+    },
+    {
+     "name": "Column",
+     "wire": "column",
+     "kind": "string",
+     "since": "8.0",
+     "summary": "Telemetry column that the condition tests; the allowed names depend on the signal type and metric point type."
+    },
+    {
+     "name": "AttributeKey",
+     "wire": "attribute_key",
+     "kind": "string",
+     "since": "8.0",
+     "summary": "Attribute key inside an attribute map column that the condition tests; empty for the other columns."
+    },
+    {
+     "name": "Operator",
+     "wire": "operator",
+     "kind": "enum:ConditionOperator",
+     "since": "8.0",
+     "summary": "How the column is tested: equals, does not equal, contains or does not contain for plain columns; equals, does not equal or exists for attribute map columns."
+    },
+    {
+     "name": "Value",
+     "wire": "value",
+     "kind": "string",
+     "since": "8.0",
+     "summary": "Value the column is compared with; empty for exists."
+    }
+   ]
+  },
+  {
    "name": "DiscoveryRulePrototypeQueryField",
    "role": "nested-read",
    "summary": "<c>query_fields</c> of a <see cref=\"ZabbixDiscoveryRulePrototype\"/>.",
@@ -18422,6 +18924,154 @@
      "required": true,
      "since": "7.4",
      "summary": "Value of the query field sent with the HTTP request."
+    }
+   ]
+  },
+  {
+   "name": "DiscoveryRulePrototypeQueryFilter",
+   "role": "nested-read",
+   "summary": "<c>filter</c> of a <see cref=\"ZabbixDiscoveryRulePrototypeQuery\"/>.",
+   "fields": [
+    {
+     "name": "Evaltype",
+     "wire": "evaltype",
+     "kind": "enum:ConditionEvalType",
+     "since": "8.0",
+     "summary": "How the conditions are combined: and/or, and, or, or a custom expression."
+    },
+    {
+     "name": "Formula",
+     "wire": "formula",
+     "kind": "string",
+     "since": "8.0",
+     "summary": "The custom expression that combines the conditions by their labels; set when the evaluation uses a custom expression."
+    },
+    {
+     "name": "Conditions",
+     "wire": "conditions",
+     "kind": "list:object:DiscoveryRulePrototypeQueryCondition",
+     "since": "8.0",
+     "summary": "The conditions that a telemetry record must meet."
+    }
+   ]
+  },
+  {
+   "name": "DiscoveryRulePrototypeQueryFilterConditionRequest",
+   "role": "nested-request",
+   "summary": "<c>conditions</c> of a <see cref=\"ZabbixDiscoveryRulePrototypeQueryFilterRequest\"/>.",
+   "fields": [
+    {
+     "name": "FormulaId",
+     "wire": "formulaid",
+     "kind": "string",
+     "since": "8.0",
+     "summary": "Letter that refers to this condition from a custom filter expression; required only when the filter uses a custom expression."
+    },
+    {
+     "name": "Column",
+     "wire": "column",
+     "kind": "string",
+     "required": true,
+     "since": "8.0",
+     "summary": "Name of the telemetry column to test, such as ServiceName or SpanAttributes; the allowed columns depend on the signal type."
+    },
+    {
+     "name": "AttributeKey",
+     "wire": "attribute_key",
+     "kind": "string",
+     "since": "8.0",
+     "summary": "Attribute key to read from a map column such as SpanAttributes; required for such columns and empty for the others."
+    },
+    {
+     "name": "Operator",
+     "wire": "operator",
+     "kind": "enum:ConditionOperator",
+     "required": true,
+     "since": "8.0",
+     "summary": "How the column value is compared; map columns take equals, does not equal and exists, the other columns equals, does not equal, contains and does not contain."
+    },
+    {
+     "name": "Value",
+     "wire": "value",
+     "kind": "string",
+     "since": "8.0",
+     "summary": "Value to compare with; must not be empty for contains and does not contain, and is empty for exists."
+    }
+   ]
+  },
+  {
+   "name": "DiscoveryRulePrototypeQueryFilterRequest",
+   "role": "nested-request",
+   "summary": "<c>filter</c> of a <see cref=\"ZabbixDiscoveryRulePrototypeQueryRequest\"/>.",
+   "fields": [
+    {
+     "name": "Evaltype",
+     "wire": "evaltype",
+     "kind": "enum:ConditionEvalType",
+     "required": true,
+     "since": "8.0",
+     "summary": "How the filter conditions combine: and/or, all must match, any must match, or a custom expression given in the formula."
+    },
+    {
+     "name": "Formula",
+     "wire": "formula",
+     "kind": "string",
+     "since": "8.0",
+     "summary": "Custom expression that combines the conditions by their formula IDs; required when the evaluation type is a custom expression."
+    },
+    {
+     "name": "Conditions",
+     "wire": "conditions",
+     "kind": "list:object:DiscoveryRulePrototypeQueryFilterConditionRequest",
+     "required": true,
+     "since": "8.0",
+     "summary": "Conditions that telemetry records must meet; at least one is required when the filter uses a custom expression."
+    }
+   ]
+  },
+  {
+   "name": "DiscoveryRulePrototypeQueryRequest",
+   "role": "nested-request",
+   "summary": "<c>query</c> of a <see cref=\"ZabbixDiscoveryRulePrototypeCreateRequest\"/>.",
+   "fields": [
+    {
+     "name": "SignalType",
+     "wire": "signal_type",
+     "kind": "enum:TelemetrySignalType",
+     "required": true,
+     "since": "8.0",
+     "summary": "The kind of telemetry signal that the query reads: traces, metrics or logs."
+    },
+    {
+     "name": "MetricPointType",
+     "wire": "metric_point_type",
+     "kind": "enum:TelemetryMetricPointType",
+     "since": "8.0",
+     "summary": "The kind of metric data point that the query reads: sum, gauge, histogram or exponential histogram; required for metric queries."
+    },
+    {
+     "name": "Columns",
+     "wire": "columns",
+     "kind": "list:object:DiscoveryRulePrototypeQueryColumnRequest",
+     "required": true,
+     "since": "8.0",
+     "summary": "The columns that the query returns for each discovered row."
+    },
+    {
+     "name": "AggregatedColumns",
+     "wire": "aggregated_columns",
+     "kind": "list:object:DiscoveryRulePrototypeQueryAggregatedColumnRequest",
+     "required": true,
+     "since": "8.0",
+     "summary": "The aggregated columns that the query computes for each discovered row; at least one is required."
+    },
+    {
+     "name": "Filter",
+     "wire": "filter",
+     "kind": "object:DiscoveryRulePrototypeQueryFilterRequest",
+     "required": true,
+     "since": "8.0",
+     "summary": "The filter that selects the telemetry records that the query reads."
     }
    ]
   },
@@ -18789,6 +19439,238 @@
      "kind": "string",
      "since": "7.4",
      "summary": "Private key file name; SSH agent rules that authenticate with a public key must set it."
+    },
+    {
+     "name": "TimeShift",
+     "wire": "time_shift",
+     "kind": "string",
+     "since": "8.0",
+     "maxLength": 255,
+     "summary": "How far a telemetry query rule prototype shifts its processing window back from the current time, as a time unit from 0 to 1 day. Supports user macros and LLD macros."
+    },
+    {
+     "name": "LookbackLimit",
+     "wire": "lookback_limit",
+     "kind": "string",
+     "since": "8.0",
+     "maxLength": 255,
+     "summary": "How far back a telemetry query rule prototype looks for data when earlier checks are missing or too old, as a time unit from 1 second to 3 days; it must not be smaller than the granularity. Supports user macros and LLD macros."
+    },
+    {
+     "name": "Granularity",
+     "wire": "granularity",
+     "kind": "string",
+     "since": "8.0",
+     "maxLength": 255,
+     "summary": "The fixed length of each aggregation bucket in the processing window of a telemetry query rule prototype, as a time unit from 1 second to 1 day. Supports user macros and LLD macros."
+    },
+    {
+     "name": "Query",
+     "wire": "query",
+     "kind": "object:DiscoveryRulePrototypeQueryRequest",
+     "since": "8.0",
+     "summary": "The telemetry query that a telemetry query rule prototype runs to discover entities: the signal type, the columns to return or aggregate, and the filter conditions."
+    }
+   ]
+  },
+  {
+   "name": "DiscoveryRuleQuery",
+   "role": "nested-read",
+   "summary": "<c>query</c> of a <see cref=\"ZabbixDiscoveryRule\"/>.",
+   "fields": [
+    {
+     "name": "SignalType",
+     "wire": "signal_type",
+     "kind": "enum:TelemetrySignalType",
+     "since": "8.0",
+     "summary": "Kind of telemetry data the query reads: traces, metrics, or logs."
+    },
+    {
+     "name": "MetricPointType",
+     "wire": "metric_point_type",
+     "kind": "enum:TelemetryMetricPointType",
+     "since": "8.0",
+     "summary": "Kind of metric data point the query reads: sum, gauge, histogram, or exponential histogram; applies only when the query reads metrics."
+    },
+    {
+     "name": "Columns",
+     "wire": "columns",
+     "kind": "list:object:DiscoveryRuleQueryColumn",
+     "since": "8.0",
+     "summary": "Columns of telemetry data that the query returns for each discovered row."
+    },
+    {
+     "name": "AggregatedColumns",
+     "wire": "aggregated_columns",
+     "kind": "list:object:DiscoveryRuleQueryAggregatedColumn",
+     "since": "8.0",
+     "summary": "Aggregated columns that the query computes for each discovered row; at least one is required."
+    },
+    {
+     "name": "Filter",
+     "wire": "filter",
+     "kind": "object:DiscoveryRuleQueryFilter",
+     "since": "8.0",
+     "summary": "Filter that selects which telemetry records the query reads."
+    }
+   ]
+  },
+  {
+   "name": "DiscoveryRuleQueryAggregatedColumn",
+   "role": "nested-read",
+   "summary": "<c>aggregated_columns</c> of a <see cref=\"ZabbixDiscoveryRuleQuery\"/>.",
+   "fields": [
+    {
+     "name": "Function",
+     "wire": "function",
+     "kind": "enum:Aggregate",
+     "since": "8.0",
+     "summary": "Aggregate function applied to the column: minimum, maximum, average, count, sum or percentile."
+    },
+    {
+     "name": "Column",
+     "wire": "column",
+     "kind": "string",
+     "since": "8.0",
+     "summary": "Telemetry column that the function aggregates; empty for count, which takes no column."
+    },
+    {
+     "name": "Parameters",
+     "wire": "parameters",
+     "kind": "list:double",
+     "since": "8.0",
+     "summary": "Function arguments; percentile takes one value from 0 to 100, the other functions take none."
+    },
+    {
+     "name": "Alias",
+     "wire": "alias",
+     "kind": "string",
+     "since": "8.0",
+     "maxLength": 255,
+     "summary": "Name under which the aggregated result appears in a discovered row; unique within the query."
+    }
+   ]
+  },
+  {
+   "name": "DiscoveryRuleQueryAggregatedColumnRequest",
+   "role": "nested-request",
+   "summary": "<c>aggregated_columns</c> of a <see cref=\"ZabbixDiscoveryRuleQueryRequest\"/>.",
+   "fields": [
+    {
+     "name": "Function",
+     "wire": "function",
+     "kind": "enum:Aggregate",
+     "required": true,
+     "since": "8.0",
+     "summary": "Aggregate function to apply: minimum, maximum, average, count, sum, or percentile."
+    },
+    {
+     "name": "Column",
+     "wire": "column",
+     "kind": "string",
+     "since": "8.0",
+     "summary": "Column the function aggregates; empty for count, which counts rows."
+    },
+    {
+     "name": "Parameters",
+     "wire": "parameters",
+     "kind": "list:double",
+     "since": "8.0",
+     "summary": "Function arguments; for percentile, one percentile from 0 to 100, and empty for the other functions."
+    },
+    {
+     "name": "Alias",
+     "wire": "alias",
+     "kind": "string",
+     "required": true,
+     "since": "8.0",
+     "maxLength": 255,
+     "summary": "Name of the result column in a discovered row, unique within the query."
+    }
+   ]
+  },
+  {
+   "name": "DiscoveryRuleQueryColumn",
+   "role": "nested-read",
+   "summary": "<c>columns</c> of a <see cref=\"ZabbixDiscoveryRuleQuery\"/>.",
+   "fields": [
+    {
+     "name": "Column",
+     "wire": "column",
+     "kind": "string",
+     "since": "8.0",
+     "summary": "Name of the telemetry column that the query returns, such as ServiceName; the allowed names depend on the signal type and metric point type."
+    },
+    {
+     "name": "AttributeKey",
+     "wire": "attribute_key",
+     "kind": "string",
+     "since": "8.0",
+     "summary": "Attribute key inside an attribute map column such as ResourceAttributes; required for those columns and empty for the others."
+    }
+   ]
+  },
+  {
+   "name": "DiscoveryRuleQueryColumnRequest",
+   "role": "nested-request",
+   "summary": "<c>columns</c> of a <see cref=\"ZabbixDiscoveryRuleQueryRequest\"/>.",
+   "fields": [
+    {
+     "name": "Column",
+     "wire": "column",
+     "kind": "string",
+     "required": true,
+     "since": "8.0",
+     "summary": "The name of the telemetry column to return; the available columns depend on the signal type and metric point type."
+    },
+    {
+     "name": "AttributeKey",
+     "wire": "attribute_key",
+     "kind": "string",
+     "since": "8.0",
+     "summary": "The key read from an attribute map column such as SpanAttributes; required for those columns and empty for the others."
+    }
+   ]
+  },
+  {
+   "name": "DiscoveryRuleQueryCondition",
+   "role": "nested-read",
+   "summary": "<c>conditions</c> of a <see cref=\"ZabbixDiscoveryRuleQueryFilter\"/>.",
+   "fields": [
+    {
+     "name": "FormulaId",
+     "wire": "formulaid",
+     "kind": "string",
+     "since": "8.0",
+     "summary": "Letter that identifies the condition in a custom filter expression."
+    },
+    {
+     "name": "Column",
+     "wire": "column",
+     "kind": "string",
+     "since": "8.0",
+     "summary": "Telemetry column that the condition tests; the allowed names depend on the signal type and metric point type."
+    },
+    {
+     "name": "AttributeKey",
+     "wire": "attribute_key",
+     "kind": "string",
+     "since": "8.0",
+     "summary": "Attribute key inside an attribute map column that the condition tests; empty for the other columns."
+    },
+    {
+     "name": "Operator",
+     "wire": "operator",
+     "kind": "enum:ConditionOperator",
+     "since": "8.0",
+     "summary": "How the column is tested: equals, does not equal, contains or does not contain for plain columns; equals, does not equal or exists for attribute map columns."
+    },
+    {
+     "name": "Value",
+     "wire": "value",
+     "kind": "string",
+     "since": "8.0",
+     "summary": "Value the column is compared with; empty for exists."
     }
    ]
   },
@@ -18829,6 +19711,154 @@
      "kind": "string",
      "required": true,
      "summary": "Value of the query field sent with the HTTP request."
+    }
+   ]
+  },
+  {
+   "name": "DiscoveryRuleQueryFilter",
+   "role": "nested-read",
+   "summary": "<c>filter</c> of a <see cref=\"ZabbixDiscoveryRuleQuery\"/>.",
+   "fields": [
+    {
+     "name": "Evaltype",
+     "wire": "evaltype",
+     "kind": "enum:ConditionEvalType",
+     "since": "8.0",
+     "summary": "How the conditions are combined: and/or, and, or, or a custom expression."
+    },
+    {
+     "name": "Formula",
+     "wire": "formula",
+     "kind": "string",
+     "since": "8.0",
+     "summary": "The custom expression that combines the conditions by their labels; set when the evaluation uses a custom expression."
+    },
+    {
+     "name": "Conditions",
+     "wire": "conditions",
+     "kind": "list:object:DiscoveryRuleQueryCondition",
+     "since": "8.0",
+     "summary": "The conditions that a telemetry record must meet."
+    }
+   ]
+  },
+  {
+   "name": "DiscoveryRuleQueryFilterConditionRequest",
+   "role": "nested-request",
+   "summary": "<c>conditions</c> of a <see cref=\"ZabbixDiscoveryRuleQueryFilterRequest\"/>.",
+   "fields": [
+    {
+     "name": "FormulaId",
+     "wire": "formulaid",
+     "kind": "string",
+     "since": "8.0",
+     "summary": "Letter that refers to this condition from a custom filter expression; required only when the filter uses a custom expression."
+    },
+    {
+     "name": "Column",
+     "wire": "column",
+     "kind": "string",
+     "required": true,
+     "since": "8.0",
+     "summary": "Name of the telemetry column to test, such as ServiceName or SpanAttributes; the allowed columns depend on the signal type."
+    },
+    {
+     "name": "AttributeKey",
+     "wire": "attribute_key",
+     "kind": "string",
+     "since": "8.0",
+     "summary": "Attribute key to read from a map column such as SpanAttributes; required for such columns and empty for the others."
+    },
+    {
+     "name": "Operator",
+     "wire": "operator",
+     "kind": "enum:ConditionOperator",
+     "required": true,
+     "since": "8.0",
+     "summary": "How the column value is compared; map columns take equals, does not equal and exists, the other columns equals, does not equal, contains and does not contain."
+    },
+    {
+     "name": "Value",
+     "wire": "value",
+     "kind": "string",
+     "since": "8.0",
+     "summary": "Value to compare with; must not be empty for contains and does not contain, and is empty for exists."
+    }
+   ]
+  },
+  {
+   "name": "DiscoveryRuleQueryFilterRequest",
+   "role": "nested-request",
+   "summary": "<c>filter</c> of a <see cref=\"ZabbixDiscoveryRuleQueryRequest\"/>.",
+   "fields": [
+    {
+     "name": "Evaltype",
+     "wire": "evaltype",
+     "kind": "enum:ConditionEvalType",
+     "required": true,
+     "since": "8.0",
+     "summary": "How the filter conditions combine: and/or, all must match, any must match, or a custom expression given in the formula."
+    },
+    {
+     "name": "Formula",
+     "wire": "formula",
+     "kind": "string",
+     "since": "8.0",
+     "summary": "Custom expression that combines the conditions by their formula IDs; required when the evaluation type is a custom expression."
+    },
+    {
+     "name": "Conditions",
+     "wire": "conditions",
+     "kind": "list:object:DiscoveryRuleQueryFilterConditionRequest",
+     "required": true,
+     "since": "8.0",
+     "summary": "Conditions that telemetry records must meet; at least one is required when the filter uses a custom expression."
+    }
+   ]
+  },
+  {
+   "name": "DiscoveryRuleQueryRequest",
+   "role": "nested-request",
+   "summary": "<c>query</c> of a <see cref=\"ZabbixDiscoveryRuleCreateRequest\"/>.",
+   "fields": [
+    {
+     "name": "SignalType",
+     "wire": "signal_type",
+     "kind": "enum:TelemetrySignalType",
+     "required": true,
+     "since": "8.0",
+     "summary": "The kind of telemetry signal that the query reads: traces, metrics or logs."
+    },
+    {
+     "name": "MetricPointType",
+     "wire": "metric_point_type",
+     "kind": "enum:TelemetryMetricPointType",
+     "since": "8.0",
+     "summary": "The kind of metric data point that the query reads: sum, gauge, histogram or exponential histogram; required for metric queries."
+    },
+    {
+     "name": "Columns",
+     "wire": "columns",
+     "kind": "list:object:DiscoveryRuleQueryColumnRequest",
+     "required": true,
+     "since": "8.0",
+     "summary": "The columns that the query returns for each discovered row."
+    },
+    {
+     "name": "AggregatedColumns",
+     "wire": "aggregated_columns",
+     "kind": "list:object:DiscoveryRuleQueryAggregatedColumnRequest",
+     "required": true,
+     "since": "8.0",
+     "summary": "The aggregated columns that the query computes for each discovered row; at least one is required."
+    },
+    {
+     "name": "Filter",
+     "wire": "filter",
+     "kind": "object:DiscoveryRuleQueryFilterRequest",
+     "required": true,
+     "since": "8.0",
+     "summary": "The filter that selects the telemetry records that the query reads."
     }
    ]
   },
@@ -19142,6 +20172,37 @@
      "wire": "privatekey",
      "kind": "string",
      "summary": "Name of the private key file used by SSH agent rules with public key authentication."
+    },
+    {
+     "name": "TimeShift",
+     "wire": "time_shift",
+     "kind": "string",
+     "since": "8.0",
+     "maxLength": 255,
+     "summary": "How far a telemetry query rule shifts its processing window back from the current time, as a time unit from 0 to 1 day."
+    },
+    {
+     "name": "LookbackLimit",
+     "wire": "lookback_limit",
+     "kind": "string",
+     "since": "8.0",
+     "maxLength": 255,
+     "summary": "How far back a telemetry query rule looks for data when earlier checks are missing or too old, as a time unit from 1 second to 3 days; it must not be smaller than the granularity."
+    },
+    {
+     "name": "Granularity",
+     "wire": "granularity",
+     "kind": "string",
+     "since": "8.0",
+     "maxLength": 255,
+     "summary": "The fixed length of each aggregation bucket in the processing window of a telemetry query rule, as a time unit from 1 second to 1 day."
+    },
+    {
+     "name": "Query",
+     "wire": "query",
+     "kind": "object:DiscoveryRuleQueryRequest",
+     "since": "8.0",
+     "summary": "The telemetry query that a telemetry query rule runs to discover entities: the signal type, the columns to return or aggregate, and the filter conditions."
     }
    ]
   },
@@ -23958,6 +25019,7 @@
      "wire": "hostid",
      "kind": "id",
      "required": true,
+     "removed": "8.0",
      "summary": "The owning host of the interface, by ID."
     },
     {
@@ -23965,6 +25027,7 @@
      "wire": "type",
      "kind": "enum:InterfaceType",
      "required": true,
+     "removed": "8.0",
      "summary": "The kind of interface: Zabbix agent, SNMP, IPMI or JMX."
     },
     {
@@ -23972,6 +25035,7 @@
      "wire": "ip",
      "kind": "string",
      "required": true,
+     "removed": "8.0",
      "summary": "The IP address the interface connects to; it may be empty when the interface connects by DNS name."
     },
     {
@@ -23979,6 +25043,7 @@
      "wire": "dns",
      "kind": "string",
      "required": true,
+     "removed": "8.0",
      "summary": "The DNS name the interface connects to; it may be empty when the interface connects by IP address."
     },
     {
@@ -23986,6 +25051,7 @@
      "wire": "port",
      "kind": "string",
      "required": true,
+     "removed": "8.0",
      "summary": "The port the interface connects to; it may contain a user macro."
     },
     {
@@ -23993,6 +25059,7 @@
      "wire": "useip",
      "kind": "enum:HostInterfaceUseIp",
      "required": true,
+     "removed": "8.0",
      "summary": "Whether the server connects through the IP address or the DNS name."
     },
     {
@@ -24000,18 +25067,21 @@
      "wire": "main",
      "kind": "enum:InterfacePriority",
      "required": true,
+     "removed": "8.0",
      "summary": "Whether the interface is the host's default interface of its type; a host has one default per type."
     },
     {
      "name": "Details",
      "wire": "details",
      "kind": "object:HostInterfaceDetailRequest",
+     "removed": "8.0",
      "summary": "The SNMP settings of the interface, such as the SNMP version, community and SNMPv3 security parameters; required for SNMP interfaces."
     },
     {
      "name": "InterfaceId",
      "wire": "interfaceid",
      "kind": "id",
+     "removed": "8.0",
      "summary": "ID of an existing interface: the one to update or remove."
     }
    ]
@@ -24336,6 +25406,7 @@
      "name": "HostId",
      "wire": "hostid",
      "kind": "id",
+     "removed": "8.0",
      "summary": "The owning host of the interface, by ID."
     }
    ]
@@ -24349,54 +25420,63 @@
      "name": "HostId",
      "wire": "hostid",
      "kind": "id",
+     "removed": "8.0",
      "summary": "The owning host of the interface, by ID."
     },
     {
      "name": "Type",
      "wire": "type",
      "kind": "enum:InterfaceType",
+     "removed": "8.0",
      "summary": "Type of the interface: agent, SNMP, IPMI, or JMX."
     },
     {
      "name": "Ip",
      "wire": "ip",
      "kind": "string",
+     "removed": "8.0",
      "summary": "IP address of the interface; may be empty when the interface connects by DNS name."
     },
     {
      "name": "Dns",
      "wire": "dns",
      "kind": "string",
+     "removed": "8.0",
      "summary": "DNS name of the interface; may be empty when the interface connects by IP address."
     },
     {
      "name": "Port",
      "wire": "port",
      "kind": "string",
+     "removed": "8.0",
      "summary": "Interface port; may contain user macros."
     },
     {
      "name": "UseIp",
      "wire": "useip",
      "kind": "enum:HostInterfaceUseIp",
+     "removed": "8.0",
      "summary": "Whether the server connects through the IP address or the DNS name."
     },
     {
      "name": "Main",
      "wire": "main",
      "kind": "enum:InterfacePriority",
+     "removed": "8.0",
      "summary": "Whether the interface is the host's default interface of its type; a host has one default per type."
     },
     {
      "name": "Details",
      "wire": "details",
      "kind": "object:HostInterfaceDetailRequest",
+     "removed": "8.0",
      "summary": "Additional SNMP settings; required for SNMP interfaces."
     },
     {
      "name": "InterfaceId",
      "wire": "interfaceid",
      "kind": "id",
+     "removed": "8.0",
      "summary": "ID of an existing interface: the one to update or remove."
     }
    ]
@@ -24412,12 +25492,14 @@
      "name": "Hosts",
      "wire": "hosts",
      "kind": "list:object:HostInterfaceMassAddHostRequest",
+     "removed": "8.0",
      "summary": "The hosts to add the interfaces to, identified by host ID."
     },
     {
      "name": "Interfaces",
      "wire": "interfaces",
      "kind": "list:object:HostInterfaceMassAddInterfaceRequest",
+     "removed": "8.0",
      "summary": "The interfaces to create on every one of the given hosts."
     }
    ]
@@ -24431,54 +25513,63 @@
      "name": "HostId",
      "wire": "hostid",
      "kind": "id",
+     "removed": "8.0",
      "summary": "The owning host of the interface, by ID."
     },
     {
      "name": "Type",
      "wire": "type",
      "kind": "enum:InterfaceType",
+     "removed": "8.0",
      "summary": "Type of the interface to remove; interfaces are matched by IP address, DNS name and port."
     },
     {
      "name": "Ip",
      "wire": "ip",
      "kind": "string",
+     "removed": "8.0",
      "summary": "IP address of the interface to remove; used together with the DNS name and port to find the interface."
     },
     {
      "name": "Dns",
      "wire": "dns",
      "kind": "string",
+     "removed": "8.0",
      "summary": "DNS name of the interface to remove; used together with the IP address and port to find the interface."
     },
     {
      "name": "Port",
      "wire": "port",
      "kind": "string",
+     "removed": "8.0",
      "summary": "Port of the interface to remove; used together with the IP address and DNS name to find the interface."
     },
     {
      "name": "UseIp",
      "wire": "useip",
      "kind": "enum:HostInterfaceUseIp",
+     "removed": "8.0",
      "summary": "Whether the server connects through the IP address or the DNS name."
     },
     {
      "name": "Main",
      "wire": "main",
      "kind": "enum:InterfacePriority",
+     "removed": "8.0",
      "summary": "Whether the interface is the host's default interface of its type; a host has one default per type."
     },
     {
      "name": "Details",
      "wire": "details",
      "kind": "object:HostInterfaceDetailRequest",
+     "removed": "8.0",
      "summary": "SNMP details of the interface to remove; not used to match the interface."
     },
     {
      "name": "InterfaceId",
      "wire": "interfaceid",
      "kind": "id",
+     "removed": "8.0",
      "summary": "ID of an existing interface: the one to update or remove."
     }
    ]
@@ -24495,12 +25586,14 @@
      "wire": "hostids",
      "kind": "list:id",
      "required": true,
+     "removed": "8.0",
      "summary": "The IDs of the hosts to remove the interfaces from."
     },
     {
      "name": "Interfaces",
      "wire": "interfaces",
      "kind": "list:object:HostInterfaceMassRemoveInterfaceRequest",
+     "removed": "8.0",
      "summary": "The interfaces to remove, each matched on the hosts by its IP address, DNS name and port."
     }
    ]
@@ -24670,48 +25763,56 @@
      "name": "HostId",
      "wire": "hostid",
      "kind": "id",
+     "removed": "8.0",
      "summary": "The owning host of the interface, by ID."
     },
     {
      "name": "Type",
      "wire": "type",
      "kind": "enum:InterfaceType",
+     "removed": "8.0",
      "summary": "The kind of interface: Zabbix agent, SNMP, IPMI or JMX."
     },
     {
      "name": "Ip",
      "wire": "ip",
      "kind": "string",
+     "removed": "8.0",
      "summary": "The IP address the interface connects to; it may be empty when the interface connects by DNS name."
     },
     {
      "name": "Dns",
      "wire": "dns",
      "kind": "string",
+     "removed": "8.0",
      "summary": "The DNS name the interface connects to; it may be empty when the interface connects by IP address."
     },
     {
      "name": "Port",
      "wire": "port",
      "kind": "string",
+     "removed": "8.0",
      "summary": "The port the interface connects to; it may contain a user macro."
     },
     {
      "name": "UseIp",
      "wire": "useip",
      "kind": "enum:HostInterfaceUseIp",
+     "removed": "8.0",
      "summary": "Whether the server connects through the IP address or the DNS name."
     },
     {
      "name": "Main",
      "wire": "main",
      "kind": "enum:InterfacePriority",
+     "removed": "8.0",
      "summary": "Whether the interface is the host's default interface of its type; a host has one default per type."
     },
     {
      "name": "Details",
      "wire": "details",
      "kind": "object:HostInterfaceDetailRequest",
+     "removed": "8.0",
      "summary": "The SNMP settings of the interface, such as the SNMP version, community and SNMPv3 security parameters; required for SNMP interfaces."
     },
     {
@@ -24719,6 +25820,7 @@
      "wire": "interfaceid",
      "kind": "id",
      "required": true,
+     "removed": "8.0",
      "summary": "ID of an existing interface: the one to update or remove."
     }
    ]
@@ -48710,7 +49812,7 @@
      "name": "Opdata",
      "wire": "opdata",
      "kind": "string",
-     "maxLength": 255,
+     "maxLength": 2048,
      "summary": "Operational data shown with the trigger's problems; it may contain macros."
     },
     {
@@ -49569,7 +50671,7 @@
      "name": "Opdata",
      "wire": "opdata",
      "kind": "string",
-     "maxLength": 255,
+     "maxLength": 2048,
      "summary": "The operational data shown with problems, usually item values referenced through macros."
     },
     {
@@ -50030,7 +51132,7 @@
      "name": "Opdata",
      "wire": "opdata",
      "kind": "string",
-     "maxLength": 255,
+     "maxLength": 2048,
      "summary": "The operational data shown with problems, usually item values referenced through macros."
     },
     {
@@ -50205,7 +51307,7 @@
      "name": "Opdata",
      "wire": "opdata",
      "kind": "string",
-     "maxLength": 255,
+     "maxLength": 2048,
      "summary": "Operational data shown with the trigger's problems; it may contain macros."
     },
     {
@@ -52415,6 +53517,13 @@
      "summary": "The tag-based permissions of the group; each entry limits access in a host group to problems whose tags match the given tag name and value."
     },
     {
+     "name": "ApmFilters",
+     "wire": "apm_filters",
+     "kind": "list:object:UserGroupApmFilter",
+     "since": "8.0",
+     "summary": "The resource attributes that limit the application performance monitoring data members of the group see; returned when <c>selectApmFilters</c> is requested."
+    },
+    {
      "name": "Proxies",
      "wire": "proxies",
      "kind": "list:object:ProxyGroup",
@@ -52427,6 +53536,62 @@
      "kind": "list:object:ProxyGroup",
      "since": "8.0",
      "summary": "What <c>selectProxyGroups</c> adds."
+    }
+   ]
+  },
+  {
+   "name": "UserGroupApmFilter",
+   "role": "nested-read",
+   "summary": "<c>apm_filters</c> of a <see cref=\"ZabbixUserGroup\"/>.",
+   "fields": [
+    {
+     "name": "Key",
+     "wire": "key",
+     "kind": "string",
+     "summary": "The resource attribute key that the APM data must carry."
+    },
+    {
+     "name": "Value",
+     "wire": "value",
+     "kind": "string",
+     "summary": "The value that the resource attribute must have."
+    },
+    {
+     "name": "SignalType",
+     "wire": "signal_type",
+     "kind": "enum:SignalType",
+     "summary": "The kind of APM data the filter applies to: traces, metrics, logs, or all of them."
+    }
+   ]
+  },
+  {
+   "name": "UserGroupApmFilterRequest",
+   "role": "nested-request",
+   "summary": "<c>apm_filters</c> of a <see cref=\"ZabbixUserGroupCreateRequest\"/>.",
+   "fields": [
+    {
+     "name": "Key",
+     "wire": "key",
+     "kind": "string",
+     "required": true,
+     "since": "8.0",
+     "maxLength": 255,
+     "summary": "The resource attribute key that the APM data must carry; must not be empty."
+    },
+    {
+     "name": "Value",
+     "wire": "value",
+     "kind": "string",
+     "since": "8.0",
+     "maxLength": 255,
+     "summary": "The value that the resource attribute must have; empty by default."
+    },
+    {
+     "name": "SignalType",
+     "wire": "signal_type",
+     "kind": "enum:SignalType",
+     "since": "8.0",
+     "summary": "The kind of APM data the filter applies to: traces, metrics, logs, or all of them (the default)."
     }
    ]
   },
@@ -52524,6 +53689,13 @@
      "wire": "users",
      "kind": "list:object:UserGroupUserRequest",
      "summary": "The users to place in the group, identified by user ID."
+    },
+    {
+     "name": "ApmFilters",
+     "wire": "apm_filters",
+     "kind": "list:object:UserGroupApmFilterRequest",
+     "since": "8.0",
+     "summary": "The resource attribute filters that limit the application performance monitoring data members of the group see; a member who is not a Super admin sees only the traces, metrics and logs whose resource attributes match one of the filters of their groups."
     },
     {
      "name": "Proxies",
@@ -52734,6 +53906,13 @@
      "kind": "list:id",
      "since": "8.0",
      "summary": "Return only user groups whose proxy group access list contains the given proxy groups. Available only to super admins."
+    },
+    {
+     "name": "SelectApmFilters",
+     "wire": "selectApmFilters",
+     "kind": "output",
+     "since": "8.0",
+     "summary": "Return the APM resource attribute filters of each user group in the apm_filters property."
     },
     {
      "name": "SelectProxies",
@@ -53068,6 +54247,13 @@
      "wire": "users",
      "kind": "list:object:UserGroupUserRequest",
      "summary": "The users to place in the group, identified by user ID; the list replaces the current members."
+    },
+    {
+     "name": "ApmFilters",
+     "wire": "apm_filters",
+     "kind": "list:object:UserGroupApmFilterRequest",
+     "since": "8.0",
+     "summary": "The resource attribute filters that limit the application performance monitoring data members of the group see; replaces the existing filters."
     },
     {
      "name": "Proxies",
@@ -54553,7 +55739,7 @@
      "read": true,
      "idempotent": true,
      "requiresAuthentication": true,
-     "source": "ui/include/classes/api/services/CApmTrace.php:80",
+     "source": "ui/include/classes/api/services/CApmTrace.php:82",
      "shape": "get-list",
      "parameters": "object:ApmTraceGetParameters",
      "result": "list:object:ApmTrace",
@@ -54696,7 +55882,7 @@
      "read": false,
      "idempotent": false,
      "requiresAuthentication": true,
-     "source": "ui/include/classes/api/services/CCepRule.php:381",
+     "source": "ui/include/classes/api/services/CCepRule.php:446",
      "shape": "call",
      "parameters": "list:object:CepRuleCreateRequest",
      "batch": true,
@@ -54710,7 +55896,7 @@
      "read": false,
      "idempotent": false,
      "requiresAuthentication": true,
-     "source": "ui/include/classes/api/services/CCepRule.php:1365",
+     "source": "ui/include/classes/api/services/CCepRule.php:1643",
      "shape": "call",
      "parameters": "list:object:CepRuleUpdateRequest",
      "batch": true,
@@ -54724,7 +55910,7 @@
      "read": false,
      "idempotent": false,
      "requiresAuthentication": true,
-     "source": "ui/include/classes/api/services/CCepRule.php:1620",
+     "source": "ui/include/classes/api/services/CCepRule.php:1944",
      "shape": "ids",
      "parameters": "list:id",
      "result": "ids:cep_ruleids"
@@ -54737,7 +55923,7 @@
      "read": false,
      "idempotent": false,
      "requiresAuthentication": true,
-     "source": "ui/include/classes/api/services/CCepRule.php:1664",
+     "source": "ui/include/classes/api/services/CCepRule.php:1989",
      "shape": "call",
      "parameters": "object:CepRuleResetTimeWindowsRequest",
      "batch": false,
@@ -55161,7 +56347,7 @@
      "read": false,
      "idempotent": false,
      "requiresAuthentication": true,
-     "source": "ui/include/classes/api/services/CDiscoveryRule.php:358",
+     "source": "ui/include/classes/api/services/CDiscoveryRule.php:382",
      "shape": "call",
      "parameters": "list:object:DiscoveryRuleCreateRequest",
      "batch": true,
@@ -55174,7 +56360,7 @@
      "read": false,
      "idempotent": false,
      "requiresAuthentication": true,
-     "source": "ui/include/classes/api/services/CDiscoveryRule.php:487",
+     "source": "ui/include/classes/api/services/CDiscoveryRule.php:511",
      "shape": "call",
      "parameters": "list:object:DiscoveryRuleUpdateRequest",
      "batch": true,
@@ -55187,7 +56373,7 @@
      "read": false,
      "idempotent": false,
      "requiresAuthentication": true,
-     "source": "ui/include/classes/api/services/CDiscoveryRule.php:1268",
+     "source": "ui/include/classes/api/services/CDiscoveryRule.php:1293",
      "shape": "ids",
      "parameters": "list:id",
      "result": "ids:ruleids"
@@ -55252,7 +56438,7 @@
      "read": false,
      "idempotent": false,
      "requiresAuthentication": true,
-     "source": "ui/include/classes/api/services/CDiscoveryRulePrototype.php:326",
+     "source": "ui/include/classes/api/services/CDiscoveryRulePrototype.php:350",
      "shape": "call",
      "parameters": "list:object:DiscoveryRulePrototypeCreateRequest",
      "batch": true,
@@ -55266,7 +56452,7 @@
      "read": false,
      "idempotent": false,
      "requiresAuthentication": true,
-     "source": "ui/include/classes/api/services/CDiscoveryRulePrototype.php:486",
+     "source": "ui/include/classes/api/services/CDiscoveryRulePrototype.php:510",
      "shape": "call",
      "parameters": "list:object:DiscoveryRulePrototypeUpdateRequest",
      "batch": true,
@@ -55280,7 +56466,7 @@
      "read": false,
      "idempotent": false,
      "requiresAuthentication": true,
-     "source": "ui/include/classes/api/services/CDiscoveryRulePrototype.php:1189",
+     "source": "ui/include/classes/api/services/CDiscoveryRulePrototype.php:1214",
      "shape": "ids",
      "parameters": "list:id",
      "result": "ids:ruleids"
@@ -55634,7 +56820,7 @@
      "read": false,
      "idempotent": false,
      "requiresAuthentication": true,
-     "source": "ui/include/classes/api/services/CHistory.php:424",
+     "source": "ui/include/classes/api/services/CHistory.php:447",
      "shape": "ids",
      "parameters": "list:id",
      "result": "ids:itemids"
@@ -55646,7 +56832,7 @@
      "read": false,
      "idempotent": false,
      "requiresAuthentication": true,
-     "source": "ui/include/classes/api/services/CHistory.php:491",
+     "source": "ui/include/classes/api/services/CHistory.php:514",
      "shape": "call",
      "parameters": "list:object:HistoryPushRequest",
      "batch": true,
@@ -55942,7 +57128,7 @@
      "read": true,
      "idempotent": true,
      "requiresAuthentication": true,
-     "source": "ui/include/classes/api/services/CHostInterface.php:51",
+     "source": "ui/include/classes/api/services/CHostInterface.php:46",
      "shape": "get-list",
      "parameters": "object:HostInterfaceGetParameters",
      "result": "list:object:HostInterface",
@@ -55951,11 +57137,14 @@
     {
      "api": "hostinterface.create",
      "name": "CreateAsync",
+     "removed": "8.0",
+     "replacement": "use host.massadd with interfaces",
      "minUserType": 2,
      "read": false,
      "idempotent": false,
      "requiresAuthentication": true,
-     "source": "ui/include/classes/api/services/CHostInterface.php:467",
+     "emulation": "CreateEmulatedAsync",
+     "source": "ui/include/classes/api/services/CHostInterface.php:471",
      "shape": "call",
      "parameters": "list:object:HostInterfaceCreateRequest",
      "batch": true,
@@ -55964,11 +57153,14 @@
     {
      "api": "hostinterface.update",
      "name": "UpdateAsync",
+     "removed": "8.0",
+     "replacement": "use host.update with interfaces",
      "minUserType": 2,
      "read": false,
      "idempotent": false,
      "requiresAuthentication": true,
-     "source": "ui/include/classes/api/services/CHostInterface.php:547",
+     "emulation": "UpdateEmulatedAsync",
+     "source": "ui/include/classes/api/services/CHostInterface.php:551",
      "shape": "call",
      "parameters": "list:object:HostInterfaceUpdateRequest",
      "batch": true,
@@ -55977,11 +57169,14 @@
     {
      "api": "hostinterface.delete",
      "name": "DeleteAsync",
+     "removed": "8.0",
+     "replacement": "use host.update with the interfaces to keep",
      "minUserType": 2,
      "read": false,
      "idempotent": false,
      "requiresAuthentication": true,
-     "source": "ui/include/classes/api/services/CHostInterface.php:569",
+     "emulation": "DeleteEmulatedAsync",
+     "source": "ui/include/classes/api/services/CHostInterface.php:573",
      "shape": "ids",
      "parameters": "list:id",
      "result": "ids:interfaceids"
@@ -56005,11 +57200,14 @@
     {
      "api": "hostinterface.massadd",
      "name": "MassAddAsync",
+     "removed": "8.0",
+     "replacement": "use host.massadd with interfaces",
      "minUserType": 2,
      "read": false,
      "idempotent": false,
      "requiresAuthentication": true,
-     "source": "ui/include/classes/api/services/CHostInterface.php:593",
+     "emulation": "MassAddEmulatedAsync",
+     "source": "ui/include/classes/api/services/CHostInterface.php:597",
      "shape": "call",
      "parameters": "object:HostInterfaceMassAddRequest",
      "batch": false,
@@ -56018,11 +57216,14 @@
     {
      "api": "hostinterface.massremove",
      "name": "MassRemoveAsync",
+     "removed": "8.0",
+     "replacement": "use host.massremove with interfaces",
      "minUserType": 2,
      "read": false,
      "idempotent": false,
      "requiresAuthentication": true,
-     "source": "ui/include/classes/api/services/CHostInterface.php:659",
+     "emulation": "MassRemoveEmulatedAsync",
+     "source": "ui/include/classes/api/services/CHostInterface.php:663",
      "shape": "call",
      "parameters": "object:HostInterfaceMassRemoveRequest",
      "batch": false,
@@ -58328,7 +59529,7 @@
      "read": true,
      "idempotent": true,
      "requiresAuthentication": true,
-     "source": "ui/include/classes/api/services/CUserGroup.php:54",
+     "source": "ui/include/classes/api/services/CUserGroup.php:56",
      "shape": "get-list",
      "parameters": "object:UserGroupGetParameters",
      "result": "list:object:UserGroup",
@@ -58341,7 +59542,7 @@
      "read": false,
      "idempotent": false,
      "requiresAuthentication": true,
-     "source": "ui/include/classes/api/services/CUserGroup.php:239",
+     "source": "ui/include/classes/api/services/CUserGroup.php:242",
      "shape": "call",
      "parameters": "list:object:UserGroupCreateRequest",
      "batch": true,
@@ -58354,7 +59555,7 @@
      "read": false,
      "idempotent": false,
      "requiresAuthentication": true,
-     "source": "ui/include/classes/api/services/CUserGroup.php:340",
+     "source": "ui/include/classes/api/services/CUserGroup.php:337",
      "shape": "call",
      "parameters": "list:object:UserGroupUpdateRequest",
      "batch": true,
@@ -58367,7 +59568,7 @@
      "read": false,
      "idempotent": false,
      "requiresAuthentication": true,
-     "source": "ui/include/classes/api/services/CUserGroup.php:1429",
+     "source": "ui/include/classes/api/services/CUserGroup.php:1471",
      "shape": "ids",
      "parameters": "list:id",
      "result": "ids:usrgrpids"

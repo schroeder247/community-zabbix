@@ -8,7 +8,7 @@ Changes a user group.
 ## SYNTAX
 
 ```
-Set-ZbxUserGroup [-InputObject] <ZabbixReference<ZabbixUserGroup>[]> [[-Name] <string>] [-DebugMode <bool>] [-GuiAccess <ZabbixGuiAccess>] [-UsersStatus <ZabbixGroupStatus>] [-UserDirectoryId <ulong>] [-MfaStatus <bool>] [-MfaId <ulong>] [-Right <ZabbixUserGroupRightRequest[]>] [-HostGroupRight <ZabbixUserGroupHostGroupRightRequest[]>] [-TemplateGroupRight <ZabbixUserGroupTemplateGroupRightRequest[]>] [-TagFilter <ZabbixUserGroupTagFilterRequest[]>] [-User <ZabbixReference<ZabbixUser>[]>] [-Proxy <ZabbixReference<ZabbixProxy>[]>] [-ProxyGroup <ZabbixReference<ZabbixProxyGroup>[]>] [-ProxyMode <ZabbixProxyMode>] [-ProxyGroupMode <ZabbixProxyGroupMode>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-PipedRecord <PSObject>] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxUserGroup [-InputObject] <ZabbixReference<ZabbixUserGroup>[]> [[-Name] <string>] [-DebugMode <bool>] [-GuiAccess <ZabbixGuiAccess>] [-UsersStatus <ZabbixGroupStatus>] [-UserDirectoryId <ulong>] [-MfaStatus <bool>] [-MfaId <ulong>] [-Right <ZabbixUserGroupRightRequest[]>] [-HostGroupRight <ZabbixUserGroupHostGroupRightRequest[]>] [-TemplateGroupRight <ZabbixUserGroupTemplateGroupRightRequest[]>] [-TagFilter <ZabbixUserGroupTagFilterRequest[]>] [-User <ZabbixReference<ZabbixUser>[]>] [-ApmFilter <ZabbixUserGroupApmFilterRequest[]>] [-Proxy <ZabbixReference<ZabbixProxy>[]>] [-ProxyGroup <ZabbixReference<ZabbixProxyGroup>[]>] [-ProxyMode <ZabbixProxyMode>] [-ProxyGroupMode <ZabbixProxyGroupMode>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-PipedRecord <PSObject>] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -230,6 +230,21 @@ The users to place in the group, identified by user ID; the list replaces the cu
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
+### -ApmFilter
+
+The resource attribute filters that limit the application performance monitoring data members of the group see; replaces the existing filters.
+
+| | |
+| --- | --- |
+| Type | `ZabbixUserGroupApmFilterRequest[]` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | True (ByPropertyName) |
+| Wildcards | False |
+
 ### -Proxy
 
 The proxies in the proxy access list of the group. Ids, names, or objects (e.g. from Get-ZbxProxy).
@@ -390,6 +405,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 - `ZabbixUserGroupTemplateGroupRightRequest[]`: Bound to -TemplateGroupRight (ByPropertyName). templategroup_rights of a ZabbixUserGroupCreateRequest.
 - `ZabbixUserGroupTagFilterRequest[]`: Bound to -TagFilter (ByPropertyName). tag_filters of a ZabbixUserGroupCreateRequest.
 - `ZabbixReference<ZabbixUser>[]`: Bound to -User (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
+- `ZabbixUserGroupApmFilterRequest[]`: Bound to -ApmFilter (ByPropertyName). apm_filters of a ZabbixUserGroupCreateRequest.
 - `ZabbixReference<ZabbixProxy>[]`: Bound to -Proxy (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixReference<ZabbixProxyGroup>[]`: Bound to -ProxyGroup (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixProxyMode`: Bound to -ProxyMode (ByPropertyName). The proxy mode values: PROXY_MODE_* in defines.inc.php.

@@ -656,6 +656,7 @@ class VersionFacts:
             if obj == 'api':
                 continue
             objects[obj] = self.object(obj, cls, anonymous, optional)
+        self.internal(objects)
         version = self.interp.define('ZABBIX_API_VERSION')
         for entry in objects.values():
             if entry.get('table'):
@@ -707,32 +708,7 @@ class VersionFacts:
                 entry['methods'][method] = m
                 continue
             m['source'] = f'{self.rel(fn.file)}:{fn.line}'
-            trace = self.interp.run(cls, fn.name)
-            normalized = [(c.origin, _opened(self.norm.rule(c.rules)) if c.partial else self.norm.rule(c.rules), c.arms)
-                          for c in trace.captures if isinstance(c.rules, dict)]
-            params = compose(normalized, trace.defaults)
-            composed = params is not None
-            if params is None:
-                params = legacy_params(trace)
-            elif 'options' not in params and not any(tuple(origin[1:]) in ((), ('[]',)) for origin, _, _ in normalized) \
-                    and legacy_params(trace):
-                # validations of parts of the request only (an interface's SNMP details, CHostInterface::checkSnmpRetries,
-                # 8.0:1090): the request is the shape the older code reads, and they refine the parts they validate
-                params = refine(legacy_params(trace), params)
-            if composed and trace.allowed:
-                params = apply_allowed(params, trace.allowed)
-            if params is not None:
-                params = apply_mandatory(params, trace.mandatory)
-                params = drop_injected(params, trace.injected)
-                self.replacements(cls, params)
-            stores = sorted({('/'.join(o[1:]), t) for o, t in trace.inserts})
-            if stores:
-                m['stores'] = [{'path': p, 'table': t} for p, t in stores]
-                for _, t in stores:
-                    self.tables_used.add(t)
-            if params is not None:
-                m['params'] = params
-            m['validations'] = sorted({f'{self.rel(c.file)}:{self.line(c.file, c.line)}' for c in trace.captures if c.file})
+            self.request(cls, fn, m)
             ids = _returns_ids(fn)
             if ids:
                 m['returnsIds'] = ids
@@ -748,6 +724,59 @@ class VersionFacts:
         if 'get' in entry['methods'] and classdef:
             entry['output'] = self.output(obj, cls, entry)
         return entry
+
+    def request(self, cls: str, fn, m: dict) -> None:
+        """What one method validates its request with (``params``), the tables it stores the request in (``stores``) and
+        the validations read (``validations``), into ``m``."""
+        trace = self.interp.run(cls, fn.name)
+        normalized = [(c.origin, _opened(self.norm.rule(c.rules)) if c.partial else self.norm.rule(c.rules), c.arms)
+                      for c in trace.captures if isinstance(c.rules, dict)]
+        params = compose(normalized, trace.defaults)
+        composed = params is not None
+        if params is None:
+            params = legacy_params(trace)
+        elif 'options' not in params and not any(tuple(origin[1:]) in ((), ('[]',)) for origin, _, _ in normalized) \
+                and legacy_params(trace):
+            # validations of parts of the request only (an interface's SNMP details, CHostInterface::checkSnmpRetries,
+            # 8.0:1032): the request is the shape the older code reads, and they refine the parts they validate
+            params = refine(legacy_params(trace), params)
+        if composed and trace.allowed:
+            params = apply_allowed(params, trace.allowed)
+        if params is not None:
+            params = apply_mandatory(params, trace.mandatory)
+            params = drop_injected(params, trace.injected)
+            self.replacements(cls, params)
+        stores = sorted({('/'.join(o[1:]), t) for o, t in trace.inserts})
+        if stores:
+            m['stores'] = [{'path': p, 'table': t} for p, t in stores]
+            for _, t in stores:
+                self.tables_used.add(t)
+        if params is not None:
+            m['params'] = params
+        m['validations'] = sorted({f'{self.rel(c.file)}:{self.line(c.file, c.line)}' for c in trace.captures if c.file})
+
+    def internal(self, objects: dict) -> None:
+        """The methods an API method calls on another service that the service's ACCESS_RULES does not name: no request
+        reaches them, but they validate what the caller hands them. 8.0 names only get in CHostInterface::ACCESS_RULES
+        (CHostInterface.php 8.0:22), and host.create still hands its interfaces to hostinterface.create (CHost.php
+        8.0:742). Each is recorded under its object's ``internal``, with its request and stores, for the reviewed extra
+        fields that lend its shape (overlay ``extraFields`` ``list:hostinterface.create``, merge.py); none is an API
+        method."""
+        called = sorted({call for entry in objects.values() for m in entry['methods'].values() for call in m.get('calls') or []})
+        for call in called:
+            obj, _, method = call.partition('.')
+            entry = objects.get(obj)
+            if entry is None or method in entry['methods']:
+                continue
+            fn = self.interp.find_method(entry['class'], method)
+            if fn is None:
+                continue
+            m: dict = {'function': fn.name, 'source': f'{self.rel(fn.file)}:{fn.line}'}
+            self.request(entry['class'], fn, m)
+            entry.setdefault('internal', {})[method] = m
+            if self.interp.errors:
+                self.problems.extend(f'{obj}.{method} (internal): {e}' for e in self.interp.errors[:3])
+                self.interp.errors.clear()
 
     # ------------------------------------------------------------------------------------------------------------------
     # what a .get returns

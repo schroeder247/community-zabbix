@@ -8,7 +8,8 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
   1.0: `Zabbix.Data`. Implemented: the frontend deep links (§7). Corrected 2026-10-07: the `Zabbix.Proxy` row named
   the ASP.NET Core shared framework "its connection layer only"; the connector endpoint uses its HTTP and routing
   assemblies too. Amended 2026-10-12: the names below are the assembly names; each package's id is `Community.` + its
-  assembly name (`Community.Zabbix.Sdk`; [0002](0002-package-ids.md), amendment).
+  assembly name (`Community.Zabbix.Sdk`; [0002](0002-package-ids.md), amendment). Amended 2026-11-29: the pins moved
+  to the release tags 7.0.32, 7.4.16 and 8.0.0 once Zabbix tagged 8.0.0 (§6).
 - **Date:** 2026-10-05
 - **Reversed in part by:** [0012](0012-typed-bcl-fluent-api.md), which brings back `AddMeter` and makes the API fluent. `client.Api` is now `zabbix.Hosts`.
 - **Amended by:** [0013](0013-builders-verbs-and-typed-values.md), for §2: `Zabbix.Wire` takes the DI and configuration-binding pieces its builder composes; [0014](0014-connection-resilience.md), for §2: `Zabbix.Wire` takes Polly for its connection policies.
@@ -163,12 +164,11 @@ generic cmdlets are a thin face over them.
 ### 6. The Zabbix sources are pinned
 
 `tools/zabbix-sources.lock` pins, per version, the upstream ref and commit on `https://github.com/zabbix/zabbix`, the
-official mirror of git.zabbix.com: 7.0 → tag `7.0.31` (`e7da53ee`), 7.4 → tag `7.4.15` (`bd350f54`), 8.0 → tag
-`8.0.0rc1` (`dd0d9c26`; no `8.0.0` tag exists on the mirror yet, and the line moves to it once it does).
+official mirror of git.zabbix.com: 7.0 → tag `7.0.32` (`0d6fa36d`), 7.4 → tag `7.4.16` (`b90dda2e`), 8.0 → tag
+`8.0.0` (`c81e276e`). Until 8.0.0 was tagged the lines named 7.0.31, 7.4.15 and 8.0.0rc1; every line is a release tag.
 `tools/fetch-zabbix-sources.sh` makes a shallow, sparse clone of each pinned commit into the ignored `.zabbix-sources/`
 (`ui/include/*.php`, `ui/include/classes/`, and `create/src/schema.tmpl` for section 5) and refuses a commit or tag that
-does not match. The model's `sources` names each version's ref and commit beside the API version its source declares
-(8.0.0rc1 declares `8.0.0`).
+does not match. The model's `sources` names each version's ref and commit beside the API version its source declares.
 `tools/regenerate-schema.sh` fetches, extracts, merges and verifies; it reproduces `schema/zabbix-api.json` byte for byte.
 The `schema-drift` workflow (weekly and on demand) fails when the pinned sources no longer give the committed model, so
 a moved pin is a reviewable diff.

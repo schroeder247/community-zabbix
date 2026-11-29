@@ -272,7 +272,8 @@ public sealed class RequestShapeTests
     [Fact]
     public async Task An_interface_goes_on_a_host_that_exists_as_the_main_one_of_its_type()
     {
-        using Api api = Build(script => script.On("hostinterface.create", """{"interfaceids":["31"]}"""));
+        // hostinterface.create is a 7.x method (8.0 keeps only hostinterface.get): the client asks the version first
+        using Api api = Build(script => script.On("apiinfo.version", "\"7.4.16\"").On("hostinterface.create", """{"interfaceids":["31"]}"""));
 
         ulong id = await api.Zabbix.HostInterfaces.CreateAsync(10084, ZabbixInterface.Snmp(IPAddress.Parse("10.0.0.2")), TestContext.Current.CancellationToken);
 

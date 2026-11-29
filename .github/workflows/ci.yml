@@ -3,7 +3,7 @@
 name: CI
 
 # The tiers (docs/TESTING.md, "The tiers"): every push and pull request builds and tests on three systems, publishes the
-# AOT smoke and runs a live smoke against Zabbix 7.4; the nightly runs the full live matrix (7.0, 7.4 and 8.0, with every
+# AOT smoke and runs a live smoke against Zabbix 8.0; the nightly runs the full live matrix (7.0, 7.4 and 8.0, with every
 # help example) only when main moved since the last nightly that passed; a dispatch runs the full live matrix on demand.
 on:
   push:
@@ -153,7 +153,7 @@ jobs:
       - run: dotnet publish tests/probes/Zabbix.AotSmoke/Zabbix.AotSmoke.csproj --configuration Release -warnaserror --output aot
       - run: ./aot/Zabbix.AotSmoke
 
-  # The live smoke: one real server on every push and pull request. Zabbix 7.4 only, created on the runner with podman
+  # The live smoke: one real server on every push and pull request. Zabbix 8.0 only, created on the runner with podman
   # from the lab's own definitions (tests/lab: lab.sh and live.sh document it in their headers), then the fast live
   # suites through tests/lab/live.sh: the C# live classes, the Pester live suite and the leak sweep. The Get-Help examples
   # and the other versions are the nightly's.
@@ -179,20 +179,20 @@ jobs:
             catch { if ($attempt -eq 3) { throw }; Write-Warning "Installing Pester failed ($attempt of 3): $_"; Start-Sleep -Seconds 60 }
           }
       # The PostgreSQL is the live stream tests' (LiveStreamTests); the EF store's own tests run in the build job.
-      - name: Start Zabbix 7.4 and the lab's PostgreSQL
+      - name: Start Zabbix 8.0 and the lab's PostgreSQL
         env:
           ZBX_LAB_STATE: ${{ runner.temp }}/zbxlab
-        run: tests/lab/lab.sh start 7.4 pg && tests/lab/lab.sh status
+        run: tests/lab/lab.sh start 8.0 pg && tests/lab/lab.sh status
       # live.sh builds only what the suites run: Zabbix.Tests and the two sibling modules, which bring Community.Zabbix.
-      - name: Live smoke on 7.4
+      - name: Live smoke on 8.0
         env:
           ZBX_LAB_STATE: ${{ runner.temp }}/zbxlab
           LIVE_RESULTS: ${{ runner.temp }}/live
-        run: tests/lab/live.sh --versions 7.4 csharp pester sweep
+        run: tests/lab/live.sh --versions 8.0 csharp pester sweep
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: live-smoke-7.4
+          name: live-smoke-8.0
           path: ${{ runner.temp }}/live/
       - if: always()
         env:

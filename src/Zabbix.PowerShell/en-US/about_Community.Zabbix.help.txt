@@ -102,8 +102,8 @@ LONG DESCRIPTION
         The module knows which fields and methods each server version has.
         A parameter the connected server's version does not support fails
         before the call is sent, naming the version it needs; on 8.0 the
-        removed *.massupdate calls are emulated with get and update calls
-        (not atomic).
+        removed *.massupdate calls and host interface writes are emulated
+        with get and update calls (not atomic).
 
     Logging and telemetry
         The SDK's log reaches the usual streams: -Verbose shows trace

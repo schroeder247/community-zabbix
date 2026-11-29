@@ -1,7 +1,7 @@
 # This Source Code Form is subject to the terms of the Mozilla Public
 # License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 #
-# Zabbix 7.0.31 LTS: a throwaway server for the live matrix, one pod (its own PostgreSQL, the server, the frontend) sharing
+# Zabbix 7.0.32 LTS: a throwaway server for the live matrix, one pod (its own PostgreSQL, the server, the frontend) sharing
 # one network namespace, so every component reaches the others on 127.0.0.1 as the official compose files do.
 # API http://localhost:18070/api_jsonrpc.php, trapper 127.0.0.1:18051.
 #
@@ -24,7 +24,7 @@ metadata:
   labels:
     app: zbxlab
     zabbix-version: "7.0"
-    zabbix-release: "7.0.31"
+    zabbix-release: "7.0.32"
 spec:
   restartPolicy: Always
   containers:
@@ -36,8 +36,8 @@ spec:
         - { name: POSTGRES_PASSWORD, value: zabbix }
         - { name: POSTGRES_DB, value: zabbix }
     - name: server
-      # zabbix-server-pgsql:alpine-7.0.31
-      image: docker.io/zabbix/zabbix-server-pgsql@sha256:bdfe90847bd259a6da448db1e6ae83f5f439224654ed767296a8d57a088975b9
+      # zabbix-server-pgsql:alpine-7.0.32
+      image: docker.io/zabbix/zabbix-server-pgsql@sha256:401dc90cff398aaf6a0fa72625f4b9b57407e61231f94e13e7f4e68aeff0c42c
       env:
         - { name: DB_SERVER_HOST, value: 127.0.0.1 }
         - { name: POSTGRES_USER, value: zabbix }
@@ -55,8 +55,8 @@ spec:
       volumeMounts:
         - { name: pki, mountPath: /var/lib/zabbix/enc, readOnly: true }
     - name: web
-      # zabbix-web-nginx-pgsql:alpine-7.0.31
-      image: docker.io/zabbix/zabbix-web-nginx-pgsql@sha256:d9ce0774cb6036ce5d49c9c8d46bf1474dad98aae810350de0d5068dd679b92d
+      # zabbix-web-nginx-pgsql:alpine-7.0.32
+      image: docker.io/zabbix/zabbix-web-nginx-pgsql@sha256:a54ce2e19aaf0a61609e4bbc7ec01c16bef504e6e1c51e3854120ac76d2dbaeb
       env:
         - { name: DB_SERVER_HOST, value: 127.0.0.1 }
         - { name: POSTGRES_USER, value: zabbix }
