@@ -135,11 +135,13 @@ backoff and jitter, within 30 seconds in all. Whether a call is sent again depen
 
 | Request | Sent again after a failed attempt |
 | --- | --- |
-| Any request no node received, because the connect or the TLS handshake failed on every node | Yes |
+| Any request no node received, because the connect failed or the peer broke off the TLS handshake on every node | Yes |
 | A read: `status.get`, `queue.get`, `zabbix.stats`, `expressions.evaluate`, and an agent's item | Yes, even after the request was written |
 | A write: `sender data`, `alert.send`, `report.test`, `item.test`, `history.push`, and a request the client doesn't model | Never, once the request was written |
+| Any request whose TLS handshake either end refused: a certificate, a pin, or a pre-shared key that doesn't match | Never |
 
-The server's refusal and your cancellation are never retried.
+The server's refusal and your cancellation are never retried. A refused handshake throws `AuthenticationException` at once:
+another attempt would present the same certificate or key.
 
 ```csharp
 await using ZabbixWireClient wire = ZabbixWireClient.CreateBuilder()
@@ -420,6 +422,10 @@ Get-ZbxAgentItem -Agent 'web-01' -Key 'agent.ping', 'system.uname'
 ```
 
 With `-Server`, `Send-ZbxData` needs no connection. Without it, the trapper is `Connect-ZbxServer -Trapper`'s.
+
+A command tries its request once. `-MaximumRetryCount` and `-RetryIntervalSec` retry it as `Invoke-RestMethod` does, at a constant
+interval, within what the table in [Retry a call](#retry-a-call) allows. See
+[PowerShell](powershell.md#retry-a-failed-call).
 
 ## See also
 

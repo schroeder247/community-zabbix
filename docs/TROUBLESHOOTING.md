@@ -52,7 +52,7 @@ A send can succeed and still report failed values. Check `Failed` on the respons
 | `ZabbixTrapperRefusedException` with `IsPaused` | The server paused data collection, and took nothing. | Keep the values and send them later. A send loop does this for you. |
 | `ZabbixTrapperRefusedException` otherwise | The reply wasn't a counted success. | Read `Response` and `Info`. |
 | `SocketException` | No node could be reached, on any try. | Check the address, port 10051, and any firewall. |
-| A send takes up to 30 seconds to fail | The client tried again, up to three times, a request no node received. | To fail sooner, lower `Resilience.Request.TotalTimeout` or `MaxRetryAttempts` with `ConfigureResilience`. See [Retry a call](guides/wire-client.md#retry-a-call). |
+| A send takes up to 30 seconds to fail | The client tried again, up to three times, a request no node received. | To fail sooner, lower `Resilience.Request.TotalTimeout` or `MaxRetryAttempts` with `ConfigureResilience`. See [Retry a call](guides/wire-client.md#retry-a-call). The modules' commands try once unless you pass `-MaximumRetryCount`. |
 | `IOException` | The connection was lost after the request was written, which a standby HA node does, or a redirect couldn't be followed. | Name all the HA nodes, joined with `;`. See [HA nodes and redirects](guides/wire-client.md#ha-nodes-and-redirects). |
 | `ZabbixSenderIncompleteException` or `ZabbixSenderCanceledException` | Some frames were taken and others weren't. | Send `Unconfirmed` again. Nothing the server confirmed goes twice. |
 | `InvalidDataException` | The reply wasn't a frame or JSON, or was larger than `MaxPayloadBytes`. | Check that the port is the trapper's, and raise `MaxPayloadBytes` if the reply really is that large. |
@@ -88,7 +88,7 @@ A send can succeed and still report failed values. Check `Failed` on the respons
 
 | What you see | What it means | What to do |
 | --- | --- | --- |
-| `AuthenticationException` | The handshake was refused. | Check that both ends have the same identity and key, or that the CA signs the peer's certificate and any pinned issuer and subject match. See [TLS and PSK](guides/tls-and-psk.md). |
+| `AuthenticationException` | The handshake was refused. A wire client's call, and a module's command, isn't tried again: the same identity, key, or certificate would be refused again. An agent or a proxy asks again at its next retry. | Check that both ends have the same identity and key, or that the CA signs the peer's certificate and any pinned issuer and subject match. See [TLS and PSK](guides/tls-and-psk.md). |
 | `InvalidOperationException` at the first request or at `StartAsync` | The TLS options don't validate, or a certificate file can't be read. A key must be an even number of hex digits, 32 to 512. | Its message says what's wrong, and the cause is inside. |
 | A listener logs events 6002 or 6003 | A handshake failed, or a peer was refused. Each is logged once an hour per peer. | Check the peer's TLS settings, and `TlsAccept`. |
 

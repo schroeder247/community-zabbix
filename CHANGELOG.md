@@ -208,7 +208,9 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   tick), and `Upload` for `sender data`, `agent data` and `proxy data` (until delivered, from 0.5 to 30 seconds). The HA
   node walk stays inside each attempt. A request no node received is retried, and a committed one only when it's a read or
   the server drops the repeat, so a `sender data` frame, an `alert.send` or an `item.test` the server may have received is
-  never sent twice. `ConfigureResilience` tunes the pipelines through `ZabbixResilienceOptions` (a `ZabbixPipelineOptions`
+  never sent twice; a TLS handshake either end refused (a certificate, a pin or a pre-shared key that doesn't match, an
+  `AuthenticationException`) isn't retried on `Request`, where the next attempt would meet the same refusal.
+  `ConfigureResilience` tunes the pipelines through `ZabbixResilienceOptions` (a `ZabbixPipelineOptions`
   for each role: Polly's `RetryStrategyOptions` and a `TotalTimeout`), the component's `Resilience`, which `Bind` reads and
   which reloads while the component runs; `AddResilience` adds a strategy inside the retry; both are on every builder that is an
   `IZabbixResilienceBuilder`, and a caller's `ShouldHandle` narrows the gate and never widens it. `Build()` builds each
@@ -303,6 +305,13 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   listeners `Start-ZbxPassiveAgent` and `Start-ZbxPassiveProxy` take the same credentials with `-TlsAccept`, which
   defaults to the kinds the credentials given allow. `Connect-ZbxServer` takes the same set for its trapper
   (`-TrapperTls`, `-TrapperPsk`, …), used by every command that reaches the trapper and is given none.
+- **Retries as `Invoke-RestMethod` takes them.** `Connect-ZbxServer` and every command that calls a server once over a
+  Zabbix protocol (`Send-ZbxData`, `Get-ZbxAgentItem`, `Get-ZbxQueue`, `Get-ZbxServerStatus`, `Test-ZbxItem`,
+  `Test-ZbxExpression`, `Test-ZbxMediaType`, `Send-ZbxProxyData`, `Receive-ZbxProxyConfig`) take `-MaximumRetryCount`
+  (0 by default: the call is tried once, so a failure is reported at once) and `-RetryIntervalSec` (5 by default, from 1 to
+  86400): that many retries at a constant interval, within what the SDK's gates allow, so a write the server may have taken
+  is never sent twice. `Connect-ZbxServer`'s apply to the connection's API requests; with them, `-TimeoutSec` bounds each
+  try. `-Verbose` shows each try. Agent and proxy sessions keep the SDK's `Config` and `Upload` pipelines.
 - **`Disconnect-ZbxServer` logs a login session out** (`user.logout`) before it returns.
 - **The `Community.Zabbix.Agent` module** (requires the same version of `Community.Zabbix`): active and passive agent sessions with scriptblock
   item handlers, and agent-host provisioning.
@@ -317,6 +326,11 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   fault is observed.
 - **Tests wait on signals.** The test projects have their own banned-symbol list (no sleeps, no polling delays, no
   local-clock reads), and both suites run under a hang dump.
+- **Test tiers** (`docs/TESTING.md`). Tests are marked `Scope=Repository` (they read only the repository, and CI runs them
+  once, on Linux), `Category=Slow` and `Category=Process`; `dotnet test --solution Zabbix.slnx -p:ZabbixInnerLoop=true`
+  leaves out the slow ones and those that start a process. Each suite's floor is the exact number it executes on each
+  system. Every push and pull request builds on three systems (Release on Linux, which packs that build) and runs a live
+  smoke against Zabbix 7.4; the full live matrix runs nightly when `main` moved, and on demand.
 - **Build gates.** Every asynchronous member takes an optional cancellation token last, on every overload (ADR 0013,
   section 6), so the libraries suppress RS0026 and RS0027 for it, with that reason; the conformance tests hold the rest of
   what the two rules held, generated members and hand-written ones alike: no other parameter of an overload is optional unless
@@ -379,8 +393,8 @@ The main ones; [docs/KNOWN-LIMITATIONS.md](docs/KNOWN-LIMITATIONS.md) lists them
 - The 8.0 emulation of the removed mass-update methods is not atomic (reads, then one batched write).
 - The passive proxy answers every `active checks` request in full; agent sessions are in memory and do not survive a
   restart.
-- A wire call that fails is retried for up to 30 seconds, so `Send-ZbxData` and a script that expects a fast failure
-  wait longer; the modules' wire commands take the defaults.
+- A wire client's call that fails is retried for up to 30 seconds by default; the modules' commands try once unless
+  `-MaximumRetryCount` is given, and then retry at a constant interval, without backoff.
 - A durable store's `TryWrite` is accepted, not committed: `WriteAsync` waits for the commit, which the store's own loop
   makes asynchronously, batching what was written meanwhile ([KNOWN-LIMITATIONS](docs/KNOWN-LIMITATIONS.md)).
 - The tree has no trends read (`TrendsAsync`) and no template or proxy nodes.

@@ -8,7 +8,7 @@ Evaluates trigger expressions on the server.
 ## SYNTAX
 
 ```
-Test-ZbxExpression [-Expression] <string[]> [-Server <DnsEndPoint[]>] [-Tls <ZabbixTlsConnectMode>] [-PskIdentity <string>] [-Psk <SecureString>] [-Certificate <string>] [-CertificateKey <string>] [-CertificateAuthority <string>] [-CertificateRevocationList <string>] [-ServerIssuer <string>] [-ServerSubject <string>] [-Connection <ZabbixConnection>] [<CommonParameters>]
+Test-ZbxExpression [-Expression] <string[]> [-Server <DnsEndPoint[]>] [-MaximumRetryCount <int>] [-RetryIntervalSec <int>] [-Tls <ZabbixTlsConnectMode>] [-PskIdentity <string>] [-Psk <SecureString>] [-Certificate <string>] [-CertificateKey <string>] [-CertificateAuthority <string>] [-CertificateRevocationList <string>] [-ServerIssuer <string>] [-ServerSubject <string>] [-Connection <ZabbixConnection>] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -57,6 +57,36 @@ The server's trapper: host or host:port (port 10051 when omitted; an IPv6 addres
 | | |
 | --- | --- |
 | Type | `DnsEndPoint[]` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -MaximumRetryCount
+
+How many times the request is sent again after it failed, as Invoke-RestMethod -MaximumRetryCount retries; none when omitted, so a failure is reported at once. A request no node received (the connection or its TLS handshake failed before it was written) goes again, and so does a read (queue.get, status.get, expressions.evaluate) whatever failed; values, an item test or a message the server may have taken never go twice, and neither does a request the server refused or a TLS handshake either end refused.
+
+| | |
+| --- | --- |
+| Type | `int` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -RetryIntervalSec
+
+How long, in seconds, a retry waits after the failed try, as Invoke-RestMethod -RetryIntervalSec waits: 5 when omitted, the same before every retry.
+
+| | |
+| --- | --- |
+| Type | `int` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

@@ -41,6 +41,8 @@ public sealed class FoundationTests
         Assert.Equal(JsonValueKind.Null, ZabbixJsonShape.FromShell(null).ValueKind);
     }
 
+    // Its pipeline sleeps for 5 s by design.
+    [Trait("Category", "Slow")]
     [Fact]
     public async Task A_pipeline_that_does_not_stop_fails_its_test_naming_the_script_instead_of_blocking_it()
     {

@@ -11,6 +11,8 @@ namespace Community.Zabbix.PowerShell.Tests;
 /// The module conventions a reflection check cannot see, read from the hand-written command source of the three
 /// modules (comments stripped): what a parameter does, where a call may throw, how a prompt reads.
 /// </summary>
+// Reads only the repository: the same on every system, so CI runs it once, on Linux (docs/TESTING.md, "Traits").
+[Trait("Scope", "Repository")]
 public sealed partial class SourceConformanceTests
 {
     /// <summary>Every hand-written C# file of the three module projects, without its comment lines.</summary>
@@ -28,10 +30,12 @@ public sealed partial class SourceConformanceTests
     public void The_testing_guide_states_only_the_floors_the_test_projects_pin()
     {
         // docs/TESTING.md names where a floor lives; a number it quotes (a table cell or an example's
-        // --minimum-expected-tests) must be one a test project's .csproj pins, so the guide cannot drift from the build.
+        // --minimum-expected-tests) must be one a test project's .csproj pins, so the guide cannot drift from the build. A
+        // project pins its floor per system (ZabbixTestFloor) and the count of its Scope=Repository tests, which a run
+        // without them subtracts: the guide may quote either floor.
         string root = ModuleUnderTest.RepositoryRoot;
         HashSet<string> pinned = [.. Directory.EnumerateFiles(Path.Combine(root, "tests"), "*.csproj", SearchOption.AllDirectories)
-            .SelectMany(project => FloorOption().Matches(File.ReadAllText(project)).Select(floor => floor.Groups[1].Value))];
+            .SelectMany(project => Floors(File.ReadAllText(project)))];
         string guide = File.ReadAllText(Path.Combine(root, "docs", "TESTING.md"));
         string[] quoted = [.. FloorOption().Matches(guide).Concat(FloorCell().Matches(guide)).Select(floor => floor.Groups[1].Value)];
 
@@ -76,8 +80,26 @@ public sealed partial class SourceConformanceTests
     [GeneratedRegex("zabbix-release: \"([^\"]+)\"")]
     private static partial Regex LabRelease();
 
+    // A project's floors: each ZabbixTestFloor it sets, and each less its Scope=Repository count.
+    private static IEnumerable<string> Floors(string project)
+    {
+        int[] floors = [.. FloorProperty().Matches(project).Select(floor => int.Parse(floor.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture))];
+        Match repository = RepositoryCount().Match(project);
+        foreach (int floor in floors)
+        {
+            yield return floor.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            if (repository.Success) yield return (floor - int.Parse(repository.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture)).ToString(System.Globalization.CultureInfo.InvariantCulture);
+        }
+    }
+
     [GeneratedRegex(@"--minimum-expected-tests (\d+)")]
     private static partial Regex FloorOption();
+
+    [GeneratedRegex(@"<ZabbixTestFloor(?: Condition=""[^""]*"")?>(\d+)</ZabbixTestFloor>")]
+    private static partial Regex FloorProperty();
+
+    [GeneratedRegex(@"<ZabbixRepositoryTestCount>(\d+)</ZabbixRepositoryTestCount>")]
+    private static partial Regex RepositoryCount();
 
     [GeneratedRegex(@"\| (\d{3,}) \|\s*$", RegexOptions.Multiline)]
     private static partial Regex FloorCell();

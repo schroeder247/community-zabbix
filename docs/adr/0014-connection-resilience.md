@@ -4,7 +4,7 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
 -->
 # 0014. Connection policies on Polly: fail over inside an attempt, retry around it, never send a committed write twice
 
-- **Status:** Accepted
+- **Status:** Accepted; amended 2026-11-29 (§4: a refused TLS handshake isn't retried on `Request`; the modules retry only when asked)
 - **Date:** 2026-11-28
 - **Amends:** [0006](0006-protocol-split.md) §2 (`Zabbix.Wire` takes Polly); [0013](0013-builders-verbs-and-typed-values.md) §2 (two verbs, `ConfigureResilience` and `AddResilience`, on every builder that connects to a server).
 
@@ -92,7 +92,10 @@ When a send loop's retries run out, which happens only when a caller sets a fini
 pages leased for the next tick.
 
 It never retries a committed `sender data`, `alert.send`, `report.test`, `item.test` or `history.push` on `Request`, a
-per-value failure, a server that is shutting down, or a cancellation. The request's name is the pipeline's operation key.
+per-value failure, a server that is shutting down, or a cancellation. On `Request` it also doesn't retry a TLS handshake
+either end refused (a certificate, a pin or a pre-shared key that doesn't match): the next attempt would meet the same
+refusal. The PowerShell modules' one-shot commands retry only when asked, as `Invoke-RestMethod` does
+(`-MaximumRetryCount`, `-RetryIntervalSec`), within the same gate. The request's name is the pipeline's operation key.
 
 The API client keeps its standard handler, and its gate becomes the same join: a `Retry.ShouldHandle` given to
 `ConfigureResilience` narrows the read-only gate instead of replacing it, and a write that was never sent (a name

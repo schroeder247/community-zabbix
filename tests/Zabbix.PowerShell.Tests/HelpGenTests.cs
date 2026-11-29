@@ -10,6 +10,8 @@ namespace Community.Zabbix.PowerShell.Tests;
 /// on fixed input, without MSBuild: a golden MAML file for a checked-in sample, and the reader's boundaries — where a
 /// class, an attribute and a doc comment end — each pinned by the smallest source that moves one.
 /// </summary>
+// Reads only the repository: the same on every system, so CI runs it once, on Linux (docs/TESTING.md, "Traits").
+[Trait("Scope", "Repository")]
 public sealed class HelpGenTests
 {
     private static readonly string SampleDirectory = Path.Combine(AppContext.BaseDirectory, "HelpGenSample");

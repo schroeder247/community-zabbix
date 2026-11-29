@@ -84,8 +84,8 @@ These are the known gaps and deliberate limits of the alpha, before 1.0.0.
   ([SECURITY.md](../SECURITY.md)).
 - **Node deadlines are per node.** A framed-TCP request to an HA pair applies its timeout to each node it tries, so one
   attempt's worst case is the number of nodes times `ZabbixConnectionOptions.Timeout`. A wire client's call retries within
-  its `Resilience.Request.TotalTimeout` (30 seconds); an agent's and an active proxy's loops have no total, and retry until
-  they're stopped.
+  its `Resilience.Request.TotalTimeout` (30 seconds); a module's wire command has no total, so each of its tries keeps its
+  deadline; an agent's and an active proxy's loops have no total, and retry until they're stopped.
 - **A reply is capped at 16 MiB.** A wire client or an active agent reads a reply of at most
   `ZabbixConnectionOptions.DefaultMaxPayloadBytes` (16 MiB, the listeners' own default), declared or inflated, where upstream
   reads up to 1 GiB; a proxy's configuration keeps upstream's 16 GiB. The SDK runs inside an application, so a peer
@@ -183,9 +183,13 @@ These are the known gaps and deliberate limits of the alpha, before 1.0.0.
 - **Web scenario commands take ids.** `Remove-`, `Set-ZbxHttpTest` take `-Id` (or a piped object's `HttpTestId`), not
   a name. `httptest.get` has every common get option the SDK resolves names with except `searchWildcardsEnabled`, so
   the model gives the entity none of them, and its commands take only ids.
-- **The wire commands retry with the defaults.** `Send-ZbxData`, `Get-ZbxAgentItem` and the server's trapper commands
-  run on the wire client's `Request` pipeline with its defaults, so a server that is down fails after up to 30 seconds,
-  and no parameter changes the retries.
+- **A command retries only as `Invoke-RestMethod` does.** `Connect-ZbxServer` and each command that speaks a Zabbix
+  protocol try a call once unless `-MaximumRetryCount` is given, and then wait the same `-RetryIntervalSec` before each
+  retry, with no backoff or jitter. What may go again is still the SDK's decision: a write the server may have taken, the
+  server's refusal and a refused TLS handshake are never retried, whatever the count.
+- **Sessions retry as the SDK does.** An agent or proxy session (`Start-ZbxActiveAgent`, `Start-ZbxActiveProxy`, …)
+  retries its configuration and its uploads on the SDK's `Config` and `Upload` pipelines, until it's stopped; no
+  parameter tunes them.
 - **TLS credentials are files.** The wire commands' `-Certificate`, `-CertificateKey`, `-CertificateAuthority` and
   `-CertificateRevocationList` take PEM files, as Zabbix's own `TLSCertFile`/`TLSKeyFile`/`TLSCAFile`/`TLSCRLFile` do;
   an `X509Certificate2` or a certificate store is not taken: only the SDK's builders take a certificate object, through

@@ -7,6 +7,39 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
 How to build the repository, run the test suites, and run the live tests against real Zabbix servers. Every gate below
 is also run by CI (`.github/workflows/ci.yml`).
 
+## The tiers
+
+| Tier | When | What runs | Command or job |
+| --- | --- | --- | --- |
+| Inner loop | On your machine, any time | Both suites without the slow tests and those that start a process ([Traits](#traits)), with no floor | `dotnet test --solution Zabbix.slnx -p:ZabbixInnerLoop=true` |
+| Push and pull request | Every push to `main` and every pull request | Build and both suites on Linux (Release), Windows and macOS (Debug); the tests that read only the repository once, on Linux; the format, clean-tree, pack, versions and module-install gates on Linux; the Native AOT smoke; a live smoke against Zabbix 7.4 | `ci.yml` jobs `build`, `aot`, `smoke` |
+| Nightly | 03:17 UTC, only when `main` moved since the last nightly that passed | The live matrix on 7.0, 7.4 and 8.0, every Get-Help example included | `ci.yml` jobs `changes`, `live` |
+| On demand | A dispatch of `ci.yml` | The live matrix, whatever moved; with its `live` input cleared, as the nightly decides | `ci.yml` jobs `changes`, `live` |
+| Release | A `v*` tag | Release build, both suites with PostgreSQL, pack, publish | `release.yml` |
+
+On your machine:
+
+```bash
+dotnet test --solution Zabbix.slnx -p:ZabbixInnerLoop=true    # the inner loop: no Category=Slow, no Category=Process, no floor
+dotnet test --project tests/Zabbix.Tests -p:ZabbixInnerLoop=true  # the SDK's suite alone, when you change only the libraries
+dotnet test --solution Zabbix.slnx                            # both suites whole, with their floors, as CI runs them on your system
+dotnet test --solution Zabbix.slnx -c Release                 # the same on the Release build, as CI's Linux leg and the release run it
+```
+
+- **The PowerShell suite** sets the inner loop's pace: each of its tests opens a runspace with the three modules, and most
+  start a server of their own, so it takes about two minutes however it's filtered; `Zabbix.Tests` alone takes a fraction of that.
+- **A push or a pull request** cancels the run of the one before it; a nightly or a dispatch is never cancelled.
+- **The live smoke** (`smoke`) starts the lab's Zabbix 7.4 and PostgreSQL on the runner and runs
+  `tests/lab/live.sh --versions 7.4 csharp pester sweep`: the C# live classes, the Pester live suite and the leak sweep,
+  without the Get-Help examples, which take most of a live job.
+- **The nightly** first reads this workflow's runs (job `changes`, with the run's own token and `actions: read`): when the
+  last scheduled run that passed tested the commit `main` is at, the live matrix doesn't run. A nightly that failed
+  doesn't count, so the next one runs again.
+- **Test failures** show as annotations, and each suite's job summary lists its results and its slowest tests
+  (`--report-gh`, from `Microsoft.Testing.Extensions.GitHubActionsReport`). Run as an executable, a suite prints its
+  slowest tests itself with `--show-slowest-tests 25`; under `dotnet test` the SDK draws the summary and leaves them out.
+- **NuGet packages** are cached by every job that restores, keyed by the lock files (`actions/setup-dotnet`'s `cache`).
+
 ## Build and the gates
 
 The .NET 10 SDK is pinned by `global.json`.
@@ -17,6 +50,17 @@ dotnet format Zabbix.slnx --verify-no-changes                # the format gate
 dotnet test --solution Zabbix.slnx                           # both suites, with their executed-test floors
 dotnet pack Zabbix.slnx -c Release -warnaserror              # package validation
 dotnet pack Zabbix.slnx -c Release -warnaserror -m:1 -p:ZabbixSbom=true  # as CI packs: with each package's SPDX SBOM
+```
+
+CI's Linux leg builds once, in Release, and checks that build: it runs the format gate on it, tests it, and packs it with
+`--no-build`. `dotnet format` doesn't build: it reads the generated sources' inputs from the configuration it evaluates,
+Debug unless told otherwise, so after a Release-only build it needs `Configuration=Release` in its environment:
+
+```bash
+dotnet build Zabbix.slnx -c Release -warnaserror
+Configuration=Release dotnet format Zabbix.slnx --verify-no-changes
+dotnet test --solution Zabbix.slnx -c Release --no-build
+dotnet pack Zabbix.slnx -c Release --no-build -warnaserror -m:1 -p:ZabbixSbom=true
 ```
 
 - **The clean-tree gate.** The JSON serializer context, the module manifests' export lists, the MAML help and the
@@ -40,29 +84,40 @@ dotnet pack Zabbix.slnx -c Release -warnaserror -m:1 -p:ZabbixSbom=true  # as CI
 
 ## The suites
 
-| Project | What it covers | Floor (`--minimum-expected-tests` in the `.csproj`) |
+| Project | What it covers | Floor (`ZabbixTestFloor` in the `.csproj`) |
 | --- | --- | --- |
 | `tests/Zabbix.Tests` | The SDK: the API client and model, the tree, the wire, the hosts and listeners, the stores, telemetry, and the design conformance tests (layout, public API, the dependency policy, enforcement, telemetry, source comments, licence headers) | `tests/Zabbix.Tests/Zabbix.Tests.csproj` |
 | `tests/Zabbix.PowerShell.Tests` | The three modules, in-process: binding, the generated cmdlets, help, manifests, format views | `tests/Zabbix.PowerShell.Tests/Zabbix.PowerShell.Tests.csproj` |
 | `tests/Zabbix.PowerShell.Pester` | `Live.Tests.ps1`: the modules against a live server (run by `live.sh`) | — |
 | `tests/probes/Zabbix.Analyzers.Probe` | Not a suite and not in `Zabbix.slnx`: a library-shaped project whose every marked line breaks a rule the build claims to enforce. `DesignConformanceTests` builds it, expects the build to fail, and holds each `// expect: ID` mark to the error reported at that line | — |
 
-Each test project pins `--minimum-expected-tests` in its `.csproj` to the number of tests it executes (skipped tests
-not counted); a run that executes fewer fails. `Zabbix.Tests` pins one number per system, because each skips the platform
-calls of the others. `dotnet test` applies the floor. When a test project is run as a DLL,
-pass the floor yourself, read from the same `.csproj` so the number lives in one place:
+Each test project pins its floor, `ZabbixTestFloor` in its `.csproj`, to the exact number of tests it executes (skipped
+tests not counted, as the platform counts them and as the TRX's "passed" does), and passes it as
+`--minimum-expected-tests`; a run that executes fewer fails. `Zabbix.Tests` pins one number per system, because each
+skips the platform calls of the others. Each project also pins the count of its `Scope=Repository` tests,
+`ZabbixRepositoryTestCount`, which a run without them subtracts ([Traits](#traits)). `dotnet test` applies the floor.
+When a test project is run as a DLL, pass the floor yourself, read from the same `.csproj` so the number lives in one
+place:
 
 ```bash
-floor=$(grep "IsOSPlatform('Linux')" tests/Zabbix.Tests/Zabbix.Tests.csproj | grep -oP 'minimum-expected-tests \K\d+')
+floor=$(dotnet msbuild tests/Zabbix.Tests/Zabbix.Tests.csproj -getProperty:ZabbixTestFloor)
 dotnet exec tests/Zabbix.Tests/bin/Debug/net10.0/Zabbix.Tests.dll --minimum-expected-tests "$floor"
 ```
+
+| Floor | Linux | Windows | macOS |
+| --- | --- | --- | --- |
+| `Zabbix.Tests`, whole | 3597 | 3586 | 3584 |
+| `Zabbix.Tests`, without `Scope=Repository` | 3063 | 3052 | 3050 |
+| `Zabbix.PowerShell.Tests`, whole | 1885 | 1885 | 1885 |
+| `Zabbix.PowerShell.Tests`, without `Scope=Repository` | 1812 | 1812 | 1812 |
 
 On Linux the `Zabbix.Tests` floor counts the EF store's PostgreSQL tests: set `ZABBIX_TEST_POSTGRES` (below) to the lab's
 PostgreSQL (`tests/lab/zbxtest-postgres.yaml`, started by `tests/lab/lab.sh start pg`) before running it. Without it
 those 14 tests skip and the run fails its floor; CI's `build` job starts its own PostgreSQL for them on Linux. The
 Windows and macOS floors leave them out, as those legs have no PostgreSQL.
 
-When you add tests, raise the floor in the same change. Both suites run under
+When you add tests, raise the floor in the same change, and the repository count when they read only the repository.
+Both suites run under
 `Microsoft.Testing.Extensions.HangDump`: a run in which no test finishes for 10 minutes writes a dump, fails and names
 the tests still running.
 
@@ -71,13 +126,35 @@ Test code is under its own banned-symbol list, `tests/BannedSymbols.txt` (RS0030
 record through `FakeLogCollector.GetLogsAsync`, a `TaskCompletionSource` a fake completes, a channel. A site with no
 signal to wait on carries a `#pragma warning disable RS0030` with the reason beside it.
 
-CI's `build` job runs on Linux, Windows and macOS. Windows and macOS build the solution and run both suites without
-PostgreSQL, on the paths only they reach: the sockets, SChannel, the bundled items' platform calls and the modules under
-their pwsh. The gates that read or package the tree (shellcheck, the format check, the clean-tree gate, the pack, the
-versions and the module install) run on Linux.
+CI's `build` job runs on Linux, Windows and macOS. Linux builds and tests the Release configuration with PostgreSQL;
+Windows and macOS build Debug, so the Debug-only checks run too, and run both suites without PostgreSQL and without the
+`Scope=Repository` tests, on the paths only they reach: the sockets, SChannel, the bundled items' platform calls and the
+modules under their pwsh. The gates that read or package the tree (shellcheck, the format check, the clean-tree gate,
+the pack, the versions and the module install) run on Linux.
 
 Apart from that PostgreSQL, the default run touches no external system. Every live test reads its servers from the
 environment below; when a variable is unset the test is skipped, with the remedy in the skip message.
+
+## Traits
+
+Both suites mark tests with xunit traits, which a run selects by with the test application's `--filter-trait` and
+`--filter-not-trait` options (repeated `--filter-not-trait` options are ANDed):
+
+| Trait | What it marks | Left out by |
+| --- | --- | --- |
+| `Scope=Repository` | A class that reads only the repository and so answers the same on every system: the design conformance tests, the documents' samples and links, the generator, the analyzers probe build, the modules' source and public-API rules, the help text | CI's Windows and macOS legs: `-p:ZabbixRepositoryTests=false` |
+| `Category=Slow` | A test that still takes over about 2 seconds: the libraries' call graph, a real DNS or service timeout, a pipeline that sleeps by design, the first `Get-Help` of a runspace, a retry interval on the real clock | The inner loop: `-p:ZabbixInnerLoop=true` |
+| `Category=Process` | A test that starts a process: pwsh (`ProcessTests`), the probe's `dotnet build`, `git ls-files`, `mkfifo`, `ln` | The inner loop: `-p:ZabbixInnerLoop=true` |
+
+The two switches are MSBuild properties `tests/Directory.Build.props` reads: `dotnet test` passes `-p:` through to the
+evaluation that builds each project's test arguments. Run as a DLL, a suite takes the same filters itself:
+
+```bash
+tests/Zabbix.Tests/bin/Debug/net10.0/Zabbix.Tests --filter-not-trait Category=Slow --filter-not-trait Category=Process
+```
+
+A test that waits on a production default sets a short one instead (a drain, a flush deadline, a flush interval), and a
+deadline the test isn't about runs on a `FakeTimeProvider`, so neither needs a trait.
 
 ## Property tests
 
@@ -141,10 +218,13 @@ the `ids` table at its start (the frontend creates one on the first insert into 
 first inserts would collide on it, answering "Database error occurred."). The state (tokens, the lab's PKI, the list of pods
 the script created) lives in `$ZBX_LAB_STATE`, `/tmp/zbxlab` by default.
 
-`live.sh [--no-build] [--versions 7.0,7.4,8.0] [csharp|pester|examples|sweep ...]` runs the C# live classes and the
-EF store tests on the lab's PostgreSQL, the Pester live suite, every Get-Help example (below) and a sweep for objects a
-live test or an example left behind; results (CTRF JSON, NUnit XML, examples and sweep JSON) land in `$LIVE_RESULTS`. It exits 0 only when nothing failed and the
-sweep found nothing. CI's `live` job runs it nightly and on demand.
+`live.sh [--no-build] [--versions 7.0,7.4,8.0] [csharp|pester|examples|sweep ...]` builds what the suites run
+(`Zabbix.Tests` and the modules) unless `--no-build`, then runs the C# live classes (the live streams' tests read the lab's
+PostgreSQL), the Pester live suite, every Get-Help example (below) and a sweep for objects a live test or an example left
+behind; results (CTRF JSON, NUnit XML, examples and sweep JSON) land in `$LIVE_RESULTS`. It exits 0 only when nothing
+failed and the sweep found nothing. CI's `smoke` job runs `live.sh --versions 7.4 csharp pester sweep` on every push and
+pull request, and its `live` job runs every suite against each version nightly and on demand. The EF store's PostgreSQL
+tests are the `build` job's, on Linux.
 
 ## The environment contract
 
@@ -192,5 +272,11 @@ writes the generated examples to `src/Zabbix.PowerShell/obj/<configuration>/net1
 A generated example the server cannot run is marked in `schema/overlay.json` (`objects.<object>.help.notRun`, by the
 example's title or its command's verb) with the reason, and reported as excluded, and what an object's examples need
 of the lab beyond the objects they name is its `liveSetup` (a host dashboard needs its template linked to the host); a
-command the server's version does not have is reported as such. `live.sh examples` runs it against every lab server, so CI's nightly `live` job runs it
-too.
+command the server's version does not have is reported as such. `live.sh examples` runs it against every lab server, so CI's nightly and
+on-demand `live` job runs it too; the push's live smoke doesn't.
+
+The harness runs four examples at a time (`-ThrottleLimit`), each worker with fixtures of its own under a name prefix of
+its own. An example whose effect reaches past the objects it names runs alone, before the others: one that changes a
+server-wide setting, creates a user directory or an MFA method (the first of each becomes the server's default), creates
+a rule over every host's events, or calls `Invoke-ZbxApi` or `Import-ZbxConfiguration`. The examples that start a passive
+agent or proxy listen on fixed ports, so they run one at a time. `-ThrottleLimit 1` runs every example one at a time.

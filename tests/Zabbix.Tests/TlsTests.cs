@@ -550,6 +550,105 @@ public sealed class TlsTests : IDisposable
         Assert.ThrowsAny<IOException>(() => ZabbixFrames.Over([new ZabbixServerNode("127.0.0.1")], new ZabbixConnectionOptions { Tls = words }));
     }
 
+    // ----- a refused handshake is not retried -------------------------------------------------------------------------------
+
+    // A client whose request retries at once: four attempts at most, the request and the role's three retries.
+    private static ZabbixWireClient Wire(ZabbixServerNode node, ZabbixTlsOptions tls)
+        => new(new ZabbixWireClientOptions { Server = node.ToString(), Connection = new ZabbixConnectionOptions { Tls = tls } }.RetryingAtOnce());
+
+    [Fact]
+    public async Task A_certificate_the_client_refuses_is_tried_once_and_a_handshake_the_peer_cuts_goes_again()
+    {
+        (ZabbixTlsOptions server, _, Issued client) = Pki();
+        using X509Certificate2 other = CreateCa("CN=Other CA", out RSA otherKey);
+        otherKey.Dispose();
+        string otherFile = Path.Combine(_directory, "other-ca.pem");
+        await File.WriteAllTextAsync(otherFile, other.ExportCertificatePem(), TestContext.Current.CancellationToken);
+        using ZabbixCertificateTrust trust = ZabbixCertificateTrust.Load(server, TimeProvider.System);
+
+        await using (var refused = new Handshaking(async stream => await (await ZabbixTls.WrapServerAsync(stream, trust, "client", NullLogger.Instance)).DisposeAsync()))
+        {
+            using ZabbixWireClient wire = Wire(refused.Node, Client(client, otherFile));
+
+            await Assert.ThrowsAsync<AuthenticationException>(() => wire.GetStatusAsync(TestContext.Current.CancellationToken));
+
+            Assert.Equal(1, refused.Accepted);                                               // a read, which the gate retries after any other failure
+        }
+        await using var cut = new Handshaking(_ => Task.CompletedTask);                      // closes before the server's hello
+        using ZabbixWireClient again = Wire(cut.Node, Client(client));
+
+        await Assert.ThrowsAnyAsync<IOException>(() => again.GetStatusAsync(TestContext.Current.CancellationToken));
+
+        Assert.Equal(4, cut.Accepted);
+    }
+
+    [Fact]
+    public async Task A_pre_shared_key_the_peer_refuses_is_tried_once_and_a_handshake_the_peer_cuts_goes_again()
+    {
+        await using (var refused = new Handshaking(stream => Task.Run(() => new TlsServerProtocol(stream).Accept(new OneKeyServer(Encoding.UTF8.GetBytes("edge-01"), Convert.FromHexString(Psk))))))
+        {
+            using ZabbixWireClient wire = Wire(refused.Node, new ZabbixTlsOptions { Mode = ZabbixTlsConnectMode.Psk, PskIdentity = "edge-01", Psk = new string('a', 64) });
+
+            await Assert.ThrowsAsync<AuthenticationException>(() => wire.GetStatusAsync(TestContext.Current.CancellationToken));
+
+            Assert.Equal(1, refused.Accepted);
+        }
+        await using var cut = new Handshaking(_ => Task.CompletedTask);
+        using ZabbixWireClient again = Wire(cut.Node, new ZabbixTlsOptions { Mode = ZabbixTlsConnectMode.Psk, PskIdentity = "edge-01", Psk = Psk });
+
+        await Assert.ThrowsAnyAsync<IOException>(() => again.GetStatusAsync(TestContext.Current.CancellationToken));   // EndOfStreamException
+
+        Assert.Equal(4, cut.Accepted);
+    }
+
+    /// <summary>
+    /// A peer that runs a handshake on each connection it accepts, one at a time, until it is disposed, and counts the
+    /// connections: a client's attempts. A connection is counted before its handshake starts, so every attempt that met the
+    /// handshake is counted before the client's call returns.
+    /// </summary>
+    private sealed class Handshaking : IAsyncDisposable
+    {
+        private readonly TcpListener _listener = new(IPAddress.Loopback, 0);
+        private readonly CancellationTokenSource _stopping = new();
+        private readonly Task _serving;
+        private int _accepted;
+
+        public Handshaking(Func<NetworkStream, Task> handshake)
+        {
+            _listener.Start();
+            Node = new ZabbixServerNode("127.0.0.1", ((IPEndPoint)_listener.LocalEndpoint).Port);
+            _serving = ServeAsync(handshake);
+        }
+
+        public ZabbixServerNode Node { get; }
+
+        public int Accepted => Volatile.Read(ref _accepted);
+
+        public async ValueTask DisposeAsync()
+        {
+            await _stopping.CancelAsync();
+            await _serving;
+            _listener.Dispose();
+            _stopping.Dispose();
+        }
+
+        private async Task ServeAsync(Func<NetworkStream, Task> handshake)
+        {
+            try
+            {
+                while (true)
+                {
+                    using TcpClient client = await _listener.AcceptTcpClientAsync(_stopping.Token);
+                    Interlocked.Increment(ref _accepted);
+                    // BouncyCastle's TlsException is an IOException: a refusal either end raised ends the connection, not the peer.
+                    try { await handshake(client.GetStream()); }
+                    catch (Exception failure) when (failure is AuthenticationException or IOException) { }
+                }
+            }
+            catch (OperationCanceledException) when (_stopping.IsCancellationRequested) { /* disposed */ }
+        }
+    }
+
     /// <summary>A plain BouncyCastle PSK server (TLS 1.2, one identity): the peer a blocking client must not hang on.</summary>
     private sealed class OneKeyServer(byte[] identity, byte[] key) : PskTlsServer(new BcTlsCrypto(new SecureRandom()), new OneIdentity(identity, key))
     {

@@ -16,6 +16,8 @@ namespace Community.Zabbix.Tests;
 /// exception out of the generator; an unchanged description is cached at the first step; the emitters stop when the
 /// compiler cancels; and the generator assembly loads in the oldest host it claims (its System.Text.Json reference).
 /// </summary>
+// Reads only the repository: the same on every system, so CI runs it once, on Linux (docs/TESTING.md, "Traits").
+[Trait("Scope", "Repository")]
 public sealed class GeneratorDriverTests
 {
     private const string Valid = """

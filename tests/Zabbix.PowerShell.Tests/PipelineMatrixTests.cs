@@ -29,9 +29,18 @@ public sealed class PipelineMatrixTests
     private const string ServerId = "4242";
     private const string ServerName = "zbx-matrix";
 
-    /// <summary>Every (command, parameter) the matrix runs, and the ones it cannot and why.</summary>
-    public static TheoryData<string> Cases { get; } = [.. Matrix.All.Where(c => c.Skip is null).Select(c => c.Key)];
+    // The cases run in parts, each a test class of its own (PipelineMatrixCases0Tests to PipelineMatrixCases3Tests,
+    // PipelineMatrixNames0Tests and PipelineMatrixNames1Tests, below): a class's tests run one
+    // after another, and the 400 cases in this one class were the whole suite's longest path (110 s of a 137 s run).
+    private const int CaseParts = 4;
+    private const int NameParts = 2;
 
+    /// <summary>One part of every (command, parameter) the matrix runs; the census below lists the ones it cannot and why.</summary>
+    /// <param name="part">The part, from 0.</param>
+    internal static TheoryData<string> CasesOf(int part) => [.. Matrix.All.Where(c => c.Skip is null).Select(c => c.Key).Where((_, index) => index % CaseParts == part)];
+
+    // Builds every case's forms (6 s and more).
+    [Trait("Category", "Slow")]
     [Fact]
     public void The_matrix_covers_every_reference_shaped_pipeline_parameter_or_says_why_not()
     {
@@ -51,9 +60,8 @@ public sealed class PipelineMatrixTests
             string.Join(", ", outcomes.Select(o => $"{o.Value} {o.Key}")));
     }
 
-    [Theory]
-    [MemberData(nameof(Cases))]
-    public async Task A_pipeline_parameter_takes_every_input_form_as_its_metadata_says(string key)
+    // A_pipeline_parameter_takes_every_input_form_as_its_metadata_says, for one case.
+    internal static async Task RunCaseAsync(string key)
     {
         Matrix.Case matrixCase = Matrix.All.Single(c => c.Key == key);
         await using FakeZabbix server = await FakeZabbix.StartAsync();
@@ -74,17 +82,18 @@ public sealed class PipelineMatrixTests
         Assert.True(violations.Count == 0, key + "\n" + string.Join('\n', violations));
     }
 
-    /// <summary>Every <c>Get-</c> that selects by <c>-Name</c>: the matrix's name rule, enumerated.</summary>
-    public static TheoryData<string> NamedGets { get; } = [.. ModuleUnderTest.AllCmdlets
+    /// <summary>One part of every <c>Get-</c> that selects by <c>-Name</c>: the matrix's name rule, enumerated.</summary>
+    /// <param name="part">The part, from 0.</param>
+    internal static TheoryData<string> NamedGetsOf(int part) => [.. ModuleUnderTest.AllCmdlets
         .Where(type => type.GetProperty("Name")?.GetCustomAttributes<ParameterAttribute>(true).Any(use => use.ParameterSetName == ZabbixParameterSets.ByName) == true
             && type.BaseType is { IsGenericType: true } generic && generic.GetGenericTypeDefinition() == typeof(ZabbixGetCmdlet<,>))
         .Select(type => type.GetCustomAttribute<CmdletAttribute>()!)
         .Select(cmdlet => $"{cmdlet.VerbName}-{cmdlet.NounName}")
-        .Order(StringComparer.Ordinal)];
+        .Order(StringComparer.Ordinal)
+        .Where((_, index) => index % NameParts == part)];
 
-    [Theory]
-    [MemberData(nameof(NamedGets))]
-    public async Task A_name_that_matches_nothing_is_one_ObjectNotFound_and_a_pattern_is_none(string command)
+    // A_name_that_matches_nothing_is_one_ObjectNotFound_and_a_pattern_is_none, for one command.
+    internal static async Task RunNamedGetAsync(string command)
     {
         // Get-Service's rule: Get-X 'exact' that finds nothing writes ObjectNotFound (non-terminating, naming it); a
         // name with * or ? that finds nothing writes nothing (the generic server's one object is named otherwise).
@@ -424,4 +433,58 @@ public sealed class PipelineMatrixTests
             }
         }
     }
+}
+
+/// <summary>The first quarter of the matrix's cases.</summary>
+public sealed class PipelineMatrixCases0Tests
+{
+    public static TheoryData<string> Cases => PipelineMatrixTests.CasesOf(0);
+
+    [Theory, MemberData(nameof(Cases))]
+    public Task A_pipeline_parameter_takes_every_input_form_as_its_metadata_says(string key) => PipelineMatrixTests.RunCaseAsync(key);
+}
+
+/// <summary>The second quarter of the matrix's cases.</summary>
+public sealed class PipelineMatrixCases1Tests
+{
+    public static TheoryData<string> Cases => PipelineMatrixTests.CasesOf(1);
+
+    [Theory, MemberData(nameof(Cases))]
+    public Task A_pipeline_parameter_takes_every_input_form_as_its_metadata_says(string key) => PipelineMatrixTests.RunCaseAsync(key);
+}
+
+/// <summary>The third quarter of the matrix's cases.</summary>
+public sealed class PipelineMatrixCases2Tests
+{
+    public static TheoryData<string> Cases => PipelineMatrixTests.CasesOf(2);
+
+    [Theory, MemberData(nameof(Cases))]
+    public Task A_pipeline_parameter_takes_every_input_form_as_its_metadata_says(string key) => PipelineMatrixTests.RunCaseAsync(key);
+}
+
+/// <summary>The last quarter of the matrix's cases.</summary>
+public sealed class PipelineMatrixCases3Tests
+{
+    public static TheoryData<string> Cases => PipelineMatrixTests.CasesOf(3);
+
+    [Theory, MemberData(nameof(Cases))]
+    public Task A_pipeline_parameter_takes_every_input_form_as_its_metadata_says(string key) => PipelineMatrixTests.RunCaseAsync(key);
+}
+
+/// <summary>The first half of the <c>Get-</c> commands that select by <c>-Name</c>.</summary>
+public sealed class PipelineMatrixNames0Tests
+{
+    public static TheoryData<string> NamedGets => PipelineMatrixTests.NamedGetsOf(0);
+
+    [Theory, MemberData(nameof(NamedGets))]
+    public Task A_name_that_matches_nothing_is_one_ObjectNotFound_and_a_pattern_is_none(string command) => PipelineMatrixTests.RunNamedGetAsync(command);
+}
+
+/// <summary>The second half of the <c>Get-</c> commands that select by <c>-Name</c>.</summary>
+public sealed class PipelineMatrixNames1Tests
+{
+    public static TheoryData<string> NamedGets => PipelineMatrixTests.NamedGetsOf(1);
+
+    [Theory, MemberData(nameof(NamedGets))]
+    public Task A_name_that_matches_nothing_is_one_ObjectNotFound_and_a_pattern_is_none(string command) => PipelineMatrixTests.RunNamedGetAsync(command);
 }

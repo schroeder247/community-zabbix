@@ -21,15 +21,30 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
     <OutputType>Exe</OutputType>
     <RollForward>Major</RollForward>
     <!-- An empty run is a failure rather than a green tick. Each project pins its own
-         `minimum-expected-tests` in its csproj, so a deleted test is a deliberate edit, never a silent shrink. -->
+         `minimum-expected-tests` in its csproj (ZabbixTestFloor), so a deleted test is a deliberate edit, never a silent shrink. -->
     <UseMicrosoftTestingPlatformRunner>true</UseMicrosoftTestingPlatformRunner>
     <TestingPlatformCommandLineArguments>$(TestingPlatformCommandLineArguments) --zero-tests-policy strict</TestingPlatformCommandLineArguments>
+  </PropertyGroup>
+  <!-- The traits a run selects by (docs/TESTING.md, "Traits"). A test that reads only the repository (Scope=Repository:
+       design conformance, the documents' samples and links, the generator, the analyzers probe build) answers the same on
+       every system, so CI runs it once: its Windows and macOS legs pass -p:ZabbixRepositoryTests=false, which leaves those
+       tests out, and each project's floor follows. The inner loop on a developer's machine passes -p:ZabbixInnerLoop=true,
+       which leaves out the slow tests (Category=Slow, still over about 2 seconds) and those that start a process
+       (Category=Process: pwsh, dotnet, git, mkfifo), and applies no floor. xunit ANDs repeated filter-not-trait options. -->
+  <PropertyGroup Condition="'$(ZabbixRepositoryTests)' == 'false'">
+    <TestingPlatformCommandLineArguments>$(TestingPlatformCommandLineArguments) --filter-not-trait Scope=Repository</TestingPlatformCommandLineArguments>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(ZabbixInnerLoop)' == 'true'">
+    <TestingPlatformCommandLineArguments>$(TestingPlatformCommandLineArguments) --filter-not-trait Category=Slow --filter-not-trait Category=Process</TestingPlatformCommandLineArguments>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="xunit.v3" />
     <PackageReference Include="xunit.runner.visualstudio" />
     <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
     <PackageReference Include="Microsoft.Testing.Extensions.TrxReport" />
+    <!-- The GitHub Actions report: CI's test step turns it on (report-gh), for failures as annotations and a job summary;
+         it does nothing unless GITHUB_ACTIONS is true. An XML comment can't hold the switch's two dashes. -->
+    <PackageReference Include="Microsoft.Testing.Extensions.GitHubActionsReport" />
     <!-- The clock every cadence runs on, so a test drives time instead of waiting for it. -->
     <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
     <!-- FakeLogger/FakeLogCollector: every failure path asserts its event id. -->

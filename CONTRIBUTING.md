@@ -32,8 +32,12 @@ dotnet test --solution Zabbix.slnx                     # the test suites
 dotnet pack Zabbix.slnx -c Release -warnaserror        # package validation
 ```
 
-- **A behaviour change comes with a test.** Each test project sets a minimum test count (`--minimum-expected-tests` in
-  its `.csproj`); raise it when you add tests.
+While you work, `dotnet test --solution Zabbix.slnx -p:ZabbixInnerLoop=true` runs both suites without the slow tests and
+those that start a process ([docs/TESTING.md](docs/TESTING.md#traits)).
+
+- **A behaviour change comes with a test.** Each test project pins the exact number of tests it executes
+  (`ZabbixTestFloor` in its `.csproj`, passed as `--minimum-expected-tests`); raise it when you add tests, and its
+  `ZabbixRepositoryTestCount` when they read only the repository (`Scope=Repository`).
 - **On Linux, the `Zabbix.Tests` count includes 14 PostgreSQL tests.** Set `ZABBIX_TEST_POSTGRES` to the lab's PostgreSQL
   (`tests/lab/lab.sh start pg`), or the run skips them and fails its count. Tests against real Zabbix servers are
   opt-in; [docs/TESTING.md](docs/TESTING.md) explains the lab.

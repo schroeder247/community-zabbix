@@ -28,7 +28,7 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// <remarks>Composes the server through the SDK's <c>AddZabbixClient</c>.</remarks>
 [Cmdlet(VerbsCommunications.Connect, "ZbxServer", DefaultParameterSetName = Anonymous)]
 [OutputType(typeof(ZabbixConnection))]
-public sealed class ConnectZbxServerCommand : ZabbixCmdlet, IZabbixTlsParameters
+public sealed class ConnectZbxServerCommand : ZabbixCmdlet, IZabbixTlsParameters, IZabbixRetryParameters
 {
     private const string Anonymous = "Anonymous";
     private const string Token = "ApiToken";
@@ -88,10 +88,32 @@ public sealed class ConnectZbxServerCommand : ZabbixCmdlet, IZabbixTlsParameters
     [Parameter]
     public SwitchParameter AllowUnencryptedCredential { get; set; }
 
-    /// <summary>How long, in seconds, one API request may take, retries included; the SDK's deadlines (10 s per attempt, 30 s in all) when omitted.</summary>
+    /// <summary>
+    /// How long, in seconds, one try of an API request may take; the SDK's deadline (10 s) when omitted. A request is tried
+    /// once unless <c>-MaximumRetryCount</c> is given, and each retry then has as long again.
+    /// </summary>
     [Parameter]
     [ValidateRange(1, 86400)]
     public int? TimeoutSec { get; set; }
+
+    /// <summary>
+    /// How many times an API request that failed is sent again, as <c>Invoke-RestMethod -MaximumRetryCount</c> retries; none
+    /// when omitted, so a server that is down is reported at once. A read goes again after a failure a retry can help (the
+    /// connection, a timeout, an HTTP 408, 429 or 5xx status, a frontend that could not start); a change goes again only
+    /// when it never reached the server, so nothing is done twice. Every command of this connection retries so.
+    /// </summary>
+    [Parameter]
+    [ValidateRange(0, int.MaxValue)]
+    public int MaximumRetryCount { get; set; }
+
+    /// <summary>
+    /// How long, in seconds, a retry waits after the failed try, as <c>Invoke-RestMethod -RetryIntervalSec</c> waits: 5 when
+    /// omitted, the same before every retry. A server's answer that names its own wait (<c>Retry-After</c>) is waited
+    /// instead.
+    /// </summary>
+    [Parameter]
+    [ValidateRange(1, ZabbixRetryParameters.LongestIntervalSec)]
+    public int RetryIntervalSec { get; set; } = ZabbixRetryParameters.DefaultIntervalSec;
 
     /// <summary>The HTTP proxy the API is reached through (<c>http://proxy.example:3128</c>); the system's proxy when omitted.</summary>
     [Parameter]
@@ -297,7 +319,8 @@ public sealed class ConnectZbxServerCommand : ZabbixCmdlet, IZabbixTlsParameters
         {
             if (SkipCertificateCheck) WriteWarning($"The certificate of {ZabbixEndpoint.Shown(endpoint)} is not checked: anyone between this machine and the server can read and change its traffic.");
             if (AllowUnencryptedCredential) WriteWarning($"Credentials for {ZabbixEndpoint.Shown(endpoint)} may cross the network in clear: anyone between this machine and the server can read them.");
-            var http = new ZabbixHttpSettings(SkipCertificateCheck, TimeoutSec is { } seconds ? TimeSpan.FromSeconds(seconds) : null, Proxy, ProxyCredential?.GetNetworkCredential());
+            var http = new ZabbixHttpSettings(SkipCertificateCheck, TimeoutSec is { } seconds ? TimeSpan.FromSeconds(seconds) : null, Proxy, ProxyCredential?.GetNetworkCredential(),
+                MaximumRetryCount, RetryIntervalSec);
             connection = ZabbixConnection.Open(name, endpoint, credential, ZabbixContext.ExportsTelemetry, ZabbixContext.Time, FrontendUri, http, AllowUnencryptedCredential);
             ZabbixConnection opened = connection;
             if (!TryRun(opened, async cancellationToken =>

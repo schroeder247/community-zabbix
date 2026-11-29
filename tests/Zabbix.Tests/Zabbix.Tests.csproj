@@ -4,12 +4,17 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
 -->
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <!-- The cases this project executes today on each system, skipped ones not counted: Linux counts the PostgreSQL tests
-         CI runs there, and each system skips the platform calls of the others. A run that executes fewer fails: a deleted
-         or silently undiscovered test is a deliberate edit here, never a quiet shrink. -->
-    <TestingPlatformCommandLineArguments Condition="$([MSBuild]::IsOSPlatform('Linux'))">$(TestingPlatformCommandLineArguments) --minimum-expected-tests 3490</TestingPlatformCommandLineArguments>
-    <TestingPlatformCommandLineArguments Condition="$([MSBuild]::IsOSPlatform('Windows'))">$(TestingPlatformCommandLineArguments) --minimum-expected-tests 3479</TestingPlatformCommandLineArguments>
-    <TestingPlatformCommandLineArguments Condition="$([MSBuild]::IsOSPlatform('OSX'))">$(TestingPlatformCommandLineArguments) --minimum-expected-tests 3477</TestingPlatformCommandLineArguments>
+    <!-- The cases this project executes today on each system, exactly, skipped ones not counted (as the platform counts them,
+         and as the TRX's "passed" does): Linux counts the PostgreSQL tests CI runs there, and each system skips the platform
+         calls of the others. Without the repository's own tests (ZabbixRepositoryTests=false, CI's Windows and macOS legs)
+         each system runs that many fewer: the Scope=Repository cases, which run on every system alike. A run that executes
+         fewer fails: a deleted or silently undiscovered test is a deliberate edit here, never a quiet shrink. -->
+    <ZabbixTestFloor Condition="$([MSBuild]::IsOSPlatform('Linux'))">3597</ZabbixTestFloor>
+    <ZabbixTestFloor Condition="$([MSBuild]::IsOSPlatform('Windows'))">3586</ZabbixTestFloor>
+    <ZabbixTestFloor Condition="$([MSBuild]::IsOSPlatform('OSX'))">3584</ZabbixTestFloor>
+    <ZabbixRepositoryTestCount>534</ZabbixRepositoryTestCount>
+    <ZabbixTestFloor Condition="'$(ZabbixRepositoryTests)' == 'false'">$([MSBuild]::Subtract($(ZabbixTestFloor), $(ZabbixRepositoryTestCount)))</ZabbixTestFloor>
+    <TestingPlatformCommandLineArguments Condition="'$(ZabbixInnerLoop)' != 'true'">$(TestingPlatformCommandLineArguments) --minimum-expected-tests $(ZabbixTestFloor)</TestingPlatformCommandLineArguments>
     <!-- The run's own deadline, as the PowerShell suite has: after 10 minutes without a test finishing (a normal run is
          under a minute) the platform writes a dump, names the tests still running, and fails. -->
     <TestingPlatformCommandLineArguments>$(TestingPlatformCommandLineArguments) --hangdump --hangdump-timeout 10m --hangdump-type Mini</TestingPlatformCommandLineArguments>

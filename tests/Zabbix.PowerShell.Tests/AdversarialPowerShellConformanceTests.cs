@@ -18,6 +18,8 @@ namespace Community.Zabbix.PowerShell.Tests;
 /// cmdlet's <c>[Parameter]</c> arrays are PowerShell's collection currency, a cmdlet overrides the engine's synchronous
 /// contract. Plus the module's own secret rule, with the spelling Zabbix itself uses (<c>passwd</c>).
 /// </summary>
+// Reads only the repository: the same on every system, so CI runs it once, on Linux (docs/TESTING.md, "Traits").
+[Trait("Scope", "Repository")]
 public sealed partial class AdversarialPowerShellConformanceTests
 {
     private const BindingFlags Declared = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly;

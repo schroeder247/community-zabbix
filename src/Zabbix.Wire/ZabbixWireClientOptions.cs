@@ -49,7 +49,8 @@ public sealed class ZabbixWireClientOptions : IValidatableObject
     /// <summary>
     /// How the client retries a call that failed: its <see cref="ZabbixResilienceOptions.Request"/>, three retries within 30
     /// seconds, for the server's requests and for every agent it reads from. A request no node received goes again, and so
-    /// does a read; a write the server may have received, such as <c>sender data</c>, never does.
+    /// does a read; a write the server may have received, such as <c>sender data</c>, never does, and neither does a call
+    /// whose TLS handshake was refused.
     /// </summary>
     [ValidateObjectMembers(typeof(ZabbixResilienceOptionsValidator))]
     public ZabbixResilienceOptions Resilience { get; set; } = new();

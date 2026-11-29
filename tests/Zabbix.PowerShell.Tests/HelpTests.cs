@@ -8,9 +8,10 @@ namespace Community.Zabbix.PowerShell.Tests;
 /// <summary>
 /// The help-quality gate: every cmdlet has a synopsis, a description, every non-common parameter documented, and at
 /// least one example. Checked on the built MAML through <c>Get-Help</c> in a real runspace, the same surface a user
-/// sees, not just the XML shape.
+/// sees, not just the XML shape. Each cmdlet's help is read, and each example bound, once for the class
+/// (<see cref="HelpFixture"/>).
 /// </summary>
-public sealed class HelpTests
+public sealed class HelpTests(HelpFixture fixture) : IClassFixture<HelpFixture>
 {
     private static readonly string[] CommonParameters =
     [
@@ -93,11 +94,9 @@ public sealed class HelpTests
     [MemberData(nameof(ModuleUnderTest.Names), MemberType = typeof(ModuleUnderTest))]
     public void Every_exported_cmdlet_shows_a_synopsis_description_documented_parameters_and_an_example_through_Get_Help(string module)
     {
-        using Shell shell = Shell.Open();
-
-        Run run = shell.Invoke("""
+        Run run = fixture.Shell.Invoke("""
             Get-Command -Module $module -CommandType Cmdlet | ForEach-Object {
-                $h = Get-Help $_.Name -Full
+                $h = $help[$_.Name]
                 $liveParameters = @($_.Parameters.Keys | Where-Object { $_ -notin $common })
                 $documentedParameters = @($h.parameters.parameter | ForEach-Object Name)
                 [pscustomobject]@{
@@ -107,7 +106,7 @@ public sealed class HelpTests
                     Undocumented = @($liveParameters | Where-Object { $_ -notin $documentedParameters })
                 }
             }
-            """, new Dictionary<string, object?> { ["common"] = CommonParameters, ["module"] = module });
+            """, new Dictionary<string, object?> { ["common"] = CommonParameters, ["module"] = module, ["help"] = fixture.HelpOf(module) });
 
         Assert.Empty(run.Errors);
         Assert.Equal(ModuleUnderTest.Named(module).Cmdlets.Count(), run.Output.Count);
@@ -132,9 +131,7 @@ public sealed class HelpTests
     {
         // The engine's "Accept pipeline input: True (ByPropertyName)" names the property only; the command keeps it
         // from a record of the filter's own object or a non-Zabbix object and unbinds it from any other Zabbix record.
-        using Shell shell = Shell.Open();
-
-        Run run = shell.Invoke("(Get-Help Get-ZbxItem -Parameter Template).description.Text");
+        Run run = fixture.Shell.Invoke("(Get-Help Get-ZbxItem -Parameter Template).description.Text");
 
         string text = Assert.IsType<string>(Assert.Single(run.Output).BaseObject);
         Assert.Contains("From the pipeline it takes the TemplateId of a piped template or of an object that is not a Zabbix record; another Zabbix record's TemplateId is ignored.", text, StringComparison.Ordinal);
@@ -143,9 +140,7 @@ public sealed class HelpTests
     [Fact]
     public void Get_Help_New_ZbxHostGroup_Full_shows_a_real_synopsis_description_parameters_and_an_example()
     {
-        using Shell shell = Shell.Open();
-
-        Run run = shell.Invoke("""
+        Run run = fixture.Shell.Invoke("""
             $h = Get-Help New-ZbxHostGroup -Full
             [pscustomobject]@{
                 Synopsis    = [string]$h.Synopsis
@@ -181,9 +176,7 @@ public sealed class HelpTests
     public void Get_Help_finds_the_about_topic(string topic)
     {
         // The conceptual topics ship with the module and Get-Help finds each one by name.
-        using Shell shell = Shell.Open();
-
-        Run run = shell.Invoke($"Get-Help {topic} | Out-String");
+        Run run = fixture.Shell.Invoke($"Get-Help {topic} | Out-String");
 
         Assert.Empty(run.Errors);
         Assert.Contains("SHORT DESCRIPTION", Assert.Single(run.Output).ToString(), StringComparison.Ordinal);
@@ -194,7 +187,6 @@ public sealed class HelpTests
     {
         // The indented code lines of every about topic, statically bound (StaticParameterBinder, the engine's own
         // binder without running anything): a renamed command or parameter fails here, not in a reader's shell.
-        using Shell shell = Shell.Open();
         // A code block is set deeper than the prose around it (the topics indent prose 4 or 8 spaces, code 4 more) and
         // starts after a blank line; it runs while the lines stay at least that deep, and is parsed whole, so a
         // try { } catch { } over two lines is one script.
@@ -234,7 +226,7 @@ public sealed class HelpTests
         }
 
         Assert.NotEmpty(blocks);
-        Assert.Empty(StaticBindingProblems(shell, blocks));
+        Assert.Empty(StaticBindingProblems(fixture.Bind(blocks)));
     }
 
     [Theory]
@@ -242,12 +234,10 @@ public sealed class HelpTests
     public void Every_help_example_binds_to_real_commands_and_parameters(string module)
     {
         // Help examples that run: each example is parsed and every Zabbix command in it statically bound.
-        XNamespace command = "http://schemas.microsoft.com/maml/dev/command/2004/10";
-        XNamespace dev = "http://schemas.microsoft.com/maml/dev/2004/10";
-        string[] examples = [.. XDocument.Load(ModuleUnderTest.Named(module).HelpFile).Descendants(command + "example").Select(e => e.Element(dev + "code")!.Value)];
-        using Shell shell = Shell.Open();
+        IReadOnlyList<HelpBinding> examples = fixture.ExamplesOf(module);
 
-        Assert.Empty(StaticBindingProblems(shell, examples));
+        Assert.NotEmpty(examples);
+        Assert.Empty(StaticBindingProblems(examples));
     }
 
     [Fact]
@@ -257,9 +247,8 @@ public sealed class HelpTests
         // rename that its prelude misses fails every example on the nightly runner and nothing else. The prelude is held
         // to the same static binding the examples are.
         string tools = Path.Combine(ModuleUnderTest.Zabbix.ProjectDirectory, "..", "..", "tools");
-        using Shell shell = Shell.Open();
 
-        Assert.Empty(StaticBindingProblems(shell, [File.ReadAllText(Path.Combine(tools, "Test-ZbxHelpExamples.ps1")), File.ReadAllText(Path.Combine(tools, "Test-ZbxHelpExamples.Fixtures.ps1"))]));
+        Assert.Empty(StaticBindingProblems(fixture.Bind([File.ReadAllText(Path.Combine(tools, "Test-ZbxHelpExamples.ps1")), File.ReadAllText(Path.Combine(tools, "Test-ZbxHelpExamples.Fixtures.ps1"))])));
     }
 
     [Theory]
@@ -268,47 +257,24 @@ public sealed class HelpTests
     {
         // An example a reader pastes must run, not stop to prompt: every Zabbix command in it binds a parameter set whose
         // mandatory parameters are all given, or come from the pipeline when the command is piped into.
-        XNamespace command = "http://schemas.microsoft.com/maml/dev/command/2004/10";
-        XNamespace dev = "http://schemas.microsoft.com/maml/dev/2004/10";
-        string[] examples = [.. XDocument.Load(ModuleUnderTest.Named(module).HelpFile).Descendants(command + "example").Select(e => e.Element(dev + "code")!.Value)];
-        using Shell shell = Shell.Open();
-
-        Assert.Empty(UnboundMandatoryParameters(shell, examples));
+        Assert.Empty(UnboundMandatoryParameters(fixture.ExamplesOf(module)));
     }
 
-    private static List<string> UnboundMandatoryParameters(Shell shell, IEnumerable<string> scripts)
+    private static List<string> UnboundMandatoryParameters(IReadOnlyList<HelpBinding> bindings)
     {
         var problems = new List<string>();
-        foreach (string script in scripts)
+        // A script that does not parse, or names no command, is Every_help_example_binds_to_real_commands_and_parameters's to report.
+        foreach (HelpBinding binding in bindings)
         {
-            System.Management.Automation.Language.ScriptBlockAst ast = System.Management.Automation.Language.Parser.ParseInput(script, out _, out System.Management.Automation.Language.ParseError[] errors);
-            if (errors.Length > 0) continue;   // Every_help_example_binds_to_real_commands_and_parameters reports it
-            foreach (System.Management.Automation.Language.CommandAst commandAst in ast.FindAll(a => a is System.Management.Automation.Language.CommandAst, true).Cast<System.Management.Automation.Language.CommandAst>())
-            {
-                string? name = commandAst.GetCommandName();
-                if (name is null || !name.Contains("-Zbx", StringComparison.Ordinal)) continue;
-                // A splatted hashtable binds what the static binder cannot see.
-                if (commandAst.CommandElements.Any(element => element is System.Management.Automation.Language.VariableExpressionAst { Splatted: true })) continue;
-                Run found = shell.Invoke($"Get-Command '{name}' -Module Community.Zabbix, Community.Zabbix.Agent, Community.Zabbix.Proxy -ErrorAction SilentlyContinue");
-                if (found.Output.Count == 0 || found.Output[0].BaseObject is not CommandInfo info) continue;
-                bool piped = commandAst.Parent is System.Management.Automation.Language.PipelineAst pipeline && pipeline.PipelineElements.IndexOf(commandAst) > 0;
-                System.Management.Automation.Runspaces.Runspace? before = System.Management.Automation.Runspaces.Runspace.DefaultRunspace;
-                System.Management.Automation.Runspaces.Runspace.DefaultRunspace = shell.Runspace;
-                HashSet<string> bound;
-                try
-                {
-                    System.Management.Automation.Language.StaticBindingResult result = System.Management.Automation.Language.StaticParameterBinder.BindCommand(commandAst, resolve: true);
-                    bound = new HashSet<string>(result.BoundParameters.Values.Select(binding => binding.Parameter.Name), StringComparer.OrdinalIgnoreCase);
-                }
-                finally
-                {
-                    System.Management.Automation.Runspaces.Runspace.DefaultRunspace = before;
-                }
-                bool runs = info.ParameterSets.Any(set =>
-                    bound.All(parameter => set.Parameters.Any(p => string.Equals(p.Name, parameter, StringComparison.OrdinalIgnoreCase)))
-                    && set.Parameters.Where(p => p.IsMandatory).All(p => bound.Contains(p.Name) || (piped && (p.ValueFromPipeline || p.ValueFromPipelineByPropertyName))));
-                if (!runs) problems.Add($"{commandAst.Extent.Text}: a mandatory parameter is left unbound");
-            }
+            if (binding is not { Command: { } commandAst, Info: { } info, Result: { } result }) continue;
+            // A splatted hashtable binds what the static binder cannot see.
+            if (commandAst.CommandElements.Any(element => element is System.Management.Automation.Language.VariableExpressionAst { Splatted: true })) continue;
+            bool piped = commandAst.Parent is System.Management.Automation.Language.PipelineAst pipeline && pipeline.PipelineElements.IndexOf(commandAst) > 0;
+            var bound = new HashSet<string>(result.BoundParameters.Values.Select(parameter => parameter.Parameter.Name), StringComparer.OrdinalIgnoreCase);
+            bool runs = info.ParameterSets.Any(set =>
+                bound.All(parameter => set.Parameters.Any(p => string.Equals(p.Name, parameter, StringComparison.OrdinalIgnoreCase)))
+                && set.Parameters.Where(p => p.IsMandatory).All(p => bound.Contains(p.Name) || (piped && (p.ValueFromPipeline || p.ValueFromPipelineByPropertyName))));
+            if (!runs) problems.Add($"{commandAst.Extent.Text}: a mandatory parameter is left unbound");
         }
         return problems;
     }
@@ -321,13 +287,10 @@ public sealed class HelpTests
         // and wildcard support, as the engine binds it: a single line mixing every set (Get-ZbxHost -Name -Id -Filter,
         // all "required", every parameter "named") would mislead. Pinned against the engine's own metadata for every
         // exported command.
-        using Shell shell = Shell.Open();
-
-        Run run = shell.Invoke("""
+        Run run = fixture.Shell.Invoke("""
             $common = [System.Management.Automation.Cmdlet]::CommonParameters + [System.Management.Automation.Cmdlet]::OptionalCommonParameters
             foreach ($c in Get-Command -Module $module -CommandType Cmdlet) {
-                $help = Get-Help $c.Name -Full
-                $items = @($help.syntax.syntaxItem)
+                $items = @($help[$c.Name].syntax.syntaxItem)
                 if ($items.Count -ne $c.ParameterSets.Count) { "$($c.Name): $($items.Count) syntax lines for $($c.ParameterSets.Count) parameter sets"; continue }
                 foreach ($set in $c.ParameterSets) {
                     $own = @($set.Parameters | Where-Object Name -notin $common)
@@ -346,7 +309,7 @@ public sealed class HelpTests
                     }
                 }
             }
-            """, new Dictionary<string, object?> { ["module"] = module });
+            """, new Dictionary<string, object?> { ["module"] = module, ["help"] = fixture.HelpOf(module) });
 
         Assert.Empty(run.Errors);
         Assert.Empty(run.Output.Select(o => o.ToString()));
@@ -358,13 +321,12 @@ public sealed class HelpTests
     {
         ModuleUnderTest under = ModuleUnderTest.Named(module);
         string referenceDirectory = under.ReferenceDirectory;
-        using Shell shell = Shell.Open();
 
-        Run run = shell.Invoke("""
+        Run run = fixture.Shell.Invoke("""
             Get-Command -Module $module -CommandType Cmdlet | ForEach-Object {
-                [pscustomobject]@{ Name = $_.Name; Uri = [string](@((Get-Help $_.Name).relatedLinks.navigationLink)[0].uri) }
+                [pscustomobject]@{ Name = $_.Name; Uri = [string](@($help[$_.Name].relatedLinks.navigationLink)[0].uri) }
             }
-            """, new Dictionary<string, object?> { ["module"] = module });
+            """, new Dictionary<string, object?> { ["module"] = module, ["help"] = fixture.HelpOf(module) });
 
         Assert.Empty(run.Errors);
         var problems = new List<string>();
@@ -392,40 +354,17 @@ public sealed class HelpTests
         Assert.Empty(leaks);
     }
 
-    private static List<string> StaticBindingProblems(Shell shell, IEnumerable<string> scripts)
+    private static List<string> StaticBindingProblems(IReadOnlyList<HelpBinding> bindings)
     {
         var problems = new List<string>();
-        foreach (string script in scripts)
+        foreach (HelpBinding binding in bindings)
         {
-            System.Management.Automation.Language.ScriptBlockAst ast = System.Management.Automation.Language.Parser.ParseInput(script, out _, out System.Management.Automation.Language.ParseError[] errors);
-            if (errors.Length > 0)
+            if (binding.ParseError is { } error) problems.Add($"{binding.Script}: {error}");
+            else if (binding.Info is null) problems.Add($"{binding.Script}: no command {binding.Command!.GetCommandName()}");
+            else
             {
-                problems.Add($"{script}: {errors[0].Message}");
-                continue;
-            }
-            foreach (System.Management.Automation.Language.CommandAst commandAst in ast.FindAll(a => a is System.Management.Automation.Language.CommandAst, true).Cast<System.Management.Automation.Language.CommandAst>())
-            {
-                string? name = commandAst.GetCommandName();
-                if (name is null || !name.Contains("-Zbx", StringComparison.Ordinal)) continue;
-                Run found = shell.Invoke($"Get-Command '{name}' -Module Community.Zabbix, Community.Zabbix.Agent, Community.Zabbix.Proxy -ErrorAction SilentlyContinue | ForEach-Object Name");
-                if (found.Output.Count == 0)
-                {
-                    problems.Add($"{script}: no command {name}");
-                    continue;
-                }
-                // The binder resolves the command through the thread's default runspace: this shell's, for the call.
-                System.Management.Automation.Runspaces.Runspace? before = System.Management.Automation.Runspaces.Runspace.DefaultRunspace;
-                System.Management.Automation.Runspaces.Runspace.DefaultRunspace = shell.Runspace;
-                try
-                {
-                    System.Management.Automation.Language.StaticBindingResult result = System.Management.Automation.Language.StaticParameterBinder.BindCommand(commandAst, resolve: true);
-                    foreach ((string parameter, System.Management.Automation.Language.StaticBindingError error) in result.BindingExceptions)
-                        problems.Add($"{script}: -{parameter}: {error.BindingException.Message}");
-                }
-                finally
-                {
-                    System.Management.Automation.Runspaces.Runspace.DefaultRunspace = before;
-                }
+                foreach ((string parameter, System.Management.Automation.Language.StaticBindingError failure) in binding.Result!.BindingExceptions)
+                    problems.Add($"{binding.Script}: -{parameter}: {failure.BindingException.Message}");
             }
         }
         return problems;

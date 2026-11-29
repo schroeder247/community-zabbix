@@ -63,7 +63,7 @@ What each package and module does. To choose one, see [Key concepts](../README.m
   of connection verbs: `WithPsk`, `WithCertificate` (PEM files, or an `X509Certificate2` and the authorities to trust),
   `WithPeerCertificateIssuer`, `WithPeerCertificateSubject`, `WithTimeout` and `WithCompression`.
 - Retries on Polly's resilience pipelines, around the HA node walk: a call is tried again with backoff when no node received
-  it or when it's a read, and a write the server may have received is never sent twice. `ConfigureResilience` and
+  it or when it's a read, and a write the server may have received, or a TLS handshake either end refused, is never sent again. `ConfigureResilience` and
   `AddResilience`, on the wire client's, the agents' and the active proxy's builders, tune them and add to them, and a
   configuration section binds them.
 
@@ -134,6 +134,8 @@ What each package and module does. To choose one, see [Key concepts](../README.m
 - Configuration export, import, comparison and testing in JSON, XML or YAML, and copies of hosts, templates and items.
 - History and trends, live watches of items, hosts and groups, and problem acknowledgement.
 - `Send-ZbxData` and `Get-ZbxAgentItem` over the Zabbix protocol, and the server's queue and status.
+- `-MaximumRetryCount` and `-RetryIntervalSec` on `Connect-ZbxServer` and every command that speaks a Zabbix protocol, as
+  `Invoke-RestMethod` takes them: a call is tried once unless you ask for retries.
 - `Show-ZbxPage` opens any object's page in the web frontend.
 - Help with examples for every command.
 

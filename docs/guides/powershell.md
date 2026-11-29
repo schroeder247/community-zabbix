@@ -53,6 +53,8 @@ authenticated read, and adds the connection. A refused token or password ends th
 | `-AllowUnencryptedCredential` | Sends the credential over plain `http` to any host. Without it, plain `http` reaches a loopback host only. |
 | `-Trapper` | The trapper for the commands that speak the server's own protocol. Without it, they ask the API for the active HA node. |
 | `-FrontendUri` | The frontend, when it isn't the endpoint's folder. |
+| `-MaximumRetryCount`, `-RetryIntervalSec` | How many times an API request that failed is sent again, and how many seconds apart, as `Invoke-RestMethod` takes them. See [Retry a failed call](#retry-a-failed-call). |
+| `-TimeoutSec` | How long one try of an API request may take. The default is 10 seconds. |
 
 - Each runspace has its own context. A job, a `ForEach-Object -Parallel` branch, or another runspace fails with `ZabbixNotConnected` until it
   connects itself.
@@ -106,6 +108,27 @@ Get-ZbxHost -Name 'web-*' | Set-ZbxHost -Description 'web tier' -PassThru
 A failed API call is a non-terminating error whose `FullyQualifiedErrorId` starts with `ZabbixApi.<Kind>`, such as `ZabbixApi.Validation` or
 `ZabbixApi.PermissionOrNotFound`. Branch on the kind, not the message. `Get-ZbxError` lists the recent ones.
 
+### Retry a failed call
+
+```powershell
+Connect-ZbxServer -Uri https://zabbix.example/ -ApiToken $token -MaximumRetryCount 3 -RetryIntervalSec 2
+Get-ZbxQueue -MaximumRetryCount 5 -RetryIntervalSec 10
+```
+
+A call is tried once, so a server that's down is reported after that one try. `-MaximumRetryCount` and `-RetryIntervalSec` retry as
+`Invoke-RestMethod`'s do: that many retries, the same number of seconds apart (5 unless you say).
+
+- `Connect-ZbxServer`'s apply to every API request of that connection. A read goes again after a failure a retry can help, such as a
+  connection that failed, a timeout, or an HTTP 408, 429, or 5xx status; a change goes again only when it never reached the server.
+  `-TimeoutSec` bounds each try.
+- Each command that speaks a Zabbix protocol takes its own: `Send-ZbxData`, `Get-ZbxAgentItem`, `Get-ZbxQueue`, `Get-ZbxServerStatus`,
+  `Test-ZbxItem`, `Test-ZbxExpression`, `Test-ZbxMediaType`, `Send-ZbxProxyData`, and `Receive-ZbxProxyConfig`. A request no node
+  received goes again, and so does a read; values, an item test, or a message the server may have taken never go twice.
+- Neither retries a request the server refused, or a TLS handshake either end refused: the same certificate, pin, or key would meet the
+  same refusal.
+- `-Verbose` shows each try and each retry.
+- Agent and proxy sessions keep retrying on the SDK's own policies until you stop them. See [Agents](zabbix-agents.md#tune-how-an-agent-retries).
+
 ## Run other API methods and admin tasks
 
 `Invoke-ZbxApi` calls any method. A `.get` passes without the confirmation gate, and every other method is gated as a change. The API's other methods,
@@ -141,9 +164,8 @@ Stop-ZbxWatch -Name cpu
 The commands that speak a Zabbix protocol take TLS parameters named after Zabbix's own configuration, as PEM files. Given once on `Connect-ZbxServer`, they
 apply to every command that uses the trapper. See [TLS and PSK](tls-and-psk.md).
 
-They retry as the wire client does: a request that fails is tried again up to three times within 30 seconds, and a write the server may
-have received, such as `Send-ZbxData`'s values, is never sent twice. So a server that is down takes up to 30 seconds to fail. See
-[Retry a call](wire-client.md#retry-a-call).
+Each tries its request once, unless `-MaximumRetryCount` asks for retries, and a write the server may have received, such as
+`Send-ZbxData`'s values, is never sent twice. See [Retry a failed call](#retry-a-failed-call).
 
 ## Open an object in the frontend
 

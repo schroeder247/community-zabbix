@@ -16,6 +16,8 @@ namespace Community.Zabbix.Tests;
 /// run in the probes' collection.
 /// </remarks>
 [Collection(nameof(ChannelsProbeTests))]
+// Reads only the repository: the same on every system, so CI runs it once, on Linux (docs/TESTING.md, "Traits").
+[Trait("Scope", "Repository")]
 public sealed partial class DecisionCitationTests
 {
     [Fact]

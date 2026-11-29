@@ -404,7 +404,7 @@ public sealed class BundledItemsTests : IDisposable
     [InlineData("imap", "* OK IMAP ready\r\n", "1")]
     [InlineData("nntp", "200 news ready\r\n", "1")]
     [InlineData("ssh", "SSH-2.0-OpenSSH_9.6\r\n", "1")]
-    [InlineData("ssh", "not ssh\r\n", "0")]
+    [InlineData("ssh", "not ssh\r\n", "0", Traits = ["Category", "Slow"])]                // waits out the check's 3 s for an SSH greeting
     [InlineData("telnet", "\xff\xfd\x18login: ", "1")]
     public async Task A_service_check_reads_the_protocol_s_greeting(string service, string greeting, string up)
     {

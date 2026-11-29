@@ -18,8 +18,27 @@ namespace Community.Zabbix.PowerShell;
 /// connection, and PowerShell composes parameters only through the class hierarchy (<see cref="ZabbixTlsCmdlet"/>
 /// says why not dynamic parameters). <c>ModuleShapeTests</c> holds the two declarations to one shape.
 /// </remarks>
-public abstract class ZabbixServerWireCmdlet : ZabbixServerCmdlet, IZabbixTlsParameters
+public abstract class ZabbixServerWireCmdlet : ZabbixServerCmdlet, IZabbixTlsParameters, IZabbixRetryParameters
 {
+    /// <summary>
+    /// How many times the request is sent again after it failed, as <c>Invoke-RestMethod -MaximumRetryCount</c> retries; none
+    /// when omitted, so a failure is reported at once. A request no node received (the connection or its TLS handshake failed
+    /// before it was written) goes again, and so does a read (<c>queue.get</c>, <c>status.get</c>, <c>expressions.evaluate</c>)
+    /// whatever failed; values, an item test or a message the server may have taken never go twice, and neither does a
+    /// request the server refused or a TLS handshake either end refused.
+    /// </summary>
+    [Parameter]
+    [ValidateRange(0, int.MaxValue)]
+    public int MaximumRetryCount { get; set; }
+
+    /// <summary>
+    /// How long, in seconds, a retry waits after the failed try, as <c>Invoke-RestMethod -RetryIntervalSec</c> waits: 5 when
+    /// omitted, the same before every retry.
+    /// </summary>
+    [Parameter]
+    [ValidateRange(1, ZabbixRetryParameters.LongestIntervalSec)]
+    public int RetryIntervalSec { get; set; } = ZabbixRetryParameters.DefaultIntervalSec;
+
     /// <summary>
     /// How the connection to the trapper is protected (Zabbix's <c>TLSConnect</c>): <c>Unencrypted</c>,
     /// <c>Psk</c> or <c>Certificate</c> (or <c>cert</c>). When omitted, <c>Psk</c> if
@@ -127,8 +146,8 @@ public abstract class ZabbixServerWireCmdlet : ZabbixServerCmdlet, IZabbixTlsPar
     /// Calls the server's own protocol (<c>queue.get</c>, <c>status.get</c>, <c>item.test</c>, …) over a wire to the
     /// nodes <see cref="ZabbixServerCmdlet.ResolveTrapperAsync"/> answers, tried in order, over <see cref="TrapperOptions"/>,
     /// authenticated with this connection's own token (an API token or the login session; <c>trapper_auth.c</c> takes
-    /// both, per <c>CZabbixServer.php</c>). The wire and its connection live for the call: disposing them releases what
-    /// certificate mode read. Call inside an operation.
+    /// both, per <c>CZabbixServer.php</c>). The call is tried once, or retried as <c>-MaximumRetryCount</c> asks. The wire
+    /// and its connection live for the call: disposing them releases what certificate mode read. Call inside an operation.
     /// </summary>
     /// <typeparam name="T">What the call answers.</typeparam>
     /// <param name="server">The command's <c>-Server</c>, if any.</param>
@@ -142,7 +161,8 @@ public abstract class ZabbixServerWireCmdlet : ZabbixServerCmdlet, IZabbixTlsPar
         IReadOnlyList<DnsEndPoint> nodes = await ResolveTrapperAsync(server, cancellationToken).ConfigureAwait(false);
         string? token = await Connected.GetTokenAsync(cancellationToken).ConfigureAwait(false);
         using ZabbixWireLink link = ZabbixWireLinks.Open(nodes, options, Connected.Time, Connected.Loggers);
-        using var wire = new ZabbixWireClient(link.AsExchange(), new ZabbixWireClientOptions { Server = string.Join(';', nodes.Distinct().Select(ZabbixEndPoint.Format)), Token = token }, Connected.Loggers, Connected.Time, meters: null);
+        using var wire = new ZabbixWireClient(link.AsExchange(), new ZabbixWireClientOptions { Server = string.Join(';', nodes.Distinct().Select(ZabbixEndPoint.Format)), Token = token, Resilience = ZabbixRetryParameters.Wire(this) },
+            Connected.Loggers, Connected.Time, meters: null);
         return await call(wire, cancellationToken).ConfigureAwait(false);
     }
 }

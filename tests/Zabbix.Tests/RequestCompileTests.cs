@@ -15,6 +15,8 @@ namespace Community.Zabbix.Tests;
 /// </summary>
 /// <remarks>Compiling allocates, so these run in the probes' collection, as the documents' samples do.</remarks>
 [Collection(nameof(ChannelsProbeTests))]
+// Reads only the repository: the same on every system, so CI runs it once, on Linux (docs/TESTING.md, "Traits").
+[Trait("Scope", "Repository")]
 public sealed class RequestCompileTests
 {
     private const string Usings = """

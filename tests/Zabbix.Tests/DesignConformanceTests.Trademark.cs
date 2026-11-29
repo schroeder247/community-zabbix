@@ -21,6 +21,8 @@ namespace Community.Zabbix.Tests;
 /// so these run in the probes' collection: one after another with them, never beside them.
 /// </remarks>
 [Collection(nameof(ChannelsProbeTests))]
+// Reads only the repository: the same on every system, so CI runs it once, on Linux (docs/TESTING.md, "Traits").
+[Trait("Scope", "Repository")]
 public sealed partial class DesignConformanceTrademarkTests
 {
     /// <summary>The policy's own sentence, as its "Rules of use" give it.</summary>
@@ -84,6 +86,8 @@ public sealed partial class DesignConformanceTrademarkTests
         Assert.EndsWith(" " + Notice, footer, StringComparison.Ordinal);
     }
 
+    // Runs git ls-files.
+    [Trait("Category", "Process")]
     [Fact]
     public async Task No_tracked_document_words_the_trademark_or_the_affiliation_differently()
     {

@@ -20,6 +20,8 @@ namespace Community.Zabbix.Tests;
 /// diagnostics; the generated clients speak the wire, gate on the server's version and compose what 8.0 removed; and
 /// the checked-in description is held to facts a model reflected from the public documentation gets wrong (golden checks).
 /// </summary>
+// Reads only the repository: the same on every system, so CI runs it once, on Linux (docs/TESTING.md, "Traits").
+[Trait("Scope", "Repository")]
 public sealed class GeneratedApiTests
 {
     private static readonly string SchemaPath = Path.Combine(AppContext.BaseDirectory, "schema", "zabbix-api.json");

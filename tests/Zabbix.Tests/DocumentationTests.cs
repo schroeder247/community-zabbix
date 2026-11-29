@@ -15,6 +15,8 @@ namespace Community.Zabbix.Tests;
 /// </summary>
 /// <remarks>Compiling allocates, so these run in the probes' collection, as the trademark rule's do.</remarks>
 [Collection(nameof(ChannelsProbeTests))]
+// Reads only the repository: the same on every system, so CI runs it once, on Linux (docs/TESTING.md, "Traits").
+[Trait("Scope", "Repository")]
 public sealed partial class DocumentationTests
 {
     private const string RepositoryUrl = "https://github.com/schroeder247/community-zabbix/";

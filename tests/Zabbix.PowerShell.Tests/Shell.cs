@@ -31,11 +31,14 @@ internal sealed class Shell : IDisposable
     /// <summary>
     /// A runspace with all three modules imported, Community.Zabbix first (Community.Zabbix.Agent and Community.Zabbix.Proxy require it; an already
     /// imported module satisfies RequiredModules), as one folder: this project's output carries the three side by side.
+    /// PowerShell's core modules are imported as it opens too, as a session's script runspace imports them
+    /// (<c>ZabbixScriptRunspace.CoreModules</c>): runspaces opened in parallel that auto-load the same module at once can
+    /// miss it, so a test's script never waits on an auto-load.
     /// </summary>
     public static Shell Open()
     {
         var state = InitialSessionState.CreateDefault2();
-        state.ImportPSModule([.. ModuleUnderTest.All.Select(module => module.Manifest)]);
+        state.ImportPSModule([.. Sessions.ZabbixScriptRunspace.CoreModules, .. ModuleUnderTest.All.Select(module => module.Manifest)]);
         foreach (Type type in new[] { typeof(RemoveZbxTestHostCommand), typeof(InvokeZbxTestLogCommand), typeof(InvokeZbxTestStreamCommand), typeof(ResolveZbxTestTrapperCommand), typeof(InvokeZbxTestShouldChangeCommand) })
         {
             CmdletAttribute cmdlet = type.GetCustomAttributes(typeof(CmdletAttribute), false).Cast<CmdletAttribute>().Single();

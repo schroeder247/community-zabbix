@@ -90,6 +90,8 @@ public sealed class WireTlsCommandsTests : IDisposable
             .Select(attribute => attribute.GetType().Name).Order(StringComparer.Ordinal));
     }
 
+    // The first Get-Help in a runspace reads the module's whole help file (2 to 3 s).
+    [Trait("Category", "Slow")]
     [Fact]
     public void The_help_names_every_TLS_word_on_a_server_wire_and_a_proxy_command()
     {

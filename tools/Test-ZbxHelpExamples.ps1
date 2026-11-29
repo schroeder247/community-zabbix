@@ -27,13 +27,23 @@
     (up to CacheUpdateFrequency, 60 s by default): a file that creates an item and then sends to it must wait on the
     effect (resend until Processed is 1, or read the value back), never sleep a fixed time.
 
-    After each file every object whose name starts with -Prefix is deleted (JSON-RPC, by id, dependents first), so
-    the next file starts from the fixtures again. Writes one result row per file. -Prefix carries a run id
-    (zbx-doc-ex-<8 hex>-), so the fixtures and sweeps of two runs against one server never touch each other's
+    Before each file every object whose name starts with its namespace's prefix is deleted (JSON-RPC, by id,
+    dependents first), so every file starts from the fixtures again. Writes one result row per file. -Prefix carries a
+    run id (zbx-doc-ex-<8 hex>-), so the fixtures and sweeps of two runs against one server never touch each other's
     objects; the run deletes only its own.
 
+    -ThrottleLimit examples run at once, each worker in a namespace of its own: the run's prefix and the worker's
+    number (zbx-doc-ex-<8 hex>-2-), under which it creates its fixtures, rewrites its examples and sweeps, so examples
+    that run at the same time never see each other's objects. An example whose effect reaches past the objects it
+    names cannot be kept to a namespace, so it runs alone, in the run's own prefix, before the workers start: one that
+    changes a server-wide setting, creates a user directory or an MFA method (the first of each becomes the server's
+    default), creates or changes a rule over every host's events, or calls Invoke-ZbxApi or Import-ZbxConfiguration
+    ($AloneCommands below). An example that starts a passive agent or proxy listens on a fixed local port
+    ($ListenerCommands), so only one of those runs at a time. The rows keep the examples' order. -ThrottleLimit 1 runs
+    every example one at a time, in that order, in the run's own prefix.
+
     The generated examples (the module build writes them to -GeneratedExamplePath; Zabbix.PowerShell.HelpGen's
-    GeneratedExamples) run one at a time, each from the fixtures again, under the same rewriting, fixtures and
+    GeneratedExamples) each run on their own, from the fixtures again, under the same rewriting, fixtures and
     sweep. Each first runs its setup: the example that creates the object it works on (the first example of the
     object's New- command, shown or replaced by a help script, for a Get-, Set- or Remove- example) and, before that,
     the creating example of every other object it names by that object's sample name (schema/zabbix-api.json,
@@ -98,12 +108,18 @@ param(
     [ValidateSet('Script', 'Generated')]
     [string[]]$Kind = @('Script', 'Generated'),
 
+    # How many examples run at once, each worker in a namespace of its own (see the description); 1 runs them one at a
+    # time.
+    [ValidateRange(1, 16)]
+    [int]$ThrottleLimit = 4,
+
     # A file the result rows are also written to, as JSON (tests/lab/live.sh's examples suite reads it).
     [string]$ResultPath
 )
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
+$clock = [Diagnostics.Stopwatch]::StartNew()
 
 # The names the examples may use, and nothing else that creates or changes an object. Longest first, so 'web-0'
 # never shadows 'web-01'. A trailing * in an example ('web-*') reaches the fixtures through the 'web-' stem.
@@ -115,30 +131,11 @@ $Vocabulary = @(
     'Too many requests on web-01'
 ) | Sort-Object Length -Descending
 
-function ConvertTo-Runnable([string]$Text, [string[]]$Extra = @(), [string[]]$Stems = @()) {
-    foreach ($word in @($Vocabulary + $Extra | Sort-Object Length -Descending)) {
-        $Text = [regex]::Replace($Text, "(?<=['""/(])" + [regex]::Escape($word), { param($m) $Prefix + $m.Value })
-    }
-    # A stem only as a whole search word or before a wildcard: 'Server' must not reach the stock image 'Server_(96)'.
-    foreach ($stem in $Stems) {
-        $Text = [regex]::Replace($Text, "(?<=')" + [regex]::Escape($stem) + "(?=\*?')", { param($m) $Prefix + $m.Value })
-    }
-    $Text = $Text.Replace('https://zabbix.example/api_jsonrpc.php', $Uri.AbsoluteUri)
-    $Text.Replace('zabbix.example:10051', $Trapper)
-}
-
 # The token file is read once: the examples get it as a SecureString, the sweep's own JSON-RPC as the header.
 $plainToken = (Get-Content $TokenFile -Raw).Trim()
 $token = ConvertTo-SecureString $plainToken -AsPlainText -Force
 $headers = @{ Authorization = 'Bearer ' + $plainToken }
 Remove-Variable plainToken
-
-function Invoke-Rpc([string]$Method, $Params) {
-    $body = @{ jsonrpc = '2.0'; method = $Method; params = $Params; id = 1 } | ConvertTo-Json -Depth 8 -Compress
-    $r = Invoke-RestMethod -Uri $Uri -Method Post -ContentType 'application/json-rpc' -Headers $headers -Body $body
-    if ($r.PSObject.Properties['error']) { throw "$Method : $($r.error.message) $($r.error.data)" }
-    $r.result
-}
 
 # Dependents before what they hang off (a script limited to a host group blocks the group's delete): (type, id field,
 # name field).
@@ -161,22 +158,6 @@ $SweepTypes = @(
     @('usermacro', 'globalmacroid', 'macro')
 )
 
-function Remove-Prefixed {
-    foreach ($t in $SweepTypes) {
-        ($type, $idField, $nameField) = $t
-        $params = if ($type -eq 'usermacro') { @{ globalmacro = $true; output = @($idField, $nameField) } }
-                  else { @{ output = @($idField, $nameField); search = @{ $nameField = $Prefix } } }
-        # A type this version does not have answers "Incorrect API" (-32601, Method not found); anything else is a
-        # failure of the sweep itself, and a sweep that leaves objects behind would fail the next file for no reason.
-        try { $hits = @(Invoke-Rpc "$type.get" $params) }
-        catch { if ([string]$_ -like '*Incorrect API*' -or [string]$_ -like '*Method not found*') { continue } else { throw } }
-        $ids = @($hits | Where-Object { $_.$nameField -like "$Prefix*" -or $_.$nameField -like ('{$' + $Prefix.ToUpperInvariant().Replace('-', '_') + '*') } | ForEach-Object { $_.$idField })
-        if ($ids.Count -eq 0) { continue }
-        $method = if ($type -eq 'usermacro') { 'usermacro.deleteglobal' } else { "$type.delete" }
-        $null = Invoke-Rpc $method $ids
-    }
-}
-
 # The fixtures every example may assume, created under their prefixed names before each file (a script file of its
 # own, so the module tests bind it statically).
 $Fixtures = Get-Content -Raw -LiteralPath (Join-Path $PSScriptRoot 'Test-ZbxHelpExamples.Fixtures.ps1')
@@ -188,76 +169,243 @@ $FixtureNames = @(
     'Database instances'
 )
 
-# A runspace with the modules imported and connected to the server under test, its examples' $ErrorActionPreference
-# 'Stop'. With -AnswerReadHost, Read-Host answers a throwaway password (or text), as a reader would type one.
-function New-ExampleRunspace([switch]$AnswerReadHost) {
-    $ps = [powershell]::Create()
-    $null = $ps.AddScript({
-        param($ModulePath, $Uri, $Token, $AnswerReadHost)
-        $ErrorActionPreference = 'Stop'
-        Import-Module $ModulePath
-        $null = Connect-ZbxServer -Uri $Uri -ApiToken $Token
-        if ($AnswerReadHost) {
-            function global:Read-Host([Parameter(Position = 0)][object]$Prompt, [switch]$AsSecureString, [switch]$MaskInput) {
-                if ($AsSecureString) { ConvertTo-SecureString 'Ex4mple-only-Passw0rd!' -AsPlainText -Force } else { 'example' }
+# Commands whose effect reaches past the objects an example names, so an example that runs one runs alone: the
+# server-wide settings (until the example's teardown puts them back, every other example would run under its change);
+# the objects the server makes its default when the first one is created (the first LDAP user directory becomes the
+# default directory, which cannot be deleted while another exists, and the first MFA method the default method); the
+# rules over every host's events (an autoregistration action can add another example's agent host to its group and
+# link its template, and a correlation can close another example's problem); and the commands that can do anything
+# (Invoke-ZbxApi calls whatever method it names, and an import creates whatever its document holds).
+$AloneCommands = @(
+    'Set-ZbxSetting', 'Set-ZbxAuthentication', 'Set-ZbxHousekeeping', 'Set-ZbxAutoregistration',
+    'New-ZbxUserDirectory', 'New-ZbxMfa',
+    'New-ZbxAction', 'Set-ZbxAction', 'New-ZbxCorrelation', 'Set-ZbxCorrelation', 'New-ZbxCepRule', 'Set-ZbxCepRule',
+    'Invoke-ZbxApi', 'Import-ZbxConfiguration'
+)
+
+# Commands that listen on a local port, which the examples fix (30150, 30151, 30160): one such example at a time.
+$ListenerCommands = @('Start-ZbxPassiveAgent', 'Start-ZbxPassiveProxy')
+
+# What one example's run needs: the rewriting, the sweep, the example runspaces and the worker. Defined here and again
+# in each worker's runspace, which ForEach-Object -Parallel gives variables ($using:) but no functions. Each reads
+# $Prefix, the namespace of the runspace it runs in.
+$Runner = {
+    function ConvertTo-Runnable([string]$Text, [string[]]$Extra = @(), [string[]]$Stems = @()) {
+        foreach ($word in @($Vocabulary + $Extra | Sort-Object Length -Descending)) {
+            $Text = [regex]::Replace($Text, "(?<=['""/(])" + [regex]::Escape($word), { param($m) $Prefix + $m.Value })
+        }
+        # A stem only as a whole search word or before a wildcard: 'Server' must not reach the stock image 'Server_(96)'.
+        foreach ($stem in $Stems) {
+            $Text = [regex]::Replace($Text, "(?<=')" + [regex]::Escape($stem) + "(?=\*?')", { param($m) $Prefix + $m.Value })
+        }
+        $Text = $Text.Replace('https://zabbix.example/api_jsonrpc.php', $Uri.AbsoluteUri)
+        $Text.Replace('zabbix.example:10051', $Trapper)
+    }
+
+    # Calls in one request: the API answers a JSON-RPC batch call by call, in order, each call in a transaction of its own.
+    # Returns each call's answer, its result or its error for the caller to judge, in the calls' order.
+    function Invoke-RpcBatch([object[]]$Calls) {
+        $id = 0
+        $body = ConvertTo-Json -InputObject @($Calls | ForEach-Object { @{ jsonrpc = '2.0'; method = $_.Method; params = $_.Params; id = ++$id } }) -Depth 8 -Compress
+        # One array comes back, which Invoke-RestMethod writes as one object; a batch refused whole is one error.
+        $answers = Invoke-RestMethod -Uri $Uri -Method Post -ContentType 'application/json-rpc' -Headers $headers -Body $body
+        $byId = @{}
+        foreach ($answer in @($answers)) {
+            if ($null -eq $answer.id) { throw "batch : $($answer.error.message) $($answer.error.data)" }
+            $byId[[int]$answer.id] = $answer
+        }
+        foreach ($n in 1..$id) { $byId[$n] }
+    }
+
+    # In rounds, each round's reads in one batch and then its deletes in another, dependents first: a delete can take a
+    # later type's objects with it (a host or template its items, triggers, graphs and rules; a discovery rule what it
+    # discovered), so trigger and item each start a round, read only after the round before has deleted.
+    function Remove-Prefixed {
+        $rounds = [System.Collections.Generic.List[object]]::new()
+        foreach ($t in $SweepTypes) {
+            if ($rounds.Count -eq 0 -or $t[0] -in 'trigger', 'item') { $rounds.Add([System.Collections.Generic.List[object]]::new()) }
+            $rounds[$rounds.Count - 1].Add($t)
+        }
+        foreach ($round in $rounds) {
+            $answers = @(Invoke-RpcBatch @(foreach ($t in $round) {
+                ($type, $idField, $nameField) = $t
+                $params = if ($type -eq 'usermacro') { @{ globalmacro = $true; output = @($idField, $nameField) } }
+                          else { @{ output = @($idField, $nameField); search = @{ $nameField = $Prefix } } }
+                @{ Method = "$type.get"; Params = $params }
+            }))
+            $deletes = @(for ($i = 0; $i -lt $round.Count; $i++) {
+                ($type, $idField, $nameField) = $round[$i]
+                # A type this version does not have answers "Incorrect API" (-32601, Method not found); anything else is a
+                # failure of the sweep itself, and a sweep that leaves objects behind would fail the next file for no reason.
+                if ($answers[$i].PSObject.Properties['error']) {
+                    $failure = "$type.get : $($answers[$i].error.message) $($answers[$i].error.data)"
+                    if ($failure -like '*Incorrect API*' -or $failure -like '*Method not found*') { continue } else { throw $failure }
+                }
+                $ids = @($answers[$i].result | Where-Object { $_.$nameField -like "$Prefix*" -or $_.$nameField -like ('{$' + $Prefix.ToUpperInvariant().Replace('-', '_') + '*') } | ForEach-Object { $_.$idField })
+                if ($ids.Count -eq 0) { continue }
+                @{ Method = if ($type -eq 'usermacro') { 'usermacro.deleteglobal' } else { "$type.delete" }; Params = $ids }
+            })
+            if ($deletes.Count -eq 0) { continue }
+            $answers = @(Invoke-RpcBatch $deletes)
+            for ($i = 0; $i -lt $deletes.Count; $i++) {
+                if ($answers[$i].PSObject.Properties['error']) { throw "$($deletes[$i].Method) : $($answers[$i].error.message) $($answers[$i].error.data)" }
             }
         }
-    }).AddArgument($ModulePath).AddArgument($Uri).AddArgument($token).AddArgument([bool]$AnswerReadHost)
-    $null = $ps.Invoke(); if ($ps.HadErrors) { $failure = $ps.Streams.Error[0]; $ps.Dispose(); throw $failure }
-    $ps.Commands.Clear()
-    $ps
+    }
+
+    # A runspace with the modules imported and connected to the server under test, its examples' $ErrorActionPreference
+    # 'Stop'. With -AnswerReadHost, Read-Host answers a throwaway password (or text), as a reader would type one.
+    function New-ExampleRunspace([switch]$AnswerReadHost) {
+        $ps = [powershell]::Create()
+        $null = $ps.AddScript({
+            param($ModulePath, $Uri, $Token, $AnswerReadHost)
+            $ErrorActionPreference = 'Stop'
+            # Show-ZbxPage writes the address instead of opening it: a run on a desktop opens no browser tabs.
+            $global:PSDefaultParameterValues['Show-ZbxPage:PassThru'] = $true
+            Import-Module $ModulePath
+            $null = Connect-ZbxServer -Uri $Uri -ApiToken $Token
+            if ($AnswerReadHost) {
+                function global:Read-Host([Parameter(Position = 0)][object]$Prompt, [switch]$AsSecureString, [switch]$MaskInput) {
+                    if ($AsSecureString) { ConvertTo-SecureString 'Ex4mple-only-Passw0rd!' -AsPlainText -Force } else { 'example' }
+                }
+            }
+        }).AddArgument($ModulePath).AddArgument($Uri).AddArgument($token).AddArgument([bool]$AnswerReadHost)
+        $null = $ps.Invoke(); if ($ps.HadErrors) { $failure = $ps.Streams.Error[0]; $ps.Dispose(); throw $failure }
+        $ps.Commands.Clear()
+        $ps
+    }
+
+    # Runs $Text in $Runspace and returns the first error record that reached the stream (null when none did), and the
+    # output count. HadErrors is also set by an error the text catches itself (try/catch, -ErrorAction SilentlyContinue)
+    # and leaves no record behind, so a failure is an error record that reached the stream.
+    function Invoke-ExampleText([powershell]$Runspace, [string]$Text) {
+        $Runspace.Streams.ClearStreams()
+        $null = $Runspace.AddScript("`$ErrorActionPreference = 'Stop'; `$token = `$args[0]`n" + $Text).AddArgument($token)
+        try {
+            $output = $Runspace.Invoke()
+            $record = if ($Runspace.Streams.Error.Count -gt 0) { $Runspace.Streams.Error[0] } else { $null }
+            [pscustomobject]@{ Error = $record; Output = @($output).Count }
+        }
+        catch {
+            $record = if ($_.Exception.InnerException -is [System.Management.Automation.IContainsErrorRecord]) { $_.Exception.InnerException.ErrorRecord } else { $_ }
+            [pscustomobject]@{ Error = $record; Output = 0 }
+        }
+        finally {
+            $Runspace.Commands.Clear()
+        }
+    }
+
+    # A method the server's version does not have: the SDK refuses it before sending (ZabbixVersionException, no Field).
+    function Test-NotInVersion($Record) {
+        for ($e = $Record.Exception; $e; $e = $e.InnerException) {
+            if ($e.GetType().FullName -eq 'Community.Zabbix.ZabbixVersionException' -and -not $e.Field) { return $true }
+        }
+        $false
+    }
+
+    # Runs one example from the fixtures again and returns its result row: a help script whole, in a runspace of its own;
+    # a generated example after its setup, in $Generated, the runspace the worker's generated examples share.
+    function Invoke-Example($Item, [powershell]$Generated) {
+        $started = [Diagnostics.Stopwatch]::StartNew()
+        $row = [ordered]@{ Kind = $Item.Kind; Cmdlet = $Item.Cmdlet; Example = $Item.Example; Status = 'Passed'; Passed = $true; Output = 0; Seconds = 0; Error = $null }
+        Remove-Prefixed
+        if ($Item.Kind -eq 'Script') {
+            $ps = $null
+            try {
+                $ps = New-ExampleRunspace
+                $fixtureRun = Invoke-ExampleText $ps (ConvertTo-Runnable $Fixtures)
+                if ($fixtureRun.Error) { throw "fixtures: $($fixtureRun.Error)" }
+                $run = Invoke-ExampleText $ps (ConvertTo-Runnable $Item.Code $Item.Extra)
+                if ($run.Error) { $row.Status = 'Failed'; $row.Passed = $false; $row.Error = [string]$run.Error }
+                $row.Output = $run.Output
+            }
+            catch {
+                $row.Status = 'Failed'; $row.Passed = $false; $row.Output = 0; $row.Error = [string]$_
+            }
+            finally {
+                if ($ps) { $ps.Dispose() }
+            }
+        }
+        else {
+            $fixtureRun = Invoke-ExampleText $Generated (ConvertTo-Runnable $Fixtures)
+            if ($fixtureRun.Error) { $row.Status = 'Failed'; $row.Passed = $false; $row.Error = "fixtures: $($fixtureRun.Error)" }
+            else {
+                $setup = if ($Item.Setup) { Invoke-ExampleText $Generated (ConvertTo-Runnable $Item.Setup $Item.Extra $Item.Stems) }
+                $run = if (-not ($setup -and $setup.Error)) { Invoke-ExampleText $Generated (ConvertTo-Runnable $Item.Code $Item.Extra $Item.Stems) }
+                $failure = if ($setup -and $setup.Error) { $setup.Error; $row.Error = "setup: $($setup.Error)" } elseif ($run.Error) { $run.Error; $row.Error = [string]$run.Error }
+                if ($failure -and (Test-NotInVersion $failure)) { $row.Status = 'NotInVersion' }
+                elseif ($failure) { $row.Status = 'Failed'; $row.Passed = $false }
+                else { $row.Output = $run.Output }
+            }
+        }
+        $row.Seconds = [math]::Round($started.Elapsed.TotalSeconds, 1)
+        [pscustomobject]$row
+    }
+
+    # Takes examples off the queues until both are empty, runs each and files its row under the example's index; one
+    # from $Listeners only while no other worker runs one ($Gate). Sweeps its namespace when done, so what it leaves
+    # never meets the next phase.
+    function Invoke-Worker($Queue, $Listeners, [System.Threading.SemaphoreSlim]$Gate, $Rows) {
+        $generated = $null
+        try {
+            while ($true) {
+                $item = $null
+                $held = $false
+                if (-not $Listeners.IsEmpty -and $Gate.Wait(0)) {
+                    $held = $Listeners.TryDequeue([ref]$item)
+                    if (-not $held) { $null = $Gate.Release() }
+                }
+                if (-not $held -and -not $Queue.TryDequeue([ref]$item)) {
+                    # Only listener examples are left: wait for the one that runs to end (in steps, so a stop is seen).
+                    if ($Listeners.IsEmpty) { break }
+                    while (-not $Gate.Wait(500)) { }
+                    $held = $Listeners.TryDequeue([ref]$item)
+                    if (-not $held) { $null = $Gate.Release(); break }
+                }
+                try {
+                    if ($item.Kind -eq 'Generated' -and -not $generated) { $generated = New-ExampleRunspace -AnswerReadHost }
+                    $Rows[$item.Index] = Invoke-Example $item $generated
+                }
+                finally {
+                    if ($held) { $null = $Gate.Release() }
+                }
+            }
+            Remove-Prefixed
+        }
+        finally {
+            if ($generated) { $generated.Dispose() }
+        }
+    }
+}
+. $Runner
+
+# Which commands a text runs, by the parser: a command named in a comment or a string runs nothing.
+function Get-CommandName([string]$Text) {
+    [System.Management.Automation.Language.Parser]::ParseInput($Text, [ref]$null, [ref]$null).FindAll({ $args[0] -is [System.Management.Automation.Language.CommandAst] }, $true) |
+        ForEach-Object { $_.GetCommandName() } | Where-Object { $_ }
 }
 
-# Runs $Text in $Runspace and returns the first error record that reached the stream (null when none did), and the
-# output count. HadErrors is also set by an error the text catches itself (try/catch, -ErrorAction SilentlyContinue)
-# and leaves no record behind, so a failure is an error record that reached the stream.
-function Invoke-ExampleText([powershell]$Runspace, [string]$Text) {
-    $Runspace.Streams.ClearStreams()
-    $null = $Runspace.AddScript("`$ErrorActionPreference = 'Stop'; `$token = `$args[0]`n" + $Text).AddArgument($token)
-    try {
-        $output = $Runspace.Invoke()
-        $record = if ($Runspace.Streams.Error.Count -gt 0) { $Runspace.Streams.Error[0] } else { $null }
-        [pscustomobject]@{ Error = $record; Output = @($output).Count }
-    }
-    catch {
-        $record = if ($_.Exception.InnerException -is [System.Management.Automation.IContainsErrorRecord]) { $_.Exception.InnerException.ErrorRecord } else { $_ }
-        [pscustomobject]@{ Error = $record; Output = 0 }
-    }
-    finally {
-        $Runspace.Commands.Clear()
-    }
+# One example to run: its row's names, its text, its setup and words, and how it may share the server.
+$items = [System.Collections.Generic.List[object]]::new()
+# Each result row by its place in the examples' order: an excluded example's at once, the others' when they have run.
+$rows = [System.Collections.Concurrent.ConcurrentDictionary[int, object]]::new()
+function Add-Example([string]$ExampleKind, [string]$Command, [string]$Title, [string]$Code, [string]$Setup, [string[]]$Extra, [string[]]$Stems) {
+    $names = @(Get-CommandName ($Setup + "`n" + $Code))
+    $mode = if (@($names | Where-Object { $AloneCommands -contains $_ }).Count) { 'Alone' }
+            elseif (@($names | Where-Object { $ListenerCommands -contains $_ }).Count) { 'Listener' }
+            else { 'Shared' }
+    # The seconds it waits by design (its sleeps, and a few for each loop to a deadline): the longest start first.
+    $cost = ([regex]::Matches($Setup + $Code, 'Start-Sleep\s+(?:-Seconds\s+)?(\d+)\b') | ForEach-Object { [int]$_.Groups[1].Value } | Measure-Object -Sum).Sum +
+        5 * [regex]::Matches($Setup + $Code, '\$deadline\b').Count
+    $items.Add([pscustomobject]@{ Index = $rows.Count + $items.Count; Kind = $ExampleKind; Cmdlet = $Command; Example = $Title; Code = $Code; Setup = $Setup; Extra = $Extra; Stems = $Stems; Mode = $mode; Cost = $cost })
 }
 
-# A method the server's version does not have: the SDK refuses it before sending (ZabbixVersionException, no Field).
-function Test-NotInVersion($Record) {
-    for ($e = $Record.Exception; $e; $e = $e.InnerException) {
-        if ($e.GetType().FullName -eq 'Community.Zabbix.ZabbixVersionException' -and -not $e.Field) { return $true }
-    }
-    $false
-}
-
-$results = @()
 if ($Kind -contains 'Script') {
 $files = Get-ChildItem $ExamplePath -Filter *.ps1 | Where-Object { $n = $_.BaseName; @($Cmdlet | Where-Object { $n -like $_ }).Count -gt 0 } | Sort-Object Name
-$results += foreach ($file in $files) {
-    Remove-Prefixed
-    $ps = $null
-    try {
-        $ps = New-ExampleRunspace
-        $fixtureRun = Invoke-ExampleText $ps (ConvertTo-Runnable $Fixtures)
-        if ($fixtureRun.Error) { throw "fixtures: $($fixtureRun.Error)" }
-        $text = Get-Content $file.FullName -Raw
-        $extra = @([regex]::Matches($text, '(?m)^#\s*Vocabulary:\s*(.+)$') | ForEach-Object { $_.Groups[1].Value -split ';' } | ForEach-Object Trim | Where-Object { $_ })
-        $run = Invoke-ExampleText $ps (ConvertTo-Runnable $text $extra)
-        $failure = if ($run.Error) { [string]$run.Error } else { $null }
-        [pscustomobject]@{ Kind = 'Script'; Cmdlet = $file.BaseName; Example = ''; Status = if ($failure) { 'Failed' } else { 'Passed' }; Passed = -not $failure; Output = $run.Output; Error = $failure }
-    }
-    catch {
-        [pscustomobject]@{ Kind = 'Script'; Cmdlet = $file.BaseName; Example = ''; Status = 'Failed'; Passed = $false; Output = 0; Error = [string]$_ }
-    }
-    finally {
-        if ($ps) { $ps.Dispose() }
-    }
+foreach ($file in $files) {
+    $text = Get-Content $file.FullName -Raw
+    $extra = @([regex]::Matches($text, '(?m)^#\s*Vocabulary:\s*(.+)$') | ForEach-Object { $_.Groups[1].Value -split ';' } | ForEach-Object Trim | Where-Object { $_ })
+    Add-Example 'Script' $file.BaseName '' $text '' $extra @()
 }
 }
 
@@ -297,56 +445,79 @@ if ($Kind -contains 'Generated') {
 
     $samples = @($creators.Keys)
     $stems = @($samples | ForEach-Object { & $stemOf $_ } | Where-Object { $_ } | Sort-Object -Unique | Sort-Object Length -Descending)
-    $ps = New-ExampleRunspace -AnswerReadHost
-    try {
-        $results += foreach ($entry in $entries | Where-Object Shown) {
-            $command = $entry.Cmdlet
-            if (@($Cmdlet | Where-Object { $command -like $_ }).Count -eq 0) { continue }
-            ($verb, $noun) = $command -split '-Zbx', 2
-            $row = [ordered]@{ Kind = 'Generated'; Cmdlet = $command; Example = $entry.Title; Status = 'Passed'; Passed = $true; Output = 0; Error = $null }
-            # The overlay's reason not to run an example, by its title or by its command's verb.
-            $help = $helpOf[$noun]
-            $notRun = if ($help -and $help.PSObject.Properties['notRun']) {
-                $help.notRun.PSObject.Properties | Where-Object { $_.Name -eq $entry.Title -or $_.Name -eq $verb } | Select-Object -First 1 -ExpandProperty Value
-            }
-            if ($notRun) {
-                $row.Status = 'Excluded'; $row.Error = $notRun
-                [pscustomobject]$row; continue
-            }
-            $own = & $sampleOf $noun
-            $steps = [System.Collections.Generic.List[string]]::new()
-            $seen = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
-            if ($verb -ne 'New' -and $own -and $creators.Contains($own)) {
-                $null = $seen.Add($own)
-                Get-ExampleSetup $creators[$own].Code $own $steps $seen
-                $steps.Add($creators[$own].Code)
-            }
-            Get-ExampleSetup $entry.Code ($verb -eq 'New' ? $own : $null) $steps $seen
-            # What the lab needs before the object's examples run there, after the objects it names exist.
-            if ($help -and $help.PSObject.Properties['liveSetup']) { $steps.Add($help.liveSetup) }
-            # Every name the example and its setup create is prefixed, the names a Set- example renames to included.
-            $all = @($steps) + $entry.Code
-            $renames = @($all | ForEach-Object { [regex]::Matches($_, "Set-Zbx\w+[^|\n]*?-Name '([^']+)'") } | ForEach-Object { $_.Groups[1].Value })
-            $extra = @($samples + $renames | Sort-Object -Unique)
-            Remove-Prefixed
-            $fixtureRun = Invoke-ExampleText $ps (ConvertTo-Runnable $Fixtures)
-            if ($fixtureRun.Error) { $row.Status = 'Failed'; $row.Passed = $false; $row.Error = "fixtures: $($fixtureRun.Error)"; [pscustomobject]$row; continue }
-            $setup = if ($steps.Count) { Invoke-ExampleText $ps (ConvertTo-Runnable ($steps -join "`n") $extra $stems) }
-            $run = if (-not ($setup -and $setup.Error)) { Invoke-ExampleText $ps (ConvertTo-Runnable $entry.Code $extra $stems) }
-            $failure = if ($setup -and $setup.Error) { $setup.Error; $row.Error = "setup: $($setup.Error)" } elseif ($run.Error) { $run.Error; $row.Error = [string]$run.Error }
-            if ($failure -and (Test-NotInVersion $failure)) { $row.Status = 'NotInVersion' }
-            elseif ($failure) { $row.Status = 'Failed'; $row.Passed = $false }
-            else { $row.Output = $run.Output }
-            [pscustomobject]$row
+    foreach ($entry in $entries | Where-Object Shown) {
+        $command = $entry.Cmdlet
+        if (@($Cmdlet | Where-Object { $command -like $_ }).Count -eq 0) { continue }
+        ($verb, $noun) = $command -split '-Zbx', 2
+        # The overlay's reason not to run an example, by its title or by its command's verb.
+        $help = $helpOf[$noun]
+        $notRun = if ($help -and $help.PSObject.Properties['notRun']) {
+            $help.notRun.PSObject.Properties | Where-Object { $_.Name -eq $entry.Title -or $_.Name -eq $verb } | Select-Object -First 1 -ExpandProperty Value
         }
-    }
-    finally {
-        $ps.Dispose()
+        if ($notRun) {
+            $rows[$rows.Count + $items.Count] = [pscustomobject][ordered]@{ Kind = 'Generated'; Cmdlet = $command; Example = $entry.Title; Status = 'Excluded'; Passed = $true; Output = 0; Seconds = 0; Error = $notRun }
+            continue
+        }
+        $own = & $sampleOf $noun
+        $steps = [System.Collections.Generic.List[string]]::new()
+        $seen = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+        if ($verb -ne 'New' -and $own -and $creators.Contains($own)) {
+            $null = $seen.Add($own)
+            Get-ExampleSetup $creators[$own].Code $own $steps $seen
+            $steps.Add($creators[$own].Code)
+        }
+        Get-ExampleSetup $entry.Code ($verb -eq 'New' ? $own : $null) $steps $seen
+        # What the lab needs before the object's examples run there, after the objects it names exist.
+        if ($help -and $help.PSObject.Properties['liveSetup']) { $steps.Add($help.liveSetup) }
+        # Every name the example and its setup create is prefixed, the names a Set- example renames to included.
+        $all = @($steps) + $entry.Code
+        $renames = @($all | ForEach-Object { [regex]::Matches($_, "Set-Zbx\w+[^|\n]*?-Name '([^']+)'") } | ForEach-Object { $_.Groups[1].Value })
+        $extra = @($samples + $renames | Sort-Object -Unique)
+        Add-Example 'Generated' $command $entry.Title $entry.Code ($steps -join "`n") $extra $stems
     }
 }
+
+$queue = [System.Collections.Concurrent.ConcurrentQueue[object]]::new()
+$listeners = [System.Collections.Concurrent.ConcurrentQueue[object]]::new()
+$gate = [System.Threading.SemaphoreSlim]::new(1, 1)
+$alone = @($items | Where-Object Mode -EQ 'Alone')
+if ($ThrottleLimit -eq 1) {
+    foreach ($item in $items) { $queue.Enqueue($item) }
+    Invoke-Worker $queue $listeners $gate $rows
+}
+else {
+    # The examples that run alone go first, here, in the run's own prefix; the worker sweeps it before the others start.
+    $aloneSeconds = $clock.Elapsed.TotalSeconds
+    foreach ($item in $alone) { $queue.Enqueue($item) }
+    Invoke-Worker $queue $listeners $gate $rows
+    $aloneSeconds = $clock.Elapsed.TotalSeconds - $aloneSeconds
+    # The rest, the longest waits first, so that the last to start are short. Before any runspace opens beside another,
+    # every command the examples run is looked up once, here: fresh runspaces that first autoload the same module at the
+    # same moment race in the engine's process-wide module cache, and one can find the command missing.
+    $used = @($items | ForEach-Object { Get-CommandName ($_.Setup + "`n" + $_.Code) } | Where-Object { $_ -notlike '*-Zbx*' } | Sort-Object -Unique)
+    if ($used.Count) { $null = Get-Command -Name $used -ErrorAction SilentlyContinue }
+    foreach ($item in $items | Where-Object Mode -NE 'Alone' | Sort-Object -Stable -Descending Cost) {
+        if ($item.Mode -eq 'Listener') { $listeners.Enqueue($item) } else { $queue.Enqueue($item) }
+    }
+    $runnerText = $Runner.ToString()
+    1..$ThrottleLimit | ForEach-Object -ThrottleLimit $ThrottleLimit -Parallel {
+        Set-StrictMode -Version Latest
+        $ErrorActionPreference = 'Stop'
+        # This worker's namespace, and its own copies of what the runner reads.
+        $Prefix = $using:Prefix + "$_-"
+        ($Uri, $Trapper, $ModulePath, $Vocabulary, $SweepTypes, $Fixtures) = $using:Uri, $using:Trapper, $using:ModulePath, $using:Vocabulary, $using:SweepTypes, $using:Fixtures
+        $token = ($using:token).Copy()
+        $headers = @{} + $using:headers
+        . ([scriptblock]::Create($using:runnerText))
+        Invoke-Worker $using:queue $using:listeners $using:gate $using:rows
+    }
+}
+$results = @(for ($i = 0; $i -lt $rows.Count; $i++) { $rows[$i] })
 Remove-Prefixed
 if ($ResultPath) { ConvertTo-Json -InputObject @($results) -Depth 3 | Set-Content -Path $ResultPath }
 # Rendered before exit: a table still waiting on the formatter's delay is lost when the script exits.
 $results | Format-Table -AutoSize -Wrap | Out-String -Width 200
 $results | Group-Object Kind, Status | ForEach-Object { '{0,-24} {1,4}' -f $_.Name, $_.Count } | Out-String
+$how = if ($ThrottleLimit -eq 1) { 'one at a time' } else { '{0} alone in {1:N0} s, the others {2} at a time' -f $alone.Count, $aloneSeconds, $ThrottleLimit }
+'{0} examples in {1:N0} s, {2}' -f $results.Count, $clock.Elapsed.TotalSeconds, $how
 if (@($results | Where-Object { -not $_.Passed }).Count -gt 0) { exit 1 }

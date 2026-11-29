@@ -8,7 +8,7 @@ Pulls an active proxy's configuration once, with no session.
 ## SYNTAX
 
 ```
-Receive-ZbxProxyConfig [-ProxyName] <string> [-Server] <DnsEndPoint[]> [-Held <ZabbixProxyConfiguration>] [-Tls <ZabbixTlsConnectMode>] [-PskIdentity <string>] [-Psk <SecureString>] [-Certificate <string>] [-CertificateKey <string>] [-CertificateAuthority <string>] [-CertificateRevocationList <string>] [-ServerIssuer <string>] [-ServerSubject <string>] [<CommonParameters>]
+Receive-ZbxProxyConfig [-ProxyName] <string> [-Server] <DnsEndPoint[]> [-Held <ZabbixProxyConfiguration>] [-MaximumRetryCount <int>] [-RetryIntervalSec <int>] [-Tls <ZabbixTlsConnectMode>] [-PskIdentity <string>] [-Psk <SecureString>] [-Certificate <string>] [-CertificateKey <string>] [-CertificateAuthority <string>] [-CertificateRevocationList <string>] [-ServerIssuer <string>] [-ServerSubject <string>] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -89,6 +89,36 @@ The configuration already held (a prior pull's result); everything is asked for 
 | Position | Named |
 | Default value | None |
 | Pipeline input | True (ByValue) |
+| Wildcards | False |
+
+### -MaximumRetryCount
+
+How many times the pull is sent again after it failed, as Invoke-RestMethod -MaximumRetryCount retries; none when omitted, so a failure is reported at once. A configuration is a read, so it goes again whatever failed: the connection, the exchange or the deadline; a server that refused the request or the TLS handshake is reported at once.
+
+| | |
+| --- | --- |
+| Type | `int` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -RetryIntervalSec
+
+How long, in seconds, a retry waits after the failed try, as Invoke-RestMethod -RetryIntervalSec waits: 5 when omitted, the same before every retry.
+
+| | |
+| --- | --- |
+| Type | `int` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
 | Wildcards | False |
 
 ### -Tls

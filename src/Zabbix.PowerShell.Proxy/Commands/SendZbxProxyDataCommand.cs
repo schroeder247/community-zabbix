@@ -2,6 +2,7 @@
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.Management.Automation;
 using System.Net;
+using Community.Zabbix.PowerShell.Diagnostics;
 using Community.Zabbix.Protocol;
 using Community.Zabbix.Proxy;
 
@@ -16,7 +17,7 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// </summary>
 [Cmdlet(VerbsCommunications.Send, "ZbxProxyData", SupportsShouldProcess = true, ConfirmImpact = ConfirmImpact.Low)]
 [OutputType(typeof(ZabbixProxyResponse))]
-public sealed class SendZbxProxyDataCommand : ZabbixWireCmdlet
+public sealed class SendZbxProxyDataCommand : ZabbixWireCmdlet, IZabbixRetryParameters
 {
     /// <summary>The proxy's name as the server knows it.</summary>
     [Parameter(Mandatory = true, Position = 0)]
@@ -52,6 +53,24 @@ public sealed class SendZbxProxyDataCommand : ZabbixWireCmdlet
     [Parameter]
     public Version? Version { get; set; }
 
+    /// <summary>
+    /// How many times the page is sent again after it failed, as <c>Invoke-RestMethod -MaximumRetryCount</c> retries; none
+    /// when omitted, so a failure is reported at once. A retry is the same upload, whose values the server drops when it has
+    /// them, so it goes again whatever failed: the connection, the exchange or the deadline; a server that refused the
+    /// request or the TLS handshake is reported at once.
+    /// </summary>
+    [Parameter]
+    [ValidateRange(0, int.MaxValue)]
+    public int MaximumRetryCount { get; set; }
+
+    /// <summary>
+    /// How long, in seconds, a retry waits after the failed try, as <c>Invoke-RestMethod -RetryIntervalSec</c> waits: 5 when
+    /// omitted, the same before every retry.
+    /// </summary>
+    [Parameter]
+    [ValidateRange(1, ZabbixRetryParameters.LongestIntervalSec)]
+    public int RetryIntervalSec { get; set; } = ZabbixRetryParameters.DefaultIntervalSec;
+
     private readonly List<ZabbixProxyHistoryItem> _history = [];
 
     /// <inheritdoc/>
@@ -68,13 +87,19 @@ public sealed class SendZbxProxyDataCommand : ZabbixWireCmdlet
         ZabbixProxyHistoryItem[] history = [.. _history];
         // It writes values into the server's history, like Send-ZbxData/-History (ConfirmImpact Low).
         if (!ShouldProcess($"{history.Length} value(s) as proxy {ProxyName}", "Send proxy data")) return;
+        ZabbixProxyBacklog backlog = More ? ZabbixProxyBacklog.More : ZabbixProxyBacklog.None;
+        TimeSpan delay = TimeSpan.FromSeconds(ProxyDelay);
+        // No connection: a retry is logged to this command's own streams (-Verbose).
+        using var loggers = new ZabbixCommandLoggers(time);
         if (TryRun(async cancellationToken =>
             {
-                // The connection lives for the upload: disposing it releases what certificate mode read.
+                // The connection lives for the upload and its retries: disposing it releases what certificate mode read. One
+                // uplink, so a retry is the same session with the same ids, which the server drops when it has them.
                 using ZabbixWireLink link = ZabbixWireLinks.Open(nodes, options, time, loggers: null);
                 var uplink = new ZabbixProxyUplink(link.AsExchange(), ProxyName, new ZabbixProxyUplinkOptions { Version = Version }, loggers: null, time, meters: null);
-                return await uplink.UploadAsync(new ZabbixProxyDataPage { History = history }, More ? ZabbixProxyBacklog.More : ZabbixProxyBacklog.None,
-                    TimeSpan.FromSeconds(ProxyDelay), cancellationToken).ConfigureAwait(false);
+                var page = new ZabbixProxyDataPage { History = history };
+                return await ZabbixRetryParameters.RunAsync(this, "Send-ZbxProxyData", time, loggers.Factory,
+                    token => uplink.UploadAsync(page, backlog, delay, token), cancellationToken).ConfigureAwait(false);
             }, out ZabbixProxyResponse? response, ProxyName))
         {
             WriteObject(response);

@@ -217,6 +217,8 @@ public sealed class DnsItemsTests : IDisposable
         Assert.Equal("The DNS query has no answer to report.", await ErrorAsync("net.dns.record[,example.org,A]"));
     }
 
+    // Waits out the key's own timeout on the real clock.
+    [Trait("Category", "Slow")]
     [Fact]
     public async Task A_silent_server_is_down_with_no_time()
     {
@@ -226,6 +228,8 @@ public sealed class DnsItemsTests : IDisposable
         Assert.Equal("The DNS query has no answer to report.", await ErrorAsync("net.dns.record[127.0.0.1,example.org,A,1,1]"));
     }
 
+    // Waits out the key's own timeout on the real clock.
+    [Trait("Category", "Slow")]
     [Fact]
     public async Task A_silent_server_is_asked_as_many_times_as_the_key_says()
     {

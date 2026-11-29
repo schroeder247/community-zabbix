@@ -52,6 +52,14 @@ internal static class MockTrapper
         return (port.Value, recorded);
     }
 
+    /// <summary>
+    /// A trapper that records the first <paramref name="frames"/> frames as <see cref="Record"/> does, then goes on answering
+    /// every later frame until it is disposed, as a server that stays up does: an agent that keeps sending (a poll, a meter)
+    /// delivers what it holds when it stops, instead of waiting out its drain against a port nobody listens on. Declared
+    /// before the agent, it is disposed after it.
+    /// </summary>
+    public static RecordingTrapper Recording(int frames) => new(frames);
+
     /// <summary>How many values a recorded frame carried.</summary>
     public static int Values(byte[] frame)
     {
@@ -150,4 +158,60 @@ internal static class MockTrapper
     /// <summary>Upstream's success reply for <paramref name="processed"/> taken and <paramref name="failed"/> refused.</summary>
     public static string Success(int processed, int failed)
         => string.Create(CultureInfo.InvariantCulture, $$"""{"response":"success","info":"processed: {{processed}}; failed: {{failed}}; total: {{processed + failed}}; seconds spent: 0.000100"}""");
+}
+
+/// <summary>What <see cref="MockTrapper.Recording"/> starts: its port, the frames it recorded, and the serving it stops when disposed.</summary>
+internal sealed class RecordingTrapper : IAsyncDisposable
+{
+    private readonly TcpListener _listener = new(IPAddress.Loopback, 0);
+    private readonly CancellationTokenSource _serving = new();
+    private readonly TaskCompletionSource<IReadOnlyList<byte[]>> _recorded = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private readonly Task _loop;
+
+    public RecordingTrapper(int frames)
+    {
+        _listener.Start();
+        Port = ((IPEndPoint)_listener.LocalEndpoint).Port;
+        _loop = ServeAsync(frames, _serving.Token);
+    }
+
+    /// <summary>The port it listens on.</summary>
+    public int Port { get; }
+
+    /// <summary>The first frames' request payloads, in order, once that many arrived.</summary>
+    public Task<IReadOnlyList<byte[]>> Frames => _recorded.Task;
+
+    public async ValueTask DisposeAsync()
+    {
+        await _serving.CancelAsync();
+        await _loop;
+        _listener.Dispose();
+        _serving.Dispose();
+    }
+
+    private async Task ServeAsync(int frames, CancellationToken serving)
+    {
+        List<byte[]> recorded = [];
+        try
+        {
+            while (true)
+            {
+                using TcpClient client = await _listener.AcceptTcpClientAsync(serving);
+                try
+                {
+                    await using NetworkStream stream = client.GetStream();
+                    byte[] request = (await ZabbixHeader.ReadAsync(stream, serving)).ToArray();
+                    if (recorded.Count < frames) recorded.Add(request);
+                    await ZabbixHeader.WriteAsync(stream, Encoding.UTF8.GetBytes(MockTrapper.Success(MockTrapper.Values(request), 0)), serving);
+                    if (recorded.Count == frames) _recorded.TrySetResult(recorded);
+                }
+                catch (IOException) when (!serving.IsCancellationRequested) { /* a peer that went away mid-frame: the next one */ }
+            }
+        }
+        catch (OperationCanceledException) when (serving.IsCancellationRequested) { /* disposed */ }
+        finally
+        {
+            _recorded.TrySetCanceled(serving);                                           // disposed before the count
+        }
+    }
 }

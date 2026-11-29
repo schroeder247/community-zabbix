@@ -14,6 +14,8 @@ namespace Community.Zabbix.PowerShell.Tests;
 /// a sentence. Checked on the built MAML of each module, so a regression in the generator's composition, the overlay's
 /// words or a help script fails here.
 /// </summary>
+// Reads only the repository: the same on every system, so CI runs it once, on Linux (docs/TESTING.md, "Traits").
+[Trait("Scope", "Repository")]
 public sealed partial class HelpQualityTests
 {
     private static readonly XNamespace Command = "http://schemas.microsoft.com/maml/dev/command/2004/10";

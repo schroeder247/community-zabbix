@@ -75,6 +75,15 @@ internal sealed class FakeTrapper : IAsyncDisposable
     public IEnumerable<JsonElement> FramesOf(string request)
         => Frames.Where(frame => frame.Request == request).Select(frame => JsonDocument.Parse(frame.Text).RootElement.Clone());
 
+    /// <summary>
+    /// An answer that resets the connection once the request was read, as a peer that went away does: the client sees the
+    /// connection lost (a reset), not the closed connection upstream's server answers a request it refuses with.
+    /// </summary>
+    public static string Reset(JsonElement request) => ResetReply;
+
+    // The reply Reset answers: never written, the connection is reset instead.
+    private const string ResetReply = "\u0000reset";
+
     /// <summary>Upstream's sender/trapper success reply (<c>processed: N; failed: N; total: N; seconds spent: X</c>).</summary>
     public static string Success(int processed, int failed)
         => string.Create(CultureInfo.InvariantCulture, $$"""{"response":"success","info":"processed: {{processed}}; failed: {{failed}}; total: {{processed + failed}}; seconds spent: 0.000100"}""");
@@ -119,6 +128,12 @@ internal sealed class FakeTrapper : IAsyncDisposable
                 string reply = _script.TryGetValue(request, out Func<JsonElement, string>? answer)
                     ? answer(JsonDocument.Parse(text).RootElement.Clone())
                     : Otherwise(text);
+                if (string.Equals(reply, ResetReply, StringComparison.Ordinal))
+                {
+                    client.Client.LingerState = new LingerOption(enable: true, seconds: 0);   // closed at once: a reset, not a FIN
+                    Interlocked.Increment(ref _refused);
+                    return;
+                }
                 await ZabbixHeader.WriteAsync(stream, Encoding.UTF8.GetBytes(reply), stopping);
             }
             catch (Exception failure) when (failure is TlsException)

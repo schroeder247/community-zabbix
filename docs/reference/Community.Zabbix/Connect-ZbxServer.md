@@ -10,19 +10,19 @@ Connects the session to a Zabbix server with an endpoint and a credential.
 ### Anonymous (Default)
 
 ```
-Connect-ZbxServer [-Uri] <Uri> [-Name <string>] [-Trapper <DnsEndPoint[]>] [-FrontendUri <Uri>] [-SkipCertificateCheck] [-AllowUnencryptedCredential] [-TimeoutSec <int>] [-Proxy <Uri>] [-ProxyCredential <PSCredential>] [-NoDefault] [-PassThru] [-TrapperTls <ZabbixTlsConnectMode>] [-TrapperPskIdentity <string>] [-TrapperPsk <SecureString>] [-TrapperCertificate <string>] [-TrapperCertificateKey <string>] [-TrapperCertificateAuthority <string>] [-TrapperCertificateRevocationList <string>] [-TrapperServerIssuer <string>] [-TrapperServerSubject <string>] [<CommonParameters>]
+Connect-ZbxServer [-Uri] <Uri> [-Name <string>] [-Trapper <DnsEndPoint[]>] [-FrontendUri <Uri>] [-SkipCertificateCheck] [-AllowUnencryptedCredential] [-TimeoutSec <int>] [-MaximumRetryCount <int>] [-RetryIntervalSec <int>] [-Proxy <Uri>] [-ProxyCredential <PSCredential>] [-NoDefault] [-PassThru] [-TrapperTls <ZabbixTlsConnectMode>] [-TrapperPskIdentity <string>] [-TrapperPsk <SecureString>] [-TrapperCertificate <string>] [-TrapperCertificateKey <string>] [-TrapperCertificateAuthority <string>] [-TrapperCertificateRevocationList <string>] [-TrapperServerIssuer <string>] [-TrapperServerSubject <string>] [<CommonParameters>]
 ```
 
 ### ApiToken
 
 ```
-Connect-ZbxServer [-Uri] <Uri> -ApiToken <SecureString> [-Name <string>] [-Trapper <DnsEndPoint[]>] [-FrontendUri <Uri>] [-SkipCertificateCheck] [-AllowUnencryptedCredential] [-TimeoutSec <int>] [-Proxy <Uri>] [-ProxyCredential <PSCredential>] [-NoDefault] [-PassThru] [-TrapperTls <ZabbixTlsConnectMode>] [-TrapperPskIdentity <string>] [-TrapperPsk <SecureString>] [-TrapperCertificate <string>] [-TrapperCertificateKey <string>] [-TrapperCertificateAuthority <string>] [-TrapperCertificateRevocationList <string>] [-TrapperServerIssuer <string>] [-TrapperServerSubject <string>] [<CommonParameters>]
+Connect-ZbxServer [-Uri] <Uri> -ApiToken <SecureString> [-Name <string>] [-Trapper <DnsEndPoint[]>] [-FrontendUri <Uri>] [-SkipCertificateCheck] [-AllowUnencryptedCredential] [-TimeoutSec <int>] [-MaximumRetryCount <int>] [-RetryIntervalSec <int>] [-Proxy <Uri>] [-ProxyCredential <PSCredential>] [-NoDefault] [-PassThru] [-TrapperTls <ZabbixTlsConnectMode>] [-TrapperPskIdentity <string>] [-TrapperPsk <SecureString>] [-TrapperCertificate <string>] [-TrapperCertificateKey <string>] [-TrapperCertificateAuthority <string>] [-TrapperCertificateRevocationList <string>] [-TrapperServerIssuer <string>] [-TrapperServerSubject <string>] [<CommonParameters>]
 ```
 
 ### Credential
 
 ```
-Connect-ZbxServer [-Uri] <Uri> -Credential <PSCredential> [-Name <string>] [-Trapper <DnsEndPoint[]>] [-FrontendUri <Uri>] [-SkipCertificateCheck] [-AllowUnencryptedCredential] [-TimeoutSec <int>] [-Proxy <Uri>] [-ProxyCredential <PSCredential>] [-NoDefault] [-PassThru] [-TrapperTls <ZabbixTlsConnectMode>] [-TrapperPskIdentity <string>] [-TrapperPsk <SecureString>] [-TrapperCertificate <string>] [-TrapperCertificateKey <string>] [-TrapperCertificateAuthority <string>] [-TrapperCertificateRevocationList <string>] [-TrapperServerIssuer <string>] [-TrapperServerSubject <string>] [<CommonParameters>]
+Connect-ZbxServer [-Uri] <Uri> -Credential <PSCredential> [-Name <string>] [-Trapper <DnsEndPoint[]>] [-FrontendUri <Uri>] [-SkipCertificateCheck] [-AllowUnencryptedCredential] [-TimeoutSec <int>] [-MaximumRetryCount <int>] [-RetryIntervalSec <int>] [-Proxy <Uri>] [-ProxyCredential <PSCredential>] [-NoDefault] [-PassThru] [-TrapperTls <ZabbixTlsConnectMode>] [-TrapperPskIdentity <string>] [-TrapperPsk <SecureString>] [-TrapperCertificate <string>] [-TrapperCertificateKey <string>] [-TrapperCertificateAuthority <string>] [-TrapperCertificateRevocationList <string>] [-TrapperServerIssuer <string>] [-TrapperServerSubject <string>] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -213,7 +213,37 @@ Sends the API token or the password to an endpoint that is plain http on another
 
 ### -TimeoutSec
 
-How long, in seconds, one API request may take, retries included; the SDK's deadlines (10 s per attempt, 30 s in all) when omitted.
+How long, in seconds, one try of an API request may take; the SDK's deadline (10 s) when omitted. A request is tried once unless -MaximumRetryCount is given, and each retry then has as long again.
+
+| | |
+| --- | --- |
+| Type | `int` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -MaximumRetryCount
+
+How many times an API request that failed is sent again, as Invoke-RestMethod -MaximumRetryCount retries; none when omitted, so a server that is down is reported at once. A read goes again after a failure a retry can help (the connection, a timeout, an HTTP 408, 429 or 5xx status, a frontend that could not start); a change goes again only when it never reached the server, so nothing is done twice. Every command of this connection retries so.
+
+| | |
+| --- | --- |
+| Type | `int` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -RetryIntervalSec
+
+How long, in seconds, a retry waits after the failed try, as Invoke-RestMethod -RetryIntervalSec waits: 5 when omitted, the same before every retry. A server's answer that names its own wait (Retry-After) is waited instead.
 
 | | |
 | --- | --- |

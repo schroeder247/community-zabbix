@@ -8,7 +8,7 @@ Asks a Zabbix agent for item values, as zabbix_get does.
 ## SYNTAX
 
 ```
-Get-ZbxAgentItem [-Agent] <DnsEndPoint> [-Key] <string[]> [-Timeout <TimeSpan>] [-Tls <ZabbixTlsConnectMode>] [-PskIdentity <string>] [-Psk <SecureString>] [-Certificate <string>] [-CertificateKey <string>] [-CertificateAuthority <string>] [-CertificateRevocationList <string>] [-ServerIssuer <string>] [-ServerSubject <string>] [<CommonParameters>]
+Get-ZbxAgentItem [-Agent] <DnsEndPoint> [-Key] <string[]> [-Timeout <TimeSpan>] [-MaximumRetryCount <int>] [-RetryIntervalSec <int>] [-Tls <ZabbixTlsConnectMode>] [-PskIdentity <string>] [-Psk <SecureString>] [-Certificate <string>] [-CertificateKey <string>] [-CertificateAuthority <string>] [-CertificateRevocationList <string>] [-ServerIssuer <string>] [-ServerSubject <string>] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -87,6 +87,36 @@ The connect/read timeout, 1 to 300 seconds; 10 seconds by default. Takes Zabbix'
 | Required | False |
 | Position | Named |
 | Default value | 10 seconds |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -MaximumRetryCount
+
+How many times a key is asked again after the agent could not answer, as Invoke-RestMethod -MaximumRetryCount retries; none when omitted, so a failure is reported at once. A read changes nothing, so it goes again whatever failed: the connection, the exchange or the deadline; an agent that refused the TLS handshake, or answered that it can't read the key, is reported at once.
+
+| | |
+| --- | --- |
+| Type | `int` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -RetryIntervalSec
+
+How long, in seconds, a retry waits after the failed try, as Invoke-RestMethod -RetryIntervalSec waits: 5 when omitted, the same before every retry.
+
+| | |
+| --- | --- |
+| Type | `int` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
 | Pipeline input | False |
 | Wildcards | False |
 

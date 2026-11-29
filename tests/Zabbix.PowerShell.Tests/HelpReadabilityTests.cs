@@ -64,6 +64,8 @@ public sealed partial class HelpReadabilityTests
         Assert.Empty(repeated);
     }
 
+    // The first Get-Help in a runspace reads the module's whole help file (2 to 3 s).
+    [Trait("Category", "Slow")]
     [Fact]
     public void Get_Help_shows_the_parameter_type_position_and_pipeline_input()
     {

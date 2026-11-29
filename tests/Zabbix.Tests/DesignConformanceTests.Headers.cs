@@ -17,6 +17,8 @@ namespace Community.Zabbix.Tests;
 /// run in the probes' collection: one after another with them, never beside them.
 /// </remarks>
 [Collection(nameof(ChannelsProbeTests))]
+// Reads only the repository: the same on every system, so CI runs it once, on Linux (docs/TESTING.md, "Traits").
+[Trait("Scope", "Repository")]
 public sealed class DesignConformanceHeaderTests
 {
     private static readonly string[] HeaderedExtensions = [".cs", ".ps1", ".psm1", ".psd1", ".sh", ".py", ".yml", ".csproj", ".props", ".targets"];
@@ -28,6 +30,8 @@ public sealed class DesignConformanceHeaderTests
     /// <summary>How far down the header may start: after a <c>#!</c> line, a project's opening tag, or a comment opener.</summary>
     private const int HeaderWindow = 6;
 
+    // Runs git ls-files.
+    [Trait("Category", "Process")]
     [Fact]
     public async Task Every_tracked_source_and_document_carries_the_licence_header()
     {

@@ -113,7 +113,7 @@ public sealed class ZabbixConnection : IDisposable
     /// <param name="exportTelemetry">Whether the module was imported with an OTLP endpoint.</param>
     /// <param name="time">The clock the connection runs on (the runspace context's).</param>
     /// <param name="frontend">The web frontend, when it is not at the endpoint's folder (<see cref="ZabbixClientOptions.FrontendUri"/>).</param>
-    /// <param name="http">The HTTP knobs that differ from the SDK's pipeline (<see cref="ZabbixHttpSettings"/>).</param>
+    /// <param name="http">The HTTP knobs that differ from the SDK's pipeline (<see cref="ZabbixHttpSettings"/>); without them, the SDK's deadlines and no retry.</param>
     /// <param name="allowUnencryptedCredentials">Whether a credential may go to a plain <c>http</c> endpoint on another host (<see cref="ZabbixClientOptions.AllowUnencryptedCredentials"/>).</param>
     internal static ZabbixConnection Open(string name, Uri endpoint, ZabbixCredential credential, bool exportTelemetry, TimeProvider? time = null, Uri? frontend = null, ZabbixHttpSettings? http = null, bool allowUnencryptedCredentials = false)
     {
@@ -133,7 +133,8 @@ public sealed class ZabbixConnection : IDisposable
                 options.FrontendUri = frontend;
                 options.AllowUnencryptedCredentials = allowUnencryptedCredentials;
             });
-        http?.ApplyTo(server);
+        // The module's own rule, whatever the caller gave: a request is tried once unless retries were asked for.
+        (http ?? new ZabbixHttpSettings(SkipCertificateCheck: false, Timeout: null, Proxy: null, ProxyCredential: null)).ApplyTo(server);
         services.AddSingleton<ZabbixPowerShellTelemetry>();
         if (exportTelemetry) ZabbixModuleTelemetry.AddOtlpExport(services);
 

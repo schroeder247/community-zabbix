@@ -7,15 +7,19 @@ namespace Community.Zabbix.PowerShell;
 
 /// <summary>
 /// The HTTP knobs <c>Connect-ZbxServer</c> takes as <c>Invoke-RestMethod</c> does (<c>-SkipCertificateCheck</c>,
-/// <c>-TimeoutSec</c>, <c>-Proxy</c>, <c>-ProxyCredential</c>), applied through the server's builder as an application
-/// applies its own (<c>ConfigureHttpClientBuilder</c>, <c>WithTimeout</c>): the SDK's handler is configured, never replaced, and the
-/// deadline is the standard resilience handler's.
+/// <c>-TimeoutSec</c>, <c>-Proxy</c>, <c>-ProxyCredential</c>, <c>-MaximumRetryCount</c>, <c>-RetryIntervalSec</c>), applied
+/// through the server's builder as an application applies its own (<c>ConfigureHttpClientBuilder</c>, <c>WithTimeout</c>,
+/// <c>ConfigureResilience</c>): the SDK's handler is configured, never replaced, and the deadlines and the retries are the
+/// standard resilience handler's.
 /// </summary>
 /// <param name="SkipCertificateCheck">Accepts any server certificate (a self-signed frontend).</param>
-/// <param name="Timeout">How long one request may take, retries included; the SDK's deadlines when <see langword="null"/>.</param>
+/// <param name="Timeout">How long one try of a request may take; the SDK's deadlines when <see langword="null"/>.</param>
 /// <param name="Proxy">The HTTP proxy; the system's when <see langword="null"/>.</param>
 /// <param name="ProxyCredential">The proxy's credential.</param>
-internal sealed record ZabbixHttpSettings(bool SkipCertificateCheck, TimeSpan? Timeout, Uri? Proxy, NetworkCredential? ProxyCredential)
+/// <param name="MaximumRetryCount">How many times a request that failed is sent again; 0 sends each once.</param>
+/// <param name="RetryIntervalSec">How long, in seconds, each retry waits.</param>
+internal sealed record ZabbixHttpSettings(bool SkipCertificateCheck, TimeSpan? Timeout, Uri? Proxy, NetworkCredential? ProxyCredential,
+    int MaximumRetryCount = 0, int RetryIntervalSec = ZabbixRetryParameters.DefaultIntervalSec)
 {
     /// <summary>Applies the knobs to the server <paramref name="server"/> registers.</summary>
     /// <param name="server">The server's builder, from <c>AddZabbixClient</c>.</param>
@@ -37,7 +41,9 @@ internal sealed record ZabbixHttpSettings(bool SkipCertificateCheck, TimeSpan? T
                 }
             }));
         }
-        // One request may take the whole deadline, retries included.
+        // One try may take the whole deadline; the retries, when asked for, add their tries and waits to the total.
         if (Timeout is { } deadline) server.WithTimeout(deadline);
+        int count = MaximumRetryCount, interval = RetryIntervalSec;
+        server.ConfigureResilience(options => ZabbixRetryParameters.Api(options, count, interval));
     }
 }

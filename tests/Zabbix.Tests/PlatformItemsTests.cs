@@ -105,6 +105,8 @@ public sealed class PlatformItemsTests : IDisposable
 
     private static double Percent(string value) => double.Parse(value, NumberStyles.Float, CultureInfo.InvariantCulture);
 
+    // Runs mkfifo.
+    [Trait("Category", "Process")]
     [Fact]
     public async Task Exists_tells_every_type_of_file_apart()
     {
@@ -300,6 +302,8 @@ public sealed class PlatformItemsTests : IDisposable
         Assert.Equal("The key's first parameter is not valid.", await ErrorAsync(_files, "vfs.dir.get[]"));
     }
 
+    // Runs mkfifo.
+    [Trait("Category", "Process")]
     [Fact]
     public async Task Links_are_not_followed_and_a_special_file_has_its_own_type()
     {
@@ -329,6 +333,8 @@ public sealed class PlatformItemsTests : IDisposable
         Assert.Equal("2", await ValueAsync(_files, $@"vfs.dir.count[{_root},,,,,,,,,,""^drop$""]"));
     }
 
+    // Runs ln.
+    [Trait("Category", "Process")]
     [Fact]
     public async Task A_directorys_size_counts_a_file_with_two_names_once()
     {
@@ -449,6 +455,8 @@ public sealed class PlatformItemsTests : IDisposable
         Assert.Contains("Not supported", await ErrorAsync(system, "vm.vmemory.size"), StringComparison.Ordinal);
     }
 
+    // Samples the processors over two seconds.
+    [Trait("Category", "Slow")]
     [Fact]
     public async Task A_Mac_samples_its_processors()
     {

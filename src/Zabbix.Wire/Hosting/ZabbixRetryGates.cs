@@ -1,5 +1,6 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+using System.Security.Authentication;
 using System.Text.Json;
 using Community.Zabbix.Protocol;
 using Polly;
@@ -29,12 +30,16 @@ internal static class ZabbixRetryGates
 {
     /// <summary>
     /// The wire client's: a request no node received, and one the server may have received only when the table says it may
-    /// go again (<see cref="ZabbixRequestTable"/>). Never the server's refusal or a failure that is the client's own.
+    /// go again (<see cref="ZabbixRequestTable"/>). Never the server's refusal, a failure that is the client's own, or a TLS
+    /// handshake either end refused (an <see cref="AuthenticationException"/>: a certificate, a pin or a pre-shared key that
+    /// doesn't match, which the next attempt would meet again). A handshake the peer cut is an <see cref="IOException"/>, and
+    /// goes again as any request no node received does.
     /// </summary>
     public static bool Request(in RetryPredicateArguments<object> arguments)
         => arguments.Outcome.Exception is { } failure
            && !arguments.Context.CancellationToken.IsCancellationRequested
            && IsFailure(failure)
+           && failure is not AuthenticationException
            && (ZabbixUnsent.IsUnsent(failure) || ZabbixRequestTable.MayRepeat(arguments.Context.OperationKey));
 
     /// <summary>

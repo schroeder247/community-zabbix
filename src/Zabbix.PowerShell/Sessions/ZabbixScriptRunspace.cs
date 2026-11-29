@@ -70,12 +70,16 @@ internal sealed class ZabbixScriptRunspace : IAsyncDisposable
     {
         // With the modules in it: a handler that calls Get-ZbxHost gets "not recognized" in a bare default runspace. The
         // manifests beside the module assemblies, as Import-Module loaded them: Community.Zabbix first (a sibling
-        // requires it), then the sibling module that owns the session.
+        // requires it), then the sibling module that owns the session. PowerShell's own core modules are imported up front
+        // too, rather than left to the first command that needs them (Start-Sleep, Get-Date, ConvertTo-Json): auto-loading
+        // imports a module with its errors ignored, and fresh runspaces that auto-load the same module at the same moment
+        // can each find the command but not the module ("found in the module, but the module could not be loaded"), seen
+        // on Windows; a module imported as the runspace opens is not looked up that way.
         if (state is null)
         {
             state = InitialSessionState.CreateDefault2();
             string[] manifests = [.. new[] { Manifest(typeof(ZabbixScriptRunspace), "Community.Zabbix"), module }.OfType<string>().Where(System.IO.File.Exists)];
-            if (manifests.Length > 0) state.ImportPSModule(manifests);
+            state.ImportPSModule([.. CoreModules, .. manifests]);
         }
         _runspace = RunspaceFactory.CreateRunspace(state);
         _runspace.Open();
@@ -85,6 +89,9 @@ internal sealed class ZabbixScriptRunspace : IAsyncDisposable
         _sessionContext = sessionContext;
         _log = log;
     }
+
+    /// <summary>PowerShell's core modules, whose commands a handler's script uses most: imported when the runspace opens.</summary>
+    internal static IReadOnlyList<string> CoreModules { get; } = ["Microsoft.PowerShell.Utility", "Microsoft.PowerShell.Management", "Microsoft.PowerShell.Security"];
 
     /// <summary>The manifest of module <paramref name="name"/>, beside the assembly that declares <paramref name="typeInModule"/>.</summary>
     /// <param name="typeInModule">A type of the module's assembly.</param>

@@ -83,6 +83,7 @@ its asset metadata (PrivateAssets, ExcludeAssets), never a Version. A version bu
     <!-- Property-based tests: generated inputs, shrunk to the smallest failing one, replayable by seed. -->
     <PackageVersion Include="CsCheck" Version="4.9.0" />
     <PackageVersion Include="Microsoft.Testing.Extensions.CodeCoverage" Version="18.12.0" />
+    <PackageVersion Include="Microsoft.Testing.Extensions.GitHubActionsReport" Version="2.5.0" />
     <PackageVersion Include="Microsoft.Testing.Extensions.HangDump" Version="2.5.0" />
     <PackageVersion Include="Microsoft.Testing.Extensions.TrxReport" Version="2.5.0" />
     <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.0" />

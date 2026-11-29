@@ -16,6 +16,8 @@ namespace Community.Zabbix.Tests;
 /// to EXPRESS what those rules say must be inexpressible, and adds rules that
 /// the other suite does not carry. Each rule is also proven on a probe, so it cannot pass by being blind.
 /// </summary>
+// Reads only the repository: the same on every system, so CI runs it once, on Linux (docs/TESTING.md, "Traits").
+[Trait("Scope", "Repository")]
 public sealed partial class AdversarialDesignConformanceTests
 {
     // ---- the build's own gaps: the ban list ----
@@ -29,6 +31,8 @@ public sealed partial class AdversarialDesignConformanceTests
     /// console must fail the library build with the id its mark names: the ban list, not review, keeps these out of the
     /// libraries.
     /// </summary>
+    // Builds the analyzers probe with dotnet.
+    [Trait("Category", "Process")]
     [Theory]
     [MemberData(nameof(GapMarks))]
     public async Task Every_ban_list_gap_is_a_build_error(string file, int line, string id)

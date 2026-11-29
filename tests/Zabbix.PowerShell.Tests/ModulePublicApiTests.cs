@@ -13,6 +13,8 @@ namespace Community.Zabbix.PowerShell.Tests;
 /// <c>Zabbix.Diagnostics</c>, since they are a layer of the same telemetry. Read from each module's compiled metadata, so
 /// generated code is held to it too.
 /// </summary>
+// Reads only the repository: the same on every system, so CI runs it once, on Linux (docs/TESTING.md, "Traits").
+[Trait("Scope", "Repository")]
 public sealed class ModulePublicApiTests
 {
     private const string Contracts = "Community.Zabbix.Abstractions";

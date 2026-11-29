@@ -40,6 +40,9 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
         with:
           global-json-file: global.json
+          # The NuGet global-packages folder, keyed by every project's lock file.
+          cache: true
+          cache-dependency-path: '**/packages.lock.json'
       # docfx loads the source generators from bin/Release (the API model and the clients are generated at build time),
       # so the libraries are built first. Zabbix.Proxy and the EF store reference every other library but Zabbix.Sdk,
       # which the modules reference.

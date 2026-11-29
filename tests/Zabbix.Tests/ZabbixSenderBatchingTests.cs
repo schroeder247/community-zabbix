@@ -4,6 +4,7 @@ using System.Globalization;
 using Community.Zabbix.Hosting;
 using Community.Zabbix.Protocol;
 using Microsoft.Extensions.Logging.Testing;
+using Microsoft.Extensions.Time.Testing;
 
 namespace Community.Zabbix.Tests;
 
@@ -12,15 +13,21 @@ namespace Community.Zabbix.Tests;
 /// (250, upstream's <c>VALUES_MAX</c>) and <see cref="ZabbixSender.MaxBatchBytes"/> bytes a frame, sent in order, each when
 /// the one before was answered. A call answers with the frames' replies summed; a frame that fails after others were taken
 /// stops the call with what was taken and what was not confirmed, so a caller can send the rest without sending anything
-/// twice. A send loop's batch is its own frame, whatever the sender's batch size.
+/// twice. A send loop's batch is its own frame, whatever the sender's batch size. A sender that talks to a trapper here runs
+/// on a clock nobody advances: each frame is a connection of its own, and the node's 10-second deadline on the real clock
+/// failed the forty-frame case once when a loaded runner took that long to connect, a deadline these tests are not about.
 /// </summary>
 public sealed class ZabbixSenderBatchingTests
 {
+    // A sender to the trapper on `port` whose deadlines run on a clock that never moves: only the test's own wait bounds it.
+    private static ZabbixSender Sender(int port, int batchSize = ZabbixSender.DefaultBatchSize)
+        => new([new ZabbixServerNode("127.0.0.1", port)], connection: null, new FakeTimeProvider(), logger: null) { BatchSize = batchSize };
+
     [Fact]
     public async Task Ten_thousand_values_go_in_frames_of_250_as_zabbix_sender_sends_them()
     {
         (int port, Task<IReadOnlyList<byte[]>> frames) = MockTrapper.Record(40);
-        using var sender = new ZabbixSender("127.0.0.1", port);
+        using ZabbixSender sender = Sender(port);
 
         ZabbixSenderResponse response = await sender.SendAsync(Values(10_000), TestContext.Current.CancellationToken);
 
@@ -34,7 +41,7 @@ public sealed class ZabbixSenderBatchingTests
     public async Task A_batch_size_splits_the_values_into_full_frames_and_one_remainder_in_order()
     {
         (int port, Task<IReadOnlyList<byte[]>> frames) = MockTrapper.Record(3);
-        using var sender = new ZabbixSender("127.0.0.1", port) { BatchSize = 3 };
+        using ZabbixSender sender = Sender(port, batchSize: 3);
 
         ZabbixSenderResponse response = await sender.SendAsync(Values(7), TestContext.Current.CancellationToken);
 
@@ -48,7 +55,7 @@ public sealed class ZabbixSenderBatchingTests
     public async Task One_frame_answers_with_the_trapper_s_own_reply()
     {
         (int port, Task<IReadOnlyList<byte[]>> frames) = MockTrapper.Record(1);
-        using var sender = new ZabbixSender("127.0.0.1", port);
+        using ZabbixSender sender = Sender(port);
 
         ZabbixSenderResponse response = await sender.SendAsync(Values(250), TestContext.Current.CancellationToken);
 
@@ -137,7 +144,7 @@ public sealed class ZabbixSenderBatchingTests
     public async Task A_first_frame_that_fails_is_its_own_failure_because_nothing_was_taken()
     {
         (int port, Task<IReadOnlyList<byte[]>> frames) = MockTrapper.Record(1, refuseAt: 0);
-        using var sender = new ZabbixSender("127.0.0.1", port) { BatchSize = 4 };
+        using ZabbixSender sender = Sender(port, batchSize: 4);
 
         await Assert.ThrowsAsync<ZabbixTrapperRefusedException>(() => sender.SendAsync(Values(14), TestContext.Current.CancellationToken));
 

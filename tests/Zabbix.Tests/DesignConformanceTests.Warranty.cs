@@ -17,6 +17,8 @@ namespace Community.Zabbix.Tests;
 /// </summary>
 /// <remarks>Reading the documents allocates, so these run in the probes' collection, as the trademark rule's do.</remarks>
 [Collection(nameof(ChannelsProbeTests))]
+// Reads only the repository: the same on every system, so CI runs it once, on Linux (docs/TESTING.md, "Traits").
+[Trait("Scope", "Repository")]
 public sealed partial class DesignConformanceWarrantyTests
 {
     private const string TrademarkNotice = "This project is not affiliated with, endorsed by or sponsored by Zabbix LLC.";

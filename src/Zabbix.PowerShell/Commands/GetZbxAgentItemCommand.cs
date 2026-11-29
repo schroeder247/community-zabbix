@@ -15,7 +15,7 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// </summary>
 [Cmdlet(VerbsCommon.Get, "ZbxAgentItem")]
 [OutputType(typeof(ZabbixAgentAnswer))]
-public sealed class GetZbxAgentItemCommand : ZabbixWireCmdlet
+public sealed class GetZbxAgentItemCommand : ZabbixWireCmdlet, IZabbixRetryParameters
 {
     /// <summary>
     /// The agent: <c>host</c> or <c>host:port</c> (port 10050 when omitted; an IPv6 address with a port is bracketed,
@@ -36,6 +36,24 @@ public sealed class GetZbxAgentItemCommand : ZabbixWireCmdlet
     [ZabbixDuration(MinimumSeconds = 1, MaximumSeconds = 300)]
     public TimeSpan Timeout { get; set; } = TimeSpan.FromSeconds(10);
 
+    /// <summary>
+    /// How many times a key is asked again after the agent could not answer, as <c>Invoke-RestMethod -MaximumRetryCount</c>
+    /// retries; none when omitted, so a failure is reported at once. A read changes nothing, so it goes again whatever failed:
+    /// the connection, the exchange or the deadline; an agent that refused the TLS handshake, or answered that it can't read
+    /// the key, is reported at once.
+    /// </summary>
+    [Parameter]
+    [ValidateRange(0, int.MaxValue)]
+    public int MaximumRetryCount { get; set; }
+
+    /// <summary>
+    /// How long, in seconds, a retry waits after the failed try, as <c>Invoke-RestMethod -RetryIntervalSec</c> waits: 5 when
+    /// omitted, the same before every retry.
+    /// </summary>
+    [Parameter]
+    [ValidateRange(1, ZabbixRetryParameters.LongestIntervalSec)]
+    public int RetryIntervalSec { get; set; } = ZabbixRetryParameters.DefaultIntervalSec;
+
     /// <inheritdoc/>
     protected override void ProcessRecord()
     {
@@ -49,7 +67,7 @@ public sealed class GetZbxAgentItemCommand : ZabbixWireCmdlet
         // what certificate mode read.
         if (!TryRun(_ => Task.FromResult(ZabbixWireLinks.Open([node], connection, time, loggers.Factory)), out ZabbixWireLink? link, node)) return;
         using ZabbixWireLink owned = link;
-        using var wire = new ZabbixWireClient(owned.AsExchange(), new ZabbixWireClientOptions(), loggers.Factory, time, meters: null);
+        using var wire = new ZabbixWireClient(owned.AsExchange(), new ZabbixWireClientOptions { Resilience = ZabbixRetryParameters.Wire(this) }, loggers.Factory, time, meters: null);
         foreach (string key in Key!)
         {
             if (TryRun(cancellationToken => wire.GetAgentItemAsync(ZabbixEndPoint.Format(node), key, cancellationToken), out ZabbixAgentAnswer? answer, key))

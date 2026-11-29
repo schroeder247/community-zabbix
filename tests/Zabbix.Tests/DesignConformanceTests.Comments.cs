@@ -18,6 +18,8 @@ namespace Community.Zabbix.Tests;
 /// run in the probes' collection: one after another with them, never beside them.
 /// </remarks>
 [Collection(nameof(ChannelsProbeTests))]
+// Reads only the repository: the same on every system, so CI runs it once, on Linux (docs/TESTING.md, "Traits").
+[Trait("Scope", "Repository")]
 public sealed partial class DesignConformanceCommentTests
 {
     private static readonly string[] CommentedExtensions = [".cs", ".csproj", ".props", ".targets", ".psd1", ".psm1", ".ps1", ".ps1xml", ".py", ".sh", ".md"];

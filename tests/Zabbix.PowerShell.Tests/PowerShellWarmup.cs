@@ -5,12 +5,12 @@
 namespace Community.Zabbix.PowerShell.Tests;
 
 /// <summary>
-/// Runs once, alone, before the first test: uses <c>ConvertTo-SecureString</c> in one runspace, so the engine's first
-/// autoload of Microsoft.PowerShell.Security, and the process-wide module cache it fills, is done before the tests open
-/// runspaces in parallel. Fresh runspaces that first use the same autoloaded command at the same moment race in that cache,
-/// and one can find the command missing: the first tests of a Windows run, whose <c>Connect-ZbxServer</c> then never ran
-/// and which failed later as <c>not connected</c>. The tests' own inline <c>ConvertTo-SecureString</c> calls find the
-/// module cached.
+/// Runs once, alone, before the first test: opens one runspace and uses <c>ConvertTo-SecureString</c> in it, so the
+/// process's first import of PowerShell's core modules, and the process-wide caches it fills, is done before the tests open
+/// runspaces in parallel. Fresh runspaces that first auto-loaded the same command at the same moment raced in those caches,
+/// and one could find the command missing: the first tests of a Windows run, whose <c>Connect-ZbxServer</c> then never ran
+/// and which failed later as <c>not connected</c>. <see cref="Shell.Open"/> imports the core modules as each runspace
+/// opens, so no test's script auto-loads one.
 /// </summary>
 public sealed class PowerShellWarmup
 {

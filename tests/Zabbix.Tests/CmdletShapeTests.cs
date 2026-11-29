@@ -13,6 +13,8 @@ namespace Community.Zabbix.Tests;
 /// <c>Get-</c>, enum fields taken as switches, get options taken as switches or enum arrays, nested-record builders, the visible and
 /// technical name fields, and the property a field takes where its own name would hide a <c>PSCmdlet</c> member).
 /// </summary>
+// Reads only the repository: the same on every system, so CI runs it once, on Linux (docs/TESTING.md, "Traits").
+[Trait("Scope", "Repository")]
 public sealed class CmdletShapeTests
 {
     private const string Description = """

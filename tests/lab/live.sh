@@ -7,8 +7,11 @@
 #
 #   live.sh [--no-build] [--versions 7.0,7.4,8.0] [csharp|pester|examples|sweep ...]   (default: all four)
 #
-#   csharp   Zabbix.Tests' live classes (Live*: drift, sender, agent, proxy, streams, server facts, defect pins) and the
-#            EF store's tests on the lab PostgreSQL
+# CI runs `live.sh --versions 7.4 csharp pester sweep` on every push and pull request (the live smoke), and every suite
+# against each version nightly and on demand (.github/workflows/ci.yml, jobs smoke and live).
+#
+#   csharp   Zabbix.Tests' live classes (Live*: drift, sender, agent, proxy, streams, server facts, defect pins); the
+#            streams' tests read the lab PostgreSQL. The EF store's own PostgreSQL tests are CI's build job's, not these.
 #   pester   Zabbix.PowerShell.Pester's Live.Tests.ps1, per server
 #   examples tools/Test-ZbxHelpExamples.ps1 per server: every Get-Help example of the three modules, the help scripts
 #            run whole and each generated example on its own
@@ -64,9 +67,8 @@ fi
 
 if has csharp; then
   echo "== csharp" >&2
-  # xunit v3: filters of one kind are ORed.
   "$dotnet" "$root/tests/Zabbix.Tests/bin/$configuration/net10.0/Zabbix.Tests.dll" \
-    --filter-class 'Community.Zabbix.Tests.Live*' --filter-class 'Community.Zabbix.Tests.EfStor*' \
+    --filter-class 'Community.Zabbix.Tests.Live*' \
     --results-directory "$results" --report-xunit-ctrf --report-xunit-ctrf-filename csharp.ctrf.json \
     --progress off --no-ansi >"$results/csharp.log" 2>&1 || status=1
   # The summary is read as plain text: a CI runner can colour it, and a colour code before "  total:" hides the count.

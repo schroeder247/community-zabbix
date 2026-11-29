@@ -104,6 +104,8 @@ Community.Zabbix.PowerShell.Commands.ConnectZbxServerCommand.Credential.get -> S
 Community.Zabbix.PowerShell.Commands.ConnectZbxServerCommand.Credential.set -> void
 Community.Zabbix.PowerShell.Commands.ConnectZbxServerCommand.FrontendUri.get -> System.Uri?
 Community.Zabbix.PowerShell.Commands.ConnectZbxServerCommand.FrontendUri.set -> void
+Community.Zabbix.PowerShell.Commands.ConnectZbxServerCommand.MaximumRetryCount.get -> int
+Community.Zabbix.PowerShell.Commands.ConnectZbxServerCommand.MaximumRetryCount.set -> void
 Community.Zabbix.PowerShell.Commands.ConnectZbxServerCommand.Name.get -> string?
 Community.Zabbix.PowerShell.Commands.ConnectZbxServerCommand.Name.set -> void
 Community.Zabbix.PowerShell.Commands.ConnectZbxServerCommand.NoDefault.get -> System.Management.Automation.SwitchParameter
@@ -114,6 +116,8 @@ Community.Zabbix.PowerShell.Commands.ConnectZbxServerCommand.Proxy.get -> System
 Community.Zabbix.PowerShell.Commands.ConnectZbxServerCommand.Proxy.set -> void
 Community.Zabbix.PowerShell.Commands.ConnectZbxServerCommand.ProxyCredential.get -> System.Management.Automation.PSCredential?
 Community.Zabbix.PowerShell.Commands.ConnectZbxServerCommand.ProxyCredential.set -> void
+Community.Zabbix.PowerShell.Commands.ConnectZbxServerCommand.RetryIntervalSec.get -> int
+Community.Zabbix.PowerShell.Commands.ConnectZbxServerCommand.RetryIntervalSec.set -> void
 Community.Zabbix.PowerShell.Commands.ConnectZbxServerCommand.SkipCertificateCheck.get -> System.Management.Automation.SwitchParameter
 Community.Zabbix.PowerShell.Commands.ConnectZbxServerCommand.SkipCertificateCheck.set -> void
 Community.Zabbix.PowerShell.Commands.ConnectZbxServerCommand.TimeoutSec.get -> int?
@@ -4686,6 +4690,10 @@ Community.Zabbix.PowerShell.Commands.GetZbxAgentItemCommand.Agent.set -> void
 Community.Zabbix.PowerShell.Commands.GetZbxAgentItemCommand.GetZbxAgentItemCommand() -> void
 Community.Zabbix.PowerShell.Commands.GetZbxAgentItemCommand.Key.get -> string![]?
 Community.Zabbix.PowerShell.Commands.GetZbxAgentItemCommand.Key.set -> void
+Community.Zabbix.PowerShell.Commands.GetZbxAgentItemCommand.MaximumRetryCount.get -> int
+Community.Zabbix.PowerShell.Commands.GetZbxAgentItemCommand.MaximumRetryCount.set -> void
+Community.Zabbix.PowerShell.Commands.GetZbxAgentItemCommand.RetryIntervalSec.get -> int
+Community.Zabbix.PowerShell.Commands.GetZbxAgentItemCommand.RetryIntervalSec.set -> void
 Community.Zabbix.PowerShell.Commands.GetZbxAgentItemCommand.Timeout.get -> System.TimeSpan
 Community.Zabbix.PowerShell.Commands.GetZbxAgentItemCommand.Timeout.set -> void
 Community.Zabbix.PowerShell.Commands.GetZbxApiInfoCommand
@@ -5461,10 +5469,14 @@ Community.Zabbix.PowerShell.ZabbixServerWireCmdlet.CertificateKey.get -> string?
 Community.Zabbix.PowerShell.ZabbixServerWireCmdlet.CertificateKey.set -> void
 Community.Zabbix.PowerShell.ZabbixServerWireCmdlet.CertificateRevocationList.get -> string?
 Community.Zabbix.PowerShell.ZabbixServerWireCmdlet.CertificateRevocationList.set -> void
+Community.Zabbix.PowerShell.ZabbixServerWireCmdlet.MaximumRetryCount.get -> int
+Community.Zabbix.PowerShell.ZabbixServerWireCmdlet.MaximumRetryCount.set -> void
 Community.Zabbix.PowerShell.ZabbixServerWireCmdlet.Psk.get -> System.Security.SecureString?
 Community.Zabbix.PowerShell.ZabbixServerWireCmdlet.Psk.set -> void
 Community.Zabbix.PowerShell.ZabbixServerWireCmdlet.PskIdentity.get -> string?
 Community.Zabbix.PowerShell.ZabbixServerWireCmdlet.PskIdentity.set -> void
+Community.Zabbix.PowerShell.ZabbixServerWireCmdlet.RetryIntervalSec.get -> int
+Community.Zabbix.PowerShell.ZabbixServerWireCmdlet.RetryIntervalSec.set -> void
 Community.Zabbix.PowerShell.ZabbixServerWireCmdlet.ServerIssuer.get -> string?
 Community.Zabbix.PowerShell.ZabbixServerWireCmdlet.ServerIssuer.set -> void
 Community.Zabbix.PowerShell.ZabbixServerWireCmdlet.ServerSubject.get -> string?

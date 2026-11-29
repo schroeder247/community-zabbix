@@ -68,9 +68,13 @@ Community.Zabbix.PowerShell.Commands.ReadZbxConnectorStreamCommand.ReadZbxConnec
 Community.Zabbix.PowerShell.Commands.ReceiveZbxProxyConfigCommand
 Community.Zabbix.PowerShell.Commands.ReceiveZbxProxyConfigCommand.Held.get -> Community.Zabbix.Proxy.ZabbixProxyConfiguration?
 Community.Zabbix.PowerShell.Commands.ReceiveZbxProxyConfigCommand.Held.set -> void
+Community.Zabbix.PowerShell.Commands.ReceiveZbxProxyConfigCommand.MaximumRetryCount.get -> int
+Community.Zabbix.PowerShell.Commands.ReceiveZbxProxyConfigCommand.MaximumRetryCount.set -> void
 Community.Zabbix.PowerShell.Commands.ReceiveZbxProxyConfigCommand.ProxyName.get -> string!
 Community.Zabbix.PowerShell.Commands.ReceiveZbxProxyConfigCommand.ProxyName.set -> void
 Community.Zabbix.PowerShell.Commands.ReceiveZbxProxyConfigCommand.ReceiveZbxProxyConfigCommand() -> void
+Community.Zabbix.PowerShell.Commands.ReceiveZbxProxyConfigCommand.RetryIntervalSec.get -> int
+Community.Zabbix.PowerShell.Commands.ReceiveZbxProxyConfigCommand.RetryIntervalSec.set -> void
 Community.Zabbix.PowerShell.Commands.ReceiveZbxProxyConfigCommand.Server.get -> System.Net.DnsEndPoint![]!
 Community.Zabbix.PowerShell.Commands.ReceiveZbxProxyConfigCommand.Server.set -> void
 Community.Zabbix.PowerShell.Commands.RegisterZbxActiveProxyDataProviderCommand
@@ -130,12 +134,16 @@ Community.Zabbix.PowerShell.Commands.SendZbxPassiveProxyHistoryCommand.Value.set
 Community.Zabbix.PowerShell.Commands.SendZbxProxyDataCommand
 Community.Zabbix.PowerShell.Commands.SendZbxProxyDataCommand.History.get -> Community.Zabbix.Proxy.ZabbixProxyHistoryItem![]!
 Community.Zabbix.PowerShell.Commands.SendZbxProxyDataCommand.History.set -> void
+Community.Zabbix.PowerShell.Commands.SendZbxProxyDataCommand.MaximumRetryCount.get -> int
+Community.Zabbix.PowerShell.Commands.SendZbxProxyDataCommand.MaximumRetryCount.set -> void
 Community.Zabbix.PowerShell.Commands.SendZbxProxyDataCommand.More.get -> System.Management.Automation.SwitchParameter
 Community.Zabbix.PowerShell.Commands.SendZbxProxyDataCommand.More.set -> void
 Community.Zabbix.PowerShell.Commands.SendZbxProxyDataCommand.ProxyDelay.get -> long
 Community.Zabbix.PowerShell.Commands.SendZbxProxyDataCommand.ProxyDelay.set -> void
 Community.Zabbix.PowerShell.Commands.SendZbxProxyDataCommand.ProxyName.get -> string!
 Community.Zabbix.PowerShell.Commands.SendZbxProxyDataCommand.ProxyName.set -> void
+Community.Zabbix.PowerShell.Commands.SendZbxProxyDataCommand.RetryIntervalSec.get -> int
+Community.Zabbix.PowerShell.Commands.SendZbxProxyDataCommand.RetryIntervalSec.set -> void
 Community.Zabbix.PowerShell.Commands.SendZbxProxyDataCommand.SendZbxProxyDataCommand() -> void
 Community.Zabbix.PowerShell.Commands.SendZbxProxyDataCommand.Server.get -> System.Net.DnsEndPoint![]!
 Community.Zabbix.PowerShell.Commands.SendZbxProxyDataCommand.Server.set -> void

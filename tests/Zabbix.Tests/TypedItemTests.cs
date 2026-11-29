@@ -261,15 +261,17 @@ public sealed class TypedItemTests
     [Fact]
     public async Task A_typed_poll_sends_for_the_agent_s_host()
     {
-        (int port, Task<IReadOnlyList<byte[]>> frames) = MockTrapper.Record(1);
+        // The trapper stays up after it recorded the frame: the poll keeps sending, and the agent delivers what it holds at
+        // its stop at once instead of waiting out its drain against a closed port.
+        await using RecordingTrapper trapper = MockTrapper.Recording(1);
         await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("web-01")
-            .AddServer($"127.0.0.1:{port}")
+            .AddServer($"127.0.0.1:{trapper.Port}")
             .AddPoll(Requests, TimeSpan.FromMilliseconds(50), () => 42L)
             .Configure(o => o.Send.FlushInterval = TimeSpan.FromMilliseconds(50))
             .Build();
         await agent.StartAsync(TestContext.Current.CancellationToken);
 
-        JsonElement row = RowsOf(await frames.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken))[0];
+        JsonElement row = RowsOf(await trapper.Frames.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken))[0];
 
         Assert.Equal(("web-01", "app.requests", "42"), (row.GetProperty("host").GetString(), row.GetProperty("key").GetString(), row.GetProperty("value").GetString()));
     }
@@ -324,9 +326,9 @@ public sealed class TypedItemTests
         string name = "Typed.Tests." + Guid.NewGuid().ToString("N");
         using Meter meter = new(name);
         Counter<long> sold = meter.CreateCounter<long>("app.sold");
-        (int port, Task<IReadOnlyList<byte[]>> frames) = MockTrapper.Record(3);
+        await using RecordingTrapper trapper = MockTrapper.Recording(3);
         await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("web-01")
-            .AddServer($"127.0.0.1:{port}")
+            .AddServer($"127.0.0.1:{trapper.Port}")
             .AddMeter(name, TimeSpan.FromMilliseconds(50))
             .Configure(o => o.Send.FlushInterval = TimeSpan.FromMilliseconds(50))
             .Build();
@@ -337,7 +339,7 @@ public sealed class TypedItemTests
         sold.Add(3);
         sold.Add(7, new KeyValuePair<string, object?>("colour", "red"));
 
-        List<JsonElement> rows = RowsOf(await frames.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken));
+        List<JsonElement> rows = RowsOf(await trapper.Frames.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken));
         Assert.Contains(rows, row => row.GetProperty("key").GetString() == "app.sold" && row.GetProperty("value").GetString() == "5" && row.GetProperty("host").GetString() == "web-01");
         Assert.Contains(rows, row => row.GetProperty("key").GetString() == "app.sold[red]" && row.GetProperty("value").GetString() == "7");
     }
@@ -350,9 +352,9 @@ public sealed class TypedItemTests
         Gauge<double> level = meter.CreateGauge<double>("app.level");
         meter.CreateObservableGauge("app.queue", () => 9L);
         Histogram<double> latency = meter.CreateHistogram<double>("app.latency");
-        (int port, Task<IReadOnlyList<byte[]>> frames) = MockTrapper.Record(3);
+        await using RecordingTrapper trapper = MockTrapper.Recording(3);
         await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("web-01")
-            .AddServer($"127.0.0.1:{port}")
+            .AddServer($"127.0.0.1:{trapper.Port}")
             .AddMeter(name, TimeSpan.FromMilliseconds(50))
             .Configure(o => o.Send.FlushInterval = TimeSpan.FromMilliseconds(50))
             .Build();
@@ -363,7 +365,7 @@ public sealed class TypedItemTests
         level.Record(2.5);
         latency.Record(100);
 
-        List<JsonElement> rows = RowsOf(await frames.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken));
+        List<JsonElement> rows = RowsOf(await trapper.Frames.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken));
         Assert.Contains(rows, row => row.GetProperty("key").GetString() == "app.level" && row.GetProperty("value").GetString() == "2.5");
         Assert.Contains(rows, row => row.GetProperty("key").GetString() == "app.queue" && row.GetProperty("value").GetString() == "9");
         Assert.DoesNotContain(rows, row => row.GetProperty("key").GetString() == "app.latency");
@@ -377,9 +379,9 @@ public sealed class TypedItemTests
         var logs = new FakeLogCollector();
         using var provider = new FakeLoggerProvider(logs);
         using var loggers = new LoggerFactory([provider]);
-        (int port, Task<IReadOnlyList<byte[]>> frames) = MockTrapper.Record(1);
+        await using RecordingTrapper trapper = MockTrapper.Recording(1);
         await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("web-01")
-            .AddServer($"127.0.0.1:{port}")
+            .AddServer($"127.0.0.1:{trapper.Port}")
             .AddMeter(name, TimeSpan.FromMilliseconds(50))
             .Configure(o => o.Send.FlushInterval = TimeSpan.FromMilliseconds(50))
             .UseLogging(loggers)
@@ -392,7 +394,7 @@ public sealed class TypedItemTests
         meter.CreateCounter<long>("app.good").Add(1);
 
         // A counter sends its running total every cycle, so a slow machine can put several of its rows in one frame.
-        JsonElement[] rows = [.. RowsOf(await frames.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken)).Where(value => value.GetProperty("key").GetString() != "probe.listening")];
+        JsonElement[] rows = [.. RowsOf(await trapper.Frames.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken)).Where(value => value.GetProperty("key").GetString() != "probe.listening")];
         Assert.NotEmpty(rows);
         Assert.All(rows, row => Assert.Equal("app.good", row.GetProperty("key").GetString()));
         Assert.Single(logs.GetSnapshot(), record => record.Id.Id == 3010);

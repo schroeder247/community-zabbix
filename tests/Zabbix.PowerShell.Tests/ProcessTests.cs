@@ -15,6 +15,8 @@ namespace Community.Zabbix.PowerShell.Tests;
 /// The module as pwsh loads it: a fresh process importing the built module folder (where assembly conflicts show), and
 /// the telemetry decision made at import.
 /// </summary>
+// Each test starts pwsh (docs/TESTING.md, "Traits").
+[Trait("Category", "Process")]
 public sealed class ProcessTests
 {
     // The first pwsh on PATH, as a shell finds it (Windows names it pwsh.exe); the Linux package's path when PATH has none.
@@ -445,10 +447,11 @@ public sealed class ProcessTests
         services.AddLogging();
         services.AddOpenTelemetry().WithTracing(tracing => tracing.AddProcessor(new UnansweredExport()));
         using ServiceProvider provider = services.BuildServiceProvider();
-        // Not disposed itself: its Dispose flushes once more (another FlushDeadline against this exporter); the container
-        // it wraps is the test's, disposed above.
+        // Not disposed itself: its Dispose flushes once more (another deadline against this exporter); the container it
+        // wraps is the test's, disposed above. A short deadline: the production one (s_flushDeadline, 10 s) is what the
+        // flush would wait out, and the bound, not its length, is what is tested.
 #pragma warning disable CA2000
-        var exporters = new ZabbixModuleTelemetry.Exporters(provider);
+        var exporters = new ZabbixModuleTelemetry.Exporters(provider, TimeSpan.FromMilliseconds(200));
 #pragma warning restore CA2000
 
         await Task.Run(exporters.Flush, TestContext.Current.CancellationToken)

@@ -87,7 +87,8 @@ public sealed class AdversarialJsonRpcEnvelopeTests
     public async Task An_envelope_is_read_by_its_body_and_a_status_counts_only_when_the_body_is_not_one(string mediaType, HttpStatusCode status, Type? expected)
     {
         using var handler = new Replying("{\"jsonrpc\":\"2.0\",\"error\":{\"code\":-32500,\"message\":\"Application error.\",\"data\":\"No permissions.\"},\"id\":ID}", mediaType, status);
-        using Harness harness = TransportHarness.Build(handler);
+        // A 500 is transient, so the read is retried: at once here, the retries' backoff is not what is tested.
+        using Harness harness = TransportHarness.Build(handler, configure: services => services.AddZabbixClient().ConfigureResilience(resilience => resilience.Retry.Delay = TimeSpan.Zero));
 
         Exception? failure = await Record.ExceptionAsync(() => CallAsync(harness));
 

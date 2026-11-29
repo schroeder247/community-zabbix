@@ -30,6 +30,8 @@ public sealed partial class DesignConformanceTests
     /// string that merely happens to look right — found by comparing against the fields' own runtime values, never a copy
     /// of them kept here.
     /// </summary>
+    // Reads the libraries' whole call graph, which the first such test builds (10 to 17 s).
+    [Trait("Category", "Slow")]
     [Fact]
     public void Telemetry_names_share_the_root_prefix()
     {
@@ -59,6 +61,8 @@ public sealed partial class DesignConformanceTests
     /// attributes (<c>zabbix.tls.*</c>) are shared by every layer that speaks TLS. Read from the IL too, so a literal
     /// the telemetry type writes beside its constants is held to the same rule.
     /// </summary>
+    // Reads the libraries' whole call graph, which the first such test builds (10 to 17 s).
+    [Trait("Category", "Slow")]
     [Theory]
     [InlineData(typeof(ZabbixApiTelemetry), "zabbix.api.")]
     [InlineData(typeof(ZabbixTreeTelemetry), "zabbix.tree.")]
@@ -88,6 +92,8 @@ public sealed partial class DesignConformanceTests
     /// histogram the libraries declare is the one shared base builds — <see cref="ZabbixLayerTelemetry"/> — so this also
     /// proves nothing has grown its own, differently-united, duration instrument beside it).
     /// </summary>
+    // Reads the libraries' whole call graph, which the first such test builds (10 to 17 s).
+    [Trait("Category", "Slow")]
     [Fact]
     public void Every_duration_instrument_is_seconds_double()
     {
@@ -113,6 +119,8 @@ public sealed partial class DesignConformanceTests
     /// five seconds lands in one bucket and no percentile can be read. Read from the IL: every call to
     /// <c>Meter.CreateHistogram</c> in the libraries is the overload that takes an <see cref="InstrumentAdvice{T}"/>.
     /// </summary>
+    // Reads the libraries' whole call graph, which the first such test builds (10 to 17 s).
+    [Trait("Category", "Slow")]
     [Fact]
     public void Every_duration_instrument_carries_bucket_advice()
     {
@@ -149,6 +157,8 @@ public sealed partial class DesignConformanceTests
     /// also directly calls a closer — including a compiler's <c>MoveNext</c>, which is where an <c>async</c> method's own
     /// calls actually live, found here as an ordinary declared method like any other.
     /// </summary>
+    // Reads the libraries' whole call graph, which the first such test builds (10 to 17 s).
+    [Trait("Category", "Slow")]
     [Fact]
     public void Every_exchange_boundary_starts_a_span()
     {

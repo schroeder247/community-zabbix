@@ -25,6 +25,8 @@ public sealed partial class DesignConformanceTests
     /// (CA1002/CA1819), an <c>async</c> method without the suffix (IDE1006): each is a marked line of
     /// <c>tests/probes/Zabbix.Analyzers.Probe</c>, and the probe build must report exactly that id on exactly that line.
     /// </summary>
+    // Builds the analyzers probe with dotnet.
+    [Trait("Category", "Process")]
     [Theory]
     [MemberData(nameof(ProbeMarks))]
     public async Task The_build_rejects_each_probe_violation(string file, int line, string id)
@@ -34,6 +36,8 @@ public sealed partial class DesignConformanceTests
         Assert.Contains(new AnalyzerProbe.ProbeError(file, line, id), errors);
     }
 
+    // Builds the analyzers probe with dotnet.
+    [Trait("Category", "Process")]
     [Fact]
     public async Task The_probe_build_fails_only_where_a_probe_is_marked()
     {

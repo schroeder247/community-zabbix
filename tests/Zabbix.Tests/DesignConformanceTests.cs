@@ -26,6 +26,8 @@ namespace Community.Zabbix.Tests;
 /// list and array exposures, RS0030 the wall clock and sync-over-async. What needs the running program (a validated
 /// container), the whole-assembly view (event ids, call sites) or a nested signature is here.
 /// </summary>
+// Reads only the repository: the same on every system, so CI runs it once, on Linux (docs/TESTING.md, "Traits").
+[Trait("Scope", "Repository")]
 public sealed partial class DesignConformanceTests
 {
     private const BindingFlags Declared =
@@ -93,6 +95,8 @@ public sealed partial class DesignConformanceTests
     /// code: an event defined and never emitted is a boundary that is silent while looking covered. Read from the IL call
     /// sites (<see cref="CallGraph"/>), so a comment or a string that happens to spell the name cannot satisfy it.
     /// </summary>
+    // Reads the libraries' whole call graph, which the first such test builds (10 to 17 s).
+    [Trait("Category", "Slow")]
     [Fact]
     public void Every_catalogued_event_is_emitted_somewhere()
     {
@@ -252,6 +256,8 @@ public sealed partial class DesignConformanceTests
     /// </summary>
     public static TheoryData<string> OptionsTypes => [.. OptionsTypeSet().Select(type => type.FullName!).Order(StringComparer.Ordinal).Select(options => Waivers.Row(nameof(Every_options_type_has_a_validator_the_libraries_use), options))];
 
+    // Reads the libraries' whole call graph, which the first such test builds (10 to 17 s).
+    [Trait("Category", "Slow")]
     [Theory]
     [MemberData(nameof(OptionsTypes))]
     public void Every_options_type_has_a_validator_the_libraries_use(string options)
