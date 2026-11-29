@@ -130,7 +130,11 @@ internal sealed class FakeTrapper : IAsyncDisposable
                     : Otherwise(text);
                 if (string.Equals(reply, ResetReply, StringComparison.Ordinal))
                 {
-                    client.Client.LingerState = new LingerOption(enable: true, seconds: 0);   // closed at once: a reset, not a FIN
+                    // Closed at once with no linger: a reset (RST). The socket is closed here, before the stream's
+                    // disposal, which would shut it down first and send a FIN: Linux and Windows then report the end of
+                    // the stream, upstream's refusal, where macOS reports the reset.
+                    client.Client.LingerState = new LingerOption(enable: true, seconds: 0);
+                    client.Client.Close();
                     Interlocked.Increment(ref _refused);
                     return;
                 }
