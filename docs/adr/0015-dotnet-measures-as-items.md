@@ -6,6 +6,7 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
 
 - **Status:** Accepted
 - **Date:** 2026-11-29
+- **Amended by:** [0016](0016-dotnet-application-monitoring.md), for §3 (the agent's own process is one discovered application) and §5 (the diagnostics package is `Community.Zabbix.Agent.DotNet`).
 - **Amends:** [0009](0009-bundled-items.md) (the SDK's own keys, under `dotnet.`; the Windows package split in two; other .NET processes as a package); [0012](0012-typed-bcl-fluent-api.md) (`AddMeter` takes histograms, runs on the active agent, and reads Microsoft's metrics rules).
 
 ## Context

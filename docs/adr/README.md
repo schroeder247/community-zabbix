@@ -31,3 +31,4 @@ guidance wins, and the ADR gains a dated amendment that cites it ([the precedenc
 | [0013](0013-builders-verbs-and-typed-values.md) | One builder shape for every component, one meaning per verb, delegates and generics for items, lambdas for writes, and types for what was text |
 | [0014](0014-connection-resilience.md) | Connections to a server retry on Polly pipelines: failover inside an attempt, retry around it, and a committed write never sent twice |
 | [0015](0015-dotnet-measures-as-items.md) | What .NET already measures becomes items: meters (histograms included), health checks, the runtime, ADO.NET databases, and Zabbix's own keys from packages |
+| [0016](0016-dotnet-application-monitoring.md) | .NET applications are monitored as Zabbix monitors Java: an agent attaches over the diagnostics port, one template discovers each application, and keys follow .NET's own names |
