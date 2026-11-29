@@ -100,7 +100,13 @@ public sealed class ZabbixClientOptions : IValidatableObject
     /// <param name="allowUnencrypted">The options' <see cref="AllowUnencryptedCredentials"/>.</param>
     /// <returns>Whether the credential may be sent.</returns>
     internal static bool AllowsCredentialsTo(Uri? endpoint, bool allowUnencrypted)
-        => allowUnencrypted || endpoint is not { IsAbsoluteUri: true } || endpoint.Scheme != Uri.UriSchemeHttp || endpoint.IsLoopback;
+        => allowUnencrypted || endpoint is not { IsAbsoluteUri: true } || endpoint.Scheme != Uri.UriSchemeHttp || IsLoopback(endpoint);
+
+    // Asked of a copy of the caller's Uri, never the Uri itself: a Uri works out IsLoopback the first time it is asked, and
+    // makes its host visible before the loopback flag, so an instance several threads share answers false to one of them
+    // while another works it out (measured on .NET 10.0.14: 396 times in 20,000 trials of 10 threads for localhost and
+    // 127.0.0.1), and clients built at once from one endpoint would refuse a loopback server as another host.
+    private static bool IsLoopback(Uri endpoint) => new Uri(endpoint.OriginalString, UriKind.Absolute).IsLoopback;
 
     /// <inheritdoc/>
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)

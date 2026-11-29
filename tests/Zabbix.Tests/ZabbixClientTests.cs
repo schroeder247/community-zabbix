@@ -134,6 +134,29 @@ public sealed class ZabbixClientTests
     }
 
     [Fact]
+    public void A_loopback_endpoint_several_threads_share_is_loopback_to_every_one_of_them_on_first_asking()
+    {
+        // A Uri works out IsLoopback on first asking and makes its host visible before the flag, so threads that ask a
+        // fresh shared instance at once can be told false (the live matrix's first clients, built from one endpoint, were
+        // refused as plain http to another host). The check asks a copy of its own; each trial is a fresh instance.
+        int threads = Math.Max(4, Environment.ProcessorCount), refused = 0;
+        for (int trial = 0; trial < 500; trial++)
+        {
+            var endpoint = new Uri(trial % 2 == 0 ? "http://localhost:18080/api_jsonrpc.php" : "http://127.0.0.1:18080/api_jsonrpc.php");
+            using var start = new Barrier(threads);
+            Thread[] askers = [.. Enumerable.Range(0, threads).Select(_ => new Thread(() =>
+            {
+                start.SignalAndWait();
+                if (!ZabbixClientOptions.AllowsCredentialsTo(endpoint, allowUnencrypted: false)) Interlocked.Increment(ref refused);
+            }))];
+            foreach (Thread asker in askers) asker.Start();
+            foreach (Thread asker in askers) asker.Join();
+        }
+
+        Assert.Equal(0, refused);
+    }
+
+    [Fact]
     public void An_anonymous_server_may_speak_plain_http()
     {
         using var client = new ZabbixClient(new Uri("http://zbx.example/api_jsonrpc.php"), ZabbixCredential.Anonymous);
