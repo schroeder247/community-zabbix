@@ -276,7 +276,9 @@ command the server's version does not have is reported as such. `live.sh example
 on-demand `live` job runs it too; the push's live smoke doesn't.
 
 The harness runs four examples at a time (`-ThrottleLimit`), each worker with fixtures of its own under a name prefix of
-its own. An example whose effect reaches past the objects it names runs alone, before the others: one that changes a
+its own, and each example under a prefix of its own inside its worker's, so no example meets a name an earlier one used:
+7.x keeps a deleted trigger's problems, under the trigger's name, until its housekeeper runs. An example whose effect
+reaches past the objects it names runs alone, before the others: one that changes a
 server-wide setting, creates a user directory or an MFA method (the first of each becomes the server's default), creates
 a rule over every host's events, or calls `Invoke-ZbxApi` or `Import-ZbxConfiguration`. The examples that start a passive
 agent or proxy listen on fixed ports, so they run one at a time. `-ThrottleLimit 1` runs every example one at a time.

@@ -28,9 +28,12 @@
     effect (resend until Processed is 1, or read the value back), never sleep a fixed time.
 
     Before each file every object whose name starts with its namespace's prefix is deleted (JSON-RPC, by id,
-    dependents first), so every file starts from the fixtures again. Writes one result row per file. -Prefix carries a
-    run id (zbx-doc-ex-<8 hex>-), so the fixtures and sweeps of two runs against one server never touch each other's
-    objects; the run deletes only its own.
+    dependents first), so every file starts from the fixtures again. Each file then runs in a namespace of its own
+    inside that one, the namespace's prefix and the file's number (zbx-doc-ex-<8 hex>-2-17-), under which its fixtures
+    and its names are created, so no file meets a name an earlier one used: 7.x keeps a deleted trigger's problems,
+    under the trigger's name, until its housekeeper runs. Writes one result row per file. -Prefix carries a run id
+    (zbx-doc-ex-<8 hex>-), so the fixtures and sweeps of two runs against one server never touch each other's objects;
+    the run deletes only its own.
 
     -ThrottleLimit examples run at once, each worker in a namespace of its own: the run's prefix and the worker's
     number (zbx-doc-ex-<8 hex>-2-), under which it creates its fixtures, rewrites its examples and sweeps, so examples
@@ -187,16 +190,16 @@ $AloneCommands = @(
 $ListenerCommands = @('Start-ZbxPassiveAgent', 'Start-ZbxPassiveProxy')
 
 # What one example's run needs: the rewriting, the sweep, the example runspaces and the worker. Defined here and again
-# in each worker's runspace, which ForEach-Object -Parallel gives variables ($using:) but no functions. Each reads
-# $Prefix, the namespace of the runspace it runs in.
+# in each worker's runspace, which ForEach-Object -Parallel gives variables ($using:) but no functions. The sweep reads
+# $Prefix, the namespace of the runspace it runs in; the rewriting reads $Namespace, the example's own inside it.
 $Runner = {
     function ConvertTo-Runnable([string]$Text, [string[]]$Extra = @(), [string[]]$Stems = @()) {
         foreach ($word in @($Vocabulary + $Extra | Sort-Object Length -Descending)) {
-            $Text = [regex]::Replace($Text, "(?<=['""/(])" + [regex]::Escape($word), { param($m) $Prefix + $m.Value })
+            $Text = [regex]::Replace($Text, "(?<=['""/(])" + [regex]::Escape($word), { param($m) $Namespace + $m.Value })
         }
         # A stem only as a whole search word or before a wildcard: 'Server' must not reach the stock image 'Server_(96)'.
         foreach ($stem in $Stems) {
-            $Text = [regex]::Replace($Text, "(?<=')" + [regex]::Escape($stem) + "(?=\*?')", { param($m) $Prefix + $m.Value })
+            $Text = [regex]::Replace($Text, "(?<=')" + [regex]::Escape($stem) + "(?=\*?')", { param($m) $Namespace + $m.Value })
         }
         $Text = $Text.Replace('https://zabbix.example/api_jsonrpc.php', $Uri.AbsoluteUri)
         $Text.Replace('zabbix.example:10051', $Trapper)
@@ -309,6 +312,10 @@ $Runner = {
         $started = [Diagnostics.Stopwatch]::StartNew()
         $row = [ordered]@{ Kind = $Item.Kind; Cmdlet = $Item.Cmdlet; Example = $Item.Example; Status = 'Passed'; Passed = $true; Output = 0; Seconds = 0; Error = $null }
         Remove-Prefixed
+        # The example's names, in a namespace of its own inside the runspace's, which the sweep covers: 7.x keeps a deleted
+        # trigger's problems, under its name, until the housekeeper runs, and an example that reused an earlier one's names
+        # met its problem (Confirm-ZbxProblem -InputObject, by name, found two).
+        $Namespace = $Prefix + "$($Item.Index)-"
         if ($Item.Kind -eq 'Script') {
             $ps = $null
             try {
