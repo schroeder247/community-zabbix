@@ -8,19 +8,20 @@ The Import-ZbxConfiguration cmdlet applies a configuration document (text, or fi
 or YAML (-Format, else a file's extension, else the text's first character) with configuration.import, creating or changing the hosts, templates, groups, maps,
 media types and other objects it holds. -Rules says, for each kind of object, whether the import creates what is
 missing, updates what exists and deletes what the document leaves out. Compare-ZbxConfiguration shows what an import
-would change first. It asks for confirmation unless -Confirm:$false or -Force is given.
+would change first. It asks for confirmation only with -Confirm or a $ConfirmPreference of Medium or lower, and once
+more when a rule deletes what the document leaves out (DeleteMissing), unless -Confirm:$false or -Force is given.
 #>
 $null = Set-ZbxHost 'web-01' -Description 'Front end'
 
 #region Restore a deleted template from an export
 # -Rules says what each object family may do (the typed rules of configuration.import; a hashtable casts to it).
-# An import always asks for a second confirmation, so a script passes -Confirm:$false (or -Force).
+# With no DeleteMissing rule, the import asks nothing at the default $ConfirmPreference.
 $backup = Export-ZbxConfiguration -Template 'Web App' -Format Yaml
 Remove-ZbxTemplate -InputObject 'Web App' -Confirm:$false
 $backup | Import-ZbxConfiguration -Format Yaml -Rules @{
     Templates = @{ CreateMissing = $true }
     Items     = @{ CreateMissing = $true }
-} -Confirm:$false | Out-Null
+} | Out-Null
 Get-ZbxTemplate -Name 'Web App' | Select-Object TemplateId, HostName
 #endregion
 
@@ -30,7 +31,7 @@ Get-ZbxTemplate -Name 'Web App' | Select-Object TemplateId, HostName
 $path = Join-Path ([IO.Path]::GetTempPath()) 'web-01.yaml'
 Export-ZbxConfiguration -Host 'web-01' -Path $path
 Set-ZbxHost 'web-01' -Description 'changed by hand' | Out-Null
-Import-ZbxConfiguration -Path $path -Rules @{ Hosts = @{ UpdateExisting = $true } } -Confirm:$false | Out-Null
+Import-ZbxConfiguration -Path $path -Rules @{ Hosts = @{ UpdateExisting = $true } } | Out-Null
 Get-ZbxHost -Name 'web-01' | Select-Object HostName, Description
 Remove-Item $path
 #endregion

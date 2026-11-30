@@ -235,7 +235,7 @@ Remove-ZbxHostGroup -InputObject 'Web servers' -Confirm:$false
 Disconnect-ZbxServer
 ```
 
-`Remove-` commands have ConfirmImpact High. PowerShell asks before deleting unless you pass `-Confirm:$false` or `-Force`. `-Force` never overrides `-WhatIf`.
+`Remove-` commands that delete objects have ConfirmImpact High. PowerShell asks before deleting unless you pass `-Confirm:$false` or `-Force`. `-Force` never overrides `-WhatIf`.
 
 ## Next steps
 

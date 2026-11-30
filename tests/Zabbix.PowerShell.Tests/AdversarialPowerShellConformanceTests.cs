@@ -160,11 +160,16 @@ public sealed partial class AdversarialPowerShellConformanceTests
         Assert.DoesNotMatch(SecretParameter(), "TokenUrl");
         Assert.DoesNotMatch(SecretParameter(), "TlsPskIdentity");
         Assert.Matches(NotASecret(), "TokenUrl");
+        // A SAML user directory's private key is its PEM content; an SSH check's PrivateKey names its key file.
+        Assert.Matches(SecretParameter(), "SPPrivateKey");
+        Assert.DoesNotMatch(SecretParameter(), "PrivateKey");
     }
 
     // ================================================================================================================
 
-    [GeneratedRegex(@"(password|passwd|passphrase|secret|apikey|psk|token)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    // ModuleShapeTests.SecretName's rule: a private key with its owner in front (SPPrivateKey) is a secret, an SSH check's
+    // bare PrivateKey (the name of its key file) is not.
+    [GeneratedRegex(@"(password|passwd|passphrase|secret|apikey|psk|token|.privatekey)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex SecretParameter();
 
     [GeneratedRegex(@"(url|uri|endpoint)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]

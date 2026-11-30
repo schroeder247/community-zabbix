@@ -6,10 +6,10 @@ using System.Xml.Linq;
 namespace Community.Zabbix.PowerShell.Tests;
 
 /// <summary>
-/// The help-quality gate: every cmdlet has a synopsis, a description, every non-common parameter documented, and at
-/// least one example. Checked on the built MAML through <c>Get-Help</c> in a real runspace, the same surface a user
-/// sees, not just the XML shape. Each cmdlet's help is read, and each example bound, once for the class
-/// (<see cref="HelpFixture"/>).
+/// The help-quality gate: every cmdlet has a synopsis, a description, every non-common parameter documented but a hidden
+/// one (<c>DontShow</c>), which no help shows, and at least one example. Checked on the built MAML through
+/// <c>Get-Help</c> in a real runspace, the same surface a user sees, not just the XML shape. Each cmdlet's help is read,
+/// and each example bound, once for the class (<see cref="HelpFixture"/>).
 /// </summary>
 public sealed class HelpTests(HelpFixture fixture) : IClassFixture<HelpFixture>
 {
@@ -94,16 +94,24 @@ public sealed class HelpTests(HelpFixture fixture) : IClassFixture<HelpFixture>
     [MemberData(nameof(ModuleUnderTest.Names), MemberType = typeof(ModuleUnderTest))]
     public void Every_exported_cmdlet_shows_a_synopsis_description_documented_parameters_and_an_example_through_Get_Help(string module)
     {
+        // A parameter one [Parameter] of which says DontShow (the -InputObject a Get- or New- takes piped objects through, a
+        // Set-'s -PipedRecord) is hidden from the user in every set, as Learn says: its help shows it nowhere, and every other
+        // parameter is documented.
         Run run = fixture.Shell.Invoke("""
             Get-Command -Module $module -CommandType Cmdlet | ForEach-Object {
                 $h = $help[$_.Name]
-                $liveParameters = @($_.Parameters.Keys | Where-Object { $_ -notin $common })
+                $hidden = @($_.Parameters.Values | Where-Object {
+                    @($_.Attributes | Where-Object { $_ -is [System.Management.Automation.ParameterAttribute] -and $_.DontShow }).Count -gt 0
+                } | ForEach-Object Name)
+                $liveParameters = @($_.Parameters.Keys | Where-Object { $_ -notin $common -and $_ -notin $hidden })
                 $documentedParameters = @($h.parameters.parameter | ForEach-Object Name)
+                $syntaxParameters = @($h.syntax.syntaxItem | ForEach-Object { @($_.parameter) } | ForEach-Object Name)
                 [pscustomobject]@{
                     Name        = $_.Name
                     Synopsis    = [string]$h.Synopsis
                     HasExample  = @($h.Examples.Example).Count -gt 0
                     Undocumented = @($liveParameters | Where-Object { $_ -notin $documentedParameters })
+                    HiddenShown  = @($hidden | Where-Object { $_ -in $documentedParameters -or $_ -in $syntaxParameters })
                 }
             }
             """, new Dictionary<string, object?> { ["common"] = CommonParameters, ["module"] = module, ["help"] = fixture.HelpOf(module) });
@@ -117,10 +125,12 @@ public sealed class HelpTests(HelpFixture fixture) : IClassFixture<HelpFixture>
             var synopsis = ((string?)result.Properties["Synopsis"].Value ?? string.Empty).Trim();
             var hasExample = (bool)result.Properties["HasExample"].Value;
             var undocumented = (object[])result.Properties["Undocumented"].Value;
+            var hiddenShown = (object[])result.Properties["HiddenShown"].Value;
 
             if (synopsis.Length == 0 || synopsis.StartsWith(name, StringComparison.Ordinal)) violations.Add($"{name}: no real synopsis");
             if (!hasExample) violations.Add($"{name}: no example");
             foreach (object missing in undocumented) violations.Add($"{name}: -{missing} undocumented");
+            foreach (object shown in hiddenShown) violations.Add($"{name}: -{shown} is hidden (DontShow) and its help shows it");
         }
 
         Assert.Empty(violations);
@@ -286,14 +296,17 @@ public sealed class HelpTests(HelpFixture fixture) : IClassFixture<HelpFixture>
         // One syntax line per parameter set, each parameter with its position, whether it is required, and its pipeline
         // and wildcard support, as the engine binds it: a single line mixing every set (Get-ZbxHost -Name -Id -Filter,
         // all "required", every parameter "named") would mislead. Pinned against the engine's own metadata for every
-        // exported command.
+        // exported command; a parameter with DontShow on any set is hidden in all of them and in no syntax line, though the engine lists it.
         Run run = fixture.Shell.Invoke("""
             $common = [System.Management.Automation.Cmdlet]::CommonParameters + [System.Management.Automation.Cmdlet]::OptionalCommonParameters
             foreach ($c in Get-Command -Module $module -CommandType Cmdlet) {
+                $hidden = @($c.Parameters.Values | Where-Object {
+                    @($_.Attributes | Where-Object { $_ -is [System.Management.Automation.ParameterAttribute] -and $_.DontShow }).Count -gt 0
+                } | ForEach-Object Name)
                 $items = @($help[$c.Name].syntax.syntaxItem)
                 if ($items.Count -ne $c.ParameterSets.Count) { "$($c.Name): $($items.Count) syntax lines for $($c.ParameterSets.Count) parameter sets"; continue }
                 foreach ($set in $c.ParameterSets) {
-                    $own = @($set.Parameters | Where-Object Name -notin $common)
+                    $own = @($set.Parameters | Where-Object { $_.Name -notin $common -and $_.Name -notin $hidden })
                     $names = ($own.Name | Sort-Object) -join ','
                     $item = $items | Where-Object { ((@($_.parameter) | Where-Object Name -notin $common).Name | Sort-Object) -join ',' -eq $names } | Select-Object -First 1
                     if (-not $item) { "$($c.Name)/$($set.Name): no syntax line lists $names"; continue }

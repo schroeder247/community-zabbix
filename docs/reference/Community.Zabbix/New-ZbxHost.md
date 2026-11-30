@@ -8,7 +8,7 @@ Creates a host.
 ## SYNTAX
 
 ```
-New-ZbxHost [[-Name] <string>] [-MonitoredBy <ZabbixMonitoredBy>] [-ProxyId <ulong>] [-ProxyGroupId <ulong>] [-TlsConnect <ZabbixTlsConnectMode>] [-TlsAccept <ZabbixTlsAcceptModes>] [-TlsPskIdentity <string>] [-TlsPsk <SecureString>] [-TlsIssuer <string>] [-TlsSubject <string>] [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-Template <ZabbixReference<ZabbixTemplate>[]>] [-Tag <ZabbixTagRequest[]>] [-Macro <ZabbixHostMacroRequest[]>] [-Status <ZabbixHostStatus>] [-InventoryMode <ZabbixHostInventoryMode>] [-IpmiAuthenticationType <ZabbixIpmiAuthenticationType>] [-IpmiPrivilege <ZabbixIpmiPrivilege>] [-IpmiUserName <string>] [-IpmiPassword <SecureString>] [-DisplayName <string>] [-Description <string>] [-Interface <ZabbixHostInterfaceRequest[]>] [-AdditionalProperty <Hashtable>] [-InterfaceType <ZabbixInterfaceType>] [-InterfaceIP <string>] [-InterfaceDns <string>] [-InterfacePort <string>] [-UseIP] [-Force] [-InputObject <PSObject>] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxHost [[-Name] <string>] [-MonitoredBy <ZabbixMonitoredBy>] [-ProxyId <ulong>] [-ProxyGroupId <ulong>] [-TlsConnect <ZabbixTlsConnectMode>] [-TlsAccept <ZabbixTlsAcceptModes>] [-TlsPskIdentity <string>] [-TlsPsk <SecureString>] [-TlsIssuer <string>] [-TlsSubject <string>] [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-Template <ZabbixReference<ZabbixTemplate>[]>] [-Tag <ZabbixTagRequest[]>] [-Macro <ZabbixHostMacroRequest[]>] [-Status <ZabbixHostStatus>] [-InventoryMode <ZabbixHostInventoryMode>] [-IpmiAuthenticationType <ZabbixIpmiAuthenticationType>] [-IpmiPrivilege <ZabbixIpmiPrivilege>] [-IpmiUserName <string>] [-IpmiPassword <SecureString>] [-DisplayName <string>] [-Description <string>] [-Interface <ZabbixHostInterfaceRequest[]>] [-AdditionalProperty <Hashtable>] [-InterfaceType <ZabbixInterfaceType>] [-InterfaceIP <string>] [-InterfaceDns <string>] [-InterfacePort <string>] [-UseIP] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -517,21 +517,6 @@ Creates without a confirmation prompt even where $ConfirmPreference is at or bel
 | Pipeline input | False |
 | Wildcards | False |
 
-### -InputObject
-
-A piped object, whose properties bind the command's parameters by name: an Import-Csv row or a [pscustomobject] with Name, InterfaceIP, … columns creates one object per row. A piped Zabbix record binds only what is its own (ZabbixPipedRecord: Get-ZbxHost | New-ZbxItem takes the host's id, never its name or description), and an object that binds nothing is refused.
-
-| | |
-| --- | --- |
-| Type | `PSObject` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | True (ByValue) |
-| Wildcards | False |
-
 ### -Connection
 
 The server to talk to: a connection name from Get-ZbxContext, or the connection object. The current server when omitted.
@@ -577,7 +562,6 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 - `ZabbixHostInterfaceRequest[]`: Bound to -Interface (ByPropertyName). interfaces of a ZabbixHostCreateRequest.
 - `ZabbixInterfaceType`: Bound to -InterfaceType (ByPropertyName). The interface type values: INTERFACE_TYPE_* in defines.inc.php.
 - `SwitchParameter`: Bound to -UseIP (ByPropertyName). A switch.
-- `PSObject`: Bound to -InputObject (ByValue). Each object as the API answers it.
 
 ## OUTPUTS
 

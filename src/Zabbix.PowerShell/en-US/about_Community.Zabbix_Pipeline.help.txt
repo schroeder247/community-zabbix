@@ -71,12 +71,14 @@ LONG DESCRIPTION
         prompt name it (host 'web-01').
 
     -WhatIf and -Confirm
-        New- and Set- have ConfirmImpact Medium and Remove- High. With the
-        default $ConfirmPreference (High), Remove- asks before deleting,
-        and New-/Set- do not ask. -WhatIf prints what would happen and
-        sends no change; -Confirm asks per object; -Confirm:$false and
-        -Force never ask. -WhatIf also skips the read-back: nothing is
-        written to the pipeline.
+        New- and Set- have ConfirmImpact Medium, and so do Remove-ZbxTag,
+        Remove-ZbxHostGroupMember and Remove-ZbxHostTemplate; a Remove-
+        that deletes objects has High. With the default $ConfirmPreference
+        (High), a Remove- that deletes asks first, and the others do not
+        ask. -WhatIf prints what would happen and sends no change;
+        -Confirm asks per object; -Confirm:$false and -Force never ask.
+        -WhatIf also skips the read-back: nothing is written to the
+        pipeline.
 
     Names and errors in a pipeline
         A name that matches no object is written as a non-terminating

@@ -9,7 +9,8 @@ namespace Community.Zabbix.PowerShell.HelpGen;
 /// round-trip. A cmdlet's examples are its
 /// <see cref="CmdletDoc.Examples"/>: its help script's (<c>Examples/&lt;Verb-Noun&gt;.ps1</c>), or the generator's. The
 /// syntax block carries one entry per parameter set, with each parameter's type, position and required-ness in that
-/// set — what PowerShell's own help shows for a script cmdlet.
+/// set — what PowerShell's own help shows for a script cmdlet. A parameter hidden in every set (<c>DontShow</c>) is in
+/// neither the syntax nor the parameter list (<see cref="CmdletDoc.Documented"/>).
 /// </summary>
 internal static class MamlWriter
 {
@@ -50,7 +51,7 @@ internal static class MamlWriter
 
     private static XElement BuildCommand(CmdletDoc cmdlet, string onlineBase, IReadOnlyDictionary<string, string> types, string conceptTopic)
     {
-        IReadOnlyList<ParameterDoc> documented = [.. cmdlet.Parameters.Where(p => !s_commonParameters.Contains(p.Name, StringComparer.Ordinal))];
+        IReadOnlyList<ParameterDoc> documented = [.. cmdlet.Documented.Where(p => !s_commonParameters.Contains(p.Name, StringComparer.Ordinal))];
         IReadOnlyList<ParameterDoc> risk = [.. EngineParameters(cmdlet)];
 
         return new XElement(

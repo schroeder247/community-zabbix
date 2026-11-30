@@ -108,7 +108,7 @@ dotnet exec tests/Zabbix.Tests/bin/Debug/net10.0/Zabbix.Tests.dll --minimum-expe
 | --- | --- | --- | --- |
 | `Zabbix.Tests`, whole | 3962 | 3947 | 3948 |
 | `Zabbix.Tests`, without `Scope=Repository` | 3421 | 3406 | 3407 |
-| `Zabbix.PowerShell.Tests`, whole | 1885 | 1885 | 1885 |
+| `Zabbix.PowerShell.Tests`, whole | 1886 | 1886 | 1886 |
 | `Zabbix.PowerShell.Tests`, without `Scope=Repository` | 1812 | 1812 | 1812 |
 
 On Linux the `Zabbix.Tests` floor counts the EF store's PostgreSQL tests: set `ZABBIX_TEST_POSTGRES` (below) to the lab's

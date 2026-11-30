@@ -225,14 +225,14 @@ public sealed class SingletonAndUnfilteredCommandsTests
     }
 
     [Fact]
-    public async Task Get_ZbxHaNode_filters_by_status()
+    public async Task Get_ZbxHANode_filters_by_status()
     {
         await using FakeZabbix server = await FakeZabbix.StartAsync();
         server.On("hanode.get", """[{"ha_nodeid":"1","name":"node-1","status":"3"}]""");
         using Shell shell = Shell.Open();
         shell.Connect(server);
 
-        Run run = shell.Invoke("Get-ZbxHaNode -Status Active");
+        Run run = shell.Invoke("Get-ZbxHANode -Status Active");
 
         Assert.Empty(run.Errors);
         Assert.Single(run.Output);
@@ -241,7 +241,7 @@ public sealed class SingletonAndUnfilteredCommandsTests
     }
 
     [Fact]
-    public async Task Get_ZbxHaNode_takes_cuid_ids_as_strings()
+    public async Task Get_ZbxHANode_takes_cuid_ids_as_strings()
     {
         // An HA node's id is a CUID (ZBX_TYPE_CUID), a 25-character string: -Id takes it as text and sends it unchanged.
         await using FakeZabbix server = await FakeZabbix.StartAsync();
@@ -249,7 +249,7 @@ public sealed class SingletonAndUnfilteredCommandsTests
         using Shell shell = Shell.Open();
         shell.Connect(server);
 
-        Run run = shell.Invoke("Get-ZbxHaNode -Id ckr8jg5sa0000k6y5q11vcd2h");
+        Run run = shell.Invoke("Get-ZbxHANode -Id ckr8jg5sa0000k6y5q11vcd2h");
 
         Assert.Empty(run.Errors);
         Assert.Equal("ckr8jg5sa0000k6y5q11vcd2h", Assert.Single(run.Output).Properties["HANodeId"].Value);

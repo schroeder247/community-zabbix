@@ -8,7 +8,7 @@ Changes a script.
 ## SYNTAX
 
 ```
-Set-ZbxScript [-InputObject] <ZabbixReference<ZabbixScript>[]> [[-Name] <string>] [-Scope <ZabbixScriptScope>] [-Type <ZabbixScriptType>] [-GroupId <ulong>] [-Description <string>] [-MenuPath <string>] [-UserGroupId <ulong>] [-HostAccess <ZabbixPermissionLevel>] [-Confirmation <string>] [-Command <string>] [-ExecuteOn <ZabbixScriptExecuteOn>] [-Port <string>] [-AuthenticationType <ZabbixItemAuthenticationType>] [-PublicKey <string>] [-PrivateKey <string>] [-UserName <string>] [-Password <SecureString>] [-Timeout <string>] [-Parameter <ZabbixScriptParameterRequest[]>] [-Url <string>] [-NewWindow <bool>] [-ManualInput <bool>] [-ManualInputPrompt <string>] [-ManualInputValidatorType <ZabbixScriptManualInputType>] [-ManualInputValidator <string>] [-ManualInputDefaultValue <string>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-PipedRecord <PSObject>] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxScript [-InputObject] <ZabbixReference<ZabbixScript>[]> [[-Name] <string>] [-Scope <ZabbixScriptScope>] [-Type <ZabbixScriptType>] [-GroupId <ulong>] [-Description <string>] [-MenuPath <string>] [-UserGroupId <ulong>] [-HostAccess <ZabbixPermissionLevel>] [-Confirmation <string>] [-Command <string>] [-ExecuteOn <ZabbixScriptExecuteOn>] [-Port <string>] [-AuthenticationType <ZabbixItemAuthenticationType>] [-PublicKey <string>] [-PrivateKey <string>] [-UserName <string>] [-Password <SecureString>] [-Timeout <string>] [-Parameter <ZabbixScriptParameterRequest[]>] [-Url <string>] [-NewWindow <bool>] [-ManualInput <bool>] [-ManualInputPrompt <string>] [-ManualInputValidatorType <ZabbixScriptManualInputType>] [-ManualInputValidator <string>] [-ManualInputDefaultValue <string>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -485,21 +485,6 @@ Writes the changed objects, read back in one .get for the batch; without it the 
 | Pipeline input | False |
 | Wildcards | False |
 
-### -PipedRecord
-
-The piped object itself, beside InputObject's reference to it: what the base reads to tell a piped Zabbix record, whose properties bind only what is its own (ZabbixPipedRecord), from an Import-Csv row, whose columns all bind.
-
-| | |
-| --- | --- |
-| Type | `PSObject` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | True (ByValue) |
-| Wildcards | False |
-
 ### -Connection
 
 The server to talk to: a connection name from Get-ZbxContext, or the connection object. The current server when omitted.
@@ -540,7 +525,6 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 - `ZabbixScriptParameterRequest[]`: Bound to -Parameter (ByPropertyName). parameters of a ZabbixScriptCreateRequest.
 - `bool`: Bound to -NewWindow (ByPropertyName), -ManualInput (ByPropertyName). True or false.
 - `ZabbixScriptManualInputType`: Bound to -ManualInputValidatorType (ByPropertyName). The script manual input type values: ZBX_SCRIPT_MANUALINPUT_TYPE_* in defines.inc.php.
-- `PSObject`: Bound to -PipedRecord (ByValue). Each object as the API answers it.
 
 ## OUTPUTS
 

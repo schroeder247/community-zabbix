@@ -8,7 +8,7 @@ Creates a network map.
 ## SYNTAX
 
 ```
-New-ZbxMap [[-Name] <string>] [[-Width] <int>] [-Private <bool>] [-ShowSuppressed <bool>] [-ExpandProblem <ZabbixMapExpandProblem>] [-Shape <ZabbixMapShapeRequest[]>] [-Line <ZabbixMapLineRequest[]>] [-Element <ZabbixMapElementRequest[]>] [-User <ZabbixMapUserRequest[]>] [-UserGroup <ZabbixMapUserGroupRequest[]>] [-Height <int>] [-BackgroundScale <ZabbixMapBackgroundScale>] [-ShowElementLabel <ZabbixMapShowElementLabel>] [-ShowLinkLabel <ZabbixMapShowElementLabel>] [-Link <ZabbixMapLinkRequest[]>] [-BackgroundId <ulong>] [-LabelType <ZabbixMapLabelType>] [-LabelLocation <ZabbixMapLabelLocation>] [-Highlight <bool>] [-MarkElements <int>] [-ShowUnacknowledged <ZabbixMapShowUnacknowledged>] [-GridSize <int>] [-GridShow <bool>] [-GridAlign <bool>] [-LabelFormat <bool>] [-LabelTypeHost <ZabbixMapLabelType>] [-LabelTypeHostGroup <ZabbixMapLabelType>] [-LabelTypeTrigger <ZabbixMapLabelType>] [-LabelTypeMap <ZabbixMapLabelType>] [-LabelTypeImage <ZabbixMapLabelType>] [-LabelStringHost <string>] [-LabelStringHostGroup <string>] [-LabelStringTrigger <string>] [-LabelStringMap <string>] [-LabelStringImage <string>] [-IconMapId <ulong>] [-ExpandMacros <bool>] [-SeverityMin <ZabbixSeverity>] [-UserId <ulong>] [-Url <ZabbixMapUrlRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-InputObject <PSObject>] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxMap [[-Name] <string>] [[-Width] <int>] [-Private <bool>] [-ShowSuppressed <bool>] [-ExpandProblem <ZabbixMapExpandProblem>] [-Shape <ZabbixMapShapeRequest[]>] [-Line <ZabbixMapLineRequest[]>] [-Element <ZabbixMapElementRequest[]>] [-User <ZabbixMapUserRequest[]>] [-UserGroup <ZabbixMapUserGroupRequest[]>] [-Height <int>] [-BackgroundScale <ZabbixMapBackgroundScale>] [-ShowElementLabel <ZabbixMapShowElementLabel>] [-ShowLinkLabel <ZabbixMapShowElementLabel>] [-Link <ZabbixMapLinkRequest[]>] [-BackgroundId <ulong>] [-LabelType <ZabbixMapLabelType>] [-LabelLocation <ZabbixMapLabelLocation>] [-Highlight <bool>] [-MarkElements <int>] [-ShowUnacknowledged <ZabbixMapShowUnacknowledged>] [-GridSize <int>] [-GridShow <bool>] [-GridAlign <bool>] [-LabelFormat <bool>] [-LabelTypeHost <ZabbixMapLabelType>] [-LabelTypeHostGroup <ZabbixMapLabelType>] [-LabelTypeTrigger <ZabbixMapLabelType>] [-LabelTypeMap <ZabbixMapLabelType>] [-LabelTypeImage <ZabbixMapLabelType>] [-LabelStringHost <string>] [-LabelStringHostGroup <string>] [-LabelStringTrigger <string>] [-LabelStringMap <string>] [-LabelStringImage <string>] [-IconMapId <ulong>] [-ExpandMacros <bool>] [-SeverityMin <ZabbixSeverity>] [-UserId <ulong>] [-Url <ZabbixMapUrlRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -657,21 +657,6 @@ Creates without a confirmation prompt even where $ConfirmPreference is at or bel
 | Pipeline input | False |
 | Wildcards | False |
 
-### -InputObject
-
-A piped object, whose properties bind the command's parameters by name: an Import-Csv row or a [pscustomobject] with Name, InterfaceIP, … columns creates one object per row. A piped Zabbix record binds only what is its own (ZabbixPipedRecord: Get-ZbxHost | New-ZbxItem takes the host's id, never its name or description), and an object that binds nothing is refused.
-
-| | |
-| --- | --- |
-| Type | `PSObject` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | True (ByValue) |
-| Wildcards | False |
-
 ### -Connection
 
 The server to talk to: a connection name from Get-ZbxContext, or the connection object. The current server when omitted.
@@ -719,7 +704,6 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 - `ZabbixMapShowUnacknowledged`: Bound to -ShowUnacknowledged (ByPropertyName). The map show unacknowledged values: EXTACK_OPTION_* in defines.inc.php.
 - `ZabbixSeverity`: Bound to -SeverityMin (ByPropertyName). A trigger or problem severity.
 - `ZabbixMapUrlRequest[]`: Bound to -Url (ByPropertyName). urls of a ZabbixMapCreateRequest.
-- `PSObject`: Bound to -InputObject (ByValue). Each object as the API answers it.
 
 ## OUTPUTS
 

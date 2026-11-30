@@ -7,7 +7,7 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// <summary>
 /// <para type="synopsis">Applies a configuration document to the server (<c>configuration.import</c>).</para>
 /// </summary>
-[Cmdlet(VerbsData.Import, "ZbxConfiguration", SupportsShouldProcess = true, ConfirmImpact = ConfirmImpact.High, DefaultParameterSetName = ParameterSets.Path)]
+[Cmdlet(VerbsData.Import, "ZbxConfiguration", SupportsShouldProcess = true, ConfirmImpact = ConfirmImpact.Medium, DefaultParameterSetName = ParameterSets.Path)]
 public sealed class ImportZbxConfigurationCommand : ZabbixServerCmdlet
 {
     private static class ParameterSets
@@ -60,9 +60,10 @@ public sealed class ImportZbxConfigurationCommand : ZabbixServerCmdlet
     /// <remarks>
     /// A sink, as a changing cmdlet is (Learn, "Support the PassThru Parameter"): <c>configuration.import</c> answers
     /// nothing a script reads unless it asks for the missing objects, which the cmdlet doesn't. One
-    /// confirmation per document (<c>ConfirmImpact.High</c>: an import rewrites objects wholesale), the second question
-    /// (<c>ShouldContinue</c>) only when a rule deletes what the document does not name (<c>deleteMissing</c>), so an
-    /// ordinary import asks once.
+    /// confirmation per document (<c>ConfirmImpact.Medium</c>: it asks when <c>$ConfirmPreference</c> is Medium or lower,
+    /// or with <c>-Confirm</c>), and a second question (<c>ShouldContinue</c>) at any <c>$ConfirmPreference</c> when a
+    /// rule deletes what the document does not name (<c>deleteMissing</c>), so an import that can delete asks before it
+    /// does unless <c>-Force</c> or <c>-Confirm:$false</c> answers for it.
     /// </remarks>
     protected override void ProcessRecord()
     {

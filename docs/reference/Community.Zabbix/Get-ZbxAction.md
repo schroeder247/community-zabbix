@@ -10,25 +10,25 @@ Gets the actions that react to events.
 ### All (Default)
 
 ```
-Get-ZbxAction [-Limit <int>] [-SortField <string[]>] [-Id <ulong[]>] [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Trigger <ZabbixReference<ZabbixTrigger>[]>] [-MediaType <ZabbixReference<ZabbixMediaType>[]>] [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>] [-User <ZabbixReference<ZabbixUser>[]>] [-Script <ZabbixReference<ZabbixScript>[]>] [-SelectFilter] [-SelectOperations] [-SelectRecoveryOperations] [-SelectUpdateOperations] [-InputObject <PSObject>] [-SortOrder <ZabbixSortOrder[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxAction [-Limit <int>] [-SortField <string[]>] [-Id <ulong[]>] [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Trigger <ZabbixReference<ZabbixTrigger>[]>] [-MediaType <ZabbixReference<ZabbixMediaType>[]>] [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>] [-User <ZabbixReference<ZabbixUser>[]>] [-Script <ZabbixReference<ZabbixScript>[]>] [-SelectFilter] [-SelectOperations] [-SelectRecoveryOperations] [-SelectUpdateOperations] [-SortOrder <ZabbixSortOrder[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ### ByName
 
 ```
-Get-ZbxAction [-Name] <string[]> [-Limit <int>] [-SortField <string[]>] [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Trigger <ZabbixReference<ZabbixTrigger>[]>] [-MediaType <ZabbixReference<ZabbixMediaType>[]>] [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>] [-User <ZabbixReference<ZabbixUser>[]>] [-Script <ZabbixReference<ZabbixScript>[]>] [-SelectFilter] [-SelectOperations] [-SelectRecoveryOperations] [-SelectUpdateOperations] [-InputObject <PSObject>] [-SortOrder <ZabbixSortOrder[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxAction [-Name] <string[]> [-Limit <int>] [-SortField <string[]>] [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Trigger <ZabbixReference<ZabbixTrigger>[]>] [-MediaType <ZabbixReference<ZabbixMediaType>[]>] [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>] [-User <ZabbixReference<ZabbixUser>[]>] [-Script <ZabbixReference<ZabbixScript>[]>] [-SelectFilter] [-SelectOperations] [-SelectRecoveryOperations] [-SelectUpdateOperations] [-SortOrder <ZabbixSortOrder[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Get-ZbxAction [-SortField <string[]>] -Id <ulong[]> [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Trigger <ZabbixReference<ZabbixTrigger>[]>] [-MediaType <ZabbixReference<ZabbixMediaType>[]>] [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>] [-User <ZabbixReference<ZabbixUser>[]>] [-Script <ZabbixReference<ZabbixScript>[]>] [-SelectFilter] [-SelectOperations] [-SelectRecoveryOperations] [-SelectUpdateOperations] [-InputObject <PSObject>] [-SortOrder <ZabbixSortOrder[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxAction [-SortField <string[]>] -Id <ulong[]> [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Trigger <ZabbixReference<ZabbixTrigger>[]>] [-MediaType <ZabbixReference<ZabbixMediaType>[]>] [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>] [-User <ZabbixReference<ZabbixUser>[]>] [-Script <ZabbixReference<ZabbixScript>[]>] [-SelectFilter] [-SelectOperations] [-SelectRecoveryOperations] [-SelectUpdateOperations] [-SortOrder <ZabbixSortOrder[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ### ByFilter
 
 ```
-Get-ZbxAction [-SortField <string[]>] -Filter <ZabbixActionGetParameters> [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Trigger <ZabbixReference<ZabbixTrigger>[]>] [-MediaType <ZabbixReference<ZabbixMediaType>[]>] [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>] [-User <ZabbixReference<ZabbixUser>[]>] [-Script <ZabbixReference<ZabbixScript>[]>] [-SelectFilter] [-SelectOperations] [-SelectRecoveryOperations] [-SelectUpdateOperations] [-InputObject <PSObject>] [-SortOrder <ZabbixSortOrder[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxAction [-SortField <string[]>] -Filter <ZabbixActionGetParameters> [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Trigger <ZabbixReference<ZabbixTrigger>[]>] [-MediaType <ZabbixReference<ZabbixMediaType>[]>] [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>] [-User <ZabbixReference<ZabbixUser>[]>] [-Script <ZabbixReference<ZabbixScript>[]>] [-SelectFilter] [-SelectOperations] [-SelectRecoveryOperations] [-SelectUpdateOperations] [-SortOrder <ZabbixSortOrder[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -313,21 +313,6 @@ Return the update operations of each action in the update_operations property.
 | Pipeline input | False |
 | Wildcards | False |
 
-### -InputObject
-
-A piped id or name, as Get-Service takes a piped name: a decimal id selects by id (@('10084','10085') | Get-ZbxHost), any other text by name ('web-*' | Get-ZbxHost), and a record that binds no other parameter by property name selects by its Name (Import-Csv with a Name column). A record that binds another parameter (its HostId, its GroupId) is read through those.
-
-| | |
-| --- | --- |
-| Type | `PSObject` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | True (ByValue) |
-| Wildcards | False |
-
 ### -SortOrder
 
 Ascending or descending, one per -SortField field (sortorder); a list shorter than -SortField leaves the rest at the API's own default (ascending).
@@ -474,7 +459,6 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 - `ZabbixReference<ZabbixUserGroup>[]`: Bound to -UserGroup (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixReference<ZabbixUser>[]`: Bound to -User (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixReference<ZabbixScript>[]`: Bound to -Script (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
-- `PSObject`: Bound to -InputObject (ByValue). Each object as the API answers it.
 
 ## OUTPUTS
 

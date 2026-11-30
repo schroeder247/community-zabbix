@@ -7,7 +7,7 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// <summary>
 /// <para type="synopsis">Removes hosts from a host group (<c>host.massremove</c>).</para>
 /// </summary>
-[Cmdlet(VerbsCommon.Remove, "ZbxHostGroupMember", SupportsShouldProcess = true, ConfirmImpact = ConfirmImpact.High)]
+[Cmdlet(VerbsCommon.Remove, "ZbxHostGroupMember", SupportsShouldProcess = true, ConfirmImpact = ConfirmImpact.Medium)]
 [OutputType(typeof(ZabbixHost))]
 public sealed class RemoveZbxHostGroupMemberCommand : ZabbixServerCmdlet
 {

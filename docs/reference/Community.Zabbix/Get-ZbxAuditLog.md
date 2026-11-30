@@ -10,13 +10,13 @@ Gets the audit log records that say who changed what.
 ### All (Default)
 
 ```
-Get-ZbxAuditLog [-Limit <int>] [-SortField <string[]>] [-User <ZabbixReference<ZabbixUser>[]>] [-From <DateTimeOffset>] [-Till <DateTimeOffset>] [-InputObject <PSObject>] [-SortOrder <ZabbixSortOrder[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxAuditLog [-Limit <int>] [-SortField <string[]>] [-User <ZabbixReference<ZabbixUser>[]>] [-From <DateTimeOffset>] [-Till <DateTimeOffset>] [-SortOrder <ZabbixSortOrder[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ### ByFilter
 
 ```
-Get-ZbxAuditLog [-SortField <string[]>] -Filter <ZabbixAuditLogGetParameters> [-User <ZabbixReference<ZabbixUser>[]>] [-From <DateTimeOffset>] [-Till <DateTimeOffset>] [-InputObject <PSObject>] [-SortOrder <ZabbixSortOrder[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxAuditLog [-SortField <string[]>] -Filter <ZabbixAuditLogGetParameters> [-User <ZabbixReference<ZabbixUser>[]>] [-From <DateTimeOffset>] [-Till <DateTimeOffset>] [-SortOrder <ZabbixSortOrder[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -143,21 +143,6 @@ The window's end (a date, Unix seconds, or a clock). Wire field time_till.
 | Position | Named |
 | Default value | None |
 | Pipeline input | False |
-| Wildcards | False |
-
-### -InputObject
-
-A piped id or name, as Get-Service takes a piped name: a decimal id selects by id (@('10084','10085') | Get-ZbxHost), any other text by name ('web-*' | Get-ZbxHost), and a record that binds no other parameter by property name selects by its Name (Import-Csv with a Name column). A record that binds another parameter (its HostId, its GroupId) is read through those.
-
-| | |
-| --- | --- |
-| Type | `PSObject` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | True (ByValue) |
 | Wildcards | False |
 
 ### -SortOrder
@@ -299,7 +284,6 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 ## INPUTS
 
 - `ZabbixReference<ZabbixUser>[]`: Bound to -User (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
-- `PSObject`: Bound to -InputObject (ByValue). Each object as the API answers it.
 
 ## OUTPUTS
 

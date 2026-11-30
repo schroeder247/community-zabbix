@@ -8,7 +8,7 @@ Changes an item.
 ## SYNTAX
 
 ```
-Set-ZbxItem [-InputObject] <ZabbixReference<ZabbixItem>[]> [[-Name] <string>] [-ValueType <ZabbixItemValueType>] [-Uuid <string>] [-Type <ZabbixItemType>] [-Key <string>] [-Units <string>] [-History <string>] [-Trends <string>] [-ValueMapId <ulong>] [-InventoryLink <int>] [-LogTimeFormat <string>] [-Description <string>] [-Status <ZabbixItemStatus>] [-Tag <ZabbixTagRequest[]>] [-Preprocessing <ZabbixPreprocessingStepRequest[]>] [-Parameter <ZabbixItemParameterRequest[]>] [-TypeParameters <string>] [-Timeout <string>] [-Delay <string>] [-UserName <string>] [-Password <SecureString>] [-MasterItemId <ulong>] [-InterfaceId <ulong>] [-Url <string>] [-QueryField <ZabbixItemQueryFieldRequest[]>] [-RequestMethod <ZabbixHttpRequestMethod>] [-PostType <ZabbixItemPostType>] [-Posts <string>] [-Header <ZabbixItemHeaderRequest[]>] [-StatusCodes <string>] [-FollowRedirects <bool>] [-RetrieveMode <ZabbixHttpTestRetrieveMode>] [-OutputFormat <ZabbixItemHttpOutputFormat>] [-HttpProxy <string>] [-AuthenticationType <int>] [-VerifyPeer <bool>] [-VerifyHost <bool>] [-SslCertificateFile <string>] [-SslKeyFile <string>] [-SslKeyPassword <SecureString>] [-AllowTraps <bool>] [-TrapperHosts <string>] [-IpmiSensor <string>] [-JmxEndpoint <string>] [-SnmpOid <string>] [-PublicKey <string>] [-PrivateKey <string>] [-TimeShift <string>] [-LookbackLimit <string>] [-Granularity <string>] [-Query <ZabbixItemQueryRequest>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-PipedRecord <PSObject>] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxItem [-InputObject] <ZabbixReference<ZabbixItem>[]> [[-Name] <string>] [-ValueType <ZabbixItemValueType>] [-Uuid <string>] [-Type <ZabbixItemType>] [-Key <string>] [-Units <string>] [-History <string>] [-Trends <string>] [-ValueMapId <ulong>] [-InventoryLink <int>] [-LogTimeFormat <string>] [-Description <string>] [-Status <ZabbixItemStatus>] [-Tag <ZabbixTagRequest[]>] [-Preprocessing <ZabbixPreprocessingStepRequest[]>] [-Parameter <ZabbixItemParameterRequest[]>] [-TypeParameters <string>] [-Timeout <string>] [-Delay <string>] [-UserName <string>] [-Password <SecureString>] [-MasterItemId <ulong>] [-InterfaceId <ulong>] [-Url <string>] [-QueryField <ZabbixItemQueryFieldRequest[]>] [-RequestMethod <ZabbixHttpRequestMethod>] [-PostType <ZabbixItemPostType>] [-Posts <string>] [-Header <ZabbixItemHeaderRequest[]>] [-StatusCodes <string>] [-FollowRedirects <bool>] [-RetrieveMode <ZabbixHttpTestRetrieveMode>] [-OutputFormat <ZabbixItemHttpOutputFormat>] [-HttpProxy <string>] [-AuthenticationType <int>] [-VerifyPeer <bool>] [-VerifyHost <bool>] [-SslCertificateFile <string>] [-SslKeyFile <string>] [-SslKeyPassword <SecureString>] [-AllowTraps <bool>] [-TrapperHosts <string>] [-IpmiSensor <string>] [-JmxEndpoint <string>] [-SnmpOid <string>] [-PublicKey <string>] [-PrivateKey <string>] [-TimeShift <string>] [-LookbackLimit <string>] [-Granularity <string>] [-Query <ZabbixItemQueryRequest>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -868,21 +868,6 @@ Writes the changed objects, read back in one .get for the batch; without it the 
 | Pipeline input | False |
 | Wildcards | False |
 
-### -PipedRecord
-
-The piped object itself, beside InputObject's reference to it: what the base reads to tell a piped Zabbix record, whose properties bind only what is its own (ZabbixPipedRecord), from an Import-Csv row, whose columns all bind.
-
-| | |
-| --- | --- |
-| Type | `PSObject` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | True (ByValue) |
-| Wildcards | False |
-
 ### -Connection
 
 The server to talk to: a connection name from Get-ZbxContext, or the connection object. The current server when omitted.
@@ -930,7 +915,6 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 - `ZabbixHttpTestRetrieveMode`: Bound to -RetrieveMode (ByPropertyName). The HTTP test retrieve mode values: HTTPTEST_STEP_RETRIEVE_MODE_* in defines.inc.php.
 - `ZabbixItemHttpOutputFormat`: Bound to -OutputFormat (ByPropertyName). The item HTTP output format values: HTTPCHECK_STORE_* in defines.inc.php.
 - `ZabbixItemQueryRequest`: Bound to -Query (ByPropertyName). query of a ZabbixItemCreateRequest.
-- `PSObject`: Bound to -PipedRecord (ByValue). Each object as the API answers it.
 
 ## OUTPUTS
 

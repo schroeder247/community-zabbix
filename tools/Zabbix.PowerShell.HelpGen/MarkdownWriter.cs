@@ -38,7 +38,7 @@ internal static class MarkdownWriter
 
     private static string Page(CmdletDoc cmdlet, string onlineBase, IReadOnlyDictionary<string, string> types, string conceptTopic)
     {
-        IReadOnlyList<ParameterDoc> documented = [.. cmdlet.Parameters];
+        IReadOnlyList<ParameterDoc> documented = [.. cmdlet.Documented];
         var page = new StringBuilder();
         page.Append(Marker).Append("\n# ").Append(cmdlet.Name).Append("\n\n## SYNOPSIS\n\n").Append(cmdlet.Synopsis).Append("\n\n## SYNTAX\n");
         IReadOnlyList<string> sets = cmdlet.ParameterSets();

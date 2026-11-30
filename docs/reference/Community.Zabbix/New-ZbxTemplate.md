@@ -8,7 +8,7 @@ Creates a template.
 ## SYNTAX
 
 ```
-New-ZbxTemplate [[-Name] <string>] [-Uuid <string>] [-DisplayName <string>] [-Description <string>] [-VendorName <string>] [-VendorVersion <string>] [-Group <ZabbixReference<ZabbixTemplateGroup>[]>] [-LinkedTemplate <ZabbixReference<ZabbixTemplate>[]>] [-Tag <ZabbixTagRequest[]>] [-Macro <ZabbixTemplateMacroRequest[]>] [-WizardReady <ZabbixTemplateWizardReady>] [-Readme <string>] [-AdditionalProperty <Hashtable>] [-Force] [-InputObject <PSObject>] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxTemplate [[-Name] <string>] [-Uuid <string>] [-DisplayName <string>] [-Description <string>] [-VendorName <string>] [-VendorVersion <string>] [-Group <ZabbixReference<ZabbixTemplateGroup>[]>] [-LinkedTemplate <ZabbixReference<ZabbixTemplate>[]>] [-Tag <ZabbixTagRequest[]>] [-Macro <ZabbixTemplateMacroRequest[]>] [-WizardReady <ZabbixTemplateWizardReady>] [-Readme <string>] [-AdditionalProperty <Hashtable>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -262,21 +262,6 @@ Creates without a confirmation prompt even where $ConfirmPreference is at or bel
 | Pipeline input | False |
 | Wildcards | False |
 
-### -InputObject
-
-A piped object, whose properties bind the command's parameters by name: an Import-Csv row or a [pscustomobject] with Name, InterfaceIP, … columns creates one object per row. A piped Zabbix record binds only what is its own (ZabbixPipedRecord: Get-ZbxHost | New-ZbxItem takes the host's id, never its name or description), and an object that binds nothing is refused.
-
-| | |
-| --- | --- |
-| Type | `PSObject` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | True (ByValue) |
-| Wildcards | False |
-
 ### -Connection
 
 The server to talk to: a connection name from Get-ZbxContext, or the connection object. The current server when omitted.
@@ -312,7 +297,6 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 - `ZabbixTagRequest[]`: Bound to -Tag (ByPropertyName). A tag to set on an object: a name with an optional value, such as env=prod.
 - `ZabbixTemplateMacroRequest[]`: Bound to -Macro (ByPropertyName). macros of a ZabbixTemplateCreateRequest.
 - `ZabbixTemplateWizardReady`: Bound to -WizardReady (ByPropertyName). The template wizard ready values: ZBX_WIZARD_* in defines.inc.php.
-- `PSObject`: Bound to -InputObject (ByValue). Each object as the API answers it.
 
 ## OUTPUTS
 

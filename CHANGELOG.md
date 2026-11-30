@@ -446,6 +446,20 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   leaving it out; event 3010 is retired.
 - **Breaking:** an instrument makes at most 100 series, and a measurement that would make another is dropped (event
   3012); an instrument whose keys another meter's instrument already makes is left out (event 3014).
+- **Breaking:** `New-` and `Set-ZbxUserDirectory -SPPrivateKey`, the PEM content of a SAML service provider's private
+  key, takes a `SecureString` and no longer binds by property name from a piped object, like every other secret
+  parameter: a generated command treats a field whose API name ends in `private_key` as a secret. An SSH check's
+  `-PrivateKey` names its key file and stays a string.
+- `Remove-ZbxTag`, `Remove-ZbxHostGroupMember`, `Remove-ZbxHostTemplate` and `Import-ZbxConfiguration` are
+  `ConfirmImpact` Medium instead of High, so they no longer ask at the default `$ConfirmPreference`; High stays where a
+  change deletes objects or data (every other `Remove-`, `Clear-ZbxHistory` and `Clear-ZbxAgentHost`). An import whose
+  rules delete what the document leaves out (`deleteMissing`) still asks a second question unless `-Force` or
+  `-Confirm:$false` is given.
+- The modules' help leaves out the parameters a command hides from its user (`DontShow`): the `-InputObject` a `Get-`
+  or `New-` takes piped objects through and a `Set-`'s `-PipedRecord` are no longer in its syntax, its parameter list or
+  its inputs.
+- `Get-ZbxHaNode` is spelled `Get-ZbxHANode`, as the SDK's `ZabbixHANode` is. PowerShell finds a command whatever its
+  case, so scripts are unaffected; its reference page is now `Get-ZbxHANode.md`.
 
 ### Known limitations
 

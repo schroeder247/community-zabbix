@@ -10,25 +10,25 @@ Gets the connectors that stream item values and events to other systems.
 ### All (Default)
 
 ```
-Get-ZbxConnector [-Limit <int>] [-SortField <string[]>] [-Id <ulong[]>] [-SelectTags] [-InputObject <PSObject>] [-SortOrder <ZabbixSortOrder[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxConnector [-Limit <int>] [-SortField <string[]>] [-Id <ulong[]>] [-SelectTags] [-SortOrder <ZabbixSortOrder[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ### ByName
 
 ```
-Get-ZbxConnector [-Name] <string[]> [-Limit <int>] [-SortField <string[]>] [-SelectTags] [-InputObject <PSObject>] [-SortOrder <ZabbixSortOrder[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxConnector [-Name] <string[]> [-Limit <int>] [-SortField <string[]>] [-SelectTags] [-SortOrder <ZabbixSortOrder[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Get-ZbxConnector [-SortField <string[]>] -Id <ulong[]> [-SelectTags] [-InputObject <PSObject>] [-SortOrder <ZabbixSortOrder[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxConnector [-SortField <string[]>] -Id <ulong[]> [-SelectTags] [-SortOrder <ZabbixSortOrder[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ### ByFilter
 
 ```
-Get-ZbxConnector [-SortField <string[]>] -Filter <ZabbixConnectorGetParameters> [-SelectTags] [-InputObject <PSObject>] [-SortOrder <ZabbixSortOrder[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxConnector [-SortField <string[]>] -Filter <ZabbixConnectorGetParameters> [-SelectTags] [-SortOrder <ZabbixSortOrder[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -143,21 +143,6 @@ Return the tag conditions of each connector in the tags property.
 | Position | Named |
 | Default value | None |
 | Pipeline input | False |
-| Wildcards | False |
-
-### -InputObject
-
-A piped id or name, as Get-Service takes a piped name: a decimal id selects by id (@('10084','10085') | Get-ZbxHost), any other text by name ('web-*' | Get-ZbxHost), and a record that binds no other parameter by property name selects by its Name (Import-Csv with a Name column). A record that binds another parameter (its HostId, its GroupId) is read through those.
-
-| | |
-| --- | --- |
-| Type | `PSObject` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | True (ByValue) |
 | Wildcards | False |
 
 ### -SortOrder
@@ -299,7 +284,6 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 ## INPUTS
 
 - `ulong[]`: Bound to -Id (ByPropertyName).
-- `PSObject`: Bound to -InputObject (ByValue). Each object as the API answers it.
 
 ## OUTPUTS
 

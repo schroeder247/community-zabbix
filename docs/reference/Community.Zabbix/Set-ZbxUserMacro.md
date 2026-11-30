@@ -8,7 +8,7 @@ Changes a user macro.
 ## SYNTAX
 
 ```
-Set-ZbxUserMacro [-InputObject] <ZabbixReference<ZabbixUserMacro>[]> [[-Macro] <string>] [-Type <ZabbixMacroType>] [-Value <string>] [-Description <string>] [-Origin <ZabbixMacroOrigin>] [-Configuration <ZabbixUserMacroConfigurationRequest>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-PipedRecord <PSObject>] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxUserMacro [-InputObject] <ZabbixReference<ZabbixUserMacro>[]> [[-Macro] <string>] [-Type <ZabbixMacroType>] [-Value <string>] [-Description <string>] [-Origin <ZabbixMacroOrigin>] [-Configuration <ZabbixUserMacroConfigurationRequest>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -185,21 +185,6 @@ Writes the changed objects, read back in one .get for the batch; without it the 
 | Pipeline input | False |
 | Wildcards | False |
 
-### -PipedRecord
-
-The piped object itself, beside InputObject's reference to it: what the base reads to tell a piped Zabbix record, whose properties bind only what is its own (ZabbixPipedRecord), from an Import-Csv row, whose columns all bind.
-
-| | |
-| --- | --- |
-| Type | `PSObject` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | True (ByValue) |
-| Wildcards | False |
-
 ### -Connection
 
 The server to talk to: a connection name from Get-ZbxContext, or the connection object. The current server when omitted.
@@ -234,7 +219,6 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 - `ZabbixMacroType`: Bound to -Type (ByPropertyName). The macro type values: ZBX_MACRO_TYPE_* in defines.inc.php.
 - `ZabbixMacroOrigin`: Bound to -Origin (ByPropertyName). The macro origin values: ZBX_USERMACRO_* in defines.inc.php.
 - `ZabbixUserMacroConfigurationRequest`: Bound to -Configuration (ByPropertyName). config of a ZabbixUserMacroCreateRequest.
-- `PSObject`: Bound to -PipedRecord (ByValue). Each object as the API answers it.
 
 ## OUTPUTS
 

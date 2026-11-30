@@ -256,9 +256,11 @@ public sealed partial class ModuleShapeTests
         _ => [],
     };
 
-    // A name that ends in what it holds, either Zabbix spelling (passwd); TlsPskIdentity (a public label) and TokenUrl (a
-    // URL) are not secrets (ZabbixCmdletEmitter.SecretName is the same pattern).
-    [GeneratedRegex(@"(password|passwd|passphrase|secret|apikey|psk|token)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    // A name that ends in what it holds, in either Zabbix spelling (passwd), or a private key with its owner in front
+    // (SPPrivateKey: the PEM content Zabbix calls sp_private_key); TlsPskIdentity (a public label), TokenUrl (a URL) and an
+    // SSH check's bare PrivateKey (the name of its key file, privatekey) are not secrets (ZabbixCmdletEmitter.SecretName
+    // is the same rule over the wire names).
+    [GeneratedRegex(@"(password|passwd|passphrase|secret|apikey|psk|token|.privatekey)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex SecretName();
 
     [Fact]
@@ -357,16 +359,26 @@ public sealed partial class ModuleShapeTests
     }
 
     [Fact]
-    public void Every_Remove_is_high_impact()
+    public void High_impact_is_where_a_change_deletes_objects_or_data_and_the_link_and_tag_removals_and_Import_are_medium()
     {
-        // One impact for one verb: a Remove- asks at the default $ConfirmPreference, a generated delete or a hand-written
-        // membership, tag or link removal alike (-Force or -Confirm:$false runs it unprompted).
+        // docs/design/decisions.md, "PowerShell: confirmation is the engine's" (Learn, "Requesting Confirmation from
+        // Cmdlets": Medium unless the change is highly disruptive). High, so it asks at the default $ConfirmPreference,
+        // where a change deletes objects or data: every other Remove- (a generated delete, Remove-ZbxHttpTest),
+        // Clear-ZbxHistory and Clear-ZbxAgentHost; nothing else is High. The link and tag removals are Medium, as the Add-
+        // that undoes each is, and so is Import, which asks a second question when a rule deletes what the document does
+        // not name. -Force or -Confirm:$false runs any of them unprompted.
+        string[] medium = ["Remove-ZbxTag", "Remove-ZbxHostGroupMember", "Remove-ZbxHostTemplate", "Import-ZbxConfiguration"];
+        string[] clearsData = ["Clear-ZbxHistory", "Clear-ZbxAgentHost"];
         string[] offenders = [.. CmdletTypes()
-            .Select(t => (Type: t, Cmdlet: t.GetCustomAttribute<CmdletAttribute>()!))
-            .Where(c => c.Cmdlet.VerbName == VerbsCommon.Remove && c.Cmdlet.ConfirmImpact != ConfirmImpact.High)
-            .Select(c => c.Type.Name)];
+            .Select(t => t.GetCustomAttribute<CmdletAttribute>()!)
+            .Select(c => (Name: $"{c.VerbName}-{c.NounName}", c.VerbName, c.ConfirmImpact))
+            .Where(c => medium.Contains(c.Name, StringComparer.Ordinal)
+                ? c.ConfirmImpact != ConfirmImpact.Medium
+                : (c.VerbName == VerbsCommon.Remove || clearsData.Contains(c.Name, StringComparer.Ordinal)) != (c.ConfirmImpact == ConfirmImpact.High))
+            .Select(c => $"{c.Name}: {c.ConfirmImpact}")];
 
         Assert.Empty(offenders);
+        Assert.All(medium.Concat(clearsData), name => Assert.Contains(CmdletTypes(), t => t.GetCustomAttribute<CmdletAttribute>() is { } c && $"{c.VerbName}-{c.NounName}" == name));
     }
 
     [Fact]

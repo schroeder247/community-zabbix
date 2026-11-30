@@ -82,11 +82,13 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
     // it raises no diagnostic; every other object is generated or reported.
     private bool IsSkipped(string apiObject) => CmdletsOf(apiObject)?.Skip is not null;
 
-    // A secret is a name that ENDS in what it holds, in either spelling Zabbix uses (passwd: user.update, mediatype).
+    // A secret is a name that ENDS in what it holds, in either spelling Zabbix uses (passwd: user.update, mediatype), or
+    // a private key's PEM content (private_key: a SAML user directory's sp_private_key).
     // Anchored, so a name that only mentions one is not a secret: token_url is an OAuth URL, tokenid/tokens_status an id and a flag, and tls_psk_identity a public label the peer presents,
-    // not the key — the hand-written Set-ZbxAutoregistration and Start-Zbx*Agent type it a plain string too.
-    // ModuleShapeTests.SecretName is the same pattern for the reflective sweep.
-    private static readonly Regex s_secretName = new(@"(password|passwd|passphrase|secret|apikey|psk|token)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    // not the key — the hand-written Set-ZbxAutoregistration and Start-Zbx*Agent type it a plain string too; and an SSH
+    // check's privatekey is the name of its key file, not the key.
+    // ModuleShapeTests.SecretName is the same rule for the reflective sweep, over the parameters' names.
+    private static readonly Regex s_secretName = new(@"(password|passwd|passphrase|secret|apikey|psk|token|private_key)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
     /// <summary>The generated files (<c>ZabbixEntities.g.cs</c>, one file per entity's CRUD cmdlets, and the nested-record
     /// builders), and what could not be turned into a cmdlet or a builder.</summary>

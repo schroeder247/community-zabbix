@@ -10,25 +10,25 @@ Gets the host groups that organize hosts.
 ### All (Default)
 
 ```
-Get-ZbxHostGroup [-Limit <int>] [-SortField <string[]>] [-Id <ulong[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Graph <ZabbixReference<ZabbixGraph>[]>] [-Trigger <ZabbixReference<ZabbixTrigger>[]>] [-Maintenance <ZabbixReference<ZabbixMaintenanceRecord>[]>] [-SelectHosts] [-SelectGroupDiscoveries] [-SelectDiscoveryRules] [-SelectHostPrototypes] [-SelectDiscoveryData] [-Editable] [-InputObject <PSObject>] [-SortOrder <ZabbixSortOrder[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxHostGroup [-Limit <int>] [-SortField <string[]>] [-Id <ulong[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Graph <ZabbixReference<ZabbixGraph>[]>] [-Trigger <ZabbixReference<ZabbixTrigger>[]>] [-Maintenance <ZabbixReference<ZabbixMaintenanceRecord>[]>] [-SelectHosts] [-SelectGroupDiscoveries] [-SelectDiscoveryRules] [-SelectHostPrototypes] [-SelectDiscoveryData] [-Editable] [-SortOrder <ZabbixSortOrder[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ### ByName
 
 ```
-Get-ZbxHostGroup [-Name] <string[]> [-Limit <int>] [-SortField <string[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Graph <ZabbixReference<ZabbixGraph>[]>] [-Trigger <ZabbixReference<ZabbixTrigger>[]>] [-Maintenance <ZabbixReference<ZabbixMaintenanceRecord>[]>] [-SelectHosts] [-SelectGroupDiscoveries] [-SelectDiscoveryRules] [-SelectHostPrototypes] [-SelectDiscoveryData] [-Editable] [-InputObject <PSObject>] [-SortOrder <ZabbixSortOrder[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxHostGroup [-Name] <string[]> [-Limit <int>] [-SortField <string[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Graph <ZabbixReference<ZabbixGraph>[]>] [-Trigger <ZabbixReference<ZabbixTrigger>[]>] [-Maintenance <ZabbixReference<ZabbixMaintenanceRecord>[]>] [-SelectHosts] [-SelectGroupDiscoveries] [-SelectDiscoveryRules] [-SelectHostPrototypes] [-SelectDiscoveryData] [-Editable] [-SortOrder <ZabbixSortOrder[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Get-ZbxHostGroup [-SortField <string[]>] -Id <ulong[]> [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Graph <ZabbixReference<ZabbixGraph>[]>] [-Trigger <ZabbixReference<ZabbixTrigger>[]>] [-Maintenance <ZabbixReference<ZabbixMaintenanceRecord>[]>] [-SelectHosts] [-SelectGroupDiscoveries] [-SelectDiscoveryRules] [-SelectHostPrototypes] [-SelectDiscoveryData] [-Editable] [-InputObject <PSObject>] [-SortOrder <ZabbixSortOrder[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxHostGroup [-SortField <string[]>] -Id <ulong[]> [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Graph <ZabbixReference<ZabbixGraph>[]>] [-Trigger <ZabbixReference<ZabbixTrigger>[]>] [-Maintenance <ZabbixReference<ZabbixMaintenanceRecord>[]>] [-SelectHosts] [-SelectGroupDiscoveries] [-SelectDiscoveryRules] [-SelectHostPrototypes] [-SelectDiscoveryData] [-Editable] [-SortOrder <ZabbixSortOrder[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ### ByFilter
 
 ```
-Get-ZbxHostGroup [-SortField <string[]>] -Filter <ZabbixHostGroupGetParameters> [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Graph <ZabbixReference<ZabbixGraph>[]>] [-Trigger <ZabbixReference<ZabbixTrigger>[]>] [-Maintenance <ZabbixReference<ZabbixMaintenanceRecord>[]>] [-SelectHosts] [-SelectGroupDiscoveries] [-SelectDiscoveryRules] [-SelectHostPrototypes] [-SelectDiscoveryData] [-Editable] [-InputObject <PSObject>] [-SortOrder <ZabbixSortOrder[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxHostGroup [-SortField <string[]>] -Filter <ZabbixHostGroupGetParameters> [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Graph <ZabbixReference<ZabbixGraph>[]>] [-Trigger <ZabbixReference<ZabbixTrigger>[]>] [-Maintenance <ZabbixReference<ZabbixMaintenanceRecord>[]>] [-SelectHosts] [-SelectGroupDiscoveries] [-SelectDiscoveryRules] [-SelectHostPrototypes] [-SelectDiscoveryData] [-Editable] [-SortOrder <ZabbixSortOrder[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -297,21 +297,6 @@ Only objects the current user can edit. Wire field editable.
 | Pipeline input | False |
 | Wildcards | False |
 
-### -InputObject
-
-A piped id or name, as Get-Service takes a piped name: a decimal id selects by id (@('10084','10085') | Get-ZbxHost), any other text by name ('web-*' | Get-ZbxHost), and a record that binds no other parameter by property name selects by its Name (Import-Csv with a Name column). A record that binds another parameter (its HostId, its GroupId) is read through those.
-
-| | |
-| --- | --- |
-| Type | `PSObject` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | True (ByValue) |
-| Wildcards | False |
-
 ### -SortOrder
 
 Ascending or descending, one per -SortField field (sortorder); a list shorter than -SortField leaves the rest at the API's own default (ascending).
@@ -455,7 +440,6 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 - `ZabbixReference<ZabbixGraph>[]`: Bound to -Graph (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixReference<ZabbixTrigger>[]`: Bound to -Trigger (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixReference<ZabbixMaintenanceRecord>[]`: Bound to -Maintenance (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
-- `PSObject`: Bound to -InputObject (ByValue). Each object as the API answers it.
 
 ## OUTPUTS
 

@@ -100,8 +100,8 @@ Get-ZbxHost -Name 'web-*' | Set-ZbxHost -Description 'web tier' -PassThru
 
 | Commands | ConfirmImpact | What happens |
 | --- | --- | --- |
-| `New-`, `Set-` | Medium | No prompt by default. `-WhatIf` previews, and `-Confirm` asks. |
-| `Remove-` | High | PowerShell asks unless you pass `-Confirm:$false` or `-Force`. `-Force` never overrides `-WhatIf`. |
+| `New-`, `Set-`, `Remove-ZbxTag`, `Remove-ZbxHostGroupMember`, `Remove-ZbxHostTemplate`, `Import-ZbxConfiguration` | Medium | No prompt by default. `-WhatIf` previews, and `-Confirm` asks. An import whose rules delete what the document leaves out (`DeleteMissing`) asks once more unless you pass `-Confirm:$false` or `-Force`. |
+| Every other `Remove-` (it deletes objects) | High | PowerShell asks unless you pass `-Confirm:$false` or `-Force`. `-Force` never overrides `-WhatIf`. |
 
 ## Handle errors
 
@@ -140,7 +140,7 @@ and the tasks a server administrator scripts, have commands of their own:
 | Problems and checks | `Confirm-ZbxProblem` (acknowledge, with a message, a severity, suppression, or closing), `Invoke-ZbxCheckNow`, `Invoke-ZbxScript` (on a host or for an event), `Test-ZbxExpression`, `Clear-ZbxHistory` |
 | Server settings | `Get-` and `Set-ZbxSetting`, `Get-` and `Set-ZbxAuthentication`, `Get-` and `Set-ZbxAutoregistration`, `Get-` and `Set-ZbxHousekeeping` |
 | Users and permissions | `Unblock-ZbxUser`, `Reset-ZbxUserTotp`, `Invoke-ZbxUserProvision`, `Test-ZbxUserDirectory`, `Invoke-ZbxHostGroupPropagation`, `Invoke-ZbxTemplateGroupPropagation` |
-| The server and its proxies | `Get-ZbxHaNode`, `Get-ZbxTask` and `New-ZbxTask`, `Invoke-ZbxDiagnostic`, `Sync-ZbxProxyConfig`, `Resolve-ZbxTrapperEndpoint` (the trapper a host's values go to), `Test-ZbxMediaType` |
+| The server and its proxies | `Get-ZbxHANode`, `Get-ZbxTask` and `New-ZbxTask`, `Invoke-ZbxDiagnostic`, `Sync-ZbxProxyConfig`, `Resolve-ZbxTrapperEndpoint` (the trapper a host's values go to), `Test-ZbxMediaType` |
 | Parts of other objects | `New-ZbxNetworkDiscoveryCheck` (a check for a discovery rule), `Publish-ZbxDashboard` (a dashboard from a document), `Get-ZbxGraphItem`, `Get-ZbxSli` |
 
 ## Send, read, and watch values

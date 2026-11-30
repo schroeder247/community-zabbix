@@ -73,7 +73,7 @@ One page per command, the same text `Get-Help <command> -Full` shows; `Get-Help 
 | [New-ZbxGraphPrototype](New-ZbxGraphPrototype.md) | Creates a graph prototype. |
 | [Remove-ZbxGraphPrototype](Remove-ZbxGraphPrototype.md) | Removes graph prototypes. |
 | [Set-ZbxGraphPrototype](Set-ZbxGraphPrototype.md) | Changes a graph prototype. |
-| [Get-ZbxHaNode](Get-ZbxHaNode.md) | Gets the nodes of the server's high-availability cluster. |
+| [Get-ZbxHANode](Get-ZbxHANode.md) | Gets the nodes of the server's high-availability cluster. |
 | [Clear-ZbxHistory](Clear-ZbxHistory.md) | Deletes the history and trends of items. |
 | [Get-ZbxHistory](Get-ZbxHistory.md) | Gets the history records of the values items collected. |
 | [Send-ZbxHistory](Send-ZbxHistory.md) | Writes values with past clocks into items through the API. |

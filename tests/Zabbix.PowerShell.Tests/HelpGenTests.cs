@@ -210,6 +210,54 @@ public sealed class HelpGenTests
         Assert.Equal(("gi2, getitem", "Key"), (string.Join(", ", cmdlet.Aliases), string.Join(", ", cmdlet.Parameters[0].Aliases)));
     }
 
+    [Fact]
+    public void A_parameter_hidden_in_any_set_is_in_no_syntax_line_parameter_entry_or_input_type()
+    {
+        // DontShow hides a parameter from the user in every set, even one whose attribute doesn't say it (Learn, "Parameter
+        // Attribute Declaration"), such as the -InputObject a Get- takes piped ids and names through: neither the MAML nor
+        // the reference page documents it, and the sets keep their syntax lines.
+        IReadOnlyList<CmdletDoc> cmdlets = Read("""
+            [Cmdlet(VerbsCommon.Get, "Thing", DefaultParameterSetName = "ByName")]
+            public sealed class GetThingCommand : PSCmdlet
+            {
+                /// <summary>The thing's name.</summary>
+                [Parameter(ParameterSetName = "ByName", Position = 0)]
+                public string[]? Name { get; set; }
+
+                /// <summary>The thing's id.</summary>
+                [Parameter(Mandatory = true, ParameterSetName = "ById", ValueFromPipelineByPropertyName = true)]
+                public long[]? Id { get; set; }
+
+                /// <summary>A piped id or name.</summary>
+                [Parameter(ValueFromPipeline = true, DontShow = true)]
+                public PSObject? InputObject { get; set; }
+
+                /// <summary>A record, hidden in one set and so in both.</summary>
+                [Parameter(ParameterSetName = "ByName", ValueFromPipelineByPropertyName = true, DontShow = true)]
+                [Parameter(ParameterSetName = "ById")]
+                public PSObject? Record { get; set; }
+            }
+            """);
+
+        System.Xml.Linq.XDocument maml = MamlWriter.Build(cmdlets, "https://example.test/reference/Sample/", new Dictionary<string, string>());
+        string page = MarkdownWriter.Build(cmdlets, "https://example.test/reference/Sample/", "Sample", new Dictionary<string, string>()).Single(p => p.Name == "Get-Thing.md").Text;
+
+        System.Xml.Linq.XNamespace command = "http://schemas.microsoft.com/maml/dev/command/2004/10";
+        System.Xml.Linq.XNamespace dev = "http://schemas.microsoft.com/maml/dev/2004/10";
+        System.Xml.Linq.XNamespace text = "http://schemas.microsoft.com/maml/2004/10";
+        Assert.True(Assert.Single(cmdlets).Parameters.Single(p => p.Name == "InputObject").Hidden);
+        Assert.True(Assert.Single(cmdlets).Parameters.Single(p => p.Name == "Record").Hidden);
+        Assert.Equal(
+            ["Name", "Id"],
+            maml.Descendants(command + "syntaxItem").Select(item => string.Join(", ", item.Elements(command + "parameter").Select(p => p.Element(text + "name")!.Value))));
+        Assert.Equal(["Name", "Id"], maml.Descendants(command + "parameters").SelectMany(list => list.Elements(command + "parameter")).Select(p => p.Element(text + "name")!.Value));
+        Assert.Equal(["long[]"], maml.Descendants(command + "inputType").Select(input => input.Element(dev + "type")!.Element(text + "name")!.Value));
+        Assert.Equal(2, System.Text.RegularExpressions.Regex.Count(page, "^### By(Name|Id)", System.Text.RegularExpressions.RegexOptions.Multiline));
+        Assert.DoesNotContain("InputObject", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("Record", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("PSObject", page, StringComparison.Ordinal);
+    }
+
     [Theory]
     [InlineData("global::System.Security.SecureString?", "SecureString")]
     [InlineData("string[]?", "string[]")]

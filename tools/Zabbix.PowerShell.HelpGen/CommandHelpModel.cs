@@ -8,9 +8,9 @@ namespace Community.Zabbix.PowerShell.HelpGen;
 
 /// <summary>
 /// One <c>[Parameter(...)]</c> attribute on a property: the set it declares the parameter in (<see cref="string.Empty"/>
-/// for every set), and how the parameter binds there.
+/// for every set), how the parameter binds there, and whether it says <c>DontShow</c>.
 /// </summary>
-internal sealed record ParameterUse(string Set, bool Mandatory, int? Position, bool ValueFromPipeline, bool ValueFromPipelineByPropertyName);
+internal sealed record ParameterUse(string Set, bool Mandatory, int? Position, bool ValueFromPipeline, bool ValueFromPipelineByPropertyName, bool DontShow = false);
 
 /// <summary>One documented cmdlet parameter, as read from its <c>[Parameter]</c> attributes and doc comment.</summary>
 internal sealed class ParameterDoc
@@ -39,6 +39,14 @@ internal sealed class ParameterDoc
 
     /// <summary>Every <c>[Parameter(...)]</c> attribute on the property, in source order (one per parameter set it is in).</summary>
     public IReadOnlyList<ParameterUse> Uses { get; init; } = [];
+
+    /// <summary>
+    /// True when a <c>[Parameter]</c> on the property says <c>DontShow</c>: a parameter the engine binds and the user is not
+    /// shown, in every set, even one whose attribute doesn't say it (Learn, "Parameter Attribute Declaration": it "affects
+    /// all parameter sets for the associated parameter"), such as the hidden <c>-InputObject</c> a <c>Get-</c> takes piped
+    /// ids and names through. The help documents it nowhere (<see cref="CmdletDoc.Documented"/>).
+    /// </summary>
+    public bool Hidden => Uses.Any(u => u.DontShow);
 
     /// <summary>True when the property carries <c>[SupportsWildcards]</c>.</summary>
     public bool Wildcards { get; init; }
@@ -102,8 +110,14 @@ internal sealed record CmdletDoc
     /// <summary>The full description text, from <c>&lt;para type="description"&gt;</c>; falls back to <see cref="Synopsis"/> when the class has none.</summary>
     public required string Description { get; init; }
 
-    /// <summary>Every <c>[Parameter]</c>-decorated property found in the class body, in source order.</summary>
+    /// <summary>Every <c>[Parameter]</c>-decorated property found in the class body, in source order, hidden ones included.</summary>
     public required IReadOnlyList<ParameterDoc> Parameters { get; init; }
+
+    /// <summary>
+    /// The parameters the help documents, in source order: <see cref="Parameters"/> without the
+    /// <see cref="ParameterDoc.Hidden"/> ones, which are in no syntax line, no parameter entry and no input type.
+    /// </summary>
+    public IEnumerable<ParameterDoc> Documented => Parameters.Where(p => !p.Hidden);
 
     /// <summary>The base class's short name (e.g. <c>ZabbixGetCmdlet</c>), stripped of generic arguments and
     /// namespace qualification — which base <c>[Parameter]</c>-decorated properties (<c>-Connection</c>, the CRUD
@@ -146,7 +160,8 @@ internal sealed record CmdletDoc
 
     /// <summary>
     /// The parameter sets, the default first: every set a parameter names, or one unnamed set when none does. A
-    /// parameter with no set (<see cref="ParameterUse.Set"/> empty) is in every set, as PowerShell binds it.
+    /// parameter with no set (<see cref="ParameterUse.Set"/> empty) is in every set, as PowerShell binds it. A set only a
+    /// hidden parameter names is a set the engine builds, so it keeps its syntax line.
     /// </summary>
     public IReadOnlyList<string> ParameterSets()
     {
@@ -162,11 +177,11 @@ internal sealed record CmdletDoc
         return sets;
     }
 
-    /// <summary>The parameters of <paramref name="set"/>, each with the attribute that puts it there.</summary>
+    /// <summary>The documented parameters of <paramref name="set"/>, each with the attribute that puts it there.</summary>
     /// <param name="set">A set from <see cref="ParameterSets"/>.</param>
     public IEnumerable<(ParameterDoc Parameter, ParameterUse Use)> In(string set)
     {
-        foreach (ParameterDoc parameter in Parameters)
+        foreach (ParameterDoc parameter in Documented)
         {
             ParameterUse? use = parameter.Uses.FirstOrDefault(u => string.Equals(u.Set, set, StringComparison.Ordinal))
                 ?? parameter.Uses.FirstOrDefault(u => u.Set.Length == 0);

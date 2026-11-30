@@ -204,7 +204,7 @@ These are the known gaps and deliberate limits of the alpha, before 1.0.0.
   trace's id is a hexadecimal OpenTelemetry id, not the decimal id the commands' `-Id` takes.
 - **Audit records and HA nodes have CUID ids, not numbers.** Zabbix keys `auditlog` and `ha_node` by 25-character
   CUID strings (`ZBX_TYPE_CUID`), so the model types `AuditId`, `RecordSetId` and `HANodeId` as `string`.
-  `Get-ZbxHaNode -Id` takes those strings. `Get-ZbxAuditLog` has no `-Id`: it selects by `-User`, `-From`/`-Till` and
+  `Get-ZbxHANode -Id` takes those strings. `Get-ZbxAuditLog` has no `-Id`: it selects by `-User`, `-From`/`-Till` and
   `-Filter` (`-Filter @{ auditids = @('ckr8jg5sa0000k6y5q11vcd2h') }` reads one record).
 - **Web scenario commands take ids.** `Remove-`, `Set-ZbxHttpTest` take `-Id` (or a piped object's `HttpTestId`), not
   a name. `httptest.get` has every common get option the SDK resolves names with except `searchWildcardsEnabled`, so

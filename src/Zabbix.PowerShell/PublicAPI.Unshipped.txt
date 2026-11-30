@@ -2980,7 +2980,7 @@ Community.Zabbix.PowerShell.Commands.Generated.NewUserDirectoryCommand.SPCertifi
 Community.Zabbix.PowerShell.Commands.Generated.NewUserDirectoryCommand.SPCertificate.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.NewUserDirectoryCommand.SPEntityId.get -> string?
 Community.Zabbix.PowerShell.Commands.Generated.NewUserDirectoryCommand.SPEntityId.set -> void
-Community.Zabbix.PowerShell.Commands.Generated.NewUserDirectoryCommand.SPPrivateKey.get -> string?
+Community.Zabbix.PowerShell.Commands.Generated.NewUserDirectoryCommand.SPPrivateKey.get -> System.Security.SecureString?
 Community.Zabbix.PowerShell.Commands.Generated.NewUserDirectoryCommand.SPPrivateKey.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.NewUserDirectoryCommand.SsoUrl.get -> string?
 Community.Zabbix.PowerShell.Commands.Generated.NewUserDirectoryCommand.SsoUrl.set -> void
@@ -4644,7 +4644,7 @@ Community.Zabbix.PowerShell.Commands.Generated.SetUserDirectoryCommand.SPCertifi
 Community.Zabbix.PowerShell.Commands.Generated.SetUserDirectoryCommand.SPCertificate.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetUserDirectoryCommand.SPEntityId.get -> string?
 Community.Zabbix.PowerShell.Commands.Generated.SetUserDirectoryCommand.SPEntityId.set -> void
-Community.Zabbix.PowerShell.Commands.Generated.SetUserDirectoryCommand.SPPrivateKey.get -> string?
+Community.Zabbix.PowerShell.Commands.Generated.SetUserDirectoryCommand.SPPrivateKey.get -> System.Security.SecureString?
 Community.Zabbix.PowerShell.Commands.Generated.SetUserDirectoryCommand.SPPrivateKey.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetUserDirectoryCommand.SsoUrl.get -> string?
 Community.Zabbix.PowerShell.Commands.Generated.SetUserDirectoryCommand.SsoUrl.set -> void
@@ -4760,16 +4760,16 @@ Community.Zabbix.PowerShell.Commands.GetZbxGraphItemCommand.Limit.get -> int?
 Community.Zabbix.PowerShell.Commands.GetZbxGraphItemCommand.Limit.set -> void
 Community.Zabbix.PowerShell.Commands.GetZbxGraphItemCommand.SelectGraphs.get -> System.Management.Automation.SwitchParameter
 Community.Zabbix.PowerShell.Commands.GetZbxGraphItemCommand.SelectGraphs.set -> void
-Community.Zabbix.PowerShell.Commands.GetZbxHaNodeCommand
-Community.Zabbix.PowerShell.Commands.GetZbxHaNodeCommand.Address.get -> string?
-Community.Zabbix.PowerShell.Commands.GetZbxHaNodeCommand.Address.set -> void
-Community.Zabbix.PowerShell.Commands.GetZbxHaNodeCommand.GetZbxHaNodeCommand() -> void
-Community.Zabbix.PowerShell.Commands.GetZbxHaNodeCommand.Id.get -> string![]?
-Community.Zabbix.PowerShell.Commands.GetZbxHaNodeCommand.Id.set -> void
-Community.Zabbix.PowerShell.Commands.GetZbxHaNodeCommand.Name.get -> string?
-Community.Zabbix.PowerShell.Commands.GetZbxHaNodeCommand.Name.set -> void
-Community.Zabbix.PowerShell.Commands.GetZbxHaNodeCommand.Status.get -> Community.Zabbix.ZabbixHANodeStatus?
-Community.Zabbix.PowerShell.Commands.GetZbxHaNodeCommand.Status.set -> void
+Community.Zabbix.PowerShell.Commands.GetZbxHANodeCommand
+Community.Zabbix.PowerShell.Commands.GetZbxHANodeCommand.Address.get -> string?
+Community.Zabbix.PowerShell.Commands.GetZbxHANodeCommand.Address.set -> void
+Community.Zabbix.PowerShell.Commands.GetZbxHANodeCommand.GetZbxHANodeCommand() -> void
+Community.Zabbix.PowerShell.Commands.GetZbxHANodeCommand.Id.get -> string![]?
+Community.Zabbix.PowerShell.Commands.GetZbxHANodeCommand.Id.set -> void
+Community.Zabbix.PowerShell.Commands.GetZbxHANodeCommand.Name.get -> string?
+Community.Zabbix.PowerShell.Commands.GetZbxHANodeCommand.Name.set -> void
+Community.Zabbix.PowerShell.Commands.GetZbxHANodeCommand.Status.get -> Community.Zabbix.ZabbixHANodeStatus?
+Community.Zabbix.PowerShell.Commands.GetZbxHANodeCommand.Status.set -> void
 Community.Zabbix.PowerShell.Commands.GetZbxHostCommand
 Community.Zabbix.PowerShell.Commands.GetZbxHostCommand.Editable.get -> System.Management.Automation.SwitchParameter
 Community.Zabbix.PowerShell.Commands.GetZbxHostCommand.Editable.set -> void

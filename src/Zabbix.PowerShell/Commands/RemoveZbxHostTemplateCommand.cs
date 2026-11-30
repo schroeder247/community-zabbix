@@ -7,7 +7,7 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// <summary>
 /// <para type="synopsis">Unlinks templates from hosts (<c>host.massremove</c>).</para>
 /// </summary>
-[Cmdlet(VerbsCommon.Remove, "ZbxHostTemplate", SupportsShouldProcess = true, ConfirmImpact = ConfirmImpact.High)]
+[Cmdlet(VerbsCommon.Remove, "ZbxHostTemplate", SupportsShouldProcess = true, ConfirmImpact = ConfirmImpact.Medium)]
 [OutputType(typeof(ZabbixHost))]
 public sealed class RemoveZbxHostTemplateCommand : ZabbixServerCmdlet
 {

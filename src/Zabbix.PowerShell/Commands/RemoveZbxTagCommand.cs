@@ -8,11 +8,11 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// <para type="synopsis">Removes a tag from hosts (<c>host.update</c>).</para>
 /// <para type="description">Removes every tag named <c>-Name</c> (or, with <c>-Value</c>, only the one with that value), from the host's current tags — never blind.</para>
 /// </summary>
-[Cmdlet(VerbsCommon.Remove, "ZbxTag", SupportsShouldProcess = true, ConfirmImpact = ConfirmImpact.High, DefaultParameterSetName = ZabbixTagCommand.ByName)]
+[Cmdlet(VerbsCommon.Remove, "ZbxTag", SupportsShouldProcess = true, ConfirmImpact = ConfirmImpact.Medium, DefaultParameterSetName = ZabbixTagCommand.ByName)]
 [OutputType(typeof(ZabbixHost))]
 public sealed class RemoveZbxTagCommand : ZabbixTagCommand
 {
-    /// <summary>Removes without the confirmation prompt; <c>-WhatIf</c> and an explicit <c>-Confirm</c> still apply.</summary>
+    /// <summary>Removes without the confirmation prompt a lowered <c>$ConfirmPreference</c> would raise; <c>-WhatIf</c> and an explicit <c>-Confirm</c> still apply.</summary>
     [Parameter]
     public SwitchParameter Force { get; set; }
 

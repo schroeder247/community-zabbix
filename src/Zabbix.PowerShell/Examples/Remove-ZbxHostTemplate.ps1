@@ -8,16 +8,16 @@ Unlinks templates from hosts.
 .DESCRIPTION
 The Remove-ZbxHostTemplate cmdlet unlinks the template in -Template from the hosts given to -InputObject (names, ids or
 piped hosts) with host.massremove, in one call when the pipeline ends. The items, triggers and graphs the template
-brought stay on each host as the host's own, no longer linked. The command asks for confirmation first unless
--Confirm:$false or -Force is given, and writes the hosts only with -PassThru.
+brought stay on each host as the host's own, no longer linked. Like Add-ZbxHostTemplate, it asks for confirmation only
+with -Confirm or a $ConfirmPreference of Medium or lower, and writes the hosts only with -PassThru.
 #>
 #region Unlink a template from a host
-# ConfirmImpact is High; -Confirm:$false skips the prompt.
-Remove-ZbxHostTemplate -InputObject 'web-01' -Template 'Web App' -Confirm:$false
+# ConfirmImpact is Medium, as for Add-ZbxHostTemplate, so PowerShell asks first only when -Confirm is given.
+Remove-ZbxHostTemplate -InputObject 'web-01' -Template 'Web App'
 #endregion
 
 #region Unlink a template from the hosts a search finds
 # -WhatIf first shows each host the command would change; the second call changes them.
 Get-ZbxHost -Name 'db-*' | Remove-ZbxHostTemplate -Template 'Web App' -WhatIf
-Get-ZbxHost -Name 'db-*' | Remove-ZbxHostTemplate -Template 'Web App' -Confirm:$false
+Get-ZbxHost -Name 'db-*' | Remove-ZbxHostTemplate -Template 'Web App'
 #endregion

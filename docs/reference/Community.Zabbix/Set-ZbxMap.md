@@ -8,7 +8,7 @@ Changes a network map.
 ## SYNTAX
 
 ```
-Set-ZbxMap [-InputObject] <ZabbixReference<ZabbixMap>[]> [[-Name] <string>] [-Line <ZabbixMapUpdateLineRequest[]>] [-Element <ZabbixMapElementRequest[]>] [-BackgroundScale <ZabbixMapBackgroundScale>] [-ShowElementLabel <ZabbixMapShowElementLabel>] [-ShowLinkLabel <ZabbixMapShowElementLabel>] [-Link <ZabbixMapUpdateLinkRequest[]>] [-Width <int>] [-Height <int>] [-BackgroundId <ulong>] [-LabelType <ZabbixMapLabelType>] [-LabelLocation <ZabbixMapLabelLocation>] [-Highlight <bool>] [-ExpandProblem <ZabbixMapExpandProblem>] [-MarkElements <int>] [-ShowUnacknowledged <ZabbixMapShowUnacknowledged>] [-GridSize <int>] [-GridShow <bool>] [-GridAlign <bool>] [-LabelFormat <bool>] [-LabelTypeHost <ZabbixMapLabelType>] [-LabelTypeHostGroup <ZabbixMapLabelType>] [-LabelTypeTrigger <ZabbixMapLabelType>] [-LabelTypeMap <ZabbixMapLabelType>] [-LabelTypeImage <ZabbixMapLabelType>] [-LabelStringHost <string>] [-LabelStringHostGroup <string>] [-LabelStringTrigger <string>] [-LabelStringMap <string>] [-LabelStringImage <string>] [-IconMapId <ulong>] [-ExpandMacros <bool>] [-SeverityMin <ZabbixSeverity>] [-UserId <ulong>] [-Private <bool>] [-ShowSuppressed <bool>] [-Url <ZabbixMapUrlRequest[]>] [-Shape <ZabbixMapUpdateShapeRequest[]>] [-User <ZabbixMapUserRequest[]>] [-UserGroup <ZabbixMapUserGroupRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-PipedRecord <PSObject>] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxMap [-InputObject] <ZabbixReference<ZabbixMap>[]> [[-Name] <string>] [-Line <ZabbixMapUpdateLineRequest[]>] [-Element <ZabbixMapElementRequest[]>] [-BackgroundScale <ZabbixMapBackgroundScale>] [-ShowElementLabel <ZabbixMapShowElementLabel>] [-ShowLinkLabel <ZabbixMapShowElementLabel>] [-Link <ZabbixMapUpdateLinkRequest[]>] [-Width <int>] [-Height <int>] [-BackgroundId <ulong>] [-LabelType <ZabbixMapLabelType>] [-LabelLocation <ZabbixMapLabelLocation>] [-Highlight <bool>] [-ExpandProblem <ZabbixMapExpandProblem>] [-MarkElements <int>] [-ShowUnacknowledged <ZabbixMapShowUnacknowledged>] [-GridSize <int>] [-GridShow <bool>] [-GridAlign <bool>] [-LabelFormat <bool>] [-LabelTypeHost <ZabbixMapLabelType>] [-LabelTypeHostGroup <ZabbixMapLabelType>] [-LabelTypeTrigger <ZabbixMapLabelType>] [-LabelTypeMap <ZabbixMapLabelType>] [-LabelTypeImage <ZabbixMapLabelType>] [-LabelStringHost <string>] [-LabelStringHostGroup <string>] [-LabelStringTrigger <string>] [-LabelStringMap <string>] [-LabelStringImage <string>] [-IconMapId <ulong>] [-ExpandMacros <bool>] [-SeverityMin <ZabbixSeverity>] [-UserId <ulong>] [-Private <bool>] [-ShowSuppressed <bool>] [-Url <ZabbixMapUrlRequest[]>] [-Shape <ZabbixMapUpdateShapeRequest[]>] [-User <ZabbixMapUserRequest[]>] [-UserGroup <ZabbixMapUserGroupRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -695,21 +695,6 @@ Writes the changed objects, read back in one .get for the batch; without it the 
 | Pipeline input | False |
 | Wildcards | False |
 
-### -PipedRecord
-
-The piped object itself, beside InputObject's reference to it: what the base reads to tell a piped Zabbix record, whose properties bind only what is its own (ZabbixPipedRecord), from an Import-Csv row, whose columns all bind.
-
-| | |
-| --- | --- |
-| Type | `PSObject` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | True (ByValue) |
-| Wildcards | False |
-
 ### -Connection
 
 The server to talk to: a connection name from Get-ZbxContext, or the connection object. The current server when omitted.
@@ -758,7 +743,6 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 - `ZabbixMapUpdateShapeRequest[]`: Bound to -Shape (ByPropertyName). shapes of a ZabbixMapUpdateRequest.
 - `ZabbixMapUserRequest[]`: Bound to -User (ByPropertyName). users of a ZabbixMapCreateRequest.
 - `ZabbixMapUserGroupRequest[]`: Bound to -UserGroup (ByPropertyName). userGroups of a ZabbixMapCreateRequest.
-- `PSObject`: Bound to -PipedRecord (ByValue). Each object as the API answers it.
 
 ## OUTPUTS
 

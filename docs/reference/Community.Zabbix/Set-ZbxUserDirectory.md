@@ -8,7 +8,7 @@ Changes a user directory.
 ## SYNTAX
 
 ```
-Set-ZbxUserDirectory [-InputObject] <ZabbixReference<ZabbixUserDirectory>[]> [[-Name] <string>] [-IdpType <ZabbixIdpType>] [-ProvisionStatus <bool>] [-Description <string>] [-LdapHost <string>] [-Port <string>] [-BaseDN <string>] [-BindDN <string>] [-BindPassword <SecureString>] [-SearchAttribute <string>] [-StartTls <bool>] [-SearchFilter <string>] [-GroupBaseDN <string>] [-UserReferenceAttribute <string>] [-GroupName <string>] [-UserUserName <string>] [-UserLastName <string>] [-GroupMember <string>] [-GroupFilter <string>] [-GroupMembership <string>] [-IdpEntityId <string>] [-SsoUrl <string>] [-SloUrl <string>] [-SPEntityId <string>] [-NameIdFormat <string>] [-UserNameAttribute <string>] [-SignMessages <bool>] [-SignAssertions <bool>] [-SignAuthnRequests <bool>] [-SignLogoutRequests <bool>] [-SignLogoutResponses <bool>] [-EncryptNameId <bool>] [-EncryptAssertions <bool>] [-ScimStatus <bool>] [-ProvisionGroup <ZabbixUserDirectoryProvisionGroupRequest[]>] [-ProvisionMedia <ZabbixUserDirectoryUpdateProvisionMediaRequest[]>] [-IdpCertificate <string>] [-SPCertificate <string>] [-SPPrivateKey <string>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-PipedRecord <PSObject>] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxUserDirectory [-InputObject] <ZabbixReference<ZabbixUserDirectory>[]> [[-Name] <string>] [-IdpType <ZabbixIdpType>] [-ProvisionStatus <bool>] [-Description <string>] [-LdapHost <string>] [-Port <string>] [-BaseDN <string>] [-BindDN <string>] [-BindPassword <SecureString>] [-SearchAttribute <string>] [-StartTls <bool>] [-SearchFilter <string>] [-GroupBaseDN <string>] [-UserReferenceAttribute <string>] [-GroupName <string>] [-UserUserName <string>] [-UserLastName <string>] [-GroupMember <string>] [-GroupFilter <string>] [-GroupMembership <string>] [-IdpEntityId <string>] [-SsoUrl <string>] [-SloUrl <string>] [-SPEntityId <string>] [-NameIdFormat <string>] [-UserNameAttribute <string>] [-SignMessages <bool>] [-SignAssertions <bool>] [-SignAuthnRequests <bool>] [-SignLogoutRequests <bool>] [-SignLogoutResponses <bool>] [-EncryptNameId <bool>] [-EncryptAssertions <bool>] [-ScimStatus <bool>] [-ProvisionGroup <ZabbixUserDirectoryProvisionGroupRequest[]>] [-ProvisionMedia <ZabbixUserDirectoryUpdateProvisionMediaRequest[]>] [-IdpCertificate <string>] [-SPCertificate <string>] [-SPPrivateKey <SecureString>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -626,13 +626,13 @@ The PEM content of the service provider private key; accepted only when SAML cer
 
 | | |
 | --- | --- |
-| Type | `string` |
+| Type | `SecureString` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | True (ByPropertyName) |
+| Pipeline input | False |
 | Wildcards | False |
 
 ### -AdditionalProperty
@@ -680,21 +680,6 @@ Writes the changed objects, read back in one .get for the batch; without it the 
 | Pipeline input | False |
 | Wildcards | False |
 
-### -PipedRecord
-
-The piped object itself, beside InputObject's reference to it: what the base reads to tell a piped Zabbix record, whose properties bind only what is its own (ZabbixPipedRecord), from an Import-Csv row, whose columns all bind.
-
-| | |
-| --- | --- |
-| Type | `PSObject` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | True (ByValue) |
-| Wildcards | False |
-
 ### -Connection
 
 The server to talk to: a connection name from Get-ZbxContext, or the connection object. The current server when omitted.
@@ -727,10 +712,9 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 - `ZabbixReference<ZabbixUserDirectory>[]`: Bound to -InputObject (ByValue). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixIdpType`: Bound to -IdpType (ByPropertyName). The idp type values: IDP_TYPE_* in defines.inc.php.
 - `bool`: Bound to -ProvisionStatus (ByPropertyName), -StartTls (ByPropertyName), -SignMessages (ByPropertyName), -SignAssertions (ByPropertyName), -SignAuthnRequests (ByPropertyName), -SignLogoutRequests (ByPropertyName), -SignLogoutResponses (ByPropertyName), -EncryptNameId (ByPropertyName), -EncryptAssertions (ByPropertyName), -ScimStatus (ByPropertyName). True or false.
-- `string`: Bound to -Name (ByPropertyName), -Description (ByPropertyName), -LdapHost (ByPropertyName), -Port (ByPropertyName), -BaseDN (ByPropertyName), -BindDN (ByPropertyName), -SearchAttribute (ByPropertyName), -SearchFilter (ByPropertyName), -GroupBaseDN (ByPropertyName), -UserReferenceAttribute (ByPropertyName), -GroupName (ByPropertyName), -UserUserName (ByPropertyName), -UserLastName (ByPropertyName), -GroupMember (ByPropertyName), -GroupFilter (ByPropertyName), -GroupMembership (ByPropertyName), -IdpEntityId (ByPropertyName), -SsoUrl (ByPropertyName), -SloUrl (ByPropertyName), -SPEntityId (ByPropertyName), -NameIdFormat (ByPropertyName), -UserNameAttribute (ByPropertyName), -IdpCertificate (ByPropertyName), -SPCertificate (ByPropertyName), -SPPrivateKey (ByPropertyName). Text.
+- `string`: Bound to -Name (ByPropertyName), -Description (ByPropertyName), -LdapHost (ByPropertyName), -Port (ByPropertyName), -BaseDN (ByPropertyName), -BindDN (ByPropertyName), -SearchAttribute (ByPropertyName), -SearchFilter (ByPropertyName), -GroupBaseDN (ByPropertyName), -UserReferenceAttribute (ByPropertyName), -GroupName (ByPropertyName), -UserUserName (ByPropertyName), -UserLastName (ByPropertyName), -GroupMember (ByPropertyName), -GroupFilter (ByPropertyName), -GroupMembership (ByPropertyName), -IdpEntityId (ByPropertyName), -SsoUrl (ByPropertyName), -SloUrl (ByPropertyName), -SPEntityId (ByPropertyName), -NameIdFormat (ByPropertyName), -UserNameAttribute (ByPropertyName), -IdpCertificate (ByPropertyName), -SPCertificate (ByPropertyName). Text.
 - `ZabbixUserDirectoryProvisionGroupRequest[]`: Bound to -ProvisionGroup (ByPropertyName). provision_groups of a ZabbixUserDirectoryCreateRequest.
 - `ZabbixUserDirectoryUpdateProvisionMediaRequest[]`: Bound to -ProvisionMedia (ByPropertyName). provision_media of a ZabbixUserDirectoryUpdateRequest.
-- `PSObject`: Bound to -PipedRecord (ByValue). Each object as the API answers it.
 
 ## OUTPUTS
 

@@ -8,7 +8,7 @@ Changes a media type.
 ## SYNTAX
 
 ```
-Set-ZbxMediaType [-InputObject] <ZabbixReference<ZabbixMediaType>[]> [[-Name] <string>] [-Type <ZabbixMediaTypeKind>] [-SmtpServer <string>] [-SmtpHelo <string>] [-SmtpEmail <string>] [-ScriptName <string>] [-GsmModem <string>] [-UserName <string>] [-Password <SecureString>] [-Status <ZabbixMediaTypeStatus>] [-SmtpPort <string>] [-SmtpSecurity <ZabbixSmtpSecurity>] [-SmtpVerifyPeer <bool>] [-SmtpVerifyHost <bool>] [-SmtpAuthentication <ZabbixSmtpAuthentication>] [-Provider <ZabbixMediaTypeEmailProvider>] [-ScriptParameters <string>] [-MaxSessions <int>] [-MaxAttempts <int>] [-AttemptInterval <string>] [-ContentType <ZabbixMediaMessageFormat>] [-MessageFormat <ZabbixMediaMessageFormat>] [-Script <string>] [-Timeout <string>] [-ProcessTags <bool>] [-ShowEventMenu <ZabbixEventMenu>] [-EventMenuUrl <string>] [-EventMenuName <string>] [-Description <string>] [-Parameter <ZabbixMediaTypeParameterRequest[]>] [-MessageTemplate <ZabbixMediaTypeMessageTemplateRequest[]>] [-RedirectionUrl <string>] [-ClientId <string>] [-ClientSecret <SecureString>] [-AuthorizationUrl <string>] [-TokenUrl <string>] [-TokensStatus <int>] [-AccessToken <SecureString>] [-AccessTokenUpdated <DateTimeOffset>] [-AccessExpiresIn <int>] [-RefreshToken <SecureString>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-PipedRecord <PSObject>] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxMediaType [-InputObject] <ZabbixReference<ZabbixMediaType>[]> [[-Name] <string>] [-Type <ZabbixMediaTypeKind>] [-SmtpServer <string>] [-SmtpHelo <string>] [-SmtpEmail <string>] [-ScriptName <string>] [-GsmModem <string>] [-UserName <string>] [-Password <SecureString>] [-Status <ZabbixMediaTypeStatus>] [-SmtpPort <string>] [-SmtpSecurity <ZabbixSmtpSecurity>] [-SmtpVerifyPeer <bool>] [-SmtpVerifyHost <bool>] [-SmtpAuthentication <ZabbixSmtpAuthentication>] [-Provider <ZabbixMediaTypeEmailProvider>] [-ScriptParameters <string>] [-MaxSessions <int>] [-MaxAttempts <int>] [-AttemptInterval <string>] [-ContentType <ZabbixMediaMessageFormat>] [-MessageFormat <ZabbixMediaMessageFormat>] [-Script <string>] [-Timeout <string>] [-ProcessTags <bool>] [-ShowEventMenu <ZabbixEventMenu>] [-EventMenuUrl <string>] [-EventMenuName <string>] [-Description <string>] [-Parameter <ZabbixMediaTypeParameterRequest[]>] [-MessageTemplate <ZabbixMediaTypeMessageTemplateRequest[]>] [-RedirectionUrl <string>] [-ClientId <string>] [-ClientSecret <SecureString>] [-AuthorizationUrl <string>] [-TokenUrl <string>] [-TokensStatus <int>] [-AccessToken <SecureString>] [-AccessTokenUpdated <DateTimeOffset>] [-AccessExpiresIn <int>] [-RefreshToken <SecureString>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -710,21 +710,6 @@ Writes the changed objects, read back in one .get for the batch; without it the 
 | Pipeline input | False |
 | Wildcards | False |
 
-### -PipedRecord
-
-The piped object itself, beside InputObject's reference to it: what the base reads to tell a piped Zabbix record, whose properties bind only what is its own (ZabbixPipedRecord), from an Import-Csv row, whose columns all bind.
-
-| | |
-| --- | --- |
-| Type | `PSObject` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | True (ByValue) |
-| Wildcards | False |
-
 ### -Connection
 
 The server to talk to: a connection name from Get-ZbxContext, or the connection object. The current server when omitted.
@@ -768,7 +753,6 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 - `ZabbixMediaTypeParameterRequest[]`: Bound to -Parameter (ByPropertyName). parameters of a ZabbixMediaTypeCreateRequest.
 - `ZabbixMediaTypeMessageTemplateRequest[]`: Bound to -MessageTemplate (ByPropertyName). message_templates of a ZabbixMediaTypeCreateRequest.
 - `DateTimeOffset`: Bound to -AccessTokenUpdated (ByPropertyName).
-- `PSObject`: Bound to -PipedRecord (ByValue). Each object as the API answers it.
 
 ## OUTPUTS
 

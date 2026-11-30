@@ -97,8 +97,8 @@ public sealed class RemoveHostCommand : ZabbixRemoveCmdlet<ZabbixHost>
 (`ZabbixNewCmdlet.cs`, `ZabbixSetCmdlet.cs`); one `[Parameter]` per request-record property (the generator reads the
 `*CreateRequest`/`*UpdateRequest` record: a field the API requires is **not** `Mandatory` — it is checked after
 `-AdditionalProperty` merges — a reference to another object → `ZabbixReference<T>[]` with `[ZabbixReference<T>]` +
-`[ZabbixCompleter<T>]`, a secret — a name ending in `password`, `passwd`, `passphrase`, `secret`, `apikey`, `psk` or `token`, so not a PSK
-identity or a token URL — → `SecureString`).
+`[ZabbixCompleter<T>]`, a secret — a name ending in `password`, `passwd`, `passphrase`, `secret`, `apikey`, `psk`, `token` or
+`private_key`, so not a PSK identity, a token URL or an SSH check's key file name (`privatekey`) — → `SecureString`).
 The generated class supplies `CreateAsync` (New) or `BuildRequest` and `UpdateAsync` (Set), resolving each reference
 field all or nothing (`ResolveFieldAsync`: a name that does not resolve stops that record with a
 `ZabbixParameterException` and sends nothing, because a request's list REPLACES the object's). Both
@@ -205,18 +205,20 @@ build that changes no command leaves the help's timestamps alone. The HelpGen ta
 `Zabbix.PowerShell.HelpGen.dll` locked against its next build.
 `HelpGenTests` pins the reader, the help-script parser and the MAML writer on a checked-in sample (`HelpGenSample/`, a
 golden MAML file). `tests/Zabbix.PowerShell.Tests/HelpTests.cs` is the gate: every exported cmdlet has a real synopsis,
-a description, every non-common parameter documented, and at least one example, checked against the built MAML directly
-and through `Get-Help` in a real runspace. `HelpQualityTests` holds the text to Microsoft's cmdlet-help voice: no
+a description, every non-common parameter documented but a hidden one, which no help shows, and at least one example,
+checked against the built MAML directly and through `Get-Help` in a real runspace. `HelpQualityTests` holds the text to Microsoft's cmdlet-help voice: no
 synopsis is a template ("Gets action objects.") and each is one sentence starting with a verb in the third person; every
 description differs from its synopsis and has two to five sentences; no example carries a placeholder (`'<name>'`,
 `value1`) or a wrong article ("a action"); every command has an example whose remark is a sentence; and every
 hand-written command has a help script, counted above.
 
 The task also reads each property's `[Parameter]` uses per set (position, mandatory, pipeline by
-value and by property name), `[SupportsWildcards]`, `[OutputType]` and the `[Cmdlet]`'s default set and
+value and by property name, `DontShow`), `[SupportsWildcards]`, `[OutputType]` and the `[Cmdlet]`'s default set and
 `SupportsShouldProcess`: the MAML has **one syntax line per parameter set** (the default first, `-WhatIf`/`-Confirm`
 where supported) with typed values, positions, pipeline input and globbing, INPUTS and OUTPUTS, and an "Online
-Version" link. The same run writes **one Markdown reference page per command** (PlatyPS's section order) into
+Version" link. A parameter whose every `[Parameter]` says `DontShow` (the `-InputObject` a `Get-` or `New-` takes piped
+objects through, a `Set-`'s `-PipedRecord`) is hidden from the user, so no syntax line, parameter entry or input type
+names it. The same run writes **one Markdown reference page per command** (PlatyPS's section order) into
 `docs/reference/<module>/` (267, 20 and 23 pages, each folder with its `README.md` index), committed so it reads on GitHub;
 docfx publishes it as `reference/<module>/`, the page `Get-Help <cmdlet> -Online` opens.
 Six `about_` topics ship in `en-US/`: `about_Community.Zabbix` (the module in one page), `about_Community.Zabbix_Sessions`,

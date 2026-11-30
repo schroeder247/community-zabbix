@@ -85,7 +85,8 @@ internal static class ZabbixRespellings
     }
 
     // An object's client and property respelled (ZabbixHaNodeClient → ZabbixHANodeClient, HaNodes → HANodes), its model and
-    // its methods' kinds following the records; the command noun it had is kept, so Get-ZbxHaNode stays Get-ZbxHaNode.
+    // its methods' kinds following the records; the command noun it had is kept for the commands the generator writes
+    // (hanode has none: the hand-written Get-ZbxHANode takes the SDK's spelling).
     private static ServiceDescription RespellService(ServiceDescription service, Func<string, string> type, Func<string, string> kind, Func<string?, string?> text)
     {
         string client = Name(service.Client);

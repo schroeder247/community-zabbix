@@ -15,9 +15,9 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// Hand-written: <c>ZabbixHANodeGetParameters</c> has <c>filter</c> but no <c>search</c>, so it cannot implement
 /// <see cref="IZabbixGetParameters"/>.
 /// </remarks>
-[Cmdlet(VerbsCommon.Get, "ZbxHaNode", DefaultParameterSetName = ZabbixParameterSets.All)]
+[Cmdlet(VerbsCommon.Get, "ZbxHANode", DefaultParameterSetName = ZabbixParameterSets.All)]
 [OutputType(typeof(ZabbixHANode))]
-public sealed class GetZbxHaNodeCommand : ZabbixServerCmdlet
+public sealed class GetZbxHANodeCommand : ZabbixServerCmdlet
 {
     /// <summary>The node ids: CUIDs, 25-character strings, not numbers.</summary>
     [Parameter(Mandatory = true, Position = 0, ParameterSetName = ZabbixParameterSets.ById)]

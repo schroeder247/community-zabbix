@@ -111,17 +111,16 @@ public sealed class ConfigurationCommandsTests
     [Fact]
     public async Task Import_ZbxConfiguration_writes_nothing_and_asks_twice_only_when_a_rule_deletes()
     {
-        // The import's bare `true` is written as a boolean, not as a JsonElement (ValueKind : True). An import asks one
-        // question: -Confirm:$false answers the ShouldProcess prompt, and only deleteMissing
-        // also asks ShouldContinue (which a host that cannot prompt refuses).
+        // The import's bare `true` is written as a boolean, not as a JsonElement (ValueKind : True). At the default
+        // $ConfirmPreference an import asks nothing (ConfirmImpact Medium), and only deleteMissing asks, with
+        // ShouldContinue's second question, which a host that cannot prompt refuses.
         await using FakeZabbix server = await FakeZabbix.StartAsync();
         server.On("configuration.import", "true");
         using Shell shell = Shell.Open();
         shell.Connect(server);
 
-        Run imported = shell.Invoke("""'{"zabbix_export":{}}' | Import-ZbxConfiguration -Rules ([Community.Zabbix.ZabbixConfigurationImportRuleRequest]@{ Hosts = [Community.Zabbix.ZabbixConfigurationImportRuleHostRequest]@{ CreateMissing = $true } }) -Confirm:$false""");
-        // $ConfirmPreference None: ShouldProcess passes unprompted, so what refuses is ShouldContinue's second question.
-        Run deleting = shell.Invoke("""$ConfirmPreference = 'None'; '{"zabbix_export":{}}' | Import-ZbxConfiguration -Rules ([Community.Zabbix.ZabbixConfigurationImportRuleRequest]@{ Items = [Community.Zabbix.ZabbixConfigurationImportRuleItemRequest]@{ DeleteMissing = $true } })""");
+        Run imported = shell.Invoke("""'{"zabbix_export":{}}' | Import-ZbxConfiguration -Rules ([Community.Zabbix.ZabbixConfigurationImportRuleRequest]@{ Hosts = [Community.Zabbix.ZabbixConfigurationImportRuleHostRequest]@{ CreateMissing = $true } })""");
+        Run deleting = shell.Invoke("""'{"zabbix_export":{}}' | Import-ZbxConfiguration -Rules ([Community.Zabbix.ZabbixConfigurationImportRuleRequest]@{ Items = [Community.Zabbix.ZabbixConfigurationImportRuleItemRequest]@{ DeleteMissing = $true } })""");
 
         Assert.Empty(imported.Errors);
         Assert.Empty(imported.Output);
@@ -130,14 +129,16 @@ public sealed class ConfigurationCommandsTests
     }
 
     [Fact]
-    public async Task Import_ZbxConfiguration_without_confirmation_imports_nothing()
+    public async Task Import_ZbxConfiguration_asks_first_under_a_Medium_ConfirmPreference_and_imports_nothing_unanswered()
     {
+        // ConfirmImpact Medium: a $ConfirmPreference of Medium (or -Confirm) makes ShouldProcess ask, and a host that cannot
+        // prompt then imports nothing.
         await using FakeZabbix server = await FakeZabbix.StartAsync();
         server.On("configuration.import", "true");
         using Shell shell = Shell.Open();
         shell.Connect(server);
 
-        Run run = shell.Invoke("""'{"zabbix_export":{}}' | Import-ZbxConfiguration -Rules ([Community.Zabbix.ZabbixConfigurationImportRuleRequest]@{})""");
+        Run run = shell.Invoke("""$ConfirmPreference = 'Medium'; '{"zabbix_export":{}}' | Import-ZbxConfiguration -Rules ([Community.Zabbix.ZabbixConfigurationImportRuleRequest]@{})""");
 
         Assert.NotEmpty(run.Errors);
         Assert.Empty(server.ParamsOf("configuration.import"));

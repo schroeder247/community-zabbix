@@ -8,7 +8,7 @@ Creates a user.
 ## SYNTAX
 
 ```
-New-ZbxUser [[-UserName] <string>] [-FirstName <string>] [-LastName <string>] [-Password <SecureString>] [-Url <string>] [-AutoLogin <bool>] [-AutoLogout <string>] [-Language <string>] [-Refresh <string>] [-Theme <string>] [-RowsPerPage <int>] [-Timezone <string>] [-RoleId <ulong>] [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>] [-Media <ZabbixUserMediaRequest[]>] [-DefaultMaintenancePeriod <string>] [-AdditionalProperty <Hashtable>] [-Force] [-InputObject <PSObject>] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxUser [[-UserName] <string>] [-FirstName <string>] [-LastName <string>] [-Password <SecureString>] [-Url <string>] [-AutoLogin <bool>] [-AutoLogout <string>] [-Language <string>] [-Refresh <string>] [-Theme <string>] [-RowsPerPage <int>] [-Timezone <string>] [-RoleId <ulong>] [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>] [-Media <ZabbixUserMediaRequest[]>] [-DefaultMaintenancePeriod <string>] [-AdditionalProperty <Hashtable>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -323,21 +323,6 @@ Creates without a confirmation prompt even where $ConfirmPreference is at or bel
 | Pipeline input | False |
 | Wildcards | False |
 
-### -InputObject
-
-A piped object, whose properties bind the command's parameters by name: an Import-Csv row or a [pscustomobject] with Name, InterfaceIP, … columns creates one object per row. A piped Zabbix record binds only what is its own (ZabbixPipedRecord: Get-ZbxHost | New-ZbxItem takes the host's id, never its name or description), and an object that binds nothing is refused.
-
-| | |
-| --- | --- |
-| Type | `PSObject` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | True (ByValue) |
-| Wildcards | False |
-
 ### -Connection
 
 The server to talk to: a connection name from Get-ZbxContext, or the connection object. The current server when omitted.
@@ -373,7 +358,6 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 - `ulong`: Bound to -RoleId (ByPropertyName).
 - `ZabbixReference<ZabbixUserGroup>[]`: Bound to -UserGroup (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixUserMediaRequest[]`: Bound to -Media (ByPropertyName). medias of a ZabbixUserCreateRequest.
-- `PSObject`: Bound to -InputObject (ByValue). Each object as the API answers it.
 
 ## OUTPUTS
 

@@ -71,14 +71,16 @@ LONG DESCRIPTION
             Get-ZbxHost -Name 'web-02' | Remove-ZbxHost
 
         New- and Set- have ConfirmImpact Medium (no prompt by default;
-        -WhatIf previews, -Confirm asks). Remove- has ConfirmImpact High:
-        PowerShell asks before deleting unless -Force or -Confirm:$false is
-        given (-Force never overrides -WhatIf or an explicit -Confirm). A
-        name that matches no object, or more than one, is reported as an
-        error and left out; a name never picks one of several objects. A
-        name given for a field (-Group, -Template) that matches nothing
-        stops that object's change: the field replaces the object's list,
-        so it is sent whole or not at all.
+        -WhatIf previews, -Confirm asks), and so do the removals of a tag,
+        a group membership and a template link. A Remove- that deletes
+        objects has ConfirmImpact High: PowerShell asks before deleting
+        unless -Force or -Confirm:$false is given (-Force never overrides
+        -WhatIf or an explicit -Confirm). A name that matches no object,
+        or more than one, is reported as an error and left out; a name
+        never picks one of several objects. A name given for a field
+        (-Group, -Template) that matches nothing stops that object's
+        change: the field replaces the object's list, so it is sent whole
+        or not at all.
 
         Parameters that take an object type accept a hashtable with the
         API's field names; -AdditionalProperty on every generated New- and

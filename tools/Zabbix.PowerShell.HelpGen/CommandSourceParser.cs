@@ -320,7 +320,8 @@ internal static class CommandSourceParser
         Named(parameter, "Mandatory") is { } mandatory && IsTrue(mandatory),
         Named(parameter, "Position") is LiteralExpressionSyntax { Token.Value: int position } ? position : null,
         Named(parameter, "ValueFromPipeline") is { } byValue && IsTrue(byValue),
-        Named(parameter, "ValueFromPipelineByPropertyName") is { } byName && IsTrue(byName));
+        Named(parameter, "ValueFromPipelineByPropertyName") is { } byName && IsTrue(byName),
+        Named(parameter, "DontShow") is { } hidden && IsTrue(hidden));
 
     /// <summary>The attributes in <paramref name="lists"/> named <paramref name="name"/>, however qualified, with or without the <c>Attribute</c> suffix.</summary>
     private static IEnumerable<AttributeSyntax> Attributes(SyntaxList<AttributeListSyntax> lists, string name)

@@ -8,7 +8,7 @@ Creates an event processing rule.
 ## SYNTAX
 
 ```
-New-ZbxCepRule [[-Name] <string>] [[-Position] <int>] [-Filter <ZabbixCepRuleFilterRequest>] [-WindowType <ZabbixCepRuleWindowType>] [-Window <ZabbixCepRuleWindowRequest>] [-Operation <ZabbixCepRuleOperationRequest[]>] [-Stop <ZabbixCepRuleExecution>] [-Description <string>] [-Status <ZabbixCepRuleStatus>] [-AdditionalProperty <Hashtable>] [-Force] [-InputObject <PSObject>] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxCepRule [[-Name] <string>] [[-Position] <int>] [-Filter <ZabbixCepRuleFilterRequest>] [-WindowType <ZabbixCepRuleWindowType>] [-Window <ZabbixCepRuleWindowRequest>] [-Operation <ZabbixCepRuleOperationRequest[]>] [-Stop <ZabbixCepRuleExecution>] [-Description <string>] [-Status <ZabbixCepRuleStatus>] [-AdditionalProperty <Hashtable>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -192,21 +192,6 @@ Creates without a confirmation prompt even where $ConfirmPreference is at or bel
 | Pipeline input | False |
 | Wildcards | False |
 
-### -InputObject
-
-A piped object, whose properties bind the command's parameters by name: an Import-Csv row or a [pscustomobject] with Name, InterfaceIP, … columns creates one object per row. A piped Zabbix record binds only what is its own (ZabbixPipedRecord: Get-ZbxHost | New-ZbxItem takes the host's id, never its name or description), and an object that binds nothing is refused.
-
-| | |
-| --- | --- |
-| Type | `PSObject` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | True (ByValue) |
-| Wildcards | False |
-
 ### -Connection
 
 The server to talk to: a connection name from Get-ZbxContext, or the connection object. The current server when omitted.
@@ -244,7 +229,6 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 - `ZabbixCepRuleExecution`: Bound to -Stop (ByPropertyName). CCepRuleHelper::EXECUTION_*.
 - `int`: Bound to -Position (ByPropertyName). A number.
 - `ZabbixCepRuleStatus`: Bound to -Status (ByPropertyName). CCepRuleHelper::STATUS_*.
-- `PSObject`: Bound to -InputObject (ByValue). Each object as the API answers it.
 
 ## OUTPUTS
 
