@@ -7,20 +7,23 @@ using Microsoft.Extensions.Options;
 namespace Community.Zabbix;
 
 /// <summary>
-/// Represents how an agent turns the instruments its metrics rules enable into item values: how often it reads them, how many
-/// series an instrument may make, what a histogram gives, and the tags and buckets of named instruments. An agent's options hold
-/// one as <c>Meters</c>, which <c>ConfigureMeters</c> sets and a file's <c>Meters</c> section binds.
+/// Represents how an agent turns instruments into item values: how often it reads them, how many series an instrument may
+/// make, what a histogram gives, and the tags and buckets of named instruments. An agent's options hold one as <c>Meters</c>,
+/// which <c>ConfigureMeters</c> sets and a file's <c>Meters</c> section binds; the options of the .NET applications on the
+/// agent's host (<c>Community.Zabbix.Agent.DotNet</c>) hold another, which <c>ConfigureDotNetApplications</c> sets.
 /// </summary>
 /// <remarks>
-/// Which meters and instruments reach the agent is not here: Microsoft's metrics rules decide it, through <c>AddMeter</c>,
-/// <c>EnableMetrics</c> and <c>DisableMetrics</c>, and a host's <c>Metrics</c> configuration section, each naming the agent as
-/// its listener.
+/// Which meters and instruments reach the agent is not here. For the agent's own listener, Microsoft's metrics rules decide
+/// it, through <c>AddMeter</c>, <c>EnableMetrics</c> and <c>DisableMetrics</c>, and a host's <c>Metrics</c> configuration
+/// section, each naming the agent as its listener. For the .NET applications on the agent's host, the meters their options
+/// name decide it: the default ones and <c>MeterNames</c>.
 /// </remarks>
 public sealed class ZabbixMeterOptions : IValidatableObject
 {
     /// <summary>
     /// Gets or sets how often the agent reads its instruments and closes an interval: it observes the observable instruments,
-    /// takes each histogram's interval statistics, and a push agent sends. 30 seconds by default.
+    /// takes each histogram's interval statistics, and a push agent sends. 30 seconds by default; the .NET applications'
+    /// options start at 10 seconds, the pace their runtimes report at.
     /// </summary>
     public TimeSpan Interval { get; set; } = TimeSpan.FromSeconds(30);
 

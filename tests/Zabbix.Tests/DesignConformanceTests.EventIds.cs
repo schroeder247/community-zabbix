@@ -20,6 +20,7 @@ public sealed partial class DesignConformanceTests
         ["Community.Zabbix.Agent"] = (2000, 3999),
         ["Community.Zabbix.Sdk"] = (4000, 5999),
         ["Community.Zabbix.Proxy"] = (6000, 7999),
+        ["Community.Zabbix.Agent.DotNet"] = (8000, 8999),
         ["Community.Zabbix.PowerShell"] = (14000, 14999),
     };
 

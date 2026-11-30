@@ -1,0 +1,38 @@
+<!--
+This Source Code Form is subject to the terms of the Mozilla Public
+License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+-->
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The .NET applications on an agent's host as items (docs/adr/0016-dotnet-application-monitoring.md): each process found
+       by its diagnostics port, read over that local port with one EventPipe session per application, the runtime's
+       event counters before .NET 9 mapped to the .NET 9 instruments, and the agent's own process read in-process. It
+       builds on the agent (the meters' naming and listener, the item contract) and on TraceEvent, which parses the
+       session's events as dotnet-counters and dotnet-monitor parse them. Every command to a port is the package's own
+       (ZabbixDotNetIpcClient): Microsoft's diagnostics client, which TraceEvent brings, is banned (BannedSymbols.txt). -->
+  <PropertyGroup>
+    <RootNamespace>Community.Zabbix</RootNamespace>
+    <AssemblyName>Community.Zabbix.Agent.DotNet</AssemblyName>
+    <PackageId>Community.Zabbix.Agent.DotNet</PackageId>
+    <Description>The .NET applications on a Zabbix agent's host as items, for agents built with the Community Zabbix SDK: each process found by its diagnostics port, its runtime's counters and its meters read over that local port, and the agent's own process read in-process, answered as discovery, JSON and single values.</Description>
+    <PackageTags>zabbix;monitoring;agent;dotnet;diagnostics;eventpipe;metrics</PackageTags>
+    <!-- TraceEvent targets netstandard2.0 alone and declares itself neither trimmable nor AOT-compatible; the opt-out is
+         this package's, and its verbs carry the trimming attributes, so an application that leaves it out stays
+         AOT-compatible. -->
+    <IsAotCompatible>false</IsAotCompatible>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Zabbix.Agent/Zabbix.Agent.csproj" />
+    <!-- The session's event stream. Its build assets copy Windows-only natives (msdia140.dll, KernelTraceControl.dll for
+         three architectures) and two COM interop assemblies into every AnyCPU output; EventPipe parsing needs none of
+         them, so they reach neither this package's output nor an application that references it. -->
+    <PackageReference Include="Microsoft.Diagnostics.Tracing.TraceEvent" PrivateAssets="contentfiles;analyzers;build;buildtransitive" ExcludeAssets="build;buildtransitive" />
+    <!-- The extended [LoggerMessage] generator, which honours [ZabbixPeerText] on the text a runtime reports. -->
+    <PackageReference Include="Microsoft.Extensions.Telemetry.Abstractions" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Zabbix.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <AdditionalFiles Include="BannedSymbols.txt" />
+  </ItemGroup>
+</Project>

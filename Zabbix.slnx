@@ -9,6 +9,7 @@
     <Project Path="src/Zabbix.Proxy/Zabbix.Proxy.csproj" />
     <Project Path="src/Zabbix.Agent.Plugins/Zabbix.Agent.Plugins.csproj" />
     <Project Path="src/Zabbix.Agent.Storage.EntityFrameworkCore/Zabbix.Agent.Storage.EntityFrameworkCore.csproj" />
+    <Project Path="src/Zabbix.Agent.DotNet/Zabbix.Agent.DotNet.csproj" />
     <Project Path="src/Zabbix.PowerShell/Zabbix.PowerShell.csproj" />
     <Project Path="src/Zabbix.PowerShell.Agent/Zabbix.PowerShell.Agent.csproj" />
     <Project Path="src/Zabbix.PowerShell.Proxy/Zabbix.PowerShell.Proxy.csproj" />

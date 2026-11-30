@@ -74,6 +74,16 @@ jobs:
           # The NuGet global-packages folder, keyed by every project's lock file.
           cache: true
           cache-dependency-path: '**/packages.lock.json'
+      # The .NET 8 runtime alone (no SDK), beside the SDK's own, for the one attach test that reads a .NET 8 application's
+      # event counters (DotNetAttachTests, Category=Process). Linux only, to keep the other legs as they are: the test
+      # skips where no .NET 8 runtime is installed, and the floors count it on Linux alone (docs/TESTING.md).
+      - name: The .NET 8 runtime for the attach test
+        if: runner.os == 'Linux'
+        run: |
+          root="$(dirname "$(readlink -f "$(command -v dotnet)")")"
+          curl --fail --silent --show-error --location --retry 3 --output "$RUNNER_TEMP/dotnet-install.sh" https://dot.net/v1/dotnet-install.sh
+          sudo bash "$RUNNER_TEMP/dotnet-install.sh" --runtime dotnet --channel 8.0 --install-dir "$root" --no-path
+          ls "$root/shared/Microsoft.NETCore.App"
       # The repository's shell scripts (the schema and public-API tools, the lab) under shellcheck; ubuntu-latest has it.
       - name: shellcheck
         if: runner.os == 'Linux'

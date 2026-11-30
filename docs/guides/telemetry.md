@@ -117,6 +117,7 @@ it. The category is the emitting type, as in `Community.Zabbix.ZabbixWireClient[
 | 50xx | The tree |
 | 60xx–63xx | The listeners: 61xx the trapper, 62xx the passive agent, 63xx the connector endpoint |
 | 70xx | The proxies |
+| 80xx–82xx | The .NET applications an agent reads: 80xx finding and naming them, 81xx their sessions, 82xx their instruments |
 | 14xxx | The PowerShell modules |
 
 These events are worth an alert:
@@ -135,6 +136,7 @@ These events are worth an alert:
 | 7012 | The server disabled uploads. |
 | 7030 | A proxy loop faulted. |
 | 7040 | Rows the server refused were dropped. |
+| 8102 | An agent lost its session with a .NET application ([.NET applications](dotnet-applications.md#events)). |
 
 A refusal a peer can repeat at will (6002, 6003, 7020) is logged once an hour per peer or key and reason. Every occurrence still counts on the
 instruments.

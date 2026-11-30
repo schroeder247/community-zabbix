@@ -1,0 +1,23 @@
+#nullable enable
+Community.Zabbix.ZabbixDotNetApplicationBuilderExtensions
+Community.Zabbix.ZabbixDotNetApplicationBuilderExtensions.extension<TBuilder>(TBuilder)
+Community.Zabbix.ZabbixDotNetApplicationBuilderExtensions.extension<TBuilder>(TBuilder).AddDotNetApplications() -> TBuilder
+Community.Zabbix.ZabbixDotNetApplicationBuilderExtensions.extension<TBuilder>(TBuilder).AddDotNetApplications(Microsoft.Extensions.Configuration.IConfiguration! configuration) -> TBuilder
+Community.Zabbix.ZabbixDotNetApplicationBuilderExtensions.extension<TBuilder>(TBuilder).AddDotNetApplications(params System.ReadOnlySpan<string!> names) -> TBuilder
+Community.Zabbix.ZabbixDotNetApplicationBuilderExtensions.extension<TBuilder>(TBuilder).ConfigureDotNetApplications(System.Action<Community.Zabbix.ZabbixDotNetApplicationOptions!>! configure) -> TBuilder
+Community.Zabbix.ZabbixDotNetApplicationOptions
+Community.Zabbix.ZabbixDotNetApplicationOptions.Applications.get -> System.Collections.Generic.IList<string!>!
+Community.Zabbix.ZabbixDotNetApplicationOptions.IncludeCommandLine.get -> bool
+Community.Zabbix.ZabbixDotNetApplicationOptions.IncludeCommandLine.set -> void
+Community.Zabbix.ZabbixDotNetApplicationOptions.IncludeDefaultMeters.get -> bool
+Community.Zabbix.ZabbixDotNetApplicationOptions.IncludeDefaultMeters.set -> void
+Community.Zabbix.ZabbixDotNetApplicationOptions.MaxApplications.get -> int
+Community.Zabbix.ZabbixDotNetApplicationOptions.MaxApplications.set -> void
+Community.Zabbix.ZabbixDotNetApplicationOptions.MeterNames.get -> System.Collections.Generic.IList<string!>!
+Community.Zabbix.ZabbixDotNetApplicationOptions.Meters.get -> Community.Zabbix.ZabbixMeterOptions!
+Community.Zabbix.ZabbixDotNetApplicationOptions.Meters.set -> void
+Community.Zabbix.ZabbixDotNetApplicationOptions.ZabbixDotNetApplicationOptions() -> void
+static Community.Zabbix.ZabbixDotNetApplicationBuilderExtensions.AddDotNetApplications<TBuilder>(this TBuilder builder) -> TBuilder
+static Community.Zabbix.ZabbixDotNetApplicationBuilderExtensions.AddDotNetApplications<TBuilder>(this TBuilder builder, Microsoft.Extensions.Configuration.IConfiguration! configuration) -> TBuilder
+static Community.Zabbix.ZabbixDotNetApplicationBuilderExtensions.AddDotNetApplications<TBuilder>(this TBuilder builder, params System.ReadOnlySpan<string!> names) -> TBuilder
+static Community.Zabbix.ZabbixDotNetApplicationBuilderExtensions.ConfigureDotNetApplications<TBuilder>(this TBuilder builder, System.Action<Community.Zabbix.ZabbixDotNetApplicationOptions!>! configure) -> TBuilder

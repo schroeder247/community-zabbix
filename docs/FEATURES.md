@@ -127,6 +127,22 @@ What each package and module does. To choose one, see [Key concepts](../README.m
 - A plugin that cannot be loaded stops the agent from starting; on Linux and macOS, so does a plugin whose files, or a
   folder above it, other accounts can write.
 
+### `Community.Zabbix.Agent.DotNet`: the host's .NET applications
+
+- The other .NET applications on an agent's host as item keys, with no code in them, as Zabbix's Java gateway reads JVMs:
+  `AddDotNetApplications("orders-*")` on an active or passive agent's builder.
+- `dotnet.app.discovery` finds each .NET process from .NET 6 by its local diagnostics port and names it by its
+  `OTEL_SERVICE_NAME` or entry assembly; the agent's own process is one more application, read in-process.
+- `dotnet.app.metrics[app]` gives every instrument and series of the runtime's measures, ASP.NET Core's, HttpClient's and the
+  meters you name as one JSON document for dependent items; `dotnet.app.info`, `dotnet.metric` and `dotnet.metric.discovery`
+  give the process's facts, one value, and the series' discovery rows.
+- A runtime before .NET 9 is read from its event counters, under the names of the .NET 9 instruments, so one set of items
+  reads every runtime.
+- Read-only and local: a session starts with the first key that names an application and ends when it exits or goes
+  unasked for an hour; every command to a port is the package's own, a Windows pipe is opened at the identification level
+  so its server can't act as the agent, and no environment variable but `OTEL_SERVICE_NAME` is decoded.
+- Shares the runtime's metrics session with dotnet-counters and dotnet-monitor when their settings match.
+
 ## PowerShell modules
 
 ### `Community.Zabbix` (267 cmdlets)

@@ -169,6 +169,22 @@ These are the known gaps and deliberate limits of the alpha, before 1.0.0.
   Linux and macOS; on Windows the folder's access list is what keeps it the agent's. Plugins as processes of their own,
   and command items (Zabbix's `UserParameter`), are not provided. Loading plugins rules out native AOT
   ([items.md](guides/plugins.md)).
+- **An attached .NET application gives what its runtime aggregates.** `Community.Zabbix.Agent.DotNet` reads another process
+  through its runtime, which gives a histogram's percentiles and, from .NET 8, its count and sum, but not its least, its
+  greatest, or its buckets; only the agent's own process, read in-process, gives those. A synchronous up-down counter's level
+  counts from the session's start, so work in flight then isn't counted, and a level can read low or below zero. .NET 6 and 7
+  give no up-down counters, no histogram count or sum, and no meter prefixes, and let one tool read meters at a time. Before
+  .NET 9 the runtime's event counters stand in for its meter, renamed, and a counter's running total starts at the attach,
+  not at the process's start. A runtime aggregates for one set of settings, so beside dotnet-counters or dotnet-monitor with
+  other settings the agent reads at that tool's pace ([.NET applications](guides/dotnet-applications.md)).
+- **The agent finds .NET applications through its own temporary directory.** It sees the processes whose ports are in its
+  `TMPDIR` (on macOS, each user has one) or among the pipes, and only those its account may open. It doesn't reach into other
+  containers' file systems through `/proc`, and a runtime configured to connect out to a tool, or behind `dotnet-dsrouter`, isn't
+  read. Every connection is the package's own, and a Windows pipe is opened at the identification level only: a pipe's server
+  can't act as the agent, and the package speaks only the commands it needs (process information, environment, a session's
+  start and stop), so the commands Microsoft's diagnostics client offers beyond them aren't there. The options are read when
+  the agent is built; a reload doesn't reach running sessions. The package parses the runtime's event stream with TraceEvent,
+  so it isn't AOT-compatible.
 
 ## PowerShell
 

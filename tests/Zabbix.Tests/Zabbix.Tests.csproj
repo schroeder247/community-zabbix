@@ -5,14 +5,14 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <!-- The cases this project executes today on each system, exactly, skipped ones not counted (as the platform counts them,
-         and as the TRX's "passed" does): Linux counts the PostgreSQL tests CI runs there, and each system skips the platform
-         calls of the others. Without the repository's own tests (ZabbixRepositoryTests=false, CI's Windows and macOS legs)
+         and as the TRX's "passed" does): Linux counts the PostgreSQL tests CI runs there and the attach test of a .NET 8
+         application, whose runtime CI installs there, and each system skips the platform calls of the others. Without the repository's own tests (ZabbixRepositoryTests=false, CI's Windows and macOS legs)
          each system runs that many fewer: the Scope=Repository cases, which run on every system alike. A run that executes
          fewer fails: a deleted or silently undiscovered test is a deliberate edit here, never a quiet shrink. -->
-    <ZabbixTestFloor Condition="$([MSBuild]::IsOSPlatform('Linux'))">3741</ZabbixTestFloor>
-    <ZabbixTestFloor Condition="$([MSBuild]::IsOSPlatform('Windows'))">3730</ZabbixTestFloor>
-    <ZabbixTestFloor Condition="$([MSBuild]::IsOSPlatform('OSX'))">3728</ZabbixTestFloor>
-    <ZabbixRepositoryTestCount>535</ZabbixRepositoryTestCount>
+    <ZabbixTestFloor Condition="$([MSBuild]::IsOSPlatform('Linux'))">3962</ZabbixTestFloor>
+    <ZabbixTestFloor Condition="$([MSBuild]::IsOSPlatform('Windows'))">3947</ZabbixTestFloor>
+    <ZabbixTestFloor Condition="$([MSBuild]::IsOSPlatform('OSX'))">3948</ZabbixTestFloor>
+    <ZabbixRepositoryTestCount>541</ZabbixRepositoryTestCount>
     <ZabbixTestFloor Condition="'$(ZabbixRepositoryTests)' == 'false'">$([MSBuild]::Subtract($(ZabbixTestFloor), $(ZabbixRepositoryTestCount)))</ZabbixTestFloor>
     <TestingPlatformCommandLineArguments Condition="'$(ZabbixInnerLoop)' != 'true'">$(TestingPlatformCommandLineArguments) --minimum-expected-tests $(ZabbixTestFloor)</TestingPlatformCommandLineArguments>
     <!-- The run's own deadline, as the PowerShell suite has: after 10 minutes without a test finishing (a normal run is
@@ -25,6 +25,7 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
     <ProjectReference Include="../../src/Zabbix.Proxy/Zabbix.Proxy.csproj" />
     <ProjectReference Include="../../src/Zabbix.Agent.Storage.EntityFrameworkCore/Zabbix.Agent.Storage.EntityFrameworkCore.csproj" />
     <ProjectReference Include="../../src/Zabbix.Agent.Plugins/Zabbix.Agent.Plugins.csproj" />
+    <ProjectReference Include="../../src/Zabbix.Agent.DotNet/Zabbix.Agent.DotNet.csproj" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
     <!-- The durable store runs on SQLite in every run (a throwaway file) and on PostgreSQL when ZABBIX_TEST_POSTGRES is set. -->
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />

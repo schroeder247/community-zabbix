@@ -411,8 +411,9 @@ verbs, `WithPsk` and `WithCertificate`, set the key or certificate the agent pre
 ## Answer your own item keys
 
 The active and passive agents answer item keys from one table, `Items`. Their builders add keys with `AddItem`, a library's
-`ZabbixItemProvider` with `AddItems`, and providers from a folder with `AddPlugins`
-(`Community.Zabbix.Agent.Plugins`). A delegate answers a key, its shape says what it needs, and the key's type fixes the type of
+`ZabbixItemProvider` with `AddItems`, providers from a folder with `AddPlugins`
+(`Community.Zabbix.Agent.Plugins`), and the keys of the host's .NET applications with `AddDotNetApplications`
+(`Community.Zabbix.Agent.DotNet`). A delegate answers a key, its shape says what it needs, and the key's type fixes the type of
 the value it returns:
 
 | Delegate | For |
@@ -426,6 +427,22 @@ the value it returns:
 While an agent runs, `agent.Items.Add` adds a key, and `agent.Items.Register` runs a library's registration or loads plugins,
 `agent.Items.Register(items => items.AddPlugins(section))`; each returns `Items`, so the calls chain. See [Items](items.md), which also covers the
 PowerShell sessions' scriptblocks, and [Plugins](plugins.md).
+
+## Monitor the host's .NET applications
+
+An active or passive agent can read the other .NET applications on its host, with no code in them: their runtime's measures
+and their meters, over each process's local diagnostics port, and its own process's in-process.
+
+```csharp
+await using ZabbixActiveAgent agent = ZabbixActiveAgent.CreateBuilder("web-01")
+    .AddServer("zbx-server-01")
+    .AddDotNetApplications("orders-*")                       // Community.Zabbix.Agent.DotNet
+    .Build();
+```
+
+The agent answers `dotnet.app.discovery`, and for each application `dotnet.app.metrics[<app>]`, a JSON document that dependent
+items read, `dotnet.app.info[<app>]`, `dotnet.metric[<app>,<instrument>,<tag>,…]`, and `dotnet.metric.discovery`. It runs as the
+applications' account, or as root or LocalSystem. See [.NET applications](dotnet-applications.md).
 
 ## Start and stop an agent
 
@@ -577,6 +594,7 @@ Stop-ZbxActiveAgent -Name 'web-agent'
 ## See also
 
 - [Items](items.md) and [Plugins](plugins.md): the keys the active and passive agents answer.
+- [.NET applications](dotnet-applications.md): the keys of the other .NET applications on the agent's host.
 - [Bundled items](bundled-items.md): Zabbix's own keys, and the rules that restrict them.
 - [Stores](stores.md): the store between collection and delivery, and durable stores.
 - [The wire client](wire-client.md): the Zabbix protocol the agents send over.

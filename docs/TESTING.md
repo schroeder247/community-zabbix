@@ -106,8 +106,8 @@ dotnet exec tests/Zabbix.Tests/bin/Debug/net10.0/Zabbix.Tests.dll --minimum-expe
 
 | Floor | Linux | Windows | macOS |
 | --- | --- | --- | --- |
-| `Zabbix.Tests`, whole | 3741 | 3730 | 3728 |
-| `Zabbix.Tests`, without `Scope=Repository` | 3206 | 3195 | 3193 |
+| `Zabbix.Tests`, whole | 3962 | 3947 | 3948 |
+| `Zabbix.Tests`, without `Scope=Repository` | 3421 | 3406 | 3407 |
 | `Zabbix.PowerShell.Tests`, whole | 1885 | 1885 | 1885 |
 | `Zabbix.PowerShell.Tests`, without `Scope=Repository` | 1812 | 1812 | 1812 |
 
@@ -132,6 +132,13 @@ Windows and macOS build Debug, so the Debug-only checks run too, and run both su
 modules under their pwsh. The gates that read or package the tree (shellcheck, the format check, the clean-tree gate,
 the pack, the versions and the module install) run on Linux.
 
+`DotNetAttachTests` compile a small .NET application with Roslyn, start it with the runtime the tests run on, and read it
+over its diagnostics port as an agent does: its meter, its runtime's measures, its exit, and a dotnet-counters-style session
+beside the agent's. One of them reads a .NET 8 application's event counters, which needs a .NET 8 runtime installed beside the
+running one: CI's Linux leg installs the runtime alone (`dotnet-install.sh --runtime dotnet --channel 8.0`, no SDK) into the
+SDK's folder, and the test skips elsewhere, so the Linux floor counts it and the Windows and macOS floors don't. To run it on
+your machine, install a .NET 8 runtime into the folder of the SDK `global.json` pins.
+
 Apart from that PostgreSQL, the default run touches no external system. Every live test reads its servers from the
 environment below; when a variable is unset the test is skipped, with the remedy in the skip message.
 
@@ -144,7 +151,7 @@ Both suites mark tests with xunit traits, which a run selects by with the test a
 | --- | --- | --- |
 | `Scope=Repository` | A class that reads only the repository and so answers the same on every system: the design conformance tests, the documents' samples and links, the generator, the analyzers probe build, the modules' source and public-API rules, the help text | CI's Windows and macOS legs: `-p:ZabbixRepositoryTests=false` |
 | `Category=Slow` | A test that still takes over about 2 seconds: the libraries' call graph, a real DNS or service timeout, a pipeline that sleeps by design, the first `Get-Help` of a runspace, a retry interval on the real clock | The inner loop: `-p:ZabbixInnerLoop=true` |
-| `Category=Process` | A test that starts a process: pwsh (`ProcessTests`), the probe's `dotnet build`, `git ls-files`, `mkfifo`, `ln` | The inner loop: `-p:ZabbixInnerLoop=true` |
+| `Category=Process` | A test that starts a process: pwsh (`ProcessTests`), the probe's `dotnet build`, `git ls-files`, `mkfifo`, `ln`, a .NET application an agent attaches to (`DotNetAttachTests`) | The inner loop: `-p:ZabbixInnerLoop=true` |
 
 The two switches are MSBuild properties `tests/Directory.Build.props` reads: `dotnet test` passes `-p:` through to the
 evaluation that builds each project's test arguments. Run as a DLL, a suite takes the same filters itself:

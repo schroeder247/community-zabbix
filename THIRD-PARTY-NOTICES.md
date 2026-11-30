@@ -30,6 +30,22 @@ This project is not affiliated with, endorsed by or sponsored by Zabbix LLC. Zab
 - **The name.** "Zabbix" names the software this project interoperates with. The package icon is the project's own and
   is not the Zabbix logo. Zabbix's trademark policy is at <https://www.zabbix.com/trademark>.
 
+## .NET diagnostics
+
+`Community.Zabbix.Agent.DotNet` reads other .NET processes through the runtime's diagnostics port:
+
+- **The protocol.** Every command it sends is its own client's, in this project's own code, written from the .NET
+  diagnostics IPC protocol's description in dotnet/diagnostics (`documentation/design-docs/ipc-protocol.md`,
+  <https://github.com/dotnet/diagnostics>, MIT, © Microsoft Corporation): the process information, the process
+  environment, and an EventPipe session's start and stop. A Windows pipe is opened at the identification level.
+- **The events.** It reads the runtime's metrics and event-counter events as dotnet/diagnostics' `TraceEventExtensions.cs` (MIT)
+  reads them, in this project's own code, which cites the file and lines it follows.
+- **The library.** It references `Microsoft.Diagnostics.Tracing.TraceEvent` (<https://github.com/microsoft/perfview>, MIT,
+  © Microsoft Corporation), which parses the session's events and brings `Microsoft.Diagnostics.NETCore.Client`
+  (<https://github.com/dotnet/diagnostics>, MIT, © Microsoft Corporation) as its own dependency; the package calls nothing of
+  that client. As every package, it redistributes neither: they are dependencies, and TraceEvent's native libraries don't flow
+  into an application that references it.
+
 ## Redistributed components
 
 The NuGet packages reference their dependencies and redistribute none of them. The PowerShell modules `Community.Zabbix`,

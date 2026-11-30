@@ -23,6 +23,7 @@ dotnet add package Community.Zabbix.Agent                               # agents
 dotnet add package Community.Zabbix.Proxy                               # trapper, passive agent, proxies, connector
 dotnet add package Community.Zabbix.Agent.Storage.EntityFrameworkCore   # a durable store on EF Core
 dotnet add package Community.Zabbix.Agent.Plugins                       # item providers loaded from a folder
+dotnet add package Community.Zabbix.Agent.DotNet                        # the host's .NET applications as an agent's keys
 ```
 
 Install the modules for the current user:

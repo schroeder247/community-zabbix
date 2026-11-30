@@ -87,6 +87,8 @@ ADRs: a lower document may add to a higher one and never contradicts it. Where t
 | low-level discovery data, an LLD macro's characters (`macro.c`) | `ZabbixDiscovery`: an `IReadOnlyList` of rows, `ISpanParsable`, written with `Utf8JsonWriter`; a macro is `{#NAME}` of upper-case letters, digits, `.` and `_` | owned (no BCL type is discovery data) |
 | a histogram's percentile from its buckets (`calc.c`, `histogram_quantile`) | the agents' `.pNN` keys, interpolated as `bucket_percentile` interpolates, written from a description of the method and pinned by Zabbix's own cases (`zbx_eval_execute.yaml`) as data | owned |
 | an application's instruments | `IMetricsListener` named after the agent, fed by Microsoft's metrics rules (`AddMeter`, `EnableMetrics`, the `Metrics` section) | mated |
+| another .NET process's diagnostics port: ProcessInfo2/3, ProcessEnvironment, CollectTracing2/3 and StopTracing (dotnet/diagnostics `ipc-protocol.md`) | the .NET applications package's own client over `Socket` and `NamedPipeClientStream`, written from the protocol document: connected by exact path, a pipe at `TokenImpersonationLevel.Identification`, `OTEL_SERVICE_NAME` alone of the environment kept, and the session's stream handed to TraceEvent; Microsoft's `DiagnosticsClient` and `DiagnosticsClientConnector` are banned whole | owned (the client opens a pipe at the impersonation level, and its `GetProcessEnvironment` decodes every variable) |
+| a runtime's metric and event-counter events (`MetricsEventSource`, `EventCounters`) | TraceEvent's `EventPipeEventSource`; payloads read as dotnet/diagnostics' `TraceEventExtensions.cs` (MIT) reads them, in the project's own code with the file and lines cited; event counters before .NET 9 given the .NET 9 instruments' names | mated |
 | a length of time (`API_TIME_UNIT`: an item's history, trends and timeout) | `ZabbixDuration`, from a `TimeSpan` or a macro | owned (a `TimeSpan` holds no macro) |
 | an interface's port (`API_PORT`) | `ZabbixPort`, from an `int` or a macro | owned (an `int` holds no macro) |
 | clock + ns | `DateTimeOffset` in every public signature, with an internal exact instant behind it; every `(clock, ns)` pair of a record is one member and every Unix time a `DateTimeOffset` of its second (`DesignConformanceTests.Clocks`) | BCL |
@@ -373,6 +375,7 @@ blocks extend that to the family, and an id, once released, keeps its meaning.
 | `Zabbix.Agent` | 2000–3999 | `StoreLog` 20xx–21xx; `AgentLog` 30xx–33xx (33xx `ZabbixComponent`, the lifecycle of an agent or proxy) |
 | `Zabbix.Sdk` | 4000–5999 | `ApiLog` 40xx; `TreeLog` 50xx |
 | `Zabbix.Proxy` | 6000–7999 | `ListenerLog` 60xx–63xx; `ProxyLog` 70xx |
+| `Zabbix.Agent.DotNet` | 8000–8999 | `DotNetLog`: 80xx finding and naming applications, 81xx their sessions, 82xx their instruments |
 | the PowerShell modules | 14000–14999 | `ZabbixPowerShellLog` |
 
 An event on a hot path (every request, batch or tick) is `Debug`, never `Information`: its counts are a meter's. The
@@ -681,14 +684,16 @@ through <https://www.zabbix.com/forms/legal_request>.
   are taken from the sources and the public API reference, and no documentation text is reproduced.
 - *The credits.* [THIRD-PARTY-NOTICES.md](../../THIRD-PARTY-NOTICES.md) credits the Zabbix sources and reproduces the
   licences of the components the modules redistribute (BouncyCastle and the Microsoft libraries under MIT, OpenTelemetry
-  under Apache-2.0, Polly under BSD-3-Clause). Every package and every module folder carries it.
+  under Apache-2.0, Polly under BSD-3-Clause). It also credits dotnet/diagnostics and TraceEvent (MIT), which
+  `Community.Zabbix.Agent.DotNet` references, and whose protocol document and event parsing its own code follows. Every
+  package and every module folder carries it.
 
 **The names, the identifiers and the icon:**
 
 - *Names.* The package ids and the module names lead with `Community.`: the packages `Community.Zabbix.Abstractions`,
   `Community.Zabbix.Api`, `Community.Zabbix.Sdk`, `Community.Zabbix.Wire`, `Community.Zabbix.Agent`,
-  `Community.Zabbix.Proxy`, `Community.Zabbix.Agent.Storage.EntityFrameworkCore` and `Community.Zabbix.Agent.Plugins`
-  ([ADR 0002](../adr/0002-package-ids.md), amendment), the modules `Community.Zabbix`, `Community.Zabbix.Agent` and
+  `Community.Zabbix.Proxy`, `Community.Zabbix.Agent.Storage.EntityFrameworkCore`, `Community.Zabbix.Agent.Plugins` and
+  `Community.Zabbix.Agent.DotNet` ([ADR 0002](../adr/0002-package-ids.md), amendment), the modules `Community.Zabbix`, `Community.Zabbix.Agent` and
   `Community.Zabbix.Proxy` ([ADR 0003](../adr/0003-powershell-module-split.md), amendment). `Community` means community
   software for Zabbix, in the sense of Ansible's `community.zabbix` collection: free, nothing for sale, one maintainer, no
   company behind it (a description of the project, not of its users: the MPL-2.0 allows commercial use). It is not a product or company name, and the `Community.` prefix is not reserved on NuGet (other

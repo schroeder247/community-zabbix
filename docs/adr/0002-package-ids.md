@@ -4,7 +4,7 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
 -->
 # 0002. Package ids: the `Zabbix.*` family, assembly name = package id
 
-- **Status:** Accepted; the package table is amended by [0006](0006-protocol-split.md) (`Zabbix.Wire` added, the EF store renamed `Zabbix.Agent.Storage.EntityFrameworkCore`, `Zabbix.Configuration.Yaml` removed) and by [0008](0008-item-providers-and-plugins.md) (`Zabbix.Agent.Plugins` added); the root namespace is amended below; the package ids are amended below (2026-10-12: `Community.` + the assembly name), and the assembly names and the root namespace after them (2026-11-03: `Community.Zabbix` throughout)
+- **Status:** Accepted; the package table is amended by [0006](0006-protocol-split.md) (`Zabbix.Wire` added, the EF store renamed `Zabbix.Agent.Storage.EntityFrameworkCore`, `Zabbix.Configuration.Yaml` removed) by [0008](0008-item-providers-and-plugins.md) (`Zabbix.Agent.Plugins` added) and by [0016](0016-dotnet-application-monitoring.md) (`Zabbix.Agent.DotNet` added); the root namespace is amended below; the package ids are amended below (2026-10-12: `Community.` + the assembly name), and the assembly names and the root namespace after them (2026-11-03: `Community.Zabbix` throughout)
 - **Date:** 2026-10-05
 
 ## Context
@@ -102,3 +102,11 @@ as `Community.Zabbix.*`, the prefix the log categories (the emitting types' name
 The project folders (`src/Zabbix.Sdk`), the type names (`ZabbixClient`, `ZabbixHost`), the cmdlet noun prefix `Zbx`, the
 configuration section `Zabbix` and the metric and span names (`zabbix.wire.exchange.duration`) stay: they are
 identifiers and wire-level words, which the earlier amendment keeps for the reasons it gives.
+
+## Amendment (2026-11-30): `Community.Zabbix.Agent.DotNet`
+
+[ADR 0016](0016-dotnet-application-monitoring.md) adds the package `Community.Zabbix.Agent.DotNet`, built from
+`src/Zabbix.Agent.DotNet`: its assembly takes the id, as the 2026-11-03 amendment has every assembly do, and its public
+types are in the root namespace `Community.Zabbix`, beside the agent's, with its internals beneath it in
+`Community.Zabbix.DotNet`. It depends on `Community.Zabbix.Agent`, and an application that monitors no other .NET process
+doesn't take it.

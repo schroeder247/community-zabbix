@@ -1,0 +1,67 @@
+# Community.Zabbix.Agent.DotNet
+
+The .NET applications on an agent's host as Zabbix items, for agents built with the Community Zabbix SDK, as Zabbix's Java
+gateway monitors JVMs: no code in the applications. The agent finds each .NET process by its diagnostics port, reads the
+runtime's counters and the meters the process publishes over that local port, and answers five keys for each, its own
+process included, which it reads in-process. A runtime before .NET 9 publishes event counters rather than the
+`System.Runtime` meter; the agent maps them to the .NET 9 instruments, so one template reads every runtime from .NET 6.
+
+```shell
+dotnet add package Community.Zabbix.Agent.DotNet
+```
+
+```csharp
+using Community.Zabbix;
+
+await using ZabbixActiveAgent agent = ZabbixActiveAgent.CreateBuilder("web-01")
+    .AddServer("zbx-server-01")
+    .AddDotNetApplications("orders-*", "billing")              // and the agent's own process
+    .ConfigureDotNetApplications(dotnet => dotnet.MeterNames.Add("Orders"))
+    .Build();
+await agent.StartAsync();
+```
+
+| Key | Answer |
+| --- | --- |
+| `dotnet.app.discovery` | A row per application: `{#DOTNET.APP}`, `{#DOTNET.PID}`, `{#DOTNET.RUNTIME}` |
+| `dotnet.app.metrics[app]` | Every measure as JSON, the master of a template's dependent items |
+| `dotnet.app.info[app]` | The process, its runtime and its session as JSON |
+| `dotnet.metric[app,instrument,tag…]` | One measure: `dotnet.metric[orders-api,dotnet.gc.collections,gen0]` |
+| `dotnet.metric.discovery[app,instrument,rows]` | A row per series of an instrument |
+
+An application is named by its `OTEL_SERVICE_NAME`, else its entry assembly; an empty application parameter names the
+agent's own process. Its session starts with the first key that names it and ends when its process exits or no key has
+named it for an hour. `AddDotNetApplications(configuration.GetSection("Zabbix:ActiveAgents:web-01:DotNetApplications"))`
+reads the same settings from a file, and the passive agent takes the same verbs.
+
+- **The account.** A diagnostics port admits its process's own account and the super-user: run the agent as the
+  applications' account, or as root or LocalSystem. On macOS the temporary directory is per user, so an agent sees the
+  applications that share its own. In a container, the agent's sidecar shares the application's `/tmp`.
+- **Read-only, and on its own connections.** No key takes a dump or a trace, starts a profiler, or changes an application.
+  Every command the agent sends to a port is the package's own, written from the protocol's documentation: the process's
+  facts, its environment, and a session's start and stop. Microsoft's diagnostics client, which TraceEvent brings, is a
+  banned symbol in the package. Ports are found by their documented names and connected to by their exact path, so a
+  dotnet-dsrouter endpoint is never chosen.
+- **Identification only.** On Windows a port is a named pipe, and anyone can create a pipe of a runtime's name. The agent
+  opens every pipe at the identification level, so its server can learn which account connected but never act as it, even
+  when the agent runs as LocalSystem.
+- **Secrets.** The agent decodes one variable of a process's environment, `OTEL_SERVICE_NAME`; the runtime sends the whole
+  environment block over the local port, and the agent reads past every other entry without keeping it. A command line is
+  reported only with `IncludeCommandLine`. An error a runtime reports is logged as a peer's text, redacted by default.
+- **Other tools.** From .NET 8 the metrics session is shared with dotnet-counters and dotnet-monitor when their settings
+  match the agent's (`--refresh-interval 10 --maxHistograms 20 --maxTimeSeries 1000`); when they don't, the agent reads
+  what the other tool's session publishes.
+- **Native AOT.** The package parses the runtime's event stream with TraceEvent, which trimming and native AOT don't
+  support, so its verbs carry `[RequiresUnreferencedCode]` and `[RequiresDynamicCode]`. TraceEvent's Windows-only native
+  libraries don't flow into an application that references the package.
+
+[The guide](https://github.com/schroeder247/community-zabbix/blob/main/docs/guides/dotnet-applications.md) gives the JSON,
+the JSONPaths a template uses, and what each runtime gives.
+
+Requires .NET 10 (`net10.0`) for the agent; reads applications on .NET 6 and later. Works with Zabbix 7.0, 7.4 and 8.0 ([known limitations](https://github.com/schroeder247/community-zabbix/blob/main/docs/KNOWN-LIMITATIONS.md)).
+
+Documentation: https://github.com/schroeder247/community-zabbix (README, docs/GETTING-STARTED.md).
+
+Provided "as is", without warranty of any kind: use at your own risk.
+
+This project is not affiliated with, endorsed by or sponsored by Zabbix LLC. Zabbix is a registered trademark of Zabbix LLC.

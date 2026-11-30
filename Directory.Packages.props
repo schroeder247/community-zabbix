@@ -54,6 +54,13 @@ its asset metadata (PrivateAssets, ExcludeAssets), never a Version. A version bu
     <PackageVersion Include="Polly.Extensions" Version="8.4.2" />
   </ItemGroup>
 
+  <!-- The .NET diagnostics port (Community.Zabbix.Agent.DotNet): TraceEvent, which parses an EventPipe session's event
+       stream as dotnet-counters and dotnet-monitor parse it. The package speaks to the port itself; Microsoft's diagnostics
+       client comes in through TraceEvent only, at the version TraceEvent asks for, and the package bans it. -->
+  <ItemGroup>
+    <PackageVersion Include="Microsoft.Diagnostics.Tracing.TraceEvent" Version="4.0.2" />
+  </ItemGroup>
+
   <!-- The version of the ASP.NET Core runtime packs whose Kestrel socket-transport assemblies the listener modules carry,
        one pack per platform (src/Zabbix.PowerShell.AspNetCoreTransport.targets): a reviewed version, bumped with the
        10.0.x line above, never whichever runtime the building SDK bundles. -->

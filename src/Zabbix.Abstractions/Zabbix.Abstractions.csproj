@@ -39,6 +39,7 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
     <InternalsVisibleTo Include="Community.Zabbix.Agent" />
     <InternalsVisibleTo Include="Community.Zabbix.Proxy" />
     <InternalsVisibleTo Include="Community.Zabbix.Agent.Storage.EntityFrameworkCore" />
+    <InternalsVisibleTo Include="Community.Zabbix.Agent.DotNet" />
     <!-- The PowerShell modules program against the SDK's public API, as an application does; what they share with the
          libraries is the telemetry and error-type plumbing in Zabbix.Diagnostics, since they are a layer of the same
          telemetry (ModulePublicApiTests holds them to it). No other library grants them its internals. -->

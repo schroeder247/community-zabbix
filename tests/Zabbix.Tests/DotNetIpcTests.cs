@@ -1,0 +1,560 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+using System.Buffers.Binary;
+using System.IO.Pipes;
+using System.Net.Sockets;
+using System.Security.Principal;
+using System.Text;
+using Community.Zabbix.DotNet;
+using Microsoft.Extensions.Time.Testing;
+
+namespace Community.Zabbix.Tests;
+
+/// <summary>
+/// The package's own client of the diagnostics port, written from the protocol's documentation (<c>ipc-protocol.md</c>):
+/// headers written and read, ProcessInfo3 and ProcessInfo2 payloads laid out as the document lays them out, the fall back from
+/// the one to the other on a runtime that doesn't know ProcessInfo3, an error reply's <c>HRESULT</c>, payloads that run short,
+/// the environment reader that keeps one variable, a probe's deadline on the agent's clock, the session's CollectTracing2 and
+/// CollectTracing3 requests byte for byte, its id and the events after it, and StopTracing; on Windows, a pipe opened at the
+/// identification level. A fake port, a Unix domain socket (a named pipe on Windows), answers as a runtime does.
+/// </summary>
+public sealed class DotNetIpcTests
+{
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+    [Fact]
+    public void A_request_s_header_is_the_magic_its_size_its_command_and_a_reserved_zero()
+    {
+        byte[] header = new byte[ZabbixDotNetIpcClient.HeaderSize];
+
+        ZabbixDotNetIpcClient.WriteHeader(header, 20, ZabbixDotNetIpcClient.ProcessCommands, ZabbixDotNetIpcClient.ProcessInfo3);
+
+        Assert.Equal("DOTNET_IPC_V1\0"u8.ToArray(), header[..14]);
+        Assert.Equal([20, 0, 0x04, 0x08, 0, 0], header[14..]);
+        Assert.Equal((20, (byte)0x04, (byte)0x08), ZabbixDotNetIpcClient.ReadHeader(header));
+    }
+
+    [Fact]
+    public void A_reply_without_the_magic_or_shorter_than_a_header_is_refused()
+    {
+        byte[] wrong = Reply(ZabbixDotNetIpcClient.Ok, []);
+        wrong[0] = (byte)'X';
+        byte[] short_ = Reply(ZabbixDotNetIpcClient.Ok, []);
+        BinaryPrimitives.WriteUInt16LittleEndian(short_.AsSpan(14), 19);
+
+        Assert.Throws<ZabbixDotNetIpcException>(() => ZabbixDotNetIpcClient.ReadHeader(wrong));
+        Assert.Throws<ZabbixDotNetIpcException>(() => ZabbixDotNetIpcClient.ReadHeader(short_));
+    }
+
+    [Fact]
+    public void ProcessInfo3_is_read_field_by_field_and_a_later_version_s_fields_are_ignored()
+    {
+        var cookie = Guid.NewGuid();
+        byte[] payload = [.. ProcessInfo(2, 4120, cookie, "/usr/bin/dotnet /app/Billing.dll", "Linux", "arm64", "Billing", "8.0.11+abc", "linux-arm64"), .. String("a field of version 2")];
+
+        ZabbixDotNetProcessInfo info = ZabbixDotNetIpcClient.ParseProcessInfo(payload, versioned: true);
+
+        Assert.Equal(new ZabbixDotNetProcessInfo(4120, cookie, "/usr/bin/dotnet /app/Billing.dll", "Linux", "arm64", "Billing", "8.0.11+abc", "linux-arm64"), info);
+        Assert.Equal(("8.0.11", 8), (info.RuntimeVersion, info.RuntimeMajor));
+    }
+
+    [Fact]
+    public void ProcessInfo2_has_no_version_and_no_runtime_identifier_and_an_empty_string_is_empty()
+    {
+        var cookie = Guid.NewGuid();
+
+        ZabbixDotNetProcessInfo info = ZabbixDotNetIpcClient.ParseProcessInfo(ProcessInfo(null, 77, cookie, "x", "Windows", "x64", string.Empty, "10.0.0-rc.2.25502.107", null), versioned: false);
+
+        Assert.Equal((77L, cookie, string.Empty, (string?)null), (info.ProcessId, info.RuntimeCookie, info.EntryAssembly, info.RuntimeIdentifier));
+        Assert.Equal(("10.0.0-rc.2.25502.107", 10), (info.RuntimeVersion, info.RuntimeMajor));
+    }
+
+    [Fact]
+    public void A_payload_whose_field_runs_past_its_end_is_refused()
+    {
+        byte[] whole = ProcessInfo(1, 1, Guid.NewGuid(), "cmd", "Linux", "x64", "App", "8.0.0", "linux-x64");
+
+        Assert.Throws<ZabbixDotNetIpcException>(() => ZabbixDotNetIpcClient.ParseProcessInfo(whole.AsSpan(0, whole.Length - 3), versioned: true));
+        Assert.Throws<ZabbixDotNetIpcException>(() => ZabbixDotNetIpcClient.ParseProcessInfo(whole.AsSpan(0, 10), versioned: true));
+    }
+
+    [Fact]
+    public async Task A_runtime_that_doesn_t_know_ProcessInfo3_is_asked_ProcessInfo2_on_a_new_connection()
+    {
+        var cookie = Guid.NewGuid();
+        await using FakeDiagnosticsPort port = FakeDiagnosticsPort.Start(request => request.CommandId == ZabbixDotNetIpcClient.ProcessInfo3
+            ? ErrorReply(ZabbixDotNetIpcClient.UnknownCommand)
+            : Reply(ZabbixDotNetIpcClient.Ok, ProcessInfo(null, 31, cookie, "cmd", "Linux", "x64", "Legacy", "7.0.20", null)));
+
+        ZabbixDotNetProcessInfo info = await ZabbixDotNetIpcClient.ProcessInfoAsync(port.Endpoint, Ct);
+
+        Assert.Equal(("Legacy", "7.0.20", 7), (info.EntryAssembly, info.RuntimeVersion, info.RuntimeMajor));
+        Assert.Equal([(byte)0x08, (byte)0x04], port.Commands);
+    }
+
+    [Fact]
+    public async Task An_error_reply_carries_its_HRESULT_and_a_runtime_that_knows_neither_command_is_older_than_NET_6()
+    {
+        await using FakeDiagnosticsPort failing = FakeDiagnosticsPort.Start(_ => ErrorReply(unchecked((int)0x80004005)));
+        await using FakeDiagnosticsPort old = FakeDiagnosticsPort.Start(_ => ErrorReply(ZabbixDotNetIpcClient.UnknownCommand));
+
+        ZabbixDotNetIpcException failed = await Assert.ThrowsAsync<ZabbixDotNetIpcException>(() => ZabbixDotNetIpcClient.ProcessInfoAsync(failing.Endpoint, Ct));
+        ZabbixDotNetIpcException unknown = await Assert.ThrowsAsync<ZabbixDotNetIpcException>(() => ZabbixDotNetIpcClient.ProcessInfoAsync(old.Endpoint, Ct));
+
+        Assert.Equal(unchecked((int)0x80004005), failed.HResult);
+        Assert.False(failed.IsUnknownCommand);
+        Assert.True(unknown.IsUnknownCommand);
+        Assert.Equal(2, old.Commands.Count);
+    }
+
+    [Fact]
+    public async Task The_environment_reader_keeps_OTEL_SERVICE_NAME_from_a_block_full_of_other_variables()
+    {
+        byte[] block = EnvironmentBlock(["PATH=/usr/bin", "DB_PASSWORD=hunter2", "OTEL_SERVICE_NAME=orders-api", "OTEL_SERVICE_NAMES=other", "HOME=/root"]);
+
+        ZabbixDotNetServiceName found = await ZabbixDotNetIpcClient.ReadServiceNameAsync(new MemoryStream(block), (uint)block.Length, Ct);
+
+        Assert.Equal(new ZabbixDotNetServiceName(true, "orders-api"), found);
+    }
+
+    [Fact]
+    public async Task The_environment_reader_finds_nothing_when_the_variable_is_absent_and_reads_to_the_block_s_end()
+    {
+        byte[] block = EnvironmentBlock(["OTEL_SERVICE=x", "otel_service_name=lower", "A=b"]);
+        var stream = new MemoryStream([.. block, .. "next"u8]);
+
+        ZabbixDotNetServiceName found = await ZabbixDotNetIpcClient.ReadServiceNameAsync(stream, (uint)block.Length, Ct);
+
+        Assert.Equal(default, found);
+        Assert.Equal(block.Length, stream.Position);                                       // the announced bytes, and no more
+    }
+
+    [Fact]
+    public async Task A_service_name_longer_than_the_reader_decodes_is_set_and_has_no_value()
+    {
+        byte[] block = EnvironmentBlock(["OTEL_SERVICE_NAME=" + new string('x', ZabbixDotNetIpcClient.MaxServiceNameUnits + 1)]);
+
+        ZabbixDotNetServiceName found = await ZabbixDotNetIpcClient.ReadServiceNameAsync(new MemoryStream(block), (uint)block.Length, Ct);
+
+        Assert.Equal(new ZabbixDotNetServiceName(true, null), found);
+    }
+
+    [Fact]
+    public async Task An_entry_that_runs_past_the_announced_block_is_refused()
+    {
+        byte[] block = EnvironmentBlock(["A=b", "OTEL_SERVICE_NAME=orders"]);
+
+        await Assert.ThrowsAsync<ZabbixDotNetIpcException>(() => ZabbixDotNetIpcClient.ReadServiceNameAsync(new MemoryStream(block), (uint)block.Length - 6, Ct));
+    }
+
+    [Fact]
+    public async Task An_environment_larger_than_the_agent_reads_is_refused_before_it_is_read()
+    {
+        byte[] payload = new byte[6];
+        BinaryPrimitives.WriteUInt32LittleEndian(payload, ZabbixDotNetIpcClient.MaxEnvironmentBytes + 1);
+        await using FakeDiagnosticsPort port = FakeDiagnosticsPort.Start(_ => Reply(ZabbixDotNetIpcClient.Ok, payload));
+
+        ZabbixDotNetIpcException refused = await Assert.ThrowsAsync<ZabbixDotNetIpcException>(() => ZabbixDotNetIpcClient.ServiceNameAsync(port.Endpoint, Ct));
+
+        Assert.Contains("more than the", refused.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task A_probe_reads_the_facts_and_the_service_name_each_command_on_its_own_connection()
+    {
+        var cookie = Guid.NewGuid();
+        byte[] block = EnvironmentBlock(["OTEL_SERVICE_NAME=billing", "SECRET=x"]);
+        byte[] environment = new byte[6];
+        BinaryPrimitives.WriteUInt32LittleEndian(environment, (uint)block.Length);
+        await using FakeDiagnosticsPort port = FakeDiagnosticsPort.Start(request => request.CommandId == ZabbixDotNetIpcClient.ProcessEnvironment
+            ? [.. Reply(ZabbixDotNetIpcClient.Ok, environment), .. block]
+            : Reply(ZabbixDotNetIpcClient.Ok, ProcessInfo(1, 4120, cookie, "cmd", "Linux", "x64", "Billing", "9.0.4", "linux-x64")));
+        var probe = new ZabbixDotNetIpcProbe(TimeProvider.System, TimeSpan.FromSeconds(10));
+
+        ZabbixDotNetProbeResult result = await probe.ProbeAsync(port.Endpoint, Ct);
+
+        Assert.Equal((4120L, "billing", (Exception?)null), (result.Info.ProcessId, result.ServiceName.Value, result.EnvironmentFailure));
+        Assert.Equal([(byte)0x08, (byte)0x02], port.Commands);
+    }
+
+    [Fact]
+    public async Task A_port_that_accepts_and_never_answers_times_out_on_the_agent_s_clock()
+    {
+        var time = new FakeTimeProvider();
+        var heard = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        await using FakeDiagnosticsPort port = FakeDiagnosticsPort.Start(_ =>
+        {
+            heard.TrySetResult();
+            return null;                                                                // holds the reply
+        });
+        var probe = new ZabbixDotNetIpcProbe(time, TimeSpan.FromSeconds(1));
+
+        Task<ZabbixDotNetProbeResult> probing = probe.ProbeAsync(port.Endpoint, Ct);
+        await heard.Task.WaitAsync(DotNetTesting.Guard, Ct);
+        time.Advance(TimeSpan.FromSeconds(1));
+
+        await Assert.ThrowsAsync<TimeoutException>(() => probing.WaitAsync(DotNetTesting.Guard, Ct));
+    }
+
+    [Fact]
+    public async Task A_runtime_is_alive_while_its_cookie_answers_and_exited_when_another_answers_or_its_socket_is_gone()
+    {
+        Assert.SkipWhen(OperatingSystem.IsWindows(), "A pipe that is gone can't refuse; Windows tells by the process table.");
+        var cookie = Guid.NewGuid();
+        await using FakeDiagnosticsPort port = FakeDiagnosticsPort.Start(_ => Reply(ZabbixDotNetIpcClient.Ok, ProcessInfo(1, 9, cookie, "c", "Linux", "x64", "A", "8.0.1", "r")));
+        var probe = new ZabbixDotNetIpcProbe(TimeProvider.System, TimeSpan.FromSeconds(10));
+        ZabbixDotNetEndpoint gone = port.Endpoint with { Address = port.Endpoint.Address + "-gone" };
+
+        Assert.Equal(ZabbixDotNetLiveness.Alive, await probe.CheckAsync(port.Endpoint, cookie, Ct));
+        Assert.Equal(ZabbixDotNetLiveness.Exited, await probe.CheckAsync(port.Endpoint, Guid.NewGuid(), Ct));
+        Assert.Equal(ZabbixDotNetLiveness.Exited, await probe.CheckAsync(gone, cookie, Ct));
+    }
+
+    [Fact]
+    public async Task A_session_before_NET_9_is_CollectTracing2_with_no_rundown_and_each_provider_s_keywords_level_name_and_arguments()
+    {
+        ZabbixDotNetSessionPlan plan = ZabbixDotNetSessionPlan.For(8, DotNetTesting.Settings(options => options.MeterNames.Add("Orders")), countersForced: false);
+        string client = plan.Providers[1].Arguments["ClientId"];
+        await using FakeDiagnosticsPort port = FakeDiagnosticsPort.Start(_ => Reply(ZabbixDotNetIpcClient.Ok, UInt64(7)));
+
+        (_, Stream events) = await ZabbixDotNetIpcClient.CollectTracingAsync(port.Endpoint, plan, Ct);
+        await events.DisposeAsync();
+
+        byte[] expected = Request(0x02, 0x03,
+        [
+            .. UInt32(16), .. UInt32(1),                                                  // circularBufferMB, format: nettrace
+            0,                                                                           // requestRundown: no
+            .. UInt32(2),
+            .. UInt64(0x3), .. UInt32(4), .. Utf16("System.Runtime"), .. Utf16("EventCounterIntervalSec=10"),
+            .. UInt64(0x2), .. UInt32(4), .. Utf16("System.Diagnostics.Metrics"),
+            .. Utf16("SessionId=SHARED;Metrics=Microsoft.AspNetCore.Hosting,Microsoft.AspNetCore.Server.Kestrel,System.Net.Http,Orders;RefreshInterval=10;MaxTimeSeries=1000;MaxHistograms=20;ClientId=" + client),
+        ]);
+        Assert.Equal(expected, Assert.Single(port.Requests));
+    }
+
+    [Fact]
+    public async Task From_NET_9_a_session_is_CollectTracing3_without_stack_walks_and_a_provider_without_arguments_sends_an_empty_string()
+    {
+        ZabbixDotNetSessionPlan plan = ZabbixDotNetSessionPlan.For(10, DotNetTesting.Settings(options => options.IncludeDefaultMeters = false), countersForced: false);
+        await using FakeDiagnosticsPort port = FakeDiagnosticsPort.Start(_ => Reply(ZabbixDotNetIpcClient.Ok, UInt64(7)));
+
+        (_, Stream events) = await ZabbixDotNetIpcClient.CollectTracingAsync(port.Endpoint, plan, Ct);
+        await events.DisposeAsync();
+
+        byte[] expected = Request(0x02, 0x04,
+        [
+            .. UInt32(16), .. UInt32(1),
+            0, 0,                                                                        // requestRundown, requestStackwalk: no
+            .. UInt32(1),
+            .. UInt64(0x3), .. UInt32(4), .. Utf16("System.Runtime"), .. Utf16(string.Empty),
+        ]);
+        Assert.Equal(expected, Assert.Single(port.Requests));
+    }
+
+    [Fact]
+    public void A_key_or_a_value_that_holds_a_semicolon_or_an_equals_sign_is_quoted_and_a_message_past_its_size_is_refused()
+    {
+        string text = ZabbixDotNetIpcClient.ArgumentsText(new Dictionary<string, string> { ["Metrics"] = "Odd=Name,Orders", ["a;b"] = "c", ["Plain"] = "x" });
+        ZabbixDotNetSessionPlan huge = ZabbixDotNetSessionPlan.For(10, DotNetTesting.Settings(options =>
+        {
+            for (int i = 0; i < 400; i++) options.MeterNames.Add($"Meter{i:D3}." + new string('m', 100));
+        }), countersForced: false);
+
+        Assert.Equal("Metrics=\"Odd=Name,Orders\";\"a;b\"=c;Plain=x", text);
+        Assert.Contains("more than a message's size can say", Assert.Throws<ZabbixDotNetIpcException>(() => ZabbixDotNetIpcClient.CollectTracingRequest(huge)).Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task A_session_s_start_reads_its_id_and_hands_on_its_connection_at_the_first_byte_of_its_events()
+    {
+        await using FakeDiagnosticsPort port = FakeDiagnosticsPort.Start(_ => [.. Reply(ZabbixDotNetIpcClient.Ok, UInt64(0x1122334455667788)), .. "Nettrace!"u8]);
+
+        (ulong session, Stream events) = await ZabbixDotNetIpcClient.CollectTracingAsync(port.Endpoint, ZabbixDotNetSessionPlan.For(10, DotNetTesting.Settings(), false), Ct);
+        using var read = new MemoryStream();
+        await using (events) await events.CopyToAsync(read, Ct);
+
+        Assert.Equal(0x1122334455667788UL, session);
+        Assert.Equal("Nettrace!"u8.ToArray(), read.ToArray());
+    }
+
+    [Fact]
+    public async Task A_session_whose_runtime_never_answers_its_start_fails_at_the_start_deadline()
+    {
+        await using FakeDiagnosticsPort port = FakeDiagnosticsPort.Start(_ => null);    // the request is read and never answered
+        var time = new FakeTimeProvider();
+        var sessions = new ZabbixDotNetEventPipeSessions(time);
+
+        Task<IZabbixDotNetSession> start = sessions.StartAsync(port.Endpoint, ZabbixDotNetSessionPlan.For(10, DotNetTesting.Settings(), false), _ => { }, Ct);
+        time.Advance(ZabbixDotNetEventPipeSessions.StartDeadline);
+
+        TimeoutException late = await Assert.ThrowsAsync<TimeoutException>(() => start.WaitAsync(DotNetTesting.Guard, Ct));
+        Assert.IsAssignableFrom<OperationCanceledException>(late.InnerException);
+    }
+
+    [Fact]
+    public async Task A_runtime_that_refuses_the_session_answers_its_HRESULT()
+    {
+        await using FakeDiagnosticsPort port = FakeDiagnosticsPort.Start(_ => ErrorReply(unchecked((int)0x80131515)));
+
+        ZabbixDotNetIpcException refused = await Assert.ThrowsAsync<ZabbixDotNetIpcException>(
+            () => ZabbixDotNetIpcClient.CollectTracingAsync(port.Endpoint, ZabbixDotNetSessionPlan.For(9, DotNetTesting.Settings(), false), Ct));
+
+        Assert.Equal(unchecked((int)0x80131515), refused.HResult);
+    }
+
+    [Fact]
+    public async Task A_stop_is_StopTracing_with_the_session_s_id_on_a_connection_of_its_own_and_its_error_reply_throws()
+    {
+        await using FakeDiagnosticsPort port = FakeDiagnosticsPort.Start(request => request.Message.Length == 28 && request.Message[20] == 0x88
+            ? Reply(ZabbixDotNetIpcClient.Ok, UInt64(0x1122334455667788))
+            : ErrorReply(unchecked((int)0x80004005)));
+
+        await ZabbixDotNetIpcClient.StopTracingAsync(port.Endpoint, 0x1122334455667788, Ct);
+        ZabbixDotNetIpcException failed = await Assert.ThrowsAsync<ZabbixDotNetIpcException>(() => ZabbixDotNetIpcClient.StopTracingAsync(port.Endpoint, 42, Ct));
+
+        Assert.Equal(Request(0x02, 0x01, UInt64(0x1122334455667788)), port.Requests[0]);
+        Assert.Equal(unchecked((int)0x80004005), failed.HResult);
+    }
+
+    [Fact]
+    public async Task A_pipe_is_opened_at_the_identification_level_so_its_server_can_t_act_as_the_agent()
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "A diagnostics port is a named pipe on Windows only.");
+        await using FakeDiagnosticsPort port = FakeDiagnosticsPort.Start(_ => Reply(ZabbixDotNetIpcClient.Ok, ProcessInfo(1, 9, Guid.NewGuid(), "c", "Windows", "x64", "A", "10.0.1", "win-x64")));
+
+        await ZabbixDotNetIpcClient.ProcessInfoAsync(port.Endpoint, Ct);
+
+        Assert.Equal([TokenImpersonationLevel.Identification], port.ClientLevels);
+    }
+
+    // ---- the protocol's layout, written here from ipc-protocol.md ----
+
+    // A request: the header, its size counting it, the command set and id, and the payload.
+    internal static byte[] Request(byte commandSet, byte commandId, byte[] payload)
+    {
+        byte[] header = new byte[ZabbixDotNetIpcClient.HeaderSize];
+        ZabbixDotNetIpcClient.WriteHeader(header, (ushort)(ZabbixDotNetIpcClient.HeaderSize + payload.Length), commandSet, commandId);
+        return [.. header, .. payload];
+    }
+
+    internal static byte[] UInt32(uint value)
+    {
+        byte[] bytes = new byte[4];
+        BinaryPrimitives.WriteUInt32LittleEndian(bytes, value);
+        return bytes;
+    }
+
+    internal static byte[] UInt64(ulong value)
+    {
+        byte[] bytes = new byte[8];
+        BinaryPrimitives.WriteUInt64LittleEndian(bytes, value);
+        return bytes;
+    }
+
+    // A request's string: its code units' count with the terminating NUL, then the units and the NUL; the empty string is one NUL.
+    internal static byte[] Utf16(string text) => [.. UInt32((uint)text.Length + 1), .. Encoding.Unicode.GetBytes(text + "\0")];
+
+    internal static byte[] Reply(byte commandId, byte[] payload)
+    {
+        byte[] header = new byte[ZabbixDotNetIpcClient.HeaderSize];
+        ZabbixDotNetIpcClient.WriteHeader(header, (ushort)(ZabbixDotNetIpcClient.HeaderSize + payload.Length), ZabbixDotNetIpcClient.ServerCommands, commandId);
+        return [.. header, .. payload];
+    }
+
+    internal static byte[] ErrorReply(int hresult)
+    {
+        byte[] payload = new byte[4];
+        BinaryPrimitives.WriteInt32LittleEndian(payload, hresult);
+        return Reply(ZabbixDotNetIpcClient.Error, payload);
+    }
+
+    // A string: its code units' count, the NUL included, then the units; the empty string is a count of 0.
+    internal static byte[] String(string text)
+    {
+        if (text.Length == 0) return [0, 0, 0, 0];
+        byte[] units = Encoding.Unicode.GetBytes(text + "\0");
+        byte[] count = new byte[4];
+        BinaryPrimitives.WriteUInt32LittleEndian(count, (uint)(units.Length / 2));
+        return [.. count, .. units];
+    }
+
+    internal static byte[] ProcessInfo(uint? version, ulong pid, Guid cookie, string commandLine, string os, string architecture, string entry, string product, string? rid)
+    {
+        var payload = new List<byte>();
+        if (version is { } v)
+        {
+            byte[] bytes = new byte[4];
+            BinaryPrimitives.WriteUInt32LittleEndian(bytes, v);
+            payload.AddRange(bytes);
+        }
+        byte[] id = new byte[8];
+        BinaryPrimitives.WriteUInt64LittleEndian(id, pid);
+        payload.AddRange(id);
+        payload.AddRange(cookie.ToByteArray());
+        foreach (string text in new[] { commandLine, os, architecture, entry, product }) payload.AddRange(String(text));
+        if (rid is not null) payload.AddRange(String(rid));
+        return [.. payload];
+    }
+
+    // The ProcessEnvironment continuation: a count of entries, then each NAME=VALUE as a string.
+    internal static byte[] EnvironmentBlock(string[] entries)
+    {
+        byte[] count = new byte[4];
+        BinaryPrimitives.WriteUInt32LittleEndian(count, (uint)entries.Length);
+        return [.. count, .. entries.SelectMany(String)];
+    }
+}
+
+/// <summary>
+/// A diagnostics port a test serves: a Unix domain socket in the temporary directory, or a named pipe on Windows. Each
+/// connection's request, its header and its payload, is read and answered with what <c>reply</c> gives, or held open when it
+/// gives nothing; on Windows the pipe's server then records the level at which the client let it act as the client.
+/// </summary>
+internal sealed class FakeDiagnosticsPort : IAsyncDisposable
+{
+    private readonly CancellationTokenSource _stop = new();
+    private readonly List<byte> _commands = [];
+    private readonly List<byte[]> _requests = [];
+    private readonly List<TokenImpersonationLevel> _levels = [];
+    private readonly Func<FakeRequest, byte[]?> _reply;
+    private readonly Socket? _listener;
+    private readonly Task _serving;
+    private readonly List<IAsyncDisposable> _held = [];
+
+    private FakeDiagnosticsPort(Func<FakeRequest, byte[]?> reply)
+    {
+        _reply = reply;
+        string name = "zbx-" + Guid.NewGuid().ToString("N")[..8];
+        if (OperatingSystem.IsWindows())
+        {
+            Endpoint = new ZabbixDotNetEndpoint(4242, name, null, DateTimeOffset.UnixEpoch, IsPipe: true);
+            _serving = ServePipesAsync(name);
+            return;
+        }
+        string path = Path.Combine(Path.GetTempPath(), name);
+        _listener = new Socket(AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified);
+        _listener.Bind(new UnixDomainSocketEndPoint(path));
+        _listener.Listen(16);
+        Endpoint = new ZabbixDotNetEndpoint(4242, path, 1, DateTimeOffset.UnixEpoch, IsPipe: false);
+        _serving = ServeSocketsAsync(_listener);
+    }
+
+    public ZabbixDotNetEndpoint Endpoint { get; }
+
+    /// <summary>The command ids asked, in order.</summary>
+    public IReadOnlyList<byte> Commands
+    {
+        get
+        {
+            lock (_commands) return [.. _commands];
+        }
+    }
+
+    /// <summary>The requests, each its header and payload, in order.</summary>
+    public IReadOnlyList<byte[]> Requests
+    {
+        get
+        {
+            lock (_commands) return [.. _requests];
+        }
+    }
+
+    /// <summary>On Windows, the level each pipe client let the server act as it at, in order.</summary>
+    public IReadOnlyList<TokenImpersonationLevel> ClientLevels
+    {
+        get
+        {
+            lock (_commands) return [.. _levels];
+        }
+    }
+
+    public static FakeDiagnosticsPort Start(Func<FakeRequest, byte[]?> reply) => new(reply);
+
+    public async ValueTask DisposeAsync()
+    {
+        await _stop.CancelAsync();
+        _listener?.Dispose();
+        try { await _serving.WaitAsync(DotNetTesting.Guard); }
+        catch (OperationCanceledException) { }
+        catch (SocketException) { }
+        catch (ObjectDisposedException) { }
+        foreach (IAsyncDisposable held in _held) await held.DisposeAsync();
+        if (!OperatingSystem.IsWindows()) File.Delete(Endpoint.Address);
+        _stop.Dispose();
+    }
+
+    private async Task ServeSocketsAsync(Socket listener)
+    {
+        while (!_stop.IsCancellationRequested)
+        {
+            Socket accepted = await listener.AcceptAsync(_stop.Token);
+            await AnswerAsync(new NetworkStream(accepted, ownsSocket: true));
+        }
+    }
+
+    private async Task ServePipesAsync(string name)
+    {
+        while (!_stop.IsCancellationRequested)
+        {
+            var pipe = new NamedPipeServerStream(name, PipeDirection.InOut, NamedPipeServerStream.MaxAllowedServerInstances, PipeTransmissionMode.Byte, PipeOptions.Asynchronous);
+            try
+            {
+                await pipe.WaitForConnectionAsync(_stop.Token);
+            }
+            catch
+            {
+                await pipe.DisposeAsync();
+                throw;
+            }
+            await AnswerAsync(pipe);
+        }
+    }
+
+    private async Task AnswerAsync(Stream connection)
+    {
+        byte[] header = new byte[ZabbixDotNetIpcClient.HeaderSize];
+        await connection.ReadExactlyAsync(header, _stop.Token);
+        byte[] payload = new byte[Math.Max(0, BinaryPrimitives.ReadUInt16LittleEndian(header.AsSpan(14)) - ZabbixDotNetIpcClient.HeaderSize)];
+        await connection.ReadExactlyAsync(payload, _stop.Token);
+        byte[] message = [.. header, .. payload];
+        lock (_commands)
+        {
+            _commands.Add(header[17]);
+            _requests.Add(message);
+        }
+        // A pipe's server may act as its client once it has read from it, at the level the client allowed (Identification: who
+        // it is, and nothing done as it).
+        if (OperatingSystem.IsWindows() && connection is NamedPipeServerStream pipe)
+        {
+            TokenImpersonationLevel level = ClientLevel(pipe);
+            lock (_commands) _levels.Add(level);
+        }
+        if (_reply(new FakeRequest(header[16], header[17], message)) is not { } reply)
+        {
+            lock (_held) _held.Add(connection);
+            return;
+        }
+        await connection.WriteAsync(reply, _stop.Token);
+        await connection.FlushAsync(_stop.Token);
+        await connection.DisposeAsync();
+    }
+
+    // The level the pipe's client let the server act as it at: the token the server holds while it runs as the client.
+    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
+    private static TokenImpersonationLevel ClientLevel(NamedPipeServerStream pipe)
+    {
+        TokenImpersonationLevel level = TokenImpersonationLevel.None;
+        pipe.RunAsClient(() =>
+        {
+            using WindowsIdentity? client = WindowsIdentity.GetCurrent(ifImpersonating: true);
+            level = client?.ImpersonationLevel ?? TokenImpersonationLevel.None;
+        });
+        return level;
+    }
+}
+
+/// <summary>A request a fake port read: its command, and the whole message, header and payload.</summary>
+/// <param name="CommandSet">The command set.</param>
+/// <param name="CommandId">The command.</param>
+/// <param name="Message">The message's bytes.</param>
+internal readonly record struct FakeRequest(byte CommandSet, byte CommandId, byte[] Message);

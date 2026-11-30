@@ -38,6 +38,8 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Community.Zabbix.Proxy" />
+    <!-- The .NET applications package reads its applications' instruments with the agent's own meter naming and listener. -->
+    <InternalsVisibleTo Include="Community.Zabbix.Agent.DotNet" />
     <!-- Not the PowerShell modules: they program against the public API, as an application does (ModulePublicApiTests). -->
     <InternalsVisibleTo Include="Zabbix.Tests" />
   </ItemGroup>

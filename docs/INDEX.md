@@ -31,6 +31,7 @@ Each guide starts with the piece on its own and, where it registers in a host, e
 | [Agents](guides/zabbix-agents.md) | The push, active, and passive agents, and their lifetime, status, and health |
 | [Items](guides/items.md) | The keys an agent answers: handlers, providers, and PowerShell scriptblocks |
 | [Plugins](guides/plugins.md) | Item keys loaded from a folder |
+| [.NET applications](guides/dotnet-applications.md) | The other .NET applications on an agent's host as keys: discovery, the metrics JSON and its JSONPaths, and what each runtime gives |
 | [Bundled items](guides/bundled-items.md) | Zabbix's own keys that every agent answers, by family and platform, and the `AllowKey` and `DenyKey` rules |
 | [Stores](guides/stores.md) | Keeping values until the server has them: memory, persistent, and EF Core stores |
 | [Proxies](guides/proxies.md) | The active and passive proxies |
@@ -48,8 +49,8 @@ Each guide starts with the piece on its own and, where it registers in a host, e
 | [Community.Zabbix.Agent commands](reference/Community.Zabbix.Agent/README.md) | One page per cmdlet of the agent module |
 | [Community.Zabbix.Proxy commands](reference/Community.Zabbix.Proxy/README.md) | One page per cmdlet of the proxy module |
 | `Get-Help about_Community.Zabbix` | The modules' conceptual help topics (sessions, properties, the pipeline, filters, error handling, agents), shipped in each module's `en-US` folder |
-| [.NET API reference](https://schroeder247.github.io/community-zabbix/api/) | Every public type and member of the eight libraries, on the documentation site |
-| Package pages, as nuget.org shows them | [Abstractions](../src/Zabbix.Abstractions/README.md), [Api](../src/Zabbix.Api/README.md), [Sdk](../src/Zabbix.Sdk/README.md), [Wire](../src/Zabbix.Wire/README.md), [Agent](../src/Zabbix.Agent/README.md), [Proxy](../src/Zabbix.Proxy/README.md), [Agent.Storage.EntityFrameworkCore](../src/Zabbix.Agent.Storage.EntityFrameworkCore/README.md), [Agent.Plugins](../src/Zabbix.Agent.Plugins/README.md) |
+| [.NET API reference](https://schroeder247.github.io/community-zabbix/api/) | Every public type and member of the nine libraries, on the documentation site |
+| Package pages, as nuget.org shows them | [Abstractions](../src/Zabbix.Abstractions/README.md), [Api](../src/Zabbix.Api/README.md), [Sdk](../src/Zabbix.Sdk/README.md), [Wire](../src/Zabbix.Wire/README.md), [Agent](../src/Zabbix.Agent/README.md), [Proxy](../src/Zabbix.Proxy/README.md), [Agent.Storage.EntityFrameworkCore](../src/Zabbix.Agent.Storage.EntityFrameworkCore/README.md), [Agent.Plugins](../src/Zabbix.Agent.Plugins/README.md), [Agent.DotNet](../src/Zabbix.Agent.DotNet/README.md) |
 | [Generator diagnostics](generator-diagnostics.md) | The source generator's diagnostics, ZBX0001 to ZBX0008 |
 | [Features](FEATURES.md) | What each package and module does |
 | [Known limitations](KNOWN-LIMITATIONS.md) | Known gaps and deliberate limits, each with its context |

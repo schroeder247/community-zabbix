@@ -4,7 +4,9 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
 -->
 # 0016. .NET application monitoring, as Zabbix monitors Java
 
-- **Status:** Accepted; amended 2026-11-29 (§3: the metric keys follow 0015 §2 as its step 1 builds it)
+- **Status:** Accepted; amended 2026-11-29 (§3: the metric keys follow 0015 §2 as its step 1 builds it); amended
+  2026-11-30 (§2, §3, §4, §5, §6, §7 and Consequences, from the design of step 1: sticky names, the JSON, what an
+  attached runtime gives, sessions on demand, and the package's own identification-only connections)
 - **Date:** 2026-11-29
 - **Amends:** [0015](0015-dotnet-measures-as-items.md) §3 (the agent's own process is one discovered application, not a separate key family) and §5 (the diagnostics package is `Community.Zabbix.Agent.DotNet`, this method's core).
 
@@ -40,6 +42,8 @@ OpenTelemetry SDK.
 | [Built-in runtime metrics](https://learn.microsoft.com/dotnet/core/diagnostics/built-in-metrics-runtime), [EventCounters](https://learn.microsoft.com/dotnet/core/diagnostics/available-counters) | .NET 9 publishes the `System.Runtime` meter; .NET 6 to 8 publish the `System.Runtime` event counters | One set of names for every runtime |
 | [dotnet-monitor](https://learn.microsoft.com/dotnet/core/diagnostics/dotnet-monitor) | A sidecar that serves the same data over an authenticated HTTP API | The remote source |
 | [dotnet-dsrouter](https://learn.microsoft.com/dotnet/core/diagnostics/dotnet-dsrouter) | Its TCP endpoint is unauthenticated and unencrypted, for development | Not a remote source |
+| [Diagnostics IPC protocol](https://github.com/dotnet/diagnostics/blob/main/documentation/design-docs/ipc-protocol.md) | ProcessInfo, ProcessEnvironment, CollectTracing and StopTracing are documented, versioned commands; the ports' names in the temporary directory | The package's own connections, and how ports are found |
+| [`MetricsEventSource`](https://github.com/dotnet/runtime/blob/main/src/libraries/System.Diagnostics.DiagnosticSource/src/System/Diagnostics/Metrics/MetricsEventSource.cs) | One metrics aggregation per process; from .NET 8 a shared session joins only with equal settings; histograms as interval quantiles | What an attached application gives, and sharing with other tools |
 | [Zabbix 8.0: what's new](https://www.zabbix.com/documentation/8.0/en/manual/whatsnew), [Monitor OpenTelemetry](https://www.zabbix.com/documentation/current/en/manual/installation/guides/more/monitor_opentelemetry) | OTLP/gRPC into a proxy, stored in ClickHouse, read with Telemetry query items | What this method complements |
 | [OpenTelemetry environment variables](https://opentelemetry.io/docs/specs/otel/configuration/sdk-environment-variables/) | `OTEL_SERVICE_NAME` names a service | An application's name, shared with the APM |
 | [Autoregistration](https://www.zabbix.com/documentation/7.0/en/manual/discovery/auto_registration) | An active agent's host metadata lets an action create the host and link templates | Agents that come and go, such as containers |
@@ -62,9 +66,13 @@ Data comes from three sources, behind the same keys:
 ### 2. Applications and their names
 
 An application's name is its `OTEL_SERVICE_NAME`, so it carries the same name in this method's items and in Zabbix 8.0's
-traces. Without one, the name is the entry assembly's. Two processes with one name are told apart by their process id
-(`orders-api@1234`); that changes on restart, so instances that must keep their history get their own names. The agent
-reads that one variable from a process's environment and discards the rest, which can hold secrets.
+traces. Without one, or with one that can't name an item (empty, longer than 256 characters, or holding a control
+character), the name is the entry assembly's. A name is sticky: an application keeps the name it was discovered with
+until it exits, and a process whose name a running application holds is told apart by its process id
+(`orders-api@1234`); when the agent starts and finds several, the oldest keeps the bare name. A process id changes on
+restart, so instances that must keep their history get their own names. Names compare ordinally, as item keys do, and the
+agent's filter by name ignores case. An empty application parameter names the agent's own process. The agent reads that
+one variable from a process's environment and decodes no other, since the rest can hold secrets.
 
 ### 3. The keys
 
@@ -86,7 +94,19 @@ The agent answers a small, generic set of keys, as the Java gateway answers `jmx
   a template holds one rule per instrument, and its rows are 0015's, `{#LE}` included where it offers buckets.
 - **One name on every runtime.** An application on .NET 6, 7 or 8 publishes event counters instead of the
   `System.Runtime` meter. The agent maps each counter to the .NET 9 instrument that measures the same thing, so a
-  template works on every runtime. A counter with no such instrument keeps its own name.
+  template works on every runtime. A counter with no such instrument keeps its own name and unit (`cpu-usage`, in %).
+- **What an attached application gives.** Out of process the runtime aggregates, so a histogram gives the runtime's own
+  `.p50`, `.p95` and `.p99` for each interval and, from .NET 8, `.count` and `.sum`; never `.min`, `.max` or `.bucket`,
+  which only the agent's own process gives. .NET 6 and 7 report no up-down counters out of process. A counter's value is
+  the runtime's from .NET 8; before, it's the agent's running total of the reported increments, which starts at the
+  attach.
+- **The JSON.** `dotnet.app.metrics` has one shape for every instrument: `{"collected", "instruments": {<name>: {"meter",
+  "kind", "unit", "series": [{"tags": {…}, "value" | "count", "sum", "p50", …}]}}}`. A dependent item reads it with
+  bracket names and tag filters, which Zabbix 7.0's JSONPath has:
+  `$.instruments['dotnet.gc.collections'].series[?(@.tags['gc.heap.generation'] == "gen0")].value.first()`. A value with
+  no measurement in the interval is left out rather than written `null`, so "Custom on fail: discard value" keeps the
+  item's last value. `dotnet.app.info` names its fields in plain words (`runtime`, `os`, `gc.server`), and
+  `{#DOTNET.RUNTIME}` is the CLR product version (`8.0.11`).
 - **What's collected.** By default: the runtime, plus ASP.NET Core's hosting and Kestrel meters and HttpClient's.
   Anything more the agent's configuration enables, with Microsoft's metrics rules (0015 §2).
 - **The agent itself.** The agent's own process is one discovered application, answered in-process. 0015 §3's separate
@@ -110,29 +130,46 @@ and names are written for whoever reads them in the frontend:
   `Community.Zabbix.Agent.Windows` (0015 §5). .NET Framework has no diagnostics port.
 
 Item names start with the application, as in "orders-api: GC heap size". Thresholds are user macros such as
-`{$DOTNET.THREADPOOL.QUEUE.MAX}`, and every item carries a `component` tag. The live tests attach the agent to the test
-process itself, a .NET application, and import every template into each lab version.
+`{$DOTNET.THREADPOOL.QUEUE.MAX}`, and every item carries a `component` tag. The live tests read the test process itself,
+the agent's own application, and import every template into each lab version.
 
 ### 5. Collection
 
-The agent holds one EventPipe session per application, with the counters' interval set from the template's update
-interval (10 seconds by default), and keeps the latest values. Keys answer from them, so a poll never starts a session.
-The agent caps how many applications it attaches to (50 by default) and closes a session when its process exits.
+The agent holds one EventPipe session per application it's asked about. The first key that names an application starts
+its session, without waiting for it, and the session ends when the process exits or no key has named the application for
+an hour: a host runs .NET processes nobody monitors, and each session costs its process an aggregation and a buffer. The
+interval is the agent's setting, 10 seconds by default, in whole seconds because the runtime reads it in its own culture;
+it isn't derived from the template's update interval. Keys answer from the latest values, so a poll never waits for a
+session. From .NET 8 the metrics session is shared with dotnet-monitor and dotnet-counters when their settings match the
+agent's; when they don't, the agent reads what the other tool's session publishes rather than contend for it. The agent's
+own process is read in-process, by a plain `MeterListener` that sees the meters an attach would. The agent caps how many
+applications it attaches to (50 by default).
 
 ### 6. Security
 
 - **Local only.** The diagnostics port is local IPC: the agent must run as the applications' user, or as root or
-  LocalSystem. It never opens a network path to an application.
+  LocalSystem. It never opens a network path to an application. It finds the ports by the protocol's documented names in
+  its own temporary directory and connects to each by its exact path, so a dsrouter endpoint is never chosen for a
+  process, and it doesn't walk other processes' environments on Linux to find other namespaces.
 - **Read-only.** The agent only reads counters and meters. No key takes a dump or a trace, starts a profiler, or
-  changes the application.
-- **No secrets.** The environment is read only for the name (§2), and a command line is reported only when the
-  configuration allows it.
+  changes the application, and the package bans Microsoft's diagnostics client whole.
+- **No secrets.** The environment is read only for the name (§2): the package's reader decodes that one variable. A
+  command line is reported only when the configuration allows it.
+- **Own connections.** Microsoft's client keeps a process's facts (its entry assembly, runtime version and command line)
+  internal ([dotnet/diagnostics#5087](https://github.com/dotnet/diagnostics/issues/5087)), and it opens a Windows pipe at
+  the impersonation level, so a process holding `SeImpersonatePrivilege` that created a pipe of a runtime's name could take
+  the agent's token. The package speaks every command it needs itself, from the documented protocol: ProcessInfo and
+  ProcessEnvironment for the facts, CollectTracing2 (before .NET 9) or CollectTracing3 (from .NET 9) to start a session,
+  whose stream it hands to TraceEvent, and StopTracing to end it. It opens pipes at the identification level only; the
+  runtime's pipe server never impersonates its client.
 - **Remote means dotnet-monitor.** The remote source is dotnet-monitor with its API key over HTTPS. dotnet-dsrouter's
   TCP route is never used.
 
 ### 7. Where it runs
 
-- **In any SDK agent:** `AddDotNetApplications()` adds the provider, with a filter by name.
+- **In any SDK agent:** `AddDotNetApplications()` adds the provider, with a filter by name, to the active or the passive
+  agent. `ConfigureDotNetApplications` and a configuration section set which applications, which meters beside the
+  default ones (`MeterNames`), and the same `Meters` options as 0015's agents, with a 10-second interval here.
 - **A ready-made agent:** for administrators who write no code, a .NET tool and a container image, configured as
   `zabbix_agent2.conf` is, from a file or environment variables: server, host name, host metadata.
 - **Containers:** the image runs as a sidecar sharing the application's temporary directory, where the diagnostics
@@ -180,12 +217,14 @@ another backend: Zabbix 7.x has nowhere to keep them.
 ## Consequences
 
 - **Packages.**
-  - `Community.Zabbix.Agent.DotNet` takes `Microsoft.Diagnostics.NETCore.Client` and `TraceEvent`. It isn't Native AOT
-    compatible, and its README says so.
+  - `Community.Zabbix.Agent.DotNet` takes `TraceEvent`, whose Windows-only native libraries don't flow to applications.
+    Microsoft's diagnostics client comes in only as TraceEvent's dependency, and the package bans it. It isn't Native AOT
+    compatible: its README says so, and its verbs carry the trimming attributes.
   - The ready-made agent is a new deliverable, a tool and an image, published with the release.
 - **ADR 0015.** §3's own-process keys and §5's Diagnostics row are replaced by §3 and §1 here. Its other decisions stand,
   and §2's naming rules apply to these keys.
 - **Documentation.** A guide, "Monitor .NET applications", leads with the template, as Zabbix's Java page does, and
   covers the ready-made agent, containers, security and the comparison with 8.0.
-- **Tests.** The attach path against the test process and against a sample application on .NET 8 and on .NET 10; the
-  event-counter mapping; the templates imported in the lab.
+- **Tests.** The attach path against a child process the tests start, on .NET 10 and, where its runtime is installed (CI's
+  Linux leg), on .NET 8; the event-counter mapping, also against .NET 10's counters; the JSON paths on every lab
+  version; the templates imported in the lab.

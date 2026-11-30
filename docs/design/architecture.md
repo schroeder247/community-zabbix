@@ -328,7 +328,12 @@ loop and the store) and `Zabbix.Proxy` (the listeners, the trapper, the proxies)
 `Zabbix.Agent.Storage.EntityFrameworkCore` beside them. `Zabbix.Abstractions` is the seam all of them share: the
 sample, the key, the clock, the options, the credential, the API transport, the errors, the telemetry names, and the
 item contract an agent answers keys through ([ADR 0008](../adr/0008-item-providers-and-plugins.md)), which
-`Zabbix.Agent.Plugins` loads from a folder with nothing else beneath it.
+`Zabbix.Agent.Plugins` loads from a folder with nothing else beneath it. `Zabbix.Agent.DotNet` gives an agent the other
+.NET applications on its host as keys ([ADR 0016](../adr/0016-dotnet-application-monitoring.md)): it takes `Zabbix.Agent`,
+whose meter listener reads the agent's own process, and TraceEvent for the sessions' event stream, without TraceEvent's native
+libraries. It speaks every command to a diagnostics port itself, a Windows pipe at the identification level, and bans
+Microsoft's diagnostics client, which TraceEvent brings; it isn't AOT-compatible, so an agent that doesn't read other
+processes leaves it out.
 `DesignConformanceTests.Dependencies` holds the policy.
 
 ```
@@ -337,7 +342,8 @@ Zabbix.Abstractions ◀── Zabbix.Api ◀── Zabbix.Sdk
         │                    └─────────────────────────────┐
         ├──────── Zabbix.Wire ◀── Zabbix.Agent ◀── Zabbix.Proxy
         │                              ▲
-        │                              └── Zabbix.Agent.Storage.EntityFrameworkCore
+        │                              ├── Zabbix.Agent.Storage.EntityFrameworkCore
+        │                              └── Zabbix.Agent.DotNet
         └──────── Zabbix.Agent.Plugins
 ```
 

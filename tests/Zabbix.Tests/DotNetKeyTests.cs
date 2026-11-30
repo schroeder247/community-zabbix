@@ -1,0 +1,249 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+using System.Text.Json;
+using Community.Zabbix.DotNet;
+
+namespace Community.Zabbix.Tests;
+
+/// <summary>
+/// The five keys' answers for an attached application (docs/adr/0016-dotnet-application-monitoring.md, "The keys"): the
+/// metrics' JSON as text and along the JSONPaths a template uses, the info's JSON, one measure by its instrument, its
+/// statistic and its tags, the series as discovery rows, and every answer of a state: no value while values can't be read,
+/// not supported with the reason for what can't be.
+/// </summary>
+public sealed class DotNetKeyTests
+{
+    private static readonly ZabbixDotNetEvent[] Net8 =
+    [
+        new ZabbixDotNetIntervalClosed(),
+        new ZabbixDotNetCounterSample("gen-0-gc-count", true, 48, ""), new ZabbixDotNetCounterSample("gen-1-gc-count", true, 9, ""), new ZabbixDotNetCounterSample("gen-2-gc-count", true, 2, ""),
+        new ZabbixDotNetCounterSample("working-set", false, 85.1968, "MB"),
+        new ZabbixDotNetCounterSample("cpu-usage", false, 3.2, "%"),
+        new ZabbixDotNetProcessorCount(4), new ZabbixDotNetAppContextSwitch("System.GC.Server", true), new ZabbixDotNetAppContextSwitch("System.GC.Concurrent", true),
+        new ZabbixDotNetHistogramValue("Microsoft.AspNetCore.Hosting", "http.server.request.duration", "s",
+            "http.request.method=GET,http.response.status_code=200,http.route=orders/{id},network.protocol.version=1.1,url.scheme=https", 0.012, 0.081, 0.2, 1532, 41.7),
+    ];
+
+    [Fact]
+    public async Task The_metrics_are_one_object_of_instruments_each_with_its_series_by_tags_in_key_order()
+    {
+        await using DotNetHarness harness = DotNetHarness.Create();
+        harness.Process(1234, "8.0.11", serviceName: "orders-api");
+        FakeSession session = await harness.AttachAsync("dotnet.app.metrics[orders-api]");
+
+        session.Push(Net8);
+        ZabbixAgentAnswer answer = await harness.AskAsync("dotnet.app.metrics[orders-api]");
+
+        Assert.Equal(
+            """
+            {"collected":"2026-11-01T08:00:00Z","instruments":{"cpu-usage":{"meter":"System.Runtime","kind":"gauge","unit":"%","series":[{"tags":{},"value":3.2}]},"dotnet.gc.collections":{"meter":"System.Runtime","kind":"counter","unit":"{collection}","series":[{"tags":{"gc.heap.generation":"gen0"},"value":39},{"tags":{"gc.heap.generation":"gen1"},"value":7},{"tags":{"gc.heap.generation":"gen2"},"value":2}]},"dotnet.process.cpu.count":{"meter":"System.Runtime","kind":"updowncounter","unit":"{cpu}","series":[{"tags":{},"value":4}]},"dotnet.process.memory.working_set":{"meter":"System.Runtime","kind":"updowncounter","unit":"By","series":[{"tags":{},"value":85196800}]},"http.server.request.duration":{"meter":"Microsoft.AspNetCore.Hosting","kind":"histogram","unit":"s","series":[{"tags":{"http.route":"orders/{id}","error.type":"","http.request.method":"GET","http.response.status_code":"200","network.protocol.version":"1.1","url.scheme":"https","aspnetcore.request.is_unhandled":""},"count":1532,"sum":41.7,"p50":0.012,"p95":0.081,"p99":0.2}]}}}
+            """,
+            answer.Value);
+    }
+
+    [Fact]
+    public async Task A_template_s_JSONPaths_find_each_value_by_bracketed_names_and_tag_filters()
+    {
+        await using DotNetHarness harness = DotNetHarness.Create();
+        harness.Process(1234, "8.0.11", serviceName: "orders-api");
+        FakeSession session = await harness.AttachAsync("dotnet.app.metrics[orders-api]");
+        session.Push(Net8);
+
+        JsonElement instruments = DotNetTesting.Json((await harness.AskAsync("dotnet.app.metrics[orders-api]")).Value!).GetProperty("instruments");
+
+        // $.instruments['dotnet.process.memory.working_set'].series[0].value
+        Assert.Equal(85196800, instruments.GetProperty("dotnet.process.memory.working_set").GetProperty("series")[0].GetProperty("value").GetInt64());
+        // $.instruments['dotnet.gc.collections'].series[?(@.tags['gc.heap.generation'] == "gen0")].value.first()
+        Assert.Equal(39, instruments.GetProperty("dotnet.gc.collections").GetProperty("series").EnumerateArray()
+            .First(series => series.GetProperty("tags").GetProperty("gc.heap.generation").GetString() == "gen0").GetProperty("value").GetInt64());
+        // $.instruments['dotnet.gc.collections'].series[*].value.sum()
+        Assert.Equal(48, instruments.GetProperty("dotnet.gc.collections").GetProperty("series").EnumerateArray().Sum(series => series.GetProperty("value").GetInt64()));
+        // $.instruments['http.server.request.duration'].series[?(@.tags['http.route'] == "orders/{id}" && …)].p95.first()
+        Assert.Equal(0.081, instruments.GetProperty("http.server.request.duration").GetProperty("series").EnumerateArray()
+            .First(series => series.GetProperty("tags").GetProperty("http.route").GetString() == "orders/{id}").GetProperty("p95").GetDouble());
+    }
+
+    [Fact]
+    public async Task A_value_the_interval_didn_t_measure_is_left_out_not_null()
+    {
+        await using DotNetHarness harness = DotNetHarness.Create(options => options.MeterNames.Add("Orders"));
+        harness.Process(1234, "9.0.4", serviceName: "orders-api");
+        FakeSession session = await harness.AttachAsync("dotnet.app.metrics[orders-api]");
+
+        session.Push(new ZabbixDotNetIntervalClosed(), new ZabbixDotNetGaugeValue("Orders", "orders.depth", "", "queue=a", null),
+            new ZabbixDotNetHistogramValue("Orders", "orders.latency", "s", "", null, null, null, 0, 0));
+        string json = (await harness.AskAsync("dotnet.app.metrics[orders-api]")).Value!;
+
+        Assert.Contains("""{"tags":{"queue":"a"}}""", json, StringComparison.Ordinal);
+        Assert.Contains("""{"tags":{},"count":0,"sum":0}""", json, StringComparison.Ordinal);
+        Assert.DoesNotContain("null", json, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task The_info_names_its_fields_in_plain_words_and_reports_the_command_line_only_when_allowed()
+    {
+        await using DotNetHarness harness = DotNetHarness.Create();
+        await using DotNetHarness allowed = DotNetHarness.Create(options => options.IncludeCommandLine = true);
+        harness.Process(1234, "8.0.11", serviceName: "orders-api");
+        allowed.Process(1234, "8.0.11", serviceName: "orders-api");
+        FakeSession session = await harness.AttachAsync("dotnet.app.info[orders-api]");
+        session.Push(Net8);
+
+        ZabbixAgentAnswer info = await harness.AskAsync("dotnet.app.info[orders-api]");
+        await allowed.AskAsync("dotnet.app.discovery");
+        JsonElement withCommandLine = DotNetTesting.Json((await allowed.AskAsync("dotnet.app.info[orders-api]")).Value!);
+
+        Assert.Equal(
+            """
+            {"name":"orders-api","pid":1234,"source":"attach","serviceName":"orders-api","entryAssembly":"Orders.Api","runtime":"8.0.11","os":"Linux","architecture":"x64","startTime":"2026-11-01T07:00:00Z","processorCount":4,"gc":{"server":true,"concurrent":true,"from":"configuration"},"metrics":{"state":"collecting","interval":10,"from":"meters+eventcounters"}}
+            """,
+            info.Value);
+        Assert.Equal("/usr/bin/dotnet /app/Orders.Api.dll --secret=1", withCommandLine.GetProperty("commandLine").GetString());
+        Assert.Equal(JsonValueKind.Null, DotNetTesting.Json((await DotNetHarnessEntry(allowed)).Value!).GetProperty("serviceName").ValueKind);
+    }
+
+    [Fact]
+    public async Task Before_the_first_values_every_key_of_a_known_application_answers_no_value_but_its_info()
+    {
+        await using DotNetHarness harness = DotNetHarness.Create();
+        harness.Process(1234, serviceName: "orders-api");
+        await harness.AttachAsync("dotnet.app.metrics[orders-api]");
+
+        foreach (string key in new[] { "dotnet.app.metrics[orders-api]", "dotnet.metric[orders-api,dotnet.gc.collections,gen0]", "dotnet.metric.discovery[orders-api]" })
+        {
+            ZabbixAgentAnswer answer = await harness.AskAsync(key);
+            Assert.True(answer.IsSupported, key);
+            Assert.Null(answer.Value);
+        }
+        Assert.NotNull((await harness.AskAsync("dotnet.app.info[orders-api]")).Value);
+    }
+
+    [Fact]
+    public async Task One_measure_is_answered_by_its_instrument_and_tags_and_a_histogram_s_by_its_statistic()
+    {
+        await using DotNetHarness harness = DotNetHarness.Create();
+        harness.Process(1234, "8.0.11", serviceName: "orders-api");
+        FakeSession session = await harness.AttachAsync("dotnet.app.metrics[orders-api]");
+        session.Push(Net8);
+
+        Assert.Equal("39", (await harness.AskAsync("dotnet.metric[orders-api,dotnet.gc.collections,gen0]")).Value);
+        Assert.Equal("85196800", (await harness.AskAsync("dotnet.metric[orders-api,dotnet.process.memory.working_set]")).Value);
+        Assert.Equal("3.2", (await harness.AskAsync("dotnet.metric[orders-api,cpu-usage]")).Value);
+        Assert.Equal("0.081", (await harness.AskAsync("dotnet.metric[orders-api,http.server.request.duration.p95,orders/{id},,GET,200,1.1,https,]")).Value);
+        Assert.Equal("1532", (await harness.AskAsync("dotnet.metric[orders-api,http.server.request.duration.count,orders/{id},,GET,200,1.1,https,]")).Value);
+    }
+
+    [Theory]
+    [InlineData("dotnet.metric[orders-api,dotnet.gc.collections,gen9]", "The instrument dotnet.gc.collections has no series with these parameters; its keys take 1 parameter(s): gc.heap.generation.")]
+    [InlineData("dotnet.metric[orders-api,orders.placed]", "orders-api publishes no instrument orders.placed (its meter may not be collected: MeterNames).")]
+    [InlineData("dotnet.metric[orders-api,http.server.request.duration]", "http.server.request.duration is a histogram: ask for its statistics, http.server.request.duration.count, .sum, .p50, .p95 or .p99.")]
+    [InlineData("dotnet.metric[orders-api,http.server.request.duration.min]", "An attached application's runtime gives no minimum: http.server.request.duration gives http.server.request.duration.count, .sum, .p50, .p95 or .p99.")]
+    [InlineData("dotnet.metric[orders-api,http.server.request.duration.bucket,1]", "An attached application's runtime gives no buckets: http.server.request.duration gives http.server.request.duration.count, .sum, .p50, .p95 or .p99.")]
+    [InlineData("dotnet.metric[orders-api]", "dotnet.metric takes the instrument second: dotnet.metric[<application>,<instrument>,<tag>…].")]
+    [InlineData("dotnet.metric.discovery[orders-api,http.server.request.duration,buckets]", "An attached application's runtime gives no buckets: dotnet.metric.discovery takes series for it.")]
+    [InlineData("dotnet.metric.discovery[orders-api,orders.placed]", "orders-api publishes no instrument orders.placed (its meter may not be collected: MeterNames).")]
+    [InlineData("dotnet.metric.discovery[orders-api,,events]", "The third parameter is series or buckets.")]
+    [InlineData("dotnet.app.discovery[x]", "dotnet.app.discovery takes no parameters.")]
+    public async Task What_a_key_can_t_be_answered_with_is_not_supported_with_the_reason(string key, string error)
+    {
+        await using DotNetHarness harness = DotNetHarness.Create();
+        harness.Process(1234, "8.0.11", serviceName: "orders-api");
+        FakeSession session = await harness.AttachAsync("dotnet.app.metrics[orders-api]");
+        session.Push(Net8);
+
+        ZabbixAgentAnswer answer = await harness.AskAsync(key);
+
+        Assert.Equal(error, answer.Error);
+    }
+
+    [Fact]
+    public async Task Before_NET_8_a_histogram_gives_no_count_or_sum()
+    {
+        await using DotNetHarness harness = DotNetHarness.Create(options => options.MeterNames.Add("Orders"));
+        harness.Process(1234, "7.0.20", serviceName: "legacy");
+        FakeSession session = await harness.AttachAsync("dotnet.app.metrics[legacy]");
+        session.Push(new ZabbixDotNetIntervalClosed(), new ZabbixDotNetCounterSample("cpu-usage", false, 1, "%"),
+            new ZabbixDotNetHistogramValue("Orders", "orders.latency", "s", "", 0.1, 0.2, 0.3, null, null));
+
+        ZabbixAgentAnswer count = await harness.AskAsync("dotnet.metric[legacy,orders.latency.count]");
+        ZabbixAgentAnswer p99 = await harness.AskAsync("dotnet.metric[legacy,orders.latency.p99]");
+
+        Assert.Equal("An attached application's runtime gives no count: orders.latency gives orders.latency.p50, .p95 or .p99.", count.Error);
+        Assert.Equal("0.3", p99.Value);
+    }
+
+    [Fact]
+    public async Task A_statistic_the_options_leave_out_isn_t_given()
+    {
+        await using DotNetHarness harness = DotNetHarness.Create(options => options.Meters.HistogramStatistics = ZabbixHistogramStatistics.Percentile95);
+        harness.Process(1234, "8.0.11", serviceName: "orders-api");
+        FakeSession session = await harness.AttachAsync("dotnet.app.metrics[orders-api]");
+        session.Push(Net8);
+
+        ZabbixAgentAnswer count = await harness.AskAsync("dotnet.metric[orders-api,http.server.request.duration.count,orders/{id},,GET,200,1.1,https,]");
+        string json = (await harness.AskAsync("dotnet.app.metrics[orders-api]")).Value!;
+
+        Assert.Equal("The agent doesn't give count of http.server.request.duration: the histogram's statistics (Meters.HistogramStatistics) leave it out.", count.Error);
+        Assert.Contains("""},"p95":0.081}""", json, StringComparison.Ordinal);
+        Assert.DoesNotContain("\"count\"", json, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task The_series_discovery_gives_a_row_per_series_with_a_macro_per_tag_of_the_order()
+    {
+        await using DotNetHarness harness = DotNetHarness.Create();
+        harness.Process(1234, "8.0.11", serviceName: "orders-api");
+        FakeSession session = await harness.AttachAsync("dotnet.app.metrics[orders-api]");
+        session.Push(Net8);
+
+        ZabbixDiscovery collections = ZabbixDiscovery.Parse((await harness.AskAsync("dotnet.metric.discovery[orders-api,dotnet.gc.collections]")).Value!);
+        ZabbixDiscovery every = ZabbixDiscovery.Parse((await harness.AskAsync("dotnet.metric.discovery[orders-api]")).Value!);
+
+        Assert.Equal(["gen0", "gen1", "gen2"], collections.Select(row => row["{#GC.HEAP.GENERATION}"]));
+        Assert.Equal(("System.Runtime", "dotnet.gc.collections", "counter", "{collection}"), (collections[0]["{#METER}"], collections[0]["{#INSTRUMENT}"], collections[0]["{#KIND}"], collections[0]["{#UNIT}"]));
+        Assert.Equal(7, every.Count);
+        Assert.Equal("orders/{id}", every.Single(row => row["{#INSTRUMENT}"] == "http.server.request.duration")["{#HTTP.ROUTE}"]);
+    }
+
+    [Fact]
+    public async Task An_instrument_whose_tags_don_t_make_distinct_macros_is_left_out_of_discovery_with_one_warning()
+    {
+        await using DotNetHarness harness = DotNetHarness.Create(options => options.MeterNames.Add("Orders"));
+        harness.Process(1234, "9.0.4", serviceName: "orders-api");
+        FakeSession session = await harness.AttachAsync("dotnet.app.metrics[orders-api]");
+        session.Push(new ZabbixDotNetIntervalClosed(), new ZabbixDotNetCounterValue("Orders", "orders.placed", "", "a-b=1,a_b=2", 1, 1),
+            new ZabbixDotNetCounterValue("Orders", "orders.shipped", "", "region=eu", 1, 1));
+
+        ZabbixDiscovery rows = ZabbixDiscovery.Parse((await harness.AskAsync("dotnet.metric.discovery[orders-api]")).Value!);
+        await harness.AskAsync("dotnet.metric.discovery[orders-api]");
+
+        Assert.Equal(["orders.shipped"], rows.Select(row => row["{#INSTRUMENT}"]));
+        Assert.Single(harness.Logs.Events(logged => logged.Id.Id == 8203));
+    }
+
+    [Fact]
+    public async Task An_instrument_that_has_no_series_yet_is_discovered_as_no_value()
+    {
+        await using DotNetHarness harness = DotNetHarness.Create(options => options.MeterNames.Add("Orders"));
+        harness.Process(1234, "9.0.4", serviceName: "orders-api");
+        FakeSession session = await harness.AttachAsync("dotnet.app.metrics[orders-api]");
+        session.Push(new ZabbixDotNetIntervalClosed(), new ZabbixDotNetInstrumentBegun("Orders", "orders.placed", "Counter`1", "{order}"));
+
+        ZabbixAgentAnswer answer = await harness.AskAsync("dotnet.metric.discovery[orders-api,orders.placed]");
+
+        Assert.True(answer.IsSupported);
+        Assert.Null(answer.Value);
+    }
+
+    private static Task<ZabbixAgentAnswer> DotNetHarnessEntry(DotNetHarness harness)
+    {
+        harness.Process(4321, "8.0.11", entry: "Billing");
+        return Discovered(harness, "dotnet.app.info[Billing]");
+    }
+
+    private static async Task<ZabbixAgentAnswer> Discovered(DotNetHarness harness, string key)
+    {
+        await harness.AskAsync("dotnet.app.discovery");
+        return await harness.AskAsync(key);
+    }
+}

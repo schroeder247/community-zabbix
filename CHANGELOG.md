@@ -249,6 +249,21 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   series for discovery rules, which a push agent sends to trapper rules when the rows change and hourly. An instrument
   makes at most `MaxSeriesPerInstrument` series (100); `ConfigureMeters` and a `Meters` section set the options, and
   `zabbix.agent.meter.dropped` counts the measurements an agent drops. Events 3011 to 3019.
+- **The host's .NET applications** (`Community.Zabbix.Agent.DotNet`, [ADR 0016](docs/adr/0016-dotnet-application-monitoring.md)).
+  `AddDotNetApplications("orders-*")` on an active or passive agent's builder answers for the other .NET processes on its
+  host, from .NET 6, and its own, with no code in them: `dotnet.app.discovery` finds each by its diagnostics port and names it
+  by its `OTEL_SERVICE_NAME`, else its entry assembly; `dotnet.app.metrics[app]` gives every instrument and series as one
+  JSON document for dependent items' JSONPaths; `dotnet.app.info[app]` the process, its runtime, its GC settings and its
+  session; `dotnet.metric[app,instrument,tag…]` one value; and `dotnet.metric.discovery[app,instrument,rows]` the series'
+  rows. The agent reads the runtime's measures (its event counters before .NET 9, under the .NET 9 instruments' names),
+  ASP.NET Core's and HttpClient's meters, and the meters `MeterNames` adds, through a session that starts with the first key
+  naming an application and ends when it exits or goes unasked for an hour, shared with dotnet-counters and dotnet-monitor
+  from .NET 8 when their settings match. `ConfigureDotNetApplications` and `AddDotNetApplications(section)` set the
+  options, `ZabbixDotNetApplicationOptions`, whose `Meters` are the options an agent's own meters take, at 10 s. Read-only
+  and local: every command to a port is its own client's (the process's facts, its environment, CollectTracing2 or 3 and
+  StopTracing), a Windows pipe is opened at the identification level so its server can't act as the agent, no environment
+  variable but `OTEL_SERVICE_NAME` is decoded, and Microsoft's diagnostics client is a banned symbol. Not AOT-compatible
+  (TraceEvent). Events 8000 to 8204.
 - **Discovery data** (`ZabbixDiscovery`, in `Community.Zabbix.Abstractions`): rows of LLD macros written as Zabbix reads them,
   a macro's name checked, `null` written as an empty string, read back from the array or the `{"data":[…]}` form, and
   answered by a typed key, `ZabbixItemKey<ZabbixDiscovery>`.

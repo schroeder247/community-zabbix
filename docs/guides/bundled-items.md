@@ -236,6 +236,19 @@ Apart from Zabbix's keys, an active agent with meters answers keys of the SDK's 
 
 See [Send or answer your application's metrics](zabbix-agents.md#send-or-answer-your-applications-metrics).
 
+An active or passive agent with `AddDotNetApplications`, from `Community.Zabbix.Agent.DotNet`, answers five more, for the .NET
+applications on its host and its own process:
+
+| Key | What it answers |
+| --- | --- |
+| `dotnet.app.discovery` | A row per application: `{#DOTNET.APP}`, `{#DOTNET.PID}`, `{#DOTNET.RUNTIME}`. |
+| `dotnet.app.metrics[<app>]` | Every instrument and series of the application as JSON, for dependent items. |
+| `dotnet.app.info[<app>]` | The process, its runtime, and its session as JSON. |
+| `dotnet.metric[<app>,<instrument>,<tag>,…]` | One value, as `<instrument>[<tag>,…]` answers it for the agent's own meters. |
+| `dotnet.metric.discovery[<app>,<instrument>,<rows>]` | Discovery rows for an application's series. |
+
+See [.NET applications](dotnet-applications.md).
+
 ## Keys the bundled set does not answer
 
 These Zabbix keys are answered as "This agent does not answer the key." unless a handler, a provider, or a plugin answers them:

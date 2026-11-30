@@ -71,6 +71,7 @@ Every section is a map from a name to one row of options. A row's keys are the o
 | `Zabbix:ActiveAgents:{name}` | `AddZabbixAgents` only | `ZabbixActiveAgentOptions` |
 | `Zabbix:PassiveAgents:{name}` | `AddZabbixProxies` only | `ZabbixPassiveAgentOptions` |
 | `Zabbix:ActiveAgents:{name}:Plugins`, `Zabbix:PassiveAgents:{name}:Plugins` | `AddPlugins(section)` on the agent's builder, from `Community.Zabbix.Agent.Plugins`. No document root calls it. | `Path`, `Assemblies`, and each plugin's settings under its name ([Plugins](plugins.md)) |
+| `Zabbix:ActiveAgents:{name}:DotNetApplications`, `Zabbix:PassiveAgents:{name}:DotNetApplications` | `AddDotNetApplications(section)` on the agent's builder, from `Community.Zabbix.Agent.DotNet`. No document root calls it. | `ZabbixDotNetApplicationOptions`: `Applications`, `MaxApplications`, `IncludeDefaultMeters`, `MeterNames`, a `Meters` subsection, and `IncludeCommandLine` ([.NET applications](dotnet-applications.md#configure-it)) |
 | `Zabbix:Proxies:{name}` | `AddZabbixProxies` only | `ZabbixProxyOptions`. `Mode` picks an active (the default) or a passive proxy. |
 
 - A root binds only its own sections and leaves the rest alone, so one document can serve several processes.

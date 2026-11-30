@@ -122,7 +122,7 @@ public sealed partial class DesignConformanceTests
     private static readonly string[] CamelCaseParameterPackages =
     [
         "Community.Zabbix.Abstractions", "Community.Zabbix.Wire", "Community.Zabbix.Sdk", "Community.Zabbix.Agent", "Community.Zabbix.Agent.Plugins",
-        "Community.Zabbix.Agent.Storage.EntityFrameworkCore", "Community.Zabbix.Proxy",
+        "Community.Zabbix.Agent.Storage.EntityFrameworkCore", "Community.Zabbix.Proxy", "Community.Zabbix.Agent.DotNet",
     ];
 
     [Fact]

@@ -53,6 +53,7 @@ jobs:
           dotnet build src/Zabbix.Proxy/Zabbix.Proxy.csproj -c Release
           dotnet build src/Zabbix.Agent.Storage.EntityFrameworkCore/Zabbix.Agent.Storage.EntityFrameworkCore.csproj -c Release
           dotnet build src/Zabbix.Agent.Plugins/Zabbix.Agent.Plugins.csproj -c Release
+          dotnet build src/Zabbix.Agent.DotNet/Zabbix.Agent.DotNet.csproj -c Release
           dotnet build src/Zabbix.PowerShell.Agent/Zabbix.PowerShell.Agent.csproj -c Release
           dotnet build src/Zabbix.PowerShell.Proxy/Zabbix.PowerShell.Proxy.csproj -c Release
       - name: Install docfx

@@ -1,5 +1,6 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+using System.Reflection;
 using System.Reflection.Metadata;
 using System.Reflection.PortableExecutable;
 using System.Text.Json;
@@ -146,6 +147,67 @@ public sealed partial class DesignConformanceTests
         Assert.Equal(["Microsoft.NETCore.App"], FrameworkReferences(library));
         Assert.Equal([], [.. assemblies.Where(name => name.StartsWith("Microsoft.AspNetCore.", StringComparison.Ordinal))]);
         Assert.Equal([], apiTypes);
+    }
+
+    /// <summary>
+    /// The .NET applications package takes the agent and TraceEvent (docs/adr/0016-dotnet-application-monitoring.md,
+    /// "Consequences"), and nothing of ASP.NET Core, the API client or a database. TraceEvent's build assets, which copy
+    /// Windows-only natives into every AnyCPU output, are excluded from its reference, so the restore graph names none and
+    /// neither the package's output nor the tests' carries them. Microsoft's diagnostics client comes in through TraceEvent
+    /// alone, and the package doesn't call it (the rule below).
+    /// </summary>
+    [Fact]
+    public void The_dotnet_applications_package_takes_the_agent_and_traceevent_without_its_natives()
+    {
+        IReadOnlyList<string> closure = Closure("Zabbix.Agent.DotNet");
+        (List<string> assemblies, List<string> apiTypes) = References("Zabbix.Agent.DotNet");
+
+        Assert.Contains("Community.Zabbix.Agent", closure);
+        Assert.Contains("Microsoft.Diagnostics.Tracing.TraceEvent", closure);
+        Assert.Equal([], [.. closure.Where(name => name is "Community.Zabbix.Sdk" or "Community.Zabbix.Proxy" or "Community.Zabbix.Api"
+            || name.StartsWith("Microsoft.AspNetCore", StringComparison.Ordinal) || name.StartsWith("Microsoft.EntityFrameworkCore", StringComparison.Ordinal)
+            || name.StartsWith("Microsoft.Extensions.Http", StringComparison.Ordinal))]);
+        Assert.Equal(["Microsoft.NETCore.App"], FrameworkReferences("Zabbix.Agent.DotNet"));
+        Assert.Equal([], [.. assemblies.Where(name => name.StartsWith("Microsoft.AspNetCore.", StringComparison.Ordinal))]);
+        Assert.Equal([], apiTypes);
+        using JsonDocument assets = Assets("Zabbix.Agent.DotNet");
+        JsonProperty traceEvent = assets.RootElement.GetProperty("targets").GetProperty("net10.0").EnumerateObject()
+            .Single(entry => entry.Name.StartsWith("Microsoft.Diagnostics.Tracing.TraceEvent/", StringComparison.Ordinal));
+        List<string> buildAssets = traceEvent.Value.TryGetProperty("build", out JsonElement build) ? [.. build.EnumerateObject().Select(asset => asset.Name)] : [];
+        Assert.All(buildAssets, asset => Assert.EndsWith("/_._", asset, StringComparison.Ordinal));
+        Assert.False(File.Exists(Path.Combine(AppContext.BaseDirectory, "amd64", "msdia140.dll")));
+        Assert.False(File.Exists(Path.Combine(AppContext.BaseDirectory, "arm64", "KernelTraceControl.dll")));
+    }
+
+    /// <summary>
+    /// Every connection to a process is the package's own, a Windows pipe opened at the identification level
+    /// (<c>ZabbixDotNetIpcClient</c>): the package's assembly references nothing of Microsoft's diagnostics client, and the
+    /// package's own <c>BannedSymbols.txt</c> bans, whole, each public type of the client that talks to a process, read here
+    /// by reflection as the types with a public member that waits on one (it takes a <see cref="CancellationToken"/>), so a
+    /// type a new version adds fails here until it's decided. The pipe constructors that leave the level to Windows'
+    /// default, impersonation, are banned too.
+    /// </summary>
+    [Fact]
+    public void The_dotnet_applications_package_makes_every_connection_itself_and_bans_microsoft_s_diagnostics_client()
+    {
+        HashSet<string> banned = [.. File.ReadLines(Path.Combine(Repository.Root, "src", "Zabbix.Agent.DotNet", "BannedSymbols.txt"))
+            .Where(line => line.Length > 0 && !line.StartsWith('#'))
+            .Select(line => line.Split(';')[0])];
+        Assembly client = typeof(Microsoft.Diagnostics.NETCore.Client.DiagnosticsClient).Assembly;
+        Assembly package = typeof(Community.Zabbix.DotNet.ZabbixDotNetIpcClient).Assembly;
+
+        List<string> talking = [.. client.GetExportedTypes()
+            .Where(type => type.GetMembers(BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly)
+                .OfType<MethodBase>()
+                .Any(member => member.GetParameters().Any(parameter => parameter.ParameterType == typeof(CancellationToken))))
+            .Select(type => "T:" + type.FullName)
+            .Order(StringComparer.Ordinal)];
+
+        Assert.DoesNotContain(client.GetName().Name, package.GetReferencedAssemblies().Select(name => name.Name));
+        Assert.Contains("T:Microsoft.Diagnostics.NETCore.Client.DiagnosticsClient", talking);
+        Assert.Contains("T:Microsoft.Diagnostics.NETCore.Client.DiagnosticsClientConnector", talking);
+        Assert.Equal([], [.. talking.Where(type => !banned.Contains(type))]);
+        Assert.Contains("M:System.IO.Pipes.NamedPipeClientStream.#ctor(System.String,System.String,System.IO.Pipes.PipeDirection,System.IO.Pipes.PipeOptions)", banned);
     }
 
     [Fact]
