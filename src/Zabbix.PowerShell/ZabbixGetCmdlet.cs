@@ -19,7 +19,7 @@ namespace Community.Zabbix.PowerShell;
 public abstract class ZabbixGetCmdlet<TEntity, TParameters> : ZabbixServerCmdlet
     where TParameters : IZabbixGetParameters
 {
-    /// <summary>The objects' names; the derived class declares it with <c>[Parameter(Mandatory = true, Position = 0, ParameterSetName = ByName)]</c> and <c>[ZabbixCompleter&lt;TEntity&gt;]</c>.</summary>
+    /// <summary>The objects' names; the derived class declares it with <c>[Parameter(Mandatory = true, Position = 0, ParameterSetName = ByName)]</c>, <c>[ZabbixName]</c> (a number or an object is no name) and <c>[ZabbixCompleter&lt;TEntity&gt;]</c>.</summary>
     public abstract string[]? Name { get; set; }
 
     /// <summary>

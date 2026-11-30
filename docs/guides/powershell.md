@@ -85,10 +85,14 @@ Get-ZbxItem -Host web-01 -Search @{ key_ = 'system.cpu' } -CountOutput
 ```powershell
 New-ZbxHost -Name web-02 -Group 'Linux servers' -InterfaceType Agent -InterfaceIP '10.0.0.12' -Tag @{ env = 'prod' }
 Get-ZbxHost -Name 'web-*' | Set-ZbxHost -Description 'web tier' -PassThru
+Set-ZbxHostGroup -Name 'Databases' -NewName 'SQL servers'
+Remove-ZbxHost -Id 10084
 ```
 
 - `New-` writes the object as the server stored it. `Set-` writes nothing unless you pass `-PassThru`.
-- `Set-` and `Remove-` take objects, ids, or names from the pipeline, resolve them all, and change them in one call when the pipeline ends.
+- `Set-` and `Remove-` take their objects by `-Name` (exact names, no wildcards), by `-Id`, or from the pipeline (objects, ids, or names), one of
+  the three: a pipeline beside `-Name` or `-Id` is refused. They resolve them all, and change them in one call when the pipeline ends.
+- `Set-` renames with `-NewName`. `-Name` takes names only: an id goes to `-Id` (`Remove-ZbxHost 10084` is refused; `'10084'` quoted is a name).
 - A name that matches no object, or several, is an error and is left out. A name never picks one of many.
 - A parameter the connected server's version doesn't have fails before the call is sent.
 - `-AdditionalProperty`, on every generated `New-` and `Set-`, adds any field the command has no parameter for. It's merged last and wins over a named

@@ -80,7 +80,7 @@ internal static class MarkdownWriter
         page.Append("\n### CommonParameters\n\nThis command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVariable`, `-InformationAction`, ")
             .Append("`-InformationVariable`, `-OutBuffer`, `-OutVariable`, `-PipelineVariable`, `-ProgressAction`, `-Verbose`, `-WarningAction`, `-WarningVariable` ")
             .Append("(about_CommonParameters).\n\n## INPUTS\n\n");
-        (string Type, string Description)[] inputs = [.. MamlWriter.Inputs(documented, types)];
+        (string Type, string Description)[] inputs = [.. MamlWriter.Inputs(cmdlet, documented, types)];
         page.Append(inputs.Length == 0 ? "None.\n" : string.Concat(inputs.Select(i => "- `" + i.Type + "`: " + i.Description + "\n")));
         page.Append("\n## OUTPUTS\n\n");
         page.Append(cmdlet.OutputTypes.Count == 0 ? "None.\n" : string.Concat(cmdlet.OutputTypes.Select(o => "- `" + o + "`: " + MamlWriter.Output(o, types) + "\n")));

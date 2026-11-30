@@ -7,20 +7,34 @@ Changes a user directory.
 
 ## SYNTAX
 
+### Pipeline (Default)
+
 ```
-Set-ZbxUserDirectory [-InputObject] <ZabbixReference<ZabbixUserDirectory>[]> [[-Name] <string>] [-IdpType <ZabbixIdpType>] [-ProvisionStatus <bool>] [-Description <string>] [-LdapHost <string>] [-Port <string>] [-BaseDN <string>] [-BindDN <string>] [-BindPassword <SecureString>] [-SearchAttribute <string>] [-StartTls <bool>] [-SearchFilter <string>] [-GroupBaseDN <string>] [-UserReferenceAttribute <string>] [-GroupName <string>] [-UserUserName <string>] [-UserLastName <string>] [-GroupMember <string>] [-GroupFilter <string>] [-GroupMembership <string>] [-IdpEntityId <string>] [-SsoUrl <string>] [-SloUrl <string>] [-SPEntityId <string>] [-NameIdFormat <string>] [-UserNameAttribute <string>] [-SignMessages <bool>] [-SignAssertions <bool>] [-SignAuthnRequests <bool>] [-SignLogoutRequests <bool>] [-SignLogoutResponses <bool>] [-EncryptNameId <bool>] [-EncryptAssertions <bool>] [-ScimStatus <bool>] [-ProvisionGroup <ZabbixUserDirectoryProvisionGroupRequest[]>] [-ProvisionMedia <ZabbixUserDirectoryUpdateProvisionMediaRequest[]>] [-IdpCertificate <string>] [-SPCertificate <string>] [-SPPrivateKey <SecureString>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxUserDirectory [-IdpType <ZabbixIdpType>] [-ProvisionStatus <bool>] [-NewName <string>] [-Description <string>] [-LdapHost <string>] [-Port <string>] [-BaseDN <string>] [-BindDN <string>] [-BindPassword <SecureString>] [-SearchAttribute <string>] [-StartTls <bool>] [-SearchFilter <string>] [-GroupBaseDN <string>] [-UserReferenceAttribute <string>] [-GroupName <string>] [-UserUserName <string>] [-UserLastName <string>] [-GroupMember <string>] [-GroupFilter <string>] [-GroupMembership <string>] [-IdpEntityId <string>] [-SsoUrl <string>] [-SloUrl <string>] [-SPEntityId <string>] [-NameIdFormat <string>] [-UserNameAttribute <string>] [-SignMessages <bool>] [-SignAssertions <bool>] [-SignAuthnRequests <bool>] [-SignLogoutRequests <bool>] [-SignLogoutResponses <bool>] [-EncryptNameId <bool>] [-EncryptAssertions <bool>] [-ScimStatus <bool>] [-ProvisionGroup <ZabbixUserDirectoryProvisionGroupRequest[]>] [-ProvisionMedia <ZabbixUserDirectoryUpdateProvisionMediaRequest[]>] [-IdpCertificate <string>] [-SPCertificate <string>] [-SPPrivateKey <SecureString>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ByName
+
+```
+Set-ZbxUserDirectory [-Name] <string[]> [-IdpType <ZabbixIdpType>] [-ProvisionStatus <bool>] [-NewName <string>] [-Description <string>] [-LdapHost <string>] [-Port <string>] [-BaseDN <string>] [-BindDN <string>] [-BindPassword <SecureString>] [-SearchAttribute <string>] [-StartTls <bool>] [-SearchFilter <string>] [-GroupBaseDN <string>] [-UserReferenceAttribute <string>] [-GroupName <string>] [-UserUserName <string>] [-UserLastName <string>] [-GroupMember <string>] [-GroupFilter <string>] [-GroupMembership <string>] [-IdpEntityId <string>] [-SsoUrl <string>] [-SloUrl <string>] [-SPEntityId <string>] [-NameIdFormat <string>] [-UserNameAttribute <string>] [-SignMessages <bool>] [-SignAssertions <bool>] [-SignAuthnRequests <bool>] [-SignLogoutRequests <bool>] [-SignLogoutResponses <bool>] [-EncryptNameId <bool>] [-EncryptAssertions <bool>] [-ScimStatus <bool>] [-ProvisionGroup <ZabbixUserDirectoryProvisionGroupRequest[]>] [-ProvisionMedia <ZabbixUserDirectoryUpdateProvisionMediaRequest[]>] [-IdpCertificate <string>] [-SPCertificate <string>] [-SPPrivateKey <SecureString>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ById
+
+```
+Set-ZbxUserDirectory -Id <ulong[]> [-IdpType <ZabbixIdpType>] [-ProvisionStatus <bool>] [-NewName <string>] [-Description <string>] [-LdapHost <string>] [-Port <string>] [-BaseDN <string>] [-BindDN <string>] [-BindPassword <SecureString>] [-SearchAttribute <string>] [-StartTls <bool>] [-SearchFilter <string>] [-GroupBaseDN <string>] [-UserReferenceAttribute <string>] [-GroupName <string>] [-UserUserName <string>] [-UserLastName <string>] [-GroupMember <string>] [-GroupFilter <string>] [-GroupMembership <string>] [-IdpEntityId <string>] [-SsoUrl <string>] [-SloUrl <string>] [-SPEntityId <string>] [-NameIdFormat <string>] [-UserNameAttribute <string>] [-SignMessages <bool>] [-SignAssertions <bool>] [-SignAuthnRequests <bool>] [-SignLogoutRequests <bool>] [-SignLogoutResponses <bool>] [-EncryptNameId <bool>] [-EncryptAssertions <bool>] [-ScimStatus <bool>] [-ProvisionGroup <ZabbixUserDirectoryProvisionGroupRequest[]>] [-ProvisionMedia <ZabbixUserDirectoryUpdateProvisionMediaRequest[]>] [-IdpCertificate <string>] [-SPCertificate <string>] [-SPPrivateKey <SecureString>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-A user directory is an LDAP server or a SAML identity provider that users authenticate against and, with provisioning, are created from. The Set-ZbxUserDirectory cmdlet changes the user directories given to -InputObject (names, ids or piped objects) with userdirectory.update; a field whose parameter is not given keeps its value. Every user directory the pipeline brings is changed in one call when the pipeline ends, and -AdditionalProperty sets any other field by its API name. The command writes nothing unless -PassThru is given, which reads the changed user directories back and writes them; -WhatIf shows what would change.
+A user directory is an LDAP server or a SAML identity provider that users authenticate against and, with provisioning, are created from. The Set-ZbxUserDirectory cmdlet changes the user directories given to -Name, -Id or the pipeline with userdirectory.update; a field whose parameter is not given keeps its value, and -NewName gives a user directory a new name. Every user directory the pipeline brings is changed in one call when the pipeline ends, and -AdditionalProperty sets any other field by its API name. The command writes nothing unless -PassThru is given, which reads the changed user directories back and writes them; -WhatIf shows what would change.
 
 ## EXAMPLES
 
 ### Example 1: Change a user directory
 
 ```powershell
-Set-ZbxUserDirectory -InputObject 'Corporate LDAP' -Port '636'
+Set-ZbxUserDirectory -Name 'Corporate LDAP' -Port '636'
 ```
 
 Moves the user directory Corporate LDAP to port 636.
@@ -28,26 +42,41 @@ Moves the user directory Corporate LDAP to port 636.
 ### Example 2: Change a user directory and write the result
 
 ```powershell
-Set-ZbxUserDirectory -InputObject 'Corporate LDAP' -Port '636' -PassThru
+Set-ZbxUserDirectory -Name 'Corporate LDAP' -Port '636' -PassThru
 ```
 
 The same change with -PassThru, which reads the user directory Corporate LDAP back from the server and writes it; without it the command writes nothing.
 
 ## PARAMETERS
 
-### -InputObject
+### -Name
 
-The user directory(s) to change or delete: ids, names or objects, from the pipeline or by position. -Id is an alias.
+The user directories to change, by name: case-insensitive and exact, with no wildcards; a name two user directories share is an error, and neither is changed. A piped name selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ZabbixReference<ZabbixUserDirectory>[]` |
-| Parameter sets | (All) |
-| Aliases | Id |
+| Type | `string[]` |
+| Parameter sets | ByName |
+| Aliases | none |
 | Required | True |
 | Position | 0 |
 | Default value | None |
-| Pipeline input | True (ByValue) |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -Id
+
+The user directories to change, by id. A piped id selects the same way.
+
+| | |
+| --- | --- |
+| Type | `ulong[]` |
+| Parameter sets | ById |
+| Aliases | none |
+| Required | True |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
 | Wildcards | False |
 
 ### -IdpType
@@ -80,9 +109,9 @@ Whether users authenticated through this directory are provisioned automatically
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -Name
+### -NewName
 
-Unique user directory name; an LDAP directory requires it, and the SAML directory leaves it empty unless an update sets it.
+Renames the user directory to this name. Unique user directory name; an LDAP directory requires it, and the SAML directory leaves it empty unless an update sets it.
 
 | | |
 | --- | --- |
@@ -90,7 +119,7 @@ Unique user directory name; an LDAP directory requires it, and the SAML director
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
-| Position | 1 |
+| Position | Named |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
@@ -709,10 +738,9 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ZabbixReference<ZabbixUserDirectory>[]`: Bound to -InputObject (ByValue). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixIdpType`: Bound to -IdpType (ByPropertyName). The idp type values: IDP_TYPE_* in defines.inc.php.
 - `bool`: Bound to -ProvisionStatus (ByPropertyName), -StartTls (ByPropertyName), -SignMessages (ByPropertyName), -SignAssertions (ByPropertyName), -SignAuthnRequests (ByPropertyName), -SignLogoutRequests (ByPropertyName), -SignLogoutResponses (ByPropertyName), -EncryptNameId (ByPropertyName), -EncryptAssertions (ByPropertyName), -ScimStatus (ByPropertyName). True or false.
-- `string`: Bound to -Name (ByPropertyName), -Description (ByPropertyName), -LdapHost (ByPropertyName), -Port (ByPropertyName), -BaseDN (ByPropertyName), -BindDN (ByPropertyName), -SearchAttribute (ByPropertyName), -SearchFilter (ByPropertyName), -GroupBaseDN (ByPropertyName), -UserReferenceAttribute (ByPropertyName), -GroupName (ByPropertyName), -UserUserName (ByPropertyName), -UserLastName (ByPropertyName), -GroupMember (ByPropertyName), -GroupFilter (ByPropertyName), -GroupMembership (ByPropertyName), -IdpEntityId (ByPropertyName), -SsoUrl (ByPropertyName), -SloUrl (ByPropertyName), -SPEntityId (ByPropertyName), -NameIdFormat (ByPropertyName), -UserNameAttribute (ByPropertyName), -IdpCertificate (ByPropertyName), -SPCertificate (ByPropertyName). Text.
+- `string`: Bound to -NewName (ByPropertyName), -Description (ByPropertyName), -LdapHost (ByPropertyName), -Port (ByPropertyName), -BaseDN (ByPropertyName), -BindDN (ByPropertyName), -SearchAttribute (ByPropertyName), -SearchFilter (ByPropertyName), -GroupBaseDN (ByPropertyName), -UserReferenceAttribute (ByPropertyName), -GroupName (ByPropertyName), -UserUserName (ByPropertyName), -UserLastName (ByPropertyName), -GroupMember (ByPropertyName), -GroupFilter (ByPropertyName), -GroupMembership (ByPropertyName), -IdpEntityId (ByPropertyName), -SsoUrl (ByPropertyName), -SloUrl (ByPropertyName), -SPEntityId (ByPropertyName), -NameIdFormat (ByPropertyName), -UserNameAttribute (ByPropertyName), -IdpCertificate (ByPropertyName), -SPCertificate (ByPropertyName). Text.
 - `ZabbixUserDirectoryProvisionGroupRequest[]`: Bound to -ProvisionGroup (ByPropertyName). provision_groups of a ZabbixUserDirectoryCreateRequest.
 - `ZabbixUserDirectoryUpdateProvisionMediaRequest[]`: Bound to -ProvisionMedia (ByPropertyName). provision_media of a ZabbixUserDirectoryUpdateRequest.
 

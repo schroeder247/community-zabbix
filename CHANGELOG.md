@@ -311,7 +311,8 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   class set on the application's own redaction builder: `services.AddRedaction(r => r.SetZabbixRedactors())`, which leaves
   `EnableRedaction`, the logger's options and the fallback to the application.
 - **The `Community.Zabbix` module.** 267 cmdlets over `Community.Zabbix.Sdk` and `Community.Zabbix.Wire`: a per-runspace connection context (`Connect-ZbxServer`,
-  `Get-ZbxContext`), generated `Get-`/`New-`/`Set-`/`Remove-` cmdlets for every API object, `-Filter` taking the typed
+  `Get-ZbxContext`), generated `Get-`/`New-`/`Set-`/`Remove-` cmdlets for every API object, the `Set-` and `Remove-` told
+  which objects by `-Name`, by `-Id` or by the pipeline as a `Get-` is, `-Filter` taking the typed
   `.get` parameters, `-AdditionalProperty` on every `New-`/`Set-`, hashtables that bind to any request record, name wildcards,
   `ShouldProcess` on every change, the `Send-ZbxData`, `Get-ZbxAgentItem`, history, watch, export and import commands, format views, and
   help with examples and six `about_` topics (and `about_Community.Zabbix.Agent` in the agent module). The
@@ -458,9 +459,8 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   change deletes objects or data (every other `Remove-`, `Clear-ZbxHistory` and `Unpublish-ZbxAgentHost`). An import whose
   rules delete what the document leaves out (`deleteMissing`) still asks a second question unless `-Force` or
   `-Confirm:$false` is given.
-- The modules' help leaves out the parameters a command hides from its user (`DontShow`): the `-InputObject` a `Get-`
-  or `New-` takes piped objects through and a `Set-`'s `-PipedRecord` are no longer in its syntax, its parameter list or
-  its inputs.
+- The modules' help leaves out the parameters a command hides from its user (`DontShow`): the `-InputObject` a `Get-`,
+  `New-`, `Set-` or `Remove-` takes piped objects through is no longer in its syntax, its parameter list or its inputs.
 - `Get-ZbxHaNode` is spelled `Get-ZbxHANode`, as the SDK's `ZabbixHANode` is. PowerShell finds a command whatever its
   case, so scripts are unaffected; its reference page is now `Get-ZbxHANode.md`.
 - **Breaking:** a parameter that takes one of Zabbix's grammars as text checks it when it binds: `-Delay`, `-History`,
@@ -491,6 +491,30 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   `Register-ZbxPassiveProxyStatsProvider` and `Write-ZbxPassiveProxyHistory`. `-Name` stays the session's own name on the
   commands whose noun is the session (`Start-`, `Stop-` and `Get-Zbx*Status`). The position is unchanged, so a positional
   call still works; the session no longer binds from a piped object's `Name`.
+- **Breaking:** the generated `Set-` and `Remove-` commands are told which objects as `Get-` is, in three parameter sets:
+  `-Name` at position 0 (exact names, case-insensitive, one object per name; patterns go through `Get-… |`), `-Id`
+  (`ulong[]`, as on `Get-`), or the pipeline (objects, ids or names, and a row without the object's id by its `Name`
+  column), the default. `-InputObject` leaves their syntax and help: the pipeline still binds through it, hidden, as on
+  `Get-`, and it is the only parameter that takes a piped object by value, where a `Set-` had two. `-Id` takes ids only,
+  where it was an alias of `-InputObject` that also took names, and the positional argument is a name:
+  `Remove-ZbxHost -InputObject 'web-02'` is `Remove-ZbxHost -Name 'web-02'` (or `Remove-ZbxHost 'web-02'`),
+  `Set-ZbxHost -InputObject $ids` is `Set-ZbxHost -Id $ids`, and `Remove-ZbxHost 10084` is refused at binding, pointing at
+  `-Id` (`'10084'`, quoted, is a name). Where no name identifies the object (`Set-` and `Remove-ZbxHostInterface` and
+  `-ZbxModule`), `-Id` takes position 0, so `Set-ZbxModule 5` still works.
+- **Breaking:** a `Set-` renames with `-NewName`, named only, as `Rename-Item` does: the object's own name field was
+  `-Name` at position 1 on 38 commands, `-UserName` on `Set-ZbxUser` and `-Macro` on `Set-ZbxUserMacro`, with the alias
+  `-Host` on `Set-ZbxHost`, `Set-ZbxHostPrototype` and `Set-ZbxTemplate`. So
+  `Set-ZbxHostGroup 'Web servers' 'Web servers (production)'` is
+  `Set-ZbxHostGroup 'Web servers' -NewName 'Web servers (production)'`, and an `Import-Csv` row renames through a
+  `NewName` column.
+- **Breaking:** one way of saying which objects, not two: a pipeline beside `-Name` or `-Id` is one terminating
+  `ZabbixTargetConflict` before anything is read or changed, so `Get-ZbxHostGroup … | Set-ZbxHostGroup -Name 'x'`, which
+  renamed every piped group, now says to use `-NewName`. A `Set-` or `Remove-` given no objects at all is a terminating
+  `ZabbixTargetMissing` instead of a prompt for `-InputObject`, and a piped object that names no object of the command's
+  kind (an item piped to `Remove-ZbxHost`, a hashtable, `0`, `$null`) is the binder's own `InputObjectNotBound`, one
+  error for each, instead of an error binding `-InputObject`.
+- **Breaking:** `-Name` on every generated `Get-` and on `Get-ZbxHost` refuses a number or an object at binding too, so
+  `Get-ZbxHost 10084` points at `-Id` instead of searching for a host named `10084`.
 
 ### Known limitations
 

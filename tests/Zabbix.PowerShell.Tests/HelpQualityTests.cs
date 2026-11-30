@@ -119,6 +119,80 @@ public sealed partial class HelpQualityTests
     [GeneratedRegex(@"\b(\d+) help scripts\b")]
     private static partial Regex ScriptCount();
 
+    [Fact]
+    public void No_example_doc_about_topic_or_overlay_help_gives_a_target_commands_hidden_InputObject_a_name_or_an_id()
+    {
+        // A command that acts on the objects it is given (ZabbixTargetCmdlet: every generated Set- and Remove-) takes them
+        // by -Name, by -Id or from the pipeline; its -InputObject is the pipeline's, hidden, and on a Set- beside -Name it
+        // is refused. Text or a number written to it is a call site that moved to -Name or -Id: the help scripts, the
+        // documents (the ADRs record what was decided, the CHANGELOG what it replaced, and stay as written), the about
+        // topics and the overlay's help words, which the generated examples are made of, are read for it. Variables are
+        // HelpTests' (the examples' static binding), as the gate cannot tell a piped object from a name.
+        var targets = new HashSet<string>(ModuleUnderTest.AllCmdlets
+            .Where(type => { for (Type? t = type.BaseType; t is not null; t = t.BaseType) if (t.IsGenericType && t.GetGenericTypeDefinition() == typeof(ZabbixTargetCmdlet<>)) return true; return false; })
+            .Select(type => type.GetCustomAttribute<CmdletAttribute>()!)
+            .Select(cmdlet => cmdlet.VerbName + "-" + cmdlet.NounName), StringComparer.OrdinalIgnoreCase);
+        string root = ModuleUnderTest.RepositoryRoot;
+        var snippets = new List<(string Where, string Script)>();
+        foreach (ModuleUnderTest module in ModuleUnderTest.All)
+        {
+            snippets.AddRange(Directory.GetFiles(Path.Combine(module.ProjectDirectory, "Examples"), "*.ps1").Select(file => (Path.GetRelativePath(root, file), File.ReadAllText(file))));
+            string about = Path.Combine(module.ProjectDirectory, "en-US");
+            if (Directory.Exists(about))
+                snippets.AddRange(Directory.GetFiles(about, "about_*.help.txt").SelectMany(file => File.ReadLines(file).Select((line, index) => ($"{Path.GetRelativePath(root, file)}:{index + 1}", line))));
+        }
+        string[] documents = [.. Directory.GetFiles(Path.Combine(root, "docs"), "*.md", SearchOption.AllDirectories)
+            .Where(file => !Path.GetRelativePath(root, file).Replace('\\', '/').StartsWith("docs/adr/", StringComparison.Ordinal))
+            .Concat(Directory.GetFiles(Path.Combine(root, "src"), "*.md", SearchOption.AllDirectories).Where(file => !file.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}", StringComparison.Ordinal) && !file.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal)))
+            .Append(Path.Combine(root, "README.md"))];
+        foreach (string file in documents)
+        {
+            string text = File.ReadAllText(file);
+            string where = Path.GetRelativePath(root, file);
+            snippets.AddRange(FencedCode().Matches(text).Select(block => (where, block.Groups[1].Value)));
+            snippets.AddRange(InlineCode().Matches(FencedCode().Replace(text, string.Empty)).Select(code => (where, code.Groups[1].Value)));
+        }
+        using (var overlay = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(root, "schema", "overlay.json"))))
+        {
+            foreach (System.Text.Json.JsonProperty entry in overlay.RootElement.GetProperty("objects").EnumerateObject())
+            {
+                if (!entry.Value.TryGetProperty("help", out System.Text.Json.JsonElement help)) continue;
+                snippets.AddRange(help.EnumerateObject().Where(word => word.Value.ValueKind == System.Text.Json.JsonValueKind.String)
+                    .Select(word => ($"schema/overlay.json objects.{entry.Name}.help.{word.Name}", word.Value.GetString()!)));
+            }
+        }
+
+        var problems = new List<string>();
+        foreach ((string where, string script) in snippets)
+        {
+            System.Management.Automation.Language.ScriptBlockAst ast = System.Management.Automation.Language.Parser.ParseInput(script, out _, out _);
+            foreach (System.Management.Automation.Language.CommandAst command in ast.FindAll(node => node is System.Management.Automation.Language.CommandAst, searchNestedScriptBlocks: true).Cast<System.Management.Automation.Language.CommandAst>())
+            {
+                if (command.GetCommandName() is not { } name || !targets.Contains(name)) continue;
+                for (int i = 1; i < command.CommandElements.Count; i++)
+                {
+                    if (command.CommandElements[i] is not System.Management.Automation.Language.CommandParameterAst { ParameterName: { } parameter } given
+                        || !"InputObject".StartsWith(parameter, StringComparison.OrdinalIgnoreCase) || parameter.Length < 2) continue;
+                    System.Management.Automation.Language.CommandElementAst? argument = given.Argument ?? (i + 1 < command.CommandElements.Count ? command.CommandElements[i + 1] : null);
+                    IEnumerable<System.Management.Automation.Language.CommandElementAst> values = argument is System.Management.Automation.Language.ArrayLiteralAst list ? list.Elements : argument is null ? [] : [argument];
+                    if (values.Any(value => value is System.Management.Automation.Language.ConstantExpressionAst or System.Management.Automation.Language.ExpandableStringExpressionAst))
+                        problems.Add($"{where}: {command.Extent.Text}");
+                }
+            }
+        }
+
+        Assert.True(targets.Count >= 84, $"{targets.Count} target commands");
+        Assert.True(snippets.Count > 1000, $"{snippets.Count} snippets read");
+        Assert.Empty(problems);
+    }
+
+    // A fenced Markdown code block's text, and an inline code span's (one backtick, one line).
+    [GeneratedRegex(@"^ *```[^\n]*\n(.*?)^ *```", RegexOptions.Multiline | RegexOptions.Singleline)]
+    private static partial Regex FencedCode();
+
+    [GeneratedRegex(@"`([^`\n]+)`")]
+    private static partial Regex InlineCode();
+
     private static bool IsSentence(string remark)
     {
         string text = remark.Trim();

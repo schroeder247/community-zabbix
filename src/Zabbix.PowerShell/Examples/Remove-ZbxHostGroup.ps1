@@ -4,9 +4,10 @@
 $null = New-ZbxHostGroup -Name 'Databases'
 
 #region Delete a host group by name
-# -InputObject takes a name, an id or a group object. ConfirmImpact is High, so PowerShell asks first unless
-# -Confirm:$false is given. A group that is the only group of some host cannot be deleted (the API refuses).
-Remove-ZbxHostGroup -InputObject 'Databases' -Confirm:$false
+# -Name takes group names, -Id their ids, and the pipeline group objects. ConfirmImpact is High, so PowerShell asks
+# first unless -Confirm:$false is given. A group that is the only group of some host cannot be deleted (the API
+# refuses).
+Remove-ZbxHostGroup -Name 'Databases' -Confirm:$false
 #endregion
 
 $null = New-ZbxHostGroup -Name 'Databases'

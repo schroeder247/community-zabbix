@@ -262,14 +262,21 @@ internal sealed record Run(
     IReadOnlyList<ProgressRecord> Progress);
 
 /// <summary>A <c>Remove-</c> cmdlet exactly as the generator emits it, for the host entity.</summary>
-[Cmdlet(VerbsCommon.Remove, "ZbxTestHost", SupportsShouldProcess = true, ConfirmImpact = ConfirmImpact.High)]
+[Cmdlet(VerbsCommon.Remove, "ZbxTestHost", DefaultParameterSetName = ZabbixParameterSets.Pipeline, SupportsShouldProcess = true, ConfirmImpact = ConfirmImpact.High)]
 public sealed class RemoveZbxTestHostCommand : ZabbixRemoveCmdlet<ZabbixHost>
 {
-    /// <summary>The hosts.</summary>
-    [Parameter(Mandatory = true, Position = 0, ValueFromPipeline = true)]
-    [ZabbixReference<ZabbixHost>]
+    /// <summary>The hosts, by name.</summary>
+    [Parameter(Mandatory = true, Position = 0, ParameterSetName = ZabbixParameterSets.ByName)]
+    [ZabbixName]
+    [ValidateNotNullOrWhiteSpace]
     [ZabbixCompleter<ZabbixHost>]
-    public override ZabbixReference<ZabbixHost>[]? InputObject { get; set; }
+    public override string[]? Name { get; set; }
+
+    /// <summary>The hosts, by id.</summary>
+    [Parameter(Mandatory = true, ParameterSetName = ZabbixParameterSets.ById)]
+    [ZabbixId]
+    [ValidateRange(ValidateRangeKind.Positive)]
+    public override ulong[]? Id { get; set; }
 
     /// <inheritdoc/>
     protected override Task DeleteAsync(ZabbixClient client, IReadOnlyList<ulong> ids, CancellationToken cancellationToken)

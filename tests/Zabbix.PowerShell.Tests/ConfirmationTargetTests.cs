@@ -16,7 +16,7 @@ public sealed class ConfirmationTargetTests
 
     [Theory]
     [InlineData("Remove-ZbxHost x", "Remove host", "host 'x' (1)")]
-    [InlineData("Remove-ZbxHost 1", "Remove host", "host 1")]
+    [InlineData("Remove-ZbxHost -Id 1", "Remove host", "host 1")]
     [InlineData("Set-ZbxHost x -Description d", "Set host", "host 'x' (1)")]
     [InlineData("Disable-ZbxHost x", "Disable host", "host 'x' (1)")]
     [InlineData("Unblock-ZbxUser x", "Unblock user", "user 'x' (1)")]

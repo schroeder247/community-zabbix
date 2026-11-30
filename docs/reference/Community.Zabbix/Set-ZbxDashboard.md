@@ -7,20 +7,34 @@ Changes a dashboard.
 
 ## SYNTAX
 
+### Pipeline (Default)
+
 ```
-Set-ZbxDashboard [-InputObject] <ZabbixReference<ZabbixDashboard>[]> [[-Name] <string>] [-UserId <ulong>] [-Private <bool>] [-User <ZabbixDashboardUserRequest[]>] [-UserGroup <ZabbixDashboardUserGroupRequest[]>] [-DisplayPeriod <int>] [-AutoStart <bool>] [-Page <ZabbixDashboardUpdatePageRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxDashboard [-NewName <string>] [-UserId <ulong>] [-Private <bool>] [-User <ZabbixDashboardUserRequest[]>] [-UserGroup <ZabbixDashboardUserGroupRequest[]>] [-DisplayPeriod <int>] [-AutoStart <bool>] [-Page <ZabbixDashboardUpdatePageRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ByName
+
+```
+Set-ZbxDashboard [-Name] <string[]> [-NewName <string>] [-UserId <ulong>] [-Private <bool>] [-User <ZabbixDashboardUserRequest[]>] [-UserGroup <ZabbixDashboardUserGroupRequest[]>] [-DisplayPeriod <int>] [-AutoStart <bool>] [-Page <ZabbixDashboardUpdatePageRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ById
+
+```
+Set-ZbxDashboard -Id <ulong[]> [-NewName <string>] [-UserId <ulong>] [-Private <bool>] [-User <ZabbixDashboardUserRequest[]>] [-UserGroup <ZabbixDashboardUserGroupRequest[]>] [-DisplayPeriod <int>] [-AutoStart <bool>] [-Page <ZabbixDashboardUpdatePageRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-A dashboard is a page of widgets in the Zabbix frontend, such as graphs, problem lists and maps, shared with users and user groups. The Set-ZbxDashboard cmdlet changes the dashboards given to -InputObject (names, ids or piped objects) with dashboard.update; a field whose parameter is not given keeps its value. Every dashboard the pipeline brings is changed in one call when the pipeline ends, and -AdditionalProperty sets any other field by its API name. The command writes nothing unless -PassThru is given, which reads the changed dashboards back and writes them; -WhatIf shows what would change.
+A dashboard is a page of widgets in the Zabbix frontend, such as graphs, problem lists and maps, shared with users and user groups. The Set-ZbxDashboard cmdlet changes the dashboards given to -Name, -Id or the pipeline with dashboard.update; a field whose parameter is not given keeps its value, and -NewName gives a dashboard a new name. Every dashboard the pipeline brings is changed in one call when the pipeline ends, and -AdditionalProperty sets any other field by its API name. The command writes nothing unless -PassThru is given, which reads the changed dashboards back and writes them; -WhatIf shows what would change.
 
 ## EXAMPLES
 
 ### Example 1: Change a dashboard
 
 ```powershell
-Set-ZbxDashboard -InputObject 'Ops overview' -DisplayPeriod 60
+Set-ZbxDashboard -Name 'Ops overview' -DisplayPeriod 60
 ```
 
 Makes the dashboard Ops overview show each of its pages for 60 seconds in slide show mode.
@@ -28,31 +42,46 @@ Makes the dashboard Ops overview show each of its pages for 60 seconds in slide 
 ### Example 2: Change a dashboard and write the result
 
 ```powershell
-Set-ZbxDashboard -InputObject 'Ops overview' -DisplayPeriod 60 -PassThru
+Set-ZbxDashboard -Name 'Ops overview' -DisplayPeriod 60 -PassThru
 ```
 
 The same change with -PassThru, which reads the dashboard Ops overview back from the server and writes it; without it the command writes nothing.
 
 ## PARAMETERS
 
-### -InputObject
+### -Name
 
-The dashboard(s) to change or delete: ids, names or objects, from the pipeline or by position. -Id is an alias.
+The dashboards to change, by name: case-insensitive and exact, with no wildcards; a name two dashboards share is an error, and neither is changed. A piped name selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ZabbixReference<ZabbixDashboard>[]` |
-| Parameter sets | (All) |
-| Aliases | Id |
+| Type | `string[]` |
+| Parameter sets | ByName |
+| Aliases | none |
 | Required | True |
 | Position | 0 |
 | Default value | None |
-| Pipeline input | True (ByValue) |
+| Pipeline input | False |
 | Wildcards | False |
 
-### -Name
+### -Id
 
-Name of the dashboard.
+The dashboards to change, by id. A piped id selects the same way.
+
+| | |
+| --- | --- |
+| Type | `ulong[]` |
+| Parameter sets | ById |
+| Aliases | none |
+| Required | True |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -NewName
+
+Renames the dashboard to this name. Name of the dashboard.
 
 | | |
 | --- | --- |
@@ -60,7 +89,7 @@ Name of the dashboard.
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
-| Position | 1 |
+| Position | Named |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
@@ -244,8 +273,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ZabbixReference<ZabbixDashboard>[]`: Bound to -InputObject (ByValue). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
-- `string`: Bound to -Name (ByPropertyName). Text.
+- `string`: Bound to -NewName (ByPropertyName). Text.
 - `ulong`: Bound to -UserId (ByPropertyName).
 - `bool`: Bound to -Private (ByPropertyName), -AutoStart (ByPropertyName). True or false.
 - `ZabbixDashboardUserRequest[]`: Bound to -User (ByPropertyName). users of a ZabbixDashboardCreateRequest.

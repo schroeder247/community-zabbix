@@ -4,10 +4,10 @@ $hostId = (Get-ZbxHost -Name 'web-01').HostId
 $null = New-ZbxItem -HostId $hostId -Name 'Queue length' -Key 'app.queue' -Type Trapper -ValueType Unsigned
 
 #region Delete an item
-# -InputObject takes an id, an item object or a name (a name must be unique on the server, so pass the object when
-# several hosts have an item of that name). ConfirmImpact is High: -Confirm:$false skips the prompt.
+# Pipe the item in (or give its id to -Id): -Name takes a name, which must be unique on the server, and several hosts
+# can have an item of that name. ConfirmImpact is High: -Confirm:$false skips the prompt.
 $item = Get-ZbxItem -Host 'web-01' -Name 'Queue length'
-Remove-ZbxItem -InputObject $item -Confirm:$false
+$item | Remove-ZbxItem -Confirm:$false
 #endregion
 
 $null = New-ZbxItem -HostId $hostId -Name 'Queue length' -Key 'app.queue' -Type Trapper -ValueType Unsigned

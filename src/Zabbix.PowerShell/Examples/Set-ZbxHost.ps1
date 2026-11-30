@@ -3,8 +3,8 @@
 $null = New-ZbxHost -Host 'web-02' -Group 'Web servers' -InterfaceType Agent -InterfaceIP '10.0.0.12'
 
 #region Disable a host
-# -InputObject (position 0) takes a host name, id or object. Set-ZbxHost writes nothing by itself; -PassThru reads the
-# changed host back and writes it.
+# -Name (position 0) takes a host name, -Id an id, the pipeline a host object. Set-ZbxHost writes nothing by itself;
+# -PassThru reads the changed host back and writes it.
 Set-ZbxHost 'web-02' -Status Disabled -PassThru | Select-Object HostName, Status
 #endregion
 

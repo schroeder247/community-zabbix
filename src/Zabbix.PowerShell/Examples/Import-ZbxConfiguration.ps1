@@ -17,7 +17,7 @@ $null = Set-ZbxHost 'web-01' -Description 'Front end'
 # -Rules says what each object family may do (the typed rules of configuration.import; a hashtable casts to it).
 # With no DeleteMissing rule, the import asks nothing at the default $ConfirmPreference.
 $backup = Export-ZbxConfiguration -Template 'Web App' -Format Yaml
-Remove-ZbxTemplate -InputObject 'Web App' -Confirm:$false
+Remove-ZbxTemplate -Name 'Web App' -Confirm:$false
 $backup | Import-ZbxConfiguration -Format Yaml -Rules @{
     Templates = @{ CreateMissing = $true }
     Items     = @{ CreateMissing = $true }

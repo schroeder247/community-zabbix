@@ -94,8 +94,8 @@ public sealed class HelpTests(HelpFixture fixture) : IClassFixture<HelpFixture>
     [MemberData(nameof(ModuleUnderTest.Names), MemberType = typeof(ModuleUnderTest))]
     public void Every_exported_cmdlet_shows_a_synopsis_description_documented_parameters_and_an_example_through_Get_Help(string module)
     {
-        // A parameter one [Parameter] of which says DontShow (the -InputObject a Get- or New- takes piped objects through, a
-        // Set-'s -PipedRecord) is hidden from the user in every set, as Learn says: its help shows it nowhere, and every other
+        // A parameter one [Parameter] of which says DontShow (the -InputObject a Get-, New-, Set- or Remove- takes piped
+        // objects through) is hidden from the user in every set, as Learn says: its help shows it nowhere, and every other
         // parameter is documented.
         Run run = fixture.Shell.Invoke("""
             Get-Command -Module $module -CommandType Cmdlet | ForEach-Object {
@@ -268,6 +268,46 @@ public sealed class HelpTests(HelpFixture fixture) : IClassFixture<HelpFixture>
         // An example a reader pastes must run, not stop to prompt: every Zabbix command in it binds a parameter set whose
         // mandatory parameters are all given, or come from the pipeline when the command is piped into.
         Assert.Empty(UnboundMandatoryParameters(fixture.ExamplesOf(module)));
+    }
+
+    [Theory]
+    [MemberData(nameof(ModuleUnderTest.Names), MemberType = typeof(ModuleUnderTest))]
+    public void No_help_example_binds_a_hidden_parameter_by_name(string module)
+    {
+        // A hidden parameter (DontShow) is the pipeline's: the -InputObject a Get-, New-, Set- or Remove- routes piped
+        // objects, ids and names through. No help shows it, so an example that writes it out
+        // (Remove-ZbxHost -InputObject 'web-02') teaches a parameter the reader cannot look up, where -Name, -Id or a
+        // pipeline says the same; on a Set- beside -Name it is refused.
+        var problems = new List<string>();
+        foreach (HelpBinding binding in fixture.ExamplesOf(module))
+        {
+            if (binding is not { Command: { } command, Info: { } info, Result: { } result }) continue;
+            problems.AddRange(result.BoundParameters.Keys
+                .Where(parameter => info.Parameters.TryGetValue(parameter, out ParameterMetadata? metadata) && metadata.Attributes.OfType<ParameterAttribute>().Any(use => use.DontShow))
+                .Select(parameter => $"{command.Extent.Text}: -{parameter} is hidden"));
+        }
+
+        Assert.Empty(problems);
+    }
+
+    [Theory]
+    [MemberData(nameof(ModuleUnderTest.Names), MemberType = typeof(ModuleUnderTest))]
+    public void No_help_example_gives_a_number_to_a_Name_that_takes_names_only(string module)
+    {
+        // Remove-ZbxHost 10084 is an id written where a name goes: the command refuses it at binding (ZabbixNameAttribute),
+        // which the static binder does not run, so the examples are read for it here; the id goes to -Id.
+        var problems = new List<string>();
+        foreach (HelpBinding binding in fixture.ExamplesOf(module))
+        {
+            if (binding is not { Command: { } command, Info: { } info, Result: { } result }) continue;
+            if (!result.BoundParameters.TryGetValue("Name", out System.Management.Automation.Language.ParameterBindingResult? name)
+                || !info.Parameters["Name"].Attributes.OfType<ZabbixNameAttribute>().Any()) continue;
+            IEnumerable<System.Management.Automation.Language.CommandElementAst> values = name.Value is System.Management.Automation.Language.ArrayLiteralAst list ? list.Elements : [name.Value];
+            if (values.Any(value => value is System.Management.Automation.Language.ConstantExpressionAst and not System.Management.Automation.Language.StringConstantExpressionAst))
+                problems.Add($"{command.Extent.Text}: -Name is given a number");
+        }
+
+        Assert.Empty(problems);
     }
 
     private static List<string> UnboundMandatoryParameters(IReadOnlyList<HelpBinding> bindings)

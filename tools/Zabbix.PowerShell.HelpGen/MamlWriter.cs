@@ -75,7 +75,7 @@ internal static class MamlWriter
                         .Select(p => BuildParameter(p.Parameter, p.Use, full: false)),
                     risk.Select(p => BuildParameter(p, p.Uses[0], full: false))))),
             new XElement(s_command + "parameters", documented.Concat(risk).Select(p => BuildParameter(p, Summary(p), full: true))),
-            new XElement(s_command + "inputTypes", InputTypes(documented, types)),
+            new XElement(s_command + "inputTypes", InputTypes(cmdlet, documented, types)),
             new XElement(s_command + "returnValues", ReturnValues(cmdlet, types)),
             new XElement(s_command + "examples", BuildExamples(cmdlet)),
             new XElement(
@@ -142,9 +142,9 @@ internal static class MamlWriter
         _ => "False",
     };
 
-    private static IEnumerable<XElement> InputTypes(IReadOnlyList<ParameterDoc> documented, IReadOnlyDictionary<string, string> types)
+    private static IEnumerable<XElement> InputTypes(CmdletDoc cmdlet, IReadOnlyList<ParameterDoc> documented, IReadOnlyDictionary<string, string> types)
     {
-        (string Type, string Description)[] inputs = [.. Inputs(documented, types)];
+        (string Type, string Description)[] inputs = [.. Inputs(cmdlet, documented, types)];
         return inputs.Length == 0
             ? [TypeEntry("inputType", "None", "This command takes no pipeline input.")]
             : inputs.Select(input => TypeEntry("inputType", input.Type, input.Description));
@@ -154,14 +154,23 @@ internal static class MamlWriter
     /// Each type the command takes from the pipeline, described by the parameters that bind it and how, and
     /// by what the type is.
     /// </summary>
-    internal static IEnumerable<(string Type, string Description)> Inputs(IReadOnlyList<ParameterDoc> documented, IReadOnlyDictionary<string, string> types)
-        => documented.Where(p => p.Uses.Any(u => u.ValueFromPipeline || u.ValueFromPipelineByPropertyName))
+    /// <remarks>
+    /// A command whose only pipeline input is a hidden parameter (a <c>Remove-</c>'s <c>-InputObject</c>, which takes the
+    /// objects it deletes) still takes the pipeline: its entry says what it takes in the parameter's own words, and
+    /// names no hidden parameter, rather than "None".
+    /// </remarks>
+    internal static IEnumerable<(string Type, string Description)> Inputs(CmdletDoc cmdlet, IReadOnlyList<ParameterDoc> documented, IReadOnlyDictionary<string, string> types)
+    {
+        (string Type, string Description)[] shown = [.. documented.Where(p => p.Uses.Any(u => u.ValueFromPipeline || u.ValueFromPipelineByPropertyName))
             .GroupBy(p => p.DisplayType, StringComparer.Ordinal)
             .Select(group => (group.Key, string.Join(" ", new[]
             {
                 "Bound to " + string.Join(", ", group.Select(p => "-" + p.Name + " (" + PipelineInput(p.Uses.First(u => u.ValueFromPipeline || u.ValueFromPipelineByPropertyName))[6..^1] + ")")) + ".",
                 TypeSummaries.Of(types, group.Key),
-            }.OfType<string>())));
+            }.OfType<string>())))];
+        return shown.Length > 0 ? shown
+            : [.. cmdlet.Parameters.Where(p => p.Hidden && p.Uses.Any(u => u.ValueFromPipeline) && p.Description.Length > 0).Select(p => (p.DisplayType, p.Description))];
+    }
 
     private static IEnumerable<XElement> ReturnValues(CmdletDoc cmdlet, IReadOnlyDictionary<string, string> types)
         => cmdlet.OutputTypes.Count == 0

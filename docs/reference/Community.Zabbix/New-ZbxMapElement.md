@@ -30,7 +30,7 @@ The builder writes a hashtable in the wire shape of one map element (selements);
 ```powershell
 $elements = (Get-ZbxMap -Name 'Office map' -SelectElements).Elements |
     ForEach-Object { New-ZbxMapElement -MapElementId $_.MapElementId -ElementType $_.ElementType -ZIndex 10 }
-$null = Set-ZbxMap -InputObject 'Office map' -Element $elements
+$null = Set-ZbxMap -Name 'Office map' -Element $elements
 (Get-ZbxMap -Name 'Office map' -SelectElements).Elements | Format-Table MapElementId, Label, X, Y, ZIndex
 ```
 

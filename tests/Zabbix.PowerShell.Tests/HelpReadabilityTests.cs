@@ -97,14 +97,14 @@ public sealed partial class HelpReadabilityTests
         XDocument document = XDocument.Load(HelpFile);
         string[] qualified = [.. document.Descendants(Command + "parameterValue").Select(v => v.Value)
             .Where(v => v.Contains("global::", StringComparison.Ordinal) || v.Contains("System.", StringComparison.Ordinal)).Distinct()];
-        XElement inputObject = document.Descendants(Command + "command")
-            .Single(c => c.Element(Command + "details")!.Element(Command + "name")!.Value == "Set-ZbxHostGroup")
+        XElement template = document.Descendants(Command + "command")
+            .Single(c => c.Element(Command + "details")!.Element(Command + "name")!.Value == "Get-ZbxItem")
             .Element(Command + "parameters")!.Elements(Command + "parameter")
-            .Single(p => p.Element(Maml + "name")!.Value == "InputObject");
+            .Single(p => p.Element(Maml + "name")!.Value == "Template");
 
         Assert.Empty(qualified);
-        Assert.Equal("Id", inputObject.Attribute("aliases")!.Value);                      // [global::...Alias("Id")]
-        Assert.Equal("ZabbixReference<ZabbixHostGroup>[]", inputObject.Element(Command + "parameterValue")!.Value);
+        Assert.Equal("TemplateId", template.Attribute("aliases")!.Value);                // [global::...Alias("TemplateId")]
+        Assert.Equal("ZabbixReference<ZabbixTemplate>[]", template.Element(Command + "parameterValue")!.Value);
     }
 
     [Theory]

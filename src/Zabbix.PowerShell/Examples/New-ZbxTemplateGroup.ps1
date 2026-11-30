@@ -6,13 +6,13 @@
 New-ZbxTemplateGroup -Name 'Templates/Applications' | Select-Object GroupId, Name
 #endregion
 
-Remove-ZbxTemplateGroup -InputObject 'Templates/Applications' -Confirm:$false
+Remove-ZbxTemplateGroup -Name 'Templates/Applications' -Confirm:$false
 
 #region Create a group and put a template in it
 # The written group object can be passed on: -Group takes names, ids or objects. Set-ZbxTemplate -Group replaces
 # the template's groups.
 $group = New-ZbxTemplateGroup -Name 'Templates/Applications'
-Set-ZbxTemplate -InputObject 'Web App' -Group 'Templates/Web', $group | Out-Null
+Set-ZbxTemplate -Name 'Web App' -Group 'Templates/Web', $group | Out-Null
 Get-ZbxTemplate -Group $group | Select-Object TemplateId, HostName
 #endregion
 

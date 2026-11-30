@@ -7,20 +7,34 @@ Changes a host prototype.
 
 ## SYNTAX
 
+### Pipeline (Default)
+
 ```
-Set-ZbxHostPrototype [-InputObject] <ZabbixReference<ZabbixHostPrototype>[]> [[-Name] <string>] [-GroupPrototype <ZabbixHostPrototypeUpdateGroupPrototypeRequest[]>] [-Uuid <string>] [-DisplayName <string>] [-CustomInterfaces <ZabbixHostPrototypeInterfaceMode>] [-Status <ZabbixHostStatus>] [-Discover <ZabbixDiscoverMode>] [-Interface <ZabbixHostPrototypeInterfaceRequest[]>] [-GroupLink <ZabbixReference<ZabbixHostGroup>[]>] [-Template <ZabbixReference<ZabbixTemplate>[]>] [-Tag <ZabbixTagRequest[]>] [-Macro <ZabbixHostPrototypeUpdateMacroRequest[]>] [-InventoryMode <ZabbixHostInventoryMode>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxHostPrototype [-GroupPrototype <ZabbixHostPrototypeUpdateGroupPrototypeRequest[]>] [-Uuid <string>] [-NewName <string>] [-DisplayName <string>] [-CustomInterfaces <ZabbixHostPrototypeInterfaceMode>] [-Status <ZabbixHostStatus>] [-Discover <ZabbixDiscoverMode>] [-Interface <ZabbixHostPrototypeInterfaceRequest[]>] [-GroupLink <ZabbixReference<ZabbixHostGroup>[]>] [-Template <ZabbixReference<ZabbixTemplate>[]>] [-Tag <ZabbixTagRequest[]>] [-Macro <ZabbixHostPrototypeUpdateMacroRequest[]>] [-InventoryMode <ZabbixHostInventoryMode>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ByName
+
+```
+Set-ZbxHostPrototype [-Name] <string[]> [-GroupPrototype <ZabbixHostPrototypeUpdateGroupPrototypeRequest[]>] [-Uuid <string>] [-NewName <string>] [-DisplayName <string>] [-CustomInterfaces <ZabbixHostPrototypeInterfaceMode>] [-Status <ZabbixHostStatus>] [-Discover <ZabbixDiscoverMode>] [-Interface <ZabbixHostPrototypeInterfaceRequest[]>] [-GroupLink <ZabbixReference<ZabbixHostGroup>[]>] [-Template <ZabbixReference<ZabbixTemplate>[]>] [-Tag <ZabbixTagRequest[]>] [-Macro <ZabbixHostPrototypeUpdateMacroRequest[]>] [-InventoryMode <ZabbixHostInventoryMode>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ById
+
+```
+Set-ZbxHostPrototype -Id <ulong[]> [-GroupPrototype <ZabbixHostPrototypeUpdateGroupPrototypeRequest[]>] [-Uuid <string>] [-NewName <string>] [-DisplayName <string>] [-CustomInterfaces <ZabbixHostPrototypeInterfaceMode>] [-Status <ZabbixHostStatus>] [-Discover <ZabbixDiscoverMode>] [-Interface <ZabbixHostPrototypeInterfaceRequest[]>] [-GroupLink <ZabbixReference<ZabbixHostGroup>[]>] [-Template <ZabbixReference<ZabbixTemplate>[]>] [-Tag <ZabbixTagRequest[]>] [-Macro <ZabbixHostPrototypeUpdateMacroRequest[]>] [-InventoryMode <ZabbixHostInventoryMode>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-A host prototype is the pattern a discovery rule turns into one host per entity it finds, such as a virtual machine of a hypervisor. The Set-ZbxHostPrototype cmdlet changes the host prototypes given to -InputObject (names, ids or piped objects) with hostprototype.update; a field whose parameter is not given keeps its value. Every host prototype the pipeline brings is changed in one call when the pipeline ends, and -AdditionalProperty sets any other field by its API name. The command writes nothing unless -PassThru is given, which reads the changed host prototypes back and writes them; -WhatIf shows what would change.
+A host prototype is the pattern a discovery rule turns into one host per entity it finds, such as a virtual machine of a hypervisor. The Set-ZbxHostPrototype cmdlet changes the host prototypes given to -Name, -Id or the pipeline with hostprototype.update; a field whose parameter is not given keeps its value, and -NewName gives a host prototype a new name. Every host prototype the pipeline brings is changed in one call when the pipeline ends, and -AdditionalProperty sets any other field by its API name. The command writes nothing unless -PassThru is given, which reads the changed host prototypes back and writes them; -WhatIf shows what would change.
 
 ## EXAMPLES
 
 ### Example 1: Change a host prototype
 
 ```powershell
-Set-ZbxHostPrototype -InputObject '{#VM.NAME}' -Status Disabled
+Set-ZbxHostPrototype -Name '{#VM.NAME}' -Status Disabled
 ```
 
 Makes the host prototype {#VM.NAME} create its hosts disabled.
@@ -28,26 +42,41 @@ Makes the host prototype {#VM.NAME} create its hosts disabled.
 ### Example 2: Change a host prototype and write the result
 
 ```powershell
-Set-ZbxHostPrototype -InputObject '{#VM.NAME}' -Status Disabled -PassThru
+Set-ZbxHostPrototype -Name '{#VM.NAME}' -Status Disabled -PassThru
 ```
 
 The same change with -PassThru, which reads the host prototype {#VM.NAME} back from the server and writes it; without it the command writes nothing.
 
 ## PARAMETERS
 
-### -InputObject
+### -Name
 
-The host prototype(s) to change or delete: ids, names or objects, from the pipeline or by position. -Id is an alias.
+The host prototypes to change, by name: case-insensitive and exact, with no wildcards; a name two host prototypes share is an error, and neither is changed. A piped name selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ZabbixReference<ZabbixHostPrototype>[]` |
-| Parameter sets | (All) |
-| Aliases | Id |
+| Type | `string[]` |
+| Parameter sets | ByName |
+| Aliases | none |
 | Required | True |
 | Position | 0 |
 | Default value | None |
-| Pipeline input | True (ByValue) |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -Id
+
+The host prototypes to change, by id. A piped id selects the same way.
+
+| | |
+| --- | --- |
+| Type | `ulong[]` |
+| Parameter sets | ById |
+| Aliases | none |
+| Required | True |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
 | Wildcards | False |
 
 ### -GroupPrototype
@@ -80,17 +109,17 @@ Universally unique identifier of the host prototype, which matches it to the sam
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -Name
+### -NewName
 
-Host prototype technical name; a low-level discovery macro must appear in it.
+Renames the host prototype to this name. Host prototype technical name; a low-level discovery macro must appear in it.
 
 | | |
 | --- | --- |
 | Type | `string` |
 | Parameter sets | (All) |
-| Aliases | Host |
+| Aliases | none |
 | Required | False |
-| Position | 1 |
+| Position | Named |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
@@ -319,9 +348,8 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ZabbixReference<ZabbixHostPrototype>[]`: Bound to -InputObject (ByValue). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixHostPrototypeUpdateGroupPrototypeRequest[]`: Bound to -GroupPrototype (ByPropertyName). groupPrototypes of a ZabbixHostPrototypeUpdateRequest.
-- `string`: Bound to -Uuid (ByPropertyName), -Name (ByPropertyName), -DisplayName (ByPropertyName). Text.
+- `string`: Bound to -Uuid (ByPropertyName), -NewName (ByPropertyName), -DisplayName (ByPropertyName). Text.
 - `ZabbixHostPrototypeInterfaceMode`: Bound to -CustomInterfaces (ByPropertyName). The host prototype interface mode values: HOST_PROT_INTERFACES_* in defines.inc.php.
 - `ZabbixHostStatus`: Bound to -Status (ByPropertyName). The host status values: HOST_STATUS_* in defines.inc.php.
 - `ZabbixDiscoverMode`: Bound to -Discover (ByPropertyName). The discover mode values: ZBX_PROTOTYPE_* in defines.inc.php.

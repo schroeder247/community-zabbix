@@ -4,9 +4,10 @@
 $null = New-ZbxTemplate -Host 'Nginx by HTTP' -Group 'Templates/Web'
 
 #region Delete a template by name
-# -InputObject takes a name, an id or a template object. ConfirmImpact is High, so PowerShell asks first unless
-# -Confirm:$false is given. Hosts linked to the template lose everything it brought (items, triggers...).
-Remove-ZbxTemplate -InputObject 'Nginx by HTTP' -Confirm:$false
+# -Name takes template names, -Id their ids, and the pipeline template objects. ConfirmImpact is High, so PowerShell
+# asks first unless -Confirm:$false is given. Hosts linked to the template lose everything it brought (items,
+# triggers...).
+Remove-ZbxTemplate -Name 'Nginx by HTTP' -Confirm:$false
 #endregion
 
 $null = New-ZbxTemplate -Host 'Nginx by HTTP' -Group 'Templates/Web'

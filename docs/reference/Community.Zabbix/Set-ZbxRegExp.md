@@ -7,20 +7,34 @@ Changes a global regular expression.
 
 ## SYNTAX
 
+### Pipeline (Default)
+
 ```
-Set-ZbxRegExp [-InputObject] <ZabbixReference<ZabbixRegExp>[]> [[-Name] <string>] [-TestString <string>] [-Expression <ZabbixRegExpExpressionRequest[]>] [-Description <string>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxRegExp [-NewName <string>] [-TestString <string>] [-Expression <ZabbixRegExpExpressionRequest[]>] [-Description <string>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ByName
+
+```
+Set-ZbxRegExp [-Name] <string[]> [-NewName <string>] [-TestString <string>] [-Expression <ZabbixRegExpExpressionRequest[]>] [-Description <string>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ById
+
+```
+Set-ZbxRegExp -Id <ulong[]> [-NewName <string>] [-TestString <string>] [-Expression <ZabbixRegExpExpressionRequest[]>] [-Description <string>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-A global regular expression is a named set of expressions that log items, low-level discovery filters and other fields refer to as @name. The Set-ZbxRegExp cmdlet changes the global regular expressions given to -InputObject (names, ids or piped objects) with regexp.update; a field whose parameter is not given keeps its value. Every global regular expression the pipeline brings is changed in one call when the pipeline ends, and -AdditionalProperty sets any other field by its API name. The command writes nothing unless -PassThru is given, which reads the changed global regular expressions back and writes them; -WhatIf shows what would change.
+A global regular expression is a named set of expressions that log items, low-level discovery filters and other fields refer to as @name. The Set-ZbxRegExp cmdlet changes the global regular expressions given to -Name, -Id or the pipeline with regexp.update; a field whose parameter is not given keeps its value, and -NewName gives a global regular expression a new name. Every global regular expression the pipeline brings is changed in one call when the pipeline ends, and -AdditionalProperty sets any other field by its API name. The command writes nothing unless -PassThru is given, which reads the changed global regular expressions back and writes them; -WhatIf shows what would change.
 
 ## EXAMPLES
 
 ### Example 1: Change a global regular expression
 
 ```powershell
-Set-ZbxRegExp -InputObject 'Application errors' -TestString '2026-01-01 12:00:00 ERROR payment failed'
+Set-ZbxRegExp -Name 'Application errors' -TestString '2026-01-01 12:00:00 ERROR payment failed'
 ```
 
 Sets the text the frontend tests the global regular expression Application errors against.
@@ -28,31 +42,46 @@ Sets the text the frontend tests the global regular expression Application error
 ### Example 2: Change a global regular expression and write the result
 
 ```powershell
-Set-ZbxRegExp -InputObject 'Application errors' -TestString '2026-01-01 12:00:00 ERROR payment failed' -PassThru
+Set-ZbxRegExp -Name 'Application errors' -TestString '2026-01-01 12:00:00 ERROR payment failed' -PassThru
 ```
 
 The same change with -PassThru, which reads the global regular expression Application errors back from the server and writes it; without it the command writes nothing.
 
 ## PARAMETERS
 
-### -InputObject
+### -Name
 
-The reg exp(s) to change or delete: ids, names or objects, from the pipeline or by position. -Id is an alias.
+The global regular expressions to change, by name: case-insensitive and exact, with no wildcards; a name two global regular expressions share is an error, and neither is changed. A piped name selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ZabbixReference<ZabbixRegExp>[]` |
-| Parameter sets | (All) |
-| Aliases | Id |
+| Type | `string[]` |
+| Parameter sets | ByName |
+| Aliases | none |
 | Required | True |
 | Position | 0 |
 | Default value | None |
-| Pipeline input | True (ByValue) |
+| Pipeline input | False |
 | Wildcards | False |
 
-### -Name
+### -Id
 
-Global regular expression name; other settings reference it as @name.
+The global regular expressions to change, by id. A piped id selects the same way.
+
+| | |
+| --- | --- |
+| Type | `ulong[]` |
+| Parameter sets | ById |
+| Aliases | none |
+| Required | True |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -NewName
+
+Renames the global regular expression to this name. Global regular expression name; other settings reference it as @name.
 
 | | |
 | --- | --- |
@@ -60,7 +89,7 @@ Global regular expression name; other settings reference it as @name.
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
-| Position | 1 |
+| Position | Named |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
@@ -184,8 +213,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ZabbixReference<ZabbixRegExp>[]`: Bound to -InputObject (ByValue). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
-- `string`: Bound to -Name (ByPropertyName), -TestString (ByPropertyName), -Description (ByPropertyName). Text.
+- `string`: Bound to -NewName (ByPropertyName), -TestString (ByPropertyName), -Description (ByPropertyName). Text.
 - `ZabbixRegExpExpressionRequest[]`: Bound to -Expression (ByPropertyName). expressions of a ZabbixRegExpCreateRequest.
 
 ## OUTPUTS

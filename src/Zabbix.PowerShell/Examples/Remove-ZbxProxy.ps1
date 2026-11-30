@@ -3,9 +3,9 @@
 $null = New-ZbxProxy -Name 'proxy-01' -OperatingMode Active
 
 #region Delete a proxy by name
-# -InputObject takes a name, an id or a proxy object. ConfirmImpact is High, so PowerShell asks first unless
-# -Confirm:$false is given.
-Remove-ZbxProxy -InputObject 'proxy-01' -Confirm:$false
+# -Name takes proxy names, -Id their ids, and the pipeline proxy objects. ConfirmImpact is High, so PowerShell asks
+# first unless -Confirm:$false is given.
+Remove-ZbxProxy -Name 'proxy-01' -Confirm:$false
 #endregion
 
 $null = New-ZbxProxy -Name 'proxy-01' -OperatingMode Active
@@ -22,7 +22,7 @@ $null = New-ZbxProxy -Name 'proxy-01' -OperatingMode Active -Host 'web-01'
 #region Delete a proxy that still monitors hosts
 # The API refuses to delete a proxy that monitors hosts, so hand them back to the server first.
 $proxy = Get-ZbxProxy -Name 'proxy-01' -SelectHosts
-if ($proxy.Hosts) { Set-ZbxHost -InputObject $proxy.Hosts.HostId -MonitoredBy Server | Out-Null }
-Remove-ZbxProxy -InputObject $proxy -Confirm:$false
+if ($proxy.Hosts) { Set-ZbxHost -Id $proxy.Hosts.HostId -MonitoredBy Server | Out-Null }
+$proxy | Remove-ZbxProxy -Confirm:$false
 Get-ZbxHost -Name 'web-01' | Select-Object HostName, MonitoredBy
 #endregion

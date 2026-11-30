@@ -20,8 +20,8 @@ public sealed class RequiredFieldEscapeHatchTests
     {
         // Sweep: every generated New-/Set- parameter (Properties is always available) is optional at the PowerShell
         // parameter-binding level, whatever the wire's own "required" flag says: ZabbixCmdletEmitter.EmitParameter
-        // does not mark these Mandatory=true. InputObject (Set-'s own reference parameter) is exempt:
-        // it is not one of Param()'s emitted request-field parameters.
+        // does not mark these Mandatory=true. A Set-'s -Name and -Id (each mandatory in its own set: they say which
+        // objects to change) are exempt: they are not among Param()'s emitted request-field parameters.
         Type[] generatedNewOrSet = [.. typeof(ZabbixCmdlet).Assembly.GetExportedTypes()
             .Where(type => !type.IsAbstract && type.Namespace == "Community.Zabbix.PowerShell.Commands.Generated"
                 && type.BaseType is { IsGenericType: true } baseType
@@ -33,6 +33,7 @@ public sealed class RequiredFieldEscapeHatchTests
             foreach (PropertyInfo property in command.GetProperties())
             {
                 if (property.Name is "InputObject" or "Force" or "PassThru" or "AdditionalProperty") continue;
+                if (property.GetCustomAttributes<ParameterAttribute>().All(use => use.ParameterSetName is ZabbixParameterSets.ByName or ZabbixParameterSets.ById)) continue;
                 ParameterAttribute? parameter = property.GetCustomAttribute<ParameterAttribute>();
                 if (parameter is null) continue;
                 Assert.False(parameter.Mandatory, $"{command.Name}.{property.Name} is Mandatory=true, but a generated New- or Set- takes every field through -AdditionalProperty too, so no field parameter is mandatory");

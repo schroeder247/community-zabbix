@@ -7,13 +7,21 @@ Changes a host interface.
 
 ## SYNTAX
 
+### Pipeline (Default)
+
 ```
-Set-ZbxHostInterface [-InputObject] <ZabbixReference<ZabbixHostInterface>[]> [-HostId <ulong>] [-Type <ZabbixInterfaceType>] [-IP <string>] [-Dns <string>] [-Port <string>] [-UseIP <ZabbixHostInterfaceUseIP>] [-Main <ZabbixInterfacePriority>] [-Details <ZabbixHostInterfaceDetailRequest>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxHostInterface [-HostId <ulong>] [-Type <ZabbixInterfaceType>] [-IP <string>] [-Dns <string>] [-Port <string>] [-UseIP <ZabbixHostInterfaceUseIP>] [-Main <ZabbixInterfacePriority>] [-Details <ZabbixHostInterfaceDetailRequest>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ById
+
+```
+Set-ZbxHostInterface [-Id] <ulong[]> [-HostId <ulong>] [-Type <ZabbixInterfaceType>] [-IP <string>] [-Dns <string>] [-Port <string>] [-UseIP <ZabbixHostInterfaceUseIP>] [-Main <ZabbixInterfacePriority>] [-Details <ZabbixHostInterfaceDetailRequest>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-A host interface is an address a host is polled on: a Zabbix agent, SNMP, IPMI or JMX endpoint with its IP address or DNS name and port. The Set-ZbxHostInterface cmdlet changes the host interfaces given to -InputObject (names, ids or piped objects) with hostinterface.update; a field whose parameter is not given keeps its value. Every host interface the pipeline brings is changed in one call when the pipeline ends, and -AdditionalProperty sets any other field by its API name. The command writes nothing unless -PassThru is given, which reads the changed host interfaces back and writes them; -WhatIf shows what would change.
+A host interface is an address a host is polled on: a Zabbix agent, SNMP, IPMI or JMX endpoint with its IP address or DNS name and port. The Set-ZbxHostInterface cmdlet changes the host interfaces given to -Id or the pipeline with hostinterface.update; a field whose parameter is not given keeps its value. Every host interface the pipeline brings is changed in one call when the pipeline ends, and -AdditionalProperty sets any other field by its API name. The command writes nothing unless -PassThru is given, which reads the changed host interfaces back and writes them; -WhatIf shows what would change.
 
 ## EXAMPLES
 
@@ -35,19 +43,19 @@ The same change with -PassThru, which reads the agent interface of web-01 on por
 
 ## PARAMETERS
 
-### -InputObject
+### -Id
 
-The host interface(s) to change or delete: ids, names or objects, from the pipeline or by position. -Id is an alias.
+The host interfaces to change, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ZabbixReference<ZabbixHostInterface>[]` |
-| Parameter sets | (All) |
-| Aliases | Id |
+| Type | `ulong[]` |
+| Parameter sets | ById |
+| Aliases | none |
 | Required | True |
 | Position | 0 |
 | Default value | None |
-| Pipeline input | True (ByValue) |
+| Pipeline input | False |
 | Wildcards | False |
 
 ### -HostId
@@ -244,7 +252,6 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ZabbixReference<ZabbixHostInterface>[]`: Bound to -InputObject (ByValue). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ulong`: Bound to -HostId (ByPropertyName).
 - `ZabbixInterfaceType`: Bound to -Type (ByPropertyName). The interface type values: INTERFACE_TYPE_* in defines.inc.php.
 - `string`: Bound to -IP (ByPropertyName), -Dns (ByPropertyName), -Port (ByPropertyName). Text.

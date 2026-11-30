@@ -7,13 +7,21 @@ Removes host interfaces.
 
 ## SYNTAX
 
+### Pipeline (Default)
+
 ```
-Remove-ZbxHostInterface [-InputObject] <ZabbixReference<ZabbixHostInterface>[]> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Remove-ZbxHostInterface [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ById
+
+```
+Remove-ZbxHostInterface [-Id] <ulong[]> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-A host interface is an address a host is polled on: a Zabbix agent, SNMP, IPMI or JMX endpoint with its IP address or DNS name and port. The Remove-ZbxHostInterface cmdlet deletes the host interfaces given to -InputObject (names, ids or piped objects) with hostinterface.delete, all in one call when the pipeline ends. It asks for confirmation first unless -Confirm:$false or -Force is given, and -WhatIf lists what would be deleted. It writes nothing, and needs a connection made with Connect-ZbxServer.
+A host interface is an address a host is polled on: a Zabbix agent, SNMP, IPMI or JMX endpoint with its IP address or DNS name and port. The Remove-ZbxHostInterface cmdlet deletes the host interfaces given to -Id or the pipeline with hostinterface.delete, all in one call when the pipeline ends. It asks for confirmation first unless -Confirm:$false or -Force is given, and -WhatIf lists what would be deleted. It writes nothing, and needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -35,19 +43,19 @@ Get-ZbxHostInterface -Host 'web-01' | Where-Object Port -EQ '10050' | Remove-Zbx
 
 ## PARAMETERS
 
-### -InputObject
+### -Id
 
-The host interface(s) to change or delete: ids, names or objects, from the pipeline or by position. -Id is an alias.
+The host interfaces to delete, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ZabbixReference<ZabbixHostInterface>[]` |
-| Parameter sets | (All) |
-| Aliases | Id |
+| Type | `ulong[]` |
+| Parameter sets | ById |
+| Aliases | none |
 | Required | True |
 | Position | 0 |
 | Default value | None |
-| Pipeline input | True (ByValue) |
+| Pipeline input | False |
 | Wildcards | False |
 
 ### -Force
@@ -94,7 +102,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ZabbixReference<ZabbixHostInterface>[]`: Bound to -InputObject (ByValue). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
+- `PSObject[]`: The objects to act on, from the pipeline: an object a Get- command wrote, an id (a decimal text or an integer), or, where a name identifies the object, any other text as its name; a record without the object's id names it by its Name, so an Import-Csv row with an id or a Name column works.
 
 ## OUTPUTS
 

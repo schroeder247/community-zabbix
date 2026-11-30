@@ -78,7 +78,7 @@ public sealed class ReferenceListParametersTests
         using Shell shell = Shell.Open();
         shell.Connect(server);
 
-        Run run = shell.Invoke("Set-ZbxHost -InputObject web-01 -Group 'Web servers' -Confirm:$false");
+        Run run = shell.Invoke("Set-ZbxHost -Name web-01 -Group 'Web servers' -Confirm:$false");
 
         Assert.Empty(run.Errors);
         Assert.Equal(1, server.Calls.Count(c => c.Method == "hostgroup.get"));

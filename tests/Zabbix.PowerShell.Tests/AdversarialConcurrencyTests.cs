@@ -181,7 +181,7 @@ public sealed class AdversarialConcurrencyTests
             foreach (Shell shell in shells) shell.Connect(server);
 
             Task<string[]>[] completions = [.. shells.Select(shell => Task.Run(() => Enumerable.Range(0, 25)
-                .SelectMany(_ => shell.Invoke("$s = 'Remove-ZbxHost -InputObject al'; (TabExpansion2 -inputScript $s -cursorColumn $s.Length).CompletionMatches.CompletionText").Output)
+                .SelectMany(_ => shell.Invoke("$s = 'Remove-ZbxHost -Name al'; (TabExpansion2 -inputScript $s -cursorColumn $s.Length).CompletionMatches.CompletionText").Output)
                 .Select(o => o.BaseObject.ToString()!).ToArray()))];
             string[][] results = await Task.WhenAll(completions).WaitAsync(Failsafe, TestContext.Current.CancellationToken);
 
@@ -213,14 +213,14 @@ public sealed class AdversarialConcurrencyTests
         using Shell shell = Shell.Open();
         shell.Connect(server);
 
-        Run run = shell.Invoke("$s = 'Remove-ZbxHost -InputObject '; (TabExpansion2 -inputScript $s -cursorColumn $s.Length).CompletionMatches.CompletionText");
+        Run run = shell.Invoke("$s = 'Remove-ZbxHost -Name '; (TabExpansion2 -inputScript $s -cursorColumn $s.Length).CompletionMatches.CompletionText");
 
         Assert.Empty(run.Errors);
         string[] texts = [.. run.Output.Select(o => o.BaseObject.ToString()!)];
         Assert.Equal(4, texts.Length);
         Assert.All(texts, text =>
         {
-            System.Management.Automation.Language.Parser.ParseInput("Remove-ZbxHost -InputObject " + text, out _, out System.Management.Automation.Language.ParseError[] errors);
+            System.Management.Automation.Language.Parser.ParseInput("Remove-ZbxHost -Name " + text, out _, out System.Management.Automation.Language.ParseError[] errors);
             Assert.Empty(errors);
             Assert.StartsWith("'", text, StringComparison.Ordinal);
         });
@@ -242,7 +242,7 @@ public sealed class AdversarialConcurrencyTests
             shell.Connect(server, "-Name prod");
             if (failure == "down") await server.DisposeAsync();
 
-            Run completed = shell.Invoke("$s = 'Remove-ZbxHost -InputObject al'; (TabExpansion2 -inputScript $s -cursorColumn $s.Length).CompletionMatches");
+            Run completed = shell.Invoke("$s = 'Remove-ZbxHost -Name al'; (TabExpansion2 -inputScript $s -cursorColumn $s.Length).CompletionMatches");
             Run next = shell.Invoke("Get-ZbxApiVersion");
 
             Assert.Empty(completed.Errors);

@@ -7,20 +7,34 @@ Changes a proxy group.
 
 ## SYNTAX
 
+### Pipeline (Default)
+
 ```
-Set-ZbxProxyGroup [-InputObject] <ZabbixReference<ZabbixProxyGroup>[]> [[-Name] <string>] [-FailoverDelay <string>] [-MinOnline <string>] [-Description <string>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxProxyGroup [-NewName <string>] [-FailoverDelay <string>] [-MinOnline <string>] [-Description <string>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ByName
+
+```
+Set-ZbxProxyGroup [-Name] <string[]> [-NewName <string>] [-FailoverDelay <string>] [-MinOnline <string>] [-Description <string>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ById
+
+```
+Set-ZbxProxyGroup -Id <ulong[]> [-NewName <string>] [-FailoverDelay <string>] [-MinOnline <string>] [-Description <string>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-A proxy group shares its hosts among its proxies and moves them to another proxy of the group when one goes offline (Zabbix 7.0 and later). The Set-ZbxProxyGroup cmdlet changes the proxy groups given to -InputObject (names, ids or piped objects) with proxygroup.update; a field whose parameter is not given keeps its value. Every proxy group the pipeline brings is changed in one call when the pipeline ends, and -AdditionalProperty sets any other field by its API name. The command writes nothing unless -PassThru is given, which reads the changed proxy groups back and writes them; -WhatIf shows what would change.
+A proxy group shares its hosts among its proxies and moves them to another proxy of the group when one goes offline (Zabbix 7.0 and later). The Set-ZbxProxyGroup cmdlet changes the proxy groups given to -Name, -Id or the pipeline with proxygroup.update; a field whose parameter is not given keeps its value, and -NewName gives a proxy group a new name. Every proxy group the pipeline brings is changed in one call when the pipeline ends, and -AdditionalProperty sets any other field by its API name. The command writes nothing unless -PassThru is given, which reads the changed proxy groups back and writes them; -WhatIf shows what would change.
 
 ## EXAMPLES
 
 ### Example 1: Change a proxy group
 
 ```powershell
-Set-ZbxProxyGroup -InputObject 'proxy-group-01' -MinOnline '2'
+Set-ZbxProxyGroup -Name 'proxy-group-01' -MinOnline '2'
 ```
 
 Makes the proxy group proxy-group-01 need two proxies online to be online itself.
@@ -28,31 +42,46 @@ Makes the proxy group proxy-group-01 need two proxies online to be online itself
 ### Example 2: Change a proxy group and write the result
 
 ```powershell
-Set-ZbxProxyGroup -InputObject 'proxy-group-01' -MinOnline '2' -PassThru
+Set-ZbxProxyGroup -Name 'proxy-group-01' -MinOnline '2' -PassThru
 ```
 
 The same change with -PassThru, which reads the proxy group proxy-group-01 back from the server and writes it; without it the command writes nothing.
 
 ## PARAMETERS
 
-### -InputObject
+### -Name
 
-The proxy group(s) to change or delete: ids, names or objects, from the pipeline or by position. -Id is an alias.
+The proxy groups to change, by name: case-insensitive and exact, with no wildcards; a name two proxy groups share is an error, and neither is changed. A piped name selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ZabbixReference<ZabbixProxyGroup>[]` |
-| Parameter sets | (All) |
-| Aliases | Id |
+| Type | `string[]` |
+| Parameter sets | ByName |
+| Aliases | none |
 | Required | True |
 | Position | 0 |
 | Default value | None |
-| Pipeline input | True (ByValue) |
+| Pipeline input | False |
 | Wildcards | False |
 
-### -Name
+### -Id
 
-Name of the proxy group.
+The proxy groups to change, by id. A piped id selects the same way.
+
+| | |
+| --- | --- |
+| Type | `ulong[]` |
+| Parameter sets | ById |
+| Aliases | none |
+| Required | True |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -NewName
+
+Renames the proxy group to this name. Name of the proxy group.
 
 | | |
 | --- | --- |
@@ -60,7 +89,7 @@ Name of the proxy group.
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
-| Position | 1 |
+| Position | Named |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
@@ -184,8 +213,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ZabbixReference<ZabbixProxyGroup>[]`: Bound to -InputObject (ByValue). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
-- `string`: Bound to -Name (ByPropertyName), -FailoverDelay (ByPropertyName), -MinOnline (ByPropertyName), -Description (ByPropertyName). Text.
+- `string`: Bound to -NewName (ByPropertyName), -FailoverDelay (ByPropertyName), -MinOnline (ByPropertyName), -Description (ByPropertyName). Text.
 
 ## OUTPUTS
 

@@ -5,25 +5,19 @@ using System.Management.Automation;
 namespace Community.Zabbix.PowerShell;
 
 /// <summary>
-/// Provides the base of every <c>Remove-Zbx&lt;Entity&gt;</c> cmdlet: references gathered from the pipeline, resolved in
-/// one <c>.get</c>, confirmed per object with <see cref="Cmdlet.ShouldProcess(string, string)"/> alone (the generated
-/// <c>[Cmdlet]</c> attribute carries <c>ConfirmImpact.High</c>, so this prompts by default; no second
+/// Provides the base of every <c>Remove-Zbx&lt;Entity&gt;</c> cmdlet: the objects named by <c>-Name</c>, <c>-Id</c> or the
+/// pipeline (<see cref="ZabbixTargetCmdlet{TEntity}"/>), resolved in one <c>.get</c>, confirmed per object with
+/// <see cref="Cmdlet.ShouldProcess(string, string)"/> alone (the generated <c>[Cmdlet]</c> attribute carries
+/// <c>ConfirmImpact.High</c>, so this prompts by default; no second
 /// <see cref="Cmdlet.ShouldContinue(string, string, ref bool, ref bool)"/> is layered on an ordinary delete), deleted in
 /// one call under the stop token — or, when the server refuses that batch for one of its objects, one call per object,
-/// so the rest go and the bad one is its own error record. The derived class declares <see cref="InputObject"/> (its
+/// so the rest go and the bad one is its own error record. The derived class declares <c>-Name</c> and <c>-Id</c> (their
 /// attributes are keyed on the entity) and the one call.
 /// </summary>
 /// <typeparam name="TEntity">The object removed.</typeparam>
-public abstract class ZabbixRemoveCmdlet<TEntity> : ZabbixServerCmdlet
+public abstract class ZabbixRemoveCmdlet<TEntity> : ZabbixTargetCmdlet<TEntity>
 {
     private readonly List<ZabbixReference<TEntity>> _references = [];
-
-    /// <summary>
-    /// What to remove: ids, names or objects. The derived class declares it with
-    /// <c>[Parameter(Mandatory = true, Position = 0, ValueFromPipeline = true)]</c>, <c>[ZabbixReference&lt;TEntity&gt;]</c>
-    /// and <c>[ZabbixCompleter&lt;TEntity&gt;]</c>.
-    /// </summary>
-    public abstract ZabbixReference<TEntity>[]? InputObject { get; set; }
 
     /// <summary>
     /// Removes without the confirmation prompt (ConfirmImpact High), so a script or a host that cannot prompt can delete;
@@ -37,7 +31,13 @@ public abstract class ZabbixRemoveCmdlet<TEntity> : ZabbixServerCmdlet
     public SwitchParameter Force { get; set; }
 
     /// <inheritdoc/>
-    protected override void ProcessRecord() => _references.AddRange(InputObject ?? []);
+    private protected override string Doing => "remove";
+
+    /// <inheritdoc/>
+    protected override void ProcessRecord()
+    {
+        if (TryTargets(out List<ZabbixReference<TEntity>> references)) _references.AddRange(references);
+    }
 
     /// <inheritdoc/>
     protected override void EndProcessing()

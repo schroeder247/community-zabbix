@@ -7,13 +7,27 @@ Changes a proxy.
 
 ## SYNTAX
 
+### Pipeline (Default)
+
 ```
-Set-ZbxProxy [-InputObject] <ZabbixReference<ZabbixProxy>[]> [[-Name] <string>] [-ProxyGroupId <ulong>] [-OperatingMode <ZabbixProxyOperatingMode>] [-CustomTimeouts <bool>] [-LocalAddress <string>] [-LocalPort <string>] [-Description <string>] [-AllowedAddresses <string>] [-Address <string>] [-Port <string>] [-TlsConnect <ZabbixTlsConnectMode>] [-TlsAccept <ZabbixTlsAcceptModes>] [-TlsPskIdentity <string>] [-TlsPsk <SecureString>] [-TlsIssuer <string>] [-TlsSubject <string>] [-TimeoutZabbixAgent <string>] [-TimeoutSimpleCheck <string>] [-TimeoutSnmpAgent <string>] [-TimeoutExternalCheck <string>] [-TimeoutDbMonitor <string>] [-TimeoutHttpAgent <string>] [-TimeoutSshAgent <string>] [-TimeoutTelnetAgent <string>] [-TimeoutScript <string>] [-TimeoutBrowser <string>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Apm <ZabbixProxyApmRequest>] [-TimeoutTelemetryQuery <string>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxProxy [-ProxyGroupId <ulong>] [-OperatingMode <ZabbixProxyOperatingMode>] [-CustomTimeouts <bool>] [-NewName <string>] [-LocalAddress <string>] [-LocalPort <string>] [-Description <string>] [-AllowedAddresses <string>] [-Address <string>] [-Port <string>] [-TlsConnect <ZabbixTlsConnectMode>] [-TlsAccept <ZabbixTlsAcceptModes>] [-TlsPskIdentity <string>] [-TlsPsk <SecureString>] [-TlsIssuer <string>] [-TlsSubject <string>] [-TimeoutZabbixAgent <string>] [-TimeoutSimpleCheck <string>] [-TimeoutSnmpAgent <string>] [-TimeoutExternalCheck <string>] [-TimeoutDbMonitor <string>] [-TimeoutHttpAgent <string>] [-TimeoutSshAgent <string>] [-TimeoutTelnetAgent <string>] [-TimeoutScript <string>] [-TimeoutBrowser <string>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Apm <ZabbixProxyApmRequest>] [-TimeoutTelemetryQuery <string>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ByName
+
+```
+Set-ZbxProxy [-Name] <string[]> [-ProxyGroupId <ulong>] [-OperatingMode <ZabbixProxyOperatingMode>] [-CustomTimeouts <bool>] [-NewName <string>] [-LocalAddress <string>] [-LocalPort <string>] [-Description <string>] [-AllowedAddresses <string>] [-Address <string>] [-Port <string>] [-TlsConnect <ZabbixTlsConnectMode>] [-TlsAccept <ZabbixTlsAcceptModes>] [-TlsPskIdentity <string>] [-TlsPsk <SecureString>] [-TlsIssuer <string>] [-TlsSubject <string>] [-TimeoutZabbixAgent <string>] [-TimeoutSimpleCheck <string>] [-TimeoutSnmpAgent <string>] [-TimeoutExternalCheck <string>] [-TimeoutDbMonitor <string>] [-TimeoutHttpAgent <string>] [-TimeoutSshAgent <string>] [-TimeoutTelnetAgent <string>] [-TimeoutScript <string>] [-TimeoutBrowser <string>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Apm <ZabbixProxyApmRequest>] [-TimeoutTelemetryQuery <string>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ById
+
+```
+Set-ZbxProxy -Id <ulong[]> [-ProxyGroupId <ulong>] [-OperatingMode <ZabbixProxyOperatingMode>] [-CustomTimeouts <bool>] [-NewName <string>] [-LocalAddress <string>] [-LocalPort <string>] [-Description <string>] [-AllowedAddresses <string>] [-Address <string>] [-Port <string>] [-TlsConnect <ZabbixTlsConnectMode>] [-TlsAccept <ZabbixTlsAcceptModes>] [-TlsPskIdentity <string>] [-TlsPsk <SecureString>] [-TlsIssuer <string>] [-TlsSubject <string>] [-TimeoutZabbixAgent <string>] [-TimeoutSimpleCheck <string>] [-TimeoutSnmpAgent <string>] [-TimeoutExternalCheck <string>] [-TimeoutDbMonitor <string>] [-TimeoutHttpAgent <string>] [-TimeoutSshAgent <string>] [-TimeoutTelnetAgent <string>] [-TimeoutScript <string>] [-TimeoutBrowser <string>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Apm <ZabbixProxyApmRequest>] [-TimeoutTelemetryQuery <string>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-A proxy collects data for the server from the hosts assigned to it, so a remote site needs only one connection to the server. The Set-ZbxProxy cmdlet changes the proxies given to -InputObject (names, ids or piped objects) with proxy.update; a field whose parameter is not given keeps its value. Every proxy the pipeline brings is changed in one call when the pipeline ends, and -AdditionalProperty sets any other field by its API name. The command writes nothing unless -PassThru is given, which reads the changed proxies back and writes them; -WhatIf shows what would change.
+A proxy collects data for the server from the hosts assigned to it, so a remote site needs only one connection to the server. The Set-ZbxProxy cmdlet changes the proxies given to -Name, -Id or the pipeline with proxy.update; a field whose parameter is not given keeps its value, and -NewName gives a proxy a new name. Every proxy the pipeline brings is changed in one call when the pipeline ends, and -AdditionalProperty sets any other field by its API name. The command writes nothing unless -PassThru is given, which reads the changed proxies back and writes them; -WhatIf shows what would change.
 
 ## EXAMPLES
 
@@ -23,7 +37,7 @@ A proxy collects data for the server from the hosts assigned to it, so a remote 
 Set-ZbxProxy 'proxy-01' -Description 'Branch office collector' -PassThru | Select-Object Name, Description
 ```
 
--InputObject (position 0) takes a proxy name, id or object; a parameter not given is left unchanged. Set-ZbxProxy writes nothing by itself; -PassThru reads the changed proxy back and writes it.
+-Name (position 0) takes a proxy name, -Id an id, the pipeline a proxy object; a parameter not given is left unchanged. Set-ZbxProxy writes nothing by itself; -PassThru reads the changed proxy back and writes it.
 
 ### Example 2: Change the proxies a search finds, through the pipeline
 
@@ -53,19 +67,34 @@ A passive proxy needs the address and port the server polls; -WhatIf would show 
 
 ## PARAMETERS
 
-### -InputObject
+### -Name
 
-The proxy(s) to change or delete: ids, names or objects, from the pipeline or by position. -Id is an alias.
+The proxies to change, by name: case-insensitive and exact, with no wildcards; a name two proxies share is an error, and neither is changed. A piped name selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ZabbixReference<ZabbixProxy>[]` |
-| Parameter sets | (All) |
-| Aliases | Id |
+| Type | `string[]` |
+| Parameter sets | ByName |
+| Aliases | none |
 | Required | True |
 | Position | 0 |
 | Default value | None |
-| Pipeline input | True (ByValue) |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -Id
+
+The proxies to change, by id. A piped id selects the same way.
+
+| | |
+| --- | --- |
+| Type | `ulong[]` |
+| Parameter sets | ById |
+| Aliases | none |
+| Required | True |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
 | Wildcards | False |
 
 ### -ProxyGroupId
@@ -113,9 +142,9 @@ Whether the proxy uses its own timeouts for each item type instead of the global
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -Name
+### -NewName
 
-Name of the proxy; it must match the name the proxy reports in its own configuration.
+Renames the proxy to this name. Name of the proxy; it must match the name the proxy reports in its own configuration.
 
 | | |
 | --- | --- |
@@ -123,7 +152,7 @@ Name of the proxy; it must match the name the proxy reports in its own configura
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
-| Position | 1 |
+| Position | Named |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
@@ -577,11 +606,10 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ZabbixReference<ZabbixProxy>[]`: Bound to -InputObject (ByValue). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ulong`: Bound to -ProxyGroupId (ByPropertyName).
 - `ZabbixProxyOperatingMode`: Bound to -OperatingMode (ByPropertyName). The proxy operating mode values: PROXY_OPERATING_MODE_* in defines.inc.php.
 - `bool`: Bound to -CustomTimeouts (ByPropertyName). True or false.
-- `string`: Bound to -Name (ByPropertyName), -LocalAddress (ByPropertyName), -LocalPort (ByPropertyName), -Description (ByPropertyName), -AllowedAddresses (ByPropertyName), -Address (ByPropertyName), -Port (ByPropertyName), -TlsPskIdentity (ByPropertyName), -TlsIssuer (ByPropertyName), -TlsSubject (ByPropertyName), -TimeoutZabbixAgent (ByPropertyName), -TimeoutSimpleCheck (ByPropertyName), -TimeoutSnmpAgent (ByPropertyName), -TimeoutExternalCheck (ByPropertyName), -TimeoutDbMonitor (ByPropertyName), -TimeoutHttpAgent (ByPropertyName), -TimeoutSshAgent (ByPropertyName), -TimeoutTelnetAgent (ByPropertyName), -TimeoutScript (ByPropertyName), -TimeoutBrowser (ByPropertyName), -TimeoutTelemetryQuery (ByPropertyName). Text.
+- `string`: Bound to -NewName (ByPropertyName), -LocalAddress (ByPropertyName), -LocalPort (ByPropertyName), -Description (ByPropertyName), -AllowedAddresses (ByPropertyName), -Address (ByPropertyName), -Port (ByPropertyName), -TlsPskIdentity (ByPropertyName), -TlsIssuer (ByPropertyName), -TlsSubject (ByPropertyName), -TimeoutZabbixAgent (ByPropertyName), -TimeoutSimpleCheck (ByPropertyName), -TimeoutSnmpAgent (ByPropertyName), -TimeoutExternalCheck (ByPropertyName), -TimeoutDbMonitor (ByPropertyName), -TimeoutHttpAgent (ByPropertyName), -TimeoutSshAgent (ByPropertyName), -TimeoutTelnetAgent (ByPropertyName), -TimeoutScript (ByPropertyName), -TimeoutBrowser (ByPropertyName), -TimeoutTelemetryQuery (ByPropertyName). Text.
 - `ZabbixTlsConnectMode`: Bound to -TlsConnect (ByPropertyName). How a connection is protected: Zabbix's TLSConnect, which an agent, a proxy and the wire client connect with, and the tls_connect of a host or proxy in the API.
 - `ZabbixTlsAcceptModes`: Bound to -TlsAccept (ByPropertyName). The connections a host or proxy accepts: a set of HOST_ENCRYPTION_* bits.
 - `ZabbixReference<ZabbixHost>[]`: Bound to -HostReference (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.

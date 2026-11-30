@@ -149,7 +149,8 @@ team platform
 ```
 
 - `-WhatIf` shows what would change and changes nothing.
-- `Set-` and `Remove-` take objects, ids, or names from the pipeline, and change them in one API call when the pipeline ends.
+- `Set-` and `Remove-` take their objects by `-Name`, by `-Id`, or from the pipeline (objects, ids, or names), and change them in one API call
+  when the pipeline ends. `Set-` renames with `-NewName`.
 - `Set-` writes nothing by itself. `-PassThru` reads the changed objects back and writes them.
 
 `Get-Help about_Community.Zabbix_Pipeline` has the details.
@@ -231,7 +232,7 @@ hostgroup.create: Invalid params. Host group "Web servers" already exists.
 
 ```powershell
 Get-ZbxHost -Name 'web-*' | Remove-ZbxHost -Confirm:$false
-Remove-ZbxHostGroup -InputObject 'Web servers' -Confirm:$false
+Remove-ZbxHostGroup -Name 'Web servers' -Confirm:$false
 Disconnect-ZbxServer
 ```
 

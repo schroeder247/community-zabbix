@@ -22,7 +22,7 @@ A link joins two map elements and can change its color while a trigger is in the
 ```powershell
 $router, $switch = (Get-ZbxMap -Name 'Office map' -SelectElements).Elements
 $uplink = New-ZbxMapLink -Element1Id $router.MapElementId -Element2Id $switch.MapElementId -Label 'uplink' -Color '00AA00'
-$null = Set-ZbxMap -InputObject 'Office map' -Link $uplink
+$null = Set-ZbxMap -Name 'Office map' -Link $uplink
 (Get-ZbxMap -Name 'Office map' -SelectLinks).Links | Format-Table LinkId, Color, DrawType
 ```
 
@@ -33,7 +33,7 @@ The builder writes one link hashtable between two element ids (-Element1Id/-Elem
 ```powershell
 $router, $switch = (Get-ZbxMap -Name 'Office map' -SelectElements).Elements
 $uplink = New-ZbxMapLink -Element1Id $router.MapElementId -Element2Id $switch.MapElementId -Label 'backup' -Color 'CC0000' -DrawType DashedLine
-$null = Set-ZbxMap -InputObject 'Office map' -Link $uplink
+$null = Set-ZbxMap -Name 'Office map' -Link $uplink
 (Get-ZbxMap -Name 'Office map' -SelectLinks).Links | Format-Table LinkId, Color, DrawType
 ```
 

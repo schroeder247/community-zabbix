@@ -7,23 +7,37 @@ Changes a trigger.
 
 ## SYNTAX
 
+### Pipeline (Default)
+
 ```
-Set-ZbxTrigger [-InputObject] <ZabbixReference<ZabbixTrigger>[]> [[-Name] <string>] [-Expression <string>] [-EventName <string>] [-OperationalData <string>] [-Description <string>] [-Severity <ZabbixSeverity>] [-Status <ZabbixTriggerStatus>] [-Type <ZabbixTriggerType>] [-UrlName <string>] [-Url <string>] [-RecoveryMode <ZabbixRecoveryMode>] [-RecoveryExpression <string>] [-CorrelationMode <ZabbixCorrelationMode>] [-CorrelationTag <string>] [-ManualClose] [-Tag <ZabbixTagRequest[]>] [-Dependency <ZabbixReference<ZabbixTrigger>[]>] [-Uuid <string>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxTrigger [-NewName <string>] [-Expression <string>] [-EventName <string>] [-OperationalData <string>] [-Description <string>] [-Severity <ZabbixSeverity>] [-Status <ZabbixTriggerStatus>] [-Type <ZabbixTriggerType>] [-UrlName <string>] [-Url <string>] [-RecoveryMode <ZabbixRecoveryMode>] [-RecoveryExpression <string>] [-CorrelationMode <ZabbixCorrelationMode>] [-CorrelationTag <string>] [-ManualClose] [-Tag <ZabbixTagRequest[]>] [-Dependency <ZabbixReference<ZabbixTrigger>[]>] [-Uuid <string>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ByName
+
+```
+Set-ZbxTrigger [-Name] <string[]> [-NewName <string>] [-Expression <string>] [-EventName <string>] [-OperationalData <string>] [-Description <string>] [-Severity <ZabbixSeverity>] [-Status <ZabbixTriggerStatus>] [-Type <ZabbixTriggerType>] [-UrlName <string>] [-Url <string>] [-RecoveryMode <ZabbixRecoveryMode>] [-RecoveryExpression <string>] [-CorrelationMode <ZabbixCorrelationMode>] [-CorrelationTag <string>] [-ManualClose] [-Tag <ZabbixTagRequest[]>] [-Dependency <ZabbixReference<ZabbixTrigger>[]>] [-Uuid <string>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ById
+
+```
+Set-ZbxTrigger -Id <ulong[]> [-NewName <string>] [-Expression <string>] [-EventName <string>] [-OperationalData <string>] [-Description <string>] [-Severity <ZabbixSeverity>] [-Status <ZabbixTriggerStatus>] [-Type <ZabbixTriggerType>] [-UrlName <string>] [-Url <string>] [-RecoveryMode <ZabbixRecoveryMode>] [-RecoveryExpression <string>] [-CorrelationMode <ZabbixCorrelationMode>] [-CorrelationTag <string>] [-ManualClose] [-Tag <ZabbixTagRequest[]>] [-Dependency <ZabbixReference<ZabbixTrigger>[]>] [-Uuid <string>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-A trigger is a problem expression over item values; when it becomes true the trigger goes into the problem state and raises an event. The Set-ZbxTrigger cmdlet changes the triggers given to -InputObject (names, ids or piped objects) with trigger.update; a field whose parameter is not given keeps its value. Every trigger the pipeline brings is changed in one call when the pipeline ends, and -AdditionalProperty sets any other field by its API name. The command writes nothing unless -PassThru is given, which reads the changed triggers back and writes them; -WhatIf shows what would change.
+A trigger is a problem expression over item values; when it becomes true the trigger goes into the problem state and raises an event. The Set-ZbxTrigger cmdlet changes the triggers given to -Name, -Id or the pipeline with trigger.update; a field whose parameter is not given keeps its value, and -NewName gives a trigger a new name. Every trigger the pipeline brings is changed in one call when the pipeline ends, and -AdditionalProperty sets any other field by its API name. The command writes nothing unless -PassThru is given, which reads the changed triggers back and writes them; -WhatIf shows what would change.
 
 ## EXAMPLES
 
 ### Example 1: Raise a trigger's severity
 
 ```powershell
-Set-ZbxTrigger -InputObject 'Too many requests on web-01' -Severity Disaster
+Set-ZbxTrigger -Name 'Too many requests on web-01' -Severity Disaster
 ```
 
--InputObject (position 0) takes the trigger's name, id or object.
+-Name (position 0) takes the trigger's name, -Id its id, and the pipeline the trigger object.
 
 ### Example 2: Change the triggers of a host through the pipeline
 
@@ -37,31 +51,46 @@ Get-ZbxTrigger writes the triggers and the command changes them in one call; -Pa
 ### Example 3: Disable a trigger without deleting it
 
 ```powershell
-Set-ZbxTrigger -InputObject 'Too many requests on web-01' -Status Disabled -PassThru | Select-Object Description, Status
+Set-ZbxTrigger -Name 'Too many requests on web-01' -Status Disabled -PassThru | Select-Object Description, Status
 ```
 
 A disabled trigger raises no problems until it is enabled again with -Status Enabled.
 
 ## PARAMETERS
 
-### -InputObject
+### -Name
 
-The trigger(s) to change or delete: ids, names or objects, from the pipeline or by position. -Id is an alias.
+The triggers to change, by name: case-insensitive and exact, with no wildcards; a name two triggers share is an error, and neither is changed. A piped name selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ZabbixReference<ZabbixTrigger>[]` |
-| Parameter sets | (All) |
-| Aliases | Id |
+| Type | `string[]` |
+| Parameter sets | ByName |
+| Aliases | none |
 | Required | True |
 | Position | 0 |
 | Default value | None |
-| Pipeline input | True (ByValue) |
+| Pipeline input | False |
 | Wildcards | False |
 
-### -Name
+### -Id
 
-Name of the trigger; it may contain macros. The API calls it description.
+The triggers to change, by id. A piped id selects the same way.
+
+| | |
+| --- | --- |
+| Type | `ulong[]` |
+| Parameter sets | ById |
+| Aliases | none |
+| Required | True |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -NewName
+
+Renames the trigger to this name. Name of the trigger; it may contain macros. The API calls it description.
 
 | | |
 | --- | --- |
@@ -69,7 +98,7 @@ Name of the trigger; it may contain macros. The API calls it description.
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
-| Position | 1 |
+| Position | Named |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
@@ -403,8 +432,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ZabbixReference<ZabbixTrigger>[]`: Bound to -InputObject (ByValue), -Dependency (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
-- `string`: Bound to -Name (ByPropertyName), -Expression (ByPropertyName), -EventName (ByPropertyName), -OperationalData (ByPropertyName), -Description (ByPropertyName), -UrlName (ByPropertyName), -Url (ByPropertyName), -RecoveryExpression (ByPropertyName), -CorrelationTag (ByPropertyName), -Uuid (ByPropertyName). Text.
+- `string`: Bound to -NewName (ByPropertyName), -Expression (ByPropertyName), -EventName (ByPropertyName), -OperationalData (ByPropertyName), -Description (ByPropertyName), -UrlName (ByPropertyName), -Url (ByPropertyName), -RecoveryExpression (ByPropertyName), -CorrelationTag (ByPropertyName), -Uuid (ByPropertyName). Text.
 - `ZabbixSeverity`: Bound to -Severity (ByPropertyName). A trigger or problem severity.
 - `ZabbixTriggerStatus`: Bound to -Status (ByPropertyName). The trigger status values: TRIGGER_STATUS_* in defines.inc.php.
 - `ZabbixTriggerType`: Bound to -Type (ByPropertyName). The trigger type values: TRIGGER_MULT_EVENT_* in defines.inc.php.
@@ -412,6 +440,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 - `ZabbixCorrelationMode`: Bound to -CorrelationMode (ByPropertyName). The correlation mode values: ZBX_TRIGGER_CORRELATION_* in defines.inc.php.
 - `SwitchParameter`: Bound to -ManualClose (ByPropertyName). A switch.
 - `ZabbixTagRequest[]`: Bound to -Tag (ByPropertyName). A tag to set on an object: a name with an optional value, such as env=prod.
+- `ZabbixReference<ZabbixTrigger>[]`: Bound to -Dependency (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 
 ## OUTPUTS
 

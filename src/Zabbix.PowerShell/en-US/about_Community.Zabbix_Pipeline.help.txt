@@ -22,11 +22,16 @@ LONG DESCRIPTION
               Get-ZbxHost -Name 'web-01' | Get-ZbxItem           # web-01's items
               Get-ZbxHostGroup -Name 'Web servers' | Get-ZbxHost # the group's hosts
 
-        - Set-Zbx<Object> and Remove-Zbx<Object> take -InputObject by value:
-          an object, an id or a name, one per pipeline item.
+        - Set-Zbx<Object> and Remove-Zbx<Object> take, one per pipeline
+          item, an object, an id or a name; a record without the object's
+          id names it by its Name. The pipeline is one way to say which
+          objects, -Name and -Id are the others, and a pipeline beside
+          -Name or -Id is refused (to rename, give the new name to
+          -NewName):
 
               Get-ZbxHost -Group 'Web servers' | Set-ZbxHost -Status Disabled
               '10084', 'web-02' | Remove-ZbxHost -WhatIf
+              Get-ZbxHostGroup -Name 'Databases' | Set-ZbxHostGroup -NewName 'SQL servers'
 
         - New-Zbx<Object> and Set-Zbx<Object> take every field parameter
           by property name (secrets aside), so a CSV row or a
@@ -36,7 +41,7 @@ LONG DESCRIPTION
               Import-Csv ./hosts.csv | New-ZbxHost -Group 'Linux servers'
               [pscustomobject]@{ Name = 'h1'; InterfaceIP = '10.0.0.1' } |
                   New-ZbxHost -Group 'Linux servers' -WhatIf
-              Import-Csv ./descriptions.csv | Set-ZbxHost   # HostId, Description
+              Import-Csv ./descriptions.csv | Set-ZbxHost   # HostId or Name, Description
 
           A piped Zabbix record (the output of a Get- cmdlet) binds only
           what is its own: a reference to its own object and its own id
@@ -55,8 +60,8 @@ LONG DESCRIPTION
         A Get- cmdlet calls the server once per pipeline input (once in all
         when nothing is piped) and writes every object it reads.
 
-        Set- and Remove- collect every -InputObject from the whole pipeline
-        first, resolve all names among them in one call, ask for
+        Set- and Remove- collect every object from the whole pipeline (or
+        -Name and -Id) first, resolve all names among them in one call, ask for
         confirmation per object, and then change or delete all confirmed
         objects in ONE call when the pipeline ends; with -PassThru, Set-
         then reads the changed objects back in one call and writes them.

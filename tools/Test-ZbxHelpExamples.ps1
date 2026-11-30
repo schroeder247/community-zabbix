@@ -478,7 +478,7 @@ if ($Kind -contains 'Generated') {
         if ($help -and $help.PSObject.Properties['liveSetup']) { $steps.Add($help.liveSetup) }
         # Every name the example and its setup create is prefixed, the names a Set- example renames to included.
         $all = @($steps) + $entry.Code
-        $renames = @($all | ForEach-Object { [regex]::Matches($_, "Set-Zbx\w+[^|\n]*?-Name '([^']+)'") } | ForEach-Object { $_.Groups[1].Value })
+        $renames = @($all | ForEach-Object { [regex]::Matches($_, "Set-Zbx\w+[^|\n]*?-NewName '([^']+)'") } | ForEach-Object { $_.Groups[1].Value })
         $extra = @($samples + $renames | Sort-Object -Unique)
         Add-Example 'Generated' $command $entry.Title $entry.Code ($steps -join "`n") $extra $stems
     }

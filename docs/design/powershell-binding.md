@@ -280,9 +280,21 @@ The module implements the verdicts above:
   value the SDK can't read stops that record's binding with the same error, where it used to be dropped before the request
   was built. Expression mode is the engine's own: an unquoted `90d` there is the decimal 90 before any binding
   (`@{ History = 90d }` sends 90), so text in a hashtable or a variable is quoted (`'90d'`).
+- **Which objects a `Set-` or `Remove-` acts on.** The generated ones take them as `Get-` does
+  (`ZabbixTargetCmdlet<TEntity>`): `-Name` at position 0 (exact, case-insensitive, one object per name), `-Id` (`ulong[]`,
+  the type `Get-`'s `-Id` has) or the pipeline, each its own parameter set, `Pipeline` the default. The pipeline goes
+  through a hidden `-InputObject <PSObject[]>` in every set, the only parameter that takes a piped object by value
+  (Learn, "Cmdlet Parameter Sets"); it routes each object through `ZabbixReference<T>.TryFrom` (the object, an id, a
+  name, a record carrying the id), else a row's `Name`, so `Import-Csv` rows with a `Name` or a `HostId` column work.
+  It is not typed as the object (`ZabbixHost[]`): PowerShell would make a read record of any row by its parameterless
+  constructor, and the command could no longer tell a row, whose columns are changes, from a record, whose fields must
+  not be sent back (`ZabbixPipedRecord`). A pipeline beside `-Name` or `-Id`, and a command given no objects, are each
+  one terminating error before the connection is needed (`ZabbixTargetConflict`, `ZabbixTargetMissing`); `-Name`
+  refuses a number or an object at binding (`ZabbixNameAttribute`, `Get-`'s `-Name` too), so an id written where a name
+  goes is not looked up as a name. A `Set-`'s own name field is `-NewName`, named only, as `Rename-Item`'s.
 - **Parameter names and aliases.** A generated parameter is named by the words of its wire field
   (`schema/words.json`); no other spelling is kept as an alias, because an alias is permanent API once released. An alias stays only where it binds what a name cannot:
-  `-Id` on every `-InputObject`; a piped object's own id property on a reference filter or an owner (`-HostId` on
+  `-Id` on a hand-written command's `-InputObject` (the generated `Set-` and `Remove-` take a real `-Id`); a piped object's own id property on a reference filter or an owner (`-HostId` on
   `Get-ZbxItem -Host`, `-TemplateId` on a `New-` that creates on a host or template), which is how
   `Get-ZbxHost | Get-ZbxItem` binds by property name; the spelling of a name that would hide a `PSCmdlet` member
   (`-Host` for `-HostName`, `-HostReference`; the property's name is `cmdlets.objects.<object>.unhide` in

@@ -7,20 +7,34 @@ Changes a connector.
 
 ## SYNTAX
 
+### Pipeline (Default)
+
 ```
-Set-ZbxConnector [-InputObject] <ZabbixReference<ZabbixConnector>[]> [[-Name] <string>] [-Protocol <ZabbixConnectorProtocol>] [-DataType <ZabbixConnectorDataType>] [-Url <string>] [-ItemValueType <int>] [-AuthenticationType <ZabbixHttpAuthentication>] [-UserName <string>] [-Password <SecureString>] [-Token <SecureString>] [-MaxRecords <int>] [-MaxSenders <int>] [-MaxAttempts <int>] [-AttemptInterval <string>] [-Timeout <string>] [-HttpProxy <string>] [-VerifyPeer <bool>] [-VerifyHost <bool>] [-SslCertificateFile <string>] [-SslKeyFile <string>] [-SslKeyPassword <SecureString>] [-Description <string>] [-Status <ZabbixConnectorStatus>] [-TagsEvaluationType <ZabbixConditionEvaluationType>] [-Tag <ZabbixConnectorTagRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxConnector [-NewName <string>] [-Protocol <ZabbixConnectorProtocol>] [-DataType <ZabbixConnectorDataType>] [-Url <string>] [-ItemValueType <int>] [-AuthenticationType <ZabbixHttpAuthentication>] [-UserName <string>] [-Password <SecureString>] [-Token <SecureString>] [-MaxRecords <int>] [-MaxSenders <int>] [-MaxAttempts <int>] [-AttemptInterval <string>] [-Timeout <string>] [-HttpProxy <string>] [-VerifyPeer <bool>] [-VerifyHost <bool>] [-SslCertificateFile <string>] [-SslKeyFile <string>] [-SslKeyPassword <SecureString>] [-Description <string>] [-Status <ZabbixConnectorStatus>] [-TagsEvaluationType <ZabbixConditionEvaluationType>] [-Tag <ZabbixConnectorTagRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ByName
+
+```
+Set-ZbxConnector [-Name] <string[]> [-NewName <string>] [-Protocol <ZabbixConnectorProtocol>] [-DataType <ZabbixConnectorDataType>] [-Url <string>] [-ItemValueType <int>] [-AuthenticationType <ZabbixHttpAuthentication>] [-UserName <string>] [-Password <SecureString>] [-Token <SecureString>] [-MaxRecords <int>] [-MaxSenders <int>] [-MaxAttempts <int>] [-AttemptInterval <string>] [-Timeout <string>] [-HttpProxy <string>] [-VerifyPeer <bool>] [-VerifyHost <bool>] [-SslCertificateFile <string>] [-SslKeyFile <string>] [-SslKeyPassword <SecureString>] [-Description <string>] [-Status <ZabbixConnectorStatus>] [-TagsEvaluationType <ZabbixConditionEvaluationType>] [-Tag <ZabbixConnectorTagRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ById
+
+```
+Set-ZbxConnector -Id <ulong[]> [-NewName <string>] [-Protocol <ZabbixConnectorProtocol>] [-DataType <ZabbixConnectorDataType>] [-Url <string>] [-ItemValueType <int>] [-AuthenticationType <ZabbixHttpAuthentication>] [-UserName <string>] [-Password <SecureString>] [-Token <SecureString>] [-MaxRecords <int>] [-MaxSenders <int>] [-MaxAttempts <int>] [-AttemptInterval <string>] [-Timeout <string>] [-HttpProxy <string>] [-VerifyPeer <bool>] [-VerifyHost <bool>] [-SslCertificateFile <string>] [-SslKeyFile <string>] [-SslKeyPassword <SecureString>] [-Description <string>] [-Status <ZabbixConnectorStatus>] [-TagsEvaluationType <ZabbixConditionEvaluationType>] [-Tag <ZabbixConnectorTagRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-A connector streams item values or events to an external HTTP endpoint as newline-delimited JSON, for a system outside Zabbix to consume. The Set-ZbxConnector cmdlet changes the connectors given to -InputObject (names, ids or piped objects) with connector.update; a field whose parameter is not given keeps its value. Every connector the pipeline brings is changed in one call when the pipeline ends, and -AdditionalProperty sets any other field by its API name. The command writes nothing unless -PassThru is given, which reads the changed connectors back and writes them; -WhatIf shows what would change.
+A connector streams item values or events to an external HTTP endpoint as newline-delimited JSON, for a system outside Zabbix to consume. The Set-ZbxConnector cmdlet changes the connectors given to -Name, -Id or the pipeline with connector.update; a field whose parameter is not given keeps its value, and -NewName gives a connector a new name. Every connector the pipeline brings is changed in one call when the pipeline ends, and -AdditionalProperty sets any other field by its API name. The command writes nothing unless -PassThru is given, which reads the changed connectors back and writes them; -WhatIf shows what would change.
 
 ## EXAMPLES
 
 ### Example 1: Change a connector
 
 ```powershell
-Set-ZbxConnector -InputObject 'Event stream' -Status Disabled
+Set-ZbxConnector -Name 'Event stream' -Status Disabled
 ```
 
 Disables the connector Event stream, so the server stops streaming to it.
@@ -28,31 +42,46 @@ Disables the connector Event stream, so the server stops streaming to it.
 ### Example 2: Change a connector and write the result
 
 ```powershell
-Set-ZbxConnector -InputObject 'Event stream' -Status Disabled -PassThru
+Set-ZbxConnector -Name 'Event stream' -Status Disabled -PassThru
 ```
 
 The same change with -PassThru, which reads the connector Event stream back from the server and writes it; without it the command writes nothing.
 
 ## PARAMETERS
 
-### -InputObject
+### -Name
 
-The connector(s) to change or delete: ids, names or objects, from the pipeline or by position. -Id is an alias.
+The connectors to change, by name: case-insensitive and exact, with no wildcards; a name two connectors share is an error, and neither is changed. A piped name selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ZabbixReference<ZabbixConnector>[]` |
-| Parameter sets | (All) |
-| Aliases | Id |
+| Type | `string[]` |
+| Parameter sets | ByName |
+| Aliases | none |
 | Required | True |
 | Position | 0 |
 | Default value | None |
-| Pipeline input | True (ByValue) |
+| Pipeline input | False |
 | Wildcards | False |
 
-### -Name
+### -Id
 
-The unique name of the connector.
+The connectors to change, by id. A piped id selects the same way.
+
+| | |
+| --- | --- |
+| Type | `ulong[]` |
+| Parameter sets | ById |
+| Aliases | none |
+| Required | True |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -NewName
+
+Renames the connector to this name. The unique name of the connector.
 
 | | |
 | --- | --- |
@@ -60,7 +89,7 @@ The unique name of the connector.
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
-| Position | 1 |
+| Position | Named |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
@@ -484,8 +513,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ZabbixReference<ZabbixConnector>[]`: Bound to -InputObject (ByValue). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
-- `string`: Bound to -Name (ByPropertyName), -Url (ByPropertyName), -UserName (ByPropertyName), -AttemptInterval (ByPropertyName), -Timeout (ByPropertyName), -HttpProxy (ByPropertyName), -SslCertificateFile (ByPropertyName), -SslKeyFile (ByPropertyName), -Description (ByPropertyName). Text.
+- `string`: Bound to -NewName (ByPropertyName), -Url (ByPropertyName), -UserName (ByPropertyName), -AttemptInterval (ByPropertyName), -Timeout (ByPropertyName), -HttpProxy (ByPropertyName), -SslCertificateFile (ByPropertyName), -SslKeyFile (ByPropertyName), -Description (ByPropertyName). Text.
 - `ZabbixConnectorProtocol`: Bound to -Protocol (ByPropertyName). The connector protocol values: ZBX_STREAMING_PROTOCOL_* in defines.inc.php.
 - `ZabbixConnectorDataType`: Bound to -DataType (ByPropertyName). The connector data type values: ZBX_CONNECTOR_DATA_TYPE_* in defines.inc.php.
 - `int`: Bound to -ItemValueType (ByPropertyName), -MaxRecords (ByPropertyName), -MaxSenders (ByPropertyName), -MaxAttempts (ByPropertyName). A number.

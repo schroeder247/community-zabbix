@@ -6,9 +6,9 @@ $now = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
 $null = New-ZbxMaintenance -Name 'Patch window' -Host 'web-01' -ActiveSince $now -ActiveTill ($now + 3600) -TimePeriod (New-ZbxMaintenanceTimePeriod -TimePeriodType Onetime -StartDate $now -Period 3600)
 
 #region Delete a maintenance by name
-# -InputObject takes a name, an id or a maintenance object. ConfirmImpact is High, so PowerShell asks first unless
-# -Confirm:$false is given. The hosts leave maintenance at once.
-Remove-ZbxMaintenance -InputObject 'Patch window' -Confirm:$false
+# -Name takes maintenance names, -Id their ids, and the pipeline maintenance objects. ConfirmImpact is High, so
+# PowerShell asks first unless -Confirm:$false is given. The hosts leave maintenance at once.
+Remove-ZbxMaintenance -Name 'Patch window' -Confirm:$false
 #endregion
 
 $now = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()

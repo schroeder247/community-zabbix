@@ -27,14 +27,14 @@ public sealed class AdversarialErrorSurfaceTests
         { "Get-ZbxHost -CountOutput", "api-error" },
         { "Get-ZbxItem -Host web-01", "api-error" },
         { "New-ZbxHostGroup -Name g", "api-error" },
-        { "Set-ZbxHostGroup -InputObject 5 -Name h", "api-error" },
-        { "Remove-ZbxHost 10084 -Confirm:$false", "api-error" },
+        { "Set-ZbxHostGroup -Id 5 -NewName h", "api-error" },
+        { "Remove-ZbxHost -Id 10084 -Confirm:$false", "api-error" },
         { "Remove-ZbxHost ghost -Confirm:$false", "empty" },
         { "Disable-ZbxHost 10084 -Force -Confirm:$false", "api-error" },
         { "Invoke-ZbxApi -Method host.get -Body @{}", "api-error" },
         { "Get-ZbxHost", "down" },
         { "New-ZbxHostGroup -Name g", "down" },
-        { "Remove-ZbxHost 10084 -Confirm:$false", "down" },
+        { "Remove-ZbxHost -Id 10084 -Confirm:$false", "down" },
     };
 
     [Theory]

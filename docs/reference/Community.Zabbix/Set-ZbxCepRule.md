@@ -7,20 +7,34 @@ Changes an event processing rule.
 
 ## SYNTAX
 
+### Pipeline (Default)
+
 ```
-Set-ZbxCepRule [-InputObject] <ZabbixReference<ZabbixCepRule>[]> [[-Name] <string>] [-Filter <ZabbixCepRuleFilterRequest>] [-WindowType <ZabbixCepRuleWindowType>] [-Window <ZabbixCepRuleWindowRequest>] [-Operation <ZabbixCepRuleOperationRequest[]>] [-Stop <ZabbixCepRuleExecution>] [-Position <int>] [-Description <string>] [-Status <ZabbixCepRuleStatus>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxCepRule [-NewName <string>] [-Filter <ZabbixCepRuleFilterRequest>] [-WindowType <ZabbixCepRuleWindowType>] [-Window <ZabbixCepRuleWindowRequest>] [-Operation <ZabbixCepRuleOperationRequest[]>] [-Stop <ZabbixCepRuleExecution>] [-Position <int>] [-Description <string>] [-Status <ZabbixCepRuleStatus>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ByName
+
+```
+Set-ZbxCepRule [-Name] <string[]> [-NewName <string>] [-Filter <ZabbixCepRuleFilterRequest>] [-WindowType <ZabbixCepRuleWindowType>] [-Window <ZabbixCepRuleWindowRequest>] [-Operation <ZabbixCepRuleOperationRequest[]>] [-Stop <ZabbixCepRuleExecution>] [-Position <int>] [-Description <string>] [-Status <ZabbixCepRuleStatus>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ById
+
+```
+Set-ZbxCepRule -Id <ulong[]> [-NewName <string>] [-Filter <ZabbixCepRuleFilterRequest>] [-WindowType <ZabbixCepRuleWindowType>] [-Window <ZabbixCepRuleWindowRequest>] [-Operation <ZabbixCepRuleOperationRequest[]>] [-Stop <ZabbixCepRuleExecution>] [-Position <int>] [-Description <string>] [-Status <ZabbixCepRuleStatus>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-An event processing rule matches incoming events against a filter within a time window and applies its operations to them, in sort order (Zabbix 8.0 and later). The Set-ZbxCepRule cmdlet changes the event processing rules given to -InputObject (names, ids or piped objects) with ceprule.update; a field whose parameter is not given keeps its value. Every event processing rule the pipeline brings is changed in one call when the pipeline ends, and -AdditionalProperty sets any other field by its API name. The command writes nothing unless -PassThru is given, which reads the changed event processing rules back and writes them; -WhatIf shows what would change.
+An event processing rule matches incoming events against a filter within a time window and applies its operations to them, in sort order (Zabbix 8.0 and later). The Set-ZbxCepRule cmdlet changes the event processing rules given to -Name, -Id or the pipeline with ceprule.update; a field whose parameter is not given keeps its value, and -NewName gives an event processing rule a new name. Every event processing rule the pipeline brings is changed in one call when the pipeline ends, and -AdditionalProperty sets any other field by its API name. The command writes nothing unless -PassThru is given, which reads the changed event processing rules back and writes them; -WhatIf shows what would change.
 
 ## EXAMPLES
 
 ### Example 1: Change an event processing rule
 
 ```powershell
-Set-ZbxCepRule -InputObject 'Tag web alerts' -Status Disabled
+Set-ZbxCepRule -Name 'Tag web alerts' -Status Disabled
 ```
 
 Disables the event processing rule Tag web alerts, so incoming events skip it.
@@ -28,31 +42,46 @@ Disables the event processing rule Tag web alerts, so incoming events skip it.
 ### Example 2: Change an event processing rule and write the result
 
 ```powershell
-Set-ZbxCepRule -InputObject 'Tag web alerts' -Status Disabled -PassThru
+Set-ZbxCepRule -Name 'Tag web alerts' -Status Disabled -PassThru
 ```
 
 The same change with -PassThru, which reads the event processing rule Tag web alerts back from the server and writes it; without it the command writes nothing.
 
 ## PARAMETERS
 
-### -InputObject
+### -Name
 
-The cep rule(s) to change or delete: ids, names or objects, from the pipeline or by position. -Id is an alias.
+The event processing rules to change, by name: case-insensitive and exact, with no wildcards; a name two event processing rules share is an error, and neither is changed. A piped name selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ZabbixReference<ZabbixCepRule>[]` |
-| Parameter sets | (All) |
-| Aliases | Id |
+| Type | `string[]` |
+| Parameter sets | ByName |
+| Aliases | none |
 | Required | True |
 | Position | 0 |
 | Default value | None |
-| Pipeline input | True (ByValue) |
+| Pipeline input | False |
 | Wildcards | False |
 
-### -Name
+### -Id
 
-Name of the event processing rule; it must be unique.
+The event processing rules to change, by id. A piped id selects the same way.
+
+| | |
+| --- | --- |
+| Type | `ulong[]` |
+| Parameter sets | ById |
+| Aliases | none |
+| Required | True |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -NewName
+
+Renames the event processing rule to this name. Name of the event processing rule; it must be unique.
 
 | | |
 | --- | --- |
@@ -60,7 +89,7 @@ Name of the event processing rule; it must be unique.
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
-| Position | 1 |
+| Position | Named |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
@@ -259,8 +288,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ZabbixReference<ZabbixCepRule>[]`: Bound to -InputObject (ByValue). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
-- `string`: Bound to -Name (ByPropertyName), -Description (ByPropertyName). Text.
+- `string`: Bound to -NewName (ByPropertyName), -Description (ByPropertyName). Text.
 - `ZabbixCepRuleFilterRequest`: Bound to -Filter (ByPropertyName). filter of a ZabbixCepRuleCreateRequest.
 - `ZabbixCepRuleWindowType`: Bound to -WindowType (ByPropertyName). The kind of time window an event processing rule collects events in.
 - `ZabbixCepRuleWindowRequest`: Bound to -Window (ByPropertyName). window of a ZabbixCepRuleCreateRequest.

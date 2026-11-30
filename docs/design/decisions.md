@@ -611,9 +611,25 @@ membership, a template link or a tag is put back by the `Add-` that pairs with i
 
 ### PowerShell: one reference currency, no static state
 
-`ZabbixReference<TEntity>` accepts an id, a name or a piped entity, and binds by property name too; `-Id` is an alias of
-`-InputObject` on generated `Set-`/`Remove-`. Every piece of session state lives on the per-runspace `ZabbixContext`
-(`ConditionalWeakTable<Runspace, ZabbixContext>`), never a static, so two runspaces never share a client.
+`ZabbixReference<TEntity>` accepts an id, a name or a piped entity, and binds by property name too. Every piece of session
+state lives on the per-runspace `ZabbixContext` (`ConditionalWeakTable<Runspace, ZabbixContext>`), never a static, so two
+runspaces never share a client.
+
+### PowerShell: a `Set-` or `Remove-` is told which objects as `Get-` is
+
+A generated `Set-` or `Remove-` (`ZabbixTargetCmdlet<TEntity>`) takes its objects by `-Name` (position 0; exact and
+case-insensitive, one object per name), by `-Id` (`ulong[]`, `Get-`'s type) or from the pipeline, each its own parameter
+set, `Pipeline` the default; the pipeline goes through a hidden `-InputObject` in every set that routes objects, ids and
+names through `ZabbixReference<T>.TryFrom`. One of the three: a pipeline beside `-Name` or `-Id` is one terminating
+error, and so is a command given none. `-Name` refuses a number or an object at binding, on `Get-` too. A `Set-`'s own
+name field is `-NewName`, named only. Where no name identifies the object (a host interface, a frontend module), `-Id`
+takes position 0 and there is no `-Name`. *Why:* Learn's "Support Parameter Sets" asks for every representation of the
+target, one parameter per set taking the pipeline by value, and standard names (`-Name` the resource's name, `-Id` its
+identifier, one type each on every command); the any-spelling `-InputObject` with an `-Id` alias that took names, a
+second positional argument that renamed, and `-Name` that selected on `Get-` and renamed on `Set-` were each a way to
+change the wrong object (`… | Set-ZbxHostGroup -Name x` renamed every piped group). The pipeline parameter is not typed as
+the object: PowerShell would make a read record of any row, and a row's columns could no longer be told from a record's
+own fields (`ZabbixPipedRecord`).
 
 ### PowerShell: binding through PowerShell's own seams
 

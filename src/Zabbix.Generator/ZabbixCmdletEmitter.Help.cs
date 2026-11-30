@@ -239,7 +239,7 @@ internal sealed partial class ZabbixCmdletEmitter
     // ----- Set and Remove --------------------------------------------------------------------------------------------
 
     // The pipeline that writes the object a Set or Remove example works on, and how the remarks name it; null when the
-    // object can be named directly (-InputObject 'name').
+    // object can be named directly (-Name 'name').
     private (string Find, string Found)? Target(ServiceDescription service, EntityInfo entity, ServiceHelp help, bool ownedByHost)
     {
         if (help.Find is not null) return (help.Find, help.Found ?? "the " + help.Noun);
@@ -258,17 +258,18 @@ internal sealed partial class ZabbixCmdletEmitter
         string command = "Set-Zbx" + entity.Noun;
         var description = new List<string>();
         if (SummarySentence(service) is { } summary) description.Add(summary);
-        description.Add("The " + command + " cmdlet changes the " + help.Nouns + " given to -InputObject (names, ids or piped objects) with " + service.Object + ".update; a field whose parameter is not given keeps its value.");
+        description.Add("The " + command + " cmdlet changes the " + help.Nouns + " given to " + Given(entity) + " with " + service.Object + ".update; a field whose parameter is not given keeps its value"
+            + (parameters.Any(p => Renames(service.Object, p.Field)) ? ", and -NewName gives " + help.WithArticle + " a new name." : "."));
         description.Add("Every " + help.Noun + " the pipeline brings is changed in one call when the pipeline ends, and -AdditionalProperty sets any other field by its API name.");
         description.Add("The command writes nothing unless -PassThru is given, which reads the changed " + help.Nouns + " back and writes them; -WhatIf shows what would change.");
 
         var examples = new List<(string, string, string)>();
         (string Arguments, string Note)? change = Change(service, help, parameters, siblingNames);
         (string Find, string Found)? target = Target(service, entity, help, OwnedByHost(service));
-        if (change is { } c && (target is not null || help.Sample is not null))
+        if (change is { } c && (target is not null || (help.Sample is not null && entity.NameField is not null)))
         {
             string named = target?.Found ?? "the " + help.Noun + " " + help.Sample;
-            string call = target is { } t ? t.Find + " | " + command + " " + c.Arguments : command + " -InputObject '" + help.Sample + "' " + c.Arguments;
+            string call = target is { } t ? t.Find + " | " + command + " " + c.Arguments : command + " -Name '" + help.Sample + "' " + c.Arguments;
             examples.Add(("Change " + help.WithArticle, call, c.Note.Replace("{target}", named)));
             examples.Add(("Change " + help.WithArticle + " and write the result", call + " -PassThru",
                 "The same change with -PassThru, which reads " + named + " back from the server and writes it; without it the command writes nothing."));
@@ -284,7 +285,7 @@ internal sealed partial class ZabbixCmdletEmitter
         {
             if (field.Wire == "status" && field.Kind.StartsWith("enum:", StringComparison.Ordinal) && _enums.TryGetValue(field.Kind.Substring(5), out EnumDescription? enumeration)
                 && enumeration.Members.FirstOrDefault(m => m.Name.StartsWith("Disabled", StringComparison.Ordinal)) is { } disabled)
-                return ("-" + CmdletPropertyName(service.Object, field) + " " + disabled.Name, Capitalized("disables {target}."));
+                return ("-" + CmdletPropertyName(service.Object, field, update: true) + " " + disabled.Name, Capitalized("disables {target}."));
         }
         if (parameters.Any(p => p.Field.Wire == "description" && p.Field.Kind == "string" && p.Field.Wire != EntityNameWire(service)))
             return ("-Description 'Owned by the operations team'", "Sets the description of {target}.");
@@ -299,16 +300,16 @@ internal sealed partial class ZabbixCmdletEmitter
         string command = "Remove-Zbx" + entity.Noun;
         var description = new List<string>();
         if (SummarySentence(service) is { } summary) description.Add(summary);
-        description.Add("The " + command + " cmdlet deletes the " + help.Nouns + " given to -InputObject (names, ids or piped objects) with " + service.Object + ".delete, all in one call when the pipeline ends.");
+        description.Add("The " + command + " cmdlet deletes the " + help.Nouns + " given to " + Given(entity) + " with " + service.Object + ".delete, all in one call when the pipeline ends.");
         description.Add("It asks for confirmation first unless -Confirm:$false or -Force is given, and -WhatIf lists what would be deleted.");
         description.Add("It writes nothing, and needs a connection made with Connect-ZbxServer.");
 
         var examples = new List<(string, string, string)>();
         (string Find, string Found)? target = Target(service, entity, help, OwnedByHost(service));
-        if (target is not null || help.Sample is not null)
+        if (target is not null || (help.Sample is not null && entity.NameField is not null))
         {
             string named = target?.Found ?? "the " + help.Noun + " " + help.Sample;
-            string call = target is { } t ? t.Find + " | " + command : command + " -InputObject '" + help.Sample + "'";
+            string call = target is { } t ? t.Find + " | " + command : command + " -Name '" + help.Sample + "'";
             examples.Add(("Delete " + help.WithArticle, call + " -Confirm:$false",
                 Capitalized("deletes " + named + ". -Confirm:$false skips the prompt the command shows by default.")));
             string? stem = target is null && entity.NameField is not null && help.Sample is not null ? Stem(help.Sample) : null;
@@ -319,6 +320,10 @@ internal sealed partial class ZabbixCmdletEmitter
         }
         EmitHelp(code, "Removes " + help.Nouns + ".", description, examples);
     }
+
+    // The ways a Set or Remove is told which objects to act on (ZabbixTargetCmdlet): names, ids or the pipeline; ids or
+    // the pipeline where no name identifies the object.
+    private static string Given(EntityInfo entity) => entity.NameField is null ? "-Id or the pipeline" : "-Name, -Id or the pipeline";
 
     // ----- builders ------------------------------------------------------------------------------------------------
 

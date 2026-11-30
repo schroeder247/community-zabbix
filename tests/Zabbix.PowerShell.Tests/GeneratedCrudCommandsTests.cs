@@ -89,7 +89,7 @@ public sealed class GeneratedCrudCommandsTests
     public async Task Set_ZbxHostGroup_resolves_by_name_reads_back_and_sends_only_the_bound_field()
     {
         await using FakeZabbix server = await FakeZabbix.StartAsync();
-        // -InputObject 'Databases' resolves the name through a case-insensitive search, and the post-update readback
+        // -Name 'Databases' resolves the name through a case-insensitive search, and the post-update readback
         // selects by the top-level groupids option, not filter.groupid, so the routing below tells the two apart by
         // whether a "search" with a "name" key is present at all.
         server.On("hostgroup.get", parameters => parameters.TryGetProperty("search", out JsonElement filter) && filter.TryGetProperty("name", out _)
@@ -99,7 +99,7 @@ public sealed class GeneratedCrudCommandsTests
         using Shell shell = Shell.Open();
         shell.Connect(server);
 
-        Run run = shell.Invoke("Set-ZbxHostGroup -InputObject 'Databases' -Name 'SQL servers' -PassThru");
+        Run run = shell.Invoke("Set-ZbxHostGroup -Name 'Databases' -NewName 'SQL servers' -PassThru");
 
         Assert.Empty(run.Errors);
         dynamic updated = Assert.Single(run.Output);
@@ -124,7 +124,7 @@ public sealed class GeneratedCrudCommandsTests
         using Shell shell = Shell.Open();
         shell.Connect(server);
 
-        Run run = shell.Invoke("Get-ZbxHostGroup | Set-ZbxHostGroup -Name 'SQL servers'");
+        Run run = shell.Invoke("Get-ZbxHostGroup | Set-ZbxHostGroup -NewName 'SQL servers'");
 
         Assert.Empty(run.Errors);
         JsonElement request = Assert.Single(server.ParamsOf("hostgroup.update")).EnumerateArray().Single();
@@ -142,7 +142,7 @@ public sealed class GeneratedCrudCommandsTests
         using Shell shell = Shell.Open();
         shell.Connect(server);
 
-        Run run = shell.Invoke("Remove-ZbxHostGroup -InputObject 'Databases' -Confirm:$false");
+        Run run = shell.Invoke("Remove-ZbxHostGroup -Name 'Databases' -Confirm:$false");
 
         Assert.Empty(run.Errors);
         JsonElement ids = Assert.Single(server.ParamsOf("hostgroup.delete"));
@@ -227,7 +227,7 @@ public sealed class GeneratedCrudCommandsTests
         using Shell shell = Shell.Open();
         shell.Connect(server);
 
-        Run run = shell.Invoke("Set-ZbxHostGroup -Id 5 -Name 'SQL servers'");
+        Run run = shell.Invoke("Set-ZbxHostGroup -Id 5 -NewName 'SQL servers'");
 
         Assert.Empty(run.Errors);
         Assert.Empty(run.Output);
@@ -236,7 +236,7 @@ public sealed class GeneratedCrudCommandsTests
     }
 
     [Fact]
-    public async Task Set_ZbxHostGroup_accepts_the_shipped_Id_spelling_of_InputObject()
+    public async Task Set_ZbxHostGroup_Id_changes_the_host_group_with_that_id_without_resolving_a_name()
     {
         await using FakeZabbix server = await FakeZabbix.StartAsync();
         server.On("hostgroup.update", """{"groupids":["5"]}""");
@@ -244,15 +244,17 @@ public sealed class GeneratedCrudCommandsTests
         using Shell shell = Shell.Open();
         shell.Connect(server);
 
-        Run run = shell.Invoke("Set-ZbxHostGroup -Id 5 -Name 'SQL servers'");
+        Run run = shell.Invoke("Set-ZbxHostGroup -Id 5 -NewName 'SQL servers'");
 
         Assert.Empty(run.Errors);
         JsonElement request = Assert.Single(server.ParamsOf("hostgroup.update")).EnumerateArray().Single();
         Assert.Equal("5", request.GetProperty("groupid").GetString());
+        Assert.Equal("SQL servers", request.GetProperty("name").GetString());
+        Assert.Empty(server.ParamsOf("hostgroup.get"));
     }
 
     [Fact]
-    public async Task Remove_ZbxHostGroup_accepts_the_shipped_Id_spelling_of_InputObject()
+    public async Task Remove_ZbxHostGroup_Id_deletes_the_host_group_with_that_id()
     {
         await using FakeZabbix server = await FakeZabbix.StartAsync();
         server.On("hostgroup.delete", """{"groupids":["5"]}""");
@@ -267,13 +269,10 @@ public sealed class GeneratedCrudCommandsTests
     }
 
     [Fact]
-    public async Task Remove_ZbxHostGroup_Id_also_takes_a_piped_object_like_InputObject_does()
+    public async Task Remove_ZbxHostGroup_takes_a_piped_object_through_its_hidden_InputObject()
     {
-        // -Id is an alias of -InputObject (the same ZabbixReference<T> parameter), not a second, independent
-        // parameter set: it shares InputObject's ValueFromPipeline binding, so a piped object resolves the same way
-        // whichever spelling named it. (A generic object's "Id" property does not bind through it — ZabbixReference's
-        // pipeline-by-value binding always runs its own argument transformation, which recognizes an id, a name, or
-        // the entity's own object, not an arbitrary property-name match.)
+        // The pipeline is its own parameter set (Pipeline, the default): the hidden InputObject routes the piped object to
+        // its id, as Get-'s does, and neither -Name nor -Id is bound.
         await using FakeZabbix server = await FakeZabbix.StartAsync();
         server.On("hostgroup.get", """[{"groupid":"5","name":"Databases"}]""");
         server.On("hostgroup.delete", """{"groupids":["5"]}""");

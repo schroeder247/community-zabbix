@@ -33,7 +33,7 @@ $lines = @(
     New-ZbxMapLine -X1 300 -Y1 60 -X2 300 -Y2 390 -LineType Dashed -LineWidth 1 -LineColor '999999'
     New-ZbxMapLine -X1 10 -Y1 50 -X2 590 -Y2 50 -LineType Solid -LineWidth 2 -LineColor '336699'
 )
-$null = Set-ZbxMap -InputObject 'Office map' -Line $lines
+$null = Set-ZbxMap -Name 'Office map' -Line $lines
 (Get-ZbxMap -Name 'Office map' -SelectLines).Lines | Format-Table x1, y1, x2, y2, line_type, line_color
 ```
 

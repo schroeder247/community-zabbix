@@ -7,20 +7,34 @@ Changes an SLA.
 
 ## SYNTAX
 
+### Pipeline (Default)
+
 ```
-Set-ZbxSla [-InputObject] <ZabbixReference<ZabbixSlaRecord>[]> [[-Name] <string>] [-Period <ZabbixSlaPeriod>] [-Slo <double>] [-EffectiveDate <DateTimeOffset>] [-Timezone <string>] [-Status <ZabbixSlaStatus>] [-Description <string>] [-ServiceTag <ZabbixSlaServiceTagRequest[]>] [-Schedule <ZabbixSlaScheduleRequest[]>] [-ExcludedDowntime <ZabbixSlaExcludedDowntimeRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxSla [-NewName <string>] [-Period <ZabbixSlaPeriod>] [-Slo <double>] [-EffectiveDate <DateTimeOffset>] [-Timezone <string>] [-Status <ZabbixSlaStatus>] [-Description <string>] [-ServiceTag <ZabbixSlaServiceTagRequest[]>] [-Schedule <ZabbixSlaScheduleRequest[]>] [-ExcludedDowntime <ZabbixSlaExcludedDowntimeRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ByName
+
+```
+Set-ZbxSla [-Name] <string[]> [-NewName <string>] [-Period <ZabbixSlaPeriod>] [-Slo <double>] [-EffectiveDate <DateTimeOffset>] [-Timezone <string>] [-Status <ZabbixSlaStatus>] [-Description <string>] [-ServiceTag <ZabbixSlaServiceTagRequest[]>] [-Schedule <ZabbixSlaScheduleRequest[]>] [-ExcludedDowntime <ZabbixSlaExcludedDowntimeRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ById
+
+```
+Set-ZbxSla -Id <ulong[]> [-NewName <string>] [-Period <ZabbixSlaPeriod>] [-Slo <double>] [-EffectiveDate <DateTimeOffset>] [-Timezone <string>] [-Status <ZabbixSlaStatus>] [-Description <string>] [-ServiceTag <ZabbixSlaServiceTagRequest[]>] [-Schedule <ZabbixSlaScheduleRequest[]>] [-ExcludedDowntime <ZabbixSlaExcludedDowntimeRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-A service level agreement sets the uptime a set of services should reach in each reporting period, and reports what they reached. The Set-ZbxSla cmdlet changes the SLAs given to -InputObject (names, ids or piped objects) with sla.update; a field whose parameter is not given keeps its value. Every SLA the pipeline brings is changed in one call when the pipeline ends, and -AdditionalProperty sets any other field by its API name. The command writes nothing unless -PassThru is given, which reads the changed SLAs back and writes them; -WhatIf shows what would change.
+A service level agreement sets the uptime a set of services should reach in each reporting period, and reports what they reached. The Set-ZbxSla cmdlet changes the SLAs given to -Name, -Id or the pipeline with sla.update; a field whose parameter is not given keeps its value, and -NewName gives an SLA a new name. Every SLA the pipeline brings is changed in one call when the pipeline ends, and -AdditionalProperty sets any other field by its API name. The command writes nothing unless -PassThru is given, which reads the changed SLAs back and writes them; -WhatIf shows what would change.
 
 ## EXAMPLES
 
 ### Example 1: Change an SLA
 
 ```powershell
-Set-ZbxSla -InputObject 'Business hours SLA' -Slo 99.5
+Set-ZbxSla -Name 'Business hours SLA' -Slo 99.5
 ```
 
 Lowers the objective of the SLA Business hours SLA to 99.5 percent.
@@ -28,31 +42,46 @@ Lowers the objective of the SLA Business hours SLA to 99.5 percent.
 ### Example 2: Change an SLA and write the result
 
 ```powershell
-Set-ZbxSla -InputObject 'Business hours SLA' -Slo 99.5 -PassThru
+Set-ZbxSla -Name 'Business hours SLA' -Slo 99.5 -PassThru
 ```
 
 The same change with -PassThru, which reads the SLA Business hours SLA back from the server and writes it; without it the command writes nothing.
 
 ## PARAMETERS
 
-### -InputObject
+### -Name
 
-The sla(s) to change or delete: ids, names or objects, from the pipeline or by position. -Id is an alias.
+The SLAs to change, by name: case-insensitive and exact, with no wildcards; a name two SLAs share is an error, and neither is changed. A piped name selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ZabbixReference<ZabbixSlaRecord>[]` |
-| Parameter sets | (All) |
-| Aliases | Id |
+| Type | `string[]` |
+| Parameter sets | ByName |
+| Aliases | none |
 | Required | True |
 | Position | 0 |
 | Default value | None |
-| Pipeline input | True (ByValue) |
+| Pipeline input | False |
 | Wildcards | False |
 
-### -Name
+### -Id
 
-Name of the SLA.
+The SLAs to change, by id. A piped id selects the same way.
+
+| | |
+| --- | --- |
+| Type | `ulong[]` |
+| Parameter sets | ById |
+| Aliases | none |
+| Required | True |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -NewName
+
+Renames the SLA to this name. Name of the SLA.
 
 | | |
 | --- | --- |
@@ -60,7 +89,7 @@ Name of the SLA.
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
-| Position | 1 |
+| Position | Named |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
@@ -274,8 +303,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ZabbixReference<ZabbixSlaRecord>[]`: Bound to -InputObject (ByValue). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
-- `string`: Bound to -Name (ByPropertyName), -Timezone (ByPropertyName), -Description (ByPropertyName). Text.
+- `string`: Bound to -NewName (ByPropertyName), -Timezone (ByPropertyName), -Description (ByPropertyName). Text.
 - `ZabbixSlaPeriod`: Bound to -Period (ByPropertyName). The SLA period values: ZBX_SLA_PERIOD_* in defines.inc.php.
 - `double`: Bound to -Slo (ByPropertyName).
 - `DateTimeOffset`: Bound to -EffectiveDate (ByPropertyName).

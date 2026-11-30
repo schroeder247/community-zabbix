@@ -13,7 +13,7 @@ New-ZbxProxy -Name 'proxy-02' -OperatingMode Passive -Address '10.0.0.40' -Port 
     Select-Object Name, OperatingMode, Address, Port, Description
 #endregion
 
-Remove-ZbxProxy -InputObject 'proxy-01', 'proxy-02' -Confirm:$false
+Remove-ZbxProxy -Name 'proxy-01', 'proxy-02' -Confirm:$false
 
 #region Create a proxy and hand it hosts
 # -Host takes host names, ids or objects: those hosts are monitored by this proxy from now on (their MonitoredBy
@@ -22,8 +22,8 @@ New-ZbxProxy -Name 'proxy-01' -OperatingMode Active -AllowedAddresses '10.0.0.0/
 Get-ZbxHost -Name 'web-01', 'db-01' | Select-Object HostName, MonitoredBy, ProxyId
 #endregion
 
-Set-ZbxHost -InputObject 'web-01', 'db-01' -MonitoredBy Server | Out-Null
-Remove-ZbxProxy -InputObject 'proxy-01' -Confirm:$false
+Set-ZbxHost -Name 'web-01', 'db-01' -MonitoredBy Server | Out-Null
+Remove-ZbxProxy -Name 'proxy-01' -Confirm:$false
 
 #region Create an active proxy that must use TLS with a pre-shared key
 # -TlsAccept is what the server accepts from an active proxy; the PSK and its identity are SecureStrings and are

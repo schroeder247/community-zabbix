@@ -9,7 +9,8 @@ namespace Community.Zabbix.PowerShell.Tests;
 /// both a "host" wire field (the technical, unique name; <c>HostName</c> on every record) and a "name" wire field
 /// (the visible name; <c>VisibleName</c>). The cmdlets take the technical name as <c>-Name</c> (alias <c>-Host</c>), the
 /// name <c>Get-ZbxHost -Name</c> selects by, and the visible name as <c>-DisplayName</c>, on every object with both
-/// (<c>cmdlets.objects.&lt;object&gt;.names</c>).
+/// (<c>cmdlets.objects.&lt;object&gt;.names</c>). On a <c>Set-</c>, <c>-Name</c> selects the objects to change, as on
+/// <c>Get-</c>, and the new technical name is <c>-NewName</c>, which takes no alias.
 /// </summary>
 public sealed class TechnicalNameAliasTests
 {
@@ -128,6 +129,35 @@ public sealed class TechnicalNameAliasTests
 
         Assert.Empty(run.Errors);
         Assert.DoesNotContain(server.Calls, c => c.Method == "hostgroup.get");
+    }
+
+    [Fact]
+    public async Task Set_ZbxHost_Name_selects_the_host_and_NewName_renames_it_beside_the_display_name()
+    {
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("host.get", FakeZabbix.Hosts(("10084", "web-01"))).On("host.update", """{"hostids":["10084"]}""");
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run run = shell.Invoke("Set-ZbxHost -Name web-01 -NewName web-02 -DisplayName 'Web Two' -Confirm:$false");
+
+        Assert.Empty(run.Errors);
+        Assert.Contains("web-01", Assert.Single(server.ParamsOf("host.get")).GetProperty("search").GetProperty("host").GetRawText(), StringComparison.Ordinal);
+        JsonElement update = Assert.Single(Assert.Single(server.ParamsOf("host.update")).EnumerateArray());
+        Assert.Equal("10084", update.GetProperty("hostid").GetString());
+        Assert.Equal("web-02", update.GetProperty("host").GetString());
+        Assert.Equal("Web Two", update.GetProperty("name").GetString());
+    }
+
+    [Fact]
+    public void Set_ZbxHost_NewName_takes_no_alias_and_no_position()
+    {
+        using Shell shell = Shell.Open();
+
+        Run run = shell.Invoke("$p = (Get-Command Set-ZbxHost).Parameters; '{0} {1} {2}' -f $p['NewName'].Aliases.Count, ($p['NewName'].ParameterSets.Values.Position | Select-Object -Unique), $p.ContainsKey('Host')");
+
+        Assert.Empty(run.Errors);
+        Assert.Equal("0 -2147483648 False", Assert.Single(run.Output).ToString());
     }
 
     [Fact]

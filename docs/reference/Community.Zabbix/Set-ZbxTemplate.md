@@ -7,47 +7,76 @@ Changes a template.
 
 ## SYNTAX
 
+### Pipeline (Default)
+
 ```
-Set-ZbxTemplate [-InputObject] <ZabbixReference<ZabbixTemplate>[]> [[-Name] <string>] [-Uuid <string>] [-DisplayName <string>] [-Description <string>] [-VendorName <string>] [-VendorVersion <string>] [-Group <ZabbixReference<ZabbixTemplateGroup>[]>] [-LinkedTemplate <ZabbixReference<ZabbixTemplate>[]>] [-TemplatesClear <ZabbixReference<ZabbixTemplate>[]>] [-Tag <ZabbixTagRequest[]>] [-Macro <ZabbixTemplateUpdateMacroRequest[]>] [-WizardReady <ZabbixTemplateWizardReady>] [-Readme <string>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxTemplate [-Uuid <string>] [-NewName <string>] [-DisplayName <string>] [-Description <string>] [-VendorName <string>] [-VendorVersion <string>] [-Group <ZabbixReference<ZabbixTemplateGroup>[]>] [-LinkedTemplate <ZabbixReference<ZabbixTemplate>[]>] [-TemplatesClear <ZabbixReference<ZabbixTemplate>[]>] [-Tag <ZabbixTagRequest[]>] [-Macro <ZabbixTemplateUpdateMacroRequest[]>] [-WizardReady <ZabbixTemplateWizardReady>] [-Readme <string>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ByName
+
+```
+Set-ZbxTemplate [-Name] <string[]> [-Uuid <string>] [-NewName <string>] [-DisplayName <string>] [-Description <string>] [-VendorName <string>] [-VendorVersion <string>] [-Group <ZabbixReference<ZabbixTemplateGroup>[]>] [-LinkedTemplate <ZabbixReference<ZabbixTemplate>[]>] [-TemplatesClear <ZabbixReference<ZabbixTemplate>[]>] [-Tag <ZabbixTagRequest[]>] [-Macro <ZabbixTemplateUpdateMacroRequest[]>] [-WizardReady <ZabbixTemplateWizardReady>] [-Readme <string>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ById
+
+```
+Set-ZbxTemplate -Id <ulong[]> [-Uuid <string>] [-NewName <string>] [-DisplayName <string>] [-Description <string>] [-VendorName <string>] [-VendorVersion <string>] [-Group <ZabbixReference<ZabbixTemplateGroup>[]>] [-LinkedTemplate <ZabbixReference<ZabbixTemplate>[]>] [-TemplatesClear <ZabbixReference<ZabbixTemplate>[]>] [-Tag <ZabbixTagRequest[]>] [-Macro <ZabbixTemplateUpdateMacroRequest[]>] [-WizardReady <ZabbixTemplateWizardReady>] [-Readme <string>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-A template is a reusable set of items, triggers, graphs, discovery rules and dashboards; linking it to a host gives the host all of them. The Set-ZbxTemplate cmdlet changes the templates given to -InputObject (names, ids or piped objects) with template.update; a field whose parameter is not given keeps its value. Every template the pipeline brings is changed in one call when the pipeline ends, and -AdditionalProperty sets any other field by its API name. The command writes nothing unless -PassThru is given, which reads the changed templates back and writes them; -WhatIf shows what would change.
+A template is a reusable set of items, triggers, graphs, discovery rules and dashboards; linking it to a host gives the host all of them. The Set-ZbxTemplate cmdlet changes the templates given to -Name, -Id or the pipeline with template.update; a field whose parameter is not given keeps its value, and -NewName gives a template a new name. Every template the pipeline brings is changed in one call when the pipeline ends, and -AdditionalProperty sets any other field by its API name. The command writes nothing unless -PassThru is given, which reads the changed templates back and writes them; -WhatIf shows what would change.
 
 ## EXAMPLES
 
 ### Example 1: Describe a template
 
 ```powershell
-Set-ZbxTemplate -InputObject 'Web App' -Description 'Monitors the web application tier' -PassThru | Select-Object HostName, Description
+Set-ZbxTemplate -Name 'Web App' -Description 'Monitors the web application tier' -PassThru | Select-Object HostName, Description
 ```
 
--InputObject (position 0) takes the template's name, id or object.
+-Name (position 0) takes the template's name, -Id its id, and the pipeline the template object.
 
 ### Example 2: Set a template's macros
 
 ```powershell
-Set-ZbxTemplate -InputObject 'Web App' -Macro @{ macro = '{$APP.PORT}'; value = '8080' }, @{ macro = '{$APP.TIMEOUT}'; value = '5s' }
+Set-ZbxTemplate -Name 'Web App' -Macro @{ macro = '{$APP.PORT}'; value = '8080' }, @{ macro = '{$APP.TIMEOUT}'; value = '5s' }
 ```
 
 -Macro replaces the template's macros; a host linked to the template inherits them unless it sets its own.
 
 ## PARAMETERS
 
-### -InputObject
+### -Name
 
-The template(s) to change or delete: ids, names or objects, from the pipeline or by position. -Id is an alias.
+The templates to change, by name: case-insensitive and exact, with no wildcards; a name two templates share is an error, and neither is changed. A piped name selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ZabbixReference<ZabbixTemplate>[]` |
-| Parameter sets | (All) |
-| Aliases | Id |
+| Type | `string[]` |
+| Parameter sets | ByName |
+| Aliases | none |
 | Required | True |
 | Position | 0 |
 | Default value | None |
-| Pipeline input | True (ByValue) |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -Id
+
+The templates to change, by id. A piped id selects the same way.
+
+| | |
+| --- | --- |
+| Type | `ulong[]` |
+| Parameter sets | ById |
+| Aliases | none |
+| Required | True |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
 | Wildcards | False |
 
 ### -Uuid
@@ -65,17 +94,17 @@ Universally unique identifier of the template, which matches it to the same temp
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -Name
+### -NewName
 
-Technical name of the template, unique among hosts and templates.
+Renames the template to this name. Technical name of the template, unique among hosts and templates.
 
 | | |
 | --- | --- |
 | Type | `string` |
 | Parameter sets | (All) |
-| Aliases | Host |
+| Aliases | none |
 | Required | False |
-| Position | 1 |
+| Position | Named |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
@@ -319,9 +348,9 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ZabbixReference<ZabbixTemplate>[]`: Bound to -InputObject (ByValue), -LinkedTemplate (ByPropertyName), -TemplatesClear (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
-- `string`: Bound to -Uuid (ByPropertyName), -Name (ByPropertyName), -DisplayName (ByPropertyName), -Description (ByPropertyName), -VendorName (ByPropertyName), -VendorVersion (ByPropertyName), -Readme (ByPropertyName). Text.
+- `string`: Bound to -Uuid (ByPropertyName), -NewName (ByPropertyName), -DisplayName (ByPropertyName), -Description (ByPropertyName), -VendorName (ByPropertyName), -VendorVersion (ByPropertyName), -Readme (ByPropertyName). Text.
 - `ZabbixReference<ZabbixTemplateGroup>[]`: Bound to -Group (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
+- `ZabbixReference<ZabbixTemplate>[]`: Bound to -LinkedTemplate (ByPropertyName), -TemplatesClear (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixTagRequest[]`: Bound to -Tag (ByPropertyName). A tag to set on an object: a name with an optional value, such as env=prod.
 - `ZabbixTemplateUpdateMacroRequest[]`: Bound to -Macro (ByPropertyName). macros of a ZabbixTemplateUpdateRequest.
 - `ZabbixTemplateWizardReady`: Bound to -WizardReady (ByPropertyName). The template wizard ready values: ZBX_WIZARD_* in defines.inc.php.

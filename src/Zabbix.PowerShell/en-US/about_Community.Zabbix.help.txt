@@ -63,11 +63,14 @@ LONG DESCRIPTION
 
     Changing objects
         New- creates and writes the created object. Set- and Remove- take
-        the objects to change from the pipeline or -InputObject, as ids,
-        names or objects; Set- writes nothing unless -PassThru is given:
+        the objects to change by -Name (exact names), by -Id, or from the
+        pipeline (objects, ids or names), one of the three; a Set- renames
+        with -NewName, and writes nothing unless -PassThru is given:
 
             New-ZbxHostGroup -Name 'Databases'
             Get-ZbxHost -Name 'web-*' | Set-ZbxHost -Description 'web tier'
+            Set-ZbxHostGroup -Name 'Databases' -NewName 'SQL servers'
+            Remove-ZbxHost -Id 10084
             Get-ZbxHost -Name 'web-02' | Remove-ZbxHost
 
         New- and Set- have ConfirmImpact Medium (no prompt by default;

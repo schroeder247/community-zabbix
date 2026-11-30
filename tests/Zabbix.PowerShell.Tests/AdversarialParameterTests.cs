@@ -34,17 +34,27 @@ public sealed class AdversarialParameterTests
     [InlineData("Get-ZbxHost -Limit 0")]
     [InlineData("Get-ZbxHost -SortOrder Sideways")]
     [InlineData("Get-ZbxHost -Filter $null")]
-    [InlineData("Remove-ZbxHost -InputObject $null -Confirm:$false")]
-    [InlineData("Remove-ZbxHost -InputObject '' -Confirm:$false")]
-    [InlineData("Remove-ZbxHost -InputObject '   ' -Confirm:$false")]
-    [InlineData("Remove-ZbxHost -InputObject @() -Confirm:$false")]
-    [InlineData("Remove-ZbxHost -InputObject @($null) -Confirm:$false")]
+    [InlineData("Get-ZbxHost 10084")]
+    [InlineData("Get-ZbxHost -Name (Get-Date)")]
+    [InlineData("Remove-ZbxHost -Name $null -Confirm:$false")]
+    [InlineData("Remove-ZbxHost -Name '' -Confirm:$false")]
+    [InlineData("Remove-ZbxHost -Name '   ' -Confirm:$false")]
+    [InlineData("Remove-ZbxHost -Name @() -Confirm:$false")]
+    [InlineData("Remove-ZbxHost -Name @($null) -Confirm:$false")]
+    [InlineData("Remove-ZbxHost -Name (Get-Date) -Confirm:$false")]
+    [InlineData("Remove-ZbxHost -Name @{ hostid = '1' } -Confirm:$false")]
+    [InlineData("Remove-ZbxHost 10084 -Confirm:$false")]
+    [InlineData("Remove-ZbxHost -Id $null -Confirm:$false")]
+    [InlineData("Remove-ZbxHost -Id '' -Confirm:$false")]
+    [InlineData("Remove-ZbxHost -Id 'web-01' -Confirm:$false")]
+    [InlineData("Remove-ZbxHost -Id 0 -Confirm:$false")]
+    [InlineData("Remove-ZbxHost -Id @() -Confirm:$false")]
     [InlineData("Remove-ZbxHost -InputObject (Get-Date) -Confirm:$false")]
     [InlineData("Remove-ZbxHost -InputObject @{ hostid = '1' } -Confirm:$false")]
     [InlineData("New-ZbxItem -HostId 1 -Name n -Key k -Type NotAType -ValueType Float -Confirm:$false")]
     [InlineData("New-ZbxItem -HostId 1 -Name n -Key k -Type Zabbix -ValueType 'Float; rm -rf' -Confirm:$false")]
     [InlineData("New-ZbxItem -HostId 'x' -Name n -Key k -Type Zabbix -ValueType Float -Confirm:$false")]
-    [InlineData("Set-ZbxItem -InputObject 1 -Status Paused -Confirm:$false")]
+    [InlineData("Set-ZbxItem -Id 1 -Status Paused -Confirm:$false")]
     [InlineData("Connect-ZbxServer -Uri $null")]
     [InlineData("Connect-ZbxServer -Uri 'http://127.0.0.1:1/' -ApiToken $null")]
     [InlineData("Connect-ZbxServer -Uri 'http://127.0.0.1:1/' -Name ''")]
@@ -118,7 +128,7 @@ public sealed class AdversarialParameterTests
         using Shell shell = Shell.Open();
         shell.Connect(server);
 
-        Run run = shell.Invoke("Remove-ZbxHost -InputObject (1..10000) -Confirm:$false");
+        Run run = shell.Invoke("Remove-ZbxHost -Id (1..10000) -Confirm:$false");
 
         Assert.Empty(run.Errors);
         Assert.Empty(server.ParamsOf("host.get"));

@@ -17,6 +17,6 @@ $rules = @(
     New-ZbxServiceStatusRule -Type AtLeastPercentWithStatusOrAbove -LimitValue 50 -LimitStatus Average -NewStatus High
     New-ZbxServiceStatusRule -Type AtLeastNWithStatusOrAbove -LimitValue 2 -LimitStatus Disaster -NewStatus Disaster
 )
-$null = Set-ZbxService -InputObject 'Web checkout' -StatusRule $rules
+$null = Set-ZbxService -Name 'Web checkout' -StatusRule $rules
 (Get-ZbxService -Name 'Web checkout' -SelectStatusRules).StatusRules | Format-Table Type, LimitValue, LimitStatus, NewStatus
 #endregion

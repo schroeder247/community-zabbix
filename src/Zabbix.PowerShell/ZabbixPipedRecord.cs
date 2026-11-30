@@ -33,13 +33,13 @@ internal static class ZabbixPipedRecord
     /// <param name="cmdlet">The command.</param>
     /// <param name="record">The piped record's type.</param>
     /// <param name="written">The parameters written on the command line, which the pipeline never rebinds.</param>
-    /// <param name="exempt">A parameter the pipeline binds by value (the command's own <c>-InputObject</c>).</param>
+    /// <param name="exempt">The parameter the pipeline binds by value (the command's own hidden <c>-InputObject</c>).</param>
     public static void DropForeign(PSCmdlet cmdlet, Type record, IReadOnlySet<string> written, string exempt)
     {
         string? own = ZabbixEntities.IdMemberOf(record);
         foreach (string key in cmdlet.MyInvocation.BoundParameters.Keys.ToArray())
         {
-            if (key == exempt || key == "PipedRecord" || written.Contains(key)) continue;
+            if (key == exempt || written.Contains(key)) continue;
             PropertyInfo? property = cmdlet.GetType().GetProperty(key);
             if (property is null || Owns(property, record, own)) continue;
             property.SetValue(cmdlet, property.PropertyType.IsValueType && Nullable.GetUnderlyingType(property.PropertyType) is null ? Activator.CreateInstance(property.PropertyType) : null);
@@ -55,7 +55,7 @@ internal static class ZabbixPipedRecord
     /// <param name="written">The parameters written on the command line.</param>
     /// <param name="exempt">The by-value parameter.</param>
     public static bool BoundAny(PSCmdlet cmdlet, IReadOnlySet<string> written, string exempt)
-        => cmdlet.MyInvocation.BoundParameters.Keys.Any(key => key != exempt && key != "PipedRecord" && !written.Contains(key));
+        => cmdlet.MyInvocation.BoundParameters.Keys.Any(key => key != exempt && !written.Contains(key));
 
     /// <summary>Why a piped object bound nothing, for the refusal's message.</summary>
     /// <param name="piped">The piped object, unwrapped.</param>

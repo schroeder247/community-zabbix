@@ -7,20 +7,34 @@ Changes a user group.
 
 ## SYNTAX
 
+### Pipeline (Default)
+
 ```
-Set-ZbxUserGroup [-InputObject] <ZabbixReference<ZabbixUserGroup>[]> [[-Name] <string>] [-DebugMode <bool>] [-GuiAccess <ZabbixGuiAccess>] [-UsersStatus <ZabbixGroupStatus>] [-UserDirectoryId <ulong>] [-MfaStatus <bool>] [-MfaId <ulong>] [-Right <ZabbixUserGroupRightRequest[]>] [-HostGroupRight <ZabbixUserGroupHostGroupRightRequest[]>] [-TemplateGroupRight <ZabbixUserGroupTemplateGroupRightRequest[]>] [-TagFilter <ZabbixUserGroupTagFilterRequest[]>] [-User <ZabbixReference<ZabbixUser>[]>] [-ApmFilter <ZabbixUserGroupApmFilterRequest[]>] [-Proxy <ZabbixReference<ZabbixProxy>[]>] [-ProxyGroup <ZabbixReference<ZabbixProxyGroup>[]>] [-ProxyMode <ZabbixProxyMode>] [-ProxyGroupMode <ZabbixProxyGroupMode>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxUserGroup [-NewName <string>] [-DebugMode <bool>] [-GuiAccess <ZabbixGuiAccess>] [-UsersStatus <ZabbixGroupStatus>] [-UserDirectoryId <ulong>] [-MfaStatus <bool>] [-MfaId <ulong>] [-Right <ZabbixUserGroupRightRequest[]>] [-HostGroupRight <ZabbixUserGroupHostGroupRightRequest[]>] [-TemplateGroupRight <ZabbixUserGroupTemplateGroupRightRequest[]>] [-TagFilter <ZabbixUserGroupTagFilterRequest[]>] [-User <ZabbixReference<ZabbixUser>[]>] [-ApmFilter <ZabbixUserGroupApmFilterRequest[]>] [-Proxy <ZabbixReference<ZabbixProxy>[]>] [-ProxyGroup <ZabbixReference<ZabbixProxyGroup>[]>] [-ProxyMode <ZabbixProxyMode>] [-ProxyGroupMode <ZabbixProxyGroupMode>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ByName
+
+```
+Set-ZbxUserGroup [-Name] <string[]> [-NewName <string>] [-DebugMode <bool>] [-GuiAccess <ZabbixGuiAccess>] [-UsersStatus <ZabbixGroupStatus>] [-UserDirectoryId <ulong>] [-MfaStatus <bool>] [-MfaId <ulong>] [-Right <ZabbixUserGroupRightRequest[]>] [-HostGroupRight <ZabbixUserGroupHostGroupRightRequest[]>] [-TemplateGroupRight <ZabbixUserGroupTemplateGroupRightRequest[]>] [-TagFilter <ZabbixUserGroupTagFilterRequest[]>] [-User <ZabbixReference<ZabbixUser>[]>] [-ApmFilter <ZabbixUserGroupApmFilterRequest[]>] [-Proxy <ZabbixReference<ZabbixProxy>[]>] [-ProxyGroup <ZabbixReference<ZabbixProxyGroup>[]>] [-ProxyMode <ZabbixProxyMode>] [-ProxyGroupMode <ZabbixProxyGroupMode>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ById
+
+```
+Set-ZbxUserGroup -Id <ulong[]> [-NewName <string>] [-DebugMode <bool>] [-GuiAccess <ZabbixGuiAccess>] [-UsersStatus <ZabbixGroupStatus>] [-UserDirectoryId <ulong>] [-MfaStatus <bool>] [-MfaId <ulong>] [-Right <ZabbixUserGroupRightRequest[]>] [-HostGroupRight <ZabbixUserGroupHostGroupRightRequest[]>] [-TemplateGroupRight <ZabbixUserGroupTemplateGroupRightRequest[]>] [-TagFilter <ZabbixUserGroupTagFilterRequest[]>] [-User <ZabbixReference<ZabbixUser>[]>] [-ApmFilter <ZabbixUserGroupApmFilterRequest[]>] [-Proxy <ZabbixReference<ZabbixProxy>[]>] [-ProxyGroup <ZabbixReference<ZabbixProxyGroup>[]>] [-ProxyMode <ZabbixProxyMode>] [-ProxyGroupMode <ZabbixProxyGroupMode>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-A user group is a named set of users that sets their permissions on host and template groups, their frontend access and their authentication. The Set-ZbxUserGroup cmdlet changes the user groups given to -InputObject (names, ids or piped objects) with usergroup.update; a field whose parameter is not given keeps its value. Every user group the pipeline brings is changed in one call when the pipeline ends, and -AdditionalProperty sets any other field by its API name. The command writes nothing unless -PassThru is given, which reads the changed user groups back and writes them; -WhatIf shows what would change.
+A user group is a named set of users that sets their permissions on host and template groups, their frontend access and their authentication. The Set-ZbxUserGroup cmdlet changes the user groups given to -Name, -Id or the pipeline with usergroup.update; a field whose parameter is not given keeps its value, and -NewName gives a user group a new name. Every user group the pipeline brings is changed in one call when the pipeline ends, and -AdditionalProperty sets any other field by its API name. The command writes nothing unless -PassThru is given, which reads the changed user groups back and writes them; -WhatIf shows what would change.
 
 ## EXAMPLES
 
 ### Example 1: Change a user group
 
 ```powershell
-Set-ZbxUserGroup -InputObject 'Night shift' -GuiAccess Disabled
+Set-ZbxUserGroup -Name 'Night shift' -GuiAccess Disabled
 ```
 
 Keeps the members of the user group Night shift out of the frontend; the API still accepts them.
@@ -28,31 +42,46 @@ Keeps the members of the user group Night shift out of the frontend; the API sti
 ### Example 2: Change a user group and write the result
 
 ```powershell
-Set-ZbxUserGroup -InputObject 'Night shift' -GuiAccess Disabled -PassThru
+Set-ZbxUserGroup -Name 'Night shift' -GuiAccess Disabled -PassThru
 ```
 
 The same change with -PassThru, which reads the user group Night shift back from the server and writes it; without it the command writes nothing.
 
 ## PARAMETERS
 
-### -InputObject
+### -Name
 
-The user group(s) to change or delete: ids, names or objects, from the pipeline or by position. -Id is an alias.
+The user groups to change, by name: case-insensitive and exact, with no wildcards; a name two user groups share is an error, and neither is changed. A piped name selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ZabbixReference<ZabbixUserGroup>[]` |
-| Parameter sets | (All) |
-| Aliases | Id |
+| Type | `string[]` |
+| Parameter sets | ByName |
+| Aliases | none |
 | Required | True |
 | Position | 0 |
 | Default value | None |
-| Pipeline input | True (ByValue) |
+| Pipeline input | False |
 | Wildcards | False |
 
-### -Name
+### -Id
 
-The unique name of the user group.
+The user groups to change, by id. A piped id selects the same way.
+
+| | |
+| --- | --- |
+| Type | `ulong[]` |
+| Parameter sets | ById |
+| Aliases | none |
+| Required | True |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -NewName
+
+Renames the user group to this name. The unique name of the user group.
 
 | | |
 | --- | --- |
@@ -60,7 +89,7 @@ The unique name of the user group.
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
-| Position | 1 |
+| Position | Named |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
@@ -379,8 +408,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ZabbixReference<ZabbixUserGroup>[]`: Bound to -InputObject (ByValue). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
-- `string`: Bound to -Name (ByPropertyName). Text.
+- `string`: Bound to -NewName (ByPropertyName). Text.
 - `bool`: Bound to -DebugMode (ByPropertyName), -MfaStatus (ByPropertyName). True or false.
 - `ZabbixGuiAccess`: Bound to -GuiAccess (ByPropertyName). The GUI access values: GROUP_GUI_ACCESS_* in defines.inc.php.
 - `ZabbixGroupStatus`: Bound to -UsersStatus (ByPropertyName). The group status values: GROUP_STATUS_* in defines.inc.php.

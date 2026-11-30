@@ -102,7 +102,7 @@ public sealed class ErrorAndConfirmationTests
         using Shell shell = Shell.Open();
         shell.Connect(server);
 
-        Run run = shell.Invoke("Remove-ZbxTestHost 10084");
+        Run run = shell.Invoke("Remove-ZbxTestHost -Id 10084");
 
         Assert.NotEmpty(run.Errors);
         Assert.Empty(server.ParamsOf("host.delete"));
@@ -174,7 +174,7 @@ public sealed class ErrorAndConfirmationTests
         using Shell shell = Shell.Open();
         shell.Connect(server);
 
-        Run run = shell.Invoke("Remove-ZbxTestHost 10084 -Force");
+        Run run = shell.Invoke("Remove-ZbxTestHost -Id 10084 -Force");
 
         Assert.Empty(run.Errors);
         Assert.Equal("""["10084"]""", Assert.Single(server.ParamsOf("host.delete")).GetRawText());
@@ -188,7 +188,7 @@ public sealed class ErrorAndConfirmationTests
         using Shell shell = Shell.Open();
         shell.Connect(server);
 
-        Run run = shell.Invoke("Remove-ZbxTestHost 10084 -Force -Confirm");
+        Run run = shell.Invoke("Remove-ZbxTestHost -Id 10084 -Force -Confirm");
 
         Assert.NotEmpty(run.Errors);
         Assert.Empty(server.ParamsOf("host.delete"));
@@ -201,7 +201,7 @@ public sealed class ErrorAndConfirmationTests
         using Shell shell = Shell.Open();
         shell.Connect(server);
 
-        Run run = shell.Invoke("$WhatIfPreference = $true; Remove-ZbxTestHost 10084 -Force");
+        Run run = shell.Invoke("$WhatIfPreference = $true; Remove-ZbxTestHost -Id 10084 -Force");
 
         Assert.Empty(run.Errors);
         Assert.Empty(server.ParamsOf("host.delete"));
@@ -215,7 +215,7 @@ public sealed class ErrorAndConfirmationTests
         using Shell shell = Shell.Open();
         shell.Connect(server);
 
-        Run run = shell.Invoke("Remove-ZbxTestHost 10084 -Confirm:$false");
+        Run run = shell.Invoke("Remove-ZbxTestHost -Id 10084 -Confirm:$false");
 
         Assert.Empty(run.Errors);
         Assert.Equal("""["10084"]""", Assert.Single(server.ParamsOf("host.delete")).GetRawText());
@@ -228,7 +228,7 @@ public sealed class ErrorAndConfirmationTests
         using Shell shell = Shell.Open();
         shell.Connect(server);
 
-        Run run = shell.Invoke("Remove-ZbxTestHost 10084 -Force -WhatIf");
+        Run run = shell.Invoke("Remove-ZbxTestHost -Id 10084 -Force -WhatIf");
 
         Assert.Empty(run.Errors);
         Assert.Empty(server.ParamsOf("host.delete"));
@@ -257,11 +257,11 @@ public sealed class ErrorAndConfirmationTests
     }
 
     [Fact]
-    public void A_value_that_is_no_reference_fails_at_binding()
+    public void A_value_that_is_no_name_fails_at_binding()
     {
         using Shell shell = Shell.Open();
 
-        Run run = shell.Invoke("Remove-ZbxTestHost -InputObject (Get-Date) -Force");
+        Run run = shell.Invoke("Remove-ZbxTestHost -Name (Get-Date) -Force");
 
         Assert.StartsWith("ParameterArgumentTransformationError,", Assert.Single(run.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
     }

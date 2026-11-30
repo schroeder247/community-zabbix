@@ -66,8 +66,8 @@ public sealed class ContextTests
 
     [Theory]
     [InlineData("New-ZbxHostGroup -Name 'Databases' -Force")]
-    [InlineData("Set-ZbxHostGroup -InputObject 'Databases' -Name 'SQL servers' -Force")]
-    [InlineData("Remove-ZbxHostGroup -InputObject 'Databases' -Force")]
+    [InlineData("Set-ZbxHostGroup -Name 'Databases' -NewName 'SQL servers' -Force")]
+    [InlineData("Remove-ZbxHostGroup -Name 'Databases' -Force")]
     public void A_generated_write_cmdlet_with_no_connection_fails_with_ZabbixNotConnected_not_a_null_reference(string script)
     {
         using Shell shell = Shell.Open();

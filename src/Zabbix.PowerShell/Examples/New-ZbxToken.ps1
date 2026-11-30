@@ -18,4 +18,4 @@ Get-ZbxApiVersion -Connection 'inventory'
 Disconnect-ZbxServer -Name 'inventory'
 #endregion
 
-Remove-ZbxToken -InputObject 'Inventory reader', 'Inventory script' -Confirm:$false
+Remove-ZbxToken -Name 'Inventory reader', 'Inventory script' -Confirm:$false

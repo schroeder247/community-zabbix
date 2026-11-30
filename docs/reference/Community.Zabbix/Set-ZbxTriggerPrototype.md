@@ -7,20 +7,34 @@ Changes a trigger prototype.
 
 ## SYNTAX
 
+### Pipeline (Default)
+
 ```
-Set-ZbxTriggerPrototype [-InputObject] <ZabbixReference<ZabbixTriggerPrototype>[]> [[-Name] <string>] [-Expression <string>] [-EventName <string>] [-OperationalData <string>] [-Description <string>] [-Severity <ZabbixSeverity>] [-Status <ZabbixTriggerStatus>] [-Type <ZabbixTriggerType>] [-UrlName <string>] [-Url <string>] [-RecoveryMode <ZabbixRecoveryMode>] [-RecoveryExpression <string>] [-CorrelationMode <ZabbixCorrelationMode>] [-CorrelationTag <string>] [-ManualClose] [-Tag <ZabbixTagRequest[]>] [-Dependency <ZabbixReference<ZabbixTrigger>[]>] [-Discover <ZabbixTriggerDiscoverMode>] [-Uuid <string>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxTriggerPrototype [-NewName <string>] [-Expression <string>] [-EventName <string>] [-OperationalData <string>] [-Description <string>] [-Severity <ZabbixSeverity>] [-Status <ZabbixTriggerStatus>] [-Type <ZabbixTriggerType>] [-UrlName <string>] [-Url <string>] [-RecoveryMode <ZabbixRecoveryMode>] [-RecoveryExpression <string>] [-CorrelationMode <ZabbixCorrelationMode>] [-CorrelationTag <string>] [-ManualClose] [-Tag <ZabbixTagRequest[]>] [-Dependency <ZabbixReference<ZabbixTrigger>[]>] [-Discover <ZabbixTriggerDiscoverMode>] [-Uuid <string>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ByName
+
+```
+Set-ZbxTriggerPrototype [-Name] <string[]> [-NewName <string>] [-Expression <string>] [-EventName <string>] [-OperationalData <string>] [-Description <string>] [-Severity <ZabbixSeverity>] [-Status <ZabbixTriggerStatus>] [-Type <ZabbixTriggerType>] [-UrlName <string>] [-Url <string>] [-RecoveryMode <ZabbixRecoveryMode>] [-RecoveryExpression <string>] [-CorrelationMode <ZabbixCorrelationMode>] [-CorrelationTag <string>] [-ManualClose] [-Tag <ZabbixTagRequest[]>] [-Dependency <ZabbixReference<ZabbixTrigger>[]>] [-Discover <ZabbixTriggerDiscoverMode>] [-Uuid <string>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ById
+
+```
+Set-ZbxTriggerPrototype -Id <ulong[]> [-NewName <string>] [-Expression <string>] [-EventName <string>] [-OperationalData <string>] [-Description <string>] [-Severity <ZabbixSeverity>] [-Status <ZabbixTriggerStatus>] [-Type <ZabbixTriggerType>] [-UrlName <string>] [-Url <string>] [-RecoveryMode <ZabbixRecoveryMode>] [-RecoveryExpression <string>] [-CorrelationMode <ZabbixCorrelationMode>] [-CorrelationTag <string>] [-ManualClose] [-Tag <ZabbixTagRequest[]>] [-Dependency <ZabbixReference<ZabbixTrigger>[]>] [-Discover <ZabbixTriggerDiscoverMode>] [-Uuid <string>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-A trigger prototype is the pattern a discovery rule turns into one trigger per entity it finds. The Set-ZbxTriggerPrototype cmdlet changes the trigger prototypes given to -InputObject (names, ids or piped objects) with triggerprototype.update; a field whose parameter is not given keeps its value. Every trigger prototype the pipeline brings is changed in one call when the pipeline ends, and -AdditionalProperty sets any other field by its API name. The command writes nothing unless -PassThru is given, which reads the changed trigger prototypes back and writes them; -WhatIf shows what would change.
+A trigger prototype is the pattern a discovery rule turns into one trigger per entity it finds. The Set-ZbxTriggerPrototype cmdlet changes the trigger prototypes given to -Name, -Id or the pipeline with triggerprototype.update; a field whose parameter is not given keeps its value, and -NewName gives a trigger prototype a new name. Every trigger prototype the pipeline brings is changed in one call when the pipeline ends, and -AdditionalProperty sets any other field by its API name. The command writes nothing unless -PassThru is given, which reads the changed trigger prototypes back and writes them; -WhatIf shows what would change.
 
 ## EXAMPLES
 
 ### Example 1: Change a trigger prototype
 
 ```powershell
-Set-ZbxTriggerPrototype -InputObject 'Free space is low on {#FSNAME}' -Severity High
+Set-ZbxTriggerPrototype -Name 'Free space is low on {#FSNAME}' -Severity High
 ```
 
 Makes the triggers made from the trigger prototype Free space is low on {#FSNAME} raise high-severity problems.
@@ -28,31 +42,46 @@ Makes the triggers made from the trigger prototype Free space is low on {#FSNAME
 ### Example 2: Change a trigger prototype and write the result
 
 ```powershell
-Set-ZbxTriggerPrototype -InputObject 'Free space is low on {#FSNAME}' -Severity High -PassThru
+Set-ZbxTriggerPrototype -Name 'Free space is low on {#FSNAME}' -Severity High -PassThru
 ```
 
 The same change with -PassThru, which reads the trigger prototype Free space is low on {#FSNAME} back from the server and writes it; without it the command writes nothing.
 
 ## PARAMETERS
 
-### -InputObject
+### -Name
 
-The trigger prototype(s) to change or delete: ids, names or objects, from the pipeline or by position. -Id is an alias.
+The trigger prototypes to change, by name: case-insensitive and exact, with no wildcards; a name two trigger prototypes share is an error, and neither is changed. A piped name selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ZabbixReference<ZabbixTriggerPrototype>[]` |
-| Parameter sets | (All) |
-| Aliases | Id |
+| Type | `string[]` |
+| Parameter sets | ByName |
+| Aliases | none |
 | Required | True |
 | Position | 0 |
 | Default value | None |
-| Pipeline input | True (ByValue) |
+| Pipeline input | False |
 | Wildcards | False |
 
-### -Name
+### -Id
 
-Name of the trigger prototype; it may contain macros, including low-level discovery macros. The API calls it description.
+The trigger prototypes to change, by id. A piped id selects the same way.
+
+| | |
+| --- | --- |
+| Type | `ulong[]` |
+| Parameter sets | ById |
+| Aliases | none |
+| Required | True |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -NewName
+
+Renames the trigger prototype to this name. Name of the trigger prototype; it may contain macros, including low-level discovery macros. The API calls it description.
 
 | | |
 | --- | --- |
@@ -60,7 +89,7 @@ Name of the trigger prototype; it may contain macros, including low-level discov
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
-| Position | 1 |
+| Position | Named |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
@@ -409,8 +438,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ZabbixReference<ZabbixTriggerPrototype>[]`: Bound to -InputObject (ByValue). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
-- `string`: Bound to -Name (ByPropertyName), -Expression (ByPropertyName), -EventName (ByPropertyName), -OperationalData (ByPropertyName), -Description (ByPropertyName), -UrlName (ByPropertyName), -Url (ByPropertyName), -RecoveryExpression (ByPropertyName), -CorrelationTag (ByPropertyName), -Uuid (ByPropertyName). Text.
+- `string`: Bound to -NewName (ByPropertyName), -Expression (ByPropertyName), -EventName (ByPropertyName), -OperationalData (ByPropertyName), -Description (ByPropertyName), -UrlName (ByPropertyName), -Url (ByPropertyName), -RecoveryExpression (ByPropertyName), -CorrelationTag (ByPropertyName), -Uuid (ByPropertyName). Text.
 - `ZabbixSeverity`: Bound to -Severity (ByPropertyName). A trigger or problem severity.
 - `ZabbixTriggerStatus`: Bound to -Status (ByPropertyName). The trigger status values: TRIGGER_STATUS_* in defines.inc.php.
 - `ZabbixTriggerType`: Bound to -Type (ByPropertyName). The trigger type values: TRIGGER_MULT_EVENT_* in defines.inc.php.

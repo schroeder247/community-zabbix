@@ -11,7 +11,7 @@ $null = Invoke-ZbxApi -Method map.create -Body @{ name = 'Office map'; width = 6
 # Get-ZbxMap -SelectElements); Set-ZbxMap -Link replaces the map's links with it.
 $router, $switch = (Get-ZbxMap -Name 'Office map' -SelectElements).Elements
 $uplink = New-ZbxMapLink -Element1Id $router.MapElementId -Element2Id $switch.MapElementId -Label 'uplink' -Color '00AA00'
-$null = Set-ZbxMap -InputObject 'Office map' -Link $uplink
+$null = Set-ZbxMap -Name 'Office map' -Link $uplink
 (Get-ZbxMap -Name 'Office map' -SelectLinks).Links | Format-Table LinkId, Color, DrawType
 #endregion
 
@@ -19,6 +19,6 @@ $null = Set-ZbxMap -InputObject 'Office map' -Link $uplink
 # -DrawType picks the line style (Line, BoldLine, Dot, DashedLine ...); -Link replaces the previous link.
 $router, $switch = (Get-ZbxMap -Name 'Office map' -SelectElements).Elements
 $uplink = New-ZbxMapLink -Element1Id $router.MapElementId -Element2Id $switch.MapElementId -Label 'backup' -Color 'CC0000' -DrawType DashedLine
-$null = Set-ZbxMap -InputObject 'Office map' -Link $uplink
+$null = Set-ZbxMap -Name 'Office map' -Link $uplink
 (Get-ZbxMap -Name 'Office map' -SelectLinks).Links | Format-Table LinkId, Color, DrawType
 #endregion

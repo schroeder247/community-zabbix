@@ -29,7 +29,7 @@ Writes the created group (templategroup.create, read back with templategroup.get
 
 ```powershell
 $group = New-ZbxTemplateGroup -Name 'Templates/Applications'
-Set-ZbxTemplate -InputObject 'Web App' -Group 'Templates/Web', $group | Out-Null
+Set-ZbxTemplate -Name 'Web App' -Group 'Templates/Web', $group | Out-Null
 Get-ZbxTemplate -Group $group | Select-Object TemplateId, HostName
 ```
 

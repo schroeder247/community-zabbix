@@ -7,23 +7,37 @@ Removes proxies.
 
 ## SYNTAX
 
+### Pipeline (Default)
+
 ```
-Remove-ZbxProxy [-InputObject] <ZabbixReference<ZabbixProxy>[]> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Remove-ZbxProxy [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ByName
+
+```
+Remove-ZbxProxy [-Name] <string[]> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ById
+
+```
+Remove-ZbxProxy -Id <ulong[]> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-A proxy collects data for the server from the hosts assigned to it, so a remote site needs only one connection to the server. The Remove-ZbxProxy cmdlet deletes the proxies given to -InputObject (names, ids or piped objects) with proxy.delete, all in one call when the pipeline ends. It asks for confirmation first unless -Confirm:$false or -Force is given, and -WhatIf lists what would be deleted. It writes nothing, and needs a connection made with Connect-ZbxServer.
+A proxy collects data for the server from the hosts assigned to it, so a remote site needs only one connection to the server. The Remove-ZbxProxy cmdlet deletes the proxies given to -Name, -Id or the pipeline with proxy.delete, all in one call when the pipeline ends. It asks for confirmation first unless -Confirm:$false or -Force is given, and -WhatIf lists what would be deleted. It writes nothing, and needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
 ### Example 1: Delete a proxy by name
 
 ```powershell
-Remove-ZbxProxy -InputObject 'proxy-01' -Confirm:$false
+Remove-ZbxProxy -Name 'proxy-01' -Confirm:$false
 ```
 
--InputObject takes a name, an id or a proxy object. ConfirmImpact is High, so PowerShell asks first unless -Confirm:$false is given.
+-Name takes proxy names, -Id their ids, and the pipeline proxy objects. ConfirmImpact is High, so PowerShell asks first unless -Confirm:$false is given.
 
 ### Example 2: Delete the proxies a search finds, through the pipeline
 
@@ -38,8 +52,8 @@ Get-ZbxProxy writes proxy objects; Remove-ZbxProxy binds each one and deletes th
 
 ```powershell
 $proxy = Get-ZbxProxy -Name 'proxy-01' -SelectHosts
-if ($proxy.Hosts) { Set-ZbxHost -InputObject $proxy.Hosts.HostId -MonitoredBy Server | Out-Null }
-Remove-ZbxProxy -InputObject $proxy -Confirm:$false
+if ($proxy.Hosts) { Set-ZbxHost -Id $proxy.Hosts.HostId -MonitoredBy Server | Out-Null }
+$proxy | Remove-ZbxProxy -Confirm:$false
 Get-ZbxHost -Name 'web-01' | Select-Object HostName, MonitoredBy
 ```
 
@@ -47,19 +61,34 @@ The API refuses to delete a proxy that monitors hosts, so hand them back to the 
 
 ## PARAMETERS
 
-### -InputObject
+### -Name
 
-The proxy(s) to change or delete: ids, names or objects, from the pipeline or by position. -Id is an alias.
+The proxies to delete, by name: case-insensitive and exact, with no wildcards; a name two proxies share is an error, and neither is deleted. A piped name selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ZabbixReference<ZabbixProxy>[]` |
-| Parameter sets | (All) |
-| Aliases | Id |
+| Type | `string[]` |
+| Parameter sets | ByName |
+| Aliases | none |
 | Required | True |
 | Position | 0 |
 | Default value | None |
-| Pipeline input | True (ByValue) |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -Id
+
+The proxies to delete, by id. A piped id selects the same way.
+
+| | |
+| --- | --- |
+| Type | `ulong[]` |
+| Parameter sets | ById |
+| Aliases | none |
+| Required | True |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
 | Wildcards | False |
 
 ### -Force
@@ -106,7 +135,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ZabbixReference<ZabbixProxy>[]`: Bound to -InputObject (ByValue). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
+- `PSObject[]`: The objects to act on, from the pipeline: an object a Get- command wrote, an id (a decimal text or an integer), or, where a name identifies the object, any other text as its name; a record without the object's id names it by its Name, so an Import-Csv row with an id or a Name column works.
 
 ## OUTPUTS
 

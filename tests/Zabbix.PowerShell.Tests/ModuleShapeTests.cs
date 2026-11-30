@@ -70,7 +70,8 @@ public sealed partial class ModuleShapeTests
     public void Every_parameter_alias_binds_what_a_name_cannot(string module)
     {
         // An alias is permanent API from 1.0 on, so only the ones that do work are kept (docs/design/powershell-binding.md,
-        // "Parameter names and aliases"): -Id on an -InputObject, a piped object's own <Concept>Id property (Get-ZbxHost |
+        // "Parameter names and aliases"): -Id on a hand-written command's -InputObject (the generated Set- and Remove- take
+        // a real -Id, as Get- does), a piped object's own <Concept>Id property (Get-ZbxHost |
         // Get-ZbxItem binds HostId), the spelling of a name that would hide a PSCmdlet member (-Host), the name host-like
         // objects share for one field (-Name, -DisplayName), and PowerShell's own path and computer aliases. Never a
         // former spelling: a plural id list, a *Raw twin, a mechanical capitalisation.
@@ -444,6 +445,81 @@ public sealed partial class ModuleShapeTests
             .Select(c => c.Type.Name)];
 
         Assert.Empty(offenders);
+    }
+
+    [Fact]
+    public void Every_command_on_the_target_base_says_which_objects_by_name_by_id_or_by_the_pipeline()
+    {
+        // Get-'s shape (docs/design/powershell-binding.md): -Name in ByName at position 0, -Id in ById with Get-'s type,
+        // and the default set Pipeline, where a hidden -InputObject in every set takes objects, ids and names; an object no
+        // name identifies has no ByName set, and its -Id is positional.
+        Type[] targets = [.. CmdletTypes().Where(IsTarget)];
+        var offenders = new List<string>();
+        foreach (Type type in targets)
+        {
+            CmdletAttribute cmdlet = type.GetCustomAttribute<CmdletAttribute>()!;
+            var info = new CmdletInfo($"{cmdlet.VerbName}-{cmdlet.NounName}", type);
+            string name = info.Name;
+            bool named = info.Parameters.ContainsKey("Name");
+            string[] sets = [.. info.ParameterSets.Select(set => set.Name).Order(StringComparer.Ordinal)];
+            string[] expected = named ? ["ById", "ByName", "Pipeline"] : ["ById", "Pipeline"];
+            if (!sets.SequenceEqual(expected)) offenders.Add($"{name}: sets {string.Join(",", sets)}");
+            if (cmdlet.DefaultParameterSetName != ZabbixParameterSets.Pipeline) offenders.Add($"{name}: default set {cmdlet.DefaultParameterSetName}");
+            foreach (CommandParameterSetInfo set in info.ParameterSets)
+            {
+                CommandParameterInfo? input = set.Parameters.SingleOrDefault(p => p.Name == "InputObject");
+                if (input is not { ValueFromPipeline: true, IsMandatory: false } || input.ParameterType != typeof(PSObject[]))
+                    offenders.Add($"{name}/{set.Name}: no hidden by-value -InputObject <PSObject[]>");
+                if (set.Name == "ByName" && set.Parameters.Single(p => p.Name == "Name") is { IsMandatory: false } or { Position: not 0 })
+                    offenders.Add($"{name}: -Name is not mandatory at position 0");
+                if (set.Name == "ById" && set.Parameters.Single(p => p.Name == "Id") is var id && (!id.IsMandatory || id.ParameterType != typeof(ulong[]) || id.Position != (named ? int.MinValue : 0)))
+                    offenders.Add($"{name}: -Id is not a mandatory ulong[]{(named ? string.Empty : " at position 0")}");
+            }
+            if (!info.Parameters["InputObject"].Attributes.OfType<ParameterAttribute>().All(use => use.DontShow)) offenders.Add($"{name}: -InputObject is shown");
+        }
+
+        Assert.True(targets.Length >= 84, $"{targets.Length} commands");
+        Assert.Empty(offenders);
+    }
+
+    [Fact]
+    public void No_parameter_set_takes_a_piped_object_by_value_twice()
+    {
+        // Learn, "Cmdlet Parameter Sets": one parameter per set takes the pipeline's object by value, or a piped object
+        // binds to whichever the engine tries first.
+        string[] offenders = [.. CmdletTypes()
+            .Select(type => (Type: type, Cmdlet: type.GetCustomAttribute<CmdletAttribute>()!))
+            .Select(c => new CmdletInfo($"{c.Cmdlet.VerbName}-{c.Cmdlet.NounName}", c.Type))
+            .SelectMany(info => info.ParameterSets.Select(set => (info.Name, Set: set.Name, ByValue: set.Parameters.Where(p => p.ValueFromPipeline).Select(p => p.Name).ToArray())))
+            .Where(set => set.ByValue.Length > 1)
+            .Select(set => $"{set.Name}/{set.Set}: {string.Join(", ", set.ByValue)}")];
+
+        Assert.Empty(offenders);
+    }
+
+    [Fact]
+    public void Every_name_a_command_selects_by_refuses_a_number_or_an_object()
+    {
+        // Remove-ZbxHost 10084 and Get-ZbxHost 10084 are ids written where a name goes: ZabbixNameAttribute refuses them at
+        // binding (a quoted '10084' is still a name).
+        Type[] selecting = [.. CmdletTypes().Where(type => IsTarget(type) || Derives(type, typeof(ZabbixGetCmdlet<,>)))];
+        string[] offenders = [.. selecting
+            .Select(type => (type, Name: type.GetProperty("Name")))
+            .Where(c => c.Name?.GetCustomAttributes<ParameterAttribute>(true).Any(use => use.ParameterSetName == ZabbixParameterSets.ByName) == true
+                && c.Name.GetCustomAttribute<ZabbixNameAttribute>() is null)
+            .Select(c => c.type.Name)];
+
+        Assert.True(selecting.Length > 100, $"{selecting.Length} commands");
+        Assert.Empty(offenders);
+    }
+
+    private static bool IsTarget(Type type) => Derives(type, typeof(ZabbixTargetCmdlet<>));
+
+    private static bool Derives(Type type, Type generic)
+    {
+        for (Type? t = type.BaseType; t is not null; t = t.BaseType)
+            if (t.IsGenericType && t.GetGenericTypeDefinition() == generic) return true;
+        return false;
     }
 
     private static IEnumerable<Type> CmdletTypes() => ModuleUnderTest.AllCmdlets;

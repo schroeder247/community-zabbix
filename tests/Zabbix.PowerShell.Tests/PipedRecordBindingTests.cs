@@ -35,12 +35,15 @@ public sealed class PipedRecordBindingTests
         Type type = ModuleUnderTest.Zabbix.Cmdlets.Single(t => t.GetCustomAttribute<CmdletAttribute>() is { } c && $"{c.VerbName}-{c.NounName}" == command);
         // A switch that says what the command does (New-ZbxToken -Generate asks for the secret too) is not a field: a
         // column of that name must not turn it on.
-        string[] notFields = ["AdditionalProperty", "Force", "PassThru", "Generate", "InputObject", "PipedRecord", "Connection"];
+        string[] notFields = ["AdditionalProperty", "Force", "PassThru", "Generate", "InputObject", "Connection"];
         List<string> violations = [];
         foreach (PropertyInfo property in type.GetProperties(BindingFlags.Public | BindingFlags.Instance))
         {
             ParameterAttribute[] uses = [.. property.GetCustomAttributes<ParameterAttribute>(true)];
             if (uses.Length == 0 || Array.IndexOf(notFields, property.Name) >= 0) continue;
+            // A Set-'s -Name and -Id say which objects to change, each in its own set; the pipeline says it through
+            // InputObject, which reads a row's id or Name itself (ZabbixTargetCmdlet).
+            if (uses.All(use => use.ParameterSetName is ZabbixParameterSets.ByName or ZabbixParameterSets.ById)) continue;
             bool byName = uses.Any(use => use.ValueFromPipelineByPropertyName);
             bool secret = property.PropertyType == typeof(System.Security.SecureString);
             if (byName == secret) violations.Add(property.Name + (secret ? " is a secret bound by property name" : " does not bind by property name"));

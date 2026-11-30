@@ -7,13 +7,27 @@ Changes a maintenance period.
 
 ## SYNTAX
 
+### Pipeline (Default)
+
 ```
-Set-ZbxMaintenance [-InputObject] <ZabbixReference<ZabbixMaintenanceRecord>[]> [[-Name] <string>] [-MaintenanceType <ZabbixMaintenanceDataCollectionType>] [-Description <string>] [-ActiveSince <DateTimeOffset>] [-ActiveTill <DateTimeOffset>] [-TagsEvaluationType <ZabbixEvaluationType>] [-Tag <ZabbixMaintenanceTagRequest[]>] [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-TimePeriod <ZabbixMaintenanceTimePeriodRequest[]>] [-Trigger <ZabbixReference<ZabbixTrigger>[]>] [-EventName <ZabbixMaintenanceEventNameRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxMaintenance [-NewName <string>] [-MaintenanceType <ZabbixMaintenanceDataCollectionType>] [-Description <string>] [-ActiveSince <DateTimeOffset>] [-ActiveTill <DateTimeOffset>] [-TagsEvaluationType <ZabbixEvaluationType>] [-Tag <ZabbixMaintenanceTagRequest[]>] [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-TimePeriod <ZabbixMaintenanceTimePeriodRequest[]>] [-Trigger <ZabbixReference<ZabbixTrigger>[]>] [-EventName <ZabbixMaintenanceEventNameRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ByName
+
+```
+Set-ZbxMaintenance [-Name] <string[]> [-NewName <string>] [-MaintenanceType <ZabbixMaintenanceDataCollectionType>] [-Description <string>] [-ActiveSince <DateTimeOffset>] [-ActiveTill <DateTimeOffset>] [-TagsEvaluationType <ZabbixEvaluationType>] [-Tag <ZabbixMaintenanceTagRequest[]>] [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-TimePeriod <ZabbixMaintenanceTimePeriodRequest[]>] [-Trigger <ZabbixReference<ZabbixTrigger>[]>] [-EventName <ZabbixMaintenanceEventNameRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ById
+
+```
+Set-ZbxMaintenance -Id <ulong[]> [-NewName <string>] [-MaintenanceType <ZabbixMaintenanceDataCollectionType>] [-Description <string>] [-ActiveSince <DateTimeOffset>] [-ActiveTill <DateTimeOffset>] [-TagsEvaluationType <ZabbixEvaluationType>] [-Tag <ZabbixMaintenanceTagRequest[]>] [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-TimePeriod <ZabbixMaintenanceTimePeriodRequest[]>] [-Trigger <ZabbixReference<ZabbixTrigger>[]>] [-EventName <ZabbixMaintenanceEventNameRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-A maintenance period suppresses problems, and optionally data collection, for hosts and host groups during planned work. The Set-ZbxMaintenance cmdlet changes the maintenance periods given to -InputObject (names, ids or piped objects) with maintenance.update; a field whose parameter is not given keeps its value. Every maintenance period the pipeline brings is changed in one call when the pipeline ends, and -AdditionalProperty sets any other field by its API name. The command writes nothing unless -PassThru is given, which reads the changed maintenance periods back and writes them; -WhatIf shows what would change.
+A maintenance period suppresses problems, and optionally data collection, for hosts and host groups during planned work. The Set-ZbxMaintenance cmdlet changes the maintenance periods given to -Name, -Id or the pipeline with maintenance.update; a field whose parameter is not given keeps its value, and -NewName gives a maintenance period a new name. Every maintenance period the pipeline brings is changed in one call when the pipeline ends, and -AdditionalProperty sets any other field by its API name. The command writes nothing unless -PassThru is given, which reads the changed maintenance periods back and writes them; -WhatIf shows what would change.
 
 ## EXAMPLES
 
@@ -22,16 +36,16 @@ A maintenance period suppresses problems, and optionally data collection, for ho
 ```powershell
 $m = Get-ZbxMaintenance -Name 'Patch window' -SelectTimePeriods
 $period = New-ZbxMaintenanceTimePeriod -TimePeriodType Onetime -StartDate $m.ActiveSince -Period 7200
-Set-ZbxMaintenance -InputObject 'Patch window' -ActiveTill ($m.ActiveSince + [TimeSpan]::FromHours(2)) -TimePeriod $period -PassThru |
+Set-ZbxMaintenance -Name 'Patch window' -ActiveTill ($m.ActiveSince + [TimeSpan]::FromHours(2)) -TimePeriod $period -PassThru |
     Select-Object Name, ActiveSince, ActiveTill
 ```
 
--InputObject takes a name, id or object; only the parameters given are sent (maintenance.update). With -PassThru the changed maintenance is read back and written to the pipeline.
+-Name takes the maintenance's name (-Id its id, the pipeline the object); only the parameters given are sent (maintenance.update). With -PassThru the changed maintenance is read back and written to the pipeline.
 
 ### Example 2: Change the hosts a maintenance covers
 
 ```powershell
-Set-ZbxMaintenance -InputObject 'Patch window' -Host 'web-01', 'db-01'
+Set-ZbxMaintenance -Name 'Patch window' -Host 'web-01', 'db-01'
 (Get-ZbxMaintenance -Name 'Patch window' -SelectHosts).Hosts.HostName
 ```
 
@@ -48,24 +62,39 @@ Get-ZbxMaintenance writes maintenance objects; Set-ZbxMaintenance binds each one
 
 ## PARAMETERS
 
-### -InputObject
+### -Name
 
-The maintenance(s) to change or delete: ids, names or objects, from the pipeline or by position. -Id is an alias.
+The maintenance periods to change, by name: case-insensitive and exact, with no wildcards; a name two maintenance periods share is an error, and neither is changed. A piped name selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ZabbixReference<ZabbixMaintenanceRecord>[]` |
-| Parameter sets | (All) |
-| Aliases | Id |
+| Type | `string[]` |
+| Parameter sets | ByName |
+| Aliases | none |
 | Required | True |
 | Position | 0 |
 | Default value | None |
-| Pipeline input | True (ByValue) |
+| Pipeline input | False |
 | Wildcards | False |
 
-### -Name
+### -Id
 
-The unique name of the maintenance.
+The maintenance periods to change, by id. A piped id selects the same way.
+
+| | |
+| --- | --- |
+| Type | `ulong[]` |
+| Parameter sets | ById |
+| Aliases | none |
+| Required | True |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -NewName
+
+Renames the maintenance period to this name. The unique name of the maintenance.
 
 | | |
 | --- | --- |
@@ -73,7 +102,7 @@ The unique name of the maintenance.
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
-| Position | 1 |
+| Position | Named |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
@@ -317,8 +346,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ZabbixReference<ZabbixMaintenanceRecord>[]`: Bound to -InputObject (ByValue). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
-- `string`: Bound to -Name (ByPropertyName), -Description (ByPropertyName). Text.
+- `string`: Bound to -NewName (ByPropertyName), -Description (ByPropertyName). Text.
 - `ZabbixMaintenanceDataCollectionType`: Bound to -MaintenanceType (ByPropertyName). The maintenance data collection type values: MAINTENANCE_TYPE_* in defines.inc.php.
 - `DateTimeOffset`: Bound to -ActiveSince (ByPropertyName), -ActiveTill (ByPropertyName).
 - `ZabbixEvaluationType`: Bound to -TagsEvaluationType (ByPropertyName). The evaluation type values: MAINTENANCE_TAG_EVAL_TYPE_* in defines.inc.php.

@@ -107,7 +107,7 @@ public sealed class ReferenceFieldTests
         using Shell shell = Shell.Open();
         shell.Connect(server);
 
-        Run run = shell.Invoke("Set-ZbxProxy 5 -Host @() -Confirm:$false");
+        Run run = shell.Invoke("Set-ZbxProxy -Id 5 -Host @() -Confirm:$false");
 
         Assert.Empty(run.Errors);
         JsonElement request = Assert.Single(Assert.Single(server.ParamsOf("proxy.update")).EnumerateArray());

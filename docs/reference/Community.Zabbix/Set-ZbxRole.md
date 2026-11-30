@@ -7,20 +7,34 @@ Changes a user role.
 
 ## SYNTAX
 
+### Pipeline (Default)
+
 ```
-Set-ZbxRole [-InputObject] <ZabbixReference<ZabbixRole>[]> [[-Name] <string>] [-Type <ZabbixRoleType>] [-Rules <ZabbixRoleRuleRequest>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxRole [-NewName <string>] [-Type <ZabbixRoleType>] [-Rules <ZabbixRoleRuleRequest>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ByName
+
+```
+Set-ZbxRole [-Name] <string[]> [-NewName <string>] [-Type <ZabbixRoleType>] [-Rules <ZabbixRoleRuleRequest>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ById
+
+```
+Set-ZbxRole -Id <ulong[]> [-NewName <string>] [-Type <ZabbixRoleType>] [-Rules <ZabbixRoleRuleRequest>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-A user role sets what its users may see and do: the user type, the frontend sections, the API methods and the actions they may run. The Set-ZbxRole cmdlet changes the user roles given to -InputObject (names, ids or piped objects) with role.update; a field whose parameter is not given keeps its value. Every user role the pipeline brings is changed in one call when the pipeline ends, and -AdditionalProperty sets any other field by its API name. The command writes nothing unless -PassThru is given, which reads the changed user roles back and writes them; -WhatIf shows what would change.
+A user role sets what its users may see and do: the user type, the frontend sections, the API methods and the actions they may run. The Set-ZbxRole cmdlet changes the user roles given to -Name, -Id or the pipeline with role.update; a field whose parameter is not given keeps its value, and -NewName gives a user role a new name. Every user role the pipeline brings is changed in one call when the pipeline ends, and -AdditionalProperty sets any other field by its API name. The command writes nothing unless -PassThru is given, which reads the changed user roles back and writes them; -WhatIf shows what would change.
 
 ## EXAMPLES
 
 ### Example 1: Change a user role
 
 ```powershell
-Set-ZbxRole -InputObject 'Read-only operators' -Name 'Read-only support'
+Set-ZbxRole -Name 'Read-only operators' -NewName 'Read-only support'
 ```
 
 Renames the user role Read-only operators to Read-only support.
@@ -28,31 +42,46 @@ Renames the user role Read-only operators to Read-only support.
 ### Example 2: Change a user role and write the result
 
 ```powershell
-Set-ZbxRole -InputObject 'Read-only operators' -Name 'Read-only support' -PassThru
+Set-ZbxRole -Name 'Read-only operators' -NewName 'Read-only support' -PassThru
 ```
 
 The same change with -PassThru, which reads the user role Read-only operators back from the server and writes it; without it the command writes nothing.
 
 ## PARAMETERS
 
-### -InputObject
+### -Name
 
-The role(s) to change or delete: ids, names or objects, from the pipeline or by position. -Id is an alias.
+The user roles to change, by name: case-insensitive and exact, with no wildcards; a name two user roles share is an error, and neither is changed. A piped name selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ZabbixReference<ZabbixRole>[]` |
-| Parameter sets | (All) |
-| Aliases | Id |
+| Type | `string[]` |
+| Parameter sets | ByName |
+| Aliases | none |
 | Required | True |
 | Position | 0 |
 | Default value | None |
-| Pipeline input | True (ByValue) |
+| Pipeline input | False |
 | Wildcards | False |
 
-### -Name
+### -Id
 
-Name of the user role; it must be unique.
+The user roles to change, by id. A piped id selects the same way.
+
+| | |
+| --- | --- |
+| Type | `ulong[]` |
+| Parameter sets | ById |
+| Aliases | none |
+| Required | True |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -NewName
+
+Renames the user role to this name. Name of the user role; it must be unique.
 
 | | |
 | --- | --- |
@@ -60,7 +89,7 @@ Name of the user role; it must be unique.
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
-| Position | 1 |
+| Position | Named |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
@@ -169,8 +198,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ZabbixReference<ZabbixRole>[]`: Bound to -InputObject (ByValue). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
-- `string`: Bound to -Name (ByPropertyName). Text.
+- `string`: Bound to -NewName (ByPropertyName). Text.
 - `ZabbixRoleType`: Bound to -Type (ByPropertyName). The role type values: USER_TYPE_* in defines.inc.php.
 - `ZabbixRoleRuleRequest`: Bound to -Rules (ByPropertyName). rules of a ZabbixRoleCreateRequest.
 

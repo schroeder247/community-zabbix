@@ -1,7 +1,7 @@
 # This Source Code Form is subject to the terms of the Mozilla Public
 # License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 $null = New-ZbxHost -Host 'web-02' -Group 'Web servers'
-$null = Set-ZbxHost -InputObject 'web-02' -Status Disabled
+$null = Set-ZbxHost -Name 'web-02' -Status Disabled
 
 #region Show the latest changes
 # Audit records are returned oldest first unless sorted; -SortField clock -SortOrder Descending with -Limit gives

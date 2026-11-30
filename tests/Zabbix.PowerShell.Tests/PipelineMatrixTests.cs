@@ -14,7 +14,8 @@ namespace Community.Zabbix.PowerShell.Tests;
 /// <summary>
 /// The pipeline matrix, generated, not sampled.
 /// Every parameter of every exported command that takes pipeline input and refers to a Zabbix object (a
-/// <see cref="ZabbixReference{TEntity}"/>, or a <see cref="ulong"/> naming an entity's id) is fed each input form —
+/// <see cref="ZabbixReference{TEntity}"/>, a <see cref="ulong"/> naming an entity's id, or the hidden <c>-InputObject</c>
+/// a <see cref="ZabbixTargetCmdlet{TEntity}"/> routes objects, ids and names of its entity through) is fed each input form —
 /// (a) the typed entity, (b) a <c>[pscustomobject]</c> carrying the entity's id property, (c) a hashtable with that key,
 /// (d) a bare id, (d') a bare name, (e) arrays of the id and of the entity, (f) an empty pipeline, (g) <c>$null</c> —
 /// against a server that answers every method generically, and each form's outcome is decided from the parameter's own
@@ -50,13 +51,20 @@ public sealed class PipelineMatrixTests
 
         Assert.Empty(unexplained);
         Assert.True(all.Count(c => c.Skip is null) >= 300, $"the matrix runs {all.Count(c => c.Skip is null)} cases");
+        // A Set- or Remove- takes its objects through a hidden -InputObject typed PSObject (ZabbixTargetCmdlet routes
+        // them): the census reads it as a reference to the command's entity, or every one of them would leave the matrix
+        // as "not a reference" without a test failing.
+        string[] targets = [.. ModuleUnderTest.AllCmdlets.Where(type => Matrix.TargetOf(type) is not null).Select(type => type.GetCustomAttribute<CmdletAttribute>()!).Select(cmdlet => $"{cmdlet.VerbName}-{cmdlet.NounName}")];
+        string[] routed = [.. all.Where(c => c.Skip is null && c.Key.EndsWith(" -InputObject", StringComparison.Ordinal)).Select(c => c.Key[..c.Key.IndexOf(' ', StringComparison.Ordinal)])];
+        Assert.True(targets.Length >= 84, $"{targets.Length} commands take their objects through ZabbixTargetCmdlet");
+        Assert.Empty(targets.Except(routed, StringComparer.Ordinal));
         var outcomes = all.Where(c => c.Skip is null).SelectMany(c => c.Forms()).GroupBy(f => f.Outcome).ToDictionary(g => g.Key, g => g.Count());
-        // Currently 1,147 forms bind the piped id, 419 are refused and 606 are another parameter's case (a record
+        // Currently 1,122 forms bind the piped id, 480 are refused and 576 are another parameter's case (a record
         // carrying the id binds by value). A Get-'s -Id does not take a piped id by value (ZabbixGetCmdlet's InputObject
         // takes ids and names, and its own tests cover them), and a generated New- and Set- take every field by property
-        // name beside a hidden by-value InputObject/PipedRecord (ZabbixPipedRecord). The floor below keeps a regression
-        // from quietly shrinking the matrix.
-        Assert.True(outcomes.GetValueOrDefault("bound") >= 1140 && outcomes.GetValueOrDefault("refused") >= 410,
+        // name beside a hidden by-value InputObject (ZabbixPipedRecord); a Set-'s field refuses a typed record of another
+        // object, which names nothing to change. The floor below keeps a regression from quietly shrinking the matrix.
+        Assert.True(outcomes.GetValueOrDefault("bound") >= 1120 && outcomes.GetValueOrDefault("refused") >= 470,
             string.Join(", ", outcomes.Select(o => $"{o.Value} {o.Key}")));
     }
 
@@ -197,17 +205,19 @@ public sealed class PipelineMatrixTests
                 ParameterAttribute[] uses = [.. property.GetCustomAttributes<ParameterAttribute>(true)];
                 if (!uses.Any(u => u.ValueFromPipeline || u.ValueFromPipelineByPropertyName)) continue;
                 string[] aliases = [.. property.GetCustomAttributes<AliasAttribute>(true).SelectMany(a => a.AliasNames)];
-                yield return new PipelineParameter(property, uses, aliases, EntityOf(type, property));
+                yield return new PipelineParameter(property, uses, aliases, EntityOf(type, property), Routes(type, property));
             }
         }
 
-        // The entity a parameter refers to: ZabbixReference<T>'s T; a ulong on a Get-'s -Id is the Get's entity; a
-        // ulong whose name or alias is an entity's own id member (New-ZbxItem -HostId) is that entity.
+        // The entity a parameter refers to: ZabbixReference<T>'s T; the hidden -InputObject a ZabbixTargetCmdlet<T> routes
+        // (objects, ids and names of T) is T; a ulong on a Get-'s -Id is the Get's entity; a ulong whose name or alias is
+        // an entity's own id member (New-ZbxItem -HostId) is that entity.
         private static Type? EntityOf(Type cmdlet, PropertyInfo property)
         {
             Type type = Nullable.GetUnderlyingType(property.PropertyType) ?? property.PropertyType;
             if (type.IsArray) type = type.GetElementType()!;
             if (type.IsGenericType && type.GetGenericTypeDefinition() == typeof(ZabbixReference<>)) return type.GetGenericArguments()[0];
+            if (Routes(cmdlet, property)) return TargetOf(cmdlet);
             if (type != typeof(ulong)) return null;
             for (Type? t = cmdlet; t is not null; t = t.BaseType)
                 if (t.IsGenericType && t.GetGenericTypeDefinition() == typeof(ZabbixGetCmdlet<,>) && property.Name == "Id") return t.GetGenericArguments()[0];
@@ -215,6 +225,18 @@ public sealed class PipelineMatrixTests
             return names.Select(n => n.EndsWith("Id", StringComparison.Ordinal) ? n[..^2] : null).Where(n => n is not null)
                 .Select(n => typeof(ZabbixHost).Assembly.GetType("Community.Zabbix.Zabbix" + n)).FirstOrDefault(t => t is not null && Shape(t) is not null);
         }
+
+        /// <summary>The entity a command acts on through <see cref="ZabbixTargetCmdlet{TEntity}"/>, or <see langword="null"/>.</summary>
+        /// <param name="cmdlet">The command's type.</param>
+        public static Type? TargetOf(Type cmdlet)
+        {
+            for (Type? t = cmdlet.BaseType; t is not null; t = t.BaseType)
+                if (t.IsGenericType && t.GetGenericTypeDefinition() == typeof(ZabbixTargetCmdlet<>)) return t.GetGenericArguments()[0];
+            return null;
+        }
+
+        // The hidden router: the PSObject -InputObject a ZabbixTargetCmdlet takes its piped objects, ids and names through.
+        private static bool Routes(Type cmdlet, PropertyInfo property) => property.Name == "InputObject" && TargetOf(cmdlet) is not null;
 
         /// <summary>The entity's id and name members: C# property names read off the shape's wire fields.</summary>
         public static (string IdMember, string? NameMember)? Shape(Type entity)
@@ -229,7 +251,7 @@ public sealed class PipelineMatrixTests
             return Member(idField) is { } idMember ? (idMember, Member(nameField)) : null;
         }
 
-        public sealed record PipelineParameter(PropertyInfo Property, ParameterAttribute[] Uses, string[] Aliases, Type? Entity)
+        public sealed record PipelineParameter(PropertyInfo Property, ParameterAttribute[] Uses, string[] Aliases, Type? Entity, bool Router = false)
         {
             public string Name => Property.Name;
 
@@ -237,7 +259,8 @@ public sealed class PipelineMatrixTests
 
             public bool ByPropertyName => Uses.Any(u => u.ValueFromPipelineByPropertyName);
 
-            public bool IsReference => Entity is not null && (Property.PropertyType.IsArray ? Property.PropertyType.GetElementType()! : Property.PropertyType).IsGenericType;
+            // A ZabbixReference<T> takes an id, a name or the object, and so does the router, which makes one of each.
+            public bool IsReference => Entity is not null && (Router || (Property.PropertyType.IsArray ? Property.PropertyType.GetElementType()! : Property.PropertyType).IsGenericType);
 
             public bool Answers(string property) => ByPropertyName && (string.Equals(Name, property, StringComparison.OrdinalIgnoreCase) || Aliases.Contains(property, StringComparer.OrdinalIgnoreCase));
         }
@@ -274,11 +297,17 @@ public sealed class PipelineMatrixTests
                 custom.Properties.Add(new PSNoteProperty(idMember, PipedId));
                 var hashtable = new Hashtable { [idMember] = PipedId };
 
-                // A Set- takes the object it changes by value (its -InputObject, a reference to its own entity), which a
+                // A Set- takes the object it changes by value (its hidden -InputObject, which routes its own entity), which a
                 // [pscustomobject] gives by carrying the changed object's id beside this one (an Import-Csv row of HostId and
                 // ProxyId), so its other column binds.
                 Type? changed = ChangedBy(type);
-                bool typedBinds = parameter.ByValue || parameter.Answers(idMember);
+                // A Set- is told which objects to change by its pipeline, or by -Name/-Id, which a pipeline beside them is
+                // refused for (ZabbixTargetCmdlet): a typed record of another object names none of the changed objects, so
+                // the hidden -InputObject refuses it as the binder refuses an object no parameter takes, and none of its
+                // properties reach the wire. (Before, the matrix wrote the changed object to -InputObject on the command
+                // line and piped the other object for its properties alone.)
+                bool foreign = changed is not null && !parameter.ByValue && parameter.Entity != changed;
+                bool typedBinds = !foreign && (parameter.ByValue || parameter.Answers(idMember));
                 // A record carrying the id by the entity's own id name binds by property name, and by value to a reference
                 // parameter (ZabbixReference.TryFrom: an Import-Csv row of ids).
                 bool customBinds = parameter.Answers(idMember) || (parameter.ByValue && parameter.IsReference);
@@ -289,8 +318,8 @@ public sealed class PipelineMatrixTests
                 // trigger piped to New-ZbxTrigger binds its own Dependencies to -Dependency): what reaches the wire is
                 // then that property, not the id, so such a form is the binder's documented behaviour, not this case's.
                 string[] entityProperties = [.. parameter.Entity!.GetProperties().Select(p => p.Name)];
-                bool typedByOther = !typedBinds && entityProperties.Any(parameter.Answers);
-                bool typedElsewhere = typedByOther || TakenElsewhere(p => p.ByValue || entityProperties.Any(p.Answers));
+                bool typedByOther = !typedBinds && !foreign && entityProperties.Any(parameter.Answers);
+                bool typedElsewhere = !foreign && (typedByOther || TakenElsewhere(p => p.ByValue || entityProperties.Any(p.Answers)));
 
                 yield return Expect("a typed entity", "$piped | " + call, typed, typedBinds, typedElsewhere);
                 yield return Expect("b [pscustomobject]", "$piped | " + call, custom, customBinds,
@@ -300,8 +329,8 @@ public sealed class PipelineMatrixTests
                 if (parameter.IsReference && valueBinds && nameMember is not null && nameMember != idMember)
                     yield return new Form("d' bare name", "$piped | " + call, ServerName.ToUpperInvariant(), (run, calls) => ResolvedByName(run, calls)) { Outcome = "resolved by name" };
                 yield return Expect("e array of ids", "$piped | " + call, new object[] { PipedId, OtherId }, valueBinds, TakenElsewhere(p => p.ByValue), both: true);
-                // A Set- applies two records' values for the one object its written -InputObject names as running them one by
-                // one would: the later wins (the piped id is sent last), so only a by-value parameter sends both.
+                // A Set- applies two records' values for the one object their own ids name as running them one by one would:
+                // the later wins (the piped id is sent last), so only a by-value parameter sends both.
                 bool lastWins = changed is not null && !parameter.ByValue;
                 yield return Expect("e array of entities", "$piped | " + call, lastWins ? new[] { Entity(OtherId), typed } : new[] { typed, Entity(OtherId) }, typedBinds, typedElsewhere, both: !lastWins);
                 yield return new Form("f empty pipeline", "@() | " + call, null, (run, calls) => NoWrite(calls).Concat(run.Errors.Select(e => "error " + e.FullyQualifiedErrorId)));
@@ -320,7 +349,7 @@ public sealed class PipelineMatrixTests
                 }
             }
 
-            // The object a generated Set- changes (its InputObject's entity), or null for any other command.
+            // The object a generated Set- changes (the entity its hidden InputObject routes), or null for any other command.
             private static Type? ChangedBy(Type cmdlet)
             {
                 for (Type? t = cmdlet.BaseType; t is not null; t = t.BaseType)
@@ -362,8 +391,9 @@ public sealed class PipelineMatrixTests
             {
                 // Not bound: the binder says so (InputObjectNotBound), or the parameter's own transformation refuses the value
                 // with its reason ("... is not a reference to a ZabbixHost: give its id, its name, or the object itself"). A
-                // Get-'s hidden InputObject takes every piped object, so the binder never refuses one there: the command
-                // refuses it itself under the binder's own id (ZabbixGetCmdlet.EngineInputNotBound), so a script sees one id;
+                // Get-'s, a Set-'s or a Remove-'s hidden InputObject takes every piped object, so the binder never refuses one
+                // there: the command refuses it itself under the binder's own id (ZabbixPipedRecord.EngineInputNotBound), so a
+                // script sees one id;
                 // where a Get-'s piped parameter is mandatory (Get-ZbxHostDashboard -Host), the binder bound the object to
                 // InputObject and refuses the record for the mandatory parameter it left unbound (InputObjectMissingMandatory).
                 if (!run.Errors.Any(e => e.FullyQualifiedErrorId.StartsWith("InputObjectNotBound", StringComparison.Ordinal)

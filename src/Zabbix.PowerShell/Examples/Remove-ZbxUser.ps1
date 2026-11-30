@@ -4,9 +4,9 @@ $password = ConvertTo-SecureString 'Chang3-me-at-first-login!' -AsPlainText -For
 $null = New-ZbxUser -UserName 'jdoe' -Password $password -RoleId (Get-ZbxRole -Name 'User role').RoleId -UserGroup 'Operators'
 
 #region Delete a user by name
-# -InputObject takes a username, an id or a user object. ConfirmImpact is High, so PowerShell asks first unless
-# -Confirm:$false is given. A user still named in an action's operations cannot be deleted (the API refuses).
-Remove-ZbxUser -InputObject 'jdoe' -Confirm:$false
+# -Name takes usernames, -Id user ids, and the pipeline user objects. ConfirmImpact is High, so PowerShell asks first
+# unless -Confirm:$false is given. A user still named in an action's operations cannot be deleted (the API refuses).
+Remove-ZbxUser -Name 'jdoe' -Confirm:$false
 #endregion
 
 $null = New-ZbxUser -UserName 'jdoe' -Password $password -RoleId (Get-ZbxRole -Name 'User role').RoleId -UserGroup 'Operators'

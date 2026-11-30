@@ -7,20 +7,34 @@ Removes scheduled reports.
 
 ## SYNTAX
 
+### Pipeline (Default)
+
 ```
-Remove-ZbxReport [-InputObject] <ZabbixReference<ZabbixReport>[]> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Remove-ZbxReport [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ByName
+
+```
+Remove-ZbxReport [-Name] <string[]> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ById
+
+```
+Remove-ZbxReport -Id <ulong[]> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-A scheduled report sends a PDF of a dashboard by email to users and user groups, daily, weekly, monthly or yearly. The Remove-ZbxReport cmdlet deletes the scheduled reports given to -InputObject (names, ids or piped objects) with report.delete, all in one call when the pipeline ends. It asks for confirmation first unless -Confirm:$false or -Force is given, and -WhatIf lists what would be deleted. It writes nothing, and needs a connection made with Connect-ZbxServer.
+A scheduled report sends a PDF of a dashboard by email to users and user groups, daily, weekly, monthly or yearly. The Remove-ZbxReport cmdlet deletes the scheduled reports given to -Name, -Id or the pipeline with report.delete, all in one call when the pipeline ends. It asks for confirmation first unless -Confirm:$false or -Force is given, and -WhatIf lists what would be deleted. It writes nothing, and needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
 ### Example 1: Delete a scheduled report
 
 ```powershell
-Remove-ZbxReport -InputObject 'Weekly ops summary' -Confirm:$false
+Remove-ZbxReport -Name 'Weekly ops summary' -Confirm:$false
 ```
 
 Deletes the scheduled report Weekly ops summary. -Confirm:$false skips the prompt the command shows by default.
@@ -35,19 +49,34 @@ Lists the scheduled reports whose names start with Weekly that the command would
 
 ## PARAMETERS
 
-### -InputObject
+### -Name
 
-The report(s) to change or delete: ids, names or objects, from the pipeline or by position. -Id is an alias.
+The scheduled reports to delete, by name: case-insensitive and exact, with no wildcards; a name two scheduled reports share is an error, and neither is deleted. A piped name selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ZabbixReference<ZabbixReport>[]` |
-| Parameter sets | (All) |
-| Aliases | Id |
+| Type | `string[]` |
+| Parameter sets | ByName |
+| Aliases | none |
 | Required | True |
 | Position | 0 |
 | Default value | None |
-| Pipeline input | True (ByValue) |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -Id
+
+The scheduled reports to delete, by id. A piped id selects the same way.
+
+| | |
+| --- | --- |
+| Type | `ulong[]` |
+| Parameter sets | ById |
+| Aliases | none |
+| Required | True |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
 | Wildcards | False |
 
 ### -Force
@@ -94,7 +123,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ZabbixReference<ZabbixReport>[]`: Bound to -InputObject (ByValue). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
+- `PSObject[]`: The objects to act on, from the pipeline: an object a Get- command wrote, an id (a decimal text or an integer), or, where a name identifies the object, any other text as its name; a record without the object's id names it by its Name, so an Import-Csv row with an id or a Name column works.
 
 ## OUTPUTS
 

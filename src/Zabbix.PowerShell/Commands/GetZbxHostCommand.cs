@@ -22,6 +22,7 @@ public sealed class GetZbxHostCommand : ZabbixGetCmdlet<ZabbixHost, ZabbixHostGe
     /// </summary>
     [Parameter(Mandatory = true, Position = 0, ParameterSetName = ZabbixParameterSets.ByName)]
     [SupportsWildcards]
+    [ZabbixName]
     [ZabbixCompleter<ZabbixHost>]
     public override string[]? Name { get; set; }
 

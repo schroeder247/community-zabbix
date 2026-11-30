@@ -7,20 +7,34 @@ Changes an icon map.
 
 ## SYNTAX
 
+### Pipeline (Default)
+
 ```
-Set-ZbxIconMap [-InputObject] <ZabbixReference<ZabbixIconMap>[]> [[-Name] <string>] [-DefaultIconId <ulong>] [-Mapping <ZabbixIconMapMappingRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxIconMap [-NewName <string>] [-DefaultIconId <ulong>] [-Mapping <ZabbixIconMapMappingRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ByName
+
+```
+Set-ZbxIconMap [-Name] <string[]> [-NewName <string>] [-DefaultIconId <ulong>] [-Mapping <ZabbixIconMapMappingRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ById
+
+```
+Set-ZbxIconMap -Id <ulong[]> [-NewName <string>] [-DefaultIconId <ulong>] [-Mapping <ZabbixIconMapMappingRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-An icon map picks a map element's icon from the host's inventory, such as a router icon for every host whose inventory type is router. The Set-ZbxIconMap cmdlet changes the icon maps given to -InputObject (names, ids or piped objects) with iconmap.update; a field whose parameter is not given keeps its value. Every icon map the pipeline brings is changed in one call when the pipeline ends, and -AdditionalProperty sets any other field by its API name. The command writes nothing unless -PassThru is given, which reads the changed icon maps back and writes them; -WhatIf shows what would change.
+An icon map picks a map element's icon from the host's inventory, such as a router icon for every host whose inventory type is router. The Set-ZbxIconMap cmdlet changes the icon maps given to -Name, -Id or the pipeline with iconmap.update; a field whose parameter is not given keeps its value, and -NewName gives an icon map a new name. Every icon map the pipeline brings is changed in one call when the pipeline ends, and -AdditionalProperty sets any other field by its API name. The command writes nothing unless -PassThru is given, which reads the changed icon maps back and writes them; -WhatIf shows what would change.
 
 ## EXAMPLES
 
 ### Example 1: Change an icon map
 
 ```powershell
-Set-ZbxIconMap -InputObject 'Server icons' -Name 'Server and router icons'
+Set-ZbxIconMap -Name 'Server icons' -NewName 'Server and router icons'
 ```
 
 Renames the icon map Server icons to Server and router icons.
@@ -28,31 +42,46 @@ Renames the icon map Server icons to Server and router icons.
 ### Example 2: Change an icon map and write the result
 
 ```powershell
-Set-ZbxIconMap -InputObject 'Server icons' -Name 'Server and router icons' -PassThru
+Set-ZbxIconMap -Name 'Server icons' -NewName 'Server and router icons' -PassThru
 ```
 
 The same change with -PassThru, which reads the icon map Server icons back from the server and writes it; without it the command writes nothing.
 
 ## PARAMETERS
 
-### -InputObject
+### -Name
 
-The icon map(s) to change or delete: ids, names or objects, from the pipeline or by position. -Id is an alias.
+The icon maps to change, by name: case-insensitive and exact, with no wildcards; a name two icon maps share is an error, and neither is changed. A piped name selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ZabbixReference<ZabbixIconMap>[]` |
-| Parameter sets | (All) |
-| Aliases | Id |
+| Type | `string[]` |
+| Parameter sets | ByName |
+| Aliases | none |
 | Required | True |
 | Position | 0 |
 | Default value | None |
-| Pipeline input | True (ByValue) |
+| Pipeline input | False |
 | Wildcards | False |
 
-### -Name
+### -Id
 
-The unique name of the icon map.
+The icon maps to change, by id. A piped id selects the same way.
+
+| | |
+| --- | --- |
+| Type | `ulong[]` |
+| Parameter sets | ById |
+| Aliases | none |
+| Required | True |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -NewName
+
+Renames the icon map to this name. The unique name of the icon map.
 
 | | |
 | --- | --- |
@@ -60,7 +89,7 @@ The unique name of the icon map.
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
-| Position | 1 |
+| Position | Named |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
@@ -169,8 +198,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ZabbixReference<ZabbixIconMap>[]`: Bound to -InputObject (ByValue). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
-- `string`: Bound to -Name (ByPropertyName). Text.
+- `string`: Bound to -NewName (ByPropertyName). Text.
 - `ulong`: Bound to -DefaultIconId (ByPropertyName).
 - `ZabbixIconMapMappingRequest[]`: Bound to -Mapping (ByPropertyName). mappings of a ZabbixIconMapCreateRequest.
 

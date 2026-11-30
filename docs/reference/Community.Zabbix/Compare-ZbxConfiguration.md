@@ -48,7 +48,7 @@ configuration.importcompare: the result lists, per object family, what would be 
 $path = Join-Path ([IO.Path]::GetTempPath()) 'web-app.json'
 Export-ZbxConfiguration -Template 'Web App' -Path $path
 if (-not (Compare-ZbxConfiguration -Path $path -Rules @{ Templates = @{ UpdateExisting = $true } })) { 'in sync' }
-Set-ZbxTemplate -InputObject 'Web App' -Description 'changed by hand' | Out-Null
+Set-ZbxTemplate -Name 'Web App' -Description 'changed by hand' | Out-Null
 $drift = Compare-ZbxConfiguration -Path $path -Rules @{ Templates = @{ UpdateExisting = $true } }
 $drift.templates.updated | ForEach-Object { 'drifted: {0} is now "{1}", the file says "{2}"' -f $_.before.template, $_.before.description, $_.after.description }
 Remove-Item $path

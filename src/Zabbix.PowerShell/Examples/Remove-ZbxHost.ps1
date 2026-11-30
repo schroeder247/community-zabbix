@@ -3,9 +3,9 @@
 $null = New-ZbxHost -Host 'web-02' -Group 'Web servers' -Confirm:$false
 
 #region Delete a host by name
-# -InputObject takes a name, an id or a host object. ConfirmImpact is High, so PowerShell asks first unless
-# -Confirm:$false is given.
-Remove-ZbxHost -InputObject 'web-02' -Confirm:$false
+# -Name takes host names, -Id their ids, and the pipeline host objects. ConfirmImpact is High, so PowerShell asks first
+# unless -Confirm:$false is given.
+Remove-ZbxHost -Name 'web-02' -Confirm:$false
 #endregion
 
 $null = New-ZbxHost -Host 'web-02' -Group 'Web servers' -Confirm:$false

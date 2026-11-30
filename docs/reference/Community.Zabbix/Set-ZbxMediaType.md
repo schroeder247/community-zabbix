@@ -7,20 +7,34 @@ Changes a media type.
 
 ## SYNTAX
 
+### Pipeline (Default)
+
 ```
-Set-ZbxMediaType [-InputObject] <ZabbixReference<ZabbixMediaType>[]> [[-Name] <string>] [-Type <ZabbixMediaTypeKind>] [-SmtpServer <string>] [-SmtpHelo <string>] [-SmtpEmail <string>] [-ScriptName <string>] [-GsmModem <string>] [-UserName <string>] [-Password <SecureString>] [-Status <ZabbixMediaTypeStatus>] [-SmtpPort <string>] [-SmtpSecurity <ZabbixSmtpSecurity>] [-SmtpVerifyPeer <bool>] [-SmtpVerifyHost <bool>] [-SmtpAuthentication <ZabbixSmtpAuthentication>] [-Provider <ZabbixMediaTypeEmailProvider>] [-ScriptParameters <string>] [-MaxSessions <int>] [-MaxAttempts <int>] [-AttemptInterval <string>] [-ContentType <ZabbixMediaMessageFormat>] [-MessageFormat <ZabbixMediaMessageFormat>] [-Script <string>] [-Timeout <string>] [-ProcessTags <bool>] [-ShowEventMenu <ZabbixEventMenu>] [-EventMenuUrl <string>] [-EventMenuName <string>] [-Description <string>] [-Parameter <ZabbixMediaTypeParameterRequest[]>] [-MessageTemplate <ZabbixMediaTypeMessageTemplateRequest[]>] [-RedirectionUrl <string>] [-ClientId <string>] [-ClientSecret <SecureString>] [-AuthorizationUrl <string>] [-TokenUrl <string>] [-TokensStatus <int>] [-AccessToken <SecureString>] [-AccessTokenUpdated <DateTimeOffset>] [-AccessExpiresIn <int>] [-RefreshToken <SecureString>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxMediaType [-Type <ZabbixMediaTypeKind>] [-NewName <string>] [-SmtpServer <string>] [-SmtpHelo <string>] [-SmtpEmail <string>] [-ScriptName <string>] [-GsmModem <string>] [-UserName <string>] [-Password <SecureString>] [-Status <ZabbixMediaTypeStatus>] [-SmtpPort <string>] [-SmtpSecurity <ZabbixSmtpSecurity>] [-SmtpVerifyPeer <bool>] [-SmtpVerifyHost <bool>] [-SmtpAuthentication <ZabbixSmtpAuthentication>] [-Provider <ZabbixMediaTypeEmailProvider>] [-ScriptParameters <string>] [-MaxSessions <int>] [-MaxAttempts <int>] [-AttemptInterval <string>] [-ContentType <ZabbixMediaMessageFormat>] [-MessageFormat <ZabbixMediaMessageFormat>] [-Script <string>] [-Timeout <string>] [-ProcessTags <bool>] [-ShowEventMenu <ZabbixEventMenu>] [-EventMenuUrl <string>] [-EventMenuName <string>] [-Description <string>] [-Parameter <ZabbixMediaTypeParameterRequest[]>] [-MessageTemplate <ZabbixMediaTypeMessageTemplateRequest[]>] [-RedirectionUrl <string>] [-ClientId <string>] [-ClientSecret <SecureString>] [-AuthorizationUrl <string>] [-TokenUrl <string>] [-TokensStatus <int>] [-AccessToken <SecureString>] [-AccessTokenUpdated <DateTimeOffset>] [-AccessExpiresIn <int>] [-RefreshToken <SecureString>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ByName
+
+```
+Set-ZbxMediaType [-Name] <string[]> [-Type <ZabbixMediaTypeKind>] [-NewName <string>] [-SmtpServer <string>] [-SmtpHelo <string>] [-SmtpEmail <string>] [-ScriptName <string>] [-GsmModem <string>] [-UserName <string>] [-Password <SecureString>] [-Status <ZabbixMediaTypeStatus>] [-SmtpPort <string>] [-SmtpSecurity <ZabbixSmtpSecurity>] [-SmtpVerifyPeer <bool>] [-SmtpVerifyHost <bool>] [-SmtpAuthentication <ZabbixSmtpAuthentication>] [-Provider <ZabbixMediaTypeEmailProvider>] [-ScriptParameters <string>] [-MaxSessions <int>] [-MaxAttempts <int>] [-AttemptInterval <string>] [-ContentType <ZabbixMediaMessageFormat>] [-MessageFormat <ZabbixMediaMessageFormat>] [-Script <string>] [-Timeout <string>] [-ProcessTags <bool>] [-ShowEventMenu <ZabbixEventMenu>] [-EventMenuUrl <string>] [-EventMenuName <string>] [-Description <string>] [-Parameter <ZabbixMediaTypeParameterRequest[]>] [-MessageTemplate <ZabbixMediaTypeMessageTemplateRequest[]>] [-RedirectionUrl <string>] [-ClientId <string>] [-ClientSecret <SecureString>] [-AuthorizationUrl <string>] [-TokenUrl <string>] [-TokensStatus <int>] [-AccessToken <SecureString>] [-AccessTokenUpdated <DateTimeOffset>] [-AccessExpiresIn <int>] [-RefreshToken <SecureString>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ById
+
+```
+Set-ZbxMediaType -Id <ulong[]> [-Type <ZabbixMediaTypeKind>] [-NewName <string>] [-SmtpServer <string>] [-SmtpHelo <string>] [-SmtpEmail <string>] [-ScriptName <string>] [-GsmModem <string>] [-UserName <string>] [-Password <SecureString>] [-Status <ZabbixMediaTypeStatus>] [-SmtpPort <string>] [-SmtpSecurity <ZabbixSmtpSecurity>] [-SmtpVerifyPeer <bool>] [-SmtpVerifyHost <bool>] [-SmtpAuthentication <ZabbixSmtpAuthentication>] [-Provider <ZabbixMediaTypeEmailProvider>] [-ScriptParameters <string>] [-MaxSessions <int>] [-MaxAttempts <int>] [-AttemptInterval <string>] [-ContentType <ZabbixMediaMessageFormat>] [-MessageFormat <ZabbixMediaMessageFormat>] [-Script <string>] [-Timeout <string>] [-ProcessTags <bool>] [-ShowEventMenu <ZabbixEventMenu>] [-EventMenuUrl <string>] [-EventMenuName <string>] [-Description <string>] [-Parameter <ZabbixMediaTypeParameterRequest[]>] [-MessageTemplate <ZabbixMediaTypeMessageTemplateRequest[]>] [-RedirectionUrl <string>] [-ClientId <string>] [-ClientSecret <SecureString>] [-AuthorizationUrl <string>] [-TokenUrl <string>] [-TokensStatus <int>] [-AccessToken <SecureString>] [-AccessTokenUpdated <DateTimeOffset>] [-AccessExpiresIn <int>] [-RefreshToken <SecureString>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-A media type is how Zabbix delivers a message: email, SMS, a script, or a webhook to a chat or ticketing system. The Set-ZbxMediaType cmdlet changes the media types given to -InputObject (names, ids or piped objects) with mediatype.update; a field whose parameter is not given keeps its value. Every media type the pipeline brings is changed in one call when the pipeline ends, and -AdditionalProperty sets any other field by its API name. The command writes nothing unless -PassThru is given, which reads the changed media types back and writes them; -WhatIf shows what would change.
+A media type is how Zabbix delivers a message: email, SMS, a script, or a webhook to a chat or ticketing system. The Set-ZbxMediaType cmdlet changes the media types given to -Name, -Id or the pipeline with mediatype.update; a field whose parameter is not given keeps its value, and -NewName gives a media type a new name. Every media type the pipeline brings is changed in one call when the pipeline ends, and -AdditionalProperty sets any other field by its API name. The command writes nothing unless -PassThru is given, which reads the changed media types back and writes them; -WhatIf shows what would change.
 
 ## EXAMPLES
 
 ### Example 1: Change a media type
 
 ```powershell
-Set-ZbxMediaType -InputObject 'Mail relay' -Status Disabled
+Set-ZbxMediaType -Name 'Mail relay' -Status Disabled
 ```
 
 Disables the media type Mail relay, so no message is sent through it.
@@ -28,26 +42,41 @@ Disables the media type Mail relay, so no message is sent through it.
 ### Example 2: Change a media type and write the result
 
 ```powershell
-Set-ZbxMediaType -InputObject 'Mail relay' -Status Disabled -PassThru
+Set-ZbxMediaType -Name 'Mail relay' -Status Disabled -PassThru
 ```
 
 The same change with -PassThru, which reads the media type Mail relay back from the server and writes it; without it the command writes nothing.
 
 ## PARAMETERS
 
-### -InputObject
+### -Name
 
-The media type(s) to change or delete: ids, names or objects, from the pipeline or by position. -Id is an alias.
+The media types to change, by name: case-insensitive and exact, with no wildcards; a name two media types share is an error, and neither is changed. A piped name selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ZabbixReference<ZabbixMediaType>[]` |
-| Parameter sets | (All) |
-| Aliases | Id |
+| Type | `string[]` |
+| Parameter sets | ByName |
+| Aliases | none |
 | Required | True |
 | Position | 0 |
 | Default value | None |
-| Pipeline input | True (ByValue) |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -Id
+
+The media types to change, by id. A piped id selects the same way.
+
+| | |
+| --- | --- |
+| Type | `ulong[]` |
+| Parameter sets | ById |
+| Aliases | none |
+| Required | True |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
 | Wildcards | False |
 
 ### -Type
@@ -65,9 +94,9 @@ The delivery channel of the media type: email, script, SMS, webhook or push noti
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -Name
+### -NewName
 
-The unique name of the media type.
+Renames the media type to this name. The unique name of the media type.
 
 | | |
 | --- | --- |
@@ -75,7 +104,7 @@ The unique name of the media type.
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
-| Position | 1 |
+| Position | Named |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
@@ -739,9 +768,8 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ZabbixReference<ZabbixMediaType>[]`: Bound to -InputObject (ByValue). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixMediaTypeKind`: Bound to -Type (ByPropertyName). The media type kind values: MEDIA_TYPE_* in defines.inc.php.
-- `string`: Bound to -Name (ByPropertyName), -SmtpServer (ByPropertyName), -SmtpHelo (ByPropertyName), -SmtpEmail (ByPropertyName), -ScriptName (ByPropertyName), -GsmModem (ByPropertyName), -UserName (ByPropertyName), -SmtpPort (ByPropertyName), -ScriptParameters (ByPropertyName), -AttemptInterval (ByPropertyName), -Script (ByPropertyName), -Timeout (ByPropertyName), -EventMenuUrl (ByPropertyName), -EventMenuName (ByPropertyName), -Description (ByPropertyName), -RedirectionUrl (ByPropertyName), -ClientId (ByPropertyName), -AuthorizationUrl (ByPropertyName), -TokenUrl (ByPropertyName). Text.
+- `string`: Bound to -NewName (ByPropertyName), -SmtpServer (ByPropertyName), -SmtpHelo (ByPropertyName), -SmtpEmail (ByPropertyName), -ScriptName (ByPropertyName), -GsmModem (ByPropertyName), -UserName (ByPropertyName), -SmtpPort (ByPropertyName), -ScriptParameters (ByPropertyName), -AttemptInterval (ByPropertyName), -Script (ByPropertyName), -Timeout (ByPropertyName), -EventMenuUrl (ByPropertyName), -EventMenuName (ByPropertyName), -Description (ByPropertyName), -RedirectionUrl (ByPropertyName), -ClientId (ByPropertyName), -AuthorizationUrl (ByPropertyName), -TokenUrl (ByPropertyName). Text.
 - `ZabbixMediaTypeStatus`: Bound to -Status (ByPropertyName). The media type status values: MEDIA_TYPE_STATUS_* in defines.inc.php.
 - `ZabbixSmtpSecurity`: Bound to -SmtpSecurity (ByPropertyName). The SMTP security values: SMTP_SECURITY_* in defines.inc.php.
 - `bool`: Bound to -SmtpVerifyPeer (ByPropertyName), -SmtpVerifyHost (ByPropertyName), -ProcessTags (ByPropertyName). True or false.

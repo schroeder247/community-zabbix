@@ -364,6 +364,8 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
             code.Append("    /// <summary>The objects' names, case-insensitive; <c>*</c> and <c>?</c> are wildcards, brackets are literal. A piped name selects the same way.</summary>\n");
             code.Append("    [global::System.Management.Automation.Parameter(Mandatory = true, Position = 0, ParameterSetName = ZabbixParameterSets.ByName)]\n");
             code.Append("    [global::System.Management.Automation.SupportsWildcards]\n");
+            // A number or an object is not a name (Get-ZbxHost 10084 is an id written where a name goes): refused at binding.
+            code.Append("    [global::Community.Zabbix.PowerShell.ZabbixName]\n");
             // The name in the form the shell writes it, as New-/Set- take the same field (a user macro's backup_dir is
             // {$BACKUP_DIR}).
             code.Append(ValueFormAttributes(CmdletsOf(entity.Object)?.ValueForms, entity.NameField));
@@ -760,18 +762,13 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         List<(FieldDescription Field, ParamInfo Info)> escapableRequired = [.. parameters.Where(p => IsEscapableRequired(service.Object, p.Field))];
 
         EmitSetHelp(code, service, entity, parameters, siblingNames);
-        code.Append("[global::System.Management.Automation.Cmdlet(global::System.Management.Automation.VerbsCommon.Set, \"Zbx").Append(entity.Noun).Append("\", SupportsShouldProcess = true, ConfirmImpact = global::System.Management.Automation.ConfirmImpact.Medium)]\n");
+        code.Append("[global::System.Management.Automation.Cmdlet(global::System.Management.Automation.VerbsCommon.Set, \"Zbx").Append(entity.Noun).Append("\", DefaultParameterSetName = ZabbixParameterSets.Pipeline, SupportsShouldProcess = true, ConfirmImpact = global::System.Management.Automation.ConfirmImpact.Medium)]\n");
         code.Append("[global::System.Management.Automation.OutputType(typeof(").Append(entityType).Append("))]\n");
         code.Append("public sealed class Set").Append(entity.Noun).Append("Command : ZabbixSetCmdlet<").Append(entityType).Append(", ").Append(requestType).Append(">\n{\n");
-        code.Append("    /// <summary>The ").Append(Prose(entity.Noun)).Append("(s) to change or delete: ids, names or objects, from the pipeline or by position. -Id is an alias.</summary>\n");
-        code.Append("    [global::System.Management.Automation.Parameter(Mandatory = true, Position = 0, ValueFromPipeline = true)]\n");
-        code.Append("    [global::System.Management.Automation.Alias(\"Id\")]\n");
-        code.Append("    [ZabbixReference<").Append(entityType).Append(">]\n    [ZabbixCompleter<").Append(entityType).Append(">]\n");
-        code.Append("    public override ZabbixReference<").Append(entityType).Append(">[]? InputObject { get; set; }\n\n");
-        // After -InputObject (position 0), the new name takes position 1
-        // (Set-ZbxHostGroup 5 'SQL servers').
-        FieldDescription? rename = parameters.Select(p => p.Field).FirstOrDefault(f => f.Wire == entity.NameField && f.Kind == "string");
-        foreach ((FieldDescription field, ParamInfo info) in parameters) EmitParameter(code, service.Object, field, info, siblingNames, position: field == rename ? 1 : null);
+        EmitTargetSelection(code, service, entity, entityType, "change", "changed");
+        // The object's own name field is -NewName, named only (a second positional argument that renames is what Set-
+        // took before; Rename-Item's -NewName is PowerShell's word for it): -Name selects, as on Get-.
+        foreach ((FieldDescription field, ParamInfo info) in parameters) EmitParameter(code, service.Object, field, info, siblingNames, update: true);
         EmitPropertiesParameter(code);
         List<(FieldDescription Field, ParamInfo Info)> references = [.. parameters.Where(p => p.Info.Reference is not null)];
         if (references.Count > 0)
@@ -785,7 +782,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
                 ReferenceListInfo r = info.Reference!;
                 string referenceEntityType = "global::Community.Zabbix." + Prefixed(r.EntityReadType);
                 string referenceRecordType = "global::Community.Zabbix." + Prefixed(r.RecordType);
-                string property = CmdletPropertyName(service.Object, field);
+                string property = CmdletPropertyName(service.Object, field, update: true);
                 code.Append("        if (").Append(property).Append(" is not null) _resolved").Append(field.Name)
                     .Append(" = [.. global::System.Linq.Enumerable.Select(await ResolveFieldAsync<").Append(referenceEntityType).Append(">(").Append(property)
                     .Append(", nameof(").Append(property).Append("), cancellationToken).ConfigureAwait(false), id => new ").Append(referenceRecordType).Append(" { ").Append(r.RecordIdMember).Append(" = id })];\n");
@@ -793,11 +790,11 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
             code.Append("    }\n\n");
         }
         code.Append("    /// <inheritdoc/>\n    protected override ").Append(requestType).Append(" BuildRequest(ulong id)\n    {\n");
-        EmitRequiredFieldValidation(code, "        ", service.Object, requestType, escapableRequired);
+        EmitRequiredFieldValidation(code, "        ", service.Object, requestType, escapableRequired, update: true);
         code.Append("        return global::Community.Zabbix.PowerShell.ZabbixPropertyOverrides.Apply(new ").Append(requestType).Append("\n        {\n");
         code.Append("            ").Append(ownId.Name).Append(" = id,\n");
         foreach ((FieldDescription field, ParamInfo info) in parameters)
-            Obsolete(code, field).Append("            ").Append(field.Name).Append(" = ").Append(info.Reference is not null ? "_resolved" + field.Name : Assign(service.Object, field, info, CmdletPropertyName(service.Object, field))).Append(",\n").Append(Restored(field));
+            Obsolete(code, field).Append("            ").Append(field.Name).Append(" = ").Append(info.Reference is not null ? "_resolved" + field.Name : Assign(service.Object, field, info, CmdletPropertyName(service.Object, field, update: true))).Append(",\n").Append(Restored(field));
         code.Append("        }, AdditionalProperty);\n    }\n\n");
         code.Append("    /// <inheritdoc/>\n    protected override global::System.Threading.Tasks.Task<global::System.Collections.Generic.IReadOnlyList<ulong>> UpdateAsync(ZabbixClient client, global::System.Collections.Generic.IReadOnlyList<").Append(requestType).Append("> requests, global::System.Threading.CancellationToken cancellationToken)\n");
         code.Append("        => client.").Append(service.Property).Append(".UpdateAsync(requests, cancellationToken);\n}\n\n");
@@ -807,15 +804,44 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
     {
         string entityType = "global::Community.Zabbix." + Prefixed(entity.Read.Name);
         EmitRemoveHelp(code, service, entity);
-        code.Append("[global::System.Management.Automation.Cmdlet(global::System.Management.Automation.VerbsCommon.Remove, \"Zbx").Append(entity.Noun).Append("\", SupportsShouldProcess = true, ConfirmImpact = global::System.Management.Automation.ConfirmImpact.High)]\n");
+        code.Append("[global::System.Management.Automation.Cmdlet(global::System.Management.Automation.VerbsCommon.Remove, \"Zbx").Append(entity.Noun).Append("\", DefaultParameterSetName = ZabbixParameterSets.Pipeline, SupportsShouldProcess = true, ConfirmImpact = global::System.Management.Automation.ConfirmImpact.High)]\n");
         code.Append("public sealed class Remove").Append(entity.Noun).Append("Command : ZabbixRemoveCmdlet<").Append(entityType).Append(">\n{\n");
-        code.Append("    /// <summary>The ").Append(Prose(entity.Noun)).Append("(s) to change or delete: ids, names or objects, from the pipeline or by position. -Id is an alias.</summary>\n");
-        code.Append("    [global::System.Management.Automation.Parameter(Mandatory = true, Position = 0, ValueFromPipeline = true)]\n");
-        code.Append("    [global::System.Management.Automation.Alias(\"Id\")]\n");
-        code.Append("    [ZabbixReference<").Append(entityType).Append(">]\n    [ZabbixCompleter<").Append(entityType).Append(">]\n");
-        code.Append("    public override ZabbixReference<").Append(entityType).Append(">[]? InputObject { get; set; }\n\n");
+        EmitTargetSelection(code, service, entity, entityType, "delete", "deleted");
         code.Append("    /// <inheritdoc/>\n    protected override global::System.Threading.Tasks.Task DeleteAsync(ZabbixClient client, global::System.Collections.Generic.IReadOnlyList<ulong> ids, global::System.Threading.CancellationToken cancellationToken)\n");
         code.Append("        => client.").Append(service.Property).Append(".DeleteAsync(ids, cancellationToken);\n}\n\n");
+    }
+
+    // -Name and -Id, the two ways besides the pipeline a Set- or Remove- is told which objects to act on
+    // (ZabbixTargetCmdlet, which holds the hidden -InputObject the pipeline binds): -Name in ByName at position 0, exact
+    // (a pattern goes through Get- ... |, so a change never lands on what a wildcard happened to match), refusing a
+    // number or an object at binding; -Id in ById, the type Get-'s -Id has. An object no name identifies (a host
+    // interface, a frontend module) has no ByName set, and -Id takes position 0.
+    private void EmitTargetSelection(StringBuilder code, ServiceDescription service, EntityInfo entity, string entityType, string verb, string done)
+    {
+        ServiceHelp help = HelpOf(service, entity);
+        if (entity.NameField is not null)
+        {
+            code.Append("    /// <summary>The ").Append(help.Nouns).Append(" to ").Append(verb).Append(", by name: case-insensitive and exact, with no wildcards; a name two ")
+                .Append(help.Nouns).Append(" share is an error, and neither is ").Append(done).Append(". A piped name selects the same way.</summary>\n");
+            code.Append("    [global::System.Management.Automation.Parameter(Mandatory = true, Position = 0, ParameterSetName = ZabbixParameterSets.ByName)]\n");
+            code.Append("    [global::Community.Zabbix.PowerShell.ZabbixName]\n");
+            // The name in the form the shell writes it, as Get- takes it (a user macro's backup_dir is {$BACKUP_DIR}).
+            code.Append(ValueFormAttributes(CmdletsOf(entity.Object)?.ValueForms, entity.NameField));
+            code.Append("    [global::System.Management.Automation.ValidateNotNullOrWhiteSpace]\n");
+            code.Append("    [ZabbixCompleter<").Append(entityType).Append(">]\n");
+            code.Append("    public override string[]? Name { get; set; }\n\n");
+        }
+        else
+        {
+            code.Append("    /// <summary>Not used: no name identifies ").Append(help.WithArticle).Append("; use -Id or the pipeline.</summary>\n");
+            code.Append("    public override string[]? Name { get; set; }\n\n");
+        }
+        code.Append("    /// <summary>The ").Append(help.Nouns).Append(" to ").Append(verb).Append(", by id. A piped id selects the same way.</summary>\n");
+        code.Append("    [global::System.Management.Automation.Parameter(Mandatory = true").Append(entity.NameField is null ? ", Position = 0" : string.Empty).Append(", ParameterSetName = ZabbixParameterSets.ById)]\n");
+        code.Append("    [global::Community.Zabbix.PowerShell.ZabbixId]\n");
+        // Id 0 is Zabbix's "none", never an object to change or delete.
+        code.Append("    [global::System.Management.Automation.ValidateRange(global::System.Management.Automation.ValidateRangeKind.Positive)]\n");
+        code.Append("    public override ulong[]? Id { get; set; }\n\n");
     }
 
     // The name of a reference-list field's raw-id twin (hosts -> HostIds): the singular of the field name plus "Ids",
@@ -827,8 +853,11 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
     // "name" beside its "host") takes the technical name as -Name, the name Get-Zbx<Object> -Name selects by and the
     // records call HostName, and the visible name as -DisplayName (VisibleName on the records). Every other field
     // takes its member's name.
-    private string CmdletPropertyName(string? serviceObject, FieldDescription field)
+    // On a Set- (update), the object's own name field is its new name, -NewName: -Name says which objects to change there,
+    // as it does on Get- (ZabbixTargetCmdlet).
+    private string CmdletPropertyName(string? serviceObject, FieldDescription field, bool update = false)
     {
+        if (update && Renames(serviceObject, field)) return "NewName";
         CmdletObject? shape = CmdletsOf(serviceObject);
         string name = shape?.Names is { } names && field.Kind == "string"
             ? field.Wire == names.Technical ? "Name" : field.Wire == names.Display ? "DisplayName" : field.Name
@@ -837,6 +866,10 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         // A reference list whose singular is a PSCmdlet member (hosts: -Host) is <Member>Reference, as the Get- filter is.
         return field.Kind.StartsWith("list:object:", StringComparison.Ordinal) && TryReferenceList(field.Kind.Substring(12), out _) ? name + "Reference" : UnhiddenName(shape, field, name);
     }
+
+    // Whether the field is the object's own name (the entity's name field, text): the field a Set- renames the object with.
+    private bool Renames(string? serviceObject, FieldDescription field)
+        => serviceObject is not null && field.Kind == "string" && _entityByObject.TryGetValue(serviceObject, out EntityInfo? entity) && field.Wire == entity.NameField;
 
     // SD03 "Use Singular Parameter Names", arrays included: a list field's parameter takes the singular of its member's
     // name (Tags: -Tag, Dependencies: -Dependency, Addresses: -Address); the record member keeps the plural.
@@ -879,7 +912,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         return form is null ? string.Empty : string.Concat(form.Attributes.Select(attribute => "    [" + attribute + "]\n"));
     }
 
-    private void EmitParameter(StringBuilder code, string? serviceObject, FieldDescription field, ParamInfo info, HashSet<string>? siblingNames = null, string? conceptKey = null, int? position = null, bool create = false)
+    private void EmitParameter(StringBuilder code, string? serviceObject, FieldDescription field, ParamInfo info, HashSet<string>? siblingNames = null, string? conceptKey = null, int? position = null, bool create = false, bool update = false)
     {
         BuilderDescription? builder = serviceObject is null && conceptKey is not null ? _builders.GetValueOrDefault(conceptKey) : null;
         string? condition = serviceObject is not null && _requiredWhen.TryGetValue((serviceObject, field.Wire), out string? c) ? c
@@ -893,8 +926,11 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         // -AdditionalProperty at all — its own required field's parameter is the ONLY way to supply it, so Mandatory stays.
         bool mandatory = required && serviceObject is null;
         string summary = Doc(DocSentences.Field(field.Summary, field.Name, field.Wire), field.Wire);
-        string cmdletProperty = CmdletPropertyName(serviceObject, field);
-        code.Append("    /// <summary>").Append(summary);
+        string cmdletProperty = CmdletPropertyName(serviceObject, field, update);
+        bool renames = update && Renames(serviceObject, field);
+        code.Append("    /// <summary>");
+        if (renames) code.Append("Renames the ").Append(HelpOf(serviceObject!)?.Noun ?? Prose(_entityByObject[serviceObject!].Noun)).Append(" to this name. ");
+        code.Append(summary);
         if (condition is not null) code.Append(' ').Append(Doc(char.ToUpperInvariant(condition[0]) + condition[1..] + ".", condition));
         if (info.Reference is not null) code.Append(" Ids, names, or objects (e.g. from Get-Zbx").Append(info.Reference.EntityNoun).Append(").");
         if (info.Json) code.Append(" Takes a hashtable, an ordered dictionary, a [pscustomobject] or an array of them, JSON text, or a JsonElement.");
@@ -920,11 +956,12 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         List<string> aliases = [];
         if (owner && siblingNames is not null && !siblingNames.Contains("TemplateId"))
             aliases.Add("TemplateId");
-        // The technical name keeps the wire's word (-Host), the one Send-ZbxData and the agent commands' -HostName say.
-        NameFields? names = info.Reference is null ? CmdletsOf(serviceObject)?.Names : null;
+        // The technical name keeps the wire's word (-Host), the one Send-ZbxData and the agent commands' -HostName say;
+        // -NewName takes no alias: on a Set-, -Host would read as the host to change.
+        NameFields? names = info.Reference is null && !renames ? CmdletsOf(serviceObject)?.Names : null;
         if (names is not null && field.Wire == names.Technical && field.Kind == "string") aliases.Add("Host");
-        if (cmdletProperty != field.Name && HidesCmdletMember(field.Name)) aliases.Insert(0, field.Name);
-        if (cmdletProperty != Singular(field) && HidesCmdletMember(Singular(field))) aliases.Insert(0, Singular(field));
+        if (!renames && cmdletProperty != field.Name && HidesCmdletMember(field.Name)) aliases.Insert(0, field.Name);
+        if (!renames && cmdletProperty != Singular(field) && HidesCmdletMember(Singular(field))) aliases.Insert(0, Singular(field));
         aliases.RemoveAll(alias => string.Equals(alias, cmdletProperty, StringComparison.OrdinalIgnoreCase));
         if (aliases.Count > 0)
             code.Append("    [global::System.Management.Automation.Alias(").Append(string.Join(", ", aliases.Distinct(StringComparer.OrdinalIgnoreCase).Select(Lit))).Append(")]\n");
@@ -1165,11 +1202,11 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
     // own wire name?). Checking presence, not the resulting value, avoids a false positive on a struct field whose
     // valid value IS the type's default (e.g. an enum's zero member) — Assign()'s "?? default" fallback makes that
     // value indistinguishable from "unset" if the check inspected the built request instead.
-    private void EmitRequiredFieldValidation(StringBuilder code, string indent, string serviceObject, string requestType, IReadOnlyList<(FieldDescription Field, ParamInfo Info)> escapableRequired)
+    private void EmitRequiredFieldValidation(StringBuilder code, string indent, string serviceObject, string requestType, IReadOnlyList<(FieldDescription Field, ParamInfo Info)> escapableRequired, bool update = false)
     {
         foreach ((FieldDescription field, _) in escapableRequired)
         {
-            string cmdletProperty = CmdletPropertyName(serviceObject, field);
+            string cmdletProperty = CmdletPropertyName(serviceObject, field, update);
             code.Append(indent).Append("if (!MyInvocation.BoundParameters.ContainsKey(nameof(").Append(cmdletProperty)
                 .Append(")) && !global::Community.Zabbix.PowerShell.ZabbixPropertyOverrides.SuppliesWireField(AdditionalProperty, nameof(").Append(requestType).Append('.').Append(field.Name).Append("), ").Append(Lit(field.Wire)).Append("))\n");
             code.Append(indent).Append("    throw new global::Community.Zabbix.PowerShell.ZabbixParameterException(\"ZabbixRequiredFieldMissing\", nameof(").Append(cmdletProperty)

@@ -7,20 +7,34 @@ Changes a template dashboard.
 
 ## SYNTAX
 
+### Pipeline (Default)
+
 ```
-Set-ZbxTemplateDashboard [-InputObject] <ZabbixReference<ZabbixTemplateDashboard>[]> [[-Name] <string>] [-Uuid <string>] [-DisplayPeriod <int>] [-AutoStart <bool>] [-Page <ZabbixTemplateDashboardUpdatePageRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxTemplateDashboard [-Uuid <string>] [-NewName <string>] [-DisplayPeriod <int>] [-AutoStart <bool>] [-Page <ZabbixTemplateDashboardUpdatePageRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ByName
+
+```
+Set-ZbxTemplateDashboard [-Name] <string[]> [-Uuid <string>] [-NewName <string>] [-DisplayPeriod <int>] [-AutoStart <bool>] [-Page <ZabbixTemplateDashboardUpdatePageRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ById
+
+```
+Set-ZbxTemplateDashboard -Id <ulong[]> [-Uuid <string>] [-NewName <string>] [-DisplayPeriod <int>] [-AutoStart <bool>] [-Page <ZabbixTemplateDashboardUpdatePageRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-A template dashboard is a dashboard a template defines; each host linked to the template shows it with that host's data. The Set-ZbxTemplateDashboard cmdlet changes the template dashboards given to -InputObject (names, ids or piped objects) with templatedashboard.update; a field whose parameter is not given keeps its value. Every template dashboard the pipeline brings is changed in one call when the pipeline ends, and -AdditionalProperty sets any other field by its API name. The command writes nothing unless -PassThru is given, which reads the changed template dashboards back and writes them; -WhatIf shows what would change.
+A template dashboard is a dashboard a template defines; each host linked to the template shows it with that host's data. The Set-ZbxTemplateDashboard cmdlet changes the template dashboards given to -Name, -Id or the pipeline with templatedashboard.update; a field whose parameter is not given keeps its value, and -NewName gives a template dashboard a new name. Every template dashboard the pipeline brings is changed in one call when the pipeline ends, and -AdditionalProperty sets any other field by its API name. The command writes nothing unless -PassThru is given, which reads the changed template dashboards back and writes them; -WhatIf shows what would change.
 
 ## EXAMPLES
 
 ### Example 1: Change a template dashboard
 
 ```powershell
-Set-ZbxTemplateDashboard -InputObject 'Web App overview' -DisplayPeriod 60
+Set-ZbxTemplateDashboard -Name 'Web App overview' -DisplayPeriod 60
 ```
 
 Makes the template dashboard Web App overview show each page for 60 seconds in slide show mode.
@@ -28,26 +42,41 @@ Makes the template dashboard Web App overview show each page for 60 seconds in s
 ### Example 2: Change a template dashboard and write the result
 
 ```powershell
-Set-ZbxTemplateDashboard -InputObject 'Web App overview' -DisplayPeriod 60 -PassThru
+Set-ZbxTemplateDashboard -Name 'Web App overview' -DisplayPeriod 60 -PassThru
 ```
 
 The same change with -PassThru, which reads the template dashboard Web App overview back from the server and writes it; without it the command writes nothing.
 
 ## PARAMETERS
 
-### -InputObject
+### -Name
 
-The template dashboard(s) to change or delete: ids, names or objects, from the pipeline or by position. -Id is an alias.
+The template dashboards to change, by name: case-insensitive and exact, with no wildcards; a name two template dashboards share is an error, and neither is changed. A piped name selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ZabbixReference<ZabbixTemplateDashboard>[]` |
-| Parameter sets | (All) |
-| Aliases | Id |
+| Type | `string[]` |
+| Parameter sets | ByName |
+| Aliases | none |
 | Required | True |
 | Position | 0 |
 | Default value | None |
-| Pipeline input | True (ByValue) |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -Id
+
+The template dashboards to change, by id. A piped id selects the same way.
+
+| | |
+| --- | --- |
+| Type | `ulong[]` |
+| Parameter sets | ById |
+| Aliases | none |
+| Required | True |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
 | Wildcards | False |
 
 ### -Uuid
@@ -65,9 +94,9 @@ Universally unique identifier of the template dashboard, which matches it to the
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -Name
+### -NewName
 
-Name of the template dashboard; must be unique within its template.
+Renames the template dashboard to this name. Name of the template dashboard; must be unique within its template.
 
 | | |
 | --- | --- |
@@ -75,7 +104,7 @@ Name of the template dashboard; must be unique within its template.
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
-| Position | 1 |
+| Position | Named |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
@@ -199,8 +228,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ZabbixReference<ZabbixTemplateDashboard>[]`: Bound to -InputObject (ByValue). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
-- `string`: Bound to -Uuid (ByPropertyName), -Name (ByPropertyName). Text.
+- `string`: Bound to -Uuid (ByPropertyName), -NewName (ByPropertyName). Text.
 - `int`: Bound to -DisplayPeriod (ByPropertyName). A number.
 - `bool`: Bound to -AutoStart (ByPropertyName). True or false.
 - `ZabbixTemplateDashboardUpdatePageRequest[]`: Bound to -Page (ByPropertyName). pages of a ZabbixTemplateDashboardUpdateRequest.

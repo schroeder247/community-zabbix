@@ -7,20 +7,34 @@ Changes an MFA method.
 
 ## SYNTAX
 
+### Pipeline (Default)
+
 ```
-Set-ZbxMfa [-InputObject] <ZabbixReference<ZabbixMfaRecord>[]> [[-Name] <string>] [-Type <ZabbixMfaType>] [-HashFunction <ZabbixMfaHashFunction>] [-CodeLength <ZabbixMfaCodeLength>] [-ApiHostName <string>] [-ClientId <string>] [-ClientSecret <SecureString>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxMfa [-Type <ZabbixMfaType>] [-NewName <string>] [-HashFunction <ZabbixMfaHashFunction>] [-CodeLength <ZabbixMfaCodeLength>] [-ApiHostName <string>] [-ClientId <string>] [-ClientSecret <SecureString>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ByName
+
+```
+Set-ZbxMfa [-Name] <string[]> [-Type <ZabbixMfaType>] [-NewName <string>] [-HashFunction <ZabbixMfaHashFunction>] [-CodeLength <ZabbixMfaCodeLength>] [-ApiHostName <string>] [-ClientId <string>] [-ClientSecret <SecureString>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ById
+
+```
+Set-ZbxMfa -Id <ulong[]> [-Type <ZabbixMfaType>] [-NewName <string>] [-HashFunction <ZabbixMfaHashFunction>] [-CodeLength <ZabbixMfaCodeLength>] [-ApiHostName <string>] [-ClientId <string>] [-ClientSecret <SecureString>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-A multi-factor authentication method asks users for a second factor at login: a time-based one-time password or Duo Universal Prompt. The Set-ZbxMfa cmdlet changes the MFA methods given to -InputObject (names, ids or piped objects) with mfa.update; a field whose parameter is not given keeps its value. Every MFA method the pipeline brings is changed in one call when the pipeline ends, and -AdditionalProperty sets any other field by its API name. The command writes nothing unless -PassThru is given, which reads the changed MFA methods back and writes them; -WhatIf shows what would change.
+A multi-factor authentication method asks users for a second factor at login: a time-based one-time password or Duo Universal Prompt. The Set-ZbxMfa cmdlet changes the MFA methods given to -Name, -Id or the pipeline with mfa.update; a field whose parameter is not given keeps its value, and -NewName gives an MFA method a new name. Every MFA method the pipeline brings is changed in one call when the pipeline ends, and -AdditionalProperty sets any other field by its API name. The command writes nothing unless -PassThru is given, which reads the changed MFA methods back and writes them; -WhatIf shows what would change.
 
 ## EXAMPLES
 
 ### Example 1: Change an MFA method
 
 ```powershell
-Set-ZbxMfa -InputObject 'Authenticator app' -CodeLength Eight
+Set-ZbxMfa -Name 'Authenticator app' -CodeLength Eight
 ```
 
 Makes the MFA method Authenticator app ask for eight-digit codes.
@@ -28,26 +42,41 @@ Makes the MFA method Authenticator app ask for eight-digit codes.
 ### Example 2: Change an MFA method and write the result
 
 ```powershell
-Set-ZbxMfa -InputObject 'Authenticator app' -CodeLength Eight -PassThru
+Set-ZbxMfa -Name 'Authenticator app' -CodeLength Eight -PassThru
 ```
 
 The same change with -PassThru, which reads the MFA method Authenticator app back from the server and writes it; without it the command writes nothing.
 
 ## PARAMETERS
 
-### -InputObject
+### -Name
 
-The mfa(s) to change or delete: ids, names or objects, from the pipeline or by position. -Id is an alias.
+The MFA methods to change, by name: case-insensitive and exact, with no wildcards; a name two MFA methods share is an error, and neither is changed. A piped name selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ZabbixReference<ZabbixMfaRecord>[]` |
-| Parameter sets | (All) |
-| Aliases | Id |
+| Type | `string[]` |
+| Parameter sets | ByName |
+| Aliases | none |
 | Required | True |
 | Position | 0 |
 | Default value | None |
-| Pipeline input | True (ByValue) |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -Id
+
+The MFA methods to change, by id. A piped id selects the same way.
+
+| | |
+| --- | --- |
+| Type | `ulong[]` |
+| Parameter sets | ById |
+| Aliases | none |
+| Required | True |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
 | Wildcards | False |
 
 ### -Type
@@ -65,9 +94,9 @@ The kind of second factor: time-based one-time passwords (TOTP) or Duo Universal
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -Name
+### -NewName
 
-MFA method name; must be unique.
+Renames the MFA method to this name. MFA method name; must be unique.
 
 | | |
 | --- | --- |
@@ -75,7 +104,7 @@ MFA method name; must be unique.
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
-| Position | 1 |
+| Position | Named |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
@@ -229,9 +258,8 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ZabbixReference<ZabbixMfaRecord>[]`: Bound to -InputObject (ByValue). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixMfaType`: Bound to -Type (ByPropertyName). The MFA type values: MFA_TYPE_* in defines.inc.php.
-- `string`: Bound to -Name (ByPropertyName), -ApiHostName (ByPropertyName), -ClientId (ByPropertyName). Text.
+- `string`: Bound to -NewName (ByPropertyName), -ApiHostName (ByPropertyName), -ClientId (ByPropertyName). Text.
 - `ZabbixMfaHashFunction`: Bound to -HashFunction (ByPropertyName). The MFA hash function values: TOTP_HASH_* in defines.inc.php.
 - `ZabbixMfaCodeLength`: Bound to -CodeLength (ByPropertyName). The MFA code length values: TOTP_CODE_LENGTH_* in defines.inc.php.
 

@@ -7,20 +7,34 @@ Changes a network discovery rule.
 
 ## SYNTAX
 
+### Pipeline (Default)
+
 ```
-Set-ZbxNetworkDiscoveryRule [-InputObject] <ZabbixReference<ZabbixNetworkDiscoveryRule>[]> [[-Name] <string>] [-ProxyId <ulong>] [-IPRange <string>] [-Delay <string>] [-Status <ZabbixNetworkDiscoveryRuleStatus>] [-ConcurrencyMax <int>] [-Check <ZabbixNetworkDiscoveryCheckRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxNetworkDiscoveryRule [-ProxyId <ulong>] [-NewName <string>] [-IPRange <string>] [-Delay <string>] [-Status <ZabbixNetworkDiscoveryRuleStatus>] [-ConcurrencyMax <int>] [-Check <ZabbixNetworkDiscoveryCheckRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ByName
+
+```
+Set-ZbxNetworkDiscoveryRule [-Name] <string[]> [-ProxyId <ulong>] [-NewName <string>] [-IPRange <string>] [-Delay <string>] [-Status <ZabbixNetworkDiscoveryRuleStatus>] [-ConcurrencyMax <int>] [-Check <ZabbixNetworkDiscoveryCheckRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ById
+
+```
+Set-ZbxNetworkDiscoveryRule -Id <ulong[]> [-ProxyId <ulong>] [-NewName <string>] [-IPRange <string>] [-Delay <string>] [-Status <ZabbixNetworkDiscoveryRuleStatus>] [-ConcurrencyMax <int>] [-Check <ZabbixNetworkDiscoveryCheckRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-A network discovery rule scans IP ranges on a schedule with its checks and reports the hosts and services it finds, for discovery actions to act on. The Set-ZbxNetworkDiscoveryRule cmdlet changes the network discovery rules given to -InputObject (names, ids or piped objects) with drule.update; a field whose parameter is not given keeps its value. Every network discovery rule the pipeline brings is changed in one call when the pipeline ends, and -AdditionalProperty sets any other field by its API name. The command writes nothing unless -PassThru is given, which reads the changed network discovery rules back and writes them; -WhatIf shows what would change.
+A network discovery rule scans IP ranges on a schedule with its checks and reports the hosts and services it finds, for discovery actions to act on. The Set-ZbxNetworkDiscoveryRule cmdlet changes the network discovery rules given to -Name, -Id or the pipeline with drule.update; a field whose parameter is not given keeps its value, and -NewName gives a network discovery rule a new name. Every network discovery rule the pipeline brings is changed in one call when the pipeline ends, and -AdditionalProperty sets any other field by its API name. The command writes nothing unless -PassThru is given, which reads the changed network discovery rules back and writes them; -WhatIf shows what would change.
 
 ## EXAMPLES
 
 ### Example 1: Change a network discovery rule
 
 ```powershell
-Set-ZbxNetworkDiscoveryRule -InputObject 'Local network' -Delay '30m'
+Set-ZbxNetworkDiscoveryRule -Name 'Local network' -Delay '30m'
 ```
 
 Makes the network discovery rule Local network scan every 30 minutes.
@@ -28,26 +42,41 @@ Makes the network discovery rule Local network scan every 30 minutes.
 ### Example 2: Change a network discovery rule and write the result
 
 ```powershell
-Set-ZbxNetworkDiscoveryRule -InputObject 'Local network' -Delay '30m' -PassThru
+Set-ZbxNetworkDiscoveryRule -Name 'Local network' -Delay '30m' -PassThru
 ```
 
 The same change with -PassThru, which reads the network discovery rule Local network back from the server and writes it; without it the command writes nothing.
 
 ## PARAMETERS
 
-### -InputObject
+### -Name
 
-The network discovery rule(s) to change or delete: ids, names or objects, from the pipeline or by position. -Id is an alias.
+The network discovery rules to change, by name: case-insensitive and exact, with no wildcards; a name two network discovery rules share is an error, and neither is changed. A piped name selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ZabbixReference<ZabbixNetworkDiscoveryRule>[]` |
-| Parameter sets | (All) |
-| Aliases | Id |
+| Type | `string[]` |
+| Parameter sets | ByName |
+| Aliases | none |
 | Required | True |
 | Position | 0 |
 | Default value | None |
-| Pipeline input | True (ByValue) |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -Id
+
+The network discovery rules to change, by id. A piped id selects the same way.
+
+| | |
+| --- | --- |
+| Type | `ulong[]` |
+| Parameter sets | ById |
+| Aliases | none |
+| Required | True |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
 | Wildcards | False |
 
 ### -ProxyId
@@ -65,9 +94,9 @@ ID of the proxy that runs the discovery; 0 for the server.
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -Name
+### -NewName
 
-Network discovery rule name; no two rules may share it.
+Renames the network discovery rule to this name. Network discovery rule name; no two rules may share it.
 
 | | |
 | --- | --- |
@@ -75,7 +104,7 @@ Network discovery rule name; no two rules may share it.
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
-| Position | 1 |
+| Position | Named |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
@@ -229,9 +258,8 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ZabbixReference<ZabbixNetworkDiscoveryRule>[]`: Bound to -InputObject (ByValue). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ulong`: Bound to -ProxyId (ByPropertyName).
-- `string`: Bound to -Name (ByPropertyName), -IPRange (ByPropertyName), -Delay (ByPropertyName). Text.
+- `string`: Bound to -NewName (ByPropertyName), -IPRange (ByPropertyName), -Delay (ByPropertyName). Text.
 - `ZabbixNetworkDiscoveryRuleStatus`: Bound to -Status (ByPropertyName). The network discovery rule status values: DRULE_STATUS_* in defines.inc.php.
 - `int`: Bound to -ConcurrencyMax (ByPropertyName). A number.
 - `ZabbixNetworkDiscoveryCheckRequest[]`: Bound to -Check (ByPropertyName). Network discovery check request class.

@@ -7,20 +7,34 @@ Changes a template group.
 
 ## SYNTAX
 
+### Pipeline (Default)
+
 ```
-Set-ZbxTemplateGroup [-InputObject] <ZabbixReference<ZabbixTemplateGroup>[]> [[-Name] <string>] [-Uuid <string>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxTemplateGroup [-Uuid <string>] [-NewName <string>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ByName
+
+```
+Set-ZbxTemplateGroup [-Name] <string[]> [-Uuid <string>] [-NewName <string>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ById
+
+```
+Set-ZbxTemplateGroup -Id <ulong[]> [-Uuid <string>] [-NewName <string>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-A template group is a named set of templates; permissions select templates by their groups. The Set-ZbxTemplateGroup cmdlet changes the template groups given to -InputObject (names, ids or piped objects) with templategroup.update; a field whose parameter is not given keeps its value. Every template group the pipeline brings is changed in one call when the pipeline ends, and -AdditionalProperty sets any other field by its API name. The command writes nothing unless -PassThru is given, which reads the changed template groups back and writes them; -WhatIf shows what would change.
+A template group is a named set of templates; permissions select templates by their groups. The Set-ZbxTemplateGroup cmdlet changes the template groups given to -Name, -Id or the pipeline with templategroup.update; a field whose parameter is not given keeps its value, and -NewName gives a template group a new name. Every template group the pipeline brings is changed in one call when the pipeline ends, and -AdditionalProperty sets any other field by its API name. The command writes nothing unless -PassThru is given, which reads the changed template groups back and writes them; -WhatIf shows what would change.
 
 ## EXAMPLES
 
 ### Example 1: Change a template group
 
 ```powershell
-Set-ZbxTemplateGroup -InputObject 'Templates/Databases' -Name 'Templates/Database servers'
+Set-ZbxTemplateGroup -Name 'Templates/Databases' -NewName 'Templates/Database servers'
 ```
 
 Renames the template group Templates/Databases to Templates/Database servers.
@@ -28,26 +42,41 @@ Renames the template group Templates/Databases to Templates/Database servers.
 ### Example 2: Change a template group and write the result
 
 ```powershell
-Set-ZbxTemplateGroup -InputObject 'Templates/Databases' -Name 'Templates/Database servers' -PassThru
+Set-ZbxTemplateGroup -Name 'Templates/Databases' -NewName 'Templates/Database servers' -PassThru
 ```
 
 The same change with -PassThru, which reads the template group Templates/Databases back from the server and writes it; without it the command writes nothing.
 
 ## PARAMETERS
 
-### -InputObject
+### -Name
 
-The template group(s) to change or delete: ids, names or objects, from the pipeline or by position. -Id is an alias.
+The template groups to change, by name: case-insensitive and exact, with no wildcards; a name two template groups share is an error, and neither is changed. A piped name selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ZabbixReference<ZabbixTemplateGroup>[]` |
-| Parameter sets | (All) |
-| Aliases | Id |
+| Type | `string[]` |
+| Parameter sets | ByName |
+| Aliases | none |
 | Required | True |
 | Position | 0 |
 | Default value | None |
-| Pipeline input | True (ByValue) |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -Id
+
+The template groups to change, by id. A piped id selects the same way.
+
+| | |
+| --- | --- |
+| Type | `ulong[]` |
+| Parameter sets | ById |
+| Aliases | none |
+| Required | True |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
 | Wildcards | False |
 
 ### -Uuid
@@ -65,9 +94,9 @@ Universally unique identifier of the template group, which matches it to the sam
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -Name
+### -NewName
 
-Name of the template group; slashes in the name express a nesting hierarchy, as in Templates/Databases.
+Renames the template group to this name. Name of the template group; slashes in the name express a nesting hierarchy, as in Templates/Databases.
 
 | | |
 | --- | --- |
@@ -75,7 +104,7 @@ Name of the template group; slashes in the name express a nesting hierarchy, as 
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
-| Position | 1 |
+| Position | Named |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
@@ -154,8 +183,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ZabbixReference<ZabbixTemplateGroup>[]`: Bound to -InputObject (ByValue). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
-- `string`: Bound to -Uuid (ByPropertyName), -Name (ByPropertyName). Text.
+- `string`: Bound to -Uuid (ByPropertyName), -NewName (ByPropertyName). Text.
 
 ## OUTPUTS
 

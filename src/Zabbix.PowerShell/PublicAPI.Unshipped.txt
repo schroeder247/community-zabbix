@@ -13,17 +13,17 @@ abstract Community.Zabbix.PowerShell.ZabbixGetCmdlet<TEntity, TParameters>.SortF
 abstract Community.Zabbix.PowerShell.ZabbixGetCmdlet<TEntity, TParameters>.SortField.set -> void
 abstract Community.Zabbix.PowerShell.ZabbixNewCmdlet<TEntity>.CreateAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<ulong>!>!
 abstract Community.Zabbix.PowerShell.ZabbixRemoveCmdlet<TEntity>.DeleteAsync(Community.Zabbix.ZabbixClient! client, System.Collections.Generic.IReadOnlyList<ulong>! ids, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
-abstract Community.Zabbix.PowerShell.ZabbixRemoveCmdlet<TEntity>.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<TEntity>![]?
-abstract Community.Zabbix.PowerShell.ZabbixRemoveCmdlet<TEntity>.InputObject.set -> void
 abstract Community.Zabbix.PowerShell.ZabbixSetCmdlet<TEntity, TRequest>.BuildRequest(ulong id) -> TRequest
-abstract Community.Zabbix.PowerShell.ZabbixSetCmdlet<TEntity, TRequest>.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<TEntity>![]?
-abstract Community.Zabbix.PowerShell.ZabbixSetCmdlet<TEntity, TRequest>.InputObject.set -> void
 abstract Community.Zabbix.PowerShell.ZabbixSetCmdlet<TEntity, TRequest>.UpdateAsync(Community.Zabbix.ZabbixClient! client, System.Collections.Generic.IReadOnlyList<TRequest>! requests, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<ulong>!>!
 abstract Community.Zabbix.PowerShell.ZabbixSingletonGetCmdlet<TEntity>.GetAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<TEntity>!
 abstract Community.Zabbix.PowerShell.ZabbixSingletonSetCmdlet<TRequest>.BuildRequest() -> TRequest
 abstract Community.Zabbix.PowerShell.ZabbixSingletonSetCmdlet<TRequest>.GetAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<object?>!
 abstract Community.Zabbix.PowerShell.ZabbixSingletonSetCmdlet<TRequest>.Subject.get -> string!
 abstract Community.Zabbix.PowerShell.ZabbixSingletonSetCmdlet<TRequest>.UpdateAsync(Community.Zabbix.ZabbixClient! client, TRequest request, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<object?>!
+abstract Community.Zabbix.PowerShell.ZabbixTargetCmdlet<TEntity>.Id.get -> ulong[]?
+abstract Community.Zabbix.PowerShell.ZabbixTargetCmdlet<TEntity>.Id.set -> void
+abstract Community.Zabbix.PowerShell.ZabbixTargetCmdlet<TEntity>.Name.get -> string![]?
+abstract Community.Zabbix.PowerShell.ZabbixTargetCmdlet<TEntity>.Name.set -> void
 Community.Zabbix.PowerShell.Commands.AddZbxHostGroupMemberCommand
 Community.Zabbix.PowerShell.Commands.AddZbxHostGroupMemberCommand.AddZbxHostGroupMemberCommand() -> void
 Community.Zabbix.PowerShell.Commands.AddZbxHostGroupMemberCommand.Force.get -> System.Management.Automation.SwitchParameter
@@ -3153,8 +3153,8 @@ Community.Zabbix.PowerShell.Commands.Generated.SetActionCommand.EventSource.get 
 Community.Zabbix.PowerShell.Commands.Generated.SetActionCommand.EventSource.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetActionCommand.Filter.get -> Community.Zabbix.ZabbixActionFilterRequest?
 Community.Zabbix.PowerShell.Commands.Generated.SetActionCommand.Filter.set -> void
-Community.Zabbix.PowerShell.Commands.Generated.SetActionCommand.Name.get -> string?
-Community.Zabbix.PowerShell.Commands.Generated.SetActionCommand.Name.set -> void
+Community.Zabbix.PowerShell.Commands.Generated.SetActionCommand.NewName.get -> string?
+Community.Zabbix.PowerShell.Commands.Generated.SetActionCommand.NewName.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetActionCommand.NotifyIfCanceled.get -> bool?
 Community.Zabbix.PowerShell.Commands.Generated.SetActionCommand.NotifyIfCanceled.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetActionCommand.Operation.get -> Community.Zabbix.ZabbixActionOperationRequest![]?
@@ -3177,8 +3177,8 @@ Community.Zabbix.PowerShell.Commands.Generated.SetCepRuleCommand.Description.get
 Community.Zabbix.PowerShell.Commands.Generated.SetCepRuleCommand.Description.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetCepRuleCommand.Filter.get -> Community.Zabbix.ZabbixCepRuleFilterRequest?
 Community.Zabbix.PowerShell.Commands.Generated.SetCepRuleCommand.Filter.set -> void
-Community.Zabbix.PowerShell.Commands.Generated.SetCepRuleCommand.Name.get -> string?
-Community.Zabbix.PowerShell.Commands.Generated.SetCepRuleCommand.Name.set -> void
+Community.Zabbix.PowerShell.Commands.Generated.SetCepRuleCommand.NewName.get -> string?
+Community.Zabbix.PowerShell.Commands.Generated.SetCepRuleCommand.NewName.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetCepRuleCommand.Operation.get -> Community.Zabbix.ZabbixCepRuleOperationRequest![]?
 Community.Zabbix.PowerShell.Commands.Generated.SetCepRuleCommand.Operation.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetCepRuleCommand.Position.get -> int?
@@ -3213,8 +3213,8 @@ Community.Zabbix.PowerShell.Commands.Generated.SetConnectorCommand.MaxRecords.ge
 Community.Zabbix.PowerShell.Commands.Generated.SetConnectorCommand.MaxRecords.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetConnectorCommand.MaxSenders.get -> int?
 Community.Zabbix.PowerShell.Commands.Generated.SetConnectorCommand.MaxSenders.set -> void
-Community.Zabbix.PowerShell.Commands.Generated.SetConnectorCommand.Name.get -> string?
-Community.Zabbix.PowerShell.Commands.Generated.SetConnectorCommand.Name.set -> void
+Community.Zabbix.PowerShell.Commands.Generated.SetConnectorCommand.NewName.get -> string?
+Community.Zabbix.PowerShell.Commands.Generated.SetConnectorCommand.NewName.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetConnectorCommand.Password.get -> System.Security.SecureString?
 Community.Zabbix.PowerShell.Commands.Generated.SetConnectorCommand.Password.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetConnectorCommand.Protocol.get -> Community.Zabbix.ZabbixConnectorProtocol?
@@ -3251,8 +3251,8 @@ Community.Zabbix.PowerShell.Commands.Generated.SetCorrelationCommand.Description
 Community.Zabbix.PowerShell.Commands.Generated.SetCorrelationCommand.Description.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetCorrelationCommand.Filter.get -> Community.Zabbix.ZabbixCorrelationFilterRequest?
 Community.Zabbix.PowerShell.Commands.Generated.SetCorrelationCommand.Filter.set -> void
-Community.Zabbix.PowerShell.Commands.Generated.SetCorrelationCommand.Name.get -> string?
-Community.Zabbix.PowerShell.Commands.Generated.SetCorrelationCommand.Name.set -> void
+Community.Zabbix.PowerShell.Commands.Generated.SetCorrelationCommand.NewName.get -> string?
+Community.Zabbix.PowerShell.Commands.Generated.SetCorrelationCommand.NewName.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetCorrelationCommand.Operation.get -> Community.Zabbix.ZabbixCorrelationOperationRequest![]?
 Community.Zabbix.PowerShell.Commands.Generated.SetCorrelationCommand.Operation.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetCorrelationCommand.SetCorrelationCommand() -> void
@@ -3265,8 +3265,8 @@ Community.Zabbix.PowerShell.Commands.Generated.SetDashboardCommand.AutoStart.get
 Community.Zabbix.PowerShell.Commands.Generated.SetDashboardCommand.AutoStart.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetDashboardCommand.DisplayPeriod.get -> int?
 Community.Zabbix.PowerShell.Commands.Generated.SetDashboardCommand.DisplayPeriod.set -> void
-Community.Zabbix.PowerShell.Commands.Generated.SetDashboardCommand.Name.get -> string?
-Community.Zabbix.PowerShell.Commands.Generated.SetDashboardCommand.Name.set -> void
+Community.Zabbix.PowerShell.Commands.Generated.SetDashboardCommand.NewName.get -> string?
+Community.Zabbix.PowerShell.Commands.Generated.SetDashboardCommand.NewName.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetDashboardCommand.Page.get -> Community.Zabbix.ZabbixDashboardUpdatePageRequest![]?
 Community.Zabbix.PowerShell.Commands.Generated.SetDashboardCommand.Page.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetDashboardCommand.Private.get -> bool?
@@ -3321,8 +3321,8 @@ Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRuleCommand.LowLevelD
 Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRuleCommand.LowLevelDiscoveryMacroPath.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRuleCommand.MasterItemId.get -> ulong?
 Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRuleCommand.MasterItemId.set -> void
-Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRuleCommand.Name.get -> string?
-Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRuleCommand.Name.set -> void
+Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRuleCommand.NewName.get -> string?
+Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRuleCommand.NewName.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRuleCommand.OutputFormat.get -> Community.Zabbix.ZabbixItemHttpOutputFormat?
 Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRuleCommand.OutputFormat.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRuleCommand.Override.get -> Community.Zabbix.ZabbixDiscoveryRuleOverrideRequest![]?
@@ -3427,8 +3427,8 @@ Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRulePrototypeCommand.
 Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRulePrototypeCommand.LowLevelDiscoveryMacroPath.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRulePrototypeCommand.MasterItemId.get -> ulong?
 Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRulePrototypeCommand.MasterItemId.set -> void
-Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRulePrototypeCommand.Name.get -> string?
-Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRulePrototypeCommand.Name.set -> void
+Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRulePrototypeCommand.NewName.get -> string?
+Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRulePrototypeCommand.NewName.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRulePrototypeCommand.OutputFormat.get -> Community.Zabbix.ZabbixItemHttpOutputFormat?
 Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRulePrototypeCommand.OutputFormat.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRulePrototypeCommand.Override.get -> Community.Zabbix.ZabbixDiscoveryRulePrototypeOverrideRequest![]?
@@ -3497,8 +3497,8 @@ Community.Zabbix.PowerShell.Commands.Generated.SetGraphCommand.GraphType.get -> 
 Community.Zabbix.PowerShell.Commands.Generated.SetGraphCommand.GraphType.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetGraphCommand.Height.get -> int?
 Community.Zabbix.PowerShell.Commands.Generated.SetGraphCommand.Height.set -> void
-Community.Zabbix.PowerShell.Commands.Generated.SetGraphCommand.Name.get -> string?
-Community.Zabbix.PowerShell.Commands.Generated.SetGraphCommand.Name.set -> void
+Community.Zabbix.PowerShell.Commands.Generated.SetGraphCommand.NewName.get -> string?
+Community.Zabbix.PowerShell.Commands.Generated.SetGraphCommand.NewName.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetGraphCommand.PercentLeft.get -> double?
 Community.Zabbix.PowerShell.Commands.Generated.SetGraphCommand.PercentLeft.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetGraphCommand.PercentRight.get -> double?
@@ -3539,8 +3539,8 @@ Community.Zabbix.PowerShell.Commands.Generated.SetGraphPrototypeCommand.GraphTyp
 Community.Zabbix.PowerShell.Commands.Generated.SetGraphPrototypeCommand.GraphType.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetGraphPrototypeCommand.Height.get -> int?
 Community.Zabbix.PowerShell.Commands.Generated.SetGraphPrototypeCommand.Height.set -> void
-Community.Zabbix.PowerShell.Commands.Generated.SetGraphPrototypeCommand.Name.get -> string?
-Community.Zabbix.PowerShell.Commands.Generated.SetGraphPrototypeCommand.Name.set -> void
+Community.Zabbix.PowerShell.Commands.Generated.SetGraphPrototypeCommand.NewName.get -> string?
+Community.Zabbix.PowerShell.Commands.Generated.SetGraphPrototypeCommand.NewName.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetGraphPrototypeCommand.PercentLeft.get -> double?
 Community.Zabbix.PowerShell.Commands.Generated.SetGraphPrototypeCommand.PercentLeft.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetGraphPrototypeCommand.PercentRight.get -> double?
@@ -3595,8 +3595,8 @@ Community.Zabbix.PowerShell.Commands.Generated.SetHostCommand.Macro.get -> Commu
 Community.Zabbix.PowerShell.Commands.Generated.SetHostCommand.Macro.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetHostCommand.MonitoredBy.get -> Community.Zabbix.ZabbixMonitoredBy?
 Community.Zabbix.PowerShell.Commands.Generated.SetHostCommand.MonitoredBy.set -> void
-Community.Zabbix.PowerShell.Commands.Generated.SetHostCommand.Name.get -> string?
-Community.Zabbix.PowerShell.Commands.Generated.SetHostCommand.Name.set -> void
+Community.Zabbix.PowerShell.Commands.Generated.SetHostCommand.NewName.get -> string?
+Community.Zabbix.PowerShell.Commands.Generated.SetHostCommand.NewName.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetHostCommand.ProxyGroupId.get -> ulong?
 Community.Zabbix.PowerShell.Commands.Generated.SetHostCommand.ProxyGroupId.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetHostCommand.ProxyId.get -> ulong?
@@ -3625,8 +3625,8 @@ Community.Zabbix.PowerShell.Commands.Generated.SetHostCommand.TlsSubject.set -> 
 Community.Zabbix.PowerShell.Commands.Generated.SetHostGroupCommand
 Community.Zabbix.PowerShell.Commands.Generated.SetHostGroupCommand.AdditionalProperty.get -> System.Collections.Hashtable?
 Community.Zabbix.PowerShell.Commands.Generated.SetHostGroupCommand.AdditionalProperty.set -> void
-Community.Zabbix.PowerShell.Commands.Generated.SetHostGroupCommand.Name.get -> string?
-Community.Zabbix.PowerShell.Commands.Generated.SetHostGroupCommand.Name.set -> void
+Community.Zabbix.PowerShell.Commands.Generated.SetHostGroupCommand.NewName.get -> string?
+Community.Zabbix.PowerShell.Commands.Generated.SetHostGroupCommand.NewName.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetHostGroupCommand.SetHostGroupCommand() -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetHostGroupCommand.Uuid.get -> string?
 Community.Zabbix.PowerShell.Commands.Generated.SetHostGroupCommand.Uuid.set -> void
@@ -3669,8 +3669,8 @@ Community.Zabbix.PowerShell.Commands.Generated.SetHostPrototypeCommand.Inventory
 Community.Zabbix.PowerShell.Commands.Generated.SetHostPrototypeCommand.InventoryMode.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetHostPrototypeCommand.Macro.get -> Community.Zabbix.ZabbixHostPrototypeUpdateMacroRequest![]?
 Community.Zabbix.PowerShell.Commands.Generated.SetHostPrototypeCommand.Macro.set -> void
-Community.Zabbix.PowerShell.Commands.Generated.SetHostPrototypeCommand.Name.get -> string?
-Community.Zabbix.PowerShell.Commands.Generated.SetHostPrototypeCommand.Name.set -> void
+Community.Zabbix.PowerShell.Commands.Generated.SetHostPrototypeCommand.NewName.get -> string?
+Community.Zabbix.PowerShell.Commands.Generated.SetHostPrototypeCommand.NewName.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetHostPrototypeCommand.SetHostPrototypeCommand() -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetHostPrototypeCommand.Status.get -> Community.Zabbix.ZabbixHostStatus?
 Community.Zabbix.PowerShell.Commands.Generated.SetHostPrototypeCommand.Status.set -> void
@@ -3687,16 +3687,16 @@ Community.Zabbix.PowerShell.Commands.Generated.SetIconMapCommand.DefaultIconId.g
 Community.Zabbix.PowerShell.Commands.Generated.SetIconMapCommand.DefaultIconId.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetIconMapCommand.Mapping.get -> Community.Zabbix.ZabbixIconMapMappingRequest![]?
 Community.Zabbix.PowerShell.Commands.Generated.SetIconMapCommand.Mapping.set -> void
-Community.Zabbix.PowerShell.Commands.Generated.SetIconMapCommand.Name.get -> string?
-Community.Zabbix.PowerShell.Commands.Generated.SetIconMapCommand.Name.set -> void
+Community.Zabbix.PowerShell.Commands.Generated.SetIconMapCommand.NewName.get -> string?
+Community.Zabbix.PowerShell.Commands.Generated.SetIconMapCommand.NewName.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetIconMapCommand.SetIconMapCommand() -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetImageCommand
 Community.Zabbix.PowerShell.Commands.Generated.SetImageCommand.AdditionalProperty.get -> System.Collections.Hashtable?
 Community.Zabbix.PowerShell.Commands.Generated.SetImageCommand.AdditionalProperty.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetImageCommand.ImageData.get -> string?
 Community.Zabbix.PowerShell.Commands.Generated.SetImageCommand.ImageData.set -> void
-Community.Zabbix.PowerShell.Commands.Generated.SetImageCommand.Name.get -> string?
-Community.Zabbix.PowerShell.Commands.Generated.SetImageCommand.Name.set -> void
+Community.Zabbix.PowerShell.Commands.Generated.SetImageCommand.NewName.get -> string?
+Community.Zabbix.PowerShell.Commands.Generated.SetImageCommand.NewName.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetImageCommand.SetImageCommand() -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetItemCommand
 Community.Zabbix.PowerShell.Commands.Generated.SetItemCommand.AdditionalProperty.get -> System.Collections.Hashtable?
@@ -3735,8 +3735,8 @@ Community.Zabbix.PowerShell.Commands.Generated.SetItemCommand.LookbackLimit.get 
 Community.Zabbix.PowerShell.Commands.Generated.SetItemCommand.LookbackLimit.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetItemCommand.MasterItemId.get -> ulong?
 Community.Zabbix.PowerShell.Commands.Generated.SetItemCommand.MasterItemId.set -> void
-Community.Zabbix.PowerShell.Commands.Generated.SetItemCommand.Name.get -> string?
-Community.Zabbix.PowerShell.Commands.Generated.SetItemCommand.Name.set -> void
+Community.Zabbix.PowerShell.Commands.Generated.SetItemCommand.NewName.get -> string?
+Community.Zabbix.PowerShell.Commands.Generated.SetItemCommand.NewName.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetItemCommand.OutputFormat.get -> Community.Zabbix.ZabbixItemHttpOutputFormat?
 Community.Zabbix.PowerShell.Commands.Generated.SetItemCommand.OutputFormat.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetItemCommand.Parameter.get -> Community.Zabbix.ZabbixItemParameterRequest![]?
@@ -3841,8 +3841,8 @@ Community.Zabbix.PowerShell.Commands.Generated.SetItemPrototypeCommand.LookbackL
 Community.Zabbix.PowerShell.Commands.Generated.SetItemPrototypeCommand.LookbackLimit.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetItemPrototypeCommand.MasterItemId.get -> ulong?
 Community.Zabbix.PowerShell.Commands.Generated.SetItemPrototypeCommand.MasterItemId.set -> void
-Community.Zabbix.PowerShell.Commands.Generated.SetItemPrototypeCommand.Name.get -> string?
-Community.Zabbix.PowerShell.Commands.Generated.SetItemPrototypeCommand.Name.set -> void
+Community.Zabbix.PowerShell.Commands.Generated.SetItemPrototypeCommand.NewName.get -> string?
+Community.Zabbix.PowerShell.Commands.Generated.SetItemPrototypeCommand.NewName.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetItemPrototypeCommand.OutputFormat.get -> Community.Zabbix.ZabbixItemHttpOutputFormat?
 Community.Zabbix.PowerShell.Commands.Generated.SetItemPrototypeCommand.OutputFormat.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetItemPrototypeCommand.Parameter.get -> Community.Zabbix.ZabbixItemPrototypeParameterRequest![]?
@@ -3927,8 +3927,8 @@ Community.Zabbix.PowerShell.Commands.Generated.SetMaintenanceCommand.HostReferen
 Community.Zabbix.PowerShell.Commands.Generated.SetMaintenanceCommand.HostReference.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetMaintenanceCommand.MaintenanceType.get -> Community.Zabbix.ZabbixMaintenanceDataCollectionType?
 Community.Zabbix.PowerShell.Commands.Generated.SetMaintenanceCommand.MaintenanceType.set -> void
-Community.Zabbix.PowerShell.Commands.Generated.SetMaintenanceCommand.Name.get -> string?
-Community.Zabbix.PowerShell.Commands.Generated.SetMaintenanceCommand.Name.set -> void
+Community.Zabbix.PowerShell.Commands.Generated.SetMaintenanceCommand.NewName.get -> string?
+Community.Zabbix.PowerShell.Commands.Generated.SetMaintenanceCommand.NewName.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetMaintenanceCommand.SetMaintenanceCommand() -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetMaintenanceCommand.Tag.get -> Community.Zabbix.ZabbixMaintenanceTagRequest![]?
 Community.Zabbix.PowerShell.Commands.Generated.SetMaintenanceCommand.Tag.set -> void
@@ -3995,8 +3995,8 @@ Community.Zabbix.PowerShell.Commands.Generated.SetMapCommand.Link.get -> Communi
 Community.Zabbix.PowerShell.Commands.Generated.SetMapCommand.Link.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetMapCommand.MarkElements.get -> int?
 Community.Zabbix.PowerShell.Commands.Generated.SetMapCommand.MarkElements.set -> void
-Community.Zabbix.PowerShell.Commands.Generated.SetMapCommand.Name.get -> string?
-Community.Zabbix.PowerShell.Commands.Generated.SetMapCommand.Name.set -> void
+Community.Zabbix.PowerShell.Commands.Generated.SetMapCommand.NewName.get -> string?
+Community.Zabbix.PowerShell.Commands.Generated.SetMapCommand.NewName.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetMapCommand.Private.get -> bool?
 Community.Zabbix.PowerShell.Commands.Generated.SetMapCommand.Private.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetMapCommand.SetMapCommand() -> void
@@ -4057,8 +4057,8 @@ Community.Zabbix.PowerShell.Commands.Generated.SetMediaTypeCommand.MessageFormat
 Community.Zabbix.PowerShell.Commands.Generated.SetMediaTypeCommand.MessageFormat.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetMediaTypeCommand.MessageTemplate.get -> Community.Zabbix.ZabbixMediaTypeMessageTemplateRequest![]?
 Community.Zabbix.PowerShell.Commands.Generated.SetMediaTypeCommand.MessageTemplate.set -> void
-Community.Zabbix.PowerShell.Commands.Generated.SetMediaTypeCommand.Name.get -> string?
-Community.Zabbix.PowerShell.Commands.Generated.SetMediaTypeCommand.Name.set -> void
+Community.Zabbix.PowerShell.Commands.Generated.SetMediaTypeCommand.NewName.get -> string?
+Community.Zabbix.PowerShell.Commands.Generated.SetMediaTypeCommand.NewName.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetMediaTypeCommand.Parameter.get -> Community.Zabbix.ZabbixMediaTypeParameterRequest![]?
 Community.Zabbix.PowerShell.Commands.Generated.SetMediaTypeCommand.Parameter.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetMediaTypeCommand.Password.get -> System.Security.SecureString?
@@ -4121,8 +4121,8 @@ Community.Zabbix.PowerShell.Commands.Generated.SetMfaCommand.CodeLength.get -> C
 Community.Zabbix.PowerShell.Commands.Generated.SetMfaCommand.CodeLength.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetMfaCommand.HashFunction.get -> Community.Zabbix.ZabbixMfaHashFunction?
 Community.Zabbix.PowerShell.Commands.Generated.SetMfaCommand.HashFunction.set -> void
-Community.Zabbix.PowerShell.Commands.Generated.SetMfaCommand.Name.get -> string?
-Community.Zabbix.PowerShell.Commands.Generated.SetMfaCommand.Name.set -> void
+Community.Zabbix.PowerShell.Commands.Generated.SetMfaCommand.NewName.get -> string?
+Community.Zabbix.PowerShell.Commands.Generated.SetMfaCommand.NewName.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetMfaCommand.SetMfaCommand() -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetMfaCommand.Type.get -> Community.Zabbix.ZabbixMfaType?
 Community.Zabbix.PowerShell.Commands.Generated.SetMfaCommand.Type.set -> void
@@ -4145,8 +4145,8 @@ Community.Zabbix.PowerShell.Commands.Generated.SetNetworkDiscoveryRuleCommand.De
 Community.Zabbix.PowerShell.Commands.Generated.SetNetworkDiscoveryRuleCommand.Delay.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetNetworkDiscoveryRuleCommand.IPRange.get -> string?
 Community.Zabbix.PowerShell.Commands.Generated.SetNetworkDiscoveryRuleCommand.IPRange.set -> void
-Community.Zabbix.PowerShell.Commands.Generated.SetNetworkDiscoveryRuleCommand.Name.get -> string?
-Community.Zabbix.PowerShell.Commands.Generated.SetNetworkDiscoveryRuleCommand.Name.set -> void
+Community.Zabbix.PowerShell.Commands.Generated.SetNetworkDiscoveryRuleCommand.NewName.get -> string?
+Community.Zabbix.PowerShell.Commands.Generated.SetNetworkDiscoveryRuleCommand.NewName.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetNetworkDiscoveryRuleCommand.ProxyId.get -> ulong?
 Community.Zabbix.PowerShell.Commands.Generated.SetNetworkDiscoveryRuleCommand.ProxyId.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetNetworkDiscoveryRuleCommand.SetNetworkDiscoveryRuleCommand() -> void
@@ -4171,8 +4171,8 @@ Community.Zabbix.PowerShell.Commands.Generated.SetProxyCommand.LocalAddress.get 
 Community.Zabbix.PowerShell.Commands.Generated.SetProxyCommand.LocalAddress.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetProxyCommand.LocalPort.get -> string?
 Community.Zabbix.PowerShell.Commands.Generated.SetProxyCommand.LocalPort.set -> void
-Community.Zabbix.PowerShell.Commands.Generated.SetProxyCommand.Name.get -> string?
-Community.Zabbix.PowerShell.Commands.Generated.SetProxyCommand.Name.set -> void
+Community.Zabbix.PowerShell.Commands.Generated.SetProxyCommand.NewName.get -> string?
+Community.Zabbix.PowerShell.Commands.Generated.SetProxyCommand.NewName.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetProxyCommand.OperatingMode.get -> Community.Zabbix.ZabbixProxyOperatingMode?
 Community.Zabbix.PowerShell.Commands.Generated.SetProxyCommand.OperatingMode.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetProxyCommand.Port.get -> string?
@@ -4223,8 +4223,8 @@ Community.Zabbix.PowerShell.Commands.Generated.SetProxyGroupCommand.FailoverDela
 Community.Zabbix.PowerShell.Commands.Generated.SetProxyGroupCommand.FailoverDelay.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetProxyGroupCommand.MinOnline.get -> string?
 Community.Zabbix.PowerShell.Commands.Generated.SetProxyGroupCommand.MinOnline.set -> void
-Community.Zabbix.PowerShell.Commands.Generated.SetProxyGroupCommand.Name.get -> string?
-Community.Zabbix.PowerShell.Commands.Generated.SetProxyGroupCommand.Name.set -> void
+Community.Zabbix.PowerShell.Commands.Generated.SetProxyGroupCommand.NewName.get -> string?
+Community.Zabbix.PowerShell.Commands.Generated.SetProxyGroupCommand.NewName.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetProxyGroupCommand.SetProxyGroupCommand() -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetRegExpCommand
 Community.Zabbix.PowerShell.Commands.Generated.SetRegExpCommand.AdditionalProperty.get -> System.Collections.Hashtable?
@@ -4233,8 +4233,8 @@ Community.Zabbix.PowerShell.Commands.Generated.SetRegExpCommand.Description.get 
 Community.Zabbix.PowerShell.Commands.Generated.SetRegExpCommand.Description.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetRegExpCommand.Expression.get -> Community.Zabbix.ZabbixRegExpExpressionRequest![]?
 Community.Zabbix.PowerShell.Commands.Generated.SetRegExpCommand.Expression.set -> void
-Community.Zabbix.PowerShell.Commands.Generated.SetRegExpCommand.Name.get -> string?
-Community.Zabbix.PowerShell.Commands.Generated.SetRegExpCommand.Name.set -> void
+Community.Zabbix.PowerShell.Commands.Generated.SetRegExpCommand.NewName.get -> string?
+Community.Zabbix.PowerShell.Commands.Generated.SetRegExpCommand.NewName.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetRegExpCommand.SetRegExpCommand() -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetRegExpCommand.TestString.get -> string?
 Community.Zabbix.PowerShell.Commands.Generated.SetRegExpCommand.TestString.set -> void
@@ -4253,8 +4253,8 @@ Community.Zabbix.PowerShell.Commands.Generated.SetReportCommand.Description.get 
 Community.Zabbix.PowerShell.Commands.Generated.SetReportCommand.Description.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetReportCommand.Message.get -> string?
 Community.Zabbix.PowerShell.Commands.Generated.SetReportCommand.Message.set -> void
-Community.Zabbix.PowerShell.Commands.Generated.SetReportCommand.Name.get -> string?
-Community.Zabbix.PowerShell.Commands.Generated.SetReportCommand.Name.set -> void
+Community.Zabbix.PowerShell.Commands.Generated.SetReportCommand.NewName.get -> string?
+Community.Zabbix.PowerShell.Commands.Generated.SetReportCommand.NewName.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetReportCommand.Period.get -> Community.Zabbix.ZabbixReportPeriod?
 Community.Zabbix.PowerShell.Commands.Generated.SetReportCommand.Period.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetReportCommand.SetReportCommand() -> void
@@ -4275,8 +4275,8 @@ Community.Zabbix.PowerShell.Commands.Generated.SetReportCommand.Weekdays.set -> 
 Community.Zabbix.PowerShell.Commands.Generated.SetRoleCommand
 Community.Zabbix.PowerShell.Commands.Generated.SetRoleCommand.AdditionalProperty.get -> System.Collections.Hashtable?
 Community.Zabbix.PowerShell.Commands.Generated.SetRoleCommand.AdditionalProperty.set -> void
-Community.Zabbix.PowerShell.Commands.Generated.SetRoleCommand.Name.get -> string?
-Community.Zabbix.PowerShell.Commands.Generated.SetRoleCommand.Name.set -> void
+Community.Zabbix.PowerShell.Commands.Generated.SetRoleCommand.NewName.get -> string?
+Community.Zabbix.PowerShell.Commands.Generated.SetRoleCommand.NewName.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetRoleCommand.Rules.get -> Community.Zabbix.ZabbixRoleRuleRequest?
 Community.Zabbix.PowerShell.Commands.Generated.SetRoleCommand.Rules.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetRoleCommand.SetRoleCommand() -> void
@@ -4311,8 +4311,8 @@ Community.Zabbix.PowerShell.Commands.Generated.SetScriptCommand.ManualInputValid
 Community.Zabbix.PowerShell.Commands.Generated.SetScriptCommand.ManualInputValidatorType.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetScriptCommand.MenuPath.get -> string?
 Community.Zabbix.PowerShell.Commands.Generated.SetScriptCommand.MenuPath.set -> void
-Community.Zabbix.PowerShell.Commands.Generated.SetScriptCommand.Name.get -> string?
-Community.Zabbix.PowerShell.Commands.Generated.SetScriptCommand.Name.set -> void
+Community.Zabbix.PowerShell.Commands.Generated.SetScriptCommand.NewName.get -> string?
+Community.Zabbix.PowerShell.Commands.Generated.SetScriptCommand.NewName.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetScriptCommand.NewWindow.get -> bool?
 Community.Zabbix.PowerShell.Commands.Generated.SetScriptCommand.NewWindow.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetScriptCommand.Parameter.get -> Community.Zabbix.ZabbixScriptParameterRequest![]?
@@ -4347,8 +4347,8 @@ Community.Zabbix.PowerShell.Commands.Generated.SetServiceCommand.Child.get -> Co
 Community.Zabbix.PowerShell.Commands.Generated.SetServiceCommand.Child.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetServiceCommand.Description.get -> string?
 Community.Zabbix.PowerShell.Commands.Generated.SetServiceCommand.Description.set -> void
-Community.Zabbix.PowerShell.Commands.Generated.SetServiceCommand.Name.get -> string?
-Community.Zabbix.PowerShell.Commands.Generated.SetServiceCommand.Name.set -> void
+Community.Zabbix.PowerShell.Commands.Generated.SetServiceCommand.NewName.get -> string?
+Community.Zabbix.PowerShell.Commands.Generated.SetServiceCommand.NewName.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetServiceCommand.Parent.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixServiceRecord!>![]?
 Community.Zabbix.PowerShell.Commands.Generated.SetServiceCommand.Parent.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetServiceCommand.Position.get -> int?
@@ -4377,8 +4377,8 @@ Community.Zabbix.PowerShell.Commands.Generated.SetSlaCommand.EffectiveDate.get -
 Community.Zabbix.PowerShell.Commands.Generated.SetSlaCommand.EffectiveDate.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetSlaCommand.ExcludedDowntime.get -> Community.Zabbix.ZabbixSlaExcludedDowntimeRequest![]?
 Community.Zabbix.PowerShell.Commands.Generated.SetSlaCommand.ExcludedDowntime.set -> void
-Community.Zabbix.PowerShell.Commands.Generated.SetSlaCommand.Name.get -> string?
-Community.Zabbix.PowerShell.Commands.Generated.SetSlaCommand.Name.set -> void
+Community.Zabbix.PowerShell.Commands.Generated.SetSlaCommand.NewName.get -> string?
+Community.Zabbix.PowerShell.Commands.Generated.SetSlaCommand.NewName.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetSlaCommand.Period.get -> Community.Zabbix.ZabbixSlaPeriod?
 Community.Zabbix.PowerShell.Commands.Generated.SetSlaCommand.Period.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetSlaCommand.Schedule.get -> Community.Zabbix.ZabbixSlaScheduleRequest![]?
@@ -4405,8 +4405,8 @@ Community.Zabbix.PowerShell.Commands.Generated.SetTemplateCommand.LinkedTemplate
 Community.Zabbix.PowerShell.Commands.Generated.SetTemplateCommand.LinkedTemplate.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetTemplateCommand.Macro.get -> Community.Zabbix.ZabbixTemplateUpdateMacroRequest![]?
 Community.Zabbix.PowerShell.Commands.Generated.SetTemplateCommand.Macro.set -> void
-Community.Zabbix.PowerShell.Commands.Generated.SetTemplateCommand.Name.get -> string?
-Community.Zabbix.PowerShell.Commands.Generated.SetTemplateCommand.Name.set -> void
+Community.Zabbix.PowerShell.Commands.Generated.SetTemplateCommand.NewName.get -> string?
+Community.Zabbix.PowerShell.Commands.Generated.SetTemplateCommand.NewName.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetTemplateCommand.Readme.get -> string?
 Community.Zabbix.PowerShell.Commands.Generated.SetTemplateCommand.Readme.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetTemplateCommand.SetTemplateCommand() -> void
@@ -4429,8 +4429,8 @@ Community.Zabbix.PowerShell.Commands.Generated.SetTemplateDashboardCommand.AutoS
 Community.Zabbix.PowerShell.Commands.Generated.SetTemplateDashboardCommand.AutoStart.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetTemplateDashboardCommand.DisplayPeriod.get -> int?
 Community.Zabbix.PowerShell.Commands.Generated.SetTemplateDashboardCommand.DisplayPeriod.set -> void
-Community.Zabbix.PowerShell.Commands.Generated.SetTemplateDashboardCommand.Name.get -> string?
-Community.Zabbix.PowerShell.Commands.Generated.SetTemplateDashboardCommand.Name.set -> void
+Community.Zabbix.PowerShell.Commands.Generated.SetTemplateDashboardCommand.NewName.get -> string?
+Community.Zabbix.PowerShell.Commands.Generated.SetTemplateDashboardCommand.NewName.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetTemplateDashboardCommand.Page.get -> Community.Zabbix.ZabbixTemplateDashboardUpdatePageRequest![]?
 Community.Zabbix.PowerShell.Commands.Generated.SetTemplateDashboardCommand.Page.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetTemplateDashboardCommand.SetTemplateDashboardCommand() -> void
@@ -4439,8 +4439,8 @@ Community.Zabbix.PowerShell.Commands.Generated.SetTemplateDashboardCommand.Uuid.
 Community.Zabbix.PowerShell.Commands.Generated.SetTemplateGroupCommand
 Community.Zabbix.PowerShell.Commands.Generated.SetTemplateGroupCommand.AdditionalProperty.get -> System.Collections.Hashtable?
 Community.Zabbix.PowerShell.Commands.Generated.SetTemplateGroupCommand.AdditionalProperty.set -> void
-Community.Zabbix.PowerShell.Commands.Generated.SetTemplateGroupCommand.Name.get -> string?
-Community.Zabbix.PowerShell.Commands.Generated.SetTemplateGroupCommand.Name.set -> void
+Community.Zabbix.PowerShell.Commands.Generated.SetTemplateGroupCommand.NewName.get -> string?
+Community.Zabbix.PowerShell.Commands.Generated.SetTemplateGroupCommand.NewName.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetTemplateGroupCommand.SetTemplateGroupCommand() -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetTemplateGroupCommand.Uuid.get -> string?
 Community.Zabbix.PowerShell.Commands.Generated.SetTemplateGroupCommand.Uuid.set -> void
@@ -4451,8 +4451,8 @@ Community.Zabbix.PowerShell.Commands.Generated.SetTokenCommand.Description.get -
 Community.Zabbix.PowerShell.Commands.Generated.SetTokenCommand.Description.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetTokenCommand.ExpiresAt.get -> System.DateTimeOffset?
 Community.Zabbix.PowerShell.Commands.Generated.SetTokenCommand.ExpiresAt.set -> void
-Community.Zabbix.PowerShell.Commands.Generated.SetTokenCommand.Name.get -> string?
-Community.Zabbix.PowerShell.Commands.Generated.SetTokenCommand.Name.set -> void
+Community.Zabbix.PowerShell.Commands.Generated.SetTokenCommand.NewName.get -> string?
+Community.Zabbix.PowerShell.Commands.Generated.SetTokenCommand.NewName.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetTokenCommand.SetTokenCommand() -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetTokenCommand.Status.get -> Community.Zabbix.ZabbixAuthenticationToken?
 Community.Zabbix.PowerShell.Commands.Generated.SetTokenCommand.Status.set -> void
@@ -4473,8 +4473,8 @@ Community.Zabbix.PowerShell.Commands.Generated.SetTriggerCommand.Expression.get 
 Community.Zabbix.PowerShell.Commands.Generated.SetTriggerCommand.Expression.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetTriggerCommand.ManualClose.get -> System.Management.Automation.SwitchParameter
 Community.Zabbix.PowerShell.Commands.Generated.SetTriggerCommand.ManualClose.set -> void
-Community.Zabbix.PowerShell.Commands.Generated.SetTriggerCommand.Name.get -> string?
-Community.Zabbix.PowerShell.Commands.Generated.SetTriggerCommand.Name.set -> void
+Community.Zabbix.PowerShell.Commands.Generated.SetTriggerCommand.NewName.get -> string?
+Community.Zabbix.PowerShell.Commands.Generated.SetTriggerCommand.NewName.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetTriggerCommand.OperationalData.get -> string?
 Community.Zabbix.PowerShell.Commands.Generated.SetTriggerCommand.OperationalData.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetTriggerCommand.RecoveryExpression.get -> string?
@@ -4515,8 +4515,8 @@ Community.Zabbix.PowerShell.Commands.Generated.SetTriggerPrototypeCommand.Expres
 Community.Zabbix.PowerShell.Commands.Generated.SetTriggerPrototypeCommand.Expression.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetTriggerPrototypeCommand.ManualClose.get -> System.Management.Automation.SwitchParameter
 Community.Zabbix.PowerShell.Commands.Generated.SetTriggerPrototypeCommand.ManualClose.set -> void
-Community.Zabbix.PowerShell.Commands.Generated.SetTriggerPrototypeCommand.Name.get -> string?
-Community.Zabbix.PowerShell.Commands.Generated.SetTriggerPrototypeCommand.Name.set -> void
+Community.Zabbix.PowerShell.Commands.Generated.SetTriggerPrototypeCommand.NewName.get -> string?
+Community.Zabbix.PowerShell.Commands.Generated.SetTriggerPrototypeCommand.NewName.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetTriggerPrototypeCommand.OperationalData.get -> string?
 Community.Zabbix.PowerShell.Commands.Generated.SetTriggerPrototypeCommand.OperationalData.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetTriggerPrototypeCommand.RecoveryExpression.get -> string?
@@ -4557,6 +4557,8 @@ Community.Zabbix.PowerShell.Commands.Generated.SetUserCommand.LastName.get -> st
 Community.Zabbix.PowerShell.Commands.Generated.SetUserCommand.LastName.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetUserCommand.Media.get -> Community.Zabbix.ZabbixUserUpdateMediaRequest![]?
 Community.Zabbix.PowerShell.Commands.Generated.SetUserCommand.Media.set -> void
+Community.Zabbix.PowerShell.Commands.Generated.SetUserCommand.NewName.get -> string?
+Community.Zabbix.PowerShell.Commands.Generated.SetUserCommand.NewName.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetUserCommand.Password.get -> System.Security.SecureString?
 Community.Zabbix.PowerShell.Commands.Generated.SetUserCommand.Password.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetUserCommand.Refresh.get -> string?
@@ -4574,8 +4576,6 @@ Community.Zabbix.PowerShell.Commands.Generated.SetUserCommand.Url.get -> string?
 Community.Zabbix.PowerShell.Commands.Generated.SetUserCommand.Url.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetUserCommand.UserGroup.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixUserGroup!>![]?
 Community.Zabbix.PowerShell.Commands.Generated.SetUserCommand.UserGroup.set -> void
-Community.Zabbix.PowerShell.Commands.Generated.SetUserCommand.UserName.get -> string?
-Community.Zabbix.PowerShell.Commands.Generated.SetUserCommand.UserName.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetUserDirectoryCommand
 Community.Zabbix.PowerShell.Commands.Generated.SetUserDirectoryCommand.AdditionalProperty.get -> System.Collections.Hashtable?
 Community.Zabbix.PowerShell.Commands.Generated.SetUserDirectoryCommand.AdditionalProperty.set -> void
@@ -4609,10 +4609,10 @@ Community.Zabbix.PowerShell.Commands.Generated.SetUserDirectoryCommand.IdpType.g
 Community.Zabbix.PowerShell.Commands.Generated.SetUserDirectoryCommand.IdpType.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetUserDirectoryCommand.LdapHost.get -> string?
 Community.Zabbix.PowerShell.Commands.Generated.SetUserDirectoryCommand.LdapHost.set -> void
-Community.Zabbix.PowerShell.Commands.Generated.SetUserDirectoryCommand.Name.get -> string?
-Community.Zabbix.PowerShell.Commands.Generated.SetUserDirectoryCommand.Name.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetUserDirectoryCommand.NameIdFormat.get -> string?
 Community.Zabbix.PowerShell.Commands.Generated.SetUserDirectoryCommand.NameIdFormat.set -> void
+Community.Zabbix.PowerShell.Commands.Generated.SetUserDirectoryCommand.NewName.get -> string?
+Community.Zabbix.PowerShell.Commands.Generated.SetUserDirectoryCommand.NewName.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetUserDirectoryCommand.Port.get -> string?
 Community.Zabbix.PowerShell.Commands.Generated.SetUserDirectoryCommand.Port.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetUserDirectoryCommand.ProvisionGroup.get -> Community.Zabbix.ZabbixUserDirectoryProvisionGroupRequest![]?
@@ -4673,8 +4673,8 @@ Community.Zabbix.PowerShell.Commands.Generated.SetUserGroupCommand.MfaId.get -> 
 Community.Zabbix.PowerShell.Commands.Generated.SetUserGroupCommand.MfaId.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetUserGroupCommand.MfaStatus.get -> bool?
 Community.Zabbix.PowerShell.Commands.Generated.SetUserGroupCommand.MfaStatus.set -> void
-Community.Zabbix.PowerShell.Commands.Generated.SetUserGroupCommand.Name.get -> string?
-Community.Zabbix.PowerShell.Commands.Generated.SetUserGroupCommand.Name.set -> void
+Community.Zabbix.PowerShell.Commands.Generated.SetUserGroupCommand.NewName.get -> string?
+Community.Zabbix.PowerShell.Commands.Generated.SetUserGroupCommand.NewName.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetUserGroupCommand.Proxy.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixProxy!>![]?
 Community.Zabbix.PowerShell.Commands.Generated.SetUserGroupCommand.Proxy.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetUserGroupCommand.ProxyGroup.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixProxyGroup!>![]?
@@ -4703,8 +4703,8 @@ Community.Zabbix.PowerShell.Commands.Generated.SetUserMacroCommand.Configuration
 Community.Zabbix.PowerShell.Commands.Generated.SetUserMacroCommand.Configuration.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetUserMacroCommand.Description.get -> string?
 Community.Zabbix.PowerShell.Commands.Generated.SetUserMacroCommand.Description.set -> void
-Community.Zabbix.PowerShell.Commands.Generated.SetUserMacroCommand.Macro.get -> string?
-Community.Zabbix.PowerShell.Commands.Generated.SetUserMacroCommand.Macro.set -> void
+Community.Zabbix.PowerShell.Commands.Generated.SetUserMacroCommand.NewName.get -> string?
+Community.Zabbix.PowerShell.Commands.Generated.SetUserMacroCommand.NewName.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetUserMacroCommand.Origin.get -> Community.Zabbix.ZabbixMacroOrigin?
 Community.Zabbix.PowerShell.Commands.Generated.SetUserMacroCommand.Origin.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetUserMacroCommand.SetUserMacroCommand() -> void
@@ -4717,8 +4717,8 @@ Community.Zabbix.PowerShell.Commands.Generated.SetValueMapCommand.AdditionalProp
 Community.Zabbix.PowerShell.Commands.Generated.SetValueMapCommand.AdditionalProperty.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetValueMapCommand.Mapping.get -> Community.Zabbix.ZabbixValueMapMappingRequest![]?
 Community.Zabbix.PowerShell.Commands.Generated.SetValueMapCommand.Mapping.set -> void
-Community.Zabbix.PowerShell.Commands.Generated.SetValueMapCommand.Name.get -> string?
-Community.Zabbix.PowerShell.Commands.Generated.SetValueMapCommand.Name.set -> void
+Community.Zabbix.PowerShell.Commands.Generated.SetValueMapCommand.NewName.get -> string?
+Community.Zabbix.PowerShell.Commands.Generated.SetValueMapCommand.NewName.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetValueMapCommand.SetValueMapCommand() -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetValueMapCommand.Uuid.get -> string?
 Community.Zabbix.PowerShell.Commands.Generated.SetValueMapCommand.Uuid.set -> void
@@ -5527,8 +5527,6 @@ Community.Zabbix.PowerShell.ZabbixSetCmdlet<TEntity, TRequest>.Force.get -> Syst
 Community.Zabbix.PowerShell.ZabbixSetCmdlet<TEntity, TRequest>.Force.set -> void
 Community.Zabbix.PowerShell.ZabbixSetCmdlet<TEntity, TRequest>.PassThru.get -> System.Management.Automation.SwitchParameter
 Community.Zabbix.PowerShell.ZabbixSetCmdlet<TEntity, TRequest>.PassThru.set -> void
-Community.Zabbix.PowerShell.ZabbixSetCmdlet<TEntity, TRequest>.PipedRecord.get -> System.Management.Automation.PSObject?
-Community.Zabbix.PowerShell.ZabbixSetCmdlet<TEntity, TRequest>.PipedRecord.set -> void
 Community.Zabbix.PowerShell.ZabbixSetCmdlet<TEntity, TRequest>.ZabbixSetCmdlet() -> void
 Community.Zabbix.PowerShell.ZabbixSingletonGetCmdlet<TEntity>
 Community.Zabbix.PowerShell.ZabbixSingletonGetCmdlet<TEntity>.ZabbixSingletonGetCmdlet() -> void
@@ -5541,6 +5539,10 @@ Community.Zabbix.PowerShell.ZabbixSingletonSetCmdlet<TRequest>.ZabbixSingletonSe
 Community.Zabbix.PowerShell.ZabbixSortOrder
 Community.Zabbix.PowerShell.ZabbixSortOrder.Ascending = 0 -> Community.Zabbix.PowerShell.ZabbixSortOrder
 Community.Zabbix.PowerShell.ZabbixSortOrder.Descending = 1 -> Community.Zabbix.PowerShell.ZabbixSortOrder
+Community.Zabbix.PowerShell.ZabbixTargetCmdlet<TEntity>
+Community.Zabbix.PowerShell.ZabbixTargetCmdlet<TEntity>.InputObject.get -> System.Management.Automation.PSObject![]?
+Community.Zabbix.PowerShell.ZabbixTargetCmdlet<TEntity>.InputObject.set -> void
+Community.Zabbix.PowerShell.ZabbixTargetCmdlet<TEntity>.ZabbixTargetCmdlet() -> void
 Community.Zabbix.PowerShell.ZabbixTimeMembers
 Community.Zabbix.PowerShell.ZabbixTlsCmdlet
 Community.Zabbix.PowerShell.ZabbixTlsCmdlet.Certificate.get -> string?
@@ -6076,174 +6078,342 @@ override Community.Zabbix.PowerShell.Commands.Generated.GetValueMapCommand.Name.
 override Community.Zabbix.PowerShell.Commands.Generated.GetValueMapCommand.Name.set -> void
 override Community.Zabbix.PowerShell.Commands.Generated.GetValueMapCommand.SortField.get -> string![]?
 override Community.Zabbix.PowerShell.Commands.Generated.GetValueMapCommand.SortField.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveActionCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixAction!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveActionCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveCepRuleCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixCepRule!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveCepRuleCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveConnectorCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixConnector!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveConnectorCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveCorrelationCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixCorrelationRecord!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveCorrelationCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveDashboardCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixDashboard!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveDashboardCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveDiscoveryRuleCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixDiscoveryRule!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveDiscoveryRuleCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveDiscoveryRulePrototypeCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixDiscoveryRulePrototype!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveDiscoveryRulePrototypeCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveGraphCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixGraph!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveGraphCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveGraphPrototypeCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixGraphPrototype!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveGraphPrototypeCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveHostCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixHost!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveHostCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveHostGroupCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixHostGroup!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveHostGroupCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveHostInterfaceCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixHostInterface!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveHostInterfaceCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveHostPrototypeCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixHostPrototype!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveHostPrototypeCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveIconMapCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixIconMap!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveIconMapCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveImageCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixImage!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveImageCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveItemCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixItem!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveItemCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveItemPrototypeCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixItemPrototype!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveItemPrototypeCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveMaintenanceCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixMaintenanceRecord!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveMaintenanceCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveMapCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixMap!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveMapCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveMediaTypeCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixMediaType!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveMediaTypeCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveMfaCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixMfaRecord!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveMfaCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveModuleCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixModule!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveModuleCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveNetworkDiscoveryRuleCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixNetworkDiscoveryRule!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveNetworkDiscoveryRuleCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveProxyCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixProxy!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveProxyCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveProxyGroupCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixProxyGroup!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveProxyGroupCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveRegExpCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixRegExp!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveRegExpCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveReportCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixReport!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveReportCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveRoleCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixRole!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveRoleCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveScriptCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixScript!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveScriptCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveServiceCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixServiceRecord!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveServiceCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveSlaCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixSlaRecord!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveSlaCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveTemplateCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixTemplate!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveTemplateCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveTemplateDashboardCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixTemplateDashboard!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveTemplateDashboardCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveTemplateGroupCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixTemplateGroup!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveTemplateGroupCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveTokenCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixToken!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveTokenCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveTriggerCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixTrigger!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveTriggerCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveTriggerPrototypeCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixTriggerPrototype!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveTriggerPrototypeCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveUserCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixUser!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveUserCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveUserDirectoryCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixUserDirectory!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveUserDirectoryCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveUserGroupCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixUserGroup!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveUserGroupCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveUserMacroCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixUserMacro!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveUserMacroCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveValueMapCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixValueMap!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.RemoveValueMapCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.SetActionCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixAction!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.SetActionCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.SetCepRuleCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixCepRule!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.SetCepRuleCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.SetConnectorCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixConnector!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.SetConnectorCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.SetCorrelationCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixCorrelationRecord!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.SetCorrelationCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.SetDashboardCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixDashboard!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.SetDashboardCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRuleCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixDiscoveryRule!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRuleCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRulePrototypeCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixDiscoveryRulePrototype!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRulePrototypeCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.SetGraphCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixGraph!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.SetGraphCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.SetGraphPrototypeCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixGraphPrototype!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.SetGraphPrototypeCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.SetHostCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixHost!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.SetHostCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.SetHostGroupCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixHostGroup!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.SetHostGroupCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.SetHostInterfaceCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixHostInterface!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.SetHostInterfaceCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.SetHostPrototypeCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixHostPrototype!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.SetHostPrototypeCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.SetIconMapCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixIconMap!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.SetIconMapCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.SetImageCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixImage!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.SetImageCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.SetItemCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixItem!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.SetItemCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.SetItemPrototypeCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixItemPrototype!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.SetItemPrototypeCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.SetMaintenanceCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixMaintenanceRecord!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.SetMaintenanceCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.SetMapCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixMap!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.SetMapCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.SetMediaTypeCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixMediaType!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.SetMediaTypeCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.SetMfaCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixMfaRecord!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.SetMfaCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.SetModuleCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixModule!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.SetModuleCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.SetNetworkDiscoveryRuleCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixNetworkDiscoveryRule!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.SetNetworkDiscoveryRuleCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.SetProxyCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixProxy!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.SetProxyCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.SetProxyGroupCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixProxyGroup!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.SetProxyGroupCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.SetRegExpCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixRegExp!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.SetRegExpCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.SetReportCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixReport!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.SetReportCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.SetRoleCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixRole!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.SetRoleCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.SetScriptCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixScript!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.SetScriptCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.SetServiceCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixServiceRecord!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.SetServiceCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.SetSlaCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixSlaRecord!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.SetSlaCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.SetTemplateCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixTemplate!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.SetTemplateCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.SetTemplateDashboardCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixTemplateDashboard!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.SetTemplateDashboardCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.SetTemplateGroupCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixTemplateGroup!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.SetTemplateGroupCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.SetTokenCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixToken!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.SetTokenCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.SetTriggerCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixTrigger!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.SetTriggerCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.SetTriggerPrototypeCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixTriggerPrototype!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.SetTriggerPrototypeCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.SetUserCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixUser!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.SetUserCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.SetUserDirectoryCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixUserDirectory!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.SetUserDirectoryCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.SetUserGroupCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixUserGroup!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.SetUserGroupCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.SetUserMacroCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixUserMacro!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.SetUserMacroCommand.InputObject.set -> void
-override Community.Zabbix.PowerShell.Commands.Generated.SetValueMapCommand.InputObject.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixValueMap!>![]?
-override Community.Zabbix.PowerShell.Commands.Generated.SetValueMapCommand.InputObject.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveActionCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveActionCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveActionCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveActionCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveCepRuleCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveCepRuleCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveCepRuleCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveCepRuleCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveConnectorCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveConnectorCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveConnectorCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveConnectorCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveCorrelationCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveCorrelationCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveCorrelationCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveCorrelationCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveDashboardCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveDashboardCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveDashboardCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveDashboardCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveDiscoveryRuleCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveDiscoveryRuleCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveDiscoveryRuleCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveDiscoveryRuleCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveDiscoveryRulePrototypeCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveDiscoveryRulePrototypeCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveDiscoveryRulePrototypeCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveDiscoveryRulePrototypeCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveGraphCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveGraphCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveGraphCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveGraphCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveGraphPrototypeCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveGraphPrototypeCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveGraphPrototypeCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveGraphPrototypeCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveHostCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveHostCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveHostCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveHostCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveHostGroupCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveHostGroupCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveHostGroupCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveHostGroupCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveHostInterfaceCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveHostInterfaceCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveHostInterfaceCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveHostInterfaceCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveHostPrototypeCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveHostPrototypeCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveHostPrototypeCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveHostPrototypeCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveIconMapCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveIconMapCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveIconMapCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveIconMapCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveImageCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveImageCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveImageCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveImageCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveItemCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveItemCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveItemCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveItemCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveItemPrototypeCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveItemPrototypeCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveItemPrototypeCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveItemPrototypeCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveMaintenanceCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveMaintenanceCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveMaintenanceCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveMaintenanceCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveMapCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveMapCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveMapCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveMapCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveMediaTypeCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveMediaTypeCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveMediaTypeCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveMediaTypeCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveMfaCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveMfaCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveMfaCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveMfaCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveModuleCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveModuleCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveModuleCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveModuleCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveNetworkDiscoveryRuleCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveNetworkDiscoveryRuleCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveNetworkDiscoveryRuleCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveNetworkDiscoveryRuleCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveProxyCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveProxyCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveProxyCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveProxyCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveProxyGroupCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveProxyGroupCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveProxyGroupCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveProxyGroupCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveRegExpCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveRegExpCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveRegExpCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveRegExpCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveReportCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveReportCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveReportCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveReportCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveRoleCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveRoleCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveRoleCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveRoleCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveScriptCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveScriptCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveScriptCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveScriptCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveServiceCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveServiceCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveServiceCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveServiceCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveSlaCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveSlaCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveSlaCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveSlaCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveTemplateCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveTemplateCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveTemplateCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveTemplateCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveTemplateDashboardCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveTemplateDashboardCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveTemplateDashboardCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveTemplateDashboardCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveTemplateGroupCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveTemplateGroupCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveTemplateGroupCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveTemplateGroupCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveTokenCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveTokenCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveTokenCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveTokenCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveTriggerCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveTriggerCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveTriggerCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveTriggerCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveTriggerPrototypeCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveTriggerPrototypeCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveTriggerPrototypeCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveTriggerPrototypeCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveUserCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveUserCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveUserCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveUserCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveUserDirectoryCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveUserDirectoryCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveUserDirectoryCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveUserDirectoryCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveUserGroupCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveUserGroupCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveUserGroupCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveUserGroupCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveUserMacroCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveUserMacroCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveUserMacroCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveUserMacroCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveValueMapCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveValueMapCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveValueMapCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.RemoveValueMapCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetActionCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetActionCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetActionCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetActionCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetCepRuleCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetCepRuleCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetCepRuleCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetCepRuleCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetConnectorCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetConnectorCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetConnectorCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetConnectorCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetCorrelationCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetCorrelationCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetCorrelationCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetCorrelationCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetDashboardCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetDashboardCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetDashboardCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetDashboardCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRuleCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRuleCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRuleCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRuleCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRulePrototypeCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRulePrototypeCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRulePrototypeCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRulePrototypeCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetGraphCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetGraphCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetGraphCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetGraphCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetGraphPrototypeCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetGraphPrototypeCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetGraphPrototypeCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetGraphPrototypeCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetHostCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetHostCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetHostCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetHostCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetHostGroupCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetHostGroupCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetHostGroupCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetHostGroupCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetHostInterfaceCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetHostInterfaceCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetHostInterfaceCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetHostInterfaceCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetHostPrototypeCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetHostPrototypeCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetHostPrototypeCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetHostPrototypeCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetIconMapCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetIconMapCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetIconMapCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetIconMapCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetImageCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetImageCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetImageCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetImageCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetItemCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetItemCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetItemCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetItemCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetItemPrototypeCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetItemPrototypeCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetItemPrototypeCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetItemPrototypeCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetMaintenanceCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetMaintenanceCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetMaintenanceCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetMaintenanceCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetMapCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetMapCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetMapCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetMapCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetMediaTypeCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetMediaTypeCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetMediaTypeCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetMediaTypeCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetMfaCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetMfaCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetMfaCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetMfaCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetModuleCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetModuleCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetModuleCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetModuleCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetNetworkDiscoveryRuleCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetNetworkDiscoveryRuleCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetNetworkDiscoveryRuleCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetNetworkDiscoveryRuleCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetProxyCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetProxyCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetProxyCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetProxyCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetProxyGroupCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetProxyGroupCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetProxyGroupCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetProxyGroupCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetRegExpCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetRegExpCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetRegExpCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetRegExpCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetReportCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetReportCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetReportCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetReportCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetRoleCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetRoleCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetRoleCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetRoleCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetScriptCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetScriptCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetScriptCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetScriptCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetServiceCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetServiceCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetServiceCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetServiceCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetSlaCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetSlaCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetSlaCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetSlaCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetTemplateCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetTemplateCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetTemplateCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetTemplateCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetTemplateDashboardCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetTemplateDashboardCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetTemplateDashboardCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetTemplateDashboardCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetTemplateGroupCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetTemplateGroupCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetTemplateGroupCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetTemplateGroupCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetTokenCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetTokenCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetTokenCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetTokenCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetTriggerCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetTriggerCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetTriggerCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetTriggerCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetTriggerPrototypeCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetTriggerPrototypeCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetTriggerPrototypeCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetTriggerPrototypeCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetUserCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetUserCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetUserCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetUserCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetUserDirectoryCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetUserDirectoryCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetUserDirectoryCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetUserDirectoryCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetUserGroupCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetUserGroupCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetUserGroupCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetUserGroupCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetUserMacroCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetUserMacroCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetUserMacroCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetUserMacroCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetValueMapCommand.Id.get -> ulong[]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetValueMapCommand.Id.set -> void
+override Community.Zabbix.PowerShell.Commands.Generated.SetValueMapCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.Generated.SetValueMapCommand.Name.set -> void
 override Community.Zabbix.PowerShell.Commands.GetZbxHostCommand.Filter.get -> Community.Zabbix.ZabbixHostGetParameters?
 override Community.Zabbix.PowerShell.Commands.GetZbxHostCommand.Filter.set -> void
 override Community.Zabbix.PowerShell.Commands.GetZbxHostCommand.Id.get -> ulong[]?
@@ -6291,11 +6461,11 @@ override Community.Zabbix.PowerShell.ZabbixRemoveCmdlet<TEntity>.EndProcessing()
 override Community.Zabbix.PowerShell.ZabbixRemoveCmdlet<TEntity>.ProcessRecord() -> void
 override Community.Zabbix.PowerShell.ZabbixServerCmdlet.BeginProcessing() -> void
 override Community.Zabbix.PowerShell.ZabbixServerWireCmdlet.BeginProcessing() -> void
-override Community.Zabbix.PowerShell.ZabbixSetCmdlet<TEntity, TRequest>.BeginProcessing() -> void
 override Community.Zabbix.PowerShell.ZabbixSetCmdlet<TEntity, TRequest>.EndProcessing() -> void
 override Community.Zabbix.PowerShell.ZabbixSetCmdlet<TEntity, TRequest>.ProcessRecord() -> void
 override Community.Zabbix.PowerShell.ZabbixSingletonGetCmdlet<TEntity>.ProcessRecord() -> void
 override Community.Zabbix.PowerShell.ZabbixSingletonSetCmdlet<TRequest>.ProcessRecord() -> void
+override Community.Zabbix.PowerShell.ZabbixTargetCmdlet<TEntity>.BeginProcessing() -> void
 override Community.Zabbix.PowerShell.ZabbixWireCmdlet.BeginProcessing() -> void
 static Community.Zabbix.PowerShell.Commands.ZabbixApiInfo.operator !=(Community.Zabbix.PowerShell.Commands.ZabbixApiInfo? left, Community.Zabbix.PowerShell.Commands.ZabbixApiInfo? right) -> bool
 static Community.Zabbix.PowerShell.Commands.ZabbixApiInfo.operator ==(Community.Zabbix.PowerShell.Commands.ZabbixApiInfo? left, Community.Zabbix.PowerShell.Commands.ZabbixApiInfo? right) -> bool

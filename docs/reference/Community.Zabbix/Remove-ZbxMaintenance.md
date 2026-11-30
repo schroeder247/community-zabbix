@@ -7,23 +7,37 @@ Removes maintenance periods.
 
 ## SYNTAX
 
+### Pipeline (Default)
+
 ```
-Remove-ZbxMaintenance [-InputObject] <ZabbixReference<ZabbixMaintenanceRecord>[]> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Remove-ZbxMaintenance [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ByName
+
+```
+Remove-ZbxMaintenance [-Name] <string[]> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ById
+
+```
+Remove-ZbxMaintenance -Id <ulong[]> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-A maintenance period suppresses problems, and optionally data collection, for hosts and host groups during planned work. The Remove-ZbxMaintenance cmdlet deletes the maintenance periods given to -InputObject (names, ids or piped objects) with maintenance.delete, all in one call when the pipeline ends. It asks for confirmation first unless -Confirm:$false or -Force is given, and -WhatIf lists what would be deleted. It writes nothing, and needs a connection made with Connect-ZbxServer.
+A maintenance period suppresses problems, and optionally data collection, for hosts and host groups during planned work. The Remove-ZbxMaintenance cmdlet deletes the maintenance periods given to -Name, -Id or the pipeline with maintenance.delete, all in one call when the pipeline ends. It asks for confirmation first unless -Confirm:$false or -Force is given, and -WhatIf lists what would be deleted. It writes nothing, and needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
 ### Example 1: Delete a maintenance by name
 
 ```powershell
-Remove-ZbxMaintenance -InputObject 'Patch window' -Confirm:$false
+Remove-ZbxMaintenance -Name 'Patch window' -Confirm:$false
 ```
 
--InputObject takes a name, an id or a maintenance object. ConfirmImpact is High, so PowerShell asks first unless -Confirm:$false is given. The hosts leave maintenance at once.
+-Name takes maintenance names, -Id their ids, and the pipeline maintenance objects. ConfirmImpact is High, so PowerShell asks first unless -Confirm:$false is given. The hosts leave maintenance at once.
 
 ### Example 2: Delete every expired maintenance, through the pipeline
 
@@ -38,19 +52,34 @@ Get-ZbxMaintenance writes maintenance objects; the ones whose ActiveTill has pas
 
 ## PARAMETERS
 
-### -InputObject
+### -Name
 
-The maintenance(s) to change or delete: ids, names or objects, from the pipeline or by position. -Id is an alias.
+The maintenance periods to delete, by name: case-insensitive and exact, with no wildcards; a name two maintenance periods share is an error, and neither is deleted. A piped name selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ZabbixReference<ZabbixMaintenanceRecord>[]` |
-| Parameter sets | (All) |
-| Aliases | Id |
+| Type | `string[]` |
+| Parameter sets | ByName |
+| Aliases | none |
 | Required | True |
 | Position | 0 |
 | Default value | None |
-| Pipeline input | True (ByValue) |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -Id
+
+The maintenance periods to delete, by id. A piped id selects the same way.
+
+| | |
+| --- | --- |
+| Type | `ulong[]` |
+| Parameter sets | ById |
+| Aliases | none |
+| Required | True |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
 | Wildcards | False |
 
 ### -Force
@@ -97,7 +126,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ZabbixReference<ZabbixMaintenanceRecord>[]`: Bound to -InputObject (ByValue). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
+- `PSObject[]`: The objects to act on, from the pipeline: an object a Get- command wrote, an id (a decimal text or an integer), or, where a name identifies the object, any other text as its name; a record without the object's id names it by its Name, so an Import-Csv row with an id or a Name column works.
 
 ## OUTPUTS
 

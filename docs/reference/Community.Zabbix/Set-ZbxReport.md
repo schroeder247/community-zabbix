@@ -7,20 +7,34 @@ Changes a scheduled report.
 
 ## SYNTAX
 
+### Pipeline (Default)
+
 ```
-Set-ZbxReport [-InputObject] <ZabbixReference<ZabbixReport>[]> [[-Name] <string>] [-UserId <ulong>] [-Description <string>] [-Status <ZabbixReportStatus>] [-DashboardId <ulong>] [-Period <ZabbixReportPeriod>] [-Cycle <ZabbixReportCycle>] [-Weekdays <int>] [-StartTime <TimeOnly>] [-ActiveSince <DateOnly>] [-ActiveTill <DateOnly>] [-Subject <string>] [-Message <string>] [-User <ZabbixReportUserRequest[]>] [-UserGroup <ZabbixReportUserGroupRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxReport [-UserId <ulong>] [-NewName <string>] [-Description <string>] [-Status <ZabbixReportStatus>] [-DashboardId <ulong>] [-Period <ZabbixReportPeriod>] [-Cycle <ZabbixReportCycle>] [-Weekdays <int>] [-StartTime <TimeOnly>] [-ActiveSince <DateOnly>] [-ActiveTill <DateOnly>] [-Subject <string>] [-Message <string>] [-User <ZabbixReportUserRequest[]>] [-UserGroup <ZabbixReportUserGroupRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ByName
+
+```
+Set-ZbxReport [-Name] <string[]> [-UserId <ulong>] [-NewName <string>] [-Description <string>] [-Status <ZabbixReportStatus>] [-DashboardId <ulong>] [-Period <ZabbixReportPeriod>] [-Cycle <ZabbixReportCycle>] [-Weekdays <int>] [-StartTime <TimeOnly>] [-ActiveSince <DateOnly>] [-ActiveTill <DateOnly>] [-Subject <string>] [-Message <string>] [-User <ZabbixReportUserRequest[]>] [-UserGroup <ZabbixReportUserGroupRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ById
+
+```
+Set-ZbxReport -Id <ulong[]> [-UserId <ulong>] [-NewName <string>] [-Description <string>] [-Status <ZabbixReportStatus>] [-DashboardId <ulong>] [-Period <ZabbixReportPeriod>] [-Cycle <ZabbixReportCycle>] [-Weekdays <int>] [-StartTime <TimeOnly>] [-ActiveSince <DateOnly>] [-ActiveTill <DateOnly>] [-Subject <string>] [-Message <string>] [-User <ZabbixReportUserRequest[]>] [-UserGroup <ZabbixReportUserGroupRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-A scheduled report sends a PDF of a dashboard by email to users and user groups, daily, weekly, monthly or yearly. The Set-ZbxReport cmdlet changes the scheduled reports given to -InputObject (names, ids or piped objects) with report.update; a field whose parameter is not given keeps its value. Every scheduled report the pipeline brings is changed in one call when the pipeline ends, and -AdditionalProperty sets any other field by its API name. The command writes nothing unless -PassThru is given, which reads the changed scheduled reports back and writes them; -WhatIf shows what would change.
+A scheduled report sends a PDF of a dashboard by email to users and user groups, daily, weekly, monthly or yearly. The Set-ZbxReport cmdlet changes the scheduled reports given to -Name, -Id or the pipeline with report.update; a field whose parameter is not given keeps its value, and -NewName gives a scheduled report a new name. Every scheduled report the pipeline brings is changed in one call when the pipeline ends, and -AdditionalProperty sets any other field by its API name. The command writes nothing unless -PassThru is given, which reads the changed scheduled reports back and writes them; -WhatIf shows what would change.
 
 ## EXAMPLES
 
 ### Example 1: Change a scheduled report
 
 ```powershell
-Set-ZbxReport -InputObject 'Weekly ops summary' -Status Disabled
+Set-ZbxReport -Name 'Weekly ops summary' -Status Disabled
 ```
 
 Disables the scheduled report Weekly ops summary, so it is not sent until it is enabled again.
@@ -28,26 +42,41 @@ Disables the scheduled report Weekly ops summary, so it is not sent until it is 
 ### Example 2: Change a scheduled report and write the result
 
 ```powershell
-Set-ZbxReport -InputObject 'Weekly ops summary' -Status Disabled -PassThru
+Set-ZbxReport -Name 'Weekly ops summary' -Status Disabled -PassThru
 ```
 
 The same change with -PassThru, which reads the scheduled report Weekly ops summary back from the server and writes it; without it the command writes nothing.
 
 ## PARAMETERS
 
-### -InputObject
+### -Name
 
-The report(s) to change or delete: ids, names or objects, from the pipeline or by position. -Id is an alias.
+The scheduled reports to change, by name: case-insensitive and exact, with no wildcards; a name two scheduled reports share is an error, and neither is changed. A piped name selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ZabbixReference<ZabbixReport>[]` |
-| Parameter sets | (All) |
-| Aliases | Id |
+| Type | `string[]` |
+| Parameter sets | ByName |
+| Aliases | none |
 | Required | True |
 | Position | 0 |
 | Default value | None |
-| Pipeline input | True (ByValue) |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -Id
+
+The scheduled reports to change, by id. A piped id selects the same way.
+
+| | |
+| --- | --- |
+| Type | `ulong[]` |
+| Parameter sets | ById |
+| Aliases | none |
+| Required | True |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
 | Wildcards | False |
 
 ### -UserId
@@ -65,9 +94,9 @@ The report owner, by user ID.
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -Name
+### -NewName
 
-Name of the report; it must be unique.
+Renames the scheduled report to this name. Name of the report; it must be unique.
 
 | | |
 | --- | --- |
@@ -75,7 +104,7 @@ Name of the report; it must be unique.
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
-| Position | 1 |
+| Position | Named |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
@@ -349,9 +378,8 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ZabbixReference<ZabbixReport>[]`: Bound to -InputObject (ByValue). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ulong`: Bound to -UserId (ByPropertyName), -DashboardId (ByPropertyName).
-- `string`: Bound to -Name (ByPropertyName), -Description (ByPropertyName), -Subject (ByPropertyName), -Message (ByPropertyName). Text.
+- `string`: Bound to -NewName (ByPropertyName), -Description (ByPropertyName), -Subject (ByPropertyName), -Message (ByPropertyName). Text.
 - `ZabbixReportStatus`: Bound to -Status (ByPropertyName). The report status values: ZBX_REPORT_STATUS_* in defines.inc.php.
 - `ZabbixReportPeriod`: Bound to -Period (ByPropertyName). The report period values: ZBX_REPORT_PERIOD_* in defines.inc.php.
 - `ZabbixReportCycle`: Bound to -Cycle (ByPropertyName). The report cycle values: ZBX_REPORT_CYCLE_* in defines.inc.php.

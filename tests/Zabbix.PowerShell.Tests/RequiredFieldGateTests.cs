@@ -22,7 +22,7 @@ public sealed class RequiredFieldGateTests
         using Shell shell = Shell.Open();
         shell.Connect(server);
 
-        Run run = shell.Invoke("Set-ZbxItem -Id 5 -Name renamed -Confirm:$false");
+        Run run = shell.Invoke("Set-ZbxItem -Id 5 -NewName renamed -Confirm:$false");
 
         Assert.Empty(run.Errors);
         // Also: no master_itemid/url/snmp_oid placeholder — on an update it would change the item (master_itemid "0"

@@ -5,7 +5,7 @@
 # Get-ZbxError reads the session's own $Error, keeping only the module's failures, newest first, so failures a
 # script caught (or hid with -ErrorAction SilentlyContinue) can still be looked at afterwards.
 'web-98', 'web-99' | ForEach-Object {
-    try { Remove-ZbxHost -InputObject $_ -Confirm:$false -ErrorAction Stop } catch { Write-Warning $_ }
+    try { Remove-ZbxHost -Name $_ -Confirm:$false -ErrorAction Stop } catch { Write-Warning $_ }
 }
 Get-ZbxError -Last 2 | Select-Object FullyQualifiedErrorId, @{ n = 'Message'; e = { $_.Exception.Message } }
 #endregion

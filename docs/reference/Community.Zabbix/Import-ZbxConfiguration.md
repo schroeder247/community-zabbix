@@ -35,7 +35,7 @@ The Import-ZbxConfiguration cmdlet applies a configuration document (text, or fi
 
 ```powershell
 $backup = Export-ZbxConfiguration -Template 'Web App' -Format Yaml
-Remove-ZbxTemplate -InputObject 'Web App' -Confirm:$false
+Remove-ZbxTemplate -Name 'Web App' -Confirm:$false
 $backup | Import-ZbxConfiguration -Format Yaml -Rules @{
     Templates = @{ CreateMissing = $true }
     Items     = @{ CreateMissing = $true }

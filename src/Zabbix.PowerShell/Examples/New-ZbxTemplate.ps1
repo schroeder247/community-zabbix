@@ -19,7 +19,7 @@ Get-ZbxTemplate -Name 'Web App Nginx' -SelectParentTemplates -SelectTags -Select
         @{ n = 'Macros'; e = { $_.Macros.Macro } }
 #endregion
 
-Remove-ZbxTemplate -InputObject 'Web App Nginx', 'Nginx by HTTP' -Confirm:$false
+Remove-ZbxTemplate -Name 'Web App Nginx', 'Nginx by HTTP' -Confirm:$false
 
 #region Create a template, give it an item and link it to a host
 # The written template can be piped on: New-ZbxItem binds -HostId from its TemplateId.

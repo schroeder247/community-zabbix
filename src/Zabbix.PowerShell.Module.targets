@@ -171,6 +171,7 @@ fails CI's clean-tree check.
       <ZabbixHelpBaseClassSource Include="$(MSBuildThisFileDirectory)Zabbix.PowerShell/ZabbixSortOrder.cs" />
       <ZabbixHelpBaseClassSource Include="$(MSBuildThisFileDirectory)Zabbix.PowerShell/ZabbixParameterSets.cs" />
       <ZabbixHelpBaseClassSource Include="$(MSBuildThisFileDirectory)Zabbix.PowerShell/ZabbixGetCmdlet.cs" />
+      <ZabbixHelpBaseClassSource Include="$(MSBuildThisFileDirectory)Zabbix.PowerShell/ZabbixTargetCmdlet.cs" />
       <ZabbixHelpBaseClassSource Include="$(MSBuildThisFileDirectory)Zabbix.PowerShell/ZabbixRemoveCmdlet.cs" />
       <ZabbixHelpBaseClassSource Include="$(MSBuildThisFileDirectory)Zabbix.PowerShell/ZabbixNewCmdlet.cs" />
       <ZabbixHelpBaseClassSource Include="$(MSBuildThisFileDirectory)Zabbix.PowerShell/ZabbixSetCmdlet.cs" />

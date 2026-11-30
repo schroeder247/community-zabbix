@@ -7,13 +7,21 @@ Changes a frontend module.
 
 ## SYNTAX
 
+### Pipeline (Default)
+
 ```
-Set-ZbxModule [-InputObject] <ZabbixReference<ZabbixModule>[]> [-Status <ZabbixModuleStatus>] [-Configuration <JsonElement>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxModule [-Status <ZabbixModuleStatus>] [-Configuration <JsonElement>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ById
+
+```
+Set-ZbxModule [-Id] <ulong[]> [-Status <ZabbixModuleStatus>] [-Configuration <JsonElement>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-A frontend module adds widgets or pages to the Zabbix frontend; it is listed once its files are in the frontend's modules folder, and runs once enabled. The Set-ZbxModule cmdlet changes the frontend modules given to -InputObject (names, ids or piped objects) with module.update; a field whose parameter is not given keeps its value. Every frontend module the pipeline brings is changed in one call when the pipeline ends, and -AdditionalProperty sets any other field by its API name. The command writes nothing unless -PassThru is given, which reads the changed frontend modules back and writes them; -WhatIf shows what would change.
+A frontend module adds widgets or pages to the Zabbix frontend; it is listed once its files are in the frontend's modules folder, and runs once enabled. The Set-ZbxModule cmdlet changes the frontend modules given to -Id or the pipeline with module.update; a field whose parameter is not given keeps its value. Every frontend module the pipeline brings is changed in one call when the pipeline ends, and -AdditionalProperty sets any other field by its API name. The command writes nothing unless -PassThru is given, which reads the changed frontend modules back and writes them; -WhatIf shows what would change.
 
 ## EXAMPLES
 
@@ -35,19 +43,19 @@ The same change with -PassThru, which reads the inventory-report module back fro
 
 ## PARAMETERS
 
-### -InputObject
+### -Id
 
-The module(s) to change or delete: ids, names or objects, from the pipeline or by position. -Id is an alias.
+The frontend modules to change, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ZabbixReference<ZabbixModule>[]` |
-| Parameter sets | (All) |
-| Aliases | Id |
+| Type | `ulong[]` |
+| Parameter sets | ById |
+| Aliases | none |
 | Required | True |
 | Position | 0 |
 | Default value | None |
-| Pipeline input | True (ByValue) |
+| Pipeline input | False |
 | Wildcards | False |
 
 ### -Status
@@ -154,7 +162,6 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ZabbixReference<ZabbixModule>[]`: Bound to -InputObject (ByValue). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixModuleStatus`: Bound to -Status (ByPropertyName). The module status values: MODULE_STATUS_* in defines.inc.php.
 - `JsonElement`: Bound to -Configuration (ByPropertyName).
 

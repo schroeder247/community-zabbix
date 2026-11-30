@@ -7,9 +7,9 @@ $notify = New-ZbxActionOperation -OperationType Message -OperationMessageGroup (
 $null = New-ZbxAction -Name 'Notify on disaster' -EventSource Triggers -Filter @{ evaltype = 'AndOr'; conditions = @($condition) } -Operation $notify
 
 #region Disable an action
-# -InputObject takes the action's name, id or object; only the parameters given are sent (action.update). With
-# -PassThru the changed action is read back and written to the pipeline; without it nothing is.
-Set-ZbxAction -InputObject 'Notify on disaster' -Status Disabled -PassThru | Select-Object Name, Status
+# -Name takes the action's name (-Id its id, the pipeline the object); only the parameters given are sent
+# (action.update). With -PassThru the changed action is read back and written to the pipeline; without it nothing is.
+Set-ZbxAction -Name 'Notify on disaster' -Status Disabled -PassThru | Select-Object Name, Status
 #endregion
 
 #region Enable every action a search finds, through the pipeline
@@ -23,6 +23,6 @@ $conditions = @(
     New-ZbxActionCondition -ConditionType TriggerSeverity -Operator MoreEqual -Value 4
     New-ZbxActionCondition -ConditionType HostGroup -Operator Equal -Value (Get-ZbxHostGroup -Name 'Web servers').GroupId
 )
-Set-ZbxAction -InputObject 'Notify on disaster' -Filter @{ evaltype = 'And'; conditions = $conditions }
+Set-ZbxAction -Name 'Notify on disaster' -Filter @{ evaltype = 'And'; conditions = $conditions }
 (Get-ZbxAction -Name 'Notify on disaster' -SelectFilter).Filter.conditions | Format-Table conditiontype, operator, value
 #endregion

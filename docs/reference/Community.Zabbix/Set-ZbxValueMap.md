@@ -7,20 +7,34 @@ Changes a value map.
 
 ## SYNTAX
 
+### Pipeline (Default)
+
 ```
-Set-ZbxValueMap [-InputObject] <ZabbixReference<ZabbixValueMap>[]> [[-Name] <string>] [-Uuid <string>] [-Mapping <ZabbixValueMapMappingRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxValueMap [-Uuid <string>] [-NewName <string>] [-Mapping <ZabbixValueMapMappingRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ByName
+
+```
+Set-ZbxValueMap [-Name] <string[]> [-Uuid <string>] [-NewName <string>] [-Mapping <ZabbixValueMapMappingRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ById
+
+```
+Set-ZbxValueMap -Id <ulong[]> [-Uuid <string>] [-NewName <string>] [-Mapping <ZabbixValueMapMappingRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-A value map turns raw item values into words, such as 1 into Up and 0 into Down, for the frontend and notifications. The Set-ZbxValueMap cmdlet changes the value maps given to -InputObject (names, ids or piped objects) with valuemap.update; a field whose parameter is not given keeps its value. Every value map the pipeline brings is changed in one call when the pipeline ends, and -AdditionalProperty sets any other field by its API name. The command writes nothing unless -PassThru is given, which reads the changed value maps back and writes them; -WhatIf shows what would change.
+A value map turns raw item values into words, such as 1 into Up and 0 into Down, for the frontend and notifications. The Set-ZbxValueMap cmdlet changes the value maps given to -Name, -Id or the pipeline with valuemap.update; a field whose parameter is not given keeps its value, and -NewName gives a value map a new name. Every value map the pipeline brings is changed in one call when the pipeline ends, and -AdditionalProperty sets any other field by its API name. The command writes nothing unless -PassThru is given, which reads the changed value maps back and writes them; -WhatIf shows what would change.
 
 ## EXAMPLES
 
 ### Example 1: Change a value map
 
 ```powershell
-Get-ZbxValueMap -Host 'web-01' -Name 'Service state' | Set-ZbxValueMap -Name 'Service state (up/down)'
+Get-ZbxValueMap -Host 'web-01' -Name 'Service state' | Set-ZbxValueMap -NewName 'Service state (up/down)'
 ```
 
 Renames the value map Service state of web-01 to Service state (up/down).
@@ -28,26 +42,41 @@ Renames the value map Service state of web-01 to Service state (up/down).
 ### Example 2: Change a value map and write the result
 
 ```powershell
-Get-ZbxValueMap -Host 'web-01' -Name 'Service state' | Set-ZbxValueMap -Name 'Service state (up/down)' -PassThru
+Get-ZbxValueMap -Host 'web-01' -Name 'Service state' | Set-ZbxValueMap -NewName 'Service state (up/down)' -PassThru
 ```
 
 The same change with -PassThru, which reads the value map Service state of web-01 back from the server and writes it; without it the command writes nothing.
 
 ## PARAMETERS
 
-### -InputObject
+### -Name
 
-The value map(s) to change or delete: ids, names or objects, from the pipeline or by position. -Id is an alias.
+The value maps to change, by name: case-insensitive and exact, with no wildcards; a name two value maps share is an error, and neither is changed. A piped name selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ZabbixReference<ZabbixValueMap>[]` |
-| Parameter sets | (All) |
-| Aliases | Id |
+| Type | `string[]` |
+| Parameter sets | ByName |
+| Aliases | none |
 | Required | True |
 | Position | 0 |
 | Default value | None |
-| Pipeline input | True (ByValue) |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -Id
+
+The value maps to change, by id. A piped id selects the same way.
+
+| | |
+| --- | --- |
+| Type | `ulong[]` |
+| Parameter sets | ById |
+| Aliases | none |
+| Required | True |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
 | Wildcards | False |
 
 ### -Uuid
@@ -65,9 +94,9 @@ The universally unique identifier of the value map, used to match value maps whe
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -Name
+### -NewName
 
-Value map name; no two maps on a host or template may share it.
+Renames the value map to this name. Value map name; no two maps on a host or template may share it.
 
 | | |
 | --- | --- |
@@ -75,7 +104,7 @@ Value map name; no two maps on a host or template may share it.
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
-| Position | 1 |
+| Position | Named |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
@@ -169,8 +198,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ZabbixReference<ZabbixValueMap>[]`: Bound to -InputObject (ByValue). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
-- `string`: Bound to -Uuid (ByPropertyName), -Name (ByPropertyName). Text.
+- `string`: Bound to -Uuid (ByPropertyName), -NewName (ByPropertyName). Text.
 - `ZabbixValueMapMappingRequest[]`: Bound to -Mapping (ByPropertyName). mappings of a ZabbixValueMapCreateRequest.
 
 ## OUTPUTS

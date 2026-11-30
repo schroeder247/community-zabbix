@@ -3,16 +3,17 @@
 $null = New-ZbxUser -UserName 'jdoe' -Password (ConvertTo-SecureString 'Chang3-me-at-first-login!' -AsPlainText -Force) -RoleId (Get-ZbxRole -Name 'User role').RoleId -UserGroup 'Operators'
 
 #region Change a user's language and time zone
-# -InputObject (position 0) takes the user's name, id or object; a parameter not given keeps its value.
-Set-ZbxUser -InputObject 'jdoe' -Language 'de_DE' -Timezone 'Europe/Berlin' -PassThru | Select-Object UserName, Language, Timezone
+# -Name (position 0) takes the username (-Id the user's id, the pipeline a user object); a parameter not given keeps
+# its value.
+Set-ZbxUser -Name 'jdoe' -Language 'de_DE' -Timezone 'Europe/Berlin' -PassThru | Select-Object UserName, Language, Timezone
 #endregion
 
 #region Move a user to other user groups
 # -UserGroup replaces the user's groups; give every group the user should stay in.
-Set-ZbxUser -InputObject 'jdoe' -UserGroup 'Operators' -WhatIf
+Set-ZbxUser -Name 'jdoe' -UserGroup 'Operators' -WhatIf
 #endregion
 
 #region Set a new password
 # The password is a SecureString, never a plain string.
-Set-ZbxUser -InputObject 'jdoe' -Password (ConvertTo-SecureString 'N3w-passw0rd-for-jdoe!' -AsPlainText -Force)
+Set-ZbxUser -Name 'jdoe' -Password (ConvertTo-SecureString 'N3w-passw0rd-for-jdoe!' -AsPlainText -Force)
 #endregion

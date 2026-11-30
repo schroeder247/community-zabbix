@@ -7,23 +7,37 @@ Changes an action.
 
 ## SYNTAX
 
+### Pipeline (Default)
+
 ```
-Set-ZbxAction [-InputObject] <ZabbixReference<ZabbixAction>[]> [[-Name] <string>] [-EventSource <ZabbixEventSource>] [-Status <ZabbixActionStatus>] [-EscalationPeriod <string>] [-PauseSymptoms <bool>] [-PauseSuppressed <bool>] [-Filter <ZabbixActionFilterRequest>] [-Operation <ZabbixActionOperationRequest[]>] [-RecoveryOperation <ZabbixActionRecoveryOperationRequest[]>] [-UpdateOperation <ZabbixActionUpdateOperationRequest[]>] [-NotifyIfCanceled <bool>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxAction [-NewName <string>] [-EventSource <ZabbixEventSource>] [-Status <ZabbixActionStatus>] [-EscalationPeriod <string>] [-PauseSymptoms <bool>] [-PauseSuppressed <bool>] [-Filter <ZabbixActionFilterRequest>] [-Operation <ZabbixActionOperationRequest[]>] [-RecoveryOperation <ZabbixActionRecoveryOperationRequest[]>] [-UpdateOperation <ZabbixActionUpdateOperationRequest[]>] [-NotifyIfCanceled <bool>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ByName
+
+```
+Set-ZbxAction [-Name] <string[]> [-NewName <string>] [-EventSource <ZabbixEventSource>] [-Status <ZabbixActionStatus>] [-EscalationPeriod <string>] [-PauseSymptoms <bool>] [-PauseSuppressed <bool>] [-Filter <ZabbixActionFilterRequest>] [-Operation <ZabbixActionOperationRequest[]>] [-RecoveryOperation <ZabbixActionRecoveryOperationRequest[]>] [-UpdateOperation <ZabbixActionUpdateOperationRequest[]>] [-NotifyIfCanceled <bool>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ById
+
+```
+Set-ZbxAction -Id <ulong[]> [-NewName <string>] [-EventSource <ZabbixEventSource>] [-Status <ZabbixActionStatus>] [-EscalationPeriod <string>] [-PauseSymptoms <bool>] [-PauseSuppressed <bool>] [-Filter <ZabbixActionFilterRequest>] [-Operation <ZabbixActionOperationRequest[]>] [-RecoveryOperation <ZabbixActionRecoveryOperationRequest[]>] [-UpdateOperation <ZabbixActionUpdateOperationRequest[]>] [-NotifyIfCanceled <bool>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-An action reacts to events: when its conditions match a trigger, discovery, autoregistration, internal or service event, it sends messages, runs scripts or changes hosts. The Set-ZbxAction cmdlet changes the actions given to -InputObject (names, ids or piped objects) with action.update; a field whose parameter is not given keeps its value. Every action the pipeline brings is changed in one call when the pipeline ends, and -AdditionalProperty sets any other field by its API name. The command writes nothing unless -PassThru is given, which reads the changed actions back and writes them; -WhatIf shows what would change.
+An action reacts to events: when its conditions match a trigger, discovery, autoregistration, internal or service event, it sends messages, runs scripts or changes hosts. The Set-ZbxAction cmdlet changes the actions given to -Name, -Id or the pipeline with action.update; a field whose parameter is not given keeps its value, and -NewName gives an action a new name. Every action the pipeline brings is changed in one call when the pipeline ends, and -AdditionalProperty sets any other field by its API name. The command writes nothing unless -PassThru is given, which reads the changed actions back and writes them; -WhatIf shows what would change.
 
 ## EXAMPLES
 
 ### Example 1: Disable an action
 
 ```powershell
-Set-ZbxAction -InputObject 'Notify on disaster' -Status Disabled -PassThru | Select-Object Name, Status
+Set-ZbxAction -Name 'Notify on disaster' -Status Disabled -PassThru | Select-Object Name, Status
 ```
 
--InputObject takes the action's name, id or object; only the parameters given are sent (action.update). With -PassThru the changed action is read back and written to the pipeline; without it nothing is.
+-Name takes the action's name (-Id its id, the pipeline the object); only the parameters given are sent (action.update). With -PassThru the changed action is read back and written to the pipeline; without it nothing is.
 
 ### Example 2: Enable every action a search finds, through the pipeline
 
@@ -40,7 +54,7 @@ $conditions = @(
     New-ZbxActionCondition -ConditionType TriggerSeverity -Operator MoreEqual -Value 4
     New-ZbxActionCondition -ConditionType HostGroup -Operator Equal -Value (Get-ZbxHostGroup -Name 'Web servers').GroupId
 )
-Set-ZbxAction -InputObject 'Notify on disaster' -Filter @{ evaltype = 'And'; conditions = $conditions }
+Set-ZbxAction -Name 'Notify on disaster' -Filter @{ evaltype = 'And'; conditions = $conditions }
 (Get-ZbxAction -Name 'Notify on disaster' -SelectFilter).Filter.conditions | Format-Table conditiontype, operator, value
 ```
 
@@ -48,24 +62,39 @@ Set-ZbxAction -InputObject 'Notify on disaster' -Filter @{ evaltype = 'And'; con
 
 ## PARAMETERS
 
-### -InputObject
+### -Name
 
-The action(s) to change or delete: ids, names or objects, from the pipeline or by position. -Id is an alias.
+The actions to change, by name: case-insensitive and exact, with no wildcards; a name two actions share is an error, and neither is changed. A piped name selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ZabbixReference<ZabbixAction>[]` |
-| Parameter sets | (All) |
-| Aliases | Id |
+| Type | `string[]` |
+| Parameter sets | ByName |
+| Aliases | none |
 | Required | True |
 | Position | 0 |
 | Default value | None |
-| Pipeline input | True (ByValue) |
+| Pipeline input | False |
 | Wildcards | False |
 
-### -Name
+### -Id
 
-The unique name of the action.
+The actions to change, by id. A piped id selects the same way.
+
+| | |
+| --- | --- |
+| Type | `ulong[]` |
+| Parameter sets | ById |
+| Aliases | none |
+| Required | True |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -NewName
+
+Renames the action to this name. The unique name of the action.
 
 | | |
 | --- | --- |
@@ -73,7 +102,7 @@ The unique name of the action.
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
-| Position | 1 |
+| Position | Named |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
@@ -302,8 +331,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ZabbixReference<ZabbixAction>[]`: Bound to -InputObject (ByValue). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
-- `string`: Bound to -Name (ByPropertyName), -EscalationPeriod (ByPropertyName). Text.
+- `string`: Bound to -NewName (ByPropertyName), -EscalationPeriod (ByPropertyName). Text.
 - `ZabbixEventSource`: Bound to -EventSource (ByPropertyName). The event source values: EVENT_SOURCE_* in defines.inc.php.
 - `ZabbixActionStatus`: Bound to -Status (ByPropertyName). The action status values: ACTION_STATUS_* in defines.inc.php.
 - `bool`: Bound to -PauseSymptoms (ByPropertyName), -PauseSuppressed (ByPropertyName), -NotifyIfCanceled (ByPropertyName). True or false.

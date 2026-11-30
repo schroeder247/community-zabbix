@@ -1,0 +1,182 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+using System.Management.Automation;
+
+namespace Community.Zabbix.PowerShell;
+
+/// <summary>
+/// Provides the base of a command that acts on objects of one kind it is given (every generated <c>Set-</c> and
+/// <c>Remove-</c>), in <c>Get-</c>'s shape: three parameter sets, one for each way to say which objects. <c>-Name</c>
+/// names them (<c>ByName</c>: exact and case-insensitive, one object per name), <c>-Id</c> gives their ids
+/// (<c>ById</c>), and the default set (<c>Pipeline</c>) takes them from the pipeline through the hidden
+/// <see cref="InputObject"/>: objects of <typeparamref name="TEntity"/>, ids, names, and records that carry an id or a
+/// <c>Name</c> (an <c>Import-Csv</c> row). Only one of the three may say it: a pipeline beside <c>-Name</c> or
+/// <c>-Id</c> is refused, and so is a command given none.
+/// </summary>
+/// <typeparam name="TEntity">The object acted on.</typeparam>
+public abstract class ZabbixTargetCmdlet<TEntity> : ZabbixServerCmdlet
+{
+    /// <summary>
+    /// The objects' names, exact and case-insensitive. Abstract because its completer is keyed on the entity, and an
+    /// attribute cannot take a type parameter: the derived class declares it with
+    /// <c>[Parameter(Mandatory = true, Position = 0, ParameterSetName = ByName)]</c>, <c>[ZabbixName]</c> and
+    /// <c>[ZabbixCompleter&lt;TEntity&gt;]</c>, or leaves it no <c>[Parameter]</c> when no name identifies the object.
+    /// </summary>
+    public abstract string[]? Name { get; set; }
+
+    /// <summary>
+    /// The objects' ids. Abstract for the reason <see cref="Name"/> is: the derived class declares it with
+    /// <c>[Parameter(Mandatory = true, ParameterSetName = ById)]</c>, at position 0 when the object has no <c>-Name</c>.
+    /// </summary>
+    public abstract ulong[]? Id { get; set; }
+
+    /// <summary>
+    /// The objects to act on, from the pipeline: an object a <c>Get-</c> command wrote, an id (a decimal text or an
+    /// integer), or, where a name identifies the object, any other text as its name; a record without the object's id
+    /// names it by its <c>Name</c>, so an <c>Import-Csv</c> row with an id or a <c>Name</c> column works.
+    /// </summary>
+    /// <remarks>
+    /// Hidden, as <c>Get-</c>'s <c>InputObject</c> is: <c>-Name</c> and <c>-Id</c> are what a user writes, and a piped object
+    /// is routed here (<see cref="Route"/>), the object of <typeparamref name="TEntity"/>, an id or a name as
+    /// <see cref="ZabbixReference{TEntity}.TryFrom"/> reads it.
+    /// The only parameter that takes a piped object by value, in every set (Learn, "Strongly Encouraged Development
+    /// Guidelines", "Support Parameter Sets"): typed as the object itself, PowerShell would make a read record of any
+    /// row it is given (a row's columns are changes, a record's fields are not), and two by-value parameters leave a
+    /// piped id no set to choose. It also keeps the piped object for <see cref="ZabbixPipedRecord.DropForeign"/>.
+    /// </remarks>
+    [Parameter(ValueFromPipeline = true, DontShow = true)]
+    public PSObject[]? InputObject { get; set; }
+
+    /// <summary>What the command does to the objects, as its messages say it: <c>change</c>, <c>remove</c>.</summary>
+    private protected abstract string Doing { get; }
+
+    /// <summary>The parameters written on the command line: what the pipeline binds is what a record adds to them.</summary>
+    private protected IReadOnlySet<string> Written { get; private set; } = new HashSet<string>();
+
+    // Whether the command takes -Name: an object no name identifies (a host interface, a frontend module) has only -Id.
+    private bool _named;
+
+    /// <inheritdoc/>
+    /// <remarks>
+    /// Says which objects first, as a binding error would, before the connection is required: a pipeline beside
+    /// <c>-Name</c> or <c>-Id</c> (<c>… | Set-ZbxHostGroup -Name new</c>, the rename a script wrote before <c>-NewName</c>)
+    /// and a command given no objects at all are one terminating error each.
+    /// </remarks>
+    protected override void BeginProcessing()
+    {
+        Written = new HashSet<string>(MyInvocation.BoundParameters.Keys);
+        _named = MyInvocation.MyCommand.Parameters.ContainsKey(nameof(Name));
+        RefuseUnlessOneSource();
+        base.BeginProcessing();
+    }
+
+    private void RefuseUnlessOneSource()
+    {
+        string noun = ZabbixEntities.Of<TEntity>().Noun;
+        bool piped = MyInvocation.ExpectingInput;
+        bool written = Written.Contains(nameof(InputObject));
+        string? selector = ParameterSetName switch
+        {
+            ZabbixParameterSets.ByName => nameof(Name),
+            ZabbixParameterSets.ById => nameof(Id),
+            _ => null,
+        };
+        string? other = selector is null ? null : piped ? "the pipeline" : written ? "-" + nameof(InputObject) : null;
+        if (selector is null && piped && written) (selector, other) = (nameof(InputObject), "the pipeline");
+        if (selector is not null && other is not null)
+        {
+            string rename = selector == nameof(Name) && MyInvocation.MyCommand.Parameters.ContainsKey("NewName") ? $" To rename {Article(noun)}, give its new name to -NewName." : string.Empty;
+            ThrowTerminatingError(ZabbixErrors.From(new ZabbixParameterException("ZabbixTargetConflict", selector,
+                $"-{selector} and {other} both say which {noun} to {Doing}: give one of them.{rename}"), MyInvocation.BoundParameters.GetValueOrDefault(selector)));
+        }
+        if (selector is null && !piped && InputObject is not { Length: > 0 })
+        {
+            string ways = _named ? "its name to -Name, its id to -Id," : "its id to -Id";
+            ThrowTerminatingError(ZabbixErrors.From(new ZabbixParameterException("ZabbixTargetMissing", _named ? nameof(Name) : nameof(Id),
+                $"Say which {noun} to {Doing}: give {ways} or pipe it in.")));
+        }
+    }
+
+    /// <summary>
+    /// The objects this record names, as references, routed by the parameter set: <c>-Name</c>'s names, <c>-Id</c>'s ids,
+    /// or the piped objects. A piped Zabbix record keeps only what is its own of what it bound by property name
+    /// (<see cref="ZabbixPipedRecord"/>), so a host's own fields are never sent back as changes. A piped object that names
+    /// no <typeparamref name="TEntity"/> is refused as the binder refuses one (<c>InputObjectNotBound</c>), one error
+    /// for each.
+    /// </summary>
+    /// <param name="references">The references the record names.</param>
+    /// <returns>Whether the record names any object: <see langword="false"/> when every object it brought was refused.</returns>
+    private protected bool TryTargets(out List<ZabbixReference<TEntity>> references)
+    {
+        references = [];
+        switch (ParameterSetName)
+        {
+            case ZabbixParameterSets.ByName:
+                references.AddRange((Name ?? []).Select(ZabbixReference<TEntity>.ByName));
+                return references.Count > 0;
+            case ZabbixParameterSets.ById:
+                references.AddRange((Id ?? []).Select(ZabbixReference<TEntity>.ById));
+                return references.Count > 0;
+        }
+        // A piped $null binds the list as nothing at all, and is refused as one object.
+        PSObject?[] given = InputObject is { } list ? list : new PSObject?[1];
+        foreach (PSObject? item in given)
+        {
+            if (item?.BaseObject is { } piped && ZabbixPipedRecord.IsZabbixRecord(piped))
+                ZabbixPipedRecord.DropForeign(this, piped.GetType(), Written, nameof(InputObject));
+            if (Route(item, out string why) is { } reference)
+            {
+                references.Add(reference);
+                continue;
+            }
+            WriteError(new ErrorRecord(new ParameterBindingException("The input object cannot be bound to any parameter of the command: " + why + "."),
+                ZabbixPipedRecord.EngineInputNotBound, ErrorCategory.InvalidArgument, item));
+        }
+        return references.Count > 0;
+    }
+
+    // ZabbixReference.TryFrom's spellings (the object, an id, a name, a row carrying the id), then a row's Name; null and
+    // why when the object names none. Id 0 is Zabbix's "none", never an object to act on.
+    private ZabbixReference<TEntity>? Route(PSObject? item, out string why)
+    {
+        ZabbixEntityShape<TEntity> shape = ZabbixEntities.Of<TEntity>();
+        why = string.Empty;
+        object? value = item?.BaseObject;
+        if (value is null)
+        {
+            why = $"it is $null, which names no {shape.Noun}";
+            return null;
+        }
+        if (ZabbixReference<TEntity>.TryFrom(item, out ZabbixReference<TEntity>? reference))
+        {
+            if (reference.Id is not 0) return reference;
+            why = $"0 is Zabbix's id for no {shape.Noun}";
+            return null;
+        }
+        if (value is PSCustomObject && _named && item!.Properties[nameof(Name)]?.Value is { } column
+            && (column is PSObject wrapped ? wrapped.BaseObject : column) is string text && !string.IsNullOrWhiteSpace(text))
+        {
+            return ZabbixReference<TEntity>.ByName(text);
+        }
+        why = value switch
+        {
+            string => $"an empty text names no {shape.Noun}",
+            TEntity => $"the {shape.Noun} carries no {shape.IdField}: read it with an output that includes the id",
+            System.Collections.IDictionary => ZabbixPipedRecord.WhyUnbound(value),
+            PSCustomObject => $"it carries no {shape.IdField}{(_named ? " or Name" : string.Empty)}",
+            _ => $"{Article(value.GetType().Name)} is not {Article(shape.Noun)}, its id{(_named ? " or its name" : string.Empty)}",
+        };
+        return null;
+    }
+
+    // The word with "a" or "an" by the sound it starts with, as the generated help writes it (ServiceHelp.Article): a vowel
+    // letter but not the "you" of "user", or an acronym whose first letter's name starts with a vowel (an API token).
+    private static string Article(string word)
+    {
+        string first = word.Split(' ')[0];
+        bool an = first.Length > 1 && first.All(char.IsUpper)
+            ? "AEFHILMNORSX".Contains(first[0], StringComparison.Ordinal)
+            : char.ToLowerInvariant(word[0]) == 'u' ? word.StartsWith("un", StringComparison.OrdinalIgnoreCase) : "aeio".Contains(char.ToLowerInvariant(word[0]), StringComparison.Ordinal);
+        return (an ? "an " : "a ") + word;
+    }
+}

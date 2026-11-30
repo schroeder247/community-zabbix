@@ -7,20 +7,34 @@ Changes an API token.
 
 ## SYNTAX
 
+### Pipeline (Default)
+
 ```
-Set-ZbxToken [-InputObject] <ZabbixReference<ZabbixToken>[]> [[-Name] <string>] [-Description <string>] [-Status <ZabbixAuthenticationToken>] [-ExpiresAt <DateTimeOffset>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxToken [-NewName <string>] [-Description <string>] [-Status <ZabbixAuthenticationToken>] [-ExpiresAt <DateTimeOffset>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ByName
+
+```
+Set-ZbxToken [-Name] <string[]> [-NewName <string>] [-Description <string>] [-Status <ZabbixAuthenticationToken>] [-ExpiresAt <DateTimeOffset>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ById
+
+```
+Set-ZbxToken -Id <ulong[]> [-NewName <string>] [-Description <string>] [-Status <ZabbixAuthenticationToken>] [-ExpiresAt <DateTimeOffset>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-An API token logs a user in to the API without a password; it is created without its secret, which the server generates once (token.generate). The Set-ZbxToken cmdlet changes the API tokens given to -InputObject (names, ids or piped objects) with token.update; a field whose parameter is not given keeps its value. Every API token the pipeline brings is changed in one call when the pipeline ends, and -AdditionalProperty sets any other field by its API name. The command writes nothing unless -PassThru is given, which reads the changed API tokens back and writes them; -WhatIf shows what would change.
+An API token logs a user in to the API without a password; it is created without its secret, which the server generates once (token.generate). The Set-ZbxToken cmdlet changes the API tokens given to -Name, -Id or the pipeline with token.update; a field whose parameter is not given keeps its value, and -NewName gives an API token a new name. Every API token the pipeline brings is changed in one call when the pipeline ends, and -AdditionalProperty sets any other field by its API name. The command writes nothing unless -PassThru is given, which reads the changed API tokens back and writes them; -WhatIf shows what would change.
 
 ## EXAMPLES
 
 ### Example 1: Change an API token
 
 ```powershell
-Set-ZbxToken -InputObject 'Inventory script' -Status Disabled
+Set-ZbxToken -Name 'Inventory script' -Status Disabled
 ```
 
 Disables the API token Inventory script, so the API refuses it.
@@ -28,31 +42,46 @@ Disables the API token Inventory script, so the API refuses it.
 ### Example 2: Change an API token and write the result
 
 ```powershell
-Set-ZbxToken -InputObject 'Inventory script' -Status Disabled -PassThru
+Set-ZbxToken -Name 'Inventory script' -Status Disabled -PassThru
 ```
 
 The same change with -PassThru, which reads the API token Inventory script back from the server and writes it; without it the command writes nothing.
 
 ## PARAMETERS
 
-### -InputObject
+### -Name
 
-The token(s) to change or delete: ids, names or objects, from the pipeline or by position. -Id is an alias.
+The API tokens to change, by name: case-insensitive and exact, with no wildcards; a name two API tokens share is an error, and neither is changed. A piped name selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ZabbixReference<ZabbixToken>[]` |
-| Parameter sets | (All) |
-| Aliases | Id |
+| Type | `string[]` |
+| Parameter sets | ByName |
+| Aliases | none |
 | Required | True |
 | Position | 0 |
 | Default value | None |
-| Pipeline input | True (ByValue) |
+| Pipeline input | False |
 | Wildcards | False |
 
-### -Name
+### -Id
 
-The name of the token, unique among the tokens of the same user.
+The API tokens to change, by id. A piped id selects the same way.
+
+| | |
+| --- | --- |
+| Type | `ulong[]` |
+| Parameter sets | ById |
+| Aliases | none |
+| Required | True |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -NewName
+
+Renames the API token to this name. The name of the token, unique among the tokens of the same user.
 
 | | |
 | --- | --- |
@@ -60,7 +89,7 @@ The name of the token, unique among the tokens of the same user.
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
-| Position | 1 |
+| Position | Named |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
@@ -184,8 +213,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ZabbixReference<ZabbixToken>[]`: Bound to -InputObject (ByValue). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
-- `string`: Bound to -Name (ByPropertyName), -Description (ByPropertyName). Text.
+- `string`: Bound to -NewName (ByPropertyName), -Description (ByPropertyName). Text.
 - `ZabbixAuthenticationToken`: Bound to -Status (ByPropertyName). The authentication token values: ZBX_AUTH_TOKEN_* in defines.inc.php.
 - `DateTimeOffset`: Bound to -ExpiresAt (ByPropertyName).
 

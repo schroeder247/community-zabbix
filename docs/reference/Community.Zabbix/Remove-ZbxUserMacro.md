@@ -7,13 +7,27 @@ Removes user macros.
 
 ## SYNTAX
 
+### Pipeline (Default)
+
 ```
-Remove-ZbxUserMacro [-InputObject] <ZabbixReference<ZabbixUserMacro>[]> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Remove-ZbxUserMacro [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ByName
+
+```
+Remove-ZbxUserMacro [-Name] <string[]> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ById
+
+```
+Remove-ZbxUserMacro -Id <ulong[]> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-A user macro is a named value, such as {$APP.PORT}, that items, triggers and other fields refer to; a host or template macro overrides a global one. The Remove-ZbxUserMacro cmdlet deletes the user macros given to -InputObject (names, ids or piped objects) with usermacro.delete, all in one call when the pipeline ends. It asks for confirmation first unless -Confirm:$false or -Force is given, and -WhatIf lists what would be deleted. It writes nothing, and needs a connection made with Connect-ZbxServer.
+A user macro is a named value, such as {$APP.PORT}, that items, triggers and other fields refer to; a host or template macro overrides a global one. The Remove-ZbxUserMacro cmdlet deletes the user macros given to -Name, -Id or the pipeline with usermacro.delete, all in one call when the pipeline ends. It asks for confirmation first unless -Confirm:$false or -Force is given, and -WhatIf lists what would be deleted. It writes nothing, and needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -30,10 +44,10 @@ Read the macro first and pipe it in: Get-ZbxUserMacro writes macro objects that 
 
 ```powershell
 $macro = Get-ZbxUserMacro -Host 'db-01' | Where-Object Macro -EQ '{$APP.TIMEOUT}'
-Remove-ZbxUserMacro -InputObject $macro.HostMacroId -Confirm:$false
+Remove-ZbxUserMacro -Id $macro.HostMacroId -Confirm:$false
 ```
 
--InputObject takes the macro's id (HostMacroId) as well as the object.
+-Id takes the macro's id (HostMacroId); the pipeline takes the object.
 
 ### Example 3: Delete a macro from every host of a group
 
@@ -46,19 +60,34 @@ Get-ZbxHost -Group 'Linux servers' | Get-ZbxUserMacro | Where-Object Macro -EQ '
 
 ## PARAMETERS
 
-### -InputObject
+### -Name
 
-The user macro(s) to change or delete: ids, names or objects, from the pipeline or by position. -Id is an alias.
+The user macros to delete, by name: case-insensitive and exact, with no wildcards; a name two user macros share is an error, and neither is deleted. A piped name selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ZabbixReference<ZabbixUserMacro>[]` |
-| Parameter sets | (All) |
-| Aliases | Id |
+| Type | `string[]` |
+| Parameter sets | ByName |
+| Aliases | none |
 | Required | True |
 | Position | 0 |
 | Default value | None |
-| Pipeline input | True (ByValue) |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -Id
+
+The user macros to delete, by id. A piped id selects the same way.
+
+| | |
+| --- | --- |
+| Type | `ulong[]` |
+| Parameter sets | ById |
+| Aliases | none |
+| Required | True |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
 | Wildcards | False |
 
 ### -Force
@@ -105,7 +134,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ZabbixReference<ZabbixUserMacro>[]`: Bound to -InputObject (ByValue). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
+- `PSObject[]`: The objects to act on, from the pipeline: an object a Get- command wrote, an id (a decimal text or an integer), or, where a name identifies the object, any other text as its name; a record without the object's id names it by its Name, so an Import-Csv row with an id or a Name column works.
 
 ## OUTPUTS
 

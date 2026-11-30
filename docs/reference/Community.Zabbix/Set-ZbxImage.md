@@ -7,20 +7,34 @@ Changes an image.
 
 ## SYNTAX
 
+### Pipeline (Default)
+
 ```
-Set-ZbxImage [-InputObject] <ZabbixReference<ZabbixImage>[]> [[-Name] <string>] [-ImageData <string>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxImage [-NewName <string>] [-ImageData <string>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ByName
+
+```
+Set-ZbxImage [-Name] <string[]> [-NewName <string>] [-ImageData <string>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ById
+
+```
+Set-ZbxImage -Id <ulong[]> [-NewName <string>] [-ImageData <string>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-An image is an icon or a background picture that maps and map elements show, stored on the server as PNG data. The Set-ZbxImage cmdlet changes the images given to -InputObject (names, ids or piped objects) with image.update; a field whose parameter is not given keeps its value. Every image the pipeline brings is changed in one call when the pipeline ends, and -AdditionalProperty sets any other field by its API name. The command writes nothing unless -PassThru is given, which reads the changed images back and writes them; -WhatIf shows what would change.
+An image is an icon or a background picture that maps and map elements show, stored on the server as PNG data. The Set-ZbxImage cmdlet changes the images given to -Name, -Id or the pipeline with image.update; a field whose parameter is not given keeps its value, and -NewName gives an image a new name. Every image the pipeline brings is changed in one call when the pipeline ends, and -AdditionalProperty sets any other field by its API name. The command writes nothing unless -PassThru is given, which reads the changed images back and writes them; -WhatIf shows what would change.
 
 ## EXAMPLES
 
 ### Example 1: Change an image
 
 ```powershell
-Set-ZbxImage -InputObject 'Rack' -Name 'Server rack'
+Set-ZbxImage -Name 'Rack' -NewName 'Server rack'
 ```
 
 Renames the image Rack to Server rack.
@@ -28,31 +42,46 @@ Renames the image Rack to Server rack.
 ### Example 2: Change an image and write the result
 
 ```powershell
-Set-ZbxImage -InputObject 'Rack' -Name 'Server rack' -PassThru
+Set-ZbxImage -Name 'Rack' -NewName 'Server rack' -PassThru
 ```
 
 The same change with -PassThru, which reads the image Rack back from the server and writes it; without it the command writes nothing.
 
 ## PARAMETERS
 
-### -InputObject
+### -Name
 
-The image(s) to change or delete: ids, names or objects, from the pipeline or by position. -Id is an alias.
+The images to change, by name: case-insensitive and exact, with no wildcards; a name two images share is an error, and neither is changed. A piped name selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ZabbixReference<ZabbixImage>[]` |
-| Parameter sets | (All) |
-| Aliases | Id |
+| Type | `string[]` |
+| Parameter sets | ByName |
+| Aliases | none |
 | Required | True |
 | Position | 0 |
 | Default value | None |
-| Pipeline input | True (ByValue) |
+| Pipeline input | False |
 | Wildcards | False |
 
-### -Name
+### -Id
 
-The unique name of the image.
+The images to change, by id. A piped id selects the same way.
+
+| | |
+| --- | --- |
+| Type | `ulong[]` |
+| Parameter sets | ById |
+| Aliases | none |
+| Required | True |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -NewName
+
+Renames the image to this name. The unique name of the image.
 
 | | |
 | --- | --- |
@@ -60,7 +89,7 @@ The unique name of the image.
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
-| Position | 1 |
+| Position | Named |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
@@ -154,8 +183,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ZabbixReference<ZabbixImage>[]`: Bound to -InputObject (ByValue). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
-- `string`: Bound to -Name (ByPropertyName), -ImageData (ByPropertyName). Text.
+- `string`: Bound to -NewName (ByPropertyName), -ImageData (ByPropertyName). Text.
 
 ## OUTPUTS
 

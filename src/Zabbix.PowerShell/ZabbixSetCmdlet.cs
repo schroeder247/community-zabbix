@@ -6,19 +6,20 @@ using System.Management.Automation;
 namespace Community.Zabbix.PowerShell;
 
 /// <summary>
-/// Provides the base of every <c>Set-Zbx&lt;Entity&gt;</c> cmdlet (the generator emits the derived classes): references
-/// gathered from the pipeline, resolved in one <c>.get</c>, confirmed per object with
-/// <see cref="Cmdlet.ShouldProcess(string, string)"/> alone (the generated <c>[Cmdlet]</c> attribute carries
-/// <c>ConfirmImpact.Medium</c>, the same contract <see cref="ZabbixNewCmdlet{TEntity}"/> uses), updated in one batched
-/// call; with <c>-PassThru</c>, read back in one <c>.get</c> for the whole batch of confirmed ids and written as the
-/// entity (the shape <c>Get-Zbx&lt;Entity&gt;</c> returns), otherwise a sink. The derived
-/// class declares <see cref="InputObject"/>, one <c>[Parameter]</c> per <c>*UpdateRequest</c> field (left
+/// Provides the base of every <c>Set-Zbx&lt;Entity&gt;</c> cmdlet (the generator emits the derived classes): the objects
+/// named by <c>-Name</c>, <c>-Id</c> or the pipeline (<see cref="ZabbixTargetCmdlet{TEntity}"/>), resolved in one
+/// <c>.get</c>, confirmed per object with <see cref="Cmdlet.ShouldProcess(string, string)"/> alone (the generated
+/// <c>[Cmdlet]</c> attribute carries <c>ConfirmImpact.Medium</c>, the same contract <see cref="ZabbixNewCmdlet{TEntity}"/>
+/// uses), updated in one batched call; with <c>-PassThru</c>, read back in one <c>.get</c> for the whole batch of
+/// confirmed ids and written as the entity (the shape <c>Get-Zbx&lt;Entity&gt;</c> returns), otherwise a sink. The
+/// derived class declares <c>-Name</c> and <c>-Id</c>, one <c>[Parameter]</c> per <c>*UpdateRequest</c> field (left
 /// <see langword="null"/> when not bound, so the request never sends it — the JSON context ignores
-/// <see langword="null"/> members), and <see cref="BuildRequest"/>.
+/// <see langword="null"/> members; the object's own name field is <c>-NewName</c>, named only), and
+/// <see cref="BuildRequest"/>.
 /// </summary>
 /// <typeparam name="TEntity">The object changed.</typeparam>
 /// <typeparam name="TRequest">The entity's <c>*UpdateRequest</c>.</typeparam>
-public abstract class ZabbixSetCmdlet<TEntity, TRequest> : ZabbixServerCmdlet
+public abstract class ZabbixSetCmdlet<TEntity, TRequest> : ZabbixTargetCmdlet<TEntity>
 {
     // One entry per run of pipeline records whose by-property-name values are the same: those values, and the objects
     // they apply to: a piped template's own Groups bind by property name per record, and a request built once at the
@@ -26,13 +27,6 @@ public abstract class ZabbixSetCmdlet<TEntity, TRequest> : ZabbixServerCmdlet
     // REPLACES.
     private readonly List<(object?[] Values, List<ZabbixReference<TEntity>> References)> _records = [];
     private System.Reflection.PropertyInfo[]? _perRecord;
-
-    /// <summary>
-    /// What to change: ids, names or objects. The derived class declares it with
-    /// <c>[Parameter(Mandatory = true, Position = 0, ValueFromPipeline = true)]</c>, <c>[ZabbixReference&lt;TEntity&gt;]</c>
-    /// and <c>[ZabbixCompleter&lt;TEntity&gt;]</c>.
-    /// </summary>
-    public abstract ZabbixReference<TEntity>[]? InputObject { get; set; }
 
     /// <summary>
     /// Changes without a confirmation prompt even where <c>$ConfirmPreference</c> is at or below
@@ -53,27 +47,8 @@ public abstract class ZabbixSetCmdlet<TEntity, TRequest> : ZabbixServerCmdlet
     [Parameter]
     public SwitchParameter PassThru { get; set; }
 
-    /// <summary>
-    /// The piped object itself, beside <see cref="InputObject"/>'s reference to it: what the base reads to tell a piped
-    /// Zabbix record, whose properties bind only what is its own (<see cref="ZabbixPipedRecord"/>), from an
-    /// <c>Import-Csv</c> row, whose columns all bind.
-    /// </summary>
-    /// <remarks>
-    /// Hidden, as <see cref="ZabbixGetCmdlet{TEntity, TParameters}.InputObject"/> is: the binder binds a piped object by
-    /// value to every parameter that takes it, so this one sees the record <see cref="InputObject"/> was made from.
-    /// </remarks>
-    [Parameter(ValueFromPipeline = true, DontShow = true)]
-    public PSObject? PipedRecord { get; set; }
-
-    // The parameters written on the command line: what the pipeline binds is what a record adds to them.
-    private HashSet<string> _written = [];
-
     /// <inheritdoc/>
-    protected override void BeginProcessing()
-    {
-        _written = [.. MyInvocation.BoundParameters.Keys];
-        base.BeginProcessing();
-    }
+    private protected override string Doing => "change";
 
     /// <inheritdoc/>
     /// <remarks>
@@ -83,26 +58,13 @@ public abstract class ZabbixSetCmdlet<TEntity, TRequest> : ZabbixServerCmdlet
     /// </remarks>
     protected override void ProcessRecord()
     {
-        // A piped $null is no input.
-        if (MyInvocation.ExpectingInput && PipedRecord is null) return;
-        if (PipedRecord?.BaseObject is { } piped)
-        {
-            if (ZabbixPipedRecord.IsZabbixRecord(piped)) ZabbixPipedRecord.DropForeign(this, piped.GetType(), _written, nameof(InputObject));
-            // A piped object that binds nothing (a hashtable, a record without the object's id beside a written
-            // -InputObject) is refused as the binder refuses one, rather than changing the written objects with nothing.
-            if (!ZabbixPipedRecord.BoundAny(this, _written, nameof(PipedRecord)))
-            {
-                WriteError(new ErrorRecord(new ParameterBindingException("The input object cannot be bound to any parameter of the command: " + ZabbixPipedRecord.WhyUnbound(piped) + "."),
-                    ZabbixPipedRecord.EngineInputNotBound, ErrorCategory.InvalidArgument, PipedRecord));
-                return;
-            }
-        }
-        // The parameters PowerShell rebinds per record: every one that takes a value by property name, InputObject aside.
-        _perRecord ??= [.. GetType().GetProperties().Where(property => property.Name != nameof(InputObject) && property.Name != nameof(PipedRecord)
+        if (!TryTargets(out List<ZabbixReference<TEntity>> references)) return;
+        // The parameters PowerShell rebinds per record: every one that takes a value by property name.
+        _perRecord ??= [.. GetType().GetProperties().Where(property => property.Name != nameof(InputObject)
             && property.GetCustomAttributes(typeof(ParameterAttribute), inherit: true).OfType<ParameterAttribute>().Any(use => use.ValueFromPipelineByPropertyName))];
         object?[] values = [.. _perRecord.Select(property => property.GetValue(this))];
-        if (_records.Count > 0 && Same(_records[^1].Values, values)) _records[^1].References.AddRange(InputObject ?? []);
-        else _records.Add((values, [.. InputObject ?? []]));
+        if (_records.Count > 0 && Same(_records[^1].Values, values)) _records[^1].References.AddRange(references);
+        else _records.Add((values, references));
     }
 
     private static bool Same(object?[] left, object?[] right)

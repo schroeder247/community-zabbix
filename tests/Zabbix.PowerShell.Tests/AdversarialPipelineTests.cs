@@ -285,7 +285,7 @@ public sealed class AdversarialPipelineStressTests
         long started = TimeProvider.System.GetTimestamp();
 
         // Set- is a sink; -PassThru is what reads the changed objects back.
-        Run run = shell.Invoke("1..100000 | Set-ZbxHostGroup -Name same -PassThru -Confirm:$false");
+        Run run = shell.Invoke("1..100000 | Set-ZbxHostGroup -NewName same -PassThru -Confirm:$false");
 
         TimeSpan elapsed = TimeProvider.System.GetElapsedTime(started);
         Assert.Empty(run.Errors);

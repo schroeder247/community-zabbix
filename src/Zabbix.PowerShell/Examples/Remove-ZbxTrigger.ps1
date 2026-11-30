@@ -4,7 +4,7 @@ $null = New-ZbxTrigger -Name 'Request backlog on web-01' -Expression 'last(/web-
 
 #region Delete a trigger by name
 # ConfirmImpact is High, so PowerShell asks first; -Confirm:$false answers for a script that has already decided.
-Remove-ZbxTrigger -InputObject 'Request backlog on web-01' -Confirm:$false
+Remove-ZbxTrigger -Name 'Request backlog on web-01' -Confirm:$false
 #endregion
 
 #region Preview deleting the triggers of a host

@@ -7,20 +7,34 @@ Changes a graph.
 
 ## SYNTAX
 
+### Pipeline (Default)
+
 ```
-Set-ZbxGraph [-InputObject] <ZabbixReference<ZabbixGraph>[]> [[-Name] <string>] [-Uuid <string>] [-YMinItemId <ulong>] [-YMaxItemId <ulong>] [-Width <int>] [-Height <int>] [-YAxisMin <double>] [-YAxisMax <double>] [-ShowWorkPeriod <bool>] [-ShowTriggers <bool>] [-GraphType <ZabbixGraphType>] [-ShowLegend <bool>] [-Show3d <bool>] [-PercentLeft <double>] [-PercentRight <double>] [-YMinType <ZabbixGraphYAxisType>] [-YMaxType <ZabbixGraphYAxisType>] [-GraphItem <ZabbixGraphUpdateGraphItemRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxGraph [-Uuid <string>] [-NewName <string>] [-YMinItemId <ulong>] [-YMaxItemId <ulong>] [-Width <int>] [-Height <int>] [-YAxisMin <double>] [-YAxisMax <double>] [-ShowWorkPeriod <bool>] [-ShowTriggers <bool>] [-GraphType <ZabbixGraphType>] [-ShowLegend <bool>] [-Show3d <bool>] [-PercentLeft <double>] [-PercentRight <double>] [-YMinType <ZabbixGraphYAxisType>] [-YMaxType <ZabbixGraphYAxisType>] [-GraphItem <ZabbixGraphUpdateGraphItemRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ByName
+
+```
+Set-ZbxGraph [-Name] <string[]> [-Uuid <string>] [-NewName <string>] [-YMinItemId <ulong>] [-YMaxItemId <ulong>] [-Width <int>] [-Height <int>] [-YAxisMin <double>] [-YAxisMax <double>] [-ShowWorkPeriod <bool>] [-ShowTriggers <bool>] [-GraphType <ZabbixGraphType>] [-ShowLegend <bool>] [-Show3d <bool>] [-PercentLeft <double>] [-PercentRight <double>] [-YMinType <ZabbixGraphYAxisType>] [-YMaxType <ZabbixGraphYAxisType>] [-GraphItem <ZabbixGraphUpdateGraphItemRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ById
+
+```
+Set-ZbxGraph -Id <ulong[]> [-Uuid <string>] [-NewName <string>] [-YMinItemId <ulong>] [-YMaxItemId <ulong>] [-Width <int>] [-Height <int>] [-YAxisMin <double>] [-YAxisMax <double>] [-ShowWorkPeriod <bool>] [-ShowTriggers <bool>] [-GraphType <ZabbixGraphType>] [-ShowLegend <bool>] [-Show3d <bool>] [-PercentLeft <double>] [-PercentRight <double>] [-YMinType <ZabbixGraphYAxisType>] [-YMaxType <ZabbixGraphYAxisType>] [-GraphItem <ZabbixGraphUpdateGraphItemRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-A graph plots the values of one or more items over time, as lines, stacked areas, a pie or an exploded pie. The Set-ZbxGraph cmdlet changes the graphs given to -InputObject (names, ids or piped objects) with graph.update; a field whose parameter is not given keeps its value. Every graph the pipeline brings is changed in one call when the pipeline ends, and -AdditionalProperty sets any other field by its API name. The command writes nothing unless -PassThru is given, which reads the changed graphs back and writes them; -WhatIf shows what would change.
+A graph plots the values of one or more items over time, as lines, stacked areas, a pie or an exploded pie. The Set-ZbxGraph cmdlet changes the graphs given to -Name, -Id or the pipeline with graph.update; a field whose parameter is not given keeps its value, and -NewName gives a graph a new name. Every graph the pipeline brings is changed in one call when the pipeline ends, and -AdditionalProperty sets any other field by its API name. The command writes nothing unless -PassThru is given, which reads the changed graphs back and writes them; -WhatIf shows what would change.
 
 ## EXAMPLES
 
 ### Example 1: Change a graph
 
 ```powershell
-Set-ZbxGraph -InputObject 'CPU load' -Height 300
+Set-ZbxGraph -Name 'CPU load' -Height 300
 ```
 
 Makes the graph CPU load 300 pixels high.
@@ -28,26 +42,41 @@ Makes the graph CPU load 300 pixels high.
 ### Example 2: Change a graph and write the result
 
 ```powershell
-Set-ZbxGraph -InputObject 'CPU load' -Height 300 -PassThru
+Set-ZbxGraph -Name 'CPU load' -Height 300 -PassThru
 ```
 
 The same change with -PassThru, which reads the graph CPU load back from the server and writes it; without it the command writes nothing.
 
 ## PARAMETERS
 
-### -InputObject
+### -Name
 
-The graph(s) to change or delete: ids, names or objects, from the pipeline or by position. -Id is an alias.
+The graphs to change, by name: case-insensitive and exact, with no wildcards; a name two graphs share is an error, and neither is changed. A piped name selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ZabbixReference<ZabbixGraph>[]` |
-| Parameter sets | (All) |
-| Aliases | Id |
+| Type | `string[]` |
+| Parameter sets | ByName |
+| Aliases | none |
 | Required | True |
 | Position | 0 |
 | Default value | None |
-| Pipeline input | True (ByValue) |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -Id
+
+The graphs to change, by id. A piped id selects the same way.
+
+| | |
+| --- | --- |
+| Type | `ulong[]` |
+| Parameter sets | ById |
+| Aliases | none |
+| Required | True |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
 | Wildcards | False |
 
 ### -Uuid
@@ -65,9 +94,9 @@ Universal unique identifier that links the graph to its template across exports 
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -Name
+### -NewName
 
-Name of the graph.
+Renames the graph to this name. Name of the graph.
 
 | | |
 | --- | --- |
@@ -75,7 +104,7 @@ Name of the graph.
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
-| Position | 1 |
+| Position | Named |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
@@ -394,8 +423,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ZabbixReference<ZabbixGraph>[]`: Bound to -InputObject (ByValue). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
-- `string`: Bound to -Uuid (ByPropertyName), -Name (ByPropertyName). Text.
+- `string`: Bound to -Uuid (ByPropertyName), -NewName (ByPropertyName). Text.
 - `ulong`: Bound to -YMinItemId (ByPropertyName), -YMaxItemId (ByPropertyName).
 - `int`: Bound to -Width (ByPropertyName), -Height (ByPropertyName). A number.
 - `double`: Bound to -YAxisMin (ByPropertyName), -YAxisMax (ByPropertyName), -PercentLeft (ByPropertyName), -PercentRight (ByPropertyName).

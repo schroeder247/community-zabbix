@@ -7,47 +7,76 @@ Changes a host group.
 
 ## SYNTAX
 
+### Pipeline (Default)
+
 ```
-Set-ZbxHostGroup [-InputObject] <ZabbixReference<ZabbixHostGroup>[]> [[-Name] <string>] [-Uuid <string>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxHostGroup [-Uuid <string>] [-NewName <string>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ByName
+
+```
+Set-ZbxHostGroup [-Name] <string[]> [-Uuid <string>] [-NewName <string>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ById
+
+```
+Set-ZbxHostGroup -Id <ulong[]> [-Uuid <string>] [-NewName <string>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-A host group is a named set of hosts; permissions, maintenance periods, actions and frontend views select hosts by their groups. The Set-ZbxHostGroup cmdlet changes the host groups given to -InputObject (names, ids or piped objects) with hostgroup.update; a field whose parameter is not given keeps its value. Every host group the pipeline brings is changed in one call when the pipeline ends, and -AdditionalProperty sets any other field by its API name. The command writes nothing unless -PassThru is given, which reads the changed host groups back and writes them; -WhatIf shows what would change.
+A host group is a named set of hosts; permissions, maintenance periods, actions and frontend views select hosts by their groups. The Set-ZbxHostGroup cmdlet changes the host groups given to -Name, -Id or the pipeline with hostgroup.update; a field whose parameter is not given keeps its value, and -NewName gives a host group a new name. Every host group the pipeline brings is changed in one call when the pipeline ends, and -AdditionalProperty sets any other field by its API name. The command writes nothing unless -PassThru is given, which reads the changed host groups back and writes them; -WhatIf shows what would change.
 
 ## EXAMPLES
 
 ### Example 1: Rename a host group
 
 ```powershell
-Set-ZbxHostGroup 'Web servers' 'Web servers (production)' -PassThru | Select-Object GroupId, Name
+Set-ZbxHostGroup 'Web servers' -NewName 'Web servers (production)' -PassThru | Select-Object GroupId, Name
 ```
 
--InputObject (position 0) is the group and -Name (position 1) its new name; hosts, permissions and actions follow.
+-Name (position 0) is the group and -NewName its new name; hosts, permissions and actions follow.
 
 ### Example 2: Preview renaming a group
 
 ```powershell
-Set-ZbxHostGroup -InputObject 'Linux servers' -Name 'Linux servers (production)' -WhatIf
+Set-ZbxHostGroup -Name 'Linux servers' -NewName 'Linux servers (production)' -WhatIf
 ```
 
 -WhatIf names the group the command would change, and changes nothing.
 
 ## PARAMETERS
 
-### -InputObject
+### -Name
 
-The host group(s) to change or delete: ids, names or objects, from the pipeline or by position. -Id is an alias.
+The host groups to change, by name: case-insensitive and exact, with no wildcards; a name two host groups share is an error, and neither is changed. A piped name selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ZabbixReference<ZabbixHostGroup>[]` |
-| Parameter sets | (All) |
-| Aliases | Id |
+| Type | `string[]` |
+| Parameter sets | ByName |
+| Aliases | none |
 | Required | True |
 | Position | 0 |
 | Default value | None |
-| Pipeline input | True (ByValue) |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -Id
+
+The host groups to change, by id. A piped id selects the same way.
+
+| | |
+| --- | --- |
+| Type | `ulong[]` |
+| Parameter sets | ById |
+| Aliases | none |
+| Required | True |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
 | Wildcards | False |
 
 ### -Uuid
@@ -65,9 +94,9 @@ Universally unique identifier of the host group, which matches it to the same ho
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -Name
+### -NewName
 
-Name of the host group; a slash in the name places the group under the parent group named by the preceding part.
+Renames the host group to this name. Name of the host group; a slash in the name places the group under the parent group named by the preceding part.
 
 | | |
 | --- | --- |
@@ -75,7 +104,7 @@ Name of the host group; a slash in the name places the group under the parent gr
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
-| Position | 1 |
+| Position | Named |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
@@ -154,8 +183,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ZabbixReference<ZabbixHostGroup>[]`: Bound to -InputObject (ByValue). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
-- `string`: Bound to -Uuid (ByPropertyName), -Name (ByPropertyName). Text.
+- `string`: Bound to -Uuid (ByPropertyName), -NewName (ByPropertyName). Text.
 
 ## OUTPUTS
 

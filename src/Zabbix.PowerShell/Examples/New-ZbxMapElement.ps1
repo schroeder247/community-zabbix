@@ -16,6 +16,6 @@ New-ZbxMapElement -MapElementId 1 -ElementType Image -ZIndex 2
 # Set-ZbxMap -Element sends them all. -ZIndex (and -ShowLabel) need Zabbix 7.4 or later.
 $elements = (Get-ZbxMap -Name 'Office map' -SelectElements).Elements |
     ForEach-Object { New-ZbxMapElement -MapElementId $_.MapElementId -ElementType $_.ElementType -ZIndex 10 }
-$null = Set-ZbxMap -InputObject 'Office map' -Element $elements
+$null = Set-ZbxMap -Name 'Office map' -Element $elements
 (Get-ZbxMap -Name 'Office map' -SelectElements).Elements | Format-Table MapElementId, Label, X, Y, ZIndex
 #endregion

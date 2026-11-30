@@ -15,7 +15,7 @@ New-ZbxHost -Host 'web-03' -Group 'Web servers' -InterfaceType Agent -InterfaceD
 Get-ZbxHost -Name 'web-03' -SelectInterfaces | ForEach-Object Interfaces | Select-Object Type, UseIP, Dns, Port
 #endregion
 
-Remove-ZbxHost -InputObject 'web-02', 'web-03' -Confirm:$false
+Remove-ZbxHost -Name 'web-02', 'web-03' -Confirm:$false
 
 #region Create a host with a template, tags and a macro
 # -Template links templates by name; -Tag and -Macro take hashtables (or New-ZbxTag objects) shaped like the
@@ -30,7 +30,7 @@ Get-ZbxHost -Name 'web-02' -SelectParentTemplates -SelectTags -SelectMacros |
         @{ n = 'Macros'; e = { ($_.Macros | ForEach-Object { '{0}={1}' -f $_.Macro, $_.Value }) -join ', ' } }
 #endregion
 
-Remove-ZbxHost -InputObject 'web-02' -Confirm:$false
+Remove-ZbxHost -Name 'web-02' -Confirm:$false
 
 #region Create several hosts from a list
 # A realistic script: one New-ZbxHost per record. -WhatIf would list the hosts without creating them.

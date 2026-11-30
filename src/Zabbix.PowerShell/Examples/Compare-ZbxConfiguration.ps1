@@ -9,7 +9,7 @@ writes the differences an import with the same rules would make, object by objec
 before Import-ZbxConfiguration to review an import. The before side of an updated object carries the server's current
 values, including plaintext secrets, so a difference with secrets is redacted unless -Unredacted is given.
 #>
-$null = Set-ZbxTemplate -InputObject 'Web App' -Description 'Shop front end'
+$null = Set-ZbxTemplate -Name 'Web App' -Description 'Shop front end'
 
 #region Preview what an edited template document would change
 # configuration.importcompare: the result lists, per object family, what would be added, updated (before/after)
@@ -27,7 +27,7 @@ $diff.templates.updated | ForEach-Object { '{0}: {1} -> {2}' -f $_.after.templat
 $path = Join-Path ([IO.Path]::GetTempPath()) 'web-app.json'
 Export-ZbxConfiguration -Template 'Web App' -Path $path
 if (-not (Compare-ZbxConfiguration -Path $path -Rules @{ Templates = @{ UpdateExisting = $true } })) { 'in sync' }
-Set-ZbxTemplate -InputObject 'Web App' -Description 'changed by hand' | Out-Null
+Set-ZbxTemplate -Name 'Web App' -Description 'changed by hand' | Out-Null
 $drift = Compare-ZbxConfiguration -Path $path -Rules @{ Templates = @{ UpdateExisting = $true } }
 $drift.templates.updated | ForEach-Object { 'drifted: {0} is now "{1}", the file says "{2}"' -f $_.before.template, $_.before.description, $_.after.description }
 Remove-Item $path

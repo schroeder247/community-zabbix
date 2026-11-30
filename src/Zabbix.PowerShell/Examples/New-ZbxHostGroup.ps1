@@ -11,7 +11,7 @@ New-ZbxHostGroup -Name 'Databases'
 New-ZbxHostGroup -Name 'Databases/PostgreSQL' | Select-Object GroupId, Name
 #endregion
 
-Remove-ZbxHostGroup -InputObject 'Databases/PostgreSQL', 'Databases' -Confirm:$false
+Remove-ZbxHostGroup -Name 'Databases/PostgreSQL', 'Databases' -Confirm:$false
 
 #region Create a group and move a host into it
 # The written group object can be passed on directly: -Group takes names, ids or objects. Set-ZbxHost -Group

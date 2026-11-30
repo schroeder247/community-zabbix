@@ -18,4 +18,4 @@ Get-ZbxScript -Host 'db-01' | Select-Object Name, MenuPath, Scope
 Get-ZbxScript | Where-Object Confirmation | Select-Object Name, Confirmation
 #endregion
 
-$null = Remove-ZbxScript -InputObject 'Reboot host' -Confirm:$false
+$null = Remove-ZbxScript -Name 'Reboot host' -Confirm:$false

@@ -7,13 +7,27 @@ Changes a host.
 
 ## SYNTAX
 
+### Pipeline (Default)
+
 ```
-Set-ZbxHost [-InputObject] <ZabbixReference<ZabbixHost>[]> [[-Name] <string>] [-Template <ZabbixReference<ZabbixTemplate>[]>] [-TemplatesClear <ZabbixReference<ZabbixTemplate>[]>] [-Tag <ZabbixTagRequest[]>] [-Macro <ZabbixHostUpdateMacroRequest[]>] [-MonitoredBy <ZabbixMonitoredBy>] [-ProxyId <ulong>] [-ProxyGroupId <ulong>] [-TlsConnect <ZabbixTlsConnectMode>] [-TlsAccept <ZabbixTlsAcceptModes>] [-TlsPskIdentity <string>] [-TlsPsk <SecureString>] [-TlsIssuer <string>] [-TlsSubject <string>] [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-Status <ZabbixHostStatus>] [-InventoryMode <ZabbixHostInventoryMode>] [-IpmiAuthenticationType <ZabbixIpmiAuthenticationType>] [-IpmiPrivilege <ZabbixIpmiPrivilege>] [-IpmiUserName <string>] [-IpmiPassword <SecureString>] [-DisplayName <string>] [-Description <string>] [-Interface <ZabbixHostInterfaceRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxHost [-Template <ZabbixReference<ZabbixTemplate>[]>] [-TemplatesClear <ZabbixReference<ZabbixTemplate>[]>] [-Tag <ZabbixTagRequest[]>] [-Macro <ZabbixHostUpdateMacroRequest[]>] [-MonitoredBy <ZabbixMonitoredBy>] [-ProxyId <ulong>] [-ProxyGroupId <ulong>] [-TlsConnect <ZabbixTlsConnectMode>] [-TlsAccept <ZabbixTlsAcceptModes>] [-TlsPskIdentity <string>] [-TlsPsk <SecureString>] [-TlsIssuer <string>] [-TlsSubject <string>] [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-Status <ZabbixHostStatus>] [-InventoryMode <ZabbixHostInventoryMode>] [-NewName <string>] [-IpmiAuthenticationType <ZabbixIpmiAuthenticationType>] [-IpmiPrivilege <ZabbixIpmiPrivilege>] [-IpmiUserName <string>] [-IpmiPassword <SecureString>] [-DisplayName <string>] [-Description <string>] [-Interface <ZabbixHostInterfaceRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ByName
+
+```
+Set-ZbxHost [-Name] <string[]> [-Template <ZabbixReference<ZabbixTemplate>[]>] [-TemplatesClear <ZabbixReference<ZabbixTemplate>[]>] [-Tag <ZabbixTagRequest[]>] [-Macro <ZabbixHostUpdateMacroRequest[]>] [-MonitoredBy <ZabbixMonitoredBy>] [-ProxyId <ulong>] [-ProxyGroupId <ulong>] [-TlsConnect <ZabbixTlsConnectMode>] [-TlsAccept <ZabbixTlsAcceptModes>] [-TlsPskIdentity <string>] [-TlsPsk <SecureString>] [-TlsIssuer <string>] [-TlsSubject <string>] [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-Status <ZabbixHostStatus>] [-InventoryMode <ZabbixHostInventoryMode>] [-NewName <string>] [-IpmiAuthenticationType <ZabbixIpmiAuthenticationType>] [-IpmiPrivilege <ZabbixIpmiPrivilege>] [-IpmiUserName <string>] [-IpmiPassword <SecureString>] [-DisplayName <string>] [-Description <string>] [-Interface <ZabbixHostInterfaceRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ById
+
+```
+Set-ZbxHost -Id <ulong[]> [-Template <ZabbixReference<ZabbixTemplate>[]>] [-TemplatesClear <ZabbixReference<ZabbixTemplate>[]>] [-Tag <ZabbixTagRequest[]>] [-Macro <ZabbixHostUpdateMacroRequest[]>] [-MonitoredBy <ZabbixMonitoredBy>] [-ProxyId <ulong>] [-ProxyGroupId <ulong>] [-TlsConnect <ZabbixTlsConnectMode>] [-TlsAccept <ZabbixTlsAcceptModes>] [-TlsPskIdentity <string>] [-TlsPsk <SecureString>] [-TlsIssuer <string>] [-TlsSubject <string>] [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-Status <ZabbixHostStatus>] [-InventoryMode <ZabbixHostInventoryMode>] [-NewName <string>] [-IpmiAuthenticationType <ZabbixIpmiAuthenticationType>] [-IpmiPrivilege <ZabbixIpmiPrivilege>] [-IpmiUserName <string>] [-IpmiPassword <SecureString>] [-DisplayName <string>] [-Description <string>] [-Interface <ZabbixHostInterfaceRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-A host is a monitored device, server or application: a name, the groups it is in, the interfaces it is polled on, and the items, triggers and templates that monitor it. The Set-ZbxHost cmdlet changes the hosts given to -InputObject (names, ids or piped objects) with host.update; a field whose parameter is not given keeps its value. Every host the pipeline brings is changed in one call when the pipeline ends, and -AdditionalProperty sets any other field by its API name. The command writes nothing unless -PassThru is given, which reads the changed hosts back and writes them; -WhatIf shows what would change.
+A host is a monitored device, server or application: a name, the groups it is in, the interfaces it is polled on, and the items, triggers and templates that monitor it. The Set-ZbxHost cmdlet changes the hosts given to -Name, -Id or the pipeline with host.update; a field whose parameter is not given keeps its value, and -NewName gives a host a new name. Every host the pipeline brings is changed in one call when the pipeline ends, and -AdditionalProperty sets any other field by its API name. The command writes nothing unless -PassThru is given, which reads the changed hosts back and writes them; -WhatIf shows what would change.
 
 ## EXAMPLES
 
@@ -23,7 +37,7 @@ A host is a monitored device, server or application: a name, the groups it is in
 Set-ZbxHost 'web-02' -Status Disabled -PassThru | Select-Object HostName, Status
 ```
 
--InputObject (position 0) takes a host name, id or object. Set-ZbxHost writes nothing by itself; -PassThru reads the changed host back and writes it.
+-Name (position 0) takes a host name, -Id an id, the pipeline a host object. Set-ZbxHost writes nothing by itself; -PassThru reads the changed host back and writes it.
 
 ### Example 2: Change the hosts a search finds, through the pipeline
 
@@ -56,19 +70,34 @@ Set-ZbxHost 'web-02' -Tag @{ tag = 'env'; value = 'staging' }, @{ tag = 'team'; 
 
 ## PARAMETERS
 
-### -InputObject
+### -Name
 
-The host(s) to change or delete: ids, names or objects, from the pipeline or by position. -Id is an alias.
+The hosts to change, by name: case-insensitive and exact, with no wildcards; a name two hosts share is an error, and neither is changed. A piped name selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ZabbixReference<ZabbixHost>[]` |
-| Parameter sets | (All) |
-| Aliases | Id |
+| Type | `string[]` |
+| Parameter sets | ByName |
+| Aliases | none |
 | Required | True |
 | Position | 0 |
 | Default value | None |
-| Pipeline input | True (ByValue) |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -Id
+
+The hosts to change, by id. A piped id selects the same way.
+
+| | |
+| --- | --- |
+| Type | `ulong[]` |
+| Parameter sets | ById |
+| Aliases | none |
+| Required | True |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
 | Wildcards | False |
 
 ### -Template
@@ -311,17 +340,17 @@ How the host inventory is populated: disabled, filled in manually, or filled aut
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -Name
+### -NewName
 
-Technical name of the host, unique among hosts and templates; an active agent's Hostname must match it.
+Renames the host to this name. Technical name of the host, unique among hosts and templates; an active agent's Hostname must match it.
 
 | | |
 | --- | --- |
 | Type | `string` |
 | Parameter sets | (All) |
-| Aliases | Host |
+| Aliases | none |
 | Required | False |
-| Position | 1 |
+| Position | Named |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
@@ -505,7 +534,6 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ZabbixReference<ZabbixHost>[]`: Bound to -InputObject (ByValue). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixReference<ZabbixTemplate>[]`: Bound to -Template (ByPropertyName), -TemplatesClear (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixTagRequest[]`: Bound to -Tag (ByPropertyName). A tag to set on an object: a name with an optional value, such as env=prod.
 - `ZabbixHostUpdateMacroRequest[]`: Bound to -Macro (ByPropertyName). macros of a ZabbixHostUpdateRequest.
@@ -513,7 +541,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 - `ulong`: Bound to -ProxyId (ByPropertyName), -ProxyGroupId (ByPropertyName).
 - `ZabbixTlsConnectMode`: Bound to -TlsConnect (ByPropertyName). How a connection is protected: Zabbix's TLSConnect, which an agent, a proxy and the wire client connect with, and the tls_connect of a host or proxy in the API.
 - `ZabbixTlsAcceptModes`: Bound to -TlsAccept (ByPropertyName). The connections a host or proxy accepts: a set of HOST_ENCRYPTION_* bits.
-- `string`: Bound to -TlsPskIdentity (ByPropertyName), -TlsIssuer (ByPropertyName), -TlsSubject (ByPropertyName), -Name (ByPropertyName), -IpmiUserName (ByPropertyName), -DisplayName (ByPropertyName), -Description (ByPropertyName). Text.
+- `string`: Bound to -TlsPskIdentity (ByPropertyName), -TlsIssuer (ByPropertyName), -TlsSubject (ByPropertyName), -NewName (ByPropertyName), -IpmiUserName (ByPropertyName), -DisplayName (ByPropertyName), -Description (ByPropertyName). Text.
 - `ZabbixReference<ZabbixHostGroup>[]`: Bound to -Group (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixHostStatus`: Bound to -Status (ByPropertyName). The host status values: HOST_STATUS_* in defines.inc.php.
 - `ZabbixHostInventoryMode`: Bound to -InventoryMode (ByPropertyName). The host inventory mode values: HOST_INVENTORY_* in defines.inc.php.

@@ -13,6 +13,6 @@ $tags = @(
     New-ZbxServiceProblemTag -Tag 'service' -Operator Equal -Value 'checkout'
     New-ZbxServiceProblemTag -Tag 'env' -Operator Like -Value 'prod'
 )
-$null = Set-ZbxService -InputObject 'Checkout' -ProblemTag $tags
+$null = Set-ZbxService -Name 'Checkout' -ProblemTag $tags
 (Get-ZbxService -Name 'Checkout' -SelectProblemTags).ProblemTags | Format-Table Tag, Operator, Value
 #endregion

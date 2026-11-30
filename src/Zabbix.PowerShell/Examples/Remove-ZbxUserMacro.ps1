@@ -10,9 +10,9 @@ Get-ZbxUserMacro -Host 'web-01' | Select-Object Macro, Value
 #endregion
 
 #region Delete a macro by its id
-# -InputObject takes the macro's id (HostMacroId) as well as the object.
+# -Id takes the macro's id (HostMacroId); the pipeline takes the object.
 $macro = Get-ZbxUserMacro -Host 'db-01' | Where-Object Macro -EQ '{$APP.TIMEOUT}'
-Remove-ZbxUserMacro -InputObject $macro.HostMacroId -Confirm:$false
+Remove-ZbxUserMacro -Id $macro.HostMacroId -Confirm:$false
 #endregion
 
 $null = Get-ZbxHost -Group 'Linux servers' | New-ZbxUserMacro -Macro '{$APP.TIMEOUT}' -Value '30s'

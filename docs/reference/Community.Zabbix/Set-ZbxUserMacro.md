@@ -7,13 +7,27 @@ Changes a user macro.
 
 ## SYNTAX
 
+### Pipeline (Default)
+
 ```
-Set-ZbxUserMacro [-InputObject] <ZabbixReference<ZabbixUserMacro>[]> [[-Macro] <string>] [-Type <ZabbixMacroType>] [-Value <string>] [-Description <string>] [-Origin <ZabbixMacroOrigin>] [-Configuration <ZabbixUserMacroConfigurationRequest>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxUserMacro [-NewName <string>] [-Type <ZabbixMacroType>] [-Value <string>] [-Description <string>] [-Origin <ZabbixMacroOrigin>] [-Configuration <ZabbixUserMacroConfigurationRequest>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ByName
+
+```
+Set-ZbxUserMacro [-Name] <string[]> [-NewName <string>] [-Type <ZabbixMacroType>] [-Value <string>] [-Description <string>] [-Origin <ZabbixMacroOrigin>] [-Configuration <ZabbixUserMacroConfigurationRequest>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ById
+
+```
+Set-ZbxUserMacro -Id <ulong[]> [-NewName <string>] [-Type <ZabbixMacroType>] [-Value <string>] [-Description <string>] [-Origin <ZabbixMacroOrigin>] [-Configuration <ZabbixUserMacroConfigurationRequest>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-A user macro is a named value, such as {$APP.PORT}, that items, triggers and other fields refer to; a host or template macro overrides a global one. The Set-ZbxUserMacro cmdlet changes the user macros given to -InputObject (names, ids or piped objects) with usermacro.update; a field whose parameter is not given keeps its value. Every user macro the pipeline brings is changed in one call when the pipeline ends, and -AdditionalProperty sets any other field by its API name. The command writes nothing unless -PassThru is given, which reads the changed user macros back and writes them; -WhatIf shows what would change.
+A user macro is a named value, such as {$APP.PORT}, that items, triggers and other fields refer to; a host or template macro overrides a global one. The Set-ZbxUserMacro cmdlet changes the user macros given to -Name, -Id or the pipeline with usermacro.update; a field whose parameter is not given keeps its value, and -NewName gives a user macro a new name. Every user macro the pipeline brings is changed in one call when the pipeline ends, and -AdditionalProperty sets any other field by its API name. The command writes nothing unless -PassThru is given, which reads the changed user macros back and writes them; -WhatIf shows what would change.
 
 ## EXAMPLES
 
@@ -35,24 +49,39 @@ The same change with -PassThru, which reads the user macro {$APP.PORT} of web-01
 
 ## PARAMETERS
 
-### -InputObject
+### -Name
 
-The user macro(s) to change or delete: ids, names or objects, from the pipeline or by position. -Id is an alias.
+The user macros to change, by name: case-insensitive and exact, with no wildcards; a name two user macros share is an error, and neither is changed. A piped name selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ZabbixReference<ZabbixUserMacro>[]` |
-| Parameter sets | (All) |
-| Aliases | Id |
+| Type | `string[]` |
+| Parameter sets | ByName |
+| Aliases | none |
 | Required | True |
 | Position | 0 |
 | Default value | None |
-| Pipeline input | True (ByValue) |
+| Pipeline input | False |
 | Wildcards | False |
 
-### -Macro
+### -Id
 
-Macro name, including the {$...} braces.
+The user macros to change, by id. A piped id selects the same way.
+
+| | |
+| --- | --- |
+| Type | `ulong[]` |
+| Parameter sets | ById |
+| Aliases | none |
+| Required | True |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -NewName
+
+Renames the user macro to this name. Macro name, including the {$...} braces.
 
 | | |
 | --- | --- |
@@ -60,7 +89,7 @@ Macro name, including the {$...} braces.
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
-| Position | 1 |
+| Position | Named |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
@@ -214,8 +243,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ZabbixReference<ZabbixUserMacro>[]`: Bound to -InputObject (ByValue). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
-- `string`: Bound to -Macro (ByPropertyName), -Value (ByPropertyName), -Description (ByPropertyName). Text.
+- `string`: Bound to -NewName (ByPropertyName), -Value (ByPropertyName), -Description (ByPropertyName). Text.
 - `ZabbixMacroType`: Bound to -Type (ByPropertyName). The macro type values: ZBX_MACRO_TYPE_* in defines.inc.php.
 - `ZabbixMacroOrigin`: Bound to -Origin (ByPropertyName). The macro origin values: ZBX_USERMACRO_* in defines.inc.php.
 - `ZabbixUserMacroConfigurationRequest`: Bound to -Configuration (ByPropertyName). config of a ZabbixUserMacroCreateRequest.

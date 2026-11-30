@@ -7,20 +7,34 @@ Changes a service.
 
 ## SYNTAX
 
+### Pipeline (Default)
+
 ```
-Set-ZbxService [-InputObject] <ZabbixReference<ZabbixServiceRecord>[]> [[-Name] <string>] [-Uuid <string>] [-Algorithm <ZabbixServiceStatusCalculation>] [-Position <int>] [-Weight <int>] [-PropagationRule <ZabbixServiceStatusPropagation>] [-PropagationValue <int>] [-Description <string>] [-Tag <ZabbixTagRequest[]>] [-ProblemTag <ZabbixServiceProblemTagRequest[]>] [-Parent <ZabbixReference<ZabbixServiceRecord>[]>] [-Child <ZabbixReference<ZabbixServiceRecord>[]>] [-StatusRule <ZabbixServiceStatusRuleRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxService [-Uuid <string>] [-NewName <string>] [-Algorithm <ZabbixServiceStatusCalculation>] [-Position <int>] [-Weight <int>] [-PropagationRule <ZabbixServiceStatusPropagation>] [-PropagationValue <int>] [-Description <string>] [-Tag <ZabbixTagRequest[]>] [-ProblemTag <ZabbixServiceProblemTagRequest[]>] [-Parent <ZabbixReference<ZabbixServiceRecord>[]>] [-Child <ZabbixReference<ZabbixServiceRecord>[]>] [-StatusRule <ZabbixServiceStatusRuleRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ByName
+
+```
+Set-ZbxService [-Name] <string[]> [-Uuid <string>] [-NewName <string>] [-Algorithm <ZabbixServiceStatusCalculation>] [-Position <int>] [-Weight <int>] [-PropagationRule <ZabbixServiceStatusPropagation>] [-PropagationValue <int>] [-Description <string>] [-Tag <ZabbixTagRequest[]>] [-ProblemTag <ZabbixServiceProblemTagRequest[]>] [-Parent <ZabbixReference<ZabbixServiceRecord>[]>] [-Child <ZabbixReference<ZabbixServiceRecord>[]>] [-StatusRule <ZabbixServiceStatusRuleRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ById
+
+```
+Set-ZbxService -Id <ulong[]> [-Uuid <string>] [-NewName <string>] [-Algorithm <ZabbixServiceStatusCalculation>] [-Position <int>] [-Weight <int>] [-PropagationRule <ZabbixServiceStatusPropagation>] [-PropagationValue <int>] [-Description <string>] [-Tag <ZabbixTagRequest[]>] [-ProblemTag <ZabbixServiceProblemTagRequest[]>] [-Parent <ZabbixReference<ZabbixServiceRecord>[]>] [-Child <ZabbixReference<ZabbixServiceRecord>[]>] [-StatusRule <ZabbixServiceStatusRuleRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-A service models a business service as a tree whose status follows its child services and the problems tagged for it, for SLA reporting. The Set-ZbxService cmdlet changes the services given to -InputObject (names, ids or piped objects) with service.update; a field whose parameter is not given keeps its value. Every service the pipeline brings is changed in one call when the pipeline ends, and -AdditionalProperty sets any other field by its API name. The command writes nothing unless -PassThru is given, which reads the changed services back and writes them; -WhatIf shows what would change.
+A service models a business service as a tree whose status follows its child services and the problems tagged for it, for SLA reporting. The Set-ZbxService cmdlet changes the services given to -Name, -Id or the pipeline with service.update; a field whose parameter is not given keeps its value, and -NewName gives a service a new name. Every service the pipeline brings is changed in one call when the pipeline ends, and -AdditionalProperty sets any other field by its API name. The command writes nothing unless -PassThru is given, which reads the changed services back and writes them; -WhatIf shows what would change.
 
 ## EXAMPLES
 
 ### Example 1: Change a service
 
 ```powershell
-Set-ZbxService -InputObject 'Web shop' -Description 'Customer-facing web shop'
+Set-ZbxService -Name 'Web shop' -Description 'Customer-facing web shop'
 ```
 
 Sets the description of the service Web shop.
@@ -28,26 +42,41 @@ Sets the description of the service Web shop.
 ### Example 2: Change a service and write the result
 
 ```powershell
-Set-ZbxService -InputObject 'Web shop' -Description 'Customer-facing web shop' -PassThru
+Set-ZbxService -Name 'Web shop' -Description 'Customer-facing web shop' -PassThru
 ```
 
 The same change with -PassThru, which reads the service Web shop back from the server and writes it; without it the command writes nothing.
 
 ## PARAMETERS
 
-### -InputObject
+### -Name
 
-The service(s) to change or delete: ids, names or objects, from the pipeline or by position. -Id is an alias.
+The services to change, by name: case-insensitive and exact, with no wildcards; a name two services share is an error, and neither is changed. A piped name selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ZabbixReference<ZabbixServiceRecord>[]` |
-| Parameter sets | (All) |
-| Aliases | Id |
+| Type | `string[]` |
+| Parameter sets | ByName |
+| Aliases | none |
 | Required | True |
 | Position | 0 |
 | Default value | None |
-| Pipeline input | True (ByValue) |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -Id
+
+The services to change, by id. A piped id selects the same way.
+
+| | |
+| --- | --- |
+| Type | `ulong[]` |
+| Parameter sets | ById |
+| Aliases | none |
+| Required | True |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
 | Wildcards | False |
 
 ### -Uuid
@@ -65,9 +94,9 @@ Universally unique identifier of the service, which matches it to the same servi
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -Name
+### -NewName
 
-Name of the service.
+Renames the service to this name. Name of the service.
 
 | | |
 | --- | --- |
@@ -75,7 +104,7 @@ Name of the service.
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
-| Position | 1 |
+| Position | Named |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
@@ -319,13 +348,13 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ZabbixReference<ZabbixServiceRecord>[]`: Bound to -InputObject (ByValue), -Parent (ByPropertyName), -Child (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
-- `string`: Bound to -Uuid (ByPropertyName), -Name (ByPropertyName), -Description (ByPropertyName). Text.
+- `string`: Bound to -Uuid (ByPropertyName), -NewName (ByPropertyName), -Description (ByPropertyName). Text.
 - `ZabbixServiceStatusCalculation`: Bound to -Algorithm (ByPropertyName). The service status calculation values: ZBX_SERVICE_STATUS_CALC_* in defines.inc.php.
 - `int`: Bound to -Position (ByPropertyName), -Weight (ByPropertyName), -PropagationValue (ByPropertyName). A number.
 - `ZabbixServiceStatusPropagation`: Bound to -PropagationRule (ByPropertyName). The service status propagation values: ZBX_SERVICE_STATUS_PROPAGATION_* in defines.inc.php.
 - `ZabbixTagRequest[]`: Bound to -Tag (ByPropertyName). A tag to set on an object: a name with an optional value, such as env=prod.
 - `ZabbixServiceProblemTagRequest[]`: Bound to -ProblemTag (ByPropertyName). problem_tags of a ZabbixServiceCreateRequest.
+- `ZabbixReference<ZabbixServiceRecord>[]`: Bound to -Parent (ByPropertyName), -Child (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixServiceStatusRuleRequest[]`: Bound to -StatusRule (ByPropertyName). status_rules of a ZabbixServiceCreateRequest.
 
 ## OUTPUTS

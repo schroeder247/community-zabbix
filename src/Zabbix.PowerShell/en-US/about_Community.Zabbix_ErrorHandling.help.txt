@@ -15,6 +15,9 @@ LONG DESCRIPTION
       ZabbixNameNotFound          Get- -Name without a wildcard found nothing
       ZabbixFileNotFound          a document file does not exist
       ZabbixReferenceAmbiguous    a name matched several objects (left out)
+      ZabbixTargetConflict        a Set- or Remove- was told which objects
+                                  twice (a pipeline and -Name or -Id)
+      ZabbixTargetMissing         a Set- or Remove- was told no objects
       ZabbixNotConnected          no Connect-ZbxServer in this runspace
       ZabbixLog.<EventId>         an error the SDK logged
       Zabbix<Layer>.<Kind>        a transport or protocol failure, by the
@@ -31,7 +34,8 @@ LONG DESCRIPTION
     carries on with the next object; -ErrorAction Stop turns the first one
     into a terminating error that try/catch sees. What ends a command by
     itself: no connection (ZabbixNotConnected), a parameter the binder or the
-    command refuses before anything is sent, and Connect-ZbxServer failing.
+    command refuses before anything is sent (ZabbixTargetConflict,
+    ZabbixTargetMissing), and Connect-ZbxServer failing.
 
         try { Get-ZbxHost -Name 'no-such-host' -ErrorAction Stop }
         catch { $_.FullyQualifiedErrorId; $_.CategoryInfo.Category }

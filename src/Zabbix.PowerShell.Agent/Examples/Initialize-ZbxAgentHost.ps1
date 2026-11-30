@@ -24,7 +24,7 @@ Initialize-ZbxAgentHost -HostName 'web-02' -Key 'app.health', 'app.version' -Hos
     ForEach-Object Items
 #endregion
 
-Remove-ZbxHost -InputObject 'web-02' -Confirm:$false
+Remove-ZbxHost -Name 'web-02' -Confirm:$false
 
 #region Publish what a running agent answers
 # With -Session, the keys are the session's own: the built-in four plus every registered handler (HasLocalHandler),
@@ -47,7 +47,7 @@ Initialize-ZbxAgentHost -HostName 'web-02' -Key 'app.health', 'app.uptime' -Host
 Get-ZbxItem -Host 'web-02' | Select-Object Key, Type | Sort-Object Key
 #endregion
 
-Remove-ZbxHost -InputObject 'web-02' -Confirm:$false
+Remove-ZbxHost -Name 'web-02' -Confirm:$false
 
 #region Let the server poll a passive agent
 # A passive session's keys become Zabbix agent items, which the server polls on the interface: its port is the

@@ -7,28 +7,42 @@ Changes a user.
 
 ## SYNTAX
 
+### Pipeline (Default)
+
 ```
-Set-ZbxUser [-InputObject] <ZabbixReference<ZabbixUser>[]> [[-UserName] <string>] [-FirstName <string>] [-LastName <string>] [-CurrentPassword <SecureString>] [-Password <SecureString>] [-Url <string>] [-AutoLogin <bool>] [-AutoLogout <string>] [-Language <string>] [-Refresh <string>] [-Theme <string>] [-RowsPerPage <int>] [-Timezone <string>] [-RoleId <ulong>] [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>] [-Media <ZabbixUserUpdateMediaRequest[]>] [-DefaultMaintenancePeriod <string>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxUser [-NewName <string>] [-FirstName <string>] [-LastName <string>] [-CurrentPassword <SecureString>] [-Password <SecureString>] [-Url <string>] [-AutoLogin <bool>] [-AutoLogout <string>] [-Language <string>] [-Refresh <string>] [-Theme <string>] [-RowsPerPage <int>] [-Timezone <string>] [-RoleId <ulong>] [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>] [-Media <ZabbixUserUpdateMediaRequest[]>] [-DefaultMaintenancePeriod <string>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ByName
+
+```
+Set-ZbxUser [-Name] <string[]> [-NewName <string>] [-FirstName <string>] [-LastName <string>] [-CurrentPassword <SecureString>] [-Password <SecureString>] [-Url <string>] [-AutoLogin <bool>] [-AutoLogout <string>] [-Language <string>] [-Refresh <string>] [-Theme <string>] [-RowsPerPage <int>] [-Timezone <string>] [-RoleId <ulong>] [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>] [-Media <ZabbixUserUpdateMediaRequest[]>] [-DefaultMaintenancePeriod <string>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ById
+
+```
+Set-ZbxUser -Id <ulong[]> [-NewName <string>] [-FirstName <string>] [-LastName <string>] [-CurrentPassword <SecureString>] [-Password <SecureString>] [-Url <string>] [-AutoLogin <bool>] [-AutoLogout <string>] [-Language <string>] [-Refresh <string>] [-Theme <string>] [-RowsPerPage <int>] [-Timezone <string>] [-RoleId <ulong>] [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>] [-Media <ZabbixUserUpdateMediaRequest[]>] [-DefaultMaintenancePeriod <string>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-A user is an account that logs in to the frontend or the API, with its role, its user groups and the media it is notified on. The Set-ZbxUser cmdlet changes the users given to -InputObject (names, ids or piped objects) with user.update; a field whose parameter is not given keeps its value. Every user the pipeline brings is changed in one call when the pipeline ends, and -AdditionalProperty sets any other field by its API name. The command writes nothing unless -PassThru is given, which reads the changed users back and writes them; -WhatIf shows what would change.
+A user is an account that logs in to the frontend or the API, with its role, its user groups and the media it is notified on. The Set-ZbxUser cmdlet changes the users given to -Name, -Id or the pipeline with user.update; a field whose parameter is not given keeps its value, and -NewName gives a user a new name. Every user the pipeline brings is changed in one call when the pipeline ends, and -AdditionalProperty sets any other field by its API name. The command writes nothing unless -PassThru is given, which reads the changed users back and writes them; -WhatIf shows what would change.
 
 ## EXAMPLES
 
 ### Example 1: Change a user's language and time zone
 
 ```powershell
-Set-ZbxUser -InputObject 'jdoe' -Language 'de_DE' -Timezone 'Europe/Berlin' -PassThru | Select-Object UserName, Language, Timezone
+Set-ZbxUser -Name 'jdoe' -Language 'de_DE' -Timezone 'Europe/Berlin' -PassThru | Select-Object UserName, Language, Timezone
 ```
 
--InputObject (position 0) takes the user's name, id or object; a parameter not given keeps its value.
+-Name (position 0) takes the username (-Id the user's id, the pipeline a user object); a parameter not given keeps its value.
 
 ### Example 2: Move a user to other user groups
 
 ```powershell
-Set-ZbxUser -InputObject 'jdoe' -UserGroup 'Operators' -WhatIf
+Set-ZbxUser -Name 'jdoe' -UserGroup 'Operators' -WhatIf
 ```
 
 -UserGroup replaces the user's groups; give every group the user should stay in.
@@ -36,31 +50,46 @@ Set-ZbxUser -InputObject 'jdoe' -UserGroup 'Operators' -WhatIf
 ### Example 3: Set a new password
 
 ```powershell
-Set-ZbxUser -InputObject 'jdoe' -Password (ConvertTo-SecureString 'N3w-passw0rd-for-jdoe!' -AsPlainText -Force)
+Set-ZbxUser -Name 'jdoe' -Password (ConvertTo-SecureString 'N3w-passw0rd-for-jdoe!' -AsPlainText -Force)
 ```
 
 The password is a SecureString, never a plain string.
 
 ## PARAMETERS
 
-### -InputObject
+### -Name
 
-The user(s) to change or delete: ids, names or objects, from the pipeline or by position. -Id is an alias.
+The users to change, by name: case-insensitive and exact, with no wildcards; a name two users share is an error, and neither is changed. A piped name selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ZabbixReference<ZabbixUser>[]` |
-| Parameter sets | (All) |
-| Aliases | Id |
+| Type | `string[]` |
+| Parameter sets | ByName |
+| Aliases | none |
 | Required | True |
 | Position | 0 |
 | Default value | None |
-| Pipeline input | True (ByValue) |
+| Pipeline input | False |
 | Wildcards | False |
 
-### -UserName
+### -Id
 
-Login name of the user; must be unique.
+The users to change, by id. A piped id selects the same way.
+
+| | |
+| --- | --- |
+| Type | `ulong[]` |
+| Parameter sets | ById |
+| Aliases | none |
+| Required | True |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -NewName
+
+Renames the user to this name. Login name of the user; must be unique.
 
 | | |
 | --- | --- |
@@ -68,7 +97,7 @@ Login name of the user; must be unique.
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
-| Position | 1 |
+| Position | Named |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
@@ -387,8 +416,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ZabbixReference<ZabbixUser>[]`: Bound to -InputObject (ByValue). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
-- `string`: Bound to -UserName (ByPropertyName), -FirstName (ByPropertyName), -LastName (ByPropertyName), -Url (ByPropertyName), -AutoLogout (ByPropertyName), -Language (ByPropertyName), -Refresh (ByPropertyName), -Theme (ByPropertyName), -Timezone (ByPropertyName), -DefaultMaintenancePeriod (ByPropertyName). Text.
+- `string`: Bound to -NewName (ByPropertyName), -FirstName (ByPropertyName), -LastName (ByPropertyName), -Url (ByPropertyName), -AutoLogout (ByPropertyName), -Language (ByPropertyName), -Refresh (ByPropertyName), -Theme (ByPropertyName), -Timezone (ByPropertyName), -DefaultMaintenancePeriod (ByPropertyName). Text.
 - `bool`: Bound to -AutoLogin (ByPropertyName). True or false.
 - `int`: Bound to -RowsPerPage (ByPropertyName). A number.
 - `ulong`: Bound to -RoleId (ByPropertyName).

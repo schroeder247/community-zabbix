@@ -3,8 +3,8 @@
 $null = New-ZbxProxy -Name 'proxy-01' -OperatingMode Active
 
 #region Change a proxy's description
-# -InputObject (position 0) takes a proxy name, id or object; a parameter not given is left unchanged. Set-ZbxProxy
-# writes nothing by itself; -PassThru reads the changed proxy back and writes it.
+# -Name (position 0) takes a proxy name, -Id an id, the pipeline a proxy object; a parameter not given is left
+# unchanged. Set-ZbxProxy writes nothing by itself; -PassThru reads the changed proxy back and writes it.
 Set-ZbxProxy 'proxy-01' -Description 'Branch office collector' -PassThru | Select-Object Name, Description
 #endregion
 

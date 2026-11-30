@@ -7,20 +7,34 @@ Changes a network map.
 
 ## SYNTAX
 
+### Pipeline (Default)
+
 ```
-Set-ZbxMap [-InputObject] <ZabbixReference<ZabbixMap>[]> [[-Name] <string>] [-Line <ZabbixMapUpdateLineRequest[]>] [-Element <ZabbixMapElementRequest[]>] [-BackgroundScale <ZabbixMapBackgroundScale>] [-ShowElementLabel <ZabbixMapShowElementLabel>] [-ShowLinkLabel <ZabbixMapShowElementLabel>] [-Link <ZabbixMapUpdateLinkRequest[]>] [-Width <int>] [-Height <int>] [-BackgroundId <ulong>] [-LabelType <ZabbixMapLabelType>] [-LabelLocation <ZabbixMapLabelLocation>] [-Highlight <bool>] [-ExpandProblem <ZabbixMapExpandProblem>] [-MarkElements <int>] [-ShowUnacknowledged <ZabbixMapShowUnacknowledged>] [-GridSize <int>] [-GridShow <bool>] [-GridAlign <bool>] [-LabelFormat <bool>] [-LabelTypeHost <ZabbixMapLabelType>] [-LabelTypeHostGroup <ZabbixMapLabelType>] [-LabelTypeTrigger <ZabbixMapLabelType>] [-LabelTypeMap <ZabbixMapLabelType>] [-LabelTypeImage <ZabbixMapLabelType>] [-LabelStringHost <string>] [-LabelStringHostGroup <string>] [-LabelStringTrigger <string>] [-LabelStringMap <string>] [-LabelStringImage <string>] [-IconMapId <ulong>] [-ExpandMacros <bool>] [-SeverityMin <ZabbixSeverity>] [-UserId <ulong>] [-Private <bool>] [-ShowSuppressed <bool>] [-Url <ZabbixMapUrlRequest[]>] [-Shape <ZabbixMapUpdateShapeRequest[]>] [-User <ZabbixMapUserRequest[]>] [-UserGroup <ZabbixMapUserGroupRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxMap [-Line <ZabbixMapUpdateLineRequest[]>] [-Element <ZabbixMapElementRequest[]>] [-BackgroundScale <ZabbixMapBackgroundScale>] [-ShowElementLabel <ZabbixMapShowElementLabel>] [-ShowLinkLabel <ZabbixMapShowElementLabel>] [-Link <ZabbixMapUpdateLinkRequest[]>] [-NewName <string>] [-Width <int>] [-Height <int>] [-BackgroundId <ulong>] [-LabelType <ZabbixMapLabelType>] [-LabelLocation <ZabbixMapLabelLocation>] [-Highlight <bool>] [-ExpandProblem <ZabbixMapExpandProblem>] [-MarkElements <int>] [-ShowUnacknowledged <ZabbixMapShowUnacknowledged>] [-GridSize <int>] [-GridShow <bool>] [-GridAlign <bool>] [-LabelFormat <bool>] [-LabelTypeHost <ZabbixMapLabelType>] [-LabelTypeHostGroup <ZabbixMapLabelType>] [-LabelTypeTrigger <ZabbixMapLabelType>] [-LabelTypeMap <ZabbixMapLabelType>] [-LabelTypeImage <ZabbixMapLabelType>] [-LabelStringHost <string>] [-LabelStringHostGroup <string>] [-LabelStringTrigger <string>] [-LabelStringMap <string>] [-LabelStringImage <string>] [-IconMapId <ulong>] [-ExpandMacros <bool>] [-SeverityMin <ZabbixSeverity>] [-UserId <ulong>] [-Private <bool>] [-ShowSuppressed <bool>] [-Url <ZabbixMapUrlRequest[]>] [-Shape <ZabbixMapUpdateShapeRequest[]>] [-User <ZabbixMapUserRequest[]>] [-UserGroup <ZabbixMapUserGroupRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ByName
+
+```
+Set-ZbxMap [-Name] <string[]> [-Line <ZabbixMapUpdateLineRequest[]>] [-Element <ZabbixMapElementRequest[]>] [-BackgroundScale <ZabbixMapBackgroundScale>] [-ShowElementLabel <ZabbixMapShowElementLabel>] [-ShowLinkLabel <ZabbixMapShowElementLabel>] [-Link <ZabbixMapUpdateLinkRequest[]>] [-NewName <string>] [-Width <int>] [-Height <int>] [-BackgroundId <ulong>] [-LabelType <ZabbixMapLabelType>] [-LabelLocation <ZabbixMapLabelLocation>] [-Highlight <bool>] [-ExpandProblem <ZabbixMapExpandProblem>] [-MarkElements <int>] [-ShowUnacknowledged <ZabbixMapShowUnacknowledged>] [-GridSize <int>] [-GridShow <bool>] [-GridAlign <bool>] [-LabelFormat <bool>] [-LabelTypeHost <ZabbixMapLabelType>] [-LabelTypeHostGroup <ZabbixMapLabelType>] [-LabelTypeTrigger <ZabbixMapLabelType>] [-LabelTypeMap <ZabbixMapLabelType>] [-LabelTypeImage <ZabbixMapLabelType>] [-LabelStringHost <string>] [-LabelStringHostGroup <string>] [-LabelStringTrigger <string>] [-LabelStringMap <string>] [-LabelStringImage <string>] [-IconMapId <ulong>] [-ExpandMacros <bool>] [-SeverityMin <ZabbixSeverity>] [-UserId <ulong>] [-Private <bool>] [-ShowSuppressed <bool>] [-Url <ZabbixMapUrlRequest[]>] [-Shape <ZabbixMapUpdateShapeRequest[]>] [-User <ZabbixMapUserRequest[]>] [-UserGroup <ZabbixMapUserGroupRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ById
+
+```
+Set-ZbxMap -Id <ulong[]> [-Line <ZabbixMapUpdateLineRequest[]>] [-Element <ZabbixMapElementRequest[]>] [-BackgroundScale <ZabbixMapBackgroundScale>] [-ShowElementLabel <ZabbixMapShowElementLabel>] [-ShowLinkLabel <ZabbixMapShowElementLabel>] [-Link <ZabbixMapUpdateLinkRequest[]>] [-NewName <string>] [-Width <int>] [-Height <int>] [-BackgroundId <ulong>] [-LabelType <ZabbixMapLabelType>] [-LabelLocation <ZabbixMapLabelLocation>] [-Highlight <bool>] [-ExpandProblem <ZabbixMapExpandProblem>] [-MarkElements <int>] [-ShowUnacknowledged <ZabbixMapShowUnacknowledged>] [-GridSize <int>] [-GridShow <bool>] [-GridAlign <bool>] [-LabelFormat <bool>] [-LabelTypeHost <ZabbixMapLabelType>] [-LabelTypeHostGroup <ZabbixMapLabelType>] [-LabelTypeTrigger <ZabbixMapLabelType>] [-LabelTypeMap <ZabbixMapLabelType>] [-LabelTypeImage <ZabbixMapLabelType>] [-LabelStringHost <string>] [-LabelStringHostGroup <string>] [-LabelStringTrigger <string>] [-LabelStringMap <string>] [-LabelStringImage <string>] [-IconMapId <ulong>] [-ExpandMacros <bool>] [-SeverityMin <ZabbixSeverity>] [-UserId <ulong>] [-Private <bool>] [-ShowSuppressed <bool>] [-Url <ZabbixMapUrlRequest[]>] [-Shape <ZabbixMapUpdateShapeRequest[]>] [-User <ZabbixMapUserRequest[]>] [-UserGroup <ZabbixMapUserGroupRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-A network map draws hosts, host groups, triggers and other maps as icons joined by links, colored by the problems behind them. The Set-ZbxMap cmdlet changes the network maps given to -InputObject (names, ids or piped objects) with map.update; a field whose parameter is not given keeps its value. Every network map the pipeline brings is changed in one call when the pipeline ends, and -AdditionalProperty sets any other field by its API name. The command writes nothing unless -PassThru is given, which reads the changed network maps back and writes them; -WhatIf shows what would change.
+A network map draws hosts, host groups, triggers and other maps as icons joined by links, colored by the problems behind them. The Set-ZbxMap cmdlet changes the network maps given to -Name, -Id or the pipeline with map.update; a field whose parameter is not given keeps its value, and -NewName gives a network map a new name. Every network map the pipeline brings is changed in one call when the pipeline ends, and -AdditionalProperty sets any other field by its API name. The command writes nothing unless -PassThru is given, which reads the changed network maps back and writes them; -WhatIf shows what would change.
 
 ## EXAMPLES
 
 ### Example 1: Change a network map
 
 ```powershell
-Set-ZbxMap -InputObject 'Office map' -Width 1200
+Set-ZbxMap -Name 'Office map' -Width 1200
 ```
 
 Makes the network map Office map 1200 pixels wide.
@@ -28,26 +42,41 @@ Makes the network map Office map 1200 pixels wide.
 ### Example 2: Change a network map and write the result
 
 ```powershell
-Set-ZbxMap -InputObject 'Office map' -Width 1200 -PassThru
+Set-ZbxMap -Name 'Office map' -Width 1200 -PassThru
 ```
 
 The same change with -PassThru, which reads the network map Office map back from the server and writes it; without it the command writes nothing.
 
 ## PARAMETERS
 
-### -InputObject
+### -Name
 
-The map(s) to change or delete: ids, names or objects, from the pipeline or by position. -Id is an alias.
+The network maps to change, by name: case-insensitive and exact, with no wildcards; a name two network maps share is an error, and neither is changed. A piped name selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ZabbixReference<ZabbixMap>[]` |
-| Parameter sets | (All) |
-| Aliases | Id |
+| Type | `string[]` |
+| Parameter sets | ByName |
+| Aliases | none |
 | Required | True |
 | Position | 0 |
 | Default value | None |
-| Pipeline input | True (ByValue) |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -Id
+
+The network maps to change, by id. A piped id selects the same way.
+
+| | |
+| --- | --- |
+| Type | `ulong[]` |
+| Parameter sets | ById |
+| Aliases | none |
+| Required | True |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
 | Wildcards | False |
 
 ### -Line
@@ -140,9 +169,9 @@ Links of the map; replaces the current links.
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -Name
+### -NewName
 
-Name of the map; must be unique.
+Renames the network map to this name. Name of the map; must be unique.
 
 | | |
 | --- | --- |
@@ -150,7 +179,7 @@ Name of the map; must be unique.
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
-| Position | 1 |
+| Position | Named |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
@@ -724,13 +753,12 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ZabbixReference<ZabbixMap>[]`: Bound to -InputObject (ByValue). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixMapUpdateLineRequest[]`: Bound to -Line (ByPropertyName). lines of a ZabbixMapUpdateRequest.
 - `ZabbixMapElementRequest[]`: Bound to -Element (ByPropertyName). selements of a ZabbixMapCreateRequest.
 - `ZabbixMapBackgroundScale`: Bound to -BackgroundScale (ByPropertyName). The map background scale values: SYSMAP_BACKGROUND_SCALE_* in defines.inc.php.
 - `ZabbixMapShowElementLabel`: Bound to -ShowElementLabel (ByPropertyName), -ShowLinkLabel (ByPropertyName). The map show element label values: MAP_SHOW_LABEL_* in defines.inc.php.
 - `ZabbixMapUpdateLinkRequest[]`: Bound to -Link (ByPropertyName). links of a ZabbixMapUpdateRequest.
-- `string`: Bound to -Name (ByPropertyName), -LabelStringHost (ByPropertyName), -LabelStringHostGroup (ByPropertyName), -LabelStringTrigger (ByPropertyName), -LabelStringMap (ByPropertyName), -LabelStringImage (ByPropertyName). Text.
+- `string`: Bound to -NewName (ByPropertyName), -LabelStringHost (ByPropertyName), -LabelStringHostGroup (ByPropertyName), -LabelStringTrigger (ByPropertyName), -LabelStringMap (ByPropertyName), -LabelStringImage (ByPropertyName). Text.
 - `int`: Bound to -Width (ByPropertyName), -Height (ByPropertyName), -MarkElements (ByPropertyName), -GridSize (ByPropertyName). A number.
 - `ulong`: Bound to -BackgroundId (ByPropertyName), -IconMapId (ByPropertyName), -UserId (ByPropertyName).
 - `ZabbixMapLabelType`: Bound to -LabelType (ByPropertyName), -LabelTypeHost (ByPropertyName), -LabelTypeHostGroup (ByPropertyName), -LabelTypeTrigger (ByPropertyName), -LabelTypeMap (ByPropertyName), -LabelTypeImage (ByPropertyName). The map label type values: MAP_LABEL_TYPE_* in defines.inc.php.

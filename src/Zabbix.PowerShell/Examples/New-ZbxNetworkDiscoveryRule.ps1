@@ -9,7 +9,7 @@ New-ZbxNetworkDiscoveryRule -Name 'Local network' -IPRange '192.0.2.1-254' -Dela
     Select-Object NetworkDiscoveryRuleId, Name, IPRange, Delay, Status
 #endregion
 
-Remove-ZbxNetworkDiscoveryRule -InputObject 'Local network' -Confirm:$false
+Remove-ZbxNetworkDiscoveryRule -Name 'Local network' -Confirm:$false
 
 #region Create a rule with several checks
 # Each check is one kind of probe; -Unique on one of them decides when two devices are the same host. -ConcurrencyMax

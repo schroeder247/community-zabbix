@@ -56988,7 +56988,7 @@
     "noun": "host group",
     "role": "that organize hosts",
     "sample": "Linux servers",
-    "change": "-Name 'Linux servers (production)'",
+    "change": "-NewName 'Linux servers (production)'",
     "changeNote": "Renames {target} to Linux servers (production)."
    },
    "model": "HostGroup",
@@ -57405,7 +57405,7 @@
     "role": "that pick map icons from host inventory",
     "sample": "Server icons",
     "create": "-DefaultIconId (Get-ZbxImage -Name 'Server_(96)').ImageId -Mapping @{ iconid = (Get-ZbxImage -Name 'Router_(96)').ImageId; expression = 'router'; inventory_link = 1 }",
-    "change": "-Name 'Server and router icons'",
+    "change": "-NewName 'Server and router icons'",
     "changeNote": "Renames {target} to Server and router icons."
    },
    "model": "IconMap",
@@ -57473,7 +57473,7 @@
     "role": "that maps show",
     "sample": "Rack",
     "create": "-ImageType Icon -ImageData $png",
-    "change": "-Name 'Server rack'",
+    "change": "-NewName 'Server rack'",
     "changeNote": "Renames {target} to Server rack.",
     "createSetup": "$png = (Get-ZbxImage -Name 'Server_(96)' -SelectImage).ImageData",
     "createNote": "-ImageData is the PNG as Base64 text, here a copy of a stock icon; [Convert]::ToBase64String([IO.File]::ReadAllBytes('rack.png')) reads one from a file."
@@ -58338,7 +58338,7 @@
     "role": "that set what users may see and do",
     "sample": "Read-only operators",
     "create": "-Type User",
-    "change": "-Name 'Read-only support'",
+    "change": "-NewName 'Read-only support'",
     "changeNote": "Renames {target} to Read-only support."
    },
    "model": "Role",
@@ -58933,7 +58933,7 @@
     "noun": "template group",
     "role": "that organize templates",
     "sample": "Templates/Databases",
-    "change": "-Name 'Templates/Database servers'",
+    "change": "-NewName 'Templates/Database servers'",
     "changeNote": "Renames {target} to Templates/Database servers."
    },
    "model": "TemplateGroup",
@@ -59691,7 +59691,7 @@
     "role": "that turn item values into words",
     "sample": "Service state",
     "create": "-Mapping @{ value = '0'; newvalue = 'Down' }, @{ value = '1'; newvalue = 'Up' }",
-    "change": "-Name 'Service state (up/down)'",
+    "change": "-NewName 'Service state (up/down)'",
     "changeNote": "Renames {target} to Service state (up/down)."
    },
    "model": "ValueMap",
