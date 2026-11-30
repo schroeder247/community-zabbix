@@ -7,7 +7,7 @@ namespace Community.Zabbix.PowerShell.Commands;
 
 /// <summary>
 /// Represents a running <see cref="IZabbixWatcher"/>, kept in the runspace's <see cref="ZabbixContext.Sessions"/> by name
-/// (README, "anything that keeps running between commands"): started by <c>Watch-ZbxItem</c>, found by
+/// (README, "anything that keeps running between commands"): started by <c>Start-ZbxWatch</c>, found by
 /// <c>Get-ZbxWatch</c>, read by <c>Receive-ZbxWatch</c>, stopped by <c>Stop-ZbxWatch</c> — or when the runspace closes.
 /// </summary>
 public sealed class ZabbixWatch : IZabbixSession

@@ -23,7 +23,7 @@ The Stop-ZbxWatch cmdlet stops the watch named in -Name, or each watch piped fro
 Stop-ZbxWatch -Name 'requests'
 ```
 
--Name (position 0) is the name Watch-ZbxItem gave the watch.
+-Name (position 0) is the name Start-ZbxWatch gave the watch.
 
 ### Example 2: Stop every watch of the session
 

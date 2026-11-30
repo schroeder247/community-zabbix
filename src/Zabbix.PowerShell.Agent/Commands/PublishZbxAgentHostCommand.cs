@@ -16,7 +16,7 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// </para>
 /// </summary>
 /// <remarks>
-/// Like <c>Clear-ZbxAgentHost</c>, this needs the session's bookkeeping: <c>-RemoveStale</c> may only remove what it
+/// Like <c>Unpublish-ZbxAgentHost</c>, this needs the session's bookkeeping: <c>-RemoveStale</c> may only remove what it
 /// tracks.
 /// </remarks>
 [Cmdlet(VerbsData.Publish, "ZbxAgentHost", SupportsShouldProcess = true, ConfirmImpact = ConfirmImpact.Medium)]

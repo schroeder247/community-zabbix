@@ -17,9 +17,9 @@ public abstract class ZabbixRegisterAgentHandlerCommand : ZabbixCmdlet
     private protected virtual string? Kind => null;
 
     /// <summary>The running agent session's name (<c>Start-ZbxActiveAgent</c>/<c>Start-ZbxPassiveAgent</c>'s <c>-Name</c>).</summary>
-    [Parameter(Mandatory = true, Position = 0, ValueFromPipelineByPropertyName = true)]
+    [Parameter(Mandatory = true, Position = 0)]
     [ValidateNotNullOrWhiteSpace]
-    public string Name { get; set; } = null!;
+    public string Session { get; set; } = null!;
 
     /// <summary>The item key's name.</summary>
     [Parameter(ParameterSetName = ParameterSets.Direct, Mandatory = true, Position = 1)]
@@ -41,10 +41,10 @@ public abstract class ZabbixRegisterAgentHandlerCommand : ZabbixCmdlet
     /// <inheritdoc/>
     protected override void ProcessRecord()
     {
-        if (!ZabbixContext.Sessions.TryGet(Name, out ZabbixAgentSession? session) || (Kind is not null && session.Kind != Kind))
+        if (!ZabbixContext.Sessions.TryGet(Session, out ZabbixAgentSession? session) || (Kind is not null && session.Kind != Kind))
         {
             WriteError(new ErrorRecord(
-                new ItemNotFoundException($"no {Kind ?? "agent"} session is named '{Name}'"), "ZabbixAgentNotFound", ErrorCategory.ObjectNotFound, Name));
+                new ItemNotFoundException($"no {Kind ?? "agent"} session is named '{Session}'"), "ZabbixAgentNotFound", ErrorCategory.ObjectNotFound, Session));
             return;
         }
         (string key, ScriptBlock body) = Binding is not null ? (Binding.Key, Binding.ScriptBlock) : (Key!, ScriptBlock!);

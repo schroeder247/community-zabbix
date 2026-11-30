@@ -243,7 +243,7 @@ public sealed class AdversarialPipelineTests
         server.On("proxy data", """{"response":"success","info":"processed: 50; failed: 0; total: 50; seconds spent: 0.000100"}""");
         using Shell shell = Shell.Open();
 
-        Run run = shell.Invoke($"1..50 | ForEach-Object {{ New-ZbxHistoryValue -ItemId 42 -Value $_ -Clock 1000 }} | Send-ZbxProxyData zbx-proxy '127.0.0.1:{server.Port}'");
+        Run run = shell.Invoke($"1..50 | ForEach-Object {{ New-ZbxProxyHistoryItem -ItemId 42 -Value $_ -Clock 1000 }} | Send-ZbxProxyData zbx-proxy '127.0.0.1:{server.Port}'");
 
         Assert.Empty(run.Errors);
         JsonElement page = Assert.Single(server.FramesOf("proxy data"));

@@ -146,7 +146,7 @@ and the tasks a server administrator scripts, have commands of their own:
 ## Send, read, and watch values
 
 ```powershell
-Watch-ZbxItem -Name cpu -HostName 'web-01' -Key 'system.cpu.load'
+Start-ZbxWatch -Name cpu -HostName 'web-01' -Key 'system.cpu.load'
 Receive-ZbxWatch -Name cpu | Select-Object -First 5      # waits for each value
 Stop-ZbxWatch -Name cpu
 ```
@@ -157,7 +157,7 @@ Stop-ZbxWatch -Name cpu
 | `Send-ZbxHistory` | Write values with their own clocks through the API's `history.push`, to backfill. |
 | `Get-ZbxAgentItem` | Ask a passive agent for keys, as `zabbix_get` does. It needs no server. |
 | `Get-ZbxHistory`, `Get-ZbxTrend` | Read history and trends. A piped item gives its id and value type. |
-| `Watch-ZbxItem`, `Receive-ZbxWatch`, `Show-ZbxWatch`, `Get-ZbxWatch`, `Stop-ZbxWatch` | Run a watch session: new values of an item, a host, a group, or every host, each `-Interval`. |
+| `Start-ZbxWatch`, `Receive-ZbxWatch`, `Show-ZbxWatch`, `Get-ZbxWatch`, `Stop-ZbxWatch` | Run a watch session: new values of an item, a host, a group, or every host, each `-Interval`. |
 | `Get-ZbxQueue`, `Get-ZbxServerStatus`, `Test-ZbxItem`, `Test-ZbxMediaType` | Send the server's own requests over its trapper: `queue.get` and `status.get` with a Super admin's token, `item.test` and `alert.send`. Each writes the reply's record, such as `ZabbixServerStatus` or `ZabbixItemTestResult`. |
 | `Export-`, `Import-`, `Compare-`, `Test-ZbxConfiguration` | Move a configuration document in JSON, XML, or YAML, and back. |
 
@@ -178,12 +178,13 @@ Each tries its request once, unless `-MaximumRetryCount` asks for retries, and a
 ## Run agent and proxy sessions
 
 A `Start-` command of a sibling module starts a session that keeps running after it returns, in the background of the runspace, under its `-Name`. The other
-commands find it by that name.
+commands find it by that name: as `-Name` when the session is what they act on (`Stop-`, `Get-Zbx*Status`), and as `-Session` when they act on something in
+it (`Register-`, `Initialize-ZbxAgentHost`).
 
 ```powershell
 Import-Module Community.Zabbix.Agent
 Start-ZbxPassiveAgent -Name web-agent -HostName web-02 -AllowedPeer '127.0.0.1', '10.0.0.0/24' -Port 30150
-Register-ZbxPassiveAgentHandler -Name web-agent -Key 'app.queue' -ScriptBlock { param($key) "depth of $($key.Parameters[0])" }
+Register-ZbxPassiveAgentHandler -Session web-agent -Key 'app.queue' -ScriptBlock { param($key) "depth of $($key.Parameters[0])" }
 Get-ZbxAgentItem -Agent '127.0.0.1:30150' -Key 'app.queue[orders]', 'agent.version'
 Initialize-ZbxAgentHost -Session web-agent -HostGroup 'Web servers' -InterfaceAddress '10.0.0.7'
 ```
@@ -202,28 +203,28 @@ Initialize-ZbxAgentHost -Session web-agent -HostGroup 'Web servers' -InterfaceAd
 
 ### Answer a key with a scriptblock
 
-`Register-ZbxActiveAgentHandler`, `Register-ZbxPassiveAgentHandler`, and `Register-ZbxAgentHandler` add a scriptblock for a key. `Test-ZbxAgentItem` answers a key
-without a server.
+`Register-ZbxActiveAgentHandler`, `Register-ZbxPassiveAgentHandler`, and `Register-ZbxAgentHandler` add a scriptblock for a key, and `Unregister-ZbxAgentHandler`
+removes it. `Test-ZbxAgentItem` answers a key without a server.
 
 - The first argument is the parsed key, and the last output, as text, is the value.
 - A handler that throws makes the key not supported until it answers again.
 - A handler runs in the session's own runspace, with `Community.Zabbix` and the agent module imported, but not your variables, functions, or connections.
   `$script:` variables persist between calls, and a session's handlers run one at a time.
 - The scriptblocks go into the agent's `Items`, the same table a C# agent answers from (see [Items](items.md)). Each replaces a plugin's key or a built-in key of
-  the same name.
+  the same name, which answers again once the scriptblock is unregistered.
 
 ### Provision the host
 
 `Initialize-ZbxAgentHost` creates or reuses the host, its interface, and one item per answered key. `Publish-ZbxAgentHost` adds items for later handlers.
-`Clear-ZbxAgentHost` deletes only what the session created.
+`Unpublish-ZbxAgentHost` deletes only what the session created.
 
 ### Start a proxy
 
 - `Start-ZbxActiveProxy` runs a proxy's uplink. It pulls the configuration every `-RefreshInterval` (60 s), and uploads what `Register-ZbxActiveProxyDataProvider`
   scriptblocks return. `Set-ZbxActiveProxy` changes the interval while the session runs.
-- `Start-ZbxPassiveProxy` listens for the server, and requires `-AllowedPeer` and `-Version` (the server's major.minor). `Send-ZbxPassiveProxyHistory` queues values
+- `Start-ZbxPassiveProxy` listens for the server, and requires `-AllowedPeer` and `-Version` (the server's major.minor). `Write-ZbxPassiveProxyHistory` queues values
   for it to pull.
-- `Receive-ZbxProxyConfig` and `Send-ZbxProxyData` speak the protocol once, with no session. `New-ZbxHistoryValue`, `New-ZbxHistoryDataEntry`, and `New-ZbxProxyData`
+- `Receive-ZbxProxyConfig` and `Send-ZbxProxyData` speak the protocol once, with no session. `New-ZbxProxyHistoryItem` and `New-ZbxProxyData`
   build what they send.
 
 ### Read a connector stream

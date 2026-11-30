@@ -331,7 +331,7 @@ public sealed class AdversarialParameterTests
     {
         // A repeated key must not send item.create twice: against a real server the second create fails after the host
         // and the first item exist, and the failed operation's record (the host it created) is never kept, so
-        // Clear-ZbxAgentHost cannot remove them.
+        // Unpublish-ZbxAgentHost cannot remove them.
         await using FakeZabbix server = await FakeZabbix.StartAsync();
         server.On("host.get", "[]").On("hostgroup.get", """[{"groupid":"50","name":"PowerShell agents"}]""")
               .On("host.create", """{"hostids":["100"]}""").On("hostinterface.get", """[{"interfaceid":"10","hostid":"100","type":1}]""")

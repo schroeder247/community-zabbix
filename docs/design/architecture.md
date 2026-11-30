@@ -145,12 +145,12 @@ and, on the control plane, the generated `*GetParameters` record, which is that 
 
 **Polling is autonomous; the heartbeat is the SDK's.** `Watch` ticks on its own `PeriodicTimer` over an
 injected `TimeProvider`, whether or not anyone is reading, writes `.Current` (the materialised latest state,
-a snapshot per tick — what an administrator sees in `Watch-ZbxItem`), and writes into a bounded channel per reader
+a snapshot per tick — what an administrator sees in `Start-ZbxWatch`), and writes into a bounded channel per reader
 with the plan's full mode and a counted drop. A slow reader costs dropped samples, never a missed poll.
 Each tick reads **history since the last clock it saw**, so every value the items collected between two ticks is
 emitted, whatever each item's own `delay` (a `lastvalue` poll would see only the latest of several values collected
 between ticks); the item set is refreshed on its own interval, a failed tick is counted and logged, and the watcher
-stops with its client. `Watch-ZbxItem` in the PowerShell module is a thin consumer of this node.
+stops with its client. `Start-ZbxWatch` in the PowerShell module is a thin consumer of this node.
 
 **Data travels up.** A host's stream *is* its items' merged; the server's is its hosts' merged — one
 bounded channel with one writer per child. The collection is the merge; there is no `WatchAll`.
@@ -262,7 +262,7 @@ context and holds no state of its own. `Connect-ZbxServer` declares its paramete
 `-Credential`, `-Name`, `-Trapper`, `-NoDefault`, `-PassThru`, …). The CRUD cmdlets are generated from the same API
 description the entity clients are generated from, and a `.get` filter is one `-Filter` parameter typed as the
 entity's parameters record, not a filter cmdlet per field. The hand-written, administrator-facing commands
-(`Watch-ZbxItem`, `Show-ZbxWatch`, `Test-ZbxConfiguration`, `Publish-ZbxAgentHost`) sit on the
+(`Start-ZbxWatch`, `Show-ZbxWatch`, `Test-ZbxConfiguration`, `Publish-ZbxAgentHost`) sit on the
 same core, and the module adapts to the SDK, never the other way.
 
 ---

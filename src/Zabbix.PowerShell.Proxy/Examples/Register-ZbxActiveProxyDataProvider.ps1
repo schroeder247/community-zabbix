@@ -33,7 +33,7 @@ Start-ZbxActiveProxy -Name 'uplink' -ProxyName 'proxy-01' -Server 'zabbix.exampl
 #region Push a value on every refresh
 # Before each refresh's upload the session runs the scriptblock on its own runspace (module commands are not there,
 # so it builds SDK records directly), passing the configuration last pulled; a ZabbixProxyDataPage it returns is sent.
-Register-ZbxActiveProxyDataProvider -Name 'uplink' -ScriptBlock {
+Register-ZbxActiveProxyDataProvider -Session 'uplink' -ScriptBlock {
     param($config)
     $item = $config.Items.Values | Where-Object Key -eq 'app.requests'
     $now = [DateTimeOffset]::UtcNow
@@ -47,7 +47,7 @@ Get-ZbxItem -Host 'web-01' | Where-Object Key -eq 'app.requests' | Select-Object
 #region Push only when there is something to send
 # Returning nothing skips the tick. Several providers may be registered: each is asked every tick and their pages
 # are merged into one upload.
-Register-ZbxActiveProxyDataProvider -Name 'uplink' -ScriptBlock {
+Register-ZbxActiveProxyDataProvider -Session 'uplink' -ScriptBlock {
     param($config)
     $item = $config.Items.Values | Where-Object Key -eq 'app.status'
     if (-not $item) { return }

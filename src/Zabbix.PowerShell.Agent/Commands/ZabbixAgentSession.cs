@@ -7,6 +7,7 @@ using Community.Zabbix.Listening;
 using Community.Zabbix.PowerShell.Diagnostics;
 using Community.Zabbix.PowerShell.Sessions;
 using Microsoft.Extensions.Configuration;
+using ZabbixItemCallback = System.Func<Community.Zabbix.ZabbixItemKey, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<Community.Zabbix.ZabbixAgentAnswer>>;
 
 namespace Community.Zabbix.PowerShell.Commands;
 
@@ -24,6 +25,10 @@ public sealed class ZabbixAgentSession : IZabbixSession, IZabbixLoggedSession
 {
     private readonly ZabbixSessionHost _host;
     private readonly ZabbixItemDictionary _handlers;
+    // Each key a scriptblock is registered for, with the answer it replaced at its first registration: a built-in,
+    // bundled or plugin answer to give back when the scriptblock is unregistered, or null where nothing answered the key.
+    private readonly Dictionary<string, ZabbixItemCallback?> _replaced = new(StringComparer.Ordinal);
+    private readonly Lock _registrationGate = new();
     private readonly Lock _bridgeGate = new();
     private ZabbixScriptRunspace? _bridge;
     private int _stopped;
@@ -69,7 +74,7 @@ public sealed class ZabbixAgentSession : IZabbixSession, IZabbixLoggedSession
     /// <summary>
     /// What <c>Initialize-</c>/<c>Publish-ZbxAgentHost</c> provisioned on the server for this session — the host,
     /// its interface and its items — or <see langword="null"/> before either has run. Kept here, per session, never
-    /// static: <c>Get-</c>/<c>Clear-ZbxAgentHost</c> read it to know
+    /// static: <c>Get-</c>/<c>Unpublish-ZbxAgentHost</c> read it to know
     /// exactly what belongs to this session and nothing else. A plain mutable property, not a constructor
     /// dependency: the bookkeeping is optional and starts empty for a session nobody has published yet.
     /// </summary>
@@ -78,7 +83,8 @@ public sealed class ZabbixAgentSession : IZabbixSession, IZabbixLoggedSession
     /// <summary>
     /// Registers <paramref name="scriptBlock"/> under <paramref name="keyName"/> on this session's own dedicated
     /// <see cref="ZabbixScriptRunspace"/> (built lazily, on the first registration) — never on the caller's pipeline
-    /// thread and never on the session's own loop thread, either of which the scriptblock is unsafe to run on.
+    /// thread and never on the session's own loop thread, either of which the scriptblock is unsafe to run on. The answer
+    /// the key had before its first scriptblock is kept for <see cref="UnregisterHandler(string)"/> to give back.
     /// </summary>
     internal void RegisterHandler(string keyName, ScriptBlock scriptBlock)
     {
@@ -86,7 +92,7 @@ public sealed class ZabbixAgentSession : IZabbixSession, IZabbixLoggedSession
         ArgumentNullException.ThrowIfNull(scriptBlock);
         ZabbixScriptRunspace bridge = Bridge();
         string scriptText = scriptBlock.ToString();
-        _handlers[keyName] = async (key, cancellationToken) =>
+        ZabbixItemCallback handler = async (key, cancellationToken) =>
         {
             try
             {
@@ -107,6 +113,36 @@ public sealed class ZabbixAgentSession : IZabbixSession, IZabbixLoggedSession
                 return new ZabbixAgentAnswer(key, null, failure.Message);
             }
         };
+        lock (_registrationGate)
+        {
+            if (!_replaced.ContainsKey(keyName)) _replaced[keyName] = _handlers.TryGetValue(keyName, out ZabbixItemCallback? earlier) ? earlier : null;
+            _handlers[keyName] = handler;
+        }
+    }
+
+    /// <summary>Whether a scriptblock is registered for <paramref name="keyName"/> (<see cref="RegisterHandler(string, ScriptBlock)"/>).</summary>
+    /// <param name="keyName">The key's name.</param>
+    /// <returns><see langword="true"/> when one is; a built-in, bundled or plugin answer alone is not.</returns>
+    internal bool HasRegisteredHandler(string keyName)
+    {
+        lock (_registrationGate) return _replaced.ContainsKey(keyName);
+    }
+
+    /// <summary>
+    /// Removes the scriptblock registered for <paramref name="keyName"/> and gives back the answer it replaced, a built-in,
+    /// bundled or plugin answer of the same name, or none; the session answers from that on its next check.
+    /// </summary>
+    /// <param name="keyName">The key's name.</param>
+    /// <returns><see langword="true"/> when a scriptblock was registered for the key; otherwise <see langword="false"/>, and nothing changes.</returns>
+    internal bool UnregisterHandler(string keyName)
+    {
+        lock (_registrationGate)
+        {
+            if (!_replaced.Remove(keyName, out ZabbixItemCallback? replaced)) return false;
+            if (replaced is null) _handlers.Remove(keyName);
+            else _handlers[keyName] = replaced;
+            return true;
+        }
     }
 
     private ZabbixScriptRunspace Bridge()

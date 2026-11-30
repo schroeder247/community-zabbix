@@ -461,6 +461,79 @@ public sealed class ParameterShapeTests
         Assert.Empty(offenders);
     }
 
+    [Fact]
+    public void Every_parameter_of_a_Zabbix_grammar_is_text_converted_and_checked_at_binding()
+    {
+        // docs/design/powershell-binding.md, "Text in Zabbix's grammars". A request record's member of one of Zabbix's
+        // grammars that a command takes as the parameter of its name is a string, converted by ZabbixTextAttribute<T> and
+        // checked by ValidateZabbixTextAttribute<T> for the member's own type: a typed parameter would read an unquoted 90d
+        // as the number 90. New-ZbxHost's one-interface shorthand takes the interface's port the same way.
+        (Type Cmdlet, string Name, Type Grammar)[] expected = [.. ModuleUnderTest.AllCmdlets
+            .SelectMany(cmdlet => RequestOf(cmdlet) is { } record
+                ? record.GetProperties().Select(member => (cmdlet, member.Name, Grammar: GrammarOf(member.PropertyType)))
+                    .Where(member => member.Grammar is not null && cmdlet.GetProperty(member.Name)?.GetCustomAttributes<ParameterAttribute>().Any() == true)
+                    .Select(member => (cmdlet, member.Name, member.Grammar!))
+                : [])
+            .Append((typeof(Commands.Generated.NewHostCommand), "InterfacePort", typeof(ZabbixPort)))];
+        (Type Cmdlet, string Name, Type Grammar)[] carried = [.. Parameters()
+            .Select(parameter => (parameter.Cmdlet, parameter.Parameter.Name, Grammar: Generic(parameter.Parameter, typeof(ZabbixTextAttribute<>))))
+            .Where(parameter => parameter.Grammar is not null)
+            .Select(parameter => (parameter.Cmdlet, parameter.Name, parameter.Grammar!))];
+
+        string[] offenders = [.. expected
+            .Where(member => member.Cmdlet.GetProperty(member.Name)!.PropertyType != typeof(string)
+                || Generic(member.Cmdlet.GetProperty(member.Name)!, typeof(ZabbixTextAttribute<>)) != member.Grammar
+                || Generic(member.Cmdlet.GetProperty(member.Name)!, typeof(ValidateZabbixTextAttribute<>)) != member.Grammar)
+            .Concat(carried.Where(parameter => !expected.Contains(parameter)))
+            .Select(member => $"{member.Cmdlet.Name} -{member.Name} ({member.Grammar.Name})")];
+
+        Assert.Empty(offenders);
+        Assert.Contains((typeof(Commands.Generated.NewItemCommand), "TrapperHosts", typeof(ZabbixPeer)), expected);
+        Assert.Contains((typeof(Commands.Generated.SetItemCommand), "Key", typeof(ZabbixItemKey)), expected);
+        Assert.Contains((typeof(Commands.Generated.NewHttpTestStepCommand), "Timeout", typeof(ZabbixDuration)), expected);
+        Assert.Contains((typeof(Commands.SetZbxHousekeepingCommand), "CompressOlder", typeof(ZabbixDuration)), expected);
+        Assert.Contains((typeof(Commands.NewZbxHttpTestCommand), "Delay", typeof(ZabbixDuration)), expected);
+        Assert.Contains((typeof(Commands.Generated.SetHostInterfaceCommand), "Port", typeof(ZabbixPort)), expected);
+    }
+
+    // The request record a command's parameters fill: a generated New-'s create request, a generated or singleton Set-'s
+    // update request, a nested-record builder's record, and the web scenario commands' requests.
+    private static Type? RequestOf(Type cmdlet)
+    {
+        if (cmdlet == typeof(Commands.NewZbxHttpTestCommand)) return typeof(ZabbixHttpTestCreateRequest);
+        if (cmdlet == typeof(Commands.SetZbxHttpTestCommand)) return typeof(ZabbixHttpTestUpdateRequest);
+        if (cmdlet.GetProperty("Contract", BindingFlags.NonPublic | BindingFlags.Static)?.PropertyType is { IsGenericType: true } contract) return contract.GetGenericArguments()[0];
+        for (Type? type = cmdlet.BaseType; type is not null; type = type.BaseType)
+        {
+            if (!type.IsGenericType) continue;
+            Type[] arguments = type.GetGenericArguments();
+            switch (type.GetGenericTypeDefinition().Name)
+            {
+                case "ZabbixSetCmdlet`2": return arguments[1];
+                case "ZabbixSingletonSetCmdlet`1": return arguments[0];
+                case "ZabbixNewCmdlet`1":
+                    string entity = arguments[0].FullName!;
+                    string name = (entity.EndsWith("Record", StringComparison.Ordinal) ? entity[..^"Record".Length] : entity) + "CreateRequest";
+                    return arguments[0].Assembly.GetType(name) ?? throw new InvalidOperationException($"{cmdlet.Name}: no {name}");
+            }
+        }
+        return null;
+    }
+
+    // The SDK type of one of Zabbix's grammars a record member holds, the allowed hosts' list as its entry type; null for
+    // any other member.
+    private static Type? GrammarOf(Type member)
+    {
+        Type type = Nullable.GetUnderlyingType(member) ?? member;
+        if (type == typeof(ZabbixInterval) || type == typeof(ZabbixDuration) || type == typeof(ZabbixPort) || type == typeof(ZabbixItemKey)) return type;
+        Type? element = type.IsArray ? type.GetElementType() : type.IsGenericType ? type.GetGenericArguments()[0] : null;
+        return element == typeof(ZabbixPeer) ? element : null;
+    }
+
+    // The type argument of the parameter's attribute of the generic attribute type given; null when it carries none.
+    private static Type? Generic(PropertyInfo parameter, Type attribute)
+        => parameter.GetCustomAttributes().Select(a => a.GetType()).FirstOrDefault(type => type.IsGenericType && type.GetGenericTypeDefinition() == attribute)?.GetGenericArguments()[0];
+
     [Theory]
     [InlineData("2", "00:00:02")]
     [InlineData("1.5", "00:00:01.5000000")]
@@ -547,7 +620,7 @@ public sealed class ParameterShapeTests
             .Select(parameter => $"{parameter.Cmdlet.Name} -{parameter.Parameter.Name}")];
 
         Assert.Empty(refused);
-        Assert.Contains(Parameters(), parameter => parameter.Cmdlet.Name == "WatchZbxItemCommand" && parameter.Parameter.Name == "Interval");
+        Assert.Contains(Parameters(), parameter => parameter.Cmdlet.Name == "StartZbxWatchCommand" && parameter.Parameter.Name == "Interval");
     }
 
     [Theory]

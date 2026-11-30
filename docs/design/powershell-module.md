@@ -13,8 +13,8 @@ output is its module folder:
 | Module | Project | Cmdlets | What |
 | --- | --- | --- | --- |
 | `Community.Zabbix` | `src/Zabbix.PowerShell` (`Community.Zabbix.PowerShell.dll`) | 267 | the API (generated CRUD), connections, `Send-ZbxData` and `Get-ZbxAgentItem`, the server's diagnostics, history, watches, configuration documents, frontend page links (`Show-ZbxPage`); the shared infrastructure below |
-| `Community.Zabbix.Agent` | `src/Zabbix.PowerShell.Agent` (`Community.Zabbix.PowerShell.Agent.dll`) | 20 | active and passive agent sessions, item handlers, agent-host provisioning |
-| `Community.Zabbix.Proxy` | `src/Zabbix.PowerShell.Proxy` (`Community.Zabbix.PowerShell.Proxy.dll`) | 23 | active and passive proxy sessions, proxy protocol builders, the connector stream |
+| `Community.Zabbix.Agent` | `src/Zabbix.PowerShell.Agent` (`Community.Zabbix.PowerShell.Agent.dll`) | 21 | active and passive agent sessions, item handlers, agent-host provisioning |
+| `Community.Zabbix.Proxy` | `src/Zabbix.PowerShell.Proxy` (`Community.Zabbix.PowerShell.Proxy.dll`) | 22 | active and passive proxy sessions, proxy protocol builders, the connector stream |
 
 `Import-Module src/Zabbix.PowerShell/bin/Debug/net10.0/Community.Zabbix.psd1` (pwsh 7.6+, the first PowerShell on .NET 10); the siblings declare
 `RequiredModules = Community.Zabbix`, pinned to the same version in a release build, and no command is hidden behind an experimental feature. Together the three export 310 cmdlets, each documented in its module's built MAML and in one reference page (built under each project's `obj/`, published by docfx).
@@ -219,7 +219,7 @@ where supported) with typed values, positions, pipeline input and globbing, INPU
 Version" link. A parameter whose every `[Parameter]` says `DontShow` (the `-InputObject` a `Get-` or `New-` takes piped
 objects through, a `Set-`'s `-PipedRecord`) is hidden from the user, so no syntax line, parameter entry or input type
 names it. The same run writes **one Markdown reference page per command** (PlatyPS's section order) into
-`docs/reference/<module>/` (267, 20 and 23 pages, each folder with its `README.md` index), committed so it reads on GitHub;
+`docs/reference/<module>/` (267, 21 and 22 pages, each folder with its `README.md` index), committed so it reads on GitHub;
 docfx publishes it as `reference/<module>/`, the page `Get-Help <cmdlet> -Online` opens.
 Six `about_` topics ship in `en-US/`: `about_Community.Zabbix` (the module in one page), `about_Community.Zabbix_Sessions`,
 `about_Community.Zabbix_Properties`, `about_Community.Zabbix_Pipeline`, `about_Community.Zabbix_Filters`, and
@@ -273,8 +273,9 @@ The modules use the SDK as an application does, so whatever a script does, a C# 
   `ZabbixActiveProxy` does.
 - **An agent session** builds `ZabbixActiveAgent` or `ZabbixPassiveAgent` with its builder (`CreateBuilder(name)`,
   `Configure` with the parameters, `UseLogging`, `UseTimeProvider` and `UseMeterFactory` with the module's logging, clock and
-  meters, `ZabbixSessionHost`): its scriptblocks go into the agent's `Items`, its plugins load through the builder's
-  `AddPlugins`, and `Test-ZbxAgentItem` is `ZabbixItemDictionary.AnswerAsync`. A passive proxy session builds
+  meters, `ZabbixSessionHost`): its scriptblocks go into the agent's `Items`, and `Unregister-ZbxAgentHandler` gives a key
+  back the answer its first scriptblock replaced; its plugins load through the builder's `AddPlugins`, and
+  `Test-ZbxAgentItem` is `ZabbixItemDictionary.AnswerAsync`. A passive proxy session builds
   `ZabbixPassiveProxy` the same way, with `OnConfiguration`, `OnStatistics` and one `AddProvider` that answer from what the
   `Register-ZbxPassiveProxy*` commands register while it runs; an active proxy session is a `ZabbixProxyUplink` over a link.
 

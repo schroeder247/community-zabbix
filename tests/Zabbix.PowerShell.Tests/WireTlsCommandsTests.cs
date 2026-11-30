@@ -275,7 +275,7 @@ public sealed class WireTlsCommandsTests : IDisposable
         using Shell shell = Shell.Open();
 
         Run config = shell.Invoke($"Receive-ZbxProxyConfig zbx-proxy 127.0.0.1:{server.Port} -PskIdentity {Identity} -Psk {KeyArgument}");
-        Run data = shell.Invoke($"New-ZbxHistoryValue -ItemId 42 -Value 7 | Send-ZbxProxyData zbx-proxy 127.0.0.1:{server.Port} -PskIdentity {Identity} -Psk {KeyArgument} -Confirm:$false");
+        Run data = shell.Invoke($"New-ZbxProxyHistoryItem -ItemId 42 -Value 7 | Send-ZbxProxyData zbx-proxy 127.0.0.1:{server.Port} -PskIdentity {Identity} -Psk {KeyArgument} -Confirm:$false");
 
         Assert.Empty(config.Errors);
         Assert.IsType<ZabbixProxyConfiguration>(Assert.Single(config.Output).BaseObject);

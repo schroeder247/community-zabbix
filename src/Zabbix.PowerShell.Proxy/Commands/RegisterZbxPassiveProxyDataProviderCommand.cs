@@ -11,7 +11,7 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// <para type="description">
 /// The scriptblock runs on the session's own dedicated
 /// runspace, receiving the configuration held as its argument; its last output, when it is a
-/// <c>ZabbixProxyDataPage</c> (built with <c>New-ZbxHistoryValue</c> etc. and
+/// <c>ZabbixProxyDataPage</c> (built with <c>New-ZbxProxyHistoryItem</c> and
 /// <c>[Community.Zabbix.Proxy.ZabbixProxyDataPage]::new(...)</c>), is merged into the page the server pulls next. Several
 /// providers may be registered; each is called every turn.
 /// </para>
@@ -21,10 +21,10 @@ namespace Community.Zabbix.PowerShell.Commands;
 [OutputType(typeof(ZabbixPassiveProxySession))]
 public sealed class RegisterZbxPassiveProxyDataProviderCommand : ZabbixCmdlet
 {
-    /// <summary>The running passive-proxy session's name.</summary>
-    [Parameter(Mandatory = true, Position = 0, ValueFromPipelineByPropertyName = true)]
+    /// <summary>The running passive-proxy session's name (<c>Start-ZbxPassiveProxy</c>'s <c>-Name</c>).</summary>
+    [Parameter(Mandatory = true, Position = 0)]
     [ValidateNotNullOrWhiteSpace]
-    public string Name { get; set; } = null!;
+    public string Session { get; set; } = null!;
 
     /// <summary>
     /// The provider; receives the held configuration, returns a <c>ZabbixProxyDataPage</c> or nothing.
@@ -39,9 +39,9 @@ public sealed class RegisterZbxPassiveProxyDataProviderCommand : ZabbixCmdlet
     /// <inheritdoc/>
     protected override void ProcessRecord()
     {
-        if (!ZabbixContext.Sessions.TryGet(Name, out ZabbixPassiveProxySession? session))
+        if (!ZabbixContext.Sessions.TryGet(Session, out ZabbixPassiveProxySession? session))
         {
-            WriteError(new ErrorRecord(new ItemNotFoundException($"no passive-proxy session is named '{Name}'"), "ZabbixPassiveProxyNotFound", ErrorCategory.ObjectNotFound, Name));
+            WriteError(new ErrorRecord(new ItemNotFoundException($"no passive-proxy session is named '{Session}'"), "ZabbixPassiveProxyNotFound", ErrorCategory.ObjectNotFound, Session));
             return;
         }
         session.RegisterDataProvider(ScriptBlock);

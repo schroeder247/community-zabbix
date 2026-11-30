@@ -21,7 +21,7 @@ Initialize-ZbxAgentHost [[-HostName] <string>] -Key <string[]> [-HostGroup <stri
 
 ## DESCRIPTION
 
-The Initialize-ZbxAgentHost cmdlet makes sure the server has the host an agent answers as, in -HostGroup, with one agent interface (-InterfaceAddress and -InterfacePort) and one item per key: each key the session named in -Session answers, or each key in -Key. A passive session gets Zabbix agent items, which the server polls on that interface (its port is the session's listener port unless -InterfacePort is given), and an active one active checks; a second run reuses what exists, by host name and then by item key, and adds only what is missing. A new item's value type is the built-in key's own (agent.ping Unsigned; agent.version, agent.hostname and system.uname Character, as Zabbix's own agent templates have them) and -ValueType for every other key: Text unless given, which stores whatever a handler answers; give Unsigned or Float for a key that answers numbers you want to graph. With -Session, what was created is remembered on the session for Get-ZbxAgentHost, Publish-ZbxAgentHost and Clear-ZbxAgentHost; the command writes the host's status only with -PassThru.
+The Initialize-ZbxAgentHost cmdlet makes sure the server has the host an agent answers as, in -HostGroup, with one agent interface (-InterfaceAddress and -InterfacePort) and one item per key: each key the session named in -Session answers, or each key in -Key. A passive session gets Zabbix agent items, which the server polls on that interface (its port is the session's listener port unless -InterfacePort is given), and an active one active checks; a second run reuses what exists, by host name and then by item key, and adds only what is missing. A new item's value type is the built-in key's own (agent.ping Unsigned; agent.version, agent.hostname and system.uname Character, as Zabbix's own agent templates have them) and -ValueType for every other key: Text unless given, which stores whatever a handler answers; give Unsigned or Float for a key that answers numbers you want to graph. With -Session, what was created is remembered on the session for Get-ZbxAgentHost, Publish-ZbxAgentHost and Unpublish-ZbxAgentHost; the command writes the host's status only with -PassThru.
 
 ## EXAMPLES
 
@@ -38,7 +38,7 @@ Creates web-02 (host group -HostGroup, created if missing; 'PowerShell agents' w
 
 ```powershell
 Start-ZbxActiveAgent -Name 'web-agent' -Hostname 'web-02' -Server 'zabbix.example:10051'
-Register-ZbxActiveAgentHandler -Name 'web-agent' -Key 'app.health' -ScriptBlock { 'ok' }
+Register-ZbxActiveAgentHandler -Session 'web-agent' -Key 'app.health' -ScriptBlock { 'ok' }
 Initialize-ZbxAgentHost -Session 'web-agent' -HostGroup 'Web servers' -PassThru | ForEach-Object Items
 Get-ZbxItem -Host 'web-02' | Select-Object Key, ValueType | Sort-Object Key
 Stop-ZbxActiveAgent -Name 'web-agent'
@@ -60,7 +60,7 @@ Idempotent by host name and item key: a second run reuses the host, interface an
 
 ```powershell
 Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-02' -AllowedPeer '10.0.0.0/24' -Port 30150
-Register-ZbxPassiveAgentHandler -Name 'web-agent' -Key 'app.health' -ScriptBlock { 'ok' }
+Register-ZbxPassiveAgentHandler -Session 'web-agent' -Key 'app.health' -ScriptBlock { 'ok' }
 Initialize-ZbxAgentHost -Session 'web-agent' -HostGroup 'Web servers' -InterfaceAddress '10.0.0.7' -PassThru | ForEach-Object Items
 Stop-ZbxPassiveAgent -Name 'web-agent'
 ```
@@ -86,7 +86,7 @@ The running agent session whose handler keys become items, and which remembers w
 
 ### -Key
 
-The item keys to create, when there is no running session to read them from. Nothing is remembered about what was created, so Get-, Publish- and Clear-ZbxAgentHost cannot act on it later.
+The item keys to create, when there is no running session to read them from. Nothing is remembered about what was created, so Get-, Publish- and Unpublish-ZbxAgentHost cannot act on it later.
 
 | | |
 | --- | --- |

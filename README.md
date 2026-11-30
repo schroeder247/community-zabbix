@@ -255,7 +255,7 @@ Send-ZbxData -Server zbx-server-01 -HostName web-01 -Key app.requests -Value 42
 
 Import-Module Community.Zabbix.Agent
 Start-ZbxActiveAgent -Name web -HostName web-01 -Server zbx-server-01
-Register-ZbxAgentHandler -Name web -Key app.version -ScriptBlock { '2.4.1' }
+Register-ZbxAgentHandler -Session web -Key app.version -ScriptBlock { '2.4.1' }
 ```
 
 See [PowerShell](docs/guides/powershell.md) and the [command reference](docs/reference/Community.Zabbix/README.md).

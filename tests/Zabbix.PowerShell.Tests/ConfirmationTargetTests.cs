@@ -85,7 +85,7 @@ public sealed class ConfirmationTargetTests
 
     [Theory]
     [InlineData("Invoke-ZbxScript x -Host x -EventId 7", "AmbiguousParameterSet")]
-    [InlineData("Watch-ZbxItem w -HostName x -Group g", "AmbiguousParameterSet")]
+    [InlineData("Start-ZbxWatch w -HostName x -Group g", "AmbiguousParameterSet")]
     public async Task Parameters_that_exclude_each_other_are_a_binding_error_before_anything_runs(string command, string error)
     {
         await using FakeZabbix server = await FakeZabbix.StartAsync();

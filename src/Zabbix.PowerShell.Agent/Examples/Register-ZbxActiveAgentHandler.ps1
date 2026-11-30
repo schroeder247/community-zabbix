@@ -4,7 +4,7 @@
 .SYNOPSIS
 Registers a scriptblock that answers an item key on a running active agent session.
 .DESCRIPTION
-The Register-ZbxActiveAgentHandler cmdlet adds a handler to the active agent session named in -Name: a scriptblock
+The Register-ZbxActiveAgentHandler cmdlet adds a handler to the active agent session named in -Session: a scriptblock
 that answers -Key, run on the session's own runspace with the parsed key as its argument; its last output, as text, is
 the value the agent pushes for every active item with that key. A binding from New-ZbxAgentHandler can be piped in
 instead. It refuses a passive session; Register-ZbxAgentHandler takes either kind. It writes the session only with
@@ -29,7 +29,7 @@ do {
 # The scriptblock runs on the session's own runspace (module commands and your variables are not there); its last
 # output, as text, is the value the agent pushes for app.health. Test-ZbxAgentItem -Session answers it locally.
 Start-ZbxActiveAgent -Name 'web-agent' -Hostname 'web-01' -Server 'zabbix.example:10051'
-Register-ZbxActiveAgentHandler -Name 'web-agent' -Key 'app.health' -ScriptBlock { 'ok' }
+Register-ZbxActiveAgentHandler -Session 'web-agent' -Key 'app.health' -ScriptBlock { 'ok' }
 Test-ZbxAgentItem -Key 'app.health' -Session 'web-agent' | Select-Object Key, Value, IsSupported
 Stop-ZbxActiveAgent -Name 'web-agent'
 #endregion
@@ -38,7 +38,7 @@ Stop-ZbxActiveAgent -Name 'web-agent'
 # Register right after starting: a check that runs before the handler exists is sent as not supported, and the
 # server shows the item unsupported until the next good value. The item's LastValue is what the server stored.
 Start-ZbxActiveAgent -Name 'web-agent' -Hostname 'web-01' -Server 'zabbix.example:10051'
-Register-ZbxActiveAgentHandler -Name 'web-agent' -Key 'app.queue' -ScriptBlock {
+Register-ZbxActiveAgentHandler -Session 'web-agent' -Key 'app.queue' -ScriptBlock {
     param($key)
     @{ orders = 12; mail = 0 }[$key.Parameters[0]]
 }
@@ -53,7 +53,7 @@ Start-ZbxActiveAgent -Name 'web-agent' -Hostname 'web-01' -Server 'zabbix.exampl
 @(
     New-ZbxAgentHandler -Key 'app.health' -ScriptBlock { 'ok' }
     New-ZbxAgentHandler -Key 'app.version' -ScriptBlock { '2.4.1' }
-) | Register-ZbxActiveAgentHandler -Name 'web-agent'
+) | Register-ZbxActiveAgentHandler -Session 'web-agent'
 'app.health', 'app.version' | Test-ZbxAgentItem -Session 'web-agent' | Select-Object Key, Value
 Stop-ZbxActiveAgent -Name 'web-agent'
 #endregion

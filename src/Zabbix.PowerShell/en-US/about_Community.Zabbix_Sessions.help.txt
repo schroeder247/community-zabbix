@@ -74,16 +74,19 @@ LONG DESCRIPTION
 
     Running sessions
         Some cmdlets start something that keeps running after they return:
-        Watch-ZbxItem (a watcher), Start-ZbxActiveAgent,
+        Start-ZbxWatch (a watcher), Start-ZbxActiveAgent,
         Start-ZbxPassiveAgent, Start-ZbxActiveProxy, Start-ZbxPassiveProxy.
         Each is kept in the runspace's context under the -Name it was
         started with (unique per kind), found by that name by the next
-        command (Receive-ZbxWatch -Name, Get-ZbxActiveAgentStatus -Name,
-        Register-ZbxActiveAgentHandler -Name, ...) and stopped by the
-        matching Stop- cmdlet, by Remove-Module, or by the runspace
-        closing. (Get-ZbxContext).SessionCount counts them.
+        command and stopped by the matching Stop- cmdlet, by Remove-Module,
+        or by the runspace closing. A command that acts on the session
+        itself takes the name as -Name (Receive-ZbxWatch -Name,
+        Get-ZbxActiveAgentStatus -Name); one that acts on something in it
+        takes it as -Session (Register-ZbxActiveAgentHandler -Session,
+        Initialize-ZbxAgentHost -Session). (Get-ZbxContext).SessionCount
+        counts them.
 
-            Watch-ZbxItem -Name cpu -HostName 'web-01' -Key 'system.cpu.load'
+            Start-ZbxWatch -Name cpu -HostName 'web-01' -Key 'system.cpu.load'
             Receive-ZbxWatch -Name cpu | Select-Object -First 5   # waits for each value
             Stop-ZbxWatch -Name cpu
 
@@ -125,4 +128,4 @@ SEE ALSO
     Connect-ZbxServer
     Disconnect-ZbxServer
     Get-ZbxContext
-    Watch-ZbxItem
+    Start-ZbxWatch

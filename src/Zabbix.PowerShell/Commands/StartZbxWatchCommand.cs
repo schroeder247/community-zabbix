@@ -7,17 +7,23 @@ using Community.Zabbix.PowerShell.Diagnostics;
 namespace Community.Zabbix.PowerShell.Commands;
 
 /// <summary>
-/// <para type="synopsis">Watches items on a cadence: every value they collect from the moment the watch starts, kept running as a session.</para>
+/// <para type="synopsis">Starts a watch of items on a cadence: every value they collect from the moment it starts, kept running as a session.</para>
 /// <para type="description">
 /// The scope is <c>-HostName</c> and <c>-Key</c> (one item), <c>-HostName</c> alone (a host's items), <c>-Group</c> (a
 /// host group's items), or every host when none are given. Read the values with <c>Receive-ZbxWatch -Name</c>; stop it
 /// with <c>Stop-ZbxWatch -Name</c>. It starts a session, so it honours <c>-WhatIf</c> and <c>-Confirm</c>
-/// (ConfirmImpact Medium), as the <c>Start-Zbx</c> session commands do.
+/// (ConfirmImpact Medium), as the other <c>Start-Zbx</c> session commands do.
 /// </para>
 /// </summary>
-[Cmdlet(VerbsCommon.Watch, "ZbxItem", SupportsShouldProcess = true, DefaultParameterSetName = ParameterSets.Every)]
+/// <remarks>
+/// <c>Start</c>, not <c>Watch</c>: the command begins an operation that runs on after it returns, and the watch is the
+/// resource its family (<c>Get-</c>, <c>Receive-</c>, <c>Show-</c>, <c>Stop-ZbxWatch</c>) acts on, as <c>Start-Job</c>
+/// begins what <c>Receive-Job</c> and <c>Stop-Job</c> act on (Learn, "Approved Verbs for PowerShell Commands", Invoke vs.
+/// Start).
+/// </remarks>
+[Cmdlet(VerbsLifecycle.Start, "ZbxWatch", SupportsShouldProcess = true, DefaultParameterSetName = ParameterSets.Every)]
 [OutputType(typeof(ZabbixWatch))]
-public sealed class WatchZbxItemCommand : ZabbixServerCmdlet
+public sealed class StartZbxWatchCommand : ZabbixServerCmdlet
 {
     /// <summary>The name this watch is kept under; unique among the runspace's watches.</summary>
     [Parameter(Mandatory = true, Position = 0)]

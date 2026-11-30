@@ -46,7 +46,7 @@ Test-ZbxAgentItem -Key 'agent.hostname' -Hostname 'web-01' -Raw
 
 ```powershell
 Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-01' -Port 30150
-Register-ZbxPassiveAgentHandler -Name 'web-agent' -Key 'app.health' -ScriptBlock { 'ok' }
+Register-ZbxPassiveAgentHandler -Session 'web-agent' -Key 'app.health' -ScriptBlock { 'ok' }
 Test-ZbxAgentItem -Key 'app.health' -Session 'web-agent' | Select-Object Key, Value, IsSupported, Error
 Test-ZbxAgentItem -Key 'no.such.key' -Session 'web-agent' | Select-Object Key, Value, IsSupported, Error
 Stop-ZbxPassiveAgent -Name 'web-agent'
@@ -58,7 +58,7 @@ Stop-ZbxPassiveAgent -Name 'web-agent'
 
 ```powershell
 Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-01' -Port 30150
-Register-ZbxPassiveAgentHandler -Name 'web-agent' -Key 'app.disk.alarm' -ScriptBlock {
+Register-ZbxPassiveAgentHandler -Session 'web-agent' -Key 'app.disk.alarm' -ScriptBlock {
     if ([double](Test-ZbxAgentItem -Key 'vfs.fs.size[/,pused]' -Raw) -gt 90) { 1 } else { 0 }
 }
 Test-ZbxAgentItem -Key 'app.disk.alarm' -Session 'web-agent' -Raw

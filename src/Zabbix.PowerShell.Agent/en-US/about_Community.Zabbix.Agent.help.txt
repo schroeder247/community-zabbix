@@ -41,18 +41,20 @@ LONG DESCRIPTION
 
         Each session is kept in this runspace under its -Name, unique among
         the agent sessions (active and passive alike), and found by that name
-        by the other commands:
-        Get-ZbxActiveAgentStatus and Get-ZbxPassiveAgentStatus show the
-        running sessions. A session runs in the background until it is
+        by the other commands: as -Name by those that act on the session
+        itself (Get-ZbxActiveAgentStatus and Get-ZbxPassiveAgentStatus show
+        the running sessions), as -Session by those that act on something in
+        it (the handler and host commands). A session runs in the background until it is
         stopped or the runspace closes (about_Community.Zabbix_Sessions).
 
     Handlers
         Register-ZbxActiveAgentHandler, Register-ZbxPassiveAgentHandler (or
         Register-ZbxAgentHandler, for either kind) add a scriptblock that
-        answers -Key. Its first argument is the parsed key, so
-        app.queue[orders] arrives with Parameters = orders; its last output,
-        as text, is the value. New-ZbxAgentHandler builds a key and
-        scriptblock binding to pipe into several sessions.
+        answers -Key in the session named in -Session. Its first argument is
+        the parsed key, so app.queue[orders] arrives with Parameters = orders;
+        its last output, as text, is the value. New-ZbxAgentHandler builds a
+        key and scriptblock binding to pipe into several sessions, and
+        Unregister-ZbxAgentHandler removes a key's scriptblock.
 
         A handler runs in the session's own runspace, not the caller's: it
         has Community.Zabbix and this module imported, but not the caller's
@@ -67,7 +69,7 @@ LONG DESCRIPTION
         A scriptblock goes into the agent's Items, the same table a .NET
         application adds its keys to (agent.Items.Add), so it answers as a
         C# handler does, and it replaces a plugin's key or a built-in key of
-        the same name.
+        the same name until Unregister-ZbxAgentHandler puts that answer back.
 
     Plugins
         Start-ZbxActiveAgent and Start-ZbxPassiveAgent load .NET item
@@ -101,8 +103,8 @@ LONG DESCRIPTION
         Publish-ZbxAgentHost adds items for handlers registered later (and,
         with -RemoveStale, removes those it created for keys no longer
         answered), Get-ZbxAgentHost reads the host back with each item's
-        HasLocalHandler, Export-ZbxAgentTemplate exports it, and
-        Clear-ZbxAgentHost deletes what was created, never a host or item
+        HasLocalHandler, Export-ZbxAgentHost exports it, and
+        Unpublish-ZbxAgentHost deletes what was created, never a host or item
         that existed before. The server starts checking a new host when its
         configuration cache reloads (CacheUpdateFrequency, 60 s by default).
 
@@ -120,7 +122,7 @@ LONG DESCRIPTION
         passive one closes its listener and frees the port) and remove it
         from the runspace; Remove-Module and the runspace closing stop every
         session. Stopping a session leaves the host and items on the server:
-        run Clear-ZbxAgentHost first to remove them.
+        run Unpublish-ZbxAgentHost first to remove them.
 
 EXAMPLES
     Run a passive agent with one custom key, ask it locally, have the server
@@ -128,11 +130,11 @@ EXAMPLES
 
         Connect-ZbxServer -Uri https://zabbix.example/ -ApiToken $token
         Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-02' -AllowedPeer '127.0.0.1', '10.0.0.0/24' -Port 30150
-        Register-ZbxPassiveAgentHandler -Name 'web-agent' -Key 'app.health' -ScriptBlock { 'ok' }
+        Register-ZbxPassiveAgentHandler -Session 'web-agent' -Key 'app.health' -ScriptBlock { 'ok' }
         Get-ZbxAgentItem -Agent '127.0.0.1:30150' -Key 'app.health', 'agent.version'
         Initialize-ZbxAgentHost -Session 'web-agent' -HostGroup 'Web servers' -InterfaceAddress '10.0.0.7' -PassThru
         Get-ZbxPassiveAgentLog -Name 'web-agent' -Tail 10
-        Clear-ZbxAgentHost -Session 'web-agent' -Confirm:$false
+        Unpublish-ZbxAgentHost -Session 'web-agent' -Confirm:$false
         Stop-ZbxPassiveAgent -Name 'web-agent'
 
 NOTE
@@ -155,6 +157,7 @@ SEE ALSO
     Start-ZbxActiveAgent
     Start-ZbxPassiveAgent
     Register-ZbxAgentHandler
+    Unregister-ZbxAgentHandler
     Initialize-ZbxAgentHost
 
 KEYWORDS

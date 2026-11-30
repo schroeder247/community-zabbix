@@ -21,7 +21,7 @@ The Send-ZbxProxyData cmdlet sends the history values in -History to the server'
 
 ```powershell
 $item = Get-ZbxItem -Host 'web-01' | Where-Object Key -eq 'app.requests'
-$entry = New-ZbxHistoryDataEntry -ItemId $item.ItemId -Value 42
+$entry = New-ZbxProxyHistoryItem -ItemId $item.ItemId -Value 42
 Send-ZbxProxyData -ProxyName 'proxy-01' -Server 'zabbix.example:10051' -History $entry | Select-Object Response, Info, Upload
 ```
 
@@ -32,7 +32,7 @@ One 'proxy data' request on its own connection, no session. The server takes val
 ```powershell
 $item = Get-ZbxItem -Host 'web-01' | Where-Object Key -eq 'app.requests'
 $start = [DateTimeOffset]::UtcNow.AddMinutes(-3).ToUnixTimeSeconds()
-0..2 | ForEach-Object { New-ZbxHistoryDataEntry -ItemId $item.ItemId -Value (10 * $_) -Clock ($start + 60 * $_) } |
+0..2 | ForEach-Object { New-ZbxProxyHistoryItem -ItemId $item.ItemId -Value (10 * $_) -Clock ($start + 60 * $_) } |
     Send-ZbxProxyData -ProxyName 'proxy-01' -Server 'zabbix.example:10051' | Out-Null
 Start-Sleep -Seconds 5
 Get-ZbxHistory -Id $item.ItemId -SortField clock | Select-Object Clock, Value
@@ -44,7 +44,7 @@ The piped entries are gathered and sent as one page in one request. -Clock stamp
 
 ```powershell
 $item = Get-ZbxItem -Host 'web-01' | Where-Object Key -eq 'app.requests'
-$page = 1..3 | ForEach-Object { New-ZbxHistoryDataEntry -ItemId $item.ItemId -Value $_ }
+$page = 1..3 | ForEach-Object { New-ZbxProxyHistoryItem -ItemId $item.ItemId -Value $_ }
 Send-ZbxProxyData -ProxyName 'proxy-01' -Server 'zabbix.example:10051' -History $page -More -ProxyDelay 120 |
     Select-Object Response, Upload
 ```

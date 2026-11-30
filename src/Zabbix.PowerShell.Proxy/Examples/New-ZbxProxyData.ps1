@@ -5,7 +5,7 @@
 Builds a proxy data request without sending it.
 .DESCRIPTION
 The New-ZbxProxyData cmdlet builds the proxy data request an active proxy sends the server: the proxy's name, a
-session token, and the history values in -History, from New-ZbxHistoryValue or New-ZbxHistoryDataEntry. It writes the
+session token, and the history values in -History, from New-ZbxProxyHistoryItem. It writes the
 request for inspection, or for a send a script makes itself; Send-ZbxProxyData builds and sends one in a single step.
 Nothing is sent to the server.
 #>
@@ -16,9 +16,9 @@ New-ZbxProxyData -ProxyName 'proxy-01' -Session ([guid]::NewGuid().ToString('N')
 #endregion
 
 #region Wrap history values in the request
-# -History takes entries from New-ZbxHistoryDataEntry; the request carries them as its 'history data' array.
+# -History takes entries from New-ZbxProxyHistoryItem; the request carries them as its 'history data' array.
 $item = Get-ZbxItem -Host 'web-01' | Where-Object Key -eq 'app.requests'
-$history = 1..3 | ForEach-Object { New-ZbxHistoryDataEntry -ItemId $item.ItemId -Value (10 * $_) }
+$history = 1..3 | ForEach-Object { New-ZbxProxyHistoryItem -ItemId $item.ItemId -Value (10 * $_) }
 (New-ZbxProxyData -ProxyName 'proxy-01' -Session ([guid]::NewGuid().ToString('N')) -History $history).History |
     Select-Object Id, ItemId, Value
 #endregion

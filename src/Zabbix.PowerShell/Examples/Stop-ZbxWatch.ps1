@@ -1,7 +1,7 @@
 # This Source Code Form is subject to the terms of the Mozilla Public
 # License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
-Watch-ZbxItem -Name 'requests' -HostName 'web-01' -Key 'app.requests'
-Watch-ZbxItem -Name 'linux' -Group 'Linux servers'
+Start-ZbxWatch -Name 'requests' -HostName 'web-01' -Key 'app.requests'
+Start-ZbxWatch -Name 'linux' -Group 'Linux servers'
 
 <#
 .SYNOPSIS
@@ -12,7 +12,7 @@ every Receive-ZbxWatch reading from it, and removes it from the runspace. A watc
 -WhatIf shows which watch it would stop. It writes nothing.
 #>
 #region Stop a watch by name
-# -Name (position 0) is the name Watch-ZbxItem gave the watch.
+# -Name (position 0) is the name Start-ZbxWatch gave the watch.
 Stop-ZbxWatch -Name 'requests'
 #endregion
 

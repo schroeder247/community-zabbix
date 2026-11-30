@@ -9,7 +9,7 @@ using Community.Zabbix.Protocol;
 
 namespace Community.Zabbix.PowerShell.Tests;
 
-/// <summary>The passive-proxy listener: <c>Start-/Get-/Stop-ZbxPassiveProxy</c>, <c>Get-ZbxPassiveProxyLog</c>, <c>Send-ZbxPassiveProxyHistory</c>.</summary>
+/// <summary>The passive-proxy listener: <c>Start-/Get-/Stop-ZbxPassiveProxy</c>, <c>Get-ZbxPassiveProxyLog</c>, <c>Write-ZbxPassiveProxyHistory</c>.</summary>
 public sealed class PassiveProxyCommandsTests
 {
     [Fact]
@@ -84,7 +84,7 @@ public sealed class PassiveProxyCommandsTests
         {
             shell.Invoke("Start-ZbxPassiveProxy probe 127.0.0.1 -Version 7.4 -Port 0 -Confirm:$false");
 
-            Run sent = shell.Invoke("Send-ZbxPassiveProxyHistory probe web-01 agent.ping 1 -Confirm:$false");
+            Run sent = shell.Invoke("Write-ZbxPassiveProxyHistory probe web-01 agent.ping 1 -Confirm:$false");
 
             Assert.Empty(sent.Errors);
         }
@@ -99,7 +99,7 @@ public sealed class PassiveProxyCommandsTests
     {
         using Shell shell = Shell.Open();
 
-        Run run = shell.Invoke("Send-ZbxPassiveProxyHistory nope web-01 agent.ping 1 -Confirm:$false");
+        Run run = shell.Invoke("Write-ZbxPassiveProxyHistory nope web-01 agent.ping 1 -Confirm:$false");
 
         Assert.Contains("ZabbixPassiveProxyNotFound", Assert.Single(run.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
     }

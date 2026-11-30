@@ -5,8 +5,8 @@ using System.Management.Automation;
 namespace Community.Zabbix.PowerShell.Commands;
 
 /// <summary>
-/// <para type="synopsis">Removes the items and (if <c>Initialize-ZbxAgentHost</c> created it) the host a running
-/// session provisioned.</para>
+/// <para type="synopsis">Unpublishes what a running session provisioned: its items and, if <c>Initialize-ZbxAgentHost</c>
+/// created it, its host.</para>
 /// <para type="description">
 /// Only ever removes what <c>Initialize-</c>/<c>Publish-ZbxAgentHost</c> recorded on the session as put on the server:
 /// every tracked item always, the interface and host only when <c>Initialize-ZbxAgentHost</c> created them — a host
@@ -17,12 +17,14 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// <remarks>
 /// Only ever removes what the session's own <see cref="ZabbixAgentHostRecord"/> says this bookkeeping put on the
 /// server: every tracked item always, the interface and host only when this bookkeeping is the one that created
-/// them — an <c>Initialize-ZbxAgentHost</c> onto an already-existing host never deletes that host.
+/// them — an <c>Initialize-ZbxAgentHost</c> onto an already-existing host never deletes that host. <c>Unpublish</c>, the
+/// pair of <c>Publish</c>, not <c>Clear</c>, which empties a container and keeps it (Learn, "Approved Verbs for
+/// PowerShell Commands").
 /// </remarks>
-[Cmdlet(VerbsCommon.Clear, "ZbxAgentHost", SupportsShouldProcess = true, ConfirmImpact = ConfirmImpact.High)]
-public sealed class ClearZbxAgentHostCommand : ZabbixAgentHostCommand
+[Cmdlet(VerbsData.Unpublish, "ZbxAgentHost", SupportsShouldProcess = true, ConfirmImpact = ConfirmImpact.High)]
+public sealed class UnpublishZbxAgentHostCommand : ZabbixAgentHostCommand
 {
-    /// <summary>Clears without the confirmation prompt <c>ConfirmImpact.High</c> otherwise asks for; <c>-WhatIf</c> and an explicit <c>-Confirm</c> still apply.</summary>
+    /// <summary>Unpublishes without the confirmation prompt <c>ConfirmImpact.High</c> otherwise asks for; <c>-WhatIf</c> and an explicit <c>-Confirm</c> still apply.</summary>
     [Parameter]
     public SwitchParameter Force { get; set; }
 
@@ -31,7 +33,7 @@ public sealed class ClearZbxAgentHostCommand : ZabbixAgentHostCommand
     {
         if (!TryGetSession(out ZabbixAgentSession session)) return;
         if (!TryGetRecord(session, out ZabbixAgentHostRecord? record)) return;
-        if (!ShouldProcessUnlessForced(record.HostName, "Clear agent host", Force)) return;
+        if (!ShouldProcessUnlessForced(record.HostName, "Unpublish agent host", Force)) return;
 
         if (TryRun(cancellationToken => ZabbixAgentHostProvisioning.ClearAsync(ZabbixClient, record, cancellationToken), Session))
             session.HostRecord = null;

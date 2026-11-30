@@ -20,9 +20,9 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// <c>Export-ZbxConfiguration</c>/<c>Copy-ZbxHost</c> use, scoped to the one host; it is never shaped client-side, so
 /// there is no separate document model to keep in sync with the server's.
 /// </remarks>
-[Cmdlet(VerbsData.Export, "ZbxAgentTemplate", SupportsShouldProcess = true, DefaultParameterSetName = "Pipeline")]
+[Cmdlet(VerbsData.Export, "ZbxAgentHost", SupportsShouldProcess = true, DefaultParameterSetName = "Pipeline")]
 [OutputType(typeof(string))]
-public sealed class ExportZbxAgentTemplateCommand : ZabbixAgentHostCommand
+public sealed class ExportZbxAgentHostCommand : ZabbixAgentHostCommand
 {
     /// <summary>Export format: <c>Json</c> (default), <c>Xml</c> or <c>Yaml</c>.</summary>
     [Parameter]
@@ -65,7 +65,7 @@ public sealed class ExportZbxAgentTemplateCommand : ZabbixAgentHostCommand
                 WriteError(ambiguous);
                 return;
             }
-            if (!ShouldProcess(resolved, "Write agent template export")) return;
+            if (!ShouldProcess(resolved, "Write agent host export")) return;
             file = resolved;
         }
 

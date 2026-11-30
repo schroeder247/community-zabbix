@@ -168,7 +168,7 @@ public sealed class ProxyClientCommandsTests
         try
         {
             Run run = shell.Invoke($"""
-                $item = New-ZbxHistoryValue -ItemId 42 -Value '7'
+                $item = New-ZbxProxyHistoryItem -ItemId 42 -Value '7'
                 Send-ZbxProxyData zbx-proxy '127.0.0.1:{server.Port}' $item
                 """);
 
@@ -193,7 +193,7 @@ public sealed class ProxyClientCommandsTests
         try
         {
             Run run = shell.Invoke($"""
-                New-ZbxHistoryValue -ItemId 42 -Value '7' | Send-ZbxProxyData zbx-proxy '127.0.0.1:{server.Port}' -Version 7.0.0
+                New-ZbxProxyHistoryItem -ItemId 42 -Value '7' | Send-ZbxProxyData zbx-proxy '127.0.0.1:{server.Port}' -Version 7.0.0
                 """);
 
             Assert.Empty(run.Errors);
@@ -215,7 +215,7 @@ public sealed class ProxyClientCommandsTests
         try
         {
             Run run = shell.Invoke($"""
-                $item = New-ZbxHistoryValue -ItemId 42 -Value '7'
+                $item = New-ZbxProxyHistoryItem -ItemId 42 -Value '7'
                 Send-ZbxProxyData zbx-proxy '127.0.0.1:{server.Port}' $item -WhatIf
                 """);
 
@@ -234,7 +234,7 @@ public sealed class ProxyClientCommandsTests
     {
         using Shell shell = Shell.Open();
 
-        Run run = shell.Invoke("New-ZbxHistoryValue -ItemId 100 -Value '42' -Clock 1000 -Ns 500 -Id 1");
+        Run run = shell.Invoke("New-ZbxProxyHistoryItem -ItemId 100 -Value '42' -Clock 1000 -Ns 500 -Id 1");
 
         var item = Assert.IsType<ZabbixProxyHistoryItem>(Assert.Single(run.Output).BaseObject);
         Assert.Equal((100UL, "42", DateTimeOffset.FromUnixTimeSeconds(1000).AddTicks(5), 1L), (item.ItemId, item.Value, item.Clock, item.Sequence));
@@ -245,7 +245,7 @@ public sealed class ProxyClientCommandsTests
     {
         using Shell shell = Shell.Open();
 
-        Run run = shell.Invoke("1..3 | ForEach-Object { New-ZbxHistoryDataEntry -ItemId 1 -Value \"$_\" }");
+        Run run = shell.Invoke("1..3 | ForEach-Object { New-ZbxProxyHistoryItem -ItemId 1 -Value \"$_\" }");
 
         var items = run.Output.Select(o => (ZabbixProxyHistoryItem)o.BaseObject).ToArray();
         Assert.Equal(3, items.Length);
@@ -258,7 +258,7 @@ public sealed class ProxyClientCommandsTests
         using Shell shell = Shell.Open();
 
         Run run = shell.Invoke("""
-            $item = New-ZbxHistoryValue -ItemId 1 -Value 'x' -Clock 1 -Ns 0 -Id 1
+            $item = New-ZbxProxyHistoryItem -ItemId 1 -Value 'x' -Clock 1 -Ns 0 -Id 1
             New-ZbxProxyData zbx-proxy session123 @($item) -ProxyDelay 5
             """);
 

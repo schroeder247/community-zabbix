@@ -13,7 +13,7 @@ Get-ZbxWatch [[-Name] <string>] [<CommonParameters>]
 
 ## DESCRIPTION
 
-The Get-ZbxWatch cmdlet writes the watches Watch-ZbxItem started in this runspace, or the one named in -Name: each with its name, when it started, how many reads succeeded and failed, and how many values its readers dropped. It reads only the runspace's own watches and sends nothing to the server.
+The Get-ZbxWatch cmdlet writes the watches Start-ZbxWatch started in this runspace, or the one named in -Name: each with its name, when it started, how many reads succeeded and failed, and how many values its readers dropped. It reads only the runspace's own watches and sends nothing to the server.
 
 ## EXAMPLES
 
@@ -60,7 +60,7 @@ None.
 
 ## OUTPUTS
 
-- `ZabbixWatch`: Represents a running IZabbixWatcher, kept in the runspace's Sessions by name: started by Watch-ZbxItem, found by Get-ZbxWatch, read by Receive-ZbxWatch, stopped by Stop-ZbxWatch — or when the runspace closes.
+- `ZabbixWatch`: Represents a running IZabbixWatcher, kept in the runspace's Sessions by name: started by Start-ZbxWatch, found by Get-ZbxWatch, read by Receive-ZbxWatch, stopped by Stop-ZbxWatch — or when the runspace closes.
 
 ## RELATED LINKS
 

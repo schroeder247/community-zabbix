@@ -261,6 +261,25 @@ The module implements the verdicts above:
   text: one string is that grammar (`'a;b'` fails over, `'a,b'` sends to two destinations), and a list is one HA
   cluster, as everywhere else (`ZabbixServerActiveAttribute`). `Get-ZbxAgentItem -Agent` is an agent's `DnsEndPoint`,
   whose port is 10050 when the text names none.
+- **Text in Zabbix's grammars.** A parameter whose field is one of Zabbix's grammars (an update interval, a length of
+  time, a port, the allowed hosts, an item key: `-Delay`, `-History`, `-Timeout`, `-Port`, `-TrapperHosts`, `-Key`, the
+  housekeeper's periods) is a `string`, because in argument mode PowerShell reads an unquoted `90d` as the decimal 90,
+  `1y` as an sbyte and `30s` as a short ([about_Numeric_Literals](https://learn.microsoft.com/powershell/module/microsoft.powershell.core/about/about_numeric_literals)),
+  and only a string parameter binds the text the script was written in: a `ZabbixDuration` parameter would send `-History
+  90d` as 90 seconds, silently. The strongly typed parameter the cmdlet guidelines ask for (SD03, "use strongly-typed .NET
+  types") is had at binding instead: the generator puts `ZabbixTextAttribute<T>`, a transformation, and
+  `ValidateZabbixTextAttribute<T>`, a validation, on every such parameter, `T` the SDK type that reads the field
+  (`ZabbixInterval`, `ZabbixDuration`, `ZabbixPort`, `ZabbixPeer`, `ZabbixItemKey`), `New-ZbxHost`'s one-interface
+  `-InterfacePort` included, and the hand-written commands put them on theirs (`Set-ZbxHousekeeping`,
+  `Set-ZbxAuthentication -JitProvisionInterval`, `New-` and `Set-ZbxHttpTest -Delay`). The transformation turns a `TimeSpan` into the length Zabbix writes (`90d`), a
+  `T` into its text, an `IPAddress` or an `IPNetwork` into the entry that allows it, and an array into the comma-separated
+  list, and passes anything else through untouched, so the engine keeps the typed text; the validation reads the final
+  text with `T` and fails with the SDK's message, a `ParameterArgumentValidationError` that names the parameter, before
+  the command runs. `ParameterShapeTests` holds every such parameter to both attributes, by the type of the request
+  record's member. A record piped into a `Set-` binds its own fields by property name, so they're read the same way: a
+  value the SDK can't read stops that record's binding with the same error, where it used to be dropped before the request
+  was built. Expression mode is the engine's own: an unquoted `90d` there is the decimal 90 before any binding
+  (`@{ History = 90d }` sends 90), so text in a hashtable or a variable is quoted (`'90d'`).
 - **Parameter names and aliases.** A generated parameter is named by the words of its wire field
   (`schema/words.json`); no other spelling is kept as an alias, because an alias is permanent API once released. An alias stays only where it binds what a name cannot:
   `-Id` on every `-InputObject`; a piped object's own id property on a reference filter or an owner (`-HostId` on
@@ -276,7 +295,10 @@ The module implements the verdicts above:
   where a standard name fits (`-Name`, `-Id`, `-InputObject`, `-PassThru`, `-Force`, `-Credential`, `-Path` and
   `-LiteralPath`, `-ComputerName`), the parameter takes the standard name and a more specific name is its alias;
   parameter names are singular, also for arrays; one concept takes one name and one type on every command of the three
-  modules; and a file is `-Path` (wildcards, alias `-PSPath`) with a separate `-LiteralPath`, at position 0 on an
+  modules; `-Name` names the resource the command's noun is, so a session's own commands take its name as `-Name`
+  (`Stop-ZbxPassiveAgent -Name`) and a command that acts on something in it as `-Session`
+  (`Register-ZbxAgentHandler -Session`, `Initialize-ZbxAgentHost -Session`); and a file is `-Path` (wildcards, alias
+  `-PSPath`) with a separate `-LiteralPath`, at position 0 on an
   `Import-` command as on `Import-Csv`. A machine to reach keeps its Zabbix name with `-ComputerName` as its alias
   (`Get-ZbxAgentItem -Agent`), as the PowerShell team's own `Test-Connection -TargetName` keeps `-ComputerName` as an
   alias. The

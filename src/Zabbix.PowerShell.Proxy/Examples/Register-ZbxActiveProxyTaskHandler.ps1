@@ -8,7 +8,7 @@ Start-Sleep -Seconds 3
 .SYNOPSIS
 Registers a scriptblock that runs the tasks the server gives a running active proxy session.
 .DESCRIPTION
-The Register-ZbxActiveProxyTaskHandler cmdlet sets the task handler of the active proxy session named in -Name: the
+The Register-ZbxActiveProxyTaskHandler cmdlet sets the task handler of the active proxy session named in -Session: the
 server hands a proxy tasks, such as a remote command, in the answer to an upload, and the session runs the scriptblock
 for each, on its own runspace, with the task as its argument. The scriptblock's last output is reported back as the
 task's result; a scriptblock that throws reports a failure with the exception's message. It writes the session only
@@ -16,7 +16,7 @@ with -PassThru.
 #>
 #region Answer remote commands
 # The task carries the command; the handler's output is what the server shows as the result.
-Register-ZbxActiveProxyTaskHandler -Name 'uplink' -ScriptBlock {
+Register-ZbxActiveProxyTaskHandler -Session 'uplink' -ScriptBlock {
     param($task)
     "received task $($task.TaskId)"
 }
@@ -24,7 +24,7 @@ Register-ZbxActiveProxyTaskHandler -Name 'uplink' -ScriptBlock {
 
 #region Refuse every task
 # Throwing reports the task as failed, with the message as its reason; -PassThru writes the session.
-Register-ZbxActiveProxyTaskHandler -Name 'uplink' -ScriptBlock { throw 'remote commands are disabled on this proxy' } -PassThru |
+Register-ZbxActiveProxyTaskHandler -Session 'uplink' -ScriptBlock { throw 'remote commands are disabled on this proxy' } -PassThru |
     Select-Object Name
 #endregion
 

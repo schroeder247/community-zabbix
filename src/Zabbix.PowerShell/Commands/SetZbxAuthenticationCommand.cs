@@ -39,7 +39,7 @@ public sealed class SetZbxAuthenticationCommand : ZabbixSingletonSetCmdlet<Zabbi
     [Parameter] public ulong? DisabledUserGroupId { get; set; }
 
     /// <summary>How often JIT-provisioned users are refreshed (<c>jit_provision_interval</c>).</summary>
-    [Parameter] public string? JitProvisionInterval { get; set; }
+    [Parameter, ZabbixText<ZabbixDuration>, ValidateZabbixText<ZabbixDuration>] public string? JitProvisionInterval { get; set; }
 
     /// <summary>Whether SAML just-in-time provisioning is enabled (<c>saml_jit_status</c>).</summary>
     [Parameter] public bool? SamlJitStatus { get; set; }

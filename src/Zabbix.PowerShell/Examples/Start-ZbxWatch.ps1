@@ -16,9 +16,9 @@ do {
 
 <#
 .SYNOPSIS
-Watches items and collects every value they report, in the background.
+Starts a watch that collects every value the items in its scope report, in the background.
 .DESCRIPTION
-The Watch-ZbxItem cmdlet starts a watch: a session of this runspace that reads, every -Interval, the values the items in
+The Start-ZbxWatch cmdlet starts a watch: a session of this runspace that reads, every -Interval, the values the items in
 its scope collected since the last read, and keeps the newest value of each. The scope is one item (-HostName and -Key),
 a host's items (-HostName), a host group's items (-Group), or every host. Receive-ZbxWatch reads the values as they
 arrive, Show-ZbxWatch draws the current ones as a table, and Stop-ZbxWatch ends the watch; it writes the watch only
@@ -27,13 +27,13 @@ with -PassThru.
 #region Watch one item and read its values as they arrive
 # -Interval takes Zabbix's time suffixes ('2s', '1m'), seconds or a time span; the watch reads every two seconds and
 # Receive-ZbxWatch writes each new value until Select-Object -First ends it.
-Watch-ZbxItem -Name 'items' -HostName 'web-01' -Key 'zabbix[host,,items]' -Interval '2s'
+Start-ZbxWatch -Name 'items' -HostName 'web-01' -Key 'zabbix[host,,items]' -Interval '2s'
 Receive-ZbxWatch -Name 'items' | Select-Object -First 1 | Select-Object HostName, Key, Value
 Stop-ZbxWatch -Name 'items'
 #endregion
 
 #region Watch every item of a host group
 # -Group watches each item of each host in the group; -PassThru writes the watch.
-Watch-ZbxItem -Name 'linux' -Group 'Linux servers' -Interval '30s' -PassThru | Select-Object Name, Started
+Start-ZbxWatch -Name 'linux' -Group 'Linux servers' -Interval '30s' -PassThru | Select-Object Name, Started
 Stop-ZbxWatch -Name 'linux'
 #endregion

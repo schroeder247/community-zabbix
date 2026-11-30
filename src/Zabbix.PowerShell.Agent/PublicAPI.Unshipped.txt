@@ -1,24 +1,20 @@
 #nullable enable
 Community.Zabbix.PowerShell.Commands.ClearZbxActiveAgentLogCommand
 Community.Zabbix.PowerShell.Commands.ClearZbxActiveAgentLogCommand.ClearZbxActiveAgentLogCommand() -> void
-Community.Zabbix.PowerShell.Commands.ClearZbxAgentHostCommand
-Community.Zabbix.PowerShell.Commands.ClearZbxAgentHostCommand.ClearZbxAgentHostCommand() -> void
-Community.Zabbix.PowerShell.Commands.ClearZbxAgentHostCommand.Force.get -> System.Management.Automation.SwitchParameter
-Community.Zabbix.PowerShell.Commands.ClearZbxAgentHostCommand.Force.set -> void
 Community.Zabbix.PowerShell.Commands.ClearZbxPassiveAgentLogCommand
 Community.Zabbix.PowerShell.Commands.ClearZbxPassiveAgentLogCommand.ClearZbxPassiveAgentLogCommand() -> void
-Community.Zabbix.PowerShell.Commands.ExportZbxAgentTemplateCommand
-Community.Zabbix.PowerShell.Commands.ExportZbxAgentTemplateCommand.ExportZbxAgentTemplateCommand() -> void
-Community.Zabbix.PowerShell.Commands.ExportZbxAgentTemplateCommand.Format.get -> Community.Zabbix.PowerShell.Commands.ZabbixConfigurationFormat
-Community.Zabbix.PowerShell.Commands.ExportZbxAgentTemplateCommand.Format.set -> void
-Community.Zabbix.PowerShell.Commands.ExportZbxAgentTemplateCommand.LiteralPath.get -> string?
-Community.Zabbix.PowerShell.Commands.ExportZbxAgentTemplateCommand.LiteralPath.set -> void
-Community.Zabbix.PowerShell.Commands.ExportZbxAgentTemplateCommand.NoClobber.get -> System.Management.Automation.SwitchParameter
-Community.Zabbix.PowerShell.Commands.ExportZbxAgentTemplateCommand.NoClobber.set -> void
-Community.Zabbix.PowerShell.Commands.ExportZbxAgentTemplateCommand.Path.get -> string?
-Community.Zabbix.PowerShell.Commands.ExportZbxAgentTemplateCommand.Path.set -> void
-Community.Zabbix.PowerShell.Commands.ExportZbxAgentTemplateCommand.Unredacted.get -> System.Management.Automation.SwitchParameter
-Community.Zabbix.PowerShell.Commands.ExportZbxAgentTemplateCommand.Unredacted.set -> void
+Community.Zabbix.PowerShell.Commands.ExportZbxAgentHostCommand
+Community.Zabbix.PowerShell.Commands.ExportZbxAgentHostCommand.ExportZbxAgentHostCommand() -> void
+Community.Zabbix.PowerShell.Commands.ExportZbxAgentHostCommand.Format.get -> Community.Zabbix.PowerShell.Commands.ZabbixConfigurationFormat
+Community.Zabbix.PowerShell.Commands.ExportZbxAgentHostCommand.Format.set -> void
+Community.Zabbix.PowerShell.Commands.ExportZbxAgentHostCommand.LiteralPath.get -> string?
+Community.Zabbix.PowerShell.Commands.ExportZbxAgentHostCommand.LiteralPath.set -> void
+Community.Zabbix.PowerShell.Commands.ExportZbxAgentHostCommand.NoClobber.get -> System.Management.Automation.SwitchParameter
+Community.Zabbix.PowerShell.Commands.ExportZbxAgentHostCommand.NoClobber.set -> void
+Community.Zabbix.PowerShell.Commands.ExportZbxAgentHostCommand.Path.get -> string?
+Community.Zabbix.PowerShell.Commands.ExportZbxAgentHostCommand.Path.set -> void
+Community.Zabbix.PowerShell.Commands.ExportZbxAgentHostCommand.Unredacted.get -> System.Management.Automation.SwitchParameter
+Community.Zabbix.PowerShell.Commands.ExportZbxAgentHostCommand.Unredacted.set -> void
 Community.Zabbix.PowerShell.Commands.GetZbxActiveAgentLogCommand
 Community.Zabbix.PowerShell.Commands.GetZbxActiveAgentLogCommand.GetZbxActiveAgentLogCommand() -> void
 Community.Zabbix.PowerShell.Commands.GetZbxActiveAgentStatusCommand
@@ -111,6 +107,18 @@ Community.Zabbix.PowerShell.Commands.TestZbxAgentItemCommand.Session.set -> void
 Community.Zabbix.PowerShell.Commands.TestZbxAgentItemCommand.TestZbxAgentItemCommand() -> void
 Community.Zabbix.PowerShell.Commands.TestZbxAgentItemCommand.Timeout.get -> System.TimeSpan
 Community.Zabbix.PowerShell.Commands.TestZbxAgentItemCommand.Timeout.set -> void
+Community.Zabbix.PowerShell.Commands.UnpublishZbxAgentHostCommand
+Community.Zabbix.PowerShell.Commands.UnpublishZbxAgentHostCommand.Force.get -> System.Management.Automation.SwitchParameter
+Community.Zabbix.PowerShell.Commands.UnpublishZbxAgentHostCommand.Force.set -> void
+Community.Zabbix.PowerShell.Commands.UnpublishZbxAgentHostCommand.UnpublishZbxAgentHostCommand() -> void
+Community.Zabbix.PowerShell.Commands.UnregisterZbxAgentHandlerCommand
+Community.Zabbix.PowerShell.Commands.UnregisterZbxAgentHandlerCommand.Force.get -> System.Management.Automation.SwitchParameter
+Community.Zabbix.PowerShell.Commands.UnregisterZbxAgentHandlerCommand.Force.set -> void
+Community.Zabbix.PowerShell.Commands.UnregisterZbxAgentHandlerCommand.Key.get -> string![]!
+Community.Zabbix.PowerShell.Commands.UnregisterZbxAgentHandlerCommand.Key.set -> void
+Community.Zabbix.PowerShell.Commands.UnregisterZbxAgentHandlerCommand.Session.get -> string!
+Community.Zabbix.PowerShell.Commands.UnregisterZbxAgentHandlerCommand.Session.set -> void
+Community.Zabbix.PowerShell.Commands.UnregisterZbxAgentHandlerCommand.UnregisterZbxAgentHandlerCommand() -> void
 Community.Zabbix.PowerShell.Commands.ZabbixAgentHandlerBinding
 Community.Zabbix.PowerShell.Commands.ZabbixAgentHandlerBinding.<Clone>$() -> Community.Zabbix.PowerShell.Commands.ZabbixAgentHandlerBinding!
 Community.Zabbix.PowerShell.Commands.ZabbixAgentHandlerBinding.Deconstruct(out string! Key, out System.Management.Automation.ScriptBlock! ScriptBlock) -> void
@@ -177,12 +185,12 @@ Community.Zabbix.PowerShell.Commands.ZabbixRegisterAgentHandlerCommand.Binding.g
 Community.Zabbix.PowerShell.Commands.ZabbixRegisterAgentHandlerCommand.Binding.set -> void
 Community.Zabbix.PowerShell.Commands.ZabbixRegisterAgentHandlerCommand.Key.get -> string?
 Community.Zabbix.PowerShell.Commands.ZabbixRegisterAgentHandlerCommand.Key.set -> void
-Community.Zabbix.PowerShell.Commands.ZabbixRegisterAgentHandlerCommand.Name.get -> string!
-Community.Zabbix.PowerShell.Commands.ZabbixRegisterAgentHandlerCommand.Name.set -> void
 Community.Zabbix.PowerShell.Commands.ZabbixRegisterAgentHandlerCommand.PassThru.get -> System.Management.Automation.SwitchParameter
 Community.Zabbix.PowerShell.Commands.ZabbixRegisterAgentHandlerCommand.PassThru.set -> void
 Community.Zabbix.PowerShell.Commands.ZabbixRegisterAgentHandlerCommand.ScriptBlock.get -> System.Management.Automation.ScriptBlock?
 Community.Zabbix.PowerShell.Commands.ZabbixRegisterAgentHandlerCommand.ScriptBlock.set -> void
+Community.Zabbix.PowerShell.Commands.ZabbixRegisterAgentHandlerCommand.Session.get -> string!
+Community.Zabbix.PowerShell.Commands.ZabbixRegisterAgentHandlerCommand.Session.set -> void
 Community.Zabbix.PowerShell.Commands.ZabbixRegisterAgentHandlerCommand.ZabbixRegisterAgentHandlerCommand() -> void
 Community.Zabbix.PowerShell.ZabbixAgentModule
 Community.Zabbix.PowerShell.ZabbixAgentModule.OnImport() -> void

@@ -158,14 +158,15 @@ What each package and module does. To choose one, see [Key concepts](../README.m
 - `Show-ZbxPage` opens any object's page in the web frontend.
 - Help with examples for every command.
 
-### `Community.Zabbix.Agent` (20 cmdlets)
+### `Community.Zabbix.Agent` (21 cmdlets)
 
-- Runs an active or a passive agent in a PowerShell session, with item handlers written as scriptblocks.
+- Runs an active or a passive agent in a PowerShell session, with item handlers written as scriptblocks, registered and
+  unregistered while it runs.
 - Loads the same plugins a .NET agent loads (`-Plugin`, `-PluginPath`, `-PluginSetting`).
-- Sets up the agent's host in Zabbix and exports its items as a template.
+- Sets up the agent's host in Zabbix, exports it with its items, and removes what it set up.
 - Shows a running agent's status and log, and tests an item key without a server (`Test-ZbxAgentItem`).
 
-### `Community.Zabbix.Proxy` (23 cmdlets)
+### `Community.Zabbix.Proxy` (22 cmdlets)
 
 - Runs an active or a passive proxy in a PowerShell session, with scriptblocks that provide its data.
 - Builds, sends and receives proxy protocol messages (`New-ZbxProxyData`, `Send-ZbxProxyData`, `Receive-ZbxProxyConfig`).

@@ -150,7 +150,7 @@ public sealed class AdversarialCancellationTests
         // Polly ResiliencePipelineRegistry.Dispose (ServiceProviderEngineScope.Dispose ← ZabbixConnection.Release) for good,
         // even after the stalled apiinfo.version request is released and answered; on the system clock the same dispose
         // returns once the request ends. A container composed by AddZabbixClient on an injected clock (the SDK's own testing
-        // story) must not hang whoever disposes it; it also shows as a nondeterministic hang of a Watch-ZbxItem
+        // story) must not hang whoever disposes it; it also shows as a nondeterministic hang of a Start-ZbxWatch
         // + Disconnect-ZbxServer test on a fake clock (the watcher's first tick in flight at the disconnect).
         await using FakeZabbix server = await FakeZabbix.StartAsync();
         server.Stall("apiinfo.version");
@@ -227,7 +227,7 @@ public sealed class AdversarialCancellationTests
         using Shell shell = Shell.Open();
         shell.Context.Time = new FakeTimeProvider();
         shell.Connect(server);
-        Assert.Empty(shell.Invoke("Watch-ZbxItem probe web-01").Errors);
+        Assert.Empty(shell.Invoke("Start-ZbxWatch probe web-01").Errors);
 
         await using Call call = shell.Start("Receive-ZbxWatch probe");
         await call.StopAsync().WaitAsync(Failsafe, TestContext.Current.CancellationToken);

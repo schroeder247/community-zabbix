@@ -76,7 +76,7 @@ public sealed class WireTrustReleaseTests : IDisposable, IObserver<DiagnosticLis
     [InlineData("Send-ZbxData web-01 agent.ping 1 -Server 127.0.0.1:{port} {tls} -Confirm:$false")]
     [InlineData("Get-ZbxAgentItem 127.0.0.1:{port} agent.ping, agent.version {tls}")]
     [InlineData("Receive-ZbxProxyConfig zbx-proxy 127.0.0.1:{port} {tls}")]
-    [InlineData("New-ZbxHistoryValue -ItemId 42 -Value 7 | Send-ZbxProxyData zbx-proxy 127.0.0.1:{port} {tls} -Confirm:$false")]
+    [InlineData("New-ZbxProxyHistoryItem -ItemId 42 -Value 7 | Send-ZbxProxyData zbx-proxy 127.0.0.1:{port} {tls} -Confirm:$false")]
     public void A_wire_command_releases_its_certificate_and_key_when_its_call_ends(string command)
     {
         using Shell shell = Shell.Open();

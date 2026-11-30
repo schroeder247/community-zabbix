@@ -6,8 +6,8 @@ using Community.Zabbix.PowerShell.Commands;
 namespace Community.Zabbix.PowerShell.Tests;
 
 /// <summary>
-/// The per-session agent-host bookkeeping: <c>Initialize-/Publish-/Get-/Clear-ZbxAgentHost</c>
-/// and <c>Export-ZbxAgentTemplate</c>, a running agent session's own host record, never a process-wide static.
+/// The per-session agent-host bookkeeping: <c>Initialize-/Publish-/Get-/Unpublish-ZbxAgentHost</c>
+/// and <c>Export-ZbxAgentHost</c>, a running agent session's own host record, never a process-wide static.
 /// </summary>
 public sealed class AgentHostCommandsTests
 {
@@ -337,7 +337,7 @@ public sealed class AgentHostCommandsTests
         {
             shell.Invoke("Initialize-ZbxAgentHost probe -Confirm:$false");
 
-            Run run = shell.Invoke("Clear-ZbxAgentHost probe -Confirm:$false");
+            Run run = shell.Invoke("Unpublish-ZbxAgentHost probe -Confirm:$false");
 
             Assert.Empty(run.Errors);
             Assert.Contains(server.Calls, call => call.Method == "item.delete");
@@ -370,7 +370,7 @@ public sealed class AgentHostCommandsTests
         {
             shell.Invoke("Initialize-ZbxAgentHost probe -Confirm:$false");
 
-            Run run = shell.Invoke("Clear-ZbxAgentHost probe -Confirm:$false");
+            Run run = shell.Invoke("Unpublish-ZbxAgentHost probe -Confirm:$false");
 
             Assert.Empty(run.Errors);
             Assert.Contains(server.Calls, call => call.Method == "item.delete");
@@ -435,7 +435,7 @@ public sealed class AgentHostCommandsTests
         {
             shell.Invoke("Initialize-ZbxAgentHost probe -Confirm:$false");
 
-            Run run = shell.Invoke("Export-ZbxAgentTemplate probe");
+            Run run = shell.Invoke("Export-ZbxAgentHost probe");
 
             Assert.Empty(run.Errors);
             string text = Assert.IsType<string>(Assert.Single(run.Output).BaseObject);

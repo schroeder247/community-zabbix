@@ -8,19 +8,19 @@ Registers a scriptblock that answers zabbix.stats requests to a passive proxy se
 ## SYNTAX
 
 ```
-Register-ZbxPassiveProxyStatsProvider [-Name] <string> [-ScriptBlock] <ScriptBlock> [-PassThru] [<CommonParameters>]
+Register-ZbxPassiveProxyStatsProvider [-Session] <string> [-ScriptBlock] <ScriptBlock> [-PassThru] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-The Register-ZbxPassiveProxyStatsProvider cmdlet sets how the passive proxy session named in -Name answers a zabbix.stats request, the internal statistics a server's zabbix[stats,...] item asks a proxy for. The session keeps no counters of its own, so the scriptblock runs on the session's runspace with the request, whose Type is queue when it asks for the queue's statistics, and returns a hashtable that becomes the answer's data. It writes the session only with -PassThru.
+The Register-ZbxPassiveProxyStatsProvider cmdlet sets how the passive proxy session named in -Session answers a zabbix.stats request, the internal statistics a server's zabbix[stats,...] item asks a proxy for. The session keeps no counters of its own, so the scriptblock runs on the session's runspace with the request, whose Type is queue when it asks for the queue's statistics, and returns a hashtable that becomes the answer's data. It writes the session only with -PassThru.
 
 ## EXAMPLES
 
 ### Example 1: Answer with a few statistics
 
 ```powershell
-Register-ZbxPassiveProxyStatsProvider -Name 'dmz-proxy' -ScriptBlock {
+Register-ZbxPassiveProxyStatsProvider -Session 'dmz-proxy' -ScriptBlock {
     param($request)
     @{ version = '7.0.0'; started = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds() }
 }
@@ -30,9 +30,9 @@ The hashtable's keys and values are the answer's data, as the requesting item re
 
 ## PARAMETERS
 
-### -Name
+### -Session
 
-The running passive-proxy session's name.
+The running passive-proxy session's name (Start-ZbxPassiveProxy's -Name).
 
 | | |
 | --- | --- |
@@ -42,7 +42,7 @@ The running passive-proxy session's name.
 | Required | True |
 | Position | 0 |
 | Default value | None |
-| Pipeline input | True (ByPropertyName) |
+| Pipeline input | False |
 | Wildcards | False |
 
 ### -ScriptBlock
@@ -81,7 +81,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `string`: Bound to -Name (ByPropertyName). Text.
+None.
 
 ## OUTPUTS
 

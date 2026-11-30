@@ -5,7 +5,7 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// <summary>
 /// Records what a running agent session provisioned on the server: the host, its interface and its items. It is
 /// attached to the <see cref="ZabbixAgentSession"/> that provisioned it (<see cref="ZabbixAgentSession.HostRecord"/>),
-/// never kept in static state, so <c>Get-</c>/<c>Clear-ZbxAgentHost</c> know exactly what
+/// never kept in static state, so <c>Get-</c>/<c>Unpublish-ZbxAgentHost</c> know exactly what
 /// <c>Initialize-</c>/<c>Publish-ZbxAgentHost</c> created and what they reused and must leave alone.
 /// </summary>
 internal sealed class ZabbixAgentHostRecord

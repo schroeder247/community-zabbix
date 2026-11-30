@@ -13,7 +13,7 @@ Start-ZbxPassiveProxy [-Name] <string> [-AllowedPeer] <string[]> [-Address <stri
 
 ## DESCRIPTION
 
--AllowedPeer is required: the listener accepts connections only from the peers it names. -Version is required: the server's major.minor, which it never tells a passive proxy and without which it never configures one. Write history for the server to pull with Send-ZbxPassiveProxyHistory. To take the server's connections over TLS, give the proxy's credentials (-PskIdentity and -Psk, or -Certificate, -CertificateKey and -CertificateAuthority): the listener then accepts those kinds only, unless -TlsAccept says otherwise.
+-AllowedPeer is required: the listener accepts connections only from the peers it names. -Version is required: the server's major.minor, which it never tells a passive proxy and without which it never configures one. Write history for the server to pull with Write-ZbxPassiveProxyHistory. To take the server's connections over TLS, give the proxy's credentials (-PskIdentity and -Psk, or -Certificate, -CertificateKey and -CertificateAuthority): the listener then accepts those kinds only, unless -TlsAccept says otherwise.
 
 ## EXAMPLES
 
@@ -35,7 +35,7 @@ Start-ZbxPassiveProxy -Name 'dmz-proxy' -AllowedPeer '127.0.0.1', '10.0.0.0/24' 
 Stop-ZbxPassiveProxy -Name 'dmz-proxy'
 ```
 
--Address binds one interface instead of every one. The server polls the proxy object's Address/Port (New-ZbxProxy -OperatingMode Passive); Send-ZbxPassiveProxyHistory then queues values for hosts it has configured.
+-Address binds one interface instead of every one. The server polls the proxy object's Address/Port (New-ZbxProxy -OperatingMode Passive); Write-ZbxPassiveProxyHistory then queues values for hosts it has configured.
 
 ### Example 3: Keep the listener for the length of a script
 

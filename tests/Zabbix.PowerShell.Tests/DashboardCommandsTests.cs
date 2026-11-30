@@ -104,7 +104,7 @@ public sealed class DashboardCommandsTests
         server.On("item.get", "[]");
         using Shell shell = Shell.Open();
         shell.Connect(server);
-        shell.Invoke("Watch-ZbxItem probe web-01");
+        shell.Invoke("Start-ZbxWatch probe web-01");
 
         Run run = shell.Invoke("Show-ZbxWatch probe");
 

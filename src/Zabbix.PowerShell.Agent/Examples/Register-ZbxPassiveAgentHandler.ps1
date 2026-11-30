@@ -4,7 +4,7 @@
 .SYNOPSIS
 Registers a scriptblock that answers an item key on a running passive agent session.
 .DESCRIPTION
-The Register-ZbxPassiveAgentHandler cmdlet adds a handler to the passive agent session named in -Name: a scriptblock
+The Register-ZbxPassiveAgentHandler cmdlet adds a handler to the passive agent session named in -Session: a scriptblock
 that answers -Key, run on the session's own runspace with the parsed key as its argument; its last output, as text, is
 the value the agent answers when the server or Get-ZbxAgentItem asks for that key. A binding from New-ZbxAgentHandler
 can be piped in instead. It refuses an active session; Register-ZbxAgentHandler takes either kind. It writes the
@@ -15,13 +15,13 @@ Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-01' -Port 30150
 #region Answer a custom item key
 # The scriptblock runs on the session's own runspace (not this one: module commands and your variables are not
 # there); its last output, converted to text, is the answer. The registration applies to the very next check.
-Register-ZbxPassiveAgentHandler -Name 'web-agent' -Key 'app.health' -ScriptBlock { 'ok' }
+Register-ZbxPassiveAgentHandler -Session 'web-agent' -Key 'app.health' -ScriptBlock { 'ok' }
 Get-ZbxAgentItem -Agent '127.0.0.1:30150' -Key 'app.health' | Select-Object Key, Value, IsSupported
 #endregion
 
 #region Read the key's parameters
 # The scriptblock's first argument is the parsed key: app.queue[orders] arrives with Parameters = orders.
-Register-ZbxPassiveAgentHandler -Name 'web-agent' -Key 'app.queue' -ScriptBlock {
+Register-ZbxPassiveAgentHandler -Session 'web-agent' -Key 'app.queue' -ScriptBlock {
     param($key)
     @{ orders = 12; mail = 0 }[$key.Parameters[0]]
 }
@@ -34,7 +34,7 @@ $handlers = @(
     New-ZbxAgentHandler -Key 'app.version' -ScriptBlock { '2.4.1' }
     New-ZbxAgentHandler -Key 'app.uptime' -ScriptBlock { 3600 }
 )
-$handlers | Register-ZbxPassiveAgentHandler -Name 'web-agent'
+$handlers | Register-ZbxPassiveAgentHandler -Session 'web-agent'
 Get-ZbxAgentItem -Agent '127.0.0.1:30150' -Key 'app.version', 'app.uptime' | Select-Object Key, Value
 #endregion
 

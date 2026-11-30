@@ -8,19 +8,19 @@ Registers a scriptblock that checks every configuration the server pushes to a p
 ## SYNTAX
 
 ```
-Register-ZbxPassiveProxyConfigHandler [-Name] <string> [-ScriptBlock] <ScriptBlock> [-PassThru] [<CommonParameters>]
+Register-ZbxPassiveProxyConfigHandler [-Session] <string> [-ScriptBlock] <ScriptBlock> [-PassThru] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-The Register-ZbxPassiveProxyConfigHandler cmdlet sets the configuration handler of the passive proxy session named in -Name: before the session takes a configuration the server pushes, it runs the scriptblock on its own runspace with the incoming and the currently held configuration. Returning nothing accepts the configuration; returning text, or throwing, refuses it, and the text is the reason the server is told. It writes the session only with -PassThru.
+The Register-ZbxPassiveProxyConfigHandler cmdlet sets the configuration handler of the passive proxy session named in -Session: before the session takes a configuration the server pushes, it runs the scriptblock on its own runspace with the incoming and the currently held configuration. Returning nothing accepts the configuration; returning text, or throwing, refuses it, and the text is the reason the server is told. It writes the session only with -PassThru.
 
 ## EXAMPLES
 
 ### Example 1: Refuse a configuration without hosts
 
 ```powershell
-Register-ZbxPassiveProxyConfigHandler -Name 'dmz-proxy' -ScriptBlock {
+Register-ZbxPassiveProxyConfigHandler -Session 'dmz-proxy' -ScriptBlock {
     param($incoming, $held)
     if ($incoming.HostsByName.Count -eq 0) { 'refusing a configuration with no hosts' }
 }
@@ -31,7 +31,7 @@ Returning text refuses the configuration, and the server is told why; returning 
 ### Example 2: Take only the hosts this proxy should monitor
 
 ```powershell
-Register-ZbxPassiveProxyConfigHandler -Name 'dmz-proxy' -ScriptBlock {
+Register-ZbxPassiveProxyConfigHandler -Session 'dmz-proxy' -ScriptBlock {
     param($incoming, $held)
     $unexpected = @($incoming.HostsByName.Keys | Where-Object { $_ -notlike 'web-*' })
     if ($unexpected.Count -gt 0) { "unexpected hosts: $($unexpected -join ', ')" }
@@ -42,9 +42,9 @@ HostsByName holds the configuration's hosts by technical name; any other name re
 
 ## PARAMETERS
 
-### -Name
+### -Session
 
-The running passive-proxy session's name.
+The running passive-proxy session's name (Start-ZbxPassiveProxy's -Name).
 
 | | |
 | --- | --- |
@@ -54,7 +54,7 @@ The running passive-proxy session's name.
 | Required | True |
 | Position | 0 |
 | Default value | None |
-| Pipeline input | True (ByPropertyName) |
+| Pipeline input | False |
 | Wildcards | False |
 
 ### -ScriptBlock
@@ -93,7 +93,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `string`: Bound to -Name (ByPropertyName). Text.
+None.
 
 ## OUTPUTS
 

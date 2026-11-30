@@ -126,7 +126,7 @@ public sealed class ZabbixPassiveProxySession : IZabbixSession, IZabbixLoggedSes
     /// <summary>The configuration held now (merged from the server's <c>proxy config</c> pushes).</summary>
     public ZabbixProxyConfiguration Config => _host.Configuration;
 
-    /// <summary>The store the server's <c>proxy data</c> pulls page from; where <c>Send-ZbxPassiveProxyHistory</c> writes.</summary>
+    /// <summary>The store the server's <c>proxy data</c> pulls page from; where <c>Write-ZbxPassiveProxyHistory</c> writes.</summary>
     internal Storage.ZabbixStore<ZabbixValue>? Store => _host.Store;
 
     internal ZabbixPowerShellLoggerProvider Logs => _session.Logs;

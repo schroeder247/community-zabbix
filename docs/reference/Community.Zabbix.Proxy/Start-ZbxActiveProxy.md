@@ -42,7 +42,7 @@ Stop-ZbxActiveProxy -Name 'uplink'
 
 ```powershell
 Start-ZbxActiveProxy -Name 'uplink' -ProxyName 'proxy-01' -Server 'zabbix.example:10051' -RefreshInterval '2s'
-Register-ZbxActiveProxyDataProvider -Name 'uplink' -ScriptBlock {
+Register-ZbxActiveProxyDataProvider -Session 'uplink' -ScriptBlock {
     param($config)
     $item = $config.Items.Values | Where-Object Key -eq 'app.requests'
     $now = [DateTimeOffset]::UtcNow

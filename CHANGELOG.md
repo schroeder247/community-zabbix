@@ -100,7 +100,9 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   a list of `ZabbixPeer`, each from an `IPAddress`, an `IPNetwork`, a DNS name or a macro, sent as Zabbix's comma-separated
   text, and `ZabbixListenerOptions.ParseAllowedPeers()` reads a listener's list as the same entries. Each reads back what the
   server sends. The PowerShell modules keep their text parameters (`-Delay 5m`, `-History 90d`, `-InterfacePort 10050`,
-  `-TrapperHosts '10.0.0.0/8,::1'`, `-SortField` and `-SortOrder`) and parse them.
+  `-TrapperHosts '10.0.0.0/8,::1'`, `-SortField` and `-SortOrder`), which take the text unquoted too, and check it with
+  these types when it binds; a `TimeSpan`, a typed value or a list (`-TrapperHosts '10.0.0.0/8','::1'`) becomes the text
+  Zabbix writes.
 - **The tree and the watcher.** A host, `zabbix.Hosts["web-01"]` or `zabbix.Hosts[10084]`, its items,
   `host.Items["system.uptime"]`, and host groups answer `GetLatestAsync`, `GetHistoryAsync` and `Watch`; a group's node
   (`zabbix.HostGroups["Linux"]`) also reads, updates and deletes the group, and reaches its hosts by name; a typed read takes
@@ -343,7 +345,8 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   try. `-Verbose` shows each try. Agent and proxy sessions keep the SDK's `Config` and `Upload` pipelines.
 - **`Disconnect-ZbxServer` logs a login session out** (`user.logout`) before it returns.
 - **The `Community.Zabbix.Agent` module** (requires the same version of `Community.Zabbix`): active and passive agent sessions with scriptblock
-  item handlers, and agent-host provisioning.
+  item handlers, registered and unregistered while a session runs (`Unregister-ZbxAgentHandler` gives a key back the
+  answer its scriptblock replaced), and agent-host provisioning.
 - **The `Community.Zabbix.Proxy` module** (requires the same version of `Community.Zabbix`): active and passive proxy sessions, the proxy protocol
   builders and `Read-ZbxConnectorStream`. Both listener modules carry Kestrel's socket transport for every platform pwsh
   7.6 is released for (Windows, Linux and macOS on x64, x86 and Arm), so their listeners start on each.
@@ -452,7 +455,7 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   `-PrivateKey` names its key file and stays a string.
 - `Remove-ZbxTag`, `Remove-ZbxHostGroupMember`, `Remove-ZbxHostTemplate` and `Import-ZbxConfiguration` are
   `ConfirmImpact` Medium instead of High, so they no longer ask at the default `$ConfirmPreference`; High stays where a
-  change deletes objects or data (every other `Remove-`, `Clear-ZbxHistory` and `Clear-ZbxAgentHost`). An import whose
+  change deletes objects or data (every other `Remove-`, `Clear-ZbxHistory` and `Unpublish-ZbxAgentHost`). An import whose
   rules delete what the document leaves out (`deleteMissing`) still asks a second question unless `-Force` or
   `-Confirm:$false` is given.
 - The modules' help leaves out the parameters a command hides from its user (`DontShow`): the `-InputObject` a `Get-`
@@ -460,6 +463,34 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   its inputs.
 - `Get-ZbxHaNode` is spelled `Get-ZbxHANode`, as the SDK's `ZabbixHANode` is. PowerShell finds a command whatever its
   case, so scripts are unaffected; its reference page is now `Get-ZbxHANode.md`.
+- **Breaking:** a parameter that takes one of Zabbix's grammars as text checks it when it binds: `-Delay`, `-History`,
+  `-Trends`, `-Timeout`, `-Port`, `-TrapperHosts` and `-Key` on the generated `New-` and `Set-` commands and builders, the
+  `Set-ZbxHousekeeping` periods, `Set-ZbxAuthentication -JitProvisionInterval`, `New-` and `Set-ZbxHttpTest -Delay` and
+  `New-ZbxHost -InterfacePort`. Text outside the grammar is a `ParameterArgumentValidationError` that names the
+  parameter, before the command runs, instead of an `InvalidArgument` error while the request was built. The parameters
+  stay strings, so `-History 90d` unquoted sends `90d`, and they take a `TimeSpan` (`-History (New-TimeSpan -Days 90)`
+  sends `90d`), the SDK's typed value and a list (`-TrapperHosts '10.0.0.0/8','::1'` sends `10.0.0.0/8,::1`), which
+  were refused.
+- **Breaking:** `Watch-ZbxItem` is `Start-ZbxWatch`: it starts the watch that `Get-`, `Receive-`, `Show-` and
+  `Stop-ZbxWatch` act on, as `Start-Job` starts a job (Learn, "Approved Verbs for PowerShell Commands"). Its parameters are
+  unchanged, and the old name has no alias.
+- **Breaking:** `Clear-ZbxAgentHost` is `Unpublish-ZbxAgentHost`, the pair of `Publish-ZbxAgentHost`: it deletes what the
+  session provisioned, where `Clear` empties what it keeps. Its parameters are unchanged, and the old name has no alias.
+- **Breaking:** `Export-ZbxAgentTemplate` is `Export-ZbxAgentHost`: it exports the session's host with its interface and
+  items, not a template. Its parameters are unchanged, and the old name has no alias.
+- **Breaking:** `Send-ZbxPassiveProxyHistory` is `Write-ZbxPassiveProxyHistory`: it writes a value into the session's own
+  store, for the server to pull, and sends nothing itself. The old name has no alias.
+- **Breaking:** `New-ZbxHistoryValue` and `New-ZbxHistoryDataEntry`, which built the same entry, are one
+  `New-ZbxProxyHistoryItem`, named after the `ZabbixProxyHistoryItem` it writes, with the same parameters: `-Ns` left out
+  is the clock's own fraction of a second, so two values built in one second don't collide on history's key. The
+  `Community.Zabbix.Proxy` module exports 22 commands. The old names have no alias.
+- **Breaking:** the commands that act on something in an agent or proxy session name it with `-Session`, as
+  `Initialize-ZbxAgentHost` and `Test-ZbxAgentItem` do, instead of `-Name`: `Register-ZbxAgentHandler`,
+  `Register-ZbxActiveAgentHandler`, `Register-ZbxPassiveAgentHandler`, `Register-ZbxActiveProxyDataProvider`,
+  `Register-ZbxActiveProxyTaskHandler`, `Register-ZbxPassiveProxyConfigHandler`, `Register-ZbxPassiveProxyDataProvider`,
+  `Register-ZbxPassiveProxyStatsProvider` and `Write-ZbxPassiveProxyHistory`. `-Name` stays the session's own name on the
+  commands whose noun is the session (`Start-`, `Stop-` and `Get-Zbx*Status`). The position is unchanged, so a positional
+  call still works; the session no longer binds from a piped object's `Name`.
 
 ### Known limitations
 

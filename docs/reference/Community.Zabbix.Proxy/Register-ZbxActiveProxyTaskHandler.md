@@ -8,19 +8,19 @@ Registers a scriptblock that runs the tasks the server gives a running active pr
 ## SYNTAX
 
 ```
-Register-ZbxActiveProxyTaskHandler [-Name] <string> [-ScriptBlock] <ScriptBlock> [-PassThru] [<CommonParameters>]
+Register-ZbxActiveProxyTaskHandler [-Session] <string> [-ScriptBlock] <ScriptBlock> [-PassThru] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-The Register-ZbxActiveProxyTaskHandler cmdlet sets the task handler of the active proxy session named in -Name: the server hands a proxy tasks, such as a remote command, in the answer to an upload, and the session runs the scriptblock for each, on its own runspace, with the task as its argument. The scriptblock's last output is reported back as the task's result; a scriptblock that throws reports a failure with the exception's message. It writes the session only with -PassThru.
+The Register-ZbxActiveProxyTaskHandler cmdlet sets the task handler of the active proxy session named in -Session: the server hands a proxy tasks, such as a remote command, in the answer to an upload, and the session runs the scriptblock for each, on its own runspace, with the task as its argument. The scriptblock's last output is reported back as the task's result; a scriptblock that throws reports a failure with the exception's message. It writes the session only with -PassThru.
 
 ## EXAMPLES
 
 ### Example 1: Answer remote commands
 
 ```powershell
-Register-ZbxActiveProxyTaskHandler -Name 'uplink' -ScriptBlock {
+Register-ZbxActiveProxyTaskHandler -Session 'uplink' -ScriptBlock {
     param($task)
     "received task $($task.TaskId)"
 }
@@ -31,7 +31,7 @@ The task carries the command; the handler's output is what the server shows as t
 ### Example 2: Refuse every task
 
 ```powershell
-Register-ZbxActiveProxyTaskHandler -Name 'uplink' -ScriptBlock { throw 'remote commands are disabled on this proxy' } -PassThru |
+Register-ZbxActiveProxyTaskHandler -Session 'uplink' -ScriptBlock { throw 'remote commands are disabled on this proxy' } -PassThru |
     Select-Object Name
 ```
 
@@ -39,9 +39,9 @@ Throwing reports the task as failed, with the message as its reason; -PassThru w
 
 ## PARAMETERS
 
-### -Name
+### -Session
 
-The running active-proxy session's name.
+The running active-proxy session's name (Start-ZbxActiveProxy's -Name).
 
 | | |
 | --- | --- |
@@ -51,7 +51,7 @@ The running active-proxy session's name.
 | Required | True |
 | Position | 0 |
 | Default value | None |
-| Pipeline input | True (ByPropertyName) |
+| Pipeline input | False |
 | Wildcards | False |
 
 ### -ScriptBlock
@@ -90,7 +90,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `string`: Bound to -Name (ByPropertyName). Text.
+None.
 
 ## OUTPUTS
 

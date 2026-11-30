@@ -22,10 +22,10 @@ namespace Community.Zabbix.PowerShell.Commands;
 [OutputType(typeof(ZabbixPassiveProxySession))]
 public sealed class RegisterZbxPassiveProxyStatsProviderCommand : ZabbixCmdlet
 {
-    /// <summary>The running passive-proxy session's name.</summary>
-    [Parameter(Mandatory = true, Position = 0, ValueFromPipelineByPropertyName = true)]
+    /// <summary>The running passive-proxy session's name (<c>Start-ZbxPassiveProxy</c>'s <c>-Name</c>).</summary>
+    [Parameter(Mandatory = true, Position = 0)]
     [ValidateNotNullOrWhiteSpace]
-    public string Name { get; set; } = null!;
+    public string Session { get; set; } = null!;
 
     /// <summary>The provider; receives the request (its <c>Type</c>, <c>From</c> and <c>To</c>), returns a hashtable of the reply's <c>data</c> object.</summary>
     [Parameter(Mandatory = true, Position = 1)]
@@ -38,9 +38,9 @@ public sealed class RegisterZbxPassiveProxyStatsProviderCommand : ZabbixCmdlet
     /// <inheritdoc/>
     protected override void ProcessRecord()
     {
-        if (!ZabbixContext.Sessions.TryGet(Name, out ZabbixPassiveProxySession? session))
+        if (!ZabbixContext.Sessions.TryGet(Session, out ZabbixPassiveProxySession? session))
         {
-            WriteError(new ErrorRecord(new ItemNotFoundException($"no passive-proxy session is named '{Name}'"), "ZabbixPassiveProxyNotFound", ErrorCategory.ObjectNotFound, Name));
+            WriteError(new ErrorRecord(new ItemNotFoundException($"no passive-proxy session is named '{Session}'"), "ZabbixPassiveProxyNotFound", ErrorCategory.ObjectNotFound, Session));
             return;
         }
         session.RegisterStatsProvider(ScriptBlock);

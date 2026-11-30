@@ -48,7 +48,7 @@ Stop-ZbxActiveProxy -Name 'uplink'
 # The session pushes nothing by itself: a data provider (Register-ZbxActiveProxyDataProvider) returns a page of
 # values before each refresh's upload, and the session sends it as proxy-01 ('proxy data').
 Start-ZbxActiveProxy -Name 'uplink' -ProxyName 'proxy-01' -Server 'zabbix.example:10051' -RefreshInterval '2s'
-Register-ZbxActiveProxyDataProvider -Name 'uplink' -ScriptBlock {
+Register-ZbxActiveProxyDataProvider -Session 'uplink' -ScriptBlock {
     param($config)
     $item = $config.Items.Values | Where-Object Key -eq 'app.requests'
     $now = [DateTimeOffset]::UtcNow

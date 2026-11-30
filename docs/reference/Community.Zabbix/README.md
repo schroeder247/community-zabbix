@@ -124,7 +124,6 @@ One page per command, the same text `Get-Help <command> -Full` shows; `Get-Help 
 | [Remove-ZbxItem](Remove-ZbxItem.md) | Removes items. |
 | [Set-ZbxItem](Set-ZbxItem.md) | Changes an item. |
 | [Test-ZbxItem](Test-ZbxItem.md) | Collects an item's value on the server without saving it. |
-| [Watch-ZbxItem](Watch-ZbxItem.md) | Watches items and collects every value they report, in the background. |
 | [Get-ZbxItemPrototype](Get-ZbxItemPrototype.md) | Gets the item prototypes that discovery rules turn into items. |
 | [New-ZbxItemPrototype](New-ZbxItemPrototype.md) | Creates an item prototype. |
 | [Remove-ZbxItemPrototype](Remove-ZbxItemPrototype.md) | Removes item prototypes. |
@@ -271,4 +270,5 @@ One page per command, the same text `Get-Help <command> -Full` shows; `Get-Help 
 | [Get-ZbxWatch](Get-ZbxWatch.md) | Gets the running watches of the session. |
 | [Receive-ZbxWatch](Receive-ZbxWatch.md) | Reads the values a watch collects, as they arrive. |
 | [Show-ZbxWatch](Show-ZbxWatch.md) | Draws a watch's current values as a table in the console. |
+| [Start-ZbxWatch](Start-ZbxWatch.md) | Starts a watch that collects every value the items in its scope report, in the background. |
 | [Stop-ZbxWatch](Stop-ZbxWatch.md) | Stops a watch. |

@@ -5246,6 +5246,20 @@ Community.Zabbix.PowerShell.Commands.ShowZbxWatchCommand.Live.set -> void
 Community.Zabbix.PowerShell.Commands.ShowZbxWatchCommand.Name.get -> string?
 Community.Zabbix.PowerShell.Commands.ShowZbxWatchCommand.Name.set -> void
 Community.Zabbix.PowerShell.Commands.ShowZbxWatchCommand.ShowZbxWatchCommand() -> void
+Community.Zabbix.PowerShell.Commands.StartZbxWatchCommand
+Community.Zabbix.PowerShell.Commands.StartZbxWatchCommand.Group.get -> string?
+Community.Zabbix.PowerShell.Commands.StartZbxWatchCommand.Group.set -> void
+Community.Zabbix.PowerShell.Commands.StartZbxWatchCommand.HostName.get -> string?
+Community.Zabbix.PowerShell.Commands.StartZbxWatchCommand.HostName.set -> void
+Community.Zabbix.PowerShell.Commands.StartZbxWatchCommand.Interval.get -> System.TimeSpan
+Community.Zabbix.PowerShell.Commands.StartZbxWatchCommand.Interval.set -> void
+Community.Zabbix.PowerShell.Commands.StartZbxWatchCommand.Key.get -> string?
+Community.Zabbix.PowerShell.Commands.StartZbxWatchCommand.Key.set -> void
+Community.Zabbix.PowerShell.Commands.StartZbxWatchCommand.Name.get -> string?
+Community.Zabbix.PowerShell.Commands.StartZbxWatchCommand.Name.set -> void
+Community.Zabbix.PowerShell.Commands.StartZbxWatchCommand.PassThru.get -> System.Management.Automation.SwitchParameter
+Community.Zabbix.PowerShell.Commands.StartZbxWatchCommand.PassThru.set -> void
+Community.Zabbix.PowerShell.Commands.StartZbxWatchCommand.StartZbxWatchCommand() -> void
 Community.Zabbix.PowerShell.Commands.StopZbxWatchCommand
 Community.Zabbix.PowerShell.Commands.StopZbxWatchCommand.Name.get -> string?
 Community.Zabbix.PowerShell.Commands.StopZbxWatchCommand.Name.set -> void
@@ -5310,20 +5324,6 @@ Community.Zabbix.PowerShell.Commands.WaitZbxHostCommand.Name.set -> void
 Community.Zabbix.PowerShell.Commands.WaitZbxHostCommand.Timeout.get -> System.TimeSpan
 Community.Zabbix.PowerShell.Commands.WaitZbxHostCommand.Timeout.set -> void
 Community.Zabbix.PowerShell.Commands.WaitZbxHostCommand.WaitZbxHostCommand() -> void
-Community.Zabbix.PowerShell.Commands.WatchZbxItemCommand
-Community.Zabbix.PowerShell.Commands.WatchZbxItemCommand.Group.get -> string?
-Community.Zabbix.PowerShell.Commands.WatchZbxItemCommand.Group.set -> void
-Community.Zabbix.PowerShell.Commands.WatchZbxItemCommand.HostName.get -> string?
-Community.Zabbix.PowerShell.Commands.WatchZbxItemCommand.HostName.set -> void
-Community.Zabbix.PowerShell.Commands.WatchZbxItemCommand.Interval.get -> System.TimeSpan
-Community.Zabbix.PowerShell.Commands.WatchZbxItemCommand.Interval.set -> void
-Community.Zabbix.PowerShell.Commands.WatchZbxItemCommand.Key.get -> string?
-Community.Zabbix.PowerShell.Commands.WatchZbxItemCommand.Key.set -> void
-Community.Zabbix.PowerShell.Commands.WatchZbxItemCommand.Name.get -> string?
-Community.Zabbix.PowerShell.Commands.WatchZbxItemCommand.Name.set -> void
-Community.Zabbix.PowerShell.Commands.WatchZbxItemCommand.PassThru.get -> System.Management.Automation.SwitchParameter
-Community.Zabbix.PowerShell.Commands.WatchZbxItemCommand.PassThru.set -> void
-Community.Zabbix.PowerShell.Commands.WatchZbxItemCommand.WatchZbxItemCommand() -> void
 Community.Zabbix.PowerShell.Commands.ZabbixApiInfo
 Community.Zabbix.PowerShell.Commands.ZabbixApiInfo.<Clone>$() -> Community.Zabbix.PowerShell.Commands.ZabbixApiInfo!
 Community.Zabbix.PowerShell.Commands.ZabbixApiInfo.Connection.get -> string!

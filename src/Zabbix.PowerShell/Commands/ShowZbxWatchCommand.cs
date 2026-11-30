@@ -7,7 +7,7 @@ using System.Runtime.CompilerServices;
 namespace Community.Zabbix.PowerShell.Commands;
 
 /// <summary>
-/// <para type="synopsis">Renders a running <c>Watch-ZbxItem</c> watch's current values as a console table, once, or with <c>-Live</c> redrawn until stopped.</para>
+/// <para type="synopsis">Renders a running <c>Start-ZbxWatch</c> watch's current values as a console table, once, or with <c>-Live</c> redrawn until stopped.</para>
 /// </summary>
 [Cmdlet(VerbsCommon.Show, "ZbxWatch")]
 [OutputType(typeof(string))]

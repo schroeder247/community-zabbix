@@ -36,6 +36,8 @@ public sealed class SetZbxHttpTestCommand : ZabbixServerCmdlet
 
     /// <summary>Seconds between executions.</summary>
     [Parameter]
+    [ZabbixText<ZabbixDuration>]
+    [ValidateZabbixText<ZabbixDuration>]
     public string? Delay { get; set; }
 
     /// <summary>Retries on a failed step.</summary>

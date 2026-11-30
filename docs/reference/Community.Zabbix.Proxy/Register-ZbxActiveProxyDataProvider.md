@@ -8,7 +8,7 @@ Registers a scriptblock that supplies values for each upload of a running active
 ## SYNTAX
 
 ```
-Register-ZbxActiveProxyDataProvider [-Name] <string> [-ScriptBlock] <ScriptBlock> [-PassThru] [<CommonParameters>]
+Register-ZbxActiveProxyDataProvider [-Session] <string> [-ScriptBlock] <ScriptBlock> [-PassThru] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -20,7 +20,7 @@ The scriptblock runs on the session's own dedicated runspace, receiving the conf
 ### Example 1: Push a value on every refresh
 
 ```powershell
-Register-ZbxActiveProxyDataProvider -Name 'uplink' -ScriptBlock {
+Register-ZbxActiveProxyDataProvider -Session 'uplink' -ScriptBlock {
     param($config)
     $item = $config.Items.Values | Where-Object Key -eq 'app.requests'
     $now = [DateTimeOffset]::UtcNow
@@ -36,7 +36,7 @@ Before each refresh's upload the session runs the scriptblock on its own runspac
 ### Example 2: Push only when there is something to send
 
 ```powershell
-Register-ZbxActiveProxyDataProvider -Name 'uplink' -ScriptBlock {
+Register-ZbxActiveProxyDataProvider -Session 'uplink' -ScriptBlock {
     param($config)
     $item = $config.Items.Values | Where-Object Key -eq 'app.status'
     if (-not $item) { return }
@@ -52,9 +52,9 @@ Returning nothing skips the tick. Several providers may be registered: each is a
 
 ## PARAMETERS
 
-### -Name
+### -Session
 
-The running active-proxy session's name.
+The running active-proxy session's name (Start-ZbxActiveProxy's -Name).
 
 | | |
 | --- | --- |
@@ -64,7 +64,7 @@ The running active-proxy session's name.
 | Required | True |
 | Position | 0 |
 | Default value | None |
-| Pipeline input | True (ByPropertyName) |
+| Pipeline input | False |
 | Wildcards | False |
 
 ### -ScriptBlock
@@ -103,7 +103,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `string`: Bound to -Name (ByPropertyName). Text.
+None.
 
 ## OUTPUTS
 

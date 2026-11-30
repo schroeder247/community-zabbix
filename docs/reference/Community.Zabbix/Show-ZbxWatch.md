@@ -13,7 +13,7 @@ Show-ZbxWatch [-Name] <string> [-Live] [-Interval <TimeSpan>] [<CommonParameters
 
 ## DESCRIPTION
 
-The Show-ZbxWatch cmdlet draws the newest value of each item the watch named in -Name collects, as a console table, one row per item. Without -Live it draws the table once and returns; with -Live it redraws every -Interval until Ctrl+C. It reads only what the watch holds and sends nothing to the server. Watch-ZbxItem starts the watch.
+The Show-ZbxWatch cmdlet draws the newest value of each item the watch named in -Name collects, as a console table, one row per item. Without -Live it draws the table once and returns; with -Live it redraws every -Interval until Ctrl+C. It reads only what the watch holds and sends nothing to the server. Start-ZbxWatch starts the watch.
 
 ## EXAMPLES
 

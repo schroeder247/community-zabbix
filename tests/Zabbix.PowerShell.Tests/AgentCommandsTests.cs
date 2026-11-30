@@ -366,6 +366,120 @@ public sealed class AgentCommandsTests
     }
 
     [Fact]
+    public void Unregister_ZbxAgentHandler_removes_a_keys_scriptblock_and_the_key_is_no_longer_answered()
+    {
+        using Shell shell = Shell.Open();
+        try
+        {
+            shell.Invoke("Start-ZbxPassiveAgent probe web-01 127.0.0.1 -Port 0 -Confirm:$false");
+            Assert.Empty(shell.Invoke("Register-ZbxAgentHandler -Session probe -Key custom.echo -ScriptBlock { 'echoed' }").Errors);
+
+            Run run = shell.Invoke("Unregister-ZbxAgentHandler -Session probe -Key custom.echo");
+
+            Assert.Empty(run.Errors);
+            Assert.Empty(run.Output);
+            Run answered = shell.Invoke("Test-ZbxAgentItem custom.echo -Session probe");
+            Assert.Equal("This agent does not answer the key.", Assert.Single(answered.Output).Properties["Error"].Value);
+        }
+        finally
+        {
+            shell.Invoke("Stop-ZbxPassiveAgent probe -Confirm:$false");
+        }
+    }
+
+    [Fact]
+    public async Task Unregister_ZbxAgentHandler_gives_a_built_in_key_back_its_own_answer_on_the_wire()
+    {
+        using Shell shell = Shell.Open();
+        try
+        {
+            Run started = shell.Invoke("Start-ZbxPassiveAgent probe web-01 127.0.0.1 -Port 0 -Confirm:$false -PassThru");
+            var session = Assert.IsType<ZabbixAgentSession>(Assert.Single(started.Output).BaseObject);
+            var bound = (System.Net.IPEndPoint)session.Listener!.LocalEndPoint!;
+            using var getter = new ZabbixGetter(new ZabbixServerNode("127.0.0.1", bound.Port));
+            Assert.Empty(shell.Invoke("Register-ZbxAgentHandler probe agent.hostname { 'replaced' }").Errors);
+            Assert.Equal("replaced", (await getter.GetAsync("agent.hostname", TestContext.Current.CancellationToken)).Value);
+
+            Run run = shell.Invoke("Unregister-ZbxAgentHandler probe agent.hostname");
+
+            Assert.Empty(run.Errors);
+            Assert.Equal("web-01", (await getter.GetAsync("agent.hostname", TestContext.Current.CancellationToken)).Value);
+            // The built-in answer is back, not a scriptblock: a second unregistration finds none.
+            Assert.Equal("ZabbixAgentHandlerNotFound,Community.Zabbix.PowerShell.Commands.UnregisterZbxAgentHandlerCommand",
+                Assert.Single(shell.Invoke("Unregister-ZbxAgentHandler probe agent.hostname").Errors).FullyQualifiedErrorId);
+        }
+        finally
+        {
+            shell.Invoke("Stop-ZbxPassiveAgent probe -Confirm:$false");
+        }
+    }
+
+    [Fact]
+    public void Unregister_ZbxAgentHandler_takes_the_keys_of_the_bindings_that_registered_them()
+    {
+        using Shell shell = Shell.Open();
+        try
+        {
+            shell.Invoke("Start-ZbxPassiveAgent probe web-01 127.0.0.1 -Port 0 -Confirm:$false");
+            Assert.Empty(shell.Invoke("$catalogue = @(New-ZbxAgentHandler custom.one { '1' }; New-ZbxAgentHandler custom.two { '2' }); $catalogue | Register-ZbxAgentHandler probe").Errors);
+
+            Run run = shell.Invoke("$catalogue | Unregister-ZbxAgentHandler probe; 'custom.one', 'custom.two' | Test-ZbxAgentItem -Session probe | ForEach-Object Error");
+
+            Assert.Empty(run.Errors);
+            Assert.Equal(["This agent does not answer the key.", "This agent does not answer the key."], run.Output.Select(o => o.ToString()));
+        }
+        finally
+        {
+            shell.Invoke("Stop-ZbxPassiveAgent probe -Confirm:$false");
+        }
+    }
+
+    [Fact]
+    public void Unregister_ZbxAgentHandler_of_a_key_no_scriptblock_answers_is_ObjectNotFound_and_the_other_keys_go()
+    {
+        using Shell shell = Shell.Open();
+        try
+        {
+            shell.Invoke("Start-ZbxPassiveAgent probe web-01 127.0.0.1 -Port 0 -Confirm:$false");
+            Assert.Empty(shell.Invoke("Register-ZbxAgentHandler probe custom.echo { 'x' }").Errors);
+
+            Run run = shell.Invoke("'agent.ping', 'custom.echo' | Unregister-ZbxAgentHandler -Session probe");
+
+            ErrorRecord error = Assert.Single(run.Errors);
+            Assert.Equal(ErrorCategory.ObjectNotFound, error.CategoryInfo.Category);
+            Assert.Equal("ZabbixAgentHandlerNotFound,Community.Zabbix.PowerShell.Commands.UnregisterZbxAgentHandlerCommand", error.FullyQualifiedErrorId);
+            Assert.Equal("agent.ping", error.TargetObject);
+            Run answered = shell.Invoke("'agent.ping', 'custom.echo' | Test-ZbxAgentItem -Session probe | ForEach-Object { [string]$_.IsSupported }");
+            Assert.Equal(["True", "False"], answered.Output.Select(o => o.ToString()));
+        }
+        finally
+        {
+            shell.Invoke("Stop-ZbxPassiveAgent probe -Confirm:$false");
+        }
+    }
+
+    [Fact]
+    public void Unregister_ZbxAgentHandler_WhatIf_keeps_the_scriptblock_and_an_unknown_session_is_one_error()
+    {
+        using Shell shell = Shell.Open();
+        try
+        {
+            shell.Invoke("Start-ZbxPassiveAgent probe web-01 127.0.0.1 -Port 0 -Confirm:$false");
+            Assert.Empty(shell.Invoke("Register-ZbxAgentHandler probe custom.echo { 'kept' }").Errors);
+
+            Assert.Empty(shell.Invoke("Unregister-ZbxAgentHandler probe custom.echo -WhatIf").Errors);
+            Run unknown = shell.Invoke("Unregister-ZbxAgentHandler nope custom.echo");
+
+            Assert.Equal("kept", Assert.Single(shell.Invoke("Test-ZbxAgentItem custom.echo -Session probe -Raw").Output).ToString());
+            Assert.Contains("ZabbixAgentNotFound", Assert.Single(unknown.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
+        }
+        finally
+        {
+            shell.Invoke("Stop-ZbxPassiveAgent probe -Confirm:$false");
+        }
+    }
+
+    [Fact]
     public void Register_ZbxAgentHandler_of_an_unknown_session_is_one_non_terminating_error()
     {
         using Shell shell = Shell.Open();

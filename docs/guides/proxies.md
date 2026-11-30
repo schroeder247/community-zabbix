@@ -292,7 +292,7 @@ Get-ZbxPassiveProxyStatus -Name 'dmz-proxy'
 Stop-ZbxPassiveProxy -Name 'dmz-proxy'
 ```
 
-- `Start-ZbxPassiveProxy` listens on `-Port` (10051), and requires `-AllowedPeer` and `-Version`. `Send-ZbxPassiveProxyHistory`
+- `Start-ZbxPassiveProxy` listens on `-Port` (10051), and requires `-AllowedPeer` and `-Version`. `Write-ZbxPassiveProxyHistory`
   queues values for the server to pull.
 - `Start-ZbxActiveProxy` runs only the uplink, with no trapper. It pulls the configuration every `-RefreshInterval` (60 s), which
   `Set-ZbxActiveProxy` changes while the session runs, and uploads what `Register-ZbxActiveProxyDataProvider` scriptblocks return.

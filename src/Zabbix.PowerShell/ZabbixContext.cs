@@ -73,8 +73,8 @@ public sealed class ZabbixContext : IDisposable
     private long _proxySequence;
 
     /// <summary>
-    /// The next sequence id for a proxy history record this runspace builds (<c>New-ZbxHistoryValue</c>,
-    /// <c>New-ZbxHistoryDataEntry</c>), in order: per context, never a static counter every runspace shares.
+    /// The next sequence id for a proxy history record this runspace builds (<c>New-ZbxProxyHistoryItem</c>), in order:
+    /// per context, never a static counter every runspace shares.
     /// </summary>
     internal long NextProxySequence() => Interlocked.Increment(ref _proxySequence);
 

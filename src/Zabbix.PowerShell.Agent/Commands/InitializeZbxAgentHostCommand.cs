@@ -14,7 +14,7 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// on that interface for a passive session, an active check otherwise) of the session named by <c>-Session</c>, or per
 /// key in <c>-Key</c>. A passive session's interface port is its listener's unless <c>-InterfacePort</c> says otherwise. A second run reuses whatever already exists (by
 /// host name, then by item key) rather than reshaping it. With <c>-Session</c>, what was created is remembered on that
-/// session, so <c>Get-</c>, <c>Publish-</c> and <c>Clear-ZbxAgentHost</c> can act on it later; the <c>-Key</c> form
+/// session, so <c>Get-</c>, <c>Publish-</c> and <c>Unpublish-ZbxAgentHost</c> can act on it later; the <c>-Key</c> form
 /// creates the host and items once and remembers nothing. Writes the host's status only with <c>-PassThru</c>.
 /// Supports <c>-WhatIf</c>/<c>-Confirm</c> (ConfirmImpact Medium).
 /// </para>
@@ -36,7 +36,7 @@ public sealed class InitializeZbxAgentHostCommand : ZabbixServerCmdlet
 
     /// <summary>
     /// The item keys to create, when there is no running session to read them from. Nothing is remembered about what
-    /// was created, so <c>Get-</c>, <c>Publish-</c> and <c>Clear-ZbxAgentHost</c> cannot act on it later.
+    /// was created, so <c>Get-</c>, <c>Publish-</c> and <c>Unpublish-ZbxAgentHost</c> cannot act on it later.
     /// </summary>
     [Parameter(ParameterSetName = ParameterSets.Spec, Mandatory = true)]
     [ValidateNotNullOrEmpty]

@@ -12,7 +12,7 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// <c>-AllowedPeer</c> is required: the listener
 /// accepts connections only from the peers it names. <c>-Version</c> is required: the server's major.minor, which it
 /// never tells a passive proxy and without which it never configures one. Write history for the server to pull with
-/// <c>Send-ZbxPassiveProxyHistory</c>. To take the server's connections over TLS, give the proxy's credentials
+/// <c>Write-ZbxPassiveProxyHistory</c>. To take the server's connections over TLS, give the proxy's credentials
 /// (<c>-PskIdentity</c> and <c>-Psk</c>, or <c>-Certificate</c>, <c>-CertificateKey</c> and <c>-CertificateAuthority</c>):
 /// the listener then accepts those kinds only, unless <c>-TlsAccept</c> says otherwise.
 /// </para>

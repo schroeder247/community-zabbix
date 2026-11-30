@@ -4,7 +4,7 @@ using Community.Zabbix.PowerShell.Commands;
 
 namespace Community.Zabbix.PowerShell.Tests;
 
-/// <summary>The tree watch, kept as a session: <c>Watch-ZbxItem</c>, <c>Get-ZbxWatch</c>, <c>Receive-ZbxWatch</c>, <c>Stop-ZbxWatch</c>.</summary>
+/// <summary>The tree watch, kept as a session: <c>Start-ZbxWatch</c>, <c>Get-ZbxWatch</c>, <c>Receive-ZbxWatch</c>, <c>Stop-ZbxWatch</c>.</summary>
 public sealed class WatchCommandsTests
 {
     [Fact]
@@ -15,7 +15,7 @@ public sealed class WatchCommandsTests
         using Shell shell = Shell.Open();
         shell.Connect(server);
 
-        Run started = shell.Invoke("Watch-ZbxItem probe web-01 -PassThru");
+        Run started = shell.Invoke("Start-ZbxWatch probe web-01 -PassThru");
         Assert.Empty(started.Errors);
         var watch = Assert.IsType<ZabbixWatch>(Assert.Single(started.Output).BaseObject);
         Assert.Equal("probe", watch.Name);
@@ -37,7 +37,7 @@ public sealed class WatchCommandsTests
         using Shell shell = Shell.Open();
         shell.Connect(server);
 
-        Run run = shell.Invoke("Watch-ZbxItem probe web-01 -WhatIf -PassThru; @(Get-ZbxWatch).Count");
+        Run run = shell.Invoke("Start-ZbxWatch probe web-01 -WhatIf -PassThru; @(Get-ZbxWatch).Count");
 
         Assert.Empty(run.Errors);
         Assert.Equal(0, Assert.Single(run.Output).BaseObject);
@@ -50,9 +50,9 @@ public sealed class WatchCommandsTests
         server.On("item.get", "[]").On("host.get", FakeZabbix.Hosts(("10084", "web-01"), ("10085", "web-02")));
         using Shell shell = Shell.Open();
         shell.Connect(server);
-        shell.Invoke("Watch-ZbxItem probe web-01");
+        shell.Invoke("Start-ZbxWatch probe web-01");
 
-        Run again = shell.Invoke("Watch-ZbxItem probe web-02");
+        Run again = shell.Invoke("Start-ZbxWatch probe web-02");
 
         Assert.Empty(again.Output);
         Assert.Contains("ZabbixWatchNameInUse", Assert.Single(again.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
@@ -85,7 +85,7 @@ public sealed class WatchCommandsTests
     public async Task Stop_ZbxWatch_removes_the_session_so_Get_ZbxWatch_no_longer_finds_it()
     {
         // host.get must be stubbed here (not just item.get): ZabbixWatcher's first tick runs from the constructor,
-        // before Watch-ZbxItem even returns, and ZabbixNode.GetItemsAsync — finding item.get empty — falls back to
+        // before Start-ZbxWatch even returns, and ZabbixNode.GetItemsAsync — finding item.get empty — falls back to
         // ZabbixNode.HostExistsAsync (host.get) to tell "the host has no items" from "the host does not exist". With
         // no host.get stub that lookup itself answers "Method not found", which ZabbixWatcher.TickAsync logs as a
         // tick failure; ZabbixPowerShellLoggerProvider queues an Error logged off any command's pipeline for the
@@ -97,7 +97,7 @@ public sealed class WatchCommandsTests
         server.On("item.get", "[]").On("host.get", FakeZabbix.Hosts(("10084", "web-01"), ("10085", "web-02")));
         using Shell shell = Shell.Open();
         shell.Connect(server);
-        shell.Invoke("Watch-ZbxItem probe web-01");
+        shell.Invoke("Start-ZbxWatch probe web-01");
 
         Run stopped = shell.Invoke("Stop-ZbxWatch probe -Confirm:$false");
         Assert.Empty(stopped.Errors);
@@ -123,7 +123,7 @@ public sealed class WatchCommandsTests
         server.On("item.get", "[]").On("host.get", FakeZabbix.Hosts(("10084", "web-01"), ("10085", "web-02")));
         Shell shell = Shell.Open();
         shell.Connect(server);
-        shell.Invoke("Watch-ZbxItem probe web-01");
+        shell.Invoke("Start-ZbxWatch probe web-01");
         ZabbixSessions sessions = shell.Context.Sessions;
         Assert.Single(sessions.All);
 
@@ -141,7 +141,7 @@ public sealed class WatchCommandsTests
         using Shell shell = Shell.Open();
         shell.Connect(server);
 
-        Run run = shell.Invoke("Watch-ZbxItem probe -Key agent.ping");
+        Run run = shell.Invoke("Start-ZbxWatch probe -Key agent.ping");
 
         Assert.StartsWith("MissingMandatoryParameter,", Assert.Single(run.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
         Assert.Empty(shell.Invoke("Get-ZbxWatch").Output);

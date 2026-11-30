@@ -58,7 +58,7 @@ public sealed class ServerNodeListTests
         { "Test-ZbxMediaType Email -SendTo ops@example.com -Server {nodes} -Confirm:$false", "alert.send", """{"response":"success"}""" },
         { "Send-ZbxData web-01 app.status ok -Server {nodes} -Confirm:$false", "sender data", FakeTrapper.Success(1, 0) },
         { "Receive-ZbxProxyConfig zbx-proxy -Server {nodes}", "proxy config", "{}" },
-        { "Send-ZbxProxyData zbx-proxy -Server {nodes} -History (New-ZbxHistoryDataEntry -ItemId 1 -Value 1) -Confirm:$false", "proxy data", FakeTrapper.Success(1, 0) },
+        { "Send-ZbxProxyData zbx-proxy -Server {nodes} -History (New-ZbxProxyHistoryItem -ItemId 1 -Value 1) -Confirm:$false", "proxy data", FakeTrapper.Success(1, 0) },
     };
 
     [Theory]

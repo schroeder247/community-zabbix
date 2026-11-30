@@ -12,7 +12,7 @@ run reuses what exists, by host name and then by item key, and adds only what is
 the built-in key's own (agent.ping Unsigned; agent.version, agent.hostname and system.uname Character, as Zabbix's own
 agent templates have them) and -ValueType for every other key: Text unless given, which stores whatever a handler
 answers; give Unsigned or Float for a key that answers numbers you want to graph. With -Session, what was created
-is remembered on the session for Get-ZbxAgentHost, Publish-ZbxAgentHost and Clear-ZbxAgentHost; the command writes the
+is remembered on the session for Get-ZbxAgentHost, Publish-ZbxAgentHost and Unpublish-ZbxAgentHost; the command writes the
 host's status only with -PassThru.
 #>
 #region Create a host with agent items from a list of keys
@@ -33,7 +33,7 @@ Remove-ZbxHost -InputObject 'web-02' -Confirm:$false
 # -ValueType Unsigned or Float). The agent's own requests log 'host not found' until the server's configuration cache
 # loads the new host (up to CacheUpdateFrequency, 60 s by default).
 Start-ZbxActiveAgent -Name 'web-agent' -Hostname 'web-02' -Server 'zabbix.example:10051'
-Register-ZbxActiveAgentHandler -Name 'web-agent' -Key 'app.health' -ScriptBlock { 'ok' }
+Register-ZbxActiveAgentHandler -Session 'web-agent' -Key 'app.health' -ScriptBlock { 'ok' }
 Initialize-ZbxAgentHost -Session 'web-agent' -HostGroup 'Web servers' -PassThru | ForEach-Object Items
 Get-ZbxItem -Host 'web-02' | Select-Object Key, ValueType | Sort-Object Key
 Stop-ZbxActiveAgent -Name 'web-agent'
@@ -54,7 +54,7 @@ Remove-ZbxHost -InputObject 'web-02' -Confirm:$false
 # session's listener port, and -InterfaceAddress is where the server reaches this machine (an IP address, or a DNS name
 # the server resolves). The agent answers only the peers -AllowedPeer lets in, so it names the server's network.
 Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-02' -AllowedPeer '10.0.0.0/24' -Port 30150
-Register-ZbxPassiveAgentHandler -Name 'web-agent' -Key 'app.health' -ScriptBlock { 'ok' }
+Register-ZbxPassiveAgentHandler -Session 'web-agent' -Key 'app.health' -ScriptBlock { 'ok' }
 Initialize-ZbxAgentHost -Session 'web-agent' -HostGroup 'Web servers' -InterfaceAddress '10.0.0.7' -PassThru | ForEach-Object Items
 Stop-ZbxPassiveAgent -Name 'web-agent'
 #endregion

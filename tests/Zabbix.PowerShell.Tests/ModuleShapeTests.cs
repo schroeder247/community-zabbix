@@ -40,7 +40,7 @@ public sealed partial class ModuleShapeTests
         string[] all = [.. Cmdlets.Select(type => type.GetCustomAttribute<CmdletAttribute>()!).Select(c => $"{c.VerbName}-{c.NounName}")];
 
         Assert.Equal(all.Length, all.Distinct(StringComparer.OrdinalIgnoreCase).Count());
-        Assert.Equal((267, 20, 23), (ModuleUnderTest.Zabbix.Cmdlets.Count(), ModuleUnderTest.Agent.Cmdlets.Count(), ModuleUnderTest.Proxy.Cmdlets.Count()));
+        Assert.Equal((267, 21, 22), (ModuleUnderTest.Zabbix.Cmdlets.Count(), ModuleUnderTest.Agent.Cmdlets.Count(), ModuleUnderTest.Proxy.Cmdlets.Count()));
     }
 
     [Fact]
@@ -364,21 +364,21 @@ public sealed partial class ModuleShapeTests
         // docs/design/decisions.md, "PowerShell: confirmation is the engine's" (Learn, "Requesting Confirmation from
         // Cmdlets": Medium unless the change is highly disruptive). High, so it asks at the default $ConfirmPreference,
         // where a change deletes objects or data: every other Remove- (a generated delete, Remove-ZbxHttpTest),
-        // Clear-ZbxHistory and Clear-ZbxAgentHost; nothing else is High. The link and tag removals are Medium, as the Add-
-        // that undoes each is, and so is Import, which asks a second question when a rule deletes what the document does
-        // not name. -Force or -Confirm:$false runs any of them unprompted.
+        // Clear-ZbxHistory and Unpublish-ZbxAgentHost; nothing else is High. The link and tag removals are Medium, as the
+        // Add- that undoes each is, and so is Import, which asks a second question when a rule deletes what the document
+        // does not name. -Force or -Confirm:$false runs any of them unprompted.
         string[] medium = ["Remove-ZbxTag", "Remove-ZbxHostGroupMember", "Remove-ZbxHostTemplate", "Import-ZbxConfiguration"];
-        string[] clearsData = ["Clear-ZbxHistory", "Clear-ZbxAgentHost"];
+        string[] deletesData = ["Clear-ZbxHistory", "Unpublish-ZbxAgentHost"];
         string[] offenders = [.. CmdletTypes()
             .Select(t => t.GetCustomAttribute<CmdletAttribute>()!)
             .Select(c => (Name: $"{c.VerbName}-{c.NounName}", c.VerbName, c.ConfirmImpact))
             .Where(c => medium.Contains(c.Name, StringComparer.Ordinal)
                 ? c.ConfirmImpact != ConfirmImpact.Medium
-                : (c.VerbName == VerbsCommon.Remove || clearsData.Contains(c.Name, StringComparer.Ordinal)) != (c.ConfirmImpact == ConfirmImpact.High))
+                : (c.VerbName == VerbsCommon.Remove || deletesData.Contains(c.Name, StringComparer.Ordinal)) != (c.ConfirmImpact == ConfirmImpact.High))
             .Select(c => $"{c.Name}: {c.ConfirmImpact}")];
 
         Assert.Empty(offenders);
-        Assert.All(medium.Concat(clearsData), name => Assert.Contains(CmdletTypes(), t => t.GetCustomAttribute<CmdletAttribute>() is { } c && $"{c.VerbName}-{c.NounName}" == name));
+        Assert.All(medium.Concat(deletesData), name => Assert.Contains(CmdletTypes(), t => t.GetCustomAttribute<CmdletAttribute>() is { } c && $"{c.VerbName}-{c.NounName}" == name));
     }
 
     [Fact]
@@ -431,6 +431,8 @@ public sealed partial class ModuleShapeTests
     [InlineData("Sync")]
     [InlineData("Start")]
     [InlineData("Stop")]
+    [InlineData("Unpublish")]
+    [InlineData("Write")]
     [InlineData("Unregister")]
     public void Every_state_changing_verb_supports_ShouldProcess(string verb)
     {

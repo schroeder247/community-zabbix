@@ -13,7 +13,7 @@ do {
     $null = Send-ZbxData -HostName 'web-01' -Key 'app.probe' -Value $token -Server 'zabbix.example:10051' -WarningAction SilentlyContinue
     Start-Sleep -Seconds 1
 } until ((Get-ZbxItem -Id $probe.ItemId).LastValue -eq "$token")
-Watch-ZbxItem -Name 'web' -HostName 'web-01' -Interval '2s'
+Start-ZbxWatch -Name 'web' -HostName 'web-01' -Interval '2s'
 Start-Sleep -Seconds 6
 
 <#
@@ -22,7 +22,7 @@ Draws a watch's current values as a table in the console.
 .DESCRIPTION
 The Show-ZbxWatch cmdlet draws the newest value of each item the watch named in -Name collects, as a console table, one
 row per item. Without -Live it draws the table once and returns; with -Live it redraws every -Interval until
-Ctrl+C. It reads only what the watch holds and sends nothing to the server. Watch-ZbxItem starts the watch.
+Ctrl+C. It reads only what the watch holds and sends nothing to the server. Start-ZbxWatch starts the watch.
 #>
 #region Show a watch's values once
 # The table shows the newest value of each item of web-01 the watch has collected so far. Add -Live, in an interactive

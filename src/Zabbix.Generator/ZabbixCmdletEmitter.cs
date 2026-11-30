@@ -718,7 +718,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         code.Append("    /// <summary>The shorthand interface's DNS name.</summary>\n");
         code.Append("    [global::System.Management.Automation.Parameter(ValueFromPipelineByPropertyName = true)]\n    public string? InterfaceDns { get; set; }\n\n");
         code.Append("    /// <summary>The shorthand interface's port. Default 10050 (161 for -InterfaceType Snmp).</summary>\n");
-        code.Append("    [global::System.Management.Automation.Parameter(ValueFromPipelineByPropertyName = true)]\n    public string? InterfacePort { get; set; }\n\n");
+        code.Append("    [global::System.Management.Automation.Parameter(ValueFromPipelineByPropertyName = true)]\n").Append(ZabbixTextAttributes("global::Community.Zabbix.ZabbixPort")).Append("    public string? InterfacePort { get; set; }\n\n");
         code.Append("    /// <summary>Connect by IP instead of DNS for the shorthand interface. Default: by IP, or by DNS when only -InterfaceDns is given.</summary>\n");
         code.Append("    [global::System.Management.Automation.Parameter(ValueFromPipelineByPropertyName = true)]\n    public global::System.Management.Automation.SwitchParameter UseIP { get; set; } = new global::System.Management.Automation.SwitchParameter(true);\n\n");
     }
@@ -868,6 +868,11 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
     // type (ProblemsBySeverity -> problemsbysv), each a transformation that also takes the wire value, and their
     // completions. A builder's forms are its own: a generated New-/Set- of the same fields takes records (-Shape,
     // -Widget), whose values are the wire's.
+    // A Zabbix grammar's text parameter: converted (ZabbixTextAttribute<T>) and checked (ValidateZabbixTextAttribute<T>)
+    // at binding by the SDK type that reads it.
+    private static string ZabbixTextAttributes(string grammar)
+        => "    [global::Community.Zabbix.PowerShell.ZabbixText<" + grammar + ">]\n    [global::Community.Zabbix.PowerShell.ValidateZabbixText<" + grammar + ">]\n";
+
     private static string ValueFormAttributes(EquatableArray<ValueForm>? forms, string? wire)
     {
         ValueForm? form = forms?.FirstOrDefault(f => f.Wire == wire);
@@ -934,6 +939,9 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         if (info.Clock) code.Append("    [global::Community.Zabbix.PowerShell.ZabbixClock]\n");
         if (info.TimeOfDay) code.Append("    [global::Community.Zabbix.PowerShell.ZabbixTimeOfDay]\n");
         if (info.Json) code.Append("    [ZabbixJson]\n");
+        // The text of a Zabbix grammar stays a string (an unquoted 90d would bind as the number 90 to any other type), is
+        // converted from a TimeSpan, a typed value or a list, and is checked at binding, naming the parameter.
+        if (info.Text is { } grammar) code.Append(ZabbixTextAttributes(grammar));
         // info.Type is "global::Community.Zabbix.<Record>[]?" here (the "list:object:" branch of Param()) — strip the trailing
         // array-and-nullable marker to get the element type ZabbixNameValueListAttribute<TRecord> is generic over.
         if (info.PairName is not null) code.Append("    [ZabbixNameValueList<").Append(info.Type[..^"[]?".Length]).Append(">(").Append(Lit(info.PairName)).Append(")]\n");
@@ -992,7 +1000,10 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
     // hashtable-of-name-to-value shape binds too, beside the already-working typed array.
     // Json: an untyped JSON field (kind "json"), which the shell gives as a hashtable, an object, an array or JSON text —
     // the parameter gets the ZabbixJsonAttribute transform, because PowerShell has no conversion to JsonElement.
-    private sealed record ParamInfo(string Type, bool Secret, bool IsId, bool IsStruct, ReferenceListInfo? Reference = null, bool Flags = false, string? PairName = null, bool Json = false, bool Clock = false, bool TimeOfDay = false, string? Parse = null);
+    // Parse and Text: a field of one of Zabbix's grammars (an interval, a length, a port, the allowed hosts, an item key),
+    // which the parameter takes as the text Zabbix spells it in: Parse reads it into the record's type, and Text is the SDK
+    // type ZabbixTextAttribute<T> and ValidateZabbixTextAttribute<T> convert and check it with at binding.
+    private sealed record ParamInfo(string Type, bool Secret, bool IsId, bool IsStruct, ReferenceListInfo? Reference = null, bool Flags = false, string? PairName = null, bool Json = false, bool Clock = false, bool TimeOfDay = false, string? Parse = null, string? Text = null);
 
     /// <summary>A nested single-id request record recognized as a reference to an entity the generated entity table already knows.</summary>
     /// <param name="EntityObject">The entity's API object name (<c>hostgroup</c>).</param>
@@ -1052,11 +1063,11 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
             case "json": return new("global::System.Text.Json.JsonElement?", false, false, true, Json: true);
             // a field of a typed grammar keeps the text Zabbix spells it in, as the shell writes it (-TrapperHosts
             // '10.0.0.0/8,::1'), and the record's type parses it
-            case ZabbixTypedFields.Interval: return new("string?", false, false, false, Parse: "global::Community.Zabbix.ZabbixInterval.Parse");
-            case ZabbixTypedFields.Port: return new("string?", false, false, false, Parse: "global::Community.Zabbix.ZabbixPort.Parse");
-            case ZabbixTypedFields.Duration: return new("string?", false, false, false, Parse: "global::Community.Zabbix.ZabbixDuration.Parse");
-            case ZabbixTypedFields.Peers: return new("string?", false, false, false, Parse: "global::Community.Zabbix.ZabbixPeer.ParseList");
-            case ZabbixTypedFields.ItemKey: return new("string?", false, false, false, Parse: "global::Community.Zabbix.ZabbixItemKey.Parse");
+            case ZabbixTypedFields.Interval: return new("string?", false, false, false, Parse: "global::Community.Zabbix.ZabbixInterval.Parse", Text: "global::Community.Zabbix.ZabbixInterval");
+            case ZabbixTypedFields.Port: return new("string?", false, false, false, Parse: "global::Community.Zabbix.ZabbixPort.Parse", Text: "global::Community.Zabbix.ZabbixPort");
+            case ZabbixTypedFields.Duration: return new("string?", false, false, false, Parse: "global::Community.Zabbix.ZabbixDuration.Parse", Text: "global::Community.Zabbix.ZabbixDuration");
+            case ZabbixTypedFields.Peers: return new("string?", false, false, false, Parse: "global::Community.Zabbix.ZabbixPeer.ParseList", Text: "global::Community.Zabbix.ZabbixPeer");
+            case ZabbixTypedFields.ItemKey: return new("string?", false, false, false, Parse: "global::Community.Zabbix.ZabbixItemKey.Parse", Text: "global::Community.Zabbix.ZabbixItemKey");
         }
         if (field.Kind.StartsWith("enum:", StringComparison.Ordinal))
         {

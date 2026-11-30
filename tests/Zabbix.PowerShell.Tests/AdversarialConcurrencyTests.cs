@@ -262,7 +262,7 @@ public sealed class AdversarialConcurrencyTests
         server.On("item.get", WatchedItem).On("host.get", FakeZabbix.Hosts(("10084", "web-01"))).On("history.get", "[]");
         using Shell shell = Shell.Open();
         shell.Connect(server);
-        Assert.Empty(shell.Invoke("Watch-ZbxItem probe web-01 -Interval 01:00:00").Errors);
+        Assert.Empty(shell.Invoke("Start-ZbxWatch probe web-01 -Interval 01:00:00").Errors);
         shell.Invoke("Disconnect-ZbxServer");
 
         await using Call call = shell.Start("Receive-ZbxWatch probe");
@@ -284,7 +284,7 @@ public sealed class AdversarialConcurrencyTests
         server.On("item.get", WatchedItem).On("host.get", FakeZabbix.Hosts(("10084", "web-01"))).On("history.get", "[]");
         using Shell shell = Shell.Open();
         shell.Connect(server);
-        Assert.Empty(shell.Invoke("Watch-ZbxItem probe web-01 -Interval 01:00:00").Errors);
+        Assert.Empty(shell.Invoke("Start-ZbxWatch probe web-01 -Interval 01:00:00").Errors);
 
         Run listed = shell.Invoke("Disconnect-ZbxServer; Get-ZbxWatch");
 

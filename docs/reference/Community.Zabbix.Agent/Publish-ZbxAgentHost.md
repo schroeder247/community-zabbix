@@ -20,7 +20,7 @@ The Publish-ZbxAgentHost cmdlet compares the keys the agent session named in -Se
 ### Example 1: Publish a handler registered after the host was provisioned
 
 ```powershell
-Register-ZbxActiveAgentHandler -Name 'web-agent' -Key 'app.version' -ScriptBlock { '2.4.1' }
+Register-ZbxActiveAgentHandler -Session 'web-agent' -Key 'app.version' -ScriptBlock { '2.4.1' }
 Publish-ZbxAgentHost -Session 'web-agent' -ValueType Character -PassThru | ForEach-Object Items | Select-Object Key, HasLocalHandler
 ```
 

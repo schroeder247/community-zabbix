@@ -20,10 +20,11 @@ namespace Community.Zabbix.PowerShell.Commands;
 [OutputType(typeof(ZabbixActiveProxySession))]
 public sealed class RegisterZbxActiveProxyTaskHandlerCommand : ZabbixCmdlet
 {
-    /// <summary>The running active-proxy session's name.</summary>
-    [Parameter(Mandatory = true, Position = 0, ValueFromPipelineByPropertyName = true)]
+    /// <summary>The running active-proxy session's name (<c>Start-ZbxActiveProxy</c>'s <c>-Name</c>).</summary>
+    // Not by property name: a piped active-proxy session's own Session property is its uplink's token, not its name.
+    [Parameter(Mandatory = true, Position = 0)]
     [ValidateNotNullOrWhiteSpace]
-    public string Name { get; set; } = null!;
+    public string Session { get; set; } = null!;
 
     /// <summary>The handler; receives the task, returns the text to report back as its result.</summary>
     [Parameter(Mandatory = true, Position = 1)]
@@ -36,9 +37,9 @@ public sealed class RegisterZbxActiveProxyTaskHandlerCommand : ZabbixCmdlet
     /// <inheritdoc/>
     protected override void ProcessRecord()
     {
-        if (!ZabbixContext.Sessions.TryGet(Name, out ZabbixActiveProxySession? session))
+        if (!ZabbixContext.Sessions.TryGet(Session, out ZabbixActiveProxySession? session))
         {
-            WriteError(new ErrorRecord(new ItemNotFoundException($"no active-proxy session is named '{Name}'"), "ZabbixActiveProxyNotFound", ErrorCategory.ObjectNotFound, Name));
+            WriteError(new ErrorRecord(new ItemNotFoundException($"no active-proxy session is named '{Session}'"), "ZabbixActiveProxyNotFound", ErrorCategory.ObjectNotFound, Session));
             return;
         }
         session.RegisterTaskHandler(ScriptBlock);
