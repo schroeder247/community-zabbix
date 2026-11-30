@@ -16,19 +16,21 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// together (acknowledge and unacknowledge, suppress and unsuppress, close with either suppression, cause and symptom,
 /// CEvent.php 8.0:1502-1531) are refused here before anything is sent, by parameter.
 /// </remarks>
-[Cmdlet(VerbsLifecycle.Confirm, "ZbxProblem", SupportsShouldProcess = true, ConfirmImpact = ConfirmImpact.Medium)]
+[Cmdlet(VerbsLifecycle.Confirm, "ZbxProblem", DefaultParameterSetName = ZabbixParameterSets.Pipeline, SupportsShouldProcess = true, ConfirmImpact = ConfirmImpact.Medium)]
 [OutputType(typeof(ZabbixProblem))]
-public sealed class ConfirmZbxProblemCommand : ZabbixServerCmdlet
+public sealed class ConfirmZbxProblemCommand : ZabbixTargetCmdlet<ZabbixProblem>
 {
+    /// <summary>Not used: no name identifies a problem; use -Id or the pipeline.</summary>
+    public override string[]? Name { get; set; }
+
     /// <summary>
-    /// The problems: event ids, names, problems piped from <c>Get-ZbxProblem</c>, or events piped from
-    /// <c>Get-ZbxEvent</c> (a problem is its event, and both carry the same <c>EventId</c>).
+    /// The problems, by event id. A piped id selects the same way, and so does a problem piped from <c>Get-ZbxProblem</c>
+    /// or an event piped from <c>Get-ZbxEvent</c> (a problem is its event, and both carry the same <c>EventId</c>).
     /// </summary>
-    [Parameter(Mandatory = true, Position = 0, ValueFromPipeline = true)]
-    [Alias("EventId", "Id")]
-    [ZabbixProblemReference]
-    [ZabbixCompleter<ZabbixProblem>]
-    public ZabbixReference<ZabbixProblem>[]? InputObject { get; set; }
+    [Parameter(Mandatory = true, Position = 0, ParameterSetName = ZabbixParameterSets.ById)]
+    [ZabbixId]
+    [ValidateRange(ValidateRangeKind.Positive)]
+    public override ulong[]? Id { get; set; }
 
     /// <summary>Adds this message to the problems' update history (at most 2048 characters).</summary>
     [Parameter]
@@ -83,6 +85,14 @@ public sealed class ConfirmZbxProblemCommand : ZabbixServerCmdlet
     private ZabbixEventActions _action;
 
     /// <inheritdoc/>
+    private protected override string Doing => "update";
+
+    // event.acknowledge takes event ids, and a problem's id is its event's: a piped event names its problem. An event read
+    // without its id (an -Output that left eventid out) names none.
+    private protected override ZabbixReference<ZabbixProblem>? Equivalent(object value)
+        => value is ZabbixEvent { EventId: { } id } ? ZabbixReference<ZabbixProblem>.ById(id) : null;
+
+    /// <inheritdoc/>
     protected override void BeginProcessing()
     {
         base.BeginProcessing();
@@ -95,7 +105,10 @@ public sealed class ConfirmZbxProblemCommand : ZabbixServerCmdlet
     }
 
     /// <inheritdoc/>
-    protected override void ProcessRecord() => _problems.AddRange(InputObject!);
+    protected override void ProcessRecord()
+    {
+        if (TryTargets(out List<ZabbixReference<ZabbixProblem>> references)) _problems.AddRange(references);
+    }
 
     /// <inheritdoc/>
     protected override void EndProcessing()
@@ -159,28 +172,4 @@ public sealed class ConfirmZbxProblemCommand : ZabbixServerCmdlet
     {
         if (refused) ThrowTerminatingError(ZabbixErrors.From(new ZabbixParameterException("ZabbixParameterInvalid", parameter, message), parameter));
     }
-}
-
-/// <summary>
-/// Binds a problem reference as <see cref="ZabbixReferenceAttribute{TEntity}"/> does, and also an event read with
-/// <c>Get-ZbxEvent</c>: <c>event.acknowledge</c> takes event ids, and a problem's id is its event's.
-/// </summary>
-[AttributeUsage(AttributeTargets.Property | AttributeTargets.Field, AllowMultiple = false)]
-internal sealed class ZabbixProblemReferenceAttribute : ArgumentTransformationAttribute
-{
-    private static readonly ZabbixReferenceAttribute<ZabbixProblem> s_problems = new();
-
-    /// <inheritdoc/>
-    public override object? Transform(EngineIntrinsics engineIntrinsics, object? inputData)
-        => s_problems.Transform(engineIntrinsics, Unwrap(inputData) switch
-        {
-            ZabbixEvent single => Of(single),
-            System.Collections.IEnumerable many and not string => many.Cast<object?>().Select(item => Unwrap(item) is ZabbixEvent one ? Of(one) : item).ToArray(),
-            _ => inputData,
-        });
-
-    private static object? Unwrap(object? value) => value is PSObject wrapped ? wrapped.BaseObject : value;
-
-    // An event read without its id (an -Output that left eventid out) stays the event, and the reference binder refuses it.
-    private static object Of(ZabbixEvent e) => e.EventId is { } id ? ZabbixReference<ZabbixProblem>.ById(id) : e;
 }

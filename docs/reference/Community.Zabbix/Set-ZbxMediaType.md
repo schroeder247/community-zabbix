@@ -10,19 +10,19 @@ Changes a media type.
 ### Pipeline (Default)
 
 ```
-Set-ZbxMediaType [-Type <ZabbixMediaTypeKind>] [-NewName <string>] [-SmtpServer <string>] [-SmtpHelo <string>] [-SmtpEmail <string>] [-ScriptName <string>] [-GsmModem <string>] [-UserName <string>] [-Password <SecureString>] [-Status <ZabbixMediaTypeStatus>] [-SmtpPort <string>] [-SmtpSecurity <ZabbixSmtpSecurity>] [-SmtpVerifyPeer <bool>] [-SmtpVerifyHost <bool>] [-SmtpAuthentication <ZabbixSmtpAuthentication>] [-Provider <ZabbixMediaTypeEmailProvider>] [-ScriptParameters <string>] [-MaxSessions <int>] [-MaxAttempts <int>] [-AttemptInterval <string>] [-ContentType <ZabbixMediaMessageFormat>] [-MessageFormat <ZabbixMediaMessageFormat>] [-Script <string>] [-Timeout <string>] [-ProcessTags <bool>] [-ShowEventMenu <ZabbixEventMenu>] [-EventMenuUrl <string>] [-EventMenuName <string>] [-Description <string>] [-Parameter <ZabbixMediaTypeParameterRequest[]>] [-MessageTemplate <ZabbixMediaTypeMessageTemplateRequest[]>] [-RedirectionUrl <string>] [-ClientId <string>] [-ClientSecret <SecureString>] [-AuthorizationUrl <string>] [-TokenUrl <string>] [-TokensStatus <int>] [-AccessToken <SecureString>] [-AccessTokenUpdated <DateTimeOffset>] [-AccessExpiresIn <int>] [-RefreshToken <SecureString>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxMediaType [-Type <ZabbixMediaTypeKind>] [-NewName <string>] [-SmtpServer <string>] [-SmtpHelo <string>] [-SmtpEmail <string>] [-ScriptName <string>] [-GsmModem <string>] [-UserName <string>] [-Password <SecureString>] [-Status <ZabbixMediaTypeStatus>] [-SmtpPort <string>] [-SmtpSecurity <ZabbixSmtpSecurity>] [-SmtpVerifyPeer <bool>] [-SmtpVerifyHost <bool>] [-SmtpAuthentication <ZabbixSmtpAuthentication>] [-Provider <ZabbixMediaTypeEmailProvider>] [-ScriptParameters <string>] [-MaxSessions <int>] [-MaxAttempts <int>] [-AttemptInterval <string>] [-ContentType <ZabbixMediaMessageFormat>] [-MessageFormat <ZabbixMediaMessageFormat>] [-Script <string>] [-Timeout <string>] [-ProcessTags <bool>] [-ShowEventMenu <ZabbixEventMenu>] [-EventMenuUrl <string>] [-EventMenuName <string>] [-Description <string>] [-Parameter <ZabbixMediaTypeParameterRequest[]>] [-MessageTemplate <ZabbixMediaTypeMessageTemplateRequest[]>] [-RedirectionUrl <string>] [-ClientId <string>] [-ClientSecret <SecureString>] [-AuthorizationUrl <string>] [-TokenUrl <string>] [-TokensStatus <int>] [-AccessToken <SecureString>] [-AccessTokenUpdated <DateTimeOffset>] [-AccessExpiresIn <int>] [-RefreshToken <SecureString>] [-Credential <PSCredential>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### ByName
 
 ```
-Set-ZbxMediaType [-Name] <string[]> [-Type <ZabbixMediaTypeKind>] [-NewName <string>] [-SmtpServer <string>] [-SmtpHelo <string>] [-SmtpEmail <string>] [-ScriptName <string>] [-GsmModem <string>] [-UserName <string>] [-Password <SecureString>] [-Status <ZabbixMediaTypeStatus>] [-SmtpPort <string>] [-SmtpSecurity <ZabbixSmtpSecurity>] [-SmtpVerifyPeer <bool>] [-SmtpVerifyHost <bool>] [-SmtpAuthentication <ZabbixSmtpAuthentication>] [-Provider <ZabbixMediaTypeEmailProvider>] [-ScriptParameters <string>] [-MaxSessions <int>] [-MaxAttempts <int>] [-AttemptInterval <string>] [-ContentType <ZabbixMediaMessageFormat>] [-MessageFormat <ZabbixMediaMessageFormat>] [-Script <string>] [-Timeout <string>] [-ProcessTags <bool>] [-ShowEventMenu <ZabbixEventMenu>] [-EventMenuUrl <string>] [-EventMenuName <string>] [-Description <string>] [-Parameter <ZabbixMediaTypeParameterRequest[]>] [-MessageTemplate <ZabbixMediaTypeMessageTemplateRequest[]>] [-RedirectionUrl <string>] [-ClientId <string>] [-ClientSecret <SecureString>] [-AuthorizationUrl <string>] [-TokenUrl <string>] [-TokensStatus <int>] [-AccessToken <SecureString>] [-AccessTokenUpdated <DateTimeOffset>] [-AccessExpiresIn <int>] [-RefreshToken <SecureString>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxMediaType [-Name] <string[]> [-Type <ZabbixMediaTypeKind>] [-NewName <string>] [-SmtpServer <string>] [-SmtpHelo <string>] [-SmtpEmail <string>] [-ScriptName <string>] [-GsmModem <string>] [-UserName <string>] [-Password <SecureString>] [-Status <ZabbixMediaTypeStatus>] [-SmtpPort <string>] [-SmtpSecurity <ZabbixSmtpSecurity>] [-SmtpVerifyPeer <bool>] [-SmtpVerifyHost <bool>] [-SmtpAuthentication <ZabbixSmtpAuthentication>] [-Provider <ZabbixMediaTypeEmailProvider>] [-ScriptParameters <string>] [-MaxSessions <int>] [-MaxAttempts <int>] [-AttemptInterval <string>] [-ContentType <ZabbixMediaMessageFormat>] [-MessageFormat <ZabbixMediaMessageFormat>] [-Script <string>] [-Timeout <string>] [-ProcessTags <bool>] [-ShowEventMenu <ZabbixEventMenu>] [-EventMenuUrl <string>] [-EventMenuName <string>] [-Description <string>] [-Parameter <ZabbixMediaTypeParameterRequest[]>] [-MessageTemplate <ZabbixMediaTypeMessageTemplateRequest[]>] [-RedirectionUrl <string>] [-ClientId <string>] [-ClientSecret <SecureString>] [-AuthorizationUrl <string>] [-TokenUrl <string>] [-TokensStatus <int>] [-AccessToken <SecureString>] [-AccessTokenUpdated <DateTimeOffset>] [-AccessExpiresIn <int>] [-RefreshToken <SecureString>] [-Credential <PSCredential>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Set-ZbxMediaType -Id <ulong[]> [-Type <ZabbixMediaTypeKind>] [-NewName <string>] [-SmtpServer <string>] [-SmtpHelo <string>] [-SmtpEmail <string>] [-ScriptName <string>] [-GsmModem <string>] [-UserName <string>] [-Password <SecureString>] [-Status <ZabbixMediaTypeStatus>] [-SmtpPort <string>] [-SmtpSecurity <ZabbixSmtpSecurity>] [-SmtpVerifyPeer <bool>] [-SmtpVerifyHost <bool>] [-SmtpAuthentication <ZabbixSmtpAuthentication>] [-Provider <ZabbixMediaTypeEmailProvider>] [-ScriptParameters <string>] [-MaxSessions <int>] [-MaxAttempts <int>] [-AttemptInterval <string>] [-ContentType <ZabbixMediaMessageFormat>] [-MessageFormat <ZabbixMediaMessageFormat>] [-Script <string>] [-Timeout <string>] [-ProcessTags <bool>] [-ShowEventMenu <ZabbixEventMenu>] [-EventMenuUrl <string>] [-EventMenuName <string>] [-Description <string>] [-Parameter <ZabbixMediaTypeParameterRequest[]>] [-MessageTemplate <ZabbixMediaTypeMessageTemplateRequest[]>] [-RedirectionUrl <string>] [-ClientId <string>] [-ClientSecret <SecureString>] [-AuthorizationUrl <string>] [-TokenUrl <string>] [-TokensStatus <int>] [-AccessToken <SecureString>] [-AccessTokenUpdated <DateTimeOffset>] [-AccessExpiresIn <int>] [-RefreshToken <SecureString>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxMediaType -Id <ulong[]> [-Type <ZabbixMediaTypeKind>] [-NewName <string>] [-SmtpServer <string>] [-SmtpHelo <string>] [-SmtpEmail <string>] [-ScriptName <string>] [-GsmModem <string>] [-UserName <string>] [-Password <SecureString>] [-Status <ZabbixMediaTypeStatus>] [-SmtpPort <string>] [-SmtpSecurity <ZabbixSmtpSecurity>] [-SmtpVerifyPeer <bool>] [-SmtpVerifyHost <bool>] [-SmtpAuthentication <ZabbixSmtpAuthentication>] [-Provider <ZabbixMediaTypeEmailProvider>] [-ScriptParameters <string>] [-MaxSessions <int>] [-MaxAttempts <int>] [-AttemptInterval <string>] [-ContentType <ZabbixMediaMessageFormat>] [-MessageFormat <ZabbixMediaMessageFormat>] [-Script <string>] [-Timeout <string>] [-ProcessTags <bool>] [-ShowEventMenu <ZabbixEventMenu>] [-EventMenuUrl <string>] [-EventMenuName <string>] [-Description <string>] [-Parameter <ZabbixMediaTypeParameterRequest[]>] [-MessageTemplate <ZabbixMediaTypeMessageTemplateRequest[]>] [-RedirectionUrl <string>] [-ClientId <string>] [-ClientSecret <SecureString>] [-AuthorizationUrl <string>] [-TokenUrl <string>] [-TokensStatus <int>] [-AccessToken <SecureString>] [-AccessTokenUpdated <DateTimeOffset>] [-AccessExpiresIn <int>] [-RefreshToken <SecureString>] [-Credential <PSCredential>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -686,6 +686,21 @@ The OAuth refresh token used to obtain a new access token.
 | | |
 | --- | --- |
 | Type | `SecureString` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -Credential
+
+The user name and the password as one credential (Get-Credential), for -UserName and -Password together: it is given instead of them, never with either.
+
+| | |
+| --- | --- |
+| Type | `PSCredential` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

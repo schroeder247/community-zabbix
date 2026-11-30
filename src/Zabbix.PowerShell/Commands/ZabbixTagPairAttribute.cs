@@ -7,7 +7,7 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// <summary>
 /// Binds a tag given as the shell has it — a <c>{tag, value}</c> hashtable (<c>New-ZbxTag</c>), a read tag record, a
 /// <c>[pscustomobject]</c> or hashtable with <c>Name</c>/<c>Value</c>, or the request record itself — to
-/// <see cref="ZabbixTagRequest"/>. PowerShell binds no hashtable key by property name, so the builder's hashtable
+/// <see cref="ZabbixTagRequest"/>; another record of the SDK's model (an event, a host) is no tag, whatever its <c>Name</c>. PowerShell binds no hashtable key by property name, so the builder's hashtable
 /// needs a parameter that takes it by value, and a conversion the shell gets wrong is a transformation attribute.
 /// </summary>
 [AttributeUsage(AttributeTargets.Property | AttributeTargets.Field, AllowMultiple = false)]
@@ -32,6 +32,10 @@ internal sealed class ZabbixTagPairAttribute : ArgumentTransformationAttribute
             case System.Collections.IDictionary table:
                 string? Key(string name) => table.Keys.Cast<object>().FirstOrDefault(k => string.Equals(k.ToString(), name, StringComparison.OrdinalIgnoreCase)) is { } key ? table[key]?.ToString() : null;
                 return Build(Key("tag") ?? Key("name"), Key("value"), item);
+            case not null when ZabbixPipedRecord.IsZabbixRecord(value) && value.GetType().GetProperty("Tag") is null:
+                // A record of the SDK's model names its fields as Zabbix does: a tag record carries Tag, and an event's or a
+                // host's Name is not a tag.
+                throw new ArgumentTransformationMetadataException($"a {value.GetType().Name} is not a tag: give a tag record, or a {{tag, value}} (or {{Name, Value}}) object or hashtable");
             case not null:
                 PSObject shell = PSObject.AsPSObject(item!);
                 string? Property(string name) => shell.Properties[name]?.Value?.ToString();

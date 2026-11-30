@@ -7,20 +7,28 @@ Creates an icon map.
 
 ## SYNTAX
 
+### Fields (Default)
+
 ```
-New-ZbxIconMap [[-Name] <string>] [-DefaultIconId <ulong>] [-Mapping <ZabbixIconMapMappingRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxIconMap [-Name] <string> -DefaultIcon <ZabbixReference<ZabbixImage>> -Mapping <ZabbixIconMapMappingRequest[]> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### AdditionalProperty
+
+```
+New-ZbxIconMap [[-Name] <string>] [-DefaultIcon <ZabbixReference<ZabbixImage>>] [-Mapping <ZabbixIconMapMappingRequest[]>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-An icon map picks a map element's icon from the host's inventory, such as a router icon for every host whose inventory type is router. The New-ZbxIconMap cmdlet sends iconmap.create with one request field per parameter, then reads the new icon map back with iconmap.get and writes it. The server requires -Name, -DefaultIconId and -Mapping; -AdditionalProperty sets any other field by its API name and wins over a parameter. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
+An icon map picks a map element's icon from the host's inventory, such as a router icon for every host whose inventory type is router. The New-ZbxIconMap cmdlet sends iconmap.create with one request field per parameter, then reads the new icon map back with iconmap.get and writes it. -Name, -DefaultIcon and -Mapping are required, as the server requires them, unless -AdditionalProperty, which sets any other field by its API name and wins over a parameter, carries them. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
 ### Example 1: Create an icon map
 
 ```powershell
-New-ZbxIconMap -Name 'Server icons' -DefaultIconId (Get-ZbxImage -Name 'Server_(96)').ImageId -Mapping @{ iconid = (Get-ZbxImage -Name 'Router_(96)').ImageId; expression = 'router'; inventory_link = 1 }
+New-ZbxIconMap -Name 'Server icons' -DefaultIcon 'Server_(96)' -Mapping @{ iconid = (Get-ZbxImage -Name 'Router_(96)').ImageId; expression = 'router'; inventory_link = 1 }
 ```
 
 Creates an icon map named Server icons. The command writes the new icon map, read back from the server.
@@ -34,24 +42,24 @@ The unique name of the icon map; required.
 | | |
 | --- | --- |
 | Type | `string` |
-| Parameter sets | (All) |
+| Parameter sets | Fields, AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True, False |
 | Position | 0 |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -DefaultIconId
+### -DefaultIcon
 
-The icon used for hosts that match none of the mappings; required.
+The icon used for hosts that match none of the mappings; required. An id, a name, or the object (e.g. from Get-ZbxImage).
 
 | | |
 | --- | --- |
-| Type | `ulong` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
+| Type | `ZabbixReference<ZabbixImage>` |
+| Parameter sets | Fields, AdditionalProperty |
+| Aliases | DefaultIconId |
+| Required | True, False |
 | Position | Named |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
@@ -64,9 +72,9 @@ The mappings that pick an icon by matching an expression against a host inventor
 | | |
 | --- | --- |
 | Type | `ZabbixIconMapMappingRequest[]` |
-| Parameter sets | (All) |
+| Parameter sets | Fields, AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True, False |
 | Position | Named |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
@@ -74,14 +82,14 @@ The mappings that pick an icon by matching an expression against a host inventor
 
 ### -AdditionalProperty
 
-Extra fields merged onto the request last, winning over every parameter: keys are the API's field names (or the request's property names, case-insensitively); a nested value may be a hashtable or an array.
+Extra fields merged onto the request last, winning over every parameter: keys are the API's field names (or the request's property names, case-insensitively); a nested value may be a hashtable or an array. Given, the fields the server requires are optional parameters, as it may carry them.
 
 | | |
 | --- | --- |
 | Type | `Hashtable` |
-| Parameter sets | (All) |
+| Parameter sets | AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True |
 | Position | Named |
 | Default value | None |
 | Pipeline input | False |
@@ -132,7 +140,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 ## INPUTS
 
 - `string`: Bound to -Name (ByPropertyName). Text.
-- `ulong`: Bound to -DefaultIconId (ByPropertyName).
+- `ZabbixReference<ZabbixImage>`: Bound to -DefaultIcon (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixIconMapMappingRequest[]`: Bound to -Mapping (ByPropertyName). mappings of a ZabbixIconMapCreateRequest.
 
 ## OUTPUTS

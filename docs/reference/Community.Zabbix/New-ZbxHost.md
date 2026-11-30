@@ -7,13 +7,21 @@ Creates a host.
 
 ## SYNTAX
 
+### Fields (Default)
+
 ```
-New-ZbxHost [[-Name] <string>] [-MonitoredBy <ZabbixMonitoredBy>] [-ProxyId <ulong>] [-ProxyGroupId <ulong>] [-TlsConnect <ZabbixTlsConnectMode>] [-TlsAccept <ZabbixTlsAcceptModes>] [-TlsPskIdentity <string>] [-TlsPsk <SecureString>] [-TlsIssuer <string>] [-TlsSubject <string>] [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-Template <ZabbixReference<ZabbixTemplate>[]>] [-Tag <ZabbixTagRequest[]>] [-Macro <ZabbixHostMacroRequest[]>] [-Status <ZabbixHostStatus>] [-InventoryMode <ZabbixHostInventoryMode>] [-IpmiAuthenticationType <ZabbixIpmiAuthenticationType>] [-IpmiPrivilege <ZabbixIpmiPrivilege>] [-IpmiUserName <string>] [-IpmiPassword <SecureString>] [-DisplayName <string>] [-Description <string>] [-Interface <ZabbixHostInterfaceRequest[]>] [-AdditionalProperty <Hashtable>] [-InterfaceType <ZabbixInterfaceType>] [-InterfaceIP <string>] [-InterfaceDns <string>] [-InterfacePort <string>] [-UseIP] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxHost [-Name] <string> [-MonitoredBy <ZabbixMonitoredBy>] [-Proxy <ZabbixReference<ZabbixProxy>>] [-ProxyGroup <ZabbixReference<ZabbixProxyGroup>>] [-TlsConnect <ZabbixTlsConnectMode>] [-TlsAccept <ZabbixTlsAcceptModes>] [-TlsPskIdentity <string>] [-TlsPsk <SecureString>] [-TlsIssuer <string>] [-TlsSubject <string>] -Group <ZabbixReference<ZabbixHostGroup>[]> [-Template <ZabbixReference<ZabbixTemplate>[]>] [-Tag <ZabbixTagRequest[]>] [-Macro <ZabbixHostMacroRequest[]>] [-Status <ZabbixHostStatus>] [-InventoryMode <ZabbixHostInventoryMode>] [-IpmiAuthenticationType <ZabbixIpmiAuthenticationType>] [-IpmiPrivilege <ZabbixIpmiPrivilege>] [-IpmiUserName <string>] [-IpmiPassword <SecureString>] [-DisplayName <string>] [-Description <string>] [-Interface <ZabbixHostInterfaceRequest[]>] [-IpmiCredential <PSCredential>] [-InterfaceType <ZabbixInterfaceType>] [-InterfaceIP <string>] [-InterfaceDns <string>] [-InterfacePort <string>] [-UseIP] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### AdditionalProperty
+
+```
+New-ZbxHost [[-Name] <string>] [-MonitoredBy <ZabbixMonitoredBy>] [-Proxy <ZabbixReference<ZabbixProxy>>] [-ProxyGroup <ZabbixReference<ZabbixProxyGroup>>] [-TlsConnect <ZabbixTlsConnectMode>] [-TlsAccept <ZabbixTlsAcceptModes>] [-TlsPskIdentity <string>] [-TlsPsk <SecureString>] [-TlsIssuer <string>] [-TlsSubject <string>] [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-Template <ZabbixReference<ZabbixTemplate>[]>] [-Tag <ZabbixTagRequest[]>] [-Macro <ZabbixHostMacroRequest[]>] [-Status <ZabbixHostStatus>] [-InventoryMode <ZabbixHostInventoryMode>] [-IpmiAuthenticationType <ZabbixIpmiAuthenticationType>] [-IpmiPrivilege <ZabbixIpmiPrivilege>] [-IpmiUserName <string>] [-IpmiPassword <SecureString>] [-DisplayName <string>] [-Description <string>] [-Interface <ZabbixHostInterfaceRequest[]>] [-IpmiCredential <PSCredential>] -AdditionalProperty <Hashtable> [-InterfaceType <ZabbixInterfaceType>] [-InterfaceIP <string>] [-InterfaceDns <string>] [-InterfacePort <string>] [-UseIP] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-A host is a monitored device, server or application: a name, the groups it is in, the interfaces it is polled on, and the items, triggers and templates that monitor it. The New-ZbxHost cmdlet sends host.create with one request field per parameter, then reads the new host back with host.get and writes it. The server requires -Group and -Name; -AdditionalProperty sets any other field by its API name and wins over a parameter. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
+A host is a monitored device, server or application: a name, the groups it is in, the interfaces it is polled on, and the items, triggers and templates that monitor it. The New-ZbxHost cmdlet sends host.create with one request field per parameter, then reads the new host back with host.get and writes it. -Group and -Name are required, as the server requires them, unless -AdditionalProperty, which sets any other field by its API name and wins over a parameter, carries them. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -82,30 +90,30 @@ What monitors the host: Zabbix server, a single proxy, or a proxy group. Default
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -ProxyId
+### -Proxy
 
-ID of the proxy that monitors the host when it is monitored by a proxy; 0 otherwise.
+ID of the proxy that monitors the host when it is monitored by a proxy; 0 otherwise. An id, a name, or the object (e.g. from Get-ZbxProxy).
 
 | | |
 | --- | --- |
-| Type | `ulong` |
+| Type | `ZabbixReference<ZabbixProxy>` |
 | Parameter sets | (All) |
-| Aliases | none |
+| Aliases | ProxyId |
 | Required | False |
 | Position | Named |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -ProxyGroupId
+### -ProxyGroup
 
-ID of the proxy group that monitors the host. Required when the host is monitored by a proxy group; must be 0 or omitted otherwise.
+ID of the proxy group that monitors the host. Required when the host is monitored by a proxy group; must be 0 or omitted otherwise. An id, a name, or the object (e.g. from Get-ZbxProxyGroup).
 
 | | |
 | --- | --- |
-| Type | `ulong` |
+| Type | `ZabbixReference<ZabbixProxyGroup>` |
 | Parameter sets | (All) |
-| Aliases | none |
+| Aliases | ProxyGroupId |
 | Required | False |
 | Position | Named |
 | Default value | None |
@@ -209,9 +217,9 @@ Host groups to add the host to; each entry needs only a group ID. At least one g
 | | |
 | --- | --- |
 | Type | `ZabbixReference<ZabbixHostGroup>[]` |
-| Parameter sets | (All) |
+| Parameter sets | Fields, AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True, False |
 | Position | Named |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
@@ -299,9 +307,9 @@ Technical name of the host, unique among hosts and templates; an active agent's 
 | | |
 | --- | --- |
 | Type | `string` |
-| Parameter sets | (All) |
+| Parameter sets | Fields, AdditionalProperty |
 | Aliases | Host |
-| Required | False |
+| Required | True, False |
 | Position | 0 |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
@@ -412,16 +420,31 @@ Interfaces to create on the host.
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
+### -IpmiCredential
+
+The user name and the password as one credential (Get-Credential), for -IpmiUserName and -IpmiPassword together: it is given instead of them, never with either.
+
+| | |
+| --- | --- |
+| Type | `PSCredential` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
 ### -AdditionalProperty
 
-Extra fields merged onto the request last, winning over every parameter: keys are the API's field names (or the request's property names, case-insensitively); a nested value may be a hashtable or an array.
+Extra fields merged onto the request last, winning over every parameter: keys are the API's field names (or the request's property names, case-insensitively); a nested value may be a hashtable or an array. Given, the fields the server requires are optional parameters, as it may carry them.
 
 | | |
 | --- | --- |
 | Type | `Hashtable` |
-| Parameter sets | (All) |
+| Parameter sets | AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True |
 | Position | Named |
 | Default value | None |
 | Pipeline input | False |
@@ -547,7 +570,8 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 ## INPUTS
 
 - `ZabbixMonitoredBy`: Bound to -MonitoredBy (ByPropertyName). The monitored by values: ZBX_MONITORED_BY_* in defines.inc.php.
-- `ulong`: Bound to -ProxyId (ByPropertyName), -ProxyGroupId (ByPropertyName).
+- `ZabbixReference<ZabbixProxy>`: Bound to -Proxy (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
+- `ZabbixReference<ZabbixProxyGroup>`: Bound to -ProxyGroup (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixTlsConnectMode`: Bound to -TlsConnect (ByPropertyName). How a connection is protected: Zabbix's TLSConnect, which an agent, a proxy and the wire client connect with, and the tls_connect of a host or proxy in the API.
 - `ZabbixTlsAcceptModes`: Bound to -TlsAccept (ByPropertyName). The connections a host or proxy accepts: a set of HOST_ENCRYPTION_* bits.
 - `string`: Bound to -TlsPskIdentity (ByPropertyName), -TlsIssuer (ByPropertyName), -TlsSubject (ByPropertyName), -Name (ByPropertyName), -IpmiUserName (ByPropertyName), -DisplayName (ByPropertyName), -Description (ByPropertyName), -InterfaceIP (ByPropertyName), -InterfaceDns (ByPropertyName), -InterfacePort (ByPropertyName). Text.

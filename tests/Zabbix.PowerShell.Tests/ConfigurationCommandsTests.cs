@@ -289,9 +289,9 @@ public sealed class ConfigurationCommandsTests
     }
 
     [Fact]
-    public async Task Copy_ZbxHost_takes_the_source_host_from_the_pipeline_as_its_InputObject()
+    public async Task Copy_ZbxHost_takes_the_source_host_from_the_pipeline()
     {
-        // The source is a reference, as every generated Set- and Remove- takes its object: a piped host binds by value.
+        // The source is said as every generated Set- and Remove- says its object: a piped host, -Name or -Id.
         await using FakeZabbix server = await FakeZabbix.StartAsync();
         server.On("host.get", """[{"hostid":"10084","host":"web-01"}]""");
         server.On("configuration.export", JsonSerializer.Serialize("""{"zabbix_export":{"hosts":[{"host":"web-01","name":"web-01"}]}}"""));
@@ -299,10 +299,9 @@ public sealed class ConfigurationCommandsTests
         using Shell shell = Shell.Open();
         shell.Connect(server);
 
-        Run run = shell.Invoke("Get-ZbxHost -Id 10084 | Copy-ZbxHost -NewName web-02 -Confirm:$false; (Get-Command Copy-ZbxHost).Parameters['InputObject'].Aliases");
+        Run run = shell.Invoke("Get-ZbxHost -Id 10084 | Copy-ZbxHost -NewName web-02 -Confirm:$false");
 
         Assert.Empty(run.Errors);
-        Assert.Equal("Id", Assert.Single(run.Output).BaseObject);
         JsonElement exported = Assert.Single(server.ParamsOf("configuration.export"));
         Assert.Equal("10084", exported.GetProperty("options").GetProperty("hosts")[0].GetString());
     }
@@ -604,6 +603,32 @@ public sealed class ConfigurationCommandsTests
         JsonElement options = Assert.Single(server.ParamsOf("configuration.export")).GetProperty("options");
         Assert.Equal("12", Assert.Single(options.GetProperty("template_groups").EnumerateArray()).GetString());
         Assert.Equal("10300", Assert.Single(options.GetProperty("templates").EnumerateArray()).GetString());
+    }
+
+    [Fact]
+    public async Task Export_ZbxConfiguration_exports_each_piped_record_as_its_own_object()
+    {
+        // A template group's GroupId is -HostGroup's alias too: piped, it is the template group, and only for its own
+        // record; an item piped after it names its host by a HostId that is not its own, and is refused.
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("template.get", """[{"templateid":"10300","host":"tpl-app"}]""");
+        server.On("configuration.export", JsonSerializer.Serialize("""{"zabbix_export":{}}"""));
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run run = shell.Invoke("""
+            [Community.Zabbix.ZabbixTemplateGroup]@{ GroupId = 12; Name = 'Templates/Apps' },
+            [Community.Zabbix.ZabbixHost]@{ HostId = 10084; HostName = 'web-01' },
+            [Community.Zabbix.ZabbixItem]@{ ItemId = 5; HostId = 10084 } | Export-ZbxConfiguration
+            """);
+
+        Assert.StartsWith("InputObjectNotBound,", Assert.Single(run.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
+        JsonElement[] exports = [.. server.ParamsOf("configuration.export").Select(call => call.GetProperty("options"))];
+        Assert.Equal(2, exports.Length);
+        Assert.Equal("12", Assert.Single(exports[0].GetProperty("template_groups").EnumerateArray()).GetString());
+        Assert.False(exports[0].TryGetProperty("host_groups", out _), exports[0].GetRawText());
+        Assert.Equal("10084", Assert.Single(exports[1].GetProperty("hosts").EnumerateArray()).GetString());
+        Assert.False(exports[1].TryGetProperty("template_groups", out _), exports[1].GetRawText());
     }
 
     [Fact]

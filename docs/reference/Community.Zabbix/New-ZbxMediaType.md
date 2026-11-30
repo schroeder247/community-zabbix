@@ -7,13 +7,21 @@ Creates a media type.
 
 ## SYNTAX
 
+### Fields (Default)
+
 ```
-New-ZbxMediaType [[-Name] <string>] [[-Type] <ZabbixMediaTypeKind>] [-SmtpServer <string>] [-SmtpHelo <string>] [-SmtpEmail <string>] [-ScriptName <string>] [-GsmModem <string>] [-UserName <string>] [-Password <SecureString>] [-Status <ZabbixMediaTypeStatus>] [-SmtpPort <string>] [-SmtpSecurity <ZabbixSmtpSecurity>] [-SmtpVerifyPeer <bool>] [-SmtpVerifyHost <bool>] [-SmtpAuthentication <ZabbixSmtpAuthentication>] [-Provider <ZabbixMediaTypeEmailProvider>] [-ScriptParameters <string>] [-MaxSessions <int>] [-MaxAttempts <int>] [-AttemptInterval <string>] [-ContentType <ZabbixMediaMessageFormat>] [-MessageFormat <ZabbixMediaMessageFormat>] [-Script <string>] [-Timeout <string>] [-ProcessTags <bool>] [-ShowEventMenu <ZabbixEventMenu>] [-EventMenuUrl <string>] [-EventMenuName <string>] [-Description <string>] [-Parameter <ZabbixMediaTypeParameterRequest[]>] [-MessageTemplate <ZabbixMediaTypeMessageTemplateRequest[]>] [-RedirectionUrl <string>] [-ClientId <string>] [-ClientSecret <SecureString>] [-AuthorizationUrl <string>] [-TokenUrl <string>] [-TokensStatus <int>] [-AccessToken <SecureString>] [-AccessTokenUpdated <DateTimeOffset>] [-AccessExpiresIn <int>] [-RefreshToken <SecureString>] [-AdditionalProperty <Hashtable>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxMediaType [-Name] <string> [-Type] <ZabbixMediaTypeKind> [-SmtpServer <string>] [-SmtpHelo <string>] [-SmtpEmail <string>] [-ScriptName <string>] [-GsmModem <string>] [-UserName <string>] [-Password <SecureString>] [-Status <ZabbixMediaTypeStatus>] [-SmtpPort <string>] [-SmtpSecurity <ZabbixSmtpSecurity>] [-SmtpVerifyPeer <bool>] [-SmtpVerifyHost <bool>] [-SmtpAuthentication <ZabbixSmtpAuthentication>] [-Provider <ZabbixMediaTypeEmailProvider>] [-ScriptParameters <string>] [-MaxSessions <int>] [-MaxAttempts <int>] [-AttemptInterval <string>] [-ContentType <ZabbixMediaMessageFormat>] [-MessageFormat <ZabbixMediaMessageFormat>] [-Script <string>] [-Timeout <string>] [-ProcessTags <bool>] [-ShowEventMenu <ZabbixEventMenu>] [-EventMenuUrl <string>] [-EventMenuName <string>] [-Description <string>] [-Parameter <ZabbixMediaTypeParameterRequest[]>] [-MessageTemplate <ZabbixMediaTypeMessageTemplateRequest[]>] [-RedirectionUrl <string>] [-ClientId <string>] [-ClientSecret <SecureString>] [-AuthorizationUrl <string>] [-TokenUrl <string>] [-TokensStatus <int>] [-AccessToken <SecureString>] [-AccessTokenUpdated <DateTimeOffset>] [-AccessExpiresIn <int>] [-RefreshToken <SecureString>] [-Credential <PSCredential>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### AdditionalProperty
+
+```
+New-ZbxMediaType [[-Name] <string>] [[-Type] <ZabbixMediaTypeKind>] [-SmtpServer <string>] [-SmtpHelo <string>] [-SmtpEmail <string>] [-ScriptName <string>] [-GsmModem <string>] [-UserName <string>] [-Password <SecureString>] [-Status <ZabbixMediaTypeStatus>] [-SmtpPort <string>] [-SmtpSecurity <ZabbixSmtpSecurity>] [-SmtpVerifyPeer <bool>] [-SmtpVerifyHost <bool>] [-SmtpAuthentication <ZabbixSmtpAuthentication>] [-Provider <ZabbixMediaTypeEmailProvider>] [-ScriptParameters <string>] [-MaxSessions <int>] [-MaxAttempts <int>] [-AttemptInterval <string>] [-ContentType <ZabbixMediaMessageFormat>] [-MessageFormat <ZabbixMediaMessageFormat>] [-Script <string>] [-Timeout <string>] [-ProcessTags <bool>] [-ShowEventMenu <ZabbixEventMenu>] [-EventMenuUrl <string>] [-EventMenuName <string>] [-Description <string>] [-Parameter <ZabbixMediaTypeParameterRequest[]>] [-MessageTemplate <ZabbixMediaTypeMessageTemplateRequest[]>] [-RedirectionUrl <string>] [-ClientId <string>] [-ClientSecret <SecureString>] [-AuthorizationUrl <string>] [-TokenUrl <string>] [-TokensStatus <int>] [-AccessToken <SecureString>] [-AccessTokenUpdated <DateTimeOffset>] [-AccessExpiresIn <int>] [-RefreshToken <SecureString>] [-Credential <PSCredential>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-A media type is how Zabbix delivers a message: email, SMS, a script, or a webhook to a chat or ticketing system. The New-ZbxMediaType cmdlet sends mediatype.create with one request field per parameter, then reads the new media type back with mediatype.get and writes it. The server requires -Type and -Name; -AdditionalProperty sets any other field by its API name and wins over a parameter. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
+A media type is how Zabbix delivers a message: email, SMS, a script, or a webhook to a chat or ticketing system. The New-ZbxMediaType cmdlet sends mediatype.create with one request field per parameter, then reads the new media type back with mediatype.get and writes it. -Type and -Name are required, as the server requires them, unless -AdditionalProperty, which sets any other field by its API name and wins over a parameter, carries them. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -23,7 +31,18 @@ A media type is how Zabbix delivers a message: email, SMS, a script, or a webhoo
 New-ZbxMediaType -Name 'Mail relay' -Type Email -SmtpServer 'mail.example.com' -SmtpHelo 'example.com' -SmtpEmail 'zabbix@example.com'
 ```
 
-Creates a media type named Mail relay. The command writes the new media type, read back from the server.
+An email media type sends through the SMTP server named here. The new media type is read back and written.
+
+### Example 2: Create an email media type that signs in to its server
+
+```powershell
+$credential = [pscredential]::new('zabbix@example.com', (ConvertTo-SecureString 'Chang3-me-soon!' -AsPlainText -Force))
+New-ZbxMediaType -Name 'Mail relay (signed in)' -Type Email -SmtpServer 'mail.example.com' -SmtpHelo 'example.com' `
+    -SmtpEmail 'zabbix@example.com' -SmtpAuthentication Password -Credential $credential |
+    Select-Object Name, SmtpAuthentication
+```
+
+-Credential gives the SMTP user name and password as one credential (Get-Credential prompts for one), instead of -UserName and -Password; -SmtpAuthentication Password makes the server sign in with them.
 
 ## PARAMETERS
 
@@ -34,9 +53,9 @@ The delivery channel of the media type: email, script, SMS, webhook or push noti
 | | |
 | --- | --- |
 | Type | `ZabbixMediaTypeKind` |
-| Parameter sets | (All) |
+| Parameter sets | Fields, AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True, False |
 | Position | 1 |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
@@ -49,9 +68,9 @@ The unique name of the media type.
 | | |
 | --- | --- |
 | Type | `string` |
-| Parameter sets | (All) |
+| Parameter sets | Fields, AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True, False |
 | Position | 0 |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
@@ -642,16 +661,31 @@ The OAuth refresh token used to obtain a new access token.
 | Pipeline input | False |
 | Wildcards | False |
 
+### -Credential
+
+The user name and the password as one credential (Get-Credential), for -UserName and -Password together: it is given instead of them, never with either.
+
+| | |
+| --- | --- |
+| Type | `PSCredential` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
 ### -AdditionalProperty
 
-Extra fields merged onto the request last, winning over every parameter: keys are the API's field names (or the request's property names, case-insensitively); a nested value may be a hashtable or an array.
+Extra fields merged onto the request last, winning over every parameter: keys are the API's field names (or the request's property names, case-insensitively); a nested value may be a hashtable or an array. Given, the fields the server requires are optional parameters, as it may carry them.
 
 | | |
 | --- | --- |
 | Type | `Hashtable` |
-| Parameter sets | (All) |
+| Parameter sets | AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True |
 | Position | Named |
 | Default value | None |
 | Pipeline input | False |

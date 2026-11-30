@@ -7,13 +7,21 @@ Creates a proxy.
 
 ## SYNTAX
 
+### Fields (Default)
+
 ```
-New-ZbxProxy [[-Name] <string>] [[-OperatingMode] <ZabbixProxyOperatingMode>] [-ProxyGroupId <ulong>] [-LocalAddress <string>] [-LocalPort <string>] [-Description <string>] [-AllowedAddresses <string>] [-Address <string>] [-Port <string>] [-TlsConnect <ZabbixTlsConnectMode>] [-TlsAccept <ZabbixTlsAcceptModes>] [-TlsPskIdentity <string>] [-TlsPsk <SecureString>] [-TlsIssuer <string>] [-TlsSubject <string>] [-CustomTimeouts <bool>] [-TimeoutZabbixAgent <string>] [-TimeoutSimpleCheck <string>] [-TimeoutSnmpAgent <string>] [-TimeoutExternalCheck <string>] [-TimeoutDbMonitor <string>] [-TimeoutHttpAgent <string>] [-TimeoutSshAgent <string>] [-TimeoutTelnetAgent <string>] [-TimeoutScript <string>] [-TimeoutBrowser <string>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Apm <ZabbixProxyApmRequest>] [-TimeoutTelemetryQuery <string>] [-AdditionalProperty <Hashtable>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxProxy [-Name] <string> [-OperatingMode] <ZabbixProxyOperatingMode> [-ProxyGroup <ZabbixReference<ZabbixProxyGroup>>] [-LocalAddress <string>] [-LocalPort <string>] [-Description <string>] [-AllowedAddresses <string>] [-Address <string>] [-Port <string>] [-TlsConnect <ZabbixTlsConnectMode>] [-TlsAccept <ZabbixTlsAcceptModes>] [-TlsPskIdentity <string>] [-TlsPsk <SecureString>] [-TlsIssuer <string>] [-TlsSubject <string>] [-CustomTimeouts <bool>] [-TimeoutZabbixAgent <string>] [-TimeoutSimpleCheck <string>] [-TimeoutSnmpAgent <string>] [-TimeoutExternalCheck <string>] [-TimeoutDbMonitor <string>] [-TimeoutHttpAgent <string>] [-TimeoutSshAgent <string>] [-TimeoutTelnetAgent <string>] [-TimeoutScript <string>] [-TimeoutBrowser <string>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Apm <ZabbixProxyApmRequest>] [-TimeoutTelemetryQuery <string>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### AdditionalProperty
+
+```
+New-ZbxProxy [[-Name] <string>] [[-OperatingMode] <ZabbixProxyOperatingMode>] [-ProxyGroup <ZabbixReference<ZabbixProxyGroup>>] [-LocalAddress <string>] [-LocalPort <string>] [-Description <string>] [-AllowedAddresses <string>] [-Address <string>] [-Port <string>] [-TlsConnect <ZabbixTlsConnectMode>] [-TlsAccept <ZabbixTlsAcceptModes>] [-TlsPskIdentity <string>] [-TlsPsk <SecureString>] [-TlsIssuer <string>] [-TlsSubject <string>] [-CustomTimeouts <bool>] [-TimeoutZabbixAgent <string>] [-TimeoutSimpleCheck <string>] [-TimeoutSnmpAgent <string>] [-TimeoutExternalCheck <string>] [-TimeoutDbMonitor <string>] [-TimeoutHttpAgent <string>] [-TimeoutSshAgent <string>] [-TimeoutTelnetAgent <string>] [-TimeoutScript <string>] [-TimeoutBrowser <string>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Apm <ZabbixProxyApmRequest>] [-TimeoutTelemetryQuery <string>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-A proxy collects data for the server from the hosts assigned to it, so a remote site needs only one connection to the server. The New-ZbxProxy cmdlet sends proxy.create with one request field per parameter, then reads the new proxy back with proxy.get and writes it. The server requires -Name and -OperatingMode; -AdditionalProperty sets any other field by its API name and wins over a parameter. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
+A proxy collects data for the server from the hosts assigned to it, so a remote site needs only one connection to the server. The New-ZbxProxy cmdlet sends proxy.create with one request field per parameter, then reads the new proxy back with proxy.get and writes it. -Name and -OperatingMode are required, as the server requires them, unless -AdditionalProperty, which sets any other field by its API name and wins over a parameter, carries them. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -63,23 +71,23 @@ Name of the proxy; it must match the name the proxy reports in its own configura
 | | |
 | --- | --- |
 | Type | `string` |
-| Parameter sets | (All) |
+| Parameter sets | Fields, AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True, False |
 | Position | 0 |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -ProxyGroupId
+### -ProxyGroup
 
-ID of the proxy group the proxy belongs to; 0 when it is not in a group.
+ID of the proxy group the proxy belongs to; 0 when it is not in a group. An id, a name, or the object (e.g. from Get-ZbxProxyGroup).
 
 | | |
 | --- | --- |
-| Type | `ulong` |
+| Type | `ZabbixReference<ZabbixProxyGroup>` |
 | Parameter sets | (All) |
-| Aliases | none |
+| Aliases | ProxyGroupId |
 | Required | False |
 | Position | Named |
 | Default value | None |
@@ -123,9 +131,9 @@ Whether the proxy is active, connecting to the server itself, or passive, polled
 | | |
 | --- | --- |
 | Type | `ZabbixProxyOperatingMode` |
-| Parameter sets | (All) |
+| Parameter sets | Fields, AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True, False |
 | Position | 1 |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
@@ -493,14 +501,14 @@ Timeout for telemetry query items processed by the proxy, from 1 to 600 seconds 
 
 ### -AdditionalProperty
 
-Extra fields merged onto the request last, winning over every parameter: keys are the API's field names (or the request's property names, case-insensitively); a nested value may be a hashtable or an array.
+Extra fields merged onto the request last, winning over every parameter: keys are the API's field names (or the request's property names, case-insensitively); a nested value may be a hashtable or an array. Given, the fields the server requires are optional parameters, as it may carry them.
 
 | | |
 | --- | --- |
 | Type | `Hashtable` |
-| Parameter sets | (All) |
+| Parameter sets | AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True |
 | Position | Named |
 | Default value | None |
 | Pipeline input | False |
@@ -551,7 +559,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 ## INPUTS
 
 - `string`: Bound to -Name (ByPropertyName), -LocalAddress (ByPropertyName), -LocalPort (ByPropertyName), -Description (ByPropertyName), -AllowedAddresses (ByPropertyName), -Address (ByPropertyName), -Port (ByPropertyName), -TlsPskIdentity (ByPropertyName), -TlsIssuer (ByPropertyName), -TlsSubject (ByPropertyName), -TimeoutZabbixAgent (ByPropertyName), -TimeoutSimpleCheck (ByPropertyName), -TimeoutSnmpAgent (ByPropertyName), -TimeoutExternalCheck (ByPropertyName), -TimeoutDbMonitor (ByPropertyName), -TimeoutHttpAgent (ByPropertyName), -TimeoutSshAgent (ByPropertyName), -TimeoutTelnetAgent (ByPropertyName), -TimeoutScript (ByPropertyName), -TimeoutBrowser (ByPropertyName), -TimeoutTelemetryQuery (ByPropertyName). Text.
-- `ulong`: Bound to -ProxyGroupId (ByPropertyName).
+- `ZabbixReference<ZabbixProxyGroup>`: Bound to -ProxyGroup (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixProxyOperatingMode`: Bound to -OperatingMode (ByPropertyName). The proxy operating mode values: PROXY_OPERATING_MODE_* in defines.inc.php.
 - `ZabbixTlsConnectMode`: Bound to -TlsConnect (ByPropertyName). How a connection is protected: Zabbix's TLSConnect, which an agent, a proxy and the wire client connect with, and the tls_connect of a host or proxy in the API.
 - `ZabbixTlsAcceptModes`: Bound to -TlsAccept (ByPropertyName). The connections a host or proxy accepts: a set of HOST_ENCRYPTION_* bits.

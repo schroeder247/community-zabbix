@@ -7,13 +7,21 @@ Creates a user role.
 
 ## SYNTAX
 
+### Fields (Default)
+
 ```
-New-ZbxRole [[-Name] <string>] [[-Type] <ZabbixRoleType>] [-Rules <ZabbixRoleRuleRequest>] [-AdditionalProperty <Hashtable>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxRole [-Name] <string> [-Type] <ZabbixRoleType> [-Rules <ZabbixRoleRuleRequest>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### AdditionalProperty
+
+```
+New-ZbxRole [[-Name] <string>] [[-Type] <ZabbixRoleType>] [-Rules <ZabbixRoleRuleRequest>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-A user role sets what its users may see and do: the user type, the frontend sections, the API methods and the actions they may run. The New-ZbxRole cmdlet sends role.create with one request field per parameter, then reads the new user role back with role.get and writes it. The server requires -Name and -Type; -AdditionalProperty sets any other field by its API name and wins over a parameter. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
+A user role sets what its users may see and do: the user type, the frontend sections, the API methods and the actions they may run. The New-ZbxRole cmdlet sends role.create with one request field per parameter, then reads the new user role back with role.get and writes it. -Name and -Type are required, as the server requires them, unless -AdditionalProperty, which sets any other field by its API name and wins over a parameter, carries them. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -34,9 +42,9 @@ Name of the user role; it must be unique. Required.
 | | |
 | --- | --- |
 | Type | `string` |
-| Parameter sets | (All) |
+| Parameter sets | Fields, AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True, False |
 | Position | 0 |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
@@ -49,9 +57,9 @@ User type the role grants: user, admin or Super admin. Required.
 | | |
 | --- | --- |
 | Type | `ZabbixRoleType` |
-| Parameter sets | (All) |
+| Parameter sets | Fields, AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True, False |
 | Position | 1 |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
@@ -74,14 +82,14 @@ Access rules of the role for frontend sections, services, modules, API methods a
 
 ### -AdditionalProperty
 
-Extra fields merged onto the request last, winning over every parameter: keys are the API's field names (or the request's property names, case-insensitively); a nested value may be a hashtable or an array.
+Extra fields merged onto the request last, winning over every parameter: keys are the API's field names (or the request's property names, case-insensitively); a nested value may be a hashtable or an array. Given, the fields the server requires are optional parameters, as it may carry them.
 
 | | |
 | --- | --- |
 | Type | `Hashtable` |
-| Parameter sets | (All) |
+| Parameter sets | AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True |
 | Position | Named |
 | Default value | None |
 | Pipeline input | False |

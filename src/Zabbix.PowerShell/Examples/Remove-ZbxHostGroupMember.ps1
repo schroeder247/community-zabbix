@@ -4,7 +4,7 @@
 .SYNOPSIS
 Removes hosts from a host group.
 .DESCRIPTION
-The Remove-ZbxHostGroupMember cmdlet takes the hosts given to -InputObject (names, ids or piped hosts) out of the host
+The Remove-ZbxHostGroupMember cmdlet takes the hosts given to -Member (names, ids or piped hosts) out of the host
 group in -Group with host.massremove, in one call when the pipeline ends; their other groups stay. A host must stay in at
 least one group, so the server refuses to remove its last. Like Add-ZbxHostGroupMember, it asks for confirmation only
 with -Confirm or a $ConfirmPreference of Medium or lower, and writes the hosts only with -PassThru.
@@ -12,7 +12,7 @@ with -Confirm or a $ConfirmPreference of Medium or lower, and writes the hosts o
 #region Take a host out of a group
 # The host keeps its other groups. ConfirmImpact is Medium, as for Add-ZbxHostGroupMember, so PowerShell asks first
 # only when -Confirm is given.
-Remove-ZbxHostGroupMember -InputObject 'web-01' -Group 'Web servers'
+Remove-ZbxHostGroupMember -Member 'web-01' -Group 'Web servers'
 #endregion
 
 #region Preview taking every host of a group out of it

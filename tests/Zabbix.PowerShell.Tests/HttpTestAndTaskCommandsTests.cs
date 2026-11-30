@@ -141,7 +141,7 @@ public sealed class HttpTestAndTaskCommandsTests
         Run run = shell.Invoke("Set-ZbxHttpTest -Id 2 -Step (New-ZbxHttpTestStep Home 'http://localhost/' -StepNumber 1), @{ httpstepid = '7'; url = 'http://localhost/new' } -Confirm:$false");
 
         Assert.Empty(run.Errors);
-        JsonElement[] steps = [.. Assert.Single(server.ParamsOf("httptest.update")).GetProperty("steps").EnumerateArray()];
+        JsonElement[] steps = [.. Assert.Single(Assert.Single(server.ParamsOf("httptest.update")).EnumerateArray()).GetProperty("steps").EnumerateArray()];
         Assert.Equal("Home", steps[0].GetProperty("name").GetString());
         Assert.Equal("7", steps[1].GetProperty("httpstepid").GetString());
         Assert.False(steps[1].TryGetProperty("name", out _));
@@ -191,7 +191,7 @@ public sealed class HttpTestAndTaskCommandsTests
             """);
 
         Assert.Empty(run.Errors);
-        JsonElement request = Assert.Single(server.ParamsOf("httptest.update"));
+        JsonElement request = Assert.Single(Assert.Single(server.ParamsOf("httptest.update")).EnumerateArray());
         Assert.Equal("http://proxy:3128", request.GetProperty("http_proxy").GetString());
         Assert.Equal("""[{"name":"{user}","value":"admin"}]""", request.GetProperty("variables").GetRawText());
         Assert.Equal("""[{"name":"Accept","value":"text/html"}]""", request.GetProperty("headers").GetRawText());
@@ -207,14 +207,38 @@ public sealed class HttpTestAndTaskCommandsTests
         using Shell shell = Shell.Open();
         shell.Connect(server);
 
-        Run run = shell.Invoke("Set-ZbxHttpTest -Id 2 -Name login-renamed -Confirm:$false -PassThru");
+        Run run = shell.Invoke("Set-ZbxHttpTest -Id 2 -NewName login-renamed -Confirm:$false -PassThru");
 
         Assert.Empty(run.Errors);
         dynamic updated = Assert.Single(run.Output);
         Assert.Equal("login-renamed", updated.Name);
-        JsonElement request = Assert.Single(server.ParamsOf("httptest.update"));
+        JsonElement request = Assert.Single(Assert.Single(server.ParamsOf("httptest.update")).EnumerateArray());
         Assert.Equal("2", request.GetProperty("httptestid").GetString());
         Assert.Equal("login-renamed", request.GetProperty("name").GetString());
+        Assert.Equal("2", Assert.Single(Assert.Single(server.ParamsOf("httptest.get")).GetProperty("httptestids").EnumerateArray()).GetString());
+    }
+
+    [Fact]
+    public async Task Set_ZbxHttpTest_takes_a_scenario_by_name_and_changes_every_piped_one_in_one_call()
+    {
+        // httptest.get has no searchWildcardsEnabled: the name is a search, which the resolution narrows to the exact
+        // name; piped scenarios are changed together.
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("httptest.get", """[{"httptestid":"2","name":"login"},{"httptestid":"3","name":"login (old)"}]""");
+        server.On("httptest.update", """{"httptestids":["2","4"]}""");
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run byName = shell.Invoke("Set-ZbxHttpTest login -Retries 2 -Confirm:$false");
+        Run piped = shell.Invoke("[Community.Zabbix.ZabbixHttpTest]@{ httptestid = '2'; name = 'login' }, '4' | Set-ZbxHttpTest -Retries 3 -Confirm:$false");
+
+        Assert.Empty(byName.Errors);
+        Assert.Empty(piped.Errors);
+        JsonElement search = Assert.Single(server.ParamsOf("httptest.get"));
+        Assert.Equal("login", Assert.Single(search.GetProperty("search").GetProperty("name").EnumerateArray()).GetString());
+        JsonElement[] updates = [.. server.ParamsOf("httptest.update")];
+        Assert.Equal(["2"], updates[0].EnumerateArray().Select(request => request.GetProperty("httptestid").GetString()));
+        Assert.Equal(["2", "4"], updates[1].EnumerateArray().Select(request => request.GetProperty("httptestid").GetString()));
     }
 
     [Fact]
@@ -230,6 +254,42 @@ public sealed class HttpTestAndTaskCommandsTests
         Assert.Empty(run.Errors);
         JsonElement request = Assert.Single(server.ParamsOf("httptest.delete"));
         Assert.Equal("2", Assert.Single(request.EnumerateArray()).GetString());
+    }
+
+    [Fact]
+    public async Task Remove_ZbxHttpTest_refuses_a_name_two_scenarios_share()
+    {
+        // A scenario's name is unique on its host only: one that names two is ambiguous, and nothing is deleted.
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("httptest.get", """[{"httptestid":"2","name":"login"},{"httptestid":"5","name":"login"}]""");
+        server.On("httptest.delete", """{"httptestids":["2"]}""");
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run run = shell.Invoke("Remove-ZbxHttpTest login -Confirm:$false");
+
+        Assert.StartsWith("ZabbixReferenceAmbiguous,", Assert.Single(run.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
+        Assert.Empty(server.ParamsOf("httptest.delete"));
+    }
+
+    [Fact]
+    public async Task HttpCredential_sets_the_user_and_password_and_refuses_either_beside_it()
+    {
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("httptest.update", """{"httptestids":["2"]}""");
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+        const string credential = "([pscredential]::new('web', (ConvertTo-SecureString 's3cret' -AsPlainText -Force)))";
+
+        Run given = shell.Invoke($"Set-ZbxHttpTest -Id 2 -HttpCredential {credential} -Confirm:$false");
+        Run both = shell.Invoke($"Set-ZbxHttpTest -Id 2 -HttpCredential {credential} -HttpUser other -Confirm:$false");
+
+        Assert.Empty(given.Errors);
+        JsonElement request = Assert.Single(Assert.Single(server.ParamsOf("httptest.update")).EnumerateArray());
+        Assert.Equal("web", request.GetProperty("http_user").GetString());
+        Assert.Equal("s3cret", request.GetProperty("http_password").GetString());
+        Assert.StartsWith("ZabbixCredentialConflict,", Assert.Single(both.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
+        Assert.Single(server.ParamsOf("httptest.update"));
     }
 
     [Fact]

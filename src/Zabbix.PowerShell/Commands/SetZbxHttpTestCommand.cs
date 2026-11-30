@@ -7,32 +7,39 @@ using System.Security;
 namespace Community.Zabbix.PowerShell.Commands;
 
 /// <summary>
-/// <para type="synopsis">Changes a web scenario (<c>httptest.update</c>).</para>
+/// <para type="synopsis">Changes web scenarios (<c>httptest.update</c>).</para>
 /// <para type="description">
-/// <c>-Id</c> takes the scenario's id, not its name; a piped object with an <c>HttpTestId</c> (e.g. from
-/// <c>Get-ZbxHttpTest</c>) binds to it. Only the parameters you give are changed; <c>-Step</c> replaces all of the
-/// scenario's steps. Reads the scenario back after the update and writes it. Supports <c>-WhatIf</c>/<c>-Confirm</c>
+/// The scenarios are given to <c>-Name</c>, <c>-Id</c> or the pipeline (e.g. from <c>Get-ZbxHttpTest</c>); a scenario's
+/// name is unique on its host only, so a name two hosts' scenarios share is an error, and neither is changed. Only the
+/// parameters you give are changed, in one call for every scenario; <c>-NewName</c> renames, and <c>-Step</c> replaces
+/// all of a scenario's steps. Writes nothing unless <c>-PassThru</c>. Supports <c>-WhatIf</c>/<c>-Confirm</c>
 /// (ConfirmImpact Medium).
 /// </para>
 /// </summary>
 /// <remarks>
-/// Hand-written, not generated (see <see cref="NewZbxHttpTestCommand"/>). <c>-Id</c> takes the scenario's id
-/// (<c>ZabbixHttpTest</c> carries no entity shape
-/// to resolve a name or a piped object by, since <c>httptest.get</c>'s parameters cannot implement
-/// <see cref="IZabbixGetParameters"/>).
+/// Hand-written, not generated (see <see cref="NewZbxHttpTestCommand"/>), on the base every generated <c>Set-</c> has:
+/// no field here takes a piped record's property, so a piped scenario says only which scenario to change.
 /// </remarks>
-[Cmdlet(VerbsCommon.Set, "ZbxHttpTest", SupportsShouldProcess = true, ConfirmImpact = ConfirmImpact.Medium)]
+[Cmdlet(VerbsCommon.Set, "ZbxHttpTest", DefaultParameterSetName = ZabbixParameterSets.Pipeline, SupportsShouldProcess = true, ConfirmImpact = ConfirmImpact.Medium)]
 [OutputType(typeof(ZabbixHttpTest))]
-public sealed class SetZbxHttpTestCommand : ZabbixServerCmdlet
+public sealed class SetZbxHttpTestCommand : ZabbixSetCmdlet<ZabbixHttpTest, ZabbixHttpTestUpdateRequest>
 {
-    /// <summary>The scenario's id.</summary>
-    [Parameter(Mandatory = true, Position = 0, ValueFromPipelineByPropertyName = true)]
-    [Alias("HttpTestId")]
-    public ulong Id { get; set; }
+    /// <summary>The web scenarios to change, by name: case-insensitive and exact, with no wildcards; a name two scenarios share is an error, and neither is changed. A piped name selects the same way.</summary>
+    [Parameter(Mandatory = true, Position = 0, ParameterSetName = ZabbixParameterSets.ByName)]
+    [ZabbixName]
+    [ValidateNotNullOrWhiteSpace]
+    [ZabbixCompleter<ZabbixHttpTest>]
+    public override string[]? Name { get; set; }
 
-    /// <summary>The scenario's new name.</summary>
+    /// <summary>The web scenarios to change, by id. A piped id selects the same way.</summary>
+    [Parameter(Mandatory = true, ParameterSetName = ZabbixParameterSets.ById)]
+    [ZabbixId]
+    [ValidateRange(ValidateRangeKind.Positive)]
+    public override ulong[]? Id { get; set; }
+
+    /// <summary>Renames the web scenario to this name.</summary>
     [Parameter]
-    public string? Name { get; set; }
+    public string? NewName { get; set; }
 
     /// <summary>Seconds between executions.</summary>
     [Parameter]
@@ -63,6 +70,11 @@ public sealed class SetZbxHttpTestCommand : ZabbixServerCmdlet
     /// <summary>The HTTP authentication password.</summary>
     [Parameter]
     public SecureString? HttpPassword { get; set; }
+
+    /// <summary>The HTTP authentication user name and password as one credential (<c>Get-Credential</c>), for -HttpUser and -HttpPassword together: it is given instead of them, never with either.</summary>
+    [Parameter]
+    [Credential]
+    public PSCredential? HttpCredential { get; set; }
 
     /// <summary>
     /// The steps, replacing the scenario's existing steps: what <c>New-ZbxHttpTestStep</c> writes,
@@ -115,36 +127,22 @@ public sealed class SetZbxHttpTestCommand : ZabbixServerCmdlet
     [Parameter]
     public Hashtable? AdditionalProperty { get; set; }
 
-    /// <summary>Changes without a confirmation prompt; <c>-WhatIf</c> and an explicit <c>-Confirm</c> still apply.</summary>
-    [Parameter]
-    public SwitchParameter Force { get; set; }
-
-    /// <summary>Writes the changed scenario, read back after the update; without it the command writes nothing, like every generated <c>Set-</c>.</summary>
-    [Parameter]
-    public SwitchParameter PassThru { get; set; }
-
     /// <inheritdoc/>
-    protected override void ProcessRecord()
+    protected override ZabbixHttpTestUpdateRequest BuildRequest(ulong id)
     {
-        string target = $"httptest {Id}";
-        if (!ShouldProcessUnlessForced(target, "Set httptest", Force)) return;
-        if (!TryRun(UpdateAndReadBackAsync, out IReadOnlyList<ZabbixHttpTest>? updated, target)) return;
-        foreach (ZabbixHttpTest test in updated) WriteObject(test);
-    }
-
-    private async Task<IReadOnlyList<ZabbixHttpTest>> UpdateAndReadBackAsync(CancellationToken cancellationToken)
-    {
-        var request = ZabbixPropertyOverrides.Apply(new ZabbixHttpTestUpdateRequest
+        HttpCredentials.Refuse(HttpCredential, HttpUser, HttpPassword);
+        return ZabbixPropertyOverrides.Apply(new ZabbixHttpTestUpdateRequest
         {
-            HttpTestId = Id,
-            Name = Name,
+            HttpTestId = id,
+            Name = NewName,
             Delay = Delay is null ? null : ZabbixDuration.Parse(Delay),
             Retries = Retries,
             Agent = Agent,
             Status = Status,
             Authentication = Authentication,
-            HttpUser = HttpUser,
-            HttpPassword = HttpPassword is null ? null : new System.Net.NetworkCredential(string.Empty, HttpPassword).Password,
+            HttpUser = HttpCredential is not null ? HttpCredential.UserName : HttpUser,
+            HttpPassword = HttpCredential is not null ? HttpCredential.GetNetworkCredential().Password
+                : HttpPassword is null ? null : new System.Net.NetworkCredential(string.Empty, HttpPassword).Password,
             HttpProxy = HttpProxy,
             VerifyPeer = VerifyPeer,
             VerifyHost = VerifyHost,
@@ -156,9 +154,9 @@ public sealed class SetZbxHttpTestCommand : ZabbixServerCmdlet
             Tags = Tag,
             Steps = Step,
         }, AdditionalProperty);
-        ulong id = await ZabbixClient.HttpTests.UpdateAsync(request, cancellationToken).ConfigureAwait(false);
-        if (!PassThru) return [];
-        var parameters = new ZabbixHttpTestGetParameters { HttpTestIds = [id] };
-        return await ZabbixClient.HttpTests.GetAsync(parameters, cancellationToken).ConfigureAwait(false);
     }
+
+    /// <inheritdoc/>
+    protected override Task<IReadOnlyList<ulong>> UpdateAsync(ZabbixClient client, IReadOnlyList<ZabbixHttpTestUpdateRequest> requests, CancellationToken cancellationToken)
+        => client.HttpTests.UpdateAsync(requests, cancellationToken);
 }

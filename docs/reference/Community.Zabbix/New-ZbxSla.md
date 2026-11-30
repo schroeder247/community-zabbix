@@ -7,13 +7,21 @@ Creates an SLA.
 
 ## SYNTAX
 
+### Fields (Default)
+
 ```
-New-ZbxSla [[-Name] <string>] [[-Period] <ZabbixSlaPeriod>] [-Slo <double>] [-EffectiveDate <DateTimeOffset>] [-Timezone <string>] [-Status <ZabbixSlaStatus>] [-Description <string>] [-ServiceTag <ZabbixSlaServiceTagRequest[]>] [-Schedule <ZabbixSlaScheduleRequest[]>] [-ExcludedDowntime <ZabbixSlaExcludedDowntimeRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxSla [-Name] <string> [-Period] <ZabbixSlaPeriod> -Slo <double> -EffectiveDate <DateTimeOffset> -Timezone <string> [-Status <ZabbixSlaStatus>] [-Description <string>] -ServiceTag <ZabbixSlaServiceTagRequest[]> [-Schedule <ZabbixSlaScheduleRequest[]>] [-ExcludedDowntime <ZabbixSlaExcludedDowntimeRequest[]>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### AdditionalProperty
+
+```
+New-ZbxSla [[-Name] <string>] [[-Period] <ZabbixSlaPeriod>] [-Slo <double>] [-EffectiveDate <DateTimeOffset>] [-Timezone <string>] [-Status <ZabbixSlaStatus>] [-Description <string>] [-ServiceTag <ZabbixSlaServiceTagRequest[]>] [-Schedule <ZabbixSlaScheduleRequest[]>] [-ExcludedDowntime <ZabbixSlaExcludedDowntimeRequest[]>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-A service level agreement sets the uptime a set of services should reach in each reporting period, and reports what they reached. The New-ZbxSla cmdlet sends sla.create with one request field per parameter, then reads the new SLA back with sla.get and writes it. The server requires -Name, -Period, -Slo, -EffectiveDate, -Timezone and -ServiceTag; -AdditionalProperty sets any other field by its API name and wins over a parameter. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
+A service level agreement sets the uptime a set of services should reach in each reporting period, and reports what they reached. The New-ZbxSla cmdlet sends sla.create with one request field per parameter, then reads the new SLA back with sla.get and writes it. -Name, -Period, -Slo, -EffectiveDate, -Timezone and -ServiceTag are required, as the server requires them, unless -AdditionalProperty, which sets any other field by its API name and wins over a parameter, carries them. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -34,9 +42,9 @@ Name of the SLA.
 | | |
 | --- | --- |
 | Type | `string` |
-| Parameter sets | (All) |
+| Parameter sets | Fields, AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True, False |
 | Position | 0 |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
@@ -49,9 +57,9 @@ Reporting period of the SLA: daily, weekly, monthly, quarterly or annually.
 | | |
 | --- | --- |
 | Type | `ZabbixSlaPeriod` |
-| Parameter sets | (All) |
+| Parameter sets | Fields, AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True, False |
 | Position | 1 |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
@@ -64,9 +72,9 @@ Service level objective as a percentage from 0 to 100 with up to four decimal pl
 | | |
 | --- | --- |
 | Type | `double` |
-| Parameter sets | (All) |
+| Parameter sets | Fields, AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True, False |
 | Position | Named |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
@@ -79,9 +87,9 @@ Date from which the SLA applies, as a Unix timestamp in UTC.
 | | |
 | --- | --- |
 | Type | `DateTimeOffset` |
-| Parameter sets | (All) |
+| Parameter sets | Fields, AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True, False |
 | Position | Named |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
@@ -94,9 +102,9 @@ Time zone used for reporting, such as Europe/London or UTC.
 | | |
 | --- | --- |
 | Type | `string` |
-| Parameter sets | (All) |
+| Parameter sets | Fields, AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True, False |
 | Position | Named |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
@@ -139,9 +147,9 @@ Service tags that select the services the SLA covers; each has a tag name, an op
 | | |
 | --- | --- |
 | Type | `ZabbixSlaServiceTagRequest[]` |
-| Parameter sets | (All) |
+| Parameter sets | Fields, AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True, False |
 | Position | Named |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
@@ -179,14 +187,14 @@ Named one-off periods, given as Unix timestamps, that are left out of the SLA ca
 
 ### -AdditionalProperty
 
-Extra fields merged onto the request last, winning over every parameter: keys are the API's field names (or the request's property names, case-insensitively); a nested value may be a hashtable or an array.
+Extra fields merged onto the request last, winning over every parameter: keys are the API's field names (or the request's property names, case-insensitively); a nested value may be a hashtable or an array. Given, the fields the server requires are optional parameters, as it may carry them.
 
 | | |
 | --- | --- |
 | Type | `Hashtable` |
-| Parameter sets | (All) |
+| Parameter sets | AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True |
 | Position | Named |
 | Default value | None |
 | Pipeline input | False |

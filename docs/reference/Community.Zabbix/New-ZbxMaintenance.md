@@ -7,13 +7,21 @@ Creates a maintenance period.
 
 ## SYNTAX
 
+### Fields (Default)
+
 ```
-New-ZbxMaintenance [[-Name] <string>] [-MaintenanceType <ZabbixMaintenanceDataCollectionType>] [-Description <string>] [-ActiveSince <DateTimeOffset>] [-ActiveTill <DateTimeOffset>] [-TagsEvaluationType <ZabbixEvaluationType>] [-Tag <ZabbixMaintenanceTagRequest[]>] [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-TimePeriod <ZabbixMaintenanceTimePeriodRequest[]>] [-Trigger <ZabbixReference<ZabbixTrigger>[]>] [-EventName <ZabbixMaintenanceEventNameRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxMaintenance [-Name] <string> [-MaintenanceType <ZabbixMaintenanceDataCollectionType>] [-Description <string>] -ActiveSince <DateTimeOffset> -ActiveTill <DateTimeOffset> [-TagsEvaluationType <ZabbixEvaluationType>] [-Tag <ZabbixMaintenanceTagRequest[]>] [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] -TimePeriod <ZabbixMaintenanceTimePeriodRequest[]> [-Trigger <ZabbixReference<ZabbixTrigger>[]>] [-EventName <ZabbixMaintenanceEventNameRequest[]>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### AdditionalProperty
+
+```
+New-ZbxMaintenance [[-Name] <string>] [-MaintenanceType <ZabbixMaintenanceDataCollectionType>] [-Description <string>] [-ActiveSince <DateTimeOffset>] [-ActiveTill <DateTimeOffset>] [-TagsEvaluationType <ZabbixEvaluationType>] [-Tag <ZabbixMaintenanceTagRequest[]>] [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-TimePeriod <ZabbixMaintenanceTimePeriodRequest[]>] [-Trigger <ZabbixReference<ZabbixTrigger>[]>] [-EventName <ZabbixMaintenanceEventNameRequest[]>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-A maintenance period suppresses problems, and optionally data collection, for hosts and host groups during planned work. The New-ZbxMaintenance cmdlet sends maintenance.create with one request field per parameter, then reads the new maintenance period back with maintenance.get and writes it. The server requires -Name, -ActiveSince, -ActiveTill and -TimePeriod; -AdditionalProperty sets any other field by its API name and wins over a parameter. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
+A maintenance period suppresses problems, and optionally data collection, for hosts and host groups during planned work. The New-ZbxMaintenance cmdlet sends maintenance.create with one request field per parameter, then reads the new maintenance period back with maintenance.get and writes it. -Name, -ActiveSince, -ActiveTill and -TimePeriod are required, as the server requires them, unless -AdditionalProperty, which sets any other field by its API name and wins over a parameter, carries them. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -59,9 +67,9 @@ The unique name of the maintenance; required.
 | | |
 | --- | --- |
 | Type | `string` |
-| Parameter sets | (All) |
+| Parameter sets | Fields, AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True, False |
 | Position | 0 |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
@@ -104,9 +112,9 @@ The Unix time at which the maintenance becomes active, inclusive and rounded dow
 | | |
 | --- | --- |
 | Type | `DateTimeOffset` |
-| Parameter sets | (All) |
+| Parameter sets | Fields, AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True, False |
 | Position | Named |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
@@ -119,9 +127,9 @@ End of the maintenance window as a Unix time. The window ends just before this i
 | | |
 | --- | --- |
 | Type | `DateTimeOffset` |
-| Parameter sets | (All) |
+| Parameter sets | Fields, AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True, False |
 | Position | Named |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
@@ -194,9 +202,9 @@ The recurring or one-time periods during which the maintenance takes effect; at 
 | | |
 | --- | --- |
 | Type | `ZabbixMaintenanceTimePeriodRequest[]` |
-| Parameter sets | (All) |
+| Parameter sets | Fields, AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True, False |
 | Position | Named |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
@@ -234,14 +242,14 @@ Conditions on the problem event name (contains or does not contain a string) tha
 
 ### -AdditionalProperty
 
-Extra fields merged onto the request last, winning over every parameter: keys are the API's field names (or the request's property names, case-insensitively); a nested value may be a hashtable or an array.
+Extra fields merged onto the request last, winning over every parameter: keys are the API's field names (or the request's property names, case-insensitively); a nested value may be a hashtable or an array. Given, the fields the server requires are optional parameters, as it may carry them.
 
 | | |
 | --- | --- |
 | Type | `Hashtable` |
-| Parameter sets | (All) |
+| Parameter sets | AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True |
 | Position | Named |
 | Default value | None |
 | Pipeline input | False |

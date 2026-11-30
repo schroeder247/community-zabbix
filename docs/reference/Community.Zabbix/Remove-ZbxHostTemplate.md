@@ -8,19 +8,19 @@ Unlinks templates from hosts.
 ## SYNTAX
 
 ```
-Remove-ZbxHostTemplate [-InputObject] <ZabbixReference<ZabbixHost>[]> [-Template] <ZabbixReference<ZabbixTemplate>> [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Remove-ZbxHostTemplate [-HostReference] <ZabbixReference<ZabbixHost>[]> [-Template] <ZabbixReference<ZabbixTemplate>> [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-The Remove-ZbxHostTemplate cmdlet unlinks the template in -Template from the hosts given to -InputObject (names, ids or piped hosts) with host.massremove, in one call when the pipeline ends. The items, triggers and graphs the template brought stay on each host as the host's own, no longer linked. Like Add-ZbxHostTemplate, it asks for confirmation only with -Confirm or a $ConfirmPreference of Medium or lower, and writes the hosts only with -PassThru.
+The Remove-ZbxHostTemplate cmdlet unlinks the template in -Template from the hosts given to -Host (names, ids or piped hosts) with host.massremove, in one call when the pipeline ends. The items, triggers and graphs the template brought stay on each host as the host's own, no longer linked. Like Add-ZbxHostTemplate, it asks for confirmation only with -Confirm or a $ConfirmPreference of Medium or lower, and writes the hosts only with -PassThru.
 
 ## EXAMPLES
 
 ### Example 1: Unlink a template from a host
 
 ```powershell
-Remove-ZbxHostTemplate -InputObject 'web-01' -Template 'Web App'
+Remove-ZbxHostTemplate -Host 'web-01' -Template 'Web App'
 ```
 
 ConfirmImpact is Medium, as for Add-ZbxHostTemplate, so PowerShell asks first only when -Confirm is given.
@@ -36,15 +36,15 @@ Get-ZbxHost -Name 'db-*' | Remove-ZbxHostTemplate -Template 'Web App'
 
 ## PARAMETERS
 
-### -InputObject
+### -HostReference
 
-The hosts: ids, names or objects.
+The hosts to unlink the template from: ids, technical names, or objects (e.g. from Get-ZbxHost), given here or piped.
 
 | | |
 | --- | --- |
 | Type | `ZabbixReference<ZabbixHost>[]` |
 | Parameter sets | (All) |
-| Aliases | Id, HostId |
+| Aliases | Host |
 | Required | True |
 | Position | 0 |
 | Default value | None |
@@ -125,7 +125,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ZabbixReference<ZabbixHost>[]`: Bound to -InputObject (ByValue). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
+- `ZabbixReference<ZabbixHost>[]`: Bound to -HostReference (ByValue). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 
 ## OUTPUTS
 

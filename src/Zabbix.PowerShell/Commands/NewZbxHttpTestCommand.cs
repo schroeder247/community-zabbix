@@ -19,9 +19,10 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// <remarks>
 /// <para>
 /// Hand-written, not generated: <c>ZabbixHttpTestGetParameters</c> carries <c>filter</c>/<c>search</c> but no
-/// <c>searchWildcardsEnabled</c>, so it cannot implement <see cref="IZabbixGetParameters"/>, the entity never enters
-/// the generated table, and <c>ZabbixNewCmdlet&lt;TEntity&gt;</c> does not fit it. It follows the same contract by
-/// hand: creates, then reads the created object(s) back in one <c>httptest.get</c> and writes the entity.
+/// <c>searchWildcardsEnabled</c>, so it cannot implement <see cref="IZabbixGetParameters"/>, the generated table has no
+/// shape for the entity (<see cref="ZabbixEntities"/> adds one by hand), and <c>ZabbixNewCmdlet&lt;TEntity&gt;</c> does
+/// not fit it. It follows the same contract by hand: creates, then reads the created object(s) back in one
+/// <c>httptest.get</c> and writes the entity.
 /// </para>
 /// <para>
 /// A <c>-Step</c> hashtable is built into a step at binding, through the step's own JSON contract
@@ -86,6 +87,11 @@ public sealed class NewZbxHttpTestCommand : ZabbixServerCmdlet
     [Parameter]
     public SecureString? HttpPassword { get; set; }
 
+    /// <summary>The HTTP authentication user name and password as one credential (<c>Get-Credential</c>), for -HttpUser and -HttpPassword together: it is given instead of them, never with either.</summary>
+    [Parameter]
+    [Credential]
+    public PSCredential? HttpCredential { get; set; }
+
     /// <summary>Verify the peer's SSL certificate.</summary>
     [Parameter]
     public bool? VerifyPeer { get; set; }
@@ -135,6 +141,7 @@ public sealed class NewZbxHttpTestCommand : ZabbixServerCmdlet
 
     private async Task<IReadOnlyList<ZabbixHttpTest>> CreateAndReadBackAsync(CancellationToken cancellationToken)
     {
+        HttpCredentials.Refuse(HttpCredential, HttpUser, HttpPassword);
         IReadOnlyList<ulong> hostIds = await ResolveAsync([HostReference!], cancellationToken).ConfigureAwait(false);
         var request = ZabbixPropertyOverrides.Apply(new ZabbixHttpTestCreateRequest
         {
@@ -146,8 +153,9 @@ public sealed class NewZbxHttpTestCommand : ZabbixServerCmdlet
             HttpProxy = HttpProxy,
             Status = Status,
             Authentication = Authentication,
-            HttpUser = HttpUser,
-            HttpPassword = HttpPassword is null ? null : new System.Net.NetworkCredential(string.Empty, HttpPassword).Password,
+            HttpUser = HttpCredential is not null ? HttpCredential.UserName : HttpUser,
+            HttpPassword = HttpCredential is not null ? HttpCredential.GetNetworkCredential().Password
+                : HttpPassword is null ? null : new System.Net.NetworkCredential(string.Empty, HttpPassword).Password,
             VerifyPeer = VerifyPeer,
             VerifyHost = VerifyHost,
             SslCertificateFile = SslCertificateFile,
@@ -161,5 +169,23 @@ public sealed class NewZbxHttpTestCommand : ZabbixServerCmdlet
         ulong id = await ZabbixClient.HttpTests.CreateAsync(request, cancellationToken).ConfigureAwait(false);
         var parameters = new ZabbixHttpTestGetParameters { HttpTestIds = [id] };
         return await ZabbixClient.HttpTests.GetAsync(parameters, cancellationToken).ConfigureAwait(false);
+    }
+}
+
+/// <summary>What <c>New-ZbxHttpTest</c> and <c>Set-ZbxHttpTest</c> share about <c>-HttpCredential</c>.</summary>
+internal static class HttpCredentials
+{
+    /// <summary>
+    /// Refuses a credential given with either half of the pair it stands for, as every generated command's credential is
+    /// refused: one <see cref="ZabbixParameterException"/>, before anything is sent.
+    /// </summary>
+    /// <param name="credential">The <c>-HttpCredential</c>.</param>
+    /// <param name="user">The <c>-HttpUser</c>.</param>
+    /// <param name="password">The <c>-HttpPassword</c>.</param>
+    /// <exception cref="ZabbixParameterException">The credential and a half of the pair are both given.</exception>
+    public static void Refuse(PSCredential? credential, string? user, SecureString? password)
+    {
+        if (credential is not null && (user is not null || password is not null))
+            throw new ZabbixParameterException("ZabbixCredentialConflict", nameof(NewZbxHttpTestCommand.HttpCredential), "-HttpCredential gives the user name and the password: leave out -HttpUser and -HttpPassword.");
     }
 }

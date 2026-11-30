@@ -10,25 +10,25 @@ Removes a tag from hosts and keeps their other tags.
 ### ByName (Default)
 
 ```
-Remove-ZbxTag [-Name] <string> [[-Value] <string>] [-Force] -InputObject <ZabbixReference<ZabbixHost>[]> [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Remove-ZbxTag [-Name] <string> [[-Value] <string>] [-Force] -HostReference <ZabbixReference<ZabbixHost>[]> [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### ByTag
 
 ```
-Remove-ZbxTag [-Force] -InputObject <ZabbixReference<ZabbixHost>[]> -Tag <ZabbixTagRequest[]> [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Remove-ZbxTag [-Force] -HostReference <ZabbixReference<ZabbixHost>[]> -Tag <ZabbixTagRequest[]> [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-The Remove-ZbxTag cmdlet reads the current tags of the hosts given to -InputObject (names, ids or piped hosts), takes out every tag named -Name, or only the one with -Value, and writes the rest back with host.update, so the other tags stay. Every host the pipeline brings is changed in one call. Like Add-ZbxTag, it asks for confirmation only with -Confirm or a $ConfirmPreference of Medium or lower, and writes the hosts only with -PassThru.
+The Remove-ZbxTag cmdlet reads the current tags of the hosts given to -Host (names, ids or piped hosts), takes out every tag named -Name, or only the one with -Value, and writes the rest back with host.update, so the other tags stay. Every host the pipeline brings is changed in one call. Like Add-ZbxTag, it asks for confirmation only with -Confirm or a $ConfirmPreference of Medium or lower, and writes the hosts only with -PassThru.
 
 ## EXAMPLES
 
 ### Example 1: Remove a tag from a host
 
 ```powershell
-Remove-ZbxTag -InputObject 'web-01' -Name 'team' -PassThru | ForEach-Object Tags | Select-Object Tag, Value
+Remove-ZbxTag -Host 'web-01' -Name 'team' -PassThru | ForEach-Object Tags | Select-Object Tag, Value
 ```
 
 Every tag named team goes, whatever its value; the host's other tags stay. -PassThru writes the updated host.
@@ -36,7 +36,7 @@ Every tag named team goes, whatever its value; the host's other tags stay. -Pass
 ### Example 2: Remove only one value of a tag
 
 ```powershell
-Remove-ZbxTag 'team' 'checkout' -InputObject 'web-01'
+Remove-ZbxTag 'team' 'checkout' -Host 'web-01'
 (Get-ZbxHost -Name 'web-01' -SelectTags).Tags | Select-Object Tag, Value
 ```
 
@@ -69,15 +69,15 @@ Removes without the confirmation prompt a lowered $ConfirmPreference would raise
 | Pipeline input | False |
 | Wildcards | False |
 
-### -InputObject
+### -HostReference
 
-The hosts: ids, names or objects. From the pipeline when the tag is given by name; named when the tags come from the pipeline.
+The hosts: ids, technical names, or objects (e.g. from Get-ZbxHost). From the pipeline when the tag is given by name; named when the tags come from the pipeline.
 
 | | |
 | --- | --- |
 | Type | `ZabbixReference<ZabbixHost>[]` |
 | Parameter sets | ByName, ByTag |
-| Aliases | Id |
+| Aliases | Host |
 | Required | True |
 | Position | Named |
 | Default value | None |
@@ -86,7 +86,7 @@ The hosts: ids, names or objects. From the pipeline when the tag is given by nam
 
 ### -Name
 
-The tag's name; binds by property name from a piped record carrying Name.
+The tag's name.
 
 | | |
 | --- | --- |
@@ -96,12 +96,12 @@ The tag's name; binds by property name from a piped record carrying Name.
 | Required | True |
 | Position | 0 |
 | Default value | None |
-| Pipeline input | True (ByPropertyName) |
+| Pipeline input | False |
 | Wildcards | False |
 
 ### -Value
 
-The tag's value (on Remove-ZbxTag, every value when omitted); binds by property name from a piped record.
+The tag's value (on Remove-ZbxTag, every value when omitted).
 
 | | |
 | --- | --- |
@@ -111,7 +111,7 @@ The tag's value (on Remove-ZbxTag, every value when omitted); binds by property 
 | Required | False |
 | Position | 1 |
 | Default value | None |
-| Pipeline input | True (ByPropertyName) |
+| Pipeline input | False |
 | Wildcards | False |
 
 ### -Tag
@@ -173,8 +173,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ZabbixReference<ZabbixHost>[]`: Bound to -InputObject (ByValue). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
-- `string`: Bound to -Name (ByPropertyName), -Value (ByPropertyName). Text.
+- `ZabbixReference<ZabbixHost>[]`: Bound to -HostReference (ByValue). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixTagRequest[]`: Bound to -Tag (ByValue). A tag to set on an object: a name with an optional value, such as env=prod.
 
 ## OUTPUTS

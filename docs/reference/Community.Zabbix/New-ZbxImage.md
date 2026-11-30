@@ -7,13 +7,21 @@ Creates an image.
 
 ## SYNTAX
 
+### Fields (Default)
+
 ```
-New-ZbxImage [[-Name] <string>] [[-ImageType] <ZabbixImageType>] [-ImageData <string>] [-AdditionalProperty <Hashtable>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxImage [-Name] <string> [-ImageType] <ZabbixImageType> -ImageData <string> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### AdditionalProperty
+
+```
+New-ZbxImage [[-Name] <string>] [[-ImageType] <ZabbixImageType>] [-ImageData <string>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-An image is an icon or a background picture that maps and map elements show, stored on the server as PNG data. The New-ZbxImage cmdlet sends image.create with one request field per parameter, then reads the new image back with image.get and writes it. The server requires -ImageType, -Name and -ImageData; -AdditionalProperty sets any other field by its API name and wins over a parameter. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
+An image is an icon or a background picture that maps and map elements show, stored on the server as PNG data. The New-ZbxImage cmdlet sends image.create with one request field per parameter, then reads the new image back with image.get and writes it. -ImageType, -Name and -ImageData are required, as the server requires them, unless -AdditionalProperty, which sets any other field by its API name and wins over a parameter, carries them. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -35,9 +43,9 @@ Whether the image is an icon or a map background.
 | | |
 | --- | --- |
 | Type | `ZabbixImageType` |
-| Parameter sets | (All) |
+| Parameter sets | Fields, AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True, False |
 | Position | 1 |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
@@ -50,9 +58,9 @@ The unique name of the image.
 | | |
 | --- | --- |
 | Type | `string` |
-| Parameter sets | (All) |
+| Parameter sets | Fields, AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True, False |
 | Position | 0 |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
@@ -65,9 +73,9 @@ The image data, encoded in Base64.
 | | |
 | --- | --- |
 | Type | `string` |
-| Parameter sets | (All) |
+| Parameter sets | Fields, AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True, False |
 | Position | Named |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
@@ -75,14 +83,14 @@ The image data, encoded in Base64.
 
 ### -AdditionalProperty
 
-Extra fields merged onto the request last, winning over every parameter: keys are the API's field names (or the request's property names, case-insensitively); a nested value may be a hashtable or an array.
+Extra fields merged onto the request last, winning over every parameter: keys are the API's field names (or the request's property names, case-insensitively); a nested value may be a hashtable or an array. Given, the fields the server requires are optional parameters, as it may carry them.
 
 | | |
 | --- | --- |
 | Type | `Hashtable` |
-| Parameter sets | (All) |
+| Parameter sets | AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True |
 | Position | Named |
 | Default value | None |
 | Pipeline input | False |

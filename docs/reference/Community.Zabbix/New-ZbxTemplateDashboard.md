@@ -7,13 +7,21 @@ Creates a template dashboard.
 
 ## SYNTAX
 
+### Fields (Default)
+
 ```
-New-ZbxTemplateDashboard [[-Name] <string>] [-Uuid <string>] [-TemplateId <ulong>] [-DisplayPeriod <int>] [-AutoStart <bool>] [-Page <ZabbixTemplateDashboardPageRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxTemplateDashboard [-Name] <string> [-Uuid <string>] -TemplateId <ulong> [-DisplayPeriod <int>] [-AutoStart <bool>] -Page <ZabbixTemplateDashboardPageRequest[]> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### AdditionalProperty
+
+```
+New-ZbxTemplateDashboard [[-Name] <string>] [-Uuid <string>] [-TemplateId <ulong>] [-DisplayPeriod <int>] [-AutoStart <bool>] [-Page <ZabbixTemplateDashboardPageRequest[]>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-A template dashboard is a dashboard a template defines; each host linked to the template shows it with that host's data. The New-ZbxTemplateDashboard cmdlet sends templatedashboard.create with one request field per parameter, then reads the new template dashboard back with templatedashboard.get and writes it. The server requires -Name, -TemplateId and -Page; -AdditionalProperty sets any other field by its API name and wins over a parameter. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
+A template dashboard is a dashboard a template defines; each host linked to the template shows it with that host's data. The New-ZbxTemplateDashboard cmdlet sends templatedashboard.create with one request field per parameter, then reads the new template dashboard back with templatedashboard.get and writes it. -Name, -TemplateId and -Page are required, as the server requires them, unless -AdditionalProperty, which sets any other field by its API name and wins over a parameter, carries them. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -49,9 +57,9 @@ Name of the template dashboard; must be unique within its template. Required.
 | | |
 | --- | --- |
 | Type | `string` |
-| Parameter sets | (All) |
+| Parameter sets | Fields, AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True, False |
 | Position | 0 |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
@@ -64,9 +72,9 @@ The owning template of the dashboard, by ID.
 | | |
 | --- | --- |
 | Type | `ulong` |
-| Parameter sets | (All) |
+| Parameter sets | Fields, AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True, False |
 | Position | Named |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
@@ -109,9 +117,9 @@ Pages of the dashboard, in display order, each with its widgets. At least one pa
 | | |
 | --- | --- |
 | Type | `ZabbixTemplateDashboardPageRequest[]` |
-| Parameter sets | (All) |
+| Parameter sets | Fields, AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True, False |
 | Position | Named |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
@@ -119,14 +127,14 @@ Pages of the dashboard, in display order, each with its widgets. At least one pa
 
 ### -AdditionalProperty
 
-Extra fields merged onto the request last, winning over every parameter: keys are the API's field names (or the request's property names, case-insensitively); a nested value may be a hashtable or an array.
+Extra fields merged onto the request last, winning over every parameter: keys are the API's field names (or the request's property names, case-insensitively); a nested value may be a hashtable or an array. Given, the fields the server requires are optional parameters, as it may carry them.
 
 | | |
 | --- | --- |
 | Type | `Hashtable` |
-| Parameter sets | (All) |
+| Parameter sets | AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True |
 | Position | Named |
 | Default value | None |
 | Pipeline input | False |

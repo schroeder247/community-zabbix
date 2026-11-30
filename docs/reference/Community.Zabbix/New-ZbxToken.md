@@ -7,13 +7,21 @@ Creates an API token.
 
 ## SYNTAX
 
+### Fields (Default)
+
 ```
-New-ZbxToken [[-Name] <string>] [-Description <string>] [-UserId <ulong>] [-Status <ZabbixAuthenticationToken>] [-ExpiresAt <DateTimeOffset>] [-AdditionalProperty <Hashtable>] [-Generate] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxToken [-Name] <string> [-Description <string>] [-User <ZabbixReference<ZabbixUser>>] [-Status <ZabbixAuthenticationToken>] [-ExpiresAt <DateTimeOffset>] [-Generate] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### AdditionalProperty
+
+```
+New-ZbxToken [[-Name] <string>] [-Description <string>] [-User <ZabbixReference<ZabbixUser>>] [-Status <ZabbixAuthenticationToken>] [-ExpiresAt <DateTimeOffset>] -AdditionalProperty <Hashtable> [-Generate] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-An API token logs a user in to the API without a password; it is created without its secret, which the server generates once (token.generate). The New-ZbxToken cmdlet sends token.create with one request field per parameter, then reads the new API token back with token.get and writes it. The server requires -Name; -AdditionalProperty sets any other field by its API name and wins over a parameter. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
+An API token logs a user in to the API without a password; it is created without its secret, which the server generates once (token.generate). The New-ZbxToken cmdlet sends token.create with one request field per parameter, then reads the new API token back with token.get and writes it. -Name is required, as the server requires it, unless -AdditionalProperty, which sets any other field by its API name and wins over a parameter, carries it. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -45,9 +53,9 @@ The name of the token, unique among the tokens of the same user.
 | | |
 | --- | --- |
 | Type | `string` |
-| Parameter sets | (All) |
+| Parameter sets | Fields, AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True, False |
 | Position | 0 |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
@@ -68,15 +76,15 @@ A free-text description of the token.
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -UserId
+### -User
 
-The ID of the user the token belongs to and acts as. Defaults to the calling user.
+The ID of the user the token belongs to and acts as. Defaults to the calling user. An id, a name, or the object (e.g. from Get-ZbxUser).
 
 | | |
 | --- | --- |
-| Type | `ulong` |
+| Type | `ZabbixReference<ZabbixUser>` |
 | Parameter sets | (All) |
-| Aliases | none |
+| Aliases | UserId |
 | Required | False |
 | Position | Named |
 | Default value | None |
@@ -115,14 +123,14 @@ The time the token expires, as a Unix timestamp; 0 means it never expires. The d
 
 ### -AdditionalProperty
 
-Extra fields merged onto the request last, winning over every parameter: keys are the API's field names (or the request's property names, case-insensitively); a nested value may be a hashtable or an array.
+Extra fields merged onto the request last, winning over every parameter: keys are the API's field names (or the request's property names, case-insensitively); a nested value may be a hashtable or an array. Given, the fields the server requires are optional parameters, as it may carry them.
 
 | | |
 | --- | --- |
 | Type | `Hashtable` |
-| Parameter sets | (All) |
+| Parameter sets | AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True |
 | Position | Named |
 | Default value | None |
 | Pipeline input | False |
@@ -188,7 +196,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 ## INPUTS
 
 - `string`: Bound to -Name (ByPropertyName), -Description (ByPropertyName). Text.
-- `ulong`: Bound to -UserId (ByPropertyName).
+- `ZabbixReference<ZabbixUser>`: Bound to -User (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixAuthenticationToken`: Bound to -Status (ByPropertyName). The authentication token values: ZBX_AUTH_TOKEN_* in defines.inc.php.
 - `DateTimeOffset`: Bound to -ExpiresAt (ByPropertyName).
 

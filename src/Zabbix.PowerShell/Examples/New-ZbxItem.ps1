@@ -16,6 +16,16 @@ New-ZbxItem -HostId $h.HostId -InterfaceId $h.Interfaces[0].InterfaceId -Name 'U
     Select-Object Name, Key, Delay, Units
 #endregion
 
+#region Create an SSH item that signs in with a credential
+# -Credential gives the SSH user name and password as one credential (Get-Credential prompts for one), instead of
+# -UserName and -Password; the item runs -TypeParameters on the host over its interface.
+$h = Get-ZbxHost -Name 'web-01' -SelectInterfaces
+$credential = [pscredential]::new('monitor', (ConvertTo-SecureString 'Chang3-me-soon!' -AsPlainText -Force))
+New-ZbxItem -HostId $h.HostId -InterfaceId $h.Interfaces[0].InterfaceId -Name 'Uptime over SSH' -Key 'ssh.run[uptime]' `
+    -Type Ssh -ValueType Text -TypeParameters 'uptime' -Delay '1h' -Credential $credential |
+    Select-Object Name, Key, Type
+#endregion
+
 #region Add the same item to every host of a group, through the pipeline
 # A piped host binds -HostId by its HostId property, so each host gets its own item.
 Get-ZbxHost -Group 'Linux servers' |

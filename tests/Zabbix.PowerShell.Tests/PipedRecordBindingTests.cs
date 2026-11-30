@@ -45,7 +45,8 @@ public sealed class PipedRecordBindingTests
             // InputObject, which reads a row's id or Name itself (ZabbixTargetCmdlet).
             if (uses.All(use => use.ParameterSetName is ZabbixParameterSets.ByName or ZabbixParameterSets.ById)) continue;
             bool byName = uses.Any(use => use.ValueFromPipelineByPropertyName);
-            bool secret = property.PropertyType == typeof(System.Security.SecureString);
+            // A credential (-Credential, -IpmiCredential) holds a password, so it is a secret too.
+            bool secret = property.PropertyType == typeof(System.Security.SecureString) || property.PropertyType == typeof(PSCredential);
             if (byName == secret) violations.Add(property.Name + (secret ? " is a secret bound by property name" : " does not bind by property name"));
         }
 
@@ -155,12 +156,29 @@ public sealed class PipedRecordBindingTests
         using Shell shell = Shell.Open();
         shell.Connect(server);
 
-        Run run = shell.Invoke("@{ Name = 'h1' } | New-ZbxHost -Group 2 -Confirm:$false");
+        Run run = shell.Invoke("@{ Description = 'from a table' } | New-ZbxHost -Name 'h1' -Group 2 -Confirm:$false");
 
         ErrorRecord error = Assert.Single(run.Errors);
         Assert.StartsWith("InputObjectNotBound,", error.FullyQualifiedErrorId, StringComparison.Ordinal);
         Assert.Contains("[pscustomobject]", error.Exception.Message, StringComparison.Ordinal);
         Assert.Empty(server.ParamsOf("host.create"));
+    }
+
+    [Fact]
+    public async Task A_row_without_a_required_column_is_refused_by_the_binder()
+    {
+        // The fields the server requires are mandatory in New-'s default set, so a row that leaves one out (here the
+        // host's name) is the engine's own refusal of that row, and the next row goes on.
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("host.create", """{"hostids":["9"]}""").On("host.get", """[{"hostid":"9","host":"h2"}]""");
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run run = shell.Invoke("[pscustomobject]@{ Description = 'no name' }, [pscustomobject]@{ Name = 'h2' } | New-ZbxHost -Group 2 -Confirm:$false");
+
+        ErrorRecord error = Assert.Single(run.Errors);
+        Assert.StartsWith("InputObjectMissingMandatory,", error.FullyQualifiedErrorId, StringComparison.Ordinal);
+        Assert.Equal("h2", Assert.Single(server.ParamsOf("host.create")).GetProperty("host").GetString());
     }
 
     [Fact]
@@ -192,5 +210,85 @@ public sealed class PipedRecordBindingTests
         Assert.Empty(run.Errors);
         JsonElement update = Assert.Single(Assert.Single(server.ParamsOf("host.update")).EnumerateArray());
         Assert.Equal(["hostid", "status"], update.EnumerateObject().Select(p => p.Name).Order(StringComparer.Ordinal));
+    }
+
+    /// <summary>
+    /// Every hand-written command that changes or exports what the pipeline brings, with what it needs besides, and the
+    /// records that are its own objects: the object it acts on (an event is its problem), the host a relationship command
+    /// changes, the objects an export exports.
+    /// </summary>
+    public static TheoryData<string, string, string> HandWrittenConsumers { get; } = new()
+    {
+        { "Enable-ZbxHost", "", "ZabbixHost" },
+        { "Disable-ZbxHost", "", "ZabbixHost" },
+        { "Copy-ZbxHost", "-NewName zbx-copy", "ZabbixHost" },
+        { "Copy-ZbxTemplate", "-NewName zbx-copy", "ZabbixTemplate" },
+        { "Clear-ZbxHistory", "-Force", "ZabbixItem" },
+        { "Confirm-ZbxProblem", "", "ZabbixProblem ZabbixEvent" },
+        { "Invoke-ZbxCheckNow", "", "ZabbixItem" },
+        { "Invoke-ZbxHostGroupPropagation", "-Permissions", "ZabbixHostGroup" },
+        { "Invoke-ZbxTemplateGroupPropagation", "-Permissions", "ZabbixTemplateGroup" },
+        { "Invoke-ZbxUserProvision", "", "ZabbixUser" },
+        { "Reset-ZbxUserTotp", "", "ZabbixUser" },
+        { "Unblock-ZbxUser", "", "ZabbixUser" },
+        { "Sync-ZbxProxyConfig", "", "ZabbixProxy" },
+        { "Set-ZbxHttpTest", "-Retries 2", "ZabbixHttpTest" },
+        { "Remove-ZbxHttpTest", "-Force", "ZabbixHttpTest" },
+        { "Add-ZbxHostGroupMember", "-Group zbx-matrix", "ZabbixHost" },
+        { "Remove-ZbxHostGroupMember", "-Group zbx-matrix", "ZabbixHost" },
+        { "Add-ZbxHostTemplate", "-Template zbx-matrix", "ZabbixHost" },
+        { "Remove-ZbxHostTemplate", "-Template zbx-matrix", "ZabbixHost" },
+        { "Add-ZbxTag", "-Name zbx-tag", "ZabbixHost" },
+        { "Remove-ZbxTag", "-Name zbx-tag", "ZabbixHost" },
+        { "Export-ZbxConfiguration", "", "ZabbixHostGroup ZabbixTemplateGroup ZabbixHost ZabbixTemplate ZabbixMap ZabbixMediaType ZabbixDashboard ZabbixImage ZabbixRegExp" },
+    };
+
+    [Theory]
+    [MemberData(nameof(HandWrittenConsumers))]
+    public async Task Every_record_a_Get_writes_changes_through_a_hand_written_command_only_the_object_it_is(string command, string arguments, string own)
+    {
+        // Each read record the module knows, with its own id (4711) and a name, piped in: a record of the command's own
+        // object reaches the wire by that id; any other is refused (the binder's InputObjectNotBound, or the parameter's
+        // refusal) and nothing is written. Before, a hand-written command bound any piped property its parameters
+        // answered to: an event's Name was a tag, an item's HostId the host to export.
+        const string id = "4711";
+        HashSet<string> owned = [.. own.Split(' ')];
+        Type[] producers = [.. typeof(ZabbixHost).Assembly.GetTypes().Where(ZabbixEntities.IsEntity).OrderBy(type => type.Name, StringComparer.Ordinal)];
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("apiinfo.version", "\"8.0.0\"").OnAny(PipelineMatrixTests.Matrix.Answer);
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        var violations = new List<string>();
+        foreach (Type producer in producers)
+        {
+            object shape = typeof(ZabbixEntities).GetMethod(nameof(ZabbixEntities.Of))!.MakeGenericMethod(producer).Invoke(null, null)!;
+            string idField = (string)shape.GetType().GetProperty("IdField")!.GetValue(shape)!;
+            string nameField = (string)shape.GetType().GetProperty("NameField")!.GetValue(shape)!;
+            string json = idField == nameField ? $$"""{"{{idField}}":"{{id}}"}""" : $$"""{"{{idField}}":"{{id}}","{{nameField}}":"zbx-piped"}""";
+            object record = JsonSerializer.Deserialize(json, Community.Zabbix.ZabbixApiJson.Default.GetTypeInfo(producer)!)!;
+            int before = server.Calls.Count;
+
+            Run run = shell.Invoke($"$piped | {command} {arguments} -Confirm:$false", new Dictionary<string, object?> { ["piped"] = record });
+
+            (string Method, JsonElement Params, string? Authorization)[] calls = [.. server.Calls.Skip(before)];
+            string[] writes = [.. calls.Where(call => !call.Method.EndsWith(".get", StringComparison.Ordinal) && call.Method != "apiinfo.version").Select(call => call.Method + " " + call.Params.GetRawText())];
+            if (owned.Contains(producer.Name))
+            {
+                // The id reaches the wire in the change, or in the read the change starts from (Add-ZbxTag reads the host's
+                // tags first, and the generic server answers its own host).
+                if (run.Errors.Count > 0) violations.Add($"{producer.Name}: {run.Errors[0].FullyQualifiedErrorId}: {run.Errors[0].Exception.Message}");
+                else if (writes.Length == 0 || !calls.Any(call => call.Params.GetRawText().Contains(id, StringComparison.Ordinal)))
+                    violations.Add($"{producer.Name}: its id never reached the wire: {string.Join("; ", calls.Select(call => call.Method))}");
+            }
+            else
+            {
+                if (run.Errors.Count == 0) violations.Add($"{producer.Name}: not refused");
+                if (writes.Length > 0) violations.Add($"{producer.Name}: wrote {string.Join("; ", writes)}");
+            }
+        }
+
+        Assert.True(producers.Length >= 50, $"{producers.Length} records");
+        Assert.True(violations.Count == 0, command + "\n" + string.Join('\n', violations));
     }
 }

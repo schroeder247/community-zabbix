@@ -7,13 +7,21 @@ Creates a global regular expression.
 
 ## SYNTAX
 
+### Fields (Default)
+
 ```
-New-ZbxRegExp [[-Name] <string>] [-TestString <string>] [-Expression <ZabbixRegExpExpressionRequest[]>] [-Description <string>] [-AdditionalProperty <Hashtable>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxRegExp [-Name] <string> [-TestString <string>] -Expression <ZabbixRegExpExpressionRequest[]> [-Description <string>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### AdditionalProperty
+
+```
+New-ZbxRegExp [[-Name] <string>] [-TestString <string>] [-Expression <ZabbixRegExpExpressionRequest[]>] [-Description <string>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-A global regular expression is a named set of expressions that log items, low-level discovery filters and other fields refer to as @name. The New-ZbxRegExp cmdlet sends regexp.create with one request field per parameter, then reads the new global regular expression back with regexp.get and writes it. The server requires -Name and -Expression; -AdditionalProperty sets any other field by its API name and wins over a parameter. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
+A global regular expression is a named set of expressions that log items, low-level discovery filters and other fields refer to as @name. The New-ZbxRegExp cmdlet sends regexp.create with one request field per parameter, then reads the new global regular expression back with regexp.get and writes it. -Name and -Expression are required, as the server requires them, unless -AdditionalProperty, which sets any other field by its API name and wins over a parameter, carries them. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -34,9 +42,9 @@ Global regular expression name; other settings reference it as @name.
 | | |
 | --- | --- |
 | Type | `string` |
-| Parameter sets | (All) |
+| Parameter sets | Fields, AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True, False |
 | Position | 0 |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
@@ -64,9 +72,9 @@ Expressions that make up the global regular expression, each with its type, text
 | | |
 | --- | --- |
 | Type | `ZabbixRegExpExpressionRequest[]` |
-| Parameter sets | (All) |
+| Parameter sets | Fields, AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True, False |
 | Position | Named |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
@@ -89,14 +97,14 @@ Free-form description of the global regular expression.
 
 ### -AdditionalProperty
 
-Extra fields merged onto the request last, winning over every parameter: keys are the API's field names (or the request's property names, case-insensitively); a nested value may be a hashtable or an array.
+Extra fields merged onto the request last, winning over every parameter: keys are the API's field names (or the request's property names, case-insensitively); a nested value may be a hashtable or an array. Given, the fields the server requires are optional parameters, as it may carry them.
 
 | | |
 | --- | --- |
 | Type | `Hashtable` |
-| Parameter sets | (All) |
+| Parameter sets | AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True |
 | Position | Named |
 | Default value | None |
 | Pipeline input | False |

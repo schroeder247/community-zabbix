@@ -7,37 +7,32 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// <summary>
 /// <para type="synopsis">Deletes web scenarios (<c>httptest.delete</c>).</para>
 /// <para type="description">
-/// <c>-Id</c> takes the scenario ids, not names; piped ids and piped objects with an <c>HttpTestId</c> (e.g. from
-/// <c>Get-ZbxHttpTest</c>) bind to it, and every id collected from the pipeline is deleted in one call. Asks for
+/// The scenarios are given to <c>-Name</c>, <c>-Id</c> or the pipeline (e.g. from <c>Get-ZbxHttpTest</c>), and every one
+/// is deleted in one call. A scenario's name is unique on its host only: a name two hosts' scenarios share is an error,
+/// and neither is deleted, so pipe the scenario from <c>Get-ZbxHttpTest -HostReference</c> instead. Asks for
 /// confirmation for each scenario (ConfirmImpact High); pass <c>-Confirm:$false</c> to skip it. Writes nothing.
 /// </para>
 /// </summary>
 /// <remarks>
-/// Hand-written, not generated (see <see cref="NewZbxHttpTestCommand"/>). <c>-Id</c> takes the scenario's id.
+/// Hand-written, not generated (see <see cref="NewZbxHttpTestCommand"/>), on the base every generated <c>Remove-</c> has.
 /// </remarks>
-[Cmdlet(VerbsCommon.Remove, "ZbxHttpTest", SupportsShouldProcess = true, ConfirmImpact = ConfirmImpact.High)]
-public sealed class RemoveZbxHttpTestCommand : ZabbixServerCmdlet
+[Cmdlet(VerbsCommon.Remove, "ZbxHttpTest", DefaultParameterSetName = ZabbixParameterSets.Pipeline, SupportsShouldProcess = true, ConfirmImpact = ConfirmImpact.High)]
+public sealed class RemoveZbxHttpTestCommand : ZabbixRemoveCmdlet<ZabbixHttpTest>
 {
-    private readonly List<ulong> _ids = [];
+    /// <summary>The web scenarios to delete, by name: case-insensitive and exact, with no wildcards; a name two scenarios share is an error, and neither is deleted. A piped name selects the same way.</summary>
+    [Parameter(Mandatory = true, Position = 0, ParameterSetName = ZabbixParameterSets.ByName)]
+    [ZabbixName]
+    [ValidateNotNullOrWhiteSpace]
+    [ZabbixCompleter<ZabbixHttpTest>]
+    public override string[]? Name { get; set; }
 
-    /// <summary>The scenario id(s).</summary>
-    [Parameter(Mandatory = true, Position = 0, ValueFromPipeline = true, ValueFromPipelineByPropertyName = true)]
-    [Alias("HttpTestId")]
+    /// <summary>The web scenarios to delete, by id. A piped id selects the same way.</summary>
+    [Parameter(Mandatory = true, ParameterSetName = ZabbixParameterSets.ById)]
     [ZabbixId]
-    public ulong[] Id { get; set; } = [];
-
-    /// <summary>Removes without the confirmation prompt; <c>-WhatIf</c> and an explicit <c>-Confirm</c> still apply.</summary>
-    [Parameter]
-    public SwitchParameter Force { get; set; }
+    [ValidateRange(ValidateRangeKind.Positive)]
+    public override ulong[]? Id { get; set; }
 
     /// <inheritdoc/>
-    protected override void ProcessRecord() => _ids.AddRange(Id);
-
-    /// <inheritdoc/>
-    protected override void EndProcessing()
-    {
-        ulong[] confirmed = [.. _ids.Distinct().Where(id => ShouldProcessUnlessForced($"httptest {id}", "Remove httptest", Force))];
-        if (confirmed.Length == 0) return;
-        TryRun(cancellationToken => ZabbixClient.HttpTests.DeleteAsync(confirmed, cancellationToken), confirmed);
-    }
+    protected override Task DeleteAsync(ZabbixClient client, IReadOnlyList<ulong> ids, CancellationToken cancellationToken)
+        => client.HttpTests.DeleteAsync(ids, cancellationToken);
 }

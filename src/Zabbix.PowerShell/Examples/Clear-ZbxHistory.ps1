@@ -4,8 +4,8 @@
 .SYNOPSIS
 Deletes the history and trends of items.
 .DESCRIPTION
-The Clear-ZbxHistory cmdlet deletes every value the server stored for the items given to -InputObject (names, ids or
-piped items), their history and their trends, with history.clear. The items themselves stay and keep collecting. It is
+The Clear-ZbxHistory cmdlet deletes every value the server stored for the items given to -Name, -Id or the pipeline,
+their history and their trends, with history.clear. The items themselves stay and keep collecting. It is
 the heaviest delete the server runs, so the command asks twice for each item unless -Force is given, and -WhatIf lists
 the items it would clear. It writes nothing.
 #>

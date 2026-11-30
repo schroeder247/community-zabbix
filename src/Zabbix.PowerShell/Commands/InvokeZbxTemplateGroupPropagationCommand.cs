@@ -7,15 +7,21 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// <summary>
 /// <para type="synopsis">Propagates a template group's permissions to its subgroups (<c>templategroup.propagate</c>).</para>
 /// </summary>
-[Cmdlet(VerbsLifecycle.Invoke, "ZbxTemplateGroupPropagation", SupportsShouldProcess = true, ConfirmImpact = ConfirmImpact.Medium)]
-public sealed class InvokeZbxTemplateGroupPropagationCommand : ZabbixServerCmdlet
+[Cmdlet(VerbsLifecycle.Invoke, "ZbxTemplateGroupPropagation", DefaultParameterSetName = ZabbixParameterSets.Pipeline, SupportsShouldProcess = true, ConfirmImpact = ConfirmImpact.Medium)]
+public sealed class InvokeZbxTemplateGroupPropagationCommand : ZabbixTargetCmdlet<ZabbixTemplateGroup>
 {
-    /// <summary>The template groups: ids, names or objects.</summary>
-    [Parameter(Mandatory = true, Position = 0, ValueFromPipeline = true)]
-    [Alias("Id")]
-    [ZabbixReference<ZabbixTemplateGroup>]
+    /// <summary>The template groups to propagate, by name: case-insensitive and exact, with no wildcards; a name two template groups share is an error, and neither is propagated. A piped name selects the same way.</summary>
+    [Parameter(Mandatory = true, Position = 0, ParameterSetName = ZabbixParameterSets.ByName)]
+    [ZabbixName]
+    [ValidateNotNullOrWhiteSpace]
     [ZabbixCompleter<ZabbixTemplateGroup>]
-    public ZabbixReference<ZabbixTemplateGroup>[]? InputObject { get; set; }
+    public override string[]? Name { get; set; }
+
+    /// <summary>The template groups to propagate, by id. A piped id selects the same way.</summary>
+    [Parameter(Mandatory = true, ParameterSetName = ZabbixParameterSets.ById)]
+    [ZabbixId]
+    [ValidateRange(ValidateRangeKind.Positive)]
+    public override ulong[]? Id { get; set; }
 
     /// <summary>Propagates the group's user permissions to its subgroups.</summary>
     [Parameter]
@@ -31,7 +37,13 @@ public sealed class InvokeZbxTemplateGroupPropagationCommand : ZabbixServerCmdle
     private readonly List<ZabbixReference<ZabbixTemplateGroup>> _groups = [];
 
     /// <inheritdoc/>
-    protected override void ProcessRecord() => _groups.AddRange(InputObject!);
+    private protected override string Doing => "propagate";
+
+    /// <inheritdoc/>
+    protected override void ProcessRecord()
+    {
+        if (TryTargets(out List<ZabbixReference<ZabbixTemplateGroup>> references)) _groups.AddRange(references);
+    }
 
     /// <inheritdoc/>
     protected override void EndProcessing()

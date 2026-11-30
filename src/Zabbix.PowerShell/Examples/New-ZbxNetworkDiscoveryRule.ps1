@@ -26,9 +26,9 @@ Get-ZbxNetworkDiscoveryRule -Name 'Local network' -SelectNetworkDiscoveryChecks 
 #endregion
 
 #region Let a proxy run the discovery
-# -ProxyId takes the proxy's id: the proxy scans its own network and reports what it finds to the server.
-$proxy = New-ZbxProxy -Name 'proxy-01' -OperatingMode Active
-New-ZbxNetworkDiscoveryRule -Name 'Office printers' -IPRange '192.0.2.100-120' -ProxyId $proxy.ProxyId -Status Disabled `
+# -Proxy takes the proxy's name, id or object: the proxy scans its own network and reports what it finds to the server.
+$null = New-ZbxProxy -Name 'proxy-01' -OperatingMode Active
+New-ZbxNetworkDiscoveryRule -Name 'Office printers' -IPRange '192.0.2.100-120' -Proxy 'proxy-01' -Status Disabled `
     -Check (New-ZbxNetworkDiscoveryCheck -Type SnmpV2c -SnmpOid '1.3.6.1.2.1.1.1.0' -SnmpCommunity '{$SNMP_COMMUNITY}' -Port 161) |
     Select-Object Name, IPRange, ProxyId
 #endregion

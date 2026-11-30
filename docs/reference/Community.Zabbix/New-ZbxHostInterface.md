@@ -7,13 +7,21 @@ Creates a host interface.
 
 ## SYNTAX
 
+### Fields (Default)
+
 ```
-New-ZbxHostInterface [[-HostId] <ulong>] [-Type <ZabbixInterfaceType>] [-IP <string>] [-Dns <string>] [-Port <string>] [-UseIP <ZabbixHostInterfaceUseIP>] [-Main <ZabbixInterfacePriority>] [-Details <ZabbixHostInterfaceDetailRequest>] [-InterfaceId <ulong>] [-AdditionalProperty <Hashtable>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxHostInterface [-HostId] <ulong> -Type <ZabbixInterfaceType> [-IP <string>] [-Dns <string>] -Port <string> -UseIP <ZabbixHostInterfaceUseIP> -Main <ZabbixInterfacePriority> [-Details <ZabbixHostInterfaceDetailRequest>] [-InterfaceId <ulong>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### AdditionalProperty
+
+```
+New-ZbxHostInterface [[-HostId] <ulong>] [-Type <ZabbixInterfaceType>] [-IP <string>] [-Dns <string>] [-Port <string>] [-UseIP <ZabbixHostInterfaceUseIP>] [-Main <ZabbixInterfacePriority>] [-Details <ZabbixHostInterfaceDetailRequest>] [-InterfaceId <ulong>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-A host interface is an address a host is polled on: a Zabbix agent, SNMP, IPMI or JMX endpoint with its IP address or DNS name and port. The New-ZbxHostInterface cmdlet sends hostinterface.create with one request field per parameter, then reads the new host interface back with hostinterface.get and writes it. The server requires -Type, -Port, -UseIP and -Main; -AdditionalProperty sets any other field by its API name and wins over a parameter. A host or template piped from Get-ZbxHost or Get-ZbxTemplate binds -HostId, so one command creates a host interface on each. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
+A host interface is an address a host is polled on: a Zabbix agent, SNMP, IPMI or JMX endpoint with its IP address or DNS name and port. The New-ZbxHostInterface cmdlet sends hostinterface.create with one request field per parameter, then reads the new host interface back with hostinterface.get and writes it. -HostId, -Type, -Port, -UseIP and -Main are required, as the server requires them, unless -AdditionalProperty, which sets any other field by its API name and wins over a parameter, carries them. A host or template piped from Get-ZbxHost or Get-ZbxTemplate binds -HostId, so one command creates a host interface on each. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -56,9 +64,9 @@ The owning host of the interface, by ID.
 | | |
 | --- | --- |
 | Type | `ulong` |
-| Parameter sets | (All) |
+| Parameter sets | Fields, AdditionalProperty |
 | Aliases | TemplateId |
-| Required | False |
+| Required | True, False |
 | Position | 0 |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
@@ -71,9 +79,9 @@ The kind of interface: Zabbix agent, SNMP, IPMI or JMX.
 | | |
 | --- | --- |
 | Type | `ZabbixInterfaceType` |
-| Parameter sets | (All) |
+| Parameter sets | Fields, AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True, False |
 | Position | Named |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
@@ -116,9 +124,9 @@ The port the interface connects to; it may contain a user macro.
 | | |
 | --- | --- |
 | Type | `string` |
-| Parameter sets | (All) |
+| Parameter sets | Fields, AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True, False |
 | Position | Named |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
@@ -131,9 +139,9 @@ Whether the server connects through the IP address or the DNS name.
 | | |
 | --- | --- |
 | Type | `ZabbixHostInterfaceUseIP` |
-| Parameter sets | (All) |
+| Parameter sets | Fields, AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True, False |
 | Position | Named |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
@@ -146,9 +154,9 @@ Whether the interface is the host's default interface of its type; a host has on
 | | |
 | --- | --- |
 | Type | `ZabbixInterfacePriority` |
-| Parameter sets | (All) |
+| Parameter sets | Fields, AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True, False |
 | Position | Named |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
@@ -186,14 +194,14 @@ ID of an existing interface: the one to update or remove.
 
 ### -AdditionalProperty
 
-Extra fields merged onto the request last, winning over every parameter: keys are the API's field names (or the request's property names, case-insensitively); a nested value may be a hashtable or an array.
+Extra fields merged onto the request last, winning over every parameter: keys are the API's field names (or the request's property names, case-insensitively); a nested value may be a hashtable or an array. Given, the fields the server requires are optional parameters, as it may carry them.
 
 | | |
 | --- | --- |
 | Type | `Hashtable` |
-| Parameter sets | (All) |
+| Parameter sets | AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True |
 | Position | Named |
 | Default value | None |
 | Pipeline input | False |

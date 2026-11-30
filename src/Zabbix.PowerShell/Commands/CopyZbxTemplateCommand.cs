@@ -16,16 +16,22 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// resolved template.
 /// </para>
 /// </summary>
-[Cmdlet(VerbsCommon.Copy, "ZbxTemplate", SupportsShouldProcess = true, ConfirmImpact = ConfirmImpact.Medium)]
+[Cmdlet(VerbsCommon.Copy, "ZbxTemplate", DefaultParameterSetName = ZabbixParameterSets.Pipeline, SupportsShouldProcess = true, ConfirmImpact = ConfirmImpact.Medium)]
 [OutputType(typeof(ZabbixTemplate))]
-public sealed class CopyZbxTemplateCommand : ZabbixServerCmdlet
+public sealed class CopyZbxTemplateCommand : ZabbixTargetCmdlet<ZabbixTemplate>
 {
-    /// <summary>The template to copy: an id, a name, or an object from Get-ZbxTemplate.</summary>
-    [Parameter(Mandatory = true, Position = 0, ValueFromPipeline = true)]
-    [Alias("Id")]
-    [ZabbixReference<ZabbixTemplate>]
+    /// <summary>The template to copy, by technical name: case-insensitive and exact, with no wildcards; a name two templates share is an error, and neither is copied. A piped name selects the same way.</summary>
+    [Parameter(Mandatory = true, Position = 0, ParameterSetName = ZabbixParameterSets.ByName)]
+    [ZabbixName]
+    [ValidateNotNullOrWhiteSpace]
     [ZabbixCompleter<ZabbixTemplate>]
-    public ZabbixReference<ZabbixTemplate>? InputObject { get; set; }
+    public override string[]? Name { get; set; }
+
+    /// <summary>The template to copy, by id. A piped id selects the same way.</summary>
+    [Parameter(Mandatory = true, ParameterSetName = ZabbixParameterSets.ById)]
+    [ZabbixId]
+    [ValidateRange(ValidateRangeKind.Positive)]
+    public override ulong[]? Id { get; set; }
 
     /// <summary>The technical name for the copy.</summary>
     [Parameter(Mandatory = true, Position = 1)]
@@ -44,17 +50,22 @@ public sealed class CopyZbxTemplateCommand : ZabbixServerCmdlet
     public SwitchParameter PassThru { get; set; }
 
     /// <inheritdoc/>
+    private protected override string Doing => "copy";
+
+    /// <inheritdoc/>
     protected override void ProcessRecord()
     {
         // Resolved before the prompt, so -WhatIf and -Confirm name the template ('template 'x' (id)'); a name that matches
         // nothing is its own ObjectNotFound record, written by the resolution, and nothing is copied.
-        if (!TryRun(cancellationToken => ResolveTargetsAsync([InputObject!], cancellationToken), out IReadOnlyList<(ulong Id, string Target)>? resolved, InputObject)) return;
-        if (resolved.Count == 0) return;
-        (ulong id, string target) = resolved[0];
-        if (!ShouldProcess($"{target} -> '{NewName}'", "Copy template")) return;
-        if (TryRun(cancellationToken => CopyAsync(id, cancellationToken), out IReadOnlyList<ZabbixTemplate>? copies, InputObject) && PassThru)
+        if (!TryTargets(out List<ZabbixReference<ZabbixTemplate>> references)) return;
+        if (!TryRun(cancellationToken => ResolveTargetsAsync(references, cancellationToken), out IReadOnlyList<(ulong Id, string Target)>? resolved, references.ToArray())) return;
+        foreach ((ulong id, string target) in resolved.DistinctBy(target => target.Id))
         {
-            foreach (ZabbixTemplate copy in copies) WriteObject(copy);
+            if (!ShouldProcess($"{target} -> '{NewName}'", "Copy template")) continue;
+            if (TryRun(cancellationToken => CopyAsync(id, cancellationToken), out IReadOnlyList<ZabbixTemplate>? copies, target) && PassThru)
+            {
+                foreach (ZabbixTemplate copy in copies) WriteObject(copy);
+            }
         }
     }
 

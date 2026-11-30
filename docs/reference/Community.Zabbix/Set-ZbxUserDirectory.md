@@ -10,19 +10,19 @@ Changes a user directory.
 ### Pipeline (Default)
 
 ```
-Set-ZbxUserDirectory [-IdpType <ZabbixIdpType>] [-ProvisionStatus <bool>] [-NewName <string>] [-Description <string>] [-LdapHost <string>] [-Port <string>] [-BaseDN <string>] [-BindDN <string>] [-BindPassword <SecureString>] [-SearchAttribute <string>] [-StartTls <bool>] [-SearchFilter <string>] [-GroupBaseDN <string>] [-UserReferenceAttribute <string>] [-GroupName <string>] [-UserUserName <string>] [-UserLastName <string>] [-GroupMember <string>] [-GroupFilter <string>] [-GroupMembership <string>] [-IdpEntityId <string>] [-SsoUrl <string>] [-SloUrl <string>] [-SPEntityId <string>] [-NameIdFormat <string>] [-UserNameAttribute <string>] [-SignMessages <bool>] [-SignAssertions <bool>] [-SignAuthnRequests <bool>] [-SignLogoutRequests <bool>] [-SignLogoutResponses <bool>] [-EncryptNameId <bool>] [-EncryptAssertions <bool>] [-ScimStatus <bool>] [-ProvisionGroup <ZabbixUserDirectoryProvisionGroupRequest[]>] [-ProvisionMedia <ZabbixUserDirectoryUpdateProvisionMediaRequest[]>] [-IdpCertificate <string>] [-SPCertificate <string>] [-SPPrivateKey <SecureString>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxUserDirectory [-IdpType <ZabbixIdpType>] [-ProvisionStatus <bool>] [-NewName <string>] [-Description <string>] [-LdapHost <string>] [-Port <string>] [-BaseDN <string>] [-BindDN <string>] [-BindPassword <SecureString>] [-SearchAttribute <string>] [-StartTls <bool>] [-SearchFilter <string>] [-GroupBaseDN <string>] [-UserReferenceAttribute <string>] [-GroupName <string>] [-UserUserName <string>] [-UserLastName <string>] [-GroupMember <string>] [-GroupFilter <string>] [-GroupMembership <string>] [-IdpEntityId <string>] [-SsoUrl <string>] [-SloUrl <string>] [-SPEntityId <string>] [-NameIdFormat <string>] [-UserNameAttribute <string>] [-SignMessages <bool>] [-SignAssertions <bool>] [-SignAuthnRequests <bool>] [-SignLogoutRequests <bool>] [-SignLogoutResponses <bool>] [-EncryptNameId <bool>] [-EncryptAssertions <bool>] [-ScimStatus <bool>] [-ProvisionGroup <ZabbixUserDirectoryProvisionGroupRequest[]>] [-ProvisionMedia <ZabbixUserDirectoryUpdateProvisionMediaRequest[]>] [-IdpCertificate <string>] [-SPCertificate <string>] [-SPPrivateKey <SecureString>] [-BindCredential <PSCredential>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### ByName
 
 ```
-Set-ZbxUserDirectory [-Name] <string[]> [-IdpType <ZabbixIdpType>] [-ProvisionStatus <bool>] [-NewName <string>] [-Description <string>] [-LdapHost <string>] [-Port <string>] [-BaseDN <string>] [-BindDN <string>] [-BindPassword <SecureString>] [-SearchAttribute <string>] [-StartTls <bool>] [-SearchFilter <string>] [-GroupBaseDN <string>] [-UserReferenceAttribute <string>] [-GroupName <string>] [-UserUserName <string>] [-UserLastName <string>] [-GroupMember <string>] [-GroupFilter <string>] [-GroupMembership <string>] [-IdpEntityId <string>] [-SsoUrl <string>] [-SloUrl <string>] [-SPEntityId <string>] [-NameIdFormat <string>] [-UserNameAttribute <string>] [-SignMessages <bool>] [-SignAssertions <bool>] [-SignAuthnRequests <bool>] [-SignLogoutRequests <bool>] [-SignLogoutResponses <bool>] [-EncryptNameId <bool>] [-EncryptAssertions <bool>] [-ScimStatus <bool>] [-ProvisionGroup <ZabbixUserDirectoryProvisionGroupRequest[]>] [-ProvisionMedia <ZabbixUserDirectoryUpdateProvisionMediaRequest[]>] [-IdpCertificate <string>] [-SPCertificate <string>] [-SPPrivateKey <SecureString>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxUserDirectory [-Name] <string[]> [-IdpType <ZabbixIdpType>] [-ProvisionStatus <bool>] [-NewName <string>] [-Description <string>] [-LdapHost <string>] [-Port <string>] [-BaseDN <string>] [-BindDN <string>] [-BindPassword <SecureString>] [-SearchAttribute <string>] [-StartTls <bool>] [-SearchFilter <string>] [-GroupBaseDN <string>] [-UserReferenceAttribute <string>] [-GroupName <string>] [-UserUserName <string>] [-UserLastName <string>] [-GroupMember <string>] [-GroupFilter <string>] [-GroupMembership <string>] [-IdpEntityId <string>] [-SsoUrl <string>] [-SloUrl <string>] [-SPEntityId <string>] [-NameIdFormat <string>] [-UserNameAttribute <string>] [-SignMessages <bool>] [-SignAssertions <bool>] [-SignAuthnRequests <bool>] [-SignLogoutRequests <bool>] [-SignLogoutResponses <bool>] [-EncryptNameId <bool>] [-EncryptAssertions <bool>] [-ScimStatus <bool>] [-ProvisionGroup <ZabbixUserDirectoryProvisionGroupRequest[]>] [-ProvisionMedia <ZabbixUserDirectoryUpdateProvisionMediaRequest[]>] [-IdpCertificate <string>] [-SPCertificate <string>] [-SPPrivateKey <SecureString>] [-BindCredential <PSCredential>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Set-ZbxUserDirectory -Id <ulong[]> [-IdpType <ZabbixIdpType>] [-ProvisionStatus <bool>] [-NewName <string>] [-Description <string>] [-LdapHost <string>] [-Port <string>] [-BaseDN <string>] [-BindDN <string>] [-BindPassword <SecureString>] [-SearchAttribute <string>] [-StartTls <bool>] [-SearchFilter <string>] [-GroupBaseDN <string>] [-UserReferenceAttribute <string>] [-GroupName <string>] [-UserUserName <string>] [-UserLastName <string>] [-GroupMember <string>] [-GroupFilter <string>] [-GroupMembership <string>] [-IdpEntityId <string>] [-SsoUrl <string>] [-SloUrl <string>] [-SPEntityId <string>] [-NameIdFormat <string>] [-UserNameAttribute <string>] [-SignMessages <bool>] [-SignAssertions <bool>] [-SignAuthnRequests <bool>] [-SignLogoutRequests <bool>] [-SignLogoutResponses <bool>] [-EncryptNameId <bool>] [-EncryptAssertions <bool>] [-ScimStatus <bool>] [-ProvisionGroup <ZabbixUserDirectoryProvisionGroupRequest[]>] [-ProvisionMedia <ZabbixUserDirectoryUpdateProvisionMediaRequest[]>] [-IdpCertificate <string>] [-SPCertificate <string>] [-SPPrivateKey <SecureString>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxUserDirectory -Id <ulong[]> [-IdpType <ZabbixIdpType>] [-ProvisionStatus <bool>] [-NewName <string>] [-Description <string>] [-LdapHost <string>] [-Port <string>] [-BaseDN <string>] [-BindDN <string>] [-BindPassword <SecureString>] [-SearchAttribute <string>] [-StartTls <bool>] [-SearchFilter <string>] [-GroupBaseDN <string>] [-UserReferenceAttribute <string>] [-GroupName <string>] [-UserUserName <string>] [-UserLastName <string>] [-GroupMember <string>] [-GroupFilter <string>] [-GroupMembership <string>] [-IdpEntityId <string>] [-SsoUrl <string>] [-SloUrl <string>] [-SPEntityId <string>] [-NameIdFormat <string>] [-UserNameAttribute <string>] [-SignMessages <bool>] [-SignAssertions <bool>] [-SignAuthnRequests <bool>] [-SignLogoutRequests <bool>] [-SignLogoutResponses <bool>] [-EncryptNameId <bool>] [-EncryptAssertions <bool>] [-ScimStatus <bool>] [-ProvisionGroup <ZabbixUserDirectoryProvisionGroupRequest[]>] [-ProvisionMedia <ZabbixUserDirectoryUpdateProvisionMediaRequest[]>] [-IdpCertificate <string>] [-SPCertificate <string>] [-SPPrivateKey <SecureString>] [-BindCredential <PSCredential>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -656,6 +656,21 @@ The PEM content of the service provider private key; accepted only when SAML cer
 | | |
 | --- | --- |
 | Type | `SecureString` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -BindCredential
+
+The user name and the password as one credential (Get-Credential), for -BindDN and -BindPassword together: it is given instead of them, never with either.
+
+| | |
+| --- | --- |
+| Type | `PSCredential` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

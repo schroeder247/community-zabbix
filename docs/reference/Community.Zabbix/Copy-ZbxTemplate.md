@@ -7,20 +7,34 @@ Copies a template to a new name on the same server.
 
 ## SYNTAX
 
+### Pipeline (Default)
+
 ```
-Copy-ZbxTemplate [-InputObject] <ZabbixReference<ZabbixTemplate>> [-NewName] <string> [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Copy-ZbxTemplate [-NewName] <string> [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ByName
+
+```
+Copy-ZbxTemplate [-Name] <string[]> [-NewName] <string> [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ById
+
+```
+Copy-ZbxTemplate [-NewName] <string> -Id <ulong[]> [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-The Copy-ZbxTemplate cmdlet exports the template in -InputObject with configuration.export, renames the document to -NewName, gives every part a new UUID and imports it with configuration.import, so the copy is a template of its own rather than an update of the original. Items, triggers, graphs, discovery rules and dashboards come along. With -Force a template already named -NewName is updated from the copy. The command writes the copy only with -PassThru.
+The Copy-ZbxTemplate cmdlet exports the template given to -Name, -Id or the pipeline with configuration.export, renames the document to -NewName, gives every part a new UUID and imports it with configuration.import, so the copy is a template of its own rather than an update of the original. Items, triggers, graphs, discovery rules and dashboards come along. With -Force a template already named -NewName is updated from the copy. The command writes the copy only with -PassThru.
 
 ## EXAMPLES
 
 ### Example 1: Copy a template to change it safely
 
 ```powershell
-Copy-ZbxTemplate -InputObject 'Web App' -NewName 'Web App v2' -PassThru | Select-Object HostName, TemplateId
+Copy-ZbxTemplate -Name 'Web App' -NewName 'Web App v2' -PassThru | Select-Object HostName, TemplateId
 ```
 
 The copy is a separate template: change it, link it to one test host, and the original stays as it is.
@@ -28,26 +42,41 @@ The copy is a separate template: change it, link it to one test host, and the or
 ### Example 2: Preview a copy
 
 ```powershell
-Copy-ZbxTemplate -InputObject 'Web App' -NewName 'Web App v2' -WhatIf
+Copy-ZbxTemplate -Name 'Web App' -NewName 'Web App v2' -WhatIf
 ```
 
 -WhatIf names the template the command would copy, and copies nothing.
 
 ## PARAMETERS
 
-### -InputObject
+### -Name
 
-The template to copy: an id, a name, or an object from Get-ZbxTemplate.
+The template to copy, by technical name: case-insensitive and exact, with no wildcards; a name two templates share is an error, and neither is copied. A piped name selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ZabbixReference<ZabbixTemplate>` |
-| Parameter sets | (All) |
-| Aliases | Id |
+| Type | `string[]` |
+| Parameter sets | ByName |
+| Aliases | none |
 | Required | True |
 | Position | 0 |
 | Default value | None |
-| Pipeline input | True (ByValue) |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -Id
+
+The template to copy, by id. A piped id selects the same way.
+
+| | |
+| --- | --- |
+| Type | `ulong[]` |
+| Parameter sets | ById |
+| Aliases | none |
+| Required | True |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
 | Wildcards | False |
 
 ### -NewName
@@ -124,7 +153,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ZabbixReference<ZabbixTemplate>`: Bound to -InputObject (ByValue). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
+- `PSObject[]`: The objects to act on, from the pipeline: an object a Get- command wrote, an id (a decimal text or an integer), or, where a name identifies the object, any other text as its name; a record without the object's id names it by its Name, so an Import-Csv row with an id or a Name column works.
 
 ## OUTPUTS
 

@@ -6,7 +6,8 @@ using System.Management.Automation;
 namespace Community.Zabbix.PowerShell;
 
 /// <summary>
-/// Provides the base of every <c>Set-Zbx&lt;Entity&gt;</c> cmdlet (the generator emits the derived classes): the objects
+/// Provides the base of every <c>Set-Zbx&lt;Entity&gt;</c> cmdlet (the generator emits the derived classes, and
+/// <c>Set-ZbxHttpTest</c> is one by hand): the objects
 /// named by <c>-Name</c>, <c>-Id</c> or the pipeline (<see cref="ZabbixTargetCmdlet{TEntity}"/>), resolved in one
 /// <c>.get</c>, confirmed per object with <see cref="Cmdlet.ShouldProcess(string, string)"/> alone (the generated
 /// <c>[Cmdlet]</c> attribute carries <c>ConfirmImpact.Medium</c>, the same contract <see cref="ZabbixNewCmdlet{TEntity}"/>
@@ -99,7 +100,19 @@ public abstract class ZabbixSetCmdlet<TEntity, TRequest> : ZabbixTargetCmdlet<TE
             if (!TryRun(PrepareRequestAsync, references.ToArray())) continue;
             // Confirmed per object by name (host 'web-01' (10084)), so -WhatIf lists what would change.
             foreach (ulong id in Confirmed(targets, $"Set {api}", Force))
-                requests[id] = BuildRequest(id);
+            {
+                // A request these values cannot make (a credential beside its own user name or password) is these
+                // objects' error, as an argument the server refuses is: the other runs of records go on.
+                try
+                {
+                    requests[id] = BuildRequest(id);
+                }
+                catch (ZabbixParameterException refused)
+                {
+                    WriteError(ZabbixErrors.From(refused, id));
+                    break;
+                }
+            }
         }
         if (requests.Count == 0) return;
         ulong[] confirmed = [.. requests.Keys];

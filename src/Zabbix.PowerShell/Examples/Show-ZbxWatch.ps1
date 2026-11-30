@@ -13,7 +13,7 @@ do {
     $null = Send-ZbxData -HostName 'web-01' -Key 'app.probe' -Value $token -Server 'zabbix.example:10051' -WarningAction SilentlyContinue
     Start-Sleep -Seconds 1
 } until ((Get-ZbxItem -Id $probe.ItemId).LastValue -eq "$token")
-Start-ZbxWatch -Name 'web' -HostName 'web-01' -Interval '2s'
+Start-ZbxWatch -Name 'web' -Host 'web-01' -Interval '2s'
 Start-Sleep -Seconds 6
 
 <#

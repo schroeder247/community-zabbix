@@ -1128,6 +1128,16 @@ class Merger:
                 read = self._read(services, obj)
                 if read is None or entry['manyPerId'] not in read.fields:
                     self.problems.append(f'cmdlets.objects.{obj}.manyPerId: {entry["manyPerId"]} is not a field of {obj}\'s read model')
+            for parameter, pair in (entry.get('credentials') or {}).items():
+                if not isinstance(pair, list) or len(pair) != 2:
+                    self.problems.append(f'cmdlets.objects.{obj}.credentials.{parameter}: must name the user name and the password field')
+                    continue
+                for wire in pair:
+                    if not any(wire in r.fields for r in requests):
+                        self.problems.append(f'cmdlets.objects.{obj}.credentials.{parameter}: {wire} is not a field of {obj}.create or {obj}.update')
+        for obj in cmdlets.get('globalNames') or []:
+            if obj not in objects:
+                self.problems.append(f'cmdlets.globalNames: {obj} is not an API object')
         concepts: set[str] = set()
         for builder in cmdlets.get('builders') or []:
             concept, record = builder.get('concept'), builder.get('record')

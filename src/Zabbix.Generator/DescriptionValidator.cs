@@ -95,13 +95,15 @@ internal static class DescriptionValidator
                 Switches = [.. o.Switches.Where(s => Identifier(s.On, o.Object, s.Wire, problems) && Identifier(s.Off, o.Object, s.Wire, problems))],
                 ValueForms = Forms(o.ValueForms, o.Object, problems),
                 Unhidden = [.. o.Unhidden.Where(u => Identifier(u.Property, o.Object, u.Wire, problems))],
+                Credentials = [.. o.Credentials.Where(c => Identifier(c.Parameter, o.Object, c.User, problems))],
             })],
             [.. cmdlets.Builders
                 .Where(b => Unique(b.Concept, concepts, "cmdlets", "builder", problems) && Identifier(b.Concept, b.Concept, null, problems))
                 .Select(b => b with { ValueForms = Forms(b.ValueForms, b.Concept, problems) })],
             [.. cmdlets.GetSwitches.Where(s => Unique(s.Parameter, parameters, "getSwitches", "switch", problems) && Identifier(s.Parameter, "getSwitches", s.Wire, problems))],
             // One parameter name for a switch and a list alike: both become properties of the same Get- class.
-            [.. cmdlets.GetLists.Where(l => Unique(l.Parameter, parameters, "getLists", "list", problems) && Identifier(l.Parameter, "getLists", l.Wire, problems))]);
+            [.. cmdlets.GetLists.Where(l => Unique(l.Parameter, parameters, "getLists", "list", problems) && Identifier(l.Parameter, "getLists", l.Wire, problems))],
+            cmdlets.GlobalNames);
     }
 
     private static EquatableArray<ValueForm> Forms(EquatableArray<ValueForm> forms, string owner, List<EmitProblem> problems)

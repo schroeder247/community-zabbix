@@ -1,6 +1,6 @@
 # This Source Code Form is subject to the terms of the Mozilla Public
 # License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
-$null = New-ZbxUser -UserName 'jdoe' -FirstName 'John' -LastName 'Doe' -Password (ConvertTo-SecureString 'Chang3-me-at-first-login!' -AsPlainText -Force) -RoleId (Get-ZbxRole -Name 'User role').RoleId -UserGroup 'Operators' -Media @{ mediatypeid = (Get-ZbxMediaType -Name 'Email').MediaTypeId; sendto = @('jdoe@example.com') }
+$null = New-ZbxUser -UserName 'jdoe' -FirstName 'John' -LastName 'Doe' -Password (ConvertTo-SecureString 'Chang3-me-at-first-login!' -AsPlainText -Force) -Role 'User role' -UserGroup 'Operators' -Media @{ mediatypeid = (Get-ZbxMediaType -Name 'Email').MediaTypeId; sendto = @('jdoe@example.com') }
 
 #region Get a user by username
 # -Name matches the username exactly; a * turns it into a search. The result is a ZabbixUser record.

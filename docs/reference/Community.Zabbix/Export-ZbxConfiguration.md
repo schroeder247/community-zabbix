@@ -10,24 +10,24 @@ Exports hosts, templates and other objects as a configuration document.
 ### Pipeline (Default)
 
 ```
-Export-ZbxConfiguration [-Format <ZabbixConfigurationFormat>] [-HostGroup <ZabbixReference<ZabbixHostGroup>[]>] [-TemplateGroup <ZabbixReference<ZabbixTemplateGroup>[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Template <ZabbixReference<ZabbixTemplate>[]>] [-Map <ZabbixReference<ZabbixMap>[]>] [-MediaType <ZabbixReference<ZabbixMediaType>[]>] [-Dashboard <ZabbixReference<ZabbixDashboard>[]>] [-ImageId <ulong[]>] [-GlobalRegexId <ulong[]>] [-BatchSize <int>] [-Unredacted] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Export-ZbxConfiguration [-Format <ZabbixConfigurationFormat>] [-HostGroup <ZabbixReference<ZabbixHostGroup>[]>] [-TemplateGroup <ZabbixReference<ZabbixTemplateGroup>[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Template <ZabbixReference<ZabbixTemplate>[]>] [-Map <ZabbixReference<ZabbixMap>[]>] [-MediaType <ZabbixReference<ZabbixMediaType>[]>] [-Dashboard <ZabbixReference<ZabbixDashboard>[]>] [-Image <ZabbixReference<ZabbixImage>[]>] [-RegExp <ZabbixReference<ZabbixRegExp>[]>] [-BatchSize <int>] [-Unredacted] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### Path
 
 ```
-Export-ZbxConfiguration [-Format <ZabbixConfigurationFormat>] [-HostGroup <ZabbixReference<ZabbixHostGroup>[]>] [-TemplateGroup <ZabbixReference<ZabbixTemplateGroup>[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Template <ZabbixReference<ZabbixTemplate>[]>] [-Map <ZabbixReference<ZabbixMap>[]>] [-MediaType <ZabbixReference<ZabbixMediaType>[]>] [-Dashboard <ZabbixReference<ZabbixDashboard>[]>] [-ImageId <ulong[]>] [-GlobalRegexId <ulong[]>] [-BatchSize <int>] -Path <string> [-NoClobber] [-Unredacted] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Export-ZbxConfiguration [-Format <ZabbixConfigurationFormat>] [-HostGroup <ZabbixReference<ZabbixHostGroup>[]>] [-TemplateGroup <ZabbixReference<ZabbixTemplateGroup>[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Template <ZabbixReference<ZabbixTemplate>[]>] [-Map <ZabbixReference<ZabbixMap>[]>] [-MediaType <ZabbixReference<ZabbixMediaType>[]>] [-Dashboard <ZabbixReference<ZabbixDashboard>[]>] [-Image <ZabbixReference<ZabbixImage>[]>] [-RegExp <ZabbixReference<ZabbixRegExp>[]>] [-BatchSize <int>] -Path <string> [-NoClobber] [-Unredacted] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### LiteralPath
 
 ```
-Export-ZbxConfiguration [-Format <ZabbixConfigurationFormat>] [-HostGroup <ZabbixReference<ZabbixHostGroup>[]>] [-TemplateGroup <ZabbixReference<ZabbixTemplateGroup>[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Template <ZabbixReference<ZabbixTemplate>[]>] [-Map <ZabbixReference<ZabbixMap>[]>] [-MediaType <ZabbixReference<ZabbixMediaType>[]>] [-Dashboard <ZabbixReference<ZabbixDashboard>[]>] [-ImageId <ulong[]>] [-GlobalRegexId <ulong[]>] [-BatchSize <int>] -LiteralPath <string> [-NoClobber] [-Unredacted] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Export-ZbxConfiguration [-Format <ZabbixConfigurationFormat>] [-HostGroup <ZabbixReference<ZabbixHostGroup>[]>] [-TemplateGroup <ZabbixReference<ZabbixTemplateGroup>[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Template <ZabbixReference<ZabbixTemplate>[]>] [-Map <ZabbixReference<ZabbixMap>[]>] [-MediaType <ZabbixReference<ZabbixMediaType>[]>] [-Dashboard <ZabbixReference<ZabbixDashboard>[]>] [-Image <ZabbixReference<ZabbixImage>[]>] [-RegExp <ZabbixReference<ZabbixRegExp>[]>] [-BatchSize <int>] -LiteralPath <string> [-NoClobber] [-Unredacted] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-Name what to export with -HostGroup, -TemplateGroup, -HostReference, -Template, -Map, -MediaType, -Dashboard, -ImageId and -GlobalRegexId. A host group exports with the hosts in it, and a template group with the templates in it, so a group export can be imported as it stands. Hosts and templates are exported -BatchSize at a time (a single large export exhausts the frontend's PHP memory limit) and the answers merge into one document, written to the pipeline as text, or to -Path (replacing the file unless -NoClobber; -WhatIf previews the write), in the format the file's extension names unless -Format names it. Plaintext media-type/IPMI/OAuth secrets in the export are redacted by default, with a warning; pass -Unredacted to keep them, or answer yes to the confirmation prompt in a host that can show one.
+Name what to export with -HostGroup, -TemplateGroup, -HostReference, -Template, -Map, -MediaType, -Dashboard, -Image and -RegExp, or pipe the objects in (e.g. from Get-ZbxHost). A host group exports with the hosts in it, and a template group with the templates in it, so a group export can be imported as it stands. Hosts and templates are exported -BatchSize at a time (a single large export exhausts the frontend's PHP memory limit) and the answers merge into one document, written to the pipeline as text, or to -Path (replacing the file unless -NoClobber; -WhatIf previews the write), in the format the file's extension names unless -Format names it. Plaintext media-type/IPMI/OAuth secrets in the export are redacted by default, with a warning; pass -Unredacted to keep them, or answer yes to the confirmation prompt in a host that can show one.
 
 ## EXAMPLES
 
@@ -189,34 +189,34 @@ Dashboards to export (8.0+; ZabbixConfigurationExportOptionRequest.Dashboards).
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -ImageId
+### -Image
 
-Image ids to export; no name-lookup entity is registered for images, so this takes ids only.
+Images to export.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixReference<ZabbixImage>[]` |
 | Parameter sets | (All) |
-| Aliases | none |
+| Aliases | ImageId |
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -GlobalRegexId
+### -RegExp
 
-Global regex ids to export (8.0+); no name-lookup entity is registered for these, so this takes ids only.
+Global regular expressions to export (8.0+; ZabbixConfigurationExportOptionRequest.GlobalRegexes).
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixReference<ZabbixRegExp>[]` |
 | Parameter sets | (All) |
-| Aliases | none |
+| Aliases | RegExpId |
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -BatchSize
@@ -330,6 +330,8 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 - `ZabbixReference<ZabbixMap>[]`: Bound to -Map (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixReference<ZabbixMediaType>[]`: Bound to -MediaType (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixReference<ZabbixDashboard>[]`: Bound to -Dashboard (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
+- `ZabbixReference<ZabbixImage>[]`: Bound to -Image (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
+- `ZabbixReference<ZabbixRegExp>[]`: Bound to -RegExp (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 
 ## OUTPUTS
 

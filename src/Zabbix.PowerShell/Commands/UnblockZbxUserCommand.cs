@@ -7,16 +7,22 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// <summary>
 /// <para type="synopsis">Unblocks users after too many failed logins (<c>user.unblock</c>).</para>
 /// </summary>
-[Cmdlet(VerbsSecurity.Unblock, "ZbxUser", SupportsShouldProcess = true)]
+[Cmdlet(VerbsSecurity.Unblock, "ZbxUser", DefaultParameterSetName = ZabbixParameterSets.Pipeline, SupportsShouldProcess = true)]
 [OutputType(typeof(ZabbixUser))]
-public sealed class UnblockZbxUserCommand : ZabbixServerCmdlet
+public sealed class UnblockZbxUserCommand : ZabbixTargetCmdlet<ZabbixUser>
 {
-    /// <summary>The users: ids, names or objects.</summary>
-    [Parameter(Mandatory = true, Position = 0, ValueFromPipeline = true)]
-    [Alias("Id")]
-    [ZabbixReference<ZabbixUser>]
+    /// <summary>The users to unblock, by user name: case-insensitive and exact, with no wildcards; a name two users share is an error, and neither is unblocked. A piped name selects the same way.</summary>
+    [Parameter(Mandatory = true, Position = 0, ParameterSetName = ZabbixParameterSets.ByName)]
+    [ZabbixName]
+    [ValidateNotNullOrWhiteSpace]
     [ZabbixCompleter<ZabbixUser>]
-    public ZabbixReference<ZabbixUser>[]? InputObject { get; set; }
+    public override string[]? Name { get; set; }
+
+    /// <summary>The users to unblock, by id. A piped id selects the same way.</summary>
+    [Parameter(Mandatory = true, ParameterSetName = ZabbixParameterSets.ById)]
+    [ZabbixId]
+    [ValidateRange(ValidateRangeKind.Positive)]
+    public override ulong[]? Id { get; set; }
 
     /// <summary>Writes the users, read back after the change; without it the command writes nothing.</summary>
     [Parameter]
@@ -25,7 +31,13 @@ public sealed class UnblockZbxUserCommand : ZabbixServerCmdlet
     private readonly List<ZabbixReference<ZabbixUser>> _users = [];
 
     /// <inheritdoc/>
-    protected override void ProcessRecord() => _users.AddRange(InputObject!);
+    private protected override string Doing => "unblock";
+
+    /// <inheritdoc/>
+    protected override void ProcessRecord()
+    {
+        if (TryTargets(out List<ZabbixReference<ZabbixUser>> references)) _users.AddRange(references);
+    }
 
     /// <inheritdoc/>
     protected override void EndProcessing()

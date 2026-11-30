@@ -7,13 +7,21 @@ Creates a host group.
 
 ## SYNTAX
 
+### Fields (Default)
+
 ```
-New-ZbxHostGroup [[-Name] <string>] [-Uuid <string>] [-AdditionalProperty <Hashtable>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxHostGroup [-Name] <string> [-Uuid <string>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### AdditionalProperty
+
+```
+New-ZbxHostGroup [[-Name] <string>] [-Uuid <string>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-A host group is a named set of hosts; permissions, maintenance periods, actions and frontend views select hosts by their groups. The New-ZbxHostGroup cmdlet sends hostgroup.create with one request field per parameter, then reads the new host group back with hostgroup.get and writes it. The server requires -Name; -AdditionalProperty sets any other field by its API name and wins over a parameter. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
+A host group is a named set of hosts; permissions, maintenance periods, actions and frontend views select hosts by their groups. The New-ZbxHostGroup cmdlet sends hostgroup.create with one request field per parameter, then reads the new host group back with hostgroup.get and writes it. -Name is required, as the server requires it, unless -AdditionalProperty, which sets any other field by its API name and wins over a parameter, carries it. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -75,9 +83,9 @@ Name of the host group; a slash in the name places the group under the parent gr
 | | |
 | --- | --- |
 | Type | `string` |
-| Parameter sets | (All) |
+| Parameter sets | Fields, AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True, False |
 | Position | 0 |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
@@ -85,14 +93,14 @@ Name of the host group; a slash in the name places the group under the parent gr
 
 ### -AdditionalProperty
 
-Extra fields merged onto the request last, winning over every parameter: keys are the API's field names (or the request's property names, case-insensitively); a nested value may be a hashtable or an array.
+Extra fields merged onto the request last, winning over every parameter: keys are the API's field names (or the request's property names, case-insensitively); a nested value may be a hashtable or an array. Given, the fields the server requires are optional parameters, as it may carry them.
 
 | | |
 | --- | --- |
 | Type | `Hashtable` |
-| Parameter sets | (All) |
+| Parameter sets | AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True |
 | Position | Named |
 | Default value | None |
 | Pipeline input | False |

@@ -10,19 +10,19 @@ Changes a connector.
 ### Pipeline (Default)
 
 ```
-Set-ZbxConnector [-NewName <string>] [-Protocol <ZabbixConnectorProtocol>] [-DataType <ZabbixConnectorDataType>] [-Url <string>] [-ItemValueType <int>] [-AuthenticationType <ZabbixHttpAuthentication>] [-UserName <string>] [-Password <SecureString>] [-Token <SecureString>] [-MaxRecords <int>] [-MaxSenders <int>] [-MaxAttempts <int>] [-AttemptInterval <string>] [-Timeout <string>] [-HttpProxy <string>] [-VerifyPeer <bool>] [-VerifyHost <bool>] [-SslCertificateFile <string>] [-SslKeyFile <string>] [-SslKeyPassword <SecureString>] [-Description <string>] [-Status <ZabbixConnectorStatus>] [-TagsEvaluationType <ZabbixConditionEvaluationType>] [-Tag <ZabbixConnectorTagRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxConnector [-NewName <string>] [-Protocol <ZabbixConnectorProtocol>] [-DataType <ZabbixConnectorDataType>] [-Url <string>] [-ItemValueType <int>] [-AuthenticationType <ZabbixHttpAuthentication>] [-UserName <string>] [-Password <SecureString>] [-Token <SecureString>] [-MaxRecords <int>] [-MaxSenders <int>] [-MaxAttempts <int>] [-AttemptInterval <string>] [-Timeout <string>] [-HttpProxy <string>] [-VerifyPeer <bool>] [-VerifyHost <bool>] [-SslCertificateFile <string>] [-SslKeyFile <string>] [-SslKeyPassword <SecureString>] [-Description <string>] [-Status <ZabbixConnectorStatus>] [-TagsEvaluationType <ZabbixConditionEvaluationType>] [-Tag <ZabbixConnectorTagRequest[]>] [-Credential <PSCredential>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### ByName
 
 ```
-Set-ZbxConnector [-Name] <string[]> [-NewName <string>] [-Protocol <ZabbixConnectorProtocol>] [-DataType <ZabbixConnectorDataType>] [-Url <string>] [-ItemValueType <int>] [-AuthenticationType <ZabbixHttpAuthentication>] [-UserName <string>] [-Password <SecureString>] [-Token <SecureString>] [-MaxRecords <int>] [-MaxSenders <int>] [-MaxAttempts <int>] [-AttemptInterval <string>] [-Timeout <string>] [-HttpProxy <string>] [-VerifyPeer <bool>] [-VerifyHost <bool>] [-SslCertificateFile <string>] [-SslKeyFile <string>] [-SslKeyPassword <SecureString>] [-Description <string>] [-Status <ZabbixConnectorStatus>] [-TagsEvaluationType <ZabbixConditionEvaluationType>] [-Tag <ZabbixConnectorTagRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxConnector [-Name] <string[]> [-NewName <string>] [-Protocol <ZabbixConnectorProtocol>] [-DataType <ZabbixConnectorDataType>] [-Url <string>] [-ItemValueType <int>] [-AuthenticationType <ZabbixHttpAuthentication>] [-UserName <string>] [-Password <SecureString>] [-Token <SecureString>] [-MaxRecords <int>] [-MaxSenders <int>] [-MaxAttempts <int>] [-AttemptInterval <string>] [-Timeout <string>] [-HttpProxy <string>] [-VerifyPeer <bool>] [-VerifyHost <bool>] [-SslCertificateFile <string>] [-SslKeyFile <string>] [-SslKeyPassword <SecureString>] [-Description <string>] [-Status <ZabbixConnectorStatus>] [-TagsEvaluationType <ZabbixConditionEvaluationType>] [-Tag <ZabbixConnectorTagRequest[]>] [-Credential <PSCredential>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Set-ZbxConnector -Id <ulong[]> [-NewName <string>] [-Protocol <ZabbixConnectorProtocol>] [-DataType <ZabbixConnectorDataType>] [-Url <string>] [-ItemValueType <int>] [-AuthenticationType <ZabbixHttpAuthentication>] [-UserName <string>] [-Password <SecureString>] [-Token <SecureString>] [-MaxRecords <int>] [-MaxSenders <int>] [-MaxAttempts <int>] [-AttemptInterval <string>] [-Timeout <string>] [-HttpProxy <string>] [-VerifyPeer <bool>] [-VerifyHost <bool>] [-SslCertificateFile <string>] [-SslKeyFile <string>] [-SslKeyPassword <SecureString>] [-Description <string>] [-Status <ZabbixConnectorStatus>] [-TagsEvaluationType <ZabbixConditionEvaluationType>] [-Tag <ZabbixConnectorTagRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxConnector -Id <ulong[]> [-NewName <string>] [-Protocol <ZabbixConnectorProtocol>] [-DataType <ZabbixConnectorDataType>] [-Url <string>] [-ItemValueType <int>] [-AuthenticationType <ZabbixHttpAuthentication>] [-UserName <string>] [-Password <SecureString>] [-Token <SecureString>] [-MaxRecords <int>] [-MaxSenders <int>] [-MaxAttempts <int>] [-AttemptInterval <string>] [-Timeout <string>] [-HttpProxy <string>] [-VerifyPeer <bool>] [-VerifyHost <bool>] [-SslCertificateFile <string>] [-SslKeyFile <string>] [-SslKeyPassword <SecureString>] [-Description <string>] [-Status <ZabbixConnectorStatus>] [-TagsEvaluationType <ZabbixConditionEvaluationType>] [-Tag <ZabbixConnectorTagRequest[]>] [-Credential <PSCredential>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -437,6 +437,21 @@ The tag conditions that select which item values or events the connector streams
 | Position | Named |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
+| Wildcards | False |
+
+### -Credential
+
+The user name and the password as one credential (Get-Credential), for -UserName and -Password together: it is given instead of them, never with either.
+
+| | |
+| --- | --- |
+| Type | `PSCredential` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
 | Wildcards | False |
 
 ### -AdditionalProperty

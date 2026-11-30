@@ -7,13 +7,21 @@ Creates a user group.
 
 ## SYNTAX
 
+### Fields (Default)
+
 ```
-New-ZbxUserGroup [[-Name] <string>] [-DebugMode <bool>] [-GuiAccess <ZabbixGuiAccess>] [-UsersStatus <ZabbixGroupStatus>] [-UserDirectoryId <ulong>] [-MfaStatus <bool>] [-MfaId <ulong>] [-Right <ZabbixUserGroupRightRequest[]>] [-HostGroupRight <ZabbixUserGroupHostGroupRightRequest[]>] [-TemplateGroupRight <ZabbixUserGroupTemplateGroupRightRequest[]>] [-TagFilter <ZabbixUserGroupTagFilterRequest[]>] [-User <ZabbixReference<ZabbixUser>[]>] [-ApmFilter <ZabbixUserGroupApmFilterRequest[]>] [-Proxy <ZabbixReference<ZabbixProxy>[]>] [-ProxyGroup <ZabbixReference<ZabbixProxyGroup>[]>] [-ProxyMode <ZabbixProxyMode>] [-ProxyGroupMode <ZabbixProxyGroupMode>] [-AdditionalProperty <Hashtable>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxUserGroup [-Name] <string> [-DebugMode <bool>] [-GuiAccess <ZabbixGuiAccess>] [-UsersStatus <ZabbixGroupStatus>] [-UserDirectory <ZabbixReference<ZabbixUserDirectory>>] [-MfaStatus <bool>] [-Mfa <ZabbixReference<ZabbixMfaRecord>>] [-Right <ZabbixUserGroupRightRequest[]>] [-HostGroupRight <ZabbixUserGroupHostGroupRightRequest[]>] [-TemplateGroupRight <ZabbixUserGroupTemplateGroupRightRequest[]>] [-TagFilter <ZabbixUserGroupTagFilterRequest[]>] [-User <ZabbixReference<ZabbixUser>[]>] [-ApmFilter <ZabbixUserGroupApmFilterRequest[]>] [-Proxy <ZabbixReference<ZabbixProxy>[]>] [-ProxyGroup <ZabbixReference<ZabbixProxyGroup>[]>] [-ProxyMode <ZabbixProxyMode>] [-ProxyGroupMode <ZabbixProxyGroupMode>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### AdditionalProperty
+
+```
+New-ZbxUserGroup [[-Name] <string>] [-DebugMode <bool>] [-GuiAccess <ZabbixGuiAccess>] [-UsersStatus <ZabbixGroupStatus>] [-UserDirectory <ZabbixReference<ZabbixUserDirectory>>] [-MfaStatus <bool>] [-Mfa <ZabbixReference<ZabbixMfaRecord>>] [-Right <ZabbixUserGroupRightRequest[]>] [-HostGroupRight <ZabbixUserGroupHostGroupRightRequest[]>] [-TemplateGroupRight <ZabbixUserGroupTemplateGroupRightRequest[]>] [-TagFilter <ZabbixUserGroupTagFilterRequest[]>] [-User <ZabbixReference<ZabbixUser>[]>] [-ApmFilter <ZabbixUserGroupApmFilterRequest[]>] [-Proxy <ZabbixReference<ZabbixProxy>[]>] [-ProxyGroup <ZabbixReference<ZabbixProxyGroup>[]>] [-ProxyMode <ZabbixProxyMode>] [-ProxyGroupMode <ZabbixProxyGroupMode>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-A user group is a named set of users that sets their permissions on host and template groups, their frontend access and their authentication. The New-ZbxUserGroup cmdlet sends usergroup.create with one request field per parameter, then reads the new user group back with usergroup.get and writes it. The server requires -Name; -AdditionalProperty sets any other field by its API name and wins over a parameter. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
+A user group is a named set of users that sets their permissions on host and template groups, their frontend access and their authentication. The New-ZbxUserGroup cmdlet sends usergroup.create with one request field per parameter, then reads the new user group back with usergroup.get and writes it. -Name is required, as the server requires it, unless -AdditionalProperty, which sets any other field by its API name and wins over a parameter, carries it. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -34,9 +42,9 @@ The unique name of the user group.
 | | |
 | --- | --- |
 | Type | `string` |
-| Parameter sets | (All) |
+| Parameter sets | Fields, AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True, False |
 | Position | 0 |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
@@ -87,15 +95,15 @@ Whether the members of the group are enabled; when disabled, they cannot log in 
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -UserDirectoryId
+### -UserDirectory
 
-The ID of the user directory used to authenticate members of the group; applies when frontend access uses the system default method or LDAP.
+The ID of the user directory used to authenticate members of the group; applies when frontend access uses the system default method or LDAP. An id, a name, or the object (e.g. from Get-ZbxUserDirectory).
 
 | | |
 | --- | --- |
-| Type | `ulong` |
+| Type | `ZabbixReference<ZabbixUserDirectory>` |
 | Parameter sets | (All) |
-| Aliases | none |
+| Aliases | UserDirectoryId |
 | Required | False |
 | Position | Named |
 | Default value | None |
@@ -117,15 +125,15 @@ Whether multi-factor authentication is required for members of the group. The de
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -MfaId
+### -Mfa
 
-The ID of the multi-factor authentication method the group uses; 0 means the default method. Applies only when multi-factor authentication is enabled.
+The ID of the multi-factor authentication method the group uses; 0 means the default method. Applies only when multi-factor authentication is enabled. An id, a name, or the object (e.g. from Get-ZbxMfa).
 
 | | |
 | --- | --- |
-| Type | `ulong` |
+| Type | `ZabbixReference<ZabbixMfaRecord>` |
 | Parameter sets | (All) |
-| Aliases | none |
+| Aliases | MfaId |
 | Required | False |
 | Position | Named |
 | Default value | None |
@@ -284,14 +292,14 @@ Whether the proxy group access list of the group is an allow list, granting acce
 
 ### -AdditionalProperty
 
-Extra fields merged onto the request last, winning over every parameter: keys are the API's field names (or the request's property names, case-insensitively); a nested value may be a hashtable or an array.
+Extra fields merged onto the request last, winning over every parameter: keys are the API's field names (or the request's property names, case-insensitively); a nested value may be a hashtable or an array. Given, the fields the server requires are optional parameters, as it may carry them.
 
 | | |
 | --- | --- |
 | Type | `Hashtable` |
-| Parameter sets | (All) |
+| Parameter sets | AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True |
 | Position | Named |
 | Default value | None |
 | Pipeline input | False |
@@ -345,7 +353,8 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 - `bool`: Bound to -DebugMode (ByPropertyName), -MfaStatus (ByPropertyName). True or false.
 - `ZabbixGuiAccess`: Bound to -GuiAccess (ByPropertyName). The GUI access values: GROUP_GUI_ACCESS_* in defines.inc.php.
 - `ZabbixGroupStatus`: Bound to -UsersStatus (ByPropertyName). The group status values: GROUP_STATUS_* in defines.inc.php.
-- `ulong`: Bound to -UserDirectoryId (ByPropertyName), -MfaId (ByPropertyName).
+- `ZabbixReference<ZabbixUserDirectory>`: Bound to -UserDirectory (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
+- `ZabbixReference<ZabbixMfaRecord>`: Bound to -Mfa (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixUserGroupRightRequest[]`: Bound to -Right (ByPropertyName). rights of a ZabbixUserGroupCreateRequest.
 - `ZabbixUserGroupHostGroupRightRequest[]`: Bound to -HostGroupRight (ByPropertyName). hostgroup_rights of a ZabbixUserGroupCreateRequest.
 - `ZabbixUserGroupTemplateGroupRightRequest[]`: Bound to -TemplateGroupRight (ByPropertyName). templategroup_rights of a ZabbixUserGroupCreateRequest.

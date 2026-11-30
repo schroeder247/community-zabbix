@@ -7,13 +7,21 @@ Creates a host prototype.
 
 ## SYNTAX
 
+### Fields (Default)
+
 ```
-New-ZbxHostPrototype [[-Name] <string>] [-RuleId <ulong>] [-Uuid <string>] [-DisplayName <string>] [-CustomInterfaces <ZabbixHostPrototypeInterfaceMode>] [-Status <ZabbixHostStatus>] [-Discover <ZabbixDiscoverMode>] [-Interface <ZabbixHostPrototypeInterfaceRequest[]>] [-GroupLink <ZabbixReference<ZabbixHostGroup>[]>] [-GroupPrototype <ZabbixHostPrototypeGroupPrototypeRequest[]>] [-Template <ZabbixReference<ZabbixTemplate>[]>] [-Tag <ZabbixTagRequest[]>] [-Macro <ZabbixHostPrototypeMacroRequest[]>] [-InventoryMode <ZabbixHostInventoryMode>] [-AdditionalProperty <Hashtable>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxHostPrototype [-Name] <string> -RuleId <ulong> [-Uuid <string>] [-DisplayName <string>] [-CustomInterfaces <ZabbixHostPrototypeInterfaceMode>] [-Status <ZabbixHostStatus>] [-Discover <ZabbixDiscoverMode>] [-Interface <ZabbixHostPrototypeInterfaceRequest[]>] -GroupLink <ZabbixReference<ZabbixHostGroup>[]> [-GroupPrototype <ZabbixHostPrototypeGroupPrototypeRequest[]>] [-Template <ZabbixReference<ZabbixTemplate>[]>] [-Tag <ZabbixTagRequest[]>] [-Macro <ZabbixHostPrototypeMacroRequest[]>] [-InventoryMode <ZabbixHostInventoryMode>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### AdditionalProperty
+
+```
+New-ZbxHostPrototype [[-Name] <string>] [-RuleId <ulong>] [-Uuid <string>] [-DisplayName <string>] [-CustomInterfaces <ZabbixHostPrototypeInterfaceMode>] [-Status <ZabbixHostStatus>] [-Discover <ZabbixDiscoverMode>] [-Interface <ZabbixHostPrototypeInterfaceRequest[]>] [-GroupLink <ZabbixReference<ZabbixHostGroup>[]>] [-GroupPrototype <ZabbixHostPrototypeGroupPrototypeRequest[]>] [-Template <ZabbixReference<ZabbixTemplate>[]>] [-Tag <ZabbixTagRequest[]>] [-Macro <ZabbixHostPrototypeMacroRequest[]>] [-InventoryMode <ZabbixHostInventoryMode>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-A host prototype is the pattern a discovery rule turns into one host per entity it finds, such as a virtual machine of a hypervisor. The New-ZbxHostPrototype cmdlet sends hostprototype.create with one request field per parameter, then reads the new host prototype back with hostprototype.get and writes it. The server requires -RuleId, -Name and -GroupLink; -AdditionalProperty sets any other field by its API name and wins over a parameter. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
+A host prototype is the pattern a discovery rule turns into one host per entity it finds, such as a virtual machine of a hypervisor. The New-ZbxHostPrototype cmdlet sends hostprototype.create with one request field per parameter, then reads the new host prototype back with hostprototype.get and writes it. -RuleId, -Name and -GroupLink are required, as the server requires them, unless -AdditionalProperty, which sets any other field by its API name and wins over a parameter, carries them. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -35,9 +43,9 @@ ID of the low-level discovery rule the host prototype belongs to. Required.
 | | |
 | --- | --- |
 | Type | `ulong` |
-| Parameter sets | (All) |
+| Parameter sets | Fields, AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True, False |
 | Position | Named |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
@@ -65,9 +73,9 @@ Host prototype technical name; a low-level discovery macro must appear in it.
 | | |
 | --- | --- |
 | Type | `string` |
-| Parameter sets | (All) |
+| Parameter sets | Fields, AdditionalProperty |
 | Aliases | Host |
-| Required | False |
+| Required | True, False |
 | Position | 0 |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
@@ -155,9 +163,9 @@ Existing host groups that created hosts are added to; each entry needs only a gr
 | | |
 | --- | --- |
 | Type | `ZabbixReference<ZabbixHostGroup>[]` |
-| Parameter sets | (All) |
+| Parameter sets | Fields, AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True, False |
 | Position | Named |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
@@ -240,14 +248,14 @@ How the inventory of created hosts is populated: disabled, filled in manually, o
 
 ### -AdditionalProperty
 
-Extra fields merged onto the request last, winning over every parameter: keys are the API's field names (or the request's property names, case-insensitively); a nested value may be a hashtable or an array.
+Extra fields merged onto the request last, winning over every parameter: keys are the API's field names (or the request's property names, case-insensitively); a nested value may be a hashtable or an array. Given, the fields the server requires are optional parameters, as it may carry them.
 
 | | |
 | --- | --- |
 | Type | `Hashtable` |
-| Parameter sets | (All) |
+| Parameter sets | AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True |
 | Position | Named |
 | Default value | None |
 | Pipeline input | False |

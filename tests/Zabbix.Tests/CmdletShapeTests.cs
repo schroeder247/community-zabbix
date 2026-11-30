@@ -184,10 +184,67 @@ public sealed class CmdletShapeTests
 
         Assert.Contains("[global::System.Management.Automation.Alias(\"Host\")]\n    public string? Name { get; set; }", server, StringComparison.Ordinal);
         Assert.Contains("public string? DisplayName { get; set; }", server, StringComparison.Ordinal);
-        Assert.Contains("The server requires -Name;", server, StringComparison.Ordinal);
+        Assert.Contains("-Name is required, as the server requires it, unless -AdditionalProperty", server, StringComparison.Ordinal);
         Assert.Contains("[global::System.Management.Automation.Alias(\"Host\")]\n    public string? HostValue { get; set; }", probe, StringComparison.Ordinal);
         Assert.Contains("public string? Name { get; set; }", probe, StringComparison.Ordinal);
         Assert.DoesNotContain("DisplayName", probe, StringComparison.Ordinal);
         Assert.Empty(emitted.Problems);
+    }
+
+    private const string ReferencesDescription = """
+        {
+         "versions": ["7.0", "8.0"],
+         "enums": [],
+         "types": [
+          {"name": "Proxy", "role": "read", "object": "proxy", "fields": [{"name": "ProxyId", "wire": "proxyid", "kind": "id"}, {"name": "Name", "wire": "name", "kind": "string"}]},
+          {"name": "ProxyGetParameters", "role": "get", "object": "proxy", "method": "proxy.get", "getParameters": true, "fields": [{"name": "ProxyIds", "wire": "proxyids", "kind": "list:id"}]},
+          {"name": "User", "role": "read", "object": "user", "fields": [{"name": "UserId", "wire": "userid", "kind": "id"}, {"name": "UserName", "wire": "username", "kind": "string"}]},
+          {"name": "UserGetParameters", "role": "get", "object": "user", "method": "user.get", "getParameters": true, "fields": [{"name": "UserIds", "wire": "userids", "kind": "list:id"}]},
+          {"name": "Probe", "role": "read", "object": "probe", "fields": [{"name": "ProbeId", "wire": "probeid", "kind": "id"}, {"name": "Name", "wire": "name", "kind": "string"}]},
+          {"name": "ProbeGetParameters", "role": "get", "object": "probe", "method": "probe.get", "getParameters": true, "fields": [{"name": "ProbeIds", "wire": "probeids", "kind": "list:id"}]},
+          {"name": "ProbeCreateRequest", "role": "request", "object": "probe", "method": "probe.create", "fields": [
+            {"name": "Name", "wire": "name", "kind": "string", "required": true}, {"name": "ProxyId", "wire": "proxyid", "kind": "id"},
+            {"name": "UserId", "wire": "userid", "kind": "id"}, {"name": "Users", "wire": "users", "kind": "list:object:ProbeUserRequest"},
+            {"name": "Login", "wire": "login", "kind": "string"}, {"name": "Password", "wire": "password", "kind": "string"}]},
+          {"name": "ProbeUserRequest", "role": "nested-request", "fields": [{"name": "UserId", "wire": "userid", "kind": "id"}]}
+         ],
+         "services": [
+          {"object": "proxy", "client": "ZabbixProxyClient", "property": "Proxies", "model": "Proxy", "methods": [
+            {"api": "proxy.get", "name": "GetAsync", "shape": "get-list", "parameters": "object:ProxyGetParameters", "result": "list:object:Proxy"}]},
+          {"object": "user", "client": "ZabbixUserClient", "property": "Users", "model": "User", "methods": [
+            {"api": "user.get", "name": "GetAsync", "shape": "get-list", "parameters": "object:UserGetParameters", "result": "list:object:User"}]},
+          {"object": "probe", "client": "ZabbixProbeClient", "property": "Probes", "model": "Probe", "methods": [
+            {"api": "probe.get", "name": "GetAsync", "shape": "get-list", "parameters": "object:ProbeGetParameters", "result": "list:object:Probe"},
+            {"api": "probe.create", "name": "CreateAsync", "shape": "call", "parameters": "list:object:ProbeCreateRequest", "result": "ids:probeids"}]}
+         ],
+         "references": {"ids": {"proxyid": "proxy", "userid": "user"}},
+         "cmdlets": {
+          "globalNames": ["proxy", "user"],
+          "objects": {
+           "probe": {"credentials": {"Credential": ["login", "password"], "TokenCredential": ["login", "token"]}}
+          }
+         }
+        }
+        """;
+
+    [Fact]
+    public void An_id_of_a_globally_named_object_is_a_reference_and_a_user_name_and_password_are_also_a_credential()
+    {
+        // cmdlets.globalNames makes -ProxyId a reference to one proxy, named for it, with the id's name as its alias; the
+        // owner userid keeps its id, as -User already names the users list; cmdlets.objects.probe.credentials makes
+        // login and password one -Credential, and a pair that names a field the request lacks is a problem.
+        EmitResult emitted = new ZabbixCmdletEmitter(ApiDescription.Read(ReferencesDescription)).Emit(TestContext.Current.CancellationToken);
+        string probe = emitted.Files.Single(file => file.Name == "ProbeCommands.g.cs").Code;
+
+        Assert.Contains("[global::System.Management.Automation.Alias(\"ProxyId\")]", probe, StringComparison.Ordinal);
+        Assert.Contains("ZabbixReference<global::Community.Zabbix.ZabbixProxy>? Proxy { get; set; }", probe, StringComparison.Ordinal);
+        Assert.Contains("public ulong? UserId { get; set; }", probe, StringComparison.Ordinal);
+        Assert.Contains("ZabbixReference<global::Community.Zabbix.ZabbixUser>[]? User { get; set; }", probe, StringComparison.Ordinal);
+        Assert.Contains("[global::System.Management.Automation.Credential]\n    public global::System.Management.Automation.PSCredential? Credential { get; set; }", probe, StringComparison.Ordinal);
+        Assert.Contains("\"ZabbixCredentialConflict\"", probe, StringComparison.Ordinal);
+        Assert.Contains("Mandatory = true, Position = 0, ValueFromPipelineByPropertyName = true, ParameterSetName = ZabbixParameterSets.Fields", probe, StringComparison.Ordinal);
+        Assert.Contains("[global::System.Management.Automation.Parameter(Mandatory = true, ParameterSetName = ZabbixParameterSets.AdditionalProperty)]", probe, StringComparison.Ordinal);
+        EmitProblem problem = Assert.Single(emitted.Problems);
+        Assert.Contains("TokenCredential", problem.Message, StringComparison.Ordinal);
     }
 }

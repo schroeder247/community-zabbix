@@ -7,23 +7,37 @@ Resets users' one-time password secrets.
 
 ## SYNTAX
 
+### Pipeline (Default)
+
 ```
-Reset-ZbxUserTotp [-InputObject] <ZabbixReference<ZabbixUser>[]> [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Reset-ZbxUserTotp [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ByName
+
+```
+Reset-ZbxUserTotp [-Name] <string[]> [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ById
+
+```
+Reset-ZbxUserTotp -Id <ulong[]> [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-The Reset-ZbxUserTotp cmdlet deletes the time-based one-time password secret of the users given to -InputObject (names, ids or piped users) with user.resettotp, so each enrolls a new authenticator at the next login, for a lost or replaced phone. Every user the pipeline brings is reset in one call. The command writes the users only with -PassThru, and -WhatIf shows what it would reset.
+The Reset-ZbxUserTotp cmdlet deletes the time-based one-time password secret of the users given to -Name, -Id or the pipeline with user.resettotp, so each enrolls a new authenticator at the next login, for a lost or replaced phone. Every user the pipeline brings is reset in one call. The command writes the users only with -PassThru, and -WhatIf shows what it would reset.
 
 ## EXAMPLES
 
 ### Example 1: Reset a user's authenticator
 
 ```powershell
-Reset-ZbxUserTotp -InputObject 'jdoe'
+Reset-ZbxUserTotp -Name 'jdoe'
 ```
 
--InputObject (position 0) takes a user's name, id or object.
+-Name (position 0) takes the user's name; -Id takes the id.
 
 ### Example 2: Preview resetting every user of a group
 
@@ -35,19 +49,34 @@ Get-ZbxUser -UserGroup 'Operators' | Reset-ZbxUserTotp -WhatIf
 
 ## PARAMETERS
 
-### -InputObject
+### -Name
 
-The users: ids, names or objects.
+The users whose TOTP secret to reset, by user name: case-insensitive and exact, with no wildcards; a name two users share is an error, and neither is reset. A piped name selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ZabbixReference<ZabbixUser>[]` |
-| Parameter sets | (All) |
-| Aliases | Id |
+| Type | `string[]` |
+| Parameter sets | ByName |
+| Aliases | none |
 | Required | True |
 | Position | 0 |
 | Default value | None |
-| Pipeline input | True (ByValue) |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -Id
+
+The users whose TOTP secret to reset, by id. A piped id selects the same way.
+
+| | |
+| --- | --- |
+| Type | `ulong[]` |
+| Parameter sets | ById |
+| Aliases | none |
+| Required | True |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
 | Wildcards | False |
 
 ### -PassThru
@@ -94,7 +123,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ZabbixReference<ZabbixUser>[]`: Bound to -InputObject (ByValue). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
+- `PSObject[]`: The objects to act on, from the pipeline: an object a Get- command wrote, an id (a decimal text or an integer), or, where a name identifies the object, any other text as its name; a record without the object's id names it by its Name, so an Import-Csv row with an id or a Name column works.
 
 ## OUTPUTS
 

@@ -280,8 +280,9 @@ The module implements the verdicts above:
   value the SDK can't read stops that record's binding with the same error, where it used to be dropped before the request
   was built. Expression mode is the engine's own: an unquoted `90d` there is the decimal 90 before any binding
   (`@{ History = 90d }` sends 90), so text in a hashtable or a variable is quoted (`'90d'`).
-- **Which objects a `Set-` or `Remove-` acts on.** The generated ones take them as `Get-` does
-  (`ZabbixTargetCmdlet<TEntity>`): `-Name` at position 0 (exact, case-insensitive, one object per name), `-Id` (`ulong[]`,
+- **Which objects a `Set-` or `Remove-` acts on.** They take them as `Get-` does (`ZabbixTargetCmdlet<TEntity>`), and so
+  do the hand-written commands that act on the objects they are given (`Disable-ZbxHost`, `Copy-ZbxTemplate`,
+  `Unblock-ZbxUser`, `Set-ZbxHttpTest`, …): `-Name` at position 0 (exact, case-insensitive, one object per name), `-Id` (`ulong[]`,
   the type `Get-`'s `-Id` has) or the pipeline, each its own parameter set, `Pipeline` the default. The pipeline goes
   through a hidden `-InputObject <PSObject[]>` in every set, the only parameter that takes a piped object by value
   (Learn, "Cmdlet Parameter Sets"); it routes each object through `ZabbixReference<T>.TryFrom` (the object, an id, a
@@ -291,12 +292,29 @@ The module implements the verdicts above:
   not be sent back (`ZabbixPipedRecord`). A pipeline beside `-Name` or `-Id`, and a command given no objects, are each
   one terminating error before the connection is needed (`ZabbixTargetConflict`, `ZabbixTargetMissing`); `-Name`
   refuses a number or an object at binding (`ZabbixNameAttribute`, `Get-`'s `-Name` too), so an id written where a name
-  goes is not looked up as a name. A `Set-`'s own name field is `-NewName`, named only, as `Rename-Item`'s.
+  goes is not looked up as a name. A `Set-`'s own name field is `-NewName`, named only, as `Rename-Item`'s. A
+  relationship command names the objects it relates for what they are, by value at position 0, as `Add-LocalGroupMember
+  -Member` does: `Add-ZbxHostGroupMember -Member`, `Add-ZbxHostTemplate -Host`, `Add-ZbxTag -Host` (tags by name, or piped
+  as tags when no `-Name` is given); none of them takes anything by property name, so a piped event's `Name` is never a
+  tag.
+- **What a New- requires.** A field the server requires unconditionally is `Mandatory` in a generated `New-`'s default
+  set (`Fields`), so a console asks for it and a script that leaves it out is refused at binding
+  (`MissingMandatoryParameter`, or `InputObjectMissingMandatory` for a piped row without the column). `-AdditionalProperty`
+  is its own set, mandatory there, in which every field parameter is optional: the hashtable may carry the field, and the
+  command checks it once merged (`ZabbixRequiredFieldMissing`). A requirement that depends on another field (an item's
+  `master_itemid` for a dependent item) stays optional.
+- **References to one object and credentials.** An id field of an object a name identifies on the whole server is a
+  `ZabbixReference<T>` named for the object, resolved all or nothing before the call (`Set-ZbxHost -Proxy proxy-01`,
+  `New-ZbxUser -Role 'User role'`), its id's name its alias (`-ProxyId`, which a piped proxy binds); ids of objects whose
+  names repeat across hosts stay ids. A user name and a password the request carries as two fields are also one
+  `PSCredential` with `[Credential]` (`-Credential`, `-IpmiCredential`, `-BindCredential`, `-HttpCredential`), never
+  bound by property name, and refused beside either half of the pair (`ZabbixCredentialConflict`).
 - **Parameter names and aliases.** A generated parameter is named by the words of its wire field
   (`schema/words.json`); no other spelling is kept as an alias, because an alias is permanent API once released. An alias stays only where it binds what a name cannot:
-  `-Id` on a hand-written command's `-InputObject` (the generated `Set-` and `Remove-` take a real `-Id`); a piped object's own id property on a reference filter or an owner (`-HostId` on
-  `Get-ZbxItem -Host`, `-TemplateId` on a `New-` that creates on a host or template), which is how
-  `Get-ZbxHost | Get-ZbxItem` binds by property name; the spelling of a name that would hide a `PSCmdlet` member
+  `-Id` on a hand-written command's own object parameter where it has no `-Id` of its own (`Show-ZbxPage -InputObject`;
+  a command that acts on the objects it is given takes a real `-Id`); a piped object's own id property on a reference
+  filter, an owner or a reference to one object (`-HostId` on `Get-ZbxItem -Host`, `-TemplateId` on a `New-` that creates
+  on a host or template, `-ProxyId` on `-Proxy`), which is how `Get-ZbxHost | Get-ZbxItem` binds by property name; the spelling of a name that would hide a `PSCmdlet` member
   (`-Host` for `-HostName`, `-HostReference`; the property's name is `cmdlets.objects.<object>.unhide` in
   `schema/overlay.json`, else the name followed by `Value`); the one name host-like objects share for a field (`-Name`,
   `-DisplayName`, for the objects `cmdlets.objects.<object>.names` lists); and PowerShell's own path and computer aliases (`-PSPath`, `-LP`, `-ComputerName`).

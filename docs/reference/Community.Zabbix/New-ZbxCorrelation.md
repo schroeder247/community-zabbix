@@ -7,13 +7,21 @@ Creates an event correlation.
 
 ## SYNTAX
 
+### Fields (Default)
+
 ```
-New-ZbxCorrelation [[-Name] <string>] [-Description <string>] [-Status <ZabbixCorrelationStatus>] [-Filter <ZabbixCorrelationFilterRequest>] [-Operation <ZabbixCorrelationOperationRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxCorrelation [-Name] <string> [-Description <string>] [-Status <ZabbixCorrelationStatus>] -Filter <ZabbixCorrelationFilterRequest> -Operation <ZabbixCorrelationOperationRequest[]> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### AdditionalProperty
+
+```
+New-ZbxCorrelation [[-Name] <string>] [-Description <string>] [-Status <ZabbixCorrelationStatus>] [-Filter <ZabbixCorrelationFilterRequest>] [-Operation <ZabbixCorrelationOperationRequest[]>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-An event correlation closes problems when a new event matches them by tag, tag value or host group, so a recovery reported elsewhere ends them. The New-ZbxCorrelation cmdlet sends correlation.create with one request field per parameter, then reads the new event correlation back with correlation.get and writes it. The server requires -Name, -Filter and -Operation; -AdditionalProperty sets any other field by its API name and wins over a parameter. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
+An event correlation closes problems when a new event matches them by tag, tag value or host group, so a recovery reported elsewhere ends them. The New-ZbxCorrelation cmdlet sends correlation.create with one request field per parameter, then reads the new event correlation back with correlation.get and writes it. -Name, -Filter and -Operation are required, as the server requires them, unless -AdditionalProperty, which sets any other field by its API name and wins over a parameter, carries them. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -34,9 +42,9 @@ Name of the event correlation; it must be unique. Required.
 | | |
 | --- | --- |
 | Type | `string` |
-| Parameter sets | (All) |
+| Parameter sets | Fields, AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True, False |
 | Position | 0 |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
@@ -79,9 +87,9 @@ Conditions that decide which events the correlation applies to, with their evalu
 | | |
 | --- | --- |
 | Type | `ZabbixCorrelationFilterRequest` |
-| Parameter sets | (All) |
+| Parameter sets | Fields, AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True, False |
 | Position | Named |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
@@ -94,9 +102,9 @@ Operations performed when the conditions match, closing old events, the new even
 | | |
 | --- | --- |
 | Type | `ZabbixCorrelationOperationRequest[]` |
-| Parameter sets | (All) |
+| Parameter sets | Fields, AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True, False |
 | Position | Named |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
@@ -104,14 +112,14 @@ Operations performed when the conditions match, closing old events, the new even
 
 ### -AdditionalProperty
 
-Extra fields merged onto the request last, winning over every parameter: keys are the API's field names (or the request's property names, case-insensitively); a nested value may be a hashtable or an array.
+Extra fields merged onto the request last, winning over every parameter: keys are the API's field names (or the request's property names, case-insensitively); a nested value may be a hashtable or an array. Given, the fields the server requires are optional parameters, as it may carry them.
 
 | | |
 | --- | --- |
 | Type | `Hashtable` |
-| Parameter sets | (All) |
+| Parameter sets | AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True |
 | Position | Named |
 | Default value | None |
 | Pipeline input | False |

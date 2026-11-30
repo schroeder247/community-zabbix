@@ -37,6 +37,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
     private readonly Dictionary<(string Object, string Wire), string> _requiredWhen = api.Services.SelectMany(s => s.RequiredWhen.Select(c => (s.Object, c.Wire, c.Text))).ToDictionary(c => (c.Object, c.Wire), c => "required when " + c.Text);
     private readonly Dictionary<string, CmdletObject> _cmdletObjects = api.CmdletShape.Objects.ToDictionary(o => o.Object, StringComparer.Ordinal);
     private readonly Dictionary<string, BuilderDescription> _builders = api.CmdletShape.Builders.ToDictionary(b => b.Concept, StringComparer.Ordinal);
+    private readonly HashSet<string> _globalNames = new(api.CmdletShape.GlobalNames, StringComparer.Ordinal);
     private Dictionary<string, HashSet<string>>? _requestOwners;
 
     // An id field's object: the one its owner's requests name it by (a template's groupid is a template group's), else the
@@ -625,26 +626,28 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         if (request is null) { _problems.Add(new(ZabbixDiagnostics.NotGenerated, "create is a method of " + service.Object + " but no *CreateRequest is described", service.Object, null)); return; }
         string entityType = "global::Community.Zabbix." + Prefixed(entity.Read.Name);
         string requestType = "global::Community.Zabbix." + Prefixed(request.Name);
-        List<(FieldDescription Field, ParamInfo Info)> parameters = Superseding([.. request.Fields.Select(f => (f, Param(f, request.Name))).Where(p => p.Item2 is not null).Select(p => (p.f, p.Item2!))]);
+        List<(FieldDescription Field, ParamInfo Info)> parameters = Superseding([.. request.Fields.Select(f => (f, Param(f, request.Name, service.Object))).Where(p => p.Item2 is not null).Select(p => (p.f, p.Item2!))]);
         HashSet<string> siblingNames = [.. parameters.Select(p => p.Field.Name)];
         FieldDescription? shorthandField = CmdletsOf(service.Object)?.InterfaceShorthand is { } shorthand ? parameters.Select(p => p.Field).FirstOrDefault(f => f.Wire == shorthand) : null;
         List<(FieldDescription Field, ParamInfo Info)> escapableRequired = [.. parameters.Where(p => IsEscapableRequired(service.Object, p.Field))];
 
         EmitNewHelp(code, service, entity, parameters, siblingNames);
-        code.Append("[global::System.Management.Automation.Cmdlet(global::System.Management.Automation.VerbsCommon.New, \"Zbx").Append(entity.Noun).Append("\", SupportsShouldProcess = true, ConfirmImpact = global::System.Management.Automation.ConfirmImpact.Medium)]\n");
+        code.Append("[global::System.Management.Automation.Cmdlet(global::System.Management.Automation.VerbsCommon.New, \"Zbx").Append(entity.Noun).Append("\", DefaultParameterSetName = ZabbixParameterSets.Fields, SupportsShouldProcess = true, ConfirmImpact = global::System.Management.Automation.ConfirmImpact.Medium)]\n");
         code.Append("[global::System.Management.Automation.OutputType(typeof(").Append(entityType).Append("))]\n");
         // Partial: a hand-written part may add to a generated New- (Commands/Generated/NewTokenCommand.Generate.cs).
         code.Append("public sealed partial class New").Append(entity.Noun).Append("Command : ZabbixNewCmdlet<").Append(entityType).Append(">\n{\n");
         Dictionary<FieldDescription, int> positions = CreatePositions(entity, parameters);
         foreach ((FieldDescription field, ParamInfo info) in parameters)
             EmitParameter(code, service.Object, field, info, siblingNames, create: true, position: positions.TryGetValue(field, out int at) ? at : null);
-        EmitPropertiesParameter(code);
+        EmitCredentialParameters(code, service.Object, parameters);
+        EmitPropertiesParameter(code, create: true);
         if (shorthandField is not null) EmitHostInterfaceShorthandParameters(code);
-        bool hasReference = parameters.Any(p => p.Info.Reference is not null);
+        bool hasReference = parameters.Any(p => p.Info.Reference is not null || p.Info.Scalar is not null);
         if (hasReference)
         {
             code.Append("    /// <inheritdoc/>\n    protected override async global::System.Threading.Tasks.Task<global::System.Collections.Generic.IReadOnlyList<ulong>> CreateAsync(global::System.Threading.CancellationToken cancellationToken)\n    {\n");
             EmitRequiredFieldValidation(code, "        ", service.Object, requestType, escapableRequired);
+            EmitCredentialCheck(code, "        ", service.Object, parameters);
             code.Append("        var request = new ").Append(requestType).Append("\n        {\n");
             foreach ((FieldDescription field, ParamInfo info) in parameters) Obsolete(code, field).Append("            ").Append(field.Name).Append(" = ").Append(AssignWithShorthand(service.Object, field, info, shorthandField)).Append(",\n").Append(Restored(field));
             code.Append("        };\n");
@@ -654,6 +657,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         {
             code.Append("    /// <inheritdoc/>\n    protected override async global::System.Threading.Tasks.Task<global::System.Collections.Generic.IReadOnlyList<ulong>> CreateAsync(global::System.Threading.CancellationToken cancellationToken)\n    {\n");
             EmitRequiredFieldValidation(code, "        ", service.Object, requestType, escapableRequired);
+            EmitCredentialCheck(code, "        ", service.Object, parameters);
             code.Append("        return [await ZabbixClient.").Append(service.Property).Append(".CreateAsync(global::Community.Zabbix.PowerShell.ZabbixPropertyOverrides.Apply(new ").Append(requestType).Append("\n        {\n");
             foreach ((FieldDescription field, ParamInfo info) in parameters) Obsolete(code, field).Append("            ").Append(field.Name).Append(" = ").Append(AssignWithShorthand(service.Object, field, info, shorthandField)).Append(",\n").Append(Restored(field));
             code.Append("        }, AdditionalProperty), cancellationToken).ConfigureAwait(false)];\n    }\n");
@@ -705,9 +709,78 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
     private string AssignWithShorthand(string? serviceObject, FieldDescription field, ParamInfo info, FieldDescription? shorthandField)
     {
         string cmdletProperty = CmdletPropertyName(serviceObject, field);
+        // A reference to one object: resolved in the create's own operation, all or nothing (ResolveFieldAsync); unbound, a
+        // required one is the placeholder -AdditionalProperty overwrites (EmitRequiredFieldValidation has checked it is there).
+        if (info.Scalar is not null)
+            return cmdletProperty + " is null ? " + (IsEscapableRequired(serviceObject!, field) ? "0UL" : "(ulong?)null") + " : " + ScalarResolution(info, cmdletProperty);
         return field == shorthandField
             ? "MergeInterfaces(" + Assign(serviceObject, field, info, cmdletProperty) + ")"
-            : Assign(serviceObject, field, info, cmdletProperty);
+            : CredentialAware(serviceObject, field, Assign(serviceObject, field, info, cmdletProperty));
+    }
+
+    // The one id a scalar reference parameter names, resolved as a request field's references are: all of it, or the request
+    // is not sent (ResolveFieldAsync names the parameter).
+    private static string ScalarResolution(ParamInfo info, string property)
+        => "(await ResolveFieldAsync<global::Community.Zabbix." + Prefixed(info.Scalar!.Read.Name) + ">([" + property + "], nameof(" + property
+            + "), cancellationToken).ConfigureAwait(false))[0]";
+
+    // The object's credential pairs whose two fields the request has, each as (credential parameter, user parameter,
+    // password parameter); a pair that names a field the request lacks is reported once, where its parameter would be
+    // declared.
+    private List<(CredentialPair Pair, string User, string Password)> Credentials(string? serviceObject, List<(FieldDescription Field, ParamInfo Info)> parameters, bool update, bool report = false)
+    {
+        var found = new List<(CredentialPair, string, string)>();
+        foreach (CredentialPair pair in CmdletsOf(serviceObject)?.Credentials ?? [])
+        {
+            FieldDescription? user = parameters.Select(p => p.Field).FirstOrDefault(f => f.Wire == pair.User);
+            FieldDescription? password = parameters.Select(p => p.Field).FirstOrDefault(f => f.Wire == pair.Password);
+            if (user is null || password is null)
+            {
+                if (report) _problems.Add(new(ZabbixDiagnostics.Malformed, "the credential " + pair.Parameter + " names " + pair.User + " and " + pair.Password + ", which are not both fields of the request", serviceObject!, pair.User));
+                continue;
+            }
+            found.Add((pair, CmdletPropertyName(serviceObject, user, update), CmdletPropertyName(serviceObject, password, update)));
+        }
+        return found;
+    }
+
+    // Learn, "Advisory Development Guidelines", AD03: a user name and a password are a Credential parameter, PSCredential with
+    // [Credential] (which prompts for what is missing and takes Get-Credential's object). Beside the pair, which stays for
+    // a change of one of the two (a password alone) and for a user name with no password (key-based SSH); never bound from
+    // a piped object, as no secret is.
+    private void EmitCredentialParameters(StringBuilder code, string serviceObject, List<(FieldDescription Field, ParamInfo Info)> parameters, bool update = false)
+    {
+        foreach ((CredentialPair pair, string user, string password) in Credentials(serviceObject, parameters, update, report: true))
+        {
+            code.Append("    /// <summary>The user name and the password as one credential (<c>Get-Credential</c>), for -").Append(user).Append(" and -").Append(password)
+                .Append(" together: it is given instead of them, never with either.</summary>\n");
+            code.Append("    [global::System.Management.Automation.Parameter]\n");
+            code.Append("    [global::System.Management.Automation.Credential]\n");
+            code.Append("    public global::System.Management.Automation.PSCredential? ").Append(pair.Parameter).Append(" { get; set; }\n\n");
+        }
+    }
+
+    // A credential given with either half of its pair says two things: one ZabbixParameterException, before the request is built.
+    private void EmitCredentialCheck(StringBuilder code, string indent, string serviceObject, List<(FieldDescription Field, ParamInfo Info)> parameters, bool update = false)
+    {
+        foreach ((CredentialPair pair, string user, string password) in Credentials(serviceObject, parameters, update))
+        {
+            code.Append(indent).Append("if (").Append(pair.Parameter).Append(" is not null && (").Append(user).Append(" is not null || ").Append(password).Append(" is not null))\n");
+            code.Append(indent).Append("    throw new global::Community.Zabbix.PowerShell.ZabbixParameterException(\"ZabbixCredentialConflict\", nameof(").Append(pair.Parameter).Append("), ")
+                .Append(Lit("-" + pair.Parameter + " gives the user name and the password: leave out -" + user + " and -" + password + ".")).Append(");\n");
+        }
+    }
+
+    // A credential pair's field from its credential when one is given: the user name, or the password in plain text at the
+    // point of use, as a SecureString parameter is decoded.
+    private string CredentialAware(string? serviceObject, FieldDescription field, string assigned)
+    {
+        foreach (CredentialPair pair in CmdletsOf(serviceObject)?.Credentials ?? [])
+        {
+            if (field.Wire == pair.User) return pair.Parameter + " is not null ? " + pair.Parameter + ".UserName : " + assigned;
+            if (field.Wire == pair.Password) return pair.Parameter + " is not null ? " + pair.Parameter + ".GetNetworkCredential().Password : " + assigned;
+        }
+        return assigned;
     }
 
     private static void EmitHostInterfaceShorthandParameters(StringBuilder code)
@@ -757,7 +830,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
 
         string entityType = "global::Community.Zabbix." + Prefixed(entity.Read.Name);
         string requestType = "global::Community.Zabbix." + Prefixed(request.Name);
-        List<(FieldDescription Field, ParamInfo Info)> parameters = Superseding([.. request.Fields.Where(f => f != ownId).Select(f => (f, Param(f, request.Name))).Where(p => p.Item2 is not null).Select(p => (p.f, p.Item2!))]);
+        List<(FieldDescription Field, ParamInfo Info)> parameters = Superseding([.. request.Fields.Where(f => f != ownId).Select(f => (f, Param(f, request.Name, service.Object))).Where(p => p.Item2 is not null).Select(p => (p.f, p.Item2!))]);
         HashSet<string> siblingNames = [.. parameters.Select(p => p.Field.Name), ownId.Name];
         List<(FieldDescription Field, ParamInfo Info)> escapableRequired = [.. parameters.Where(p => IsEscapableRequired(service.Object, p.Field))];
 
@@ -769,32 +842,45 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         // The object's own name field is -NewName, named only (a second positional argument that renames is what Set-
         // took before; Rename-Item's -NewName is PowerShell's word for it): -Name selects, as on Get-.
         foreach ((FieldDescription field, ParamInfo info) in parameters) EmitParameter(code, service.Object, field, info, siblingNames, update: true);
+        EmitCredentialParameters(code, service.Object, parameters, update: true);
         EmitPropertiesParameter(code);
-        List<(FieldDescription Field, ParamInfo Info)> references = [.. parameters.Where(p => p.Info.Reference is not null)];
+        List<(FieldDescription Field, ParamInfo Info)> references = [.. parameters.Where(p => p.Info.Reference is not null || p.Info.Scalar is not null)];
         if (references.Count > 0)
         {
             foreach ((FieldDescription field, ParamInfo info) in references)
-                code.Append("    private global::Community.Zabbix.").Append(Prefixed(info.Reference!.RecordType)).Append("[]? _resolved").Append(field.Name).Append(";\n");
+            {
+                code.Append(info.Reference is { } list
+                    ? "    private global::Community.Zabbix." + Prefixed(list.RecordType) + "[]? _resolved"
+                    : "    private ulong? _resolved").Append(field.Name).Append(";\n");
+            }
             code.Append('\n');
+            // Resolved per run of records, each field set again: a record that names none sends none, never the run before's.
             code.Append("    /// <inheritdoc/>\n    protected override async global::System.Threading.Tasks.Task PrepareRequestAsync(global::System.Threading.CancellationToken cancellationToken)\n    {\n");
             foreach ((FieldDescription field, ParamInfo info) in references)
             {
-                ReferenceListInfo r = info.Reference!;
-                string referenceEntityType = "global::Community.Zabbix." + Prefixed(r.EntityReadType);
-                string referenceRecordType = "global::Community.Zabbix." + Prefixed(r.RecordType);
                 string property = CmdletPropertyName(service.Object, field, update: true);
-                code.Append("        if (").Append(property).Append(" is not null) _resolved").Append(field.Name)
-                    .Append(" = [.. global::System.Linq.Enumerable.Select(await ResolveFieldAsync<").Append(referenceEntityType).Append(">(").Append(property)
-                    .Append(", nameof(").Append(property).Append("), cancellationToken).ConfigureAwait(false), id => new ").Append(referenceRecordType).Append(" { ").Append(r.RecordIdMember).Append(" = id })];\n");
+                if (info.Reference is { } r)
+                {
+                    string referenceEntityType = "global::Community.Zabbix." + Prefixed(r.EntityReadType);
+                    string referenceRecordType = "global::Community.Zabbix." + Prefixed(r.RecordType);
+                    code.Append("        _resolved").Append(field.Name).Append(" = ").Append(property).Append(" is null ? null")
+                        .Append(" : [.. global::System.Linq.Enumerable.Select(await ResolveFieldAsync<").Append(referenceEntityType).Append(">(").Append(property)
+                        .Append(", nameof(").Append(property).Append("), cancellationToken).ConfigureAwait(false), id => new ").Append(referenceRecordType).Append(" { ").Append(r.RecordIdMember).Append(" = id })];\n");
+                }
+                else
+                {
+                    code.Append("        _resolved").Append(field.Name).Append(" = ").Append(property).Append(" is null ? null : ").Append(ScalarResolution(info, property)).Append(";\n");
+                }
             }
             code.Append("    }\n\n");
         }
         code.Append("    /// <inheritdoc/>\n    protected override ").Append(requestType).Append(" BuildRequest(ulong id)\n    {\n");
         EmitRequiredFieldValidation(code, "        ", service.Object, requestType, escapableRequired, update: true);
+        EmitCredentialCheck(code, "        ", service.Object, parameters, update: true);
         code.Append("        return global::Community.Zabbix.PowerShell.ZabbixPropertyOverrides.Apply(new ").Append(requestType).Append("\n        {\n");
         code.Append("            ").Append(ownId.Name).Append(" = id,\n");
         foreach ((FieldDescription field, ParamInfo info) in parameters)
-            Obsolete(code, field).Append("            ").Append(field.Name).Append(" = ").Append(info.Reference is not null ? "_resolved" + field.Name : Assign(service.Object, field, info, CmdletPropertyName(service.Object, field, update: true))).Append(",\n").Append(Restored(field));
+            Obsolete(code, field).Append("            ").Append(field.Name).Append(" = ").Append(info.Reference is not null || info.Scalar is not null ? "_resolved" + field.Name : CredentialAware(service.Object, field, Assign(service.Object, field, info, CmdletPropertyName(service.Object, field, update: true)))).Append(",\n").Append(Restored(field));
         code.Append("        }, AdditionalProperty);\n    }\n\n");
         code.Append("    /// <inheritdoc/>\n    protected override global::System.Threading.Tasks.Task<global::System.Collections.Generic.IReadOnlyList<ulong>> UpdateAsync(ZabbixClient client, global::System.Collections.Generic.IReadOnlyList<").Append(requestType).Append("> requests, global::System.Threading.CancellationToken cancellationToken)\n");
         code.Append("        => client.").Append(service.Property).Append(".UpdateAsync(requests, cancellationToken);\n}\n\n");
@@ -858,6 +944,9 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
     private string CmdletPropertyName(string? serviceObject, FieldDescription field, bool update = false)
     {
         if (update && Renames(serviceObject, field)) return "NewName";
+        // An id field that takes its object as a reference is named for the object, its id's name kept as the alias the
+        // pipeline binds (-Proxy, alias ProxyId).
+        if (ScalarReference(serviceObject, field) is not null) return ReferenceName(field);
         CmdletObject? shape = CmdletsOf(serviceObject);
         string name = shape?.Names is { } names && field.Kind == "string"
             ? field.Wire == names.Technical ? "Name" : field.Wire == names.Display ? "DisplayName" : field.Name
@@ -865,6 +954,30 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         if (!HidesCmdletMember(name)) return name;
         // A reference list whose singular is a PSCmdlet member (hosts: -Host) is <Member>Reference, as the Get- filter is.
         return field.Kind.StartsWith("list:object:", StringComparison.Ordinal) && TryReferenceList(field.Kind.Substring(12), out _) ? name + "Reference" : UnhiddenName(shape, field, name);
+    }
+
+    // A New-'s or Set-'s id field whose object a name identifies on the whole server (cmdlets.globalNames: a proxy, a role, a
+    // user group) takes the object as a reference: an id, a name or the object, resolved before the call. An object whose
+    // names repeat across hosts (an item, a value map, an interface, a discovery rule) keeps its id, as a name would not say
+    // which; so does the owner a New- creates on (a host or a template, which one reference type cannot resolve) and a
+    // builder's id, which no server resolves. A field whose reference name another field of its request already has keeps
+    // its id too: a dashboard's owner (userid) beside the users it is shared with (users, -User).
+    private EntityInfo? ScalarReference(string? serviceObject, FieldDescription field)
+    {
+        if (serviceObject is null || field.Kind != "id") return null;
+        string? referred = _ownedIdObjects.TryGetValue((serviceObject, field.Wire), out string? owned) ? owned : _idObjects.GetValueOrDefault(field.Wire);
+        if (referred is null || !_globalNames.Contains(referred) || !_entityByObject.TryGetValue(referred, out EntityInfo? entity) || entity.NameField is null) return null;
+        string name = ReferenceName(field);
+        bool taken = _byObjectRole[(serviceObject, "request")].Any(request => request.Fields.Contains(field)
+            && request.Fields.Any(other => other != field && string.Equals(Singular(other), name, StringComparison.Ordinal)));
+        return taken ? null : entity;
+    }
+
+    // A reference to one object is named for the object: its id field's name without Id (ProxyId: -Proxy).
+    private static string ReferenceName(FieldDescription field)
+    {
+        string id = Singular(field);
+        return id.Length > 2 && id.EndsWith("Id", StringComparison.Ordinal) ? id[..^2] : id;
     }
 
     // Whether the field is the object's own name (the entity's name field, text): the field a Set- renames the object with.
@@ -918,13 +1031,13 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         string? condition = serviceObject is not null && _requiredWhen.TryGetValue((serviceObject, field.Wire), out string? c) ? c
             : builder?.OwnerSupplied.FirstOrDefault(note => note.Wire == field.Wire)?.Text;
         bool required = field.Required && condition is null;
-        // A generated New-/Set- (serviceObject not null) always carries -AdditionalProperty, the escape hatch that can supply
-        // ANY wire field, including a required one — so a required field's own named parameter is never the only way
-        // to supply it there, and Mandatory=true would wrongly forbid skipping the named parameter and using
-        // -AdditionalProperty instead (New-ZbxProxy -AdditionalProperty @{ operating_mode = ... } rather than -OperatingMode). EmitRequiredFieldValidation enforces "required" instead, once -AdditionalProperty is merged, with
-        // a clear error naming the field. A nested-record builder (serviceObject null: New-ZbxTag, ...) carries no
-        // -AdditionalProperty at all — its own required field's parameter is the ONLY way to supply it, so Mandatory stays.
+        // A nested-record builder (serviceObject null: New-ZbxTag, ...) carries no -AdditionalProperty, so its own required
+        // field's parameter is the only way to supply it: Mandatory. A generated New- takes a required field as Mandatory in
+        // its default set, Fields, and as optional in the AdditionalProperty set, where the hashtable may carry it
+        // (New-ZbxProxy -AdditionalProperty @{ operating_mode = ... }) and EmitRequiredFieldValidation checks it once the
+        // hashtable is merged, naming the field. A Set- requires nothing an update leaves out.
         bool mandatory = required && serviceObject is null;
+        bool mandatoryInFields = create && serviceObject is not null && IsEscapableRequired(serviceObject, field) && SwitchOf(serviceObject, field) is null;
         string summary = Doc(DocSentences.Field(field.Summary, field.Name, field.Wire), field.Wire);
         string cmdletProperty = CmdletPropertyName(serviceObject, field, update);
         bool renames = update && Renames(serviceObject, field);
@@ -933,6 +1046,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         code.Append(summary);
         if (condition is not null) code.Append(' ').Append(Doc(char.ToUpperInvariant(condition[0]) + condition[1..] + ".", condition));
         if (info.Reference is not null) code.Append(" Ids, names, or objects (e.g. from Get-Zbx").Append(info.Reference.EntityNoun).Append(").");
+        if (info.Scalar is not null) code.Append(" An id, a name, or the object (e.g. from Get-Zbx").Append(info.Scalar.Noun).Append(").");
         if (info.Json) code.Append(" Takes a hashtable, an ordered dictionary, a [pscustomobject] or an array of them, JSON text, or a JsonElement.");
         code.Append("</summary>\n");
         // Every generated ZabbixReference<T>[] parameter carries ValueFromPipelineByPropertyName = true, so a piped
@@ -945,10 +1059,18 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         // InterfaceIP, ... columns creates or changes one object per row; the base unbinds what a piped Zabbix record
         // bound that is not its own (ZabbixPipedRecord). A secret is never taken from a piped object: a SecureString
         // has no conversion from a column's text, and a column of plaintext secrets is what the type exists to prevent.
-        bool byPropertyName = info.Reference is not null || owner || (serviceObject is not null && !info.Secret);
-        code.Append("    [global::System.Management.Automation.Parameter(Mandatory = ").Append(mandatory ? "true" : "false")
-            .Append(position is int at ? ", Position = " + at.ToString(global::System.Globalization.CultureInfo.InvariantCulture) : string.Empty)
-            .Append(byPropertyName ? ", ValueFromPipelineByPropertyName = true" : string.Empty).Append(")]\n");
+        bool byPropertyName = info.Reference is not null || info.Scalar is not null || owner || (serviceObject is not null && !info.Secret);
+        string positioned = position is int at ? ", Position = " + at.ToString(global::System.Globalization.CultureInfo.InvariantCulture) : string.Empty;
+        string piped = byPropertyName ? ", ValueFromPipelineByPropertyName = true" : string.Empty;
+        if (mandatoryInFields)
+        {
+            code.Append("    [global::System.Management.Automation.Parameter(Mandatory = true").Append(positioned).Append(piped).Append(", ParameterSetName = ZabbixParameterSets.Fields)]\n");
+            code.Append("    [global::System.Management.Automation.Parameter(Mandatory = false").Append(positioned).Append(piped).Append(", ParameterSetName = ZabbixParameterSets.AdditionalProperty)]\n");
+        }
+        else
+        {
+            code.Append("    [global::System.Management.Automation.Parameter(Mandatory = ").Append(mandatory ? "true" : "false").Append(positioned).Append(piped).Append(")]\n");
+        }
         // Every alias of the parameter, in one [Alias] (PowerShell takes one per parameter). An alias is kept only where it
         // binds something a parameter name cannot: a piped template's TemplateId to the hostid a New- creates on, the
         // spelling of a name that would hide a PSCmdlet member (-Host), and the one name host-like objects share for the
@@ -960,14 +1082,16 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         // -NewName takes no alias: on a Set-, -Host would read as the host to change.
         NameFields? names = info.Reference is null && !renames ? CmdletsOf(serviceObject)?.Names : null;
         if (names is not null && field.Wire == names.Technical && field.Kind == "string") aliases.Add("Host");
+        // A reference to one object keeps its id's name, the property a piped record carries it by (-Proxy, ProxyId).
+        if (info.Scalar is not null) aliases.Add(Singular(field));
         if (!renames && cmdletProperty != field.Name && HidesCmdletMember(field.Name)) aliases.Insert(0, field.Name);
         if (!renames && cmdletProperty != Singular(field) && HidesCmdletMember(Singular(field))) aliases.Insert(0, Singular(field));
         aliases.RemoveAll(alias => string.Equals(alias, cmdletProperty, StringComparison.OrdinalIgnoreCase));
         if (aliases.Count > 0)
             code.Append("    [global::System.Management.Automation.Alias(").Append(string.Join(", ", aliases.Distinct(StringComparer.OrdinalIgnoreCase).Select(Lit))).Append(")]\n");
-        if (info.Reference is not null)
+        if (info.Reference is not null || info.Scalar is not null)
         {
-            string entityType = "global::Community.Zabbix." + Prefixed(info.Reference.EntityReadType);
+            string entityType = "global::Community.Zabbix." + Prefixed(info.Reference?.EntityReadType ?? info.Scalar!.Read.Name);
             code.Append("    [ZabbixReference<").Append(entityType).Append(">]\n");
             code.Append("    [ZabbixCompleter<").Append(entityType).Append(">]\n");
         }
@@ -1015,11 +1139,13 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
     /// request's <c>AdditionalFields</c> bag (every sendable record has one, <see cref="ZabbixApiEmitter"/>) and is sent
     /// as a wire field the model does not expose.
     /// </summary>
-    private static void EmitPropertiesParameter(StringBuilder code)
+    private static void EmitPropertiesParameter(StringBuilder code, bool create = false)
     {
         code.Append("    /// <summary>Extra fields merged onto the request last, winning over every parameter: keys are the API's field\n");
-        code.Append("    /// names (or the request's property names, case-insensitively); a nested value may be a hashtable or an array.</summary>\n");
-        code.Append("    [global::System.Management.Automation.Parameter]\n");
+        code.Append("    /// names (or the request's property names, case-insensitively); a nested value may be a hashtable or an array.");
+        // On a New- it is its own parameter set, in which the required fields are optional (EmitParameter).
+        code.Append(create ? " Given, the fields the server requires are optional parameters, as it may carry them.</summary>\n" : "</summary>\n");
+        code.Append(create ? "    [global::System.Management.Automation.Parameter(Mandatory = true, ParameterSetName = ZabbixParameterSets.AdditionalProperty)]\n" : "    [global::System.Management.Automation.Parameter]\n");
         // settable, as the hand-written cmdlets' -AdditionalProperty: PowerShell's binder assigns a parameter through its setter
         code.Append("    public global::System.Collections.Hashtable? AdditionalProperty { get; set; }\n\n");
     }
@@ -1040,7 +1166,8 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
     // Parse and Text: a field of one of Zabbix's grammars (an interval, a length, a port, the allowed hosts, an item key),
     // which the parameter takes as the text Zabbix spells it in: Parse reads it into the record's type, and Text is the SDK
     // type ZabbixTextAttribute<T> and ValidateZabbixTextAttribute<T> convert and check it with at binding.
-    private sealed record ParamInfo(string Type, bool Secret, bool IsId, bool IsStruct, ReferenceListInfo? Reference = null, bool Flags = false, string? PairName = null, bool Json = false, bool Clock = false, bool TimeOfDay = false, string? Parse = null, string? Text = null);
+    // Scalar: the object an id field takes as a reference (ScalarReference), the parameter ZabbixReference<TEntity>.
+    private sealed record ParamInfo(string Type, bool Secret, bool IsId, bool IsStruct, ReferenceListInfo? Reference = null, bool Flags = false, string? PairName = null, bool Json = false, bool Clock = false, bool TimeOfDay = false, string? Parse = null, string? Text = null, EntityInfo? Scalar = null);
 
     /// <summary>A nested single-id request record recognized as a reference to an entity the generated entity table already knows.</summary>
     /// <param name="EntityObject">The entity's API object name (<c>hostgroup</c>).</param>
@@ -1072,7 +1199,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
                 ? name.Wire
                 : null;
 
-    private ParamInfo? Param(FieldDescription field, string record)
+    private ParamInfo? Param(FieldDescription field, string record, string? serviceObject = null)
     {
         bool secret = s_secretName.IsMatch(field.Wire) || s_secretName.IsMatch(field.Name);
         // ModuleShapeTests.A_secret_is_never_a_positional_string flags any property whose name matches the secret
@@ -1087,7 +1214,10 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         }
         switch (field.Kind)
         {
-            case "id": return new("ulong?", false, true, true);
+            case "id":
+                return ScalarReference(serviceObject, field) is { } referred
+                    ? new("global::Community.Zabbix.PowerShell.ZabbixReference<global::Community.Zabbix." + Prefixed(referred.Read.Name) + ">?", false, false, false, Scalar: referred)
+                    : new("ulong?", false, true, true);
             case "clock": return new("global::System.DateTimeOffset?", false, false, true, Clock: true);
             case "date": return new("global::System.DateOnly?", false, false, true);
             case "timeofday": return new("global::System.TimeOnly?", false, false, true, TimeOfDay: true);

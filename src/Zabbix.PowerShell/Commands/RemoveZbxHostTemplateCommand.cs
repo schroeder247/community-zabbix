@@ -11,12 +11,12 @@ namespace Community.Zabbix.PowerShell.Commands;
 [OutputType(typeof(ZabbixHost))]
 public sealed class RemoveZbxHostTemplateCommand : ZabbixServerCmdlet
 {
-    /// <summary>The hosts: ids, names or objects.</summary>
+    /// <summary>The hosts to unlink the template from: ids, technical names, or objects (e.g. from <c>Get-ZbxHost</c>), given here or piped.</summary>
     [Parameter(Mandatory = true, Position = 0, ValueFromPipeline = true)]
-    [Alias("Id", "HostId")]
+    [Alias("Host")]
     [ZabbixReference<ZabbixHost>]
     [ZabbixCompleter<ZabbixHost>]
-    public ZabbixReference<ZabbixHost>[]? InputObject { get; set; }
+    public ZabbixReference<ZabbixHost>[]? HostReference { get; set; }
 
     /// <summary>The template.</summary>
     [Parameter(Mandatory = true, Position = 1)]
@@ -36,7 +36,7 @@ public sealed class RemoveZbxHostTemplateCommand : ZabbixServerCmdlet
     private readonly List<ZabbixReference<ZabbixHost>> _hosts = [];
 
     /// <inheritdoc/>
-    protected override void ProcessRecord() => _hosts.AddRange(InputObject!);
+    protected override void ProcessRecord() => _hosts.AddRange(HostReference!);
 
     /// <inheritdoc/>
     protected override void EndProcessing()

@@ -39,6 +39,8 @@ public sealed class TargetSelectionTests
     [InlineData("'5' | Remove-ZbxHost -Id 7 -Force", "-Id and the pipeline both say which host to remove")]
     [InlineData("Remove-ZbxHost -Name web-01 -InputObject web-02 -Force", "-Name and -InputObject both say which host to remove")]
     [InlineData("'web-01' | Remove-ZbxHost -InputObject web-02 -Force", "-InputObject and the pipeline both say which host to remove")]
+    [InlineData("'jdoe' | Unblock-ZbxUser -Name jdoe", "-Name and the pipeline both say which user to unblock")]
+    [InlineData("'5' | Confirm-ZbxProblem -Id 7 -Message m", "-Id and the pipeline both say which problem to update")]
     public async Task Two_ways_of_saying_which_objects_are_one_terminating_error_and_nothing_is_sent(string script, string message)
     {
         await using FakeZabbix server = await FakeZabbix.StartAsync();
@@ -58,6 +60,10 @@ public sealed class TargetSelectionTests
     [InlineData("Remove-ZbxHost -Force", "Say which host to remove: give its name to -Name, its id to -Id, or pipe it in.")]
     [InlineData("Set-ZbxHostGroup -NewName 'SQL servers' -Force", "Say which host group to change: give its name to -Name, its id to -Id, or pipe it in.")]
     [InlineData("Set-ZbxHostInterface -Port '10051' -Force", "Say which host interface to change: give its id to -Id or pipe it in.")]
+    [InlineData("Disable-ZbxHost -Force", "Say which host to disable: give its name to -Name, its id to -Id, or pipe it in.")]
+    [InlineData("Clear-ZbxHistory -Force", "Say which item to clear the history of: give its name to -Name, its id to -Id, or pipe it in.")]
+    [InlineData("Confirm-ZbxProblem -Message m", "Say which problem to update: give its id to -Id or pipe it in.")]
+    [InlineData("Set-ZbxHttpTest -Retries 2 -Force", "Say which web scenario to change: give its name to -Name, its id to -Id, or pipe it in.")]
     public async Task A_command_given_no_objects_is_one_terminating_error_not_a_prompt_or_nothing(string script, string message)
     {
         await using FakeZabbix server = await FakeZabbix.StartAsync();
@@ -131,6 +137,7 @@ public sealed class TargetSelectionTests
     [InlineData("0 | Remove-ZbxHost -Force", "0 is Zabbix's id for no host")]
     [InlineData("[pscustomobject]@{ Colour = 'red' } | Remove-ZbxHost -Force", "it carries no hostid or Name")]
     [InlineData("Remove-ZbxHost -InputObject (Get-Date) -Force", "a DateTime is not a host, its id or its name")]
+    [InlineData("[Community.Zabbix.ZabbixItem]@{ ItemId = 5; HostId = 7 } | Disable-ZbxHost -Force", "a ZabbixItem is not a host")]
     public async Task An_object_that_names_no_host_is_the_binders_own_refusal_and_nothing_is_removed(string script, string why)
     {
         // An item carries its host's id, but a change never lands on an object the pipeline did not name.

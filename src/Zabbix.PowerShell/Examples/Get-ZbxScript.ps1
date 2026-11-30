@@ -1,6 +1,6 @@
 # This Source Code Form is subject to the terms of the Mozilla Public
 # License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
-$null = New-ZbxScript -Name 'Reboot host' -Scope ManualHost -Type Script -ExecuteOn Agent -Command 'sudo /sbin/shutdown -r +1' -Confirmation 'Reboot {HOST.NAME}?' -MenuPath 'Maintenance' -GroupId (Get-ZbxHostGroup -Name 'Linux servers').GroupId
+$null = New-ZbxScript -Name 'Reboot host' -Scope ManualHost -Type Script -ExecuteOn Agent -Command 'sudo /sbin/shutdown -r +1' -Confirmation 'Reboot {HOST.NAME}?' -MenuPath 'Maintenance' -Group 'Linux servers'
 
 #region Get a script by name
 # -Name matches exactly; a * turns it into a search. The built-in 'Traceroute' script is a good one to look at.

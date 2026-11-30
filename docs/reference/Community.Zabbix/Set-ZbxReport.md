@@ -10,19 +10,19 @@ Changes a scheduled report.
 ### Pipeline (Default)
 
 ```
-Set-ZbxReport [-UserId <ulong>] [-NewName <string>] [-Description <string>] [-Status <ZabbixReportStatus>] [-DashboardId <ulong>] [-Period <ZabbixReportPeriod>] [-Cycle <ZabbixReportCycle>] [-Weekdays <int>] [-StartTime <TimeOnly>] [-ActiveSince <DateOnly>] [-ActiveTill <DateOnly>] [-Subject <string>] [-Message <string>] [-User <ZabbixReportUserRequest[]>] [-UserGroup <ZabbixReportUserGroupRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxReport [-UserId <ulong>] [-NewName <string>] [-Description <string>] [-Status <ZabbixReportStatus>] [-Dashboard <ZabbixReference<ZabbixDashboard>>] [-Period <ZabbixReportPeriod>] [-Cycle <ZabbixReportCycle>] [-Weekdays <int>] [-StartTime <TimeOnly>] [-ActiveSince <DateOnly>] [-ActiveTill <DateOnly>] [-Subject <string>] [-Message <string>] [-User <ZabbixReportUserRequest[]>] [-UserGroup <ZabbixReportUserGroupRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### ByName
 
 ```
-Set-ZbxReport [-Name] <string[]> [-UserId <ulong>] [-NewName <string>] [-Description <string>] [-Status <ZabbixReportStatus>] [-DashboardId <ulong>] [-Period <ZabbixReportPeriod>] [-Cycle <ZabbixReportCycle>] [-Weekdays <int>] [-StartTime <TimeOnly>] [-ActiveSince <DateOnly>] [-ActiveTill <DateOnly>] [-Subject <string>] [-Message <string>] [-User <ZabbixReportUserRequest[]>] [-UserGroup <ZabbixReportUserGroupRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxReport [-Name] <string[]> [-UserId <ulong>] [-NewName <string>] [-Description <string>] [-Status <ZabbixReportStatus>] [-Dashboard <ZabbixReference<ZabbixDashboard>>] [-Period <ZabbixReportPeriod>] [-Cycle <ZabbixReportCycle>] [-Weekdays <int>] [-StartTime <TimeOnly>] [-ActiveSince <DateOnly>] [-ActiveTill <DateOnly>] [-Subject <string>] [-Message <string>] [-User <ZabbixReportUserRequest[]>] [-UserGroup <ZabbixReportUserGroupRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Set-ZbxReport -Id <ulong[]> [-UserId <ulong>] [-NewName <string>] [-Description <string>] [-Status <ZabbixReportStatus>] [-DashboardId <ulong>] [-Period <ZabbixReportPeriod>] [-Cycle <ZabbixReportCycle>] [-Weekdays <int>] [-StartTime <TimeOnly>] [-ActiveSince <DateOnly>] [-ActiveTill <DateOnly>] [-Subject <string>] [-Message <string>] [-User <ZabbixReportUserRequest[]>] [-UserGroup <ZabbixReportUserGroupRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxReport -Id <ulong[]> [-UserId <ulong>] [-NewName <string>] [-Description <string>] [-Status <ZabbixReportStatus>] [-Dashboard <ZabbixReference<ZabbixDashboard>>] [-Period <ZabbixReportPeriod>] [-Cycle <ZabbixReportCycle>] [-Weekdays <int>] [-StartTime <TimeOnly>] [-ActiveSince <DateOnly>] [-ActiveTill <DateOnly>] [-Subject <string>] [-Message <string>] [-User <ZabbixReportUserRequest[]>] [-UserGroup <ZabbixReportUserGroupRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -139,15 +139,15 @@ Whether the report is enabled; a disabled report is not sent. Defaults to enable
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -DashboardId
+### -Dashboard
 
-ID of the dashboard the report is generated from.
+ID of the dashboard the report is generated from. An id, a name, or the object (e.g. from Get-ZbxDashboard).
 
 | | |
 | --- | --- |
-| Type | `ulong` |
+| Type | `ZabbixReference<ZabbixDashboard>` |
 | Parameter sets | (All) |
-| Aliases | none |
+| Aliases | DashboardId |
 | Required | False |
 | Position | Named |
 | Default value | None |
@@ -378,9 +378,10 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ulong`: Bound to -UserId (ByPropertyName), -DashboardId (ByPropertyName).
+- `ulong`: Bound to -UserId (ByPropertyName).
 - `string`: Bound to -NewName (ByPropertyName), -Description (ByPropertyName), -Subject (ByPropertyName), -Message (ByPropertyName). Text.
 - `ZabbixReportStatus`: Bound to -Status (ByPropertyName). The report status values: ZBX_REPORT_STATUS_* in defines.inc.php.
+- `ZabbixReference<ZabbixDashboard>`: Bound to -Dashboard (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixReportPeriod`: Bound to -Period (ByPropertyName). The report period values: ZBX_REPORT_PERIOD_* in defines.inc.php.
 - `ZabbixReportCycle`: Bound to -Cycle (ByPropertyName). The report cycle values: ZBX_REPORT_CYCLE_* in defines.inc.php.
 - `int`: Bound to -Weekdays (ByPropertyName). A number.

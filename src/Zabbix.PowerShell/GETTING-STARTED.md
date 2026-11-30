@@ -130,7 +130,7 @@ A `New-` command creates the object and writes it back as the server stored it.
 ```powershell
 Get-ZbxHost -Name 'web-*' | Set-ZbxHost -Description 'Front-end web server' -WhatIf
 Get-ZbxHost -Name 'web-*' | Set-ZbxHost -Description 'Front-end web server' -PassThru | Select-Object HostName, Description
-Add-ZbxTag -InputObject 'web-01' -Name 'team' -Value 'platform'
+Add-ZbxTag -Host 'web-01' -Name 'team' -Value 'platform'
 (Get-ZbxHost -Name 'web-01' -SelectTags).Tags | Select-Object Tag, Value
 ```
 

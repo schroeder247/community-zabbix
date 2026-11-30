@@ -7,23 +7,37 @@ Starts monitoring hosts.
 
 ## SYNTAX
 
+### Pipeline (Default)
+
 ```
-Enable-ZbxHost [-InputObject] <ZabbixReference<ZabbixHost>[]> [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Enable-ZbxHost [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ByName
+
+```
+Enable-ZbxHost [-Name] <string[]> [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ById
+
+```
+Enable-ZbxHost -Id <ulong[]> [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-The Enable-ZbxHost cmdlet sets the hosts given to -InputObject (names, ids or piped hosts) to monitored with host.update, so the server collects their items and evaluates their triggers again. Every host the pipeline brings is changed in one call when the pipeline ends. The command writes nothing unless -PassThru is given, which reads the hosts back and writes them; -WhatIf shows what would change.
+The Enable-ZbxHost cmdlet sets the hosts given to -Name, -Id or the pipeline to monitored with host.update, so the server collects their items and evaluates their triggers again. Every host the pipeline brings is changed in one call when the pipeline ends. The command writes nothing unless -PassThru is given, which reads the hosts back and writes them; -WhatIf shows what would change.
 
 ## EXAMPLES
 
 ### Example 1: Monitor a host again
 
 ```powershell
-Enable-ZbxHost -InputObject 'web-01'
+Enable-ZbxHost -Name 'web-01'
 ```
 
--InputObject (position 0) takes a host name, id or object.
+-Name (position 0) takes the host's technical name; -Id takes its id.
 
 ### Example 2: Monitor every host of a group and show the result
 
@@ -35,19 +49,34 @@ The piped hosts are enabled in one host.update; -PassThru writes them back with 
 
 ## PARAMETERS
 
-### -InputObject
+### -Name
 
-The hosts: ids, names or objects.
+The hosts, by technical name: case-insensitive and exact, with no wildcards; a name two hosts share is an error, and neither is changed. A piped name selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ZabbixReference<ZabbixHost>[]` |
-| Parameter sets | (All) |
-| Aliases | Id, HostId |
+| Type | `string[]` |
+| Parameter sets | ByName |
+| Aliases | none |
 | Required | True |
 | Position | 0 |
 | Default value | None |
-| Pipeline input | True (ByValue) |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -Id
+
+The hosts, by id. A piped id selects the same way.
+
+| | |
+| --- | --- |
+| Type | `ulong[]` |
+| Parameter sets | ById |
+| Aliases | none |
+| Required | True |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
 | Wildcards | False |
 
 ### -Force
@@ -109,7 +138,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ZabbixReference<ZabbixHost>[]`: Bound to -InputObject (ByValue). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
+- `PSObject[]`: The objects to act on, from the pipeline: an object a Get- command wrote, an id (a decimal text or an integer), or, where a name identifies the object, any other text as its name; a record without the object's id names it by its Name, so an Import-Csv row with an id or a Name column works.
 
 ## OUTPUTS
 

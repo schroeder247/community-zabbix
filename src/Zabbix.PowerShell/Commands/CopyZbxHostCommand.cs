@@ -16,16 +16,22 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// <c>-WhatIf</c>/<c>-Confirm</c> (ConfirmImpact Medium), naming the resolved host.
 /// </para>
 /// </summary>
-[Cmdlet(VerbsCommon.Copy, "ZbxHost", SupportsShouldProcess = true, ConfirmImpact = ConfirmImpact.Medium)]
+[Cmdlet(VerbsCommon.Copy, "ZbxHost", DefaultParameterSetName = ZabbixParameterSets.Pipeline, SupportsShouldProcess = true, ConfirmImpact = ConfirmImpact.Medium)]
 [OutputType(typeof(ZabbixHost))]
-public sealed class CopyZbxHostCommand : ZabbixServerCmdlet
+public sealed class CopyZbxHostCommand : ZabbixTargetCmdlet<ZabbixHost>
 {
-    /// <summary>The host to copy: an id, a name, or an object from Get-ZbxHost.</summary>
-    [Parameter(Mandatory = true, Position = 0, ValueFromPipeline = true)]
-    [Alias("Id")]
-    [ZabbixReference<ZabbixHost>]
+    /// <summary>The host to copy, by technical name: case-insensitive and exact, with no wildcards; a name two hosts share is an error, and neither is copied. A piped name selects the same way.</summary>
+    [Parameter(Mandatory = true, Position = 0, ParameterSetName = ZabbixParameterSets.ByName)]
+    [ZabbixName]
+    [ValidateNotNullOrWhiteSpace]
     [ZabbixCompleter<ZabbixHost>]
-    public ZabbixReference<ZabbixHost>? InputObject { get; set; }
+    public override string[]? Name { get; set; }
+
+    /// <summary>The host to copy, by id. A piped id selects the same way.</summary>
+    [Parameter(Mandatory = true, ParameterSetName = ZabbixParameterSets.ById)]
+    [ZabbixId]
+    [ValidateRange(ValidateRangeKind.Positive)]
+    public override ulong[]? Id { get; set; }
 
     /// <summary>The technical name for the copy.</summary>
     [Parameter(Mandatory = true, Position = 1)]
@@ -44,17 +50,22 @@ public sealed class CopyZbxHostCommand : ZabbixServerCmdlet
     public SwitchParameter PassThru { get; set; }
 
     /// <inheritdoc/>
+    private protected override string Doing => "copy";
+
+    /// <inheritdoc/>
     protected override void ProcessRecord()
     {
         // Resolved before the prompt, so -WhatIf and -Confirm name the host ('host 'x' (id)'); a name that matches
         // nothing is its own ObjectNotFound record, written by the resolution, and nothing is copied.
-        if (!TryRun(cancellationToken => ResolveTargetsAsync([InputObject!], cancellationToken), out IReadOnlyList<(ulong Id, string Target)>? resolved, InputObject)) return;
-        if (resolved.Count == 0) return;
-        (ulong id, string target) = resolved[0];
-        if (!ShouldProcess($"{target} -> '{NewName}'", "Copy host")) return;
-        if (TryRun(cancellationToken => CopyAsync(id, cancellationToken), out IReadOnlyList<ZabbixHost>? copies, InputObject) && PassThru)
+        if (!TryTargets(out List<ZabbixReference<ZabbixHost>> references)) return;
+        if (!TryRun(cancellationToken => ResolveTargetsAsync(references, cancellationToken), out IReadOnlyList<(ulong Id, string Target)>? resolved, references.ToArray())) return;
+        foreach ((ulong id, string target) in resolved.DistinctBy(target => target.Id))
         {
-            foreach (ZabbixHost copy in copies) WriteObject(copy);
+            if (!ShouldProcess($"{target} -> '{NewName}'", "Copy host")) continue;
+            if (TryRun(cancellationToken => CopyAsync(id, cancellationToken), out IReadOnlyList<ZabbixHost>? copies, target) && PassThru)
+            {
+                foreach (ZabbixHost copy in copies) WriteObject(copy);
+            }
         }
     }
 

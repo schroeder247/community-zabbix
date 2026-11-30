@@ -7,13 +7,21 @@ Creates a network discovery rule.
 
 ## SYNTAX
 
+### Fields (Default)
+
 ```
-New-ZbxNetworkDiscoveryRule [[-Name] <string>] [[-IPRange] <string>] [-ProxyId <ulong>] [-Delay <string>] [-Status <ZabbixNetworkDiscoveryRuleStatus>] [-ConcurrencyMax <int>] [-Check <ZabbixNetworkDiscoveryCheckRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxNetworkDiscoveryRule [-Name] <string> [-IPRange] <string> [-Proxy <ZabbixReference<ZabbixProxy>>] [-Delay <string>] [-Status <ZabbixNetworkDiscoveryRuleStatus>] [-ConcurrencyMax <int>] [-Check <ZabbixNetworkDiscoveryCheckRequest[]>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### AdditionalProperty
+
+```
+New-ZbxNetworkDiscoveryRule [[-Name] <string>] [[-IPRange] <string>] [-Proxy <ZabbixReference<ZabbixProxy>>] [-Delay <string>] [-Status <ZabbixNetworkDiscoveryRuleStatus>] [-ConcurrencyMax <int>] [-Check <ZabbixNetworkDiscoveryCheckRequest[]>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-A network discovery rule scans IP ranges on a schedule with its checks and reports the hosts and services it finds, for discovery actions to act on. The New-ZbxNetworkDiscoveryRule cmdlet sends drule.create with one request field per parameter, then reads the new network discovery rule back with drule.get and writes it. The server requires -Name and -IPRange; -AdditionalProperty sets any other field by its API name and wins over a parameter. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
+A network discovery rule scans IP ranges on a schedule with its checks and reports the hosts and services it finds, for discovery actions to act on. The New-ZbxNetworkDiscoveryRule cmdlet sends drule.create with one request field per parameter, then reads the new network discovery rule back with drule.get and writes it. -Name and -IPRange are required, as the server requires them, unless -AdditionalProperty, which sets any other field by its API name and wins over a parameter, carries them. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -46,25 +54,25 @@ Each check is one kind of probe; -Unique on one of them decides when two devices
 ### Example 3: Let a proxy run the discovery
 
 ```powershell
-$proxy = New-ZbxProxy -Name 'proxy-01' -OperatingMode Active
-New-ZbxNetworkDiscoveryRule -Name 'Office printers' -IPRange '192.0.2.100-120' -ProxyId $proxy.ProxyId -Status Disabled `
+$null = New-ZbxProxy -Name 'proxy-01' -OperatingMode Active
+New-ZbxNetworkDiscoveryRule -Name 'Office printers' -IPRange '192.0.2.100-120' -Proxy 'proxy-01' -Status Disabled `
     -Check (New-ZbxNetworkDiscoveryCheck -Type SnmpV2c -SnmpOid '1.3.6.1.2.1.1.1.0' -SnmpCommunity '{$SNMP_COMMUNITY}' -Port 161) |
     Select-Object Name, IPRange, ProxyId
 ```
 
--ProxyId takes the proxy's id: the proxy scans its own network and reports what it finds to the server.
+-Proxy takes the proxy's name, id or object: the proxy scans its own network and reports what it finds to the server.
 
 ## PARAMETERS
 
-### -ProxyId
+### -Proxy
 
-ID of the proxy that runs the discovery; 0 for the server.
+ID of the proxy that runs the discovery; 0 for the server. An id, a name, or the object (e.g. from Get-ZbxProxy).
 
 | | |
 | --- | --- |
-| Type | `ulong` |
+| Type | `ZabbixReference<ZabbixProxy>` |
 | Parameter sets | (All) |
-| Aliases | none |
+| Aliases | ProxyId |
 | Required | False |
 | Position | Named |
 | Default value | None |
@@ -78,9 +86,9 @@ Unique name for the network discovery rule. Required.
 | | |
 | --- | --- |
 | Type | `string` |
-| Parameter sets | (All) |
+| Parameter sets | Fields, AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True, False |
 | Position | 0 |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
@@ -93,9 +101,9 @@ Addresses to scan, as a comma-separated list of single IP addresses, ranges such
 | | |
 | --- | --- |
 | Type | `string` |
-| Parameter sets | (All) |
+| Parameter sets | Fields, AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True, False |
 | Position | 1 |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
@@ -163,14 +171,14 @@ Checks the rule performs on each address.
 
 ### -AdditionalProperty
 
-Extra fields merged onto the request last, winning over every parameter: keys are the API's field names (or the request's property names, case-insensitively); a nested value may be a hashtable or an array.
+Extra fields merged onto the request last, winning over every parameter: keys are the API's field names (or the request's property names, case-insensitively); a nested value may be a hashtable or an array. Given, the fields the server requires are optional parameters, as it may carry them.
 
 | | |
 | --- | --- |
 | Type | `Hashtable` |
-| Parameter sets | (All) |
+| Parameter sets | AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True |
 | Position | Named |
 | Default value | None |
 | Pipeline input | False |
@@ -220,7 +228,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ulong`: Bound to -ProxyId (ByPropertyName).
+- `ZabbixReference<ZabbixProxy>`: Bound to -Proxy (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `string`: Bound to -Name (ByPropertyName), -IPRange (ByPropertyName), -Delay (ByPropertyName). Text.
 - `ZabbixNetworkDiscoveryRuleStatus`: Bound to -Status (ByPropertyName). The network discovery rule status values: DRULE_STATUS_* in defines.inc.php.
 - `int`: Bound to -ConcurrencyMax (ByPropertyName). A number.

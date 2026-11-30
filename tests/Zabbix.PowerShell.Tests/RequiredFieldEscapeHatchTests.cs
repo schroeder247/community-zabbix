@@ -7,36 +7,68 @@ using System.Text.Json;
 namespace Community.Zabbix.PowerShell.Tests;
 
 /// <summary>
-/// A field the API marks required is not <c>Mandatory=true</c> on a generated
-/// <c>New-</c>/<c>Set-</c> parameter (every one of them also carries <c>-AdditionalProperty</c>, an
-/// escape hatch that can always supply it instead: <c>New-ZbxProxy</c> takes <c>operating_mode</c> as
-/// <c>-AdditionalProperty @{ operating_mode = '0' }</c>, never <c>-OperatingMode</c>). <c>CreateAsync</c>/<c>BuildRequest</c>
-/// validates "required, once -AdditionalProperty is merged" instead, naming the missing field.
+/// A field the API marks required (unconditionally) is <c>Mandatory</c> on a generated <c>New-</c>, in its default
+/// <c>Fields</c> set, so PowerShell asks for it or refuses the call at binding. <c>-AdditionalProperty</c> is its own set,
+/// in which every field parameter is optional: the hashtable may carry a required field (<c>New-ZbxProxy</c> takes
+/// <c>operating_mode</c> as <c>-AdditionalProperty @{ operating_mode = '0' }</c>), and <c>CreateAsync</c> validates
+/// "required, once -AdditionalProperty is merged", naming the missing field. A generated <c>Set-</c> changes only what
+/// it is given, so none of its field parameters is mandatory.
 /// </summary>
 public sealed class RequiredFieldEscapeHatchTests
 {
-    [Fact]
-    public void No_generated_New_or_Set_parameter_is_Mandatory_for_an_API_required_field()
-    {
-        // Sweep: every generated New-/Set- parameter (Properties is always available) is optional at the PowerShell
-        // parameter-binding level, whatever the wire's own "required" flag says: ZabbixCmdletEmitter.EmitParameter
-        // does not mark these Mandatory=true. A Set-'s -Name and -Id (each mandatory in its own set: they say which
-        // objects to change) are exempt: they are not among Param()'s emitted request-field parameters.
-        Type[] generatedNewOrSet = [.. typeof(ZabbixCmdlet).Assembly.GetExportedTypes()
-            .Where(type => !type.IsAbstract && type.Namespace == "Community.Zabbix.PowerShell.Commands.Generated"
-                && type.BaseType is { IsGenericType: true } baseType
-                && (baseType.GetGenericTypeDefinition() == typeof(ZabbixNewCmdlet<>) || baseType.GetGenericTypeDefinition() == typeof(ZabbixSetCmdlet<,>)))];
-        Assert.NotEmpty(generatedNewOrSet);
+    private static Type[] Generated(Type baseDefinition) => [.. typeof(ZabbixCmdlet).Assembly.GetExportedTypes()
+        .Where(type => !type.IsAbstract && type.Namespace == "Community.Zabbix.PowerShell.Commands.Generated"
+            && type.BaseType is { IsGenericType: true } baseType && baseType.GetGenericTypeDefinition() == baseDefinition)];
 
-        foreach (Type command in generatedNewOrSet)
+    // The parameters a command makes mandatory in its Fields set.
+    private static string[] MandatoryFields(Type command) => [.. command.GetProperties()
+        .Where(property => property.GetCustomAttributes<ParameterAttribute>().Any(use => use.ParameterSetName == ZabbixParameterSets.Fields && use.Mandatory))
+        .Select(property => property.Name)
+        .Order(StringComparer.Ordinal)];
+
+    [Fact]
+    public void A_generated_New_makes_a_required_field_Mandatory_unless_AdditionalProperty_is_given()
+    {
+        Type[] generatedNew = Generated(typeof(ZabbixNewCmdlet<>));
+        Assert.NotEmpty(generatedNew);
+        foreach (Type command in generatedNew)
+        {
+            Assert.Equal(ZabbixParameterSets.Fields, command.GetCustomAttribute<CmdletAttribute>()!.DefaultParameterSetName);
+            ParameterAttribute escape = Assert.Single(command.GetProperty("AdditionalProperty")!.GetCustomAttributes<ParameterAttribute>());
+            Assert.True(escape is { Mandatory: true, ParameterSetName: ZabbixParameterSets.AdditionalProperty }, command.Name + ": -AdditionalProperty is not mandatory in its own set");
+            foreach (PropertyInfo property in command.GetProperties())
+            {
+                ParameterAttribute[] uses = [.. property.GetCustomAttributes<ParameterAttribute>()];
+                if (uses.FirstOrDefault(use => use.ParameterSetName == ZabbixParameterSets.Fields) is not { } fields) continue;
+                // A required field is mandatory in Fields and optional where -AdditionalProperty may carry it; nothing else
+                // is split into the two sets.
+                Assert.True(fields.Mandatory, $"{command.Name}.{property.Name} is in the Fields set but not mandatory there");
+                ParameterAttribute optional = Assert.Single(uses, use => use.ParameterSetName == ZabbixParameterSets.AdditionalProperty);
+                Assert.False(optional.Mandatory, $"{command.Name}.{property.Name} is mandatory beside -AdditionalProperty");
+            }
+        }
+
+        // The server's unconditional requirements, as the description derives them: item.create's value_type is required on
+        // every arm, its master item, URL and SNMP OID only for some types, so those stay optional.
+        Type item = generatedNew.Single(type => type.Name == "NewItemCommand");
+        Assert.Equal(["HostId", "Key", "Name", "Type", "ValueType"], MandatoryFields(item));
+        Assert.Equal(["Name"], MandatoryFields(generatedNew.Single(type => type.Name == "NewHostGroupCommand")));
+    }
+
+    [Fact]
+    public void No_generated_Set_parameter_is_Mandatory_for_an_API_required_field()
+    {
+        // A Set- sends only what it is given. Its -Name and -Id (each mandatory in its own set: they say which objects to
+        // change) are not request fields.
+        Type[] generatedSet = Generated(typeof(ZabbixSetCmdlet<,>));
+        Assert.NotEmpty(generatedSet);
+        foreach (Type command in generatedSet)
         {
             foreach (PropertyInfo property in command.GetProperties())
             {
-                if (property.Name is "InputObject" or "Force" or "PassThru" or "AdditionalProperty") continue;
-                if (property.GetCustomAttributes<ParameterAttribute>().All(use => use.ParameterSetName is ZabbixParameterSets.ByName or ZabbixParameterSets.ById)) continue;
-                ParameterAttribute? parameter = property.GetCustomAttribute<ParameterAttribute>();
-                if (parameter is null) continue;
-                Assert.False(parameter.Mandatory, $"{command.Name}.{property.Name} is Mandatory=true, but a generated New- or Set- takes every field through -AdditionalProperty too, so no field parameter is mandatory");
+                ParameterAttribute[] uses = [.. property.GetCustomAttributes<ParameterAttribute>()];
+                if (uses.Length == 0 || uses.All(use => use.ParameterSetName is ZabbixParameterSets.ByName or ZabbixParameterSets.ById)) continue;
+                Assert.False(uses.Any(use => use.Mandatory), $"{command.Name}.{property.Name} is Mandatory=true, but a Set- changes only the fields it is given");
             }
         }
     }
@@ -58,14 +90,21 @@ public sealed class RequiredFieldEscapeHatchTests
     }
 
     [Fact]
-    public async Task New_ZbxProxy_without_OperatingMode_or_Properties_fails_with_a_clear_message()
+    public async Task New_ZbxProxy_without_OperatingMode_is_refused_at_binding_or_with_a_clear_message()
     {
         await using FakeZabbix server = await FakeZabbix.StartAsync();
         using Shell shell = Shell.Open();
         shell.Connect(server);
 
-        Run run = shell.Invoke("New-ZbxProxy -Name proxy1 -Confirm:$false");
+        // Without -AdditionalProperty the mandatory parameter is missing: the engine's own error, which a console would
+        // have prompted for.
+        Run unbound = shell.Invoke("New-ZbxProxy -Name proxy1 -Confirm:$false");
+        ErrorRecord missing = Assert.Single(unbound.Errors);
+        Assert.StartsWith("MissingMandatoryParameter,", missing.FullyQualifiedErrorId, StringComparison.Ordinal);
+        Assert.Contains("OperatingMode", missing.Exception.Message, StringComparison.Ordinal);
 
+        // With a hashtable that does not carry it either, the command names the field and its parameter.
+        Run run = shell.Invoke("New-ZbxProxy -Name proxy1 -AdditionalProperty @{ description = 'no mode' } -Confirm:$false");
         ErrorRecord error = Assert.Single(run.Errors);
         Assert.Contains("operating_mode", error.Exception.Message, StringComparison.Ordinal);
         Assert.Contains("OperatingMode", error.Exception.Message, StringComparison.Ordinal);

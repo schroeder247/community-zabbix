@@ -8,19 +8,19 @@ Removes hosts from a host group.
 ## SYNTAX
 
 ```
-Remove-ZbxHostGroupMember [-InputObject] <ZabbixReference<ZabbixHost>[]> [-Group] <ZabbixReference<ZabbixHostGroup>> [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Remove-ZbxHostGroupMember [-Member] <ZabbixReference<ZabbixHost>[]> [-Group] <ZabbixReference<ZabbixHostGroup>> [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-The Remove-ZbxHostGroupMember cmdlet takes the hosts given to -InputObject (names, ids or piped hosts) out of the host group in -Group with host.massremove, in one call when the pipeline ends; their other groups stay. A host must stay in at least one group, so the server refuses to remove its last. Like Add-ZbxHostGroupMember, it asks for confirmation only with -Confirm or a $ConfirmPreference of Medium or lower, and writes the hosts only with -PassThru.
+The Remove-ZbxHostGroupMember cmdlet takes the hosts given to -Member (names, ids or piped hosts) out of the host group in -Group with host.massremove, in one call when the pipeline ends; their other groups stay. A host must stay in at least one group, so the server refuses to remove its last. Like Add-ZbxHostGroupMember, it asks for confirmation only with -Confirm or a $ConfirmPreference of Medium or lower, and writes the hosts only with -PassThru.
 
 ## EXAMPLES
 
 ### Example 1: Take a host out of a group
 
 ```powershell
-Remove-ZbxHostGroupMember -InputObject 'web-01' -Group 'Web servers'
+Remove-ZbxHostGroupMember -Member 'web-01' -Group 'Web servers'
 ```
 
 The host keeps its other groups. ConfirmImpact is Medium, as for Add-ZbxHostGroupMember, so PowerShell asks first only when -Confirm is given.
@@ -35,15 +35,15 @@ Get-ZbxHost -Group 'Linux servers' | Remove-ZbxHostGroupMember -Group 'Linux ser
 
 ## PARAMETERS
 
-### -InputObject
+### -Member
 
-The hosts: ids, names or objects.
+The hosts to remove from the group: ids, technical names, or objects (e.g. from Get-ZbxHost), given here or piped.
 
 | | |
 | --- | --- |
 | Type | `ZabbixReference<ZabbixHost>[]` |
 | Parameter sets | (All) |
-| Aliases | Id, HostId |
+| Aliases | none |
 | Required | True |
 | Position | 0 |
 | Default value | None |
@@ -124,7 +124,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ZabbixReference<ZabbixHost>[]`: Bound to -InputObject (ByValue). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
+- `ZabbixReference<ZabbixHost>[]`: Bound to -Member (ByValue). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 
 ## OUTPUTS
 

@@ -7,13 +7,21 @@ Creates an event processing rule.
 
 ## SYNTAX
 
+### Fields (Default)
+
 ```
-New-ZbxCepRule [[-Name] <string>] [[-Position] <int>] [-Filter <ZabbixCepRuleFilterRequest>] [-WindowType <ZabbixCepRuleWindowType>] [-Window <ZabbixCepRuleWindowRequest>] [-Operation <ZabbixCepRuleOperationRequest[]>] [-Stop <ZabbixCepRuleExecution>] [-Description <string>] [-Status <ZabbixCepRuleStatus>] [-AdditionalProperty <Hashtable>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxCepRule [-Name] <string> [-Position] <int> [-Filter <ZabbixCepRuleFilterRequest>] [-WindowType <ZabbixCepRuleWindowType>] [-Window <ZabbixCepRuleWindowRequest>] [-Operation <ZabbixCepRuleOperationRequest[]>] [-Stop <ZabbixCepRuleExecution>] [-Description <string>] [-Status <ZabbixCepRuleStatus>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### AdditionalProperty
+
+```
+New-ZbxCepRule [[-Name] <string>] [[-Position] <int>] [-Filter <ZabbixCepRuleFilterRequest>] [-WindowType <ZabbixCepRuleWindowType>] [-Window <ZabbixCepRuleWindowRequest>] [-Operation <ZabbixCepRuleOperationRequest[]>] [-Stop <ZabbixCepRuleExecution>] [-Description <string>] [-Status <ZabbixCepRuleStatus>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-An event processing rule matches incoming events against a filter within a time window and applies its operations to them, in sort order (Zabbix 8.0 and later). The New-ZbxCepRule cmdlet sends ceprule.create with one request field per parameter, then reads the new event processing rule back with ceprule.get and writes it. The server requires -Name and -Position; -AdditionalProperty sets any other field by its API name and wins over a parameter. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
+An event processing rule matches incoming events against a filter within a time window and applies its operations to them, in sort order (Zabbix 8.0 and later). The New-ZbxCepRule cmdlet sends ceprule.create with one request field per parameter, then reads the new event processing rule back with ceprule.get and writes it. -Name and -Position are required, as the server requires them, unless -AdditionalProperty, which sets any other field by its API name and wins over a parameter, carries them. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -34,9 +42,9 @@ Name of the event processing rule; it must be unique. Required.
 | | |
 | --- | --- |
 | Type | `string` |
-| Parameter sets | (All) |
+| Parameter sets | Fields, AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True, False |
 | Position | 0 |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
@@ -124,9 +132,9 @@ Position of the rule in the processing order, from 0 to 2147483647. Required.
 | | |
 | --- | --- |
 | Type | `int` |
-| Parameter sets | (All) |
+| Parameter sets | Fields, AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True, False |
 | Position | 1 |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
@@ -164,14 +172,14 @@ Whether the rule is enabled; a disabled rule is not applied. Defaults to enabled
 
 ### -AdditionalProperty
 
-Extra fields merged onto the request last, winning over every parameter: keys are the API's field names (or the request's property names, case-insensitively); a nested value may be a hashtable or an array.
+Extra fields merged onto the request last, winning over every parameter: keys are the API's field names (or the request's property names, case-insensitively); a nested value may be a hashtable or an array. Given, the fields the server requires are optional parameters, as it may carry them.
 
 | | |
 | --- | --- |
 | Type | `Hashtable` |
-| Parameter sets | (All) |
+| Parameter sets | AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True |
 | Position | Named |
 | Default value | None |
 | Pipeline input | False |

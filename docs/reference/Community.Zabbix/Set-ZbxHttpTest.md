@@ -3,17 +3,31 @@
 
 ## SYNOPSIS
 
-Changes a web scenario.
+Changes web scenarios.
 
 ## SYNTAX
 
+### Pipeline (Default)
+
 ```
-Set-ZbxHttpTest [-Id] <ulong> [-Name <string>] [-Delay <string>] [-Retries <int>] [-Agent <string>] [-Status <ZabbixHttpTestStatus>] [-Authentication <ZabbixHttpAuthentication>] [-HttpUser <string>] [-HttpPassword <SecureString>] [-Step <ZabbixHttpTestUpdateStepRequest[]>] [-HttpProxy <string>] [-VerifyPeer <bool>] [-VerifyHost <bool>] [-SslCertificateFile <string>] [-SslKeyFile <string>] [-SslKeyPassword <SecureString>] [-Variable <ZabbixHttpTestVariableRequest[]>] [-Header <ZabbixHttpTestHeaderRequest[]>] [-Tag <ZabbixTagRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxHttpTest [-NewName <string>] [-Delay <string>] [-Retries <int>] [-Agent <string>] [-Status <ZabbixHttpTestStatus>] [-Authentication <ZabbixHttpAuthentication>] [-HttpUser <string>] [-HttpPassword <SecureString>] [-HttpCredential <PSCredential>] [-Step <ZabbixHttpTestUpdateStepRequest[]>] [-HttpProxy <string>] [-VerifyPeer <bool>] [-VerifyHost <bool>] [-SslCertificateFile <string>] [-SslKeyFile <string>] [-SslKeyPassword <SecureString>] [-Variable <ZabbixHttpTestVariableRequest[]>] [-Header <ZabbixHttpTestHeaderRequest[]>] [-Tag <ZabbixTagRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ByName
+
+```
+Set-ZbxHttpTest [-Name] <string[]> [-NewName <string>] [-Delay <string>] [-Retries <int>] [-Agent <string>] [-Status <ZabbixHttpTestStatus>] [-Authentication <ZabbixHttpAuthentication>] [-HttpUser <string>] [-HttpPassword <SecureString>] [-HttpCredential <PSCredential>] [-Step <ZabbixHttpTestUpdateStepRequest[]>] [-HttpProxy <string>] [-VerifyPeer <bool>] [-VerifyHost <bool>] [-SslCertificateFile <string>] [-SslKeyFile <string>] [-SslKeyPassword <SecureString>] [-Variable <ZabbixHttpTestVariableRequest[]>] [-Header <ZabbixHttpTestHeaderRequest[]>] [-Tag <ZabbixTagRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ById
+
+```
+Set-ZbxHttpTest -Id <ulong[]> [-NewName <string>] [-Delay <string>] [-Retries <int>] [-Agent <string>] [-Status <ZabbixHttpTestStatus>] [-Authentication <ZabbixHttpAuthentication>] [-HttpUser <string>] [-HttpPassword <SecureString>] [-HttpCredential <PSCredential>] [-Step <ZabbixHttpTestUpdateStepRequest[]>] [-HttpProxy <string>] [-VerifyPeer <bool>] [-VerifyHost <bool>] [-SslCertificateFile <string>] [-SslKeyFile <string>] [-SslKeyPassword <SecureString>] [-Variable <ZabbixHttpTestVariableRequest[]>] [-Header <ZabbixHttpTestHeaderRequest[]>] [-Tag <ZabbixTagRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-The Set-ZbxHttpTest cmdlet changes the web scenario in -Id, or a scenario piped from Get-ZbxHttpTest, with httptest.update; a setting whose parameter is not given keeps its value. -Step replaces every step the scenario has. With -PassThru the command reads the scenario back and writes it; without it, it writes nothing. -WhatIf shows what would change.
+The Set-ZbxHttpTest cmdlet changes the web scenarios given to -Name, -Id or the pipeline (from Get-ZbxHttpTest), with httptest.update; a setting whose parameter is not given keeps its value, -NewName renames, and -Step replaces every step the scenario has. With -PassThru the command reads the scenario back and writes it; without it, it writes nothing. -WhatIf shows what would change.
 
 ## EXAMPLES
 
@@ -23,7 +37,7 @@ The Set-ZbxHttpTest cmdlet changes the web scenario in -Id, or a scenario piped 
 Get-ZbxHttpTest -Name 'Web checkout' | Set-ZbxHttpTest -Delay '5m' -PassThru | Select-Object Name, Delay
 ```
 
-A scenario piped from Get-ZbxHttpTest binds -Id by its HttpTestId.
+A scenario piped from Get-ZbxHttpTest is the scenario to change.
 
 ### Example 2: Replace a scenario's steps
 
@@ -38,24 +52,39 @@ Get-ZbxHttpTest -Name 'Web checkout' | Set-ZbxHttpTest -Step @(
 
 ## PARAMETERS
 
-### -Id
+### -Name
 
-The scenario's id.
+The web scenarios to change, by name: case-insensitive and exact, with no wildcards; a name two scenarios share is an error, and neither is changed. A piped name selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong` |
-| Parameter sets | (All) |
-| Aliases | HttpTestId |
+| Type | `string[]` |
+| Parameter sets | ByName |
+| Aliases | none |
 | Required | True |
 | Position | 0 |
 | Default value | None |
-| Pipeline input | True (ByPropertyName) |
+| Pipeline input | False |
 | Wildcards | False |
 
-### -Name
+### -Id
 
-The scenario's new name.
+The web scenarios to change, by id. A piped id selects the same way.
+
+| | |
+| --- | --- |
+| Type | `ulong[]` |
+| Parameter sets | ById |
+| Aliases | none |
+| Required | True |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -NewName
+
+Renames the web scenario to this name.
 
 | | |
 | --- | --- |
@@ -165,6 +194,21 @@ The HTTP authentication password.
 | | |
 | --- | --- |
 | Type | `SecureString` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -HttpCredential
+
+The HTTP authentication user name and password as one credential (Get-Credential), for -HttpUser and -HttpPassword together: it is given instead of them, never with either.
+
+| | |
+| --- | --- |
+| Type | `PSCredential` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -340,7 +384,7 @@ Extra fields merged onto the request last: keys match a request property by name
 
 ### -Force
 
-Changes without a confirmation prompt; -WhatIf and an explicit -Confirm still apply.
+Changes without a confirmation prompt even where $ConfirmPreference is at or below ConfirmImpact.Medium; -WhatIf and an explicit -Confirm still apply (ShouldProcessUnlessForced).
 
 | | |
 | --- | --- |
@@ -355,7 +399,7 @@ Changes without a confirmation prompt; -WhatIf and an explicit -Confirm still ap
 
 ### -PassThru
 
-Writes the changed scenario, read back after the update; without it the command writes nothing, like every generated Set-.
+Writes the changed objects, read back in one .get for the batch; without it the command writes nothing and makes no read-back call.
 
 | | |
 | --- | --- |
@@ -397,7 +441,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ulong`: Bound to -Id (ByPropertyName).
+- `PSObject[]`: The objects to act on, from the pipeline: an object a Get- command wrote, an id (a decimal text or an integer), or, where a name identifies the object, any other text as its name; a record without the object's id names it by its Name, so an Import-Csv row with an id or a Name column works.
 
 ## OUTPUTS
 

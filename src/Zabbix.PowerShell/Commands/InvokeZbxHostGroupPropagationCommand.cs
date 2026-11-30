@@ -7,15 +7,21 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// <summary>
 /// <para type="synopsis">Propagates a host group's permissions and tag filters to its subgroups (<c>hostgroup.propagate</c>).</para>
 /// </summary>
-[Cmdlet(VerbsLifecycle.Invoke, "ZbxHostGroupPropagation", SupportsShouldProcess = true, ConfirmImpact = ConfirmImpact.Medium)]
-public sealed class InvokeZbxHostGroupPropagationCommand : ZabbixServerCmdlet
+[Cmdlet(VerbsLifecycle.Invoke, "ZbxHostGroupPropagation", DefaultParameterSetName = ZabbixParameterSets.Pipeline, SupportsShouldProcess = true, ConfirmImpact = ConfirmImpact.Medium)]
+public sealed class InvokeZbxHostGroupPropagationCommand : ZabbixTargetCmdlet<ZabbixHostGroup>
 {
-    /// <summary>The host groups: ids, names or objects.</summary>
-    [Parameter(Mandatory = true, Position = 0, ValueFromPipeline = true)]
-    [Alias("Id")]
-    [ZabbixReference<ZabbixHostGroup>]
+    /// <summary>The host groups to propagate, by name: case-insensitive and exact, with no wildcards; a name two host groups share is an error, and neither is propagated. A piped name selects the same way.</summary>
+    [Parameter(Mandatory = true, Position = 0, ParameterSetName = ZabbixParameterSets.ByName)]
+    [ZabbixName]
+    [ValidateNotNullOrWhiteSpace]
     [ZabbixCompleter<ZabbixHostGroup>]
-    public ZabbixReference<ZabbixHostGroup>[]? InputObject { get; set; }
+    public override string[]? Name { get; set; }
+
+    /// <summary>The host groups to propagate, by id. A piped id selects the same way.</summary>
+    [Parameter(Mandatory = true, ParameterSetName = ZabbixParameterSets.ById)]
+    [ZabbixId]
+    [ValidateRange(ValidateRangeKind.Positive)]
+    public override ulong[]? Id { get; set; }
 
     /// <summary>Propagates the group's user permissions to its subgroups.</summary>
     [Parameter]
@@ -35,7 +41,13 @@ public sealed class InvokeZbxHostGroupPropagationCommand : ZabbixServerCmdlet
     private readonly List<ZabbixReference<ZabbixHostGroup>> _groups = [];
 
     /// <inheritdoc/>
-    protected override void ProcessRecord() => _groups.AddRange(InputObject!);
+    private protected override string Doing => "propagate";
+
+    /// <inheritdoc/>
+    protected override void ProcessRecord()
+    {
+        if (TryTargets(out List<ZabbixReference<ZabbixHostGroup>> references)) _groups.AddRange(references);
+    }
 
     /// <inheritdoc/>
     protected override void EndProcessing()

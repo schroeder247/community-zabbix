@@ -5,39 +5,44 @@ using System.Management.Automation;
 namespace Community.Zabbix.PowerShell.Commands;
 
 /// <summary>
-/// Provides what <c>Add-ZbxTag</c> and <c>Remove-ZbxTag</c> share: the hosts, always <c>-InputObject</c>, and the tags, in
-/// two parameter sets. <b>ByName</b>: the tag as <c>-Name</c>/<c>-Value</c> by position or by property name from piped
-/// records, the hosts from the pipeline or named (<c>Get-ZbxHost web01 | Add-ZbxTag env prod</c>, <c>Add-ZbxTag env prod
-/// -InputObject web01</c>). <b>ByTag</b>: the tags from the pipeline (<c>New-ZbxTag env prod | Add-ZbxTag -InputObject
-/// web01</c>, a read host's <c>.Tags</c>, a <c>[pscustomobject]</c> with <c>Name</c>/<c>Value</c>), the hosts named. Every tag
-/// applies to every host, in one <c>host.update</c> per host.
+/// Provides what <c>Add-ZbxTag</c> and <c>Remove-ZbxTag</c> share: the hosts, always <c>-Host</c>, and the tags, in two
+/// parameter sets. <b>ByName</b>: the tag as <c>-Name</c>/<c>-Value</c>, by position, the hosts from the pipeline or
+/// named (<c>Get-ZbxHost web01 | Add-ZbxTag env prod</c>, <c>Add-ZbxTag env prod -Host web01</c>). <b>ByTag</b>: the tags
+/// from the pipeline (<c>New-ZbxTag env prod | Add-ZbxTag -Host web01</c>, a read host's <c>.Tags</c>, a
+/// <c>[pscustomobject]</c> with <c>Name</c>/<c>Value</c>), the hosts named. Every tag applies to every host, in one
+/// <c>host.update</c> per host.
 /// </summary>
+/// <remarks>
+/// <c>-Name</c> and <c>-Value</c> take nothing by property name: a piped host or event has a <c>Name</c> of its own, which
+/// is no tag. Without them on the command line, the <b>ByName</b> set cannot be completed, so the binder takes the piped
+/// objects as tags.
+/// </remarks>
 public abstract class ZabbixTagCommand : ZabbixServerCmdlet
 {
     /// <summary>The parameter set that takes the hosts from the pipeline and the tag by name.</summary>
     public const string ByName = "ByName";
 
-    /// <summary>The parameter set that takes the tags from the pipeline and the hosts as <c>-InputObject</c>.</summary>
+    /// <summary>The parameter set that takes the tags from the pipeline and the hosts as <c>-Host</c>.</summary>
     public const string ByTag = "ByTag";
 
     /// <summary>
-    /// The hosts: ids, names or objects. From the pipeline when the tag is given by name; named when the tags come from
-    /// the pipeline.
+    /// The hosts: ids, technical names, or objects (e.g. from <c>Get-ZbxHost</c>). From the pipeline when the tag is given
+    /// by name; named when the tags come from the pipeline.
     /// </summary>
     [Parameter(Mandatory = true, ValueFromPipeline = true, ParameterSetName = ByName)]
     [Parameter(Mandatory = true, ParameterSetName = ByTag)]
-    [Alias("Id")]
+    [Alias("Host")]
     [ZabbixReference<ZabbixHost>]
     [ZabbixCompleter<ZabbixHost>]
-    public ZabbixReference<ZabbixHost>[]? InputObject { get; set; }
+    public ZabbixReference<ZabbixHost>[]? HostReference { get; set; }
 
-    /// <summary>The tag's name; binds by property name from a piped record carrying <c>Name</c>.</summary>
-    [Parameter(Mandatory = true, Position = 0, ValueFromPipelineByPropertyName = true, ParameterSetName = ByName)]
+    /// <summary>The tag's name.</summary>
+    [Parameter(Mandatory = true, Position = 0, ParameterSetName = ByName)]
     [ValidateNotNullOrWhiteSpace]
     public string? Name { get; set; }
 
-    /// <summary>The tag's value (on <c>Remove-ZbxTag</c>, every value when omitted); binds by property name from a piped record.</summary>
-    [Parameter(Position = 1, ValueFromPipelineByPropertyName = true, ParameterSetName = ByName)]
+    /// <summary>The tag's value (on <c>Remove-ZbxTag</c>, every value when omitted).</summary>
+    [Parameter(Position = 1, ParameterSetName = ByName)]
     public string? Value { get; set; }
 
     /// <summary>The tags, from the pipeline: <c>New-ZbxTag</c>'s output, a read host's <c>.Tags</c>, or any object or hashtable with a tag (or name) and a value.</summary>
@@ -58,7 +63,7 @@ public abstract class ZabbixTagCommand : ZabbixServerCmdlet
     /// <inheritdoc/>
     protected override void ProcessRecord()
     {
-        foreach (ZabbixReference<ZabbixHost> host in InputObject ?? [])
+        foreach (ZabbixReference<ZabbixHost> host in HostReference ?? [])
             if (!Hosts.Contains(host)) Hosts.Add(host);
         IEnumerable<(string Name, string? Value)> given = ParameterSetName == ByTag
             ? (Tag ?? []).Select(tag => (tag.Tag ?? string.Empty, (string?)tag.Value))

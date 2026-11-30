@@ -71,8 +71,11 @@ public sealed class GetHostGroupCommand : ZabbixGetCmdlet<ZabbixHostGroup, Zabbi
 `WriteAll` takes the call as a function of the stop token (never a started `Task`: the call must start after the lease is taken and with the command's pipeline current, so its log records and its error answer are this command's), whether it answers a `Task<IReadOnlyList<T>>` or an `IAsyncEnumerable<T>`, so the line above compiles
 against either shape of the entity client.
 
-**Set / Remove: which objects** — both derive `ZabbixTargetCmdlet<TEntity>` (`ZabbixTargetCmdlet.cs`), which says which
-objects in `Get-`'s shape: three parameter sets, `-Name` (`ByName`, position 0: exact and case-insensitive, one object per
+**Set / Remove: which objects** — both derive `ZabbixTargetCmdlet<TEntity>` (`ZabbixTargetCmdlet.cs`), and so do the
+hand-written commands that act on the objects they are given (`Enable-`/`Disable-ZbxHost`, `Copy-ZbxHost`,
+`Copy-ZbxTemplate`, `Clear-ZbxHistory`, `Confirm-ZbxProblem`, `Invoke-ZbxCheckNow`, the two propagations,
+`Invoke-ZbxUserProvision`, `Reset-ZbxUserTotp`, `Unblock-ZbxUser`, `Sync-ZbxProxyConfig`, `Set-`/`Remove-ZbxHttpTest`).
+The base says which objects in `Get-`'s shape: three parameter sets, `-Name` (`ByName`, position 0: exact and case-insensitive, one object per
 name, a name two objects share is `ZabbixReferenceAmbiguous`; patterns go through `Get- … |`), `-Id` (`ById`, `ulong[]`,
 the type `Get-`'s `-Id` has) and the pipeline (`Pipeline`, the default), where a hidden `-InputObject <PSObject[]>`, the
 only by-value parameter in every set, routes each piped object as `ZabbixReference<T>.TryFrom` reads it: the object, a
@@ -82,7 +85,13 @@ its own of what it bound by property name (`ZabbixPipedRecord.DropForeign`). Onl
 pipeline beside `-Name` or `-Id` is one terminating `ZabbixTargetConflict` (on a `Set-`, pointing at `-NewName`), and a
 command given none is one terminating `ZabbixTargetMissing`. `-Name` refuses a number or an object at binding
 (`ZabbixNameAttribute`, on `Get-`'s `-Name` too): `Remove-ZbxHost 10084` points at `-Id`. An object no name identifies
-(a host interface, a frontend module) has no `ByName` set, and its `-Id` is positional.
+(a host interface, a frontend module, a problem) has no `ByName` set, and its `-Id` is positional (`Confirm-ZbxProblem
+501`; a piped event is its problem, `ZabbixTargetCmdlet.Equivalent`). A web scenario's name is unique on its host only,
+so a name two hosts' scenarios share is `ZabbixReferenceAmbiguous`. A relationship command, whose noun is not the object
+passed, names that object for what it is: `Add-`/`Remove-ZbxHostGroupMember -Member`, `Add-`/`Remove-ZbxHostTemplate
+-Host` and `Add-`/`Remove-ZbxTag -Host` (the property `HostReference`) take a by-value `ZabbixReference<ZabbixHost>[]` at
+position 0 (the tag commands: named), as `Add-LocalGroupMember -Member` takes its members, and take nothing by property
+name.
 
 **Remove** — `ZabbixRemoveCmdlet<TEntity>` gathers the references, resolves every name in one `.get`,
 confirms per object with `ShouldProcess` alone (`ConfirmImpact.High`, so it asks at the default `$ConfirmPreference`;
@@ -114,10 +123,19 @@ public sealed class RemoveHostCommand : ZabbixRemoveCmdlet<ZabbixHost>
 
 **New / Set** — derive `ZabbixNewCmdlet<TEntity>` / `ZabbixSetCmdlet<TEntity, TRequest>`
 (`ZabbixNewCmdlet.cs`, `ZabbixSetCmdlet.cs`); one `[Parameter]` per request-record property (the generator reads the
-`*CreateRequest`/`*UpdateRequest` record: a field the API requires is **not** `Mandatory` — it is checked after
-`-AdditionalProperty` merges — a reference to another object → `ZabbixReference<T>[]` with `[ZabbixReference<T>]` +
-`[ZabbixCompleter<T>]`, a secret — a name ending in `password`, `passwd`, `passphrase`, `secret`, `apikey`, `psk`, `token` or
-`private_key`, so not a PSK identity, a token URL or an SSH check's key file name (`privatekey`) — → `SecureString`).
+`*CreateRequest`/`*UpdateRequest` record: a field the API requires unconditionally is `Mandatory` in a `New-`'s default
+set, `Fields`, and optional in its `AdditionalProperty` set, where `-AdditionalProperty` is mandatory and may carry it,
+checked once it is merged (`ZabbixRequiredFieldMissing`); a `Set-` changes only what it is given, so none of its fields
+is mandatory. A reference to other objects → `ZabbixReference<T>[]` with `[ZabbixReference<T>]` + `[ZabbixCompleter<T>]`;
+an id field of an object a name identifies on the whole server (`cmdlets.globalNames`: a proxy, a role, a user group) →
+one `ZabbixReference<T>` named for the object, its id's name kept as the alias the pipeline binds (`-Proxy`, alias
+`ProxyId`), while an object whose names repeat across hosts (`-ValueMapId`, `-MasterItemId`, `-InterfaceId`), the owner a
+`New-` creates on (`-HostId`), a builder's id, and a field whose reference name another of its request's fields takes (a
+dashboard's owner beside its `-User` shares) stay ids; a secret — a name ending in `password`, `passwd`, `passphrase`,
+`secret`, `apikey`, `psk`, `token` or `private_key`, so not a PSK identity, a token URL or an SSH check's key file name
+(`privatekey`) — → `SecureString`; and a user name and password pair (`cmdlets.objects.<object>.credentials`) is also
+one `PSCredential` with `[Credential]` (`-Credential`, `-IpmiCredential`, `-BindCredential`), given instead of the pair,
+never beside either half (`ZabbixCredentialConflict`), the pair staying for a change of one of the two.
 On a `Set-` the object's own name field is `-NewName`, named only (`Rename-Item`'s word; `-Name` says which objects to
 change, as on `Get-`). The generated class supplies `CreateAsync` (New) or `BuildRequest` and `UpdateAsync` (Set), resolving each reference
 field all or nothing (`ResolveFieldAsync`: a name that does not resolve stops that record with a
@@ -132,10 +150,12 @@ Parameter").
 **Names** — a generated parameter is named after its record property, and both after the wire field's words
 (`schema/words.json`, `src/Zabbix.Generator/ZabbixNames.cs`: `sortorder` → `-SortOrder`, `opmessage_grp` →
 `-OperationMessageGroup`); the mechanical spelling is not kept as an alias. An alias
-is kept only where it binds what a name cannot: `-Id` on a hand-written command's `-InputObject` (a generated `Set-` or
-`Remove-` takes a real `-Id`, as `Get-` does); the piped object's own id property on a
-filter or an owner (`-HostId` on `Get-ZbxItem -Host`, `-TemplateId` on a `New-` that creates on a host or template),
-so `Get-ZbxHost | Get-ZbxItem` binds by property name; and PowerShell's own path aliases (`-PSPath`, `-LP`). A field
+is kept only where it binds what a name cannot: `-Id` on a hand-written command's own object parameter where it has no
+`-Id` of its own (`Show-ZbxPage -InputObject`, `Invoke-ZbxScript -Script`; a command that acts on the objects it is
+given takes a real `-Id`, as `Get-` does); the piped object's own id property on a filter, an owner or a reference to
+one object (`-HostId` on `Get-ZbxItem -Host`, `-TemplateId` on a `New-` that creates on a host or template, `-ProxyId`
+on `-Proxy`), so `Get-ZbxHost | Get-ZbxItem` binds by property name; and PowerShell's own path aliases (`-PSPath`,
+`-LP`). A field
 that would be named `-Host` (hiding `PSCmdlet.Host`) takes a name of its own — `-Name` for the technical name on host,
 host prototype and template create requests (the visible name is `-DisplayName`), `-LdapHost` on user directories,
 `-HostReference` on `Get-` filters — and keeps `-Host` as its alias; a `Set-`'s `-NewName` takes none, since `-Host`
@@ -198,7 +218,7 @@ reads come from two seams, never a template:
   written and reviewed apart from the command's C#. The script's `#region` blocks are the examples: the leading `#` lines
   are the remarks (a wrapped comment is one paragraph, a bare `#` starts the next) and the rest is the code; the text
   before the first region is setup and after the last is teardown, which `tools/Test-ZbxHelpExamples.ps1` runs with
-  the examples against a live server. Every hand-written command has one: 188 help scripts across the three modules.
+  the examples against a live server. Every hand-written command has one: 189 help scripts across the three modules.
 - **A generated command** gets its synopsis, description and examples from `Zabbix.Generator`
   (`ZabbixCmdletEmitter.Help.cs`), written as the class's doc comment (`<para type="synopsis">`,
   `<para type="description">`, `<example title="..."><code>...</code><para>...</para></example>`). They are composed from
@@ -268,8 +288,9 @@ the command is decided by what failed, never by the command's mood; `SourceConfo
 | No connection in the runspace (`ZabbixServerCmdlet.BeginProcessing`) | `ZabbixNotConnected` | yes |
 | A binding: a parameter set, a validation, a transformation (`ZabbixReferenceAttribute`, `ulong`) | the engine's (`AmbiguousParameterSet`, `MissingMandatoryParameter`, `ParameterArgumentTransformationError`, …) | yes |
 | A usage the command checks after binding: `-Search` values (`ZabbixGetCmdlet`), `-CountOutput` with a client-side `-Name`, `New-ZbxNetworkDiscoveryCheck -AdditionalProperty`, `Confirm-ZbxProblem` changes Zabbix refuses in one update (`-Suppress` with `-Unsuppress`, `-Close` with a suppression) or no change at all | `ZabbixSearchValueInvalid`, `ZabbixCountOutputNameNotServerSide`, `ZabbixPropertyInvalid`, `ZabbixParameterInvalid` | yes |
-| A `Set-` or `Remove-` told which objects twice (a pipeline beside `-Name` or `-Id`) or not at all (`ZabbixTargetCmdlet.BeginProcessing`, before the connection is needed) | `ZabbixTargetConflict`, `ZabbixTargetMissing` | yes |
-| A piped object that names no object of a `Set-`'s or `Remove-`'s kind (`ZabbixTargetCmdlet`: an item piped to `Remove-ZbxHost`, a hashtable, `0`, `$null`) | the engine's `InputObjectNotBound` | no: the next piped object goes on |
+| A command that acts on the objects it is given (a `Set-`, a `Remove-`, `Disable-ZbxHost`) told which objects twice (a pipeline beside `-Name` or `-Id`) or not at all (`ZabbixTargetCmdlet.BeginProcessing`, before the connection is needed) | `ZabbixTargetConflict`, `ZabbixTargetMissing` | yes |
+| A piped object that names no object of such a command's kind (`ZabbixTargetCmdlet`: an item piped to `Remove-ZbxHost`, a hashtable, `0`, `$null`), or nothing `Export-ZbxConfiguration` exports | the engine's `InputObjectNotBound` | no: the next piped object goes on |
+| A credential given beside either half of the user name and password it stands for (`-Credential` with `-UserName`) | `ZabbixCredentialConflict` | no: that record's change is not sent |
 | `Connect-ZbxServer` cannot connect (`ConnectZbxServerCommand`), or cannot use its TLS words (a certificate file it cannot read) | the failure's kind | yes |
 | The server refuses `Connect-ZbxServer`'s token or password: an operation's failure a command ends on (`ZabbixCmdlet.Terminating`) | `ZabbixApi.SessionTerminated`, `ZabbixApi.NotAuthorized`, `ZabbixApi.TokenExpired`, `ZabbixApi.LoginFailed` (`AuthenticationError`) | yes: nothing is added |
 | TLS words without a mode to choose: a key and a certificate without `-Tls` (`ZabbixWireCmdlet`, `ZabbixServerWireCmdlet`) | `ZabbixTlsModeAmbiguous` | yes |
@@ -389,7 +410,7 @@ The module's decisions in full are in [docs/design/decisions.md](decisions.md).
 | Errors: id = `ZabbixApi.<Kind>` or the telemetry's `error.type`; category from the kind | One word names a failure in `$Error`, a span and a metric; never from prose | `An_api_error_is_one_error_record_named_by_its_kind` |
 | OTLP export only when `OTEL_EXPORTER_OTLP_ENDPOINT` is set at import; the OpenTelemetry SDK is never loaded otherwise | Telemetry costs nothing until asked for; an unloaded dependency cannot conflict | `Otlp_export_follows_the_endpoint_set_at_import`, `The_module_imports_in_a_fresh_pwsh_process` |
 | Input binding is a `PSTypeConverter` per record over the SDK's JSON contract, registered by a generated `Community.Zabbix.types.ps1xml` | `LanguagePrimitives` fails on `IReadOnlyList<T>` properties and on `PSCustomObject` → `Hashtable`; PowerShell's JSON writes C# names; a converter needs no call site | `ZabbixRecordConverterTests`, `ZabbixTypesPs1XmlTests` |
-| `-AdditionalProperty` wins over a named parameter; required fields are checked after the merge | `Mandatory` would defeat the `-AdditionalProperty`-only idiom | `New_ZbxHostGroup_Properties_wins_over_the_named_parameter`, `No_generated_New_or_Set_parameter_is_Mandatory_for_an_API_required_field` |
+| `-AdditionalProperty` wins over a named parameter; a required field is `Mandatory` in a `New-`'s default set and checked after the merge in its `AdditionalProperty` set | PowerShell asks for what the server requires, and the `-AdditionalProperty`-only idiom keeps a set of its own | `New_ZbxHostGroup_Properties_wins_over_the_named_parameter`, `A_generated_New_makes_a_required_field_Mandatory_unless_AdditionalProperty_is_given` |
 | `-Id` and the New/Set read-back select by the entity's `*ids` option | `template.get` answers `[]` to `filter.templateid` | `Every_generated_entitys_id_selection_uses_its_own_ids_option_when_its_GetParameters_carries_one` |
 | `System.Management.Automation` 7.6 as a reference (`ExcludeAssets=runtime`) | Microsoft Learn, "Choosing the right PowerShell NuGet package": version-specific APIs (`PipelineStopToken`, `ArgumentCompleterFactoryAttribute`) need the version's reference, never shipped | build |
 

@@ -7,15 +7,21 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// <summary>
 /// <para type="synopsis">Deletes items' history and trends (<c>history.clear</c>) — the heaviest delete the server runs.</para>
 /// </summary>
-[Cmdlet(VerbsCommon.Clear, "ZbxHistory", SupportsShouldProcess = true, ConfirmImpact = ConfirmImpact.High)]
-public sealed class ClearZbxHistoryCommand : ZabbixServerCmdlet
+[Cmdlet(VerbsCommon.Clear, "ZbxHistory", DefaultParameterSetName = ZabbixParameterSets.Pipeline, SupportsShouldProcess = true, ConfirmImpact = ConfirmImpact.High)]
+public sealed class ClearZbxHistoryCommand : ZabbixTargetCmdlet<ZabbixItem>
 {
-    /// <summary>The items: ids, names or objects.</summary>
-    [Parameter(Mandatory = true, Position = 0, ValueFromPipeline = true)]
-    [Alias("Id", "ItemId")]
-    [ZabbixReference<ZabbixItem>]
+    /// <summary>The items whose history to clear, by name: case-insensitive and exact, with no wildcards; a name two items share (on two hosts) is an error, and neither is cleared. A piped name selects the same way.</summary>
+    [Parameter(Mandatory = true, Position = 0, ParameterSetName = ZabbixParameterSets.ByName)]
+    [ZabbixName]
+    [ValidateNotNullOrWhiteSpace]
     [ZabbixCompleter<ZabbixItem>]
-    public ZabbixReference<ZabbixItem>[]? InputObject { get; set; }
+    public override string[]? Name { get; set; }
+
+    /// <summary>The items whose history to clear, by id. A piped id selects the same way.</summary>
+    [Parameter(Mandatory = true, ParameterSetName = ZabbixParameterSets.ById)]
+    [ZabbixId]
+    [ValidateRange(ValidateRangeKind.Positive)]
+    public override ulong[]? Id { get; set; }
 
     /// <summary>Clears without asking (both questions); <c>-WhatIf</c> and an explicit <c>-Confirm</c> still apply.</summary>
     [Parameter]
@@ -26,7 +32,13 @@ public sealed class ClearZbxHistoryCommand : ZabbixServerCmdlet
     private bool _noToAll;
 
     /// <inheritdoc/>
-    protected override void ProcessRecord() => _items.AddRange(InputObject!);
+    private protected override string Doing => "clear the history of";
+
+    /// <inheritdoc/>
+    protected override void ProcessRecord()
+    {
+        if (TryTargets(out List<ZabbixReference<ZabbixItem>> references)) _items.AddRange(references);
+    }
 
     /// <inheritdoc/>
     protected override void EndProcessing()

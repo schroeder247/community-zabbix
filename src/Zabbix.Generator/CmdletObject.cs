@@ -14,6 +14,7 @@ namespace Community.Zabbix.Generator;
 /// <param name="Unhidden">The properties its fields take where their own names would hide a <c>PSCmdlet</c> member.</param>
 /// <param name="View">The wire fields of its read record's default table, in column order; empty when the rule over the
 /// record picks them (<see cref="ZabbixTypesEmitter.TableColumns"/>).</param>
+/// <param name="Credentials">The user name and password pairs its requests carry, each also taken as one credential.</param>
 internal sealed record CmdletObject(
     string Object,
     string? Skip,
@@ -24,4 +25,5 @@ internal sealed record CmdletObject(
     EquatableArray<ValueForm> ValueForms,
     NameFields? Names,
     EquatableArray<UnhiddenField> Unhidden,
-    EquatableArray<string> View);
+    EquatableArray<string> View,
+    EquatableArray<CredentialPair> Credentials = default);

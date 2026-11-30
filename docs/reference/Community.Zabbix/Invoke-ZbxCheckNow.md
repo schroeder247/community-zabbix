@@ -7,13 +7,27 @@ Asks the server to check items now.
 
 ## SYNTAX
 
+### Pipeline (Default)
+
 ```
-Invoke-ZbxCheckNow [-InputObject] <ZabbixReference<ZabbixItem>[]> [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Invoke-ZbxCheckNow [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ByName
+
+```
+Invoke-ZbxCheckNow [-Name] <string[]> [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ById
+
+```
+Invoke-ZbxCheckNow -Id <ulong[]> [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-The Invoke-ZbxCheckNow cmdlet asks the server to poll the items given to -InputObject (names, ids or piped items) at once, rather than at their next scheduled check, with task.create; it is the frontend's Execute now. Only polled items can be checked now; a trapper, dependent or active agent item cannot. The command writes the id of each task it created, which Get-ZbxTask reads, and -WhatIf shows what it would ask.
+The Invoke-ZbxCheckNow cmdlet asks the server to poll the items given to -Name, -Id or the pipeline at once, rather than at their next scheduled check, with task.create; it is the frontend's Execute now. Only polled items can be checked now; a trapper, dependent or active agent item cannot. The command writes the id of each task it created, which Get-ZbxTask reads, and -WhatIf shows what it would ask.
 
 ## EXAMPLES
 
@@ -36,19 +50,34 @@ Get-ZbxTask reads the task the command created; Status shows whether it ran.
 
 ## PARAMETERS
 
-### -InputObject
+### -Name
 
-The items: ids, names or objects.
+The items to poll now, by name: case-insensitive and exact, with no wildcards; a name two items share (on two hosts) is an error, and neither is polled. A piped name selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ZabbixReference<ZabbixItem>[]` |
-| Parameter sets | (All) |
-| Aliases | Id |
+| Type | `string[]` |
+| Parameter sets | ByName |
+| Aliases | none |
 | Required | True |
 | Position | 0 |
 | Default value | None |
-| Pipeline input | True (ByValue) |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -Id
+
+The items to poll now, by id. A piped id selects the same way.
+
+| | |
+| --- | --- |
+| Type | `ulong[]` |
+| Parameter sets | ById |
+| Aliases | none |
+| Required | True |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
 | Wildcards | False |
 
 ### -Connection
@@ -80,7 +109,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ZabbixReference<ZabbixItem>[]`: Bound to -InputObject (ByValue). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
+- `PSObject[]`: The objects to act on, from the pipeline: an object a Get- command wrote, an id (a decimal text or an integer), or, where a name identifies the object, any other text as its name; a record without the object's id names it by its Name, so an Import-Csv row with an id or a Name column works.
 
 ## OUTPUTS
 

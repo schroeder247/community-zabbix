@@ -7,13 +7,21 @@ Creates a user.
 
 ## SYNTAX
 
+### Fields (Default)
+
 ```
-New-ZbxUser [[-UserName] <string>] [-FirstName <string>] [-LastName <string>] [-Password <SecureString>] [-Url <string>] [-AutoLogin <bool>] [-AutoLogout <string>] [-Language <string>] [-Refresh <string>] [-Theme <string>] [-RowsPerPage <int>] [-Timezone <string>] [-RoleId <ulong>] [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>] [-Media <ZabbixUserMediaRequest[]>] [-DefaultMaintenancePeriod <string>] [-AdditionalProperty <Hashtable>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxUser [-UserName] <string> [-FirstName <string>] [-LastName <string>] [-Password <SecureString>] [-Url <string>] [-AutoLogin <bool>] [-AutoLogout <string>] [-Language <string>] [-Refresh <string>] [-Theme <string>] [-RowsPerPage <int>] [-Timezone <string>] [-Role <ZabbixReference<ZabbixRole>>] [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>] [-Media <ZabbixUserMediaRequest[]>] [-DefaultMaintenancePeriod <string>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### AdditionalProperty
+
+```
+New-ZbxUser [[-UserName] <string>] [-FirstName <string>] [-LastName <string>] [-Password <SecureString>] [-Url <string>] [-AutoLogin <bool>] [-AutoLogout <string>] [-Language <string>] [-Refresh <string>] [-Theme <string>] [-RowsPerPage <int>] [-Timezone <string>] [-Role <ZabbixReference<ZabbixRole>>] [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>] [-Media <ZabbixUserMediaRequest[]>] [-DefaultMaintenancePeriod <string>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-A user is an account that logs in to the frontend or the API, with its role, its user groups and the media it is notified on. The New-ZbxUser cmdlet sends user.create with one request field per parameter, then reads the new user back with user.get and writes it. The server requires -UserName; -AdditionalProperty sets any other field by its API name and wins over a parameter. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
+A user is an account that logs in to the frontend or the API, with its role, its user groups and the media it is notified on. The New-ZbxUser cmdlet sends user.create with one request field per parameter, then reads the new user back with user.get and writes it. -UserName is required, as the server requires it, unless -AdditionalProperty, which sets any other field by its API name and wins over a parameter, carries it. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -21,18 +29,18 @@ A user is an account that logs in to the frontend or the API, with its role, its
 
 ```powershell
 $password = ConvertTo-SecureString 'Chang3-me-at-first-login!' -AsPlainText -Force
-New-ZbxUser -UserName 'jdoe' -FirstName 'John' -LastName 'Doe' -Password $password -RoleId (Get-ZbxRole -Name 'User role').RoleId -UserGroup 'Operators' |
+New-ZbxUser -UserName 'jdoe' -FirstName 'John' -LastName 'Doe' -Password $password -Role 'User role' -UserGroup 'Operators' |
     Select-Object UserId, UserName, FirstName, LastName, RoleId
 ```
 
--Password is a SecureString; -RoleId is required (read it with Get-ZbxRole) and -UserGroup takes group names, ids or objects. The created user is read back and written to the pipeline.
+-Password is a SecureString; -Role is required and, as -UserGroup, takes a name, an id or the object. The created user is read back and written to the pipeline.
 
 ### Example 2: Give the new user an e-mail address to be notified on
 
 ```powershell
 $email = Get-ZbxMediaType -Name 'Email'
 $password = ConvertTo-SecureString 'Chang3-me-at-first-login!' -AsPlainText -Force
-$null = New-ZbxUser -UserName 'asmith' -FirstName 'Ann' -LastName 'Smith' -Password $password -RoleId (Get-ZbxRole -Name 'User role').RoleId -UserGroup 'Operators' -Media @{ mediatypeid = $email.MediaTypeId; sendto = @('asmith@example.com'); severity = 48; period = '1-5,08:00-18:00' }
+$null = New-ZbxUser -UserName 'asmith' -FirstName 'Ann' -LastName 'Smith' -Password $password -Role 'User role' -UserGroup 'Operators' -Media @{ mediatypeid = $email.MediaTypeId; sendto = @('asmith@example.com'); severity = 48; period = '1-5,08:00-18:00' }
 Get-ZbxUser -Name 'asmith' -SelectUserGroups | Select-Object UserName, @{ n = 'Groups'; e = { $_.UserGroups.Name -join ', ' } }
 ```
 
@@ -42,10 +50,10 @@ Get-ZbxUser -Name 'asmith' -SelectUserGroups | Select-Object UserName, @{ n = 'G
 
 ```powershell
 $rows = 'UserName,FirstName,LastName', '"jdoe",John,Doe' | ConvertFrom-Csv
-$role = (Get-ZbxRole -Name 'User role').RoleId
+$role = Get-ZbxRole -Name 'User role'
 foreach ($row in $rows) {
     $random = ConvertTo-SecureString ([Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(24))) -AsPlainText -Force
-    New-ZbxUser -UserName $row.UserName -FirstName $row.FirstName -LastName $row.LastName -Password $random -RoleId $role -UserGroup 'Operators' -WhatIf
+    New-ZbxUser -UserName $row.UserName -FirstName $row.FirstName -LastName $row.LastName -Password $random -Role $role -UserGroup 'Operators' -WhatIf
 }
 ```
 
@@ -60,9 +68,9 @@ Login name of the user; must be unique. Required.
 | | |
 | --- | --- |
 | Type | `string` |
-| Parameter sets | (All) |
+| Parameter sets | Fields, AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True, False |
 | Position | 0 |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
@@ -233,15 +241,15 @@ Time zone of the user, such as Europe/London, or default for the system default.
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -RoleId
+### -Role
 
-ID of the user role, which sets the user type and what the user may access.
+ID of the user role, which sets the user type and what the user may access. An id, a name, or the object (e.g. from Get-ZbxRole).
 
 | | |
 | --- | --- |
-| Type | `ulong` |
+| Type | `ZabbixReference<ZabbixRole>` |
 | Parameter sets | (All) |
-| Aliases | none |
+| Aliases | RoleId |
 | Required | False |
 | Position | Named |
 | Default value | None |
@@ -295,14 +303,14 @@ Default duration offered when this user creates a maintenance, from 5 minutes to
 
 ### -AdditionalProperty
 
-Extra fields merged onto the request last, winning over every parameter: keys are the API's field names (or the request's property names, case-insensitively); a nested value may be a hashtable or an array.
+Extra fields merged onto the request last, winning over every parameter: keys are the API's field names (or the request's property names, case-insensitively); a nested value may be a hashtable or an array. Given, the fields the server requires are optional parameters, as it may carry them.
 
 | | |
 | --- | --- |
 | Type | `Hashtable` |
-| Parameter sets | (All) |
+| Parameter sets | AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True |
 | Position | Named |
 | Default value | None |
 | Pipeline input | False |
@@ -355,7 +363,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 - `string`: Bound to -UserName (ByPropertyName), -FirstName (ByPropertyName), -LastName (ByPropertyName), -Url (ByPropertyName), -AutoLogout (ByPropertyName), -Language (ByPropertyName), -Refresh (ByPropertyName), -Theme (ByPropertyName), -Timezone (ByPropertyName), -DefaultMaintenancePeriod (ByPropertyName). Text.
 - `bool`: Bound to -AutoLogin (ByPropertyName). True or false.
 - `int`: Bound to -RowsPerPage (ByPropertyName). A number.
-- `ulong`: Bound to -RoleId (ByPropertyName).
+- `ZabbixReference<ZabbixRole>`: Bound to -Role (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixReference<ZabbixUserGroup>[]`: Bound to -UserGroup (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixUserMediaRequest[]`: Bound to -Media (ByPropertyName). medias of a ZabbixUserCreateRequest.
 

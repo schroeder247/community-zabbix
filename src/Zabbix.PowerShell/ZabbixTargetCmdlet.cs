@@ -5,8 +5,9 @@ using System.Management.Automation;
 namespace Community.Zabbix.PowerShell;
 
 /// <summary>
-/// Provides the base of a command that acts on objects of one kind it is given (every generated <c>Set-</c> and
-/// <c>Remove-</c>), in <c>Get-</c>'s shape: three parameter sets, one for each way to say which objects. <c>-Name</c>
+/// Provides the base of a command that acts on objects of one kind it is given (every <c>Set-</c> and <c>Remove-</c>, and
+/// the hand-written commands such as <c>Disable-ZbxHost</c>, <c>Unblock-ZbxUser</c> and <c>Clear-ZbxHistory</c>), in
+/// <c>Get-</c>'s shape: three parameter sets, one for each way to say which objects. <c>-Name</c>
 /// names them (<c>ByName</c>: exact and case-insensitive, one object per name), <c>-Id</c> gives their ids
 /// (<c>ById</c>), and the default set (<c>Pipeline</c>) takes them from the pipeline through the hidden
 /// <see cref="InputObject"/>: objects of <typeparamref name="TEntity"/>, ids, names, and records that carry an id or a
@@ -49,6 +50,13 @@ public abstract class ZabbixTargetCmdlet<TEntity> : ZabbixServerCmdlet
 
     /// <summary>What the command does to the objects, as its messages say it: <c>change</c>, <c>remove</c>.</summary>
     private protected abstract string Doing { get; }
+
+    /// <summary>
+    /// A piped record of another kind that is the same object, as its reference (a problem's event, which has the problem's
+    /// id); <see langword="null"/> when <paramref name="value"/> is none. The base knows none.
+    /// </summary>
+    /// <param name="value">The piped object, unwrapped.</param>
+    private protected virtual ZabbixReference<TEntity>? Equivalent(object value) => null;
 
     /// <summary>The parameters written on the command line: what the pipeline binds is what a record adds to them.</summary>
     private protected IReadOnlySet<string> Written { get; private set; } = new HashSet<string>();
@@ -147,9 +155,9 @@ public abstract class ZabbixTargetCmdlet<TEntity> : ZabbixServerCmdlet
             why = $"it is $null, which names no {shape.Noun}";
             return null;
         }
-        if (ZabbixReference<TEntity>.TryFrom(item, out ZabbixReference<TEntity>? reference))
+        if ((ZabbixReference<TEntity>.TryFrom(item, out ZabbixReference<TEntity>? reference) ? reference : Equivalent(value)) is { } found)
         {
-            if (reference.Id is not 0) return reference;
+            if (found.Id is not 0) return found;
             why = $"0 is Zabbix's id for no {shape.Noun}";
             return null;
         }

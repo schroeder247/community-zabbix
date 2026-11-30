@@ -7,11 +7,13 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// <summary>
 /// <para type="synopsis">Stops monitoring hosts (<c>host.update status=1</c>).</para>
 /// </summary>
-[Cmdlet(VerbsLifecycle.Disable, "ZbxHost", SupportsShouldProcess = true)]
+[Cmdlet(VerbsLifecycle.Disable, "ZbxHost", DefaultParameterSetName = ZabbixParameterSets.Pipeline, SupportsShouldProcess = true)]
 [OutputType(typeof(ZabbixHost))]
 public sealed class DisableZbxHostCommand : ZabbixHostStatusCommand
 {
     private protected override ZabbixHostStatus Status => ZabbixHostStatus.Disabled;
+
+    private protected override string Doing => "disable";
 
     private protected override string Action => "Disable host";
 }

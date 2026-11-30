@@ -1,7 +1,7 @@
 # This Source Code Form is subject to the terms of the Mozilla Public
 # License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
-Start-ZbxWatch -Name 'requests' -HostName 'web-01' -Key 'app.requests'
-Start-ZbxWatch -Name 'linux' -Group 'Linux servers'
+Start-ZbxWatch -Name 'requests' -Host 'web-01' -Key 'app.requests'
+Start-ZbxWatch -Name 'linux' -HostGroup 'Linux servers'
 
 <#
 .SYNOPSIS

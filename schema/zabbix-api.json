@@ -56959,7 +56959,7 @@
     "noun": "host dashboard",
     "role": "that a host shows from its templates",
     "sample": "Web App overview",
-    "liveSetup": "Add-ZbxHostTemplate -InputObject 'web-01' -Template 'Web App'"
+    "liveSetup": "Add-ZbxHostTemplate -Host 'web-01' -Template 'Web App'"
    },
    "idField": "dashboardid",
    "model": "HostDashboard",
@@ -57404,7 +57404,7 @@
     "noun": "icon map",
     "role": "that pick map icons from host inventory",
     "sample": "Server icons",
-    "create": "-DefaultIconId (Get-ZbxImage -Name 'Server_(96)').ImageId -Mapping @{ iconid = (Get-ZbxImage -Name 'Router_(96)').ImageId; expression = 'router'; inventory_link = 1 }",
+    "create": "-DefaultIcon 'Server_(96)' -Mapping @{ iconid = (Get-ZbxImage -Name 'Router_(96)').ImageId; expression = 'router'; inventory_link = 1 }",
     "change": "-NewName 'Server and router icons'",
     "changeNote": "Renames {target} to Server and router icons."
    },
@@ -58268,7 +58268,7 @@
     "noun": "scheduled report",
     "role": "that email dashboards on a schedule",
     "sample": "Weekly ops summary",
-    "create": "-DashboardId (Get-ZbxDashboard -Name 'Ops overview').DashboardId -Cycle Weekly -Weekdays 1 -User @{ userid = (Get-ZbxUser -Name 'Admin').UserId }",
+    "create": "-Dashboard 'Ops overview' -Cycle Weekly -Weekdays 1 -User @{ userid = (Get-ZbxUser -Name 'Admin').UserId }",
     "change": "-Status Disabled",
     "changeNote": "Disables {target}, so it is not sent until it is enabled again.",
     "createNote": "-Weekdays is a bit set of the days a weekly report goes out, 1 for Monday to 64 for Sunday; the command writes the new report, read back from the server."
@@ -59294,7 +59294,7 @@
     "noun": "user",
     "role": "that log in to Zabbix",
     "sample": "jdoe",
-    "create": "-RoleId (Get-ZbxRole -Name 'User role').RoleId -UserGroup 'Operators' -Password (Read-Host -AsSecureString 'Password')",
+    "create": "-Role 'User role' -UserGroup 'Operators' -Password (Read-Host -AsSecureString 'Password')",
     "change": "-Language 'de_DE'",
     "changeNote": "Shows the frontend to {target} in German."
    },
@@ -59771,7 +59771,23 @@
    "parentTemplateid": "template",
    "action_userid": "user",
    "parentid": "service",
-   "childid": "service"
+   "childid": "service",
+   "roleid": "role",
+   "mfaid": "mfa",
+   "userdirectoryid": "userdirectory",
+   "dashboardid": "dashboard",
+   "iconmapid": "iconmap",
+   "backgroundid": "image",
+   "default_iconid": "image",
+   "valuemapid": "valuemap",
+   "master_itemid": "item",
+   "ruleid": "discoveryrule",
+   "ymin_itemid": "item",
+   "ymax_itemid": "item",
+   "ldap_userdirectoryid": "userdirectory",
+   "disabled_usrgrpid": "usergroup",
+   "alert_usrgrpid": "usergroup",
+   "discovery_groupid": "hostgroup"
   },
   "owners": {
    "template": {
@@ -59796,6 +59812,30 @@
    "configuration": {
     "skip": "Export-/Import-ZbxConfiguration are hand-written"
    },
+   "connector": {
+    "credentials": {
+     "Credential": [
+      "username",
+      "password"
+     ]
+    }
+   },
+   "discoveryrule": {
+    "credentials": {
+     "Credential": [
+      "username",
+      "password"
+     ]
+    }
+   },
+   "discoveryruleprototype": {
+    "credentials": {
+     "Credential": [
+      "username",
+      "password"
+     ]
+    }
+   },
    "history": {
     "manyPerId": "itemid",
     "view": [
@@ -59810,6 +59850,12 @@
     "names": {
      "display": "name",
      "technical": "host"
+    },
+    "credentials": {
+     "IpmiCredential": [
+      "ipmi_username",
+      "ipmi_password"
+     ]
     }
    },
    "hostprototype": {
@@ -59820,6 +59866,55 @@
    },
    "housekeeping": {
     "skip": "Get-/Set-ZbxHousekeeping, on the singleton bases"
+   },
+   "item": {
+    "view": [
+     "itemid",
+     "name",
+     "key_",
+     "hostid",
+     "lastvalue",
+     "lastclock"
+    ],
+    "credentials": {
+     "Credential": [
+      "username",
+      "password"
+     ]
+    }
+   },
+   "itemprototype": {
+    "credentials": {
+     "Credential": [
+      "username",
+      "password"
+     ]
+    }
+   },
+   "mediatype": {
+    "credentials": {
+     "Credential": [
+      "username",
+      "passwd"
+     ]
+    }
+   },
+   "problem": {
+    "view": [
+     "eventid",
+     "name",
+     "severity",
+     "clock",
+     "acknowledged"
+    ]
+   },
+   "script": {
+    "credentials": {
+     "Credential": [
+      "username",
+      "password"
+     ]
+    }
    },
    "serverinfo": {
     "skip": "Get-ZbxServerInfo is hand-written"
@@ -59860,6 +59955,12 @@
    "userdirectory": {
     "unhide": {
      "host": "LdapHost"
+    },
+    "credentials": {
+     "BindCredential": [
+      "bind_dn",
+      "bind_password"
+     ]
     }
    },
    "usermacro": {
@@ -59868,25 +59969,6 @@
       "ZabbixUserMacroName"
      ]
     }
-   },
-   "item": {
-    "view": [
-     "itemid",
-     "name",
-     "key_",
-     "hostid",
-     "lastvalue",
-     "lastclock"
-    ]
-   },
-   "problem": {
-    "view": [
-     "eventid",
-     "name",
-     "severity",
-     "clock",
-     "acknowledged"
-    ]
    }
   },
   "builders": [
@@ -60140,6 +60222,23 @@
     "parameter": "Severity",
     "summary": "Only the problems or events of these severities: one or more of NotClassified, Information, Warning, Average, High and Disaster."
    }
-  }
+  },
+  "globalNames": [
+   "dashboard",
+   "drule",
+   "hostgroup",
+   "iconmap",
+   "image",
+   "mediatype",
+   "mfa",
+   "proxy",
+   "proxygroup",
+   "role",
+   "script",
+   "templategroup",
+   "user",
+   "userdirectory",
+   "usergroup"
+  ]
  }
 }

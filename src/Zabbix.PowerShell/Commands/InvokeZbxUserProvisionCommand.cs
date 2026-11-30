@@ -7,20 +7,32 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// <summary>
 /// <para type="synopsis">Provisions users from their directory's mapped groups and media (<c>user.provision</c>).</para>
 /// </summary>
-[Cmdlet(VerbsLifecycle.Invoke, "ZbxUserProvision", SupportsShouldProcess = true)]
-public sealed class InvokeZbxUserProvisionCommand : ZabbixServerCmdlet
+[Cmdlet(VerbsLifecycle.Invoke, "ZbxUserProvision", DefaultParameterSetName = ZabbixParameterSets.Pipeline, SupportsShouldProcess = true)]
+public sealed class InvokeZbxUserProvisionCommand : ZabbixTargetCmdlet<ZabbixUser>
 {
-    /// <summary>The users: ids, names or objects.</summary>
-    [Parameter(Mandatory = true, Position = 0, ValueFromPipeline = true)]
-    [Alias("Id")]
-    [ZabbixReference<ZabbixUser>]
+    /// <summary>The users to provision, by user name: case-insensitive and exact, with no wildcards; a name two users share is an error, and neither is provisioned. A piped name selects the same way.</summary>
+    [Parameter(Mandatory = true, Position = 0, ParameterSetName = ZabbixParameterSets.ByName)]
+    [ZabbixName]
+    [ValidateNotNullOrWhiteSpace]
     [ZabbixCompleter<ZabbixUser>]
-    public ZabbixReference<ZabbixUser>[]? InputObject { get; set; }
+    public override string[]? Name { get; set; }
+
+    /// <summary>The users to provision, by id. A piped id selects the same way.</summary>
+    [Parameter(Mandatory = true, ParameterSetName = ZabbixParameterSets.ById)]
+    [ZabbixId]
+    [ValidateRange(ValidateRangeKind.Positive)]
+    public override ulong[]? Id { get; set; }
 
     private readonly List<ZabbixReference<ZabbixUser>> _users = [];
 
     /// <inheritdoc/>
-    protected override void ProcessRecord() => _users.AddRange(InputObject!);
+    private protected override string Doing => "provision";
+
+    /// <inheritdoc/>
+    protected override void ProcessRecord()
+    {
+        if (TryTargets(out List<ZabbixReference<ZabbixUser>> references)) _users.AddRange(references);
+    }
 
     /// <inheritdoc/>
     protected override void EndProcessing()

@@ -7,20 +7,34 @@ Applies a template group's permissions to its subgroups.
 
 ## SYNTAX
 
+### Pipeline (Default)
+
 ```
-Invoke-ZbxTemplateGroupPropagation [-InputObject] <ZabbixReference<ZabbixTemplateGroup>[]> [-Permissions] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Invoke-ZbxTemplateGroupPropagation [-Permissions] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ByName
+
+```
+Invoke-ZbxTemplateGroupPropagation [-Name] <string[]> [-Permissions] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ById
+
+```
+Invoke-ZbxTemplateGroupPropagation -Id <ulong[]> [-Permissions] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-The Invoke-ZbxTemplateGroupPropagation cmdlet copies the user group permissions of the template groups given to -InputObject (names, ids or piped groups) to their subgroups, with templategroup.propagate; a subgroup is a group whose name starts with the group's name and a slash, such as Templates/Web/Shop. -Permissions is required by the server. The command writes nothing, and -WhatIf shows what it would change.
+The Invoke-ZbxTemplateGroupPropagation cmdlet copies the user group permissions of the template groups given to -Name, -Id or the pipeline to their subgroups, with templategroup.propagate; a subgroup is a group whose name starts with the group's name and a slash, such as Templates/Web/Shop. -Permissions is required by the server. The command writes nothing, and -WhatIf shows what it would change.
 
 ## EXAMPLES
 
 ### Example 1: Give a template group's subgroups its permissions
 
 ```powershell
-Invoke-ZbxTemplateGroupPropagation -InputObject 'Templates/Web' -Permissions
+Invoke-ZbxTemplateGroupPropagation -Name 'Templates/Web' -Permissions
 ```
 
 Every user group with a permission on Templates/Web gets the same permission on Templates/Web/...
@@ -35,19 +49,34 @@ Get-ZbxTemplateGroup | Invoke-ZbxTemplateGroupPropagation -Permissions -WhatIf
 
 ## PARAMETERS
 
-### -InputObject
+### -Name
 
-The template groups: ids, names or objects.
+The template groups to propagate, by name: case-insensitive and exact, with no wildcards; a name two template groups share is an error, and neither is propagated. A piped name selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ZabbixReference<ZabbixTemplateGroup>[]` |
-| Parameter sets | (All) |
-| Aliases | Id |
+| Type | `string[]` |
+| Parameter sets | ByName |
+| Aliases | none |
 | Required | True |
 | Position | 0 |
 | Default value | None |
-| Pipeline input | True (ByValue) |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -Id
+
+The template groups to propagate, by id. A piped id selects the same way.
+
+| | |
+| --- | --- |
+| Type | `ulong[]` |
+| Parameter sets | ById |
+| Aliases | none |
+| Required | True |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
 | Wildcards | False |
 
 ### -Permissions
@@ -109,7 +138,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ZabbixReference<ZabbixTemplateGroup>[]`: Bound to -InputObject (ByValue). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
+- `PSObject[]`: The objects to act on, from the pipeline: an object a Get- command wrote, an id (a decimal text or an integer), or, where a name identifies the object, any other text as its name; a record without the object's id names it by its Name, so an Import-Csv row with an id or a Name column works.
 
 ## OUTPUTS
 

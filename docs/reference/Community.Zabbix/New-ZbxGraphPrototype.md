@@ -7,13 +7,21 @@ Creates a graph prototype.
 
 ## SYNTAX
 
+### Fields (Default)
+
 ```
-New-ZbxGraphPrototype [[-Name] <string>] [-Uuid <string>] [-Discover <ZabbixDiscoverMode>] [-YMinItemId <ulong>] [-YMaxItemId <ulong>] [-GraphItem <ZabbixGraphPrototypeGraphItemRequest[]>] [-Width <int>] [-Height <int>] [-YAxisMin <double>] [-YAxisMax <double>] [-ShowWorkPeriod <bool>] [-ShowTriggers <bool>] [-GraphType <ZabbixGraphType>] [-ShowLegend <bool>] [-Show3d <bool>] [-PercentLeft <double>] [-PercentRight <double>] [-YMinType <ZabbixGraphYAxisType>] [-YMaxType <ZabbixGraphYAxisType>] [-AdditionalProperty <Hashtable>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxGraphPrototype [-Name] <string> [-Uuid <string>] [-Discover <ZabbixDiscoverMode>] [-YMinItemId <ulong>] [-YMaxItemId <ulong>] -GraphItem <ZabbixGraphPrototypeGraphItemRequest[]> [-Width <int>] [-Height <int>] [-YAxisMin <double>] [-YAxisMax <double>] [-ShowWorkPeriod <bool>] [-ShowTriggers <bool>] [-GraphType <ZabbixGraphType>] [-ShowLegend <bool>] [-Show3d <bool>] [-PercentLeft <double>] [-PercentRight <double>] [-YMinType <ZabbixGraphYAxisType>] [-YMaxType <ZabbixGraphYAxisType>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### AdditionalProperty
+
+```
+New-ZbxGraphPrototype [[-Name] <string>] [-Uuid <string>] [-Discover <ZabbixDiscoverMode>] [-YMinItemId <ulong>] [-YMaxItemId <ulong>] [-GraphItem <ZabbixGraphPrototypeGraphItemRequest[]>] [-Width <int>] [-Height <int>] [-YAxisMin <double>] [-YAxisMax <double>] [-ShowWorkPeriod <bool>] [-ShowTriggers <bool>] [-GraphType <ZabbixGraphType>] [-ShowLegend <bool>] [-Show3d <bool>] [-PercentLeft <double>] [-PercentRight <double>] [-YMinType <ZabbixGraphYAxisType>] [-YMaxType <ZabbixGraphYAxisType>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-A graph prototype is the pattern a discovery rule turns into one graph per entity it finds. The New-ZbxGraphPrototype cmdlet sends graphprototype.create with one request field per parameter, then reads the new graph prototype back with graphprototype.get and writes it. The server requires -Name and -GraphItem; -AdditionalProperty sets any other field by its API name and wins over a parameter. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
+A graph prototype is the pattern a discovery rule turns into one graph per entity it finds. The New-ZbxGraphPrototype cmdlet sends graphprototype.create with one request field per parameter, then reads the new graph prototype back with graphprototype.get and writes it. -Name and -GraphItem are required, as the server requires them, unless -AdditionalProperty, which sets any other field by its API name and wins over a parameter, carries them. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -50,9 +58,9 @@ Graph prototype name; low-level discovery macros are allowed.
 | | |
 | --- | --- |
 | Type | `string` |
-| Parameter sets | (All) |
+| Parameter sets | Fields, AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True, False |
 | Position | 0 |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
@@ -110,9 +118,9 @@ The items to draw in the graph prototype; required, and at least one must be an 
 | | |
 | --- | --- |
 | Type | `ZabbixGraphPrototypeGraphItemRequest[]` |
-| Parameter sets | (All) |
+| Parameter sets | Fields, AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True, False |
 | Position | Named |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
@@ -315,14 +323,14 @@ How the maximum of the Y axis is determined: 0 (the default) calculated, 1 a fix
 
 ### -AdditionalProperty
 
-Extra fields merged onto the request last, winning over every parameter: keys are the API's field names (or the request's property names, case-insensitively); a nested value may be a hashtable or an array.
+Extra fields merged onto the request last, winning over every parameter: keys are the API's field names (or the request's property names, case-insensitively); a nested value may be a hashtable or an array. Given, the fields the server requires are optional parameters, as it may carry them.
 
 | | |
 | --- | --- |
 | Type | `Hashtable` |
-| Parameter sets | (All) |
+| Parameter sets | AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True |
 | Position | Named |
 | Default value | None |
 | Pipeline input | False |

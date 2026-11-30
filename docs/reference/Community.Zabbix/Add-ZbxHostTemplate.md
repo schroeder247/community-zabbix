@@ -8,23 +8,23 @@ Links templates to hosts.
 ## SYNTAX
 
 ```
-Add-ZbxHostTemplate [-InputObject] <ZabbixReference<ZabbixHost>[]> [-Template] <ZabbixReference<ZabbixTemplate>> [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Add-ZbxHostTemplate [-HostReference] <ZabbixReference<ZabbixHost>[]> [-Template] <ZabbixReference<ZabbixTemplate>> [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-The Add-ZbxHostTemplate cmdlet links the template in -Template to the hosts given to -InputObject (names, ids or piped hosts) with host.massadd; the templates already linked stay. Each host then gets the template's items, triggers, graphs, discovery rules and dashboards. The command writes nothing unless -PassThru is given, and needs a connection made with Connect-ZbxServer.
+The Add-ZbxHostTemplate cmdlet links the template in -Template to the hosts given to -Host (names, ids or piped hosts) with host.massadd; the templates already linked stay. Each host then gets the template's items, triggers, graphs, discovery rules and dashboards. The command writes nothing unless -PassThru is given, and needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
 ### Example 1: Link a template to a host
 
 ```powershell
-Add-ZbxHostTemplate -InputObject 'db-01' -Template 'Web App'
+Add-ZbxHostTemplate -Host 'db-01' -Template 'Web App'
 Get-ZbxHost -Name 'db-01' -SelectParentTemplates | ForEach-Object { $_.ParentTemplates.HostName }
 ```
 
--InputObject (position 0) takes the host and -Template (position 1) the template, each by name, id or object.
+-Host (position 0) takes the host and -Template (position 1) the template, each by name, id or object.
 
 ### Example 2: Link a template to every host of a group
 
@@ -36,15 +36,15 @@ The hosts piped from Get-ZbxHost are linked in one call; -PassThru writes them b
 
 ## PARAMETERS
 
-### -InputObject
+### -HostReference
 
-The hosts: ids, names or objects.
+The hosts to link the template to: ids, technical names, or objects (e.g. from Get-ZbxHost), given here or piped.
 
 | | |
 | --- | --- |
 | Type | `ZabbixReference<ZabbixHost>[]` |
 | Parameter sets | (All) |
-| Aliases | Id, HostId |
+| Aliases | Host |
 | Required | True |
 | Position | 0 |
 | Default value | None |
@@ -125,7 +125,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ZabbixReference<ZabbixHost>[]`: Bound to -InputObject (ByValue). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
+- `ZabbixReference<ZabbixHost>[]`: Bound to -HostReference (ByValue). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 
 ## OUTPUTS
 

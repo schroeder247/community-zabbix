@@ -7,21 +7,33 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// <summary>
 /// <para type="synopsis">Asks the server to poll items now, rather than at their next scheduled check (<c>task.create</c>, <c>ZBX_TM_TASK_CHECK_NOW</c>).</para>
 /// </summary>
-[Cmdlet(VerbsLifecycle.Invoke, "ZbxCheckNow", SupportsShouldProcess = true)]
+[Cmdlet(VerbsLifecycle.Invoke, "ZbxCheckNow", DefaultParameterSetName = ZabbixParameterSets.Pipeline, SupportsShouldProcess = true)]
 [OutputType(typeof(ulong))]
-public sealed class InvokeZbxCheckNowCommand : ZabbixServerCmdlet
+public sealed class InvokeZbxCheckNowCommand : ZabbixTargetCmdlet<ZabbixItem>
 {
-    /// <summary>The items: ids, names or objects.</summary>
-    [Parameter(Mandatory = true, Position = 0, ValueFromPipeline = true)]
-    [Alias("Id")]
-    [ZabbixReference<ZabbixItem>]
+    /// <summary>The items to poll now, by name: case-insensitive and exact, with no wildcards; a name two items share (on two hosts) is an error, and neither is polled. A piped name selects the same way.</summary>
+    [Parameter(Mandatory = true, Position = 0, ParameterSetName = ZabbixParameterSets.ByName)]
+    [ZabbixName]
+    [ValidateNotNullOrWhiteSpace]
     [ZabbixCompleter<ZabbixItem>]
-    public ZabbixReference<ZabbixItem>[]? InputObject { get; set; }
+    public override string[]? Name { get; set; }
+
+    /// <summary>The items to poll now, by id. A piped id selects the same way.</summary>
+    [Parameter(Mandatory = true, ParameterSetName = ZabbixParameterSets.ById)]
+    [ZabbixId]
+    [ValidateRange(ValidateRangeKind.Positive)]
+    public override ulong[]? Id { get; set; }
 
     private readonly List<ZabbixReference<ZabbixItem>> _items = [];
 
     /// <inheritdoc/>
-    protected override void ProcessRecord() => _items.AddRange(InputObject!);
+    private protected override string Doing => "check now";
+
+    /// <inheritdoc/>
+    protected override void ProcessRecord()
+    {
+        if (TryTargets(out List<ZabbixReference<ZabbixItem>> references)) _items.AddRange(references);
+    }
 
     /// <inheritdoc/>
     protected override void EndProcessing()

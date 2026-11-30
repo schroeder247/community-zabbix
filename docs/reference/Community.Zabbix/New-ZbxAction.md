@@ -7,13 +7,21 @@ Creates an action.
 
 ## SYNTAX
 
+### Fields (Default)
+
 ```
-New-ZbxAction [[-Name] <string>] [[-EventSource] <ZabbixEventSource>] [-Status <ZabbixActionStatus>] [-EscalationPeriod <string>] [-PauseSymptoms <bool>] [-PauseSuppressed <bool>] [-Filter <ZabbixActionFilterRequest>] [-Operation <ZabbixActionOperationRequest[]>] [-RecoveryOperation <ZabbixActionRecoveryOperationRequest[]>] [-UpdateOperation <ZabbixActionUpdateOperationRequest[]>] [-NotifyIfCanceled <bool>] [-AdditionalProperty <Hashtable>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxAction [-Name] <string> [-EventSource] <ZabbixEventSource> [-Status <ZabbixActionStatus>] [-EscalationPeriod <string>] [-PauseSymptoms <bool>] [-PauseSuppressed <bool>] [-Filter <ZabbixActionFilterRequest>] [-Operation <ZabbixActionOperationRequest[]>] [-RecoveryOperation <ZabbixActionRecoveryOperationRequest[]>] [-UpdateOperation <ZabbixActionUpdateOperationRequest[]>] [-NotifyIfCanceled <bool>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### AdditionalProperty
+
+```
+New-ZbxAction [[-Name] <string>] [[-EventSource] <ZabbixEventSource>] [-Status <ZabbixActionStatus>] [-EscalationPeriod <string>] [-PauseSymptoms <bool>] [-PauseSuppressed <bool>] [-Filter <ZabbixActionFilterRequest>] [-Operation <ZabbixActionOperationRequest[]>] [-RecoveryOperation <ZabbixActionRecoveryOperationRequest[]>] [-UpdateOperation <ZabbixActionUpdateOperationRequest[]>] [-NotifyIfCanceled <bool>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-An action reacts to events: when its conditions match a trigger, discovery, autoregistration, internal or service event, it sends messages, runs scripts or changes hosts. The New-ZbxAction cmdlet sends action.create with one request field per parameter, then reads the new action back with action.get and writes it. The server requires -Name and -EventSource; -AdditionalProperty sets any other field by its API name and wins over a parameter. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
+An action reacts to events: when its conditions match a trigger, discovery, autoregistration, internal or service event, it sends messages, runs scripts or changes hosts. The New-ZbxAction cmdlet sends action.create with one request field per parameter, then reads the new action back with action.get and writes it. -Name and -EventSource are required, as the server requires them, unless -AdditionalProperty, which sets any other field by its API name and wins over a parameter, carries them. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -71,9 +79,9 @@ The unique name of the action.
 | | |
 | --- | --- |
 | Type | `string` |
-| Parameter sets | (All) |
+| Parameter sets | Fields, AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True, False |
 | Position | 0 |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
@@ -86,9 +94,9 @@ The type of event the action handles: trigger, discovery, autoregistration, inte
 | | |
 | --- | --- |
 | Type | `ZabbixEventSource` |
-| Parameter sets | (All) |
+| Parameter sets | Fields, AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True, False |
 | Position | 1 |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
@@ -231,14 +239,14 @@ Whether users are notified when an escalation is canceled; applies only to trigg
 
 ### -AdditionalProperty
 
-Extra fields merged onto the request last, winning over every parameter: keys are the API's field names (or the request's property names, case-insensitively); a nested value may be a hashtable or an array.
+Extra fields merged onto the request last, winning over every parameter: keys are the API's field names (or the request's property names, case-insensitively); a nested value may be a hashtable or an array. Given, the fields the server requires are optional parameters, as it may carry them.
 
 | | |
 | --- | --- |
 | Type | `Hashtable` |
-| Parameter sets | (All) |
+| Parameter sets | AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True |
 | Position | Named |
 | Default value | None |
 | Pipeline input | False |

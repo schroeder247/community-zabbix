@@ -7,13 +7,21 @@ Creates a template group.
 
 ## SYNTAX
 
+### Fields (Default)
+
 ```
-New-ZbxTemplateGroup [[-Name] <string>] [-Uuid <string>] [-AdditionalProperty <Hashtable>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxTemplateGroup [-Name] <string> [-Uuid <string>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### AdditionalProperty
+
+```
+New-ZbxTemplateGroup [[-Name] <string>] [-Uuid <string>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-A template group is a named set of templates; permissions select templates by their groups. The New-ZbxTemplateGroup cmdlet sends templategroup.create with one request field per parameter, then reads the new template group back with templategroup.get and writes it. The server requires -Name; -AdditionalProperty sets any other field by its API name and wins over a parameter. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
+A template group is a named set of templates; permissions select templates by their groups. The New-ZbxTemplateGroup cmdlet sends templategroup.create with one request field per parameter, then reads the new template group back with templategroup.get and writes it. -Name is required, as the server requires it, unless -AdditionalProperty, which sets any other field by its API name and wins over a parameter, carries it. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -67,9 +75,9 @@ Name of the template group; slashes in the name express a nesting hierarchy, as 
 | | |
 | --- | --- |
 | Type | `string` |
-| Parameter sets | (All) |
+| Parameter sets | Fields, AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True, False |
 | Position | 0 |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
@@ -77,14 +85,14 @@ Name of the template group; slashes in the name express a nesting hierarchy, as 
 
 ### -AdditionalProperty
 
-Extra fields merged onto the request last, winning over every parameter: keys are the API's field names (or the request's property names, case-insensitively); a nested value may be a hashtable or an array.
+Extra fields merged onto the request last, winning over every parameter: keys are the API's field names (or the request's property names, case-insensitively); a nested value may be a hashtable or an array. Given, the fields the server requires are optional parameters, as it may carry them.
 
 | | |
 | --- | --- |
 | Type | `Hashtable` |
-| Parameter sets | (All) |
+| Parameter sets | AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True |
 | Position | Named |
 | Default value | None |
 | Pipeline input | False |

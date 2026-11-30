@@ -45,13 +45,13 @@ Get-ZbxRole | Select-Object RoleId, Name, Type, ReadOnly
 
 Without parameters every role is returned. Type is the user type the role grants (User, Admin, SuperAdmin); ReadOnly marks the built-in roles that cannot be changed.
 
-### Example 2: Get a role's id to create a user with it
+### Example 2: Read a role's id by its name
 
 ```powershell
 (Get-ZbxRole -Name 'User role').RoleId
 ```
 
-New-ZbxUser needs -RoleId; read it by name.
+New-ZbxUser and Set-ZbxUser take the role by name too (-Role 'User role'); its id is RoleId.
 
 ### Example 3: Show which users have a role
 

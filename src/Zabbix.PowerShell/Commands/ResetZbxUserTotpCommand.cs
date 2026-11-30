@@ -7,16 +7,22 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// <summary>
 /// <para type="synopsis">Resets users' TOTP secret, forcing MFA re-enrollment (<c>user.resettotp</c>).</para>
 /// </summary>
-[Cmdlet(VerbsCommon.Reset, "ZbxUserTotp", SupportsShouldProcess = true, ConfirmImpact = ConfirmImpact.Medium)]
+[Cmdlet(VerbsCommon.Reset, "ZbxUserTotp", DefaultParameterSetName = ZabbixParameterSets.Pipeline, SupportsShouldProcess = true, ConfirmImpact = ConfirmImpact.Medium)]
 [OutputType(typeof(ZabbixUser))]
-public sealed class ResetZbxUserTotpCommand : ZabbixServerCmdlet
+public sealed class ResetZbxUserTotpCommand : ZabbixTargetCmdlet<ZabbixUser>
 {
-    /// <summary>The users: ids, names or objects.</summary>
-    [Parameter(Mandatory = true, Position = 0, ValueFromPipeline = true)]
-    [Alias("Id")]
-    [ZabbixReference<ZabbixUser>]
+    /// <summary>The users whose TOTP secret to reset, by user name: case-insensitive and exact, with no wildcards; a name two users share is an error, and neither is reset. A piped name selects the same way.</summary>
+    [Parameter(Mandatory = true, Position = 0, ParameterSetName = ZabbixParameterSets.ByName)]
+    [ZabbixName]
+    [ValidateNotNullOrWhiteSpace]
     [ZabbixCompleter<ZabbixUser>]
-    public ZabbixReference<ZabbixUser>[]? InputObject { get; set; }
+    public override string[]? Name { get; set; }
+
+    /// <summary>The users whose TOTP secret to reset, by id. A piped id selects the same way.</summary>
+    [Parameter(Mandatory = true, ParameterSetName = ZabbixParameterSets.ById)]
+    [ZabbixId]
+    [ValidateRange(ValidateRangeKind.Positive)]
+    public override ulong[]? Id { get; set; }
 
     /// <summary>Writes the users, read back after the change; without it the command writes nothing.</summary>
     [Parameter]
@@ -25,7 +31,13 @@ public sealed class ResetZbxUserTotpCommand : ZabbixServerCmdlet
     private readonly List<ZabbixReference<ZabbixUser>> _users = [];
 
     /// <inheritdoc/>
-    protected override void ProcessRecord() => _users.AddRange(InputObject!);
+    private protected override string Doing => "reset the TOTP of";
+
+    /// <inheritdoc/>
+    protected override void ProcessRecord()
+    {
+        if (TryTargets(out List<ZabbixReference<ZabbixUser>> references)) _users.AddRange(references);
+    }
 
     /// <inheritdoc/>
     protected override void EndProcessing()

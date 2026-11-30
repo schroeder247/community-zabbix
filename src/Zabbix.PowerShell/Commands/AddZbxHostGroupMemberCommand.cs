@@ -11,12 +11,11 @@ namespace Community.Zabbix.PowerShell.Commands;
 [OutputType(typeof(ZabbixHost))]
 public sealed class AddZbxHostGroupMemberCommand : ZabbixServerCmdlet
 {
-    /// <summary>The hosts: ids, names or objects.</summary>
+    /// <summary>The hosts to add to the group: ids, technical names, or objects (e.g. from <c>Get-ZbxHost</c>), given here or piped.</summary>
     [Parameter(Mandatory = true, Position = 0, ValueFromPipeline = true)]
-    [Alias("Id", "HostId")]
     [ZabbixReference<ZabbixHost>]
     [ZabbixCompleter<ZabbixHost>]
-    public ZabbixReference<ZabbixHost>[]? InputObject { get; set; }
+    public ZabbixReference<ZabbixHost>[]? Member { get; set; }
 
     /// <summary>The group.</summary>
     [Parameter(Mandatory = true, Position = 1)]
@@ -36,7 +35,7 @@ public sealed class AddZbxHostGroupMemberCommand : ZabbixServerCmdlet
     private readonly List<ZabbixReference<ZabbixHost>> _hosts = [];
 
     /// <inheritdoc/>
-    protected override void ProcessRecord() => _hosts.AddRange(InputObject!);
+    protected override void ProcessRecord() => _hosts.AddRange(Member!);
 
     /// <inheritdoc/>
     protected override void EndProcessing()

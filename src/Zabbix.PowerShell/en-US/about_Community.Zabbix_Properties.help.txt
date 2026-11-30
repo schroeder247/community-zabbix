@@ -58,6 +58,14 @@ LONG DESCRIPTION
             New-ZbxHost -Host 'db-02' -Group 'Databases' -AdditionalProperty @{
                 description = 'primary'; inventory_mode = 0 }
 
+        A field the server requires is a mandatory parameter of a New- cmdlet,
+        so PowerShell asks for it, or refuses a script that leaves it out,
+        unless -AdditionalProperty is given: then every field parameter is
+        optional, as the hashtable may carry the field, and the cmdlet names
+        a required field neither gives (ZabbixRequiredFieldMissing):
+
+            New-ZbxProxy -AdditionalProperty @{ name = 'proxy-02'; operating_mode = 0 }
+
         A key that matches no field of the request is still sent, as that
         key — for a field newer than the SDK's description of the server.
         The server rejects a key it does not know ("unexpected parameter").

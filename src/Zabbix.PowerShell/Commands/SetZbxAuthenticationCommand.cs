@@ -20,8 +20,12 @@ public sealed class SetZbxAuthenticationCommand : ZabbixSingletonSetCmdlet<Zabbi
     /// <summary>Whether LDAP logins are case-sensitive (<c>ldap_case_sensitive</c>).</summary>
     [Parameter] public ZabbixAuthenticationCase? LdapCaseSensitive { get; set; }
 
-    /// <summary>The default LDAP user directory (<c>ldap_userdirectoryid</c>).</summary>
-    [Parameter] public ulong? LdapUserDirectoryId { get; set; }
+    /// <summary>The default LDAP user directory (<c>ldap_userdirectoryid</c>): an id, a name, or the object (e.g. from Get-ZbxUserDirectory).</summary>
+    [Parameter]
+    [Alias("LdapUserDirectoryId")]
+    [ZabbixReference<ZabbixUserDirectory>]
+    [ZabbixCompleter<ZabbixUserDirectory>]
+    public ZabbixReference<ZabbixUserDirectory>? LdapUserDirectory { get; set; }
 
     /// <summary>Whether SAML authentication is enabled (<c>saml_auth_enabled</c>).</summary>
     [Parameter] public bool? SamlAuthenticationEnabled { get; set; }
@@ -35,8 +39,12 @@ public sealed class SetZbxAuthenticationCommand : ZabbixSingletonSetCmdlet<Zabbi
     /// <summary>Which password strength rules apply (<c>passwd_check_rules</c>).</summary>
     [Parameter] public ZabbixPasswordCheckRules? PasswordCheckRules { get; set; }
 
-    /// <summary>The user group a JIT-provisioned but unmapped user lands in (<c>disabled_usrgrpid</c>).</summary>
-    [Parameter] public ulong? DisabledUserGroupId { get; set; }
+    /// <summary>The user group a JIT-provisioned but unmapped user lands in (<c>disabled_usrgrpid</c>): an id, a name, or the object (e.g. from Get-ZbxUserGroup).</summary>
+    [Parameter]
+    [Alias("DisabledUserGroupId")]
+    [ZabbixReference<ZabbixUserGroup>]
+    [ZabbixCompleter<ZabbixUserGroup>]
+    public ZabbixReference<ZabbixUserGroup>? DisabledUserGroup { get; set; }
 
     /// <summary>How often JIT-provisioned users are refreshed (<c>jit_provision_interval</c>).</summary>
     [Parameter, ZabbixText<ZabbixDuration>, ValidateZabbixText<ZabbixDuration>] public string? JitProvisionInterval { get; set; }
@@ -50,8 +58,12 @@ public sealed class SetZbxAuthenticationCommand : ZabbixSingletonSetCmdlet<Zabbi
     /// <summary>Whether multi-factor authentication is enabled (<c>mfa_status</c>).</summary>
     [Parameter] public bool? MfaStatus { get; set; }
 
-    /// <summary>The default MFA method (<c>mfaid</c>).</summary>
-    [Parameter] public ulong? MfaId { get; set; }
+    /// <summary>The default MFA method (<c>mfaid</c>): an id, a name, or the object (e.g. from Get-ZbxMfa).</summary>
+    [Parameter]
+    [Alias("MfaId")]
+    [ZabbixReference<ZabbixMfaRecord>]
+    [ZabbixCompleter<ZabbixMfaRecord>]
+    public ZabbixReference<ZabbixMfaRecord>? Mfa { get; set; }
 
     /// <summary>Whether HTTP authentication is enabled (<c>http_auth_enabled</c>).</summary>
     [Parameter] public bool? HttpAuthenticationEnabled { get; set; }
@@ -68,23 +80,35 @@ public sealed class SetZbxAuthenticationCommand : ZabbixSingletonSetCmdlet<Zabbi
     /// <inheritdoc/>
     protected override string Subject => "the authentication settings";
 
+    private ulong? _ldapUserDirectoryId;
+    private ulong? _disabledUserGroupId;
+    private ulong? _mfaId;
+
+    /// <inheritdoc/>
+    protected override async Task PrepareRequestAsync(CancellationToken cancellationToken)
+    {
+        _ldapUserDirectoryId = LdapUserDirectory is null ? null : (await ResolveFieldAsync([LdapUserDirectory], nameof(LdapUserDirectory), cancellationToken).ConfigureAwait(false))[0];
+        _disabledUserGroupId = DisabledUserGroup is null ? null : (await ResolveFieldAsync([DisabledUserGroup], nameof(DisabledUserGroup), cancellationToken).ConfigureAwait(false))[0];
+        _mfaId = Mfa is null ? null : (await ResolveFieldAsync([Mfa], nameof(Mfa), cancellationToken).ConfigureAwait(false))[0];
+    }
+
     /// <inheritdoc/>
     protected override ZabbixAuthenticationUpdateRequest BuildRequest() => new()
     {
         AuthenticationType = AuthenticationType,
         LdapAuthenticationEnabled = LdapAuthenticationEnabled,
         LdapCaseSensitive = LdapCaseSensitive,
-        LdapUserDirectoryId = LdapUserDirectoryId,
+        LdapUserDirectoryId = _ldapUserDirectoryId,
         SamlAuthenticationEnabled = SamlAuthenticationEnabled,
         SamlCaseSensitive = SamlCaseSensitive,
         PasswordMinLength = PasswordMinLength,
         PasswordCheckRules = PasswordCheckRules,
-        DisabledUserGroupId = DisabledUserGroupId,
+        DisabledUserGroupId = _disabledUserGroupId,
         JitProvisionInterval = JitProvisionInterval is null ? null : ZabbixDuration.Parse(JitProvisionInterval),
         SamlJitStatus = SamlJitStatus,
         LdapJitStatus = LdapJitStatus,
         MfaStatus = MfaStatus,
-        MfaId = MfaId,
+        MfaId = _mfaId,
         HttpAuthenticationEnabled = HttpAuthenticationEnabled,
         HttpLoginForm = HttpLoginForm,
         HttpStripDomains = HttpStripDomains,

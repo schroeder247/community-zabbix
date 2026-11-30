@@ -206,9 +206,13 @@ These are the known gaps and deliberate limits of the alpha, before 1.0.0.
   CUID strings (`ZBX_TYPE_CUID`), so the model types `AuditId`, `RecordSetId` and `HANodeId` as `string`.
   `Get-ZbxHANode -Id` takes those strings. `Get-ZbxAuditLog` has no `-Id`: it selects by `-User`, `-From`/`-Till` and
   `-Filter` (`-Filter @{ auditids = @('ckr8jg5sa0000k6y5q11vcd2h') }` reads one record).
-- **Web scenario commands take ids.** `Remove-`, `Set-ZbxHttpTest` take `-Id` (or a piped object's `HttpTestId`), not
-  a name. `httptest.get` has every common get option the SDK resolves names with except `searchWildcardsEnabled`, so
-  the model gives the entity none of them, and its commands take only ids.
+- **A web scenario's name is unique on its host only.** `Set-` and `Remove-ZbxHttpTest -Name` take a name as every
+  `Set-` and `Remove-` does, but two hosts (or a template and the hosts it is linked to) can each have a scenario of that
+  name, and such a name is refused as ambiguous: pipe the scenario from `Get-ZbxHttpTest -Host`, or give `-Id`.
+  `httptest.get` has no `searchWildcardsEnabled`, so a name is found by a search the command narrows to the exact name.
+- **A dashboard's, a map's and a report's owner is an id.** `-UserId` on the `New-` and `Set-` commands of dashboards,
+  maps and reports takes the owner's id: the name a reference to the user would take, `-User`, is the users the object
+  is shared with (or a report is sent to). `New-ZbxToken -User` takes the user as a name, an id or the object.
 - **A command retries only as `Invoke-RestMethod` does.** `Connect-ZbxServer` and each command that speaks a Zabbix
   protocol try a call once unless `-MaximumRetryCount` is given, and then wait the same `-RetryIntervalSec` before each
   retry, with no backoff or jitter. What may go again is still the SDK's decision: a write the server may have taken, the
@@ -223,10 +227,6 @@ These are the known gaps and deliberate limits of the alpha, before 1.0.0.
   session) lives.
 - **`-AdditionalProperty` with a `$null` value takes the field out of the request**, whatever a named parameter set it to; it
   never sends the API's `null`.
-- **A hand-written change command matches piped properties by name.** A `Get-` reference filter and a generated
-  `New-` or `Set-` take from a piped Zabbix record only what is its own (its own object's references, its own id), but
-  the hand-written commands still bind any piped property whose name matches a parameter (`Get-ZbxEvent |
-  Remove-ZbxTag` binds the event's `Name`). Pipe the object the command changes, or name the parameters.
 - **A piped hashtable binds nothing.** PowerShell binds by property name from an object's properties, and a
   hashtable's keys are not properties: `@{ Name = 'h1' } | New-ZbxHost` is refused (`InputObjectNotBound`); pipe
   `[pscustomobject]@{ Name = 'h1' }`, or splat the hashtable (`New-ZbxHost @h`).

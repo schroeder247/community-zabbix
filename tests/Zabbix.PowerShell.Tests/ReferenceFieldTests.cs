@@ -113,4 +113,79 @@ public sealed class ReferenceFieldTests
         JsonElement request = Assert.Single(Assert.Single(server.ParamsOf("proxy.update")).EnumerateArray());
         Assert.Equal("[]", request.GetProperty("hosts").GetRawText());
     }
+
+    [Fact]
+    public async Task A_proxy_named_on_Set_ZbxHost_is_resolved_and_sent_as_its_id()
+    {
+        // An id field of a globally named object is a reference: -Proxy takes the proxy's name (the host by -Name, as
+        // ever), resolved in one proxy.get before host.update.
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("host.get", FakeZabbix.Hosts(("10084", "web-01"))).On("proxy.get", """[{"proxyid":"7","name":"proxy-01"}]""")
+              .On("host.update", """{"hostids":["10084"]}""");
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run run = shell.Invoke("Set-ZbxHost -Name web-01 -Proxy proxy-01 -Confirm:$false");
+
+        Assert.Empty(run.Errors);
+        JsonElement update = Assert.Single(Assert.Single(server.ParamsOf("host.update")).EnumerateArray());
+        Assert.Equal("7", update.GetProperty("proxyid").GetString());
+        Assert.Equal("proxy-01", Assert.Single(Assert.Single(server.ParamsOf("proxy.get")).GetProperty("search").GetProperty("name").EnumerateArray()).GetString());
+    }
+
+    [Fact]
+    public async Task A_proxy_name_that_matches_nothing_changes_nothing_and_an_id_needs_no_lookup()
+    {
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("host.get", FakeZabbix.Hosts(("10084", "web-01"))).On("proxy.get", "[]").On("host.update", """{"hostids":["10084"]}""");
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run missing = shell.Invoke("Set-ZbxHost -Id 10084 -Proxy 'No such proxy' -Confirm:$false");
+        int lookups = server.ParamsOf("proxy.get").Count();
+        // The id field's own name is the alias the pipeline binds; it still takes an id, which needs no proxy.get.
+        Run byId = shell.Invoke("Set-ZbxHost -Id 10084 -ProxyId 9 -Confirm:$false");
+
+        Assert.StartsWith("ZabbixReferenceNotFound,", Assert.Single(missing.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
+        Assert.Contains("-Proxy", missing.Errors[0].Exception.Message, StringComparison.Ordinal);
+        Assert.Empty(byId.Errors);
+        Assert.Equal(lookups, server.ParamsOf("proxy.get").Count());
+        Assert.Equal("9", Assert.Single(Assert.Single(server.ParamsOf("host.update")).EnumerateArray()).GetProperty("proxyid").GetString());
+    }
+
+    [Fact]
+    public async Task A_piped_proxy_is_the_proxy_of_the_host_New_ZbxHost_creates_and_a_piped_hosts_proxy_is_not_sent_back()
+    {
+        // A record binds a reference only to its own object (ZabbixPipedRecord): a proxy's ProxyId is its proxy, a host's
+        // ProxyId is the host's field, which Set-ZbxHost must not send back as a change.
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("hostgroup.get", """[{"groupid":"2","name":"Linux servers"}]""").On("host.create", """{"hostids":["10090"]}""")
+              .On("host.get", """[{"hostid":"10084","host":"web-01","proxyid":"7"}]""").On("host.update", """{"hostids":["10084"]}""");
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run created = shell.Invoke("[Community.Zabbix.ZabbixProxy]@{ proxyid = '7'; name = 'proxy-01' } | New-ZbxHost -Name web-09 -Group 'Linux servers' -Confirm:$false");
+        Run changed = shell.Invoke("Get-ZbxHost -Name web-01 | Set-ZbxHost -Description d -Confirm:$false");
+
+        Assert.Empty(created.Errors);
+        Assert.Empty(changed.Errors);
+        Assert.Equal("7", Assert.Single(server.ParamsOf("host.create")).GetProperty("proxyid").GetString());
+        JsonElement update = Assert.Single(Assert.Single(server.ParamsOf("host.update")).EnumerateArray());
+        Assert.False(update.TryGetProperty("proxyid", out _), update.GetRawText());
+    }
+
+    [Fact]
+    public async Task New_ZbxUser_takes_its_role_by_name()
+    {
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("role.get", """[{"roleid":"1","name":"User role"}]""").On("usergroup.get", """[{"usrgrpid":"8","name":"Operators"}]""")
+              .On("user.create", """{"userids":["4"]}""").On("user.get", """[{"userid":"4","username":"jdoe"}]""");
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run run = shell.Invoke("New-ZbxUser -UserName jdoe -Password (ConvertTo-SecureString 'Chang3-me!' -AsPlainText -Force) -Role 'User role' -UserGroup Operators -Confirm:$false");
+
+        Assert.Empty(run.Errors);
+        Assert.Equal("1", Assert.Single(server.ParamsOf("user.create")).GetProperty("roleid").GetString());
+    }
 }

@@ -39,8 +39,11 @@ public sealed class RequiredFieldGateTests
         using Shell shell = Shell.Open();
         shell.Connect(server);
 
-        Run run = shell.Invoke("New-ZbxItem -HostId 10084 -Name 'Trap' -Type Trapper -Key 'trap.key' -Force");
+        Run unbound = shell.Invoke("New-ZbxItem -HostId 10084 -Name 'Trap' -Type Trapper -Key 'trap.key' -Force");
+        Run run = shell.Invoke("New-ZbxItem -HostId 10084 -Name 'Trap' -Type Trapper -Key 'trap.key' -AdditionalProperty @{ description = 'd' } -Force");
 
+        // Mandatory in the default set (the engine names the parameter), and checked once -AdditionalProperty is merged.
+        Assert.Contains("ValueType", Assert.Single(unbound.Errors).Exception.Message, StringComparison.Ordinal);
         ErrorRecord error = Assert.Single(run.Errors);
         Assert.Contains("value_type", error.ToString(), StringComparison.Ordinal);
         Assert.Empty(server.ParamsOf("item.create"));

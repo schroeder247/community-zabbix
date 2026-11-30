@@ -8,7 +8,7 @@ Changes the server's authentication settings.
 ## SYNTAX
 
 ```
-Set-ZbxAuthentication [-AuthenticationType <ZabbixAuthenticationType>] [-LdapAuthenticationEnabled <bool>] [-LdapCaseSensitive <ZabbixAuthenticationCase>] [-LdapUserDirectoryId <ulong>] [-SamlAuthenticationEnabled <bool>] [-SamlCaseSensitive <ZabbixAuthenticationCase>] [-PasswordMinLength <int>] [-PasswordCheckRules <ZabbixPasswordCheckRules>] [-DisabledUserGroupId <ulong>] [-JitProvisionInterval <string>] [-SamlJitStatus <bool>] [-LdapJitStatus <bool>] [-MfaStatus <bool>] [-MfaId <ulong>] [-HttpAuthenticationEnabled <bool>] [-HttpLoginForm <ZabbixHttpLoginForm>] [-HttpStripDomains <string>] [-HttpCaseSensitive <ZabbixAuthenticationCase>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxAuthentication [-AuthenticationType <ZabbixAuthenticationType>] [-LdapAuthenticationEnabled <bool>] [-LdapCaseSensitive <ZabbixAuthenticationCase>] [-LdapUserDirectory <ZabbixReference<ZabbixUserDirectory>>] [-SamlAuthenticationEnabled <bool>] [-SamlCaseSensitive <ZabbixAuthenticationCase>] [-PasswordMinLength <int>] [-PasswordCheckRules <ZabbixPasswordCheckRules>] [-DisabledUserGroup <ZabbixReference<ZabbixUserGroup>>] [-JitProvisionInterval <string>] [-SamlJitStatus <bool>] [-LdapJitStatus <bool>] [-MfaStatus <bool>] [-Mfa <ZabbixReference<ZabbixMfaRecord>>] [-HttpAuthenticationEnabled <bool>] [-HttpLoginForm <ZabbixHttpLoginForm>] [-HttpStripDomains <string>] [-HttpCaseSensitive <ZabbixAuthenticationCase>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -80,15 +80,15 @@ Whether LDAP logins are case-sensitive (ldap_case_sensitive).
 | Pipeline input | False |
 | Wildcards | False |
 
-### -LdapUserDirectoryId
+### -LdapUserDirectory
 
-The default LDAP user directory (ldap_userdirectoryid).
+The default LDAP user directory (ldap_userdirectoryid): an id, a name, or the object (e.g. from Get-ZbxUserDirectory).
 
 | | |
 | --- | --- |
-| Type | `ulong` |
+| Type | `ZabbixReference<ZabbixUserDirectory>` |
 | Parameter sets | (All) |
-| Aliases | none |
+| Aliases | LdapUserDirectoryId |
 | Required | False |
 | Position | Named |
 | Default value | None |
@@ -155,15 +155,15 @@ Which password strength rules apply (passwd_check_rules).
 | Pipeline input | False |
 | Wildcards | False |
 
-### -DisabledUserGroupId
+### -DisabledUserGroup
 
-The user group a JIT-provisioned but unmapped user lands in (disabled_usrgrpid).
+The user group a JIT-provisioned but unmapped user lands in (disabled_usrgrpid): an id, a name, or the object (e.g. from Get-ZbxUserGroup).
 
 | | |
 | --- | --- |
-| Type | `ulong` |
+| Type | `ZabbixReference<ZabbixUserGroup>` |
 | Parameter sets | (All) |
-| Aliases | none |
+| Aliases | DisabledUserGroupId |
 | Required | False |
 | Position | Named |
 | Default value | None |
@@ -230,15 +230,15 @@ Whether multi-factor authentication is enabled (mfa_status).
 | Pipeline input | False |
 | Wildcards | False |
 
-### -MfaId
+### -Mfa
 
-The default MFA method (mfaid).
+The default MFA method (mfaid): an id, a name, or the object (e.g. from Get-ZbxMfa).
 
 | | |
 | --- | --- |
-| Type | `ulong` |
+| Type | `ZabbixReference<ZabbixMfaRecord>` |
 | Parameter sets | (All) |
-| Aliases | none |
+| Aliases | MfaId |
 | Required | False |
 | Position | Named |
 | Default value | None |

@@ -7,13 +7,21 @@ Creates a service.
 
 ## SYNTAX
 
+### Fields (Default)
+
 ```
-New-ZbxService [[-Name] <string>] [[-Algorithm] <ZabbixServiceStatusCalculation>] [-Uuid <string>] [-Position <int>] [-Weight <int>] [-PropagationRule <ZabbixServiceStatusPropagation>] [-PropagationValue <int>] [-Description <string>] [-Tag <ZabbixTagRequest[]>] [-ProblemTag <ZabbixServiceProblemTagRequest[]>] [-Parent <ZabbixReference<ZabbixServiceRecord>[]>] [-Child <ZabbixReference<ZabbixServiceRecord>[]>] [-StatusRule <ZabbixServiceStatusRuleRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxService [-Name] <string> [-Algorithm] <ZabbixServiceStatusCalculation> [-Uuid <string>] -Position <int> [-Weight <int>] [-PropagationRule <ZabbixServiceStatusPropagation>] [-PropagationValue <int>] [-Description <string>] [-Tag <ZabbixTagRequest[]>] [-ProblemTag <ZabbixServiceProblemTagRequest[]>] [-Parent <ZabbixReference<ZabbixServiceRecord>[]>] [-Child <ZabbixReference<ZabbixServiceRecord>[]>] [-StatusRule <ZabbixServiceStatusRuleRequest[]>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### AdditionalProperty
+
+```
+New-ZbxService [[-Name] <string>] [[-Algorithm] <ZabbixServiceStatusCalculation>] [-Uuid <string>] [-Position <int>] [-Weight <int>] [-PropagationRule <ZabbixServiceStatusPropagation>] [-PropagationValue <int>] [-Description <string>] [-Tag <ZabbixTagRequest[]>] [-ProblemTag <ZabbixServiceProblemTagRequest[]>] [-Parent <ZabbixReference<ZabbixServiceRecord>[]>] [-Child <ZabbixReference<ZabbixServiceRecord>[]>] [-StatusRule <ZabbixServiceStatusRuleRequest[]>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-A service models a business service as a tree whose status follows its child services and the problems tagged for it, for SLA reporting. The New-ZbxService cmdlet sends service.create with one request field per parameter, then reads the new service back with service.get and writes it. The server requires -Name, -Algorithm and -Position; -AdditionalProperty sets any other field by its API name and wins over a parameter. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
+A service models a business service as a tree whose status follows its child services and the problems tagged for it, for SLA reporting. The New-ZbxService cmdlet sends service.create with one request field per parameter, then reads the new service back with service.get and writes it. -Name, -Algorithm and -Position are required, as the server requires them, unless -AdditionalProperty, which sets any other field by its API name and wins over a parameter, carries them. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -70,9 +78,9 @@ Name of the service. Required.
 | | |
 | --- | --- |
 | Type | `string` |
-| Parameter sets | (All) |
+| Parameter sets | Fields, AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True, False |
 | Position | 0 |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
@@ -85,9 +93,9 @@ How the service status is derived from its child services: always OK, the most c
 | | |
 | --- | --- |
 | Type | `ZabbixServiceStatusCalculation` |
-| Parameter sets | (All) |
+| Parameter sets | Fields, AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True, False |
 | Position | 1 |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
@@ -100,9 +108,9 @@ Position of the service among its siblings.
 | | |
 | --- | --- |
 | Type | `int` |
-| Parameter sets | (All) |
+| Parameter sets | Fields, AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True, False |
 | Position | Named |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
@@ -245,14 +253,14 @@ Additional rules that set the service status from the status, count or weight of
 
 ### -AdditionalProperty
 
-Extra fields merged onto the request last, winning over every parameter: keys are the API's field names (or the request's property names, case-insensitively); a nested value may be a hashtable or an array.
+Extra fields merged onto the request last, winning over every parameter: keys are the API's field names (or the request's property names, case-insensitively); a nested value may be a hashtable or an array. Given, the fields the server requires are optional parameters, as it may carry them.
 
 | | |
 | --- | --- |
 | Type | `Hashtable` |
-| Parameter sets | (All) |
+| Parameter sets | AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True |
 | Position | Named |
 | Default value | None |
 | Pipeline input | False |

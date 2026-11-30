@@ -10,19 +10,19 @@ Changes a user.
 ### Pipeline (Default)
 
 ```
-Set-ZbxUser [-NewName <string>] [-FirstName <string>] [-LastName <string>] [-CurrentPassword <SecureString>] [-Password <SecureString>] [-Url <string>] [-AutoLogin <bool>] [-AutoLogout <string>] [-Language <string>] [-Refresh <string>] [-Theme <string>] [-RowsPerPage <int>] [-Timezone <string>] [-RoleId <ulong>] [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>] [-Media <ZabbixUserUpdateMediaRequest[]>] [-DefaultMaintenancePeriod <string>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxUser [-NewName <string>] [-FirstName <string>] [-LastName <string>] [-CurrentPassword <SecureString>] [-Password <SecureString>] [-Url <string>] [-AutoLogin <bool>] [-AutoLogout <string>] [-Language <string>] [-Refresh <string>] [-Theme <string>] [-RowsPerPage <int>] [-Timezone <string>] [-Role <ZabbixReference<ZabbixRole>>] [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>] [-Media <ZabbixUserUpdateMediaRequest[]>] [-DefaultMaintenancePeriod <string>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### ByName
 
 ```
-Set-ZbxUser [-Name] <string[]> [-NewName <string>] [-FirstName <string>] [-LastName <string>] [-CurrentPassword <SecureString>] [-Password <SecureString>] [-Url <string>] [-AutoLogin <bool>] [-AutoLogout <string>] [-Language <string>] [-Refresh <string>] [-Theme <string>] [-RowsPerPage <int>] [-Timezone <string>] [-RoleId <ulong>] [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>] [-Media <ZabbixUserUpdateMediaRequest[]>] [-DefaultMaintenancePeriod <string>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxUser [-Name] <string[]> [-NewName <string>] [-FirstName <string>] [-LastName <string>] [-CurrentPassword <SecureString>] [-Password <SecureString>] [-Url <string>] [-AutoLogin <bool>] [-AutoLogout <string>] [-Language <string>] [-Refresh <string>] [-Theme <string>] [-RowsPerPage <int>] [-Timezone <string>] [-Role <ZabbixReference<ZabbixRole>>] [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>] [-Media <ZabbixUserUpdateMediaRequest[]>] [-DefaultMaintenancePeriod <string>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Set-ZbxUser -Id <ulong[]> [-NewName <string>] [-FirstName <string>] [-LastName <string>] [-CurrentPassword <SecureString>] [-Password <SecureString>] [-Url <string>] [-AutoLogin <bool>] [-AutoLogout <string>] [-Language <string>] [-Refresh <string>] [-Theme <string>] [-RowsPerPage <int>] [-Timezone <string>] [-RoleId <ulong>] [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>] [-Media <ZabbixUserUpdateMediaRequest[]>] [-DefaultMaintenancePeriod <string>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxUser -Id <ulong[]> [-NewName <string>] [-FirstName <string>] [-LastName <string>] [-CurrentPassword <SecureString>] [-Password <SecureString>] [-Url <string>] [-AutoLogin <bool>] [-AutoLogout <string>] [-Language <string>] [-Refresh <string>] [-Theme <string>] [-RowsPerPage <int>] [-Timezone <string>] [-Role <ZabbixReference<ZabbixRole>>] [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>] [-Media <ZabbixUserUpdateMediaRequest[]>] [-DefaultMaintenancePeriod <string>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -282,15 +282,15 @@ Time zone of the user, such as Europe/London, or default for the system default.
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -RoleId
+### -Role
 
-ID of the user role, which sets the user type and what the user may access.
+ID of the user role, which sets the user type and what the user may access. An id, a name, or the object (e.g. from Get-ZbxRole).
 
 | | |
 | --- | --- |
-| Type | `ulong` |
+| Type | `ZabbixReference<ZabbixRole>` |
 | Parameter sets | (All) |
-| Aliases | none |
+| Aliases | RoleId |
 | Required | False |
 | Position | Named |
 | Default value | None |
@@ -419,7 +419,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 - `string`: Bound to -NewName (ByPropertyName), -FirstName (ByPropertyName), -LastName (ByPropertyName), -Url (ByPropertyName), -AutoLogout (ByPropertyName), -Language (ByPropertyName), -Refresh (ByPropertyName), -Theme (ByPropertyName), -Timezone (ByPropertyName), -DefaultMaintenancePeriod (ByPropertyName). Text.
 - `bool`: Bound to -AutoLogin (ByPropertyName). True or false.
 - `int`: Bound to -RowsPerPage (ByPropertyName). A number.
-- `ulong`: Bound to -RoleId (ByPropertyName).
+- `ZabbixReference<ZabbixRole>`: Bound to -Role (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixReference<ZabbixUserGroup>[]`: Bound to -UserGroup (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixUserUpdateMediaRequest[]`: Bound to -Media (ByPropertyName). medias of a ZabbixUserUpdateRequest.
 

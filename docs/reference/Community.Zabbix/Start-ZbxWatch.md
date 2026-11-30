@@ -16,25 +16,25 @@ Start-ZbxWatch [-Name] <string> [-Interval <TimeSpan>] [-PassThru] [-Connection 
 ### Host
 
 ```
-Start-ZbxWatch [-Name] <string> [-HostName] <string> [[-Key] <string>] [-Interval <TimeSpan>] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Start-ZbxWatch [-Name] <string> [-HostReference] <ZabbixReference<ZabbixHost>> [[-Key] <string>] [-Interval <TimeSpan>] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### Group
 
 ```
-Start-ZbxWatch [-Name] <string> -Group <string> [-Interval <TimeSpan>] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Start-ZbxWatch [-Name] <string> -HostGroup <ZabbixReference<ZabbixHostGroup>> [-Interval <TimeSpan>] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-The Start-ZbxWatch cmdlet starts a watch: a session of this runspace that reads, every -Interval, the values the items in its scope collected since the last read, and keeps the newest value of each. The scope is one item (-HostName and -Key), a host's items (-HostName), a host group's items (-Group), or every host. Receive-ZbxWatch reads the values as they arrive, Show-ZbxWatch draws the current ones as a table, and Stop-ZbxWatch ends the watch; it writes the watch only with -PassThru.
+The Start-ZbxWatch cmdlet starts a watch: a session of this runspace that reads, every -Interval, the values the items in its scope collected since the last read, and keeps the newest value of each. The scope is one item (-Host and -Key), a host's items (-Host), a host group's items (-HostGroup), or every host; -Host and -HostGroup take a name, an id or the object. Receive-ZbxWatch reads the values as they arrive, Show-ZbxWatch draws the current ones as a table, and Stop-ZbxWatch ends the watch; it writes the watch only with -PassThru.
 
 ## EXAMPLES
 
 ### Example 1: Watch one item and read its values as they arrive
 
 ```powershell
-Start-ZbxWatch -Name 'items' -HostName 'web-01' -Key 'zabbix[host,,items]' -Interval '2s'
+Start-ZbxWatch -Name 'items' -Host 'web-01' -Key 'zabbix[host,,items]' -Interval '2s'
 Receive-ZbxWatch -Name 'items' | Select-Object -First 1 | Select-Object HostName, Key, Value
 Stop-ZbxWatch -Name 'items'
 ```
@@ -44,11 +44,11 @@ Stop-ZbxWatch -Name 'items'
 ### Example 2: Watch every item of a host group
 
 ```powershell
-Start-ZbxWatch -Name 'linux' -Group 'Linux servers' -Interval '30s' -PassThru | Select-Object Name, Started
+Start-ZbxWatch -Name 'linux' -HostGroup 'Linux servers' -Interval '30s' -PassThru | Select-Object Name, Started
 Stop-ZbxWatch -Name 'linux'
 ```
 
--Group watches each item of each host in the group; -PassThru writes the watch.
+-HostGroup watches each item of each host in the group; -PassThru writes the watch.
 
 ## PARAMETERS
 
@@ -67,15 +67,15 @@ The name this watch is kept under; unique among the runspace's watches.
 | Pipeline input | False |
 | Wildcards | False |
 
-### -HostName
+### -HostReference
 
-The host's technical name: its items, or with -Key its one item. Every host when neither it nor -Group is given.
+The host: its items, or with -Key its one item. An id, a technical name, or the object (e.g. from Get-ZbxHost). Every host when neither it nor -HostGroup is given.
 
 | | |
 | --- | --- |
-| Type | `string` |
+| Type | `ZabbixReference<ZabbixHost>` |
 | Parameter sets | Host |
-| Aliases | none |
+| Aliases | Host |
 | Required | True |
 | Position | 1 |
 | Default value | None |
@@ -84,7 +84,7 @@ The host's technical name: its items, or with -Key its one item. Every host when
 
 ### -Key
 
-The item key on -HostName: that host's one item.
+The item key on -Host: that host's one item.
 
 | | |
 | --- | --- |
@@ -97,13 +97,13 @@ The item key on -HostName: that host's one item.
 | Pipeline input | False |
 | Wildcards | False |
 
-### -Group
+### -HostGroup
 
-A host group's items.
+A host group's items: an id, a name, or the object (e.g. from Get-ZbxHostGroup).
 
 | | |
 | --- | --- |
-| Type | `string` |
+| Type | `ZabbixReference<ZabbixHostGroup>` |
 | Parameter sets | Group |
 | Aliases | none |
 | Required | True |

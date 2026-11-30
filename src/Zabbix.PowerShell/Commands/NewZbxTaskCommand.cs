@@ -35,9 +35,12 @@ public sealed class NewZbxTaskCommand : ZabbixServerCmdlet
     [Parameter(Mandatory = true, Position = 1)]
     public ZabbixTaskRequest Request { get; set; } = null!;
 
-    /// <summary>The proxy to run the task on, when the target is proxy-monitored.</summary>
+    /// <summary>The proxy to run the task on, when the target is proxy-monitored: an id, a name, or the object (e.g. from Get-ZbxProxy).</summary>
     [Parameter]
-    public ulong? ProxyId { get; set; }
+    [Alias("ProxyId")]
+    [ZabbixReference<ZabbixProxy>]
+    [ZabbixCompleter<ZabbixProxy>]
+    public ZabbixReference<ZabbixProxy>? Proxy { get; set; }
 
     /// <inheritdoc/>
     protected override void ProcessRecord()
@@ -49,7 +52,8 @@ public sealed class NewZbxTaskCommand : ZabbixServerCmdlet
 
     private async Task<IReadOnlyList<ZabbixTaskRecord>> CreateAndReadBackAsync(CancellationToken cancellationToken)
     {
-        var request = new ZabbixTaskCreateRequest { Type = Type, Request = Request, ProxyId = ProxyId };
+        ulong? proxyId = Proxy is null ? null : (await ResolveFieldAsync([Proxy], nameof(Proxy), cancellationToken).ConfigureAwait(false))[0];
+        var request = new ZabbixTaskCreateRequest { Type = Type, Request = Request, ProxyId = proxyId };
         ulong id = await ZabbixClient.Tasks.CreateAsync(request, cancellationToken).ConfigureAwait(false);
         var parameters = new ZabbixTaskGetParameters { TaskIds = [id] };
         return await ZabbixClient.Tasks.GetAsync(parameters, cancellationToken).ConfigureAwait(false);

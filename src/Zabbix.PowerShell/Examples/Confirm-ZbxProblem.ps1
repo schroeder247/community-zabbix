@@ -12,8 +12,8 @@ do {
 <#
 .DESCRIPTION
 The Confirm-ZbxProblem cmdlet updates problems with event.acknowledge, the call behind the frontend's Update problem
-form. It acknowledges the problems given to -InputObject (event ids, problem names, or problems piped from
-Get-ZbxProblem; an event piped from Get-ZbxEvent binds by its EventId) and, in the same update, adds a -Message,
+form. It acknowledges the problems given to -Id (their event ids) or piped from Get-ZbxProblem (an event piped from
+Get-ZbxEvent is its problem) and, in the same update, adds a -Message,
 changes the -Severity, suppresses them (-Suppress, or -SuppressUntil a time), ends a suppression (-Unsuppress), closes
 them (-Close, where the trigger allows manual close) or ranks them (-CauseEventId makes them symptoms of that problem,
 -ConvertToCause makes them causes again). -Unacknowledge removes the acknowledgement instead, and -NoAcknowledge makes
@@ -27,8 +27,9 @@ Get-ZbxProblem -Host 'web-01' | Confirm-ZbxProblem -Message 'Looking into it' -P
 #endregion
 
 #region Hand a problem back
-# -Unacknowledge removes the acknowledgement; the message says why. -InputObject takes the problem's name.
-Confirm-ZbxProblem -InputObject 'Too many requests on web-01' -Unacknowledge -Message 'Handing over to the night shift'
+# -Unacknowledge removes the acknowledgement; the message says why. -Id (position 0) takes the problem's event id.
+$problem = Get-ZbxProblem -Host 'web-01' | Select-Object -First 1
+Confirm-ZbxProblem -Id $problem.EventId -Unacknowledge -Message 'Handing over to the night shift'
 #endregion
 
 #region Acknowledge every severe problem nobody has acknowledged yet

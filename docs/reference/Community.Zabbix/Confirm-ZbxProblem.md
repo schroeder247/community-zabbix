@@ -7,13 +7,21 @@ Acknowledges problems, and adds a message, changes the severity, suppresses or c
 
 ## SYNTAX
 
+### Pipeline (Default)
+
 ```
-Confirm-ZbxProblem [-InputObject] <ZabbixReference<ZabbixProblem>[]> [-Message <string>] [-Severity <ZabbixSeverity>] [-Close] [-Suppress] [-SuppressUntil <DateTimeOffset>] [-Unsuppress] [-Unacknowledge] [-NoAcknowledge] [-CauseEventId <ulong>] [-ConvertToCause] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Confirm-ZbxProblem [-Message <string>] [-Severity <ZabbixSeverity>] [-Close] [-Suppress] [-SuppressUntil <DateTimeOffset>] [-Unsuppress] [-Unacknowledge] [-NoAcknowledge] [-CauseEventId <ulong>] [-ConvertToCause] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ById
+
+```
+Confirm-ZbxProblem [-Id] <ulong[]> [-Message <string>] [-Severity <ZabbixSeverity>] [-Close] [-Suppress] [-SuppressUntil <DateTimeOffset>] [-Unsuppress] [-Unacknowledge] [-NoAcknowledge] [-CauseEventId <ulong>] [-ConvertToCause] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-The Confirm-ZbxProblem cmdlet updates problems with event.acknowledge, the call behind the frontend's Update problem form. It acknowledges the problems given to -InputObject (event ids, problem names, or problems piped from Get-ZbxProblem; an event piped from Get-ZbxEvent binds by its EventId) and, in the same update, adds a -Message, changes the -Severity, suppresses them (-Suppress, or -SuppressUntil a time), ends a suppression (-Unsuppress), closes them (-Close, where the trigger allows manual close) or ranks them (-CauseEventId makes them symptoms of that problem, -ConvertToCause makes them causes again). -Unacknowledge removes the acknowledgement instead, and -NoAcknowledge makes only the other changes. Every problem the pipeline brings is updated in one call; the command writes the problems only with -PassThru, and -WhatIf shows what it would change. Pairs Zabbix refuses in one update (-Suppress with -Unsuppress, -Close with a suppression, -CauseEventId with -ConvertToCause) are refused before anything is sent.
+The Confirm-ZbxProblem cmdlet updates problems with event.acknowledge, the call behind the frontend's Update problem form. It acknowledges the problems given to -Id (their event ids) or piped from Get-ZbxProblem (an event piped from Get-ZbxEvent is its problem) and, in the same update, adds a -Message, changes the -Severity, suppresses them (-Suppress, or -SuppressUntil a time), ends a suppression (-Unsuppress), closes them (-Close, where the trigger allows manual close) or ranks them (-CauseEventId makes them symptoms of that problem, -ConvertToCause makes them causes again). -Unacknowledge removes the acknowledgement instead, and -NoAcknowledge makes only the other changes. Every problem the pipeline brings is updated in one call; the command writes the problems only with -PassThru, and -WhatIf shows what it would change. Pairs Zabbix refuses in one update (-Suppress with -Unsuppress, -Close with a suppression, -CauseEventId with -ConvertToCause) are refused before anything is sent.
 
 ## EXAMPLES
 
@@ -28,10 +36,11 @@ Get-ZbxProblem writes the host's open problems; -PassThru writes them back, Ackn
 ### Example 2: Hand a problem back
 
 ```powershell
-Confirm-ZbxProblem -InputObject 'Too many requests on web-01' -Unacknowledge -Message 'Handing over to the night shift'
+$problem = Get-ZbxProblem -Host 'web-01' | Select-Object -First 1
+Confirm-ZbxProblem -Id $problem.EventId -Unacknowledge -Message 'Handing over to the night shift'
 ```
 
--Unacknowledge removes the acknowledgement; the message says why. -InputObject takes the problem's name.
+-Unacknowledge removes the acknowledgement; the message says why. -Id (position 0) takes the problem's event id.
 
 ### Example 3: Acknowledge every severe problem nobody has acknowledged yet
 
@@ -63,19 +72,19 @@ Get-ZbxProblem -Host 'web-01' | Confirm-ZbxProblem -Close -Message 'Fixed: the s
 
 ## PARAMETERS
 
-### -InputObject
+### -Id
 
-The problems: event ids, names, problems piped from Get-ZbxProblem, or events piped from Get-ZbxEvent (a problem is its event, and both carry the same EventId).
+The problems, by event id. A piped id selects the same way, and so does a problem piped from Get-ZbxProblem or an event piped from Get-ZbxEvent (a problem is its event, and both carry the same EventId).
 
 | | |
 | --- | --- |
-| Type | `ZabbixReference<ZabbixProblem>[]` |
-| Parameter sets | (All) |
-| Aliases | EventId, Id |
+| Type | `ulong[]` |
+| Parameter sets | ById |
+| Aliases | none |
 | Required | True |
 | Position | 0 |
 | Default value | None |
-| Pipeline input | True (ByValue) |
+| Pipeline input | False |
 | Wildcards | False |
 
 ### -Message
@@ -272,7 +281,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ZabbixReference<ZabbixProblem>[]`: Bound to -InputObject (ByValue). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
+- `PSObject[]`: The objects to act on, from the pipeline: an object a Get- command wrote, an id (a decimal text or an integer), or, where a name identifies the object, any other text as its name; a record without the object's id names it by its Name, so an Import-Csv row with an id or a Name column works.
 
 ## OUTPUTS
 

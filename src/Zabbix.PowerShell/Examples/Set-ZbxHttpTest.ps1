@@ -4,15 +4,16 @@ $null = New-ZbxHttpTest -Name 'Web checkout' -Host 'web-01' -Step @{ name = 'Hom
 
 <#
 .SYNOPSIS
-Changes a web scenario.
+Changes web scenarios.
 .DESCRIPTION
-The Set-ZbxHttpTest cmdlet changes the web scenario in -Id, or a scenario piped from Get-ZbxHttpTest, with
-httptest.update; a setting whose parameter is not given keeps its value. -Step replaces every step the scenario has.
+The Set-ZbxHttpTest cmdlet changes the web scenarios given to -Name, -Id or the pipeline (from Get-ZbxHttpTest), with
+httptest.update; a setting whose parameter is not given keeps its value, -NewName renames, and -Step replaces every step
+the scenario has.
 With -PassThru the command reads the scenario back and writes it; without it, it writes nothing. -WhatIf shows what would
 change.
 #>
 #region Check a scenario every five minutes
-# A scenario piped from Get-ZbxHttpTest binds -Id by its HttpTestId.
+# A scenario piped from Get-ZbxHttpTest is the scenario to change.
 Get-ZbxHttpTest -Name 'Web checkout' | Set-ZbxHttpTest -Delay '5m' -PassThru | Select-Object Name, Delay
 #endregion
 

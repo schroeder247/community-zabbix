@@ -7,13 +7,21 @@ Creates a proxy group.
 
 ## SYNTAX
 
+### Fields (Default)
+
 ```
-New-ZbxProxyGroup [[-Name] <string>] [-FailoverDelay <string>] [-MinOnline <string>] [-Description <string>] [-AdditionalProperty <Hashtable>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxProxyGroup [-Name] <string> [-FailoverDelay <string>] [-MinOnline <string>] [-Description <string>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### AdditionalProperty
+
+```
+New-ZbxProxyGroup [[-Name] <string>] [-FailoverDelay <string>] [-MinOnline <string>] [-Description <string>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-A proxy group shares its hosts among its proxies and moves them to another proxy of the group when one goes offline (Zabbix 7.0 and later). The New-ZbxProxyGroup cmdlet sends proxygroup.create with one request field per parameter, then reads the new proxy group back with proxygroup.get and writes it. The server requires -Name; -AdditionalProperty sets any other field by its API name and wins over a parameter. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
+A proxy group shares its hosts among its proxies and moves them to another proxy of the group when one goes offline (Zabbix 7.0 and later). The New-ZbxProxyGroup cmdlet sends proxygroup.create with one request field per parameter, then reads the new proxy group back with proxygroup.get and writes it. -Name is required, as the server requires it, unless -AdditionalProperty, which sets any other field by its API name and wins over a parameter, carries it. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -34,9 +42,9 @@ Name of the proxy group. Required.
 | | |
 | --- | --- |
 | Type | `string` |
-| Parameter sets | (All) |
+| Parameter sets | Fields, AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True, False |
 | Position | 0 |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
@@ -89,14 +97,14 @@ Free-form description of the proxy group.
 
 ### -AdditionalProperty
 
-Extra fields merged onto the request last, winning over every parameter: keys are the API's field names (or the request's property names, case-insensitively); a nested value may be a hashtable or an array.
+Extra fields merged onto the request last, winning over every parameter: keys are the API's field names (or the request's property names, case-insensitively); a nested value may be a hashtable or an array. Given, the fields the server requires are optional parameters, as it may carry them.
 
 | | |
 | --- | --- |
 | Type | `Hashtable` |
-| Parameter sets | (All) |
+| Parameter sets | AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True |
 | Position | Named |
 | Default value | None |
 | Pipeline input | False |

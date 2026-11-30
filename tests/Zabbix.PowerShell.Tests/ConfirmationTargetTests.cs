@@ -23,11 +23,11 @@ public sealed class ConfirmationTargetTests
     [InlineData("Reset-ZbxUserTotp x", "Reset TOTP of user", "user 'x' (1)")]
     [InlineData("Invoke-ZbxUserProvision x", "Provision user", "user 'x' (1)")]
     [InlineData("Sync-ZbxProxyConfig x", "Sync configuration of proxy", "proxy 'x' (1)")]
-    [InlineData("Invoke-ZbxCheckNow 1", "Check item now", "item 1")]
+    [InlineData("Invoke-ZbxCheckNow -Id 1", "Check item now", "item 1")]
     [InlineData("Invoke-ZbxHostGroupPropagation x -Permissions", "Propagate to the subgroups of host group", "hostgroup 'x' (1)")]
     [InlineData("Invoke-ZbxTemplateGroupPropagation x -Permissions", "Propagate to the subgroups of template group", "templategroup 'x' (1)")]
-    [InlineData("Add-ZbxTag -InputObject x -Name t -Value v", "Add tag t=v to host", "host 'x' (1)")]
-    [InlineData("Remove-ZbxTag -InputObject x -Name t", "Remove tag t from host", "host 'x' (1)")]
+    [InlineData("Add-ZbxTag -Host x -Name t -Value v", "Add tag t=v to host", "host 'x' (1)")]
+    [InlineData("Remove-ZbxTag -Host x -Name t", "Remove tag t from host", "host 'x' (1)")]
     [InlineData("Invoke-ZbxScript x -Host x", "Run script 'x' (1)", "host 'x' (1)")]
     [InlineData("Invoke-ZbxScript x -EventId 7", "Run script 'x' (1)", "event 7")]
     [InlineData("Confirm-ZbxProblem 7 -Message m", "Acknowledge, add a message", "problem 7")]
@@ -48,7 +48,7 @@ public sealed class ConfirmationTargetTests
     [InlineData("Unblock-ZbxUser no-such", "user.unblock")]
     [InlineData("Sync-ZbxProxyConfig no-such", "task.create")]
     [InlineData("Invoke-ZbxHostGroupPropagation no-such -Permissions", "hostgroup.propagate")]
-    [InlineData("Add-ZbxTag -InputObject no-such -Name t", "host.update")]
+    [InlineData("Add-ZbxTag -Host no-such -Name t", "host.update")]
     public async Task A_change_whose_objects_resolve_to_nothing_asks_nothing_and_calls_nothing(string command, string change)
     {
         await using FakeZabbix server = await FakeZabbix.StartAsync();
@@ -85,7 +85,7 @@ public sealed class ConfirmationTargetTests
 
     [Theory]
     [InlineData("Invoke-ZbxScript x -Host x -EventId 7", "AmbiguousParameterSet")]
-    [InlineData("Start-ZbxWatch w -HostName x -Group g", "AmbiguousParameterSet")]
+    [InlineData("Start-ZbxWatch w -Host x -HostGroup g", "AmbiguousParameterSet")]
     public async Task Parameters_that_exclude_each_other_are_a_binding_error_before_anything_runs(string command, string error)
     {
         await using FakeZabbix server = await FakeZabbix.StartAsync();

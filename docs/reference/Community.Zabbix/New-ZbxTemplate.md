@@ -7,13 +7,21 @@ Creates a template.
 
 ## SYNTAX
 
+### Fields (Default)
+
 ```
-New-ZbxTemplate [[-Name] <string>] [-Uuid <string>] [-DisplayName <string>] [-Description <string>] [-VendorName <string>] [-VendorVersion <string>] [-Group <ZabbixReference<ZabbixTemplateGroup>[]>] [-LinkedTemplate <ZabbixReference<ZabbixTemplate>[]>] [-Tag <ZabbixTagRequest[]>] [-Macro <ZabbixTemplateMacroRequest[]>] [-WizardReady <ZabbixTemplateWizardReady>] [-Readme <string>] [-AdditionalProperty <Hashtable>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxTemplate [-Name] <string> [-Uuid <string>] [-DisplayName <string>] [-Description <string>] [-VendorName <string>] [-VendorVersion <string>] -Group <ZabbixReference<ZabbixTemplateGroup>[]> [-LinkedTemplate <ZabbixReference<ZabbixTemplate>[]>] [-Tag <ZabbixTagRequest[]>] [-Macro <ZabbixTemplateMacroRequest[]>] [-WizardReady <ZabbixTemplateWizardReady>] [-Readme <string>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### AdditionalProperty
+
+```
+New-ZbxTemplate [[-Name] <string>] [-Uuid <string>] [-DisplayName <string>] [-Description <string>] [-VendorName <string>] [-VendorVersion <string>] [-Group <ZabbixReference<ZabbixTemplateGroup>[]>] [-LinkedTemplate <ZabbixReference<ZabbixTemplate>[]>] [-Tag <ZabbixTagRequest[]>] [-Macro <ZabbixTemplateMacroRequest[]>] [-WizardReady <ZabbixTemplateWizardReady>] [-Readme <string>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-A template is a reusable set of items, triggers, graphs, discovery rules and dashboards; linking it to a host gives the host all of them. The New-ZbxTemplate cmdlet sends template.create with one request field per parameter, then reads the new template back with template.get and writes it. The server requires -Name and -Group; -AdditionalProperty sets any other field by its API name and wins over a parameter. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
+A template is a reusable set of items, triggers, graphs, discovery rules and dashboards; linking it to a host gives the host all of them. The New-ZbxTemplate cmdlet sends template.create with one request field per parameter, then reads the new template back with template.get and writes it. -Name and -Group are required, as the server requires them, unless -AdditionalProperty, which sets any other field by its API name and wins over a parameter, carries them. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -74,9 +82,9 @@ Technical name of the template, unique among hosts and templates.
 | | |
 | --- | --- |
 | Type | `string` |
-| Parameter sets | (All) |
+| Parameter sets | Fields, AdditionalProperty |
 | Aliases | Host |
-| Required | False |
+| Required | True, False |
 | Position | 0 |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
@@ -149,9 +157,9 @@ Template groups to add the template to; each entry needs only the group ID. Ids,
 | | |
 | --- | --- |
 | Type | `ZabbixReference<ZabbixTemplateGroup>[]` |
-| Parameter sets | (All) |
+| Parameter sets | Fields, AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True, False |
 | Position | Named |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
@@ -234,14 +242,14 @@ Configuration instructions for the template shown in the Host Wizard, in Markdow
 
 ### -AdditionalProperty
 
-Extra fields merged onto the request last, winning over every parameter: keys are the API's field names (or the request's property names, case-insensitively); a nested value may be a hashtable or an array.
+Extra fields merged onto the request last, winning over every parameter: keys are the API's field names (or the request's property names, case-insensitively); a nested value may be a hashtable or an array. Given, the fields the server requires are optional parameters, as it may carry them.
 
 | | |
 | --- | --- |
 | Type | `Hashtable` |
-| Parameter sets | (All) |
+| Parameter sets | AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True |
 | Position | Named |
 | Default value | None |
 | Pipeline input | False |

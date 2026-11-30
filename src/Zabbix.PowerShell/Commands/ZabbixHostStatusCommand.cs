@@ -4,15 +4,24 @@ using System.Management.Automation;
 
 namespace Community.Zabbix.PowerShell.Commands;
 
-/// <summary>What <c>Disable-ZbxHost</c> and <c>Enable-ZbxHost</c> share: resolve, confirm each host, update the status in one call.</summary>
-public abstract class ZabbixHostStatusCommand : ZabbixServerCmdlet
+/// <summary>
+/// What <c>Disable-ZbxHost</c> and <c>Enable-ZbxHost</c> share: the hosts named by <c>-Name</c>, <c>-Id</c> or the pipeline
+/// (<see cref="ZabbixTargetCmdlet{TEntity}"/>), resolved, confirmed each, and updated in one call.
+/// </summary>
+public abstract class ZabbixHostStatusCommand : ZabbixTargetCmdlet<ZabbixHost>
 {
-    /// <summary>The hosts: ids, names or objects.</summary>
-    [Parameter(Mandatory = true, Position = 0, ValueFromPipeline = true)]
-    [Alias("Id", "HostId")]
-    [ZabbixReference<ZabbixHost>]
+    /// <summary>The hosts, by technical name: case-insensitive and exact, with no wildcards; a name two hosts share is an error, and neither is changed. A piped name selects the same way.</summary>
+    [Parameter(Mandatory = true, Position = 0, ParameterSetName = ZabbixParameterSets.ByName)]
+    [ZabbixName]
+    [ValidateNotNullOrWhiteSpace]
     [ZabbixCompleter<ZabbixHost>]
-    public ZabbixReference<ZabbixHost>[]? InputObject { get; set; }
+    public override string[]? Name { get; set; }
+
+    /// <summary>The hosts, by id. A piped id selects the same way.</summary>
+    [Parameter(Mandatory = true, ParameterSetName = ZabbixParameterSets.ById)]
+    [ZabbixId]
+    [ValidateRange(ValidateRangeKind.Positive)]
+    public override ulong[]? Id { get; set; }
 
     /// <summary>Changes the hosts without asking, even when <c>$ConfirmPreference</c> would; <c>-WhatIf</c> and an explicit <c>-Confirm</c> still apply.</summary>
     [Parameter]
@@ -29,7 +38,10 @@ public abstract class ZabbixHostStatusCommand : ZabbixServerCmdlet
     private protected abstract string Action { get; }
 
     /// <inheritdoc/>
-    protected override void ProcessRecord() => _references.AddRange(InputObject!);
+    protected override void ProcessRecord()
+    {
+        if (TryTargets(out List<ZabbixReference<ZabbixHost>> references)) _references.AddRange(references);
+    }
 
     /// <inheritdoc/>
     protected override void EndProcessing()

@@ -7,20 +7,34 @@ Updates users from their user directory now.
 
 ## SYNTAX
 
+### Pipeline (Default)
+
 ```
-Invoke-ZbxUserProvision [-InputObject] <ZabbixReference<ZabbixUser>[]> [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Invoke-ZbxUserProvision [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ByName
+
+```
+Invoke-ZbxUserProvision [-Name] <string[]> [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ById
+
+```
+Invoke-ZbxUserProvision -Id <ulong[]> [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-The Invoke-ZbxUserProvision cmdlet asks the server, with user.provision, to update the users given to -InputObject (names, ids or piped users) from the LDAP user directory they were provisioned from: their name, user groups, role and media, as the directory's group and media mappings say. A user who was not provisioned from a directory is refused. The command writes nothing, and -WhatIf shows what it would update.
+The Invoke-ZbxUserProvision cmdlet asks the server, with user.provision, to update the users given to -Name, -Id or the pipeline from the LDAP user directory they were provisioned from: their name, user groups, role and media, as the directory's group and media mappings say. A user who was not provisioned from a directory is refused. The command writes nothing, and -WhatIf shows what it would update.
 
 ## EXAMPLES
 
 ### Example 1: Update a provisioned user now
 
 ```powershell
-Invoke-ZbxUserProvision -InputObject 'jdoe' -WhatIf
+Invoke-ZbxUserProvision -Name 'jdoe' -WhatIf
 ```
 
 The directory's mappings decide the user's groups and media; -WhatIf shows the user the command would update.
@@ -35,19 +49,34 @@ Get-ZbxUser writes the users, and the command asks for all of them in one call.
 
 ## PARAMETERS
 
-### -InputObject
+### -Name
 
-The users: ids, names or objects.
+The users to provision, by user name: case-insensitive and exact, with no wildcards; a name two users share is an error, and neither is provisioned. A piped name selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ZabbixReference<ZabbixUser>[]` |
-| Parameter sets | (All) |
-| Aliases | Id |
+| Type | `string[]` |
+| Parameter sets | ByName |
+| Aliases | none |
 | Required | True |
 | Position | 0 |
 | Default value | None |
-| Pipeline input | True (ByValue) |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -Id
+
+The users to provision, by id. A piped id selects the same way.
+
+| | |
+| --- | --- |
+| Type | `ulong[]` |
+| Parameter sets | ById |
+| Aliases | none |
+| Required | True |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
 | Wildcards | False |
 
 ### -Connection
@@ -79,7 +108,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ZabbixReference<ZabbixUser>[]`: Bound to -InputObject (ByValue). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
+- `PSObject[]`: The objects to act on, from the pipeline: an object a Get- command wrote, an id (a decimal text or an integer), or, where a name identifies the object, any other text as its name; a record without the object's id names it by its Name, so an Import-Csv row with an id or a Name column works.
 
 ## OUTPUTS
 

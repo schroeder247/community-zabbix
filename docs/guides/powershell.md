@@ -150,7 +150,7 @@ and the tasks a server administrator scripts, have commands of their own:
 ## Send, read, and watch values
 
 ```powershell
-Start-ZbxWatch -Name cpu -HostName 'web-01' -Key 'system.cpu.load'
+Start-ZbxWatch -Name cpu -Host 'web-01' -Key 'system.cpu.load'
 Receive-ZbxWatch -Name cpu | Select-Object -First 5      # waits for each value
 Stop-ZbxWatch -Name cpu
 ```

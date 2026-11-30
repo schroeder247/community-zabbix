@@ -3,8 +3,8 @@
 namespace Community.Zabbix.PowerShell;
 
 /// <summary>
-/// The parameter set names the generated cmdlets share: a <c>Get-</c>'s four, and the three of a command that acts on
-/// objects it names (<c>Set-</c>, <c>Remove-</c>: <see cref="ZabbixTargetCmdlet{TEntity}"/>).
+/// The parameter set names the generated cmdlets share: a <c>Get-</c>'s four, the three of a command that acts on objects
+/// it names (<c>Set-</c>, <c>Remove-</c>: <see cref="ZabbixTargetCmdlet{TEntity}"/>), and a <c>New-</c>'s two.
 /// </summary>
 internal static class ZabbixParameterSets
 {
@@ -25,4 +25,13 @@ internal static class ZabbixParameterSets
 
     /// <summary>A <c>Set-</c>'s or <c>Remove-</c>'s default: the objects come from the pipeline (objects, ids or names).</summary>
     public const string Pipeline = "Pipeline";
+
+    /// <summary>A generated <c>New-</c>'s default: every field the server requires is a mandatory parameter.</summary>
+    public const string Fields = "Fields";
+
+    /// <summary>
+    /// A generated <c>New-</c> given <c>-AdditionalProperty</c>: every field parameter is optional, as the hashtable may
+    /// carry a required field, which the command checks once it is merged.
+    /// </summary>
+    public const string AdditionalProperty = "AdditionalProperty";
 }

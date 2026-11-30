@@ -7,20 +7,28 @@ Creates a scheduled report.
 
 ## SYNTAX
 
+### Fields (Default)
+
 ```
-New-ZbxReport [[-Name] <string>] [-UserId <ulong>] [-Description <string>] [-Status <ZabbixReportStatus>] [-DashboardId <ulong>] [-Period <ZabbixReportPeriod>] [-Cycle <ZabbixReportCycle>] [-Weekdays <int>] [-StartTime <TimeOnly>] [-ActiveSince <DateOnly>] [-ActiveTill <DateOnly>] [-Subject <string>] [-Message <string>] [-User <ZabbixReportUserRequest[]>] [-UserGroup <ZabbixReportUserGroupRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxReport [-Name] <string> [-UserId <ulong>] [-Description <string>] [-Status <ZabbixReportStatus>] -Dashboard <ZabbixReference<ZabbixDashboard>> [-Period <ZabbixReportPeriod>] [-Cycle <ZabbixReportCycle>] [-Weekdays <int>] [-StartTime <TimeOnly>] [-ActiveSince <DateOnly>] [-ActiveTill <DateOnly>] [-Subject <string>] [-Message <string>] [-User <ZabbixReportUserRequest[]>] [-UserGroup <ZabbixReportUserGroupRequest[]>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### AdditionalProperty
+
+```
+New-ZbxReport [[-Name] <string>] [-UserId <ulong>] [-Description <string>] [-Status <ZabbixReportStatus>] [-Dashboard <ZabbixReference<ZabbixDashboard>>] [-Period <ZabbixReportPeriod>] [-Cycle <ZabbixReportCycle>] [-Weekdays <int>] [-StartTime <TimeOnly>] [-ActiveSince <DateOnly>] [-ActiveTill <DateOnly>] [-Subject <string>] [-Message <string>] [-User <ZabbixReportUserRequest[]>] [-UserGroup <ZabbixReportUserGroupRequest[]>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-A scheduled report sends a PDF of a dashboard by email to users and user groups, daily, weekly, monthly or yearly. The New-ZbxReport cmdlet sends report.create with one request field per parameter, then reads the new scheduled report back with report.get and writes it. The server requires -Name and -DashboardId; -AdditionalProperty sets any other field by its API name and wins over a parameter. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
+A scheduled report sends a PDF of a dashboard by email to users and user groups, daily, weekly, monthly or yearly. The New-ZbxReport cmdlet sends report.create with one request field per parameter, then reads the new scheduled report back with report.get and writes it. -Name and -Dashboard are required, as the server requires them, unless -AdditionalProperty, which sets any other field by its API name and wins over a parameter, carries them. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
 ### Example 1: Create a scheduled report
 
 ```powershell
-New-ZbxReport -Name 'Weekly ops summary' -DashboardId (Get-ZbxDashboard -Name 'Ops overview').DashboardId -Cycle Weekly -Weekdays 1 -User @{ userid = (Get-ZbxUser -Name 'Admin').UserId }
+New-ZbxReport -Name 'Weekly ops summary' -Dashboard 'Ops overview' -Cycle Weekly -Weekdays 1 -User @{ userid = (Get-ZbxUser -Name 'Admin').UserId }
 ```
 
 Creates a scheduled report named Weekly ops summary. -Weekdays is a bit set of the days a weekly report goes out, 1 for Monday to 64 for Sunday; the command writes the new report, read back from the server.
@@ -49,9 +57,9 @@ Name of the report; it must be unique. Required.
 | | |
 | --- | --- |
 | Type | `string` |
-| Parameter sets | (All) |
+| Parameter sets | Fields, AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True, False |
 | Position | 0 |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
@@ -87,16 +95,16 @@ Enabled/disabled status. Left out, the server stores ZBX_REPORT_STATUS_ENABLED (
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -DashboardId
+### -Dashboard
 
-ID of the dashboard the report is generated from. Required.
+ID of the dashboard the report is generated from. Required. An id, a name, or the object (e.g. from Get-ZbxDashboard).
 
 | | |
 | --- | --- |
-| Type | `ulong` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
+| Type | `ZabbixReference<ZabbixDashboard>` |
+| Parameter sets | Fields, AdditionalProperty |
+| Aliases | DashboardId |
+| Required | True, False |
 | Position | Named |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
@@ -254,14 +262,14 @@ User groups to send the report to; each entry may name the user whose permission
 
 ### -AdditionalProperty
 
-Extra fields merged onto the request last, winning over every parameter: keys are the API's field names (or the request's property names, case-insensitively); a nested value may be a hashtable or an array.
+Extra fields merged onto the request last, winning over every parameter: keys are the API's field names (or the request's property names, case-insensitively); a nested value may be a hashtable or an array. Given, the fields the server requires are optional parameters, as it may carry them.
 
 | | |
 | --- | --- |
 | Type | `Hashtable` |
-| Parameter sets | (All) |
+| Parameter sets | AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True |
 | Position | Named |
 | Default value | None |
 | Pipeline input | False |
@@ -311,9 +319,10 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ulong`: Bound to -UserId (ByPropertyName), -DashboardId (ByPropertyName).
+- `ulong`: Bound to -UserId (ByPropertyName).
 - `string`: Bound to -Name (ByPropertyName), -Description (ByPropertyName), -Subject (ByPropertyName), -Message (ByPropertyName). Text.
 - `ZabbixReportStatus`: Bound to -Status (ByPropertyName). The report status values: ZBX_REPORT_STATUS_* in defines.inc.php.
+- `ZabbixReference<ZabbixDashboard>`: Bound to -Dashboard (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixReportPeriod`: Bound to -Period (ByPropertyName). The report period values: ZBX_REPORT_PERIOD_* in defines.inc.php.
 - `ZabbixReportCycle`: Bound to -Cycle (ByPropertyName). The report cycle values: ZBX_REPORT_CYCLE_* in defines.inc.php.
 - `int`: Bound to -Weekdays (ByPropertyName). A number.

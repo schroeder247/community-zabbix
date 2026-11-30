@@ -7,13 +7,21 @@ Creates a value map.
 
 ## SYNTAX
 
+### Fields (Default)
+
 ```
-New-ZbxValueMap [[-Name] <string>] [-HostId <ulong>] [-Uuid <string>] [-Mapping <ZabbixValueMapMappingRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxValueMap [-Name] <string> -HostId <ulong> [-Uuid <string>] -Mapping <ZabbixValueMapMappingRequest[]> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### AdditionalProperty
+
+```
+New-ZbxValueMap [[-Name] <string>] [-HostId <ulong>] [-Uuid <string>] [-Mapping <ZabbixValueMapMappingRequest[]>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-A value map turns raw item values into words, such as 1 into Up and 0 into Down, for the frontend and notifications. The New-ZbxValueMap cmdlet sends valuemap.create with one request field per parameter, then reads the new value map back with valuemap.get and writes it. The server requires -Name and -Mapping; -AdditionalProperty sets any other field by its API name and wins over a parameter. A host or template piped from Get-ZbxHost or Get-ZbxTemplate binds -HostId, so one command creates a value map on each. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
+A value map turns raw item values into words, such as 1 into Up and 0 into Down, for the frontend and notifications. The New-ZbxValueMap cmdlet sends valuemap.create with one request field per parameter, then reads the new value map back with valuemap.get and writes it. -HostId, -Name and -Mapping are required, as the server requires them, unless -AdditionalProperty, which sets any other field by its API name and wins over a parameter, carries them. A host or template piped from Get-ZbxHost or Get-ZbxTemplate binds -HostId, so one command creates a value map on each. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -42,9 +50,9 @@ The host or template that owns the value map, by ID.
 | | |
 | --- | --- |
 | Type | `ulong` |
-| Parameter sets | (All) |
+| Parameter sets | Fields, AdditionalProperty |
 | Aliases | TemplateId |
-| Required | False |
+| Required | True, False |
 | Position | Named |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
@@ -72,9 +80,9 @@ Value map name; no two maps on a host or template may share it.
 | | |
 | --- | --- |
 | Type | `string` |
-| Parameter sets | (All) |
+| Parameter sets | Fields, AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True, False |
 | Position | 0 |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
@@ -87,9 +95,9 @@ The rules that translate item values into display text, applied in order.
 | | |
 | --- | --- |
 | Type | `ZabbixValueMapMappingRequest[]` |
-| Parameter sets | (All) |
+| Parameter sets | Fields, AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True, False |
 | Position | Named |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
@@ -97,14 +105,14 @@ The rules that translate item values into display text, applied in order.
 
 ### -AdditionalProperty
 
-Extra fields merged onto the request last, winning over every parameter: keys are the API's field names (or the request's property names, case-insensitively); a nested value may be a hashtable or an array.
+Extra fields merged onto the request last, winning over every parameter: keys are the API's field names (or the request's property names, case-insensitively); a nested value may be a hashtable or an array. Given, the fields the server requires are optional parameters, as it may carry them.
 
 | | |
 | --- | --- |
 | Type | `Hashtable` |
-| Parameter sets | (All) |
+| Parameter sets | AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True |
 | Position | Named |
 | Default value | None |
 | Pipeline input | False |

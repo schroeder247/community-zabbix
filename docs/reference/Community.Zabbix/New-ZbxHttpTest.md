@@ -8,7 +8,7 @@ Creates a web scenario on a host.
 ## SYNTAX
 
 ```
-New-ZbxHttpTest [-Name] <string> [-HostReference] <ZabbixReference<ZabbixHost>> [-Step] <ZabbixHttpTestStepRequest[]> [-Delay <string>] [-Retries <int>] [-Agent <string>] [-HttpProxy <string>] [-Status <ZabbixHttpTestStatus>] [-Authentication <ZabbixHttpAuthentication>] [-HttpUser <string>] [-HttpPassword <SecureString>] [-VerifyPeer <bool>] [-VerifyHost <bool>] [-SslCertificateFile <string>] [-SslKeyFile <string>] [-SslKeyPassword <SecureString>] [-Variable <ZabbixHttpTestVariableRequest[]>] [-Header <ZabbixHttpTestHeaderRequest[]>] [-Tag <ZabbixTagRequest[]>] [-AdditionalProperty <Hashtable>] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxHttpTest [-Name] <string> [-HostReference] <ZabbixReference<ZabbixHost>> [-Step] <ZabbixHttpTestStepRequest[]> [-Delay <string>] [-Retries <int>] [-Agent <string>] [-HttpProxy <string>] [-Status <ZabbixHttpTestStatus>] [-Authentication <ZabbixHttpAuthentication>] [-HttpUser <string>] [-HttpPassword <SecureString>] [-HttpCredential <PSCredential>] [-VerifyPeer <bool>] [-VerifyHost <bool>] [-SslCertificateFile <string>] [-SslKeyFile <string>] [-SslKeyPassword <SecureString>] [-Variable <ZabbixHttpTestVariableRequest[]>] [-Header <ZabbixHttpTestHeaderRequest[]>] [-Tag <ZabbixTagRequest[]>] [-AdditionalProperty <Hashtable>] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -197,6 +197,21 @@ The HTTP authentication password.
 | | |
 | --- | --- |
 | Type | `SecureString` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -HttpCredential
+
+The HTTP authentication user name and password as one credential (Get-Credential), for -HttpUser and -HttpPassword together: it is given instead of them, never with either.
+
+| | |
+| --- | --- |
+| Type | `PSCredential` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

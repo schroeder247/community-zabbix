@@ -1,19 +1,19 @@
 # This Source Code Form is subject to the terms of the Mozilla Public
 # License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
-Disable-ZbxHost -InputObject 'web-01', 'db-01'
+Disable-ZbxHost -Name 'web-01', 'db-01'
 
 <#
 .SYNOPSIS
 Starts monitoring hosts.
 .DESCRIPTION
-The Enable-ZbxHost cmdlet sets the hosts given to -InputObject (names, ids or piped hosts) to monitored with
+The Enable-ZbxHost cmdlet sets the hosts given to -Name, -Id or the pipeline to monitored with
 host.update, so the server collects their items and evaluates their triggers again. Every host the pipeline brings is
 changed in one call when the pipeline ends. The command writes nothing unless -PassThru is given, which reads the hosts
 back and writes them; -WhatIf shows what would change.
 #>
 #region Monitor a host again
-# -InputObject (position 0) takes a host name, id or object.
-Enable-ZbxHost -InputObject 'web-01'
+# -Name (position 0) takes the host's technical name; -Id takes its id.
+Enable-ZbxHost -Name 'web-01'
 #endregion
 
 #region Monitor every host of a group and show the result

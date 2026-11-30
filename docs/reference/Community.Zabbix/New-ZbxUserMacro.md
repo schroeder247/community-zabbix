@@ -7,13 +7,21 @@ Creates a user macro.
 
 ## SYNTAX
 
+### Fields (Default)
+
 ```
-New-ZbxUserMacro [[-Macro] <string>] [[-Value] <string>] [-HostId <ulong>] [-Type <ZabbixMacroType>] [-Description <string>] [-Configuration <ZabbixUserMacroConfigurationRequest>] [-AdditionalProperty <Hashtable>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxUserMacro [-Macro] <string> [-Value] <string> -HostId <ulong> [-Type <ZabbixMacroType>] [-Description <string>] [-Configuration <ZabbixUserMacroConfigurationRequest>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### AdditionalProperty
+
+```
+New-ZbxUserMacro [[-Macro] <string>] [[-Value] <string>] [-HostId <ulong>] [-Type <ZabbixMacroType>] [-Description <string>] [-Configuration <ZabbixUserMacroConfigurationRequest>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-A user macro is a named value, such as {$APP.PORT}, that items, triggers and other fields refer to; a host or template macro overrides a global one. The New-ZbxUserMacro cmdlet sends usermacro.create with one request field per parameter, then reads the new user macro back with usermacro.get and writes it. The server requires -Macro and -Value; -AdditionalProperty sets any other field by its API name and wins over a parameter. A host or template piped from Get-ZbxHost or Get-ZbxTemplate binds -HostId, so one command creates a user macro on each. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
+A user macro is a named value, such as {$APP.PORT}, that items, triggers and other fields refer to; a host or template macro overrides a global one. The New-ZbxUserMacro cmdlet sends usermacro.create with one request field per parameter, then reads the new user macro back with usermacro.get and writes it. -HostId, -Macro and -Value are required, as the server requires them, unless -AdditionalProperty, which sets any other field by its API name and wins over a parameter, carries them. A host or template piped from Get-ZbxHost or Get-ZbxTemplate binds -HostId, so one command creates a user macro on each. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -64,9 +72,9 @@ ID of the host or template the macro is defined on.
 | | |
 | --- | --- |
 | Type | `ulong` |
-| Parameter sets | (All) |
+| Parameter sets | Fields, AdditionalProperty |
 | Aliases | TemplateId |
-| Required | False |
+| Required | True, False |
 | Position | Named |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
@@ -79,9 +87,9 @@ Macro name, including the {$...} braces.
 | | |
 | --- | --- |
 | Type | `string` |
-| Parameter sets | (All) |
+| Parameter sets | Fields, AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True, False |
 | Position | 0 |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
@@ -109,9 +117,9 @@ The value of the macro; required. For a secret macro it is write-only, and for a
 | | |
 | --- | --- |
 | Type | `string` |
-| Parameter sets | (All) |
+| Parameter sets | Fields, AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True, False |
 | Position | 1 |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
@@ -149,14 +157,14 @@ How the macro is presented as an input field in the host wizard.
 
 ### -AdditionalProperty
 
-Extra fields merged onto the request last, winning over every parameter: keys are the API's field names (or the request's property names, case-insensitively); a nested value may be a hashtable or an array.
+Extra fields merged onto the request last, winning over every parameter: keys are the API's field names (or the request's property names, case-insensitively); a nested value may be a hashtable or an array. Given, the fields the server requires are optional parameters, as it may carry them.
 
 | | |
 | --- | --- |
 | Type | `Hashtable` |
-| Parameter sets | (All) |
+| Parameter sets | AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True |
 | Position | Named |
 | Default value | None |
 | Pipeline input | False |

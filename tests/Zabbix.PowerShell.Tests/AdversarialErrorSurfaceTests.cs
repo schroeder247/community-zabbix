@@ -30,7 +30,7 @@ public sealed class AdversarialErrorSurfaceTests
         { "Set-ZbxHostGroup -Id 5 -NewName h", "api-error" },
         { "Remove-ZbxHost -Id 10084 -Confirm:$false", "api-error" },
         { "Remove-ZbxHost ghost -Confirm:$false", "empty" },
-        { "Disable-ZbxHost 10084 -Force -Confirm:$false", "api-error" },
+        { "Disable-ZbxHost -Id 10084 -Force -Confirm:$false", "api-error" },
         { "Invoke-ZbxApi -Method host.get -Body @{}", "api-error" },
         { "Get-ZbxHost", "down" },
         { "New-ZbxHostGroup -Name g", "down" },
@@ -75,12 +75,13 @@ public sealed class AdversarialErrorSurfaceTests
     }
 
     [Theory]
-    [InlineData("New-ZbxItem -HostId 1 -Name n -Key k -Confirm:$false")]
-    [InlineData("New-ZbxHostGroup -Confirm:$false")]
-    [InlineData("New-ZbxHost -Group 1 -Confirm:$false")]
+    [InlineData("New-ZbxItem -HostId 1 -Name n -Key k -AdditionalProperty @{ description = 'd' } -Confirm:$false")]
+    [InlineData("New-ZbxHostGroup -AdditionalProperty @{ uuid = 'u' } -Confirm:$false")]
+    [InlineData("New-ZbxHost -Group 1 -AdditionalProperty @{ description = 'd' } -Confirm:$false")]
     public async Task A_missing_required_field_is_an_error_with_a_named_id_not_a_CLR_type_name(string script)
     {
-        // The generated required-field gate's error has an id of its own: a bare ArgumentException would fall back to the
+        // Beside -AdditionalProperty (without it the field's parameter is mandatory, and the binder refuses the call), the
+        // generated required-field gate's error has an id of its own: a bare ArgumentException would fall back to the
         // type name ("System.ArgumentException,Community.Zabbix.PowerShell.Commands.Generated.NewItemCommand"), and a script could
         // not tell "you left out -Type" from any other bad argument.
         Run run = await FailAsync(script, "empty");
@@ -190,8 +191,8 @@ public sealed class AdversarialErrorSurfaceTests
     }
 
     [Theory]
-    [InlineData("Clear-ZbxHistory 10084 -WhatIf -Force")]
-    [InlineData("Disable-ZbxHost 10084 -WhatIf -Force")]
+    [InlineData("Clear-ZbxHistory -Id 10084 -WhatIf -Force")]
+    [InlineData("Disable-ZbxHost -Id 10084 -WhatIf -Force")]
     [InlineData("Enable-ZbxHost web-01 -WhatIf -Force")]
     [InlineData("Send-ZbxHistory -HostName h -Key k -Value 1 -Clock 1 -WhatIf")]
     [InlineData("Initialize-ZbxAgentHost -Key k -HostName h -WhatIf")]

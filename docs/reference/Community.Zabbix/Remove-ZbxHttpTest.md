@@ -7,23 +7,37 @@ Deletes web scenarios.
 
 ## SYNTAX
 
+### Pipeline (Default)
+
 ```
-Remove-ZbxHttpTest [-Id] <ulong[]> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Remove-ZbxHttpTest [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ByName
+
+```
+Remove-ZbxHttpTest [-Name] <string[]> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ById
+
+```
+Remove-ZbxHttpTest -Id <ulong[]> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-The Remove-ZbxHttpTest cmdlet deletes the web scenarios with the ids in -Id, or piped from Get-ZbxHttpTest, with httptest.delete, in one call when the pipeline ends; the items the scenarios made go with them. It asks for confirmation for each scenario unless -Confirm:$false or -Force is given, and -WhatIf lists what would be deleted. It writes nothing.
+The Remove-ZbxHttpTest cmdlet deletes the web scenarios given to -Name, -Id or the pipeline (from Get-ZbxHttpTest), with httptest.delete, in one call when the pipeline ends; a name two hosts' scenarios share is an error, and neither goes. the items the scenarios made go with them. It asks for confirmation for each scenario unless -Confirm:$false or -Force is given, and -WhatIf lists what would be deleted. It writes nothing.
 
 ## EXAMPLES
 
 ### Example 1: Delete a scenario by name
 
 ```powershell
-Get-ZbxHttpTest -Name 'Checkout' | Remove-ZbxHttpTest -Confirm:$false
+Remove-ZbxHttpTest -Name 'Checkout' -Confirm:$false
 ```
 
--Id takes ids, not names: Get-ZbxHttpTest finds the scenario and the pipeline passes its HttpTestId.
+-Name (position 0) takes the scenario's name, case-insensitive and exact.
 
 ### Example 2: Preview deleting every scenario of a host
 
@@ -35,24 +49,39 @@ Get-ZbxHttpTest -Host 'web-01' | Remove-ZbxHttpTest -WhatIf
 
 ## PARAMETERS
 
+### -Name
+
+The web scenarios to delete, by name: case-insensitive and exact, with no wildcards; a name two scenarios share is an error, and neither is deleted. A piped name selects the same way.
+
+| | |
+| --- | --- |
+| Type | `string[]` |
+| Parameter sets | ByName |
+| Aliases | none |
+| Required | True |
+| Position | 0 |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
 ### -Id
 
-The scenario id(s).
+The web scenarios to delete, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
 | Type | `ulong[]` |
-| Parameter sets | (All) |
-| Aliases | HttpTestId |
+| Parameter sets | ById |
+| Aliases | none |
 | Required | True |
-| Position | 0 |
+| Position | Named |
 | Default value | None |
-| Pipeline input | True (ByValue, ByPropertyName) |
+| Pipeline input | False |
 | Wildcards | False |
 
 ### -Force
 
-Removes without the confirmation prompt; -WhatIf and an explicit -Confirm still apply.
+Removes without the confirmation prompt (ConfirmImpact High), so a script or a host that cannot prompt can delete; -WhatIf and an explicit -Confirm still apply.
 
 | | |
 | --- | --- |
@@ -94,7 +123,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ulong[]`: Bound to -Id (ByValue, ByPropertyName).
+- `PSObject[]`: The objects to act on, from the pipeline: an object a Get- command wrote, an id (a decimal text or an integer), or, where a name identifies the object, any other text as its name; a record without the object's id names it by its Name, so an Import-Csv row with an id or a Name column works.
 
 ## OUTPUTS
 

@@ -7,13 +7,27 @@ Deletes the history and trends of items.
 
 ## SYNTAX
 
+### Pipeline (Default)
+
 ```
-Clear-ZbxHistory [-InputObject] <ZabbixReference<ZabbixItem>[]> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Clear-ZbxHistory [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ByName
+
+```
+Clear-ZbxHistory [-Name] <string[]> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### ById
+
+```
+Clear-ZbxHistory -Id <ulong[]> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-The Clear-ZbxHistory cmdlet deletes every value the server stored for the items given to -InputObject (names, ids or piped items), their history and their trends, with history.clear. The items themselves stay and keep collecting. It is the heaviest delete the server runs, so the command asks twice for each item unless -Force is given, and -WhatIf lists the items it would clear. It writes nothing.
+The Clear-ZbxHistory cmdlet deletes every value the server stored for the items given to -Name, -Id or the pipeline, their history and their trends, with history.clear. The items themselves stay and keep collecting. It is the heaviest delete the server runs, so the command asks twice for each item unless -Force is given, and -WhatIf lists the items it would clear. It writes nothing.
 
 ## EXAMPLES
 
@@ -35,19 +49,34 @@ Get-ZbxItem -Host 'web-01' | Clear-ZbxHistory -WhatIf
 
 ## PARAMETERS
 
-### -InputObject
+### -Name
 
-The items: ids, names or objects.
+The items whose history to clear, by name: case-insensitive and exact, with no wildcards; a name two items share (on two hosts) is an error, and neither is cleared. A piped name selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ZabbixReference<ZabbixItem>[]` |
-| Parameter sets | (All) |
-| Aliases | Id, ItemId |
+| Type | `string[]` |
+| Parameter sets | ByName |
+| Aliases | none |
 | Required | True |
 | Position | 0 |
 | Default value | None |
-| Pipeline input | True (ByValue) |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -Id
+
+The items whose history to clear, by id. A piped id selects the same way.
+
+| | |
+| --- | --- |
+| Type | `ulong[]` |
+| Parameter sets | ById |
+| Aliases | none |
+| Required | True |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
 | Wildcards | False |
 
 ### -Force
@@ -94,7 +123,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ZabbixReference<ZabbixItem>[]`: Bound to -InputObject (ByValue). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
+- `PSObject[]`: The objects to act on, from the pipeline: an object a Get- command wrote, an id (a decimal text or an integer), or, where a name identifies the object, any other text as its name; a record without the object's id names it by its Name, so an Import-Csv row with an id or a Name column works.
 
 ## OUTPUTS
 

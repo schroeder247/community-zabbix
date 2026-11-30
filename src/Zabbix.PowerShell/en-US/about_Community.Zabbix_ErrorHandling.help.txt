@@ -15,9 +15,15 @@ LONG DESCRIPTION
       ZabbixNameNotFound          Get- -Name without a wildcard found nothing
       ZabbixFileNotFound          a document file does not exist
       ZabbixReferenceAmbiguous    a name matched several objects (left out)
-      ZabbixTargetConflict        a Set- or Remove- was told which objects
-                                  twice (a pipeline and -Name or -Id)
-      ZabbixTargetMissing         a Set- or Remove- was told no objects
+      ZabbixTargetConflict        a command that acts on the objects it is
+                                  given (Set-, Remove-, Disable-ZbxHost, ...)
+                                  was told which objects twice (a pipeline
+                                  and -Name or -Id)
+      ZabbixTargetMissing         such a command was told no objects
+      ZabbixRequiredFieldMissing  a field the server requires is in neither
+                                  its parameter nor -AdditionalProperty
+      ZabbixCredentialConflict    a credential (-Credential) given beside the
+                                  user name or password it stands for
       ZabbixNotConnected          no Connect-ZbxServer in this runspace
       ZabbixLog.<EventId>         an error the SDK logged
       Zabbix<Layer>.<Kind>        a transport or protocol failure, by the

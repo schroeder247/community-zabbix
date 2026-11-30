@@ -10,19 +10,19 @@ Changes an icon map.
 ### Pipeline (Default)
 
 ```
-Set-ZbxIconMap [-NewName <string>] [-DefaultIconId <ulong>] [-Mapping <ZabbixIconMapMappingRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxIconMap [-NewName <string>] [-DefaultIcon <ZabbixReference<ZabbixImage>>] [-Mapping <ZabbixIconMapMappingRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### ByName
 
 ```
-Set-ZbxIconMap [-Name] <string[]> [-NewName <string>] [-DefaultIconId <ulong>] [-Mapping <ZabbixIconMapMappingRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxIconMap [-Name] <string[]> [-NewName <string>] [-DefaultIcon <ZabbixReference<ZabbixImage>>] [-Mapping <ZabbixIconMapMappingRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Set-ZbxIconMap -Id <ulong[]> [-NewName <string>] [-DefaultIconId <ulong>] [-Mapping <ZabbixIconMapMappingRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxIconMap -Id <ulong[]> [-NewName <string>] [-DefaultIcon <ZabbixReference<ZabbixImage>>] [-Mapping <ZabbixIconMapMappingRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -94,15 +94,15 @@ Renames the icon map to this name. The unique name of the icon map.
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -DefaultIconId
+### -DefaultIcon
 
-The icon used for hosts that match none of the mappings.
+The icon used for hosts that match none of the mappings. An id, a name, or the object (e.g. from Get-ZbxImage).
 
 | | |
 | --- | --- |
-| Type | `ulong` |
+| Type | `ZabbixReference<ZabbixImage>` |
 | Parameter sets | (All) |
-| Aliases | none |
+| Aliases | DefaultIconId |
 | Required | False |
 | Position | Named |
 | Default value | None |
@@ -199,7 +199,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 ## INPUTS
 
 - `string`: Bound to -NewName (ByPropertyName). Text.
-- `ulong`: Bound to -DefaultIconId (ByPropertyName).
+- `ZabbixReference<ZabbixImage>`: Bound to -DefaultIcon (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixIconMapMappingRequest[]`: Bound to -Mapping (ByPropertyName). mappings of a ZabbixIconMapCreateRequest.
 
 ## OUTPUTS

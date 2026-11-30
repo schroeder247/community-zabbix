@@ -311,8 +311,11 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   class set on the application's own redaction builder: `services.AddRedaction(r => r.SetZabbixRedactors())`, which leaves
   `EnableRedaction`, the logger's options and the fallback to the application.
 - **The `Community.Zabbix` module.** 267 cmdlets over `Community.Zabbix.Sdk` and `Community.Zabbix.Wire`: a per-runspace connection context (`Connect-ZbxServer`,
-  `Get-ZbxContext`), generated `Get-`/`New-`/`Set-`/`Remove-` cmdlets for every API object, the `Set-` and `Remove-` told
-  which objects by `-Name`, by `-Id` or by the pipeline as a `Get-` is, `-Filter` taking the typed
+  `Get-ZbxContext`), generated `Get-`/`New-`/`Set-`/`Remove-` cmdlets for every API object, the `Set-` and `Remove-` and
+  every command that acts on the objects it is given told which objects by `-Name`, by `-Id` or by the pipeline as a
+  `Get-` is, the fields the server requires mandatory on a `New-`, another object named by its name, its id or the object
+  itself, a user name and password also taken as one `PSCredential` (`-Credential`, `-IpmiCredential`, `-BindCredential`,
+  `-HttpCredential`), `-Filter` taking the typed
   `.get` parameters, `-AdditionalProperty` on every `New-`/`Set-`, hashtables that bind to any request record, name wildcards,
   `ShouldProcess` on every change, the `Send-ZbxData`, `Get-ZbxAgentItem`, history, watch, export and import commands, format views, and
   help with examples and six `about_` topics (and `about_Community.Zabbix.Agent` in the agent module). The
@@ -515,6 +518,46 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   error for each, instead of an error binding `-InputObject`.
 - **Breaking:** `-Name` on every generated `Get-` and on `Get-ZbxHost` refuses a number or an object at binding too, so
   `Get-ZbxHost 10084` points at `-Id` instead of searching for a host named `10084`.
+- **Breaking:** the hand-written commands that act on the objects they are given take them as every `Set-` and `Remove-`
+  does: `-Name` at position 0, `-Id`, or the pipeline, with the same refusals. That is `Enable-` and `Disable-ZbxHost`,
+  `Copy-ZbxHost`, `Copy-ZbxTemplate` (`-NewName` stays at position 1), `Clear-ZbxHistory`, `Invoke-ZbxCheckNow`,
+  `Invoke-ZbxHostGroupPropagation`, `Invoke-ZbxTemplateGroupPropagation`, `Invoke-ZbxUserProvision`,
+  `Reset-ZbxUserTotp`, `Unblock-ZbxUser`, `Sync-ZbxProxyConfig`, `Set-ZbxHttpTest` and `Remove-ZbxHttpTest`.
+  `Confirm-ZbxProblem` takes `-Id` at position 0 and no `-Name`, as no name identifies a problem; a piped event is still
+  its problem. So `Disable-ZbxHost -InputObject 'db-01'` is `Disable-ZbxHost -Name 'db-01'`, `Disable-ZbxHost 10084` is
+  refused at binding, pointing at `-Id`, and the `Id`, `HostId`, `ItemId` and `EventId` aliases are gone.
+- **Breaking:** `Set-` and `Remove-ZbxHttpTest` take a web scenario by name too, and `Set-ZbxHttpTest` renames with
+  `-NewName`: its `-Name` was the new name, and its `-Id` was positional and took one scenario; a name two hosts'
+  scenarios share is refused as ambiguous. `Set-ZbxHttpTest` changes every piped scenario in one `httptest.update`, and
+  writes nothing without `-PassThru`, as before.
+- **Breaking:** the six commands that relate hosts to something else name the hosts for what they are, by value at
+  position 0, as `Add-LocalGroupMember -Member` does: `Add-` and `Remove-ZbxHostGroupMember -Member`, `Add-` and
+  `Remove-ZbxHostTemplate -Host`, and `Add-` and `Remove-ZbxTag -Host` (named), instead of `-InputObject` with the `Id`
+  and `HostId` aliases. None of them takes a property of a piped object by its name any more: `Add-ZbxTag`'s `-Name` and
+  `-Value` were read off any piped record (`Get-ZbxEvent | Remove-ZbxTag` took the event's name for a tag), so a CSV row
+  carrying a host and a tag no longer tags the host; piped tags (`New-ZbxTag`, a host's `.Tags`) bind when no `-Name` is
+  given, and a record that is not a tag is refused.
+- **Breaking:** a field the server requires is a mandatory parameter of every generated `New-` (`-Name` on
+  `New-ZbxHostGroup`; `-HostId`, `-Name`, `-Key`, `-Type` and `-ValueType` on `New-ZbxItem`), so a console asks for it and
+  a script that leaves it out is refused at binding (`MissingMandatoryParameter`, or `InputObjectMissingMandatory` for a
+  piped row without the column) instead of with `ZabbixRequiredFieldMissing`. `-AdditionalProperty` is a parameter set
+  of its own, in which every field parameter is optional and the command still checks the merged request; a requirement
+  that depends on another field stays optional.
+- **Breaking:** an id field of an object a name identifies on the whole server takes the object as a name, an id or the
+  object itself, resolved before the call, and is named for it, with the id's name kept as the alias a piped record
+  binds: `-Proxy` and `-ProxyGroup` on `New-` and `Set-ZbxHost`, `-ProxyGroup` on the proxy commands, `-Proxy` on the
+  network discovery rule commands and on `New-ZbxTask`, `-Role` on `New-` and `Set-ZbxUser`, `-Dashboard` on the report
+  commands, `-IconMap` and `-Background` on the map commands, `-DefaultIcon` on the icon map commands, `-UserDirectory`
+  and `-Mfa` on the user group commands, `-Group` and `-UserGroup` on the script commands, `-User` on `New-ZbxToken`,
+  `-LdapUserDirectory`, `-DisabledUserGroup` and `-Mfa` on `Set-ZbxAuthentication`, and `-Image` and `-RegExp` on
+  `Export-ZbxConfiguration` (`-GlobalRegexId` has no alias). A name that
+  matches nothing, or several objects, stops the request. Ids of objects whose names repeat across hosts (`-ValueMapId`,
+  `-MasterItemId`, `-InterfaceId`), the owner a `New-` creates on (`-HostId`) and a dashboard's, a map's and a report's
+  owner (`-UserId`, beside the `-User` they are shared with) stay ids.
+- **Breaking:** `Start-ZbxWatch -HostName` is `-Host` and `-Group` is `-HostGroup`, each an id, a name or the object.
+- **Breaking:** `Export-ZbxConfiguration` exports only a piped record's own object: an item's `HostId` no longer exports
+  its host, a template group's `GroupId` exports the template group rather than a host group of that id, and a piped object
+  that names nothing to export is refused (`InputObjectNotBound`).
 
 ### Known limitations
 

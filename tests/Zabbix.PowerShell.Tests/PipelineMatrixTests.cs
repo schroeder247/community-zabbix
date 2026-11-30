@@ -52,19 +52,20 @@ public sealed class PipelineMatrixTests
         Assert.Empty(unexplained);
         Assert.True(all.Count(c => c.Skip is null) >= 300, $"the matrix runs {all.Count(c => c.Skip is null)} cases");
         // A Set- or Remove- takes its objects through a hidden -InputObject typed PSObject (ZabbixTargetCmdlet routes
-        // them): the census reads it as a reference to the command's entity, or every one of them would leave the matrix
-        // as "not a reference" without a test failing.
+        // them), and so do the hand-written commands that act on what they are given (Disable-ZbxHost, Unblock-ZbxUser,
+        // Set-ZbxHttpTest): the census reads it as a reference to the command's entity, or every one of them would leave
+        // the matrix as "not a reference" without a test failing.
         string[] targets = [.. ModuleUnderTest.AllCmdlets.Where(type => Matrix.TargetOf(type) is not null).Select(type => type.GetCustomAttribute<CmdletAttribute>()!).Select(cmdlet => $"{cmdlet.VerbName}-{cmdlet.NounName}")];
         string[] routed = [.. all.Where(c => c.Skip is null && c.Key.EndsWith(" -InputObject", StringComparison.Ordinal)).Select(c => c.Key[..c.Key.IndexOf(' ', StringComparison.Ordinal)])];
-        Assert.True(targets.Length >= 84, $"{targets.Length} commands take their objects through ZabbixTargetCmdlet");
+        Assert.True(targets.Length >= 99, $"{targets.Length} commands take their objects through ZabbixTargetCmdlet");
         Assert.Empty(targets.Except(routed, StringComparer.Ordinal));
         var outcomes = all.Where(c => c.Skip is null).SelectMany(c => c.Forms()).GroupBy(f => f.Outcome).ToDictionary(g => g.Key, g => g.Count());
-        // Currently 1,122 forms bind the piped id, 480 are refused and 576 are another parameter's case (a record
+        // Currently 1,146 forms bind the piped id, 490 are refused and 614 are another parameter's case (a record
         // carrying the id binds by value). A Get-'s -Id does not take a piped id by value (ZabbixGetCmdlet's InputObject
         // takes ids and names, and its own tests cover them), and a generated New- and Set- take every field by property
         // name beside a hidden by-value InputObject (ZabbixPipedRecord); a Set-'s field refuses a typed record of another
         // object, which names nothing to change. The floor below keeps a regression from quietly shrinking the matrix.
-        Assert.True(outcomes.GetValueOrDefault("bound") >= 1120 && outcomes.GetValueOrDefault("refused") >= 470,
+        Assert.True(outcomes.GetValueOrDefault("bound") >= 1140 && outcomes.GetValueOrDefault("refused") >= 485,
             string.Join(", ", outcomes.Select(o => $"{o.Value} {o.Key}")));
     }
 
@@ -409,22 +410,25 @@ public sealed class PipelineMatrixTests
             private static string Short(string text) => text.Length > 400 ? text[..400] + "…" : text;
 
             // The command with what its parameter set needs besides the piped parameter: a mandatory parameter gets a
-            // plain value of its type, a change runs unprompted, a New- gets its required fields through -AdditionalProperty.
+            // plain value of its type, a change runs unprompted, a New- gets its required fields through -AdditionalProperty
+            // (its own set, in which no field parameter is mandatory).
             private string Call()
             {
                 string set = parameter.Uses.Select(u => u.ParameterSetName).FirstOrDefault(s => s != ParameterAttribute.AllParameterSets) ?? ParameterAttribute.AllParameterSets;
+                if (cmdlet.VerbName == VerbsCommon.New && type.GetProperty("AdditionalProperty")?.GetCustomAttributes<ParameterAttribute>(true).Any(u => u.ParameterSetName == ZabbixParameterSets.AdditionalProperty) == true)
+                    set = ZabbixParameterSets.AdditionalProperty;
                 var arguments = new List<string> { command };
                 foreach (PropertyInfo property in type.GetProperties(BindingFlags.Public | BindingFlags.Instance))
                 {
-                    if (property.Name == parameter.Name) continue;
+                    if (property.Name == parameter.Name || (property.Name == "AdditionalProperty" && set == ZabbixParameterSets.AdditionalProperty)) continue;
                     ParameterAttribute[] uses = [.. property.GetCustomAttributes<ParameterAttribute>(true)];
                     if (!uses.Any(u => u.Mandatory && (u.ParameterSetName == set || u.ParameterSetName == ParameterAttribute.AllParameterSets))) continue;
                     arguments.Add("-" + property.Name + " " + ValueOf(property.PropertyType));
                 }
                 if (cmdlet.SupportsShouldProcess) arguments.Add("-Confirm:$false");
                 if (type.GetProperty("Force") is not null) arguments.Add("-Force");
-                if (cmdlet.VerbName == VerbsCommon.New && type.GetProperty("AdditionalProperty") is not null && RequiredFields() is { Length: > 0 } required)
-                    arguments.Add("-AdditionalProperty @{ " + string.Join("; ", required) + " }");
+                if (set == ZabbixParameterSets.AdditionalProperty)
+                    arguments.Add("-AdditionalProperty @{ " + string.Join("; ", RequiredFields()) + " }");
                 return string.Join(' ', arguments);
             }
 

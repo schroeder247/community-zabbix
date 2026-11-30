@@ -4,14 +4,14 @@
 .SYNOPSIS
 Stops monitoring hosts.
 .DESCRIPTION
-The Disable-ZbxHost cmdlet sets the hosts given to -InputObject (names, ids or piped hosts) to not monitored with
+The Disable-ZbxHost cmdlet sets the hosts given to -Name, -Id or the pipeline to not monitored with
 host.update: the server stops collecting their items and evaluating their triggers, and keeps their configuration and
 history. Every host the pipeline brings is changed in one call when the pipeline ends. The command writes nothing unless
 -PassThru is given; Enable-ZbxHost monitors the hosts again.
 #>
 #region Stop monitoring a host
-# -InputObject (position 0) takes a host name, id or object.
-Disable-ZbxHost -InputObject 'db-01'
+# -Name (position 0) takes the host's technical name; -Id takes its id.
+Disable-ZbxHost -Name 'db-01'
 #endregion
 
 #region Stop monitoring the hosts a search finds

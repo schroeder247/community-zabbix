@@ -42,12 +42,21 @@ public abstract class ZabbixSingletonSetCmdlet<TRequest> : ZabbixServerCmdlet
 
     private async Task<object?> UpdateAndReadBackAsync(CancellationToken cancellationToken)
     {
+        await PrepareRequestAsync(cancellationToken).ConfigureAwait(false);
         await UpdateAsync(ZabbixClient, BuildRequest(), cancellationToken).ConfigureAwait(false);
         return PassThru ? await GetAsync(cancellationToken).ConfigureAwait(false) : null;
     }
 
     /// <summary>What the confirmation prompt names, e.g. <c>"the housekeeping settings"</c>.</summary>
     protected abstract string Subject { get; }
+
+    /// <summary>
+    /// Resolves the references the parameters name (<c>Set-ZbxAuthentication -Mfa</c>) into the ids
+    /// <see cref="BuildRequest"/> sends, all of them or nothing is changed (<see cref="ZabbixServerCmdlet.ResolveFieldAsync{TEntity}"/>).
+    /// The base does nothing.
+    /// </summary>
+    /// <param name="cancellationToken">The operation's token.</param>
+    protected virtual Task PrepareRequestAsync(CancellationToken cancellationToken) => Task.CompletedTask;
 
     /// <summary>The request built from whichever parameters were bound.</summary>
     protected abstract TRequest BuildRequest();

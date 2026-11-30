@@ -10,19 +10,19 @@ Changes a network discovery rule.
 ### Pipeline (Default)
 
 ```
-Set-ZbxNetworkDiscoveryRule [-ProxyId <ulong>] [-NewName <string>] [-IPRange <string>] [-Delay <string>] [-Status <ZabbixNetworkDiscoveryRuleStatus>] [-ConcurrencyMax <int>] [-Check <ZabbixNetworkDiscoveryCheckRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxNetworkDiscoveryRule [-Proxy <ZabbixReference<ZabbixProxy>>] [-NewName <string>] [-IPRange <string>] [-Delay <string>] [-Status <ZabbixNetworkDiscoveryRuleStatus>] [-ConcurrencyMax <int>] [-Check <ZabbixNetworkDiscoveryCheckRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### ByName
 
 ```
-Set-ZbxNetworkDiscoveryRule [-Name] <string[]> [-ProxyId <ulong>] [-NewName <string>] [-IPRange <string>] [-Delay <string>] [-Status <ZabbixNetworkDiscoveryRuleStatus>] [-ConcurrencyMax <int>] [-Check <ZabbixNetworkDiscoveryCheckRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxNetworkDiscoveryRule [-Name] <string[]> [-Proxy <ZabbixReference<ZabbixProxy>>] [-NewName <string>] [-IPRange <string>] [-Delay <string>] [-Status <ZabbixNetworkDiscoveryRuleStatus>] [-ConcurrencyMax <int>] [-Check <ZabbixNetworkDiscoveryCheckRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Set-ZbxNetworkDiscoveryRule -Id <ulong[]> [-ProxyId <ulong>] [-NewName <string>] [-IPRange <string>] [-Delay <string>] [-Status <ZabbixNetworkDiscoveryRuleStatus>] [-ConcurrencyMax <int>] [-Check <ZabbixNetworkDiscoveryCheckRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxNetworkDiscoveryRule -Id <ulong[]> [-Proxy <ZabbixReference<ZabbixProxy>>] [-NewName <string>] [-IPRange <string>] [-Delay <string>] [-Status <ZabbixNetworkDiscoveryRuleStatus>] [-ConcurrencyMax <int>] [-Check <ZabbixNetworkDiscoveryCheckRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -79,15 +79,15 @@ The network discovery rules to change, by id. A piped id selects the same way.
 | Pipeline input | False |
 | Wildcards | False |
 
-### -ProxyId
+### -Proxy
 
-ID of the proxy that runs the discovery; 0 for the server.
+ID of the proxy that runs the discovery; 0 for the server. An id, a name, or the object (e.g. from Get-ZbxProxy).
 
 | | |
 | --- | --- |
-| Type | `ulong` |
+| Type | `ZabbixReference<ZabbixProxy>` |
 | Parameter sets | (All) |
-| Aliases | none |
+| Aliases | ProxyId |
 | Required | False |
 | Position | Named |
 | Default value | None |
@@ -258,7 +258,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ulong`: Bound to -ProxyId (ByPropertyName).
+- `ZabbixReference<ZabbixProxy>`: Bound to -Proxy (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `string`: Bound to -NewName (ByPropertyName), -IPRange (ByPropertyName), -Delay (ByPropertyName). Text.
 - `ZabbixNetworkDiscoveryRuleStatus`: Bound to -Status (ByPropertyName). The network discovery rule status values: DRULE_STATUS_* in defines.inc.php.
 - `int`: Bound to -ConcurrencyMax (ByPropertyName). A number.

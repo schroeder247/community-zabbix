@@ -7,8 +7,7 @@ $null = New-ZbxItem -HostId $web.HostId -InterfaceId $web.Interfaces[0].Interfac
 .SYNOPSIS
 Asks the server to check items now.
 .DESCRIPTION
-The Invoke-ZbxCheckNow cmdlet asks the server to poll the items given to -InputObject (names, ids or piped items) at
-once, rather than at their next scheduled check, with task.create; it is the frontend's Execute now. Only polled items
+The Invoke-ZbxCheckNow cmdlet asks the server to poll the items given to -Name, -Id or the pipeline at once, rather than at their next scheduled check, with task.create; it is the frontend's Execute now. Only polled items
 can be checked now; a trapper, dependent or active agent item cannot. The command writes the id of each task it
 created, which Get-ZbxTask reads, and -WhatIf shows what it would ask.
 #>

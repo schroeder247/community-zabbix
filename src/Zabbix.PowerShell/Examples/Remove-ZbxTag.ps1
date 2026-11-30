@@ -4,25 +4,25 @@
 .SYNOPSIS
 Removes a tag from hosts and keeps their other tags.
 .DESCRIPTION
-The Remove-ZbxTag cmdlet reads the current tags of the hosts given to -InputObject (names, ids or piped hosts), takes
+The Remove-ZbxTag cmdlet reads the current tags of the hosts given to -Host (names, ids or piped hosts), takes
 out every tag named -Name, or only the one with -Value, and writes the rest back with host.update, so the other tags
 stay. Every host the pipeline brings is changed in one call. Like Add-ZbxTag, it asks for confirmation only with
 -Confirm or a $ConfirmPreference of Medium or lower, and writes the hosts only with -PassThru.
 #>
-$null = Add-ZbxTag -InputObject 'web-01' -Name 'team' -Value 'shop'
-$null = Add-ZbxTag -InputObject 'web-01' -Name 'team' -Value 'checkout'
+$null = Add-ZbxTag -Host 'web-01' -Name 'team' -Value 'shop'
+$null = Add-ZbxTag -Host 'web-01' -Name 'team' -Value 'checkout'
 
 #region Remove a tag from a host
 # Every tag named team goes, whatever its value; the host's other tags stay. -PassThru writes the updated host.
-Remove-ZbxTag -InputObject 'web-01' -Name 'team' -PassThru | ForEach-Object Tags | Select-Object Tag, Value
+Remove-ZbxTag -Host 'web-01' -Name 'team' -PassThru | ForEach-Object Tags | Select-Object Tag, Value
 #endregion
 
-$null = Add-ZbxTag -InputObject 'web-01' -Name 'team' -Value 'shop'
-$null = Add-ZbxTag -InputObject 'web-01' -Name 'team' -Value 'checkout'
+$null = Add-ZbxTag -Host 'web-01' -Name 'team' -Value 'shop'
+$null = Add-ZbxTag -Host 'web-01' -Name 'team' -Value 'checkout'
 
 #region Remove only one value of a tag
 # With -Value, only the tag with that exact name and value is removed.
-Remove-ZbxTag 'team' 'checkout' -InputObject 'web-01'
+Remove-ZbxTag 'team' 'checkout' -Host 'web-01'
 (Get-ZbxHost -Name 'web-01' -SelectTags).Tags | Select-Object Tag, Value
 #endregion
 

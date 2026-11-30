@@ -167,14 +167,16 @@ internal sealed partial class ZabbixCmdletEmitter
         ServiceHelp help = HelpOf(service, entity);
         string command = "New-Zbx" + entity.Noun;
         FieldDescription? owner = parameters.Select(p => p.Field).FirstOrDefault(f => f.Wire == "hostid" && parameters.Any(p => p.Field == f && p.Info.IsId && p.Info.Reference is null));
-        List<string> requiredNames = [.. parameters.Where(p => IsEscapableRequired(service.Object, p.Field) && p.Field != owner).Select(p => "-" + CmdletPropertyName(service.Object, p.Field))];
+        // Every mandatory parameter, the owner a piped host or template binds included.
+        List<string> requiredNames = [.. parameters.Where(p => IsEscapableRequired(service.Object, p.Field)).Select(p => "-" + CmdletPropertyName(service.Object, p.Field))];
 
         var description = new List<string>();
         if (SummarySentence(service) is { } summary) description.Add(summary);
         description.Add("The " + command + " cmdlet sends " + service.Object + ".create with one request field per parameter, then reads the new " + help.Noun + " back with " + service.Object + ".get and writes it.");
         description.Add(requiredNames.Count == 0
             ? "-AdditionalProperty sets any other field by its API name and wins over a parameter."
-            : "The server requires " + Series(requiredNames) + "; -AdditionalProperty sets any other field by its API name and wins over a parameter.");
+            : Series(requiredNames) + (requiredNames.Count == 1 ? " is" : " are") + " required, as the server requires " + (requiredNames.Count == 1 ? "it" : "them")
+                + ", unless -AdditionalProperty, which sets any other field by its API name and wins over a parameter, carries " + (requiredNames.Count == 1 ? "it" : "them") + ".");
         if (owner is not null) description.Add("A host or template piped from Get-ZbxHost or Get-ZbxTemplate binds -HostId, so one command creates " + help.WithArticle + " on each.");
         description.Add("-WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.");
 
@@ -226,6 +228,8 @@ internal sealed partial class ZabbixCmdletEmitter
             if (given.Contains(parameter) || given.Contains(CmdletPropertyName(service.Object, field)) || given.Contains(field.Name)) continue;
             if (info.Reference is not null && HelpOf(info.Reference.EntityObject)?.Sample is { } referenced)
                 call.Append(" -").Append(parameter).Append(" '").Append(referenced).Append('\'');
+            else if (info.Scalar is not null && HelpOf(info.Scalar.Object)?.Sample is { } named)
+                call.Append(" -").Append(parameter).Append(" '").Append(named).Append('\'');
             else if (field.Kind.StartsWith("enum:", StringComparison.Ordinal) && _enums.TryGetValue(field.Kind.Substring(5), out EnumDescription? enumeration)
                 && enumeration.Members.FirstOrDefault(m => m.Removed is null && m.Name != "None") is { } member)
                 call.Append(" -").Append(parameter).Append(' ').Append(member.Name);

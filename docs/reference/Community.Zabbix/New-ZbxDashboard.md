@@ -7,13 +7,21 @@ Creates a dashboard.
 
 ## SYNTAX
 
+### Fields (Default)
+
 ```
-New-ZbxDashboard [[-Name] <string>] [-UserId <ulong>] [-Private <bool>] [-User <ZabbixDashboardUserRequest[]>] [-UserGroup <ZabbixDashboardUserGroupRequest[]>] [-DisplayPeriod <int>] [-AutoStart <bool>] [-Page <ZabbixDashboardPageRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxDashboard [-Name] <string> [-UserId <ulong>] [-Private <bool>] [-User <ZabbixDashboardUserRequest[]>] [-UserGroup <ZabbixDashboardUserGroupRequest[]>] [-DisplayPeriod <int>] [-AutoStart <bool>] -Page <ZabbixDashboardPageRequest[]> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### AdditionalProperty
+
+```
+New-ZbxDashboard [[-Name] <string>] [-UserId <ulong>] [-Private <bool>] [-User <ZabbixDashboardUserRequest[]>] [-UserGroup <ZabbixDashboardUserGroupRequest[]>] [-DisplayPeriod <int>] [-AutoStart <bool>] [-Page <ZabbixDashboardPageRequest[]>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-A dashboard is a page of widgets in the Zabbix frontend, such as graphs, problem lists and maps, shared with users and user groups. The New-ZbxDashboard cmdlet sends dashboard.create with one request field per parameter, then reads the new dashboard back with dashboard.get and writes it. The server requires -Name and -Page; -AdditionalProperty sets any other field by its API name and wins over a parameter. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
+A dashboard is a page of widgets in the Zabbix frontend, such as graphs, problem lists and maps, shared with users and user groups. The New-ZbxDashboard cmdlet sends dashboard.create with one request field per parameter, then reads the new dashboard back with dashboard.get and writes it. -Name and -Page are required, as the server requires them, unless -AdditionalProperty, which sets any other field by its API name and wins over a parameter, carries them. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -34,9 +42,9 @@ Name of the dashboard.
 | | |
 | --- | --- |
 | Type | `string` |
-| Parameter sets | (All) |
+| Parameter sets | Fields, AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True, False |
 | Position | 0 |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
@@ -139,9 +147,9 @@ Pages of the dashboard in display order, each with its widgets; at least one pag
 | | |
 | --- | --- |
 | Type | `ZabbixDashboardPageRequest[]` |
-| Parameter sets | (All) |
+| Parameter sets | Fields, AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True, False |
 | Position | Named |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
@@ -149,14 +157,14 @@ Pages of the dashboard in display order, each with its widgets; at least one pag
 
 ### -AdditionalProperty
 
-Extra fields merged onto the request last, winning over every parameter: keys are the API's field names (or the request's property names, case-insensitively); a nested value may be a hashtable or an array.
+Extra fields merged onto the request last, winning over every parameter: keys are the API's field names (or the request's property names, case-insensitively); a nested value may be a hashtable or an array. Given, the fields the server requires are optional parameters, as it may carry them.
 
 | | |
 | --- | --- |
 | Type | `Hashtable` |
-| Parameter sets | (All) |
+| Parameter sets | AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True |
 | Position | Named |
 | Default value | None |
 | Pipeline input | False |

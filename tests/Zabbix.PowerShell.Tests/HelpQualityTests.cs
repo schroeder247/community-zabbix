@@ -122,14 +122,16 @@ public sealed partial class HelpQualityTests
     [Fact]
     public void No_example_doc_about_topic_or_overlay_help_gives_a_target_commands_hidden_InputObject_a_name_or_an_id()
     {
-        // A command that acts on the objects it is given (ZabbixTargetCmdlet: every generated Set- and Remove-) takes them
-        // by -Name, by -Id or from the pipeline; its -InputObject is the pipeline's, hidden, and on a Set- beside -Name it
-        // is refused. Text or a number written to it is a call site that moved to -Name or -Id: the help scripts, the
-        // documents (the ADRs record what was decided, the CHANGELOG what it replaced, and stay as written), the about
-        // topics and the overlay's help words, which the generated examples are made of, are read for it. Variables are
-        // HelpTests' (the examples' static binding), as the gate cannot tell a piped object from a name.
+        // A command that acts on the objects it is given (ZabbixTargetCmdlet: every Set- and Remove-, Enable-ZbxHost,
+        // Unblock-ZbxUser) takes them by -Name, by -Id or from the pipeline; its -InputObject is the pipeline's, hidden, and
+        // on a Set- beside -Name it is refused. A relationship command names its objects for what they are (Add-ZbxTag -Host,
+        // Add-ZbxHostGroupMember -Member) and has no -InputObject at all. Text or a number written to a hidden or missing
+        // -InputObject is a call site that moved: the help scripts, the documents (the ADRs record what was decided, the
+        // CHANGELOG what it replaced, and stay as written), the about topics and the overlay's help words, which the
+        // generated examples are made of, are read for it. Variables are HelpTests' (the examples' static binding), as the
+        // gate cannot tell a piped object from a name.
         var targets = new HashSet<string>(ModuleUnderTest.AllCmdlets
-            .Where(type => { for (Type? t = type.BaseType; t is not null; t = t.BaseType) if (t.IsGenericType && t.GetGenericTypeDefinition() == typeof(ZabbixTargetCmdlet<>)) return true; return false; })
+            .Where(type => type.GetProperty("InputObject") is not { } inputObject || inputObject.GetCustomAttributes<ParameterAttribute>(true).All(use => use.DontShow))
             .Select(type => type.GetCustomAttribute<CmdletAttribute>()!)
             .Select(cmdlet => cmdlet.VerbName + "-" + cmdlet.NounName), StringComparer.OrdinalIgnoreCase);
         string root = ModuleUnderTest.RepositoryRoot;
@@ -181,7 +183,7 @@ public sealed partial class HelpQualityTests
             }
         }
 
-        Assert.True(targets.Count >= 84, $"{targets.Count} target commands");
+        Assert.True(targets.Count >= 99 + 6, $"{targets.Count} commands with a hidden or no -InputObject");
         Assert.True(snippets.Count > 1000, $"{snippets.Count} snippets read");
         Assert.Empty(problems);
     }

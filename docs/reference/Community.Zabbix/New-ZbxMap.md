@@ -7,13 +7,21 @@ Creates a network map.
 
 ## SYNTAX
 
+### Fields (Default)
+
 ```
-New-ZbxMap [[-Name] <string>] [[-Width] <int>] [-Private <bool>] [-ShowSuppressed <bool>] [-ExpandProblem <ZabbixMapExpandProblem>] [-Shape <ZabbixMapShapeRequest[]>] [-Line <ZabbixMapLineRequest[]>] [-Element <ZabbixMapElementRequest[]>] [-User <ZabbixMapUserRequest[]>] [-UserGroup <ZabbixMapUserGroupRequest[]>] [-Height <int>] [-BackgroundScale <ZabbixMapBackgroundScale>] [-ShowElementLabel <ZabbixMapShowElementLabel>] [-ShowLinkLabel <ZabbixMapShowElementLabel>] [-Link <ZabbixMapLinkRequest[]>] [-BackgroundId <ulong>] [-LabelType <ZabbixMapLabelType>] [-LabelLocation <ZabbixMapLabelLocation>] [-Highlight <bool>] [-MarkElements <int>] [-ShowUnacknowledged <ZabbixMapShowUnacknowledged>] [-GridSize <int>] [-GridShow <bool>] [-GridAlign <bool>] [-LabelFormat <bool>] [-LabelTypeHost <ZabbixMapLabelType>] [-LabelTypeHostGroup <ZabbixMapLabelType>] [-LabelTypeTrigger <ZabbixMapLabelType>] [-LabelTypeMap <ZabbixMapLabelType>] [-LabelTypeImage <ZabbixMapLabelType>] [-LabelStringHost <string>] [-LabelStringHostGroup <string>] [-LabelStringTrigger <string>] [-LabelStringMap <string>] [-LabelStringImage <string>] [-IconMapId <ulong>] [-ExpandMacros <bool>] [-SeverityMin <ZabbixSeverity>] [-UserId <ulong>] [-Url <ZabbixMapUrlRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxMap [-Name] <string> [-Width] <int> [-Private <bool>] [-ShowSuppressed <bool>] [-ExpandProblem <ZabbixMapExpandProblem>] [-Shape <ZabbixMapShapeRequest[]>] [-Line <ZabbixMapLineRequest[]>] [-Element <ZabbixMapElementRequest[]>] [-User <ZabbixMapUserRequest[]>] [-UserGroup <ZabbixMapUserGroupRequest[]>] -Height <int> [-BackgroundScale <ZabbixMapBackgroundScale>] [-ShowElementLabel <ZabbixMapShowElementLabel>] [-ShowLinkLabel <ZabbixMapShowElementLabel>] [-Link <ZabbixMapLinkRequest[]>] [-Background <ZabbixReference<ZabbixImage>>] [-LabelType <ZabbixMapLabelType>] [-LabelLocation <ZabbixMapLabelLocation>] [-Highlight <bool>] [-MarkElements <int>] [-ShowUnacknowledged <ZabbixMapShowUnacknowledged>] [-GridSize <int>] [-GridShow <bool>] [-GridAlign <bool>] [-LabelFormat <bool>] [-LabelTypeHost <ZabbixMapLabelType>] [-LabelTypeHostGroup <ZabbixMapLabelType>] [-LabelTypeTrigger <ZabbixMapLabelType>] [-LabelTypeMap <ZabbixMapLabelType>] [-LabelTypeImage <ZabbixMapLabelType>] [-LabelStringHost <string>] [-LabelStringHostGroup <string>] [-LabelStringTrigger <string>] [-LabelStringMap <string>] [-LabelStringImage <string>] [-IconMap <ZabbixReference<ZabbixIconMap>>] [-ExpandMacros <bool>] [-SeverityMin <ZabbixSeverity>] [-UserId <ulong>] [-Url <ZabbixMapUrlRequest[]>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### AdditionalProperty
+
+```
+New-ZbxMap [[-Name] <string>] [[-Width] <int>] [-Private <bool>] [-ShowSuppressed <bool>] [-ExpandProblem <ZabbixMapExpandProblem>] [-Shape <ZabbixMapShapeRequest[]>] [-Line <ZabbixMapLineRequest[]>] [-Element <ZabbixMapElementRequest[]>] [-User <ZabbixMapUserRequest[]>] [-UserGroup <ZabbixMapUserGroupRequest[]>] [-Height <int>] [-BackgroundScale <ZabbixMapBackgroundScale>] [-ShowElementLabel <ZabbixMapShowElementLabel>] [-ShowLinkLabel <ZabbixMapShowElementLabel>] [-Link <ZabbixMapLinkRequest[]>] [-Background <ZabbixReference<ZabbixImage>>] [-LabelType <ZabbixMapLabelType>] [-LabelLocation <ZabbixMapLabelLocation>] [-Highlight <bool>] [-MarkElements <int>] [-ShowUnacknowledged <ZabbixMapShowUnacknowledged>] [-GridSize <int>] [-GridShow <bool>] [-GridAlign <bool>] [-LabelFormat <bool>] [-LabelTypeHost <ZabbixMapLabelType>] [-LabelTypeHostGroup <ZabbixMapLabelType>] [-LabelTypeTrigger <ZabbixMapLabelType>] [-LabelTypeMap <ZabbixMapLabelType>] [-LabelTypeImage <ZabbixMapLabelType>] [-LabelStringHost <string>] [-LabelStringHostGroup <string>] [-LabelStringTrigger <string>] [-LabelStringMap <string>] [-LabelStringImage <string>] [-IconMap <ZabbixReference<ZabbixIconMap>>] [-ExpandMacros <bool>] [-SeverityMin <ZabbixSeverity>] [-UserId <ulong>] [-Url <ZabbixMapUrlRequest[]>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-A network map draws hosts, host groups, triggers and other maps as icons joined by links, colored by the problems behind them. The New-ZbxMap cmdlet sends map.create with one request field per parameter, then reads the new network map back with map.get and writes it. The server requires -Name, -Width and -Height; -AdditionalProperty sets any other field by its API name and wins over a parameter. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
+A network map draws hosts, host groups, triggers and other maps as icons joined by links, colored by the problems behind them. The New-ZbxMap cmdlet sends map.create with one request field per parameter, then reads the new network map back with map.get and writes it. -Name, -Width and -Height are required, as the server requires them, unless -AdditionalProperty, which sets any other field by its API name and wins over a parameter, carries them. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -34,9 +42,9 @@ Name of the map; must be unique. Required.
 | | |
 | --- | --- |
 | Type | `string` |
-| Parameter sets | (All) |
+| Parameter sets | Fields, AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True, False |
 | Position | 0 |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
@@ -169,9 +177,9 @@ Map width, in pixels, between 1 and 65535. Required.
 | | |
 | --- | --- |
 | Type | `int` |
-| Parameter sets | (All) |
+| Parameter sets | Fields, AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True, False |
 | Position | 1 |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
@@ -184,9 +192,9 @@ Map height, in pixels, between 1 and 65535. Required.
 | | |
 | --- | --- |
 | Type | `int` |
-| Parameter sets | (All) |
+| Parameter sets | Fields, AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True, False |
 | Position | Named |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
@@ -252,15 +260,15 @@ Links to draw between elements of the map.
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -BackgroundId
+### -Background
 
-Background image of the map, by image ID; 0 draws the map on a plain canvas.
+Background image of the map, by image ID; 0 draws the map on a plain canvas. An id, a name, or the object (e.g. from Get-ZbxImage).
 
 | | |
 | --- | --- |
-| Type | `ulong` |
+| Type | `ZabbixReference<ZabbixImage>` |
 | Parameter sets | (All) |
-| Aliases | none |
+| Aliases | BackgroundId |
 | Required | False |
 | Position | Named |
 | Default value | None |
@@ -552,15 +560,15 @@ Text every image element shows when the image label type is custom, which requir
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -IconMapId
+### -IconMap
 
-ID of the icon map used to pick host element icons from inventory, or 0 for none.
+ID of the icon map used to pick host element icons from inventory, or 0 for none. An id, a name, or the object (e.g. from Get-ZbxIconMap).
 
 | | |
 | --- | --- |
-| Type | `ulong` |
+| Type | `ZabbixReference<ZabbixIconMap>` |
 | Parameter sets | (All) |
-| Aliases | none |
+| Aliases | IconMapId |
 | Required | False |
 | Position | Named |
 | Default value | None |
@@ -629,14 +637,14 @@ Clickable links to offer on every element of a given type.
 
 ### -AdditionalProperty
 
-Extra fields merged onto the request last, winning over every parameter: keys are the API's field names (or the request's property names, case-insensitively); a nested value may be a hashtable or an array.
+Extra fields merged onto the request last, winning over every parameter: keys are the API's field names (or the request's property names, case-insensitively); a nested value may be a hashtable or an array. Given, the fields the server requires are optional parameters, as it may carry them.
 
 | | |
 | --- | --- |
 | Type | `Hashtable` |
-| Parameter sets | (All) |
+| Parameter sets | AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True |
 | Position | Named |
 | Default value | None |
 | Pipeline input | False |
@@ -698,11 +706,13 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 - `ZabbixMapBackgroundScale`: Bound to -BackgroundScale (ByPropertyName). The map background scale values: SYSMAP_BACKGROUND_SCALE_* in defines.inc.php.
 - `ZabbixMapShowElementLabel`: Bound to -ShowElementLabel (ByPropertyName), -ShowLinkLabel (ByPropertyName). The map show element label values: MAP_SHOW_LABEL_* in defines.inc.php.
 - `ZabbixMapLinkRequest[]`: Bound to -Link (ByPropertyName). links of a ZabbixMapCreateRequest.
-- `ulong`: Bound to -BackgroundId (ByPropertyName), -IconMapId (ByPropertyName), -UserId (ByPropertyName).
+- `ZabbixReference<ZabbixImage>`: Bound to -Background (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixMapLabelType`: Bound to -LabelType (ByPropertyName), -LabelTypeHost (ByPropertyName), -LabelTypeHostGroup (ByPropertyName), -LabelTypeTrigger (ByPropertyName), -LabelTypeMap (ByPropertyName), -LabelTypeImage (ByPropertyName). The map label type values: MAP_LABEL_TYPE_* in defines.inc.php.
 - `ZabbixMapLabelLocation`: Bound to -LabelLocation (ByPropertyName). The map label location values: MAP_LABEL_LOC_* in defines.inc.php.
 - `ZabbixMapShowUnacknowledged`: Bound to -ShowUnacknowledged (ByPropertyName). The map show unacknowledged values: EXTACK_OPTION_* in defines.inc.php.
+- `ZabbixReference<ZabbixIconMap>`: Bound to -IconMap (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixSeverity`: Bound to -SeverityMin (ByPropertyName). A trigger or problem severity.
+- `ulong`: Bound to -UserId (ByPropertyName).
 - `ZabbixMapUrlRequest[]`: Bound to -Url (ByPropertyName). urls of a ZabbixMapCreateRequest.
 
 ## OUTPUTS

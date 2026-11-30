@@ -8,22 +8,22 @@ Adds hosts to a host group.
 ## SYNTAX
 
 ```
-Add-ZbxHostGroupMember [-InputObject] <ZabbixReference<ZabbixHost>[]> [-Group] <ZabbixReference<ZabbixHostGroup>> [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Add-ZbxHostGroupMember [-Member] <ZabbixReference<ZabbixHost>[]> [-Group] <ZabbixReference<ZabbixHostGroup>> [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-The Add-ZbxHostGroupMember cmdlet adds the hosts given to -InputObject (names, ids or piped hosts) to the host group in -Group with host.massadd; each host keeps the groups it is already in. Every host the pipeline brings is added in one call when the pipeline ends. The command writes nothing unless -PassThru is given, which reads the hosts back and writes them. It needs a connection made with Connect-ZbxServer.
+The Add-ZbxHostGroupMember cmdlet adds the hosts given to -Member (names, ids or piped hosts) to the host group in -Group with host.massadd; each host keeps the groups it is already in. Every host the pipeline brings is added in one call when the pipeline ends. The command writes nothing unless -PassThru is given, which reads the hosts back and writes them. It needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
 ### Example 1: Add a host to a group
 
 ```powershell
-Add-ZbxHostGroupMember -InputObject 'db-01' -Group 'Web servers'
+Add-ZbxHostGroupMember -Member 'db-01' -Group 'Web servers'
 ```
 
--InputObject (position 0) takes a host name, id or object, and -Group (position 1) the group's name, id or object.
+-Member (position 0) takes a host name, id or object, and -Group (position 1) the group's name, id or object.
 
 ### Example 2: Add every host a search finds, through the pipeline
 
@@ -35,15 +35,15 @@ Get-ZbxHost writes host objects, and the command adds them all in one host.massa
 
 ## PARAMETERS
 
-### -InputObject
+### -Member
 
-The hosts: ids, names or objects.
+The hosts to add to the group: ids, technical names, or objects (e.g. from Get-ZbxHost), given here or piped.
 
 | | |
 | --- | --- |
 | Type | `ZabbixReference<ZabbixHost>[]` |
 | Parameter sets | (All) |
-| Aliases | Id, HostId |
+| Aliases | none |
 | Required | True |
 | Position | 0 |
 | Default value | None |
@@ -124,7 +124,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ZabbixReference<ZabbixHost>[]`: Bound to -InputObject (ByValue). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
+- `ZabbixReference<ZabbixHost>[]`: Bound to -Member (ByValue). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 
 ## OUTPUTS
 

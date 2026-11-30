@@ -8,8 +8,9 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// <para type="synopsis">Exports hosts, templates and other objects as a document (<c>configuration.export</c>).</para>
 /// <para type="description">
 /// Name what to export with <c>-HostGroup</c>, <c>-TemplateGroup</c>, <c>-HostReference</c>, <c>-Template</c>, <c>-Map</c>,
-/// <c>-MediaType</c>, <c>-Dashboard</c>, <c>-ImageId</c> and <c>-GlobalRegexId</c>. A host group exports with the
-/// hosts in it, and a template group with the templates in it, so a group export can be imported as it stands.
+/// <c>-MediaType</c>, <c>-Dashboard</c>, <c>-Image</c> and <c>-RegExp</c>, or pipe the objects in (e.g. from
+/// <c>Get-ZbxHost</c>). A host group exports with the hosts in it, and a template group with the templates in it, so a
+/// group export can be imported as it stands.
 /// Hosts and templates are exported <c>-BatchSize</c> at a time (a single large export exhausts the frontend's PHP
 /// memory limit) and the answers merge into one document, written to the pipeline as text, or to <c>-Path</c>
 /// (replacing the file unless <c>-NoClobber</c>; <c>-WhatIf</c> previews the write), in the format the file's extension
@@ -85,13 +86,31 @@ public sealed class ExportZbxConfigurationCommand : ZabbixServerCmdlet
     [ZabbixCompleter<ZabbixDashboard>]
     public ZabbixReference<ZabbixDashboard>[]? Dashboard { get; set; }
 
-    /// <summary>Image ids to export; no name-lookup entity is registered for images, so this takes ids only.</summary>
-    [Parameter]
-    public ulong[]? ImageId { get; set; }
+    /// <summary>Images to export.</summary>
+    [Parameter(ValueFromPipelineByPropertyName = true)]
+    [Alias("ImageId")]
+    [ZabbixReference<ZabbixImage>]
+    [ZabbixCompleter<ZabbixImage>]
+    public ZabbixReference<ZabbixImage>[]? Image { get; set; }
 
-    /// <summary>Global regex ids to export (8.0+); no name-lookup entity is registered for these, so this takes ids only.</summary>
-    [Parameter]
-    public ulong[]? GlobalRegexId { get; set; }
+    /// <summary>Global regular expressions to export (8.0+; <c>ZabbixConfigurationExportOptionRequest.GlobalRegexes</c>).</summary>
+    [Parameter(ValueFromPipelineByPropertyName = true)]
+    [Alias("RegExpId")]
+    [ZabbixReference<ZabbixRegExp>]
+    [ZabbixCompleter<ZabbixRegExp>]
+    public ZabbixReference<ZabbixRegExp>[]? RegExp { get; set; }
+
+    /// <summary>
+    /// The piped object, which the parameters above read by property name: an object a <c>Get-</c> command wrote (a host
+    /// is exported by its <c>HostId</c>, a template group by its <c>GroupId</c>), or a record whose columns name them.
+    /// </summary>
+    /// <remarks>
+    /// Hidden, as <c>Get-</c>'s is: it keeps the piped object for <see cref="ZabbixPipedRecord.DropForeign"/>, so a piped
+    /// record exports only its own object (an item's <c>HostId</c> is not a host to export), and a piped object that names
+    /// nothing to export is refused as the binder refuses one.
+    /// </remarks>
+    [Parameter(ValueFromPipeline = true, DontShow = true)]
+    public PSObject? InputObject { get; set; }
 
     /// <summary>
     /// Hosts and templates per <c>configuration.export</c> call (default 20); the documents merge into one. Lower it if
@@ -129,9 +148,24 @@ public sealed class ExportZbxConfigurationCommand : ZabbixServerCmdlet
     [Parameter]
     public SwitchParameter Unredacted { get; set; }
 
+    // The parameters written on the command line, which the pipeline never rebinds.
+    private HashSet<string> _written = [];
+
+    // Whether -TemplateGroup holds the template group the last record piped: the binder never set it, so it never
+    // resets it either.
+    private bool _templateGroupPiped;
+
+    /// <inheritdoc/>
+    protected override void BeginProcessing()
+    {
+        _written = [.. MyInvocation.BoundParameters.Keys];
+        base.BeginProcessing();
+    }
+
     /// <inheritdoc/>
     protected override void ProcessRecord()
     {
+        if (!TryPiped()) return;
         string? file = null;
         ZabbixConfigurationFormat? format = Format;
         if ((Path ?? LiteralPath) is { } written)
@@ -165,8 +199,8 @@ public sealed class ExportZbxConfigurationCommand : ZabbixServerCmdlet
                 Maps = Map is null ? null : [.. (await ResolveAsync(Map, cancellationToken).ConfigureAwait(false))],
                 MediaTypes = MediaType is null ? null : [.. (await ResolveAsync(MediaType, cancellationToken).ConfigureAwait(false))],
                 Dashboards = Dashboard is null ? null : [.. (await ResolveAsync(Dashboard, cancellationToken).ConfigureAwait(false))],
-                Images = ImageId,
-                GlobalRegexes = GlobalRegexId,
+                Images = Image is null ? null : [.. (await ResolveAsync(Image, cancellationToken).ConfigureAwait(false))],
+                GlobalRegexes = RegExp is null ? null : [.. (await ResolveAsync(RegExp, cancellationToken).ConfigureAwait(false))],
             };
             return await ExportAsync(ZabbixClient, wire, options, BatchSize, cancellationToken).ConfigureAwait(false);
         }, out string? text, Connected.Name))
@@ -175,6 +209,36 @@ public sealed class ExportZbxConfigurationCommand : ZabbixServerCmdlet
         }
 
         Emit(this, text!, wire, file, Unredacted, NoClobber);
+    }
+
+    // What a piped object names, kept by ZabbixPipedRecord's rule: a Zabbix record exports only its own object, and a
+    // template group, whose GroupId is -HostGroup's alias as a host group's is, is put in -TemplateGroup. False, with the
+    // binder's own refusal written, when the piped object names nothing to export.
+    private bool TryPiped()
+    {
+        if (_templateGroupPiped)
+        {
+            TemplateGroup = null;
+            MyInvocation.BoundParameters.Remove(nameof(TemplateGroup));
+            _templateGroupPiped = false;
+        }
+        if (!MyInvocation.BoundParameters.ContainsKey(nameof(InputObject)) || _written.Contains(nameof(InputObject))) return true;
+        object? piped = InputObject?.BaseObject;
+        if (piped is not null && ZabbixPipedRecord.IsZabbixRecord(piped))
+        {
+            ZabbixPipedRecord.DropForeign(this, piped.GetType(), _written, nameof(InputObject));
+            if (piped is ZabbixTemplateGroup { GroupId: not null } group && !_written.Contains(nameof(TemplateGroup)))
+            {
+                TemplateGroup = [ZabbixReference<ZabbixTemplateGroup>.Of(group)];
+                MyInvocation.BoundParameters[nameof(TemplateGroup)] = TemplateGroup;
+                _templateGroupPiped = true;
+            }
+        }
+        if (piped is not null && ZabbixPipedRecord.BoundAny(this, _written, nameof(InputObject))) return true;
+        string why = piped is null ? "it is $null, which names nothing to export" : ZabbixPipedRecord.WhyUnbound(piped);
+        WriteError(new ErrorRecord(new ParameterBindingException("The input object cannot be bound to any parameter of the command: " + why + "."),
+            ZabbixPipedRecord.EngineInputNotBound, ErrorCategory.InvalidArgument, InputObject));
+        return false;
     }
 
     /// <summary>

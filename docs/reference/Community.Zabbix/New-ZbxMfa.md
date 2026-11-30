@@ -7,13 +7,21 @@ Creates an MFA method.
 
 ## SYNTAX
 
+### Fields (Default)
+
 ```
-New-ZbxMfa [[-Name] <string>] [[-Type] <ZabbixMfaType>] [-HashFunction <ZabbixMfaHashFunction>] [-CodeLength <ZabbixMfaCodeLength>] [-ApiHostName <string>] [-ClientId <string>] [-ClientSecret <SecureString>] [-AdditionalProperty <Hashtable>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxMfa [-Name] <string> [-Type] <ZabbixMfaType> [-HashFunction <ZabbixMfaHashFunction>] [-CodeLength <ZabbixMfaCodeLength>] [-ApiHostName <string>] [-ClientId <string>] [-ClientSecret <SecureString>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### AdditionalProperty
+
+```
+New-ZbxMfa [[-Name] <string>] [[-Type] <ZabbixMfaType>] [-HashFunction <ZabbixMfaHashFunction>] [-CodeLength <ZabbixMfaCodeLength>] [-ApiHostName <string>] [-ClientId <string>] [-ClientSecret <SecureString>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-A multi-factor authentication method asks users for a second factor at login: a time-based one-time password or Duo Universal Prompt. The New-ZbxMfa cmdlet sends mfa.create with one request field per parameter, then reads the new MFA method back with mfa.get and writes it. The server requires -Type and -Name; -AdditionalProperty sets any other field by its API name and wins over a parameter. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
+A multi-factor authentication method asks users for a second factor at login: a time-based one-time password or Duo Universal Prompt. The New-ZbxMfa cmdlet sends mfa.create with one request field per parameter, then reads the new MFA method back with mfa.get and writes it. -Type and -Name are required, as the server requires them, unless -AdditionalProperty, which sets any other field by its API name and wins over a parameter, carries them. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -34,9 +42,9 @@ The kind of second factor: time-based one-time passwords (TOTP) or Duo Universal
 | | |
 | --- | --- |
 | Type | `ZabbixMfaType` |
-| Parameter sets | (All) |
+| Parameter sets | Fields, AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True, False |
 | Position | 1 |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
@@ -49,9 +57,9 @@ MFA method name, unique and required.
 | | |
 | --- | --- |
 | Type | `string` |
-| Parameter sets | (All) |
+| Parameter sets | Fields, AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True, False |
 | Position | 0 |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
@@ -134,14 +142,14 @@ The client secret issued by the Duo service; required for Duo Universal Prompt a
 
 ### -AdditionalProperty
 
-Extra fields merged onto the request last, winning over every parameter: keys are the API's field names (or the request's property names, case-insensitively); a nested value may be a hashtable or an array.
+Extra fields merged onto the request last, winning over every parameter: keys are the API's field names (or the request's property names, case-insensitively); a nested value may be a hashtable or an array. Given, the fields the server requires are optional parameters, as it may carry them.
 
 | | |
 | --- | --- |
 | Type | `Hashtable` |
-| Parameter sets | (All) |
+| Parameter sets | AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True |
 | Position | Named |
 | Default value | None |
 | Pipeline input | False |

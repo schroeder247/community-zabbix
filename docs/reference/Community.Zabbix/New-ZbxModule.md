@@ -7,13 +7,21 @@ Creates a frontend module.
 
 ## SYNTAX
 
+### Fields (Default)
+
 ```
-New-ZbxModule [-ModuleIdentifier <string>] [-RelativePath <string>] [-Status <ZabbixModuleStatus>] [-Configuration <JsonElement>] [-AdditionalProperty <Hashtable>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxModule -ModuleIdentifier <string> -RelativePath <string> [-Status <ZabbixModuleStatus>] [-Configuration <JsonElement>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### AdditionalProperty
+
+```
+New-ZbxModule [-ModuleIdentifier <string>] [-RelativePath <string>] [-Status <ZabbixModuleStatus>] [-Configuration <JsonElement>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-A frontend module adds widgets or pages to the Zabbix frontend; it is listed once its files are in the frontend's modules folder, and runs once enabled. The New-ZbxModule cmdlet sends module.create with one request field per parameter, then reads the new frontend module back with module.get and writes it. The server requires -ModuleIdentifier and -RelativePath; -AdditionalProperty sets any other field by its API name and wins over a parameter. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
+A frontend module adds widgets or pages to the Zabbix frontend; it is listed once its files are in the frontend's modules folder, and runs once enabled. The New-ZbxModule cmdlet sends module.create with one request field per parameter, then reads the new frontend module back with module.get and writes it. -ModuleIdentifier and -RelativePath are required, as the server requires them, unless -AdditionalProperty, which sets any other field by its API name and wins over a parameter, carries them. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -34,9 +42,9 @@ The module ID declared by its developer in the manifest.json file; required.
 | | |
 | --- | --- |
 | Type | `string` |
-| Parameter sets | (All) |
+| Parameter sets | Fields, AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True, False |
 | Position | Named |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
@@ -49,9 +57,9 @@ The module directory relative to the frontend directory, under widgets/ for buil
 | | |
 | --- | --- |
 | Type | `string` |
-| Parameter sets | (All) |
+| Parameter sets | Fields, AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True, False |
 | Position | Named |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
@@ -89,14 +97,14 @@ The configuration of the module as a free-form object; empty when omitted. Takes
 
 ### -AdditionalProperty
 
-Extra fields merged onto the request last, winning over every parameter: keys are the API's field names (or the request's property names, case-insensitively); a nested value may be a hashtable or an array.
+Extra fields merged onto the request last, winning over every parameter: keys are the API's field names (or the request's property names, case-insensitively); a nested value may be a hashtable or an array. Given, the fields the server requires are optional parameters, as it may carry them.
 
 | | |
 | --- | --- |
 | Type | `Hashtable` |
-| Parameter sets | (All) |
+| Parameter sets | AdditionalProperty |
 | Aliases | none |
-| Required | False |
+| Required | True |
 | Position | Named |
 | Default value | None |
 | Pipeline input | False |

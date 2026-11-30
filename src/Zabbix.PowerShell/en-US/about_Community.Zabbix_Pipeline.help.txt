@@ -22,7 +22,9 @@ LONG DESCRIPTION
               Get-ZbxHost -Name 'web-01' | Get-ZbxItem           # web-01's items
               Get-ZbxHostGroup -Name 'Web servers' | Get-ZbxHost # the group's hosts
 
-        - Set-Zbx<Object> and Remove-Zbx<Object> take, one per pipeline
+        - Set-Zbx<Object> and Remove-Zbx<Object>, and the other cmdlets
+          that act on the objects they are given (Disable-ZbxHost,
+          Unblock-ZbxUser, Clear-ZbxHistory, ...), take, one per pipeline
           item, an object, an id or a name; a record without the object's
           id names it by its Name. The pipeline is one way to say which
           objects, -Name and -Id are the others, and a pipeline beside
@@ -51,6 +53,15 @@ LONG DESCRIPTION
           event piped to New-ZbxHost) is refused with InputObjectNotBound.
           A hashtable's keys are not properties: pipe [pscustomobject]$h.
           Parameters written on the command line win over the pipeline.
+
+        - A cmdlet that relates hosts to something else takes the hosts by
+          value, as -Member (Add-ZbxHostGroupMember) or -Host
+          (Add-ZbxHostTemplate, Add-ZbxTag), and nothing by property name;
+          Add-ZbxTag and Remove-ZbxTag given no -Name take piped tags:
+
+              Get-ZbxHost -Name 'web-*' | Add-ZbxHostGroupMember -Group 'Web'
+              (Get-ZbxHost -Name 'web-01' -SelectTags).Tags |
+                  Add-ZbxTag -Host 'web-02'
 
         - Builder cmdlets (New-ZbxActionCondition, New-ZbxMapElement,
           New-ZbxDashboardWidget, ...) write a value you pass to the owning

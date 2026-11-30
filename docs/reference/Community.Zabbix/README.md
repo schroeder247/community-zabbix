@@ -108,7 +108,7 @@ One page per command, the same text `Get-Help <command> -Full` shows; `Get-Help 
 | [Get-ZbxHttpTest](Get-ZbxHttpTest.md) | Gets web scenarios. |
 | [New-ZbxHttpTest](New-ZbxHttpTest.md) | Creates a web scenario on a host. |
 | [Remove-ZbxHttpTest](Remove-ZbxHttpTest.md) | Deletes web scenarios. |
-| [Set-ZbxHttpTest](Set-ZbxHttpTest.md) | Changes a web scenario. |
+| [Set-ZbxHttpTest](Set-ZbxHttpTest.md) | Changes web scenarios. |
 | [New-ZbxHttpTestStep](New-ZbxHttpTestStep.md) | Builds a web scenario step for the -Step of New-ZbxHttpTest and Set-ZbxHttpTest. |
 | [Get-ZbxIconMap](Get-ZbxIconMap.md) | Gets the icon maps that pick map icons from host inventory. |
 | [New-ZbxIconMap](New-ZbxIconMap.md) | Creates an icon map. |

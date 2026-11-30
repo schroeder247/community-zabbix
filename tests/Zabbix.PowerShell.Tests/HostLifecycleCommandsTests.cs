@@ -49,14 +49,14 @@ public sealed class HostLifecycleCommandsTests
     public async Task Disable_ZbxHost_confirms_each_resolved_host_by_its_name()
     {
         // One ShouldProcess per resolved host, named, not "2 host(s)" before resolution; -Force's verbose line
-        // is the same target ShouldProcess would ask about.
+        // is the same target ShouldProcess would ask about. A name and an id piped together are both hosts.
         await using FakeZabbix server = await FakeZabbix.StartAsync();
         server.On("host.get", FakeZabbix.Hosts(("10084", "web-01")));
         server.On("host.update", """{"hostids":["10084","10085"]}""");
         using Shell shell = Shell.Open();
         shell.Connect(server);
 
-        Run run = shell.Invoke("Disable-ZbxHost web-01, 10085 -Force -Verbose");
+        Run run = shell.Invoke("'web-01', 10085 | Disable-ZbxHost -Force -Verbose");
 
         Assert.Empty(run.Errors);
         Assert.Contains(run.Verbose, line => line.Contains("\"Disable host\" on target \"host 'web-01' (10084)\"", StringComparison.Ordinal));

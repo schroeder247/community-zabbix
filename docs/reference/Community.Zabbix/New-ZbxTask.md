@@ -8,7 +8,7 @@ Creates a task for the server to run now.
 ## SYNTAX
 
 ```
-New-ZbxTask [-Type] <ZabbixTaskType> [-Request] <ZabbixTaskRequest> [-ProxyId <ulong>] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxTask [-Type] <ZabbixTaskType> [-Request] <ZabbixTaskRequest> [-Proxy <ZabbixReference<ZabbixProxy>>] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -66,15 +66,15 @@ The task's body, matching -Type (ItemId for CheckNow, ...).
 | Pipeline input | False |
 | Wildcards | False |
 
-### -ProxyId
+### -Proxy
 
-The proxy to run the task on, when the target is proxy-monitored.
+The proxy to run the task on, when the target is proxy-monitored: an id, a name, or the object (e.g. from Get-ZbxProxy).
 
 | | |
 | --- | --- |
-| Type | `ulong` |
+| Type | `ZabbixReference<ZabbixProxy>` |
 | Parameter sets | (All) |
-| Aliases | none |
+| Aliases | ProxyId |
 | Required | False |
 | Position | Named |
 | Default value | None |
