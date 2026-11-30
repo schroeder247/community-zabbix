@@ -27,7 +27,7 @@ The .NET 10 SDK is pinned by `global.json`. Before you open a pull request, run 
 
 ```bash
 dotnet build Zabbix.slnx -warnaserror                  # 0 warnings: every analyzer rule is an error
-dotnet format Zabbix.slnx --verify-no-changes          # formatting
+dotnet format whitespace Zabbix.slnx --verify-no-changes  # formatting; the build enforces style and analyzers
 dotnet test --solution Zabbix.slnx                     # the test suites
 dotnet pack Zabbix.slnx -c Release -warnaserror        # package validation
 ```

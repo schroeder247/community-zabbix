@@ -90,15 +90,11 @@ jobs:
         run: shellcheck tools/*.sh tests/lab/*.sh
       - run: dotnet restore Zabbix.slnx
       - run: dotnet build Zabbix.slnx --configuration ${{ env.BUILD_CONFIGURATION }} --no-restore -warnaserror
-      # `dotnet format` opens the solution and does not build: it loads the generator (Zabbix.Generator, an analyzer
-      # ProjectReference) and the intermediate inputs (the JSON context, the cmdlet description) from the configuration it
-      # evaluates, Debug unless told otherwise; after a Release-only build those exist only under Release, every generated
-      # type would be missing, and the public-API analyzer would report each generated member. MSBuild reads an
-      # environment variable as a property, so Configuration points the workspace at the build that exists.
+      # Whitespace only: the build already fails on every style and analyzer rule (EnforceCodeStyleInBuild, warnings as
+      # errors, Directory.Build.props), so a full `dotnet format` only ran them a second time, two minutes of the leg. The
+      # whitespace check reads the sources without compiling them, so it needs no generator output.
       - if: runner.os == 'Linux'
-        env:
-          Configuration: ${{ env.BUILD_CONFIGURATION }}
-        run: dotnet format Zabbix.slnx --verify-no-changes --no-restore
+        run: dotnet format whitespace Zabbix.slnx --verify-no-changes --no-restore
       # The clean-tree gate (dotnet/runtime applies the same to generated sources): a build writes nothing into the
       # source tree, so after the build and the format check `git status` must be empty (docs/adr/0004-conventions.md).
       - name: The build left the tree clean

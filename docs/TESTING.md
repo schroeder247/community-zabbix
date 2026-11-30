@@ -46,19 +46,21 @@ The .NET 10 SDK is pinned by `global.json`.
 
 ```bash
 dotnet build Zabbix.slnx -warnaserror                        # every analyzer rule is an error, CS1591 included
-dotnet format Zabbix.slnx --verify-no-changes                # the format gate
+dotnet format whitespace Zabbix.slnx --verify-no-changes     # the format gate: the build enforces the rest
 dotnet test --solution Zabbix.slnx                           # both suites, with their executed-test floors
 dotnet pack Zabbix.slnx -c Release -warnaserror              # package validation
 dotnet pack Zabbix.slnx -c Release -warnaserror -m:1 -p:ZabbixSbom=true  # as CI packs: with each package's SPDX SBOM
 ```
 
-CI's Linux leg builds once, in Release, and checks that build: it runs the format gate on it, tests it, and packs it with
-`--no-build`. `dotnet format` doesn't build: it reads the generated sources' inputs from the configuration it evaluates,
-Debug unless told otherwise, so after a Release-only build it needs `Configuration=Release` in its environment:
+The format gate checks whitespace only. The build already fails on every style and analyzer rule
+(`EnforceCodeStyleInBuild` and warnings as errors, `Directory.Build.props`), so a full `dotnet format --verify-no-changes`
+only ran those rules a second time: two minutes of CI's Linux leg. A full `dotnet format` is still how to apply their
+fixes while you work. CI's Linux leg builds once, in Release, and checks that build: it runs the format gate, tests it,
+and packs it with `--no-build`:
 
 ```bash
 dotnet build Zabbix.slnx -c Release -warnaserror
-Configuration=Release dotnet format Zabbix.slnx --verify-no-changes
+dotnet format whitespace Zabbix.slnx --verify-no-changes
 dotnet test --solution Zabbix.slnx -c Release --no-build
 dotnet pack Zabbix.slnx -c Release --no-build -warnaserror -m:1 -p:ZabbixSbom=true
 ```
