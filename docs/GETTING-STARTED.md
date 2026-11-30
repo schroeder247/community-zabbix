@@ -239,7 +239,8 @@ await agent.StartAsync();
 Console.ReadLine();
 ```
 
-If your application already counts things with `System.Diagnostics.Metrics`, the agent can send those instead:
+If your application already counts things with `System.Diagnostics.Metrics`, the agent can send those instead, histograms
+included:
 
 ```csharp
 using System.Diagnostics.Metrics;

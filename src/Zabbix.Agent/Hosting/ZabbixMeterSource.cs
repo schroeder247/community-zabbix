@@ -1,116 +1,60 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
-using System.Diagnostics.Metrics;
-using System.Globalization;
-using System.Numerics;
 using Microsoft.Extensions.Logging;
 
 namespace Community.Zabbix.Hosting;
 
 /// <summary>
-/// The measurements of a <see cref="Meter"/> as values for a push agent: each instrument's name is the item key, and a
-/// measurement's tags are the key's parameters, in the order of their names. A counter's measurements are increases and Zabbix
-/// stores whole values, so a counter sends its running total; a gauge and an observable instrument send what they last said.
-/// A histogram has no one value to send, so it's left out. The listener runs for as long as the source is read.
+/// A push agent's meters as values: every <see cref="ZabbixMeterOptions.Interval"/>, it closes an interval of the agent's
+/// listener and yields what the interval sends, for the agent's host, and each meter's and instrument's discovery rows when
+/// they change and at least once an hour, so a trapper discovery rule created later still gets them. A stop closes the
+/// interval it cuts short, and the source ends after yielding it, so what was recorded since the last close is sent too.
 /// </summary>
-internal sealed class ZabbixMeterSource(string meterName, TimeSpan interval, Func<string> host, TimeProvider time, ILogger logger) : IAsyncEnumerable<ZabbixValue>
+/// <remarks>
+/// It pulls rather than polls: an interval can hold thousands of values at once (a series per tag combination, seven keys per
+/// histogram), and a poll's buffer would shed them while the pump catches up. The agent's store, with its own limit and
+/// <c>FullMode</c>, is the only buffer. A tick the pump missed merges into the next interval: running totals lose nothing,
+/// and that interval's statistics cover the longer time. The pump reads a source to its end within the drain window once
+/// its token stops it, so the last interval reaches the store before the drain.
+/// </remarks>
+internal sealed class ZabbixMeterSource(ZabbixMeterListener listener, string agent, string? hostName, TimeSpan interval, TimeProvider time, ILogger logger) : IAsyncEnumerable<ZabbixValue>
 {
-    private readonly Lock _gate = new();
-    private readonly Dictionary<(Instrument Instrument, string Tags), Series> _series = [];
+    private static readonly TimeSpan s_rediscovery = TimeSpan.FromHours(1);
 
     public async IAsyncEnumerator<ZabbixValue> GetAsyncEnumerator(CancellationToken cancellationToken = default)
     {
-        using MeterListener listener = new();
-        listener.InstrumentPublished = (instrument, published) =>
+        using var timer = new PeriodicTimer(interval, time);
+        var sent = new Dictionary<ZabbixItemKey, (string Json, DateTimeOffset At)>();
+        bool warned = false;
+        for (bool stopping = false; !stopping;)
         {
-            if (instrument.Meter.Name != meterName) return;
-            if (IsHistogram(instrument)) AgentLog.MeterHistogramLeftOut(logger, instrument.Name, meterName);
-            else published.EnableMeasurementEvents(instrument);
-        };
-        listener.SetMeasurementEventCallback<byte>(Record);
-        listener.SetMeasurementEventCallback<short>(Record);
-        listener.SetMeasurementEventCallback<int>(Record);
-        listener.SetMeasurementEventCallback<long>(Record);
-        listener.SetMeasurementEventCallback<float>(Record);
-        listener.SetMeasurementEventCallback<double>(Record);
-        listener.SetMeasurementEventCallback<decimal>(Record);
-        listener.Start();
-
-        IAsyncEnumerable<ZabbixValue> cycles = ZabbixPoll.Every(
-            interval,
-            _ =>
+            try
             {
-                listener.RecordObservableInstruments();
-                return ValueTask.FromResult<IEnumerable<ZabbixValue>>(Collect());
-            },
-            time,
-            logger);
-        await foreach (ZabbixValue value in cycles.WithCancellation(cancellationToken).ConfigureAwait(false)) yield return value;
-    }
-
-    private static bool IsHistogram(Instrument instrument) => instrument.GetType().Name.StartsWith("Histogram", StringComparison.Ordinal);
-
-    private void Record<T>(Instrument instrument, T measurement, ReadOnlySpan<KeyValuePair<string, object?>> tags, object? state)
-        where T : struct, INumber<T>
-    {
-        if (!T.IsFinite(measurement)) return;
-        decimal value = decimal.CreateSaturating(measurement);
-        string joined = Join(tags);
-        lock (_gate)
-        {
-            if (!_series.TryGetValue((instrument, joined), out Series? series))
-            {
-                series = new Series(KeyOf(instrument, tags));
-                _series.Add((instrument, joined), series);
-                if (series.Key is null) AgentLog.MeterKeyInvalid(logger, instrument.Name, meterName);
+                stopping = !await timer.WaitForNextTickAsync(cancellationToken).ConfigureAwait(false);
             }
-
-            series.Value = instrument is Counter<T> or UpDownCounter<T> ? series.Value + value : value;
-            series.Fresh = true;
-        }
-    }
-
-    private List<ZabbixValue> Collect()
-    {
-        DateTimeOffset now = time.GetUtcNow();
-        string name = host();
-        lock (_gate)
-        {
-            List<ZabbixValue> values = [];
-            foreach (((Instrument instrument, _), Series series) in _series)
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
             {
-                bool running = instrument.GetType().Name.StartsWith("Counter", StringComparison.Ordinal) || instrument.GetType().Name.StartsWith("UpDownCounter", StringComparison.Ordinal);
-                if (series.Key is { } key && (series.Fresh || running)) values.Add(new ZabbixValue(name, key, series.Value.ToString(CultureInfo.InvariantCulture), now));
-                series.Fresh = false;
+                stopping = true;                                                     // the stop closes the interval it cuts short
             }
-
-            return values;
+            DateTimeOffset now = time.GetUtcNow();
+            ZabbixMeterInterval closed = listener.Collect(now);
+            if (string.IsNullOrWhiteSpace(hostName))
+            {
+                // A rule in configuration can enable meters for an agent set up with no host of its own.
+                if (closed.Sends.Count > 0 && !warned)
+                {
+                    warned = true;
+                    AgentLog.MeterHostMissing(logger, agent);
+                }
+                continue;
+            }
+            foreach ((ZabbixItemKey key, string value) in closed.Sends) yield return new ZabbixValue(hostName, key, value, now);
+            foreach ((ZabbixItemKey key, string json) in listener.DiscoveryValues())
+            {
+                if (sent.TryGetValue(key, out (string Json, DateTimeOffset At) last) && string.Equals(last.Json, json, StringComparison.Ordinal) && now - last.At < s_rediscovery) continue;
+                sent[key] = (json, now);
+                yield return new ZabbixValue(hostName, key, json, now);
+            }
         }
-    }
-
-    // What tells two series of one instrument apart: the tags' values, in the order of their names.
-    private static string Join(ReadOnlySpan<KeyValuePair<string, object?>> tags)
-    {
-        if (tags.IsEmpty) return string.Empty;
-        return string.Join('\0', Ordered(tags));
-    }
-
-    private static string[] Ordered(ReadOnlySpan<KeyValuePair<string, object?>> tags)
-    {
-        KeyValuePair<string, object?>[] sorted = tags.ToArray();
-        Array.Sort(sorted, static (a, b) => string.CompareOrdinal(a.Key, b.Key));
-        return [.. sorted.Select(static tag => Convert.ToString(tag.Value, CultureInfo.InvariantCulture) ?? string.Empty)];
-    }
-
-    private static ZabbixItemKey? KeyOf(Instrument instrument, ReadOnlySpan<KeyValuePair<string, object?>> tags)
-        => ZabbixItemKey.TryCreate(instrument.Name, Ordered(tags), out ZabbixItemKey key) ? key : null;
-
-    private sealed class Series(ZabbixItemKey? key)
-    {
-        public ZabbixItemKey? Key { get; } = key;
-
-        public decimal Value { get; set; }
-
-        public bool Fresh { get; set; }
     }
 }

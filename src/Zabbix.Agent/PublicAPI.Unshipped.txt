@@ -93,6 +93,9 @@ Community.Zabbix.Items.ZabbixWebItems.ZabbixWebItems(System.TimeProvider? time =
 Community.Zabbix.IZabbixActiveAgentBuilder
 Community.Zabbix.IZabbixActiveAgentBuilder.Name.get -> string!
 Community.Zabbix.IZabbixActiveAgentBuilder.Services.get -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+Community.Zabbix.IZabbixMeterBuilder
+Community.Zabbix.IZabbixMeterBuilder.Name.get -> string!
+Community.Zabbix.IZabbixMeterBuilder.Services.get -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
 Community.Zabbix.IZabbixPushAgentBuilder
 Community.Zabbix.IZabbixPushAgentBuilder.Name.get -> string!
 Community.Zabbix.IZabbixPushAgentBuilder.Services.get -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
@@ -199,6 +202,8 @@ Community.Zabbix.ZabbixActiveAgentOptions.MaxConcurrentChecks.get -> int
 Community.Zabbix.ZabbixActiveAgentOptions.MaxConcurrentChecks.set -> void
 Community.Zabbix.ZabbixActiveAgentOptions.MaxItems.get -> int?
 Community.Zabbix.ZabbixActiveAgentOptions.MaxItems.set -> void
+Community.Zabbix.ZabbixActiveAgentOptions.Meters.get -> Community.Zabbix.ZabbixMeterOptions!
+Community.Zabbix.ZabbixActiveAgentOptions.Meters.set -> void
 Community.Zabbix.ZabbixActiveAgentOptions.Name.get -> string?
 Community.Zabbix.ZabbixActiveAgentOptions.Name.set -> void
 Community.Zabbix.ZabbixActiveAgentOptions.RefreshInterval.get -> System.TimeSpan
@@ -236,6 +241,26 @@ Community.Zabbix.ZabbixComponentStatus.RejectedCount.get -> long
 Community.Zabbix.ZabbixComponentStatus.StartedAt.get -> System.DateTimeOffset?
 Community.Zabbix.ZabbixComponentStatus.Stored.get -> int
 Community.Zabbix.ZabbixComponentStatus.ZabbixComponentStatus(string! name) -> void
+Community.Zabbix.ZabbixHistogramStatistics
+Community.Zabbix.ZabbixHistogramStatistics.Buckets = 128 -> Community.Zabbix.ZabbixHistogramStatistics
+Community.Zabbix.ZabbixHistogramStatistics.Count = 1 -> Community.Zabbix.ZabbixHistogramStatistics
+Community.Zabbix.ZabbixHistogramStatistics.Maximum = 8 -> Community.Zabbix.ZabbixHistogramStatistics
+Community.Zabbix.ZabbixHistogramStatistics.Minimum = 4 -> Community.Zabbix.ZabbixHistogramStatistics
+Community.Zabbix.ZabbixHistogramStatistics.None = 0 -> Community.Zabbix.ZabbixHistogramStatistics
+Community.Zabbix.ZabbixHistogramStatistics.Percentile50 = 16 -> Community.Zabbix.ZabbixHistogramStatistics
+Community.Zabbix.ZabbixHistogramStatistics.Percentile95 = 32 -> Community.Zabbix.ZabbixHistogramStatistics
+Community.Zabbix.ZabbixHistogramStatistics.Percentile99 = 64 -> Community.Zabbix.ZabbixHistogramStatistics
+Community.Zabbix.ZabbixHistogramStatistics.Percentiles = Community.Zabbix.ZabbixHistogramStatistics.Percentile50 | Community.Zabbix.ZabbixHistogramStatistics.Percentile95 | Community.Zabbix.ZabbixHistogramStatistics.Percentile99 -> Community.Zabbix.ZabbixHistogramStatistics
+Community.Zabbix.ZabbixHistogramStatistics.Sum = 2 -> Community.Zabbix.ZabbixHistogramStatistics
+Community.Zabbix.ZabbixHistogramStatistics.Summary = Community.Zabbix.ZabbixHistogramStatistics.Count | Community.Zabbix.ZabbixHistogramStatistics.Sum | Community.Zabbix.ZabbixHistogramStatistics.Minimum | Community.Zabbix.ZabbixHistogramStatistics.Maximum -> Community.Zabbix.ZabbixHistogramStatistics
+Community.Zabbix.ZabbixInstrumentOptions
+Community.Zabbix.ZabbixInstrumentOptions.BucketBoundaries.get -> System.Collections.Generic.IList<double>!
+Community.Zabbix.ZabbixInstrumentOptions.HistogramStatistics.get -> Community.Zabbix.ZabbixHistogramStatistics?
+Community.Zabbix.ZabbixInstrumentOptions.HistogramStatistics.set -> void
+Community.Zabbix.ZabbixInstrumentOptions.MaxSeries.get -> int?
+Community.Zabbix.ZabbixInstrumentOptions.MaxSeries.set -> void
+Community.Zabbix.ZabbixInstrumentOptions.Tags.get -> System.Collections.Generic.IList<string!>!
+Community.Zabbix.ZabbixInstrumentOptions.ZabbixInstrumentOptions() -> void
 Community.Zabbix.ZabbixIntervalExtensions
 Community.Zabbix.ZabbixIntervalExtensions.extension(Community.Zabbix.ZabbixInterval)
 Community.Zabbix.ZabbixIntervalExtensions.extension(Community.Zabbix.ZabbixInterval).GetNextCheck(System.DateTimeOffset now, System.TimeZoneInfo! zone) -> System.DateTimeOffset?
@@ -277,6 +302,20 @@ Community.Zabbix.ZabbixItemDictionary.ZabbixItemDictionary(System.TimeProvider? 
 Community.Zabbix.ZabbixKeyRules
 Community.Zabbix.ZabbixKeyRules.Allows(Community.Zabbix.ZabbixItemKey key) -> bool
 Community.Zabbix.ZabbixKeyRules.Rules.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Community.Zabbix.ZabbixMeterBuilderExtensions
+Community.Zabbix.ZabbixMeterBuilderExtensions.extension<TBuilder>(TBuilder)
+Community.Zabbix.ZabbixMeterBuilderExtensions.extension<TBuilder>(TBuilder).AddMeter(params System.ReadOnlySpan<string!> meterNames) -> TBuilder
+Community.Zabbix.ZabbixMeterBuilderExtensions.extension<TBuilder>(TBuilder).AddMeter(string! meterName) -> TBuilder
+Community.Zabbix.ZabbixMeterBuilderExtensions.extension<TBuilder>(TBuilder).ConfigureMeters(System.Action<Community.Zabbix.ZabbixMeterOptions!>! configure) -> TBuilder
+Community.Zabbix.ZabbixMeterOptions
+Community.Zabbix.ZabbixMeterOptions.HistogramStatistics.get -> Community.Zabbix.ZabbixHistogramStatistics
+Community.Zabbix.ZabbixMeterOptions.HistogramStatistics.set -> void
+Community.Zabbix.ZabbixMeterOptions.Instruments.get -> System.Collections.Generic.IDictionary<string!, Community.Zabbix.ZabbixInstrumentOptions!>!
+Community.Zabbix.ZabbixMeterOptions.Interval.get -> System.TimeSpan
+Community.Zabbix.ZabbixMeterOptions.Interval.set -> void
+Community.Zabbix.ZabbixMeterOptions.MaxSeriesPerInstrument.get -> int
+Community.Zabbix.ZabbixMeterOptions.MaxSeriesPerInstrument.set -> void
+Community.Zabbix.ZabbixMeterOptions.ZabbixMeterOptions() -> void
 Community.Zabbix.ZabbixPushAgent
 Community.Zabbix.ZabbixPushAgent.Options.get -> Community.Zabbix.ZabbixPushAgentOptions!
 Community.Zabbix.ZabbixPushAgent.Status.get -> Community.Zabbix.ZabbixComponentStatus!
@@ -294,8 +333,6 @@ Community.Zabbix.ZabbixPushAgentBuilder.UseTimeProvider(System.TimeProvider! tim
 Community.Zabbix.ZabbixPushAgentBuilder.ZabbixPushAgentBuilder(string! hostName) -> void
 Community.Zabbix.ZabbixPushAgentBuilderExtensions
 Community.Zabbix.ZabbixPushAgentBuilderExtensions.extension<TBuilder>(TBuilder)
-Community.Zabbix.ZabbixPushAgentBuilderExtensions.extension<TBuilder>(TBuilder).AddMeter(string! meterName) -> TBuilder
-Community.Zabbix.ZabbixPushAgentBuilderExtensions.extension<TBuilder>(TBuilder).AddMeter(string! meterName, System.TimeSpan interval) -> TBuilder
 Community.Zabbix.ZabbixPushAgentBuilderExtensions.extension<TBuilder>(TBuilder).AddPoll(System.TimeSpan interval, System.Func<Community.Zabbix.ZabbixValue!>! read) -> TBuilder
 Community.Zabbix.ZabbixPushAgentBuilderExtensions.extension<TBuilder>(TBuilder).AddPoll(System.TimeSpan interval, System.Func<System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<Community.Zabbix.ZabbixValue!>>! read) -> TBuilder
 Community.Zabbix.ZabbixPushAgentBuilderExtensions.extension<TBuilder>(TBuilder).AddPoll(System.TimeSpan interval, System.Func<System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<System.Collections.Generic.IEnumerable<Community.Zabbix.ZabbixValue!>!>>! read) -> TBuilder
@@ -318,6 +355,8 @@ Community.Zabbix.ZabbixPushAgentOptions.HostName.get -> string?
 Community.Zabbix.ZabbixPushAgentOptions.HostName.set -> void
 Community.Zabbix.ZabbixPushAgentOptions.MaxItems.get -> int?
 Community.Zabbix.ZabbixPushAgentOptions.MaxItems.set -> void
+Community.Zabbix.ZabbixPushAgentOptions.Meters.get -> Community.Zabbix.ZabbixMeterOptions!
+Community.Zabbix.ZabbixPushAgentOptions.Meters.set -> void
 Community.Zabbix.ZabbixPushAgentOptions.Name.get -> string?
 Community.Zabbix.ZabbixPushAgentOptions.Name.set -> void
 Community.Zabbix.ZabbixPushAgentOptions.Resilience.get -> Community.Zabbix.ZabbixResilienceOptions!
@@ -440,9 +479,10 @@ static Community.Zabbix.ZabbixItemBuilderExtensions.AddItem<TBuilder>(this TBuil
 static Community.Zabbix.ZabbixItemDictionary.BuiltIn(string! hostName) -> Community.Zabbix.ZabbixItemDictionary!
 static Community.Zabbix.ZabbixKeyRules.Default.get -> Community.Zabbix.ZabbixKeyRules!
 static Community.Zabbix.ZabbixKeyRules.Parse(System.Collections.Generic.IEnumerable<string!>! rules) -> Community.Zabbix.ZabbixKeyRules!
+static Community.Zabbix.ZabbixMeterBuilderExtensions.AddMeter<TBuilder>(this TBuilder builder, params System.ReadOnlySpan<string!> meterNames) -> TBuilder
+static Community.Zabbix.ZabbixMeterBuilderExtensions.AddMeter<TBuilder>(this TBuilder builder, string! meterName) -> TBuilder
+static Community.Zabbix.ZabbixMeterBuilderExtensions.ConfigureMeters<TBuilder>(this TBuilder builder, System.Action<Community.Zabbix.ZabbixMeterOptions!>! configure) -> TBuilder
 static Community.Zabbix.ZabbixPushAgent.CreateBuilder(string! hostName) -> Community.Zabbix.ZabbixPushAgentBuilder!
-static Community.Zabbix.ZabbixPushAgentBuilderExtensions.AddMeter<TBuilder>(this TBuilder builder, string! meterName) -> TBuilder
-static Community.Zabbix.ZabbixPushAgentBuilderExtensions.AddMeter<TBuilder>(this TBuilder builder, string! meterName, System.TimeSpan interval) -> TBuilder
 static Community.Zabbix.ZabbixPushAgentBuilderExtensions.AddPoll<TBuilder, T, TService>(this TBuilder builder, Community.Zabbix.ZabbixItemKey<T> key, System.TimeSpan interval, System.Func<TService, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<T>>! read) -> TBuilder
 static Community.Zabbix.ZabbixPushAgentBuilderExtensions.AddPoll<TBuilder, T, TService>(this TBuilder builder, Community.Zabbix.ZabbixItemKey<T> key, System.TimeSpan interval, System.Func<TService, T>! read) -> TBuilder
 static Community.Zabbix.ZabbixPushAgentBuilderExtensions.AddPoll<TBuilder, T>(this TBuilder builder, Community.Zabbix.ZabbixItemKey<T> key, System.TimeSpan interval, System.Func<System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<T>>! read) -> TBuilder

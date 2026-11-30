@@ -293,6 +293,37 @@ await using (ZabbixActiveAgent active = answering.Build())
     Console.WriteLine("active agent: answered");
 }
 
+// An application's meter through the active agent: the metrics rule AddMeter writes, a histogram with advised buckets, its
+// statistics answered from the interval the listener closed on its own timer, its series as discovery rows once the agent
+// started, and those rows read back as discovery data.
+using (Meter smokeMeter = new("Smoke.Meter"))
+{
+    Histogram<double> latency = smokeMeter.CreateHistogram("smoke.latency", "s", null, null, new InstrumentAdvice<double> { HistogramBucketBoundaries = [0.1, 0.5, 1] });
+    await using ZabbixActiveAgent metered = ZabbixActiveAgent.CreateBuilder("smoke-meters")
+        .AddServer("127.0.0.1:9")
+        .AddMeter("Smoke.Meter")
+        .ConfigureMeters(meters => meters.Interval = TimeSpan.FromSeconds(1))
+        .Build();
+    foreach (double seconds in (double[])[0.05, 0.2, 0.3, 0.7]) latency.Record(seconds, new KeyValuePair<string, object?>("route", "/orders"));
+    await metered.StartAsync().ConfigureAwait(false);
+    string count = "", p95 = "", rows = "";
+    for (DateTime deadline = DateTime.UtcNow.AddSeconds(10); DateTime.UtcNow < deadline && count.Length == 0;)
+    {
+        await Task.Delay(50).ConfigureAwait(false);
+        count = (await metered.Items.AnswerAsync(ZabbixItemKey.Parse("smoke.latency.count[/orders]"), TimeSpan.FromSeconds(5)).ConfigureAwait(false)).Value ?? "";
+        p95 = (await metered.Items.AnswerAsync(ZabbixItemKey.Parse("smoke.latency.p95[/orders]"), TimeSpan.FromSeconds(5)).ConfigureAwait(false)).Value ?? "";
+        rows = (await metered.Items.AnswerAsync(ZabbixItemKey.Parse("dotnet.meter.discovery[Smoke.Meter,smoke.latency]"), TimeSpan.FromSeconds(5)).ConfigureAwait(false)).Value ?? "";
+    }
+    // The 95th percentile interpolates to 0.9 in the bucket (0.5, 1] and is held to the greatest measurement.
+    if ((count, p95) != ("4", "0.7") || !ZabbixDiscovery.TryParse(rows, out ZabbixDiscovery? discovered) || discovered is not [{ } row] || row["{#ROUTE}"] != "/orders"
+        || !ZabbixDiscovery.Parse(discovered.ToString()).Equals(discovered))
+    {
+        Console.WriteLine($"aot smoke: the active agent's meters answered '{count}', '{p95}' and '{rows}'");
+        return 1;
+    }
+    Console.WriteLine("active agent: answered its meters");
+}
+
 await using (ZabbixPassiveAgent passive = ZabbixPassiveAgent.CreateBuilder("smoke")
     .AllowPeer(System.Net.IPAddress.Loopback)
     .Configure(o => { o.Address = "127.0.0.1"; o.Port = 0; })

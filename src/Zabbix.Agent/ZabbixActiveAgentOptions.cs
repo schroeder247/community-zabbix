@@ -94,6 +94,13 @@ public sealed class ZabbixActiveAgentOptions : IValidatableObject
     [ValidateObjectMembers(typeof(ZabbixResilienceOptionsValidator))]
     public ZabbixResilienceOptions Resilience { get; set; } = new();
 
+    /// <summary>
+    /// Gets or sets how the agent answers the instruments its metrics rules enable: from intervals of 30 seconds by default, each
+    /// instrument's name the item key and its tags the key's parameters.
+    /// </summary>
+    [ValidateObjectMembers(typeof(ZabbixMeterOptionsValidator))]
+    public ZabbixMeterOptions Meters { get; set; } = new();
+
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
         => ZabbixOptionsRanges.Failures(
             ZabbixOptionsRanges.Duration(RefreshInterval, nameof(RefreshInterval)),

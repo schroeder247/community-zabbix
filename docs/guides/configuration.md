@@ -124,7 +124,15 @@ Every section is a map from a name to one row of options. A row's keys are the o
       }
     },
     "ActiveAgents": {
-      "web-01": { "ServerActive": "zbx-server-01", "KeyRules": [ "DenyKey=vfs.file.contents[*]" ] }
+      "web-01": {
+        "ServerActive": "zbx-server-01",
+        "KeyRules": [ "DenyKey=vfs.file.contents[*]" ],
+        "Meters": {
+          "Interval": "00:00:30",
+          "HistogramStatistics": "Summary, Percentiles, Buckets",
+          "Instruments": { "orders.placed": { "Tags": [ "region", "status" ] } }
+        }
+      }
     },
     "Proxies": {
       "proxy-01": { "Server": "zbx-server-01;zbx-server-02", "Trapper": { "Port": 10052, "AllowedPeers": [ "10.0.0.0/8" ] } }
@@ -155,6 +163,12 @@ builder.Services.AddZabbixProxies(builder.Configuration);   // PushAgents with t
   parse, or that allow every key, fail validation at start.
 - **`IncludeBundledItems`.** The agents answer Zabbix's own keys by default, and `"IncludeBundledItems": false` leaves them out. See
   [Bundled items](bundled-items.md).
+- **`Meters`.** On a push or active agent, how it reads the instruments its metrics rules enable: `Interval`,
+  `MaxSeriesPerInstrument`, `HistogramStatistics`, and `Instruments` by name, each with `Tags`, `BucketBoundaries`,
+  `HistogramStatistics`, and `MaxSeries`. Which meters reach the agent is Microsoft's `Metrics` section, beside `Zabbix`, under
+  the agent's name as the listener's: `"Metrics": { "web-01": { "EnabledMetrics": { "Orders": true } } }`. A host loads it; other
+  applications call `services.AddMetrics(metrics => metrics.AddConfiguration(section))`. See
+  [Send or answer your application's metrics](zabbix-agents.md#send-or-answer-your-applications-metrics).
 - **`Resilience`.** On a push agent, an active agent, an active proxy, and a wire client, how each role retries, under `Request`,
   `Config`, or `Upload`: `Retry` with Polly's own keys (`MaxRetryAttempts`, `Delay`, `MaxDelay`, `BackoffType`, `UseJitter`), and
   `TotalTimeout`. It reloads while the component runs. A setting Polly refuses fails validation at start. See

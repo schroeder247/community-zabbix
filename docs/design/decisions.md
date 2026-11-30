@@ -84,6 +84,9 @@ ADRs: a lower document may add to a higher one and never contradicts it. Where t
 | `;` HA nodes versus `,` destinations (`cfg.c`) | Text, as Zabbix writes it; `ZabbixEndPoint.ParseServerActive` reads it | BCL |
 | item key `name[p,"q",[a,b]]` (`expr.c`) | `ZabbixItemKey`: the verbatim text is the identity, parameters a view | owned |
 | item delay, flexible and scheduling (`interval.c`) | `ZabbixInterval`, one grammar for the API, the agent and the proxy; an agent's schedule (`GetNextCheck`) + a due `PriorityQueue` on `TimeProvider` | owned |
+| low-level discovery data, an LLD macro's characters (`macro.c`) | `ZabbixDiscovery`: an `IReadOnlyList` of rows, `ISpanParsable`, written with `Utf8JsonWriter`; a macro is `{#NAME}` of upper-case letters, digits, `.` and `_` | owned (no BCL type is discovery data) |
+| a histogram's percentile from its buckets (`calc.c`, `histogram_quantile`) | the agents' `.pNN` keys, interpolated as `bucket_percentile` interpolates, written from a description of the method and pinned by Zabbix's own cases (`zbx_eval_execute.yaml`) as data | owned |
+| an application's instruments | `IMetricsListener` named after the agent, fed by Microsoft's metrics rules (`AddMeter`, `EnableMetrics`, the `Metrics` section) | mated |
 | a length of time (`API_TIME_UNIT`: an item's history, trends and timeout) | `ZabbixDuration`, from a `TimeSpan` or a macro | owned (a `TimeSpan` holds no macro) |
 | an interface's port (`API_PORT`) | `ZabbixPort`, from an `int` or a macro | owned (an `int` holds no macro) |
 | clock + ns | `DateTimeOffset` in every public signature, with an internal exact instant behind it; every `(clock, ns)` pair of a record is one member and every Unix time a `DateTimeOffset` of its second (`DesignConformanceTests.Clocks`) | BCL |

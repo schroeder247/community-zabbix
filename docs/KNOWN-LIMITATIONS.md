@@ -155,6 +155,11 @@ These are the known gaps and deliberate limits of the alpha, before 1.0.0.
   once with an `HttpRequestException` whose inner exception is Polly's `RateLimiterRejectedException`
   (`ConfigureResilience(r => r.RateLimiter.DefaultRateLimiterOptions.QueueLimit = …)` changes it). A watch
   plan's interval applies to every node it watches; a node cannot poll at its own interval.
+- **An agent's meters are read on its interval.** A push agent sends the values a meter recorded since its last interval when
+  the next one closes, or when it stops; a measurement recorded after the stop's close isn't sent. A series, once made, stays until
+  its instrument is released, so an instrument whose tags take ever new values reaches its series limit. A key carries the
+  instrument's name and not its meter's, so the first instrument to make a key keeps it. The passive agent doesn't answer
+  meters, and an agent you construct with `new` has none: `Meters` applies to a builder's or a host's agent.
 - **A proxy uplink learns the server's version from `proxy config`.** A refused `proxy data` carries no version, so a
   `ZabbixActiveProxy` pulls configuration first; `Send-ZbxProxyData -Version` sets the version for a one-off send.
 - **A plugin shares the agent's process and stays loaded.** `Community.Zabbix.Agent.Plugins` loads each plugin into the

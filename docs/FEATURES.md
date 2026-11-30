@@ -75,7 +75,10 @@ What each package and module does. To choose one, see [Key concepts](../README.m
   The name is the agent's host unless set. They do not need the API client.
 - The push agent collects values from your own sources on a schedule and sends them to Zabbix: `AddPoll` reads a typed
   item, from a value at hand or a service of the agent's container, and `AddSource` takes any stream of values.
-- `AddMeter` sends what your application's `System.Diagnostics.Metrics` meter records, with no key declared twice.
+- `AddMeter` makes the push agent send, and the active agent answer, what your application's `System.Diagnostics.Metrics`
+  meters record, with no key declared twice: counters as running totals, gauges, and histograms as their count, sum, least,
+  greatest, percentiles and buckets, with `dotnet.meter.discovery` for discovery rules. Microsoft's metrics rules and the
+  `Metrics` section decide which meters reach an agent. `ZabbixDiscovery` writes an item's own discovery rows.
 - The active agent runs Zabbix active checks: the server says which item keys to collect, and your items answer them.
   `AddItem` takes a delegate whose shape says what it needs (a value at hand, the key's parameters, a read that waits on
   I/O, or a service), and the key's type fixes the type of the value.

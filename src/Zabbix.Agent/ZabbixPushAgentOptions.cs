@@ -57,6 +57,13 @@ public sealed class ZabbixPushAgentOptions
     [ValidateObjectMembers(typeof(ZabbixResilienceOptionsValidator))]
     public ZabbixResilienceOptions Resilience { get; set; } = new();
 
+    /// <summary>
+    /// Gets or sets how the agent sends the instruments its metrics rules enable: every 30 seconds by default, each instrument's
+    /// name the item key and its tags the key's parameters, for <see cref="HostName"/>.
+    /// </summary>
+    [ValidateObjectMembers(typeof(ZabbixMeterOptionsValidator))]
+    public ZabbixMeterOptions Meters { get; set; } = new();
+
     /// <summary>What produces records; code only.</summary>
     internal List<Func<IServiceProvider, IAsyncEnumerable<ZabbixValue>>> Sources { get; } = [];
 

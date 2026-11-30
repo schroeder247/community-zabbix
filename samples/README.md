@@ -16,6 +16,7 @@ Small programs that use the SDK, one task each. They build with the solution, so
 | [AskServer](https://github.com/schroeder247/community-zabbix/tree/main/samples/AskServer) | Ask a server for its status and queue | `ZABBIX_SERVER`, `ZABBIX_API_TOKEN` |
 | [PushAgent](https://github.com/schroeder247/community-zabbix/tree/main/samples/PushAgent) | Sample a value on a schedule and send it | `ZABBIX_SERVER` |
 | [ActiveAgent](https://github.com/schroeder247/community-zabbix/tree/main/samples/ActiveAgent) | Answer your own item keys in active checks | `ZABBIX_SERVER` |
+| [AppMetrics](https://github.com/schroeder247/community-zabbix/tree/main/samples/AppMetrics) | Answer an application's histogram, its discovery rows, and a discovery item of its own in active checks | `ZABBIX_SERVER` |
 | [PassiveAgent](https://github.com/schroeder247/community-zabbix/tree/main/samples/PassiveAgent) | Answer the server's polls | Nothing |
 | [ItemPlugin](https://github.com/schroeder247/community-zabbix/tree/main/samples/ItemPlugin) | A plugin an agent loads from a folder, and the provider inside it | An agent to load it |
 | [WorkerService](https://github.com/schroeder247/community-zabbix/tree/main/samples/WorkerService) | Named clients and a hosted agent bound from `appsettings.json` | `Zabbix__Servers__prod__ApiToken` |

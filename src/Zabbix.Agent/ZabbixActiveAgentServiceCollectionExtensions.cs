@@ -6,6 +6,7 @@ using Community.Zabbix.Items;
 using Community.Zabbix.Protocol;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Diagnostics.Metrics;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -66,6 +67,12 @@ public static class ZabbixActiveAgentServiceCollectionExtensions
         // read the agent's options' Resilience, and reload with them.
         ZabbixPipelines.Register<ZabbixActiveAgentOptions>(services, typeof(ZabbixActiveAgent), name, static options => options.Resilience,
             new ZabbixPipelineRole(ZabbixConnectionRole.Config, ZabbixRetryGates.Config), new ZabbixPipelineRole(ZabbixConnectionRole.Upload, ZabbixSendLoop.Gate));
+        // The agent's metrics listener, named after it: Microsoft's metrics rules decide what reaches it, and it answers the
+        // instruments' keys after the agent's own. One registration per agent: AddListener's TryAddEnumerable keeps one listener
+        // per implementation type.
+        var meters = new ZabbixMetersKey(name, ZabbixMeterRole.Answer);
+        services.AddKeyedSingleton(meters, static (provider, key) => ListenerOf(provider, key as ZabbixMetersKey ?? throw new InvalidOperationException("A metrics listener is resolved by its agent's key.")));
+        services.AddSingleton<IMetricsListener>(provider => provider.GetRequiredKeyedService<ZabbixMeterListener>(meters));
         ZabbixComponentRegistration.AddShared<ZabbixActiveAgent>(services, name, static (provider, key) => Create(provider, NameOf(key)));
         services.AddSingleton<IHostedService>(provider => new ZabbixHostedComponent(provider.GetRequiredKeyedService<ZabbixActiveAgent>(name)));
         services.AddKeyedTransient<IReadOnlyList<ZabbixComponentStatus>>(name, static (provider, key) => provider.GetRequiredKeyedService<ZabbixActiveAgent>(key).Statuses);
@@ -83,6 +90,7 @@ public static class ZabbixActiveAgentServiceCollectionExtensions
         try
         {
             agent.Items.Compose(provider.GetKeyedServices<ZabbixItemDictionary>(key), provider.GetKeyedServices<ZabbixItemProvider>(key));
+            agent.Items.AttachMeters(provider.GetRequiredKeyedService<ZabbixMeterListener>(new ZabbixMetersKey(name, ZabbixMeterRole.Answer)));
         }
         catch
         {
@@ -94,6 +102,11 @@ public static class ZabbixActiveAgentServiceCollectionExtensions
 
     // A keyed registration is resolved by the agent's name, the key it was registered under.
     private static string NameOf(object? key) => key as string ?? throw new InvalidOperationException("An active agent is resolved by its name.");
+
+    // The agent's listener, from the agent's options as they are when Microsoft's subscription starts.
+    private static ZabbixMeterListener ListenerOf(IServiceProvider provider, ZabbixMetersKey key)
+        => new(key.Agent, key.Role, provider.GetRequiredService<IOptionsMonitor<ZabbixActiveAgentOptions>>().Get(key.Agent).Meters, provider.GetRequiredService<TimeProvider>(),
+            provider.GetRequiredService<ILoggerFactory>().CreateLogger<ZabbixMeterListener>(), provider.GetRequiredService<ZabbixAgentTelemetry>());
 
     // The builder over the application's container: the verbs write there, and the container builds the agent.
     private sealed record Registration(string Name, IServiceCollection Services) : IZabbixActiveAgentBuilder;

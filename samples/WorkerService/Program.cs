@@ -2,7 +2,8 @@
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using Community.Zabbix;
 
-// The same pieces in an application with a host: named API clients and a hosted agent, bound from configuration.
+// The same pieces in an application with a host: named API clients and a hosted agent, bound from configuration. The
+// Metrics section of appsettings.json enables the runtime's meter for the agent, which answers its instruments' keys.
 ZabbixItemKey<string> version = new("app.version");
 
 HostApplicationBuilder builder = Host.CreateApplicationBuilder(args);

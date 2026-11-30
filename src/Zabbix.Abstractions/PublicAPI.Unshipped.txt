@@ -99,6 +99,11 @@ Community.Zabbix.ZabbixCpuLoadScope.PerProcessor = 1 -> Community.Zabbix.ZabbixC
 Community.Zabbix.ZabbixCredential
 Community.Zabbix.ZabbixCredential.ZabbixCredential() -> void
 Community.Zabbix.ZabbixDataClassifications
+Community.Zabbix.ZabbixDiscovery
+Community.Zabbix.ZabbixDiscovery.Count.get -> int
+Community.Zabbix.ZabbixDiscovery.Equals(Community.Zabbix.ZabbixDiscovery? other) -> bool
+Community.Zabbix.ZabbixDiscovery.GetEnumerator() -> System.Collections.Generic.IEnumerator<System.Collections.Generic.IReadOnlyDictionary<string!, string!>!>!
+Community.Zabbix.ZabbixDiscovery.this[int index].get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
 Community.Zabbix.ZabbixDnsRecordType
 Community.Zabbix.ZabbixDnsRecordType.Address = 2 -> Community.Zabbix.ZabbixDnsRecordType
 Community.Zabbix.ZabbixDnsRecordType.Any = 1 -> Community.Zabbix.ZabbixDnsRecordType
@@ -407,6 +412,9 @@ override Community.Zabbix.ZabbixAgentAnswer.GetHashCode() -> int
 override Community.Zabbix.ZabbixAgentAnswer.ToString() -> string!
 override Community.Zabbix.ZabbixApiTokenCredential.GetTokenAsync(Community.Zabbix.ZabbixTokenRequestContext context, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<string?>
 override Community.Zabbix.ZabbixApiTokenCredential.ToString() -> string!
+override Community.Zabbix.ZabbixDiscovery.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixDiscovery.GetHashCode() -> int
+override Community.Zabbix.ZabbixDiscovery.ToString() -> string!
 override Community.Zabbix.ZabbixDuration.GetHashCode() -> int
 override Community.Zabbix.ZabbixDuration.ToString() -> string!
 override Community.Zabbix.ZabbixField<TRecord>.GetHashCode() -> int
@@ -465,6 +473,12 @@ static Community.Zabbix.ZabbixDataClassifications.ItemKey.get -> Microsoft.Exten
 static Community.Zabbix.ZabbixDataClassifications.PeerText.get -> Microsoft.Extensions.Compliance.Classification.DataClassification
 static Community.Zabbix.ZabbixDataClassifications.Personal.get -> Microsoft.Extensions.Compliance.Classification.DataClassification
 static Community.Zabbix.ZabbixDataClassifications.Secret.get -> Microsoft.Extensions.Compliance.Classification.DataClassification
+static Community.Zabbix.ZabbixDiscovery.Create<T>(System.Collections.Generic.IEnumerable<T>! source, System.Func<T, System.Collections.Generic.IEnumerable<(string! Macro, string? Value)>!>! macros) -> Community.Zabbix.ZabbixDiscovery!
+static Community.Zabbix.ZabbixDiscovery.Empty.get -> Community.Zabbix.ZabbixDiscovery!
+static Community.Zabbix.ZabbixDiscovery.Parse(string! s) -> Community.Zabbix.ZabbixDiscovery!
+static Community.Zabbix.ZabbixDiscovery.Parse(System.ReadOnlySpan<char> s) -> Community.Zabbix.ZabbixDiscovery!
+static Community.Zabbix.ZabbixDiscovery.TryParse(string? s, out Community.Zabbix.ZabbixDiscovery! result) -> bool
+static Community.Zabbix.ZabbixDiscovery.TryParse(System.ReadOnlySpan<char> s, out Community.Zabbix.ZabbixDiscovery! result) -> bool
 static Community.Zabbix.ZabbixDuration.FromTimeSpan(System.TimeSpan length) -> Community.Zabbix.ZabbixDuration
 static Community.Zabbix.ZabbixDuration.implicit operator Community.Zabbix.ZabbixDuration(System.TimeSpan length) -> Community.Zabbix.ZabbixDuration
 static Community.Zabbix.ZabbixDuration.operator !=(Community.Zabbix.ZabbixDuration left, Community.Zabbix.ZabbixDuration right) -> bool

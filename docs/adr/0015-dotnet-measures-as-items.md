@@ -4,7 +4,9 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
 -->
 # 0015. What .NET already measures becomes Zabbix items
 
-- **Status:** Accepted
+- **Status:** Accepted; amended 2026-11-29 (§2, from the design of step 1: the listener's rules, the interval, running
+  totals and clamped percentiles, the declared order first, series as the limit's unit, and the discovery key's
+  instrument and rows)
 - **Date:** 2026-11-29
 - **Amended by:** [0016](0016-dotnet-application-monitoring.md), for §3 (the agent's own process is one discovered application) and §5 (the diagnostics package is `Community.Zabbix.Agent.DotNet`).
 - **Amends:** [0009](0009-bundled-items.md) (the SDK's own keys, under `dotnet.`; the Windows package split in two; other .NET processes as a package); [0012](0012-typed-bcl-fluent-api.md) (`AddMeter` takes histograms, runs on the active agent, and reads Microsoft's metrics rules).
@@ -57,24 +59,38 @@ never collides with one Zabbix adds later, and the repository ships the template
 
 ### 2. Meters
 
-- **The agent is a metrics listener.** Each agent registers an `IMetricsListener` named after it, and Microsoft's
-  metrics rules decide what reaches it. `AddMeter("MyApp")` adds the rule that enables the meter for that listener, and
-  an application can write the same rules itself (`EnableMetrics`) or in configuration (`Metrics:EnabledMetrics`), as
-  it does for OpenTelemetry.
-- **Both agents.** The push agent sends each instrument's values as trapper values. The active agent answers the
-  server's active checks for instrument keys from the latest value, so a template's active items read a meter with no
-  trapper item.
-- **Histograms.** Per send interval, a histogram gives `{name}.count`, `{name}.sum`, `{name}.min`, `{name}.max` and
-  `{name}.p50`, `.p95` and `.p99`. The percentiles are interpolated from the instrument's advised buckets, or
-  OpenTelemetry's default buckets, the same way `bucket_percentile` computes them. Cumulative bucket items,
-  `{name}.bucket[le,…]`, are an option for templates that compute their own percentiles.
-- **Tags.** A key's parameters follow one fixed order per instrument: the documented order for Microsoft's meters,
-  which the SDK carries; the order the application declares; or, failing both, sorted tag names. A missing tag is an
-  empty parameter and never shifts the others.
-- **A limit.** An instrument makes at most 100 keys by default; the rest are dropped with one warning per instrument.
-- **Discovery.** `dotnet.meter.discovery[meter]` returns the meter's series as discovery rows: `{#INSTRUMENT}`,
-  `{#UNIT}`, and a macro per tag (`server.address` becomes `{#SERVER.ADDRESS}`), so a template's prototypes follow
-  what the application reports.
+- **The agent is a metrics listener.** Each push and active agent registers an `IMetricsListener` named after it, and
+  Microsoft's metrics rules decide what reaches it. `AddMeter("MyApp")` adds the rule that enables the meter for that
+  listener, matching as Microsoft's rules match: ignoring case, as a prefix, with one `*`. An application can write the
+  same rules itself (`EnableMetrics`) or in configuration (`Metrics:EnabledMetrics`), as it does for OpenTelemetry, and
+  a rule that names no listener reaches the agents too. A standalone builder sees the meters of an application's
+  container through `UseMeterFactory`.
+- **Both agents.** Each agent closes an interval every `Meters.Interval`, 30 seconds by default. The push agent sends
+  each instrument's values as trapper values, and its stop closes the interval it cuts short, so a job shorter than an
+  interval still sends what it recorded. The active agent answers the server's active checks for instrument keys
+  from the last closed interval, so a template's active items read a meter with no trapper item. The passive agent
+  doesn't answer them yet: a poll has no answer for an interval without measurements.
+- **Histograms.** A histogram gives `{name}.count`, `{name}.sum`, `{name}.min`, `{name}.max` and `{name}.p50`, `.p95`
+  and `.p99`. The count and the sum are running totals, as a counter's are; the least, the greatest and the percentiles
+  are the last interval's. The percentiles are interpolated from the interval's counts in the instrument's advised
+  buckets, or OpenTelemetry's default buckets, as Zabbix's `bucket_percentile` interpolates, and kept within the
+  interval's least and greatest measurement. Advice of no buckets gives no percentiles. Cumulative bucket items,
+  `{name}.bucket[le,…]`, with the bound first as `bucket_percentile` reads it, are an option for templates that compute
+  their own percentiles. Which keys a histogram gives is an option of the agent and of each instrument.
+- **Tags.** A key's parameters follow one fixed order per instrument: the order the application declares; else the
+  documented order for Microsoft's meters, which the SDK carries from the attribute tables of Microsoft's built-in
+  metrics pages; else the measurement's tag names, sorted. With a declared or documented order, a missing tag is an empty
+  parameter and never shifts the others. The sorted fallback can't promise that, so the agent warns when an instrument's
+  measurements carry different tags. A tag value's text is .NET's invariant text (`True`), which the runtime's own
+  aggregation writes too.
+- **A limit.** An instrument makes at most 100 series, each one list of key parameters, by default; the agent and each
+  instrument can set another. A measurement that would make one more is dropped, with one warning per instrument.
+- **Discovery.** `dotnet.meter.discovery[meter,instrument,rows]` returns series as discovery rows: `{#METER}`,
+  `{#INSTRUMENT}`, `{#KIND}`, `{#UNIT}`, and a macro per tag of the instrument's order, empty where a series lacks the tag
+  (`server.address` becomes `{#SERVER.ADDRESS}`, and a character a macro can't hold becomes `_`). With `rows` set to
+  `buckets`, it returns a row per bucket, with `{#LE}`. The instrument parameter lets a template hold one rule per
+  instrument, since Zabbix substitutes macros only in a key's parameters, never its name. A meter with no series yet
+  answers no value, and the push agent sends the rows to trapper discovery rules when they change, and hourly.
 
 On Zabbix 8.0, which takes OpenTelemetry metrics itself, the telemetry guide's exporter is the other way to send
 histograms. `AddMeter` serves 7.0 and 7.4 as well.

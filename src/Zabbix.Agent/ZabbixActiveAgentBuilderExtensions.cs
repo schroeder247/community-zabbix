@@ -80,8 +80,8 @@ public static class ZabbixActiveAgentBuilderExtensions
 
         /// <summary>
         /// Binds the agent's options to a configuration section, in order with the other verbs: <c>ServerActive</c>,
-        /// <c>HostName</c>, <c>HostMetadata</c>, <c>RefreshInterval</c> and the rest, as <see cref="ZabbixActiveAgentOptions"/>
-        /// names them. The section is read when the agent is built.
+        /// <c>HostName</c>, <c>HostMetadata</c>, <c>RefreshInterval</c>, the <c>Meters</c> subsection and the rest, as
+        /// <see cref="ZabbixActiveAgentOptions"/> names them. The section is read when the agent is built.
         /// </summary>
         /// <param name="section">The agent's section.</param>
         /// <returns>The builder.</returns>

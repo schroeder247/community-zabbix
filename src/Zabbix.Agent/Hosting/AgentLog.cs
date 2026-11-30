@@ -7,7 +7,7 @@ namespace Community.Zabbix.Hosting;
 /// <summary>
 /// Provides the agent layer's log events. Id ranges:
 /// <list type="bullet">
-/// <item><c>30xx</c> an agent's pump and its loops, and a poll source's cadence;</item>
+/// <item><c>30xx</c> an agent's pump and its loops, a poll source's cadence, and 3010–3019 its meters;</item>
 /// <item><c>31xx</c> the send loop's delivery outcomes: retries, rejections, faults, holds and returns;</item>
 /// <item><c>32xx</c> the active agent's conversation with its server;</item>
 /// <item><c>33xx</c> the runner that hosts them without an application host.</item>
@@ -56,6 +56,47 @@ internal static partial class AgentLog
     /// <summary>The pump's drain window closed on values a source still held, or on the value in hand: they never reached the store.</summary>
     [LoggerMessage(EventId = 3008, Level = LogLevel.Warning, Message = "The agent abandoned {Count} value(s) at stop: the drain window closed before they were written to the store")]
     public static partial void AgentAbandoned(ILogger logger, int count);
+
+    // 3010-3019: an agent's meters. 3010 (a histogram left out) is retired: histograms are sent and answered.
+
+    /// <summary>An instrument's name, or a series' tag values, can't make an item key: those measurements are left out. Once per instrument.</summary>
+    [LoggerMessage(EventId = 3011, Level = LogLevel.Warning, Message = "Agent {Agent}: instrument {Instrument} of meter {Meter} has a name or tag values an item key can't hold; those measurements are left out")]
+    public static partial void MeterKeyInvalid(ILogger logger, string agent, string instrument, string meter);
+
+    /// <summary>An instrument made as many series as its limit allows: a measurement with other tag values is dropped. Once per instrument.</summary>
+    [LoggerMessage(EventId = 3012, Level = LogLevel.Warning, Message = "Agent {Agent}: instrument {Instrument} of meter {Meter} has made {Limit} series, its limit; measurements with other tag values are dropped")]
+    public static partial void MeterSeriesLimitReached(ILogger logger, string agent, string instrument, string meter, int limit);
+
+    /// <summary>
+    /// An instrument's measurements carry tags its order doesn't name, or, without an order, differing sets of tags, so its
+    /// keys' parameters differ in number. Once per instrument.
+    /// </summary>
+    [LoggerMessage(EventId = 3013, Level = LogLevel.Warning, Message = "Agent {Agent}: instrument {Instrument} of meter {Meter} has measurements with tags its order doesn't name, so its keys' parameters differ; declare its tags' order in Meters.Instruments")]
+    public static partial void MeterTagsUnordered(ILogger logger, string agent, string instrument, string meter);
+
+    /// <summary>An instrument makes keys another instrument already makes (a key doesn't carry its meter's name): it is left out.</summary>
+    [LoggerMessage(EventId = 3014, Level = LogLevel.Warning, Message = "Agent {Agent}: instrument {Instrument} of meter {Meter} makes keys that instrument {Other} of meter {OtherMeter} makes; it is left out")]
+    public static partial void MeterKeyTaken(ILogger logger, string agent, string instrument, string meter, string other, string otherMeter);
+
+    /// <summary>An instrument's tags don't make distinct discovery macros: it is left out of discovery, and its keys still answer. Once per instrument.</summary>
+    [LoggerMessage(EventId = 3015, Level = LogLevel.Warning, Message = "Agent {Agent}: the tags of instrument {Instrument} of meter {Meter} don't make distinct discovery macros; it is left out of dotnet.meter.discovery")]
+    public static partial void MeterMacrosClash(ILogger logger, string agent, string instrument, string meter);
+
+    /// <summary>A push agent with no host name has meter values a rule enabled: it sends none of them. Once per agent.</summary>
+    [LoggerMessage(EventId = 3016, Level = LogLevel.Warning, Message = "Push agent {Agent} has meter values to send and no host name to send them for; set HostName")]
+    public static partial void MeterHostMissing(ILogger logger, string agent);
+
+    /// <summary>A metrics rule enabled an instrument for the agent, and the agent took it.</summary>
+    [LoggerMessage(EventId = 3017, Level = LogLevel.Debug, Message = "Agent {Agent} listens to instrument {Instrument} of meter {Meter}")]
+    public static partial void MeterInstrumentListened(ILogger logger, string agent, string instrument, string meter);
+
+    /// <summary>An instrument's meter was disposed, or the rule that enabled it was removed: its keys stop being answered.</summary>
+    [LoggerMessage(EventId = 3018, Level = LogLevel.Debug, Message = "Agent {Agent} stopped listening to instrument {Instrument} of meter {Meter}")]
+    public static partial void MeterInstrumentReleased(ILogger logger, string agent, string instrument, string meter);
+
+    /// <summary>An observable instrument's callback threw while the agent read its instruments; the others were read. Logged at the 1st, 10th, 100th, … failure.</summary>
+    [LoggerMessage(EventId = 3019, Level = LogLevel.Warning, Message = "Agent {Agent}: an observable instrument's callback threw; the agent read the others")]
+    public static partial void MeterObserveFaulted(ILogger logger, string agent, Exception exception);
 
     // ----- 31xx: the send loop's outcomes --------------------------------------------------------------------------------
 
@@ -151,12 +192,6 @@ internal static partial class AgentLog
     // ----- 33xx: the runner -------------------------------------------------------------------------------------------
 
     /// <summary>The lifecycle of a component (<see cref="ZabbixComponent"/>).</summary>
-    [LoggerMessage(EventId = 3010, Level = LogLevel.Warning, Message = "Instrument {Instrument} of meter {Meter} is a histogram, which has no one value to send; it is left out")]
-    public static partial void MeterHistogramLeftOut(ILogger logger, string instrument, string meter);
-
-    [LoggerMessage(EventId = 3011, Level = LogLevel.Warning, Message = "Instrument {Instrument} of meter {Meter} has a name or tag values an item key can't hold; it is left out")]
-    public static partial void MeterKeyInvalid(ILogger logger, string instrument, string meter);
-
     [LoggerMessage(EventId = 3300, Level = LogLevel.Debug, Message = "{Component} started")]
     public static partial void ComponentStarted(ILogger logger, string component);
 

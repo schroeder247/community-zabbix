@@ -96,6 +96,9 @@ public sealed class CallerScenarioTests
             .AddServer("zbx-1;zbx-2")
             .AddItem(new ZabbixItemKey<string>("app.version"), () => "2.4.1")
             .AddItem(new ZabbixItemKey<long>("app.disk.free"), key => new DriveInfo(key[0]).AvailableFreeSpace)
+            .AddItem(new ZabbixItemKey<ZabbixDiscovery>("app.disk.discovery"), () => ZabbixDiscovery.Create(DriveInfo.GetDrives(), drive => [("{#FSNAME}", drive.Name)]))
+            .AddMeter("MyApp", "Microsoft.AspNetCore.Hosting")
+            .ConfigureMeters(meters => meters.Instruments["app.requests"] = new ZabbixInstrumentOptions { Tags = { "region", "status" } })
             .Build();
         await active.StartAsync(cancellationToken);
 

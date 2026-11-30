@@ -4,7 +4,7 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
 -->
 # 0016. .NET application monitoring, as Zabbix monitors Java
 
-- **Status:** Accepted
+- **Status:** Accepted; amended 2026-11-29 (§3: the metric keys follow 0015 §2 as its step 1 builds it)
 - **Date:** 2026-11-29
 - **Amends:** [0015](0015-dotnet-measures-as-items.md) §3 (the agent's own process is one discovered application, not a separate key family) and §5 (the diagnostics package is `Community.Zabbix.Agent.DotNet`, this method's core).
 
@@ -76,11 +76,14 @@ The agent answers a small, generic set of keys, as the Java gateway answers `jmx
 | `dotnet.app.metrics[app]` | Every collected measure of the application, as JSON: the master of the template's dependent items |
 | `dotnet.app.info[app]` | The runtime version, OS and architecture, start time, GC mode and processor count, as JSON |
 | `dotnet.metric[app,instrument,tag…]` | One measure, for an item written by hand |
-| `dotnet.metric.discovery[app]` | A row per series the application publishes: `{#METER}`, `{#INSTRUMENT}`, `{#UNIT}`, `{#KIND}`, and a macro per tag |
+| `dotnet.metric.discovery[app,instrument,rows]` | A row per series the application publishes: `{#METER}`, `{#INSTRUMENT}`, `{#KIND}`, `{#UNIT}`, and a macro per tag |
 
 - **Names.** An instrument is named as .NET documents it: `dotnet.gc.collections`, `dotnet.thread_pool.queue.length`,
-  `http.server.request.duration`. A histogram's statistics are suffixes, as in 0015 §2: `.count`, `.sum`, `.min`,
-  `.max`, `.p50`, `.p95`, `.p99`. Tags follow 0015 §2's fixed order.
+  `http.server.request.duration`. A histogram's statistics are suffixes, as in 0015 §2, carried in the `instrument`
+  parameter: `dotnet.metric[orders-api,http.server.request.duration.p95,…]`. Tags follow 0015 §2's fixed order, and a
+  tag value is the runtime's text, which is 0015's, so both methods make one key for one series.
+- **Discovery rows.** `dotnet.metric.discovery[app,instrument,rows]` takes 0015's `instrument` and `rows` parameters, so
+  a template holds one rule per instrument, and its rows are 0015's, `{#LE}` included where it offers buckets.
 - **One name on every runtime.** An application on .NET 6, 7 or 8 publishes event counters instead of the
   `System.Runtime` meter. The agent maps each counter to the .NET 9 instrument that measures the same thing, so a
   template works on every runtime. A counter with no such instrument keeps its own name.

@@ -80,7 +80,11 @@ public sealed class ZabbixActiveAgentBuilder : IZabbixActiveAgentBuilder
         return this;
     }
 
-    /// <summary>Makes the agent count on the application's meters. Without it, the agent's container owns its meters. A later call replaces it.</summary>
+    /// <summary>
+    /// Makes the agent count on the application's meters, and listen to them: the meters this factory creates are also the
+    /// ones the agent's metrics rules (<c>AddMeter</c>) can enable, beside every meter created with <c>new Meter(name)</c>.
+    /// Without it, the agent's container owns its meters. A later call replaces it.
+    /// </summary>
     /// <param name="meters">The application's meter factory. The application keeps owning it.</param>
     /// <returns>This builder.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="meters"/> is <see langword="null"/>.</exception>

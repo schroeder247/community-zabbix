@@ -67,7 +67,7 @@ await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("web-01")
 | `Community.Zabbix.Listener` (`Listener`) | `zabbix.listener.request`, one server span per connection | `zabbix.listener.connection.duration`, `zabbix.listener.active_connections`, `zabbix.listener.rejected_connections`, `zabbix.listener.trapper.values` |
 | `Community.Zabbix.Store` (`Store`) | None | `zabbix.store.pending`, `zabbix.store.dropped`, `zabbix.store.acknowledged` |
 | `Community.Zabbix.Tree` (`Tree`) | `zabbix.tree.history.page`, `zabbix.tree.watcher.tick` | `zabbix.tree.operation.duration`, `zabbix.tree.watcher.polls`, `zabbix.tree.watcher.failures`, `zabbix.tree.watcher.dropped` |
-| `Community.Zabbix.Agent` (`Agent`) | One per exchange (`active checks`, `agent data`) | `zabbix.agent.exchange.duration`, `zabbix.agent.values` |
+| `Community.Zabbix.Agent` (`Agent`) | One per exchange (`active checks`, `agent data`) | `zabbix.agent.exchange.duration`, `zabbix.agent.values`, `zabbix.agent.meter.dropped` |
 | `Community.Zabbix.Proxy` (`Proxy`) | `zabbix.proxy.config`, `zabbix.proxy.data` | `zabbix.proxy.operation.duration`, `zabbix.proxy.values` |
 | `Community.Zabbix.PowerShell` (`PowerShell`) | One per command, named for it. One per session start and stop (`{kind}.start`, `{kind}.stop`), a child of the command's. One root span per handler invocation (`{kind}.invoke`), linked to its session's. | `zabbix.powershell.command.duration`, `zabbix.powershell.session.duration`, `zabbix.powershell.handler.duration`, `zabbix.powershell.handler.invocations` |
 
@@ -92,6 +92,7 @@ These hold across layers:
 | Is a backlog building? | `zabbix.store.pending` (records held, read at collection) | `zabbix.store.name` |
 | Are values being lost? | `zabbix.store.dropped` | `zabbix.store.reason`: `refused`, `discarded`, `expired`, `drop_oldest`, `drop_newest`, `drop_write`, `faulted` |
 | Do agents deliver? | `zabbix.agent.values` | `zabbix.agent.delivery.outcome`: `delivered`, `rejected`, `retried`, `held`, `returned`, `abandoned` |
+| Do an application's meters fit in their keys? | `zabbix.agent.meter.dropped` (measurements an agent dropped) | `zabbix.agent.meter.reason`: `series_limit`, `invalid_key` |
 | Is the HA pair moving? | `zabbix.wire.failovers`, `zabbix.wire.redirects` | |
 | Who is knocking? | `zabbix.listener.rejected_connections` | `zabbix.listener.rejection` |
 | What do trappers take? | `zabbix.listener.trapper.values` | `zabbix.listener.trapper.outcome`: `processed`, `failed` |
@@ -111,7 +112,7 @@ it. The category is the emitting type, as in `Community.Zabbix.ZabbixWireClient[
 | --- | --- |
 | 1000–1399 | The wire: 10xx sends, 11xx the exchange, 12xx reads from an agent, 13xx the server's requests |
 | 20xx, 21xx | The stores |
-| 30xx–33xx | The agents and the send loop: 32xx the active agent, 33xx the lifecycle of an agent or proxy |
+| 30xx–33xx | The agents and the send loop: 3010–3019 an agent's meters, 32xx the active agent, 33xx the lifecycle of an agent or proxy |
 | 40xx | The API |
 | 50xx | The tree |
 | 60xx–63xx | The listeners: 61xx the trapper, 62xx the passive agent, 63xx the connector endpoint |
@@ -127,6 +128,7 @@ These events are worth an alert:
 | 2000 | A store's backend failed. |
 | 2100 | A store dropped records. |
 | 3008 | Values were abandoned at stop. |
+| 3011–3016 | An agent left out an application's instrument or series, or a push agent has meter values and no host. |
 | 5003 | A watcher tick failed. |
 | 6003 | A listener refused a connection. |
 | 7001, 7002 | A proxy couldn't pull its configuration. |
@@ -213,6 +215,12 @@ dotnet run --project <your app>
 
 Open `http://localhost:18888`. The login token is in `podman logs aspire-dashboard`. Traces, metrics, and structured logs appear under the
 application's service name.
+
+## Zabbix 8.0's OpenTelemetry
+
+Zabbix 8.0 receives OpenTelemetry data itself: a proxy takes OTLP over gRPC, the history backend must be ClickHouse, and items of
+type "Telemetry query" read it. The SDK's agents send an application's meters to any Zabbix version as item values instead, with
+no Collector and no ClickHouse; see [Send or answer your application's metrics](zabbix-agents.md#send-or-answer-your-applications-metrics).
 
 ## In an application with a host
 

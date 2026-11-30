@@ -86,10 +86,30 @@ public sealed class ZabbixItemDictionary : IDictionary<string, ZabbixItemCallbac
     /// <summary>The agent this table belongs to, whose name, loggers and clock what <see cref="Register(Action{IZabbixItemsBuilder})"/> builds uses.</summary>
     internal ZabbixComponent? Owner { get; set; }
 
+    /// <summary>
+    /// The agent's metrics listener, which answers the keys of the instruments its rules enable after every name the table
+    /// holds; <see langword="null"/> for a table with none (an agent constructed without a container).
+    /// </summary>
+    internal ZabbixMeterListener? Meters { get; private set; }
+
+    /// <summary>
+    /// Answers instrument keys from <paramref name="meters"/> after every name the table holds; at the agent's start,
+    /// <c>dotnet.meter.discovery</c> joins the keys every agent answers, under its name if it's left free.
+    /// </summary>
+    /// <param name="meters">The agent's metrics listener.</param>
+    internal void AttachMeters(ZabbixMeterListener meters)
+    {
+        ArgumentNullException.ThrowIfNull(meters);
+        Meters = meters;
+    }
+
     /// <summary>The clock a check's deadline runs on: the owning agent's, else the one the table was created with, else the system's.</summary>
     internal TimeProvider Time => Owner?.Time ?? _time ?? TimeProvider.System;
 
-    /// <summary>What an agent adds when it starts: the four and, when they are on, the bundled items, under every name left free.</summary>
+    /// <summary>
+    /// What an agent adds when it starts: the four, <c>dotnet.meter.discovery</c> when the table answers meters, and, when
+    /// they are on, the bundled items, under every name left free.
+    /// </summary>
     /// <param name="hostName">What <c>agent.hostname</c> answers.</param>
     /// <param name="hostMetadata">What <c>agent.hostmetadata</c> answers; empty when <see langword="null"/>.</param>
     /// <param name="bundled">Whether the bundled items join the built-in four.</param>
@@ -97,6 +117,7 @@ public sealed class ZabbixItemDictionary : IDictionary<string, ZabbixItemCallbac
     internal void AddDefaults(string hostName, string? hostMetadata, bool bundled, Items.ZabbixItemCollector? collector)
     {
         AddFour(hostName);
+        if (Meters is { } meters) TryAdd(ZabbixMeterNaming.DiscoveryKeyName, (key, _) => ValueTask.FromResult(meters.Discover(key)));
         if (bundled && collector is not null) Items.ZabbixBundledItems.AddTo(this, hostMetadata, collector);
     }
 
@@ -400,7 +421,12 @@ public sealed class ZabbixItemDictionary : IDictionary<string, ZabbixItemCallbac
     internal async ValueTask<ZabbixAgentAnswer> AnswerLoggedAsync(ZabbixItemKey key, TimeSpan timeout, TimeProvider time, Microsoft.Extensions.Logging.ILogger? logger, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(time);
-        if (!KeyRules.Allows(key) || !_handlers.TryGetValue(key.Name, out ZabbixItemCallback? handler)) return ZabbixAgentAnswer.NotSupported(key, "This agent does not answer the key.");
+        if (!KeyRules.Allows(key)) return ZabbixAgentAnswer.NotSupported(key, "This agent does not answer the key.");
+        if (!_handlers.TryGetValue(key.Name, out ZabbixItemCallback? handler))
+        {
+            // An instrument's key, answered from the last interval of the agent's metrics listener, after every name held.
+            return Meters is { } meters && meters.TryAnswer(key, out ZabbixAgentAnswer? measured) ? measured : ZabbixAgentAnswer.NotSupported(key, "This agent does not answer the key.");
+        }
         using var expiry = new CancellationTokenSource(timeout, time);
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, expiry.Token);
         try

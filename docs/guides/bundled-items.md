@@ -222,6 +222,20 @@ only while a key asks:
 A provider built on its own (`new ZabbixSystemItems()`, `AddItems<ZabbixProcessItems>()`) samples for itself, and stops when it's
 disposed.
 
+## The SDK's own keys
+
+Apart from Zabbix's keys, an active agent with meters answers keys of the SDK's own, which no Zabbix agent has. They follow
+`IncludeBundledItems` no more than the four keys every agent answers do:
+
+| Key | What it answers |
+| --- | --- |
+| `<instrument>[<tag>,…]` | An application's instrument: a counter's total, a gauge's last value. Its name is the instrument's, its parameters its tags' values in the instrument's order. |
+| `<histogram>.count[…]`, `.sum`, `.min`, `.max`, `.p50`, `.p95`, `.p99` | A histogram's statistics. `.count` and `.sum` are running totals; the rest cover the last interval. |
+| `<histogram>.bucket[<le>,<tag>,…]` | A histogram's bucket, its running count of measurements at most `le`, the last `+Inf`, with `Buckets` in `Meters.HistogramStatistics`. |
+| `dotnet.meter.discovery[<meter>,<instrument>,<rows>]` | Discovery rows for the instruments' series. |
+
+See [Send or answer your application's metrics](zabbix-agents.md#send-or-answer-your-applications-metrics).
+
 ## Keys the bundled set does not answer
 
 These Zabbix keys are answered as "This agent does not answer the key." unless a handler, a provider, or a plugin answers them:

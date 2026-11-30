@@ -15,7 +15,8 @@ namespace Community.Zabbix;
 /// Provides the verbs of a push agent's builder, the same on the builder <see cref="ZabbixPushAgent.CreateBuilder"/> returns
 /// and on the one <see cref="ZabbixPushAgentServiceCollectionExtensions.AddZabbixPushAgent"/> returns. Each verb writes the
 /// agent's named options, which apply in the order of the calls, and returns the builder it was called on. The store
-/// verbs, the ones a proxy has too, are <see cref="ZabbixStoreBuilderExtensions"/>'.
+/// verbs, the ones a proxy has too, are <see cref="ZabbixStoreBuilderExtensions"/>', and the meter verbs, the ones an active agent
+/// has too, <see cref="ZabbixMeterBuilderExtensions"/>'.
 /// </summary>
 /// <remarks>
 /// The options keep the text that configuration spells, a server as <c>host:port</c>, so <see cref="Bind"/> can fill them.
@@ -26,8 +27,6 @@ namespace Community.Zabbix;
     Justification = "The extension block is C# 14 syntax for extension members; the type the compiler emits for it is not one a caller names.")]
 public static class ZabbixPushAgentBuilderExtensions
 {
-    private static readonly TimeSpan s_meterInterval = TimeSpan.FromSeconds(30);
-
     extension<TBuilder>(TBuilder builder) where TBuilder : IZabbixPushAgentBuilder
     {
         /// <summary>
@@ -196,38 +195,6 @@ public static class ZabbixPushAgentBuilderExtensions
             return builder.AddSource(provider => new ZabbixCompletingSource<ZabbixValue>(source(provider)));
         }
 
-        /// <summary>
-        /// Sends what a <see cref="System.Diagnostics.Metrics.Meter"/> of your application records, every 30 seconds, for the
-        /// agent's host. Each instrument's name is the item key, and a measurement's tags are the key's parameters, in the
-        /// order of their names. A counter sends its running total, and a gauge and an observable instrument send what they
-        /// last said. A histogram is left out, because it has no one value to send.
-        /// </summary>
-        /// <param name="meterName">The meter's name.</param>
-        /// <returns>The builder.</returns>
-        /// <exception cref="ArgumentException"><paramref name="meterName"/> is empty.</exception>
-        public TBuilder AddMeter(string meterName) => builder.AddMeter(meterName, s_meterInterval);
-
-        /// <summary>Sends what a <see cref="System.Diagnostics.Metrics.Meter"/> of your application records, every <paramref name="interval"/>, for the agent's host.</summary>
-        /// <param name="meterName">The meter's name.</param>
-        /// <param name="interval">How often to send.</param>
-        /// <returns>The builder.</returns>
-        /// <exception cref="ArgumentException"><paramref name="meterName"/> is empty.</exception>
-        /// <exception cref="ArgumentOutOfRangeException"><paramref name="interval"/> isn't positive.</exception>
-        public TBuilder AddMeter(string meterName, TimeSpan interval)
-        {
-            ArgumentNullException.ThrowIfNull(builder);
-            ArgumentException.ThrowIfNullOrWhiteSpace(meterName);
-            ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(interval, TimeSpan.Zero);
-            string name = builder.Name;
-            builder.Services.Configure<ZabbixPushAgentOptions>(name, options => options.ReportsForHost = true);
-            return builder.AddSource(provider =>
-            {
-                IOptionsMonitor<ZabbixPushAgentOptions> options = provider.GetRequiredService<IOptionsMonitor<ZabbixPushAgentOptions>>();
-                return new ZabbixMeterSource(meterName, interval, () => HostOf(options.Get(name), name),
-                    provider.GetRequiredService<TimeProvider>(), provider.GetRequiredService<ILoggerFactory>().CreateLogger<ZabbixMeterSource>());
-            });
-        }
-
         /// <summary>Sets any of the agent's options, in order with the other verbs.</summary>
         /// <param name="configure">Sets the options.</param>
         /// <returns>The builder.</returns>
@@ -246,8 +213,8 @@ public static class ZabbixPushAgentBuilderExtensions
 
         /// <summary>
         /// Binds the agent's options to a configuration section, in order with the other verbs: <c>ServerActive</c>,
-        /// <c>HostName</c>, <c>MaxItems</c>, <c>FullMode</c>, and the <c>Connection</c> and <c>Send</c> subsections, as
-        /// <see cref="ZabbixPushAgentOptions"/> names them. The section is read when the agent is built.
+        /// <c>HostName</c>, <c>MaxItems</c>, <c>FullMode</c>, and the <c>Connection</c>, <c>Send</c> and <c>Meters</c>
+        /// subsections, as <see cref="ZabbixPushAgentOptions"/> names them. The section is read when the agent is built.
         /// </summary>
         /// <param name="section">The agent's section.</param>
         /// <returns>The builder.</returns>
@@ -292,7 +259,7 @@ public static class ZabbixPushAgentBuilderExtensions
         return builder;
     }
 
-    // The host typed polls and meters report for; the validator has required it at start.
+    // The host typed polls report for; the validator has required it at start.
     private static string HostOf(ZabbixPushAgentOptions options, string name)
-        => options.HostName ?? throw new InvalidOperationException($"Agent '{name}' has typed polls or a meter, and they need a host to report for: set HostName.");
+        => options.HostName ?? throw new InvalidOperationException($"Agent '{name}' has typed polls, and they need a host to report for: set HostName.");
 }

@@ -236,8 +236,22 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   takes the application's logging, clock and meters. An agent's builder starts what its container hosts, such as a
   trapper, after the agent and stops it before. The PowerShell modules' agent sessions build the same classes with their
   builders.
-- **Your application's metrics.** `AddMeter` sends what a `System.Diagnostics.Metrics` meter records: an instrument's name is the item
-  key, a counter sends its running total, and a gauge and an observable instrument send what they last said.
+- **Your application's metrics** ([ADR 0015](docs/adr/0015-dotnet-measures-as-items.md)). The push and the active agent are
+  `IMetricsListener`s named after themselves: `AddMeter("Orders", "Microsoft.AspNetCore.Hosting")` adds Microsoft's metrics
+  rules for the agent, and `EnableMetrics`, `DisableMetrics` and the `Metrics` configuration section add and remove meters.
+  An instrument's name is the item key, and its tags are the key's parameters in one order: the order
+  `Meters.Instruments` declares, else the one Microsoft documents for its built-in instruments, else the names sorted, a
+  missing tag empty. A counter gives its running total, a gauge and an observable instrument what they last said, and a
+  histogram its `.count` and `.sum`, its interval's `.min`, `.max`, `.p50`, `.p95` and `.p99`, interpolated within its
+  buckets as Zabbix's `bucket_percentile` does, and with `Buckets` each bucket's running count, `.bucket[le,…]`. A push agent
+  sends them every `Meters.Interval` (30 s) and once more when it stops, and an active agent answers them from its last
+  interval after the keys its `Items` holds. `dotnet.meter.discovery[<meter>,<instrument>,<rows>]` answers a row per
+  series for discovery rules, which a push agent sends to trapper rules when the rows change and hourly. An instrument
+  makes at most `MaxSeriesPerInstrument` series (100); `ConfigureMeters` and a `Meters` section set the options, and
+  `zabbix.agent.meter.dropped` counts the measurements an agent drops. Events 3011 to 3019.
+- **Discovery data** (`ZabbixDiscovery`, in `Community.Zabbix.Abstractions`): rows of LLD macros written as Zabbix reads them,
+  a macro's name checked, `null` written as an empty string, read back from the array or the `{"data":[…]}` form, and
+  answered by a typed key, `ZabbixItemKey<ZabbixDiscovery>`.
 - **Item providers and plugins** ([ADR 0008](docs/adr/0008-item-providers-and-plugins.md),
   [ADR 0010](docs/adr/0010-agent-proxy-client-classes.md)). `ZabbixItemProvider` in
   `Community.Zabbix.Abstractions` lists a set of keys and answers them, so a library implements keys against the
@@ -403,6 +417,20 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   - **Breaking:** the APM objects' attribute filters take the tag evaluation types and operators
     (`ZabbixTagEvaluationType`, `ZabbixTagOperator`) instead of the condition ones.
   - A trigger's and a trigger prototype's operational data takes up to 2048 characters; 7.x takes 255.
+- **Breaking:** an instrument's key parameters follow its tags in one fixed order: the order `Meters.Instruments`
+  declares, Microsoft's documented order, or the tag names sorted, and a tag a measurement doesn't carry is an empty
+  parameter. They followed the sorted names of the tags each measurement carried.
+- **Breaking:** `AddMeter` adds Microsoft's metrics rule for the agent: a name matches as a prefix, ignoring case, with at
+  most one `*`, and the `Metrics` section, `EnableMetrics` and `DisableMetrics` add and remove meters. It matched one name
+  exactly. A rule that names no listener (`Metrics:EnabledMetrics`) reaches the agents too, so an application that writes
+  one for OpenTelemetry also has its push agents send those meters; `Metrics:{agent}:EnabledMetrics:Default` set to
+  `false` keeps an agent to its own rules.
+- **Breaking:** `AddMeter(meterName, interval)` is removed. Every meter is read every `Meters.Interval`, 30 seconds by
+  default, which `ConfigureMeters` and a `Meters` section set.
+- **Breaking:** a push agent sends a histogram as `.count`, `.sum`, `.min`, `.max`, `.p50`, `.p95` and `.p99` instead of
+  leaving it out; event 3010 is retired.
+- **Breaking:** an instrument makes at most 100 series, and a measurement that would make another is dropped (event
+  3012); an instrument whose keys another meter's instrument already makes is left out (event 3014).
 
 ### Known limitations
 

@@ -45,29 +45,112 @@ seconds, keeps each value in a store, and sends it until the server answers. On 
 `Build()` checks the options with the rules a host checks at start, and throws `InvalidOperationException` saying what to set. It
 runs once.
 
-### Send your application's metrics
+### Send or answer your application's metrics
 
-If your application records metrics with `System.Diagnostics.Metrics`, the agent can send them, and you declare nothing twice:
+If your application records metrics with `System.Diagnostics.Metrics`, a push agent sends them and an active agent answers them,
+and you declare nothing twice:
 
 ```csharp
 using System.Diagnostics.Metrics;
 
-Meter meter = new("MyApp");
-Counter<long> requests = meter.CreateCounter<long>("app.requests");
+Meter meter = new("Orders");
+Counter<long> placed = meter.CreateCounter<long>("orders.placed", "{order}");
 
 await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("web-01")
     .AddServer("zbx-server-01")
-    .AddMeter("MyApp")
+    .AddMeter("Orders", "Microsoft.AspNetCore.Hosting")
+    .ConfigureMeters(meters => meters.Instruments["orders.placed"] = new ZabbixInstrumentOptions { Tags = { "region", "status" } })
     .Build();
 await agent.StartAsync();
 
-requests.Add(1);
+placed.Add(1, new("region", "eu"), new("status", "ok"));                // the agent sends orders.placed[eu,ok]
 ```
 
-- An instrument's name is the item key, and a measurement's tags are the key's parameters, in the order of their names.
-- A counter sends its running total, because Zabbix stores whole values. A gauge and an observable instrument send what they last said.
-- A histogram has no one value to send, so it's left out, with a warning (event 3010). So is a name that can't be a key (event 3011).
-- The agent sends every 30 seconds, unless you pass another interval: `AddMeter("MyApp", TimeSpan.FromSeconds(10))`.
+- **Which meters.** `AddMeter` adds Microsoft's metrics rule for the agent, whose name is the listener's name. A name matches as
+  Microsoft's rules match: ignoring case, as a prefix, so `Orders` also enables `Orders.Archive` and `OrdersX`, with at most one
+  `*`. `EnableMetrics` and `DisableMetrics` write rules in code, `services.AddMetrics(metrics => metrics.DisableMetrics("Orders",
+  "orders.debug", "web-01"))`, and a host's `Metrics` section writes them in configuration, `Metrics:web-01:EnabledMetrics:Orders`.
+- **A rule that names no listener reaches every listener**, the agents included, so a push agent also sends what a rule written
+  for OpenTelemetry enables, such as `Metrics:EnabledMetrics:Microsoft.AspNetCore.Hosting`. To keep an agent to the rules that
+  name it, set `Metrics:web-01:EnabledMetrics:Default` to `false`.
+- **The keys.** An instrument's name is the item key, and a measurement's tags are its parameters, in one order for the
+  instrument: the order `Meters.Instruments[name].Tags` declares, else the order Microsoft documents for its built-in
+  instruments (`http.server.request.duration` and the others), else the tag names sorted. A tag the order names and a measurement
+  doesn't carry is an empty parameter. Tags the order doesn't name come after it, sorted, and the agent warns once (event 3013),
+  as it does when an instrument without an order gets differing sets of tags. A tag's value is its .NET text in the invariant
+  culture: `True`, `1.5`.
+- **The values.** A counter gives its running total, because Zabbix stores whole values: "Change per second" preprocessing makes
+  it a rate. An up-down counter gives its total, which can fall. A gauge gives what it last recorded, and an observable instrument
+  what its callback said when the interval closed.
+- **Histograms.** A histogram gives `.count` and `.sum`, running totals, and `.min`, `.max`, `.p50`, `.p95`, and `.p99` over the
+  interval, each a key of its own: `http.server.request.duration.p95[…]`. The percentiles interpolate within the histogram's
+  buckets as Zabbix's `bucket_percentile` does, and stay between `.min` and `.max`. With `ZabbixHistogramStatistics.Buckets`,
+  each bucket's running count is a key too, its upper bound first: `app.latency.bucket[0.25]` up to `app.latency.bucket[+Inf]`,
+  which `bucket_percentile(//app.latency.bucket[*],5m,95)` reads. The buckets are those `Meters.Instruments[name]` declares,
+  else the instrument's advice (`InstrumentAdvice<T>.HistogramBucketBoundaries`), else OpenTelemetry's defaults, 0 to 10,000,
+  made for milliseconds. Advice of no boundaries means no buckets, so no percentiles either.
+- **The limit.** One instrument makes at most `MaxSeriesPerInstrument` series, each a list of parameters: 100 by default. A
+  measurement that would make another is dropped, the agent warns once (event 3012), and `zabbix.agent.meter.dropped` counts it.
+- **What's left out.** An instrument whose name can't be an item key, or a series whose key can't be (a parameter that needs quotes
+  and ends with a backslash, or a key longer than 2,048 characters), is left out (event 3011). So is an instrument whose keys
+  another meter's instrument already makes (event 3014), since a key doesn't carry its meter's name.
+- **When.** Every `Meters.Interval`, 30 seconds by default, the agent closes an interval. A push agent then sends for its
+  `HostName`, which `Build()` requires once `AddMeter` named a meter; a rule in configuration that reaches an agent without a
+  host sends nothing, and the agent warns (event 3016). A push agent's stop closes the interval it cuts short and sends it
+  in the drain, so a job that ends before its first interval still sends what it recorded. Measurements recorded before
+  the agent's listener subscribes, at `Build()` or the host's start, aren't seen.
+
+On the active agent, the same verbs make the instruments' keys answer the server's checks:
+
+```csharp
+await using ZabbixActiveAgent agent = ZabbixActiveAgent.CreateBuilder("web-01")
+    .AddServer("zbx-server-01")
+    .AddMeter("Orders")
+    .Build();
+```
+
+- **An answer comes from the last interval the agent closed:** a series' value, nothing for a statistic without a measurement in
+  the interval (the item keeps its last value), and not supported for parameters no series has, with the tag names the key
+  takes. A key an application's item, a provider, or the bundled items answer is theirs; `AllowKey` and `DenyKey` cover
+  instrument keys as every other.
+- **Make an item's update interval equal to `Meters.Interval`.** Otherwise `.min`, `.max`, and the percentiles cover only the last
+  interval before each check. The running totals don't mind.
+- `agent.Items.AnswerAsync` answers instrument keys too, so a test can ask one.
+
+A builder's container has its own meter factory, so a builder's agent sees a meter your application's `IMeterFactory` created
+only when you pass that factory to `UseMeterFactory`. A meter you create with `new Meter(name)` reaches every listener.
+
+#### Discover the series
+
+`dotnet.meter.discovery[<meter>,<instrument>,<rows>]` answers a row for each series of the instruments its parameters name:
+`{#METER}`, `{#INSTRUMENT}`, `{#KIND}` (`counter`, `updowncounter`, `gauge`, or `histogram`), and `{#UNIT}`, then a macro for each
+tag, its name upper-cased with any character but a letter, a digit, a dot, or an underscore as `_`: `server.address` is
+`{#SERVER.ADDRESS}`. Every parameter is optional. `buckets` as the third gives a row for each series and bucket, with `{#LE}`.
+
+```json
+[{"{#METER}":"Orders","{#INSTRUMENT}":"orders.placed","{#KIND}":"counter","{#UNIT}":"{order}","{#REGION}":"eu","{#STATUS}":"ok"}]
+```
+
+- An item prototype takes the macros as its key's parameters, in the instrument's order: `orders.placed[{#REGION},{#STATUS}]`.
+  Zabbix quotes a substituted value that needs quotes.
+- An active agent answers the key to a discovery rule of type "Zabbix agent (active)"; the key joins its `Items` when it starts,
+  as the keys every agent answers do, under its name if you left it free. A push agent sends each meter's and each
+  instrument's rows, and a histogram's bucket rows, when they change and at least hourly, to trapper discovery rules with these
+  keys: `dotnet.meter.discovery[Orders]`, `dotnet.meter.discovery[Orders,orders.placed]`,
+  `dotnet.meter.discovery[Orders,app.latency,buckets]`.
+- A meter or instrument the agent doesn't listen to is not supported. One without series answers no value, so a restarted
+  application doesn't lose its discovered items before it records again.
+- An instrument whose tags make one macro twice, or one of the row's own, is left out of the rows (event 3015).
+
+| `ZabbixMeterOptions`, the agent's `Meters` | Default | Meaning |
+| --- | --- | --- |
+| `Interval` | 30 s | How often the agent closes an interval: it reads the observable instruments, takes the histograms' statistics, and a push agent sends. |
+| `MaxSeriesPerInstrument` | 100 | How many series one instrument may make. |
+| `HistogramStatistics` | `Summary`, `Percentiles` | The keys a histogram gives. `Buckets` adds the bucket keys. |
+| `Instruments[name]` | None | One instrument's `Tags`, the order of its key's parameters, its `BucketBoundaries`, `HistogramStatistics`, and `MaxSeries`. |
+
+`ConfigureMeters` sets them, and a `Meters` section binds them. Zabbix 8.0 also receives OpenTelemetry data itself, on a proxy
+with a ClickHouse history backend; see [Telemetry](telemetry.md#zabbix-80s-opentelemetry).
 
 ### Add a source
 
@@ -88,7 +171,7 @@ await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("web-01")
 | `AddPoll(key, interval, read)` | A cycle on the agent's clock for a typed item, for the agent's host. The key's type fixes what `read` returns. | `read` is `() => value`, `ct => ReadAsync(ct)`, or takes a service from the agent's container. A failed cycle is logged and the next one runs. |
 | `AddPoll(interval, collect)` | A cycle for values known only at run time. `collect` returns one `ZabbixValue`, also asynchronously, or several. | A cycle that throws is logged (event 3005) and skipped. A poll holds up to 4,096 values for a reader that falls behind and drops the oldest (event 3006), so it keeps its cadence. |
 | `AddSource(services => …)` | Any `IAsyncEnumerable<ZabbixValue>`, or a `ChannelReader<ZabbixValue>` that ends by completion, made from the agent's container when it starts. | At stop the agent reads such a channel to its end rather than cutting it short. |
-| `AddMeter(meterName)` | What a `Meter` of your application records. | See [Send your application's metrics](#send-your-applications-metrics). |
+| `AddMeter(meterNames)` | What the `Meter`s of your application record. | See [Send or answer your application's metrics](#send-or-answer-your-applications-metrics). |
 | `WithTrapper(port, …)` | Values from senders on a trapper port. It starts after the agent and stops before it. | It takes the `ZabbixListenerOptions` a proxy's trapper takes. See [Listeners](listeners.md). |
 
 A source that faults is logged (event 3002), and the others continue.
@@ -151,6 +234,7 @@ certificate, `WithTimeout` for one attempt on one node, and `WithCompression`. T
 | `Send.FlushInterval` | 5 s | How long a partial batch waits before it's sent anyway. |
 | `Send.DrainTimeout` | 10 s | How long a stopping agent keeps delivering. |
 | `Resilience` | `Upload`: until delivered, 0.5 s to 30 s | How a batch that failed is sent again. See [Tune how an agent retries](#tune-how-an-agent-retries). |
+| `Meters` | 30 s, 100 series | How the agent reads the instruments its metrics rules enable. See [Send or answer your application's metrics](#send-or-answer-your-applications-metrics). |
 
 The store is in memory unless `UseStore` or `UseEntityFrameworkStore` chooses a durable one, as on a proxy's builder. See
 [Stores](stores.md).
@@ -250,6 +334,7 @@ On the server, `web-01` must have items of type "Zabbix agent (active)" with the
 | `KeyRules`, `IncludeBundledItems` | None, `true` | Which keys the agent answers. See [Bundled items](bundled-items.md). |
 | `ServerActive`, `Connection`, `MaxItems`, `FullMode`, `Send` | [As on the push agent](#send-to-several-destinations) | `Wait` is refused here too, because checks run on a schedule. |
 | `Resilience` | `Config` and `Upload` | How an item list and a batch that failed are asked for and sent again. See [Tune how an agent retries](#tune-how-an-agent-retries). |
+| `Meters` | 30 s, 100 series | How the agent reads the instruments its metrics rules enable, and answers them. See [Send or answer your application's metrics](#send-or-answer-your-applications-metrics). |
 
 ## Tune how an agent retries
 
@@ -367,7 +452,8 @@ script. To run several agents or proxies, start each one, or register them in a 
 | `StopTimeout` | How long a stop may take before the token its phases hold is canceled: 30 seconds, the generic host's default. `Timeout.InfiniteTimeSpan` waits for as long as the stop takes. A host bounds an agent it runs with its own timeout instead. | |
 
 Your logging, clock, and meters go to the builder: `UseLogging`, `UseTimeProvider`, and `UseMeterFactory`. Without them, the agent
-logs nowhere, runs on the system's clock, and counts on meters of its own. Your application keeps owning what it passes:
+logs nowhere, runs on the system's clock, and counts on meters of its own. The meters `UseMeterFactory` passes are also the ones
+whose instruments the agent's metrics rules can enable. Your application keeps owning what it passes:
 
 ```csharp
 using ILoggerFactory loggers = LoggerFactory.Create(logging => logging.AddConsole());   // your application's own logging
@@ -407,6 +493,9 @@ alert:
 | 3106, 3008, 3007 | Warning | Values were lost at stop. |
 | 2100 | Warning | A store dropped records (its policy, logged at the 1st, 10th, 100th, …). |
 | 3201, 3203 | Warning | The server refused the active checks request or the agent data. |
+| 3011, 3014, 3015 | Warning | An instrument, or one of its series, is left out of the keys or of discovery. |
+| 3012, 3013 | Warning | An instrument reached its series limit, or its tags don't follow one order. |
+| 3016, 3019 | Warning | A push agent has meter values and no host, or an observable instrument's callback threw. |
 | 3206 | Information | The server paused or resumed history upload. |
 
 Item keys in these messages are classified data, which a plain logger drops. [Telemetry](telemetry.md) covers redaction, the

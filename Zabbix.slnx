@@ -26,6 +26,7 @@
     <Project Path="samples/AskServer/AskServer.csproj" />
     <Project Path="samples/PushAgent/PushAgent.csproj" />
     <Project Path="samples/ActiveAgent/ActiveAgent.csproj" />
+    <Project Path="samples/AppMetrics/AppMetrics.csproj" />
     <Project Path="samples/PassiveAgent/PassiveAgent.csproj" />
     <Project Path="samples/ItemPlugin/ItemPlugin.csproj" />
     <Project Path="samples/WorkerService/WorkerService.csproj" />

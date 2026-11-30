@@ -5,6 +5,7 @@ using Community.Zabbix.Hosting;
 using Community.Zabbix.Protocol;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Diagnostics.Metrics;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -61,6 +62,12 @@ public static class ZabbixPushAgentServiceCollectionExtensions
         // agent's options' Resilience, and reloads with them.
         ZabbixPipelines.Register<ZabbixPushAgentOptions>(services, typeof(ZabbixPushAgent), name, static options => options.Resilience,
             new ZabbixPipelineRole(ZabbixConnectionRole.Upload, ZabbixSendLoop.Gate));
+        // The agent's metrics listener, named after it: Microsoft's metrics rules (AddMeter, EnableMetrics, the Metrics section)
+        // decide what reaches it. Registered with a factory, one per agent: AddListener's TryAddEnumerable keeps one listener
+        // per implementation type, so a second agent's would be dropped.
+        var meters = new ZabbixMetersKey(name, ZabbixMeterRole.Push);
+        services.AddKeyedSingleton(meters, static (provider, key) => ListenerOf(provider, key as ZabbixMetersKey ?? throw new InvalidOperationException("A metrics listener is resolved by its agent's key.")));
+        services.AddSingleton<IMetricsListener>(provider => provider.GetRequiredKeyedService<ZabbixMeterListener>(meters));
         // The agent's constructor, from the named options, over the container its sources and store resolve from. One hosted
         // service per name: AddHostedService<T> de-duplicates by type, so the agent is a keyed singleton and the hosted
         // service forwards to it.
@@ -71,7 +78,8 @@ public static class ZabbixPushAgentServiceCollectionExtensions
             foreach ((Type service, string keyName) in options.Requires) ZabbixServiceDelegates.Require(provider, service, keyName);
             return new ZabbixPushAgent(agent, options, provider, provider.GetRequiredService<ILoggerFactory>(),
                 provider.GetRequiredService<TimeProvider>(), provider.GetService<IMeterFactory>(), provider.GetRequiredService<ZabbixAgentTelemetry>(), provider.GetRequiredService<ZabbixWireTelemetry>(),
-                ZabbixPipelines.FromContainer(provider, typeof(ZabbixPushAgent), agent));
+                ZabbixPipelines.FromContainer(provider, typeof(ZabbixPushAgent), agent),
+                provider.GetRequiredKeyedService<ZabbixMeterListener>(new ZabbixMetersKey(agent, ZabbixMeterRole.Push)));
         });
         services.AddSingleton<IHostedService>(provider => new ZabbixHostedComponent(provider.GetRequiredKeyedService<ZabbixPushAgent>(name)));
         services.AddKeyedTransient<IReadOnlyList<ZabbixComponentStatus>>(name, static (provider, key) => provider.GetRequiredKeyedService<ZabbixPushAgent>(key).Statuses);
@@ -80,6 +88,11 @@ public static class ZabbixPushAgentServiceCollectionExtensions
 
     // A keyed registration is resolved by the agent's name, the key it was registered under.
     private static string NameOf(object? key) => key as string ?? throw new InvalidOperationException("A push agent is resolved by its name.");
+
+    // The agent's listener, from the agent's options as they are when Microsoft's subscription starts.
+    private static ZabbixMeterListener ListenerOf(IServiceProvider provider, ZabbixMetersKey key)
+        => new(key.Agent, key.Role, provider.GetRequiredService<IOptionsMonitor<ZabbixPushAgentOptions>>().Get(key.Agent).Meters, provider.GetRequiredService<TimeProvider>(),
+            provider.GetRequiredService<ILoggerFactory>().CreateLogger<ZabbixMeterListener>(), provider.GetRequiredService<ZabbixAgentTelemetry>());
 
     // The builder over the application's container: the verbs write there, and the container builds the agent.
     private sealed record Registration(string Name, IServiceCollection Services) : IZabbixPushAgentBuilder;

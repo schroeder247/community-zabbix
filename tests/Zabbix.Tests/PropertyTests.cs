@@ -247,6 +247,25 @@ public sealed class PropertyTests
         }, iter: 5_000);
     }
 
+    [Fact]
+    public void Discovery_rows_written_by_create_read_back_equal_whatever_their_values_hold()
+    {
+        Gen<string> macro = Gen.String[Gen.Char["ABCXYZ019._"], 1, 6].Select(name => "{#" + name + "}");
+        // Text the writer escapes and text it writes as it is; not a lone surrogate, which no UTF-8 can carry.
+        Gen<string?> value = Gen.OneOf(Gen.String[Gen.OneOf(Gen.Char['\u0000', '\uD7FF'], Gen.Char["\"\\/\u0000\u001f\u2028<>&'\u00e9"]), 0, 12].Select(text => (string?)text), Gen.Const((string?)null));
+        Gen<(string Macro, string? Value)[][]> rows = Gen.Select(macro, value).Array[0, 4]
+            .Select(pairs => pairs.DistinctBy(pair => pair.Item1, StringComparer.Ordinal).ToArray()).Array[0, 4];
+        rows.Sample(generated =>
+        {
+            ZabbixDiscovery written = ZabbixDiscovery.Create(generated, row => row);
+            ZabbixDiscovery back = ZabbixDiscovery.Parse(written.ToString());
+
+            Assert.Equal(written, back);
+            Assert.Equal(written.GetHashCode(), back.GetHashCode());
+            Assert.Equal(generated.Select(row => row.Select(pair => (pair.Macro, pair.Value ?? string.Empty))), back.Select(row => row.Select(pair => (pair.Key, pair.Value))));
+        }, iter: 3_000);
+    }
+
     // A host name from DNS labels, an IPv4 address or an IPv6 address (written by IPAddress, so its canonical text).
     private static readonly Gen<string> Host = Gen.OneOf(
         Gen.Select(Gen.Char['a', 'z'], Gen.String[Gen.Char["abcdefghijklmnopqrstuvwxyz0123456789-"], 0, 6], Gen.Char["abcdefghijklmnopqrstuvwxyz0123456789"])

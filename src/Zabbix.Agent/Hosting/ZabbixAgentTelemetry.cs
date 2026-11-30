@@ -10,7 +10,8 @@ namespace Community.Zabbix.Hosting;
 /// Provides the agent layer's traces and metrics (activity source and meter <see cref="ZabbixTelemetryNames.Agent"/>).
 /// A span per exchange with the server (<c>active checks</c>, <c>agent data</c>), its duration in
 /// seconds on <see cref="ExchangeDurationInstrument"/> with <c>error.type</c> on failure; and
-/// <see cref="ValuesInstrument"/>, the values a send loop took off its store counted by what became of them.
+/// <see cref="ValuesInstrument"/>, the values a send loop took off its store counted by what became of them; and
+/// <see cref="MeterDroppedInstrument"/>, the measurements of an application's meters an agent drops, by why.
 /// </summary>
 internal sealed class ZabbixAgentTelemetry : ZabbixLayerTelemetry
 {
@@ -39,16 +40,35 @@ internal sealed class ZabbixAgentTelemetry : ZabbixLayerTelemetry
     /// </summary>
     public const string OutcomeTag = "zabbix.agent.delivery.outcome";
 
+    /// <summary>The counter of meter measurements an agent dropped, by why (<see cref="MeterReasonTag"/>).</summary>
+    public const string MeterDroppedInstrument = "zabbix.agent.meter.dropped";
+
+    /// <summary>
+    /// The tag on <see cref="MeterDroppedInstrument"/>: <see cref="MeterSeriesLimit"/> (the instrument made as many series as
+    /// its limit allows) or <see cref="MeterInvalidKey"/> (the measurement's tags can't make an item key).
+    /// </summary>
+    public const string MeterReasonTag = "zabbix.agent.meter.reason";
+
+    /// <summary>A measurement that would have made a series past its instrument's limit.</summary>
+    public const string MeterSeriesLimit = "series_limit";
+
+    /// <summary>A measurement whose tags can't make an item key.</summary>
+    public const string MeterInvalidKey = "invalid_key";
+
     private static readonly ActivitySource s_activities = new(SourceName);
 
     private readonly Counter<long> _values;
+    private readonly Counter<long> _meterDropped;
 
     /// <summary>The layer's telemetry.</summary>
     /// <param name="meters">The host's meter factory; <see langword="null"/> to own the meter.</param>
     /// <param name="time">The clock durations are measured on.</param>
     public ZabbixAgentTelemetry(IMeterFactory? meters = null, TimeProvider? time = null)
         : base(s_activities, MeterName, ExchangeDurationInstrument, "The duration of an agent's exchange with its server.", meters, time)
-        => _values = Meter.CreateCounter<long>(ValuesInstrument, unit: "{value}", description: "Values a send loop took off its store, by what became of them.");
+    {
+        _values = Meter.CreateCounter<long>(ValuesInstrument, unit: "{value}", description: "Values a send loop took off its store, by what became of them.");
+        _meterDropped = Meter.CreateCounter<long>(MeterDroppedInstrument, unit: "{measurement}", description: "Measurements of an application's meters an agent dropped, by why.");
+    }
 
     /// <summary>Opens the span of one exchange.</summary>
     /// <param name="agent">The agent's name.</param>
@@ -63,6 +83,12 @@ internal sealed class ZabbixAgentTelemetry : ZabbixLayerTelemetry
     /// <param name="count">How many.</param>
     public void Values(string agent, ZabbixSendOutcome outcome, int count)
         => _values.Add(count, new TagList { { AgentTag, agent }, { OutcomeTag, OutcomeName(outcome) } });
+
+    /// <summary>Counts a meter measurement <paramref name="agent"/> dropped, for <paramref name="reason"/>.</summary>
+    /// <param name="agent">The agent's name.</param>
+    /// <param name="reason">Why: <see cref="MeterSeriesLimit"/> or <see cref="MeterInvalidKey"/>.</param>
+    public void MeterDropped(string agent, string reason)
+        => _meterDropped.Add(1, new TagList { { AgentTag, agent }, { MeterReasonTag, reason } });
 
     private static string OutcomeName(ZabbixSendOutcome outcome) => outcome switch
     {

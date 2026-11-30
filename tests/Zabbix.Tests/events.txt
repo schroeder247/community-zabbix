@@ -38,8 +38,16 @@
 3006	Community.Zabbix.Agent	Warning	PollDropping
 3007	Community.Zabbix.Agent	Warning	PollAbandoned
 3008	Community.Zabbix.Agent	Warning	AgentAbandoned
-3010	Community.Zabbix.Agent	Warning	MeterHistogramLeftOut
+# Retired, never reused: 3010 MeterHistogramLeftOut (a push agent sends a histogram's statistics since ADR 0015 step 1).
 3011	Community.Zabbix.Agent	Warning	MeterKeyInvalid
+3012	Community.Zabbix.Agent	Warning	MeterSeriesLimitReached
+3013	Community.Zabbix.Agent	Warning	MeterTagsUnordered
+3014	Community.Zabbix.Agent	Warning	MeterKeyTaken
+3015	Community.Zabbix.Agent	Warning	MeterMacrosClash
+3016	Community.Zabbix.Agent	Warning	MeterHostMissing
+3017	Community.Zabbix.Agent	Debug	MeterInstrumentListened
+3018	Community.Zabbix.Agent	Debug	MeterInstrumentReleased
+3019	Community.Zabbix.Agent	Warning	MeterObserveFaulted
 3100	Community.Zabbix.Agent	Error	DeliveryFaulted
 3101	Community.Zabbix.Agent	Information	DeliveryHeld
 3102	Community.Zabbix.Agent	Information	DeliveryReturned

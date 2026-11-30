@@ -84,6 +84,28 @@ sealed class OrderQueue : IOrderQueue
 
 More than one service, or state kept between checks, is a [provider](#ship-a-set-of-keys-as-a-provider).
 
+## Answer a discovery item
+
+A discovery rule reads rows of LLD macros. `ZabbixDiscovery` writes them as Zabbix reads them, and a typed key answers with it:
+
+```csharp
+ZabbixItemKey<ZabbixDiscovery> queues = new("orders.queue.discovery");
+
+builder.AddItem(queues, () => ZabbixDiscovery.Create(Queues.All, queue => [("{#QUEUE}", queue.Name), ("{#KIND}", queue.Kind)]));
+```
+
+The rule's item prototypes then take the macros: `orders.queue.depth[{#QUEUE}]`.
+
+- **One row per element**, its macros in the order you give them: `[{"{#QUEUE}":"orders","{#KIND}":"fifo"}]`.
+- **A macro is `{#NAME}`**, its name upper-case letters, digits, dots, and underscores, as Zabbix reads one. Another name, or a
+  row that names one macro twice, throws `ArgumentException` naming it.
+- **A `null` value is written as an empty string**, because Zabbix leaves a macro whose value is `null` unexpanded.
+- `ZabbixDiscovery.Parse` reads discovery JSON back, the array or the older `{"data":[…]}`, with numbers and Booleans as text.
+  Two instances are equal when they hold the same rows, macros, and values in the same order.
+
+An agent that answers an application's meters answers `dotnet.meter.discovery` with the same rows. See
+[Agents](zabbix-agents.md#discover-the-series).
+
 ## Answer a key with a handler
 
 For a key named only at run time, give its name and answer with text, or with the whole answer:
@@ -209,6 +231,8 @@ agent.Items["agent.hostname"] = (key, cancellationToken) =>           // the ind
   an agent you construct, throws `InvalidOperationException` saying what to set when they don't validate.
 - **Not supported.** A key with no handler isn't supported. A handler that throws makes the check not supported with its message
   (event 3211, logged the first time each key throws).
+- **Meters come after.** An active agent with meters answers its instruments' keys for names the table doesn't hold, after
+  `KeyRules`. See [Agents](zabbix-agents.md#send-or-answer-your-applications-metrics).
 - **Deadlines and concurrency.** Each check runs within the item's timeout, or the agent's `CheckTimeout` (3 s) for a key without
   one, which reaches the handler's cancellation token. The active agent runs up to `MaxConcurrentChecks` checks at once.
 

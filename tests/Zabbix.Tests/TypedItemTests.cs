@@ -251,11 +251,10 @@ public sealed class TypedItemTests
     }
 
     [Fact]
-    public void A_poll_or_a_meter_s_interval_is_refused_where_it_is_passed()
+    public void A_poll_s_interval_is_refused_where_it_is_passed()
     {
         Assert.Equal("interval", Assert.Throws<ArgumentOutOfRangeException>(() => ZabbixPushAgent.CreateBuilder("edge").AddPoll(Requests, TimeSpan.Zero, () => 1L)).ParamName);
         Assert.Equal("interval", Assert.Throws<ArgumentOutOfRangeException>(() => ZabbixPushAgent.CreateBuilder("edge").AddPoll(TimeSpan.FromSeconds(-1), () => new ZabbixValue("web-01", "k", "1", DateTimeOffset.UnixEpoch))).ParamName);
-        Assert.Equal("interval", Assert.Throws<ArgumentOutOfRangeException>(() => ZabbixPushAgent.CreateBuilder("edge").AddMeter("MyApp", TimeSpan.Zero)).ParamName);
     }
 
     [Fact]
@@ -329,7 +328,8 @@ public sealed class TypedItemTests
         await using RecordingTrapper trapper = MockTrapper.Recording(3);
         await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("web-01")
             .AddServer($"127.0.0.1:{trapper.Port}")
-            .AddMeter(name, TimeSpan.FromMilliseconds(50))
+            .AddMeter(name)
+            .ConfigureMeters(m => m.Interval = TimeSpan.FromMilliseconds(50))
             .Configure(o => o.Send.FlushInterval = TimeSpan.FromMilliseconds(50))
             .Build();
         await agent.StartAsync(TestContext.Current.CancellationToken);
@@ -345,7 +345,7 @@ public sealed class TypedItemTests
     }
 
     [Fact]
-    public async Task A_meter_s_gauge_and_observable_send_what_they_last_said_and_a_histogram_is_left_out()
+    public async Task A_meter_s_gauge_and_observable_send_what_they_last_said_and_a_histogram_its_statistics()
     {
         string name = "Typed.Tests." + Guid.NewGuid().ToString("N");
         using Meter meter = new(name);
@@ -355,7 +355,8 @@ public sealed class TypedItemTests
         await using RecordingTrapper trapper = MockTrapper.Recording(3);
         await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("web-01")
             .AddServer($"127.0.0.1:{trapper.Port}")
-            .AddMeter(name, TimeSpan.FromMilliseconds(50))
+            .AddMeter(name)
+            .ConfigureMeters(m => m.Interval = TimeSpan.FromMilliseconds(50))
             .Configure(o => o.Send.FlushInterval = TimeSpan.FromMilliseconds(50))
             .Build();
         await agent.StartAsync(TestContext.Current.CancellationToken);
@@ -368,11 +369,16 @@ public sealed class TypedItemTests
         List<JsonElement> rows = RowsOf(await trapper.Frames.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken));
         Assert.Contains(rows, row => row.GetProperty("key").GetString() == "app.level" && row.GetProperty("value").GetString() == "2.5");
         Assert.Contains(rows, row => row.GetProperty("key").GetString() == "app.queue" && row.GetProperty("value").GetString() == "9");
+        // One measurement of 100 in the default buckets: the percentiles stay within what was measured.
+        Assert.Contains(rows, row => row.GetProperty("key").GetString() == "app.latency.count" && row.GetProperty("value").GetString() == "1");
+        Assert.Contains(rows, row => row.GetProperty("key").GetString() == "app.latency.sum" && row.GetProperty("value").GetString() == "100");
+        Assert.Contains(rows, row => row.GetProperty("key").GetString() == "app.latency.max" && row.GetProperty("value").GetString() == "100");
+        Assert.Contains(rows, row => row.GetProperty("key").GetString() == "app.latency.p95" && row.GetProperty("value").GetString() == "100");
         Assert.DoesNotContain(rows, row => row.GetProperty("key").GetString() == "app.latency");
     }
 
     [Fact]
-    public async Task A_histogram_and_a_name_a_key_can_t_hold_are_left_out_with_a_warning()
+    public async Task A_name_a_key_can_t_hold_is_left_out_with_a_warning()
     {
         string name = "Typed.Tests." + Guid.NewGuid().ToString("N");
         using Meter meter = new(name);
@@ -382,26 +388,28 @@ public sealed class TypedItemTests
         await using RecordingTrapper trapper = MockTrapper.Recording(1);
         await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("web-01")
             .AddServer($"127.0.0.1:{trapper.Port}")
-            .AddMeter(name, TimeSpan.FromMilliseconds(50))
+            .AddMeter(name)
+            .ConfigureMeters(m => m.Interval = TimeSpan.FromMilliseconds(50))
             .Configure(o => o.Send.FlushInterval = TimeSpan.FromMilliseconds(50))
             .UseLogging(loggers)
             .Build();
         await agent.StartAsync(TestContext.Current.CancellationToken);
         await WaitForListenerAsync(meter);
 
-        meter.CreateHistogram<double>("app.latency").Record(1);
         meter.CreateCounter<long>("not a key").Add(1);
         meter.CreateCounter<long>("app.good").Add(1);
 
         // A counter sends its running total every cycle, so a slow machine can put several of its rows in one frame.
-        JsonElement[] rows = [.. RowsOf(await trapper.Frames.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken)).Where(value => value.GetProperty("key").GetString() != "probe.listening")];
+        // Discovery goes out beside the values: each meter's and instrument's rows.
+        JsonElement[] rows = [.. RowsOf(await trapper.Frames.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken))
+            .Where(value => value.GetProperty("key").GetString() is { } key && !key.StartsWith("dotnet.meter.discovery[", StringComparison.Ordinal))];
         Assert.NotEmpty(rows);
         Assert.All(rows, row => Assert.Equal("app.good", row.GetProperty("key").GetString()));
-        Assert.Single(logs.GetSnapshot(), record => record.Id.Id == 3010);
         Assert.Single(logs.GetSnapshot(), record => record.Id.Id == 3011);
     }
 
-    // The listener starts when the agent's pump first reads the source, a moment after StartAsync.
+    // The listener subscribes when the agent's options are validated, at its build; a meter's instruments reach it as they're
+    // created, on the thread that creates them.
     private static async Task WaitForListenerAsync(Meter meter)
     {
         Counter<long> probe = meter.CreateCounter<long>("probe.listening");

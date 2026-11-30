@@ -3,7 +3,7 @@
 The contracts every package of the Community Zabbix SDK shares: the value record `ZabbixValue` and its clock, the item key, the
 options, the credential, the API transport (`IZabbixTransport`), the API error kinds, the data classifications, the
 telemetry names, and the item contract an agent answers keys through (`ZabbixItemProvider`, `ZabbixAgentAnswer`, the
-plugin entry). Reference it to implement a transport, to write item providers or a plugin, or to code against the SDK
+plugin entry, and `ZabbixDiscovery`, the rows a discovery item answers). Reference it to implement a transport, to write item providers or a plugin, or to code against the SDK
 without its implementation. The item contract is in the root namespace, `Community.Zabbix`
 ([the items guide](https://github.com/schroeder247/community-zabbix/blob/main/docs/guides/items.md)); the store contract
 is in `Community.Zabbix.Agent`, the wire's endpoints and TLS options in `Community.Zabbix.Wire`.

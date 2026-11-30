@@ -84,6 +84,11 @@ requests.Add(1);
 
 An instrument's name is the item key, and a measurement's tags are the key's parameters. A counter records increases and Zabbix stores whole values, so the agent sends a running total. A histogram has no one value to send, so it's left out, with a warning in the log.
 
+*Amended by [0015](0015-dotnet-measures-as-items.md) §2:* a histogram gives its count and sum, and the interval's least
+and greatest measurement and percentiles; both the push and the active agent take meters, through Microsoft's metrics
+rules; and each agent reads them every `Meters.Interval`, which `ConfigureMeters` sets, so `AddMeter`'s interval
+overload is gone.
+
 ### 3. The API is fluent, and generated that way
 
 ```csharp

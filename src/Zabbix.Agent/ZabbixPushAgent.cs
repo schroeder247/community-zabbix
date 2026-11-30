@@ -57,6 +57,7 @@ public class ZabbixPushAgent : ZabbixComponent
     private readonly ZabbixWireTelemetry? _wire;
     private readonly bool _ownsTelemetry;
     private readonly ZabbixPipelines? _containerPipelines;
+    private readonly ZabbixMeterListener? _meterListener;               // the container's: the meters its rules enable for this agent
     private ZabbixPipelines? _pipelines;                                // the agent's own, when no container gave them
     private readonly CancellationTokenSource _stoppingSources = new();
     private readonly CancellationTokenSource _stoppingDrain = new();
@@ -95,9 +96,11 @@ public class ZabbixPushAgent : ZabbixComponent
     {
     }
 
-    // A registration's: its name, the container its sources and store resolve from, and the container's telemetry and pipelines.
+    // A registration's: its name, the container its sources and store resolve from, and the container's telemetry, pipelines
+    // and metrics listener.
     internal ZabbixPushAgent(string? name, ZabbixPushAgentOptions options, IServiceProvider provider, ILoggerFactory? loggers, TimeProvider? time,
-        IMeterFactory? meters = null, ZabbixAgentTelemetry? telemetry = null, ZabbixWireTelemetry? wire = null, ZabbixPipelines? pipelines = null)
+        IMeterFactory? meters = null, ZabbixAgentTelemetry? telemetry = null, ZabbixWireTelemetry? wire = null, ZabbixPipelines? pipelines = null,
+        ZabbixMeterListener? meterListener = null)
         : base(name, loggers, time)
     {
         ArgumentNullException.ThrowIfNull(options);
@@ -111,6 +114,7 @@ public class ZabbixPushAgent : ZabbixComponent
         _telemetry = telemetry ?? new ZabbixAgentTelemetry(meters, Time);
         _wire = wire;
         _containerPipelines = pipelines;
+        _meterListener = meterListener;
         Status = new ZabbixComponentStatus(Name, _telemetry);
         _statuses = [Status];
     }
@@ -196,7 +200,11 @@ public class ZabbixPushAgent : ZabbixComponent
         Volatile.Write(ref _statuses, [.. destinations.Select(destination => destination.Status)]);
         // Every value goes to every destination (upstream: each ServerActive destination has its own buffer).
         ChannelWriter<ZabbixValue> writer = destinations.Length == 1 ? destinations[0].Store : new ZabbixFanOutWriter<ZabbixValue>([.. destinations.Select(destination => destination.Store)]);
-        _pump = new ZabbixSourcePump<ZabbixValue>(writer, _sources.Select(source => source(_provider)), Loggers.CreateLogger<ZabbixSourcePump<ZabbixValue>>());
+        IEnumerable<IAsyncEnumerable<ZabbixValue>> sources = _sources.Select(source => source(_provider));
+        // The meters its metrics rules enable, sent every interval for its host: one more producing source.
+        if (_meterListener is not null)
+            sources = sources.Append(new ZabbixMeterSource(_meterListener, Name, Options.HostName, Options.Meters.Interval, Time, Loggers.CreateLogger<ZabbixMeterSource>()));
+        _pump = new ZabbixSourcePump<ZabbixValue>(writer, sources, Loggers.CreateLogger<ZabbixSourcePump<ZabbixValue>>());
         return Task.CompletedTask;
     }
 
