@@ -83,7 +83,7 @@ internal sealed class ZabbixServerActive : IReadOnlyList<IReadOnlyList<ZabbixSer
         if (added.Any(node => node.Port == 0)) throw new ArgumentException("The destination holds an empty (default) node.", parameter);
         var seen = new HashSet<ZabbixServerNode>(Nodes);
         foreach (ZabbixServerNode node in added)
-            if (!seen.Add(node)) throw new ArgumentException($"The address \"{node}\" is specified more than once.", parameter);
+            if (!seen.Add(node)) throw new ArgumentException($"The address \"{node}\" is named more than once.", parameter);
     }
 
     /// <inheritdoc/>

@@ -4,10 +4,10 @@ namespace Community.Zabbix.Diagnostics;
 
 /// <summary>
 /// What a log site writes for a failure it was handed (docs/design/decisions.md, "Each layer owns its log and telemetry"). A
-/// refusal, bare or inside another failure, carries the peer's words in its message, which echo the request's values
-/// ("Refusals and failures are two families"): its message is written as a classified detail
-/// (<see cref="ZabbixPeerTextAttribute"/>), and the exception object, which a sink renders whole, not at all. Any other
-/// failure is written as the exception it is.
+/// refusal, bare or inside another failure (any of an <see cref="AggregateException"/>'s among them), carries the peer's
+/// words in its message, which echo the request's values ("Refusals and failures are two families"): its message is
+/// written as a classified detail (<see cref="ZabbixPeerTextAttribute"/>), and the exception object, which a sink renders
+/// whole, not at all. Any other failure is written as the exception it is.
 /// </summary>
 internal static class ZabbixLoggableFailure
 {
@@ -17,13 +17,22 @@ internal static class ZabbixLoggableFailure
     /// <returns>The exception to log: <paramref name="failure"/>, or <see langword="null"/> for a refusal.</returns>
     public static Exception? Of(Exception failure, out string? detail)
     {
-        for (Exception? cause = failure; cause is not null; cause = cause.InnerException)
+        if (HoldsRefusal(failure))
         {
-            if (cause is not ZabbixRefusedException) continue;
             detail = failure.Message;
             return null;
         }
         detail = null;
         return failure;
     }
+
+    // Its causes, and every failure of an aggregate (whose InnerException is only the first): an observable instrument's
+    // callbacks, for one, fail together.
+    private static bool HoldsRefusal(Exception? failure) => failure switch
+    {
+        null => false,
+        ZabbixRefusedException => true,
+        AggregateException aggregate => aggregate.InnerExceptions.Any(HoldsRefusal),
+        _ => HoldsRefusal(failure.InnerException),
+    };
 }

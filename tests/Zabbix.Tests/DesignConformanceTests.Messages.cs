@@ -134,22 +134,24 @@ public sealed partial class DesignConformanceTests
                 const string Stale = "connection was reset because of service being offline";
                 string M(string kind, string text) => $"Invalid {kind} interval \"{text}\".";
                 string N(string host) => $"The host \"{host}\" is not in the configuration.";
+                string O(string node) => $"The address \"{node}\" is specified more than once.";
             }
             """, "src/X/A.cs");
 
-        Assert.Equal(["A.cs:3", "A.cs:4"], UpstreamMessages([tree]).Select(offender => offender[..offender.IndexOf(' ', StringComparison.Ordinal)].TrimEnd(':')));
+        Assert.Equal(["A.cs:3", "A.cs:4", "A.cs:6"], UpstreamMessages([tree]).Select(offender => offender[..offender.IndexOf(' ', StringComparison.Ordinal)].TrimEnd(':')));
     }
 
     /// <summary>
     /// Zabbix's own messages, as patterns over a literal's text (an interpolation's holes read as <c>{expression}</c>):
-    /// the redirect, <c>ServerActive</c>, update interval, item key and getter texts (push-07), and the proxy's and the
-    /// bundled items' (X-06).
+    /// the redirect, <c>ServerActive</c> (its duplicate address too), update interval, item key and getter texts (push-07),
+    /// and the proxy's and the bundled items' (X-06).
     /// </summary>
     private static readonly Regex[] ZabbixMessages = [.. new[]
     {
         "connection was reset because of service being offline",
         "sequential redirect responses detected",
         "error parsing the \"ServerActive\" parameter",
+        "specified more than once",
         @"Invalid (update|flexible|scheduling|\{[^}]*\}) interval",
         "Invalid item key format",
         "Not supported by Zabbix Agent",

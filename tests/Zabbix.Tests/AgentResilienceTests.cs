@@ -218,7 +218,7 @@ public sealed class AgentResilienceTests
         Assert.Equal((2L, 6), (taken, attempts));                                             // each batch: the attempt and two retries, then dropped
         FakeLogRecord[] given = [.. logs.GetSnapshot().Where(record => record.Id.Id == 3108)];
         Assert.Equal(2, given.Length);
-        Assert.All(given, record => Assert.Equal((LogLevel.Warning, "3"), (record.Level, record.GetStructuredStateValue("Attempts"))));
+        Assert.All(given, record => Assert.Equal((LogLevel.Error, "3"), (record.Level, record.GetStructuredStateValue("Attempts"))));   // the batch is lost for good
         Assert.Null(given[0].Exception);                                                       // a delivery that answered Retried
         Assert.IsType<IOException>(given[1].Exception);                                        // a failure the loop would have kept
     }

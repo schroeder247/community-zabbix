@@ -215,7 +215,7 @@ public sealed class ListenerTests
         finally { await StopAsync(listener); }
 
         FakeLogRecord late = Assert.Single(logs.GetSnapshot(), record => record.Id.Id == 6007);
-        Assert.Equal(LogLevel.Warning, late.Level);
+        Assert.Equal(LogLevel.Error, late.Level);                                                // its work is lost, as a handler fault's is (6005)
         Assert.IsType<InvalidOperationException>(late.Exception);
         Assert.DoesNotContain(logs.GetSnapshot(), record => record.Id.Id == 6005);
     }

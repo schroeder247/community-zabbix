@@ -50,6 +50,18 @@ public sealed class ServerActiveTests
     }
 
     [Fact]
+    public void A_node_given_twice_is_refused_in_the_sdk_s_own_words()
+    {
+        var node = new ZabbixServerNode("zbx1");
+
+        ArgumentException twice = Assert.Throws<ArgumentException>(() => ZabbixServerActive.Of(node, node));
+        ArgumentException again = Assert.Throws<ArgumentException>(() => ZabbixServerActive.Of(node).WithDestination([new ZabbixServerNode("zbx1", 10051)]));
+
+        Assert.Equal("The address \"zbx1:10051\" is named more than once. (Parameter 'nodes')", twice.Message);
+        Assert.Equal(twice.Message, again.Message);
+    }
+
+    [Fact]
     public void The_builders_verbs_add_an_ha_node_or_a_destination()
     {
         ZabbixServerActive serverActive = ZabbixServerActive.Empty

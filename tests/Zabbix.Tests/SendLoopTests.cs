@@ -123,7 +123,7 @@ public sealed class SendLoopTests
 
         Assert.Equal(250, taken);
         Assert.Equal(Enumerable.Range(0, 250), delivered);
-        Assert.Equal(2, logs.GetSnapshot().Count(record => record.Id.Id == 3100 && record.Level == LogLevel.Error && record.Exception is InvalidOperationException));
+        Assert.Equal(2, logs.GetSnapshot().Count(record => record.Id.Id == 3100 && record.Level == LogLevel.Warning && record.Exception is InvalidOperationException));   // kept and retried: nothing is lost
     }
 
     [Fact]

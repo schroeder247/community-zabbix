@@ -1,6 +1,7 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.Net;
+using Community.Zabbix.Diagnostics;
 using Microsoft.Extensions.Logging;
 
 namespace Community.Zabbix.Listening;
@@ -37,16 +38,36 @@ internal static partial class ListenerLog
     [LoggerMessage(EventId = 6004, Level = LogLevel.Debug, Message = "Answered {Peer} ({Security}): {RequestBytes} bytes in, {ReplyBytes} bytes out, {ElapsedMs:F1} ms")]
     public static partial void RequestHandled(ILogger logger, IPAddress peer, string security, int requestBytes, int replyBytes, double elapsedMs);
 
-    /// <summary>The handler threw; the peer was answered <c>{"response":"failed"}</c>.</summary>
-    [LoggerMessage(EventId = 6005, Level = LogLevel.Error, Message = "The handler failed on a request from {Peer}; answered failed")]
-    public static partial void HandlerFaulted(ILogger logger, IPAddress peer, Exception exception);
+    /// <summary>
+    /// The handler threw; the peer was answered <c>{"response":"failed"}</c>, and the request's work is lost. A refusal (a
+    /// caller's handler may throw one) is its classified words, never the exception
+    /// (<see cref="ZabbixLoggableFailure"/>).
+    /// </summary>
+    public static void HandlerFaulted(ILogger logger, IPAddress peer, Exception failure)
+    {
+        Exception? exception = ZabbixLoggableFailure.Of(failure, out string? detail);
+        HandlerFaulted(logger, peer, exception, detail);
+    }
 
-    /// <summary>A handler that ignored its deadline failed after its connection was released; nobody was answered.</summary>
-    [LoggerMessage(EventId = 6007, Level = LogLevel.Warning, Message = "The handler for a request from {Peer} failed after the connection's deadline released it")]
-    public static partial void HandlerFaultedLate(ILogger logger, IPAddress peer, Exception exception);
+    [LoggerMessage(EventId = 6005, Level = LogLevel.Error, Message = "The handler failed on a request from {Peer}; answered failed: {Detail}")]
+    private static partial void HandlerFaulted(ILogger logger, IPAddress peer, Exception? exception, [ZabbixPeerText] string? detail);
 
-    /// <summary>Accepting a connection failed; the listener backs off and goes on accepting.</summary>
-    [LoggerMessage(EventId = 6008, Level = LogLevel.Error, Message = "Accepting a connection failed ({Failures} in a row); the listener goes on")]
+    /// <summary>
+    /// A handler that ignored its deadline failed after its connection was released; nobody was answered, and the request's
+    /// work is lost, as 6005's is (Error). A refusal (a caller's handler may throw one) is its classified words, never the
+    /// exception (<see cref="ZabbixLoggableFailure"/>).
+    /// </summary>
+    public static void HandlerFaultedLate(ILogger logger, IPAddress peer, Exception failure)
+    {
+        Exception? exception = ZabbixLoggableFailure.Of(failure, out string? detail);
+        HandlerFaultedLate(logger, peer, exception, detail);
+    }
+
+    [LoggerMessage(EventId = 6007, Level = LogLevel.Error, Message = "The handler for a request from {Peer} failed after the connection's deadline released it: {Detail}")]
+    private static partial void HandlerFaultedLate(ILogger logger, IPAddress peer, Exception? exception, [ZabbixPeerText] string? detail);
+
+    /// <summary>Accepting a connection failed; the listener backs off and goes on accepting, so nothing it took is lost (Warning).</summary>
+    [LoggerMessage(EventId = 6008, Level = LogLevel.Warning, Message = "Accepting a connection failed ({Failures} in a row); the listener goes on")]
     public static partial void AcceptFailed(ILogger logger, int failures, Exception exception);
 
     /// <summary>A synchronous disposal started the transport's unbind, which then failed: the port may stay bound until the process ends.</summary>

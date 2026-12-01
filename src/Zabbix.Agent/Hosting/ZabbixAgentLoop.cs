@@ -13,7 +13,8 @@ namespace Community.Zabbix.Hosting;
 /// contract (retry the batch, keep the item list) and logged by the loop's own Warning event;</item>
 /// <item>anything else: nothing translated it, so it is a defect. <see cref="PassAsync"/> logs it at Error (3003), shows it
 /// on the agent's <see cref="ZabbixComponentStatus.Fault"/> (so its health says so) until the loop's next good pass, and lets
-/// the cadence continue: one bad pass must not stop the loop.</item>
+/// the cadence continue: one bad pass must not stop the loop. The send loop runs as one pass (its batches are the
+/// send loop's own turns), so a defect that escapes it ends it.</item>
 /// </list>
 /// The loop's own stop is neither: it propagates, because cancellation is not an error.
 /// </summary>

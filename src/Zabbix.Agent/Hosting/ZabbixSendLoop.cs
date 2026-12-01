@@ -20,7 +20,7 @@ namespace Community.Zabbix.Hosting;
 /// <see cref="ZabbixSendOutcome.Held"/> and a handler that throws keep it and offer it again, each delivery an attempt of the
 /// loop's resilience pipeline: the context's <see cref="ZabbixSendLoopContext.Resilience"/>'s
 /// <see cref="ZabbixResilienceOptions.Upload"/>, from 0.5 to 30 seconds with exponential backoff and jitter, until delivered
-/// (a throw is also logged at Error, event 3100). A batch the pipeline stops retrying, because a <c>ShouldHandle</c> or a
+/// (a throw is also logged, at Warning, event 3100). A batch the pipeline stops retrying, because a <c>ShouldHandle</c> or a
 /// <c>MaxRetryAttempts</c> said so, is dropped and logged (event 3108). <see cref="ZabbixSendOutcome.Returned"/> and
 /// <see cref="ZabbixSendOutcome.Abandoned"/> are what a stopping loop reports, so a delivery that answers with one is the
 /// handler's defect, as a throw is. A cancellation the handler throws is the handler's failure (a client's own timeout), not

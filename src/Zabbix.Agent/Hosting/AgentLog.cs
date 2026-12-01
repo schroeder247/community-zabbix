@@ -27,24 +27,43 @@ internal static partial class AgentLog
     [LoggerMessage(EventId = 3001, Level = LogLevel.Debug, Message = "All sources drained; completing storage")]
     public static partial void AgentSourcesDrained(ILogger logger);
 
-    /// <summary>One source faulted; the others keep running.</summary>
-    [LoggerMessage(EventId = 3002, Level = LogLevel.Error, Message = "A source faulted; the agent's other sources continue")]
-    public static partial void AgentSourceFailed(ILogger logger, Exception exception);
+    /// <summary>
+    /// One source faulted and has ended; the others keep running. A refusal (a caller's source may throw one) is its
+    /// classified words, never the exception (<see cref="ZabbixLoggableFailure"/>).
+    /// </summary>
+    public static void AgentSourceFailed(ILogger logger, Exception failure)
+    {
+        Exception? exception = ZabbixLoggableFailure.Of(failure, out string? detail);
+        AgentSourceFailed(logger, exception, detail);
+    }
+
+    [LoggerMessage(EventId = 3002, Level = LogLevel.Error, Message = "A source faulted; the agent's other sources continue: {Detail}")]
+    private static partial void AgentSourceFailed(ILogger logger, Exception? exception, [ZabbixPeerText] string? detail);
 
     /// <summary>
-    /// One pass of an agent loop threw something no contract names (a defect, not a network failure): logged, shown by
-    /// the agent's health until the loop's next good pass, and the cadence continues.
+    /// One pass of an agent loop threw something no contract names (a defect, not a network failure): logged, and shown by
+    /// the agent's health until the loop's next good pass. Error: the refresh asks again on its next tick, but a round of
+    /// checks loses the values it had not collected, and the send loop, which runs as one pass, stops.
     /// </summary>
-    [LoggerMessage(EventId = 3003, Level = LogLevel.Error, Message = "Agent {Agent}: the {Loop} loop faulted; it continues on its cadence")]
+    [LoggerMessage(EventId = 3003, Level = LogLevel.Error, Message = "Agent {Agent}: a pass of the {Loop} loop faulted")]
     public static partial void AgentLoopFaulted(ILogger logger, string agent, string loop, Exception exception);
 
     /// <summary>A poll source started its cadence.</summary>
     [LoggerMessage(EventId = 3004, Level = LogLevel.Debug, Message = "Poll started (interval {IntervalSeconds} s)")]
     public static partial void PollStarted(ILogger logger, double intervalSeconds);
 
-    /// <summary>One poll cycle failed; the tick is skipped and the cadence kept: a tick is never retried.</summary>
-    [LoggerMessage(EventId = 3005, Level = LogLevel.Error, Message = "Poll cycle failed; skipping this tick")]
-    public static partial void PollCycleFailed(ILogger logger, Exception exception);
+    /// <summary>
+    /// One poll cycle failed; the tick is skipped and the cadence kept: a tick is never retried. A refusal (a caller's
+    /// cycle may throw one) is its classified words, never the exception (<see cref="ZabbixLoggableFailure"/>).
+    /// </summary>
+    public static void PollCycleFailed(ILogger logger, Exception failure)
+    {
+        Exception? exception = ZabbixLoggableFailure.Of(failure, out string? detail);
+        PollCycleFailed(logger, exception, detail);
+    }
+
+    [LoggerMessage(EventId = 3005, Level = LogLevel.Error, Message = "Poll cycle failed; skipping this tick: {Detail}")]
+    private static partial void PollCycleFailed(ILogger logger, Exception? exception, [ZabbixPeerText] string? detail);
 
     /// <summary>A poll's reader is losing records to the poll's buffer: logged at the 1st, 10th, 100th, … drop.</summary>
     [LoggerMessage(EventId = 3006, Level = LogLevel.Warning, Message = "Poll has dropped {Dropped} record(s): its reader is slower than the cadence")]
@@ -95,16 +114,26 @@ internal static partial class AgentLog
     [LoggerMessage(EventId = 3018, Level = LogLevel.Debug, Message = "Agent {Agent} stopped listening to instrument {Instrument} of meter {Meter}")]
     public static partial void MeterInstrumentReleased(ILogger logger, string agent, string instrument, string meter);
 
-    /// <summary>An observable instrument's callback threw while the agent read its instruments; the others were read. Logged at the 1st, 10th, 100th, … failure.</summary>
-    [LoggerMessage(EventId = 3019, Level = LogLevel.Warning, Message = "Agent {Agent}: an observable instrument's callback threw; the agent read the others")]
-    public static partial void MeterObserveFaulted(ILogger logger, string agent, Exception exception);
+    /// <summary>
+    /// An observable instrument's callback threw while the agent read its instruments; the others were read, and the next
+    /// read observes it again. Logged at the 1st, 10th, 100th, … failure. A refusal (a caller's callback may throw one) is
+    /// its classified words, never the exception (<see cref="ZabbixLoggableFailure"/>).
+    /// </summary>
+    public static void MeterObserveFaulted(ILogger logger, string agent, Exception failure)
+    {
+        Exception? exception = ZabbixLoggableFailure.Of(failure, out string? detail);
+        MeterObserveFaulted(logger, agent, exception, detail);
+    }
+
+    [LoggerMessage(EventId = 3019, Level = LogLevel.Warning, Message = "Agent {Agent}: an observable instrument's callback threw; the agent read the others: {Detail}")]
+    private static partial void MeterObserveFaulted(ILogger logger, string agent, Exception? exception, [ZabbixPeerText] string? detail);
 
     // ----- 31xx: the send loop's outcomes --------------------------------------------------------------------------------
 
     /// <summary>
-    /// The destination threw instead of answering: the batch is kept and retried like a transient failure. A refusal (a
-    /// caller's own delegate may throw the trapper's or the server's) is its classified words, never the exception
-    /// (<see cref="ZabbixLoggableFailure"/>).
+    /// The destination threw instead of answering: the batch is kept and retried like a transient failure, so nothing is
+    /// lost (Warning). A refusal (a caller's own delegate may throw the trapper's or the server's) is its classified words,
+    /// never the exception (<see cref="ZabbixLoggableFailure"/>).
     /// </summary>
     public static void DeliveryFaulted(ILogger logger, int count, int attempt, Exception failure)
     {
@@ -112,7 +141,7 @@ internal static partial class AgentLog
         DeliveryFaulted(logger, count, attempt, exception, detail);
     }
 
-    [LoggerMessage(EventId = 3100, Level = LogLevel.Error, Message = "Delivery of {Count} value(s) threw (attempt {Attempt}); the batch is kept and retried: {Detail}")]
+    [LoggerMessage(EventId = 3100, Level = LogLevel.Warning, Message = "Delivery of {Count} value(s) threw (attempt {Attempt}); the batch is kept and retried: {Detail}")]
     private static partial void DeliveryFaulted(ILogger logger, int count, int attempt, Exception? exception, [ZabbixPeerText] string? detail);
 
     /// <summary>The destination paused uploads (Zabbix's <c>upload: disabled</c>): the batch is held, not failed.</summary>
@@ -123,9 +152,19 @@ internal static partial class AgentLog
     [LoggerMessage(EventId = 3102, Level = LogLevel.Information, Message = "{Count} value(s) returned to the source at stop, undelivered")]
     public static partial void DeliveryReturned(ILogger logger, int count);
 
-    /// <summary>A delivery handler threw something other than an exchange failure on every attempt: its own defect. The batch is rejected (3105) so the loop goes on.</summary>
-    [LoggerMessage(EventId = 3103, Level = LogLevel.Error, Message = "Delivery of {Count} value(s) threw on all {Attempts} attempt(s), not an exchange failure; the batch is rejected")]
-    public static partial void DeliveryDefect(ILogger logger, int count, int attempts, Exception exception);
+    /// <summary>
+    /// A delivery handler threw something other than an exchange failure on every attempt: its own defect. The batch is
+    /// rejected (3105) so the loop goes on. A refusal the loop doesn't retry (a caller's delegate may throw an API's) is its
+    /// classified words, never the exception (<see cref="ZabbixLoggableFailure"/>).
+    /// </summary>
+    public static void DeliveryDefect(ILogger logger, int count, int attempts, Exception failure)
+    {
+        Exception? exception = ZabbixLoggableFailure.Of(failure, out string? detail);
+        DeliveryDefect(logger, count, attempts, exception, detail);
+    }
+
+    [LoggerMessage(EventId = 3103, Level = LogLevel.Error, Message = "Delivery of {Count} value(s) threw on all {Attempts} attempt(s), not an exchange failure; the batch is rejected: {Detail}")]
+    private static partial void DeliveryDefect(ILogger logger, int count, int attempts, Exception? exception, [ZabbixPeerText] string? detail);
 
     /// <summary>A batch was not delivered and will be retried; the loop holds it.</summary>
     [LoggerMessage(EventId = 3104, Level = LogLevel.Warning, Message = "Delivery of {Count} value(s) not acknowledged (attempt {Attempt}); retrying in {DelaySeconds:F1} s")]
@@ -139,14 +178,24 @@ internal static partial class AgentLog
     [LoggerMessage(EventId = 3106, Level = LogLevel.Warning, Message = "Delivery of {Count} value(s) abandoned at stop: the drain window passed and the source cannot take them back")]
     public static partial void DeliveryAbandoned(ILogger logger, int count);
 
-    /// <summary>A source's reader, released after the stop because a read was still pending, faulted when it was released; nobody awaited it.</summary>
-    [LoggerMessage(EventId = 3107, Level = LogLevel.Warning, Message = "A source's reader faulted when it was released after the stop")]
-    public static partial void SourceReleaseFaulted(ILogger logger, Exception exception);
+    /// <summary>
+    /// A source's reader, released after the stop because a read was still pending, faulted when it was released; nobody
+    /// awaited it. A refusal (a caller's source may throw one) is its classified words, never the exception
+    /// (<see cref="ZabbixLoggableFailure"/>).
+    /// </summary>
+    public static void SourceReleaseFaulted(ILogger logger, Exception failure)
+    {
+        Exception? exception = ZabbixLoggableFailure.Of(failure, out string? detail);
+        SourceReleaseFaulted(logger, exception, detail);
+    }
+
+    [LoggerMessage(EventId = 3107, Level = LogLevel.Warning, Message = "A source's reader faulted when it was released after the stop: {Detail}")]
+    private static partial void SourceReleaseFaulted(ILogger logger, Exception? exception, [ZabbixPeerText] string? detail);
 
     /// <summary>
     /// The Upload pipeline stopped retrying a batch it would have kept, because a <c>ShouldHandle</c> or a
-    /// <c>MaxRetryAttempts</c> set in its options said so: nothing keeps the batch from then on, so it is dropped. A refusal is
-    /// its classified words, never the exception (<see cref="ZabbixLoggableFailure"/>).
+    /// <c>MaxRetryAttempts</c> set in its options said so: nothing keeps the batch from then on, so it is dropped, lost for
+    /// good (Error). A refusal is its classified words, never the exception (<see cref="ZabbixLoggableFailure"/>).
     /// </summary>
     public static void DeliveryGivenUp(ILogger logger, int count, int attempts, Exception? failure)
     {
@@ -155,7 +204,7 @@ internal static partial class AgentLog
         DeliveryGivenUp(logger, count, attempts, exception, detail);
     }
 
-    [LoggerMessage(EventId = 3108, Level = LogLevel.Warning, Message = "Delivery of {Count} value(s) not acknowledged after {Attempts} attempt(s), and the retry stopped there; dropping the batch: {Detail}")]
+    [LoggerMessage(EventId = 3108, Level = LogLevel.Error, Message = "Delivery of {Count} value(s) not acknowledged after {Attempts} attempt(s), and the retry stopped there; dropping the batch: {Detail}")]
     private static partial void DeliveryGivenUp(ILogger logger, int count, int attempts, Exception? exception, [ZabbixPeerText] string? detail);
 
     // ----- 32xx: the active agent ---------------------------------------------------------------------------------------
@@ -204,9 +253,19 @@ internal static partial class AgentLog
     [LoggerMessage(EventId = 3210, Level = LogLevel.Debug, Message = "Active agent {Agent}: item {ItemId} was collected after the store closed; the value is not kept")]
     public static partial void CollectedAfterClose(ILogger logger, string agent, ulong itemId);
 
-    /// <summary>An item handler threw; the check answered not supported with the exception's message. Logged once per key name.</summary>
-    [LoggerMessage(EventId = 3211, Level = LogLevel.Warning, Message = "The handler for item key {KeyName} threw; the check is answered not supported with its message")]
-    public static partial void ItemHandlerFaulted(ILogger logger, string keyName, Exception exception);
+    /// <summary>
+    /// An item handler threw; the check answered not supported with the exception's message, and is checked again on its
+    /// cadence. Logged once per key name. A refusal (a caller's handler may throw one) is its classified words, never the
+    /// exception (<see cref="ZabbixLoggableFailure"/>).
+    /// </summary>
+    public static void ItemHandlerFaulted(ILogger logger, string keyName, Exception failure)
+    {
+        Exception? exception = ZabbixLoggableFailure.Of(failure, out string? detail);
+        ItemHandlerFaulted(logger, keyName, exception, detail);
+    }
+
+    [LoggerMessage(EventId = 3211, Level = LogLevel.Warning, Message = "The handler for item key {KeyName} threw; the check is answered not supported with its message: {Detail}")]
+    private static partial void ItemHandlerFaulted(ILogger logger, string keyName, Exception? exception, [ZabbixPeerText] string? detail);
 
     // ----- 33xx: the runner -------------------------------------------------------------------------------------------
 

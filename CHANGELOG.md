@@ -811,8 +811,8 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   a loop retries on its next turn is Warning, and one that loses work for good or stops a component is Error
   (`decisions.md`). So the wire's handed-back redirects, stopped sends, unfollowed redirects and failed agent reads
   (1008, 1009, 1111, 1201) are Debug, and the module writes them to the debug stream instead of `-Verbose`. A failed
-  watcher tick (5003) is Warning, and a proxy task result the store drops is Error. Breaking: that event moves from 7021
-  to 7019, in the history-and-tasks block, and the stats provider's failure from 7019 to 7033.
+  watcher tick (5003) is Warning. Breaking: a proxy task result the store drops moves from 7021 to 7019, in the
+  history-and-tasks block, and the stats provider's failure from 7019 to 7033.
 - **The wire's exchanges.** A read from an agent over the getter's own connection may take the check's timeout and a
   second more once connected, as `zabbix_get` gives it, so a slow check is no longer cut short and asked again. A wire
   client reads certificate mode's files once for every connection, outside its lock, and keeps one getter per agent
@@ -864,6 +864,11 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   and task results are uploaded until taken. `ZabbixActiveProxySession` trades `ConfigurationRevision`, `LastPulledAt`
   and `Fault` for `Configuration`, `Status` and `IsHeld`. Every `Register-*` command of both modules, and
   `New-ZbxAgentHandler`, takes `-ArgumentList`; `Read-ZbxConnectorStream -Path` dispatches each record as it arrives.
+- **The level rule and peer text reach the events left out.** A delivery that threw and is retried (3100) and an accept
+  the listener retries (6008) are Warning; a batch dropped when its retries stop (3108) and a handler's failure after
+  its deadline (6007) are Error. A drop a store's own policy chose stays Warning (2100, 7019). Every event that takes a
+  failure from your own code (a source, a poll, an instrument callback, an item, a delivery or listener handler, a
+  proxy's callbacks) writes a refusal only as classified `PeerText`, even inside an `AggregateException`.
 
 ### Known limitations
 

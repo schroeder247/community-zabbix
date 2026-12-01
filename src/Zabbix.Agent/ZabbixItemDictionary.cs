@@ -417,7 +417,7 @@ public sealed class ZabbixItemDictionary : IDictionary<string, ZabbixItemCallbac
         return AnswerLoggedAsync(key, timeout, Time, logger: null, cancellationToken);
     }
 
-    /// <summary>As <see cref="AnswerAsync(ZabbixItemKey, TimeSpan, CancellationToken)"/>, on <paramref name="time"/>; a handler's throw is logged (3211, Warning, with the exception) the first time each key name throws.</summary>
+    /// <summary>As <see cref="AnswerAsync(ZabbixItemKey, TimeSpan, CancellationToken)"/>, on <paramref name="time"/>; a handler's throw is logged (3211, Warning, with the exception, or a refusal's classified words) the first time each key name throws.</summary>
     internal async ValueTask<ZabbixAgentAnswer> AnswerLoggedAsync(ZabbixItemKey key, TimeSpan timeout, TimeProvider time, Microsoft.Extensions.Logging.ILogger? logger, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(time);

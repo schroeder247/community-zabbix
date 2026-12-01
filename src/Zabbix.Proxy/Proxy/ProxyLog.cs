@@ -61,19 +61,39 @@ internal static partial class ProxyLog
     [LoggerMessage(EventId = 7016, Level = LogLevel.Warning, Message = "Proxy {Proxy} could not send a page of {Count} value(s); it is kept and sent again")]
     public static partial void ProxyUploadFailed(ILogger logger, string proxy, int count, Exception exception);
 
-    /// <summary>A registered <see cref="ZabbixProxyDataCallback"/> threw; its page is skipped for this turn, the others still run.</summary>
-    [LoggerMessage(EventId = 7017, Level = LogLevel.Warning, Message = "Proxy {Proxy}: a data provider failed and was skipped for this turn")]
-    public static partial void ProxyProviderFailed(ILogger logger, string proxy, Exception exception);
+    /// <summary>
+    /// A registered <see cref="ZabbixProxyDataCallback"/> threw; its page is skipped for this turn, the others still run, and
+    /// the next turn asks it again. A refusal (a caller's callback may throw one) is its classified words, never the
+    /// exception (<see cref="ZabbixLoggableFailure"/>).
+    /// </summary>
+    public static void ProxyProviderFailed(ILogger logger, string proxy, Exception failure)
+    {
+        Exception? exception = ZabbixLoggableFailure.Of(failure, out string? detail);
+        ProxyProviderFailed(logger, proxy, exception, detail);
+    }
 
-    /// <summary>A registered <see cref="ZabbixProxyTaskCallback"/> threw running a task the server sent; a remote command's failure is reported back as its result.</summary>
-    [LoggerMessage(EventId = 7018, Level = LogLevel.Warning, Message = "Proxy {Proxy}: the task handler failed on a type {Type} task")]
-    public static partial void ProxyTaskHandlerFailed(ILogger logger, string proxy, ZabbixProxyTaskType type, Exception exception);
+    [LoggerMessage(EventId = 7017, Level = LogLevel.Warning, Message = "Proxy {Proxy}: a data provider failed and was skipped for this turn: {Detail}")]
+    private static partial void ProxyProviderFailed(ILogger logger, string proxy, Exception? exception, [ZabbixPeerText] string? detail);
+
+    /// <summary>
+    /// A registered <see cref="ZabbixProxyTaskCallback"/> threw running a task the server sent; a remote command's failure
+    /// is reported back as its result. A refusal (a caller's callback may throw one) is its classified words, never the
+    /// exception (<see cref="ZabbixLoggableFailure"/>).
+    /// </summary>
+    public static void ProxyTaskHandlerFailed(ILogger logger, string proxy, ZabbixProxyTaskType type, Exception failure)
+    {
+        Exception? exception = ZabbixLoggableFailure.Of(failure, out string? detail);
+        ProxyTaskHandlerFailed(logger, proxy, type, exception, detail);
+    }
+
+    [LoggerMessage(EventId = 7018, Level = LogLevel.Warning, Message = "Proxy {Proxy}: the task handler failed on a type {Type} task: {Detail}")]
+    private static partial void ProxyTaskHandlerFailed(ILogger logger, string proxy, ZabbixProxyTaskType type, Exception? exception, [ZabbixPeerText] string? detail);
 
     /// <summary>
     /// The tasks store did not keep a task's result (full under its policy, or closed): the server is never told the task ran.
-    /// Error: the result is lost for good.
+    /// Warning, as a store's own drops are (2100): the store's policy chose the loss.
     /// </summary>
-    [LoggerMessage(EventId = 7019, Level = LogLevel.Error, Message = "Proxy {Proxy}: the result of a type {Type} task was not kept: the tasks store is full or closed")]
+    [LoggerMessage(EventId = 7019, Level = LogLevel.Warning, Message = "Proxy {Proxy}: the result of a type {Type} task was not kept: the tasks store is full or closed")]
     public static partial void ProxyTaskResultDropped(ILogger logger, string proxy, ZabbixProxyTaskType type);
 
     // ----- 702x: admission -----------------------------------------------------------------------------------------
@@ -111,13 +131,33 @@ internal static partial class ProxyLog
     [LoggerMessage(EventId = 7032, Level = LogLevel.Warning, Message = "Proxy {Proxy}: the configuration handler vetoed revision {Revision}: {Reason}")]
     public static partial void ProxyConfigVetoed(ILogger logger, string proxy, long revision, string reason);
 
-    /// <summary>A registered <see cref="ZabbixProxyStatisticsCallback"/> threw answering <c>zabbix.stats</c>; the reply carries no data.</summary>
-    [LoggerMessage(EventId = 7033, Level = LogLevel.Warning, Message = "Proxy {Proxy}: the stats provider failed")]
-    public static partial void ProxyStatsProviderFailed(ILogger logger, string proxy, Exception exception);
+    /// <summary>
+    /// A registered <see cref="ZabbixProxyStatisticsCallback"/> threw answering <c>zabbix.stats</c>; the reply carries no data,
+    /// and the next request asks it again. A refusal (a caller's callback may throw one) is its classified words, never the
+    /// exception (<see cref="ZabbixLoggableFailure"/>).
+    /// </summary>
+    public static void ProxyStatsProviderFailed(ILogger logger, string proxy, Exception failure)
+    {
+        Exception? exception = ZabbixLoggableFailure.Of(failure, out string? detail);
+        ProxyStatsProviderFailed(logger, proxy, exception, detail);
+    }
 
-    /// <summary>A registered <see cref="ZabbixPassiveProxyConfigurationCallback"/> threw on an incoming configuration; the server is answered "failed" and the held configuration is kept.</summary>
-    [LoggerMessage(EventId = 7034, Level = LogLevel.Warning, Message = "Proxy {Proxy}: the configuration handler failed on revision {Revision}; the held configuration is kept")]
-    public static partial void ProxyConfigHandlerFailed(ILogger logger, string proxy, long revision, Exception exception);
+    [LoggerMessage(EventId = 7033, Level = LogLevel.Warning, Message = "Proxy {Proxy}: the stats provider failed: {Detail}")]
+    private static partial void ProxyStatsProviderFailed(ILogger logger, string proxy, Exception? exception, [ZabbixPeerText] string? detail);
+
+    /// <summary>
+    /// A registered <see cref="ZabbixPassiveProxyConfigurationCallback"/> threw on an incoming configuration; the server is
+    /// answered "failed" and pushes again, and the held configuration is kept. A refusal (a caller's callback may throw one)
+    /// is its classified words, never the exception (<see cref="ZabbixLoggableFailure"/>).
+    /// </summary>
+    public static void ProxyConfigHandlerFailed(ILogger logger, string proxy, long revision, Exception failure)
+    {
+        Exception? exception = ZabbixLoggableFailure.Of(failure, out string? detail);
+        ProxyConfigHandlerFailed(logger, proxy, revision, exception, detail);
+    }
+
+    [LoggerMessage(EventId = 7034, Level = LogLevel.Warning, Message = "Proxy {Proxy}: the configuration handler failed on revision {Revision}; the held configuration is kept: {Detail}")]
+    private static partial void ProxyConfigHandlerFailed(ILogger logger, string proxy, long revision, Exception? exception, [ZabbixPeerText] string? detail);
 
     // ----- 704x: pages the server refuses for their content -------------------------------------------------------
 

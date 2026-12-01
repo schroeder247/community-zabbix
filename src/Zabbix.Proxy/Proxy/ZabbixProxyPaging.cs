@@ -179,7 +179,7 @@ internal static class ZabbixProxyPaging
     /// its own to report — unlike the upstream C proxy, whose <c>zbx_zabbix_stats_get</c> reads process-table gauges this
     /// managed host has no equivalent of — so the reply's <c>data</c> object is entirely what the builder's <c>OnStatistics</c>
     /// answers; with none the proxy still answers <c>success</c> with an empty object, as a real proxy does for a
-    /// permitted caller it has nothing to say to. A handler that throws is logged (7019) and the reply carries no data.
+    /// permitted caller it has nothing to say to. A handler that throws is logged (7033) and the reply carries no data.
     /// </summary>
     public static async ValueTask<ReadOnlyMemory<byte>> StatsAsync(ZabbixRequest request, ZabbixProxyStatisticsCallback? handler, ILogger logger, string proxy, CancellationToken cancellationToken)
     {

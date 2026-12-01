@@ -364,16 +364,19 @@ histograms](https://learn.microsoft.com/dotnet/core/diagnostics/metrics-instrume
 One rule sets a failure's level ([log
 level](https://learn.microsoft.com/dotnet/core/extensions/logging/overview#log-level)): a failure whose exception is handed
 back to the caller is Debug, because the caller decides what it means and logs it once; a refusal is Warning; a failure a
-loop swallows is Warning when the loop's next turn retries the same work, so nothing is lost, and Error when work is lost
-for good (a value, a record or a result is dropped) or a component stops. `DesignConformanceTests.EventIds` lists the
-Error events. A peer's free text (an API error's `data`, a trapper's, server's or agent's `info`) echoes the request's
+loop swallows is Warning when the loop's next turn retries the same work, so nothing is lost, and Error when the failure
+loses work for good (a value, a record or a result it carried is dropped) or stops a component. A drop that a store's or
+a queue's own policy chose (2100, 3006, 3106, 5009, 7019) is Warning: the policy chose the loss, and a counter counts it.
+`DesignConformanceTests.EventIds` lists the Error events. A peer's free text (an API error's `data`, a trapper's, server's or agent's `info`) echoes the request's
 values, so it is classified `ZabbixDataClassifications.PeerText` and written as `[redacted]` (`ZabbixPeerTextRedactor`;
 erased by the fallback when no policy names it). A refusal's `Message` keeps the same words, which its caller needs, so an
-event a refusal may reach (the SDK's 4003, 4007 and 5003, the send loop's 3100 and 3108, the passive proxy's 7031)
-writes it, bare or inside another failure, as that classified detail and leaves the exception object out, which a sink
-would render whole; the server's `info` an event takes as text (3201, 3203, 7012, 7031) is that detail too
-(`DesignConformanceTests.A_refusal_reaches_the_sdk_s_logs_only_as_a_classified_detail`). A failed span's
-status says the error type, never the message: a span is exported unredacted ([data
+event a refusal may reach (the SDK's 4003, 4007 and 5003, the send loop's 3100, 3103, 3107 and 3108, the passive proxy's
+7031, and every event that takes a failure from a caller's own code: a source, a poll's cycle, an observable instrument and
+an item handler, 3002, 3005, 3019 and 3211, a listener's handler, 6005 and 6007, and a proxy's callbacks, 7017, 7018, 7033
+and 7034) writes it, bare or inside another failure (any of an aggregate's), as that classified detail and leaves the
+exception object out, which a sink would render whole; the server's `info` an event takes as text (3201, 3203, 7012,
+7031) is that detail too (`DesignConformanceTests.A_refusal_reaches_the_sdk_s_logs_only_as_a_classified_detail`). A
+failed span's status says the error type, never the message: a span is exported unredacted ([data
 redaction](https://learn.microsoft.com/dotnet/core/extensions/data-redaction)). An item key's parse failure names the rule
 and the position, never the text.
 

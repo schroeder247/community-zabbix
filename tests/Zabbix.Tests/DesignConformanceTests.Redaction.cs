@@ -82,8 +82,11 @@ public sealed partial class DesignConformanceTests
     /// families"), so the SDK's own log sites that a failure reaches write a classified detail in place of the exception
     /// object: through an unredacted logger, a refusal's words, bare or inside another failure, reach neither the message,
     /// the state nor the exception. 4003 is a call's failure, 4007 a logout's and 5003 a watcher's tick; in the push plane,
-    /// 3100 and 3108 a delivery's (a caller's own delegate may throw a trapper's or a server's refusal, which the send loop
-    /// keeps the batch for) and 7031 a passive proxy's conversation. The server's words that reach an event as text, its
+    /// 3100, 3103 and 3108 a delivery's (a caller's own delegate may throw a trapper's or a server's refusal, which the send
+    /// loop keeps the batch for, or an API's, which it doesn't) and 7031 a passive proxy's conversation. A caller's own code
+    /// may throw one anywhere it is called back: a source (3002, 3107), a poll's cycle (3005), an observable instrument
+    /// (3019), an item handler (3211), a listener's handler (6005, 6007), and a proxy's data provider, task handler, stats
+    /// provider and configuration handler (7017, 7018, 7033, 7034). The server's words that reach an event as text, its
     /// <c>info</c>, are a classified parameter: 3201, 3203, 7012 and 7031.
     /// </summary>
     [Fact]
@@ -91,7 +94,9 @@ public sealed partial class DesignConformanceTests
     {
         List<MethodInfo> sites = [.. new[] { typeof(ZabbixClient).Assembly, typeof(Hosting.ZabbixSendLoop).Assembly, typeof(ZabbixPassiveProxy).Assembly }.SelectMany(FailureLogSites)];
 
-        Assert.Equal(["DeliveryFaulted", "DeliveryGivenUp", "Failed", "LogoutFailed", "ProxyConversationFailed", "WatcherTickFailed"],
+        Assert.Equal(["AgentSourceFailed", "DeliveryDefect", "DeliveryFaulted", "DeliveryGivenUp", "Failed", "HandlerFaulted", "HandlerFaultedLate", "ItemHandlerFaulted", "LogoutFailed",
+            "MeterObserveFaulted", "PollCycleFailed", "ProxyConfigHandlerFailed", "ProxyConversationFailed", "ProxyProviderFailed", "ProxyStatsProviderFailed", "ProxyTaskHandlerFailed",
+            "SourceReleaseFaulted", "WatcherTickFailed"],
             sites.Select(site => site.Name).Order(StringComparer.Ordinal));
         AssertNone(RefusalLeaks(sites));
         AssertNone(UnclassifiedPeerWords(PeerWordsParameters));
@@ -147,17 +152,19 @@ public sealed partial class DesignConformanceTests
                 && method.GetParameters().Any(parameter => parameter.ParameterType == typeof(Exception)));
 
     /// <summary>
-    /// Invokes each method with an API refusal whose <c>data</c> holds <see cref="PeerWords"/>, bare and inside another
-    /// failure, and a trapper's refusal whose <c>info</c> holds them, and returns <c>Type.Method</c> for each whose record
-    /// carried them in its message, state or exception.
+    /// Invokes each method with an API refusal whose <c>data</c> holds <see cref="PeerWords"/>, bare, inside another
+    /// failure, and second among an aggregate's failures (an observable instrument's callbacks fail together), and a
+    /// trapper's refusal whose <c>info</c> holds them, and returns <c>Type.Method</c> for each whose record carried them in
+    /// its message, state or exception.
     /// </summary>
     internal static IEnumerable<string> RefusalLeaks(IEnumerable<MethodInfo> methods)
     {
         var refusal = new ZabbixApiException(-32602, "Invalid params.", $"Invalid parameter \"/1/name\": {PeerWords}.", "item.get");
         var trapper = new ZabbixTrapperRefusedException("failed", PeerWords);
+        var mixed = new AggregateException(new InvalidOperationException("The sample failure."), refusal);
         foreach (MethodInfo method in methods)
         {
-            foreach (Exception failure in new Exception[] { refusal, new AggregateException(refusal), trapper })
+            foreach (Exception failure in new Exception[] { refusal, new AggregateException(refusal), mixed, trapper })
             {
                 var collector = new FakeLogCollector();
                 var logger = new FakeLogger(collector);

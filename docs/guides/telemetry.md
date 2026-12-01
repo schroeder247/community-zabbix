@@ -128,15 +128,23 @@ These events are worth an alert:
 | 1102 | An HA node couldn't be connected. |
 | 2000 | A store's backend failed. |
 | 2100 | A store dropped records. |
+| 3002, 3003, 3005 | An agent's source or loop faulted, or a poll cycle failed. |
 | 3008 | Values were abandoned at stop. |
 | 3011–3016 | An agent left out an application's instrument or series, or a push agent has meter values and no host. |
-| 5003 | A watcher tick failed. |
+| 3103, 3108 | The send loop dropped a batch: its handler kept failing, or its retries stopped. |
+| 3302, 3305 | An agent or proxy failed to stop, after a failed start or when it was disposed. |
 | 6003 | A listener refused a connection. |
+| 6005, 6007 | A listener's handler failed on a request. |
+| 6102 | The trapper couldn't store values it received. |
 | 7001, 7002 | A proxy couldn't pull its configuration. |
 | 7012 | The server disabled uploads. |
+| 7019 | A proxy dropped a task's result. |
 | 7030 | A proxy loop faulted. |
 | 7040 | Rows the server refused were dropped. |
 | 8102 | An agent lost its session with a .NET application ([.NET applications](dotnet-applications.md#events)). |
+
+Every event logged at `Error` is here: each one lost work for good or stopped a component. A failure the next turn retries,
+such as a watcher's tick (5003) or a delivery that threw (3100), is a `Warning`.
 
 A refusal a peer can repeat at will (6002, 6003, 7020) is logged once an hour per peer or key and reason. Every occurrence still counts on the
 instruments.

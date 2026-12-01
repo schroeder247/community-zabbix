@@ -60,7 +60,7 @@ public sealed class AdversarialProxyHardeningTests
         await listener.OnStoppingAsync(TestContext.Current.CancellationToken).WaitAsync(Failsafe, TimeProvider.System, TestContext.Current.CancellationToken);
 
         Assert.Equal(3, transport.Calls);                                                    // two failures, then the unbind that ends the loop
-        Assert.Equal(2, logs.GetSnapshot().Count(record => record.Id.Id == 6008 && record.Level == LogLevel.Error));
+        Assert.Equal(2, logs.GetSnapshot().Count(record => record.Id.Id == 6008 && record.Level == LogLevel.Warning));   // the next turn accepts again: nothing is lost
     }
 
     [Fact]
@@ -146,7 +146,7 @@ public sealed class AdversarialProxyHardeningTests
         await ZabbixProxyPaging.HandleTasksAsync(response, (task, _) => ValueTask.FromResult<ZabbixProxyTaskResult?>(new ZabbixProxyTaskResult(ZabbixProxyTaskType.RemoteCommandResult, task.Clock, task.Ttl, status: 0, "ok", 0UL)),
             tasks, new FakeLogger(logs), "proxy-01", TestContext.Current.CancellationToken);
 
-        Assert.Contains(logs.GetSnapshot(), record => record.Id.Id == 7019 && record.Level == LogLevel.Error);
+        Assert.Contains(logs.GetSnapshot(), record => record.Id.Id == 7019 && record.Level == LogLevel.Warning);
     }
 
     [Theory]

@@ -33,13 +33,14 @@ public sealed partial class DesignConformanceTests
     /// <summary>
     /// The Error events a library may write (docs/design/decisions.md, "Each layer owns its log and telemetry"): each is a
     /// failure the library swallowed to keep a loop, a listener or a store going, which lost work for good (a value, a
-    /// record or a result dropped) or stopped a component. A swallowed failure whose loop retries the same work on its next
-    /// turn loses nothing, so it is Warning (5003: the next tick reads from where the failed one started); a refusal is
-    /// Warning. A failure whose exception is handed back to the caller is the caller's to judge, so the library logs it at
-    /// Debug; logging it at Error would write it twice, once per retry, as an error nobody failed to handle (Logging in
-    /// .NET, "Log level").
+    /// record or a result dropped) or stopped a component: 3108 drops the batch its retries stopped on, 6007 is a handler's
+    /// failure, as 6005 is, only later. A swallowed failure whose loop retries the same work on its next turn loses nothing,
+    /// so it is Warning (5003: the next tick reads from where the failed one started; 3100: the send loop keeps the batch
+    /// and offers it again; 6008: the accept loop accepts again); a refusal is Warning. A failure whose exception is handed
+    /// back to the caller is the caller's to judge, so the library logs it at Debug; logging it at Error would write it
+    /// twice, once per retry, as an error nobody failed to handle (Logging in .NET, "Log level").
     /// </summary>
-    private static readonly HashSet<int> TerminalErrorEvents = [2000, 3002, 3003, 3005, 3100, 3103, 3302, 3305, 6005, 6008, 6102, 7019, 7030, 7040];
+    private static readonly HashSet<int> TerminalErrorEvents = [2000, 3002, 3003, 3005, 3103, 3108, 3302, 3305, 6005, 6007, 6102, 7030, 7040];
 
     [Fact]
     public void Only_a_swallowed_outcome_is_logged_as_an_error()

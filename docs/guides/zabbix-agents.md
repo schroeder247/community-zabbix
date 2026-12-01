@@ -506,9 +506,9 @@ alert:
 
 | Event | Level | Meaning |
 | --- | --- | --- |
-| 3005, 3002, 3003 | Error | A poll cycle, a source, or a loop failed. The agent goes on. |
-| 3104 | Warning | A batch wasn't acknowledged and is retried. |
-| 3105, 3103 | Warning, Error | A batch was rejected and dropped. |
+| 3005, 3002, 3003 | Error | A poll cycle, a source, or a loop failed. The cycle's values are lost, the source ends, and a send loop that faults stops. |
+| 3104, 3100 | Warning | A batch wasn't acknowledged, or its delivery threw, and is retried. |
+| 3105, 3103, 3108 | Warning, Error, Error | A batch was rejected and dropped, or dropped when its retries stopped. |
 | 3106, 3008, 3007 | Warning | Values were lost at stop. |
 | 2100 | Warning | A store dropped records (its policy, logged at the 1st, 10th, 100th, …). |
 | 3201, 3203 | Warning | The server refused the active checks request or the agent data. |
