@@ -146,7 +146,7 @@ public sealed class AdversarialProxyHardeningTests
         await ZabbixProxyPaging.HandleTasksAsync(response, (task, _) => ValueTask.FromResult<ZabbixProxyTaskResult?>(new ZabbixProxyTaskResult(ZabbixProxyTaskType.RemoteCommandResult, task.Clock, task.Ttl, status: 0, "ok", 0UL)),
             tasks, new FakeLogger(logs), "proxy-01", TestContext.Current.CancellationToken);
 
-        Assert.Contains(logs.GetSnapshot(), record => record.Id.Id == 7021 && record.Level == LogLevel.Warning);
+        Assert.Contains(logs.GetSnapshot(), record => record.Id.Id == 7019 && record.Level == LogLevel.Error);
     }
 
     [Theory]

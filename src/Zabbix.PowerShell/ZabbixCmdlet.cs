@@ -281,8 +281,8 @@ public abstract class ZabbixCmdlet : PSCmdlet, IDisposable
                 break;
             case LogWrite { Level: LogLevel.Warning } narrative when IsWireFailureNarrative(narrative.EventId.Id):
                 // The server's own protocol narrating the failure the operation is about to throw (a TLS peer that
-                // refused, an agent that could not be asked, a refused request): held, and written as a warning only
-                // when the operation did not fail with it.
+                // refused, an agent or a server that refused the request): held, and written as a warning only when the
+                // operation did not fail with it.
                 held.Narratives.Add(narrative);
                 break;
             case LogWrite { Level: >= LogLevel.Error, Exception: not null } error:
@@ -381,10 +381,10 @@ public abstract class ZabbixCmdlet : PSCmdlet, IDisposable
     // The SDK's "JSON-RPC {Method} #{RequestId} answered error …" (Zabbix ApiLog.ApiError).
     private const int ApiAnsweredError = 4001;
 
-    // The wire's Warning events that narrate one exchange's failure (Zabbix.Wire WireLog): values refused (1007),
-    // redirected and not followed (1008, 1111), a send stopped with values unconfirmed (1009), a TLS peer that refused
-    // (1103), an agent that could not be asked or refused (1201, 1202), a server wire request refused (1301).
-    private static bool IsWireFailureNarrative(int eventId) => eventId is 1007 or 1008 or 1009 or 1103 or 1111 or 1201 or 1202 or 1301;
+    // The wire's Warning events that narrate one exchange's failure (Zabbix.Wire WireLog): values refused (1007), a TLS
+    // peer that refused (1103), an agent that refused (1202), a server wire request refused (1301). A failure the wire hands
+    // back (1003, 1008, 1009, 1111, 1201, 1302) is Debug, and goes to the debug stream.
+    private static bool IsWireFailureNarrative(int eventId) => eventId is 1007 or 1103 or 1202 or 1301;
 
     private bool Abandon(ZabbixConnection? connection, in ZabbixOperation span, Exception failure)
     {

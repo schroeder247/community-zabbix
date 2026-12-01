@@ -807,6 +807,11 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   `NotImplemented`, as the server's `MethodNotFound` is. `ZabbixReferenceAmbiguous` carries a `ZabbixParameterException`
   (an `ArgumentException`) on every path, so `catch [System.Reflection.AmbiguousMatchException]` no longer catches it. A
   session's start and stop failures (14201, 14202), which the command writes as its error, are logged at Debug.
+- **One rule for a failure's log level.** A failure handed back to the caller is Debug, a refusal is Warning, a failure
+  a loop retries on its next turn is Warning, and one that loses work for good or stops a component is Error
+  (`decisions.md`). So the wire's handed-back redirects, stopped sends, unfollowed redirects and failed agent reads
+  (1008, 1009, 1111, 1201) are Debug, a failed watcher tick (5003) is Warning, and a proxy task result the store drops is
+  Error and moves into the history-and-tasks block as 7019; the stats provider's failure is now 7033.
 
 ### Known limitations
 

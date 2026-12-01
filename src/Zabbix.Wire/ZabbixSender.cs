@@ -347,7 +347,7 @@ internal sealed partial class ZabbixSender : IDisposable
         }
         catch (ZabbixRedirectException redirected)
         {
-            WireLog.SenderRedirected(_logger, Destination, redirected.Redirect?.ToString() ?? redirected.Message);
+            WireLog.SenderRedirected(_logger, Destination, redirected.Redirect);
             throw;
         }
         catch (ZabbixTrapperRefusedException refused)

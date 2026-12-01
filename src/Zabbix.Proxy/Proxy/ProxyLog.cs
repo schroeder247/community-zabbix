@@ -7,8 +7,8 @@ namespace Community.Zabbix.Proxy;
 
 /// <summary>
 /// Defines the proxy layer's log events. Ids 7000–7099: 700x the
-/// configuration, 701x history, 702x the trapper's admission, 703x the loops and the passive conversations, 704x pages the
-/// server refuses for their content.
+/// configuration, 701x history and the server's tasks, 702x the trapper's admission, 703x the loops and the passive
+/// conversations, 704x pages the server refuses for their content.
 /// </summary>
 internal static partial class ProxyLog
 {
@@ -68,9 +68,12 @@ internal static partial class ProxyLog
     [LoggerMessage(EventId = 7018, Level = LogLevel.Warning, Message = "Proxy {Proxy}: the task handler failed on a type {Type} task")]
     public static partial void ProxyTaskHandlerFailed(ILogger logger, string proxy, ZabbixProxyTaskType type, Exception exception);
 
-    /// <summary>A registered <see cref="ZabbixProxyStatisticsCallback"/> threw answering <c>zabbix.stats</c>; the reply carries no data.</summary>
-    [LoggerMessage(EventId = 7019, Level = LogLevel.Warning, Message = "Proxy {Proxy}: the stats provider failed")]
-    public static partial void ProxyStatsProviderFailed(ILogger logger, string proxy, Exception exception);
+    /// <summary>
+    /// The tasks store did not keep a task's result (full under its policy, or closed): the server is never told the task ran.
+    /// Error: the result is lost for good.
+    /// </summary>
+    [LoggerMessage(EventId = 7019, Level = LogLevel.Error, Message = "Proxy {Proxy}: the result of a type {Type} task was not kept: the tasks store is full or closed")]
+    public static partial void ProxyTaskResultDropped(ILogger logger, string proxy, ZabbixProxyTaskType type);
 
     // ----- 702x: admission -----------------------------------------------------------------------------------------
 
@@ -84,10 +87,6 @@ internal static partial class ProxyLog
     [LoggerMessage(EventId = 7030, Level = LogLevel.Error, Message = "Proxy {Proxy}: the {Loop} loop faulted and has stopped")]
     public static partial void ProxyLoopFaulted(ILogger logger, string proxy, string loop, Exception exception);
 
-    /// <summary>The tasks store did not keep a task's result (full under its policy, or closed): the server is never told the task ran.</summary>
-    [LoggerMessage(EventId = 7021, Level = LogLevel.Warning, Message = "Proxy {Proxy}: the result of a type {Type} task was not kept: the tasks store is full or closed")]
-    public static partial void ProxyTaskResultDropped(ILogger logger, string proxy, ZabbixProxyTaskType type);
-
     /// <summary>A passive conversation with the server ended without its acknowledgement; what it carried is kept.</summary>
     [LoggerMessage(EventId = 7031, Level = LogLevel.Warning, Message = "Proxy {Proxy}: the {Request} conversation with {Peer} failed: {Reason}")]
     public static partial void ProxyConversationFailed(ILogger logger, string proxy, string request, string? peer, string reason, Exception? exception = null);
@@ -95,6 +94,10 @@ internal static partial class ProxyLog
     /// <summary>A registered <see cref="ZabbixPassiveProxyConfigurationCallback"/> vetoed an incoming configuration; the held configuration is kept.</summary>
     [LoggerMessage(EventId = 7032, Level = LogLevel.Warning, Message = "Proxy {Proxy}: the configuration handler vetoed revision {Revision}: {Reason}")]
     public static partial void ProxyConfigVetoed(ILogger logger, string proxy, long revision, string reason);
+
+    /// <summary>A registered <see cref="ZabbixProxyStatisticsCallback"/> threw answering <c>zabbix.stats</c>; the reply carries no data.</summary>
+    [LoggerMessage(EventId = 7033, Level = LogLevel.Warning, Message = "Proxy {Proxy}: the stats provider failed")]
+    public static partial void ProxyStatsProviderFailed(ILogger logger, string proxy, Exception exception);
 
     // ----- 704x: pages the server refuses for their content -------------------------------------------------------
 

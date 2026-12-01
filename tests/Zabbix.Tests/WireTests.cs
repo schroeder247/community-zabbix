@@ -391,7 +391,7 @@ public sealed class WireTests
 
         await Assert.ThrowsAsync<SocketException>(async () => await getter.GetAsync("agent.ping", TestContext.Current.CancellationToken));
 
-        Assert.Contains(logs.GetSnapshot(), record => record.Id.Id == 1201 && record.Level == Microsoft.Extensions.Logging.LogLevel.Warning);
+        Assert.Contains(logs.GetSnapshot(), record => record.Id.Id == 1201 && record.Level == Microsoft.Extensions.Logging.LogLevel.Debug);
     }
 
     [Theory]

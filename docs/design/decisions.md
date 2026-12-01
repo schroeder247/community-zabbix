@@ -361,10 +361,12 @@ Three rules hold the signals to what a consumer can use. A duration histogram ca
 boundaries in seconds (5 ms to 60 s, the OpenTelemetry request set plus the wire's 30 s deadline): without them an
 OpenTelemetry SDK applies its millisecond defaults and every sub-five-second duration lands in one bucket ([advice for
 histograms](https://learn.microsoft.com/dotnet/core/diagnostics/metrics-instrumentation#using-advice-to-customize-histogram-instruments)).
-A failure whose exception is handed back to the caller is logged at Debug, because the caller decides what it means and
-logs it once; Error is kept for an outcome the library swallows to keep a loop, a listener or a store going ([log
-level](https://learn.microsoft.com/dotnet/core/extensions/logging/overview#log-level)); `DesignConformanceTests.EventIds`
-lists those events. A peer's free text (an API error's `data`, a trapper's or agent's `info`) echoes the request's
+One rule sets a failure's level ([log
+level](https://learn.microsoft.com/dotnet/core/extensions/logging/overview#log-level)): a failure whose exception is handed
+back to the caller is Debug, because the caller decides what it means and logs it once; a refusal is Warning; a failure a
+loop swallows is Warning when the loop's next turn retries the same work, so nothing is lost, and Error when work is lost
+for good (a value, a record or a result is dropped) or a component stops. `DesignConformanceTests.EventIds` lists the
+Error events. A peer's free text (an API error's `data`, a trapper's or agent's `info`) echoes the request's
 values, so it is classified `ZabbixDataClassifications.PeerText` and written as `[redacted]` (`ZabbixPeerTextRedactor`;
 erased by the fallback when no policy names it). A refusal's `Message` carries the same words, so an event a failure
 reaches (the SDK's 4003, 4007 and 5003) writes a refusal, bare or inside another failure, as that classified detail and
@@ -410,8 +412,9 @@ blocks extend that to the family, and an id, once released, keeps its meaning.
 
 An event on a hot path (every request, batch or tick) is `Debug`, never `Information`: its counts are a meter's. The
 `Information` events of the client packages are the rare ones, an API version read, a session renewed, a redirect
-followed, a watcher stopped. A failure is logged once, by the façade that made the exchange, at its level; the node
-list's own account of it (1106) is `Debug`. *Consequence:* `DesignConformanceTests` holds every event in its package's
+followed, a watcher stopped. A failure is logged once, by the façade that made the exchange, at Debug as it hands the
+failure back (1003, 1008, 1009, 1201, 1302); the node list's own account of it (1106, and 1111 for a redirect it did not
+follow) is `Debug` too. *Consequence:* `DesignConformanceTests` holds every event in its package's
 block and the client packages' `Information` events to that list. The send loop's outcomes are 3100–3106, the active
 agent's conversation 32xx and the connector endpoint's 63xx.
 

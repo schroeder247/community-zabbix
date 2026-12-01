@@ -360,7 +360,7 @@ public sealed class WatcherTests
         Assert.Equal(2, watcher.SucceededPollCount);
         CollectedMeasurement<long> failure = Assert.Single(w.Failures.GetMeasurementSnapshot());
         Assert.True(failure.Tags.ContainsKey("error.type"));
-        Assert.Contains(w.Logs.GetSnapshot(), record => record.Id.Id == 5003 && record.Level == LogLevel.Error);
+        Assert.Contains(w.Logs.GetSnapshot(), record => record.Id.Id == 5003 && record.Level == LogLevel.Warning);
         Assert.True(await reading.MoveNextAsync());
         Assert.Equal("2", reading.Current.Value);                                            // the value the failed tick would have read
     }

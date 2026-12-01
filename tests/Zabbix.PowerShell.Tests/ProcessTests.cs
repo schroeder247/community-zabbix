@@ -440,7 +440,8 @@ public sealed class ProcessTests
     public async Task Otlp_export_carries_a_command_with_no_connection()
     {
         // A connection-less command (Get-ZbxAgentItem, Send-ZbxData -Server) holds its own lease on the exporters, so its
-        // logs and spans are exported with no Connect-ZbxServer in the process.
+        // logs and spans are exported with no Connect-ZbxServer in the process. The getter's account of its failure (1201)
+        // is Debug, the failure being handed back, so the exported level is Debug here.
         await using FakeZabbix server = await FakeZabbix.StartAsync();
         string script = $"""
             {await ModulePathAsync()}
@@ -453,6 +454,7 @@ public sealed class ProcessTests
         {
             ["OTEL_EXPORTER_OTLP_ENDPOINT"] = server.BaseAddress.ToString().TrimEnd('/'),
             ["OTEL_EXPORTER_OTLP_PROTOCOL"] = "http/protobuf",
+            ["Logging__LogLevel__Default"] = "Debug",
         });
 
         Assert.True(exit == 0, output);

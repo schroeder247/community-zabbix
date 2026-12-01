@@ -520,7 +520,7 @@ public sealed class PassiveProxyTests
 
         Assert.Equal("success", answer.GetProperty("response").GetString());
         Assert.Empty(answer.GetProperty("data").EnumerateObject());
-        Assert.Contains(proxy.Logs.GetSnapshot(), record => record.Id.Id == 7019 && record.Level == LogLevel.Warning);
+        Assert.Contains(proxy.Logs.GetSnapshot(), record => record.Id.Id == 7033 && record.Level == LogLevel.Warning);
     }
 
     [Fact]

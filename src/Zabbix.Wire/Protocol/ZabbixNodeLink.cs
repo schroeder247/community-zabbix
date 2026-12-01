@@ -256,7 +256,7 @@ internal sealed class ZabbixNodeLink : IDisposable
     {
         if (redirected)
         {
-            WireLog.RedirectRefused(_logger, attempt.Node, redirect.ToString(), SequentialRedirects);
+            WireLog.RedirectRefused(_logger, attempt.Node, redirect, SequentialRedirects);
             attempt.KeepList = true;                                                        // upstream returns before zbx_addrs_failover
             throw new ZabbixRedirectException(SequentialRedirects, redirect);
         }
@@ -281,7 +281,7 @@ internal sealed class ZabbixNodeLink : IDisposable
             // Upstream walks the list: any entry of a newer revision refuses the redirect; the (one) older redirect entry goes.
             if (_entries.Any(entry => entry.Revision > redirect.Revision))
             {
-                WireLog.RedirectRefused(_logger, attempt.Node, redirect.ToString(), StaleRedirect);
+                WireLog.RedirectRefused(_logger, attempt.Node, redirect, StaleRedirect);
                 throw new ZabbixRedirectException(StaleRedirect, redirect);
             }
             int held = _entries.FindIndex(entry => entry.Revision != 0);

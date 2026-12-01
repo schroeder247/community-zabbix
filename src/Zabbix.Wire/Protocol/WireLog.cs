@@ -35,12 +35,18 @@ internal static partial class WireLog
     [LoggerMessage(EventId = 1007, Level = LogLevel.Warning, Message = "{Destination} refused the values: response {Response}, info {Info}")]
     public static partial void SenderRefused(ILogger logger, string destination, [ZabbixPeerText] string response, [ZabbixPeerText] string? info);
 
-    /// <summary>A proxy group sent the values elsewhere and the sender's exchange does not follow redirects; nothing was taken.</summary>
-    [LoggerMessage(EventId = 1008, Level = LogLevel.Warning, Message = "{Destination} redirected the values ({Redirect}) and the sender's exchange does not follow redirects; nothing was taken")]
-    public static partial void SenderRedirected(ILogger logger, string destination, string redirect);
+    /// <summary>
+    /// A proxy group sent the values elsewhere and the sender's exchange does not follow redirects; nothing was taken. Debug:
+    /// the failure is handed back, as 1003's is.
+    /// </summary>
+    [LoggerMessage(EventId = 1008, Level = LogLevel.Debug, Message = "{Destination} redirected the values ({Redirect}) and the sender's exchange does not follow redirects; nothing was taken")]
+    public static partial void SenderRedirected(ILogger logger, string destination, ZabbixRedirect? redirect);
 
-    /// <summary>A send of several frames stopped at a failed one (logged above it) after earlier frames were taken.</summary>
-    [LoggerMessage(EventId = 1009, Level = LogLevel.Warning, Message = "Sending to {Destination} stopped after {Frames} frame(s) were taken ({Taken} value(s)); {Unconfirmed} value(s) were not confirmed")]
+    /// <summary>
+    /// A send of several frames stopped at a failed one (logged above it) after earlier frames were taken. Debug: the caller
+    /// gets the incomplete or canceled send, with what was taken.
+    /// </summary>
+    [LoggerMessage(EventId = 1009, Level = LogLevel.Debug, Message = "Sending to {Destination} stopped after {Frames} frame(s) were taken ({Taken} value(s)); {Unconfirmed} value(s) were not confirmed")]
     public static partial void SenderStopped(ILogger logger, string destination, int frames, int taken, int unconfirmed);
 
     // ----- 1100: the exchange ---------------------------------------------------------------------------------
@@ -93,9 +99,12 @@ internal static partial class WireLog
     [LoggerMessage(EventId = 1110, Level = LogLevel.Information, Message = "{Node} reset its redirect; sending again from {Next}")]
     public static partial void RedirectReset(ILogger logger, ZabbixServerNode node, ZabbixServerNode next);
 
-    /// <summary>A redirect was not followed: a second one in one exchange, or older than the one followed. Nothing was taken.</summary>
-    [LoggerMessage(EventId = 1111, Level = LogLevel.Warning, Message = "{Node} redirected the exchange ({Redirect}) and it was not followed: {Reason}")]
-    public static partial void RedirectRefused(ILogger logger, ZabbixServerNode node, string redirect, string reason);
+    /// <summary>
+    /// A redirect was not followed: a second one in one exchange, or older than the one followed. Nothing was taken. Debug, as
+    /// 1106 is: the façade that made the exchange logs the failure it hands back.
+    /// </summary>
+    [LoggerMessage(EventId = 1111, Level = LogLevel.Debug, Message = "{Node} redirected the exchange ({Redirect}) and it was not followed: {Reason}")]
+    public static partial void RedirectRefused(ILogger logger, ZabbixServerNode node, ZabbixRedirect redirect, string reason);
 
     /// <summary>
     /// After a notification, listening for a redirect ended without one: the peer closed, the deadline passed, or the
@@ -110,7 +119,8 @@ internal static partial class WireLog
     [LoggerMessage(EventId = 1200, Level = LogLevel.Debug, Message = "Agent {Destination} answered {Key}: supported {Supported}")]
     public static partial void GetterAnswered(ILogger logger, string destination, [ZabbixItemKeyData] ZabbixItemKey key, bool supported);
 
-    [LoggerMessage(EventId = 1201, Level = LogLevel.Warning, Message = "Agent {Destination} could not be asked for the value of item key \"{Key}\"")]
+    /// <summary>The agent could not be asked. Debug: the exception is the caller's, as 1003's and 1302's are.</summary>
+    [LoggerMessage(EventId = 1201, Level = LogLevel.Debug, Message = "Agent {Destination} could not be asked for the value of item key \"{Key}\"")]
     public static partial void GetterFailed(ILogger logger, string destination, [ZabbixItemKeyData] ZabbixItemKey key, Exception exception);
 
     /// <summary>The agent refused the request as a whole (a root <c>error</c>), not one key.</summary>

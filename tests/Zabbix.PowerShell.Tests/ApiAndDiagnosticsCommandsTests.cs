@@ -108,16 +108,17 @@ public sealed class ApiAndDiagnosticsCommandsTests
     [Fact]
     public void One_wire_failure_writes_one_record_and_no_warning()
     {
-        // The getter's own narrative of the failure (event 1201) and the error record say the same thing once: the
-        // narrative is held, and written only with -Verbose when the operation fails with it.
+        // The getter's own account of the failure (event 1201) is Debug, since the failure is handed back: the error
+        // record says it once, and the account is written only with -Debug.
         using Shell shell = Shell.Open();
 
         Run run = shell.Invoke("Get-ZbxAgentItem -Agent 127.0.0.1:1 -Key agent.ping -Timeout 1");
-        Run verbose = shell.Invoke("Get-ZbxAgentItem -Agent 127.0.0.1:1 -Key agent.ping -Timeout 1 -Verbose");
+        Run debug = shell.Invoke("Get-ZbxAgentItem -Agent 127.0.0.1:1 -Key agent.ping -Timeout 1 -Debug");
 
         Assert.Single(run.Errors);
         Assert.Empty(run.Warnings);
-        Assert.Contains(verbose.Verbose, line => line.Contains("Agent 127.0.0.1:1 could not be asked", StringComparison.Ordinal));
+        Assert.Empty(run.Debug);
+        Assert.Contains(debug.Debug, line => line.Contains("Agent 127.0.0.1:1 could not be asked", StringComparison.Ordinal));
     }
 
     [Theory]

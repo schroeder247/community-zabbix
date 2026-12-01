@@ -135,7 +135,7 @@ public sealed class RedirectTests
         Assert.Contains("sequential redirect responses detected", failed.Message, StringComparison.Ordinal);
         Assert.Equal("redirect", ZabbixErrorType.Of(failed));
         Assert.Equal(0, third.Frames.Reader.Count);
-        Assert.Contains(logs.GetSnapshot(), record => record.Id.Id == 1111 && record.Level == LogLevel.Warning);
+        Assert.Contains(logs.GetSnapshot(), record => record.Id.Id == 1111 && record.Level == LogLevel.Debug);
     }
 
     [Fact]
@@ -180,7 +180,7 @@ public sealed class RedirectTests
         ZabbixSendOutcome delivery = await sender.DeliverAsync([Value], TestContext.Current.CancellationToken);
 
         Assert.Equal(ZabbixSendOutcome.Retried, delivery);
-        Assert.Contains(logs.GetSnapshot(), record => record.Id.Id == 1008 && record.Level == LogLevel.Warning);
+        Assert.Contains(logs.GetSnapshot(), record => record.Id.Id == 1008 && record.Level == LogLevel.Debug);
     }
 
     [Fact]
