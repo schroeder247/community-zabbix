@@ -378,9 +378,6 @@ public readonly struct ZabbixItemKey : IEquatable<ZabbixItemKey>, ISpanParsable<
     /// <returns>The text.</returns>
     public override string ToString() => _text ?? string.Empty;
 
-    /// <summary>Whether this is the default value, which names no item: written as <c>""</c>, the server would refuse it.</summary>
-    internal bool IsDefault => _text is null;
-
     /// <inheritdoc/>
     public string ToString(string? format, IFormatProvider? formatProvider)
     {
@@ -435,8 +432,8 @@ internal sealed class ZabbixItemKeyConverter : JsonConverter<ZabbixItemKey>
     public override void Write(Utf8JsonWriter writer, ZabbixItemKey value, JsonSerializerOptions options)
     {
         ArgumentNullException.ThrowIfNull(writer);
-        // The default value names no item, as a default ZabbixPeer or ZabbixField<T> names nothing: refused, never sent as "".
-        if (value.IsDefault) throw new ArgumentException("An item key names no item: parse one, or take one from ZabbixItemKeys.", nameof(value));
+        // The default value is written as "", which the server refuses for a key it needs. It isn't refused here: the module's
+        // -AdditionalProperty set leaves a request's typed key unset and gives key_ in the property bag, which replaces it.
         writer.WriteStringValue(value.ToString());
     }
 }
