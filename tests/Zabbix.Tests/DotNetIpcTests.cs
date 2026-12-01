@@ -415,7 +415,9 @@ public sealed class DotNetIpcTests
 
         await ZabbixDotNetIpcClient.ProcessInfoAsync(port.Endpoint, TimeProvider.System, Ct);
 
-        Assert.Equal([TokenImpersonationLevel.Identification], port.ClientLevels);
+        // Identification lets the server learn who the client is and nothing more: it holds an identification token, or is
+        // refused the impersonation outright (None). Impersonation or Delegation would let it act as the agent.
+        Assert.True(Assert.Single(port.ClientLevels) < TokenImpersonationLevel.Impersonation, $"the server could act as the client at {port.ClientLevels[0]}");
     }
 
     // ---- the protocol's layout, written here from ipc-protocol.md ----
@@ -667,23 +669,32 @@ internal sealed class FakeDiagnosticsPort : IAsyncDisposable
             lock (_held) _held.Add(connection);
             return;
         }
-        // A pipe's dispose disconnects it, and what its client hasn't read yet goes with it (a flush only empties the
-        // stream's own buffer), so the server waits for the client to read the reply first: WaitForPipeDrain, which is
-        // FlushFileBuffers. A socket's close leaves what was written readable.
+        // A pipe's server waits for its client to read the reply before it closes, as the pipe's documentation asks before a
+        // disconnect (FlushFileBuffers, which WaitForPipeDrain is; a flush only empties the stream's own buffer). A
+        // socket's close leaves what was written readable.
         if (OperatingSystem.IsWindows() && connection is NamedPipeServerStream drained) drained.WaitForPipeDrain();
         await connection.DisposeAsync();
     }
 
-    // The level the pipe's client let the server act as it at: the token the server holds while it runs as the client.
+    // The level the pipe's client let the server act as it at: the token the server holds while it runs as the client. A
+    // client that allowed only Identification may have the impersonation refused outright (an unelevated server is), which
+    // is the same answer, a server that can't act as it: None, and the connection is still answered.
     [System.Runtime.Versioning.SupportedOSPlatform("windows")]
     private static TokenImpersonationLevel ClientLevel(NamedPipeServerStream pipe)
     {
         TokenImpersonationLevel level = TokenImpersonationLevel.None;
-        pipe.RunAsClient(() =>
+        try
         {
-            using WindowsIdentity? client = WindowsIdentity.GetCurrent(ifImpersonating: true);
-            level = client?.ImpersonationLevel ?? TokenImpersonationLevel.None;
-        });
+            pipe.RunAsClient(() =>
+            {
+                using WindowsIdentity? client = WindowsIdentity.GetCurrent(ifImpersonating: true);
+                level = client?.ImpersonationLevel ?? TokenImpersonationLevel.None;
+            });
+        }
+        catch (Exception refused) when (refused is IOException or UnauthorizedAccessException or System.Security.SecurityException)
+        {
+            level = TokenImpersonationLevel.None;
+        }
         return level;
     }
 }
