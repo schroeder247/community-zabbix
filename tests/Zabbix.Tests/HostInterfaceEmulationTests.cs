@@ -31,6 +31,10 @@ public sealed class HostInterfaceEmulationTests
         return _ => reads++ == 0 ? before : after;
     }
 
+    // A new agent interface on host 10084 as hostinterface.get reads it back: what a create or a mass add tells its own by.
+    private static string Agent(string id, string ip, string host = "10084")
+        => $$"""{"interfaceid":"{{id}}","hostid":"{{host}}","type":"1","ip":"{{ip}}","dns":"","port":"10050"}""";
+
     private static IEnumerable<string?> Texts(JsonElement list, string member) => list.EnumerateArray().Select(e => e.GetProperty(member).GetString());
 
     // A member as its text, whether the JSON holds it as a string or a number (the API takes both).
@@ -42,7 +46,7 @@ public sealed class HostInterfaceEmulationTests
     {
         using ScriptedApi api = new ScriptedApi()
             .On("apiinfo.version", "\"8.0.0\"")
-            .On("hostinterface.get", BeforeThenAfter("""[{"interfaceid":"30","hostid":"10084"}]""", """[{"interfaceid":"30","hostid":"10084"},{"interfaceid":"31","hostid":"10084"}]"""))
+            .On("hostinterface.get", BeforeThenAfter("""[{"interfaceid":"30","hostid":"10084"}]""", """[{"interfaceid":"30","hostid":"10084"},""" + Agent("31", "10.0.0.2") + "]"))
             .On("host.massadd", """{"hostids":["10084"]}""");
         (ZabbixClient client, _) = Build(api);
 
@@ -168,7 +172,7 @@ public sealed class HostInterfaceEmulationTests
             .On("apiinfo.version", "\"8.0.0\"")
             .On("hostinterface.get", BeforeThenAfter(
                 """[{"interfaceid":"30","hostid":"10084"}]""",
-                """[{"interfaceid":"33","hostid":"10085"},{"interfaceid":"30","hostid":"10084"},{"interfaceid":"32","hostid":"10084"},{"interfaceid":"31","hostid":"10084"}]"""))
+                """[{"interfaceid":"33","hostid":"10085","type":"2","ip":"10.0.1.2","dns":"","port":"161"},{"interfaceid":"30","hostid":"10084"},{"interfaceid":"32","hostid":"10084","type":"2","ip":"10.0.0.3","dns":"","port":"161"},{"interfaceid":"31","hostid":"10084","type":"2","ip":"10.0.0.2","dns":"","port":"161"}]"""))
             .On("host.massadd", p => $$"""{"hostids":["{{p.GetProperty("hosts")[0].GetProperty("hostid").GetString()}}"]}""");
         (ZabbixClient client, _) = Build(api);
 
@@ -198,11 +202,24 @@ public sealed class HostInterfaceEmulationTests
     }
 
     [Fact]
-    public async Task A_create_on_8_0_that_finds_another_new_interface_on_the_host_says_so_rather_than_guess()
+    public async Task A_create_on_8_0_answers_with_its_own_interface_not_another_writer_s_new_one()
+    {
+        // Another writer's interface lands between the reads with the lower id; type, address and port tell them apart.
+        using ScriptedApi api = new ScriptedApi()
+            .On("apiinfo.version", "\"8.0.0\"")
+            .On("hostinterface.get", BeforeThenAfter("""[]""", "[" + Agent("31", "10.0.0.9") + "," + Agent("32", "10.0.0.2") + "]"))
+            .On("host.massadd", """{"hostids":["10084"]}""");
+        (ZabbixClient client, _) = Build(api);
+
+        Assert.Equal(32UL, await client.HostInterfaces.CreateAsync(10084, ZabbixInterface.Agent(IPAddress.Parse("10.0.0.2")), TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public async Task A_create_on_8_0_that_finds_another_identical_new_interface_on_the_host_says_so_rather_than_guess()
     {
         using ScriptedApi api = new ScriptedApi()
             .On("apiinfo.version", "\"8.0.0\"")
-            .On("hostinterface.get", BeforeThenAfter("""[]""", """[{"interfaceid":"31","hostid":"10084"},{"interfaceid":"32","hostid":"10084"}]"""))
+            .On("hostinterface.get", BeforeThenAfter("""[]""", "[" + Agent("31", "10.0.0.2") + "," + Agent("32", "10.0.0.2") + "]"))
             .On("host.massadd", """{"hostids":["10084"]}""");
         (ZabbixClient client, _) = Build(api);
 
@@ -252,11 +269,12 @@ public sealed class HostInterfaceEmulationTests
     }
 
     [Fact]
-    public async Task A_mass_add_on_8_0_is_a_host_massadd_of_the_same_request_and_answers_with_every_interface_the_hosts_gained()
+    public async Task A_mass_add_on_8_0_is_a_host_massadd_of_the_same_request_and_answers_with_the_interfaces_it_created_not_another_writer_s()
     {
+        // 34 is another writer's, which lands on 10084 between the reads: a mass add tells its own apart as a create does.
         using ScriptedApi api = new ScriptedApi()
             .On("apiinfo.version", "\"8.0.0\"")
-            .On("hostinterface.get", BeforeThenAfter("""[{"interfaceid":"30"}]""", """[{"interfaceid":"33"},{"interfaceid":"30"},{"interfaceid":"32"}]"""))
+            .On("hostinterface.get", BeforeThenAfter("""[{"interfaceid":"30"}]""", "[" + Agent("33", "10.0.0.9", "10085") + """,{"interfaceid":"30"},""" + Agent("32", "10.0.0.9") + "," + Agent("34", "10.0.0.7") + "]"))
             .On("host.massadd", """{"hostids":["10084","10085"]}""");
         (ZabbixClient client, _) = Build(api);
 
@@ -271,6 +289,25 @@ public sealed class HostInterfaceEmulationTests
         Assert.Equal(["10084", "10085"], Texts(add.GetProperty("hosts"), "hostid"));
         Assert.Equal(["10.0.0.9"], Texts(add.GetProperty("interfaces"), "ip"));
         Assert.Equal(["10084", "10085"], api.ParamsOf("hostinterface.get").First().GetProperty("hostids").EnumerateArray().Select(e => e.GetString()));
+    }
+
+    [Fact]
+    public async Task A_mass_add_on_8_0_that_finds_another_identical_new_interface_fails_as_a_create_does()
+    {
+        using ScriptedApi api = new ScriptedApi()
+            .On("apiinfo.version", "\"8.0.0\"")
+            .On("hostinterface.get", BeforeThenAfter("""[]""", "[" + Agent("32", "10.0.0.9") + "," + Agent("34", "10.0.0.9") + "]"))
+            .On("host.massadd", """{"hostids":["10084"]}""");
+        (ZabbixClient client, _) = Build(api);
+
+        InvalidOperationException failure = await Assert.ThrowsAsync<InvalidOperationException>(() => client.HostInterfaces.MassAddAsync(new ZabbixHostInterfaceMassAddRequest
+        {
+            Hosts = [new ZabbixHostInterfaceMassAddHostRequest { HostId = 10084 }],
+            Interfaces = [new ZabbixHostInterfaceMassAddInterfaceRequest { Type = ZabbixInterfaceType.Agent, Main = ZabbixInterfacePriority.Secondary, UseIP = ZabbixHostInterfaceUseIP.IP, IP = "10.0.0.9", Dns = "", Port = 10050 }],
+        }, TestContext.Current.CancellationToken));
+
+        Assert.Contains("another change to its interfaces", failure.Message, StringComparison.Ordinal);
+        Assert.Single(api.ParamsOf("host.massadd"));
     }
 
     [Fact]

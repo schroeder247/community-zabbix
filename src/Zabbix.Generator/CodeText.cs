@@ -24,8 +24,9 @@ internal static class CodeText
         => SyntaxFacts.GetKeywordKind(name) != SyntaxKind.None ? "@" + name : name;
 
     /// <summary>
-    /// A sentence for an XML doc comment: on one line; the description's own <c>&lt;c&gt;</c>, <c>&lt;b&gt;</c> and
-    /// <c>&lt;see cref="…"/&gt;</c> kept, anything else escaped; <paramref name="fallback"/> when there is none.
+    /// A sentence for an XML doc comment: on one line; the description's own <c>&lt;c&gt;</c>, <c>&lt;b&gt;</c>,
+    /// <c>&lt;see cref="…"/&gt;</c> and XML's five entities kept, anything else escaped; <paramref name="fallback"/> when
+    /// there is none.
     /// </summary>
     /// <param name="summary">The description's sentence.</param>
     /// <param name="fallback">The sentence to write when there is none.</param>
@@ -52,9 +53,13 @@ internal static class CodeText
         return plain.Trim();
     }
 
+    // The five entities XML predefines: each stands for one character, so a sentence that writes one is still markup.
+    private static readonly string[] s_entities = ["&lt;", "&gt;", "&amp;", "&quot;", "&apos;"];
+
     private static bool IsTrustedXml(string text)
     {
         string stripped = text.Replace("<c>", string.Empty).Replace("</c>", string.Empty).Replace("<b>", string.Empty).Replace("</b>", string.Empty);
+        foreach (string entity in s_entities) stripped = stripped.Replace(entity, string.Empty);
         int see;
         while ((see = stripped.IndexOf("<see cref=\"", StringComparison.Ordinal)) >= 0)
         {

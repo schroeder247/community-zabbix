@@ -35,6 +35,15 @@ public class ZabbixObjectNode<T>
         => await FindAsync(cancellationToken).ConfigureAwait(false)
             ?? throw new ZabbixNotFoundException(_objectType ?? "object", Id);
 
+    /// <summary>
+    /// Whether the object exists on the server: the Tester-Doer beside <see cref="GetAsync"/>, which throws
+    /// <see cref="ZabbixNotFoundException"/> where this answers <see langword="false"/>.
+    /// </summary>
+    /// <param name="cancellationToken">A token that cancels the call.</param>
+    /// <returns><see langword="true"/> when the server has an object with this id that the caller may read.</returns>
+    public virtual async Task<bool> ExistsAsync(CancellationToken cancellationToken = default)
+        => await FindAsync(cancellationToken).ConfigureAwait(false) is not null;
+
     /// <summary>Reads the object, if there is one.</summary>
     /// <param name="cancellationToken">A token that cancels the call.</param>
     /// <returns>The object, or <see langword="null"/> when the server has none with this id that the caller may read.</returns>

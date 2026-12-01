@@ -350,6 +350,10 @@ public partial class ZabbixClient : IZabbixNode, IDisposable, IAsyncDisposable
     /// <returns>The call's <c>result</c>, read as <typeparamref name="TResult"/>.</returns>
     /// <exception cref="ArgumentException"><paramref name="method"/> is the default value.</exception>
     /// <exception cref="ZabbixApiException">The API answered with an error object.</exception>
+    /// <exception cref="HttpRequestException">The request could not be sent, or the server answered with an HTTP failure status.</exception>
+    /// <exception cref="TimeoutException">The reply did not arrive within the call's deadline (<see cref="ZabbixClientOptions.Timeouts"/>).</exception>
+    /// <exception cref="InvalidDataException">The reply is not the API's answer to this request.</exception>
+    /// <exception cref="JsonException">The result is not what the model reads.</exception>
     /// <exception cref="ObjectDisposedException">The client was disposed.</exception>
     public virtual Task<TResult> SendAsync<TParameters, TResult>(
         ZabbixApiMethod method, TParameters parameters, JsonTypeInfo<TParameters> parametersInfo, JsonTypeInfo<TResult> resultInfo, CancellationToken cancellationToken = default)
@@ -368,6 +372,9 @@ public partial class ZabbixClient : IZabbixNode, IDisposable, IAsyncDisposable
     /// <returns>The call's <c>result</c>, as the server answered it.</returns>
     /// <exception cref="ArgumentException"><paramref name="method"/> is the default value.</exception>
     /// <exception cref="ZabbixApiException">The API answered with an error object.</exception>
+    /// <exception cref="HttpRequestException">The request could not be sent, or the server answered with an HTTP failure status.</exception>
+    /// <exception cref="TimeoutException">The reply did not arrive within the call's deadline (<see cref="ZabbixClientOptions.Timeouts"/>).</exception>
+    /// <exception cref="InvalidDataException">The reply is not the API's answer to this request.</exception>
     /// <exception cref="ObjectDisposedException">The client was disposed.</exception>
     public virtual Task<JsonElement> SendAsync<TParameters>(
         ZabbixApiMethod method, TParameters parameters, JsonTypeInfo<TParameters> parametersInfo, CancellationToken cancellationToken = default)
@@ -389,6 +396,9 @@ public partial class ZabbixClient : IZabbixNode, IDisposable, IAsyncDisposable
     /// <returns>The call's <c>result</c>, as the server answered it.</returns>
     /// <exception cref="ArgumentException"><paramref name="method"/> is the default value.</exception>
     /// <exception cref="ZabbixApiException">The API answered with an error object.</exception>
+    /// <exception cref="HttpRequestException">The request could not be sent, or the server answered with an HTTP failure status.</exception>
+    /// <exception cref="TimeoutException">The reply did not arrive within the call's deadline (<see cref="ZabbixClientOptions.Timeouts"/>).</exception>
+    /// <exception cref="InvalidDataException">The reply is not the API's answer to this request.</exception>
     /// <exception cref="ObjectDisposedException">The client was disposed.</exception>
     public virtual Task<JsonElement> SendAsync(ZabbixApiMethod method, JsonElement parameters, CancellationToken cancellationToken = default)
     {

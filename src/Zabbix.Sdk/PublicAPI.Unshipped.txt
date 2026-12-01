@@ -941,6 +941,7 @@ virtual Community.Zabbix.ZabbixNode.GetHistoryAsync(System.DateTimeOffset from, 
 virtual Community.Zabbix.ZabbixNode.GetItemsAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<Community.Zabbix.ZabbixItem!>!
 virtual Community.Zabbix.ZabbixNode.GetLatestAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<Community.Zabbix.ZabbixValue!>!
 virtual Community.Zabbix.ZabbixNode.Watch(Community.Zabbix.ZabbixWatchPlan! plan) -> Community.Zabbix.IZabbixWatcher!
+virtual Community.Zabbix.ZabbixObjectNode<T>.ExistsAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
 virtual Community.Zabbix.ZabbixObjectNode<T>.FindAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<T?>!
 virtual Community.Zabbix.ZabbixObjectNode<T>.GetAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<T!>!
 virtual Community.Zabbix.ZabbixObjectNode<T>.Id.get -> ulong

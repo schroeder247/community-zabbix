@@ -1,5 +1,6 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+using System.Collections.Immutable;
 using Microsoft.CodeAnalysis;
 
 namespace Community.Zabbix.Generator;
@@ -21,15 +22,40 @@ public sealed class ZabbixApiGenerator : IIncrementalGenerator
         // (ZabbixEmit=Models) and the clients that System.Text.Json's context must serialize them for go to another
         // (ZabbixEmit=Clients); the context itself is written before CoreCompile by the build step in Zabbix.Sdk.csproj,
         // from this same emitter.
+        // The members the last release shipped (PublicAPI.Shipped.txt, which the public-API analyzers read already): a member
+        // renamed since keeps its shipped name as an [Obsolete] forwarder (ZabbixApiEmitter.EmitRenamedForwarder).
+        IncrementalValueProvider<EquatableArray<string>> shipped = context.AdditionalTextsProvider
+            .Where(static text => Path.GetFileName(text.Path) == "PublicAPI.Shipped.txt")
+            .Select(static (text, cancellationToken) => text.GetText(cancellationToken)?.ToString() ?? string.Empty)
+            .Collect()
+            .Select(static (texts, _) => ShippedMembers(texts));
         IncrementalValuesProvider<GeneratorOutput> output = DescriptionPipeline.Select(context, static name => name == "zabbix-api.json")
             .Select(static (selected, cancellationToken) => DescriptionPipeline.Parse(selected.Text, selected.Part == "Clients" ? "Clients" : "Models", cancellationToken))
             .WithTrackingName(DescriptionPipeline.ParseStep)
-            .Select(static (parsed, cancellationToken) => DescriptionPipeline.Emit(
-                parsed,
-                static (api, part, token) => new ZabbixApiEmitter(api).Emit(part == "Clients" ? ZabbixApiPart.Clients : ZabbixApiPart.Models, token),
+            .Combine(shipped)
+            .Select(static (pair, cancellationToken) => DescriptionPipeline.Emit(
+                pair.Left,
+                (api, part, token) => new ZabbixApiEmitter(api, pair.Right).Emit(part == "Clients" ? ZabbixApiPart.Clients : ZabbixApiPart.Models, token),
                 cancellationToken))
             .WithTrackingName(DescriptionPipeline.EmitStep);
 
         context.RegisterSourceOutput(output, DescriptionPipeline.Produce);
+    }
+
+    /// <summary>The members a <c>PublicAPI.Shipped.txt</c> declares with a getter, as <c>ZabbixHost.Name</c>.</summary>
+    /// <param name="texts">The baselines' text.</param>
+    internal static EquatableArray<string> ShippedMembers(ImmutableArray<string> texts)
+    {
+        const string Prefix = "Community.Zabbix.";
+        var members = new SortedSet<string>(StringComparer.Ordinal);
+        foreach (string text in texts)
+        {
+            foreach (string line in text.Split('\n'))
+            {
+                int getter = line.IndexOf(".get -> ", StringComparison.Ordinal);
+                if (line.StartsWith(Prefix, StringComparison.Ordinal) && getter > Prefix.Length) members.Add(line.Substring(Prefix.Length, getter - Prefix.Length));
+            }
+        }
+        return new([.. members]);
     }
 }

@@ -752,6 +752,11 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
 - **One id grammar.** Every reader of an id written as text (a write's answer, the 8.0 emulations, the framed protocol,
   a proxy's configuration) uses one parser, digits only, whatever the thread's culture; they accepted a sign or white
   space the API's records already refused, and two parsed with the current culture.
+- **The generated clients' edges.** `ZabbixObjectNode<T>` has `ExistsAsync`, as the host and host-group nodes do. A
+  client built for mocking throws `InvalidOperationException` for a call it doesn't override, where it threw
+  `NullReferenceException`; the generated methods document their exceptions in one block, `TimeoutException` included;
+  a doc sentence with an `&` keeps its markup; the emulations' public docs say they aren't atomic; the field-type table
+  the generator keeps is checked against the overlay.
 
 ### Known limitations
 

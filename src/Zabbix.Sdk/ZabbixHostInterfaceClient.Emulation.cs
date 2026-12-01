@@ -12,7 +12,9 @@ namespace Community.Zabbix;
 // interfaceid, creating those without one and deleting the rest (CHostInterface.php 8.0:676-748). Those answer with the
 // hosts' ids, so the interfaces' ids are read around the write. A batch goes to the server at once, which checks it
 // whole (one default interface of each type) as the removed method checked its batch. The reads and the write are
-// separate calls, not one transaction as the removed method was.
+// separate calls, not one transaction as the removed method was: a create and a mass add attribute the interfaces a host
+// gained to what they asked for by type, address and port (Attribute), and fail alike, after the write, where another
+// writer's change makes that ambiguous.
 public partial class ZabbixHostInterfaceClient
 {
     private const string InterfaceGet = "hostinterface.get";
@@ -42,14 +44,10 @@ public partial class ZabbixHostInterfaceClient
         }
 
         var ids = new ulong[requests.Count];
-        ILookup<string, ulong> gained = (await InterfacesAsync(hosts, cancellationToken).ConfigureAwait(false))
-            .Where(row => !before.Contains(row.Id)).OrderBy(row => row.Id).ToLookup(row => row.Host, row => row.Id, StringComparer.Ordinal);
+        ILookup<string, (ulong Id, string Key)> gained = await GainedAsync(hosts, before, cancellationToken).ConfigureAwait(false);
         foreach ((string host, List<(int Index, JsonObject Fields)> interfaces) in asked)
         {
-            ulong[] created = [.. gained[host]];
-            // The interfaces went on the host; another count means a change of someone else's landed between the reads.
-            if (created.Length != interfaces.Count)
-                throw new InvalidOperationException($"Host {host} gained {created.Length} interfaces where hostinterface.create's stand-in created {interfaces.Count}: another change to its interfaces landed at the same time.");
+            ulong[] created = Attribute(host, [.. interfaces.Select(i => i.Fields)], gained[host]);
             for (int i = 0; i < created.Length; i++) ids[interfaces[i].Index] = created[i];
         }
         return ids;
@@ -137,9 +135,12 @@ public partial class ZabbixHostInterfaceClient
 
         HashSet<ulong> before = await InterfaceIdsAsync(hosts, cancellationToken).ConfigureAwait(false);
         // host.massadd takes hostinterface.massadd's request as it is: the hosts and the interfaces to create on each.
-        await ZabbixEmulation.SendAsync(Transport, "host.massadd", ZabbixEmulation.Object(request, ZabbixApiJson.Default.ZabbixHostInterfaceMassAddRequest), cancellationToken).ConfigureAwait(false);
-        HashSet<ulong> after = await InterfaceIdsAsync(hosts, cancellationToken).ConfigureAwait(false);
-        return [.. after.Where(id => !before.Contains(id)).Order()];
+        JsonObject add = ZabbixEmulation.Object(request, ZabbixApiJson.Default.ZabbixHostInterfaceMassAddRequest);
+        JsonObject[] interfaces = add["interfaces"] is JsonArray asked ? [.. asked.OfType<JsonObject>()] : [];
+        await ZabbixEmulation.SendAsync(Transport, "host.massadd", add, cancellationToken).ConfigureAwait(false);
+        // what each host gained of what was asked, as a create attributes it (another writer's new interface isn't this call's)
+        ILookup<string, (ulong Id, string Key)> gained = await GainedAsync(hosts, before, cancellationToken).ConfigureAwait(false);
+        return [.. hosts.Distinct(StringComparer.Ordinal).SelectMany(host => Attribute(host, interfaces, gained[host])).Order()];
     }
 
     private partial async Task<IReadOnlyList<ulong>> MassRemoveEmulatedAsync(ZabbixHostInterfaceMassRemoveRequest request, Version server, CancellationToken cancellationToken)
@@ -151,6 +152,54 @@ public partial class ZabbixHostInterfaceClient
         HashSet<ulong> after = await InterfaceIdsAsync(hosts, cancellationToken).ConfigureAwait(false);
         return [.. before.Where(id => !after.Contains(id)).Order()];
     }
+
+    // The interfaces the hosts have that they hadn't before the write, each with what tells it apart: its type, address
+    // and port, as hostinterface.get reads them.
+    private async Task<ILookup<string, (ulong Id, string Key)>> GainedAsync(IReadOnlyList<string> hosts, HashSet<ulong> before, CancellationToken cancellationToken)
+    {
+        if (hosts.Count == 0) return Array.Empty<(string Host, ulong Id, string Key)>().ToLookup(row => row.Host, row => (row.Id, row.Key), StringComparer.Ordinal);
+        var output = new JsonArray("interfaceid", "hostid", "type", "ip", "dns", "port");
+        JsonElement found = await ZabbixEmulation.SendAsync(Transport, InterfaceGet, new JsonObject { ["hostids"] = Ids(hosts), ["output"] = output }, cancellationToken).ConfigureAwait(false);
+        var gained = new List<(string Host, ulong Id, string Key)>();
+        foreach (JsonElement row in ZabbixEmulation.Rows(found, InterfaceGet))
+        {
+            ulong id = ZabbixEmulation.Id(row, "interfaceid", InterfaceGet);
+            if (before.Contains(id)) continue;
+            string key = Key(ZabbixEmulation.Text(row, "type", InterfaceGet), ZabbixEmulation.Text(row, "ip", InterfaceGet), ZabbixEmulation.Text(row, "dns", InterfaceGet), ZabbixEmulation.Text(row, "port", InterfaceGet));
+            gained.Add((ZabbixEmulation.Text(row, "hostid", InterfaceGet), id, key));
+        }
+        return gained.OrderBy(row => row.Id).ToLookup(row => row.Host, row => (row.Id, row.Key), StringComparer.Ordinal);
+    }
+
+    /// <summary>
+    /// The ids of the interfaces a write created on one host, in the order asked: each new interface whose type, address
+    /// and port are an asked one's, in the order the server numbered them (<c>DB::insert</c> numbers a
+    /// <c>host.massadd</c>'s rows in the order sent). A new interface that matches none is another writer's and isn't
+    /// this call's. Where the new interfaces of one type, address and port aren't exactly the ones asked for (one went
+    /// missing, or someone added an identical one), the call can't tell which are its own, and says so, after its write.
+    /// </summary>
+    private static ulong[] Attribute(string host, IReadOnlyList<JsonObject> asked, IEnumerable<(ulong Id, string Key)> gained)
+    {
+        Dictionary<string, Queue<ulong>> created = gained.GroupBy(row => row.Key, StringComparer.Ordinal)
+            .ToDictionary(same => same.Key, same => new Queue<ulong>(same.Select(row => row.Id)), StringComparer.Ordinal);
+        string[] wanted = [.. asked.Select(Key)];
+        foreach (IGrouping<string, string> same in wanted.GroupBy(key => key, StringComparer.Ordinal))
+        {
+            int found = created.TryGetValue(same.Key, out Queue<ulong>? ids) ? ids.Count : 0;
+            if (found != same.Count())
+                throw new InvalidOperationException($"Host {host} was written to, but gained {found} interfaces of one type, address and port where {same.Count()} were asked for: another change to its interfaces landed at the same time.");
+        }
+        return [.. wanted.Select(key => created[key].Dequeue())];
+    }
+
+    // An interface told apart by its type, address and port: as a request writes them, and as hostinterface.get reads them.
+    private static string Key(JsonObject request) => Key(Text(request["type"]), Text(request["ip"]), Text(request["dns"]), Text(request["port"]));
+
+    private static string Key(string type, string ip, string dns, string port) => string.Join('\n', type, ip, dns, port);
+
+    // A request field's text, a number as its digits; a field the request left out is the empty text the server stores.
+    private static string Text(JsonNode? value)
+        => value is null ? string.Empty : value.GetValueKind() == JsonValueKind.String ? value.GetValue<string>() : value.ToJsonString();
 
     // The ids of every interface on the hosts.
     private async Task<HashSet<ulong>> InterfaceIdsAsync(List<string> hosts, CancellationToken cancellationToken)

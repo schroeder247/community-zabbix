@@ -6205,7 +6205,7 @@
     {
      "name": "EscPeriod",
      "wire": "esc_period",
-     "kind": "string",
+     "kind": "duration",
      "summary": "The default duration of an escalation step, as a time unit from 60 seconds to 1 week; applies to trigger, internal and service actions."
     },
     {
@@ -6301,7 +6301,7 @@
     {
      "name": "EscalationPeriod",
      "wire": "esc_period",
-     "kind": "string",
+     "kind": "duration",
      "summary": "The default duration of an escalation step, as a time unit from 60 seconds to 1 week; applies to trigger, internal and service actions. The default is 1h."
     },
     {
@@ -6778,7 +6778,7 @@
     {
      "name": "EscPeriod",
      "wire": "esc_period",
-     "kind": "string",
+     "kind": "duration",
      "maxLength": 255,
      "summary": "Duration of this escalation step, as a time unit with an optional suffix from 60 seconds to 1 week or a user macro; 0 uses the default step duration of the action."
     },
@@ -6965,7 +6965,7 @@
     {
      "name": "EscPeriod",
      "wire": "esc_period",
-     "kind": "string",
+     "kind": "duration",
      "summary": "Duration of the escalation step, as a time unit with a suffix; 0 uses the action's default step duration."
     },
     {
@@ -7685,7 +7685,7 @@
     {
      "name": "EscalationPeriod",
      "wire": "esc_period",
-     "kind": "string",
+     "kind": "duration",
      "summary": "The default duration of an escalation step, as a time unit from 60 seconds to 1 week; applies to trigger, internal and service actions."
     },
     {
@@ -10230,7 +10230,7 @@
     {
      "name": "AutoLogout",
      "wire": "autologout",
-     "kind": "string",
+     "kind": "duration",
      "summary": "How long the user may be idle before the frontend signs them out; 0 never."
     },
     {
@@ -10242,7 +10242,7 @@
     {
      "name": "Refresh",
      "wire": "refresh",
-     "kind": "string",
+     "kind": "duration",
      "summary": "How often the user's pages refresh."
     },
     {
@@ -10302,7 +10302,7 @@
     {
      "name": "DefaultMaintenancePeriod",
      "wire": "default_maintenance_period",
-     "kind": "string",
+     "kind": "duration",
      "since": "8.0",
      "summary": "The period a maintenance the user creates starts with."
     },
@@ -10445,7 +10445,7 @@
     {
      "name": "JitProvisionInterval",
      "wire": "jit_provision_interval",
-     "kind": "string",
+     "kind": "duration",
      "summary": "How often a logged-in user is reprovisioned from LDAP, as a time unit from 1 hour to 25 years; month and year suffixes are allowed. Defaults to 1h."
     },
     {
@@ -10562,7 +10562,7 @@
     {
      "name": "JitProvisionInterval",
      "wire": "jit_provision_interval",
-     "kind": "string",
+     "kind": "duration",
      "summary": "How often a logged-in user is reprovisioned from LDAP, as a time unit from 1 hour to 25 years; month and year suffixes are allowed. Defaults to 1h."
     },
     {
@@ -11173,7 +11173,7 @@
     {
      "name": "SuppressDuration",
      "wire": "suppress_duration",
-     "kind": "string",
+     "kind": "duration",
      "summary": "How long the operation suppresses the event, as a time unit of up to five years; 0 suppresses it indefinitely. Used only by suppress operations."
     },
     {
@@ -11335,7 +11335,7 @@
     {
      "name": "SuppressDuration",
      "wire": "suppress_duration",
-     "kind": "string",
+     "kind": "duration",
      "since": "8.0",
      "summary": "How long the event stays suppressed, as seconds or a time suffix up to five years; required for the suppress operation."
     },
@@ -11570,7 +11570,7 @@
     {
      "name": "Duration",
      "wire": "duration",
-     "kind": "string",
+     "kind": "duration",
      "summary": "Length of the time window, as a time unit with an optional suffix from 1 second to 1 year or a user macro."
     },
     {
@@ -11625,7 +11625,7 @@
     {
      "name": "Duration",
      "wire": "duration",
-     "kind": "string",
+     "kind": "duration",
      "since": "8.0",
      "maxLength": 255,
      "summary": "How long the correlation window stays open, as a time unit from 1 second to 1 year; user macros are supported. Defaults to 10m."
@@ -12687,13 +12687,13 @@
     {
      "name": "AttemptInterval",
      "wire": "attempt_interval",
-     "kind": "string",
+     "kind": "duration",
      "summary": "How long to wait between attempts, as a time unit from 0 to 10 seconds; applies only when more than one attempt is allowed."
     },
     {
      "name": "Timeout",
      "wire": "timeout",
-     "kind": "string",
+     "kind": "duration",
      "summary": "How long to wait for the receiver to respond, as a time unit from 1 to 60 seconds; it may contain user macros."
     },
     {
@@ -12847,13 +12847,13 @@
     {
      "name": "AttemptInterval",
      "wire": "attempt_interval",
-     "kind": "string",
+     "kind": "duration",
      "summary": "How long to wait between attempts, as a time unit from 0 to 10 seconds; applies only when more than one attempt is allowed. The default is 5s."
     },
     {
      "name": "Timeout",
      "wire": "timeout",
-     "kind": "string",
+     "kind": "duration",
      "summary": "How long to wait for the receiver to respond, as a time unit from 1 to 60 seconds; it may contain user macros. The default is 5s."
     },
     {
@@ -13204,13 +13204,13 @@
     {
      "name": "AttemptInterval",
      "wire": "attempt_interval",
-     "kind": "string",
+     "kind": "duration",
      "summary": "How long to wait between attempts, as a time unit from 0 to 10 seconds; applies only when more than one attempt is allowed."
     },
     {
      "name": "Timeout",
      "wire": "timeout",
-     "kind": "string",
+     "kind": "duration",
      "summary": "How long to wait for the receiver to respond, as a time unit from 1 to 60 seconds; it may contain user macros."
     },
     {
@@ -15153,7 +15153,7 @@
     {
      "name": "Port",
      "wire": "port",
-     "kind": "int",
+     "kind": "port",
      "summary": "Port number of the service."
     },
     {
@@ -15400,13 +15400,13 @@
     {
      "name": "Key",
      "wire": "key_",
-     "kind": "string",
+     "kind": "itemkey",
      "summary": "Item key of the discovery rule; it must be unique on the host or template."
     },
     {
      "name": "Delay",
      "wire": "delay",
-     "kind": "string",
+     "kind": "interval",
      "summary": "Update interval, as a time unit with a suffix (30s, 1m) or a user macro, optionally followed by custom flexible and scheduling intervals separated by semicolons."
     },
     {
@@ -15418,7 +15418,7 @@
     {
      "name": "TrapperHosts",
      "wire": "trapper_hosts",
-     "kind": "string",
+     "kind": "list:peer",
      "summary": "Comma-separated IP addresses, CIDR ranges or DNS names allowed to send data to Zabbix trapper rules and HTTP agent rules that accept traps; empty accepts any sender."
     },
     {
@@ -15491,7 +15491,7 @@
     {
      "name": "Lifetime",
      "wire": "lifetime",
-     "kind": "string",
+     "kind": "duration",
      "summary": "How long entities that are no longer discovered are kept before deletion, as a time unit of 0 or from 1 hour to 25 years with user macros allowed; used only when entities are deleted after the lifetime period. Defaults to 7d."
     },
     {
@@ -15503,7 +15503,7 @@
     {
      "name": "EnabledLifetime",
      "wire": "enabled_lifetime",
-     "kind": "string",
+     "kind": "duration",
      "summary": "How long entities that are no longer discovered stay enabled before they are disabled, as a time unit of 0 or from 1 hour to 25 years with user macros allowed; used only when they are disabled after the period, and must be shorter than Lifetime."
     },
     {
@@ -15521,7 +15521,7 @@
     {
      "name": "Timeout",
      "wire": "timeout",
-     "kind": "string",
+     "kind": "duration",
      "summary": "Timeout for collecting the data, as a time unit from 1 to 600 seconds with user macros allowed; empty uses the proxy or global timeout for the rule type."
     },
     {
@@ -15661,21 +15661,21 @@
     {
      "name": "TimeShift",
      "wire": "time_shift",
-     "kind": "string",
+     "kind": "duration",
      "since": "8.0",
      "summary": "How far a telemetry query rule shifts its processing window back from the current time, as a time unit from 0 to 1 day."
     },
     {
      "name": "LookbackLimit",
      "wire": "lookback_limit",
-     "kind": "string",
+     "kind": "duration",
      "since": "8.0",
      "summary": "How far back a telemetry query rule looks for data when earlier checks are missing or too old, as a time unit from 1 second to 3 days; it must not be smaller than the granularity."
     },
     {
      "name": "Granularity",
      "wire": "granularity",
-     "kind": "string",
+     "kind": "duration",
      "since": "8.0",
      "summary": "The fixed length of each aggregation bucket in the processing window of a telemetry query rule, as a time unit from 1 second to 1 day."
     },
@@ -15826,7 +15826,7 @@
     {
      "name": "Key",
      "wire": "key_",
-     "kind": "string",
+     "kind": "itemkey",
      "required": true,
      "maxLength": 2048,
      "summary": "Item key of the discovery rule; it must be unique on the host or template. Required."
@@ -15840,7 +15840,7 @@
     {
      "name": "Lifetime",
      "wire": "lifetime",
-     "kind": "string",
+     "kind": "duration",
      "summary": "How long entities that are no longer discovered are kept before deletion, as a time unit of 0 or from 1 hour to 25 years with user macros allowed; used only when entities are deleted after the lifetime period. Defaults to 7d."
     },
     {
@@ -15852,7 +15852,7 @@
     {
      "name": "EnabledLifetime",
      "wire": "enabled_lifetime",
-     "kind": "string",
+     "kind": "duration",
      "summary": "How long entities that are no longer discovered stay enabled before they are disabled, as a time unit of 0 or from 1 hour to 25 years with user macros allowed; used only when they are disabled after the period, and must be shorter than Lifetime."
     },
     {
@@ -15908,14 +15908,14 @@
     {
      "name": "Timeout",
      "wire": "timeout",
-     "kind": "string",
+     "kind": "duration",
      "maxLength": 255,
      "summary": "Timeout for collecting the data, as a time unit from 1 to 600 seconds with user macros allowed; empty uses the proxy or global timeout for the rule type."
     },
     {
      "name": "Delay",
      "wire": "delay",
-     "kind": "string",
+     "kind": "interval",
      "maxLength": 1024,
      "summary": "Update interval, as a time unit with a suffix (30s, 1m) or a user macro, optionally followed by custom flexible and scheduling intervals separated by semicolons."
     },
@@ -16066,7 +16066,7 @@
     {
      "name": "TrapperHosts",
      "wire": "trapper_hosts",
-     "kind": "string",
+     "kind": "list:peer",
      "maxLength": 255,
      "summary": "Comma-separated IP addresses, CIDR ranges or DNS names allowed to send data to Zabbix trapper rules and HTTP agent rules that accept traps; empty accepts any sender."
     },
@@ -16105,7 +16105,7 @@
     {
      "name": "TimeShift",
      "wire": "time_shift",
-     "kind": "string",
+     "kind": "duration",
      "since": "8.0",
      "maxLength": 255,
      "summary": "How far a telemetry query rule shifts its processing window back from the current time, as a time unit from 0 to 1 day. The default is 15s."
@@ -16113,7 +16113,7 @@
     {
      "name": "LookbackLimit",
      "wire": "lookback_limit",
-     "kind": "string",
+     "kind": "duration",
      "since": "8.0",
      "maxLength": 255,
      "summary": "How far back a telemetry query rule looks for data when earlier checks are missing or too old, as a time unit from 1 second to 3 days; it must not be smaller than the granularity. The default is 10m."
@@ -16121,7 +16121,7 @@
     {
      "name": "Granularity",
      "wire": "granularity",
-     "kind": "string",
+     "kind": "duration",
      "since": "8.0",
      "maxLength": 255,
      "summary": "The fixed length of each aggregation bucket in the processing window of a telemetry query rule, as a time unit from 1 second to 1 day. The default is 15s."
@@ -16651,7 +16651,7 @@
     {
      "name": "History",
      "wire": "history",
-     "kind": "string",
+     "kind": "duration",
      "maxLength": 255,
      "summary": "How long the discovered items keep history, as seconds or a time suffix from 1 hour to 25 years, or 0 to keep none; user and LLD macros are allowed."
     }
@@ -16678,7 +16678,7 @@
     {
      "name": "Delay",
      "wire": "delay",
-     "kind": "string",
+     "kind": "interval",
      "maxLength": 1024,
      "summary": "Update interval the override sets for the discovered items, as the item delay grammar writes it."
     }
@@ -16754,7 +16754,7 @@
     {
      "name": "Trends",
      "wire": "trends",
-     "kind": "string",
+     "kind": "duration",
      "maxLength": 255,
      "summary": "How long trend data is kept for items created from the matching item prototypes, as a time unit with an optional suffix, or 0 to keep no trends."
     }
@@ -16971,14 +16971,14 @@
     {
      "name": "Key",
      "wire": "key_",
-     "kind": "string",
+     "kind": "itemkey",
      "since": "7.4",
      "summary": "Key of the LLD rule prototype; it must contain at least one LLD macro."
     },
     {
      "name": "Delay",
      "wire": "delay",
-     "kind": "string",
+     "kind": "interval",
      "since": "7.4",
      "summary": "Update interval, as a time unit with a suffix (30s, 1m) or a user macro, optionally followed by custom flexible and scheduling intervals separated by semicolons."
     },
@@ -16992,7 +16992,7 @@
     {
      "name": "TrapperHosts",
      "wire": "trapper_hosts",
-     "kind": "string",
+     "kind": "list:peer",
      "since": "7.4",
      "summary": "Hosts allowed to send values, as a comma-separated list of addresses, DNS names or user macros; applies to trapper rules and to HTTP agent rules that allow traps. When omitted the server uses the {$TRAPPER.ALLOWED_HOSTS} macro, and an empty string denies all hosts."
     },
@@ -17084,7 +17084,7 @@
     {
      "name": "Lifetime",
      "wire": "lifetime",
-     "kind": "string",
+     "kind": "duration",
      "since": "7.4",
      "summary": "How long a resource that is no longer discovered is kept before it is deleted, as seconds, a time suffix value or a user macro, between 1 hour and 25 years (or 0); used when the lifetime type deletes after a period. Defaults to 7d."
     },
@@ -17098,7 +17098,7 @@
     {
      "name": "EnabledLifetime",
      "wire": "enabled_lifetime",
-     "kind": "string",
+     "kind": "duration",
      "since": "7.4",
      "summary": "How long a resource that is no longer discovered stays enabled before it is disabled, as seconds, a time suffix value or a user macro, between 1 hour and 25 years (or 0); used when the enabled lifetime type disables after a period."
     },
@@ -17119,7 +17119,7 @@
     {
      "name": "Timeout",
      "wire": "timeout",
-     "kind": "string",
+     "kind": "duration",
      "since": "7.4",
      "summary": "Timeout for the data collection request, as seconds or a time suffix value between 1s and 600s, or a user macro; an empty string uses the proxy or global setting."
     },
@@ -17267,21 +17267,21 @@
     {
      "name": "TimeShift",
      "wire": "time_shift",
-     "kind": "string",
+     "kind": "duration",
      "since": "8.0",
      "summary": "How far a telemetry query rule prototype shifts its processing window back from the current time, as a time unit from 0 to 1 day."
     },
     {
      "name": "LookbackLimit",
      "wire": "lookback_limit",
-     "kind": "string",
+     "kind": "duration",
      "since": "8.0",
      "summary": "How far back a telemetry query rule prototype looks for data when earlier checks are missing or too old, as a time unit from 1 second to 3 days; it must not be smaller than the granularity."
     },
     {
      "name": "Granularity",
      "wire": "granularity",
-     "kind": "string",
+     "kind": "duration",
      "since": "8.0",
      "summary": "The fixed length of each aggregation bucket in the processing window of a telemetry query rule prototype, as a time unit from 1 second to 1 day."
     },
@@ -17435,7 +17435,7 @@
     {
      "name": "Key",
      "wire": "key_",
-     "kind": "string",
+     "kind": "itemkey",
      "required": true,
      "since": "7.4",
      "maxLength": 2048,
@@ -17451,7 +17451,7 @@
     {
      "name": "Lifetime",
      "wire": "lifetime",
-     "kind": "string",
+     "kind": "duration",
      "since": "7.4",
      "summary": "How long a resource that is no longer discovered is kept before it is deleted, as seconds, a time suffix value or a user macro, between 1 hour and 25 years (or 0); used when the lifetime type deletes after a period. Defaults to 7d."
     },
@@ -17465,7 +17465,7 @@
     {
      "name": "EnabledLifetime",
      "wire": "enabled_lifetime",
-     "kind": "string",
+     "kind": "duration",
      "since": "7.4",
      "summary": "How long a resource that is no longer discovered stays enabled before it is disabled, as seconds, a time suffix value or a user macro, between 1 hour and 25 years (or 0); used when the enabled lifetime type disables after a period."
     },
@@ -17537,7 +17537,7 @@
     {
      "name": "Timeout",
      "wire": "timeout",
-     "kind": "string",
+     "kind": "duration",
      "since": "7.4",
      "maxLength": 255,
      "summary": "Timeout for the data collection request, as seconds or a time suffix value between 1s and 600s, or a user macro; an empty string uses the proxy or global setting."
@@ -17545,7 +17545,7 @@
     {
      "name": "Delay",
      "wire": "delay",
-     "kind": "string",
+     "kind": "interval",
      "since": "7.4",
      "maxLength": 1024,
      "summary": "Update interval, as a time unit with a suffix (30s, 1m) or a user macro, optionally followed by custom flexible and scheduling intervals separated by semicolons."
@@ -17719,7 +17719,7 @@
     {
      "name": "TrapperHosts",
      "wire": "trapper_hosts",
-     "kind": "string",
+     "kind": "list:peer",
      "since": "7.4",
      "maxLength": 255,
      "summary": "Hosts allowed to send values, as a comma-separated list of addresses, DNS names or user macros; applies to trapper rules and to HTTP agent rules that allow traps. When omitted the server uses the {$TRAPPER.ALLOWED_HOSTS} macro, and an empty string denies all hosts."
@@ -17764,7 +17764,7 @@
     {
      "name": "TimeShift",
      "wire": "time_shift",
-     "kind": "string",
+     "kind": "duration",
      "since": "8.0",
      "maxLength": 255,
      "summary": "How far a telemetry query rule prototype shifts its processing window back from the current time, as a time unit from 0 to 1 day. The default is 15s. Supports user macros and LLD macros."
@@ -17772,7 +17772,7 @@
     {
      "name": "LookbackLimit",
      "wire": "lookback_limit",
-     "kind": "string",
+     "kind": "duration",
      "since": "8.0",
      "maxLength": 255,
      "summary": "How far back a telemetry query rule prototype looks for data when earlier checks are missing or too old, as a time unit from 1 second to 3 days; it must not be smaller than the granularity. The default is 10m. Supports user macros and LLD macros."
@@ -17780,7 +17780,7 @@
     {
      "name": "Granularity",
      "wire": "granularity",
-     "kind": "string",
+     "kind": "duration",
      "since": "8.0",
      "maxLength": 255,
      "summary": "The fixed length of each aggregation bucket in the processing window of a telemetry query rule prototype, as a time unit from 1 second to 1 day. The default is 15s. Supports user macros and LLD macros."
@@ -18378,7 +18378,7 @@
     {
      "name": "History",
      "wire": "history",
-     "kind": "string",
+     "kind": "duration",
      "since": "7.4",
      "maxLength": 255,
      "summary": "How long item history is kept, as a time unit from 1 hour to 25 years, or 0 to keep no history; user and low-level discovery macros are supported."
@@ -18407,7 +18407,7 @@
     {
      "name": "Delay",
      "wire": "delay",
-     "kind": "string",
+     "kind": "interval",
      "since": "7.4",
      "maxLength": 1024,
      "summary": "Update interval the override sets for the discovered items, as the item delay grammar writes it."
@@ -18489,7 +18489,7 @@
     {
      "name": "Trends",
      "wire": "trends",
-     "kind": "string",
+     "kind": "duration",
      "since": "7.4",
      "maxLength": 255,
      "summary": "How long item trends are kept, as a time unit from 1 day to 25 years, or 0 to keep no trends; user and low-level discovery macros are supported."
@@ -19122,7 +19122,7 @@
     {
      "name": "Key",
      "wire": "key_",
-     "kind": "string",
+     "kind": "itemkey",
      "since": "7.4",
      "maxLength": 2048,
      "summary": "Key of the LLD rule prototype; it must contain at least one LLD macro."
@@ -19130,7 +19130,7 @@
     {
      "name": "Lifetime",
      "wire": "lifetime",
-     "kind": "string",
+     "kind": "duration",
      "since": "7.4",
      "summary": "How long a resource that is no longer discovered is kept before it is deleted, as seconds, a time suffix value or a user macro, between 1 hour and 25 years (or 0); used when the lifetime type deletes after a period. Defaults to 7d."
     },
@@ -19144,7 +19144,7 @@
     {
      "name": "EnabledLifetime",
      "wire": "enabled_lifetime",
-     "kind": "string",
+     "kind": "duration",
      "since": "7.4",
      "summary": "How long a resource that is no longer discovered stays enabled before it is disabled, as seconds, a time suffix value or a user macro, between 1 hour and 25 years (or 0); used when the enabled lifetime type disables after a period."
     },
@@ -19216,7 +19216,7 @@
     {
      "name": "Timeout",
      "wire": "timeout",
-     "kind": "string",
+     "kind": "duration",
      "since": "7.4",
      "maxLength": 255,
      "summary": "Timeout for the data collection request, as seconds or a time suffix value between 1s and 600s, or a user macro; an empty string uses the proxy or global setting."
@@ -19224,7 +19224,7 @@
     {
      "name": "Delay",
      "wire": "delay",
-     "kind": "string",
+     "kind": "interval",
      "since": "7.4",
      "maxLength": 1024,
      "summary": "Update interval, as a time unit with a suffix (30s, 1m) or a user macro, optionally followed by custom flexible and scheduling intervals separated by semicolons."
@@ -19398,7 +19398,7 @@
     {
      "name": "TrapperHosts",
      "wire": "trapper_hosts",
-     "kind": "string",
+     "kind": "list:peer",
      "since": "7.4",
      "maxLength": 255,
      "summary": "Hosts allowed to send values, as a comma-separated list of addresses, DNS names or user macros; applies to trapper rules and to HTTP agent rules that allow traps. When omitted the server uses the {$TRAPPER.ALLOWED_HOSTS} macro, and an empty string denies all hosts."
@@ -19443,7 +19443,7 @@
     {
      "name": "TimeShift",
      "wire": "time_shift",
-     "kind": "string",
+     "kind": "duration",
      "since": "8.0",
      "maxLength": 255,
      "summary": "How far a telemetry query rule prototype shifts its processing window back from the current time, as a time unit from 0 to 1 day. Supports user macros and LLD macros."
@@ -19451,7 +19451,7 @@
     {
      "name": "LookbackLimit",
      "wire": "lookback_limit",
-     "kind": "string",
+     "kind": "duration",
      "since": "8.0",
      "maxLength": 255,
      "summary": "How far back a telemetry query rule prototype looks for data when earlier checks are missing or too old, as a time unit from 1 second to 3 days; it must not be smaller than the granularity. Supports user macros and LLD macros."
@@ -19459,7 +19459,7 @@
     {
      "name": "Granularity",
      "wire": "granularity",
-     "kind": "string",
+     "kind": "duration",
      "since": "8.0",
      "maxLength": 255,
      "summary": "The fixed length of each aggregation bucket in the processing window of a telemetry query rule prototype, as a time unit from 1 second to 1 day. Supports user macros and LLD macros."
@@ -19904,14 +19904,14 @@
     {
      "name": "Key",
      "wire": "key_",
-     "kind": "string",
+     "kind": "itemkey",
      "maxLength": 2048,
      "summary": "Item key of the discovery rule; it must be unique on the host or template."
     },
     {
      "name": "Lifetime",
      "wire": "lifetime",
-     "kind": "string",
+     "kind": "duration",
      "summary": "How long entities that are no longer discovered are kept before deletion, as a time unit of 0 or from 1 hour to 25 years with user macros allowed; used only when entities are deleted after the lifetime period. Defaults to 7d."
     },
     {
@@ -19923,7 +19923,7 @@
     {
      "name": "EnabledLifetime",
      "wire": "enabled_lifetime",
-     "kind": "string",
+     "kind": "duration",
      "summary": "How long entities that are no longer discovered stay enabled before they are disabled, as a time unit of 0 or from 1 hour to 25 years with user macros allowed; used only when they are disabled after the period, and must be shorter than Lifetime."
     },
     {
@@ -19979,14 +19979,14 @@
     {
      "name": "Timeout",
      "wire": "timeout",
-     "kind": "string",
+     "kind": "duration",
      "maxLength": 255,
      "summary": "Timeout for collecting the data, as a time unit from 1 to 600 seconds with user macros allowed; empty uses the proxy or global timeout for the rule type."
     },
     {
      "name": "Delay",
      "wire": "delay",
-     "kind": "string",
+     "kind": "interval",
      "maxLength": 1024,
      "summary": "Update interval, as a time unit with a suffix (30s, 1m) or a user macro, optionally followed by custom flexible and scheduling intervals separated by semicolons."
     },
@@ -20137,7 +20137,7 @@
     {
      "name": "TrapperHosts",
      "wire": "trapper_hosts",
-     "kind": "string",
+     "kind": "list:peer",
      "maxLength": 255,
      "summary": "Comma-separated IP addresses, CIDR ranges or DNS names allowed to send data to Zabbix trapper rules and HTTP agent rules that accept traps; empty accepts any sender."
     },
@@ -20176,7 +20176,7 @@
     {
      "name": "TimeShift",
      "wire": "time_shift",
-     "kind": "string",
+     "kind": "duration",
      "since": "8.0",
      "maxLength": 255,
      "summary": "How far a telemetry query rule shifts its processing window back from the current time, as a time unit from 0 to 1 day."
@@ -20184,7 +20184,7 @@
     {
      "name": "LookbackLimit",
      "wire": "lookback_limit",
-     "kind": "string",
+     "kind": "duration",
      "since": "8.0",
      "maxLength": 255,
      "summary": "How far back a telemetry query rule looks for data when earlier checks are missing or too old, as a time unit from 1 second to 3 days; it must not be smaller than the granularity."
@@ -20192,7 +20192,7 @@
     {
      "name": "Granularity",
      "wire": "granularity",
-     "kind": "string",
+     "kind": "duration",
      "since": "8.0",
      "maxLength": 255,
      "summary": "The fixed length of each aggregation bucket in the processing window of a telemetry query rule, as a time unit from 1 second to 1 day."
@@ -22651,7 +22651,7 @@
     {
      "name": "Port",
      "wire": "port",
-     "kind": "int",
+     "kind": "port",
      "summary": "The port the node listens on."
     },
     {
@@ -22883,7 +22883,7 @@
     {
      "name": "Key",
      "wire": "key",
-     "kind": "string",
+     "kind": "itemkey",
      "summary": "Key of the item that receives the value. Required, together with the host, when no item ID is given."
     },
     {
@@ -24960,7 +24960,7 @@
     {
      "name": "Port",
      "wire": "port",
-     "kind": "string",
+     "kind": "port",
      "summary": "The port the interface connects to; it may contain a user macro."
     },
     {
@@ -25049,7 +25049,7 @@
     {
      "name": "Port",
      "wire": "port",
-     "kind": "string",
+     "kind": "port",
      "required": true,
      "removed": "8.0",
      "summary": "The port the interface connects to; it may contain a user macro."
@@ -25447,7 +25447,7 @@
     {
      "name": "Port",
      "wire": "port",
-     "kind": "string",
+     "kind": "port",
      "removed": "8.0",
      "summary": "Interface port; may contain user macros."
     },
@@ -25540,7 +25540,7 @@
     {
      "name": "Port",
      "wire": "port",
-     "kind": "string",
+     "kind": "port",
      "removed": "8.0",
      "summary": "Port of the interface to remove; used together with the IP address and DNS name to find the interface."
     },
@@ -25634,7 +25634,7 @@
     {
      "name": "Port",
      "wire": "port",
-     "kind": "string",
+     "kind": "port",
      "removed": "8.0",
      "summary": "Interface port; may contain user macros."
     },
@@ -25723,7 +25723,7 @@
     {
      "name": "Port",
      "wire": "port",
-     "kind": "string",
+     "kind": "port",
      "summary": "Interface port number; user macros are allowed."
     },
     {
@@ -25790,7 +25790,7 @@
     {
      "name": "Port",
      "wire": "port",
-     "kind": "string",
+     "kind": "port",
      "removed": "8.0",
      "summary": "The port the interface connects to; it may contain a user macro."
     },
@@ -26359,7 +26359,7 @@
     {
      "name": "Port",
      "wire": "port",
-     "kind": "string",
+     "kind": "port",
      "summary": "Interface port number; user macros are allowed."
     },
     {
@@ -26543,7 +26543,7 @@
     {
      "name": "Port",
      "wire": "port",
-     "kind": "string",
+     "kind": "port",
      "removed": "8.0",
      "summary": "Interface port; may contain user macros."
     },
@@ -27503,7 +27503,7 @@
     {
      "name": "Port",
      "wire": "port",
-     "kind": "string",
+     "kind": "port",
      "required": true,
      "maxLength": 64,
      "summary": "Interface port number; user macros and low-level discovery macros are allowed."
@@ -28070,31 +28070,31 @@
     {
      "name": "HkEventsTrigger",
      "wire": "hk_events_trigger",
-     "kind": "string",
+     "kind": "duration",
      "summary": "How long trigger events are kept, as a time unit from 1 day to 25 years."
     },
     {
      "name": "HkEventsService",
      "wire": "hk_events_service",
-     "kind": "string",
+     "kind": "duration",
      "summary": "How long service events are kept, as a time unit from 1 day to 25 years."
     },
     {
      "name": "HkEventsInternal",
      "wire": "hk_events_internal",
-     "kind": "string",
+     "kind": "duration",
      "summary": "How long internal events are kept, as a time unit from 1 day to 25 years."
     },
     {
      "name": "HkEventsDiscovery",
      "wire": "hk_events_discovery",
-     "kind": "string",
+     "kind": "duration",
      "summary": "How long network discovery events are kept, as a time unit from 1 day to 25 years."
     },
     {
      "name": "HkEventsAutoreg",
      "wire": "hk_events_autoreg",
-     "kind": "string",
+     "kind": "duration",
      "summary": "How long autoregistration events are kept, as a time unit from 1 day to 25 years."
     },
     {
@@ -28106,7 +28106,7 @@
     {
      "name": "HkServices",
      "wire": "hk_services",
-     "kind": "string",
+     "kind": "duration",
      "summary": "How long service data is kept, as a time unit from 1 day to 25 years."
     },
     {
@@ -28118,7 +28118,7 @@
     {
      "name": "HkAudit",
      "wire": "hk_audit",
-     "kind": "string",
+     "kind": "duration",
      "summary": "How long audit log records are kept, as a time unit from 1 day to 25 years."
     },
     {
@@ -28130,7 +28130,7 @@
     {
      "name": "HkSessions",
      "wire": "hk_sessions",
-     "kind": "string",
+     "kind": "duration",
      "summary": "How long user sessions are kept, as a time unit from 1 day to 25 years."
     },
     {
@@ -28148,7 +28148,7 @@
     {
      "name": "HkHistory",
      "wire": "hk_history",
-     "kind": "string",
+     "kind": "duration",
      "summary": "How long item history is kept when the global period overrides item settings, as a time unit of 0 or from 1 hour to 25 years."
     },
     {
@@ -28166,7 +28166,7 @@
     {
      "name": "HkTrends",
      "wire": "hk_trends",
-     "kind": "string",
+     "kind": "duration",
      "summary": "How long item trends are kept when the global period overrides item settings, as a time unit of 0 or from 1 day to 25 years."
     },
     {
@@ -28184,7 +28184,7 @@
     {
      "name": "CompressOlder",
      "wire": "compress_older",
-     "kind": "string",
+     "kind": "duration",
      "summary": "How old history and trend records must be before they are compressed, as a time unit from 7 days to 25 years."
     }
    ]
@@ -28205,31 +28205,31 @@
     {
      "name": "HkEventsTrigger",
      "wire": "hk_events_trigger",
-     "kind": "string",
+     "kind": "duration",
      "summary": "How long trigger events are kept, as a time unit from 1 day to 25 years."
     },
     {
      "name": "HkEventsService",
      "wire": "hk_events_service",
-     "kind": "string",
+     "kind": "duration",
      "summary": "How long service events are kept, as a time unit from 1 day to 25 years."
     },
     {
      "name": "HkEventsInternal",
      "wire": "hk_events_internal",
-     "kind": "string",
+     "kind": "duration",
      "summary": "How long internal events are kept, as a time unit from 1 day to 25 years."
     },
     {
      "name": "HkEventsDiscovery",
      "wire": "hk_events_discovery",
-     "kind": "string",
+     "kind": "duration",
      "summary": "How long network discovery events are kept, as a time unit from 1 day to 25 years."
     },
     {
      "name": "HkEventsAutoreg",
      "wire": "hk_events_autoreg",
-     "kind": "string",
+     "kind": "duration",
      "summary": "How long autoregistration events are kept, as a time unit from 1 day to 25 years."
     },
     {
@@ -28241,7 +28241,7 @@
     {
      "name": "HkServices",
      "wire": "hk_services",
-     "kind": "string",
+     "kind": "duration",
      "summary": "How long service data is kept, as a time unit from 1 day to 25 years."
     },
     {
@@ -28253,7 +28253,7 @@
     {
      "name": "HkAudit",
      "wire": "hk_audit",
-     "kind": "string",
+     "kind": "duration",
      "summary": "How long audit log records are kept, as a time unit from 1 day to 25 years."
     },
     {
@@ -28265,7 +28265,7 @@
     {
      "name": "HkSessions",
      "wire": "hk_sessions",
-     "kind": "string",
+     "kind": "duration",
      "summary": "How long user sessions are kept, as a time unit from 1 day to 25 years."
     },
     {
@@ -28283,7 +28283,7 @@
     {
      "name": "HkHistory",
      "wire": "hk_history",
-     "kind": "string",
+     "kind": "duration",
      "summary": "How long item history is kept when the global period overrides item settings, as a time unit of 0 or from 1 hour to 25 years."
     },
     {
@@ -28301,7 +28301,7 @@
     {
      "name": "HkTrends",
      "wire": "hk_trends",
-     "kind": "string",
+     "kind": "duration",
      "summary": "How long item trends are kept when the global period overrides item settings, as a time unit of 0 or from 1 day to 25 years."
     },
     {
@@ -28313,7 +28313,7 @@
     {
      "name": "CompressOlder",
      "wire": "compress_older",
-     "kind": "string",
+     "kind": "duration",
      "summary": "How old history and trend records must be before they are compressed, as a time unit from 7 days to 25 years."
     }
    ]
@@ -28341,7 +28341,7 @@
     {
      "name": "Delay",
      "wire": "delay",
-     "kind": "string",
+     "kind": "duration",
      "summary": "How often the web scenario runs, as a time unit with a suffix (30s, 1m) or a user macro."
     },
     {
@@ -28494,7 +28494,7 @@
     {
      "name": "Delay",
      "wire": "delay",
-     "kind": "string",
+     "kind": "duration",
      "summary": "How often the web scenario runs, as a time unit with a suffix (30s, 1m) or a user macro."
     },
     {
@@ -28856,7 +28856,7 @@
     {
      "name": "Timeout",
      "wire": "timeout",
-     "kind": "string",
+     "kind": "duration",
      "summary": "Request timeout of the step, as a time unit with an optional suffix from 1 second to 1 hour or a user macro; the server uses 15 seconds when omitted."
     },
     {
@@ -29012,7 +29012,7 @@
     {
      "name": "Timeout",
      "wire": "timeout",
-     "kind": "string",
+     "kind": "duration",
      "summary": "Request timeout, in seconds or as a time suffix, from 1 second to 1 hour; user macros are allowed. The default is 15 seconds."
     },
     {
@@ -29084,7 +29084,7 @@
     {
      "name": "Delay",
      "wire": "delay",
-     "kind": "string",
+     "kind": "duration",
      "summary": "How often the web scenario runs, as a time unit with a suffix (30s, 1m) or a user macro."
     },
     {
@@ -29266,7 +29266,7 @@
     {
      "name": "Timeout",
      "wire": "timeout",
-     "kind": "string",
+     "kind": "duration",
      "summary": "How long to wait for the response, as a time unit from 1 second to 1 hour; user macros are supported. Defaults to 15s."
     },
     {
@@ -29866,25 +29866,25 @@
     {
      "name": "Key",
      "wire": "key_",
-     "kind": "string",
+     "kind": "itemkey",
      "summary": "The item key, which identifies the metric to collect and must be unique on the host or template."
     },
     {
      "name": "Delay",
      "wire": "delay",
-     "kind": "string",
+     "kind": "interval",
      "summary": "Update interval, as a time unit with a suffix (30s, 1m) or a user macro, optionally followed by custom flexible and scheduling intervals separated by semicolons."
     },
     {
      "name": "History",
      "wire": "history",
-     "kind": "string",
+     "kind": "duration",
      "summary": "How long the server keeps the values, as a time unit with a suffix (0 keeps none) or a user macro."
     },
     {
      "name": "Trends",
      "wire": "trends",
-     "kind": "string",
+     "kind": "duration",
      "summary": "How long the server keeps the hourly trends of a numeric item, as a time unit with a suffix (0 keeps none) or a user macro."
     },
     {
@@ -29902,7 +29902,7 @@
     {
      "name": "TrapperHosts",
      "wire": "trapper_hosts",
-     "kind": "string",
+     "kind": "list:peer",
      "summary": "The addresses or DNS names allowed to send values for trapper items and HTTP agent items that accept trapping, as a comma-separated list; an empty value accepts any host."
     },
     {
@@ -30011,7 +30011,7 @@
     {
      "name": "Timeout",
      "wire": "timeout",
-     "kind": "string",
+     "kind": "duration",
      "summary": "How long to wait for the item's data, as a time unit from 1 second to 10 minutes; an empty value uses the timeout configured on the proxy or server for the item type."
     },
     {
@@ -30174,21 +30174,21 @@
     {
      "name": "TimeShift",
      "wire": "time_shift",
-     "kind": "string",
+     "kind": "duration",
      "since": "8.0",
      "summary": "How far telemetry query items shift their processing window back from the current time, as a time unit from 0 to 1 day."
     },
     {
      "name": "LookbackLimit",
      "wire": "lookback_limit",
-     "kind": "string",
+     "kind": "duration",
      "since": "8.0",
      "summary": "How far back telemetry query items look for data when earlier updates are missing or too old, as a time unit from 1 second to 3 days; it must not be smaller than the granularity."
     },
     {
      "name": "Granularity",
      "wire": "granularity",
-     "kind": "string",
+     "kind": "duration",
      "since": "8.0",
      "summary": "The fixed length of each aggregation bucket in the processing window of telemetry query items, as a time unit from 1 second to 1 day."
     },
@@ -30307,7 +30307,7 @@
     {
      "name": "Key",
      "wire": "key_",
-     "kind": "string",
+     "kind": "itemkey",
      "required": true,
      "maxLength": 2048,
      "summary": "The item key, which identifies the metric to collect and must be unique on the host or template."
@@ -30328,14 +30328,14 @@
     {
      "name": "History",
      "wire": "history",
-     "kind": "string",
+     "kind": "duration",
      "maxLength": 255,
      "summary": "How long the server keeps the values, as a time unit with a suffix (0 keeps none) or a user macro."
     },
     {
      "name": "Trends",
      "wire": "trends",
-     "kind": "string",
+     "kind": "duration",
      "summary": "How long the server keeps the hourly trends of a numeric item, as a time unit with a suffix (0 keeps none) or a user macro."
     },
     {
@@ -30397,14 +30397,14 @@
     {
      "name": "Timeout",
      "wire": "timeout",
-     "kind": "string",
+     "kind": "duration",
      "maxLength": 255,
      "summary": "How long to wait for the item's data, as a time unit from 1 second to 10 minutes; an empty value uses the timeout configured on the proxy or server for the item type."
     },
     {
      "name": "Delay",
      "wire": "delay",
-     "kind": "string",
+     "kind": "interval",
      "maxLength": 1024,
      "summary": "Update interval, as a time unit with a suffix (30s, 1m) or a user macro, optionally followed by custom flexible and scheduling intervals separated by semicolons."
     },
@@ -30555,7 +30555,7 @@
     {
      "name": "TrapperHosts",
      "wire": "trapper_hosts",
-     "kind": "string",
+     "kind": "list:peer",
      "maxLength": 255,
      "summary": "The addresses or DNS names allowed to send values for trapper items and HTTP agent items that accept trapping, as a comma-separated list; an empty value accepts any host. The default is the {$TRAPPER.ALLOWED_HOSTS} user macro."
     },
@@ -30594,7 +30594,7 @@
     {
      "name": "TimeShift",
      "wire": "time_shift",
-     "kind": "string",
+     "kind": "duration",
      "since": "8.0",
      "maxLength": 255,
      "summary": "How far telemetry query items shift their processing window back from the current time, as a time unit from 0 to 1 day. The default is 15s."
@@ -30602,7 +30602,7 @@
     {
      "name": "LookbackLimit",
      "wire": "lookback_limit",
-     "kind": "string",
+     "kind": "duration",
      "since": "8.0",
      "maxLength": 255,
      "summary": "How far back telemetry query items look for data when earlier updates are missing or too old, as a time unit from 1 second to 3 days; it must not be smaller than the granularity. The default is 10m."
@@ -30610,7 +30610,7 @@
     {
      "name": "Granularity",
      "wire": "granularity",
-     "kind": "string",
+     "kind": "duration",
      "since": "8.0",
      "maxLength": 255,
      "summary": "The fixed length of each aggregation bucket in the processing window of telemetry query items, as a time unit from 1 second to 1 day. The default is 15s."
@@ -30638,7 +30638,7 @@
     {
      "name": "Key",
      "wire": "key_",
-     "kind": "string",
+     "kind": "itemkey",
      "summary": "Key of the prototype the object was created from."
     },
     {
@@ -31009,7 +31009,7 @@
     {
      "name": "Key",
      "wire": "key_",
-     "kind": "string",
+     "kind": "itemkey",
      "summary": "The key of the item prototype that the item was discovered from."
     },
     {
@@ -31123,25 +31123,25 @@
     {
      "name": "Key",
      "wire": "key_",
-     "kind": "string",
+     "kind": "itemkey",
      "summary": "Item key of the prototype; must contain at least one low-level discovery macro and be unique within the discovery rule's host."
     },
     {
      "name": "Delay",
      "wire": "delay",
-     "kind": "string",
+     "kind": "interval",
      "summary": "Update interval, as a time unit with a suffix (30s, 1m) or a user macro, optionally followed by custom flexible and scheduling intervals separated by semicolons."
     },
     {
      "name": "History",
      "wire": "history",
-     "kind": "string",
+     "kind": "duration",
      "summary": "How long the server keeps the values, as a time unit with a suffix (0 keeps none) or a user macro."
     },
     {
      "name": "Trends",
      "wire": "trends",
-     "kind": "string",
+     "kind": "duration",
      "summary": "How long the server keeps the hourly trends of a numeric item, as a time unit with a suffix (0 keeps none) or a user macro."
     },
     {
@@ -31159,7 +31159,7 @@
     {
      "name": "TrapperHosts",
      "wire": "trapper_hosts",
-     "kind": "string",
+     "kind": "list:peer",
      "summary": "Allowed hosts for a trapper item prototype."
     },
     {
@@ -31262,7 +31262,7 @@
     {
      "name": "Timeout",
      "wire": "timeout",
-     "kind": "string",
+     "kind": "duration",
      "summary": "Item check timeout (HTTP-agent / script items), e.g. \"3s\"."
     },
     {
@@ -31396,21 +31396,21 @@
     {
      "name": "TimeShift",
      "wire": "time_shift",
-     "kind": "string",
+     "kind": "duration",
      "since": "8.0",
      "summary": "How far the processing window is shifted back in time, as a time unit from 0 to 1 day; supports user macros and low-level discovery macros. Defaults to 15s. Applies to telemetry query item prototypes."
     },
     {
      "name": "LookbackLimit",
      "wire": "lookback_limit",
-     "kind": "string",
+     "kind": "duration",
      "since": "8.0",
      "summary": "How far back the processing window may reach when earlier updates are missing or stale, as a time unit from 1 second to 3 days; supports macros. Defaults to 10m. Applies to telemetry query item prototypes."
     },
     {
      "name": "Granularity",
      "wire": "granularity",
-     "kind": "string",
+     "kind": "duration",
      "since": "8.0",
      "summary": "Length of each aggregation bucket inside the processing window, as a time unit from 1 second to 1 day; may not exceed the lookback limit. Defaults to 15s. Applies to telemetry query item prototypes."
     },
@@ -31524,7 +31524,7 @@
     {
      "name": "Key",
      "wire": "key_",
-     "kind": "string",
+     "kind": "itemkey",
      "required": true,
      "maxLength": 2048,
      "summary": "Item key of the prototype; must contain at least one low-level discovery macro and be unique within the discovery rule's host. Required."
@@ -31545,14 +31545,14 @@
     {
      "name": "History",
      "wire": "history",
-     "kind": "string",
+     "kind": "duration",
      "maxLength": 255,
      "summary": "How long the server keeps the values, as a time unit with a suffix (0 keeps none) or a user macro."
     },
     {
      "name": "Trends",
      "wire": "trends",
-     "kind": "string",
+     "kind": "duration",
      "summary": "How long the server keeps the hourly trends of a numeric item, as a time unit with a suffix (0 keeps none) or a user macro."
     },
     {
@@ -31614,14 +31614,14 @@
     {
      "name": "Timeout",
      "wire": "timeout",
-     "kind": "string",
+     "kind": "duration",
      "maxLength": 255,
      "summary": "Item check timeout (HTTP-agent / script items), e.g. \"3s\"."
     },
     {
      "name": "Delay",
      "wire": "delay",
-     "kind": "string",
+     "kind": "interval",
      "maxLength": 1024,
      "summary": "Update interval, as a time unit with a suffix (30s, 1m) or a user macro, optionally followed by custom flexible and scheduling intervals separated by semicolons."
     },
@@ -31772,7 +31772,7 @@
     {
      "name": "TrapperHosts",
      "wire": "trapper_hosts",
-     "kind": "string",
+     "kind": "list:peer",
      "maxLength": 255,
      "summary": "Allowed hosts for a trapper item prototype."
     },
@@ -31811,7 +31811,7 @@
     {
      "name": "TimeShift",
      "wire": "time_shift",
-     "kind": "string",
+     "kind": "duration",
      "since": "8.0",
      "maxLength": 255,
      "summary": "How far the processing window is shifted back in time, as a time unit from 0 to 1 day; supports user macros and low-level discovery macros. Defaults to 15s. Applies to telemetry query item prototypes."
@@ -31819,7 +31819,7 @@
     {
      "name": "LookbackLimit",
      "wire": "lookback_limit",
-     "kind": "string",
+     "kind": "duration",
      "since": "8.0",
      "maxLength": 255,
      "summary": "How far back the processing window may reach when earlier updates are missing or stale, as a time unit from 1 second to 3 days; supports macros. Defaults to 10m. Applies to telemetry query item prototypes."
@@ -31827,7 +31827,7 @@
     {
      "name": "Granularity",
      "wire": "granularity",
-     "kind": "string",
+     "kind": "duration",
      "since": "8.0",
      "maxLength": 255,
      "summary": "Length of each aggregation bucket inside the processing window, as a time unit from 1 second to 1 day; may not exceed the lookback limit. Defaults to 15s. Applies to telemetry query item prototypes."
@@ -32584,7 +32584,7 @@
     {
      "name": "Key",
      "wire": "key_",
-     "kind": "string",
+     "kind": "itemkey",
      "maxLength": 2048,
      "summary": "Item key of the prototype; must contain at least one low-level discovery macro and be unique within the discovery rule's host."
     },
@@ -32597,14 +32597,14 @@
     {
      "name": "History",
      "wire": "history",
-     "kind": "string",
+     "kind": "duration",
      "maxLength": 255,
      "summary": "How long the server keeps the values, as a time unit with a suffix (0 keeps none) or a user macro."
     },
     {
      "name": "Trends",
      "wire": "trends",
-     "kind": "string",
+     "kind": "duration",
      "summary": "How long the server keeps the hourly trends of a numeric item, as a time unit with a suffix (0 keeps none) or a user macro."
     },
     {
@@ -32666,14 +32666,14 @@
     {
      "name": "Timeout",
      "wire": "timeout",
-     "kind": "string",
+     "kind": "duration",
      "maxLength": 255,
      "summary": "Item check timeout (HTTP-agent / script items), e.g. \"3s\"."
     },
     {
      "name": "Delay",
      "wire": "delay",
-     "kind": "string",
+     "kind": "interval",
      "maxLength": 1024,
      "summary": "Update interval, as a time unit with a suffix (30s, 1m) or a user macro, optionally followed by custom flexible and scheduling intervals separated by semicolons."
     },
@@ -32824,7 +32824,7 @@
     {
      "name": "TrapperHosts",
      "wire": "trapper_hosts",
-     "kind": "string",
+     "kind": "list:peer",
      "maxLength": 255,
      "summary": "Allowed hosts for a trapper item prototype."
     },
@@ -32863,7 +32863,7 @@
     {
      "name": "TimeShift",
      "wire": "time_shift",
-     "kind": "string",
+     "kind": "duration",
      "since": "8.0",
      "maxLength": 255,
      "summary": "How far the processing window is shifted back in time, as a time unit from 0 to 1 day; supports user macros and low-level discovery macros. Defaults to 15s. Applies to telemetry query item prototypes."
@@ -32871,7 +32871,7 @@
     {
      "name": "LookbackLimit",
      "wire": "lookback_limit",
-     "kind": "string",
+     "kind": "duration",
      "since": "8.0",
      "maxLength": 255,
      "summary": "How far back the processing window may reach when earlier updates are missing or stale, as a time unit from 1 second to 3 days; supports macros. Defaults to 10m. Applies to telemetry query item prototypes."
@@ -32879,7 +32879,7 @@
     {
      "name": "Granularity",
      "wire": "granularity",
-     "kind": "string",
+     "kind": "duration",
      "since": "8.0",
      "maxLength": 255,
      "summary": "Length of each aggregation bucket inside the processing window, as a time unit from 1 second to 1 day; may not exceed the lookback limit. Defaults to 15s. Applies to telemetry query item prototypes."
@@ -33392,7 +33392,7 @@
     {
      "name": "Key",
      "wire": "key_",
-     "kind": "string",
+     "kind": "itemkey",
      "maxLength": 2048,
      "summary": "The item key, which identifies the metric to collect and must be unique on the host or template."
     },
@@ -33405,14 +33405,14 @@
     {
      "name": "History",
      "wire": "history",
-     "kind": "string",
+     "kind": "duration",
      "maxLength": 255,
      "summary": "How long the server keeps the values, as a time unit with a suffix (0 keeps none) or a user macro."
     },
     {
      "name": "Trends",
      "wire": "trends",
-     "kind": "string",
+     "kind": "duration",
      "summary": "How long the server keeps the hourly trends of a numeric item, as a time unit with a suffix (0 keeps none) or a user macro."
     },
     {
@@ -33474,14 +33474,14 @@
     {
      "name": "Timeout",
      "wire": "timeout",
-     "kind": "string",
+     "kind": "duration",
      "maxLength": 255,
      "summary": "How long to wait for the item's data, as a time unit from 1 second to 10 minutes; an empty value uses the timeout configured on the proxy or server for the item type."
     },
     {
      "name": "Delay",
      "wire": "delay",
-     "kind": "string",
+     "kind": "interval",
      "maxLength": 1024,
      "summary": "Update interval, as a time unit with a suffix (30s, 1m) or a user macro, optionally followed by custom flexible and scheduling intervals separated by semicolons."
     },
@@ -33632,7 +33632,7 @@
     {
      "name": "TrapperHosts",
      "wire": "trapper_hosts",
-     "kind": "string",
+     "kind": "list:peer",
      "maxLength": 255,
      "summary": "The addresses or DNS names allowed to send values for trapper items and HTTP agent items that accept trapping, as a comma-separated list; an empty value accepts any host."
     },
@@ -33671,7 +33671,7 @@
     {
      "name": "TimeShift",
      "wire": "time_shift",
-     "kind": "string",
+     "kind": "duration",
      "since": "8.0",
      "maxLength": 255,
      "summary": "How far telemetry query items shift their processing window back from the current time, as a time unit from 0 to 1 day."
@@ -33679,7 +33679,7 @@
     {
      "name": "LookbackLimit",
      "wire": "lookback_limit",
-     "kind": "string",
+     "kind": "duration",
      "since": "8.0",
      "maxLength": 255,
      "summary": "How far back telemetry query items look for data when earlier updates are missing or too old, as a time unit from 1 second to 3 days; it must not be smaller than the granularity."
@@ -33687,7 +33687,7 @@
     {
      "name": "Granularity",
      "wire": "granularity",
-     "kind": "string",
+     "kind": "duration",
      "since": "8.0",
      "maxLength": 255,
      "summary": "The fixed length of each aggregation bucket in the processing window of telemetry query items, as a time unit from 1 second to 1 day."
@@ -34367,7 +34367,7 @@
     {
      "name": "Period",
      "wire": "period",
-     "kind": "int",
+     "kind": "duration",
      "summary": "Maintenance period duration in seconds, at least 5 minutes; when not given, the server applies 1 hour."
     },
     {
@@ -34414,7 +34414,7 @@
     {
      "name": "Period",
      "wire": "period",
-     "kind": "string",
+     "kind": "duration",
      "summary": "Duration of the maintenance window, in seconds or as a time suffix, from 5 minutes to just under 1000 days; the default is 1 hour."
     },
     {
@@ -36977,7 +36977,7 @@
     {
      "name": "SmtpPort",
      "wire": "smtp_port",
-     "kind": "int",
+     "kind": "port",
      "summary": "The port of the SMTP server, from 1 to 65535."
     },
     {
@@ -37019,7 +37019,7 @@
     {
      "name": "AttemptInterval",
      "wire": "attempt_interval",
-     "kind": "string",
+     "kind": "duration",
      "summary": "How long to wait between attempts to send an alert, as a time unit from 0 to 1 hour."
     },
     {
@@ -37044,7 +37044,7 @@
     {
      "name": "Timeout",
      "wire": "timeout",
-     "kind": "string",
+     "kind": "duration",
      "summary": "How long a webhook script may run, as a time unit from 1 to 60 seconds."
     },
     {
@@ -37261,7 +37261,7 @@
     {
      "name": "SmtpPort",
      "wire": "smtp_port",
-     "kind": "int",
+     "kind": "port",
      "summary": "The port of the SMTP server, from 1 to 65535. The default is 25."
     },
     {
@@ -37318,7 +37318,7 @@
     {
      "name": "AttemptInterval",
      "wire": "attempt_interval",
-     "kind": "string",
+     "kind": "duration",
      "maxLength": 32,
      "summary": "How long to wait between attempts to send an alert, as a time unit from 0 to 1 hour. The default is 10s."
     },
@@ -37348,7 +37348,7 @@
     {
      "name": "Timeout",
      "wire": "timeout",
-     "kind": "string",
+     "kind": "duration",
      "maxLength": 32,
      "summary": "How long a webhook script may run, as a time unit from 1 to 60 seconds. The default is 30s."
     },
@@ -37885,7 +37885,7 @@
     {
      "name": "SmtpPort",
      "wire": "smtp_port",
-     "kind": "int",
+     "kind": "port",
      "summary": "The port of the SMTP server, from 1 to 65535."
     },
     {
@@ -37942,7 +37942,7 @@
     {
      "name": "AttemptInterval",
      "wire": "attempt_interval",
-     "kind": "string",
+     "kind": "duration",
      "maxLength": 32,
      "summary": "How long to wait between attempts to send an alert, as a time unit from 0 to 1 hour."
     },
@@ -37972,7 +37972,7 @@
     {
      "name": "Timeout",
      "wire": "timeout",
-     "kind": "string",
+     "kind": "duration",
      "maxLength": 32,
      "summary": "How long a webhook script may run, as a time unit from 1 to 60 seconds."
     },
@@ -39029,7 +39029,7 @@
     {
      "name": "Delay",
      "wire": "delay",
-     "kind": "string",
+     "kind": "duration",
      "summary": "How often the rule runs, as a time unit with a suffix (30s, 1h) or a user macro."
     },
     {
@@ -39094,7 +39094,7 @@
     {
      "name": "Delay",
      "wire": "delay",
-     "kind": "string",
+     "kind": "duration",
      "summary": "How often the rule runs, as a time unit with a suffix (30s, 1h) or a user macro."
     },
     {
@@ -39286,7 +39286,7 @@
     {
      "name": "Delay",
      "wire": "delay",
-     "kind": "string",
+     "kind": "duration",
      "summary": "How often the rule runs, as a time unit with a suffix (30s, 1h) or a user macro."
     },
     {
@@ -39956,7 +39956,7 @@
     {
      "name": "LocalPort",
      "wire": "local_port",
-     "kind": "string",
+     "kind": "port",
      "summary": "Port that active agents use to connect to the proxy when it belongs to a proxy group; user macros allowed. Defaults to 10051."
     },
     {
@@ -39980,7 +39980,7 @@
     {
      "name": "Port",
      "wire": "port",
-     "kind": "string",
+     "kind": "port",
      "summary": "Port of a passive proxy that the server connects to; user macros allowed. Defaults to 10051."
     },
     {
@@ -40022,61 +40022,61 @@
     {
      "name": "TimeoutZabbixAgent",
      "wire": "timeout_zabbix_agent",
-     "kind": "string",
+     "kind": "duration",
      "summary": "Timeout for Zabbix agent checks processed by the proxy, from 1 to 600 seconds with user macros allowed; required when custom timeouts are enabled and empty otherwise."
     },
     {
      "name": "TimeoutSimpleCheck",
      "wire": "timeout_simple_check",
-     "kind": "string",
+     "kind": "duration",
      "summary": "Timeout for simple checks processed by the proxy, from 1 to 600 seconds with user macros allowed; required when custom timeouts are enabled and empty otherwise."
     },
     {
      "name": "TimeoutSnmpAgent",
      "wire": "timeout_snmp_agent",
-     "kind": "string",
+     "kind": "duration",
      "summary": "Timeout for SNMP agent checks processed by the proxy, from 1 to 600 seconds with user macros allowed; required when custom timeouts are enabled and empty otherwise."
     },
     {
      "name": "TimeoutExternalCheck",
      "wire": "timeout_external_check",
-     "kind": "string",
+     "kind": "duration",
      "summary": "Timeout for external checks processed by the proxy, from 1 to 600 seconds with user macros allowed; required when custom timeouts are enabled and empty otherwise."
     },
     {
      "name": "TimeoutDbMonitor",
      "wire": "timeout_db_monitor",
-     "kind": "string",
+     "kind": "duration",
      "summary": "Timeout for database monitor checks processed by the proxy, from 1 to 600 seconds with user macros allowed; required when custom timeouts are enabled and empty otherwise."
     },
     {
      "name": "TimeoutHttpAgent",
      "wire": "timeout_http_agent",
-     "kind": "string",
+     "kind": "duration",
      "summary": "Timeout for HTTP agent checks processed by the proxy, from 1 to 600 seconds with user macros allowed; required when custom timeouts are enabled and empty otherwise."
     },
     {
      "name": "TimeoutSshAgent",
      "wire": "timeout_ssh_agent",
-     "kind": "string",
+     "kind": "duration",
      "summary": "Timeout for SSH agent checks processed by the proxy, from 1 to 600 seconds with user macros allowed; required when custom timeouts are enabled and empty otherwise."
     },
     {
      "name": "TimeoutTelnetAgent",
      "wire": "timeout_telnet_agent",
-     "kind": "string",
+     "kind": "duration",
      "summary": "Timeout for Telnet agent checks processed by the proxy, from 1 to 600 seconds with user macros allowed; required when custom timeouts are enabled and empty otherwise."
     },
     {
      "name": "TimeoutScript",
      "wire": "timeout_script",
-     "kind": "string",
+     "kind": "duration",
      "summary": "Timeout for script items processed by the proxy, from 1 to 600 seconds with user macros allowed; required when custom timeouts are enabled and empty otherwise."
     },
     {
      "name": "TimeoutBrowser",
      "wire": "timeout_browser",
-     "kind": "string",
+     "kind": "duration",
      "summary": "Timeout for browser items processed by the proxy, from 1 to 600 seconds with user macros allowed; required when custom timeouts are enabled and empty otherwise."
     },
     {
@@ -40106,7 +40106,7 @@
     {
      "name": "TimeoutTelemetryQuery",
      "wire": "timeout_telemetry_query",
-     "kind": "string",
+     "kind": "duration",
      "since": "8.0",
      "summary": "Timeout for telemetry query items processed by the proxy, from 1 to 600 seconds with user macros allowed; required when custom timeouts are enabled and empty otherwise."
     },
@@ -40411,7 +40411,7 @@
     {
      "name": "LocalPort",
      "wire": "local_port",
-     "kind": "string",
+     "kind": "port",
      "summary": "Port that active agents use to connect to the proxy when it belongs to a proxy group; user macros allowed. Defaults to 10051."
     },
     {
@@ -40443,7 +40443,7 @@
     {
      "name": "Port",
      "wire": "port",
-     "kind": "string",
+     "kind": "port",
      "summary": "Port of a passive proxy that the server connects to; user macros allowed. Defaults to 10051."
     },
     {
@@ -40493,61 +40493,61 @@
     {
      "name": "TimeoutZabbixAgent",
      "wire": "timeout_zabbix_agent",
-     "kind": "string",
+     "kind": "duration",
      "summary": "Timeout for Zabbix agent checks processed by the proxy, from 1 to 600 seconds with user macros allowed; required when custom timeouts are enabled and empty otherwise."
     },
     {
      "name": "TimeoutSimpleCheck",
      "wire": "timeout_simple_check",
-     "kind": "string",
+     "kind": "duration",
      "summary": "Timeout for simple checks processed by the proxy, from 1 to 600 seconds with user macros allowed; required when custom timeouts are enabled and empty otherwise."
     },
     {
      "name": "TimeoutSnmpAgent",
      "wire": "timeout_snmp_agent",
-     "kind": "string",
+     "kind": "duration",
      "summary": "Timeout for SNMP agent checks processed by the proxy, from 1 to 600 seconds with user macros allowed; required when custom timeouts are enabled and empty otherwise."
     },
     {
      "name": "TimeoutExternalCheck",
      "wire": "timeout_external_check",
-     "kind": "string",
+     "kind": "duration",
      "summary": "Timeout for external checks processed by the proxy, from 1 to 600 seconds with user macros allowed; required when custom timeouts are enabled and empty otherwise."
     },
     {
      "name": "TimeoutDbMonitor",
      "wire": "timeout_db_monitor",
-     "kind": "string",
+     "kind": "duration",
      "summary": "Timeout for database monitor checks processed by the proxy, from 1 to 600 seconds with user macros allowed; required when custom timeouts are enabled and empty otherwise."
     },
     {
      "name": "TimeoutHttpAgent",
      "wire": "timeout_http_agent",
-     "kind": "string",
+     "kind": "duration",
      "summary": "Timeout for HTTP agent checks processed by the proxy, from 1 to 600 seconds with user macros allowed; required when custom timeouts are enabled and empty otherwise."
     },
     {
      "name": "TimeoutSshAgent",
      "wire": "timeout_ssh_agent",
-     "kind": "string",
+     "kind": "duration",
      "summary": "Timeout for SSH agent checks processed by the proxy, from 1 to 600 seconds with user macros allowed; required when custom timeouts are enabled and empty otherwise."
     },
     {
      "name": "TimeoutTelnetAgent",
      "wire": "timeout_telnet_agent",
-     "kind": "string",
+     "kind": "duration",
      "summary": "Timeout for Telnet agent checks processed by the proxy, from 1 to 600 seconds with user macros allowed; required when custom timeouts are enabled and empty otherwise."
     },
     {
      "name": "TimeoutScript",
      "wire": "timeout_script",
-     "kind": "string",
+     "kind": "duration",
      "summary": "Timeout for script items processed by the proxy, from 1 to 600 seconds with user macros allowed; required when custom timeouts are enabled and empty otherwise."
     },
     {
      "name": "TimeoutBrowser",
      "wire": "timeout_browser",
-     "kind": "string",
+     "kind": "duration",
      "summary": "Timeout for browser items processed by the proxy, from 1 to 600 seconds with user macros allowed; required when custom timeouts are enabled and empty otherwise."
     },
     {
@@ -40566,7 +40566,7 @@
     {
      "name": "TimeoutTelemetryQuery",
      "wire": "timeout_telemetry_query",
-     "kind": "string",
+     "kind": "duration",
      "since": "8.0",
      "summary": "Timeout for telemetry query items processed by the proxy, from 1 to 600 seconds with user macros allowed; required when custom timeouts are enabled and empty otherwise."
     }
@@ -40778,7 +40778,7 @@
     {
      "name": "FailoverDelay",
      "wire": "failover_delay",
-     "kind": "string",
+     "kind": "duration",
      "summary": "How long a proxy in the group may go without contacting the server before it counts as offline, from 10s to 15m; time suffixes and user macros are allowed. Defaults to 1m."
     },
     {
@@ -40825,7 +40825,7 @@
     {
      "name": "FailoverDelay",
      "wire": "failover_delay",
-     "kind": "string",
+     "kind": "duration",
      "maxLength": 255,
      "summary": "How long a proxy in the group may go without contacting the server before it counts as offline, from 10s to 15m; time suffixes and user macros are allowed. Defaults to 1m."
     },
@@ -40992,7 +40992,7 @@
     {
      "name": "FailoverDelay",
      "wire": "failover_delay",
-     "kind": "string",
+     "kind": "duration",
      "maxLength": 255,
      "summary": "How long a proxy in the group may go without contacting the server before it counts as offline, from 10s to 15m; time suffixes and user macros are allowed. Defaults to 1m."
     },
@@ -41074,7 +41074,7 @@
     {
      "name": "LocalPort",
      "wire": "local_port",
-     "kind": "string",
+     "kind": "port",
      "summary": "Port that active agents use to connect to the proxy when it belongs to a proxy group; user macros allowed. Defaults to 10051."
     },
     {
@@ -41099,7 +41099,7 @@
     {
      "name": "Port",
      "wire": "port",
-     "kind": "string",
+     "kind": "port",
      "summary": "Port of a passive proxy that the server connects to; user macros allowed. Defaults to 10051."
     },
     {
@@ -41143,61 +41143,61 @@
     {
      "name": "TimeoutZabbixAgent",
      "wire": "timeout_zabbix_agent",
-     "kind": "string",
+     "kind": "duration",
      "summary": "Timeout for Zabbix agent checks processed by the proxy, from 1 to 600 seconds with user macros allowed; required when custom timeouts are enabled and empty otherwise."
     },
     {
      "name": "TimeoutSimpleCheck",
      "wire": "timeout_simple_check",
-     "kind": "string",
+     "kind": "duration",
      "summary": "Timeout for simple checks processed by the proxy, from 1 to 600 seconds with user macros allowed; required when custom timeouts are enabled and empty otherwise."
     },
     {
      "name": "TimeoutSnmpAgent",
      "wire": "timeout_snmp_agent",
-     "kind": "string",
+     "kind": "duration",
      "summary": "Timeout for SNMP agent checks processed by the proxy, from 1 to 600 seconds with user macros allowed; required when custom timeouts are enabled and empty otherwise."
     },
     {
      "name": "TimeoutExternalCheck",
      "wire": "timeout_external_check",
-     "kind": "string",
+     "kind": "duration",
      "summary": "Timeout for external checks processed by the proxy, from 1 to 600 seconds with user macros allowed; required when custom timeouts are enabled and empty otherwise."
     },
     {
      "name": "TimeoutDbMonitor",
      "wire": "timeout_db_monitor",
-     "kind": "string",
+     "kind": "duration",
      "summary": "Timeout for database monitor checks processed by the proxy, from 1 to 600 seconds with user macros allowed; required when custom timeouts are enabled and empty otherwise."
     },
     {
      "name": "TimeoutHttpAgent",
      "wire": "timeout_http_agent",
-     "kind": "string",
+     "kind": "duration",
      "summary": "Timeout for HTTP agent checks processed by the proxy, from 1 to 600 seconds with user macros allowed; required when custom timeouts are enabled and empty otherwise."
     },
     {
      "name": "TimeoutSshAgent",
      "wire": "timeout_ssh_agent",
-     "kind": "string",
+     "kind": "duration",
      "summary": "Timeout for SSH agent checks processed by the proxy, from 1 to 600 seconds with user macros allowed; required when custom timeouts are enabled and empty otherwise."
     },
     {
      "name": "TimeoutTelnetAgent",
      "wire": "timeout_telnet_agent",
-     "kind": "string",
+     "kind": "duration",
      "summary": "Timeout for Telnet agent checks processed by the proxy, from 1 to 600 seconds with user macros allowed; required when custom timeouts are enabled and empty otherwise."
     },
     {
      "name": "TimeoutScript",
      "wire": "timeout_script",
-     "kind": "string",
+     "kind": "duration",
      "summary": "Timeout for script items processed by the proxy, from 1 to 600 seconds with user macros allowed; required when custom timeouts are enabled and empty otherwise."
     },
     {
      "name": "TimeoutBrowser",
      "wire": "timeout_browser",
-     "kind": "string",
+     "kind": "duration",
      "summary": "Timeout for browser items processed by the proxy, from 1 to 600 seconds with user macros allowed; required when custom timeouts are enabled and empty otherwise."
     },
     {
@@ -41216,7 +41216,7 @@
     {
      "name": "TimeoutTelemetryQuery",
      "wire": "timeout_telemetry_query",
-     "kind": "string",
+     "kind": "duration",
      "since": "8.0",
      "summary": "Timeout for telemetry query items processed by the proxy, from 1 to 600 seconds with user macros allowed; required when custom timeouts are enabled and empty otherwise."
     }
@@ -42648,7 +42648,7 @@
     {
      "name": "Timeout",
      "wire": "timeout",
-     "kind": "string",
+     "kind": "duration",
      "summary": "Execution timeout of a webhook script, from 1s to 60s with an optional time suffix; defaults to 30s."
     },
     {
@@ -42666,7 +42666,7 @@
     {
      "name": "Port",
      "wire": "port",
-     "kind": "string",
+     "kind": "port",
      "summary": "Port for SSH/Telnet scripts."
     },
     {
@@ -42807,7 +42807,7 @@
     {
      "name": "EscPeriod",
      "wire": "esc_period",
-     "kind": "string",
+     "kind": "duration",
      "summary": "How long each escalation step lasts by default, in seconds or with a time suffix."
     },
     {
@@ -42910,7 +42910,7 @@
     {
      "name": "Port",
      "wire": "port",
-     "kind": "string",
+     "kind": "port",
      "summary": "TCP port an SSH or Telnet script connects to."
     },
     {
@@ -42947,7 +42947,7 @@
     {
      "name": "Timeout",
      "wire": "timeout",
-     "kind": "string",
+     "kind": "duration",
      "summary": "Execution timeout of a webhook script, from 1s to 60s with an optional time suffix; defaults to 30s."
     },
     {
@@ -43499,7 +43499,7 @@
     {
      "name": "Port",
      "wire": "port",
-     "kind": "string",
+     "kind": "port",
      "summary": "Port for SSH/Telnet scripts."
     },
     {
@@ -43536,7 +43536,7 @@
     {
      "name": "Timeout",
      "wire": "timeout",
-     "kind": "string",
+     "kind": "duration",
      "summary": "Execution timeout of a webhook script, from 1s to 60s with an optional time suffix; defaults to 30s."
     },
     {
@@ -44573,19 +44573,19 @@
     {
      "name": "HistoryPeriod",
      "wire": "history_period",
-     "kind": "string",
+     "kind": "duration",
      "summary": "The maximum period of history data shown in Latest data, Web monitoring and the Data overview widget, as a time unit from 1 day to 7 days; 24h by default."
     },
     {
      "name": "PeriodDefault",
      "wire": "period_default",
-     "kind": "string",
+     "kind": "duration",
      "summary": "The default period of the time filter, as a time unit from 1 minute to 10 years with month and year suffixes allowed; 1h by default. Must not exceed the maximum period."
     },
     {
      "name": "MaxPeriod",
      "wire": "max_period",
-     "kind": "string",
+     "kind": "duration",
      "summary": "The longest period the time filter accepts, as a time unit from 1 year to 10 years with month and year suffixes allowed; 2y by default."
     },
     {
@@ -44669,13 +44669,13 @@
     {
      "name": "OkPeriod",
      "wire": "ok_period",
-     "kind": "string",
+     "kind": "duration",
      "summary": "How long resolved problems remain displayed, as a time unit from 0 to 24 hours; 5m by default."
     },
     {
      "name": "BlinkPeriod",
      "wire": "blink_period",
-     "kind": "string",
+     "kind": "duration",
      "summary": "How long a trigger blinks after a state change, as a time unit from 0 to 24 hours; 2m by default."
     },
     {
@@ -44771,7 +44771,7 @@
     {
      "name": "LoginBlock",
      "wire": "login_block",
-     "kind": "string",
+     "kind": "duration",
      "summary": "How long the login form stays blocked after too many failed attempts, as a time unit from 30 seconds to 1 hour; 30s by default."
     },
     {
@@ -44813,31 +44813,31 @@
     {
      "name": "ConnectTimeout",
      "wire": "connect_timeout",
-     "kind": "string",
+     "kind": "duration",
      "summary": "The timeout for establishing a connection from the frontend to Zabbix server, as a time unit from 1 to 30 seconds; 3s by default."
     },
     {
      "name": "SocketTimeout",
      "wire": "socket_timeout",
-     "kind": "string",
+     "kind": "duration",
      "summary": "The default network timeout for frontend communication with Zabbix server, as a time unit from 1 to 300 seconds; 3s by default."
     },
     {
      "name": "MediaTypeTestTimeout",
      "wire": "media_type_test_timeout",
-     "kind": "string",
+     "kind": "duration",
      "summary": "The network timeout for media type tests, as a time unit from 1 to 300 seconds; 65s by default."
     },
     {
      "name": "ScriptTimeout",
      "wire": "script_timeout",
-     "kind": "string",
+     "kind": "duration",
      "summary": "Network timeout for running the script, a time unit between 1 and 300 seconds; 60s unless set."
     },
     {
      "name": "ItemTestTimeout",
      "wire": "item_test_timeout",
-     "kind": "string",
+     "kind": "duration",
      "summary": "Timeout for network operations during item tests, as a time unit between 1 and 600 seconds; 60s unless set."
     },
     {
@@ -44849,7 +44849,7 @@
     {
      "name": "ReportTestTimeout",
      "wire": "report_test_timeout",
-     "kind": "string",
+     "kind": "duration",
      "summary": "The network timeout for scheduled report tests, as a time unit from 1 to 300 seconds; 60s by default."
     },
     {
@@ -44867,7 +44867,7 @@
     {
      "name": "HaFailoverDelay",
      "wire": "ha_failover_delay",
-     "kind": "string",
+     "kind": "duration",
      "summary": "The delay before a standby node of a high-availability cluster takes over from an unavailable active node; 1m by default. Read-only."
     },
     {
@@ -44903,61 +44903,61 @@
     {
      "name": "TimeoutZabbixAgent",
      "wire": "timeout_zabbix_agent",
-     "kind": "string",
+     "kind": "duration",
      "summary": "The time limit for Zabbix agent checks, as a time unit from 1 to 600 seconds; user macros are allowed and the default is 3s."
     },
     {
      "name": "TimeoutSimpleCheck",
      "wire": "timeout_simple_check",
-     "kind": "string",
+     "kind": "duration",
      "summary": "The time limit for simple checks, as a time unit from 1 to 600 seconds; user macros are allowed and the default is 3s."
     },
     {
      "name": "TimeoutSnmpAgent",
      "wire": "timeout_snmp_agent",
-     "kind": "string",
+     "kind": "duration",
      "summary": "The time limit for SNMP agent checks, as a time unit from 1 to 600 seconds; user macros are allowed and the default is 3s."
     },
     {
      "name": "TimeoutExternalCheck",
      "wire": "timeout_external_check",
-     "kind": "string",
+     "kind": "duration",
      "summary": "The time limit for external checks, as a time unit from 1 to 600 seconds; user macros are allowed and the default is 3s."
     },
     {
      "name": "TimeoutDbMonitor",
      "wire": "timeout_db_monitor",
-     "kind": "string",
+     "kind": "duration",
      "summary": "The time limit for database monitor checks, as a time unit from 1 to 600 seconds; user macros are allowed and the default is 3s."
     },
     {
      "name": "TimeoutHttpAgent",
      "wire": "timeout_http_agent",
-     "kind": "string",
+     "kind": "duration",
      "summary": "The time limit for HTTP agent checks, as a time unit from 1 to 600 seconds; user macros are allowed and the default is 3s."
     },
     {
      "name": "TimeoutSshAgent",
      "wire": "timeout_ssh_agent",
-     "kind": "string",
+     "kind": "duration",
      "summary": "The time limit for SSH agent checks, as a time unit from 1 to 600 seconds; user macros are allowed and the default is 3s."
     },
     {
      "name": "TimeoutTelnetAgent",
      "wire": "timeout_telnet_agent",
-     "kind": "string",
+     "kind": "duration",
      "summary": "The time limit for Telnet agent checks, as a time unit from 1 to 600 seconds; user macros are allowed and the default is 3s."
     },
     {
      "name": "TimeoutScript",
      "wire": "timeout_script",
-     "kind": "string",
+     "kind": "duration",
      "summary": "The time limit for script items, as a time unit from 1 to 600 seconds; user macros are allowed and the default is 3s."
     },
     {
      "name": "TimeoutBrowser",
      "wire": "timeout_browser",
-     "kind": "string",
+     "kind": "duration",
      "summary": "The time limit for browser items, as a time unit from 1 to 600 seconds; user macros are allowed and the default is 60s."
     },
     {
@@ -44970,14 +44970,14 @@
     {
      "name": "TimeoutTelemetryQuery",
      "wire": "timeout_telemetry_query",
-     "kind": "string",
+     "kind": "duration",
      "since": "8.0",
      "summary": "The time limit for telemetry query items, as a time unit from 1 to 600 seconds; user macros are allowed and the default is 3s."
     },
     {
      "name": "DeviceLinkTimeout",
      "wire": "device_link_timeout",
-     "kind": "string",
+     "kind": "duration",
      "since": "8.0",
      "summary": "The network timeout for frontend requests to Zabbix server that link and unlink user devices, as a time unit from 1 to 300 seconds; 60s by default."
     },
@@ -45044,19 +45044,19 @@
     {
      "name": "HistoryPeriod",
      "wire": "history_period",
-     "kind": "string",
+     "kind": "duration",
      "summary": "The maximum period of history data shown in Latest data, Web monitoring and the Data overview widget, as a time unit from 1 day to 7 days; 24h by default."
     },
     {
      "name": "PeriodDefault",
      "wire": "period_default",
-     "kind": "string",
+     "kind": "duration",
      "summary": "The default period of the time filter, as a time unit from 1 minute to 10 years with month and year suffixes allowed; 1h by default. Must not exceed the maximum period."
     },
     {
      "name": "MaxPeriod",
      "wire": "max_period",
-     "kind": "string",
+     "kind": "duration",
      "summary": "The longest period the time filter accepts, as a time unit from 1 year to 10 years with month and year suffixes allowed; 2y by default."
     },
     {
@@ -45146,13 +45146,13 @@
     {
      "name": "OkPeriod",
      "wire": "ok_period",
-     "kind": "string",
+     "kind": "duration",
      "summary": "How long resolved problems remain displayed, as a time unit from 0 to 24 hours; 5m by default."
     },
     {
      "name": "BlinkPeriod",
      "wire": "blink_period",
-     "kind": "string",
+     "kind": "duration",
      "summary": "How long a trigger blinks after a state change, as a time unit from 0 to 24 hours; 2m by default."
     },
     {
@@ -45248,7 +45248,7 @@
     {
      "name": "LoginBlock",
      "wire": "login_block",
-     "kind": "string",
+     "kind": "duration",
      "summary": "How long the login form stays blocked after too many failed attempts, as a time unit from 30 seconds to 1 hour; 30s by default."
     },
     {
@@ -45293,31 +45293,31 @@
     {
      "name": "ConnectTimeout",
      "wire": "connect_timeout",
-     "kind": "string",
+     "kind": "duration",
      "summary": "The timeout for establishing a connection from the frontend to Zabbix server, as a time unit from 1 to 30 seconds; 3s by default."
     },
     {
      "name": "SocketTimeout",
      "wire": "socket_timeout",
-     "kind": "string",
+     "kind": "duration",
      "summary": "The default network timeout for frontend communication with Zabbix server, as a time unit from 1 to 300 seconds; 3s by default."
     },
     {
      "name": "MediaTypeTestTimeout",
      "wire": "media_type_test_timeout",
-     "kind": "string",
+     "kind": "duration",
      "summary": "The network timeout for media type tests, as a time unit from 1 to 300 seconds; 65s by default."
     },
     {
      "name": "ScriptTimeout",
      "wire": "script_timeout",
-     "kind": "string",
+     "kind": "duration",
      "summary": "Network timeout for running the script, a time unit between 1 and 300 seconds; 60s unless set."
     },
     {
      "name": "ItemTestTimeout",
      "wire": "item_test_timeout",
-     "kind": "string",
+     "kind": "duration",
      "summary": "Timeout for network operations during item tests, as a time unit between 1 and 600 seconds; 60s unless set."
     },
     {
@@ -45330,7 +45330,7 @@
     {
      "name": "ReportTestTimeout",
      "wire": "report_test_timeout",
-     "kind": "string",
+     "kind": "duration",
      "summary": "The network timeout for scheduled report tests, as a time unit from 1 to 300 seconds; 60s by default."
     },
     {
@@ -45380,61 +45380,61 @@
     {
      "name": "TimeoutZabbixAgent",
      "wire": "timeout_zabbix_agent",
-     "kind": "string",
+     "kind": "duration",
      "summary": "The time limit for Zabbix agent checks, as a time unit from 1 to 600 seconds; user macros are allowed and the default is 3s."
     },
     {
      "name": "TimeoutSimpleCheck",
      "wire": "timeout_simple_check",
-     "kind": "string",
+     "kind": "duration",
      "summary": "The time limit for simple checks, as a time unit from 1 to 600 seconds; user macros are allowed and the default is 3s."
     },
     {
      "name": "TimeoutSnmpAgent",
      "wire": "timeout_snmp_agent",
-     "kind": "string",
+     "kind": "duration",
      "summary": "The time limit for SNMP agent checks, as a time unit from 1 to 600 seconds; user macros are allowed and the default is 3s."
     },
     {
      "name": "TimeoutExternalCheck",
      "wire": "timeout_external_check",
-     "kind": "string",
+     "kind": "duration",
      "summary": "The time limit for external checks, as a time unit from 1 to 600 seconds; user macros are allowed and the default is 3s."
     },
     {
      "name": "TimeoutDbMonitor",
      "wire": "timeout_db_monitor",
-     "kind": "string",
+     "kind": "duration",
      "summary": "The time limit for database monitor checks, as a time unit from 1 to 600 seconds; user macros are allowed and the default is 3s."
     },
     {
      "name": "TimeoutHttpAgent",
      "wire": "timeout_http_agent",
-     "kind": "string",
+     "kind": "duration",
      "summary": "The time limit for HTTP agent checks, as a time unit from 1 to 600 seconds; user macros are allowed and the default is 3s."
     },
     {
      "name": "TimeoutSshAgent",
      "wire": "timeout_ssh_agent",
-     "kind": "string",
+     "kind": "duration",
      "summary": "The time limit for SSH agent checks, as a time unit from 1 to 600 seconds; user macros are allowed and the default is 3s."
     },
     {
      "name": "TimeoutTelnetAgent",
      "wire": "timeout_telnet_agent",
-     "kind": "string",
+     "kind": "duration",
      "summary": "The time limit for Telnet agent checks, as a time unit from 1 to 600 seconds; user macros are allowed and the default is 3s."
     },
     {
      "name": "TimeoutScript",
      "wire": "timeout_script",
-     "kind": "string",
+     "kind": "duration",
      "summary": "The time limit for script items, as a time unit from 1 to 600 seconds; user macros are allowed and the default is 3s."
     },
     {
      "name": "TimeoutBrowser",
      "wire": "timeout_browser",
-     "kind": "string",
+     "kind": "duration",
      "summary": "The time limit for browser items, as a time unit from 1 to 600 seconds; user macros are allowed and the default is 60s."
     },
     {
@@ -45447,14 +45447,14 @@
     {
      "name": "TimeoutTelemetryQuery",
      "wire": "timeout_telemetry_query",
-     "kind": "string",
+     "kind": "duration",
      "since": "8.0",
      "summary": "The time limit for telemetry query items, as a time unit from 1 to 600 seconds; user macros are allowed and the default is 3s."
     },
     {
      "name": "DeviceLinkTimeout",
      "wire": "device_link_timeout",
-     "kind": "string",
+     "kind": "duration",
      "since": "8.0",
      "summary": "The network timeout for frontend requests to Zabbix server that link and unlink user devices, as a time unit from 1 to 300 seconds; 60s by default."
     },
@@ -51452,7 +51452,7 @@
     {
      "name": "AutoLogout",
      "wire": "autologout",
-     "kind": "string",
+     "kind": "duration",
      "summary": "Idle time after which the user session expires, in seconds or with a time suffix: 0 never expires, otherwise 90 seconds to 1 day. Defaults to 15m."
     },
     {
@@ -51464,7 +51464,7 @@
     {
      "name": "Refresh",
      "wire": "refresh",
-     "kind": "string",
+     "kind": "duration",
      "summary": "Automatic page refresh period, in seconds or with a time suffix, up to 1 hour. Defaults to 30s."
     },
     {
@@ -51530,7 +51530,7 @@
     {
      "name": "DefaultMaintenancePeriod",
      "wire": "default_maintenance_period",
-     "kind": "string",
+     "kind": "duration",
      "since": "8.0",
      "summary": "Default duration offered when this user creates a maintenance, from 5 minutes to 999 days 23 hours 59 minutes; rounded down to whole minutes. Defaults to 1h."
     },
@@ -51641,7 +51641,7 @@
     {
      "name": "AutoLogout",
      "wire": "autologout",
-     "kind": "string",
+     "kind": "duration",
      "summary": "Idle time after which the user session expires, in seconds or with a time suffix: 0 never expires, otherwise 90 seconds to 1 day. Defaults to 15m."
     },
     {
@@ -51654,7 +51654,7 @@
     {
      "name": "Refresh",
      "wire": "refresh",
-     "kind": "string",
+     "kind": "duration",
      "summary": "Automatic page refresh period, in seconds or with a time suffix, up to 1 hour. Defaults to 30s."
     },
     {
@@ -51698,7 +51698,7 @@
     {
      "name": "DefaultMaintenancePeriod",
      "wire": "default_maintenance_period",
-     "kind": "string",
+     "kind": "duration",
      "since": "8.0",
      "maxLength": 32,
      "summary": "Default duration offered when this user creates a maintenance, from 5 minutes to 999 days 23 hours 59 minutes; rounded down to whole minutes. Defaults to 1h."
@@ -51770,7 +51770,7 @@
     {
      "name": "Port",
      "wire": "port",
-     "kind": "int",
+     "kind": "port",
      "summary": "The TCP port of the LDAP server."
     },
     {
@@ -52000,7 +52000,7 @@
     {
      "name": "Port",
      "wire": "port",
-     "kind": "string",
+     "kind": "port",
      "summary": "The TCP port of the LDAP server."
     },
     {
@@ -52653,7 +52653,7 @@
     {
      "name": "Port",
      "wire": "port",
-     "kind": "string",
+     "kind": "port",
      "required": true,
      "summary": "The TCP port of the LDAP server."
     },
@@ -52954,7 +52954,7 @@
     {
      "name": "Port",
      "wire": "port",
-     "kind": "string",
+     "kind": "port",
      "summary": "The TCP port of the LDAP server."
     },
     {
@@ -55179,7 +55179,7 @@
     {
      "name": "AutoLogout",
      "wire": "autologout",
-     "kind": "string",
+     "kind": "duration",
      "summary": "Idle time after which the user session expires, in seconds or with a time suffix: 0 never expires, otherwise 90 seconds to 1 day. Defaults to 15m."
     },
     {
@@ -55192,7 +55192,7 @@
     {
      "name": "Refresh",
      "wire": "refresh",
-     "kind": "string",
+     "kind": "duration",
      "summary": "Automatic page refresh period, in seconds or with a time suffix, up to 1 hour. Defaults to 30s."
     },
     {
@@ -55236,7 +55236,7 @@
     {
      "name": "DefaultMaintenancePeriod",
      "wire": "default_maintenance_period",
-     "kind": "string",
+     "kind": "duration",
      "since": "8.0",
      "maxLength": 32,
      "summary": "Default duration offered when this user creates a maintenance, from 5 minutes to 999 days 23 hours 59 minutes; rounded down to whole minutes. Defaults to 1h."

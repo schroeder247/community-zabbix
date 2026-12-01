@@ -12,8 +12,10 @@ namespace Community.Zabbix.Generator;
 /// context, which System.Text.Json's own generator must see as real source.
 /// </summary>
 /// <param name="api">The description.</param>
-internal sealed partial class ZabbixApiEmitter(ApiDescription api)
+/// <param name="shipped">The members the last release shipped, as <c>ZabbixHost.Name</c> (<c>PublicAPI.Shipped.txt</c>): a member renamed since keeps its shipped name as an <c>[Obsolete]</c> forwarder.</param>
+internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArray<string> shipped = default)
 {
+    private readonly HashSet<string> _shipped = new(shipped, StringComparer.Ordinal);
     private readonly Dictionary<string, TypeDescription> _types = api.Types.ToDictionary(t => t.Name, StringComparer.Ordinal);
     private readonly Dictionary<string, EnumDescription> _enums = api.Enums.ToDictionary(e => e.Name, StringComparer.Ordinal);
     private readonly Dictionary<string, string> _jsonRoots = new(StringComparer.Ordinal);
@@ -540,13 +542,33 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api)
                 EmitSort(code, field, type, members);
             else if (t.Role == "get" && field.Kind == "filter" && field.Wire is "filter" or "search")
                 EmitConditions(code, t, field, member, ConditionsType(t, field.Wire == "search"), members);
-            else
-                EmitRecordField(code, t, field, member, type, shape.Request, members);
+            else if (EmitRecordField(code, t, field, member, type, shape.Request, members) is { } declared)
+                EmitRenamedForwarder(code, name, field, member, declared.Type, declared.Setter);
         }
         return members;
     }
 
-    private static void EmitRecordField(StringBuilder code, TypeDescription t, FieldDescription field, string member, string type, bool request, RecordMembers members)
+    /// <summary>
+    /// A member renamed through <c>words.json</c> or the overlay after a release keeps its shipped name until the next
+    /// major version (decisions.md, "The generated surface keeps SemVer after 1.0"): where the shipped baseline has the old
+    /// name, an <c>[Obsolete]</c> property under it forwards to the new one, out of the JSON contract, the text form and
+    /// the editor's list. A record renamed has no forwarder: one assembly can't give a type two names.
+    /// </summary>
+    private void EmitRenamedForwarder(StringBuilder code, string record, FieldDescription field, string member, string declared, string setter)
+    {
+        if (field.PreviousName is not { } previous) return;
+        string old = Member(previous);
+        string current = member.TrimStart('@');
+        if (old == member || !_shipped.Contains(record + "." + old.TrimStart('@'))) return;
+        code.Append("    /// <summary>The name <see cref=\"").Append(current).Append("\"/> had before it was renamed, kept until the next major version.</summary>\n");
+        code.Append("    [global::System.Obsolete(").Append(Lit("Renamed to " + current + ".")).Append(")]\n");
+        code.Append("    [global::System.Text.Json.Serialization.JsonIgnore]\n");
+        code.Append("    [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]\n");
+        code.Append("    public ").Append(declared).Append(' ').Append(old).Append(" { get => ").Append(member).Append("; ").Append(setter).Append(" => ").Append(member).Append(" = value; }\n\n");
+    }
+
+    // One field's member; what it was declared as (its type and setter), or null for one a forwarder can't stand in for.
+    private static (string Type, string Setter)? EmitRecordField(StringBuilder code, TypeDescription t, FieldDescription field, string member, string type, bool request, RecordMembers members)
     {
         // a request's required field, and a .get's own (hostdashboard.get's hostids): the record cannot be built without it
         bool required = (request || t.Role == "get") && field.Required;
@@ -555,7 +577,7 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api)
         if (field.Nanoseconds is not null)
         {
             EmitClockPair(code, field, member, setter, members);
-            return;
+            return null;
         }
         // a host's interfaces: the first of each type that leaves Main unset is the main one (ZabbixInterface.MarkMain)
         bool marksMain = setter == "set" && field.Kind == MainMarkedInterfaces;
@@ -622,6 +644,7 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api)
             : " { get; " + setter + "; }\n\n";
         code.Append("    public ").Append(required ? "required " : string.Empty).Append(type).Append(required ? nullable + " " : optional ? " " : "? ").Append(member).Append(accessors);
         members.Wires.Add(field.Wire);
+        return (type + (required ? nullable : optional ? string.Empty : "?"), setter);
     }
 
     /// <summary>
@@ -1118,15 +1141,20 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api)
         code.Append("    /// <summary>Over a transport, with the server's API version for the methods that are not in every version.</summary>\n");
         code.Append("    /// <param name=\"transport\">The JSON-RPC transport.</param>\n    /// <param name=\"apiVersion\">The server's API version (<c>apiinfo.version</c>, read once by the caller).</param>\n");
         code.Append("    internal ").Append(client).Append("(global::Community.Zabbix.IZabbixTransport transport, global::System.Func<global::System.Threading.CancellationToken, global::System.Threading.Tasks.Task<global::System.Version>> apiVersion)\n    {\n");
-        code.Append("        global::System.ArgumentNullException.ThrowIfNull(transport);\n        global::System.ArgumentNullException.ThrowIfNull(apiVersion);\n        Transport = transport;\n        ApiVersion = apiVersion;\n    }\n\n");
+        code.Append("        global::System.ArgumentNullException.ThrowIfNull(transport);\n        global::System.ArgumentNullException.ThrowIfNull(apiVersion);\n        _transport = transport;\n        _apiVersion = apiVersion;\n    }\n\n");
         // the Azure SDK's shape for a client a caller's test substitutes: a protected parameterless constructor beside the
         // internal one the API builds, every call virtual (dotnet-client-constructor-for-mocking), except a read of everything,
         // which calls the parameters' overload beside it: the Framework Design Guidelines make only the longest overload virtual
         code.Append("    /// <summary>For a type that derives from this client to substitute it in a test; every call is virtual, or calls one that is. A client built\n");
         code.Append("    /// this way has no transport, so a call it does not override fails.</summary>\n");
-        code.Append("    protected ").Append(client).Append("()\n    {\n        Transport = null!;\n        ApiVersion = null!;\n    }\n\n");
-        code.Append("    /// <summary>The transport every call goes through.</summary>\n    internal global::Community.Zabbix.IZabbixTransport Transport { get; }\n\n");
-        code.Append("    /// <summary>The server's API version, for the version gate.</summary>\n    internal global::System.Func<global::System.Threading.CancellationToken, global::System.Threading.Tasks.Task<global::System.Version>> ApiVersion { get; }\n");
+        code.Append("    protected ").Append(client).Append("()\n    {\n    }\n\n");
+        // null only in a client built for mocking: a call it doesn't override says so, as the hand-written clients and nodes do
+        const string VersionRead = "global::System.Func<global::System.Threading.CancellationToken, global::System.Threading.Tasks.Task<global::System.Version>>";
+        const string Mocked = "throw new global::System.InvalidOperationException(\"The client was built for mocking, and this member is not overridden.\")";
+        code.Append("    private readonly global::Community.Zabbix.IZabbixTransport? _transport;\n\n");
+        code.Append("    private readonly ").Append(VersionRead).Append("? _apiVersion;\n\n");
+        code.Append("    /// <summary>The transport every call goes through.</summary>\n    internal global::Community.Zabbix.IZabbixTransport Transport => _transport ?? ").Append(Mocked).Append(";\n\n");
+        code.Append("    /// <summary>The server's API version, for the version gate.</summary>\n    internal ").Append(VersionRead).Append(" ApiVersion => _apiVersion ?? ").Append(Mocked).Append(";\n");
         var names = new HashSet<string>(StringComparer.Ordinal);
         foreach (MethodDescription method in service.Methods)
         {
@@ -1422,20 +1450,26 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api)
     }
 
     /// <summary>
-    /// The exceptions a generated call documents: what every call through the transport can throw (the server's error
-    /// answer, the HTTP request failing), and <c>ZabbixVersionException</c> where the client checks the server's version
-    /// first, for the method itself or for a field the version does not take.
+    /// The exceptions a generated call documents: one block, what every call through the transport can throw
+    /// (<c>IZabbixTransport</c>'s outcomes: the server's error answer, the HTTP exchange failing, the deadline passing, a
+    /// reply that isn't the answer, a result the model can't read), and <c>ZabbixVersionException</c> where the client
+    /// checks the server's version first, for the method itself or for a field the version does not take. The
+    /// hand-written calls (<c>ZabbixItemClient.CreateAsync</c>, <c>ZabbixClient.SendAsync</c>) copy the block.
     /// </summary>
     private static string Throws(string api, bool methodGated, ImmutableArray<GatedField> gatedFields)
     {
         var code = new StringBuilder();
         code.Append("    /// <exception cref=\"global::Community.Zabbix.ZabbixApiException\">The server answered <c>").Append(api).Append("</c> with an error (<see cref=\"global::Community.Zabbix.ZabbixApiException.Kind\"/> classifies it).</exception>\n");
         code.Append("    /// <exception cref=\"global::System.Net.Http.HttpRequestException\">The request could not be sent, or the server answered with an HTTP failure status.</exception>\n");
+        code.Append("    /// <exception cref=\"global::System.TimeoutException\">The reply did not arrive within the call's deadline (<see cref=\"global::Community.Zabbix.ZabbixClientOptions.Timeouts\"/>).</exception>\n");
+        code.Append("    /// <exception cref=\"global::System.IO.InvalidDataException\">The reply is not the API's answer to this request.</exception>\n");
+        code.Append("    /// <exception cref=\"global::System.Text.Json.JsonException\">The result is not what the model reads.</exception>\n");
+        string fields = string.Join(", ", gatedFields.Select(f => "<c>" + f.Field.Wire + "</c>"));
         if (methodGated)
-            code.Append("    /// <exception cref=\"global::Community.Zabbix.ZabbixVersionException\">The server's version does not have <c>").Append(api).Append("</c>.</exception>\n");
+            code.Append("    /// <exception cref=\"global::Community.Zabbix.ZabbixVersionException\">The server's version does not have <c>").Append(api).Append("</c>")
+                .Append(gatedFields.IsEmpty ? "." : ", or does not take a field that is set (" + fields + ").").Append("</exception>\n");
         else if (!gatedFields.IsEmpty)
-            code.Append("    /// <exception cref=\"global::Community.Zabbix.ZabbixVersionException\">A field is set that the server's version does not take (")
-                .Append(string.Join(", ", gatedFields.Select(f => "<c>" + f.Field.Wire + "</c>"))).Append(").</exception>\n");
+            code.Append("    /// <exception cref=\"global::Community.Zabbix.ZabbixVersionException\">A field is set that the server's version does not take (").Append(fields).Append(").</exception>\n");
         return code.ToString();
     }
 
@@ -1448,7 +1482,9 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api)
         string? implementation = m.Source is { } source ? source.Split(':')[0] : null;
         implementation = implementation?[(implementation.LastIndexOf('/') + 1)..];
         var sentences = new List<string>();
-        if (emulated) sentences.Add("Where the server no longer has <c>" + m.Api + "</c>, the same change is made with the methods it has.");
+        if (emulated)
+            sentences.Add("Where the server no longer has <c>" + m.Api + "</c>, the change is made with the methods it has, in calls that are not one "
+                + "transaction: a change someone else makes between them can be undone, or can fail this call after it wrote (the SDK's known limitations, Behaviour).");
         if (paged) sentences.Add(OnePage);
         if (implementation is not null) sentences.Add("The Zabbix frontend implements <c>" + m.Api + "</c> in <c>" + implementation + "</c>.");
         return sentences.Count == 0 ? string.Empty : "    /// <remarks>" + string.Join(" ", sentences) + "</remarks>\n";

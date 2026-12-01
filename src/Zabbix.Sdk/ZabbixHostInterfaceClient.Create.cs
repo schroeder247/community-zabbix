@@ -16,6 +16,10 @@ public partial class ZabbixHostInterfaceClient
     /// <exception cref="ArgumentNullException"><paramref name="hostInterface"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="hostInterface"/> has no type, port or way to connect.</exception>
     /// <exception cref="ZabbixApiException">The server answered <c>hostinterface.create</c> with an error.</exception>
+    /// <exception cref="HttpRequestException">The request could not be sent, or the server answered with an HTTP failure status.</exception>
+    /// <exception cref="TimeoutException">The reply did not arrive within the call's deadline (<see cref="ZabbixClientOptions.Timeouts"/>).</exception>
+    /// <exception cref="InvalidDataException">The reply is not the API's answer to this request.</exception>
+    /// <exception cref="System.Text.Json.JsonException">The result is not what the model reads.</exception>
     /// <remarks>On 8.0, which has no <c>hostinterface.create</c>, the interface goes on the host with <c>host.massadd</c>.</remarks>
     public virtual Task<ulong> CreateAsync(ulong hostId, ZabbixHostInterfaceRequest hostInterface, CancellationToken cancellationToken = default)
     {

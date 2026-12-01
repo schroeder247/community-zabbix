@@ -18,6 +18,10 @@ public partial class ZabbixItemClient
     /// <returns>The id of the item the call created.</returns>
     /// <exception cref="ArgumentException"><paramref name="key"/> is the default value.</exception>
     /// <exception cref="ZabbixApiException">The server answered <c>item.create</c> with an error.</exception>
+    /// <exception cref="HttpRequestException">The request could not be sent, or the server answered with an HTTP failure status.</exception>
+    /// <exception cref="TimeoutException">The reply did not arrive within the call's deadline (<see cref="ZabbixClientOptions.Timeouts"/>).</exception>
+    /// <exception cref="InvalidDataException">The reply is not the API's answer to this request.</exception>
+    /// <exception cref="System.Text.Json.JsonException">The result is not what the model reads.</exception>
     /// <remarks>
     /// <para>The value type a key's type gives the item:</para>
     /// <list type="table">
@@ -61,6 +65,10 @@ public partial class ZabbixItemClient
     /// <exception cref="ArgumentException"><paramref name="key"/> is the default value.</exception>
     /// <exception cref="ArgumentNullException"><paramref name="configure"/> is <see langword="null"/>.</exception>
     /// <exception cref="ZabbixApiException">The server answered <c>item.create</c> with an error.</exception>
+    /// <exception cref="HttpRequestException">The request could not be sent, or the server answered with an HTTP failure status.</exception>
+    /// <exception cref="TimeoutException">The reply did not arrive within the call's deadline (<see cref="ZabbixClientOptions.Timeouts"/>).</exception>
+    /// <exception cref="InvalidDataException">The reply is not the API's answer to this request.</exception>
+    /// <exception cref="System.Text.Json.JsonException">The result is not what the model reads.</exception>
     /// <example>
     /// <code language="csharp">
     /// await zabbix.Items.CreateAsync(hostId, Pending, ZabbixItemType.Trapper, i =&gt; i.Name = "Pending orders");
@@ -89,6 +97,10 @@ public partial class ZabbixItemClient
     /// <returns>The id of the item the call created.</returns>
     /// <exception cref="ArgumentException"><paramref name="key"/> is the default value.</exception>
     /// <exception cref="ZabbixApiException">The server answered <c>item.create</c> with an error.</exception>
+    /// <exception cref="HttpRequestException">The request could not be sent, or the server answered with an HTTP failure status.</exception>
+    /// <exception cref="TimeoutException">The reply did not arrive within the call's deadline (<see cref="ZabbixClientOptions.Timeouts"/>).</exception>
+    /// <exception cref="InvalidDataException">The reply is not the API's answer to this request.</exception>
+    /// <exception cref="System.Text.Json.JsonException">The result is not what the model reads.</exception>
     /// <example>
     /// <code language="csharp">
     /// static readonly ZabbixItemKey&lt;long&gt; Balance = new("account.balance");
@@ -116,6 +128,10 @@ public partial class ZabbixItemClient
     /// <exception cref="ArgumentException"><paramref name="key"/> is the default value.</exception>
     /// <exception cref="ArgumentNullException"><paramref name="configure"/> is <see langword="null"/>.</exception>
     /// <exception cref="ZabbixApiException">The server answered <c>item.create</c> with an error.</exception>
+    /// <exception cref="HttpRequestException">The request could not be sent, or the server answered with an HTTP failure status.</exception>
+    /// <exception cref="TimeoutException">The reply did not arrive within the call's deadline (<see cref="ZabbixClientOptions.Timeouts"/>).</exception>
+    /// <exception cref="InvalidDataException">The reply is not the API's answer to this request.</exception>
+    /// <exception cref="System.Text.Json.JsonException">The result is not what the model reads.</exception>
     public virtual Task<ulong> CreateAsync<T>(ulong hostId, ZabbixItemKey<T> key, ZabbixItemType type, ZabbixItemValueType valueType, Action<ZabbixItemCreateRequest> configure, CancellationToken cancellationToken = default)
         where T : ISpanParsable<T>
     {

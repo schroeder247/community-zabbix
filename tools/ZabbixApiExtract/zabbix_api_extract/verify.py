@@ -1363,6 +1363,7 @@ SOURCE_KINDS = {
     'colors': ('list:string',), 'filter_values': ('list:string',), 'output': ('output',), 'filter': ('filter',),
     'sortorder': ('list:string',), 'timestamp': ('clock', 'timeofday'), 'date': ('date',),
 }
+TYPED_TEXT = {'interval', 'duration', 'port', 'itemkey', 'list:peer'}
 STRING_TYPES = {
     'string_utf8', 'escaped_string_utf8', 'hg_name', 'h_name', 'tg_name', 'script_menu_path', 'user_macro', 'time_period', 'regex',
     'variable_name', 'time_unit', 'url', 'color', 'numeric', 'lld_macro', 'psk', 'calc_formula', 'ip', 'dns', 'port',
@@ -1535,6 +1536,10 @@ class Comparer:
         expected = SOURCE_KINDS.get(f.type)
         if f.type in STRING_TYPES and f.type not in SOURCE_KINDS:
             expected = ('string',)
+        # a typed grammar (overlay fieldKinds: an interval, a length, a port, an item key, a trapper's hosts) is the text or
+        # the number the source validates, as the SDK reads it
+        if kind in TYPED_TEXT:
+            kind = 'int' if expected is not None and 'string' not in expected and 'int' in expected else 'string'
         if expected is not None and not any(kind == e or (e.endswith(':') and kind.startswith(e)) for e in expected):
             if kind in ('json', 'list:json'):
                 self.rep.add(v, 'KIND-UNTYPED', api, p, f'{f.type} in the source, untyped json in {record}' + (f' ({fd["json"]})' if fd.get('json') else ''), f.where)

@@ -187,8 +187,9 @@ same emitter writes. *Consequence:* no hand-kept manifests, models, builders or 
 cannot derive from the model is reviewed data in `schema/overlay.json`, carried into the description and checked
 against it (the object an id refers to, a field required only under a condition, and the cmdlets' own shape: the
 objects left to hand-written commands, the builders, the switches, the objects whose visible name sits beside a
-technical one, and the property a field takes where its own name would hide a `PSCmdlet` member). Three choices stay
-in the generator as code: the `PSCmdlet` members a parameter would hide (a fact of PowerShell), the field a record is
+technical one, and the property a field takes where its own name would hide a `PSCmdlet` member); so is the kind a field
+of a typed grammar takes (the overlay's `fieldKinds`: `interval`, `duration`, `port`, `itemkey` and `list:peer`, as
+`clock` and `timeofday` are, so the merge checks each against the model). Three choices stay in the generator as code: the `PSCmdlet` members a parameter would hide (a fact of PowerShell), the field a record is
 named by (`ZabbixCmdletEmitter.EntityNameField`: a user's `username`, the `host` of the objects in the hosts table,
 else `name`), and the order of the objects a `Get-` help example prefers to scope by. A field whose name would hide a
 member and that the overlay does not name takes its name followed by `Value`, a rule.
