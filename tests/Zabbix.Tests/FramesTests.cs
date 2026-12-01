@@ -43,6 +43,12 @@ public sealed class FramesTests
                     TcpClient client;
                     try { client = await _listener.AcceptTcpClientAsync(_stop.Token); }
                     catch (OperationCanceledException) { return; }
+                    catch (SocketException aborted) when (aborted.SocketErrorCode == SocketError.OperationAborted)
+                    {
+                        // Windows can end a pending accept as aborted rather than cancelled: the loop's condition says
+                        // whether that was the stop, and otherwise the peer accepts again, as the SDK's listener does.
+                        continue;
+                    }
                     _ = Task.Run(async () =>
                     {
                         using (client)

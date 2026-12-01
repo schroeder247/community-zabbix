@@ -515,6 +515,11 @@ public sealed class AdversarialJsonRpcTests
                     TcpClient client;
                     try { client = await _listener.AcceptTcpClientAsync(_stop.Token); }
                     catch (OperationCanceledException) { return; }
+                    catch (SocketException aborted) when (aborted.SocketErrorCode == SocketError.OperationAborted)
+                    {
+                        // Windows can end a pending accept as aborted rather than cancelled (FramesTests.Peer).
+                        continue;
+                    }
                     using (client)
                     {
                         try
