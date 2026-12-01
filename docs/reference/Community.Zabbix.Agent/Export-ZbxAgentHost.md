@@ -114,7 +114,7 @@ Leaves a file that already exists at -Path or -LiteralPath as it is (an error) r
 
 ### -Unredacted
 
-Includes plaintext media-type/IPMI/OAuth secrets in the export rather than redacting them.
+Includes the plaintext secrets (passwords, passphrases, client secrets) in the export rather than redacting them.
 
 | | |
 | --- | --- |

@@ -186,7 +186,7 @@ public sealed partial class SourceConformanceTests
         Assert.Empty(unrecorded);
     }
 
-    // NewZbxNetworkDiscoveryCheckCommand -> New-ZbxNetworkDiscoveryCheck.
+    // ConfirmZbxProblemCommand -> Confirm-ZbxProblem.
     private static string Command(string type) => VerbNoun().Replace(type.EndsWith("Command", StringComparison.Ordinal) ? type[..^"Command".Length] : type, "$1-$2");
 
     [GeneratedRegex("^([A-Z][a-z]+)(Zbx.*)$")]

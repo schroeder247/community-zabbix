@@ -10,13 +10,13 @@ Creates a network discovery rule.
 ### Fields (Default)
 
 ```
-New-ZbxNetworkDiscoveryRule [-Name] <string> [-IPRange] <string> [-Proxy <ZabbixReference<ZabbixProxy>>] [-Delay <string>] [-Status <ZabbixNetworkDiscoveryRuleStatus>] [-ConcurrencyMax <int>] [-Check <ZabbixNetworkDiscoveryCheckRequest[]>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxNetworkDiscoveryRule [-Name] <string> [-IPRange] <string> [-Proxy <ZabbixReference<ZabbixProxy>>] [-Delay <string>] [-Status <ZabbixNetworkDiscoveryRuleStatus>] [-ConcurrencyMax <int>] [-Check <ZabbixNetworkDiscoveryCheckRequest[]>] [-Snmpv3AuthenticationPassphrase <SecureString>] [-Snmpv3PrivacyPassphrase <SecureString>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### AdditionalProperty
 
 ```
-New-ZbxNetworkDiscoveryRule [[-Name] <string>] [[-IPRange] <string>] [-Proxy <ZabbixReference<ZabbixProxy>>] [-Delay <string>] [-Status <ZabbixNetworkDiscoveryRuleStatus>] [-ConcurrencyMax <int>] [-Check <ZabbixNetworkDiscoveryCheckRequest[]>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxNetworkDiscoveryRule [[-Name] <string>] [[-IPRange] <string>] [-Proxy <ZabbixReference<ZabbixProxy>>] [-Delay <string>] [-Status <ZabbixNetworkDiscoveryRuleStatus>] [-ConcurrencyMax <int>] [-Check <ZabbixNetworkDiscoveryCheckRequest[]>] [-Snmpv3AuthenticationPassphrase <SecureString>] [-Snmpv3PrivacyPassphrase <SecureString>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -40,7 +40,7 @@ New-ZbxNetworkDiscoveryRule -Name 'Local network' -IPRange '192.0.2.1-254' -Dela
 ```powershell
 $checks = @(
     New-ZbxNetworkDiscoveryCheck -Type Icmp
-    New-ZbxNetworkDiscoveryCheck -Type ZabbixAgent -Key 'system.hostname' -Port 10050 -Unique
+    New-ZbxNetworkDiscoveryCheck -Type ZabbixAgent -Key 'system.hostname' -Ports 10050 -Unique 1
     New-ZbxNetworkDiscoveryCheck -Type Tcp -Ports '22,443'
 )
 New-ZbxNetworkDiscoveryRule -Name 'Local network' -IPRange '192.0.2.0/24' -Check $checks -ConcurrencyMax 10 -Status Disabled |
@@ -49,18 +49,32 @@ Get-ZbxNetworkDiscoveryRule -Name 'Local network' -SelectNetworkDiscoveryChecks 
     ForEach-Object Checks | Select-Object Type, Key, Ports, Unique
 ```
 
-Each check is one kind of probe; -Unique on one of them decides when two devices are the same host. -ConcurrencyMax limits how many checks run at once (0: unlimited).
+Each check is one kind of probe; -Unique 1 on one of them decides when two devices are the same host. -ConcurrencyMax limits how many checks run at once (0: unlimited).
 
 ### Example 3: Let a proxy run the discovery
 
 ```powershell
 $null = New-ZbxProxy -Name 'proxy-01' -OperatingMode Active
 New-ZbxNetworkDiscoveryRule -Name 'Office printers' -IPRange '192.0.2.100-120' -Proxy 'proxy-01' -Status Disabled `
-    -Check (New-ZbxNetworkDiscoveryCheck -Type SnmpV2c -SnmpOid '1.3.6.1.2.1.1.1.0' -SnmpCommunity '{$SNMP_COMMUNITY}' -Port 161) |
+    -Check (New-ZbxNetworkDiscoveryCheck -Type SnmpV2c -Key '1.3.6.1.2.1.1.1.0' -SnmpCommunity '{$SNMP_COMMUNITY}' -Ports 161) |
     Select-Object Name, IPRange, ProxyId
 ```
 
 -Proxy takes the proxy's name, id or object: the proxy scans its own network and reports what it finds to the server.
+
+### Example 4: Give the SNMPv3 checks their passphrases
+
+```powershell
+$auth = ConvertTo-SecureString 'auth-passphrase' -AsPlainText -Force
+$priv = ConvertTo-SecureString 'priv-passphrase' -AsPlainText -Force
+$switch = New-ZbxNetworkDiscoveryCheck -Type SnmpV3 -Key '1.3.6.1.2.1.1.5.0' -Ports 161 -Snmpv3SecurityName 'monitor' `
+    -Snmpv3SecurityLevel AuthenticationAndPrivacy -Snmpv3AuthenticationProtocol Sha256 -Snmpv3PrivacyProtocol Aes128
+New-ZbxNetworkDiscoveryRule -Name 'Office switches' -IPRange '192.0.2.200-220' -Check $switch -Status Disabled `
+    -Snmpv3AuthenticationPassphrase $auth -Snmpv3PrivacyPassphrase $priv |
+    Select-Object Name, IPRange, Status
+```
+
+A check never holds a passphrase. -Snmpv3AuthenticationPassphrase and -Snmpv3PrivacyPassphrase take SecureStrings (Read-Host -AsSecureString reads one) and set them on every SNMPv3 check of -Check that sets none of its own, only when the request is built; given with no SNMPv3 check, they are refused (ZabbixSecretUnused).
 
 ## PARAMETERS
 
@@ -167,6 +181,36 @@ Checks the rule performs on each address.
 | Position | Named |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
+| Wildcards | False |
+
+### -Snmpv3AuthenticationPassphrase
+
+The SNMPv3 authentication passphrase. Set on every element of -Check whose Type is SnmpV3 that sets none of its own, and decoded only when the request is built: no builder's output carries it.
+
+| | |
+| --- | --- |
+| Type | `SecureString` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -Snmpv3PrivacyPassphrase
+
+The SNMPv3 privacy passphrase. Set on every element of -Check whose Type is SnmpV3 that sets none of its own, and decoded only when the request is built: no builder's output carries it.
+
+| | |
+| --- | --- |
+| Type | `SecureString` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
 | Wildcards | False |
 
 ### -AdditionalProperty

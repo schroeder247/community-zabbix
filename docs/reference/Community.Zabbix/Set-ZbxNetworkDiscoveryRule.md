@@ -10,19 +10,19 @@ Changes a network discovery rule.
 ### Pipeline (Default)
 
 ```
-Set-ZbxNetworkDiscoveryRule [-Proxy <ZabbixReference<ZabbixProxy>>] [-NewName <string>] [-IPRange <string>] [-Delay <string>] [-Status <ZabbixNetworkDiscoveryRuleStatus>] [-ConcurrencyMax <int>] [-Check <ZabbixNetworkDiscoveryCheckRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxNetworkDiscoveryRule [-Proxy <ZabbixReference<ZabbixProxy>>] [-NewName <string>] [-IPRange <string>] [-Delay <string>] [-Status <ZabbixNetworkDiscoveryRuleStatus>] [-ConcurrencyMax <int>] [-Check <ZabbixNetworkDiscoveryCheckRequest[]>] [-Snmpv3AuthenticationPassphrase <SecureString>] [-Snmpv3PrivacyPassphrase <SecureString>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### ByName
 
 ```
-Set-ZbxNetworkDiscoveryRule [-Name] <string[]> [-Proxy <ZabbixReference<ZabbixProxy>>] [-NewName <string>] [-IPRange <string>] [-Delay <string>] [-Status <ZabbixNetworkDiscoveryRuleStatus>] [-ConcurrencyMax <int>] [-Check <ZabbixNetworkDiscoveryCheckRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxNetworkDiscoveryRule [-Name] <string[]> [-Proxy <ZabbixReference<ZabbixProxy>>] [-NewName <string>] [-IPRange <string>] [-Delay <string>] [-Status <ZabbixNetworkDiscoveryRuleStatus>] [-ConcurrencyMax <int>] [-Check <ZabbixNetworkDiscoveryCheckRequest[]>] [-Snmpv3AuthenticationPassphrase <SecureString>] [-Snmpv3PrivacyPassphrase <SecureString>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Set-ZbxNetworkDiscoveryRule -Id <ulong[]> [-Proxy <ZabbixReference<ZabbixProxy>>] [-NewName <string>] [-IPRange <string>] [-Delay <string>] [-Status <ZabbixNetworkDiscoveryRuleStatus>] [-ConcurrencyMax <int>] [-Check <ZabbixNetworkDiscoveryCheckRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxNetworkDiscoveryRule -Id <ulong[]> [-Proxy <ZabbixReference<ZabbixProxy>>] [-NewName <string>] [-IPRange <string>] [-Delay <string>] [-Status <ZabbixNetworkDiscoveryRuleStatus>] [-ConcurrencyMax <int>] [-Check <ZabbixNetworkDiscoveryCheckRequest[]>] [-Snmpv3AuthenticationPassphrase <SecureString>] [-Snmpv3PrivacyPassphrase <SecureString>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -182,6 +182,36 @@ Checks the rule performs on each address; replaces the existing checks.
 | Position | Named |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
+| Wildcards | False |
+
+### -Snmpv3AuthenticationPassphrase
+
+The SNMPv3 authentication passphrase. Set on every element of -Check whose Type is SnmpV3 that sets none of its own, and decoded only when the request is built: no builder's output carries it.
+
+| | |
+| --- | --- |
+| Type | `SecureString` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -Snmpv3PrivacyPassphrase
+
+The SNMPv3 privacy passphrase. Set on every element of -Check whose Type is SnmpV3 that sets none of its own, and decoded only when the request is built: no builder's output carries it.
+
+| | |
+| --- | --- |
+| Type | `SecureString` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
 | Wildcards | False |
 
 ### -AdditionalProperty

@@ -289,10 +289,10 @@ the command is decided by what failed, never by the command's mood; `SourceConfo
 | --- | --- | --- |
 | No connection in the runspace (`ZabbixServerCmdlet.BeginProcessing`) | `ZabbixNotConnected` | yes |
 | A binding: a parameter set, a validation, a transformation (`ZabbixReferenceAttribute`, `ulong`) | the engine's (`AmbiguousParameterSet`, `MissingMandatoryParameter`, `ParameterArgumentTransformationError`, …) | yes |
-| A usage the command checks after binding: `-Search` values (`ZabbixGetCmdlet`), `-CountOutput` with a client-side `-Name`, `New-ZbxNetworkDiscoveryCheck -AdditionalProperty`, `Confirm-ZbxProblem` changes Zabbix refuses in one update (`-Suppress` with `-Unsuppress`, `-Close` with a suppression) or no change at all | `ZabbixSearchValueInvalid`, `ZabbixCountOutputNameNotServerSide`, `ZabbixPropertyInvalid`, `ZabbixParameterInvalid` | yes |
+| A usage the command checks after binding: `-Search` values (`ZabbixGetCmdlet`), `-CountOutput` with a client-side `-Name`, `Confirm-ZbxProblem` changes Zabbix refuses in one update (`-Suppress` with `-Unsuppress`, `-Close` with a suppression) or no change at all | `ZabbixSearchValueInvalid`, `ZabbixCountOutputNameNotServerSide`, `ZabbixParameterInvalid` | yes |
 | A command that acts on the objects it is given (a `Set-`, a `Remove-`, `Disable-ZbxHost`) told which objects twice (a pipeline beside `-Name` or `-Id`) or not at all (`ZabbixTargetCmdlet.BeginProcessing`, before the connection is needed) | `ZabbixTargetConflict`, `ZabbixTargetMissing` | yes |
 | A piped object that names no object of such a command's kind (`ZabbixTargetCmdlet`: an item piped to `Remove-ZbxHost`, a hashtable, `0`, `$null`), or nothing `Export-ZbxConfiguration` exports | the engine's `InputObjectNotBound` | no: the next piped object goes on |
-| A credential given beside either half of the user name and password it stands for (`-Credential` with `-UserName`) | `ZabbixCredentialConflict` | no: that record's change is not sent |
+| A credential given beside either half of the user name and password it stands for (`-Credential` with `-UserName`), or a secret of a list's elements given with no element to take it (`-Snmpv3AuthenticationPassphrase` with no SNMPv3 check in `-Check`) | `ZabbixCredentialConflict`, `ZabbixSecretUnused` | no: that record's change is not sent |
 | `Connect-ZbxServer` cannot connect (`ConnectZbxServerCommand`), or cannot use its TLS words (a certificate file it cannot read) | the failure's kind | yes |
 | The server refuses `Connect-ZbxServer`'s token or password: an operation's failure a command ends on (`ZabbixCmdlet.Terminating`) | `ZabbixApi.SessionTerminated`, `ZabbixApi.NotAuthorized`, `ZabbixApi.TokenExpired`, `ZabbixApi.LoginFailed` (`AuthenticationError`) | yes: nothing is added |
 | TLS words without a mode to choose: a key and a certificate without `-Tls` (`ZabbixWireCmdlet`, `ZabbixServerWireCmdlet`) | `ZabbixTlsModeAmbiguous` | yes |
@@ -301,6 +301,7 @@ the command is decided by what failed, never by the command's mood; `SourceConfo
 | The API refuses a call, a request fails, a connection closed under the call | `ZabbixApi.<Kind>`, the exception's `error.type` | no: the next object goes on |
 | A reference or a `-Name` that matches nothing, or several | `ZabbixReferenceNotFound`, `ZabbixNameNotFound`, `ZabbixReferenceAmbiguous` | no |
 | A document file that cannot be read or written (`ZabbixDocumentFile`) | `ZabbixFileNotFound`, `ZabbixFileAmbiguous`, `ZabbixFileExists`, `ZabbixFileReadFailed`, `ZabbixFileWriteFailed` | no (`Test-ZbxConfiguration` reports it as its finding) |
+| An export whose secrets cannot be found (`ZabbixConfigurationSecrets`: a document it cannot read, or YAML that holds a secret inside a flow collection), unless `-Unredacted` takes it as the server wrote it | `ZabbixConfigurationUnredactable` | no: nothing is written |
 | A stop: Ctrl+C, `Select-Object -First` | `PipelineStoppedException`, not an error | — |
 
 `-ErrorAction Stop` makes any of them terminating, as everywhere in PowerShell.

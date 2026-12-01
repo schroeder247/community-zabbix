@@ -158,7 +158,7 @@ One page per command, the same text `Get-Help <command> -Full` shows; `Get-Help 
 | [Remove-ZbxModule](Remove-ZbxModule.md) | Removes frontend modules. |
 | [Set-ZbxModule](Set-ZbxModule.md) | Changes a frontend module. |
 | [Get-ZbxNetworkDiscoveryCheck](Get-ZbxNetworkDiscoveryCheck.md) | Gets the network discovery checks that network discovery rules run. |
-| [New-ZbxNetworkDiscoveryCheck](New-ZbxNetworkDiscoveryCheck.md) | Builds a check for a network discovery rule. |
+| [New-ZbxNetworkDiscoveryCheck](New-ZbxNetworkDiscoveryCheck.md) | Builds a network discovery check for the -Check of New-ZbxNetworkDiscoveryRule and Set-ZbxNetworkDiscoveryRule. |
 | [Get-ZbxNetworkDiscoveryRule](Get-ZbxNetworkDiscoveryRule.md) | Gets the network discovery rules that scan IP ranges for hosts and services. |
 | [New-ZbxNetworkDiscoveryRule](New-ZbxNetworkDiscoveryRule.md) | Creates a network discovery rule. |
 | [Remove-ZbxNetworkDiscoveryRule](Remove-ZbxNetworkDiscoveryRule.md) | Removes network discovery rules. |

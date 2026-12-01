@@ -19,7 +19,7 @@ internal static class ZabbixSecretDisclosure
         if (plaintextCount == 0) return true;
         if (includeSecrets) return true;
         cmdlet.WriteWarning(
-            $"{plaintextCount} plaintext credential(s) (media type / IPMI / OAuth passwords) were found and are redacted by default. " +
+            $"{plaintextCount} plaintext credential(s) (passwords, passphrases, client secrets) were found and are redacted by default. " +
             "Pass -Unredacted to include them.");
         try
         {

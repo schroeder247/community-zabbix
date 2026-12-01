@@ -14,7 +14,7 @@ public sealed class ZabbixConfigurationTestResult
     /// <summary>The format it was validated as.</summary>
     public string? Format { get; init; }
 
-    /// <summary>How many plaintext secrets it carries.</summary>
+    /// <summary>How many plaintext secrets it carries: the values of its password, passphrase and secret fields that are not empty; 0 when it cannot be read.</summary>
     public int PlaintextSecretCount { get; init; }
 
     /// <summary>Everything that would trip the importer, empty when valid.</summary>

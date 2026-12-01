@@ -14,9 +14,9 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// Hosts and templates are exported <c>-BatchSize</c> at a time (a single large export exhausts the frontend's PHP
 /// memory limit) and the answers merge into one document, written to the pipeline as text, or to <c>-Path</c>
 /// (replacing the file unless <c>-NoClobber</c>; <c>-WhatIf</c> previews the write), in the format the file's extension
-/// names unless <c>-Format</c> names it. Plaintext media-type/IPMI/OAuth
-/// secrets in the export are redacted by default, with a warning; pass <c>-Unredacted</c> to keep them, or answer yes
-/// to the confirmation prompt in a host that can show one.
+/// names unless <c>-Format</c> names it. The plaintext secrets in the export (passwords, SNMPv3 passphrases, client
+/// secrets) are redacted by default, with a warning; pass <c>-Unredacted</c> to keep them, or answer yes to the
+/// confirmation prompt in a host that can show one. An export whose secrets cannot be found is not written.
 /// </para>
 /// </summary>
 /// <remarks>
@@ -140,7 +140,7 @@ public sealed class ExportZbxConfigurationCommand : ZabbixServerCmdlet
     [Parameter(ParameterSetName = "LiteralPath")]
     public SwitchParameter NoClobber { get; set; }
 
-    /// <summary>Includes plaintext media-type/IPMI/OAuth secrets in the export rather than redacting them, without asking.</summary>
+    /// <summary>Includes the plaintext secrets (passwords, passphrases, client secrets) in the export rather than redacting them, without asking.</summary>
     /// <remarks>
     /// This has no <c>-Force</c> alias on purpose: <c>-Force</c> reads as "overwrite the file", and as an alias of this
     /// it would write plaintext secrets to disk.
@@ -358,11 +358,28 @@ public sealed class ExportZbxConfigurationCommand : ZabbixServerCmdlet
     internal static IReadOnlyList<ulong>? Union(IReadOnlyList<ulong>? named, IReadOnlyList<ulong> members)
         => (named ?? []).Union(members).ToList() is { Count: > 0 } all ? all : named;
 
-    /// <summary>Gates the secrets, then writes to the pipeline or a file (<see cref="ZabbixDocumentFile"/>: a failure is an error record).</summary>
+    /// <summary>
+    /// Gates the secrets, then writes to the pipeline or a file (<see cref="ZabbixDocumentFile"/>: a failure is an error
+    /// record). A document whose secrets cannot be found (<see cref="ZabbixConfigurationSecrets.Redact"/>) is not written
+    /// at all (<c>ZabbixConfigurationUnredactable</c>) unless <paramref name="includeSecrets"/> takes it as the server wrote it.
+    /// </summary>
     internal static void Emit(PSCmdlet cmdlet, string text, string format, string? path, bool includeSecrets, bool noClobber)
     {
-        (string redacted, int count) = ZabbixConfigurationSecrets.Redact(text, format);
-        string output = ZabbixSecretDisclosure.ShouldDisclose(cmdlet, count, includeSecrets, "This export") ? text : redacted;
+        string output = text;
+        if (!includeSecrets)
+        {
+            (string Text, int Count) redacted;
+            try
+            {
+                redacted = ZabbixConfigurationSecrets.Redact(text, format);
+            }
+            catch (InvalidDataException unredactable)
+            {
+                cmdlet.WriteError(new ErrorRecord(unredactable, "ZabbixConfigurationUnredactable", ErrorCategory.InvalidData, path));
+                return;
+            }
+            if (!ZabbixSecretDisclosure.ShouldDisclose(cmdlet, redacted.Count, includeSecrets: false, "This export")) output = redacted.Text;
+        }
         if (path is null) cmdlet.WriteObject(output);
         else if (ZabbixDocumentFile.Write(cmdlet, path, output, noClobber) is { } failed) cmdlet.WriteError(failed);
     }

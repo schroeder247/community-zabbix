@@ -37,7 +37,22 @@ public sealed class NestedBuilderWireFormTests
 
     [Fact]
     public void Every_generated_builder_names_the_record_it_writes()
-        => Assert.Equal(18, BuilderTypes().Count());
+        => Assert.Equal(19, BuilderTypes().Count());
+
+    [Fact]
+    public void No_builder_takes_a_secret_so_no_builders_output_holds_one()
+    {
+        // A builder's output is a plain hashtable a script keeps, prints and pipes, so a secret it took would sit there in
+        // clear: a secret of a nested record is its owner's SecureString parameter (cmdlets.objects.<object>.nestedSecrets),
+        // decoded only when the owner's request is built. A builder is a New- that needs no connection.
+        string[] offenders = [.. typeof(ZabbixCmdlet).Assembly.GetTypes()
+            .Where(type => type.GetCustomAttribute<CmdletAttribute>() is { VerbName: "New" } && !typeof(ZabbixServerCmdlet).IsAssignableFrom(type))
+            .SelectMany(type => type.GetProperties()
+                .Where(property => property.GetCustomAttribute<ParameterAttribute>() is not null && property.PropertyType == typeof(System.Security.SecureString))
+                .Select(property => type.Name + "." + property.Name))];
+
+        Assert.Empty(offenders);
+    }
 
     [Theory]
     [MemberData(nameof(Builders))]

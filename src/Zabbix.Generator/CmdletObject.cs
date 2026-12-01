@@ -16,6 +16,7 @@ namespace Community.Zabbix.Generator;
 /// record picks them (<see cref="ZabbixTypesEmitter.TableColumns"/>).</param>
 /// <param name="Credentials">The user name and password pairs its requests carry, each also taken as one credential.</param>
 /// <param name="ReferenceNames">The parameters its id fields take their objects by where the rule's name is another field's.</param>
+/// <param name="NestedSecrets">The lists of records whose secrets its <c>New-</c> and <c>Set-</c> take as <c>SecureString</c> parameters.</param>
 internal sealed record CmdletObject(
     string Object,
     string? Skip,
@@ -28,4 +29,5 @@ internal sealed record CmdletObject(
     EquatableArray<UnhiddenField> Unhidden,
     EquatableArray<string> View,
     EquatableArray<CredentialPair> Credentials = default,
-    EquatableArray<NamedReference> ReferenceNames = default);
+    EquatableArray<NamedReference> ReferenceNames = default,
+    EquatableArray<NestedSecretList> NestedSecrets = default);

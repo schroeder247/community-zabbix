@@ -2,6 +2,7 @@
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.Management.Automation;
 using System.Text.Json;
+using System.Xml.Linq;
 using Community.Zabbix.PowerShell.Commands;
 
 namespace Community.Zabbix.PowerShell.Tests;
@@ -91,6 +92,237 @@ public sealed class ConfigurationCommandsTests
         (string yaml, int yamlCount) = ZabbixConfigurationSecrets.Redact("hosts:\n  - password: hunter2\n", "yaml");
         Assert.Equal(1, yamlCount);
         Assert.DoesNotContain("hunter2", yaml, StringComparison.Ordinal);
+    }
+
+    // One host's export as the server writes it (CConfigurationExportBuilder.php, 7.0) in each format: an IPMI password, an
+    // SNMPv3 interface's passphrases (its details), an HTTP agent item's SSL key password beside an unset password, and a
+    // web scenario's HTTP password. Five secrets, none of them in a field named password; each value ends in -hush.
+    private const string SecretsJson = """{"zabbix_export":{"version":"7.0","hosts":[{"host":"web-01","name":"web-01","ipmi_password":"ipmi-hush","interfaces":[{"type":"SNMP","ip":"192.0.2.1","port":"161","details":{"version":"SNMPV3","securityname":"monitor","securitylevel":"AUTHPRIV","authprotocol":"SHA256","authpassphrase":"auth-hush","privprotocol":"AES128","privpassphrase":"priv-hush"},"interface_ref":"if1"}],"items":[{"name":"Health","type":"HTTP_AGENT","key":"health","ssl_key_password":"key-hush","password":""}],"httptests":[{"name":"Login","http_password":"http-hush","steps":[{"name":"home","url":"https://web-01/"}]}]}]}}""";
+
+    private const string SecretsXml = """
+        <?xml version="1.0" encoding="UTF-8"?>
+        <zabbix_export>
+          <version>7.0</version>
+          <hosts>
+            <host>
+              <host>web-01</host>
+              <name>web-01</name>
+              <ipmi_password>ipmi-hush</ipmi_password>
+              <interfaces>
+                <interface>
+                  <type>SNMP</type>
+                  <ip>192.0.2.1</ip>
+                  <port>161</port>
+                  <details>
+                    <version>SNMPV3</version>
+                    <securityname>monitor</securityname>
+                    <securitylevel>AUTHPRIV</securitylevel>
+                    <authprotocol>SHA256</authprotocol>
+                    <authpassphrase>auth-hush</authpassphrase>
+                    <privprotocol>AES128</privprotocol>
+                    <privpassphrase>priv-hush</privpassphrase>
+                  </details>
+                  <interface_ref>if1</interface_ref>
+                </interface>
+              </interfaces>
+              <items>
+                <item>
+                  <name>Health</name>
+                  <type>HTTP_AGENT</type>
+                  <key>health</key>
+                  <ssl_key_password>key-hush</ssl_key_password>
+                  <password/>
+                </item>
+              </items>
+              <httptests>
+                <httptest>
+                  <name>Login</name>
+                  <http_password>http-hush</http_password>
+                  <steps>
+                    <step>
+                      <name>home</name>
+                      <url>https://web-01/</url>
+                    </step>
+                  </steps>
+                </httptest>
+              </httptests>
+            </host>
+          </hosts>
+        </zabbix_export>
+
+        """;
+
+    private const string SecretsYaml = """
+        zabbix_export:
+          version: '7.0'
+          hosts:
+            - host: web-01
+              name: web-01
+              ipmi_password: ipmi-hush
+              interfaces:
+                - type: SNMP
+                  ip: 192.0.2.1
+                  port: '161'
+                  details:
+                    version: SNMPV3
+                    securityname: monitor
+                    securitylevel: AUTHPRIV
+                    authprotocol: SHA256
+                    authpassphrase: auth-hush
+                    privprotocol: AES128
+                    privpassphrase: priv-hush
+                  interface_ref: if1
+              items:
+                - name: Health
+                  type: HTTP_AGENT
+                  key: health
+                  ssl_key_password: key-hush
+                  password: ''
+              httptests:
+                - name: Login
+                  http_password: http-hush
+                  steps:
+                    - name: home
+                      url: 'https://web-01/'
+
+        """;
+
+    private static readonly string[] s_hushed = ["ipmi-hush", "auth-hush", "priv-hush", "key-hush", "http-hush"];
+
+    // The document with each secret's value written as the placeholder is.
+    private static string WithEverySecret(string document, string written)
+        => s_hushed.Aggregate(document, (text, secret) => text.Replace(secret, written, StringComparison.Ordinal));
+
+    [Theory]
+    [InlineData("json")]
+    [InlineData("xml")]
+    [InlineData("yaml")]
+    public void ZabbixConfigurationSecrets_redacts_every_secret_an_export_writes_and_keeps_the_rest(string format)
+    {
+        // Every field the API marks as a secret, wherever the export writes it, each value whole; the rest as it was
+        // written: JSON byte for byte, YAML line for line, XML node for node.
+        string document = format switch { "xml" => SecretsXml, "yaml" => SecretsYaml, _ => SecretsJson };
+
+        (string redacted, int count) = ZabbixConfigurationSecrets.Redact(document, format);
+
+        Assert.Equal(5, count);
+        Assert.Equal(5, ZabbixConfigurationSecrets.Count(document, format));
+        Assert.DoesNotContain("hush", redacted, StringComparison.Ordinal);
+        switch (format)
+        {
+            case "xml":
+                Assert.True(XNode.DeepEquals(XDocument.Parse(WithEverySecret(document, "***REDACTED***")), XDocument.Parse(redacted)), redacted);
+                Assert.StartsWith("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<zabbix_export>\n  <version>", redacted, StringComparison.Ordinal);
+                break;
+            case "yaml":
+                // Quoted: a plain scalar that starts with * is an alias.
+                Assert.Equal(WithEverySecret(document, "'***REDACTED***'"), redacted);
+                break;
+            default:
+                Assert.Equal(WithEverySecret(document, "***REDACTED***"), redacted);
+                break;
+        }
+    }
+
+    [Fact]
+    public void ZabbixConfigurationSecrets_redacts_a_json_secret_whole_however_it_is_written()
+    {
+        // A structure under a secret's name goes whole, as does an escaped string, and the key given twice counts twice.
+        const string json = """{"password":{"value":"p1"},"token":"p\u0032\"x","name":"kept","token":"p3","secret":null}""";
+
+        (string redacted, int count) = ZabbixConfigurationSecrets.Redact(json, "json");
+
+        Assert.Equal(3, count);
+        Assert.Equal("""{"password":"***REDACTED***","token":"***REDACTED***","name":"kept","token":"***REDACTED***","secret":null}""", redacted);
+    }
+
+    [Fact]
+    public void ZabbixConfigurationSecrets_redacts_a_yaml_block_scalar_whole_and_reads_no_key_inside_another_fields_block()
+    {
+        // Symfony writes a multi-line string as a literal block (DUMP_MULTI_LINE_LITERAL_BLOCK), an empty line in it as an
+        // empty line: the secret's lines go with its key, and a line of another field's block that reads like a key is
+        // that field's text.
+        const string yaml = """
+            zabbix_export:
+              hosts:
+                - host: web-01
+                  items:
+                    - name: Login
+                      password: |-
+                        first-hush
+                        password: second-hush
+
+                        third-hush
+                      description: |
+                        password: kept
+                        ipmi_password: kept-too
+                      key: login
+            """;
+
+        (string redacted, int count) = ZabbixConfigurationSecrets.Redact(yaml, "yaml");
+
+        Assert.Equal(1, count);
+        Assert.Equal("""
+            zabbix_export:
+              hosts:
+                - host: web-01
+                  items:
+                    - name: Login
+                      password: '***REDACTED***'
+                      description: |
+                        password: kept
+                        ipmi_password: kept-too
+                      key: login
+            """, redacted);
+    }
+
+    [Fact]
+    public void ZabbixConfigurationSecrets_refuses_what_it_cannot_read_and_counts_nothing_there()
+    {
+        // A secret inside a YAML flow collection has no line of its own to redact: refused, though counted. A JSON or XML
+        // document that does not parse hides where its secrets are: refused, and nothing is counted.
+        const string flow = "zabbix_export:\n  hosts:\n    - {host: web-01, ipmi_password: ipmi-hush}\n";
+
+        Assert.Throws<InvalidDataException>(() => ZabbixConfigurationSecrets.Redact(flow, "yaml"));
+        Assert.Equal(1, ZabbixConfigurationSecrets.Count(flow, "yaml"));
+        Assert.Throws<InvalidDataException>(() => ZabbixConfigurationSecrets.Redact("""{"password":"hunter2" """, "json"));
+        Assert.Throws<InvalidDataException>(() => ZabbixConfigurationSecrets.Redact("<host><password>hunter2</password>", "xml"));
+        Assert.Equal(0, ZabbixConfigurationSecrets.Count("""{"password":"hunter2" """, "json"));
+    }
+
+    [Fact]
+    public async Task Export_ZbxConfiguration_redacts_an_SNMPv3_interfaces_passphrases_and_every_other_secret()
+    {
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("hostgroup.get", """[{"groupid":"7","name":"Web servers"}]""").On("host.get", "[]");
+        server.On("configuration.export", JsonSerializer.Serialize(SecretsJson));
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run run = shell.Invoke("Export-ZbxConfiguration -HostGroup 'Web servers'");
+
+        Assert.Empty(run.Errors);
+        string text = Assert.IsType<string>(Assert.Single(run.Output).BaseObject);
+        Assert.DoesNotContain("hush", text, StringComparison.Ordinal);
+        Assert.Contains(run.Warnings, warning => warning.StartsWith("5 plaintext credential(s)", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task Export_ZbxConfiguration_writes_nothing_when_it_cannot_find_the_secrets_unless_Unredacted()
+    {
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("hostgroup.get", """[{"groupid":"7","name":"Web servers"}]""").On("host.get", "[]");
+        server.On("configuration.export", JsonSerializer.Serialize("zabbix_export:\n  version: '7.0'\n  hosts:\n    - {host: web-01, ipmi_password: ipmi-hush}\n"));
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run refused = shell.Invoke("Export-ZbxConfiguration -HostGroup 'Web servers' -Format Yaml");
+        Run raw = shell.Invoke("Export-ZbxConfiguration -HostGroup 'Web servers' -Format Yaml -Unredacted");
+
+        Assert.Empty(refused.Output);
+        Assert.StartsWith("ZabbixConfigurationUnredactable,", Assert.Single(refused.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
+        Assert.Empty(raw.Errors);
+        Assert.Contains("ipmi-hush", Assert.IsType<string>(Assert.Single(raw.Output).BaseObject), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -785,10 +1017,11 @@ public sealed class ConfigurationCommandsTests
     public async Task Export_ZbxConfiguration_Format_sends_the_lowercase_wire_value_whatever_the_case_typed(string typed, string wire)
     {
         // [ValidateSet] is case-insensitive, so the typed value must not go to the wire verbatim:
-        // configuration.export refuses "Json" ('value must be one of "yaml", "xml", "json", "raw"').
+        // configuration.export refuses "Json" ('value must be one of "yaml", "xml", "json", "raw"'). The answer is a document
+        // of the format asked for: an export whose secrets cannot be found is not written.
         await using FakeZabbix server = await FakeZabbix.StartAsync();
         server.On("hostgroup.get", """[{"groupid":"7","name":"Web servers"}]""").On("host.get", "[]");
-        server.On("configuration.export", JsonSerializer.Serialize("{}"));
+        server.On("configuration.export", request => JsonSerializer.Serialize(request.GetProperty("format").GetString() == "xml" ? "<zabbix_export/>" : "{}"));
         using Shell shell = Shell.Open();
         shell.Connect(server);
 

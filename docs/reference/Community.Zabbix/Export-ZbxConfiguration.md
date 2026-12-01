@@ -27,7 +27,7 @@ Export-ZbxConfiguration [-Format <ZabbixConfigurationFormat>] [-HostGroup <Zabbi
 
 ## DESCRIPTION
 
-Name what to export with -HostGroup, -TemplateGroup, -HostReference, -Template, -Map, -MediaType, -Dashboard, -Image and -RegExp, or pipe the objects in (e.g. from Get-ZbxHost): everything the pipeline brings is one export, written once when it ends. A host group exports with the hosts in it, and a template group with the templates in it, so a group export can be imported as it stands. Hosts and templates are exported -BatchSize at a time (a single large export exhausts the frontend's PHP memory limit) and the answers merge into one document, written to the pipeline as text, or to -Path (replacing the file unless -NoClobber; -WhatIf previews the write), in the format the file's extension names unless -Format names it. Plaintext media-type/IPMI/OAuth secrets in the export are redacted by default, with a warning; pass -Unredacted to keep them, or answer yes to the confirmation prompt in a host that can show one.
+Name what to export with -HostGroup, -TemplateGroup, -HostReference, -Template, -Map, -MediaType, -Dashboard, -Image and -RegExp, or pipe the objects in (e.g. from Get-ZbxHost): everything the pipeline brings is one export, written once when it ends. A host group exports with the hosts in it, and a template group with the templates in it, so a group export can be imported as it stands. Hosts and templates are exported -BatchSize at a time (a single large export exhausts the frontend's PHP memory limit) and the answers merge into one document, written to the pipeline as text, or to -Path (replacing the file unless -NoClobber; -WhatIf previews the write), in the format the file's extension names unless -Format names it. The plaintext secrets in the export (passwords, SNMPv3 passphrases, client secrets) are redacted by default, with a warning; pass -Unredacted to keep them, or answer yes to the confirmation prompt in a host that can show one. An export whose secrets cannot be found is not written.
 
 ## EXAMPLES
 
@@ -65,7 +65,7 @@ Piped hosts bind -HostReference; the whole selection becomes one document.
 (Export-ZbxConfiguration -MediaType 'Email' -Format Yaml) -split '\r?\n' | Select-String -Pattern '^\s+(- )?(name|type|smtp_\w+):'
 ```
 
-Plaintext media type, IPMI and OAuth secrets are redacted by default; -Unredacted keeps them (and asks first in an interactive session). Built-in objects such as the 'Email' media type may be exported like any other.
+Plaintext secrets (passwords, SNMPv3 passphrases, client secrets) are redacted by default, and an interactive session asks first whether to keep them; -Unredacted keeps them without asking. Built-in objects such as the 'Email' media type may be exported like any other.
 
 ## PARAMETERS
 
@@ -281,7 +281,7 @@ Leaves a file that already exists at -Path or -LiteralPath as it is (an error) r
 
 ### -Unredacted
 
-Includes plaintext media-type/IPMI/OAuth secrets in the export rather than redacting them, without asking.
+Includes the plaintext secrets (passwords, passphrases, client secrets) in the export rather than redacting them, without asking.
 
 | | |
 | --- | --- |

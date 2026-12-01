@@ -649,6 +649,27 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   one piped record gave `-ManualClose`, `0` where a record left it out; a request now sends it only when its own record
   gave it. `Export-ZbxConfiguration` exported each piped object as a document of its own and wrote `-Path` once per
   object, so the file kept the last; everything the pipeline brings is now one export, one document and one write.
+- **Breaking: `New-ZbxNetworkDiscoveryCheck` writes a hashtable, and the rule's commands take the SNMPv3 passphrases.**
+  The builder is generated like the others (`cmdlets.builders`): it writes a hashtable keyed by the API's field names,
+  which `-Check` takes as it took the typed `ZabbixNetworkDiscoveryCheckRequest`, and its parameters are the check's
+  fields: `-Key` for an agent key or an SNMP OID (`-SnmpOid` is gone), `-Ports` (`-Port` is gone), `-Unique 1` (a
+  switch before), `-Snmpv3SecurityName`, `-Snmpv3SecurityLevel`, `-Snmpv3AuthenticationProtocol`,
+  `-Snmpv3PrivacyProtocol` and `-Snmpv3ContextName` (`-Snmp…` before), and `-HostSource`, `-NameSource` and
+  `-AllowRedirect`; `-AdditionalProperty` is gone (add the key to the hashtable). A check held its SNMPv3 passphrases in
+  clear for as long as a script kept it. No builder takes a secret now: `New-` and `Set-ZbxNetworkDiscoveryRule` take
+  `-Snmpv3AuthenticationPassphrase` and `-Snmpv3PrivacyPassphrase` as `SecureString`, decoded only when the request is
+  built and set on every SNMPv3 check of `-Check` that sets none of its own; given with no SNMPv3 check, they are
+  refused (`ZabbixSecretUnused`).
+- **The configuration commands find every secret an export holds.** `Export-ZbxConfiguration`, `Export-ZbxAgentHost`
+  and `Compare-ZbxConfiguration` redacted, and `Test-ZbxConfiguration` counted, only `password`, `ipmi_password` and
+  `client_secret`, so an SNMPv3 interface's passphrases, a web scenario's `http_password` and an SSL key's
+  `ssl_key_password` were written in clear. The secrets are now every field the API description marks as one (the
+  generator emits the set by the rule that makes a parameter a `SecureString`), and the document is read, not scanned:
+  JSON and XML are parsed, so a value goes whole however it is written, and YAML is read by its block structure, so a
+  multi-line value (`password: |-`) goes whole where the scan replaced its first line and left the rest, and the
+  placeholder is quoted (`'***REDACTED***'`), which YAML read as an alias. A document whose secrets cannot be found (one
+  that cannot be read, or YAML with a secret inside a flow collection) is not written (`ZabbixConfigurationUnredactable`)
+  unless `-Unredacted` takes it as the server wrote it; `Test-ZbxConfiguration` counts 0 for a document it cannot read.
 
 ### Known limitations
 

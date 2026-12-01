@@ -2452,6 +2452,34 @@ Community.Zabbix.PowerShell.Commands.Generated.NewModuleCommand.RelativePath.get
 Community.Zabbix.PowerShell.Commands.Generated.NewModuleCommand.RelativePath.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.NewModuleCommand.Status.get -> Community.Zabbix.ZabbixModuleStatus?
 Community.Zabbix.PowerShell.Commands.Generated.NewModuleCommand.Status.set -> void
+Community.Zabbix.PowerShell.Commands.Generated.NewNetworkDiscoveryCheckCommand
+Community.Zabbix.PowerShell.Commands.Generated.NewNetworkDiscoveryCheckCommand.AllowRedirect.get -> int?
+Community.Zabbix.PowerShell.Commands.Generated.NewNetworkDiscoveryCheckCommand.AllowRedirect.set -> void
+Community.Zabbix.PowerShell.Commands.Generated.NewNetworkDiscoveryCheckCommand.HostSource.get -> int?
+Community.Zabbix.PowerShell.Commands.Generated.NewNetworkDiscoveryCheckCommand.HostSource.set -> void
+Community.Zabbix.PowerShell.Commands.Generated.NewNetworkDiscoveryCheckCommand.Key.get -> string?
+Community.Zabbix.PowerShell.Commands.Generated.NewNetworkDiscoveryCheckCommand.Key.set -> void
+Community.Zabbix.PowerShell.Commands.Generated.NewNetworkDiscoveryCheckCommand.NameSource.get -> int?
+Community.Zabbix.PowerShell.Commands.Generated.NewNetworkDiscoveryCheckCommand.NameSource.set -> void
+Community.Zabbix.PowerShell.Commands.Generated.NewNetworkDiscoveryCheckCommand.NewNetworkDiscoveryCheckCommand() -> void
+Community.Zabbix.PowerShell.Commands.Generated.NewNetworkDiscoveryCheckCommand.Ports.get -> string?
+Community.Zabbix.PowerShell.Commands.Generated.NewNetworkDiscoveryCheckCommand.Ports.set -> void
+Community.Zabbix.PowerShell.Commands.Generated.NewNetworkDiscoveryCheckCommand.SnmpCommunity.get -> string?
+Community.Zabbix.PowerShell.Commands.Generated.NewNetworkDiscoveryCheckCommand.SnmpCommunity.set -> void
+Community.Zabbix.PowerShell.Commands.Generated.NewNetworkDiscoveryCheckCommand.Snmpv3AuthenticationProtocol.get -> Community.Zabbix.ZabbixSnmpAuthenticationProtocol?
+Community.Zabbix.PowerShell.Commands.Generated.NewNetworkDiscoveryCheckCommand.Snmpv3AuthenticationProtocol.set -> void
+Community.Zabbix.PowerShell.Commands.Generated.NewNetworkDiscoveryCheckCommand.Snmpv3ContextName.get -> string?
+Community.Zabbix.PowerShell.Commands.Generated.NewNetworkDiscoveryCheckCommand.Snmpv3ContextName.set -> void
+Community.Zabbix.PowerShell.Commands.Generated.NewNetworkDiscoveryCheckCommand.Snmpv3PrivacyProtocol.get -> Community.Zabbix.ZabbixSnmpPrivacyProtocol?
+Community.Zabbix.PowerShell.Commands.Generated.NewNetworkDiscoveryCheckCommand.Snmpv3PrivacyProtocol.set -> void
+Community.Zabbix.PowerShell.Commands.Generated.NewNetworkDiscoveryCheckCommand.Snmpv3SecurityLevel.get -> Community.Zabbix.ZabbixSnmpSecurityLevel?
+Community.Zabbix.PowerShell.Commands.Generated.NewNetworkDiscoveryCheckCommand.Snmpv3SecurityLevel.set -> void
+Community.Zabbix.PowerShell.Commands.Generated.NewNetworkDiscoveryCheckCommand.Snmpv3SecurityName.get -> string?
+Community.Zabbix.PowerShell.Commands.Generated.NewNetworkDiscoveryCheckCommand.Snmpv3SecurityName.set -> void
+Community.Zabbix.PowerShell.Commands.Generated.NewNetworkDiscoveryCheckCommand.Type.get -> Community.Zabbix.ZabbixNetworkDiscoveryCheckType?
+Community.Zabbix.PowerShell.Commands.Generated.NewNetworkDiscoveryCheckCommand.Type.set -> void
+Community.Zabbix.PowerShell.Commands.Generated.NewNetworkDiscoveryCheckCommand.Unique.get -> int?
+Community.Zabbix.PowerShell.Commands.Generated.NewNetworkDiscoveryCheckCommand.Unique.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.NewNetworkDiscoveryRuleCommand
 Community.Zabbix.PowerShell.Commands.Generated.NewNetworkDiscoveryRuleCommand.AdditionalProperty.get -> System.Collections.Hashtable?
 Community.Zabbix.PowerShell.Commands.Generated.NewNetworkDiscoveryRuleCommand.AdditionalProperty.set -> void
@@ -2468,6 +2496,10 @@ Community.Zabbix.PowerShell.Commands.Generated.NewNetworkDiscoveryRuleCommand.Na
 Community.Zabbix.PowerShell.Commands.Generated.NewNetworkDiscoveryRuleCommand.NewNetworkDiscoveryRuleCommand() -> void
 Community.Zabbix.PowerShell.Commands.Generated.NewNetworkDiscoveryRuleCommand.Proxy.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixProxy!>?
 Community.Zabbix.PowerShell.Commands.Generated.NewNetworkDiscoveryRuleCommand.Proxy.set -> void
+Community.Zabbix.PowerShell.Commands.Generated.NewNetworkDiscoveryRuleCommand.Snmpv3AuthenticationPassphrase.get -> System.Security.SecureString?
+Community.Zabbix.PowerShell.Commands.Generated.NewNetworkDiscoveryRuleCommand.Snmpv3AuthenticationPassphrase.set -> void
+Community.Zabbix.PowerShell.Commands.Generated.NewNetworkDiscoveryRuleCommand.Snmpv3PrivacyPassphrase.get -> System.Security.SecureString?
+Community.Zabbix.PowerShell.Commands.Generated.NewNetworkDiscoveryRuleCommand.Snmpv3PrivacyPassphrase.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.NewNetworkDiscoveryRuleCommand.Status.get -> Community.Zabbix.ZabbixNetworkDiscoveryRuleStatus?
 Community.Zabbix.PowerShell.Commands.Generated.NewNetworkDiscoveryRuleCommand.Status.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.NewProxyCommand
@@ -4176,6 +4208,10 @@ Community.Zabbix.PowerShell.Commands.Generated.SetNetworkDiscoveryRuleCommand.Ne
 Community.Zabbix.PowerShell.Commands.Generated.SetNetworkDiscoveryRuleCommand.Proxy.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixProxy!>?
 Community.Zabbix.PowerShell.Commands.Generated.SetNetworkDiscoveryRuleCommand.Proxy.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetNetworkDiscoveryRuleCommand.SetNetworkDiscoveryRuleCommand() -> void
+Community.Zabbix.PowerShell.Commands.Generated.SetNetworkDiscoveryRuleCommand.Snmpv3AuthenticationPassphrase.get -> System.Security.SecureString?
+Community.Zabbix.PowerShell.Commands.Generated.SetNetworkDiscoveryRuleCommand.Snmpv3AuthenticationPassphrase.set -> void
+Community.Zabbix.PowerShell.Commands.Generated.SetNetworkDiscoveryRuleCommand.Snmpv3PrivacyPassphrase.get -> System.Security.SecureString?
+Community.Zabbix.PowerShell.Commands.Generated.SetNetworkDiscoveryRuleCommand.Snmpv3PrivacyPassphrase.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetNetworkDiscoveryRuleCommand.Status.get -> Community.Zabbix.ZabbixNetworkDiscoveryRuleStatus?
 Community.Zabbix.PowerShell.Commands.Generated.SetNetworkDiscoveryRuleCommand.Status.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetProxyCommand
@@ -4994,38 +5030,6 @@ Community.Zabbix.PowerShell.Commands.NewZbxHttpTestCommand.VerifyHost.get -> boo
 Community.Zabbix.PowerShell.Commands.NewZbxHttpTestCommand.VerifyHost.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxHttpTestCommand.VerifyPeer.get -> bool?
 Community.Zabbix.PowerShell.Commands.NewZbxHttpTestCommand.VerifyPeer.set -> void
-Community.Zabbix.PowerShell.Commands.NewZbxNetworkDiscoveryCheckCommand
-Community.Zabbix.PowerShell.Commands.NewZbxNetworkDiscoveryCheckCommand.AdditionalProperty.get -> System.Collections.Hashtable?
-Community.Zabbix.PowerShell.Commands.NewZbxNetworkDiscoveryCheckCommand.AdditionalProperty.set -> void
-Community.Zabbix.PowerShell.Commands.NewZbxNetworkDiscoveryCheckCommand.Key.get -> string?
-Community.Zabbix.PowerShell.Commands.NewZbxNetworkDiscoveryCheckCommand.Key.set -> void
-Community.Zabbix.PowerShell.Commands.NewZbxNetworkDiscoveryCheckCommand.NewZbxNetworkDiscoveryCheckCommand() -> void
-Community.Zabbix.PowerShell.Commands.NewZbxNetworkDiscoveryCheckCommand.Port.get -> int?
-Community.Zabbix.PowerShell.Commands.NewZbxNetworkDiscoveryCheckCommand.Port.set -> void
-Community.Zabbix.PowerShell.Commands.NewZbxNetworkDiscoveryCheckCommand.Ports.get -> string?
-Community.Zabbix.PowerShell.Commands.NewZbxNetworkDiscoveryCheckCommand.Ports.set -> void
-Community.Zabbix.PowerShell.Commands.NewZbxNetworkDiscoveryCheckCommand.SnmpAuthenticationPassphrase.get -> System.Security.SecureString?
-Community.Zabbix.PowerShell.Commands.NewZbxNetworkDiscoveryCheckCommand.SnmpAuthenticationPassphrase.set -> void
-Community.Zabbix.PowerShell.Commands.NewZbxNetworkDiscoveryCheckCommand.SnmpAuthenticationProtocol.get -> Community.Zabbix.ZabbixSnmpAuthenticationProtocol?
-Community.Zabbix.PowerShell.Commands.NewZbxNetworkDiscoveryCheckCommand.SnmpAuthenticationProtocol.set -> void
-Community.Zabbix.PowerShell.Commands.NewZbxNetworkDiscoveryCheckCommand.SnmpCommunity.get -> string?
-Community.Zabbix.PowerShell.Commands.NewZbxNetworkDiscoveryCheckCommand.SnmpCommunity.set -> void
-Community.Zabbix.PowerShell.Commands.NewZbxNetworkDiscoveryCheckCommand.SnmpContextName.get -> string?
-Community.Zabbix.PowerShell.Commands.NewZbxNetworkDiscoveryCheckCommand.SnmpContextName.set -> void
-Community.Zabbix.PowerShell.Commands.NewZbxNetworkDiscoveryCheckCommand.SnmpOid.get -> string?
-Community.Zabbix.PowerShell.Commands.NewZbxNetworkDiscoveryCheckCommand.SnmpOid.set -> void
-Community.Zabbix.PowerShell.Commands.NewZbxNetworkDiscoveryCheckCommand.SnmpPrivacyPassphrase.get -> System.Security.SecureString?
-Community.Zabbix.PowerShell.Commands.NewZbxNetworkDiscoveryCheckCommand.SnmpPrivacyPassphrase.set -> void
-Community.Zabbix.PowerShell.Commands.NewZbxNetworkDiscoveryCheckCommand.SnmpPrivacyProtocol.get -> Community.Zabbix.ZabbixSnmpPrivacyProtocol?
-Community.Zabbix.PowerShell.Commands.NewZbxNetworkDiscoveryCheckCommand.SnmpPrivacyProtocol.set -> void
-Community.Zabbix.PowerShell.Commands.NewZbxNetworkDiscoveryCheckCommand.SnmpSecurityLevel.get -> Community.Zabbix.ZabbixSnmpSecurityLevel?
-Community.Zabbix.PowerShell.Commands.NewZbxNetworkDiscoveryCheckCommand.SnmpSecurityLevel.set -> void
-Community.Zabbix.PowerShell.Commands.NewZbxNetworkDiscoveryCheckCommand.SnmpSecurityName.get -> string?
-Community.Zabbix.PowerShell.Commands.NewZbxNetworkDiscoveryCheckCommand.SnmpSecurityName.set -> void
-Community.Zabbix.PowerShell.Commands.NewZbxNetworkDiscoveryCheckCommand.Type.get -> Community.Zabbix.ZabbixNetworkDiscoveryCheckType
-Community.Zabbix.PowerShell.Commands.NewZbxNetworkDiscoveryCheckCommand.Type.set -> void
-Community.Zabbix.PowerShell.Commands.NewZbxNetworkDiscoveryCheckCommand.Unique.get -> System.Management.Automation.SwitchParameter
-Community.Zabbix.PowerShell.Commands.NewZbxNetworkDiscoveryCheckCommand.Unique.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxTaskCommand
 Community.Zabbix.PowerShell.Commands.NewZbxTaskCommand.NewZbxTaskCommand() -> void
 Community.Zabbix.PowerShell.Commands.NewZbxTaskCommand.Proxy.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixProxy!>?

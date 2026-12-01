@@ -215,9 +215,12 @@ These are the known gaps and deliberate limits of the alpha, before 1.0.0.
 - **`Copy-ZbxHost` does not rewrite a calculated item's formula.** The copy is a configuration export and import under
   the new name; its graph items and trigger expressions are retargeted, but a calculated item whose formula names the
   source host (`last(/web-01/key)`) still names it.
-- **A network discovery check holds its SNMPv3 passphrases as text.** `New-ZbxNetworkDiscoveryCheck` takes them as
-  `SecureString` and writes the SDK's `ZabbixNetworkDiscoveryCheckRequest`, whose passphrase fields are strings (the
-  value has to reach the wire). The default view masks them; `$check.Snmpv3AuthenticationPassphrase` reads them.
+- **An export's secrets are found by their field's name.** `Export-ZbxConfiguration`, `Export-ZbxAgentHost` and
+  `Compare-ZbxConfiguration` redact every field the API description marks as a secret (passwords, SNMPv3 passphrases,
+  client secrets, tokens). A secret kept in another field is written as the server wrote it: a webhook's or a script
+  item's parameter value, or a text macro's value (a secret macro's never is: the API does not return it). YAML is read
+  by its block structure, as Zabbix writes it, so a secret field inside a flow collection (`{password: x}`) is refused
+  rather than redacted.
 - **A few enumeration-like parameters are numbers.** The model keeps these fields as integers, so their parameters
   take the number and their help lists the values: `-AuthenticationType` on items, item prototypes, discovery rules and their
   prototypes (Zabbix gives one number two meanings, by item type: 0 password or 1 public key for SSH, 0 none to 4

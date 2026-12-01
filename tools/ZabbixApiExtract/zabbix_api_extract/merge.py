@@ -1135,6 +1135,22 @@ class Merger:
                 for wire in pair:
                     if not any(wire in r.fields for r in requests):
                         self.problems.append(f'cmdlets.objects.{obj}.credentials.{parameter}: {wire} is not a field of {obj}.create or {obj}.update')
+            # a request's list of records whose secrets New- and Set- take, and the element field that picks the elements
+            for wire, when in (entry.get('nestedSecrets') or {}).items():
+                owners = [r for r in requests if wire in r.fields]
+                kind = owners[0].fields[wire].kind if owners else ''
+                element = self.records.get(kind[len('list:object:'):]) if kind.startswith('list:object:') else None
+                if element is None:
+                    self.problems.append(f'cmdlets.objects.{obj}.nestedSecrets.{wire}: not a list of records of {obj}.create or {obj}.update')
+                    continue
+                if not any(field.secret for field in element.fields.values()):
+                    self.problems.append(f'cmdlets.objects.{obj}.nestedSecrets.{wire}: {element.name} has no secret field')
+                if not isinstance(when, dict) or len(when) > 1:
+                    self.problems.append(f'cmdlets.objects.{obj}.nestedSecrets.{wire}: must name at most one element field and its enum member')
+                    continue
+                for field in when:
+                    if field not in element.fields or not element.fields[field].kind.startswith('enum:'):
+                        self.problems.append(f'cmdlets.objects.{obj}.nestedSecrets.{wire}: {field} is not an enum field of {element.name}')
         for obj in cmdlets.get('globalNames') or []:
             if obj not in objects:
                 self.problems.append(f'cmdlets.globalNames: {obj} is not an API object')

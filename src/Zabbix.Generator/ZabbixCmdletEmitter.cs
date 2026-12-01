@@ -91,6 +91,10 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
     // ModuleShapeTests.SecretName is the same rule for the reflective sweep, over the parameters' names.
     private static readonly Regex s_secretName = new(@"(password|passwd|passphrase|secret|apikey|psk|token|private_key)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
+    // Whether a field holds a secret, by its wire name or its member name: what a parameter takes as a SecureString, a
+    // builder never takes, and a configuration export redacts.
+    private static bool IsSecretName(FieldDescription field) => s_secretName.IsMatch(field.Wire) || s_secretName.IsMatch(field.Name);
+
     /// <summary>The generated files (<c>ZabbixEntities.g.cs</c>, one file per entity's CRUD cmdlets, and the nested-record
     /// builders), and what could not be turned into a cmdlet or a builder.</summary>
     /// <param name="cancellationToken">Stops between files.</param>
@@ -114,7 +118,25 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         cancellationToken.ThrowIfCancellationRequested();
         files.Add(new("ZabbixNestedBuilders.g.cs", EmitNestedBuilders()));
         files.Add(new("ZabbixWireNames.g.cs", EmitWireNames()));
+        files.Add(new("ZabbixConfigurationSecrets.g.cs", EmitSecretFields()));
         return new([.. files], [.. _problems]);
+    }
+
+    // Every wire field the description models that holds a secret, by the rule that makes a parameter a SecureString
+    // (IsSecretName): the names a configuration export carries a secret under, which Export-, Compare- and
+    // Test-ZbxConfiguration redact (ZabbixConfigurationSecrets). The export writes a field by its API name (an interface's
+    // authpassphrase, a web scenario's http_password, an item's ssl_key_password), except a media type's passwd, which
+    // it writes as password, the name an item's own field has.
+    private string EmitSecretFields()
+    {
+        var code = new StringBuilder(Header("The wire fields that hold a secret, by the rule that makes a parameter a SecureString."));
+        code.Append("namespace Community.Zabbix.PowerShell.Commands;\n\n");
+        code.Append("internal static partial class ZabbixConfigurationSecrets\n{\n");
+        code.Append("    private static partial global::System.Collections.Generic.IEnumerable<string> SecretFields() =>\n    [\n");
+        foreach (string wire in api.Types.SelectMany(t => t.Fields).Where(IsSecretName).Select(f => f.Wire).Distinct(StringComparer.Ordinal).OrderBy(w => w, StringComparer.Ordinal))
+            code.Append("        ").Append(Lit(wire)).Append(",\n");
+        code.Append("    ];\n}\n");
+        return code.ToString();
     }
 
     // Every wire field name the description models anywhere, with the member name the records give it (the most common
@@ -629,6 +651,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         string requestType = "global::Community.Zabbix." + Prefixed(request.Name);
         List<(FieldDescription Field, ParamInfo Info)> parameters = Superseding([.. request.Fields.Select(f => (f, Param(f, request.Name, service.Object))).Where(p => p.Item2 is not null).Select(p => (p.f, p.Item2!))]);
         HashSet<string> siblingNames = [.. parameters.Select(p => p.Field.Name)];
+        List<NestedSecrets> nested = NestedSecretsOf(service.Object, parameters, siblingNames, update: false, report: true);
         FieldDescription? shorthandField = CmdletsOf(service.Object)?.InterfaceShorthand is { } shorthand ? parameters.Select(p => p.Field).FirstOrDefault(f => f.Wire == shorthand) : null;
         List<(FieldDescription Field, ParamInfo Info)> escapableRequired = [.. parameters.Where(p => IsEscapableRequired(service.Object, p.Field))];
 
@@ -641,6 +664,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         foreach ((FieldDescription field, ParamInfo info) in parameters)
             EmitParameter(code, service.Object, field, info, siblingNames, create: true, position: positions.TryGetValue(field, out int at) ? at : null);
         EmitCredentialParameters(code, service.Object, parameters);
+        EmitNestedSecretParameters(code, nested);
         EmitPropertiesParameter(code, create: true);
         if (shorthandField is not null) EmitHostInterfaceShorthandParameters(code);
         bool hasReference = parameters.Any(p => p.Info.Reference is not null || p.Info.Scalar is not null);
@@ -650,7 +674,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
             EmitRequiredFieldValidation(code, "        ", service.Object, requestType, escapableRequired);
             EmitCredentialCheck(code, "        ", service.Object, parameters);
             code.Append("        var request = new ").Append(requestType).Append("\n        {\n");
-            foreach ((FieldDescription field, ParamInfo info) in parameters) Obsolete(code, field).Append("            ").Append(field.Name).Append(" = ").Append(AssignWithShorthand(service.Object, field, info, shorthandField)).Append(",\n").Append(Restored(field));
+            foreach ((FieldDescription field, ParamInfo info) in parameters) Obsolete(code, field).Append("            ").Append(field.Name).Append(" = ").Append(NestedSecretsAware(nested, field, AssignWithShorthand(service.Object, field, info, shorthandField))).Append(",\n").Append(Restored(field));
             code.Append("        };\n");
             code.Append("        return [await ZabbixClient.").Append(service.Property).Append(".CreateAsync(global::Community.Zabbix.PowerShell.ZabbixPropertyOverrides.Apply(request, AdditionalProperty), cancellationToken).ConfigureAwait(false)];\n    }\n");
         }
@@ -660,10 +684,11 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
             EmitRequiredFieldValidation(code, "        ", service.Object, requestType, escapableRequired);
             EmitCredentialCheck(code, "        ", service.Object, parameters);
             code.Append("        return [await ZabbixClient.").Append(service.Property).Append(".CreateAsync(global::Community.Zabbix.PowerShell.ZabbixPropertyOverrides.Apply(new ").Append(requestType).Append("\n        {\n");
-            foreach ((FieldDescription field, ParamInfo info) in parameters) Obsolete(code, field).Append("            ").Append(field.Name).Append(" = ").Append(AssignWithShorthand(service.Object, field, info, shorthandField)).Append(",\n").Append(Restored(field));
+            foreach ((FieldDescription field, ParamInfo info) in parameters) Obsolete(code, field).Append("            ").Append(field.Name).Append(" = ").Append(NestedSecretsAware(nested, field, AssignWithShorthand(service.Object, field, info, shorthandField))).Append(",\n").Append(Restored(field));
             code.Append("        }, AdditionalProperty), cancellationToken).ConfigureAwait(false)];\n    }\n");
         }
         if (shorthandField is not null) EmitHostInterfaceShorthandMerge(code);
+        EmitNestedSecretsMethods(code, nested);
         // -WhatIf and the prompt name the object to create (host 'web-01'), so a piped row shows what it binds.
         if (parameters.Select(p => p.Field).FirstOrDefault(f => f.Wire == entity.NameField && f.Kind == "string") is { } nameField)
         {
@@ -784,6 +809,109 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         return assigned;
     }
 
+    // A list of records whose secrets the owner's New- and Set- take (cmdlets.objects.<object>.nestedSecrets): the list's
+    // field and parameter, its element record, the element's secret fields (IsSecretName, the rule every SecureString
+    // parameter follows), and the enum member that picks the elements which take them (none: every element).
+    private sealed record NestedSecrets(FieldDescription List, string ListParameter, TypeDescription Element, List<FieldDescription> Secrets, FieldDescription? WhenField, string? WhenType, string? WhenMember);
+
+    // The object's nested secret lists its request carries; an entry that names no list of records, a record with no secret,
+    // or an enum member the element's field does not have is reported once, where the parameters would be declared.
+    private List<NestedSecrets> NestedSecretsOf(string serviceObject, List<(FieldDescription Field, ParamInfo Info)> parameters, HashSet<string> siblingNames, bool update, bool report = false)
+    {
+        var found = new List<NestedSecrets>();
+        foreach (NestedSecretList entry in CmdletsOf(serviceObject)?.NestedSecrets ?? [])
+        {
+            FieldDescription? list = parameters.Select(p => p.Field).FirstOrDefault(f => f.Wire == entry.Wire);
+            if (list is null || !list.Kind.StartsWith("list:object:", StringComparison.Ordinal) || !_types.TryGetValue(list.Kind[12..], out TypeDescription? element))
+            {
+                if (report) _problems.Add(new(ZabbixDiagnostics.Malformed, "the nested secrets name " + entry.Wire + ", which is not a list of records of the request", serviceObject, entry.Wire));
+                continue;
+            }
+            List<FieldDescription> secrets = [.. element.Fields.Where(f => IsSecretName(f) && f.Kind == "string")];
+            if (secrets.Count == 0 || secrets.Any(secret => siblingNames.Contains(secret.Name)))
+            {
+                if (report) _problems.Add(new(ZabbixDiagnostics.Malformed, "the nested secrets of " + entry.Wire + " name a record with no secret field, or with one a field of the request is named as", serviceObject, entry.Wire));
+                continue;
+            }
+            FieldDescription? when = null;
+            string? whenType = null;
+            if (entry.WhenField is { } whenWire)
+            {
+                when = element.Fields.FirstOrDefault(f => f.Wire == whenWire);
+                string? enumName = when is not null && when.Kind.StartsWith("enum:", StringComparison.Ordinal) ? when.Kind[5..] : null;
+                if (enumName is null || !api.Enums.Any(e => e.Name == enumName && e.Members.Any(m => m.Name == entry.WhenMember)))
+                {
+                    if (report) _problems.Add(new(ZabbixDiagnostics.Malformed, "the nested secrets of " + entry.Wire + " go to the elements whose " + whenWire + " is " + entry.WhenMember + ", which is not a member of that field's enum", serviceObject, entry.Wire));
+                    continue;
+                }
+                whenType = "global::Community.Zabbix." + Prefixed(enumName);
+            }
+            found.Add(new(list, CmdletPropertyName(serviceObject, list, update), element, secrets, when, whenType, entry.WhenMember));
+        }
+        return found;
+    }
+
+    // Which elements of the list take its secrets, as the help says it: " whose Type is SnmpV3", or nothing for every element.
+    private static string Takers(NestedSecrets list) => list.WhenField is null ? string.Empty : " whose " + list.WhenField.Name + " is " + list.WhenMember;
+
+    // Each secret of a list's elements as the owner's SecureString parameter, never positional and never taken from a piped
+    // object, as no secret is (decisions.md, "secrets are SecureString").
+    private static void EmitNestedSecretParameters(StringBuilder code, List<NestedSecrets> nested)
+    {
+        foreach (NestedSecrets list in nested)
+        {
+            foreach (FieldDescription secret in list.Secrets)
+            {
+                code.Append("    /// <summary>").Append(Doc(secret.Summary, secret.Wire)).Append(" Set on every element of -").Append(list.ListParameter).Append(Takers(list))
+                    .Append(" that sets none of its own, and decoded only when the request is built: no builder's output carries it.</summary>\n");
+                code.Append("    [global::System.Management.Automation.Parameter]\n");
+                code.Append("    public global::System.Security.SecureString? ").Append(secret.Name).Append(" { get; set; }\n\n");
+            }
+        }
+    }
+
+    // The list's elements with its secrets set, decoded here, as the request is built, on every element that takes them and
+    // sets none of its own. Given when the list holds no such element, they are refused rather than dropped. Each method
+    // follows the member before it after a blank line.
+    private static void EmitNestedSecretsMethods(StringBuilder code, List<NestedSecrets> nested)
+    {
+        foreach (NestedSecrets list in nested)
+        {
+            string elementType = "global::Community.Zabbix." + Prefixed(list.Element.Name);
+            string names = string.Join(" and ", list.Secrets.Select(secret => "-" + secret.Name));
+            string field = list.WhenField is null ? string.Empty : "element." + list.WhenField.Name;
+            string member = list.WhenType + "." + list.WhenMember;
+            code.Append("\n    // ").Append(names).Append(" on the elements of -").Append(list.ListParameter).Append(Takers(list))
+                .Append(", decoded here, as the request is built; an element that sets its own keeps it.\n");
+            code.Append("    private ").Append(elementType).Append("[]? With").Append(list.ListParameter).Append("Secrets(").Append(elementType).Append("[]? elements)\n    {\n");
+            code.Append("        if (").Append(string.Join(" && ", list.Secrets.Select(secret => secret.Name + " is null"))).Append(") return elements;\n");
+            code.Append("        if (elements is null").Append(list.WhenField is null ? string.Empty : " || !global::System.Linq.Enumerable.Any(elements, element => " + field + " == " + member + ")").Append(")\n");
+            code.Append("            throw new global::Community.Zabbix.PowerShell.ZabbixParameterException(\"ZabbixSecretUnused\", ").Append(GivenName(list.Secrets)).Append(", ")
+                .Append(Lit(names + " set the secrets of the elements of -" + list.ListParameter + Takers(list) + ", and -" + list.ListParameter + " gives none: give those elements with -" + list.ListParameter + " too."))
+                .Append(");\n");
+            foreach (FieldDescription secret in list.Secrets)
+            {
+                code.Append("        string? ").Append(Local(secret.Name)).Append(" = ").Append(secret.Name).Append(" is null ? null : new global::System.Net.NetworkCredential(string.Empty, ")
+                    .Append(secret.Name).Append(").Password;\n");
+            }
+            code.Append("        return [.. global::System.Linq.Enumerable.Select(elements, element => ").Append(list.WhenField is null ? string.Empty : field + " != " + member + " ? element : ").Append("element with\n        {\n");
+            foreach (FieldDescription secret in list.Secrets)
+                code.Append("            ").Append(secret.Name).Append(" = element.").Append(secret.Name).Append(" ?? ").Append(Local(secret.Name)).Append(",\n");
+            code.Append("        })];\n    }\n");
+        }
+    }
+
+    // The list's elements with its secrets, where the request takes the list (CreateAsync, BuildRequest).
+    private static string NestedSecretsAware(List<NestedSecrets> nested, FieldDescription field, string assigned)
+        => nested.FirstOrDefault(list => list.List == field) is { } owner ? "With" + owner.ListParameter + "Secrets(" + assigned + ")" : assigned;
+
+    // The refusal's parameter: the first of the secrets given (nameof(A), else nameof(B) when A is not given, ...).
+    private static string GivenName(List<FieldDescription> secrets)
+        => secrets.Count == 1 ? "nameof(" + secrets[0].Name + ")" : secrets[0].Name + " is not null ? nameof(" + secrets[0].Name + ") : " + GivenName([.. secrets.Skip(1)]);
+
+    // A parameter's name as a local variable's: its first letter in lower case.
+    private static string Local(string name) => char.ToLowerInvariant(name[0]) + name[1..];
+
     private static void EmitHostInterfaceShorthandParameters(StringBuilder code)
     {
         code.Append("    /// <summary>The type of the one interface this shorthand adds to -Interface. Default\n");
@@ -834,6 +962,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         List<(FieldDescription Field, ParamInfo Info)> parameters = Superseding([.. request.Fields.Where(f => f != ownId).Select(f => (f, Param(f, request.Name, service.Object))).Where(p => p.Item2 is not null).Select(p => (p.f, p.Item2!))]);
         HashSet<string> siblingNames = [.. parameters.Select(p => p.Field.Name), ownId.Name];
         List<(FieldDescription Field, ParamInfo Info)> escapableRequired = [.. parameters.Where(p => IsEscapableRequired(service.Object, p.Field))];
+        List<NestedSecrets> nested = NestedSecretsOf(service.Object, parameters, siblingNames, update: true);
 
         EmitSetHelp(code, service, entity, parameters, siblingNames);
         code.Append("[global::System.Management.Automation.Cmdlet(global::System.Management.Automation.VerbsCommon.Set, \"Zbx").Append(entity.Noun).Append("\", DefaultParameterSetName = ZabbixParameterSets.Pipeline, SupportsShouldProcess = true, ConfirmImpact = global::System.Management.Automation.ConfirmImpact.Medium)]\n");
@@ -844,6 +973,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         // took before; Rename-Item's -NewName is PowerShell's word for it): -Name selects, as on Get-.
         foreach ((FieldDescription field, ParamInfo info) in parameters) EmitParameter(code, service.Object, field, info, siblingNames, update: true);
         EmitCredentialParameters(code, service.Object, parameters, update: true);
+        EmitNestedSecretParameters(code, nested);
         EmitPropertiesParameter(code);
         List<(FieldDescription Field, ParamInfo Info)> references = [.. parameters.Where(p => p.Info.Reference is not null || p.Info.Scalar is not null)];
         if (references.Count > 0)
@@ -881,9 +1011,10 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         code.Append("        return global::Community.Zabbix.PowerShell.ZabbixPropertyOverrides.Apply(new ").Append(requestType).Append("\n        {\n");
         code.Append("            ").Append(ownId.Name).Append(" = id,\n");
         foreach ((FieldDescription field, ParamInfo info) in parameters)
-            Obsolete(code, field).Append("            ").Append(field.Name).Append(" = ").Append(info.Reference is not null || info.Scalar is not null ? "_resolved" + field.Name : CredentialAware(service.Object, field, Assign(service.Object, field, info, CmdletPropertyName(service.Object, field, update: true)))).Append(",\n").Append(Restored(field));
-        code.Append("        }, AdditionalProperty);\n    }\n\n");
-        code.Append("    /// <inheritdoc/>\n    protected override global::System.Threading.Tasks.Task<global::System.Collections.Generic.IReadOnlyList<ulong>> UpdateAsync(ZabbixClient client, global::System.Collections.Generic.IReadOnlyList<").Append(requestType).Append("> requests, global::System.Threading.CancellationToken cancellationToken)\n");
+            Obsolete(code, field).Append("            ").Append(field.Name).Append(" = ").Append(info.Reference is not null || info.Scalar is not null ? "_resolved" + field.Name : NestedSecretsAware(nested, field, CredentialAware(service.Object, field, Assign(service.Object, field, info, CmdletPropertyName(service.Object, field, update: true))))).Append(",\n").Append(Restored(field));
+        code.Append("        }, AdditionalProperty);\n    }\n");
+        EmitNestedSecretsMethods(code, nested);
+        code.Append("\n    /// <inheritdoc/>\n    protected override global::System.Threading.Tasks.Task<global::System.Collections.Generic.IReadOnlyList<ulong>> UpdateAsync(ZabbixClient client, global::System.Collections.Generic.IReadOnlyList<").Append(requestType).Append("> requests, global::System.Threading.CancellationToken cancellationToken)\n");
         code.Append("        => client.").Append(service.Property).Append(".UpdateAsync(requests, cancellationToken);\n}\n\n");
     }
 
@@ -1222,7 +1353,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
 
     private ParamInfo? Param(FieldDescription field, string record, string? serviceObject = null)
     {
-        bool secret = s_secretName.IsMatch(field.Wire) || s_secretName.IsMatch(field.Name);
+        bool secret = IsSecretName(field);
         // ModuleShapeTests.A_secret_is_never_a_positional_string flags any property whose name matches the secret
         // pattern, whatever its type: for a "string" field that is exactly the point (secret ⇒ SecureString below),
         // but a non-string field can share the pattern by naming accident (MediaTypeCreateRequest.TokensStatus is an
@@ -1382,7 +1513,10 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
                 _problems.Add(new(ZabbixDiagnostics.NotGenerated, "'" + recordName + "' names no record the description declares; New-Zbx" + concept + " is not generated", concept, null));
                 continue;
             }
-            List<(FieldDescription Field, ParamInfo Info)> parameters = [.. record.Fields.Select(f => (f, Param(f, record.Name))).Where(p => p.Item2 is not null).Select(p => (p.f, p.Item2!))];
+            // A secret is never a builder's: the builder writes a plain hashtable a script keeps, prints and pipes, where a
+            // decoded SecureString would sit in clear (decisions.md, "secrets are SecureString", decoded only at the point of
+            // use). The owner's New- and Set- take it instead (cmdlets.objects.<object>.nestedSecrets).
+            List<(FieldDescription Field, ParamInfo Info)> parameters = [.. record.Fields.Select(f => (f, Param(f, record.Name))).Where(p => p.Item2 is { Secret: false }).Select(p => (p.f, p.Item2!))];
             EmitBuilderHelp(code, concept, noun, use, what, [.. parameters.Where(p => Array.IndexOf(positional, p.Field.Wire) >= 0).OrderBy(p => Array.IndexOf(positional, p.Field.Wire)).Select(p => CmdletPropertyName(null, p.Field))]);
             code.Append("[global::System.Management.Automation.Cmdlet(global::System.Management.Automation.VerbsCommon.New, \"Zbx").Append(concept).Append("\")]\n");
             code.Append("[global::System.Management.Automation.OutputType(typeof(global::System.Collections.Hashtable))]\n");

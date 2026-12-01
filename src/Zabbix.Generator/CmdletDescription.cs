@@ -63,12 +63,26 @@ internal sealed record CmdletDescription(EquatableArray<CmdletObject> Objects, E
         [.. Pairs(entry, "unhide").Select(p => new UnhiddenField(p.Wire, p.Value.GetString() ?? throw new InvalidOperationException("an unhidden property name is not a string")))],
         ApiDescription.Strings(entry, "view"),
         [.. Pairs(entry, "credentials").Select(p => Credential(p.Wire, p.Value))],
-        [.. Pairs(entry, "referenceNames").Select(p => new NamedReference(p.Wire, p.Value.GetString() ?? throw new InvalidOperationException("a reference's parameter name is not a string")))]);
+        [.. Pairs(entry, "referenceNames").Select(p => new NamedReference(p.Wire, p.Value.GetString() ?? throw new InvalidOperationException("a reference's parameter name is not a string")))],
+        [.. Pairs(entry, "nestedSecrets").Select(p => NestedSecrets(p.Wire, p.Value))]);
 
     private static CredentialPair Credential(string parameter, JsonElement wires)
         => wires.ValueKind == JsonValueKind.Array && wires.GetArrayLength() == 2
             ? new(parameter, wires[0].GetString()!, wires[1].GetString()!)
             : throw new InvalidOperationException("the credential " + parameter + " does not name its user name and password fields");
+
+    // { "dchecks": { "type": "SnmpV3" } }: the elements whose type is SnmpV3 take the secrets; {} names every element.
+    private static NestedSecretList NestedSecrets(string wire, JsonElement when)
+    {
+        if (when.ValueKind != JsonValueKind.Object) throw new InvalidOperationException("the nested secrets of " + wire + " do not say which elements take them");
+        JsonProperty[] conditions = [.. when.EnumerateObject()];
+        return conditions.Length switch
+        {
+            0 => new(wire, null, null),
+            1 => new(wire, conditions[0].Name, conditions[0].Value.GetString() ?? throw new InvalidOperationException("the nested secrets of " + wire + " name no enum member")),
+            _ => throw new InvalidOperationException("the nested secrets of " + wire + " name more than one condition"),
+        };
+    }
 
     private static BuilderDescription ReadBuilder(JsonElement entry) => new(
         Required(entry, "concept"),

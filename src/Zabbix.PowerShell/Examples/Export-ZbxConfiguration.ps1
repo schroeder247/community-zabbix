@@ -27,7 +27,8 @@ Get-ZbxHost -Group 'Web servers' | Export-ZbxConfiguration -Format Xml |
 #endregion
 
 #region Export a media type, secrets redacted
-# Plaintext media type, IPMI and OAuth secrets are redacted by default; -Unredacted keeps them (and asks first in
-# an interactive session). Built-in objects such as the 'Email' media type may be exported like any other.
+# Plaintext secrets (passwords, SNMPv3 passphrases, client secrets) are redacted by default, and an interactive session
+# asks first whether to keep them; -Unredacted keeps them without asking. Built-in objects such as the 'Email' media
+# type may be exported like any other.
 (Export-ZbxConfiguration -MediaType 'Email' -Format Yaml) -split '\r?\n' | Select-String -Pattern '^\s+(- )?(name|type|smtp_\w+):'
 #endregion

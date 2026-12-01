@@ -12,7 +12,7 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// host export (its <c>hosts</c> section), not a <c>templates</c> document, exactly as the server would import it
 /// back with <c>Import-ZbxConfiguration</c>. <c>-Format</c> is <c>Json</c> (default), <c>Xml</c> or <c>Yaml</c>; the
 /// text is written to the pipeline, or to <c>-Path</c>. Plaintext secrets are redacted unless <c>-Unredacted</c> is
-/// given.
+/// given, and an export whose secrets cannot be found is not written.
 /// </para>
 /// </summary>
 /// <remarks>
@@ -48,7 +48,7 @@ public sealed class ExportZbxAgentHostCommand : ZabbixAgentHostCommand
     [Parameter(ParameterSetName = "LiteralPath")]
     public SwitchParameter NoClobber { get; set; }
 
-    /// <summary>Includes plaintext media-type/IPMI/OAuth secrets in the export rather than redacting them.</summary>
+    /// <summary>Includes the plaintext secrets (passwords, passphrases, client secrets) in the export rather than redacting them.</summary>
     [Parameter]
     public SwitchParameter Unredacted { get; set; }
 

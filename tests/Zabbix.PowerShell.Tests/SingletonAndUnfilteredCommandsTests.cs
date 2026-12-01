@@ -7,7 +7,7 @@ namespace Community.Zabbix.PowerShell.Tests;
 /// <summary>
 /// Cmdlets outside the generated CRUD pattern: the singleton settings objects, <c>Get-ZbxApiInfo</c>, the
 /// hand-written <c>Get-</c> cmdlets whose parameters record lacks <c>IZabbixGetParameters</c>,
-/// and <c>New-ZbxNetworkDiscoveryCheck</c>.
+/// and <c>New-ZbxNetworkDiscoveryCheck</c> with the SNMPv3 passphrases its rule's commands take.
 /// </summary>
 public sealed class SingletonAndUnfilteredCommandsTests
 {
@@ -331,93 +331,115 @@ public sealed class SingletonAndUnfilteredCommandsTests
     }
 
     [Fact]
-    public void New_ZbxNetworkDiscoveryCheck_builds_an_icmp_check_with_no_key()
+    public void New_ZbxNetworkDiscoveryCheck_writes_the_fields_it_is_given_by_their_wire_names()
     {
-        using Shell shell = Shell.Open();
-
-        Run run = shell.Invoke("New-ZbxNetworkDiscoveryCheck -Type Icmp");
-
-        Assert.Empty(run.Errors);
-        var check = Assert.IsType<ZabbixNetworkDiscoveryCheckRequest>(Assert.Single(run.Output).BaseObject);
-        Assert.Equal(ZabbixNetworkDiscoveryCheckType.Icmp, check.Type);
-        Assert.Equal(0, check.Unique);
-        Assert.Null(check.Key);
-    }
-
-    [Fact]
-    public void New_ZbxNetworkDiscoveryCheck_snmpv2c_sets_oid_community_and_port()
-    {
-        using Shell shell = Shell.Open();
-
-        Run run = shell.Invoke("New-ZbxNetworkDiscoveryCheck -Type SnmpV2c -SnmpOid 'sysDescr.0' -SnmpCommunity public -Port 161 -Unique");
-
-        Assert.Empty(run.Errors);
-        var check = Assert.IsType<ZabbixNetworkDiscoveryCheckRequest>(Assert.Single(run.Output).BaseObject);
-        Assert.Equal(ZabbixNetworkDiscoveryCheckType.SnmpV2c, check.Type);
-        Assert.Equal("sysDescr.0", check.Key);
-        Assert.Equal("public", check.SnmpCommunity);
-        Assert.Equal("161", check.Ports);
-        Assert.Equal(1, check.Unique);
-    }
-
-    [Fact]
-    public void New_ZbxNetworkDiscoveryCheck_Ports_range_takes_precedence_over_Port()
-    {
-        using Shell shell = Shell.Open();
-
-        Run run = shell.Invoke("New-ZbxNetworkDiscoveryCheck -Type Tcp -Port 22 -Ports '22-23'");
-
-        Assert.Empty(run.Errors);
-        Assert.Equal("22-23", Assert.IsType<ZabbixNetworkDiscoveryCheckRequest>(Assert.Single(run.Output).BaseObject).Ports);
-    }
-
-    [Fact]
-    public void New_ZbxNetworkDiscoveryCheck_Properties_escape_hatch_wins_last()
-    {
-        using Shell shell = Shell.Open();
-
-        Run run = shell.Invoke("New-ZbxNetworkDiscoveryCheck -Type ZabbixAgent -Key agent.ping -AdditionalProperty @{ allow_redirect = 1; key_ = 'agent.version' }");
-
-        Assert.Empty(run.Errors);
-        var check = Assert.IsType<ZabbixNetworkDiscoveryCheckRequest>(Assert.Single(run.Output).BaseObject);
-        Assert.Equal(1, check.AllowRedirect);
-        Assert.Equal("agent.version", check.Key);
-    }
-
-    [Fact]
-    public void New_ZbxNetworkDiscoveryCheck_Properties_that_do_not_fit_are_one_terminating_parameter_error()
-    {
-        using Shell shell = Shell.Open();
-
-        Run run = shell.Invoke("try { New-ZbxNetworkDiscoveryCheck -Type ZabbixAgent -AdditionalProperty @{ uniq = 'not a number' } } catch { 'caught' }");
-
-        Assert.Equal("caught", Assert.Single(run.Output).ToString());
-    }
-
-    [Fact]
-    public void New_ZbxNetworkDiscoveryCheck_default_view_never_shows_a_passphrase()
-    {
-        // The check carries the SNMPv3 passphrases for the wire (the SDK request's fields are strings); what a console
-        // prints of it, list or table, masks them.
+        // A generated builder (cmdlets.builders): a hashtable keyed by the dcheck's wire fields, an enum as the number the
+        // wire carries, and only the fields given.
         using Shell shell = Shell.Open();
 
         Run run = shell.Invoke("""
-            $s = ConvertTo-SecureString 'hunter2-auth' -AsPlainText -Force
-            $p = ConvertTo-SecureString 'hunter2-priv' -AsPlainText -Force
-            $c = New-ZbxNetworkDiscoveryCheck -Type SnmpV3 -SnmpOid sysName.0 -SnmpAuthenticationPassphrase $s -SnmpPrivacyPassphrase $p
-            $c | Out-String
-            $c | Format-List | Out-String
+            $icmp = New-ZbxNetworkDiscoveryCheck Icmp
+            ($icmp.Keys -join ','), [string]$icmp.type
+            $snmp = New-ZbxNetworkDiscoveryCheck SnmpV2c -Key sysDescr.0 -SnmpCommunity public -Ports 161 -Unique 1
+            (@($snmp.Keys | Sort-Object) -join ','), [string]$snmp.type, $snmp.key_, $snmp.snmp_community, $snmp.ports, [string]$snmp.uniq
             """);
 
         Assert.Empty(run.Errors);
-        Assert.All(run.Output, text => Assert.DoesNotContain("hunter2", text.ToString(), StringComparison.Ordinal));
-        Assert.Contains("********", run.Output[0].ToString(), StringComparison.Ordinal);
+        Assert.Equal(["type", "12", "key_,ports,snmp_community,type,uniq", "11", "sysDescr.0", "public", "161", "1"], run.Output.Select(o => o.ToString()));
+    }
+
+    [Fact]
+    public void New_ZbxNetworkDiscoveryCheck_takes_no_passphrase_so_no_check_holds_one()
+    {
+        // A check is a plain value a script keeps, prints and pipes, so a passphrase it took was there in clear: the
+        // rule's New- and Set- take the SNMPv3 passphrases instead, as SecureStrings.
+        using Shell shell = Shell.Open();
+
+        Run run = shell.Invoke("""
+            (Get-Command New-ZbxNetworkDiscoveryCheck).Parameters.Values |
+                Where-Object { $_.ParameterType -eq [securestring] -or $_.Name -like '*Passphrase*' } | ForEach-Object Name
+            """);
+
+        Assert.Empty(run.Errors);
+        Assert.Empty(run.Output);
+    }
+
+    [Fact]
+    public async Task New_ZbxNetworkDiscoveryRule_sets_the_SNMPv3_passphrases_on_its_SNMPv3_checks_only()
+    {
+        // Decoded when the request is built, never into a check: an SNMPv3 check takes them, one that sets its own keeps
+        // it, and a check of another type takes none.
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("drule.create", """{"druleids":["3"]}""");
+        server.On("drule.get", """[{"druleid":"3","name":"switches"}]""");
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run run = shell.Invoke("""
+            $auth = ConvertTo-SecureString 'auth-hush' -AsPlainText -Force
+            $priv = ConvertTo-SecureString 'priv-hush' -AsPlainText -Force
+            $v3 = New-ZbxNetworkDiscoveryCheck SnmpV3 -Key sysName.0 -Ports 161 -Snmpv3SecurityName monitor -Snmpv3SecurityLevel AuthenticationAndPrivacy
+            $own = @{ type = 13; key_ = 'sysDescr.0'; ports = '161'; snmpv3_authpassphrase = 'own-hush' }
+            $agent = New-ZbxNetworkDiscoveryCheck ZabbixAgent -Key system.uname -Ports 10050
+            New-ZbxNetworkDiscoveryRule -Name switches -IPRange 10.0.0.1-10 -Check $v3, $own, $agent -Snmpv3AuthenticationPassphrase $auth -Snmpv3PrivacyPassphrase $priv -Confirm:$false | Out-Null
+            $v3, $agent | ConvertTo-Json -Compress
+            """);
+
+        Assert.Empty(run.Errors);
+        Assert.DoesNotContain("hush", Assert.Single(run.Output).ToString(), StringComparison.Ordinal);
+        JsonElement[] checks = [.. Assert.Single(server.ParamsOf("drule.create")).GetProperty("dchecks").EnumerateArray()];
+        Assert.Equal(3, checks.Length);
+        Assert.Equal("auth-hush", checks[0].GetProperty("snmpv3_authpassphrase").GetString());
+        Assert.Equal("priv-hush", checks[0].GetProperty("snmpv3_privpassphrase").GetString());
+        Assert.Equal("own-hush", checks[1].GetProperty("snmpv3_authpassphrase").GetString());
+        Assert.Equal("priv-hush", checks[1].GetProperty("snmpv3_privpassphrase").GetString());
+        Assert.False(checks[2].TryGetProperty("snmpv3_authpassphrase", out _));
+        Assert.False(checks[2].TryGetProperty("snmpv3_privpassphrase", out _));
+    }
+
+    [Fact]
+    public async Task Set_ZbxNetworkDiscoveryRule_sets_the_SNMPv3_passphrases_on_the_checks_it_sends()
+    {
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("drule.update", """{"druleids":["3"]}""");
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run run = shell.Invoke("""
+            $auth = ConvertTo-SecureString 'auth-hush' -AsPlainText -Force
+            Set-ZbxNetworkDiscoveryRule -Id 3 -Check (New-ZbxNetworkDiscoveryCheck SnmpV3 -Key sysName.0 -Snmpv3SecurityName monitor) -Snmpv3AuthenticationPassphrase $auth
+            """);
+
+        Assert.Empty(run.Errors);
+        JsonElement request = Assert.Single(server.ParamsOf("drule.update")).EnumerateArray().Single();
+        JsonElement check = Assert.Single(request.GetProperty("dchecks").EnumerateArray());
+        Assert.Equal("auth-hush", check.GetProperty("snmpv3_authpassphrase").GetString());
+        Assert.False(check.TryGetProperty("snmpv3_privpassphrase", out _));
+    }
+
+    [Fact]
+    public async Task New_ZbxNetworkDiscoveryRule_refuses_SNMPv3_passphrases_that_no_check_takes()
+    {
+        // Dropped silently, the rule would be created with SNMPv3 checks a later Set- adds and no passphrase on them.
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("drule.create", """{"druleids":["3"]}""");
+        server.On("drule.get", """[{"druleid":"3","name":"next-rule"}]""");
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run run = shell.Invoke("""
+            $auth = ConvertTo-SecureString 'auth-hush' -AsPlainText -Force
+            New-ZbxNetworkDiscoveryRule -Name next-rule -IPRange 10.0.0.1-10 -Check (New-ZbxNetworkDiscoveryCheck Icmp) -Snmpv3AuthenticationPassphrase $auth -Confirm:$false
+            """);
+
+        Assert.StartsWith("ZabbixSecretUnused,", Assert.Single(run.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
+        Assert.Empty(server.ParamsOf("drule.create"));
     }
 
     [Theory]
     [InlineData("-Check @(@{ type = 9; key_ = 'system.uname'; ports = 10050 })")]
     [InlineData("-Check @{ type = 9; key_ = 'system.uname'; ports = '10050' }")]
-    [InlineData("-Check (New-ZbxNetworkDiscoveryCheck -Type ZabbixAgent -Key system.uname -Port 10050)")]
+    [InlineData("-Check (New-ZbxNetworkDiscoveryCheck -Type ZabbixAgent -Key system.uname -Ports 10050)")]
     public async Task New_ZbxNetworkDiscoveryRule_Checks_binds_a_hashtable_or_the_builders_output(string checks)
     {
         // -Check binds a hashtable and the builder's output alike (a bare JsonElement parameter binds neither).

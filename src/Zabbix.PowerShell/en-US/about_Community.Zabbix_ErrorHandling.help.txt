@@ -24,6 +24,13 @@ LONG DESCRIPTION
                                   its parameter nor -AdditionalProperty
       ZabbixCredentialConflict    a credential (-Credential) given beside the
                                   user name or password it stands for
+      ZabbixSecretUnused          a secret for a list's elements given with no
+                                  element to take it (an SNMPv3 passphrase
+                                  with no SNMPv3 check in -Check)
+      ZabbixConfigurationUnredactable
+                                  an export whose secrets cannot be found
+                                  (a document that cannot be read), so it is
+                                  not written
       ZabbixNotConnected          no Connect-ZbxServer in this runspace
       ZabbixLog.<EventId>         an error the SDK logged
       Zabbix<Layer>.<Kind>        a transport or protocol failure, by the

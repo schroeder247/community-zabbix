@@ -413,11 +413,11 @@ public sealed class GeneratedCrudCommandsTests
     [InlineData("New-ZbxMaintenanceTimePeriod Onetime -Period 3600", "timeperiod_type", "$c.timeperiod_type")]
     [InlineData("New-ZbxMapShape -Type Rectangle -X 10 -Y 20 -Width 30 -Height 40", "x", "$c.X")]
     [InlineData("New-ZbxTag -Tag env -Value prod", "tag", "$c.Tag")]
+    [InlineData("New-ZbxNetworkDiscoveryCheck Icmp -Unique 1", "uniq", "$c.UNIQ")]
     public void Nested_builders_key_their_hashtable_by_wire_name_and_resolve_members_case_insensitively(string build, string wireKey, string read)
     {
-        // The builders key by the record's wire name (as New-ZbxNetworkDiscoveryCheck does), case-insensitively, so
-        // $c.conditiontype finds the key the way PowerShell's own @{} would; a case-sensitive hashtable keyed by C#
-        // member names would miss it.
+        // The builders key by the record's wire name, case-insensitively, so $c.conditiontype finds the key the way
+        // PowerShell's own @{} would; a case-sensitive hashtable keyed by C# member names would miss it.
         using Shell shell = Shell.Open();
 
         Run run = shell.Invoke("$c = " + build + "; $c.Keys -ccontains '" + wireKey + "'; $null -ne " + read);
