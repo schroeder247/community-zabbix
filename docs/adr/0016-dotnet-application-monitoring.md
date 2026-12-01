@@ -8,7 +8,9 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
   2026-11-30 (§2, §3, §4, §5, §6, §7 and Consequences, from the design of step 1: sticky names, the JSON, what an
   attached runtime gives, sessions on demand, and the package's own identification-only connections); amended again
   2026-11-30 (§3, §4 and Order, from the design of step 2: the `dotnet.app.running` key, the template names, the
-  dashboard, the .NET 6–8 variants, lost resources and where the templates live)
+  dashboard, the .NET 6–8 variants, lost resources and where the templates live); amended a third time 2026-11-30 (§3,
+  §4, §5, §7, Order and Consequences, from the design of step 3: the `dotnet.app.get` key, what an attached runtime's
+  levels and histograms give, the histogram limits as options, and the ASP.NET Core templates)
 - **Date:** 2026-11-29
 - **Amends:** [0015](0015-dotnet-measures-as-items.md) §3 (the agent's own process is one discovered application, not a separate key family) and §5 (the diagnostics package is `Community.Zabbix.Agent.DotNet`, this method's core).
 
@@ -86,6 +88,7 @@ The agent answers a small, generic set of keys, as the Java gateway answers `jmx
 | `dotnet.app.metrics[app]` | Every collected measure of the application, as JSON: the master of the template's dependent items |
 | `dotnet.app.info[app]` | The runtime version, OS and architecture, start time, GC mode and processor count, as JSON |
 | `dotnet.app.running[app]` | `1` while an application of that name runs on the host, `0` once it has exited or when the agent knows none of that name |
+| `dotnet.app.get[apps,excluded,meter…]` | The applications whose names match the first regular expression and not the second, ordered by name, each with its identity and the instruments of the named meters (every meter when none is named), as a JSON array: the master of a template that discovers across applications |
 | `dotnet.metric[app,instrument,tag…]` | One measure, for an item written by hand |
 | `dotnet.metric.discovery[app,instrument,rows]` | A row per series the application publishes: `{#METER}`, `{#INSTRUMENT}`, `{#KIND}`, `{#UNIT}`, and a macro per tag |
 
@@ -94,7 +97,9 @@ The agent answers a small, generic set of keys, as the Java gateway answers `jmx
   parameter: `dotnet.metric[orders-api,http.server.request.duration.p95,…]`. Tags follow 0015 §2's fixed order, and a
   tag value is the runtime's text, which is 0015's, so both methods make one key for one series.
 - **Discovery rows.** `dotnet.metric.discovery[app,instrument,rows]` takes 0015's `instrument` and `rows` parameters, so
-  a template holds one rule per instrument, and its rows are 0015's, `{#LE}` included where it offers buckets.
+  a template holds one rule per instrument, and its rows are 0015's, `{#LE}` included where it offers buckets. It serves
+  a rule written by hand for one application; a template that discovers across applications reads `dotnet.app.get`
+  (below).
 - **One name on every runtime.** An application on .NET 6, 7 or 8 publishes event counters instead of the
   `System.Runtime` meter. The agent maps each counter to the .NET 9 instrument that measures the same thing, so a
   template works on every runtime. A counter with no such instrument keeps its own name and unit (`cpu-usage`, in %).
@@ -102,7 +107,10 @@ The agent answers a small, generic set of keys, as the Java gateway answers `jmx
   `.p50`, `.p95` and `.p99` for each interval and, from .NET 8, `.count` and `.sum`; never `.min`, `.max` or `.bucket`,
   which only the agent's own process gives. .NET 6 and 7 report no up-down counters out of process. A counter's value is
   the runtime's from .NET 8; before, it's the agent's running total of the reported increments, which starts at the
-  attach.
+  attach. An up-down counter's value counts from the series' first measurement in the session, so a level read after an
+  attach is offset by what was open then, and can be negative. An interval without a measurement gives a histogram no
+  percentiles. The runtime tracks at most `MaxHistograms` histogram series and `MaxTimeSeries` series, shared by every
+  meter and never freed: from .NET 8 for every tool that reads the process at once, and before that for each session.
 - **The JSON.** `dotnet.app.metrics` has one shape for every instrument: `{"collected", "instruments": {<name>: {"meter",
   "kind", "unit", "series": [{"tags": {…}, "value" | "count", "sum", "p50", …}]}}}`. A dependent item reads it with
   bracket names and tag filters, which Zabbix 7.0's JSONPath has:
@@ -118,6 +126,10 @@ The agent answers a small, generic set of keys, as the Java gateway answers `jmx
   item only for a master that isn't in that state (7.0, "Preprocessing details"), so a template can't read the
   disappearance from them. `dotnet.app.running` answers `0` instead, as `proc.num` does for a process. It's the one value
   the master can't give, not a measure, so "Rejected" still stands.
+- **Many applications at once.** Zabbix 7.0 has no nested discovery, so a template that discovers something inside each
+  application, such as ASP.NET Core's routes, reads one master on `dotnet.app.get` and discovers through dependent rules,
+  as Zabbix's own "OS processes" template reads `proc.get`. The key's meter parameters only filter what the agent
+  collects; they never enable a meter. Its regular expressions are .NET's, with a match timeout.
 
 ### 4. Templates, written for the server side
 
@@ -138,8 +150,16 @@ and names are written for whoever reads them in the frontend:
     `time-in-gc` (before .NET 8), which have no .NET 9 instrument.
   - **An application that goes:** its items stay enabled, so its "not running" problem stays visible, and they're deleted
     after `{$DOTNET.APP.LOST.DELETE}` (7 days).
-- **ASP.NET Core by SDK agent:** request rate, p95 latency and 5xx rate per route, active requests, and Kestrel's
-  connections, queue and rejections. The routes come from `dotnet.metric.discovery`.
+- **ASP.NET Core by SDK agent** and **ASP.NET Core by SDK agent active**, for ASP.NET Core 8 and later, whose meters
+  they read:
+  - **Discovery:** a row per application and a row per application and route, from `dotnet.app.get` through two
+    dependent rules. Methods, status codes and the other tags are summed within a route; requests that matched no route
+    count in the application's totals.
+  - **Items:** requests and 5xx responses per second, the mean requests in progress, and a p95 that is the slowest 1xx–4xx
+    series' (an upper bound for the route's), for each application and route; active requests, and Kestrel's
+    connections, queues and rejections.
+  - **Triggers:** the 5xx share and the mean duration for each application and route, Kestrel rejecting connections, and
+    a notice when the runtime's limits leave series unread. None on levels: an attached application's are offset.
 - **.NET Framework by SDK agent:** the CLR's performance counters, through `perf_counter` in
   `Community.Zabbix.Agent.Windows` (0015 §5). .NET Framework has no diagnostics port.
 
@@ -161,7 +181,10 @@ an hour: a host runs .NET processes nobody monitors, and each session costs its 
 interval is the agent's setting, 10 seconds by default, in whole seconds because the runtime reads it in its own culture;
 it isn't derived from the template's update interval. Keys answer from the latest values, so a poll never waits for a
 session. From .NET 8 the metrics session is shared with dotnet-monitor and dotnet-counters when their settings match the
-agent's; when they don't, the agent reads what the other tool's session publishes rather than contend for it. The agent's
+agent's; when they don't, the agent reads what the other tool's session publishes rather than contend for it. The
+runtime's limits are the agent's options, `MaxHistograms` and `MaxTimeSeries`, 20 and 1000 by default as dotnet-monitor
+has them; a session is shared only with a tool whose interval and limits are the agent's. `dotnet.app.get` names every
+application it lists, so it starts and keeps their sessions. The agent's
 own process is read in-process, by a plain `MeterListener` that sees the meters an attach would. The agent caps how many
 applications it attaches to (50 by default).
 
@@ -189,7 +212,8 @@ applications it attaches to (50 by default).
 
 - **In any SDK agent:** `AddDotNetApplications()` adds the provider, with a filter by name, to the active or the passive
   agent. `ConfigureDotNetApplications` and a configuration section set which applications, which meters beside the
-  default ones (`MeterNames`), and the same `Meters` options as 0015's agents, with a 10-second interval here.
+  default ones (`MeterNames`), the runtime's limits (`MaxHistograms`, `MaxTimeSeries`), and the same `Meters` options as
+  0015's agents, with a 10-second interval here.
 - **A ready-made agent:** for administrators who write no code, a .NET tool and a container image, configured as
   `zabbix_agent2.conf` is, from a file or environment variables: server, host name, host metadata.
 - **Containers:** the image runs as a sidecar sharing the application's temporary directory, where the diagnostics
@@ -215,7 +239,7 @@ another backend: Zabbix 7.x has nowhere to keep them.
 1. `Community.Zabbix.Agent.DotNet`: discovery, sessions, the event-counter mapping, the five keys, the in-process
    source, and `AddDotNetApplications()`.
 2. The ".NET applications" templates and the `dotnet.app.running` key, tested in the lab against the test process.
-3. Meter discovery and the "ASP.NET Core" template.
+3. `dotnet.app.get` and the "ASP.NET Core" templates (`dotnet.metric.discovery` came with step 1).
 4. The ready-made agent: the tool, then the image.
 5. dotnet-monitor as a source.
 6. The ".NET Framework" template, with the Windows package.
@@ -247,4 +271,5 @@ another backend: Zabbix 7.x has nowhere to keep them.
   covers the ready-made agent, containers, security and the comparison with 8.0.
 - **Tests.** The attach path against a child process the tests start, on .NET 10 and, where its runtime is installed (CI's
   Linux leg), on .NET 8; the event-counter mapping, also against .NET 10's counters; the JSON paths on every lab
-  version; the templates imported in the lab.
+  version; the templates imported in the lab. For the ASP.NET Core templates the test process serves HTTP through
+  Kestrel, and the attach path also runs against an ASP.NET Core child.

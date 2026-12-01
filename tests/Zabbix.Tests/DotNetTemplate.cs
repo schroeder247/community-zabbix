@@ -1,37 +1,11 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.Globalization;
-using System.Security.Cryptography;
-using System.Text;
 using System.Text.Json;
-using System.Xml.Linq;
 using Community.Zabbix.DotNet;
 using Community.Zabbix.Hosting;
 
 namespace Community.Zabbix.Tests;
-
-/// <summary>Whether a template's agent items are passive checks or active ones.</summary>
-internal enum DotNetTemplateChecks
-{
-    /// <summary>Zabbix agent: the server polls the agent.</summary>
-    Passive,
-
-    /// <summary>Zabbix agent (active): the agent asks for its checks and sends their values.</summary>
-    Active,
-}
-
-/// <summary>How an item prototype gets its value.</summary>
-internal enum DotNetTemplateItemKind
-{
-    /// <summary>An agent check of the template's type, on one of the package's keys.</summary>
-    Agent,
-
-    /// <summary>A dependent item of a master on the package's keys.</summary>
-    Dependent,
-
-    /// <summary>A calculated item over another prototype's history.</summary>
-    Calculated,
-}
 
 /// <summary>How a metric path reduces an instrument's series to one value.</summary>
 internal enum DotNetTemplateSeries
@@ -54,8 +28,11 @@ internal enum DotNetTemplateSeries
 /// <param name="Series">How its series are reduced.</param>
 /// <param name="Tag">The tag of <see cref="DotNetTemplateSeries.Tagged"/>.</param>
 /// <param name="TagValue">That tag's value.</param>
-internal sealed record DotNetTemplateMetric(string Instrument, DotNetTemplateSeries Series = DotNetTemplateSeries.First, string? Tag = null, string? TagValue = null)
+internal sealed record DotNetTemplateMetric(string Instrument, DotNetTemplateSeries Series = DotNetTemplateSeries.First, string? Tag = null, string? TagValue = null) : IZabbixTemplatePath
 {
+    /// <summary>The JSONPath's step: a path that finds nothing discards the value, so the item keeps its last one.</summary>
+    public ZabbixTemplateStep Step => ZabbixTemplateStep.JsonPath(Text);
+
     /// <summary>The JSONPath: bracketed names, since instrument and tag names hold dots, and a filter's value in double quotes.</summary>
     public string Text => Series switch
     {
@@ -78,125 +55,6 @@ internal sealed record DotNetTemplateMetric(string Instrument, DotNetTemplateSer
         return Series == DotNetTemplateSeries.Sum ? values.Sum() : values[0];
     }
 }
-
-/// <summary>One preprocessing step, as the export names it.</summary>
-/// <param name="Type">The step's type: <c>JSONPATH</c>, <c>CHANGE_PER_SECOND</c>, …</param>
-/// <param name="Parameters">Its parameters; a step without any exports one empty parameter, as Zabbix's export does.</param>
-/// <param name="ErrorHandler">"Custom on fail", when the step has one.</param>
-internal sealed record DotNetTemplateStep(string Type, IReadOnlyList<string> Parameters, string? ErrorHandler = null)
-{
-    /// <summary>A JSONPath whose failure discards the value, so the item keeps its last one.</summary>
-    public static DotNetTemplateStep JsonPath(string path) => new("JSONPATH", [path], "DISCARD_VALUE");
-
-    /// <summary>A script whose failure discards the value.</summary>
-    public static DotNetTemplateStep JavaScript(string code) => new("JAVASCRIPT", [code], "DISCARD_VALUE");
-
-    /// <summary>Change per second: a running total as a rate; a decrease is discarded.</summary>
-    public static DotNetTemplateStep ChangePerSecond { get; } = new("CHANGE_PER_SECOND", [string.Empty]);
-
-    /// <summary>Boolean to decimal.</summary>
-    public static DotNetTemplateStep BoolToDecimal { get; } = new("BOOL_TO_DECIMAL", [string.Empty]);
-
-    /// <summary>A custom multiplier.</summary>
-    public static DotNetTemplateStep Multiplier(string factor) => new("MULTIPLIER", [factor]);
-
-    /// <summary>Discard unchanged with heartbeat.</summary>
-    public static DotNetTemplateStep Heartbeat(string period) => new("DISCARD_UNCHANGED_HEARTBEAT", [period]);
-}
-
-/// <summary>A trigger prototype of one item; its expression names the template as <c>/T/</c>.</summary>
-/// <param name="Id">Its stable id, which its uuid is made from.</param>
-/// <param name="Name">Its name after <c>{#DOTNET.APP}: </c>.</param>
-/// <param name="Expression">Its expression, the template's name written <c>/T/</c>.</param>
-/// <param name="Priority">Its severity, as the export names it.</param>
-/// <param name="Scope">Its <c>scope</c> tag.</param>
-internal sealed record DotNetTemplateTrigger(string Id, string Name, string Expression, string Priority, string Scope)
-{
-    /// <summary>The event name, with the thresholds.</summary>
-    public string? EventName { get; init; }
-
-    /// <summary>The operational data.</summary>
-    public string? OperationalData { get; init; }
-
-    /// <summary>What it means and what to look at.</summary>
-    public required string Description { get; init; }
-
-    /// <summary>Whether a problem can be closed by hand.</summary>
-    public bool ManualClose { get; init; }
-
-    /// <summary>Whether it's discovered unless an override says otherwise.</summary>
-    public bool Discovered { get; init; } = true;
-
-    /// <summary>The expression for the template <paramref name="template"/>.</summary>
-    public string ExpressionFor(string template) => Expression.Replace("/T/", "/" + template + "/", StringComparison.Ordinal);
-}
-
-/// <summary>An item prototype: its key, how it gets its value, its type, and the runtimes it's meant for.</summary>
-/// <param name="Id">Its stable id, which its uuid is made from: a renamed key keeps its uuid, and so its history.</param>
-/// <param name="Name">Its name after <c>{#DOTNET.APP}: </c>.</param>
-/// <param name="Key">Its key.</param>
-internal sealed record DotNetTemplateItem(string Id, string Name, string Key)
-{
-    /// <summary>How it gets its value.</summary>
-    public DotNetTemplateItemKind Kind { get; init; } = DotNetTemplateItemKind.Dependent;
-
-    /// <summary>A dependent item's master key.</summary>
-    public string? Master { get; init; }
-
-    /// <summary>An agent or calculated item's update interval.</summary>
-    public string? Delay { get; init; }
-
-    /// <summary>A calculated item's formula.</summary>
-    public string? Formula { get; init; }
-
-    /// <summary>Its type of information, as the export names it.</summary>
-    public string ValueType { get; init; } = "UNSIGNED";
-
-    /// <summary>Its history storage period, when not Zabbix's default.</summary>
-    public string? History { get; init; }
-
-    /// <summary>Its units.</summary>
-    public string? Units { get; init; }
-
-    /// <summary>What it measures.</summary>
-    public required string Description { get; init; }
-
-    /// <summary>Its <c>component</c> tag.</summary>
-    public required string Component { get; init; }
-
-    /// <summary>Its value map's name.</summary>
-    public string? ValueMap { get; init; }
-
-    /// <summary>The value of <c>dotnet.app.metrics</c> a dependent item reads by a JSONPath.</summary>
-    public DotNetTemplateMetric? Metric { get; init; }
-
-    /// <summary>Its preprocessing: the JSONPath of <see cref="Metric"/>, if any, comes first.</summary>
-    public IReadOnlyList<DotNetTemplateStep> Steps { get; init; } = [];
-
-    /// <summary>Whether it's discovered unless an override says otherwise.</summary>
-    public bool Discovered { get; init; } = true;
-
-    /// <summary>The oldest runtime it's meant for, its major version.</summary>
-    public int FirstMajor { get; init; } = 6;
-
-    /// <summary>The newest runtime it's meant for.</summary>
-    public int LastMajor { get; init; } = int.MaxValue;
-
-    /// <summary>Its trigger prototypes.</summary>
-    public IReadOnlyList<DotNetTemplateTrigger> Triggers { get; init; } = [];
-
-    /// <summary>Every step, in order.</summary>
-    public IEnumerable<DotNetTemplateStep> Preprocessing => Metric is { } metric ? Steps.Prepend(DotNetTemplateStep.JsonPath(metric.Text)) : Steps;
-}
-
-/// <summary>A graph prototype and its items, each a key and a colour, on the left axis unless said.</summary>
-internal sealed record DotNetTemplateGraph(string Id, string Name, IReadOnlyList<(string Key, string Color, bool Right)> Items);
-
-/// <summary>An override: a filter on one LLD macro, and operations that turn prototypes off or on by their names.</summary>
-internal sealed record DotNetTemplateOverride(string Name, string Macro, string Pattern, IReadOnlyList<(string Object, string Pattern, bool Discover)> Operations);
-
-/// <summary>A user macro of the template.</summary>
-internal sealed record DotNetTemplateMacro(string Name, string Value, string Description);
 
 /// <summary>
 /// The ".NET applications by SDK agent" templates, passive and active (docs/adr/0016-dotnet-application-monitoring.md, §4),
@@ -222,15 +80,6 @@ internal static class DotNetTemplate
     /// <summary>The runtime's discovery macro.</summary>
     public const string Runtime = "{#DOTNET.RUNTIME}";
 
-    /// <summary>The template group of Zabbix's own application templates, with Zabbix's uuid, so an import finds it.</summary>
-    public const string GroupName = "Templates/Applications";
-
-    /// <summary>The group's uuid in every template Zabbix ships.</summary>
-    public const string GroupUuid = "a571c0d144b14fd4a87a9d9b2aa9fcd6";
-
-    /// <summary>The vendor the templates name.</summary>
-    public const string Vendor = "Community.Zabbix";
-
     /// <summary>The dashboard's name.</summary>
     public const string DashboardName = ".NET applications";
 
@@ -241,11 +90,11 @@ internal static class DotNetTemplate
     private const string GcMode = ".NET GC mode";
 
     /// <summary>The template's technical and visible name.</summary>
-    public static string Name(DotNetTemplateChecks checks) => checks == DotNetTemplateChecks.Active ? ".NET applications by SDK agent active" : ".NET applications by SDK agent";
+    public static string Name(ZabbixTemplateChecks checks) => checks == ZabbixTemplateChecks.Active ? ".NET applications by SDK agent active" : ".NET applications by SDK agent";
 
     /// <summary>The template's file name in <see cref="Folder"/>.</summary>
-    public static string FileName(DotNetTemplateChecks checks)
-        => checks == DotNetTemplateChecks.Active ? "template_dotnet_applications_sdk_agent_active.yaml" : "template_dotnet_applications_sdk_agent.yaml";
+    public static string FileName(ZabbixTemplateChecks checks)
+        => checks == ZabbixTemplateChecks.Active ? "template_dotnet_applications_sdk_agent_active.yaml" : "template_dotnet_applications_sdk_agent.yaml";
 
     /// <summary>The master of the dependent items: every measure, as JSON.</summary>
     public static string MetricsKey { get; } = Key(ZabbixDotNetKeys.Metrics);
@@ -285,7 +134,7 @@ internal static class DotNetTemplate
         """;
 
     /// <summary>The template's macros, by name.</summary>
-    public static IReadOnlyList<DotNetTemplateMacro> Macros { get; } =
+    public static IReadOnlyList<ZabbixTemplateMacro> Macros { get; } =
     [
         new("{$DOTNET.APP.DISCOVERY.INTERVAL}", "1m", "How often the agent is asked for its .NET applications."),
         new("{$DOTNET.APP.DOWN.TIME}", "5m", "How long an application must have been gone before it's reported as not running: a restarted application is found again at the next discovery."),
@@ -305,10 +154,10 @@ internal static class DotNetTemplate
     ];
 
     /// <summary>The item prototypes.</summary>
-    public static IReadOnlyList<DotNetTemplateItem> Items { get; } = BuildItems();
+    public static IReadOnlyList<ZabbixTemplateItem> Items { get; } = BuildItems();
 
     /// <summary>The graph prototypes; none holds a runtime's variant, since a graph is made only when all its items are.</summary>
-    public static IReadOnlyList<DotNetTemplateGraph> Graphs { get; } =
+    public static IReadOnlyList<ZabbixTemplateGraph> Graphs { get; } =
     [
         new("graph:memory", App + ": Memory",
             [(Key("dotnet.process.memory.working_set"), "199C0D", false), (Key("dotnet.gc.last_collection.heap.size"), "F63100", false), (Key("dotnet.gc.last_collection.memory.committed_size"), "2774A4", false)]),
@@ -326,7 +175,7 @@ internal static class DotNetTemplate
     /// The overrides: before .NET 9 the CPU from <c>cpu-usage</c>, before .NET 8 the GC pause time from <c>time-in-gc</c>,
     /// and no "not running" problem for a second instance, which a process id names and which never comes back.
     /// </summary>
-    public static IReadOnlyList<DotNetTemplateOverride> Overrides { get; } =
+    public static IReadOnlyList<ZabbixTemplateOverride> Overrides { get; } =
     [
         new("Before .NET 9: CPU from the cpu-usage counter", Runtime, @"^[678]\.",
         [
@@ -358,54 +207,37 @@ internal static class DotNetTemplate
         ("Exceptions per second", "*: Exceptions per second"),
     ];
 
-    /// <summary>The SDK's version, which the templates' vendor names: Directory.Build.props' prefix and suffix.</summary>
-    public static string SdkVersion()
-    {
-        XElement properties = XDocument.Load(Path.Combine(Repository.Root, "Directory.Build.props")).Root!;
-        string prefix = properties.Descendants("VersionPrefix").Single().Value;
-        string suffix = properties.Descendants("VersionSuffix").SingleOrDefault()?.Value ?? string.Empty;
-        return suffix.Length == 0 ? prefix : prefix + "-" + suffix;
-    }
-
-    /// <summary>The trademark notice every shipped artefact ends with: Directory.Build.props' <c>ZabbixTrademarkNotice</c>.</summary>
-    public static string Notice()
-        => XDocument.Load(Path.Combine(Repository.Root, "Directory.Build.props")).Descendants("ZabbixTrademarkNotice").Single().Value;
-
     /// <summary>A key of the application: <c>name[{#DOTNET.APP},…]</c>.</summary>
     public static string Key(string name, params string[] parameters) => $"{name}[{string.Join(',', [App, .. parameters])}]";
 
-    /// <summary>
-    /// A uuid made from a stable id: the first 16 bytes of the id's SHA-256 with the version and variant bits of a UUIDv4, the
-    /// form Zabbix's API requires (<c>CApiInputValidator::validateUuid</c>). The same id always makes the same uuid, so an
-    /// import updates what it imported before, and the two templates never share one.
-    /// </summary>
-    /// <param name="checks">The template.</param>
-    /// <param name="id">The entity's stable id.</param>
-    /// <returns>32 lower-case hexadecimal digits.</returns>
-    public static string Uuid(DotNetTemplateChecks checks, string id)
+    /// <summary>The file of <paramref name="checks"/>: what its uuids are made from.</summary>
+    public static ZabbixTemplateFile File(ZabbixTemplateChecks checks) => new("dotnet-applications", checks, Name(checks));
+
+    /// <summary>The uuid of an entity of the template: see <see cref="ZabbixTemplateFile.Uuid"/>.</summary>
+    public static string Uuid(ZabbixTemplateChecks checks, string id) => File(checks).Uuid(id);
+
+    /// <summary>The discovery rule: the applications, each with every prototype.</summary>
+    public static ZabbixTemplateRule Rule { get; } = new("rule:applications", ".NET applications discovery", ZabbixDotNetKeys.Discovery)
     {
-        string template = checks == DotNetTemplateChecks.Active ? "active" : "passive";
-        byte[] hash = SHA256.HashData(Encoding.UTF8.GetBytes($"community-zabbix/dotnet-applications/{template}/{id}"));
-        hash[6] = (byte)(0x40 | (hash[6] & 0x0F));
-        hash[8] = (byte)(0x80 | (hash[8] & 0x3F));
-        return Convert.ToHexStringLower(hash.AsSpan(0, 16));
-    }
+        Delay = "{$DOTNET.APP.DISCOVERY.INTERVAL}",
+        Filter = [new(App, "{$DOTNET.APP.MATCHES}"), new(App, "{$DOTNET.APP.NOT_MATCHES}", NotMatches: true)],
+        Lifetime = "{$DOTNET.APP.LOST.DELETE}",
+        EnabledLifetimeType = "DISABLE_NEVER",
+        Description = "The .NET applications the agent finds on its host, its own process included: {#DOTNET.APP} names each, {#DOTNET.PID} is its process and {#DOTNET.RUNTIME} its runtime's version.",
+        NamePrefix = App + ": ",
+        Tags = [("application", App)],
+        Items = Items,
+        Graphs = Graphs,
+        Overrides = Overrides,
+    };
 
     /// <summary>The template's YAML, as the committed file holds it.</summary>
     /// <param name="checks">Passive or active.</param>
     /// <param name="version">The SDK's version, for the vendor.</param>
     /// <param name="notice">The trademark notice, which ends the description.</param>
     /// <returns>The file's text.</returns>
-    public static string Yaml(DotNetTemplateChecks checks, string version, string notice)
-        => ZabbixTemplateYaml.Write(
-            [
-                "This Source Code Form is subject to the terms of the Mozilla Public",
-                "License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0",
-                string.Empty,
-                $"{Name(checks)}: Zabbix's 7.0 export format, which 7.0, 7.4 and 8.0 import.",
-                "Generated from tests/Zabbix.Tests/DotNetTemplate.cs by tools/regenerate-templates.sh: edit the generator, not this file.",
-            ],
-            Document(checks, version, notice));
+    public static string Yaml(ZabbixTemplateChecks checks, string version, string notice)
+        => ZabbixTemplateYaml.Write(ZabbixTemplateWriter.Comments(Name(checks), "DotNetTemplate.cs"), Document(checks, version, notice));
 
     /// <summary>Whether a prototype named <paramref name="name"/> of the kind <paramref name="kind"/> is discovered for a row.</summary>
     /// <param name="kind"><c>ITEM_PROTOTYPE</c> or <c>TRIGGER_PROTOTYPE</c>.</param>
@@ -417,7 +249,7 @@ internal static class DotNetTemplate
     public static bool Discovers(string kind, string name, bool discovered, string application, string runtime)
     {
         string resolved = name.Replace(App, application, StringComparison.Ordinal);
-        foreach (DotNetTemplateOverride over in Overrides)
+        foreach (ZabbixTemplateOverride over in Overrides)
         {
             string value = over.Macro == App ? application : runtime;
             if (!System.Text.RegularExpressions.Regex.IsMatch(value, over.Pattern, System.Text.RegularExpressions.RegexOptions.CultureInvariant)) continue;
@@ -431,26 +263,26 @@ internal static class DotNetTemplate
 
     private static string Mapped(string counter) => ZabbixDotNetCounterMap.Rows[counter].Instrument;
 
-    private static List<DotNetTemplateItem> BuildItems()
+    private static List<ZabbixTemplateItem> BuildItems()
     {
         string generation = ZabbixDotNetCounterMap.GenerationTag;
         string collections = ZabbixDotNetCounterMap.CollectionsInstrument;
         string cpuTime = ZabbixMeterNaming.DocumentedOrders.Keys.Single(name => name == "dotnet.process.cpu.time");
         string heapSize = Mapped("gen-0-size");
-        DotNetTemplateItem Collections(string gen) => new($"item:gc.collections.{gen}", $"GC collections per second, {gen}", Key("dotnet.gc.collections.rate", gen))
+        ZabbixTemplateItem Collections(string gen) => new($"item:gc.collections.{gen}", $"GC collections per second, {gen}", Key("dotnet.gc.collections.rate", gen))
         {
             ValueType = "FLOAT",
             Description = $"Garbage collections per second whose highest generation was {gen}, from {collections}.",
             Component = "garbage-collector",
             Master = MetricsKey,
-            Metric = new(collections, DotNetTemplateSeries.Tagged, generation, gen),
-            Steps = [DotNetTemplateStep.ChangePerSecond],
+            Path = new DotNetTemplateMetric(collections, DotNetTemplateSeries.Tagged, generation, gen),
+            Steps = [ZabbixTemplateStep.ChangePerSecond],
         };
         return
         [
             new("item:metrics", "Get metrics", MetricsKey)
             {
-                Kind = DotNetTemplateItemKind.Agent,
+                Kind = ZabbixTemplateItemKind.Agent,
                 Delay = "{$DOTNET.METRICS.INTERVAL}",
                 History = "0",
                 ValueType = "TEXT",
@@ -459,7 +291,7 @@ internal static class DotNetTemplate
             },
             new("item:info", "Get information", InfoKey)
             {
-                Kind = DotNetTemplateItemKind.Agent,
+                Kind = ZabbixTemplateItemKind.Agent,
                 Delay = "{$DOTNET.INFO.INTERVAL}",
                 History = "0",
                 ValueType = "TEXT",
@@ -468,7 +300,7 @@ internal static class DotNetTemplate
             },
             new("item:running", "State", RunningKey)
             {
-                Kind = DotNetTemplateItemKind.Agent,
+                Kind = ZabbixTemplateItemKind.Agent,
                 Delay = "{$DOTNET.INFO.INTERVAL}",
                 Description = "1 while the application runs, 0 once it has exited or when the agent knows none of its name.",
                 Component = "availability",
@@ -490,7 +322,7 @@ internal static class DotNetTemplate
                 Description = $"The CPU time the process used as a share of the processors it has, from {cpuTime} and {ZabbixDotNetCounterMap.ProcessorCountInstrument} (.NET 9 and later).",
                 Component = "cpu",
                 Master = MetricsKey,
-                Steps = [DotNetTemplateStep.JavaScript(CpuScript), DotNetTemplateStep.ChangePerSecond],
+                Steps = [ZabbixTemplateStep.JavaScript(CpuScript), ZabbixTemplateStep.ChangePerSecond],
                 FirstMajor = 9,
             },
             new("item:cpu.cpu-usage", "CPU utilization (cpu-usage counter)", Key("dotnet.process.cpu.time.pct", "cpu-usage"))
@@ -500,7 +332,7 @@ internal static class DotNetTemplate
                 Description = "The runtime's cpu-usage counter: the process's share of every processor over the last interval (before .NET 9).",
                 Component = "cpu",
                 Master = MetricsKey,
-                Metric = new("cpu-usage"),
+                Path = new DotNetTemplateMetric("cpu-usage"),
                 Discovered = false,
                 LastMajor = 8,
             },
@@ -510,7 +342,7 @@ internal static class DotNetTemplate
                 Description = "The physical memory mapped to the process.",
                 Component = "memory",
                 Master = MetricsKey,
-                Metric = new(Mapped("working-set")),
+                Path = new DotNetTemplateMetric(Mapped("working-set")),
             },
             new("item:gc.heap.size", "GC heap size", Key(heapSize))
             {
@@ -518,11 +350,11 @@ internal static class DotNetTemplate
                 Description = "The managed heap's size after the latest garbage collection, fragmentation included, every generation summed.",
                 Component = "memory",
                 Master = MetricsKey,
-                Metric = new(heapSize, DotNetTemplateSeries.Sum),
+                Path = new DotNetTemplateMetric(heapSize, DotNetTemplateSeries.Sum),
             },
             new("item:gc.heap.size.low", "GC heap size, hourly low", Key(heapSize + ".low"))
             {
-                Kind = DotNetTemplateItemKind.Calculated,
+                Kind = ZabbixTemplateItemKind.Calculated,
                 Delay = "1h",
                 Formula = $"min(//{Key(heapSize)},1h)",
                 Units = "B",
@@ -546,7 +378,7 @@ internal static class DotNetTemplate
                 Description = "The virtual memory the GC has committed, as of the latest garbage collection.",
                 Component = "memory",
                 Master = MetricsKey,
-                Metric = new(Mapped("gc-committed")),
+                Path = new DotNetTemplateMetric(Mapped("gc-committed")),
             },
             new("item:gc.allocated", "GC allocation rate", Key(Mapped("alloc-rate") + ".rate"))
             {
@@ -555,8 +387,8 @@ internal static class DotNetTemplate
                 Description = "Bytes allocated on the managed heap per second.",
                 Component = "memory",
                 Master = MetricsKey,
-                Metric = new(Mapped("alloc-rate")),
-                Steps = [DotNetTemplateStep.ChangePerSecond],
+                Path = new DotNetTemplateMetric(Mapped("alloc-rate")),
+                Steps = [ZabbixTemplateStep.ChangePerSecond],
             },
             Collections("gen0"),
             Collections("gen1"),
@@ -568,8 +400,8 @@ internal static class DotNetTemplate
                 Description = "The share of time the process was paused by the GC (.NET 8 and later).",
                 Component = "garbage-collector",
                 Master = MetricsKey,
-                Metric = new(Mapped("total-pause-time-by-gc")),
-                Steps = [DotNetTemplateStep.ChangePerSecond, DotNetTemplateStep.Multiplier("100")],
+                Path = new DotNetTemplateMetric(Mapped("total-pause-time-by-gc")),
+                Steps = [ZabbixTemplateStep.ChangePerSecond, ZabbixTemplateStep.Multiplier("100")],
                 FirstMajor = 8,
                 Triggers =
                 [
@@ -588,7 +420,7 @@ internal static class DotNetTemplate
                 Description = "The runtime's time-in-gc counter: the share of time the latest garbage collection took since the one before (before .NET 8).",
                 Component = "garbage-collector",
                 Master = MetricsKey,
-                Metric = new("time-in-gc"),
+                Path = new DotNetTemplateMetric("time-in-gc"),
                 Discovered = false,
                 LastMajor = 7,
                 Triggers =
@@ -607,14 +439,14 @@ internal static class DotNetTemplate
                 Description = "The thread pool's threads.",
                 Component = "thread-pool",
                 Master = MetricsKey,
-                Metric = new(Mapped("threadpool-thread-count")),
+                Path = new DotNetTemplateMetric(Mapped("threadpool-thread-count")),
             },
             new("item:threadpool.queue", "Thread pool queue length", Key(Mapped("threadpool-queue-length")))
             {
                 Description = "The work items queued for the thread pool.",
                 Component = "thread-pool",
                 Master = MetricsKey,
-                Metric = new(Mapped("threadpool-queue-length")),
+                Path = new DotNetTemplateMetric(Mapped("threadpool-queue-length")),
                 Triggers =
                 [
                     new("trigger:threadpool.starvation", App + ": Thread pool starvation suspected",
@@ -633,8 +465,8 @@ internal static class DotNetTemplate
                 Description = "Work items the thread pool completed per second.",
                 Component = "thread-pool",
                 Master = MetricsKey,
-                Metric = new(Mapped("threadpool-completed-items-count")),
-                Steps = [DotNetTemplateStep.ChangePerSecond],
+                Path = new DotNetTemplateMetric(Mapped("threadpool-completed-items-count")),
+                Steps = [ZabbixTemplateStep.ChangePerSecond],
             },
             new("item:locks.contentions", "Lock contentions per second", Key(Mapped("monitor-lock-contention-count") + ".rate"))
             {
@@ -642,8 +474,8 @@ internal static class DotNetTemplate
                 Description = "Times per second a thread had to wait for a monitor lock another held.",
                 Component = "locks",
                 Master = MetricsKey,
-                Metric = new(Mapped("monitor-lock-contention-count")),
-                Steps = [DotNetTemplateStep.ChangePerSecond],
+                Path = new DotNetTemplateMetric(Mapped("monitor-lock-contention-count")),
+                Steps = [ZabbixTemplateStep.ChangePerSecond],
             },
             new("item:exceptions", "Exceptions per second", Key(Mapped("exception-count") + ".rate"))
             {
@@ -651,8 +483,8 @@ internal static class DotNetTemplate
                 Description = "Exceptions thrown per second, every type summed.",
                 Component = "exceptions",
                 Master = MetricsKey,
-                Metric = new(Mapped("exception-count"), DotNetTemplateSeries.Sum),
-                Steps = [DotNetTemplateStep.ChangePerSecond],
+                Path = new DotNetTemplateMetric(Mapped("exception-count"), DotNetTemplateSeries.Sum),
+                Steps = [ZabbixTemplateStep.ChangePerSecond],
                 Triggers =
                 [
                     new("trigger:exceptions.spike", App + ": Exception spike",
@@ -671,8 +503,8 @@ internal static class DotNetTemplate
                 Description = "Methods the JIT compiler compiled per second: after the start, a steady rate means code generated at run time.",
                 Component = "jit",
                 Master = MetricsKey,
-                Metric = new(Mapped("methods-jitted-count")),
-                Steps = [DotNetTemplateStep.ChangePerSecond],
+                Path = new DotNetTemplateMetric(Mapped("methods-jitted-count")),
+                Steps = [ZabbixTemplateStep.ChangePerSecond],
             },
             new("item:jit.time", "JIT compilation time", Key(Mapped("time-in-jit") + ".pct"))
             {
@@ -681,16 +513,16 @@ internal static class DotNetTemplate
                 Description = "The share of time the JIT compiler spent compiling, its threads summed.",
                 Component = "jit",
                 Master = MetricsKey,
-                Metric = new(Mapped("time-in-jit")),
-                Steps = [DotNetTemplateStep.ChangePerSecond, DotNetTemplateStep.Multiplier("100")],
+                Path = new DotNetTemplateMetric(Mapped("time-in-jit")),
+                Steps = [ZabbixTemplateStep.ChangePerSecond, ZabbixTemplateStep.Multiplier("100")],
             },
             new("item:assemblies", "Assemblies loaded", Key(Mapped("assembly-count")))
             {
                 Description = "The assemblies loaded in the process.",
                 Component = "assemblies",
                 Master = MetricsKey,
-                Metric = new(Mapped("assembly-count")),
-                Steps = [DotNetTemplateStep.Heartbeat("1h")],
+                Path = new DotNetTemplateMetric(Mapped("assembly-count")),
+                Steps = [ZabbixTemplateStep.Heartbeat("1h")],
             },
             new("item:uptime", "Uptime", Key("dotnet.app.uptime"))
             {
@@ -698,7 +530,7 @@ internal static class DotNetTemplate
                 Description = "The time since the process started.",
                 Component = "runtime",
                 Master = InfoKey,
-                Steps = [DotNetTemplateStep.JsonPath("$.startTime"), DotNetTemplateStep.JavaScript(UptimeScript)],
+                Steps = [ZabbixTemplateStep.JsonPath("$.startTime"), ZabbixTemplateStep.JavaScript(UptimeScript)],
                 Triggers =
                 [
                     new("trigger:restarted", App + ": Has been restarted", "last(/T/" + Key("dotnet.app.uptime") + ")<{$DOTNET.RESTART.UPTIME:\"" + App + "\"}", "INFO", "notice")
@@ -715,7 +547,7 @@ internal static class DotNetTemplate
                 Description = "The version of the runtime the process runs on.",
                 Component = "runtime",
                 Master = InfoKey,
-                Steps = [DotNetTemplateStep.JsonPath("$.runtime"), DotNetTemplateStep.Heartbeat("1d")],
+                Steps = [ZabbixTemplateStep.JsonPath("$.runtime"), ZabbixTemplateStep.Heartbeat("1d")],
             },
             new("item:gc.server", "GC mode", Key("dotnet.app.gc.server"))
             {
@@ -723,7 +555,7 @@ internal static class DotNetTemplate
                 Component = "garbage-collector",
                 ValueMap = GcMode,
                 Master = InfoKey,
-                Steps = [DotNetTemplateStep.JsonPath("$.gc.server"), DotNetTemplateStep.BoolToDecimal, DotNetTemplateStep.Heartbeat("1d")],
+                Steps = [ZabbixTemplateStep.JsonPath("$.gc.server"), ZabbixTemplateStep.BoolToDecimal, ZabbixTemplateStep.Heartbeat("1d")],
             },
             new("item:metrics.state", "Metrics collection state", Key("dotnet.app.metrics.state"))
             {
@@ -731,7 +563,7 @@ internal static class DotNetTemplate
                 Description = "How the agent reads the application's measures: collecting, starting, reconnecting, shared (another tool's session sets the pace) or idle.",
                 Component = "runtime",
                 Master = InfoKey,
-                Steps = [DotNetTemplateStep.JsonPath("$.metrics.state"), DotNetTemplateStep.Heartbeat("1h")],
+                Steps = [ZabbixTemplateStep.JsonPath("$.metrics.state"), ZabbixTemplateStep.Heartbeat("1h")],
             },
         ];
     }
@@ -743,34 +575,23 @@ internal static class DotNetTemplate
     private static string PauseExpression(string key)
         => "min(/T/" + key + ",{$DOTNET.GC.PAUSE.TIME:\"" + App + "\"})>{$DOTNET.GC.PAUSE.MAX:\"" + App + "\"}";
 
-    private static YamlMap Document(DotNetTemplateChecks checks, string version, string notice)
+    private static YamlMap Document(ZabbixTemplateChecks checks, string version, string notice)
     {
-        string name = Name(checks);
-        var template = new YamlMap
+        ZabbixTemplateFile file = File(checks);
+        return ZabbixTemplateWriter.Document(new YamlMap
         {
-            { "uuid", Uuid(checks, "template") },
-            { "template", name },
-            { "name", name },
+            { "uuid", file.Uuid("template") },
+            { "template", file.Name },
+            { "name", file.Name },
             { "description", Description(notice) },
-            { "vendor", new YamlMap { { "name", Vendor }, { "version", version } } },
-            { "groups", new object[] { new YamlMap { { "name", GroupName } } } },
-            { "discovery_rules", new object[] { Rule(checks, name) } },
-            { "tags", Tags(("class", "software"), ("target", "dotnet")) },
-            { "macros", Macros.OrderBy(macro => macro.Name, StringComparer.Ordinal).Select(macro => (object)new YamlMap { { "macro", macro.Name }, { "value", macro.Value }, { "description", macro.Description } }).ToArray() },
-            { "dashboards", new object[] { Dashboard(checks, name) } },
-            { "valuemaps", new object[] { ValueMap(checks, ApplicationState, ("0", "Not running"), ("1", "Running")), ValueMap(checks, GcMode, ("0", "Workstation"), ("1", "Server")) } },
-        };
-        return new YamlMap
-        {
-            {
-                "zabbix_export", new YamlMap
-                {
-                    { "version", "7.0" },
-                    { "template_groups", new object[] { new YamlMap { { "uuid", GroupUuid }, { "name", GroupName } } } },
-                    { "templates", new object[] { template } },
-                }
-            },
-        };
+            { "vendor", ZabbixTemplateWriter.VendorOf(version) },
+            { "groups", ZabbixTemplateWriter.Groups() },
+            { "discovery_rules", new object[] { ZabbixTemplateWriter.Rule(file, Rule) } },
+            { "tags", ZabbixTemplateWriter.Tags(("class", "software"), ("target", "dotnet")) },
+            { "macros", ZabbixTemplateWriter.Macros(Macros) },
+            { "dashboards", new object[] { Dashboard(file) } },
+            { "valuemaps", new object[] { ZabbixTemplateWriter.ValueMap(file, ApplicationState, ("0", "Not running"), ("1", "Running")), ZabbixTemplateWriter.ValueMap(file, GcMode, ("0", "Workstation"), ("1", "Server")) } },
+        });
     }
 
     private static string Description(string notice) => string.Join('\n',
@@ -786,202 +607,44 @@ internal static class DotNetTemplate
         string.Empty,
         notice);
 
-    private static YamlMap Rule(DotNetTemplateChecks checks, string template)
-    {
-        var rule = new YamlMap
-        {
-            { "uuid", Uuid(checks, "rule:applications") },
-            { "name", ".NET applications discovery" },
-            { "type", TypeOf(checks) },
-            { "key", ZabbixDotNetKeys.Discovery },
-            { "delay", "{$DOTNET.APP.DISCOVERY.INTERVAL}" },
-            {
-                "filter", new YamlMap
-                {
-                    { "evaltype", "AND" },
-                    {
-                        "conditions", new object[]
-                        {
-                            new YamlMap { { "macro", App }, { "value", "{$DOTNET.APP.MATCHES}" }, { "formulaid", "A" } },
-                            new YamlMap { { "macro", App }, { "value", "{$DOTNET.APP.NOT_MATCHES}" }, { "operator", "NOT_MATCHES_REGEX" }, { "formulaid", "B" } },
-                        }
-                    },
-                }
-            },
-            { "lifetime", "{$DOTNET.APP.LOST.DELETE}" },
-            { "enabled_lifetime_type", "DISABLE_NEVER" },
-            { "description", "The .NET applications the agent finds on its host, its own process included: {#DOTNET.APP} names each, {#DOTNET.PID} is its process and {#DOTNET.RUNTIME} its runtime's version." },
-            { "item_prototypes", Items.OrderBy(item => item.Key, StringComparer.Ordinal).Select(item => (object)Item(checks, template, item)).ToArray() },
-            { "graph_prototypes", Graphs.OrderBy(graph => graph.Name, StringComparer.Ordinal).Select(graph => (object)Graph(checks, template, graph)).ToArray() },
-            { "overrides", Overrides.Select((over, index) => (object)Override(over, index + 1)).ToArray() },
-        };
-        return rule;
-    }
-
-    private static string? TypeOf(DotNetTemplateChecks checks) => checks == DotNetTemplateChecks.Active ? "ZABBIX_ACTIVE" : null;
-
-    private static YamlMap Item(DotNetTemplateChecks checks, string template, DotNetTemplateItem item)
-    {
-        bool numeric = item.ValueType is "UNSIGNED" or "FLOAT";
-        var map = new YamlMap
-        {
-            { "uuid", Uuid(checks, item.Id) },
-            { "name", App + ": " + item.Name },
-            {
-                "type", item.Kind switch
-                {
-                    DotNetTemplateItemKind.Agent => TypeOf(checks),
-                    DotNetTemplateItemKind.Calculated => "CALCULATED",
-                    _ => "DEPENDENT",
-                }
-            },
-            { "key", item.Key },
-            { "delay", item.Kind == DotNetTemplateItemKind.Dependent ? "0" : item.Delay },
-            { "history", item.History },
-            { "value_type", item.ValueType == "UNSIGNED" ? null : item.ValueType },
-            { "trends", numeric ? null : "0" },
-            { "discover", item.Discovered ? null : "NO_DISCOVER" },
-            { "units", item.Units },
-            { "params", item.Formula },
-            { "description", item.Description },
-            { "valuemap", item.ValueMap is { } valueMap ? new YamlMap { { "name", valueMap } } : null },
-            { "preprocessing", item.Preprocessing.Select(step => (object)Step(step)).ToArray() },
-            { "master_item", item.Master is { } master ? new YamlMap { { "key", master } } : null },
-            { "tags", Tags(("application", App), ("component", item.Component)) },
-            { "trigger_prototypes", item.Triggers.Select(trigger => (object)Trigger(checks, template, trigger)).ToArray() },
-        };
-        return map;
-    }
-
-    private static YamlMap Step(DotNetTemplateStep step) => new()
-    {
-        { "type", step.Type },
-        { "parameters", step.Parameters.Cast<object>().ToArray() },
-        { "error_handler", step.ErrorHandler },
-    };
-
-    private static YamlMap Trigger(DotNetTemplateChecks checks, string template, DotNetTemplateTrigger trigger) => new()
-    {
-        { "uuid", Uuid(checks, trigger.Id) },
-        { "expression", trigger.ExpressionFor(template) },
-        { "name", trigger.Name },
-        { "event_name", trigger.EventName },
-        { "opdata", trigger.OperationalData },
-        { "discover", trigger.Discovered ? null : "NO_DISCOVER" },
-        { "priority", trigger.Priority },
-        { "description", trigger.Description },
-        { "manual_close", trigger.ManualClose ? "YES" : null },
-        { "tags", Tags(("scope", trigger.Scope)) },
-    };
-
-    private static YamlMap Graph(DotNetTemplateChecks checks, string template, DotNetTemplateGraph graph) => new()
-    {
-        { "uuid", Uuid(checks, graph.Id) },
-        { "name", graph.Name },
-        {
-            "graph_items", graph.Items.Select((entry, index) => (object)new YamlMap
-            {
-                { "sortorder", index == 0 ? null : ZabbixTemplateYaml.Number(index) },
-                { "color", entry.Color },
-                { "yaxisside", entry.Right ? "RIGHT" : null },
-                { "item", new YamlMap { { "host", template }, { "key", entry.Key } } },
-            }).ToArray()
-        },
-    };
-
-    private static YamlMap Override(DotNetTemplateOverride over, int step) => new()
-    {
-        { "name", over.Name },
-        { "step", ZabbixTemplateYaml.Number(step) },
-        { "filter", new YamlMap { { "conditions", new object[] { new YamlMap { { "macro", over.Macro }, { "value", over.Pattern }, { "formulaid", "A" } } } } } },
-        {
-            "operations", over.Operations.Select(operation => (object)new YamlMap
-            {
-                { "operationobject", operation.Object },
-                { "operator", "REGEXP" },
-                { "value", operation.Pattern },
-                { "discover", operation.Discover ? "DISCOVER" : "NO_DISCOVER" },
-            }).ToArray()
-        },
-    };
-
-    private static YamlMap ValueMap(DotNetTemplateChecks checks, string name, params (string Value, string NewValue)[] mappings) => new()
-    {
-        { "uuid", Uuid(checks, "valuemap:" + name) },
-        { "name", name },
-        { "mappings", mappings.Select(mapping => (object)new YamlMap { { "value", mapping.Value }, { "newvalue", mapping.NewValue } }).ToArray() },
-    };
-
-    private static object[] Tags(params (string Tag, string Value)[] tags)
-        => [.. tags.OrderBy(tag => tag.Tag, StringComparer.Ordinal).ThenBy(tag => tag.Value, StringComparer.Ordinal).Select(tag => (object)new YamlMap { { "tag", tag.Tag }, { "value", tag.Value } })];
-
     // One dashboard of two pages: the Overview's graphs have a line per application, by item name; on the Applications page each
     // widget is a graph prototype's grid of one column, sorted by name, so a row of widgets is one application's.
-    private static YamlMap Dashboard(DotNetTemplateChecks checks, string template)
+    private static YamlMap Dashboard(ZabbixTemplateFile file)
     {
-        int reference = 0;
-        string NextReference()
-        {
-            int n = reference++;
-            var letters = new char[5];
-            for (int i = 4; i >= 0; i--)
-            {
-                letters[i] = (char)('A' + (n % 26));
-                n /= 26;
-            }
-            return new string(letters);
-        }
-
-        List<(int X, int Y, YamlMap Widget)> overview = [(0, 0, Widget("problems", null, 0, 0, 72, 4, [Field("STRING", "reference", NextReference())]))];
+        Func<string> reference = ZabbixTemplateWriter.References();
+        List<(int X, int Y, YamlMap Widget)> overview = [(0, 0, ZabbixTemplateWriter.Widget("problems", null, 0, 0, 72, 4, [ZabbixTemplateWriter.Field("STRING", "reference", reference())]))];
         for (int i = 0; i < OverviewGraphs.Count; i++)
         {
             (string title, string pattern) = OverviewGraphs[i];
             (int x, int y) = ((i % 3) * 24, 4 + ((i / 3) * 5));
-            overview.Add((x, y, Widget("svggraph", title, x, y, 24, 5,
-                [Field("STRING", "ds.0.color", "FF465C"), Field("STRING", "ds.0.items.0", pattern), Field("STRING", "reference", NextReference())])));
+            overview.Add((x, y, ZabbixTemplateWriter.Widget("svggraph", title, x, y, 24, 5,
+                [ZabbixTemplateWriter.Field("STRING", "ds.0.color", "FF465C"), ZabbixTemplateWriter.Field("STRING", "ds.0.items.0", pattern), ZabbixTemplateWriter.Field("STRING", "reference", reference())])));
         }
         List<(int X, int Y, YamlMap Widget)> applications = [];
         for (int i = 0; i < Graphs.Count; i++)
         {
             (int x, int y) = ((i % 3) * 24, (i / 3) * 12);
-            applications.Add((x, y, Widget("graphprototype", null, x, y, 24, 12,
+            applications.Add((x, y, ZabbixTemplateWriter.Widget("graphprototype", null, x, y, 24, 12,
             [
-                Field("INTEGER", "columns", "1"),
-                new YamlMap { { "type", "GRAPH_PROTOTYPE" }, { "name", "graphid.0" }, { "value", new YamlMap { { "host", template }, { "name", Graphs[i].Name } } } },
-                Field("STRING", "reference", NextReference()),
-                Field("INTEGER", "rows", "3"),
+                ZabbixTemplateWriter.Field("INTEGER", "columns", "1"),
+                ZabbixTemplateWriter.GraphPrototypeField(file.Name, Graphs[i].Name),
+                ZabbixTemplateWriter.Field("STRING", "reference", reference()),
+                ZabbixTemplateWriter.Field("INTEGER", "rows", "3"),
             ])));
         }
-
-        // A page's widgets in the order Zabbix exports them, by column and then by row, so a comparison with an export finds
-        // them where they are.
-        static object[] Ordered(List<(int X, int Y, YamlMap Widget)> widgets) => [.. widgets.OrderBy(widget => widget.X).ThenBy(widget => widget.Y).Select(widget => (object)widget.Widget)];
         return new YamlMap
         {
-            { "uuid", Uuid(checks, "dashboard:applications") },
+            { "uuid", file.Uuid("dashboard:applications") },
             { "name", DashboardName },
             {
                 "pages", new object[]
                 {
-                    new YamlMap { { "name", "Overview" }, { "widgets", Ordered(overview) } },
-                    new YamlMap { { "name", "Applications" }, { "widgets", Ordered(applications) } },
+                    new YamlMap { { "name", "Overview" }, { "widgets", ZabbixTemplateWriter.Ordered(overview) } },
+                    new YamlMap { { "name", "Applications" }, { "widgets", ZabbixTemplateWriter.Ordered(applications) } },
                 }
             },
         };
     }
-
-    private static YamlMap Widget(string type, string? name, int x, int y, int width, int height, object[] fields) => new()
-    {
-        { "type", type },
-        { "name", name },
-        { "x", x == 0 ? null : ZabbixTemplateYaml.Number(x) },
-        { "y", y == 0 ? null : ZabbixTemplateYaml.Number(y) },
-        { "width", ZabbixTemplateYaml.Number(width) },
-        { "height", ZabbixTemplateYaml.Number(height) },
-        { "fields", fields },
-    };
-
-    private static YamlMap Field(string type, string name, string value) => new() { { "type", type }, { "name", name }, { "value", value } };
 
     /// <summary>The key with its application parameter given: what a discovered item's key is.</summary>
     /// <param name="key">A prototype's key.</param>
@@ -993,7 +656,7 @@ internal static class DotNetTemplate
     /// <param name="application">The row's application.</param>
     /// <param name="runtime">The row's runtime version.</param>
     /// <returns>The item prototypes.</returns>
-    public static IReadOnlyList<DotNetTemplateItem> For(string application, string runtime)
+    public static IReadOnlyList<ZabbixTemplateItem> For(string application, string runtime)
         => [.. Items.Where(item => Discovers("ITEM_PROTOTYPE", App + ": " + item.Name, item.Discovered, application, runtime))];
 
     /// <summary>A runtime version's major.</summary>

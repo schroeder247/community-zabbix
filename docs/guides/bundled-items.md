@@ -237,7 +237,7 @@ Apart from Zabbix's keys, an active agent with meters answers keys of the SDK's 
 
 See [Send or answer your application's metrics](zabbix-agents.md#send-or-answer-your-applications-metrics).
 
-An active or passive agent with `AddDotNetApplications`, from `Community.Zabbix.Agent.DotNet`, answers five more, for the .NET
+An active or passive agent with `AddDotNetApplications`, from `Community.Zabbix.Agent.DotNet`, answers seven more, for the .NET
 applications on its host and its own process:
 
 | Key | What it answers |
@@ -246,6 +246,7 @@ applications on its host and its own process:
 | `dotnet.app.metrics[<app>]` | Every instrument and series of the application as JSON, for dependent items. |
 | `dotnet.app.info[<app>]` | The process, its runtime, and its session as JSON. |
 | `dotnet.app.running[<app>]` | `1` while an application of that name runs, `0` once it has exited or when the agent knows none. |
+| `dotnet.app.get[<apps>,<excluded apps>,<meter>,…]` | The applications whose names match, each with its instruments of the named meters, as a JSON array. |
 | `dotnet.metric[<app>,<instrument>,<tag>,…]` | One value, as `<instrument>[<tag>,…]` answers it for the agent's own meters. |
 | `dotnet.metric.discovery[<app>,<instrument>,<rows>]` | Discovery rows for an application's series. |
 

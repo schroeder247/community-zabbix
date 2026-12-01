@@ -1,12 +1,15 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+using System.Collections.Concurrent;
 using System.Globalization;
+using System.Text.RegularExpressions;
 using Community.Zabbix.Hosting;
+using Community.Zabbix.Items;
 
 namespace Community.Zabbix.DotNet;
 
 /// <summary>
-/// The six keys' answers, the same for an attached application and the agent's own process
+/// The seven keys' answers, the same for an attached application and the agent's own process
 /// (docs/adr/0016-dotnet-application-monitoring.md, "The keys"). A state that passes answers no value, so Zabbix keeps its item
 /// supported; one that lasts, an application unknown or exited, an instrument it doesn't publish, a statistic its source
 /// can't give, isn't supported, with the reason. <c>dotnet.app.running</c> is the exception: it answers <c>0</c> for an
@@ -28,6 +31,9 @@ internal sealed class ZabbixDotNetKeys(ZabbixDotNetApplicationRegistry registry)
     /// <summary>Whether an application of that name runs on the host: <c>1</c>, else <c>0</c>.</summary>
     public const string Running = "dotnet.app.running";
 
+    /// <summary>The applications whose names match, each with its identity and its instruments of the named meters, as a JSON array.</summary>
+    public const string Get = "dotnet.app.get";
+
     /// <summary>One measure of an application.</summary>
     public const string Metric = "dotnet.metric";
 
@@ -37,8 +43,14 @@ internal sealed class ZabbixDotNetKeys(ZabbixDotNetApplicationRegistry registry)
     /// <summary>The most names an unknown name's answer lists.</summary>
     internal const int MaxNamesListed = 20;
 
+    /// <summary>The most patterns of <c>dotnet.app.get</c> kept built: a server sends one or two per template on the host.</summary>
+    internal const int MaxPatterns = 32;
+
     // What a key with a suffix and a bucket bound adds to the parameters checked; a key is at most 2048 characters.
     private const int KeySlack = 32;
+
+    // dotnet.app.get's patterns by their text, built once: the key is asked every interval with the same few.
+    private readonly ConcurrentDictionary<string, Regex> _patterns = new(StringComparer.Ordinal);
 
     /// <summary>Answers one of the six keys.</summary>
     /// <param name="key">The key.</param>
@@ -48,6 +60,7 @@ internal sealed class ZabbixDotNetKeys(ZabbixDotNetApplicationRegistry registry)
     {
         if (key.Name == Discovery) return await DiscoverAsync(key, cancellationToken).ConfigureAwait(false);
         if (key.Name == Running) return await RunningAsync(key, cancellationToken).ConfigureAwait(false);
+        if (key.Name == Get) return await GetAsync(key, cancellationToken).ConfigureAwait(false);
         string name = key.Parameters.Count > 0 ? key[0] : string.Empty;
         ZabbixDotNetLookup found = await registry.FindAsync(name, cancellationToken).ConfigureAwait(false);
         if (found.Application is not { } application) return Absent(key, name, found);
@@ -114,6 +127,59 @@ internal sealed class ZabbixDotNetKeys(ZabbixDotNetApplicationRegistry registry)
         if (key.Parameters.Count != 1) return ZabbixAgentAnswer.NotSupported(key, "dotnet.app.running takes one parameter, the application: dotnet.app.running[<application>].");
         bool? running = await registry.IsRunningAsync(key[0], cancellationToken).ConfigureAwait(false);
         return ZabbixAgentAnswer.Supported(key, running switch { true => "1", false => "0", null => null });
+    }
+
+    // dotnet.app.get[<applications>,<excluded applications>,<meter>,…]: the applications dotnet.app.discovery would list whose
+    // names match the first pattern and not the second (an empty one: every application, none left out), ordered by name, each
+    // with its instruments of the named meters (every meter when none is named). The meters only filter what the options already
+    // collect: naming one enables nothing, so a server can't widen what the agent reads from other processes. Each application
+    // listed is named, so its session starts and stays, as any key's naming does; its first poll has no values yet.
+    private async Task<ZabbixAgentAnswer> GetAsync(ZabbixItemKey key, CancellationToken cancellationToken)
+    {
+        string[] meters = [.. key.Parameters.Skip(2).Where(meter => meter.Length > 0)];
+        if (meters.FirstOrDefault(meter => meter.AsSpan(0, meter.Length - 1).Contains('*')) is { } odd)
+            return ZabbixAgentAnswer.NotSupported(key, $"The meter '{odd}' holds a '*' before its end; a prefix ends with its one '*'.");
+        Regex? included, excluded;
+        try
+        {
+            included = Pattern(key, 0);
+            excluded = Pattern(key, 1);
+        }
+        catch (ZabbixItemException invalid)
+        {
+            return ZabbixAgentAnswer.NotSupported(key, invalid.Message);
+        }
+        ZabbixDotNetDiscovery listed = await registry.ListAsync(cancellationToken).ConfigureAwait(false);
+        if (listed.Failure is { } failure) return ZabbixAgentAnswer.NotSupported(key, failure);
+        if (listed.Applications is not { } applications) return ZabbixAgentAnswer.Supported(key, null);
+        var chosen = new List<(ZabbixDotNetApplication, ZabbixDotNetSnapshot, ZabbixDotNetSessionReport)>(applications.Count);
+        foreach (ZabbixDotNetApplication application in applications)
+        {
+            try
+            {
+                if (included?.IsMatch(application.Name) == false || excluded?.IsMatch(application.Name) == true) continue;
+            }
+            catch (RegexMatchTimeoutException timeout)
+            {
+                return ZabbixAgentAnswer.NotSupported(key, string.Create(CultureInfo.InvariantCulture,
+                    $"The pattern '{timeout.Pattern}' took more than {timeout.MatchTimeout.TotalSeconds} s to match the application name '{application.Name}'."));
+            }
+            registry.Touch(application);
+            chosen.Add((application, application.Read().Snapshot, application.Report()));
+        }
+        return ZabbixAgentAnswer.Supported(key, ZabbixDotNetJson.Applications(chosen, meters));
+    }
+
+    // The parameter at index as a pattern, built once per text and kept, a few at most: matched in the invariant culture,
+    // giving up after a second, as the agent's other keys' patterns are; none for an empty parameter.
+    private Regex? Pattern(ZabbixItemKey key, int index)
+    {
+        string text = ZabbixItemSet.Parameter(key, index);
+        if (text.Length == 0) return null;
+        if (_patterns.TryGetValue(text, out Regex? built)) return built;
+        built = ZabbixItemSet.Expression(text, index);
+        if (_patterns.Count >= MaxPatterns) _patterns.Clear();
+        return _patterns.GetOrAdd(text, built);
     }
 
     // A name that finds no application the agent reads: exited, past the limit, still being looked for, or unknown.

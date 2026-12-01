@@ -26,6 +26,8 @@ internal sealed class ZabbixDotNetSettings
         ArgumentNullException.ThrowIfNull(options);
         Applications = [.. options.Applications];
         MaxApplications = options.MaxApplications;
+        MaxHistograms = options.MaxHistograms;
+        MaxTimeSeries = options.MaxTimeSeries;
         IncludeDefaultMeters = options.IncludeDefaultMeters;
         MeterNames = [.. options.MeterNames];
         Interval = options.Meters.Interval;
@@ -40,6 +42,12 @@ internal sealed class ZabbixDotNetSettings
 
     /// <summary>How many applications the agent reads at once, its own process not counted.</summary>
     public int MaxApplications { get; }
+
+    /// <summary>How many histogram series an attached application's runtime tracks for the agent's session.</summary>
+    public int MaxHistograms { get; }
+
+    /// <summary>How many series, histograms' included, an attached application's runtime tracks for the agent's session.</summary>
+    public int MaxTimeSeries { get; }
 
     /// <summary>Whether the runtime's meter, ASP.NET Core's and HttpClient's are read.</summary>
     public bool IncludeDefaultMeters { get; }

@@ -13,6 +13,10 @@ Community.Zabbix.ZabbixDotNetApplicationOptions.IncludeDefaultMeters.get -> bool
 Community.Zabbix.ZabbixDotNetApplicationOptions.IncludeDefaultMeters.set -> void
 Community.Zabbix.ZabbixDotNetApplicationOptions.MaxApplications.get -> int
 Community.Zabbix.ZabbixDotNetApplicationOptions.MaxApplications.set -> void
+Community.Zabbix.ZabbixDotNetApplicationOptions.MaxHistograms.get -> int
+Community.Zabbix.ZabbixDotNetApplicationOptions.MaxHistograms.set -> void
+Community.Zabbix.ZabbixDotNetApplicationOptions.MaxTimeSeries.get -> int
+Community.Zabbix.ZabbixDotNetApplicationOptions.MaxTimeSeries.set -> void
 Community.Zabbix.ZabbixDotNetApplicationOptions.MeterNames.get -> System.Collections.Generic.IList<string!>!
 Community.Zabbix.ZabbixDotNetApplicationOptions.Meters.get -> Community.Zabbix.ZabbixMeterOptions!
 Community.Zabbix.ZabbixDotNetApplicationOptions.Meters.set -> void

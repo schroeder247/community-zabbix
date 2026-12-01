@@ -71,8 +71,8 @@ internal static partial class DotNetLog
     public static partial void DotNetMetricsSessionTaken(ILogger logger, string agent, string application, string runtime);
 
     /// <summary>The runtime reached the series or histograms it tracks for the session. Once per session and limit.</summary>
-    [LoggerMessage(EventId = 8105, Level = LogLevel.Warning, Message = "Agent {Agent}: {Application}'s runtime tracks at most {Limit} {What}; the rest aren't reported")]
-    public static partial void DotNetRuntimeLimitReached(ILogger logger, string agent, string application, int limit, string what);
+    [LoggerMessage(EventId = 8105, Level = LogLevel.Warning, Message = "Agent {Agent}: {Application}'s runtime tracks at most {Limit} {What}; the rest aren't reported (raise {Option}, at a cost in the application's memory)")]
+    public static partial void DotNetRuntimeLimitReached(ILogger logger, string agent, string application, int limit, string what, string option);
 
     /// <summary>The runtime reported an error while measuring, in its own words (peer text). Sampled: the 1st, 10th, 100th, ….</summary>
     [LoggerMessage(EventId = 8106, Level = LogLevel.Warning, Message = "Agent {Agent}: {Application}'s runtime reported an error while measuring: {Error}")]

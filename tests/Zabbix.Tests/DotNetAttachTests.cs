@@ -16,7 +16,8 @@ namespace Community.Zabbix.Tests;
 /// its diagnostics port, probed with the package's own client, read over an EventPipe session parsed by TraceEvent. Its
 /// facts, its runtime's meter and its own four kinds of instrument; the runtime's event counters mapped, as a .NET 8 runtime
 /// gives them; another tool's shared session read at its pace; an exit; a shared name; a .NET 8 child where that runtime is
-/// installed; and the agent's own process read in-process, never attached to.
+/// installed; an ASP.NET Core child's routes through <c>dotnet.app.get</c>, as the ASP.NET Core template reads them; and the
+/// agent's own process read in-process, never attached to.
 /// </summary>
 [Trait("Category", "Process")]
 public sealed class DotNetAttachTests
@@ -181,6 +182,41 @@ public sealed class DotNetAttachTests
     }
 
     [Fact]
+    public async Task An_ASP_NET_Core_child_s_routes_reach_dotnet_app_get_with_their_counts_sums_and_95th_percentiles()
+    {
+        await using DotNetTarget child = await DotNetTarget.StartAspNetCoreAsync(Unique());
+        await using Agent agent = Agent.Create([child.Name]);
+        string key = $"dotnet.app.get[^{System.Text.RegularExpressions.Regex.Escape(child.Name)}$,,{AspNetCoreTemplate.HostingMeter},{AspNetCoreTemplate.KestrelMeter}]";
+        await EventuallyAsync(async () => (await agent.DiscoverAsync()).FirstOrDefault(found => found["{#DOTNET.APP}"] == child.Name), "the child");
+
+        // The session starts with the first key that names the child, and counts only the requests that come after it.
+        await EventuallyValueAsync(async () => (await agent.AskAsync(key)).Value is { } json && DotNetTesting.Json(json)[0].TryGetProperty("collected", out _) ? true : (bool?)null,
+            "the child's first interval");
+        using var client = new HttpClient { BaseAddress = child.Address };
+        for (int i = 0; i < 6; i++) Assert.Equal(System.Net.HttpStatusCode.OK, (await client.GetAsync(new Uri("/orders/" + i, UriKind.Relative), Ct)).StatusCode);
+        for (int i = 0; i < 3; i++) Assert.Equal(System.Net.HttpStatusCode.InternalServerError, (await client.GetAsync(new Uri("/fail", UriKind.Relative), Ct)).StatusCode);
+        JsonElement master = await EventuallyValueAsync(async () =>
+        {
+            JsonElement read = DotNetTesting.Json((await agent.AskAsync(key)).Value!);
+            return Count(AspNetCoreTemplate.RouteData(read, child.Name, "/orders/{id}")) == 6 && Count(AspNetCoreTemplate.RouteData(read, child.Name, "/fail")) == 3 ? read : (JsonElement?)null;
+        }, "the routes' six and three requests");
+        // An interval's 95th percentile is the runtime's own for the requests of that interval: one more request gives one.
+        double p95 = await EventuallyValueAsync(async () =>
+        {
+            Assert.Equal(System.Net.HttpStatusCode.OK, (await client.GetAsync(new Uri("/orders/p", UriKind.Relative), Ct)).StatusCode);
+            JsonElement read = DotNetTesting.Json((await agent.AskAsync(key)).Value!);
+            return AspNetCoreTemplate.RouteData(read, child.Name, "/orders/{id}") is { } orders ? new AspNetCorePath(null, "p95", AspNetCoreStatus.Answered, "max", null).Find(orders) : null;
+        }, "a 95th percentile of the orders route");
+
+        Assert.Equal([child.Name], AspNetCoreTemplate.ApplicationRows(master));
+        Assert.Equal([(child.Name, "/fail"), (child.Name, "/orders/{id}")], AspNetCoreTemplate.RouteRows(master).Order());
+        Assert.Equal(3, new AspNetCorePath(null, "count", AspNetCoreStatus.ServerError, "sum", "0").Find(AspNetCoreTemplate.RouteData(master, child.Name, "/fail")!.Value));
+        Assert.True(new AspNetCorePath(null, "sum", AspNetCoreStatus.Any, "sum", "0").Find(AspNetCoreTemplate.RouteData(master, child.Name, "/orders/{id}")!.Value) > 0);
+        Assert.True(p95 > 0);
+        Assert.True(new AspNetCorePath("kestrel.active_connections", "value", AspNetCoreStatus.Any, "sum", null).Find(AspNetCoreTemplate.ApplicationData(master, child.Name)!.Value) is not null);
+    }
+
+    [Fact]
     public async Task The_agent_s_own_process_is_never_attached_to_and_answers_in_process()
     {
         await using DotNetTarget child = await DotNetTarget.StartAsync(Unique());
@@ -212,6 +248,9 @@ public sealed class DotNetAttachTests
     }
 
     private static string Os() => OperatingSystem.IsMacOS() ? "macOS" : OperatingSystem.IsWindows() ? "Windows" : "Linux";
+
+    // The requests a route's series counted, or -1 when it has none.
+    private static double Count(JsonElement? series) => series is { } found ? new AspNetCorePath(null, "count", AspNetCoreStatus.Any, "sum", "0").Find(found) ?? -1 : -1;
 
     // The application's instruments once each of these names has a series.
     private static Task<JsonElement> InstrumentsAsync(Agent agent, string application, params string[] names)

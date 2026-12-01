@@ -2,15 +2,17 @@
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.Buffers;
 using System.ComponentModel.DataAnnotations;
+using Community.Zabbix.DotNet;
 using Microsoft.Extensions.Options;
 
 namespace Community.Zabbix;
 
 /// <summary>
 /// Represents how an agent answers for the .NET applications on its host: which applications, which meters beside the
-/// default ones, how their instruments become items (<see cref="Meters"/>, the same options an agent's own meters take), and
-/// whether a command line is reported. <c>ConfigureDotNetApplications</c> sets it, and <c>AddDotNetApplications(IConfiguration)</c>
-/// binds it.
+/// default ones, how many series an attached application's runtime tracks (<see cref="MaxHistograms"/>,
+/// <see cref="MaxTimeSeries"/>), how their instruments become items (<see cref="Meters"/>, the same options an agent's own
+/// meters take), and whether a command line is reported. <c>ConfigureDotNetApplications</c> sets it, and
+/// <c>AddDotNetApplications(IConfiguration)</c> binds it.
 /// </summary>
 /// <remarks>
 /// The options are read once, when the agent is built: a reload of the configuration doesn't reconfigure the applications
@@ -39,10 +41,37 @@ public sealed class ZabbixDotNetApplicationOptions : IValidatableObject
 
     /// <summary>
     /// Gets or sets how many applications the agent reads at once, its own process not counted: 50 by default.
-    /// <c>dotnet.app.discovery</c> lists no more.
+    /// <c>dotnet.app.discovery</c> and <c>dotnet.app.get</c> list no more.
     /// </summary>
     [Range(1, 1000)]
     public int MaxApplications { get; set; } = 50;
+
+    /// <summary>
+    /// Gets or sets how many histogram series an attached application's runtime tracks for the agent: 20 by default, as
+    /// dotnet-monitor has it, and at most 1000. Every series of every histogram the agent reads takes one, across every meter,
+    /// first come first served, and the runtime never frees one; a series past the limit isn't reported at all. More reads more
+    /// of ASP.NET Core's routes, at a cost to the application: the runtime allocates an array of 4096 references, 32 KB in a
+    /// 64-bit process, for each histogram series every interval, so 1000 is about 32 MB an interval. A histogram's series is
+    /// also one of <see cref="MaxTimeSeries"/>, which must be at least this.
+    /// </summary>
+    /// <remarks>
+    /// From .NET 8 the runtime keeps one aggregation for every tool that reads its meters, and a tool joins it only with the
+    /// same interval and limits. With limits other than another tool's, such as dotnet-monitor's 20 and 1000, the agent and
+    /// that tool can't share it: whichever starts second reads what the first publishes, at the first one's pace and limits.
+    /// The agent's own process is read in-process, without these limits.
+    /// </remarks>
+    [Range(1, 1000)]
+    public int MaxHistograms { get; set; } = ZabbixDotNetSessionPlan.DefaultMaxHistograms;
+
+    /// <summary>
+    /// Gets or sets how many series an attached application's runtime tracks for the agent, histograms' included: 1000 by
+    /// default, as dotnet-monitor and dotnet-counters have it, and at most 100,000. Every series of every instrument the agent
+    /// reads takes one, first come first served, and the runtime never frees one. A counter's series holds up to eight 64-byte
+    /// cells in the application, so 100,000 series can hold about 50 MB of it. See <see cref="MaxHistograms"/> for what a value
+    /// other than another tool's costs.
+    /// </summary>
+    [Range(1, 100_000)]
+    public int MaxTimeSeries { get; set; } = ZabbixDotNetSessionPlan.DefaultMaxTimeSeries;
 
     /// <summary>
     /// Gets or sets whether the agent reads the meters every application gets: the runtime's (<c>System.Runtime</c>, or its
@@ -83,6 +112,12 @@ public sealed class ZabbixDotNetApplicationOptions : IValidatableObject
         {
             // Both of the runtime's interval arguments are parsed in the application's own culture, where 0.5 can read as 5.
             yield return new ValidationResult($"Meters.Interval is whole seconds, as an application's runtime reads it; it is {Meters.Interval}.", [nameof(Meters)]);
+        }
+        if (MaxHistograms > MaxTimeSeries)
+        {
+            // The runtime counts a histogram's series against both limits, so it would never read more histograms than series.
+            yield return new ValidationResult($"MaxHistograms ({MaxHistograms}) is more than MaxTimeSeries ({MaxTimeSeries}): a histogram's series is also a series, so the runtime never reads more histogram series than MaxTimeSeries.",
+                [nameof(MaxHistograms), nameof(MaxTimeSeries)]);
         }
         foreach (string application in Applications)
         {

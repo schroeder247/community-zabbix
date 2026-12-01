@@ -6,10 +6,11 @@ using Community.Zabbix.DotNet;
 namespace Community.Zabbix.Tests;
 
 /// <summary>
-/// The six keys' answers for an attached application (docs/adr/0016-dotnet-application-monitoring.md, "The keys"): the
+/// The seven keys' answers for an attached application (docs/adr/0016-dotnet-application-monitoring.md, "The keys"): the
 /// metrics' JSON as text and along the JSONPaths a template uses, the info's JSON, one measure by its instrument, its
-/// statistic and its tags, the series as discovery rows, whether an application runs, and every answer of a state: no value
-/// while values can't be read, not supported with the reason for what can't be.
+/// statistic and its tags, the series as discovery rows, whether an application runs, every application's instruments of
+/// some meters in one array, and every answer of a state: no value while values can't be read, not supported with the
+/// reason for what can't be.
 /// </summary>
 public sealed class DotNetKeyTests
 {
@@ -325,6 +326,101 @@ public sealed class DotNetKeyTests
         ZabbixAgentAnswer answer = await harness.AskAsync(key);
 
         Assert.Equal("dotnet.app.running takes one parameter, the application: dotnet.app.running[<application>].", answer.Error);
+    }
+
+    [Fact]
+    public async Task The_applications_are_one_array_by_name_each_with_its_identity_and_the_named_meters_instruments_and_each_named_starts_its_session()
+    {
+        await using DotNetHarness harness = DotNetHarness.Create(options => options.Applications.Add("*-api"));
+        harness.Process(1234, "8.0.11", serviceName: "orders-api");
+        harness.Process(4321, "9.0.4", serviceName: "billing-api");
+        FakeSession orders = await harness.AttachAsync("dotnet.app.metrics[orders-api]");
+        orders.Push(Net8);
+
+        ZabbixAgentAnswer answer = await harness.AskAsync("dotnet.app.get[,,microsoft.aspnetcore.*]");
+        FakeSession billing = await harness.Sessions.NextAsync();
+
+        Assert.Equal(
+            """
+            [{"name":"billing-api","pid":4321,"runtime":"9.0.4","instruments":{}},{"name":"orders-api","pid":1234,"runtime":"8.0.11","collected":"2026-11-01T08:00:00Z","instruments":{"http.server.request.duration":{"meter":"Microsoft.AspNetCore.Hosting","kind":"histogram","unit":"s","series":[{"tags":{"http.route":"orders/{id}","error.type":"","http.request.method":"GET","http.response.status_code":"200","network.protocol.version":"1.1","url.scheme":"https","aspnetcore.request.is_unhandled":""},"count":1532,"sum":41.7,"p50":0.012,"p95":0.081,"p99":0.2}]}}}]
+            """,
+            answer.Value);
+        Assert.Equal(4321, billing.Endpoint.ProcessId);
+    }
+
+    [Theory]
+    [InlineData("dotnet.app.get", "agent-self,billing-api,orders-api")]
+    [InlineData("dotnet.app.get[^orders]", "orders-api")]
+    [InlineData("dotnet.app.get[,^agent-self$]", "billing-api,orders-api")]
+    [InlineData("dotnet.app.get[\"-API$\",CHANGE_IF_NEEDED]", "")]
+    [InlineData("dotnet.app.get[-api$,^billing]", "orders-api")]
+    [InlineData("dotnet.app.get[^nothing]", "")]
+    public async Task The_first_pattern_chooses_the_applications_and_the_second_leaves_some_out(string key, string names)
+    {
+        await using DotNetHarness harness = DotNetHarness.Create();
+        harness.Process(1234, "8.0.11", serviceName: "orders-api");
+        harness.Process(4321, "9.0.4", serviceName: "billing-api");
+        await harness.AskAsync("dotnet.app.discovery");
+
+        ZabbixAgentAnswer answer = await harness.AskAsync(key);
+
+        Assert.Equal(names, string.Join(',', DotNetTesting.Json(answer.Value!).EnumerateArray().Select(entry => entry.GetProperty("name").GetString())));
+    }
+
+    [Theory]
+    [InlineData("dotnet.app.get[(]", "The first parameter is not a valid regular expression: ")]
+    [InlineData("dotnet.app.get[,\"[a\"]", "The second parameter is not a valid regular expression: ")]
+    [InlineData("dotnet.app.get[,,Micro*soft]", "The meter 'Micro*soft' holds a '*' before its end; a prefix ends with its one '*'.")]
+    public async Task A_pattern_NET_can_t_read_and_a_meter_that_isn_t_a_name_or_a_prefix_are_not_supported_with_the_reason(string key, string error)
+    {
+        await using DotNetHarness harness = DotNetHarness.Create();
+
+        ZabbixAgentAnswer answer = await harness.AskAsync(key);
+
+        Assert.False(answer.IsSupported);
+        Assert.StartsWith(error, answer.Error, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task A_pattern_that_takes_more_than_a_second_to_match_a_name_is_not_supported_with_the_reason()
+    {
+        await using DotNetHarness harness = DotNetHarness.Create();
+        harness.Process(1234, "8.0.11", serviceName: new string('a', 40) + "!");
+        await harness.AskAsync("dotnet.app.discovery");
+
+        ZabbixAgentAnswer answer = await harness.AskAsync("""dotnet.app.get["^(\w+\s?)*$"]""");
+
+        Assert.False(answer.IsSupported);
+        Assert.StartsWith("""The pattern '^(\w+\s?)*$' took more than 1 s to match the application name '""", answer.Error, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task The_meters_only_filter_what_the_options_collect_and_naming_one_enables_nothing()
+    {
+        await using DotNetHarness harness = DotNetHarness.Create(options => options.Applications.Add("orders-api"));
+        harness.Process(1234, "9.0.4", serviceName: "orders-api");
+        await harness.AskAsync("dotnet.app.discovery");
+
+        await harness.AskAsync("dotnet.app.get[,,Orders]");
+        FakeSession session = await harness.Sessions.NextAsync();
+        session.Push(new ZabbixDotNetIntervalClosed(), new ZabbixDotNetUpDownValue("Microsoft.AspNetCore.Server.Kestrel", "kestrel.active_connections", "{connection}", "network.transport=tcp", 3));
+        ZabbixAgentAnswer answer = await harness.AskAsync("dotnet.app.get[,,Orders]");
+
+        Assert.DoesNotContain("Orders", session.Plan.Providers.Single(provider => provider.Name == ZabbixDotNetMeterEvents.MetricsProvider).Arguments["Metrics"], StringComparison.Ordinal);
+        Assert.Equal("""[{"name":"orders-api","pid":1234,"runtime":"9.0.4","collected":"2026-11-01T08:00:00Z","instruments":{}}]""", answer.Value);
+    }
+
+    [Fact]
+    public async Task An_application_whose_runtime_reached_a_limit_says_so()
+    {
+        await using DotNetHarness harness = DotNetHarness.Create(options => options.Applications.Add("orders-api"));
+        harness.Process(1234, "8.0.11", serviceName: "orders-api");
+        FakeSession session = await harness.AttachAsync("dotnet.app.get");
+
+        session.Push([.. Net8, new ZabbixDotNetLimitReached(Histograms: true)]);
+        JsonElement entry = DotNetTesting.Json((await harness.AskAsync("dotnet.app.get[,,Microsoft.AspNetCore.Hosting]")).Value!)[0];
+
+        Assert.Equal(["histograms"], entry.GetProperty("limits").EnumerateArray().Select(limit => limit.GetString()));
     }
 
     private static Task<ZabbixAgentAnswer> DotNetHarnessEntry(DotNetHarness harness)

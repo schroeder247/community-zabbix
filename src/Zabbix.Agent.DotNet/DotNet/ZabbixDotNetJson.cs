@@ -11,8 +11,9 @@ using Community.Zabbix.Hosting;
 namespace Community.Zabbix.DotNet;
 
 /// <summary>
-/// The JSON of <c>dotnet.app.metrics</c> and <c>dotnet.app.info</c> (docs/adr/0016-dotnet-application-monitoring.md, "The
-/// JSON"), written with <see cref="Utf8JsonWriter"/> and the relaxed encoder discovery uses, as Zabbix's agents write text.
+/// The JSON of <c>dotnet.app.metrics</c>, <c>dotnet.app.get</c> and <c>dotnet.app.info</c>
+/// (docs/adr/0016-dotnet-application-monitoring.md, "The JSON"), written with <see cref="Utf8JsonWriter"/> and the relaxed
+/// encoder discovery uses, as Zabbix's agents write text.
 /// </summary>
 /// <remarks>
 /// The metrics' shape is one for every instrument, so a template's JSONPath is learned once:
@@ -36,21 +37,45 @@ internal static class ZabbixDotNetJson
         {
             writer.WriteStartObject();
             if (snapshot.Collected is { } collected) writer.WriteString("collected", Instant(collected));
-            writer.WriteStartObject("instruments");
-            foreach (ZabbixDotNetInstrumentSnapshot instrument in snapshot.Instruments)
+            Instruments(writer, snapshot, []);
+            writer.WriteEndObject();
+        });
+    }
+
+    /// <summary>
+    /// The JSON of <c>dotnet.app.get</c>: an array of the applications in the order given, each an object of its name,
+    /// process id and runtime, when its values were collected, the runtime's limits it reached, and its instruments whose
+    /// meter <paramref name="meters"/> names, as <see cref="Metrics"/> writes them: <c>[{"name", "pid", "runtime",
+    /// "collected", "limits", "instruments"}]</c>. <c>collected</c> and <c>limits</c> are left out until there's one.
+    /// </summary>
+    /// <param name="applications">Each application, with its snapshot and its session's report.</param>
+    /// <param name="meters">The meters whose instruments are written, as <c>MeterNames</c> names them; empty for every meter.</param>
+    /// <returns>The JSON.</returns>
+    public static string Applications(IReadOnlyList<(ZabbixDotNetApplication Application, ZabbixDotNetSnapshot Snapshot, ZabbixDotNetSessionReport Report)> applications, IReadOnlyList<string> meters)
+    {
+        ArgumentNullException.ThrowIfNull(applications);
+        ArgumentNullException.ThrowIfNull(meters);
+        return Write(writer =>
+        {
+            writer.WriteStartArray();
+            foreach ((ZabbixDotNetApplication application, ZabbixDotNetSnapshot snapshot, ZabbixDotNetSessionReport report) in applications)
             {
-                if (instrument.Series.Count == 0) continue;
-                writer.WriteStartObject(instrument.Name);
-                writer.WriteString("meter", instrument.Meter);
-                writer.WriteString("kind", ZabbixMeterNaming.KindName(instrument.Kind));
-                writer.WriteString("unit", instrument.Unit);
-                writer.WriteStartArray("series");
-                foreach (ZabbixDotNetSeriesSnapshot series in instrument.Series) Series(writer, instrument, series);
-                writer.WriteEndArray();
+                writer.WriteStartObject();
+                writer.WriteString("name", application.Name);
+                writer.WriteNumber("pid", application.ProcessId);
+                writer.WriteString("runtime", application.Info.RuntimeVersion);
+                if (snapshot.Collected is { } collected) writer.WriteString("collected", Instant(collected));
+                if (report.SeriesLimit || report.HistogramLimit)
+                {
+                    writer.WriteStartArray("limits");
+                    if (report.SeriesLimit) writer.WriteStringValue("timeSeries");
+                    if (report.HistogramLimit) writer.WriteStringValue("histograms");
+                    writer.WriteEndArray();
+                }
+                Instruments(writer, snapshot, meters);
                 writer.WriteEndObject();
             }
-            writer.WriteEndObject();
-            writer.WriteEndObject();
+            writer.WriteEndArray();
         });
     }
 
@@ -141,6 +166,26 @@ internal static class ZabbixDotNetJson
         ZabbixDotNetMetricsState.Reconnecting => "reconnecting",
         _ => "idle",
     };
+
+    // The "instruments" object: each instrument that has a series and whose meter one of the meters names (any, when none does).
+    private static void Instruments(Utf8JsonWriter writer, ZabbixDotNetSnapshot snapshot, IReadOnlyList<string> meters)
+    {
+        writer.WriteStartObject("instruments");
+        foreach (ZabbixDotNetInstrumentSnapshot instrument in snapshot.Instruments)
+        {
+            if (instrument.Series.Count == 0) continue;
+            if (meters.Count > 0 && !meters.Any(meter => ZabbixDotNetNaming.MeterMatches(meter, instrument.Meter))) continue;
+            writer.WriteStartObject(instrument.Name);
+            writer.WriteString("meter", instrument.Meter);
+            writer.WriteString("kind", ZabbixMeterNaming.KindName(instrument.Kind));
+            writer.WriteString("unit", instrument.Unit);
+            writer.WriteStartArray("series");
+            foreach (ZabbixDotNetSeriesSnapshot series in instrument.Series) Series(writer, instrument, series);
+            writer.WriteEndArray();
+            writer.WriteEndObject();
+        }
+        writer.WriteEndObject();
+    }
 
     private static void Series(Utf8JsonWriter writer, ZabbixDotNetInstrumentSnapshot instrument, ZabbixDotNetSeriesSnapshot series)
     {

@@ -136,17 +136,24 @@ What each package and module does. To choose one, see [Key concepts](../README.m
 - `dotnet.app.metrics[app]` gives every instrument and series of the runtime's measures, ASP.NET Core's, HttpClient's and the
   meters you name as one JSON document for dependent items; `dotnet.app.info`, `dotnet.metric` and `dotnet.metric.discovery`
   give the process's facts, one value, and the series' discovery rows; `dotnet.app.running` is `1` while an application runs
-  and `0` once it has gone.
+  and `0` once it has gone; `dotnet.app.get` gives every application's instruments of some meters in one array, for a template
+  that discovers inside each.
 - Two Zabbix templates, ".NET applications by SDK agent" and its active twin, in Zabbix's 7.0 export format for 7.0, 7.4 and
   8.0: each application's CPU and memory, the GC, the thread pool, lock contentions, exceptions, JIT and assemblies, seven
   triggers (thread-pool starvation, GC pause time, an exception spike, a heap that only grows, a restart, an application that
   goes), and a dashboard; overrides read .NET 6 to 8's counters where those runtimes have no instrument.
+- Two more, "ASP.NET Core by SDK agent" and its active twin, for ASP.NET Core 8 and later: each application's and each route's
+  requests, 5xx responses, mean requests in progress and p95 duration, active requests, and Kestrel's connections, queues and
+  rejections, from one master on `dotnet.app.get` and two dependent discovery rules; triggers on the 5xx share and the mean
+  duration for each application and route, on Kestrel rejecting connections, and on the runtime's limits leaving series unread;
+  and a dashboard. They link beside the .NET applications templates on one host.
 - A runtime before .NET 9 is read from its event counters, under the names of the .NET 9 instruments, so one set of items
   reads every runtime.
 - Read-only and local: a session starts with the first key that names an application and ends when it exits or goes
   unasked for an hour; every command to a port is the package's own, a Windows pipe is opened at the identification level
   so its server can't act as the agent, and no environment variable but `OTEL_SERVICE_NAME` is decoded.
-- Shares the runtime's metrics session with dotnet-counters and dotnet-monitor when their settings match.
+- Shares the runtime's metrics session with dotnet-counters and dotnet-monitor when their settings match; the runtime's
+  limits, `MaxHistograms` and `MaxTimeSeries`, are options, for an application with more routes than 20 histogram series hold.
 
 ## PowerShell modules
 

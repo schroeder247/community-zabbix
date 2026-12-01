@@ -257,12 +257,15 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   by its `OTEL_SERVICE_NAME`, else its entry assembly; `dotnet.app.metrics[app]` gives every instrument and series as one
   JSON document for dependent items' JSONPaths; `dotnet.app.info[app]` the process, its runtime, its GC settings and its
   session; `dotnet.app.running[app]` `1` while an application of that name runs and `0` once it has exited or when the agent
-  knows none, without a session; `dotnet.metric[app,instrument,tag…]` one value; and
-  `dotnet.metric.discovery[app,instrument,rows]` the series' rows. The agent reads the runtime's measures (its event counters before .NET 9, under the .NET 9 instruments' names),
+  knows none, without a session; `dotnet.app.get[apps,excluded,meter…]` every application whose name matches the first .NET
+  regular expression and not the second, with its instruments of the named meters, as one JSON array, its patterns built once
+  and matched within a second, its meters only filtering what the agent reads; `dotnet.metric[app,instrument,tag…]` one value;
+  and `dotnet.metric.discovery[app,instrument,rows]` the series' rows. The agent reads the runtime's measures (its event counters before .NET 9, under the .NET 9 instruments' names),
   ASP.NET Core's and HttpClient's meters, and the meters `MeterNames` adds, through a session that starts with the first key
   naming an application and ends when it exits or goes unasked for an hour, shared with dotnet-counters and dotnet-monitor
   from .NET 8 when their settings match. `ConfigureDotNetApplications` and `AddDotNetApplications(section)` set the
-  options, `ZabbixDotNetApplicationOptions`, whose `Meters` are the options an agent's own meters take, at 10 s. Read-only
+  options, `ZabbixDotNetApplicationOptions`, whose `Meters` are the options an agent's own meters take, at 10 s, and whose
+  `MaxHistograms` and `MaxTimeSeries` (20 and 1000, validated) are the series an attached runtime tracks for the agent. Read-only
   and local: every command to a port is its own client's (the process's facts, its environment, CollectTracing2 or 3 and
   StopTracing), a Windows pipe is opened at the identification level so its server can't act as the agent, no environment
   variable but `OTEL_SERVICE_NAME` is decoded, and Microsoft's diagnostics client is a banned symbol. Not AOT-compatible
@@ -276,6 +279,15 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   heap that has grown for six hours, a restart and an application that goes, their thresholds `{$DOTNET.*}` macros an
   application's name can give a context; overrides that read .NET 6 to 8's `cpu-usage` and `time-in-gc` counters; and a
   dashboard. Generated from the package's keys by `tools/regenerate-templates.sh`.
+- **Zabbix templates for ASP.NET Core** (`templates/aspnetcore/`, [ADR 0016](docs/adr/0016-dotnet-application-monitoring.md)):
+  "ASP.NET Core by SDK agent" and "ASP.NET Core by SDK agent active", in the same format, attached to each release, for ASP.NET
+  Core 8 and later. One master on `dotnet.app.get` reads every application's ASP.NET Core and Kestrel instruments, and two
+  dependent rules discover the applications and their routes from it: each gets its requests and 5xx responses per second, its
+  mean requests in progress and a p95 duration, an upper bound for the route's, and each application its active requests and
+  Kestrel's connections, queues and rejections; triggers on the 5xx share and the mean duration of each application and route,
+  their thresholds `{$ASPNETCORE.*}` macros with the application or `application:route` as context, on Kestrel rejecting
+  connections, and on the runtime's limits leaving series unread; and a dashboard. They link beside the .NET applications
+  templates on one host, sharing their four `{$DOTNET.*}` macros.
 - **Discovery data** (`ZabbixDiscovery`, in `Community.Zabbix.Abstractions`): rows of LLD macros written as Zabbix reads them,
   a macro's name checked, `null` written as an empty string, read back from the array or the `{"data":[…]}` form, and
   answered by a typed key, `ZabbixItemKey<ZabbixDiscovery>`.

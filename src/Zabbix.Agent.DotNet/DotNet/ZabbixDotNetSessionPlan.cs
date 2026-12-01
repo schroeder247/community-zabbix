@@ -41,11 +41,11 @@ internal sealed record ZabbixDotNetSessionPlan(int RuntimeMajor, IReadOnlyList<Z
     /// <summary>The metrics event source's keyword for the values it publishes.</summary>
     public const long TimeSeriesValuesKeyword = 0x2;
 
-    /// <summary>How many series the runtime tracks for the session: its own default.</summary>
-    public const int MaxTimeSeries = 1000;
+    /// <summary>How many series the runtime tracks for the session unless the options say otherwise: dotnet-monitor's and dotnet-counters' default.</summary>
+    public const int DefaultMaxTimeSeries = 1000;
 
-    /// <summary>How many histogram series the runtime tracks for the session: its own default.</summary>
-    public const int MaxHistograms = 20;
+    /// <summary>How many histogram series the runtime tracks for the session unless the options say otherwise: dotnet-monitor's default.</summary>
+    public const int DefaultMaxHistograms = 20;
 
     /// <summary>Where the values come from, as <c>dotnet.app.info</c>'s <c>metrics.from</c> says it.</summary>
     public string From => (Metrics, Counters) switch
@@ -99,8 +99,8 @@ internal sealed record ZabbixDotNetSessionPlan(int RuntimeMajor, IReadOnlyList<Z
                 ["SessionId"] = sessionId,
                 ["Metrics"] = string.Join(',', meters),
                 ["RefreshInterval"] = settings.IntervalSeconds,
-                ["MaxTimeSeries"] = MaxTimeSeries.ToString(CultureInfo.InvariantCulture),
-                ["MaxHistograms"] = MaxHistograms.ToString(CultureInfo.InvariantCulture),
+                ["MaxTimeSeries"] = settings.MaxTimeSeries.ToString(CultureInfo.InvariantCulture),
+                ["MaxHistograms"] = settings.MaxHistograms.ToString(CultureInfo.InvariantCulture),
             };
             if (clientId is not null) arguments["ClientId"] = clientId;
             providers.Add(new ZabbixDotNetProviderPlan(ZabbixDotNetMeterEvents.MetricsProvider, TimeSeriesValuesKeyword, arguments));

@@ -6,28 +6,38 @@ using System.Net;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using Community.Zabbix.DotNet;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Hosting.Server;
+using Microsoft.AspNetCore.Hosting.Server.Features;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Community.Zabbix.Tests;
 
 /// <summary>
-/// The ".NET applications by SDK agent" templates against every live server (docs/adr/0016-dotnet-application-monitoring.md,
-/// §4): both committed files import as they are and compare back unchanged, and an active agent in the test process, linked
-/// through the active template, has its own process discovered with the items the overrides give a .NET 10 application, the
-/// masters' values reaching the dependent items through their JSONPaths and scripts, <c>dotnet.app.running</c> answering 1 for
-/// the application and 0 for a name it doesn't know, and a trigger firing. Two prototypes the test adds prove the JSONPaths
-/// further: a filter on a substituted macro with a comma in the tag's value, and a path that finds nothing, discarded so its
-/// item stays supported.
+/// The ".NET applications by SDK agent" and "ASP.NET Core by SDK agent" templates against every live server
+/// (docs/adr/0016-dotnet-application-monitoring.md, §4): all four committed files import as they are and compare back
+/// unchanged, and an active agent in the test process, linked through both active templates on one host, has its own process
+/// discovered with the items the overrides give a .NET 10 application, the masters' values reaching the dependent items
+/// through their JSONPaths and scripts, <c>dotnet.app.running</c> answering 1 for the application and 0 for a name it doesn't
+/// know, and a trigger firing. Two prototypes the test adds prove the JSONPaths further: a filter on a substituted macro with
+/// a comma in the tag's value, and a path that finds nothing, discarded so its item stays supported. The test process serves
+/// two routes through Kestrel meanwhile, one with braces and one that fails: the ASP.NET Core template discovers the process
+/// and both routes from one master, reads their requests, 5xx responses and durations, raises the failing route's 5xx problem
+/// and the application's slow responses, and resolves a threshold whose macro context holds the route's braces.
 /// </summary>
 public sealed class LiveDotNetTests
 {
-    private static readonly DotNetTemplateChecks[] Both = [DotNetTemplateChecks.Passive, DotNetTemplateChecks.Active];
+    private static readonly ZabbixTemplateChecks[] Both = [ZabbixTemplateChecks.Passive, ZabbixTemplateChecks.Active];
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
     [Theory, MemberData(nameof(LiveMatrix.Versions), MemberType = typeof(LiveMatrix))]
-    public async Task The_templates_import_unchanged_and_the_active_one_reads_the_test_process_and_fires_a_trigger(string version)
+    public async Task The_templates_import_unchanged_and_the_active_ones_read_the_test_process_on_one_host_and_fire_their_triggers(string version)
     {
         (_, ZabbixServerNode trapper) = LiveMatrix.RequireTrapper(version);
         await using LiveScope scope = LiveScope.Open(version, "dotnet-apps");
@@ -39,13 +49,13 @@ public sealed class LiveDotNetTests
         // The 7.0 format writes an override operation's object always; from the 7.2 format on an export leaves out its
         // default, ITEM_PROTOTYPE (C72XmlValidator.php 1611 and 2825 drop export_always), so 7.4 and 8.0 see the file's
         // ITEM_PROTOTYPE operations name an object their export doesn't. Nothing else may differ.
-        Dictionary<DotNetTemplateChecks, ulong> templates = [];
+        Dictionary<ZabbixTemplateChecks, ulong> templates = [];
         List<string> conversion = version == "7.0" ? [] :
         [
             .. DotNetTemplate.Overrides.SelectMany((over, i) => over.Operations.Select((operation, j) => (operation.Object, Path: $"/templates/discovery_rules/overrides/{i}/operations/{j}/operationobject")))
                 .Where(operation => operation.Object == "ITEM_PROTOTYPE").Select(operation => operation.Path + ": only in the file, \"ITEM_PROTOTYPE\""),
         ];
-        foreach (DotNetTemplateChecks checks in Both)
+        foreach (ZabbixTemplateChecks checks in Both)
         {
             string source = await File.ReadAllTextAsync(Path.Combine(Repository.Root, DotNetTemplate.Folder, DotNetTemplate.FileName(checks)), Ct);
             await scope.Server.Configuration.ImportAsync(new ZabbixConfigurationImportRequest { Format = "yaml", Source = source, Rules = Rules() }, Ct);
@@ -57,9 +67,23 @@ public sealed class LiveDotNetTests
             Assert.Equal(conversion, Differences(comparison, string.Empty));
         }
 
+        // The ASP.NET Core files the same way: they have no overrides and nothing a converter changes, so nothing differs.
+        Dictionary<ZabbixTemplateChecks, ulong> aspNetCore = [];
+        foreach (ZabbixTemplateChecks checks in Both)
+        {
+            string source = await File.ReadAllTextAsync(Path.Combine(Repository.Root, AspNetCoreTemplate.Folder, AspNetCoreTemplate.FileName(checks)), Ct);
+            await scope.Server.Configuration.ImportAsync(new ZabbixConfigurationImportRequest { Format = "yaml", Source = source, Rules = Rules() }, Ct);
+            aspNetCore[checks] = (await scope.Server.RpcAsync("template.get", new { filter = new { host = new[] { AspNetCoreTemplate.Name(checks) } }, output = new[] { "templateid" } }))[0].GetProperty("templateid").GetString() is { } id
+                ? ulong.Parse(id, CultureInfo.InvariantCulture)
+                : throw new InvalidOperationException($"no template {AspNetCoreTemplate.Name(checks)} after its import");
+            scope.Delete("template", [aspNetCore[checks]]);
+            JsonElement comparison = await scope.Server.RpcJsonAsync("configuration.importcompare", JsonSerializer.Serialize(new Dictionary<string, object> { ["format"] = "yaml", ["source"] = source, ["rules"] = RawRules }));
+            Assert.Equal([], Differences(comparison, string.Empty));
+        }
+
         // The test's own prototypes on the active template's rule: a State of a name no application holds, a filter on a
         // substituted macro with a comma in the tag's value, and a path that finds nothing.
-        ulong template = templates[DotNetTemplateChecks.Active];
+        ulong template = templates[ZabbixTemplateChecks.Active];
         ulong rule = ulong.Parse((await scope.Server.RpcAsync("discoveryrule.get", new { templateids = new[] { template }, filter = new { key_ = ZabbixDotNetKeys.Discovery }, output = new[] { "itemid" } }))[0].GetProperty("itemid").GetString()!, CultureInfo.InvariantCulture);
         ulong master = ulong.Parse((await scope.Server.RpcAsync("itemprototype.get", new { templateids = new[] { template }, filter = new { key_ = DotNetTemplate.MetricsKey }, output = new[] { "itemid" } }))[0].GetProperty("itemid").GetString()!, CultureInfo.InvariantCulture);
         string gone = DotNetTemplate.RunningKey.Replace(DotNetTemplate.App + "]", DotNetTemplate.App + "-gone]", StringComparison.Ordinal);
@@ -77,11 +101,13 @@ public sealed class LiveDotNetTests
             """$.instruments['zbxtest.dotnet.sold'].series[?(@.tags['colour'] == "dark,blue" && @.tags['app'] == "{#DOTNET.APP}")].value.first()""");
         await DependentAsync(scope, template, rule, master, "zbxtest.dotnet.none", ZabbixItemValueType.Float, "$.instruments['zbxtest.dotnet.none'].series[0].value");
 
-        // A host on the active template, its intervals short, its discovery limited to the test process, and the starvation
-        // trigger's threshold below any queue, so it fires at its first value.
+        // A host on both active templates, its intervals short, its discovery limited to the test process and the test's routes,
+        // the starvation trigger's threshold below any queue and the mean duration's at 0, so they fire at their first values,
+        // and the duration's for the route with braces, by its context, far above any.
+        string okRoute = "/zbxtest/ok/{id}", failRoute = "/zbxtest/fail";
         LiveFixtures.LiveHost host = await LiveFixtures.HostAsync(scope, "dotnet-apps", [], request => request with
         {
-            Templates = [new ZabbixHostTemplateRequest { TemplateId = template }],
+            Templates = [new ZabbixHostTemplateRequest { TemplateId = template }, new ZabbixHostTemplateRequest { TemplateId = aspNetCore[ZabbixTemplateChecks.Active] }],
             Macros =
             [
                 new ZabbixHostMacroRequest { Macro = "{$DOTNET.APP.DISCOVERY.INTERVAL}", Value = "1s" },
@@ -89,8 +115,37 @@ public sealed class LiveDotNetTests
                 new ZabbixHostMacroRequest { Macro = "{$DOTNET.INFO.INTERVAL}", Value = "1s" },
                 new ZabbixHostMacroRequest { Macro = "{$DOTNET.APP.MATCHES}", Value = "^" + Regex.Escape(application) + "$" },
                 new ZabbixHostMacroRequest { Macro = "{$DOTNET.THREADPOOL.QUEUE.MAX}", Value = "-1" },
+                new ZabbixHostMacroRequest { Macro = "{$ASPNETCORE.ROUTE.MATCHES}", Value = "^/zbxtest/" },
+                new ZabbixHostMacroRequest { Macro = "{$ASPNETCORE.REQUEST.DURATION.MAX}", Value = "0" },
+                new ZabbixHostMacroRequest { Macro = "{$ASPNETCORE.REQUEST.DURATION.MAX:\"" + application + ":" + okRoute + "\"}", Value = "1000" },
             ],
         });
+
+        // The test process serves the two routes through Kestrel, and a loop asks them until the end: ten requests a second.
+        WebApplicationBuilder web = WebApplication.CreateSlimBuilder();
+        web.WebHost.UseUrls("http://127.0.0.1:0");
+        web.Logging.ClearProviders();
+        await using WebApplication server = web.Build();
+        server.MapGet(okRoute, (string id) => "order " + id);
+        server.MapGet(failRoute, () => Results.StatusCode(500));
+        await server.StartAsync(Ct);
+        using var stopping = CancellationTokenSource.CreateLinkedTokenSource(Ct);
+        using var client = new HttpClient { BaseAddress = new Uri(server.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!.Addresses.First()) };
+        Task requests = Task.Run(async () =>
+        {
+            for (int i = 0; !stopping.IsCancellationRequested; i++)
+            {
+                try
+                {
+                    using HttpResponseMessage response = await client.GetAsync(new Uri(i % 5 == 4 ? failRoute : "/zbxtest/ok/" + i, UriKind.Relative), stopping.Token);
+                    await Task.Delay(TimeSpan.FromMilliseconds(100), TimeProvider.System, stopping.Token);
+                }
+                catch (OperationCanceledException) when (stopping.IsCancellationRequested)
+                {
+                    return;
+                }
+            }
+        }, Ct);
 
         // An observable counter: the agent starts listening to its own process when the metrics are first asked for, and a
         // callback says its total whenever an interval closes, so no measurement falls before the listener.
@@ -116,8 +171,12 @@ public sealed class LiveDotNetTests
         {
             // Discovery gives the test process the prototypes a .NET 10 application gets: the overrides leave out the variants
             // that read cpu-usage and time-in-gc.
+            // The ASP.NET Core template gives the process its items and each test route its own, the route's braces as they are.
             List<string> expected = [.. DotNetTemplate.For(application, own.Info.RuntimeVersion).Select(item => DotNetTemplate.Discovered(item.Key, application))
-                .Concat([DotNetTemplate.Discovered(gone, application), $"zbxtest.dotnet.sold[{application}]", $"zbxtest.dotnet.none[{application}]"]).Order(StringComparer.Ordinal)];
+                .Concat([DotNetTemplate.Discovered(gone, application), $"zbxtest.dotnet.sold[{application}]", $"zbxtest.dotnet.none[{application}]"])
+                .Concat(AspNetCoreTemplate.Applications.Items.Select(item => AspNetCoreTemplate.Discovered(item.Key, application)))
+                .Concat(new[] { okRoute, failRoute }.SelectMany(route => AspNetCoreTemplate.Routes.Items.Select(item => AspNetCoreTemplate.Discovered(item.Key, application, route))))
+                .Order(StringComparer.Ordinal)];
             async Task<Dictionary<string, ulong>> DiscoveredAsync()
             {
                 JsonElement rows = await scope.Server.RpcAsync("item.get", new { hostids = new[] { host.HostId }, filter = new { flags = 4 }, output = new[] { "itemid", "key_" } });
@@ -160,20 +219,47 @@ public sealed class LiveDotNetTests
             Assert.Empty(noneValues);
 
             // The starvation trigger, whose threshold the host's macro set below any queue, goes to PROBLEM and raises its problem.
-            string starvation = application + ": Thread pool starvation suspected";
-            await LiveApi.EventuallyAsync(async () =>
-            {
-                JsonElement triggers = await scope.Server.RpcAsync("trigger.get", new { hostids = new[] { host.HostId }, filter = new { description = starvation }, output = new[] { "triggerid", "value" } });
-                if (triggers.GetArrayLength() != 1 || triggers[0].GetProperty("value").GetString() != "1") return null;
-                JsonElement problems = await scope.Server.RpcAsync("problem.get", new { objectids = new[] { triggers[0].GetProperty("triggerid").GetString() }, output = new[] { "eventid" } });
-                return problems.GetArrayLength() > 0 ? new[] { problems } : null;
-            }, $"the trigger '{starvation}' to raise its problem");
+            await ProblemAsync(scope, host, application + ": Thread pool starvation suspected");
+
+            // The ASP.NET Core items: each route's requests, the failing one's 5xx responses and none on the other, a duration,
+            // and Kestrel's connections.
+            string Route(string key, string route) => AspNetCoreTemplate.Discovered(key, application, route);
+            async Task<double[]> ValuesAsync(string key, int count)
+                => [.. (await LiveFixtures.HistoryAsync(scope.Server, new LiveFixtures.LiveItem(key, ZabbixItemValueType.Float, items[key]), count)).Select(record => double.Parse(record.Value!, CultureInfo.InvariantCulture))];
+            string requestsKey = AspNetCoreTemplate.Routes.Items.Single(item => item.Id == "item:route.requests").Key;
+            string errorsKey = AspNetCoreTemplate.Routes.Items.Single(item => item.Id == "item:route.5xx").Key;
+            Assert.Contains(await ValuesAsync(Route(requestsKey, okRoute), 3), value => value > 0);
+            Assert.Contains(await ValuesAsync(Route(requestsKey, failRoute), 3), value => value > 0);
+            Assert.Contains(await ValuesAsync(Route(errorsKey, failRoute), 3), value => value > 0);
+            Assert.All(await ValuesAsync(Route(errorsKey, okRoute), 3), value => Assert.Equal(0, value));
+            Assert.True((await ValuesAsync(Route(AspNetCoreTemplate.Routes.Items.Single(item => item.Id == "item:route.p95").Key, okRoute), 1))[^1] > 0);
+            Assert.True((await ValuesAsync(AspNetCoreTemplate.Discovered(AspNetCoreTemplate.Key("kestrel.active_connections"), application), 1))[^1] >= 0);
+
+            // The failing route's share of 5xx responses, and the application's slow responses at the host's threshold of 0, raise
+            // their problems; the route with braces keeps its own threshold, which its macro's context names, and stays OK.
+            await ProblemAsync(scope, host, application + ": " + failRoute + ": High share of 5xx responses");
+            await ProblemAsync(scope, host, application + ": Slow HTTP responses");
+            await ProblemAsync(scope, host, application + ": " + failRoute + ": Slow responses");
+            JsonElement braced = (await scope.Server.RpcAsync("trigger.get", new { hostids = new[] { host.HostId }, filter = new { description = application + ": " + okRoute + ": Slow responses" }, output = new[] { "value", "state", "error" } }))[0];
+            Assert.Equal(("0", "0", ""), (braced.GetProperty("value").GetString(), braced.GetProperty("state").GetString(), braced.GetProperty("error").GetString()));
         }
         finally
         {
+            await stopping.CancelAsync();
+            await requests;
             await app.ShutdownAsync();
         }
     }
+
+    // The trigger of that name on the host goes to PROBLEM and raises its problem.
+    private static Task ProblemAsync(LiveScope scope, LiveFixtures.LiveHost host, string name)
+        => LiveApi.EventuallyAsync(async () =>
+        {
+            JsonElement triggers = await scope.Server.RpcAsync("trigger.get", new { hostids = new[] { host.HostId }, filter = new { description = name }, output = new[] { "triggerid", "value" } });
+            if (triggers.GetArrayLength() != 1 || triggers[0].GetProperty("value").GetString() != "1") return null;
+            JsonElement problems = await scope.Server.RpcAsync("problem.get", new { objectids = new[] { triggers[0].GetProperty("triggerid").GetString() }, output = new[] { "eventid" } });
+            return problems.GetArrayLength() > 0 ? new[] { problems } : null;
+        }, $"the trigger '{name}' to raise its problem");
 
     // The rules of Rules(), as configuration.importcompare takes them.
     private static readonly Dictionary<string, object> RawRules = new()

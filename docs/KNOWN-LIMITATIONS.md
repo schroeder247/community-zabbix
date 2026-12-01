@@ -201,6 +201,14 @@ These are the known gaps and deliberate limits of the alpha, before 1.0.0.
   override on the runtime's version, so an application on .NET 9 or later that another tool's session leaves the agent
   reading from its counters has neither. "GC heap has grown for 6 hours" needs six hourly values, so it can't fire in an
   application's first six hours ([.NET applications](guides/dotnet-applications.md#link-the-template)).
+- **The ASP.NET Core templates show what the runtime tracks.** They read ASP.NET Core 8 and later, whose meters they are. An
+  attached application's runtime tracks `MaxHistograms` histogram series for the agent, 20 by default, across every histogram
+  of every meter it reads, first come first served and never freed: a busy application shows its first few routes until the
+  limit is raised, at a cost in its memory and to sharing the runtime's aggregation with other tools. A route's p95 is its
+  slowest series' (an upper bound for the route's), a route is a row only once it has served a request in the agent's session,
+  and the active requests, connections and queues of an attached application count from the attach, so no trigger reads them.
+  One master reads every application, so the template stops whole when the master does, and Zabbix's 29,999 dependent items
+  of one master bound it to about 110 routes for each of 50 applications ([.NET applications](guides/dotnet-applications.md#aspnet-core)).
 
 ## PowerShell
 

@@ -27,6 +27,7 @@ await agent.StartAsync();
 | `dotnet.app.metrics[app]` | Every measure as JSON, the master of a template's dependent items |
 | `dotnet.app.info[app]` | The process, its runtime and its session as JSON |
 | `dotnet.app.running[app]` | `1` while an application of that name runs, `0` once it has gone |
+| `dotnet.app.get[apps,excluded,meter…]` | Every application whose name matches, with its instruments of the named meters, as a JSON array |
 | `dotnet.metric[app,instrument,tag…]` | One measure: `dotnet.metric[orders-api,dotnet.gc.collections,gen0]` |
 | `dotnet.metric.discovery[app,instrument,rows]` | A row per series of an instrument |
 
@@ -50,16 +51,18 @@ reads the same settings from a file, and the passive agent takes the same verbs.
   environment block over the local port, and the agent reads past every other entry without keeping it. A command line is
   reported only with `IncludeCommandLine`. An error a runtime reports is logged as a peer's text, redacted by default.
 - **Other tools.** From .NET 8 the metrics session is shared with dotnet-counters and dotnet-monitor when their settings
-  match the agent's (`--refresh-interval 10 --maxHistograms 20 --maxTimeSeries 1000`); when they don't, the agent reads
-  what the other tool's session publishes.
+  match the agent's (`--refresh-interval 10 --maxHistograms 20 --maxTimeSeries 1000` by default, the agent's `MaxHistograms`
+  and `MaxTimeSeries`); when they don't, the agent reads what the other tool's session publishes.
 - **Native AOT.** The package parses the runtime's event stream with TraceEvent, which trimming and native AOT don't
   support, so its verbs carry `[RequiresUnreferencedCode]` and `[RequiresDynamicCode]`. TraceEvent's Windows-only native
   libraries don't flow into an application that references the package.
 
-Two Zabbix templates read the keys, ".NET applications by SDK agent" and its active twin, in Zabbix's 7.0 export format
-([templates/dotnet-applications](https://github.com/schroeder247/community-zabbix/tree/main/templates/dotnet-applications), and
-each release's assets). [The guide](https://github.com/schroeder247/community-zabbix/blob/main/docs/guides/dotnet-applications.md)
-gives the templates' items, triggers and macros, the JSON and its JSONPaths, and what each runtime gives.
+Zabbix templates read the keys, in Zabbix's 7.0 export format: ".NET applications by SDK agent" and its active twin for the
+runtime ([templates/dotnet-applications](https://github.com/schroeder247/community-zabbix/tree/main/templates/dotnet-applications)),
+and "ASP.NET Core by SDK agent" and its active twin for ASP.NET Core's requests, routes and Kestrel
+([templates/aspnetcore](https://github.com/schroeder247/community-zabbix/tree/main/templates/aspnetcore)), each in every release's
+assets. [The guide](https://github.com/schroeder247/community-zabbix/blob/main/docs/guides/dotnet-applications.md) gives the
+templates' items, triggers and macros, the JSON and its JSONPaths, and what each runtime gives.
 
 Requires .NET 10 (`net10.0`) for the agent; reads applications on .NET 6 and later. Works with Zabbix 7.0, 7.4 and 8.0 ([known limitations](https://github.com/schroeder247/community-zabbix/blob/main/docs/KNOWN-LIMITATIONS.md)).
 

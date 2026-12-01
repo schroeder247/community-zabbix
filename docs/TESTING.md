@@ -108,8 +108,8 @@ dotnet exec tests/Zabbix.Tests/bin/Debug/net10.0/Zabbix.Tests.dll --minimum-expe
 
 | Floor | Linux | Windows | macOS |
 | --- | --- | --- | --- |
-| `Zabbix.Tests`, whole | 4092 | 4080 | 4078 |
-| `Zabbix.Tests`, without `Scope=Repository` | 3512 | 3500 | 3498 |
+| `Zabbix.Tests`, whole | 4124 | 4112 | 4110 |
+| `Zabbix.Tests`, without `Scope=Repository` | 3532 | 3520 | 3518 |
 | `Zabbix.PowerShell.Tests`, whole | 2013 | 2013 | 2013 |
 | `Zabbix.PowerShell.Tests`, without `Scope=Repository` | 1937 | 1937 | 1937 |
 
@@ -136,7 +136,8 @@ the pack, the versions and the module install) run on Linux.
 
 `DotNetAttachTests` compile a small .NET application with Roslyn, start it with the runtime the tests run on, and read it
 over its diagnostics port as an agent does: its meter, its runtime's measures, its exit, and a dotnet-counters-style session
-beside the agent's. One of them reads a .NET 8 application's event counters, which needs a .NET 8 runtime installed beside the
+beside the agent's; an ASP.NET Core one, compiled against the ASP.NET Core shared framework the tests run on, serves two routes
+through Kestrel. One of them reads a .NET 8 application's event counters, which needs a .NET 8 runtime installed beside the
 running one: CI's Linux leg installs the runtime alone (`dotnet-install.sh --runtime dotnet --channel 8.0`, no SDK) into the
 SDK's folder, and the test skips elsewhere, so the Linux floor counts it and the Windows and macOS floors don't. To run it on
 your machine, install a .NET 8 runtime into the folder of the SDK `global.json` pins.
@@ -288,21 +289,29 @@ committed model shows up as a failed run with the diff. It needs only `git` and 
 
 ## The Zabbix templates
 
-`templates/dotnet-applications/` holds the ".NET applications by SDK agent" templates, passive and active, in Zabbix's 7.0 export
-format ([ADR 0016](adr/0016-dotnet-application-monitoring.md), §4). `tests/Zabbix.Tests/DotNetTemplate.cs` writes them from the
-package's own keys and counter map, and `ZabbixTemplateYaml.cs` writes YAML as Zabbix's export does:
+`templates/dotnet-applications/` holds the ".NET applications by SDK agent" templates and `templates/aspnetcore/` the "ASP.NET
+Core by SDK agent" ones, each passive and active, in Zabbix's 7.0 export format
+([ADR 0016](adr/0016-dotnet-application-monitoring.md), §4). `tests/Zabbix.Tests/DotNetTemplate.cs` and `AspNetCoreTemplate.cs`
+write them from the package's own keys, meters and counter map over one model, `ZabbixTemplateModel.cs`, and
+`ZabbixTemplateYaml.cs` writes YAML as Zabbix's export does:
 
 ```bash
 tools/regenerate-templates.sh            # build the tests and write the templates; review git diff templates/
-tools/regenerate-templates.sh --check    # fail when a committed template is not what the generator writes
+tools/regenerate-templates.sh --check    # fail when a committed template is not what its generator writes
 ```
 
-`DotNetTemplateTests` (`Scope=Repository`) hold the files to the generator, check every uuid the way Zabbix's API does, walk
-every JSONPath through the JSON the package writes for .NET 10, 8, 7 and 6 as the overrides give each its items, ask the
-`dotnet.app.running` key the State item reads, and check that every macro, key, graph and widget a template names is one it
-holds. Only a server proves an import: `LiveDotNetTests`' one theory imports both files on each lab version, compares them back
-with `configuration.importcompare`, links the active one to a host whose agent is the test process itself, and waits for the
-discovered items, their values and a trigger's problem. The theory runs in the live smoke and the nightly matrix.
+`DotNetTemplateTests` and `AspNetCoreTemplateTests` (`Scope=Repository`) hold the files to their generators, check every uuid
+the way Zabbix's API does, across all four files, and check that every macro, key, graph and widget a template names is one it
+holds. `DotNetTemplateTests` walk every JSONPath through the JSON the package writes for .NET 10, 8, 7 and 6 as the overrides
+give each its items, and ask the `dotnet.app.running` key the State item reads. `AspNetCoreTemplateTests` walk every path
+through what `dotnet.app.get` answers for the test process while it serves HTTP through Kestrel and for an attached runtime's
+events, mirror the discovery scripts' rows, and hold the shared `{$DOTNET.*}` macros to the .NET template's defaults.
+`DotNetAttachTests` read an ASP.NET Core child the same way, its routes' counts, sums and percentiles through `dotnet.app.get`.
+Only a server proves an import: `LiveDotNetTests`' one theory imports all four files on each lab version, compares them back
+with `configuration.importcompare`, links both active templates to one host whose agent is the test process itself while the
+process serves two routes, one with braces and one that fails, and waits for the discovered items, their values, and the
+triggers' problems: thread-pool starvation, the failing route's 5xx share, and slow responses, the route with braces keeping its
+own threshold by its macro's context. The theory runs in the live smoke and the nightly matrix.
 
 ## Help examples
 

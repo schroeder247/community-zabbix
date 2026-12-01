@@ -121,9 +121,20 @@ internal sealed class ZabbixDotNetApplicationRegistry : IAsyncDisposable
     /// </summary>
     /// <param name="cancellationToken">The check's deadline.</param>
     /// <returns>The outcome.</returns>
-    public async Task<ZabbixDotNetDiscovery> DiscoverAsync(CancellationToken cancellationToken)
+    public Task<ZabbixDotNetDiscovery> DiscoverAsync(CancellationToken cancellationToken) => ListAsync(force: true, cancellationToken);
+
+    /// <summary>
+    /// The applications <c>dotnet.app.get</c> lists: those <c>dotnet.app.discovery</c> would, after a scan at most once an
+    /// interval, as a key that names an unknown application has; no value when the scan's probes outlast the budget, and why
+    /// not when the directory can't be listed.
+    /// </summary>
+    /// <param name="cancellationToken">The check's deadline.</param>
+    /// <returns>The outcome.</returns>
+    public Task<ZabbixDotNetDiscovery> ListAsync(CancellationToken cancellationToken) => ListAsync(force: false, cancellationToken);
+
+    private async Task<ZabbixDotNetDiscovery> ListAsync(bool force, CancellationToken cancellationToken)
     {
-        Task<ZabbixDotNetScanOutcome> scan = ScanningAsync(force: true);
+        Task<ZabbixDotNetScanOutcome> scan = ScanningAsync(force);
         ZabbixDotNetScanOutcome outcome;
         try
         {
@@ -599,8 +610,8 @@ internal sealed class ZabbixDotNetApplicationRegistry : IAsyncDisposable
                 return;
             case ZabbixDotNetLimitReached limit:
                 if (application.LimitReached(limit.Histograms))
-                    DotNetLog.DotNetRuntimeLimitReached(_logger, _agent, application.Name, limit.Histograms ? ZabbixDotNetSessionPlan.MaxHistograms : ZabbixDotNetSessionPlan.MaxTimeSeries,
-                        limit.Histograms ? "histograms" : "time series");
+                    DotNetLog.DotNetRuntimeLimitReached(_logger, _agent, application.Name, limit.Histograms ? _settings.MaxHistograms : _settings.MaxTimeSeries,
+                        limit.Histograms ? "histogram series" : "series", limit.Histograms ? "MaxHistograms" : "MaxTimeSeries");
                 return;
             case ZabbixDotNetTargetError error:
                 if (ZabbixLogSampling.IsPowerOfTen(application.Error())) DotNetLog.DotNetApplicationError(_logger, _agent, application.Name, error.Text);

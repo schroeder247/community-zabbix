@@ -1,0 +1,871 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+#
+# ASP.NET Core by SDK agent active: Zabbix's 7.0 export format, which 7.0, 7.4 and 8.0 import.
+# Generated from tests/Zabbix.Tests/AspNetCoreTemplate.cs by tools/regenerate-templates.sh: edit the generator, not this file.
+zabbix_export:
+  version: '7.0'
+  template_groups:
+    - uuid: a571c0d144b14fd4a87a9d9b2aa9fcd6
+      name: Templates/Applications
+  templates:
+    - uuid: bc90db107f3e43e198eee8a250b44604
+      template: 'ASP.NET Core by SDK agent active'
+      name: 'ASP.NET Core by SDK agent active'
+      description: |-
+        The ASP.NET Core applications on a host, discovered and read by an agent built with the Community Zabbix SDK
+        (Community.Zabbix.Agent.DotNet, AddDotNetApplications): requests, 5xx responses and durations for each application and
+        route, active requests, and Kestrel's connections, queues and rejections, with no code in the applications. ASP.NET Core
+        8 and later publish these meters. Zabbix's own agents don't answer these keys.
+
+        One master on dotnet.app.get reads every application whose name {$DOTNET.APP.MATCHES} matches; make
+        {$DOTNET.METRICS.INTERVAL} the agent's Meters.Interval. An attached application's runtime tracks at most 20 histogram
+        series by default (the agent's MaxHistograms), so it shows only its first routes until that's raised; and its active
+        requests, connections and queues count from the agent's attach, so they can be offset. The .NET applications template
+        can be linked to the same host.
+
+        Guide: https://github.com/schroeder247/community-zabbix/blob/main/docs/guides/dotnet-applications.md#aspnet-core
+
+        This project is not affiliated with, endorsed by or sponsored by Zabbix LLC. Zabbix is a registered trademark of Zabbix LLC.
+      vendor:
+        name: Community.Zabbix
+        version: 1.0.0-alpha.1
+      groups:
+        - name: Templates/Applications
+      items:
+        - uuid: 03dfd336d2d24533b595852ffeee2a4f
+          name: 'Get ASP.NET Core data'
+          type: ZABBIX_ACTIVE
+          key: 'dotnet.app.get[{$DOTNET.APP.MATCHES},{$DOTNET.APP.NOT_MATCHES},Microsoft.AspNetCore.Hosting,Microsoft.AspNetCore.Server.Kestrel]'
+          delay: '{$DOTNET.METRICS.INTERVAL}'
+          history: '0'
+          value_type: TEXT
+          trends: '0'
+          description: 'Every application the agent reads, filtered by {$DOTNET.APP.MATCHES} and {$DOTNET.APP.NOT_MATCHES}, with its ASP.NET Core and Kestrel instruments, as JSON: the master of the rules and of every item. It keeps no history.'
+          tags:
+            - tag: component
+              value: raw
+      discovery_rules:
+        - uuid: 6ffbefc1538c4a699c4266b9d787dce5
+          name: 'ASP.NET Core applications discovery'
+          type: DEPENDENT
+          key: aspnetcore.app.discovery
+          delay: '0'
+          lifetime: '{$DOTNET.APP.LOST.DELETE}'
+          enabled_lifetime_type: DISABLE_AFTER
+          enabled_lifetime: '{$ASPNETCORE.LOST.DISABLE}'
+          description: 'The applications that publish ASP.NET Core''s or Kestrel''s instruments: {#DOTNET.APP} names each. The rows are worked out from the master''s value, and discarded while they stay the same for an hour.'
+          item_prototypes:
+            - uuid: 9f43167e8d5d4a0394e1a72ea8862e50
+              name: '{#DOTNET.APP}: Get ASP.NET Core data'
+              type: DEPENDENT
+              key: 'aspnetcore.app.get[{#DOTNET.APP}]'
+              delay: '0'
+              history: '0'
+              value_type: TEXT
+              trends: '0'
+              description: 'The application''s part of the master: its ASP.NET Core and Kestrel instruments, as JSON. It keeps no history.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$[?(@.name == "{#DOTNET.APP}")].first()'
+                  error_handler: DISCARD_VALUE
+              master_item:
+                key: 'dotnet.app.get[{$DOTNET.APP.MATCHES},{$DOTNET.APP.NOT_MATCHES},Microsoft.AspNetCore.Hosting,Microsoft.AspNetCore.Server.Kestrel]'
+              tags:
+                - tag: application
+                  value: '{#DOTNET.APP}'
+                - tag: component
+                  value: raw
+            - uuid: e4959ec9c9b24a86a6771c603cc3288b
+              name: '{#DOTNET.APP}: Series limits reached'
+              type: DEPENDENT
+              key: 'dotnet.app.metrics.limits[{#DOTNET.APP}]'
+              delay: '0'
+              description: 'How many of the runtime''s limits the application reached: MaxHistograms, MaxTimeSeries. A series past a limit isn''t read at all.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.limits.length()
+                  error_handler: CUSTOM_VALUE
+                  error_handler_params: '0'
+                - type: DISCARD_UNCHANGED_HEARTBEAT
+                  parameters:
+                    - 1h
+              master_item:
+                key: 'aspnetcore.app.get[{#DOTNET.APP}]'
+              tags:
+                - tag: application
+                  value: '{#DOTNET.APP}'
+                - tag: component
+                  value: runtime
+              trigger_prototypes:
+                - uuid: e58430f26413494ca9fa780f97a3a7b4
+                  expression: 'last(/ASP.NET Core by SDK agent active/dotnet.app.metrics.limits[{#DOTNET.APP}])>0'
+                  name: '{#DOTNET.APP}: Not every series is read'
+                  event_name: '{#DOTNET.APP}: Not every series is read: raise the agent''s MaxHistograms or MaxTimeSeries'
+                  priority: INFO
+                  description: 'The application''s runtime reached the number of histogram series or of series it tracks for the agent, and reads no more: routes past it are missing. Raise the agent''s MaxHistograms (20 by default) or MaxTimeSeries (1000), at a cost in the application''s memory, and to sharing the runtime''s aggregation with dotnet-monitor or dotnet-counters at their own limits.'
+                  tags:
+                    - tag: scope
+                      value: notice
+            - uuid: 9d82c2e712e6445b99e476e421c46e16
+              name: '{#DOTNET.APP}: Active HTTP requests'
+              type: DEPENDENT
+              key: 'http.server.active_requests[{#DOTNET.APP}]'
+              delay: '0'
+              value_type: FLOAT
+              description: 'Requests in progress, as ASP.NET Core counts them. Read after an attach, it counts from the attach, so it can be offset or negative; the agent''s own process reads it whole.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.instruments[''http.server.active_requests''].series[*].value.sum()'
+                  error_handler: CUSTOM_VALUE
+                  error_handler_params: '0'
+              master_item:
+                key: 'aspnetcore.app.get[{#DOTNET.APP}]'
+              tags:
+                - tag: application
+                  value: '{#DOTNET.APP}'
+                - tag: component
+                  value: http
+            - uuid: 7f669bafd5fe473e88fdabc85bbd21b4
+              name: '{#DOTNET.APP}: HTTP 5xx responses per second'
+              type: DEPENDENT
+              key: 'http.server.request.duration.count.rate[{#DOTNET.APP},*,5xx]'
+              delay: '0'
+              value_type: FLOAT
+              description: 'Requests the application answered with a 5xx status per second, by http.response.status_code.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.instruments[''http.server.request.duration''].series[?(@.tags[''http.response.status_code''] =~ "^5")].count.sum()'
+                  error_handler: CUSTOM_VALUE
+                  error_handler_params: '0'
+                - type: CHANGE_PER_SECOND
+                  parameters:
+                    - ''
+              master_item:
+                key: 'aspnetcore.app.get[{#DOTNET.APP}]'
+              tags:
+                - tag: application
+                  value: '{#DOTNET.APP}'
+                - tag: component
+                  value: http
+            - uuid: e3a3b49ae9c94de1bd85f4083f855560
+              name: '{#DOTNET.APP}: HTTP requests per second'
+              type: DEPENDENT
+              key: 'http.server.request.duration.count.rate[{#DOTNET.APP},*]'
+              delay: '0'
+              value_type: FLOAT
+              description: 'Requests the application served per second, every route, method and status summed, requests no route matched included.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.instruments[''http.server.request.duration''].series[*].count.sum()'
+                  error_handler: CUSTOM_VALUE
+                  error_handler_params: '0'
+                - type: CHANGE_PER_SECOND
+                  parameters:
+                    - ''
+              master_item:
+                key: 'aspnetcore.app.get[{#DOTNET.APP}]'
+              tags:
+                - tag: application
+                  value: '{#DOTNET.APP}'
+                - tag: component
+                  value: http
+            - uuid: cb982cbda4a84d6793d52a14d3614669
+              name: '{#DOTNET.APP}: HTTP request duration, p95'
+              type: DEPENDENT
+              key: 'http.server.request.duration.p95[{#DOTNET.APP},*]'
+              delay: '0'
+              value_type: FLOAT
+              units: s
+              description: 'The 95th percentile of the application''s request durations. It is the slowest series'' 95th percentile of the interval among the 1xx–4xx responses, each series a method, status code and protocol: an upper bound for their 95th percentile together, since no mix of the series can exceed every series'' own. An interval without requests gives no value.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.instruments[''http.server.request.duration''].series[?(@.tags[''http.response.status_code''] =~ "^[1-4]")].p95.max()'
+                  error_handler: DISCARD_VALUE
+              master_item:
+                key: 'aspnetcore.app.get[{#DOTNET.APP}]'
+              tags:
+                - tag: application
+                  value: '{#DOTNET.APP}'
+                - tag: component
+                  value: http
+            - uuid: 06b0551f341d44a6b4f6f06c0f9fde8a
+              name: '{#DOTNET.APP}: HTTP requests in progress, mean'
+              type: DEPENDENT
+              key: 'http.server.request.duration.sum.rate[{#DOTNET.APP},*]'
+              delay: '0'
+              value_type: FLOAT
+              description: 'The time the application spent on requests per second: by Little''s law the mean number of requests in progress, and divided by the requests per second, their mean duration. Unlike the active requests, it is exact after an attach.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.instruments[''http.server.request.duration''].series[*][''sum''].sum()'
+                  error_handler: CUSTOM_VALUE
+                  error_handler_params: '0'
+                - type: CHANGE_PER_SECOND
+                  parameters:
+                    - ''
+              master_item:
+                key: 'aspnetcore.app.get[{#DOTNET.APP}]'
+              tags:
+                - tag: application
+                  value: '{#DOTNET.APP}'
+                - tag: component
+                  value: http
+            - uuid: dfea337e285047cfb183f08a3c860ee1
+              name: '{#DOTNET.APP}: Kestrel: active connections'
+              type: DEPENDENT
+              key: 'kestrel.active_connections[{#DOTNET.APP}]'
+              delay: '0'
+              value_type: FLOAT
+              description: 'Connections open on every endpoint of the server. Read after an attach, it counts from the attach, so it can be offset or negative; the agent''s own process reads it whole.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.instruments[''kestrel.active_connections''].series[*].value.sum()'
+                  error_handler: CUSTOM_VALUE
+                  error_handler_params: '0'
+              master_item:
+                key: 'aspnetcore.app.get[{#DOTNET.APP}]'
+              tags:
+                - tag: application
+                  value: '{#DOTNET.APP}'
+                - tag: component
+                  value: kestrel
+            - uuid: 0986f62e1d3847ee96811350b89dc8c0
+              name: '{#DOTNET.APP}: Kestrel: queued connections'
+              type: DEPENDENT
+              key: 'kestrel.queued_connections[{#DOTNET.APP}]'
+              delay: '0'
+              value_type: FLOAT
+              description: 'Connections waiting to start. Read after an attach, it counts from the attach, so it can be offset or negative; the agent''s own process reads it whole.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.instruments[''kestrel.queued_connections''].series[*].value.sum()'
+                  error_handler: CUSTOM_VALUE
+                  error_handler_params: '0'
+              master_item:
+                key: 'aspnetcore.app.get[{#DOTNET.APP}]'
+              tags:
+                - tag: application
+                  value: '{#DOTNET.APP}'
+                - tag: component
+                  value: kestrel
+            - uuid: e6fd7e9b71c14084ac921f0f21205af0
+              name: '{#DOTNET.APP}: Kestrel: queued requests'
+              type: DEPENDENT
+              key: 'kestrel.queued_requests[{#DOTNET.APP}]'
+              delay: '0'
+              value_type: FLOAT
+              description: 'HTTP/2 and HTTP/3 requests waiting to start on their connections. Read after an attach, it counts from the attach, so it can be offset or negative; the agent''s own process reads it whole.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.instruments[''kestrel.queued_requests''].series[*].value.sum()'
+                  error_handler: CUSTOM_VALUE
+                  error_handler_params: '0'
+              master_item:
+                key: 'aspnetcore.app.get[{#DOTNET.APP}]'
+              tags:
+                - tag: application
+                  value: '{#DOTNET.APP}'
+                - tag: component
+                  value: kestrel
+            - uuid: b1228f71777c445f921373ce62e3a747
+              name: '{#DOTNET.APP}: Kestrel: rejected connections per second'
+              type: DEPENDENT
+              key: 'kestrel.rejected_connections.rate[{#DOTNET.APP}]'
+              delay: '0'
+              value_type: FLOAT
+              description: 'Connections Kestrel rejected per second because the server''s MaxConcurrentConnections were open.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.instruments[''kestrel.rejected_connections''].series[*].value.sum()'
+                  error_handler: CUSTOM_VALUE
+                  error_handler_params: '0'
+                - type: CHANGE_PER_SECOND
+                  parameters:
+                    - ''
+              master_item:
+                key: 'aspnetcore.app.get[{#DOTNET.APP}]'
+              tags:
+                - tag: application
+                  value: '{#DOTNET.APP}'
+                - tag: component
+                  value: kestrel
+              trigger_prototypes:
+                - uuid: b3baf79a394a45a8945aadfb32af1983
+                  expression: 'min(/ASP.NET Core by SDK agent active/kestrel.rejected_connections.rate[{#DOTNET.APP}],5m)>{$ASPNETCORE.KESTREL.REJECTED.MAX:"{#DOTNET.APP}"}'
+                  name: '{#DOTNET.APP}: Kestrel is rejecting connections'
+                  event_name: '{#DOTNET.APP}: Kestrel rejected more than {$ASPNETCORE.KESTREL.REJECTED.MAX:"{#DOTNET.APP}"} connections per second for 5m'
+                  opdata: 'Rejected per second: {ITEM.LASTVALUE1}'
+                  priority: WARNING
+                  description: 'Kestrel rejected connections at every check of five minutes: the server''s MaxConcurrentConnections were open, so clients were turned away. Raise the limit, or add capacity.'
+                  tags:
+                    - tag: scope
+                      value: performance
+            - uuid: c478a6fecafc4e4fb95c4233f000351c
+              name: '{#DOTNET.APP}: Kestrel: upgraded connections'
+              type: DEPENDENT
+              key: 'kestrel.upgraded_connections[{#DOTNET.APP}]'
+              delay: '0'
+              value_type: FLOAT
+              description: 'HTTP/1.1 connections upgraded to another protocol, such as WebSockets, which MaxConcurrentConnections doesn''t count. Read after an attach, it counts from the attach, so it can be offset or negative; the agent''s own process reads it whole.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.instruments[''kestrel.upgraded_connections''].series[*].value.sum()'
+                  error_handler: CUSTOM_VALUE
+                  error_handler_params: '0'
+              master_item:
+                key: 'aspnetcore.app.get[{#DOTNET.APP}]'
+              tags:
+                - tag: application
+                  value: '{#DOTNET.APP}'
+                - tag: component
+                  value: kestrel
+          trigger_prototypes:
+            - uuid: c94ee04b719e4362a050d51d8d103cf2
+              expression: 'sum(/ASP.NET Core by SDK agent active/http.server.request.duration.count.rate[{#DOTNET.APP},*,5xx],5m)>sum(/ASP.NET Core by SDK agent active/http.server.request.duration.count.rate[{#DOTNET.APP},*],5m)*{$ASPNETCORE.5XX.MAX:"{#DOTNET.APP}"}/100'
+              name: '{#DOTNET.APP}: High share of HTTP 5xx responses'
+              event_name: '{#DOTNET.APP}: More than {$ASPNETCORE.5XX.MAX:"{#DOTNET.APP}"}% of HTTP responses were 5xx for 5m'
+              opdata: '5xx per second: {ITEM.LASTVALUE1}, requests per second: {ITEM.LASTVALUE2}'
+              priority: WARNING
+              description: 'More than the threshold''s share of the application''s requests were answered with a 5xx status over five minutes: look at the routes'' shares, and at the exceptions the application logs.'
+              tags:
+                - tag: scope
+                  value: performance
+            - uuid: 2114af5f8f6b4e82b1eb47d74051940f
+              expression: 'sum(/ASP.NET Core by SDK agent active/http.server.request.duration.sum.rate[{#DOTNET.APP},*],5m)>sum(/ASP.NET Core by SDK agent active/http.server.request.duration.count.rate[{#DOTNET.APP},*],5m)*{$ASPNETCORE.REQUEST.DURATION.MAX:"{#DOTNET.APP}"}'
+              name: '{#DOTNET.APP}: Slow HTTP responses'
+              event_name: '{#DOTNET.APP}: Slow HTTP responses: mean duration above {$ASPNETCORE.REQUEST.DURATION.MAX:"{#DOTNET.APP}"} s for 5m'
+              opdata: 'In progress: {ITEM.LASTVALUE1}, requests per second: {ITEM.LASTVALUE2}'
+              priority: WARNING
+              description: 'The application''s requests took longer than the threshold on average over five minutes: look at the routes'' durations, the thread pool''s queue and the GC''s pause time.'
+              tags:
+                - tag: scope
+                  value: performance
+          graph_prototypes:
+            - uuid: f2a392f3639a41f2a3e8e861a9826c9f
+              name: '{#DOTNET.APP}: HTTP request duration'
+              graph_items:
+                - color: 2774A4
+                  item:
+                    host: 'ASP.NET Core by SDK agent active'
+                    key: 'http.server.request.duration.p95[{#DOTNET.APP},*]'
+                - sortorder: '1'
+                  color: F7941D
+                  yaxisside: RIGHT
+                  item:
+                    host: 'ASP.NET Core by SDK agent active'
+                    key: 'http.server.request.duration.sum.rate[{#DOTNET.APP},*]'
+            - uuid: 0382ec09b4fd47e2a1f3926cb7121095
+              name: '{#DOTNET.APP}: HTTP requests'
+              graph_items:
+                - color: 199C0D
+                  item:
+                    host: 'ASP.NET Core by SDK agent active'
+                    key: 'http.server.request.duration.count.rate[{#DOTNET.APP},*]'
+                - sortorder: '1'
+                  color: F63100
+                  item:
+                    host: 'ASP.NET Core by SDK agent active'
+                    key: 'http.server.request.duration.count.rate[{#DOTNET.APP},*,5xx]'
+            - uuid: adb99d50c14b4d64aa66cf8567dd0bbe
+              name: '{#DOTNET.APP}: Kestrel connections'
+              graph_items:
+                - color: 199C0D
+                  item:
+                    host: 'ASP.NET Core by SDK agent active'
+                    key: 'kestrel.active_connections[{#DOTNET.APP}]'
+                - sortorder: '1'
+                  color: F63100
+                  item:
+                    host: 'ASP.NET Core by SDK agent active'
+                    key: 'kestrel.queued_connections[{#DOTNET.APP}]'
+                - sortorder: '2'
+                  color: 2774A4
+                  item:
+                    host: 'ASP.NET Core by SDK agent active'
+                    key: 'kestrel.upgraded_connections[{#DOTNET.APP}]'
+                - sortorder: '3'
+                  color: A54F10
+                  yaxisside: RIGHT
+                  item:
+                    host: 'ASP.NET Core by SDK agent active'
+                    key: 'kestrel.rejected_connections.rate[{#DOTNET.APP}]'
+          master_item:
+            key: 'dotnet.app.get[{$DOTNET.APP.MATCHES},{$DOTNET.APP.NOT_MATCHES},Microsoft.AspNetCore.Hosting,Microsoft.AspNetCore.Server.Kestrel]'
+          preprocessing:
+            - type: JAVASCRIPT
+              parameters:
+                - |-
+                  // The applications that publish ASP.NET Core's or Kestrel's instruments, in the agent's order: by name.
+                  var applications = JSON.parse(value), rows = [];
+                  for (var i = 0; i < applications.length; i++) {
+                      var instruments = applications[i].instruments || {};
+                      if (instruments['http.server.request.duration'] || instruments['http.server.active_requests'] || instruments['kestrel.active_connections']) {
+                          rows.push({'{#DOTNET.APP}': applications[i].name});
+                      }
+                  }
+                  return JSON.stringify(rows);
+              error_handler: DISCARD_VALUE
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1h
+        - uuid: 778a1553a7c04a47b7f470f22ccb0f82
+          name: 'ASP.NET Core routes discovery'
+          type: DEPENDENT
+          key: aspnetcore.route.discovery
+          delay: '0'
+          filter:
+            evaltype: AND
+            conditions:
+              - macro: '{#HTTP.ROUTE}'
+                value: '{$ASPNETCORE.ROUTE.MATCHES}'
+                formulaid: A
+              - macro: '{#HTTP.ROUTE}'
+                value: '{$ASPNETCORE.ROUTE.NOT_MATCHES}'
+                operator: NOT_MATCHES_REGEX
+                formulaid: B
+          lifetime: '{$DOTNET.APP.LOST.DELETE}'
+          enabled_lifetime_type: DISABLE_AFTER
+          enabled_lifetime: '{$ASPNETCORE.LOST.DISABLE}'
+          description: 'A row per application and route that served a request: {#DOTNET.APP} names the application and {#HTTP.ROUTE} the route as ASP.NET Core wrote it. Requests that matched no route count in the application''s totals only. The rows are worked out from the master''s value, and discarded while they stay the same for an hour.'
+          item_prototypes:
+            - uuid: 3b3e51cdc2b940fca65b9128ba1c0c1b
+              name: '{#DOTNET.APP}: {#HTTP.ROUTE}: Get route data'
+              type: DEPENDENT
+              key: 'aspnetcore.route.get[{#DOTNET.APP},{#HTTP.ROUTE}]'
+              delay: '0'
+              history: '0'
+              value_type: TEXT
+              trends: '0'
+              description: 'The route''s series of the request duration, one per method, status code and protocol, as JSON. It keeps no history.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$[?(@.name == "{#DOTNET.APP}")].instruments[''http.server.request.duration''].series[?(@.tags[''http.route''] == "{#HTTP.ROUTE}")]'
+                  error_handler: DISCARD_VALUE
+              master_item:
+                key: 'dotnet.app.get[{$DOTNET.APP.MATCHES},{$DOTNET.APP.NOT_MATCHES},Microsoft.AspNetCore.Hosting,Microsoft.AspNetCore.Server.Kestrel]'
+              tags:
+                - tag: application
+                  value: '{#DOTNET.APP}'
+                - tag: component
+                  value: raw
+                - tag: route
+                  value: '{#HTTP.ROUTE}'
+            - uuid: 7bd788c0a1f54e76874215f5e47a5352
+              name: '{#DOTNET.APP}: {#HTTP.ROUTE}: 5xx responses per second'
+              type: DEPENDENT
+              key: 'http.server.request.duration.count.rate[{#DOTNET.APP},{#HTTP.ROUTE},5xx]'
+              delay: '0'
+              value_type: FLOAT
+              description: 'Requests the route answered with a 5xx status per second, by http.response.status_code.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$[?(@.tags[''http.response.status_code''] =~ "^5")].count.sum()'
+                  error_handler: CUSTOM_VALUE
+                  error_handler_params: '0'
+                - type: CHANGE_PER_SECOND
+                  parameters:
+                    - ''
+              master_item:
+                key: 'aspnetcore.route.get[{#DOTNET.APP},{#HTTP.ROUTE}]'
+              tags:
+                - tag: application
+                  value: '{#DOTNET.APP}'
+                - tag: component
+                  value: http
+                - tag: route
+                  value: '{#HTTP.ROUTE}'
+            - uuid: b9e8027ee5c345d7a1b78933529855b3
+              name: '{#DOTNET.APP}: {#HTTP.ROUTE}: requests per second'
+              type: DEPENDENT
+              key: 'http.server.request.duration.count.rate[{#DOTNET.APP},{#HTTP.ROUTE}]'
+              delay: '0'
+              value_type: FLOAT
+              description: 'Requests the route served per second, every method and status summed.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$[*].count.sum()'
+                  error_handler: CUSTOM_VALUE
+                  error_handler_params: '0'
+                - type: CHANGE_PER_SECOND
+                  parameters:
+                    - ''
+              master_item:
+                key: 'aspnetcore.route.get[{#DOTNET.APP},{#HTTP.ROUTE}]'
+              tags:
+                - tag: application
+                  value: '{#DOTNET.APP}'
+                - tag: component
+                  value: http
+                - tag: route
+                  value: '{#HTTP.ROUTE}'
+            - uuid: 09ae7313d175446da5833a74d21af4a6
+              name: '{#DOTNET.APP}: {#HTTP.ROUTE}: request duration, p95'
+              type: DEPENDENT
+              key: 'http.server.request.duration.p95[{#DOTNET.APP},{#HTTP.ROUTE}]'
+              delay: '0'
+              value_type: FLOAT
+              units: s
+              description: 'The 95th percentile of the route''s request durations. It is the slowest series'' 95th percentile of the interval among the 1xx–4xx responses, each series a method, status code and protocol: an upper bound for their 95th percentile together, since no mix of the series can exceed every series'' own. An interval without requests gives no value.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$[?(@.tags[''http.response.status_code''] =~ "^[1-4]")].p95.max()'
+                  error_handler: DISCARD_VALUE
+              master_item:
+                key: 'aspnetcore.route.get[{#DOTNET.APP},{#HTTP.ROUTE}]'
+              tags:
+                - tag: application
+                  value: '{#DOTNET.APP}'
+                - tag: component
+                  value: http
+                - tag: route
+                  value: '{#HTTP.ROUTE}'
+            - uuid: aadee6eecf9142178825cae094e6697f
+              name: '{#DOTNET.APP}: {#HTTP.ROUTE}: requests in progress, mean'
+              type: DEPENDENT
+              key: 'http.server.request.duration.sum.rate[{#DOTNET.APP},{#HTTP.ROUTE}]'
+              delay: '0'
+              value_type: FLOAT
+              description: 'The time the route spent on requests per second: by Little''s law its mean number of requests in progress, and divided by its requests per second, their mean duration.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$[*][''sum''].sum()'
+                  error_handler: CUSTOM_VALUE
+                  error_handler_params: '0'
+                - type: CHANGE_PER_SECOND
+                  parameters:
+                    - ''
+              master_item:
+                key: 'aspnetcore.route.get[{#DOTNET.APP},{#HTTP.ROUTE}]'
+              tags:
+                - tag: application
+                  value: '{#DOTNET.APP}'
+                - tag: component
+                  value: http
+                - tag: route
+                  value: '{#HTTP.ROUTE}'
+          trigger_prototypes:
+            - uuid: 480d8441eede4eb7a5b2782ff5f9df05
+              expression: 'sum(/ASP.NET Core by SDK agent active/http.server.request.duration.count.rate[{#DOTNET.APP},{#HTTP.ROUTE},5xx],5m)>sum(/ASP.NET Core by SDK agent active/http.server.request.duration.count.rate[{#DOTNET.APP},{#HTTP.ROUTE}],5m)*{$ASPNETCORE.5XX.MAX:"{#DOTNET.APP}:{#HTTP.ROUTE}"}/100'
+              name: '{#DOTNET.APP}: {#HTTP.ROUTE}: High share of 5xx responses'
+              event_name: '{#DOTNET.APP}: {#HTTP.ROUTE}: More than {$ASPNETCORE.5XX.MAX:"{#DOTNET.APP}:{#HTTP.ROUTE}"}% of responses were 5xx for 5m'
+              opdata: '5xx per second: {ITEM.LASTVALUE1}, requests per second: {ITEM.LASTVALUE2}'
+              priority: WARNING
+              description: 'More than the threshold''s share of the route''s requests were answered with a 5xx status over five minutes. A quiet route fires on few requests: give it its own threshold with {#DOTNET.APP}:{#HTTP.ROUTE} as context.'
+              tags:
+                - tag: scope
+                  value: performance
+            - uuid: e503fd4037504af490a103197e53a77e
+              expression: 'sum(/ASP.NET Core by SDK agent active/http.server.request.duration.sum.rate[{#DOTNET.APP},{#HTTP.ROUTE}],5m)>sum(/ASP.NET Core by SDK agent active/http.server.request.duration.count.rate[{#DOTNET.APP},{#HTTP.ROUTE}],5m)*{$ASPNETCORE.REQUEST.DURATION.MAX:"{#DOTNET.APP}:{#HTTP.ROUTE}"}'
+              name: '{#DOTNET.APP}: {#HTTP.ROUTE}: Slow responses'
+              event_name: '{#DOTNET.APP}: {#HTTP.ROUTE}: Slow responses: mean duration above {$ASPNETCORE.REQUEST.DURATION.MAX:"{#DOTNET.APP}:{#HTTP.ROUTE}"} s for 5m'
+              opdata: 'In progress: {ITEM.LASTVALUE1}, requests per second: {ITEM.LASTVALUE2}'
+              priority: WARNING
+              description: 'The route''s requests took longer than the threshold on average over five minutes. A route that is slow by design takes its own threshold with {#DOTNET.APP}:{#HTTP.ROUTE} as context.'
+              tags:
+                - tag: scope
+                  value: performance
+          graph_prototypes:
+            - uuid: af821b7c0db443298ed22b60ded30f88
+              name: '{#DOTNET.APP}: {#HTTP.ROUTE}: request duration'
+              graph_items:
+                - color: 2774A4
+                  item:
+                    host: 'ASP.NET Core by SDK agent active'
+                    key: 'http.server.request.duration.p95[{#DOTNET.APP},{#HTTP.ROUTE}]'
+            - uuid: ca49cdddc83b4057829e5ee7c8613d29
+              name: '{#DOTNET.APP}: {#HTTP.ROUTE}: requests'
+              graph_items:
+                - color: 199C0D
+                  item:
+                    host: 'ASP.NET Core by SDK agent active'
+                    key: 'http.server.request.duration.count.rate[{#DOTNET.APP},{#HTTP.ROUTE}]'
+                - sortorder: '1'
+                  color: F63100
+                  item:
+                    host: 'ASP.NET Core by SDK agent active'
+                    key: 'http.server.request.duration.count.rate[{#DOTNET.APP},{#HTTP.ROUTE},5xx]'
+          master_item:
+            key: 'dotnet.app.get[{$DOTNET.APP.MATCHES},{$DOTNET.APP.NOT_MATCHES},Microsoft.AspNetCore.Hosting,Microsoft.AspNetCore.Server.Kestrel]'
+          preprocessing:
+            - type: JAVASCRIPT
+              parameters:
+                - |-
+                  // A row per application and route that served a request, as ASP.NET Core wrote the route; a request no route matched has none.
+                  var applications = JSON.parse(value), rows = [];
+                  for (var i = 0; i < applications.length; i++) {
+                      var duration = (applications[i].instruments || {})['http.server.request.duration'], seen = {};
+                      if (!duration) {
+                          continue;
+                      }
+                      for (var j = 0; j < duration.series.length; j++) {
+                          var route = duration.series[j].tags['http.route'];
+                          if (!route || seen.hasOwnProperty(route)) {
+                              continue;
+                          }
+                          seen[route] = true;
+                          rows.push({'{#DOTNET.APP}': applications[i].name, '{#HTTP.ROUTE}': route});
+                      }
+                  }
+                  return JSON.stringify(rows);
+              error_handler: DISCARD_VALUE
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1h
+      tags:
+        - tag: class
+          value: software
+        - tag: target
+          value: aspnetcore
+      macros:
+        - macro: '{$ASPNETCORE.5XX.MAX}'
+          value: '5'
+          description: 'The share of requests answered with a 5xx status over five minutes, in percent, above which a problem is raised: an application''s, or a route''s with {#DOTNET.APP}:{#HTTP.ROUTE} as context.'
+        - macro: '{$ASPNETCORE.KESTREL.REJECTED.MAX}'
+          value: '0'
+          description: 'Connections per second Kestrel may reject at every check of five minutes before a problem is raised. Kestrel rejects a connection only past a MaxConcurrentConnections someone set.'
+        - macro: '{$ASPNETCORE.LOST.DISABLE}'
+          value: 1h
+          description: 'How long an application or a route no longer discovered keeps its items enabled: a restart takes a route away until it serves a request again.'
+        - macro: '{$ASPNETCORE.REQUEST.DURATION.MAX}'
+          value: '1'
+          description: 'The mean request duration over five minutes, in seconds, above which a problem is raised: an application''s, or a route''s with {#DOTNET.APP}:{#HTTP.ROUTE} as context.'
+        - macro: '{$ASPNETCORE.ROUTE.MATCHES}'
+          value: '.*'
+          description: 'Discover the routes that match this regular expression.'
+        - macro: '{$ASPNETCORE.ROUTE.NOT_MATCHES}'
+          value: CHANGE_IF_NEEDED
+          description: 'Leave out the routes that match this regular expression.'
+        - macro: '{$DOTNET.APP.LOST.DELETE}'
+          value: 7d
+          description: 'How long the items of an application or a route no longer discovered are kept. The .NET applications template has this macro too.'
+        - macro: '{$DOTNET.APP.MATCHES}'
+          value: '.*'
+          description: 'Read the applications whose names match this regular expression: the agent reads and attaches to them, so .NET''s regular expressions apply. The .NET applications template filters by this macro too.'
+        - macro: '{$DOTNET.APP.NOT_MATCHES}'
+          value: CHANGE_IF_NEEDED
+          description: 'Leave out the applications whose names match this regular expression. The .NET applications template filters by this macro too.'
+        - macro: '{$DOTNET.METRICS.INTERVAL}'
+          value: 10s
+          description: 'How often the applications'' measures are read. Make it the agent''s Meters.Interval, 10 seconds by default: a check between two intervals gives the last values again.'
+      dashboards:
+        - uuid: 41d14787721744d18b23931011f98ad0
+          name: 'ASP.NET Core'
+          pages:
+            - name: Overview
+              widgets:
+                - type: problems
+                  width: '72'
+                  height: '4'
+                  fields:
+                    - type: STRING
+                      name: reference
+                      value: AAAAA
+                - type: svggraph
+                  name: 'HTTP requests per second'
+                  'y': '4'
+                  width: '24'
+                  height: '5'
+                  fields:
+                    - type: STRING
+                      name: ds.0.color
+                      value: FF465C
+                    - type: STRING
+                      name: ds.0.items.0
+                      value: '*: HTTP requests per second'
+                    - type: STRING
+                      name: reference
+                      value: AAAAB
+                - type: svggraph
+                  name: 'HTTP requests in progress, mean'
+                  'y': '9'
+                  width: '24'
+                  height: '5'
+                  fields:
+                    - type: STRING
+                      name: ds.0.color
+                      value: FF465C
+                    - type: STRING
+                      name: ds.0.items.0
+                      value: '*: HTTP requests in progress, mean'
+                    - type: STRING
+                      name: reference
+                      value: AAAAE
+                - type: svggraph
+                  name: 'HTTP 5xx responses per second'
+                  x: '24'
+                  'y': '4'
+                  width: '24'
+                  height: '5'
+                  fields:
+                    - type: STRING
+                      name: ds.0.color
+                      value: FF465C
+                    - type: STRING
+                      name: ds.0.items.0
+                      value: '*: HTTP 5xx responses per second'
+                    - type: STRING
+                      name: reference
+                      value: AAAAC
+                - type: svggraph
+                  name: 'Active HTTP requests'
+                  x: '24'
+                  'y': '9'
+                  width: '24'
+                  height: '5'
+                  fields:
+                    - type: STRING
+                      name: ds.0.color
+                      value: FF465C
+                    - type: STRING
+                      name: ds.0.items.0
+                      value: '*: Active HTTP requests'
+                    - type: STRING
+                      name: reference
+                      value: AAAAF
+                - type: svggraph
+                  name: 'HTTP request duration, p95'
+                  x: '48'
+                  'y': '4'
+                  width: '24'
+                  height: '5'
+                  fields:
+                    - type: STRING
+                      name: ds.0.color
+                      value: FF465C
+                    - type: STRING
+                      name: ds.0.items.0
+                      value: '*: HTTP request duration, p95'
+                    - type: STRING
+                      name: reference
+                      value: AAAAD
+                - type: svggraph
+                  name: 'Kestrel: active connections'
+                  x: '48'
+                  'y': '9'
+                  width: '24'
+                  height: '5'
+                  fields:
+                    - type: STRING
+                      name: ds.0.color
+                      value: FF465C
+                    - type: STRING
+                      name: ds.0.items.0
+                      value: '*: Kestrel: active connections'
+                    - type: STRING
+                      name: reference
+                      value: AAAAG
+            - name: Applications
+              widgets:
+                - type: graphprototype
+                  width: '24'
+                  height: '12'
+                  fields:
+                    - type: INTEGER
+                      name: columns
+                      value: '1'
+                    - type: GRAPH_PROTOTYPE
+                      name: graphid.0
+                      value:
+                        host: 'ASP.NET Core by SDK agent active'
+                        name: '{#DOTNET.APP}: HTTP requests'
+                    - type: STRING
+                      name: reference
+                      value: AAAAH
+                    - type: INTEGER
+                      name: rows
+                      value: '3'
+                - type: graphprototype
+                  x: '24'
+                  width: '24'
+                  height: '12'
+                  fields:
+                    - type: INTEGER
+                      name: columns
+                      value: '1'
+                    - type: GRAPH_PROTOTYPE
+                      name: graphid.0
+                      value:
+                        host: 'ASP.NET Core by SDK agent active'
+                        name: '{#DOTNET.APP}: HTTP request duration'
+                    - type: STRING
+                      name: reference
+                      value: AAAAI
+                    - type: INTEGER
+                      name: rows
+                      value: '3'
+                - type: graphprototype
+                  x: '48'
+                  width: '24'
+                  height: '12'
+                  fields:
+                    - type: INTEGER
+                      name: columns
+                      value: '1'
+                    - type: GRAPH_PROTOTYPE
+                      name: graphid.0
+                      value:
+                        host: 'ASP.NET Core by SDK agent active'
+                        name: '{#DOTNET.APP}: Kestrel connections'
+                    - type: STRING
+                      name: reference
+                      value: AAAAJ
+                    - type: INTEGER
+                      name: rows
+                      value: '3'
+            - name: Routes
+              widgets:
+                - type: graphprototype
+                  width: '36'
+                  height: '16'
+                  fields:
+                    - type: INTEGER
+                      name: columns
+                      value: '1'
+                    - type: GRAPH_PROTOTYPE
+                      name: graphid.0
+                      value:
+                        host: 'ASP.NET Core by SDK agent active'
+                        name: '{#DOTNET.APP}: {#HTTP.ROUTE}: requests'
+                    - type: STRING
+                      name: reference
+                      value: AAAAK
+                    - type: INTEGER
+                      name: rows
+                      value: '4'
+                - type: graphprototype
+                  x: '36'
+                  width: '36'
+                  height: '16'
+                  fields:
+                    - type: INTEGER
+                      name: columns
+                      value: '1'
+                    - type: GRAPH_PROTOTYPE
+                      name: graphid.0
+                      value:
+                        host: 'ASP.NET Core by SDK agent active'
+                        name: '{#DOTNET.APP}: {#HTTP.ROUTE}: request duration'
+                    - type: STRING
+                      name: reference
+                      value: AAAAL
+                    - type: INTEGER
+                      name: rows
+                      value: '4'

@@ -6,8 +6,9 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
 
 An agent can monitor the other .NET applications on its host, as Zabbix's Java gateway monitors JVMs: no code and no package in
 the applications. The agent finds each .NET process by its diagnostics port, reads the runtime's measures and the meters the
-process publishes over that local port, and answers six keys for each, its own process included, which it reads in-process. The
-verbs are in the `Community.Zabbix.Agent.DotNet` package, on the active and the passive agent; two Zabbix templates read the keys.
+process publishes over that local port, and answers seven keys for each, its own process included, which it reads in-process.
+The verbs are in the `Community.Zabbix.Agent.DotNet` package, on the active and the passive agent; Zabbix templates read the
+keys, for the runtime and for [ASP.NET Core](#aspnet-core).
 
 ## Link the template
 
@@ -78,6 +79,86 @@ and link the template to the host the agent answers for. The names say "SDK agen
 - **Generated.** `tests/Zabbix.Tests/DotNetTemplate.cs` writes both files from the package's own keys and counter map
   (`tools/regenerate-templates.sh`), and the repository's tests and the live tests on each lab version hold them to it.
 
+## ASP.NET Core
+
+Two more templates read the ASP.NET Core applications among them, in
+[templates/aspnetcore](https://github.com/schroeder247/community-zabbix/tree/main/templates/aspnetcore), attached to each release
+too:
+
+| Template | File | For |
+| --- | --- | --- |
+| ASP.NET Core by SDK agent active | `template_aspnetcore_sdk_agent_active.yaml` | An active agent: items of type "Zabbix agent (active)" |
+| ASP.NET Core by SDK agent | `template_aspnetcore_sdk_agent.yaml` | A passive agent the server polls: items of type "Zabbix agent" |
+
+Link one beside the .NET applications template, or alone. Their keys differ, and the four macros they share,
+`{$DOTNET.APP.MATCHES}`, `{$DOTNET.APP.NOT_MATCHES}`, `{$DOTNET.METRICS.INTERVAL}` and `{$DOTNET.APP.LOST.DELETE}`, have the same
+defaults, so a host's value sets both. ASP.NET Core 8 and later publish the two meters they read, `Microsoft.AspNetCore.Hosting`
+and `Microsoft.AspNetCore.Server.Kestrel`, which the agent reads by default.
+
+- **One master, two rules.** Zabbix 7.0 has no nested discovery, so the routes can't be a rule of each application's. One item,
+  `dotnet.app.get[{$DOTNET.APP.MATCHES},{$DOTNET.APP.NOT_MATCHES},Microsoft.AspNetCore.Hosting,Microsoft.AspNetCore.Server.Kestrel]`,
+  every `{$DOTNET.METRICS.INTERVAL}`, reads every application's ASP.NET Core and Kestrel instruments at once, as Zabbix's own "OS
+  processes" template reads `proc.get`. Two dependent rules work out their rows from it with a script: the applications that
+  publish those instruments, and each application's routes. Every item depends on that master, through an item per application
+  and per route that picks its part.
+- **Routes.** A route is a row for each `http.route` an application served a request on, as ASP.NET Core wrote it
+  (`/orders/{id}`). Methods, status codes and protocols are summed within it, and requests that matched no route count in the
+  application's totals only. `{$ASPNETCORE.ROUTE.MATCHES}` and `{$ASPNETCORE.ROUTE.NOT_MATCHES}` filter the routes.
+- **Lost resources.** An application or a route that goes keeps its items enabled for `{$ASPNETCORE.LOST.DISABLE}` (1h), so a
+  restart, which takes a route away until it serves a request again, doesn't toggle them; they're deleted after
+  `{$DOTNET.APP.LOST.DELETE}` (7d). The rules run when their rows change, and at least hourly.
+
+| Item | Key | Unit | From |
+| --- | --- | --- | --- |
+| HTTP requests per second | `http.server.request.duration.count.rate[app,*]` | | The request duration's count, every series summed, as a rate |
+| HTTP 5xx responses per second | `http.server.request.duration.count.rate[app,*,5xx]` | | The series whose `http.response.status_code` starts with 5 |
+| HTTP requests in progress, mean | `http.server.request.duration.sum.rate[app,*]` | | The request duration's sum, as a rate: the time spent on requests per second |
+| HTTP request duration, p95 | `http.server.request.duration.p95[app,*]` | s | The slowest 1xx–4xx series' 95th percentile of the interval |
+| Active HTTP requests | `http.server.active_requests[app]` | | |
+| Kestrel: active, queued and upgraded connections, queued requests | `kestrel.active_connections[app]`, `kestrel.queued_connections[app]`, `kestrel.upgraded_connections[app]`, `kestrel.queued_requests[app]` | | Every endpoint summed |
+| Kestrel: rejected connections per second | `kestrel.rejected_connections.rate[app]` | | |
+| Series limits reached | `dotnet.app.metrics.limits[app]` | | How many of the runtime's limits the application reached |
+| A route's requests, 5xx responses, requests in progress, request duration p95 | `….count.rate[app,route]`, `….count.rate[app,route,5xx]`, `….sum.rate[app,route]`, `….p95[app,route]` | | The route's series |
+
+- **`*` is every route.** An application's request items read every series, requests that matched no route included; a route's
+  read the route's.
+- **The p95 is an upper bound.** No one percentile can be made of several series', so the item is the slowest series' of the
+  interval among the 1xx–4xx responses, each series a method, status code and protocol: an upper bound for their 95th percentile
+  together, since no mix of series can exceed every series' own. An interval without a request gives no value.
+- **The mean is exact.** The time spent on requests per second is, by Little's law, the mean number of requests in progress, and
+  divided by the requests per second, their mean duration. Unlike the active requests, it's exact after an attach.
+- **5xx is the status code.** `error.type` doesn't count on its own: ASP.NET Core sets it for an exception, and a handled one's
+  request is already a 500.
+
+| Trigger | Problem when | Severity |
+| --- | --- | --- |
+| High share of HTTP 5xx responses; a route's: High share of 5xx responses | More than `{$ASPNETCORE.5XX.MAX}`% (5) of the requests of the last 5 minutes were answered with a 5xx status | Warning |
+| Slow HTTP responses; a route's: Slow responses | The mean request duration of the last 5 minutes is above `{$ASPNETCORE.REQUEST.DURATION.MAX}` seconds (1) | Warning |
+| Kestrel is rejecting connections | Kestrel rejected more than `{$ASPNETCORE.KESTREL.REJECTED.MAX}` (0) connections per second at every check of 5 minutes | Warning |
+| Not every series is read | The runtime reached `MaxHistograms` or `MaxTimeSeries`, so series past them aren't read at all | Info |
+
+- **Thresholds per application and route.** An application's triggers read their macros with the application as context, a
+  route's with `application:route`: `{$ASPNETCORE.REQUEST.DURATION.MAX:"orders-api:/reports/{id}"}` on the host sets one route's
+  threshold, and `{$ASPNETCORE.5XX.MAX:regex:"^orders-api:"}` every route of one application.
+- **Zabbix's own defaults.** "NGINX Plus by HTTP" raises 5% of 5xx responses over 5 minutes, and "Generic OpenTelemetry by
+  OTLP" a mean duration above 1 second of spans whose status is unset, as an HTTP server's 1xx–4xx responses' are.
+- **They divide by nothing.** The share and the mean compare sums, `sum(5xx,5m)>sum(requests,5m)*5/100`, as NGINX Plus writes it,
+  so no request means no problem, and a trigger never turns unknown while its items have values. A quiet route fires on a few
+  failures: give it its own threshold.
+- **No trigger on levels.** Active requests, connections and queues read after an attach count from the attach
+  ([What each runtime gives](#what-each-runtime-gives)), so they can be offset or negative.
+- **What an attached application shows.** Its runtime tracks `MaxHistograms` histogram series for the agent, 20 by default,
+  across every histogram of every meter it reads, first come first served, and never frees one: Kestrel's and HttpClient's
+  histograms take some, so a busy application shows its first few routes. "Not every series is read" says so; raise
+  `MaxHistograms` ([Configure it](#configure-it)) to see more. The agent's own process has no such limit: each of its instruments
+  keeps `Meters.MaxSeriesPerInstrument` series, 100 by default.
+- **The dashboard.** One template dashboard, "ASP.NET Core": an Overview page with a graph per measure and a line per
+  application, an Applications page whose rows are one application's, and a Routes page whose rows are one route's, its requests
+  beside its duration.
+- **Generated.** `tests/Zabbix.Tests/AspNetCoreTemplate.cs` writes both files over the model it shares with
+  `DotNetTemplate.cs` (`tools/regenerate-templates.sh`), and the repository's tests, an attached ASP.NET Core child and the
+  live tests on each lab version, which link both templates to one host, hold them to it.
+
 ## Run the agent
 
 ```bash
@@ -107,6 +188,7 @@ agent gives them the names of the .NET 9 instruments, so one set of items reads 
 | `dotnet.app.metrics[<app>]` | Every instrument and series of the application as JSON: the master item of dependent items. |
 | `dotnet.app.info[<app>]` | The process, its runtime, its GC settings, and its session, as JSON. |
 | `dotnet.app.running[<app>]` | `1` while an application of that name runs on the host, read by the agent or not; `0` once it has exited or when the agent knows none of that name. |
+| `dotnet.app.get[<apps>,<excluded apps>,<meter>…]` | The applications whose names match the first regular expression and not the second, ordered by name, each with its process, runtime and the instruments of the named meters, as a JSON array. |
 | `dotnet.metric[<app>,<instrument>,<tag>…]` | One value: `dotnet.metric[orders-api,dotnet.gc.collections,gen0]`. |
 | `dotnet.metric.discovery[<app>,<instrument>,<rows>]` | A row per series of an instrument, or of every instrument. |
 
@@ -125,6 +207,18 @@ agent gives them the names of the .NET 9 instruments, so one set of items reads 
   empty name is the agent's own process.
 - **A key of a known application answers no value until its first values**, while its session starts or reconnects, so Zabbix
   keeps the item supported. The first values come one interval after the first key named it.
+- **`dotnet.app.get` reads many applications at once**, for a template that discovers inside each, as the ASP.NET Core templates
+  do. It lists the applications `dotnet.app.discovery` would, and names each, so its session starts and stays. Its patterns are
+  .NET's regular expressions, each matched within a second, an empty one every application or none left out; one .NET can't read
+  is not supported, with the reason. Its meters, by name or by a prefix ending in `*`, ignoring case, only filter what the agent
+  reads: naming a meter never reads it. With no meter named, every instrument.
+
+  ```json
+  [{"name":"billing","pid":4120,"runtime":"8.0.11","collected":"2026-11-29T20:15:30Z","instruments":{}},
+   {"name":"orders-api","pid":1234,"runtime":"10.0.14","collected":"2026-11-29T20:15:30Z","limits":["histograms"],"instruments":{"http.server.request.duration":{"meter":"Microsoft.AspNetCore.Hosting","kind":"histogram","unit":"s","series":[…]}}}]
+  ```
+
+  `collected` appears once an application's first interval has closed, and `limits` once its runtime reached one.
 - `AllowKey` and `DenyKey` cover these keys as any other: `DenyKey=dotnet.app.info[*]` with `DenyKey=dotnet.app.info`, which
   the bracketed pattern doesn't match, keeps the facts in.
 
@@ -303,6 +397,8 @@ of the `System.Runtime` instrument that .NET 9 publishes for it, converted where
 | --- | --- | --- |
 | `Applications` | Every application | Names, ignoring case, or patterns with one `*`. The agent's own process is filtered too. |
 | `MaxApplications` | 50 | How many applications the agent reads at once, its own process not counted; 1 to 1,000. |
+| `MaxHistograms` | 20 | How many histogram series an attached application's runtime tracks for the agent, across every histogram it reads; 1 to 1,000, and no more than `MaxTimeSeries`. |
+| `MaxTimeSeries` | 1000 | How many series an attached application's runtime tracks for the agent, histograms' included; 1 to 100,000. |
 | `IncludeDefaultMeters` | `true` | Whether the runtime's measures, ASP.NET Core's meters and HttpClient's are read. |
 | `MeterNames` | None | Other meters, by name, ignoring case; a trailing `*` is a prefix, from .NET 9. `System.Runtime` reads the runtime alone when `IncludeDefaultMeters` is off. |
 | `Meters` | `Interval` 10 s | The options an agent's own meters take: `Interval` in whole seconds, `MaxSeriesPerInstrument`, `HistogramStatistics`, and `Instruments` by name with their `Tags`. |
@@ -336,6 +432,12 @@ builder.Services.AddZabbixActiveAgent("web-01")
 - **Whole seconds.** The runtime reads the interval in the application's own culture, where `0.5` can read as 5, so
   `Meters.Interval` takes whole seconds, and anything else fails validation at start.
 - **Meter names** can't hold a comma, a semicolon, a backslash, a quote, or a line break, which would split the runtime's list.
+- **The runtime's limits are a trade.** More series read more of an application's routes, at a cost in its memory: the runtime
+  allocates an array of 4,096 references, 32 KB in a 64-bit process, for each histogram series every interval, and a counter's
+  series holds up to eight 64-byte cells. And from .NET 8 tools share the runtime's one aggregation only with the same interval
+  and limits: with limits other than dotnet-monitor's 20 and 1,000, the agent and dotnet-monitor can't share it, and whichever
+  starts second reads what the first publishes ([Run it beside dotnet-counters or
+  dotnet-monitor](#run-it-beside-dotnet-counters-or-dotnet-monitor)). The agent's own process is read without them.
 - **Read once.** The agent reads the options when it's built; a reload of the configuration doesn't reach running sessions.
 - An agent you construct takes the keys through its items: `agent.Items.Register(items => items.AddDotNetApplications())`.
 
@@ -371,13 +473,13 @@ builder.Services.AddZabbixActiveAgent("web-01")
   with `IncludeCommandLine`. An error a runtime reports is logged as a peer's text, redacted by default
   ([Telemetry](telemetry.md)).
 - **The cost in the application.** A session costs the application its aggregation of the meters read and a buffer of at most
-  16 MB, which fills only while the agent stops reading. The runtime tracks at most 1,000 series and 20 histogram series for the
-  agent; beyond them it reports no more (event 8105).
+  16 MB, which fills only while the agent stops reading. The runtime tracks at most `MaxTimeSeries` series and `MaxHistograms`
+  histogram series for the agent, 1,000 and 20 by default; beyond them it reports no more (event 8105).
 
 ## Run it beside dotnet-counters or dotnet-monitor
 
 A runtime keeps one aggregation of its meters. From .NET 8 tools share it when their settings are the same, and the agent's are
-10-second intervals, 20 histograms, and 1,000 series:
+10-second intervals, 20 histograms, and 1,000 series by default (`Meters.Interval`, `MaxHistograms`, `MaxTimeSeries`):
 
 - `dotnet-counters monitor --refresh-interval 10 --maxHistograms 20 --maxTimeSeries 1000`.
 - dotnet-monitor's `"GlobalCounter": { "IntervalSeconds": 10, "MaxHistograms": 20, "MaxTimeSeries": 1000 }`.
@@ -410,5 +512,5 @@ leaves the package out. TraceEvent's Windows-only native libraries don't flow in
 - [Agents](zabbix-agents.md): the agents, and their own meters' keys, which this guide's keys follow.
 - [Bundled items](bundled-items.md): the other keys an agent answers.
 - [Configuration](configuration.md): the agents' sections.
-- [Known limitations](../KNOWN-LIMITATIONS.md): what an attached application can't give.
+- [Known limitations](../KNOWN-LIMITATIONS.md): what an attached application can't give, and what the templates can't show.
 - [Telemetry](telemetry.md): the events and their categories.

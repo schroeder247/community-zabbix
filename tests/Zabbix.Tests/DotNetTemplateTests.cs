@@ -29,9 +29,9 @@ public sealed partial class DotNetTemplateTests
     [InlineData("active")]
     public void The_committed_template_is_the_generator_s(string checks)
     {
-        DotNetTemplateChecks which = Checks(checks);
+        ZabbixTemplateChecks which = Checks(checks);
         string path = Path.Combine(Repository.Root, DotNetTemplate.Folder, DotNetTemplate.FileName(which));
-        string generated = DotNetTemplate.Yaml(which, DotNetTemplate.SdkVersion(), DotNetTemplate.Notice());
+        string generated = DotNetTemplate.Yaml(which, ZabbixTemplateWriter.SdkVersion(), ZabbixTemplateWriter.Notice());
         if (Environment.GetEnvironmentVariable("ZABBIX_WRITE_TEMPLATES") == "1")
         {
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
@@ -45,7 +45,7 @@ public sealed partial class DotNetTemplateTests
     [Fact]
     public void Every_uuid_is_one_the_API_takes_and_none_repeats_across_the_templates()
     {
-        List<string> uuids = [.. Both().SelectMany(text => Uuid().Matches(text).Select(match => match.Groups[1].Value)).Where(uuid => uuid != DotNetTemplate.GroupUuid)];
+        List<string> uuids = [.. Both().SelectMany(text => Uuid().Matches(text).Select(match => match.Groups[1].Value)).Where(uuid => uuid != ZabbixTemplateWriter.GroupUuid)];
 
         // CApiInputValidator::validateUuid: 32 hexadecimal digits, the version nibble 4, the variant bits 10.
         Assert.All(uuids, uuid => Assert.Matches("^[0-9a-f]{12}4[0-9a-f]{3}[89ab][0-9a-f]{15}$", uuid));
@@ -69,7 +69,7 @@ public sealed partial class DotNetTemplateTests
             Assert.All(item.Triggers, trigger => Assert.StartsWith(DotNetTemplate.App + ": ", trigger.Name, StringComparison.Ordinal));
         });
         Assert.All(DotNetTemplate.Graphs, graph => Assert.StartsWith(DotNetTemplate.App + ": ", graph.Name, StringComparison.Ordinal));
-        Assert.Equal(Normalized(texts[0], DotNetTemplateChecks.Passive), Normalized(texts[1], DotNetTemplateChecks.Active));
+        Assert.Equal(Normalized(texts[0], ZabbixTemplateChecks.Passive), Normalized(texts[1], ZabbixTemplateChecks.Active));
     }
 
     [Theory]
@@ -86,16 +86,16 @@ public sealed partial class DotNetTemplateTests
 
         JsonElement metrics = DotNetTesting.Json((await harness.AskAsync($"dotnet.app.metrics[{Application}]")).Value!);
         JsonElement info = DotNetTesting.Json((await harness.AskAsync($"dotnet.app.info[{Application}]")).Value!);
-        IReadOnlyList<DotNetTemplateItem> given = DotNetTemplate.For(Application, runtime);
+        IReadOnlyList<ZabbixTemplateItem> given = DotNetTemplate.For(Application, runtime);
         int major = DotNetTemplate.Major(runtime);
 
         Assert.Equal(DotNetTemplate.Items.Where(item => item.FirstMajor <= major && major <= item.LastMajor).Select(item => item.Key), given.Select(item => item.Key));
-        foreach (DotNetTemplateItem item in given.Where(item => item.Master == DotNetTemplate.MetricsKey))
+        foreach (ZabbixTemplateItem item in given.Where(item => item.Master == DotNetTemplate.MetricsKey))
         {
-            if (item.Metric is { } metric) Assert.True(metric.Find(metrics) is not null, $"{item.Key}: {metric.Text} finds nothing in {runtime}'s JSON");
+            if (item.Path is DotNetTemplateMetric metric) Assert.True(metric.Find(metrics) is not null, $"{item.Key}: {metric.Text} finds nothing in {runtime}'s JSON");
             else Assert.True(new DotNetTemplateMetric("dotnet.process.cpu.time", DotNetTemplateSeries.Sum).Find(metrics) is not null && new DotNetTemplateMetric(ZabbixDotNetCounterMap.ProcessorCountInstrument).Find(metrics) is > 0, $"{item.Key}: no CPU time or processor count");
         }
-        foreach (DotNetTemplateItem item in given.Where(item => item.Master == DotNetTemplate.InfoKey))
+        foreach (ZabbixTemplateItem item in given.Where(item => item.Master == DotNetTemplate.InfoKey))
         {
             string path = item.Steps[0].Parameters[0];
             Assert.True(Member(info, path) is { ValueKind: not JsonValueKind.Null }, $"{item.Key}: {path} finds nothing in {runtime}'s information");
@@ -121,7 +121,7 @@ public sealed partial class DotNetTemplateTests
         ZabbixDotNetEndpoint endpoint = harness.Process(1234, serviceName: Application);
         FakeSession session = await harness.AttachAsync($"dotnet.app.metrics[{Application}]");
         string state = DotNetTemplate.Discovered(DotNetTemplate.RunningKey, Application);
-        DotNetTemplateItem item = DotNetTemplate.Items.Single(found => found.Key == DotNetTemplate.RunningKey);
+        ZabbixTemplateItem item = DotNetTemplate.Items.Single(found => found.Key == DotNetTemplate.RunningKey);
 
         ZabbixAgentAnswer running = await harness.AskAsync(state);
         harness.Probe.Live(endpoint, ZabbixDotNetLiveness.Exited);
@@ -132,7 +132,7 @@ public sealed partial class DotNetTemplateTests
         ZabbixAgentAnswer unknown = await harness.AskAsync(DotNetTemplate.Discovered(DotNetTemplate.RunningKey, "billing"));
 
         Assert.Equal(("1", "0", "0"), (running.Value, exited.Value, unknown.Value));
-        Assert.Equal(DotNetTemplateItemKind.Agent, item.Kind);
+        Assert.Equal(ZabbixTemplateItemKind.Agent, item.Kind);
         Assert.Equal("max(/T/" + DotNetTemplate.RunningKey + ",{$DOTNET.APP.DOWN.TIME:\"" + DotNetTemplate.App + "\"})=0", Assert.Single(item.Triggers).Expression);
     }
 
@@ -140,10 +140,10 @@ public sealed partial class DotNetTemplateTests
     public void A_second_instance_gets_no_not_running_problem_and_each_runtime_its_own_GC_pause_trigger()
     {
         static bool Gets(string name, bool discovered, string application, string runtime) => DotNetTemplate.Discovers("TRIGGER_PROTOTYPE", name, discovered, application, runtime);
-        DotNetTemplateTrigger[] triggers = [.. DotNetTemplate.Items.SelectMany(item => item.Triggers)];
-        DotNetTemplateTrigger down = triggers.Single(trigger => trigger.Id == "trigger:not-running");
-        DotNetTemplateTrigger pause = triggers.Single(trigger => trigger.Id == "trigger:gc.pause");
-        DotNetTemplateTrigger timeInGc = triggers.Single(trigger => trigger.Id == "trigger:gc.pause.time-in-gc");
+        ZabbixTemplateTrigger[] triggers = [.. DotNetTemplate.Items.SelectMany(item => item.Triggers)];
+        ZabbixTemplateTrigger down = triggers.Single(trigger => trigger.Id == "trigger:not-running");
+        ZabbixTemplateTrigger pause = triggers.Single(trigger => trigger.Id == "trigger:gc.pause");
+        ZabbixTemplateTrigger timeInGc = triggers.Single(trigger => trigger.Id == "trigger:gc.pause.time-in-gc");
 
         Assert.True(Gets(down.Name, down.Discovered, Application, "10.0.14"));
         Assert.False(Gets(down.Name, down.Discovered, Application + "@1234", "10.0.14"));
@@ -165,7 +165,7 @@ public sealed partial class DotNetTemplateTests
         Assert.Equal(DotNetTemplate.Macros.Select(macro => macro.Name).Order(StringComparer.Ordinal), used.Order(StringComparer.Ordinal));
         // A pattern that starts with "@" names a global regular expression (7.0, "Regular expressions"), which no server has.
         Assert.All(DotNetTemplate.Overrides.SelectMany(over => over.Operations.Select(operation => operation.Pattern).Prepend(over.Pattern)), pattern => Assert.False(pattern.StartsWith('@'), pattern));
-        Assert.All(DotNetTemplate.Items.Where(item => item.Master is not null), item => Assert.Equal(DotNetTemplateItemKind.Agent, DotNetTemplate.Items.Single(master => master.Key == item.Master).Kind));
+        Assert.All(DotNetTemplate.Items.Where(item => item.Master is not null), item => Assert.Equal(ZabbixTemplateItemKind.Agent, DotNetTemplate.Items.Single(master => master.Key == item.Master).Kind));
         Assert.All(DotNetTemplate.Items.SelectMany(item => item.Triggers).SelectMany(trigger => TemplateKey().Matches(trigger.Expression)), match => Assert.Contains(match.Groups[1].Value, keys));
         Assert.All(DotNetTemplate.Items.Where(item => item.Formula is not null), item => Assert.Contains(CalculatedKey().Match(item.Formula!).Groups[1].Value, keys));
         Assert.All(DotNetTemplate.Graphs.SelectMany(graph => graph.Items), entry => Assert.Contains(entry.Key, keys));
@@ -177,13 +177,13 @@ public sealed partial class DotNetTemplateTests
     [Fact]
     public void The_description_ends_with_the_notice_and_the_vendor_names_the_SDK_s_version()
     {
-        string notice = DotNetTemplate.Notice();
-        string version = DotNetTemplate.SdkVersion();
+        string notice = ZabbixTemplateWriter.Notice();
+        string version = ZabbixTemplateWriter.SdkVersion();
 
         Assert.All(Both(), text =>
         {
             Assert.Contains("\n        " + notice + "\n", text, StringComparison.Ordinal);
-            Assert.Contains("      vendor:\n        name: " + DotNetTemplate.Vendor + "\n        version: " + ZabbixTemplateYaml.Scalar(version) + "\n", text, StringComparison.Ordinal);
+            Assert.Contains("      vendor:\n        name: " + ZabbixTemplateWriter.Vendor + "\n        version: " + ZabbixTemplateYaml.Scalar(version) + "\n", text, StringComparison.Ordinal);
         });
     }
 
@@ -242,17 +242,17 @@ public sealed partial class DotNetTemplateTests
             ZabbixTemplateYaml.Write(["a comment"], document));
     }
 
-    private static DotNetTemplateChecks Checks(string checks) => checks == "active" ? DotNetTemplateChecks.Active : DotNetTemplateChecks.Passive;
+    private static ZabbixTemplateChecks Checks(string checks) => checks == "active" ? ZabbixTemplateChecks.Active : ZabbixTemplateChecks.Passive;
 
     private static string[] Both()
     {
-        string version = DotNetTemplate.SdkVersion();
-        string notice = DotNetTemplate.Notice();
-        return [DotNetTemplate.Yaml(DotNetTemplateChecks.Passive, version, notice), DotNetTemplate.Yaml(DotNetTemplateChecks.Active, version, notice)];
+        string version = ZabbixTemplateWriter.SdkVersion();
+        string notice = ZabbixTemplateWriter.Notice();
+        return [DotNetTemplate.Yaml(ZabbixTemplateChecks.Passive, version, notice), DotNetTemplate.Yaml(ZabbixTemplateChecks.Active, version, notice)];
     }
 
     // The text with its template's name, its active checks' type and its uuids written alike.
-    private static string Normalized(string text, DotNetTemplateChecks checks)
+    private static string Normalized(string text, ZabbixTemplateChecks checks)
         => ActiveType().Replace(Uuid().Replace(text.Replace(DotNetTemplate.Name(checks), "<template>", StringComparison.Ordinal), "uuid: <uuid>"), string.Empty);
 
     private static JsonElement? Member(JsonElement root, string path)

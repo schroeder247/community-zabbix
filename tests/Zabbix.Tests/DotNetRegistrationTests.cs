@@ -11,19 +11,19 @@ using Microsoft.Extensions.Options;
 namespace Community.Zabbix.Tests;
 
 /// <summary>
-/// <c>AddDotNetApplications</c> and <c>ConfigureDotNetApplications</c> on any agent that answers keys: the six keys in the
+/// <c>AddDotNetApplications</c> and <c>ConfigureDotNetApplications</c> on any agent that answers keys: the seven keys in the
 /// active and the passive agent's tables, one provider however often the verb is called, names that add up, a section that
-/// binds every setting, each validation rule failing the build, an agent the application constructed, and the trimming
-/// attributes on the verbs.
+/// binds every setting, each validation rule failing the build, the runtime's limits reaching a session's arguments, an
+/// agent the application constructed, and the trimming attributes on the verbs.
 /// </summary>
 public sealed class DotNetRegistrationTests
 {
-    private static readonly string[] Keys = ["dotnet.app.discovery", "dotnet.app.info", "dotnet.app.metrics", "dotnet.app.running", "dotnet.metric", "dotnet.metric.discovery"];
+    private static readonly string[] Keys = ["dotnet.app.discovery", "dotnet.app.get", "dotnet.app.info", "dotnet.app.metrics", "dotnet.app.running", "dotnet.metric", "dotnet.metric.discovery"];
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
     [Fact]
-    public async Task The_active_and_the_passive_agent_answer_the_six_keys_and_share_one_provider()
+    public async Task The_active_and_the_passive_agent_answer_the_seven_keys_and_share_one_provider()
     {
         var services = new ServiceCollection();
         services.AddZabbixActiveAgent("web-01").AddServer("127.0.0.1").AddDotNetApplications();
@@ -57,6 +57,8 @@ public sealed class DotNetRegistrationTests
             ["Applications:0"] = "orders-*",
             ["Applications:1"] = "billing",
             ["MaxApplications"] = "7",
+            ["MaxHistograms"] = "200",
+            ["MaxTimeSeries"] = "5000",
             ["IncludeDefaultMeters"] = "false",
             ["MeterNames:0"] = "Orders",
             ["Meters:Interval"] = "00:00:30",
@@ -73,6 +75,7 @@ public sealed class DotNetRegistrationTests
 
         Assert.Equal(["orders-*", "billing"], options.Applications);
         Assert.Equal((7, false, true), (options.MaxApplications, options.IncludeDefaultMeters, options.IncludeCommandLine));
+        Assert.Equal((200, 5000), (options.MaxHistograms, options.MaxTimeSeries));
         Assert.Equal(["Orders"], options.MeterNames);
         Assert.Equal((TimeSpan.FromSeconds(30), 25), (options.Meters.Interval, options.Meters.MaxSeriesPerInstrument));
         Assert.Equal(ZabbixHistogramStatistics.Percentile95 | ZabbixHistogramStatistics.Count, options.Meters.HistogramStatistics);
@@ -85,6 +88,7 @@ public sealed class DotNetRegistrationTests
         var options = new ZabbixDotNetApplicationOptions();
 
         Assert.Equal((TimeSpan.FromSeconds(10), 100, 50, true), (options.Meters.Interval, options.Meters.MaxSeriesPerInstrument, options.MaxApplications, options.IncludeDefaultMeters));
+        Assert.Equal((20, 1000), (options.MaxHistograms, options.MaxTimeSeries));
         Assert.Equal(ZabbixHistogramStatistics.Summary | ZabbixHistogramStatistics.Percentiles, options.Meters.HistogramStatistics);
     }
 
@@ -102,6 +106,11 @@ public sealed class DotNetRegistrationTests
     [InlineData("a line break in a meter", "split or quote the runtime's list of meters")]
     [InlineData("no applications at all", "MaxApplications")]
     [InlineData("a thousand and one applications", "MaxApplications")]
+    [InlineData("no histogram series", "MaxHistograms")]
+    [InlineData("a thousand and one histogram series", "MaxHistograms")]
+    [InlineData("no time series", "MaxTimeSeries")]
+    [InlineData("a hundred thousand and one time series", "MaxTimeSeries")]
+    [InlineData("more histogram series than series", "MaxHistograms (50) is more than MaxTimeSeries (40)")]
     [InlineData("no series", "MaxSeriesPerInstrument")]
     [InlineData("a tag named twice", "names a tag twice")]
     public void Each_rule_of_the_options_fails_the_build_naming_it(string mistake, string message)
@@ -123,6 +132,11 @@ public sealed class DotNetRegistrationTests
                 case "a line break in a meter": options.MeterNames.Add("Orders\nBilling"); break;
                 case "no applications at all": options.MaxApplications = 0; break;
                 case "a thousand and one applications": options.MaxApplications = 1001; break;
+                case "no histogram series": options.MaxHistograms = 0; break;
+                case "a thousand and one histogram series": options.MaxHistograms = 1001; break;
+                case "no time series": options.MaxTimeSeries = 0; break;
+                case "a hundred thousand and one time series": options.MaxTimeSeries = 100_001; break;
+                case "more histogram series than series": (options.MaxHistograms, options.MaxTimeSeries) = (50, 40); break;
                 case "no series": options.Meters.MaxSeriesPerInstrument = 0; break;
                 case "a tag named twice": options.Meters.Instruments["orders.placed"] = new ZabbixInstrumentOptions { Tags = { "a", "a" } }; break;
             }
@@ -131,6 +145,21 @@ public sealed class DotNetRegistrationTests
         InvalidOperationException failure = Assert.Throws<InvalidOperationException>(() => builder.Build());
 
         Assert.Contains(message, failure.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_runtime_s_limits_are_the_options_and_reach_the_session_s_arguments()
+    {
+        ZabbixDotNetSessionPlan defaults = ZabbixDotNetSessionPlan.For(8, DotNetTesting.Settings(), countersForced: false);
+        ZabbixDotNetSessionPlan raised = ZabbixDotNetSessionPlan.For(8, DotNetTesting.Settings(options => (options.MaxHistograms, options.MaxTimeSeries) = (200, 5000)), countersForced: false);
+
+        static (string, string) Limits(ZabbixDotNetSessionPlan plan)
+        {
+            IReadOnlyDictionary<string, string> arguments = plan.Providers.Single(provider => provider.Name == ZabbixDotNetMeterEvents.MetricsProvider).Arguments;
+            return (arguments["MaxHistograms"], arguments["MaxTimeSeries"]);
+        }
+        Assert.Equal(("20", "1000"), Limits(defaults));
+        Assert.Equal(("200", "5000"), Limits(raised));
     }
 
     [Fact]

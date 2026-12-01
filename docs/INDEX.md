@@ -31,7 +31,7 @@ Each guide starts with the piece on its own and, where it registers in a host, e
 | [Agents](guides/zabbix-agents.md) | The push, active, and passive agents, and their lifetime, status, and health |
 | [Items](guides/items.md) | The keys an agent answers: handlers, providers, and PowerShell scriptblocks |
 | [Plugins](guides/plugins.md) | Item keys loaded from a folder |
-| [.NET applications](guides/dotnet-applications.md) | The other .NET applications on an agent's host: the templates that read them, the keys, the metrics JSON and its JSONPaths, and what each runtime gives |
+| [.NET applications](guides/dotnet-applications.md) | The other .NET applications on an agent's host: the templates that read them and ASP.NET Core's, the keys, the metrics JSON and its JSONPaths, and what each runtime gives |
 | [Bundled items](guides/bundled-items.md) | Zabbix's own keys that every agent answers, by family and platform, and the `AllowKey` and `DenyKey` rules |
 | [Stores](guides/stores.md) | Keeping values until the server has them: memory, persistent, and EF Core stores |
 | [Proxies](guides/proxies.md) | The active and passive proxies |
