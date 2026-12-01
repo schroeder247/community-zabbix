@@ -108,32 +108,12 @@ public sealed class ZabbixClientBuilder : IZabbixClientBuilder
     {
         if (_built) throw new InvalidOperationException("This builder has built its client. Create another builder for another client.");
         _built = true;
-        ServiceProvider container;
-        try
-        {
-            container = Compose();
-        }
-        catch (Exception unbuilt) when (unbuilt is OptionsValidationException or AggregateException)
-        {
-            throw Unbuilt(unbuilt);
-        }
-
-        bool owned = false;
-        try
+        return ZabbixOptionsCheck.Build("The client", Compose, container =>
         {
             ZabbixClient client = container.GetRequiredKeyedService<ZabbixClient>(Name);
             client.OwnContainer(container);
-            owned = true;
             return client;
-        }
-        catch (OptionsValidationException invalid)
-        {
-            throw Unbuilt(invalid);
-        }
-        finally
-        {
-            if (!owned) container.Dispose();
-        }
+        });
     }
 
     /// <summary>
@@ -148,38 +128,15 @@ public sealed class ZabbixClientBuilder : IZabbixClientBuilder
     internal static ServiceProvider Compose(Uri endpoint, ZabbixCredential credential)
     {
         ZabbixClientBuilder builder = new ZabbixClientBuilder().WithEndpoint(endpoint).WithCredential(credential);
-        try
-        {
-            return builder.Compose();
-        }
-        catch (OptionsValidationException invalid)
-        {
-            throw ZabbixOptionsCheck.InvalidArgument(nameof(endpoint), invalid);
-        }
+        return ZabbixOptionsCheck.Build(builder.Compose, static container => container,
+            static failure => failure is OptionsValidationException invalid ? ZabbixOptionsCheck.InvalidArgument(nameof(endpoint), invalid) : failure);
     }
 
-    // The builder's container, checked as a host checks at start: every registration it can construct, and the options it
-    // validates on start. A failure releases what the container built.
+    // The builder's container, which checks every registration it can construct; the one Build() core checks the options it
+    // validates on start, and releases the container when they fail.
     private ServiceProvider Compose()
     {
         _services.MakeReadOnly();
-        ServiceProvider container = _services.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
-        try
-        {
-            container.GetService<IStartupValidator>()?.Validate();
-            return container;
-        }
-        catch
-        {
-            container.Dispose();
-            throw;
-        }
-    }
-
-    // What fails here is the builder's state: the message says what to set, and the failure inside holds each one.
-    private static InvalidOperationException Unbuilt(Exception failure)
-    {
-        string reasons = failure is AggregateException { InnerExceptions: var inner } ? string.Join("; ", inner.Select(each => each.Message)) : failure.Message;
-        return new InvalidOperationException($"The client can't be built as it's set: {reasons}", failure);
+        return _services.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
     }
 }

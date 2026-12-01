@@ -10,7 +10,7 @@ internal static class ZabbixServerActiveValidation
 {
     public static ValidateOptionsResult Validate(string? serverActive)
     {
-        if (string.IsNullOrWhiteSpace(serverActive)) return ValidateOptionsResult.Fail("ServerActive needs at least one node (AddServer, or a ServerActive value such as \"zbx1;zbx2,proxy-b\")");
+        if (string.IsNullOrWhiteSpace(serverActive)) return ValidateOptionsResult.Fail("ServerActive needs at least one node (AddServer, or a ServerActive value such as \"zbx1;zbx2,proxy-b\").");
         return ZabbixServerActive.TryParse(serverActive, CultureInfo.InvariantCulture, out _, out string? error) ? ValidateOptionsResult.Success : ValidateOptionsResult.Fail(error);
     }
 

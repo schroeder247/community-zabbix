@@ -53,11 +53,13 @@ public sealed partial class DesignConformanceTests
     /// <summary>
     /// A validation failure is a message too: an <see cref="Microsoft.Extensions.Options.OptionsValidationException"/>
     /// joins them into its own, and a constructor's <see cref="ArgumentException"/> carries them. Read on the client's side
-    /// (the SDK and the options it shares in Abstractions), where an option is set in code or in a document.
+    /// (the SDK and the options it shares in Abstractions), where an option is set in code or in a document, and in the wire,
+    /// the agents and the proxies, whose options a builder's <c>Build()</c> or a start refuses with these messages.
     /// </summary>
     [Fact]
     public void Validation_messages_are_sentences()
-        => AssertNone(FragmentValidationMessages(Sources.Library.Where(tree => IsUnder(tree, "Zabbix.Sdk") || IsUnder(tree, "Zabbix.Abstractions"))));
+        => AssertNone(FragmentValidationMessages(Sources.Library.Where(tree => IsUnder(tree, "Zabbix.Sdk") || IsUnder(tree, "Zabbix.Abstractions")
+            || IsUnder(tree, "Zabbix.Wire") || IsUnder(tree, "Zabbix.Agent") || IsUnder(tree, "Zabbix.Proxy"))));
 
     [Fact]
     public void The_validation_message_rule_reads_results_failures_and_validation_exceptions()

@@ -27,7 +27,7 @@ internal sealed class ZabbixProxyServersValidator : IValidateOptions<ZabbixProxy
         ArgumentNullException.ThrowIfNull(options);
         if (_proxy is not null && _proxy != name) return ValidateOptionsResult.Skip;
         if (string.IsNullOrWhiteSpace(options.Server))
-            return ValidateOptionsResult.Fail("Server is required: the server or HA cluster the proxy reports to (WithServer, or a Server entry)");
+            return ValidateOptionsResult.Fail("Server is required: the server or HA cluster the proxy reports to (WithServer, or a Server entry).");
         if (!ZabbixServerActive.TryParse(options.Server.AsSpan(), CultureInfo.InvariantCulture, out ZabbixServerActive? server, out string? error))
             return ValidateOptionsResult.Fail($"Server \"{options.Server}\" isn't a server: {error}");
         return server.Count == 1

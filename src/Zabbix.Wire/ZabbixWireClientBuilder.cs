@@ -1,6 +1,7 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.Diagnostics.Metrics;
+using Community.Zabbix.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
@@ -15,9 +16,9 @@ namespace Community.Zabbix;
 /// needs no builder: <c>new ZabbixWireClient("zbx-server-01")</c>.
 /// </summary>
 /// <remarks>
-/// The builder holds a container of its own, <see cref="Services"/>, and <see cref="Build"/> registers the client there
-/// with <see cref="ZabbixWireClientServiceCollectionExtensions.AddZabbixWireClient(IServiceCollection, string)"/>, the
-/// registration an application with a host makes. The client it returns owns that container and disposes it.
+/// The builder holds a container of its own, <see cref="Services"/>, where it registers the client with
+/// <see cref="ZabbixWireClientServiceCollectionExtensions.AddZabbixWireClient(IServiceCollection, string)"/>, the
+/// registration an application with a host makes. The client <see cref="Build"/> returns owns that container and disposes it.
 /// </remarks>
 /// <example>
 /// <code language="csharp">
@@ -34,9 +35,7 @@ public sealed class ZabbixWireClientBuilder : IZabbixWireClientBuilder
     private bool _built;
 
     /// <summary>A builder with nothing set. The client it builds reads from agents only, until a server is added.</summary>
-    public ZabbixWireClientBuilder()
-    {
-    }
+    public ZabbixWireClientBuilder() => _services.AddZabbixWireClient(Name);
 
     /// <summary>The client's name in <see cref="Services"/>: <see cref="Options.DefaultName"/>, since it's the one client there.</summary>
     public string Name => Options.DefaultName;
@@ -92,41 +91,20 @@ public sealed class ZabbixWireClientBuilder : IZabbixWireClientBuilder
     /// </summary>
     /// <returns>The client, which you must dispose.</returns>
     /// <exception cref="InvalidOperationException">
-    /// <see cref="Build"/> ran before, or the options don't validate: the message says what to set, and the
-    /// <see cref="OptionsValidationException"/> inside holds each failure.
+    /// <see cref="Build"/> ran before, the options don't validate, or a service <see cref="Services"/> registered can't be
+    /// built: the message says what to set, and the exception inside, an <see cref="OptionsValidationException"/> for the
+    /// options, holds each failure.
     /// </exception>
     public ZabbixWireClient Build()
     {
         if (_built) throw new InvalidOperationException("This builder has built its client. Create another builder for another client.");
         _built = true;
-        _services.AddZabbixWireClient(Name);
         _services.MakeReadOnly();
-
-        ServiceProvider container = _services.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
-        bool owned = false;
-        try
+        return ZabbixOptionsCheck.Build("The wire client", () => _services.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true }), container =>
         {
-            ZabbixWireClient client = Resolve(container);
+            ZabbixWireClient client = container.GetRequiredKeyedService<ZabbixWireClient>(Name);
             client.OwnContainer(container);
-            owned = true;
             return client;
-        }
-        finally
-        {
-            if (!owned) container.Dispose();
-        }
-    }
-
-    // The registration's factory reads the named options, which validate there: what fails is this builder's state.
-    private ZabbixWireClient Resolve(ServiceProvider container)
-    {
-        try
-        {
-            return container.GetRequiredKeyedService<ZabbixWireClient>(Name);
-        }
-        catch (OptionsValidationException invalid)
-        {
-            throw new InvalidOperationException($"The wire client can't be built as it's set: {invalid.Message}", invalid);
-        }
+        });
     }
 }

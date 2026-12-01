@@ -105,7 +105,7 @@ public sealed class ZabbixProxyOptions : IValidatableObject
     internal ZabbixPeerResolverCallback? Resolve { get; set; }
 
     /// <summary>Why a passive proxy without <see cref="Version"/> is refused, as the validator and the host say it.</summary>
-    internal const string PassiveVersionRequired = "Version is required for a passive proxy: set it to the server's version (major.minor[.patch]); the server never tells a passive proxy its own, and one of another major.minor is never configured";
+    internal const string PassiveVersionRequired = "Version is required for a passive proxy: set it to the server's version (major.minor[.patch]). The server never tells a passive proxy its own, and one of another major.minor is never configured.";
 
     /// <summary>The version, parsed; valid once the options are validated.</summary>
     internal ZabbixComponentVersion ProtocolVersion => Version is null ? ZabbixProxyProtocol.Default
@@ -139,7 +139,7 @@ public sealed class ZabbixProxyOptions : IValidatableObject
         => Hosting.ZabbixOptionsRanges.Failures(
             Hosting.ZabbixOptionsRanges.Duration(ConfigurationInterval, nameof(ConfigurationInterval)),
             Hosting.ZabbixOptionsRanges.Duration(DataInterval, nameof(DataInterval)),
-            Hosting.ZabbixOptionsRanges.Duration(OfflineBuffer, nameof(OfflineBuffer), longest: TimeSpan.FromHours(720)),
+            Hosting.ZabbixOptionsRanges.Duration(OfflineBuffer, nameof(OfflineBuffer), longest: TimeSpan.FromHours(720), shortest: TimeSpan.FromHours(1)),   // ProxyOfflineBuffer's 1 to 720 hours
             Hosting.ZabbixOptionsRanges.Duration(DrainTimeout, nameof(DrainTimeout), zeroAllowed: true));
 }
 

@@ -226,7 +226,9 @@ public sealed class ListenerTests
         var options = new ZabbixListenerOptions { Address = "127.0.0.1", Port = 0 };
         await using var listener = new ZabbixListener(options, Echo, Transport());
 
-        OptionsValidationException refused = await Assert.ThrowsAsync<OptionsValidationException>(() => listener.OnStartingAsync(TestContext.Current.CancellationToken));
+        // The component's state, as every component's start says it (ADR 0010 section 3), with each failure inside.
+        InvalidOperationException failed = await Assert.ThrowsAsync<InvalidOperationException>(() => listener.StartAsync(TestContext.Current.CancellationToken));
+        OptionsValidationException refused = Assert.IsType<OptionsValidationException>(failed.InnerException);
 
         Assert.Contains(refused.Failures, failure => failure.Contains("empty", StringComparison.Ordinal));
         Assert.DoesNotContain(refused.Failures, failure => failure.Contains("AllowedPeers: AllowedPeers", StringComparison.Ordinal));   // the setting is named once

@@ -103,34 +103,14 @@ public sealed class ZabbixListenerBuilder : IZabbixListenerBuilder
         ThrowIfBuilt();
         _built = true;
         _services.MakeReadOnly();
-        ServiceProvider container = _services.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
-        bool owned = false;
-        try
+        return Hosting.ZabbixOptionsCheck.Build("The listener", () => _services.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true }), container =>
         {
-            try
-            {
-                if (container.GetRequiredService<IOptionsMonitor<ZabbixListenerOptions>>().Get(Name).Conversation is null)
-                    throw new InvalidOperationException("The listener can't be built as it's set: OnRequest says what answers a request.");
-                container.GetService<IStartupValidator>()?.Validate();
-            }
-            catch (OptionsValidationException invalid)
-            {
-                throw new InvalidOperationException($"The listener can't be built as it's set: {invalid.Message}", invalid);
-            }
-            catch (AggregateException invalid) when (invalid.InnerExceptions.All(failure => failure is OptionsValidationException))
-            {
-                string message = string.Join("; ", invalid.InnerExceptions.Select(failure => failure.Message));
-                throw new InvalidOperationException($"The listener can't be built as it's set: {message}", invalid);
-            }
+            if (container.GetRequiredService<IOptionsMonitor<ZabbixListenerOptions>>().Get(Name).Conversation is null)
+                throw new InvalidOperationException("The listener can't be built as it's set: OnRequest says what answers a request.");
             ZabbixListener listener = container.GetRequiredKeyedService<ZabbixListener>(Name);
             listener.OwnContainer(container);
-            owned = true;
             return listener;
-        }
-        finally
-        {
-            if (!owned) container.Dispose();
-        }
+        });
     }
 
     private void ThrowIfBuilt()

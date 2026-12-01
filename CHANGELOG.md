@@ -850,6 +850,11 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   use it, and they're corrected: the custom proxy's scheduler tick doesn't wait for its checks, GettingStarted bounds
   its send, and the Windows services sample reads past a service its account may not open instead of failing the
   whole discovery (`ServiceController` wraps the refusal in an `InvalidOperationException`).
+- **Breaking: `ZabbixListener.StartAsync` throws `InvalidOperationException`** for options that don't validate, with
+  the `OptionsValidationException` inside, as every component's start does. Every standalone builder's `Build()` runs
+  one core, so `ZabbixWireClient.CreateBuilder().Build()` also runs the host's start validators and turns a
+  registration it can't build into `InvalidOperationException`. A proxy option out of range is refused once, by its own
+  rule (`OfflineBuffer` from 1 to 720 hours), and a push agent on the EF store with `DropNewest` is refused at `Build()`.
 
 ### Known limitations
 

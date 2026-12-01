@@ -162,7 +162,10 @@ public sealed class ZabbixListener : IHostedLifecycleService, IAsyncDisposable, 
     /// </summary>
     /// <param name="cancellationToken">Cancels the bind.</param>
     /// <returns>A task that completes when the listener accepts connections; <see cref="LocalEndPoint"/> then names where it's bound.</returns>
-    /// <exception cref="OptionsValidationException">The options don't validate: the exception holds each failure.</exception>
+    /// <exception cref="InvalidOperationException">
+    /// The options don't validate: the message says what to set, and the <see cref="OptionsValidationException"/> inside holds
+    /// each failure.
+    /// </exception>
     /// <exception cref="ObjectDisposedException">The listener was disposed.</exception>
     public Task StartAsync(CancellationToken cancellationToken = default)
     {
@@ -211,12 +214,14 @@ public sealed class ZabbixListener : IHostedLifecycleService, IAsyncDisposable, 
 
     Task IHostedLifecycleService.StoppedAsync(CancellationToken cancellationToken) => OnStoppedAsync(cancellationToken);
 
-    /// <summary>Validates the options (<see cref="OptionsValidationException"/> when they are wrong) and binds the port.</summary>
+    /// <summary>
+    /// Validates the options and binds the port. Options that don't validate are the listener's state, as for every
+    /// component (ADR 0010 section 3): an <see cref="InvalidOperationException"/> with the failures inside.
+    /// </summary>
     /// <param name="cancellationToken">Cancels the bind.</param>
     internal async Task OnStartingAsync(CancellationToken cancellationToken)
     {
-        ValidateOptionsResult valid = new ZabbixListenerOptionsValidator().Validate(null, _options);
-        if (valid.Failed) throw new OptionsValidationException(Options.DefaultName, typeof(ZabbixListenerOptions), valid.Failures);
+        Hosting.ZabbixOptionsCheck.RequireValid(nameof(ZabbixListener), _options, new ZabbixListenerOptionsValidator());
         var admission = new Admission(_options, _logger, _time);
         if (Interlocked.CompareExchange(ref _admission, admission, null) is not null)
         {

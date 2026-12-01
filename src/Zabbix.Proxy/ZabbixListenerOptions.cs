@@ -116,7 +116,7 @@ public class ZabbixListenerOptions : IValidatableObject
     {
         if (Hosting.ZabbixOptionsRanges.Duration(Timeout, nameof(Timeout)) is { } timeout) yield return timeout;
         if (!IPAddress.TryParse(Address, out _))
-            yield return new ValidationResult($"Address \"{Address}\" is not an IP address", [nameof(Address)]);
+            yield return new ValidationResult($"Address \"{Address}\" is not an IP address.", [nameof(Address)]);
         if (!ZabbixAllowedPeers.TryParse(string.Join(',', AllowedPeers), out _, out string? peers))
             yield return new ValidationResult(peers, [nameof(AllowedPeers)]);                  // the validator names the member
     }
@@ -126,11 +126,11 @@ public class ZabbixListenerOptions : IValidatableObject
     {
         const ZabbixTlsAcceptModes known = ZabbixTlsAcceptModes.Unencrypted | ZabbixTlsAcceptModes.Psk | ZabbixTlsAcceptModes.Certificate;
         if (TlsAccept == ZabbixTlsAcceptModes.None || (TlsAccept & ~known) != 0)
-            yield return new ValidationResult($"TlsAccept {(int)TlsAccept} is not a set of unencrypted (1), psk (2) and cert (4)", [nameof(TlsAccept)]);
+            yield return new ValidationResult($"TlsAccept {(int)TlsAccept} is not a set of unencrypted (1), psk (2) and cert (4).", [nameof(TlsAccept)]);
         if (Tls is { Mode: not ZabbixTlsConnectMode.Unencrypted })
-            yield return new ValidationResult("Tls.Mode is the connecting side's word; a listener says what it accepts with TlsAccept", [nameof(Tls)]);
+            yield return new ValidationResult("Tls.Mode is the connecting side's word; a listener says what it accepts with TlsAccept.", [nameof(Tls)]);
         if (TlsAccept.HasFlag(ZabbixTlsAcceptModes.Certificate) && !HasCertificateAndKey(Tls))
-            yield return new ValidationResult("TlsAccept includes cert: Tls.CertificateFile and Tls.KeyFile, or the certificate WithCertificate gives, are required", [nameof(Tls)]);
+            yield return new ValidationResult("TlsAccept includes cert: Tls.CertificateFile and Tls.KeyFile, or the certificate WithCertificate gives, are required.", [nameof(Tls)]);
     }
 
     // Upstream's dependencies (tls_validate.c): a key and its certificate, a PSK and its identity, come in pairs; a CRL, an
@@ -143,9 +143,9 @@ public class ZabbixListenerOptions : IValidatableObject
     private IEnumerable<ValidationResult> ValidateCertificatePair()
     {
         if (Tls is not null && !HasCertificate(Tls) && HasCertificateCompanion(Tls))
-            yield return new ValidationResult("Tls.KeyFile, CaFile, CrlFile, PeerCertificateIssuer and PeerCertificateSubject are used only with Tls.CertificateFile, or the certificate WithCertificate gives", [nameof(Tls)]);
+            yield return new ValidationResult("Tls.KeyFile, CaFile, CrlFile, PeerCertificateIssuer and PeerCertificateSubject are used only with Tls.CertificateFile, or the certificate WithCertificate gives.", [nameof(Tls)]);
         if (!TlsAccept.HasFlag(ZabbixTlsAcceptModes.Certificate) && Tls is not null && HasCertificate(Tls))
-            yield return new ValidationResult("a certificate is set but TlsAccept does not include cert: the certificate would never be used", [nameof(Tls), nameof(TlsAccept)]);
+            yield return new ValidationResult("A certificate is set but TlsAccept does not include cert: the certificate would never be used.", [nameof(Tls), nameof(TlsAccept)]);
     }
 
     // This end's certificate, as a file or as the object a builder's WithCertificate gives.
@@ -159,9 +159,9 @@ public class ZabbixListenerOptions : IValidatableObject
     private IEnumerable<ValidationResult> ValidatePskPair()
     {
         if (string.IsNullOrEmpty(Tls?.PskIdentity) != string.IsNullOrEmpty(Tls?.Psk))
-            yield return new ValidationResult("Tls.PskIdentity and Tls.Psk are set together or not at all", [nameof(Tls)]);
+            yield return new ValidationResult("Tls.PskIdentity and Tls.Psk are set together or not at all.", [nameof(Tls)]);
         if (!TlsAccept.HasFlag(ZabbixTlsAcceptModes.Psk) && HasAnyPsk())
-            yield return new ValidationResult("a pre-shared key is set but TlsAccept does not include psk: the key would never be used", [nameof(Tls), nameof(AllowedPsks), nameof(TlsAccept)]);
+            yield return new ValidationResult("A pre-shared key is set but TlsAccept does not include psk: the key would never be used.", [nameof(Tls), nameof(AllowedPsks), nameof(TlsAccept)]);
     }
 
     private static bool HasCertificateCompanion(ZabbixTlsOptions tls)
@@ -175,15 +175,15 @@ public class ZabbixListenerOptions : IValidatableObject
         if (!TlsAccept.HasFlag(ZabbixTlsAcceptModes.Psk)) yield break;
         IReadOnlyList<KeyValuePair<string, string>> keys = PskTable();
         if (keys.Count == 0)
-            yield return new ValidationResult("TlsAccept includes psk: Tls.PskIdentity and Tls.Psk, or AllowedPsks, are required", [nameof(Tls), nameof(AllowedPsks)]);
+            yield return new ValidationResult("TlsAccept includes psk: Tls.PskIdentity and Tls.Psk, or AllowedPsks, are required.", [nameof(Tls), nameof(AllowedPsks)]);
         foreach ((string identity, string key) in keys)
         {
             if (string.IsNullOrEmpty(identity))
-                yield return new ValidationResult("a PSK identity is never empty", [nameof(AllowedPsks)]);
+                yield return new ValidationResult("A PSK identity is never empty.", [nameof(AllowedPsks)]);
             else if (Encoding.UTF8.GetByteCount(identity) > MaxPskIdentityBytes)
-                yield return new ValidationResult($"a PSK identity is at most {MaxPskIdentityBytes} bytes of UTF-8, as upstream reads it", [nameof(AllowedPsks)]);
+                yield return new ValidationResult($"A PSK identity is at most {MaxPskIdentityBytes} bytes of UTF-8, as upstream reads it.", [nameof(AllowedPsks)]);
             else if (!IsPsk(key))
-                yield return new ValidationResult($"the PSK for identity \"{identity}\" is not an even number of hex digits, 32 to 512", [nameof(AllowedPsks)]);
+                yield return new ValidationResult($"The PSK for identity \"{identity}\" is not an even number of hex digits, 32 to 512.", [nameof(AllowedPsks)]);
         }
     }
 

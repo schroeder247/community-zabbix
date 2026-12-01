@@ -53,8 +53,8 @@ builder.WithTrapper(10051, o =>
 - You must write out "everyone", as `0.0.0.0/0,::/0`.
 - A name is resolved on each connection, and the operating system's resolver caches it. A name that doesn't resolve matches nothing
   (event 6006).
-- An empty list is refused. `Build()` throws `InvalidOperationException` saying what to set, and a host's validation at start
-  throws `OptionsValidationException`.
+- An empty list is refused. `Build()`, and `StartAsync` on a listener you construct, throw `InvalidOperationException` saying
+  what to set, and a host's validation at start throws `OptionsValidationException`.
 - The builders of a passive agent, a proxy, and a listener take its peers typed: `AllowPeer(IPNetwork.Parse("10.0.0.0/8"))`,
   `AllowPeer(IPAddress)`, or `AllowPeer("zbx-01.example")` for a DNS name. Each call adds one entry.
 

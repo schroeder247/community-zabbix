@@ -101,6 +101,23 @@ public sealed class AdversarialOptionsTests
         Assert.Contains(member, result.FailureMessage, StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData(nameof(ZabbixProxyOptions.ConfigurationInterval), 0)]
+    [InlineData(nameof(ZabbixProxyOptions.DataInterval), 0)]
+    [InlineData(nameof(ZabbixProxyOptions.OfflineBuffer), 1800)]                           // under ProxyOfflineBuffer's hour
+    public void A_proxy_option_out_of_range_is_refused_once_by_its_options_own_rule(string member, int seconds)
+    {
+        var options = new ZabbixProxyOptions();
+        options.Trapper.AllowedPeers.Add("127.0.0.1");
+        typeof(ZabbixProxyOptions).GetProperty(member)!.SetValue(options, TimeSpan.FromSeconds(seconds));
+
+        ValidateOptionsResult generated = new ZabbixProxyOptionsValidator().Validate("proxy-01", options);
+        ValidateOptionsResult protocol = new Proxy.ZabbixProxyProtocolValidator().Validate("proxy-01", options);
+
+        Assert.Single(generated.Failures ?? [], failure => failure.Contains(member, StringComparison.Ordinal));
+        Assert.False(protocol.Failed);
+    }
+
     [Fact]
     public void A_proxy_drain_window_of_zero_is_valid_it_means_no_drain()
     {

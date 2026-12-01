@@ -1,5 +1,6 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 
 namespace Community.Zabbix.Hosting;
@@ -7,7 +8,8 @@ namespace Community.Zabbix.Hosting;
 /// <summary>
 /// Holds what a component constructed directly was given to the validators a registration runs at start: the one rule for
 /// every package, so a constructor's bad argument is an <see cref="ArgumentException"/> and a component's bad state an
-/// <see cref="InvalidOperationException"/> (Framework Design Guidelines, standard exception types).
+/// <see cref="InvalidOperationException"/> (Framework Design Guidelines, standard exception types). It is also every
+/// standalone builder's one <c>Build()</c> core.
 /// </summary>
 internal static class ZabbixOptionsCheck
 {
@@ -49,6 +51,90 @@ internal static class ZabbixOptionsCheck
     {
         ArgumentNullException.ThrowIfNull(failure);
         return new ArgumentException(string.Join(" ", failure.Failures), parameter, failure);
+    }
+
+    /// <summary>
+    /// The one <c>Build()</c> of the standalone builders (ADR 0013 section 1): the container <paramref name="compose"/> builds,
+    /// checked as a host checks at start (every registration it can construct, and the options it validates on start), and
+    /// what <paramref name="take"/> makes of it. What fails is the builder's state: an <see cref="InvalidOperationException"/>
+    /// that says what to set, with the failure inside. A failure releases what the container built.
+    /// </summary>
+    /// <typeparam name="TContainer">The container.</typeparam>
+    /// <typeparam name="T">What the builder builds.</typeparam>
+    /// <param name="what">What the message calls it: <c>The wire client</c>, <c>The push agent 'edge'</c>.</param>
+    /// <param name="compose">Builds the container, validating every registration it can construct and their scopes.</param>
+    /// <param name="take">Resolves what was built and hands it the container to own.</param>
+    /// <returns>What was built.</returns>
+    /// <exception cref="InvalidOperationException">A registration can't be built, or the options don't validate.</exception>
+    public static T Build<TContainer, T>(string what, Func<TContainer> compose, Func<TContainer, T> take)
+        where TContainer : IServiceProvider
+        => Build(compose, take, failure => Unbuilt(what, failure));
+
+    /// <summary>
+    /// <see cref="Build{TContainer, T}(string, Func{TContainer}, Func{TContainer, T})"/> for a caller that says what a failure
+    /// becomes: a constructor that composes its component in a container of its own refuses its argument instead.
+    /// </summary>
+    /// <typeparam name="TContainer">The container.</typeparam>
+    /// <typeparam name="T">What is built.</typeparam>
+    /// <param name="compose">Builds the container, validating every registration it can construct and their scopes.</param>
+    /// <param name="take">Resolves what was built and hands it the container to own.</param>
+    /// <param name="refuse">What a registration that can't be built, or options that don't validate, become.</param>
+    /// <returns>What was built.</returns>
+    public static T Build<TContainer, T>(Func<TContainer> compose, Func<TContainer, T> take, Func<Exception, Exception> refuse)
+        where TContainer : IServiceProvider
+    {
+        TContainer container;
+        try
+        {
+            container = compose();
+        }
+        catch (AggregateException unbuildable)
+        {
+            throw refuse(unbuildable);
+        }
+        bool taken = false;
+        try
+        {
+            container.GetService<IStartupValidator>()?.Validate();
+            T built = take(container);
+            taken = true;
+            return built;
+        }
+        catch (Exception invalid) when (invalid is OptionsValidationException
+                                        || (invalid is AggregateException { InnerExceptions: var each } && each.All(static failure => failure is OptionsValidationException)))
+        {
+            throw refuse(invalid);
+        }
+        finally
+        {
+            if (!taken) Release(container);
+        }
+    }
+
+    /// <summary>What fails a builder's <c>Build()</c>: its state. The message says what to set, and the failure inside holds each one.</summary>
+    /// <param name="what">What the message calls what was being built.</param>
+    /// <param name="failure">The container's or the options' failure.</param>
+    /// <returns>The exception to throw.</returns>
+    public static InvalidOperationException Unbuilt(string what, Exception failure)
+    {
+        ArgumentNullException.ThrowIfNull(failure);
+        string reasons = failure is AggregateException { InnerExceptions: var inner } ? string.Join("; ", inner.Select(each => each.Message)) : failure.Message;
+        return new InvalidOperationException($"{what} can't be built as it's set: {reasons}", failure);
+    }
+
+    // A failed build releases what the container built; a service disposable only asynchronously finishes on its own, as a
+    // store's last commit does, and the build's own failure is the one the caller gets.
+    private static void Release(IServiceProvider container)
+    {
+        if (container is IAsyncDisposable disposable)
+        {
+            ValueTask releasing = disposable.DisposeAsync();
+            if (!releasing.IsCompletedSuccessfully) _ = releasing.AsTask();
+        }
+        else
+        {
+            (container as IDisposable)?.Dispose();
+        }
     }
 
     private static string[] Failures<TOptions>(string name, TOptions options, IEnumerable<IValidateOptions<TOptions>> validators)

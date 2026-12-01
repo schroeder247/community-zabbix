@@ -107,6 +107,6 @@ internal sealed class ZabbixComponentHealthCheckStaleAfterValidator : IValidateO
         ArgumentNullException.ThrowIfNull(options);
         return options.StaleAfter > TimeSpan.Zero
             ? ValidateOptionsResult.Success
-            : ValidateOptionsResult.Fail($"{nameof(ZabbixComponentHealthCheckOptions.StaleAfter)} must be positive");
+            : ValidateOptionsResult.Fail($"{nameof(ZabbixComponentHealthCheckOptions.StaleAfter)} must be positive.");
     }
 }

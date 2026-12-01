@@ -377,6 +377,24 @@ public sealed class ZabbixWireClientTests
         Assert.Equal([true, false, false, true], requests.Select(request => request.StartsWith('{')));
     }
 
+    private sealed class Unbuildable(IComparer<Version> missing)
+    {
+        public IComparer<Version> Comparer => missing;
+    }
+
+    [Fact]
+    public void A_builder_whose_services_cannot_be_built_says_so_as_its_state()
+    {
+        // As every builder's Build() does: a registration in Services whose constructor needs what nobody registered is the
+        // builder's state, an InvalidOperationException, with the container's failure inside.
+        ZabbixWireClientBuilder builder = ZabbixWireClient.CreateBuilder().WithServer("zbx-server-01");
+        builder.Services.AddSingleton<Unbuildable>();
+
+        InvalidOperationException refused = Assert.Throws<InvalidOperationException>(() => builder.Build().Dispose());
+
+        Assert.IsType<AggregateException>(refused.InnerException);
+    }
+
     // An exchange for two agents told apart by the key asked: old.key goes to an agent older than 7.0, which reads the JSON
     // request as a key and answers in plaintext; any other key to an agent that answers in JSON.
     private static ZabbixExchangeCallback OldAndNewAgents(List<string> requests) => (request, _) =>

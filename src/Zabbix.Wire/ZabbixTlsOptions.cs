@@ -120,20 +120,20 @@ public sealed class ZabbixTlsOptions : IValidatableObject
                 break;
             case ZabbixTlsConnectMode.Psk:
                 if (CrlFile is not null || PeerCertificateIssuer is not null || PeerCertificateSubject is not null)
-                    yield return new ValidationResult("CrlFile and the peer certificate pins belong to certificate mode", [nameof(CrlFile)]);
+                    yield return new ValidationResult("CrlFile and the peer certificate pins belong to certificate mode.", [nameof(CrlFile)]);
                 if (string.IsNullOrEmpty(PskIdentity))
-                    yield return new ValidationResult("pre-shared-key mode needs a PskIdentity", [nameof(PskIdentity)]);
+                    yield return new ValidationResult("Pre-shared-key mode needs a PskIdentity.", [nameof(PskIdentity)]);
                 else if (Encoding.UTF8.GetByteCount(PskIdentity) > MaxPskIdentityBytes)
-                    yield return new ValidationResult($"a PSK identity is at most {MaxPskIdentityBytes} bytes of UTF-8, as upstream reads it", [nameof(PskIdentity)]);
+                    yield return new ValidationResult($"A PSK identity is at most {MaxPskIdentityBytes} bytes of UTF-8, as upstream reads it.", [nameof(PskIdentity)]);
                 if (string.IsNullOrEmpty(Psk))
-                    yield return new ValidationResult("pre-shared-key mode needs a Psk", [nameof(Psk)]);
+                    yield return new ValidationResult("Pre-shared-key mode needs a Psk.", [nameof(Psk)]);
                 // Checked here, not first at the handshake: a malformed key that reached the send loop would fail every
                 // exchange with a FormatException, which the loop does not retry as a transport failure.
                 else if (!IsPsk(Psk))
-                    yield return new ValidationResult("the Psk is not an even number of hex digits, 32 to 512", [nameof(Psk)]);
+                    yield return new ValidationResult("The Psk is not an even number of hex digits, 32 to 512.", [nameof(Psk)]);
                 break;
             default:
-                yield return new ValidationResult($"Mode {Mode} is not a TLS mode: set Unencrypted, Psk or Certificate", [nameof(Mode)]);
+                yield return new ValidationResult($"Mode {Mode} is not a TLS mode: set Unencrypted, Psk or Certificate.", [nameof(Mode)]);
                 break;
         }
     }
@@ -143,19 +143,19 @@ public sealed class ZabbixTlsOptions : IValidatableObject
     private IEnumerable<ValidationResult> ValidateCertificate()
     {
         if (CaFile is not null && _trustedRoots is not null)
-            yield return new ValidationResult("set CaFile or the authorities WithCertificate gives, not both: either is the only trust anchor", [nameof(CaFile)]);
+            yield return new ValidationResult("Set CaFile or the authorities WithCertificate gives, not both: either is the only trust anchor.", [nameof(CaFile)]);
         else if (string.IsNullOrWhiteSpace(CaFile) && _trustedRoots is not { Count: > 0 })
-            yield return new ValidationResult("certificate mode needs CaFile, or the authorities WithCertificate gives: it is the only trust anchor", [nameof(CaFile)]);
+            yield return new ValidationResult("Certificate mode needs CaFile, or the authorities WithCertificate gives: it is the only trust anchor.", [nameof(CaFile)]);
         if (_certificate is not null)
         {
             if (CertificateFile is not null || KeyFile is not null)
-                yield return new ValidationResult("set CertificateFile and KeyFile, or the certificate WithCertificate gives, not both", [nameof(CertificateFile), nameof(KeyFile)]);
+                yield return new ValidationResult("Set CertificateFile and KeyFile, or the certificate WithCertificate gives, not both.", [nameof(CertificateFile), nameof(KeyFile)]);
             else if (!_certificate.HasPrivateKey)
-                yield return new ValidationResult("the certificate WithCertificate gives has no private key: upstream always presents this end's certificate, which needs its key", [nameof(CertificateFile)]);
+                yield return new ValidationResult("The certificate WithCertificate gives has no private key: upstream always presents this end's certificate, which needs its key.", [nameof(CertificateFile)]);
         }
         else if (string.IsNullOrWhiteSpace(CertificateFile) || string.IsNullOrWhiteSpace(KeyFile))
         {
-            yield return new ValidationResult("certificate mode needs CertificateFile and KeyFile, or the certificate WithCertificate gives: upstream always presents this end's certificate", [nameof(CertificateFile), nameof(KeyFile)]);
+            yield return new ValidationResult("Certificate mode needs CertificateFile and KeyFile, or the certificate WithCertificate gives: upstream always presents this end's certificate.", [nameof(CertificateFile), nameof(KeyFile)]);
         }
     }
 

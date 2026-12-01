@@ -14,13 +14,17 @@ internal static class ZabbixOptionsRanges
     /// <summary>The longest duration a timer or a deadline takes (<see cref="int.MaxValue"/> milliseconds, about 24.8 days).</summary>
     public static readonly TimeSpan Longest = TimeSpan.FromMilliseconds(int.MaxValue);
 
-    /// <summary>A failure when <paramref name="value"/> is not above zero (or, with <paramref name="zeroAllowed"/>, below it) or beyond <paramref name="longest"/>.</summary>
-    public static ValidationResult? Duration(TimeSpan value, string member, bool zeroAllowed = false, TimeSpan? longest = null)
+    /// <summary>
+    /// A failure when <paramref name="value"/> is not above zero (or, with <paramref name="zeroAllowed"/>, below it; or below
+    /// <paramref name="shortest"/>, when given) or beyond <paramref name="longest"/>.
+    /// </summary>
+    public static ValidationResult? Duration(TimeSpan value, string member, bool zeroAllowed = false, TimeSpan? longest = null, TimeSpan? shortest = null)
     {
         TimeSpan most = longest ?? Longest;
-        bool low = zeroAllowed ? value < TimeSpan.Zero : value <= TimeSpan.Zero;
+        bool low = shortest is { } least ? value < least : zeroAllowed ? value < TimeSpan.Zero : value <= TimeSpan.Zero;
+        string floor = shortest is { } at ? $"at least {at}" : zeroAllowed ? "zero or more" : "more than zero";
         return low || value > most
-            ? new ValidationResult($"{member} must be {(zeroAllowed ? "zero or more" : "more than zero")} and at most {most}; it is {value}.", [member])
+            ? new ValidationResult($"{member} must be {floor} and at most {most}; it is {value}.", [member])
             : null;
     }
 

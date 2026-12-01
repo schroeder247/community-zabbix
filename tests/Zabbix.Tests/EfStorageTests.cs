@@ -220,6 +220,20 @@ public sealed class EfStorageTests
     }
 
     [Fact]
+    public void A_push_agent_on_the_entity_framework_store_refuses_drop_newest_when_it_is_built()
+    {
+        // The durable store sheds the oldest or refuses the incoming; it can't drop the newest. Build() says so, rather than
+        // the agent's start failing halfway.
+        ZabbixPushAgentBuilder builder = ZabbixPushAgent.CreateBuilder("web-01").AddServer("zbx-1")
+            .UseEntityFrameworkStore(options => options.UseSqlite("Data Source=:memory:"))
+            .Configure(options => options.FullMode = System.Threading.Channels.BoundedChannelFullMode.DropNewest);
+
+        InvalidOperationException refused = Assert.Throws<InvalidOperationException>(() => builder.Build().Dispose());
+
+        Assert.Contains("DropNewest", refused.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task A_table_the_database_refuses_to_create_is_reported_as_not_created_not_as_a_mismatch()
     {
         // A user without the right to CREATE gets a DbException from CreateTables, as an existing table does; the store
