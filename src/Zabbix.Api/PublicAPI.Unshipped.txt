@@ -14005,7 +14005,7 @@ Community.Zabbix.ZabbixProxy.TlsIssuer.get -> string?
 Community.Zabbix.ZabbixProxy.TlsIssuer.init -> void
 Community.Zabbix.ZabbixProxy.TlsSubject.get -> string?
 Community.Zabbix.ZabbixProxy.TlsSubject.init -> void
-Community.Zabbix.ZabbixProxy.Version.get -> int?
+Community.Zabbix.ZabbixProxy.Version.get -> System.Version?
 Community.Zabbix.ZabbixProxy.Version.init -> void
 Community.Zabbix.ZabbixProxy.ZabbixProxy() -> void
 Community.Zabbix.ZabbixProxyApm
@@ -14227,7 +14227,7 @@ Community.Zabbix.ZabbixProxyGetFilter.TlsIssuer.get -> System.Collections.Generi
 Community.Zabbix.ZabbixProxyGetFilter.TlsIssuer.set -> void
 Community.Zabbix.ZabbixProxyGetFilter.TlsSubject.get -> System.Collections.Generic.IReadOnlyList<string!>?
 Community.Zabbix.ZabbixProxyGetFilter.TlsSubject.set -> void
-Community.Zabbix.ZabbixProxyGetFilter.Version.get -> System.Collections.Generic.IReadOnlyList<int>?
+Community.Zabbix.ZabbixProxyGetFilter.Version.get -> System.Collections.Generic.IReadOnlyList<System.Version!>?
 Community.Zabbix.ZabbixProxyGetFilter.Version.set -> void
 Community.Zabbix.ZabbixProxyGetFilter.ZabbixProxyGetFilter() -> void
 Community.Zabbix.ZabbixProxyGetFilter.ZabbixProxyGetFilter(System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<string!, Community.Zabbix.ZabbixFieldValue>>? fields) -> void

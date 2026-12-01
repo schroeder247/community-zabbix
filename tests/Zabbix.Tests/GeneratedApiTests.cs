@@ -309,15 +309,53 @@ public sealed class GeneratedApiTests
     }
 
     [Fact]
-    public async Task Apiinfo_version_sends_an_empty_object_and_returns_the_text()
+    public async Task Apiinfo_version_sends_an_empty_object_and_returns_a_version()
     {
         using ScriptedApi api = new ScriptedApi().On("apiinfo.version", "\"7.4.15\"");
         (ZabbixClient client, _) = Build(api);
 
-        string version = await client.ApiInfo.GetVersionAsync(cancellationToken: TestContext.Current.CancellationToken);
+        Version version = await client.ApiInfo.GetVersionAsync(cancellationToken: TestContext.Current.CancellationToken);
 
-        Assert.Equal("7.4.15", version);
-        Assert.Equal(JsonValueKind.Object, api.ParamsOf("apiinfo.version").Single().ValueKind);
+        Assert.Equal(new Version(7, 4, 15), version);
+        Assert.Equal(new Version(7, 4, 15), await client.GetApiVersionAsync(TestContext.Current.CancellationToken));
+        Assert.Equal(JsonValueKind.Object, api.ParamsOf("apiinfo.version").First().ValueKind);
+    }
+
+    [Fact]
+    public async Task Apiinfo_version_that_is_not_a_version_is_refused()
+    {
+        using ScriptedApi api = new ScriptedApi().On("apiinfo.version", "\"seven\"");
+        (ZabbixClient client, _) = Build(api);
+
+        InvalidDataException refused = await Assert.ThrowsAsync<InvalidDataException>(() => client.ApiInfo.GetVersionAsync(cancellationToken: TestContext.Current.CancellationToken));
+
+        Assert.Equal("The apiinfo.version reply 'seven' is not a version.", refused.Message);
+        await Assert.ThrowsAsync<InvalidDataException>(() => client.GetApiVersionAsync(TestContext.Current.CancellationToken));
+    }
+
+    /// <summary>
+    /// A proxy's version is a <see cref="Version"/>: <c>proxy.get</c> answers it packed into one integer, two digits a part
+    /// (70002 for 7.0.2), and 0 until the proxy has reported one; the filter sends the packed integer.
+    /// </summary>
+    [Fact]
+    public void A_proxy_s_packed_version_reads_and_writes_as_a_version()
+    {
+        JsonTypeInfo<ZabbixProxy> proxy = ZabbixApiJson.Default.ZabbixProxy;
+
+        Assert.Equal(new Version(7, 0, 2), JsonSerializer.Deserialize("""{"version":"70002"}""", proxy)!.Version);
+        Assert.Equal(new Version(8, 0, 13), JsonSerializer.Deserialize("""{"version":80013}""", proxy)!.Version);
+        Assert.Null(JsonSerializer.Deserialize("""{"version":"0"}""", proxy)!.Version);
+        Assert.Null(JsonSerializer.Deserialize("""{"version":null}""", proxy)!.Version);
+        Assert.Throws<JsonException>(() => JsonSerializer.Deserialize("""{"version":"7.0.2"}""", proxy));
+        Assert.Throws<JsonException>(() => JsonSerializer.Deserialize("""{"version":-1}""", proxy));
+        Assert.Contains("\"version\":70402", JsonSerializer.Serialize(new ZabbixProxy { Version = new Version(7, 4, 2) }, proxy), StringComparison.Ordinal);
+        Assert.Contains("\"version\":70400", JsonSerializer.Serialize(new ZabbixProxy { Version = new Version(7, 4) }, proxy), StringComparison.Ordinal);
+        Assert.Throws<JsonException>(() => JsonSerializer.Serialize(new ZabbixProxy { Version = new Version(7, 100, 0) }, proxy));
+
+        var filter = new ZabbixProxyGetFilter { Version = [new Version(7, 0, 2), new Version(8, 0)] };
+
+        Assert.Equal("[70002,80000]", filter["version"].ToString());
+        Assert.Equal(typeof(IReadOnlyList<Version>), typeof(ZabbixProxyGetFilter).GetProperty(nameof(ZabbixProxyGetFilter.Version))!.PropertyType);
     }
 
     [Fact]
@@ -753,7 +791,7 @@ public sealed class GeneratedApiTests
     /// <summary>
     /// A read record carries what its object's get returns, typed as the source returns it: a template is not a host
     /// (the hosts table's host-only columns are not its members), a host's and a proxy's pre-shared key is write-only, a
-    /// proxy's version is the integer version (70002), a template's <c>templates</c> are its children and
+    /// proxy's version is a <see cref="Version"/> (the API's 70002 is 7.0.2), a template's <c>templates</c> are its children and
     /// <c>parentTemplates</c> its parents, and a trigger's <c>description</c> is its name.
     /// </summary>
     [Fact]
@@ -766,7 +804,7 @@ public sealed class GeneratedApiTests
         Assert.Null(typeof(ZabbixProxy).GetProperty("TlsPsk"));
         Assert.Null(typeof(ZabbixProxy).GetProperty("TlsPskIdentity"));
         Assert.NotNull(typeof(ZabbixHostUpdateRequest).GetProperty(nameof(ZabbixHostUpdateRequest.TlsPsk)));
-        Assert.Equal(typeof(int?), typeof(ZabbixProxy).GetProperty(nameof(ZabbixProxy.Version))!.PropertyType);
+        Assert.Equal(typeof(Version), typeof(ZabbixProxy).GetProperty(nameof(ZabbixProxy.Version))!.PropertyType);
         Assert.Equal(typeof(ZabbixProxyCompatibility?), typeof(ZabbixProxy).GetProperty(nameof(ZabbixProxy.Compatibility))!.PropertyType);
         Assert.Equal("templates", WireName(typeof(ZabbixTemplate), nameof(ZabbixTemplate.ChildTemplates)));
         Assert.Equal("parentTemplates", WireName(typeof(ZabbixTemplate), nameof(ZabbixTemplate.ParentTemplates)));

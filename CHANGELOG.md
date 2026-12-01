@@ -728,6 +728,9 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   `HttpClient` is `Community.Zabbix` (and `Community.Zabbix:<name>`), where the bare `Zabbix` merged with an application's
   own client of that name. The SDK is marked unsupported in a browser, which has no `SocketsHttpHandler`; a disposed
   client's sub-clients throw `ObjectDisposedException`; log categories name public types.
+- **Breaking: a Zabbix version is a `System.Version` everywhere.** `ApiInfo.GetVersionAsync` returned the server's text,
+  and a proxy's `Version` (and the `proxy.get` filter on it) was Zabbix's packed number (70002); they are now `Version`
+  (`7.0.2`), the packed form read and written by its own converter, as ADR 0013 §7 has it.
 
 ### Known limitations
 

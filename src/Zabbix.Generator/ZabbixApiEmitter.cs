@@ -145,6 +145,9 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api)
                 return "global::System.DateOnly";
             case "timeofday":
                 return "global::System.TimeOnly";
+            // a Zabbix release the API packs into one integer, two digits a part (a proxy's version, 70002)
+            case "packedversion":
+                return "global::System.Version";
             case "int":
                 return "int";
             case "long":
@@ -586,6 +589,8 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api)
             "date" => "global::Community.Zabbix.ZabbixDateConverter",
             // a time of day the API writes as seconds after midnight
             "timeofday" => "global::Community.Zabbix.ZabbixTimeOfDayConverter",
+            // a Zabbix release the API packs into one integer, 0 for none
+            "packedversion" => "global::Community.Zabbix.ZabbixPackedVersionConverter",
             // a length of time the API writes as a whole number of seconds or milliseconds
             "seconds" => "global::Community.Zabbix.ZabbixSecondsConverter",
             "milliseconds" => "global::Community.Zabbix.ZabbixMillisecondsConverter",
@@ -1285,6 +1290,9 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api)
             return (Task + "<global::System.Text.Json.JsonElement>", null, send => "return await " + send + ".ConfigureAwait(false);", "The result, as the API answered it.");
         if (r == "string")
             return (Task + "<string>", null, send => "return global::Community.Zabbix.ZabbixApiResults.ReadText(await " + send + ".ConfigureAwait(false), " + Lit(m.Api) + ");", "The text the API answered.");
+        // a Zabbix version the API answers as its text (apiinfo.version's "8.0.0"): a System.Version (ADR 0013, section 7)
+        if (r == "version")
+            return (Task + "<global::System.Version>", null, send => "return global::Community.Zabbix.ZabbixApiResults.ReadVersion(await " + send + ".ConfigureAwait(false), " + Lit(m.Api) + ");", "The version the API answered.");
         // a write the API answers with true and nothing else: the answer is checked, and there's nothing to return
         if (r == "true")
             return (Task, null, send => "global::Community.Zabbix.ZabbixApiResults.ReadTrue(await " + send + ".ConfigureAwait(false), " + Lit(m.Api) + ");", "A task that completes when the server has answered <c>true</c>.");

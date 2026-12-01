@@ -483,10 +483,7 @@ public partial class ZabbixClient : IZabbixNode, IDisposable, IAsyncDisposable
 
     private async Task<Version> ReadApiVersionAsync(CancellationToken cancellationToken)
     {
-        string text = await ApiInfo.GetVersionAsync(cancellationToken: cancellationToken).ConfigureAwait(false);
-        Version version = Version.TryParse(text, out Version? parsed)
-            ? parsed
-            : throw new InvalidDataException($"The apiinfo.version reply '{text}' is not a version.");
+        Version version = await ApiInfo.GetVersionAsync(cancellationToken: cancellationToken).ConfigureAwait(false);
         ApiLog.ApiVersion(_logger, Name, Endpoint, version);
         return version;
     }

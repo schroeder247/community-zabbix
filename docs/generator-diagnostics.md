@@ -18,10 +18,12 @@ member is left out. Each message is a sentence that starts with the entry it is 
 ## ZBX0002
 
 **A kind the generator does not know** (error). A field's, parameter's or result's `kind` is none of `string`, `id`,
-`clock`, `date`, `timeofday`, `int`, `long`, `ulong`, `double`, `seconds`, `milliseconds`, `bool`, `apibool`, `json`,
-`output`, `filter`, `enum:X`, `object:X`, `list:K` or `map:K`. A method's result can also be one of these:
+`clock`, `date`, `timeofday`, `packedversion` (a release packed into one integer, 70002 for 7.0.2), `int`, `long`,
+`ulong`, `double`, `seconds`, `milliseconds`, `bool`, `apibool`, `json`, `output`, `filter`, `enum:X`, `object:X`,
+`list:K` or `map:K`. A method's result can also be one of these:
 
 - `ids:field`: the ids the API answers in `field`.
+- `version`: a Zabbix version the API answers as its text (`8.0.0`); the method returns a `System.Version`.
 - `true`: a write the API answers with `true` and nothing else; the method returns a `Task`.
 - `or-empty:object:X`: the record `X`, which the API answers as `true` or an empty array when it has nothing to say;
   those read as an empty record.

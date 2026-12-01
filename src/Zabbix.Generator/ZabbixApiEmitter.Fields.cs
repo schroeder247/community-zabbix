@@ -69,6 +69,7 @@ internal sealed partial class ZabbixApiEmitter
             "id" => ("ulong", Entries + ".Of(" + local + ", static value => value.ToString(global::System.Globalization.CultureInfo.InvariantCulture))"),
             "clock" => ("global::System.DateTimeOffset", Entries + ".Of(" + local + ", static value => value.ToUnixTimeSeconds())"),
             "timeofday" => ("global::System.TimeOnly", Entries + ".Of(" + local + ", static value => value.Ticks / global::System.TimeSpan.TicksPerSecond)"),
+            "packedversion" => ("global::System.Version", Entries + ".Of(" + local + ", static value => global::Community.Zabbix.ZabbixPackedVersion.Pack(value))"),
             "int" or "long" => (kind, Entries + ".Of(" + local + ", static value => (long)value)"),
             "ulong" => ("ulong", Entries + ".Of(" + local + ", static value => value.ToString(global::System.Globalization.CultureInfo.InvariantCulture))"),
             "double" => ("double", Entries + ".Of(" + local + ", static value => value.ToString(\"R\", global::System.Globalization.CultureInfo.InvariantCulture))"),

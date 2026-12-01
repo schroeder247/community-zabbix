@@ -42,7 +42,7 @@ internal static class ZabbixApiResults
         throw new InvalidDataException($"The {method} reply with countOutput is a {result.ValueKind}, which is not a count.");
     }
 
-    /// <summary>A text result (<c>apiinfo.version</c>, <c>configuration.export</c>).</summary>
+    /// <summary>A text result (<c>configuration.export</c>).</summary>
     /// <param name="result">The result.</param>
     /// <param name="method">The method, for the message.</param>
     /// <exception cref="InvalidDataException">The result is not text.</exception>
@@ -51,6 +51,17 @@ internal static class ZabbixApiResults
         => result.ValueKind == JsonValueKind.String && result.GetString() is { } text
             ? text
             : throw new InvalidDataException($"The {method} reply is a {result.ValueKind} where the API returns text.");
+
+    /// <summary>A version result (<c>apiinfo.version</c>): the frontend's version, always a plain <c>X.Y.Z</c>.</summary>
+    /// <param name="result">The result.</param>
+    /// <param name="method">The method, for the message.</param>
+    /// <exception cref="InvalidDataException">The result is not a version's text.</exception>
+    /// <returns>The version the server answered.</returns>
+    internal static Version ReadVersion(JsonElement result, string method)
+    {
+        string text = ReadText(result, method);
+        return Version.TryParse(text, out Version? version) ? version : throw new InvalidDataException($"The {method} reply '{text}' is not a version.");
+    }
 
     /// <summary>A write's <c>true</c>: anything else is not the API's answer to it and throws.</summary>
     /// <param name="result">The result.</param>

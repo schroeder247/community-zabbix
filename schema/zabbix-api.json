@@ -40088,8 +40088,8 @@
     {
      "name": "Version",
      "wire": "version",
-     "kind": "int",
-     "summary": "The proxy's Zabbix release packed into one integer, two digits per part: 7.0.2 reads 70002. 0 until the proxy has reported it."
+     "kind": "packedversion",
+     "summary": "The proxy's Zabbix release; null until the proxy has reported it. The API packs it into one integer, two digits per part: 70002 is 7.0.2."
     },
     {
      "name": "Compatibility",
@@ -55647,7 +55647,7 @@
      "source": "ui/include/classes/api/services/CAPIInfo.php:31",
      "shape": "call",
      "parameters": "none",
-     "result": "string"
+     "result": "version"
     }
    ]
   },
