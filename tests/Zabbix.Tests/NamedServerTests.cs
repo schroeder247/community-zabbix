@@ -3,6 +3,7 @@
 using System.Diagnostics.Metrics;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.Metrics.Testing;
+using Microsoft.Extensions.Http;
 using Microsoft.Extensions.Options;
 
 namespace Community.Zabbix.Tests;
@@ -25,7 +26,42 @@ public sealed class NamedServerTests
         Assert.Equal(new Uri("https://prod.example/api_jsonrpc.php"), prod.Endpoint);
         Assert.Equal(new Uri("https://staging.example/api_jsonrpc.php"), staging.Endpoint);
         Assert.NotSame(prod.Transport, staging.Transport);
-        Assert.Equal("Zabbix:prod", ZabbixHttp.GetClientName("prod"));
+        Assert.Equal("Community.Zabbix:prod", ZabbixHttp.GetClientName("prod"));
+    }
+
+    [Fact]
+    public async Task An_application_s_own_http_client_named_zabbix_shares_nothing_with_the_sdk_s()
+    {
+        // An application's AddHttpClient("Zabbix") (a webhook, a frontend scrape) is its own: the factory merges the
+        // configurations of one name, so the SDK's client is named for the SDK's root, not for the vendor.
+        using var api = new ScriptedApi().On("host.get", "[]");
+        var seen = new List<Uri?>();
+        var services = new ServiceCollection();
+        services.AddHttpClient("Zabbix").AddHttpMessageHandler(() => new Marking(seen));
+        services.AddZabbixClient().Configure(options => options.Endpoint = new Uri("https://zbx.example/api_jsonrpc.php"))
+            .WithToken("tok")
+            .ConfigureHttpClientBuilder(http => http.ConfigurePrimaryHttpMessageHandler(() => api));
+        await using ServiceProvider provider = services.BuildValidated();
+
+        await provider.GetRequiredService<ZabbixClient>().Hosts.GetAsync(TestContext.Current.CancellationToken);
+        HttpMessageHandlerBuilder handlers = provider.GetRequiredService<HttpMessageHandlerBuilder>();
+        handlers.Name = "Zabbix";
+        foreach (Action<HttpMessageHandlerBuilder> configure in provider.GetRequiredService<IOptionsMonitor<HttpClientFactoryOptions>>().Get("Zabbix").HttpMessageHandlerBuilderActions)
+            configure(handlers);
+
+        Assert.Single(api.ParamsOf("host.get"));
+        Assert.Empty(seen);                                                                       // the application's handler never saw the SDK's call
+        Assert.Equal([nameof(Marking)], handlers.AdditionalHandlers.Select(handler => handler.GetType().Name));   // nor the SDK's handlers its client
+        Assert.Equal("Community.Zabbix", ZabbixHttp.GetClientName());
+    }
+
+    private sealed class Marking(List<Uri?> seen) : DelegatingHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            seen.Add(request.RequestUri);
+            return base.SendAsync(request, cancellationToken);
+        }
     }
 
     [Fact]

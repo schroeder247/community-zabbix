@@ -11,10 +11,17 @@ namespace Community.Zabbix;
 /// </summary>
 public static class ZabbixHttp
 {
-    /// <summary>The name of the <see cref="HttpClient"/> a client named <paramref name="name"/> uses: <c>Zabbix</c> for the default, <c>Zabbix:prod</c> for <c>prod</c>.</summary>
-    /// <param name="name">The server's name.</param>
+    /// <summary>
+    /// The name of the <see cref="HttpClient"/> a client named <paramref name="name"/> uses: <c>Community.Zabbix</c> for the
+    /// default, <c>Community.Zabbix:prod</c> for <c>prod</c>. The SDK's root, as its telemetry's, so an application's own
+    /// <c>AddHttpClient("Zabbix")</c> stays its own: the factory merges every configuration of one name.
+    /// </summary>
+    /// <param name="name">The client's name.</param>
     /// <returns>The name of the client's <see cref="HttpClient"/>.</returns>
-    internal static string GetClientName(string name = "") => string.IsNullOrEmpty(name) || name == Options.DefaultName ? "Zabbix" : "Zabbix:" + name;
+    internal static string GetClientName(string name = "") => string.IsNullOrEmpty(name) || name == Options.DefaultName ? Root : Root + ":" + name;
+
+    // The SDK's root (decisions.md, Vocabulary): Zabbix alone stays free for the vendor and for other libraries.
+    private const string Root = "Community.Zabbix";
 
     /// <summary>
     /// <paramref name="endpoint"/> without its user info (<c>http://user:password@host/…</c>): <see cref="HttpClient"/> never
@@ -26,13 +33,13 @@ public static class ZabbixHttp
         => !endpoint.IsAbsoluteUri || endpoint.UserInfo.Length == 0 ? endpoint : new UriBuilder(endpoint) { UserName = string.Empty, Password = string.Empty }.Uri;
 
     /// <summary>The name of the <c>HttpStandardResilienceOptions</c> the client's resilience handler reads (<see cref="ZabbixClientBuilderExtensions.ConfigureResilience"/> writes them).</summary>
-    /// <param name="name">The server's name.</param>
+    /// <param name="name">The client's name.</param>
     /// <returns>The name of the client's resilience options.</returns>
     internal static string GetResilienceName(string name = "") => GetClientName(name) + "-standard";
 
     /// <summary>
     /// The name of the resilience handler inside the standard one, which runs what <see cref="ZabbixClientBuilderExtensions.AddResilience"/>
-    /// adds: its telemetry's pipeline is <c>Zabbix-added</c> for the default client.
+    /// adds: its telemetry's pipeline is <c>Community.Zabbix-added</c> for the default client.
     /// </summary>
     internal const string AddedResilienceName = "added";
 

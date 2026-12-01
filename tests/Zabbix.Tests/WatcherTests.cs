@@ -259,6 +259,22 @@ public sealed class WatcherTests
     }
 
     [Fact]
+    public async Task The_api_logs_under_the_client_and_the_tree_under_the_node_never_an_internal_type()
+    {
+        // An operator's filter ("Logging:LogLevel:Community.Zabbix.ZabbixClient") names a public type, which an internal
+        // rename never moves, and one layer's events share one category.
+        using Watched w = Build(new ScriptedApi().On("item.get", $"[{Item()}]").On("history.get", "[]"));
+        await using (IZabbixWatcher watcher = w.Server.Hosts["web-01"].Watch(new ZabbixWatchPlan(TimeSpan.FromSeconds(30))))
+            await w.TicksAsync(1);
+
+        IReadOnlyList<FakeLogRecord> logs = w.Logs.GetSnapshot();
+        Assert.Contains(logs, record => record.Id.Id == 4000);
+        Assert.Contains(logs, record => record.Id.Id == 5002);
+        Assert.All(logs.Where(record => record.Id.Id is >= 4000 and < 5000), record => Assert.Equal(typeof(ZabbixClient).FullName, record.Category));
+        Assert.All(logs.Where(record => record.Id.Id is >= 5000 and < 6000), record => Assert.Equal(typeof(ZabbixNode).FullName, record.Category));
+    }
+
+    [Fact]
     public async Task A_failed_tick_is_counted_logged_and_skipped_and_the_next_tick_reads_what_it_missed()
     {
         FakeHistory history = Collected(1);

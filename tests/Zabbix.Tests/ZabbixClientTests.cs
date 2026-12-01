@@ -3,6 +3,7 @@
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Http.Resilience;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
 namespace Community.Zabbix.Tests;
@@ -305,6 +306,124 @@ public sealed class ZabbixClientTests
             || (record.StructuredState?.Any(pair => pair.Value?.Contains(Secret, StringComparison.Ordinal) == true) ?? false));
         Assert.DoesNotContain(tags, tag => tag.Contains(Secret, StringComparison.Ordinal));
         Assert.DoesNotContain(Secret, client.Endpoint.ToString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task A_credential_given_as_an_instance_stays_the_caller_s_when_a_client_is_disposed()
+    {
+        // The DI guidelines: the container disposes what it creates, never an instance it was handed. One vault-backed
+        // credential serves two clients, and disposing the first leaves the second working.
+        using var vault = new DisposableCredential();
+        using var firstApi = new ScriptedApi().On("host.get", "[]");
+        using var secondApi = new ScriptedApi().On("host.get", "[]");
+        ZabbixClient first = Built(firstApi, vault);
+        using ZabbixClient second = Built(secondApi, vault);
+        await first.Hosts.GetAsync(TestContext.Current.CancellationToken);
+
+        await first.DisposeAsync();
+        await second.Hosts.GetAsync(TestContext.Current.CancellationToken);
+
+        Assert.Equal(0, vault.Disposals);
+        Assert.Single(secondApi.ParamsOf("host.get"));
+    }
+
+    [Fact]
+    public async Task A_client_disposed_synchronously_leaves_an_async_only_credential_alone()
+    {
+        await using var vault = new AsyncDisposableCredential();
+        using var api = new ScriptedApi();
+        ZabbixClient client = Built(api, vault);
+
+#pragma warning disable CA1849 // the synchronous disposal is the path under test
+        client.Dispose();                                                                         // a container that built it would throw here
+#pragma warning restore CA1849
+
+        Assert.Equal(0, vault.Disposals);
+    }
+
+    [Fact]
+    public async Task A_disposed_client_s_api_clients_throw_object_disposed_before_anything_is_sent()
+    {
+        using var api = new ScriptedApi().On("host.get", "[]");
+        ZabbixClient client = Built(api, new ZabbixApiTokenCredential("tok"));
+
+        await client.DisposeAsync();
+
+        ObjectDisposedException disposed = await Assert.ThrowsAsync<ObjectDisposedException>(() => client.Hosts.GetAsync(TestContext.Current.CancellationToken));
+        Assert.Equal(typeof(ZabbixClient).FullName, disposed.ObjectName);
+        Assert.Empty(api.Calls);
+    }
+
+    [Fact]
+    public async Task The_shared_version_read_starts_its_request_outside_the_client_s_lock()
+    {
+        // The request's synchronous start runs unknown code (activity listeners, logger providers, a caller's handlers),
+        // which must not run under the lock every version waiter, IsShared and Dispose take. 4000 is logged there.
+        using var api = new ScriptedApi().On("apiinfo.version", "\"7.0.31\"");
+        ZabbixClient? client = null;
+        bool? heldWhileStarting = null;
+        using var probe = new OnEvent(4000, () => heldWhileStarting ??= client is not null && GateOf(client).IsHeldByCurrentThread);
+        using Harness harness = TransportHarness.Build(api, configure: services => services.AddSingleton<ILoggerProvider>(probe));
+        client = harness.Provider.GetRequiredService<ZabbixClient>();
+
+        await client.GetApiVersionAsync(TestContext.Current.CancellationToken);
+
+        Assert.False(heldWhileStarting);
+    }
+
+    private static System.Threading.Lock GateOf(ZabbixClient client)
+        => (System.Threading.Lock)typeof(ZabbixClient).GetField("_gate", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(client)!;
+
+    private static ZabbixClient Built(HttpMessageHandler api, ZabbixCredential credential) => ZabbixClient.CreateBuilder()
+        .WithEndpoint("https://zbx.example/api_jsonrpc.php")
+        .WithCredential(credential)
+        .ConfigureHttpClientBuilder(http => http.ConfigurePrimaryHttpMessageHandler(() => api))
+        .Build();
+
+    private sealed class DisposableCredential : ZabbixCredential, IDisposable
+    {
+        public int Disposals { get; private set; }
+
+        public override ValueTask<string?> GetTokenAsync(ZabbixTokenRequestContext context, CancellationToken cancellationToken = default)
+        {
+            ObjectDisposedException.ThrowIf(Disposals > 0, this);
+            return ValueTask.FromResult<string?>("vault-token");
+        }
+
+        public void Dispose() => Disposals++;
+    }
+
+    private sealed class AsyncDisposableCredential : ZabbixCredential, IAsyncDisposable
+    {
+        public int Disposals { get; private set; }
+
+        public override ValueTask<string?> GetTokenAsync(ZabbixTokenRequestContext context, CancellationToken cancellationToken = default)
+            => ValueTask.FromResult<string?>("vault-token");
+
+        public ValueTask DisposeAsync()
+        {
+            Disposals++;
+            return ValueTask.CompletedTask;
+        }
+    }
+
+    /// <summary>Runs <paramref name="action"/> on the thread that logs event <paramref name="id"/>, as a logger provider's code runs.</summary>
+    private sealed class OnEvent(int id, Action action) : ILoggerProvider, ILogger
+    {
+        public ILogger CreateLogger(string categoryName) => this;
+
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+
+        public bool IsEnabled(LogLevel logLevel) => true;
+
+        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
+        {
+            if (eventId.Id == id) action();
+        }
+
+        public void Dispose()
+        {
+        }
     }
 
     private sealed class Capturing(HttpMessageHandler inner, List<HttpRequestMessage> requests) : DelegatingHandler(inner)

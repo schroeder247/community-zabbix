@@ -344,7 +344,9 @@ first one's registration.
 
 Each layer has a `{Layer}Log` of `[LoggerMessage]` events in an id block recorded on `ZabbixTelemetryNames`, and a
 `{Layer}Telemetry` whose one `Start`/`Finish` pair writes the span and the duration together. *Why:* a central catalogue
-of events nobody emits is not logging; a conformance test checks that every catalogued event is emitted.
+of events nobody emits is not logging; a conformance test checks that every catalogued event is emitted. A layer logs
+under the category of its public type, never an internal class's, so an operator's filter survives an internal rename:
+the API under `ZabbixClient`, the tree under `ZabbixNode`, the wire under `ZabbixWireClient` (ADR 0010).
 
 Three rules hold the signals to what a consumer can use. A duration histogram carries `InstrumentAdvice` bucket
 boundaries in seconds (5 ms to 60 s, the OpenTelemetry request set plus the wire's 30 s deadline): without them an
@@ -524,7 +526,7 @@ call to an API that only some systems have is guarded (`OperatingSystem.Is…()`
   anyway, as the framework's own Windows-only packages do. None does today.
 - A P/Invoke sits in a type that names its platforms; `ZabbixUnixCalls` names Linux and macOS, the two layouts it reads.
 - An assembly that cannot run on a platform says so with a deny list, never an allow list of the systems the SDK runs on,
-  which would warn every portable caller: the six that need sockets, listeners, files or processes carry
+  which would warn every portable caller: the seven that need sockets, listeners, files or processes carry
   `[assembly: UnsupportedOSPlatform("browser")]`.
 - The modules keep one build for every system. A cmdlet limited to some systems would be exported everywhere and refuse
   elsewhere with a terminating error wrapping `PlatformNotSupportedException` (`ErrorCategory.NotImplemented`), as

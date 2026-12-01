@@ -143,7 +143,9 @@ public static class ZabbixClientServiceCollectionExtensions
                 provider.GetRequiredService<IHttpClientFactory>(),
                 credential,
                 new Dictionary<string, TimeSpan>(options.Timeouts, StringComparer.OrdinalIgnoreCase),
-                provider.GetRequiredService<ILoggerFactory>().CreateLogger<JsonRpcTransport>(),
+                // The API layer logs under its public type, as the wire logs under ZabbixWireClient: an operator's filter
+                // never names an internal class.
+                provider.GetRequiredService<ILoggerFactory>().CreateLogger<ZabbixClient>(),
                 provider.GetRequiredService<ZabbixApiTelemetry>(),
                 provider.GetRequiredService<TimeProvider>());
         });

@@ -90,14 +90,14 @@ public static class ZabbixClientBuilderExtensions
         /// <see cref="WithLogin"/> or <c>WithCredential</c> replaces it. Giving the options'
         /// <see cref="ZabbixClientOptions.ApiToken"/> too fails validation: they're two credentials for one client.
         /// </summary>
-        /// <param name="credential">How the client's requests prove who they are.</param>
+        /// <param name="credential">How the client's requests prove who they are. It stays yours: the client never disposes it.</param>
         /// <returns>The builder.</returns>
         /// <exception cref="ArgumentNullException"><paramref name="credential"/> is <see langword="null"/>.</exception>
         public TBuilder WithCredential(ZabbixCredential credential)
         {
             ArgumentNullException.ThrowIfNull(builder);
             ArgumentNullException.ThrowIfNull(credential);
-            Give(builder, new ZabbixCredentialInCode(credential), _ => credential);
+            Give(builder, new ZabbixCredentialInCode(credential), ServiceDescriptor.KeyedSingleton<ZabbixCredential>(builder.Name, credential));
             return builder;
         }
 
@@ -113,7 +113,7 @@ public static class ZabbixClientBuilderExtensions
         {
             ArgumentNullException.ThrowIfNull(builder);
             ArgumentNullException.ThrowIfNull(credential);
-            Give(builder, new ZabbixCredentialInCode(null), credential);
+            Give(builder, new ZabbixCredentialInCode(null), ServiceDescriptor.KeyedSingleton<ZabbixCredential>(builder.Name, (provider, _) => credential(provider)));
             return builder;
         }
 
@@ -296,12 +296,13 @@ public static class ZabbixClientBuilderExtensions
         }
     }
 
-    // The one credential of a client: the last verb's, which the container builds once. The record beside it tells the options'
-    // validation (ZabbixCredentialValidator) that a credential was given in code, and which, when it's an instance.
-    private static void Give(IZabbixClientBuilder builder, ZabbixCredentialInCode given, Func<IServiceProvider, ZabbixCredential> credential)
+    // The one credential of a client: the last verb's. An instance is registered as one, so it stays the caller's: a
+    // container disposes only what it creates, and a factory's credential is the container's. The record beside it tells
+    // the options' validation (ZabbixCredentialValidator) that a credential was given in code, and which, when it's an instance.
+    private static void Give(IZabbixClientBuilder builder, ZabbixCredentialInCode given, ServiceDescriptor credential)
     {
         builder.Services.RemoveAllKeyed<ZabbixCredential>(builder.Name);
-        builder.Services.AddKeyedSingleton(builder.Name, (provider, _) => credential(provider));
+        builder.Services.Add(credential);
         builder.Services.RemoveAllKeyed<ZabbixCredentialInCode>(builder.Name);
         builder.Services.AddKeyedSingleton(builder.Name, given);
     }

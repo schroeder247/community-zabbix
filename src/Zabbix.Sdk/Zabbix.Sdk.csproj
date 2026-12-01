@@ -19,6 +19,9 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
     <Description>The Community Zabbix SDK: the JSON-RPC API over the platform's HTTP pipeline with generated clients for Zabbix 7.0, 7.4 and 8.0, and the host/item tree and its watcher.</Description>
     <PackageTags>zabbix;monitoring;json-rpc;api;opentelemetry</PackageTags>
     <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
+    <!-- Not in a browser: its HTTP pipeline is built on SocketsHttpHandler, which a browser sandbox has none of
+         (Directory.Build.targets). -->
+    <ZabbixUnsupportedOSPlatforms>browser</ZabbixUnsupportedOSPlatforms>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Zabbix.Abstractions/Zabbix.Abstractions.csproj" />

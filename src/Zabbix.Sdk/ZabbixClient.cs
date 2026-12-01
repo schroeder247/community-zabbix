@@ -127,7 +127,7 @@ public partial class ZabbixClient : IZabbixNode, IDisposable, IAsyncDisposable
 
     /// <summary>Initializes a client at <paramref name="endpoint"/>, spoken to with <paramref name="credential"/>, such as one that reads a vault.</summary>
     /// <param name="endpoint">The frontend's address, e.g. <c>https://zabbix.example/</c>, or the JSON-RPC endpoint; an absolute URL.</param>
-    /// <param name="credential">How requests prove who they are: your own, <see cref="ZabbixCredential.FromApiToken"/>, <see cref="ZabbixCredential.FromLogin"/>, or <see cref="ZabbixCredential.Anonymous"/> for the methods that need no authentication.</param>
+    /// <param name="credential">How requests prove who they are: your own, <see cref="ZabbixCredential.FromApiToken"/>, <see cref="ZabbixCredential.FromLogin"/>, or <see cref="ZabbixCredential.Anonymous"/> for the methods that need no authentication. It stays yours: the client never disposes it.</param>
     /// <exception cref="ArgumentNullException"><paramref name="endpoint"/> or <paramref name="credential"/> is <see langword="null"/>.</exception>
     /// <exception cref="UriFormatException"><paramref name="endpoint"/> isn't an absolute URL.</exception>
     /// <exception cref="OptionsValidationException">The endpoint is plain <c>http</c> to another host and the credential isn't anonymous (<see cref="ZabbixClientOptions.AllowUnencryptedCredentials"/>).</exception>
@@ -138,7 +138,7 @@ public partial class ZabbixClient : IZabbixNode, IDisposable, IAsyncDisposable
 
     /// <summary>Initializes a client at <paramref name="endpoint"/>, spoken to with <paramref name="credential"/>, such as one that reads a vault.</summary>
     /// <param name="endpoint">The frontend's address, e.g. <c>https://zabbix.example/</c>, or the JSON-RPC endpoint, <c>https://zabbix.example/api_jsonrpc.php</c> (<see cref="ZabbixClientOptions.GetApiEndpoint"/>).</param>
-    /// <param name="credential">How requests prove who they are: your own, <see cref="ZabbixCredential.FromApiToken"/>, <see cref="ZabbixCredential.FromLogin"/>, or <see cref="ZabbixCredential.Anonymous"/> for the methods that need no authentication.</param>
+    /// <param name="credential">How requests prove who they are: your own, <see cref="ZabbixCredential.FromApiToken"/>, <see cref="ZabbixCredential.FromLogin"/>, or <see cref="ZabbixCredential.Anonymous"/> for the methods that need no authentication. It stays yours: the client never disposes it.</param>
     /// <remarks>
     /// It's the client <c>ZabbixClient.CreateBuilder().WithEndpoint(endpoint).WithCredential(credential).Build()</c> builds, in a
     /// container of its own that it disposes.
@@ -326,8 +326,18 @@ public partial class ZabbixClient : IZabbixNode, IDisposable, IAsyncDisposable
     /// <summary>The request/reply transport the clients and <see cref="SendAsync(ZabbixApiMethod, JsonElement, CancellationToken)"/> share.</summary>
     internal IZabbixTransport Transport => Built(_transport);
 
-    /// <summary>The clients the generated properties (<see cref="Hosts"/>, <see cref="Items"/>, …) hand out.</summary>
-    internal ZabbixApi Api => Built(_api);
+    /// <summary>
+    /// The clients the generated properties (<see cref="Hosts"/>, <see cref="Items"/>, …) hand out: each property throws
+    /// <see cref="ObjectDisposedException"/> once the client is disposed, through this check, before anything is sent.
+    /// </summary>
+    internal ZabbixApi Api
+    {
+        get
+        {
+            ThrowIfDisposed();
+            return Built(_api);
+        }
+    }
 
     /// <summary>Calls <paramref name="method"/> and reads its <c>result</c> as <typeparamref name="TResult"/>.</summary>
     /// <typeparam name="TParameters">The parameters' type.</typeparam>
@@ -402,9 +412,10 @@ public partial class ZabbixClient : IZabbixNode, IDisposable, IAsyncDisposable
         return _credential is ZabbixSessionCredential { Session: { } session } login ? EndSessionAsync(login, session, cancellationToken) : Task.CompletedTask;
     }
 
+    // Past the disposal check: DisposeAsync marks the client disposed before it logs the session out.
     private async Task EndSessionAsync(ZabbixSessionCredential login, [ZabbixSecret] string session, CancellationToken cancellationToken)
     {
-        await Users.LogOffAsync(cancellationToken).ConfigureAwait(false);
+        await Built(_api).Users.LogOffAsync(cancellationToken).ConfigureAwait(false);
         login.Forget(session);
         ApiLog.LoggedOut(_logger, Name);
     }
@@ -433,12 +444,21 @@ public partial class ZabbixClient : IZabbixNode, IDisposable, IAsyncDisposable
     private async Task<Version> WaitForApiVersionAsync(CancellationToken cancellationToken)
     {
         VersionRead read;
+        bool started = false;
         lock (_gate)
         {
-            if (_apiVersion is null || _apiVersion.Task.IsFaulted || _apiVersion.Task.IsCanceled) _apiVersion = new VersionRead(ReadApiVersionAsync, Stopping);
+            if (_apiVersion is null || _apiVersion.Task.IsFaulted || _apiVersion.Task.IsCanceled)
+            {
+                _apiVersion = new VersionRead(Stopping);
+                started = true;
+            }
             read = _apiVersion;
             read.Waiters++;
         }
+        // Only the read's task is published under the lock. Its request starts here, outside it: the request's synchronous
+        // start runs unknown code (activity listeners, logger providers, a caller's handlers), which must not hold up
+        // IsShared, Dispose or any other version waiter, as the session credential starts its login.
+        if (started) read.Start(ReadApiVersionAsync);
         try
         {
             return await read.Task.WaitAsync(cancellationToken).ConfigureAwait(false);
@@ -479,14 +499,28 @@ public partial class ZabbixClient : IZabbixNode, IDisposable, IAsyncDisposable
     private sealed class VersionRead : IDisposable
     {
         private readonly CancellationTokenSource _abort;
+        // Taken while the source is new: a client disposed before the read starts has cancelled and released it.
+        private readonly CancellationToken _aborted;
+        private readonly TaskCompletionSource<Version> _version = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
-        public VersionRead(Func<CancellationToken, Task<Version>> read, CancellationToken stopping)
+        public VersionRead(CancellationToken stopping)
         {
             _abort = CancellationTokenSource.CreateLinkedTokenSource(stopping);
-            Task = read(_abort.Token);
+            _aborted = _abort.Token;
         }
 
-        public Task<Version> Task { get; }
+        /// <summary>The read's outcome, published before it starts.</summary>
+        public Task<Version> Task => _version.Task;
+
+        /// <summary>Starts the read, once, by the waiter that published it; its every outcome reaches <see cref="Task"/>.</summary>
+        /// <param name="read">The <c>apiinfo.version</c> call.</param>
+        public void Start(Func<CancellationToken, Task<Version>> read) => _ = CompleteAsync(read(_aborted));
+
+        private async Task CompleteAsync(Task<Version> attempt)
+        {
+            await ((Task)attempt).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+            _version.TrySetFromTask(attempt);
+        }
 
         public int Waiters { get; set; }
 

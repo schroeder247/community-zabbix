@@ -723,6 +723,11 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   met a server refusal instead of `ZabbixVersionException`. A field now carries the version it came in (`Since`) as well
   as the one that removed it, and the get options 7.4 removed but ignores (`selectGroups` and eight others) are gated
   too; `ZabbixHistoryRead`'s own check is gone. `ZabbixApiField` takes `Since`, and its `RemovedIn` is nullable.
+- **The client in DI.** A credential handed to `WithCredential(instance)` or a constructor stays the caller's: the
+  container disposed it with the client, and threw for one that implements only `IAsyncDisposable`. The SDK's named
+  `HttpClient` is `Community.Zabbix` (and `Community.Zabbix:<name>`), where the bare `Zabbix` merged with an application's
+  own client of that name. The SDK is marked unsupported in a browser, which has no `SocketsHttpHandler`; a disposed
+  client's sub-clients throw `ObjectDisposedException`; log categories name public types.
 
 ### Known limitations
 

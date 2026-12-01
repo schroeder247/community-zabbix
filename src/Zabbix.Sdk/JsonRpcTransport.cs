@@ -33,7 +33,7 @@ internal sealed class JsonRpcTransport(
     IHttpClientFactory clients,
     ZabbixCredential credential,
     IReadOnlyDictionary<string, TimeSpan> timeouts,
-    ILogger<JsonRpcTransport> logger,
+    ILogger logger,
     ZabbixApiTelemetry telemetry,
     TimeProvider time) : IZabbixTransport
 {

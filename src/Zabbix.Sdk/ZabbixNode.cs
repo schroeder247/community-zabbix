@@ -201,7 +201,7 @@ public abstract class ZabbixNode : IZabbixNode
     public virtual IZabbixWatcher Watch(ZabbixWatchPlan plan)
     {
         ArgumentNullException.ThrowIfNull(plan);
-        return new ZabbixWatcher(this, plan, Client.Loggers.CreateLogger<ZabbixWatcher>());
+        return new ZabbixWatcher(this, plan, Logger);                                      // the tree logs under ZabbixNode, its public type
     }
 
     internal static ZabbixValue? ToValue(ZabbixItem item, ZabbixItemKeyReport keys)
