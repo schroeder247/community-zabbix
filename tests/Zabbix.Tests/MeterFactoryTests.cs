@@ -1,6 +1,7 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.Diagnostics.Metrics;
+using System.Net;
 using Community.Zabbix.Diagnostics;
 using Community.Zabbix.Protocol;
 using Microsoft.Extensions.DependencyInjection;
@@ -72,6 +73,53 @@ public sealed class MeterFactoryTests : IDisposable
         Assert.Equal(1, await received.WaitAsync(TimeSpan.FromSeconds(10), Cancel));
         Assert.Single(durations.GetMeasurementSnapshot());
     }
+
+    [Fact]
+    public async Task A_wire_link_counts_its_exchanges_on_the_meters_its_constructor_takes()
+    {
+        using MetricCollector<double> durations = WireDurations(Meters);
+        (int port, Task<int> received) = MockTrapper.Collect(1);
+        using var link = new ZabbixWireLink([new DnsEndPoint("127.0.0.1", port)], connection: null, loggers: null, time: null, Meters);
+        using var wire = new ZabbixWireClient(link.AsExchange());
+
+        await wire.SendAsync("web-01", Requests, 42, Cancel);
+
+        Assert.Equal(1, await received.WaitAsync(TimeSpan.FromSeconds(10), Cancel));
+        Assert.Contains(durations.GetMeasurementSnapshot(), measured => (string?)measured.Tags["rpc.method"] == "sender data");
+    }
+
+    [Fact]
+    public async Task A_constructed_push_agent_counts_its_sends_on_the_meters_its_constructor_takes()
+    {
+        using MetricCollector<double> durations = WireDurations(Meters);
+        await using RecordingTrapper trapper = MockTrapper.Recording(1);
+        var options = new ZabbixPushAgentOptions { HostName = "web-01", ServerActive = $"127.0.0.1:{trapper.Port}" };
+        options.Sources.Add(_ => new[] { new ZabbixValue("web-01", "app.requests", "42", DateTimeOffset.UnixEpoch) }.ToAsyncEnumerable());
+        await using var agent = new ZabbixPushAgent(options, loggers: null, time: null, Meters);
+
+        await agent.StartAsync(Cancel);
+        await trapper.Frames.WaitAsync(TimeSpan.FromSeconds(10), Cancel);
+        await agent.StopAsync(Cancel);
+
+        Assert.Contains(durations.GetMeasurementSnapshot(), measured => (string?)measured.Tags["rpc.method"] == "sender data");
+    }
+
+    [Fact]
+    public async Task A_constructed_active_agent_counts_its_exchanges_on_the_meters_its_constructor_takes()
+    {
+        using MetricCollector<double> durations = WireDurations(Meters);
+        await using ActiveAgentTests.FakeServer server = await ActiveAgentTests.FakeServer.StartAsync((kind, _) => kind == "active checks" ? NoChecks : ActiveAgentTests.Success);
+        var options = new ZabbixActiveAgentOptions { HostName = "web-01", ServerActive = server.Node.ToString(), HeartbeatInterval = TimeSpan.Zero, IncludeBundledItems = false };
+        await using var agent = new ZabbixActiveAgent(options, loggers: null, time: null, Meters);
+
+        await agent.StartAsync(Cancel);
+        await server.NextAsync("active checks").WaitAsync(TimeSpan.FromSeconds(10), Cancel);
+        await agent.StopAsync(Cancel);
+
+        Assert.Contains(durations.GetMeasurementSnapshot(), measured => (string?)measured.Tags["rpc.method"] == "active checks");
+    }
+
+    private const string NoChecks = """{"response":"success","data":[]}""";
 
     [Fact]
     public async Task An_api_client_s_builder_counts_its_calls_on_the_meter_factory_it_was_given()

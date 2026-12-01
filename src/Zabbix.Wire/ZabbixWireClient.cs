@@ -655,7 +655,7 @@ public class ZabbixWireClient : IDisposable, IAsyncDisposable
             ResiliencePipeline request = RequestPipeline();
             (ZabbixSender, ZabbixServerWire) built = (
                 new ZabbixSender(sending, nodes is null ? "the given exchange" : string.Join(", ", nodes), logger) { BatchSize = Options.BatchSize, MaxBatchBytes = Options.MaxBatchBytes, Pipeline = request },
-                new ZabbixServerWire(asking, Options.Token, logger, _telemetry, nodes?[0]) { Pipeline = request });   // names a given exchange's failures
+                new ZabbixServerWire(asking, Options.Token, logger, _telemetry, nodes?[0], _time) { Pipeline = request });   // names a given exchange's failures
             _connected = built;
             return built;
         }

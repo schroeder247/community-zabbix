@@ -817,6 +817,10 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   client reads certificate mode's files once for every connection, outside its lock, and keeps one getter per agent
   however the agent is spelled (at most 1,024 agents). A failure names, under `Zabbix.Node`, the node it happened on,
   which after a failover isn't the first.
+- **Telemetry on the caller's meters.** An agent and a `ZabbixWireLink` record their wire telemetry on the application's
+  meter factory and clock, as the rest of their telemetry is, instead of a meter of their own on the system clock
+  (`ZabbixWireLink` gains a constructor taking an `IMeterFactory`). A store's `zabbix.store.pending` is one instrument
+  per meter, so a disposed store no longer stays reachable through it.
 
 ### Known limitations
 

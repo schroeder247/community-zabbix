@@ -101,6 +101,31 @@ public sealed class FramesTests
         }
     }
 
+    [Fact]
+    public async Task A_received_frame_s_elapsed_time_is_read_on_the_link_s_clock()
+    {
+        // The link times its exchange on its own clock (event 1101), whichever clock the wire's telemetry runs on: here the
+        // process-wide telemetry's system clock, and a fake clock for the link that the test moves by 7 s.
+        var time = new FakeTimeProvider();
+        var answer = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        await using var peer = new Peer(async (stream, frame, stopping) =>
+        {
+            await answer.Task.WaitAsync(stopping);
+            await Peer.Answer(stream, frame, stopping);
+        });
+        var logs = new FakeLogCollector();
+        using var sender = new ZabbixSender([peer.Node], new ZabbixConnectionOptions { Timeout = TimeSpan.FromMinutes(1) }, time, new FakeLogger<ZabbixSender>(logs));
+
+        Task<ZabbixSenderResponse> sending = sender.SendAsync([Value], TestContext.Current.CancellationToken);
+        await peer.Frames.Reader.ReadAsync(TestContext.Current.CancellationToken);
+        time.Advance(TimeSpan.FromSeconds(7));
+        answer.SetResult();
+        await sending;
+
+        FakeLogRecord received = Assert.Single(logs.GetSnapshot(), record => record.Id.Id == 1101);
+        Assert.Equal(7, double.Parse(received.GetStructuredStateValue("ElapsedSeconds")!, System.Globalization.CultureInfo.InvariantCulture), precision: 3);
+    }
+
     internal static int ClosedPort()
     {
         using var closed = new TcpListener(IPAddress.Loopback, 0);

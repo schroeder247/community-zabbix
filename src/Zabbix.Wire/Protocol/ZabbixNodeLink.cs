@@ -112,6 +112,7 @@ internal sealed class ZabbixNodeLink : IDisposable
     public async ValueTask<ReadOnlyMemory<byte>> ExchangeAsync(ReadOnlyMemory<byte> request, bool followRedirects, bool allowLarge, TimeSpan? exchangeTimeout, CancellationToken cancellationToken)
     {
         ZabbixOperation operation = _telemetry.StartExchange(notify: false, _tls, request.Span);
+        long started = _time.GetTimestamp();                                           // the link's clock times its log, whatever clock its telemetry has
         Attempt? attempt = null;
         bool redirected = false;
         bool written = false;                                                            // a byte of the request may have left
@@ -126,7 +127,7 @@ internal sealed class ZabbixNodeLink : IDisposable
                 ReadOnlyMemory<byte> reply = await RoundTripAsync(attempt, request, allowLarge).ConfigureAwait(false);
                 if (_logger.IsEnabled(LogLevel.Debug))
                 {
-                    double elapsed = _time.GetElapsedTime(operation.StartTimestamp).TotalSeconds;
+                    double elapsed = _time.GetElapsedTime(started).TotalSeconds;
                     WireLog.FrameReceived(_logger, attempt.Node, reply.Length, elapsed);
                 }
                 if (!followRedirects || !ZabbixRedirect.TryParse(reply.Span, out ZabbixRedirect? redirect))

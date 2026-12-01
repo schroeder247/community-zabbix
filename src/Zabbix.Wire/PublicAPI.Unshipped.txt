@@ -24,6 +24,7 @@ Community.Zabbix.Protocol.ZabbixWireLink.First.get -> System.Net.DnsEndPoint!
 Community.Zabbix.Protocol.ZabbixWireLink.ZabbixWireLink(System.Collections.Generic.IEnumerable<System.Net.DnsEndPoint!>! nodes) -> void
 Community.Zabbix.Protocol.ZabbixWireLink.ZabbixWireLink(System.Collections.Generic.IEnumerable<System.Net.DnsEndPoint!>! nodes, Community.Zabbix.ZabbixConnectionOptions? connection) -> void
 Community.Zabbix.Protocol.ZabbixWireLink.ZabbixWireLink(System.Collections.Generic.IEnumerable<System.Net.DnsEndPoint!>! nodes, Community.Zabbix.ZabbixConnectionOptions? connection, Microsoft.Extensions.Logging.ILoggerFactory? loggers, System.TimeProvider? time) -> void
+Community.Zabbix.Protocol.ZabbixWireLink.ZabbixWireLink(System.Collections.Generic.IEnumerable<System.Net.DnsEndPoint!>! nodes, Community.Zabbix.ZabbixConnectionOptions? connection, Microsoft.Extensions.Logging.ILoggerFactory? loggers, System.TimeProvider? time, System.Diagnostics.Metrics.IMeterFactory? meters) -> void
 Community.Zabbix.ZabbixAgentRefusedException
 Community.Zabbix.ZabbixAgentRefusedException.Error.get -> string?
 Community.Zabbix.ZabbixAgentRefusedException.Key.get -> Community.Zabbix.ZabbixItemKey

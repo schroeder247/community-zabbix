@@ -54,8 +54,9 @@ public class ZabbixPushAgent : ZabbixComponent
     private readonly List<Func<IServiceProvider, IAsyncEnumerable<ZabbixValue>>> _sources;
     private readonly ZabbixStoreFactory? _storage;
     private readonly ZabbixAgentTelemetry _telemetry;
-    private readonly ZabbixWireTelemetry? _wire;
+    private readonly ZabbixWireTelemetry _wire;                         // the container's, or the agent's own on its meters and clock
     private readonly bool _ownsTelemetry;
+    private readonly bool _ownsWire;
     private readonly ZabbixPipelines? _containerPipelines;
     private readonly ZabbixMeterListener? _meterListener;               // the container's: the meters its rules enable for this agent
     private ZabbixPipelines? _pipelines;                                // the agent's own, when no container gave them
@@ -112,7 +113,8 @@ public class ZabbixPushAgent : ZabbixComponent
         _meters = meters;
         _ownsTelemetry = telemetry is null;
         _telemetry = telemetry ?? new ZabbixAgentTelemetry(meters, Time);
-        _wire = wire;
+        _ownsWire = wire is null;
+        _wire = wire ?? new ZabbixWireTelemetry(meters, Time);
         _containerPipelines = pipelines;
         _meterListener = meterListener;
         Status = new ZabbixComponentStatus(Name, _telemetry);
@@ -304,6 +306,7 @@ public class ZabbixPushAgent : ZabbixComponent
         _stoppingDrain.Dispose();
         _abandoningDrain.Dispose();
         if (_ownsTelemetry) _telemetry.Dispose();
+        if (_ownsWire) _wire.Dispose();
     }
 
     /// <inheritdoc/>
@@ -329,6 +332,7 @@ public class ZabbixPushAgent : ZabbixComponent
             _stoppingDrain.Dispose();
             _abandoningDrain.Dispose();
             if (_ownsTelemetry) _telemetry.Dispose();
+            if (_ownsWire) _wire.Dispose();
         }
         base.Dispose(disposing);
     }

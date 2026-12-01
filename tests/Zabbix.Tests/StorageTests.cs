@@ -499,6 +499,38 @@ public sealed class StorageTests
         Assert.All(pending.GetMeasurementSnapshot(), m => Assert.Equal("proxy-01", m.Tags["zabbix.store.name"]));
     }
 
+    [Fact]
+    public void A_disposed_store_is_not_kept_alive_by_the_meter_it_counted_on()
+    {
+        // A factory's meter lives as long as its container, and keeps every instrument created on it: a store built per job
+        // on the host's factory and disposed must not stay reachable through its zabbix.store.pending.
+        using ServiceProvider provider = new ServiceCollection().AddMetrics().BuildServiceProvider();
+        IMeterFactory meters = provider.GetRequiredService<IMeterFactory>();
+        using var pending = new MetricCollector<long>(meters, ZabbixTelemetryNames.Store, "zabbix.store.pending");
+        WeakReference disposed = DisposedStore(meters);
+
+        for (int collection = 0; collection < 3 && disposed.IsAlive; collection++)
+        {
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+        }
+        pending.RecordObservableInstruments();
+
+        Assert.False(disposed.IsAlive);
+        Assert.Empty(pending.GetMeasurementSnapshot());                                     // and it reports nothing
+    }
+
+    // A store built, written to and disposed in a frame of its own, so no local of the test keeps it.
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private static WeakReference DisposedStore(IMeterFactory meters)
+    {
+        var store = new ZabbixMemoryStore<int>(new ZabbixStorePolicy<int> { Name = "job" }, loggers: null, time: null, meters);
+        Assert.True(store.TryWrite(1));
+        ValueTask disposing = store.DisposeAsync();
+        Assert.True(disposing.IsCompletedSuccessfully);                                     // a memory store lets go at once
+        return new WeakReference(store);
+    }
+
     // ----- construction and disposal ---------------------------------------------------------------------------
 
     [Fact]

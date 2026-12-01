@@ -2,6 +2,7 @@
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.Diagnostics;
 using System.Diagnostics.Metrics;
+using System.Runtime.CompilerServices;
 using System.Threading.Channels;
 using Community.Zabbix.Diagnostics;
 using Microsoft.Extensions.Logging;
@@ -241,7 +242,8 @@ public abstract class ZabbixStore<T> : ChannelWriter<T>, IAsyncEnumerable<T>, IA
 /// <summary>
 /// The store layer's instruments (meter <see cref="ZabbixTelemetryNames.Store"/>): <c>zabbix.store.dropped</c> by reason,
 /// <c>zabbix.store.acknowledged</c>, and <c>zabbix.store.pending</c>, an observable up-down counter of the records held
-/// (the store's <see cref="ZabbixStore{T}.Count"/>, read when collected, so the write path pays nothing for it).
+/// (the store's <see cref="ZabbixStore{T}.Count"/>, read when collected, so the write path pays nothing for it), one per
+/// meter for every store on it.
 /// </summary>
 internal sealed class ZabbixStoreTelemetry : IDisposable
 {
@@ -255,18 +257,21 @@ internal sealed class ZabbixStoreTelemetry : IDisposable
     private readonly Meter _meter;                     // the host factory's, which disposes it; or _owned
     private readonly Counter<long> _dropped;
     private readonly Counter<long> _acknowledged;
+    private readonly string _store;
+    private readonly Func<int> _held;
+    private readonly Pending _pending;
     private readonly System.Collections.Concurrent.ConcurrentDictionary<string, long> _byReason = new(StringComparer.Ordinal);
     private long _total;
-    private volatile bool _disposed;
 
     public ZabbixStoreTelemetry(IMeterFactory? meters, string store, Func<int> held)
     {
         _meter = meters?.Create(ZabbixTelemetryNames.Store) ?? (_owned = new Meter(ZabbixTelemetryNames.Store));
         _dropped = _meter.CreateCounter<long>(DroppedInstrument, unit: "{record}", description: "Records a store did not keep, by reason.");
         _acknowledged = _meter.CreateCounter<long>(AcknowledgedInstrument, unit: "{record}", description: "Records a store's consumer acknowledged: the destination has them.");
-        // One observable instrument per store (its callback is this store's count); a disposed store reports nothing.
-        Func<IEnumerable<Measurement<long>>> observe = () => _disposed ? [] : [new Measurement<long>(held(), new KeyValuePair<string, object?>(NameTag, store))];
-        _meter.CreateObservableUpDownCounter(PendingInstrument, observe, unit: "{record}", description: "Records a store holds, leased or not.");
+        _store = store;
+        _held = held;
+        _pending = Pending.On(_meter);
+        _pending.Join(this);
     }
 
     public long Total => Interlocked.Read(ref _total);
@@ -286,7 +291,45 @@ internal sealed class ZabbixStoreTelemetry : IDisposable
 
     public void Dispose()
     {
-        _disposed = true;
+        _pending.Leave(this);                                                            // a disposed store reports nothing, and is let go
         _owned?.Dispose();
+    }
+
+    private Measurement<long> Measure() => new(_held(), new KeyValuePair<string, object?>(NameTag, _store));
+
+    /// <summary>
+    /// A meter's one <c>zabbix.store.pending</c>, whose callback reads every live store counting on that meter. An observable
+    /// instrument stays on its meter until the meter is disposed, and a factory's meter lives as long as its container, so
+    /// an instrument per store would keep every disposed store, and what it held, reachable. A store joins when it's built
+    /// and leaves when it's disposed; the registry goes with its meter.
+    /// </summary>
+    private sealed class Pending
+    {
+        private static readonly ConditionalWeakTable<Meter, Pending> s_meters = [];
+        private readonly Lock _gate = new();
+        private readonly List<ZabbixStoreTelemetry> _stores = [];
+
+        private Pending(Meter meter)
+            => meter.CreateObservableUpDownCounter(PendingInstrument, Observe, unit: "{record}", description: "Records a store holds, leased or not.");
+
+        public static Pending On(Meter meter) => s_meters.GetValue(meter, static meter => new Pending(meter));
+
+        public void Join(ZabbixStoreTelemetry store)
+        {
+            lock (_gate) _stores.Add(store);
+        }
+
+        public void Leave(ZabbixStoreTelemetry store)
+        {
+            lock (_gate) _stores.Remove(store);
+        }
+
+        // Each store's count is read outside the lock, so a store's Count never runs under it.
+        private IEnumerable<Measurement<long>> Observe()
+        {
+            ZabbixStoreTelemetry[] stores;
+            lock (_gate) stores = [.. _stores];
+            return [.. stores.Select(store => store.Measure())];
+        }
     }
 }

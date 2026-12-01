@@ -80,9 +80,9 @@ internal sealed class ZabbixServerWire : IDisposable
     {
     }
 
-    // The container's wire telemetry (the host's meters); the client owns one (and disposes it) when null.
-    internal ZabbixServerWire(ZabbixExchangeCallback exchange, [ZabbixSecret] string? sessionId, ILogger? logger, ZabbixWireTelemetry? telemetry, ZabbixServerNode? node)
-        : this(exchange, node, sessionId, logger, telemetry ?? new ZabbixWireTelemetry(null, null), ownsTelemetry: telemetry is null)
+    // The container's wire telemetry (the host's meters); the client owns one (and disposes it) on its clock when null.
+    internal ZabbixServerWire(ZabbixExchangeCallback exchange, [ZabbixSecret] string? sessionId, ILogger? logger, ZabbixWireTelemetry? telemetry, ZabbixServerNode? node, TimeProvider? time)
+        : this(exchange, node, sessionId, logger, telemetry ?? new ZabbixWireTelemetry(null, time), ownsTelemetry: telemetry is null)
     {
     }
 

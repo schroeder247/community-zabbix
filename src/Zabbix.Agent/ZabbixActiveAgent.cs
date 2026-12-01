@@ -46,6 +46,7 @@ public class ZabbixActiveAgent : ZabbixComponent
     private IReadOnlyList<ZabbixComponentStatus> _statuses;
     private ZabbixItemCollector? _collector;    // this agent's own, when no container gave one
     private ZabbixAgentTelemetry? _telemetry;   // this agent's own, when no container gave one
+    private ZabbixWireTelemetry? _ownWire;      // this agent's own, on its meters and clock, when no container gave one
     private readonly ZabbixPipelines? _containerPipelines;
     private ZabbixPipelines? _pipelines;        // this agent's own, when no container gave them
     private int _released;
@@ -143,6 +144,7 @@ public class ZabbixActiveAgent : ZabbixComponent
         if (_pipelines is not null) await _pipelines.DisposeAsync().ConfigureAwait(false);
         _collector?.Dispose();
         _telemetry?.Dispose();
+        _ownWire?.Dispose();
     }
 
     /// <inheritdoc/>
@@ -156,6 +158,7 @@ public class ZabbixActiveAgent : ZabbixComponent
             _pipelines?.Dispose();
             _collector?.Dispose();
             _telemetry?.Dispose();
+            _ownWire?.Dispose();
         }
         base.Dispose(disposing);
     }
@@ -171,12 +174,13 @@ public class ZabbixActiveAgent : ZabbixComponent
         Items.KeyRules = ZabbixKeyRules.Parse(Options.KeyRules);
         Items.AddDefaults(Options.HostName, Options.HostMetadata, Options.IncludeBundledItems, collector);
         ZabbixAgentTelemetry telemetry = _containerTelemetry ?? (_telemetry = new ZabbixAgentTelemetry(_meters, Time));
+        ZabbixWireTelemetry wire = _wire ?? (_ownWire ??= new ZabbixWireTelemetry(_meters, Time));
         int count = Math.Max(ZabbixServerActiveValidation.Parse(Options.ServerActive).Count, 1);
         string name = Name;
         // The container's pipelines, or, for an agent constructed without one, the agent's own, built from its options now.
         ZabbixPipelines pipelines = _containerPipelines ?? (_pipelines = ZabbixPipelines.Create(typeof(ZabbixActiveAgent), name, Options.Resilience, Loggers, Time,
             new ZabbixPipelineRole(ZabbixConnectionRole.Config, ZabbixRetryGates.Config), new ZabbixPipelineRole(ZabbixConnectionRole.Upload, ZabbixSendLoop.Gate)));
-        _destinations = [.. Enumerable.Range(0, count).Select(i => new ZabbixActiveAgentDestination(name, Options, Items, Loggers, Time, session: null, _meters, i, telemetry, _wire, pipelines))];
+        _destinations = [.. Enumerable.Range(0, count).Select(i => new ZabbixActiveAgentDestination(name, Options, Items, Loggers, Time, session: null, _meters, i, telemetry, wire, pipelines))];
         Volatile.Write(ref _statuses, [.. _destinations.Select(destination => destination.Status)]);
         return Task.WhenAll(_destinations.Select(destination => destination.StartingAsync(cancellationToken)));
     }

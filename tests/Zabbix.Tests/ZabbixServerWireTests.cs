@@ -278,7 +278,7 @@ public sealed class ZabbixServerWireTests
         using var telemetry = new ZabbixWireTelemetry(capture.Meters);
         using var durations = new MetricCollector<double>(capture.Meters, ZabbixTelemetryNames.Wire, ZabbixWireTelemetry.DurationInstrument);
         var trapper = new FakeTrapper();
-        using var wire = new ZabbixServerWire(trapper.Exchange, "bad", logger: null, telemetry: telemetry, node: null);
+        using var wire = new ZabbixServerWire(trapper.Exchange, "bad", logger: null, telemetry: telemetry, node: null, time: null);
 
         await wire.PingAsync(TestContext.Current.CancellationToken);
         await Assert.ThrowsAsync<ZabbixServerRefusedException>(() => wire.TestItemAsync(new ZabbixItemTestRequest(new ZabbixItemTestItem()), TestContext.Current.CancellationToken));
