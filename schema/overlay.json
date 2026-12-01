@@ -27411,8 +27411,12 @@
   "ZBX_EVENT_COPIED": 1
  },
  "nullMeaningful": {
-  "_source": "a get option whose null is its own request, not the default: history.get's maxValueSize is API_ALLOW_NULL with a 64 KiB default, and only a non-null value cuts the value (CHistory.php 8.0:121,238,313), so null asks for the whole binary or JSON value. The SDK sends it as ZabbixOptional<T>: absent, null or a value",
-  "history.get.maxValueSize": true
+  "_source": "a get option whose null is its own request, not the default: history.get's maxValueSize is API_ALLOW_NULL with a 64 KiB default, and only a non-null value cuts the value (CHistory.php 8.0:121,238,313), so null asks for the whole binary or JSON value. The SDK sends it as ZabbixOptional<T>: absent, null or a value. A report's active_since and active_till on report.create and report.update are API_DATE with a default of '' (CReport.php 8.0:157-158): the empty text is no date, and the only way to clear one; validateDate takes '' and refuses null (CApiInputValidator.php 8.0:3088-3097), so the SDK sends this null as the empty text (ZabbixOptionalDateConverter)",
+  "history.get.maxValueSize": true,
+  "report.create.active_since": true,
+  "report.create.active_till": true,
+  "report.update.active_since": true,
+  "report.update.active_till": true
  },
  "resultRecords": {
   "_source": "results the source builds by hand, not from a table: history.push answers {\"response\":\"success\",\"data\":[…]} (CHistory::push, 8.0:459), one row per pushed value in order, with the item's id when the value named one the caller may write and an error when it was refused (trapper_history_push.c 8.0:465-545; LIVE 8.0.0rc1: a refused value's row carries the itemid as a JSON number and an error saying the client's address is not among the item's allowed hosts); action.get's selectFilter/selectOperations/selectRecoveryOperations/selectUpdateOperations, correlation.get's and discoveryrule.get's selectFilter build their replies from the conditions/operations rows by hand (CAction::addRelatedObjects, 8.0:1501-1840; CCorrelation, CDiscoveryRule): the same shapes the create validates, read, with their row ids; the replies of the calls the API answers with a record built by hand rather than with ids: each record below carries its own _source",

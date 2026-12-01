@@ -41710,13 +41710,15 @@
      "name": "ActiveSince",
      "wire": "active_since",
      "kind": "date",
-     "summary": "First date on which the report is generated, in YYYY-MM-DD format; empty means no start date."
+     "summary": "First date on which the report is generated, in YYYY-MM-DD format; empty means no start date.",
+     "nullable": true
     },
     {
      "name": "ActiveTill",
      "wire": "active_till",
      "kind": "date",
-     "summary": "Last date on which the report is generated, in YYYY-MM-DD format; empty means no end date."
+     "summary": "Last date on which the report is generated, in YYYY-MM-DD format; empty means no end date.",
+     "nullable": true
     },
     {
      "name": "Subject",
@@ -41942,13 +41944,15 @@
      "name": "ActiveSince",
      "wire": "active_since",
      "kind": "date",
-     "summary": "First date on which the report is generated, in YYYY-MM-DD format; empty means no start date."
+     "summary": "First date on which the report is generated, in YYYY-MM-DD format; empty means no start date.",
+     "nullable": true
     },
     {
      "name": "ActiveTill",
      "wire": "active_till",
      "kind": "date",
-     "summary": "Last date on which the report is generated, in YYYY-MM-DD format; empty means no end date."
+     "summary": "Last date on which the report is generated, in YYYY-MM-DD format; empty means no end date.",
+     "nullable": true
     },
     {
      "name": "Subject",

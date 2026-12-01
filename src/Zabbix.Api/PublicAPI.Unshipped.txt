@@ -14685,9 +14685,9 @@ Community.Zabbix.ZabbixReport.Weekdays.init -> void
 Community.Zabbix.ZabbixReport.ZabbixReport() -> void
 Community.Zabbix.ZabbixReportCreateRequest
 Community.Zabbix.ZabbixReportCreateRequest.<Clone>$() -> Community.Zabbix.ZabbixReportCreateRequest!
-Community.Zabbix.ZabbixReportCreateRequest.ActiveSince.get -> System.DateOnly?
+Community.Zabbix.ZabbixReportCreateRequest.ActiveSince.get -> Community.Zabbix.ZabbixOptional<System.DateOnly>
 Community.Zabbix.ZabbixReportCreateRequest.ActiveSince.set -> void
-Community.Zabbix.ZabbixReportCreateRequest.ActiveTill.get -> System.DateOnly?
+Community.Zabbix.ZabbixReportCreateRequest.ActiveTill.get -> Community.Zabbix.ZabbixOptional<System.DateOnly>
 Community.Zabbix.ZabbixReportCreateRequest.ActiveTill.set -> void
 Community.Zabbix.ZabbixReportCreateRequest.AdditionalFields.get -> System.Collections.Generic.IDictionary<string!, System.Text.Json.JsonElement>?
 Community.Zabbix.ZabbixReportCreateRequest.AdditionalFields.set -> void
@@ -14796,9 +14796,9 @@ Community.Zabbix.ZabbixReportStatus.Enabled = 0 -> Community.Zabbix.ZabbixReport
 Community.Zabbix.ZabbixReportStatus.Expired = 2 -> Community.Zabbix.ZabbixReportStatus
 Community.Zabbix.ZabbixReportUpdateRequest
 Community.Zabbix.ZabbixReportUpdateRequest.<Clone>$() -> Community.Zabbix.ZabbixReportUpdateRequest!
-Community.Zabbix.ZabbixReportUpdateRequest.ActiveSince.get -> System.DateOnly?
+Community.Zabbix.ZabbixReportUpdateRequest.ActiveSince.get -> Community.Zabbix.ZabbixOptional<System.DateOnly>
 Community.Zabbix.ZabbixReportUpdateRequest.ActiveSince.set -> void
-Community.Zabbix.ZabbixReportUpdateRequest.ActiveTill.get -> System.DateOnly?
+Community.Zabbix.ZabbixReportUpdateRequest.ActiveTill.get -> Community.Zabbix.ZabbixOptional<System.DateOnly>
 Community.Zabbix.ZabbixReportUpdateRequest.ActiveTill.set -> void
 Community.Zabbix.ZabbixReportUpdateRequest.AdditionalFields.get -> System.Collections.Generic.IDictionary<string!, System.Text.Json.JsonElement>?
 Community.Zabbix.ZabbixReportUpdateRequest.AdditionalFields.set -> void

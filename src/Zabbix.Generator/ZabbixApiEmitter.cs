@@ -561,7 +561,7 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api)
         bool marksMain = setter == "set" && field.Kind == MainMarkedInterfaces;
         // a flag stays bool? even when required: its converters are JsonConverter<bool?>
         string nullable = field.Kind is "bool" or "apibool" ? "?" : string.Empty;
-        // an option whose null is a request of its own (history.get's maxValueSize): absent, null or a value
+        // an option whose null is a request of its own (history.get's maxValueSize, a report's dates): absent, null or a value
         bool optional = IsOptional(field, required);
         if (optional) type = "global::Community.Zabbix.ZabbixOptional<" + type + ">";
         code.Append("    /// <summary>").Append(Doc(DocSentences.Field(field.Summary, member, field.Wire), field.Wire)).Append("</summary>\n");
@@ -598,7 +598,8 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api)
         };
         if (optional)
         {
-            converter = "global::Community.Zabbix.ZabbixOptionalConverter<" + type[(type.IndexOf('<') + 1)..^1] + ">";
+            // a date's "none" is the empty text (API_DATE), not null
+            converter = field.Kind == "date" ? "global::Community.Zabbix.ZabbixOptionalDateConverter" : "global::Community.Zabbix.ZabbixOptionalConverter<" + type[(type.IndexOf('<') + 1)..^1] + ">";
             code.Append("    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]\n");
         }
         if (converter is not null) code.Append("    [global::System.Text.Json.Serialization.JsonConverter(typeof(").Append(converter).Append("))]\n");
@@ -625,10 +626,11 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api)
 
     /// <summary>
     /// Whether a field is a <c>ZabbixOptional&lt;T&gt;</c> member: an option whose <c>null</c> is a request of its own
-    /// (<c>nullable</c>), of a kind that has a value to send beside it, and not required.
+    /// (<c>nullable</c>), of a kind that has a value to send beside it, and not required. A date's <c>Null</c> is sent as
+    /// the empty text, its "none" (<c>API_DATE</c>).
     /// </summary>
     private static bool IsOptional(FieldDescription field, bool required)
-        => field.Nullable && !required && field.Kind is "int" or "long" or "double";
+        => field.Nullable && !required && field.Kind is "int" or "long" or "double" or "date";
 
     /// <summary>
     /// A member's setter: <c>set</c> where a lambda fills the record, <c>init</c> elsewhere. A get's parameters are filled

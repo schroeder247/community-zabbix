@@ -737,6 +737,9 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   `AuthenticationException`, with `error.type` `mfa_required` where telemetry said `tls_handshake_failed`. A
   `ZabbixSessionCredential` shared by clients of two servers keeps a session for each, where it handed each server the
   other's and logged in again on almost every switch.
+- **Breaking: a scheduled report's dates can be cleared.** `report.update` couldn't clear `active_since` or
+  `active_till`: a null `DateOnly?` was left out, and `AdditionalFields` refused the key. They are now
+  `ZabbixOptional<DateOnly>`, whose `Null` writes Zabbix's "not set", `""`.
 
 ### Known limitations
 

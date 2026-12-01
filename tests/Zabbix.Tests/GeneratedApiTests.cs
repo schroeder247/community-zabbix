@@ -334,6 +334,38 @@ public sealed class GeneratedApiTests
     }
 
     /// <summary>
+    /// A report's <c>active_since</c> and <c>active_till</c> are an <c>API_DATE</c>: a date, or the empty text for none
+    /// (CReport.php 8.0:157-158; <c>validateDate</c> takes <c>""</c>, and refuses <c>null</c>, which is not text). A request's
+    /// member is absent, <c>Null</c> (sent as <c>""</c>, which clears the date) or a date; the read record reads <c>""</c> as
+    /// no date.
+    /// </summary>
+    [Fact]
+    public async Task A_report_s_date_is_cleared_by_sending_its_empty_text()
+    {
+        using ScriptedApi api = new ScriptedApi().On("report.update", """{"reportids":["5"]}""");
+        (ZabbixClient client, _) = Build(api);
+        string Update(ZabbixReportUpdateRequest request) => JsonSerializer.Serialize(request, ZabbixApiJson.Default.ZabbixReportUpdateRequest);
+        string Create(ZabbixReportCreateRequest request) => JsonSerializer.Serialize(request, ZabbixApiJson.Default.ZabbixReportCreateRequest);
+
+        await client.Reports[5].UpdateAsync(r => r.ActiveTill = ZabbixOptional<DateOnly>.Null, TestContext.Current.CancellationToken);
+
+        JsonElement sent = Assert.Single(api.ParamsOf("report.update"));
+        Assert.Equal(string.Empty, (sent.ValueKind == JsonValueKind.Array ? sent[0] : sent).GetProperty("active_till").GetString());
+        Assert.Contains("\"active_since\":\"\"", Update(new ZabbixReportUpdateRequest(5) { ActiveSince = ZabbixOptional<DateOnly>.Null }), StringComparison.Ordinal);
+        Assert.Contains("\"active_since\":\"2026-12-01\"", Update(new ZabbixReportUpdateRequest(5) { ActiveSince = new DateOnly(2026, 12, 1) }), StringComparison.Ordinal);
+        Assert.DoesNotContain("active_", Update(new ZabbixReportUpdateRequest(5)), StringComparison.Ordinal);
+        Assert.Contains("\"active_till\":\"\"", Create(new ZabbixReportCreateRequest("weekly", 3) { ActiveTill = ZabbixOptional<DateOnly>.Null }), StringComparison.Ordinal);
+        Assert.True(JsonSerializer.Deserialize("""{"reportid":"5","active_till":""}""", ZabbixApiJson.Default.ZabbixReportUpdateRequest)!.ActiveTill.IsNull);
+        Assert.Equal(new DateOnly(2026, 12, 1), JsonSerializer.Deserialize("""{"reportid":"5","active_till":"2026-12-01"}""", ZabbixApiJson.Default.ZabbixReportUpdateRequest)!.ActiveTill.TryGetValue(out DateOnly till) ? till : default);
+        Assert.Null(JsonSerializer.Deserialize("""{"reportid":"5","active_till":""}""", ZabbixApiJson.Default.ZabbixReport)!.ActiveTill);
+        foreach (Type request in new[] { typeof(ZabbixReportCreateRequest), typeof(ZabbixReportUpdateRequest) })
+        {
+            Assert.Equal(typeof(ZabbixOptional<DateOnly>), request.GetProperty("ActiveSince")!.PropertyType);
+            Assert.Equal(typeof(ZabbixOptional<DateOnly>), request.GetProperty("ActiveTill")!.PropertyType);
+        }
+    }
+
+    /// <summary>
     /// A proxy's version is a <see cref="Version"/>: <c>proxy.get</c> answers it packed into one integer, two digits a part
     /// (70002 for 7.0.2), and 0 until the proxy has reported one; the filter sends the packed integer.
     /// </summary>

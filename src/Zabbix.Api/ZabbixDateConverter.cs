@@ -36,3 +36,30 @@ internal sealed class ZabbixDateConverter : JsonConverter<DateOnly?>
         else writer.WriteNullValue();
     }
 }
+
+/// <summary>
+/// A request's date that can be cleared (a report's <c>active_since</c> and <c>active_till</c>): a
+/// <see cref="ZabbixOptional{T}"/> of <see cref="DateOnly"/>, whose <see cref="ZabbixOptional{T}.Null"/> is written as the
+/// empty text, which <c>API_DATE</c> takes as no date (<c>CApiInputValidator::validateDate</c>; it refuses <c>null</c>).
+/// The member is left out when it is <see cref="ZabbixOptional{T}.Absent"/> (<c>JsonIgnoreCondition.WhenWritingDefault</c>).
+/// Reads the empty text, and <c>null</c>, as <see cref="ZabbixOptional{T}.Null"/>.
+/// </summary>
+internal sealed class ZabbixOptionalDateConverter : JsonConverter<ZabbixOptional<DateOnly>>
+{
+    private static readonly ZabbixDateConverter s_date = new();
+
+    /// <inheritdoc/>
+    public override bool HandleNull => true;
+
+    /// <inheritdoc/>
+    public override ZabbixOptional<DateOnly> Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+        => s_date.Read(ref reader, typeof(DateOnly?), options) is { } date ? date : ZabbixOptional<DateOnly>.Null;
+
+    /// <inheritdoc/>
+    public override void Write(Utf8JsonWriter writer, ZabbixOptional<DateOnly> value, JsonSerializerOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+        if (value.TryGetValue(out DateOnly date)) s_date.Write(writer, date, options);
+        else writer.WriteStringValue(string.Empty);
+    }
+}
