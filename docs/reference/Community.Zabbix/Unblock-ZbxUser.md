@@ -51,7 +51,7 @@ Get-ZbxUser writes every user; Where-Object keeps those with failed attempts.
 
 ### -Name
 
-The users to unblock, by user name: case-insensitive and exact, with no wildcards; a name two users share is an error, and neither is unblocked. A piped name selects the same way.
+The users to unblock, by user name: exact, as Zabbix stores it, with no wildcards; a name two users share is an error, and neither is unblocked. A piped name selects the same way.
 
 | | |
 | --- | --- |

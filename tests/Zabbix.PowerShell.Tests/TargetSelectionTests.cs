@@ -108,7 +108,7 @@ public sealed class TargetSelectionTests
         Assert.StartsWith("ParameterArgumentTransformationError,", error.FullyQualifiedErrorId, StringComparison.Ordinal);
         Assert.Contains("give an id to -Id", error.Exception.Message, StringComparison.Ordinal);
         Assert.Empty(named.Errors);
-        Assert.Contains("10084", Assert.Single(server.ParamsOf("host.get")).GetProperty("search").GetProperty("host").GetRawText(), StringComparison.Ordinal);
+        Assert.Contains("10084", Assert.Single(server.ParamsOf("host.get")).GetProperty("filter").GetProperty("host").GetRawText(), StringComparison.Ordinal);
         Assert.Equal("""["7"]""", Assert.Single(server.ParamsOf("host.delete")).GetRawText());
     }
 
@@ -125,7 +125,7 @@ public sealed class TargetSelectionTests
         Run run = shell.Invoke("[pscustomobject]@{ Name = 'web-01'; NewName = 'web-02'; Description = 'front end' } | Set-ZbxHost -Confirm:$false");
 
         Assert.Empty(run.Errors);
-        Assert.Contains("web-01", Assert.Single(server.ParamsOf("host.get")).GetProperty("search").GetProperty("host").GetRawText(), StringComparison.Ordinal);
+        Assert.Contains("web-01", Assert.Single(server.ParamsOf("host.get")).GetProperty("filter").GetProperty("host").GetRawText(), StringComparison.Ordinal);
         JsonElement update = Assert.Single(Assert.Single(server.ParamsOf("host.update")).EnumerateArray());
         Assert.Equal("7", update.GetProperty("hostid").GetString());
         Assert.Equal("web-02", update.GetProperty("host").GetString());
@@ -157,9 +157,9 @@ public sealed class TargetSelectionTests
     [Fact]
     public async Task A_name_shared_by_two_host_groups_changes_neither()
     {
-        // Exact, case-insensitive and one object per name, as a reference resolves: never both, never the first.
+        // Exact, as Zabbix stores the name, and one object per name, as a reference resolves: never both, never the first.
         await using FakeZabbix server = await FakeZabbix.StartAsync();
-        server.On("hostgroup.get", """[{"groupid":"5","name":"Web"},{"groupid":"6","name":"WEB"}]""");
+        server.On("hostgroup.get", """[{"groupid":"5","name":"web"},{"groupid":"6","name":"web"}]""");
         using Shell shell = Shell.Open();
         shell.Connect(server);
 

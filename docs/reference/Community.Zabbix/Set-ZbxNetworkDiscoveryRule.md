@@ -51,7 +51,7 @@ The same change with -PassThru, which reads the network discovery rule Local net
 
 ### -Name
 
-The network discovery rules to change, by name: case-insensitive and exact, with no wildcards; a name two network discovery rules share is an error, and neither is changed. A piped name selects the same way.
+The network discovery rules to change, by name: exact, as Zabbix stores it, with no wildcards; a name two network discovery rules share is an error, and neither is changed. A piped name selects the same way.
 
 | | |
 | --- | --- |

@@ -20,11 +20,11 @@ public sealed class AdversarialConcurrencyTests
 {
     private static readonly TimeSpan Failsafe = TimeSpan.FromSeconds(60);
 
-    // Answers host.get with the one host the request's name selection names (a -Name is a search), so a reply that
+    // Answers host.get with the one host the request's name selection names (a -Name is a filter), so a reply that
     // reached the wrong caller shows.
     private static string Echo(JsonElement parameters)
     {
-        if (!parameters.TryGetProperty("search", out JsonElement search) || !search.TryGetProperty("host", out JsonElement host)) return "[]";
+        if (!parameters.TryGetProperty("filter", out JsonElement filter) || !filter.TryGetProperty("host", out JsonElement host)) return "[]";
         string name = (host.ValueKind == JsonValueKind.Array ? host[0].GetString() : host.GetString())!;
         return FakeZabbix.Hosts((name[1..], name));
     }

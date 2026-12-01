@@ -10,7 +10,7 @@ namespace Community.Zabbix.PowerShell.Commands;
 [Cmdlet(VerbsLifecycle.Invoke, "ZbxHostGroupPropagation", DefaultParameterSetName = ZabbixParameterSets.Pipeline, SupportsShouldProcess = true, ConfirmImpact = ConfirmImpact.Medium)]
 public sealed class InvokeZbxHostGroupPropagationCommand : ZabbixTargetCmdlet<ZabbixHostGroup>
 {
-    /// <summary>The host groups to propagate, by name: case-insensitive and exact, with no wildcards; a name two host groups share is an error, and neither is propagated. A piped name selects the same way.</summary>
+    /// <summary>The host groups to propagate, by name: exact, as Zabbix stores it, with no wildcards; a name two host groups share is an error, and neither is propagated. A piped name selects the same way.</summary>
     [Parameter(Mandatory = true, Position = 0, ParameterSetName = ZabbixParameterSets.ByName)]
     [ZabbixName]
     [ValidateNotNullOrWhiteSpace]

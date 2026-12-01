@@ -373,19 +373,28 @@ public abstract class ZabbixGetCmdlet<TEntity, TParameters> : ZabbixServerCmdlet
     private List<(string Written, ZabbixNamePattern Pattern)>? _unfound;
 
     /// <summary>
-    /// <c>-Name</c> as a selection: every name a PowerShell wildcard pattern
-    /// (<see cref="ZabbixNamePattern"/>), sent as one case-insensitive <c>search</c> on the entity's name field with
-    /// <c>searchWildcardsEnabled</c> and <c>searchByAny</c> (<c>zbx_db_search</c> joins a field's patterns with the same
-    /// glue as its fields). What the server cannot say — a <c>?</c>, an escaped <c>`*</c>, or any name next to a
-    /// caller's own <c>-Search</c>, which needs the fields AND-ed — is matched here instead (<see cref="Admits"/>), and
-    /// <c>-Limit</c> then counts what is admitted rather than what the server sent.
+    /// <c>-Name</c> as a selection (<see cref="ZabbixNamePattern"/>). Names with no wildcard alone are one <c>filter</c>
+    /// on the entity's name field: a name is matched exactly, as Zabbix stores it, as the SDK's tree and every
+    /// resolution match it. A pattern is one <c>search</c> with <c>searchWildcardsEnabled</c> and <c>searchByAny</c>
+    /// (<c>zbx_db_search</c> joins a field's patterns with the same glue as its fields), which ignores case. What the
+    /// server cannot say — a <c>?</c>, an escaped <c>`*</c>, a name with no wildcard beside a pattern (the search ignores
+    /// its case), or any name next to a caller's own <c>-Search</c>, which needs the fields AND-ed — is matched here
+    /// instead (<see cref="Admits"/>), and <c>-Limit</c> then counts what is admitted rather than what the server sent.
     /// </summary>
     private TParameters NameSelection(ZabbixEntityShape<TEntity> shape, string[] names)
     {
         ZabbixNamePattern[] patterns = [.. names.Select(ZabbixNamePattern.Parse)];
         _unfound = [.. names.Zip(patterns).Where(name => !name.Second.HasWildcard)];
         bool callerSearch = Search is { Count: > 0 };
-        if (callerSearch || patterns.Any(p => !p.Precise)) _namesHere = patterns;
+        if (!callerSearch && patterns.All(pattern => !pattern.HasWildcard))
+        {
+            return (TParameters)shape.Materialize(new ZabbixGetSelection
+            {
+                Filter = new Dictionary<string, ZabbixFieldValue>(StringComparer.Ordinal) { [shape.NameField] = patterns.Select(pattern => pattern.Literal).ToArray() },
+                Limit = ServerLimit,
+            });
+        }
+        if (callerSearch || patterns.Any(p => !p.Precise || !p.HasWildcard)) _namesHere = patterns;
         if (callerSearch) return (TParameters)shape.Materialize(new ZabbixGetSelection());
         return (TParameters)shape.Materialize(new ZabbixGetSelection
         {

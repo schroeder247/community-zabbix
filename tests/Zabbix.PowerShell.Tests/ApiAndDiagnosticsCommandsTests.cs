@@ -144,4 +144,21 @@ public sealed class ApiAndDiagnosticsCommandsTests
         { new TimeoutException("late"), "Zabbix.Timeout" },
         { new InvalidOperationException("no"), "Zabbix.InvalidOperation" },
     };
+
+    [Fact]
+    public async Task Invoke_ZbxApi_reads_by_the_SDKs_method_table_so_a_read_runs_under_WhatIf()
+    {
+        // configuration.export is a read that does not end in .get; a method the table does not know is a write.
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("configuration.export", "\"{}\"").On("host.create", """{"hostids":["1"]}""").On("nosuch.method", "true");
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run run = shell.Invoke("Invoke-ZbxApi configuration.export @{ format = 'json'; options = @{ hosts = @('1') } } -WhatIf; Invoke-ZbxApi host.create @{ host = 'x' } -WhatIf; Invoke-ZbxApi nosuch.method -WhatIf");
+
+        Assert.Empty(run.Errors);
+        Assert.Single(server.ParamsOf("configuration.export"));
+        Assert.Empty(server.ParamsOf("host.create"));
+        Assert.Empty(server.ParamsOf("nosuch.method"));
+    }
 }

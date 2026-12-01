@@ -51,7 +51,7 @@ The same change with -PassThru, which reads the trigger prototype Free space is 
 
 ### -Name
 
-The trigger prototypes to change, by name: case-insensitive and exact, with no wildcards; a name two trigger prototypes share is an error, and neither is changed. A piped name selects the same way.
+The trigger prototypes to change, by name: exact, as Zabbix stores it, with no wildcards; a name two trigger prototypes share is an error, and neither is changed. A piped name selects the same way.
 
 | | |
 | --- | --- |

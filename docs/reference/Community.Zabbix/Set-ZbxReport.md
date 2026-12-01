@@ -51,7 +51,7 @@ The same change with -PassThru, which reads the scheduled report Weekly ops summ
 
 ### -Name
 
-The scheduled reports to change, by name: case-insensitive and exact, with no wildcards; a name two scheduled reports share is an error, and neither is changed. A piped name selects the same way.
+The scheduled reports to change, by name: exact, as Zabbix stores it, with no wildcards; a name two scheduled reports share is an error, and neither is changed. A piped name selects the same way.
 
 | | |
 | --- | --- |

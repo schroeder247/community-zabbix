@@ -249,7 +249,7 @@ public sealed class ErrorAndConfirmationTests
             new Dictionary<string, object?> { ["piped"] = piped });
 
         JsonElement get = Assert.Single(server.ParamsOf("host.get"));
-        Assert.Equal("""["web01","ghost"]""", get.GetProperty("search").GetProperty("host").GetRawText());
+        Assert.Equal("""["web01","ghost"]""", get.GetProperty("filter").GetProperty("host").GetRawText());
         Assert.Equal("""["10084","10085","10087","10086"]""", Assert.Single(server.ParamsOf("host.delete")).GetRawText());
         ErrorRecord missing = Assert.Single(run.Errors);
         Assert.Equal(ErrorCategory.ObjectNotFound, missing.CategoryInfo.Category);
@@ -267,9 +267,9 @@ public sealed class ErrorAndConfirmationTests
     }
 
     [Fact]
-    public async Task A_name_resolves_whatever_its_case()
+    public async Task A_name_resolves_as_Zabbix_stores_it_and_not_in_another_case()
     {
-        // Resolution compares names as a Get- -Name does, case-insensitively.
+        // Resolution compares names as a Get- -Name and the SDK's tree do: exactly, as Zabbix stores them.
         await using FakeZabbix server = await FakeZabbix.StartAsync();
         server.On("host.get", FakeZabbix.Hosts(("10087", "web01")))
               .On("host.delete", """{"hostids":["10087"]}""");
@@ -278,22 +278,23 @@ public sealed class ErrorAndConfirmationTests
 
         Run run = shell.Invoke("Remove-ZbxTestHost WEB01 -Force");
 
-        Assert.Empty(run.Errors);
-        Assert.Equal("""["10087"]""", Assert.Single(server.ParamsOf("host.delete")).GetRawText());
+        Assert.StartsWith("ZabbixReferenceNotFound,", Assert.Single(run.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
+        Assert.Empty(server.ParamsOf("host.delete"));
     }
 
     [Fact]
-    public async Task Two_objects_that_differ_only_in_case_make_a_name_ambiguous()
+    public async Task Two_objects_that_differ_only_in_case_are_two_names()
     {
         await using FakeZabbix server = await FakeZabbix.StartAsync();
-        server.On("host.get", FakeZabbix.Hosts(("10087", "web01"), ("10088", "WEB01")));
+        server.On("host.get", FakeZabbix.Hosts(("10087", "web01"), ("10088", "WEB01")))
+              .On("host.delete", """{"hostids":["10087"]}""");
         using Shell shell = Shell.Open();
         shell.Connect(server);
 
         Run run = shell.Invoke("Remove-ZbxTestHost web01 -Force");
 
-        Assert.StartsWith("ZabbixReferenceAmbiguous,", Assert.Single(run.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
-        Assert.Empty(server.ParamsOf("host.delete"));
+        Assert.Empty(run.Errors);
+        Assert.Equal("""["10087"]""", Assert.Single(server.ParamsOf("host.delete")).GetRawText());
     }
 
     [Fact]

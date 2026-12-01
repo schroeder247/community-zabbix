@@ -51,7 +51,7 @@ Get-ZbxItem -Host 'web-01' -Name 'Uptime' | Invoke-ZbxCheckNow -WhatIf
 
 ### -Name
 
-The items to poll now, by name: case-insensitive and exact, with no wildcards; a name two items share (on two hosts) is an error, and neither is polled. A piped name selects the same way.
+The items to poll now, by name: exact, as Zabbix stores it, with no wildcards; a name two items share (on two hosts) is an error, and neither is polled. A piped name selects the same way.
 
 | | |
 | --- | --- |

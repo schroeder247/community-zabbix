@@ -24,7 +24,7 @@ namespace Community.Zabbix.PowerShell.Commands;
 [OutputType(typeof(ZabbixHttpTest))]
 public sealed class SetZbxHttpTestCommand : ZabbixSetCmdlet<ZabbixHttpTest, ZabbixHttpTestUpdateRequest>
 {
-    /// <summary>The web scenarios to change, by name: case-insensitive and exact, with no wildcards; a name two scenarios share is an error, and neither is changed. A piped name selects the same way.</summary>
+    /// <summary>The web scenarios to change, by name: exact, as Zabbix stores it, with no wildcards; a name two scenarios share is an error, and neither is changed. A piped name selects the same way.</summary>
     [Parameter(Mandatory = true, Position = 0, ParameterSetName = ZabbixParameterSets.ByName)]
     [ZabbixName]
     [ValidateNotNullOrWhiteSpace]

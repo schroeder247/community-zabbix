@@ -51,7 +51,7 @@ Copy-ZbxTemplate -Name 'Web App' -NewName 'Web App v2' -WhatIf
 
 ### -Name
 
-The template to copy, by technical name: case-insensitive and exact, with no wildcards; a name two templates share is an error, and neither is copied. A piped name selects the same way.
+The template to copy, by technical name: exact, as Zabbix stores it, with no wildcards; a name two templates share is an error, and neither is copied. A piped name selects the same way.
 
 | | |
 | --- | --- |

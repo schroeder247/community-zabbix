@@ -51,7 +51,7 @@ Lists the global regular expressions whose names start with Application that the
 
 ### -Name
 
-The global regular expressions to delete, by name: case-insensitive and exact, with no wildcards; a name two global regular expressions share is an error, and neither is deleted. A piped name selects the same way.
+The global regular expressions to delete, by name: exact, as Zabbix stores it, with no wildcards; a name two global regular expressions share is an error, and neither is deleted. A piped name selects the same way.
 
 | | |
 | --- | --- |

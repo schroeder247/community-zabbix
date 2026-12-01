@@ -66,7 +66,7 @@ The web scenario ids.
 
 ### -Name
 
-The web scenario's name, case-insensitive; * and ? are wildcards, brackets are literal.
+The web scenario's name, matched exactly, as Zabbix stores it; * and ? are wildcards, and a pattern ignores case; brackets are literal.
 
 | | |
 | --- | --- |

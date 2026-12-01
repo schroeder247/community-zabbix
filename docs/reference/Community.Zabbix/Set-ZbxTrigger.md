@@ -60,7 +60,7 @@ A disabled trigger raises no problems until it is enabled again with -Status Ena
 
 ### -Name
 
-The triggers to change, by name: case-insensitive and exact, with no wildcards; a name two triggers share is an error, and neither is changed. A piped name selects the same way.
+The triggers to change, by name: exact, as Zabbix stores it, with no wildcards; a name two triggers share is an error, and neither is changed. A piped name selects the same way.
 
 | | |
 | --- | --- |

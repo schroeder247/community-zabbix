@@ -51,7 +51,7 @@ Lists the graphs whose names start with CPU that the command would delete, and d
 
 ### -Name
 
-The graphs to delete, by name: case-insensitive and exact, with no wildcards; a name two graphs share is an error, and neither is deleted. A piped name selects the same way.
+The graphs to delete, by name: exact, as Zabbix stores it, with no wildcards; a name two graphs share is an error, and neither is deleted. A piped name selects the same way.
 
 | | |
 | --- | --- |

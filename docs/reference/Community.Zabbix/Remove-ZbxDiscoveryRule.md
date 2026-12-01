@@ -51,7 +51,7 @@ Get-ZbxDiscoveryRule -Host 'web-01' -Name 'Mounted filesystems' | Remove-ZbxDisc
 
 ### -Name
 
-The discovery rules to delete, by name: case-insensitive and exact, with no wildcards; a name two discovery rules share is an error, and neither is deleted. A piped name selects the same way.
+The discovery rules to delete, by name: exact, as Zabbix stores it, with no wildcards; a name two discovery rules share is an error, and neither is deleted. A piped name selects the same way.
 
 | | |
 | --- | --- |

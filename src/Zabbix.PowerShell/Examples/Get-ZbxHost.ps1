@@ -6,7 +6,7 @@ Gets the hosts that Zabbix monitors.
 .DESCRIPTION
 A host is a monitored device, server or application: a name, the groups it is in, the interfaces it is polled on, and
 the items, triggers and templates that monitor it. The Get-ZbxHost cmdlet reads hosts with host.get: all of them up to
--Limit, by technical name with -Name (case-insensitive; * and ? are wildcards), by id with -Id or from the pipeline,
+-Limit, by technical name with -Name (exact, as Zabbix stores it; * and ? are wildcards, and a pattern ignores case), by id with -Id or from the pipeline,
 or with the whole host.get selection in -Filter. -Group narrows any of these to the hosts of the given host groups,
 and the -Select switches add related objects to each host. It writes ZabbixHost objects and needs a connection made
 with Connect-ZbxServer.

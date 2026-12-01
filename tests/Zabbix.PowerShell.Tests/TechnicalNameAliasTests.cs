@@ -142,7 +142,7 @@ public sealed class TechnicalNameAliasTests
         Run run = shell.Invoke("Set-ZbxHost -Name web-01 -NewName web-02 -DisplayName 'Web Two' -Confirm:$false");
 
         Assert.Empty(run.Errors);
-        Assert.Contains("web-01", Assert.Single(server.ParamsOf("host.get")).GetProperty("search").GetProperty("host").GetRawText(), StringComparison.Ordinal);
+        Assert.Contains("web-01", Assert.Single(server.ParamsOf("host.get")).GetProperty("filter").GetProperty("host").GetRawText(), StringComparison.Ordinal);
         JsonElement update = Assert.Single(Assert.Single(server.ParamsOf("host.update")).EnumerateArray());
         Assert.Equal("10084", update.GetProperty("hostid").GetString());
         Assert.Equal("web-02", update.GetProperty("host").GetString());

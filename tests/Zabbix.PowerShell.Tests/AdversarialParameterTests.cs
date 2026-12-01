@@ -116,8 +116,8 @@ public sealed class AdversarialParameterTests
         Assert.Equal(10000, run.Errors.Count);
         Assert.All(run.Errors, error => Assert.Equal(ErrorCategory.ObjectNotFound, error.CategoryInfo.Category));
         JsonElement get = Assert.Single(server.ParamsOf("host.get"));
-        // -Name is one case-insensitive search (searchWildcardsEnabled, searchByAny).
-        Assert.Equal(10000, get.GetProperty("search").GetProperty("host").GetArrayLength());
+        // Names alone are one filter, each matched as Zabbix stores it.
+        Assert.Equal(10000, get.GetProperty("filter").GetProperty("host").GetArrayLength());
     }
 
     [Fact]
@@ -150,7 +150,7 @@ public sealed class AdversarialParameterTests
         Assert.Equal(Exotic, Assert.Single(run.Errors).TargetObject);
         Assert.Equal(Exotic, Assert.Single(server.ParamsOf("hostgroup.create")).GetProperty("name").GetString());
         JsonElement[] gets = [.. server.ParamsOf("host.get")];
-        Assert.Equal(Exotic, Strings(gets[0].GetProperty("search").GetProperty("host")).Single());
+        Assert.Equal(Exotic, Strings(gets[0].GetProperty("filter").GetProperty("host")).Single());
         Assert.Equal(Exotic, Strings(gets[1].GetProperty("search").GetProperty("name")).Single());
     }
 
@@ -193,11 +193,12 @@ public sealed class AdversarialParameterTests
         // '?') writes nothing.
         Assert.Equal(InjectionLooking.Count(n => n != "*" && !n.Contains('*', StringComparison.Ordinal) && !n.Contains('?', StringComparison.Ordinal)), run.Errors.Count);
         Assert.All(run.Errors, error => Assert.Equal(ErrorCategory.ObjectNotFound, error.CategoryInfo.Category));
-        // A name is Zabbix's search with searchWildcardsEnabled, whose only wildcard is '*'
-        // (zbx_db_search escapes the LIKE metacharacters '%' and '_'): every other character is sent as written.
-        string?[] sent = [.. server.ParamsOf("host.get").Select(get => Strings(get.GetProperty("search").GetProperty("host")).Single())];
+        // A name is one filter, compared as Zabbix stores it; a pattern is Zabbix's search with searchWildcardsEnabled,
+        // whose only wildcard is '*' (zbx_db_search escapes the LIKE metacharacters '%' and '_'): every other character
+        // is sent as written, either way.
+        string?[] sent = [.. server.ParamsOf("host.get").Select(get => Strings((get.TryGetProperty("filter", out JsonElement filter) ? filter : get.GetProperty("search")).GetProperty("host")).Single())];
         Assert.Equal<string?>(InjectionLooking.Where(n => n != "*"), sent);
-        Assert.All(server.ParamsOf("host.get"), get => Assert.False(get.TryGetProperty("filter", out _)));
+        Assert.All(server.ParamsOf("host.get"), get => Assert.False(get.TryGetProperty("filter", out _) && get.TryGetProperty("search", out _)));
     }
 
     [Fact]

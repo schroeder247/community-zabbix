@@ -51,7 +51,7 @@ The same change with -PassThru, which reads the service Web shop back from the s
 
 ### -Name
 
-The services to change, by name: case-insensitive and exact, with no wildcards; a name two services share is an error, and neither is changed. A piped name selects the same way.
+The services to change, by name: exact, as Zabbix stores it, with no wildcards; a name two services share is an error, and neither is changed. A piped name selects the same way.
 
 | | |
 | --- | --- |

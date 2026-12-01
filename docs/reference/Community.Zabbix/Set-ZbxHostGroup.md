@@ -51,7 +51,7 @@ Set-ZbxHostGroup -Name 'Linux servers' -NewName 'Linux servers (production)' -Wh
 
 ### -Name
 
-The host groups to change, by name: case-insensitive and exact, with no wildcards; a name two host groups share is an error, and neither is changed. A piped name selects the same way.
+The host groups to change, by name: exact, as Zabbix stores it, with no wildcards; a name two host groups share is an error, and neither is changed. A piped name selects the same way.
 
 | | |
 | --- | --- |

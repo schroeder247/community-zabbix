@@ -63,7 +63,7 @@ The API refuses to delete a proxy that monitors hosts, so hand them back to the 
 
 ### -Name
 
-The proxies to delete, by name: case-insensitive and exact, with no wildcards; a name two proxies share is an error, and neither is deleted. A piped name selects the same way.
+The proxies to delete, by name: exact, as Zabbix stores it, with no wildcards; a name two proxies share is an error, and neither is deleted. A piped name selects the same way.
 
 | | |
 | --- | --- |

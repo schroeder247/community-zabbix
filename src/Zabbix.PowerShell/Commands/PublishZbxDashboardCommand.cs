@@ -71,6 +71,19 @@ public sealed class PublishZbxDashboardCommand : ZabbixServerCmdlet
         }
     }
 
+    /// <summary>The server the shorthand's names are read from (<see cref="ZabbixDashboardShorthand"/>).</summary>
+    internal ZabbixClient Api => ZabbixClient;
+
+    /// <summary>
+    /// The one object <paramref name="name"/> names, by the module's rule (<see cref="ZabbixServerCmdlet.ResolveFieldAsync{TEntity}"/>:
+    /// exact, and a name several objects share is refused): the shorthand's host or graph.
+    /// </summary>
+    /// <typeparam name="TEntity">The object named.</typeparam>
+    /// <param name="name">The name.</param>
+    /// <param name="cancellationToken">The operation's token.</param>
+    internal async Task<ulong> ResolveNamedAsync<TEntity>(string name, CancellationToken cancellationToken)
+        => (await ResolveFieldAsync([ZabbixReference<TEntity>.ByName(name)], nameof(Document), cancellationToken).ConfigureAwait(false))[0];
+
     // One document, created or updated by its name.
     private void Publish(object document, object target)
     {
@@ -78,7 +91,7 @@ public sealed class PublishZbxDashboardCommand : ZabbixServerCmdlet
         // resolved to ids first — reads only, so before ShouldProcess, which needs the bound request's name.
         if (document is IDictionary template && ZabbixDashboardShorthand.Uses(template))
         {
-            if (!TryRun(cancellationToken => ZabbixDashboardShorthand.ResolveAsync(template, ZabbixClient, cancellationToken), out IDictionary? resolved, target)) return;
+            if (!TryRun(cancellationToken => ZabbixDashboardShorthand.ResolveAsync(template, this, cancellationToken), out IDictionary? resolved, target)) return;
             document = resolved;
         }
         ZabbixDashboardCreateRequest? request;
@@ -103,7 +116,7 @@ public sealed class PublishZbxDashboardCommand : ZabbixServerCmdlet
 
         if (!TryRun(async cancellationToken =>
         {
-            var byName = new ZabbixDashboardGetParameters { Filter = new() { ["name"] = request.Name } };
+            var byName = new ZabbixDashboardGetParameters { Filter = new() { Name = [request.Name!] } };
             IReadOnlyList<ZabbixDashboard> existing = await ListAsync(ZabbixClient.Dashboards.GetAsync(byName, cancellationToken), cancellationToken).ConfigureAwait(false);
             ulong id;
             if (existing.Count > 0)

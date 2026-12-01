@@ -51,7 +51,7 @@ Get-ZbxItemPrototype -Host 'web-01' -Name 'Used space on {#FSNAME}' | Remove-Zbx
 
 ### -Name
 
-The item prototypes to delete, by name: case-insensitive and exact, with no wildcards; a name two item prototypes share is an error, and neither is deleted. A piped name selects the same way.
+The item prototypes to delete, by name: exact, as Zabbix stores it, with no wildcards; a name two item prototypes share is an error, and neither is deleted. A piped name selects the same way.
 
 | | |
 | --- | --- |

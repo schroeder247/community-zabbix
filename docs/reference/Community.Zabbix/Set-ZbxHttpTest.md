@@ -54,7 +54,7 @@ Get-ZbxHttpTest -Name 'Web checkout' | Set-ZbxHttpTest -Step @(
 
 ### -Name
 
-The web scenarios to change, by name: case-insensitive and exact, with no wildcards; a name two scenarios share is an error, and neither is changed. A piped name selects the same way.
+The web scenarios to change, by name: exact, as Zabbix stores it, with no wildcards; a name two scenarios share is an error, and neither is changed. A piped name selects the same way.
 
 | | |
 | --- | --- |

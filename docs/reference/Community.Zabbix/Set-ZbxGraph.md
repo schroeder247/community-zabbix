@@ -51,7 +51,7 @@ The same change with -PassThru, which reads the graph CPU load back from the ser
 
 ### -Name
 
-The graphs to change, by name: case-insensitive and exact, with no wildcards; a name two graphs share is an error, and neither is changed. A piped name selects the same way.
+The graphs to change, by name: exact, as Zabbix stores it, with no wildcards; a name two graphs share is an error, and neither is changed. A piped name selects the same way.
 
 | | |
 | --- | --- |

@@ -51,7 +51,7 @@ The same change with -PassThru, which reads the icon map Server icons back from 
 
 ### -Name
 
-The icon maps to change, by name: case-insensitive and exact, with no wildcards; a name two icon maps share is an error, and neither is changed. A piped name selects the same way.
+The icon maps to change, by name: exact, as Zabbix stores it, with no wildcards; a name two icon maps share is an error, and neither is changed. A piped name selects the same way.
 
 | | |
 | --- | --- |

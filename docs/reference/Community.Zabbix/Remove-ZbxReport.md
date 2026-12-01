@@ -51,7 +51,7 @@ Lists the scheduled reports whose names start with Weekly that the command would
 
 ### -Name
 
-The scheduled reports to delete, by name: case-insensitive and exact, with no wildcards; a name two scheduled reports share is an error, and neither is deleted. A piped name selects the same way.
+The scheduled reports to delete, by name: exact, as Zabbix stores it, with no wildcards; a name two scheduled reports share is an error, and neither is deleted. A piped name selects the same way.
 
 | | |
 | --- | --- |

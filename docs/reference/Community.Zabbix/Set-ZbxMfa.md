@@ -51,7 +51,7 @@ The same change with -PassThru, which reads the MFA method Authenticator app bac
 
 ### -Name
 
-The MFA methods to change, by name: case-insensitive and exact, with no wildcards; a name two MFA methods share is an error, and neither is changed. A piped name selects the same way.
+The MFA methods to change, by name: exact, as Zabbix stores it, with no wildcards; a name two MFA methods share is an error, and neither is changed. A piped name selects the same way.
 
 | | |
 | --- | --- |

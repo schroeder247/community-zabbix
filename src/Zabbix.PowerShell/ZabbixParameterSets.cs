@@ -15,7 +15,7 @@ internal static class ZabbixParameterSets
     public const string ById = "ById";
 
     /// <summary>
-    /// By name, case-insensitive; on a <c>Get-</c> <c>*</c> and <c>?</c> are wildcards (<c>ZabbixNamePattern</c>), on a
+    /// By name, exact, as Zabbix stores it; on a <c>Get-</c> <c>*</c> and <c>?</c> are wildcards (<c>ZabbixNamePattern</c>), on a
     /// <c>Set-</c> or <c>Remove-</c> a name is exact.
     /// </summary>
     public const string ByName = "ByName";

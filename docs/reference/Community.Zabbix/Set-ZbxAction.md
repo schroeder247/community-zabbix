@@ -64,7 +64,7 @@ Set-ZbxAction -Name 'Notify on disaster' -Filter @{ evaltype = 'And'; conditions
 
 ### -Name
 
-The actions to change, by name: case-insensitive and exact, with no wildcards; a name two actions share is an error, and neither is changed. A piped name selects the same way.
+The actions to change, by name: exact, as Zabbix stores it, with no wildcards; a name two actions share is an error, and neither is changed. A piped name selects the same way.
 
 | | |
 | --- | --- |

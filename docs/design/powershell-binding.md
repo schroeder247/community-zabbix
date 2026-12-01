@@ -294,7 +294,7 @@ The module implements the verdicts above:
   `-ManualClose:$false` pass through as they are.
 - **Which objects a `Set-` or `Remove-` acts on.** They take them as `Get-` does (`ZabbixTargetCmdlet<TEntity>`), and so
   do the hand-written commands that act on the objects they are given (`Disable-ZbxHost`, `Copy-ZbxTemplate`,
-  `Unblock-ZbxUser`, `Set-ZbxHttpTest`, …): `-Name` at position 0 (exact, case-insensitive, one object per name), `-Id` (`ulong[]`,
+  `Unblock-ZbxUser`, `Set-ZbxHttpTest`, …): `-Name` at position 0 (exact, as Zabbix stores the name, one object per name), `-Id` (`ulong[]`,
   the type `Get-`'s `-Id` has) or the pipeline, each its own parameter set, `Pipeline` the default. The pipeline goes
   through a hidden `-InputObject <PSObject[]>` in every set, the only parameter that takes a piped object by value
   (Learn, "Cmdlet Parameter Sets"); it routes each object through `ZabbixReference<T>.TryFrom` (the object, an id, a

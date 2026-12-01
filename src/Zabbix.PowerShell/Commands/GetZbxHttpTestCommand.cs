@@ -24,7 +24,7 @@ public sealed class GetZbxHttpTestCommand : ZabbixServerCmdlet
     [ZabbixId]
     public ulong[]? Id { get; set; }
 
-    /// <summary>The web scenario's name, case-insensitive; <c>*</c> and <c>?</c> are wildcards, brackets are literal.</summary>
+    /// <summary>The web scenario's name, matched exactly, as Zabbix stores it; <c>*</c> and <c>?</c> are wildcards, and a pattern ignores case; brackets are literal.</summary>
     [Parameter(Position = 0, ParameterSetName = ZabbixParameterSets.ByName)]
     [SupportsWildcards]
     [ZabbixCompleter<ZabbixHttpTest>]

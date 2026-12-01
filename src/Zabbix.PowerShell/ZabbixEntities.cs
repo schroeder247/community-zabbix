@@ -27,12 +27,10 @@ internal static partial class ZabbixEntities
         shapes[typeof(ZabbixHttpTest)] = new ZabbixEntityShape<ZabbixHttpTest>(
             "httptest", "httptestid", "name",
             test => test.HttpTestId, test => test.Name,
-            // A search, as the other shapes' (case-insensitive, any of the names): a substring match, which the resolution
-            // narrows to the exact names (ZabbixServerCmdlet.ResolveCoreAsync keeps an object whose name is one of them).
+            // Exact, as Zabbix stores the name (filter), as the other shapes select it.
             selectByName: (client, names, cancellationToken) => client.HttpTests.GetAsync(new ZabbixHttpTestGetParameters
             {
-                Search = names.Count == 0 ? null : new() { ["name"] = names.ToArray() },
-                SearchByAny = names.Count == 0 ? null : true,
+                Filter = names.Count == 0 ? null : new() { ["name"] = names.ToArray() },
             }, cancellationToken),
             selectById: (client, ids, cancellationToken) => client.HttpTests.GetAsync(new ZabbixHttpTestGetParameters { HttpTestIds = ids }, cancellationToken),
             buildIdSelection: _ => throw new NotSupportedException("httptest.get's parameters are not a generic selection: Get-ZbxHttpTest selects web scenarios"),
@@ -42,7 +40,8 @@ internal static partial class ZabbixEntities
                 StartSearch = text.Length == 0 ? null : true,
                 Limit = limit,
             }, cancellationToken),
-            materialize: _ => throw new NotSupportedException("httptest.get's parameters are not a generic selection: Get-ZbxHttpTest selects web scenarios"));
+            materialize: _ => throw new NotSupportedException("httptest.get's parameters are not a generic selection: Get-ZbxHttpTest selects web scenarios"),
+            parametersType: typeof(ZabbixHttpTestGetParameters));
         return shapes;
     }
 
@@ -77,6 +76,16 @@ internal static partial class ZabbixEntities
             return entry.Key.GetProperties().FirstOrDefault(property => property.GetCustomAttributes(typeof(System.Text.Json.Serialization.JsonPropertyNameAttribute), inherit: true)
                 .OfType<System.Text.Json.Serialization.JsonPropertyNameAttribute>().Any(name => name.Name == idField))?.Name ?? idField;
         });
+
+    // Each get's parameters record's entity (ZabbixHostGetParameters selects ZabbixHost), from the shapes, which carry both.
+    private static readonly FrozenDictionary<Type, Type> s_entityByParameters = s_shapes
+        .Select(entry => (Entity: entry.Key, Parameters: (Type)entry.Value.GetType().GetProperty(nameof(ZabbixEntityShape<object>.ParametersType))!.GetValue(entry.Value)!))
+        .DistinctBy(pair => pair.Parameters)
+        .ToFrozenDictionary(pair => pair.Parameters, pair => pair.Entity);
+
+    /// <summary>The read record a get's parameters record selects (<c>ZabbixHost</c> for <c>ZabbixHostGetParameters</c>), or <see langword="null"/>.</summary>
+    /// <param name="parametersType">The parameters record's type.</param>
+    public static Type? EntityOfParameters(Type parametersType) => s_entityByParameters.GetValueOrDefault(parametersType);
 
     /// <summary>
     /// The member of a registered read record that holds the object's own id (<c>HostId</c> on <c>ZabbixHost</c>), or

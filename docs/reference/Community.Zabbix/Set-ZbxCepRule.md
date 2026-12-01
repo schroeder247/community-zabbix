@@ -51,7 +51,7 @@ The same change with -PassThru, which reads the event processing rule Tag web al
 
 ### -Name
 
-The event processing rules to change, by name: case-insensitive and exact, with no wildcards; a name two event processing rules share is an error, and neither is changed. A piped name selects the same way.
+The event processing rules to change, by name: exact, as Zabbix stores it, with no wildcards; a name two event processing rules share is an error, and neither is changed. A piped name selects the same way.
 
 | | |
 | --- | --- |

@@ -165,7 +165,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
     // "its plural already equals entity.IdField + 's' — -Id already covers it"). Some objects' .get rejects
     // filter.<idfield> outright (template.get: [] for a real id) but accepts this option; EmitEntities uses it,
     // when present, to build Get-Zbx<Entity> -Id's and New-/Set-'s post-write readback's selection instead of Filter.
-    private sealed record EntityInfo(string Object, string Noun, TypeDescription Read, TypeDescription GetParameters, string IdField, string IdMember, string IdKind, string? NameField, string? NameMember, string? IdsMember);
+    private sealed record EntityInfo(string Object, string Noun, TypeDescription Read, TypeDescription GetParameters, string IdField, string IdMember, string IdKind, string? NameField, string? NameMember, string? IdsMember, string Property);
 
     private EntityInfo? BuildEntity(ServiceDescription service)
     {
@@ -182,7 +182,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         if (id is null) return null;
         FieldDescription? nameField = EntityNameField(service.Object, read);
         FieldDescription? idsField = getParameters.Fields.FirstOrDefault(f => f.Kind == "list:id" && f.Wire == id.Wire + "s");
-        return new EntityInfo(service.Object, service.CmdletNoun ?? Noun(service.Client), read, getParameters, id.Wire, id.Name, id.Kind, nameField?.Wire, nameField?.Name, idsField?.Name);
+        return new EntityInfo(service.Object, service.CmdletNoun ?? Noun(service.Client), read, getParameters, id.Wire, id.Name, id.Kind, nameField?.Wire, nameField?.Name, idsField?.Name, service.Property);
     }
 
     /// <summary>
@@ -268,16 +268,20 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
             string nameField = e.NameField ?? e.IdField;
             string nameMember = e.NameMember ?? e.IdMember;
             // The entity's own top-level *ids option (e.parametersType's IdsMember, e.g. TemplateIds) when it has
-            // one, else filter.<idfield> (correct for entities like hostgroup whose .get accepts it).
+            // one, else the typed filter's member for the id field (the audit log's, whose key is a CUID the filter
+            // types as text).
             string idSelection = e.IdsMember is not null
                 ? "ids => new " + parametersType + " { " + e.IdsMember + " = ids.Count == 0 ? null : ids" + RequiredEmpties(e) + " }"
-                : "ids => new " + parametersType + " { Filter = ids.Count == 0 ? null : new() { [" + Lit(e.IdField) + "] = ids.ToArray() }" + RequiredEmpties(e) + " }";
+                : "ids => new " + parametersType + " { Filter = ids.Count == 0 ? null : new() { " + e.IdMember + " = "
+                    + (e.IdKind == "id" ? "ids" : "[.. global::System.Linq.Enumerable.Select(ids, static id => id.ToString(global::System.Globalization.CultureInfo.InvariantCulture))]")
+                    + " }" + RequiredEmpties(e) + " }";
             code.Append("        shapes[typeof(").Append(entityType).Append(")] = global::Community.Zabbix.PowerShell.ZabbixEntityShape.Create<").Append(entityType).Append(", ").Append(parametersType).Append(">(\n");
             code.Append("            ").Append(Lit(e.Object)).Append(", ").Append(Lit(e.IdField)).Append(", ").Append(Lit(nameField)).Append(",\n");
             // A CUID key is a string: the shape has no numeric id to read off a piped record (the command has no -Id set).
             string idOf = e.IdKind == "id" ? "entity => entity." + e.IdMember : "entity => (ulong?)null";
             code.Append("            ").Append(idOf).Append(", entity => entity.").Append(nameMember).Append(e.NameMember is null ? "?.ToString(global::System.Globalization.CultureInfo.InvariantCulture)" : string.Empty).Append(",\n");
-            code.Append("            global::Community.Zabbix.PowerShell.ZabbixContracts.Of<").Append(parametersType).Append(">(), global::Community.Zabbix.PowerShell.ZabbixContracts.Of<global::System.Collections.Generic.IReadOnlyList<").Append(entityType).Append(">>(),\n");
+            // The entity's typed read, so every selection the module makes passes the SDK's version gate.
+            code.Append("            static (client, parameters, cancellationToken) => client.").Append(e.Property).Append(".GetAsync(parameters, cancellationToken),\n");
             code.Append("            ").Append(idSelection).Append(",\n");
             code.Append("            ").Append(Materialize(e, parametersType)).Append(");\n");
         }
@@ -386,7 +390,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         EntityInfo entity = get.Entity;
         if (entity.NameField is not null)
         {
-            code.Append("    /// <summary>The objects' names, case-insensitive; <c>*</c> and <c>?</c> are wildcards, brackets are literal. A piped name selects the same way.</summary>\n");
+            code.Append("    /// <summary>The objects' names, each matched exactly, as Zabbix stores it; <c>*</c> and <c>?</c> are wildcards, and a pattern ignores case; brackets are literal. A piped name selects the same way.</summary>\n");
             code.Append("    [global::System.Management.Automation.Parameter(Mandatory = true, Position = 0, ParameterSetName = ZabbixParameterSets.ByName)]\n");
             code.Append("    [global::System.Management.Automation.SupportsWildcards]\n");
             // A number or an object is not a name (Get-ZbxHost 10084 is an id written where a name goes): refused at binding.
@@ -1040,7 +1044,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         ServiceHelp help = HelpOf(service, entity);
         if (entity.NameField is not null)
         {
-            code.Append("    /// <summary>The ").Append(help.Nouns).Append(" to ").Append(verb).Append(", by name: case-insensitive and exact, with no wildcards; a name two ")
+            code.Append("    /// <summary>The ").Append(help.Nouns).Append(" to ").Append(verb).Append(", by name: exact, as Zabbix stores it, with no wildcards; a name two ")
                 .Append(help.Nouns).Append(" share is an error, and neither is ").Append(done).Append(". A piped name selects the same way.</summary>\n");
             code.Append("    [global::System.Management.Automation.Parameter(Mandatory = true, Position = 0, ParameterSetName = ZabbixParameterSets.ByName)]\n");
             code.Append("    [global::Community.Zabbix.PowerShell.ZabbixName]\n");

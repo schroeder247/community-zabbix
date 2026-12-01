@@ -48,10 +48,9 @@ public sealed class SelectionTests
         // New-/Set-ZbxHost's readback) carries HostIds, same as every generated entity's shape does when it has one.
         Assert.Equal("""["10084","10085"]""", calls[0].GetProperty("hostids").GetRawText());
         Assert.False(calls[0].TryGetProperty("filter", out _));
-        // An exact name is a case-insensitive search (a pattern with no wildcard), not a filter.
-        Assert.Equal("""["Zabbix server","web01"]""", calls[1].GetProperty("search").GetProperty("host").GetRawText());
-        Assert.True(calls[1].GetProperty("searchWildcardsEnabled").GetBoolean());
-        Assert.True(calls[1].GetProperty("searchByAny").GetBoolean());
+        // Names with no wildcard are one filter, each matched exactly, as Zabbix stores it.
+        Assert.Equal("""["Zabbix server","web01"]""", calls[1].GetProperty("filter").GetProperty("host").GetRawText());
+        Assert.False(calls[1].TryGetProperty("search", out _));
         Assert.Equal("""["web*"]""", calls[2].GetProperty("search").GetProperty("host").GetRawText());
         Assert.True(calls[2].GetProperty("searchWildcardsEnabled").GetBoolean());
         Assert.Equal(5, calls[2].GetProperty("limit").GetInt32());
@@ -229,7 +228,7 @@ public sealed class SelectionTests
         JsonElement[] calls = [.. server.ParamsOf("host.get")];
         Assert.Equal(2, calls.Length);
         Assert.Equal("""["10084"]""", calls[0].GetProperty("hostids").GetRawText());
-        Assert.Equal("""["web-02"]""", calls[1].GetProperty("search").GetProperty("host").GetRawText());
+        Assert.Equal("""["web-02"]""", calls[1].GetProperty("filter").GetProperty("host").GetRawText());
         Assert.False(calls[1].TryGetProperty("hostids", out _));
     }
 

@@ -72,7 +72,7 @@ Set-ZbxHost 'web-02' -Tag @{ tag = 'env'; value = 'staging' }, @{ tag = 'team'; 
 
 ### -Name
 
-The hosts to change, by name: case-insensitive and exact, with no wildcards; a name two hosts share is an error, and neither is changed. A piped name selects the same way.
+The hosts to change, by name: exact, as Zabbix stores it, with no wildcards; a name two hosts share is an error, and neither is changed. A piped name selects the same way.
 
 | | |
 | --- | --- |

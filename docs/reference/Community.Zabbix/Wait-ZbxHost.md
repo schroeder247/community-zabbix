@@ -7,6 +7,14 @@ Waits until a host exists on the server.
 
 ## SYNTAX
 
+### Pipeline (Default)
+
+```
+Wait-ZbxHost [-Timeout <TimeSpan>] [-Interval <TimeSpan>] [-Connection <ZabbixConnection>] [<CommonParameters>]
+```
+
+### ByName
+
 ```
 Wait-ZbxHost [-Name] <string> [-Timeout <TimeSpan>] [-Interval <TimeSpan>] [-Connection <ZabbixConnection>] [<CommonParameters>]
 ```
@@ -38,17 +46,17 @@ Wait-ZbxHost -Name 'web-02' -Interval '5s' | Add-ZbxHostGroupMember -Group 'Linu
 
 ### -Name
 
-The host's technical name (exact match).
+The host's technical name, matched exactly, as Zabbix stores it (as Get-ZbxHost -Name matches a name with no wildcard). A number or an object is no name.
 
 | | |
 | --- | --- |
 | Type | `string` |
-| Parameter sets | (All) |
+| Parameter sets | ByName |
 | Aliases | none |
 | Required | True |
 | Position | 0 |
 | Default value | None |
-| Pipeline input | True (ByValue) |
+| Pipeline input | False |
 | Wildcards | False |
 
 ### -Timeout
@@ -102,7 +110,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `string`: Bound to -Name (ByValue). Text.
+- `PSObject`: The host to wait for, from the pipeline: its name as text, a host (its technical name), or a row that is not a Zabbix record by its Name (an Import-Csv row); anything else is refused, as the binder refuses an object it cannot bind.
 
 ## OUTPUTS
 

@@ -12,7 +12,7 @@ httptest.delete, in one call when the pipeline ends; a name two hosts' scenarios
 for each scenario unless -Confirm:$false or -Force is given, and -WhatIf lists what would be deleted. It writes nothing.
 #>
 #region Delete a scenario by name
-# -Name (position 0) takes the scenario's name, case-insensitive and exact.
+# -Name (position 0) takes the scenario's name, exact, as Zabbix stores it.
 Remove-ZbxHttpTest -Name 'Checkout' -Confirm:$false
 #endregion
 

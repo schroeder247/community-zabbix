@@ -51,7 +51,7 @@ Get-ZbxTrigger -Host 'web-01' | Remove-ZbxTrigger -WhatIf
 
 ### -Name
 
-The triggers to delete, by name: case-insensitive and exact, with no wildcards; a name two triggers share is an error, and neither is deleted. A piped name selects the same way.
+The triggers to delete, by name: exact, as Zabbix stores it, with no wildcards; a name two triggers share is an error, and neither is deleted. A piped name selects the same way.
 
 | | |
 | --- | --- |

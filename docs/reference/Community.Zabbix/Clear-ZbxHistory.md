@@ -51,7 +51,7 @@ Get-ZbxItem -Host 'web-01' | Clear-ZbxHistory -WhatIf
 
 ### -Name
 
-The items whose history to clear, by name: case-insensitive and exact, with no wildcards; a name two items share (on two hosts) is an error, and neither is cleared. A piped name selects the same way.
+The items whose history to clear, by name: exact, as Zabbix stores it, with no wildcards; a name two items share (on two hosts) is an error, and neither is cleared. A piped name selects the same way.
 
 | | |
 | --- | --- |

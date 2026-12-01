@@ -51,7 +51,7 @@ The same change with -PassThru, which reads the value map Service state of web-0
 
 ### -Name
 
-The value maps to change, by name: case-insensitive and exact, with no wildcards; a name two value maps share is an error, and neither is changed. A piped name selects the same way.
+The value maps to change, by name: exact, as Zabbix stores it, with no wildcards; a name two value maps share is an error, and neither is changed. A piped name selects the same way.
 
 | | |
 | --- | --- |

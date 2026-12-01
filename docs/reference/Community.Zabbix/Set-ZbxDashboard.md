@@ -51,7 +51,7 @@ The same change with -PassThru, which reads the dashboard Ops overview back from
 
 ### -Name
 
-The dashboards to change, by name: case-insensitive and exact, with no wildcards; a name two dashboards share is an error, and neither is changed. A piped name selects the same way.
+The dashboards to change, by name: exact, as Zabbix stores it, with no wildcards; a name two dashboards share is an error, and neither is changed. A piped name selects the same way.
 
 | | |
 | --- | --- |

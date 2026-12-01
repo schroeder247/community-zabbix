@@ -51,7 +51,7 @@ Lists the MFA methods whose names start with Authenticator that the command woul
 
 ### -Name
 
-The MFA methods to delete, by name: case-insensitive and exact, with no wildcards; a name two MFA methods share is an error, and neither is deleted. A piped name selects the same way.
+The MFA methods to delete, by name: exact, as Zabbix stores it, with no wildcards; a name two MFA methods share is an error, and neither is deleted. A piped name selects the same way.
 
 | | |
 | --- | --- |

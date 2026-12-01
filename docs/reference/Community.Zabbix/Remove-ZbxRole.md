@@ -51,7 +51,7 @@ Lists the user roles whose names start with Read that the command would delete, 
 
 ### -Name
 
-The user roles to delete, by name: case-insensitive and exact, with no wildcards; a name two user roles share is an error, and neither is deleted. A piped name selects the same way.
+The user roles to delete, by name: exact, as Zabbix stores it, with no wildcards; a name two user roles share is an error, and neither is deleted. A piped name selects the same way.
 
 | | |
 | --- | --- |

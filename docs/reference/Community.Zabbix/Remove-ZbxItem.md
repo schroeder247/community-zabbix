@@ -54,7 +54,7 @@ Get-ZbxItem writes item objects; Remove-ZbxItem binds each one. -WhatIf lists wh
 
 ### -Name
 
-The items to delete, by name: case-insensitive and exact, with no wildcards; a name two items share is an error, and neither is deleted. A piped name selects the same way.
+The items to delete, by name: exact, as Zabbix stores it, with no wildcards; a name two items share is an error, and neither is deleted. A piped name selects the same way.
 
 | | |
 | --- | --- |

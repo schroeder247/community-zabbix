@@ -51,7 +51,7 @@ Lists the user directories whose names start with Corporate that the command wou
 
 ### -Name
 
-The user directories to delete, by name: case-insensitive and exact, with no wildcards; a name two user directories share is an error, and neither is deleted. A piped name selects the same way.
+The user directories to delete, by name: exact, as Zabbix stores it, with no wildcards; a name two user directories share is an error, and neither is deleted. A piped name selects the same way.
 
 | | |
 | --- | --- |

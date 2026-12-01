@@ -51,7 +51,7 @@ Lists the media types whose names start with Mail that the command would delete,
 
 ### -Name
 
-The media types to delete, by name: case-insensitive and exact, with no wildcards; a name two media types share is an error, and neither is deleted. A piped name selects the same way.
+The media types to delete, by name: exact, as Zabbix stores it, with no wildcards; a name two media types share is an error, and neither is deleted. A piped name selects the same way.
 
 | | |
 | --- | --- |

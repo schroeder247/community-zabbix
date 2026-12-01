@@ -51,7 +51,7 @@ Lists the graph prototypes whose names start with Space that the command would d
 
 ### -Name
 
-The graph prototypes to delete, by name: case-insensitive and exact, with no wildcards; a name two graph prototypes share is an error, and neither is deleted. A piped name selects the same way.
+The graph prototypes to delete, by name: exact, as Zabbix stores it, with no wildcards; a name two graph prototypes share is an error, and neither is deleted. A piped name selects the same way.
 
 | | |
 | --- | --- |

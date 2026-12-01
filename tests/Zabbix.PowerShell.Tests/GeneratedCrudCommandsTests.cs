@@ -89,10 +89,10 @@ public sealed class GeneratedCrudCommandsTests
     public async Task Set_ZbxHostGroup_resolves_by_name_reads_back_and_sends_only_the_bound_field()
     {
         await using FakeZabbix server = await FakeZabbix.StartAsync();
-        // -Name 'Databases' resolves the name through a case-insensitive search, and the post-update readback
-        // selects by the top-level groupids option, not filter.groupid, so the routing below tells the two apart by
-        // whether a "search" with a "name" key is present at all.
-        server.On("hostgroup.get", parameters => parameters.TryGetProperty("search", out JsonElement filter) && filter.TryGetProperty("name", out _)
+        // -Name 'Databases' resolves the name through an exact filter, and the post-update readback selects by the
+        // top-level groupids option, not filter.groupid, so the routing below tells the two apart by whether a
+        // "filter" with a "name" key is present at all.
+        server.On("hostgroup.get", parameters => parameters.TryGetProperty("filter", out JsonElement filter) && filter.TryGetProperty("name", out _)
             ? """[{"groupid":"5","name":"Databases"}]"""
             : """[{"groupid":"5","name":"SQL servers"}]""");
         server.On("hostgroup.update", """{"groupids":["5"]}""");

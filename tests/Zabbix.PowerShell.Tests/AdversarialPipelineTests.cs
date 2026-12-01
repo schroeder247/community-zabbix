@@ -331,7 +331,7 @@ public sealed class AdversarialPipelineStressTests
 
         Assert.True(run.Errors.All(error => error.FullyQualifiedErrorId.StartsWith("ZabbixNameNotFound,", StringComparison.Ordinal)), string.Join(" | ", run.Errors));
         JsonElement asked = Assert.Single(server.ParamsOf(method));
-        Assert.Equal("""["web-01"]""", asked.GetProperty("search").GetProperty(nameField).GetRawText());
+        Assert.Equal("""["web-01"]""", asked.GetProperty("filter").GetProperty(nameField).GetRawText());
     }
 
     [Fact]

@@ -51,7 +51,7 @@ The same change with -PassThru, which reads the proxy group proxy-group-01 back 
 
 ### -Name
 
-The proxy groups to change, by name: case-insensitive and exact, with no wildcards; a name two proxy groups share is an error, and neither is changed. A piped name selects the same way.
+The proxy groups to change, by name: exact, as Zabbix stores it, with no wildcards; a name two proxy groups share is an error, and neither is changed. A piped name selects the same way.
 
 | | |
 | --- | --- |

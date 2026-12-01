@@ -94,7 +94,7 @@ public sealed class ReferenceFieldTests
 
         Assert.Empty(run.Errors);
         JsonElement lookup = Assert.Single(server.ParamsOf("usermacro.get"));
-        Assert.Equal("{$APP.PORT}", lookup.GetProperty("search").GetProperty("macro").EnumerateArray().Single().GetString());
+        Assert.Equal("{$APP.PORT}", lookup.GetProperty("filter").GetProperty("macro").EnumerateArray().Single().GetString());
         Assert.Equal("""["6"]""", Assert.Single(server.ParamsOf("usermacro.delete")).GetRawText());
     }
 
@@ -130,7 +130,7 @@ public sealed class ReferenceFieldTests
         Assert.Empty(run.Errors);
         JsonElement update = Assert.Single(Assert.Single(server.ParamsOf("host.update")).EnumerateArray());
         Assert.Equal("7", update.GetProperty("proxyid").GetString());
-        Assert.Equal("proxy-01", Assert.Single(Assert.Single(server.ParamsOf("proxy.get")).GetProperty("search").GetProperty("name").EnumerateArray()).GetString());
+        Assert.Equal("proxy-01", Assert.Single(Assert.Single(server.ParamsOf("proxy.get")).GetProperty("filter").GetProperty("name").EnumerateArray()).GetString());
     }
 
     [Fact]
@@ -178,7 +178,7 @@ public sealed class ReferenceFieldTests
     public async Task An_owner_is_taken_as_a_user_by_name_and_an_id_through_its_alias_needs_no_lookup()
     {
         // A dashboard's, a map's and a report's owner is -Owner, the frontend's label: -User is the users they are shared
-        // with or sent to. A name is resolved in one user.get that searches by it (Connect-ZbxServer's credential check is
+        // with or sent to. A name is resolved in one user.get that filters by it (Connect-ZbxServer's credential check is
         // a user.get of its own); UserId, the alias a piped record binds, still takes an id.
         await using FakeZabbix server = await FakeZabbix.StartAsync();
         server.On("user.get", """[{"userid":"4","username":"jdoe"}]""").On("map.create", """{"sysmapids":["3"]}""")
@@ -192,8 +192,8 @@ public sealed class ReferenceFieldTests
 
         Assert.Empty(created.Errors);
         Assert.Empty(changed.Errors);
-        JsonElement lookup = Assert.Single(server.ParamsOf("user.get"), call => call.TryGetProperty("search", out _));
-        Assert.Equal("jdoe", Assert.Single(lookup.GetProperty("search").GetProperty("username").EnumerateArray()).GetString());
+        JsonElement lookup = Assert.Single(server.ParamsOf("user.get"), call => call.TryGetProperty("filter", out JsonElement filter) && filter.TryGetProperty("username", out _));
+        Assert.Equal("jdoe", Assert.Single(lookup.GetProperty("filter").GetProperty("username").EnumerateArray()).GetString());
         Assert.Equal("4", Assert.Single(server.ParamsOf("map.create")).GetProperty("userid").GetString());
         Assert.Equal("9", Assert.Single(Assert.Single(server.ParamsOf("report.update")).EnumerateArray()).GetProperty("userid").GetString());
     }
@@ -215,7 +215,7 @@ public sealed class ReferenceFieldTests
         Assert.Empty(created.Errors);
         Assert.Empty(changed.Errors);
         Assert.Equal("4", Assert.Single(server.ParamsOf("dashboard.create")).GetProperty("userid").GetString());
-        Assert.DoesNotContain(server.ParamsOf("user.get"), call => call.TryGetProperty("search", out _));
+        Assert.DoesNotContain(server.ParamsOf("user.get"), call => call.TryGetProperty("filter", out JsonElement filter) && filter.TryGetProperty("username", out _));
         JsonElement update = Assert.Single(Assert.Single(server.ParamsOf("map.update")).EnumerateArray());
         Assert.Equal(1200, update.GetProperty("width").GetInt32());
         Assert.False(update.TryGetProperty("userid", out _), update.GetRawText());

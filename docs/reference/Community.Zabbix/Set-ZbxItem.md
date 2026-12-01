@@ -59,7 +59,7 @@ Get-ZbxItem -Host 'web-01' -Name 'Requests' | Set-ZbxItem -Tag @{ tag = 'compone
 
 ### -Name
 
-The items to change, by name: case-insensitive and exact, with no wildcards; a name two items share is an error, and neither is changed. A piped name selects the same way.
+The items to change, by name: exact, as Zabbix stores it, with no wildcards; a name two items share is an error, and neither is changed. A piped name selects the same way.
 
 | | |
 | --- | --- |

@@ -13,7 +13,7 @@ namespace Community.Zabbix.PowerShell.Commands;
 [OutputType(typeof(ulong))]
 public sealed class InvokeZbxCheckNowCommand : ZabbixTargetCmdlet<ZabbixItem>
 {
-    /// <summary>The items to poll now, by name: case-insensitive and exact, with no wildcards; a name two items share (on two hosts) is an error, and neither is polled. A piped name selects the same way.</summary>
+    /// <summary>The items to poll now, by name: exact, as Zabbix stores it, with no wildcards; a name two items share (on two hosts) is an error, and neither is polled. A piped name selects the same way.</summary>
     [Parameter(Mandatory = true, Position = 0, ParameterSetName = ZabbixParameterSets.ByName)]
     [ZabbixName]
     [ValidateNotNullOrWhiteSpace]

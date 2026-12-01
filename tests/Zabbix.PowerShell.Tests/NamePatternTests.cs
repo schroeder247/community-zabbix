@@ -7,9 +7,9 @@ using System.Text.Json;
 namespace Community.Zabbix.PowerShell.Tests;
 
 /// <summary>
-/// A <c>Get-</c>'s <c>-Name</c> is a PowerShell wildcard pattern (<c>*</c>, <c>?</c>, backtick
-/// escapes, case-insensitive; brackets literal), declared with <c>[SupportsWildcards]</c>, sent as one case-insensitive
-/// <c>search</c>, and narrowed on this side where Zabbix's <c>search</c> cannot say it.
+/// A <c>Get-</c>'s <c>-Name</c> is a name, matched exactly as Zabbix stores it (one <c>filter</c>), or a PowerShell
+/// wildcard pattern (<c>*</c>, <c>?</c>, backtick escapes, case-insensitive; brackets literal), declared with
+/// <c>[SupportsWildcards]</c>, sent as one <c>search</c>, and narrowed on this side where Zabbix's <c>search</c> cannot say it.
 /// </summary>
 public sealed class NamePatternTests
 {
@@ -36,6 +36,8 @@ public sealed class NamePatternTests
     [InlineData("Proxy [a]*", "Proxy a down", false)]
     [InlineData("a`*b", "a*b", true)]
     [InlineData("a`*b", "axb", false)]
+    [InlineData("web01", "web01", true)]
+    [InlineData("web01", "WEB01", false)]
     public void IsMatch_is_PowerShells_own_match_with_literal_brackets(string written, string name, bool matches)
     {
         Assert.Equal(matches, ZabbixNamePattern.Parse(written).IsMatch(name));
@@ -55,22 +57,75 @@ public sealed class NamePatternTests
     }
 
     [Fact]
-    public async Task An_exact_name_matches_case_insensitively_in_one_search()
+    public async Task An_exact_name_is_matched_as_Zabbix_stores_it_in_one_filter()
     {
+        // One rule for a name, everywhere: exact, as Zabbix stores it (filter), as the SDK's tree selects a name. The
+        // stand-in answers as a server does, the name as stored only.
         await using FakeZabbix server = await FakeZabbix.StartAsync();
-        server.On("hostgroup.get", """[{"groupid":"2","name":"Linux servers"}]""");
+        server.On("hostgroup.get", request => request.TryGetProperty("filter", out JsonElement filter) && filter.GetProperty("name")[0].GetString() == "Linux servers"
+            ? """[{"groupid":"2","name":"Linux servers"}]""" : "[]");
         using Shell shell = Shell.Open();
         shell.Connect(server);
 
-        Run run = shell.Invoke("Get-ZbxHostGroup 'linux servers' -Limit 3");
+        Run exact = shell.Invoke("Get-ZbxHostGroup 'Linux servers' -Limit 3");
+        Run other = shell.Invoke("Get-ZbxHostGroup 'linux servers'");
+
+        Assert.Empty(exact.Errors);
+        Assert.Single(exact.Output);
+        JsonElement sent = server.ParamsOf("hostgroup.get").First();
+        Assert.Equal("""["Linux servers"]""", sent.GetProperty("filter").GetProperty("name").GetRawText());
+        Assert.Equal(3, sent.GetProperty("limit").GetInt32());
+        Assert.False(sent.TryGetProperty("search", out _));
+        Assert.Empty(other.Output);
+        Assert.StartsWith("ZabbixNameNotFound,", Assert.Single(other.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task A_name_beside_a_pattern_is_matched_here_exactly_and_the_pattern_ignores_case()
+    {
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("hostgroup.get", """[{"groupid":"1","name":"LINUX SERVERS"},{"groupid":"2","name":"Linux servers"},{"groupid":"3","name":"Web nodes"}]""");
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run run = shell.Invoke("Get-ZbxHostGroup 'Linux servers', 'web*'");
 
         Assert.Empty(run.Errors);
-        Assert.Single(run.Output);
-        JsonElement sent = Assert.Single(server.ParamsOf("hostgroup.get"));
-        Assert.Equal("""["linux servers"]""", sent.GetProperty("search").GetProperty("name").GetRawText());
-        Assert.True(sent.GetProperty("searchWildcardsEnabled").GetBoolean());
-        Assert.Equal(3, sent.GetProperty("limit").GetInt32());
-        Assert.False(sent.TryGetProperty("filter", out _));
+        Assert.Equal(["Linux servers", "Web nodes"], run.Output.Select(o => ((ZabbixHostGroup)o.BaseObject).Name));
+        Assert.Equal("""["Linux servers","web*"]""", Assert.Single(server.ParamsOf("hostgroup.get")).GetProperty("search").GetProperty("name").GetRawText());
+    }
+
+    [Fact]
+    public async Task A_name_resolves_as_Zabbix_stores_it_and_another_case_names_nothing()
+    {
+        // The resolution compares the names the server answers as stored: WEB-01 does not name web-01.
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("host.get", FakeZabbix.Hosts(("10084", "web-01")));
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run run = shell.Invoke("Remove-ZbxHost 'WEB-01' -Confirm:$false");
+
+        Assert.StartsWith("ZabbixReferenceNotFound,", Assert.Single(run.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
+        Assert.Equal("""["WEB-01"]""", Assert.Single(server.ParamsOf("host.get")).GetProperty("filter").GetProperty("host").GetRawText());
+        Assert.Empty(server.ParamsOf("host.delete"));
+    }
+
+    [Fact]
+    public async Task A_name_on_a_server_without_the_method_is_refused_before_anything_is_sent()
+    {
+        // The stand-in is 7.0, and ceprule.get came in 8.0: a name resolves through the typed client, whose version gate
+        // refuses, as -Id does, rather than sending the method for the server to refuse.
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run run = shell.Invoke("Remove-ZbxCepRule -Name r1 -Confirm:$false; Remove-ZbxCepRule -Id 5 -Confirm:$false");
+
+        Assert.Equal(2, run.Errors.Count);
+        Assert.All(run.Errors, error => Assert.StartsWith("ZabbixApi.VersionUnsupported,", error.FullyQualifiedErrorId, StringComparison.Ordinal));
+        Assert.Empty(server.ParamsOf("ceprule.get"));
+        Assert.Empty(server.ParamsOf("ceprule.delete"));
     }
 
     [Fact]
@@ -142,7 +197,8 @@ public sealed class NamePatternTests
     [Fact]
     public async Task Get_ZbxUserDirectory_Name_is_the_directory_name_not_its_LDAP_host()
     {
-        // userdirectory.get refuses a search on "host" (on 7.0.31 and 8.0.0rc1).
+        // A directory's name is its name, never its LDAP host (userdirectory.get refuses "host" as a search field on 7.0.31
+        // and 8.0.0rc1).
         await using FakeZabbix server = await FakeZabbix.StartAsync();
         server.On("userdirectory.get", """[{"userdirectoryid":"1","name":"corp-ldap","host":"ldap.example"}]""");
         using Shell shell = Shell.Open();
@@ -152,7 +208,7 @@ public sealed class NamePatternTests
 
         Assert.Empty(run.Errors);
         JsonElement sent = Assert.Single(server.ParamsOf("userdirectory.get"));
-        Assert.Equal("""["corp-ldap"]""", sent.GetProperty("search").GetProperty("name").GetRawText());
-        Assert.False(sent.GetProperty("search").TryGetProperty("host", out _));
+        Assert.Equal("""["corp-ldap"]""", sent.GetProperty("filter").GetProperty("name").GetRawText());
+        Assert.False(sent.GetProperty("filter").TryGetProperty("host", out _));
     }
 }

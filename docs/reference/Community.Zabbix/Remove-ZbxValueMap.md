@@ -51,7 +51,7 @@ Get-ZbxValueMap -Host 'web-01' -Name 'Service state' | Remove-ZbxValueMap -WhatI
 
 ### -Name
 
-The value maps to delete, by name: case-insensitive and exact, with no wildcards; a name two value maps share is an error, and neither is deleted. A piped name selects the same way.
+The value maps to delete, by name: exact, as Zabbix stores it, with no wildcards; a name two value maps share is an error, and neither is deleted. A piped name selects the same way.
 
 | | |
 | --- | --- |

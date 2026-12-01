@@ -52,7 +52,7 @@ Get-ZbxHost writes host objects; Remove-ZbxHost binds each one. Run it with -Wha
 
 ### -Name
 
-The hosts to delete, by name: case-insensitive and exact, with no wildcards; a name two hosts share is an error, and neither is deleted. A piped name selects the same way.
+The hosts to delete, by name: exact, as Zabbix stores it, with no wildcards; a name two hosts share is an error, and neither is deleted. A piped name selects the same way.
 
 | | |
 | --- | --- |

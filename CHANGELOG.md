@@ -781,6 +781,12 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   error. A switch bound by property name (`New-ZbxHost -UseIP`, `-ManualClose`) reads `True`/`False`/`1`/`0` text, and an
   empty cell isn't given. `Invoke-ZbxDiagnostic` and `Sync-ZbxProxyConfig` write the task they created, `Get-ZbxTask`
   takes a piped id, `Resolve-ZbxTrapperEndpoint` takes host references, and completion quotes a name that needs it.
+- **Names and reads go through the typed clients.** A name is matched exactly, as Zabbix stores it, everywhere: a `-Name`
+  without a wildcard and every resolution compare it as written, and a pattern is Zabbix's search, which ignores case,
+  as completion does; `Wait-ZbxHost` takes a name as `Get-ZbxHost` does. Names, completion and read-backs go through
+  the entity's typed `GetAsync`, so the SDK's version gate refuses a method the server lacks before anything is sent, and
+  `Invoke-ZbxApi` tells a read by the SDK's method table. `Publish-ZbxDashboard`'s shorthand refuses a graph name two
+  graphs share (`ZabbixReferenceAmbiguous`).
 
 ### Known limitations
 

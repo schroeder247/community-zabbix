@@ -8,7 +8,7 @@ namespace Community.Zabbix.PowerShell;
 /// Provides the base of a command that acts on objects of one kind it is given (every <c>Set-</c> and <c>Remove-</c>, and
 /// the hand-written commands such as <c>Disable-ZbxHost</c>, <c>Unblock-ZbxUser</c> and <c>Clear-ZbxHistory</c>), in
 /// <c>Get-</c>'s shape: three parameter sets, one for each way to say which objects. <c>-Name</c>
-/// names them (<c>ByName</c>: exact and case-insensitive, one object per name), <c>-Id</c> gives their ids
+/// names them (<c>ByName</c>: exact, as Zabbix stores the name, one object per name), <c>-Id</c> gives their ids
 /// (<c>ById</c>), and the default set (<c>Pipeline</c>) takes them from the pipeline through the hidden
 /// <see cref="InputObject"/>: objects of <typeparamref name="TEntity"/>, ids, names, and records that carry an id or a
 /// <c>Name</c> (an <c>Import-Csv</c> row). Only one of the three may say it: a pipeline beside <c>-Name</c> or
@@ -18,7 +18,7 @@ namespace Community.Zabbix.PowerShell;
 public abstract class ZabbixTargetCmdlet<TEntity> : ZabbixServerCmdlet
 {
     /// <summary>
-    /// The objects' names, exact and case-insensitive. Abstract because its completer is keyed on the entity, and an
+    /// The objects' names, each matched exactly, as Zabbix stores it. Abstract because its completer is keyed on the entity, and an
     /// attribute cannot take a type parameter: the derived class declares it with
     /// <c>[Parameter(Mandatory = true, Position = 0, ParameterSetName = ByName)]</c>, <c>[ZabbixName]</c> and
     /// <c>[ZabbixCompleter&lt;TEntity&gt;]</c>, or leaves it no <c>[Parameter]</c> when no name identifies the object.

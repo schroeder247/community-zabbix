@@ -10,7 +10,7 @@ namespace Community.Zabbix.PowerShell.Commands;
 [Cmdlet(VerbsLifecycle.Invoke, "ZbxUserProvision", DefaultParameterSetName = ZabbixParameterSets.Pipeline, SupportsShouldProcess = true)]
 public sealed class InvokeZbxUserProvisionCommand : ZabbixTargetCmdlet<ZabbixUser>
 {
-    /// <summary>The users to provision, by user name: case-insensitive and exact, with no wildcards; a name two users share is an error, and neither is provisioned. A piped name selects the same way.</summary>
+    /// <summary>The users to provision, by user name: exact, as Zabbix stores it, with no wildcards; a name two users share is an error, and neither is provisioned. A piped name selects the same way.</summary>
     [Parameter(Mandatory = true, Position = 0, ParameterSetName = ZabbixParameterSets.ByName)]
     [ZabbixName]
     [ValidateNotNullOrWhiteSpace]

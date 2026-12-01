@@ -13,7 +13,7 @@ Invoke-ZbxApi [-Method] <string> [[-Body] <object>] [-Force] [-Connection <Zabbi
 
 ## DESCRIPTION
 
--Body is the method's parameters exactly as the API takes them: a hashtable, a [pscustomobject], or a JSON string; the result comes back the same way ConvertFrom-Json would shape it. A *.get method (and apiinfo.version) is read-only and skips the -WhatIf/-Confirm gate; every other method can mutate, so it is gated like any other change (ConfirmImpact Medium).
+-Body is the method's parameters exactly as the API takes them: a hashtable, a [pscustomobject], or a JSON string; the result comes back the same way ConvertFrom-Json would shape it. A method the SDK's method table marks as a read (every *.get, apiinfo.version, configuration.export, sla.getsli, …) skips the -WhatIf/-Confirm gate; every other method, one the table does not know included, can mutate, so it is gated like any other change (ConfirmImpact Medium).
 
 ## EXAMPLES
 

@@ -20,7 +20,7 @@ namespace Community.Zabbix.PowerShell.Commands;
 [OutputType(typeof(ZabbixHost))]
 public sealed class CopyZbxHostCommand : ZabbixTargetCmdlet<ZabbixHost>
 {
-    /// <summary>The host to copy, by technical name: case-insensitive and exact, with no wildcards; a name two hosts share is an error, and neither is copied. A piped name selects the same way.</summary>
+    /// <summary>The host to copy, by technical name: exact, as Zabbix stores it, with no wildcards; a name two hosts share is an error, and neither is copied. A piped name selects the same way.</summary>
     [Parameter(Mandatory = true, Position = 0, ParameterSetName = ZabbixParameterSets.ByName)]
     [ZabbixName]
     [ValidateNotNullOrWhiteSpace]
@@ -91,7 +91,7 @@ public sealed class CopyZbxHostCommand : ZabbixTargetCmdlet<ZabbixHost>
         };
         await ZabbixClient.Configuration.ImportAsync(new ZabbixConfigurationImportRequest { Format = "json", Source = renamed, Rules = rules }, cancellationToken).ConfigureAwait(false);
         if (!PassThru) return [];
-        var byName = new ZabbixHostGetParameters { Filter = new() { ["host"] = NewName! } };
+        var byName = new ZabbixHostGetParameters { Filter = new() { HostName = [NewName!] } };
         return await ListAsync(ZabbixClient.Hosts.GetAsync(byName, cancellationToken), cancellationToken).ConfigureAwait(false);
     }
 }

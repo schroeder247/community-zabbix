@@ -51,7 +51,7 @@ Lists the services whose names start with Web that the command would delete, and
 
 ### -Name
 
-The services to delete, by name: case-insensitive and exact, with no wildcards; a name two services share is an error, and neither is deleted. A piped name selects the same way.
+The services to delete, by name: exact, as Zabbix stores it, with no wildcards; a name two services share is an error, and neither is deleted. A piped name selects the same way.
 
 | | |
 | --- | --- |

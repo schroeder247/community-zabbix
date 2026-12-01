@@ -5367,6 +5367,8 @@ Community.Zabbix.PowerShell.Commands.UnblockZbxUserCommand.PassThru.get -> Syste
 Community.Zabbix.PowerShell.Commands.UnblockZbxUserCommand.PassThru.set -> void
 Community.Zabbix.PowerShell.Commands.UnblockZbxUserCommand.UnblockZbxUserCommand() -> void
 Community.Zabbix.PowerShell.Commands.WaitZbxHostCommand
+Community.Zabbix.PowerShell.Commands.WaitZbxHostCommand.InputObject.get -> System.Management.Automation.PSObject?
+Community.Zabbix.PowerShell.Commands.WaitZbxHostCommand.InputObject.set -> void
 Community.Zabbix.PowerShell.Commands.WaitZbxHostCommand.Interval.get -> System.TimeSpan
 Community.Zabbix.PowerShell.Commands.WaitZbxHostCommand.Interval.set -> void
 Community.Zabbix.PowerShell.Commands.WaitZbxHostCommand.Name.get -> string?

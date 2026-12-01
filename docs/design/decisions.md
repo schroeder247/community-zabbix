@@ -683,8 +683,8 @@ runspaces never share a client.
 ### PowerShell: a `Set-` or `Remove-` is told which objects as `Get-` is
 
 A `Set-` or `Remove-`, and every hand-written command that acts on the objects it is given (`Disable-ZbxHost`,
-`Unblock-ZbxUser`, `Set-ZbxHttpTest`, …: `ZabbixTargetCmdlet<TEntity>`), takes its objects by `-Name` (position 0; exact and
-case-insensitive, one object per name), by `-Id` (`ulong[]`, `Get-`'s type) or from the pipeline, each its own parameter
+`Unblock-ZbxUser`, `Set-ZbxHttpTest`, …: `ZabbixTargetCmdlet<TEntity>`), takes its objects by `-Name` (position 0; exact, as
+Zabbix stores the name, one object per name), by `-Id` (`ulong[]`, `Get-`'s type) or from the pipeline, each its own parameter
 set, `Pipeline` the default; the pipeline goes through a hidden `-InputObject` in every set that routes objects, ids and
 names through `ZabbixReference<T>.TryFrom`. One of the three: a pipeline beside `-Name` or `-Id` is one terminating
 error, and so is a command given none. `-Name` refuses a number or an object at binding, on `Get-` too. A `Set-`'s own
@@ -707,6 +707,16 @@ proxy for a host the server monitors, for a `Remove-ZbxProxy -Force` after it to
 `BoundParameters` a key an earlier record bound, so a row that bound nothing read as if it had. The pipeline parameter is
 not typed as the object: PowerShell would make a read record of any row, and a row's columns could no longer be told from
 a record's own fields (`ZabbixPipedRecord`).
+
+### PowerShell: a name is matched as Zabbix stores it
+
+One rule for a name, everywhere: exact, as Zabbix stores it. A `Get-`'s `-Name` without a wildcard, a reference given by
+name (`-Group`, `-Proxy`, a piped name), a `Set-` or `Remove-`'s `-Name`, `Wait-ZbxHost` and the SDK's tree all select it
+with the API's `filter`, and a name the module compares itself (resolving several at once, narrowing a reply) is compared
+ordinally. A pattern with `*` or `?` is Zabbix's `search`, which ignores case, and so does tab completion, which offers
+names as the user types them. *Why:* the SDK's tree selects a name with `filter`, the database's own comparison, which
+is case-sensitive on the collations Zabbix supports; the module searched instead, ignoring case, so one name found an
+object through one door and nothing through the other (`Wait-ZbxHost 'ZABBIX SERVER'` against `Get-ZbxHost`).
 
 ### PowerShell: binding through PowerShell's own seams
 

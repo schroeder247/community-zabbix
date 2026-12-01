@@ -51,7 +51,7 @@ The same change with -PassThru, which reads the template group Templates/Databas
 
 ### -Name
 
-The template groups to change, by name: case-insensitive and exact, with no wildcards; a name two template groups share is an error, and neither is changed. A piped name selects the same way.
+The template groups to change, by name: exact, as Zabbix stores it, with no wildcards; a name two template groups share is an error, and neither is changed. A piped name selects the same way.
 
 | | |
 | --- | --- |

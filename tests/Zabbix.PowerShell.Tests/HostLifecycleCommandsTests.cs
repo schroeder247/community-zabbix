@@ -132,6 +132,26 @@ public sealed class HostLifecycleCommandsTests
         Assert.Equal("""["7"]""", Assert.Single(server.ParamsOf("proxy.get")).GetProperty("proxyids").GetRawText());
     }
 
+    [Fact]
+    public async Task Wait_ZbxHost_selects_the_name_as_Zabbix_stores_it_and_a_row_binds_its_Name()
+    {
+        // A row bound by value with conversion polled for its own text ('@{Name=web-01; ...}'); a number is no name.
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("host.get", FakeZabbix.Hosts(("10084", "web-01")));
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run named = shell.Invoke("Wait-ZbxHost web-01");
+        Run row = shell.Invoke("[pscustomobject]@{ Name = 'web-01'; InterfaceIP = '10.0.0.1' } | Wait-ZbxHost");
+        Run number = shell.Invoke("Wait-ZbxHost 10084");
+
+        Assert.True(named.Errors.Count == 0 && row.Errors.Count == 0, string.Join(" | ", named.Errors.Concat(row.Errors).Select(e => e.FullyQualifiedErrorId + ": " + e.Exception.Message)));
+        Assert.Single(named.Output);
+        Assert.Single(row.Output);
+        Assert.StartsWith("ParameterArgument", Assert.Single(number.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
+        Assert.All(server.ParamsOf("host.get"), request => Assert.Equal("""["web-01"]""", request.GetProperty("filter").GetProperty("host").GetRawText()));
+    }
+
     // These two set the fake clock BEFORE Connect-ZbxServer, so it is the clock of the connection Wait-ZbxHost polls on
     // (set after, the connection would run on the system clock and every Advance would be a no-op). Each poll the server
     // sees is what moves the clock one interval: no unbounded `while (calls < 3) time.Advance(…)` loop, no wall time.

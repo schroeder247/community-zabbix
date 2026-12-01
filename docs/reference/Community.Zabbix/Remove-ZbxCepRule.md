@@ -51,7 +51,7 @@ Lists the event processing rules whose names start with Tag that the command wou
 
 ### -Name
 
-The event processing rules to delete, by name: case-insensitive and exact, with no wildcards; a name two event processing rules share is an error, and neither is deleted. A piped name selects the same way.
+The event processing rules to delete, by name: exact, as Zabbix stores it, with no wildcards; a name two event processing rules share is an error, and neither is deleted. A piped name selects the same way.
 
 | | |
 | --- | --- |

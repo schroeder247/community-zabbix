@@ -51,7 +51,7 @@ Get-ZbxProxy writes every proxy, and the command asks for all of them in one tas
 
 ### -Name
 
-The proxies to push the configuration to, by name: case-insensitive and exact, with no wildcards; a name two proxies share is an error, and neither is synced. A piped name selects the same way.
+The proxies to push the configuration to, by name: exact, as Zabbix stores it, with no wildcards; a name two proxies share is an error, and neither is synced. A piped name selects the same way.
 
 | | |
 | --- | --- |

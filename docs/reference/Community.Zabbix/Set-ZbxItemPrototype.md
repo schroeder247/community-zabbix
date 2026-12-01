@@ -51,7 +51,7 @@ The same change with -PassThru, which reads the item prototype Used space on {#F
 
 ### -Name
 
-The item prototypes to change, by name: case-insensitive and exact, with no wildcards; a name two item prototypes share is an error, and neither is changed. A piped name selects the same way.
+The item prototypes to change, by name: exact, as Zabbix stores it, with no wildcards; a name two item prototypes share is an error, and neither is changed. A piped name selects the same way.
 
 | | |
 | --- | --- |

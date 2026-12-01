@@ -53,7 +53,7 @@ Get-ZbxUser -UserGroup writes the group's users; Remove-ZbxUser binds each one a
 
 ### -Name
 
-The users to delete, by name: case-insensitive and exact, with no wildcards; a name two users share is an error, and neither is deleted. A piped name selects the same way.
+The users to delete, by name: exact, as Zabbix stores it, with no wildcards; a name two users share is an error, and neither is deleted. A piped name selects the same way.
 
 | | |
 | --- | --- |

@@ -212,10 +212,11 @@ public abstract class ZabbixServerCmdlet : ZabbixCmdlet
     {
         ArgumentNullException.ThrowIfNull(references);
         var failures = new List<ErrorRecord>();
-        // Names compare case-insensitively (the shape selects them so, as a Get- -Name does): 'web01' names WEB01, and two
-        // objects that differ only in case are two matches, so the name is ambiguous, never one of them picked.
-        string[] names = [.. references.Where(reference => reference.Id is null).Select(reference => reference.Name!).Distinct(StringComparer.OrdinalIgnoreCase)];
-        Dictionary<string, List<ulong>> found = new(StringComparer.OrdinalIgnoreCase);
+        // A name is matched exactly, as Zabbix stores it (the shape selects it with filter, as a Get- -Name and the SDK's
+        // tree do): 'web01' does not name WEB01, and two objects of one name are two matches, so the name is ambiguous,
+        // never one of them picked.
+        string[] names = [.. references.Where(reference => reference.Id is null).Select(reference => reference.Name!).Distinct(StringComparer.Ordinal)];
+        Dictionary<string, List<ulong>> found = new(StringComparer.Ordinal);
         ZabbixEntityShape<TEntity> shape = ZabbixEntities.Of<TEntity>();
         if (names.Length > 0)
         {

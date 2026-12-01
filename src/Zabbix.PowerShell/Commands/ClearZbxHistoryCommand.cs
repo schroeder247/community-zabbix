@@ -10,7 +10,7 @@ namespace Community.Zabbix.PowerShell.Commands;
 [Cmdlet(VerbsCommon.Clear, "ZbxHistory", DefaultParameterSetName = ZabbixParameterSets.Pipeline, SupportsShouldProcess = true, ConfirmImpact = ConfirmImpact.High)]
 public sealed class ClearZbxHistoryCommand : ZabbixTargetCmdlet<ZabbixItem>
 {
-    /// <summary>The items whose history to clear, by name: case-insensitive and exact, with no wildcards; a name two items share (on two hosts) is an error, and neither is cleared. A piped name selects the same way.</summary>
+    /// <summary>The items whose history to clear, by name: exact, as Zabbix stores it, with no wildcards; a name two items share (on two hosts) is an error, and neither is cleared. A piped name selects the same way.</summary>
     [Parameter(Mandatory = true, Position = 0, ParameterSetName = ZabbixParameterSets.ByName)]
     [ZabbixName]
     [ValidateNotNullOrWhiteSpace]

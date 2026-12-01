@@ -51,7 +51,7 @@ Lists the scripts whose names start with Reboot that the command would delete, a
 
 ### -Name
 
-The scripts to delete, by name: case-insensitive and exact, with no wildcards; a name two scripts share is an error, and neither is deleted. A piped name selects the same way.
+The scripts to delete, by name: exact, as Zabbix stores it, with no wildcards; a name two scripts share is an error, and neither is deleted. A piped name selects the same way.
 
 | | |
 | --- | --- |

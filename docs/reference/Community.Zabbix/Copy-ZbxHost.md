@@ -52,7 +52,7 @@ Get-ZbxItem -Host 'web-03' | Select-Object Key, Type
 
 ### -Name
 
-The host to copy, by technical name: case-insensitive and exact, with no wildcards; a name two hosts share is an error, and neither is copied. A piped name selects the same way.
+The host to copy, by technical name: exact, as Zabbix stores it, with no wildcards; a name two hosts share is an error, and neither is copied. A piped name selects the same way.
 
 | | |
 | --- | --- |

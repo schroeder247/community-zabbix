@@ -69,7 +69,7 @@ A passive proxy needs the address and port the server polls; -WhatIf would show 
 
 ### -Name
 
-The proxies to change, by name: case-insensitive and exact, with no wildcards; a name two proxies share is an error, and neither is changed. A piped name selects the same way.
+The proxies to change, by name: exact, as Zabbix stores it, with no wildcards; a name two proxies share is an error, and neither is changed. A piped name selects the same way.
 
 | | |
 | --- | --- |

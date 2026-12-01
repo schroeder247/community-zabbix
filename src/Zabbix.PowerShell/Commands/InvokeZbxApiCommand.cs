@@ -10,9 +10,10 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// <para type="synopsis">Calls a raw Zabbix API method — the escape hatch for anything the module has no typed command for.</para>
 /// <para type="description">
 /// <c>-Body</c> is the method's parameters exactly as the API takes them: a hashtable, a <c>[pscustomobject]</c>, or a
-/// JSON string; the result comes back the same way <c>ConvertFrom-Json</c> would shape it. A <c>*.get</c> method
-/// (and <c>apiinfo.version</c>) is read-only and skips the <c>-WhatIf</c>/<c>-Confirm</c> gate; every other method can
-/// mutate, so it is gated like any other change (ConfirmImpact Medium).
+/// JSON string; the result comes back the same way <c>ConvertFrom-Json</c> would shape it. A method the SDK's method
+/// table marks as a read (every <c>*.get</c>, <c>apiinfo.version</c>, <c>configuration.export</c>, <c>sla.getsli</c>, …)
+/// skips the <c>-WhatIf</c>/<c>-Confirm</c> gate; every other method, one the table does not know included, can mutate,
+/// so it is gated like any other change (ConfirmImpact Medium).
 /// </para>
 /// </summary>
 /// <remarks><c>-Body</c> is shaped into JSON through <see cref="ZabbixJsonShape"/>.</remarks>
@@ -37,12 +38,22 @@ public sealed class InvokeZbxApiCommand : ZabbixServerCmdlet
     /// <inheritdoc/>
     protected override void ProcessRecord()
     {
-        bool isRead = Method!.EndsWith(".get", StringComparison.OrdinalIgnoreCase) || string.Equals(Method, "apiinfo.version", StringComparison.OrdinalIgnoreCase);
-        if (!isRead && !ShouldProcessUnlessForced($"Zabbix API method '{Method}'", "Invoke API method", Force)) return;
+        ZabbixApiMethod method;
+        try
+        {
+            method = ZabbixApiMethod.Parse(Method!);
+        }
+        catch (FormatException malformed)
+        {
+            WriteError(new ErrorRecord(malformed, "ZabbixApiMethodInvalid", ErrorCategory.InvalidArgument, Method));
+            return;
+        }
+        // The SDK's method table says what reads; a method it does not know is a write.
+        if (!ZabbixApiMethods.IsRead(method) && !ShouldProcessUnlessForced($"Zabbix API method '{Method}'", "Invoke API method", Force)) return;
 
         // No -Body is no parameters: {} (JSON-RPC params must be an object or an array; null is -32600).
         JsonElement parameters = ZabbixJsonShape.FromShell(Body ?? new Hashtable());
-        if (TryRun(async cancellationToken => await ZabbixClient.SendAsync(ZabbixApiMethod.Parse(Method!), parameters, cancellationToken).ConfigureAwait(false),
+        if (TryRun(async cancellationToken => await ZabbixClient.SendAsync(method, parameters, cancellationToken).ConfigureAwait(false),
                 out JsonElement result, Method))
         {
             WriteObject(ZabbixJsonShape.ToShell(result), enumerateCollection: true);

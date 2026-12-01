@@ -51,7 +51,7 @@ Get-ZbxDiscoveryRulePrototype -Host 'web-01' -Name 'Databases on {#INSTANCE}' | 
 
 ### -Name
 
-The discovery rule prototypes to delete, by name: case-insensitive and exact, with no wildcards; a name two discovery rule prototypes share is an error, and neither is deleted. A piped name selects the same way.
+The discovery rule prototypes to delete, by name: exact, as Zabbix stores it, with no wildcards; a name two discovery rule prototypes share is an error, and neither is deleted. A piped name selects the same way.
 
 | | |
 | --- | --- |

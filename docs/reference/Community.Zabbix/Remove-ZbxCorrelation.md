@@ -51,7 +51,7 @@ Lists the event correlations whose names start with Disaster that the command wo
 
 ### -Name
 
-The event correlations to delete, by name: case-insensitive and exact, with no wildcards; a name two event correlations share is an error, and neither is deleted. A piped name selects the same way.
+The event correlations to delete, by name: exact, as Zabbix stores it, with no wildcards; a name two event correlations share is an error, and neither is deleted. A piped name selects the same way.
 
 | | |
 | --- | --- |

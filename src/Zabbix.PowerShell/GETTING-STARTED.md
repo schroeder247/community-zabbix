@@ -93,7 +93,8 @@ HostId HostName      VisibleName   Status
 
 - Results are typed records with the SDK's property names. A host's technical name (the API's `host`) is `HostName`, and its visible name
   (`name`) is `VisibleName`. `Get-Member` lists them: 48 on a 7.0 host.
-- `-Name` ignores case. `*` and `?` are wildcards (`Get-ZbxHost -Name 'web-*'`). Without one, it matches the whole name.
+- `-Name` matches the whole name exactly, as Zabbix stores it. `*` and `?` are wildcards (`Get-ZbxHost -Name 'web-*'`), and a
+  pattern ignores case, as Zabbix's search does.
 
 ## 3. Create a host group, a host, and a trapper item
 

@@ -1,16 +1,13 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
-using System.Text.Json.Serialization.Metadata;
-
 namespace Community.Zabbix.PowerShell;
 
 /// <summary>
 /// Describes what the module needs to know about one API object to turn a name or a piped object into its id and to
 /// complete names: the API's name for it (<c>host</c>), its id and name fields on the wire (<c>hostid</c>, <c>host</c>),
 /// how to read them off a record, and one <c>.get</c> selecting by name. The generator emits one per entity into
-/// <see cref="ZabbixEntities"/>; the selection goes through the client's raw call,
-/// <see cref="ZabbixClient.SendAsync{TParameters, TResult}(ZabbixApiMethod, TParameters, JsonTypeInfo{TParameters}, JsonTypeInfo{TResult}, CancellationToken)"/>,
-/// with the SDK's JSON contract, as an application calls a method no generated client names.
+/// <see cref="ZabbixEntities"/>; every selection goes through the entity's typed client (its <c>GetAsync</c>), as an
+/// application reads, the SDK's version gate included.
 /// </summary>
 /// <typeparam name="TEntity">The read model record.</typeparam>
 internal sealed class ZabbixEntityShape<TEntity>
@@ -37,6 +34,7 @@ internal sealed class ZabbixEntityShape<TEntity>
     /// </param>
     /// <param name="selectStartingWith">One bounded <c>.get</c> returning at most a number of objects whose name starts with a text (tab completion).</param>
     /// <param name="materialize">Builds the entity's <c>*GetParameters</c> from a selection's common options, supplying what the record requires beyond them.</param>
+    /// <param name="parametersType">The entity's <c>*GetParameters</c> type.</param>
     public ZabbixEntityShape(
         string api,
         string idField,
@@ -47,7 +45,8 @@ internal sealed class ZabbixEntityShape<TEntity>
         Func<ZabbixClient, IReadOnlyList<ulong>, CancellationToken, Task<IReadOnlyList<TEntity>>> selectById,
         Func<IReadOnlyList<ulong>, IZabbixGetParameters> buildIdSelection,
         Func<ZabbixClient, string, int, CancellationToken, Task<IReadOnlyList<TEntity>>> selectStartingWith,
-        Func<ZabbixGetSelection, IZabbixGetParameters> materialize)
+        Func<ZabbixGetSelection, IZabbixGetParameters> materialize,
+        Type parametersType)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(api);
         ArgumentException.ThrowIfNullOrWhiteSpace(idField);
@@ -59,7 +58,9 @@ internal sealed class ZabbixEntityShape<TEntity>
         ArgumentNullException.ThrowIfNull(buildIdSelection);
         ArgumentNullException.ThrowIfNull(selectStartingWith);
         ArgumentNullException.ThrowIfNull(materialize);
+        ArgumentNullException.ThrowIfNull(parametersType);
         Api = api;
+        ParametersType = parametersType;
         IdField = idField;
         NameField = nameField;
         IdOf = idOf;
@@ -73,6 +74,9 @@ internal sealed class ZabbixEntityShape<TEntity>
 
     /// <summary>The API object's name (<c>host</c>).</summary>
     public string Api { get; }
+
+    /// <summary>The entity's <c>*GetParameters</c> type (<c>ZabbixHostGetParameters</c>).</summary>
+    public Type ParametersType { get; }
 
     /// <summary>The object as a message names it (<c>host group</c> for <c>hostgroup</c>): <see cref="ZabbixEntityShape.NounOf"/>.</summary>
     public string Noun => ZabbixEntityShape.NounOf(Api);
@@ -89,7 +93,7 @@ internal sealed class ZabbixEntityShape<TEntity>
     /// <summary>Reads the name off a record.</summary>
     public Func<TEntity, string?> NameOf { get; }
 
-    /// <summary>The objects named any of <paramref name="names"/> (every object when the list is empty).</summary>
+    /// <summary>The objects named any of <paramref name="names"/>, exactly as Zabbix stores the name (every object when the list is empty).</summary>
     /// <param name="client">The server's client.</param>
     /// <param name="names">The names; empty for all.</param>
     /// <param name="cancellationToken">Cancels the call.</param>

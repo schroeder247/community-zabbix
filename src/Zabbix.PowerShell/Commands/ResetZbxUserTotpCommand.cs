@@ -11,7 +11,7 @@ namespace Community.Zabbix.PowerShell.Commands;
 [OutputType(typeof(ZabbixUser))]
 public sealed class ResetZbxUserTotpCommand : ZabbixTargetCmdlet<ZabbixUser>
 {
-    /// <summary>The users whose TOTP secret to reset, by user name: case-insensitive and exact, with no wildcards; a name two users share is an error, and neither is reset. A piped name selects the same way.</summary>
+    /// <summary>The users whose TOTP secret to reset, by user name: exact, as Zabbix stores it, with no wildcards; a name two users share is an error, and neither is reset. A piped name selects the same way.</summary>
     [Parameter(Mandatory = true, Position = 0, ParameterSetName = ZabbixParameterSets.ByName)]
     [ZabbixName]
     [ValidateNotNullOrWhiteSpace]

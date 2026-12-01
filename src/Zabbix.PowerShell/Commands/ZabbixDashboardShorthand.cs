@@ -2,7 +2,6 @@
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.Collections;
 using System.Globalization;
-using System.Management.Automation;
 
 namespace Community.Zabbix.PowerShell.Commands;
 
@@ -13,8 +12,9 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// <c>item = @{ host = ..; key = .. }</c> becomes <c>{type: 4, name: itemid.0}</c> — <c>ZBX_WIDGET_FIELD_TYPE_GRAPH</c>/
 /// <c>_ITEM</c> (<c>defines.inc.php</c>, 7.0-8.0), the multiselect fields the graph/item widget forms declare
 /// (<c>ui/widgets/graph/includes/WidgetForm.php</c>: <c>CWidgetFieldMultiSelectGraph('graphid')</c>). Only a
-/// dictionary document carries them (a JSON document is already wire-shaped). The resolved document is a copy; the
-/// caller's hashtable is not changed.
+/// dictionary document carries them (a JSON document is already wire-shaped). A name resolves by the module's rule
+/// (exact; a name several objects share is <c>ZabbixReferenceAmbiguous</c>, never the first of them), a graph name
+/// with a host among that host's graphs. The resolved document is a copy; the caller's hashtable is not changed.
 /// </summary>
 internal static class ZabbixDashboardShorthand
 {
@@ -24,7 +24,7 @@ internal static class ZabbixDashboardShorthand
     public static bool Uses(IDictionary document)
         => Widgets(document).Any(widget => Value(widget, "graph") is not null || Value(widget, "item") is not null);
 
-    public static async Task<IDictionary> ResolveAsync(IDictionary document, ZabbixClient api, CancellationToken cancellationToken)
+    public static async Task<IDictionary> ResolveAsync(IDictionary document, PublishZbxDashboardCommand api, CancellationToken cancellationToken)
     {
         var copy = new Hashtable(StringComparer.OrdinalIgnoreCase);
         foreach (DictionaryEntry entry in document) copy[entry.Key] = entry.Value;
@@ -37,7 +37,7 @@ internal static class ZabbixDashboardShorthand
         return copy;
     }
 
-    private static async Task<IDictionary> ResolvePageAsync(IDictionary page, ZabbixClient api, CancellationToken cancellationToken)
+    private static async Task<IDictionary> ResolvePageAsync(IDictionary page, PublishZbxDashboardCommand api, CancellationToken cancellationToken)
     {
         var copy = new Hashtable(StringComparer.OrdinalIgnoreCase);
         foreach (DictionaryEntry entry in page) copy[entry.Key] = entry.Value;
@@ -50,7 +50,7 @@ internal static class ZabbixDashboardShorthand
         return copy;
     }
 
-    private static async Task<IDictionary> ResolveWidgetAsync(IDictionary widget, ZabbixClient api, CancellationToken cancellationToken)
+    private static async Task<IDictionary> ResolveWidgetAsync(IDictionary widget, PublishZbxDashboardCommand api, CancellationToken cancellationToken)
     {
         object? graph = Value(widget, "graph");
         object? item = Value(widget, "item");
@@ -73,14 +73,9 @@ internal static class ZabbixDashboardShorthand
             (string? host, string name) = graph is IDictionary scoped
                 ? (Text(scoped, "host"), Text(scoped, "name") ?? throw new ArgumentException("a widget's graph = @{ host; name } needs a 'name'"))
                 : (null, graph.ToString() ?? string.Empty);
-            var parameters = new ZabbixGraphGetParameters
-            {
-                Filter = new() { ["name"] = name },
-                HostIds = host is null ? null : [await HostIdAsync(host, api, cancellationToken).ConfigureAwait(false)],
-            };
-            IReadOnlyList<ZabbixGraph> graphs = await api.Graphs.GetAsync(parameters, cancellationToken).ConfigureAwait(false);
-            ulong graphId = (graphs.Count > 0 ? graphs[0].GraphId : null)
-                ?? throw new ItemNotFoundException(host is null ? $"no graph is named '{name}'" : $"no graph is named '{name}' on host '{host}'");
+            ulong graphId = host is null
+                ? await api.ResolveNamedAsync<ZabbixGraph>(name, cancellationToken).ConfigureAwait(false)
+                : await HostGraphIdAsync(host, name, api, cancellationToken).ConfigureAwait(false);
             fields.Add(Field(GraphFieldType, "graphid.0", graphId.ToString(CultureInfo.InvariantCulture)));
         }
         if (item is not null)
@@ -90,22 +85,37 @@ internal static class ZabbixDashboardShorthand
             string key = Text(reference, "key") ?? throw new ArgumentException("a widget's item = @{ host; key } needs a 'key'");
             var parameters = new ZabbixItemGetParameters
             {
-                Filter = new() { ["key_"] = key },
-                HostIds = [await HostIdAsync(host, api, cancellationToken).ConfigureAwait(false)],
+                Filter = new() { Key = [ZabbixItemKey.Parse(key)] },
+                HostIds = [await api.ResolveNamedAsync<ZabbixHost>(host, cancellationToken).ConfigureAwait(false)],
             };
-            IReadOnlyList<ZabbixItem> items = await api.Items.GetAsync(parameters, cancellationToken).ConfigureAwait(false);
-            ulong itemId = (items.Count > 0 ? items[0].ItemId : null) ?? throw new ItemNotFoundException($"no item has the key '{key}' on host '{host}'");
+            IReadOnlyList<ZabbixItem> items = await api.Api.Items.GetAsync(parameters, cancellationToken).ConfigureAwait(false);
+            ulong itemId = items is [{ ItemId: { } only }] ? only
+                : throw new ZabbixParameterException("ZabbixReferenceNotFound", nameof(PublishZbxDashboardCommand.Document), $"-Document: no item has the key '{key}' on host '{host}'; nothing was changed");
             fields.Add(Field(ItemFieldType, "itemid.0", itemId.ToString(CultureInfo.InvariantCulture)));
         }
         copy["fields"] = fields;
         return copy;
     }
 
-    private static async Task<ulong> HostIdAsync(string host, ZabbixClient api, CancellationToken cancellationToken)
+    // A graph name among one host's graphs (templated graph names repeat on every host): the module's rule, exact, and a
+    // name two of its graphs share is refused.
+    private static async Task<ulong> HostGraphIdAsync(string host, string name, PublishZbxDashboardCommand api, CancellationToken cancellationToken)
     {
-        var parameters = new ZabbixHostGetParameters { Filter = new() { ["host"] = host } };
-        IReadOnlyList<ZabbixHost> hosts = await api.Hosts.GetAsync(parameters, cancellationToken).ConfigureAwait(false);
-        return (hosts.Count > 0 ? hosts[0].HostId : null) ?? throw new ItemNotFoundException($"no host is named '{host}'");
+        var parameters = new ZabbixGraphGetParameters
+        {
+            Filter = new() { Name = [name] },
+            HostIds = [await api.ResolveNamedAsync<ZabbixHost>(host, cancellationToken).ConfigureAwait(false)],
+        };
+        ulong[] graphs = [.. (await api.Api.Graphs.GetAsync(parameters, cancellationToken).ConfigureAwait(false))
+            .Where(graph => string.Equals(graph.Name, name, StringComparison.Ordinal)).Select(graph => graph.GraphId).OfType<ulong>().Distinct()];
+        return graphs switch
+        {
+            [ulong only] => only,
+            [] => throw new ZabbixParameterException("ZabbixReferenceNotFound", nameof(PublishZbxDashboardCommand.Document),
+                $"-Document: no graph is named '{name}' on host '{host}'; nothing was changed"),
+            _ => throw new ZabbixParameterException("ZabbixReferenceAmbiguous", nameof(PublishZbxDashboardCommand.Document),
+                $"-Document: {graphs.Length} graphs on host '{host}' are named '{name}' ({string.Join(", ", graphs)}); nothing was changed"),
+        };
     }
 
     private static Hashtable Field(int type, string name, string value)

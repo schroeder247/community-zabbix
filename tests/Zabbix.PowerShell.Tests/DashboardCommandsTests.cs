@@ -74,9 +74,36 @@ public sealed class DashboardCommandsTests
         Assert.False(widgets[0].TryGetProperty("graph", out _));
         Assert.Equal("""[{"type":4,"name":"itemid.0","value":"501"}]""", widgets[1].GetProperty("fields").GetRawText());
         Assert.False(widgets[2].TryGetProperty("fields", out _));
-        Assert.Equal("CPU utilization", Assert.Single(server.ParamsOf("graph.get")).GetProperty("filter").GetProperty("name").GetString());
+        Assert.Equal("""["CPU utilization"]""", Assert.Single(server.ParamsOf("graph.get")).GetProperty("filter").GetProperty("name").GetRawText());
         JsonElement itemQuery = Assert.Single(server.ParamsOf("item.get"));
-        Assert.Equal("system.cpu.load", itemQuery.GetProperty("filter").GetProperty("key_").GetString());
+        Assert.Equal("""["system.cpu.load"]""", itemQuery.GetProperty("filter").GetProperty("key_").GetRawText());
+    }
+
+    [Fact]
+    public async Task Publish_ZbxDashboard_refuses_a_graph_name_two_graphs_share_and_scopes_one_to_its_host()
+    {
+        // Templated graph names repeat on every host: an unscoped name two graphs share is refused, never the first of
+        // them picked, and @{ host; name } reads that host's graphs alone.
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("dashboard.get", "[]").On("dashboard.create", """{"dashboardids":["1"]}""");
+        server.On("graph.get", request => request.TryGetProperty("hostids", out _)
+            ? """[{"graphid":"43","name":"CPU load"}]""" : """[{"graphid":"42","name":"CPU load"},{"graphid":"43","name":"CPU load"}]""");
+        server.On("host.get", FakeZabbix.Hosts(("10084", "web-01")));
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run shared = shell.Invoke("""
+            @{ name = 'ops'; pages = @(@{ widgets = @(@{ type = 'graph'; graph = 'CPU load' }) }) } | Publish-ZbxDashboard -Confirm:$false
+            """);
+        Run scoped = shell.Invoke("""
+            @{ name = 'ops'; pages = @(@{ widgets = @(@{ type = 'graph'; graph = @{ host = 'web-01'; name = 'CPU load' } }) }) } | Publish-ZbxDashboard -Confirm:$false
+            """);
+
+        Assert.StartsWith("ZabbixReferenceAmbiguous,", Assert.Single(shared.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
+        Assert.Empty(scoped.Errors);
+        JsonElement widget = Assert.Single(server.ParamsOf("dashboard.create")).GetProperty("pages")[0].GetProperty("widgets")[0];
+        Assert.Equal("""[{"type":6,"name":"graphid.0","value":"43"}]""", widget.GetProperty("fields").GetRawText());
+        Assert.Equal("""["10084"]""", server.ParamsOf("graph.get").Last().GetProperty("hostids").GetRawText());
     }
 
     [Fact]

@@ -2,7 +2,6 @@
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.Collections;
 using System.Collections.Concurrent;
-using System.Collections.Frozen;
 using System.Globalization;
 using System.Management.Automation;
 using System.Reflection;
@@ -178,22 +177,9 @@ internal static class ZabbixJsonBinder
             $"'{key}' is not a field of {targetType.Name}"));
     }
 
-    // The entity a get's parameters record selects, from this module's own Get- cmdlets: every one of them is a
-    // ZabbixGetCmdlet<TEntity, TParameters>, so the pair is stated once, in the type system, not by a name
-    // convention (the overlay's model names diverge from the stems: correlation.get reads ZabbixCorrelationRecord).
-    private static readonly Lazy<FrozenDictionary<Type, Type>> s_entityByParameters = new(static () => typeof(ZabbixJsonBinder).Assembly
-        .GetTypes()
-        .Select(static type =>
-        {
-            for (Type? t = type.BaseType; t is not null; t = t.BaseType)
-                if (t.IsGenericType && t.GetGenericTypeDefinition() == typeof(ZabbixGetCmdlet<,>)) return t.GetGenericArguments();
-            return null;
-        })
-        .OfType<Type[]>()
-        .DistinctBy(static pair => pair[1])
-        .ToFrozenDictionary(static pair => pair[1], static pair => pair[0]));
-
-    private static Type? ReadRecordOf(Type parametersType) => s_entityByParameters.Value.GetValueOrDefault(parametersType);
+    // The entity a get's parameters record selects, from the registry of entity shapes, which carries both (the overlay's
+    // model names diverge from the stems: correlation.get reads ZabbixCorrelationRecord).
+    private static Type? ReadRecordOf(Type parametersType) => ZabbixEntities.EntityOfParameters(parametersType);
 
     // Structural equality over RemapValue's own output shapes (Hashtable/List<object?>/scalar) — NOT
     // ZabbixJsonShape.FromShell (a bare string there means "this is already JSON text to parse", not "this is a

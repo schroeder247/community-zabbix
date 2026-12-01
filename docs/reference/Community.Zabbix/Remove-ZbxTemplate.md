@@ -53,7 +53,7 @@ Get-ZbxTemplate writes template objects; Remove-ZbxTemplate binds each one. -Wha
 
 ### -Name
 
-The templates to delete, by name: case-insensitive and exact, with no wildcards; a name two templates share is an error, and neither is deleted. A piped name selects the same way.
+The templates to delete, by name: exact, as Zabbix stores it, with no wildcards; a name two templates share is an error, and neither is deleted. A piped name selects the same way.
 
 | | |
 | --- | --- |

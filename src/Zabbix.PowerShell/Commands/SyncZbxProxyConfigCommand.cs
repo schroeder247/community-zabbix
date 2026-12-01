@@ -12,7 +12,7 @@ namespace Community.Zabbix.PowerShell.Commands;
 [OutputType(typeof(ZabbixTaskRecord))]
 public sealed class SyncZbxProxyConfigCommand : ZabbixTargetCmdlet<ZabbixProxy>
 {
-    /// <summary>The proxies to push the configuration to, by name: case-insensitive and exact, with no wildcards; a name two proxies share is an error, and neither is synced. A piped name selects the same way.</summary>
+    /// <summary>The proxies to push the configuration to, by name: exact, as Zabbix stores it, with no wildcards; a name two proxies share is an error, and neither is synced. A piped name selects the same way.</summary>
     [Parameter(Mandatory = true, Position = 0, ParameterSetName = ZabbixParameterSets.ByName)]
     [ZabbixName]
     [ValidateNotNullOrWhiteSpace]

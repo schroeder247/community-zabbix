@@ -7,7 +7,7 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// <summary>
 /// <para type="synopsis">Gets hosts.</para>
 /// <para type="description">
-/// By id, by technical name (case-insensitive; <c>*</c> and <c>?</c> are wildcards), by a full <c>host.get</c> selection
+/// By id, by technical name (exact, as Zabbix stores it; <c>*</c> and <c>?</c> are wildcards, and a pattern ignores case), by a full <c>host.get</c> selection
 /// (<c>-Filter</c>, a <c>ZabbixHostGetParameters</c>), or all; <c>-Group</c> narrows any of these to hosts in the given
 /// host groups.
 /// </para>
@@ -17,7 +17,7 @@ namespace Community.Zabbix.PowerShell.Commands;
 public sealed class GetZbxHostCommand : ZabbixGetCmdlet<ZabbixHost, ZabbixHostGetParameters>
 {
     /// <summary>
-    /// The hosts' technical names, case-insensitive; <c>*</c> and <c>?</c> are wildcards, brackets are literal. A piped
+    /// The hosts' technical names, each matched exactly, as Zabbix stores it; <c>*</c> and <c>?</c> are wildcards, and a pattern ignores case; brackets are literal. A piped
     /// name selects the same way.
     /// </summary>
     [Parameter(Mandatory = true, Position = 0, ParameterSetName = ZabbixParameterSets.ByName)]

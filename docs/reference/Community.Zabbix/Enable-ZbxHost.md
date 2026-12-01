@@ -51,7 +51,7 @@ The piped hosts are enabled in one host.update; -PassThru writes them back with 
 
 ### -Name
 
-The hosts, by technical name: case-insensitive and exact, with no wildcards; a name two hosts share is an error, and neither is changed. A piped name selects the same way.
+The hosts, by technical name: exact, as Zabbix stores it, with no wildcards; a name two hosts share is an error, and neither is changed. A piped name selects the same way.
 
 | | |
 | --- | --- |

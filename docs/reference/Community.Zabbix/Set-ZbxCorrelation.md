@@ -51,7 +51,7 @@ The same change with -PassThru, which reads the event correlation Disaster corre
 
 ### -Name
 
-The event correlations to change, by name: case-insensitive and exact, with no wildcards; a name two event correlations share is an error, and neither is changed. A piped name selects the same way.
+The event correlations to change, by name: exact, as Zabbix stores it, with no wildcards; a name two event correlations share is an error, and neither is changed. A piped name selects the same way.
 
 | | |
 | --- | --- |

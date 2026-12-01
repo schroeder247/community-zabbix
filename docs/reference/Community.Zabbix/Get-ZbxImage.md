@@ -57,7 +57,7 @@ Get-ZbxImage -Filter @{ search = @{ name = 'Rack' }; limit = 10 }
 
 ### -Name
 
-The objects' names, case-insensitive; * and ? are wildcards, brackets are literal. A piped name selects the same way.
+The objects' names, each matched exactly, as Zabbix stores it; * and ? are wildcards, and a pattern ignores case; brackets are literal. A piped name selects the same way.
 
 | | |
 | --- | --- |

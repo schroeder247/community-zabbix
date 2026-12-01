@@ -19,7 +19,7 @@ namespace Community.Zabbix.PowerShell.Commands;
 [Cmdlet(VerbsCommon.Remove, "ZbxHttpTest", DefaultParameterSetName = ZabbixParameterSets.Pipeline, SupportsShouldProcess = true, ConfirmImpact = ConfirmImpact.High)]
 public sealed class RemoveZbxHttpTestCommand : ZabbixRemoveCmdlet<ZabbixHttpTest>
 {
-    /// <summary>The web scenarios to delete, by name: case-insensitive and exact, with no wildcards; a name two scenarios share is an error, and neither is deleted. A piped name selects the same way.</summary>
+    /// <summary>The web scenarios to delete, by name: exact, as Zabbix stores it, with no wildcards; a name two scenarios share is an error, and neither is deleted. A piped name selects the same way.</summary>
     [Parameter(Mandatory = true, Position = 0, ParameterSetName = ZabbixParameterSets.ByName)]
     [ZabbixName]
     [ValidateNotNullOrWhiteSpace]

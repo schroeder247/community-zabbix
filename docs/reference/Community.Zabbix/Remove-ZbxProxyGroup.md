@@ -51,7 +51,7 @@ Lists the proxy groups whose names start with proxy that the command would delet
 
 ### -Name
 
-The proxy groups to delete, by name: case-insensitive and exact, with no wildcards; a name two proxy groups share is an error, and neither is deleted. A piped name selects the same way.
+The proxy groups to delete, by name: exact, as Zabbix stores it, with no wildcards; a name two proxy groups share is an error, and neither is deleted. A piped name selects the same way.
 
 | | |
 | --- | --- |

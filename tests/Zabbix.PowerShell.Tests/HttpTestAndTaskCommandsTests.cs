@@ -221,8 +221,7 @@ public sealed class HttpTestAndTaskCommandsTests
     [Fact]
     public async Task Set_ZbxHttpTest_takes_a_scenario_by_name_and_changes_every_piped_one_in_one_call()
     {
-        // httptest.get has no searchWildcardsEnabled: the name is a search, which the resolution narrows to the exact
-        // name; piped scenarios are changed together.
+        // A name resolves exactly, as Zabbix stores it (filter); piped scenarios are changed together.
         await using FakeZabbix server = await FakeZabbix.StartAsync();
         server.On("httptest.get", """[{"httptestid":"2","name":"login"},{"httptestid":"3","name":"login (old)"}]""");
         server.On("httptest.update", """{"httptestids":["2","4"]}""");
@@ -234,8 +233,8 @@ public sealed class HttpTestAndTaskCommandsTests
 
         Assert.Empty(byName.Errors);
         Assert.Empty(piped.Errors);
-        JsonElement search = Assert.Single(server.ParamsOf("httptest.get"));
-        Assert.Equal("login", Assert.Single(search.GetProperty("search").GetProperty("name").EnumerateArray()).GetString());
+        JsonElement lookup = Assert.Single(server.ParamsOf("httptest.get"));
+        Assert.Equal("login", Assert.Single(lookup.GetProperty("filter").GetProperty("name").EnumerateArray()).GetString());
         JsonElement[] updates = [.. server.ParamsOf("httptest.update")];
         Assert.Equal(["2"], updates[0].EnumerateArray().Select(request => request.GetProperty("httptestid").GetString()));
         Assert.Equal(["2", "4"], updates[1].EnumerateArray().Select(request => request.GetProperty("httptestid").GetString()));

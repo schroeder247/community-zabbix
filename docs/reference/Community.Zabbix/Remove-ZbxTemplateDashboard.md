@@ -51,7 +51,7 @@ Lists the template dashboards whose names start with Web that the command would 
 
 ### -Name
 
-The template dashboards to delete, by name: case-insensitive and exact, with no wildcards; a name two template dashboards share is an error, and neither is deleted. A piped name selects the same way.
+The template dashboards to delete, by name: exact, as Zabbix stores it, with no wildcards; a name two template dashboards share is an error, and neither is deleted. A piped name selects the same way.
 
 | | |
 | --- | --- |

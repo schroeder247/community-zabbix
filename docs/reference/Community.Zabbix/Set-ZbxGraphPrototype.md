@@ -51,7 +51,7 @@ The same change with -PassThru, which reads the graph prototype Space on {#FSNAM
 
 ### -Name
 
-The graph prototypes to change, by name: case-insensitive and exact, with no wildcards; a name two graph prototypes share is an error, and neither is changed. A piped name selects the same way.
+The graph prototypes to change, by name: exact, as Zabbix stores it, with no wildcards; a name two graph prototypes share is an error, and neither is changed. A piped name selects the same way.
 
 | | |
 | --- | --- |

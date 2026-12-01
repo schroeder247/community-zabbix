@@ -37,7 +37,7 @@ The Remove-ZbxHttpTest cmdlet deletes the web scenarios given to -Name, -Id or t
 Remove-ZbxHttpTest -Name 'Checkout' -Confirm:$false
 ```
 
--Name (position 0) takes the scenario's name, case-insensitive and exact.
+-Name (position 0) takes the scenario's name, exact, as Zabbix stores it.
 
 ### Example 2: Preview deleting every scenario of a host
 
@@ -51,7 +51,7 @@ Get-ZbxHttpTest -Host 'web-01' | Remove-ZbxHttpTest -WhatIf
 
 ### -Name
 
-The web scenarios to delete, by name: case-insensitive and exact, with no wildcards; a name two scenarios share is an error, and neither is deleted. A piped name selects the same way.
+The web scenarios to delete, by name: exact, as Zabbix stores it, with no wildcards; a name two scenarios share is an error, and neither is deleted. A piped name selects the same way.
 
 | | |
 | --- | --- |

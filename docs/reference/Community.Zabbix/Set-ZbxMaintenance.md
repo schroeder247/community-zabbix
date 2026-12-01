@@ -64,7 +64,7 @@ Get-ZbxMaintenance writes maintenance objects; Set-ZbxMaintenance binds each one
 
 ### -Name
 
-The maintenance periods to change, by name: case-insensitive and exact, with no wildcards; a name two maintenance periods share is an error, and neither is changed. A piped name selects the same way.
+The maintenance periods to change, by name: exact, as Zabbix stores it, with no wildcards; a name two maintenance periods share is an error, and neither is changed. A piped name selects the same way.
 
 | | |
 | --- | --- |

@@ -51,7 +51,7 @@ Get-ZbxUser writes the users, and the command asks for all of them in one call.
 
 ### -Name
 
-The users to provision, by user name: case-insensitive and exact, with no wildcards; a name two users share is an error, and neither is provisioned. A piped name selects the same way.
+The users to provision, by user name: exact, as Zabbix stores it, with no wildcards; a name two users share is an error, and neither is provisioned. A piped name selects the same way.
 
 | | |
 | --- | --- |

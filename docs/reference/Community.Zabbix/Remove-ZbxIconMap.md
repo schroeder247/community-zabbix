@@ -51,7 +51,7 @@ Lists the icon maps whose names start with Server that the command would delete,
 
 ### -Name
 
-The icon maps to delete, by name: case-insensitive and exact, with no wildcards; a name two icon maps share is an error, and neither is deleted. A piped name selects the same way.
+The icon maps to delete, by name: exact, as Zabbix stores it, with no wildcards; a name two icon maps share is an error, and neither is deleted. A piped name selects the same way.
 
 | | |
 | --- | --- |

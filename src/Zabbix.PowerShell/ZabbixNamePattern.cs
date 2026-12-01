@@ -6,14 +6,16 @@ using System.Text;
 namespace Community.Zabbix.PowerShell;
 
 /// <summary>
-/// Represents a <c>-Name</c> as the shell writes it, mated to what Zabbix can search. PowerShell's
-/// own <see cref="WildcardPattern"/> is the meaning (Learn, "Supporting Wildcard Characters in Cmdlet Parameters":
+/// Represents a <c>-Name</c> as the shell writes it, mated to what Zabbix can search. A name with no wildcard is that
+/// name, matched exactly, as Zabbix stores it (<see cref="Literal"/>). A pattern is PowerShell's own
+/// <see cref="WildcardPattern"/> (Learn, "Supporting Wildcard Characters in Cmdlet Parameters":
 /// <c>*</c>, <c>?</c>, backtick escapes, case-insensitive), with one deliberate difference: <c>[</c> and <c>]</c> are
 /// literal, because Zabbix names routinely carry them (item keys, <c>Proxy [name]</c> triggers) and a character set
 /// would make such a name unmatchable without escaping. Zabbix's <c>search</c> with <c>searchWildcardsEnabled</c>
 /// (<c>zbx_db_search</c>, <c>ui/include/db.inc.php</c>: <c>UPPER(field) LIKE UPPER(pattern) ESCAPE '!'</c>, <c>*</c> →
 /// <c>%</c>, <c>%</c>/<c>_</c>/<c>!</c> escaped) knows only <c>*</c> and is case-insensitive, so <see cref="Server"/> is
-/// that pattern — exact and case-insensitive for a name with no wildcard — and a <c>?</c> or an escaped <c>`*</c>,
+/// that pattern (for a name with no wildcard, a search that ignores case, which <see cref="IsMatch"/> narrows to the
+/// exact name) — and a <c>?</c> or an escaped <c>`*</c>,
 /// which it cannot say, widens to <c>*</c> there and is narrowed by <see cref="IsMatch"/> here (<see cref="Precise"/>
 /// is then <see langword="false"/>).
 /// </summary>
@@ -21,9 +23,10 @@ internal sealed class ZabbixNamePattern
 {
     private readonly WildcardPattern _match;
 
-    private ZabbixNamePattern(string server, bool precise, bool wildcard, string longestLiteral, WildcardPattern match)
+    private ZabbixNamePattern(string server, bool precise, bool wildcard, string longestLiteral, string literal, WildcardPattern match)
     {
         Server = server;
+        Literal = literal;
         Precise = precise;
         HasWildcard = wildcard;
         LongestLiteral = longestLiteral;
@@ -42,9 +45,15 @@ internal sealed class ZabbixNamePattern
     /// <summary>The longest run of literal text: a substring every match contains (for a <c>.get</c> without <c>searchWildcardsEnabled</c>).</summary>
     public string LongestLiteral { get; }
 
-    /// <summary>Whether <paramref name="name"/> matches, as PowerShell would match it (brackets literal).</summary>
+    /// <summary>The written name with its escapes removed: what a name with no wildcard is, exactly (for Zabbix's <c>filter</c>).</summary>
+    public string Literal { get; }
+
+    /// <summary>
+    /// Whether <paramref name="name"/> matches: a name with no wildcard is that name exactly, as Zabbix stores it; a
+    /// pattern matches as PowerShell would match it (brackets literal), ignoring case as Zabbix's <c>search</c> does.
+    /// </summary>
     /// <param name="name">A name read off an object.</param>
-    public bool IsMatch(string? name) => name is not null && _match.IsMatch(name);
+    public bool IsMatch(string? name) => name is not null && (HasWildcard ? _match.IsMatch(name) : string.Equals(name, Literal, StringComparison.Ordinal));
 
     /// <summary>Parses a written name.</summary>
     /// <param name="written">The name as the shell wrote it.</param>
@@ -54,6 +63,7 @@ internal sealed class ZabbixNamePattern
         var server = new StringBuilder(written.Length);
         var match = new StringBuilder(written.Length + 4);
         var literal = new StringBuilder();
+        var exact = new StringBuilder(written.Length);
         string longest = string.Empty;
         bool precise = true;
         bool wildcard = false;
@@ -73,6 +83,7 @@ internal sealed class ZabbixNamePattern
             {
                 char escaped = written[++i];
                 match.Append('`').Append(escaped);
+                exact.Append(escaped);
                 if (escaped == '*')
                 {
                     Wild(exactOnServer: false);
@@ -82,6 +93,7 @@ internal sealed class ZabbixNamePattern
                 literal.Append(escaped);
                 continue;
             }
+            exact.Append(c);
             switch (c)
             {
                 case '*':
@@ -104,6 +116,6 @@ internal sealed class ZabbixNamePattern
             }
         }
         if (literal.Length > longest.Length) longest = literal.ToString();
-        return new ZabbixNamePattern(server.ToString(), precise, wildcard, longest, new WildcardPattern(match.ToString(), WildcardOptions.IgnoreCase | WildcardOptions.CultureInvariant));
+        return new ZabbixNamePattern(server.ToString(), precise, wildcard, longest, exact.ToString(), new WildcardPattern(match.ToString(), WildcardOptions.IgnoreCase | WildcardOptions.CultureInvariant));
     }
 }

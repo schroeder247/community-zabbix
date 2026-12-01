@@ -52,7 +52,7 @@ Get-ZbxHostGroup writes group objects; Remove-ZbxHostGroup binds each one. -What
 
 ### -Name
 
-The host groups to delete, by name: case-insensitive and exact, with no wildcards; a name two host groups share is an error, and neither is deleted. A piped name selects the same way.
+The host groups to delete, by name: exact, as Zabbix stores it, with no wildcards; a name two host groups share is an error, and neither is deleted. A piped name selects the same way.
 
 | | |
 | --- | --- |

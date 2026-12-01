@@ -22,7 +22,7 @@ output is its module folder:
 
 ```powershell
 Connect-ZbxServer https://zabbix.example/ -ApiToken (Read-Host -AsSecureString)
-Get-ZbxHost 'web*' -Limit 10                                                        # case-insensitive; * and ? are wildcards
+Get-ZbxHost 'web*' -Limit 10                                                        # a pattern (ignores case); a name is exact
 Get-ZbxHost -Filter @{ limit = 5 }                                                  # binds to ZabbixHostGetParameters
 Get-ZbxContext                                                                      # this runspace's connections
 ```
@@ -39,8 +39,9 @@ has the same parameters: `ZabbixTlsCmdlet` (`-PskIdentity`, `-Psk`, `-Certificat
 the attributes (an attribute cannot take a type parameter), the SDK calls, and the entity's own reference filters.
 
 **Get** — `ZabbixGetCmdlet<TEntity, TParameters>` owns the parameter sets `All` / `ById` (`-Id ulong[]`, which also
-binds by property name in the default set, so a piped record selects itself) / `ByName` (`-Name`: one case-insensitive
-`search` with `searchWildcardsEnabled`; `*` and `?` are wildcards, brackets are literal, `[SupportsWildcards]`;
+binds by property name in the default set, so a piped record selects itself) / `ByName` (`-Name`: names alone in one
+`filter`, exact, as Zabbix stores them; a pattern in one `search` with `searchWildcardsEnabled`, which ignores case; `*`
+and `?` are wildcards, brackets are literal, `[SupportsWildcards]`;
 `ZabbixNamePattern`; a name with no wildcard that matches nothing is a non-terminating `ObjectNotFound`,
 `ZabbixNameNotFound`, as `Get-Service` writes, while a pattern that matches nothing writes nothing — not under `-Limit`
 or `-CountOutput`) / `ByFilter` (`-Filter TParameters`, the typed `*GetParameters`), and `-Limit`,
@@ -56,7 +57,7 @@ one also emits the `-CountOutput` branch and the entity's reference filters):
 [OutputType(typeof(ZabbixHostGroup))]
 public sealed class GetHostGroupCommand : ZabbixGetCmdlet<ZabbixHostGroup, ZabbixHostGroupGetParameters>
 {
-    /// <summary>The objects' names, case-insensitive; <c>*</c> and <c>?</c> are wildcards, brackets are literal.</summary>
+    /// <summary>The objects' names, each exact; <c>*</c> and <c>?</c> are wildcards, brackets are literal.</summary>
     [Parameter(Mandatory = true, Position = 0, ParameterSetName = ZabbixParameterSets.ByName)]
     [SupportsWildcards]
     [ZabbixCompleter<ZabbixHostGroup>]
@@ -75,7 +76,7 @@ against either shape of the entity client.
 hand-written commands that act on the objects they are given (`Enable-`/`Disable-ZbxHost`, `Copy-ZbxHost`,
 `Copy-ZbxTemplate`, `Clear-ZbxHistory`, `Confirm-ZbxProblem`, `Invoke-ZbxCheckNow`, the two propagations,
 `Invoke-ZbxUserProvision`, `Reset-ZbxUserTotp`, `Unblock-ZbxUser`, `Sync-ZbxProxyConfig`, `Set-`/`Remove-ZbxHttpTest`).
-The base says which objects in `Get-`'s shape: three parameter sets, `-Name` (`ByName`, position 0: exact and case-insensitive, one object per
+The base says which objects in `Get-`'s shape: three parameter sets, `-Name` (`ByName`, position 0: exact, as Zabbix stores it, one object per
 name, a name two objects share is `ZabbixReferenceAmbiguous`; patterns go through `Get- … |`), `-Id` (`ById`, `ulong[]`,
 the type `Get-`'s `-Id` has) and the pipeline (`Pipeline`, the default), where a hidden `-InputObject <PSObject[]>`, the
 only by-value parameter in every set, routes each piped object as `ZabbixReference<T>.TryFrom` reads it: the object, a
@@ -105,7 +106,7 @@ script or a host that cannot prompt can delete, but never overrides `-WhatIf` or
 [Cmdlet(VerbsCommon.Remove, "ZbxHost", DefaultParameterSetName = ZabbixParameterSets.Pipeline, SupportsShouldProcess = true, ConfirmImpact = ConfirmImpact.High)]
 public sealed class RemoveHostCommand : ZabbixRemoveCmdlet<ZabbixHost>
 {
-    /// <summary>The hosts to delete, by name: case-insensitive and exact, with no wildcards.</summary>
+    /// <summary>The hosts to delete, by name: exact, as Zabbix stores it, with no wildcards.</summary>
     [Parameter(Mandatory = true, Position = 0, ParameterSetName = ZabbixParameterSets.ByName)]
     [ZabbixName]
     [ValidateNotNullOrWhiteSpace]
@@ -169,8 +170,9 @@ host prototype and template create requests (the visible name is `-DisplayName`)
 would read as the host to change.
 
 **Entity shape** — each entity is registered once in `ZabbixEntities` (`ZabbixEntityShape.Create<TEntity, TParameters>`:
-API name, id and name fields, the generated JSON contracts). It is what turns a name into an id and what completion
-fetches. The generator emits the table.
+API name, id and name fields, the entity's typed `GetAsync`). It is what turns a name into an id (an exact `filter`) and
+what completion fetches, through the typed client, so its version gate refuses a method the server does not have before
+anything is sent. The generator emits the table.
 
 Rules every command follows (the bases enforce them; `ModuleShapeTests` checks the rest by reflection):
 - all I/O goes through `TryRun`/`WriteAll` with `StopToken`; nothing calls `WriteObject` off the pipeline thread;
@@ -319,9 +321,11 @@ The modules use the SDK as an application does, so whatever a script does, a C# 
   `-SkipCertificateCheck`, `-TimeoutSec` and `-Proxy` applied through `ConfigureHttpClientBuilder` and `WithTimeout`.
   The `sid` of `ZabbixWireClient` logs in through the keyed `IZabbixTransport` that `AddZabbixClient` registers under the name,
   the seam the register records for it (decisions.md, "One raw door"); nothing registers the transport unkeyed.
-- **A method no generated client names**, and a read-back by id after `New-` and `Set-`, go through
-  `ZabbixClient.SendAsync` with the SDK's JSON contract (`ZabbixJson.Options`, which `ZabbixContracts` looks up; the
-  generated commands do the same).
+- **A method no generated client names** goes through `ZabbixClient.SendAsync` with the SDK's JSON contract
+  (`ZabbixJson.Options`, which `ZabbixContracts` looks up). A name, a completion and a read-back by id after `New-` and
+  `Set-` go through the entity's typed client (`GetAsync`, the entity shape's), the version gate included, as
+  `architecture.md` promises the run-time refusal. `Invoke-ZbxApi` tells a read from a write by the SDK's method table
+  (`ZabbixApiMethods.IsRead`), a method it does not know being a write.
 - **The wire commands** open a `ZabbixWireLink` and build a `ZabbixWireClient`
   or the proxy uplink over its exchange; `Receive-ZbxProxyConfig` and the active proxy session accept large replies, as
   `ZabbixActiveProxy` does.

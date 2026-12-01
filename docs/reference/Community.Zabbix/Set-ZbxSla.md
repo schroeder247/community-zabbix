@@ -51,7 +51,7 @@ The same change with -PassThru, which reads the SLA Business hours SLA back from
 
 ### -Name
 
-The SLAs to change, by name: case-insensitive and exact, with no wildcards; a name two SLAs share is an error, and neither is changed. A piped name selects the same way.
+The SLAs to change, by name: exact, as Zabbix stores it, with no wildcards; a name two SLAs share is an error, and neither is changed. A piped name selects the same way.
 
 | | |
 | --- | --- |

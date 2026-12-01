@@ -72,7 +72,7 @@ public sealed class CopyZbxItemCommand : ZabbixServerCmdlet
         var itemParameters = new ZabbixItemGetParameters
         {
             HostIds = [sourceId],
-            Filter = Key is { Length: > 0 } ? new() { ["key_"] = Key } : null,
+            Filter = Key is { Length: > 0 } ? new() { Key = [.. Key.Select(key => ZabbixItemKey.Parse(key))] } : null,
         };
         IReadOnlyList<ZabbixItem> items = await ListAsync(ZabbixClient.Items.GetAsync(itemParameters, cancellationToken), cancellationToken).ConfigureAwait(false);
         foreach (string missing in (Key ?? []).Where(key => !items.Any(item => string.Equals(item.Key?.ToString(), key, StringComparison.Ordinal))))
@@ -114,7 +114,7 @@ public sealed class CopyZbxItemCommand : ZabbixServerCmdlet
         var copied = new ZabbixItemGetParameters
         {
             HostIds = [.. targets.Select(target => target.HostId!.Value)],
-            Filter = new() { ["key_"] = items.Select(item => item.Key.ToString()!).ToArray() },
+            Filter = new() { Key = [.. items.Select(item => item.Key).OfType<ZabbixItemKey>()] },
         };
         return await ListAsync(ZabbixClient.Items.GetAsync(copied, cancellationToken), cancellationToken).ConfigureAwait(false);
     }
