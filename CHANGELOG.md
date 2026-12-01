@@ -774,6 +774,13 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
 - **The documents describe the code.** A default `ZabbixItemKey` is refused when written, instead of reaching the server
   as `""`; the design documents, the API README (records serialize through the SDK's `ZabbixJson`) and the generated
   docs match the code; `ZabbixTlsAcceptModes.None` says the server refuses it, and the client's messages say "client".
+- **Binding: time, item keys and switches.** A `[datetime]` without a kind was UTC in a hashtable (`-Filter`,
+  `-AdditionalProperty`, `Invoke-ZbxApi -Body`) but local time on `-From`/`-Till`, so a window shifted by the UTC offset;
+  both are now local, as the BCL's `DateTimeOffset(DateTime)` reads it. Every `-Key` that takes an item key is checked
+  against the key's grammar at binding and completes no item names, and a bad key among piped rows is that row's one
+  error. A switch bound by property name (`New-ZbxHost -UseIP`, `-ManualClose`) reads `True`/`False`/`1`/`0` text, and an
+  empty cell isn't given. `Invoke-ZbxDiagnostic` and `Sync-ZbxProxyConfig` write the task they created, `Get-ZbxTask`
+  takes a piped id, `Resolve-ZbxTrapperEndpoint` takes host references, and completion quotes a name that needs it.
 
 ### Known limitations
 

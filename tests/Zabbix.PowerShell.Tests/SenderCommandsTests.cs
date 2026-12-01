@@ -1,5 +1,6 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+using System.Management.Automation;
 using System.Text.Json;
 
 namespace Community.Zabbix.PowerShell.Tests;
@@ -49,6 +50,41 @@ public sealed class SenderCommandsTests
         Assert.Equal(2, response.Processed);
         JsonElement sent = Assert.Single(trapper.FramesOf("sender data"));
         Assert.Equal(2, sent.GetProperty("data").GetArrayLength());
+    }
+
+    [Fact]
+    public async Task One_bad_key_among_a_thousand_rows_is_one_error_and_the_rest_are_sent()
+    {
+        // -Key is the item key's grammar, checked at binding: a row with a key Zabbix would refuse is that row's one
+        // error, and the other rows are still sent.
+        await using FakeZabbix api = await FakeZabbix.StartAsync();
+        await using FakeTrapper trapper = FakeTrapper.Start();
+        trapper.On("sender data", request => FakeTrapper.Success(request.GetProperty("data").GetArrayLength(), 0));
+        using Shell shell = Shell.Open();
+        shell.Connect(api, $"-Trapper 127.0.0.1:{trapper.Port}");
+
+        Run run = shell.Invoke("""
+            1..1000 | ForEach-Object { [pscustomobject]@{ Host = 'web-01'; Key = $(if ($_ -eq 500) { 'bad key[' } else { 'app.count' }); Value = "$_" } } | Send-ZbxData -Confirm:$false
+            """);
+
+        ErrorRecord refused = Assert.Single(run.Errors);
+        Assert.StartsWith("ParameterArgumentValidationError,", refused.FullyQualifiedErrorId, StringComparison.Ordinal);
+        Assert.Equal(999, trapper.FramesOf("sender data").Sum(frame => frame.GetProperty("data").GetArrayLength()));
+    }
+
+    [Fact]
+    public void Key_takes_the_item_keys_grammar_and_never_completes_item_names()
+    {
+        // Tab on -Key offered item names ('CPU utilization'), which the trapper refuses as keys.
+        string[] commands = ["Send-ZbxData", "Send-ZbxHistory", "Copy-ZbxItem", "Write-ZbxPassiveProxyHistory"];
+        using Shell shell = Shell.Open();
+
+        foreach (string command in commands)
+        {
+            System.Reflection.PropertyInfo key = ((CmdletInfo)shell.Invoke($"Get-Command {command}").Output.Single().BaseObject).ImplementingType.GetProperty("Key")!;
+            Assert.True(key.GetCustomAttributes(inherit: true).Any(attribute => attribute.GetType().Name.StartsWith("ValidateZabbixTextAttribute", StringComparison.Ordinal)), command);
+            Assert.DoesNotContain(key.GetCustomAttributes(inherit: true), attribute => attribute.GetType().Name.StartsWith("ZabbixCompleterAttribute", StringComparison.Ordinal));
+        }
     }
 
     [Fact]

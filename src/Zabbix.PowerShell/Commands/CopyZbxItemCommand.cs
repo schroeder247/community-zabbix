@@ -23,8 +23,9 @@ public sealed class CopyZbxItemCommand : ZabbixServerCmdlet
     [ZabbixCompleter<ZabbixHost>]
     public ZabbixReference<ZabbixHost>? SourceHost { get; set; }
 
-    /// <summary>The item keys to copy; every item on <c>-SourceHost</c> when omitted.</summary>
+    /// <summary>The item keys to copy, each checked against the key's grammar when it binds; every item on <c>-SourceHost</c> when omitted.</summary>
     [Parameter]
+    [ValidateZabbixText<ZabbixItemKey>]
     public string[]? Key { get; set; }
 
     /// <summary>The hosts to copy the items onto.</summary>

@@ -6,6 +6,8 @@ namespace Community.Zabbix.PowerShell.Commands;
 
 /// <summary>
 /// <para type="synopsis">Asks the server to poll items now, rather than at their next scheduled check (<c>task.create</c>, <c>ZBX_TM_TASK_CHECK_NOW</c>).</para>
+/// <para type="description">Writes the created tasks' ids. The server keeps no record of a check-now task that <c>task.get</c>
+/// answers (it answers only diagnostic and reload tasks), so the ids are what there is to write.</para>
 /// </summary>
 [Cmdlet(VerbsLifecycle.Invoke, "ZbxCheckNow", DefaultParameterSetName = ZabbixParameterSets.Pipeline, SupportsShouldProcess = true)]
 [OutputType(typeof(ulong))]

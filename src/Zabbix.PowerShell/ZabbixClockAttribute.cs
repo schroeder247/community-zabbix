@@ -24,7 +24,8 @@ internal sealed class ZabbixClockAttribute : ArgumentTransformationAttribute
             return input switch
             {
                 null or DateTimeOffset => input,
-                DateTime time => time.Kind == DateTimeKind.Utc ? new DateTimeOffset(time) : new DateTimeOffset(DateTime.SpecifyKind(time, DateTimeKind.Local)),
+                // The BCL's rule: a date without a kind is local time, as one marked local (DateTimeOffset(DateTime)).
+                DateTime time => new DateTimeOffset(time),
                 sbyte or byte or short or ushort or int or uint or long or ulong or float or double or decimal => FromUnixSeconds(Convert.ToDecimal(input, CultureInfo.InvariantCulture)),
                 string text when decimal.TryParse(text, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out decimal seconds) => FromUnixSeconds(seconds),
                 string text when DateTimeOffset.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.AssumeLocal, out DateTimeOffset time) => time,

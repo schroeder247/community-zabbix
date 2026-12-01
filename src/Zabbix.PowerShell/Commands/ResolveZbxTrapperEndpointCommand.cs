@@ -8,59 +8,108 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// <summary>
 /// <para type="synopsis">Resolves the trapper endpoint (the server, or the host's proxy) for a host.</para>
 /// <para type="description">
-/// For a host monitored by a proxy, the proxy's own address and port (<c>proxy.get</c>). Otherwise, or when the proxy
-/// has no address, the server's trapper: the one given to <c>Connect-ZbxServer -Trapper</c>, else the active HA node's
-/// address and port from <c>hanode.get</c> — the same rule the Zabbix frontend uses, never a guessed port. Writes one
-/// object per host with <c>HostName</c>, <c>HostId</c>, <c>Server</c>, <c>Address</c> and <c>Port</c> (the first node to
-/// try) and <c>Nodes</c> (every node of the server's HA cluster when <c>Connect-ZbxServer -Trapper</c> named several).
+/// For a host monitored by a proxy, the proxy's own address and port (<c>proxy.get</c>); for a host monitored by a proxy
+/// group, those of the proxy the group assigned it. Otherwise, or when the proxy has no address, the server's trapper: the
+/// one given to <c>Connect-ZbxServer -Trapper</c>, else the active HA node's address and port from <c>hanode.get</c> — the
+/// same rule the Zabbix frontend uses, never a guessed port. Where each host is monitored is read from the server, never
+/// from the object piped in. Writes one <c>ZabbixTrapperEndpoint</c> per host.
 /// </para>
 /// </summary>
 /// <remarks>
-/// Server when <c>MonitoredBy</c> is the server; the proxy's own address and port when it is a proxy — the frontend's
-/// own rule, not a guessed port (as <see cref="ZabbixServerCmdlet.ResolveTrapperAsync"/> applies at the connection's
-/// own scope).
+/// The hosts are read in one <c>host.get</c> (<c>monitored_by</c>, <c>proxyid</c>, <c>assigned_proxyid</c>) and their
+/// proxies in one <c>proxy.get</c>, once the pipeline ends.
 /// </remarks>
 [Cmdlet(VerbsDiagnostic.Resolve, "ZbxTrapperEndpoint")]
-[OutputType("Community.Zabbix.PowerShell.TrapperEndpoint")]
+[OutputType(typeof(ZabbixTrapperEndpoint))]
 public sealed class ResolveZbxTrapperEndpointCommand : ZabbixServerCmdlet
 {
-    /// <summary>The host, from <c>Get-ZbxHost -Filter @{ Output = 'extend' }</c> or similar (needs <c>MonitoredBy</c> and <c>ProxyId</c>).</summary>
+    /// <summary>The hosts: ids, technical names, or objects (e.g. from <c>Get-ZbxHost</c>), given here or piped.</summary>
     [Parameter(Mandatory = true, Position = 0, ValueFromPipeline = true)]
-    [ValidateNotNull]
-    public ZabbixHost? InputObject { get; set; }
+    [Alias("Host")]
+    [ZabbixReference<ZabbixHost>]
+    [ZabbixCompleter<ZabbixHost>]
+    public ZabbixReference<ZabbixHost>[]? HostReference { get; set; }
 
-    private readonly Dictionary<ulong, ZabbixProxy?> _proxies = [];
+    private readonly List<ZabbixReference<ZabbixHost>> _hosts = [];
 
     /// <inheritdoc/>
-    protected override void ProcessRecord()
+    protected override void ProcessRecord() => _hosts.AddRange(HostReference!);
+
+    /// <inheritdoc/>
+    protected override void EndProcessing()
     {
-        ZabbixHost host = InputObject!;
-        if (TryRun(async cancellationToken =>
-            {
-                if (host.MonitoredBy == ZabbixMonitoredBy.Proxy && host.ProxyId is ulong proxyId and not 0)
-                {
-                    if (!_proxies.TryGetValue(proxyId, out ZabbixProxy? proxy))
-                    {
-                        var parameters = new ZabbixProxyGetParameters { ProxyIds = [proxyId] };
-                        IReadOnlyList<ZabbixProxy> found = await ZabbixClient.Proxies.GetAsync(parameters, cancellationToken).ConfigureAwait(false);
-                        _proxies[proxyId] = proxy = found.Count > 0 ? found[0] : null;
-                    }
-                    if (proxy is { Address.Length: > 0 })
-                        return (IReadOnlyList<DnsEndPoint>)[new DnsEndPoint(proxy.Address!, proxy.Port?.Number ?? ZabbixWireClient.DefaultServerPort)];
-                }
-                return await ResolveTrapperAsync(null, cancellationToken).ConfigureAwait(false);
-            }, out IReadOnlyList<DnsEndPoint>? nodes, Connected.Name))
+        if (_hosts.Count == 0) return;
+        if (!TryRun(ResolveAsync, out IReadOnlyList<ZabbixTrapperEndpoint>? endpoints, _hosts.ToArray())) return;
+        foreach (ZabbixTrapperEndpoint endpoint in endpoints) WriteObject(endpoint);
+    }
+
+    private async Task<IReadOnlyList<ZabbixTrapperEndpoint>> ResolveAsync(CancellationToken cancellationToken)
+    {
+        ulong[] ids = [.. (await ResolveTargetsAsync(_hosts, cancellationToken).ConfigureAwait(false)).Select(target => target.Id).Distinct()];
+        if (ids.Length == 0) return [];
+        var hostParameters = new ZabbixHostGetParameters
         {
-            DnsEndPoint node = nodes[0];
-            var result = new PSObject();
-            result.Properties.Add(new PSNoteProperty("HostName", host.HostName));
-            result.Properties.Add(new PSNoteProperty("HostId", host.HostId));
-            result.Properties.Add(new PSNoteProperty("Server", node.Host));
-            result.Properties.Add(new PSNoteProperty("Address", node.Host));
-            result.Properties.Add(new PSNoteProperty("Port", node.Port));
-            result.Properties.Add(new PSNoteProperty("Nodes", nodes.ToArray()));
-            result.TypeNames.Insert(0, "Community.Zabbix.PowerShell.TrapperEndpoint");
-            WriteObject(result);
+            HostIds = ids,
+            Output = [ZabbixHostFields.HostId, ZabbixHostFields.HostName, ZabbixHostFields.MonitoredBy, ZabbixHostFields.ProxyId, ZabbixHostFields.AssignedProxyId],
+        };
+        Dictionary<ulong, ZabbixHost> hosts = [];
+        foreach (ZabbixHost host in await ZabbixClient.Hosts.GetAsync(hostParameters, cancellationToken).ConfigureAwait(false))
+        {
+            if (host.HostId is ulong id) hosts[id] = host;
         }
+        ulong[] proxyIds = [.. hosts.Values.Select(ProxyOf).OfType<ulong>().Distinct()];
+        Dictionary<ulong, ZabbixProxy> proxies = [];
+        if (proxyIds.Length > 0)
+        {
+            var proxyParameters = new ZabbixProxyGetParameters
+            {
+                ProxyIds = proxyIds,
+                Output = [ZabbixProxyFields.ProxyId, ZabbixProxyFields.Address, ZabbixProxyFields.Port, ZabbixProxyFields.LocalAddress, ZabbixProxyFields.LocalPort],
+            };
+            foreach (ZabbixProxy proxy in await ZabbixClient.Proxies.GetAsync(proxyParameters, cancellationToken).ConfigureAwait(false))
+            {
+                if (proxy.ProxyId is ulong id) proxies[id] = proxy;
+            }
+        }
+
+        IReadOnlyList<DnsEndPoint>? server = null;
+        var endpoints = new List<ZabbixTrapperEndpoint>(ids.Length);
+        foreach (ulong id in ids)
+        {
+            if (!hosts.TryGetValue(id, out ZabbixHost? host)) continue;
+            ulong? proxyId = ProxyOf(host);
+            DnsEndPoint? own = proxyId is ulong given && proxies.TryGetValue(given, out ZabbixProxy? proxy) ? Listener(proxy, host.MonitoredBy) : null;
+            IReadOnlyList<DnsEndPoint> nodes = own is null ? server ??= await ResolveTrapperAsync(null, cancellationToken).ConfigureAwait(false) : [own];
+            endpoints.Add(new ZabbixTrapperEndpoint
+            {
+                HostId = id,
+                HostName = host.HostName,
+                ProxyId = own is null ? null : proxyId,
+                Address = nodes[0].Host,
+                Port = nodes[0].Port,
+                Nodes = nodes,
+            });
+        }
+        return endpoints;
+    }
+
+    // The proxy that takes the host's values: its own, or the one its proxy group assigned it.
+    private static ulong? ProxyOf(ZabbixHost host) => host.MonitoredBy switch
+    {
+        ZabbixMonitoredBy.Proxy when host.ProxyId is ulong id and not 0 => id,
+        ZabbixMonitoredBy.ProxyGroup when host.AssignedProxyId is ulong id and not 0 => id,
+        _ => null,
+    };
+
+    // Where the proxy listens: a proxy group's member names its address for agents (local_address, which the group
+    // requires), a passive proxy the address the server connects to; null when it names neither.
+    private static DnsEndPoint? Listener(ZabbixProxy proxy, ZabbixMonitoredBy? monitoredBy)
+    {
+        (string? Address, ZabbixPort? Port)[] candidates = monitoredBy == ZabbixMonitoredBy.ProxyGroup
+            ? [(proxy.LocalAddress, proxy.LocalPort), (proxy.Address, proxy.Port)]
+            : [(proxy.Address, proxy.Port), (proxy.LocalAddress, proxy.LocalPort)];
+        return candidates.FirstOrDefault(candidate => !string.IsNullOrEmpty(candidate.Address)) is { Address: { } address } listener
+            ? new DnsEndPoint(address, listener.Port?.Number ?? ZabbixWireClient.DefaultServerPort)
+            : null;
     }
 }

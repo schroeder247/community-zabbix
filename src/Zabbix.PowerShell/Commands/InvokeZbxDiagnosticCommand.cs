@@ -6,10 +6,10 @@ namespace Community.Zabbix.PowerShell.Commands;
 
 /// <summary>
 /// <para type="synopsis">Asks the server for diagnostic information about its own internal state (<c>task.create</c>, <c>ZBX_TM_DATA_TYPE_DIAGINFO</c>).</para>
-/// <para type="description"><c>-Request</c> selects what to report: the typed <c>ZabbixTaskRequest</c>'s <c>HistoryCache</c>/<c>ValueCache</c>/<c>Preprocessing</c>/<c>Alerting</c>/<c>Lld</c> sections, cast from a hashtable. Creates a task on the server, so it supports <c>-WhatIf</c>/<c>-Confirm</c> (ConfirmImpact Low).</para>
+/// <para type="description"><c>-Request</c> selects what to report: the typed <c>ZabbixTaskRequest</c>'s <c>HistoryCache</c>/<c>ValueCache</c>/<c>Preprocessing</c>/<c>Alerting</c>/<c>Lld</c> sections, cast from a hashtable. Creates a task on the server, so it supports <c>-WhatIf</c>/<c>-Confirm</c> (ConfirmImpact Low). Writes the created task, read back (<c>task.get</c>), whose <c>Result</c> carries the report once the server has run it: pipe it to <c>Get-ZbxTask</c> to read it again.</para>
 /// </summary>
 [Cmdlet(VerbsLifecycle.Invoke, "ZbxDiagnostic", SupportsShouldProcess = true, ConfirmImpact = ConfirmImpact.Low)]
-[OutputType(typeof(ulong))]
+[OutputType(typeof(ZabbixTaskRecord))]
 public sealed class InvokeZbxDiagnosticCommand : ZabbixServerCmdlet
 {
     // CTask::validateCreate makes task.create's request fields exclusive per type (diaginfo takes only the
@@ -45,9 +45,10 @@ public sealed class InvokeZbxDiagnosticCommand : ZabbixServerCmdlet
                 Type = ZabbixTaskType.DiagnosticInformation,
                 Request = Request ?? s_everySection,
             };
-            return await ZabbixClient.Tasks.CreateAsync(request, cancellationToken).ConfigureAwait(false);
-        }, out ulong taskId, Connected.Name)) return;
-        // The created task's id (task.create's taskids).
-        WriteObject(taskId);
+            ulong taskId = await ZabbixClient.Tasks.CreateAsync(request, cancellationToken).ConfigureAwait(false);
+            // The created task, read back as New-ZbxTask reads it: task.create answers only its id.
+            return await ZabbixClient.Tasks.GetAsync(new ZabbixTaskGetParameters { TaskIds = [taskId] }, cancellationToken).ConfigureAwait(false);
+        }, out IReadOnlyList<ZabbixTaskRecord>? created, Connected.Name)) return;
+        foreach (ZabbixTaskRecord task in created) WriteObject(task);
     }
 }

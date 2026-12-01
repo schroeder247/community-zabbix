@@ -17,12 +17,16 @@ internal static class ZabbixCompletion
     /// <summary>The most names one completion asks the server for (a list longer than this is not read at a prompt).</summary>
     public const int Limit = 100;
 
-    /// <summary>A completion text that PowerShell parses back as the same single argument.</summary>
+    /// <summary>
+    /// A completion text that PowerShell parses back as the same single argument, a string: bare only when it starts with
+    /// a letter or <c>_</c>, since a bare <c>2024</c>, <c>1.5</c>, <c>1kb</c> or <c>0x10</c> is a number and <c>-web</c> a
+    /// parameter.
+    /// </summary>
     /// <param name="value">The value.</param>
     public static string Quote(string value)
     {
         ArgumentNullException.ThrowIfNull(value);
-        return value.Length > 0 && value.All(c => char.IsLetterOrDigit(c) || c is '-' or '_' or '.')
+        return value.Length > 0 && (char.IsLetter(value[0]) || value[0] == '_') && value.All(c => char.IsLetterOrDigit(c) || c is '-' or '_' or '.')
             ? value
             : string.Create(CultureInfo.InvariantCulture, $"'{CodeGeneration.EscapeSingleQuotedStringContent(value)}'");
     }

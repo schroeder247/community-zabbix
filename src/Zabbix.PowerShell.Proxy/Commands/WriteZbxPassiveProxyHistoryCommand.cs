@@ -25,9 +25,11 @@ public sealed class WriteZbxPassiveProxyHistoryCommand : ZabbixCmdlet
     [ValidateNotNullOrWhiteSpace]
     public string? HostName { get; set; }
 
-    /// <summary>The item key.</summary>
+    /// <summary>The item key (<c>system.cpu.load[all,avg1]</c>), checked against the key's grammar when it binds.</summary>
     [Parameter(Mandatory = true, Position = 2, ValueFromPipelineByPropertyName = true)]
     [ValidateNotNullOrWhiteSpace]
+    [ZabbixText<ZabbixItemKey>]
+    [ValidateZabbixText<ZabbixItemKey>]
     public string? Key { get; set; }
 
     /// <summary>The value.</summary>

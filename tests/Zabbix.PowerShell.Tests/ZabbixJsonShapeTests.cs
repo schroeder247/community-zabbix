@@ -48,6 +48,23 @@ public sealed partial class ZabbixJsonShapeTests
     }
 
     [Fact]
+    public void A_date_without_a_kind_is_local_time_in_a_hashtable_as_on_a_time_parameter()
+    {
+        // A [datetime] cast from text has no kind. -From reads it as local time (the BCL's
+        // DateTimeOffset(DateTime) rule), so a hashtable (-Filter, -AdditionalProperty, Invoke-ZbxApi -Body) reads it the
+        // same way, never as UTC. On a system whose zone is UTC the two readings agree; elsewhere they differ by the offset.
+        var unspecified = new DateTime(2026, 12, 1, 8, 0, 0, DateTimeKind.Unspecified);
+        long local = new DateTimeOffset(unspecified).ToUnixTimeSeconds();
+
+        JsonElement shaped = ZabbixJsonShape.FromShell(new Hashtable { ["time_from"] = unspecified });
+        var parameter = (DateTimeOffset)new ZabbixClockAttribute().Transform(null!, unspecified)!;
+
+        Assert.Equal(local, shaped.GetProperty("time_from").GetInt64());
+        Assert.Equal(local, parameter.ToUnixTimeSeconds());
+        Assert.Equal(1796112000, ZabbixJsonShape.FromShell(new Hashtable { ["t"] = DateTime.SpecifyKind(unspecified, DateTimeKind.Utc) }).GetProperty("t").GetInt64());
+    }
+
+    [Fact]
     public void A_SecureString_is_refused_rather_than_written()
     {
         using var secret = new SecureString();

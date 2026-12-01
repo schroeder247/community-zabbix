@@ -67,6 +67,7 @@ public abstract class ZabbixSetCmdlet<TEntity, TRequest> : ZabbixTargetCmdlet<TE
         try
         {
             if (!TryTargets(out List<ZabbixReference<TEntity>> references)) return;
+            ZabbixPipedRecord.DropEmptySwitches(this, InputObject is [{ } piped] ? piped : null, Written);
             // The parameters PowerShell rebinds per record: every one that takes a value by property name.
             _perRecord ??= [.. GetType().GetProperties().Where(property => property.Name != nameof(InputObject)
                 && property.GetCustomAttributes(typeof(ParameterAttribute), inherit: true).OfType<ParameterAttribute>().Any(use => use.ValueFromPipelineByPropertyName))];

@@ -925,7 +925,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         code.Append("    /// <summary>The shorthand interface's port. Default 10050 (161 for -InterfaceType Snmp).</summary>\n");
         code.Append("    [global::System.Management.Automation.Parameter(ValueFromPipelineByPropertyName = true)]\n").Append(ZabbixTextAttributes("global::Community.Zabbix.ZabbixPort")).Append("    public string? InterfacePort { get; set; }\n\n");
         code.Append("    /// <summary>Connect by IP instead of DNS for the shorthand interface. Default: by IP, or by DNS when only -InterfaceDns is given.</summary>\n");
-        code.Append("    [global::System.Management.Automation.Parameter(ValueFromPipelineByPropertyName = true)]\n    public global::System.Management.Automation.SwitchParameter UseIP { get; set; }\n\n");
+        code.Append("    [global::System.Management.Automation.Parameter(ValueFromPipelineByPropertyName = true)]\n    [global::Community.Zabbix.PowerShell.ZabbixSwitchText]\n    public global::System.Management.Automation.SwitchParameter UseIP { get; set; }\n\n");
     }
 
     private static void EmitHostInterfaceShorthandMerge(StringBuilder code)
@@ -1260,6 +1260,9 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         // array-and-nullable marker to get the element type ZabbixNameValueListAttribute<TRecord> is generic over.
         if (info.PairName is not null) code.Append("    [ZabbixNameValueList<").Append(info.Type[..^"[]?".Length]).Append(">(").Append(Lit(info.PairName)).Append(")]\n");
         bool asSwitch = SwitchOf(serviceObject, field) is not null;
+        // A switch a row gives by property name comes as text (Import-Csv): True/False/1/0 bind as given, an empty cell
+        // as not given (ZabbixSwitchTextAttribute); the binder alone takes no text for a switch.
+        if (asSwitch && byPropertyName) code.Append("    [global::Community.Zabbix.PowerShell.ZabbixSwitchText]\n");
         if (info.Type == "string?") code.Append(ZabbixApiEmitter.UrlSuppression(cmdletProperty, "    "));
         code.Append("    public ").Append(asSwitch ? "global::System.Management.Automation.SwitchParameter" : info.Type).Append(' ').Append(cmdletProperty).Append(" { get; set; }\n\n");
     }

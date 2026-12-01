@@ -56,8 +56,8 @@
       </TableControl>
     </View>
     <View>
-      <Name>TrapperEndpoint.Table</Name>
-      <ViewSelectedBy><TypeName>Community.Zabbix.PowerShell.TrapperEndpoint</TypeName></ViewSelectedBy>
+      <Name>ZabbixTrapperEndpoint.Table</Name>
+      <ViewSelectedBy><TypeName>Community.Zabbix.PowerShell.Commands.ZabbixTrapperEndpoint</TypeName></ViewSelectedBy>
       <TableControl>
         <TableHeaders><TableColumnHeader /><TableColumnHeader /><TableColumnHeader /><TableColumnHeader /><TableColumnHeader><Label>Nodes</Label></TableColumnHeader></TableHeaders>
         <TableRowEntries><TableRowEntry><TableColumnItems>

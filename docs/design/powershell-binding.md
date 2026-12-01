@@ -279,7 +279,19 @@ The module implements the verdicts above:
   record's member. A record piped into a `Set-` binds its own fields by property name, so they're read the same way: a
   value the SDK can't read stops that record's binding with the same error, where it used to be dropped before the request
   was built. Expression mode is the engine's own: an unquoted `90d` there is the decimal 90 before any binding
-  (`@{ History = 90d }` sends 90), so text in a hashtable or a variable is quoted (`'90d'`).
+  (`@{ History = 90d }` sends 90), so text in a hashtable or a variable is quoted (`'90d'`). Every `-Key` that takes an
+  item key carries the pair too (`Send-ZbxData`, `Send-ZbxHistory`, `Copy-ZbxItem`, `Write-ZbxPassiveProxyHistory`), and
+  none completes item names, which are not keys: a piped row whose key Zabbix would refuse is that row's one binding
+  error, and the other rows go on.
+- **Switches from text.** A switch a generated command takes by property name (`New-ZbxHost -UseIP`, `New-`/`Set-ZbxTrigger
+  -ManualClose`, `New-`/`Set-ZbxTriggerPrototype -ManualClose`) carries `ZabbixSwitchTextAttribute`, because an
+  `Import-Csv` row carries every column as text and the binder converts no text to a switch: a row's `False` bound
+  nothing, silently, and an empty cell bound as present. The transformation reads `True`, `False`, `1` and `0` (any
+  case) as given, and any other text is the record's binding error. An empty cell is not given: a transformation cannot
+  leave a parameter unbound (a refusal is a binding error, after which the binder binds the cell as present), so it binds
+  the cell as false, and the `New-` and `Set-` bases unbind it before they read the record
+  (`ZabbixPipedRecord.DropEmptySwitches`): the field keeps its default and is not sent. A bare `-ManualClose` and
+  `-ManualClose:$false` pass through as they are.
 - **Which objects a `Set-` or `Remove-` acts on.** They take them as `Get-` does (`ZabbixTargetCmdlet<TEntity>`), and so
   do the hand-written commands that act on the objects they are given (`Disable-ZbxHost`, `Copy-ZbxTemplate`,
   `Unblock-ZbxUser`, `Set-ZbxHttpTest`, …): `-Name` at position 0 (exact, case-insensitive, one object per name), `-Id` (`ulong[]`,

@@ -69,6 +69,7 @@ public abstract class ZabbixNewCmdlet<TEntity> : ZabbixServerCmdlet
             if (InputObject is { BaseObject: { } piped })
             {
                 if (ZabbixPipedRecord.IsZabbixRecord(piped)) ZabbixPipedRecord.DropForeign(this, piped.GetType(), _written, nameof(InputObject));
+                ZabbixPipedRecord.DropEmptySwitches(this, InputObject, _written);
                 if (!ZabbixPipedRecord.BoundAny(this, _written, nameof(InputObject)))
                 {
                     // The binder's own id, as Get- writes it: the object is not this command's input.

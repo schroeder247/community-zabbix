@@ -28,18 +28,38 @@ public sealed class TasksAndPropagationCommandsTests
     }
 
     [Fact]
-    public async Task Invoke_ZbxDiagnostic_creates_a_diagnostic_information_task_and_writes_its_id()
+    public async Task Invoke_ZbxCheckNow_writes_the_task_id_and_Get_ZbxTask_takes_it_from_the_pipeline()
     {
+        // task.get answers only the diagnostic and reload tasks (CTask.php: t.type=ZBX_TM_TASK_DATA), so a check-now
+        // task has no record to read back: the command writes its id, which Get-ZbxTask takes as every Get- takes an id.
         await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("item.get", """[{"itemid":"501","key_":"agent.ping","name":"agent.ping","hostid":"10084","hosts":[{"hostid":"10084","host":"web-01"}]}]""");
         server.On("task.create", """{"taskids":["1"]}""");
+        server.On("task.get", "[]");
         using Shell shell = Shell.Open();
         shell.Connect(server);
 
-        Run run = shell.Invoke("Invoke-ZbxDiagnostic");
+        Run run = shell.Invoke("Invoke-ZbxCheckNow agent.ping | Get-ZbxTask; [ulong]5 | Get-ZbxTask; '6' | Get-ZbxTask");
 
         Assert.Empty(run.Errors);
-        // The created task id is written, not discarded.
-        Assert.Equal(1UL, Assert.Single(run.Output).BaseObject);
+        Assert.Equal(["""["1"]""", """["5"]""", """["6"]"""], server.ParamsOf("task.get").Select(request => request.GetProperty("taskids").GetRawText()));
+    }
+
+    [Fact]
+    public async Task Invoke_ZbxDiagnostic_creates_a_diagnostic_information_task_and_writes_it_read_back()
+    {
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("task.create", """{"taskids":["1"]}""");
+        server.On("task.get", """[{"taskid":"1","type":"7","status":"1"}]""");
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run run = shell.Invoke("Invoke-ZbxDiagnostic | Get-ZbxTask");
+
+        Assert.Empty(run.Errors);
+        // The created task is read back and written, as New-ZbxTask writes it, so Get-ZbxTask takes it from the pipeline.
+        Assert.Equal(1UL, Assert.IsType<ZabbixTaskRecord>(Assert.Single(run.Output).BaseObject).TaskId);
+        Assert.Equal(["""["1"]""", """["1"]"""], server.ParamsOf("task.get").Select(request => request.GetProperty("taskids").GetRawText()));
         JsonElement task = Assert.Single(server.ParamsOf("task.create"));
         Assert.Equal(1, task.GetProperty("type").GetInt32());
         // No itemid/proxyids (the server answers 'unexpected parameter "proxyids"'); with no -Request,
@@ -50,19 +70,21 @@ public sealed class TasksAndPropagationCommandsTests
     }
 
     [Fact]
-    public async Task Sync_ZbxProxyConfig_resolves_the_proxy_then_creates_a_reload_task_and_writes_its_id()
+    public async Task Sync_ZbxProxyConfig_resolves_the_proxy_then_creates_a_reload_task_and_writes_it_read_back()
     {
         await using FakeZabbix server = await FakeZabbix.StartAsync();
         server.On("proxy.get", """[{"proxyid":"5","name":"proxy-1"}]""");
         server.On("task.create", """{"taskids":["1"]}""");
+        server.On("task.get", """[{"taskid":"1","type":"7","status":"1"}]""");
         using Shell shell = Shell.Open();
         shell.Connect(server);
 
         Run run = shell.Invoke("Sync-ZbxProxyConfig proxy-1");
 
         Assert.Empty(run.Errors);
-        // The created task id is written, not discarded.
-        Assert.Equal(1UL, Assert.Single(run.Output).BaseObject);
+        // The created task is read back and written.
+        Assert.Equal(1UL, Assert.IsType<ZabbixTaskRecord>(Assert.Single(run.Output).BaseObject).TaskId);
+        Assert.Equal("""["1"]""", Assert.Single(server.ParamsOf("task.get")).GetProperty("taskids").GetRawText());
         JsonElement task = Assert.Single(server.ParamsOf("task.create"));
         Assert.Equal(2, task.GetProperty("type").GetInt32());
         Assert.Equal("""{"proxyids":["5"]}""", task.GetProperty("request").GetRawText());

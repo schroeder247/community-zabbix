@@ -13,16 +13,16 @@ Invoke-ZbxDiagnostic [[-Request] <ZabbixTaskRequest>] [-Force] [-Connection <Zab
 
 ## DESCRIPTION
 
-The Invoke-ZbxDiagnostic cmdlet asks the server, with task.create, for the statistics of its history cache, value cache, preprocessing, alerting and low-level discovery, the sections in -Request, or all of them when -Request is not given. The server runs the task within seconds, and Get-ZbxTask then shows the statistics in the task's Result. The command writes the task's id, and -WhatIf shows what it would ask.
+The Invoke-ZbxDiagnostic cmdlet asks the server, with task.create, for the statistics of its history cache, value cache, preprocessing, alerting and low-level discovery, the sections in -Request, or all of them when -Request is not given. The server runs the task within seconds, and Get-ZbxTask then shows the statistics in the task's Result. The command writes the task it created, read back with task.get, and -WhatIf shows what it would ask.
 
 ## EXAMPLES
 
 ### Example 1: Ask for every section and read the result
 
 ```powershell
-$taskId = Invoke-ZbxDiagnostic
+$task = Invoke-ZbxDiagnostic
 Start-Sleep -Seconds 5
-(Get-ZbxTask -Id $taskId).Result
+($task | Get-ZbxTask).Result
 ```
 
 The task needs a moment to run; Result carries one entry per section.
@@ -100,7 +100,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## OUTPUTS
 
-- `ulong`: The objects this command writes.
+- `ZabbixTaskRecord`: The task record read model, as returned by the Zabbix API.
 
 ## RELATED LINKS
 

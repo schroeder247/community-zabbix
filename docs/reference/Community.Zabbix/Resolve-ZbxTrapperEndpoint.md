@@ -8,19 +8,19 @@ Finds the trapper a host's values must be sent to.
 ## SYNTAX
 
 ```
-Resolve-ZbxTrapperEndpoint [-InputObject] <ZabbixHost> [-Connection <ZabbixConnection>] [<CommonParameters>]
+Resolve-ZbxTrapperEndpoint [-HostReference] <ZabbixReference<ZabbixHost>[]> [-Connection <ZabbixConnection>] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-The Resolve-ZbxTrapperEndpoint cmdlet says where values for each host piped in must go: for a host monitored by a proxy, the proxy's own address and port; otherwise the server's trapper, the one given to Connect-ZbxServer -Trapper or else the active high-availability node's. It is the rule the Zabbix frontend uses, and never guesses a port. It writes one object per host with HostName, HostId, Server, Address and Port, and sends nothing to the trapper itself.
+The Resolve-ZbxTrapperEndpoint cmdlet says where values for each host given or piped in must go: for a host monitored by a proxy, the proxy's own address and port, and for a host in a proxy group, those of the proxy the group assigned it; otherwise the server's trapper, the one given to Connect-ZbxServer -Trapper or else the active high-availability node's. It is the rule the Zabbix frontend uses, and never guesses a port. Where each host is monitored is read from the server, not from the object piped in. It writes one object per host with HostName, HostId, ProxyId, Address, Port and Nodes, and sends nothing to the trapper itself.
 
 ## EXAMPLES
 
 ### Example 1: Find where to send a host's values
 
 ```powershell
-Get-ZbxHost -Name 'web-01' | Resolve-ZbxTrapperEndpoint
+Resolve-ZbxTrapperEndpoint -Host 'web-01'
 ```
 
 The server monitors web-01 itself, so the answer is the server's trapper.
@@ -35,15 +35,15 @@ The proxy proxy-01 monitors db-01, so its values go to the proxy's address.
 
 ## PARAMETERS
 
-### -InputObject
+### -HostReference
 
-The host, from Get-ZbxHost -Filter @{ Output = 'extend' } or similar (needs MonitoredBy and ProxyId).
+The hosts: ids, technical names, or objects (e.g. from Get-ZbxHost), given here or piped.
 
 | | |
 | --- | --- |
-| Type | `ZabbixHost` |
+| Type | `ZabbixReference<ZabbixHost>[]` |
 | Parameter sets | (All) |
-| Aliases | none |
+| Aliases | Host |
 | Required | True |
 | Position | 0 |
 | Default value | None |
@@ -71,11 +71,11 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ZabbixHost`: Bound to -InputObject (ByValue). Represents a Zabbix host object.
+- `ZabbixReference<ZabbixHost>[]`: Bound to -HostReference (ByValue). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 
 ## OUTPUTS
 
-- `Community.Zabbix.PowerShell.TrapperEndpoint`: The objects this command writes.
+- `ZabbixTrapperEndpoint`: Represents the trapper a host's values go to, Resolve-ZbxTrapperEndpoint's output: the proxy that monitors the host, or the server.
 
 ## RELATED LINKS
 

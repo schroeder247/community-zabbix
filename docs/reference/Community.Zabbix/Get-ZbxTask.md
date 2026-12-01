@@ -13,18 +13,17 @@ Get-ZbxTask [[-Id] <ulong[]>] [-Connection <ZabbixConnection>] [<CommonParameter
 
 ## DESCRIPTION
 
-The Get-ZbxTask cmdlet reads tasks with task.get: the check-now, diagnostic and proxy reload requests made with Invoke-ZbxCheckNow, Invoke-ZbxDiagnostic, Sync-ZbxProxyConfig or New-ZbxTask, with their status and, for a diagnostic, its result. It writes every task the server still tracks, or the tasks with the ids in -Id; tasks have no name or -Filter. It needs a connection made with Connect-ZbxServer.
+The Get-ZbxTask cmdlet reads tasks with task.get: the diagnostic and proxy configuration reload requests made with Invoke-ZbxDiagnostic, Sync-ZbxProxyConfig or New-ZbxTask, with their status and, for a diagnostic, its result. It writes every task the server still tracks, or the tasks with the ids in -Id or piped in; tasks have no name or -Filter. The server answers task.get to a super admin only, and never with a check-now task. It needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
-### Example 1: Follow a check-now task
+### Example 1: Follow a diagnostic task
 
 ```powershell
-$taskId = Get-ZbxItem -Host 'web-01' -Name 'Uptime' | Invoke-ZbxCheckNow
-Get-ZbxTask -Id $taskId | Select-Object TaskId, Type, Status, Clock
+Invoke-ZbxDiagnostic | Get-ZbxTask | Select-Object TaskId, Type, Status, Clock
 ```
 
-Invoke-ZbxCheckNow writes the id of the task it created.
+Invoke-ZbxDiagnostic writes the task it created; piped, Get-ZbxTask reads it again.
 
 ### Example 2: List every task the server still tracks
 
@@ -38,7 +37,7 @@ The server forgets a task some time after it is done.
 
 ### -Id
 
-The task ids; every task the server still tracks when omitted.
+The task ids, given here or piped (an id, or an object with a TaskId); every task the server still tracks when omitted.
 
 | | |
 | --- | --- |
@@ -48,7 +47,7 @@ The task ids; every task the server still tracks when omitted.
 | Required | False |
 | Position | 0 |
 | Default value | None |
-| Pipeline input | True (ByPropertyName) |
+| Pipeline input | True (ByValue, ByPropertyName) |
 | Wildcards | False |
 
 ### -Connection
@@ -72,7 +71,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ulong[]`: Bound to -Id (ByPropertyName).
+- `ulong[]`: Bound to -Id (ByValue, ByPropertyName).
 
 ## OUTPUTS
 

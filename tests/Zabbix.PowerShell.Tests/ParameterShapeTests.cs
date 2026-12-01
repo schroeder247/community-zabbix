@@ -406,7 +406,7 @@ public sealed class ParameterShapeTests
             "History: String, ZabbixProxyHistoryItem",
             "HostGroup: Reference, String",
             "Id: Int64, String, UInt64",
-            "InputObject: PSObject, String, ZabbixHost",
+            "InputObject: PSObject, String",
             "Interface: Record, Reference",
             "InterfacePort: Int32, String",
             "Key: String, ZabbixItemKey",
@@ -469,14 +469,18 @@ public sealed class ParameterShapeTests
         // docs/design/powershell-binding.md, "Text in Zabbix's grammars". A request record's member of one of Zabbix's
         // grammars that a command takes as the parameter of its name is a string, converted by ZabbixTextAttribute<T> and
         // checked by ValidateZabbixTextAttribute<T> for the member's own type: a typed parameter would read an unquoted 90d
-        // as the number 90. New-ZbxHost's one-interface shorthand takes the interface's port the same way.
+        // as the number 90. New-ZbxHost's one-interface shorthand takes the interface's port the same way, and the commands
+        // that send a value to an item take its -Key the same way (Copy-ZbxItem's list of keys is checked, not converted).
         (Type Cmdlet, string Name, Type Grammar)[] expected = [.. ModuleUnderTest.AllCmdlets
             .SelectMany(cmdlet => RequestOf(cmdlet) is { } record
                 ? record.GetProperties().Select(member => (cmdlet, member.Name, Grammar: GrammarOf(member.PropertyType)))
                     .Where(member => member.Grammar is not null && cmdlet.GetProperty(member.Name)?.GetCustomAttributes<ParameterAttribute>().Any() == true)
                     .Select(member => (cmdlet, member.Name, member.Grammar!))
                 : [])
-            .Append((typeof(Commands.Generated.NewHostCommand), "InterfacePort", typeof(ZabbixPort)))];
+            .Append((typeof(Commands.Generated.NewHostCommand), "InterfacePort", typeof(ZabbixPort)))
+            .Append((typeof(Commands.SendZbxDataCommand), "Key", typeof(ZabbixItemKey)))
+            .Append((typeof(Commands.SendZbxHistoryCommand), "Key", typeof(ZabbixItemKey)))
+            .Append((typeof(Commands.WriteZbxPassiveProxyHistoryCommand), "Key", typeof(ZabbixItemKey)))];
         (Type Cmdlet, string Name, Type Grammar)[] carried = [.. Parameters()
             .Select(parameter => (parameter.Cmdlet, parameter.Parameter.Name, Grammar: Generic(parameter.Parameter, typeof(ZabbixTextAttribute<>))))
             .Where(parameter => parameter.Grammar is not null)
@@ -642,5 +646,25 @@ public sealed class ParameterShapeTests
 
         Assert.Empty(run.Errors);
         Assert.Equal(seconds, Assert.Single(server.ParamsOf("trend.get")).GetProperty("time_from").GetInt64());
+    }
+
+    [Fact]
+    public async Task A_date_without_a_kind_is_the_same_instant_on_From_and_in_a_Filter_hashtable()
+    {
+        // [datetime]'…' has no kind: local time on -From, and so in -Filter's hashtable too, never UTC there.
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("problem.get", "[]");
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run run = shell.Invoke("""
+            Get-ZbxProblem -From ([datetime]'2026-12-01 08:00')
+            Get-ZbxProblem -Filter @{ time_from = [datetime]'2026-12-01 08:00' }
+            """);
+
+        Assert.Empty(run.Errors);
+        long[] sent = [.. server.ParamsOf("problem.get").Select(request => request.GetProperty("time_from").GetInt64())];
+        long local = new DateTimeOffset(new DateTime(2026, 12, 1, 8, 0, 0, DateTimeKind.Unspecified)).ToUnixTimeSeconds();
+        Assert.Equal([local, local], sent);
     }
 }

@@ -82,7 +82,9 @@ public sealed class PipelineMatrixTests
         string version = command.EndsWith("-ZbxHostInterface", StringComparison.Ordinal) ? "7.4.16" : "8.0.0";
         server.On("apiinfo.version", "\"" + version + "\"").OnAny(Matrix.Answer);
         using Shell shell = Shell.Open();
-        shell.Connect(server);
+        // With a trapper, for a command that answers with it (Resolve-ZbxTrapperEndpoint): the generic server's
+        // hanode.get names no active node.
+        shell.Connect(server, "-Trapper 127.0.0.1:10051");
 
         List<string> violations = [];
         foreach (Matrix.Form form in matrixCase.Forms())

@@ -92,7 +92,7 @@ The host the value belongs to, as configured in Zabbix.
 
 ### -Key
 
-The item key.
+The item key (system.cpu.load[all,avg1]), checked against the key's grammar when it binds.
 
 | | |
 | --- | --- |

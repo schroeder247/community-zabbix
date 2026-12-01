@@ -31,10 +31,11 @@ public sealed class SendZbxDataCommand : ZabbixServerWireCmdlet
     [ValidateNotNullOrWhiteSpace]
     public string? HostName { get; set; }
 
-    /// <summary>The item key.</summary>
+    /// <summary>The item key (<c>system.cpu.load[all,avg1]</c>), checked against the key's grammar when it binds.</summary>
     [Parameter(Mandatory = true, Position = 1, ValueFromPipelineByPropertyName = true)]
     [ValidateNotNullOrWhiteSpace]
-    [ZabbixCompleter<ZabbixItem>]
+    [ZabbixText<ZabbixItemKey>]
+    [ValidateZabbixText<ZabbixItemKey>]
     public string? Key { get; set; }
 
     /// <summary>The value; an empty string is a value, as <c>zabbix_sender -o ''</c> sends it (a text or log item takes it).</summary>

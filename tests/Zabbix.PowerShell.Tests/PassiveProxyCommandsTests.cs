@@ -132,6 +132,29 @@ public sealed class PassiveProxyCommandsTests
     }
 
     [Fact]
+    public void One_bad_key_among_a_thousand_rows_is_one_error_and_the_rest_are_written()
+    {
+        // A key outside the item key's grammar is refused at binding, that row's one error, as on Send-ZbxData; it never
+        // ends the pipeline.
+        using Shell shell = Shell.Open();
+        try
+        {
+            shell.Invoke("Start-ZbxPassiveProxy probe 127.0.0.1 -Version 7.4 -Port 0 -Confirm:$false");
+
+            Run run = shell.Invoke("""
+                1..1000 | ForEach-Object { [pscustomobject]@{ Host = 'web-01'; Key = $(if ($_ -eq 500) { 'bad key[' } else { 'app.count' }); Value = "$_" } } | Write-ZbxPassiveProxyHistory probe -Confirm:$false -Verbose
+                """);
+
+            Assert.StartsWith("ParameterArgumentValidationError,", Assert.Single(run.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
+            Assert.Equal(999, run.Verbose.Count(line => line.Contains("Write passive-proxy history", StringComparison.Ordinal)));
+        }
+        finally
+        {
+            shell.Invoke("Stop-ZbxPassiveProxy probe -Confirm:$false");
+        }
+    }
+
+    [Fact]
     public void Send_ZbxPassiveProxyHistory_of_an_unknown_session_is_one_non_terminating_error()
     {
         using Shell shell = Shell.Open();

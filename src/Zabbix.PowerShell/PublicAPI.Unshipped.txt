@@ -5105,8 +5105,8 @@ Community.Zabbix.PowerShell.Commands.ResetZbxUserTotpCommand.PassThru.get -> Sys
 Community.Zabbix.PowerShell.Commands.ResetZbxUserTotpCommand.PassThru.set -> void
 Community.Zabbix.PowerShell.Commands.ResetZbxUserTotpCommand.ResetZbxUserTotpCommand() -> void
 Community.Zabbix.PowerShell.Commands.ResolveZbxTrapperEndpointCommand
-Community.Zabbix.PowerShell.Commands.ResolveZbxTrapperEndpointCommand.InputObject.get -> Community.Zabbix.ZabbixHost?
-Community.Zabbix.PowerShell.Commands.ResolveZbxTrapperEndpointCommand.InputObject.set -> void
+Community.Zabbix.PowerShell.Commands.ResolveZbxTrapperEndpointCommand.HostReference.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixHost!>![]?
+Community.Zabbix.PowerShell.Commands.ResolveZbxTrapperEndpointCommand.HostReference.set -> void
 Community.Zabbix.PowerShell.Commands.ResolveZbxTrapperEndpointCommand.ResolveZbxTrapperEndpointCommand() -> void
 Community.Zabbix.PowerShell.Commands.SendZbxDataCommand
 Community.Zabbix.PowerShell.Commands.SendZbxDataCommand.Clock.get -> System.DateTimeOffset?
@@ -5421,6 +5421,20 @@ Community.Zabbix.PowerShell.Commands.ZabbixTagCommand.Tag.set -> void
 Community.Zabbix.PowerShell.Commands.ZabbixTagCommand.Value.get -> string?
 Community.Zabbix.PowerShell.Commands.ZabbixTagCommand.Value.set -> void
 Community.Zabbix.PowerShell.Commands.ZabbixTagCommand.ZabbixTagCommand() -> void
+Community.Zabbix.PowerShell.Commands.ZabbixTrapperEndpoint
+Community.Zabbix.PowerShell.Commands.ZabbixTrapperEndpoint.Address.get -> string!
+Community.Zabbix.PowerShell.Commands.ZabbixTrapperEndpoint.Address.init -> void
+Community.Zabbix.PowerShell.Commands.ZabbixTrapperEndpoint.HostId.get -> ulong
+Community.Zabbix.PowerShell.Commands.ZabbixTrapperEndpoint.HostId.init -> void
+Community.Zabbix.PowerShell.Commands.ZabbixTrapperEndpoint.HostName.get -> string?
+Community.Zabbix.PowerShell.Commands.ZabbixTrapperEndpoint.HostName.init -> void
+Community.Zabbix.PowerShell.Commands.ZabbixTrapperEndpoint.Nodes.get -> System.Collections.Generic.IReadOnlyList<System.Net.DnsEndPoint!>!
+Community.Zabbix.PowerShell.Commands.ZabbixTrapperEndpoint.Nodes.init -> void
+Community.Zabbix.PowerShell.Commands.ZabbixTrapperEndpoint.Port.get -> int
+Community.Zabbix.PowerShell.Commands.ZabbixTrapperEndpoint.Port.init -> void
+Community.Zabbix.PowerShell.Commands.ZabbixTrapperEndpoint.ProxyId.get -> ulong?
+Community.Zabbix.PowerShell.Commands.ZabbixTrapperEndpoint.ProxyId.init -> void
+Community.Zabbix.PowerShell.Commands.ZabbixTrapperEndpoint.ZabbixTrapperEndpoint() -> void
 Community.Zabbix.PowerShell.Commands.ZabbixWatch
 Community.Zabbix.PowerShell.Commands.ZabbixWatch.Current.get -> System.Collections.Generic.IReadOnlyDictionary<(string! HostName, Community.Zabbix.ZabbixItemKey Key), Community.Zabbix.ZabbixValue!>!
 Community.Zabbix.PowerShell.Commands.ZabbixWatch.DisposeAsync() -> System.Threading.Tasks.ValueTask

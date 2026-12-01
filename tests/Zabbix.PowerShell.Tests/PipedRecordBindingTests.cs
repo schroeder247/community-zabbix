@@ -219,6 +219,51 @@ public sealed class PipedRecordBindingTests
     }
 
     [Fact]
+    public async Task A_switch_field_from_csv_text_binds_True_and_False_as_given_and_an_empty_cell_as_not_given()
+    {
+        // Import-Csv gives text. 'True'/'False' bound nothing (a switch takes no text), so the row changed nothing, and an
+        // empty cell bound as present.
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("trigger.update", """{"triggerids":["1","2","3","4","5"]}""");
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run run = shell.Invoke("""
+            "TriggerId,ManualClose`n1,True`n2,False`n3,`n4,1`n5,0" | ConvertFrom-Csv | Set-ZbxTrigger -Confirm:$false
+            """);
+
+        Assert.Empty(run.Errors);
+        JsonElement[] updates = [.. Assert.Single(server.ParamsOf("trigger.update")).EnumerateArray()];
+        Assert.Equal("1:1 2:0 3:- 4:1 5:0", string.Join(' ', updates.Select(update => update.GetProperty("triggerid").GetString()
+            + ":" + (update.TryGetProperty("manual_close", out JsonElement manualClose) ? manualClose.ToString() : "-"))));
+    }
+
+    [Fact]
+    public async Task New_from_csv_text_binds_a_switch_column_as_given()
+    {
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("trigger.create", """{"triggerids":["8"]}""").On("trigger.get", """[{"triggerid":"8","description":"t"}]""");
+        server.On("host.create", """{"hostids":["9"]}""").On("host.get", """[{"hostid":"9","host":"h"}]""");
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run triggers = shell.Invoke("""
+            "Name,Expression,ManualClose`na,last(/h/k)=0,True`nb,last(/h/k)=0,False`nc,last(/h/k)=0," | ConvertFrom-Csv | New-ZbxTrigger -Confirm:$false
+            """);
+        // -UseIP's default is DNS when only a DNS name is given: an empty cell keeps that default.
+        Run hosts = shell.Invoke("""
+            [pscustomobject]@{ Host = 'h1'; InterfaceIP = '10.0.0.1'; UseIP = 'False' },
+            [pscustomobject]@{ Host = 'h2'; InterfaceDns = 'h2.example'; UseIP = 'True' },
+            [pscustomobject]@{ Host = 'h3'; InterfaceDns = 'h3.example'; UseIP = '' } | New-ZbxHost -Group @('7') -Confirm:$false
+            """);
+
+        Assert.Empty(triggers.Errors);
+        Assert.Equal(["1", "0", "-"], server.ParamsOf("trigger.create").Select(request => request.TryGetProperty("manual_close", out JsonElement value) ? value.ToString() : "-"));
+        Assert.Empty(hosts.Errors);
+        Assert.Equal(["0", "1", "0"], server.ParamsOf("host.create").Select(request => Assert.Single(request.GetProperty("interfaces").EnumerateArray()).GetProperty("useip").ToString()));
+    }
+
+    [Fact]
     public async Task A_piped_host_never_sends_its_own_fields_back_as_changes()
     {
         await using FakeZabbix server = await FakeZabbix.StartAsync();

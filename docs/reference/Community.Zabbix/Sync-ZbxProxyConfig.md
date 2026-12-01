@@ -27,7 +27,7 @@ Sync-ZbxProxyConfig -Id <ulong[]> [-Force] [-Connection <ZabbixConnection>] [-Wh
 
 ## DESCRIPTION
 
-The Sync-ZbxProxyConfig cmdlet asks the server, with task.create, to send the current configuration to the proxies given to -Name, -Id or the pipeline now, rather than at their next configuration sync; it is the frontend's Refresh configuration. Every proxy the pipeline brings goes into one task. The command writes the task's id, and -WhatIf shows what it would ask.
+The Sync-ZbxProxyConfig cmdlet asks the server, with task.create, to send the current configuration to the proxies given to -Name, -Id or the pipeline now, rather than at their next configuration sync; it is the frontend's Refresh configuration. Every proxy the pipeline brings goes into one task. The command writes the task it created, read back with task.get, and -WhatIf shows what it would ask.
 
 ## EXAMPLES
 
@@ -127,7 +127,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## OUTPUTS
 
-- `ulong`: The objects this command writes.
+- `ZabbixTaskRecord`: The task record read model, as returned by the Zabbix API.
 
 ## RELATED LINKS
 

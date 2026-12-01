@@ -2,6 +2,7 @@
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.Management.Automation;
 using System.Text.Json;
+using Community.Zabbix.PowerShell.Commands;
 using Microsoft.Extensions.Time.Testing;
 
 namespace Community.Zabbix.PowerShell.Tests;
@@ -75,9 +76,8 @@ public sealed class HostLifecycleCommandsTests
         Run run = shell.Invoke("Get-ZbxHost web-01 | Resolve-ZbxTrapperEndpoint");
 
         Assert.Empty(run.Errors);
-        dynamic endpoint = Assert.Single(run.Output);
-        Assert.Equal("zbx.example", (string)endpoint.Server);
-        Assert.Equal(10052, (int)endpoint.Port);
+        var endpoint = Assert.IsType<ZabbixTrapperEndpoint>(Assert.Single(run.Output).BaseObject);
+        Assert.Equal(("web-01", 10084UL, "zbx.example", 10052, (ulong?)null), (endpoint.HostName, endpoint.HostId, endpoint.Address, endpoint.Port, endpoint.ProxyId));
     }
 
     [Fact]
@@ -92,9 +92,44 @@ public sealed class HostLifecycleCommandsTests
         Run run = shell.Invoke("Get-ZbxHost web-01 | Resolve-ZbxTrapperEndpoint");
 
         Assert.Empty(run.Errors);
-        dynamic endpoint = Assert.Single(run.Output);
-        Assert.Equal("proxy.example", (string)endpoint.Server);
-        Assert.Equal(10051, (int)endpoint.Port);
+        var endpoint = Assert.IsType<ZabbixTrapperEndpoint>(Assert.Single(run.Output).BaseObject);
+        Assert.Equal(("proxy.example", 10051, (ulong?)5), (endpoint.Address, endpoint.Port, endpoint.ProxyId));
+    }
+
+    [Fact]
+    public async Task Resolve_ZbxTrapperEndpoint_takes_a_name_and_reads_where_the_host_is_monitored_from_the_server()
+    {
+        // A name binds, and what a piped row says of the host (no MonitoredBy, or a stale one) is never trusted: the host
+        // is read in one host.get, its proxies in one proxy.get.
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("host.get", """[{"hostid":"10084","host":"web-01","name":"web-01","status":"0","monitored_by":"1","proxyid":"5"}]""");
+        server.On("proxy.get", """[{"proxyid":"5","address":"proxy.example","port":"10051"}]""");
+        using Shell shell = Shell.Open();
+        shell.Connect(server, "-Trapper zbx.example:10052");
+
+        Run run = shell.Invoke("Resolve-ZbxTrapperEndpoint web-01; [pscustomobject]@{ HostId = '10084'; MonitoredBy = 'Server' } | Resolve-ZbxTrapperEndpoint");
+
+        Assert.Empty(run.Errors);
+        Assert.Equal(["proxy.example:10051", "proxy.example:10051"], run.Output.Select(o => (ZabbixTrapperEndpoint)o.BaseObject).Select(e => $"{e.Address}:{e.Port}"));
+        JsonElement read = server.ParamsOf("host.get").Last();
+        Assert.Equal("""["10084"]""", read.GetProperty("hostids").GetRawText());
+        Assert.Equal("""["hostid","host","monitored_by","proxyid","assigned_proxyid"]""", read.GetProperty("output").GetRawText());
+    }
+
+    [Fact]
+    public async Task Resolve_ZbxTrapperEndpoint_of_a_host_in_a_proxy_group_is_its_assigned_proxy()
+    {
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("host.get", """[{"hostid":"10084","host":"web-01","monitored_by":"2","proxyid":"0","assigned_proxyid":"7"},{"hostid":"10085","host":"web-02","monitored_by":"0"}]""");
+        server.On("proxy.get", """[{"proxyid":"7","address":"127.0.0.1","port":"10051","local_address":"p7.example","local_port":"10061"}]""");
+        using Shell shell = Shell.Open();
+        shell.Connect(server, "-Trapper zbx.example:10052");
+
+        Run run = shell.Invoke("Resolve-ZbxTrapperEndpoint -Host 10084, 10085");
+
+        Assert.Empty(run.Errors);
+        Assert.Equal(["web-01 p7.example:10061 7", "web-02 zbx.example:10052 "], run.Output.Select(o => (ZabbixTrapperEndpoint)o.BaseObject).Select(e => $"{e.HostName} {e.Address}:{e.Port} {e.ProxyId}"));
+        Assert.Equal("""["7"]""", Assert.Single(server.ParamsOf("proxy.get")).GetProperty("proxyids").GetRawText());
     }
 
     // These two set the fake clock BEFORE Connect-ZbxServer, so it is the clock of the connection Wait-ZbxHost polls on

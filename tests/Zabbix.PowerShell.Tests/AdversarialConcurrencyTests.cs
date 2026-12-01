@@ -206,6 +206,22 @@ public sealed class AdversarialConcurrencyTests
     }
 
     [Fact]
+    public async Task Tab_completion_quotes_a_name_that_would_parse_as_a_number_or_a_parameter()
+    {
+        // A host named 2024 completed bare is the number 2024, which -Name refuses; 1.5, 1e3, 1kb and 0x10 are other
+        // numbers, and -web is a parameter. A name that starts with a letter or _ stays bare.
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("host.get", FakeZabbix.Hosts(("1", "2024"), ("2", "1.5"), ("3", "1e3"), ("4", "1kb"), ("5", "0x10"), ("6", "-web"), ("7", "web-01"), ("8", "_x")));
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run run = shell.Invoke("$s = 'Remove-ZbxHost -Name '; (TabExpansion2 -inputScript $s -cursorColumn $s.Length).CompletionMatches.CompletionText");
+
+        Assert.Empty(run.Errors);
+        Assert.Equal(["'-web'", "'0x10'", "'1.5'", "'1e3'", "'1kb'", "'2024'", "_x", "web-01"], run.Output.Select(o => o.BaseObject.ToString()!).Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
     public async Task Tab_completion_quotes_a_name_that_needs_quoting_so_the_completed_line_parses()
     {
         await using FakeZabbix server = await FakeZabbix.StartAsync();

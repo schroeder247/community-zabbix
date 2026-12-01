@@ -48,6 +48,33 @@ internal static class ZabbixPipedRecord
     }
 
     /// <summary>
+    /// Unbinds every switch the piped record gave as an empty cell (<see cref="ZabbixSwitchTextAttribute"/> binds empty
+    /// text as <see langword="false"/>, and the binder binds a <see langword="null"/> cell, a row's last empty field, as
+    /// present): an <c>Import-Csv</c> row carries every column, and an empty one is not given, so the field keeps its
+    /// default and is not sent.
+    /// </summary>
+    /// <param name="cmdlet">The command.</param>
+    /// <param name="piped">The piped record.</param>
+    /// <param name="written">The parameters written on the command line, which the pipeline never rebinds.</param>
+    public static void DropEmptySwitches(PSCmdlet cmdlet, PSObject? piped, IReadOnlySet<string> written)
+    {
+        if (piped is null) return;
+        foreach (string key in cmdlet.MyInvocation.BoundParameters.Keys.ToArray())
+        {
+            if (written.Contains(key)) continue;
+            PropertyInfo? property = cmdlet.GetType().GetProperty(key);
+            if (property is null || property.GetCustomAttribute<ZabbixSwitchTextAttribute>() is null) continue;
+            PSPropertyInfo? column = new[] { key }.Concat(property.GetCustomAttributes<AliasAttribute>(inherit: true).SelectMany(alias => alias.AliasNames))
+                .Select(name => piped.Properties[name]).FirstOrDefault(found => found is not null);
+            if (column is null) continue;
+            object? cell = column.Value is PSObject wrapped ? wrapped.BaseObject : column.Value;
+            if (cell is not null && (cell is not string text || !string.IsNullOrWhiteSpace(text))) continue;
+            property.SetValue(cmdlet, default(SwitchParameter));
+            cmdlet.MyInvocation.BoundParameters.Remove(key);
+        }
+    }
+
+    /// <summary>
     /// Forgets what the record just processed bound from the pipeline: removes every key of
     /// <c>MyInvocation.BoundParameters</c> that is not in <paramref name="written"/>. Before it binds the next record,
     /// the engine resets each parameter a record bound by property name to its default, but leaves its key in that

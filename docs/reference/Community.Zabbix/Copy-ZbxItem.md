@@ -64,7 +64,7 @@ The source host the items are copied from.
 
 ### -Key
 
-The item keys to copy; every item on -SourceHost when omitted.
+The item keys to copy, each checked against the key's grammar when it binds; every item on -SourceHost when omitted.
 
 | | |
 | --- | --- |

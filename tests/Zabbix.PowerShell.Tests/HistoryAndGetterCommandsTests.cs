@@ -39,6 +39,24 @@ public sealed class HistoryAndGetterCommandsTests
     }
 
     [Fact]
+    public async Task One_bad_key_among_a_thousand_rows_is_one_error_and_the_rest_are_pushed()
+    {
+        // A key outside the item key's grammar is refused at binding, that row's one error; it never ends the pipeline
+        // with the values gathered before it unpushed.
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("history.push", "{}");
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run run = shell.Invoke("""
+            1..1000 | ForEach-Object { [pscustomobject]@{ Host = 'web-01'; Key = $(if ($_ -eq 500) { 'bad key[' } else { 'app.count' }); Value = $_; Clock = 1700000000 + $_ } } | Send-ZbxHistory -Confirm:$false
+            """);
+
+        Assert.StartsWith("ParameterArgumentValidationError,", Assert.Single(run.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
+        Assert.Equal(999, Assert.Single(server.ParamsOf("history.push")).GetArrayLength());
+    }
+
+    [Fact]
     public async Task Get_ZbxAgentItem_queries_the_agent_directly_over_zabbix_get()
     {
         await using FakeTrapper agent = FakeTrapper.Start();

@@ -27,7 +27,7 @@ Invoke-ZbxCheckNow -Id <ulong[]> [-Force] [-Connection <ZabbixConnection>] [-Wha
 
 ## DESCRIPTION
 
-The Invoke-ZbxCheckNow cmdlet asks the server to poll the items given to -Name, -Id or the pipeline at once, rather than at their next scheduled check, with task.create; it is the frontend's Execute now. Only polled items can be checked now; a trapper, dependent or active agent item cannot. The command writes the id of each task it created, which Get-ZbxTask reads, and -WhatIf shows what it would ask.
+The Invoke-ZbxCheckNow cmdlet asks the server to poll the items given to -Name, -Id or the pipeline at once, rather than at their next scheduled check, with task.create; it is the frontend's Execute now. Only polled items can be checked now; a trapper, dependent or active agent item cannot. The command writes the id of each task it created; the server keeps no record of a check-now task that task.get answers, so the new value is what shows it ran. -WhatIf shows what it would ask.
 
 ## EXAMPLES
 
@@ -39,14 +39,13 @@ Get-ZbxItem -Host 'web-01' -Name 'Uptime' | Invoke-ZbxCheckNow
 
 The task runs on the server (or the host's proxy) within a few seconds; the new value arrives as usual.
 
-### Example 2: Check now and follow the task
+### Example 2: See which items would be checked
 
 ```powershell
-$taskId = Get-ZbxItem -Host 'web-01' -Name 'Uptime' | Invoke-ZbxCheckNow
-Get-ZbxTask -Id $taskId | Select-Object TaskId, Type, Status
+Get-ZbxItem -Host 'web-01' -Name 'Uptime' | Invoke-ZbxCheckNow -WhatIf
 ```
 
-Get-ZbxTask reads the task the command created; Status shows whether it ran.
+-WhatIf names each item the command would ask the server to check.
 
 ## PARAMETERS
 

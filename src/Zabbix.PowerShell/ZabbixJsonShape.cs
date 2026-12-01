@@ -154,7 +154,7 @@ internal static class ZabbixJsonShape
     /// <see cref="IDictionary"/> or a <c>[pscustomobject]</c> is an object keyed as given, any other
     /// <see cref="IEnumerable"/> (not a string) an array, a type the SDK's JSON contract knows its own contract's
     /// JSON (wire names, converters), an enum its number, a <see cref="DateTimeOffset"/>/<see cref="DateTime"/> Unix
-    /// seconds (Zabbix's time), and a scalar itself. A <see cref="SecureString"/> is refused: it is never written.
+    /// seconds (Zabbix's time; a <see cref="DateTime"/> without a kind is local time, as on <c>-From</c>), and a scalar itself. A <see cref="SecureString"/> is refused: it is never written.
     /// </summary>
     /// <param name="value">The shell value.</param>
     /// <exception cref="ArgumentException">The value holds a <see cref="SecureString"/>, or nests deeper than <see cref="MaxDepth"/>.</exception>
@@ -181,7 +181,9 @@ internal static class ZabbixJsonShape
             case DateTimeOffset instant:
                 return JsonValue.Create(instant.ToUnixTimeSeconds());
             case DateTime time:
-                return JsonValue.Create(new DateTimeOffset(time.Kind == DateTimeKind.Unspecified ? DateTime.SpecifyKind(time, DateTimeKind.Utc) : time).ToUnixTimeSeconds());
+                // A date without a kind (a [datetime] cast from text) is local time, as -From reads it
+                // (ZabbixClockAttribute): the BCL's DateTimeOffset(DateTime) rule.
+                return JsonValue.Create(new DateTimeOffset(time).ToUnixTimeSeconds());
             case PSObject { BaseObject: PSCustomObject } custom:
                 var fromObject = new JsonObject();
                 foreach (PSPropertyInfo property in custom.Properties) fromObject[property.Name] = Walk(property.Value, depth + 1);

@@ -1,5 +1,6 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+using System.Collections;
 using System.Globalization;
 using System.Management.Automation;
 
@@ -13,8 +14,9 @@ namespace Community.Zabbix.PowerShell;
 /// </summary>
 /// <remarks>
 /// It checks the text the parameter binds, after <see cref="ZabbixTextAttribute{T}"/> and the conversion to
-/// <see cref="string"/>, so an unquoted <c>90d</c> is checked as the <c>90d</c> it was typed as. An argument left out or
-/// given as <see langword="null"/> is not checked: the field isn't sent.
+/// <see cref="string"/>, so an unquoted <c>90d</c> is checked as the <c>90d</c> it was typed as; on a list parameter
+/// (<c>Copy-ZbxItem -Key</c>), each element. An argument left out or given as <see langword="null"/> is not checked: the
+/// field isn't sent.
 /// </remarks>
 /// <typeparam name="T">The SDK's type for the grammar.</typeparam>
 [AttributeUsage(AttributeTargets.Property | AttributeTargets.Field, AllowMultiple = false)]
@@ -24,7 +26,22 @@ internal sealed class ValidateZabbixTextAttribute<T> : ValidateArgumentsAttribut
     /// <inheritdoc/>
     protected override void Validate(object arguments, EngineIntrinsics engineIntrinsics)
     {
-        if ((arguments is PSObject wrapped ? wrapped.BaseObject : arguments) is not string text) return;
+        switch (arguments is PSObject wrapped ? wrapped.BaseObject : arguments)
+        {
+            case string text:
+                Check(text);
+                break;
+            case IEnumerable many:
+                foreach (object? item in many)
+                {
+                    if ((item is PSObject element ? element.BaseObject : item) is string one) Check(one);
+                }
+                break;
+        }
+    }
+
+    private static void Check(string text)
+    {
         try
         {
             if (typeof(T) == typeof(ZabbixPeer)) _ = ZabbixPeer.ParseList(text);
