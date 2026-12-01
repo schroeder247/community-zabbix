@@ -771,6 +771,9 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   compression members, `ZabbixProxyAdmission.CreateAsync` and `CreateWriter`, and `WithTrapper(port)` are overloads, and
   the generated methods whose request was optional always take one (binary breaking). The item-key catalogue keeps its
   defaults, a recorded divergence.
+- **The documents describe the code.** A default `ZabbixItemKey` is refused when written, instead of reaching the server
+  as `""`; the design documents, the API README (records serialize through the SDK's `ZabbixJson`) and the generated
+  docs match the code; `ZabbixTlsAcceptModes.None` says the server refuses it, and the client's messages say "client".
 
 ### Known limitations
 

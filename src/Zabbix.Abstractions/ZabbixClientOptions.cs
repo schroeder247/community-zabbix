@@ -66,7 +66,7 @@ public sealed class ZabbixClientOptions : IValidatableObject
     /// <summary>
     /// Whether a credential may be sent to an endpoint that is plain <c>http</c> on another host; <see langword="false"/>
     /// by default. An API token or a <c>user.login</c> password sent over <c>http</c> crosses the network in clear on every
-    /// call, so the server refuses to start with one unless this is set. A loopback endpoint (<c>localhost</c>,
+    /// call, so the client refuses to start with one unless this is set. A loopback endpoint (<c>localhost</c>,
     /// <c>127.0.0.1</c>, <c>::1</c>) never leaves the machine and is allowed, as the W3C Secure Contexts specification
     /// treats it as potentially trustworthy.
     /// </summary>

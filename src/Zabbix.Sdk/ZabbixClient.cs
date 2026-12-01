@@ -41,7 +41,7 @@ namespace Community.Zabbix;
 public partial class ZabbixClient : IZabbixNode, IDisposable, IAsyncDisposable
 {
     private static readonly JsonTypeInfo<JsonElement> s_element = (JsonTypeInfo<JsonElement>)ZabbixJson.Options.GetTypeInfo(typeof(JsonElement));
-    // Null only in a server built for mocking, whose members are overridden; Built says so to a member that is not.
+    // Null only in a client built for mocking, whose members are overridden; Built says so to a member that is not.
     private readonly ZabbixHostScope? _all;
     private readonly Uri? _endpoint;
     private readonly Uri? _frontendUri;
@@ -617,7 +617,7 @@ public partial class ZabbixClient : IZabbixNode, IDisposable, IAsyncDisposable
     }
 
     private static T Built<T>(T? value) where T : class
-        => value ?? throw new InvalidOperationException("The server was built for mocking, and this member is not overridden.");
+        => value ?? throw new InvalidOperationException("The client was built for mocking, and this member is not overridden.");
 
     // The string overloads' URL: absolute, as the frontend's address or the endpoint must be.
     private static Uri AbsoluteUri(string endpoint)

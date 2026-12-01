@@ -14,6 +14,22 @@ public sealed class ZabbixItemKeyTests
     private const ZabbixItemKeyParameterType S = ZabbixItemKeyParameterType.String;
     private const ZabbixItemKeyParameterType A = ZabbixItemKeyParameterType.Array;
 
+    [Fact]
+    public void A_default_key_is_refused_on_write_since_it_names_no_item()
+    {
+        // As a default ZabbixPeer or ZabbixField<T> is: written as "", it would reach the server as key_ "" and be refused there.
+        using var buffer = new MemoryStream();
+        using var writer = new System.Text.Json.Utf8JsonWriter(buffer);
+        var converter = new ZabbixItemKeyConverter();
+
+        ArgumentException refused = Assert.Throws<ArgumentException>(() => converter.Write(writer, default, System.Text.Json.JsonSerializerOptions.Default));
+        converter.Write(writer, ZabbixItemKey.Parse("agent.ping"), System.Text.Json.JsonSerializerOptions.Default);
+        writer.Flush();
+
+        Assert.Equal("value", refused.ParamName);
+        Assert.Equal("\"agent.ping\"", System.Text.Encoding.UTF8.GetString(buffer.ToArray()));
+    }
+
     /// <summary>
     /// Upstream's own golden cases, transcribed from <c>tests/libs/zbxsysinfo/parse_item_key.yaml</c> (Zabbix 7.0.31; the
     /// same cases in 7.4.15 and 8.0.0rc1): the key, the name, and each parameter with its type.

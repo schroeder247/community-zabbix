@@ -31,7 +31,7 @@ public abstract class ZabbixNode : IZabbixNode
         Selection = selection;
     }
 
-    /// <summary>The server this node belongs to.</summary>
+    /// <summary>The client this node belongs to.</summary>
     public virtual ZabbixClient Client => _client ?? throw new InvalidOperationException("The node was built for mocking, and this member is not overridden.");
 
     internal ZabbixSelection Selection { get; }

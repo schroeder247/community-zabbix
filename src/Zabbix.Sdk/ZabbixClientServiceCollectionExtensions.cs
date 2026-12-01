@@ -57,7 +57,7 @@ public static class ZabbixClientServiceCollectionExtensions
     }
 
     // The host's whole configuration passed for the document would otherwise register nothing, and say so only when a
-    // server is first resolved by its name (ZabbixConfigurationSections.Maps; Zabbix.Agent's roots apply the same rule).
+    // client is first resolved by its name (ZabbixConfigurationSections.Maps; Zabbix.Agent's roots apply the same rule).
     private static IConfiguration DocumentOf(IConfiguration configuration)
         => !ZabbixConfigurationSections.Maps.Any(map => configuration.GetSection(map).Exists())
            && configuration.GetSection(ZabbixConfigurationSections.Section) is { } section && section.Exists()
@@ -154,8 +154,8 @@ public static class ZabbixClientServiceCollectionExtensions
         services.TryAddKeyedSingleton(name, static (provider, key) =>
         {
             string name = NameOf(key);
-            // The server's HTTP pipeline is built before the server, so the container (which releases what it created in
-            // reverse order) releases the pipeline after the server, and the server's DisposeAsync can still log out.
+            // The client's HTTP pipeline is built before the client, so the container (which releases what it created in
+            // reverse order) releases the pipeline after the client, and the client's DisposeAsync can still log out.
             using (provider.GetRequiredService<IHttpClientFactory>().CreateClient(ZabbixHttp.GetClientName(name)))
             {
             }
@@ -172,7 +172,7 @@ public static class ZabbixClientServiceCollectionExtensions
     }
 
     /// <summary>
-    /// The server's named <see cref="HttpClient"/>: one long-lived <see cref="SocketsHttpHandler"/>, no client-wide deadline,
+    /// The client's named <see cref="HttpClient"/>: one long-lived <see cref="SocketsHttpHandler"/>, no client-wide deadline,
     /// the factory's request logging removed, the standard resilience handler with the retry gate and the per-method
     /// deadlines, the handler <c>AddResilience</c> adds to inside it, and the buffering handler innermost.
     /// </summary>
@@ -232,8 +232,8 @@ public static class ZabbixClientServiceCollectionExtensions
             new ZabbixResponseBufferingHandler(provider.GetRequiredService<IOptionsMonitor<ZabbixClientOptions>>().Get(name).MaxResponseContentBytes));
     }
 
-    // A keyed registration is resolved by the server's name, the key every one of these was registered under.
-    private static string NameOf(object? key) => key as string ?? throw new InvalidOperationException("A Zabbix server is resolved by its name.");
+    // A keyed registration is resolved by the client's name, the key every one of these was registered under.
+    private static string NameOf(object? key) => key as string ?? throw new InvalidOperationException("A Zabbix client is resolved by its name.");
 
     // The builder over the application's container: the verbs write there, and the container builds the client.
     private sealed record Registration(string Name, IServiceCollection Services) : IZabbixClientBuilder;

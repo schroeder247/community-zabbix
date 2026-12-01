@@ -5,9 +5,9 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
 <Project Sdk="Microsoft.NET.Sdk">
   <!--
     The SDK: the root (ZabbixClient), the JSON-RPC transport over the platform's own HTTP pipeline, the generated
-    clients, the pull tree and its watcher, redaction, and the in-memory store and the store builder. The framed-TCP
-    wire is Zabbix.Wire and the hosts are Zabbix.Agent (docs/adr/0006-protocol-split.md), so an application that only
-    calls the API takes neither a TLS stack nor the hosting stack.
+    clients, the pull tree and its watcher, and redaction. The framed-TCP wire is Zabbix.Wire, and the hosts with their
+    stores are Zabbix.Agent (docs/adr/0006-protocol-split.md), so an application that only calls the API takes neither a
+    TLS stack nor the hosting stack.
   -->
   <PropertyGroup>
     <RootNamespace>Community.Zabbix</RootNamespace>

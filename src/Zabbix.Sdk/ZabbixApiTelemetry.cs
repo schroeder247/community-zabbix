@@ -10,7 +10,7 @@ namespace Community.Zabbix;
 /// <summary>
 /// Provides the JSON-RPC API layer's traces and metrics: one client span and one <see cref="CallDuration"/> sample per
 /// call, written by one Start/Finish pair so the two always agree, under <see cref="ZabbixTelemetryNames.Api"/>. An
-/// application subscribes to every SDK layer with <c>AddSource(ZabbixTelemetryNames.Subscription)</c> / <c>AddMeter(ZabbixTelemetryNames.Subscription)</c> (<c>Zabbix.*</c>),
+/// application subscribes to every SDK layer with <c>AddSource(ZabbixTelemetryNames.Subscription)</c> / <c>AddMeter(ZabbixTelemetryNames.Subscription)</c> (<c>Community.Zabbix.*</c>),
 /// or to this one by <see cref="SourceName"/> and <see cref="MeterName"/>.
 /// </summary>
 /// <remarks>

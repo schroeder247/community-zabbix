@@ -24,6 +24,9 @@ public static class ZabbixJson
 
     /// <summary>Gets the read-only options the SDK serializes the API with.</summary>
     /// <value>Options whose resolver is <see cref="TypeInfoResolver"/>; they cannot be changed.</value>
-    /// <example><c>JsonSerializer.Serialize(host, ZabbixJson.Options)</c> writes a <see cref="ZabbixHost"/> as <c>host.create</c> takes it.</example>
+    /// <example>
+    /// <c>JsonSerializer.Serialize(request, ZabbixJson.Options)</c> writes a <see cref="ZabbixHostCreateRequest"/> as
+    /// <c>host.create</c> takes it; a read record such as <see cref="ZabbixHost"/> is what <c>host.get</c> returns, not a request.
+    /// </example>
     public static JsonSerializerOptions Options => ZabbixApiJson.Default.Options;
 }

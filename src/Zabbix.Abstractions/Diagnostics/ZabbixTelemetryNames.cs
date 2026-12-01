@@ -14,7 +14,7 @@ namespace Community.Zabbix.Diagnostics;
 /// ids: 1000–1999 the wire (<c>WireLog</c>: 10xx the sender, 11xx the exchange, 12xx the getter, 13xx the server wire);
 /// 2000–3999 the agent package (<c>StoreLog</c> 20xx–21xx, <c>AgentLog</c> 30xx and up); 4000–5999 the API client
 /// (<c>ApiLog</c> 40xx, <c>TreeLog</c> 50xx); 6000–7999 the proxy package (<c>ListenerLog</c> 60xx and up,
-/// <c>ProxyLog</c> 70xx); 14000–14999 the PowerShell modules. An id never moves once released and is never reused.
+/// <c>ProxyLog</c> 70xx); 8000–8999 the .NET applications package (<c>DotNetLog</c>); 14000–14999 the PowerShell modules. An id never moves once released and is never reused.
 /// </remarks>
 public static class ZabbixTelemetryNames
 {

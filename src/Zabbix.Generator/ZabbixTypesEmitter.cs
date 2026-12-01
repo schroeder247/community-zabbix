@@ -6,7 +6,8 @@ using System.Xml.Linq;
 namespace Community.Zabbix.Generator;
 
 /// <summary>
-/// Generates the text of <c>Community.Zabbix.types.ps1xml</c>, the module's generated, checked-in type data. Each
+/// Generates the text of <c>Community.Zabbix.types.ps1xml</c>, the module's type data, written at build time under
+/// <c>obj/</c> and never checked in (ADR 0004). Each
 /// <c>role: request/nested-request/get</c> record registers <c>Zabbix.PowerShell.ZabbixRecordConverter</c> as its
 /// <c>&lt;TypeConverter&gt;</c>, so a bare hashtable binds to it through PowerShell's own parameter binder; each
 /// <c>role: read</c> record registers <c>Zabbix.PowerShell.ZabbixAdditionalFieldsAdapter</c> as its

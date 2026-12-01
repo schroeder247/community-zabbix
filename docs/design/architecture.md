@@ -31,7 +31,7 @@ that space and earns its surface by being honest about which axes it spans:
 | `ZabbixValue` | one (host, key) at one instant | — (the sample; a record) |
 | `ZabbixItemNode` | key, live on one host | `Watch`, `GetLatestAsync`, `GetLastValueAsync`/`FindLastValueAsync`, `GetHistoryAsync(range)` |
 | `ZabbixHostNode` | key set, live on one host | `Items[key]` and the enumeration of its items, `ExistsAsync` |
-| `ZabbixClient` (root) | host × key, live | `Host(name)`, `Group(name)` (a view) |
+| `ZabbixClient` (root) | host × key, live | `Hosts["web-01"]`, `HostGroups["Linux"]` (a view), `AllHosts` |
 
 Each axis keeps its own verb because each axis has its own geometry. The **host** axis is a flat set
 (a host is in many groups, has many templates, is placed on at most one proxy — so groups, templates
@@ -39,8 +39,8 @@ and proxies are *selections* over the set, never rungs of a tree). The **key** a
 structured names per host (`name[param, …]`; no tree, so no subtree verb — `Items[key]` and LINQ's `Where`
 are enough). The **time** axis is a stream: `Watch` for live, `GetHistoryAsync(range)` for the record.
 
-The navigation verbs are **methods that mint sub-clients** (`Host(name)`, `Group(name)`, `Item(key)`), not indexers:
-minting costs no call, an indexer must not do I/O, and a name's absence is known only when it is read. The first read of
+The navigation is **indexers that mint sub-clients** (`Hosts["web-01"]`, `HostGroups["Linux"]`, `Items[key]`): minting
+costs no call, so an indexer does no I/O, and a name's absence is known only when it is read. The first read of
 a missing name throws `ZabbixNotFoundException` (a `KeyNotFoundException`); `ExistsAsync` is the Tester-Doer beside it.
 
 Everything else Zabbix has is one of three things about that function, and the SDK says which:
@@ -77,9 +77,9 @@ container of their own, and that client is the caller's ([ADR 0013](../adr/0013-
 The root and the tree's nodes are mockable as the Azure guidelines ask: protected parameterless constructors and
 virtual members, and constructors without default parameters ([Azure SDK .NET
 guidelines](https://azure.github.io/azure-sdk/dotnet_introduction.html), `dotnet-client-constructor-for-mocking`,
-`dotnet-client-constructor-no-default-params`). The generated `ZabbixApi` and its clients are too: `ZabbixApi` has a
-protected constructor and a virtual client per object, and every generated client a protected constructor beside the
-public one. The builder that `AddZabbixClient` returns
+`dotnet-client-constructor-no-default-params`). The generated clients are too: each has a protected constructor (the
+one that takes the transport is internal), the root hands each out through a virtual property, and a client's shorter
+overload calls through to the longest, which is virtual (member overloading). The builder that `AddZabbixClient` returns
 carries the verbs a container user needs: `WithCredential`, `ConfigureHttpClientBuilder`, `ConfigureResilience` and
 `AddResilience`, and every builder of a component that connects to a server over the wire has the last two as well. The wire's
 real transport is public too: `ZabbixWireLink` connects to a node list and hands out the `ZabbixExchangeCallback` every wire
@@ -152,8 +152,9 @@ emitted, whatever each item's own `delay` (a `lastvalue` poll would see only the
 between ticks); the item set is refreshed on its own interval, a failed tick is counted and logged, and the watcher
 stops with its client. `Start-ZbxWatch` in the PowerShell module is a thin consumer of this node.
 
-**Data travels up.** A host's stream *is* its items' merged; the server's is its hosts' merged — one
-bounded channel with one writer per child. The collection is the merge; there is no `WatchAll`.
+**Data travels up.** A node's stream is every item beneath it, read at the node's own depth: a tick asks one
+`item.get` for the node's items and one paged `history.get` per value type, merged into clock order, never a channel
+per child. The collection is the merge; there is no `WatchAll`.
 
 **Identity is stamped on the way up.** A `ZabbixValue` already carries `Host` and `Key`; a watcher
 adds nothing, because the sample is flat by construction.
@@ -399,7 +400,7 @@ missing from the connected version, and a request field the version refuses, is 
 
 The design names these and the code does not have them yet:
 
-- `TrendsAsync(range)` on the nodes, and `Templates`/`Proxies` views beside `Group(name)`;
+- `TrendsAsync(range)` on the nodes, and `Templates`/`Proxies` views beside `HostGroups["Linux"]`;
 - a per-node interval in a watch plan (every node passes the caller's plan through);
 - the per-endpoint `PartitionedRateLimiter<Uri>` in front of the API;
 - Zabbix preprocessing on the proxy;

@@ -26,7 +26,7 @@ internal static class ZabbixEnumDefaults
     {
         if (e.Members.Any(m => m.Value == 0) || e.Members.Any(m => m.Name == None)) return e;
         string summary = e.Flags
-            ? "None of the values: the empty set, which no <c>" + e.Family + "_*</c> define names."
+            ? "None of the values: the empty set, which no <c>" + e.Family + "_*</c> define names, so the server refuses it."
             : "No value: the type's default, which no <c>" + e.Family + "_*</c> define names, so the server refuses it.";
         return e with { Members = [new EnumMember(None, 0, null, summary, null, null), .. e.Members] };
     }

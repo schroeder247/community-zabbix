@@ -174,8 +174,8 @@ public sealed partial class AdversarialDesignConformanceTests
     /// <summary>
     /// A public class is sealed (a leaf) or
     /// abstract (a designed base). An unsealed concrete class is an extension point nobody designed. Exempt, computed: a
-    /// mockable client — every public instance method virtual (the generated <c>Zabbix*Client</c>s, the Azure SDK client
-    /// pattern); a concrete base that sealed public types of the same libraries extend, a designed base that is
+    /// mockable client — every public instance method virtual, or a shorter overload calling through to a virtual one
+    /// (the generated <c>Zabbix*Client</c>s, the Azure SDK client pattern with the member-overloading rule); a concrete base that sealed public types of the same libraries extend, a designed base that is
     /// also used as it is, the <c>ConsoleFormatterOptions</c> → <c>SimpleConsoleFormatterOptions</c>/<c>JsonConsoleFormatterOptions</c>
     /// shape of <c>Microsoft.Extensions.Logging.Console</c>. <c>Zabbix.ZabbixListenerOptions</c> is that shape
     /// (a bare listener's, a push agent's trapper's and a proxy's trapper's options; <c>ZabbixPassiveAgentOptions</c>, sealed,
