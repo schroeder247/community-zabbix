@@ -30,6 +30,7 @@ await using ZabbixWireClient wire = ZabbixWireClient.CreateBuilder().WithServer(
 | `HttpRequestException` | The request couldn't be sent, the reply was an HTTP error status, the circuit is open, or the concurrency limit was reached. | Check the address and the network. Its message says which. |
 | `TimeoutException` | The call passed its deadline. | Raise the timeout, or ask for less. See [Retries](guides/api-client.md). |
 | `ZabbixApiException` with `Kind` `NotAuthorized`, `SessionTerminated`, `TokenExpired`, or `LoginFailed` | The credential isn't accepted. | Check the token or the user name and password. |
+| `ZabbixMfaRequiredException` | The user's group requires multi-factor authentication, which the API can't complete. | Use an API token for this user. |
 | `ZabbixApiException` with `Kind` `AuthorizationHeaderRefused` | The call sent a token to a method that must be called without one. | Call that method on a client built with `ZabbixCredential.Anonymous`. |
 | `ZabbixApiException` with `Kind` `Permission` or `PermissionOrNotFound` | The user may not do this, or the object doesn't exist. Zabbix doesn't say which, though for a super admin it means the object doesn't exist. | Check the id, and the user's role and permissions. |
 | `ZabbixApiException` with `Kind` `Validation` | The server refused the request's values. | Read `Message`, which holds the server's reason. |

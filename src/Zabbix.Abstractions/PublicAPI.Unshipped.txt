@@ -231,6 +231,10 @@ Community.Zabbix.ZabbixItemsBuilderExtensions.extension(Community.Zabbix.IZabbix
 Community.Zabbix.ZabbixItemsBuilderExtensions.extension<TBuilder>(TBuilder)
 Community.Zabbix.ZabbixItemsBuilderExtensions.extension<TBuilder>(TBuilder).AddItems(Community.Zabbix.ZabbixItemProvider! provider) -> TBuilder
 Community.Zabbix.ZabbixItemsBuilderExtensions.extension<TBuilder>(TBuilder).AddItems(System.Func<System.IServiceProvider!, Community.Zabbix.ZabbixItemProvider!>! factory) -> TBuilder
+Community.Zabbix.ZabbixMfaRequiredException
+Community.Zabbix.ZabbixMfaRequiredException.ZabbixMfaRequiredException() -> void
+Community.Zabbix.ZabbixMfaRequiredException.ZabbixMfaRequiredException(string! message) -> void
+Community.Zabbix.ZabbixMfaRequiredException.ZabbixMfaRequiredException(string! message, System.Exception! innerException) -> void
 Community.Zabbix.ZabbixOutput
 Community.Zabbix.ZabbixOutput.Keyword.get -> string!
 Community.Zabbix.ZabbixOutput<TRecord>

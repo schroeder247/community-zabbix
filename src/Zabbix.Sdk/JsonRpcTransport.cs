@@ -70,9 +70,30 @@ internal sealed class JsonRpcTransport(
         ReadOnlyMemory<byte> envelope = ZabbixRequestJson.Envelope(method, parameters, parametersInfo, id);
         ZabbixOperation operation = telemetry.Start(method, endpoint);
         ApiLog.Requesting(logger, method, id);
+        bool asking = false;                                                    // waiting on the credential for a token
         try
         {
-            T result = await SendRenewingOnceAsync(method, envelope, read, state, id, operation, cancellationToken).ConfigureAwait(false);
+            T result;
+            // A session the server refused before running the method is renewed once: the credential forgets it, the
+            // request goes again with the next token, and a second refusal is the caller's (ZabbixCredential.Invalidate).
+            for (int attempt = 0; ; attempt++)
+            {
+                asking = true;
+                string? token = ZabbixHttp.IsAnonymous(method)
+                    ? null
+                    : await credential.GetTokenAsync(new ZabbixTokenRequestContext(this, method, time), cancellationToken).ConfigureAwait(false);
+                asking = false;
+                try
+                {
+                    result = await SendOnceAsync(method, envelope, read, state, id, token, cancellationToken).ConfigureAwait(false);
+                    break;
+                }
+                catch (ZabbixApiException refusal) when (attempt == 0 && token is { Length: > 0 } && credential.Invalidate(token, refusal))
+                {
+                    ApiLog.SessionRenewing(logger, method, id, refusal.Kind);
+                    ZabbixLayerTelemetry.Event(operation, "zabbix.api.session.renew");
+                }
+            }
             telemetry.Finish(operation);
             if (logger.IsEnabled(LogLevel.Debug))
             {
@@ -80,6 +101,15 @@ internal sealed class JsonRpcTransport(
                 ApiLog.Replied(logger, method, id, elapsed);
             }
             return result;
+        }
+        catch (Exception unissued) when (asking && !(unissued is OperationCanceledException && cancellationToken.IsCancellationRequested))
+        {
+            // The credential gave no token, so nothing of this call was sent: a refused login was logged and traced once,
+            // by the login's own exchange, and this call ends as the credential's failure, never as an answer it got.
+            string errorType = ZabbixApiTelemetry.CredentialErrorType(unissued);
+            ApiLog.Failed(logger, method, id, errorType, unissued);
+            telemetry.Finish(operation, unissued, errorType);
+            throw;
         }
         catch (ZabbixApiException refusal)
         {
@@ -120,29 +150,6 @@ internal sealed class JsonRpcTransport(
         RateLimiterRejectedException limited => new HttpRequestException(HttpRequestError.Unknown, $"The {method} call was not sent: the pipeline's concurrency limit was reached.", limited),
         _ => failure,
     };
-
-    // A session the server refused before running the method is renewed once: the credential forgets it, the request goes
-    // again with the next token, and a second refusal is the caller's (ZabbixCredential.Invalidate).
-    private async Task<T> SendRenewingOnceAsync<T, TState>(
-        string method, ReadOnlyMemory<byte> envelope, ResultReader<TState, T> read, TState state,
-        long id, ZabbixOperation operation, CancellationToken cancellationToken)
-    {
-        for (int attempt = 0; ; attempt++)
-        {
-            string? token = ZabbixHttp.IsAnonymous(method)
-                ? null
-                : await credential.GetTokenAsync(new ZabbixTokenRequestContext(this, method, time), cancellationToken).ConfigureAwait(false);
-            try
-            {
-                return await SendOnceAsync(method, envelope, read, state, id, token, cancellationToken).ConfigureAwait(false);
-            }
-            catch (ZabbixApiException refusal) when (attempt == 0 && token is { Length: > 0 } && credential.Invalidate(token, refusal))
-            {
-                ApiLog.SessionRenewing(logger, method, id, refusal.Kind);
-                ZabbixLayerTelemetry.Event(operation, "zabbix.api.session.renew");
-            }
-        }
-    }
 
     private async Task<T> SendOnceAsync<T, TState>(
         string method, ReadOnlyMemory<byte> envelope, ResultReader<TState, T> read, TState state,

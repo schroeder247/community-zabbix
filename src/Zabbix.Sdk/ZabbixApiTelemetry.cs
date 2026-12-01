@@ -64,6 +64,15 @@ internal sealed class ZabbixApiTelemetry : ZabbixLayerTelemetry
         });
     }
 
+    /// <summary>
+    /// The <c>error.type</c> of a call whose credential gave no token, so nothing of it was sent: a refused login by its
+    /// kind (<c>login_failed</c>), since its code is the login's own reply's, on the login's own span; any other failure by
+    /// its own type (<c>mfa_required</c>, <c>timeout</c>).
+    /// </summary>
+    /// <param name="failure">What the credential threw.</param>
+    /// <returns>The error type.</returns>
+    internal static string CredentialErrorType(Exception failure) => failure is ZabbixApiException refusal ? KindName(refusal.Kind) : ZabbixErrorType.Of(failure);
+
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Globalization", "CA1308:Normalize strings to uppercase", Justification = "OpenTelemetry attribute values are snake_case by convention.")]
     private static string KindName(ZabbixApiErrorKind kind) => kind switch
     {

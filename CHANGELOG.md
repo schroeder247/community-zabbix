@@ -731,6 +731,12 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
 - **Breaking: a Zabbix version is a `System.Version` everywhere.** `ApiInfo.GetVersionAsync` returned the server's text,
   and a proxy's `Version` (and the `proxy.get` filter on it) was Zabbix's packed number (70002); they are now `Version`
   (`7.0.2`), the packed form read and written by its own converter, as ADR 0013 §7 has it.
+- **A credential's failures are the credential's, and one credential serves one server.** A refused login was logged a
+  second time as the outer call's failure (event 4001 for a `host.get` never sent) and counted on that call's span; it is
+  now the credential's own. A login that needs multi-factor authentication throws `ZabbixMfaRequiredException`, still an
+  `AuthenticationException`, with `error.type` `mfa_required` where telemetry said `tls_handshake_failed`. A
+  `ZabbixSessionCredential` shared by clients of two servers keeps a session for each, where it handed each server the
+  other's and logged in again on almost every switch.
 
 ### Known limitations
 

@@ -8,6 +8,11 @@ namespace Community.Zabbix;
 /// <see cref="ZabbixTokenRequestContext"/> it may log in through. Two are built in: an API token, and a session
 /// that logs in with a user name and password.
 /// </summary>
+/// <remarks>
+/// As a <c>TokenCredential</c> is, one instance may be shared by several clients, of one server or of several. A credential
+/// that logs in keeps what it obtains for each <see cref="ZabbixTokenRequestContext.Transport"/>, which is one client's
+/// server, so a session one server issued is never sent to another; <see cref="ZabbixSessionCredential"/> does.
+/// </remarks>
 public abstract class ZabbixCredential
 {
     /// <summary>No credential: requests go out anonymous, so only the methods that need no authentication answer.</summary>

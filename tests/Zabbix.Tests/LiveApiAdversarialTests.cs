@@ -1,7 +1,6 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.Globalization;
-using System.Security.Authentication;
 using System.Text.Json;
 
 namespace Community.Zabbix.Tests;
@@ -55,8 +54,8 @@ public sealed class LiveApiAdversarialTests
         scope.Delete("user", user);
         using var caller = new ZabbixClient(scope.Target.Endpoint, new ZabbixSessionCredential(scope.Name("user"), password));
 
-        AuthenticationException refused = await Assert.ThrowsAsync<AuthenticationException>(() => caller.HostGroups.GetAsync(new ZabbixHostGroupGetParameters { Limit = 1 }, Cancel));
-        await Assert.ThrowsAsync<AuthenticationException>(() => caller.HostGroups.GetAsync(new ZabbixHostGroupGetParameters { Limit = 1 }, Cancel));
+        ZabbixMfaRequiredException refused = await Assert.ThrowsAsync<ZabbixMfaRequiredException>(() => caller.HostGroups.GetAsync(new ZabbixHostGroupGetParameters { Limit = 1 }, Cancel));
+        await Assert.ThrowsAsync<ZabbixMfaRequiredException>(() => caller.HostGroups.GetAsync(new ZabbixHostGroupGetParameters { Limit = 1 }, Cancel));
 
         Assert.Contains("multi-factor", refused.Message, StringComparison.Ordinal);
         Assert.DoesNotContain(scope.Name("user"), refused.Message, StringComparison.Ordinal);    // a user name is never in a message
@@ -77,7 +76,7 @@ public sealed class LiveApiAdversarialTests
         var credential = new ZabbixSessionCredential(scope.Name("user"), password);
         var caller = new ZabbixClient(scope.Target.Endpoint, credential);
         await caller.Users.GetAsync(new ZabbixUserGetParameters { Limit = 1 }, Cancel);
-        string session = credential.Session!;
+        string session = credential.SessionOf(caller.Transport)!;
         await scope.Server.RpcAsync("user.checkAuthentication", new { sessionid = session });             // live before
 
         await caller.DisposeAsync();

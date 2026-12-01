@@ -32,8 +32,8 @@ public sealed class SessionCredentialTests
         /// </summary>
         public Func<int, string> Login { get; init; } = index => User(index, mfaid: 0);
 
-        public static string User(int index, int mfaid)
-            => "\"result\":" + $$"""{"userid":"1","username":"Admin","roleid":"3","mfaid":{{mfaid}},"sessionid":"session-{{index}}","debug_mode":0}""";
+        public static string User(int index, int mfaid, string session = "session-")
+            => "\"result\":" + $$"""{"userid":"1","username":"Admin","roleid":"3","mfaid":{{mfaid}},"sessionid":"{{session}}{{index}}","debug_mode":0}""";
 
         public Func<string?, string> Call { get; init; } = _ => "\"result\":[]";
 
@@ -95,8 +95,8 @@ public sealed class SessionCredentialTests
         using var server = new SessionServer { Login = index => SessionServer.User(index, mfaid: 1) };
         using Harness harness = Build(server, new ZabbixSessionCredential("mfa-person-7c", "zabbix"));
 
-        var first = await Assert.ThrowsAsync<System.Security.Authentication.AuthenticationException>(() => HostGet(harness, TestContext.Current.CancellationToken));
-        var second = await Assert.ThrowsAsync<System.Security.Authentication.AuthenticationException>(() => HostGet(harness, TestContext.Current.CancellationToken));
+        var first = await Assert.ThrowsAsync<ZabbixMfaRequiredException>(() => HostGet(harness, TestContext.Current.CancellationToken));
+        var second = await Assert.ThrowsAsync<ZabbixMfaRequiredException>(() => HostGet(harness, TestContext.Current.CancellationToken));
 
         Assert.Contains("multi-factor", first.Message, StringComparison.Ordinal);
         Assert.DoesNotContain("mfa-person-7c", first.Message, StringComparison.Ordinal);       // a user name is personal: never in a message
@@ -131,7 +131,7 @@ public sealed class SessionCredentialTests
 
         Assert.Equal(["user.login", "host.get", "user.logout"], server.Methods);
         Assert.Equal(["session-1", "session-1"], server.Bearers);                                 // the session it ends is its own
-        Assert.Null(credential.Session);                                                          // the next request logs in again
+        Assert.Null(credential.SessionOf(zabbix.Transport));                                      // the next request logs in again
         Assert.Contains(logger.Collector.GetSnapshot(), record => record.Id.Id == 4006 && record.Level == Microsoft.Extensions.Logging.LogLevel.Debug);
     }
 
@@ -150,7 +150,7 @@ public sealed class SessionCredentialTests
         Assert.Equal(["user.login", "host.get", "host.get"], server.Methods);
         await harness.Provider.DisposeAsync();
         Assert.Equal("user.logout", server.Methods.Last());
-        Assert.Null(credential.Session);
+        Assert.Null(credential.SessionOf(harness.Transport));
         Assert.Throws<ObjectDisposedException>(() => zabbix.AllHosts);
     }
 
@@ -203,7 +203,7 @@ public sealed class SessionCredentialTests
         await HostGet(harness, TestContext.Current.CancellationToken);
 
         await ServerOf(harness).LogOffAsync(TestContext.Current.CancellationToken);
-        Assert.Null(credential.Session);
+        Assert.Null(credential.SessionOf(harness.Transport));
         await HostGet(harness, TestContext.Current.CancellationToken);
 
         Assert.Equal(["user.login", "host.get", "user.logout", "user.login", "host.get"], server.Methods);
@@ -283,7 +283,7 @@ public sealed class SessionCredentialTests
 #pragma warning restore CA1849
 
         Assert.Equal(["user.login", "host.get"], server.Methods);
-        Assert.Equal("session-1", credential.Session);
+        Assert.Equal("session-1", credential.SessionOf(harness.Transport));
     }
 
     [Fact]
@@ -416,6 +416,70 @@ public sealed class SessionCredentialTests
         await HostGet(harness, TestContext.Current.CancellationToken);
 
         Assert.Equal(2, asked);
+    }
+
+    [Fact]
+    public async Task A_refused_login_is_logged_once_as_the_login_s_and_the_call_ends_as_the_credential_s()
+    {
+        var time = new FakeTimeProvider();
+        using var server = new SessionServer { Login = _ => Blocked };
+        using Harness harness = Build(server, new ZabbixSessionCredential("Admin", "wrong"), time);
+        using var capture = new ApiTelemetryCapture(harness.Provider);
+
+        await Assert.ThrowsAsync<ZabbixApiException>(() => HostGet(harness, TestContext.Current.CancellationToken));
+        await Assert.ThrowsAsync<ZabbixApiException>(() => HostGet(harness, TestContext.Current.CancellationToken));   // answered from memory
+
+        // The server answered user.login, once, and that exchange says so; host.get was never sent, and never answered.
+        FakeLogRecord refused = Assert.Single(harness.Logs.GetSnapshot(), record => record.Id.Id == 4001);
+        Assert.Contains("user.login", refused.Message, StringComparison.Ordinal);
+        Assert.Equal(["user.login"], server.Methods);
+        Assert.Equal("-32500", Assert.Single(capture.Spans, span => span.OperationName == "user.login").GetTagItem("error.type"));
+        List<System.Diagnostics.Activity> calls = [.. capture.Spans.Where(span => span.OperationName == "host.get")];
+        Assert.Equal(2, calls.Count);
+        Assert.All(calls, call =>
+        {
+            Assert.Equal("login_failed", call.GetTagItem("error.type"));
+            Assert.Null(call.GetTagItem("rpc.response.status_code"));                          // no reply of its own
+        });
+    }
+
+    [Fact]
+    public async Task A_user_who_must_complete_multi_factor_authentication_is_not_a_refused_tls_handshake()
+    {
+        using var server = new SessionServer { Login = index => SessionServer.User(index, mfaid: 1) };
+        using Harness harness = Build(server, new ZabbixSessionCredential("Admin", "zabbix"));
+        using var capture = new ApiTelemetryCapture(harness.Provider);
+
+        var refused = await Assert.ThrowsAnyAsync<System.Security.Authentication.AuthenticationException>(() => HostGet(harness, TestContext.Current.CancellationToken));
+
+        Assert.Equal("mfa_required", Zabbix.Diagnostics.ZabbixErrorType.Of(refused));
+        Assert.Equal("mfa_required", Assert.Single(capture.Spans, span => span.OperationName == "host.get").GetTagItem("error.type"));
+    }
+
+    [Fact]
+    public async Task One_credential_shared_by_two_servers_keeps_a_session_for_each()
+    {
+        // Each server knows only the sessions it issued, as Zabbix does: another server's session is "terminated".
+        using var first = new SessionServer { Login = index => SessionServer.User(index, mfaid: 0, session: "first-"), Call = bearer => bearer == "first-1" ? "\"result\":[]" : Terminated };
+        using var second = new SessionServer { Login = index => SessionServer.User(index, mfaid: 0, session: "second-"), Call = bearer => bearer == "second-1" ? "\"result\":[]" : Terminated };
+        var credential = new ZabbixSessionCredential("Admin", "zabbix");
+        using Harness one = Build(first, credential);
+        using Harness other = Build(second, credential);
+
+        for (int round = 0; round < 2; round++)
+        {
+            await HostGet(one, TestContext.Current.CancellationToken);
+            await HostGet(other, TestContext.Current.CancellationToken);
+        }
+        await ServerOf(one).LogOffAsync(TestContext.Current.CancellationToken);
+
+        Assert.Equal(1, first.Logins);
+        Assert.Equal(1, second.Logins);
+        Assert.Equal(["first-1", "first-1", "first-1"], first.Bearers);                          // two calls and its own logout
+        Assert.Equal(["second-1", "second-1"], second.Bearers);
+        Assert.DoesNotContain(one.Logs.GetSnapshot().Concat(other.Logs.GetSnapshot()), record => record.Id.Id == 4004);   // no session was refused
+        await HostGet(other, TestContext.Current.CancellationToken);                              // the other server's session outlives the first's logout
+        Assert.Equal(1, second.Logins);
     }
 
     [Fact]

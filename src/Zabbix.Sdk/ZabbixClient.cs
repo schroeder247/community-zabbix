@@ -409,7 +409,7 @@ public partial class ZabbixClient : IZabbixNode, IDisposable, IAsyncDisposable
     public virtual Task LogOffAsync(CancellationToken cancellationToken = default)
     {
         ThrowIfDisposed();
-        return _credential is ZabbixSessionCredential { Session: { } session } login ? EndSessionAsync(login, session, cancellationToken) : Task.CompletedTask;
+        return _credential is ZabbixSessionCredential login && login.SessionOf(Transport) is { } session ? EndSessionAsync(login, session, cancellationToken) : Task.CompletedTask;
     }
 
     // Past the disposal check: DisposeAsync marks the client disposed before it logs the session out.
@@ -585,7 +585,7 @@ public partial class ZabbixClient : IZabbixNode, IDisposable, IAsyncDisposable
     private async ValueTask ReleaseHeldAsync()
     {
         if (IsShared || Interlocked.Exchange(ref _disposedFlag, 1) != 0) return;
-        if (_credential is ZabbixSessionCredential { Session: { } session } login) await LogOutQuietlyAsync(login, session).ConfigureAwait(false);
+        if (_credential is ZabbixSessionCredential login && login.SessionOf(Transport) is { } session) await LogOutQuietlyAsync(login, session).ConfigureAwait(false);
         await _disposed.CancelAsync().ConfigureAwait(false);
         _disposed.Dispose();
         lock (_gate) _apiVersion?.Dispose();                                         // cancelled through the link above

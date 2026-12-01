@@ -286,6 +286,7 @@ every type, and a refusal thrown as an `InvalidDataException` is indistinguishab
 | `ZabbixSenderIncompleteException` | `IOException` | a send of several frames stopped at a failed one after earlier frames were taken; it carries what was taken and what was not confirmed, the failed frame's exception inside |
 | `ZabbixSenderCanceledException` | `OperationCanceledException` | the caller cancelled a send of several frames after earlier frames were taken; it carries the same as the incomplete send, and its `CancellationToken` is the caller's |
 | `ZabbixVersionException` | `NotSupportedException` | the server's version does not have the method or field; nothing was sent |
+| `ZabbixMfaRequiredException` | `AuthenticationException` | a session credential's user must complete multi-factor authentication, which the API can't; its `error.type` is `mfa_required`, since any other `AuthenticationException` is a refused TLS handshake |
 | `ZabbixNotFoundException` | `KeyNotFoundException` | a sub-client's name or key matched nothing |
 
 Everything else is the most specific standard type: `SocketException` (no node reachable), `IOException` (a lost

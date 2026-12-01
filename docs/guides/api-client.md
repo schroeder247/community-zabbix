@@ -113,7 +113,9 @@ await using var client = new ZabbixClient("https://zabbix.example/", new Network
   for a write, because Zabbix authenticates before it runs the method.
 - A refused login is answered from memory for `LoginBackoff` (30 seconds), because Zabbix blocks an account after repeated failures.
 - A user whose group requires multi-factor authentication can't log in through the API. The login throws
-  `AuthenticationException`. Use an API token.
+  `ZabbixMfaRequiredException`, an `AuthenticationException` whose `error.type` is `mfa_required`. Use an API token.
+- One credential can serve several clients, of one server or of several. It keeps a session for each client, so a session
+  one server issued never goes to another.
 - To keep the password out of the process between logins, pass a provider: `new ZabbixSessionCredential(user, provider)`, where
   `provider` is a `Func<CancellationToken, ValueTask<string>>`.
 
@@ -322,6 +324,7 @@ catch (ZabbixApiException e) when (e.Kind == ZabbixApiErrorKind.Validation)
 | The server's version lacks the method or field | `ZabbixVersionException`, before the request |
 | The request couldn't be sent, the reply is an HTTP error status, the circuit is open, or the concurrency limit is reached | `HttpRequestException` |
 | The call passed its deadline | `TimeoutException` |
+| A session credential's user must complete multi-factor authentication, which the API can't | `ZabbixMfaRequiredException`, an `AuthenticationException` |
 | The reply isn't JSON-RPC (the frontend's HTML page, when the endpoint lacks `api_jsonrpc.php`), has the wrong shape, or is larger than `MaxResponseContentBytes` | `InvalidDataException`. For a reply that isn't JSON-RPC, the message names the endpoint and the `api_jsonrpc.php` to use. |
 | The reply opens as JSON and then isn't, or its `result` doesn't fit the record | `JsonException` |
 
