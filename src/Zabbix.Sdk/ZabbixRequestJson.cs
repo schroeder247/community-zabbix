@@ -3,6 +3,7 @@
 using System.Buffers;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
 
@@ -41,13 +42,36 @@ internal static class ZabbixRequestJson
             writer.WriteNumber("id"u8, id);
             writer.WriteEndObject();
         }
-        ReadOnlySpan<byte> written = buffer.WrittenSpan;
-        if (written.IndexOf("\\uFFFD"u8) >= 0 || written.IndexOf("\uFFFD"u8) >= 0)
-        {
-            using var nowhere = new Utf8JsonWriter(Stream.Null);
-            JsonSerializer.Serialize(nowhere, parameters, s_strict.GetValue(parametersInfo, static info => Refusing(info)));
-        }
+        RefuseReplaced(buffer.WrittenSpan, parameters, parametersInfo);
         return buffer.WrittenMemory;
+    }
+
+    /// <summary>
+    /// The parameters as the JSON node a request is built from (a count's, an emulated method's), refused as
+    /// <see cref="Envelope"/> refuses them: a node's strings are written as they are, never through the refusing converter,
+    /// so the check runs on the typed parameters, before the node exists.
+    /// </summary>
+    /// <exception cref="ArgumentException">A string in <paramref name="parameters"/> holds a lone surrogate.</exception>
+    public static JsonNode? Node<TParameters>(TParameters parameters, JsonTypeInfo<TParameters> parametersInfo)
+    {
+        var buffer = new ArrayBufferWriter<byte>();
+        using (var writer = new Utf8JsonWriter(buffer))
+        {
+            JsonSerializer.Serialize(writer, parameters, parametersInfo);
+        }
+        RefuseReplaced(buffer.WrittenSpan, parameters, parametersInfo);
+        return JsonNode.Parse(buffer.WrittenSpan,
+            new JsonNodeOptions { PropertyNameCaseInsensitive = parametersInfo.Options.PropertyNameCaseInsensitive },
+            new JsonDocumentOptions { MaxDepth = parametersInfo.Options.MaxDepth });
+    }
+
+    // Bytes that hold U+FFFD (escaped, the default encoder's form, or raw) are written again, to nowhere, through the same
+    // type info with the refusing converter, which throws when the writer put U+FFFD in place of a lone surrogate.
+    private static void RefuseReplaced<TParameters>(ReadOnlySpan<byte> written, TParameters parameters, JsonTypeInfo<TParameters> parametersInfo)
+    {
+        if (written.IndexOf("\\uFFFD"u8) < 0 && written.IndexOf("\uFFFD"u8) < 0) return;
+        using var nowhere = new Utf8JsonWriter(Stream.Null);
+        JsonSerializer.Serialize(nowhere, parameters, s_strict.GetValue(parametersInfo, static info => Refusing(info)));
     }
 
     private static JsonTypeInfo Refusing(JsonTypeInfo info)

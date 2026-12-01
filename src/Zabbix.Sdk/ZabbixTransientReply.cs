@@ -10,16 +10,18 @@ namespace Community.Zabbix;
 /// not start; never a -32500, which the method raised and would raise again, <see cref="ZabbixApiErrorKind.Database"/> included),
 /// which the API delivers with HTTP 200 and the standard retry predicate therefore passes as a success. Zabbix writes the
 /// envelope in the order <c>jsonrpc</c>, <c>result</c>|<c>error</c>, <c>id</c> (<c>CJsonRpc.php</c> <c>processResult</c>,
-/// <c>jsonError</c>), so the first member decides: a <c>result</c> is skipped over, never parsed here.
+/// <c>jsonError</c>), so the first member decides: a <c>result</c> is skipped over, never parsed here. The reply is read from
+/// where the transport reads it (<see cref="JsonRpcTransport.Unprefixed"/>), past a byte order mark and whitespace.
 /// </summary>
 internal static class ZabbixTransientReply
 {
     public static bool IsTransient(HttpResponseMessage response)
     {
         if (!response.IsSuccessStatusCode || response.Content is not ZabbixBufferedContent buffered) return false;
+        ReadOnlySequence<byte> body = JsonRpcTransport.Unprefixed(buffered.Body);
         try
         {
-            return Peek(buffered.Body) == Envelope.Error && Classify(JsonDocument.Parse(buffered.Body));
+            return Peek(body) == Envelope.Error && Classify(JsonDocument.Parse(body));
         }
         catch (JsonException)
         {

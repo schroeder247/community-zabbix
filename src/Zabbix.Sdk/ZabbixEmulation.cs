@@ -8,9 +8,10 @@ namespace Community.Zabbix;
 /// <summary>The JSON-level steps the compositions share.</summary>
 internal static class ZabbixEmulation
 {
-    /// <summary>The request as the JSON object the removed method would have been sent.</summary>
+    /// <summary>The request as the JSON object the removed method would have been sent, a lone surrogate refused as the method's own request refuses one.</summary>
+    /// <exception cref="ArgumentException">The request is not a JSON object, or a string in it holds a lone surrogate.</exception>
     public static JsonObject Object<T>(T request, System.Text.Json.Serialization.Metadata.JsonTypeInfo<T> info)
-        => JsonSerializer.SerializeToNode(request, info) as JsonObject ?? throw new ArgumentException("The request does not serialize to a JSON object.", nameof(request));
+        => ZabbixRequestJson.Node(request, info) as JsonObject ?? throw new ArgumentException("The request does not serialize to a JSON object.", nameof(request));
 
     /// <summary>The request's fields without the ones that name the targets.</summary>
     public static JsonObject Fields(JsonNode request, params string[] without)

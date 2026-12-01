@@ -21,9 +21,10 @@ internal static class ZabbixApiResults
     /// <param name="parameters">What to count.</param>
     /// <param name="info">How the parameters are written.</param>
     /// <returns>The parameters with <c>countOutput</c>.</returns>
+    /// <exception cref="ArgumentException">A string in <paramref name="parameters"/> holds a lone surrogate, which the get refuses too.</exception>
     internal static JsonNode Counting<TParameters>(TParameters parameters, JsonTypeInfo<TParameters> info)
     {
-        JsonObject counting = JsonSerializer.SerializeToNode(parameters, info) as JsonObject
+        JsonObject counting = ZabbixRequestJson.Node(parameters, info) as JsonObject
             ?? throw new InvalidOperationException("A get's parameters are written as a JSON object.");
         counting["countOutput"] = true;
         return counting;

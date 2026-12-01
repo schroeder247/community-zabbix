@@ -31,8 +31,115 @@ public sealed class AdversarialJsonRpcEnvelopeTests
         }
     }
 
-    private static Task<JsonElement> CallAsync(Harness harness)
-        => harness.Transport.SendAsync("host.get", new OutputParameters("extend"), TestJson.Default.OutputParameters, TestContext.Current.CancellationToken);
+    /// <summary>Answers each attempt with what <c>answer</c> builds from the attempt's number, from 1, and the request's id.</summary>
+    private sealed class Attempting(Func<int, string, HttpResponseMessage> answer) : HttpMessageHandler
+    {
+        public int Attempts { get; private set; }
+
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            using JsonDocument envelope = JsonDocument.Parse(await request.Content!.ReadAsStringAsync(cancellationToken));
+            return answer(++Attempts, envelope.RootElement.GetProperty("id").GetInt64().ToString(CultureInfo.InvariantCulture));
+        }
+    }
+
+    private static Task<JsonElement> CallAsync(Harness harness, string method = "host.get")
+        => harness.Transport.SendAsync(method, new OutputParameters("extend"), TestJson.Default.OutputParameters, TestContext.Current.CancellationToken);
+
+    // A read with a transient status is retried: at once here, the retries' backoff is not what is tested.
+    private static Action<IServiceCollection> RetryAtOnce { get; } = services => services.AddZabbixClient().ConfigureResilience(resilience => resilience.Retry.Delay = TimeSpan.Zero);
+
+    // A gateway in front of the frontend answers for itself: its JSON is not this call's envelope, so the status stands,
+    // and a caller's catch (HttpRequestException e) when (e.StatusCode == …) sees it. A read is retried by the status first.
+    [Theory]
+    [InlineData("host.get", HttpStatusCode.TooManyRequests, "{\"message\":\"API rate limit exceeded\"}")]
+    [InlineData("host.create", HttpStatusCode.TooManyRequests, "{\"message\":\"API rate limit exceeded\"}")]
+    [InlineData("host.get", HttpStatusCode.ServiceUnavailable, "{\"message\":\"Service Unavailable\"}")]
+    [InlineData("host.create", HttpStatusCode.ServiceUnavailable, "{\"message\":\"Service Unavailable\"}")]
+    [InlineData("host.create", HttpStatusCode.ServiceUnavailable, "{\"jsonrpc\":\"2.0\",\"error\":{\"code\":-32603,\"message\":\"Internal error.\"},\"id\":999}")]
+    [InlineData("host.create", HttpStatusCode.ServiceUnavailable, "{\"jsonrpc\":\"2.0\",\"result\":[],\"id\":null}")]
+    [InlineData("host.create", HttpStatusCode.BadGateway, "[]")]
+    [InlineData("host.create", HttpStatusCode.BadGateway, "{\"message\":")]
+    public async Task A_failed_status_whose_json_is_not_this_call_s_envelope_keeps_its_status(string method, HttpStatusCode status, string body)
+    {
+        using var handler = new Replying(body, "application/json", status);
+        using Harness harness = TransportHarness.Build(handler, configure: RetryAtOnce);
+
+        HttpRequestException failure = await Assert.ThrowsAsync<HttpRequestException>(() => CallAsync(harness, method));
+
+        Assert.Equal(status, failure.StatusCode);
+    }
+
+    [Theory]
+    [InlineData("{\"jsonrpc\":\"2.0\",\"error\":{\"code\":-32500,\"message\":\"Application error.\",\"data\":\"No permissions.\"},\"id\":ID}")]
+    [InlineData("{\"jsonrpc\":\"2.0\",\"error\":{\"code\":-32700,\"message\":\"Parse error\",\"data\":\"Invalid JSON.\"},\"id\":null}")]
+    [InlineData("\r\n {\"jsonrpc\":\"2.0\",\"error\":{\"code\":-32500,\"message\":\"Application error.\",\"data\":\"No permissions.\"},\"id\":ID}")]
+    public async Task A_failed_status_whose_body_is_this_call_s_envelope_is_the_api_s_refusal(string body)
+    {
+        using var handler = new Replying(body, "application/json", HttpStatusCode.InternalServerError);
+        using Harness harness = TransportHarness.Build(handler, configure: RetryAtOnce);
+
+        await Assert.ThrowsAsync<ZabbixApiException>(() => CallAsync(harness, "host.create"));
+    }
+
+    // The retry gate peeks at the reply as the transport reads it: past a byte order mark and whitespace, a -32603 to a
+    // read is the transient refusal it is, and the read is sent again.
+    [Fact]
+    public async Task A_transient_refusal_behind_a_byte_order_mark_is_retried_for_a_read()
+    {
+        using var handler = new Attempting((attempt, id) => new HttpResponseMessage(HttpStatusCode.OK)
+        {
+            Content = new ByteArrayContent([0xEF, 0xBB, 0xBF, .. Encoding.UTF8.GetBytes(attempt == 1
+                ? "\r\n {\"jsonrpc\":\"2.0\",\"error\":{\"code\":-32603,\"message\":\"Internal error.\",\"data\":\"The frontend could not start.\"},\"id\":" + id + "}"
+                : "{\"jsonrpc\":\"2.0\",\"result\":[],\"id\":" + id + "}")])
+            { Headers = { ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("application/json") } },
+        });
+        using Harness harness = TransportHarness.Build(handler, configure: RetryAtOnce);
+
+        JsonElement result = await CallAsync(harness);
+
+        Assert.Equal(JsonValueKind.Array, result.ValueKind);
+        Assert.Equal(2, handler.Attempts);
+    }
+
+    // A count is the get's parameters with countOutput, and an emulated write the removed method's request, each built as a
+    // JSON node; the node is written from the parameters with the envelope's own refusal, so a lone surrogate is the
+    // caller's argument there too, never sent as U+FFFD.
+    [Theory]
+    [InlineData(0xD800)]
+    [InlineData(0xDC00)]
+    public async Task A_count_refuses_a_lone_surrogate_as_the_get_does(int surrogate)
+    {
+        string lone = "web" + (char)surrogate;                                                  // built here: a lone surrogate does not survive test-case serialization
+        using ScriptedApi api = new ScriptedApi().On("host.get", "[]");
+        using Harness harness = TransportHarness.Build(api);
+        ZabbixClient client = harness.Provider.GetRequiredService<ZabbixClient>();
+
+        await Assert.ThrowsAsync<ArgumentException>(() => client.Hosts.GetAsync(q => q.Tags = [new ZabbixTagFilter { Tag = lone }], TestContext.Current.CancellationToken));
+        await Assert.ThrowsAsync<ArgumentException>(() => client.Hosts.CountAsync(q => q.Tags = [new ZabbixTagFilter { Tag = lone }], TestContext.Current.CancellationToken));
+        await Assert.ThrowsAsync<ArgumentException>(() => client.Hosts.CountAsync(q => q.SearchInventory = new Dictionary<string, ZabbixFieldValue> { [lone] = "x" }, TestContext.Current.CancellationToken));
+
+        Assert.Empty(api.ParamsOf("host.get"));
+    }
+
+    [Fact]
+    public async Task An_emulated_write_refuses_a_lone_surrogate_as_the_native_one_does()
+    {
+        using ScriptedApi api = new ScriptedApi()
+            .On("apiinfo.version", "\"8.0.0\"")
+            .On("template.get", """[{"templateid":"1","macros":[]}]""")
+            .On("template.update", """{"templateids":["1"]}""");
+        using Harness harness = TransportHarness.Build(api);
+        ZabbixClient client = harness.Provider.GetRequiredService<ZabbixClient>();
+
+        await Assert.ThrowsAsync<ArgumentException>(() => client.Templates.MassUpdateAsync(new ZabbixTemplateMassUpdateRequest
+        {
+            Templates = [new ZabbixTemplateMassTemplateRequest { TemplateId = 1 }],
+            Macros = [new ZabbixTemplateMassMacroRequest { Macro = "{$A}", Value = "x" + (char)0xD800 }],
+        }, TestContext.Current.CancellationToken));
+
+        Assert.Equal(["apiinfo.version"], api.Calls.Select(call => call.Method));
+    }
 
     [Theory]
     [InlineData("{\"jsonrpc\":\"2.0\",\"result\":[],\"id\":ID,\"id\":999}")]

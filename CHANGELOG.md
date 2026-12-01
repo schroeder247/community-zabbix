@@ -712,6 +712,11 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   plain unkeyed service, a second raw door beside `ZabbixClient.SendAsync` (decisions.md, "One raw door"); resolve
   `ZabbixClient`, or the keyed transport a credential is handed. The login's model is the typed one the credentials
   share, and a pre-shared key is decoded into the one array that is zeroed.
+- **A reply is read one way.** A non-2xx reply whose JSON body isn't this call's envelope, such as a gateway's 503 or
+  429, surfaced as `InvalidDataException` ("does not carry its id") and lost its HTTP status; the status now stands
+  (`HttpRequestException` with the status) unless the body is the call's own envelope. A byte order mark or whitespace
+  before a reply is read by one helper everywhere, so a -32603 reply that starts with one is retried as any other is,
+  and the lone-surrogate check runs before a request is built as a JSON node, as it does for `GetAsync`.
 
 ### Known limitations
 

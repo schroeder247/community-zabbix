@@ -160,28 +160,54 @@ internal sealed class JsonRpcTransport(
         using HttpResponseMessage response = await clients.CreateClient(ZabbixHttp.GetClientName(name))
             .SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
 
-        // The API answers its own failures as 200 + an error object; only a reply that is not JSON at all is an
-        // HTTP failure, so the status is checked after the body is known not to be an envelope.
-        if (!response.IsSuccessStatusCode && response.Content.Headers.ContentType?.MediaType is not ("application/json" or "application/json-rpc"))
-            response.EnsureSuccessStatusCode();
+        // The API answers its own failures in the envelope, as 200 (a frontend that fails a call with 500 still writes its
+        // error object). A failed status stands, as the HttpRequestException that carries it, unless the body is JSON and
+        // this call's envelope: a gateway's 429 or 503 keeps its status whatever JSON of its own it carries.
+        bool json = response.Content.Headers.ContentType?.MediaType is "application/json" or "application/json-rpc";
+        if (!response.IsSuccessStatusCode && !json) response.EnsureSuccessStatusCode();
 
-        ReadOnlySequence<byte> body = response.Content is ZabbixBufferedContent buffered
+        ReadOnlySequence<byte> body = Unprefixed(response.Content is ZabbixBufferedContent buffered
             ? buffered.Body
-            : new(await response.Content.ReadAsByteArrayAsync(cancellationToken).ConfigureAwait(false));   // a pipeline without the buffering handler
+            : new(await response.Content.ReadAsByteArrayAsync(cancellationToken).ConfigureAwait(false)));   // a pipeline without the buffering handler
+        if (!response.IsSuccessStatusCode && !IsTheEnvelope(body, method, id)) response.EnsureSuccessStatusCode();
         if (!OpensAnObject(body)) throw NotTheApi(method, id, response.Content.Headers.ContentType?.MediaType);
         return Read(body, method, id, read, state);
+    }
+
+    /// <summary>
+    /// The reply past what may come before its JSON: a proxy's UTF-8 byte order mark, which the reader does not skip, and
+    /// JSON's insignificant whitespace (RFC 8259, section 2). The transport and the retry gate's peek
+    /// (<see cref="ZabbixTransientReply"/>) both read a reply from here, so a reply one of them reads, the other reads the same.
+    /// </summary>
+    /// <param name="body">The reply as it arrived.</param>
+    /// <returns>The reply from its first JSON token.</returns>
+    internal static ReadOnlySequence<byte> Unprefixed(ReadOnlySequence<byte> body)
+    {
+        var reader = new SequenceReader<byte>(body);
+        reader.IsNext("\uFEFF"u8, advancePast: true);
+        reader.AdvancePastAny((byte)' ', (byte)'\t', (byte)'\r', (byte)'\n');
+        return reader.UnreadSequence;
     }
 
     // The API answers every call with a JSON object. A body that opens with anything else is not the API's: an endpoint
     // that names another of the frontend's scripts (index.php, zabbix.php) reaches its pages, which answer 200 with HTML,
     // and the reader's "'<' is an invalid start of a value" would name neither the endpoint nor the cause. (A folder is
     // the frontend's address, and ZabbixClientOptions.GetApiEndpoint has already made it api_jsonrpc.php.)
-    private static bool OpensAnObject(ReadOnlySequence<byte> body)
+    private static bool OpensAnObject(ReadOnlySequence<byte> body) => new SequenceReader<byte>(body).TryPeek(out byte first) && first == (byte)'{';
+
+    // Whether a reply whose status failed still speaks for this call: an object that carries the request's id, or a null id
+    // with an error. Any other body, JSON or not, is the HTTP failure the status says.
+    private static bool IsTheEnvelope(ReadOnlySequence<byte> body, string method, long id)
     {
-        var reader = new SequenceReader<byte>(body);
-        reader.IsNext("﻿"u8, advancePast: true);                                           // a proxy's UTF-8 byte order mark
-        reader.AdvancePastAny((byte)' ', (byte)'\t', (byte)'\r', (byte)'\n');
-        return reader.TryPeek(out byte first) && first == (byte)'{';
+        if (!OpensAnObject(body)) return false;
+        try
+        {
+            return Scan(body, method, id).Answers(id);
+        }
+        catch (Exception unread) when (unread is InvalidDataException or JsonException)
+        {
+            return false;
+        }
     }
 
     // The message shows the endpoint without its query, and suggests the api_jsonrpc.php in the script's folder.
@@ -195,52 +221,66 @@ internal sealed class JsonRpcTransport(
         return new(string.Create(CultureInfo.InvariantCulture, $"The reply to {method} #{id} from {address} is not JSON-RPC ({mediaType ?? "no content type"}): {cause}."));
     }
 
-    // One pass over the buffered bytes, no document: the envelope's members are found and skipped over, then the id is
-    // checked first (an error that answers another request is not this call's), then the error, then the result is read
-    // in place by the caller's type info. Every member is checked for its JSON kind before it is read, so a reply of the
-    // wrong shape is InvalidDataException (error.type invalid_response), never a JsonElement accessor's
+    // One pass over the buffered bytes, no document: the envelope's members are found and skipped over (Scan), then the
+    // id is checked first (an error that answers another request is not this call's), then the error, then the result is
+    // read in place by the caller's type info. Every member is checked for its JSON kind before it is read, so a reply of
+    // the wrong shape is InvalidDataException (error.type invalid_response), never a JsonElement accessor's
     // InvalidOperationException; a reply that opens an object and then is not JSON is the reader's JsonException.
     private static T Read<T, TState>(ReadOnlySequence<byte> body, string method, long id, ResultReader<TState, T> read, TState state)
     {
-        // A proxy's UTF-8 byte order mark: JsonDocument skipped it, the reader does not.
-        Span<byte> head = stackalloc byte[3];
-        if (body.Length >= 3)
-        {
-            body.Slice(0, 3).CopyTo(head);
-            if (head.SequenceEqual("\uFEFF"u8)) body = body.Slice(3);
-        }
+        Reply reply = Scan(body, method, id);
+        if (!reply.Answers(id)) throw NotTheReply(method, id, "does not carry its id");
+        if (reply.HasError) throw Refusal(ref reply.Error, method, id);
+        if (!reply.HasResult) throw NotTheReply(method, id, "carries neither a result nor an error");
+        return read(ref reply.Result, state, method);
+    }
+
+    /// <summary>The envelope's members, found in one pass: the readers sit on the result's and the error's first tokens.</summary>
+    private ref struct Reply
+    {
+        public Utf8JsonReader Result;
+        public Utf8JsonReader Error;
+        public bool HasResult;
+        public bool HasError;
+        public JsonTokenType EchoedKind;
+        public long Echoed;
+
+        // JSON-RPC 2.0 §5: the id is the request's; only an error may carry null, when the server could not read the request's.
+        public readonly bool Answers(long id) => (EchoedKind == JsonTokenType.Number && Echoed == id) || (HasError && EchoedKind == JsonTokenType.Null);
+    }
+
+    private static Reply Scan(ReadOnlySequence<byte> body, string method, long id)
+    {
         var reader = new Utf8JsonReader(body);
         if (!reader.Read() || reader.TokenType != JsonTokenType.StartObject) throw NotTheReply(method, id, "is not a JSON object");
 
-        Utf8JsonReader result = default, error = default;
-        bool hasResult = false, hasError = false, hasId = false;
-        JsonTokenType echoedKind = JsonTokenType.None;
-        long echoed = 0;
+        Reply reply = default;
+        bool hasId = false;
         while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
         {
             // A member written twice leaves the reply's meaning to whichever a reader keeps (RFC 8259 4: names SHOULD be
             // unique); this reply is not the frontend's, which writes each once (CJsonRpc.php).
             if (reader.ValueTextEquals("result"u8))
             {
-                if (hasResult) throw NotTheReply(method, id, "repeats its result");
+                if (reply.HasResult) throw NotTheReply(method, id, "repeats its result");
                 reader.Read();
-                result = reader;
-                hasResult = true;
+                reply.Result = reader;
+                reply.HasResult = true;
             }
             else if (reader.ValueTextEquals("error"u8))
             {
-                if (hasError) throw NotTheReply(method, id, "repeats its error");
+                if (reply.HasError) throw NotTheReply(method, id, "repeats its error");
                 reader.Read();
-                error = reader;
-                hasError = true;
+                reply.Error = reader;
+                reply.HasError = true;
             }
             else if (reader.ValueTextEquals("id"u8))
             {
                 if (hasId) throw NotTheReply(method, id, "repeats its id");
                 hasId = true;
                 reader.Read();
-                echoedKind = reader.TokenType;
-                if (echoedKind == JsonTokenType.Number && !reader.TryGetInt64(out echoed)) echoedKind = JsonTokenType.None;
+                reply.EchoedKind = reader.TokenType;
+                if (reply.EchoedKind == JsonTokenType.Number && !reader.TryGetInt64(out reply.Echoed)) reply.EchoedKind = JsonTokenType.None;
             }
             else
             {
@@ -249,14 +289,7 @@ internal sealed class JsonRpcTransport(
             reader.Skip();
         }
         if (reader.Read()) throw NotTheReply(method, id, "has more after its envelope");       // the reader throws first on most trailing bytes
-
-        // JSON-RPC 2.0 §5: the id is the request's; only an error may carry null, when the server could not read the request's.
-        bool ours = echoedKind == JsonTokenType.Number && echoed == id;
-        if (!ours && !(hasError && echoedKind == JsonTokenType.Null))
-            throw NotTheReply(method, id, "does not carry its id");
-        if (hasError) throw Refusal(ref error, method, id);
-        if (!hasResult) throw NotTheReply(method, id, "carries neither a result nor an error");
-        return read(ref result, state, method);
+        return reply;
     }
 
     private static ZabbixApiException Refusal(ref Utf8JsonReader error, string method, long id)
