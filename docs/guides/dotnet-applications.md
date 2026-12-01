@@ -6,8 +6,79 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
 
 An agent can monitor the other .NET applications on its host, as Zabbix's Java gateway monitors JVMs: no code and no package in
 the applications. The agent finds each .NET process by its diagnostics port, reads the runtime's measures and the meters the
-process publishes over that local port, and answers five keys for each, its own process included, which it reads in-process. The
-verbs are in the `Community.Zabbix.Agent.DotNet` package, on the active and the passive agent.
+process publishes over that local port, and answers six keys for each, its own process included, which it reads in-process. The
+verbs are in the `Community.Zabbix.Agent.DotNet` package, on the active and the passive agent; two Zabbix templates read the keys.
+
+## Link the template
+
+The repository ships two templates in Zabbix's 7.0 export format, which Zabbix 7.0, 7.4 and 8.0 import, in
+[templates/dotnet-applications](https://github.com/schroeder247/community-zabbix/tree/main/templates/dotnet-applications), and
+attaches them to each release:
+
+| Template | File | For |
+| --- | --- | --- |
+| .NET applications by SDK agent active | `template_dotnet_applications_sdk_agent_active.yaml` | An active agent: items of type "Zabbix agent (active)" |
+| .NET applications by SDK agent | `template_dotnet_applications_sdk_agent.yaml` | A passive agent the server polls: items of type "Zabbix agent" |
+
+Import one in Data collection → Templates → Import, run an agent with `AddDotNetApplications` ([Run the agent](#run-the-agent)),
+and link the template to the host the agent answers for. The names say "SDK agent": only an agent built with this SDK answers
+`dotnet.*`, and Zabbix's trademark policy asks a licence of a name that pairs "Zabbix" with "agent".
+
+- **Discovery.** A rule on `dotnet.app.discovery`, every `{$DOTNET.APP.DISCOVERY.INTERVAL}`, gives each application whose name
+  matches `{$DOTNET.APP.MATCHES}` and not `{$DOTNET.APP.NOT_MATCHES}` its items, triggers and graphs.
+- **Two masters, no history.** `dotnet.app.metrics[app]`, every `{$DOTNET.METRICS.INTERVAL}`, feeds the measures, and
+  `dotnet.app.info[app]`, every `{$DOTNET.INFO.INTERVAL}`, the facts. Make `{$DOTNET.METRICS.INTERVAL}` the agent's
+  `Meters.Interval`, 10 seconds by default: a check between two intervals gives the last values again.
+- **Names and tags.** Every item's name starts with the application (`orders-api: GC heap size`), and every item carries a
+  `component` tag and an `application` tag.
+
+| Item | Key | Unit | From |
+| --- | --- | --- | --- |
+| CPU utilization | `dotnet.process.cpu.time.pct[app]` | % | `dotnet.process.cpu.time` per `dotnet.process.cpu.count`, as a rate (.NET 9 and later) |
+| CPU utilization (cpu-usage counter) | `dotnet.process.cpu.time.pct[app,cpu-usage]` | % | The `cpu-usage` counter (.NET 6 to 8) |
+| Working set | `dotnet.process.memory.working_set[app]` | B | |
+| GC heap size | `dotnet.gc.last_collection.heap.size[app]` | B | Every generation after the latest collection |
+| GC heap size, hourly low | `dotnet.gc.last_collection.heap.size.low[app]` | B | A calculated item: the last hour's lowest |
+| GC committed memory | `dotnet.gc.last_collection.memory.committed_size[app]` | B | |
+| GC allocation rate | `dotnet.gc.heap.total_allocated.rate[app]` | Bps | |
+| GC collections per second, gen0, gen1, gen2 | `dotnet.gc.collections.rate[app,gen0]`, `…[app,gen1]`, `…[app,gen2]` | | Each collection at its highest generation |
+| GC pause time | `dotnet.gc.pause.time.pct[app]` | % | `dotnet.gc.pause.time` as a share of time (.NET 8 and later) |
+| GC pause time (time-in-gc counter) | `dotnet.gc.pause.time.pct[app,time-in-gc]` | % | The `time-in-gc` counter (.NET 6 and 7) |
+| Thread pool threads, queue length | `dotnet.thread_pool.thread.count[app]`, `dotnet.thread_pool.queue.length[app]` | | |
+| Thread pool work items per second | `dotnet.thread_pool.work_item.count.rate[app]` | | |
+| Lock contentions per second | `dotnet.monitor.lock_contentions.rate[app]` | | |
+| Exceptions per second | `dotnet.exceptions.rate[app]` | | Every exception type summed |
+| JIT methods compiled per second | `dotnet.jit.compiled_methods.rate[app]` | | |
+| JIT compilation time | `dotnet.jit.compilation.time.pct[app]` | % | The JIT's time as a share of time, its threads summed |
+| Assemblies loaded | `dotnet.assembly.count[app]` | | |
+| Uptime, .NET version, GC mode, Metrics collection state | `dotnet.app.uptime[app]`, `dotnet.app.runtime[app]`, `dotnet.app.gc.server[app]`, `dotnet.app.metrics.state[app]` | | `dotnet.app.info` |
+| State | `dotnet.app.running[app]` | | 1 while the application runs, 0 once it has gone |
+
+| Trigger | Problem when | Severity |
+| --- | --- | --- |
+| Thread pool starvation suspected | The thread pool's queue stayed above `{$DOTNET.THREADPOOL.QUEUE.MAX}` (10) at every check of `{$DOTNET.THREADPOOL.QUEUE.TIME}` (5m) | Warning |
+| High GC pause time | The GC paused the process for more than `{$DOTNET.GC.PAUSE.MAX}`% (10) of the time for `{$DOTNET.GC.PAUSE.TIME}` (5m) | Warning |
+| Exception spike | The last 5 minutes' rate is above `{$DOTNET.EXCEPTIONS.RATE.MIN}` (1 per second) and `{$DOTNET.EXCEPTIONS.SPIKE}` (5) times the last hour's | Warning |
+| GC heap has grown for 6 hours | Six hourly lows of the heap, each above the one before, the last `{$DOTNET.GC.HEAP.GROWTH.MIN}`% (10) above the first | Warning |
+| Has been restarted | Uptime below `{$DOTNET.RESTART.UPTIME}` (10m) | Info |
+| Is not running | `dotnet.app.running` has been 0 for `{$DOTNET.APP.DOWN.TIME}` (5m) | High |
+
+- **Thresholds per application.** Every trigger reads its macros with the application as context, so
+  `{$DOTNET.GC.PAUSE.MAX:"orders-api"}` on the host sets one application's threshold.
+- **.NET 6 to 8.** Overrides on `{#DOTNET.RUNTIME}` give an application before .NET 9 the CPU item that reads `cpu-usage`, and
+  one before .NET 8 the GC pause time item and trigger that read `time-in-gc`, since those runtimes publish no instrument for
+  them ([The runtime's counters before .NET 9](#the-runtimes-counters-before-net-9)).
+- **An application that goes.** Its items stay enabled, so "Is not running" stays a problem until the application comes back, a
+  user closes it, or `{$DOTNET.APP.LOST.DELETE}` (7d) passes and its items are deleted. A restarted application is found again at
+  the next discovery, within `{$DOTNET.APP.DOWN.TIME}`. A second instance of a name, `orders-api@1234`, gets no "Is not running":
+  its process id never comes back.
+- **The dashboard.** One template dashboard, ".NET applications". Its Overview page has the host's problems and a graph per
+  measure with a line per application; on its Applications page each widget shows one graph for each application, sorted by
+  name, so a row of widgets is one application's. Zabbix 7.0 gives a discovered entity no dashboard of its own.
+- **Generated.** `tests/Zabbix.Tests/DotNetTemplate.cs` writes both files from the package's own keys and counter map
+  (`tools/regenerate-templates.sh`), and the repository's tests and the live tests on each lab version hold them to it.
+
+## Run the agent
 
 ```bash
 dotnet add package Community.Zabbix.Agent.DotNet
@@ -28,29 +99,6 @@ The agent now answers `dotnet.app.discovery` with a row for each application who
 [The keys](#the-keys) for each. A runtime before .NET 9 publishes event counters rather than the `System.Runtime` meter; the
 agent gives them the names of the .NET 9 instruments, so one set of items reads every runtime from .NET 6.
 
-## Which applications the agent reads
-
-- **Found by their ports.** Every .NET process opens a diagnostics port: a socket named
-  `dotnet-diagnostic-{pid}-{key}-socket` in its temporary directory on Linux and macOS, a pipe named `dotnet-diagnostic-{pid}` on
-  Windows. The agent lists them in its own temporary directory (`TMPDIR`, else `/tmp`) or among the pipes, connects to each by its
-  exact path, and asks the runtime for its process information. A process before .NET 6, or one that doesn't answer, is left out
-  (events 8002, 8003); a port a crashed process left behind refuses the connection and is skipped.
-- **Named by their service name.** An application's name is its `OTEL_SERVICE_NAME`, else its entry assembly's name (what
-  `Assembly.GetEntryAssembly().GetName().Name` returns), else the file name of its command line's first word. A service name that
-  can't be an item key parameter, or is longer than 256 characters, is passed over (event 8004). Set `OTEL_SERVICE_NAME` on each
-  instance that must keep its history apart.
-- **One name, one application.** A name is held until its process exits. A second process with a name a running one holds is
-  `name@pid` (event 8005); when the agent starts and finds several, the oldest keeps the plain name.
-- **The filter.** `AddDotNetApplications(names)` and `Applications` take names, ignoring case, and patterns with one `*`:
-  `orders-*`. With no name the agent answers for every application.
-- **The limit.** The agent reads at most `MaxApplications` applications, 50 by default, its own process not counted; one past the
-  limit is left out of discovery (event 8006).
-- **The agent's own process** is always one application, named by the same rules, and read in-process: the agent never connects
-  to its own port. Its keys work without any other .NET process on the host, and `dotnet.app.metrics` with no parameter answers for
-  it.
-- **Sessions on demand.** The agent connects to an application's runtime for its measures only when a key first names it, and
-  disconnects when the process exits or no key has named it for an hour. Discovery alone opens no session.
-
 ## The keys
 
 | Key | Answer |
@@ -58,6 +106,7 @@ agent gives them the names of the .NET 9 instruments, so one set of items reads 
 | `dotnet.app.discovery` | A row per application: `{#DOTNET.APP}`, `{#DOTNET.PID}`, `{#DOTNET.RUNTIME}`, ordered by name. |
 | `dotnet.app.metrics[<app>]` | Every instrument and series of the application as JSON: the master item of dependent items. |
 | `dotnet.app.info[<app>]` | The process, its runtime, its GC settings, and its session, as JSON. |
+| `dotnet.app.running[<app>]` | `1` while an application of that name runs on the host, read by the agent or not; `0` once it has exited or when the agent knows none of that name. |
 | `dotnet.metric[<app>,<instrument>,<tag>…]` | One value: `dotnet.metric[orders-api,dotnet.gc.collections,gen0]`. |
 | `dotnet.metric.discovery[<app>,<instrument>,<rows>]` | A row per series of an instrument, or of every instrument. |
 
@@ -70,6 +119,10 @@ agent gives them the names of the .NET 9 instruments, so one set of items reads 
   the background, for the next check.
 - **A key of an unknown application** is not supported, and the message lists the names the agent sees. One that exited in the
   last hour is not supported with the time it exited.
+- **`dotnet.app.running` answers a value where the other keys aren't supported**: `0` for an application that exited or that a
+  scan doesn't find, as `proc.num` answers for a process, so a template reads the disappearance from a value. It starts no
+  session; an application without one is asked at its port, since a Unix socket a crashed process left behind stays listed. An
+  empty name is the agent's own process.
 - **A key of a known application answers no value until its first values**, while its session starts or reconnects, so Zabbix
   keeps the item supported. The first values come one interval after the first key named it.
 - `AllowKey` and `DenyKey` cover these keys as any other: `DenyKey=dotnet.app.info[*]` with `DenyKey=dotnet.app.info`, which
@@ -136,8 +189,8 @@ in brackets, which Zabbix 7.0's JSONPath reads, filters included:
 - Make the master item's update interval equal to `Meters.Interval`, 10 seconds by default. A check between two intervals gives
   the values of the last one again.
 
-A discovery rule on `dotnet.app.discovery` creates the items for each application. A Zabbix template for these keys is planned;
-until then, the rule's prototypes are the master item above and one dependent item per value, with `{#DOTNET.APP}` in their keys.
+A discovery rule on `dotnet.app.discovery` creates the items for each application: its prototypes are the master item above and
+one dependent item per value, with `{#DOTNET.APP}` in their keys, as [the templates](#link-the-template) have them.
 
 ## Read an application's facts
 

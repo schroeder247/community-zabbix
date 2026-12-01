@@ -21,7 +21,7 @@ namespace Community.Zabbix.Tests;
 [Trait("Scope", "Repository")]
 public sealed class DesignConformanceHeaderTests
 {
-    private static readonly string[] HeaderedExtensions = [".cs", ".ps1", ".psm1", ".psd1", ".sh", ".py", ".yml", ".csproj", ".props", ".targets"];
+    private static readonly string[] HeaderedExtensions = [".cs", ".ps1", ".psm1", ".psd1", ".sh", ".py", ".yml", ".yaml", ".csproj", ".props", ".targets"];
 
     /// <summary>The header's two lines; each is checked without its comment marker, which differs by file kind.</summary>
     private const string FirstLine = "This Source Code Form is subject to the terms of the Mozilla Public";
@@ -56,6 +56,8 @@ public sealed class DesignConformanceHeaderTests
         Assert.False(IsHeadered("src/Zabbix.Sdk/README.md"));
         Assert.True(IsHeadered("README.md"));
         Assert.True(IsHeadered(".github/workflows/ci.yml"));
+        Assert.True(IsHeadered("templates/dotnet-applications/template_dotnet_applications_sdk_agent.yaml"));
+        Assert.True(IsHeadered("templates/dotnet-applications/README.md"));
         Assert.False(IsHeadered("CODE_OF_CONDUCT.md"));
         Assert.False(IsHeadered("schema/zabbix-api.json"));
         Assert.False(IsHeadered("docs/reference/Community.Zabbix/Get-ZbxHost.md"));

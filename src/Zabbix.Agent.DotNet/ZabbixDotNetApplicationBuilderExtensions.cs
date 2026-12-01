@@ -13,8 +13,8 @@ namespace Community.Zabbix;
 /// Provides the verbs that let an agent answer for the .NET applications on its host, as Zabbix's Java gateway answers for
 /// JVMs: it finds each .NET process by its diagnostics port, reads the runtime's counters and the meters the process
 /// publishes over that local port, and answers the <c>dotnet.app.discovery</c>, <c>dotnet.app.metrics</c>,
-/// <c>dotnet.app.info</c>, <c>dotnet.metric</c> and <c>dotnet.metric.discovery</c> keys for each, the agent's own process
-/// included, which it reads in-process.
+/// <c>dotnet.app.info</c>, <c>dotnet.app.running</c>, <c>dotnet.metric</c> and <c>dotnet.metric.discovery</c> keys for each,
+/// the agent's own process included, which it reads in-process.
 /// </summary>
 /// <remarks>
 /// <para>The agent only reads: no key takes a dump or a trace, starts a profiler, or changes an application. A diagnostics

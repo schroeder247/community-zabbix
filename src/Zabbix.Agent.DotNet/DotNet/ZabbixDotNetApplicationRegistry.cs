@@ -165,6 +165,48 @@ internal sealed class ZabbixDotNetApplicationRegistry : IAsyncDisposable
         return Look(name);
     }
 
+    /// <summary>
+    /// Whether an application of <paramref name="name"/> runs on the host, whether or not the agent reads it (past
+    /// <c>MaxApplications</c> too): an empty name is the agent's own process, which runs; a name a tombstone holds has exited;
+    /// a name no application holds is looked for by a scan first, at most once an interval. An application without a session,
+    /// whose exit no stream ends, is asked at its port: a Unix socket a crashed process left behind refuses, and a scan keeps
+    /// listing it.
+    /// </summary>
+    /// <param name="name">The key's application parameter.</param>
+    /// <param name="cancellationToken">The check's deadline.</param>
+    /// <returns>Whether it runs; <see langword="null"/> while the scan's probes outlast the budget.</returns>
+    public async Task<bool?> IsRunningAsync(string name, CancellationToken cancellationToken)
+    {
+        if (name.Length == 0) return true;
+        ZabbixDotNetApplication? known;
+        lock (_gate)
+        {
+            known = _byName.GetValueOrDefault(name);
+            if (known is null && _tombstones.ContainsKey(name)) return false;
+        }
+        if (known is null)
+        {
+            Task<ZabbixDotNetScanOutcome> scan = ScanningAsync(force: false);
+            try
+            {
+                await scan.WaitAsync(DiscoveryBudget, _time, cancellationToken).ConfigureAwait(false);
+            }
+            catch (TimeoutException)
+            {
+                return null;
+            }
+            lock (_gate) return _byName.ContainsKey(name);
+        }
+        if (known.IsOwn || known.Loop is not null || known.Endpoint is not { } endpoint) return true;
+        if (await _probe.CheckAsync(endpoint, known.Info.RuntimeCookie, cancellationToken).ConfigureAwait(false) != ZabbixDotNetLiveness.Exited) return true;
+        lock (_gate)
+        {
+            // A session started meanwhile ends with the process and leaves the tombstone itself.
+            if (_byName.TryGetValue(name, out ZabbixDotNetApplication? live) && ReferenceEquals(live, known) && live.Loop is null) ExitedLocked(live, _time.GetUtcNow());
+        }
+        return false;
+    }
+
     /// <summary>Notes that a key named <paramref name="application"/> now, and starts its session or its listener when none runs.</summary>
     /// <param name="application">The application.</param>
     public void Touch(ZabbixDotNetApplication application)

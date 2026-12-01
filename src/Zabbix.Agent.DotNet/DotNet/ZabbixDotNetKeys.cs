@@ -6,10 +6,12 @@ using Community.Zabbix.Hosting;
 namespace Community.Zabbix.DotNet;
 
 /// <summary>
-/// The five keys' answers, the same for an attached application and the agent's own process
+/// The six keys' answers, the same for an attached application and the agent's own process
 /// (docs/adr/0016-dotnet-application-monitoring.md, "The keys"). A state that passes answers no value, so Zabbix keeps its item
 /// supported; one that lasts, an application unknown or exited, an instrument it doesn't publish, a statistic its source
-/// can't give, isn't supported, with the reason.
+/// can't give, isn't supported, with the reason. <c>dotnet.app.running</c> is the exception: it answers <c>0</c> for an
+/// application that exited or that the agent knows none of, as <c>proc.num</c> answers for a process, so a template reads
+/// the disappearance from a value rather than from another key's error.
 /// </summary>
 /// <param name="registry">The applications.</param>
 internal sealed class ZabbixDotNetKeys(ZabbixDotNetApplicationRegistry registry)
@@ -23,6 +25,9 @@ internal sealed class ZabbixDotNetKeys(ZabbixDotNetApplicationRegistry registry)
     /// <summary>An application's facts and session, as JSON.</summary>
     public const string Info = "dotnet.app.info";
 
+    /// <summary>Whether an application of that name runs on the host: <c>1</c>, else <c>0</c>.</summary>
+    public const string Running = "dotnet.app.running";
+
     /// <summary>One measure of an application.</summary>
     public const string Metric = "dotnet.metric";
 
@@ -35,13 +40,14 @@ internal sealed class ZabbixDotNetKeys(ZabbixDotNetApplicationRegistry registry)
     // What a key with a suffix and a bucket bound adds to the parameters checked; a key is at most 2048 characters.
     private const int KeySlack = 32;
 
-    /// <summary>Answers one of the five keys.</summary>
+    /// <summary>Answers one of the six keys.</summary>
     /// <param name="key">The key.</param>
     /// <param name="cancellationToken">The check's deadline.</param>
     /// <returns>The answer.</returns>
     public async ValueTask<ZabbixAgentAnswer> AnswerAsync(ZabbixItemKey key, CancellationToken cancellationToken)
     {
         if (key.Name == Discovery) return await DiscoverAsync(key, cancellationToken).ConfigureAwait(false);
+        if (key.Name == Running) return await RunningAsync(key, cancellationToken).ConfigureAwait(false);
         string name = key.Parameters.Count > 0 ? key[0] : string.Empty;
         ZabbixDotNetLookup found = await registry.FindAsync(name, cancellationToken).ConfigureAwait(false);
         if (found.Application is not { } application) return Absent(key, name, found);
@@ -98,6 +104,16 @@ internal sealed class ZabbixDotNetKeys(ZabbixDotNetApplicationRegistry registry)
             ("{#DOTNET.PID}", application.ProcessId.ToString(CultureInfo.InvariantCulture)),
             ("{#DOTNET.RUNTIME}", application.Info.RuntimeVersion),
         }).ToString());
+    }
+
+    // 1 while an application of that name runs, read or not; 0 once it has exited or when no scan finds one; no value while
+    // the scan goes on. No session starts: whether an application runs is no measure, and asking it costs the application
+    // nothing.
+    private async Task<ZabbixAgentAnswer> RunningAsync(ZabbixItemKey key, CancellationToken cancellationToken)
+    {
+        if (key.Parameters.Count != 1) return ZabbixAgentAnswer.NotSupported(key, "dotnet.app.running takes one parameter, the application: dotnet.app.running[<application>].");
+        bool? running = await registry.IsRunningAsync(key[0], cancellationToken).ConfigureAwait(false);
+        return ZabbixAgentAnswer.Supported(key, running switch { true => "1", false => "0", null => null });
     }
 
     // A name that finds no application the agent reads: exited, past the limit, still being looked for, or unknown.

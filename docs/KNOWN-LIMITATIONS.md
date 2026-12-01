@@ -192,6 +192,15 @@ These are the known gaps and deliberate limits of the alpha, before 1.0.0.
   start and stop), so the commands Microsoft's diagnostics client offers beyond them aren't there. The options are read when
   the agent is built; a reload doesn't reach running sessions. The package parses the runtime's event stream with TraceEvent,
   so it isn't AOT-compatible.
+- **The .NET applications templates are in Zabbix's 7.0 format.** 7.4 and 8.0 import them as they import any 7.0 export,
+  but a 7.0 document can't carry what came after: the Host Wizard's fields (so the templates aren't in 7.4's and 8.0's
+  wizard), nested discovery, or 8.0's JSON type of information (the masters are Text, and keep no history). Exported from 7.4
+  or 8.0, a template comes out in that version's format, which 7.0 can't import. Zabbix 7.0 gives a discovered application no
+  dashboard of its own: the template's dashboard shows every application of the host, a line or a row of graphs each. Before
+  .NET 9 the CPU comes from the runtime's `cpu-usage` counter and before .NET 8 the GC pause time from `time-in-gc`, by
+  override on the runtime's version, so an application on .NET 9 or later that another tool's session leaves the agent
+  reading from its counters has neither. "GC heap has grown for 6 hours" needs six hourly values, so it can't fire in an
+  application's first six hours ([.NET applications](guides/dotnet-applications.md#link-the-template)).
 
 ## PowerShell
 

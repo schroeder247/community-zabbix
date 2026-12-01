@@ -57,7 +57,7 @@ Pick what you need. Each package brings the ones it depends on.
 | Run a passive agent, a proxy, a trapper, or a connector endpoint | `Community.Zabbix.Proxy` | `Community.Zabbix.Agent`, `Community.Zabbix.Proxy` |
 | Keep unsent values in a database across restarts | `Community.Zabbix.Agent.Storage.EntityFrameworkCore` | |
 | Load an agent's item keys from a folder | `Community.Zabbix.Agent.Plugins` | `Community.Zabbix.Agent` |
-| Monitor the other .NET applications on an agent's host | `Community.Zabbix.Agent.DotNet` | |
+| Monitor the other .NET applications on an agent's host, with [two Zabbix templates](https://github.com/schroeder247/community-zabbix/tree/main/templates/dotnet-applications) | `Community.Zabbix.Agent.DotNet` | |
 
 ```bash
 dotnet add package Community.Zabbix.Sdk
@@ -315,7 +315,7 @@ Read these in order. Each guide starts with the piece on its own and, where it r
 | [Agents](docs/guides/zabbix-agents.md) | The push, active, and passive agents, and their lifetime and health |
 | [Items](docs/guides/items.md) | The keys an agent answers: handlers, providers, and scriptblocks |
 | [Plugins](docs/guides/plugins.md) | Item keys loaded from a folder |
-| [.NET applications](docs/guides/dotnet-applications.md) | The other .NET applications on an agent's host, read with no code in them |
+| [.NET applications](docs/guides/dotnet-applications.md) | The other .NET applications on an agent's host, read with no code in them, and the templates that read them |
 | [Bundled items](docs/guides/bundled-items.md) | Zabbix's own keys that every agent answers, and the rules that restrict them |
 | [Stores](docs/guides/stores.md) | Keeping values until the server has them |
 | [Proxies](docs/guides/proxies.md) | The active and passive proxies |

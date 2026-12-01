@@ -10,8 +10,8 @@ name: Release
 # Trusted Publishing (an OIDC token exchanged for a short-lived key, no stored secret) when the repository variable
 # NUGET_USER names the nuget.org account whose trusted-publishing policy names this workflow; the PowerShell Gallery,
 # which has no trusted publishing, when PSGALLERY_API_KEY is set. The GitHub release carries the packages, their SPDX
-# SBOMs and the three module zips, each with a build-provenance attestation, and is marked a prerelease when the
-# version is one.
+# SBOMs, the three module zips and the Zabbix templates (templates/), each with a build-provenance attestation, and is
+# marked a prerelease when the version is one.
 # Two jobs: `build` restores, builds, tests and packs with read-only permissions; only `publish`, which runs no project
 # code, can write. Every action is pinned to a full commit SHA (Dependabot moves the pins).
 on:
@@ -84,6 +84,11 @@ jobs:
             Compress-Archive -Path "stage/$module" -DestinationPath "packages/$module-$env:RELEASE_VERSION.zip"
           }
 
+      # The Zabbix templates, as committed: the tests above held each file to its generator and its vendor version to the
+      # packages' (tools/Test-ZbxReleaseVersion.ps1).
+      - name: Put the Zabbix templates beside the packages
+        run: cp templates/*/*.yaml packages/
+
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: release
@@ -121,6 +126,7 @@ jobs:
             packages/*.snupkg
             packages/*.spdx.json
             packages/Community.Zabbix*.zip
+            packages/template_*.yaml
 
       - name: Publish to GitHub Packages
         run: dotnet nuget push "packages/*.nupkg" --source "https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json" --api-key ${{ secrets.GITHUB_TOKEN }} --skip-duplicate
@@ -166,3 +172,4 @@ jobs:
             packages/*.snupkg
             packages/*.spdx.json
             packages/Community.Zabbix*.zip
+            packages/template_*.yaml

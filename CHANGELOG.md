@@ -256,8 +256,9 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   host, from .NET 6, and its own, with no code in them: `dotnet.app.discovery` finds each by its diagnostics port and names it
   by its `OTEL_SERVICE_NAME`, else its entry assembly; `dotnet.app.metrics[app]` gives every instrument and series as one
   JSON document for dependent items' JSONPaths; `dotnet.app.info[app]` the process, its runtime, its GC settings and its
-  session; `dotnet.metric[app,instrument,tag…]` one value; and `dotnet.metric.discovery[app,instrument,rows]` the series'
-  rows. The agent reads the runtime's measures (its event counters before .NET 9, under the .NET 9 instruments' names),
+  session; `dotnet.app.running[app]` `1` while an application of that name runs and `0` once it has exited or when the agent
+  knows none, without a session; `dotnet.metric[app,instrument,tag…]` one value; and
+  `dotnet.metric.discovery[app,instrument,rows]` the series' rows. The agent reads the runtime's measures (its event counters before .NET 9, under the .NET 9 instruments' names),
   ASP.NET Core's and HttpClient's meters, and the meters `MeterNames` adds, through a session that starts with the first key
   naming an application and ends when it exits or goes unasked for an hour, shared with dotnet-counters and dotnet-monitor
   from .NET 8 when their settings match. `ConfigureDotNetApplications` and `AddDotNetApplications(section)` set the
@@ -266,6 +267,15 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   StopTracing), a Windows pipe is opened at the identification level so its server can't act as the agent, no environment
   variable but `OTEL_SERVICE_NAME` is decoded, and Microsoft's diagnostics client is a banned symbol. Not AOT-compatible
   (TraceEvent). Events 8000 to 8204.
+- **Zabbix templates for .NET applications** (`templates/dotnet-applications/`, [ADR 0016](docs/adr/0016-dotnet-application-monitoring.md)):
+  ".NET applications by SDK agent" and ".NET applications by SDK agent active", in Zabbix's 7.0 export format, which 7.0, 7.4
+  and 8.0 import, and attached to each release. A discovery rule on `dotnet.app.discovery` gives each application its CPU and
+  memory, the GC's collections, pause time, heap and allocation rate, the thread pool's threads, queue and throughput, lock
+  contentions, exceptions, JIT and assemblies as dependent items of `dotnet.app.metrics`, its facts from `dotnet.app.info`,
+  and its State from `dotnet.app.running`; triggers for thread-pool starvation, a high GC pause time, an exception spike, a
+  heap that has grown for six hours, a restart and an application that goes, their thresholds `{$DOTNET.*}` macros an
+  application's name can give a context; overrides that read .NET 6 to 8's `cpu-usage` and `time-in-gc` counters; and a
+  dashboard. Generated from the package's keys by `tools/regenerate-templates.sh`.
 - **Discovery data** (`ZabbixDiscovery`, in `Community.Zabbix.Abstractions`): rows of LLD macros written as Zabbix reads them,
   a macro's name checked, `null` written as an empty string, read back from the array or the `{"data":[…]}` form, and
   answered by a typed key, `ZabbixItemKey<ZabbixDiscovery>`.

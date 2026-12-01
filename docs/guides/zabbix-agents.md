@@ -441,8 +441,9 @@ await using ZabbixActiveAgent agent = ZabbixActiveAgent.CreateBuilder("web-01")
 ```
 
 The agent answers `dotnet.app.discovery`, and for each application `dotnet.app.metrics[<app>]`, a JSON document that dependent
-items read, `dotnet.app.info[<app>]`, `dotnet.metric[<app>,<instrument>,<tag>,…]`, and `dotnet.metric.discovery`. It runs as the
-applications' account, or as root or LocalSystem. See [.NET applications](dotnet-applications.md).
+items read, `dotnet.app.info[<app>]`, `dotnet.app.running[<app>]`, `dotnet.metric[<app>,<instrument>,<tag>,…]`, and
+`dotnet.metric.discovery`, which the ".NET applications by SDK agent" templates read. It runs as the applications' account, or as
+root or LocalSystem. See [.NET applications](dotnet-applications.md).
 
 ## Start and stop an agent
 

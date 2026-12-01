@@ -245,6 +245,7 @@ applications on its host and its own process:
 | `dotnet.app.discovery` | A row per application: `{#DOTNET.APP}`, `{#DOTNET.PID}`, `{#DOTNET.RUNTIME}`. |
 | `dotnet.app.metrics[<app>]` | Every instrument and series of the application as JSON, for dependent items. |
 | `dotnet.app.info[<app>]` | The process, its runtime, and its session as JSON. |
+| `dotnet.app.running[<app>]` | `1` while an application of that name runs, `0` once it has exited or when the agent knows none. |
 | `dotnet.metric[<app>,<instrument>,<tag>,…]` | One value, as `<instrument>[<tag>,…]` answers it for the agent's own meters. |
 | `dotnet.metric.discovery[<app>,<instrument>,<rows>]` | Discovery rows for an application's series. |
 

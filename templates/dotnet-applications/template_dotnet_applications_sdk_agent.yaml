@@ -1,0 +1,1130 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+#
+# .NET applications by SDK agent: Zabbix's 7.0 export format, which 7.0, 7.4 and 8.0 import.
+# Generated from tests/Zabbix.Tests/DotNetTemplate.cs by tools/regenerate-templates.sh: edit the generator, not this file.
+zabbix_export:
+  version: '7.0'
+  template_groups:
+    - uuid: a571c0d144b14fd4a87a9d9b2aa9fcd6
+      name: Templates/Applications
+  templates:
+    - uuid: f58024788cdb4143a9f0e3e5e01c5b1d
+      template: '.NET applications by SDK agent'
+      name: '.NET applications by SDK agent'
+      description: |-
+        The .NET applications on a host, discovered and read by an agent built with the Community Zabbix SDK
+        (Community.Zabbix.Agent.DotNet, AddDotNetApplications): CPU and memory, the GC, the thread pool, lock contentions,
+        exceptions, JIT and assemblies, with no code in the applications. Zabbix's own agents don't answer these keys.
+
+        Make {$DOTNET.METRICS.INTERVAL} the agent's Meters.Interval, 10 seconds by default. Before .NET 9 the CPU comes from the
+        runtime's cpu-usage counter, and before .NET 8 the GC pause time from time-in-gc. An application that goes keeps its items
+        until {$DOTNET.APP.LOST.DELETE} has passed, so its "not running" problem stays visible.
+
+        Guide: https://github.com/schroeder247/community-zabbix/blob/main/docs/guides/dotnet-applications.md
+
+        This project is not affiliated with, endorsed by or sponsored by Zabbix LLC. Zabbix is a registered trademark of Zabbix LLC.
+      vendor:
+        name: Community.Zabbix
+        version: 1.0.0-alpha.1
+      groups:
+        - name: Templates/Applications
+      discovery_rules:
+        - uuid: 06d57cd93ec9445aae18411ef534d9f5
+          name: '.NET applications discovery'
+          key: dotnet.app.discovery
+          delay: '{$DOTNET.APP.DISCOVERY.INTERVAL}'
+          filter:
+            evaltype: AND
+            conditions:
+              - macro: '{#DOTNET.APP}'
+                value: '{$DOTNET.APP.MATCHES}'
+                formulaid: A
+              - macro: '{#DOTNET.APP}'
+                value: '{$DOTNET.APP.NOT_MATCHES}'
+                operator: NOT_MATCHES_REGEX
+                formulaid: B
+          lifetime: '{$DOTNET.APP.LOST.DELETE}'
+          enabled_lifetime_type: DISABLE_NEVER
+          description: 'The .NET applications the agent finds on its host, its own process included: {#DOTNET.APP} names each, {#DOTNET.PID} is its process and {#DOTNET.RUNTIME} its runtime''s version.'
+          item_prototypes:
+            - uuid: 62c1ec3e49c64d51b572fdee322d1915
+              name: '{#DOTNET.APP}: GC mode'
+              type: DEPENDENT
+              key: 'dotnet.app.gc.server[{#DOTNET.APP}]'
+              delay: '0'
+              description: 'Whether the process runs the server GC or the workstation GC, as its configuration asks.'
+              valuemap:
+                name: '.NET GC mode'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.gc.server
+                  error_handler: DISCARD_VALUE
+                - type: BOOL_TO_DECIMAL
+                  parameters:
+                    - ''
+                - type: DISCARD_UNCHANGED_HEARTBEAT
+                  parameters:
+                    - 1d
+              master_item:
+                key: 'dotnet.app.info[{#DOTNET.APP}]'
+              tags:
+                - tag: application
+                  value: '{#DOTNET.APP}'
+                - tag: component
+                  value: garbage-collector
+            - uuid: eeaabfc1f9494faf9edefe6051788bd5
+              name: '{#DOTNET.APP}: Get information'
+              key: 'dotnet.app.info[{#DOTNET.APP}]'
+              delay: '{$DOTNET.INFO.INTERVAL}'
+              history: '0'
+              value_type: TEXT
+              trends: '0'
+              description: 'The application''s process, runtime and session, as JSON: the master of the facts. It keeps no history.'
+              tags:
+                - tag: application
+                  value: '{#DOTNET.APP}'
+                - tag: component
+                  value: raw
+            - uuid: 99fcf6ded1a94a39bfdf8232008639b4
+              name: '{#DOTNET.APP}: Metrics collection state'
+              type: DEPENDENT
+              key: 'dotnet.app.metrics.state[{#DOTNET.APP}]'
+              delay: '0'
+              value_type: CHAR
+              trends: '0'
+              description: 'How the agent reads the application''s measures: collecting, starting, reconnecting, shared (another tool''s session sets the pace) or idle.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.metrics.state
+                  error_handler: DISCARD_VALUE
+                - type: DISCARD_UNCHANGED_HEARTBEAT
+                  parameters:
+                    - 1h
+              master_item:
+                key: 'dotnet.app.info[{#DOTNET.APP}]'
+              tags:
+                - tag: application
+                  value: '{#DOTNET.APP}'
+                - tag: component
+                  value: runtime
+            - uuid: db4cfd3762d541dd9f78ef0cb03df841
+              name: '{#DOTNET.APP}: Get metrics'
+              key: 'dotnet.app.metrics[{#DOTNET.APP}]'
+              delay: '{$DOTNET.METRICS.INTERVAL}'
+              history: '0'
+              value_type: TEXT
+              trends: '0'
+              description: 'Every measure the agent collects for the application, as JSON: the master of the dependent items. It keeps no history.'
+              tags:
+                - tag: application
+                  value: '{#DOTNET.APP}'
+                - tag: component
+                  value: raw
+            - uuid: 55e35c44b00a45f58ed179343c53a1a3
+              name: '{#DOTNET.APP}: State'
+              key: 'dotnet.app.running[{#DOTNET.APP}]'
+              delay: '{$DOTNET.INFO.INTERVAL}'
+              description: '1 while the application runs, 0 once it has exited or when the agent knows none of its name.'
+              valuemap:
+                name: '.NET application state'
+              tags:
+                - tag: application
+                  value: '{#DOTNET.APP}'
+                - tag: component
+                  value: availability
+              trigger_prototypes:
+                - uuid: b65d0eb4641644119076d39f7c157036
+                  expression: 'max(/.NET applications by SDK agent/dotnet.app.running[{#DOTNET.APP}],{$DOTNET.APP.DOWN.TIME:"{#DOTNET.APP}"})=0'
+                  name: '{#DOTNET.APP}: Is not running'
+                  event_name: '{#DOTNET.APP}: Is not running for {$DOTNET.APP.DOWN.TIME:"{#DOTNET.APP}"}'
+                  priority: HIGH
+                  description: 'The agent has said for the whole period that the application exited, or that it knows none of its name. A restarted application is found again at the next discovery, within the period.'
+                  manual_close: 'YES'
+                  tags:
+                    - tag: scope
+                      value: availability
+            - uuid: a3679b0c009a46c7a1266c8451d58152
+              name: '{#DOTNET.APP}: .NET version'
+              type: DEPENDENT
+              key: 'dotnet.app.runtime[{#DOTNET.APP}]'
+              delay: '0'
+              value_type: CHAR
+              trends: '0'
+              description: 'The version of the runtime the process runs on.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.runtime
+                  error_handler: DISCARD_VALUE
+                - type: DISCARD_UNCHANGED_HEARTBEAT
+                  parameters:
+                    - 1d
+              master_item:
+                key: 'dotnet.app.info[{#DOTNET.APP}]'
+              tags:
+                - tag: application
+                  value: '{#DOTNET.APP}'
+                - tag: component
+                  value: runtime
+            - uuid: 15ade67619d54b21b5e0c3f6f8aa8a1a
+              name: '{#DOTNET.APP}: Uptime'
+              type: DEPENDENT
+              key: 'dotnet.app.uptime[{#DOTNET.APP}]'
+              delay: '0'
+              units: uptime
+              description: 'The time since the process started.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.startTime
+                  error_handler: DISCARD_VALUE
+                - type: JAVASCRIPT
+                  parameters:
+                    - |-
+                      // Seconds since the process started.
+                      var started = Date.parse(value);
+                      if (isNaN(started)) {
+                          throw 'Unreadable start time: ' + value;
+                      }
+                      return Math.max(0, Math.floor((Date.now() - started) / 1000));
+                  error_handler: DISCARD_VALUE
+              master_item:
+                key: 'dotnet.app.info[{#DOTNET.APP}]'
+              tags:
+                - tag: application
+                  value: '{#DOTNET.APP}'
+                - tag: component
+                  value: runtime
+              trigger_prototypes:
+                - uuid: 8553589c415d48929d5ad3a83c1a211c
+                  expression: 'last(/.NET applications by SDK agent/dotnet.app.uptime[{#DOTNET.APP}])<{$DOTNET.RESTART.UPTIME:"{#DOTNET.APP}"}'
+                  name: '{#DOTNET.APP}: Has been restarted'
+                  event_name: '{#DOTNET.APP}: Has been restarted (uptime < {$DOTNET.RESTART.UPTIME:"{#DOTNET.APP}"})'
+                  priority: INFO
+                  description: 'The application''s process started less than the threshold ago.'
+                  manual_close: 'YES'
+                  tags:
+                    - tag: scope
+                      value: notice
+            - uuid: 460db86977804c528070643bf87744be
+              name: '{#DOTNET.APP}: Assemblies loaded'
+              type: DEPENDENT
+              key: 'dotnet.assembly.count[{#DOTNET.APP}]'
+              delay: '0'
+              description: 'The assemblies loaded in the process.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.instruments[''dotnet.assembly.count''].series[0].value'
+                  error_handler: DISCARD_VALUE
+                - type: DISCARD_UNCHANGED_HEARTBEAT
+                  parameters:
+                    - 1h
+              master_item:
+                key: 'dotnet.app.metrics[{#DOTNET.APP}]'
+              tags:
+                - tag: application
+                  value: '{#DOTNET.APP}'
+                - tag: component
+                  value: assemblies
+            - uuid: 59be65298d4e4c1fb612013793e0a548
+              name: '{#DOTNET.APP}: Exceptions per second'
+              type: DEPENDENT
+              key: 'dotnet.exceptions.rate[{#DOTNET.APP}]'
+              delay: '0'
+              value_type: FLOAT
+              description: 'Exceptions thrown per second, every type summed.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.instruments[''dotnet.exceptions''].series[*].value.sum()'
+                  error_handler: DISCARD_VALUE
+                - type: CHANGE_PER_SECOND
+                  parameters:
+                    - ''
+              master_item:
+                key: 'dotnet.app.metrics[{#DOTNET.APP}]'
+              tags:
+                - tag: application
+                  value: '{#DOTNET.APP}'
+                - tag: component
+                  value: exceptions
+              trigger_prototypes:
+                - uuid: 40eca81615204cdcb23cb4bd50654732
+                  expression: 'avg(/.NET applications by SDK agent/dotnet.exceptions.rate[{#DOTNET.APP}],5m)>{$DOTNET.EXCEPTIONS.RATE.MIN:"{#DOTNET.APP}"} and avg(/.NET applications by SDK agent/dotnet.exceptions.rate[{#DOTNET.APP}],5m)>{$DOTNET.EXCEPTIONS.SPIKE:"{#DOTNET.APP}"}*avg(/.NET applications by SDK agent/dotnet.exceptions.rate[{#DOTNET.APP}],1h)'
+                  name: '{#DOTNET.APP}: Exception spike'
+                  event_name: '{#DOTNET.APP}: Exceptions in the last 5 minutes above {$DOTNET.EXCEPTIONS.SPIKE:"{#DOTNET.APP}"} times the last hour''s average'
+                  opdata: 'Exceptions per second: {ITEM.LASTVALUE1}'
+                  priority: WARNING
+                  description: 'The last five minutes'' exception rate is above its floor and several times the last hour''s average, the five minutes included: a steady rate never fires.'
+                  tags:
+                    - tag: scope
+                      value: notice
+            - uuid: ed44d6f0e8e94ea2827d2a2643d31246
+              name: '{#DOTNET.APP}: GC collections per second, gen0'
+              type: DEPENDENT
+              key: 'dotnet.gc.collections.rate[{#DOTNET.APP},gen0]'
+              delay: '0'
+              value_type: FLOAT
+              description: 'Garbage collections per second whose highest generation was gen0, from dotnet.gc.collections.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.instruments[''dotnet.gc.collections''].series[?(@.tags[''gc.heap.generation''] == "gen0")].value.first()'
+                  error_handler: DISCARD_VALUE
+                - type: CHANGE_PER_SECOND
+                  parameters:
+                    - ''
+              master_item:
+                key: 'dotnet.app.metrics[{#DOTNET.APP}]'
+              tags:
+                - tag: application
+                  value: '{#DOTNET.APP}'
+                - tag: component
+                  value: garbage-collector
+            - uuid: fb92556e15b94114bb84cdf2971a3a2c
+              name: '{#DOTNET.APP}: GC collections per second, gen1'
+              type: DEPENDENT
+              key: 'dotnet.gc.collections.rate[{#DOTNET.APP},gen1]'
+              delay: '0'
+              value_type: FLOAT
+              description: 'Garbage collections per second whose highest generation was gen1, from dotnet.gc.collections.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.instruments[''dotnet.gc.collections''].series[?(@.tags[''gc.heap.generation''] == "gen1")].value.first()'
+                  error_handler: DISCARD_VALUE
+                - type: CHANGE_PER_SECOND
+                  parameters:
+                    - ''
+              master_item:
+                key: 'dotnet.app.metrics[{#DOTNET.APP}]'
+              tags:
+                - tag: application
+                  value: '{#DOTNET.APP}'
+                - tag: component
+                  value: garbage-collector
+            - uuid: aa644277c7c7488bb08a422e89692f6f
+              name: '{#DOTNET.APP}: GC collections per second, gen2'
+              type: DEPENDENT
+              key: 'dotnet.gc.collections.rate[{#DOTNET.APP},gen2]'
+              delay: '0'
+              value_type: FLOAT
+              description: 'Garbage collections per second whose highest generation was gen2, from dotnet.gc.collections.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.instruments[''dotnet.gc.collections''].series[?(@.tags[''gc.heap.generation''] == "gen2")].value.first()'
+                  error_handler: DISCARD_VALUE
+                - type: CHANGE_PER_SECOND
+                  parameters:
+                    - ''
+              master_item:
+                key: 'dotnet.app.metrics[{#DOTNET.APP}]'
+              tags:
+                - tag: application
+                  value: '{#DOTNET.APP}'
+                - tag: component
+                  value: garbage-collector
+            - uuid: 3e69bff0d781438b95ddc0ca7ec22236
+              name: '{#DOTNET.APP}: GC allocation rate'
+              type: DEPENDENT
+              key: 'dotnet.gc.heap.total_allocated.rate[{#DOTNET.APP}]'
+              delay: '0'
+              value_type: FLOAT
+              units: Bps
+              description: 'Bytes allocated on the managed heap per second.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.instruments[''dotnet.gc.heap.total_allocated''].series[0].value'
+                  error_handler: DISCARD_VALUE
+                - type: CHANGE_PER_SECOND
+                  parameters:
+                    - ''
+              master_item:
+                key: 'dotnet.app.metrics[{#DOTNET.APP}]'
+              tags:
+                - tag: application
+                  value: '{#DOTNET.APP}'
+                - tag: component
+                  value: memory
+            - uuid: 3610789fc2c9431484e6c3265f192a2c
+              name: '{#DOTNET.APP}: GC heap size, hourly low'
+              type: CALCULATED
+              key: 'dotnet.gc.last_collection.heap.size.low[{#DOTNET.APP}]'
+              delay: 1h
+              units: B
+              params: 'min(//dotnet.gc.last_collection.heap.size[{#DOTNET.APP}],1h)'
+              description: 'The GC heap size''s lowest value of the last hour: what the heap keeps after collections.'
+              tags:
+                - tag: application
+                  value: '{#DOTNET.APP}'
+                - tag: component
+                  value: memory
+              trigger_prototypes:
+                - uuid: 1706e38ce70e4e6a8a837f3fb72fb651
+                  expression: 'monoinc(/.NET applications by SDK agent/dotnet.gc.last_collection.heap.size.low[{#DOTNET.APP}],#6,"strict")=1 and last(/.NET applications by SDK agent/dotnet.gc.last_collection.heap.size.low[{#DOTNET.APP}])>last(/.NET applications by SDK agent/dotnet.gc.last_collection.heap.size.low[{#DOTNET.APP}],#6)*(1+{$DOTNET.GC.HEAP.GROWTH.MIN:"{#DOTNET.APP}"}/100)'
+                  name: '{#DOTNET.APP}: GC heap has grown for 6 hours'
+                  event_name: '{#DOTNET.APP}: GC heap''s hourly low has risen for 6 hours, by more than {$DOTNET.GC.HEAP.GROWTH.MIN:"{#DOTNET.APP}"}%'
+                  priority: WARNING
+                  description: 'Six hourly lows of the heap after collection, each above the one before: memory that only grows, as a leak does. Compare two dumps of the process to see what holds it.'
+                  manual_close: 'YES'
+                  tags:
+                    - tag: scope
+                      value: capacity
+            - uuid: 7d33851572c844b59a68284948d7b5e8
+              name: '{#DOTNET.APP}: GC heap size'
+              type: DEPENDENT
+              key: 'dotnet.gc.last_collection.heap.size[{#DOTNET.APP}]'
+              delay: '0'
+              units: B
+              description: 'The managed heap''s size after the latest garbage collection, fragmentation included, every generation summed.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.instruments[''dotnet.gc.last_collection.heap.size''].series[*].value.sum()'
+                  error_handler: DISCARD_VALUE
+              master_item:
+                key: 'dotnet.app.metrics[{#DOTNET.APP}]'
+              tags:
+                - tag: application
+                  value: '{#DOTNET.APP}'
+                - tag: component
+                  value: memory
+            - uuid: 1484e2d4b7dd463baa102785b277f9c3
+              name: '{#DOTNET.APP}: GC committed memory'
+              type: DEPENDENT
+              key: 'dotnet.gc.last_collection.memory.committed_size[{#DOTNET.APP}]'
+              delay: '0'
+              units: B
+              description: 'The virtual memory the GC has committed, as of the latest garbage collection.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.instruments[''dotnet.gc.last_collection.memory.committed_size''].series[0].value'
+                  error_handler: DISCARD_VALUE
+              master_item:
+                key: 'dotnet.app.metrics[{#DOTNET.APP}]'
+              tags:
+                - tag: application
+                  value: '{#DOTNET.APP}'
+                - tag: component
+                  value: memory
+            - uuid: 06f0d3779bca424fabb45cc4e193755b
+              name: '{#DOTNET.APP}: GC pause time (time-in-gc counter)'
+              type: DEPENDENT
+              key: 'dotnet.gc.pause.time.pct[{#DOTNET.APP},time-in-gc]'
+              delay: '0'
+              value_type: FLOAT
+              discover: NO_DISCOVER
+              units: '%'
+              description: 'The runtime''s time-in-gc counter: the share of time the latest garbage collection took since the one before (before .NET 8).'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.instruments[''time-in-gc''].series[0].value'
+                  error_handler: DISCARD_VALUE
+              master_item:
+                key: 'dotnet.app.metrics[{#DOTNET.APP}]'
+              tags:
+                - tag: application
+                  value: '{#DOTNET.APP}'
+                - tag: component
+                  value: garbage-collector
+              trigger_prototypes:
+                - uuid: 59714ce0c77648eeb886f0d3bde16df1
+                  expression: 'min(/.NET applications by SDK agent/dotnet.gc.pause.time.pct[{#DOTNET.APP},time-in-gc],{$DOTNET.GC.PAUSE.TIME:"{#DOTNET.APP}"})>{$DOTNET.GC.PAUSE.MAX:"{#DOTNET.APP}"}'
+                  name: '{#DOTNET.APP}: High GC pause time (time-in-gc counter)'
+                  event_name: '{#DOTNET.APP}: GC pause time above {$DOTNET.GC.PAUSE.MAX:"{#DOTNET.APP}"}% for {$DOTNET.GC.PAUSE.TIME:"{#DOTNET.APP}"}'
+                  opdata: 'Paused: {ITEM.LASTVALUE1}'
+                  discover: NO_DISCOVER
+                  priority: WARNING
+                  description: 'The GC paused the process for more than the threshold''s share of the time for the whole period: allocations outpace the heap, or the heap is near its limit.'
+                  tags:
+                    - tag: scope
+                      value: performance
+            - uuid: 452eee17a7f5430cba02a8f29719d395
+              name: '{#DOTNET.APP}: GC pause time'
+              type: DEPENDENT
+              key: 'dotnet.gc.pause.time.pct[{#DOTNET.APP}]'
+              delay: '0'
+              value_type: FLOAT
+              units: '%'
+              description: 'The share of time the process was paused by the GC (.NET 8 and later).'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.instruments[''dotnet.gc.pause.time''].series[0].value'
+                  error_handler: DISCARD_VALUE
+                - type: CHANGE_PER_SECOND
+                  parameters:
+                    - ''
+                - type: MULTIPLIER
+                  parameters:
+                    - '100'
+              master_item:
+                key: 'dotnet.app.metrics[{#DOTNET.APP}]'
+              tags:
+                - tag: application
+                  value: '{#DOTNET.APP}'
+                - tag: component
+                  value: garbage-collector
+              trigger_prototypes:
+                - uuid: 8f138f9a8a2048e193a74a59852df0b3
+                  expression: 'min(/.NET applications by SDK agent/dotnet.gc.pause.time.pct[{#DOTNET.APP}],{$DOTNET.GC.PAUSE.TIME:"{#DOTNET.APP}"})>{$DOTNET.GC.PAUSE.MAX:"{#DOTNET.APP}"}'
+                  name: '{#DOTNET.APP}: High GC pause time'
+                  event_name: '{#DOTNET.APP}: GC pause time above {$DOTNET.GC.PAUSE.MAX:"{#DOTNET.APP}"}% for {$DOTNET.GC.PAUSE.TIME:"{#DOTNET.APP}"}'
+                  opdata: 'Paused: {ITEM.LASTVALUE1}'
+                  priority: WARNING
+                  description: 'The GC paused the process for more than the threshold''s share of the time for the whole period: allocations outpace the heap, or the heap is near its limit.'
+                  tags:
+                    - tag: scope
+                      value: performance
+            - uuid: 456ceff2412c46debcd14398d864d9a8
+              name: '{#DOTNET.APP}: JIT compilation time'
+              type: DEPENDENT
+              key: 'dotnet.jit.compilation.time.pct[{#DOTNET.APP}]'
+              delay: '0'
+              value_type: FLOAT
+              units: '%'
+              description: 'The share of time the JIT compiler spent compiling, its threads summed.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.instruments[''dotnet.jit.compilation.time''].series[0].value'
+                  error_handler: DISCARD_VALUE
+                - type: CHANGE_PER_SECOND
+                  parameters:
+                    - ''
+                - type: MULTIPLIER
+                  parameters:
+                    - '100'
+              master_item:
+                key: 'dotnet.app.metrics[{#DOTNET.APP}]'
+              tags:
+                - tag: application
+                  value: '{#DOTNET.APP}'
+                - tag: component
+                  value: jit
+            - uuid: acfb2807556942bb96c4a13ae6b6cbea
+              name: '{#DOTNET.APP}: JIT methods compiled per second'
+              type: DEPENDENT
+              key: 'dotnet.jit.compiled_methods.rate[{#DOTNET.APP}]'
+              delay: '0'
+              value_type: FLOAT
+              description: 'Methods the JIT compiler compiled per second: after the start, a steady rate means code generated at run time.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.instruments[''dotnet.jit.compiled_methods''].series[0].value'
+                  error_handler: DISCARD_VALUE
+                - type: CHANGE_PER_SECOND
+                  parameters:
+                    - ''
+              master_item:
+                key: 'dotnet.app.metrics[{#DOTNET.APP}]'
+              tags:
+                - tag: application
+                  value: '{#DOTNET.APP}'
+                - tag: component
+                  value: jit
+            - uuid: d8b8963d771549e09af6b89c55d0a532
+              name: '{#DOTNET.APP}: Lock contentions per second'
+              type: DEPENDENT
+              key: 'dotnet.monitor.lock_contentions.rate[{#DOTNET.APP}]'
+              delay: '0'
+              value_type: FLOAT
+              description: 'Times per second a thread had to wait for a monitor lock another held.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.instruments[''dotnet.monitor.lock_contentions''].series[0].value'
+                  error_handler: DISCARD_VALUE
+                - type: CHANGE_PER_SECOND
+                  parameters:
+                    - ''
+              master_item:
+                key: 'dotnet.app.metrics[{#DOTNET.APP}]'
+              tags:
+                - tag: application
+                  value: '{#DOTNET.APP}'
+                - tag: component
+                  value: locks
+            - uuid: e6cc0e102b20416b82fe66690ec3b61a
+              name: '{#DOTNET.APP}: CPU utilization (cpu-usage counter)'
+              type: DEPENDENT
+              key: 'dotnet.process.cpu.time.pct[{#DOTNET.APP},cpu-usage]'
+              delay: '0'
+              value_type: FLOAT
+              discover: NO_DISCOVER
+              units: '%'
+              description: 'The runtime''s cpu-usage counter: the process''s share of every processor over the last interval (before .NET 9).'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.instruments[''cpu-usage''].series[0].value'
+                  error_handler: DISCARD_VALUE
+              master_item:
+                key: 'dotnet.app.metrics[{#DOTNET.APP}]'
+              tags:
+                - tag: application
+                  value: '{#DOTNET.APP}'
+                - tag: component
+                  value: cpu
+            - uuid: 509a6a91a3c144d48f6808cadae72a7c
+              name: '{#DOTNET.APP}: CPU utilization'
+              type: DEPENDENT
+              key: 'dotnet.process.cpu.time.pct[{#DOTNET.APP}]'
+              delay: '0'
+              value_type: FLOAT
+              units: '%'
+              description: 'The CPU time the process used as a share of the processors it has, from dotnet.process.cpu.time and dotnet.process.cpu.count (.NET 9 and later).'
+              preprocessing:
+                - type: JAVASCRIPT
+                  parameters:
+                    - |-
+                      // The process's CPU time as a share of the processors it has, in %: the step after makes it a rate.
+                      var instruments = JSON.parse(value).instruments;
+                      var time = instruments['dotnet.process.cpu.time'], count = instruments['dotnet.process.cpu.count'];
+                      if (!time || !count || count.series.length !== 1 || !(count.series[0].value > 0)) {
+                          throw 'No CPU time or processor count this interval.';
+                      }
+                      var seconds = 0;
+                      for (var i = 0; i < time.series.length; i++) {
+                          if (typeof time.series[i].value !== 'number') {
+                              throw 'No CPU time this interval.';
+                          }
+                          seconds += time.series[i].value;
+                      }
+                      return seconds / count.series[0].value * 100;
+                  error_handler: DISCARD_VALUE
+                - type: CHANGE_PER_SECOND
+                  parameters:
+                    - ''
+              master_item:
+                key: 'dotnet.app.metrics[{#DOTNET.APP}]'
+              tags:
+                - tag: application
+                  value: '{#DOTNET.APP}'
+                - tag: component
+                  value: cpu
+            - uuid: be4da0be5bab4b049a3d62887e013e58
+              name: '{#DOTNET.APP}: Working set'
+              type: DEPENDENT
+              key: 'dotnet.process.memory.working_set[{#DOTNET.APP}]'
+              delay: '0'
+              units: B
+              description: 'The physical memory mapped to the process.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.instruments[''dotnet.process.memory.working_set''].series[0].value'
+                  error_handler: DISCARD_VALUE
+              master_item:
+                key: 'dotnet.app.metrics[{#DOTNET.APP}]'
+              tags:
+                - tag: application
+                  value: '{#DOTNET.APP}'
+                - tag: component
+                  value: memory
+            - uuid: 49a9175e14444cc889bb47344cb3433b
+              name: '{#DOTNET.APP}: Thread pool queue length'
+              type: DEPENDENT
+              key: 'dotnet.thread_pool.queue.length[{#DOTNET.APP}]'
+              delay: '0'
+              description: 'The work items queued for the thread pool.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.instruments[''dotnet.thread_pool.queue.length''].series[0].value'
+                  error_handler: DISCARD_VALUE
+              master_item:
+                key: 'dotnet.app.metrics[{#DOTNET.APP}]'
+              tags:
+                - tag: application
+                  value: '{#DOTNET.APP}'
+                - tag: component
+                  value: thread-pool
+              trigger_prototypes:
+                - uuid: a8eeb4ac1af24836bd80ff395b7a034b
+                  expression: 'min(/.NET applications by SDK agent/dotnet.thread_pool.queue.length[{#DOTNET.APP}],{$DOTNET.THREADPOOL.QUEUE.TIME:"{#DOTNET.APP}"})>{$DOTNET.THREADPOOL.QUEUE.MAX:"{#DOTNET.APP}"}'
+                  name: '{#DOTNET.APP}: Thread pool starvation suspected'
+                  event_name: '{#DOTNET.APP}: Thread pool queue above {$DOTNET.THREADPOOL.QUEUE.MAX:"{#DOTNET.APP}"} for {$DOTNET.THREADPOOL.QUEUE.TIME:"{#DOTNET.APP}"}'
+                  opdata: 'Queue: {ITEM.LASTVALUE1}'
+                  priority: WARNING
+                  description: 'Work items waited in the thread pool''s queue at every check of the period: the pool doesn''t keep up. Blocking calls on its threads (sync over async) starve it; a thread count that climbs while the CPU stays well below 100% is the other sign.'
+                  tags:
+                    - tag: scope
+                      value: performance
+            - uuid: 8b2c94b4e1e64be3a55ec8dc4753c53f
+              name: '{#DOTNET.APP}: Thread pool threads'
+              type: DEPENDENT
+              key: 'dotnet.thread_pool.thread.count[{#DOTNET.APP}]'
+              delay: '0'
+              description: 'The thread pool''s threads.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.instruments[''dotnet.thread_pool.thread.count''].series[0].value'
+                  error_handler: DISCARD_VALUE
+              master_item:
+                key: 'dotnet.app.metrics[{#DOTNET.APP}]'
+              tags:
+                - tag: application
+                  value: '{#DOTNET.APP}'
+                - tag: component
+                  value: thread-pool
+            - uuid: c9719f8030004664a4109946dc89f99e
+              name: '{#DOTNET.APP}: Thread pool work items per second'
+              type: DEPENDENT
+              key: 'dotnet.thread_pool.work_item.count.rate[{#DOTNET.APP}]'
+              delay: '0'
+              value_type: FLOAT
+              description: 'Work items the thread pool completed per second.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.instruments[''dotnet.thread_pool.work_item.count''].series[0].value'
+                  error_handler: DISCARD_VALUE
+                - type: CHANGE_PER_SECOND
+                  parameters:
+                    - ''
+              master_item:
+                key: 'dotnet.app.metrics[{#DOTNET.APP}]'
+              tags:
+                - tag: application
+                  value: '{#DOTNET.APP}'
+                - tag: component
+                  value: thread-pool
+          graph_prototypes:
+            - uuid: 8215234810eb4dff9dc2c52bd00a6481
+              name: '{#DOTNET.APP}: Exceptions and lock contentions'
+              graph_items:
+                - color: F63100
+                  item:
+                    host: '.NET applications by SDK agent'
+                    key: 'dotnet.exceptions.rate[{#DOTNET.APP}]'
+                - sortorder: '1'
+                  color: 2774A4
+                  item:
+                    host: '.NET applications by SDK agent'
+                    key: 'dotnet.monitor.lock_contentions.rate[{#DOTNET.APP}]'
+            - uuid: ecf660d6e6124c468f9b6b361fd9b33b
+              name: '{#DOTNET.APP}: GC allocation rate'
+              graph_items:
+                - color: A54F10
+                  item:
+                    host: '.NET applications by SDK agent'
+                    key: 'dotnet.gc.heap.total_allocated.rate[{#DOTNET.APP}]'
+            - uuid: 4e7392d2462a49858e6a2eb8be0aac26
+              name: '{#DOTNET.APP}: GC collections per second'
+              graph_items:
+                - color: 199C0D
+                  item:
+                    host: '.NET applications by SDK agent'
+                    key: 'dotnet.gc.collections.rate[{#DOTNET.APP},gen0]'
+                - sortorder: '1'
+                  color: F63100
+                  item:
+                    host: '.NET applications by SDK agent'
+                    key: 'dotnet.gc.collections.rate[{#DOTNET.APP},gen1]'
+                - sortorder: '2'
+                  color: 2774A4
+                  item:
+                    host: '.NET applications by SDK agent'
+                    key: 'dotnet.gc.collections.rate[{#DOTNET.APP},gen2]'
+            - uuid: 40242ef7445f46cca55044dcd29913b0
+              name: '{#DOTNET.APP}: JIT'
+              graph_items:
+                - color: 199C0D
+                  item:
+                    host: '.NET applications by SDK agent'
+                    key: 'dotnet.jit.compiled_methods.rate[{#DOTNET.APP}]'
+                - sortorder: '1'
+                  color: F63100
+                  yaxisside: RIGHT
+                  item:
+                    host: '.NET applications by SDK agent'
+                    key: 'dotnet.jit.compilation.time.pct[{#DOTNET.APP}]'
+            - uuid: ade44371340a49d7ae2ef83ab6d48935
+              name: '{#DOTNET.APP}: Memory'
+              graph_items:
+                - color: 199C0D
+                  item:
+                    host: '.NET applications by SDK agent'
+                    key: 'dotnet.process.memory.working_set[{#DOTNET.APP}]'
+                - sortorder: '1'
+                  color: F63100
+                  item:
+                    host: '.NET applications by SDK agent'
+                    key: 'dotnet.gc.last_collection.heap.size[{#DOTNET.APP}]'
+                - sortorder: '2'
+                  color: 2774A4
+                  item:
+                    host: '.NET applications by SDK agent'
+                    key: 'dotnet.gc.last_collection.memory.committed_size[{#DOTNET.APP}]'
+            - uuid: 9acc531861e54ee5a1763b760e9b3308
+              name: '{#DOTNET.APP}: Thread pool'
+              graph_items:
+                - color: 199C0D
+                  item:
+                    host: '.NET applications by SDK agent'
+                    key: 'dotnet.thread_pool.thread.count[{#DOTNET.APP}]'
+                - sortorder: '1'
+                  color: F63100
+                  item:
+                    host: '.NET applications by SDK agent'
+                    key: 'dotnet.thread_pool.queue.length[{#DOTNET.APP}]'
+                - sortorder: '2'
+                  color: 2774A4
+                  yaxisside: RIGHT
+                  item:
+                    host: '.NET applications by SDK agent'
+                    key: 'dotnet.thread_pool.work_item.count.rate[{#DOTNET.APP}]'
+          overrides:
+            - name: 'Before .NET 9: CPU from the cpu-usage counter'
+              step: '1'
+              filter:
+                conditions:
+                  - macro: '{#DOTNET.RUNTIME}'
+                    value: '^[678]\.'
+                    formulaid: A
+              operations:
+                - operationobject: ITEM_PROTOTYPE
+                  operator: REGEXP
+                  value: ': CPU utilization$'
+                  discover: NO_DISCOVER
+                - operationobject: ITEM_PROTOTYPE
+                  operator: REGEXP
+                  value: ': CPU utilization \(cpu-usage counter\)$'
+                  discover: DISCOVER
+            - name: 'Before .NET 8: GC pause time from the time-in-gc counter'
+              step: '2'
+              filter:
+                conditions:
+                  - macro: '{#DOTNET.RUNTIME}'
+                    value: '^[67]\.'
+                    formulaid: A
+              operations:
+                - operationobject: ITEM_PROTOTYPE
+                  operator: REGEXP
+                  value: ': GC pause time$'
+                  discover: NO_DISCOVER
+                - operationobject: ITEM_PROTOTYPE
+                  operator: REGEXP
+                  value: ': GC pause time \(time-in-gc counter\)$'
+                  discover: DISCOVER
+                - operationobject: TRIGGER_PROTOTYPE
+                  operator: REGEXP
+                  value: ': High GC pause time$'
+                  discover: NO_DISCOVER
+                - operationobject: TRIGGER_PROTOTYPE
+                  operator: REGEXP
+                  value: ': High GC pause time \(time-in-gc counter\)$'
+                  discover: DISCOVER
+            - name: 'A second instance: no not-running problem'
+              step: '3'
+              filter:
+                conditions:
+                  - macro: '{#DOTNET.APP}'
+                    value: '^.+@[0-9]+(\.[0-9]+)?$'
+                    formulaid: A
+              operations:
+                - operationobject: TRIGGER_PROTOTYPE
+                  operator: REGEXP
+                  value: ': Is not running$'
+                  discover: NO_DISCOVER
+      tags:
+        - tag: class
+          value: software
+        - tag: target
+          value: dotnet
+      macros:
+        - macro: '{$DOTNET.APP.DISCOVERY.INTERVAL}'
+          value: 1m
+          description: 'How often the agent is asked for its .NET applications.'
+        - macro: '{$DOTNET.APP.DOWN.TIME}'
+          value: 5m
+          description: 'How long an application must have been gone before it''s reported as not running: a restarted application is found again at the next discovery.'
+        - macro: '{$DOTNET.APP.LOST.DELETE}'
+          value: 7d
+          description: 'How long the items of an application no longer discovered are kept. They''re never disabled, so its "not running" problem stays visible until then.'
+        - macro: '{$DOTNET.APP.MATCHES}'
+          value: '.*'
+          description: 'Discover the applications whose names match this regular expression.'
+        - macro: '{$DOTNET.APP.NOT_MATCHES}'
+          value: CHANGE_IF_NEEDED
+          description: 'Leave out the applications whose names match this regular expression.'
+        - macro: '{$DOTNET.EXCEPTIONS.RATE.MIN}'
+          value: '1'
+          description: 'Exceptions per second below which no spike is reported.'
+        - macro: '{$DOTNET.EXCEPTIONS.SPIKE}'
+          value: '5'
+          description: 'How many times the last hour''s average rate the last five minutes'' must be to be a spike.'
+        - macro: '{$DOTNET.GC.HEAP.GROWTH.MIN}'
+          value: '10'
+          description: 'By how many percent the GC heap''s hourly low must have grown over six hours, each hour above the one before, to be reported.'
+        - macro: '{$DOTNET.GC.PAUSE.MAX}'
+          value: '10'
+          description: 'The share of time paused by the GC, in percent, above which a problem is raised.'
+        - macro: '{$DOTNET.GC.PAUSE.TIME}'
+          value: 5m
+          description: 'How long the GC pause time must stay above its threshold.'
+        - macro: '{$DOTNET.INFO.INTERVAL}'
+          value: 1m
+          description: 'How often each application''s facts and state are read.'
+        - macro: '{$DOTNET.METRICS.INTERVAL}'
+          value: 10s
+          description: 'How often each application''s measures are read. Make it the agent''s Meters.Interval, 10 seconds by default: a check between two intervals gives the last values again.'
+        - macro: '{$DOTNET.RESTART.UPTIME}'
+          value: 10m
+          description: 'An application whose uptime is below this has been restarted.'
+        - macro: '{$DOTNET.THREADPOOL.QUEUE.MAX}'
+          value: '10'
+          description: 'The work items the thread pool''s queue may hold at every check of the period before starvation is suspected.'
+        - macro: '{$DOTNET.THREADPOOL.QUEUE.TIME}'
+          value: 5m
+          description: 'The period over which the thread pool''s queue is watched.'
+      dashboards:
+        - uuid: eb30085ab8814cdda549619e72f56f79
+          name: '.NET applications'
+          pages:
+            - name: Overview
+              widgets:
+                - type: problems
+                  width: '72'
+                  height: '4'
+                  fields:
+                    - type: STRING
+                      name: reference
+                      value: AAAAA
+                - type: svggraph
+                  name: 'CPU utilization'
+                  'y': '4'
+                  width: '24'
+                  height: '5'
+                  fields:
+                    - type: STRING
+                      name: ds.0.color
+                      value: FF465C
+                    - type: STRING
+                      name: ds.0.items.0
+                      value: '*: CPU utilization*'
+                    - type: STRING
+                      name: reference
+                      value: AAAAB
+                - type: svggraph
+                  name: 'GC pause time'
+                  'y': '9'
+                  width: '24'
+                  height: '5'
+                  fields:
+                    - type: STRING
+                      name: ds.0.color
+                      value: FF465C
+                    - type: STRING
+                      name: ds.0.items.0
+                      value: '*: GC pause time*'
+                    - type: STRING
+                      name: reference
+                      value: AAAAE
+                - type: svggraph
+                  name: 'Working set'
+                  x: '24'
+                  'y': '4'
+                  width: '24'
+                  height: '5'
+                  fields:
+                    - type: STRING
+                      name: ds.0.color
+                      value: FF465C
+                    - type: STRING
+                      name: ds.0.items.0
+                      value: '*: Working set'
+                    - type: STRING
+                      name: reference
+                      value: AAAAC
+                - type: svggraph
+                  name: 'Thread pool queue length'
+                  x: '24'
+                  'y': '9'
+                  width: '24'
+                  height: '5'
+                  fields:
+                    - type: STRING
+                      name: ds.0.color
+                      value: FF465C
+                    - type: STRING
+                      name: ds.0.items.0
+                      value: '*: Thread pool queue length'
+                    - type: STRING
+                      name: reference
+                      value: AAAAF
+                - type: svggraph
+                  name: 'GC heap size'
+                  x: '48'
+                  'y': '4'
+                  width: '24'
+                  height: '5'
+                  fields:
+                    - type: STRING
+                      name: ds.0.color
+                      value: FF465C
+                    - type: STRING
+                      name: ds.0.items.0
+                      value: '*: GC heap size'
+                    - type: STRING
+                      name: reference
+                      value: AAAAD
+                - type: svggraph
+                  name: 'Exceptions per second'
+                  x: '48'
+                  'y': '9'
+                  width: '24'
+                  height: '5'
+                  fields:
+                    - type: STRING
+                      name: ds.0.color
+                      value: FF465C
+                    - type: STRING
+                      name: ds.0.items.0
+                      value: '*: Exceptions per second'
+                    - type: STRING
+                      name: reference
+                      value: AAAAG
+            - name: Applications
+              widgets:
+                - type: graphprototype
+                  width: '24'
+                  height: '12'
+                  fields:
+                    - type: INTEGER
+                      name: columns
+                      value: '1'
+                    - type: GRAPH_PROTOTYPE
+                      name: graphid.0
+                      value:
+                        host: '.NET applications by SDK agent'
+                        name: '{#DOTNET.APP}: Memory'
+                    - type: STRING
+                      name: reference
+                      value: AAAAH
+                    - type: INTEGER
+                      name: rows
+                      value: '3'
+                - type: graphprototype
+                  'y': '12'
+                  width: '24'
+                  height: '12'
+                  fields:
+                    - type: INTEGER
+                      name: columns
+                      value: '1'
+                    - type: GRAPH_PROTOTYPE
+                      name: graphid.0
+                      value:
+                        host: '.NET applications by SDK agent'
+                        name: '{#DOTNET.APP}: Thread pool'
+                    - type: STRING
+                      name: reference
+                      value: AAAAK
+                    - type: INTEGER
+                      name: rows
+                      value: '3'
+                - type: graphprototype
+                  x: '24'
+                  width: '24'
+                  height: '12'
+                  fields:
+                    - type: INTEGER
+                      name: columns
+                      value: '1'
+                    - type: GRAPH_PROTOTYPE
+                      name: graphid.0
+                      value:
+                        host: '.NET applications by SDK agent'
+                        name: '{#DOTNET.APP}: GC collections per second'
+                    - type: STRING
+                      name: reference
+                      value: AAAAI
+                    - type: INTEGER
+                      name: rows
+                      value: '3'
+                - type: graphprototype
+                  x: '24'
+                  'y': '12'
+                  width: '24'
+                  height: '12'
+                  fields:
+                    - type: INTEGER
+                      name: columns
+                      value: '1'
+                    - type: GRAPH_PROTOTYPE
+                      name: graphid.0
+                      value:
+                        host: '.NET applications by SDK agent'
+                        name: '{#DOTNET.APP}: Exceptions and lock contentions'
+                    - type: STRING
+                      name: reference
+                      value: AAAAL
+                    - type: INTEGER
+                      name: rows
+                      value: '3'
+                - type: graphprototype
+                  x: '48'
+                  width: '24'
+                  height: '12'
+                  fields:
+                    - type: INTEGER
+                      name: columns
+                      value: '1'
+                    - type: GRAPH_PROTOTYPE
+                      name: graphid.0
+                      value:
+                        host: '.NET applications by SDK agent'
+                        name: '{#DOTNET.APP}: GC allocation rate'
+                    - type: STRING
+                      name: reference
+                      value: AAAAJ
+                    - type: INTEGER
+                      name: rows
+                      value: '3'
+                - type: graphprototype
+                  x: '48'
+                  'y': '12'
+                  width: '24'
+                  height: '12'
+                  fields:
+                    - type: INTEGER
+                      name: columns
+                      value: '1'
+                    - type: GRAPH_PROTOTYPE
+                      name: graphid.0
+                      value:
+                        host: '.NET applications by SDK agent'
+                        name: '{#DOTNET.APP}: JIT'
+                    - type: STRING
+                      name: reference
+                      value: AAAAM
+                    - type: INTEGER
+                      name: rows
+                      value: '3'
+      valuemaps:
+        - uuid: ce2c9340862f45c38ed6e15161511f12
+          name: '.NET application state'
+          mappings:
+            - value: '0'
+              newvalue: 'Not running'
+            - value: '1'
+              newvalue: Running
+        - uuid: 3144a14dbaab48429daa530ff2451e35
+          name: '.NET GC mode'
+          mappings:
+            - value: '0'
+              newvalue: Workstation
+            - value: '1'
+              newvalue: Server

@@ -2,7 +2,7 @@
 
 The .NET applications on an agent's host as Zabbix items, for agents built with the Community Zabbix SDK, as Zabbix's Java
 gateway monitors JVMs: no code in the applications. The agent finds each .NET process by its diagnostics port, reads the
-runtime's counters and the meters the process publishes over that local port, and answers five keys for each, its own
+runtime's counters and the meters the process publishes over that local port, and answers six keys for each, its own
 process included, which it reads in-process. A runtime before .NET 9 publishes event counters rather than the
 `System.Runtime` meter; the agent maps them to the .NET 9 instruments, so one template reads every runtime from .NET 6.
 
@@ -26,6 +26,7 @@ await agent.StartAsync();
 | `dotnet.app.discovery` | A row per application: `{#DOTNET.APP}`, `{#DOTNET.PID}`, `{#DOTNET.RUNTIME}` |
 | `dotnet.app.metrics[app]` | Every measure as JSON, the master of a template's dependent items |
 | `dotnet.app.info[app]` | The process, its runtime and its session as JSON |
+| `dotnet.app.running[app]` | `1` while an application of that name runs, `0` once it has gone |
 | `dotnet.metric[app,instrument,tag…]` | One measure: `dotnet.metric[orders-api,dotnet.gc.collections,gen0]` |
 | `dotnet.metric.discovery[app,instrument,rows]` | A row per series of an instrument |
 
@@ -55,8 +56,10 @@ reads the same settings from a file, and the passive agent takes the same verbs.
   support, so its verbs carry `[RequiresUnreferencedCode]` and `[RequiresDynamicCode]`. TraceEvent's Windows-only native
   libraries don't flow into an application that references the package.
 
-[The guide](https://github.com/schroeder247/community-zabbix/blob/main/docs/guides/dotnet-applications.md) gives the JSON,
-the JSONPaths a template uses, and what each runtime gives.
+Two Zabbix templates read the keys, ".NET applications by SDK agent" and its active twin, in Zabbix's 7.0 export format
+([templates/dotnet-applications](https://github.com/schroeder247/community-zabbix/tree/main/templates/dotnet-applications), and
+each release's assets). [The guide](https://github.com/schroeder247/community-zabbix/blob/main/docs/guides/dotnet-applications.md)
+gives the templates' items, triggers and macros, the JSON and its JSONPaths, and what each runtime gives.
 
 Requires .NET 10 (`net10.0`) for the agent; reads applications on .NET 6 and later. Works with Zabbix 7.0, 7.4 and 8.0 ([known limitations](https://github.com/schroeder247/community-zabbix/blob/main/docs/KNOWN-LIMITATIONS.md)).
 

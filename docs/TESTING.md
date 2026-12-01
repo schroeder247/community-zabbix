@@ -108,8 +108,8 @@ dotnet exec tests/Zabbix.Tests/bin/Debug/net10.0/Zabbix.Tests.dll --minimum-expe
 
 | Floor | Linux | Windows | macOS |
 | --- | --- | --- | --- |
-| `Zabbix.Tests`, whole | 4057 | 4045 | 4043 |
-| `Zabbix.Tests`, without `Scope=Repository` | 3506 | 3494 | 3492 |
+| `Zabbix.Tests`, whole | 4092 | 4080 | 4078 |
+| `Zabbix.Tests`, without `Scope=Repository` | 3512 | 3500 | 3498 |
 | `Zabbix.PowerShell.Tests`, whole | 2013 | 2013 | 2013 |
 | `Zabbix.PowerShell.Tests`, without `Scope=Repository` | 1937 | 1937 | 1937 |
 
@@ -285,6 +285,24 @@ refuses a commit or a tag that does not match the lock. The per-version facts th
 (`.github/workflows/schema-drift.yml`, weekly, on demand, and on every pull request that changes `schema/`, the
 extractor or the lock) runs the check, so a pin that no longer gives the
 committed model shows up as a failed run with the diff. It needs only `git` and `python3`.
+
+## The Zabbix templates
+
+`templates/dotnet-applications/` holds the ".NET applications by SDK agent" templates, passive and active, in Zabbix's 7.0 export
+format ([ADR 0016](adr/0016-dotnet-application-monitoring.md), §4). `tests/Zabbix.Tests/DotNetTemplate.cs` writes them from the
+package's own keys and counter map, and `ZabbixTemplateYaml.cs` writes YAML as Zabbix's export does:
+
+```bash
+tools/regenerate-templates.sh            # build the tests and write the templates; review git diff templates/
+tools/regenerate-templates.sh --check    # fail when a committed template is not what the generator writes
+```
+
+`DotNetTemplateTests` (`Scope=Repository`) hold the files to the generator, check every uuid the way Zabbix's API does, walk
+every JSONPath through the JSON the package writes for .NET 10, 8, 7 and 6 as the overrides give each its items, ask the
+`dotnet.app.running` key the State item reads, and check that every macro, key, graph and widget a template names is one it
+holds. Only a server proves an import: `LiveDotNetTests`' one theory imports both files on each lab version, compares them back
+with `configuration.importcompare`, links the active one to a host whose agent is the test process itself, and waits for the
+discovered items, their values and a trigger's problem. The theory runs in the live smoke and the nightly matrix.
 
 ## Help examples
 

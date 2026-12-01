@@ -6,7 +6,9 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
 
 - **Status:** Accepted; amended 2026-11-29 (§3: the metric keys follow 0015 §2 as its step 1 builds it); amended
   2026-11-30 (§2, §3, §4, §5, §6, §7 and Consequences, from the design of step 1: sticky names, the JSON, what an
-  attached runtime gives, sessions on demand, and the package's own identification-only connections)
+  attached runtime gives, sessions on demand, and the package's own identification-only connections); amended again
+  2026-11-30 (§3, §4 and Order, from the design of step 2: the `dotnet.app.running` key, the template names, the
+  dashboard, the .NET 6–8 variants, lost resources and where the templates live)
 - **Date:** 2026-11-29
 - **Amends:** [0015](0015-dotnet-measures-as-items.md) §3 (the agent's own process is one discovered application, not a separate key family) and §5 (the diagnostics package is `Community.Zabbix.Agent.DotNet`, this method's core).
 
@@ -83,6 +85,7 @@ The agent answers a small, generic set of keys, as the Java gateway answers `jmx
 | `dotnet.app.discovery` | A row per application: `{#DOTNET.APP}`, `{#DOTNET.PID}`, `{#DOTNET.RUNTIME}` |
 | `dotnet.app.metrics[app]` | Every collected measure of the application, as JSON: the master of the template's dependent items |
 | `dotnet.app.info[app]` | The runtime version, OS and architecture, start time, GC mode and processor count, as JSON |
+| `dotnet.app.running[app]` | `1` while an application of that name runs on the host, `0` once it has exited or when the agent knows none of that name |
 | `dotnet.metric[app,instrument,tag…]` | One measure, for an item written by hand |
 | `dotnet.metric.discovery[app,instrument,rows]` | A row per series the application publishes: `{#METER}`, `{#INSTRUMENT}`, `{#KIND}`, `{#UNIT}`, and a macro per tag |
 
@@ -111,6 +114,10 @@ The agent answers a small, generic set of keys, as the Java gateway answers `jmx
   Anything more the agent's configuration enables, with Microsoft's metrics rules (0015 §2).
 - **The agent itself.** The agent's own process is one discovered application, answered in-process. 0015 §3's separate
   keys for the agent's process are dropped.
+- **An application that disappears.** Its other keys answer "not supported" once it exits. Zabbix queues a dependent
+  item only for a master that isn't in that state (7.0, "Preprocessing details"), so a template can't read the
+  disappearance from them. `dotnet.app.running` answers `0` instead, as `proc.num` does for a process. It's the one value
+  the master can't give, not a measure, so "Rejected" still stands.
 
 ### 4. Templates, written for the server side
 
@@ -118,20 +125,33 @@ The repository ships templates in Zabbix's YAML export format from 7.0, so 7.0, 
 people use are dependent items of `dotnet.app.metrics`, so one collection per interval feeds them all, and their keys
 and names are written for whoever reads them in the frontend:
 
-- **.NET applications by Zabbix agent**, for the runtime:
+- **.NET applications by SDK agent** and **.NET applications by SDK agent active**, for the runtime, with passive and
+  active checks:
   - **Items:** CPU and memory; GC collections by generation, pause-time share, heap size and allocation rate; the thread
     pool's threads, queue and throughput; lock contentions; exceptions; JIT; assemblies.
   - **Triggers:** thread-pool starvation, a high GC pause share, an exception spike, memory that only grows, a restart,
-    and an application that disappears.
-  - **Display:** a dashboard per application.
-- **ASP.NET Core by Zabbix agent:** request rate, p95 latency and 5xx rate per route, active requests, and Kestrel's
+    and an application that disappears, which reads `dotnet.app.running`.
+  - **Display:** one template dashboard. On its first page each graph has a line per application; on its second, each
+    row of graphs is one application's. Zabbix 7.0 gives a discovered entity no dashboard of its own; host prototypes
+    would, but only for passive checks.
+  - **.NET 6–8:** overrides on `{#DOTNET.RUNTIME}` swap in prototypes that read `cpu-usage` (before .NET 9) and
+    `time-in-gc` (before .NET 8), which have no .NET 9 instrument.
+  - **An application that goes:** its items stay enabled, so its "not running" problem stays visible, and they're deleted
+    after `{$DOTNET.APP.LOST.DELETE}` (7 days).
+- **ASP.NET Core by SDK agent:** request rate, p95 latency and 5xx rate per route, active requests, and Kestrel's
   connections, queue and rejections. The routes come from `dotnet.metric.discovery`.
-- **.NET Framework by Zabbix agent:** the CLR's performance counters, through `perf_counter` in
+- **.NET Framework by SDK agent:** the CLR's performance counters, through `perf_counter` in
   `Community.Zabbix.Agent.Windows` (0015 §5). .NET Framework has no diagnostics port.
 
 Item names start with the application, as in "orders-api: GC heap size". Thresholds are user macros such as
 `{$DOTNET.THREADPOOL.QUEUE.MAX}`, and every item carries a `component` tag. The live tests read the test process itself,
 the agent's own application, and import every template into each lab version.
+
+The names say "SDK agent": Zabbix's trademark policy needs a licence for "Zabbix" with "agent" in a name
+([decisions](../design/decisions.md#zabbixs-trademark-and-licences)), and only an agent built with this SDK answers
+`dotnet.*`. The templates live in `templates/` at the root, a folder for each with its passive and active variants
+([0001](0001-repository-layout.md), amendment). The test project generates their YAML from the package's own keys and counter map, a repository test holds
+the files to it and walks every path through the package's real answers, and each release attaches them.
 
 ### 5. Collection
 
@@ -194,7 +214,7 @@ another backend: Zabbix 7.x has nowhere to keep them.
 
 1. `Community.Zabbix.Agent.DotNet`: discovery, sessions, the event-counter mapping, the five keys, the in-process
    source, and `AddDotNetApplications()`.
-2. The ".NET applications" template, tested in the lab against the test process.
+2. The ".NET applications" templates and the `dotnet.app.running` key, tested in the lab against the test process.
 3. Meter discovery and the "ASP.NET Core" template.
 4. The ready-made agent: the tool, then the image.
 5. dotnet-monitor as a source.

@@ -4,7 +4,7 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
 -->
 # 0001. Repository layout: the rebuild is the root, the 26.x line is archived outside the repository
 
-- **Status:** Accepted
+- **Status:** Accepted; amended 2026-11-30 (`templates/`, below)
 - **Date:** 2026-10-05
 
 ## Context
@@ -48,3 +48,11 @@ the root found the archived product first. The only live dependency on the 26.x 
   library, as the rules it proves require.
 - One solution, one API reference (`api/`), one changelog: the docs site, Dependabot and the release workflow run from
   the root.
+
+## Amendment (2026-11-30): `templates/`
+
+[ADR 0016](0016-dotnet-application-monitoring.md) ships Zabbix templates. They live in `templates/` at the root, a
+folder for each template with its passive and active variants (`templates/dotnet-applications/`), as Zabbix's own
+repository keeps them. The test project
+generates the YAML (`tools/regenerate-templates.sh`), a repository test holds the files to the generator, and each
+release attaches them.

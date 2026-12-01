@@ -11,19 +11,19 @@ using Microsoft.Extensions.Options;
 namespace Community.Zabbix.Tests;
 
 /// <summary>
-/// <c>AddDotNetApplications</c> and <c>ConfigureDotNetApplications</c> on any agent that answers keys: the five keys in the
+/// <c>AddDotNetApplications</c> and <c>ConfigureDotNetApplications</c> on any agent that answers keys: the six keys in the
 /// active and the passive agent's tables, one provider however often the verb is called, names that add up, a section that
 /// binds every setting, each validation rule failing the build, an agent the application constructed, and the trimming
 /// attributes on the verbs.
 /// </summary>
 public sealed class DotNetRegistrationTests
 {
-    private static readonly string[] Keys = ["dotnet.app.discovery", "dotnet.app.info", "dotnet.app.metrics", "dotnet.metric", "dotnet.metric.discovery"];
+    private static readonly string[] Keys = ["dotnet.app.discovery", "dotnet.app.info", "dotnet.app.metrics", "dotnet.app.running", "dotnet.metric", "dotnet.metric.discovery"];
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
     [Fact]
-    public async Task The_active_and_the_passive_agent_answer_the_five_keys_and_share_one_provider()
+    public async Task The_active_and_the_passive_agent_answer_the_six_keys_and_share_one_provider()
     {
         var services = new ServiceCollection();
         services.AddZabbixActiveAgent("web-01").AddServer("127.0.0.1").AddDotNetApplications();

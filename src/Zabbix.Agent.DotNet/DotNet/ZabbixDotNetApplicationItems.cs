@@ -10,7 +10,7 @@ using Microsoft.Extensions.Options;
 namespace Community.Zabbix.DotNet;
 
 /// <summary>
-/// The item provider <c>AddDotNetApplications</c> adds: the five <c>dotnet.app.*</c> and <c>dotnet.metric*</c> keys over the
+/// The item provider <c>AddDotNetApplications</c> adds: the six <c>dotnet.app.*</c> and <c>dotnet.metric*</c> keys over the
 /// applications on the agent's host and its own process. The agent's container builds it from the agent's named options and
 /// disposes it with the agent, which stops every session.
 /// </summary>
@@ -33,6 +33,7 @@ internal sealed class ZabbixDotNetApplicationItems : ZabbixItemProvider, IAsyncD
         new(ZabbixDotNetKeys.Discovery, "The .NET applications on the agent's host, the agent's own process included, as discovery rows: {#DOTNET.APP}, {#DOTNET.PID}, {#DOTNET.RUNTIME}."),
         new(ZabbixDotNetKeys.Metrics, "Every measure of a .NET application, as JSON: the runtime's and its meters' instruments, each with its series. No parameter: the agent's own process."),
         new(ZabbixDotNetKeys.Info, "A .NET application's process, runtime and session, as JSON. No parameter: the agent's own process."),
+        new(ZabbixDotNetKeys.Running, "Whether a .NET application of that name runs on the agent's host, read by the agent or not: 1, else 0 once it has exited or when the agent knows none of that name. An empty name: the agent's own process.") { TestKey = "dotnet.app.running[]" },
         new(ZabbixDotNetKeys.Metric, "One measure of a .NET application: an instrument's series, a histogram's statistic by its suffix.") { TestKey = "dotnet.metric[,dotnet.gc.collections,gen0]" },
         new(ZabbixDotNetKeys.MetricDiscovery, "A .NET application's series of an instrument, or of every instrument, as discovery rows."),
     ];

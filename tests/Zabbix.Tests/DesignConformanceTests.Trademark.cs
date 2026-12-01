@@ -13,8 +13,8 @@ namespace Community.Zabbix.Tests;
 /// Zabbix's trademark policy asks every use of the mark to carry the sentence "Zabbix is a registered trademark of Zabbix
 /// LLC", and the project states beside it that it is not affiliated with Zabbix LLC. The notice has one source, the
 /// <c>ZabbixTrademarkNotice</c> property in <c>Directory.Build.props</c>, which every package description ends with; every
-/// other artefact that ships or is shown to users carries it word for word, and no tracked document words either
-/// sentence differently. Line breaks and indentation are not wording: text is compared with its whitespace collapsed.
+/// other artefact that ships or is shown to users carries it word for word, the Zabbix templates and their README included,
+/// and no tracked document words either sentence differently. Line breaks and indentation are not wording: text is compared with its whitespace collapsed.
 /// </summary>
 /// <remarks>
 /// Reading the tracked documents allocates, and <see cref="ChannelsProbeTests"/> measures the whole process's allocation,
@@ -35,7 +35,7 @@ public sealed partial class DesignConformanceTrademarkTests
         "src/Zabbix.PowerShell.Agent/en-US/about_Community.Zabbix.Agent.help.txt"];
 
     /// <summary>The tracked kinds whose words a reader sees; LICENSE and the API model are not the project's words.</summary>
-    private static readonly string[] WordedExtensions = [".md", ".txt", ".psd1", ".json", ".props", ".targets", ".csproj"];
+    private static readonly string[] WordedExtensions = [".md", ".txt", ".psd1", ".json", ".props", ".targets", ".csproj", ".yaml"];
 
     private static string Notice { get; } = ReadNotice();
 
@@ -52,9 +52,13 @@ public sealed partial class DesignConformanceTrademarkTests
         IEnumerable<string> readmes = Directory.EnumerateDirectories(Path.Combine(Repository.Root, "src"))
             .Select(project => Path.Combine(project, "README.md"))
             .Where(File.Exists);
-        List<string> files = [.. Documents.Select(path => Path.Combine(Repository.Root, path)).Concat(readmes)];
+        // The Zabbix templates ship in each release and show their description in the frontend: each file and its README.
+        IEnumerable<string> templates = Directory.EnumerateFiles(Path.Combine(Repository.Root, "templates"), "*", SearchOption.AllDirectories)
+            .Where(path => Path.GetExtension(path) is ".yaml" or ".md");
+        List<string> files = [.. Documents.Select(path => Path.Combine(Repository.Root, path)).Concat(readmes).Concat(templates)];
 
         Assert.Contains(files, path => path.EndsWith(Path.Combine("Zabbix.Sdk", "README.md"), StringComparison.Ordinal));
+        Assert.Contains(files, path => path.EndsWith(Path.Combine("dotnet-applications", "template_dotnet_applications_sdk_agent_active.yaml"), StringComparison.Ordinal));
         DesignConformanceTests.AssertNone(files
             .Where(path => !Collapse(File.ReadAllText(path)).Contains(Notice, StringComparison.Ordinal))
             .Select(path => Path.GetRelativePath(Repository.Root, path)));

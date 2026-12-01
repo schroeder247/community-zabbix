@@ -12,6 +12,8 @@
     - Every module manifest's ModuleVersion is VersionPrefix.
     - Every module manifest's PSData.Prerelease is VersionSuffix without its dots (beta.1 is beta1), because a
       PowerShell prerelease label is letters and digits only; with no suffix, no manifest carries a Prerelease.
+    - Every Zabbix template in templates/ names the package version as its vendor's version, which
+      tools/regenerate-templates.sh writes from the same properties.
     - A tag is v followed by the package version. A release tag is refused while a VersionSuffix is set (it would publish
       prerelease packages under a release's version); v1.1.0-beta.1 is a prerelease.
     - With a tag, CHANGELOG.md has the version's heading dated (## [1.0.0] - YYYY-MM-DD): every package's
@@ -55,6 +57,16 @@ foreach ($manifest in 'src/Zabbix.PowerShell/Community.Zabbix.psd1', 'src/Zabbix
     $prerelease = $data.PrivateData.PSData['Prerelease']
     if ([string]$prerelease -cne $label) {
         $failures.Add("$manifest has Prerelease '$prerelease'; VersionSuffix '$suffix' needs '$label' (the suffix without its dots, empty when there is no suffix).")
+    }
+}
+
+foreach ($template in Get-ChildItem -Path (Join-Path $root 'templates') -Filter '*.yaml' -Recurse) {
+    # The vendor block as the generator writes it: "vendor:", its "name:", then "version:", quoted only when YAML needs it.
+    $vendor = [regex]::Match((Get-Content -Raw -Path $template.FullName), "(?m)^\s+vendor:\r?\n\s+name: .+\r?\n\s+version: '?(?<version>[^'\r\n]+)'?\r?$")
+    $relative = [IO.Path]::GetRelativePath($root, $template.FullName)
+    if (-not $vendor.Success) { $failures.Add("$relative has no vendor version.") }
+    elseif ($vendor.Groups['version'].Value -ne $version) {
+        $failures.Add("$relative names vendor version '$($vendor.Groups['version'].Value)'; the packages' is '$version' (run tools/regenerate-templates.sh).")
     }
 }
 

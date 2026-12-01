@@ -6,10 +6,10 @@ using Community.Zabbix.DotNet;
 namespace Community.Zabbix.Tests;
 
 /// <summary>
-/// The five keys' answers for an attached application (docs/adr/0016-dotnet-application-monitoring.md, "The keys"): the
+/// The six keys' answers for an attached application (docs/adr/0016-dotnet-application-monitoring.md, "The keys"): the
 /// metrics' JSON as text and along the JSONPaths a template uses, the info's JSON, one measure by its instrument, its
-/// statistic and its tags, the series as discovery rows, and every answer of a state: no value while values can't be read,
-/// not supported with the reason for what can't be.
+/// statistic and its tags, the series as discovery rows, whether an application runs, and every answer of a state: no value
+/// while values can't be read, not supported with the reason for what can't be.
 /// </summary>
 public sealed class DotNetKeyTests
 {
@@ -233,6 +233,98 @@ public sealed class DotNetKeyTests
 
         Assert.True(answer.IsSupported);
         Assert.Null(answer.Value);
+    }
+
+    [Fact]
+    public async Task An_application_that_runs_is_1_whether_the_agent_reads_it_or_not_and_starts_no_session()
+    {
+        await using DotNetHarness harness = DotNetHarness.Create(options => options.MaxApplications = 1);
+        harness.Process(100, serviceName: "oldest", age: TimeSpan.FromHours(5));
+        harness.Process(200, serviceName: "newest", age: TimeSpan.FromHours(1));
+        await harness.AskAsync("dotnet.app.discovery");
+
+        ZabbixAgentAnswer read = await harness.AskAsync("dotnet.app.running[oldest]");
+        ZabbixAgentAnswer past = await harness.AskAsync("dotnet.app.running[newest]");
+        ZabbixAgentAnswer own = await harness.AskAsync("dotnet.app.running[]");
+        ZabbixAgentAnswer ownByName = await harness.AskAsync("dotnet.app.running[agent-self]");
+
+        Assert.Equal(("1", "1", "1", "1"), (read.Value, past.Value, own.Value, ownByName.Value));
+        Assert.Empty(harness.Sessions.All);
+    }
+
+    [Fact]
+    public async Task An_application_that_exited_is_0_from_its_tombstone_and_still_0_once_it_s_forgotten()
+    {
+        await using DotNetHarness harness = DotNetHarness.Create();
+        ZabbixDotNetEndpoint endpoint = harness.Process(1234, serviceName: "orders-api");
+        FakeSession session = await harness.AttachAsync("dotnet.app.metrics[orders-api]");
+        ZabbixAgentAnswer running = await harness.AskAsync("dotnet.app.running[orders-api]");
+
+        harness.Probe.Live(endpoint, ZabbixDotNetLiveness.Exited);
+        harness.Endpoints.Remove(endpoint);
+        session.End();
+        await harness.Logs.EventAsync(logged => logged.Id.Id == 8101);
+        int scans = harness.Endpoints.Scans;
+        ZabbixAgentAnswer exited = await harness.AskAsync("dotnet.app.running[orders-api]");
+        int scansAfterExit = harness.Endpoints.Scans;
+        harness.Time.Advance(ZabbixDotNetApplicationRegistry.Unasked);
+        ZabbixAgentAnswer forgotten = await harness.AskAsync("dotnet.app.running[orders-api]");
+
+        Assert.Equal(("1", "0", "0"), (running.Value, exited.Value, forgotten.Value));
+        Assert.Equal(scans, scansAfterExit);                                      // the tombstone answers: no scan
+    }
+
+    [Fact]
+    public async Task An_application_without_a_session_whose_port_refuses_is_0_and_leaves_a_tombstone()
+    {
+        await using DotNetHarness harness = DotNetHarness.Create();
+        ZabbixDotNetEndpoint endpoint = harness.Process(1234, serviceName: "orders-api");
+        await harness.AskAsync("dotnet.app.discovery");
+
+        harness.Probe.Live(endpoint, ZabbixDotNetLiveness.Exited);               // a crashed process's socket stays listed
+        ZabbixAgentAnswer crashed = await harness.AskAsync("dotnet.app.running[orders-api]");
+        ZabbixAgentAnswer metrics = await harness.AskAsync("dotnet.app.metrics[orders-api]");
+
+        Assert.Equal("0", crashed.Value);
+        Assert.StartsWith("orders-api (process 1234) exited at ", metrics.Error, StringComparison.Ordinal);
+        Assert.Empty(harness.Sessions.All);
+    }
+
+    [Fact]
+    public async Task A_name_the_agent_knows_none_of_is_0_after_a_scan_and_no_value_while_the_scan_goes_on()
+    {
+        await using DotNetHarness harness = DotNetHarness.Create();
+        await harness.AskAsync("dotnet.app.discovery");
+        ZabbixAgentAnswer unknown = await harness.AskAsync("dotnet.app.running[later]");
+        ZabbixDotNetEndpoint slow = harness.Process(100, serviceName: "later");
+        var answer = new TaskCompletionSource<ZabbixDotNetProbeResult>(TaskCreationOptions.RunContinuationsAsynchronously);
+        harness.Probe.Answer(slow, () => answer.Task);
+        harness.Time.Advance(TimeSpan.FromSeconds(10));
+
+        Task<ZabbixAgentAnswer> waiting = harness.AskAsync("dotnet.app.running[later]");
+        await harness.Time.WaitForTimerAsync(ZabbixDotNetApplicationRegistry.DiscoveryBudget, DotNetTesting.Ct).WaitAsync(DotNetTesting.Guard, DotNetTesting.Ct);
+        harness.Time.Advance(ZabbixDotNetApplicationRegistry.DiscoveryBudget);
+        ZabbixAgentAnswer pending = await waiting.WaitAsync(DotNetTesting.Guard, DotNetTesting.Ct);
+        answer.SetResult(new ZabbixDotNetProbeResult(DotNetTesting.Info(100), new ZabbixDotNetServiceName(true, "later"), null));
+        await harness.AskAsync("dotnet.app.discovery");
+        ZabbixAgentAnswer found = await harness.AskAsync("dotnet.app.running[later]");
+
+        Assert.Equal("0", unknown.Value);
+        Assert.True(pending.IsSupported);
+        Assert.Null(pending.Value);
+        Assert.Equal("1", found.Value);
+    }
+
+    [Theory]
+    [InlineData("dotnet.app.running")]
+    [InlineData("dotnet.app.running[orders-api,x]")]
+    public async Task Whether_an_application_runs_takes_one_parameter(string key)
+    {
+        await using DotNetHarness harness = DotNetHarness.Create();
+
+        ZabbixAgentAnswer answer = await harness.AskAsync(key);
+
+        Assert.Equal("dotnet.app.running takes one parameter, the application: dotnet.app.running[<application>].", answer.Error);
     }
 
     private static Task<ZabbixAgentAnswer> DotNetHarnessEntry(DotNetHarness harness)
