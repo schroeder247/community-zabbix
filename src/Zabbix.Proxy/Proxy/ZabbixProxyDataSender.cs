@@ -16,7 +16,9 @@ namespace Community.Zabbix.Proxy;
 /// <remarks>
 /// <para>A page stays leased in memory until the server's <c>success</c> settles it, and is sent again unchanged rather
 /// than released and re-leased: <see cref="ZabbixProxyPaging.Fill"/> maps against the configuration as it stands, and a
-/// re-leased page could differ from the one already sent. The server's <c>last_id</c> de-duplicates a re-send.</para>
+/// re-leased page could differ from the one already sent. The server's <c>last_id</c> de-duplicates a re-send: the
+/// exchange gives the history its wire ids (<see cref="ZabbixProxyHistoryIds"/>), the ids a re-sent page went with
+/// the first time, and ids above every id sent before for what a provider added.</para>
 /// <para>A refused page that carries the caller's rows (discovery, auto-registration, availability, task results) is
 /// taken apart, because the server refuses a whole <c>proxy data</c> message for one row it cannot read
 /// (<c>zbx_process_proxy_data</c>) and refuses it again on every retry. First the control: the history alone, or the

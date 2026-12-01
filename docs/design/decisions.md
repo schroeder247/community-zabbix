@@ -492,6 +492,33 @@ decision, and no fourth is added.
 the first caller's token; each bridge is where its contract meets the SDK, and one bridge per contract keeps every
 other line asynchronous. `DesignConformanceTests.Only_the_recorded_bridges_start_work_on_the_pool` holds the list.
 
+### Platform-specific code is annotated, guarded and answered
+
+Microsoft's [platform compatibility analyzer](https://learn.microsoft.com/dotnet/standard/analyzers/platform-compat-analyzer)
+and its design ([Annotating platform-specific APIs](https://github.com/dotnet/designs/blob/main/accepted/2020/platform-checks/platform-checks.md))
+are applied as they are written. CA1416, CA1418 and CA1422 are errors (`.editorconfig`), and nothing suppresses them: a
+call to an API that only some systems have is guarded (`OperatingSystem.Is…()`, or a custom guard that carries
+`[SupportedOSPlatformGuard]`) or made from code that carries the same platform.
+
+- An item provider is portable, as the design leaves a partially portable API to capability checks: it lists its keys
+  on every system and answers a key, parameter or mode the system lacks as not supported, with the systems that answer it
+  and the one the agent runs on ("Answered on Linux only; this agent runs on Windows (x64)."), never a kernel build string.
+  That is Zabbix's status for a key an agent lacks, in the SDK's own words.
+- A public member that can do nothing on other systems carries `[SupportedOSPlatform]` or `[UnsupportedOSPlatform]`,
+  and throws `PlatformNotSupportedException` ("… is Windows only; this process runs on Linux (x64).") if it is reached
+  anyway, as the framework's own Windows-only packages do. None does today.
+- A P/Invoke sits in a type that names its platforms; `ZabbixUnixCalls` names Linux and macOS, the two layouts it reads.
+- An assembly that cannot run on a platform says so with a deny list, never an allow list of the systems the SDK runs on,
+  which would warn every portable caller: the six that need sockets, listeners, files or processes carry
+  `[assembly: UnsupportedOSPlatform("browser")]`.
+- The modules keep one build for every system. A cmdlet limited to some systems would be exported everywhere and refuse
+  elsewhere with a terminating error wrapping `PlatformNotSupportedException` (`ErrorCategory.NotImplemented`), as
+  PowerShell's own `Unblock-File` does; pwsh doesn't read platform attributes.
+
+`DesignConformanceTests.Platforms` holds the P/Invokes, the public platform attributes (`Conformance/platform-surface.txt`)
+and the absence of suppressions; the analyzers probe holds that CA1416 fails a library's build; `BundledItemsPlatformTests`
+holds the bundled items page's platform columns against what each key answers, on each system.
+
 ### Tests touch nothing external by default
 
 Live tests are opt-in through environment variables; unset, the suite touches no external system. The EF Core tests run
@@ -815,6 +842,8 @@ Re-measure a fact when .NET or Zabbix changes.
 | Fact | Consequence |
 | --- | --- |
 | API error text is always English (`initLocales('en_us')`, `ZBase.php`) | prefix classification is exact |
+| a proxy's `history data` row whose id is at or below the session's last id is dropped, and the reply is still `success`; the last id becomes the message's last row's id (`process_history_data_by_itemids`, `src/libs/zbxdbwrap/proxy.c` 7.0:1247, 1269, 1280-1293; 8.0:1304, 1326, 1337-1350) | a proxy session's ids rise whatever a data provider gives (`ZabbixProxyHistoryIds`); a page sent again before one is taken keeps its ids |
+| a check-now task has no result in the proxy protocol; a remote command's result is `ZBX_TM_TASK_REMOTE_COMMAND_RESULT` (`src/zabbix_proxy/taskmanager/taskmanager_proxy.c` 7.0:64-89, 194) | `OnTask` may answer `null`, and a failed check-now is logged only |
 | "No permissions for system access." is -32602; the other login failures are -32500 (`CUser.php`) | login texts matched under either code |
 | enums sent as JSON numbers are accepted by 7.0 and 8.0 | the SDK writes numbers |
 | boolean `filter` values: 8.0 rejects them; 7.0 rejects some fields and silently returns `[]` for others | never emit JSON `true` in a filter |
@@ -858,4 +887,5 @@ one deletes its line in the same commit, and follows the compatibility rules abo
 | `Set-ZbxHost -Status` completes and accepts `Template`, which `host.update` refuses (a template is not a host status the API lets a request set) | a parameter takes only the values the operation accepts, so completion offers no value that fails ([strongly encouraged development guidelines](https://learn.microsoft.com/powershell/scripting/developer/cmdlet/strongly-encouraged-development-guidelines), SD03 "parameters that take a list of options") | the request's own enum family (`ZabbixHostStatusRequest`: `Monitored`, `Unmonitored`) on `ZabbixHostUpdateRequest.Status` and `ZabbixHostCreateRequest.Status`, from an overlay `fieldEnums` entry listing the two defines, or a `[ValidateSet]` the cmdlet emitter derives from a request-side member list; both change generated code in `Zabbix.Api` |
 | `-Search` keys do not complete: `-Search` is a hashtable, and an argument completer does not reach the keys of a hashtable literal | a parameter that takes one of a known set of values offers them to completion ([argument completion](https://learn.microsoft.com/powershell/scripting/learn/shell/tab-completion)) | a typed `-Search` record per object (the `*GetSearch` records already generated), whose properties complete as a hashtable cast to it does, or a completer on the hashtable's keys once PowerShell offers one; `-SortField` already completes the description's `sortable` fields |
 | the name completer (`ZabbixNameCompleter`) ignores the other bound filters: `Get-ZbxItem -Host web01 -Name <Tab>` completes item names from every host | completion narrows by what is already bound (`IArgumentCompleter.CompleteArgument` receives `fakeBoundParameters` for this purpose, [argument completion](https://learn.microsoft.com/powershell/scripting/learn/shell/tab-completion)) | the completer reads the bound reference filters from `fakeBoundParameters` (`HostReference`, `HostGroup`, `Template`), resolves them as the command would, and adds their ids to its `.get`; a completion test with a fake server pins the narrowed request |
+| the active agent ignores the remote commands Zabbix 7.0 and later sends an active agent in its `active checks` reply (`ZabbixActiveChecksResponse` has no `commands`), so a remote command reaches an SDK agent only as a passive `system.run` check | Zabbix's agents run a command an active check carries, from 7.0 ([remote commands](https://www.zabbix.com/documentation/8.0/en/manual/config/notifications/action/operation/remote_command)) | read `commands` in the active checks reply, run each through the agent's table as the passive path does (its `KeyRules` decide), and send each result in the next `agent data` |
 | `-Debug` shows the SDK's JSON-RPC event (4000) as `template.get #4 →` without the request's parameters, so the request a user would attach to a bug report is not visible at any preference | a debug trace shows what was sent ([logging guidance for library authors](https://learn.microsoft.com/dotnet/core/extensions/logging/library-guidance): log enough to diagnose, with sensitive data redacted) | the SDK logs the request's `params` at `Trace` through the redaction it already applies to secrets (`ZabbixDataClassifications.Secret`), and the module maps `-Debug` to that level for its own connection; the event lives in `Zabbix.Sdk` |

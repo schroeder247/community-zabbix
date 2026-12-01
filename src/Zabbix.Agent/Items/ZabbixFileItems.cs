@@ -71,6 +71,7 @@ public sealed class ZabbixFileItems : ZabbixItemProvider
         ZabbixFileType include = Types(ZabbixItemSet.Parameter(key, 1)), exclude = Types(ZabbixItemSet.Parameter(key, 2));
         if (include == ZabbixFileType.None) include = exclude == ZabbixFileType.None ? ZabbixFileType.File : ZabbixFileType.All;
         if (OperatingSystem.IsWindows()) return WindowsExists(name, include & ~exclude & ZabbixFileType.All) ? "1" : "0";
+        if (!ZabbixPlatform.IsUnix) throw ZabbixItemException.NotOnThisSystem("Linux, Windows and macOS");
         ZabbixFileType types = ZabbixFileType.None;
         if (((include | exclude) & ZabbixFileType.Symlink) != 0)
         {
@@ -144,11 +145,12 @@ public sealed class ZabbixFileItems : ZabbixItemProvider
     {
         string name = FileName(key, 2);
         string mode = ZabbixItemSet.Mode(key, 1, "modify", "access", "change");
-        if (!OperatingSystem.IsWindows())
+        if (ZabbixPlatform.IsUnix)
         {
             if (!ZabbixUnixCalls.TryStat(name, followLinks: true, out ZabbixFileStat stat, out int error)) throw Unreadable(error);
             return ZabbixItemSet.Integer(mode switch { "modify" => stat.Modified, "access" => stat.Accessed, _ => stat.Changed });
         }
+        if (!OperatingSystem.IsWindows()) throw ZabbixItemException.NotOnThisSystem("Linux, Windows and macOS");
         FileInfo info = Info(name);
         if (mode == "change") return ZabbixItemSet.Integer(ZabbixWindowsCalls.ChangeTime(name, followLinks: true));
         DateTimeOffset time = mode == "modify" ? info.LastWriteTimeUtc : info.LastAccessTimeUtc;
@@ -291,7 +293,7 @@ public sealed class ZabbixFileItems : ZabbixItemProvider
     private static string Permissions(ZabbixItemKey key)
     {
         string name = FileName(key, 1);
-        if (OperatingSystem.IsWindows()) throw new ZabbixItemException("Windows has no UNIX permissions to report.");
+        if (OperatingSystem.IsWindows()) throw ZabbixItemException.NotOnThisSystem("Linux and macOS");
         try
         {
             int mode = (int)File.GetUnixFileMode(name);
@@ -315,6 +317,7 @@ public sealed class ZabbixFileItems : ZabbixItemProvider
             (string? account, string sid) = WindowsOwner(name);
             return result == "id" ? sid : account ?? throw new ZabbixItemException("The owner's account name cannot be read.");
         }
+        if (!ZabbixPlatform.IsUnix) throw ZabbixItemException.NotOnThisSystem("Linux, Windows and macOS");
         if (!ZabbixUnixCalls.TryStat(name, followLinks: false, out ZabbixFileStat stat, out int error)) throw Unreadable(error);
         bool group = owner == "group";
         if (!group && owner is not ("" or "user")) throw ZabbixItemException.InvalidParameter(1);
@@ -384,6 +387,7 @@ public sealed class ZabbixFileItems : ZabbixItemProvider
         string baseName = Path.GetFileName(trimmed) is { Length: > 0 } last ? last : full;
         string directoryName = Path.GetDirectoryName(trimmed) ?? full;
         if (OperatingSystem.IsWindows()) return WindowsDetails(path, trimmed, baseName, directoryName);
+        if (!ZabbixPlatform.IsUnix) throw ZabbixItemException.NotOnThisSystem("Linux, Windows and macOS");
         if (!ZabbixUnixCalls.TryStat(path, followLinks: false, out ZabbixFileStat stat, out int error)) throw Unreadable(error);
         string type = stat.Type switch
         {
@@ -530,6 +534,7 @@ public sealed class ZabbixFileItems : ZabbixItemProvider
         }
         else
         {
+            if (!ZabbixPlatform.IsUnix) throw ZabbixItemException.NotOnThisSystem("Linux, Windows and macOS");
             if (!ZabbixUnixCalls.TryStat(directory, followLinks: false, out ZabbixFileStat stat, out int error)) throw Unreadable(error, "directory");
             if (stat.Type != ZabbixFileType.Directory) throw new ZabbixItemException("The first parameter names something other than a directory.");
         }
@@ -582,12 +587,13 @@ public sealed class ZabbixFileItems : ZabbixItemProvider
     private static DirectoryEntry? Entry(string path)
     {
         string name = Path.GetFileName(path);
-        if (!OperatingSystem.IsWindows())
+        if (ZabbixPlatform.IsUnix)
         {
             return ZabbixUnixCalls.TryStat(path, followLinks: false, out ZabbixFileStat stat, out _)
                 ? new DirectoryEntry(path, name, stat.Type, stat.Size, stat.Modified, stat)
                 : null;
         }
+        if (!OperatingSystem.IsWindows()) throw ZabbixItemException.NotOnThisSystem("Linux, Windows and macOS");
         var info = new FileInfo(path);
         FileAttributes attributes = info.Attributes;
         if ((int)attributes == -1) return null;
@@ -647,6 +653,7 @@ public sealed class ZabbixFileItems : ZabbixItemProvider
         bool disk = ZabbixItemSet.Mode(key, 3, "apparent", "disk") == "disk";
         DirectoryWalk walk = WalkParameters(key, 4, 5, 6);
         if (OperatingSystem.IsWindows()) return ZabbixItemSet.Integer(WindowsDirectorySize(walk, disk, cancellationToken));
+        if (!ZabbixPlatform.IsUnix) throw ZabbixItemException.NotOnThisSystem("Linux, Windows and macOS");
         const ulong BlockSize = 512;    // DISK_BLOCK_SIZE: stat's blocks are 512 bytes, whatever the file system's are
         ulong size = 0;
         if (NameMatches(walk.Root, walk.Include, walk.Exclude))

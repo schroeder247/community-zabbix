@@ -1,0 +1,14 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+#
+# The platform attributes on the libraries' public surface (DesignConformanceTests.Platforms): every
+# [SupportedOSPlatform], [UnsupportedOSPlatform], [ObsoletedOSPlatform] and platform guard on an assembly, a public type
+# or a member a caller can reach, one line each, sorted ordinally. A change that adds or removes one declares it here, as
+# PublicAPI.Unshipped.txt declares a signature (docs/design/decisions.md, "Platform-specific code is annotated, guarded
+# and answered").
+Community.Zabbix.Agent.DotNet: [UnsupportedOSPlatform("browser")]
+Community.Zabbix.Agent.Plugins: [UnsupportedOSPlatform("browser")]
+Community.Zabbix.Agent.Storage.EntityFrameworkCore: [UnsupportedOSPlatform("browser")]
+Community.Zabbix.Agent: [UnsupportedOSPlatform("browser")]
+Community.Zabbix.Proxy: [UnsupportedOSPlatform("browser")]
+Community.Zabbix.Wire: [UnsupportedOSPlatform("browser")]

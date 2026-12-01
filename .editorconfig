@@ -102,6 +102,13 @@ dotnet_diagnostic.CA1310.severity = error
 dotnet_diagnostic.CA1311.severity = error
 dotnet_diagnostic.CA1307.severity = error
 
+# platforms: a call to an API that only some systems have is guarded (OperatingSystem.Is…) or made from code that
+# carries the same platform attribute, never suppressed; CA1418 checks a platform name, CA1422 an OS API obsoleted on a
+# version the code reaches (docs/design/decisions.md, "Platform-specific code is annotated, guarded and answered").
+dotnet_diagnostic.CA1416.severity = error
+dotnet_diagnostic.CA1418.severity = error
+dotnet_diagnostic.CA1422.severity = error
+
 # perf hygiene
 dotnet_diagnostic.CA1861.severity = error
 dotnet_diagnostic.CA1868.severity = error

@@ -213,6 +213,43 @@ public sealed class PassiveProxyTests
     }
 
     [Fact]
+    public async Task A_provider_s_ids_above_the_store_s_never_leave_the_store_s_later_values_at_or_below_the_session_s_last_id()
+    {
+        // As from an active proxy (ProxyProviderTests): the server drops a row at or below the last id it took in the
+        // session, so the store's sequence 1, pulled after a provider's row numbered from the clock, goes with the next id.
+        int asked = 0;
+        await using Running proxy = await StartAsync(builder => builder.AddProvider((_, _) => ValueTask.FromResult<ZabbixProxyDataPage?>(Interlocked.Increment(ref asked) == 1
+            ? new ZabbixProxyDataPage { History = [new ZabbixProxyHistoryItem(1_700_000_000_000, 100, new ZabbixClock(1_700_000_000, 0), "provided")] }
+            : null)));
+        await ConfigureAsync(proxy);
+
+        JsonElement provided = await PullAsync(proxy, """{"response":"success"}""");
+        await proxy.Proxy.Store!.WriteAsync(new ZabbixValue("web-01", "cpu", "stored", DateTimeOffset.FromUnixTimeSeconds(1_700_000_001)), TestContext.Current.CancellationToken);
+        JsonElement stored = await PullAsync(proxy, """{"response":"success"}""");
+
+        Assert.Equal([1_700_000_000_000L], Ids(provided));
+        Assert.Equal([1_700_000_000_001L], Ids(stored));
+    }
+
+    [Fact]
+    public async Task A_page_pulled_again_before_the_server_took_one_goes_with_the_ids_it_went_with()
+    {
+        int asked = 0;
+        await using Running proxy = await StartAsync(builder => builder.AddProvider((_, _) => ValueTask.FromResult<ZabbixProxyDataPage?>(Interlocked.Increment(ref asked) == 1
+            ? new ZabbixProxyDataPage { History = [new ZabbixProxyHistoryItem(1_700_000_000_000, 100, new ZabbixClock(1_700_000_000, 0), "provided")] }
+            : null)));
+        await ConfigureAsync(proxy);
+        await PullAsync(proxy, """{"response":"success"}""");
+        await proxy.Proxy.Store!.WriteAsync(new ZabbixValue("web-01", "cpu", "stored", DateTimeOffset.FromUnixTimeSeconds(1_700_000_001)), TestContext.Current.CancellationToken);
+
+        JsonElement unanswered = await PullAsync(proxy, ack: null);                          // the server never acknowledged it
+        JsonElement again = await PullAsync(proxy, """{"response":"success"}""");
+
+        Assert.Equal([1_700_000_000_001L], Ids(unanswered));
+        Assert.Equal(Ids(unanswered), Ids(again));
+    }
+
+    [Fact]
     public async Task Every_provider_added_is_asked_for_each_pull_in_the_order_it_was_added()
     {
         await using Running proxy = await StartAsync(builder => builder
@@ -475,7 +512,7 @@ public sealed class PassiveProxyTests
         await using Running proxy = await StartAsync(builder => builder.OnTask((task, _) =>
         {
             seen.TrySetResult(task);
-            return ValueTask.FromResult(new ZabbixProxyTaskResult(ZabbixProxyTaskType.RemoteCommandResult, task.Clock, task.Ttl, status: 0, "done", task.ParentTaskId ?? 0UL));
+            return ValueTask.FromResult<ZabbixProxyTaskResult?>(new ZabbixProxyTaskResult(ZabbixProxyTaskType.RemoteCommandResult, task.Clock, task.Ttl, status: 0, "done", task.ParentTaskId ?? 0UL));
         }));
 
         await PullAsync(proxy, """{"response":"success","tasks":[{"type":2,"clock":9,"ttl":0,"command_type":0,"command":"ls","execute_on":1,"parent_taskid":3}]}""");
@@ -540,7 +577,7 @@ public sealed class PassiveProxyTests
         await using Running proxy = await StartAsync(builder => builder.OnTask((task, _) =>
         {
             seen.TrySetResult(task);
-            return ValueTask.FromResult(new ZabbixProxyTaskResult(ZabbixProxyTaskType.RemoteCommandResult, task.Clock, task.Ttl, status: 0, "ran", task.ParentTaskId ?? 0UL));
+            return ValueTask.FromResult<ZabbixProxyTaskResult?>(new ZabbixProxyTaskResult(ZabbixProxyTaskType.RemoteCommandResult, task.Clock, task.Ttl, status: 0, "ran", task.ParentTaskId ?? 0UL));
         }));
 
         await TasksAsync(proxy, """{"response":"success","tasks":[{"type":2,"clock":9,"ttl":0,"command_type":0,"command":"uptime","execute_on":1,"parent_taskid":4}]}""");

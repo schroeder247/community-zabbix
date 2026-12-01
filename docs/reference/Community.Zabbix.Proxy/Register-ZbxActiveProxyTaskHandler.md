@@ -13,7 +13,7 @@ Register-ZbxActiveProxyTaskHandler [-Session] <string> [-ScriptBlock] <ScriptBlo
 
 ## DESCRIPTION
 
-The Register-ZbxActiveProxyTaskHandler cmdlet sets the task handler of the active proxy session named in -Session: the server hands a proxy tasks, such as a remote command, in the answer to an upload, and the session runs the scriptblock for each, on its own runspace, with the task as its argument. The scriptblock's last output is reported back as the task's result; a scriptblock that throws reports a failure with the exception's message. It writes the session only with -PassThru.
+The Register-ZbxActiveProxyTaskHandler cmdlet sets the task handler of the active proxy session named in -Session: the server hands a proxy tasks, such as a remote command, in the answer to an upload, and the session runs the scriptblock for each, on its own runspace, with the task as its argument. A remote command's result is the scriptblock's last output; a scriptblock that throws reports a failure with the exception's message. A task that has no result in Zabbix's protocol, such as a check-now task, runs the scriptblock and reports nothing. It writes the session only with -PassThru.
 
 ## EXAMPLES
 
@@ -22,11 +22,11 @@ The Register-ZbxActiveProxyTaskHandler cmdlet sets the task handler of the activ
 ```powershell
 Register-ZbxActiveProxyTaskHandler -Session 'uplink' -ScriptBlock {
     param($task)
-    "received task $($task.TaskId)"
+    "received task $($task.ParentTaskId)"
 }
 ```
 
-The task carries the command; the handler's output is what the server shows as the result.
+The task carries the command; the handler's output is what the server shows as the result. ParentTaskId is the server's id of the task.
 
 ### Example 2: Refuse every task
 
@@ -56,7 +56,7 @@ The running active-proxy session's name (Start-ZbxActiveProxy's -Name).
 
 ### -ScriptBlock
 
-The handler; receives the task, returns the text to report back as its result.
+The handler; receives the task, returns the text to report back as a remote command's result.
 
 | | |
 | --- | --- |

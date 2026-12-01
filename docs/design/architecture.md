@@ -195,7 +195,8 @@ per-item delays are its due queue over `ZabbixItemDelay`.
 - **A proxy is an agent over many hosts plus the store**, uploading `proxy data` and pulling
   `proxy config` on a cadence. The configuration is **merged** by id from the server's deltas and frozen per
   revision (a delta never replaces the snapshot); a value is admitted by Zabbix's own rules (the item's type,
-  `trapper_hosts`, the literal key); a page carries the store's sequences as its ids; `upload: disabled` holds the
+  `trapper_hosts`, the literal key); a page carries ids that rise through the session, the store's sequences while they
+  do (`ZabbixProxyHistoryIds`); `upload: disabled` holds the
   page. A passive proxy is the same store behind a listener whose handler owns the **conversation**: the server's
   request, the proxy's answer, the server's acknowledgement, on one connection. The proxy does not run Zabbix's
   preprocessing chain.

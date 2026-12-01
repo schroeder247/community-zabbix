@@ -14,7 +14,8 @@ against an SDK agent unchanged. A template that also asks for a key under
 wording.
 
 A key, parameter, or mode a platform can't answer the way Zabbix's agent does isn't supported, with the reason. It's never
-approximated. The tables list each key's platforms and every difference from Zabbix's agent.
+approximated. The reason names the systems that answer it and the one the agent runs on: "Answered on Linux only; this agent
+runs on Windows (x64)." The tables list each key's platforms and every difference from Zabbix's agent.
 
 ## Read them with their types
 

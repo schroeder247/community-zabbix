@@ -7,10 +7,12 @@ namespace Community.Zabbix.Items;
 
 /// <summary>
 /// The C library functions the file keys call on Linux and macOS (docs/adr/0009-bundled-items.md §6). The structures are
-/// read by offset from the C headers, so no managed layout can drift from them. On 32-bit Linux <c>statvfs</c>'s fields
-/// change width with how a program was compiled, so the keys that need it are not supported there.
+/// read by offset from the C headers, so no managed layout can drift from them, and they are those two systems' layouts:
+/// a caller checks <see cref="ZabbixPlatform.IsUnix"/> first. On 32-bit Linux <c>statvfs</c>'s fields change width with
+/// how a program was compiled, so the keys that need it are not supported there.
 /// </summary>
-[UnsupportedOSPlatform("windows")]
+[SupportedOSPlatform("linux")]
+[SupportedOSPlatform("macos")]
 internal static partial class ZabbixUnixCalls
 {
     /// <summary><c>ENOENT</c>: the same on Linux and macOS.</summary>
@@ -40,7 +42,7 @@ internal static partial class ZabbixUnixCalls
         try
         {
             int result = OperatingSystem.IsLinux() ? Statx(CurrentDirectory, path, followLinks ? 0 : DoNotFollowLinks, BasicStats, ref buffer[0])
-                : !OperatingSystem.IsMacOS() ? throw ZabbixItemException.NotOnThisSystem()
+                : !OperatingSystem.IsMacOS() ? throw ZabbixItemException.NotOnThisSystem("Linux, Windows and macOS")
                 : RuntimeInformation.ProcessArchitecture == Architecture.Arm64
                     ? followLinks ? MacStat(path, ref buffer[0]) : MacLinkStat(path, ref buffer[0])
                     : followLinks ? MacStatX64(path, ref buffer[0]) : MacLinkStatX64(path, ref buffer[0]);
@@ -64,7 +66,7 @@ internal static partial class ZabbixUnixCalls
     /// <exception cref="ZabbixItemException">The process is 32-bit Linux.</exception>
     public static bool TryInodes(string path, out ZabbixInodes inodes, out int error)
     {
-        if (OperatingSystem.IsLinux() && IntPtr.Size != sizeof(long)) throw ZabbixItemException.NotOnThisSystem();
+        if (OperatingSystem.IsLinux() && IntPtr.Size != sizeof(long)) throw ZabbixItemException.NotOnThisSystem("64-bit Linux and macOS");
         Span<byte> buffer = stackalloc byte[StatBytes];
         buffer.Clear();
         inodes = default;

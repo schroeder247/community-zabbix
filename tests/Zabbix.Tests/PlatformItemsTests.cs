@@ -387,7 +387,7 @@ public sealed class PlatformItemsTests : IDisposable
         using var fileSystems = new ZabbixFileSystemItems();
         if (OperatingSystem.IsWindows())
         {
-            Assert.Contains("Not supported", await ErrorAsync(fileSystems, "vfs.fs.inode[C:]"), StringComparison.Ordinal);
+            Assert.Equal($"Answered on Linux and macOS only; this agent runs on {ZabbixPlatform.Running}.", await ErrorAsync(fileSystems, "vfs.fs.inode[C:]"));
             return;
         }
         ulong total = Number(await ValueAsync(fileSystems, "vfs.fs.inode[/]"));
@@ -432,7 +432,7 @@ public sealed class PlatformItemsTests : IDisposable
         Assert.InRange(Percent(await ValueAsync(system, "system.cpu.load[percpu,avg15]")) * online, 0, 100_000);
         Assert.True(Number(await ValueAsync(system, "kernel.maxfiles")) > 0);
         Assert.True(Number(await ValueAsync(system, "kernel.maxproc")) > 0);
-        Assert.Contains("Not supported", await ErrorAsync(system, "kernel.openfiles"), StringComparison.Ordinal);
+        Assert.Equal($"Answered on Linux only; this agent runs on {ZabbixPlatform.Running}.", await ErrorAsync(system, "kernel.openfiles"));
 
         ulong memory = Number(await ValueAsync(system, "vm.memory.size"));
         Assert.Equal(memory, Number(await ValueAsync(system, "vm.memory.size[total]")));
@@ -452,7 +452,7 @@ public sealed class PlatformItemsTests : IDisposable
         Assert.True(Number(await ValueAsync(system, "system.swap.size")) <= swap);
         Assert.InRange(Percent(await ValueAsync(system, "system.swap.size[,pfree]")), 0, 100);
         Assert.Equal("The key's first parameter is not valid.", await ErrorAsync(system, "system.swap.size[disk0]"));
-        Assert.Contains("Not supported", await ErrorAsync(system, "vm.vmemory.size"), StringComparison.Ordinal);
+        Assert.Equal($"Answered on Windows only; this agent runs on {ZabbixPlatform.Running}.", await ErrorAsync(system, "vm.vmemory.size"));
     }
 
     // Samples the processors over two seconds.
@@ -508,7 +508,7 @@ public sealed class PlatformItemsTests : IDisposable
         Assert.InRange(Percent(await ValueAsync(system, "system.cpu.util")), 0, 100);
         Assert.InRange(Percent(await ValueAsync(system, "system.cpu.util[all,system,avg1]")), 0, 100);
         Assert.Equal("The key's second parameter is not valid.", await ErrorAsync(system, "system.cpu.util[all,user]"));
-        Assert.Equal("Windows reports the processors' time only for all of them together.", await ErrorAsync(system, "system.cpu.util[0]"));
+        Assert.Equal($"Its figures for one processor are answered on Linux and macOS only; this agent runs on {ZabbixPlatform.Running}.", await ErrorAsync(system, "system.cpu.util[0]"));
     }
 
     [Theory]

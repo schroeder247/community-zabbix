@@ -558,6 +558,23 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
 - **Breaking:** `Export-ZbxConfiguration` exports only a piped record's own object: an item's `HostId` no longer exports
   its host, a template group's `GroupId` exports the template group rather than a host group of that id, and a piped object
   that names nothing to export is refused (`InputObjectNotBound`).
+- **A proxy's history ids rise through its session.** The server drops a history row whose id is not above the last one it
+  took in the session, and still answers `success` (`process_history_data_by_itemids`), so a data provider's row numbered
+  from the clock hid every later value of the proxy's own store, and two providers' rows with one id lost one. Every proxy
+  session (`ZabbixActiveProxy`, `ZabbixPassiveProxy`, `ZabbixProxyUplink`, and the PowerShell sessions over them) now sends
+  a row with its own id while that rises above every id the session has sent, and with the next id otherwise; a page sent
+  again before the server took one keeps the ids it went with, so the server still drops what it already has.
+- **Breaking:** `OnTask`'s handler answers a `ZabbixProxyTaskResult?`, and `null` uploads nothing: a check-now task has no
+  result in Zabbix's protocol. A handler that throws on a remote command still reports it failed; on any other task the
+  failure is logged only. `Register-ZbxActiveProxyTaskHandler` runs a check-now task's scriptblock and reports nothing, and
+  its example reads `$task.ParentTaskId`, the server's id of the task.
+- **Platform-specific code is annotated, guarded and answered** ([decisions](docs/design/decisions.md)). A bundled key, parameter
+  or mode a system can't answer says which systems answer it and what the agent runs on ("Answered on Linux only; this
+  agent runs on Windows (x64).") instead of the kernel's build string. The six libraries that need sockets, listeners, files
+  or processes carry `[assembly: UnsupportedOSPlatform("browser")]`, so a Blazor WebAssembly app gets CA1416 at the call;
+  CA1416, CA1418 and CA1422 are pinned as errors; the C library calls name Linux and macOS; the .NET applications package's
+  named-pipe refusal says what runs where. Tests hold every P/Invoke's platforms, the public platform attributes, the
+  absence of any suppression, and the bundled items page's platform columns against what each key answers on each system.
 
 ### Known limitations
 

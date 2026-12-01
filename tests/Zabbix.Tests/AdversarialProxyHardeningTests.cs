@@ -143,7 +143,7 @@ public sealed class AdversarialProxyHardeningTests
         tasks.Complete();
         ZabbixProxyResponse response = JsonSerializer.Deserialize("""{"response":"success","tasks":[{"type":2,"clock":1,"ttl":0,"command":"echo"}]}""", ZabbixProxyJson.Default.ZabbixProxyResponse)!;
 
-        await ZabbixProxyPaging.HandleTasksAsync(response, (task, _) => ValueTask.FromResult(new ZabbixProxyTaskResult(ZabbixProxyTaskType.RemoteCommandResult, task.Clock, task.Ttl, status: 0, "ok", 0UL)),
+        await ZabbixProxyPaging.HandleTasksAsync(response, (task, _) => ValueTask.FromResult<ZabbixProxyTaskResult?>(new ZabbixProxyTaskResult(ZabbixProxyTaskType.RemoteCommandResult, task.Clock, task.Ttl, status: 0, "ok", 0UL)),
             tasks, new FakeLogger(logs), "proxy-01", TestContext.Current.CancellationToken);
 
         Assert.Contains(logs.GetSnapshot(), record => record.Id.Id == 7021 && record.Level == LogLevel.Warning);

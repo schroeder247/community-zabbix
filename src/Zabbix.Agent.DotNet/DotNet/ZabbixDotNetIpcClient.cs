@@ -6,6 +6,7 @@ using System.Globalization;
 using System.IO.Pipes;
 using System.Net.Sockets;
 using System.Security.Principal;
+using Community.Zabbix.Items;
 
 namespace Community.Zabbix.DotNet;
 
@@ -95,7 +96,7 @@ internal static class ZabbixDotNetIpcClient
     {
         if (endpoint.IsPipe)
         {
-            if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("A diagnostics port is a named pipe on Windows only.");
+            if (!OperatingSystem.IsWindows()) throw ZabbixPlatform.NotSupported("A diagnostics port that is a named pipe", "Windows");
             var pipe = new NamedPipeClientStream(".", endpoint.Address, PipeDirection.InOut, PipeOptions.Asynchronous, TokenImpersonationLevel.Identification);
             try
             {

@@ -15,8 +15,8 @@ namespace Community.Zabbix.Proxy;
 /// <summary>
 /// Provides the active proxy's side of the server conversation (named apart from the generated
 /// <c>ZabbixProxyClient</c>, which is the API's <c>proxy</c> object): pull the configuration (<c>proxy config</c>) and
-/// merge it into the one held; push history (<c>proxy data</c>) with ids the caller assigned (the store's sequences) and
-/// the <c>proxy_delay</c> of what is left behind; probe a server that has disabled uploads. A façade over a
+/// merge it into the one held; push history (<c>proxy data</c>) with ids that rise through the session, and the
+/// <c>proxy_delay</c> of what is left behind; probe a server that has disabled uploads. A façade over a
 /// <see cref="ZabbixExchangeCallback"/> — one node or an HA list — with the session the server de-duplicates on and the protocol
 /// version it compares.
 /// </summary>
@@ -25,6 +25,10 @@ namespace Community.Zabbix.Proxy;
 /// the server's version (a major.minor mismatch always does, on 7.0 and 8.0) makes the uplink announce
 /// the server's version from then on and ask once more. A refusal is a failure (<see cref="ZabbixProxyRefusedException"/>),
 /// logged at Warning with the server's <c>info</c>, never an empty revision.
+/// <para>The server drops a history row whose id is not above the last id it took in the session, and answers
+/// <c>success</c> all the same, so the uplink sends a row with the id it was given only while that id rises above every id
+/// the uplink has sent, and otherwise with the next one; a page sent again before the server took one keeps the ids it went
+/// with, so the server still drops what it already has. Two uplinks given one session don't know each other's ids.</para>
 /// </remarks>
 public sealed class ZabbixProxyUplink
 {
@@ -40,6 +44,7 @@ public sealed class ZabbixProxyUplink
     private readonly ILogger _logger;
     private readonly ZabbixProxyTelemetry _telemetry;
     private readonly Lock _versionGate = new();
+    private readonly ZabbixProxyHistoryIds _ids = new();                                   // the session's history ids, rising
     private ZabbixComponentVersion _version;
 
     /// <summary>
@@ -188,7 +193,9 @@ public sealed class ZabbixProxyUplink
 
     /// <summary>
     /// Pushes one page — history, discovery, auto-registration, interface availability, task results; the server's answer
-    /// says whether it took it and whether uploads are on.
+    /// says whether it took it and whether uploads are on. A history row goes with its <see cref="ZabbixProxyHistoryItem.Sequence"/>
+    /// while that rises above every id this uplink has sent, and with the next id otherwise, so the server never drops it as
+    /// one it already has; a page sent again before the server took one goes with the ids it went with.
     /// </summary>
     /// <param name="page">The page: whichever of its lists aren't empty.</param>
     /// <param name="backlog">Whether more is held behind this page (upstream's <c>more</c>), so the server expects the next one at once.</param>
@@ -221,7 +228,7 @@ public sealed class ZabbixProxyUplink
         try
         {
             DateTimeOffset now = _time.GetUtcNow();
-            IReadOnlyList<ZabbixProxyHistoryItem>? history = page.History is { Count: > 0 } h ? h : null;
+            IReadOnlyList<ZabbixProxyHistoryItem>? history = page.History is { Count: > 0 } h ? _ids.Assign(h) : null;
             var request = new ZabbixProxyDataRequest("proxy data", ProxyName, Session, history,
                 page.Discovery is { Count: > 0 } discovery ? discovery : null,
                 page.Autoregistration is { Count: > 0 } autoreg ? autoreg : null,
@@ -231,6 +238,7 @@ public sealed class ZabbixProxyUplink
             ReadOnlyMemory<byte> reply = await _exchange(JsonSerializer.SerializeToUtf8Bytes(request, ZabbixProxyJson.Default.ZabbixProxyDataRequest), cancellationToken).ConfigureAwait(false);
             ZabbixProxyResponse response = JsonSerializer.Deserialize(reply.Span, ZabbixProxyJson.Default.ZabbixProxyResponse)
                 ?? throw new JsonException("The server answered proxy data with null.");
+            if (history is not null && response.IsSuccess) _ids.Taken();
             if (_logger.IsEnabled(LogLevel.Debug))
                 ProxyLog.ProxyDataSent(_logger, ProxyName, history?.Count ?? 0, history is [.., var last] ? last.Sequence : 0, more, response.Response ?? "none", response.Upload ?? "unset");
             _telemetry.Finish(operation, errorType: response.IsSuccess ? null : "refused",

@@ -102,7 +102,7 @@ public sealed partial class ZabbixSystemItems : ZabbixItemProvider, IDisposable
             "shorthost" => (OperatingSystem.IsWindows() ? Dns.GetHostName() : name).Split('.')[0],
             "fqdn" => Dns.GetHostEntry(Dns.GetHostName()).HostName,
             "netbios" when OperatingSystem.IsWindows() => name,
-            "netbios" => throw new ZabbixItemException("Only Windows has a NetBIOS name."),
+            "netbios" => throw ZabbixItemException.NotOnThisSystem("Windows", "Its netbios type is"),
             _ => throw ZabbixItemException.InvalidParameter(0),
         };
 #pragma warning disable CA1308 // Zabbix's "lower" transform lowercases the name; nothing is normalized for comparison
@@ -133,7 +133,7 @@ public sealed partial class ZabbixSystemItems : ZabbixItemProvider, IDisposable
 #pragma warning restore RS0030
         // system_uptime (osx/uptime.c): the tick count stops while a Mac sleeps, so the boot time answers.
         if (OperatingSystem.IsMacOS()) return (ulong)(_time.GetUtcNow().ToUnixTimeSeconds() - ZabbixMacCalls.BootTime());
-        throw ZabbixItemException.NotOnThisSystem();
+        throw ZabbixItemException.NotOnThisSystem("Linux, Windows and macOS");
     }
 
     private ulong BootTime()
@@ -148,7 +148,7 @@ public sealed partial class ZabbixSystemItems : ZabbixItemProvider, IDisposable
         }
         if (OperatingSystem.IsWindows()) return (ulong)_time.GetUtcNow().ToUnixTimeSeconds() - Uptime();
         if (OperatingSystem.IsMacOS()) return (ulong)ZabbixMacCalls.BootTime();
-        throw ZabbixItemException.NotOnThisSystem();
+        throw ZabbixItemException.NotOnThisSystem("Linux, Windows and macOS");
     }
 
     private string CpuNum(ZabbixItemKey key)
@@ -202,7 +202,7 @@ public sealed partial class ZabbixSystemItems : ZabbixItemProvider, IDisposable
             double average = ZabbixMacCalls.LoadAverage(mode);
             return ZabbixItemSet.Float(perCpu ? average / ZabbixMacCalls.Int32("hw.activecpu") : average);
         }
-        if (!_files.IsLinux) throw ZabbixItemException.NotOnThisSystem();
+        if (!_files.IsLinux) throw ZabbixItemException.NotOnThisSystem("Linux and macOS");
         string[] fields = _files.ReadFirstLine("/proc/loadavg").Split(' ');
         if (fields.Length <= mode || !double.TryParse(fields[mode], NumberStyles.Float, CultureInfo.InvariantCulture, out double load))
             throw new ZabbixItemException("The load average cannot be read.");
@@ -238,14 +238,14 @@ public sealed partial class ZabbixSystemItems : ZabbixItemProvider, IDisposable
                 _ => throw ZabbixItemException.InvalidParameter(1),
             };
         int seconds = ZabbixItemSet.Window(key, 2);
-        if (!_files.IsLinux && !windows && !mac) throw ZabbixItemException.NotOnThisSystem();
-        if (windows && processor != ZabbixProcessorSamples.All) throw new ZabbixItemException("Windows reports the processors' time only for all of them together.");
+        if (!_files.IsLinux && !windows && !mac) throw ZabbixItemException.NotOnThisSystem("Linux, Windows and macOS");
+        if (windows && processor != ZabbixProcessorSamples.All) throw ZabbixItemException.NotOnThisSystem("Linux and macOS", "Its figures for one processor are");
         return ZabbixItemSet.Float(await _collector.Processors.UtilizationAsync(processor, state, seconds, cancellationToken).ConfigureAwait(false));
     }
 
     private string ProcStat(string name)
     {
-        if (!_files.IsLinux) throw ZabbixItemException.NotOnThisSystem();
+        if (!_files.IsLinux) throw ZabbixItemException.NotOnThisSystem("Linux");
         foreach (string line in _files.ReadLines("/proc/stat"))
         {
             if (!line.StartsWith(name, StringComparison.Ordinal)) continue;
@@ -289,7 +289,7 @@ public sealed partial class ZabbixSystemItems : ZabbixItemProvider, IDisposable
         ZabbixItemSet.AtMost(key, 1);
         string info = ZabbixItemSet.Mode(key, 0, "full", "short", "name");
         if (!_files.IsLinux && OperatingSystem.IsWindows()) return WindowsOs(info);
-        if (!_files.IsLinux) throw ZabbixItemException.NotOnThisSystem();
+        if (!_files.IsLinux) throw ZabbixItemException.NotOnThisSystem("Linux and Windows");
         return info switch
         {
             "full" => _files.ReadFirstLine("/proc/version"),
@@ -316,7 +316,7 @@ public sealed partial class ZabbixSystemItems : ZabbixItemProvider, IDisposable
     {
         ZabbixItemSet.AtMost(key, 0);
         if (!_files.IsLinux && OperatingSystem.IsWindows()) return WindowsOsGet();
-        if (!_files.IsLinux) throw ZabbixItemException.NotOnThisSystem();
+        if (!_files.IsLinux) throw ZabbixItemException.NotOnThisSystem("Linux and Windows");
         string? name = OsName();
         string machine = Machine(RuntimeInformation.OSArchitecture);
         string? release = _files.TryReadAllText("/proc/sys/kernel/osrelease")?.Trim();
@@ -436,7 +436,7 @@ public sealed partial class ZabbixSystemItems : ZabbixItemProvider, IDisposable
             ZabbixMacCalls.SwapUsage swap = ZabbixMacCalls.Swap();
             return SwapAnswer(type, swap.Total, swap.Available);
         }
-        if (!_files.IsLinux) throw ZabbixItemException.NotOnThisSystem();
+        if (!_files.IsLinux) throw ZabbixItemException.NotOnThisSystem("Linux, Windows and macOS");
         string[] meminfo = _files.ReadLines("/proc/meminfo");
         ulong total = ZabbixHostFiles.KiloBytes(meminfo, "SwapTotal:") ?? throw new ZabbixItemException("The system's figures cannot be read.");
         ulong free = ZabbixHostFiles.KiloBytes(meminfo, "SwapFree:") ?? throw new ZabbixItemException("The system's figures cannot be read.");
@@ -469,7 +469,7 @@ public sealed partial class ZabbixSystemItems : ZabbixItemProvider, IDisposable
     private string Swap(ZabbixItemKey key, bool read)
     {
         ZabbixItemSet.AtMost(key, 2);
-        if (!_files.IsLinux) throw ZabbixItemException.NotOnThisSystem();
+        if (!_files.IsLinux) throw ZabbixItemException.NotOnThisSystem("Linux");
         string device = ZabbixItemSet.Parameter(key, 0);
         bool all = device.Length == 0 || device == "all";
         string mode = ZabbixItemSet.Parameter(key, 1);
@@ -547,7 +547,7 @@ public sealed partial class ZabbixSystemItems : ZabbixItemProvider, IDisposable
         int cpu = -1;
         if (which.Length != 0 && which != "all" && !int.TryParse(which, NumberStyles.None, CultureInfo.InvariantCulture, out cpu)) throw ZabbixItemException.InvalidParameter(0);
         string filter = ZabbixItemSet.Mode(key, 1, "full", "maxfreq", "vendor", "model", "curfreq");
-        if (!_files.IsLinux) throw ZabbixItemException.NotOnThisSystem();
+        if (!_files.IsLinux) throw ZabbixItemException.NotOnThisSystem("Linux");
         var buffer = new StringBuilder();
         int current = -1;
         ulong? maxFrequency = null, currentFrequency = null;
@@ -624,7 +624,7 @@ public sealed partial class ZabbixSystemItems : ZabbixItemProvider, IDisposable
     private string Kernel(string path, string? macName)
     {
         if (!_files.IsLinux && OperatingSystem.IsMacOS() && macName is not null) return ZabbixItemSet.Integer(ZabbixMacCalls.Int32(macName));
-        if (!_files.IsLinux) throw ZabbixItemException.NotOnThisSystem();
+        if (!_files.IsLinux) throw ZabbixItemException.NotOnThisSystem(macName is null ? "Linux" : "Linux and macOS");
         return ZabbixItemSet.Integer(_files.ReadNumber(path, $"Cannot obtain data from {path}."));
     }
 
@@ -635,7 +635,7 @@ public sealed partial class ZabbixSystemItems : ZabbixItemProvider, IDisposable
         if (!_files.IsLinux && OperatingSystem.IsWindows()) return WindowsMemorySize(key);
         if (!_files.IsLinux && OperatingSystem.IsMacOS()) return MacMemorySize(key);
         string mode = ZabbixItemSet.Mode(key, 0, "total", "free", "buffers", "used", "pused", "available", "pavailable", "shared", "cached", "active", "anon", "inactive", "slab");
-        if (!_files.IsLinux) throw ZabbixItemException.NotOnThisSystem();
+        if (!_files.IsLinux) throw ZabbixItemException.NotOnThisSystem("Linux, Windows and macOS");
         if (mode == "shared") throw new ZabbixItemException("This kernel does not report shared memory this way.");
         string[] meminfo = _files.ReadLines("/proc/meminfo");
         ulong Field(string name) => ZabbixHostFiles.KiloBytes(meminfo, name) ?? throw new ZabbixItemException("/proc/meminfo does not have this figure.");
@@ -709,7 +709,7 @@ public sealed partial class ZabbixSystemItems : ZabbixItemProvider, IDisposable
     {
         ZabbixItemSet.AtMost(key, 1);
         string mode = ZabbixItemSet.Mode(key, 0, "total", "used", "available", "pavailable", "pused");
-        if (!OperatingSystem.IsWindows()) throw ZabbixItemException.NotOnThisSystem();
+        if (!OperatingSystem.IsWindows()) throw ZabbixItemException.NotOnThisSystem("Windows");
         ZabbixWindowsCalls.MemoryStatus memory = ZabbixWindowsCalls.Memory();
         ulong total = memory.TotalPageFile, available = memory.AvailablePageFile;
         return mode switch

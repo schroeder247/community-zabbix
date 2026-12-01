@@ -327,6 +327,72 @@ public sealed class ProxyClientCommandsTests
         }
     }
 
+    [Fact]
+    public async Task An_active_proxy_session_sends_a_provider_s_rows_with_ids_that_rise_whatever_the_provider_numbered_them()
+    {
+        // The server drops a row at or below the last id it took in the session: a provider's second row, numbered 1 after
+        // one numbered from the clock, would be lost; the session sends it with the next id.
+        FakeTrapper server = FakeTrapper.Start();
+        server.On("proxy config", "{}");
+        server.On("proxy data", """{"response":"success"}""");
+        using Shell shell = Shell.Open();
+        try
+        {
+            shell.Invoke($"Start-ZbxActiveProxy probe zbx-proxy '127.0.0.1:{server.Port}' -RefreshInterval 00:00:00.050 -Confirm:$false");
+            Run registered = shell.Invoke("""
+                Register-ZbxActiveProxyDataProvider probe {
+                    $global:zbxAsked = 1 + [int]$global:zbxAsked
+                    $id = if ($global:zbxAsked -eq 1) { 1700000000000 } else { 1 }
+                    [Community.Zabbix.Proxy.ZabbixProxyDataPage]::new([Community.Zabbix.Proxy.ZabbixProxyHistoryItem[]]@([Community.Zabbix.Proxy.ZabbixProxyHistoryItem]::new($id, 42, [DateTimeOffset]::FromUnixTimeSeconds(1700000000), "row $global:zbxAsked")))
+                } -PassThru
+                """);
+            Assert.Empty(registered.Errors);
+
+            JsonElement first = await WaitForAsync(server, "proxy data", static frame => Value(frame) == "row 1");
+            JsonElement second = await WaitForAsync(server, "proxy data", static frame => Value(frame) == "row 2");
+
+            Assert.Equal(1_700_000_000_000L, first.GetProperty("history data")[0].GetProperty("id").GetInt64());
+            Assert.Equal(1_700_000_000_001L, second.GetProperty("history data")[0].GetProperty("id").GetInt64());
+        }
+        finally
+        {
+            shell.Invoke("Stop-ZbxActiveProxy probe -Confirm:$false");
+            await server.DisposeAsync();
+        }
+
+        static string? Value(JsonElement frame) => frame.TryGetProperty("history data", out JsonElement rows) ? rows[0].GetProperty("value").GetString() : null;
+    }
+
+    [Fact]
+    public async Task Register_ZbxActiveProxyTaskHandler_runs_a_check_now_task_and_reports_nothing()
+    {
+        // A check-now task has no result in Zabbix's protocol (tm_process_check_now).
+        FakeTrapper server = FakeTrapper.Start();
+        server.On("proxy config", "{}");
+        int replies = 0;
+        server.On("proxy data", _ => Interlocked.Increment(ref replies) == 1
+            ? """{"response":"success","tasks":[{"type":6,"clock":9,"ttl":3600,"itemid":42}]}"""
+            : """{"response":"success"}""");
+        using Shell shell = Shell.Open();
+        try
+        {
+            shell.Invoke($"Start-ZbxActiveProxy probe zbx-proxy '127.0.0.1:{server.Port}' -RefreshInterval 00:00:00.050 -Confirm:$false");
+            Run registered = shell.Invoke("Register-ZbxActiveProxyTaskHandler probe { param($task) 'checked ' + $task.ItemId } -PassThru");
+            Assert.Empty(registered.Errors);
+            shell.Invoke("Register-ZbxActiveProxyDataProvider probe { [Community.Zabbix.Proxy.ZabbixProxyDataPage]::new([Community.Zabbix.Proxy.ZabbixProxyHistoryItem[]]@([Community.Zabbix.Proxy.ZabbixProxyHistoryItem]::new(1, 42, [DateTimeOffset]::FromUnixTimeSeconds(1700000000), 'kick'))) }");
+
+            // The first upload's answer carries the task; the uploads after it are the ones its result would have joined.
+            await WaitForAsync(server, "proxy data", _ => Volatile.Read(ref replies) >= 3);
+
+            Assert.DoesNotContain(server.FramesOf("proxy data"), frame => frame.TryGetProperty("tasks", out _));
+        }
+        finally
+        {
+            shell.Invoke("Stop-ZbxActiveProxy probe -Confirm:$false");
+            await server.DisposeAsync();
+        }
+    }
+
     /// <summary>
     /// Waits for a <paramref name="request"/> frame satisfying <paramref name="matches"/> without polling: arms
     /// <see cref="FakeTrapper.ExpectArrival"/> (any later arrival resolves it, and <c>Frames.Enqueue</c> always

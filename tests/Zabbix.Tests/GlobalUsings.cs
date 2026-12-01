@@ -6,5 +6,5 @@ global using ZabbixItemCallback = System.Func<Community.Zabbix.ZabbixItemKey, Sy
 global using ZabbixNotificationCallback = System.Func<System.ReadOnlyMemory<byte>, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask>;
 global using ZabbixPeerResolverCallback = System.Func<string, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyList<System.Net.IPAddress>>>;
 global using ZabbixProxyDataCallback = System.Func<Community.Zabbix.Proxy.ZabbixProxyConfiguration, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<Community.Zabbix.Proxy.ZabbixProxyDataPage?>>;
-global using ZabbixProxyTaskCallback = System.Func<Community.Zabbix.Proxy.ZabbixProxyTask, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<Community.Zabbix.Proxy.ZabbixProxyTaskResult>>;
+global using ZabbixProxyTaskCallback = System.Func<Community.Zabbix.Proxy.ZabbixProxyTask, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<Community.Zabbix.Proxy.ZabbixProxyTaskResult?>>;
 global using ZabbixRequestCallback = System.Func<Community.Zabbix.Listening.ZabbixRequest, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<System.ReadOnlyMemory<byte>>>;

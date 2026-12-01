@@ -185,7 +185,7 @@ public sealed class ZabbixFileSystemItems : ZabbixItemProvider, IDisposable
         string name = ZabbixItemSet.Parameter(key, 0);
         if (name.Length == 0) throw ZabbixItemException.InvalidParameter(0);
         string mode = ZabbixItemSet.Mode(key, 1, "total", "free", "used", "pfree", "pused");
-        if (OperatingSystem.IsWindows()) throw ZabbixItemException.NotOnThisSystem();
+        if (!ZabbixPlatform.IsUnix) throw ZabbixItemException.NotOnThisSystem("Linux and macOS");
         if (!ZabbixUnixCalls.TryInodes(name, out ZabbixInodes inodes, out int error))
             throw new ZabbixItemException($"The file system's details cannot be read: {System.Runtime.InteropServices.Marshal.GetPInvokeErrorMessage(error)}");
         return mode switch
@@ -200,7 +200,7 @@ public sealed class ZabbixFileSystemItems : ZabbixItemProvider, IDisposable
 
     private static ZabbixInodes? MountInodes(string name)
     {
-        if (OperatingSystem.IsWindows() || (OperatingSystem.IsLinux() && IntPtr.Size != sizeof(long))) return null;
+        if (!ZabbixPlatform.IsUnix || (OperatingSystem.IsLinux() && IntPtr.Size != sizeof(long))) return null;
         return ZabbixUnixCalls.TryInodes(name, out ZabbixInodes inodes, out _) ? inodes : null;
     }
 
@@ -250,7 +250,7 @@ public sealed class ZabbixFileSystemItems : ZabbixItemProvider, IDisposable
     // vfs_dev_discovery (linux/diskio.c): every block device, with the DEVTYPE its uevent names.
     private string DeviceDiscovery()
     {
-        if (!_files.IsLinux) throw ZabbixItemException.NotOnThisSystem();
+        if (!_files.IsLinux) throw ZabbixItemException.NotOnThisSystem("Linux");
         if (!_files.DirectoryExists("/sys/class/block")) throw new ZabbixItemException("Cannot obtain device list: failed to open /dev/ directory.");
         return ZabbixItemSet.Json(json =>
         {
@@ -284,7 +284,7 @@ public sealed class ZabbixFileSystemItems : ZabbixItemProvider, IDisposable
         ZabbixItemSet.AtMost(key, 3);
         string device = ZabbixItemSet.Parameter(key, 0);
         string type = ZabbixItemSet.Mode(key, 1, "sps", "ops", "sectors", "operations");
-        if (!_files.IsLinux) throw ZabbixItemException.NotOnThisSystem();
+        if (!_files.IsLinux) throw ZabbixItemException.NotOnThisSystem("Linux");
         bool all = device.Length == 0 || device == "all";
         string name = device.StartsWith("/dev/", StringComparison.Ordinal) ? device[5..] : device;
         if (!all && ZabbixHostFiles.LinkTarget(_files.Resolve("/dev/" + name)) is { } target) name = Path.GetFileName(target);

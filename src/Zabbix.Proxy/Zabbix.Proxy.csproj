@@ -18,6 +18,8 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
     <PackageId>Community.Zabbix.Proxy</PackageId>
     <Description>Zabbix listeners on the platform's connection layer: trapper, passive agent, active and passive proxy, connector.</Description>
     <PackageTags>zabbix;monitoring;proxy;trapper;agent</PackageTags>
+    <!-- Not in a browser: it needs listeners and sockets, which a browser sandbox has none of (Directory.Build.targets). -->
+    <ZabbixUnsupportedOSPlatforms>browser</ZabbixUnsupportedOSPlatforms>
   </PropertyGroup>
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />

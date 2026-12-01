@@ -15,6 +15,8 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
     <PackageId>Community.Zabbix.Agent.DotNet</PackageId>
     <Description>The .NET applications on a Zabbix agent's host as items, for agents built with the Community Zabbix SDK: each process found by its diagnostics port, its runtime's counters and its meters read over that local port, and the agent's own process read in-process, answered as discovery, JSON and single values.</Description>
     <PackageTags>zabbix;monitoring;agent;dotnet;diagnostics;eventpipe;metrics</PackageTags>
+    <!-- Not in a browser: it needs diagnostics ports and processes, which a browser sandbox has none of (Directory.Build.targets). -->
+    <ZabbixUnsupportedOSPlatforms>browser</ZabbixUnsupportedOSPlatforms>
     <!-- TraceEvent targets netstandard2.0 alone and declares itself neither trimmable nor AOT-compatible; the opt-out is
          this package's, and its verbs carry the trimming attributes, so an application that leaves it out stays
          AOT-compatible. -->

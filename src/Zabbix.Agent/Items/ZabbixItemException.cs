@@ -35,6 +35,14 @@ internal sealed class ZabbixItemException : InvalidOperationException
     /// <summary>The parameter at <paramref name="index"/>, from zero, is not a regular expression .NET can read.</summary>
     public static ZabbixItemException InvalidPattern(int index, ArgumentException invalid) => new($"The {s_ordinals[index]} parameter is not a valid regular expression: {invalid.Message}", invalid);
 
-    /// <summary>The key is not answered on the running operating system.</summary>
-    public static ZabbixItemException NotOnThisSystem() => new($"Not supported on {System.Runtime.InteropServices.RuntimeInformation.OSDescription}.");
+    /// <summary>
+    /// The key, or what <paramref name="subject"/> names of it, is answered only on <paramref name="answeredOn"/>: "Answered on
+    /// Linux only; this agent runs on Windows (x64)." The systems it is answered on and the one the agent runs on, never
+    /// a kernel build string (docs/design/decisions.md, "Platform-specific code is annotated, guarded and answered").
+    /// </summary>
+    /// <param name="answeredOn">The systems that answer it: "Linux", "Linux and macOS", "64-bit Linux and macOS".</param>
+    /// <param name="subject">A parameter or a mode the system lacks, as the sentence's subject with its verb: "Its user,
+    /// state and command-line parameters are"; the whole key when <see langword="null"/>.</param>
+    public static ZabbixItemException NotOnThisSystem(string answeredOn, string? subject = null)
+        => new($"{subject ?? "Answered"}{(subject is null ? "" : " answered")} on {answeredOn} only; this agent runs on {ZabbixPlatform.Running}.");
 }

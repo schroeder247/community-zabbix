@@ -14,6 +14,8 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
     <PackageId>Community.Zabbix.Agent.Plugins</PackageId>
     <Description>Plugins for Zabbix agents built with the Community Zabbix SDK: item providers loaded at start from a folder the configuration names, each plugin listed by name and isolated in a load context of its own.</Description>
     <PackageTags>zabbix;monitoring;agent;plugins</PackageTags>
+    <!-- Not in a browser: it needs assemblies loaded from a folder, which a browser sandbox has none of (Directory.Build.targets). -->
+    <ZabbixUnsupportedOSPlatforms>browser</ZabbixUnsupportedOSPlatforms>
     <!-- Loading an assembly at run time is what trimming and native AOT rule out; the opt-out is this package's alone,
          so an application that does not load plugins stays AOT-compatible. -->
     <IsAotCompatible>false</IsAotCompatible>

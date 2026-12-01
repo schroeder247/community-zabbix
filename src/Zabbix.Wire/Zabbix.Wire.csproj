@@ -17,6 +17,8 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
     <PackageId>Community.Zabbix.Wire</PackageId>
     <Description>The Zabbix framed-TCP wire: the frame and the exchange with HA failover and redirects, TLS with certificates and PSK, and the sender, getter and server-wire clients.</Description>
     <PackageTags>zabbix;monitoring;sender;zabbix_sender;zabbix_get;tls;psk</PackageTags>
+    <!-- Not in a browser: it needs sockets, which a browser sandbox has none of (Directory.Build.targets). -->
+    <ZabbixUnsupportedOSPlatforms>browser</ZabbixUnsupportedOSPlatforms>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Zabbix.Abstractions/Zabbix.Abstractions.csproj" />

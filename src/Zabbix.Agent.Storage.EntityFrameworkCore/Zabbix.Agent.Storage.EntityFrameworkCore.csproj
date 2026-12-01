@@ -13,6 +13,8 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
     <PackageId>Community.Zabbix.Agent.Storage.EntityFrameworkCore</PackageId>
     <Description>A durable Zabbix store on EF Core: one table per store, the record's properties as its columns, a leased batch kept until its destination acknowledges it.</Description>
     <PackageTags>zabbix;monitoring;entityframeworkcore;store</PackageTags>
+    <!-- Not in a browser: it needs the agent it stores for, which a browser sandbox has none of (Directory.Build.targets). -->
+    <ZabbixUnsupportedOSPlatforms>browser</ZabbixUnsupportedOSPlatforms>
     <!-- EF Core is not trim/AOT-compatible (its model building is reflection); the opt-out is the package's, not ours. -->
     <IsAotCompatible>false</IsAotCompatible>
   </PropertyGroup>

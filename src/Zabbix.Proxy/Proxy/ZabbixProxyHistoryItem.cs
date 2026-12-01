@@ -8,6 +8,11 @@ namespace Community.Zabbix.Proxy;
 /// One value as <c>proxy data</c> carries it: by item id, with its id — the store's sequence, which the server
 /// de-duplicates on — and its state (<c>pb_history.c</c> <c>zbx_pb_history_get_rows</c>).
 /// </summary>
+/// <remarks>
+/// A proxy sends a row with its <see cref="Sequence"/> while that rises above every id the proxy's session has sent, and
+/// with the next id otherwise: the server drops a row whose id is not above the last one it took in the session, so a
+/// provider's ids never lose a value, whatever they are.
+/// </remarks>
 public sealed record ZabbixProxyHistoryItem
 {
     /// <summary>Initializes a supported value.</summary>

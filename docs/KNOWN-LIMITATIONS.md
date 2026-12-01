@@ -14,6 +14,10 @@ These are the known gaps and deliberate limits of the alpha, before 1.0.0.
   `tools/zabbix-sources.lock` pins: 7.0.32, 7.4.16 and 8.0.0. The live tests run against the same three releases
   ([TESTING.md](TESTING.md)), and the weekly `schema-drift` workflow reports any API change when a pin moves to a later
   release. Older servers are not supported.
+- **Not in a browser.** `Community.Zabbix.Wire`, `.Agent`, `.Proxy`, `.Agent.DotNet`, `.Agent.Plugins` and
+  `.Agent.Storage.EntityFrameworkCore` need sockets, listeners, files or processes, which a browser sandbox doesn't have, and
+  say so (`[assembly: UnsupportedOSPlatform("browser")]`): a Blazor WebAssembly app that checks the browser platform gets
+  CA1416 at the call. The libraries are tested on Windows, Linux and macOS.
 - **Certificate mode on macOS needs an RSA certificate.** .NET on macOS stops at TLS 1.2, and Zabbix's default TLS 1.2 ciphers
   are RSA only, so an ECDSA certificate fails the handshake there. Zabbix accepts one over TLS 1.3, which .NET uses on Linux and Windows.
 
@@ -59,6 +63,9 @@ These are the known gaps and deliberate limits of the alpha, before 1.0.0.
   lists them, and each key's platforms.
 - **Windows reports processor use only in total.** `system.cpu.util` answers `all` and `system` there, and
   `system.cpu.load` is not answered.
+- **Remote commands reach a passive agent only.** Zabbix 7.0 and later can hand an active agent a remote command in its
+  active checks; the SDK's active agent doesn't run them. A command reaches an SDK agent as a passive `system.run` check,
+  which its `KeyRules` must allow ([decisions](design/decisions.md#documented-divergences-to-be-closed)).
 - **A handler that blocks its thread cannot be cut off.** An agent stops waiting for a handler at the check's deadline
   when the handler awaits something; one that never returns from a synchronous call holds that check until it does.
 

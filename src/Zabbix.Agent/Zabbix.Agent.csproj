@@ -16,6 +16,8 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
     <PackageId>Community.Zabbix.Agent</PackageId>
     <Description>Zabbix agents on the .NET generic host: the active agent, the poll source, the send loop with retry and backoff, item handlers, health checks, and the store with its acknowledged face.</Description>
     <PackageTags>zabbix;monitoring;agent;active-agent;hosting;healthchecks</PackageTags>
+    <!-- Not in a browser: it needs sockets, files and processes, which a browser sandbox has none of (Directory.Build.targets). -->
+    <ZabbixUnsupportedOSPlatforms>browser</ZabbixUnsupportedOSPlatforms>
     <!-- The source-generated P/Invoke stubs the bundled keys' platform calls compile to (LibraryImport; ADR 0009 §6).
          The agent's own code has no unsafe blocks. -->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>

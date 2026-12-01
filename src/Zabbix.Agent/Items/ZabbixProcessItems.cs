@@ -67,7 +67,7 @@ public sealed class ZabbixProcessItems : ZabbixItemProvider, IDisposable
         string type = ZabbixItemSet.Mode(key, 2, "total", "user", "system");
         Regex? command = ZabbixItemSet.Pattern(key, 3);
         int seconds = ZabbixItemSet.Window(key, 4);
-        if (!_files.IsLinux && (user.Length > 0 || command is not null)) throw ZabbixItemException.NotOnThisSystem();
+        if (!_files.IsLinux && (user.Length > 0 || command is not null)) throw ZabbixItemException.NotOnThisSystem("Linux", "Its user and command-line parameters are");
         double percent = await _collector.Processes.UtilizationAsync(name, user, ZabbixItemSet.Parameter(key, 3), type != "system", type != "user", seconds, cancellationToken).ConfigureAwait(false);
         return ZabbixItemSet.Float(percent);
     }
@@ -90,7 +90,7 @@ public sealed class ZabbixProcessItems : ZabbixItemProvider, IDisposable
         Regex? command = ZabbixItemSet.Pattern(key, 3);
         if (!_files.IsLinux)
         {
-            if (user.Length > 0 || state is not null || command is not null) throw ZabbixItemException.NotOnThisSystem();
+            if (user.Length > 0 || state is not null || command is not null) throw ZabbixItemException.NotOnThisSystem("Linux", "Its user, state and command-line parameters are");
             List<Process> processes = ManagedProcesses(name);
             foreach (Process process in processes) process.Dispose();
             return ZabbixItemSet.Integer(processes.Count);
@@ -117,7 +117,8 @@ public sealed class ZabbixProcessItems : ZabbixItemProvider, IDisposable
         var values = new List<double>();
         if (!_files.IsLinux)
         {
-            if (user.Length > 0 || command is not null || type is not ("vsize" or "rss")) throw ZabbixItemException.NotOnThisSystem();
+            if (user.Length > 0 || command is not null) throw ZabbixItemException.NotOnThisSystem("Linux", "Its user and command-line parameters are");
+            if (type is not ("vsize" or "rss")) throw ZabbixItemException.NotOnThisSystem("Linux", $"Its {type} memory type is");
             foreach (Process process in ManagedProcesses(name))
             {
                 using (process) values.Add(type == "vsize" ? process.VirtualMemorySize64 : process.WorkingSet64);
@@ -179,7 +180,7 @@ public sealed class ZabbixProcessItems : ZabbixItemProvider, IDisposable
         if (mode.Length == 0) mode = "process";
         if (mode is not ("process" or "thread") && !(mode == "summary" && commandText.Length == 0)) throw ZabbixItemException.InvalidParameter(3);
         Regex? command = ZabbixItemSet.Pattern(key, 2);
-        if (!_files.IsLinux) throw ZabbixItemException.NotOnThisSystem();
+        if (!_files.IsLinux) throw ZabbixItemException.NotOnThisSystem("Linux");
         ulong? uid = user.Length > 0 ? ZabbixLinuxProcess.UserId(_files, user) : null;
         List<ZabbixLinuxProcess> matched = user.Length > 0 && uid is null ? [] : [.. ZabbixLinuxProcess.All(_files).Where(process => process.Matches(name, uid, command))];
         double total = ZabbixHostFiles.KiloBytes(_files.ReadLines("/proc/meminfo"), "MemTotal:") ?? 0;
@@ -315,7 +316,7 @@ public sealed class ZabbixProcessItems : ZabbixItemProvider, IDisposable
             or "io_read_b" or "io_read_op" or "io_write_b" or "io_write_op" or "io_other_b" or "io_other_op"))
             throw ZabbixItemException.InvalidParameter(1);
         string type = ZabbixItemSet.Mode(key, 2, "avg", "min", "max", "sum");
-        if (!OperatingSystem.IsWindows()) throw ZabbixItemException.NotOnThisSystem();
+        if (!OperatingSystem.IsWindows()) throw ZabbixItemException.NotOnThisSystem("Windows");
         var values = new List<double>();
         foreach (Process process in ManagedProcesses(name))
         {

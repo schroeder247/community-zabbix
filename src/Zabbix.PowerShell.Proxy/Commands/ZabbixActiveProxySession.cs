@@ -136,9 +136,10 @@ public sealed class ZabbixActiveProxySession : IZabbixSession, IZabbixLoggedSess
 
     /// <summary>
     /// Registers <paramref name="scriptBlock"/> as the handler for a task the server hands back in an upload's
-    /// acknowledgement, on this session's own dedicated runspace: receives the task, its last output converted to the
-    /// result's <c>info</c> text (success unless the scriptblock throws, in which case the failure's message is the
-    /// result and its status is failure). Backs <c>Register-ZbxActiveProxyTaskHandler</c>.
+    /// acknowledgement, on this session's own dedicated runspace: receives the task, and for a remote command its last
+    /// output converted to the result's <c>info</c> text (success unless the scriptblock throws, in which case the
+    /// failure's message is the result and its status is failure). A task with no result in Zabbix's protocol, such as
+    /// check-now, runs the scriptblock and reports nothing; its failure is logged. Backs <c>Register-ZbxActiveProxyTaskHandler</c>.
     /// </summary>
     internal void RegisterTaskHandler(ScriptBlock scriptBlock)
     {
@@ -147,9 +148,12 @@ public sealed class ZabbixActiveProxySession : IZabbixSession, IZabbixLoggedSess
         string scriptText = scriptBlock.ToString();
         Volatile.Write(ref _taskHandler, async (task, cancellationToken) =>
         {
+            // Only a remote command has a result in Zabbix's protocol; a check-now task has none (tm_process_check_now).
+            bool command = task.Type == ZabbixProxyTaskType.RemoteCommand;
             try
             {
                 PSDataCollection<PSObject> output = await bridge.InvokeAsync(scriptText, [task], cancellationToken).ConfigureAwait(false);
+                if (!command) return null;
                 PSObject? last = output.Count > 0 ? output[^1] : null;
                 string? info = last is null ? null : LanguagePrimitives.ConvertTo<string>(last.BaseObject);
                 return new ZabbixProxyTaskResult(ZabbixProxyTaskType.RemoteCommandResult, task.Clock, task.Ttl, status: 0, info, task.ParentTaskId ?? 0UL);
@@ -160,7 +164,9 @@ public sealed class ZabbixActiveProxySession : IZabbixSession, IZabbixLoggedSess
             }
             catch (Exception failure) when (failure is not OutOfMemoryException)
             {
-                return new ZabbixProxyTaskResult(ZabbixProxyTaskType.RemoteCommandResult, task.Clock, task.Ttl, status: 1, failure.Message, task.ParentTaskId ?? 0UL);
+                if (command) return new ZabbixProxyTaskResult(ZabbixProxyTaskType.RemoteCommandResult, task.Clock, task.Ttl, status: 1, failure.Message, task.ParentTaskId ?? 0UL);
+                ZabbixPowerShellLog.SessionTickFailed(_log, "ActiveProxy", Name, failure);
+                return null;
             }
         });
     }
@@ -187,7 +193,9 @@ public sealed class ZabbixActiveProxySession : IZabbixSession, IZabbixLoggedSess
         if (handler is null) return;
         var results = new List<ZabbixProxyTaskResult>();
         foreach (ZabbixProxyTask task in response.Tasks ?? [])
-            results.Add(await handler(task, stopping).ConfigureAwait(false));
+        {
+            if (await handler(task, stopping).ConfigureAwait(false) is { } result) results.Add(result);   // a check-now task has none
+        }
         if (results.Count > 0)
             await _uplink.UploadAsync(new ZabbixProxyDataPage { Tasks = results }, ZabbixProxyBacklog.None, TimeSpan.Zero, stopping).ConfigureAwait(false);
     }

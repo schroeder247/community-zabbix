@@ -228,9 +228,12 @@ internal static class ZabbixProxyPaging
 
     /// <summary>
     /// Runs <paramref name="handler"/> over every task in <paramref name="response"/> (<see cref="ZabbixProxyResponse.Tasks"/>),
-    /// writing each result to <paramref name="tasksStore"/> for the next turn to upload; a handler failure is logged
-    /// (7018) and reported back as a failed <see cref="ZabbixProxyTaskResult"/> rather than dropped, so the server is
-    /// told the task did not run. With no handler the tasks are only logged (7015).
+    /// writing each result to <paramref name="tasksStore"/> for the next turn to upload, and nothing for a task the handler
+    /// answers <see langword="null"/>: a check-now task has no result in Zabbix's protocol (<c>tm_process_check_now</c>,
+    /// <c>src/zabbix_proxy/taskmanager/taskmanager_proxy.c</c> 7.0:194). A handler failure is logged (7018); a remote
+    /// command's is reported back as a failed <see cref="ZabbixProxyTaskResult"/> rather than dropped, so the server is told
+    /// the command did not run (<c>tm_execute_remote_command</c>, 7.0:64-89), and a task with no result gets none. With no
+    /// handler the tasks are only logged (7015).
     /// </summary>
     public static async Task HandleTasksAsync(ZabbixProxyResponse response, ZabbixProxyTaskCallback? handler, ZabbixStore<ZabbixProxyTaskResult> tasksStore,
         ILogger logger, string proxy, CancellationToken cancellationToken)
@@ -243,7 +246,7 @@ internal static class ZabbixProxyPaging
         }
         foreach (ZabbixProxyTask task in response.Tasks ?? [])
         {
-            ZabbixProxyTaskResult result;
+            ZabbixProxyTaskResult? result;
             try
             {
                 result = await handler(task, cancellationToken).ConfigureAwait(false);
@@ -255,8 +258,11 @@ internal static class ZabbixProxyPaging
             catch (Exception failure) when (failure is not OutOfMemoryException)
             {
                 ProxyLog.ProxyTaskHandlerFailed(logger, proxy, task.Type, failure);
-                result = new ZabbixProxyTaskResult(ZabbixProxyTaskType.RemoteCommandResult, task.Clock, task.Ttl, status: 1, failure.Message, task.ParentTaskId ?? 0UL);
+                result = task.Type == ZabbixProxyTaskType.RemoteCommand
+                    ? new ZabbixProxyTaskResult(ZabbixProxyTaskType.RemoteCommandResult, task.Clock, task.Ttl, status: 1, failure.Message, task.ParentTaskId ?? 0UL)
+                    : null;
             }
+            if (result is null) continue;                                                  // a task with no result: nothing to upload
             // TryWrite, not the awaited WriteAsync: this runs on the upload loop's own thread, the store's single
             // reader — the channel's own WriteAsync path can invoke a blocked reader's continuation before returning,
             // which deadlocks that same thread against itself on the next turn's TryLease of this same

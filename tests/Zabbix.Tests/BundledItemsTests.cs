@@ -176,7 +176,7 @@ public sealed class BundledItemsTests : IDisposable
         Assert.Equal(Environment.MachineName, lower, ignoreCase: true);
         Assert.DoesNotContain(lower, char.IsUpper);
         Assert.DoesNotContain(".", await ValueAsync(items, "system.hostname[shorthost]"), StringComparison.Ordinal);
-        if (!OperatingSystem.IsWindows()) Assert.Equal("Only Windows has a NetBIOS name.", await ErrorAsync(items, "system.hostname[netbios]"));
+        if (!OperatingSystem.IsWindows()) Assert.Equal($"Its netbios type is answered on Windows only; this agent runs on {ZabbixPlatform.Running}.", await ErrorAsync(items, "system.hostname[netbios]"));
         Assert.Equal("The key's second parameter is not valid.", await ErrorAsync(items, "system.hostname[host,upper]"));
     }
 

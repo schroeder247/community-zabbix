@@ -21,6 +21,20 @@ Evaluated AFTER each project body: the conditions here read what the project dec
     <AdditionalFiles Include="$(MSBuildThisFileDirectory)CodeMetricsConfig.txt" />
   </ItemGroup>
 
+  <!-- An assembly that cannot run on a platform says so (docs/design/decisions.md, "Platform-specific code is annotated,
+       guarded and answered"): a project lists the platforms in ZabbixUnsupportedOSPlatforms, and each becomes an
+       [assembly: UnsupportedOSPlatform], as dotnet/runtime's UnsupportedOSPlatforms gives its own libraries
+       (eng/versioning.targets). A deny list, never an allow list of the systems the SDK runs on, which would warn every
+       portable caller: an app that checks that platform (<SupportedPlatform Include="browser" />, as a Blazor WebAssembly
+       app does) gets CA1416 at the call instead of a PlatformNotSupportedException at run time, and nothing changes for
+       any other. -->
+  <ItemGroup Condition="'$(ZabbixUnsupportedOSPlatforms)' != ''">
+    <_ZabbixUnsupportedOSPlatform Include="$(ZabbixUnsupportedOSPlatforms)">
+      <_Parameter1>%(Identity)</_Parameter1>
+    </_ZabbixUnsupportedOSPlatform>
+    <AssemblyAttribute Include="@(_ZabbixUnsupportedOSPlatform->'System.Runtime.Versioning.UnsupportedOSPlatformAttribute')" />
+  </ItemGroup>
+
   <!-- Every library's public surface is tracked by Microsoft.CodeAnalysis.PublicApiAnalyzers — the same "library"
        condition IsAotCompatible and the banned-symbol analyzer above use, so a new library project is under the rule
        the day it is added (nothing here is a hand-kept list). While Directory.Build.props sets a VersionSuffix (a

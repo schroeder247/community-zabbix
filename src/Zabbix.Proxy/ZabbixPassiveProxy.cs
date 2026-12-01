@@ -56,6 +56,7 @@ public class ZabbixPassiveProxy : ZabbixComponent
     private readonly ZabbixAgentSessions _agentSessions;                // agents' value ids, de-duplicated per session
     // A session per process, as the upstream proxy's token: 32 hex digits, the only length the server accepts.
     private readonly string _session = Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(16));
+    private readonly ZabbixProxyHistoryIds _ids = new();                                   // the session's history ids, rising
     private ZabbixProxyAdmission _admission = ZabbixProxyAdmission.Empty;
     private ZabbixProxyStores? _stores;
     private ZabbixProxyDataSender? _sender;
@@ -433,14 +434,18 @@ public class ZabbixPassiveProxy : ZabbixComponent
             await sender.PullAsync(async (page, more, delay, cancellation) =>
             {
                 DateTimeOffset now = Time.GetUtcNow();
-                var request = new ZabbixProxyDataRequest(null, null, _session, page.History, page.Discovery, page.Autoregistration, page.Availability, page.Tasks,
+                // The session's ids, rising whatever a provider gave (ZabbixProxyHistoryIds): the server drops a row at or
+                // below the last id it took, as it does from an active proxy.
+                IReadOnlyList<ZabbixProxyHistoryItem>? history = page.History is { Count: > 0 } rows ? _ids.Assign(rows) : null;
+                var request = new ZabbixProxyDataRequest(null, null, _session, history, page.Discovery, page.Autoregistration, page.Availability, page.Tasks,
                     more ? ZabbixProxyBacklog.More : null, ProtocolVersion.ToVersion(), now, delay > 0 ? TimeSpan.FromSeconds(delay) : null);
                 await conversation.WriteAsync(JsonSerializer.SerializeToUtf8Bytes(request, ZabbixProxyJson.Default.ZabbixProxyDataRequest), cancellation).ConfigureAwait(false);
                 ZabbixProxyResponse ack = JsonSerializer.Deserialize((await conversation.ReadAsync(cancellation).ConfigureAwait(false)).Span, ZabbixProxyJson.Default.ZabbixProxyResponse)
                     ?? throw new JsonException("The server acknowledged proxy data with null.");
-                values = page.History?.Count ?? 0;
+                if (history is not null && ack.IsSuccess) _ids.Taken();
+                values = history?.Count ?? 0;
                 if (_logger.IsEnabled(LogLevel.Debug))
-                    ProxyLog.ProxyDataSent(_logger, Name, values, page.History is [.., var last] ? last.Sequence : 0, more, ack.Response ?? "none", ack.Upload ?? "unset");
+                    ProxyLog.ProxyDataSent(_logger, Name, values, history is [.., var last] ? last.Sequence : 0, more, ack.Response ?? "none", ack.Upload ?? "unset");
                 acknowledged = ack;
                 return ack;
             }, cancellationToken).ConfigureAwait(false);

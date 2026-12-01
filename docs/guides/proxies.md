@@ -54,8 +54,9 @@ still answers the proxy with `success`, so the proxy can't tell. If you need an 
 
 For its values, the proxy:
 
-- Leases a page of at most `PageSize` values from its store every `DataInterval`, and sends it with the store's sequence ids. When
-  more values are waiting, the next page goes at once.
+- Leases a page of at most `PageSize` values from its store every `DataInterval`, and sends it with ids that rise through its
+  session: the store's sequences, or the next ids above every id it sent when a provider's rows went higher. When more values
+  are waiting, the next page goes at once.
 - Treats only the server's `success` as an acknowledgement. A failed or refused page stays leased and goes again unchanged (events
   7016, 7011), and the server's `last_id` drops what it already has. A failed exchange goes again on the proxy's `Upload`
   pipeline, from 0.5 seconds and doubling up to 30, with jitter. A refused page goes again at the next `DataInterval`.
@@ -172,20 +173,26 @@ using Community.Zabbix.Proxy;
 await using ZabbixActiveProxy proxy = ZabbixActiveProxy.CreateBuilder("proxy-01")
     .WithServer("zbx-server-01")
     .AllowPeer(IPNetwork.Parse("10.0.0.0/8"))
-    .OnTask((task, cancellationToken) => ValueTask.FromResult(new ZabbixProxyTaskResult(
-        ZabbixProxyTaskType.RemoteCommandResult, task.Clock, task.Ttl, status: 0, "done", task.ParentTaskId ?? 0UL)))
+    .OnTask((task, cancellationToken) => ValueTask.FromResult(task.Type == ZabbixProxyTaskType.RemoteCommand
+        ? new ZabbixProxyTaskResult(ZabbixProxyTaskType.RemoteCommandResult, task.Clock, task.Ttl, status: 0, "done", task.ParentTaskId ?? 0UL)
+        : null))                                                  // a check-now task has no result
     .Build();
 ```
 
 | Verb | On | What it does |
 | --- | --- | --- |
-| `OnTask` | Both | Runs a task the server hands back, and returns the result to upload. Without it, tasks are only logged (event 7015). A handler that throws is logged (event 7018), and the task is reported as failed. |
+| `OnTask` | Both | Runs a task the server hands back, and returns the result to upload, or `null` for a task that has none, such as check-now. Without it, tasks are only logged (event 7015). A handler that throws is logged (event 7018), and a remote command is reported as failed. |
 | `AddProvider` | Both | Adds a page of your own values to each upload. A provider that throws is skipped for that turn (event 7017). |
 | `OnConfiguration` | Passive | Can veto a pushed configuration: return `ZabbixProxyConfigurationVerdict.Refuse(reason)`, or `ZabbixProxyConfigurationVerdict.Accepted` to take it. A veto keeps the configuration held, and the server reads the reason (event 7032). |
 | `OnStatistics` | Passive | Answers `zabbix.stats`: the handler takes the request, a `ZabbixProxyStatisticsRequest` (its `Type`, `queue` for the queue's statistics, and the queue's `From` and `To`). Without it, the reply's `data` is empty. |
 
 A later `OnTask`, `OnConfiguration`, or `OnStatistics` replaces an earlier one, and each `AddProvider` adds one. A proxy's handlers are set when
 it's built.
+
+A provider's history rows go with their `Sequence` while it rises above every id the proxy has sent in its session, and with the
+next id otherwise. The server drops a row whose id isn't above the last one it took in the session, and still answers `success`,
+so whatever ids a provider gives, none of its values or the proxy's own is lost. A page sent again because its exchange failed
+goes with the ids it went with, so the server still drops what it already has.
 
 `DiscoveryStore`, `AutoregistrationStore`, `AvailabilityStore`, and `TasksStore` on the proxy are where you write other rows to
 upload. They're in memory, and `null` before start and after stop. Write a discovery result with `ZabbixProxyDiscovery.WriteAsync`.

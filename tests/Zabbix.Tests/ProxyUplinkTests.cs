@@ -126,6 +126,43 @@ public sealed class ProxyUplinkTests
     }
 
     [Fact]
+    public async Task The_uplink_keeps_its_session_s_ids_rising_and_a_page_sent_again_before_one_is_taken_keeps_its_ids()
+    {
+        // The server drops a row at or below the last id it took in the session (process_history_data_by_itemids): a row
+        // numbered from the clock goes as it is, a lower one after it takes the next id, and the refused page sent again
+        // keeps the id it went with, so the server would still drop what it already has.
+        var server = new Scripted("""{"upload":"enabled","response":"success"}""", """{"response":"failed","info":"cannot process proxy data"}""",
+            """{"upload":"enabled","response":"success"}""", """{"upload":"enabled","response":"success"}""");
+        var uplink = new ZabbixProxyUplink(server.Exchange, "proxy-01");
+        static ZabbixProxyDataPage Page(long id, string value) => new() { History = [new ZabbixProxyHistoryItem(id, 100, new ZabbixClock(1_700_000_000, 0), value)] };
+
+        await uplink.UploadAsync(Page(1_700_000_000_000, "clock"), ZabbixProxyBacklog.None, TimeSpan.Zero, TestContext.Current.CancellationToken);
+        ZabbixProxyResponse refused = await uplink.UploadAsync(Page(5, "low"), ZabbixProxyBacklog.None, TimeSpan.Zero, TestContext.Current.CancellationToken);
+        await uplink.UploadAsync(Page(5, "low"), ZabbixProxyBacklog.None, TimeSpan.Zero, TestContext.Current.CancellationToken);
+        await uplink.UploadAsync(Page(6, "next"), ZabbixProxyBacklog.None, TimeSpan.Zero, TestContext.Current.CancellationToken);
+
+        Assert.False(refused.IsSuccess);
+        Assert.Equal([1_700_000_000_000L, 1_700_000_000_001L, 1_700_000_000_001L, 1_700_000_000_002L],
+            server.Sent.Select(request => request.GetProperty("history data")[0].GetProperty("id").GetInt64()));
+    }
+
+    [Fact]
+    public void A_session_s_ids_rise_and_only_the_head_a_page_shares_with_the_one_not_yet_taken_keeps_its_ids()
+    {
+        var ids = new ZabbixProxyHistoryIds();
+        static ZabbixProxyHistoryItem Row(long id, string value) => new(id, 100, new ZabbixClock(1_700_000_000, 0), value);
+        static long[] Wire(IReadOnlyList<ZabbixProxyHistoryItem> rows) => [.. rows.Select(row => row.Sequence)];
+        IReadOnlyList<ZabbixProxyHistoryItem> rising = [Row(3, "a"), Row(7, "b")];
+
+        Assert.Same(rising, ids.Assign(rising));                                           // rising ids go as they are
+        Assert.Equal([8L, 9L, 9L], Wire(ids.Assign([Row(1, "c"), Row(2, "d"), Row(2, "d")])));   // the next ids; one row, one id
+        Assert.Equal([8L, 9L, 10L], Wire(ids.Assign([Row(1, "c"), Row(2, "d"), Row(4, "e")])));  // not taken: the head keeps its ids
+        Assert.Equal([11L, 12L, 13L], Wire(ids.Assign([Row(5, "f"), Row(2, "d"), Row(4, "e")])));  // a new row first: none after it reuses
+        ids.Taken();
+        Assert.Equal([14L], Wire(ids.Assign([Row(2, "d")])));                              // taken: the same row is a new one
+    }
+
+    [Fact]
     public async Task The_delay_an_upload_reports_is_whole_seconds_and_never_negative()
     {
         // The protocol's proxy_delay is the age of the oldest value left behind, in whole seconds.

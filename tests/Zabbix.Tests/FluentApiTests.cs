@@ -750,7 +750,7 @@ public sealed class FluentApiTests
     [Fact]
     public async Task On_task_on_config_on_stats_and_add_provider_reach_the_proxy_they_build()
     {
-        ZabbixProxyTaskCallback onTask = (task, _) => ValueTask.FromResult(new ZabbixProxyTaskResult(ZabbixProxyTaskType.RemoteCommandResult, task.Clock, task.Ttl, 0, "ok", 0));
+        ZabbixProxyTaskCallback onTask = (task, _) => ValueTask.FromResult<ZabbixProxyTaskResult?>(new ZabbixProxyTaskResult(ZabbixProxyTaskType.RemoteCommandResult, task.Clock, task.Ttl, 0, "ok", 0));
         Func<ZabbixProxyConfiguration, ZabbixProxyConfiguration, CancellationToken, ValueTask<ZabbixProxyConfigurationVerdict>> onConfig = (_, _, _) => ValueTask.FromResult(ZabbixProxyConfigurationVerdict.Refuse("not today"));
         ZabbixProxyDataCallback provider = (_, _) => ValueTask.FromResult<ZabbixProxyDataPage?>(null);
         await using ZabbixPassiveProxy proxy = ZabbixPassiveProxy.CreateBuilder("proxy-dmz")

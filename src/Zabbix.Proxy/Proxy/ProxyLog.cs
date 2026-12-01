@@ -64,7 +64,7 @@ internal static partial class ProxyLog
     [LoggerMessage(EventId = 7017, Level = LogLevel.Warning, Message = "Proxy {Proxy}: a data provider failed and was skipped for this turn")]
     public static partial void ProxyProviderFailed(ILogger logger, string proxy, Exception exception);
 
-    /// <summary>A registered <see cref="ZabbixProxyTaskCallback"/> threw running a task the server sent; the failure is reported back as the task's result.</summary>
+    /// <summary>A registered <see cref="ZabbixProxyTaskCallback"/> threw running a task the server sent; a remote command's failure is reported back as its result.</summary>
     [LoggerMessage(EventId = 7018, Level = LogLevel.Warning, Message = "Proxy {Proxy}: the task handler failed on a type {Type} task")]
     public static partial void ProxyTaskHandlerFailed(ILogger logger, string proxy, ZabbixProxyTaskType type, Exception exception);
 

@@ -20,8 +20,10 @@ namespace Community.Zabbix.Tests;
 /// revision gets <c>{}</c>; revision 0 gets a full sync, anything else the delta of the hosts changed since;</item>
 /// <item><c>proxy data</c> (<c>recv_proxy_data</c>): a 31-character-or-shorter session is refused; with uploads disabled a
 /// request that carries <c>history data</c> gets <c>{"upload":"disabled","response":"failed"}</c> and one without it
-/// <c>{"upload":"disabled","response":"success"}</c>; otherwise values whose id is above the session's <c>last_id</c> are
-/// stored and the reply is <c>{"upload":"enabled","response":"success"}</c>. A <c>discovery data</c> row the server cannot
+/// <c>{"upload":"disabled","response":"success"}</c>; otherwise values whose id is above the session's <c>last_id</c> as it
+/// stood before the message are stored, the session's <c>last_id</c> becomes the message's last row's id unless that is
+/// lower (<c>process_history_data_by_itemids</c>, <c>src/libs/zbxdbwrap/proxy.c</c> 7.0:1247, 1269 and 1280-1293), and the
+/// reply is <c>{"upload":"enabled","response":"success"}</c>. A <c>discovery data</c> row the server cannot
 /// read (<c>process_discovery_data_contents</c>: no <c>clock</c>, <c>drule</c> or <c>ip</c>, or no <c>dcheck</c> on a row that
 /// is not a finalized rule's) fails the whole message with <c>{"response":"failed","info":"cannot find pair with name
 /// &quot;…&quot;"}</c>, <b>after</b> the message's history was stored, as the server processes history first
@@ -90,6 +92,12 @@ internal sealed class FakeZabbixServer : IAsyncDisposable
 
     /// <summary>A number of <c>proxy data</c> exchanges to cut before replying.</summary>
     public int DropPages { get; set; }
+
+    /// <summary>
+    /// A number of <c>proxy data</c> exchanges carrying history to cut after storing them: the server took the page and the
+    /// proxy never heard it, so it sends the page again.
+    /// </summary>
+    public int CutAfterStoring { get; set; }
 
     /// <summary>The <c>items</c> table's fields, quoted and comma-separated; every row given to <see cref="Configure"/> follows them.</summary>
     public string ItemFields { get; init; } = "\"itemid\",\"type\",\"hostid\",\"key_\",\"status\",\"trapper_hosts\",\"allow_traps\"";
@@ -190,15 +198,23 @@ internal sealed class FakeZabbixServer : IAsyncDisposable
             }
             if (history)
             {
+                // Each row against the session's last id as it stood before the message; then the last row's id, unless
+                // it is lower, which the server only logs.
                 long last = _lastIds.GetValueOrDefault(session);
+                long lastRow = 0;
                 foreach (JsonElement row in rows.EnumerateArray())
                 {
                     long id = row.GetProperty("id").GetInt64();
-                    if (id <= last) continue;                                           // process_history_data_by_keys: a duplicate
+                    lastRow = id;
+                    if (id != 0 && id <= last) continue;                                // a duplicate of what the session sent
                     Stored.Add((id, row.GetProperty("itemid").GetInt64(), row.GetProperty("value").GetString()!));
-                    last = id;
                 }
-                _lastIds[session] = last;
+                if (lastRow != 0 && lastRow >= last) _lastIds[session] = lastRow;
+                if (CutAfterStoring > 0)
+                {
+                    CutAfterStoring--;
+                    return string.Empty;                                                // stored, and the connection closes with no reply
+                }
             }
             if (frame.TryGetProperty("discovery data", out JsonElement discovery) && Unreadable(discovery) is { } missing)
                 return $$"""{"response":"failed","info":"cannot find pair with name \"{{missing}}\""}""";

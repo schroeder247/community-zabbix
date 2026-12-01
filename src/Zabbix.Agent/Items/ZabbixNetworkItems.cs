@@ -134,7 +134,7 @@ public sealed partial class ZabbixNetworkItems : ZabbixItemProvider
     // net_if_list (win32/net.c): one line per interface, its type, state, first IPv4 address and description.
     private static string InterfaceList()
     {
-        if (!OperatingSystem.IsWindows()) throw ZabbixItemException.NotOnThisSystem();
+        if (!OperatingSystem.IsWindows()) throw ZabbixItemException.NotOnThisSystem("Windows");
         var lines = new List<string>();
         foreach (NetworkInterface adapter in NetworkInterface.GetAllNetworkInterfaces())
         {
@@ -194,7 +194,7 @@ public sealed partial class ZabbixNetworkItems : ZabbixItemProvider
             };
             return ZabbixItemSet.Integer(value ?? throw ZabbixItemException.InvalidParameter(1));
         }
-        if (OperatingSystem.IsLinux()) throw ZabbixItemException.NotOnThisSystem();       // Linux's counters are /proc/net/dev's, above
+        if (OperatingSystem.IsLinux()) throw ZabbixItemException.NotOnThisSystem("Windows and macOS");       // Linux's counters are /proc/net/dev's, above
         NetworkInterface adapter = Adapter(name);
         IPInterfaceStatistics s = adapter.GetIPStatistics();
         (long In, long Out) pair = mode switch
@@ -204,7 +204,7 @@ public sealed partial class ZabbixNetworkItems : ZabbixItemProvider
             "errors" => (s.IncomingPacketsWithErrors, s.OutgoingPacketsWithErrors),
             "dropped" when !OperatingSystem.IsMacOS() => (s.IncomingPacketsDiscarded, s.OutgoingPacketsDiscarded),
             _ => throw (mode is "dropped" or "overruns" or "fifo" or "frame" or "compressed" or "multicast" or "collisions" or "colls" or "carrier"
-                ? ZabbixItemException.NotOnThisSystem()
+                ? ZabbixItemException.NotOnThisSystem(mode == "dropped" ? "Linux and Windows" : "Linux", $"Its {mode} mode is")
                 : ZabbixItemException.InvalidParameter(1)),
         };
         return ZabbixItemSet.Integer(direction switch { Direction.In => pair.In, Direction.Out => pair.Out, _ => pair.In + pair.Out });
@@ -221,7 +221,7 @@ public sealed partial class ZabbixNetworkItems : ZabbixItemProvider
         ZabbixItemSet.AtMost(key, 1);
         string name = ZabbixItemSet.Parameter(key, 0);
         if (name.Length == 0) throw ZabbixItemException.InvalidParameter(0);
-        if (!_files.IsLinux) throw ZabbixItemException.NotOnThisSystem();
+        if (!_files.IsLinux) throw ZabbixItemException.NotOnThisSystem("Linux");
         return ProcNetDev().TryGetValue(name, out ulong[]? counters)
             ? ZabbixItemSet.Integer(counters[13])
             : throw new ZabbixItemException("/proc/net/dev does not list this network interface.");
@@ -258,7 +258,7 @@ public sealed partial class ZabbixNetworkItems : ZabbixItemProvider
             "closing" => TcpState.Closing,
             _ => throw ZabbixItemException.InvalidParameter(4),
         };
-        if (OperatingSystem.IsMacOS()) throw ZabbixItemException.NotOnThisSystem();
+        if (OperatingSystem.IsMacOS()) throw ZabbixItemException.NotOnThisSystem("Linux and Windows");
         IPGlobalProperties properties = IPGlobalProperties.GetIPGlobalProperties();
         IEnumerable<(IPEndPoint Local, IPEndPoint? Remote, TcpState State)> sockets =
             properties.GetActiveTcpConnections().Select(connection => (connection.LocalEndPoint, (IPEndPoint?)connection.RemoteEndPoint, connection.State))
@@ -277,7 +277,9 @@ public sealed partial class ZabbixNetworkItems : ZabbixItemProvider
         int? localPort = Port(key, 1, tcp: false), remotePort = Port(key, 3, tcp: false);
         string state = ZabbixItemSet.Parameter(key, 4);
         if (state.Length > 0 && state is not ("established" or "unconn")) throw ZabbixItemException.InvalidParameter(4);
-        if (OperatingSystem.IsMacOS() || !remote.Any || remotePort is not null || state == "established") throw ZabbixItemException.NotOnThisSystem();
+        if (OperatingSystem.IsMacOS()) throw ZabbixItemException.NotOnThisSystem("Linux and Windows");
+        if (!remote.Any || remotePort is not null || state == "established")
+            throw new ZabbixItemException("The framework lists a UDP socket by its local end only, so its remote end and an established state cannot be asked about.");
         int count = IPGlobalProperties.GetIPGlobalProperties().GetActiveUdpListeners().Count(endpoint => local.Matches(endpoint.Address) && (localPort is null || endpoint.Port == localPort));
         return ZabbixItemSet.Integer(count);
     }

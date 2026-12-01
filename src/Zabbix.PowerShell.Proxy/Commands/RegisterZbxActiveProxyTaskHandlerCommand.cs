@@ -10,9 +10,10 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// server hands back in an upload's acknowledgement.</para>
 /// <para type="description">
 /// The scriptblock runs on the session's own dedicated
-/// runspace, receiving the task (a <c>ZabbixProxyTask</c>) as its argument; its last output becomes the result's
-/// <c>info</c> text, reported back as a success — throwing reports a failure with the exception's message instead.
-/// The result is pushed as a small follow-up page right after the tasks arrive.
+/// runspace, receiving the task (a <c>ZabbixProxyTask</c>) as its argument; for a remote command its last output becomes
+/// the result's <c>info</c> text, reported back as a success — throwing reports a failure with the exception's message
+/// instead. The result is pushed as a small follow-up page right after the tasks arrive. A task with no result in
+/// Zabbix's protocol, such as check-now, runs the scriptblock and reports nothing.
 /// </para>
 /// </summary>
 /// <remarks>The task type is <see cref="ZabbixProxyTask"/>.</remarks>
@@ -26,7 +27,7 @@ public sealed class RegisterZbxActiveProxyTaskHandlerCommand : ZabbixCmdlet
     [ValidateNotNullOrWhiteSpace]
     public string Session { get; set; } = null!;
 
-    /// <summary>The handler; receives the task, returns the text to report back as its result.</summary>
+    /// <summary>The handler; receives the task, returns the text to report back as a remote command's result.</summary>
     [Parameter(Mandatory = true, Position = 1)]
     public ScriptBlock ScriptBlock { get; set; } = null!;
 

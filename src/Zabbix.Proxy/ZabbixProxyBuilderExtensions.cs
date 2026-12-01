@@ -61,7 +61,9 @@ public static class ZabbixProxyBuilderExtensions
 
         /// <summary>
         /// Adds a provider of the proxy's own values: before each upload, the proxy asks it for a page and sends what it answers
-        /// with what the proxy holds. A provider that throws is logged and skipped for that turn.
+        /// with what the proxy holds. A history row goes with its <see cref="ZabbixProxyHistoryItem.Sequence"/> while that rises
+        /// above every id the proxy has sent in its session, and with the next id otherwise, so the server never drops it as
+        /// one it already has. A provider that throws is logged and skipped for that turn.
         /// </summary>
         /// <param name="provider">Answers a page for the configuration held, or <see langword="null"/> for nothing this turn.</param>
         /// <returns>The builder.</returns>
@@ -76,13 +78,15 @@ public static class ZabbixProxyBuilderExtensions
 
         /// <summary>
         /// Runs each task the server hands back, a remote command among them, with <paramref name="handler"/>, and uploads the
-        /// result it returns. Without it, the proxy logs a task and leaves it unrun. A handler that throws is logged, and the
-        /// task is reported as failed. A later <c>OnTask</c> replaces it.
+        /// result it returns, or nothing when it returns <see langword="null"/>: a check-now task has no result in Zabbix's
+        /// protocol. Without it, the proxy logs a task and leaves it unrun. A handler that throws is logged, and a remote
+        /// command is reported as failed. A later <c>OnTask</c> replaces it.
         /// </summary>
-        /// <param name="handler">Runs one task and returns its result: <c>(task, ct) =&gt; tasks.RunAsync(task, ct)</c>.</param>
+        /// <param name="handler">Runs one task and returns its result, or <see langword="null"/> for a task that has none:
+        /// <c>(task, ct) =&gt; tasks.RunAsync(task, ct)</c>.</param>
         /// <returns>The builder.</returns>
         /// <exception cref="ArgumentNullException"><paramref name="handler"/> is <see langword="null"/>.</exception>
-        public TBuilder OnTask(Func<ZabbixProxyTask, CancellationToken, ValueTask<ZabbixProxyTaskResult>> handler)
+        public TBuilder OnTask(Func<ZabbixProxyTask, CancellationToken, ValueTask<ZabbixProxyTaskResult?>> handler)
         {
             ArgumentNullException.ThrowIfNull(builder);
             ArgumentNullException.ThrowIfNull(handler);
