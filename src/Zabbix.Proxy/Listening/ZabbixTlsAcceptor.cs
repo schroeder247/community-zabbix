@@ -228,16 +228,9 @@ internal sealed class ZabbixTlsAcceptor : IDisposable
     /// <summary>The listener's identities for one handshake; the key handed out is zeroed when the handshake ends.</summary>
     internal sealed class PskIdentities((byte[] Identity, string Key)[] table, Func<string, byte[]>? parse = null) : TlsPskIdentityManager
     {
-        private readonly Func<string, byte[]> _parse = parse ?? ParseKey;
+        // The one array the hex is decoded into is the one handed to BouncyCastle and the one zeroed.
+        private readonly Func<string, byte[]> _parse = parse ?? ZabbixTls.ParsePsk;
         private byte[]? _handedOut;
-
-        // The one array the hex is decoded into is the one handed to BouncyCastle and the one zeroed: a copy here would
-        // leave the decoded key in the heap until the collector reuses it.
-        private static byte[] ParseKey(string hex)
-            => System.Runtime.InteropServices.MemoryMarshal.TryGetArray<byte>(ZabbixTls.ParsePsk(hex), out ArraySegment<byte> decoded)
-               && decoded is { Array: { } array, Offset: 0 } && decoded.Count == array.Length
-                ? array
-                : throw new System.Diagnostics.UnreachableException("ParsePsk decodes into an array of its own.");
 
         // Upstream sets no identity hint (no SSL_CTX_use_psk_identity_hint): the hint is not the server's identity.
         public byte[]? GetHint() => null;

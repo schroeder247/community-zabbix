@@ -322,7 +322,7 @@ public sealed class ResilienceTests
         services.AddZabbixClient().Bind(configuration);
         services.AddHttpClient(ZabbixHttp.GetClientName()).ConfigurePrimaryHttpMessageHandler(() => flaky);
         using ServiceProvider provider = services.BuildValidated();
-        IZabbixTransport transport = provider.GetRequiredService<IZabbixTransport>();
+        IZabbixTransport transport = provider.GetRequiredKeyedService<IZabbixTransport>(Options.DefaultName);
 
         await Assert.ThrowsAsync<HttpRequestException>(async () => await transport.SendAsync("host.get", new OutputParameters("extend"), TestJson.Default.OutputParameters, TestContext.Current.CancellationToken));
         Assert.Equal(2, flaky.Attempts);
@@ -429,7 +429,7 @@ public sealed class ResilienceTests
             configure(handlers);
 
         await Assert.ThrowsAsync<HttpRequestException>(async () =>
-            await provider.GetRequiredService<IZabbixTransport>().SendAsync("host.get", new OutputParameters("extend"), TestJson.Default.OutputParameters, TestContext.Current.CancellationToken));
+            await provider.GetRequiredKeyedService<IZabbixTransport>(Options.DefaultName).SendAsync("host.get", new OutputParameters("extend"), TestJson.Default.OutputParameters, TestContext.Current.CancellationToken));
 
         Assert.Equal((4, 0), (faults, flaky.Attempts));                                       // each of the read's four attempts, and none reached the server
         Assert.Equal(["ResilienceHandler", "ResilienceHandler", nameof(ZabbixResponseBufferingHandler)], handlers.AdditionalHandlers.Select(handler => handler.GetType().Name));

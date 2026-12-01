@@ -100,7 +100,7 @@ internal static class ZabbixTls
                 }
 
             case ZabbixTlsConnectMode.Psk:
-                return await ConnectPskAsync(connection, host, options, logger, DecodePsk, cancellationToken).ConfigureAwait(false);
+                return await ConnectPskAsync(connection, host, options, logger, ParsePsk, cancellationToken).ConfigureAwait(false);
 
             default:
                 throw new ArgumentOutOfRangeException(nameof(options), options.Mode, "The TLS mode is not one the SDK knows.");
@@ -139,12 +139,13 @@ internal static class ZabbixTls
     /// A PSK from its hex form: even length, 32 to 512 characters (128 to 2048 bits, upstream's <c>HOST_TLS_PSK_LEN_MIN</c>
     /// and <c>HOST_TLS_PSK_LEN</c>, <c>include/zbxcommon.h</c>), hex only. The bytes are the caller's own
     /// array (never shared), so <see cref="System.Security.Cryptography.CryptographicOperations.ZeroMemory(Span{byte})"/>
-    /// over the returned memory's span actually zeroes what was parsed.
+    /// over it actually zeroes what was parsed, and the array is the one a handshake hands to BouncyCastle: a copy would
+    /// leave the decoded key in the heap until the collector reuses it.
     /// </summary>
     /// <param name="hex">The key as Zabbix stores it.</param>
     /// <returns>The key's bytes, in an array of their own.</returns>
     /// <exception cref="FormatException">The text is not an even number of hex characters from 32 to 512.</exception>
-    public static Memory<byte> ParsePsk(string hex)
+    public static byte[] ParsePsk(string hex)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(hex);
         if ((hex.Length & 1) != 0) throw new FormatException("A PSK has an even number of hex characters.");
@@ -177,14 +178,6 @@ internal static class ZabbixTls
         List<ValidationResult> failures = [.. options.Validate(new ValidationContext(options, nameof(ZabbixTlsOptions), null, null))];
         if (failures.Count > 0) throw new ArgumentException(string.Join(" ", failures.Select(failure => failure.ErrorMessage)), nameof(options));
     }
-
-    // The one array the hex is decoded into: handed to BouncyCastle as the key, and zeroed when the handshake ends. A copy
-    // here would leave the decoded key in the heap until the collector reuses it.
-    private static byte[] DecodePsk(string hex)
-        => System.Runtime.InteropServices.MemoryMarshal.TryGetArray<byte>(ParsePsk(hex), out ArraySegment<byte> decoded)
-           && decoded is { Array: { } array, Offset: 0 } && decoded.Count == array.Length
-            ? array
-            : throw new System.Diagnostics.UnreachableException("ParsePsk decodes into an array of its own.");
 
     /// <summary>
     /// The client's PSK handshake, BouncyCastle in non-blocking mode over the connection (<see cref="ZabbixPskClientStream"/>).

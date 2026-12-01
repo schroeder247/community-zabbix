@@ -4,6 +4,8 @@ using System.Reflection;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using Community.Zabbix.Tests.Conformance;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 
 namespace Community.Zabbix.Tests;
 
@@ -75,8 +77,9 @@ public sealed partial class DesignConformanceTests
     /// </summary>
     /// <summary>
     /// The API client has one raw door, <see cref="ZabbixClient.SendAsync(ZabbixApiMethod, JsonElement, CancellationToken)"/>:
-    /// no public or protected member of <c>Zabbix.Sdk</c> or <c>Zabbix.Api</c> hands out or takes the transport
-    /// underneath it. A test substitutes a client through its protected constructor and virtual calls instead.
+    /// no public or protected member of <c>Zabbix.Sdk</c>, <c>Zabbix.Api</c> or <c>Zabbix.Abstractions</c> hands out or
+    /// takes the transport underneath it, but the credential's seam: the <see cref="ZabbixTokenRequestContext"/> a
+    /// credential logs in through. A test substitutes a client through its protected constructor and virtual calls instead.
     /// </summary>
     [Fact]
     public void No_public_member_of_the_api_client_exposes_the_transport()
@@ -96,14 +99,34 @@ public sealed partial class DesignConformanceTests
             _ => [],
         };
 
-        List<string> offenders = [.. new[] { typeof(ZabbixClient).Assembly, typeof(ZabbixHost).Assembly }
+        List<string> offenders = [.. new[] { typeof(ZabbixClient).Assembly, typeof(ZabbixHost).Assembly, typeof(IZabbixTransport).Assembly }
             .SelectMany(library => library.GetExportedTypes())
+            .Where(type => type != typeof(ZabbixTokenRequestContext))
             .SelectMany(type => type.GetMembers(Visible))
             .Where(member => member is not MethodInfo { IsSpecialName: true } && Seen(member) && Signature(member).Contains(typeof(IZabbixTransport)))
             .Select(member => $"{member.DeclaringType!.Name}.{member.Name}")
             .Distinct()];
 
         AssertNone(offenders);
+    }
+
+    /// <summary>
+    /// The container is the other place a door could open: it registers the transport only under a client's name, the
+    /// module's seam for the session the server's own protocol carries, and never as the plain service an application
+    /// injects.
+    /// </summary>
+    [Fact]
+    public void The_container_registers_the_transport_only_under_a_client_s_name()
+    {
+        var services = new ServiceCollection();
+        services.AddZabbixClient().Configure(options => options.Endpoint = new Uri("https://zbx.example/api_jsonrpc.php"));
+        services.AddZabbixClient("prod").Configure(options => options.Endpoint = new Uri("https://prod.example/api_jsonrpc.php"));
+        using ServiceProvider provider = services.BuildValidated();
+
+        Assert.All(services.Where(descriptor => descriptor.ServiceType == typeof(IZabbixTransport)), descriptor => Assert.True(descriptor.IsKeyedService));
+        Assert.Null(provider.GetService<IZabbixTransport>());
+        Assert.Same(provider.GetRequiredService<ZabbixClient>().Transport, provider.GetRequiredKeyedService<IZabbixTransport>(Options.DefaultName));
+        Assert.Same(provider.GetRequiredKeyedService<ZabbixClient>("prod").Transport, provider.GetRequiredKeyedService<IZabbixTransport>("prod"));
     }
 
     [Theory]

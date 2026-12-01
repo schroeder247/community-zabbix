@@ -200,7 +200,7 @@ public class ZabbixListenerOptions : IValidatableObject
     {
         try
         {
-            CryptographicOperations.ZeroMemory(ZabbixTls.ParsePsk(hex).Span);
+            CryptographicOperations.ZeroMemory(ZabbixTls.ParsePsk(hex));
             return true;
         }
         catch (Exception failure) when (failure is FormatException or ArgumentException)

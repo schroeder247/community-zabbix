@@ -6,6 +6,12 @@ using System.Text.Json.Serialization;
 namespace Community.Zabbix;
 
 /// <summary>The <c>user.login</c> parameters, asking for the user record (<c>userData</c>). Its text form never carries the password.</summary>
+/// <remarks>
+/// Hand-written beside the generated <c>ZabbixUserLoginRequest</c> and <c>ZabbixAuthenticatedUser</c> for the layering:
+/// the session credential lives in Abstractions, so a credential is written against the contracts alone (ADR 0006), and
+/// Abstractions sits below <c>Community.Zabbix.Api</c>, which references it, so it cannot see the generated model. The
+/// same reason holds for <see cref="ZabbixLoginUser"/> and <see cref="ZabbixLoginJson"/>.
+/// </remarks>
 /// <param name="UserName">The user.</param>
 /// <param name="Password">The password.</param>
 internal sealed record ZabbixLoginParameters(

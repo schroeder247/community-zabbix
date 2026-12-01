@@ -708,6 +708,10 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   `Get-ZbxServerStatus` and the `Test-Zbx*` wire commands refuse the same unless the trapper has TLS or
   `Connect-ZbxServer -AllowUnencryptedCredential` was given. `WithToken` and validation refuse a token holding whitespace
   or a control character, as the API's do. The AskServer sample takes the trapper's certificate files.
+- **Breaking: `IZabbixTransport` is registered only under a client's name.** The unnamed client's transport was also a
+  plain unkeyed service, a second raw door beside `ZabbixClient.SendAsync` (decisions.md, "One raw door"); resolve
+  `ZabbixClient`, or the keyed transport a credential is handed. The login's model is the typed one the credentials
+  share, and a pre-shared key is decoded into the one array that is zeroed.
 
 ### Known limitations
 

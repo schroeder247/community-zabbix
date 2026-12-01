@@ -50,7 +50,7 @@ public sealed class OptionsTests
         services.AddZabbixClient().Configure(options => options.Endpoint = new Uri("https://zbx.example/api_jsonrpc.php"));
         using ServiceProvider provider = services.BuildValidated();
 
-        Assert.Same(provider.GetRequiredService<IZabbixTransport>(), provider.GetRequiredService<IZabbixTransport>());
+        Assert.Same(provider.GetRequiredKeyedService<IZabbixTransport>(Options.DefaultName), provider.GetRequiredKeyedService<IZabbixTransport>(Options.DefaultName));
     }
 
     [Fact]

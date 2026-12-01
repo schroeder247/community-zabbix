@@ -4,7 +4,7 @@ using System.Text.Json.Serialization;
 
 namespace Community.Zabbix;
 
-/// <summary>The login contract, generated.</summary>
+/// <summary>The login contract, generated; its two records are hand-written for the layering <see cref="ZabbixLoginParameters"/> gives.</summary>
 [JsonSerializable(typeof(ZabbixLoginParameters))]
 [JsonSerializable(typeof(ZabbixLoginUser))]
 internal sealed partial class ZabbixLoginJson : JsonSerializerContext

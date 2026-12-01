@@ -4,7 +4,10 @@ using System.Text.Json.Serialization;
 
 namespace Community.Zabbix;
 
-/// <summary>The two fields of <c>user.login</c>'s user record the credential reads; the rest are ignored, never kept.</summary>
+/// <summary>
+/// The two fields of <c>user.login</c>'s user record the credential reads; the rest are ignored, never kept. Hand-written
+/// for the layering <see cref="ZabbixLoginParameters"/> gives.
+/// </summary>
 /// <param name="SessionId">The session id: the token from then on.</param>
 /// <param name="MfaId">The MFA method the user must complete; <c>0</c> for none. A JSON number on 7.0 and 8.0; text is read too.</param>
 internal sealed record ZabbixLoginUser(

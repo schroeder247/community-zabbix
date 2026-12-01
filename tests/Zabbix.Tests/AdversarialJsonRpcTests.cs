@@ -13,6 +13,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Http.Resilience;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Testing;
+using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
 using Polly.CircuitBreaker;
 using Polly.Timeout;
@@ -589,7 +590,7 @@ public sealed class AdversarialJsonRpcTests
             options.CircuitBreaker.MinimumThroughput = 1000;
         });
         ServiceProvider provider = services.BuildValidated();
-        return (provider, provider.GetRequiredService<IZabbixTransport>(), provider.GetFakeLogCollector());
+        return (provider, provider.GetRequiredKeyedService<IZabbixTransport>(Options.DefaultName), provider.GetFakeLogCollector());
     }
 
     private static Task WriteAsync(NetworkStream stream, string head, byte[] body, CancellationToken cancellationToken)

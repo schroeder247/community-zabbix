@@ -125,6 +125,8 @@ public static class ZabbixClientServiceCollectionExtensions
 
         AddHttpPipeline(services, name);
 
+        // Keyed by the client's name only: the client's own transport, and the seam the module's server-protocol session
+        // logs in through. Never unkeyed: ZabbixClient.SendAsync is the one raw door (decisions.md, "One raw door").
         services.TryAddKeyedSingleton<IZabbixTransport>(name, static (provider, key) =>
         {
             string name = NameOf(key);
@@ -159,12 +161,10 @@ public static class ZabbixClientServiceCollectionExtensions
         });
         services.TryAddKeyedSingleton(name, static (provider, key) => provider.GetRequiredKeyedService<ZabbixClientOwner>(key).Client);
 
+        // The unnamed client is the plain unkeyed service too, so the one-server case injects ZabbixClient; its transport
+        // stays keyed (above).
         if (name == Options.DefaultName)
-        {
-            // The unnamed server is the plain unkeyed service too, so the one-server case injects IZabbixTransport.
-            services.TryAddSingleton(static provider => provider.GetRequiredKeyedService<IZabbixTransport>(Options.DefaultName));
             services.TryAddSingleton(static provider => provider.GetRequiredKeyedService<ZabbixClient>(Options.DefaultName));
-        }
 
         return builder;
     }

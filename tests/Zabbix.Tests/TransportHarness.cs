@@ -3,6 +3,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Testing;
+using Microsoft.Extensions.Options;
 
 namespace Community.Zabbix.Tests;
 
@@ -29,6 +30,6 @@ internal static class TransportHarness
         services.AddHttpClient(ZabbixHttp.GetClientName()).ConfigurePrimaryHttpMessageHandler(() => primary);
         configure?.Invoke(services);
         ServiceProvider provider = services.BuildValidated();
-        return new Harness(provider, provider.GetRequiredService<IZabbixTransport>(), provider.GetFakeLogCollector());
+        return new Harness(provider, provider.GetRequiredKeyedService<IZabbixTransport>(Options.DefaultName), provider.GetFakeLogCollector());
     }
 }

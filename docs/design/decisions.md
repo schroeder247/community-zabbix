@@ -220,7 +220,14 @@ substitutes a client through its protected constructor and virtual calls, never 
 `ZabbixHttp` stays public: its request-option keys are what a handler added through `ConfigureHttpClientBuilder` reads to see a
 request's `ZabbixApiMethod` and deadline, the extension point the HTTP pipeline offers, and `ZabbixApiMethods.IsIdempotent` tells a
 read from a write.
-*Consequence:* `DesignConformanceTests.No_public_member_of_the_api_client_exposes_the_transport`.
+`IZabbixTransport` stays public as the credential's seam: a credential is handed it in `ZabbixTokenRequestContext` to log
+in through (a session's `user.login`), and Abstractions carries it so a credential is written without the SDK (ADR 0006).
+No other public member takes or returns it. The container registers it only keyed by the client's name, the seam the
+PowerShell module's server-protocol session (`sid`) logs in through, and never unkeyed: an application injects
+`ZabbixClient`, not a second raw door.
+*Consequence:* `DesignConformanceTests.No_public_member_of_the_api_client_exposes_the_transport` (Sdk, Api and
+Abstractions, the credential's seam excepted) and
+`DesignConformanceTests.The_container_registers_the_transport_only_under_a_client_s_name`.
 
 ### A store is a channel, not a Dataflow block
 

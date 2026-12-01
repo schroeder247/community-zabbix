@@ -51,7 +51,7 @@ public sealed class NamedServerTests
         using ServiceProvider provider = services.BuildValidated();
 
         Assert.Same(provider.GetRequiredService<ZabbixClient>(), provider.GetRequiredKeyedService<ZabbixClient>(Options.DefaultName));
-        Assert.Same(provider.GetRequiredService<IZabbixTransport>(), provider.GetRequiredService<ZabbixClient>().Transport);
+        Assert.Null(provider.GetService<IZabbixTransport>());
     }
 
     [Fact]

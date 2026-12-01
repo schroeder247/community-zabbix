@@ -237,7 +237,7 @@ public sealed class PropertyTests
         Gen.Select(Gen.Byte.Array[16, 256], Gen.Bool).Sample((key, lower) =>
         {
             string hex = Convert.ToHexString(key);
-            Assert.Equal(key, ZabbixTls.ParsePsk(lower ? Convert.ToHexStringLower(key) : hex).ToArray());
+            Assert.Equal(key, ZabbixTls.ParsePsk(lower ? Convert.ToHexStringLower(key) : hex));
         }, iter: 2_000);
         Gen.String[Gen.Char["0123456789abcdefABCDEFgx: "], 1, 600].Sample(text =>
         {

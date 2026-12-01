@@ -312,7 +312,8 @@ The modules use the SDK as an application does, so whatever a script does, a C# 
 
 - **A connection** is `AddZabbixClient(name).WithEndpoint(…).WithCredential(…)` in the connection's own container, with
   `-SkipCertificateCheck`, `-TimeoutSec` and `-Proxy` applied through `ConfigureHttpClientBuilder` and `WithTimeout`.
-  The `sid` of `ZabbixWireClient` logs in through the keyed `IZabbixTransport` that `AddZabbixClient` registers under the name.
+  The `sid` of `ZabbixWireClient` logs in through the keyed `IZabbixTransport` that `AddZabbixClient` registers under the name,
+  the seam the register records for it (decisions.md, "One raw door"); nothing registers the transport unkeyed.
 - **A method no generated client names**, and a read-back by id after `New-` and `Set-`, go through
   `ZabbixClient.SendAsync` with the SDK's JSON contract (`ZabbixJson.Options`, which `ZabbixContracts` looks up; the
   generated commands do the same).

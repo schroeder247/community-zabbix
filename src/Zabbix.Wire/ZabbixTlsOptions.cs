@@ -163,7 +163,7 @@ public sealed class ZabbixTlsOptions : IValidatableObject
     {
         try
         {
-            System.Security.Cryptography.CryptographicOperations.ZeroMemory(Protocol.ZabbixTls.ParsePsk(hex).Span);
+            System.Security.Cryptography.CryptographicOperations.ZeroMemory(Protocol.ZabbixTls.ParsePsk(hex));
             return true;
         }
         catch (Exception failure) when (failure is FormatException or ArgumentException)
