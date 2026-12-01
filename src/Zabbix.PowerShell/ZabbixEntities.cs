@@ -41,7 +41,10 @@ internal static partial class ZabbixEntities
                 Limit = limit,
             }, cancellationToken),
             materialize: _ => throw new NotSupportedException("httptest.get's parameters are not a generic selection: Get-ZbxHttpTest selects web scenarios"),
-            parametersType: typeof(ZabbixHttpTestGetParameters));
+            parametersType: typeof(ZabbixHttpTestGetParameters),
+            // httptest.get takes filter.name (the lookup above, run live); its parameters list no filterable fields only
+            // because they aren't a generic selection.
+            nameFilterable: true);
         return shapes;
     }
 

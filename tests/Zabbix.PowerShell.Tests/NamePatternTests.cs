@@ -198,7 +198,7 @@ public sealed class NamePatternTests
     public async Task Get_ZbxUserDirectory_Name_is_the_directory_name_not_its_LDAP_host()
     {
         // A directory's name is its name, never its LDAP host (userdirectory.get refuses "host" as a search field on 7.0.31
-        // and 8.0.0rc1).
+        // and 8.0.0rc1). Its filter refuses "name" too, so the name is searched and compared here.
         await using FakeZabbix server = await FakeZabbix.StartAsync();
         server.On("userdirectory.get", """[{"userdirectoryid":"1","name":"corp-ldap","host":"ldap.example"}]""");
         using Shell shell = Shell.Open();
@@ -208,7 +208,9 @@ public sealed class NamePatternTests
 
         Assert.Empty(run.Errors);
         JsonElement sent = Assert.Single(server.ParamsOf("userdirectory.get"));
-        Assert.Equal("""["corp-ldap"]""", sent.GetProperty("filter").GetProperty("name").GetRawText());
-        Assert.False(sent.GetProperty("filter").TryGetProperty("host", out _));
+        Assert.False(sent.TryGetProperty("filter", out _));
+        Assert.Equal("""["corp-ldap"]""", sent.GetProperty("search").GetProperty("name").GetRawText());
+        Assert.False(sent.GetProperty("search").TryGetProperty("host", out _));
+        Assert.Equal("corp-ldap", Assert.IsType<ZabbixUserDirectory>(Assert.Single(run.Output).BaseObject).Name);
     }
 }

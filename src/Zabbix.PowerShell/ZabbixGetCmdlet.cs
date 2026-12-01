@@ -386,7 +386,7 @@ public abstract class ZabbixGetCmdlet<TEntity, TParameters> : ZabbixServerCmdlet
         ZabbixNamePattern[] patterns = [.. names.Select(ZabbixNamePattern.Parse)];
         _unfound = [.. names.Zip(patterns).Where(name => !name.Second.HasWildcard)];
         bool callerSearch = Search is { Count: > 0 };
-        if (!callerSearch && patterns.All(pattern => !pattern.HasWildcard))
+        if (!callerSearch && shape.NameFilterable && patterns.All(pattern => !pattern.HasWildcard))
         {
             return (TParameters)shape.Materialize(new ZabbixGetSelection
             {

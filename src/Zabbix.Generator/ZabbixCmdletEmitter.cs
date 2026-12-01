@@ -283,7 +283,12 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
             // The entity's typed read, so every selection the module makes passes the SDK's version gate.
             code.Append("            static (client, parameters, cancellationToken) => client.").Append(e.Property).Append(".GetAsync(parameters, cancellationToken),\n");
             code.Append("            ").Append(idSelection).Append(",\n");
-            code.Append("            ").Append(Materialize(e, parametersType)).Append(");\n");
+            code.Append("            ").Append(Materialize(e, parametersType)).Append(",\n");
+            // Whether the get's filter takes the name field, from the record's own FilterableFields, which is empty where
+            // the API names no list (any column): mfa.get and userdirectory.get list theirs without the name, so their
+            // names are selected by search and matched exactly.
+            code.Append("            ").Append(parametersType).Append(".FilterableFields.Count == 0 || ")
+                .Append(parametersType).Append(".FilterableFields.Contains(").Append(Lit(nameField)).Append("));\n");
         }
         code.Append("        return shapes;\n    }\n}\n");
         return code.ToString();

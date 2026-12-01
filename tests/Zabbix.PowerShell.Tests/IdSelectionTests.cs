@@ -79,7 +79,8 @@ public sealed class IdSelectionTests
             {
                 Filter = ids.Count == 0 ? null : new() { GroupId = ids },
             },
-            selection => new ZabbixHostGroupGetParameters { Output = selection.Output is { } output ? [.. output.Select(static name => new ZabbixField<ZabbixHostGroup>(name))] : null, Filter = new(selection.Filter), Search = new(selection.Search), SearchByAny = selection.SearchByAny, StartSearch = selection.StartSearch, SearchWildcardsEnabled = selection.SearchWildcardsEnabled, Limit = selection.Limit });
+            selection => new ZabbixHostGroupGetParameters { Output = selection.Output is { } output ? [.. output.Select(static name => new ZabbixField<ZabbixHostGroup>(name))] : null, Filter = new(selection.Filter), Search = new(selection.Search), SearchByAny = selection.SearchByAny, StartSearch = selection.StartSearch, SearchWildcardsEnabled = selection.SearchWildcardsEnabled, Limit = selection.Limit },
+            nameFilterable: true);
 
         IZabbixGetParameters built = shape.BuildIdSelection([5, 6]);
         var parameters = Assert.IsType<ZabbixHostGroupGetParameters>(built);
@@ -154,5 +155,31 @@ public sealed class IdSelectionTests
         JsonElement readback = Assert.Single(server.ParamsOf("template.get"));
         Assert.Equal("""["10822"]""", readback.GetProperty("templateids").GetRawText());
         Assert.False(readback.TryGetProperty("filter", out _));
+    }
+
+    [Fact]
+    public void Every_generated_entitys_name_is_selected_by_filter_or_else_by_a_search_its_get_takes()
+    {
+        // mfa.get and userdirectory.get refuse filter.name ("unexpected parameter"), so their shapes select a name by
+        // search and the caller matches it exactly; a get taking the name in neither would leave it no selection at all.
+        MethodInfo ofMethod = typeof(ZabbixEntities).GetMethod(nameof(ZabbixEntities.Of))!;
+        Type[] entities = [.. GeneratedGetCommands.Select(command => command.BaseType!.GetGenericArguments()[0])];
+        Assert.Contains(typeof(ZabbixMfaRecord), entities);
+        Assert.Contains(typeof(ZabbixUserDirectory), entities);
+
+        foreach (Type command in GeneratedGetCommands)
+        {
+            Type entityType = command.BaseType!.GetGenericArguments()[0];
+            Type parametersType = command.BaseType!.GetGenericArguments()[1];
+            object shape = ofMethod.MakeGenericMethod(entityType).Invoke(null, null)!;
+            string nameField = (string)shape.GetType().GetProperty("NameField")!.GetValue(shape)!;
+            bool filterable = (bool)shape.GetType().GetProperty("NameFilterable")!.GetValue(shape)!;
+            var filterableFields = (IReadOnlySet<string>)parametersType.GetProperty("FilterableFields")!.GetValue(null)!;
+            var searchableFields = (IReadOnlySet<string>)parametersType.GetProperty("SearchableFields")!.GetValue(null)!;
+
+            // An empty list is the API naming none: the get takes any column.
+            Assert.Equal(filterableFields.Count == 0 || filterableFields.Contains(nameField), filterable);
+            Assert.True(filterable || searchableFields.Count == 0 || searchableFields.Contains(nameField), $"{parametersType.Name} takes {nameField} in neither its filter nor its search");
+        }
     }
 }

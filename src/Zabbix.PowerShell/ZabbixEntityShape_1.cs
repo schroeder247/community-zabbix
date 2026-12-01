@@ -35,6 +35,7 @@ internal sealed class ZabbixEntityShape<TEntity>
     /// <param name="selectStartingWith">One bounded <c>.get</c> returning at most a number of objects whose name starts with a text (tab completion).</param>
     /// <param name="materialize">Builds the entity's <c>*GetParameters</c> from a selection's common options, supplying what the record requires beyond them.</param>
     /// <param name="parametersType">The entity's <c>*GetParameters</c> type.</param>
+    /// <param name="nameFilterable">Whether the <c>.get</c>'s <c>filter</c> takes <paramref name="nameField"/>.</param>
     public ZabbixEntityShape(
         string api,
         string idField,
@@ -46,7 +47,8 @@ internal sealed class ZabbixEntityShape<TEntity>
         Func<IReadOnlyList<ulong>, IZabbixGetParameters> buildIdSelection,
         Func<ZabbixClient, string, int, CancellationToken, Task<IReadOnlyList<TEntity>>> selectStartingWith,
         Func<ZabbixGetSelection, IZabbixGetParameters> materialize,
-        Type parametersType)
+        Type parametersType,
+        bool nameFilterable)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(api);
         ArgumentException.ThrowIfNullOrWhiteSpace(idField);
@@ -61,6 +63,7 @@ internal sealed class ZabbixEntityShape<TEntity>
         ArgumentNullException.ThrowIfNull(parametersType);
         Api = api;
         ParametersType = parametersType;
+        NameFilterable = nameFilterable;
         IdField = idField;
         NameField = nameField;
         IdOf = idOf;
@@ -86,6 +89,12 @@ internal sealed class ZabbixEntityShape<TEntity>
 
     /// <summary>The field a user names the object by (<c>host</c>).</summary>
     public string NameField { get; }
+
+    /// <summary>
+    /// Whether the <c>.get</c>'s <c>filter</c> takes <see cref="NameField"/>; where it doesn't (<c>mfa.get</c>,
+    /// <c>userdirectory.get</c>), a name is selected by <c>search</c> and matched exactly here.
+    /// </summary>
+    public bool NameFilterable { get; }
 
     /// <summary>Reads the id off a record.</summary>
     public Func<TEntity, ulong?> IdOf { get; }

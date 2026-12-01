@@ -241,6 +241,13 @@ public sealed class PipelineMatrixTests
         // The hidden router: the PSObject -InputObject a ZabbixTargetCmdlet takes its piped objects, ids and names through.
         private static bool Routes(Type cmdlet, PropertyInfo property) => property.Name == "InputObject" && TargetOf(cmdlet) is not null;
 
+        /// <summary>Whether the entity's get takes its name field in <c>filter</c>: the shape's own answer.</summary>
+        public static bool NameFilterable(Type entity)
+        {
+            object shape = typeof(ZabbixEntities).GetMethod(nameof(ZabbixEntities.Of))!.MakeGenericMethod(entity).Invoke(null, null)!;
+            return (bool)shape.GetType().GetProperty("NameFilterable")!.GetValue(shape)!;
+        }
+
         /// <summary>The entity's id and name members: C# property names read off the shape's wire fields.</summary>
         public static (string IdMember, string? NameMember)? Shape(Type entity)
         {
@@ -330,7 +337,7 @@ public sealed class PipelineMatrixTests
                 yield return Expect("c hashtable", "$piped | " + call, hashtable, bound: false, TakenElsewhere(p => false));
                 yield return Expect("d bare id", "$piped | " + call, PipedId, valueBinds, TakenElsewhere(p => p.ByValue));
                 if (parameter.IsReference && valueBinds && nameMember is not null && nameMember != idMember)
-                    yield return new Form("d' bare name", "$piped | " + call, ServerName, (run, calls) => ResolvedByName(run, calls)) { Outcome = "resolved by name" };
+                    yield return new Form("d' bare name", "$piped | " + call, ServerName, (run, calls) => ResolvedByName(run, calls, NameFilterable(parameter.Entity!))) { Outcome = "resolved by name" };
                 yield return Expect("e array of ids", "$piped | " + call, new object[] { PipedId, OtherId }, valueBinds, TakenElsewhere(p => p.ByValue), both: true);
                 // A Set- applies two records' values for the one object their own ids name as running them one by one would:
                 // the later wins (the piped id is sent last), so only a by-value parameter sends both.
@@ -379,14 +386,16 @@ public sealed class PipelineMatrixTests
                 if (both && !wire.Contains(OtherId, StringComparison.Ordinal)) yield return "the second piped id never reached the wire: " + Short(wire);
             }
 
-            private static IEnumerable<string> ResolvedByName(Run run, (string Method, JsonElement Params, string? Authorization)[] calls)
+            private static IEnumerable<string> ResolvedByName(Run run, (string Method, JsonElement Params, string? Authorization)[] calls, bool filterable)
             {
                 foreach (ErrorRecord error in run.Errors) yield return "error " + error.FullyQualifiedErrorId + ": " + error.Exception.Message;
-                // A name is matched as Zabbix stores it: a .get whose filter names it.
+                // A name is matched as Zabbix stores it: a .get whose filter names it, or, where the get's filter refuses the
+                // name field (mfa.get, userdirectory.get), whose search names it, the module comparing what it answers.
                 string lookup = ServerName;
+                string condition = filterable ? "filter" : "search";
                 if (!calls.Any(c => c.Method.EndsWith(".get", StringComparison.Ordinal) && c.Params.ValueKind == JsonValueKind.Object
-                        && c.Params.TryGetProperty("filter", out JsonElement filter) && filter.GetRawText().Contains(lookup, StringComparison.Ordinal)))
-                    yield return "the name was not resolved by a filter: " + Short(string.Join('\n', calls.Select(c => c.Method + " " + c.Params.GetRawText())));
+                        && c.Params.TryGetProperty(condition, out JsonElement selected) && selected.GetRawText().Contains(lookup, StringComparison.Ordinal)))
+                    yield return $"the name was not resolved by a {condition}: " + Short(string.Join('\n', calls.Select(c => c.Method + " " + c.Params.GetRawText())));
                 if (!calls.Any(c => c.Params.GetRawText().Contains(ServerId, StringComparison.Ordinal) && !c.Params.GetRawText().Contains(lookup, StringComparison.Ordinal)))
                     yield return "the resolved id never reached the wire";
             }

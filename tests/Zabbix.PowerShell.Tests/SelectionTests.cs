@@ -302,4 +302,35 @@ public sealed class SelectionTests
         Assert.Equal("""["A*"]""", sent.GetProperty("search").GetProperty("name").GetRawText());
         Assert.Equal(1, sent.GetProperty("limit").GetInt32());
     }
+
+    [Theory]
+    [InlineData("Mfa", "mfa", "mfaid")]
+    [InlineData("UserDirectory", "userdirectory", "userdirectoryid")]
+    public async Task A_name_the_gets_filter_refuses_is_searched_and_matched_exactly(string noun, string api, string idField)
+    {
+        // mfa.get and userdirectory.get refuse filter.name ("unexpected parameter"): a name is one search with wildcards
+        // enabled, which compares the whole name ignoring case, and what it answers is narrowed here to the name as written.
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On($"{api}.get", $$"""[{"{{idField}}":"1","name":"Duo"},{"{{idField}}":"2","name":"DUO"}]""")
+            .On($"{api}.delete", $$"""{"{{idField}}s":["1"]}""");
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run read = shell.Invoke($"Get-Zbx{noun} Duo | ForEach-Object Name");
+        Run removed = shell.Invoke($"Remove-Zbx{noun} -Name Duo -Confirm:$false");
+
+        Assert.Empty(read.Errors);
+        Assert.Equal(["Duo"], read.Output.Select(o => o.BaseObject.ToString()));
+        Assert.Empty(removed.Errors);
+        Assert.Equal("""["1"]""", Assert.Single(server.ParamsOf($"{api}.delete")).GetRawText());
+        JsonElement[] gets = [.. server.ParamsOf($"{api}.get")];
+        Assert.Equal(2, gets.Length);
+        Assert.All(gets, sent =>
+        {
+            Assert.False(sent.TryGetProperty("filter", out _));
+            Assert.Equal("""["Duo"]""", sent.GetProperty("search").GetProperty("name").GetRawText());
+            Assert.True(sent.GetProperty("searchWildcardsEnabled").GetBoolean());
+            Assert.True(sent.GetProperty("searchByAny").GetBoolean());
+        });
+    }
 }

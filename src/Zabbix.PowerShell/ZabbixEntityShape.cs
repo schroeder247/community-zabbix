@@ -70,11 +70,17 @@ internal static class ZabbixEntityShape
     /// beyond them (a <c>hostdashboard.get</c> needs its hosts); generated, because only the concrete record can set a
     /// required member.
     /// </param>
+    /// <param name="nameFilterable">
+    /// Whether the <c>.get</c>'s <c>filter</c> takes the name field (its parameters' <c>FilterableFields</c>). Where it
+    /// doesn't (<c>mfa.get</c> and <c>userdirectory.get</c> refuse <c>filter.name</c>), a name is selected by
+    /// <c>search</c> and matched exactly by the caller, which compares names ordinally.
+    /// </param>
     public static ZabbixEntityShape<TEntity> Create<TEntity, TParameters>(
         string api, string idField, string nameField, Func<TEntity, ulong?> idOf, Func<TEntity, string?> nameOf,
         Func<ZabbixClient, TParameters, CancellationToken, Task<IReadOnlyList<TEntity>>> get,
         Func<IReadOnlyList<ulong>, TParameters> buildIdSelection,
-        Func<ZabbixGetSelection, TParameters> materialize)
+        Func<ZabbixGetSelection, TParameters> materialize,
+        bool nameFilterable)
         where TParameters : IZabbixGetParameters
     {
         ArgumentNullException.ThrowIfNull(get);
@@ -83,11 +89,22 @@ internal static class ZabbixEntityShape
         return new ZabbixEntityShape<TEntity>(api, idField, nameField, idOf, nameOf,
             // Exact, as Zabbix stores the name: filter, the database's own comparison, as the SDK's tree and a Get- -Name
             // without a wildcard select a name.
-            selectByName: (client, names, cancellationToken) => get(client, materialize(new ZabbixGetSelection
-            {
-                Output = [idField, nameField],
-                Filter = names.Count == 0 ? null : new Dictionary<string, ZabbixFieldValue>(StringComparer.Ordinal) { [nameField] = names.ToArray() },
-            }), cancellationToken),
+            selectByName: (client, names, cancellationToken) => get(client, materialize(nameFilterable || names.Count == 0
+                ? new ZabbixGetSelection
+                {
+                    Output = [idField, nameField],
+                    Filter = names.Count == 0 ? null : new Dictionary<string, ZabbixFieldValue>(StringComparer.Ordinal) { [nameField] = names.ToArray() },
+                }
+                // A .get whose filter refuses the name field: the names as search terms (any of them). With wildcards
+                // enabled zbx_db_search compares the whole name, ignoring case (a '*' in a name widens it), so the answer
+                // is a superset the caller narrows by comparing names ordinally.
+                : new ZabbixGetSelection
+                {
+                    Output = [idField, nameField],
+                    Search = new Dictionary<string, ZabbixFieldValue>(StringComparer.Ordinal) { [nameField] = names.ToArray() },
+                    SearchWildcardsEnabled = true,
+                    SearchByAny = true,
+                }), cancellationToken),
             // No Output restriction (unlike selectByName's [idField, nameField]): the full default field set, the
             // same as ZabbixGetCmdlet<TEntity,TParameters>.Selection()'s ById case already sends for Get-Zbx<Entity> -Id.
             // buildIdSelection, not filter.<idfield> unconditionally: some objects' .get rejects a
@@ -106,6 +123,7 @@ internal static class ZabbixEntityShape
                 Limit = limit,
             }), cancellationToken),
             materialize: selection => materialize(selection),
-            parametersType: typeof(TParameters));
+            parametersType: typeof(TParameters),
+            nameFilterable: nameFilterable);
     }
 }
