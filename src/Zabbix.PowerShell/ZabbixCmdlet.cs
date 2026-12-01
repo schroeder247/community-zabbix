@@ -385,6 +385,16 @@ public abstract class ZabbixCmdlet : PSCmdlet, IDisposable
     /// <param name="item">The object.</param>
     private protected virtual bool Admits(object? item) => true;
 
+    /// <summary>
+    /// Whether <paramref name="parameter"/> was given for the request being built, which a two-member field taken as a
+    /// switch (<c>-ManualClose</c>) needs to tell <c>-ManualClose:$false</c> from not given: the record's own binding
+    /// (<c>MyInvocation.BoundParameters</c>, whose keys are the current record's once the bases forget each record's,
+    /// <see cref="ZabbixPipedRecord.Forget"/>). A <c>Set-</c>, which builds its requests after the pipeline ended,
+    /// answers from the keys it kept for each record.
+    /// </summary>
+    /// <param name="parameter">The parameter's name.</param>
+    private protected virtual bool IsBound(string parameter) => MyInvocation.BoundParameters.ContainsKey(parameter);
+
     // The SDK's "JSON-RPC {Method} #{RequestId} answered error …" (Zabbix ApiLog.ApiError).
     private const int ApiAnsweredError = 4001;
 

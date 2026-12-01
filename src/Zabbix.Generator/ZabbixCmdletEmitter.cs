@@ -503,7 +503,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         if (get.ValueType is not null)
             code.Append("        if (ValueType is { } valueType) parameters = parameters with { ").Append(get.ValueType.Name).Append(" = valueType };\n");
         if (LimitsById(get.Service.Object, get.Entity))
-            code.Append("        if (Id is { Length: > 0 } && Limit is { } limit) parameters = parameters with { Limit = limit };\n");
+            code.Append("        if (parameters.Limit is null && ServerLimit is { } limit) parameters = parameters with { Limit = limit };\n");
         code.Append("        return parameters;\n    }\n\n");
     }
 
@@ -1290,8 +1290,10 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         string prop = cmdletProperty ?? field.Name;
         if (SwitchOf(serviceObject, field) is { } members)
         {
+            // IsBound, not MyInvocation.BoundParameters: a Set- builds its requests after the pipeline ended, each from the
+            // parameters its own record bound (ZabbixSetCmdlet keeps them), where the dictionary holds only the command line's.
             string enumType = info.Type.TrimEnd('?');
-            return "MyInvocation.BoundParameters.ContainsKey(nameof(" + prop + ")) ? (" + prop + ".IsPresent ? " + enumType + "." + members.On + " : " + enumType + "." + members.Off + ") : null";
+            return "IsBound(nameof(" + prop + ")) ? (" + prop + ".IsPresent ? " + enumType + "." + members.On + " : " + enumType + "." + members.Off + ") : null";
         }
         if (info.Reference is not null)
         {
@@ -1453,7 +1455,8 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
 
     // Where -Id selects many records, not one object each: history's -Id is the item's (itemid), so -Limit with it reads
     // the latest N values (with -SortField clock -SortOrder Descending) — -Id and -Limit together resolve
-    // to the All set, where -Id also binds. Every other generated -Id is the object's own and selects one per id.
+    // to the All set, where -Id also binds — and so does -First, by what it can still let through (ServerLimit), for an id
+    // given, piped or held with others for one read. Every other generated -Id is the object's own and selects one per id.
     private bool LimitsById(string apiObject, EntityInfo entity) => CmdletsOf(apiObject)?.ManyPerId is { } wire && entity.IdField == wire;
 
     private static string Doc(string? summary, string fallback) => CodeText.Doc(summary, fallback);

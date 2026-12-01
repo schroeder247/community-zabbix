@@ -48,6 +48,23 @@ internal static class ZabbixPipedRecord
     }
 
     /// <summary>
+    /// Forgets what the record just processed bound from the pipeline: removes every key of
+    /// <c>MyInvocation.BoundParameters</c> that is not in <paramref name="written"/>. Before it binds the next record,
+    /// the engine resets each parameter a record bound by property name to its default, but leaves its key in that
+    /// dictionary, so a record that binds nothing would read as if it had bound what an earlier record did (measured on
+    /// PowerShell 7.6). With the keys forgotten after each record, the next record's binding adds back exactly the keys it
+    /// binds, and each record's keys are its own. Call it at the end of every <c>ProcessRecord</c> of a command that
+    /// reads the dictionary per record.
+    /// </summary>
+    /// <param name="cmdlet">The command.</param>
+    /// <param name="written">The parameters written on the command line, read in <c>BeginProcessing</c>.</param>
+    public static void Forget(PSCmdlet cmdlet, IReadOnlySet<string> written)
+    {
+        foreach (string key in cmdlet.MyInvocation.BoundParameters.Keys.ToArray())
+            if (!written.Contains(key)) cmdlet.MyInvocation.BoundParameters.Remove(key);
+    }
+
+    /// <summary>
     /// Whether the piped record bound something besides <paramref name="exempt"/> and what was written: a piped object
     /// that binds nothing is refused as the binder refuses one (<c>InputObjectNotBound</c>).
     /// </summary>

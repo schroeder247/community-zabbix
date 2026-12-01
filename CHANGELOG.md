@@ -633,6 +633,22 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   host group 'Linux'.") and nothing is changed; `FindAsync` answers `null` and `ExistsAsync` `false`; and the node's
   item reads say the same where they said the host had no such item. A host that a group's enumeration listed is read in
   the group again before it is changed or deleted.
+- **The module's pipelines read and change only what they were given.** A `Get-` read a piped object that named nothing
+  as every object, for the next command to change or delete: `$null | Get-ZbxProxy`, a host the server monitors piped to
+  `Get-ZbxProxy` (its `ProxyId` is 0), and an item without a value map piped to `Get-ZbxValueMap` each read every object
+  of the kind, and so did `Get-ZbxProxy -Id 0`. A piped record that selects nothing (a `$null`, an id of 0, a record
+  whose ids are all 0 and that binds no filter of its own) is now a non-terminating `InputObjectNotBound` error, as
+  `Set-` and `Remove-` already made it, and no call is made for it; `-Id 0` reads nothing. The engine leaves in
+  `BoundParameters` a key an earlier piped record bound, so after a row with a `HostId` a row with only a `Name` read
+  every host: each record's bound parameters are now its own. A Zabbix record that bound nothing was read by its `Name`
+  (`Get-ZbxProxy proxy-01 | Get-ZbxHost` read the host named `proxy-01`); only a row that is not a Zabbix record is now.
+  `-First` was the server's limit for each piped record and was ignored with `-Id` and `-Filter`
+  (`Get-ZbxValueMap -Id 13,14,15 -First 1` wrote three); it now counts what the command writes across every query and
+  record, the server's limit it sets is what it can still let through, so no later record is cut short, and
+  `-IncludeTotalCount` writes its count before the query's objects. `Set-ZbxTrigger` and `Set-ZbxTriggerPrototype` sent `manual_close` in every request once
+  one piped record gave `-ManualClose`, `0` where a record left it out; a request now sends it only when its own record
+  gave it. `Export-ZbxConfiguration` exported each piped object as a document of its own and wrote `-Path` once per
+  object, so the file kept the last; everything the pipeline brings is now one export, one document and one write.
 
 ### Known limitations
 

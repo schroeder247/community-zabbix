@@ -196,6 +196,28 @@ public sealed class PipedRecordBindingTests
         Assert.Equal(["7:seven", "8:eight"], updates.Select(u => u.GetProperty("hostid").GetString() + ":" + u.GetProperty("description").GetString()));
     }
 
+    [Theory]
+    [InlineData("[pscustomobject]@{ TriggerId = '1'; Severity = 'High' }, [pscustomobject]@{ TriggerId = '2'; ManualClose = $true }", "1:-:4 2:1:-")]
+    [InlineData("[pscustomobject]@{ TriggerId = '1'; ManualClose = $false }, [pscustomobject]@{ TriggerId = '2'; Severity = 'High' }", "1:0:- 2:-:4")]
+    public async Task A_switch_field_is_sent_only_for_the_record_that_gave_it(string records, string expected)
+    {
+        // -ManualClose is a switch, so "not given" is told from -ManualClose:$false by whether the record bound it. The
+        // requests are built when the pipeline ends, and the engine leaves a key a record bound in BoundParameters: every
+        // other trigger was sent manual_close 0, which no record asked for.
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("trigger.update", """{"triggerids":["1","2"]}""");
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run run = shell.Invoke(records + " | Set-ZbxTrigger -Confirm:$false");
+
+        Assert.Empty(run.Errors);
+        JsonElement[] updates = [.. Assert.Single(server.ParamsOf("trigger.update")).EnumerateArray()];
+        Assert.Equal(expected, string.Join(' ', updates.Select(update => update.GetProperty("triggerid").GetString()
+            + ":" + (update.TryGetProperty("manual_close", out JsonElement manualClose) ? manualClose.ToString() : "-")
+            + ":" + (update.TryGetProperty("priority", out JsonElement priority) ? priority.ToString() : "-"))));
+    }
+
     [Fact]
     public async Task A_piped_host_never_sends_its_own_fields_back_as_changes()
     {

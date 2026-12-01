@@ -609,7 +609,8 @@ public sealed class ConfigurationCommandsTests
     public async Task Export_ZbxConfiguration_exports_each_piped_record_as_its_own_object()
     {
         // A template group's GroupId is -HostGroup's alias too: piped, it is the template group, and only for its own
-        // record; an item piped after it names its host by a HostId that is not its own, and is refused.
+        // record; an item piped after it names its host by a HostId that is not its own, and is refused. What the records
+        // name is one export.
         await using FakeZabbix server = await FakeZabbix.StartAsync();
         server.On("template.get", """[{"templateid":"10300","host":"tpl-app"}]""");
         server.On("configuration.export", JsonSerializer.Serialize("""{"zabbix_export":{}}"""));
@@ -623,12 +624,41 @@ public sealed class ConfigurationCommandsTests
             """);
 
         Assert.StartsWith("InputObjectNotBound,", Assert.Single(run.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
-        JsonElement[] exports = [.. server.ParamsOf("configuration.export").Select(call => call.GetProperty("options"))];
-        Assert.Equal(2, exports.Length);
-        Assert.Equal("12", Assert.Single(exports[0].GetProperty("template_groups").EnumerateArray()).GetString());
-        Assert.False(exports[0].TryGetProperty("host_groups", out _), exports[0].GetRawText());
-        Assert.Equal("10084", Assert.Single(exports[1].GetProperty("hosts").EnumerateArray()).GetString());
-        Assert.False(exports[1].TryGetProperty("template_groups", out _), exports[1].GetRawText());
+        JsonElement options = Assert.Single(server.ParamsOf("configuration.export")).GetProperty("options");
+        Assert.Equal("12", Assert.Single(options.GetProperty("template_groups").EnumerateArray()).GetString());
+        Assert.False(options.TryGetProperty("host_groups", out _), options.GetRawText());
+        Assert.Equal("10084", Assert.Single(options.GetProperty("hosts").EnumerateArray()).GetString());
+        Assert.Equal("10300", Assert.Single(options.GetProperty("templates").EnumerateArray()).GetString());
+    }
+
+    [Fact]
+    public async Task Export_ZbxConfiguration_writes_the_hosts_a_pipeline_brings_to_one_file_in_one_export()
+    {
+        // Before, each piped host was its own export, and -Path was written once per host: the file kept the last one.
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("host.get", FakeZabbix.Hosts(("10084", "web-01"), ("10085", "web-02"), ("10086", "web-03")));
+        server.On("configuration.export", request => JsonSerializer.Serialize(JsonSerializer.Serialize(new
+        {
+            zabbix_export = new { hosts = request.GetProperty("options").GetProperty("hosts").EnumerateArray().Select(id => new { host = "host-" + id.GetString() }) },
+        })));
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+        string file = Path.Combine(Path.GetTempPath(), $"zbx-export-{Guid.NewGuid():N}.json");
+        try
+        {
+            Run run = shell.Invoke("Get-ZbxHost | Export-ZbxConfiguration -Path $file", new Dictionary<string, object?> { ["file"] = file });
+
+            Assert.Empty(run.Errors);
+            JsonElement options = Assert.Single(server.ParamsOf("configuration.export")).GetProperty("options");
+            Assert.Equal(["10084", "10085", "10086"], options.GetProperty("hosts").EnumerateArray().Select(id => id.GetString()));
+            using JsonDocument written = JsonDocument.Parse(await File.ReadAllTextAsync(file, TestContext.Current.CancellationToken));
+            Assert.Equal(["host-10084", "host-10085", "host-10086"],
+                written.RootElement.GetProperty("zabbix_export").GetProperty("hosts").EnumerateArray().Select(host => host.GetProperty("host").GetString()));
+        }
+        finally
+        {
+            File.Delete(file);
+        }
     }
 
     [Fact]

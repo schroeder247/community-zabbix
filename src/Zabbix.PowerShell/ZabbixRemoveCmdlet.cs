@@ -36,7 +36,14 @@ public abstract class ZabbixRemoveCmdlet<TEntity> : ZabbixTargetCmdlet<TEntity>
     /// <inheritdoc/>
     protected override void ProcessRecord()
     {
-        if (TryTargets(out List<ZabbixReference<TEntity>> references)) _references.AddRange(references);
+        try
+        {
+            if (TryTargets(out List<ZabbixReference<TEntity>> references)) _references.AddRange(references);
+        }
+        finally
+        {
+            ZabbixPipedRecord.Forget(this, Written);
+        }
     }
 
     /// <inheritdoc/>

@@ -9,8 +9,8 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// <para type="description">
 /// Name what to export with <c>-HostGroup</c>, <c>-TemplateGroup</c>, <c>-HostReference</c>, <c>-Template</c>, <c>-Map</c>,
 /// <c>-MediaType</c>, <c>-Dashboard</c>, <c>-Image</c> and <c>-RegExp</c>, or pipe the objects in (e.g. from
-/// <c>Get-ZbxHost</c>). A host group exports with the hosts in it, and a template group with the templates in it, so a
-/// group export can be imported as it stands.
+/// <c>Get-ZbxHost</c>): everything the pipeline brings is one export, written once when it ends. A host group exports
+/// with the hosts in it, and a template group with the templates in it, so a group export can be imported as it stands.
 /// Hosts and templates are exported <c>-BatchSize</c> at a time (a single large export exhausts the frontend's PHP
 /// memory limit) and the answers merge into one document, written to the pipeline as text, or to <c>-Path</c>
 /// (replacing the file unless <c>-NoClobber</c>; <c>-WhatIf</c> previews the write), in the format the file's extension
@@ -162,10 +162,59 @@ public sealed class ExportZbxConfigurationCommand : ZabbixServerCmdlet
         base.BeginProcessing();
     }
 
+    // What the piped records named, per parameter, gathered for the one export EndProcessing makes; what the command line
+    // wrote stays in the parameters, which the pipeline never rebinds.
+    private readonly List<ZabbixReference<ZabbixHostGroup>> _hostGroups = [];
+    private readonly List<ZabbixReference<ZabbixTemplateGroup>> _templateGroups = [];
+    private readonly List<ZabbixReference<ZabbixHost>> _hosts = [];
+    private readonly List<ZabbixReference<ZabbixTemplate>> _templates = [];
+    private readonly List<ZabbixReference<ZabbixMap>> _maps = [];
+    private readonly List<ZabbixReference<ZabbixMediaType>> _mediaTypes = [];
+    private readonly List<ZabbixReference<ZabbixDashboard>> _dashboards = [];
+    private readonly List<ZabbixReference<ZabbixImage>> _images = [];
+    private readonly List<ZabbixReference<ZabbixRegExp>> _regExps = [];
+
+    // Whether a record was taken: a pipeline whose every object was refused, or that brought none, exports nothing.
+    private bool _taken;
+
     /// <inheritdoc/>
+    /// <remarks>
+    /// Gathers what each piped object names; the export is one, in <see cref="EndProcessing"/>, so the whole pipeline is
+    /// one document (and one file), exported <c>-BatchSize</c> hosts and templates at a time and merged.
+    /// </remarks>
     protected override void ProcessRecord()
     {
-        if (!TryPiped()) return;
+        try
+        {
+            if (!TryPiped()) return;
+            _taken = true;
+            Gather(nameof(HostGroup), HostGroup, _hostGroups);
+            Gather(nameof(TemplateGroup), TemplateGroup, _templateGroups);
+            Gather(nameof(HostReference), HostReference, _hosts);
+            Gather(nameof(Template), Template, _templates);
+            Gather(nameof(Map), Map, _maps);
+            Gather(nameof(MediaType), MediaType, _mediaTypes);
+            Gather(nameof(Dashboard), Dashboard, _dashboards);
+            Gather(nameof(Image), Image, _images);
+            Gather(nameof(RegExp), RegExp, _regExps);
+        }
+        finally
+        {
+            // The next record's keys are its own (ZabbixPipedRecord.Forget): BoundAny and Gather read them.
+            ZabbixPipedRecord.Forget(this, _written);
+        }
+    }
+
+    // A parameter's value as this record bound it (the command line's is read once, at the end).
+    private void Gather<TEntity>(string parameter, ZabbixReference<TEntity>[]? value, List<ZabbixReference<TEntity>> into)
+    {
+        if (value is not null && !_written.Contains(parameter) && MyInvocation.BoundParameters.ContainsKey(parameter)) into.AddRange(value);
+    }
+
+    /// <inheritdoc/>
+    protected override void EndProcessing()
+    {
+        if (!_taken) return;
         string? file = null;
         ZabbixConfigurationFormat? format = Format;
         if ((Path ?? LiteralPath) is { } written)
@@ -186,21 +235,21 @@ public sealed class ExportZbxConfigurationCommand : ZabbixServerCmdlet
         string wire = (format ?? ZabbixConfigurationFormat.Json).ToWire();
         if (!TryRun(async cancellationToken =>
         {
-            IReadOnlyList<ulong>? hostGroups = HostGroup is null ? null : [.. (await ResolveAsync(HostGroup, cancellationToken).ConfigureAwait(false))];
-            IReadOnlyList<ulong>? templateGroups = TemplateGroup is null ? null : [.. (await ResolveAsync(TemplateGroup, cancellationToken).ConfigureAwait(false))];
-            IReadOnlyList<ulong>? hosts = HostReference is null ? null : [.. (await ResolveAsync(HostReference, cancellationToken).ConfigureAwait(false))];
-            IReadOnlyList<ulong>? templates = Template is null ? null : [.. (await ResolveAsync(Template, cancellationToken).ConfigureAwait(false))];
+            IReadOnlyList<ulong>? hostGroups = await IdsAsync(nameof(HostGroup), HostGroup, _hostGroups, cancellationToken).ConfigureAwait(false);
+            IReadOnlyList<ulong>? templateGroups = await IdsAsync(nameof(TemplateGroup), TemplateGroup, _templateGroups, cancellationToken).ConfigureAwait(false);
+            IReadOnlyList<ulong>? hosts = await IdsAsync(nameof(HostReference), HostReference, _hosts, cancellationToken).ConfigureAwait(false);
+            IReadOnlyList<ulong>? templates = await IdsAsync(nameof(Template), Template, _templates, cancellationToken).ConfigureAwait(false);
             var options = new ZabbixConfigurationExportOptionRequest
             {
                 HostGroups = hostGroups,
                 TemplateGroups = templateGroups,
                 Hosts = Union(hosts, await HostsInAsync(ZabbixClient, hostGroups, cancellationToken).ConfigureAwait(false)),
                 Templates = Union(templates, await TemplatesInAsync(ZabbixClient, templateGroups, cancellationToken).ConfigureAwait(false)),
-                Maps = Map is null ? null : [.. (await ResolveAsync(Map, cancellationToken).ConfigureAwait(false))],
-                MediaTypes = MediaType is null ? null : [.. (await ResolveAsync(MediaType, cancellationToken).ConfigureAwait(false))],
-                Dashboards = Dashboard is null ? null : [.. (await ResolveAsync(Dashboard, cancellationToken).ConfigureAwait(false))],
-                Images = Image is null ? null : [.. (await ResolveAsync(Image, cancellationToken).ConfigureAwait(false))],
-                GlobalRegexes = RegExp is null ? null : [.. (await ResolveAsync(RegExp, cancellationToken).ConfigureAwait(false))],
+                Maps = await IdsAsync(nameof(Map), Map, _maps, cancellationToken).ConfigureAwait(false),
+                MediaTypes = await IdsAsync(nameof(MediaType), MediaType, _mediaTypes, cancellationToken).ConfigureAwait(false),
+                Dashboards = await IdsAsync(nameof(Dashboard), Dashboard, _dashboards, cancellationToken).ConfigureAwait(false),
+                Images = await IdsAsync(nameof(Image), Image, _images, cancellationToken).ConfigureAwait(false),
+                GlobalRegexes = await IdsAsync(nameof(RegExp), RegExp, _regExps, cancellationToken).ConfigureAwait(false),
             };
             return await ExportAsync(ZabbixClient, wire, options, BatchSize, cancellationToken).ConfigureAwait(false);
         }, out string? text, Connected.Name))
@@ -209,6 +258,16 @@ public sealed class ExportZbxConfigurationCommand : ZabbixServerCmdlet
         }
 
         Emit(this, text!, wire, file, Unredacted, NoClobber);
+    }
+
+    // The ids a parameter names: the command line's value and what every piped record named, each once; null (the option
+    // left out) when neither gave any. After the last record a parameter the pipeline bound still holds that record's
+    // value, so only a written one is read from the parameter itself.
+    private async Task<IReadOnlyList<ulong>?> IdsAsync<TEntity>(string parameter, ZabbixReference<TEntity>[]? value, List<ZabbixReference<TEntity>> piped, CancellationToken cancellationToken)
+    {
+        ZabbixReference<TEntity>[]? written = _written.Contains(parameter) ? value : null;
+        if (written is null && piped.Count == 0) return null;
+        return [.. (await ResolveAsync([.. written ?? [], .. piped], cancellationToken).ConfigureAwait(false)).Distinct()];
     }
 
     // What a piped object names, kept by ZabbixPipedRecord's rule: a Zabbix record exports only its own object, and a

@@ -657,13 +657,22 @@ error, and so is a command given none. `-Name` refuses a number or an object at 
 name field is `-NewName`, named only. Where no name identifies the object (a host interface, a frontend module, a
 problem), `-Id` takes position 0 and there is no `-Name`. A relationship command, whose noun is not the object it is
 given, names that object for what it is (`Add-ZbxHostGroupMember -Member`, `Add-ZbxHostTemplate -Host`, `Add-ZbxTag
--Host`, by value, `Add-LocalGroupMember -Member`'s shape) and takes nothing by property name. *Why:* Learn's "Support Parameter Sets" asks for every representation of the
+-Host`, by value, `Add-LocalGroupMember -Member`'s shape) and takes nothing by property name. A piped object that selects
+nothing is refused as the binder refuses an object no parameter takes (`InputObjectNotBound`, one non-terminating error
+each), on `Get-` as on `Set-` and `Remove-`: a `$null`, an id of 0 (Zabbix's id for none, a host's `ProxyId` when the
+server monitors it), or a record whose ids are all 0 and that binds no reference filter of its own. A record that binds
+nothing is read by its `Name` only when it is not a Zabbix record (an `Import-Csv` row), since a Zabbix record's `Name` is
+its own object's. An `-Id` of zeros alone reads nothing, and each record's bound parameters are its own
+(`ZabbixPipedRecord.Forget`). *Why:* Learn's "Support Parameter Sets" asks for every representation of the
 target, one parameter per set taking the pipeline by value, and standard names (`-Name` the resource's name, `-Id` its
 identifier, one type each on every command); the any-spelling `-InputObject` with an `-Id` alias that took names, a
 second positional argument that renamed, and `-Name` that selected on `Get-` and renamed on `Set-` were each a way to
-change the wrong object (`… | Set-ZbxHostGroup -Name x` renamed every piped group). The pipeline parameter is not typed as
-the object: PowerShell would make a read record of any row, and a row's columns could no longer be told from a record's
-own fields (`ZabbixPipedRecord`).
+change the wrong object (`… | Set-ZbxHostGroup -Name x` renamed every piped group). A `Get-` that read a piped object
+selecting nothing as every object fed every object to the next command (`Get-ZbxHost web-01 | Get-ZbxProxy` read every
+proxy for a host the server monitors, for a `Remove-ZbxProxy -Force` after it to delete), and the engine leaves in
+`BoundParameters` a key an earlier record bound, so a row that bound nothing read as if it had. The pipeline parameter is
+not typed as the object: PowerShell would make a read record of any row, and a row's columns could no longer be told from
+a record's own fields (`ZabbixPipedRecord`).
 
 ### PowerShell: binding through PowerShell's own seams
 

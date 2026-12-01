@@ -139,8 +139,10 @@ public sealed class SelectionTests
     }
 
     [Fact]
-    public async Task IncludeTotalCount_writes_the_count_of_the_whole_selection()
+    public async Task IncludeTotalCount_writes_the_count_of_the_whole_selection_before_the_objects()
     {
+        // about_Functions_CmdletBindingAttribute: "the number of objects in the data set (an integer) followed by the
+        // objects".
         await using FakeZabbix server = await FakeZabbix.StartAsync();
         server.On("host.get", request => request.TryGetProperty("countOutput", out _) ? "\"42\"" : FakeZabbix.Hosts(("1", "a")));
         using Shell shell = Shell.Open();
@@ -150,6 +152,137 @@ public sealed class SelectionTests
 
         Assert.Empty(run.Errors);
         Assert.Equal(2, run.Output.Count);
-        Assert.Equal(42UL, run.Output[^1].BaseObject);
+        Assert.Equal(42UL, run.Output[0].BaseObject);
+        Assert.IsType<ZabbixHost>(run.Output[1].BaseObject);
+    }
+
+    [Theory]
+    [InlineData("Get-ZbxProxy -Id 0", false)]
+    [InlineData("Get-ZbxProxy -Id 0, 0 -First 1", false)]
+    [InlineData("$null | Get-ZbxProxy", true)]
+    [InlineData("0 | Get-ZbxProxy", true)]
+    [InlineData("0 | Get-ZbxProxy -First 1", true)]
+    [InlineData("[pscustomobject]@{ ProxyId = 0 } | Get-ZbxProxy", true)]
+    public async Task What_names_no_object_reads_none_never_every_object(string script, bool refused)
+    {
+        // 0 is Zabbix's id for none (a host the server monitors has proxyid 0): an -Id of zeros reads nothing, and a piped
+        // $null, 0 or record whose ids are all 0 is refused as the binder refuses an object no parameter takes. Before,
+        // each of them sent proxy.get {}, which answers every proxy.
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("proxy.get", """[{"proxyid":"5","name":"proxy-01"},{"proxyid":"6","name":"proxy-02"}]""");
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run run = shell.Invoke(script);
+
+        Assert.Empty(server.ParamsOf("proxy.get"));
+        Assert.Empty(run.Output);
+        if (refused) Assert.StartsWith("InputObjectNotBound,", Assert.Single(run.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
+        else Assert.Empty(run.Errors);
+    }
+
+    [Fact]
+    public async Task An_Id_of_zeros_counts_nothing()
+    {
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run run = shell.Invoke("Get-ZbxProxy -Id 0 -CountOutput");
+
+        Assert.Empty(run.Errors);
+        Assert.Equal(0L, Assert.Single(run.Output).BaseObject);
+        Assert.Empty(server.ParamsOf("proxy.get"));
+    }
+
+    [Fact]
+    public async Task The_proxy_of_a_host_the_server_monitors_is_none()
+    {
+        // The host's ProxyId 0 binds Get-ZbxProxy -Id by property name, and it is all the host says about a proxy.
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("host.get", """[{"hostid":"10084","host":"web-01","name":"web-01","status":"0","monitored_by":"0","proxyid":"0","proxy_groupid":"0","assigned_proxyid":"0"}]""");
+        server.On("proxy.get", """[{"proxyid":"5","name":"proxy-01"}]""");
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run run = shell.Invoke("Get-ZbxHost web-01 | Get-ZbxProxy");
+
+        Assert.StartsWith("InputObjectNotBound,", Assert.Single(run.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
+        Assert.Empty(run.Output);
+        Assert.Empty(server.ParamsOf("proxy.get"));
+    }
+
+    [Fact]
+    public async Task Each_piped_record_selects_by_what_it_carries_not_by_what_the_one_before_carried()
+    {
+        // The engine resets a parameter a record bound by property name before the next record binds, but leaves its key
+        // in MyInvocation.BoundParameters: the second row, which binds nothing, read as if it had bound -Id, and its
+        // empty -Id read every host.
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("host.get", FakeZabbix.Hosts(("10084", "web-01"), ("10085", "web-02")));
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run run = shell.Invoke("[pscustomobject]@{ HostId = '10084' }, [pscustomobject]@{ Name = 'web-02' } | Get-ZbxHost");
+
+        Assert.Empty(run.Errors);
+        JsonElement[] calls = [.. server.ParamsOf("host.get")];
+        Assert.Equal(2, calls.Length);
+        Assert.Equal("""["10084"]""", calls[0].GetProperty("hostids").GetRawText());
+        Assert.Equal("""["web-02"]""", calls[1].GetProperty("search").GetProperty("host").GetRawText());
+        Assert.False(calls[1].TryGetProperty("hostids", out _));
+    }
+
+    [Fact]
+    public async Task A_Zabbix_record_of_another_object_is_not_a_name_to_select_by()
+    {
+        // A proxy names a proxy: piped to Get-ZbxHost it binds nothing, and its Name is not a host's to read (a host
+        // monitoring the proxy is often named after it).
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("proxy.get", """[{"proxyid":"5","name":"proxy-01"}]""");
+        server.On("host.get", FakeZabbix.Hosts(("10090", "proxy-01")));
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run run = shell.Invoke("Get-ZbxProxy -Id 5 | Get-ZbxHost");
+
+        Assert.StartsWith("InputObjectNotBound,", Assert.Single(run.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
+        Assert.Contains("ZabbixProxy", run.Errors[0].Exception.Message, StringComparison.Ordinal);
+        Assert.Empty(run.Output);
+        Assert.Empty(server.ParamsOf("host.get"));
+    }
+
+    [Fact]
+    public async Task First_counts_the_objects_an_Id_selects()
+    {
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("valuemap.get", """[{"valuemapid":"13","name":"a"},{"valuemapid":"14","name":"b"},{"valuemapid":"15","name":"c"}]""");
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run run = shell.Invoke("Get-ZbxValueMap -Id 13, 14, 15 -First 1");
+
+        Assert.Empty(run.Errors);
+        Assert.Equal(13UL, ((ZabbixValueMap)Assert.Single(run.Output).BaseObject).ValueMapId);
+        Assert.Equal("""["13","14","15"]""", Assert.Single(server.ParamsOf("valuemap.get")).GetProperty("valuemapids").GetRawText());
+    }
+
+    [Fact]
+    public async Task First_counts_across_every_piped_record()
+    {
+        // Each piped name is its own read: -First is what the whole command writes, and a record after it is reached is
+        // not read at all. A read asks the server for no more than -First can still let through.
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("valuemap.get", """[{"valuemapid":"13","name":"Alarm state"},{"valuemapid":"14","name":"APC Battery status"}]""");
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run run = shell.Invoke("'A*', 'C*' | Get-ZbxValueMap -First 1");
+
+        Assert.Empty(run.Errors);
+        Assert.Single(run.Output);
+        JsonElement sent = Assert.Single(server.ParamsOf("valuemap.get"));
+        Assert.Equal("""["A*"]""", sent.GetProperty("search").GetProperty("name").GetRawText());
+        Assert.Equal(1, sent.GetProperty("limit").GetInt32());
     }
 }

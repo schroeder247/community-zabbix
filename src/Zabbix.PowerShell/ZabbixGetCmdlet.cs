@@ -34,7 +34,10 @@ public abstract class ZabbixGetCmdlet<TEntity, TParameters> : ZabbixServerCmdlet
     /// A piped id or name, as <c>Get-Service</c> takes a piped name: a decimal id selects by id
     /// (<c>@('10084','10085') | Get-ZbxHost</c>), any other text by name (<c>'web-*' | Get-ZbxHost</c>), and a record
     /// that binds no other parameter by property name selects by its <c>Name</c> (<c>Import-Csv</c> with a <c>Name</c>
-    /// column). A record that binds another parameter (its <c>HostId</c>, its <c>GroupId</c>) is read through those.
+    /// column), unless it is a Zabbix record, whose <c>Name</c> names its own object. A record that binds another
+    /// parameter (its <c>HostId</c>, its <c>GroupId</c>) is read through those. A piped object that selects nothing (a
+    /// <c>$null</c>, an id of 0, a record whose ids are all 0 and that binds no other filter) is refused, as the binder
+    /// refuses an object no parameter takes; it is never read as every object.
     /// </summary>
     /// <remarks>
     /// Its own parameter, in every set, rather than <c>ValueFromPipeline</c> on <c>-Name</c> and <c>-Id</c>: the binder
@@ -199,6 +202,7 @@ public abstract class ZabbixGetCmdlet<TEntity, TParameters> : ZabbixServerCmdlet
     protected virtual TParameters ApplyEntityFilters(TParameters parameters) => parameters;
 
     /// <summary>The <c>.get</c> parameters the bound parameter set selects.</summary>
+    /// <exception cref="ParameterBindingException">A piped object selects nothing (<see cref="InputObject"/>).</exception>
     protected TParameters Selection()
     {
         ZabbixEntityShape<TEntity> shape = ZabbixEntities.Of<TEntity>();
@@ -208,6 +212,7 @@ public abstract class ZabbixGetCmdlet<TEntity, TParameters> : ZabbixServerCmdlet
         return ParameterSetName switch
         {
             ZabbixParameterSets.ByFilter => Filter!,
+            ZabbixParameterSets.ByName => NameSelection(shape, Name!),
             // shape.BuildIdSelection, not always Filter[shape.IdField] — some objects' .get rejects a filter-based id
             // lookup outright (template.get {"filter":{"templateid":[...]}} answers [] even for a real id) but accepts
             // their own top-level *ids option (templateids), which the shape's delegate (generator-supplied,
@@ -215,17 +220,30 @@ public abstract class ZabbixGetCmdlet<TEntity, TParameters> : ZabbixServerCmdlet
             // is safe: the delegate this shape was built from (ZabbixEntityShape.Create<TEntity,TParameters>) only
             // ever returns an instance of exactly this TParameters.
             // Id 0 is Zabbix's "none" (a graph's or a host's templateid when it has none), the same rule the reference
-            // parameters apply (ZabbixReferenceAttribute): an object piped for another parameter binds its own
-            // TemplateId "0" to Get-ZbxTemplate -Id by property name, and templateids: [0] would empty the
-            // result. Only zeros means no id selection at all.
-            ZabbixParameterSets.ById when Id!.All(id => id == 0) => (TParameters)shape.Materialize(new ZabbixGetSelection { Limit = Limit }),
-            ZabbixParameterSets.ById => (TParameters)shape.BuildIdSelection([.. Id!.Where(id => id != 0)]),
-            ZabbixParameterSets.ByName => NameSelection(shape, Name!),
-            // A piped record's own id, bound by property name in the default set (the derived -Id's second use).
+            // parameters apply (ZabbixReferenceAttribute), so it is dropped: an object piped for another parameter binds
+            // its own TemplateId "0" to Get-ZbxTemplate -Id by property name, and templateids: [0] would empty the
+            // result. -Id alone, or a piped record's own id bound by property name in the default set (the derived -Id's
+            // second use).
             _ when Id is { Length: > 0 } && Id.Any(id => id != 0) => (TParameters)shape.BuildIdSelection([.. Id.Where(id => id != 0)]),
-            _ => (TParameters)shape.Materialize(new ZabbixGetSelection { Limit = Limit }),
+            // Every object, narrowed by the reference filters bound: for a command no pipeline feeds and no -Id of zeros
+            // names (ProcessRecord reads nothing for one), or a piped record that narrows by a reference filter of its own
+            // (a row's HostId beside its TemplateId "0"). A piped record that selects nothing else is refused.
+            _ when (!Piped && _written?.Contains(nameof(Id)) != true) || RecordNarrows() => (TParameters)shape.Materialize(new ZabbixGetSelection { Limit = ServerLimit }),
+            _ => throw new ParameterBindingException(MyInvocation.BoundParameters.ContainsKey(nameof(Id))
+                ? $"The piped object binds no parameter: the id it carries is 0, Zabbix's id for no {shape.Noun}, and it carries no other filter to read by."
+                : $"The piped object binds no parameter: it carries no {shape.Api} id, name or filter to read by."),
         };
     }
+
+    // Whether the command reads piped objects (or a hidden -InputObject given on the command line), each a selection
+    // of its own, rather than the one selection the command line makes.
+    private bool Piped => MyInvocation.ExpectingInput || _written?.Contains(nameof(InputObject)) == true;
+
+    // Whether the piped record bound a reference filter of its own by property name (an Import-Csv row's HostId, a host
+    // piped to Get-ZbxItem): what still narrows the read when the record's ids are 0.
+    private bool RecordNarrows() => MyInvocation.BoundParameters.Keys.Any(key => _written?.Contains(key) != true && !_foreign.Contains(key)
+        && GetType().GetProperty(key)?.PropertyType is { IsArray: true } type && type.GetElementType() is { IsGenericType: true } element
+        && element.GetGenericTypeDefinition() == typeof(ZabbixReference<>));
 
     // The parameters written on the command line: what the pipeline binds is what a record adds to them.
     private HashSet<string>? _written;
@@ -234,16 +252,35 @@ public abstract class ZabbixGetCmdlet<TEntity, TParameters> : ZabbixServerCmdlet
     protected override void BeginProcessing()
     {
         _written = [.. MyInvocation.BoundParameters.Keys];
-        // The engine's paging (-First, -Skip, -IncludeTotalCount): -First is the server's limit, as -Limit is, with the
-        // objects -Skip passes over on top; -Skip is applied here, to what is written.
-        if (Limit is null && PagingParameters.First != ulong.MaxValue)
-            Limit = (int)Math.Min(int.MaxValue, Math.Max(1UL, PagingParameters.First) + Math.Min(PagingParameters.Skip, int.MaxValue));
+        // The engine's paging (-First, -Skip, -IncludeTotalCount), counted here (Admits) across every query and every piped
+        // record: -Skip passes over the first objects, then -First lets through at most its count. A query asks the server
+        // for no more than that (ServerLimit).
+        _firstLeft = PagingParameters.First;
         _skipLeft = PagingParameters.Skip;
         base.BeginProcessing();
     }
 
     // The objects -Skip still passes over.
     private ulong _skipLeft;
+
+    // The objects -First still lets through; ulong.MaxValue (the engine's value when -First is not given) is no bound.
+    private ulong _firstLeft;
+
+    // Whether -First was given.
+    private bool Paged => PagingParameters.First != ulong.MaxValue;
+
+    // Whether -First has let through all it allows: no query is sent for the objects of a later record.
+    private bool Exhausted => Paged && _firstLeft == 0;
+
+    /// <summary>
+    /// The <c>limit</c> the next query sends: <c>-Limit</c> when it is given; else, with <c>-First</c>, what <c>-First</c>
+    /// can still let through plus what <c>-Skip</c> still passes over. No query needs more than that, so the limit cuts
+    /// off nothing that a later record or query would have written. None when this side matches the names (the
+    /// server's limit would count candidates, not matches), and none from <c>-First</c> for a count.
+    /// </summary>
+    private protected int? ServerLimit => _namesHere is not null ? null
+        : Limit ?? (!Paged || CountOutput.IsPresent ? null
+            : (int)Math.Min(int.MaxValue, Math.Max(1UL, Math.Min(_firstLeft, int.MaxValue)) + Math.Min(_skipLeft, int.MaxValue)));
 
     // The reference filters this record bound by a property it only shares the name of (DropForeignReferences).
     private HashSet<string> _foreign = [];
@@ -275,14 +312,23 @@ public abstract class ZabbixGetCmdlet<TEntity, TParameters> : ZabbixServerCmdlet
     }
 
     /// <summary>
-    /// The selection a piped <see cref="InputObject"/> makes, or <see langword="null"/> when there is none or the record
+    /// The selection a piped <see cref="InputObject"/> makes, or <see langword="null"/> when nothing is piped or the record
     /// bound other parameters by property name (the parameter set reads those).
     /// </summary>
-    /// <exception cref="ParameterBindingException">The piped object is neither an id nor a name and binds nothing.</exception>
+    /// <exception cref="ParameterBindingException">
+    /// The piped object selects nothing: a <see langword="null"/>, an id of 0, or a record that binds nothing and names
+    /// nothing (a Zabbix record's <c>Name</c> is its own object's, never this command's object).
+    /// </exception>
     private TParameters? PipedSelection(ZabbixEntityShape<TEntity> shape)
     {
         object? piped = InputObject?.BaseObject;
-        if (piped is null) return default;
+        if (piped is null)
+        {
+            // A piped $null names nothing, as the target commands refuse it (ZabbixTargetCmdlet); without a pipeline there
+            // is nothing piped, and the command line selects.
+            if (Piped) throw new ParameterBindingException($"The piped object binds no parameter: it is $null, which names no {shape.Noun}.");
+            return default;
+        }
         bool named = MyInvocation.MyCommand.Parameters.ContainsKey(nameof(Name));
         string? text = piped switch
         {
@@ -293,15 +339,27 @@ public abstract class ZabbixGetCmdlet<TEntity, TParameters> : ZabbixServerCmdlet
         };
         if (text is null)
         {
-            // A record: what it bound by property name selects; one that bound nothing selects by its Name.
+            // A record: what it bound by property name selects. One that bound nothing selects by its Name, unless it is a
+            // Zabbix record: a proxy piped to Get-ZbxHost names the proxy, never a host that shares its name.
             if (MyInvocation.BoundParameters.Keys.Any(key => key != nameof(InputObject) && _written?.Contains(key) != true && !_foreign.Contains(key))) return default;
-            text = named ? InputObject!.Properties["Name"]?.Value?.ToString() : null;
+            bool zabbix = ZabbixPipedRecord.IsZabbixRecord(piped);
+            text = named && !zabbix ? InputObject!.Properties["Name"]?.Value?.ToString() : null;
             if (text is null)
-                throw new ParameterBindingException($"The piped object binds no parameter: it is not an id or a name, and it carries no {shape.Api} id{(named ? " or name" : string.Empty)}.");
+            {
+                throw new ParameterBindingException("The piped object binds no parameter: " + piped switch
+                {
+                    TEntity => $"the {shape.Noun} carries no {shape.IdField}: read it with an output that includes the id.",
+                    _ when zabbix => ZabbixPipedRecord.WhyUnbound(piped) + ".",
+                    _ => $"it is not an id or a name, and it carries no {shape.Api} id{(named ? " or name" : string.Empty)}.",
+                });
+            }
             return NameSelection(shape, [text]);
         }
         if (ulong.TryParse(text, CultureInfo.InvariantCulture, out ulong parsed))
-            return parsed == 0 ? (TParameters)shape.Materialize(new ZabbixGetSelection { Limit = Limit }) : (TParameters)shape.BuildIdSelection([parsed]);
+        {
+            return parsed != 0 ? (TParameters)shape.BuildIdSelection([parsed])
+                : throw new ParameterBindingException($"The piped object binds no parameter: 0 is Zabbix's id for no {shape.Noun}.");
+        }
         if (!named)
             throw new ParameterBindingException($"'{text}' is not a {shape.Api} id, and a {shape.Api} has no name to select by.");
         return NameSelection(shape, [text]);
@@ -334,7 +392,7 @@ public abstract class ZabbixGetCmdlet<TEntity, TParameters> : ZabbixServerCmdlet
             Search = new Dictionary<string, ZabbixFieldValue>(StringComparer.Ordinal) { [shape.NameField] = patterns.Select(p => p.Server).ToArray() },
             SearchWildcardsEnabled = true,
             SearchByAny = true,
-            Limit = _namesHere is null ? Limit : null,
+            Limit = ServerLimit,
         });
     }
 
@@ -352,9 +410,16 @@ public abstract class ZabbixGetCmdlet<TEntity, TParameters> : ZabbixServerCmdlet
             }
             _unfound?.RemoveAll(unfound => unfound.Pattern.IsMatch(name));
         }
-        if (_skipLeft == 0) return true;
-        _skipLeft--;
-        return false;
+        // The engine's paging, over everything the command writes, whichever query or piped record read it.
+        if (_skipLeft > 0)
+        {
+            _skipLeft--;
+            return false;
+        }
+        if (!Paged) return true;
+        if (_firstLeft == 0) return false;
+        _firstLeft--;
+        return true;
     }
 
     /// <summary>The engine's error id for a piped object that binds no parameter (<c>ParameterBinderStrings.InputObjectNotBound</c>).</summary>
@@ -371,7 +436,7 @@ public abstract class ZabbixGetCmdlet<TEntity, TParameters> : ZabbixServerCmdlet
     /// <c>Remove-</c> batch theirs: <c>.get</c> takes a list of ids, and twenty piped ids would otherwise be twenty calls. Only a record
     /// that differs from the others by its id alone is held: one that bound anything else by property name (a history
     /// read's <c>ValueType</c>, a reference filter) reads on its own, and so does a count or a limited read, whose
-    /// answer is per record.
+    /// answer is per record, and a record whose ids are 0, which names no object and is refused on its own.
     /// </summary>
     private bool TryBuffer()
     {
@@ -393,7 +458,7 @@ public abstract class ZabbixGetCmdlet<TEntity, TParameters> : ZabbixServerCmdlet
                 byte or ushort or uint or ulong or sbyte or short or int or long => Convert.ToString(piped, CultureInfo.InvariantCulture),
                 _ => null,
             };
-            if (!ulong.TryParse(text, CultureInfo.InvariantCulture, out ulong parsed)) return false;
+            if (!ulong.TryParse(text, CultureInfo.InvariantCulture, out ulong parsed) || parsed == 0) return false;
             ids = [parsed];
         }
         if (ids.Length == 0) return false;
@@ -408,6 +473,8 @@ public abstract class ZabbixGetCmdlet<TEntity, TParameters> : ZabbixServerCmdlet
         if (_pipedIds.Count == 0) return;
         ulong[] ids = [.. _pipedIds.Distinct()];
         _pipedIds.Clear();
+        // -First has let through all it allows: the held records' objects would not be written.
+        if (Exhausted) return;
         _namesHere = null;
         _unfound = null;
         TParameters parameters = ApplyEntityFilters((TParameters)ZabbixEntities.Of<TEntity>().BuildIdSelection(ids));
@@ -429,6 +496,30 @@ public abstract class ZabbixGetCmdlet<TEntity, TParameters> : ZabbixServerCmdlet
     /// <inheritdoc/>
     protected override void ProcessRecord()
     {
+        try
+        {
+            ReadRecord();
+        }
+        finally
+        {
+            // The next record's keys are its own (ZabbixPipedRecord.Forget): what a record bound by property name decides
+            // what it selects, and a key an earlier record left would make one that bound nothing read every object.
+            ZabbixPipedRecord.Forget(this, _written ?? []);
+        }
+    }
+
+    // One record's read: the command line's, or one piped object's.
+    private void ReadRecord()
+    {
+        // An -Id of zeros alone selects nothing: 0 is Zabbix's id for none, and no object has it.
+        if (_written?.Contains(nameof(Id)) == true && Id is { } given && given.All(id => id == 0))
+        {
+            if (CountOutput.IsPresent) WriteObject(0L);
+            else if (PagingParameters.IncludeTotalCount.IsPresent) WriteObject(PagingParameters.NewTotalCount(0, 1.0));
+            return;
+        }
+        // -First has let through all it allows: a later record reads nothing more (only its count, when one is asked for).
+        if (Exhausted && !PagingParameters.IncludeTotalCount.IsPresent) return;
         TParameters parameters;
         _foreign = DropForeignReferences();
         if (TryBuffer()) return;
@@ -461,16 +552,18 @@ public abstract class ZabbixGetCmdlet<TEntity, TParameters> : ZabbixServerCmdlet
             if (!TryRun(cancellationToken => ApplyReferenceFiltersAsync(parameters, cancellationToken), out TParameters? refined, parameters)) return;
             parameters = refined;
         }
-        Query(ZabbixClient, parameters);
-        // -IncludeTotalCount: the count of the same selection, before -First and -Skip, as the engine's paging writes it.
-        if (PagingParameters.IncludeTotalCount.IsPresent && !CountOutput.IsPresent && !LastRunFailed
+        // -IncludeTotalCount: the count of this query's selection, before -First and -Skip, written before its objects, as
+        // the engine's paging writes it ("the number of objects in the data set ... followed by the objects").
+        if (PagingParameters.IncludeTotalCount.IsPresent && !CountOutput.IsPresent
             && TryRun(cancellationToken => CountAsync(ZabbixClient, parameters, cancellationToken), out long total, parameters))
         {
             WriteObject(PagingParameters.NewTotalCount((ulong)total, 1.0));
         }
+        if (Exhausted) return;
+        Query(ZabbixClient, parameters);
         // A name with no wildcard that matched nothing is ObjectNotFound, non-terminating, once per name — unless the
-        // read failed (its error says why) or counted, or -Limit may have cut the match off.
-        if (LastRunFailed || CountOutput.IsPresent || Limit is not null) return;
+        // read failed (its error says why) or counted, or -Limit or -First may have cut the match off.
+        if (LastRunFailed || CountOutput.IsPresent || Limit is not null || Paged) return;
         string noun = ZabbixEntities.Of<TEntity>().Noun;
         foreach ((string written, _) in _unfound ?? [])
         {

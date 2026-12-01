@@ -22,12 +22,16 @@ namespace Community.Zabbix.PowerShell;
 /// <typeparam name="TRequest">The entity's <c>*UpdateRequest</c>.</typeparam>
 public abstract class ZabbixSetCmdlet<TEntity, TRequest> : ZabbixTargetCmdlet<TEntity>
 {
-    // One entry per run of pipeline records whose by-property-name values are the same: those values, and the objects
-    // they apply to: a piped template's own Groups bind by property name per record, and a request built once at the
-    // end from whatever the parameters held last would give every template the last one's groups, which template.update
-    // REPLACES.
-    private readonly List<(object?[] Values, List<ZabbixReference<TEntity>> References)> _records = [];
+    // One entry per run of pipeline records whose by-property-name values, and the parameters they bound, are the same:
+    // those values and parameters, and the objects they apply to: a piped template's own Groups bind by property name
+    // per record, and a request built once at the end from whatever the parameters held last would give every template
+    // the last one's groups, which template.update REPLACES. The parameters are kept because a value alone cannot say
+    // whether it was given: a switch's false is also its default (-ManualClose:$false against no -ManualClose).
+    private readonly List<(object?[] Values, IReadOnlySet<string> Bound, List<ZabbixReference<TEntity>> References)> _records = [];
     private System.Reflection.PropertyInfo[]? _perRecord;
+
+    // The parameters the run being built bound (EndProcessing), which IsBound answers from.
+    private IReadOnlySet<string>? _bound;
 
     /// <summary>
     /// Changes without a confirmation prompt even where <c>$ConfirmPreference</c> is at or below
@@ -59,14 +63,26 @@ public abstract class ZabbixSetCmdlet<TEntity, TRequest> : ZabbixTargetCmdlet<TE
     /// </remarks>
     protected override void ProcessRecord()
     {
-        if (!TryTargets(out List<ZabbixReference<TEntity>> references)) return;
-        // The parameters PowerShell rebinds per record: every one that takes a value by property name.
-        _perRecord ??= [.. GetType().GetProperties().Where(property => property.Name != nameof(InputObject)
-            && property.GetCustomAttributes(typeof(ParameterAttribute), inherit: true).OfType<ParameterAttribute>().Any(use => use.ValueFromPipelineByPropertyName))];
-        object?[] values = [.. _perRecord.Select(property => property.GetValue(this))];
-        if (_records.Count > 0 && Same(_records[^1].Values, values)) _records[^1].References.AddRange(references);
-        else _records.Add((values, references));
+        try
+        {
+            if (!TryTargets(out List<ZabbixReference<TEntity>> references)) return;
+            // The parameters PowerShell rebinds per record: every one that takes a value by property name.
+            _perRecord ??= [.. GetType().GetProperties().Where(property => property.Name != nameof(InputObject)
+                && property.GetCustomAttributes(typeof(ParameterAttribute), inherit: true).OfType<ParameterAttribute>().Any(use => use.ValueFromPipelineByPropertyName))];
+            object?[] values = [.. _perRecord.Select(property => property.GetValue(this))];
+            HashSet<string> bound = [.. MyInvocation.BoundParameters.Keys];
+            if (_records.Count > 0 && Same(_records[^1].Values, values) && _records[^1].Bound.SetEquals(bound)) _records[^1].References.AddRange(references);
+            else _records.Add((values, bound, references));
+        }
+        finally
+        {
+            ZabbixPipedRecord.Forget(this, Written);
+        }
     }
+
+    /// <inheritdoc/>
+    /// <remarks>The requests are built after the pipeline ended, each from its run of records: the parameters that run bound.</remarks>
+    private protected override bool IsBound(string parameter) => _bound?.Contains(parameter) ?? base.IsBound(parameter);
 
     private static bool Same(object?[] left, object?[] right)
     {
@@ -90,10 +106,11 @@ public abstract class ZabbixSetCmdlet<TEntity, TRequest> : ZabbixTargetCmdlet<TE
         string api = ZabbixEntities.Of<TEntity>().Api;
         // One request per id; a later record's values for the same id win, as running the records one by one would.
         var requests = new Dictionary<ulong, TRequest>();
-        foreach ((object?[] values, List<ZabbixReference<TEntity>> references) in _records)
+        foreach ((object?[] values, IReadOnlySet<string> bound, List<ZabbixReference<TEntity>> references) in _records)
         {
             if (references.Count == 0) continue;
             for (int i = 0; i < values.Length; i++) _perRecord![i].SetValue(this, values[i]);
+            _bound = bound;
             if (!TryRun(cancellationToken => ResolveTargetsAsync(references, cancellationToken), out IReadOnlyList<(ulong Id, string Target)>? targets, references.ToArray())) continue;
             // A reference a field names that resolves to nothing stops these objects' change: the request would
             // otherwise REPLACE the field with the part that resolved (-Template 'typo' would unlink all).
@@ -114,6 +131,7 @@ public abstract class ZabbixSetCmdlet<TEntity, TRequest> : ZabbixTargetCmdlet<TE
                 }
             }
         }
+        _bound = null;
         if (requests.Count == 0) return;
         ulong[] confirmed = [.. requests.Keys];
         if (TryRun(cancellationToken => UpdateAndReadBackAsync([.. requests.Values], PassThru, cancellationToken), out IReadOnlyList<TEntity>? updated, confirmed))

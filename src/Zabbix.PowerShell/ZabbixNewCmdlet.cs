@@ -60,24 +60,32 @@ public abstract class ZabbixNewCmdlet<TEntity> : ZabbixServerCmdlet
     /// <inheritdoc/>
     protected override void ProcessRecord()
     {
-        // A piped $null is no input: nothing to create from it (the binder gives the by-value parameter $null).
-        if (MyInvocation.ExpectingInput && InputObject is null) return;
-        if (InputObject is { BaseObject: { } piped })
+        try
         {
-            if (ZabbixPipedRecord.IsZabbixRecord(piped)) ZabbixPipedRecord.DropForeign(this, piped.GetType(), _written, nameof(InputObject));
-            if (!ZabbixPipedRecord.BoundAny(this, _written, nameof(InputObject)))
+            // A piped $null is no input: nothing to create from it (the binder gives the by-value parameter $null).
+            if (MyInvocation.ExpectingInput && InputObject is null) return;
+            if (InputObject is { BaseObject: { } piped })
             {
-                // The binder's own id, as Get- writes it: the object is not this command's input.
-                WriteError(new ErrorRecord(new ParameterBindingException("The input object cannot be bound to any parameter of the command: " + ZabbixPipedRecord.WhyUnbound(piped) + "."),
-                    ZabbixPipedRecord.EngineInputNotBound, ErrorCategory.InvalidArgument, InputObject));
-                return;
+                if (ZabbixPipedRecord.IsZabbixRecord(piped)) ZabbixPipedRecord.DropForeign(this, piped.GetType(), _written, nameof(InputObject));
+                if (!ZabbixPipedRecord.BoundAny(this, _written, nameof(InputObject)))
+                {
+                    // The binder's own id, as Get- writes it: the object is not this command's input.
+                    WriteError(new ErrorRecord(new ParameterBindingException("The input object cannot be bound to any parameter of the command: " + ZabbixPipedRecord.WhyUnbound(piped) + "."),
+                        ZabbixPipedRecord.EngineInputNotBound, ErrorCategory.InvalidArgument, InputObject));
+                    return;
+                }
+            }
+            string api = ZabbixEntities.Of<TEntity>().Api;
+            string target = CreatedName is { Length: > 0 } name ? $"{api} '{name}'" : $"new {api}";
+            if (ShouldProcessUnlessForced(target, $"New {api}", Force) && TryRun(CreateAndReadBackAsync, out IReadOnlyList<object>? created, target))
+            {
+                foreach (object entity in created) WriteObject(entity);
             }
         }
-        string api = ZabbixEntities.Of<TEntity>().Api;
-        string target = CreatedName is { Length: > 0 } name ? $"{api} '{name}'" : $"new {api}";
-        if (ShouldProcessUnlessForced(target, $"New {api}", Force) && TryRun(CreateAndReadBackAsync, out IReadOnlyList<object>? created, target))
+        finally
         {
-            foreach (object entity in created) WriteObject(entity);
+            // The next record's keys are its own (ZabbixPipedRecord.Forget): BoundAny and the required-field check read them.
+            ZabbixPipedRecord.Forget(this, _written);
         }
     }
 

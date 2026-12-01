@@ -69,7 +69,17 @@ LONG DESCRIPTION
 
     When the server is called
         A Get- cmdlet calls the server once per pipeline input (once in all
-        when nothing is piped) and writes every object it reads.
+        when nothing is piped) and writes every object it reads; -First and
+        -Skip count across all of them. A piped input that names nothing to
+        read is refused with InputObjectNotBound, and no call is made for
+        it: a $null, an id of 0 (Zabbix's id for none, as a host's ProxyId
+        is when the server monitors it), or an object that binds nothing,
+        unless it is a row whose Name names the object. The output of one
+        Get- is never read by its Name in another (a proxy piped to
+        Get-ZbxHost names no host). -Id 0 reads nothing.
+
+        Export-ZbxConfiguration exports everything the pipeline brings in
+        one document, written once when the pipeline ends.
 
         Set- and Remove- collect every object from the whole pipeline (or
         -Name and -Id) first, resolve all names among them in one call, ask for
