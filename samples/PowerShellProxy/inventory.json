@@ -1,0 +1,6 @@
+{
+  "sites": [
+    { "name": "example", "url": "https://example.com/" },
+    { "name": "frontend", "url": "http://127.0.0.1/zabbix/" }
+  ]
+}

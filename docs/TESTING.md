@@ -88,9 +88,9 @@ dotnet pack Zabbix.slnx -c Release --no-build -warnaserror -m:1 -p:ZabbixSbom=tr
 
 | Project | What it covers | Floor (`ZabbixTestFloor` in the `.csproj`) |
 | --- | --- | --- |
-| `tests/Zabbix.Tests` | The SDK: the API client and model, the tree, the wire, the hosts and listeners, the stores, telemetry, and the design conformance tests (layout, public API, the dependency policy, enforcement, telemetry, source comments, licence headers) | `tests/Zabbix.Tests/Zabbix.Tests.csproj` |
+| `tests/Zabbix.Tests` | The SDK: the API client and model, the tree, the wire, the hosts and listeners, the stores, telemetry, and the design conformance tests (layout, public API, the dependency policy, enforcement, telemetry, source comments, licence headers); and the samples that hold more than a `Program.cs` ([below](#the-samples)) | `tests/Zabbix.Tests/Zabbix.Tests.csproj` |
 | `tests/Zabbix.PowerShell.Tests` | The three modules, in-process: binding, the generated cmdlets, help, manifests, format views | `tests/Zabbix.PowerShell.Tests/Zabbix.PowerShell.Tests.csproj` |
-| `tests/Zabbix.PowerShell.Pester` | `Live.Tests.ps1`: the modules against a live server (run by `live.sh`) | — |
+| `tests/Zabbix.PowerShell.Pester` | `Live.Tests.ps1`: the modules against a live server; `Samples.Tests.ps1`: the PowerShell proxy sample against it (both run by `live.sh`) | — |
 | `tests/probes/Zabbix.Analyzers.Probe` | Not a suite and not in `Zabbix.slnx`: a library-shaped project whose every marked line breaks a rule the build claims to enforce. `DesignConformanceTests` builds it, expects the build to fail, and holds each `// expect: ID` mark to the error reported at that line | — |
 
 Each test project pins its floor, `ZabbixTestFloor` in its `.csproj`, to the exact number of tests it executes (skipped
@@ -108,9 +108,9 @@ dotnet exec tests/Zabbix.Tests/bin/Debug/net10.0/Zabbix.Tests.dll --minimum-expe
 
 | Floor | Linux | Windows | macOS |
 | --- | --- | --- | --- |
-| `Zabbix.Tests`, whole | 3987 | 3972 | 3973 |
-| `Zabbix.Tests`, without `Scope=Repository` | 3437 | 3422 | 3423 |
-| `Zabbix.PowerShell.Tests`, whole | 2007 | 2007 | 2007 |
+| `Zabbix.Tests`, whole | 4053 | 4041 | 4039 |
+| `Zabbix.Tests`, without `Scope=Repository` | 3503 | 3491 | 3489 |
+| `Zabbix.PowerShell.Tests`, whole | 2008 | 2008 | 2008 |
 | `Zabbix.PowerShell.Tests`, without `Scope=Repository` | 1932 | 1932 | 1932 |
 
 On Linux the `Zabbix.Tests` floor counts the EF store's PostgreSQL tests: set `ZABBIX_TEST_POSTGRES` (below) to the lab's
@@ -187,6 +187,23 @@ is unset, the `ZabbixEntityFrameworkStore<T>` tests run on SQLite only, and the 
 ```bash
 export ZABBIX_TEST_POSTGRES='Host=127.0.0.1;Port=55432;Database=zbxtest;Username=zbxtest;Password=zbxtest;Timeout=3'
 ```
+
+## The samples
+
+`Zabbix.Tests` references the five C# samples that hold more than a `Program.cs`, whose types are internal and visible to
+it. Their portable parts are tested on every system, with fakes for what they call: WindowsServices' restart policy, the
+queries, searches and inventory, and CustomProxy's scheduler. Their Windows types run on the Windows leg only, on Windows'
+own counters, services and WMI. The two proxies run against the lab: `LiveSampleProxyTests` and
+`tests/Zabbix.PowerShell.Pester/Samples.Tests.ps1`, in the smoke and the nightly. `Zabbix.PowerShell.Tests` parses every
+sample script.
+
+Three tests reach a system CI doesn't have, and run only when their variable names it:
+
+| Variable | Form | Runs |
+| --- | --- | --- |
+| `ZABBIX_TEST_RESTART_SERVICE` | a service's name | WindowsServices' restarter on that service, on Windows. The account must be allowed to stop and start it |
+| `ZABBIX_TEST_WMI_MACHINE` | a machine's name | WmiQueries' `os` query on that machine over DCOM, as this account, or as `ZABBIX_WMI_USER` with `ZABBIX_WMI_PASSWORD` |
+| `ZABBIX_TEST_LDAP` | a file | LdapDirectory's searches, from a file shaped as `searches.json`, against its directory, with `ZABBIX_LDAP_PASSWORD` for a simple bind |
 
 ## The lab
 

@@ -61,6 +61,18 @@ its asset metadata (PrivateAssets, ExcludeAssets), never a Version. A version bu
     <PackageVersion Include="Microsoft.Diagnostics.Tracing.TraceEvent" Version="4.0.2" />
   </ItemGroup>
 
+  <!-- Windows' own sources and LDAP, for the samples only (samples/README.md): dotnet/runtime's packages on the 10.0.x line
+       above. Each ships a net10.0 build that throws off its platforms and its real build under runtimes/, so a sample
+       builds on every system and runs where its source is (docs/design/decisions.md, "Platform-specific code is
+       annotated, guarded and answered"). No library references them. -->
+  <ItemGroup>
+    <PackageVersion Include="System.Diagnostics.PerformanceCounter" Version="10.0.12" />
+    <PackageVersion Include="System.DirectoryServices" Version="10.0.12" />
+    <PackageVersion Include="System.DirectoryServices.Protocols" Version="10.0.12" />
+    <PackageVersion Include="System.Management" Version="10.0.12" />
+    <PackageVersion Include="System.ServiceProcess.ServiceController" Version="10.0.12" />
+  </ItemGroup>
+
   <!-- The version of the ASP.NET Core runtime packs whose Kestrel socket-transport assemblies the listener modules carry,
        one pack per platform (src/Zabbix.PowerShell.AspNetCoreTransport.targets): a reviewed version, bumped with the
        10.0.x line above, never whichever runtime the building SDK bundles. -->

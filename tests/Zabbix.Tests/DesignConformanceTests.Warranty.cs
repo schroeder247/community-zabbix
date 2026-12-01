@@ -12,8 +12,8 @@ namespace Community.Zabbix.Tests;
 /// The warranty rule: the software is provided "as is" (the LICENSE's disclaimer of warranty, MPL-2.0 sections 6 and 7),
 /// and every artefact a user meets says so in one sentence. The sentence has one source, the <c>ZabbixWarrantyNotice</c>
 /// property in <c>Directory.Build.props</c>; every package description and module manifest description carries it
-/// before the trademark notice, and every document shown to users, every package page, both walk-throughs, the module's
-/// help and the documentation footer carry it word for word. Text is compared with its whitespace collapsed.
+/// before the trademark notice, and every document shown to users, every package page, every sample's own page, both
+/// walk-throughs, the module's help and the documentation footer carry it word for word. Text is compared with its whitespace collapsed.
 /// </summary>
 /// <remarks>Reading the documents allocates, so these run in the probes' collection, as the trademark rule's do.</remarks>
 [Collection(nameof(ChannelsProbeTests))]
@@ -44,6 +44,7 @@ public sealed partial class DesignConformanceWarrantyTests
     public void Every_document_shown_to_users_and_every_package_page_carries_the_notice()
     {
         IEnumerable<string> pages = Directory.EnumerateDirectories(Path.Combine(Repository.Root, "src"))
+            .Concat(Directory.EnumerateDirectories(Path.Combine(Repository.Root, "samples")))
             .Select(project => Path.Combine(project, "README.md"))
             .Where(File.Exists);
         List<string> files = [.. Documents.Select(path => Path.Combine(Repository.Root, path)).Concat(pages)];

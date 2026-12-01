@@ -10,8 +10,9 @@ namespace Community.Zabbix.Tests.Conformance;
 /// <summary>
 /// The assemblies under conformance, computed. Every project this test project references (its
 /// <c>deps.json</c> lists each as a <c>project</c> library, transitively), minus Roslyn components (a source generator
-/// references <c>Microsoft.CodeAnalysis</c> and is analyzer code, built to <c>netstandard2.0</c> rules). A new library
-/// project is under every rule the day the test project references it; nothing here is a hand-kept list.
+/// references <c>Microsoft.CodeAnalysis</c> and is analyzer code, built to <c>netstandard2.0</c> rules) and applications
+/// (an assembly with an entry point: the samples this project tests, which a reader copies and no package ships). A new
+/// library project is under every rule the day the test project references it; nothing here is a hand-kept list.
 /// </summary>
 internal static class Libraries
 {
@@ -44,6 +45,7 @@ internal static class Libraries
             .SelectMany(library => library.RuntimeAssemblyGroups.SelectMany(group => group.AssetPaths))
             .Select(path => Assembly.Load(new AssemblyName(Path.GetFileNameWithoutExtension(path))))
             .Where(assembly => !assembly.GetReferencedAssemblies().Any(reference => reference.Name == "Microsoft.CodeAnalysis"))
+            .Where(assembly => assembly.EntryPoint is null)
             .OrderBy(assembly => assembly.GetName().Name, StringComparer.Ordinal)];
     }
 

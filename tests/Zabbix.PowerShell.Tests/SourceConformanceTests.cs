@@ -1,5 +1,6 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+using System.Management.Automation.Language;
 using System.Text.RegularExpressions;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -41,6 +42,22 @@ public sealed partial class SourceConformanceTests
 
         Assert.NotEmpty(pinned);
         Assert.All(quoted, floor => Assert.Contains(floor, pinned));
+    }
+
+    [Fact]
+    public void Every_sample_script_parses()
+    {
+        // A sample a reader runs as it is. Its live run (tests/Zabbix.PowerShell.Pester/Samples.Tests.ps1) needs a lab
+        // server; a script that doesn't parse fails here first, on every build.
+        string samples = Path.Combine(ModuleUnderTest.RepositoryRoot, "samples");
+        string[] scripts = [.. Directory.EnumerateFiles(samples, "*.ps1", SearchOption.AllDirectories)];
+
+        Assert.NotEmpty(scripts);
+        Assert.All(scripts, script =>
+        {
+            Parser.ParseFile(script, out _, out ParseError[] errors);
+            Assert.True(errors.Length == 0, $"{Path.GetRelativePath(samples, script)}: {string.Join("; ", errors.Select(error => $"{error.Extent.StartLineNumber}: {error.Message}"))}");
+        });
     }
 
     [Fact]

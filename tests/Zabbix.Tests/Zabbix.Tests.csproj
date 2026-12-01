@@ -9,9 +9,9 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
          application, whose runtime CI installs there, and each system skips the platform calls of the others. Without the repository's own tests (ZabbixRepositoryTests=false, CI's Windows and macOS legs)
          each system runs that many fewer: the Scope=Repository cases, which run on every system alike. A run that executes
          fewer fails: a deleted or silently undiscovered test is a deliberate edit here, never a quiet shrink. -->
-    <ZabbixTestFloor Condition="$([MSBuild]::IsOSPlatform('Linux'))">3987</ZabbixTestFloor>
-    <ZabbixTestFloor Condition="$([MSBuild]::IsOSPlatform('Windows'))">3972</ZabbixTestFloor>
-    <ZabbixTestFloor Condition="$([MSBuild]::IsOSPlatform('OSX'))">3973</ZabbixTestFloor>
+    <ZabbixTestFloor Condition="$([MSBuild]::IsOSPlatform('Linux'))">4053</ZabbixTestFloor>
+    <ZabbixTestFloor Condition="$([MSBuild]::IsOSPlatform('Windows'))">4041</ZabbixTestFloor>
+    <ZabbixTestFloor Condition="$([MSBuild]::IsOSPlatform('OSX'))">4039</ZabbixTestFloor>
     <ZabbixRepositoryTestCount>550</ZabbixRepositoryTestCount>
     <ZabbixTestFloor Condition="'$(ZabbixRepositoryTests)' == 'false'">$([MSBuild]::Subtract($(ZabbixTestFloor), $(ZabbixRepositoryTestCount)))</ZabbixTestFloor>
     <TestingPlatformCommandLineArguments Condition="'$(ZabbixInnerLoop)' != 'true'">$(TestingPlatformCommandLineArguments) --minimum-expected-tests $(ZabbixTestFloor)</TestingPlatformCommandLineArguments>
@@ -38,6 +38,16 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
     <PackageReference Include="CsCheck" />
     <PackageReference Include="Microsoft.Testing.Extensions.HangDump" />
     <Using Include="Xunit" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The samples that hold more than a Program.cs, tested here (each one's types are internal and visible to this
+         project), so their tests reuse the live fixtures and add no test host. Their Windows types run on the Windows leg
+         only; their packages' net10.0 builds throw elsewhere and are never reached. -->
+    <ProjectReference Include="../../samples/PerfCounters/PerfCounters.csproj" />
+    <ProjectReference Include="../../samples/WindowsServices/WindowsServices.csproj" />
+    <ProjectReference Include="../../samples/WmiQueries/WmiQueries.csproj" />
+    <ProjectReference Include="../../samples/LdapDirectory/LdapDirectory.csproj" />
+    <ProjectReference Include="../../samples/CustomProxy/CustomProxy.csproj" />
   </ItemGroup>
   <ItemGroup>
     <!-- The generator is driven in-process (its diagnostics and its two parts), and the checked-in JSON context is

@@ -31,6 +31,11 @@
     <Project Path="samples/PassiveAgent/PassiveAgent.csproj" />
     <Project Path="samples/ItemPlugin/ItemPlugin.csproj" />
     <Project Path="samples/WorkerService/WorkerService.csproj" />
+    <Project Path="samples/PerfCounters/PerfCounters.csproj" />
+    <Project Path="samples/WindowsServices/WindowsServices.csproj" />
+    <Project Path="samples/WmiQueries/WmiQueries.csproj" />
+    <Project Path="samples/LdapDirectory/LdapDirectory.csproj" />
+    <Project Path="samples/CustomProxy/CustomProxy.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Zabbix.Tests/Zabbix.Tests.csproj" />

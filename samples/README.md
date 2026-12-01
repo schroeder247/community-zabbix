@@ -20,6 +20,12 @@ Small programs that use the SDK, one task each. They build with the solution, so
 | [PassiveAgent](https://github.com/schroeder247/community-zabbix/tree/main/samples/PassiveAgent) | Answer the server's polls | Nothing |
 | [ItemPlugin](https://github.com/schroeder247/community-zabbix/tree/main/samples/ItemPlugin) | A plugin an agent loads from a folder, and the provider inside it | An agent to load it |
 | [WorkerService](https://github.com/schroeder247/community-zabbix/tree/main/samples/WorkerService) | Named clients and a hosted agent bound from `appsettings.json` | `Zabbix__Servers__prod__ApiToken` |
+| [PerfCounters](https://github.com/schroeder247/community-zabbix/tree/main/samples/PerfCounters) | Answer Windows performance counters: a category's instances as discovery rows, and every counter of every instance as one JSON document for dependent items | Windows; an item timeout of 5 s |
+| [WindowsServices](https://github.com/schroeder247/community-zabbix/tree/main/samples/WindowsServices) | Answer Windows services as discovery rows and states, and restart a listed service when Zabbix runs a remote command, held to the rules in its [README](WindowsServices/README.md) | Windows; for restarts, `ZABBIX_RESTARTABLE_SERVICES` and the host's pre-shared key |
+| [WmiQueries](https://github.com/schroeder247/community-zabbix/tree/main/samples/WmiQueries) | Answer named WMI queries, on this machine or another, as JSON and discovery rows: IIS's worker processes by application pool, a DNS server's zones | Windows; `queries.json` |
+| [LdapDirectory](https://github.com/schroeder247/community-zabbix/tree/main/samples/LdapDirectory) | Answer a directory's named searches as counts and discovery rows on every system, and Active Directory's replication failures on Windows | A directory and `searches.json`; OpenLDAP's libldap on Linux |
+| [CustomProxy](https://github.com/schroeder247/community-zabbix/tree/main/samples/CustomProxy) | An active proxy of your own: it discovers sites from its inventory, checks each on its interval, and uploads the values | `ZABBIX_URL` and `ZABBIX_API_TOKEN` for `--setup`, then `ZABBIX_SERVER` |
+| [PowerShellProxy](https://github.com/schroeder247/community-zabbix/tree/main/samples/PowerShellProxy) | The same proxy as a PowerShell session | The modules `Community.Zabbix` and `Community.Zabbix.Proxy`, and a connection |
 
 To run one, set what it needs and start it from the repository root:
 
@@ -30,5 +36,23 @@ dotnet run --project samples/SendValues
 
 The samples reference the projects in this repository. In your own application, add the packages instead, as
 [Install](../docs/INSTALL.md) shows.
+
+## Samples for one system
+
+PerfCounters, WindowsServices and WmiQueries call Windows' own APIs, from packages whose `net10.0` build throws elsewhere.
+They build on every system: their Windows types carry `[SupportedOSPlatform("windows")]`, and each `Program.cs` first checks
+that it runs on Windows. Without that check the build fails on every system, with the platform analyzer's error:
+
+```text
+CA1416: This call site is reachable on all platforms. 'CounterItems' is only supported on: 'windows'.
+```
+
+LdapDirectory runs everywhere and lists its keys everywhere. Its Windows-only key answers, on another system, which system it's
+answered on: "Answered on Windows only; this agent runs on Linux (x64)." [Items](../docs/guides/items.md#keys-for-one-platform)
+describes both patterns.
+
+These samples answer keys of their own. Zabbix's own `perf_counter`, `service.*` and `wmi.*` keys are planned for the
+`Community.Zabbix.Agent.Windows` and `Community.Zabbix.Agent.Wmi` packages
+([ADR 0015](../docs/adr/0015-dotnet-measures-as-items.md)).
 
 Provided "as is", without warranty of any kind: use at your own risk.

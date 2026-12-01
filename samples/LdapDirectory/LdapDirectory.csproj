@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Zabbix.Proxy/Zabbix.Proxy.csproj" />
+    <!-- LDAP on every system: Windows' own client there, OpenLDAP's libldap on Linux and macOS. -->
+    <PackageReference Include="System.DirectoryServices.Protocols" />
+    <!-- Active Directory's replication: Windows only, so the type that calls it says so. -->
+    <PackageReference Include="System.DirectoryServices" />
+    <None Update="searches.json" CopyToOutputDirectory="PreserveNewest" />
+    <!-- The sample's tests, in tests/Zabbix.Tests, reach its internal types. -->
+    <InternalsVisibleTo Include="Zabbix.Tests" />
+  </ItemGroup>
+</Project>

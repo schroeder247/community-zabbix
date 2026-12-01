@@ -319,6 +319,25 @@ Test-ZbxAgentItem 'app.queue.depth[orders]' -Session web                 # as th
   `Start-ZbxPassiveAgent` load [plugins](plugins.md) as `AddPlugins` does. A scriptblock registered under a plugin's key replaces
   it.
 
+## Keys for one platform
+
+A key that some systems can't answer stays a key on every system. Zabbix's agents answer it, on a system that can't, as not
+supported with the reason, and the item turns not supported on the server with that text. Two patterns do the same in C#
+([decisions](../design/decisions.md#platform-specific-code-is-annotated-guarded-and-answered)):
+
+- **A portable provider that answers the reason.** It lists its keys on every system and calls the platform's API behind
+  `OperatingSystem.IsWindows()`, or behind a field the platform analyzer reads as a guard: a
+  `[SupportedOSPlatformGuard("windows")] bool _replication` set to `OperatingSystem.IsWindows() && settings.Replication`.
+  Elsewhere it answers in the bundled items' words: "Answered on Windows only; this agent runs on Linux (x64)." The
+  [LdapDirectory sample](../../samples/README.md#samples-for-one-system) does this.
+- **A type for one system, behind a check.** A provider that works only on Windows carries `[SupportedOSPlatform("windows")]`,
+  and the program checks `OperatingSystem.IsWindows()` before it creates one. The PerfCounters, WindowsServices and WmiQueries
+  samples do this.
+
+The platform analyzer makes the check part of the build: without it, every system fails the build with "CA1416: This call site
+is reachable on all platforms. 'CounterItems' is only supported on: 'windows'." The analyzer is on by default, and the
+repository holds CA1416 as an error.
+
 ## See also
 
 - [Agents](zabbix-agents.md): the active agent's schedule, upload, and sessions, the passive agent, and the push agent.
@@ -326,4 +345,4 @@ Test-ZbxAgentItem 'app.queue.depth[orders]' -Session web                 # as th
 - [Bundled items](bundled-items.md): Zabbix's own keys every agent answers, by family and platform.
 - [PowerShell](powershell.md): the agent and proxy sessions.
 - [Known limitations](../KNOWN-LIMITATIONS.md).
-- The [ActiveAgent, PassiveAgent, and ItemPlugin samples](../../samples/README.md).
+- The [ActiveAgent, PassiveAgent, ItemPlugin, PerfCounters, WindowsServices, WmiQueries, and LdapDirectory samples](../../samples/README.md).

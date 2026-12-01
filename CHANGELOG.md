@@ -412,6 +412,19 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   and Polly, which the modules redistribute. The model's source notes cite the Zabbix files by line in the project's
   own words instead of quoting their PHP. `docs/design/decisions.md` ("Zabbix's trademark and licences") records the
   position and the decisions on the names and the icon.
+- **Samples for Windows' own sources, a directory, and proxies of your own** ([samples](samples/README.md)).
+  `PerfCounters` answers a performance counter category's instances as discovery rows, and its counters as one JSON
+  document for dependent items. `WindowsServices` answers the services as discovery rows and states, and restarts a listed
+  service when Zabbix runs `restart-service <name>` as a remote command: off without a list, exact `AllowKey` lines and a
+  fixed grammar, no shell, never under running dependents, its own 60-second budget, one restart at a time, a 5-minute
+  cooldown, over the host's pre-shared key, and an audit line per command. `WmiQueries` answers named WMI queries, on this
+  machine or another over DCOM. `LdapDirectory` answers a directory's named searches on every system, and Active
+  Directory's replication failures on Windows, answering elsewhere which system answers that key. `CustomProxy` is an
+  active proxy that discovers sites from an inventory of its own, checks each discovered item on its interval and uploads
+  the values, and its `--setup` creates the proxy, the host, the rule and the prototypes through the API;
+  `PowerShellProxy` is the same proxy as a PowerShell session. The Windows samples build on every system, their types
+  marked `[SupportedOSPlatform("windows")]` behind a check CA1416 holds. Their tests run in `Zabbix.Tests`, on Windows
+  for the Windows types, and both proxies run against the lab's servers in the smoke and the nightly.
 
 ### Changed
 

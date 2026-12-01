@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Zabbix.Proxy/Zabbix.Proxy.csproj" />
+    <!-- Its net10.0 build throws off Windows, so the types that call it say they are Windows only. -->
+    <PackageReference Include="System.ServiceProcess.ServiceController" />
+    <!-- The sample's tests, in tests/Zabbix.Tests, reach its internal types. -->
+    <InternalsVisibleTo Include="Zabbix.Tests" />
+  </ItemGroup>
+</Project>

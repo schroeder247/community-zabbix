@@ -1,0 +1,22 @@
+{
+  "machine": ".",
+  "timeout": "00:00:02",
+  "queries": {
+    "os": {
+      "namespace": "root\\cimv2",
+      "query": "SELECT Caption, Version, BuildNumber, LastBootUpTime FROM Win32_OperatingSystem"
+    },
+    "iisPools": {
+      "namespace": "root\\cimv2",
+      "query": "SELECT ProcessId, CommandLine, WorkingSetSize FROM Win32_Process WHERE Name = 'w3wp.exe'"
+    },
+    "dnsZones": {
+      "namespace": "root\\MicrosoftDNS",
+      "query": "SELECT Name, ZoneType, IsAutoCreated FROM MicrosoftDNS_Zone"
+    },
+    "dnsRecords": {
+      "namespace": "root\\MicrosoftDNS",
+      "query": "SELECT OwnerName, IPAddress, TTL FROM MicrosoftDNS_AType WHERE ContainerName = 'example.com'"
+    }
+  }
+}
