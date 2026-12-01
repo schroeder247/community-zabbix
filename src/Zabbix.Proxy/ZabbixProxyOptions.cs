@@ -75,15 +75,19 @@ public sealed class ZabbixProxyOptions : IValidatableObject
     /// <inheritdoc cref="ZabbixStorePolicy{T}.FullMode"/>
     public BoundedChannelFullMode FullMode { get; set; } = BoundedChannelFullMode.DropOldest;
 
-    /// <summary>The listener: the trapper agents and senders reach the proxy on, and for a passive proxy the server too.</summary>
-    [ValidateObjectMembers]
+    /// <summary>
+    /// The listener: the trapper agents and senders reach the proxy on, and for a passive proxy the server too. Its options are
+    /// validated when the proxy opens it (<see cref="UseTrapper"/>).
+    /// </summary>
+#pragma warning disable SYSLIB1212 // no [ValidateObjectMembers]: ZabbixProxyOptionsValidator validates it, only when the proxy opens it
     public ZabbixListenerOptions Trapper { get; set; } = new();
+#pragma warning restore SYSLIB1212
 
     /// <summary>
     /// Whether an active proxy opens its <see cref="Trapper"/>; <see langword="true"/> by default. Without it the proxy
     /// pulls its configuration and uploads what its providers and stores hold, and takes nothing from agents or senders,
-    /// as Zabbix's proxy with <c>StartTrappers=0</c> does. The trapper's options are still validated. A passive proxy is
-    /// reached on its trapper, so it refuses to start without one.
+    /// as Zabbix's proxy with <c>StartTrappers=0</c> does. The trapper's options aren't validated then, so it needs no allowed
+    /// peers. A passive proxy is reached on its trapper, so it refuses to start without one.
     /// </summary>
     public bool UseTrapper { get; set; } = true;
 
@@ -154,8 +158,33 @@ public sealed class ZabbixProxyOptions : IValidatableObject
             Hosting.ZabbixOptionsRanges.Duration(DrainTimeout, nameof(DrainTimeout), zeroAllowed: true));
 }
 
-/// <summary>The generated validator for <see cref="ZabbixProxyOptions"/>.</summary>
+/// <summary>
+/// The validator for <see cref="ZabbixProxyOptions"/>: its members' rules, and its <see cref="ZabbixProxyOptions.Trapper"/>'s
+/// when the proxy opens one (<see cref="ZabbixProxyOptions.UseTrapper"/>). A trapper that never binds admits no one, so a
+/// proxy without one needs no address, port or allowed peers.
+/// </summary>
+internal sealed class ZabbixProxyOptionsValidator : IValidateOptions<ZabbixProxyOptions>
+{
+    private static readonly ZabbixProxyOptionsMembersValidator s_members = new();
+    private static readonly ZabbixListenerOptionsValidator s_trapper = new();
+
+    /// <inheritdoc/>
+    public ValidateOptionsResult Validate(string? name, ZabbixProxyOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        ValidateOptionsResult members = s_members.Validate(name, options);
+        if (!options.UseTrapper) return members;
+        var results = new ValidateOptionsResultBuilder();
+        results.AddResult(members);
+        // Named as the options generator names a nested member's failures.
+        string trapper = string.IsNullOrEmpty(name) ? $"{nameof(ZabbixProxyOptions)}.{nameof(ZabbixProxyOptions.Trapper)}" : $"{name}.{nameof(ZabbixProxyOptions.Trapper)}";
+        results.AddResult(s_trapper.Validate(trapper, options.Trapper));
+        return results.Build();
+    }
+}
+
+/// <summary>The generated validator for <see cref="ZabbixProxyOptions"/>'s members, its trapper aside.</summary>
 [OptionsValidator]
-internal sealed partial class ZabbixProxyOptionsValidator : IValidateOptions<ZabbixProxyOptions>
+internal sealed partial class ZabbixProxyOptionsMembersValidator : IValidateOptions<ZabbixProxyOptions>
 {
 }

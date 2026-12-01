@@ -164,6 +164,21 @@ public sealed class ProxyTests
     }
 
     [Fact]
+    public async Task An_active_proxy_without_a_trapper_starts_with_no_allowed_peers()
+    {
+        // The allowed peers are the trapper's, as the rest of its options are: a proxy that opens none admits no one, so it
+        // validates and starts without them, as the PowerShell module's session builds it.
+        await using FakeZabbixServer server = await ServerAsync();
+        await using ZabbixActiveProxy proxy = ZabbixActiveProxy.CreateBuilder("proxy-01").WithServer(server.Node.ToDnsEndPoint())
+            .Configure(o => o.UseTrapper = false).Build();
+
+        await proxy.StartAsync(TestContext.Current.CancellationToken);
+
+        Assert.Null(proxy.Listener);
+        Assert.Empty(proxy.Options.Trapper.AllowedPeers);
+    }
+
+    [Fact]
     public async Task An_active_check_heartbeat_is_taken_without_a_reply_or_a_warning()
     {
         // A heartbeat gets no reply (trapper.c), and an agent sends one a minute, so a Warning for each would flood the log.

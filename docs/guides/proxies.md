@@ -260,7 +260,7 @@ make `Build()` throw `InvalidOperationException`, or `StartAsync` on a proxy you
 | `MaxItems` | 100,000 | The store's cap, in values. |
 | `FullMode` | `DropOldest` | What a full store does. See [Stores](stores.md#set-a-policy). |
 | `Trapper` | Port 10051 | The listener for agents and senders, and for the server on a passive proxy. `WithTrapper`, `AllowPeer`, and `AllowPsk` set it. See [Set a listener's options](listeners.md#set-a-listeners-options). |
-| `UseTrapper` | `true` | Active only. `false` opens no trapper: the proxy takes nothing from agents or senders, and uploads what its providers and stores hold, as Zabbix's with `StartTrappers=0`. The trapper's options are still validated. A passive proxy refuses to start without it. |
+| `UseTrapper` | `true` | Active only. `false` opens no trapper: the proxy takes nothing from agents or senders, and uploads what its providers and stores hold, as Zabbix's with `StartTrappers=0`. The trapper's options aren't validated then, so it needs no allowed peers. A passive proxy refuses to start without it. |
 
 ## In an application with a host
 

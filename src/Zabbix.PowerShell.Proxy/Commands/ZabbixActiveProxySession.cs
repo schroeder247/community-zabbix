@@ -161,7 +161,6 @@ public sealed class ZabbixActiveProxySession : IZabbixSession, IZabbixLoggedSess
             ILogger log = loggers.CreateLogger("Community.Zabbix.PowerShell.Sessions.ActiveProxy");
             proxy = ZabbixActiveProxy.CreateBuilder(proxyName)
                 .WithServer([.. nodes])
-                .AllowPeer(IPAddress.Loopback)                                                  // the trapper's options validate, though it never opens
                 .Configure(options =>
                 {
                     options.UseTrapper = false;

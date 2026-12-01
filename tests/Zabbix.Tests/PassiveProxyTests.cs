@@ -511,8 +511,9 @@ public sealed class PassiveProxyTests
     [Fact]
     public async Task A_passive_proxy_without_its_trapper_is_refused_at_start()
     {
-        // The server reaches a passive proxy on its trapper, so one without it could never be configured or pulled.
-        await using ZabbixPassiveProxy proxy = ZabbixPassiveProxy.CreateBuilder("proxy-02").WithVersion("7.4").AllowPeer(IPAddress.Loopback)
+        // The server reaches a passive proxy on its trapper, so one without it could never be configured or pulled. It names
+        // no allowed peers: they're the trapper's, so it's the trapper it's refused for.
+        await using ZabbixPassiveProxy proxy = ZabbixPassiveProxy.CreateBuilder("proxy-02").WithVersion("7.4")
             .Configure(o => o.UseTrapper = false).Build();
 
         InvalidOperationException refused = await Assert.ThrowsAsync<InvalidOperationException>(() => proxy.StartAsync(TestContext.Current.CancellationToken));

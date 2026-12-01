@@ -869,6 +869,9 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   its deadline (6007) are Error. A drop a store's own policy chose stays Warning (2100, 7019). Every event that takes a
   failure from your own code (a source, a poll, an instrument callback, an item, a delivery or listener handler, a
   proxy's callbacks) writes a refusal only as classified `PeerText`, even inside an `AggregateException`.
+- **An active proxy without a trapper needs no trapper options.** With `UseTrapper = false` the proxy no longer
+  validates the listener it never opens, so it needs no address, port or allowed peers, and the PowerShell session no
+  longer passes a loopback peer to satisfy them. A passive proxy still refuses to run without its trapper.
 
 ### Known limitations
 
