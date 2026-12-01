@@ -619,7 +619,7 @@ internal sealed class FakeDiagnosticsPort : IAsyncDisposable
                 throw;
             }
             // Each connection is answered on its own, as a runtime's server answers them: a client may hold one, a session's
-            // stream, while it opens another, its stop, and a pipe's flush waits for its client to read.
+            // stream, while it opens another, its stop.
             lock (_answering) _answering.Add(AnswerPipeAsync(pipe));
         }
     }
@@ -667,6 +667,10 @@ internal sealed class FakeDiagnosticsPort : IAsyncDisposable
             lock (_held) _held.Add(connection);
             return;
         }
+        // A pipe's dispose disconnects it, and what its client hasn't read yet goes with it (a flush only empties the
+        // stream's own buffer), so the server waits for the client to read the reply first: WaitForPipeDrain, which is
+        // FlushFileBuffers. A socket's close leaves what was written readable.
+        if (OperatingSystem.IsWindows() && connection is NamedPipeServerStream drained) drained.WaitForPipeDrain();
         await connection.DisposeAsync();
     }
 
