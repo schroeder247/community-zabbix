@@ -10,15 +10,16 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// <para type="description">
 /// The session keeps no internal counters of its own,
 /// so a real answer needs a provider: the scriptblock runs on the session's own dedicated runspace, receiving the
-/// request (its <c>Type</c>, <c>queue</c> for the queue's statistics, and the queue's <c>From</c> and <c>To</c>), then the
-/// values of <c>-ArgumentList</c>; its last output, a dictionary (a <c>@{}</c> hashtable), becomes the reply's
-/// <c>data</c> object, key by key, each value in the module's JSON shape (a date as Unix seconds).
+/// request (its <c>Type</c>, <c>Internal</c> or <c>Queue</c>, and the queue's <c>From</c> and <c>To</c>), then the values of
+/// <c>-ArgumentList</c>. For the internal statistics, its last output, a <c>ZabbixServerStatistics</c> or a dictionary (a
+/// <c>@{}</c> hashtable) of the reply's <c>data</c> keys, each value in the module's JSON shape (a date as Unix seconds), is
+/// read as the wire client reads a proxy's statistics; for the queue, its last output is the count, a number.
 /// </para>
 /// </summary>
 /// <remarks>
-/// The session has no internal counters to answer from, so the provider's last output, a
-/// <see cref="System.Collections.IDictionary"/> (a <c>@{}</c> hashtable), becomes the reply's <c>data</c> object, key
-/// by key.
+/// The session has no internal counters to answer from, so the provider's last output answers: a
+/// <see cref="ZabbixServerStatistics"/> or a <see cref="System.Collections.IDictionary"/> (a <c>@{}</c> hashtable) for the
+/// internal statistics, a number for the queue.
 /// </remarks>
 [Cmdlet(VerbsLifecycle.Register, "ZbxPassiveProxyStatsProvider")]
 [OutputType(typeof(ZabbixPassiveProxySession))]

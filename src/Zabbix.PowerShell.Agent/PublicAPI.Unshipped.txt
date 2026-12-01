@@ -82,7 +82,7 @@ Community.Zabbix.PowerShell.Commands.StartZbxActiveAgentCommand.StartZbxActiveAg
 Community.Zabbix.PowerShell.Commands.StartZbxActiveAgentCommand.Tls.get -> Community.Zabbix.ZabbixTlsConnectMode?
 Community.Zabbix.PowerShell.Commands.StartZbxActiveAgentCommand.Tls.set -> void
 Community.Zabbix.PowerShell.Commands.StartZbxPassiveAgentCommand
-Community.Zabbix.PowerShell.Commands.StartZbxPassiveAgentCommand.Address.get -> string!
+Community.Zabbix.PowerShell.Commands.StartZbxPassiveAgentCommand.Address.get -> System.Net.IPAddress!
 Community.Zabbix.PowerShell.Commands.StartZbxPassiveAgentCommand.Address.set -> void
 Community.Zabbix.PowerShell.Commands.StartZbxPassiveAgentCommand.AllowedPeer.get -> string![]!
 Community.Zabbix.PowerShell.Commands.StartZbxPassiveAgentCommand.AllowedPeer.set -> void
@@ -156,13 +156,16 @@ Community.Zabbix.PowerShell.Commands.ZabbixAgentHostStatus.Host.init -> void
 Community.Zabbix.PowerShell.Commands.ZabbixAgentHostStatus.Items.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.PowerShell.Commands.ZabbixAgentHostItemStatus!>!
 Community.Zabbix.PowerShell.Commands.ZabbixAgentHostStatus.Items.init -> void
 Community.Zabbix.PowerShell.Commands.ZabbixAgentHostStatus.ZabbixAgentHostStatus(Community.Zabbix.ZabbixHost! Host, System.Collections.Generic.IReadOnlyList<Community.Zabbix.PowerShell.Commands.ZabbixAgentHostItemStatus!>! Items) -> void
+Community.Zabbix.PowerShell.Commands.ZabbixAgentKind
+Community.Zabbix.PowerShell.Commands.ZabbixAgentKind.Active = 0 -> Community.Zabbix.PowerShell.Commands.ZabbixAgentKind
+Community.Zabbix.PowerShell.Commands.ZabbixAgentKind.Passive = 1 -> Community.Zabbix.PowerShell.Commands.ZabbixAgentKind
 Community.Zabbix.PowerShell.Commands.ZabbixAgentKindCommand
 Community.Zabbix.PowerShell.Commands.ZabbixAgentKindCommand.ZabbixAgentKindCommand() -> void
 Community.Zabbix.PowerShell.Commands.ZabbixAgentSession
 Community.Zabbix.PowerShell.Commands.ZabbixAgentSession.AgentStatus.get -> Community.Zabbix.ZabbixComponentStatus?
 Community.Zabbix.PowerShell.Commands.ZabbixAgentSession.DestinationStatus.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixComponentStatus!>!
 Community.Zabbix.PowerShell.Commands.ZabbixAgentSession.DisposeAsync() -> System.Threading.Tasks.ValueTask
-Community.Zabbix.PowerShell.Commands.ZabbixAgentSession.Kind.get -> string!
+Community.Zabbix.PowerShell.Commands.ZabbixAgentSession.Kind.get -> Community.Zabbix.PowerShell.Commands.ZabbixAgentKind
 Community.Zabbix.PowerShell.Commands.ZabbixAgentSession.Listener.get -> Community.Zabbix.Listening.ZabbixListener?
 Community.Zabbix.PowerShell.Commands.ZabbixAgentSession.Name.get -> string!
 Community.Zabbix.PowerShell.Commands.ZabbixAgentSession.Started.get -> System.DateTimeOffset

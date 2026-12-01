@@ -2,6 +2,7 @@
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.Diagnostics;
 using System.Management.Automation;
+using System.Net;
 using Community.Zabbix.PowerShell.Diagnostics;
 
 namespace Community.Zabbix.PowerShell.Commands;
@@ -35,7 +36,7 @@ public sealed class StartZbxPassiveProxyCommand : ZabbixTlsCmdlet
 
     /// <summary>The address to bind; every interface by default.</summary>
     [Parameter]
-    public string Address { get; set; } = "0.0.0.0";
+    public IPAddress Address { get; set; } = IPAddress.Any;
 
     /// <summary>The port; the proxy's trapper port (10051) by default.</summary>
     [Parameter]
@@ -84,7 +85,7 @@ public sealed class StartZbxPassiveProxyCommand : ZabbixTlsCmdlet
         void Configure(ZabbixProxyOptions options)
         {
             options.Version = Version.ToString();
-            options.Trapper.Address = Address;
+            options.Trapper.Address = Address.ToString();
             options.Trapper.Port = Port;
             foreach (string peer in AllowedPeer) options.Trapper.AllowedPeers.Add(peer);
             (options.Trapper.TlsAccept, options.Trapper.Tls) = (accept, tls);

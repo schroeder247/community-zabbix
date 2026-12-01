@@ -273,15 +273,15 @@ public sealed class ZabbixProxyUplink
                 page.Autoregistration is { Count: > 0 } autoreg ? autoreg : null,
                 page.Availability is { Count: > 0 } availability ? availability : null,
                 page.Tasks is { Count: > 0 } tasks ? tasks : null,
-                more ? ZabbixProxyBacklog.More : null, Version, now, proxyDelay > 0 ? TimeSpan.FromSeconds(proxyDelay) : null);
+                more ? ZabbixProxyBacklog.More : ZabbixProxyBacklog.None, Version, now, proxyDelay > 0 ? TimeSpan.FromSeconds(proxyDelay) : null);
             ReadOnlyMemory<byte> reply = await _exchange(JsonSerializer.SerializeToUtf8Bytes(request, ZabbixProxyJson.Default.ZabbixProxyDataRequest), cancellationToken).ConfigureAwait(false);
             ZabbixProxyResponse response = JsonSerializer.Deserialize(reply.Span, ZabbixProxyJson.Default.ZabbixProxyResponse)
                 ?? throw new JsonException("The server answered proxy data with null.");
             if (history is not null && response.IsSuccess) _ids.Taken();
             if (_logger.IsEnabled(LogLevel.Debug))
-                ProxyLog.ProxyDataSent(_logger, ProxyName, history?.Count ?? 0, history is [.., var last] ? last.Sequence : 0, more, response.Response ?? "none", response.Upload ?? "unset");
+                ProxyLog.ProxyDataSent(_logger, ProxyName, history?.Count ?? 0, history is [.., var last] ? last.Sequence : 0, more, response.Response ?? "none", response.UploadDisabled ? "disabled" : "enabled");
             _telemetry.Finish(operation, errorType: response.IsSuccess ? null : "refused",
-                extra: new TagList { { "zabbix.proxy.values", history?.Count ?? 0 }, { "zabbix.proxy.upload", response.Upload ?? "unset" } });
+                extra: new TagList { { "zabbix.proxy.values", history?.Count ?? 0 }, { "zabbix.proxy.upload", response.UploadDisabled ? "disabled" : "enabled" } });
             return response;
         }
         catch (Exception failure)

@@ -373,17 +373,16 @@ await using (ZabbixActiveProxy active = ZabbixActiveProxy.CreateBuilder("smoke")
     Console.WriteLine($"active proxy: started, holding configuration revision {active.Configuration.ConfigurationRevision}");
 }
 
-JsonElement one = JsonDocument.Parse("1").RootElement.Clone();
 await using (ZabbixPassiveProxy passive = ZabbixPassiveProxy.CreateBuilder("smoke")
     .WithVersion("7.4")
     .WithTrapper(0, o => o.Address = "127.0.0.1")
     .AllowPeer(IPAddress.Loopback)
-    .OnStatistics((_, _) => ValueTask.FromResult<IReadOnlyDictionary<string, JsonElement>?>(new Dictionary<string, JsonElement> { ["smoke"] = one }))
+    .OnStatistics((_, _) => ValueTask.FromResult<ZabbixServerStatistics?>(new ZabbixServerStatistics { HostCount = 1 }))
     .Build())
 {
     await passive.StartAsync().ConfigureAwait(false);
     string stats = await AskAsync((IPEndPoint)passive.Listener!.LocalEndPoint!, """{"request":"zabbix.stats"}""").ConfigureAwait(false);
-    if (!stats.Contains("\"smoke\":1", StringComparison.Ordinal))
+    if (!stats.Contains("\"hosts\":1", StringComparison.Ordinal))
     {
         Console.WriteLine($"aot smoke: the passive proxy answered {stats}");
         return 1;

@@ -1,8 +1,10 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+using System.Buffers;
 using System.Collections;
 using System.Management.Automation;
 using System.Text.Json;
+using System.Text.Json.Serialization.Metadata;
 using Community.Zabbix.Listening;
 using Community.Zabbix.PowerShell.Diagnostics;
 using Community.Zabbix.PowerShell.Sessions;
@@ -14,8 +16,8 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// <summary>
 /// Represents a passive proxy's listener kept running as a session: the server comes to it. Built as an application on the
 /// SDK builds one, with <see cref="ZabbixPassiveProxy.CreateBuilder"/> on the session's logging and meters
-/// (<see cref="ZabbixSessionHost"/>). The proxy's <c>OnConfiguration</c>, <c>OnStatistics</c> and <c>AddProvider</c> answer with what the
-/// <c>Register-ZbxPassiveProxy*</c> commands register while the session runs.
+/// (<see cref="ZabbixSessionHost"/>). The proxy's <c>OnConfiguration</c>, <c>OnStatistics</c>, <c>OnQueue</c> and <c>AddProvider</c> answer
+/// with what the <c>Register-ZbxPassiveProxy*</c> commands register while the session runs.
 /// </summary>
 public sealed class ZabbixPassiveProxySession : IZabbixSession, IZabbixLoggedSession
 {
@@ -95,11 +97,13 @@ public sealed class ZabbixPassiveProxySession : IZabbixSession, IZabbixLoggedSes
     }
 
     /// <summary>
-    /// Registers <paramref name="scriptBlock"/> as what answers this session's proxy's <c>OnStatistics</c>: invoked with the
-    /// <c>zabbix.stats</c> request (<see cref="ZabbixProxyStatisticsRequest"/>: its type, and the queue's range), then
-    /// <paramref name="arguments"/>, its last output (an <see cref="IDictionary"/>, typically a hashtable) converted key by key
-    /// into the reply's <c>data</c> object, each value as the module's untyped JSON crosses the edge
-    /// (<see cref="ZabbixJsonShape.FromValue"/>: a date as Unix seconds). A later registration replaces it.
+    /// Registers <paramref name="scriptBlock"/> as what answers this session's proxy's <c>OnStatistics</c> and <c>OnQueue</c>:
+    /// invoked with the <c>zabbix.stats</c> request (<see cref="ZabbixProxyStatisticsRequest"/>: its type, and the queue's
+    /// window), then <paramref name="arguments"/>. For the internal statistics its last output is a
+    /// <see cref="ZabbixServerStatistics"/>, or an <see cref="IDictionary"/> (typically a hashtable) of the reply's <c>data</c>
+    /// keys, each value as the module's untyped JSON crosses the edge (<see cref="ZabbixJsonShape.FromValue"/>: a date as Unix
+    /// seconds), read as the wire client reads a proxy's statistics (<see cref="ZabbixWireJson"/>); for the queue, the count, a
+    /// number. A later registration replaces it.
     /// </summary>
     internal void RegisterStatsProvider(ScriptBlock scriptBlock, IReadOnlyList<object?> arguments)
     {
@@ -110,12 +114,7 @@ public sealed class ZabbixPassiveProxySession : IZabbixSession, IZabbixLoggedSes
         _registered.Stats = async (request, cancellationToken) =>
         {
             PSDataCollection<PSObject> output = await bridge.InvokeAsync(scriptText, [request, .. arguments], cancellationToken).ConfigureAwait(false);
-            PSObject? last = output.Count > 0 ? output[^1] : null;
-            if (last?.BaseObject is not IDictionary map) return null;
-            var data = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
-            foreach (DictionaryEntry entry in map)
-                data[entry.Key.ToString() ?? string.Empty] = ZabbixJsonShape.FromValue(entry.Value);
-            return data;
+            return output.Count > 0 ? output[^1]?.BaseObject : null;
         };
     }
 
@@ -129,7 +128,7 @@ public sealed class ZabbixPassiveProxySession : IZabbixSession, IZabbixLoggedSes
     public ZabbixListener? Listener => _host.Listener;
 
     /// <summary>The configuration held now (merged from the server's <c>proxy config</c> pushes).</summary>
-    public ZabbixProxyConfiguration Config => _host.Configuration;
+    public ZabbixProxyConfiguration Configuration => _host.Configuration;
 
     /// <summary>The store the server's <c>proxy data</c> pulls page from; where <c>Write-ZbxPassiveProxyHistory</c> writes.</summary>
     internal Storage.ZabbixStore<ZabbixValue>? Store => _host.Store;
@@ -150,6 +149,7 @@ public sealed class ZabbixPassiveProxySession : IZabbixSession, IZabbixLoggedSes
                 .Configure(configure)
                 .OnConfiguration(registered.ConfigAsync)
                 .OnStatistics(registered.StatsAsync)
+                .OnQueue(registered.QueueAsync)
                 .AddProvider((config, cancellation) => registered.ProvideAsync(config, failure => ZabbixPowerShellLog.SessionTickFailed(log, "PassiveProxy", name, failure), cancellation))
                 .UseLogging(loggers)
                 .UseTimeProvider(time)
@@ -181,7 +181,7 @@ public sealed class ZabbixPassiveProxySession : IZabbixSession, IZabbixLoggedSes
         private readonly Lock _gate = new();
         private readonly List<ZabbixProxyDataCallback> _providers = [];
         private ZabbixPassiveProxyConfigurationCallback? _config;
-        private ZabbixProxyStatisticsCallback? _stats;
+        private Func<ZabbixProxyStatisticsRequest, CancellationToken, Task<object?>>? _stats;
 
         public ZabbixPassiveProxyConfigurationCallback? Config
         {
@@ -189,7 +189,7 @@ public sealed class ZabbixPassiveProxySession : IZabbixSession, IZabbixLoggedSes
             set => Volatile.Write(ref _config, value);
         }
 
-        public ZabbixProxyStatisticsCallback? Stats
+        public Func<ZabbixProxyStatisticsRequest, CancellationToken, Task<object?>>? Stats
         {
             get => Volatile.Read(ref _stats);
             set => Volatile.Write(ref _stats, value);
@@ -205,8 +205,32 @@ public sealed class ZabbixPassiveProxySession : IZabbixSession, IZabbixLoggedSes
             => Config is { } config ? config(incoming, held, cancellationToken) : ValueTask.FromResult(ZabbixProxyConfigurationVerdict.Accepted);
 
         // Nothing registered answers an empty data object, as a proxy without OnStatistics does.
-        public ValueTask<IReadOnlyDictionary<string, JsonElement>?> StatsAsync(ZabbixProxyStatisticsRequest request, CancellationToken cancellationToken)
-            => Stats is { } stats ? stats(request, cancellationToken) : ValueTask.FromResult<IReadOnlyDictionary<string, JsonElement>?>(null);
+        public async ValueTask<ZabbixServerStatistics?> StatsAsync(ZabbixProxyStatisticsRequest request, CancellationToken cancellationToken)
+            => Stats is { } stats ? Statistics(await stats(request, cancellationToken).ConfigureAwait(false)) : null;
+
+        // Nothing registered answers an empty data object, as a proxy without OnQueue does.
+        public async ValueTask<long?> QueueAsync(ZabbixProxyStatisticsRequest request, CancellationToken cancellationToken)
+            => Stats is { } stats && await stats(request, cancellationToken).ConfigureAwait(false) is { } count ? LanguagePrimitives.ConvertTo<long>(count) : null;
+
+        // The scriptblock's statistics: the record itself, or a dictionary of the reply's data keys, read as the wire client
+        // reads a proxy's statistics, so a key the record doesn't model is kept as an additional field.
+        private static ZabbixServerStatistics? Statistics(object? output)
+        {
+            if (output is ZabbixServerStatistics statistics) return statistics;
+            if (output is not IDictionary map) return null;
+            var json = new ArrayBufferWriter<byte>();
+            using (var writer = new Utf8JsonWriter(json))
+            {
+                writer.WriteStartObject();
+                foreach (DictionaryEntry entry in map)
+                {
+                    writer.WritePropertyName(entry.Key.ToString() ?? string.Empty);
+                    ZabbixJsonShape.FromValue(entry.Value).WriteTo(writer);
+                }
+                writer.WriteEndObject();
+            }
+            return JsonSerializer.Deserialize(json.WrittenSpan, (JsonTypeInfo<ZabbixServerStatistics>)ZabbixWireJson.Options.GetTypeInfo(typeof(ZabbixServerStatistics)));
+        }
 
         // Every registered scriptblock's page, merged as the proxy merges its providers' pages; one that throws is logged and
         // skipped, so it doesn't cost the others theirs.

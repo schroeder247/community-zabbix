@@ -87,9 +87,10 @@ internal static class ZabbixProxyPaging
         string proxy, TimeProvider time, ILoggerFactory loggers, IMeterFactory? meters, ILogger logger, ZabbixProxyTelemetry telemetry, CancellationToken cancellationToken)
     {
         IPAddress? peer = (request.Peer as IPEndPoint)?.Address;
+        ZabbixProxyTrapRequest source = string.Equals(kind, "agent data", StringComparison.Ordinal) ? ZabbixProxyTrapRequest.AgentData : ZabbixProxyTrapRequest.SenderData;
         // A trapper per request: its writer carries this request's peer and kind (ZabbixProxyAdmission.For); it is a few
         // fields, and its counter is the meter factory's cached instrument.
-        var trapper = new ZabbixTrapper(admission.CreateWriter(store, kind, peer, ZabbixProxyAdmissionLogging.Refused(logger, proxy, peer, telemetry)),
+        var trapper = new ZabbixTrapper(admission.CreateWriter(store, source, peer, ZabbixProxyAdmissionLogging.Refused(logger, proxy, peer, telemetry)),
             new AgentItems(admission.Configuration, sessions), loggers, time, meters);
         return trapper.Handler(request, cancellationToken);
     }
@@ -175,29 +176,38 @@ internal static class ZabbixProxyPaging
         => JsonSerializer.SerializeToUtf8Bytes(new ZabbixActiveChecksResponse("failed", null, null, info), ZabbixActiveAgentJson.Default.ZabbixActiveChecksResponse);
 
     /// <summary>
-    /// Answers <c>zabbix.stats</c> (<c>zbxtrapper/trapper.c</c>'s stats family). This SDK keeps no internal counters of
-    /// its own to report — unlike the upstream C proxy, whose <c>zbx_zabbix_stats_get</c> reads process-table gauges this
-    /// managed host has no equivalent of — so the reply's <c>data</c> object is entirely what the builder's <c>OnStatistics</c>
-    /// answers; with none the proxy still answers <c>success</c> with an empty object, as a real proxy does for a
-    /// permitted caller it has nothing to say to. A handler that throws is logged (7033) and the reply carries no data.
+    /// Answers <c>zabbix.stats</c> (<c>zbxtrapper/trapper.c</c>'s stats family): the internal statistics the builder's
+    /// <c>OnStatistics</c> answers, written as the wire client reads them (<see cref="ZabbixWireJson"/>), or for
+    /// <c>"type":"queue"</c> the count its <c>OnQueue</c> answers, as <c>{"queue":N}</c>. This SDK keeps no internal counters
+    /// of its own to report — unlike the upstream C proxy, whose <c>zbx_zabbix_stats_get</c> reads process-table gauges this
+    /// managed host has no equivalent of — so with no handler, or one that answers <see langword="null"/>, the proxy still
+    /// answers <c>success</c> with an empty <c>data</c>, as a real proxy does for a permitted caller it has nothing to say to.
+    /// A handler that throws is logged (7033) and the reply carries no data.
     /// </summary>
-    public static async ValueTask<ReadOnlyMemory<byte>> StatsAsync(ZabbixRequest request, ZabbixProxyStatisticsCallback? handler, ILogger logger, string proxy, CancellationToken cancellationToken)
+    public static async ValueTask<ReadOnlyMemory<byte>> StatsAsync(ZabbixRequest request, ZabbixProxyStatisticsCallback? onStatistics, ZabbixProxyQueueCallback? onQueue, ILogger logger,
+        string proxy, CancellationToken cancellationToken)
     {
-        IReadOnlyDictionary<string, JsonElement>? data = null;
-        if (handler is not null)
+        ZabbixProxyStatisticsRequest asked = ZabbixProxyStatisticsRequest.Read(request.Payload.Span, request.Peer);
+        ZabbixServerStatistics? statistics = null;
+        long? queue = null;
+        try
         {
-            try
+            if (asked.Type == ZabbixProxyStatisticsType.Queue)
             {
-                data = await handler(ZabbixProxyStatisticsRequest.Read(request.Payload.Span, request.Peer), cancellationToken).ConfigureAwait(false);
+                if (onQueue is not null) queue = await onQueue(asked, cancellationToken).ConfigureAwait(false);
             }
-            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            else if (onStatistics is not null)
             {
-                throw;
+                statistics = await onStatistics(asked, cancellationToken).ConfigureAwait(false);
             }
-            catch (Exception failure) when (failure is not OutOfMemoryException)
-            {
-                ProxyLog.ProxyStatsProviderFailed(logger, proxy, failure);
-            }
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (Exception failure) when (failure is not OutOfMemoryException)
+        {
+            ProxyLog.ProxyStatsProviderFailed(logger, proxy, failure);
         }
         using var stream = new MemoryStream();
         using (var writer = new Utf8JsonWriter(stream))
@@ -205,16 +215,16 @@ internal static class ZabbixProxyPaging
             writer.WriteStartObject();
             writer.WriteString("response"u8, "success"u8);
             writer.WritePropertyName("data"u8);
-            writer.WriteStartObject();
-            if (data is not null)
+            if (statistics is not null)
             {
-                foreach ((string key, JsonElement value) in data)
-                {
-                    writer.WritePropertyName(key);
-                    value.WriteTo(writer);
-                }
+                JsonSerializer.Serialize(writer, statistics, ZabbixServerWireJson.Default.ZabbixServerStatistics);   // its additional fields beside its members
             }
-            writer.WriteEndObject();
+            else
+            {
+                writer.WriteStartObject();
+                if (queue is { } count) writer.WriteNumber("queue"u8, count);
+                writer.WriteEndObject();
+            }
             writer.WriteEndObject();
         }
         return stream.ToArray();
@@ -233,7 +243,7 @@ internal static class ZabbixProxyPaging
         {
             ZabbixValue value = entry.Record;
             if (config.ItemsByKey.TryGetValue((value.HostName, value.Key.ToString()), out ZabbixProxyConfigurationItem? item))
-                history.Add(new ZabbixProxyHistoryItem(entry.Sequence, item.ItemId, value.Clock, value.Value, value.IsSupported ? null : 1));
+                history.Add(new ZabbixProxyHistoryItem(entry.Sequence, item.ItemId, value.Clock, value.Value, value.IsSupported ? null : ZabbixItemState.NotSupported));
             else
                 unmapped++;
         }
@@ -319,7 +329,7 @@ internal static class ZabbixProxyPaging
             {
                 ProxyLog.ProxyTaskHandlerFailed(logger, proxy, task.Type, failure);
                 result = task.Type == ZabbixProxyTaskType.RemoteCommand
-                    ? new ZabbixProxyTaskResult(ZabbixProxyTaskType.RemoteCommandResult, task.Clock, task.Ttl, status: 1, failure.Message, task.ParentTaskId ?? 0UL)
+                    ? new ZabbixProxyTaskResult(ZabbixProxyTaskType.RemoteCommandResult, task.Clock, task.Ttl, ZabbixProxyTaskResultStatus.Failed, failure.Message, task.ParentTaskId ?? 0UL)
                     : null;
             }
             if (result is null) continue;                                                  // a task with no result: nothing to upload

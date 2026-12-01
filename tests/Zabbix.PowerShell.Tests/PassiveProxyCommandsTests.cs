@@ -289,4 +289,30 @@ public sealed class PassiveProxyCommandsTests
             shell.Invoke("Stop-ZbxPassiveProxy probe -Confirm:$false");
         }
     }
+
+    [Fact]
+    public async Task Register_ZbxPassiveProxyStatsProvider_answers_the_queue_with_a_number_and_the_session_binds_its_address()
+    {
+        using Shell shell = Shell.Open();
+        try
+        {
+            Run started = shell.Invoke("Start-ZbxPassiveProxy probe 127.0.0.1 -Version 7.4 -Address 127.0.0.1 -Port 0 -Confirm:$false -PassThru");
+            var session = Assert.IsType<ZabbixPassiveProxySession>(Assert.Single(started.Output).BaseObject);
+            var bound = (IPEndPoint)session.Listener!.LocalEndPoint!;
+            Run registered = shell.Invoke("""Register-ZbxPassiveProxyStatsProvider probe { param($request) if ($request.Type -eq 'Queue') { 5 } else { @{ hosts = 2 } } }""");
+            Assert.Empty(registered.Errors);
+
+            JsonElement queue = await RequestAsync(bound.Port, """{"request":"zabbix.stats","type":"queue","params":{"from":"10m"}}""");
+            JsonElement statistics = await RequestAsync(bound.Port, """{"request":"zabbix.stats"}""");
+
+            Assert.Equal(IPAddress.Loopback, bound.Address);
+            Assert.Equal(5, queue.GetProperty("data").GetProperty("queue").GetInt64());
+            Assert.Equal(2, statistics.GetProperty("data").GetProperty("hosts").GetInt32());
+            Assert.Equal(0, session.Configuration.ConfigurationRevision);
+        }
+        finally
+        {
+            shell.Invoke("Stop-ZbxPassiveProxy probe -Confirm:$false");
+        }
+    }
 }

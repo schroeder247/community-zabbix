@@ -16,10 +16,10 @@ public sealed record ZabbixProxyTaskResult
     /// <param name="type">The task's own type, echoed back (<see cref="ZabbixProxyTaskType.RemoteCommandResult"/>).</param>
     /// <param name="clock">When the result was produced.</param>
     /// <param name="ttl">Echoed from the task; <see cref="TimeSpan.Zero"/> when the task carried none.</param>
-    /// <param name="status">0 success, 1 failure.</param>
+    /// <param name="status">How the command ended.</param>
     /// <param name="info">The command's output or the failure reason.</param>
     /// <param name="parentTaskId">The task this is the result of.</param>
-    public ZabbixProxyTaskResult(ZabbixProxyTaskType type, DateTimeOffset clock, TimeSpan ttl, int status, string? info, ulong parentTaskId)
+    public ZabbixProxyTaskResult(ZabbixProxyTaskType type, DateTimeOffset clock, TimeSpan ttl, ZabbixProxyTaskResultStatus status, string? info, ulong parentTaskId)
     {
         Type = type;
         Clock = clock;
@@ -43,9 +43,9 @@ public sealed record ZabbixProxyTaskResult
     [JsonConverter(typeof(ZabbixSecondsConverter))]
     public TimeSpan Ttl { get; init; }
 
-    /// <summary>Gets 0 for success, 1 for failure.</summary>
+    /// <summary>Gets how the command ended.</summary>
     [JsonPropertyName("status")]
-    public int Status { get; init; }
+    public ZabbixProxyTaskResultStatus Status { get; init; }
 
     /// <summary>Gets the command's output or the failure reason.</summary>
     [JsonPropertyName("info")]

@@ -52,9 +52,9 @@ public sealed record ZabbixItemTestHost : IJsonOnSerializing
     [ZabbixSecret]
     public string? IpmiPassword { get; set; }
 
-    /// <summary>How the server connects to the host, as the API's number for it.</summary>
+    /// <summary>How the server connects to the host: unencrypted, with a pre-shared key, or with a certificate.</summary>
     [JsonPropertyName("tls_connect")]
-    public int? TlsConnect { get; set; }
+    public ZabbixTlsConnectMode? TlsConnect { get; set; }
 
     /// <summary>The issuer the host's certificate must have.</summary>
     [JsonPropertyName("tls_issuer")]

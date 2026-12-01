@@ -213,8 +213,8 @@ public sealed class LiveProxyTests
             ulong ruleId = ulong.Parse(druleId, System.Globalization.CultureInfo.InvariantCulture);
             // Upstream's row protocol (proxy.c process_services): the IP's service rows, then one row with dcheck 0 that
             // closes the host; without it the server parks the services in proxy_dhistory and waits.
-            await proxy.DiscoveryStore!.WriteAsync(new ZabbixProxyDiscoveryItem(DateTimeOffset.FromUnixTimeSeconds(clock), ruleId, dcheckId, "192.0.2.10", "", 10050, "Linux zbx", 0), TestContext.Current.CancellationToken);
-            await proxy.DiscoveryStore!.WriteAsync(new ZabbixProxyDiscoveryItem(DateTimeOffset.FromUnixTimeSeconds(clock), ruleId, 0UL, "192.0.2.10", "", 0, "", 0), TestContext.Current.CancellationToken);
+            await proxy.DiscoveryStore!.WriteAsync(new ZabbixProxyDiscoveryItem(DateTimeOffset.FromUnixTimeSeconds(clock), ruleId, dcheckId, System.Net.IPAddress.Parse("192.0.2.10"), "", 10050, "Linux zbx", 0), TestContext.Current.CancellationToken);
+            await proxy.DiscoveryStore!.WriteAsync(new ZabbixProxyDiscoveryItem(DateTimeOffset.FromUnixTimeSeconds(clock), ruleId, 0UL, System.Net.IPAddress.Parse("192.0.2.10"), "", 0, "", 0), TestContext.Current.CancellationToken);
 
             JsonElement found = await LiveApi.EventuallyAsync<JsonElement?>(async () =>
             {

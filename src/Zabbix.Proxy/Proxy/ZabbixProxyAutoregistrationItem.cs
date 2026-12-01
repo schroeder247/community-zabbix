@@ -15,7 +15,7 @@ public sealed record ZabbixProxyAutoregistrationItem
     /// <param name="dns">Its name, when resolved.</param>
     /// <param name="port">Its agent port; the default (10050) when <see langword="null"/>.</param>
     public ZabbixProxyAutoregistrationItem(DateTimeOffset clock, string hostName, IPAddress? ip, string? dns, int? port)
-        : this(clock, hostName, ip, dns, port, hostMetadata: null, flags: null, tlsAccepted: null)
+        : this(clock, hostName, ip, dns, port, hostMetadata: null, connection: null, tlsAccepted: null)
     {
     }
 
@@ -27,21 +27,21 @@ public sealed record ZabbixProxyAutoregistrationItem
     /// <param name="port">Its agent port; the default (10050) when <see langword="null"/>.</param>
     /// <param name="hostMetadata">Its <c>HostMetadata</c>, when the agent sends one.</param>
     public ZabbixProxyAutoregistrationItem(DateTimeOffset clock, string hostName, IPAddress? ip, string? dns, int? port, string? hostMetadata)
-        : this(clock, hostName, ip, dns, port, hostMetadata, flags: null, tlsAccepted: null)
+        : this(clock, hostName, ip, dns, port, hostMetadata, connection: null, tlsAccepted: null)
     {
     }
 
     /// <summary>Initializes a row with how the agent connects and how its connection was protected.</summary>
     /// <param name="clock">When the agent was seen.</param>
     /// <param name="hostName">The host name it announced.</param>
-    /// <param name="ip">Its address, which the server checks is one; <see langword="null"/> when <paramref name="flags"/> is DNS-only.</param>
+    /// <param name="ip">Its address, which the server checks is one; <see langword="null"/> when <paramref name="connection"/> is <see cref="ZabbixProxyAutoregistrationConnection.Dns"/>.</param>
     /// <param name="dns">Its name, when resolved.</param>
     /// <param name="port">Its agent port; the default (10050) when <see langword="null"/>.</param>
     /// <param name="hostMetadata">Its <c>HostMetadata</c>, when the agent sends one.</param>
-    /// <param name="flags">0 use both, 1 IP only, 2 DNS only (<c>ZBX_CONN_DEFAULT</c>/<c>IP</c>/<c>DNS</c>).</param>
+    /// <param name="connection">How the server is to reach it: by its address, its name, or either (the row's <c>flags</c>).</param>
     /// <param name="tlsAccepted">How the connection it was seen on was protected.</param>
     [JsonConstructor]
-    public ZabbixProxyAutoregistrationItem(DateTimeOffset clock, string hostName, IPAddress? ip, string? dns, int? port, string? hostMetadata, int? flags,
+    public ZabbixProxyAutoregistrationItem(DateTimeOffset clock, string hostName, IPAddress? ip, string? dns, int? port, string? hostMetadata, ZabbixProxyAutoregistrationConnection? connection,
         ZabbixTlsConnectMode? tlsAccepted)
     {
         Clock = clock;
@@ -50,7 +50,7 @@ public sealed record ZabbixProxyAutoregistrationItem
         Dns = dns;
         Port = port;
         HostMetadata = hostMetadata;
-        Flags = flags;
+        Connection = connection;
         TlsAccepted = tlsAccepted;
     }
 
@@ -80,9 +80,9 @@ public sealed record ZabbixProxyAutoregistrationItem
     [JsonPropertyName("host_metadata")]
     public string? HostMetadata { get; init; }
 
-    /// <summary>Gets 0 to use both, 1 IP only, 2 DNS only.</summary>
+    /// <summary>Gets how the server is to reach it: by its address, its name, or either (the row's <c>flags</c>).</summary>
     [JsonPropertyName("flags")]
-    public int? Flags { get; init; }
+    public ZabbixProxyAutoregistrationConnection? Connection { get; init; }
 
     /// <summary>Gets how the connection it was seen on was protected: unencrypted, with a pre-shared key, or with certificates.</summary>
     [JsonPropertyName("tls_accepted")]

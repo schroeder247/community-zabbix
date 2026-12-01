@@ -3,5 +3,4 @@
 // What each callback is, by a name that reads better than its Func in this project's own code. The public surface is the Func.
 global using ZabbixPassiveProxyConfigurationCallback = System.Func<Community.Zabbix.Proxy.ZabbixProxyConfiguration, Community.Zabbix.Proxy.ZabbixProxyConfiguration, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<Community.Zabbix.Proxy.ZabbixProxyConfigurationVerdict>>;
 global using ZabbixProxyDataCallback = System.Func<Community.Zabbix.Proxy.ZabbixProxyConfiguration, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<Community.Zabbix.Proxy.ZabbixProxyDataPage?>>;
-global using ZabbixProxyStatisticsCallback = System.Func<Community.Zabbix.Proxy.ZabbixProxyStatisticsRequest, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyDictionary<string, System.Text.Json.JsonElement>?>>;
 global using ZabbixProxyTaskCallback = System.Func<Community.Zabbix.Proxy.ZabbixProxyTask, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<Community.Zabbix.Proxy.ZabbixProxyTaskResult?>>;

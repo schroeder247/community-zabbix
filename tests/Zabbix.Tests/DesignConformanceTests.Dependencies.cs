@@ -92,8 +92,8 @@ public sealed partial class DesignConformanceTests
     /// <c>Zabbix.Api</c> it takes generated words, never a copy of one
     /// (docs/adr/0013-builders-verbs-and-typed-values.md, section 7): a listener's <c>ZabbixTlsAcceptModes</c>; the
     /// connector's <c>ZabbixTag</c> with its <c>ZabbixTagOrigin</c>, <c>ZabbixSeverity</c> and <c>ZabbixItemValueType</c>;
-    /// the proxy configuration's <c>ZabbixHostStatus</c>, <c>ZabbixItemStatus</c> and <c>ZabbixItemType</c>; and the
-    /// <c>ZabbixProxyOperatingMode</c> a configured proxy runs in.
+    /// the proxy configuration's <c>ZabbixHostStatus</c>, <c>ZabbixItemStatus</c> and <c>ZabbixItemType</c>; a history row's
+    /// <c>ZabbixItemState</c>; and the <c>ZabbixProxyOperatingMode</c> a configured proxy runs in.
     /// </summary>
     private static readonly string[] ProxyAspNetCoreAssemblies =
     [
@@ -111,7 +111,7 @@ public sealed partial class DesignConformanceTests
         Assert.Equal(
         [
             "Community.Zabbix.ZabbixAvailability", "Community.Zabbix.ZabbixHostStatus", "Community.Zabbix.ZabbixItemAuthenticationType",
-            "Community.Zabbix.ZabbixItemStatus", "Community.Zabbix.ZabbixItemType", "Community.Zabbix.ZabbixItemValueType",
+            "Community.Zabbix.ZabbixItemState", "Community.Zabbix.ZabbixItemStatus", "Community.Zabbix.ZabbixItemType", "Community.Zabbix.ZabbixItemValueType",
             "Community.Zabbix.ZabbixProxyOperatingMode", "Community.Zabbix.ZabbixScriptExecuteOn", "Community.Zabbix.ZabbixScriptType",
             "Community.Zabbix.ZabbixSeverity", "Community.Zabbix.ZabbixTag", "Community.Zabbix.ZabbixTagOrigin", "Community.Zabbix.ZabbixTlsAcceptModes",
         ], apiTypes);

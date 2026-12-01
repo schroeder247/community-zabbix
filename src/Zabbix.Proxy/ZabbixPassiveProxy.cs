@@ -70,9 +70,10 @@ public class ZabbixPassiveProxy : ZabbixComponent
 
     /// <summary>How many <c>proxy data</c> or <c>proxy tasks</c> pulls may wait for the one in progress.</summary>
     internal const int MaxPullsWaiting = 16;
-    // What the builder's OnConfiguration and OnStatistics gave, read with the rest of the options at start.
+    // What the builder's OnConfiguration, OnStatistics and OnQueue gave, read with the rest of the options at start.
     private ZabbixPassiveProxyConfigurationCallback? _onConfiguration;
     private ZabbixProxyStatisticsCallback? _onStatistics;
+    private ZabbixProxyQueueCallback? _onQueue;
     private int _configuring;
 
     /// <summary>A proxy to set up through <see cref="Options"/>; <see cref="ZabbixProxyOptions.Name"/> is required by the start.</summary>
@@ -207,11 +208,12 @@ public class ZabbixPassiveProxy : ZabbixComponent
         ZabbixStorePolicy<ZabbixValue> policy = Options.StoragePolicy(value => Admission.Knows(value));
         ZabbixProxyStores stores = ZabbixProxyStores.Create(Name, Options, _history, policy, Loggers, _meters, Time);
         _stores = stores;
-        // What the builder's AddProvider, OnTask, OnConfiguration and OnStatistics gave, read with the rest of the options at start.
+        // What the builder's AddProvider, OnTask, OnConfiguration, OnStatistics and OnQueue gave, read with the rest of the options at start.
         IReadOnlyList<ZabbixProxyDataCallback> providers = [.. Options.Providers];
         ZabbixProxyTaskCallback? onTask = Options.TaskHandler;
         _onConfiguration = Options.ConfigurationHandler;
         _onStatistics = Options.StatisticsHandler;
+        _onQueue = Options.QueueHandler;
         Status = new ZabbixComponentStatus(Name);
         Status.Attach(stores.History);
         var sender = new ZabbixProxyDataSender(Name, stores, Options.PageSize, () => Configuration, () => providers, () => onTask, _telemetry, _logger, Time, Status);
@@ -295,7 +297,7 @@ public class ZabbixPassiveProxy : ZabbixComponent
             case ZabbixProxyPaging.Heartbeat:
                 break;                                                                          // no reply, as upstream's trapper gives none
             case "zabbix.stats":
-                await conversation.WriteAsync(await ZabbixProxyPaging.StatsAsync(conversation.Request, _onStatistics, _logger, Name, cancellationToken).ConfigureAwait(false), cancellationToken).ConfigureAwait(false);
+                await conversation.WriteAsync(await ZabbixProxyPaging.StatsAsync(conversation.Request, _onStatistics, _onQueue, _logger, Name, cancellationToken).ConfigureAwait(false), cancellationToken).ConfigureAwait(false);
                 break;
             default:
                 ReadOnlyMemory<byte> reply = await ZabbixProxyPaging.TrapAsync(conversation.Request, kind, Admission, _agentSessions, stores.History, Name, Time, Loggers, _meters, _logger, _telemetry, cancellationToken).ConfigureAwait(false);
@@ -379,7 +381,7 @@ public class ZabbixPassiveProxy : ZabbixComponent
             {
                 unchanged = held;
             }
-            await conversation.WriteAsync(JsonSerializer.SerializeToUtf8Bytes(new ZabbixProxyResponse("success", null, null, ProtocolVersion.ToVersion(), null), ZabbixProxyJson.Default.ZabbixProxyResponse), cancellationToken).ConfigureAwait(false);
+            await conversation.WriteAsync(JsonSerializer.SerializeToUtf8Bytes(new ZabbixProxyResponse("success", null, uploadDisabled: false, ProtocolVersion.ToVersion(), null), ZabbixProxyJson.Default.ZabbixProxyResponse), cancellationToken).ConfigureAwait(false);
             _telemetry.Finish(operation, extra: new TagList { { "zabbix.proxy.config_revision", merged.ConfigurationRevision } });
         }
         catch (Exception failure) when (ZabbixProxyPaging.IsTransient(failure, cancellationToken))
@@ -402,7 +404,7 @@ public class ZabbixPassiveProxy : ZabbixComponent
             Interlocked.CompareExchange(ref _admission, await unchanged.NextAsync(unchanged.Configuration, ProtocolVersion, Options.Resolve, cancellationToken).ConfigureAwait(false), unchanged);
     }
 
-    private static byte[] Failed(string info) => JsonSerializer.SerializeToUtf8Bytes(new ZabbixProxyResponse("failed", info, null, null, null), ZabbixProxyJson.Default.ZabbixProxyResponse);
+    private static byte[] Failed(string info) => JsonSerializer.SerializeToUtf8Bytes(new ZabbixProxyResponse("failed", info, uploadDisabled: false, null, null), ZabbixProxyJson.Default.ZabbixProxyResponse);
 
     // ----- proxy data: a page out, the acknowledgement in ------------------------------------------------------------
 
@@ -427,14 +429,14 @@ public class ZabbixPassiveProxy : ZabbixComponent
                 // below the last id it took, as it does from an active proxy.
                 IReadOnlyList<ZabbixProxyHistoryItem>? history = page.History is { Count: > 0 } rows ? _ids.Assign(rows) : null;
                 var request = new ZabbixProxyDataRequest(null, null, _session, history, page.Discovery, page.Autoregistration, page.Availability, page.Tasks,
-                    more ? ZabbixProxyBacklog.More : null, ProtocolVersion.ToVersion(), now, delay > 0 ? TimeSpan.FromSeconds(delay) : null);
+                    more ? ZabbixProxyBacklog.More : ZabbixProxyBacklog.None, ProtocolVersion.ToVersion(), now, delay > 0 ? TimeSpan.FromSeconds(delay) : null);
                 await conversation.WriteAsync(JsonSerializer.SerializeToUtf8Bytes(request, ZabbixProxyJson.Default.ZabbixProxyDataRequest), cancellation).ConfigureAwait(false);
                 ZabbixProxyResponse ack = JsonSerializer.Deserialize((await conversation.ReadAsync(cancellation).ConfigureAwait(false)).Span, ZabbixProxyJson.Default.ZabbixProxyResponse)
                     ?? throw new JsonException("The server acknowledged proxy data with null.");
                 if (history is not null && ack.IsSuccess) _ids.Taken();
                 values = history?.Count ?? 0;
                 if (_logger.IsEnabled(LogLevel.Debug))
-                    ProxyLog.ProxyDataSent(_logger, Name, values, history is [.., var last] ? last.Sequence : 0, more, ack.Response ?? "none", ack.Upload ?? "unset");
+                    ProxyLog.ProxyDataSent(_logger, Name, values, history is [.., var last] ? last.Sequence : 0, more, ack.Response ?? "none", ack.UploadDisabled ? "disabled" : "enabled");
                 acknowledged = ack;
                 return ack;
             }, cancellationToken).ConfigureAwait(false);

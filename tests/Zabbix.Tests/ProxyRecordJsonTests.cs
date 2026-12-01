@@ -33,7 +33,7 @@ public sealed class ProxyRecordJsonTests
 
         ZabbixProxyResponse response = JsonSerializer.Deserialize(frame, ZabbixProxyJson.Default.ZabbixProxyResponse)!;
 
-        Assert.Equal(("success", "enabled", minor), (response.Response, response.Upload, response.Version?.Minor));
+        Assert.Equal(("success", false, minor), (response.Response, response.UploadDisabled, response.Version?.Minor));
         Assert.Collection(response.Tasks!,
             command =>
             {
@@ -53,10 +53,12 @@ public sealed class ProxyRecordJsonTests
     [Fact]
     public void A_proxy_data_request_writes_its_typed_values_as_the_server_reads_them()
     {
-        var request = new ZabbixProxyDataRequest("proxy data", "proxy-01", "session-1", history: null, discovery: null,
-            autoregistration: [new ZabbixProxyAutoregistrationItem(Clock, "new-host", IPAddress.Parse("10.0.0.2"), "", 10050, "linux", flags: 1, tlsAccepted: ZabbixTlsConnectMode.Psk)],
+        var request = new ZabbixProxyDataRequest("proxy data", "proxy-01", "session-1",
+            history: [new ZabbixProxyHistoryItem(40, 100, Clock, "no such file", ZabbixItemState.NotSupported)],
+            discovery: [new ZabbixProxyDiscoveryItem(Clock, 5, 6, IPAddress.Parse("10.0.0.1"), "", 22, "ssh", 0)],
+            autoregistration: [new ZabbixProxyAutoregistrationItem(Clock, "new-host", IPAddress.Parse("10.0.0.2"), "", 10050, "linux", ZabbixProxyAutoregistrationConnection.IP, tlsAccepted: ZabbixTlsConnectMode.Psk)],
             availability: [new ZabbixProxyAvailabilityItem(7, ZabbixAvailability.False, "Get value from agent failed")],
-            tasks: [new ZabbixProxyTaskResult(ZabbixProxyTaskType.RemoteCommandResult, Clock, TimeSpan.Zero, status: 0, info: "up 3 days", parentTaskId: 41)],
+            tasks: [new ZabbixProxyTaskResult(ZabbixProxyTaskType.RemoteCommandResult, Clock, TimeSpan.Zero, ZabbixProxyTaskResultStatus.Completed, info: "up 3 days", parentTaskId: 41)],
             more: ZabbixProxyBacklog.More, version: new Version(7, 4, 15), clock: Clock.AddTicks(5_000), proxyDelay: TimeSpan.FromSeconds(12));
 
         JsonElement json = JsonSerializer.SerializeToElement(request, ZabbixProxyJson.Default.ZabbixProxyDataRequest);
@@ -70,13 +72,16 @@ public sealed class ProxyRecordJsonTests
         Assert.Equal((10050, 1, "linux"), (registered.GetProperty("port").GetInt32(), registered.GetProperty("flags").GetInt32(), registered.GetProperty("host_metadata").GetString()));
         Assert.Equal((7L, 2, "Get value from agent failed"), (interfaceRow.GetProperty("interfaceid").GetInt64(), interfaceRow.GetProperty("available").GetInt32(), interfaceRow.GetProperty("error").GetString()));
         Assert.Equal((3, 0L, 41L, "up 3 days"), (result.GetProperty("type").GetInt32(), result.GetProperty("ttl").GetInt64(), result.GetProperty("parent_taskid").GetInt64(), result.GetProperty("info").GetString()));
+        Assert.Equal(0, result.GetProperty("status").GetInt32());
+        Assert.Equal((1, "no such file"), (json.GetProperty("history data")[0].GetProperty("state").GetInt32(), json.GetProperty("history data")[0].GetProperty("value").GetString()));
+        Assert.Equal("10.0.0.1", json.GetProperty("discovery data")[0].GetProperty("ip").GetString());
     }
 
     [Fact]
     public void A_request_with_nothing_behind_it_leaves_more_and_proxy_delay_out()
     {
         var request = new ZabbixProxyDataRequest("proxy data", "proxy-01", "session-1", history: null, discovery: null, autoregistration: null,
-            availability: null, tasks: null, more: null, version: new Version(8, 0, 0), clock: Clock, proxyDelay: null);
+            availability: null, tasks: null, more: ZabbixProxyBacklog.None, version: new Version(8, 0, 0), clock: Clock, proxyDelay: null);
 
         JsonElement json = JsonSerializer.SerializeToElement(request, ZabbixProxyJson.Default.ZabbixProxyDataRequest);
 
@@ -92,7 +97,7 @@ public sealed class ProxyRecordJsonTests
 
         Assert.Equal(IPAddress.IPv6Loopback, six.IP);
         Assert.Contains("\"ip\":\"::1\"", JsonSerializer.Serialize(six, ZabbixProxyJson.Default.ZabbixProxyAutoregistrationItem), StringComparison.Ordinal);
-        Assert.Equal((null, "web-07.example", 2), (named.IP, named.Dns, named.Flags));       // empty text is no address: a DNS-only agent
+        Assert.Equal((null, "web-07.example", ZabbixProxyAutoregistrationConnection.Dns), (named.IP, named.Dns, named.Connection));   // empty text is no address: a DNS-only agent
         Assert.Throws<JsonException>(() => JsonSerializer.Deserialize("""{"clock":1700000000,"host":"web-08","ip":"web-08"}""", ZabbixProxyJson.Default.ZabbixProxyAutoregistrationItem));
     }
 
@@ -120,19 +125,64 @@ public sealed class ProxyRecordJsonTests
     }
 
     [Theory]
-    [InlineData("""{"request":"zabbix.stats","type":"queue","params":{"from":"10m","to":"1h"}}""", "queue", "10m", "1h")]
-    [InlineData("""{"request":"zabbix.stats"}""", null, null, null)]
-    [InlineData("""{"request":"zabbix.stats","type":"queue","params":{"from":"{$QUEUE.FROM}"}}""", "queue", "{$QUEUE.FROM}", null)]
-    [InlineData("""{"request":"zabbix.stats","type":5,"params":{"from":600,"to":{"m":1}}}""", null, null, null)]
-    [InlineData("""{"request":"zabbix.stats","type":"queue","params":{"from":"10m",""", "queue", "10m", null)]
-    [InlineData("""["zabbix.stats"]""", null, null, null)]
-    public void A_statistics_request_reads_its_type_and_its_queue_window_as_the_server_wrote_them(string frame, string? type, string? from, string? to)
+    [InlineData("""{"request":"zabbix.stats","type":"queue","params":{"from":"10m","to":"1h"}}""", ZabbixProxyStatisticsType.Queue, "10m", "1h")]
+    [InlineData("""{"request":"zabbix.stats"}""", ZabbixProxyStatisticsType.Internal, null, null)]
+    [InlineData("""{"request":"zabbix.stats","type":"queue","params":{"from":"{$QUEUE.FROM}"}}""", ZabbixProxyStatisticsType.Queue, "{$QUEUE.FROM}", null)]
+    [InlineData("""{"request":"zabbix.stats","type":"processes"}""", ZabbixProxyStatisticsType.Internal, null, null)]
+    [InlineData("""{"request":"zabbix.stats","type":5,"params":{"from":600,"to":{"m":1}}}""", ZabbixProxyStatisticsType.Internal, null, null)]
+    [InlineData("""{"request":"zabbix.stats","type":"queue","params":{"from":"10m",""", ZabbixProxyStatisticsType.Queue, "10m", null)]
+    [InlineData("""["zabbix.stats"]""", ZabbixProxyStatisticsType.Internal, null, null)]
+    public void A_statistics_request_reads_its_type_and_its_queue_window_as_the_server_wrote_them(string frame, ZabbixProxyStatisticsType type, string? from, string? to)
     {
         var peer = new IPEndPoint(IPAddress.Loopback, 40_000);
 
         ZabbixProxyStatisticsRequest request = ZabbixProxyStatisticsRequest.Read(Encoding.UTF8.GetBytes(frame), peer);
 
-        Assert.Equal((type, from, to, type == "queue"), (request.Type, request.From?.ToString(), request.To?.ToString(), request.IsQueue));
+        Assert.Equal((type, from, to), (request.Type, request.From?.ToString(), request.To?.ToString()));
         Assert.Same(peer, request.Peer);
+    }
+
+    [Fact]
+    public void The_records_fixed_vocabularies_read_and_write_as_the_numbers_the_server_keeps()
+    {
+        const string History = """{"id":41,"itemid":100,"clock":1700000000,"ns":0,"value":"no such file","state":1}""";
+        const string Result = """{"type":3,"clock":1700000000,"ttl":0,"status":1,"info":"exit 1","parent_taskid":41}""";
+        const string Registered = """{"clock":1700000000,"host":"web-07","ip":"10.0.0.7","flags":1}""";
+        const string Discovered = """{"clock":1700000000,"drule":5,"dcheck":6,"ip":"10.0.0.1","dns":"","port":22,"value":"ssh","status":0}""";
+
+        ZabbixProxyHistoryItem history = JsonSerializer.Deserialize(History, ZabbixProxyJson.Default.ZabbixProxyHistoryItem)!;
+        ZabbixProxyTaskResult result = JsonSerializer.Deserialize(Result, ZabbixProxyJson.Default.ZabbixProxyTaskResult)!;
+        ZabbixProxyAutoregistrationItem registered = JsonSerializer.Deserialize(Registered, ZabbixProxyJson.Default.ZabbixProxyAutoregistrationItem)!;
+        ZabbixProxyDiscoveryItem discovered = JsonSerializer.Deserialize(Discovered, ZabbixProxyJson.Default.ZabbixProxyDiscoveryItem)!;
+
+        Assert.Equal((ZabbixItemState.NotSupported, ZabbixProxyTaskResultStatus.Failed), (history.State, result.Status));
+        Assert.Equal((ZabbixProxyAutoregistrationConnection.IP, IPAddress.Parse("10.0.0.1")), (registered.Connection, discovered.IP));
+        Assert.Contains("\"state\":1", JsonSerializer.Serialize(history, ZabbixProxyJson.Default.ZabbixProxyHistoryItem), StringComparison.Ordinal);
+        Assert.Contains("\"status\":1", JsonSerializer.Serialize(result, ZabbixProxyJson.Default.ZabbixProxyTaskResult), StringComparison.Ordinal);
+        Assert.Contains("\"flags\":1", JsonSerializer.Serialize(registered, ZabbixProxyJson.Default.ZabbixProxyAutoregistrationItem), StringComparison.Ordinal);
+        Assert.Contains("\"ip\":\"10.0.0.1\"", JsonSerializer.Serialize(discovered, ZabbixProxyJson.Default.ZabbixProxyDiscoveryItem), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_server_s_upload_reads_as_whether_it_has_disabled_uploads_and_is_written_only_when_it_has()
+    {
+        ZabbixProxyResponse disabled = JsonSerializer.Deserialize("""{"response":"success","upload":"disabled"}""", ZabbixProxyJson.Default.ZabbixProxyResponse)!;
+        ZabbixProxyResponse enabled = JsonSerializer.Deserialize("""{"response":"success","upload":"enabled"}""", ZabbixProxyJson.Default.ZabbixProxyResponse)!;
+        ZabbixProxyResponse silent = JsonSerializer.Deserialize("""{"response":"success","upload":5}""", ZabbixProxyJson.Default.ZabbixProxyResponse)!;
+
+        Assert.Equal((true, false, false), (disabled.UploadDisabled, enabled.UploadDisabled, silent.UploadDisabled));
+        Assert.Contains("\"upload\":\"disabled\"", JsonSerializer.Serialize(disabled, ZabbixProxyJson.Default.ZabbixProxyResponse), StringComparison.Ordinal);
+        Assert.DoesNotContain("upload", JsonSerializer.Serialize(enabled, ZabbixProxyJson.Default.ZabbixProxyResponse), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_page_with_more_behind_it_says_so_and_one_without_leaves_the_tag_out_whichever_way_it_was_read()
+    {
+        ZabbixProxyDataRequest more = JsonSerializer.Deserialize("""{"session":"s","version":"7.4.0","more":1}""", ZabbixProxyJson.Default.ZabbixProxyDataRequest)!;
+        ZabbixProxyDataRequest done = JsonSerializer.Deserialize("""{"session":"s","version":"7.4.0","more":0}""", ZabbixProxyJson.Default.ZabbixProxyDataRequest)!;
+
+        Assert.Equal((ZabbixProxyBacklog.More, ZabbixProxyBacklog.None), (more.More, done.More));
+        Assert.Contains("\"more\":1", JsonSerializer.Serialize(more, ZabbixProxyJson.Default.ZabbixProxyDataRequest), StringComparison.Ordinal);
+        Assert.DoesNotContain("more", JsonSerializer.Serialize(done, ZabbixProxyJson.Default.ZabbixProxyDataRequest), StringComparison.Ordinal);
     }
 }

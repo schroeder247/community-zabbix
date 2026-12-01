@@ -115,6 +115,7 @@ public sealed partial class DesignConformanceTests
         }
         if (bare.IsGenericType && bare.GetGenericArguments() is [Type element] && typeof(IEnumerable).IsAssignableFrom(bare))
             return Array(element);
+        if (bare == typeof(System.Net.IPAddress)) return System.Net.IPAddress.Loopback;
         if (bare.IsEnum) return Activator.CreateInstance(bare);
         if (bare.IsPrimitive) return Convert.ChangeType(1, bare, System.Globalization.CultureInfo.InvariantCulture);   // an id, a count: positive
         if (bare == typeof(ulong)) return 1UL;                                    // an id names an object: not 0

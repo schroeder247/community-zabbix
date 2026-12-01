@@ -13,5 +13,5 @@ public sealed class StopZbxPassiveAgentCommand : ZabbixStopSessionCmdlet
 
     private protected override string NotFoundErrorId => "ZabbixAgentNotFound";
 
-    private protected override IZabbixSession? Find(string name) => ZabbixAgentSession.Find(ZabbixContext, name, "passive");
+    private protected override IZabbixSession? Find(string name) => ZabbixAgentSession.Find(ZabbixContext, name, ZabbixAgentKind.Passive);
 }

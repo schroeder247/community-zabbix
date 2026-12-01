@@ -8,7 +8,7 @@ Starts a passive agent as a session: a listener that answers the built-in keys t
 ## SYNTAX
 
 ```
-Start-ZbxPassiveAgent [-Name] <string> [[-HostName] <string>] [[-AllowedPeer] <string[]>] [-Address <string>] [-Port <int>] [-CheckTimeout <TimeSpan>] [-TlsAccept <ZabbixTlsAcceptModes[]>] [-PassThru] [-KeyRule <string[]>] [-NoBundledItems] [-Plugin <string[]>] [-PluginPath <string>] [-PluginSetting <Hashtable>] [-PskIdentity <string>] [-Psk <SecureString>] [-Certificate <string>] [-CertificateKey <string>] [-CertificateAuthority <string>] [-CertificateRevocationList <string>] [-ServerIssuer <string>] [-ServerSubject <string>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Start-ZbxPassiveAgent [-Name] <string> [[-HostName] <string>] [[-AllowedPeer] <string[]>] [-Address <IPAddress>] [-Port <int>] [-CheckTimeout <TimeSpan>] [-TlsAccept <ZabbixTlsAcceptModes[]>] [-PassThru] [-KeyRule <string[]>] [-NoBundledItems] [-Plugin <string[]>] [-PluginPath <string>] [-PluginSetting <Hashtable>] [-PskIdentity <string>] [-Psk <SecureString>] [-Certificate <string>] [-CertificateKey <string>] [-CertificateAuthority <string>] [-CertificateRevocationList <string>] [-ServerIssuer <string>] [-ServerSubject <string>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -95,12 +95,12 @@ The address to bind; every interface by default.
 
 | | |
 | --- | --- |
-| Type | `string` |
+| Type | `IPAddress` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
 | Position | Named |
-| Default value | 0.0.0.0 |
+| Default value | Any |
 | Pipeline input | False |
 | Wildcards | False |
 

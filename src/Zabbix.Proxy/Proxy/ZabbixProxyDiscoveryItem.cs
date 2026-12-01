@@ -1,5 +1,6 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+using System.Net;
 using System.Text.Json.Serialization;
 
 namespace Community.Zabbix.Proxy;
@@ -29,7 +30,7 @@ public sealed record ZabbixProxyDiscoveryItem
     /// <param name="port">The port checked.</param>
     /// <param name="value">What the check returned.</param>
     /// <param name="status">0 up, 1 down (<c>DOBJECT_STATUS_UP</c>/<c>DOWN</c>).</param>
-    public ZabbixProxyDiscoveryItem(DateTimeOffset clock, ulong networkDiscoveryRuleId, ulong networkDiscoveryCheckId, string ip, string? dns, int port, string? value, int status)
+    public ZabbixProxyDiscoveryItem(DateTimeOffset clock, ulong networkDiscoveryRuleId, ulong networkDiscoveryCheckId, IPAddress ip, string? dns, int port, string? value, int status)
         : this(clock, networkDiscoveryRuleId, networkDiscoveryCheckId, ip, dns, port, value, status, error: null)
     {
     }
@@ -49,7 +50,7 @@ public sealed record ZabbixProxyDiscoveryItem
     /// <param name="status">0 up, 1 down (<c>DOBJECT_STATUS_UP</c>/<c>DOWN</c>); 2 is a finalized rule (<c>DOBJECT_STATUS_FINALIZED</c>, <paramref name="error"/> instead of <paramref name="value"/>).</param>
     /// <param name="error">Why a finalized rule stopped, when it did.</param>
     [JsonConstructor]
-    public ZabbixProxyDiscoveryItem(DateTimeOffset clock, ulong networkDiscoveryRuleId, ulong networkDiscoveryCheckId, string ip, string? dns, int port, string? value, int status, string? error)
+    public ZabbixProxyDiscoveryItem(DateTimeOffset clock, ulong networkDiscoveryRuleId, ulong networkDiscoveryCheckId, IPAddress ip, string? dns, int port, string? value, int status, string? error)
     {
         Clock = clock;
         NetworkDiscoveryRuleId = networkDiscoveryRuleId;
@@ -77,7 +78,8 @@ public sealed record ZabbixProxyDiscoveryItem
 
     /// <summary>Gets the address checked.</summary>
     [JsonPropertyName("ip")]
-    public string IP { get; init; }
+    [JsonConverter(typeof(ZabbixAddressTextConverter))]
+    public IPAddress IP { get; init; }
 
     /// <summary>Gets the name resolved, when the check does that.</summary>
     [JsonPropertyName("dns")]

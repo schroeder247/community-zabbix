@@ -2,6 +2,7 @@
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.Diagnostics.CodeAnalysis;
 using System.Diagnostics.Metrics;
+using System.Net;
 using Community.Zabbix.Listening;
 using Community.Zabbix.Storage;
 using Microsoft.AspNetCore.Connections;
@@ -49,6 +50,35 @@ public static class ZabbixTrapperAgentBuilderExtensions
         {
             ArgumentNullException.ThrowIfNull(builder);
             OptionsBuilder<ZabbixListenerOptions> options = builder.Services.AddOptions<ZabbixListenerOptions>(builder.Name).Configure(o => { o.Port = port; configure?.Invoke(o); });
+            return builder.RegisterTrapper(options);
+        }
+
+        /// <summary>
+        /// Sets the agent's trapper on <paramref name="endPoint"/>, its address and port, with the trapper's other options as
+        /// they are; see <c>WithTrapper(endPoint, configure)</c>, and name its <see cref="ZabbixListenerOptions.AllowedPeers"/>
+        /// there or in configuration.
+        /// </summary>
+        /// <param name="endPoint">The address and port; port <c>0</c> lets the platform pick one.</param>
+        /// <returns>The builder.</returns>
+        /// <exception cref="ArgumentNullException"><paramref name="endPoint"/> is <see langword="null"/>.</exception>
+        public TBuilder WithTrapper(IPEndPoint endPoint) => builder.WithTrapper(endPoint, configure: null);
+
+        /// <summary>
+        /// Sets the agent's trapper on <paramref name="endPoint"/>, as <c>WithTrapper(port, configure)</c> sets it on every
+        /// interface: its address and port, and the rest of its options. You must name its
+        /// <see cref="ZabbixListenerOptions.AllowedPeers"/>.
+        /// </summary>
+        /// <param name="endPoint">The address and port; port <c>0</c> lets the platform pick one.</param>
+        /// <param name="configure">The rest of the trapper's options: its peers and its TLS; none when <see langword="null"/>.</param>
+        /// <returns>The builder.</returns>
+        /// <exception cref="ArgumentNullException"><paramref name="endPoint"/> is <see langword="null"/>.</exception>
+        public TBuilder WithTrapper(IPEndPoint endPoint, Action<ZabbixListenerOptions>? configure)
+        {
+            ArgumentNullException.ThrowIfNull(builder);
+            ArgumentNullException.ThrowIfNull(endPoint);
+            string address = endPoint.Address.ToString();
+            int port = endPoint.Port;
+            OptionsBuilder<ZabbixListenerOptions> options = builder.Services.AddOptions<ZabbixListenerOptions>(builder.Name).Configure(o => { o.Address = address; o.Port = port; configure?.Invoke(o); });
             return builder.RegisterTrapper(options);
         }
 

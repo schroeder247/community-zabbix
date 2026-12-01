@@ -114,7 +114,7 @@ Community.Zabbix.PowerShell.Commands.StartZbxActiveProxyCommand.Server.get -> Sy
 Community.Zabbix.PowerShell.Commands.StartZbxActiveProxyCommand.Server.set -> void
 Community.Zabbix.PowerShell.Commands.StartZbxActiveProxyCommand.StartZbxActiveProxyCommand() -> void
 Community.Zabbix.PowerShell.Commands.StartZbxPassiveProxyCommand
-Community.Zabbix.PowerShell.Commands.StartZbxPassiveProxyCommand.Address.get -> string!
+Community.Zabbix.PowerShell.Commands.StartZbxPassiveProxyCommand.Address.get -> System.Net.IPAddress!
 Community.Zabbix.PowerShell.Commands.StartZbxPassiveProxyCommand.Address.set -> void
 Community.Zabbix.PowerShell.Commands.StartZbxPassiveProxyCommand.AllowedPeer.get -> string![]!
 Community.Zabbix.PowerShell.Commands.StartZbxPassiveProxyCommand.AllowedPeer.set -> void
@@ -159,7 +159,7 @@ Community.Zabbix.PowerShell.Commands.ZabbixActiveProxySession.Started.get -> Sys
 Community.Zabbix.PowerShell.Commands.ZabbixActiveProxySession.Status.get -> Community.Zabbix.ZabbixComponentStatus!
 Community.Zabbix.PowerShell.Commands.ZabbixActiveProxySession.Version.get -> System.Version!
 Community.Zabbix.PowerShell.Commands.ZabbixPassiveProxySession
-Community.Zabbix.PowerShell.Commands.ZabbixPassiveProxySession.Config.get -> Community.Zabbix.Proxy.ZabbixProxyConfiguration!
+Community.Zabbix.PowerShell.Commands.ZabbixPassiveProxySession.Configuration.get -> Community.Zabbix.Proxy.ZabbixProxyConfiguration!
 Community.Zabbix.PowerShell.Commands.ZabbixPassiveProxySession.DisposeAsync() -> System.Threading.Tasks.ValueTask
 Community.Zabbix.PowerShell.Commands.ZabbixPassiveProxySession.Listener.get -> Community.Zabbix.Listening.ZabbixListener?
 Community.Zabbix.PowerShell.Commands.ZabbixPassiveProxySession.Name.get -> string!
@@ -178,5 +178,4 @@ Community.Zabbix.PowerShell.ZabbixProxyModule
 Community.Zabbix.PowerShell.ZabbixProxyModule.OnImport() -> void
 Community.Zabbix.PowerShell.ZabbixProxyModule.OnRemove(System.Management.Automation.PSModuleInfo! psModuleInfo) -> void
 Community.Zabbix.PowerShell.ZabbixProxyModule.ZabbixProxyModule() -> void
-
 override Community.Zabbix.PowerShell.Commands.ZabbixRegisterProxyScriptCommand<TSession>.ProcessRecord() -> void

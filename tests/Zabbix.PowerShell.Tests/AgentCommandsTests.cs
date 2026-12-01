@@ -27,7 +27,7 @@ public sealed class AgentCommandsTests
             Assert.Empty(started.Errors);
             var session = Assert.IsType<ZabbixAgentSession>(Assert.Single(started.Output).BaseObject);
             Assert.Equal("probe", session.Name);
-            Assert.Equal("active", session.Kind);
+            Assert.Equal(ZabbixAgentKind.Active, session.Kind);
 
             Run found = shell.Invoke("Get-ZbxActiveAgentStatus probe");
             Assert.Empty(found.Errors);
@@ -117,7 +117,7 @@ public sealed class AgentCommandsTests
             Run started = shell.Invoke("Start-ZbxPassiveAgent probe web-01 127.0.0.1 -Port 0 -Confirm:$false -PassThru");
             Assert.Empty(started.Errors);
             var session = Assert.IsType<ZabbixAgentSession>(Assert.Single(started.Output).BaseObject);
-            Assert.Equal("passive", session.Kind);
+            Assert.Equal(ZabbixAgentKind.Passive, session.Kind);
             Assert.NotNull(session.Listener);
 
             Run found = shell.Invoke("Get-ZbxPassiveAgentStatus probe");

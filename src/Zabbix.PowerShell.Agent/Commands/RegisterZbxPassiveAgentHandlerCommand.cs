@@ -9,5 +9,5 @@ namespace Community.Zabbix.PowerShell.Commands;
 [OutputType(typeof(ZabbixAgentSession))]
 public sealed class RegisterZbxPassiveAgentHandlerCommand : ZabbixRegisterAgentHandlerCommand
 {
-    private protected override string Kind => "passive";
+    private protected override ZabbixAgentKind? Kind => ZabbixAgentKind.Passive;
 }

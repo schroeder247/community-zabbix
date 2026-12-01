@@ -2,6 +2,7 @@
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.Diagnostics;
 using System.Management.Automation;
+using System.Net;
 using Community.Zabbix.PowerShell.Diagnostics;
 using Microsoft.Extensions.Configuration;
 
@@ -32,7 +33,7 @@ public sealed class StartZbxPassiveAgentCommand : ZabbixAgentSessionCommand
 
     /// <summary>The address to bind; every interface by default.</summary>
     [Parameter]
-    public string Address { get; set; } = "0.0.0.0";
+    public IPAddress Address { get; set; } = IPAddress.Any;
 
     /// <summary>The port; the agent port (10050) by default.</summary>
     [Parameter]
@@ -72,7 +73,7 @@ public sealed class StartZbxPassiveAgentCommand : ZabbixAgentSessionCommand
         void Configure(ZabbixPassiveAgentOptions options)
         {
             options.HostName = HostName;
-            options.Address = Address;
+            options.Address = Address.ToString();
             options.Port = Port;
             options.CheckTimeout = CheckTimeout;
             options.TlsAccept = accept;

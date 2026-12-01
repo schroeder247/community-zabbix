@@ -13,5 +13,5 @@ public sealed class ClearZbxActiveAgentLogCommand : ZabbixClearSessionLogCmdlet
 
     private protected override string NotFoundErrorId => "ZabbixAgentNotFound";
 
-    private protected override IZabbixSession? Find(string name) => ZabbixAgentSession.Find(ZabbixContext, name, "active");
+    private protected override IZabbixSession? Find(string name) => ZabbixAgentSession.Find(ZabbixContext, name, ZabbixAgentKind.Active);
 }

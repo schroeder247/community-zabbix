@@ -163,7 +163,7 @@ Community.Zabbix.ZabbixItemTestHost.MaintenanceType.get -> int?
 Community.Zabbix.ZabbixItemTestHost.MaintenanceType.set -> void
 Community.Zabbix.ZabbixItemTestHost.ProxyId.get -> ulong?
 Community.Zabbix.ZabbixItemTestHost.ProxyId.set -> void
-Community.Zabbix.ZabbixItemTestHost.TlsConnect.get -> int?
+Community.Zabbix.ZabbixItemTestHost.TlsConnect.get -> Community.Zabbix.ZabbixTlsConnectMode?
 Community.Zabbix.ZabbixItemTestHost.TlsConnect.set -> void
 Community.Zabbix.ZabbixItemTestHost.TlsIssuer.get -> string?
 Community.Zabbix.ZabbixItemTestHost.TlsIssuer.set -> void

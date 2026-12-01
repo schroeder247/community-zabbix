@@ -11,9 +11,9 @@ internal static class ZabbixRequestName
     /// <summary>The name of any payload that is not one of the protocol's requests.</summary>
     public const string OtherRequest = "_OTHER";
 
-    private static readonly FrozenSet<string> s_requests = FrozenSet.Create(StringComparer.Ordinal,
-        "sender data", "agent data", "active checks", "active check heartbeat", "passive checks", "proxy config", "proxy data",
-        "history.push", "queue.get", "status.get", "zabbix.stats");
+    // Every request the exchange's table holds, the ones the SDK sends and answers, and the active agent's heartbeat, which
+    // has no reply to retry and so no row there.
+    private static readonly FrozenSet<string> s_requests = ZabbixRequestTable.Requests.Append("active check heartbeat").ToFrozenSet(StringComparer.Ordinal);
 
     /// <summary>
     /// The request a frame's payload names (its top-level <c>request</c>), when it is one of the protocol's requests;

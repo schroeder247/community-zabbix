@@ -33,7 +33,7 @@ public sealed class ZabbixAgentSession : IZabbixSession, IZabbixLoggedSession
     private ZabbixScriptRunspace? _bridge;
     private int _stopped;
 
-    private ZabbixAgentSession(string name, string kind, string hostName, DateTimeOffset started, ZabbixSessionHost host, IReadOnlyList<ZabbixComponentStatus> statuses, ZabbixListener? listener,
+    private ZabbixAgentSession(string name, ZabbixAgentKind kind, string hostName, DateTimeOffset started, ZabbixSessionHost host, IReadOnlyList<ZabbixComponentStatus> statuses, ZabbixListener? listener,
         ZabbixItemDictionary handlers)
     {
         Name = name;
@@ -158,15 +158,19 @@ public sealed class ZabbixAgentSession : IZabbixSession, IZabbixLoggedSession
     /// <summary>The running agent session of <paramref name="kind"/> named <paramref name="name"/> in <paramref name="context"/>, or <see langword="null"/>.</summary>
     /// <param name="context">The runspace's context.</param>
     /// <param name="name">The name.</param>
-    /// <param name="kind"><c>active</c> or <c>passive</c>.</param>
-    internal static ZabbixAgentSession? Find(ZabbixContext context, string name, string kind)
+    /// <param name="kind">The agent.</param>
+    internal static ZabbixAgentSession? Find(ZabbixContext context, string name, ZabbixAgentKind kind)
         => context.Sessions.TryGet(name, out ZabbixAgentSession? session) && session.Kind == kind ? session : null;
+
+    /// <summary>The agent's word in a message: <c>active</c> or <c>passive</c>.</summary>
+    /// <param name="kind">The agent.</param>
+    internal static string Word(ZabbixAgentKind kind) => kind == ZabbixAgentKind.Passive ? "passive" : "active";
 
     /// <inheritdoc/>
     public string Name { get; }
 
-    /// <summary><c>active</c> or <c>passive</c>.</summary>
-    public string Kind { get; }
+    /// <summary>The agent the session runs: active or passive.</summary>
+    public ZabbixAgentKind Kind { get; }
 
     /// <inheritdoc/>
     public DateTimeOffset Started { get; }
@@ -207,7 +211,7 @@ public sealed class ZabbixAgentSession : IZabbixSession, IZabbixLoggedSession
             return new ZabbixSessionComponent(agent.StartAsync, agent.StopAsync, agent.DisposeAsync);
         }, cancellationToken).ConfigureAwait(false);
         ZabbixActiveAgent started = agent ?? throw new System.Diagnostics.UnreachableException("The session builds its agent before it returns.");
-        return new ZabbixAgentSession(name, "active", started.Options.HostName, time.GetUtcNow(), host, started.Statuses, listener: null, started.Items);
+        return new ZabbixAgentSession(name, ZabbixAgentKind.Active, started.Options.HostName, time.GetUtcNow(), host, started.Statuses, listener: null, started.Items);
     }
 
     /// <summary>A passive agent: the SDK's class, built by its builder, its listener on the SDK's socket transport.</summary>
@@ -228,7 +232,7 @@ public sealed class ZabbixAgentSession : IZabbixSession, IZabbixLoggedSession
             return new ZabbixSessionComponent(agent.StartAsync, agent.StopAsync, agent.DisposeAsync);
         }, cancellationToken).ConfigureAwait(false);
         ZabbixPassiveAgent started = agent ?? throw new System.Diagnostics.UnreachableException("The session builds its agent before it returns.");
-        return new ZabbixAgentSession(name, "passive", started.Options.HostName, time.GetUtcNow(), host, statuses: [], started.Listener, started.Items);
+        return new ZabbixAgentSession(name, ZabbixAgentKind.Passive, started.Options.HostName, time.GetUtcNow(), host, statuses: [], started.Listener, started.Items);
     }
 
     /// <inheritdoc/>

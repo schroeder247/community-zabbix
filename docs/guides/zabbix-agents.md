@@ -172,7 +172,7 @@ await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("web-01")
 | `AddPoll(interval, collect)` | A cycle for values known only at run time. `collect` returns one `ZabbixValue`, also asynchronously, or several. | A cycle that throws is logged (event 3005) and skipped. A poll holds up to 4,096 values for a reader that falls behind and drops the oldest (event 3006), so it keeps its cadence. |
 | `AddSource(services => …)` | Any `IAsyncEnumerable<ZabbixValue>`, or a `ChannelReader<ZabbixValue>` that ends by completion, made from the agent's container when it starts. | At stop the agent reads such a channel to its end rather than cutting it short. |
 | `AddMeter(meterNames)` | What the `Meter`s of your application record. | See [Send or answer your application's metrics](#send-or-answer-your-applications-metrics). |
-| `WithTrapper(port, …)` | Values from senders on a trapper port. It starts after the agent and stops before it. | It takes the `ZabbixListenerOptions` a proxy's trapper takes. See [Listeners](listeners.md). |
+| `WithTrapper(port, …)` | Values from senders on a trapper port, or on an `IPEndPoint`'s address and port. It starts after the agent and stops before it. | It takes the `ZabbixListenerOptions` a proxy's trapper takes. See [Listeners](listeners.md). |
 
 A source that faults is logged (event 3002), and the others continue.
 

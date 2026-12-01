@@ -9,7 +9,7 @@ namespace Community.Zabbix.PowerShell.Commands;
 [OutputType(typeof(ZabbixAgentSession))]
 public sealed class GetZbxActiveAgentStatusCommand : ZabbixAgentKindCommand
 {
-    private protected override string Kind => "active";
+    private protected override ZabbixAgentKind Kind => ZabbixAgentKind.Active;
 
     /// <summary>The session's name; every running active-agent session when omitted.</summary>
     [Parameter(Position = 0)]

@@ -19,6 +19,11 @@ public sealed class WireTelemetryScopeTests
     [InlineData("""{"request":"sender data","data":[]}""", "sender data")]
     [InlineData("""{"data":{"request":"history.push"},"request":"proxy config","host":"p"}""", "proxy config")]
     [InlineData("""{"request":"active checks","host":"h"}""", "active checks")]
+    [InlineData("""{"request":"item.test","data":{}}""", "item.test")]
+    [InlineData("""{"request":"alert.send","data":{}}""", "alert.send")]
+    [InlineData("""{"request":"report.test","data":{}}""", "report.test")]
+    [InlineData("""{"request":"expressions.evaluate","data":{}}""", "expressions.evaluate")]
+    [InlineData("""{"request":"active check heartbeat","host":"h"}""", "active check heartbeat")]
     [InlineData("""{"request":"a caller's own words"}""", "_OTHER")]
     [InlineData("""{"request":7}""", "_OTHER")]
     [InlineData("""{"host":"h"}""", "_OTHER")]
@@ -27,6 +32,10 @@ public sealed class WireTelemetryScopeTests
     [InlineData("", "_OTHER")]
     public void An_exchange_is_named_for_the_protocol_request_it_carries(string payload, string expected)
         => Assert.Equal(expected, ZabbixRequestName.Of(System.Text.Encoding.UTF8.GetBytes(payload)));
+
+    [Fact]
+    public void Every_request_the_exchange_s_table_holds_is_named_for_itself()
+        => Assert.All(ZabbixRequestTable.Requests, request => Assert.Equal(request, ZabbixRequestName.Of(System.Text.Encoding.UTF8.GetBytes($$"""{"request":"{{request}}"}"""))));
 
     [Fact]
     public void A_sampler_sees_the_exchange_s_tags_and_the_source_s_version()

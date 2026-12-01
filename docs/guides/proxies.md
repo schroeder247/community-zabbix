@@ -178,7 +178,7 @@ await using ZabbixActiveProxy proxy = ZabbixActiveProxy.CreateBuilder("proxy-01"
     .WithServer("zbx-server-01")
     .AllowPeer(IPNetwork.Parse("10.0.0.0/8"))
     .OnTask((task, cancellationToken) => ValueTask.FromResult(task.Type == ZabbixProxyTaskType.RemoteCommand
-        ? new ZabbixProxyTaskResult(ZabbixProxyTaskType.RemoteCommandResult, task.Clock, task.Ttl, status: 0, "done", task.ParentTaskId ?? 0UL)
+        ? new ZabbixProxyTaskResult(ZabbixProxyTaskType.RemoteCommandResult, task.Clock, task.Ttl, ZabbixProxyTaskResultStatus.Completed, "done", task.ParentTaskId ?? 0UL)
         : null))                                                  // a check-now task has no result
     .Build();
 ```
@@ -188,9 +188,10 @@ await using ZabbixActiveProxy proxy = ZabbixActiveProxy.CreateBuilder("proxy-01"
 | `OnTask` | Both | Runs a task the server hands back, and returns the result to upload, or `null` for a task that has none, such as check-now. Without it, tasks are only logged (event 7015). A handler that throws is logged (event 7018), and a remote command is reported as failed. |
 | `AddProvider` | Both | Adds a page of your own values to each upload. A provider that throws is skipped for that turn (event 7017). |
 | `OnConfiguration` | Passive | Can veto a pushed configuration: return `ZabbixProxyConfigurationVerdict.Refuse(reason)`, or `ZabbixProxyConfigurationVerdict.Accepted` to take it. A veto keeps the configuration held, and the server reads the reason (event 7032). |
-| `OnStatistics` | Both | Answers `zabbix.stats`: the handler takes the request, a `ZabbixProxyStatisticsRequest` (its `Type`, `queue` for the queue's statistics, and the queue's `From` and `To`). Without it, the reply's `data` is empty. |
+| `OnStatistics` | Both | Answers `zabbix.stats` for the internal statistics: the handler takes the request, a `ZabbixProxyStatisticsRequest`, and returns a `ZabbixServerStatistics`, written as the wire client reads it. Without it, the reply's `data` is empty. |
+| `OnQueue` | Both | Answers `zabbix.stats` for the queue (the request's `Type` is `Queue`): the handler takes the request, with the queue's `From` and `To`, and returns the count. Without it, the reply's `data` is empty. |
 
-A later `OnTask`, `OnConfiguration`, or `OnStatistics` replaces an earlier one, and each `AddProvider` adds one. A proxy's handlers are set when
+A later `OnTask`, `OnConfiguration`, `OnStatistics`, or `OnQueue` replaces an earlier one, and each `AddProvider` adds one. A proxy's handlers are set when
 it's built.
 
 A provider's history rows go with their `Sequence` while it rises above every id the proxy has sent in its session, and with the

@@ -2,7 +2,7 @@
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
-using System.Text.Json;
+using System.Net;
 using Community.Zabbix.Proxy;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -49,6 +49,38 @@ public static class ZabbixProxyBuilderExtensions
             ArgumentNullException.ThrowIfNull(builder);
             builder.ConfigureListener(options =>
             {
+                options.Port = port;
+                configure?.Invoke(options);
+            });
+            return builder;
+        }
+
+        /// <summary>
+        /// Sets the proxy's trapper on <paramref name="endPoint"/>, the address and port agents and senders reach it on, with
+        /// the trapper's other options as they are; see <c>WithTrapper(endPoint, configure)</c>.
+        /// </summary>
+        /// <param name="endPoint">The address and port; port <c>0</c> lets the platform pick one.</param>
+        /// <returns>The builder.</returns>
+        /// <exception cref="ArgumentNullException"><paramref name="endPoint"/> is <see langword="null"/>.</exception>
+        public TBuilder WithTrapper(IPEndPoint endPoint) => builder.WithTrapper(endPoint, configure: null);
+
+        /// <summary>
+        /// Sets the proxy's trapper on <paramref name="endPoint"/>, as <c>WithTrapper(port, configure)</c> sets it on every
+        /// interface: its address, Zabbix's <c>ListenIP</c>, its port, <c>ListenPort</c>, and the rest of its options.
+        /// </summary>
+        /// <param name="endPoint">The address and port; port <c>0</c> lets the platform pick one.</param>
+        /// <param name="configure">The rest of the trapper's options, the ones a push agent's trapper takes too; none when <see langword="null"/>.</param>
+        /// <returns>The builder.</returns>
+        /// <exception cref="ArgumentNullException"><paramref name="endPoint"/> is <see langword="null"/>.</exception>
+        public TBuilder WithTrapper(IPEndPoint endPoint, Action<ZabbixListenerOptions>? configure)
+        {
+            ArgumentNullException.ThrowIfNull(builder);
+            ArgumentNullException.ThrowIfNull(endPoint);
+            string address = endPoint.Address.ToString();
+            int port = endPoint.Port;
+            builder.ConfigureListener(options =>
+            {
+                options.Address = address;
                 options.Port = port;
                 configure?.Invoke(options);
             });
@@ -105,18 +137,38 @@ public static class ZabbixProxyBuilderExtensions
         }
 
         /// <summary>
-        /// Answers the <c>zabbix.stats</c> requests the proxy receives with what <paramref name="handler"/> returns, as the
-        /// reply's <c>data</c>. Without it, or when it answers <see langword="null"/> or throws, the reply is <c>success</c> with
-        /// an empty <c>data</c>, and a failure is logged. A later <c>OnStatistics</c> replaces it.
+        /// Answers the <c>zabbix.stats</c> requests for the internal statistics the proxy receives with the statistics
+        /// <paramref name="handler"/> returns, written as the wire client reads them (<see cref="ZabbixWireJson"/>): their members
+        /// and their additional fields are the reply's <c>data</c>. Without it, or when it answers <see langword="null"/> or throws,
+        /// the reply is <c>success</c> with an empty <c>data</c>, and a failure is logged. A request for the queue is
+        /// <c>OnQueue</c>'s. A later <c>OnStatistics</c> replaces it.
         /// </summary>
-        /// <param name="handler">Takes the request, the internal statistics or the queue's, and answers the reply's <c>data</c>.</param>
+        /// <param name="handler">Takes the request and answers the proxy's statistics.</param>
         /// <returns>The builder.</returns>
         /// <exception cref="ArgumentNullException"><paramref name="handler"/> is <see langword="null"/>.</exception>
-        public TBuilder OnStatistics(Func<ZabbixProxyStatisticsRequest, CancellationToken, ValueTask<IReadOnlyDictionary<string, JsonElement>?>> handler)
+        public TBuilder OnStatistics(Func<ZabbixProxyStatisticsRequest, CancellationToken, ValueTask<ZabbixServerStatistics?>> handler)
         {
             ArgumentNullException.ThrowIfNull(builder);
             ArgumentNullException.ThrowIfNull(handler);
             builder.Services.Configure<ZabbixProxyOptions>(builder.Name, options => options.StatisticsHandler = handler);
+            return builder;
+        }
+
+        /// <summary>
+        /// Answers the <c>zabbix.stats</c> requests for the queue (<see cref="ZabbixProxyStatisticsType.Queue"/>) the proxy
+        /// receives with the count <paramref name="handler"/> returns, the reply's <c>queue</c>, as the wire client's
+        /// <c>GetQueueSizeAsync</c> reads it. Without it, or when it answers <see langword="null"/> or throws, the reply is
+        /// <c>success</c> with an empty <c>data</c>, and a failure is logged. A later <c>OnQueue</c> replaces it.
+        /// </summary>
+        /// <param name="handler">Takes the request, whose <see cref="ZabbixProxyStatisticsRequest.From"/> and
+        /// <see cref="ZabbixProxyStatisticsRequest.To"/> are the window, and answers how many items are overdue in it.</param>
+        /// <returns>The builder.</returns>
+        /// <exception cref="ArgumentNullException"><paramref name="handler"/> is <see langword="null"/>.</exception>
+        public TBuilder OnQueue(Func<ZabbixProxyStatisticsRequest, CancellationToken, ValueTask<long?>> handler)
+        {
+            ArgumentNullException.ThrowIfNull(builder);
+            ArgumentNullException.ThrowIfNull(handler);
+            builder.Services.Configure<ZabbixProxyOptions>(builder.Name, options => options.QueueHandler = handler);
             return builder;
         }
 

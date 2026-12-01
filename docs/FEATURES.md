@@ -108,7 +108,7 @@ What each package and module does. To choose one, see [Key concepts](../README.m
   `AddZabbixActiveProxy` and `AddZabbixPassiveProxy` register them in a host, with the same verbs: `WithServer` for the one
   server or HA cluster an active proxy reports to, `WithVersion`, `WithPsk` for the proxy's own key and the other connection
   verbs, `AllowPeer` and
-  `AllowPsk`, the store's verbs, `WithTrapper`, `AddProvider`, and `OnTask`, `OnConfiguration`, and `OnStatistics` for what answers the
+  `AllowPsk`, the store's verbs, `WithTrapper`, `AddProvider`, and `OnTask`, `OnConfiguration`, `OnStatistics`, and `OnQueue` for what answers the
   server.
 - `ZabbixListener.CreateBuilder()` builds a listener of your own on Kestrel's socket transport (`UseSocketTransport`), and
   `AddZabbixListener("intake")` registers one in a host, with `AllowPeer`, `AllowPsk`, the connection verbs (`WithPsk`,

@@ -10,14 +10,14 @@ public sealed record ZabbixProxyResponse
     /// <summary>Initializes a reply.</summary>
     /// <param name="response">The server's word: <c>success</c> or <c>failed</c>.</param>
     /// <param name="info">Why it failed, or what it took.</param>
-    /// <param name="upload">Whether the server takes history: <c>disabled</c> when it doesn't.</param>
+    /// <param name="uploadDisabled">Whether the server has disabled history uploads (<c>"upload":"disabled"</c>).</param>
     /// <param name="version">The server's version, when it says it.</param>
     /// <param name="tasks">The tasks the server hands the proxy with its acknowledgement.</param>
-    public ZabbixProxyResponse(string? response, string? info, string? upload, Version? version, IReadOnlyList<ZabbixProxyTask>? tasks)
+    public ZabbixProxyResponse(string? response, string? info, bool uploadDisabled, Version? version, IReadOnlyList<ZabbixProxyTask>? tasks)
     {
         Response = response;
         Info = info;
-        Upload = upload;
+        UploadDisabled = uploadDisabled;
         Version = version;
         Tasks = tasks;
     }
@@ -30,9 +30,14 @@ public sealed record ZabbixProxyResponse
     [JsonPropertyName("info")]
     public string? Info { get; init; }
 
-    /// <summary>Gets whether the server takes history: <c>disabled</c> when it doesn't.</summary>
+    /// <summary>
+    /// Gets whether the server has disabled history uploads (<c>"upload":"disabled"</c>), which it says with a success (to a
+    /// probe) or a failure (to a page); <see langword="false"/> when it says <c>enabled</c> or nothing.
+    /// </summary>
     [JsonPropertyName("upload")]
-    public string? Upload { get; init; }
+    [JsonConverter(typeof(ZabbixUploadDisabledConverter))]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool UploadDisabled { get; init; }
 
     /// <summary>Gets the server's version, when it says it.</summary>
     [JsonPropertyName("version")]
@@ -49,8 +54,6 @@ public sealed record ZabbixProxyResponse
     /// <summary>Whether the server took it.</summary>
     public bool IsSuccess => string.Equals(Response, "success", StringComparison.Ordinal);
 
-    /// <summary>Whether the server has disabled history uploads (<c>"upload":"disabled"</c>), which it says with a success (to a probe) or a failure (to a page).</summary>
-    public bool UploadDisabled => string.Equals(Upload, "disabled", StringComparison.Ordinal);
 
     /// <summary>How many tasks the server handed over with its acknowledgement.</summary>
     public int TaskCount => Tasks?.Count ?? 0;
@@ -59,7 +62,7 @@ public sealed record ZabbixProxyResponse
     /// <param name="other">The other reply.</param>
     public bool Equals(ZabbixProxyResponse? other)
         => other is not null && string.Equals(Response, other.Response, StringComparison.Ordinal) && string.Equals(Info, other.Info, StringComparison.Ordinal)
-            && string.Equals(Upload, other.Upload, StringComparison.Ordinal) && Equals(Version, other.Version)
+            && UploadDisabled == other.UploadDisabled && Equals(Version, other.Version)
             && ZabbixValueEquality.ListEqual(Tasks, other.Tasks);
 
     /// <inheritdoc/>

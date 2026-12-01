@@ -41,6 +41,6 @@ public sealed class NewZbxProxyDataCommand : ZabbixCmdlet
     protected override void ProcessRecord()
     {
         DateTimeOffset now = ZabbixContext.Time.GetUtcNow();
-        WriteObject(new ZabbixProxyDataRequest("proxy data", ProxyName, Session, History, null, null, null, null, More ? ZabbixProxyBacklog.More : null, Version, DateTimeOffset.FromUnixTimeSeconds(now.ToUnixTimeSeconds()), ProxyDelay > 0 ? TimeSpan.FromSeconds(ProxyDelay) : null));
+        WriteObject(new ZabbixProxyDataRequest("proxy data", ProxyName, Session, History, null, null, null, null, More ? ZabbixProxyBacklog.More : ZabbixProxyBacklog.None, Version, DateTimeOffset.FromUnixTimeSeconds(now.ToUnixTimeSeconds()), ProxyDelay > 0 ? TimeSpan.FromSeconds(ProxyDelay) : null));
     }
 }

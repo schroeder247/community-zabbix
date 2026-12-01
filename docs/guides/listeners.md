@@ -233,6 +233,7 @@ builder.Services.AddZabbixPushAgent("relay")
 - An agent has one trapper. A later `WithTrapper` for the same agent sets it again, its port and settings applied after the
   earlier call's.
 - A proxy's `WithTrapper` takes the same `ZabbixListenerOptions`, or a configuration section, and sets the proxy's own trapper.
+- Both take a port, for every interface, or an `IPEndPoint` for one address: `WithTrapper(new IPEndPoint(IPAddress.Loopback, 0))`.
 - Every registration calls `AddZabbixSocketTransport`, which registers the transport under its own service key,
   `ZabbixListener.TransportKey`. To replace it, register another `IConnectionListenerFactory` under that key. A class you construct
   builds the transport itself.

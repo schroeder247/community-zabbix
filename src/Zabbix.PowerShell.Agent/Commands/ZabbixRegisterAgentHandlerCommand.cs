@@ -14,7 +14,7 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// </summary>
 public abstract class ZabbixRegisterAgentHandlerCommand : ZabbixCmdlet
 {
-    private protected virtual string? Kind => null;
+    private protected virtual ZabbixAgentKind? Kind => null;
 
     /// <summary>The running agent session's name (<c>Start-ZbxActiveAgent</c>/<c>Start-ZbxPassiveAgent</c>'s <c>-Name</c>).</summary>
     [Parameter(Mandatory = true, Position = 0)]
@@ -51,7 +51,7 @@ public abstract class ZabbixRegisterAgentHandlerCommand : ZabbixCmdlet
         if (!ZabbixContext.Sessions.TryGet(Session, out ZabbixAgentSession? session) || (Kind is not null && session.Kind != Kind))
         {
             WriteError(new ErrorRecord(
-                new ItemNotFoundException($"no {Kind ?? "agent"} session is named '{Session}'"), "ZabbixAgentNotFound", ErrorCategory.ObjectNotFound, Session));
+                new ItemNotFoundException($"no {(Kind is { } kind ? ZabbixAgentSession.Word(kind) : "agent")} session is named '{Session}'"), "ZabbixAgentNotFound", ErrorCategory.ObjectNotFound, Session));
             return;
         }
         (string key, ScriptBlock body, IReadOnlyList<object?> arguments) = Binding is not null

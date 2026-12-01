@@ -113,7 +113,7 @@ ADRs: a lower document may add to a higher one and never contradicts it. Where t
 | active heartbeat (one-way) | `ZabbixNotificationCallback`, a delegate beside `ZabbixExchangeCallback` | owned |
 | passive proxy (conversations) | `ZabbixConversationCallback` owning the connection | owned |
 | proxy config (tables, deltas) | `ZabbixProxyConfiguration`: merged by id, a `FrozenDictionary` per revision | mated |
-| a value computed at `proxy data` time; a task; a pushed config; `zabbix.stats` | `ZabbixProxyDataCallback`, `ZabbixProxyTaskCallback`, `ZabbixPassiveProxyConfigurationCallback`, `ZabbixProxyStatisticsCallback` delegates | mated |
+| a value computed at `proxy data` time; a task; a pushed config; `zabbix.stats` | `ZabbixProxyDataCallback`, `ZabbixProxyTaskCallback`, `ZabbixPassiveProxyConfigurationCallback`, `ZabbixProxyStatisticsCallback`, `ZabbixProxyQueueCallback` delegates | mated |
 | upload state | `ZabbixSendOutcome.Held` | owned |
 | store / durable store | `ZabbixStore<T> : ChannelWriter<T>, IAsyncEnumerable<T>` / `ZabbixEntityFrameworkStore<T>` (a table per store) | mated |
 | telemetry | `ZabbixLayerTelemetry` per layer on `ActivitySource`/`IMeterFactory`; `[LoggerMessage]` per layer; `DataClassification` + the redactor | mated |

@@ -6,18 +6,18 @@ using System.Text.Json;
 namespace Community.Zabbix.Proxy;
 
 /// <summary>
-/// A <c>zabbix.stats</c> request a passive proxy received, which its <c>OnStatistics</c> handler answers: the internal
-/// statistics, or with <see cref="Type"/> <c>queue</c> the queue's, of the items overdue between <see cref="From"/> and
-/// <see cref="To"/> (<c>zbxtrapper/trapper.c</c>'s stats family).
+/// A <c>zabbix.stats</c> request a proxy received, which its <c>OnStatistics</c> handler answers with the internal statistics,
+/// or with <see cref="Type"/> <see cref="ZabbixProxyStatisticsType.Queue"/> its <c>OnQueue</c> handler with how many items are
+/// overdue between <see cref="From"/> and <see cref="To"/> (<c>zbxtrapper/trapper.c</c>'s stats family).
 /// </summary>
 public sealed record ZabbixProxyStatisticsRequest
 {
     /// <summary>Initializes a request.</summary>
-    /// <param name="type">What the request asks for: <c>queue</c> for the queue; <see langword="null"/> for the internal statistics.</param>
+    /// <param name="type">What the request asks for: the internal statistics or the queue's.</param>
     /// <param name="from">For the queue, how long an item has been overdue at least; <see langword="null"/> when the request doesn't say.</param>
     /// <param name="to">For the queue, how long an item has been overdue at most; <see langword="null"/> when the request doesn't say.</param>
     /// <param name="peer">Who asked.</param>
-    public ZabbixProxyStatisticsRequest(string? type, ZabbixDuration? from, ZabbixDuration? to, EndPoint? peer)
+    public ZabbixProxyStatisticsRequest(ZabbixProxyStatisticsType type, ZabbixDuration? from, ZabbixDuration? to, EndPoint? peer)
     {
         Type = type;
         From = from;
@@ -25,11 +25,8 @@ public sealed record ZabbixProxyStatisticsRequest
         Peer = peer;
     }
 
-    /// <summary>Gets what the request asks for: <c>queue</c> for the queue; <see langword="null"/> for the internal statistics.</summary>
-    public string? Type { get; init; }
-
-    /// <summary>Gets whether the request asks for the queue's statistics.</summary>
-    public bool IsQueue => string.Equals(Type, "queue", StringComparison.Ordinal);
+    /// <summary>Gets what the request asks for: the internal statistics or the queue's.</summary>
+    public ZabbixProxyStatisticsType Type { get; init; }
 
     /// <summary>Gets, for the queue, how long an item has been overdue at least; <see langword="null"/> when the request doesn't say.</summary>
     public ZabbixDuration? From { get; init; }
@@ -41,8 +38,9 @@ public sealed record ZabbixProxyStatisticsRequest
     public EndPoint? Peer { get; init; }
 
     /// <summary>
-    /// Reads a request's frame: its <c>type</c>, and the <c>from</c> and <c>to</c> of its <c>params</c>, each kept as the
-    /// server wrote it. A member of another kind than text, or a frame that isn't an object, reads as absent.
+    /// Reads a request's frame: its <c>type</c>, the queue's for <c>queue</c> and the internal statistics' for any other, as
+    /// upstream's trapper reads it, and the <c>from</c> and <c>to</c> of its <c>params</c>, each kept as the server wrote it. A
+    /// member of another kind than text, or a frame that isn't an object, reads as absent.
     /// </summary>
     /// <param name="payload">The frame's payload.</param>
     /// <param name="peer">Who sent it.</param>
@@ -54,7 +52,7 @@ public sealed record ZabbixProxyStatisticsRequest
         var reader = new Utf8JsonReader(payload);
         try
         {
-            if (!reader.Read() || reader.TokenType != JsonTokenType.StartObject) return new(null, null, null, peer);
+            if (!reader.Read() || reader.TokenType != JsonTokenType.StartObject) return new(ZabbixProxyStatisticsType.Internal, null, null, peer);
             while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
             {
                 if (reader.ValueTextEquals("type"u8)) type = Text(ref reader);
@@ -74,7 +72,7 @@ public sealed record ZabbixProxyStatisticsRequest
         {
             // What was read before the frame broke off stands: the request was dispatched on its "request", so it is one.
         }
-        return new(type, Duration(from), Duration(to), peer);
+        return new(string.Equals(type, "queue", StringComparison.Ordinal) ? ZabbixProxyStatisticsType.Queue : ZabbixProxyStatisticsType.Internal, Duration(from), Duration(to), peer);
     }
 
     private static string? Text(ref Utf8JsonReader reader) => reader.Read() && reader.TokenType == JsonTokenType.String ? reader.GetString() : SkipValue(ref reader);

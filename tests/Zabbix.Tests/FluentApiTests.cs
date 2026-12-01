@@ -759,7 +759,7 @@ public sealed class FluentApiTests
             .AllowPeer(IPAddress.Loopback)
             .OnTask(onTask)
             .OnConfiguration(onConfig)
-            .OnStatistics((_, _) => ValueTask.FromResult<IReadOnlyDictionary<string, JsonElement>?>(new Dictionary<string, JsonElement> { ["uptime"] = JsonSerializer.SerializeToElement(42) }))
+            .OnStatistics((_, _) => ValueTask.FromResult<ZabbixServerStatistics?>(new ZabbixServerStatistics { Uptime = TimeSpan.FromSeconds(42) }))
             .AddProvider(provider)
             .Build();
         await using ZabbixActiveProxy active = ZabbixActiveProxy.CreateBuilder("proxy-01").WithServer("zbx-1").AllowPeer(IPAddress.Loopback).OnTask(onTask).AddProvider(provider).Build();
@@ -783,13 +783,13 @@ public sealed class FluentApiTests
             .WithTrapper(0, o => o.Address = "127.0.0.1")
             .AllowPeer(IPAddress.Loopback)
             .OnStatistics((_, _) => throw new InvalidOperationException("replaced"))
-            .OnStatistics((_, _) => ValueTask.FromResult<IReadOnlyDictionary<string, JsonElement>?>(new Dictionary<string, JsonElement> { ["kept"] = JsonSerializer.SerializeToElement(true) }))
+            .OnStatistics((_, _) => ValueTask.FromResult<ZabbixServerStatistics?>(new ZabbixServerStatistics { HostCount = 7 }))
             .Build();
         await proxy.StartAsync(TestContext.Current.CancellationToken);
 
         JsonElement stats = await AskAsync(proxy, Stats);
 
-        Assert.True(stats.GetProperty("data").GetProperty("kept").GetBoolean());
+        Assert.Equal(7, stats.GetProperty("data").GetProperty("hosts").GetInt32());
     }
 
     // One framed request to a passive proxy, and its reply.
@@ -818,6 +818,24 @@ public sealed class FluentApiTests
         ZabbixListenerOptions passive = provider.GetRequiredKeyedService<ZabbixPassiveProxy>("proxy-dmz").Options.Trapper;
         Assert.Equal([(10052, 64), (10053, 64), (10054, 64)], new[] { (relay.Port, relay.MaxConcurrentConnections), (active.Port, active.MaxConcurrentConnections), (passive.Port, passive.MaxConcurrentConnections) });
         Assert.All([relay, active, passive], options => Assert.Equal(["10.0.0.0/8"], options.AllowedPeers));
+    }
+
+    [Fact]
+    public void A_trapper_on_an_end_point_binds_its_address_and_port_on_a_push_agent_and_on_a_proxy()
+    {
+        // The verbs take the .NET type and write the text configuration spells.
+        Action<ZabbixListenerOptions> trapper = o => o.AllowedPeers.Add("10.0.0.0/8");
+        var services = new ServiceCollection();
+        services.AddZabbixPushAgent("relay").AddServer("zbx-1").WithTrapper(new IPEndPoint(IPAddress.Loopback, 10052), trapper);
+        services.AddZabbixActiveProxy("proxy-01").WithServer("zbx-1").WithTrapper(new IPEndPoint(IPAddress.IPv6Loopback, 10053), trapper);
+        services.AddZabbixPassiveProxy("proxy-dmz").WithVersion("7.4").WithTrapper(new IPEndPoint(IPAddress.Loopback, 10054)).AllowPeer(IPAddress.Loopback);
+        using ServiceProvider provider = services.BuildValidated();
+
+        ZabbixListenerOptions relay = provider.GetRequiredService<IOptionsMonitor<ZabbixListenerOptions>>().Get("relay");
+        ZabbixListenerOptions active = provider.GetRequiredKeyedService<ZabbixActiveProxy>("proxy-01").Options.Trapper;
+        ZabbixListenerOptions passive = provider.GetRequiredKeyedService<ZabbixPassiveProxy>("proxy-dmz").Options.Trapper;
+        Assert.Equal([("127.0.0.1", 10052), ("::1", 10053), ("127.0.0.1", 10054)], new[] { (relay.Address, relay.Port), (active.Address, active.Port), (passive.Address, passive.Port) });
+        Assert.Throws<ArgumentNullException>(() => ZabbixActiveProxy.CreateBuilder("proxy-01").WithTrapper((IPEndPoint)null!));
     }
 
     [Fact]

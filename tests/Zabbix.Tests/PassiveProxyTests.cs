@@ -4,6 +4,7 @@ using System.Net;
 using System.Net.Sockets;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization.Metadata;
 using Community.Zabbix.Protocol;
 using Community.Zabbix.Proxy;
 using Microsoft.Extensions.DependencyInjection;
@@ -288,7 +289,7 @@ public sealed class PassiveProxyTests
     public async Task Discovery_and_availability_entries_written_to_their_stores_are_pulled_under_their_own_wire_keys()
     {
         await using Running proxy = await StartAsync();
-        proxy.Proxy.DiscoveryStore!.TryWrite(new ZabbixProxyDiscoveryItem(DateTimeOffset.FromUnixTimeSeconds(1_700_000_000), networkDiscoveryRuleId: 5, networkDiscoveryCheckId: 6, ip: "10.0.0.1", dns: null, port: 22, value: "ssh", status: 0));
+        proxy.Proxy.DiscoveryStore!.TryWrite(new ZabbixProxyDiscoveryItem(DateTimeOffset.FromUnixTimeSeconds(1_700_000_000), networkDiscoveryRuleId: 5, networkDiscoveryCheckId: 6, ip: IPAddress.Parse("10.0.0.1"), dns: null, port: 22, value: "ssh", status: 0));
         proxy.Proxy.AvailabilityStore!.TryWrite(new ZabbixProxyAvailabilityItem(interfaceId: 7, available: ZabbixAvailability.True, error: null));
 
         JsonElement page = await PullAsync(proxy, """{"response":"success"}""");
@@ -596,17 +597,38 @@ public sealed class PassiveProxyTests
     }
 
     [Fact]
-    public async Task Zabbix_stats_is_answered_by_the_registered_provider()
+    public async Task Zabbix_stats_is_answered_by_the_registered_provider_written_as_the_wire_client_reads_it()
     {
-        await using Running proxy = await StartAsync(builder => builder.OnStatistics((_, _) => ValueTask.FromResult<IReadOnlyDictionary<string, JsonElement>?>(
-            new Dictionary<string, JsonElement> { ["uptime"] = JsonSerializer.SerializeToElement(123) })));
+        var statistics = new ZabbixServerStatistics { Uptime = TimeSpan.FromSeconds(123), HostCount = 3, Version = new Version(7, 4, 15) };
+        await using Running proxy = await StartAsync(builder => builder.OnStatistics((_, _) => ValueTask.FromResult<ZabbixServerStatistics?>(statistics)));
         await using ServerSide server = await ServerSide.ConnectAsync(proxy.Node);
 
         await server.SendAsync("""{"request":"zabbix.stats"}""");
         JsonElement answer = await server.ReceiveAsync();
 
         Assert.Equal("success", answer.GetProperty("response").GetString());
-        Assert.Equal(123, answer.GetProperty("data").GetProperty("uptime").GetInt32());
+        Assert.Equal((123, 3, "7.4.15"), (answer.GetProperty("data").GetProperty("uptime").GetInt32(), answer.GetProperty("data").GetProperty("hosts").GetInt32(), answer.GetProperty("data").GetProperty("version").GetString()));
+        Assert.Equal(JsonSerializer.Serialize(statistics, (JsonTypeInfo<ZabbixServerStatistics>)ZabbixWireJson.Options.GetTypeInfo(typeof(ZabbixServerStatistics))), answer.GetProperty("data").GetRawText());
+    }
+
+    [Fact]
+    public async Task Zabbix_stats_for_the_queue_is_answered_by_OnQueue_with_the_count()
+    {
+        ZabbixProxyStatisticsRequest? asked = null;
+        await using Running proxy = await StartAsync(builder => builder
+            .OnStatistics((_, _) => throw new InvalidOperationException("the queue is OnQueue's"))
+            .OnQueue((request, _) =>
+            {
+                asked = request;
+                return ValueTask.FromResult<long?>(5);
+            }));
+        await using ServerSide server = await ServerSide.ConnectAsync(proxy.Node);
+
+        await server.SendAsync("""{"request":"zabbix.stats","type":"queue","params":{"from":"10m"}}""");
+        JsonElement answer = await server.ReceiveAsync();
+
+        Assert.Equal(5, answer.GetProperty("data").GetProperty("queue").GetInt64());
+        Assert.Equal((ZabbixProxyStatisticsType.Queue, "10m"), (asked!.Type, asked.From?.ToString()));
     }
 
     [Fact]

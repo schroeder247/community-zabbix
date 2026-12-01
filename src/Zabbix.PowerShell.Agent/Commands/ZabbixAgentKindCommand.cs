@@ -7,7 +7,7 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// <summary>Shared body for the two <c>Get-Zbx*AgentStatus</c> commands: both kinds are kept as the same <see cref="ZabbixAgentSession"/>, told apart by <see cref="ZabbixAgentSession.Kind"/>.</summary>
 public abstract class ZabbixAgentKindCommand : ZabbixCmdlet
 {
-    private protected abstract string Kind { get; }
+    private protected abstract ZabbixAgentKind Kind { get; }
 
     private protected void GetByName(string? name)
     {
@@ -27,6 +27,6 @@ public abstract class ZabbixAgentKindCommand : ZabbixCmdlet
     }
 
     private ErrorRecord NotFound(string? name) => new(
-        new ItemNotFoundException($"no {Kind} agent session is named '{name}'"),
+        new ItemNotFoundException($"no {ZabbixAgentSession.Word(Kind)} agent session is named '{name}'"),
         "ZabbixAgentNotFound", ErrorCategory.ObjectNotFound, name);
 }

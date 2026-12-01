@@ -336,7 +336,7 @@ The modules use the SDK as an application does, so whatever a script does, a C# 
   meters, `ZabbixSessionHost`): its scriptblocks go into the agent's `Items`, and `Unregister-ZbxAgentHandler` gives a key
   back the answer its first scriptblock replaced; its plugins load through the builder's `AddPlugins`, and
   `Test-ZbxAgentItem` is `ZabbixItemDictionary.AnswerAsync`. A passive proxy session builds
-  `ZabbixPassiveProxy` the same way, with `OnConfiguration`, `OnStatistics` and one `AddProvider` that answer from what the
+  `ZabbixPassiveProxy` the same way, with `OnConfiguration`, `OnStatistics`, `OnQueue` and one `AddProvider` that answer from what the
   `Register-ZbxPassiveProxy*` commands register while it runs; an active proxy session builds `ZabbixActiveProxy` the same
   way, without a trapper (`UseTrapper` off), with one `AddProvider` and an `OnTask` that answer from what the
   `Register-ZbxActiveProxy*` commands register. A proxy session's `Register-*` command hands its scriptblock

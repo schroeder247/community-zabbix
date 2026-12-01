@@ -872,6 +872,12 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
 - **An active proxy without a trapper needs no trapper options.** With `UseTrapper = false` the proxy no longer
   validates the listener it never opens, so it needs no address, port or allowed peers, and the PowerShell session no
   longer passes a loopback peer to satisfy them. A passive proxy still refuses to run without its trapper.
+- **Breaking: a typed push-plane surface.** `OnStatistics` answers a `ZabbixServerStatistics` and `OnQueue` a count.
+  The proxy records' fixed vocabularies are enums and addresses: `ZabbixProxyStatisticsType`,
+  `ZabbixProxyTaskResultStatus`, `ZabbixProxyAutoregistrationConnection`, `ZabbixItemState`, an `IPAddress` for a
+  discovered host, `ZabbixProxyResponse.UploadDisabled`. The builders gain `WithTrapper(IPEndPoint)`, the modules'
+  `Start-` commands take `-Address` as an `IPAddress`, `item.test`'s `TlsConnect` is a `ZabbixTlsConnectMode`, and an
+  agent session's `Kind` is `ZabbixAgentKind`.
 
 ### Known limitations
 

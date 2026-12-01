@@ -197,8 +197,8 @@ public sealed class ProxyUplinkTests
         var uplink = new ZabbixProxyUplink(server.Exchange, "proxy-01", new ZabbixProxyUplinkOptions { Session = Session }, loggers: null, time: null, meters: null);
         var page = new ZabbixProxyDataPage
         {
-            Discovery = [new ZabbixProxyDiscoveryItem(DateTimeOffset.FromUnixTimeSeconds(1_700_000_000), networkDiscoveryRuleId: 5, networkDiscoveryCheckId: 6, ip: "10.0.0.1", dns: null, port: 22, value: "ssh", status: 0)],
-            Autoregistration = [new ZabbixProxyAutoregistrationItem(DateTimeOffset.FromUnixTimeSeconds(1_700_000_000), "new-host", ip: IPAddress.Parse("10.0.0.2"), dns: null, port: 10050, hostMetadata: "linux", flags: 0, tlsAccepted: ZabbixTlsConnectMode.Unencrypted)],
+            Discovery = [new ZabbixProxyDiscoveryItem(DateTimeOffset.FromUnixTimeSeconds(1_700_000_000), networkDiscoveryRuleId: 5, networkDiscoveryCheckId: 6, ip: IPAddress.Parse("10.0.0.1"), dns: null, port: 22, value: "ssh", status: 0)],
+            Autoregistration = [new ZabbixProxyAutoregistrationItem(DateTimeOffset.FromUnixTimeSeconds(1_700_000_000), "new-host", ip: IPAddress.Parse("10.0.0.2"), dns: null, port: 10050, hostMetadata: "linux", connection: ZabbixProxyAutoregistrationConnection.Default, tlsAccepted: ZabbixTlsConnectMode.Unencrypted)],
             Availability = [new ZabbixProxyAvailabilityItem(interfaceId: 7, available: ZabbixAvailability.True, error: null)],
             Tasks = [new ZabbixProxyTaskResult(type: ZabbixProxyTaskType.RemoteCommandResult, clock: DateTimeOffset.FromUnixTimeSeconds(1_700_000_000), ttl: TimeSpan.Zero, status: 0, info: "done", parentTaskId: 9)],
         };
@@ -224,19 +224,19 @@ public sealed class ProxyUplinkTests
     public void A_discovered_host_s_rows_are_its_services_then_the_dcheck_0_row_that_closes_it()
     {
         var clock = DateTimeOffset.FromUnixTimeSeconds(1_700_000_000);
-        var up = new ZabbixProxyDiscoveredHost(5, "10.0.0.1", clock, [new ZabbixProxyDiscoveredService(6, 22, isUp: false), new ZabbixProxyDiscoveredService(7, 80, isUp: true, "http")]);
-        var down = new ZabbixProxyDiscoveredHost(5, "10.0.0.2", clock, []);
+        var up = new ZabbixProxyDiscoveredHost(5, IPAddress.Parse("10.0.0.1"), clock, [new ZabbixProxyDiscoveredService(6, 22, isUp: false), new ZabbixProxyDiscoveredService(7, 80, isUp: true, "http")]);
+        var down = new ZabbixProxyDiscoveredHost(5, IPAddress.Parse("10.0.0.2"), clock, []);
 
         IReadOnlyList<ZabbixProxyDiscoveryItem> rows = up.ToRows();
 
         Assert.Equal(
-            [new ZabbixProxyDiscoveryItem(DateTimeOffset.FromUnixTimeSeconds(1_700_000_000), 5, 6, "10.0.0.1", "", 22, "", 1), new ZabbixProxyDiscoveryItem(DateTimeOffset.FromUnixTimeSeconds(1_700_000_000), 5, 7, "10.0.0.1", "", 80, "http", 0), new ZabbixProxyDiscoveryItem(DateTimeOffset.FromUnixTimeSeconds(1_700_000_000), 5, 0, "10.0.0.1", "", 0, "", 0)],
+            [new ZabbixProxyDiscoveryItem(DateTimeOffset.FromUnixTimeSeconds(1_700_000_000), 5, 6, IPAddress.Parse("10.0.0.1"), "", 22, "", 1), new ZabbixProxyDiscoveryItem(DateTimeOffset.FromUnixTimeSeconds(1_700_000_000), 5, 7, IPAddress.Parse("10.0.0.1"), "", 80, "http", 0), new ZabbixProxyDiscoveryItem(DateTimeOffset.FromUnixTimeSeconds(1_700_000_000), 5, 0, IPAddress.Parse("10.0.0.1"), "", 0, "", 0)],
             rows);
-        Assert.Equal([new ZabbixProxyDiscoveryItem(DateTimeOffset.FromUnixTimeSeconds(1_700_000_000), 5, 0, "10.0.0.2", "", 0, "", 1)], down.ToRows());
+        Assert.Equal([new ZabbixProxyDiscoveryItem(DateTimeOffset.FromUnixTimeSeconds(1_700_000_000), 5, 0, IPAddress.Parse("10.0.0.2"), "", 0, "", 1)], down.ToRows());
         Assert.Contains("\"dcheck\":0", JsonSerializer.Serialize(rows[^1], ZabbixProxyJson.Default.ZabbixProxyDiscoveryItem), StringComparison.Ordinal);
         Assert.Equal("networkDiscoveryCheckId", Assert.Throws<ArgumentOutOfRangeException>(() => new ZabbixProxyDiscoveredService(0, 22, isUp: true)).ParamName);
-        Assert.Equal("networkDiscoveryRuleId", Assert.Throws<ArgumentOutOfRangeException>(() => new ZabbixProxyDiscoveredHost(0, "10.0.0.1", clock, [])).ParamName);
-        Assert.Throws<ArgumentException>(() => new ZabbixProxyDiscoveredHost(5, " ", clock, []));
+        Assert.Equal("networkDiscoveryRuleId", Assert.Throws<ArgumentOutOfRangeException>(() => new ZabbixProxyDiscoveredHost(0, IPAddress.Parse("10.0.0.1"), clock, [])).ParamName);
+        Assert.Throws<ArgumentNullException>(() => new ZabbixProxyDiscoveredHost(5, null!, clock, []));
     }
 
     [Fact]

@@ -16,6 +16,21 @@ namespace Community.Zabbix.Tests;
 /// </summary>
 public sealed class WireReplyModelTests
 {
+    [Fact]
+    public void An_item_test_host_s_tls_connect_is_the_mode_written_as_the_api_s_number()
+    {
+        var request = new ZabbixItemTestRequest(new ZabbixItemTestItem { Key = ZabbixItemKey.Parse("agent.ping"), ValueType = 3 })
+        {
+            Host = new ZabbixItemTestHost { TlsConnect = ZabbixTlsConnectMode.Psk },
+        };
+
+        string written = JsonSerializer.Serialize(request, ZabbixServerWireJson.Default.ZabbixItemTestRequest);
+        ZabbixItemTestRequest read = JsonSerializer.Deserialize(written, ZabbixServerWireJson.Default.ZabbixItemTestRequest)!;
+
+        Assert.Contains("\"tls_connect\":2", written, StringComparison.Ordinal);
+        Assert.Equal(ZabbixTlsConnectMode.Psk, read.Host!.TlsConnect);
+    }
+
     private static CancellationToken Cancel => TestContext.Current.CancellationToken;
 
     /// <summary>A client whose exchange answers <paramref name="reply"/> and keeps what was sent.</summary>

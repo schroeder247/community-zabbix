@@ -43,6 +43,9 @@ internal static class ZabbixRequestTable
         ["history.push"] = ZabbixRequestKind.Write,
     }.ToFrozenDictionary(StringComparer.Ordinal);
 
+    /// <summary>Every request the table holds, by its name.</summary>
+    public static IEnumerable<string> Requests => s_kinds.Keys;
+
     /// <summary>What <paramref name="request"/> is: <see cref="ZabbixRequestKind.Write"/> for a name the table doesn't hold.</summary>
     /// <param name="request">The request's name, as its frame's <c>request</c> spells it.</param>
     /// <returns>The request's kind.</returns>

@@ -136,7 +136,7 @@ public sealed class ZabbixActiveProxySession : IZabbixSession, IZabbixLoggedSess
                 if (!command) return null;
                 PSObject? last = output.Count > 0 ? output[^1] : null;
                 string? info = last is null ? null : LanguagePrimitives.ConvertTo<string>(last.BaseObject);
-                return new ZabbixProxyTaskResult(ZabbixProxyTaskType.RemoteCommandResult, task.Clock, task.Ttl, status: 0, info, task.ParentTaskId ?? 0UL);
+                return new ZabbixProxyTaskResult(ZabbixProxyTaskType.RemoteCommandResult, task.Clock, task.Ttl, ZabbixProxyTaskResultStatus.Completed, info, task.ParentTaskId ?? 0UL);
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
             {
@@ -144,7 +144,7 @@ public sealed class ZabbixActiveProxySession : IZabbixSession, IZabbixLoggedSess
             }
             catch (Exception failure) when (failure is not OutOfMemoryException)
             {
-                if (command) return new ZabbixProxyTaskResult(ZabbixProxyTaskType.RemoteCommandResult, task.Clock, task.Ttl, status: 1, failure.Message, task.ParentTaskId ?? 0UL);
+                if (command) return new ZabbixProxyTaskResult(ZabbixProxyTaskType.RemoteCommandResult, task.Clock, task.Ttl, ZabbixProxyTaskResultStatus.Failed, failure.Message, task.ParentTaskId ?? 0UL);
                 ZabbixPowerShellLog.SessionTickFailed(log, "ActiveProxy", Name, failure);
                 return null;
             }

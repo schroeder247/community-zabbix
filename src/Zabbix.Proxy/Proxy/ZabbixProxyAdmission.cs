@@ -30,7 +30,7 @@ namespace Community.Zabbix.Proxy;
 /// pull, and a lookup that fails keeps the addresses the last one found, so a DNS outage doesn't refuse a sender until the
 /// configuration next changes.</item>
 /// </list>
-/// <see cref="GetRefusalReason"/> is the whole rule for one request, which the intake (<see cref="CreateWriter(ChannelWriter{ZabbixValue}, string, IPAddress, Action{ZabbixValue, string})"/>) applies
+/// <see cref="GetRefusalReason"/> is the whole rule for one request, which the intake (<see cref="CreateWriter(ChannelWriter{ZabbixValue}, ZabbixProxyTrapRequest, IPAddress, Action{ZabbixValue, string})"/>) applies
 /// before a trapped value reaches the store. <see cref="Knows"/> is the first rule alone, the store's <c>Admit</c>
 /// predicate: the store also takes what the proxy's own checks write (an External check it runs), which no request
 /// carries, so it asks for a known, enabled item of a monitored host, of any type, and leaves the type and the peer to the
@@ -178,7 +178,7 @@ public sealed partial class ZabbixProxyAdmission
     /// <summary>
     /// What the store takes, its <c>Admit</c> predicate: the host and key name an enabled item of a monitored host, of any
     /// type. The proxy's own checks write their values straight to the store, an External check's as much as a trap item's;
-    /// a value from outside has passed the item's type and <c>trapper_hosts</c> at the intake (<see cref="CreateWriter(ChannelWriter{ZabbixValue}, string, IPAddress, Action{ZabbixValue, string})"/>) first.
+    /// a value from outside has passed the item's type and <c>trapper_hosts</c> at the intake (<see cref="CreateWriter(ChannelWriter{ZabbixValue}, ZabbixProxyTrapRequest, IPAddress, Action{ZabbixValue, string})"/>) first.
     /// </summary>
     /// <param name="value">The value.</param>
     /// <returns>Whether the configuration has an enabled item of a monitored host for it.</returns>
@@ -191,16 +191,16 @@ public sealed partial class ZabbixProxyAdmission
 
     /// <summary>The whole rule for one value of one request: why it is refused, or <see langword="null"/> when it is admitted.</summary>
     /// <param name="value">The value.</param>
-    /// <param name="request">The request that carried it: <c>sender data</c> or <c>agent data</c>.</param>
+    /// <param name="request">The request that carried it.</param>
     /// <param name="peer">Who sent it.</param>
     /// <returns>The refusal, or <see langword="null"/>.</returns>
-    public string? GetRefusalReason(ZabbixValue value, string request, IPAddress? peer)
+    public string? GetRefusalReason(ZabbixValue value, ZabbixProxyTrapRequest request, IPAddress? peer)
     {
         ArgumentNullException.ThrowIfNull(value);
         if (!_config.ItemsByKey.TryGetValue((value.HostName, value.Key.ToString()), out ZabbixProxyConfigurationItem? item)) return "no such host and key in the configuration";
         if (_config.Hosts[item.HostId].Status != ZabbixHostStatus.Enabled) return "the host is not monitored";
         if (item.Status != ZabbixItemStatus.Active) return "the item is disabled";
-        if (string.Equals(request, "agent data", StringComparison.Ordinal))
+        if (request == ZabbixProxyTrapRequest.AgentData)
             return item.Type == ZabbixItemType.ZabbixActive ? null : string.Create(CultureInfo.InvariantCulture, $"item type \"{(int)item.Type}\" does not take agent data");
         switch (item.Type)
         {
@@ -219,13 +219,13 @@ public sealed partial class ZabbixProxyAdmission
 
     /// <summary>
     /// A writer that admits by this rule for one request, telling no one of a refusal; see
-    /// <see cref="CreateWriter(ChannelWriter{ZabbixValue}, string, IPAddress, Action{ZabbixValue, string})"/>.
+    /// <see cref="CreateWriter(ChannelWriter{ZabbixValue}, ZabbixProxyTrapRequest, IPAddress, Action{ZabbixValue, string})"/>.
     /// </summary>
     /// <param name="store">Where admitted values go.</param>
-    /// <param name="request">The request kind.</param>
+    /// <param name="request">The request the values arrive in.</param>
     /// <param name="peer">The request's peer.</param>
     /// <returns>The writer.</returns>
-    public ChannelWriter<ZabbixValue> CreateWriter(ChannelWriter<ZabbixValue> store, string request, IPAddress? peer) => CreateWriter(store, request, peer, refused: null);
+    public ChannelWriter<ZabbixValue> CreateWriter(ChannelWriter<ZabbixValue> store, ZabbixProxyTrapRequest request, IPAddress? peer) => CreateWriter(store, request, peer, refused: null);
 
     /// <summary>
     /// A writer that admits by this rule for one request and passes what it admits to <paramref name="store"/>: the
@@ -236,11 +236,11 @@ public sealed partial class ZabbixProxyAdmission
     /// together.
     /// </summary>
     /// <param name="store">Where admitted values go.</param>
-    /// <param name="request">The request kind.</param>
+    /// <param name="request">The request the values arrive in.</param>
     /// <param name="peer">The request's peer.</param>
     /// <param name="refused">Told of each refusal (to log and count it); none is told when <see langword="null"/>.</param>
     /// <returns>The writer.</returns>
-    public ChannelWriter<ZabbixValue> CreateWriter(ChannelWriter<ZabbixValue> store, string request, IPAddress? peer, Action<ZabbixValue, string>? refused)
+    public ChannelWriter<ZabbixValue> CreateWriter(ChannelWriter<ZabbixValue> store, ZabbixProxyTrapRequest request, IPAddress? peer, Action<ZabbixValue, string>? refused)
     {
         ArgumentNullException.ThrowIfNull(store);
         return new Intake(this, store, request, peer, refused);
@@ -341,7 +341,7 @@ public sealed partial class ZabbixProxyAdmission
     }
 
     // The per-request writer: the rule at the door, then the store.
-    private sealed class Intake(ZabbixProxyAdmission rule, ChannelWriter<ZabbixValue> store, string request, IPAddress? peer, Action<ZabbixValue, string>? refused)
+    private sealed class Intake(ZabbixProxyAdmission rule, ChannelWriter<ZabbixValue> store, ZabbixProxyTrapRequest request, IPAddress? peer, Action<ZabbixValue, string>? refused)
         : ChannelWriter<ZabbixValue>, IZabbixDurableWriter<ZabbixValue>
     {
         public override bool TryWrite(ZabbixValue item) => Admitted(item) && store.TryWrite(item);

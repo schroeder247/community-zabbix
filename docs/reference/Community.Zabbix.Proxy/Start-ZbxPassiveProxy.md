@@ -8,7 +8,7 @@ Starts a passive proxy's listener as a session: the server pushes configuration 
 ## SYNTAX
 
 ```
-Start-ZbxPassiveProxy [-Name] <string> [-AllowedPeer] <string[]> [-Address <string>] [-Port <int>] -Version <Version> [-TlsAccept <ZabbixTlsAcceptModes[]>] [-PassThru] [-PskIdentity <string>] [-Psk <SecureString>] [-Certificate <string>] [-CertificateKey <string>] [-CertificateAuthority <string>] [-CertificateRevocationList <string>] [-ServerIssuer <string>] [-ServerSubject <string>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Start-ZbxPassiveProxy [-Name] <string> [-AllowedPeer] <string[]> [-Address <IPAddress>] [-Port <int>] -Version <Version> [-TlsAccept <ZabbixTlsAcceptModes[]>] [-PassThru] [-PskIdentity <string>] [-Psk <SecureString>] [-Certificate <string>] [-CertificateKey <string>] [-CertificateAuthority <string>] [-CertificateRevocationList <string>] [-ServerIssuer <string>] [-ServerSubject <string>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -89,12 +89,12 @@ The address to bind; every interface by default.
 
 | | |
 | --- | --- |
-| Type | `string` |
+| Type | `IPAddress` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
 | Position | Named |
-| Default value | 0.0.0.0 |
+| Default value | Any |
 | Pipeline input | False |
 | Wildcards | False |
 

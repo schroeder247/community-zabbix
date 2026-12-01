@@ -225,9 +225,10 @@ public class ZabbixActiveProxy : ZabbixComponent
         ZabbixPipelines pipelines = _containerPipelines ?? (_pipelines = ZabbixPipelines.Create(typeof(ZabbixActiveProxy), Name, Options.Resilience, Loggers, Time,
             new ZabbixPipelineRole(ZabbixConnectionRole.Config, ZabbixRetryGates.Config), new ZabbixPipelineRole(ZabbixConnectionRole.Upload, ZabbixProxyPaging.UploadGate)));
         ZabbixProxyStatisticsCallback? onStatistics = Options.StatisticsHandler;
+        ZabbixProxyQueueCallback? onQueue = Options.QueueHandler;
         // No trapper (UseTrapper false): the proxy takes no values from agents or senders, only its providers' and stores'.
         _trapper = Options.UseTrapper
-            ? new ZabbixListener(Options.Trapper, (request, cancellation) => HandleAsync(stores, onStatistics, request, cancellation), _transport ?? ZabbixSocketTransport.Create(Loggers), Loggers, Time, _meters)
+            ? new ZabbixListener(Options.Trapper, (request, cancellation) => HandleAsync(stores, onStatistics, onQueue, request, cancellation), _transport ?? ZabbixSocketTransport.Create(Loggers), Loggers, Time, _meters)
             : null;
         ZabbixListener? trapper = _trapper;
         // What the builder's AddProvider and OnTask gave, read with the rest of the options at start.
@@ -320,14 +321,15 @@ public class ZabbixActiveProxy : ZabbixComponent
     }
 
 
-    private ValueTask<ReadOnlyMemory<byte>> HandleAsync(ZabbixProxyStores stores, ZabbixProxyStatisticsCallback? onStatistics, ZabbixRequest request, CancellationToken cancellationToken)
+    private ValueTask<ReadOnlyMemory<byte>> HandleAsync(ZabbixProxyStores stores, ZabbixProxyStatisticsCallback? onStatistics, ZabbixProxyQueueCallback? onQueue, ZabbixRequest request,
+        CancellationToken cancellationToken)
     {
         string kind = ZabbixProxyPaging.KindOf(request.Payload);
         return kind switch
         {
             "active checks" => ValueTask.FromResult(ZabbixProxyPaging.ActiveChecks(request, Configuration, _autoregistrations, stores.Autoregistration)),
             ZabbixProxyPaging.Heartbeat => ValueTask.FromResult(ReadOnlyMemory<byte>.Empty),          // no reply, as upstream's trapper gives none
-            "zabbix.stats" => ZabbixProxyPaging.StatsAsync(request, onStatistics, _logger, Name, cancellationToken),
+            "zabbix.stats" => ZabbixProxyPaging.StatsAsync(request, onStatistics, onQueue, _logger, Name, cancellationToken),
             _ => ZabbixProxyPaging.TrapAsync(request, kind, Admission, _agentSessions, stores.History, Name, Time, Loggers, _meters, _logger, _telemetry, cancellationToken),
         };
     }

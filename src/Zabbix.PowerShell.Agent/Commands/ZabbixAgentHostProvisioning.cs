@@ -149,7 +149,7 @@ internal static class ZabbixAgentHostProvisioning
     }
 
     /// <summary>The item type a session's keys are checked with: a passive agent is polled (Zabbix agent), an active one sends (active checks).</summary>
-    internal static ZabbixItemType ItemTypeOf(ZabbixAgentSession? session) => session?.Kind == "passive" ? ZabbixItemType.Zabbix : ZabbixItemType.ZabbixActive;
+    internal static ZabbixItemType ItemTypeOf(ZabbixAgentSession? session) => session?.Kind == ZabbixAgentKind.Passive ? ZabbixItemType.Zabbix : ZabbixItemType.ZabbixActive;
 
     /// <summary>Removes the items in <paramref name="record"/> not in <paramref name="stillHandled"/> and stops tracking them.</summary>
     public static async Task RemoveStaleAsync(ZabbixClient client, ZabbixAgentHostRecord record, IReadOnlyList<string> stillHandled, CancellationToken cancellationToken)

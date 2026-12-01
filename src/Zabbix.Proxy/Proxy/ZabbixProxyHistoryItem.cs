@@ -30,22 +30,23 @@ public sealed record ZabbixProxyHistoryItem
     /// <param name="sequence">The store's sequence, the row's <c>id</c> on the wire.</param>
     /// <param name="itemId">The item.</param>
     /// <param name="clock">When the value was taken, to 100 ns (the wire's <c>clock</c> and <c>ns</c>).</param>
-    /// <param name="value">The value, or the not-supported reason when <paramref name="state"/> is 1; absent (a row that
-    /// carries no value, <c>ZBX_PROXY_HISTORY_FLAG_NOVALUE</c>) when <see langword="null"/>.</param>
-    /// <param name="state">1 when the item is not supported; <see langword="null"/> for a supported value, as upstream
-    /// writes it only when it is not <c>ITEM_STATE_NORMAL</c>.</param>
-    public ZabbixProxyHistoryItem(long sequence, ulong itemId, DateTimeOffset clock, string? value, int? state)
+    /// <param name="value">The value, or the not-supported reason when <paramref name="state"/> is
+    /// <see cref="ZabbixItemState.NotSupported"/>; absent (a row that carries no value, <c>ZBX_PROXY_HISTORY_FLAG_NOVALUE</c>)
+    /// when <see langword="null"/>.</param>
+    /// <param name="state"><see cref="ZabbixItemState.NotSupported"/> when the item is not supported; <see langword="null"/> for
+    /// a supported value, as upstream writes it only when it is not <c>ITEM_STATE_NORMAL</c>.</param>
+    public ZabbixProxyHistoryItem(long sequence, ulong itemId, DateTimeOffset clock, string? value, ZabbixItemState? state)
         : this(sequence, itemId, ZabbixClock.FromDateTimeOffset(clock), value, state)
     {
     }
 
     [JsonConstructor]
-    internal ZabbixProxyHistoryItem(long sequence, ulong itemId, string? value, int? state)
+    internal ZabbixProxyHistoryItem(long sequence, ulong itemId, string? value, ZabbixItemState? state)
         : this(sequence, itemId, default(ZabbixClock), value, state)
     {
     }
 
-    internal ZabbixProxyHistoryItem(long sequence, ulong itemId, ZabbixClock clock, string? value, int? state = null)
+    internal ZabbixProxyHistoryItem(long sequence, ulong itemId, ZabbixClock clock, string? value, ZabbixItemState? state = null)
     {
         Sequence = sequence;
         ItemId = itemId;
@@ -66,13 +67,13 @@ public sealed record ZabbixProxyHistoryItem
     [JsonIgnore]
     public DateTimeOffset Clock { get => Exact.ToDateTimeOffset(); init => Exact = ZabbixClock.FromDateTimeOffset(value); }
 
-    /// <summary>Gets the value, or the not-supported reason when <see cref="State"/> is 1; <see langword="null"/> for a row that carries no value.</summary>
+    /// <summary>Gets the value, or the not-supported reason when <see cref="State"/> is <see cref="ZabbixItemState.NotSupported"/>; <see langword="null"/> for a row that carries no value.</summary>
     [JsonPropertyName("value")]
     public string? Value { get; init; }
 
-    /// <summary>Gets 1 when the item is not supported; <see langword="null"/> for a supported value.</summary>
+    /// <summary>Gets <see cref="ZabbixItemState.NotSupported"/> when the item is not supported; <see langword="null"/> for a supported value.</summary>
     [JsonPropertyName("state")]
-    public int? State { get; init; }
+    public ZabbixItemState? State { get; init; }
 
     internal ZabbixClock Exact { get; init; }
 

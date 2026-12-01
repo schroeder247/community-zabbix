@@ -22,13 +22,13 @@ public sealed record ZabbixProxyDataRequest
     /// <param name="autoregistration">The unknown active-agent hosts offered for registration.</param>
     /// <param name="availability">The interface availability changes.</param>
     /// <param name="tasks">The task results.</param>
-    /// <param name="more">Whether more waits behind the page; <see langword="null"/> when nothing does, as the tag is then left out.</param>
+    /// <param name="more">Whether more waits behind the page; <see cref="ZabbixProxyBacklog.None"/> when nothing does, and the tag is then left out.</param>
     /// <param name="version">The protocol version the proxy announces.</param>
     /// <param name="clock">When the page was sent, to 100 ns.</param>
     /// <param name="proxyDelay">How long the oldest value left behind has waited, to the second; <see langword="null"/> when none has.</param>
     public ZabbixProxyDataRequest(string? request, string? host, string session, IReadOnlyList<ZabbixProxyHistoryItem>? history, IReadOnlyList<ZabbixProxyDiscoveryItem>? discovery,
         IReadOnlyList<ZabbixProxyAutoregistrationItem>? autoregistration, IReadOnlyList<ZabbixProxyAvailabilityItem>? availability, IReadOnlyList<ZabbixProxyTaskResult>? tasks,
-        ZabbixProxyBacklog? more, Version version, DateTimeOffset clock, TimeSpan? proxyDelay)
+        ZabbixProxyBacklog more, Version version, DateTimeOffset clock, TimeSpan? proxyDelay)
         : this(request, host, session, history, discovery, autoregistration, availability, tasks, more, version, proxyDelay)
     {
         Exact = ZabbixClock.FromDateTimeOffset(clock);
@@ -37,7 +37,7 @@ public sealed record ZabbixProxyDataRequest
     [JsonConstructor]
     internal ZabbixProxyDataRequest(string? request, string? host, string session, IReadOnlyList<ZabbixProxyHistoryItem>? history, IReadOnlyList<ZabbixProxyDiscoveryItem>? discovery,
         IReadOnlyList<ZabbixProxyAutoregistrationItem>? autoregistration, IReadOnlyList<ZabbixProxyAvailabilityItem>? availability, IReadOnlyList<ZabbixProxyTaskResult>? tasks,
-        ZabbixProxyBacklog? more, Version version, TimeSpan? proxyDelay)
+        ZabbixProxyBacklog more, Version version, TimeSpan? proxyDelay)
     {
         Request = request;
         Host = host;
@@ -84,9 +84,10 @@ public sealed record ZabbixProxyDataRequest
     [JsonPropertyName("tasks")]
     public IReadOnlyList<ZabbixProxyTaskResult>? Tasks { get; init; }
 
-    /// <summary>Gets whether more waits behind the page; <see langword="null"/> when nothing does.</summary>
+    /// <summary>Gets whether more waits behind the page; <see cref="ZabbixProxyBacklog.None"/>, the tag left out, when nothing does.</summary>
     [JsonPropertyName("more")]
-    public ZabbixProxyBacklog? More { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public ZabbixProxyBacklog More { get; init; }
 
     /// <summary>Gets the protocol version the proxy announces.</summary>
     [JsonPropertyName("version")]

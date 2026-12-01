@@ -113,8 +113,11 @@ public sealed class ZabbixProxyOptions : IValidatableObject
     /// <summary>What may veto a configuration the server pushes to a passive proxy; code only. Without it, every one is taken.</summary>
     internal ZabbixPassiveProxyConfigurationCallback? ConfigurationHandler { get; set; }
 
-    /// <summary>What answers <c>zabbix.stats</c> on either proxy; code only. Without it, the reply's <c>data</c> is empty.</summary>
+    /// <summary>What answers <c>zabbix.stats</c> for the internal statistics on either proxy; code only. Without it, the reply's <c>data</c> is empty.</summary>
     internal ZabbixProxyStatisticsCallback? StatisticsHandler { get; set; }
+
+    /// <summary>What answers <c>zabbix.stats</c> for the queue on either proxy; code only. Without it, the reply's <c>data</c> is empty.</summary>
+    internal ZabbixProxyQueueCallback? QueueHandler { get; set; }
 
     /// <summary>DNS for the names in items' allowed hosts; code only (tests).</summary>
     internal ZabbixPeerResolverCallback? Resolve { get; set; }
