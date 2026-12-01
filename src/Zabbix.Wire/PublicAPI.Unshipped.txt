@@ -18,6 +18,7 @@ Community.Zabbix.Protocol.ZabbixExchangeOptions.None = 0 -> Community.Zabbix.Pro
 Community.Zabbix.Protocol.ZabbixWireLink
 Community.Zabbix.Protocol.ZabbixWireLink.AsExchange() -> System.Func<System.ReadOnlyMemory<byte>, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<System.ReadOnlyMemory<byte>>>!
 Community.Zabbix.Protocol.ZabbixWireLink.AsExchange(Community.Zabbix.Protocol.ZabbixExchangeOptions options) -> System.Func<System.ReadOnlyMemory<byte>, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<System.ReadOnlyMemory<byte>>>!
+Community.Zabbix.Protocol.ZabbixWireLink.AsExchange(Community.Zabbix.Protocol.ZabbixExchangeOptions options, System.TimeSpan exchangeTimeout) -> System.Func<System.ReadOnlyMemory<byte>, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<System.ReadOnlyMemory<byte>>>!
 Community.Zabbix.Protocol.ZabbixWireLink.AsNotification() -> System.Func<System.ReadOnlyMemory<byte>, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask>!
 Community.Zabbix.Protocol.ZabbixWireLink.Dispose() -> void
 Community.Zabbix.Protocol.ZabbixWireLink.First.get -> System.Net.DnsEndPoint!

@@ -14,7 +14,8 @@ namespace Community.Zabbix.Proxy;
 
 /// <summary>
 /// Decides which trapped values a proxy takes, by the proxy's own <c>sender_item_validator</c> and
-/// <c>agent_item_validator</c> rules (<c>zbxdbwrap/proxy.c</c>); built once per configuration revision.
+/// <c>agent_item_validator</c> rules (<c>zbxdbwrap/proxy.c</c>); built for each configuration revision, its DNS names
+/// looked up again at each configuration pull.
 /// </summary>
 /// <remarks>
 /// <list type="bullet">
@@ -25,7 +26,9 @@ namespace Community.Zabbix.Proxy;
 /// <item>a trap's peer must be in the item's <c>trapper_hosts</c>, user macros resolved (host, then its templates, then
 /// global — 8.0 items default to <c>{$TRAPPER.ALLOWED_HOSTS}</c>, <c>127.0.0.1,::1</c>): IPs, CIDR blocks and DNS names,
 /// an IPv4-mapped peer matching its IPv4 form. An empty list admits everyone on a 7.x protocol and no one from 8.0
-/// (by the protocol version the server announced).</item>
+/// (by the protocol version the server announced). A proxy looks a name up when it takes a configuration and again at each
+/// pull, and a lookup that fails keeps the addresses the last one found, so a DNS outage doesn't refuse a sender until the
+/// configuration next changes.</item>
 /// </list>
 /// <see cref="GetRefusalReason"/> is the whole rule for one request, which the intake (<see cref="CreateWriter(ChannelWriter{ZabbixValue}, string, IPAddress, Action{ZabbixValue, string})"/>) applies
 /// before a trapped value reaches the store. <see cref="Knows"/> is the first rule alone, the store's <c>Admit</c>
@@ -39,16 +42,18 @@ public sealed partial class ZabbixProxyAdmission
 {
     private readonly ZabbixProxyConfiguration _config;
     private readonly FrozenDictionary<ulong, PeerList> _peers;              // by item id, trap items only
+    private readonly FrozenDictionary<string, IPNetwork[]> _names;          // each name in the lists, as the last lookup that worked found it
 
-    private ZabbixProxyAdmission(ZabbixProxyConfiguration config, ZabbixComponentVersion protocol, FrozenDictionary<ulong, PeerList> peers)
+    private ZabbixProxyAdmission(ZabbixProxyConfiguration config, ZabbixComponentVersion protocol, FrozenDictionary<ulong, PeerList> peers, FrozenDictionary<string, IPNetwork[]> names)
     {
         _config = config;
         ProtocolVersion = protocol;
         _peers = peers;
+        _names = names;
     }
 
     /// <summary>Nothing is admitted: no configuration yet.</summary>
-    public static ZabbixProxyAdmission Empty { get; } = new(ZabbixProxyConfiguration.Empty, ZabbixProxyProtocol.Default, FrozenDictionary<ulong, PeerList>.Empty);
+    public static ZabbixProxyAdmission Empty { get; } = new(ZabbixProxyConfiguration.Empty, ZabbixProxyProtocol.Default, FrozenDictionary<ulong, PeerList>.Empty, FrozenDictionary<string, IPNetwork[]>.Empty);
 
     /// <summary>The configuration the rule was built from.</summary>
     public ZabbixProxyConfiguration Configuration => _config;
@@ -73,11 +78,12 @@ public sealed partial class ZabbixProxyAdmission
 
     /// <summary>
     /// Builds the rule for a configuration: resolves every trap item's <c>trapper_hosts</c> (macros, then DNS names)
-    /// once, so a trap costs a lookup and a prefix compare.
+    /// now, so a trap costs a lookup and a prefix compare.
     /// </summary>
     /// <param name="config">The proxy's configuration, whose trap items' <c>trapper_hosts</c> the rule resolves.</param>
     /// <param name="protocol">The protocol version the proxy speaks.</param>
-    /// <param name="resolve">DNS; <see cref="Dns.GetHostAddressesAsync(string, CancellationToken)"/> when <see langword="null"/>.</param>
+    /// <param name="resolve">DNS; <see cref="Dns.GetHostAddressesAsync(string, CancellationToken)"/> when <see langword="null"/>. A lookup
+    /// that throws <see cref="SocketException"/> finds no one.</param>
     /// <param name="cancellationToken">A cancellation token.</param>
     /// <returns>The rule.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="config"/> or <paramref name="protocol"/> is <see langword="null"/>.</exception>
@@ -85,7 +91,7 @@ public sealed partial class ZabbixProxyAdmission
     {
         ArgumentNullException.ThrowIfNull(config);
         ArgumentNullException.ThrowIfNull(protocol);
-        return BuildCoreAsync(config, ZabbixComponentVersion.FromVersion(protocol), resolve, cancellationToken);
+        return BuildCoreAsync(config, ZabbixComponentVersion.FromVersion(protocol), resolve, FrozenDictionary<string, IPNetwork[]>.Empty, cancellationToken);
     }
 
     /// <summary>Builds the rule for a configuration, for the protocol version as the protocol compares it.</summary>
@@ -97,16 +103,30 @@ public sealed partial class ZabbixProxyAdmission
     internal static ValueTask<ZabbixProxyAdmission> CreateAsync(ZabbixProxyConfiguration config, ZabbixComponentVersion protocol, ZabbixPeerResolverCallback? resolve, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(config);
-        return BuildCoreAsync(config, protocol, resolve, cancellationToken);
+        return BuildCoreAsync(config, protocol, resolve, FrozenDictionary<string, IPNetwork[]>.Empty, cancellationToken);
     }
 
-    private static async ValueTask<ZabbixProxyAdmission> BuildCoreAsync(ZabbixProxyConfiguration config, ZabbixComponentVersion protocol, ZabbixPeerResolverCallback? resolve, CancellationToken cancellationToken)
+    /// <summary>
+    /// The rule after this one, at a configuration pull: for <paramref name="config"/> when the server handed over another
+    /// configuration or the protocol changed, and otherwise this rule with its names looked up again. Either way a lookup
+    /// that fails keeps the addresses this rule holds for the name, so a name looked up while DNS was down isn't held for
+    /// as long as the configuration stays the same.
+    /// </summary>
+    /// <param name="config">The configuration pulled: the one this rule holds when nothing changed.</param>
+    /// <param name="protocol">The protocol version the proxy speaks now.</param>
+    /// <param name="resolve">DNS; the system's when <see langword="null"/>.</param>
+    /// <param name="cancellationToken">A cancellation token.</param>
+    /// <returns>The rule: this one when nothing changed and it names no one by name.</returns>
+    internal async ValueTask<ZabbixProxyAdmission> NextAsync(ZabbixProxyConfiguration config, ZabbixComponentVersion protocol, ZabbixPeerResolverCallback? resolve, CancellationToken cancellationToken)
     {
-        resolve ??= static async (name, token) =>
-        {
-            try { return await Dns.GetHostAddressesAsync(name, token).ConfigureAwait(false); }
-            catch (SocketException) { return []; }                                        // a name that does not resolve admits no one
-        };
+        if (!ReferenceEquals(config, _config) || protocol != ProtocolVersion) return await BuildCoreAsync(config, protocol, resolve, _names, cancellationToken).ConfigureAwait(false);
+        if (_names.Count == 0) return this;
+        return new ZabbixProxyAdmission(_config, ProtocolVersion, _peers, await LookUpAsync(_names.Keys, resolve, _names, cancellationToken).ConfigureAwait(false));
+    }
+
+    private static async ValueTask<ZabbixProxyAdmission> BuildCoreAsync(ZabbixProxyConfiguration config, ZabbixComponentVersion protocol, ZabbixPeerResolverCallback? resolve,
+        FrozenDictionary<string, IPNetwork[]> last, CancellationToken cancellationToken)
+    {
         bool strict = ZabbixProxyProtocol.DeniesEmptyTrapperHosts(protocol);
         var byText = new Dictionary<string, PeerList>(StringComparer.Ordinal);
         var peers = new Dictionary<ulong, PeerList>();
@@ -122,12 +142,37 @@ public sealed partial class ZabbixProxyAdmission
             string resolved = config.Hosts.TryGetValue(item.HostId, out ZabbixProxyConfigurationHost? host) ? ResolveMacros(written, host, config) : written;
             if (!byText.TryGetValue(resolved, out PeerList? list))
             {
-                list = await PeerList.ParseAsync(resolved, resolve, cancellationToken).ConfigureAwait(false);
+                list = PeerList.Parse(resolved);
                 byText[resolved] = list;
             }
             peers[item.ItemId] = list;
         }
-        return new ZabbixProxyAdmission(config, protocol, peers.ToFrozenDictionary());
+        FrozenDictionary<string, IPNetwork[]> names = await LookUpAsync(byText.Values.SelectMany(static list => list.Names), resolve, last, cancellationToken).ConfigureAwait(false);
+        return new ZabbixProxyAdmission(config, protocol, peers.ToFrozenDictionary(), names);
+    }
+
+    // Each name looked up now. A lookup that fails (the resolver's SocketException: no answer, no such name) keeps the
+    // addresses the last one that worked found; a name never found admits no one, as upstream's getaddrinfo that fails.
+    private static async ValueTask<FrozenDictionary<string, IPNetwork[]>> LookUpAsync(IEnumerable<string> names, ZabbixPeerResolverCallback? resolve, FrozenDictionary<string, IPNetwork[]> last,
+        CancellationToken cancellationToken)
+    {
+        var found = new Dictionary<string, IPNetwork[]>(StringComparer.Ordinal);
+        foreach (string name in names)
+        {
+            if (found.ContainsKey(name)) continue;
+            try
+            {
+                IReadOnlyList<IPAddress> addresses;
+                if (resolve is null) addresses = await Dns.GetHostAddressesAsync(name, cancellationToken).ConfigureAwait(false);
+                else addresses = await resolve(name, cancellationToken).ConfigureAwait(false);
+                found[name] = [.. addresses.Select(PeerList.Single)];
+            }
+            catch (SocketException)
+            {
+                found[name] = last.GetValueOrDefault(name) ?? [];
+            }
+        }
+        return found.ToFrozenDictionary(StringComparer.Ordinal);
     }
 
     /// <summary>
@@ -167,7 +212,7 @@ public sealed partial class ZabbixProxyAdmission
             default:
                 return string.Create(CultureInfo.InvariantCulture, $"item type \"{(int)item.Type}\" cannot be used with traps");
         }
-        return _peers.TryGetValue(item.ItemId, out PeerList? allowed) && allowed.Contains(peer)
+        return _peers.TryGetValue(item.ItemId, out PeerList? allowed) && allowed.Contains(peer, _names)
             ? null
             : $"connection from \"{peer}\" rejected, allowed hosts: \"{string.Join(',', item.TrapperHosts)}\"";
     }
@@ -236,46 +281,56 @@ public sealed partial class ZabbixProxyAdmission
 
     /// <summary>
     /// An item's allowed peers, as <c>zbx_tcp_check_allowed_peers_info</c> reads them: comma-separated, each an address, a
-    /// CIDR block or a DNS name (resolved when the rule is built). An empty list admits no one. Parsed here rather than by
-    /// <see cref="IPNetwork.Parse(string)"/> alone, which throws on a bare address and a name.
+    /// CIDR block or a DNS name (looked up by the rule, <see cref="LookUpAsync"/>). An empty list admits no one. Parsed here
+    /// rather than by <see cref="IPNetwork.Parse(string)"/> alone, which throws on a bare address and a name.
     /// </summary>
     private sealed class PeerList
     {
         private readonly IPNetwork[] _networks;
         private readonly bool _everyone;
 
-        private PeerList(IPNetwork[] networks, bool everyone)
+        private PeerList(IPNetwork[] networks, string[] names, bool everyone)
         {
             _networks = networks;
+            Names = names;
             _everyone = everyone;
         }
 
-        public static PeerList Everyone { get; } = new([], everyone: true);
+        public static PeerList Everyone { get; } = new([], [], everyone: true);
 
-        // Each entry of the resolved text: an address or a block as itself, anything else a name resolved now; an entry
-        // a macro left as it was resolves to no one.
-        public static async ValueTask<PeerList> ParseAsync(string text, ZabbixPeerResolverCallback resolve, CancellationToken cancellationToken)
+        /// <summary>The list's DNS names, which the rule looks up.</summary>
+        public string[] Names { get; }
+
+        // Each entry of the resolved text: an address or a block as itself, anything else a name; an entry a macro left as
+        // it was finds no one.
+        public static PeerList Parse(string text)
         {
             var networks = new List<IPNetwork>();
+            var names = new List<string>();
             foreach (ZabbixPeer entry in ZabbixPeer.FromReply(text))
             {
                 if (entry.Network is { } block) networks.Add(Normalise(block));
-                else if (entry.ToString() is { Length: > 0 } name) foreach (IPAddress resolved in await resolve(name, cancellationToken).ConfigureAwait(false)) networks.Add(Single(resolved));
+                else if (entry.ToString() is { Length: > 0 } name) names.Add(name);
             }
-            return new PeerList([.. networks], everyone: false);
+            return new PeerList([.. networks], [.. names], everyone: false);
         }
 
-        public bool Contains(IPAddress? peer)
+        // Whether the peer is in the list: its addresses and blocks, then its names as the rule last found them.
+        public bool Contains(IPAddress? peer, FrozenDictionary<string, IPNetwork[]> found)
         {
             if (_everyone) return true;
             if (peer is null) return false;
             IPAddress address = peer.IsIPv4MappedToIPv6 ? peer.MapToIPv4() : peer;
             foreach (IPNetwork network in _networks)
                 if (network.Contains(address)) return true;
+            foreach (string name in Names)
+                if (found.TryGetValue(name, out IPNetwork[]? hosts))
+                    foreach (IPNetwork host in hosts)
+                        if (host.Contains(address)) return true;
             return false;
         }
 
-        private static IPNetwork Single(IPAddress address)
+        public static IPNetwork Single(IPAddress address)
         {
             IPAddress plain = address.IsIPv4MappedToIPv6 ? address.MapToIPv4() : address;
             return new IPNetwork(plain, plain.AddressFamily == AddressFamily.InterNetwork ? 32 : 128);

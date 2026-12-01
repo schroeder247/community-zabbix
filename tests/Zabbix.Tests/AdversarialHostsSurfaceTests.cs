@@ -230,7 +230,7 @@ public sealed class AdversarialHostsSurfaceTests
     }
 
     [Fact]
-    public void A_delta_that_removes_several_hosts_removes_exactly_their_items_and_active_checks_answer_a_host_from_its_own()
+    public async Task A_delta_that_removes_several_hosts_removes_exactly_their_items_and_active_checks_answer_a_host_from_its_own()
     {
         const string Full = """
             {"full_sync":1,"config_revision":1,"data":{
@@ -242,7 +242,9 @@ public sealed class AdversarialHostsSurfaceTests
         ZabbixProxyConfiguration held = ZabbixProxyConfiguration.Empty.Merge(full.RootElement);
 
         ZabbixProxyConfiguration removed = held.Merge(delta.RootElement);
-        ReadOnlyMemory<byte> answer = ZabbixProxyPaging.ActiveChecks(new ZabbixRequest("""{"request":"active checks","host":"c"}"""u8.ToArray(), null), removed);
+        await using var autoregistration = new Storage.ZabbixMemoryStore<ZabbixProxyAutoregistrationItem>();
+        ReadOnlyMemory<byte> answer = ZabbixProxyPaging.ActiveChecks(new ZabbixRequest("""{"request":"active checks","host":"c"}"""u8.ToArray(), null), removed,
+            new ZabbixProxyAutoregistrations(TimeProvider.System), autoregistration);
 
         Assert.Equal<ulong>([102, 103], removed.Items.Keys.Order());
         Assert.Equal([12L], removed.ItemsByHost.Keys);

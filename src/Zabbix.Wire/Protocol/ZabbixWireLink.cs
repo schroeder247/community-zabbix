@@ -104,6 +104,32 @@ public sealed class ZabbixWireLink : IDisposable
     public ZabbixExchangeCallback AsExchange(ZabbixExchangeOptions options)
         => _link.Exchange(options.HasFlag(ZabbixExchangeOptions.FollowRedirects), options.HasFlag(ZabbixExchangeOptions.AcceptLargeReplies));
 
+    /// <summary>
+    /// Returns the link as a request/reply exchange, as <see cref="AsExchange(ZabbixExchangeOptions)"/> does, whose request and
+    /// reply may take <paramref name="exchangeTimeout"/> once a node is connected. The connect and the TLS handshake keep
+    /// <see cref="ZabbixConnectionOptions.Timeout"/>, and a timeout shorter than it leaves it as it is. A proxy's configuration
+    /// takes upstream's 600 seconds (<c>proxyconfig.c</c>), so a large one isn't cut at the connection's timeout and asked for
+    /// again for ever.
+    /// </summary>
+    /// <param name="options">How the exchange treats a reply.</param>
+    /// <param name="exchangeTimeout">How long the request and its reply may take once a node is connected.</param>
+    /// <returns>The exchange, which uses this link for as long as the link lives.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="exchangeTimeout"/> is zero, negative, or longer than a timer waits (about 49 days).</exception>
+    /// <example>
+    /// <code language="csharp">
+    /// ZabbixExchangeCallback configuration = link.AsExchange(ZabbixExchangeOptions.AcceptLargeReplies, TimeSpan.FromSeconds(600));
+    /// </code>
+    /// </example>
+    public ZabbixExchangeCallback AsExchange(ZabbixExchangeOptions options, TimeSpan exchangeTimeout)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(exchangeTimeout, TimeSpan.Zero);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(exchangeTimeout, s_longestTimer);
+        return _link.Exchange(options.HasFlag(ZabbixExchangeOptions.FollowRedirects), options.HasFlag(ZabbixExchangeOptions.AcceptLargeReplies), exchangeTimeout);
+    }
+
+    // The longest a timer waits: CancellationTokenSource.CancelAfter refuses more.
+    private static readonly TimeSpan s_longestTimer = TimeSpan.FromMilliseconds(uint.MaxValue - 1);
+
     /// <summary>What certificate mode read, held until the link is disposed; <see langword="null"/> in the other modes.</summary>
     internal ZabbixCertificateTrust? Trust => _link.Trust;
 

@@ -152,6 +152,12 @@ These are the known gaps and deliberate limits of the alpha, before 1.0.0.
   agent sessions of the proxy and of the active agent do not survive a restart: each `ZabbixActiveAgent` starts a
   new random session id, so a restart starts a new session on the server. A passive proxy requires
   `ZabbixProxyOptions.Version`, because the server never tells a passive proxy its own version.
+- **A proxy's autoregistration rows say less than upstream's.** An agent the configuration doesn't know is offered to the
+  server's autoregistration with its host name, `host_metadata`, address (its `ip`, or the connection's) and port, at most once
+  every 120 seconds unless one of them changes, as Zabbix's proxy offers it. The row carries no DNS name (upstream looks the
+  address up), no `HostInterface` and no TLS state, since the listener doesn't hand a handler the connection's; the proxy doesn't
+  check the server's TLS settings for autoregistration either. An agent's `active check heartbeat` is taken without a reply and
+  not forwarded, so the server doesn't see an active agent's availability through an SDK proxy.
 - **A proxy forwards raw values.** The proxies carry what agents and senders send them to the server as it arrived:
   they do no preprocessing, poll nothing themselves (no interface checks, low-level discovery or web scenarios), and
   keep a value's item, time, value and state only. A log item's read position is not kept (an agent's active checks

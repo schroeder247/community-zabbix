@@ -115,6 +115,10 @@ internal static partial class ProxyLog
     [LoggerMessage(EventId = 7033, Level = LogLevel.Warning, Message = "Proxy {Proxy}: the stats provider failed")]
     public static partial void ProxyStatsProviderFailed(ILogger logger, string proxy, Exception exception);
 
+    /// <summary>A registered <see cref="ZabbixPassiveProxyConfigurationCallback"/> threw on an incoming configuration; the server is answered "failed" and the held configuration is kept.</summary>
+    [LoggerMessage(EventId = 7034, Level = LogLevel.Warning, Message = "Proxy {Proxy}: the configuration handler failed on revision {Revision}; the held configuration is kept")]
+    public static partial void ProxyConfigHandlerFailed(ILogger logger, string proxy, long revision, Exception exception);
+
     // ----- 704x: pages the server refuses for their content -------------------------------------------------------
 
     /// <summary>

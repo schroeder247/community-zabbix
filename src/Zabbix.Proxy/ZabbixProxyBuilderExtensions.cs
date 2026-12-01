@@ -2,6 +2,7 @@
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
+using System.Text.Json;
 using Community.Zabbix.Proxy;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -100,6 +101,22 @@ public static class ZabbixProxyBuilderExtensions
             ArgumentNullException.ThrowIfNull(builder);
             ArgumentNullException.ThrowIfNull(handler);
             builder.Services.Configure<ZabbixProxyOptions>(builder.Name, options => options.TaskHandler = handler);
+            return builder;
+        }
+
+        /// <summary>
+        /// Answers the <c>zabbix.stats</c> requests the proxy receives with what <paramref name="handler"/> returns, as the
+        /// reply's <c>data</c>. Without it, or when it answers <see langword="null"/> or throws, the reply is <c>success</c> with
+        /// an empty <c>data</c>, and a failure is logged. A later <c>OnStatistics</c> replaces it.
+        /// </summary>
+        /// <param name="handler">Takes the request, the internal statistics or the queue's, and answers the reply's <c>data</c>.</param>
+        /// <returns>The builder.</returns>
+        /// <exception cref="ArgumentNullException"><paramref name="handler"/> is <see langword="null"/>.</exception>
+        public TBuilder OnStatistics(Func<ZabbixProxyStatisticsRequest, CancellationToken, ValueTask<IReadOnlyDictionary<string, JsonElement>?>> handler)
+        {
+            ArgumentNullException.ThrowIfNull(builder);
+            ArgumentNullException.ThrowIfNull(handler);
+            builder.Services.Configure<ZabbixProxyOptions>(builder.Name, options => options.StatisticsHandler = handler);
             return builder;
         }
 

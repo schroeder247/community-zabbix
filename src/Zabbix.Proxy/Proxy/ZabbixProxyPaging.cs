@@ -115,6 +115,9 @@ internal static class ZabbixProxyPaging
         public ZabbixAgentSession? Session(ulong hostId, string session) => sessions.Get(hostId, session);
     }
 
+    /// <summary>The request an active agent sends between its <c>active checks</c>: taken without a reply, as upstream's trapper takes it.</summary>
+    public const string Heartbeat = "active check heartbeat";
+
     /// <summary>
     /// Answers <c>active checks</c> from the configuration the proxy already holds, so an agent can poll a passive
     /// proxy directly. The shape and the refusals are
@@ -122,9 +125,13 @@ internal static class ZabbixProxyPaging
     /// "data":[{"itemid":…,"key":…,"delay":…,"lastlogsize":0,"mtime":0,"timeout":…}]}</c>, or <c>{"response":"failed",
     /// "info":"host [%s] not found"}</c> / <c>"host \"%s\" not monitored"</c>. Upstream also tracks a per-agent session so a
     /// repeat with the same revision gets no <c>data</c> at all; this proxy answers every call in full: a larger reply than
-    /// upstream's, not a wrong one, and no per-agent session store to own for it.
+    /// upstream's, not a wrong one, and no per-agent session store to own for it. A host the configuration doesn't know is
+    /// offered to the server's autoregistration (<paramref name="autoregistrations"/>), at the address it names
+    /// (<c>ip</c>) or the connection's, as upstream offers it; a proxy that holds no configuration yet offers none, since it
+    /// can't tell an unknown host from one it hasn't pulled.
     /// </summary>
-    public static ReadOnlyMemory<byte> ActiveChecks(ZabbixRequest request, ZabbixProxyConfiguration config)
+    public static ReadOnlyMemory<byte> ActiveChecks(ZabbixRequest request, ZabbixProxyConfiguration config, ZabbixProxyAutoregistrations autoregistrations,
+        ZabbixStore<ZabbixProxyAutoregistrationItem> autoregistrationStore)
     {
         ZabbixActiveChecksRequest? ask;
         try
@@ -136,7 +143,14 @@ internal static class ZabbixProxyPaging
             return ActiveChecksFailed(failure.Message);
         }
         if (ask?.Host is not { Length: > 0 } host) return ActiveChecksFailed("no host name was sent");
-        if (!config.HostsByName.TryGetValue(host, out ZabbixProxyConfigurationHost? found)) return ActiveChecksFailed($"host [{host}] not found");
+        if (!config.HostsByName.TryGetValue(host, out ZabbixProxyConfigurationHost? found))
+        {
+            IPAddress? address = IPAddress.TryParse(ask.IP, out IPAddress? named) ? named : (request.Peer as IPEndPoint)?.Address;
+            if (config.ConfigurationRevision != 0 && address is not null)
+                autoregistrations.Offer(host, ask.HostMetadata, address.IsIPv4MappedToIPv6 ? address.MapToIPv4() : address, ask.Port is >= 0 and <= ushort.MaxValue ? ask.Port : null,
+                    autoregistrationStore);
+            return ActiveChecksFailed($"host [{host}] not found");
+        }
         if (found.Status != ZabbixHostStatus.Enabled) return ActiveChecksFailed($"host \"{host}\" not monitored");
 
         var assignments = new List<ZabbixItemAssignment>();
@@ -159,6 +173,52 @@ internal static class ZabbixProxyPaging
 
     private static ReadOnlyMemory<byte> ActiveChecksFailed(string info)
         => JsonSerializer.SerializeToUtf8Bytes(new ZabbixActiveChecksResponse("failed", null, null, info), ZabbixActiveAgentJson.Default.ZabbixActiveChecksResponse);
+
+    /// <summary>
+    /// Answers <c>zabbix.stats</c> (<c>zbxtrapper/trapper.c</c>'s stats family). This SDK keeps no internal counters of
+    /// its own to report — unlike the upstream C proxy, whose <c>zbx_zabbix_stats_get</c> reads process-table gauges this
+    /// managed host has no equivalent of — so the reply's <c>data</c> object is entirely what the builder's <c>OnStatistics</c>
+    /// answers; with none the proxy still answers <c>success</c> with an empty object, as a real proxy does for a
+    /// permitted caller it has nothing to say to. A handler that throws is logged (7019) and the reply carries no data.
+    /// </summary>
+    public static async ValueTask<ReadOnlyMemory<byte>> StatsAsync(ZabbixRequest request, ZabbixProxyStatisticsCallback? handler, ILogger logger, string proxy, CancellationToken cancellationToken)
+    {
+        IReadOnlyDictionary<string, JsonElement>? data = null;
+        if (handler is not null)
+        {
+            try
+            {
+                data = await handler(ZabbixProxyStatisticsRequest.Read(request.Payload.Span, request.Peer), cancellationToken).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                throw;
+            }
+            catch (Exception failure) when (failure is not OutOfMemoryException)
+            {
+                ProxyLog.ProxyStatsProviderFailed(logger, proxy, failure);
+            }
+        }
+        using var stream = new MemoryStream();
+        using (var writer = new Utf8JsonWriter(stream))
+        {
+            writer.WriteStartObject();
+            writer.WriteString("response"u8, "success"u8);
+            writer.WritePropertyName("data"u8);
+            writer.WriteStartObject();
+            if (data is not null)
+            {
+                foreach ((string key, JsonElement value) in data)
+                {
+                    writer.WritePropertyName(key);
+                    value.WriteTo(writer);
+                }
+            }
+            writer.WriteEndObject();
+            writer.WriteEndObject();
+        }
+        return stream.ToArray();
+    }
 
     /// <summary>
     /// Leases up to <paramref name="size"/> more entries into <paramref name="page"/> without waiting, and maps the page to

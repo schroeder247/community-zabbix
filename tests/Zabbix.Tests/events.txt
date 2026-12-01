@@ -129,6 +129,7 @@
 7031	Community.Zabbix.Proxy	Warning	ProxyConversationFailed
 7032	Community.Zabbix.Proxy	Warning	ProxyConfigVetoed
 7033	Community.Zabbix.Proxy	Warning	ProxyStatsProviderFailed
+7034	Community.Zabbix.Proxy	Warning	ProxyConfigHandlerFailed
 7040	Community.Zabbix.Proxy	Error	ProxyPageInvalid
 8000	Community.Zabbix.Agent.DotNet	Debug	DotNetEndpointsScanned
 8001	Community.Zabbix.Agent.DotNet	Warning	DotNetScanFailed

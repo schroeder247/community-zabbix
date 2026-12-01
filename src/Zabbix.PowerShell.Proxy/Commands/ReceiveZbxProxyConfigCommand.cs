@@ -67,9 +67,11 @@ public sealed class ReceiveZbxProxyConfigCommand : ZabbixWireCmdlet, IZabbixRetr
         if (TryRun(async cancellationToken =>
             {
                 // The connection lives for the pull and its retries: disposing it releases what certificate mode read. Large
-                // replies: upstream's proxy receives its configuration as a large frame (zbx_tcp_recv_large).
+                // replies: upstream's proxy receives its configuration as a large frame (zbx_tcp_recv_large), in up to 600
+                // seconds once connected (proxyconfig.c), so a large one isn't cut at the connection's timeout.
                 using ZabbixWireLink link = ZabbixWireLinks.Open(nodes, options, time, loggers: null);
-                var uplink = new ZabbixProxyUplink(link.AsExchange(ZabbixExchangeOptions.AcceptLargeReplies), ProxyName, options: null, loggers: null, time, meters: null);
+                var uplink = new ZabbixProxyUplink(link.AsExchange(ZabbixExchangeOptions.AcceptLargeReplies), ProxyName, options: null, loggers: null, time, meters: null,
+                    link.AsExchange(ZabbixExchangeOptions.AcceptLargeReplies, ZabbixProxyUplink.ConfigurationTimeout));
                 return await ZabbixRetryParameters.RunAsync(this, "Receive-ZbxProxyConfig", time, loggers.Factory,
                     token => uplink.GetConfigurationAsync(held, token), cancellationToken).ConfigureAwait(false);
             }, out ZabbixProxyConfiguration? config, ProxyName))

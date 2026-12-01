@@ -14,11 +14,13 @@ namespace Community.Zabbix.Proxy;
 /// takes as many as its own shape allows (<see cref="TurnAsync"/> a whole turn, <see cref="PullAsync"/> one).
 /// </summary>
 /// <remarks>
-/// <para>A page stays leased in memory until the server's <c>success</c> settles it, and is sent again unchanged rather
-/// than released and re-leased: <see cref="ZabbixProxyPaging.Fill"/> maps against the configuration as it stands, and a
-/// re-leased page could differ from the one already sent. The server's <c>last_id</c> de-duplicates a re-send: the
-/// exchange gives the history its wire ids (<see cref="ZabbixProxyHistoryIds"/>), the ids a re-sent page went with
-/// the first time, and ids above every id sent before for what a provider added.</para>
+/// <para>A page stays leased in memory until the server's <c>success</c> settles it, rather than being released and
+/// re-leased, so its entries keep their place in the store. A page sent again isn't the same page: each attempt maps the
+/// entries kept against the configuration as it stands then (<see cref="ZabbixProxyPaging.Fill"/>), so an entry whose item
+/// left it is dropped as unmapped, and leases more into the page while it has room. The server's <c>last_id</c> still
+/// de-duplicates a re-send: the exchange gives the history its wire ids (<see cref="ZabbixProxyHistoryIds"/>), the ids
+/// the entries kept went with the first time, and ids above every id sent before for what was added since, a provider's
+/// rows among them.</para>
 /// <para>A refused page that carries the caller's rows (discovery, auto-registration, availability, task results) is
 /// taken apart, because the server refuses a whole <c>proxy data</c> message for one row it cannot read
 /// (<c>zbx_process_proxy_data</c>) and refuses it again on every retry. First the control: the history alone, or the

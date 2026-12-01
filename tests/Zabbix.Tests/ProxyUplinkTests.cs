@@ -11,6 +11,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.Metrics.Testing;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Testing;
+using Microsoft.Extensions.Time.Testing;
 
 namespace Community.Zabbix.Tests;
 
@@ -275,5 +276,40 @@ public sealed class ProxyUplinkTests
         Assert.Collection(durations.GetMeasurementSnapshot(),
             m => { Assert.Equal("config", m.Tags["zabbix.proxy.operation"]); Assert.Equal("refused", m.Tags["error.type"]); },
             m => { Assert.Equal("data", m.Tags["zabbix.proxy.operation"]); Assert.False(m.Tags.ContainsKey("error.type")); });
+    }
+
+    [Fact]
+    public async Task A_configuration_on_its_own_exchange_may_take_600_seconds_once_connected_and_be_larger_than_a_plain_frame()
+    {
+        // A proxy with many hosts is sent tens of megabytes, which a busy server or a slow link takes longer than the
+        // connection's timeout to send: the configuration exchange accepts a large reply and has upstream's 600 seconds once
+        // connected, as ZabbixActiveProxy's has, so a caller composing over the public uplink isn't cut at 10 seconds.
+        var time = new FakeTimeProvider();
+        byte[] head = Encoding.UTF8.GetBytes("{\"full_sync\":1,\"config_revision\":7,\"data\":{\"hosts\":{\"fields\":[\"hostid\",\"host\",\"status\"],\"data\":[[10,\"web-01\",0]]}},\"padding\":\"");
+        byte[] config = new byte[head.Length + (30 << 20) + 2];
+        head.CopyTo(config, 0);
+        config.AsSpan(head.Length, 30 << 20).Fill((byte)'x');
+        "\"}"u8.CopyTo(config.AsSpan(head.Length + (30 << 20)));
+        var asked = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        await using var slow = new FramesTests.Peer(async (stream, _, stopping) =>
+        {
+            asked.TrySetResult();
+            await release.Task.WaitAsync(stopping);
+            await ZabbixHeader.WriteAsync(stream, config, stopping);
+        });
+        using var link = new ZabbixWireLink([slow.Node.ToDnsEndPoint()], new ZabbixConnectionOptions { Timeout = TimeSpan.FromSeconds(10) }, loggers: null, time);
+        var uplink = new ZabbixProxyUplink(link.AsExchange(ZabbixExchangeOptions.AcceptLargeReplies), "proxy-01", options: null, loggers: null, time, meters: null,
+            link.AsExchange(ZabbixExchangeOptions.AcceptLargeReplies, ZabbixProxyUplink.ConfigurationTimeout));
+
+        Task<ZabbixProxyConfiguration> pulling = uplink.GetConfigurationAsync(ZabbixProxyConfiguration.Empty, TestContext.Current.CancellationToken);
+        await asked.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+        time.Advance(TimeSpan.FromSeconds(30));                                                   // three times the connection's timeout
+        release.SetResult();
+        ZabbixProxyConfiguration pulled = await pulling.WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken);
+
+        Assert.Equal((7L, 1), (pulled.ConfigurationRevision, pulled.Hosts.Count));
+        Assert.Equal(TimeSpan.FromSeconds(600), ZabbixProxyUplink.ConfigurationTimeout);
+        Assert.Throws<ArgumentOutOfRangeException>(() => link.AsExchange(ZabbixExchangeOptions.None, TimeSpan.Zero));
     }
 }

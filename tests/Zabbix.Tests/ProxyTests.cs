@@ -101,6 +101,83 @@ public sealed class ProxyTests
         Assert.Contains(proxy.Logs.GetSnapshot(), record => record.Id.Id == 7020 && record.Level == LogLevel.Warning && record.Message.Contains("nobody", StringComparison.Ordinal));
     }
 
+    // One frame to the trapper, and its reply: null when the proxy closes the connection without one.
+    private static async Task<string?> AskAsync(Running proxy, string request)
+    {
+        var bound = (IPEndPoint)proxy.Proxy.Listener!.LocalEndPoint!;
+        using var client = new TcpClient();
+        await client.ConnectAsync(bound.Address, bound.Port, TestContext.Current.CancellationToken);
+        NetworkStream stream = client.GetStream();
+        await ZabbixHeader.WriteAsync(stream, Encoding.UTF8.GetBytes(request), TestContext.Current.CancellationToken);
+        try
+        {
+            return Encoding.UTF8.GetString((await ZabbixHeader.ReadAsync(stream, TestContext.Current.CancellationToken)).Span);
+        }
+        catch (InvalidDataException silent) when (ZabbixHeader.IsNoReply(silent))
+        {
+            return null;
+        }
+    }
+
+    [Fact]
+    public async Task A_trapper_hosts_name_that_did_not_resolve_is_looked_up_again_at_the_next_pull_of_the_same_configuration()
+    {
+        // The system's resolver finds nothing while DNS is down. The configuration can then stay the same for days, and its
+        // senders mustn't be refused that long: each pull looks the names up again.
+        // The lookups: the first pull's finds nothing, the next pull's the sender. The pulls run one after another, so once a
+        // third lookup starts, the rule the second one found is in force.
+        int lookups = 0;
+        var thirdLookup = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        ZabbixPeerResolverCallback resolve = (_, _) =>
+        {
+            int lookup = Interlocked.Increment(ref lookups);
+            if (lookup >= 3) thirdLookup.TrySetResult();
+            return ValueTask.FromResult<IReadOnlyList<IPAddress>>(lookup == 1 ? [] : [IPAddress.Loopback]);
+        };
+        await using var server = new FakeZabbixServer();
+        server.Configure(Hosts, "[100,2,10,\"cpu\",0,\"sender.example\",0]");
+        await server.StartAsync();
+        await using Running proxy = await StartAsync(server.Node, o => { o.Resolve = resolve; o.ConfigurationInterval = TimeSpan.FromMilliseconds(20); });
+        using ZabbixSender sender = proxy.Sender();
+        var value = new ZabbixValue("web-01", "cpu", "0.5", DateTimeOffset.FromUnixTimeSeconds(1_700_000_000));
+
+        await thirdLookup.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+        ZabbixSenderResponse response = await sender.SendAsync([value], TestContext.Current.CancellationToken);
+
+        Assert.Equal(1, response.Processed);
+        Assert.Equal(1, proxy.Proxy.Configuration.ConfigurationRevision);                          // the same configuration throughout
+    }
+
+    [Fact]
+    public async Task An_active_check_heartbeat_is_taken_without_a_reply_or_a_warning()
+    {
+        // A heartbeat gets no reply (trapper.c), and an agent sends one a minute, so a Warning for each would flood the log.
+        await using FakeZabbixServer server = await ServerAsync();
+        await using Running proxy = await StartAsync(server.Node);
+
+        string? reply = await AskAsync(proxy, """{"request":"active check heartbeat","host":"web-01","heartbeat_freq":60}""");
+
+        Assert.Null(reply);
+        Assert.DoesNotContain(proxy.Logs.GetSnapshot(), record => record.Level >= LogLevel.Warning);
+    }
+
+    [Fact]
+    public async Task Zabbix_stats_is_answered_by_the_active_proxy_s_OnStatistics()
+    {
+        await using FakeZabbixServer server = await ServerAsync();
+        await using Running proxy = await StartAsync(server.Node, compose: builder => builder.OnStatistics((_, _) =>
+        {
+            using JsonDocument boottime = JsonDocument.Parse("1700000000");
+            return ValueTask.FromResult<IReadOnlyDictionary<string, JsonElement>?>(new Dictionary<string, JsonElement> { ["boottime"] = boottime.RootElement.Clone() });
+        }));
+
+        string? reply = await AskAsync(proxy, """{"request":"zabbix.stats"}""");
+
+        using JsonDocument answer = JsonDocument.Parse(reply!);
+        Assert.Equal("success", answer.RootElement.GetProperty("response").GetString());
+        Assert.Equal(1_700_000_000, answer.RootElement.GetProperty("data").GetProperty("boottime").GetInt64());
+    }
+
     [Fact]
     public async Task The_proxy_s_own_check_written_to_its_store_is_uploaded_and_a_trap_for_that_item_is_still_refused()
     {

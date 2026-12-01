@@ -460,6 +460,7 @@ Community.Zabbix.Proxy.ZabbixProxyUplink.UploadAsync(Community.Zabbix.Proxy.Zabb
 Community.Zabbix.Proxy.ZabbixProxyUplink.Version.get -> System.Version!
 Community.Zabbix.Proxy.ZabbixProxyUplink.ZabbixProxyUplink(System.Func<System.ReadOnlyMemory<byte>, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<System.ReadOnlyMemory<byte>>>! exchange, string! proxyName) -> void
 Community.Zabbix.Proxy.ZabbixProxyUplink.ZabbixProxyUplink(System.Func<System.ReadOnlyMemory<byte>, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<System.ReadOnlyMemory<byte>>>! exchange, string! proxyName, Community.Zabbix.Proxy.ZabbixProxyUplinkOptions? options, Microsoft.Extensions.Logging.ILoggerFactory? loggers, System.TimeProvider? time, System.Diagnostics.Metrics.IMeterFactory? meters) -> void
+Community.Zabbix.Proxy.ZabbixProxyUplink.ZabbixProxyUplink(System.Func<System.ReadOnlyMemory<byte>, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<System.ReadOnlyMemory<byte>>>! exchange, string! proxyName, Community.Zabbix.Proxy.ZabbixProxyUplinkOptions? options, Microsoft.Extensions.Logging.ILoggerFactory? loggers, System.TimeProvider? time, System.Diagnostics.Metrics.IMeterFactory? meters, System.Func<System.ReadOnlyMemory<byte>, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<System.ReadOnlyMemory<byte>>>! configurationExchange) -> void
 Community.Zabbix.Proxy.ZabbixProxyUplinkOptions
 Community.Zabbix.Proxy.ZabbixProxyUplinkOptions.Session.get -> string?
 Community.Zabbix.Proxy.ZabbixProxyUplinkOptions.Session.set -> void
@@ -592,7 +593,7 @@ Community.Zabbix.ZabbixPassiveProxyBuilder.ZabbixPassiveProxyBuilder(string! nam
 Community.Zabbix.ZabbixPassiveProxyBuilderExtensions
 Community.Zabbix.ZabbixPassiveProxyBuilderExtensions.extension<TBuilder>(TBuilder)
 Community.Zabbix.ZabbixPassiveProxyBuilderExtensions.extension<TBuilder>(TBuilder).OnConfiguration(System.Func<Community.Zabbix.Proxy.ZabbixProxyConfiguration!, Community.Zabbix.Proxy.ZabbixProxyConfiguration!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<Community.Zabbix.Proxy.ZabbixProxyConfigurationVerdict>>! handler) -> TBuilder
-Community.Zabbix.ZabbixPassiveProxyBuilderExtensions.extension<TBuilder>(TBuilder).OnStatistics(System.Func<Community.Zabbix.Proxy.ZabbixProxyStatisticsRequest!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyDictionary<string!, System.Text.Json.JsonElement>?>>! handler) -> TBuilder
+Community.Zabbix.ZabbixProxyBuilderExtensions.extension<TBuilder>(TBuilder).OnStatistics(System.Func<Community.Zabbix.Proxy.ZabbixProxyStatisticsRequest!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyDictionary<string!, System.Text.Json.JsonElement>?>>! handler) -> TBuilder
 Community.Zabbix.ZabbixPassiveProxyServiceCollectionExtensions
 Community.Zabbix.ZabbixPeersBuilderExtensions
 Community.Zabbix.ZabbixPeersBuilderExtensions.extension<TBuilder>(TBuilder)
@@ -779,6 +780,7 @@ static Community.Zabbix.Proxy.ZabbixProxyTask.operator ==(Community.Zabbix.Proxy
 static Community.Zabbix.Proxy.ZabbixProxyTaskResult.operator !=(Community.Zabbix.Proxy.ZabbixProxyTaskResult? left, Community.Zabbix.Proxy.ZabbixProxyTaskResult? right) -> bool
 static Community.Zabbix.Proxy.ZabbixProxyTaskResult.operator ==(Community.Zabbix.Proxy.ZabbixProxyTaskResult? left, Community.Zabbix.Proxy.ZabbixProxyTaskResult? right) -> bool
 static Community.Zabbix.Proxy.ZabbixProxyUplink.DefaultVersion.get -> System.Version!
+static Community.Zabbix.Proxy.ZabbixProxyUplink.ConfigurationTimeout.get -> System.TimeSpan
 static Community.Zabbix.ZabbixActiveProxy.CreateBuilder(string! name) -> Community.Zabbix.ZabbixActiveProxyBuilder!
 static Community.Zabbix.ZabbixActiveProxyBuilderExtensions.WithServer<TBuilder>(this TBuilder builder, params System.ReadOnlySpan<System.Net.DnsEndPoint!> nodes) -> TBuilder
 static Community.Zabbix.ZabbixActiveProxyBuilderExtensions.WithServer<TBuilder>(this TBuilder builder, string! server) -> TBuilder
@@ -798,7 +800,7 @@ static Community.Zabbix.ZabbixPassiveAgentBuilderExtensions.Configure<TBuilder>(
 static Community.Zabbix.ZabbixPassiveAgentServiceCollectionExtensions.AddZabbixPassiveAgent(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, string! name) -> Community.Zabbix.IZabbixPassiveAgentBuilder!
 static Community.Zabbix.ZabbixPassiveProxy.CreateBuilder(string! name) -> Community.Zabbix.ZabbixPassiveProxyBuilder!
 static Community.Zabbix.ZabbixPassiveProxyBuilderExtensions.OnConfiguration<TBuilder>(this TBuilder builder, System.Func<Community.Zabbix.Proxy.ZabbixProxyConfiguration!, Community.Zabbix.Proxy.ZabbixProxyConfiguration!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<Community.Zabbix.Proxy.ZabbixProxyConfigurationVerdict>>! handler) -> TBuilder
-static Community.Zabbix.ZabbixPassiveProxyBuilderExtensions.OnStatistics<TBuilder>(this TBuilder builder, System.Func<Community.Zabbix.Proxy.ZabbixProxyStatisticsRequest!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyDictionary<string!, System.Text.Json.JsonElement>?>>! handler) -> TBuilder
+static Community.Zabbix.ZabbixProxyBuilderExtensions.OnStatistics<TBuilder>(this TBuilder builder, System.Func<Community.Zabbix.Proxy.ZabbixProxyStatisticsRequest!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyDictionary<string!, System.Text.Json.JsonElement>?>>! handler) -> TBuilder
 static Community.Zabbix.ZabbixPassiveProxyServiceCollectionExtensions.AddZabbixPassiveProxy(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, string! name) -> Community.Zabbix.IZabbixPassiveProxyBuilder!
 static Community.Zabbix.ZabbixPeersBuilderExtensions.AllowPeer<TBuilder>(this TBuilder builder, string! hostName) -> TBuilder
 static Community.Zabbix.ZabbixPeersBuilderExtensions.AllowPeer<TBuilder>(this TBuilder builder, System.Net.IPAddress! address) -> TBuilder

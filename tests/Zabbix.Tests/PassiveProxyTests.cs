@@ -430,6 +430,93 @@ public sealed class PassiveProxyTests
         Assert.Equal("""host "agent-02" not monitored""", answer.GetProperty("info").GetString());
     }
 
+    [Fact]
+    public async Task An_unknown_agent_s_active_checks_writes_one_autoregistration_row_and_is_still_refused()
+    {
+        // Zabbix autoregisters an unknown active agent when it asks for checks; through a proxy the row travels in proxy
+        // data's auto registration, once a host every 120 seconds unless what it announced changed. A known host writes none.
+        await using Running proxy = await StartAsync();
+        await ConfigureAsync(proxy, ActiveConfig);
+        const string Unknown = """{"request":"active checks","host":"new-host","host_metadata":"linux","version":"7.4.0","variant":2,"config_revision":0,"session":"0123456789abcdef0123456789abcdef"}""";
+
+        JsonElement first = await AskAsync(proxy, Unknown);
+        JsonElement again = await AskAsync(proxy, Unknown);
+        await AskAsync(proxy, """{"request":"active checks","host":"agent-01"}""");
+        JsonElement page = await PullAsync(proxy, """{"response":"success"}""");
+
+        Assert.Equal(("failed", "host [new-host] not found"), (first.GetProperty("response").GetString(), first.GetProperty("info").GetString()));
+        Assert.Equal("failed", again.GetProperty("response").GetString());
+        JsonElement row = Assert.Single(page.GetProperty("auto registration").EnumerateArray());
+        Assert.Equal(("new-host", "linux", "127.0.0.1"), (row.GetProperty("host").GetString(), row.GetProperty("host_metadata").GetString(), row.GetProperty("ip").GetString()));
+    }
+
+    [Fact]
+    public async Task An_active_check_heartbeat_is_taken_without_a_reply_or_a_warning()
+    {
+        await using Running proxy = await StartAsync();
+        await ConfigureAsync(proxy, ActiveConfig);
+        await using ServerSide agent = await ServerSide.ConnectAsync(proxy.Node);
+
+        await agent.SendAsync("""{"request":"active check heartbeat","host":"agent-01","heartbeat_freq":60}""");
+        InvalidDataException closed = await Assert.ThrowsAsync<InvalidDataException>(agent.ReceiveAsync);
+
+        Assert.True(ZabbixHeader.IsNoReply(closed));
+        Assert.DoesNotContain(proxy.Logs.GetSnapshot(), record => record.Level >= LogLevel.Warning);
+    }
+
+    [Fact]
+    public async Task A_trapper_hosts_name_that_did_not_resolve_is_looked_up_again_when_the_server_next_pushes_the_same_configuration()
+    {
+        // The configuration's lookup finds nothing (DNS is down); the next push of the same configuration looks the name up
+        // again once the server has its answer, and the proxy closes the connection when it has.
+        int lookups = 0;
+        ZabbixPeerResolverCallback resolve = (_, _) => ValueTask.FromResult<IReadOnlyList<IPAddress>>(Interlocked.Increment(ref lookups) == 1 ? [] : [IPAddress.Loopback]);
+        await using Running proxy = await StartAsync(builder => builder.Configure(o => o.Resolve = resolve));
+        await ConfigureAsync(proxy, Config.Replace("[100,2,10,\"cpu\",0,\"\",0]", "[100,2,10,\"cpu\",0,\"sender.example\",0]", StringComparison.Ordinal));
+        using var sender = new ZabbixSender(proxy.Node.Host, proxy.Node.Port);
+        var value = new ZabbixValue("web-01", "cpu", "0.5", DateTimeOffset.FromUnixTimeSeconds(1_700_000_000));
+        ZabbixSenderResponse refused = await sender.SendAsync([value], TestContext.Current.CancellationToken);
+
+        await using (ServerSide server = await ServerSide.ConnectAsync(proxy.Node))
+        {
+            await server.SendAsync("""{"request":"proxy config"}""");
+            await server.ReceiveAsync();
+            await server.SendAsync("{}");                                                          // the same configuration
+            Assert.Equal("success", (await server.ReceiveAsync()).GetProperty("response").GetString());
+            Assert.True(ZabbixHeader.IsNoReply(await Assert.ThrowsAsync<InvalidDataException>(server.ReceiveAsync)));   // closed: the conversation is over
+        }
+        ZabbixSenderResponse taken = await sender.SendAsync([value], TestContext.Current.CancellationToken);
+
+        Assert.Equal((0, 1), (refused.Processed, taken.Processed));
+        Assert.Equal(9, proxy.Proxy.Configuration.ConfigurationRevision);
+    }
+
+    [Fact]
+    public async Task A_configuration_handler_that_throws_is_logged_and_answered_failed_and_the_configuration_held_stays()
+    {
+        await using Running proxy = await StartAsync(builder => builder.OnConfiguration((_, _, _) => throw new InvalidOperationException("the application's own fault")));
+        await using ServerSide server = await ServerSide.ConnectAsync(proxy.Node);
+
+        await server.SendAsync("""{"request":"proxy config"}""");
+        await server.ReceiveAsync();
+        await server.SendAsync(Config);
+        JsonElement answer = await server.ReceiveAsync();
+
+        Assert.Equal("failed", answer.GetProperty("response").GetString());
+        Assert.DoesNotContain("own fault", answer.GetProperty("info").GetString(), StringComparison.Ordinal);    // a fixed sentence: the fault is the application's
+        Assert.Equal(0, proxy.Proxy.Configuration.ConfigurationRevision);
+        Assert.Contains(proxy.Logs.GetSnapshot(), record => record.Id.Id == 7034 && record.Level == LogLevel.Warning && record.Exception is InvalidOperationException);
+    }
+
+    // One frame to the proxy, as an agent sends it, and the reply.
+    private static async Task<JsonElement> AskAsync(Running proxy, string request)
+    {
+        await using ServerSide agent = await ServerSide.ConnectAsync(proxy.Node);
+        await agent.SendAsync(request);
+        return await agent.ReceiveAsync();
+    }
+
+
     // ----- the extension points: OnConfiguration, providers, OnStatistics ---------------------------------------------------------------
 
     [Fact]

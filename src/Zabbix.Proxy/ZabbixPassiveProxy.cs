@@ -30,8 +30,9 @@ namespace Community.Zabbix;
 /// tasks in;</item>
 /// <item><c>sender data</c> / <c>agent data</c>: the trapper, admitting by Zabbix's rules (<see cref="ZabbixProxyAdmission"/>).</item>
 /// </list>
-/// A failed pull keeps its page in memory rather than calling <see cref="ZabbixStore{T}.Release"/> and re-leasing, since
-/// leasing it again would map it against the configuration at retry time and could change its values.
+/// A failed pull keeps its page leased in memory for the next pull rather than calling <see cref="ZabbixStore{T}.Release"/>:
+/// the next pull maps it again against the configuration it holds then, and may lease more into it while the page has room,
+/// and the server's <c>last_id</c> drops what it already took, since each value keeps the id it went with.
 /// <para><see cref="CreateBuilder"/> builds one, and <c>AddZabbixPassiveProxy</c> registers one in an application's host,
 /// with the same verbs (<see cref="ZabbixPassiveProxyBuilderExtensions"/>, <see cref="ZabbixProxyBuilderExtensions"/>, the
 /// store's and the listener's). A proxy constructed directly reads its <see cref="Options"/> when it starts.</para>
@@ -54,6 +55,7 @@ public class ZabbixPassiveProxy : ZabbixComponent
     private readonly IMeterFactory? _meters;
     private readonly ZabbixProxyTelemetry _telemetry;
     private readonly ZabbixAgentSessions _agentSessions;                // agents' value ids, de-duplicated per session
+    private readonly ZabbixProxyAutoregistrations _autoregistrations;   // the unknown agents offered to the server's autoregistration
     // A session per process, as the upstream proxy's token: 32 hex digits, the only length the server accepts.
     private readonly string _session = Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(16));
     private readonly ZabbixProxyHistoryIds _ids = new();                                   // the session's history ids, rising
@@ -124,6 +126,7 @@ public class ZabbixPassiveProxy : ZabbixComponent
         _meters = meters;
         _telemetry = new ZabbixProxyTelemetry(meters, Time);
         _agentSessions = new ZabbixAgentSessions(Time);
+        _autoregistrations = new ZabbixProxyAutoregistrations(Time);
         Status = new ZabbixComponentStatus(Name);
     }
 
@@ -286,10 +289,12 @@ public class ZabbixPassiveProxy : ZabbixComponent
                 await TasksAsync(sender, conversation, cancellationToken).ConfigureAwait(false);
                 break;
             case "active checks":
-                await conversation.WriteAsync(ZabbixProxyPaging.ActiveChecks(conversation.Request, Configuration), cancellationToken).ConfigureAwait(false);
+                await conversation.WriteAsync(ZabbixProxyPaging.ActiveChecks(conversation.Request, Configuration, _autoregistrations, stores.Autoregistration), cancellationToken).ConfigureAwait(false);
                 break;
+            case ZabbixProxyPaging.Heartbeat:
+                break;                                                                          // no reply, as upstream's trapper gives none
             case "zabbix.stats":
-                await conversation.WriteAsync(await StatsAsync(conversation.Request, cancellationToken).ConfigureAwait(false), cancellationToken).ConfigureAwait(false);
+                await conversation.WriteAsync(await ZabbixProxyPaging.StatsAsync(conversation.Request, _onStatistics, _logger, Name, cancellationToken).ConfigureAwait(false), cancellationToken).ConfigureAwait(false);
                 break;
             default:
                 ReadOnlyMemory<byte> reply = await ZabbixProxyPaging.TrapAsync(conversation.Request, kind, Admission, _agentSessions, stores.History, Name, Time, Loggers, _meters, _logger, _telemetry, cancellationToken).ConfigureAwait(false);
@@ -309,6 +314,7 @@ public class ZabbixPassiveProxy : ZabbixComponent
             return;
         }
         ZabbixOperation operation = _telemetry.StartConfig(Name, passive: true, conversation.Request.Peer);
+        ZabbixProxyAdmission? unchanged = null;                                             // the rule held, when the server pushed what it holds
         try
         {
             ZabbixProxyAdmission held = Admission;
@@ -339,7 +345,24 @@ public class ZabbixPassiveProxy : ZabbixComponent
             {
                 if (_onConfiguration is { } onConfig)
                 {
-                    ZabbixProxyConfigurationVerdict verdict = await onConfig(merged, held.Configuration, cancellationToken).ConfigureAwait(false);
+                    ZabbixProxyConfigurationVerdict verdict;
+                    try
+                    {
+                        verdict = await onConfig(merged, held.Configuration, cancellationToken).ConfigureAwait(false);
+                    }
+                    catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+                    {
+                        throw;
+                    }
+                    catch (Exception failure) when (failure is not OutOfMemoryException)
+                    {
+                        // The application's fault, not the server's: logged with it, and the server reads a fixed sentence and
+                        // pushes again, as after a veto, while the held configuration stays.
+                        ProxyLog.ProxyConfigHandlerFailed(_logger, Name, merged.ConfigurationRevision, failure);
+                        await conversation.WriteAsync(Failed("the configuration handler failed"), cancellationToken).ConfigureAwait(false);
+                        _telemetry.Finish(operation, failure);
+                        return;
+                    }
                     if (verdict.Reason is { } veto)
                     {
                         ProxyLog.ProxyConfigVetoed(_logger, Name, merged.ConfigurationRevision, veto);
@@ -348,8 +371,12 @@ public class ZabbixPassiveProxy : ZabbixComponent
                         return;
                     }
                 }
-                Volatile.Write(ref _admission, await ZabbixProxyAdmission.CreateAsync(merged, ProtocolVersion, Options.Resolve, cancellationToken).ConfigureAwait(false));
+                Volatile.Write(ref _admission, await held.NextAsync(merged, ProtocolVersion, Options.Resolve, cancellationToken).ConfigureAwait(false));
                 ProxyLog.ProxyConfigReceived(_logger, Name, merged.ConfigurationRevision, fullSync, merged.Hosts.Count, merged.Items.Count);
+            }
+            else
+            {
+                unchanged = held;
             }
             await conversation.WriteAsync(JsonSerializer.SerializeToUtf8Bytes(new ZabbixProxyResponse("success", null, null, ProtocolVersion.ToVersion(), null), ZabbixProxyJson.Default.ZabbixProxyResponse), cancellationToken).ConfigureAwait(false);
             _telemetry.Finish(operation, extra: new TagList { { "zabbix.proxy.config_revision", merged.ConfigurationRevision } });
@@ -359,61 +386,22 @@ public class ZabbixPassiveProxy : ZabbixComponent
             ProxyLog.ProxyConversationFailed(_logger, Name, "proxy config", peer, ZabbixErrorType.Of(failure), failure);
             _telemetry.Finish(operation, failure);
         }
+        catch (Exception failure)
+        {
+            _telemetry.Finish(operation, failure);                                          // a defect: the listener logs it
+            throw;
+        }
         finally
         {
             Volatile.Write(ref _configuring, 0);
         }
+        // The same configuration: its names are looked up again once the server has its answer, so a slow name never holds
+        // the server's push; a push that changed the rule meanwhile keeps its own.
+        if (unchanged is not null)
+            Interlocked.CompareExchange(ref _admission, await unchanged.NextAsync(unchanged.Configuration, ProtocolVersion, Options.Resolve, cancellationToken).ConfigureAwait(false), unchanged);
     }
 
     private static byte[] Failed(string info) => JsonSerializer.SerializeToUtf8Bytes(new ZabbixProxyResponse("failed", info, null, null, null), ZabbixProxyJson.Default.ZabbixProxyResponse);
-
-    // ----- zabbix.stats: the data object out, whatever the registered provider answers ---------------------------------
-
-    /// <summary>
-    /// Answers <c>zabbix.stats</c> (<c>zbxtrapper/trapper.c</c>'s stats family). This SDK keeps no internal counters of
-    /// its own to report — unlike the upstream C proxy, whose <c>zbx_zabbix_stats_get</c> reads process-table gauges this
-    /// managed host has no equivalent of — so the reply's <c>data</c> object is entirely what the builder's <c>OnStatistics</c>
-    /// answers; with none the proxy still answers <c>success</c> with an empty object, as a real proxy does for a
-    /// permitted caller it has nothing to say to.
-    /// </summary>
-    private async ValueTask<byte[]> StatsAsync(ZabbixRequest request, CancellationToken cancellationToken)
-    {
-        IReadOnlyDictionary<string, JsonElement>? data = null;
-        if (_onStatistics is { } provider)
-        {
-            try
-            {
-                data = await provider(ZabbixProxyStatisticsRequest.Read(request.Payload.Span, request.Peer), cancellationToken).ConfigureAwait(false);
-            }
-            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-            {
-                throw;
-            }
-            catch (Exception failure) when (failure is not OutOfMemoryException)
-            {
-                ProxyLog.ProxyStatsProviderFailed(_logger, Name, failure);
-            }
-        }
-        using var stream = new MemoryStream();
-        using (var writer = new Utf8JsonWriter(stream))
-        {
-            writer.WriteStartObject();
-            writer.WriteString("response"u8, "success"u8);
-            writer.WritePropertyName("data"u8);
-            writer.WriteStartObject();
-            if (data is not null)
-            {
-                foreach ((string key, JsonElement value) in data)
-                {
-                    writer.WritePropertyName(key);
-                    value.WriteTo(writer);
-                }
-            }
-            writer.WriteEndObject();
-            writer.WriteEndObject();
-        }
-        return stream.ToArray();
-    }
 
     // ----- proxy data: a page out, the acknowledgement in ------------------------------------------------------------
 
@@ -477,6 +465,7 @@ public class ZabbixPassiveProxy : ZabbixComponent
             ProxyLog.ProxyConversationFailed(_logger, Name, ZabbixProxyPaging.KindOf(conversation.Request.Payload), peer, $"more than {MaxPullsWaiting} pulls are waiting for the one in progress");
             return;
         }
+        ZabbixOperation operation = _telemetry.StartTasks(Name, conversation.Request.Peer);
         try
         {
             ZabbixProxyResponse ack = await sender.TaskResultsAsync(async (tasks, cancellation) =>
@@ -488,10 +477,17 @@ public class ZabbixPassiveProxy : ZabbixComponent
                     ?? throw new JsonException("The server acknowledged proxy tasks with null.");
             }, cancellationToken).ConfigureAwait(false);
             if (!ack.IsSuccess) ProxyLog.ProxyConversationRefused(_logger, Name, "proxy tasks", peer, ack.Info ?? "the server did not acknowledge the task results");
+            _telemetry.Finish(operation, errorType: ack.IsSuccess ? null : "refused");
         }
         catch (Exception failure) when (ZabbixProxyPaging.IsTransient(failure, cancellationToken))
         {
             ProxyLog.ProxyConversationFailed(_logger, Name, "proxy tasks", peer, ZabbixErrorType.Of(failure), failure);   // the results stay leased for the next poll
+            _telemetry.Finish(operation, failure);
+        }
+        catch (Exception failure)
+        {
+            _telemetry.Finish(operation, failure);                                          // a defect: the listener logs it
+            throw;
         }
     }
 }

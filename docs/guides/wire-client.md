@@ -358,6 +358,9 @@ ZabbixServerStatistics stats = await wire.GetStatisticsAsync();
 - An exchange is one request and its reply, as a `Func`: the payload goes in, and the reply's payload comes back unframed.
 - `AsExchange(ZabbixExchangeOptions.FollowRedirects)` follows a proxy group's redirect once, and
   `ZabbixExchangeOptions.AcceptLargeReplies` accepts a reply of up to 16 GiB, as a proxy's configuration needs. Combine them with `|`.
+- `AsExchange(options, exchangeTimeout)` gives the request and its reply `exchangeTimeout` once a node is connected, as a proxy's
+  configuration gets upstream's 600 seconds (`ZabbixProxyUplink.ConfigurationTimeout`). The connect and the handshake keep the
+  connection's `Timeout`.
 - A client built on an exchange sends everything over it. To also pass a token, logging, or a batch size, use
   `new ZabbixWireClient(exchange, options, loggers, time, meters)`. The options' `Server` then only names the other end in logs and
   failures, and the token isn't checked against `AllowUnencryptedCredentials`: the exchange decides how it connects, so give it TLS.

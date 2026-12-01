@@ -12,4 +12,13 @@ internal sealed record ZabbixActiveChecksRequest(
     [property: JsonPropertyName("version")] string Version,
     [property: JsonPropertyName("variant")] int Variant,
     [property: JsonPropertyName("config_revision")] long ConfigurationRevision,
-    [property: JsonPropertyName("session")] string Session);
+    [property: JsonPropertyName("session")] string Session)
+{
+    /// <summary>The agent's first <c>ListenIP</c>, sent when it has one: where a proxy registers a host it doesn't know.</summary>
+    [JsonPropertyName("ip")]
+    public string? IP { get; init; }
+
+    /// <summary>The agent's <c>ListenPort</c>, sent when it isn't 10050.</summary>
+    [JsonPropertyName("port")]
+    public int? Port { get; init; }
+}

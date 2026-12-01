@@ -68,7 +68,7 @@ await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("web-01")
 | `Community.Zabbix.Store` (`Store`) | None | `zabbix.store.pending`, `zabbix.store.dropped`, `zabbix.store.acknowledged` |
 | `Community.Zabbix.Tree` (`Tree`) | `zabbix.tree.history.page`, `zabbix.tree.watcher.tick` | `zabbix.tree.operation.duration`, `zabbix.tree.watcher.polls`, `zabbix.tree.watcher.failures`, `zabbix.tree.watcher.dropped` |
 | `Community.Zabbix.Agent` (`Agent`) | One per exchange (`active checks`, `agent data`) | `zabbix.agent.exchange.duration`, `zabbix.agent.values`, `zabbix.agent.meter.dropped` |
-| `Community.Zabbix.Proxy` (`Proxy`) | `zabbix.proxy.config`, `zabbix.proxy.data` | `zabbix.proxy.operation.duration`, `zabbix.proxy.values` |
+| `Community.Zabbix.Proxy` (`Proxy`) | `zabbix.proxy.config`, `zabbix.proxy.data`, `zabbix.proxy.tasks` (a passive proxy's `proxy tasks`) | `zabbix.proxy.operation.duration`, `zabbix.proxy.values` |
 | `Community.Zabbix.PowerShell` (`PowerShell`) | One per command, named for it. One per session start and stop (`{kind}.start`, `{kind}.stop`), a child of the command's. One root span per handler invocation (`{kind}.invoke`), linked to its session's. | `zabbix.powershell.command.duration`, `zabbix.powershell.session.duration`, `zabbix.powershell.handler.duration`, `zabbix.powershell.handler.invocations` |
 
 These hold across layers:
@@ -97,7 +97,7 @@ These hold across layers:
 | Who is knocking? | `zabbix.listener.rejected_connections` | `zabbix.listener.rejection` |
 | What do trappers take? | `zabbix.listener.trapper.values` | `zabbix.listener.trapper.outcome`: `processed`, `failed` |
 | What do proxies forward? | `zabbix.proxy.values` | `zabbix.proxy.outcome` (`uploaded`, `held`, `refused`, `unmapped`, `invalid`), `zabbix.proxy.kind` |
-| Are proxy exchanges failing? | `zabbix.proxy.operation.duration` | `zabbix.proxy.operation` (`config`, `data`), `zabbix.proxy.mode`, `error.type` |
+| Are proxy exchanges failing? | `zabbix.proxy.operation.duration` | `zabbix.proxy.operation` (`config`, `data`, `tasks`), `zabbix.proxy.mode`, `error.type` |
 | Does a watch keep up? | `zabbix.tree.watcher.failures`, `zabbix.tree.watcher.dropped` | `zabbix.tree.scope` |
 
 The tags are low-cardinality. A scope is a depth (`server`, `group`, `host`, `item`), never a name, and the store and proxy names are the

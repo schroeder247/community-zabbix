@@ -53,6 +53,7 @@ public class ZabbixActiveProxy : ZabbixComponent
     private readonly ZabbixWireTelemetry? _wire;
     private readonly ZabbixProxyTelemetry _telemetry;
     private readonly ZabbixAgentSessions _agentSessions;                // agents' value ids, de-duplicated per session
+    private readonly ZabbixProxyAutoregistrations _autoregistrations;   // the unknown agents offered to the server's autoregistration
     private readonly CancellationTokenSource _stoppingConfig = new();
     private readonly CancellationTokenSource _stoppingUpload = new();
     private readonly ZabbixPipelines? _containerPipelines;
@@ -118,6 +119,7 @@ public class ZabbixActiveProxy : ZabbixComponent
         _containerPipelines = pipelines;
         _telemetry = new ZabbixProxyTelemetry(meters, Time);
         _agentSessions = new ZabbixAgentSessions(Time);
+        _autoregistrations = new ZabbixProxyAutoregistrations(Time);
         Status = new ZabbixComponentStatus(Name);
     }
 
@@ -222,7 +224,8 @@ public class ZabbixActiveProxy : ZabbixComponent
         // The container's pipelines, or, for a proxy constructed without one, the proxy's own, built from its options now.
         ZabbixPipelines pipelines = _containerPipelines ?? (_pipelines = ZabbixPipelines.Create(typeof(ZabbixActiveProxy), Name, Options.Resilience, Loggers, Time,
             new ZabbixPipelineRole(ZabbixConnectionRole.Config, ZabbixRetryGates.Config), new ZabbixPipelineRole(ZabbixConnectionRole.Upload, ZabbixProxyPaging.UploadGate)));
-        _trapper = new ZabbixListener(Options.Trapper, (request, cancellation) => HandleAsync(stores, request, cancellation), _transport ?? ZabbixSocketTransport.Create(Loggers), Loggers, Time, _meters);
+        ZabbixProxyStatisticsCallback? onStatistics = Options.StatisticsHandler;
+        _trapper = new ZabbixListener(Options.Trapper, (request, cancellation) => HandleAsync(stores, onStatistics, request, cancellation), _transport ?? ZabbixSocketTransport.Create(Loggers), Loggers, Time, _meters);
         ZabbixListener trapper = _trapper;
         // What the builder's AddProvider and OnTask gave, read with the rest of the options at start.
         IReadOnlyList<ZabbixProxyDataCallback> providers = [.. Options.Providers];
@@ -314,22 +317,25 @@ public class ZabbixActiveProxy : ZabbixComponent
     }
 
 
-    private ValueTask<ReadOnlyMemory<byte>> HandleAsync(ZabbixProxyStores stores, ZabbixRequest request, CancellationToken cancellationToken)
+    private ValueTask<ReadOnlyMemory<byte>> HandleAsync(ZabbixProxyStores stores, ZabbixProxyStatisticsCallback? onStatistics, ZabbixRequest request, CancellationToken cancellationToken)
     {
         string kind = ZabbixProxyPaging.KindOf(request.Payload);
-        return kind == "active checks"
-            ? ValueTask.FromResult(ZabbixProxyPaging.ActiveChecks(request, Configuration))
-            : ZabbixProxyPaging.TrapAsync(request, kind, Admission, _agentSessions, stores.History, Name, Time, Loggers, _meters, _logger, _telemetry, cancellationToken);
+        return kind switch
+        {
+            "active checks" => ValueTask.FromResult(ZabbixProxyPaging.ActiveChecks(request, Configuration, _autoregistrations, stores.Autoregistration)),
+            ZabbixProxyPaging.Heartbeat => ValueTask.FromResult(ReadOnlyMemory<byte>.Empty),          // no reply, as upstream's trapper gives none
+            "zabbix.stats" => ZabbixProxyPaging.StatsAsync(request, onStatistics, _logger, Name, cancellationToken),
+            _ => ZabbixProxyPaging.TrapAsync(request, kind, Admission, _agentSessions, stores.History, Name, Time, Loggers, _meters, _logger, _telemetry, cancellationToken),
+        };
     }
 
     // ----- configuration --------------------------------------------------------------------------------------------
 
     /// <summary>
-    /// How long a <c>proxy config</c> exchange may take once its node is connected: upstream's 600 seconds
-    /// (<c>proxyconfig.c</c>, <c>zbx_connect_to_server</c>), so a large configuration isn't cut at the connect's
-    /// <see cref="ZabbixConnectionOptions.Timeout"/> and then asked for again forever. The connect and the handshake keep it.
+    /// How long a <c>proxy config</c> exchange may take once its node is connected: <see cref="ZabbixProxyUplink.ConfigurationTimeout"/>,
+    /// upstream's 600 seconds. The connect and the handshake keep the connection's <see cref="ZabbixConnectionOptions.Timeout"/>.
     /// </summary>
-    internal static TimeSpan ConfigExchangeTimeout { get; } = TimeSpan.FromSeconds(600);
+    internal static TimeSpan ConfigExchangeTimeout => ZabbixProxyUplink.ConfigurationTimeout;
 
     private async Task PullConfigLoopAsync(Running running, CancellationToken stopping)
     {
@@ -389,14 +395,15 @@ public class ZabbixActiveProxy : ZabbixComponent
         }
     }
 
-    // The admission rule for a configuration the server handed over; a resolution that fails keeps the rule held.
+    // The admission rule for the configuration pulled: built for one the server handed over, and for the one held its names
+    // looked up again, so a name looked up while DNS was down doesn't stay unresolved until the configuration changes; a
+    // lookup that fails keeps the addresses the last one found, and a failure of anything else keeps the rule held.
     private async Task AdmitAsync(ZabbixProxyUplink uplink, ZabbixProxyConfiguration pulled, CancellationToken cancellationToken)
     {
         ZabbixProxyAdmission held = Admission;
-        if (ReferenceEquals(pulled, held.Configuration) && held.ProtocolVersion == uplink.ProtocolVersion) return;
         try
         {
-            Volatile.Write(ref _admission, await ZabbixProxyAdmission.CreateAsync(pulled, uplink.ProtocolVersion, Options.Resolve, cancellationToken).ConfigureAwait(false));
+            Volatile.Write(ref _admission, await held.NextAsync(pulled, uplink.ProtocolVersion, Options.Resolve, cancellationToken).ConfigureAwait(false));
         }
         catch (Exception failure) when (ZabbixProxyPaging.IsTransient(failure, cancellationToken))
         {

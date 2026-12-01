@@ -139,10 +139,14 @@ own rules:
 - The value's host and literal key must name an enabled item of a monitored host.
 - `sender data` goes to trapper items, or to HTTP agent items that allow traps. `agent data` goes to active agent items.
 - For `sender data`, the peer must be in the item's `trapper_hosts`. An empty list admits everyone on a 7.x protocol, and denies
-  everyone from 8.0.
+  everyone from 8.0. A DNS name in it is looked up when the proxy takes a configuration and again at each pull, and a lookup that
+  fails keeps the addresses the last one found.
 
 A refused value counts as failed in the proxy's answer, and as `refused` on `zabbix.proxy.values` (event 7020). The proxy answers
-agents' `active checks` from its configuration. See [Read what a trapper answers](listeners.md#read-what-a-trapper-answers).
+agents' `active checks` from its configuration, and offers a host it doesn't know to the server's autoregistration, as Zabbix's
+proxy does: an `auto registration` row with the host's name, `host_metadata`, address and port, once every 120 seconds unless one
+of them changes. It takes an agent's `active check heartbeat` without a reply. See
+[Read what a trapper answers](listeners.md#read-what-a-trapper-answers).
 
 ## Keep values through an outage
 
@@ -184,7 +188,7 @@ await using ZabbixActiveProxy proxy = ZabbixActiveProxy.CreateBuilder("proxy-01"
 | `OnTask` | Both | Runs a task the server hands back, and returns the result to upload, or `null` for a task that has none, such as check-now. Without it, tasks are only logged (event 7015). A handler that throws is logged (event 7018), and a remote command is reported as failed. |
 | `AddProvider` | Both | Adds a page of your own values to each upload. A provider that throws is skipped for that turn (event 7017). |
 | `OnConfiguration` | Passive | Can veto a pushed configuration: return `ZabbixProxyConfigurationVerdict.Refuse(reason)`, or `ZabbixProxyConfigurationVerdict.Accepted` to take it. A veto keeps the configuration held, and the server reads the reason (event 7032). |
-| `OnStatistics` | Passive | Answers `zabbix.stats`: the handler takes the request, a `ZabbixProxyStatisticsRequest` (its `Type`, `queue` for the queue's statistics, and the queue's `From` and `To`). Without it, the reply's `data` is empty. |
+| `OnStatistics` | Both | Answers `zabbix.stats`: the handler takes the request, a `ZabbixProxyStatisticsRequest` (its `Type`, `queue` for the queue's statistics, and the queue's `From` and `To`). Without it, the reply's `data` is empty. |
 
 A later `OnTask`, `OnConfiguration`, or `OnStatistics` replaces an earlier one, and each `AddProvider` adds one. A proxy's handlers are set when
 it's built.

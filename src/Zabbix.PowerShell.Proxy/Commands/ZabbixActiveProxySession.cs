@@ -213,7 +213,8 @@ public sealed class ZabbixActiveProxySession : IZabbixSession, IZabbixLoggedSess
             // Large replies: upstream's proxy receives its configuration as a large frame (zbx_tcp_recv_large), as the
             // proxy host's uplink does.
             link = ZabbixWireLinks.Open(nodes, connection ?? new ZabbixConnectionOptions(), time, loggers);
-            var uplink = new ZabbixProxyUplink(link.AsExchange(ZabbixExchangeOptions.AcceptLargeReplies), proxyName, options: null, loggers, time, meters: null);
+            var uplink = new ZabbixProxyUplink(link.AsExchange(ZabbixExchangeOptions.AcceptLargeReplies), proxyName, options: null, loggers, time, meters: null,
+                link.AsExchange(ZabbixExchangeOptions.AcceptLargeReplies, ZabbixProxyUplink.ConfigurationTimeout));
             telemetry.FinishSessionPhase(started);
             return new ZabbixActiveProxySession(name, time.GetUtcNow(), link, uplink, ZabbixProxyConfiguration.Empty, time, refreshInterval, logs, loggers,
                 telemetry, started.Activity?.Context);

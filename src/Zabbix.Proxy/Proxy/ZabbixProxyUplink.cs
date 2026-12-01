@@ -38,6 +38,14 @@ public sealed class ZabbixProxyUplink
     /// </summary>
     public static Version DefaultVersion { get; } = ZabbixProxyProtocol.Default.ToVersion();
 
+    /// <summary>
+    /// Gets how long a <c>proxy config</c> exchange may take once its node is connected: upstream's 600 seconds
+    /// (<c>proxyconfig.c</c>, <c>zbx_connect_to_server</c>), so a configuration of tens of megabytes isn't cut at the
+    /// connection's <see cref="ZabbixConnectionOptions.Timeout"/> and asked for again for ever. The configuration exchange an
+    /// uplink takes gets it from <see cref="ZabbixWireLink.AsExchange(ZabbixExchangeOptions, TimeSpan)"/>.
+    /// </summary>
+    public static TimeSpan ConfigurationTimeout { get; } = TimeSpan.FromSeconds(600);
+
     private readonly ZabbixExchangeCallback _exchange;
     private readonly ZabbixExchangeCallback _configExchange;
     private readonly TimeProvider _time;
@@ -75,6 +83,37 @@ public sealed class ZabbixProxyUplink
     public ZabbixProxyUplink(ZabbixExchangeCallback exchange, string proxyName, ZabbixProxyUplinkOptions? options, ILoggerFactory? loggers, TimeProvider? time, IMeterFactory? meters)
         : this(exchange, proxyName, options?.Version is { } version ? ZabbixComponentVersion.FromVersion(version) : null, time, loggers?.CreateLogger<ZabbixProxyUplink>(), options?.Session,
             meters is null ? null : new ZabbixProxyTelemetry(meters, time))
+    {
+    }
+
+    /// <summary>
+    /// An uplink for the proxy named <paramref name="proxyName"/> that pulls its configuration over
+    /// <paramref name="configurationExchange"/> and sends the rest over <paramref name="exchange"/>, as
+    /// <paramref name="options"/> says, with the application's logging, clock and meters. A configuration can be tens of
+    /// megabytes, so its exchange takes a large reply and <see cref="ConfigurationTimeout"/> once connected, as
+    /// <see cref="ZabbixActiveProxy"/> pulls it.
+    /// </summary>
+    /// <param name="exchange">What carries <c>proxy data</c> to the server and returns its reply, such as a link's <c>AsExchange(ZabbixExchangeOptions.AcceptLargeReplies)</c>.</param>
+    /// <param name="proxyName">The proxy's name as the server knows it.</param>
+    /// <param name="options">The version to announce first and the session; the defaults when <see langword="null"/>.</param>
+    /// <param name="loggers">Where to log; nowhere when <see langword="null"/>. The caller keeps owning it.</param>
+    /// <param name="time">The clock; the system's when <see langword="null"/>.</param>
+    /// <param name="meters">The meter factory to count with; the process's meter when <see langword="null"/>.</param>
+    /// <param name="configurationExchange">What carries <c>proxy config</c> to the server and returns the configuration, such as the same link's
+    /// <c>AsExchange(ZabbixExchangeOptions.AcceptLargeReplies, ZabbixProxyUplink.ConfigurationTimeout)</c>.</param>
+    /// <exception cref="ArgumentException"><paramref name="proxyName"/> is empty.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="exchange"/>, <paramref name="proxyName"/> or <paramref name="configurationExchange"/> is <see langword="null"/>.</exception>
+    /// <example>
+    /// <code language="csharp">
+    /// using var link = new ZabbixWireLink([new DnsEndPoint("zbx-server-01", 10051)]);
+    /// var uplink = new ZabbixProxyUplink(link.AsExchange(ZabbixExchangeOptions.AcceptLargeReplies), "proxy-01", options: null, loggers, time, meters,
+    ///     link.AsExchange(ZabbixExchangeOptions.AcceptLargeReplies, ZabbixProxyUplink.ConfigurationTimeout));
+    /// </code>
+    /// </example>
+    public ZabbixProxyUplink(ZabbixExchangeCallback exchange, string proxyName, ZabbixProxyUplinkOptions? options, ILoggerFactory? loggers, TimeProvider? time, IMeterFactory? meters,
+        ZabbixExchangeCallback configurationExchange)
+        : this(exchange, proxyName, options?.Version is { } version ? ZabbixComponentVersion.FromVersion(version) : null, time, loggers?.CreateLogger<ZabbixProxyUplink>(), options?.Session,
+            meters is null ? null : new ZabbixProxyTelemetry(meters, time), configurationExchange ?? throw new ArgumentNullException(nameof(configurationExchange)))
     {
     }
 

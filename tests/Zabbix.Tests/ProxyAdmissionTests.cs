@@ -1,6 +1,7 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.Net;
+using System.Net.Sockets;
 using System.Text.Json;
 using Community.Zabbix.Proxy;
 using Community.Zabbix.Storage;
@@ -104,6 +105,32 @@ public sealed class ProxyAdmissionTests
         Assert.Null(rule.GetRefusalReason(Value("k"), "sender data", IPAddress.Parse("10.20.30.40")));
         Assert.Null(rule.GetRefusalReason(Value("k"), "sender data", IPAddress.Parse("192.0.2.50")));
         Assert.NotNull(rule.GetRefusalReason(Value("k"), "sender data", IPAddress.Parse("192.0.2.51")));
+    }
+
+    [Fact]
+    public async Task A_name_is_looked_up_again_for_the_next_pull_and_a_lookup_that_fails_keeps_the_addresses_the_last_one_found()
+    {
+        // DNS is down when the configuration is admitted (the system's resolver then finds nothing), is back by the next pull
+        // of the same configuration, and goes again: the sender is refused, then admitted, and stays admitted on the
+        // addresses the lookup that worked found, in the same configuration and in the next revision.
+        var answers = new Queue<Func<IReadOnlyList<IPAddress>>>([() => [], () => [IPAddress.Parse("192.0.2.50")], () => throw new SocketException((int)SocketError.TryAgain),
+            () => throw new SocketException((int)SocketError.TryAgain)]);
+        ZabbixPeerResolverCallback resolve = (_, _) => ValueTask.FromResult(answers.Dequeue()());
+        ZabbixValue value = Value("k");
+        IPAddress sender = IPAddress.Parse("192.0.2.50");
+        ZabbixProxyConfiguration config = Config("""[100,2,10,"k",0,"collector.example",0]""");
+
+        ZabbixProxyAdmission admitted = await RuleAsync(config, resolve: resolve);
+        ZabbixProxyAdmission next = await admitted.NextAsync(config, V70, resolve, TestContext.Current.CancellationToken);
+        ZabbixProxyAdmission outage = await next.NextAsync(config, V70, resolve, TestContext.Current.CancellationToken);
+        ZabbixProxyAdmission revised = await outage.NextAsync(Config("""[100,2,10,"k",0,"collector.example",0],[101,2,10,"other",0,"",0]"""), V70, resolve, TestContext.Current.CancellationToken);
+
+        Assert.StartsWith("connection from \"192.0.2.50\" rejected", admitted.GetRefusalReason(value, "sender data", sender), StringComparison.Ordinal);
+        Assert.Null(next.GetRefusalReason(value, "sender data", sender));
+        Assert.Null(outage.GetRefusalReason(value, "sender data", sender));
+        Assert.Null(revised.GetRefusalReason(value, "sender data", sender));
+        Assert.Same(config, outage.Configuration);
+        Assert.Empty(answers);
     }
 
     [Fact]

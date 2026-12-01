@@ -825,6 +825,11 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   or trapper's words, which its caller needs. Every push-plane event a refusal may reach (the send loop's 3100 and
   3108, the passive proxy's 7031) now writes them as classified `PeerText` and leaves the exception object out, as the
   SDK's 4003, 4007 and 5003 already did. The server's `info` that 3201, 3203, 7012 and 7031 carry is classified too.
+- **The proxy keeps more of the protocol.** An active proxy's `proxy config` gets upstream's 600 seconds once connected
+  (`ZabbixProxyUplink.ConfigurationTimeout`, through the new `ZabbixWireLink.AsExchange(options, exchangeTimeout)`).
+  `trapper_hosts` names are looked up again at each pull, keeping the last addresses when a lookup fails. A heartbeat
+  gets no reply or warning, `OnStatistics` answers on the active proxy too, an unknown agent is offered to
+  autoregistration, and a throwing `OnConfiguration` handler answers "failed" and keeps the held configuration (7034).
 
 ### Known limitations
 

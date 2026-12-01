@@ -10,8 +10,9 @@ namespace Community.Zabbix.Proxy;
 
 /// <summary>
 /// Publishes the proxy layer's traces and metrics on <see cref="ZabbixTelemetryNames.Proxy"/>: a span and a
-/// duration sample per configuration exchange (<see cref="ConfigSpan"/>: an active pull, a passive push) and per history
-/// page (<see cref="DataSpan"/>: an active upload or probe, a passive pull), written together by
+/// duration sample per configuration exchange (<see cref="ConfigSpan"/>: an active pull, a passive push), per history
+/// page (<see cref="DataSpan"/>: an active upload or probe, a passive pull) and per passive <c>proxy tasks</c> pull
+/// (<see cref="TasksSpan"/>), written together by
 /// <see cref="ZabbixLayerTelemetry.Finish"/>; and <see cref="ValuesInstrument"/>, the records by outcome
 /// (<see cref="Uploaded"/>, <see cref="Held"/>, <see cref="Refused"/>, <see cref="Unmapped"/>, <see cref="Invalid"/>) and by the <c>proxy data</c>
 /// kind they travel as (<see cref="KindTag"/>: <see cref="History"/>, <see cref="Discovery"/>, <see cref="Autoregistration"/>,
@@ -24,7 +25,7 @@ internal sealed class ZabbixProxyTelemetry : ZabbixLayerTelemetry
     /// <summary>The activity source and the meter.</summary>
     public const string Name = ZabbixTelemetryNames.Proxy;
 
-    /// <summary>The duration histogram, seconds, tagged <c>zabbix.proxy.operation</c> (<c>config</c>, <c>data</c>).</summary>
+    /// <summary>The duration histogram, seconds, tagged <c>zabbix.proxy.operation</c> (<c>config</c>, <c>data</c>, <c>tasks</c>).</summary>
     public const string DurationInstrument = "zabbix.proxy.operation.duration";
 
     /// <summary>The records counter, tagged <c>zabbix.proxy.outcome</c> and <see cref="KindTag"/>.</summary>
@@ -35,6 +36,9 @@ internal sealed class ZabbixProxyTelemetry : ZabbixLayerTelemetry
 
     /// <summary>The span of one history page.</summary>
     public const string DataSpan = "zabbix.proxy.data";
+
+    /// <summary>The span of one passive <c>proxy tasks</c> pull: the task results out, the server's tasks in.</summary>
+    public const string TasksSpan = "zabbix.proxy.tasks";
 
     /// <summary>Values the server acknowledged.</summary>
     public const string Uploaded = "uploaded";
@@ -109,6 +113,13 @@ internal sealed class ZabbixProxyTelemetry : ZabbixLayerTelemetry
     /// <returns>The operation.</returns>
     internal ZabbixOperation StartData(string proxy, bool passive, EndPoint? peer = null)
         => Start(DataSpan, passive ? ActivityKind.Server : ActivityKind.Client, Tags(proxy, "data", passive, peer));
+
+    /// <summary>Opens a passive proxy's <c>proxy tasks</c> pull.</summary>
+    /// <param name="proxy">The proxy's name.</param>
+    /// <param name="peer">The server, when known.</param>
+    /// <returns>The operation.</returns>
+    internal ZabbixOperation StartTasks(string proxy, EndPoint? peer)
+        => Start(TasksSpan, ActivityKind.Server, Tags(proxy, "tasks", passive: true, peer));
 
     /// <summary>Counts records by outcome and kind.</summary>
     /// <param name="proxy">The proxy's name.</param>
