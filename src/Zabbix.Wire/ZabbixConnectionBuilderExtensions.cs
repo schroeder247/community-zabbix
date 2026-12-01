@@ -183,12 +183,19 @@ public static class ZabbixConnectionBuilderExtensions
         }
 
         /// <summary>
+        /// Makes the component compress what it sends when that makes it smaller. On a passive proxy, it's its trapper's
+        /// replies that are compressed.
+        /// </summary>
+        /// <returns>The builder.</returns>
+        public TBuilder WithCompression() => builder.WithCompression(enabled: true);
+
+        /// <summary>
         /// Sets whether the component compresses what it sends when that makes it smaller. On a passive proxy, it's whether
         /// its trapper compresses its replies.
         /// </summary>
         /// <param name="enabled">Whether to compress; <see langword="false"/> unless set.</param>
         /// <returns>The builder.</returns>
-        public TBuilder WithCompression(bool enabled = true)
+        public TBuilder WithCompression(bool enabled)
         {
             ArgumentNullException.ThrowIfNull(builder);
             builder.ConfigureConnection(new ZabbixConnectionSetting.Compression(enabled));

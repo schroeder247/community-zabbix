@@ -2,7 +2,7 @@
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 namespace Community.Zabbix;
 
-/// <summary>Specifies which of an object's frontend pages <see cref="ZabbixFrontend.UriFor"/> addresses.</summary>
+/// <summary>Specifies which of an object's frontend pages <see cref="ZabbixFrontend.UriFor(IZabbixFrontendPage, ZabbixPageView)"/> addresses.</summary>
 public enum ZabbixPageView
 {
     /// <summary>

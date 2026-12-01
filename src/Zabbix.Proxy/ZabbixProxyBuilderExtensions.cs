@@ -26,15 +26,24 @@ public static class ZabbixProxyBuilderExtensions
     extension<TBuilder>(TBuilder builder) where TBuilder : IZabbixProxyBuilder
     {
         /// <summary>
+        /// Sets the proxy's trapper on <paramref name="port"/>, the listener that agents and senders reach it on, and the
+        /// server too for a passive proxy, with the trapper's other options as they are; see
+        /// <c>WithTrapper(port, configure)</c>.
+        /// </summary>
+        /// <param name="port">The port; <c>0</c> lets the platform pick one.</param>
+        /// <returns>The builder.</returns>
+        public TBuilder WithTrapper(int port) => builder.WithTrapper(port, configure: null);
+
+        /// <summary>
         /// Sets the proxy's trapper, the listener that agents and senders reach it on, and the server too for a passive proxy:
         /// its port, Zabbix's <c>ListenPort</c>, and the rest of its options. A proxy has one trapper: a later
         /// <c>WithTrapper</c> sets it again, its port and settings applied after the earlier call's. The options are read once,
         /// at start, so a reload doesn't move the port.
         /// </summary>
         /// <param name="port">The port; <c>0</c> lets the platform pick one.</param>
-        /// <param name="configure">The rest of the trapper's options, the ones a push agent's trapper takes too.</param>
+        /// <param name="configure">The rest of the trapper's options, the ones a push agent's trapper takes too; none when <see langword="null"/>.</param>
         /// <returns>The builder.</returns>
-        public TBuilder WithTrapper(int port, Action<ZabbixListenerOptions>? configure = null)
+        public TBuilder WithTrapper(int port, Action<ZabbixListenerOptions>? configure)
         {
             ArgumentNullException.ThrowIfNull(builder);
             builder.ConfigureListener(options =>

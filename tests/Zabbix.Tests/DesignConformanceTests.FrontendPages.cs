@@ -7,7 +7,7 @@ namespace Community.Zabbix.Tests;
 
 /// <summary>
 /// Every API record the web frontend has a page for implements <see cref="IZabbixFrontendPage"/>, so
-/// <see cref="ZabbixFrontend.UriFor"/> takes it as it is: the read model of the API object each
+/// <see cref="ZabbixFrontend.UriFor(IZabbixFrontendPage, ZabbixPageView)"/> takes it as it is: the read model of the API object each
 /// <see cref="ZabbixPageKind"/> is the page of, giving a target of that kind, and no other record. A kind added without
 /// its record, a record renamed in the description, or a record that implements the interface with the wrong kind fails
 /// here.

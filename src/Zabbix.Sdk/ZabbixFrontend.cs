@@ -6,7 +6,7 @@ using System.Globalization;
 namespace Community.Zabbix;
 
 /// <summary>
-/// Represents a Zabbix web frontend of one version: the page links of its objects. <see cref="UriFor"/> maps an object
+/// Represents a Zabbix web frontend of one version: the page links of its objects. <see cref="UriFor(IZabbixFrontendPage, ZabbixPageView)"/> maps an object
 /// (any <see cref="IZabbixFrontendPage"/>: an API record with a page, or a <see cref="ZabbixPageTarget"/> for a bare id)
 /// to the address the frontend itself links it by, by the frontend's own routes for that version. Get one from a connected server with
 /// <see cref="ZabbixClient.GetFrontendAsync"/>, or build one for a known base and version. Immutable and thread-safe.
@@ -54,6 +54,16 @@ public sealed class ZabbixFrontend
     /// <summary>The frontend's version, major and minor: the one its routes are chosen by.</summary>
     public Version Version { get; }
 
+    /// <summary>The address of <paramref name="page"/>'s page: the one the frontend opens the object on, by this version's route.</summary>
+    /// <param name="page">The object: an API record with a page (<c>UriFor(host)</c>), or a <see cref="ZabbixPageTarget"/>.</param>
+    /// <returns>The absolute page address.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="page"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">
+    /// The object carries no id, or the route needs what the object does not carry (an item's context, an action's event
+    /// source, the trigger of an event), which the message names.
+    /// </exception>
+    public Uri UriFor(IZabbixFrontendPage page) => UriFor(page, ZabbixPageView.Default);
+
     /// <summary>
     /// The address of <paramref name="page"/>'s page: <paramref name="view"/> of it, by this version's route.
     /// </summary>
@@ -66,7 +76,7 @@ public sealed class ZabbixFrontend
     /// template's item no <see cref="ZabbixPageView.Latest"/>); or the route needs what the object does not carry (an
     /// item's context, an action's event source, the trigger of an event), which the message names.
     /// </exception>
-    public Uri UriFor(IZabbixFrontendPage page, ZabbixPageView view = ZabbixPageView.Default)
+    public Uri UriFor(IZabbixFrontendPage page, ZabbixPageView view)
     {
         ArgumentNullException.ThrowIfNull(page);
         ZabbixPageTarget target = page.ToPageTarget();

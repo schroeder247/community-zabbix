@@ -766,6 +766,11 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   template items; the tree's filters are the typed members, not wire names; a watched item whose value type changes is
   read from its new history table; a failed watcher tick or history page reports the transport's `error.type`. New:
   `ZabbixItemNode.DeleteAsync`, and a scope's id indexer (`HostGroups["Linux"].Hosts[10084]`).
+- **Breaking: overloads, not default arguments.** A public member takes no default argument but its `CancellationToken`:
+  `GetHistoryAsync(from)` and `(from, to)`, `UriFor(page)` and `(page, view)`, the wire client's queue, alert and
+  compression members, `ZabbixProxyAdmission.CreateAsync` and `CreateWriter`, and `WithTrapper(port)` are overloads, and
+  the generated methods whose request was optional always take one (binary breaking). The item-key catalogue keeps its
+  defaults, a recorded divergence.
 
 ### Known limitations
 

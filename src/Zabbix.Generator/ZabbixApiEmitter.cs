@@ -1200,9 +1200,10 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
             string record = list ? m.Parameters[12..] : m.Parameters[7..];
             type = ClrType("object:" + record, service.Object, m.Api);
             if (type is null) return;
-            bool anyRequired = _types.TryGetValue(record, out TypeDescription? d) && d.Fields.Any(f => f.Required);
-            optional = !list && !anyRequired;
-            (name, argument, info, doc) = ("request", optional ? "request ?? new()" : "request", Root(type), "The fields <c>" + m.Api + "</c> takes" + (optional ? "; none when omitted." : "."));
+            // The request is always the caller's to give, even when none of its fields is required: a default argument is
+            // compiled into the caller (overloads, not defaults), and hostinterface.replacehostinterfaces sent with none
+            // could only fail.
+            (name, argument, info, doc) = ("request", "request", Root(type), "The fields <c>" + m.Api + "</c> takes.");
             if (list && m.Batch) batchElement = type;
         }
         else if (m.Parameters == "json")

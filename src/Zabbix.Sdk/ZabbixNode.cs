@@ -157,6 +157,10 @@ public abstract class ZabbixNode : IZabbixNode
     }
 
     /// <inheritdoc/>
+    /// <exception cref="ZabbixNotFoundException">This node's host, group or item does not exist, or its host is not in the host group it was reached through.</exception>
+    public IAsyncEnumerable<ZabbixValue> GetHistoryAsync(DateTimeOffset from, CancellationToken cancellationToken = default) => GetHistoryAsync(from, null, cancellationToken);
+
+    /// <inheritdoc/>
     /// <remarks>
     /// One <c>history.get</c> cursor per value type the items have, merged into one time line in clock order; each cursor
     /// reads a saturated second whole, so nothing is truncated. Rows outside <c>[from, to]</c> to the nanosecond are
@@ -165,7 +169,7 @@ public abstract class ZabbixNode : IZabbixNode
     /// <exception cref="ZabbixNotFoundException">This node's host, group or item does not exist, or its host is not in the host group it was reached through.</exception>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "CA1716:Identifiers should not match keywords",
         Justification = "The window is from and to, as the history.get parameters' TimeFrom and TimeTo are; a Visual Basic caller writes [to].")]
-    public virtual async IAsyncEnumerable<ZabbixValue> GetHistoryAsync(DateTimeOffset from, DateTimeOffset? to = null, [EnumeratorCancellation] CancellationToken cancellationToken = default)
+    public virtual async IAsyncEnumerable<ZabbixValue> GetHistoryAsync(DateTimeOffset from, DateTimeOffset? to, [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
         var keys = new ZabbixItemKeyReport(Logger);
         Dictionary<ulong, (string HostName, ZabbixItemKey Key, ZabbixItemValueType Type)> items = [];

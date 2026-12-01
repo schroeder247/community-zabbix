@@ -279,9 +279,12 @@ public partial class ZabbixClient : IZabbixNode, IDisposable, IAsyncDisposable
     }
 
     /// <inheritdoc/>
+    public IAsyncEnumerable<ZabbixValue> GetHistoryAsync(DateTimeOffset from, CancellationToken cancellationToken = default) => GetHistoryAsync(from, null, cancellationToken);
+
+    /// <inheritdoc/>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "CA1716:Identifiers should not match keywords",
         Justification = "The window is from and to, as the history.get parameters' TimeFrom and TimeTo are; a Visual Basic caller writes [to].")]
-    public virtual IAsyncEnumerable<ZabbixValue> GetHistoryAsync(DateTimeOffset from, DateTimeOffset? to = null, CancellationToken cancellationToken = default)
+    public virtual IAsyncEnumerable<ZabbixValue> GetHistoryAsync(DateTimeOffset from, DateTimeOffset? to, CancellationToken cancellationToken = default)
     {
         ThrowIfDisposed();
         return Built(_all).GetHistoryAsync(from, to, cancellationToken);
@@ -308,7 +311,7 @@ public partial class ZabbixClient : IZabbixNode, IDisposable, IAsyncDisposable
 
     /// <summary>
     /// The web frontend of this server: <see cref="FrontendUri"/> with the server's version
-    /// (<see cref="GetApiVersionAsync"/>, read once and kept), whose <see cref="ZabbixFrontend.UriFor"/> gives the page
+    /// (<see cref="GetApiVersionAsync"/>, read once and kept), whose <see cref="ZabbixFrontend.UriFor(IZabbixFrontendPage)"/> gives the page
     /// of any object: <c>(await client.GetFrontendAsync()).UriFor(host)</c>.
     /// </summary>
     /// <param name="cancellationToken">Cancels the version read, when it is not yet known.</param>

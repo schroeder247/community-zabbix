@@ -48,8 +48,8 @@ Evaluated AFTER each project body: the conditions here read what the project dec
        Zabbix's clients) appears in Unshipped.txt too — that IS the shipped surface.
        RS0026 ("do not add multiple public overloads with optional parameters") and RS0027 are errors, except in a library
        whose async overloads take an optional CancellationToken last, as every async member does
-       (docs/adr/0013-builders-verbs-and-typed-values.md, section 6): Zabbix.Abstractions, Zabbix.Sdk, Zabbix.Wire and
-       Zabbix.Agent suppress the two for the module, with that reason, in their GlobalSuppressions.cs, and
+       (docs/adr/0013-builders-verbs-and-typed-values.md, section 6): Zabbix.Abstractions, Zabbix.Sdk, Zabbix.Wire,
+       Zabbix.Agent and Zabbix.Proxy suppress the two for the module, with that reason, in their GlobalSuppressions.cs, and
        DesignConformanceTests holds the rest of what they held: no other parameter of an overload is optional unless it's on
        the one longest overload. RS0041 is not suppressed: it has no occurrence. -->
   <ItemGroup Condition="'$(IsTestProject)' != 'true' and '$(IsRoslynComponent)' != 'true' and '$(OutputType)' != 'Exe' and '$(IsPublicApiTracked)' != 'false'">

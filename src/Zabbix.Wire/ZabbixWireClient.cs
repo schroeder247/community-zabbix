@@ -313,23 +313,42 @@ public class ZabbixWireClient : IDisposable, IAsyncDisposable
     /// <exception cref="InvalidDataException">The reply isn't the statistics' shape.</exception>
     public virtual Task<ZabbixServerStatistics> GetStatisticsAsync(CancellationToken cancellationToken = default) => ServerWire.GetStatisticsAsync(cancellationToken);
 
-    /// <summary>
-    /// <c>zabbix.stats</c> with <c>type: queue</c>: how many items are overdue by at least <paramref name="fromDelay"/> (6 s by
-    /// default) and, when given, at most <paramref name="toDelay"/>.
-    /// </summary>
+    /// <summary><c>zabbix.stats</c> with <c>type: queue</c>: how many items are overdue by at least 6 s, the server's default.</summary>
+    /// <param name="cancellationToken">A cancellation token.</param>
+    /// <returns>The count.</returns>
+    /// <exception cref="ZabbixServerRefusedException">The server refused.</exception>
+    public Task<long> GetQueueSizeAsync(CancellationToken cancellationToken = default) => GetQueueSizeAsync(null, null, cancellationToken);
+
+    /// <summary><c>zabbix.stats</c> with <c>type: queue</c>: how many items are overdue by at least <paramref name="fromDelay"/>.</summary>
     /// <param name="fromDelay">The least delay counted.</param>
+    /// <param name="cancellationToken">A cancellation token.</param>
+    /// <returns>The count.</returns>
+    /// <exception cref="ZabbixServerRefusedException">The server refused.</exception>
+    public Task<long> GetQueueSizeAsync(TimeSpan fromDelay, CancellationToken cancellationToken = default) => GetQueueSizeAsync(fromDelay, null, cancellationToken);
+
+    /// <summary>
+    /// <c>zabbix.stats</c> with <c>type: queue</c>: how many items are overdue by at least <paramref name="fromDelay"/> and,
+    /// when given, at most <paramref name="toDelay"/>.
+    /// </summary>
+    /// <param name="fromDelay">The least delay counted; 6 s, the server's default, when <see langword="null"/>.</param>
     /// <param name="toDelay">The most delay counted; unbounded when <see langword="null"/>.</param>
     /// <param name="cancellationToken">A cancellation token.</param>
     /// <returns>The count.</returns>
     /// <exception cref="ZabbixServerRefusedException">The server refused.</exception>
-    public virtual Task<long> GetQueueSizeAsync(TimeSpan? fromDelay = null, TimeSpan? toDelay = null, CancellationToken cancellationToken = default) => ServerWire.GetQueueSizeAsync(fromDelay, toDelay, cancellationToken);
+    public virtual Task<long> GetQueueSizeAsync(TimeSpan? fromDelay, TimeSpan? toDelay, CancellationToken cancellationToken = default) => ServerWire.GetQueueSizeAsync(fromDelay, toDelay, cancellationToken);
+
+    /// <summary><c>queue.get</c> as an overview: overdue items counted by delay and grouped by item type (super admin only).</summary>
+    /// <param name="cancellationToken">A cancellation token.</param>
+    /// <returns>One row per item type with overdue items.</returns>
+    /// <exception cref="ZabbixServerRefusedException">The server refused (the session is not a super admin's).</exception>
+    public Task<IReadOnlyList<ZabbixQueueDelays>> GetQueueAsync(CancellationToken cancellationToken = default) => GetQueueAsync(ZabbixQueueOverview.ByItemType, cancellationToken);
 
     /// <summary><c>queue.get</c> as an overview: overdue items counted by delay, grouped by item type or by proxy (super admin only).</summary>
     /// <param name="overview">How to group.</param>
     /// <param name="cancellationToken">A cancellation token.</param>
     /// <returns>One row per item type or proxy with overdue items.</returns>
     /// <exception cref="ZabbixServerRefusedException">The server refused (the session is not a super admin's).</exception>
-    public virtual Task<IReadOnlyList<ZabbixQueueDelays>> GetQueueAsync(ZabbixQueueOverview overview = ZabbixQueueOverview.ByItemType, CancellationToken cancellationToken = default) => ServerWire.GetQueueAsync(overview, cancellationToken);
+    public virtual Task<IReadOnlyList<ZabbixQueueDelays>> GetQueueAsync(ZabbixQueueOverview overview, CancellationToken cancellationToken = default) => ServerWire.GetQueueAsync(overview, cancellationToken);
 
     /// <summary><c>queue.get</c> in detail: the most overdue items, up to <paramref name="limit"/>, and the total (super admin only).</summary>
     /// <param name="limit">How many items to list.</param>
@@ -363,6 +382,17 @@ public class ZabbixWireClient : IDisposable, IAsyncDisposable
     /// <exception cref="InvalidDataException">The reply isn't a test's shape.</exception>
     public virtual Task<ZabbixItemTestResult> TestItemAsync(ZabbixItemTestRequest request, CancellationToken cancellationToken = default) => ServerWire.TestItemAsync(request, cancellationToken);
 
+    /// <summary><c>alert.send</c>: a test message through a media type that takes no parameters, as the frontend's "Test" sends it.</summary>
+    /// <param name="mediaTypeId">The media type.</param>
+    /// <param name="sendTo">Who receives the message, as the media type addresses them.</param>
+    /// <param name="subject">The subject of the test message.</param>
+    /// <param name="message">The body of the test message.</param>
+    /// <param name="cancellationToken">A cancellation token.</param>
+    /// <returns>What a webhook returned and logged; empty for the other media types.</returns>
+    /// <exception cref="ZabbixServerRefusedException">The server refused, or the message didn't go out (the media type's error).</exception>
+    public Task<ZabbixAlertSendResult> SendAlertAsync(ulong mediaTypeId, string sendTo, string subject, string message, CancellationToken cancellationToken = default)
+        => SendAlertAsync(mediaTypeId, sendTo, subject, message, null, cancellationToken);
+
     /// <summary>
     /// <c>alert.send</c>: a test message through a media type, as the frontend's "Test" sends it
     /// (<c>CControllerMediatypeTestSend</c>): a script media type's parameters as a list of values, a webhook's as an object
@@ -376,7 +406,7 @@ public class ZabbixWireClient : IDisposable, IAsyncDisposable
     /// <param name="cancellationToken">A cancellation token.</param>
     /// <returns>What a webhook returned and logged; empty for the other media types.</returns>
     /// <exception cref="ZabbixServerRefusedException">The server refused, or the message didn't go out (the media type's error).</exception>
-    public virtual Task<ZabbixAlertSendResult> SendAlertAsync(ulong mediaTypeId, string sendTo, string subject, string message, ZabbixAlertParameters? parameters = null, CancellationToken cancellationToken = default) => ServerWire.SendAlertAsync(mediaTypeId, sendTo, subject, message, parameters, cancellationToken);
+    public virtual Task<ZabbixAlertSendResult> SendAlertAsync(ulong mediaTypeId, string sendTo, string subject, string message, ZabbixAlertParameters? parameters, CancellationToken cancellationToken = default) => ServerWire.SendAlertAsync(mediaTypeId, sendTo, subject, message, parameters, cancellationToken);
 
     /// <summary><c>report.test</c>: a scheduled report generated now and sent to the session's user.</summary>
     /// <param name="request">The report: its dashboard, the user whose view it shows, its period, and its message.</param>

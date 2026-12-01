@@ -26,6 +26,15 @@ public static class ZabbixTrapperAgentBuilderExtensions
     extension<TBuilder>(TBuilder builder) where TBuilder : IZabbixPushAgentBuilder
     {
         /// <summary>
+        /// Sets the agent's trapper on <paramref name="port"/>, with the trapper's other options as they are; see
+        /// <c>WithTrapper(port, configure)</c>, and name its <see cref="ZabbixListenerOptions.AllowedPeers"/> there or in
+        /// configuration.
+        /// </summary>
+        /// <param name="port">The port; <c>0</c> lets the platform pick one.</param>
+        /// <returns>The builder.</returns>
+        public TBuilder WithTrapper(int port) => builder.WithTrapper(port, configure: null);
+
+        /// <summary>
         /// Sets the agent's trapper on <paramref name="port"/>, a source: values that <c>zabbix_sender</c> or another agent
         /// sends flow into the agent's stores and on to its servers, a sender relay. The trapper starts after the agent and
         /// stops before it, and its intake holds as many values as each of the agent's stores,
@@ -34,9 +43,9 @@ public static class ZabbixTrapperAgentBuilderExtensions
         /// <see cref="ZabbixListenerOptions.AllowedPeers"/>. The options are read once, at start, so a reload doesn't move the port.
         /// </summary>
         /// <param name="port">The port; <c>0</c> lets the platform pick one.</param>
-        /// <param name="configure">The rest of the trapper's options: its peers and its TLS.</param>
+        /// <param name="configure">The rest of the trapper's options: its peers and its TLS; none when <see langword="null"/>.</param>
         /// <returns>The builder.</returns>
-        public TBuilder WithTrapper(int port, Action<ZabbixListenerOptions>? configure = null)
+        public TBuilder WithTrapper(int port, Action<ZabbixListenerOptions>? configure)
         {
             ArgumentNullException.ThrowIfNull(builder);
             OptionsBuilder<ZabbixListenerOptions> options = builder.Services.AddOptions<ZabbixListenerOptions>(builder.Name).Configure(o => { o.Port = port; configure?.Invoke(o); });

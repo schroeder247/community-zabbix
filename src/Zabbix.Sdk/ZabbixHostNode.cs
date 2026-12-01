@@ -139,6 +139,17 @@ public class ZabbixHostNode : ZabbixNode
         where T : ISpanParsable<T>
         => GetHistoryAsync(key, Client.Time.GetUtcNow() - window, null, cancellationToken);
 
+    /// <summary>Reads a typed item's history from <paramref name="from"/> until now, oldest first.</summary>
+    /// <typeparam name="T">The item's value type.</typeparam>
+    /// <param name="key">The item's key.</param>
+    /// <param name="from">The earliest time to read.</param>
+    /// <param name="cancellationToken">A cancellation token, which reaches the socket.</param>
+    /// <returns>The values and their times.</returns>
+    /// <exception cref="ZabbixNotFoundException">The host or the item doesn't exist.</exception>
+    public IAsyncEnumerable<ZabbixSample<T>> GetHistoryAsync<T>(ZabbixItemKey<T> key, DateTimeOffset from, CancellationToken cancellationToken = default)
+        where T : ISpanParsable<T>
+        => GetHistoryAsync(key, from, null, cancellationToken);
+
     /// <summary>Reads a typed item's history from <paramref name="from"/> to <paramref name="to"/>, oldest first.</summary>
     /// <typeparam name="T">The item's value type.</typeparam>
     /// <param name="key">The item's key.</param>

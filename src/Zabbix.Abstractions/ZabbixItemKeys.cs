@@ -15,8 +15,9 @@ namespace Community.Zabbix;
 /// <remarks>
 /// <para>
 /// A key with nothing to choose is a property, and a key that takes parameters is a method. An optional argument left at its
-/// default stays out of the key, unless a later argument needs its place. Where a key's value changes type with a mode, each mode
-/// has a member of its own, and that member's key always names the mode.
+/// default stays out of the key, unless a later argument needs its place. The optional arguments are default arguments, not
+/// overloads, a divergence the design register records (docs/design/decisions.md, "Documented divergences"). Where a key's value
+/// changes type with a mode, each mode has a member of its own, and that member's key always names the mode.
 /// </para>
 /// <para>
 /// The keys are written as Zabbix's own templates write them, because a read through the API finds an item by its key. A read
