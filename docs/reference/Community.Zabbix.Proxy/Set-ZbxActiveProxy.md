@@ -98,7 +98,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## OUTPUTS
 
-- `ZabbixActiveProxySession`: Represents an active proxy's uplink kept running as a session: it re-pulls the configuration on -RefreshInterval, over a ZabbixProxyUplink built with no DI container — the SDK type composes over a plain .
+- `ZabbixActiveProxySession`: Represents an active proxy kept running as a session: the SDK's ZabbixActiveProxy, built as an application builds one, with CreateBuilder on the session's logging and meters, and without a trapper.
 
 ## RELATED LINKS
 

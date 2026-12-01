@@ -46,7 +46,10 @@ public sealed class ZabbixProxyOptions : IValidatableObject
     /// </summary>
     public string? Version { get; set; }
 
-    /// <summary>How often an active proxy pulls its configuration; Zabbix's <c>ProxyConfigFrequency</c>.</summary>
+    /// <summary>
+    /// How often an active proxy pulls its configuration; Zabbix's <c>ProxyConfigFrequency</c>. A running proxy reads it
+    /// again after each pull, so a change takes effect from the next one.
+    /// </summary>
     public TimeSpan ConfigurationInterval { get; set; } = TimeSpan.FromSeconds(10);
 
     /// <summary>How often an active proxy sends history when there is no <c>more</c>; Zabbix's <c>DataSenderFrequency</c>.</summary>
@@ -75,6 +78,14 @@ public sealed class ZabbixProxyOptions : IValidatableObject
     /// <summary>The listener: the trapper agents and senders reach the proxy on, and for a passive proxy the server too.</summary>
     [ValidateObjectMembers]
     public ZabbixListenerOptions Trapper { get; set; } = new();
+
+    /// <summary>
+    /// Whether an active proxy opens its <see cref="Trapper"/>; <see langword="true"/> by default. Without it the proxy
+    /// pulls its configuration and uploads what its providers and stores hold, and takes nothing from agents or senders,
+    /// as Zabbix's proxy with <c>StartTrappers=0</c> does. The trapper's options are still validated. A passive proxy is
+    /// reached on its trapper, so it refuses to start without one.
+    /// </summary>
+    public bool UseTrapper { get; set; } = true;
 
     /// <summary>
     /// How an active proxy retries: its <see cref="ZabbixResilienceOptions.Config"/>, which asks again for a configuration it

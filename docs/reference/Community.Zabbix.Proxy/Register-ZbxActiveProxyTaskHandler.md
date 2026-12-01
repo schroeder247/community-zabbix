@@ -8,7 +8,7 @@ Registers a scriptblock that runs the tasks the server gives a running active pr
 ## SYNTAX
 
 ```
-Register-ZbxActiveProxyTaskHandler [-Session] <string> [-ScriptBlock] <ScriptBlock> [-PassThru] [<CommonParameters>]
+Register-ZbxActiveProxyTaskHandler [-Session] <string> [-ScriptBlock] <ScriptBlock> [-ArgumentList <object[]>] [-PassThru] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -41,7 +41,7 @@ Throwing reports the task as failed, with the message as its reason; -PassThru w
 
 ### -Session
 
-The running active-proxy session's name (Start-ZbxActiveProxy's -Name).
+The running session's name: Start-ZbxActiveProxy's or Start-ZbxPassiveProxy's -Name.
 
 | | |
 | --- | --- |
@@ -56,7 +56,7 @@ The running active-proxy session's name (Start-ZbxActiveProxy's -Name).
 
 ### -ScriptBlock
 
-The handler; receives the task, returns the text to report back as a remote command's result.
+The scriptblock: it receives what the command's description says, then the values of -ArgumentList.
 
 | | |
 | --- | --- |
@@ -65,6 +65,21 @@ The handler; receives the task, returns the text to report back as a remote comm
 | Aliases | none |
 | Required | True |
 | Position | 1 |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -ArgumentList
+
+Values the scriptblock receives after the session's own arguments, as Invoke-Command -ArgumentList hands them over: data the scriptblock reads, such as an inventory, which never becomes code.
+
+| | |
+| --- | --- |
+| Type | `object[]` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
 | Default value | None |
 | Pipeline input | False |
 | Wildcards | False |
@@ -94,7 +109,7 @@ None.
 
 ## OUTPUTS
 
-- `ZabbixActiveProxySession`: Represents an active proxy's uplink kept running as a session: it re-pulls the configuration on -RefreshInterval, over a ZabbixProxyUplink built with no DI container — the SDK type composes over a plain .
+- `ZabbixActiveProxySession`: Represents an active proxy kept running as a session: the SDK's ZabbixActiveProxy, built as an application builds one, with CreateBuilder on the session's logging and meters, and without a trapper.
 
 ## RELATED LINKS
 

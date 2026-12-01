@@ -9,12 +9,13 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// <para type="description">
 /// <c>-RefreshInterval</c> replaces the interval given
 /// to <c>Start-ZbxActiveProxy -RefreshInterval</c> while the session keeps running, without losing the configuration
-/// it holds. Pass <c>-PassThru</c> to write the session.
+/// it holds: the next pull comes at the old interval, and the ones after it at the new. Pass <c>-PassThru</c> to write
+/// the session.
 /// </para>
 /// </summary>
 /// <remarks>
-/// <see cref="PeriodicTimer.Period"/> is mutable since .NET 8, so the session's own refresh loop is retuned live,
-/// without stopping the session or losing its held configuration.
+/// The session's proxy reads its <see cref="ZabbixProxyOptions.ConfigurationInterval"/> again after each pull, so the
+/// interval is retuned live, without stopping the session or losing its held configuration.
 /// </remarks>
 [Cmdlet(VerbsCommon.Set, "ZbxActiveProxy", SupportsShouldProcess = true)]
 [OutputType(typeof(ZabbixActiveProxySession))]

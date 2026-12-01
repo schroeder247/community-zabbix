@@ -1,5 +1,6 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+using System.Diagnostics.CodeAnalysis;
 using System.Management.Automation;
 using Community.Zabbix.PowerShell.Sessions;
 using Community.Zabbix.Proxy;
@@ -12,7 +13,7 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// <para type="description">
 /// The scriptblock runs on the session's own dedicated
 /// runspace (as <c>Register-ZbxAgentHandler</c> scriptblocks do), with the incoming and currently-held configuration
-/// (<c>ZabbixProxyConfiguration</c>) as its two arguments. Returning nothing (or <c>$null</c>) accepts
+/// (<c>ZabbixProxyConfiguration</c>) as its first two arguments, then the values of <c>-ArgumentList</c>. Returning nothing (or <c>$null</c>) accepts
 /// the configuration; returning a non-empty string, or throwing, vetoes it — the string (or the exception's message)
 /// becomes the <c>"failed"</c> reply's <c>info</c>, and the proxy keeps the configuration it already held.
 /// </para>
@@ -23,30 +24,13 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// </remarks>
 [Cmdlet(VerbsLifecycle.Register, "ZbxPassiveProxyConfigHandler")]
 [OutputType(typeof(ZabbixPassiveProxySession))]
-public sealed class RegisterZbxPassiveProxyConfigHandlerCommand : ZabbixCmdlet
+public sealed class RegisterZbxPassiveProxyConfigHandlerCommand : ZabbixRegisterProxyScriptCommand<ZabbixPassiveProxySession>
 {
-    /// <summary>The running passive-proxy session's name (<c>Start-ZbxPassiveProxy</c>'s <c>-Name</c>).</summary>
-    [Parameter(Mandatory = true, Position = 0)]
-    [ValidateNotNullOrWhiteSpace]
-    public string Session { get; set; } = null!;
+    private protected override string Kind => "passive-proxy";
 
-    /// <summary>The handler; receives <c>(incoming, held)</c>, returns nothing to accept or a veto reason to refuse.</summary>
-    [Parameter(Mandatory = true, Position = 1)]
-    public ScriptBlock ScriptBlock { get; set; } = null!;
+    private protected override string NotFoundErrorId => "ZabbixPassiveProxyNotFound";
 
-    /// <summary>Writes the session to the pipeline.</summary>
-    [Parameter]
-    public SwitchParameter PassThru { get; set; }
+    private protected override bool TryGetSession(string name, [NotNullWhen(true)] out ZabbixPassiveProxySession? session) => ZabbixContext.Sessions.TryGet(name, out session);
 
-    /// <inheritdoc/>
-    protected override void ProcessRecord()
-    {
-        if (!ZabbixContext.Sessions.TryGet(Session, out ZabbixPassiveProxySession? session))
-        {
-            WriteError(new ErrorRecord(new ItemNotFoundException($"no passive-proxy session is named '{Session}'"), "ZabbixPassiveProxyNotFound", ErrorCategory.ObjectNotFound, Session));
-            return;
-        }
-        session.RegisterConfigHandler(ScriptBlock);
-        if (PassThru) WriteObject(session);
-    }
+    private protected override void Register(ZabbixPassiveProxySession session, ScriptBlock scriptBlock, IReadOnlyList<object?> arguments) => session.RegisterConfigHandler(scriptBlock, arguments);
 }

@@ -149,6 +149,21 @@ public sealed class ProxyTests
     }
 
     [Fact]
+    public async Task An_active_proxy_without_a_trapper_opens_no_listener_and_still_pulls_and_uploads()
+    {
+        // What the PowerShell module's active-proxy session runs: the uplink and the providers, no port of its own.
+        await using FakeZabbixServer server = await ServerAsync();
+        await using Running proxy = await StartAsync(server.Node, o => o.UseTrapper = false, builder => builder.AddProvider((_, _) => ValueTask.FromResult<ZabbixProxyDataPage?>(
+            new ZabbixProxyDataPage([new ZabbixProxyHistoryItem(1, 100, DateTimeOffset.FromUnixTimeSeconds(1_700_000_000), "provided")]))));
+
+        JsonElement page = await NextPageAsync(server);
+
+        Assert.Null(proxy.Proxy.Listener);
+        Assert.Single(proxy.Proxy.Configuration.Items);
+        Assert.Equal("provided", page.GetProperty("history data")[0].GetProperty("value").GetString());
+    }
+
+    [Fact]
     public async Task An_active_check_heartbeat_is_taken_without_a_reply_or_a_warning()
     {
         // A heartbeat gets no reply (trapper.c), and an agent sends one a minute, so a Warning for each would flood the log.

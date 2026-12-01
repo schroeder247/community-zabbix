@@ -16,7 +16,7 @@ $deadline = [DateTime]::UtcNow.AddSeconds(120)
 $assigned = $false
 $config = $null
 while ($true) {
-    if ((Get-ZbxActiveProxyStatus -Name 'cache-wait' -WarningAction SilentlyContinue).LastPulledAt) {
+    if ((Get-ZbxActiveProxyStatus -Name 'cache-wait' -WarningAction SilentlyContinue).Configuration.ConfigurationRevision) {
         if (-not $assigned) { Set-ZbxProxy 'proxy-01' -Host 'web-01'; $assigned = $true }
         $config = Receive-ZbxProxyConfig -ProxyName 'proxy-01' -Server 'zabbix.example:10051'
         if ($config.HostsByName.ContainsKey('web-01') -and "$($config.HostsByName['web-01'].HostId)" -eq "$($web.HostId)") { break }
@@ -30,9 +30,9 @@ while ($true) {
 Stop-ZbxActiveProxy -Name 'cache-wait' -WarningAction SilentlyContinue
 Start-ZbxActiveProxy -Name 'uplink' -ProxyName 'proxy-01' -Server 'zabbix.example:10051' -RefreshInterval '2s'
 
-#region Push a value on every refresh
-# Before each refresh's upload the session runs the scriptblock on its own runspace (module commands are not there,
-# so it builds SDK records directly), passing the configuration last pulled; a ZabbixProxyDataPage it returns is sent.
+#region Push a value at each upload
+# Before each upload, every second, the session runs the scriptblock on its own runspace (module commands are not there,
+# so it builds SDK records directly), passing the configuration held; a ZabbixProxyDataPage it returns is sent.
 Register-ZbxActiveProxyDataProvider -Session 'uplink' -ScriptBlock {
     param($config)
     $item = $config.Items.Values | Where-Object Key -eq 'app.requests'
@@ -45,14 +45,29 @@ Get-ZbxItem -Host 'web-01' | Where-Object Key -eq 'app.requests' | Select-Object
 #endregion
 
 #region Push only when there is something to send
-# Returning nothing skips the tick. Several providers may be registered: each is asked every tick and their pages
-# are merged into one upload.
+# Returning nothing sends nothing this time. Several providers may be registered: each is asked before every upload and
+# their pages are merged into one.
 Register-ZbxActiveProxyDataProvider -Session 'uplink' -ScriptBlock {
     param($config)
     $item = $config.Items.Values | Where-Object Key -eq 'app.status'
     if (-not $item) { return }
     $now = [DateTimeOffset]::UtcNow
     $value = [Community.Zabbix.Proxy.ZabbixProxyHistoryItem]::new($now.ToUnixTimeMilliseconds() + 1, $item.ItemId, $now, 'ok')
+    [Community.Zabbix.Proxy.ZabbixProxyDataPage]::new([Community.Zabbix.Proxy.ZabbixProxyHistoryItem[]]@($value), $null, $null, $null, $null)
+}
+Start-Sleep -Seconds 5
+Get-ZbxItem -Host 'web-01' | Where-Object Key -eq 'app.status' | Select-Object Key, LastValue
+#endregion
+
+#region Hand the provider data with -ArgumentList
+# The scriptblock runs from its text alone, so what it needs from this script comes after the configuration as an
+# argument: data, never spliced into its code.
+Register-ZbxActiveProxyDataProvider -Session 'uplink' -ArgumentList 'from the caller' -ScriptBlock {
+    param($config, $note)
+    $item = $config.Items.Values | Where-Object Key -eq 'app.status'
+    if (-not $item) { return }
+    $now = [DateTimeOffset]::UtcNow
+    $value = [Community.Zabbix.Proxy.ZabbixProxyHistoryItem]::new($now.ToUnixTimeMilliseconds() + 2, $item.ItemId, $now, $note)
     [Community.Zabbix.Proxy.ZabbixProxyDataPage]::new([Community.Zabbix.Proxy.ZabbixProxyHistoryItem[]]@($value), $null, $null, $null, $null)
 }
 Start-Sleep -Seconds 5

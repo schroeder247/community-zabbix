@@ -3,7 +3,7 @@
 
 ## SYNOPSIS
 
-Starts an active proxy's uplink as a session: it re-pulls the server's configuration on a cadence, until stopped.
+Starts an active proxy as a session: it pulls the server's configuration on a cadence and uploads what its data providers return, until stopped.
 
 ## SYNTAX
 
@@ -13,20 +13,21 @@ Start-ZbxActiveProxy [-Name] <string> [-ProxyName] <string> [-Server] <DnsEndPoi
 
 ## DESCRIPTION
 
-The session is kept in this runspace under -Name and pulls the configuration every -RefreshInterval (60 seconds by default; change it live with Set-ZbxActiveProxy). It uploads history only from data providers registered with Register-ZbxActiveProxyDataProvider; to push history yourself, use Send-ZbxProxyData. Pass -PassThru to write the session. A server that requires TLS from the proxy (its tls_accept) is reached with -PskIdentity and -Psk, or the certificate parameters, as the proxy's own TLSConnect would.
+The session is kept in this runspace under -Name. It runs the SDK's active proxy without a trapper: the proxy pulls its configuration now and then every -RefreshInterval (60 seconds by default; change it live with Set-ZbxActiveProxy), and uploads what the data providers registered with Register-ZbxActiveProxyDataProvider return, every second; to push history yourself, use Send-ZbxProxyData. A pull or an upload that fails is tried again with backoff, and a server that disables uploads holds them until it enables them again. Pass -PassThru to write the session. A server that requires TLS from the proxy (its tls_accept) is reached with -PskIdentity and -Psk, or the certificate parameters, as the proxy's own TLSConnect would.
 
 ## EXAMPLES
 
-### Example 1: Start an active proxy's uplink
+### Example 1: Start an active proxy
 
 ```powershell
 Start-ZbxActiveProxy -Name 'uplink' -ProxyName 'proxy-01' -Server 'zabbix.example:10051'
 Start-Sleep -Seconds 2
-Get-ZbxActiveProxyStatus -Name 'uplink' | Select-Object Name, ProxyName, Version, ConfigurationRevision, LastPulledAt, Fault
+Get-ZbxActiveProxyStatus -Name 'uplink' |
+    Select-Object Name, ProxyName, Version, @{ Name = 'Revision'; Expression = { $_.Configuration.ConfigurationRevision } }, IsHeld
 Stop-ZbxActiveProxy -Name 'uplink'
 ```
 
-The session pulls proxy-01's configuration from the server's trapper now and every -RefreshInterval (60 s by default) until Stop-ZbxActiveProxy. Version is the protocol it speaks: the server's own, adopted from its first refusal. ConfigurationRevision is 0 before the first pull; Fault holds the last failed pull's error.
+The session pulls proxy-01's configuration from the server's trapper now and every -RefreshInterval (60 s by default) until Stop-ZbxActiveProxy. Version is the protocol it speaks: the server's own, adopted from its first refusal. The configuration's revision is 0 until the server answers a pull; IsHeld says whether the server has disabled the proxy's uploads.
 
 ### Example 2: Start with a shorter refresh
 
@@ -38,7 +39,7 @@ Stop-ZbxActiveProxy -Name 'uplink'
 
 -RefreshInterval is a duration ('10s', seconds or a time span; Set-ZbxActiveProxy changes it on a running session); -PassThru writes the session. Several -Server entries are HA nodes, tried in turn.
 
-### Example 3: Push values on every refresh
+### Example 3: Push values from a data provider
 
 ```powershell
 Start-ZbxActiveProxy -Name 'uplink' -ProxyName 'proxy-01' -Server 'zabbix.example:10051' -RefreshInterval '2s'
@@ -54,7 +55,7 @@ Stop-ZbxActiveProxy -Name 'uplink' -WarningAction SilentlyContinue
 Get-ZbxItem -Host 'web-01' | Where-Object Key -eq 'app.requests' | Select-Object Key, LastValue
 ```
 
-The session pushes nothing by itself: a data provider (Register-ZbxActiveProxyDataProvider) returns a page of values before each refresh's upload, and the session sends it as proxy-01 ('proxy data').
+The session pushes nothing by itself: a data provider (Register-ZbxActiveProxyDataProvider) returns a page of values before each upload, every second, and the session sends it as proxy-01 ('proxy data').
 
 ## PARAMETERS
 
@@ -286,7 +287,7 @@ None.
 
 ## OUTPUTS
 
-- `ZabbixActiveProxySession`: Represents an active proxy's uplink kept running as a session: it re-pulls the configuration on -RefreshInterval, over a ZabbixProxyUplink built with no DI container — the SDK type composes over a plain .
+- `ZabbixActiveProxySession`: Represents an active proxy kept running as a session: the SDK's ZabbixActiveProxy, built as an application builds one, with CreateBuilder on the session's logging and meters, and without a trapper.
 
 ## RELATED LINKS
 

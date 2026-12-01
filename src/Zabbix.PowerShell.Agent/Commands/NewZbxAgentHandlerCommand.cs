@@ -17,10 +17,17 @@ public sealed class NewZbxAgentHandlerCommand : ZabbixCmdlet
     [ValidateNotNullOrWhiteSpace]
     public string Key { get; set; } = null!;
 
-    /// <summary>The scriptblock; receives the dispatched key, returns the answer.</summary>
+    /// <summary>The scriptblock; receives the dispatched key, then the values of <c>-ArgumentList</c>, and returns the answer.</summary>
     [Parameter(Mandatory = true, Position = 1)]
     public ScriptBlock ScriptBlock { get; set; } = null!;
 
+    /// <summary>
+    /// Values the scriptblock receives after the key, as <c>Invoke-Command -ArgumentList</c> hands them over: data the
+    /// scriptblock reads, which never becomes code.
+    /// </summary>
+    [Parameter]
+    public object?[]? ArgumentList { get; set; }
+
     /// <inheritdoc/>
-    protected override void ProcessRecord() => WriteObject(new ZabbixAgentHandlerBinding(Key, ScriptBlock));
+    protected override void ProcessRecord() => WriteObject(new ZabbixAgentHandlerBinding(Key, ScriptBlock) { ArgumentList = ArgumentList ?? [] });
 }

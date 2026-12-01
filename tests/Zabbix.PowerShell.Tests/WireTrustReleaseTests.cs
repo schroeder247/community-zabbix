@@ -4,8 +4,10 @@ using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Net;
 using System.Net.Sockets;
+using System.Reflection;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
+using Community.Zabbix.PowerShell.Commands;
 using Community.Zabbix.Protocol;
 
 namespace Community.Zabbix.PowerShell.Tests;
@@ -111,12 +113,16 @@ public sealed class WireTrustReleaseTests : IDisposable, IObserver<DiagnosticLis
     [Fact]
     public void An_active_proxy_session_holds_its_certificate_and_key_until_it_stops()
     {
+        // The session's proxy is the SDK's ZabbixActiveProxy, which owns its uplink's connection (its Link, internal to
+        // Zabbix.Proxy, read by reflection): the session holds the trust until Stop-ZbxActiveProxy disposes the proxy.
         using Shell shell = Shell.Open();
-        Run started = shell.Invoke($"Start-ZbxActiveProxy probe zbx-proxy 127.0.0.1:{Port()} {_certificate} -Confirm:$false");
+        Run started = shell.Invoke($"Start-ZbxActiveProxy probe zbx-proxy 127.0.0.1:{Port()} {_certificate} -Confirm:$false -PassThru");
         try
         {
             Assert.Empty(started.Errors);
-            ZabbixCertificateTrust trust = Assert.Single(Mine());
+            var session = Assert.IsType<ZabbixActiveProxySession>(Assert.Single(started.Output).BaseObject);
+            var link = (ZabbixNodeLink)typeof(ZabbixActiveProxy).GetProperty("Link", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(session.Proxy)!;
+            ZabbixCertificateTrust trust = link.Trust!;
             Assert.False(trust.IsReleased);
 
             shell.Invoke("Stop-ZbxActiveProxy probe -Confirm:$false");

@@ -8,7 +8,7 @@ Registers a scriptblock that answers zabbix.stats requests to a passive proxy se
 ## SYNTAX
 
 ```
-Register-ZbxPassiveProxyStatsProvider [-Session] <string> [-ScriptBlock] <ScriptBlock> [-PassThru] [<CommonParameters>]
+Register-ZbxPassiveProxyStatsProvider [-Session] <string> [-ScriptBlock] <ScriptBlock> [-ArgumentList <object[]>] [-PassThru] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -32,7 +32,7 @@ The hashtable's keys and values are the answer's data, as the requesting item re
 
 ### -Session
 
-The running passive-proxy session's name (Start-ZbxPassiveProxy's -Name).
+The running session's name: Start-ZbxActiveProxy's or Start-ZbxPassiveProxy's -Name.
 
 | | |
 | --- | --- |
@@ -47,7 +47,7 @@ The running passive-proxy session's name (Start-ZbxPassiveProxy's -Name).
 
 ### -ScriptBlock
 
-The provider; receives the request (its Type, From and To), returns a hashtable of the reply's data object.
+The scriptblock: it receives what the command's description says, then the values of -ArgumentList.
 
 | | |
 | --- | --- |
@@ -56,6 +56,21 @@ The provider; receives the request (its Type, From and To), returns a hashtable 
 | Aliases | none |
 | Required | True |
 | Position | 1 |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -ArgumentList
+
+Values the scriptblock receives after the session's own arguments, as Invoke-Command -ArgumentList hands them over: data the scriptblock reads, such as an inventory, which never becomes code.
+
+| | |
+| --- | --- |
+| Type | `object[]` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
 | Default value | None |
 | Pipeline input | False |
 | Wildcards | False |

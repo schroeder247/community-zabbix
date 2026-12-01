@@ -46,19 +46,20 @@ public sealed class ZabbixPassiveProxySession : IZabbixSession, IZabbixLoggedSes
 
     /// <summary>
     /// Registers <paramref name="scriptBlock"/> as what answers this session's proxy's <c>OnConfiguration</c>: invoked with the
-    /// incoming and held <see cref="ZabbixProxyConfiguration"/>; a non-empty string result (or a thrown error) vetoes the
-    /// configuration, anything else accepts it. A later registration replaces it.
+    /// incoming and held <see cref="ZabbixProxyConfiguration"/>, then <paramref name="arguments"/>; a non-empty string result
+    /// (or a thrown error) vetoes the configuration, anything else accepts it. A later registration replaces it.
     /// </summary>
-    internal void RegisterConfigHandler(ScriptBlock scriptBlock)
+    internal void RegisterConfigHandler(ScriptBlock scriptBlock, IReadOnlyList<object?> arguments)
     {
         ArgumentNullException.ThrowIfNull(scriptBlock);
+        ArgumentNullException.ThrowIfNull(arguments);
         ZabbixScriptRunspace bridge = Bridge();
         string scriptText = scriptBlock.ToString();
         _registered.Config = async (incoming, held, cancellationToken) =>
         {
             try
             {
-                PSDataCollection<PSObject> output = await bridge.InvokeAsync(scriptText, [incoming, held], cancellationToken).ConfigureAwait(false);
+                PSDataCollection<PSObject> output = await bridge.InvokeAsync(scriptText, [incoming, held, .. arguments], cancellationToken).ConfigureAwait(false);
                 PSObject? last = output.Count > 0 ? output[^1] : null;
                 string? veto = last is null ? null : LanguagePrimitives.ConvertTo<string>(last.BaseObject);
                 return string.IsNullOrWhiteSpace(veto) ? ZabbixProxyConfigurationVerdict.Accepted : ZabbixProxyConfigurationVerdict.Refuse(veto);
@@ -76,17 +77,18 @@ public sealed class ZabbixPassiveProxySession : IZabbixSession, IZabbixLoggedSes
 
     /// <summary>
     /// Registers <paramref name="scriptBlock"/> as one more of the providers this session's proxy asks before each pull:
-    /// invoked with the held <see cref="ZabbixProxyConfiguration"/>, its last output converted to a <see cref="ZabbixProxyDataPage"/>
-    /// (<see langword="null"/> or no output contributes nothing this turn).
+    /// invoked with the held <see cref="ZabbixProxyConfiguration"/>, then <paramref name="arguments"/>, its last output converted
+    /// to a <see cref="ZabbixProxyDataPage"/> (<see langword="null"/> or no output contributes nothing this turn).
     /// </summary>
-    internal void RegisterDataProvider(ScriptBlock scriptBlock)
+    internal void RegisterDataProvider(ScriptBlock scriptBlock, IReadOnlyList<object?> arguments)
     {
         ArgumentNullException.ThrowIfNull(scriptBlock);
+        ArgumentNullException.ThrowIfNull(arguments);
         ZabbixScriptRunspace bridge = Bridge();
         string scriptText = scriptBlock.ToString();
         _registered.AddProvider(async (config, cancellationToken) =>
         {
-            PSDataCollection<PSObject> output = await bridge.InvokeAsync(scriptText, [config], cancellationToken).ConfigureAwait(false);
+            PSDataCollection<PSObject> output = await bridge.InvokeAsync(scriptText, [config, .. arguments], cancellationToken).ConfigureAwait(false);
             PSObject? last = output.Count > 0 ? output[^1] : null;
             return last?.BaseObject as ZabbixProxyDataPage;
         });
@@ -94,22 +96,25 @@ public sealed class ZabbixPassiveProxySession : IZabbixSession, IZabbixLoggedSes
 
     /// <summary>
     /// Registers <paramref name="scriptBlock"/> as what answers this session's proxy's <c>OnStatistics</c>: invoked with the
-    /// <c>zabbix.stats</c> request (<see cref="ZabbixProxyStatisticsRequest"/>: its type, and the queue's range), its last output (an <see cref="IDictionary"/>, typically a hashtable)
-    /// converted key by key into the reply's <c>data</c> object. A later registration replaces it.
+    /// <c>zabbix.stats</c> request (<see cref="ZabbixProxyStatisticsRequest"/>: its type, and the queue's range), then
+    /// <paramref name="arguments"/>, its last output (an <see cref="IDictionary"/>, typically a hashtable) converted key by key
+    /// into the reply's <c>data</c> object, each value as the module's untyped JSON crosses the edge
+    /// (<see cref="ZabbixJsonShape.FromValue"/>: a date as Unix seconds). A later registration replaces it.
     /// </summary>
-    internal void RegisterStatsProvider(ScriptBlock scriptBlock)
+    internal void RegisterStatsProvider(ScriptBlock scriptBlock, IReadOnlyList<object?> arguments)
     {
         ArgumentNullException.ThrowIfNull(scriptBlock);
+        ArgumentNullException.ThrowIfNull(arguments);
         ZabbixScriptRunspace bridge = Bridge();
         string scriptText = scriptBlock.ToString();
         _registered.Stats = async (request, cancellationToken) =>
         {
-            PSDataCollection<PSObject> output = await bridge.InvokeAsync(scriptText, [request], cancellationToken).ConfigureAwait(false);
+            PSDataCollection<PSObject> output = await bridge.InvokeAsync(scriptText, [request, .. arguments], cancellationToken).ConfigureAwait(false);
             PSObject? last = output.Count > 0 ? output[^1] : null;
             if (last?.BaseObject is not IDictionary map) return null;
             var data = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
             foreach (DictionaryEntry entry in map)
-                data[entry.Key.ToString() ?? string.Empty] = JsonSerializer.SerializeToElement(entry.Value);
+                data[entry.Key.ToString() ?? string.Empty] = ZabbixJsonShape.FromValue(entry.Value);
             return data;
         };
     }

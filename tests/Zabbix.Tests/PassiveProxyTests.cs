@@ -508,6 +508,18 @@ public sealed class PassiveProxyTests
         Assert.Contains(proxy.Logs.GetSnapshot(), record => record.Id.Id == 7034 && record.Level == LogLevel.Warning && record.Exception is InvalidOperationException);
     }
 
+    [Fact]
+    public async Task A_passive_proxy_without_its_trapper_is_refused_at_start()
+    {
+        // The server reaches a passive proxy on its trapper, so one without it could never be configured or pulled.
+        await using ZabbixPassiveProxy proxy = ZabbixPassiveProxy.CreateBuilder("proxy-02").WithVersion("7.4").AllowPeer(IPAddress.Loopback)
+            .Configure(o => o.UseTrapper = false).Build();
+
+        InvalidOperationException refused = await Assert.ThrowsAsync<InvalidOperationException>(() => proxy.StartAsync(TestContext.Current.CancellationToken));
+
+        Assert.Contains("UseTrapper", refused.Message, StringComparison.Ordinal);
+    }
+
     // One frame to the proxy, as an agent sends it, and the reply.
     private static async Task<JsonElement> AskAsync(Running proxy, string request)
     {

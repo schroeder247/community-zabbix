@@ -313,6 +313,64 @@ public sealed class ProxyClientCommandsTests
         }
     }
 
+    [Fact]
+    public async Task An_active_proxy_session_whose_uploads_the_server_disables_holds_and_probes_without_asking_its_providers()
+    {
+        // The SDK's active proxy behind the session: upload: disabled holds the uploads and probes with an empty page until
+        // the server enables them, rather than sending a full page every tick, refused every time.
+        FakeTrapper server = FakeTrapper.Start();
+        server.On("proxy config", "{}");
+        server.On("proxy data", static frame => frame.TryGetProperty("history data", out _)
+            ? """{"upload":"disabled","response":"failed"}"""
+            : """{"upload":"disabled","response":"success"}""");
+        using Shell shell = Shell.Open();
+        try
+        {
+            Run started = shell.Invoke($"Start-ZbxActiveProxy probe zbx-proxy '127.0.0.1:{server.Port}' -RefreshInterval 00:00:00.050 -Confirm:$false -PassThru");
+            var session = Assert.IsType<ZabbixActiveProxySession>(Assert.Single(started.Output).BaseObject);
+            shell.Invoke("Register-ZbxActiveProxyDataProvider probe { [Community.Zabbix.Proxy.ZabbixProxyDataPage]::new([Community.Zabbix.Proxy.ZabbixProxyHistoryItem[]]@([Community.Zabbix.Proxy.ZabbixProxyHistoryItem]::new(1, 42, [DateTimeOffset]::FromUnixTimeSeconds(1700000000), 'refused'))) }");
+
+            await WaitForAsync(server, "proxy data", static frame => frame.TryGetProperty("history data", out _));
+            await WaitForAsync(server, "proxy data", static frame => !frame.TryGetProperty("history data", out _));
+
+            Assert.True(session.IsHeld);
+            Assert.Single(server.FramesOf("proxy data"), static frame => frame.TryGetProperty("history data", out _));
+        }
+        finally
+        {
+            shell.Invoke("Stop-ZbxActiveProxy probe -Confirm:$false");
+            await server.DisposeAsync();
+        }
+    }
+
+    [Fact]
+    public async Task Register_ZbxActiveProxyDataProvider_hands_ArgumentList_to_the_scriptblock_after_the_configuration()
+    {
+        FakeTrapper server = FakeTrapper.Start();
+        server.On("proxy config", "{}");
+        server.On("proxy data", """{"response":"success"}""");
+        using Shell shell = Shell.Open();
+        try
+        {
+            shell.Invoke($"Start-ZbxActiveProxy probe zbx-proxy '127.0.0.1:{server.Port}' -RefreshInterval 00:00:00.050 -Confirm:$false");
+            Run registered = shell.Invoke("""
+                Register-ZbxActiveProxyDataProvider probe {
+                    param($config, $value)
+                    [Community.Zabbix.Proxy.ZabbixProxyDataPage]::new([Community.Zabbix.Proxy.ZabbixProxyHistoryItem[]]@([Community.Zabbix.Proxy.ZabbixProxyHistoryItem]::new(1, 42, [DateTimeOffset]::FromUnixTimeSeconds(1700000000), "$($config.GetType().Name): $value")))
+                } -ArgumentList 'handed over'
+                """);
+            Assert.Empty(registered.Errors);
+
+            JsonElement frame = await WaitForAsync(server, "proxy data", static frame => frame.TryGetProperty("history data", out _));
+            Assert.Equal("ZabbixProxyConfiguration: handed over", frame.GetProperty("history data")[0].GetProperty("value").GetString());
+        }
+        finally
+        {
+            shell.Invoke("Stop-ZbxActiveProxy probe -Confirm:$false");
+            await server.DisposeAsync();
+        }
+    }
+
     [Theory]
     // A property the checks don't read, holding a typographic quote (PowerShell's too) and a subexpression.
     [InlineData("""{"name":"web","url":"https://web.example/","note":"’$($env:ZBX_SAMPLE_INJECTED=1)’"}""")]

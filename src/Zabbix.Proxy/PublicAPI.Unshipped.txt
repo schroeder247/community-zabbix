@@ -639,6 +639,8 @@ Community.Zabbix.ZabbixProxyOptions.Server.get -> string?
 Community.Zabbix.ZabbixProxyOptions.Server.set -> void
 Community.Zabbix.ZabbixProxyOptions.Trapper.get -> Community.Zabbix.ZabbixListenerOptions!
 Community.Zabbix.ZabbixProxyOptions.Trapper.set -> void
+Community.Zabbix.ZabbixProxyOptions.UseTrapper.get -> bool
+Community.Zabbix.ZabbixProxyOptions.UseTrapper.set -> void
 Community.Zabbix.ZabbixProxyOptions.Version.get -> string?
 Community.Zabbix.ZabbixProxyOptions.Version.set -> void
 Community.Zabbix.ZabbixProxyOptions.ZabbixProxyOptions() -> void

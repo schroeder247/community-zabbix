@@ -49,7 +49,7 @@ public sealed class ZabbixAgentSession : IZabbixSession, IZabbixLoggedSession
 
     /// <summary>
     /// The keys this session answers: the built-in keys plus every scriptblock registered on it through
-    /// <see cref="RegisterHandler(string, ScriptBlock)"/> (<c>Register-ZbxAgentHandler</c> and its kind-checked
+    /// <see cref="RegisterHandler(string, ScriptBlock, IReadOnlyList{object})"/> (<c>Register-ZbxAgentHandler</c> and its kind-checked
     /// wrappers). The same instance the host reads live on every check, so a registration takes effect on the
     /// session's very next dispatch.
     /// </summary>
@@ -86,17 +86,18 @@ public sealed class ZabbixAgentSession : IZabbixSession, IZabbixLoggedSession
     /// thread and never on the session's own loop thread, either of which the scriptblock is unsafe to run on. The answer
     /// the key had before its first scriptblock is kept for <see cref="UnregisterHandler(string)"/> to give back.
     /// </summary>
-    internal void RegisterHandler(string keyName, ScriptBlock scriptBlock)
+    internal void RegisterHandler(string keyName, ScriptBlock scriptBlock, IReadOnlyList<object?> arguments)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(keyName);
         ArgumentNullException.ThrowIfNull(scriptBlock);
+        ArgumentNullException.ThrowIfNull(arguments);
         ZabbixScriptRunspace bridge = Bridge();
         string scriptText = scriptBlock.ToString();
         ZabbixItemCallback handler = async (key, cancellationToken) =>
         {
             try
             {
-                PSDataCollection<PSObject> output = await bridge.InvokeAsync(scriptText, [key], cancellationToken).ConfigureAwait(false);
+                PSDataCollection<PSObject> output = await bridge.InvokeAsync(scriptText, [key, .. arguments], cancellationToken).ConfigureAwait(false);
                 PSObject? last = output.Count > 0 ? output[^1] : null;
                 string? value = last is null ? null : LanguagePrimitives.ConvertTo<string>(last.BaseObject);
                 return new ZabbixAgentAnswer(key, value, null);
@@ -120,7 +121,7 @@ public sealed class ZabbixAgentSession : IZabbixSession, IZabbixLoggedSession
         }
     }
 
-    /// <summary>Whether a scriptblock is registered for <paramref name="keyName"/> (<see cref="RegisterHandler(string, ScriptBlock)"/>).</summary>
+    /// <summary>Whether a scriptblock is registered for <paramref name="keyName"/> (<see cref="RegisterHandler(string, ScriptBlock, IReadOnlyList{object})"/>).</summary>
     /// <param name="keyName">The key's name.</param>
     /// <returns><see langword="true"/> when one is; a built-in, bundled or plugin answer alone is not.</returns>
     internal bool HasRegisteredHandler(string keyName)

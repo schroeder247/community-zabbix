@@ -1,5 +1,6 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+using System.Diagnostics.CodeAnalysis;
 using System.Management.Automation;
 using Community.Zabbix.Proxy;
 
@@ -7,45 +8,25 @@ namespace Community.Zabbix.PowerShell.Commands;
 
 /// <summary>
 /// <para type="synopsis">Registers a scriptblock as a data provider on a running active-proxy session: asked for a
-/// page before every refresh tick's upload turn.</para>
+/// page before every upload.</para>
 /// <para type="description">
-/// The scriptblock runs on the session's own dedicated
-/// runspace, receiving the configuration last pulled as its argument; its last output, when it is a
-/// <c>ZabbixProxyDataPage</c>, is pushed (merged with every other registered provider's page) on the session's own
-/// refresh cadence (<c>Start-ZbxActiveProxy -RefreshInterval</c> / <c>Set-ZbxActiveProxy -RefreshInterval</c>).
-/// Several providers may be registered; each is asked every tick.
+/// The scriptblock runs on the session's own dedicated runspace, receiving the configuration held, then the values of
+/// <c>-ArgumentList</c>; its last output, when it is a <c>ZabbixProxyDataPage</c>, is uploaded, merged with every other
+/// registered provider's page, as the SDK's active proxy uploads its providers' pages: every second, and at once while
+/// more is waiting. Several providers may be registered; each is asked before every upload. While the server has
+/// disabled uploads, the session asks it with an empty page and asks no provider.
 /// </para>
 /// </summary>
 /// <remarks>The page type is <see cref="ZabbixProxyDataPage"/>.</remarks>
 [Cmdlet(VerbsLifecycle.Register, "ZbxActiveProxyDataProvider")]
 [OutputType(typeof(ZabbixActiveProxySession))]
-public sealed class RegisterZbxActiveProxyDataProviderCommand : ZabbixCmdlet
+public sealed class RegisterZbxActiveProxyDataProviderCommand : ZabbixRegisterProxyScriptCommand<ZabbixActiveProxySession>
 {
-    /// <summary>The running active-proxy session's name (<c>Start-ZbxActiveProxy</c>'s <c>-Name</c>).</summary>
-    // Not by property name: a piped active-proxy session's own Session property is its uplink's token, not its name.
-    [Parameter(Mandatory = true, Position = 0)]
-    [ValidateNotNullOrWhiteSpace]
-    public string Session { get; set; } = null!;
+    private protected override string Kind => "active-proxy";
 
-    /// <summary>
-    /// The provider; receives the configuration last pulled, returns a <c>ZabbixProxyDataPage</c> or nothing.
-    /// </summary>
-    [Parameter(Mandatory = true, Position = 1)]
-    public ScriptBlock ScriptBlock { get; set; } = null!;
+    private protected override string NotFoundErrorId => "ZabbixActiveProxyNotFound";
 
-    /// <summary>Writes the session to the pipeline.</summary>
-    [Parameter]
-    public SwitchParameter PassThru { get; set; }
+    private protected override bool TryGetSession(string name, [NotNullWhen(true)] out ZabbixActiveProxySession? session) => ZabbixContext.Sessions.TryGet(name, out session);
 
-    /// <inheritdoc/>
-    protected override void ProcessRecord()
-    {
-        if (!ZabbixContext.Sessions.TryGet(Session, out ZabbixActiveProxySession? session))
-        {
-            WriteError(new ErrorRecord(new ItemNotFoundException($"no active-proxy session is named '{Session}'"), "ZabbixActiveProxyNotFound", ErrorCategory.ObjectNotFound, Session));
-            return;
-        }
-        session.RegisterDataProvider(ScriptBlock);
-        if (PassThru) WriteObject(session);
-    }
+    private protected override void Register(ZabbixActiveProxySession session, ScriptBlock scriptBlock, IReadOnlyList<object?> arguments) => session.RegisterDataProvider(scriptBlock, arguments);
 }

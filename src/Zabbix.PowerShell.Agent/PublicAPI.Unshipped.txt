@@ -48,6 +48,8 @@ Community.Zabbix.PowerShell.Commands.InitializeZbxAgentHostCommand.Session.set -
 Community.Zabbix.PowerShell.Commands.InitializeZbxAgentHostCommand.ValueType.get -> Community.Zabbix.ZabbixItemValueType
 Community.Zabbix.PowerShell.Commands.InitializeZbxAgentHostCommand.ValueType.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxAgentHandlerCommand
+Community.Zabbix.PowerShell.Commands.NewZbxAgentHandlerCommand.ArgumentList.get -> object?[]?
+Community.Zabbix.PowerShell.Commands.NewZbxAgentHandlerCommand.ArgumentList.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxAgentHandlerCommand.Key.get -> string!
 Community.Zabbix.PowerShell.Commands.NewZbxAgentHandlerCommand.Key.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxAgentHandlerCommand.NewZbxAgentHandlerCommand() -> void
@@ -121,6 +123,8 @@ Community.Zabbix.PowerShell.Commands.UnregisterZbxAgentHandlerCommand.Session.se
 Community.Zabbix.PowerShell.Commands.UnregisterZbxAgentHandlerCommand.UnregisterZbxAgentHandlerCommand() -> void
 Community.Zabbix.PowerShell.Commands.ZabbixAgentHandlerBinding
 Community.Zabbix.PowerShell.Commands.ZabbixAgentHandlerBinding.<Clone>$() -> Community.Zabbix.PowerShell.Commands.ZabbixAgentHandlerBinding!
+Community.Zabbix.PowerShell.Commands.ZabbixAgentHandlerBinding.ArgumentList.get -> System.Collections.Generic.IReadOnlyList<object?>!
+Community.Zabbix.PowerShell.Commands.ZabbixAgentHandlerBinding.ArgumentList.init -> void
 Community.Zabbix.PowerShell.Commands.ZabbixAgentHandlerBinding.Deconstruct(out string! Key, out System.Management.Automation.ScriptBlock! ScriptBlock) -> void
 Community.Zabbix.PowerShell.Commands.ZabbixAgentHandlerBinding.Equals(Community.Zabbix.PowerShell.Commands.ZabbixAgentHandlerBinding? other) -> bool
 Community.Zabbix.PowerShell.Commands.ZabbixAgentHandlerBinding.Key.get -> string!
@@ -181,6 +185,8 @@ Community.Zabbix.PowerShell.Commands.ZabbixAgentSessionCommand.PluginSetting.get
 Community.Zabbix.PowerShell.Commands.ZabbixAgentSessionCommand.PluginSetting.set -> void
 Community.Zabbix.PowerShell.Commands.ZabbixAgentSessionCommand.ZabbixAgentSessionCommand() -> void
 Community.Zabbix.PowerShell.Commands.ZabbixRegisterAgentHandlerCommand
+Community.Zabbix.PowerShell.Commands.ZabbixRegisterAgentHandlerCommand.ArgumentList.get -> object?[]?
+Community.Zabbix.PowerShell.Commands.ZabbixRegisterAgentHandlerCommand.ArgumentList.set -> void
 Community.Zabbix.PowerShell.Commands.ZabbixRegisterAgentHandlerCommand.Binding.get -> Community.Zabbix.PowerShell.Commands.ZabbixAgentHandlerBinding?
 Community.Zabbix.PowerShell.Commands.ZabbixRegisterAgentHandlerCommand.Binding.set -> void
 Community.Zabbix.PowerShell.Commands.ZabbixRegisterAgentHandlerCommand.Key.get -> string?

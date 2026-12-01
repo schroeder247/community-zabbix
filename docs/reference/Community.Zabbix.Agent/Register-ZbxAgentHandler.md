@@ -10,7 +10,7 @@ Registers a scriptblock that answers an item key on a running agent session.
 ### Direct (Default)
 
 ```
-Register-ZbxAgentHandler [-Session] <string> [-Key] <string> [-ScriptBlock] <ScriptBlock> [-PassThru] [<CommonParameters>]
+Register-ZbxAgentHandler [-Session] <string> [-Key] <string> [-ScriptBlock] <ScriptBlock> [-ArgumentList <object[]>] [-PassThru] [<CommonParameters>]
 ```
 
 ### Binding
@@ -84,7 +84,7 @@ The item key's name.
 
 ### -ScriptBlock
 
-The scriptblock; receives the dispatched key, returns the answer.
+The scriptblock; receives the dispatched key, then the values of -ArgumentList, and returns the answer.
 
 | | |
 | --- | --- |
@@ -93,6 +93,21 @@ The scriptblock; receives the dispatched key, returns the answer.
 | Aliases | none |
 | Required | True |
 | Position | 2 |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -ArgumentList
+
+Values the scriptblock receives after the key, as Invoke-Command -ArgumentList hands them over: data the scriptblock reads, which never becomes code. A binding from New-ZbxAgentHandler carries its own.
+
+| | |
+| --- | --- |
+| Type | `object[]` |
+| Parameter sets | Direct |
+| Aliases | none |
+| Required | False |
+| Position | Named |
 | Default value | None |
 | Pipeline input | False |
 | Wildcards | False |

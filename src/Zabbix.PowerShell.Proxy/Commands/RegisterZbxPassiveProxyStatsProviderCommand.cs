@@ -1,5 +1,6 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+using System.Diagnostics.CodeAnalysis;
 using System.Management.Automation;
 
 namespace Community.Zabbix.PowerShell.Commands;
@@ -9,8 +10,9 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// <para type="description">
 /// The session keeps no internal counters of its own,
 /// so a real answer needs a provider: the scriptblock runs on the session's own dedicated runspace, receiving the
-/// request as its argument (its <c>Type</c>, <c>queue</c> for the queue's statistics, and the queue's <c>From</c> and
-/// <c>To</c>); its last output, a dictionary (a <c>@{}</c> hashtable), becomes the reply's <c>data</c> object, key by key.
+/// request (its <c>Type</c>, <c>queue</c> for the queue's statistics, and the queue's <c>From</c> and <c>To</c>), then the
+/// values of <c>-ArgumentList</c>; its last output, a dictionary (a <c>@{}</c> hashtable), becomes the reply's
+/// <c>data</c> object, key by key, each value in the module's JSON shape (a date as Unix seconds).
 /// </para>
 /// </summary>
 /// <remarks>
@@ -20,30 +22,13 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// </remarks>
 [Cmdlet(VerbsLifecycle.Register, "ZbxPassiveProxyStatsProvider")]
 [OutputType(typeof(ZabbixPassiveProxySession))]
-public sealed class RegisterZbxPassiveProxyStatsProviderCommand : ZabbixCmdlet
+public sealed class RegisterZbxPassiveProxyStatsProviderCommand : ZabbixRegisterProxyScriptCommand<ZabbixPassiveProxySession>
 {
-    /// <summary>The running passive-proxy session's name (<c>Start-ZbxPassiveProxy</c>'s <c>-Name</c>).</summary>
-    [Parameter(Mandatory = true, Position = 0)]
-    [ValidateNotNullOrWhiteSpace]
-    public string Session { get; set; } = null!;
+    private protected override string Kind => "passive-proxy";
 
-    /// <summary>The provider; receives the request (its <c>Type</c>, <c>From</c> and <c>To</c>), returns a hashtable of the reply's <c>data</c> object.</summary>
-    [Parameter(Mandatory = true, Position = 1)]
-    public ScriptBlock ScriptBlock { get; set; } = null!;
+    private protected override string NotFoundErrorId => "ZabbixPassiveProxyNotFound";
 
-    /// <summary>Writes the session to the pipeline.</summary>
-    [Parameter]
-    public SwitchParameter PassThru { get; set; }
+    private protected override bool TryGetSession(string name, [NotNullWhen(true)] out ZabbixPassiveProxySession? session) => ZabbixContext.Sessions.TryGet(name, out session);
 
-    /// <inheritdoc/>
-    protected override void ProcessRecord()
-    {
-        if (!ZabbixContext.Sessions.TryGet(Session, out ZabbixPassiveProxySession? session))
-        {
-            WriteError(new ErrorRecord(new ItemNotFoundException($"no passive-proxy session is named '{Session}'"), "ZabbixPassiveProxyNotFound", ErrorCategory.ObjectNotFound, Session));
-            return;
-        }
-        session.RegisterStatsProvider(ScriptBlock);
-        if (PassThru) WriteObject(session);
-    }
+    private protected override void Register(ZabbixPassiveProxySession session, ScriptBlock scriptBlock, IReadOnlyList<object?> arguments) => session.RegisterStatsProvider(scriptBlock, arguments);
 }

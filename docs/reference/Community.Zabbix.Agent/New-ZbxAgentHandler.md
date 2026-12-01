@@ -8,7 +8,7 @@ Builds a handler for an item key, to register on agent sessions.
 ## SYNTAX
 
 ```
-New-ZbxAgentHandler [-Key] <string> [-ScriptBlock] <ScriptBlock> [<CommonParameters>]
+New-ZbxAgentHandler [-Key] <string> [-ScriptBlock] <ScriptBlock> [-ArgumentList <object[]>] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -71,7 +71,7 @@ The item key's name.
 
 ### -ScriptBlock
 
-The scriptblock; receives the dispatched key, returns the answer.
+The scriptblock; receives the dispatched key, then the values of -ArgumentList, and returns the answer.
 
 | | |
 | --- | --- |
@@ -80,6 +80,21 @@ The scriptblock; receives the dispatched key, returns the answer.
 | Aliases | none |
 | Required | True |
 | Position | 1 |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -ArgumentList
+
+Values the scriptblock receives after the key, as Invoke-Command -ArgumentList hands them over: data the scriptblock reads, which never becomes code.
+
+| | |
+| --- | --- |
+| Type | `object[]` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
 | Default value | None |
 | Pipeline input | False |
 | Wildcards | False |

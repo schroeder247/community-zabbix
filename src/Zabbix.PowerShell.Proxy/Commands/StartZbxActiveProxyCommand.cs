@@ -8,19 +8,22 @@ using Community.Zabbix.PowerShell.Diagnostics;
 namespace Community.Zabbix.PowerShell.Commands;
 
 /// <summary>
-/// <para type="synopsis">Starts an active proxy's uplink as a session: it re-pulls the server's configuration on a cadence, until stopped.</para>
+/// <para type="synopsis">Starts an active proxy as a session: it pulls the server's configuration on a cadence and uploads what its data providers return, until stopped.</para>
 /// <para type="description">
-/// The session is kept in this runspace under
-/// <c>-Name</c> and pulls the configuration every <c>-RefreshInterval</c> (60 seconds by default; change it live with
-/// <c>Set-ZbxActiveProxy</c>). It uploads history only from data providers registered with
-/// <c>Register-ZbxActiveProxyDataProvider</c>; to push history yourself, use <c>Send-ZbxProxyData</c>. Pass
-/// <c>-PassThru</c> to write the session. A server that requires TLS from the proxy (its <c>tls_accept</c>) is reached
-/// with <c>-PskIdentity</c> and <c>-Psk</c>, or the certificate parameters, as the proxy's own <c>TLSConnect</c> would.
+/// The session is kept in this runspace under <c>-Name</c>. It runs the SDK's active proxy without a trapper: the proxy
+/// pulls its configuration now and then every <c>-RefreshInterval</c> (60 seconds by default; change it live with
+/// <c>Set-ZbxActiveProxy</c>), and uploads what the data providers registered with
+/// <c>Register-ZbxActiveProxyDataProvider</c> return, every second; to push history yourself, use
+/// <c>Send-ZbxProxyData</c>. A pull or an upload that fails is tried again with backoff, and a server that disables uploads
+/// holds them until it enables them again. Pass <c>-PassThru</c> to write the session. A server that requires TLS from
+/// the proxy (its <c>tls_accept</c>) is reached with <c>-PskIdentity</c> and <c>-Psk</c>, or the certificate parameters,
+/// as the proxy's own <c>TLSConnect</c> would.
 /// </para>
 /// </summary>
 /// <remarks>
 /// No data source is registered by default: register one with <c>Register-ZbxActiveProxyDataProvider</c>, or push
-/// history with <c>Send-ZbxProxyData</c>.
+/// history with <c>Send-ZbxProxyData</c>. The session's proxy is <see cref="ZabbixActiveProxy"/>, with
+/// <see cref="ZabbixProxyOptions.UseTrapper"/> off.
 /// </remarks>
 [Cmdlet(VerbsLifecycle.Start, "ZbxActiveProxy", SupportsShouldProcess = true)]
 [OutputType(typeof(ZabbixActiveProxySession))]
@@ -55,6 +58,8 @@ public sealed class StartZbxActiveProxyCommand : ZabbixWireCmdlet
     public SwitchParameter PassThru { get; set; }
 
     /// <inheritdoc/>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope",
+        Justification = "The session is disposed through the async bridge (TryRun) when TryAdd loses the name race, and owned by ZabbixContext.Sessions (disposed on Stop-, Remove-Module or the runspace closing) once TryAdd succeeds; the analyzer cannot see either transfer across the assembly boundary.")]
     protected override void ProcessRecord()
     {
         if (ZabbixContext.Sessions.TryGet(Name, out ZabbixActiveProxySession? _))
@@ -66,24 +71,17 @@ public sealed class StartZbxActiveProxyCommand : ZabbixWireCmdlet
 
         TimeProvider time = ZabbixContext.Time;
         IReadOnlyList<DnsEndPoint> nodes = Server;
+        var connection = new ZabbixConnectionOptions { Tls = TlsOptions };
         using Activity? span = ZabbixPowerShellTelemetry.StartCommandSpan(MyInvocation.MyCommand.Name);
-        ZabbixActiveProxySession session;
-        try
+        // TLS words that don't validate, certificate files that can't be read, or a session that can't start: one error,
+        // and no session.
+        if (TryRun(cancellationToken => ZabbixActiveProxySession.StartAsync(Name, ProxyName, nodes, RefreshInterval, connection, time, cancellationToken), out ZabbixActiveProxySession? session, Name)
+            && !ZabbixContext.Sessions.TryAdd(session!))
         {
-            session = ZabbixActiveProxySession.Start(Name, ProxyName, nodes, time, RefreshInterval, new ZabbixConnectionOptions { Tls = TlsOptions });
-        }
-        catch (Exception failure) when (ZabbixTlsParameters.IsTlsFailure(failure))
-        {
-            // TLS words that do not validate, or certificate files that cannot be read: the session never started.
-            WriteError(ZabbixErrors.From(failure, Name));
-            return;
-        }
-        if (!ZabbixContext.Sessions.TryAdd(session))
-        {
-            TryRun(async _ => await session.DisposeAsync().ConfigureAwait(false), Name);
+            TryRun(async _ => await session!.DisposeAsync().ConfigureAwait(false), Name);
             WriteError(new ErrorRecord(new InvalidOperationException($"an active-proxy session named '{Name}' is already running"), "ZabbixActiveProxyNameInUse", ErrorCategory.ResourceExists, Name));
             return;
         }
-        if (PassThru) WriteObject(session);
+        if (session is not null && PassThru) WriteObject(session);
     }
 }

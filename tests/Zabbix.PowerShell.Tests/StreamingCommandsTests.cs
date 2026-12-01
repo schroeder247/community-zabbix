@@ -1,5 +1,7 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+using System.Diagnostics;
+using System.Text;
 using Community.Zabbix.Connector;
 
 namespace Community.Zabbix.PowerShell.Tests;
@@ -57,6 +59,42 @@ public sealed class StreamingCommandsTests
         Assert.Single(run.Errors);
         var value = Assert.IsType<ZabbixConnectorValue>(Assert.Single(run.Output).BaseObject);
         Assert.Equal(100UL, value.ItemId);
+    }
+
+    [Fact]
+    public async Task A_fifo_s_records_are_dispatched_as_the_connector_writes_them()
+    {
+        Assert.SkipWhen(OperatingSystem.IsWindows(), "A FIFO is a Unix file; Windows names a pipe in a namespace of its own.");
+        string folder = Directory.CreateTempSubdirectory("zbx-fifo-").FullName;
+        string path = Path.Combine(folder, "connector.ndjson");
+        try
+        {
+            using (Process mkfifo = Process.Start("mkfifo", [path])) await mkfifo.WaitForExitAsync(TestContext.Current.CancellationToken);
+            var dispatched = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            // The writer keeps the pipe open until the first record's handler has run: a reader that waits for the end of
+            // the stream before it dispatches never runs it, and the writer gives up.
+            Task writer = Task.Run(async () =>
+            {
+                await using var fifo = new FileStream(path, FileMode.Open, FileAccess.Write);
+                await fifo.WriteAsync(Encoding.UTF8.GetBytes(ItemLine + "\n"), TestContext.Current.CancellationToken);
+                await fifo.FlushAsync(TestContext.Current.CancellationToken);
+                await dispatched.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+                await fifo.WriteAsync(Encoding.UTF8.GetBytes(EventLine + "\n"), TestContext.Current.CancellationToken);
+            }, TestContext.Current.CancellationToken);
+            using Shell shell = Shell.Open();
+
+            Run run = shell.Invoke($"Read-ZbxConnectorStream -LiteralPath '{path}' -ItemHandler {{ $null = $dispatched.TrySetResult(); \"seen:$($_.ItemId)\" }}",
+                new Dictionary<string, object?> { ["dispatched"] = dispatched });
+            await writer;
+
+            Assert.Empty(run.Errors);
+            Assert.Equal("seen:100", run.Output[0].BaseObject);
+            Assert.IsType<ZabbixConnectorEvent>(run.Output[1].BaseObject);
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
     }
 
     [Fact]

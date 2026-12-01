@@ -9,18 +9,18 @@ Start-Sleep -Seconds 3
 Gets the running active proxy sessions.
 .DESCRIPTION
 The Get-ZbxActiveProxyStatus cmdlet writes the active proxy sessions running in this runspace, or the one named in
--Name: each with its name, the proxy it acts as, when it started, when it last pulled the configuration, and the
-configuration it holds. It reads only the runspace's own sessions and sends nothing. Start-ZbxActiveProxy starts a
+-Name: each with its name, the proxy it acts as, when it started, the configuration it holds, and whether the server
+holds its uploads. It reads only the runspace's own sessions and sends nothing. Start-ZbxActiveProxy starts a
 session and Stop-ZbxActiveProxy ends it.
 #>
 #region List the running active proxy sessions
 # Every active proxy session of this runspace.
-Get-ZbxActiveProxyStatus | Select-Object Name, Started, LastPulledAt
+Get-ZbxActiveProxyStatus | Select-Object Name, Started, IsHeld
 #endregion
 
-#region Check when a session last pulled its configuration
-# LastPulledAt is empty until the server has answered a pull.
-(Get-ZbxActiveProxyStatus -Name 'uplink').LastPulledAt
+#region Check that a session holds a configuration
+# The configuration's revision is 0 until the server has answered a pull.
+(Get-ZbxActiveProxyStatus -Name 'uplink').Configuration.ConfigurationRevision
 #endregion
 
 Stop-ZbxActiveProxy -Name 'uplink'

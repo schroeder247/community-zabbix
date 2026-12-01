@@ -170,7 +170,7 @@ public class ZabbixActiveProxy : ZabbixComponent
     /// <summary>The session the server de-duplicates the proxy's history on: one per process, as Zabbix's proxy has one.</summary>
     public string Session => _session;
 
-    /// <summary>The trapper's listener, once the proxy has started: its local endpoint and the connections in flight.</summary>
+    /// <summary>The trapper's listener, once the proxy has started: its local endpoint and the connections in flight; <see langword="null"/> without a trapper (<see cref="ZabbixProxyOptions.UseTrapper"/>).</summary>
     public ZabbixListener? Listener => _running?.Trapper;
 
     /// <summary>Where the proxy keeps its history until the server has it; <see langword="null"/> before start and after stop.</summary>
@@ -225,8 +225,11 @@ public class ZabbixActiveProxy : ZabbixComponent
         ZabbixPipelines pipelines = _containerPipelines ?? (_pipelines = ZabbixPipelines.Create(typeof(ZabbixActiveProxy), Name, Options.Resilience, Loggers, Time,
             new ZabbixPipelineRole(ZabbixConnectionRole.Config, ZabbixRetryGates.Config), new ZabbixPipelineRole(ZabbixConnectionRole.Upload, ZabbixProxyPaging.UploadGate)));
         ZabbixProxyStatisticsCallback? onStatistics = Options.StatisticsHandler;
-        _trapper = new ZabbixListener(Options.Trapper, (request, cancellation) => HandleAsync(stores, onStatistics, request, cancellation), _transport ?? ZabbixSocketTransport.Create(Loggers), Loggers, Time, _meters);
-        ZabbixListener trapper = _trapper;
+        // No trapper (UseTrapper false): the proxy takes no values from agents or senders, only its providers' and stores'.
+        _trapper = Options.UseTrapper
+            ? new ZabbixListener(Options.Trapper, (request, cancellation) => HandleAsync(stores, onStatistics, request, cancellation), _transport ?? ZabbixSocketTransport.Create(Loggers), Loggers, Time, _meters)
+            : null;
+        ZabbixListener? trapper = _trapper;
         // What the builder's AddProvider and OnTask gave, read with the rest of the options at start.
         IReadOnlyList<ZabbixProxyDataCallback> providers = [.. Options.Providers];
         ZabbixProxyTaskCallback? onTask = Options.TaskHandler;
@@ -234,7 +237,7 @@ public class ZabbixActiveProxy : ZabbixComponent
         var running = new Running(stores, uplink, trapper, sender, providers, pipelines.Get(ZabbixConnectionRole.Config), pipelines.Get(ZabbixConnectionRole.Upload));
         _running = running;
         await PullFirstConfigAsync(uplink, cancellationToken).ConfigureAwait(false);       // the first configuration before the port opens
-        await trapper.OnStartingAsync(cancellationToken).ConfigureAwait(false);
+        if (trapper is not null) await trapper.OnStartingAsync(cancellationToken).ConfigureAwait(false);
         return running;
     }
 
@@ -244,20 +247,20 @@ public class ZabbixActiveProxy : ZabbixComponent
         Running running = await PrepareAsync(cancellationToken).ConfigureAwait(false);
         _pullingConfig = ZabbixProxyPaging.RunAsync("configuration", stopping => PullConfigLoopAsync(running, stopping), _logger, Name, _stoppingConfig.Token);
         _uploading = ZabbixProxyPaging.RunAsync("upload", stopping => UploadLoopAsync(running, stopping), _logger, Name, _stoppingUpload.Token);
-        await running.Trapper.OnStartAsync(cancellationToken).ConfigureAwait(false);
+        if (running.Trapper is { } trapper) await trapper.OnStartAsync(cancellationToken).ConfigureAwait(false);
     }
 
     private protected override Task OnStartedAsync(CancellationToken cancellationToken) => Task.CompletedTask;
 
     private protected override async Task OnStoppingAsync(CancellationToken cancellationToken)
     {
-        if (_running is { } running) await running.Trapper.OnStoppingAsync(cancellationToken).ConfigureAwait(false);   // no more values arrive
+        if (_running?.Trapper is { } trapper) await trapper.OnStoppingAsync(cancellationToken).ConfigureAwait(false);   // no more values arrive
         await _stoppingConfig.CancelAsync().ConfigureAwait(false);
     }
 
     private protected override async Task OnStopAsync(CancellationToken cancellationToken)
     {
-        if (_running is { } running) await running.Trapper.OnStopAsync(cancellationToken).ConfigureAwait(false);
+        if (_running?.Trapper is { } trapper) await trapper.OnStopAsync(cancellationToken).ConfigureAwait(false);
         _stores?.Complete();
         try { await _uploading.WaitAsync(Options.DrainTimeout, Time, cancellationToken).ConfigureAwait(false); }
         catch (TimeoutException)
@@ -274,7 +277,7 @@ public class ZabbixActiveProxy : ZabbixComponent
 
     private protected override async Task OnStoppedAsync(CancellationToken cancellationToken)
     {
-        if (_running is { } running) await running.Trapper.OnStoppedAsync(cancellationToken).ConfigureAwait(false);
+        if (_running?.Trapper is { } trapper) await trapper.OnStoppedAsync(cancellationToken).ConfigureAwait(false);
         if (Interlocked.Exchange(ref _stores, null) is { } stores) await stores.DisposeAsync().ConfigureAwait(false);
     }
 
@@ -342,7 +345,10 @@ public class ZabbixActiveProxy : ZabbixComponent
         using var timer = new PeriodicTimer(Options.ConfigurationInterval, Time);
         if (Interlocked.Exchange(ref _configFailure, null) is { } failed) await PullConfigAsync(running, failed, stopping).ConfigureAwait(false);
         while (await timer.WaitForNextTickAsync(stopping).ConfigureAwait(false))
+        {
             await PullConfigAsync(running, failed: null, stopping).ConfigureAwait(false);
+            if (Options.ConfigurationInterval != timer.Period) timer.Period = Options.ConfigurationInterval;   // a change takes effect from the next pull
+        }
     }
 
     // The first configuration, before the port opens: one pull, so a server that is down doesn't hold the start, and the
@@ -493,6 +499,6 @@ public class ZabbixActiveProxy : ZabbixComponent
     private const string ProxyData = "proxy data";
 
     // What StartingAsync builds, handed to the loops it starts: nothing after start reads a field that might not be set.
-    private sealed record Running(ZabbixProxyStores Stores, ZabbixProxyUplink Uplink, ZabbixListener Trapper, ZabbixProxyDataSender Sender, IReadOnlyList<ZabbixProxyDataCallback> Providers,
+    private sealed record Running(ZabbixProxyStores Stores, ZabbixProxyUplink Uplink, ZabbixListener? Trapper, ZabbixProxyDataSender Sender, IReadOnlyList<ZabbixProxyDataCallback> Providers,
         ResiliencePipeline Config, ResiliencePipeline Upload);
 }

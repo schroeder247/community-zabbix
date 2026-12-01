@@ -859,6 +859,11 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   them between separately versioned packages. The three newly recorded are `Zabbix.Abstractions` to the EF store and to
   `Zabbix.Agent.DotNet`, and `Zabbix.Agent` to `Zabbix.Agent.DotNet`. They stay a documented divergence, with the
   family pinned to one version, until the shared pieces go public or into shared source.
+- **Breaking: the PowerShell active proxy session hosts the SDK's `ZabbixActiveProxy`**, without a trapper (the new
+  `ZabbixProxyOptions.UseTrapper`). Pulls and uploads retry on the SDK's pipelines, `upload: disabled` holds uploads,
+  and task results are uploaded until taken. `ZabbixActiveProxySession` trades `ConfigurationRevision`, `LastPulledAt`
+  and `Fault` for `Configuration`, `Status` and `IsHeld`. Every `Register-*` command of both modules, and
+  `New-ZbxAgentHandler`, takes `-ArgumentList`; `Read-ZbxConnectorStream -Path` dispatches each record as it arrives.
 
 ### Known limitations
 

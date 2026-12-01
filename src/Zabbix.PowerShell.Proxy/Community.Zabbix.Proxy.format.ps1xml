@@ -13,14 +13,14 @@
       <Name>ZabbixActiveProxySession.Table</Name>
       <ViewSelectedBy><TypeName>Community.Zabbix.PowerShell.Commands.ZabbixActiveProxySession</TypeName></ViewSelectedBy>
       <TableControl>
-        <TableHeaders><TableColumnHeader /><TableColumnHeader /><TableColumnHeader /><TableColumnHeader /><TableColumnHeader /><TableColumnHeader /></TableHeaders>
+        <TableHeaders><TableColumnHeader /><TableColumnHeader /><TableColumnHeader /><TableColumnHeader><Label>ConfigurationRevision</Label></TableColumnHeader><TableColumnHeader /><TableColumnHeader><Label>Fault</Label></TableColumnHeader></TableHeaders>
         <TableRowEntries><TableRowEntry><TableColumnItems>
           <TableColumnItem><PropertyName>Name</PropertyName></TableColumnItem>
           <TableColumnItem><PropertyName>ProxyName</PropertyName></TableColumnItem>
           <TableColumnItem><PropertyName>Started</PropertyName></TableColumnItem>
-          <TableColumnItem><PropertyName>LastPulledAt</PropertyName></TableColumnItem>
-          <TableColumnItem><PropertyName>ConfigurationRevision</PropertyName></TableColumnItem>
-          <TableColumnItem><PropertyName>Fault</PropertyName></TableColumnItem>
+          <TableColumnItem><ScriptBlock>$_.Configuration.ConfigurationRevision</ScriptBlock></TableColumnItem>
+          <TableColumnItem><PropertyName>IsHeld</PropertyName></TableColumnItem>
+          <TableColumnItem><ScriptBlock>$_.Status.Fault</ScriptBlock></TableColumnItem>
         </TableColumnItems></TableRowEntry></TableRowEntries>
       </TableControl>
     </View>

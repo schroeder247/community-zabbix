@@ -6,7 +6,7 @@ One page per command, the same text `Get-Help <command> -Full` shows; `Get-Help 
 | Command | Synopsis |
 | --- | --- |
 | [Set-ZbxActiveProxy](Set-ZbxActiveProxy.md) | Changes how often a running active proxy session pulls its configuration. |
-| [Start-ZbxActiveProxy](Start-ZbxActiveProxy.md) | Starts an active proxy's uplink as a session: it re-pulls the server's configuration on a cadence, until stopped. |
+| [Start-ZbxActiveProxy](Start-ZbxActiveProxy.md) | Starts an active proxy as a session: it pulls the server's configuration on a cadence and uploads what its data providers return, until stopped. |
 | [Stop-ZbxActiveProxy](Stop-ZbxActiveProxy.md) | Stops an active proxy session. |
 | [Register-ZbxActiveProxyDataProvider](Register-ZbxActiveProxyDataProvider.md) | Registers a scriptblock that supplies values for each upload of a running active proxy session. |
 | [Clear-ZbxActiveProxyLog](Clear-ZbxActiveProxyLog.md) | Empties the log buffer of a running active proxy session. |

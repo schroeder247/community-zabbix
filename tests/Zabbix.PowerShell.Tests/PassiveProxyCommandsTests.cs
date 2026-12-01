@@ -240,6 +240,33 @@ public sealed class PassiveProxyCommandsTests
     }
 
     [Fact]
+    public async Task Register_ZbxPassiveProxyStatsProvider_answers_a_date_as_unix_seconds_and_takes_ArgumentList()
+    {
+        // A hashtable's values cross the edge in the module's JSON shape: Get-Date's PSObject-wrapped DateTime is Unix
+        // seconds, as zabbix[boottime] reads it, not a serialization of the PSObject's members.
+        using Shell shell = Shell.Open();
+        try
+        {
+            Run started = shell.Invoke("Start-ZbxPassiveProxy probe 127.0.0.1 -Version 7.4 -Port 0 -Confirm:$false -PassThru");
+            var session = Assert.IsType<ZabbixPassiveProxySession>(Assert.Single(started.Output).BaseObject);
+            int port = ((IPEndPoint)session.Listener!.LocalEndPoint!).Port;
+            Run registered = shell.Invoke("""Register-ZbxPassiveProxyStatsProvider probe { param($request, $uptime) @{ now = Get-Date; uptime = $uptime } } -ArgumentList 123""");
+            Assert.Empty(registered.Errors);
+
+            JsonElement answer = await RequestAsync(port, """{"request":"zabbix.stats"}""");
+
+            JsonElement data = answer.GetProperty("data");
+            long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            Assert.InRange(data.GetProperty("now").GetInt64(), now - 60, now + 60);
+            Assert.Equal(123, data.GetProperty("uptime").GetInt32());
+        }
+        finally
+        {
+            shell.Invoke("Stop-ZbxPassiveProxy probe -Confirm:$false");
+        }
+    }
+
+    [Fact]
     public async Task Register_ZbxPassiveProxyStatsProvider_answers_zabbix_stats()
     {
         using Shell shell = Shell.Open();

@@ -329,7 +329,7 @@ The modules use the SDK as an application does, so whatever a script does, a C# 
   `architecture.md` promises the run-time refusal. `Invoke-ZbxApi` tells a read from a write by the SDK's method table
   (`ZabbixApiMethods.IsRead`), a method it does not know being a write.
 - **The wire commands** open a `ZabbixWireLink` and build a `ZabbixWireClient`
-  or the proxy uplink over its exchange; `Receive-ZbxProxyConfig` and the active proxy session accept large replies, as
+  or the proxy uplink over its exchange; `Receive-ZbxProxyConfig` accepts large replies, in upstream's 600 seconds once connected, as
   `ZabbixActiveProxy` does.
 - **An agent session** builds `ZabbixActiveAgent` or `ZabbixPassiveAgent` with its builder (`CreateBuilder(name)`,
   `Configure` with the parameters, `UseLogging`, `UseTimeProvider` and `UseMeterFactory` with the module's logging, clock and
@@ -337,7 +337,10 @@ The modules use the SDK as an application does, so whatever a script does, a C# 
   back the answer its first scriptblock replaced; its plugins load through the builder's `AddPlugins`, and
   `Test-ZbxAgentItem` is `ZabbixItemDictionary.AnswerAsync`. A passive proxy session builds
   `ZabbixPassiveProxy` the same way, with `OnConfiguration`, `OnStatistics` and one `AddProvider` that answer from what the
-  `Register-ZbxPassiveProxy*` commands register while it runs; an active proxy session is a `ZabbixProxyUplink` over a link.
+  `Register-ZbxPassiveProxy*` commands register while it runs; an active proxy session builds `ZabbixActiveProxy` the same
+  way, without a trapper (`UseTrapper` off), with one `AddProvider` and an `OnTask` that answer from what the
+  `Register-ZbxActiveProxy*` commands register. A proxy session's `Register-*` command hands its scriptblock
+  `-ArgumentList` after the session's own arguments, through one base, `ZabbixRegisterProxyScriptCommand<TSession>`.
 
 No library but `Zabbix.Abstractions` grants the modules its internals, and that one only for the telemetry and
 error-type plumbing in `Community.Zabbix.Diagnostics`, since the modules are a layer of the same telemetry

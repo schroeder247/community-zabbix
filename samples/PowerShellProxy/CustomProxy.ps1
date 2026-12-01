@@ -11,7 +11,7 @@ An active proxy that checks websites from an inventory of its own: the CustomPro
 With -Setup, the script creates through the current connection's API (Connect-ZbxServer) the proxy, a host it monitors,
 and the host's discovery rule sites.discovery with item and trigger prototypes, all External checks, which the proxy
 answers itself. Without it, the script starts an active proxy session that takes its configuration from -Server, answers
-the rule from the inventory, checks each discovered item on its own interval, and uploads the values at every refresh. The
+the rule from the inventory, checks each discovered item on its own interval, and uploads the values. The
 session stays in this runspace until Stop-ZbxActiveProxy -Name <ProxyName>.
 
 .EXAMPLE
@@ -49,7 +49,7 @@ param(
     [Parameter(ParameterSetName = 'Run')]
     [string] $Inventory = (Join-Path $PSScriptRoot 'inventory.json'),
 
-    # How often the session pulls its configuration, checks what's due and uploads.
+    # How often the session pulls its configuration. It asks the provider, which checks what's due, before each upload.
     [Parameter(ParameterSetName = 'Run')]
     [string] $RefreshInterval = '5s'
 )
@@ -71,16 +71,16 @@ if ($Setup) {
 }
 
 # Before each upload the session runs the provider on a runspace of its own, from the scriptblock's text alone. So the
-# provider reads the inventory itself, from the path this script leaves in $env:ZABBIX_SITES_INVENTORY, and the file
-# stays data: none of it becomes code. $script: state stays in that runspace from one run to the next.
-$env:ZABBIX_SITES_INVENTORY = (Resolve-Path -LiteralPath $Inventory).ProviderPath
+# provider reads the inventory itself, from the path -ArgumentList hands it after the configuration, and the file stays
+# data: none of it becomes code. $script: state stays in that runspace from one run to the next.
+$inventoryPath = (Resolve-Path -LiteralPath $Inventory).ProviderPath
 $provider = {
-    param($config)
+    param($config, $inventoryPath)
     if ($null -eq $script:siteUrls) {
         # A site's name goes into item keys, and a check finds the address by that name, so a key can't send the proxy to
         # an address of its own.
         $urls = [System.Collections.Generic.Dictionary[string, uri]]::new([StringComparer]::Ordinal)
-        foreach ($site in @((Get-Content -LiteralPath $env:ZABBIX_SITES_INVENTORY -Raw | ConvertFrom-Json).sites)) {
+        foreach ($site in @((Get-Content -LiteralPath $inventoryPath -Raw | ConvertFrom-Json).sites)) {
             if ($site.name -cnotmatch '^[A-Za-z0-9_.-]{1,128}$') { throw "'$($site.name)' isn't a site name: use letters, digits, '_', '-' and '.'." }
             $address = $null
             if (-not [uri]::TryCreate($site.url, [UriKind]::Absolute, [ref]$address) -or $address.Scheme -notin 'http', 'https') {
@@ -155,6 +155,6 @@ $provider = {
 
 # The provider's first run reads and checks the inventory. Run it once here, with no configuration, so a bad file fails
 # now and not in the session's log.
-$null = & $provider $null
+$null = & $provider $null $inventoryPath
 Start-ZbxActiveProxy -Name $ProxyName -ProxyName $ProxyName -Server $Server -RefreshInterval $RefreshInterval
-Register-ZbxActiveProxyDataProvider -Session $ProxyName -ScriptBlock $provider
+Register-ZbxActiveProxyDataProvider -Session $ProxyName -ScriptBlock $provider -ArgumentList $inventoryPath

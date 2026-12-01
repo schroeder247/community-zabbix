@@ -1,6 +1,7 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.Management.Automation;
+using System.Runtime.CompilerServices;
 using System.Text.Json;
 using Community.Zabbix.Connector;
 
@@ -20,7 +21,9 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// </para>
 /// </summary>
 /// <remarks>
-/// Lines are parsed by <see cref="ZabbixConnectorFeed.Parse(string)"/>.
+/// Lines are parsed by <see cref="ZabbixConnectorFeed.Parse(string)"/>. A file or a named pipe is read as a stream
+/// (<see cref="ZabbixConnectorFeed.ReadAsync"/>), each record dispatched as it arrives, so a pipe a connector's receiver
+/// keeps open is handled line by line until the writer closes it.
 /// </remarks>
 [Cmdlet(VerbsCommunications.Read, "ZbxConnectorStream", DefaultParameterSetName = "Pipeline")]
 [OutputType(typeof(ZabbixConnectorRecord))]
@@ -96,20 +99,30 @@ public sealed class ReadZbxConnectorStreamCommand : ZabbixCmdlet
             return;
         }
         string resolved = matches[0];
-        if (TryRun(cancellationToken => ReadAllAsync(resolved, cancellationToken), out IReadOnlyList<ZabbixConnectorRecord>? records, written))
-            foreach (ZabbixConnectorRecord record in records!) Dispatch(record);
+        WriteAll(ReadAsync(resolved), written);                                             // each record reaches Admits as it arrives
     }
 
-    private static async Task<IReadOnlyList<ZabbixConnectorRecord>> ReadAllAsync(string path, CancellationToken cancellationToken)
+    private static async IAsyncEnumerable<ZabbixConnectorRecord> ReadAsync(string path, [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
-        var records = new List<ZabbixConnectorRecord>();
         FileStream stream = File.OpenRead(path);
         await using (stream.ConfigureAwait(false))
         {
             await foreach (ZabbixConnectorRecord record in ZabbixConnectorFeed.ReadAsync(stream, cancellationToken).ConfigureAwait(false))
-                records.Add(record);
+                yield return record;
         }
-        return records;
+    }
+
+    /// <summary>
+    /// A record read from <c>-Path</c>, on the pipeline thread as it arrives: dispatched here, to its handler or to the
+    /// pipeline, and never written again.
+    /// </summary>
+    /// <param name="item">What the stream gave.</param>
+    /// <returns>Whether the base writes it: never a record, which is dispatched.</returns>
+    private protected override bool Admits(object? item)
+    {
+        if (item is not ZabbixConnectorRecord record) return true;
+        Dispatch(record);
+        return false;
     }
 
     private void Dispatch(ZabbixConnectorRecord record)

@@ -251,7 +251,7 @@ make `Build()` throw `InvalidOperationException`, or `StartAsync` on a proxy you
 | `Server` | None | Active only. The server, or the nodes of one HA cluster joined by `;`, as Zabbix's `Server` spells them. `WithServer` sets it. |
 | `Connection` | See [Set options](wire-client.md#set-options) | Active only. How the proxy connects to the server. |
 | `Version` | 7.4.0 when active, none when passive | `major.minor[.patch]`. Required on a passive proxy. `WithVersion` sets it from a `Version` or from Zabbix's spelling. |
-| `ConfigurationInterval` | 10 s | Active only. How often to pull the configuration. |
+| `ConfigurationInterval` | 10 s | Active only. How often to pull the configuration. A running proxy reads it again after each pull. |
 | `DataInterval` | 1 s | Active only. How often to send history when no more is waiting. |
 | `PageSize` | 1000 | The most values one page carries: 1 to 100,000. |
 | `OfflineBuffer` | 1 hour | How long history is kept when it can't be sent: 1 to 720 hours. |
@@ -260,6 +260,7 @@ make `Build()` throw `InvalidOperationException`, or `StartAsync` on a proxy you
 | `MaxItems` | 100,000 | The store's cap, in values. |
 | `FullMode` | `DropOldest` | What a full store does. See [Stores](stores.md#set-a-policy). |
 | `Trapper` | Port 10051 | The listener for agents and senders, and for the server on a passive proxy. `WithTrapper`, `AllowPeer`, and `AllowPsk` set it. See [Set a listener's options](listeners.md#set-a-listeners-options). |
+| `UseTrapper` | `true` | Active only. `false` opens no trapper: the proxy takes nothing from agents or senders, and uploads what its providers and stores hold, as Zabbix's with `StartTrappers=0`. The trapper's options are still validated. A passive proxy refuses to start without it. |
 
 ## In an application with a host
 
@@ -314,8 +315,9 @@ Stop-ZbxPassiveProxy -Name 'dmz-proxy'
 
 - `Start-ZbxPassiveProxy` listens on `-Port` (10051), and requires `-AllowedPeer` and `-Version`. `Write-ZbxPassiveProxyHistory`
   queues values for the server to pull.
-- `Start-ZbxActiveProxy` runs only the uplink, with no trapper. It pulls the configuration every `-RefreshInterval` (60 s), which
-  `Set-ZbxActiveProxy` changes while the session runs, and uploads what `Register-ZbxActiveProxyDataProvider` scriptblocks return.
+- `Start-ZbxActiveProxy` runs a `ZabbixActiveProxy` with no trapper (`UseTrapper` off). It pulls the configuration every
+  `-RefreshInterval` (60 s), which `Set-ZbxActiveProxy` changes from the next pull, and uploads what
+  `Register-ZbxActiveProxyDataProvider` scriptblocks return, every second. `Register-ZbxActiveProxyTaskHandler` runs the server's tasks.
 
 See [PowerShell](powershell.md) for the protocol commands that run with no session.
 

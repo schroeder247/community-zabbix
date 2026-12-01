@@ -8,7 +8,7 @@ Registers a scriptblock that supplies values each time the server pulls a passiv
 ## SYNTAX
 
 ```
-Register-ZbxPassiveProxyDataProvider [-Session] <string> [-ScriptBlock] <ScriptBlock> [-PassThru] [<CommonParameters>]
+Register-ZbxPassiveProxyDataProvider [-Session] <string> [-ScriptBlock] <ScriptBlock> [-ArgumentList <object[]>] [-PassThru] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -36,7 +36,7 @@ The provider finds the item in the configuration and returns one value for it.
 
 ### -Session
 
-The running passive-proxy session's name (Start-ZbxPassiveProxy's -Name).
+The running session's name: Start-ZbxActiveProxy's or Start-ZbxPassiveProxy's -Name.
 
 | | |
 | --- | --- |
@@ -51,7 +51,7 @@ The running passive-proxy session's name (Start-ZbxPassiveProxy's -Name).
 
 ### -ScriptBlock
 
-The provider; receives the held configuration, returns a ZabbixProxyDataPage or nothing.
+The scriptblock: it receives what the command's description says, then the values of -ArgumentList.
 
 | | |
 | --- | --- |
@@ -60,6 +60,21 @@ The provider; receives the held configuration, returns a ZabbixProxyDataPage or 
 | Aliases | none |
 | Required | True |
 | Position | 1 |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -ArgumentList
+
+Values the scriptblock receives after the session's own arguments, as Invoke-Command -ArgumentList hands them over: data the scriptblock reads, such as an inventory, which never becomes code.
+
+| | |
+| --- | --- |
+| Type | `object[]` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
 | Default value | None |
 | Pipeline input | False |
 | Wildcards | False |

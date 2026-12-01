@@ -263,6 +263,28 @@ public sealed class AgentCommandsTests
     }
 
     [Fact]
+    public void A_handler_receives_ArgumentList_after_the_key_registered_directly_or_through_a_binding()
+    {
+        using Shell shell = Shell.Open();
+        try
+        {
+            shell.Invoke("Start-ZbxPassiveAgent probe web-01 127.0.0.1 -Port 0 -Confirm:$false");
+
+            Run direct = shell.Invoke("Register-ZbxAgentHandler probe custom.direct { param($key, $value) \"$($key.Name)=$value\" } -ArgumentList 'direct'");
+            Run bound = shell.Invoke("New-ZbxAgentHandler custom.bound { param($key, $value) \"$($key.Name)=$value\" } -ArgumentList 'bound' | Register-ZbxAgentHandler probe");
+            Assert.Empty(direct.Errors);
+            Assert.Empty(bound.Errors);
+
+            Assert.Equal("custom.direct=direct", Assert.Single(shell.Invoke("Test-ZbxAgentItem custom.direct -Session probe").Output).Properties["Value"].Value);
+            Assert.Equal("custom.bound=bound", Assert.Single(shell.Invoke("Test-ZbxAgentItem custom.bound -Session probe").Output).Properties["Value"].Value);
+        }
+        finally
+        {
+            shell.Invoke("Stop-ZbxPassiveAgent probe -Confirm:$false");
+        }
+    }
+
+    [Fact]
     public void A_handler_that_throws_answers_with_its_message_not_a_terminating_error()
     {
         using Shell shell = Shell.Open();

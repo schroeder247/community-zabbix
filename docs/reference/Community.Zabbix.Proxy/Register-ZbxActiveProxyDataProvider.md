@@ -8,16 +8,16 @@ Registers a scriptblock that supplies values for each upload of a running active
 ## SYNTAX
 
 ```
-Register-ZbxActiveProxyDataProvider [-Session] <string> [-ScriptBlock] <ScriptBlock> [-PassThru] [<CommonParameters>]
+Register-ZbxActiveProxyDataProvider [-Session] <string> [-ScriptBlock] <ScriptBlock> [-ArgumentList <object[]>] [-PassThru] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-The scriptblock runs on the session's own dedicated runspace, receiving the configuration last pulled as its argument; its last output, when it is a ZabbixProxyDataPage, is pushed (merged with every other registered provider's page) on the session's own refresh cadence (Start-ZbxActiveProxy -RefreshInterval / Set-ZbxActiveProxy -RefreshInterval). Several providers may be registered; each is asked every tick.
+The scriptblock runs on the session's own dedicated runspace, receiving the configuration held, then the values of -ArgumentList; its last output, when it is a ZabbixProxyDataPage, is uploaded, merged with every other registered provider's page, as the SDK's active proxy uploads its providers' pages: every second, and at once while more is waiting. Several providers may be registered; each is asked before every upload. While the server has disabled uploads, the session asks it with an empty page and asks no provider.
 
 ## EXAMPLES
 
-### Example 1: Push a value on every refresh
+### Example 1: Push a value at each upload
 
 ```powershell
 Register-ZbxActiveProxyDataProvider -Session 'uplink' -ScriptBlock {
@@ -31,7 +31,7 @@ Start-Sleep -Seconds 5
 Get-ZbxItem -Host 'web-01' | Where-Object Key -eq 'app.requests' | Select-Object Key, LastValue
 ```
 
-Before each refresh's upload the session runs the scriptblock on its own runspace (module commands are not there, so it builds SDK records directly), passing the configuration last pulled; a ZabbixProxyDataPage it returns is sent.
+Before each upload, every second, the session runs the scriptblock on its own runspace (module commands are not there, so it builds SDK records directly), passing the configuration held; a ZabbixProxyDataPage it returns is sent.
 
 ### Example 2: Push only when there is something to send
 
@@ -48,13 +48,30 @@ Start-Sleep -Seconds 5
 Get-ZbxItem -Host 'web-01' | Where-Object Key -eq 'app.status' | Select-Object Key, LastValue
 ```
 
-Returning nothing skips the tick. Several providers may be registered: each is asked every tick and their pages are merged into one upload.
+Returning nothing sends nothing this time. Several providers may be registered: each is asked before every upload and their pages are merged into one.
+
+### Example 3: Hand the provider data with -ArgumentList
+
+```powershell
+Register-ZbxActiveProxyDataProvider -Session 'uplink' -ArgumentList 'from the caller' -ScriptBlock {
+    param($config, $note)
+    $item = $config.Items.Values | Where-Object Key -eq 'app.status'
+    if (-not $item) { return }
+    $now = [DateTimeOffset]::UtcNow
+    $value = [Community.Zabbix.Proxy.ZabbixProxyHistoryItem]::new($now.ToUnixTimeMilliseconds() + 2, $item.ItemId, $now, $note)
+    [Community.Zabbix.Proxy.ZabbixProxyDataPage]::new([Community.Zabbix.Proxy.ZabbixProxyHistoryItem[]]@($value), $null, $null, $null, $null)
+}
+Start-Sleep -Seconds 5
+Get-ZbxItem -Host 'web-01' | Where-Object Key -eq 'app.status' | Select-Object Key, LastValue
+```
+
+The scriptblock runs from its text alone, so what it needs from this script comes after the configuration as an argument: data, never spliced into its code.
 
 ## PARAMETERS
 
 ### -Session
 
-The running active-proxy session's name (Start-ZbxActiveProxy's -Name).
+The running session's name: Start-ZbxActiveProxy's or Start-ZbxPassiveProxy's -Name.
 
 | | |
 | --- | --- |
@@ -69,7 +86,7 @@ The running active-proxy session's name (Start-ZbxActiveProxy's -Name).
 
 ### -ScriptBlock
 
-The provider; receives the configuration last pulled, returns a ZabbixProxyDataPage or nothing.
+The scriptblock: it receives what the command's description says, then the values of -ArgumentList.
 
 | | |
 | --- | --- |
@@ -78,6 +95,21 @@ The provider; receives the configuration last pulled, returns a ZabbixProxyDataP
 | Aliases | none |
 | Required | True |
 | Position | 1 |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -ArgumentList
+
+Values the scriptblock receives after the session's own arguments, as Invoke-Command -ArgumentList hands them over: data the scriptblock reads, such as an inventory, which never becomes code.
+
+| | |
+| --- | --- |
+| Type | `object[]` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
 | Default value | None |
 | Pipeline input | False |
 | Wildcards | False |
@@ -107,7 +139,7 @@ None.
 
 ## OUTPUTS
 
-- `ZabbixActiveProxySession`: Represents an active proxy's uplink kept running as a session: it re-pulls the configuration on -RefreshInterval, over a ZabbixProxyUplink built with no DI container — the SDK type composes over a plain .
+- `ZabbixActiveProxySession`: Represents an active proxy kept running as a session: the SDK's ZabbixActiveProxy, built as an application builds one, with CreateBuilder on the session's logging and meters, and without a trapper.
 
 ## RELATED LINKS
 
