@@ -75,7 +75,7 @@ public sealed class SenderCommandsTests
         var clock = new Microsoft.Extensions.Time.Testing.FakeTimeProvider(DateTimeOffset.FromUnixTimeSeconds(1_790_000_000).AddTicks(1234));
         await using FakeZabbix api = await FakeZabbix.StartAsync();
         await using FakeTrapper trapper = FakeTrapper.Start();
-        trapper.On("sender data", FakeTrapper.Success(3, 0));
+        trapper.On("sender data", request => FakeTrapper.Success(request.GetProperty("data").GetArrayLength(), 0));
         using Shell shell = Shell.Open();
         shell.Context.Time = clock;
         shell.Connect(api, $"-Trapper 127.0.0.1:{trapper.Port}");
@@ -83,11 +83,44 @@ public sealed class SenderCommandsTests
         Run run = shell.Invoke("""
             'a', 'b', 'c' | ForEach-Object { [pscustomobject]@{ Host = 'web-01'; Key = 'app.status'; Value = $_ } } | Send-ZbxData -Confirm:$false
             """);
+        Run next = shell.Invoke("Send-ZbxData web-01 app.status d -Confirm:$false");
 
         Assert.Empty(run.Errors);
-        (long Clock, long Ns)[] stamps = [.. Assert.Single(trapper.FramesOf("sender data")).GetProperty("data").EnumerateArray()
+        Assert.Empty(next.Errors);
+        (long Clock, long Ns)[] stamps = [.. trapper.FramesOf("sender data").SelectMany(frame => frame.GetProperty("data").EnumerateArray())
             .Select(value => (value.GetProperty("clock").GetInt64(), value.GetProperty("ns").GetInt64()))];
-        Assert.Equal(3, stamps.Distinct().Count());
+        Assert.Equal(4, stamps.Length);
+        Assert.Equal(4, stamps.Distinct().Count());
         Assert.Equal((1_790_000_000L, 123_400L), stamps[0]);
+    }
+
+    [Fact]
+    public async Task A_failed_third_frame_reports_the_first_two_as_taken()
+    {
+        // The wire client frames the values (250 a frame, zabbix_sender's) and stops at a failed frame, as zabbix_sender
+        // does: the command writes the answer for the frames taken, and one error that names, and carries, the values the
+        // server did not confirm, so a script sends only those again and nothing twice.
+        await using FakeZabbix api = await FakeZabbix.StartAsync();
+        await using FakeTrapper trapper = FakeTrapper.Start();
+        int frames = 0;
+        trapper.On("sender data", request => Interlocked.Increment(ref frames) <= 2
+            ? FakeTrapper.Success(request.GetProperty("data").GetArrayLength(), 0)
+            : """{"response":"failed","info":"cannot process the request"}""");
+        using Shell shell = Shell.Open();
+        shell.Connect(api, $"-Trapper 127.0.0.1:{trapper.Port}");
+
+        Run run = shell.Invoke("""
+            1..600 | ForEach-Object { [pscustomobject]@{ Host = 'web-01'; Key = 'app.count'; Value = "$_" } } | Send-ZbxData -Confirm:$false
+            """);
+
+        var taken = Assert.IsType<ZabbixSenderResponse>(Assert.Single(run.Output).BaseObject);
+        Assert.Equal((2, 500, 500), (taken.Frames, taken.Processed, taken.Total));
+        var stopped = Assert.IsType<ZabbixSenderIncompleteException>(Assert.Single(run.Errors).Exception);
+        Assert.Equal(taken, stopped.Delivered);
+        Assert.Equal(100, stopped.Unconfirmed.Count);
+        Assert.Equal("501", stopped.Unconfirmed[0].Value);
+        Assert.Contains("100 value(s) were not confirmed", stopped.Message, StringComparison.Ordinal);
+        Assert.IsType<ZabbixTrapperRefusedException>(stopped.InnerException);
+        Assert.Equal(3, trapper.FramesOf("sender data").Count());
     }
 }

@@ -48,7 +48,7 @@ public sealed class NewZbxProxyHistoryItemCommand : ZabbixCmdlet
     /// <inheritdoc/>
     protected override void ProcessRecord()
     {
-        DateTimeOffset clock = Clock ?? ZabbixContext.Time.GetUtcNow();
+        DateTimeOffset clock = Clock ?? ZabbixContext.Stamp(ZabbixContext.Time);
         WriteObject(new ZabbixProxyHistoryItem(
             Id ?? ZabbixContext.NextProxySequence(),
             ItemId,

@@ -35,7 +35,7 @@ public sealed class WriteZbxPassiveProxyHistoryCommand : ZabbixCmdlet
     [ValidateNotNull]
     public string? Value { get; set; }
 
-    /// <summary>When (a date, Unix seconds or <c>clock.ns</c>); now when omitted.</summary>
+    /// <summary>When (a date, Unix seconds or <c>clock.ns</c>); now (to the nanosecond, never twice the same instant) when omitted.</summary>
     [Parameter(ValueFromPipelineByPropertyName = true)]
     [ZabbixClock]
     public DateTimeOffset? Clock { get; set; }
@@ -58,8 +58,9 @@ public sealed class WriteZbxPassiveProxyHistoryCommand : ZabbixCmdlet
             return;
         }
         if (!ShouldProcess($"{HostName}/{Key}", "Write passive-proxy history")) return;
-        TimeProvider time = ZabbixContext.Time;
-        DateTimeOffset clock = Clock ?? DateTimeOffset.FromUnixTimeSeconds(time.GetUtcNow().ToUnixTimeSeconds());
+        // Now to the tick, from the runspace's one stamp: at the whole second, two values of an item in that second would
+        // meet on history's (itemid, clock, ns) key, and the server would keep one (ZabbixContext.Stamp).
+        DateTimeOffset clock = Clock ?? ZabbixContext.Stamp(ZabbixContext.Time);
         var value = new ZabbixValue(HostName!, Key!, Value!, Ns is { } ns ? ZabbixClockAttribute.WithNanoseconds(clock, ns) : clock);
         TryRun(cancellationToken => store.WriteAsync(value, cancellationToken).AsTask(), Session);
     }

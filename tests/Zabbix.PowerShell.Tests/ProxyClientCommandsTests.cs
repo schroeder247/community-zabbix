@@ -253,6 +253,22 @@ public sealed class ProxyClientCommandsTests
     }
 
     [Fact]
+    public void New_ZbxProxyHistoryItem_never_stamps_two_entries_alike_across_calls()
+    {
+        // History keys a value on (itemid, clock, ns): on a frozen clock, each call of the runspace still gets its own
+        // instant, from the stamp Send-ZbxData and Write-ZbxPassiveProxyHistory take theirs from.
+        var clock = new Microsoft.Extensions.Time.Testing.FakeTimeProvider(DateTimeOffset.FromUnixTimeSeconds(1_790_000_000));
+        using Shell shell = Shell.Open();
+        shell.Context.Time = clock;
+
+        DateTimeOffset[] stamps = [.. Enumerable.Range(0, 3).Select(i =>
+            Assert.IsType<ZabbixProxyHistoryItem>(Assert.Single(shell.Invoke($"New-ZbxProxyHistoryItem -ItemId 1 -Value {i}").Output).BaseObject).Clock)];
+
+        Assert.Equal(3, stamps.Distinct().Count());
+        Assert.Equal(DateTimeOffset.FromUnixTimeSeconds(1_790_000_000), stamps[0]);
+    }
+
+    [Fact]
     public void New_ZbxProxyData_builds_the_request_with_the_given_history()
     {
         using Shell shell = Shell.Open();

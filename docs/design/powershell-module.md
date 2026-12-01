@@ -357,10 +357,17 @@ each module's compiled metadata, generated code included, and holds it to that.
   mode's key is released then; an active proxy session holds its own until it stops. `Send-ZbxData -Server` needs no
   connection: the sender protocol carries no credentials.
   The token it sends as `sid` is the connection's own (`ZabbixConnection.GetTokenAsync`: API token or login session;
-  `trapper_auth.c` takes both). `Send-ZbxData` sends trapper-sized batches with `Write-Progress`, each value stamped to
-  the nanosecond (never twice the same instant in one pipeline, so the server drops none as a duplicate);
+  `trapper_auth.c` takes both). `Send-ZbxData` sends the pipeline's values in one call, which the wire client frames
+  (250 a frame, `zabbix_sender`'s) and stops at a failed frame. When a later frame fails, the command writes the answer
+  for the frames taken (`ZabbixSenderIncompleteException.Delivered`), then that exception as its error, which names the
+  values the server did not confirm and carries them (`Unconfirmed`), so a script sends only those again.
   `Send-ZbxHistory` writes the typed `ZabbixHistoryPushResult`; `Send-ZbxProxyData -Version` is the protocol version the
   uplink announces (`ZabbixProxyUplink.DefaultVersion`, 7.4.0, when omitted).
+- **A value given no clock is stamped once per runspace.** `Send-ZbxData`, `New-ZbxProxyHistoryItem` and
+  `Write-ZbxPassiveProxyHistory` take now from `ZabbixContext.Stamp`: to the 100 ns tick, and always after the last
+  instant the runspace stamped, across pipelines, calls and commands. History keys a value on `(itemid, clock, ns)`, and
+  the server skips a second value of an item at an instant it has while its reply still counts it processed (7.0.31,
+  "skipped 1 duplicates"), so a stamp at the whole second, or one guarded per pipeline only, loses values.
 - **A large export** is batched: `Export-ZbxConfiguration` exports hosts and templates `-BatchSize` (20) at a time
   and merges the answers into one document (a single export of a stock server's templates exhausts the frontend's PHP
   memory limit). The merge model, `ZabbixConfigurationDocument` (`Commands/ZabbixConfigurationDocument.cs`), reads

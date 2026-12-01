@@ -99,7 +99,7 @@ The value.
 
 ### -Clock
 
-When (a date, Unix seconds or clock.ns); now when omitted.
+When (a date, Unix seconds or clock.ns); now (to the nanosecond, never twice the same instant) when omitted.
 
 | | |
 | --- | --- |

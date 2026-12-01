@@ -78,6 +78,30 @@ public sealed class ZabbixContext : IDisposable
     /// </summary>
     internal long NextProxySequence() => Interlocked.Increment(ref _proxySequence);
 
+    private long _stamped;
+
+    /// <summary>
+    /// Now on <paramref name="time"/>, to the 100 ns tick it gives, and always after the last instant this runspace
+    /// stamped: the clock of a value given none (<c>Send-ZbxData</c>, <c>New-ZbxProxyHistoryItem</c>,
+    /// <c>Write-ZbxPassiveProxyHistory</c>). History keys a value on <c>(itemid, clock, ns)</c>, and the server skips a
+    /// second value of an item at an instant it has while its reply still counts it processed (7.0.31: "skipped 1
+    /// duplicates"), so no two values stamped in one runspace share an instant: not in one pipeline, nor across calls and
+    /// commands, nor when the clock steps back.
+    /// </summary>
+    /// <param name="time">The clock: the command's connection's, or <see cref="Time"/>.</param>
+    internal DateTimeOffset Stamp(TimeProvider time)
+    {
+        ArgumentNullException.ThrowIfNull(time);
+        long now = time.GetUtcNow().UtcTicks, last, next;
+        do
+        {
+            last = Volatile.Read(ref _stamped);
+            next = Math.Max(now, last + 1);
+        }
+        while (Interlocked.CompareExchange(ref _stamped, next, last) != last);
+        return new DateTimeOffset(next, TimeSpan.Zero);
+    }
+
     /// <summary>What this runspace keeps running between commands (watchers, agents, proxies); stopped when the context closes.</summary>
     internal ZabbixSessions Sessions { get; }
 

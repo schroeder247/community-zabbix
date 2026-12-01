@@ -95,6 +95,43 @@ public sealed class PassiveProxyCommandsTests
     }
 
     [Fact]
+    public async Task Write_ZbxPassiveProxyHistory_stamps_each_write_in_one_second_at_its_own_instant()
+    {
+        // Stamped at the whole second (ns 0), three writes of one item in one second would meet on history's
+        // (itemid, clock, ns) key, where the server keeps one. On a frozen clock each call of the runspace still gets its
+        // own instant.
+        var clock = new Microsoft.Extensions.Time.Testing.FakeTimeProvider(DateTimeOffset.FromUnixTimeSeconds(1_790_000_000).AddTicks(1234));
+        using Shell shell = Shell.Open();
+        shell.Context.Time = clock;
+        try
+        {
+            Run started = shell.Invoke("Start-ZbxPassiveProxy probe 127.0.0.1 -Version 7.4 -Port 0 -Confirm:$false -PassThru");
+            var session = Assert.IsType<ZabbixPassiveProxySession>(Assert.Single(started.Output).BaseObject);
+            // The store takes values only for an item the server's configuration gives the proxy.
+            JsonElement ack = await RequestAsync(((IPEndPoint)session.Listener!.LocalEndPoint!).Port, """{"request":"proxy config"}""",
+                """{"full_sync":1,"config_revision":1,"data":{"hosts":{"fields":["hostid","host","status"],"data":[[10,"web-01",0]]},"items":{"fields":["itemid","type","hostid","key_","status","trapper_hosts","allow_traps"],"data":[[100,2,10,"app.status",0,"",0]]}}}""");
+            Assert.Equal("success", ack.GetProperty("response").GetString());
+
+            foreach (string value in (string[])["a", "b", "c"])
+                Assert.Empty(shell.Invoke($"Write-ZbxPassiveProxyHistory probe web-01 app.status {value} -Confirm:$false").Errors);
+
+            (long Clock, int Ns)[] stamps = [.. Enumerable.Range(0, 3).Select(_ =>
+            {
+                Assert.True(session.Store!.TryLease(out Storage.ZabbixStoreEntry<ZabbixValue> entry));
+                ZabbixClock stamp = ZabbixClock.FromDateTimeOffset(entry.Record.Time);
+                return (stamp.Seconds, stamp.Nanoseconds);
+            })];
+            Assert.Equal(3, stamps.Distinct().Count());
+            Assert.All(stamps, stamp => Assert.Equal(1_790_000_000L, stamp.Clock));
+            Assert.Equal((1_790_000_000L, 123_400), stamps[0]);
+        }
+        finally
+        {
+            shell.Invoke("Stop-ZbxPassiveProxy probe -Confirm:$false");
+        }
+    }
+
+    [Fact]
     public void Send_ZbxPassiveProxyHistory_of_an_unknown_session_is_one_non_terminating_error()
     {
         using Shell shell = Shell.Open();

@@ -71,8 +71,6 @@ public sealed class SendZbxDataCommand : ZabbixServerWireCmdlet
 
     private readonly List<ZabbixValue> _items = [];
 
-    private DateTimeOffset _stamped;
-
     /// <inheritdoc/>
     protected override void ProcessRecord()
     {
@@ -81,14 +79,11 @@ public sealed class SendZbxDataCommand : ZabbixServerWireCmdlet
             Add(Ns is { } ns ? ZabbixClockAttribute.WithNanoseconds(clock, ns) : clock);
             return;
         }
-        // Now, to the 100 ns tick the clock gives, and never twice the same instant in one pipeline: a
-        // value stamped at the whole second (ns 0) collides with the next one for the same item in that second on
+        // Now, to the 100 ns tick the clock gives, and never twice the same instant in the runspace (ZabbixContext.Stamp):
+        // a value stamped at the whole second (ns 0) collides with the next one for the same item in that second on
         // history's (itemid, clock, ns) key, and the server skips it while its reply still says processed (7.0.31:
         // "skipped 1 duplicates").
-        DateTimeOffset now = (ConnectedOrNull?.Time ?? ZabbixContext.Time).GetUtcNow();
-        if (now <= _stamped) now = _stamped.AddTicks(1);
-        _stamped = now;
-        Add(now);
+        Add(ZabbixContext.Stamp(ConnectedOrNull?.Time ?? ZabbixContext.Time));
     }
 
     private void Add(DateTimeOffset time)
@@ -122,36 +117,26 @@ public sealed class SendZbxDataCommand : ZabbixServerWireCmdlet
         if (TryRun(async cancellationToken =>
             {
                 IReadOnlyList<DnsEndPoint> nodes = await ResolveTrapperAsync(Server, cancellationToken).ConfigureAwait(false);
-                string node = string.Join(", ", nodes.Select(ZabbixEndPoint.Format));
                 // The connection lives for the send: disposing it releases what certificate mode read.
                 using ZabbixWireLink link = ZabbixWireLinks.Open(nodes, options, time, loggers);
                 using var wire = new ZabbixWireClient(link.AsExchange(ZabbixExchangeOptions.FollowRedirects),
                     new ZabbixWireClientOptions { Server = string.Join(';', nodes.Distinct().Select(ZabbixEndPoint.Format)), Resilience = ZabbixRetryParameters.Wire(this) }, loggers, time, meters: null);
-                // In the client's own frame size (ZabbixWireClientOptions.DefaultBatchSize, zabbix_sender's VALUES_MAX 250), a call per
-                // frame so the progress bar moves with each answer: one bad value or one timeout fails one request, not the
-                // whole pipeline. The answers add up to the one record the command writes.
-                const int batch = ZabbixWireClientOptions.DefaultBatchSize;
-                ZabbixSenderResponse? total = null;
-                for (int start = 0; start < _items.Count; start += batch)
+                // One call: the client frames the values itself (zabbix_sender's 250 a frame) and stops at a failed frame, as
+                // zabbix_sender does. A frame that fails after earlier ones were taken is its ZabbixSenderIncompleteException:
+                // the answer for the frames taken is the command's output, and the exception, which names the values the
+                // server did not confirm and carries them (Unconfirmed), is its error, so a script sends only those again.
+                try
                 {
-                    if (_items.Count > batch) Progress("Send-ZbxData", $"Sending {_items.Count} values to {node}", start, _items.Count);
-                    ZabbixSenderResponse answer = await wire.SendAsync(_items.GetRange(start, Math.Min(batch, _items.Count - start)), cancellationToken).ConfigureAwait(false);
-                    total = total is null ? answer : Sum(total, answer);
+                    return await wire.SendAsync(_items, cancellationToken).ConfigureAwait(false);
                 }
-                if (_items.Count > batch) Progress("Send-ZbxData", $"Sent {_items.Count} values to {node}", _items.Count, _items.Count);
-                return total!;
+                catch (ZabbixSenderIncompleteException stopped) when (stopped.Delivered is { } delivered)
+                {
+                    ZabbixPipeline.Current?.Post(new OutputWrite(delivered));
+                    throw;
+                }
             }, out ZabbixSenderResponse? response, Server is null ? Connected.Name : string.Join(", ", Server.Select(ZabbixEndPoint.Format))))
         {
             WriteObject(response);
         }
-    }
-
-    // The answers of several requests as the one the pipeline was: counts add up, the info line reads as the server's.
-    private static ZabbixSenderResponse Sum(ZabbixSenderResponse total, ZabbixSenderResponse next)
-    {
-        int processed = total.Processed + next.Processed, failed = total.Failed + next.Failed, sent = total.Total + next.Total;
-        TimeSpan spent = total.TimeSpent + next.TimeSpent;
-        return new ZabbixSenderResponse(processed, failed, sent, spent, string.Create(System.Globalization.CultureInfo.InvariantCulture,
-            $"processed: {processed}; failed: {failed}; total: {sent}; seconds spent: {spent.TotalSeconds:0.000000}"));
     }
 }

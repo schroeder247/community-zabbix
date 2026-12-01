@@ -670,6 +670,13 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   placeholder is quoted (`'***REDACTED***'`), which YAML read as an alias. A document whose secrets cannot be found (one
   that cannot be read, or YAML with a secret inside a flow collection) is not written (`ZabbixConfigurationUnredactable`)
   unless `-Unredacted` takes it as the server wrote it; `Test-ZbxConfiguration` counts 0 for a document it cannot read.
+- **Values the modules send are stored once, never dropped.** A value given no clock (`Send-ZbxData`,
+  `New-ZbxProxyHistoryItem`, and `Write-ZbxPassiveProxyHistory`, which stamped at the whole second, so values of one
+  item in one second collided and the server kept one) now takes its instant, to the 100 ns tick, from one stamp per
+  runspace: no two share an instant across calls and commands. `Send-ZbxData` sends in one call, without its progress
+  bar; when a later frame fails it writes the answer for the frames taken (`ZabbixSenderIncompleteException.Delivered`),
+  then that exception with the values not confirmed (`Unconfirmed`), where it reported one error and a rerun stored the
+  frames taken twice.
 
 ### Known limitations
 
