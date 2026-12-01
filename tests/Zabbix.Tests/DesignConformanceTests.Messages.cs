@@ -116,10 +116,10 @@ public sealed partial class DesignConformanceTests
     }
 
     /// <summary>
-    /// A message the libraries write is the SDK's own words (CONTRIBUTING, "Design standard"; ADR 0009's amendment of
-    /// 2026-11-03): Zabbix's texts are AGPL-3.0, and a reason the SDK sends reaches the server and its frontend. No rule can
-    /// recognize upstream wording, so this one holds every string literal in the libraries, an interpolated one read with
-    /// its holes, to Zabbix's own messages that the SDK once reproduced.
+    /// A message the libraries write is the SDK's own words (CONTRIBUTING, "Design standard"; ADR 0009's amendment):
+    /// Zabbix's texts are AGPL-3.0, and a reason the SDK sends reaches the server and its frontend. No rule can recognize
+    /// upstream wording, so this one holds every string literal in the libraries, an interpolated one read with its holes,
+    /// to Zabbix's own messages that the SDK once reproduced.
     /// </summary>
     [Fact]
     public void No_literal_reproduces_a_zabbix_message()
