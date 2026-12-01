@@ -99,19 +99,35 @@ Console.WriteLine($"items:  {string.Join(", ", items.Select(i => i.Key))}");
 
 Send the item a value over the Zabbix protocol, as `zabbix_sender` does. The server learns about a new item at its next
 configuration refresh (`CacheUpdateFrequency`), and counts a value sent before then as failed. So the program repeats the send until
-the server processes it.
+the server processes it, for two minutes at most: a server that never takes the value (a wrong host name, an item it doesn't know,
+a sender its `TrapperHosts` refuses) ends the wait, as Ctrl+C does, and the clean-up still runs.
 
 The item's `ZabbixItemKey<T>` sends the value too. Passing anything but a `ulong` here doesn't compile.
 
 ```csharp
-using var wire = new ZabbixWireClient(trapper);
-ZabbixSenderResponse sent;
-do
+using var stop = new CancellationTokenSource(TimeSpan.FromMinutes(2));
+Console.CancelKeyPress += (_, press) =>
 {
-    sent = await wire.SendAsync(hostName, requests, 42UL);
-    if (sent.Processed == 0) await Task.Delay(TimeSpan.FromSeconds(5));
+    press.Cancel = true;
+    stop.Cancel();
+};
+
+await using var wire = new ZabbixWireClient(trapper);
+ZabbixSenderResponse sent;
+try
+{
+    do
+    {
+        sent = await wire.SendAsync(hostName, requests, 42UL, stop.Token);
+        if (sent.Processed == 0) await Task.Delay(TimeSpan.FromSeconds(5), stop.Token);
+    }
+    while (sent.Processed == 0);
 }
-while (sent.Processed == 0);
+catch (OperationCanceledException) when (stop.IsCancellationRequested)
+{
+    Console.WriteLine("sent:   the server took no value: check the host's name, the item, and its TrapperHosts");
+    return;
+}
 Console.WriteLine($"sent:   processed={sent.Processed} failed={sent.Failed}");
 ```
 

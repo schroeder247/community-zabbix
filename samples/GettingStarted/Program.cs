@@ -10,6 +10,14 @@ string token = (await File.ReadAllTextAsync(args[1])).Trim();  // zabbix.token
 string trapper = args[2];                                      // zabbix.example:10051
 string prefix = args.Length > 3 ? args[3] : "";
 
+// Ctrl+C, or a server that takes no value for two minutes, ends the wait to send, and the objects are deleted all the same.
+using var stop = new CancellationTokenSource(TimeSpan.FromMinutes(2));
+Console.CancelKeyPress += (_, press) =>
+{
+    press.Cancel = true;
+    stop.Cancel();
+};
+
 await using var zabbix = new ZabbixClient(endpoint, token);
 Console.WriteLine($"Zabbix API {await zabbix.GetApiVersionAsync()}");
 
@@ -37,14 +45,22 @@ try
     var items = await zabbix.Items.GetAsync(q => q.HostIds = [hostId]);
     Console.WriteLine($"items:  {string.Join(", ", items.Select(i => i.Key))}");
 
-    using var wire = new ZabbixWireClient(trapper);
+    await using var wire = new ZabbixWireClient(trapper);
     ZabbixSenderResponse sent;
-    do
+    try
     {
-        sent = await wire.SendAsync(hostName, requests, 42UL);
-        if (sent.Processed == 0) await Task.Delay(TimeSpan.FromSeconds(5));
+        do
+        {
+            sent = await wire.SendAsync(hostName, requests, 42UL, stop.Token);
+            if (sent.Processed == 0) await Task.Delay(TimeSpan.FromSeconds(5), stop.Token);
+        }
+        while (sent.Processed == 0);
     }
-    while (sent.Processed == 0);
+    catch (OperationCanceledException) when (stop.IsCancellationRequested)
+    {
+        Console.WriteLine("sent:   the server took no value: check the host's name, the item, and its TrapperHosts");
+        return;
+    }
     Console.WriteLine($"sent:   processed={sent.Processed} failed={sent.Failed}");
 
     for (int attempt = 0; attempt < 30; attempt++)

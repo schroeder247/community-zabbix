@@ -6,7 +6,7 @@ using Community.Zabbix;
 string agent = args is [{ } named, ..] ? named : "web-01";
 string key = args is [_, { } asked, ..] ? asked : "system.uname";
 
-using var wire = new ZabbixWireClient();
+await using var wire = new ZabbixWireClient();
 ZabbixAgentAnswer answer = await wire.GetAgentItemAsync(agent, key);
 
 Console.WriteLine(answer.IsSupported ? answer.Value : $"not supported: {answer.Error}");

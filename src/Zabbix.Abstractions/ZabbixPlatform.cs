@@ -3,7 +3,7 @@
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 
-namespace Community.Zabbix.Items;
+namespace Community.Zabbix;
 
 /// <summary>
 /// The system the process runs on, in the words a key's not-supported reason and a <see cref="PlatformNotSupportedException"/>
@@ -16,8 +16,8 @@ internal static class ZabbixPlatform
     public static string Running { get; } = Describe(SystemName(), RuntimeInformation.ProcessArchitecture);
 
     /// <summary>
-    /// Gets whether the process runs on Linux or macOS, the two systems whose C library <see cref="ZabbixUnixCalls"/> calls:
-    /// the guard a caller of those functions checks.
+    /// Gets whether the process runs on Linux or macOS, the two systems whose C library the agent's <c>ZabbixUnixCalls</c>
+    /// calls: the guard a caller of those functions checks.
     /// </summary>
     [SupportedOSPlatformGuard("linux")]
     [SupportedOSPlatformGuard("macos")]
@@ -37,6 +37,17 @@ internal static class ZabbixPlatform
     /// <param name="answeredOn">The systems it runs on: "Windows", "Linux and macOS".</param>
     /// <returns>The exception to throw.</returns>
     public static PlatformNotSupportedException NotSupported(string what, string answeredOn) => new($"{what} is {answeredOn} only; this process runs on {Running}.");
+
+    /// <summary>
+    /// Why a key, or what <paramref name="subject"/> names of it, isn't answered on this system: "Answered on Linux only;
+    /// this agent runs on Windows (x64)." The bundled items and <see cref="ZabbixAgentAnswer.NotSupportedOn"/> say it alike.
+    /// </summary>
+    /// <param name="answeredOn">The systems that answer it: "Linux", "Linux and macOS", "64-bit Linux and macOS".</param>
+    /// <param name="subject">A parameter or a mode the system lacks, as the sentence's subject with its verb: "Its user,
+    /// state and command-line parameters are"; the whole key when <see langword="null"/>.</param>
+    /// <returns>The reason.</returns>
+    public static string NotAnswered(string answeredOn, string? subject = null)
+        => $"{subject ?? "Answered"}{(subject is null ? "" : " answered")} on {answeredOn} only; this agent runs on {Running}.";
 
     private static string SystemName() => OperatingSystem.IsWindows() ? "Windows"
         : OperatingSystem.IsLinux() ? "Linux"

@@ -845,6 +845,11 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   with its connection and key, and its store. A value read from a scoped service ends its scope asynchronously, so a
   service that is only `IAsyncDisposable` works. The source pump is a plain class, and the EF Core store's types sit
   under the `Community.Zabbix` root namespace like the rest of the packages.
+- **`ZabbixAgentAnswer.NotSupportedOn`.** A provider author answers a key only other systems answer in the words the
+  bundled items use ("Answered on Windows only; this agent runs on Linux (x64)."), as the items guide asks. The samples
+  use it, and they're corrected: the custom proxy's scheduler tick doesn't wait for its checks, GettingStarted bounds
+  its send, and the Windows services sample reads past a service its account may not open instead of failing the
+  whole discovery (`ServiceController` wraps the refusal in an `InvalidOperationException`).
 
 ### Known limitations
 

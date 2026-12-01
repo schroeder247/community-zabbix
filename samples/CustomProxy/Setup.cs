@@ -28,7 +28,7 @@ internal static class Setup
     {
         ulong proxyId = await zabbix.Proxies.CreateAsync(names.Proxy, ZabbixProxyOperatingMode.Active, cancellationToken);
         ulong groupId = await zabbix.HostGroups.CreateAsync(names.Group, cancellationToken);
-        ulong hostId = await zabbix.Hosts.CreateAsync(names.Host, [new ZabbixHostGroupRequest(groupId)], host =>
+        ulong hostId = await zabbix.Hosts.CreateAsync(names.Host, [groupId], host =>
         {
             host.MonitoredBy = ZabbixMonitoredBy.Proxy;
             host.ProxyId = proxyId;

@@ -45,4 +45,20 @@ public sealed record ZabbixAgentAnswer
         ArgumentNullException.ThrowIfNull(error);
         return new(key, null, error);
     }
+
+    /// <summary>
+    /// Creates the answer of a key that only other systems answer, in the words of the agent's own keys: "Answered on Windows
+    /// only; this agent runs on Linux (x64)." A portable provider lists its keys on every system and answers this one
+    /// elsewhere, as Zabbix's agents answer a key their system lacks (docs/guides/items.md, "Keys for one platform").
+    /// </summary>
+    /// <param name="key">The key asked.</param>
+    /// <param name="answeredOn">The systems that answer it, as the sentence names them: "Windows", "Linux and macOS".</param>
+    /// <returns>An answer whose <see cref="IsSupported"/> is <see langword="false"/>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="answeredOn"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="answeredOn"/> is empty or white space.</exception>
+    public static ZabbixAgentAnswer NotSupportedOn(ZabbixItemKey key, string answeredOn)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(answeredOn);
+        return new(key, null, ZabbixPlatform.NotAnswered(answeredOn));
+    }
 }

@@ -13,6 +13,9 @@ namespace WindowsServices;
 [SupportedOSPlatform("windows")]
 internal sealed class ServiceItems(IReadOnlyCollection<string> restartable) : ZabbixItemProvider
 {
+    // ERROR_SERVICE_DOES_NOT_EXIST: OpenService found no service of that name.
+    private const int ServiceDoesNotExist = 1060;
+
     /// <inheritdoc/>
     public override IReadOnlyList<ZabbixItemDefinition> Items { get; } =
     [
@@ -52,9 +55,13 @@ internal sealed class ServiceItems(IReadOnlyCollection<string> restartable) : Za
         {
             return ZabbixAgentAnswer.Supported(key, ((int)service.Status).ToString(CultureInfo.InvariantCulture));
         }
-        catch (InvalidOperationException)
+        catch (InvalidOperationException missing) when (missing.InnerException is Win32Exception { NativeErrorCode: ServiceDoesNotExist })
         {
             return ZabbixAgentAnswer.NotSupported(key, $"No service is named {key[0]}.");
+        }
+        catch (Exception refused) when (IsRefused(refused))
+        {
+            return ZabbixAgentAnswer.NotSupported(key, $"Windows doesn't let this agent's account read {key[0]}'s state: {(refused.InnerException ?? refused).Message}");
         }
     }
 
@@ -65,9 +72,14 @@ internal sealed class ServiceItems(IReadOnlyCollection<string> restartable) : Za
         {
             return service.StartType.ToString();
         }
-        catch (Win32Exception)
+        catch (Exception refused) when (IsRefused(refused))
         {
             return string.Empty;
         }
     }
+
+    // What the service control manager's refusal looks like: its own error, or a service the account may not open, which
+    // ServiceController throws as an InvalidOperationException over that error ("Cannot open 'McmSvc' service on computer
+    // '.'", over "Access is denied").
+    private static bool IsRefused(Exception failure) => failure is Win32Exception or InvalidOperationException { InnerException: Win32Exception };
 }

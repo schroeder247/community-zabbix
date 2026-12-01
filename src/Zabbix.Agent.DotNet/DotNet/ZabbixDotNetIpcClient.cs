@@ -9,7 +9,6 @@ using System.Net.Sockets;
 using System.Runtime.InteropServices;
 using System.Security.Principal;
 using System.Text;
-using Community.Zabbix.Items;
 
 namespace Community.Zabbix.DotNet;
 

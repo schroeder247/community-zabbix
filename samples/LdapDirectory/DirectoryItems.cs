@@ -1,7 +1,6 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.Globalization;
-using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using Community.Zabbix;
 
@@ -41,9 +40,6 @@ internal sealed class DirectoryItems : ZabbixItemProvider
         new("ldap.discovery", "A named search's entries as discovery rows: {#DN}, and a macro per attribute, {#SAMACCOUNTNAME} for sAMAccountName.") { TestKey = "ldap.discovery[domainControllers]" },
         new("ad.replication.failures", "How many of a domain controller's inbound replication links are failing: Windows only, on a member of the domain.") { TestKey = "ad.replication.failures[dc01.example.com]" },
     ];
-
-    /// <summary>The system this agent runs on, as a reason names it: "Linux (x64)".</summary>
-    public static string Running { get; } = string.Create(CultureInfo.InvariantCulture, $"{SystemName()} ({ArchitectureName(RuntimeInformation.ProcessArchitecture)})");
 
     /// <summary>The macro for an attribute: its name in upper case, with any other character an underscore.</summary>
     public static string Macro(string attribute)
@@ -85,26 +81,12 @@ internal sealed class DirectoryItems : ZabbixItemProvider
             return ZabbixAgentAnswer.NotSupported(key, "The key takes a domain controller's name: ad.replication.failures[dc01.example.com].");
         if (!_replication)
         {
-            return ZabbixAgentAnswer.NotSupported(key, OperatingSystem.IsWindows()
-                ? "Replication is off: set replication to true in searches.json, on a member of the domain."
-                : $"Answered on Windows only; this agent runs on {Running}.");
+            return OperatingSystem.IsWindows()
+                ? ZabbixAgentAnswer.NotSupported(key, "Replication is off: set replication to true in searches.json, on a member of the domain.")
+                : ZabbixAgentAnswer.NotSupportedOn(key, "Windows");
         }
 
         int failing = await ReplicationReader.FailingLinksAsync(key[0], cancellationToken);
         return ZabbixAgentAnswer.Supported(key, failing.ToString(CultureInfo.InvariantCulture));
     }
-
-    private static string SystemName() => OperatingSystem.IsWindows() ? "Windows"
-        : OperatingSystem.IsLinux() ? "Linux"
-        : OperatingSystem.IsMacOS() ? "macOS"
-        : RuntimeInformation.OSDescription;
-
-    private static string ArchitectureName(Architecture architecture) => architecture switch
-    {
-        Architecture.X64 => "x64",
-        Architecture.X86 => "x86",
-        Architecture.Arm64 => "Arm64",
-        Architecture.Arm => "Arm",
-        _ => architecture.ToString(),
-    };
 }

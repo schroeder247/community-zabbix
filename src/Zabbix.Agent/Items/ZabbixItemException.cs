@@ -44,5 +44,5 @@ internal sealed class ZabbixItemException : InvalidOperationException
     /// <param name="subject">A parameter or a mode the system lacks, as the sentence's subject with its verb: "Its user,
     /// state and command-line parameters are"; the whole key when <see langword="null"/>.</param>
     public static ZabbixItemException NotOnThisSystem(string answeredOn, string? subject = null)
-        => new($"{subject ?? "Answered"}{(subject is null ? "" : " answered")} on {answeredOn} only; this agent runs on {ZabbixPlatform.Running}.");
+        => new(ZabbixPlatform.NotAnswered(answeredOn, subject));
 }

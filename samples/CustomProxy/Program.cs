@@ -27,7 +27,7 @@ if (args is ["--setup"])
         ?? throw new InvalidOperationException("Set ZABBIX_API_TOKEN to an API token.");
     await using var zabbix = new ZabbixClient(endpoint, token);
     SetupResult created = await Setup.RunAsync(zabbix, new SetupNames(proxyName, "Sites", "sites"),
-        ZabbixInterval.Parse("10m"), ZabbixInterval.Parse("1m"), stop.Token);
+        TimeSpan.FromMinutes(10), TimeSpan.FromMinutes(1), stop.Token);
     Console.WriteLine($"created proxy {proxyName} ({created.ProxyId}), and host sites ({created.HostId}) with its rule ({created.RuleId})");
     return 0;
 }

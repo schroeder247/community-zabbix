@@ -328,8 +328,8 @@ supported with the reason, and the item turns not supported on the server with t
 - **A portable provider that answers the reason.** It lists its keys on every system and calls the platform's API behind
   `OperatingSystem.IsWindows()`, or behind a field the platform analyzer reads as a guard: a
   `[SupportedOSPlatformGuard("windows")] bool _replication` set to `OperatingSystem.IsWindows() && settings.Replication`.
-  Elsewhere it answers in the bundled items' words: "Answered on Windows only; this agent runs on Linux (x64)." The
-  [LdapDirectory sample](../../samples/README.md#samples-for-one-system) does this.
+  Elsewhere it answers `ZabbixAgentAnswer.NotSupportedOn(key, "Windows")`, in the bundled items' words: "Answered on Windows
+  only; this agent runs on Linux (x64)." The [LdapDirectory sample](../../samples/README.md#samples-for-one-system) does this.
 - **A type for one system, behind a check.** A provider that works only on Windows carries `[SupportedOSPlatform("windows")]`,
   and the program checks `OperatingSystem.IsWindows()` before it creates one. The PerfCounters, WindowsServices and WmiQueries
   samples do this.

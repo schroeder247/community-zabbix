@@ -71,6 +71,20 @@ public sealed class PlatformItemsTests : IDisposable
     }
 
     [Fact]
+    public void A_provider_answers_a_key_its_system_lacks_in_the_bundled_items_words()
+    {
+        ZabbixItemKey key = ZabbixItemKey.Parse("ad.replication.failures[dc01]");
+
+        ZabbixAgentAnswer answer = ZabbixAgentAnswer.NotSupportedOn(key, "Windows");
+
+        Assert.False(answer.IsSupported);
+        Assert.Equal(key, answer.Key);
+        Assert.Equal($"Answered on Windows only; this agent runs on {ZabbixPlatform.Running}.", answer.Error);
+        Assert.Equal(ZabbixItemException.NotOnThisSystem("Windows").Message, answer.Error);
+        Assert.Throws<ArgumentException>(() => ZabbixAgentAnswer.NotSupportedOn(key, " "));
+    }
+
+    [Fact]
     public async Task A_line_search_sees_only_the_lines_a_file_has()
     {
         string ended = Write("ended.txt", "a\nb\n"), empty = Write("empty.txt", string.Empty), blank = Write("blank.txt", "a\n\nb"), crlf = Write("crlf.txt", "a\r\nb");

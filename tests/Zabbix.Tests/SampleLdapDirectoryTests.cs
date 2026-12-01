@@ -3,7 +3,6 @@
 using System.DirectoryServices.Protocols;
 using System.Globalization;
 using System.Runtime.Versioning;
-using Community.Zabbix.Items;
 using LdapDirectory;
 
 namespace Community.Zabbix.Tests;
@@ -132,7 +131,6 @@ public sealed class SampleLdapDirectoryTests
         ZabbixAgentAnswer answer = await items.GetValueAsync(ZabbixItemKey.Parse("ad.replication.failures[dc01.example.com]"), Cancel);
 
         Assert.Equal($"Answered on Windows only; this agent runs on {ZabbixPlatform.Running}.", answer.Error);
-        Assert.Equal(ZabbixPlatform.Running, DirectoryItems.Running);
     }
 
     [Fact]

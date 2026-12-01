@@ -467,6 +467,7 @@ override Community.Zabbix.ZabbixValue.GetHashCode() -> int
 override Community.Zabbix.ZabbixValue.ToString() -> string!
 override sealed Community.Zabbix.ZabbixGetFields.Equals(Community.Zabbix.ZabbixGetConditions? other) -> bool
 static Community.Zabbix.ZabbixAgentAnswer.NotSupported(Community.Zabbix.ZabbixItemKey key, string! error) -> Community.Zabbix.ZabbixAgentAnswer!
+static Community.Zabbix.ZabbixAgentAnswer.NotSupportedOn(Community.Zabbix.ZabbixItemKey key, string! answeredOn) -> Community.Zabbix.ZabbixAgentAnswer!
 static Community.Zabbix.ZabbixAgentAnswer.operator !=(Community.Zabbix.ZabbixAgentAnswer? left, Community.Zabbix.ZabbixAgentAnswer? right) -> bool
 static Community.Zabbix.ZabbixAgentAnswer.operator ==(Community.Zabbix.ZabbixAgentAnswer? left, Community.Zabbix.ZabbixAgentAnswer? right) -> bool
 static Community.Zabbix.ZabbixAgentAnswer.Supported(Community.Zabbix.ZabbixItemKey key, string? value) -> Community.Zabbix.ZabbixAgentAnswer!

@@ -100,6 +100,28 @@ public sealed class SampleCustomProxyTests
     }
 
     [Fact]
+    public async Task A_slow_site_holds_up_only_its_own_item_and_its_check_still_running_isn_t_started_again()
+    {
+        var answered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var proxy = new Proxy(request => request.RequestUri!.Host == "slow.example" ? answered.Task : Task.CompletedTask,
+            [new Site("web", new Uri("https://web.example/")), new Site("slow", new Uri("https://slow.example/"))],
+            Item(1, "site.http.status[slow]", "1s"), Item(2, "site.http.status[web]", "1s"));
+        using var stop = CancellationTokenSource.CreateLinkedTokenSource(Cancel);
+
+        Task running = proxy.Scheduler.RunAsync(stop.Token);
+        ZabbixValue first = await proxy.NextAsync().AsTask().WaitAsync(DotNetTesting.Guard, Cancel);
+        proxy.Time.Advance(TimeSpan.FromSeconds(1));
+        ZabbixValue second = await proxy.NextAsync().AsTask().WaitAsync(DotNetTesting.Guard, Cancel);     // while slow's first check runs
+        answered.SetResult();
+        ZabbixValue third = await proxy.NextAsync().AsTask().WaitAsync(DotNetTesting.Guard, Cancel);
+        await stop.CancelAsync();
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => running);
+        Assert.Equal(["site.http.status[web]", "site.http.status[web]", "site.http.status[slow]"], new[] { first, second, third }.Select(value => value.Key.ToString()));
+        Assert.Equal(3, proxy.Requests);                                                  // slow was due again, and asked once
+    }
+
+    [Fact]
     public async Task The_rule_s_rows_go_up_as_the_rule_s_value()
     {
         using var proxy = new Proxy(Item(1, "sites.discovery", "10m"));
@@ -143,11 +165,17 @@ public sealed class SampleCustomProxyTests
     private sealed class Proxy : IDisposable
     {
         private readonly Channel<ZabbixValue> _store = Channel.CreateUnbounded<ZabbixValue>();
-        private readonly Answering _site = new(_ => HttpStatusCode.OK);
+        private readonly Answering _site;
         private readonly HttpClient _http;
 
         public Proxy(params string[] items)
+            : this(null, [new Site("web", new Uri("https://web.example/"))], items)
         {
+        }
+
+        public Proxy(Func<HttpRequestMessage, Task>? held, Site[] sites, params string[] items)
+        {
+            _site = new Answering(_ => HttpStatusCode.OK, held);
             string json = """
                 {"full_sync":1,"config_revision":1,"data":{
                 "hosts":{"fields":["hostid","host","status","name"],"data":[[100,"sites",0,"sites"],[101,"retired",1,"retired"]]},
@@ -155,7 +183,7 @@ public sealed class SampleCustomProxyTests
                 """ + string.Join(',', items) + "]}}}";
             using JsonDocument reply = JsonDocument.Parse(json);
             ZabbixProxyConfiguration configuration = ZabbixProxyConfiguration.Empty.Merge(reply.RootElement);
-            var inventory = new Inventory([new Site("web", new Uri("https://web.example/"))]);
+            var inventory = new Inventory(sites);
             _http = new HttpClient(_site, disposeHandler: false);
             ZabbixItemDictionary table = SiteChecks.CreateTable(inventory, _http, Time);
             Scheduler = new CheckScheduler(() => configuration, table, _store.Writer, Time, TimeZoneInfo.Utc);
@@ -167,6 +195,9 @@ public sealed class SampleCustomProxyTests
 
         public ValueTask<ZabbixValue> NextAsync() => _store.Reader.ReadAsync(Cancel);
 
+        /// <summary>How many requests the sites were sent.</summary>
+        public int Requests => _site.Calls;
+
         public void Dispose()
         {
             _http.Dispose();
@@ -174,17 +205,18 @@ public sealed class SampleCustomProxyTests
         }
     }
 
-    /// <summary>A site that answers with a status of the test's, and counts the requests.</summary>
-    private sealed class Answering(Func<HttpRequestMessage, HttpStatusCode> answer) : HttpMessageHandler
+    /// <summary>A site that answers with a status of the test's, once what the test holds it on completes, and counts the requests.</summary>
+    private sealed class Answering(Func<HttpRequestMessage, HttpStatusCode> answer, Func<HttpRequestMessage, Task>? held = null) : HttpMessageHandler
     {
         private int _calls;
 
         public int Calls => Volatile.Read(ref _calls);
 
-        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
             Interlocked.Increment(ref _calls);
-            return Task.FromResult(new HttpResponseMessage(answer(request)) { RequestMessage = request });
+            if (held is not null) await held(request).WaitAsync(cancellationToken);
+            return new HttpResponseMessage(answer(request)) { RequestMessage = request };
         }
     }
 }
