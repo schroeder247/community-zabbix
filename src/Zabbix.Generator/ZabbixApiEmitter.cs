@@ -559,7 +559,7 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api)
         // a flag stays bool? even when required: its converters are JsonConverter<bool?>
         string nullable = field.Kind is "bool" or "apibool" ? "?" : string.Empty;
         // an option whose null is a request of its own (history.get's maxValueSize): absent, null or a value
-        bool optional = field.Nullable && !required && field.Kind is "int" or "long" or "double";
+        bool optional = IsOptional(field, required);
         if (optional) type = "global::Community.Zabbix.ZabbixOptional<" + type + ">";
         code.Append("    /// <summary>").Append(Doc(DocSentences.Field(field.Summary, member, field.Wire), field.Wire)).Append("</summary>\n");
         if (field.Json is not null) code.Append("    /// <remarks>Untyped JSON: ").Append(Doc(field.Json, "untyped")).Append(".</remarks>\n");
@@ -617,6 +617,13 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api)
         code.Append("    public ").Append(required ? "required " : string.Empty).Append(type).Append(required ? nullable + " " : optional ? " " : "? ").Append(member).Append(accessors);
         members.Wires.Add(field.Wire);
     }
+
+    /// <summary>
+    /// Whether a field is a <c>ZabbixOptional&lt;T&gt;</c> member: an option whose <c>null</c> is a request of its own
+    /// (<c>nullable</c>), of a kind that has a value to send beside it, and not required.
+    /// </summary>
+    private static bool IsOptional(FieldDescription field, bool required)
+        => field.Nullable && !required && field.Kind is "int" or "long" or "double";
 
     /// <summary>
     /// A member's setter: <c>set</c> where a lambda fills the record, <c>init</c> elsewhere. A get's parameters are filled
@@ -979,22 +986,23 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api)
             }
         }
         code.Append("    });\n\n");
-        // the request fields a version refuses, per method: what the client checks before it sends (EmitFieldGate)
+        // the fields not every version takes, per method: what the client checks before it sends (EmitFieldGate)
         const string FieldsType = "global::System.Collections.Frozen.FrozenDictionary<string, global::Community.Zabbix.ZabbixApiField>";
         code.Append("    private static global::System.Collections.Frozen.FrozenDictionary<").Append(MethodType).Append(", ").Append(FieldsType).Append("> DescribeFields() => global::System.Collections.Frozen.FrozenDictionary.ToFrozenDictionary(new global::System.Collections.Generic.Dictionary<").Append(MethodType).Append(", ").Append(FieldsType).Append(">\n    {\n");
         foreach (ServiceDescription service in api.Services)
         {
             foreach (MethodDescription m in service.Methods)
             {
-                ImmutableArray<FieldDescription> refused = RefusedFields(m);
-                if (refused.IsEmpty) continue;
+                ImmutableArray<GatedField> versioned = VersionedFields(service, m);
+                if (versioned.IsEmpty) continue;
                 string method = Method(service, m);
                 code.Append("        [").Append(method).Append("] = global::System.Collections.Frozen.FrozenDictionary.ToFrozenDictionary(new global::System.Collections.Generic.Dictionary<string, global::Community.Zabbix.ZabbixApiField>(global::System.StringComparer.Ordinal)\n        {\n");
-                foreach (FieldDescription f in refused)
+                foreach (GatedField f in versioned)
                 {
-                    code.Append("            [").Append(Lit(f.Wire)).Append("] = new(").Append(method).Append(", ").Append(Lit(f.Wire)).Append(", ")
-                        .Append(VersionLiteral(f.Removed!)).Append(", ")
-                        .Append(f.Replacement is null ? "null" : Lit(f.Replacement)).Append("),\n");
+                    code.Append("            [").Append(Lit(f.Field.Wire)).Append("] = new(").Append(method).Append(", ").Append(Lit(f.Field.Wire)).Append(", ")
+                        .Append(VersionLiteral(f.Since)).Append(", ")
+                        .Append(f.Removed is null ? "null" : VersionLiteral(f.Removed)).Append(", ")
+                        .Append(f.Removed is null || f.Field.Replacement is null ? "null" : Lit(f.Field.Replacement)).Append("),\n");
                 }
                 code.Append("        }, global::System.StringComparer.Ordinal),\n");
             }
@@ -1003,13 +1011,41 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api)
         return code.ToString();
     }
 
-    /// <summary>The fields of <paramref name="m"/>'s request (or get parameters) that a version it exists in refuses.</summary>
-    private ImmutableArray<FieldDescription> RefusedFields(MethodDescription m)
+    /// <summary>
+    /// A field the client checks against the server's version before it sends: the first version that takes it, the first
+    /// that no longer does (or null), the member that holds it, and whether that member is a <c>ZabbixOptional&lt;T&gt;</c>,
+    /// which is set when it <c>IsSent</c>.
+    /// </summary>
+    private sealed record GatedField(FieldDescription Field, string Since, string? Removed, string Member, bool Optional);
+
+    /// <summary>
+    /// The fields of <paramref name="m"/>'s request or get parameters that not every version it exists in takes: a get
+    /// option newer than its get, or gone from it, and a request field a version refuses (<c>refused</c>). The extractor
+    /// reads the options each version's get accepts, so an option missing from a version is a fact; a get that lets
+    /// unexpected options through ignores it, and a dropped filter widens the read. A request field's other edges are the
+    /// server's to judge, because a request's absence from a version's rules proves nothing: 7.0 validates
+    /// <c>map.create</c>'s <c>links</c> by hand (CMap.php 7.0:582-603), though only 7.4's rules name them.
+    /// </summary>
+    private ImmutableArray<GatedField> VersionedFields(ServiceDescription service, MethodDescription m)
     {
         string p = m.Parameters;
         string? record = p.StartsWith("list:object:", StringComparison.Ordinal) ? p[12..] : p.StartsWith("object:", StringComparison.Ordinal) ? p[7..] : null;
         if (record is null || !_types.TryGetValue(record, out TypeDescription? t)) return [];
-        return [.. t.Fields.Where(f => f.Refused && f.Removed is not null && (m.Removed is null || VersionOrder(f.Removed) < VersionOrder(m.Removed)))];
+        bool get = t.Role == "get";
+        string arrived = m.Since ?? service.Since ?? api.Oldest;
+        string? left = m.Removed ?? service.Removed;
+        var gated = new List<GatedField>();
+        foreach (FieldDescription f in t.Fields)
+        {
+            // what changes the reply's shape is no member of a get's parameters, and every version takes it
+            if (get && s_replyShapes.Contains(f.Wire)) continue;
+            string since = get && f.Since is { } s && VersionOrder(s) > VersionOrder(arrived) ? s : arrived;
+            string? removed = f.Removed is { } r && (f.Refused || get) && (left is null || VersionOrder(r) < VersionOrder(left)) ? r : null;
+            if (since == arrived && removed is null) continue;
+            string member = Member(get && s_commonGetOptions.TryGetValue(f.Wire, out string? common) ? common : f.Name);
+            gated.Add(new(f, since, removed, member, IsOptional(f, f.Required)));
+        }
+        return [.. gated];
     }
 
     private static long VersionOrder(string version)
@@ -1019,22 +1055,25 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api)
     }
 
     /// <summary>
-    /// The field gate: before sending, a request (or get's parameters) that sets a field the server's version refuses is
-    /// refused here, naming the field to send instead (<see cref="RefusedFields"/>; <c>ZabbixApiMethods.EnsureFieldSupported</c>).
-    /// The version is only asked for when such a field is set. <paramref name="subject"/> is the expression each check
-    /// reads the fields from (one request, or the loop variable over <paramref name="loopOver"/>).
+    /// The field gate: before sending, a request (or get's parameters) that sets a field the server's version does not
+    /// take is refused here, naming the version it arrived in, or the one it left in and the field to send instead
+    /// (<see cref="VersionedFields"/>; <c>ZabbixApiMethods.EnsureFieldSupported</c>). The version is only asked for when
+    /// such a field is set. <paramref name="subject"/> is the expression each check reads the fields from (one request,
+    /// or the loop variable over <paramref name="loopOver"/>).
     /// </summary>
-    private static void EmitFieldGate(StringBuilder code, string method, ImmutableArray<FieldDescription> refused, string subject, string? loopOver, string? loopType, bool nullable)
+    private static void EmitFieldGate(StringBuilder code, string method, ImmutableArray<GatedField> refused, string subject, string? loopOver, string? loopType, bool nullable)
     {
         if (refused.IsEmpty) return;
-        string Read(FieldDescription f) => subject + (nullable ? "?." : ".") + Member(f.Name);
-        // the refused fields are API_DEPRECATED before they go, so their members are [Obsolete]: reading them is the point
+        string Read(GatedField f) => subject + (nullable ? "?." : ".") + f.Member;
+        // a ZabbixOptional<T> is a struct, set when it is sent; any other member is set when it isn't null
+        string Set(GatedField f) => f.Optional ? Read(f) + ".IsSent" + (nullable ? " == true" : string.Empty) : Read(f) + " is not null";
+        // a refused field is API_DEPRECATED before it goes, so its member is [Obsolete]: reading it is the point
         code.Append("#pragma warning disable CS0618\n");
         string indent = "        ";
-        // The version is asked for once, and only when a refused field is set: one test over every refused field, then
+        // The version is asked for once, and only when a gated field is set: one test over every gated field, then
         // each field's check against that one version (a `fieldServer ??=` per check read as always-null to CA1508 on
         // the first check of a one-request gate)
-        string any = string.Join(" || ", refused.Select(f => Read(f) + " is not null"));
+        string any = string.Join(" || ", refused.Select(Set));
         if (loopOver is not null)
         {
             code.Append(indent).Append("global::System.Version? fieldServer = null;\n");
@@ -1048,9 +1087,9 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api)
             code.Append(indent).Append("if (").Append(any).Append(")\n").Append(indent).Append("{\n");
             code.Append(indent).Append("    global::System.Version fieldServer = await ApiVersion(cancellationToken).ConfigureAwait(false);\n");
         }
-        foreach (FieldDescription f in refused)
+        foreach (GatedField f in refused)
         {
-            code.Append(indent).Append("    if (").Append(Read(f)).Append(" is not null) global::Community.Zabbix.ZabbixApiMethods.EnsureFieldSupported(").Append(method).Append(", ").Append(Lit(f.Wire))
+            code.Append(indent).Append("    if (").Append(Set(f)).Append(") global::Community.Zabbix.ZabbixApiMethods.EnsureFieldSupported(").Append(method).Append(", ").Append(Lit(f.Field.Wire))
                 .Append(", fieldServer);\n");
         }
         code.Append(indent).Append("}\n");
@@ -1290,7 +1329,7 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api)
         string name = CodeText.Identifier(m.Name);
         string summary = "\n    /// <summary><c>" + m.Api + "</c>" + (many ? " for several at once" : string.Empty) + Traits(m) + "</summary>\n";
         string parameterDoc = parameterType is null ? string.Empty : "    /// <param name=\"" + parameterName + "\">" + doc + "</param>\n";
-        ImmutableArray<FieldDescription> gatedFields = parameterType is not null && (parameterName == "request" || parameterName == "requests") ? RefusedFields(m) : [];
+        ImmutableArray<GatedField> gatedFields = parameterType is not null && (parameterName == "request" || parameterName == "requests") ? VersionedFields(service, m) : [];
         string details = "    /// <returns>" + result.Returns + "</returns>\n" + Throws(m.Api, gated && m.Emulation is null, gatedFields)
             + Remarks(m, gated && m.Emulation is not null) + Versioning(m.Since, m.Removed, m.Replacement, "    ");
         // A target-typed request, CreateAsync(new("web-02", [groupId]) { … }), converts to every parameter type there is, the
@@ -1306,7 +1345,7 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api)
         code.Append(Token).Append(" cancellationToken = default)\n    {\n");
         if (parameterType is not null && !optional && !parameterType.EndsWith("JsonElement", StringComparison.Ordinal) && parameterType != "ulong")
             code.Append("        global::System.ArgumentNullException.ThrowIfNull(").Append(parameterName).Append(");\n");
-        ImmutableArray<FieldDescription> refused = gatedFields;
+        ImmutableArray<GatedField> refused = gatedFields;
         if (!refused.IsEmpty && many)
         {
             // several requests: read once into the list that is sent, and check every one of them
@@ -1375,9 +1414,9 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api)
     /// <summary>
     /// The exceptions a generated call documents: what every call through the transport can throw (the server's error
     /// answer, the HTTP request failing), and <c>ZabbixVersionException</c> where the client checks the server's version
-    /// first, for the method itself or for a field the version refuses.
+    /// first, for the method itself or for a field the version does not take.
     /// </summary>
-    private static string Throws(string api, bool methodGated, ImmutableArray<FieldDescription> gatedFields)
+    private static string Throws(string api, bool methodGated, ImmutableArray<GatedField> gatedFields)
     {
         var code = new StringBuilder();
         code.Append("    /// <exception cref=\"global::Community.Zabbix.ZabbixApiException\">The server answered <c>").Append(api).Append("</c> with an error (<see cref=\"global::Community.Zabbix.ZabbixApiException.Kind\"/> classifies it).</exception>\n");
@@ -1385,8 +1424,8 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api)
         if (methodGated)
             code.Append("    /// <exception cref=\"global::Community.Zabbix.ZabbixVersionException\">The server's version does not have <c>").Append(api).Append("</c>.</exception>\n");
         else if (!gatedFields.IsEmpty)
-            code.Append("    /// <exception cref=\"global::Community.Zabbix.ZabbixVersionException\">A field is set that the server's version refuses (")
-                .Append(string.Join(", ", gatedFields.Select(f => "<c>" + f.Wire + "</c>"))).Append(").</exception>\n");
+            code.Append("    /// <exception cref=\"global::Community.Zabbix.ZabbixVersionException\">A field is set that the server's version does not take (")
+                .Append(string.Join(", ", gatedFields.Select(f => "<c>" + f.Field.Wire + "</c>"))).Append(").</exception>\n");
         return code.ToString();
     }
 
@@ -1421,7 +1460,7 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api)
         if (parameters is null || result is null) return;
         bool gated = Gated(service, m);
         string gate = gated ? "        global::Community.Zabbix.ZabbixApiMethods.EnsureSupported(" + Method(service, m) + ", await ApiVersion(cancellationToken).ConfigureAwait(false));\n" : string.Empty;
-        ImmutableArray<FieldDescription> refused = RefusedFields(m);
+        ImmutableArray<GatedField> refused = VersionedFields(service, m);
         // a .get with a required option (hostdashboard.get's hostids) has no "everything" call: the parameters are required
         bool required = _types.TryGetValue(record, out TypeDescription? described) && described.Fields.Any(f => f.Required);
         bool one = m.Shape == "get-object";
@@ -1526,7 +1565,7 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api)
         code.Append("\n    /// <summary><c>").Append(m.Api).Append("</c> for the one object whose <c>").Append(id.Wire).Append("</c> is <paramref name=\"id\"/>").Append(Traits(m)).Append("</summary>\n");
         code.Append("    /// <param name=\"id\">The object's id.</param>\n    /// <param name=\"cancellationToken\">Cancels the call.</param>\n");
         code.Append("    /// <returns>The object, or <see langword=\"null\"/> when the server has none with that id that the caller may read.</returns>\n");
-        code.Append(Throws(m.Api, Gated(service, m), RefusedFields(m)));
+        code.Append(Throws(m.Api, Gated(service, m), VersionedFields(service, m)));
         code.Append(Remarks(m, emulated: false));
         code.Append(Versioning(m.Since, m.Removed, m.Replacement, "    "));
         code.Append("    public virtual async global::System.Threading.Tasks.Task<").Append(element).Append("?> FindAsync(ulong id, global::System.Threading.CancellationToken cancellationToken = default)\n    {\n");

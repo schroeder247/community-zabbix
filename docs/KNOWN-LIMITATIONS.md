@@ -41,9 +41,10 @@ These are the known gaps and deliberate limits of the alpha, before 1.0.0.
 - **The wire's requests number the API's enumerations.** `Community.Zabbix.Wire` doesn't reference the API's records, so
   `ZabbixItemTestItem.ItemType`, `ZabbixReportTestRequest.Period` and their kind are the numbers Zabbix uses:
   `(int)ZabbixItemType.Calculated`.
-- **Version gating is at run time.** A method or field that the connected server's version does not have throws
-  `ZabbixVersionException` before the request is sent. There is no analyzer that reports such a call at compile time,
-  and the exception is not counted in the API's metrics, because no request was made.
+- **Version gating is at run time.** A method or get option that the connected server's version does not have, and a
+  request field that version refuses, throws `ZabbixVersionException` before the request is sent. There is no analyzer
+  that reports such a call at compile time, and the exception is not counted in the API's metrics, because no request
+  was made.
 - **A read record names what its get returns.** A column of the object's table that the get never returns for that
   object (a host's write-only pre-shared key, the hosts table's host-only columns on a template) is not a member; a
   field the server sends that a record does not name is still readable through its `AdditionalFields`.

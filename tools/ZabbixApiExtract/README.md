@@ -159,9 +159,11 @@ each method's input; `merge.py` merges the versions and applies the overlay.
 
 - **A removed field the server refuses.** A field gone from a later version carries `removed`; it also carries
   `refused` when that version's validator lists no such field *and* has no `API_ALLOW_UNEXPECTED` (so the server answers
-  `unexpected parameter`). Only `refused` fields are gated by the client before sending (`ZabbixApiMethods.EnsureFieldSupported`):
-  under `API_ALLOW_UNEXPECTED` absence proves nothing (8.0 `CDRule::create` validates its fields in a later pass the
-  interpreter does not follow, and the old `.get`s ignore unknown options).
+  `unexpected parameter`). The client gates before sending (`ZabbixApiMethods.EnsureFieldSupported`) a get's options on
+  both edges, `since` and `removed`, because the facts list the options each version's get accepts and a get that lets
+  unknown options through ignores the rest; and a request's fields only where `refused`. For a request, absence from a
+  version's rules proves nothing: 8.0 `CDRule::create` validates its fields in a later pass the interpreter does not
+  follow, and 7.0 validates `map.create`'s `links` by hand (`CMap.php` 7.0:582-603) though only 7.4's rules name them.
 - **Its replacement.** The deprecated rule's own `'replacement' => '…'` key (`CHostGroup.php` 7.0:74), or the field the
   service converts it into before validating further (`$maintenance['hosts'] = zbx_toObject($maintenance['hostids'],
   'hostid')`, `CMaintenance.php` 7.0:329).

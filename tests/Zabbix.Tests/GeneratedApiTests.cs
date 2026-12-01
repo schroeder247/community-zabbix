@@ -1067,6 +1067,102 @@ public sealed class GeneratedApiTests
         Assert.Empty(api.ParamsOf("apiinfo.version"));
     }
 
+    /// <summary>
+    /// A get's option gates on both edges: one newer than its get (8.0's <c>maxValueSize</c> and <c>triggerids</c>), and
+    /// one 7.4 took out of it, which 7.4's get ignores rather than refuses (<c>host.get</c>'s <c>selectGroups</c>). The
+    /// extractor reads the options each version's get accepts, so an option missing from a version is a fact. A request's
+    /// newer field is the server's to judge: 7.0 validates <c>map.create</c>'s <c>links</c> by hand (CMap.php
+    /// 7.0:582-603), though only 7.4's rules name them.
+    /// </summary>
+    [Fact]
+    public void A_get_option_is_gated_where_it_arrived_and_where_it_left_and_a_request_s_newer_field_is_the_server_s_to_judge()
+    {
+        Version v70 = new(7, 0, 32), v74 = new(7, 4, 16), v80 = new(8, 0, 0);
+
+        Assert.False(ZabbixApiMethods.SupportsField(ZabbixApiMethod.HistoryGet, "maxValueSize", new Version(7, 0)));
+        Assert.False(ZabbixApiMethods.SupportsField(ZabbixApiMethod.HistoryGet, "maxValueSize", v74));
+        Assert.True(ZabbixApiMethods.SupportsField(ZabbixApiMethod.HistoryGet, "maxValueSize", v80));
+        Assert.False(ZabbixApiMethods.SupportsField(ZabbixApiMethod.MaintenanceGet, "triggerids", v74));
+        Assert.True(ZabbixApiMethods.SupportsField(ZabbixApiMethod.MaintenanceGet, "triggerids", v80));
+        Assert.False(ZabbixApiMethods.SupportsField(ZabbixApiMethod.HostGet, "selectDiscoveryData", v70));
+        Assert.True(ZabbixApiMethods.SupportsField(ZabbixApiMethod.HostGet, "selectDiscoveryData", v74));
+        foreach (string api in new[] { "host.get", "template.get", "trigger.get", "triggerprototype.get", "graph.get", "graphprototype.get", "maintenance.get", "usermacro.get" })
+        {
+            Assert.True(ZabbixApiMethods.SupportsField(ZabbixApiMethod.Parse(api), "selectGroups", v70), api);
+            Assert.False(ZabbixApiMethods.SupportsField(ZabbixApiMethod.Parse(api), "selectGroups", v74), api);
+            Assert.False(ZabbixApiMethods.SupportsField(ZabbixApiMethod.Parse(api), "selectGroups", v80), api);
+        }
+
+        Assert.False(ZabbixApiMethods.SupportsField(ZabbixApiMethod.UserGroupGet, "selectRights", v74));
+        Assert.True(ZabbixApiMethods.SupportsField(ZabbixApiMethod.MapCreate, "links", v70));
+        Assert.False(ZabbixApiMethods.TryGetField(ZabbixApiMethod.MapCreate, "links", out _));
+        Assert.True(ZabbixApiMethods.SupportsField(ZabbixApiMethod.UserGroupCreate, "proxy_mode", v74));
+    }
+
+    [Theory]
+    [InlineData("7.0.32")]
+    [InlineData("7.4.16")]
+    public async Task A_get_option_newer_than_the_server_is_refused_before_sending(string version)
+    {
+        // 7.x's maintenance.get lets an option it doesn't know through, so 8.0's triggerids would be dropped and the read
+        // would answer every maintenance; history.get refuses 8.0's maxValueSize ("unexpected parameter").
+        using ScriptedApi api = new ScriptedApi().On("apiinfo.version", "\"" + version + "\"").On("maintenance.get", "[]").On("history.get", "[]");
+        (ZabbixClient client, _) = Build(api);
+
+        ZabbixVersionException refused = await Assert.ThrowsAsync<ZabbixVersionException>(() => client.Maintenances.GetAsync(q => q.TriggerIds = [1], TestContext.Current.CancellationToken));
+        ZabbixVersionException counted = await Assert.ThrowsAsync<ZabbixVersionException>(() => client.Maintenances.CountAsync(q => q.TriggerIds = [1], TestContext.Current.CancellationToken));
+        ZabbixVersionException whole = await Assert.ThrowsAsync<ZabbixVersionException>(() => client.History.GetAsync(q => q.MaxValueSize = ZabbixOptional<int>.Null, TestContext.Current.CancellationToken));
+
+        Assert.Equal(("triggerids", ZabbixApiMethod.MaintenanceGet), (refused.Field, refused.Method));
+        Assert.Equal($"Zabbix {version} does not accept triggerids in maintenance.get: it arrived in 8.0.", refused.Message);
+        Assert.Equal("triggerids", counted.Field);
+        Assert.Equal(("maxValueSize", ZabbixApiMethod.HistoryGet), (whole.Field, whole.Method));
+        Assert.Empty(api.ParamsOf("maintenance.get"));
+        Assert.Empty(api.ParamsOf("history.get"));
+    }
+
+    [Fact]
+    public async Task A_get_option_the_server_has_is_sent_and_one_left_unset_does_not_ask_the_version()
+    {
+        using ScriptedApi api = new ScriptedApi().On("apiinfo.version", "\"8.0.0\"").On("maintenance.get", "[]").On("history.get", "[]");
+        (ZabbixClient client, _) = Build(api);
+
+        await client.Maintenances.GetAsync(q => q.MaintenanceIds = [1], TestContext.Current.CancellationToken);
+        Assert.Empty(api.ParamsOf("apiinfo.version"));
+        await client.Maintenances.GetAsync(q => q.TriggerIds = [1], TestContext.Current.CancellationToken);
+        await client.History.GetAsync(q => q.MaxValueSize = ZabbixOptional<int>.Null, TestContext.Current.CancellationToken);
+
+        Assert.Equal(["1"], api.ParamsOf("maintenance.get").Last().GetProperty("triggerids").EnumerateArray().Select(id => id.GetString()));
+        Assert.Equal(JsonValueKind.Null, Assert.Single(api.ParamsOf("history.get")).GetProperty("maxValueSize").ValueKind);
+    }
+
+    [Theory]
+    [InlineData("7.4.16")]
+    [InlineData("8.0.0")]
+    public async Task A_get_option_7_4_took_out_and_ignores_is_refused_before_sending_there(string version)
+    {
+        // 7.4's host.get lets selectGroups through and answers no groups: every host's Groups would read null, silently.
+        using ScriptedApi api = new ScriptedApi().On("apiinfo.version", "\"" + version + "\"").On("host.get", "[]");
+        (ZabbixClient client, _) = Build(api);
+
+        ZabbixVersionException refused = await Assert.ThrowsAsync<ZabbixVersionException>(() => client.Hosts.GetAsync(q => q.SelectGroups = ZabbixOutput.Extend, TestContext.Current.CancellationToken));
+
+        Assert.Equal(("selectGroups", ZabbixApiMethod.HostGet, new Version(7, 4)), (refused.Field, refused.Method, refused.RemovedIn));
+        Assert.Equal($"Zabbix {version} does not accept selectGroups in host.get: it was removed in 7.4.", refused.Message);
+        Assert.Empty(api.ParamsOf("host.get"));
+    }
+
+    [Fact]
+    public async Task A_get_option_7_4_took_out_is_sent_to_7_0()
+    {
+        using ScriptedApi api = new ScriptedApi().On("apiinfo.version", "\"7.0.32\"").On("host.get", "[]");
+        (ZabbixClient client, _) = Build(api);
+
+        await client.Hosts.GetAsync(q => q.SelectGroups = ZabbixOutput.Extend, TestContext.Current.CancellationToken);
+
+        Assert.Equal("extend", Assert.Single(api.ParamsOf("host.get")).GetProperty("selectGroups").GetString());
+    }
+
     // ----- requirements, list shapes and enums the extractor reads from the services' validation rules -----------------
 
     private static bool IsRequired(Type record, string member)

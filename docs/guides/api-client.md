@@ -281,9 +281,15 @@ Version version = await zabbix.GetApiVersionAsync();
 bool hasRules = ZabbixApiMethods.Supports(ZabbixApiMethod.CepRuleGet, version);
 ```
 
-`GetApiVersionAsync` reads the server's version once per client. That version gates every method and request field that isn't in all
-three versions. A call the version doesn't have throws `ZabbixVersionException`, a `NotSupportedException`, before anything is sent.
-Its `Method`, `Field`, `ServerVersion`, `Since`, `RemovedIn`, and `Replacement` say what's refused and what to use instead.
+`GetApiVersionAsync` reads the server's version once per client. That version gates every method that isn't in all three versions,
+every get option that isn't (one newer than its get, or one a version took out of it), and the request fields a version refuses. A
+call the version doesn't have throws `ZabbixVersionException`, a `NotSupportedException`, before anything is sent. Its `Method`,
+`Field`, `ServerVersion`, `Since`, `RemovedIn`, and `Replacement` say what's refused and what to use instead.
+
+- A get option matters most: a get that doesn't know an option ignores it, so 8.0's `maintenance.get` `triggerids` on 7.4 would
+  read every maintenance.
+- A request field newer than the oldest version is the server's to judge: its absence from an older version's rules proves nothing.
+- `SendAsync` gates nothing: it sends what it's given.
 
 - Versions compare by major and minor.
 - To test first, call `ZabbixApiMethods.Supports(method, version)` or `ZabbixApiMethods.SupportsField(method, field, version)`.

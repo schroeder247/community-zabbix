@@ -67,10 +67,10 @@ public static partial class ZabbixApiMethods
         if (!Supports(method, serverVersion)) throw new ZabbixVersionException(method, serverVersion, s_all[method]);
     }
 
-    // method (ignoring case, as Zabbix routes it) → wire field (exact, as the validator reads it) → what refuses it
+    // method (ignoring case, as Zabbix routes it) → wire field (exact, as the validator reads it) → the versions that take it
     private static readonly FrozenDictionary<ZabbixApiMethod, FrozenDictionary<string, ZabbixApiField>> s_fields = DescribeFields();
 
-    /// <summary>What the table says about <paramref name="field"/> of <paramref name="method"/>'s request, when some version refuses it.</summary>
+    /// <summary>What the table says about <paramref name="field"/> of <paramref name="method"/>'s request or get parameters, when not every version takes it.</summary>
     /// <param name="method">The API method.</param>
     /// <param name="field">The wire field.</param>
     /// <param name="info">The entry, when there is one.</param>
@@ -83,7 +83,7 @@ public static partial class ZabbixApiMethods
         return s_fields.TryGetValue(method, out FrozenDictionary<string, ZabbixApiField>? fields) && fields.TryGetValue(field, out info);
     }
 
-    /// <summary>Whether a server of <paramref name="serverVersion"/> accepts <paramref name="field"/> in <paramref name="method"/>'s request (the Tester-Doer of <see cref="EnsureFieldSupported"/>); a field the table does not know is the server's to judge.</summary>
+    /// <summary>Whether a server of <paramref name="serverVersion"/> takes <paramref name="field"/> in <paramref name="method"/>'s request or get parameters (the Tester-Doer of <see cref="EnsureFieldSupported"/>): it has arrived and not left; a field the table does not know is the server's to judge.</summary>
     /// <param name="method">The API method.</param>
     /// <param name="field">The wire field.</param>
     /// <param name="serverVersion">The server's version (<c>apiinfo.version</c>).</param>
@@ -94,16 +94,17 @@ public static partial class ZabbixApiMethods
     {
         ZabbixApiMethod.ThrowIfDefault(method);
         ArgumentNullException.ThrowIfNull(serverVersion);
-        return !TryGetField(method, field, out ZabbixApiField? f) || !AtLeast(serverVersion, f.RemovedIn);
+        return !TryGetField(method, field, out ZabbixApiField? f)
+               || (AtLeast(serverVersion, f.Since) && (f.RemovedIn is null || !AtLeast(serverVersion, f.RemovedIn)));
     }
 
-    /// <summary>Throws <see cref="ZabbixVersionException"/> when a server of <paramref name="serverVersion"/> refuses <paramref name="field"/> in <paramref name="method"/>'s request.</summary>
+    /// <summary>Throws <see cref="ZabbixVersionException"/> when a server of <paramref name="serverVersion"/> does not take <paramref name="field"/> in <paramref name="method"/>'s request or get parameters.</summary>
     /// <param name="method">The API method.</param>
     /// <param name="field">The wire field.</param>
     /// <param name="serverVersion">The server's version.</param>
     /// <exception cref="ArgumentException"><paramref name="method"/> is the default value.</exception>
     /// <exception cref="ArgumentNullException"><paramref name="field"/> or <paramref name="serverVersion"/> is <see langword="null"/>.</exception>
-    /// <exception cref="ZabbixVersionException">It does; the message names the field to send instead.</exception>
+    /// <exception cref="ZabbixVersionException">It does not; the message names the version the field arrived in, or the one it left in and the field to send instead.</exception>
     public static void EnsureFieldSupported(ZabbixApiMethod method, string field, Version serverVersion)
     {
         if (!SupportsField(method, field, serverVersion)) throw new ZabbixVersionException(serverVersion, s_fields[method][field]);

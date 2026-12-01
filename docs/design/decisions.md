@@ -96,7 +96,7 @@ ADRs: a lower document may add to a higher one and never contradicts it. Where t
 | a date (`API_DATE`, `YYYY-MM-DD`) | `DateOnly` | mated |
 | a time of day (seconds after midnight, a `start_time`) | `TimeOnly` | mated |
 | object id (`bigint unsigned`; the API's decimal string, the framed protocol's number; `0` for none) | `ulong(ulong)`: `ISpanParsable`, `IUtf8SpanParsable`, `ISpanFormattable`, `IUtf8SpanFormattable`; one type on the API's records, the wire's rows and the hosts' assignments; `0UL` is `0`; a CUID id (`auditid`, `recordsetid`, `ha_nodeid`: a 25-character string, `ZBX_TYPE_CUID`) is a `string`, never a `ulong` | owned (a `ulong` carries the number but neither JSON form nor the one name across packages) |
-| API version | `System.Version`; methods gated by `ZabbixSupportedAttribute`, refused with `ZabbixVersionException` | mated |
+| API version | `System.Version`; methods gated by `ZabbixSupportedAttribute`, a get's options where they arrived and where they left, a request's fields where a version refuses them (`ZabbixApiMethods.SupportsField`), refused with `ZabbixVersionException` before sending | mated |
 | proxy and server component version | `System.Version` in the public members; the internal `ZabbixComponentVersion` reads upstream's spelling into it | owned parse, mated value |
 | allowed peers / `Server=` / `trapper_hosts` | `ZabbixPeer` per entry, `IPNetwork` for an address or a block; a listener's list names resolved per check, empty refused | owned |
 | TLS certificate mode (`tls_openssl.c`) | `SslStream` + `CertificateChainPolicy` + `CustomRootTrust`; revocation from `TLSCRLFile` only | mated |
@@ -580,7 +580,11 @@ assign it, and the Azure SDK's rule applies: a member is never removed in a MINO
 - **Adding a Zabbix version** (8.2) is a MINOR: its new members carry `ZabbixSupportedAttribute`, and a call the
   connected server does not support still throws `ZabbixVersionException`.
 - **A field or method a newer Zabbix removed** stays in the model, version-gated, for as long as any supported version
-  has it; it is not a removal from the .NET surface.
+  has it; it is not a removal from the .NET surface. The gate holds a method on both edges, a get's option on both edges
+  (the extractor reads the options each version's get accepts, and a get that lets an unknown option through drops it,
+  which widens a filtered read), and a request's field only where a version refuses it (`refused`): a request field
+  missing from a version's rules proves nothing, since 7.0 validates `map.create`'s `links` by hand (`CMap.php`
+  7.0:582-603). `ZabbixClient.SendAsync` gates nothing.
 - **Dropping a Zabbix version** (7.0) is a MAJOR: members only that version had leave the surface.
 - **A rename through `words.json` or the overlay** adds the new name in a MINOR and keeps the old one as an
   `[Obsolete]` forwarder until the next MAJOR.
@@ -875,7 +879,7 @@ Re-measure a fact when .NET or Zabbix changes.
 | `searchWildcardsEnabled: true` makes `search` a pattern that must contain `*`; without one it matches only the exact value | `-Name` sets the flag only when the name contains `*` |
 | `template.get` with `filter.templateid` answers `[]` for a real id; `templateids` selects it | selection by the top-level `*ids` option |
 | `history.get` `time_from` is inclusive by second; `clock,ns` sort is accepted | a saturated second is read whole |
-| 8.0 `history.get` truncates types 5/6 at 64 KiB unless `maxValueSize: null`; 7.x rejects the parameter (`CHistory.php`) | `MaxValueSize` is a `ZabbixOptional<int>`, gated by version |
+| 8.0 `history.get` truncates types 5/6 at 64 KiB unless `maxValueSize: null`; 7.x rejects the parameter (`CHistory.php`) | `MaxValueSize` is a `ZabbixOptional<int>`, gated by version: the generated field table refuses it before sending to 7.x, and the tree asks that table |
 | 8.0 `trend.get` rejects `sortfield`/`filter`/`search`; `task.get` accepts only `taskids`/`output`/`preservekeys` | the generated parameters carry only what is accepted |
 | `queue.get`/`status.get` take `type`/`limit` at the root; failures arrive in `info` (`trapper.c`) | `ZabbixWireClient` |
 | a successful `active check heartbeat` gets no reply (`trapper.c`) | the heartbeat is a notification |

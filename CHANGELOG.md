@@ -717,6 +717,12 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   (`HttpRequestException` with the status) unless the body is the call's own envelope. A byte order mark or whitespace
   before a reply is read by one helper everywhere, so a -32603 reply that starts with one is retried as any other is,
   and the lone-surrogate check runs before a request is built as a JSON node, as it does for `GetAsync`.
+- **Breaking: the version gate knows both edges.** The generated clients refused a field only when a later version had
+  removed it and the server refused it, so a field newer than its method went to an older server unchecked: an 8.0-only
+  filter (`maintenance.get`'s `triggerids`) was dropped by 7.4 and the read widened, and `history.get`'s `maxValueSize`
+  met a server refusal instead of `ZabbixVersionException`. A field now carries the version it came in (`Since`) as well
+  as the one that removed it, and the get options 7.4 removed but ignores (`selectGroups` and eight others) are gated
+  too; `ZabbixHistoryRead`'s own check is gone. `ZabbixApiField` takes `Since`, and its `RemovedIn` is nullable.
 
 ### Known limitations
 

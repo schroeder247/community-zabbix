@@ -391,9 +391,9 @@ methods are there when the API has them. A write takes a lambda as a read does (
 fields it requires and a lambda for the rest, and a node's `UpdateAsync` builds the request from the node's id and lets a
 lambda set what changes. The records live in `Zabbix.Api`, the clients in `Zabbix.Sdk`; a user who
 needs a method no client names has `client.SendAsync` and `ZabbixJson` for every record. The tree's own
-reads (`item.get`, `history.get`, `host.get`, `hostgroup.get`) go through the same clients. A method or parameter
-missing from the connected version is refused at run time (`ZabbixSupportedAttribute`, `ZabbixVersionException`);
-there is no compile-time check against a target version.
+reads (`item.get`, `history.get`, `host.get`, `hostgroup.get`) go through the same clients. A method or get option
+missing from the connected version, and a request field the version refuses, is refused at run time, before sending
+(`ZabbixSupportedAttribute`, `ZabbixVersionException`); there is no compile-time check against a target version.
 
 ## Not built
 

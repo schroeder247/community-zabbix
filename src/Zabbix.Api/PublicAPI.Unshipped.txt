@@ -824,17 +824,19 @@ Community.Zabbix.ZabbixAlertType.Command = 1 -> Community.Zabbix.ZabbixAlertType
 Community.Zabbix.ZabbixAlertType.Message = 0 -> Community.Zabbix.ZabbixAlertType
 Community.Zabbix.ZabbixApiField
 Community.Zabbix.ZabbixApiField.<Clone>$() -> Community.Zabbix.ZabbixApiField!
-Community.Zabbix.ZabbixApiField.Deconstruct(out Community.Zabbix.ZabbixApiMethod Method, out string! Field, out System.Version! RemovedIn, out string? Replacement) -> void
+Community.Zabbix.ZabbixApiField.Deconstruct(out Community.Zabbix.ZabbixApiMethod Method, out string! Field, out System.Version! Since, out System.Version? RemovedIn, out string? Replacement) -> void
 Community.Zabbix.ZabbixApiField.Equals(Community.Zabbix.ZabbixApiField? other) -> bool
 Community.Zabbix.ZabbixApiField.Field.get -> string!
 Community.Zabbix.ZabbixApiField.Field.init -> void
 Community.Zabbix.ZabbixApiField.Method.get -> Community.Zabbix.ZabbixApiMethod
 Community.Zabbix.ZabbixApiField.Method.init -> void
-Community.Zabbix.ZabbixApiField.RemovedIn.get -> System.Version!
+Community.Zabbix.ZabbixApiField.RemovedIn.get -> System.Version?
 Community.Zabbix.ZabbixApiField.RemovedIn.init -> void
 Community.Zabbix.ZabbixApiField.Replacement.get -> string?
 Community.Zabbix.ZabbixApiField.Replacement.init -> void
-Community.Zabbix.ZabbixApiField.ZabbixApiField(Community.Zabbix.ZabbixApiMethod Method, string! Field, System.Version! RemovedIn, string? Replacement) -> void
+Community.Zabbix.ZabbixApiField.Since.get -> System.Version!
+Community.Zabbix.ZabbixApiField.Since.init -> void
+Community.Zabbix.ZabbixApiField.ZabbixApiField(Community.Zabbix.ZabbixApiMethod Method, string! Field, System.Version! Since, System.Version? RemovedIn, string? Replacement) -> void
 Community.Zabbix.ZabbixApiMethod
 Community.Zabbix.ZabbixApiMethod.Equals(Community.Zabbix.ZabbixApiMethod other) -> bool
 Community.Zabbix.ZabbixApiMethod.Name.get -> string!

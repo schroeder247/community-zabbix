@@ -27,12 +27,10 @@ internal static class ZabbixHistoryRead
     private static readonly ZabbixOutput<ZabbixHistoryRecord> s_output = [ZabbixHistoryRecordFields.ItemId, ZabbixHistoryRecordFields.Clock, ZabbixHistoryRecordFields.ClockNanoseconds, ZabbixHistoryRecordFields.Value];
     private static readonly IReadOnlyList<ZabbixSort<ZabbixHistoryRecord>> s_sort = [ZabbixHistoryRecordFields.Clock, ZabbixHistoryRecordFields.ClockNanoseconds];
 
-    /// <summary>The first version whose <c>history.get</c> cuts binary and JSON values unless told not to (<c>CHistory.php</c> 8.0:120).</summary>
-    private static readonly Version s_uncutFrom = new(8, 0);
-
     /// <summary>
     /// The one place a <c>history.get</c> is composed. Version-gated parameters join here and nowhere else: 8.0's
-    /// <c>maxValueSize</c> for binary and JSON values is set to <see cref="ZabbixOptional{T}.Null"/> by <c>PageAsync</c>.
+    /// <c>maxValueSize</c> for binary and JSON values is set to <see cref="ZabbixOptional{T}.Null"/> by <c>PageAsync</c>,
+    /// where the field table says the server takes it.
     /// </summary>
     internal static ZabbixHistoryGetParameters Page(ZabbixItemValueType type, IReadOnlyList<ulong> itemIds, long from, long? to, int? limit) => new()
     {
@@ -50,8 +48,9 @@ internal static class ZabbixHistoryRead
         ZabbixClient client, Func<CancellationToken, Task<Version>> apiVersion, ZabbixTreeTelemetry telemetry, ILogger logger, ZabbixItemValueType type,
         IReadOnlyList<ulong> itemIds, long from, long? to, [EnumeratorCancellation] CancellationToken cancellationToken)
     {
+        // 8.0 cuts a binary or JSON value unless told not to (CHistory.php 8.0:120); 7.x doesn't take the option
         bool uncut = type is ZabbixItemValueType.Binary or ZabbixItemValueType.Json
-                     && await apiVersion(cancellationToken).ConfigureAwait(false) >= s_uncutFrom;
+                     && ZabbixApiMethods.SupportsField(ZabbixApiMethod.HistoryGet, "maxValueSize", await apiVersion(cancellationToken).ConfigureAwait(false));
         long cursor = from;
         while (to is not { } end || cursor <= end)
         {

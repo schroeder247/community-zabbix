@@ -5,9 +5,9 @@ using Community.Zabbix.Diagnostics;
 namespace Community.Zabbix;
 
 /// <summary>
-/// The exception that is thrown when the server's Zabbix version does not have the method, or refuses a field of its
-/// request. Thrown before anything is sent; <see cref="ZabbixApiMethods.Supports"/> is the
-/// Tester-Doer that avoids it.
+/// The exception that is thrown when the server's Zabbix version does not have the method, or does not take a field of
+/// its request or get parameters. Thrown before anything is sent; <see cref="ZabbixApiMethods.Supports"/> and
+/// <see cref="ZabbixApiMethods.SupportsField"/> are the Tester-Doers that avoid it.
 /// </summary>
 public sealed class ZabbixVersionException : NotSupportedException, IZabbixErrorTyped
 {
@@ -52,16 +52,16 @@ public sealed class ZabbixVersionException : NotSupportedException, IZabbixError
         ServerVersion = serverVersion;
     }
 
-    /// <summary>A request field refused for <paramref name="serverVersion"/>.</summary>
+    /// <summary>A request field or get option <paramref name="serverVersion"/> does not take: not yet, or no longer.</summary>
     /// <param name="serverVersion">The server's version.</param>
     /// <param name="field">What the field table says about the field.</param>
     internal ZabbixVersionException(Version serverVersion, ZabbixApiField field)
-        : base($"Zabbix {serverVersion} does not accept {field.Field} in {field.Method}: it was removed in {field.RemovedIn.ToString(2)}"
-               + (field.Replacement is { } use ? $"; use {use}." : "."))
+        : base(Describe(serverVersion, field))
     {
         Method = field.Method;
         Field = field.Field;
         ServerVersion = serverVersion;
+        Since = field.Since;
         RemovedIn = field.RemovedIn;
         Replacement = field.Replacement;
     }
@@ -69,7 +69,7 @@ public sealed class ZabbixVersionException : NotSupportedException, IZabbixError
     /// <summary>The API method, e.g. <see cref="ZabbixApiMethod.HostMassUpdate"/>; <see langword="null"/> when the refusal names none.</summary>
     public ZabbixApiMethod? Method { get; }
 
-    /// <summary>The request field the server refuses, e.g. <c>hostids</c>; null when the whole method is missing.</summary>
+    /// <summary>The request field or get option the server does not take, e.g. <c>hostids</c>; null when the whole method is missing.</summary>
     public string? Field { get; }
 
     /// <summary>What to use instead, when the source names it: a field (<c>hosts</c>) for a refused field, a sentence for a removed method.</summary>
@@ -78,7 +78,7 @@ public sealed class ZabbixVersionException : NotSupportedException, IZabbixError
     /// <summary>The server's version.</summary>
     public Version? ServerVersion { get; }
 
-    /// <summary>The first version with the method.</summary>
+    /// <summary>The first version with the method, or with the field when <see cref="Field"/> names one.</summary>
     public Version? Since { get; }
 
     /// <summary>The first version without it, if it was removed.</summary>
@@ -88,6 +88,11 @@ public sealed class ZabbixVersionException : NotSupportedException, IZabbixError
         => capability.RemovedIn is { } removed && ZabbixApiMethods.AtLeast(server, removed)
             ? $"Zabbix {server} does not have {method}: it was removed in {removed.ToString(2)}" + (capability.Replacement is { } use ? $"; {use}." : ".")
             : $"Zabbix {server} does not have {method}: it arrived in {capability.Since.ToString(2)}.";
+
+    private static string Describe(Version server, ZabbixApiField field)
+        => field.RemovedIn is { } removed && ZabbixApiMethods.AtLeast(server, removed)
+            ? $"Zabbix {server} does not accept {field.Field} in {field.Method}: it was removed in {removed.ToString(2)}" + (field.Replacement is { } use ? $"; use {use}." : ".")
+            : $"Zabbix {server} does not accept {field.Field} in {field.Method}: it arrived in {field.Since.ToString(2)}.";
 
     /// <summary>The OpenTelemetry <c>error.type</c>: the call was not made because the server's version does not have it.</summary>
     string IZabbixErrorTyped.ErrorType => "version_unsupported";

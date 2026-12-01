@@ -5034,7 +5034,7 @@
      "summary": "Deprecated: adds the host's low-level discovery rules under `discoveries`. Supports count. Use the discovery rules subselect instead."
     },
     "selectGroups": {
-     "summary": "Deprecated alias that returns the host groups in a groups property; use the host groups subselect instead. Not accepted by Zabbix 7.4 and later."
+     "summary": "Deprecated alias that returns the host groups in a groups property; use the host groups subselect instead. Zabbix 7.4 and later ignore it, so the client refuses it there."
     },
     "selectHostDiscovery": {
      "summary": "Deprecated: return a hostDiscovery property linking a discovered host to its host prototype. Use the discovery data subselect instead."
