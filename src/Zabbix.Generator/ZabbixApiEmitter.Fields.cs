@@ -57,32 +57,36 @@ internal sealed partial class ZabbixApiEmitter
         return bare.StartsWith("object:", StringComparison.Ordinal) && _types.TryGetValue(bare[7..], out TypeDescription? nested) ? nested : null;
     }
 
-    // How a filter sends one field's values: the element type a caller writes and the conversion to ZabbixFieldValue.
-    // A kind with no scalar wire form (a list, a record, JSON) is not a filter's to type.
-    private (string Element, string Value)? FilterShape(string kind, string member)
+    // How a filter sends one field's values: the element type a caller writes and the conversion to ZabbixFieldValue; and
+    // how it reads them back from a condition set by wire name (TrySetMember's wireValue), null where they aren't the
+    // element's. A kind with no scalar wire form (a list, a record, JSON) is not a filter's to type.
+    private (string Element, string Value, string Read)? FilterShape(string kind, string member)
     {
         const string Entries = "global::Community.Zabbix.ZabbixFieldEntries";
         string local = Local(member);
+        static string Numbers(string convert) => Entries + ".Numbers(wireValue, " + convert + ")";
+        static string Texts(string type) => Entries + ".Texts(wireValue, static text => " + type + ".Parse(text))";
         return kind switch
         {
-            "string" => ("string", Entries + ".Of(" + local + ")"),
-            "id" => ("ulong", Entries + ".Of(" + local + ", static value => value.ToString(global::System.Globalization.CultureInfo.InvariantCulture))"),
-            "clock" => ("global::System.DateTimeOffset", Entries + ".Of(" + local + ", static value => value.ToUnixTimeSeconds())"),
-            "timeofday" => ("global::System.TimeOnly", Entries + ".Of(" + local + ", static value => value.Ticks / global::System.TimeSpan.TicksPerSecond)"),
-            "packedversion" => ("global::System.Version", Entries + ".Of(" + local + ", static value => global::Community.Zabbix.ZabbixPackedVersion.Pack(value))"),
-            "int" or "long" => (kind, Entries + ".Of(" + local + ", static value => (long)value)"),
-            "ulong" => ("ulong", Entries + ".Of(" + local + ", static value => value.ToString(global::System.Globalization.CultureInfo.InvariantCulture))"),
-            "double" => ("double", Entries + ".Of(" + local + ", static value => value.ToString(\"R\", global::System.Globalization.CultureInfo.InvariantCulture))"),
-            "bool" or "apibool" => ("bool", Entries + ".Of(" + local + ", static value => value ? 1L : 0L)"),
+            "string" => ("string", Entries + ".Of(" + local + ")", Entries + ".Texts(wireValue)"),
+            "id" => ("ulong", Entries + ".Of(" + local + ", static value => value.ToString(global::System.Globalization.CultureInfo.InvariantCulture))", Entries + ".Ids(wireValue)"),
+            "clock" => ("global::System.DateTimeOffset", Entries + ".Of(" + local + ", static value => value.ToUnixTimeSeconds())", Numbers("static seconds => global::System.DateTimeOffset.FromUnixTimeSeconds(seconds)")),
+            "timeofday" => ("global::System.TimeOnly", Entries + ".Of(" + local + ", static value => value.Ticks / global::System.TimeSpan.TicksPerSecond)", Numbers("static seconds => global::System.TimeOnly.FromTimeSpan(global::System.TimeSpan.FromSeconds(seconds))")),
+            "packedversion" => ("global::System.Version", Entries + ".Of(" + local + ", static value => global::Community.Zabbix.ZabbixPackedVersion.Pack(value))", Numbers("static packed => global::Community.Zabbix.ZabbixPackedVersion.Unpacked(packed)")),
+            "int" => (kind, Entries + ".Of(" + local + ", static value => (long)value)", Numbers("static number => checked((int)number)")),
+            "long" => (kind, Entries + ".Of(" + local + ", static value => (long)value)", Numbers("static number => number")),
+            "ulong" => ("ulong", Entries + ".Of(" + local + ", static value => value.ToString(global::System.Globalization.CultureInfo.InvariantCulture))", Entries + ".Ids(wireValue)"),
+            "double" => ("double", Entries + ".Of(" + local + ", static value => value.ToString(\"R\", global::System.Globalization.CultureInfo.InvariantCulture))", Entries + ".Doubles(wireValue)"),
+            "bool" or "apibool" => ("bool", Entries + ".Of(" + local + ", static value => value ? 1L : 0L)", Numbers("static number => number != 0")),
             // an interval, a length, a port or an item key as the record types it, sent as Zabbix spells it; the hosts a
             // trapper allows, as text
-            ZabbixTypedFields.Interval => ("global::Community.Zabbix.ZabbixInterval", Entries + ".Of(" + local + ", static value => value.ToString())"),
-            ZabbixTypedFields.Port => ("global::Community.Zabbix.ZabbixPort", Entries + ".Of(" + local + ", static value => value.ToString())"),
-            ZabbixTypedFields.Duration => ("global::Community.Zabbix.ZabbixDuration", Entries + ".Of(" + local + ", static value => value.ToString())"),
-            ZabbixTypedFields.ItemKey => ("global::Community.Zabbix.ZabbixItemKey", Entries + ".Of(" + local + ", static value => value.ToString())"),
-            ZabbixTypedFields.Peers => ("string", Entries + ".Of(" + local + ")"),
+            ZabbixTypedFields.Interval => ("global::Community.Zabbix.ZabbixInterval", Entries + ".Of(" + local + ", static value => value.ToString())", Texts("global::Community.Zabbix.ZabbixInterval")),
+            ZabbixTypedFields.Port => ("global::Community.Zabbix.ZabbixPort", Entries + ".Of(" + local + ", static value => value.ToString())", Texts("global::Community.Zabbix.ZabbixPort")),
+            ZabbixTypedFields.Duration => ("global::Community.Zabbix.ZabbixDuration", Entries + ".Of(" + local + ", static value => value.ToString())", Texts("global::Community.Zabbix.ZabbixDuration")),
+            ZabbixTypedFields.ItemKey => ("global::Community.Zabbix.ZabbixItemKey", Entries + ".Of(" + local + ", static value => value.ToString())", Texts("global::Community.Zabbix.ZabbixItemKey")),
+            ZabbixTypedFields.Peers => ("string", Entries + ".Of(" + local + ")", Entries + ".Texts(wireValue)"),
             _ when kind.StartsWith("enum:", StringComparison.Ordinal) && _enums.ContainsKey(kind[5..])
-                => ("global::Community.Zabbix." + Prefixed(kind[5..]), Entries + ".Of(" + local + ", static value => (long)value)"),
+                => ("global::Community.Zabbix." + Prefixed(kind[5..]), Entries + ".Of(" + local + ", static value => (long)value)", Numbers("static number => (global::Community.Zabbix." + Prefixed(kind[5..]) + ")number")),
             _ => null,
         };
     }
@@ -147,12 +151,12 @@ internal sealed partial class ZabbixApiEmitter
     }
 
     // What a filter or search names: each field the get takes and the read record types, with how to send its value.
-    private List<(string Member, string Wire, string Type, string Value, FieldDescription Field, string Owner)> ConditionMembers(TypeDescription get, TypeDescription model, string name, bool search)
+    private List<(string Member, string Wire, string Type, string Value, string Read, FieldDescription Field, string Owner)> ConditionMembers(TypeDescription get, TypeDescription model, string name, bool search)
     {
         IEnumerable<string> wires = (search ? get.Searchable : get.Filterable) is { Length: > 0 } listed
             ? listed
             : model.Fields.Select(f => f.Wire);
-        var members = new List<(string Member, string Wire, string Type, string Value, FieldDescription Field, string Owner)>();
+        var members = new List<(string Member, string Wire, string Type, string Value, string Read, FieldDescription Field, string Owner)>();
         var seen = new HashSet<string>(StringComparer.Ordinal) { name };
         foreach (string wire in wires)
         {
@@ -165,11 +169,11 @@ internal sealed partial class ZabbixApiEmitter
                 // a search is a substring of the field's text, the text of an interval, a length, a port, an item key and a
                 // trapper's hosts too
                 if (field.Kind is not ("string" or ZabbixTypedFields.Interval or ZabbixTypedFields.Duration or ZabbixTypedFields.Port or ZabbixTypedFields.ItemKey or ZabbixTypedFields.Peers) || !seen.Add(member)) continue;
-                members.Add((member, wire, "string", "global::Community.Zabbix.ZabbixFieldValue.FromString(" + Local(member) + ")", field, Prefixed(owner.Name) + "." + Member(field.Name).TrimStart('@')));
+                members.Add((member, wire, "string", "global::Community.Zabbix.ZabbixFieldValue.FromString(" + Local(member) + ")", "global::Community.Zabbix.ZabbixFieldEntries.Text(wireValue)", field, Prefixed(owner.Name) + "." + Member(field.Name).TrimStart('@')));
             }
             else if (FilterShape(field.Kind, member) is { } shape && seen.Add(member))
             {
-                members.Add((member, wire, "global::System.Collections.Generic.IReadOnlyList<" + shape.Element + ">", shape.Value, field, Prefixed(owner.Name) + "." + Member(field.Name).TrimStart('@')));
+                members.Add((member, wire, "global::System.Collections.Generic.IReadOnlyList<" + shape.Element + ">", shape.Value, shape.Read, field, Prefixed(owner.Name) + "." + Member(field.Name).TrimStart('@')));
             }
         }
         return members;
@@ -182,7 +186,7 @@ internal sealed partial class ZabbixApiEmitter
         string record = Prefixed(model.Name);
         string parameters = Prefixed(get.Name);
         string method = get.Method ?? get.Name;
-        List<(string Member, string Wire, string Type, string Value, FieldDescription Field, string Owner)> members = ConditionMembers(get, model, name, search);
+        List<(string Member, string Wire, string Type, string Value, string Read, FieldDescription Field, string Owner)> members = ConditionMembers(get, model, name, search);
         if (members.Count == 0) return null;
         string summary = search
             ? "The <c>search</c> of <c>" + method + "</c> by field: each member set is one pattern its field must contain (<see cref=\"" + parameters + ".StartSearch\"/>, <see cref=\"" + parameters + ".SearchWildcardsEnabled\"/> and <see cref=\"" + parameters + ".SearchByAny\"/> say how)."
@@ -194,13 +198,14 @@ internal sealed partial class ZabbixApiEmitter
         code.Append("    /// <summary>Initializes conditions with nothing set.</summary>\n    public ").Append(name).Append("()\n    {\n    }\n\n");
         code.Append("    /// <summary>Initializes conditions with fields set by their wire names.</summary>\n    /// <param name=\"fields\">The wire names and values; none when <see langword=\"null\"/>.</param>\n");
         code.Append("    public ").Append(name).Append("(global::System.Collections.Generic.IEnumerable<").Append(Pair).Append(">? fields)\n        : base(fields)\n    {\n    }\n\n");
-        foreach ((string member, string wire, string type, _, FieldDescription field, string owner) in members)
+        foreach ((string member, string wire, string type, _, _, FieldDescription field, string owner) in members)
         {
             code.Append("    /// <summary>").Append(search ? "Text that " : "Values one of which ").Append("<see cref=\"").Append(owner).Append("\"/> ")
                 .Append(search ? "contains" : "holds").Append(" (<c>").Append(Doc(wire, wire)).Append("</c>).</summary>\n");
             if (field.Deprecated is not null) code.Append("    [global::System.Obsolete(\"Deprecated since Zabbix ").Append(field.Deprecated).Append(" (API_DEPRECATED).\")]\n");
             if (type == "string") code.Append(UrlSuppression(member, "    "));
-            code.Append("    public ").Append(type).Append("? ").Append(member).Append(" { get; set; }\n\n");
+            // setting the member drops a condition set on its field by wire name: the later word is sent
+            code.Append("    public ").Append(type).Append("? ").Append(member).Append(" { get; set { field = value; Forget(").Append(Lit(wire)).Append("); } }\n\n");
         }
         code.Append("    /// <summary>Whether <paramref name=\"other\"/> sets the same fields to the same values.</summary>\n");
         code.Append("    /// <param name=\"other\">The ").Append(search ? "search" : "filter").Append(" to compare with this one; <see langword=\"null\"/> is never equal.</param>\n");
@@ -211,11 +216,27 @@ internal sealed partial class ZabbixApiEmitter
         bool obsolete = members.Exists(m => m.Field.Deprecated is not null);
         code.Append("    /// <inheritdoc/>\n    protected override global::System.Collections.Generic.IEnumerable<").Append(Pair).Append("> MemberConditions()\n    {\n");
         if (obsolete) code.Append("#pragma warning disable CS0618 // the dictionary sends the deprecated fields too\n");
-        foreach ((string member, string wire, _, string value, _, _) in members)
+        foreach ((string member, string wire, _, string value, _, _, _) in members)
         {
             string local = Local(member);
             code.Append("        if (").Append(member).Append(" is { } ").Append(local).Append(") yield return new(").Append(Lit(wire)).Append(", ").Append(value).Append(");\n");
         }
+        if (obsolete) code.Append("#pragma warning restore CS0618\n");
+        code.Append("    }\n\n");
+        // a condition set by its wire name (the indexer, a deserialized filter) sets the member that types it
+        code.Append("    /// <inheritdoc/>\n    protected override bool TrySetMember(string wireName, global::Community.Zabbix.ZabbixFieldValue wireValue)\n    {\n");
+        if (obsolete) code.Append("#pragma warning disable CS0618 // a deprecated field is set on its member too\n");
+        code.Append("        switch (wireName)\n        {\n");
+        var cased = new HashSet<string>(StringComparer.Ordinal);
+        foreach ((string member, string wire, _, _, string read, _, _) in members)
+        {
+            if (!cased.Add(wire)) continue;
+            string local = Local(member);
+            code.Append("            case ").Append(Lit(wire)).Append(":\n            {\n");
+            code.Append("                if (").Append(read).Append(" is not { } ").Append(local).Append(") return false;\n");
+            code.Append("                ").Append(member).Append(" = ").Append(local).Append(";\n                return true;\n            }\n");
+        }
+        code.Append("            default:\n                return false;\n        }\n");
         if (obsolete) code.Append("#pragma warning restore CS0618\n");
         code.Append("    }\n");
         return code.Append("}\n").ToString();

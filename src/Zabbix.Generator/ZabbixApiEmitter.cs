@@ -1005,12 +1005,12 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
                     ? userType is not null ? "(global::Community.Zabbix." + Prefixed(userType) + ")" + u.ToString(CultureInfo.InvariantCulture) : "(int?)" + u.ToString(CultureInfo.InvariantCulture)
                     : "null";
                 string method = Method(service, m);
+                string[] traits = [.. new[] { (m.IsRead, "Read"), (m.Idempotent, "Idempotent"), (m.RequiresAuthentication, "RequiresAuthentication") }
+                    .Where(trait => trait.Item1).Select(trait => "global::Community.Zabbix.ZabbixApiMethodTraits." + trait.Item2)];
                 code.Append("        [").Append(method).Append("] = new(").Append(method).Append(", ")
                     .Append(VersionLiteral(since)).Append(", ").Append(removed is null ? "null" : VersionLiteral(removed)).Append(", ")
                     .Append(min).Append(", ")
-                    .Append(m.IsRead ? "true" : "false").Append(", ")
-                    .Append(m.Idempotent ? "true" : "false").Append(", ")
-                    .Append(m.RequiresAuthentication ? "true" : "false").Append(", ")
+                    .Append(traits.Length == 0 ? "global::Community.Zabbix.ZabbixApiMethodTraits.None" : string.Join(" | ", traits)).Append(", ")
                     .Append(m.AcceptsAuthenticationSince is null ? "null" : VersionLiteral(m.AcceptsAuthenticationSince)).Append(", ")
                     .Append(m.Replacement is null ? "null" : Lit(m.Replacement)).Append("),\n");
             }

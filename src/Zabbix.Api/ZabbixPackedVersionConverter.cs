@@ -56,6 +56,13 @@ internal static class ZabbixPackedVersion
         return true;
     }
 
+    /// <summary>The release a packed integer names, for a filter read back.</summary>
+    /// <param name="packed">The packed integer.</param>
+    /// <returns>The version of three numbers.</returns>
+    /// <exception cref="FormatException"><paramref name="packed"/> names no release (0, or negative).</exception>
+    public static Version Unpacked(long packed)
+        => TryUnpack(packed, out Version? version) && version is not null ? version : throw new FormatException($"{packed} is not a packed Zabbix version.");
+
     /// <summary>A release packed into one integer; a missing patch is 0.</summary>
     /// <param name="version">The release.</param>
     /// <param name="packed">The packed integer.</param>

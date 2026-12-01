@@ -154,6 +154,7 @@ Community.Zabbix.ZabbixFileTypes.SymbolicLink = 4 -> Community.Zabbix.ZabbixFile
 Community.Zabbix.ZabbixGetConditions
 Community.Zabbix.ZabbixGetConditions.ContainsKey(string! key) -> bool
 Community.Zabbix.ZabbixGetConditions.Count.get -> int
+Community.Zabbix.ZabbixGetConditions.Forget(string! wireName) -> void
 Community.Zabbix.ZabbixGetConditions.GetEnumerator() -> System.Collections.Generic.IEnumerator<System.Collections.Generic.KeyValuePair<string!, Community.Zabbix.ZabbixFieldValue>>!
 Community.Zabbix.ZabbixGetConditions.Keys.get -> System.Collections.Generic.IEnumerable<string!>!
 Community.Zabbix.ZabbixGetConditions.this[string! key].get -> Community.Zabbix.ZabbixFieldValue
@@ -745,6 +746,7 @@ virtual Community.Zabbix.ZabbixCredential.Invalidate(string! token, Community.Za
 virtual Community.Zabbix.ZabbixGetConditions.EqualityContract.get -> System.Type!
 virtual Community.Zabbix.ZabbixGetConditions.Equals(Community.Zabbix.ZabbixGetConditions? other) -> bool
 virtual Community.Zabbix.ZabbixGetConditions.PrintMembers(System.Text.StringBuilder! builder) -> bool
+virtual Community.Zabbix.ZabbixGetConditions.TrySetMember(string! wireName, Community.Zabbix.ZabbixFieldValue wireValue) -> bool
 ~override Community.Zabbix.ZabbixDuration.Equals(object obj) -> bool
 ~override Community.Zabbix.ZabbixField<TRecord>.Equals(object obj) -> bool
 ~override Community.Zabbix.ZabbixFieldValue.Equals(object obj) -> bool

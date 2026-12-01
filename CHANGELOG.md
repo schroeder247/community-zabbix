@@ -792,6 +792,11 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   `System.ComponentModel.ListSortDirection[]` (`-SortOrder Descending` still binds), and `ZabbixSortOrder` is gone. A
   nested-record builder's reference parameters take ids and objects only: a name is a binding error, and Tab offers none.
   The singleton `Set-` commands take `-AdditionalProperty`, and `-PasswordCheckRules` and `-TlsAccept` take flags.
+- **Breaking: the API model's surface.** `ZabbixApiMethodInfo` carries a method's traits as one `[Flags]
+  ZabbixApiMethodTraits` value (`Read`, `Idempotent`, `RequiresAuthentication`) instead of three booleans. A filter or
+  search condition set by its wire name, or read from JSON, sets the typed member that holds it (still sent as written
+  until the member is set after it). `ZabbixClientOptions.MaxResponseContentBytes` validates up to `int.MaxValue`, the
+  most one buffer holds; a larger value passed validation and was silently capped.
 
 ### Known limitations
 

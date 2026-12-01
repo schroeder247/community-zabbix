@@ -44,7 +44,10 @@ public abstract record ZabbixGetConditions : IReadOnlyDictionary<string, ZabbixF
         _fields = original._fields is null ? null : new(original._fields, StringComparer.Ordinal);
     }
 
-    /// <summary>Gets or sets the condition on a field, by its wire name.</summary>
+    /// <summary>
+    /// Gets or sets the condition on a field, by its wire name. A field a member types is set on that member too, so the
+    /// member reads it; the condition is sent as written until the member is set after it, and then the member is sent.
+    /// </summary>
     /// <param name="key">The field's wire name.</param>
     /// <returns>The condition.</returns>
     /// <exception cref="KeyNotFoundException">Reading a field that isn't set.</exception>
@@ -54,9 +57,21 @@ public abstract record ZabbixGetConditions : IReadOnlyDictionary<string, ZabbixF
         set
         {
             ArgumentNullException.ThrowIfNull(key);
+            // the member first: setting it drops an earlier condition of its field, and this one is kept as written
+            TrySetMember(key, value);
             (_fields ??= new(StringComparer.Ordinal))[key] = value;
         }
     }
+
+    /// <summary>Sets the member that types <paramref name="wireName"/> from its wire value, when there is one and the value is its type's.</summary>
+    /// <param name="wireName">The field's wire name.</param>
+    /// <param name="wireValue">The condition, as the wire writes it.</param>
+    /// <returns>Whether a member took it; one that didn't (no member, or a value its type can't hold) leaves the member as it was.</returns>
+    protected virtual bool TrySetMember(string wireName, ZabbixFieldValue wireValue) => false;
+
+    /// <summary>Drops the condition set on <paramref name="wireName"/> by its wire name, so the member set after it is what's sent.</summary>
+    /// <param name="wireName">The field's wire name.</param>
+    protected void Forget(string wireName) => _fields?.Remove(wireName);
 
     /// <inheritdoc/>
     public int Count => Entries().Count();
@@ -113,7 +128,8 @@ public abstract record ZabbixGetConditions : IReadOnlyDictionary<string, ZabbixF
     /// <returns>Their wire names and values.</returns>
     protected abstract IEnumerable<KeyValuePair<string, ZabbixFieldValue>> MemberConditions();
 
-    // A field set by its wire name wins over a member of the same wire name: it is the later, more explicit word.
+    // A field still set by its wire name beside a member of that wire name was set after it (setting the member drops it):
+    // it is the later word, a value the member's type can't hold.
     private IEnumerable<KeyValuePair<string, ZabbixFieldValue>> Entries()
     {
         foreach (KeyValuePair<string, ZabbixFieldValue> entry in MemberConditions())

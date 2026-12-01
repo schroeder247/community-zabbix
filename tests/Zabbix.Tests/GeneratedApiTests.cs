@@ -215,6 +215,54 @@ public sealed class GeneratedApiTests
         Assert.Equal("list:peer", Kind("ItemCreateRequest", "trapper_hosts"));
     }
 
+    /// <summary>
+    /// A method's traits are one flags value (ADR 0013, section 7: two or more booleans are an enum), and the record's
+    /// constructor takes no booleans; the three properties read the flags.
+    /// </summary>
+    [Fact]
+    public void A_method_s_traits_are_one_flags_value_and_its_record_takes_no_booleans()
+    {
+        ZabbixApiMethodInfo get = ZabbixApiMethods.All[ZabbixApiMethod.HostGet];
+        ZabbixApiMethodInfo create = ZabbixApiMethods.All[ZabbixApiMethod.HostCreate];
+        ZabbixApiMethodInfo version = ZabbixApiMethods.All[ZabbixApiMethod.ApiInfoGetVersion];
+
+        Assert.True(get.Traits.HasFlag(ZabbixApiMethodTraits.Read | ZabbixApiMethodTraits.RequiresAuthentication));
+        Assert.Equal(ZabbixApiMethodTraits.RequiresAuthentication, create.Traits);
+        Assert.Equal((false, false, true), (create.IsRead, create.IsIdempotent, create.RequiresAuthentication));
+        Assert.False(version.Traits.HasFlag(ZabbixApiMethodTraits.RequiresAuthentication));
+        Assert.All(ZabbixApiMethods.All.Values, info => Assert.Equal(
+            (info.Traits.HasFlag(ZabbixApiMethodTraits.Read), info.Traits.HasFlag(ZabbixApiMethodTraits.Idempotent), info.Traits.HasFlag(ZabbixApiMethodTraits.RequiresAuthentication)),
+            (ZabbixApiMethods.IsRead(info.Method), ZabbixApiMethods.IsIdempotent(info.Method), ZabbixApiMethods.RequiresAuthentication(info.Method))));
+        Assert.DoesNotContain(typeof(ZabbixApiMethodInfo).GetConstructors().SelectMany(constructor => constructor.GetParameters()), parameter => parameter.ParameterType == typeof(bool));
+    }
+
+    /// <summary>
+    /// A condition set by its wire name sets the member that types it, so the member reads it and whichever was said
+    /// last is sent; a value the member's type can't hold stays by its wire name. A filter read from JSON fills its members.
+    /// </summary>
+    [Fact]
+    public void A_condition_set_by_its_wire_name_sets_the_member_that_types_it_and_the_later_word_is_sent()
+    {
+        var filter = new ZabbixHostGetFilter();
+
+        filter["status"] = 0L;
+        Assert.Equal([ZabbixHostStatus.Enabled], filter.Status);
+        filter.Status = [ZabbixHostStatus.Disabled];
+        Assert.Equal("[1]", filter["status"].ToString());
+        filter["status"] = "on";
+        Assert.Equal("on", filter["status"].ToString());
+        filter.Status = [ZabbixHostStatus.Enabled];
+        Assert.Equal("[0]", filter["status"].ToString());
+        Assert.Single(filter);
+
+        ZabbixHostGetParameters read = JsonSerializer.Deserialize("""{"filter":{"status":["1"],"dns":"web.example"}}""", ZabbixApiJson.Default.ZabbixHostGetParameters)!;
+
+        Assert.Equal([ZabbixHostStatus.Disabled], read.Filter.Status);
+        Assert.Equal(["web.example"], read.Filter.Dns);
+        read.Filter.Status = [ZabbixHostStatus.Enabled];
+        Assert.Contains("\"status\":[0]", JsonSerializer.Serialize(read, ZabbixApiJson.Default.ZabbixHostGetParameters), StringComparison.Ordinal);
+    }
+
     [Fact]
     public void An_unreadable_description_is_one_diagnostic_not_a_crash()
     {
@@ -1674,11 +1722,12 @@ public sealed class GeneratedApiTests
         string[] pluralChoices = [.. enums.Where(type => type.GetCustomAttribute<FlagsAttribute>() is null)
             .Select(type => type.Name).Where(name => name.EndsWith('s') && !name.EndsWith("ss", StringComparison.Ordinal) && !name.EndsWith("us", StringComparison.Ordinal))];
 
-        Assert.Equal(["ZabbixDiscoveryKinds", "ZabbixEventActions", "ZabbixPasswordCheckRules", "ZabbixTlsAcceptModes"], flags);
+        Assert.Equal(["ZabbixApiMethodTraits", "ZabbixDiscoveryKinds", "ZabbixEventActions", "ZabbixPasswordCheckRules", "ZabbixTlsAcceptModes"], flags);
         Assert.Empty(pluralChoices);
         Assert.Equal(0, (int)ZabbixPasswordCheckRules.None);
         Assert.Equal(0, (int)ZabbixEventActions.None);
         Assert.Equal(0, (int)ZabbixTlsAcceptModes.None);
+        Assert.Equal(0, (int)ZabbixApiMethodTraits.None);
     }
 
     /// <summary>

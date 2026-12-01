@@ -80,9 +80,10 @@ public sealed class ZabbixClientOptions : IValidatableObject
     /// The largest reply body the transport will hold, in bytes; 1 GiB by default, the same bound the framed wire puts on a
     /// frame (<c>ZBX_MAX_RECV_DATA_SIZE</c>). A reply is read whole inside the request's deadline before it is parsed, so this
     /// is also the most memory one call can take; a larger reply fails the call with <see cref="InvalidDataException"/> and
-    /// is not retried. The API itself has no such limit: a frontend's PHP <c>memory_limit</c> is the practical one.
+    /// is not retried. The API itself has no such limit: a frontend's PHP <c>memory_limit</c> is the practical one. At most
+    /// <see cref="int.MaxValue"/>, the most one buffer holds: a larger setting doesn't validate.
     /// </summary>
-    [Range(1, long.MaxValue)]
+    [Range(1D, int.MaxValue)]
     public long MaxResponseContentBytes { get; set; } = 1L << 30;
 
     /// <summary>

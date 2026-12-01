@@ -291,6 +291,22 @@ public sealed class ResilienceTests
     }
 
     [Fact]
+    public void The_reply_bound_validates_no_more_than_one_buffer_holds()
+    {
+        // The handler buffers a reply in one array, so a bound past int.MaxValue would be held to it silently.
+        foreach ((long bound, bool valid) in new[] { ((long)int.MaxValue, true), ((long)int.MaxValue + 1, false) })
+        {
+            var services = new ServiceCollection();
+            services.AddZabbixClient().Configure(options => { options.Endpoint = new Uri("https://zbx.example/api_jsonrpc.php"); options.MaxResponseContentBytes = bound; });
+            using ServiceProvider provider = services.BuildServiceProvider();
+            ZabbixClientOptions Read() => provider.GetRequiredService<IOptionsMonitor<ZabbixClientOptions>>().Get(Options.DefaultName);
+
+            if (valid) Assert.Equal(bound, Read().MaxResponseContentBytes);
+            else Assert.Throws<OptionsValidationException>(Read);
+        }
+    }
+
+    [Fact]
     public async Task A_method_named_in_the_timeouts_waits_for_its_own_deadline()
     {
         var time = new FakeTimeProvider();
