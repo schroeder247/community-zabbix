@@ -10,19 +10,19 @@ Unblocks users locked out after failed logins.
 ### Pipeline (Default)
 
 ```
-Unblock-ZbxUser [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Unblock-ZbxUser [-PassThru] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### ByName
 
 ```
-Unblock-ZbxUser [-Name] <string[]> [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Unblock-ZbxUser [-Name] <string[]> [-PassThru] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Unblock-ZbxUser -Id <ulong[]> [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Unblock-ZbxUser -Id <ulong[]> [-PassThru] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -82,6 +82,21 @@ The users to unblock, by id. A piped id selects the same way.
 ### -PassThru
 
 Writes the users, read back after the change; without it the command writes nothing.
+
+| | |
+| --- | --- |
+| Type | `SwitchParameter` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -Force
+
+Unblocks without the confirmation prompt a lowered $ConfirmPreference would raise; -WhatIf and an explicit -Confirm still apply.
 
 | | |
 | --- | --- |

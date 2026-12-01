@@ -464,6 +464,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 ## OUTPUTS
 
 - `ZabbixAlert`: The alert read model, as returned by the Zabbix API.
+- `long`: A number.
 
 ## RELATED LINKS
 

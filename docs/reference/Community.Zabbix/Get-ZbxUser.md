@@ -412,6 +412,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 ## OUTPUTS
 
 - `ZabbixUser`: The user read model, as returned by the Zabbix API.
+- `long`: A number.
 
 ## RELATED LINKS
 

@@ -288,6 +288,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 ## OUTPUTS
 
 - `ZabbixAuditLogRecord`: The audit log record read model, as returned by the Zabbix API.
+- `long`: A number.
 
 ## RELATED LINKS
 

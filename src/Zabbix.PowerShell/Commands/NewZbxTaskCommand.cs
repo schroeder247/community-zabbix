@@ -13,7 +13,7 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// a check-now; <c>Historycache</c>, <c>Valuecache</c>, <c>Preprocessing</c>, <c>Alerting</c> or <c>Lld</c> for a
 /// diagnostic). Reads the created tasks back (<c>task.get</c>) and writes them. For the common cases,
 /// <c>Invoke-ZbxCheckNow</c>, <c>Invoke-ZbxDiagnostic</c> and <c>Sync-ZbxProxyConfig</c> are simpler. Supports
-/// <c>-WhatIf</c>/<c>-Confirm</c> (ConfirmImpact Medium).
+/// <c>-WhatIf</c>/<c>-Confirm</c> (ConfirmImpact Medium) and <c>-Force</c>.
 /// </para>
 /// </summary>
 /// <remarks>
@@ -42,20 +42,31 @@ public sealed class NewZbxTaskCommand : ZabbixServerCmdlet
     [ZabbixCompleter<ZabbixProxy>]
     public ZabbixReference<ZabbixProxy>? Proxy { get; set; }
 
+    /// <summary>Creates without the confirmation prompt a lowered <c>$ConfirmPreference</c> would raise; <c>-WhatIf</c> and an explicit <c>-Confirm</c> still apply.</summary>
+    [Parameter]
+    public SwitchParameter Force { get; set; }
+
     /// <inheritdoc/>
     protected override void ProcessRecord()
     {
-        if (!ShouldProcess($"new {Type} task", "New task")) return;
-        if (!TryRun(CreateAndReadBackAsync, out IReadOnlyList<ZabbixTaskRecord>? created, Type)) return;
+        string target = $"new {Type} task";
+        if (!ShouldProcessUnlessForced(target, "New task", Force)) return;
+        if (!TryRun(cancellationToken => CreateAndReadBackAsync(target, cancellationToken), out IReadOnlyList<ZabbixTaskRecord>? created, Type)) return;
         foreach (ZabbixTaskRecord task in created) WriteObject(task);
     }
 
-    private async Task<IReadOnlyList<ZabbixTaskRecord>> CreateAndReadBackAsync(CancellationToken cancellationToken)
+    private async Task<IReadOnlyList<ZabbixTaskRecord>> CreateAndReadBackAsync(string target, CancellationToken cancellationToken)
     {
         ulong? proxyId = Proxy is null ? null : (await ResolveFieldAsync([Proxy], nameof(Proxy), cancellationToken).ConfigureAwait(false))[0];
         var request = new ZabbixTaskCreateRequest { Type = Type, Request = Request, ProxyId = proxyId };
         ulong id = await ZabbixClient.Tasks.CreateAsync(request, cancellationToken).ConfigureAwait(false);
-        var parameters = new ZabbixTaskGetParameters { TaskIds = [id] };
-        return await ZabbixClient.Tasks.GetAsync(parameters, cancellationToken).ConfigureAwait(false);
+        try
+        {
+            return await ZabbixClient.Tasks.GetAsync(new ZabbixTaskGetParameters { TaskIds = [id] }, cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exception failure) when (CreatedThenFailed(failure, target, [id], cancellationToken))
+        {
+            return [];
+        }
     }
 }

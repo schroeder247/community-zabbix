@@ -333,6 +333,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 ## OUTPUTS
 
 - `ZabbixCepRule`: CepRule.
+- `long`: A number.
 
 ## RELATED LINKS
 

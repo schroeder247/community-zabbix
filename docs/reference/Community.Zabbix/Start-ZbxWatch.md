@@ -10,19 +10,19 @@ Starts a watch that collects every value the items in its scope report, in the b
 ### Every (Default)
 
 ```
-Start-ZbxWatch [-Name] <string> [-Interval <TimeSpan>] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Start-ZbxWatch [-Name] <string> [-Interval <TimeSpan>] [-PassThru] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### Host
 
 ```
-Start-ZbxWatch [-Name] <string> [-HostReference] <ZabbixReference<ZabbixHost>> [[-Key] <string>] [-Interval <TimeSpan>] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Start-ZbxWatch [-Name] <string> [-HostReference] <ZabbixReference<ZabbixHost>> [[-Key] <string>] [-Interval <TimeSpan>] [-PassThru] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### Group
 
 ```
-Start-ZbxWatch [-Name] <string> -HostGroup <ZabbixReference<ZabbixHostGroup>> [-Interval <TimeSpan>] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Start-ZbxWatch [-Name] <string> -HostGroup <ZabbixReference<ZabbixHostGroup>> [-Interval <TimeSpan>] [-PassThru] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -130,6 +130,21 @@ How often to read what the items collected; 30 seconds by default. Takes Zabbix'
 ### -PassThru
 
 Writes the watch to the pipeline.
+
+| | |
+| --- | --- |
+| Type | `SwitchParameter` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -Force
+
+Starts the watch without the confirmation prompt a lowered $ConfirmPreference would raise; -WhatIf and an explicit -Confirm still apply.
 
 | | |
 | --- | --- |

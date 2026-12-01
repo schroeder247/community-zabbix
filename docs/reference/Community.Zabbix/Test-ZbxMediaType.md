@@ -8,7 +8,7 @@ Sends a test message through a media type.
 ## SYNTAX
 
 ```
-Test-ZbxMediaType [-MediaType] <ZabbixReference<ZabbixMediaType>> -SendTo <string> [-Subject <string>] [-Message <string>] [-Parameter <object>] [-Server <DnsEndPoint[]>] [-MaximumRetryCount <int>] [-RetryIntervalSec <int>] [-Tls <ZabbixTlsConnectMode>] [-PskIdentity <string>] [-Psk <SecureString>] [-Certificate <string>] [-CertificateKey <string>] [-CertificateAuthority <string>] [-CertificateRevocationList <string>] [-ServerIssuer <string>] [-ServerSubject <string>] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Test-ZbxMediaType [-MediaType] <ZabbixReference<ZabbixMediaType>> -SendTo <string> [-Subject <string>] [-Message <string>] [-Parameter <object>] [-Server <DnsEndPoint[]>] [-Force] [-MaximumRetryCount <int>] [-RetryIntervalSec <int>] [-Tls <ZabbixTlsConnectMode>] [-PskIdentity <string>] [-Psk <SecureString>] [-Certificate <string>] [-CertificateKey <string>] [-CertificateAuthority <string>] [-CertificateRevocationList <string>] [-ServerIssuer <string>] [-ServerSubject <string>] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -126,6 +126,21 @@ The server's trapper: host or host:port (port 10051 when omitted; an IPv6 addres
 | | |
 | --- | --- |
 | Type | `DnsEndPoint[]` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -Force
+
+Sends the test alert without the confirmation prompt a lowered $ConfirmPreference would raise; -WhatIf and an explicit -Confirm still apply.
+
+| | |
+| --- | --- |
+| Type | `SwitchParameter` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

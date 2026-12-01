@@ -447,6 +447,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 ## OUTPUTS
 
 - `ZabbixServiceRecord`: Service record class.
+- `long`: A number.
 
 ## RELATED LINKS
 

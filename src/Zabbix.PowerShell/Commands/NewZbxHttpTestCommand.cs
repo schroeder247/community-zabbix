@@ -13,7 +13,7 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// <c>ZabbixHttpTest</c>; there is no <c>-PassThru</c>. <c>-Step</c> takes <c>ZabbixHttpTestStepRequest</c> objects
 /// (e.g. from <c>New-ZbxHttpTestStep</c>) or plain hashtables whose keys are either the property names or the API's
 /// field names, e.g. <c>@{name='Homepage'; url='http://localhost/'; status_codes='200'}</c>. Supports
-/// <c>-WhatIf</c>/<c>-Confirm</c> (ConfirmImpact Medium).
+/// <c>-WhatIf</c>/<c>-Confirm</c> (ConfirmImpact Medium) and <c>-Force</c>.
 /// </para>
 /// </summary>
 /// <remarks>
@@ -21,8 +21,9 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// Hand-written, not generated: <c>ZabbixHttpTestGetParameters</c> carries <c>filter</c>/<c>search</c> but no
 /// <c>searchWildcardsEnabled</c>, so it cannot implement <see cref="IZabbixGetParameters"/>, the generated table has no
 /// shape for the entity (<see cref="ZabbixEntities"/> adds one by hand), and <c>ZabbixNewCmdlet&lt;TEntity&gt;</c> does
-/// not fit it. It follows the same contract by hand: creates, then reads the created object(s) back in one
-/// <c>httptest.get</c> and writes the entity.
+/// not fit it. It follows the same contract by hand: confirms the scenario by name, resolves the host all or nothing,
+/// creates, then reads the created object back in one <c>httptest.get</c> and writes the entity, and a failed read-back
+/// names the created id.
 /// </para>
 /// <para>
 /// A <c>-Step</c> hashtable is built into a step at binding, through the step's own JSON contract
@@ -131,21 +132,27 @@ public sealed class NewZbxHttpTestCommand : ZabbixServerCmdlet
     [Parameter]
     public Hashtable? AdditionalProperty { get; set; }
 
+    /// <summary>Creates without the confirmation prompt a lowered <c>$ConfirmPreference</c> would raise; <c>-WhatIf</c> and an explicit <c>-Confirm</c> still apply.</summary>
+    [Parameter]
+    public SwitchParameter Force { get; set; }
+
     /// <inheritdoc/>
     protected override void ProcessRecord()
     {
-        if (!ShouldProcess("new httptest", "New httptest")) return;
-        if (!TryRun(CreateAndReadBackAsync, out IReadOnlyList<ZabbixHttpTest>? created, Name)) return;
+        string target = $"httptest '{Name}'";
+        if (!ShouldProcessUnlessForced(target, "New httptest", Force)) return;
+        if (!TryRun(cancellationToken => CreateAndReadBackAsync(target, cancellationToken), out IReadOnlyList<ZabbixHttpTest>? created, Name)) return;
         foreach (ZabbixHttpTest test in created) WriteObject(test);
     }
 
-    private async Task<IReadOnlyList<ZabbixHttpTest>> CreateAndReadBackAsync(CancellationToken cancellationToken)
+    private async Task<IReadOnlyList<ZabbixHttpTest>> CreateAndReadBackAsync(string target, CancellationToken cancellationToken)
     {
         HttpCredentials.Refuse(HttpCredential, HttpUser, HttpPassword);
-        IReadOnlyList<ulong> hostIds = await ResolveAsync([HostReference!], cancellationToken).ConfigureAwait(false);
+        // A request field, as a generated New-'s: a host that matches nothing, or several, is the one error, and nothing is sent.
+        ulong hostId = (await ResolveFieldAsync([HostReference!], nameof(HostReference), cancellationToken).ConfigureAwait(false))[0];
         var request = ZabbixPropertyOverrides.Apply(new ZabbixHttpTestCreateRequest
         {
-            HostId = hostIds[0],
+            HostId = hostId,
             Name = Name,
             Delay = Delay is null ? null : ZabbixDuration.Parse(Delay),
             Retries = Retries,
@@ -167,8 +174,14 @@ public sealed class NewZbxHttpTestCommand : ZabbixServerCmdlet
             Steps = Step,
         }, AdditionalProperty);
         ulong id = await ZabbixClient.HttpTests.CreateAsync(request, cancellationToken).ConfigureAwait(false);
-        var parameters = new ZabbixHttpTestGetParameters { HttpTestIds = [id] };
-        return await ZabbixClient.HttpTests.GetAsync(parameters, cancellationToken).ConfigureAwait(false);
+        try
+        {
+            return await ZabbixClient.HttpTests.GetAsync(new ZabbixHttpTestGetParameters { HttpTestIds = [id] }, cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exception failure) when (CreatedThenFailed(failure, target, [id], cancellationToken))
+        {
+            return [];
+        }
     }
 }
 

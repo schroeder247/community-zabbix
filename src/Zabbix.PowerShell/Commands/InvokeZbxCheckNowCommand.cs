@@ -24,6 +24,10 @@ public sealed class InvokeZbxCheckNowCommand : ZabbixTargetCmdlet<ZabbixItem>
     [ValidateRange(ValidateRangeKind.Positive)]
     public override ulong[]? Id { get; set; }
 
+    /// <summary>Asks for the checks without the confirmation prompt a lowered <c>$ConfirmPreference</c> would raise; <c>-WhatIf</c> and an explicit <c>-Confirm</c> still apply.</summary>
+    [Parameter]
+    public SwitchParameter Force { get; set; }
+
     private readonly List<ZabbixReference<ZabbixItem>> _items = [];
 
     /// <inheritdoc/>
@@ -38,7 +42,7 @@ public sealed class InvokeZbxCheckNowCommand : ZabbixTargetCmdlet<ZabbixItem>
     /// <inheritdoc/>
     protected override void EndProcessing()
     {
-        if (!TryConfirm(_items, "Check item now", force: false, out IReadOnlyList<ulong> ids)) return;
+        if (!TryConfirm(_items, "Check item now", Force, out IReadOnlyList<ulong> ids)) return;
         ZabbixTaskCreateRequest[] requests = [.. ids.Select(id => new ZabbixTaskCreateRequest
         {
             Type = ZabbixTaskType.CheckNow,

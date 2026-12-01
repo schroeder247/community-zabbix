@@ -361,7 +361,8 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         GetShape get = GetShapeOf(service, entity);
         EmitGetHelp(code, service, entity, get.Filters, hasSelect: get.Selects.Count > 0);
         code.Append("[global::System.Management.Automation.Cmdlet(global::System.Management.Automation.VerbsCommon.Get, \"Zbx").Append(entity.Noun).Append("\", DefaultParameterSetName = ZabbixParameterSets.All, SupportsPaging = true)]\n");
-        code.Append("[global::System.Management.Automation.OutputType(typeof(").Append(get.EntityType).Append("))]\n");
+        // -CountOutput writes the count, a long, in place of the objects (Learn RC04: the types a cmdlet writes).
+        code.Append("[global::System.Management.Automation.OutputType(typeof(").Append(get.EntityType).Append("), typeof(long))]\n");
         code.Append("public sealed class Get").Append(entity.Noun).Append("Command : ZabbixGetCmdlet<").Append(get.EntityType).Append(", ").Append(get.ParametersType).Append(">\n{\n");
         EmitGetSelection(code, get);
         // Every *ids option the .get parameters carry becomes a filter parameter here, except the entity's own id (its
@@ -924,7 +925,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         code.Append("    /// <summary>The shorthand interface's port. Default 10050 (161 for -InterfaceType Snmp).</summary>\n");
         code.Append("    [global::System.Management.Automation.Parameter(ValueFromPipelineByPropertyName = true)]\n").Append(ZabbixTextAttributes("global::Community.Zabbix.ZabbixPort")).Append("    public string? InterfacePort { get; set; }\n\n");
         code.Append("    /// <summary>Connect by IP instead of DNS for the shorthand interface. Default: by IP, or by DNS when only -InterfaceDns is given.</summary>\n");
-        code.Append("    [global::System.Management.Automation.Parameter(ValueFromPipelineByPropertyName = true)]\n    public global::System.Management.Automation.SwitchParameter UseIP { get; set; } = new global::System.Management.Automation.SwitchParameter(true);\n\n");
+        code.Append("    [global::System.Management.Automation.Parameter(ValueFromPipelineByPropertyName = true)]\n    public global::System.Management.Automation.SwitchParameter UseIP { get; set; }\n\n");
     }
 
     private static void EmitHostInterfaceShorthandMerge(StringBuilder code)
@@ -932,8 +933,8 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         code.Append('\n');
         code.Append("    // New-ZbxHost's single-interface shorthand: builds exactly one\n");
         code.Append("    // ZabbixHostInterfaceRequest from the shorthand parameters above and appends it to -Interface. Gated on\n");
-        code.Append("    // MyInvocation.BoundParameters, not a null check: every shorthand parameter has a non-null default (UseIP\n");
-        code.Append("    // defaults true), so a null check cannot tell \"not given\" from \"given the default\".\n");
+        code.Append("    // MyInvocation.BoundParameters, not a null check: -UseIP is a switch, whose false is also its default, so a\n");
+        code.Append("    // null check cannot tell \"not given\" from \"given -UseIP:$false\".\n");
         code.Append("    private global::Community.Zabbix.ZabbixHostInterfaceRequest[]? MergeInterfaces(global::Community.Zabbix.ZabbixHostInterfaceRequest[]? interfaces)\n    {\n");
         code.Append("        if (!MyInvocation.BoundParameters.ContainsKey(nameof(InterfaceType)) && !MyInvocation.BoundParameters.ContainsKey(nameof(InterfaceIP))\n");
         code.Append("            && !MyInvocation.BoundParameters.ContainsKey(nameof(InterfaceDns)) && !MyInvocation.BoundParameters.ContainsKey(nameof(InterfacePort))\n");

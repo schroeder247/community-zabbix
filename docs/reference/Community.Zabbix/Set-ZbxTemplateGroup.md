@@ -141,7 +141,7 @@ Changes without a confirmation prompt even where $ConfirmPreference is at or bel
 
 ### -PassThru
 
-Writes the changed objects, read back in one .get for the batch; without it the command writes nothing and makes no read-back call.
+Writes the changed objects, read back in one .get; without it the command writes nothing and makes no read-back call.
 
 | | |
 | --- | --- |

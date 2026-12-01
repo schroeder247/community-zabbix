@@ -288,6 +288,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 ## OUTPUTS
 
 - `ZabbixConnector`: Connector class.
+- `long`: A number.
 
 ## RELATED LINKS
 

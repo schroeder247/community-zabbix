@@ -781,18 +781,24 @@ public sealed class ConfigurationCommandsTests
     [Fact]
     public async Task Export_ZbxConfiguration_Force_is_not_Unredacted_and_never_writes_secrets()
     {
-        // -Force means "overwrite the file"; it is not an alias of -Unredacted and must not write plaintext secrets to it.
+        // -Force skips the confirmation of the file's write; it is not -Unredacted and never writes a plaintext secret.
         await using FakeZabbix server = await FakeZabbix.StartAsync();
         server.On("host.get", FakeZabbix.Hosts(("10084", "web-01")));
         server.On("configuration.export", JsonSerializer.Serialize("""{"zabbix_export":{"version":"7.0","hosts":[{"host":"web-01","ipmi_password":"hunter2"}]}}"""));
         using Shell shell = Shell.Open();
         shell.Connect(server);
         string file = Path.Combine(Path.GetTempPath(), $"zbx-export-{Guid.NewGuid():N}.json");
+        try
+        {
+            Run run = shell.Invoke("$ConfirmPreference = 'Low'; Export-ZbxConfiguration -Host web-01 -Path $file -Force", new Dictionary<string, object?> { ["file"] = file });
 
-        Run run = shell.Invoke("Export-ZbxConfiguration -Host web-01 -Path $file -Force", new Dictionary<string, object?> { ["file"] = file });
-
-        Assert.Equal("NamedParameterNotFound,Community.Zabbix.PowerShell.Commands.ExportZbxConfigurationCommand", Assert.Single(run.Errors).FullyQualifiedErrorId);
-        Assert.False(File.Exists(file));
+            Assert.Empty(run.Errors);
+            Assert.DoesNotContain("hunter2", await File.ReadAllTextAsync(file, TestContext.Current.CancellationToken), StringComparison.Ordinal);
+        }
+        finally
+        {
+            File.Delete(file);
+        }
     }
 
     [Fact]

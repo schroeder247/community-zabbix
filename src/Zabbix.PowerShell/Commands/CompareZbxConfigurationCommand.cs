@@ -88,7 +88,7 @@ public sealed class CompareZbxConfigurationCommand : ZabbixServerCmdlet
         string raw = JsonSerializer.Serialize(diff, contract);
         if (raw == "{}") return;                                         // in sync: nothing to write, as the server's [] is
         (string redacted, int count) = ZabbixConfigurationSecrets.Redact(raw, "json");
-        ZabbixConfigurationComparison shown = ZabbixSecretDisclosure.ShouldDisclose(this, count, Unredacted, "This diff")
+        ZabbixConfigurationComparison shown = ZabbixSecretDisclosure.ShouldDisclose(this, count, Unredacted)
             ? diff!
             : JsonSerializer.Deserialize(redacted, contract)!;
         WriteObject(shown);

@@ -8,7 +8,7 @@ Sends values to a server's or proxy's trapper, as zabbix_sender does.
 ## SYNTAX
 
 ```
-Send-ZbxData [-HostName] <string> [-Key] <string> [-Value] <string> [-Clock <DateTimeOffset>] [-Ns <int>] [-Server <DnsEndPoint[]>] [-MaximumRetryCount <int>] [-RetryIntervalSec <int>] [-Tls <ZabbixTlsConnectMode>] [-PskIdentity <string>] [-Psk <SecureString>] [-Certificate <string>] [-CertificateKey <string>] [-CertificateAuthority <string>] [-CertificateRevocationList <string>] [-ServerIssuer <string>] [-ServerSubject <string>] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Send-ZbxData [-HostName] <string> [-Key] <string> [-Value] <string> [-Clock <DateTimeOffset>] [-Ns <int>] [-Server <DnsEndPoint[]>] [-Force] [-MaximumRetryCount <int>] [-RetryIntervalSec <int>] [-Tls <ZabbixTlsConnectMode>] [-PskIdentity <string>] [-Psk <SecureString>] [-Certificate <string>] [-CertificateKey <string>] [-CertificateAuthority <string>] [-CertificateRevocationList <string>] [-ServerIssuer <string>] [-ServerSubject <string>] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -157,6 +157,21 @@ The server or proxy's trapper: host or host:port (port 10051 when omitted; an IP
 | | |
 | --- | --- |
 | Type | `DnsEndPoint[]` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -Force
+
+Sends without the confirmation prompt a lowered $ConfirmPreference would raise; -WhatIf and an explicit -Confirm still apply.
+
+| | |
+| --- | --- |
+| Type | `SwitchParameter` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

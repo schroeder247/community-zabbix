@@ -33,6 +33,10 @@ public sealed class InvokeZbxScriptCommand : ZabbixServerCmdlet
     [Parameter]
     public string? ManualInput { get; set; }
 
+    /// <summary>Runs the script without the confirmation prompt a lowered <c>$ConfirmPreference</c> would raise; <c>-WhatIf</c> and an explicit <c>-Confirm</c> still apply.</summary>
+    [Parameter]
+    public SwitchParameter Force { get; set; }
+
     /// <inheritdoc/>
     protected override void ProcessRecord()
     {
@@ -40,7 +44,7 @@ public sealed class InvokeZbxScriptCommand : ZabbixServerCmdlet
         // "host 'web-01' (10084)"); a name that matches nothing is its own error record and nothing runs.
         if (!TryRun(ResolveAsync, out ((ulong Id, string Target) Script, (ulong Id, string Target)? Host)? resolved, Script) || resolved is not { } run) return;
         string target = run.Host?.Target ?? $"event {EventId}";
-        if (!ShouldProcess(target, $"Run {run.Script.Target}")) return;
+        if (!ShouldProcessUnlessForced(target, $"Run {run.Script.Target}", Force)) return;
         var request = new ZabbixScriptExecuteRequest { ScriptId = run.Script.Id, HostId = run.Host?.Id, EventId = EventId, ManualInput = ManualInput };
         if (TryRun(cancellationToken => ZabbixClient.Scripts.ExecuteAsync(request, cancellationToken), out ZabbixScriptExecuteResult? executed, target))
             WriteObject(executed);

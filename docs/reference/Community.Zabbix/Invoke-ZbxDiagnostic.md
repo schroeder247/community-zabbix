@@ -8,7 +8,7 @@ Asks the server for diagnostic information about its caches and processes.
 ## SYNTAX
 
 ```
-Invoke-ZbxDiagnostic [[-Request] <ZabbixTaskRequest>] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Invoke-ZbxDiagnostic [[-Request] <ZabbixTaskRequest>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -50,6 +50,21 @@ What to report; every section when omitted.
 | Position | 0 |
 | Default value | None |
 | Pipeline input | True (ByValue) |
+| Wildcards | False |
+
+### -Force
+
+Creates the task without the confirmation prompt a lowered $ConfirmPreference would raise; -WhatIf and an explicit -Confirm still apply.
+
+| | |
+| --- | --- |
+| Type | `SwitchParameter` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
 | Wildcards | False |
 
 ### -Connection

@@ -59,6 +59,10 @@ public sealed class StartZbxWatchCommand : ZabbixServerCmdlet
     [Parameter]
     public SwitchParameter PassThru { get; set; }
 
+    /// <summary>Starts the watch without the confirmation prompt a lowered <c>$ConfirmPreference</c> would raise; <c>-WhatIf</c> and an explicit <c>-Confirm</c> still apply.</summary>
+    [Parameter]
+    public SwitchParameter Force { get; set; }
+
     /// <inheritdoc/>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope",
         Justification = "The watch is disposed through the async bridge (TryRun) when TryAdd loses the name race, and owned by ZabbixContext.Sessions (disposed on Stop-ZbxWatch, Remove-Module or the runspace closing) once TryAdd succeeds; the analyzer cannot see either transfer.")]
@@ -81,7 +85,7 @@ public sealed class StartZbxWatchCommand : ZabbixServerCmdlet
 
         string scope = HostReference is not null ? Key is not null ? $"item '{Key}' on host {Said(HostReference)}" : $"items of host {Said(HostReference)}"
             : HostGroup is not null ? $"items of host group {Said(HostGroup)}" : "items of every host";
-        if (!ShouldProcess($"{scope} as watch '{Name}'", "Start item watch")) return;
+        if (!ShouldProcessUnlessForced($"{scope} as watch '{Name}'", "Start item watch", Force)) return;
 
         using Activity? span = ZabbixPowerShellTelemetry.StartCommandSpan(MyInvocation.MyCommand.Name);
         IZabbixWatcher watcher = node.Watch(new ZabbixWatchPlan(Interval));

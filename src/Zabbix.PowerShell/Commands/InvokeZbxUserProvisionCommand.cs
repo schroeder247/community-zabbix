@@ -23,6 +23,10 @@ public sealed class InvokeZbxUserProvisionCommand : ZabbixTargetCmdlet<ZabbixUse
     [ValidateRange(ValidateRangeKind.Positive)]
     public override ulong[]? Id { get; set; }
 
+    /// <summary>Provisions without the confirmation prompt a lowered <c>$ConfirmPreference</c> would raise; <c>-WhatIf</c> and an explicit <c>-Confirm</c> still apply.</summary>
+    [Parameter]
+    public SwitchParameter Force { get; set; }
+
     private readonly List<ZabbixReference<ZabbixUser>> _users = [];
 
     /// <inheritdoc/>
@@ -37,7 +41,7 @@ public sealed class InvokeZbxUserProvisionCommand : ZabbixTargetCmdlet<ZabbixUse
     /// <inheritdoc/>
     protected override void EndProcessing()
     {
-        if (!TryConfirm(_users, "Provision user", force: false, out IReadOnlyList<ulong> ids)) return;
+        if (!TryConfirm(_users, "Provision user", Force, out IReadOnlyList<ulong> ids)) return;
         TryRun(cancellationToken => ZabbixClient.Users.ProvisionAsync(ids, cancellationToken), out _, ids);
     }
 }

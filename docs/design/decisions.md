@@ -662,8 +662,9 @@ works. `Set-` writes nothing unless `-PassThru` is given, then reads the changed
 (`Remove-ZbxHostGroupMember`, `Remove-ZbxHostTemplate`, `Remove-ZbxTag`) and `Import-ZbxConfiguration` are `Medium`. All
 confirm through plain `ShouldProcess`. A second `ShouldContinue` survives only on hand-written commands that fan out to
 many objects, and on an import whose rules delete what the document does not name (`deleteMissing`), which asks it at any
-`$ConfirmPreference`. `-Force` skips the prompt but never `-WhatIf` or an explicit `-Confirm`; `$ConfirmPreference` is
-never rewritten. A host that cannot prompt gets one terminating error. *Why:* the engine already owns confirmation, and a
+`$ConfirmPreference`. Including an export's or a diff's plaintext secrets is not a third question: they're redacted,
+with a warning, unless `-Unredacted` includes them. Every command that confirms has a `-Force`, which skips the prompt
+but never `-WhatIf` or an explicit `-Confirm`; `$ConfirmPreference` is never rewritten. A host that cannot prompt gets one terminating error. *Why:* the engine already owns confirmation, and a
 second layer fails a non-interactive host. Learn keeps `High`, which asks at the default `$ConfirmPreference`, for a
 highly disruptive change ("Requesting Confirmation from Cmdlets"): a deleted object or its history is gone, while a
 membership, a template link or a tag is put back by the `Add-` that pairs with its removal.

@@ -52,6 +52,10 @@ public sealed class PublishZbxDashboardCommand : ZabbixServerCmdlet
     [Parameter]
     public SwitchParameter PassThru { get; set; }
 
+    /// <summary>Publishes without the confirmation prompt a lowered <c>$ConfirmPreference</c> would raise; <c>-WhatIf</c> and an explicit <c>-Confirm</c> still apply.</summary>
+    [Parameter]
+    public SwitchParameter Force { get; set; }
+
     /// <inheritdoc/>
     protected override void ProcessRecord()
     {
@@ -95,7 +99,7 @@ public sealed class PublishZbxDashboardCommand : ZabbixServerCmdlet
                 "ZabbixDashboardDocumentInvalid", ErrorCategory.InvalidData, target));
             return;
         }
-        if (!ShouldProcess(request.Name, "Publish dashboard")) return;
+        if (!ShouldProcessUnlessForced(request.Name, "Publish dashboard", Force)) return;
 
         if (!TryRun(async cancellationToken =>
         {

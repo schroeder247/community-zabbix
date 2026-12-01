@@ -17,6 +17,10 @@ public sealed class StopZbxWatchCommand : ZabbixCmdlet
     [ValidateNotNullOrWhiteSpace]
     public string? Name { get; set; }
 
+    /// <summary>Stops the watch without the confirmation prompt a lowered <c>$ConfirmPreference</c> would raise; <c>-WhatIf</c> and an explicit <c>-Confirm</c> still apply.</summary>
+    [Parameter]
+    public SwitchParameter Force { get; set; }
+
     /// <inheritdoc/>
     protected override void ProcessRecord()
     {
@@ -25,7 +29,7 @@ public sealed class StopZbxWatchCommand : ZabbixCmdlet
             WriteError(new ErrorRecord(new ItemNotFoundException($"no watch is named '{Name}'"), "ZabbixWatchNotFound", ErrorCategory.ObjectNotFound, Name));
             return;
         }
-        if (!ShouldProcess(Name, "Stop watch")) return;
+        if (!ShouldProcessUnlessForced(Name!, "Stop watch", Force)) return;
         ZabbixContext.Sessions.Remove(watch);
         using Activity? span = ZabbixPowerShellTelemetry.StartCommandSpan(MyInvocation.MyCommand.Name);
         if (TryRun(async cancellationToken =>

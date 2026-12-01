@@ -329,6 +329,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 ## OUTPUTS
 
 - `ZabbixDevice`: Device.
+- `long`: A number.
 
 ## RELATED LINKS
 

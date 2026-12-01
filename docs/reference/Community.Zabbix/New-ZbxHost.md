@@ -521,7 +521,7 @@ Connect by IP instead of DNS for the shorthand interface. Default: by IP, or by 
 | Aliases | none |
 | Required | False |
 | Position | Named |
-| Default value | True |
+| Default value | None |
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 

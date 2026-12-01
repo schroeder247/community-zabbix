@@ -28,12 +28,16 @@ public sealed class InvokeZbxDiagnosticCommand : ZabbixServerCmdlet
     [Parameter(Position = 0, ValueFromPipeline = true)]
     public ZabbixTaskRequest? Request { get; set; }
 
+    /// <summary>Creates the task without the confirmation prompt a lowered <c>$ConfirmPreference</c> would raise; <c>-WhatIf</c> and an explicit <c>-Confirm</c> still apply.</summary>
+    [Parameter]
+    public SwitchParameter Force { get; set; }
+
     /// <inheritdoc/>
     protected override void ProcessRecord()
     {
         // task.create writes a task row the server acts on: a change, so -WhatIf previews it (ConfirmImpact Low: it
         // reports, it alters nothing the server monitors, so it never prompts by default).
-        if (!ShouldProcess(Connected.Name, "Create diagnostic task")) return;
+        if (!ShouldProcessUnlessForced(Connected.Name, "Create diagnostic task", Force)) return;
         if (!TryRun(async cancellationToken =>
         {
             var request = new ZabbixTaskCreateRequest

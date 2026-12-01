@@ -584,6 +584,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 ## OUTPUTS
 
 - `ZabbixItem`: What item.get adds to an item on request and what the tree reads off it.
+- `long`: A number.
 
 ## RELATED LINKS
 

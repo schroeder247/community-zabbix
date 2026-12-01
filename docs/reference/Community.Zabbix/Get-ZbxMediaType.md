@@ -372,6 +372,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 ## OUTPUTS
 
 - `ZabbixMediaType`: Media type class.
+- `long`: A number.
 
 ## RELATED LINKS
 

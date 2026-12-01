@@ -360,6 +360,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 ## OUTPUTS
 
 - `ZabbixDiscoveredService`: Typed service for the Zabbix discovered API family.
+- `long`: A number.
 
 ## RELATED LINKS
 

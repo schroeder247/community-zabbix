@@ -526,6 +526,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 ## OUTPUTS
 
 - `ZabbixGraphPrototype`: The graph prototype read model, as returned by the Zabbix API.
+- `long`: A number.
 
 ## RELATED LINKS
 

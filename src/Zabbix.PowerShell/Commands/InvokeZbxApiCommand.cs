@@ -30,11 +30,15 @@ public sealed class InvokeZbxApiCommand : ZabbixServerCmdlet
     [Parameter(Position = 1, ValueFromPipeline = true)]
     public object? Body { get; set; }
 
+    /// <summary>Calls the method without the confirmation prompt a lowered <c>$ConfirmPreference</c> would raise; <c>-WhatIf</c> and an explicit <c>-Confirm</c> still apply.</summary>
+    [Parameter]
+    public SwitchParameter Force { get; set; }
+
     /// <inheritdoc/>
     protected override void ProcessRecord()
     {
         bool isRead = Method!.EndsWith(".get", StringComparison.OrdinalIgnoreCase) || string.Equals(Method, "apiinfo.version", StringComparison.OrdinalIgnoreCase);
-        if (!isRead && !ShouldProcess($"Zabbix API method '{Method}'", "Invoke API method")) return;
+        if (!isRead && !ShouldProcessUnlessForced($"Zabbix API method '{Method}'", "Invoke API method", Force)) return;
 
         // No -Body is no parameters: {} (JSON-RPC params must be an object or an array; null is -32600).
         JsonElement parameters = ZabbixJsonShape.FromShell(Body ?? new Hashtable());

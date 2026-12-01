@@ -11,9 +11,11 @@ namespace Community.Zabbix.PowerShell;
 /// request in <see cref="CreateAsync"/>. The base confirms with <see cref="Cmdlet.ShouldProcess(string, string)"/>
 /// alone (<c>ConfirmImpact.Medium</c>, below the default <c>$ConfirmPreference</c> of <c>High</c>, so an ordinary call
 /// prompts for nothing; <c>-WhatIf</c> previews, <c>-Confirm</c> asks), creates, then reads the created objects back in
-/// one <c>.get</c> for the whole batch and writes the entity, as <c>Get-Zbx&lt;Entity&gt;</c> does — always the entity,
-/// with no <c>-PassThru</c> switch. A derived class may add to what it writes (<see cref="CompleteAsync"/>). Every field
-/// parameter also takes a piped object's property of its name, once per piped object (<see cref="InputObject"/>).
+/// one <c>.get</c> and writes the entity, as <c>Get-Zbx&lt;Entity&gt;</c> does — always the entity, with no
+/// <c>-PassThru</c> switch. A derived class may add to what it writes (<see cref="CompleteAsync"/>). It is per record:
+/// every field parameter also takes a piped object's property of its name, and each piped object is its own create
+/// (<see cref="InputObject"/>). When a call after <c>.create</c> answered fails, the error names the created ids, since
+/// those objects exist, and what was read back is still written.
 /// </summary>
 /// <typeparam name="TEntity">The object created (for <see cref="ZabbixEntities"/>: its API name in the confirmation prompt, and the shape read back).</typeparam>
 public abstract class ZabbixNewCmdlet<TEntity> : ZabbixServerCmdlet
@@ -77,7 +79,7 @@ public abstract class ZabbixNewCmdlet<TEntity> : ZabbixServerCmdlet
             }
             string api = ZabbixEntities.Of<TEntity>().Api;
             string target = CreatedName is { Length: > 0 } name ? $"{api} '{name}'" : $"new {api}";
-            if (ShouldProcessUnlessForced(target, $"New {api}", Force) && TryRun(CreateAndReadBackAsync, out IReadOnlyList<object>? created, target))
+            if (ShouldProcessUnlessForced(target, $"New {api}", Force) && TryRun(cancellationToken => CreateAndReadBackAsync(target, cancellationToken), out IReadOnlyList<object>? created, target))
             {
                 foreach (object entity in created) WriteObject(entity);
             }
@@ -89,11 +91,27 @@ public abstract class ZabbixNewCmdlet<TEntity> : ZabbixServerCmdlet
         }
     }
 
-    private async Task<IReadOnlyList<object>> CreateAndReadBackAsync(CancellationToken cancellationToken)
+    private async Task<IReadOnlyList<object>> CreateAndReadBackAsync(string target, CancellationToken cancellationToken)
     {
         IReadOnlyList<ulong> ids = await CreateAsync(cancellationToken).ConfigureAwait(false);
-        IReadOnlyList<TEntity> created = await ZabbixEntities.Of<TEntity>().SelectByIdAsync(ZabbixClient, ids, cancellationToken).ConfigureAwait(false);
-        return await CompleteAsync(ids, created, cancellationToken).ConfigureAwait(false);
+        IReadOnlyList<TEntity> created;
+        try
+        {
+            created = await ZabbixEntities.Of<TEntity>().SelectByIdAsync(ZabbixClient, ids, cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exception failure) when (CreatedThenFailed(failure, target, ids, cancellationToken))
+        {
+            return [];
+        }
+        try
+        {
+            return await CompleteAsync(ids, created, cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exception failure) when (CreatedThenFailed(failure, target, ids, cancellationToken))
+        {
+            // New-ZbxToken -Generate whose token.generate failed: the token exists, without its secret.
+            return [.. created.Cast<object>()];
+        }
     }
 
     /// <summary>

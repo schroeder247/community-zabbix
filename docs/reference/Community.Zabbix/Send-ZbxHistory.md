@@ -8,7 +8,7 @@ Writes values with past clocks into items through the API.
 ## SYNTAX
 
 ```
-Send-ZbxHistory [-HostName] <string> [-Key] <string> [-Value] <object> -Clock <DateTimeOffset> [-Ns <int>] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Send-ZbxHistory [-HostName] <string> [-Key] <string> [-Value] <object> -Clock <DateTimeOffset> [-Ns <int>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -120,6 +120,21 @@ Nanoseconds within the second; the clock's own when omitted.
 | Position | Named |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
+| Wildcards | False |
+
+### -Force
+
+Pushes without the confirmation prompt a lowered $ConfirmPreference would raise; -WhatIf and an explicit -Confirm still apply.
+
+| | |
+| --- | --- |
+| Type | `SwitchParameter` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
 | Wildcards | False |
 
 ### -Connection

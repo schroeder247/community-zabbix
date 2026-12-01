@@ -10,13 +10,13 @@ Acknowledges problems, and adds a message, changes the severity, suppresses or c
 ### Pipeline (Default)
 
 ```
-Confirm-ZbxProblem [-Message <string>] [-Severity <ZabbixSeverity>] [-Close] [-Suppress] [-SuppressUntil <DateTimeOffset>] [-Unsuppress] [-Unacknowledge] [-NoAcknowledge] [-CauseEventId <ulong>] [-ConvertToCause] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Confirm-ZbxProblem [-Message <string>] [-Severity <ZabbixSeverity>] [-Close] [-Suppress] [-SuppressUntil <DateTimeOffset>] [-Unsuppress] [-Unacknowledge] [-NoAcknowledge] [-CauseEventId <ulong>] [-ConvertToCause] [-PassThru] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Confirm-ZbxProblem [-Id] <ulong[]> [-Message <string>] [-Severity <ZabbixSeverity>] [-Close] [-Suppress] [-SuppressUntil <DateTimeOffset>] [-Unsuppress] [-Unacknowledge] [-NoAcknowledge] [-CauseEventId <ulong>] [-ConvertToCause] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Confirm-ZbxProblem [-Id] <ulong[]> [-Message <string>] [-Severity <ZabbixSeverity>] [-Close] [-Suppress] [-SuppressUntil <DateTimeOffset>] [-Unsuppress] [-Unacknowledge] [-NoAcknowledge] [-CauseEventId <ulong>] [-ConvertToCause] [-PassThru] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -240,6 +240,21 @@ Marks symptom problems as cause problems again.
 ### -PassThru
 
 Writes the problems, read back after the change (resolved ones included); without it the command writes nothing.
+
+| | |
+| --- | --- |
+| Type | `SwitchParameter` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -Force
+
+Changes the problems without the confirmation prompt a lowered $ConfirmPreference would raise; -WhatIf and an explicit -Confirm still apply.
 
 | | |
 | --- | --- |

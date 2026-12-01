@@ -49,10 +49,14 @@ public sealed class TestZbxMediaTypeCommand : ZabbixServerWireCmdlet
     [ZabbixEndPoint]
     public DnsEndPoint[]? Server { get; set; }
 
+    /// <summary>Sends the test alert without the confirmation prompt a lowered <c>$ConfirmPreference</c> would raise; <c>-WhatIf</c> and an explicit <c>-Confirm</c> still apply.</summary>
+    [Parameter]
+    public SwitchParameter Force { get; set; }
+
     /// <inheritdoc/>
     protected override void ProcessRecord()
     {
-        if (!ShouldProcess($"{SendTo} via media type {MediaType}", "Send test alert")) return;
+        if (!ShouldProcessUnlessForced($"{SendTo} via media type {MediaType}", "Send test alert", Force)) return;
         if (TryRun(async cancellationToken =>
             {
                 IReadOnlyList<ulong> ids = await ResolveAsync([MediaType!], cancellationToken).ConfigureAwait(false);

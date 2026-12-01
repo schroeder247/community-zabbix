@@ -525,6 +525,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 ## OUTPUTS
 
 - `ZabbixEvent`: The event read model, as returned by the Zabbix API.
+- `long`: A number.
 
 ## RELATED LINKS
 

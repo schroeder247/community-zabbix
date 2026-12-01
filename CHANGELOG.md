@@ -744,6 +744,11 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   read, but events 4003, 4007 and 5003 logged the whole `ZabbixApiException`, so that text reached the logs unredacted,
   where event 4001 already writes it as `[redacted]`. They now log the refusal's code and kind and a classified detail,
   and a conformance test keeps every SDK log site from logging a refusal object.
+- **`Set-`, `New-` and `Remove-` share one shape.** `Set-` and `Remove-` send one call, else one per object, so one
+  object the server refuses (a read-only host) no longer fails a whole batch; `New-` names the objects it created when its
+  read-back fails, instead of reporting a created object as failed; `New-ZbxHttpTest` resolves its host through the
+  typed lookup. Every command that confirms takes `-Force`, and every `Get-` declares the count it writes
+  (`[OutputType]` with `long`).
 
 ### Known limitations
 

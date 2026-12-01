@@ -95,8 +95,11 @@ name.
 
 **Remove** — `ZabbixRemoveCmdlet<TEntity>` gathers the references, resolves every name in one `.get`,
 confirms per object with `ShouldProcess` alone (`ConfirmImpact.High`, so it asks at the default `$ConfirmPreference`;
-[docs/design/decisions.md](decisions.md)), and deletes in one call. `-Force` skips that prompt, so a script or a host that
-cannot prompt can delete, but never overrides `-WhatIf` or an explicit `-Confirm` (`ShouldProcessUnlessForced`):
+[docs/design/decisions.md](decisions.md)), and deletes in one call. That call is one transaction, so when the server
+refuses it for one of its objects (an id it doesn't know, a validation or database refusal), one call per object deletes
+the rest and the refused one is its own error (`ChangeEach`, which **Set** shares). `-Force` skips that prompt, so a
+script or a host that cannot prompt can delete, but never overrides `-WhatIf` or an explicit `-Confirm`
+(`ShouldProcessUnlessForced`):
 
 ```csharp
 [Cmdlet(VerbsCommon.Remove, "ZbxHost", DefaultParameterSetName = ZabbixParameterSets.Pipeline, SupportsShouldProcess = true, ConfirmImpact = ConfirmImpact.High)]
@@ -143,9 +146,11 @@ change, as on `Get-`). The generated class supplies `CreateAsync` (New) or `Buil
 field all or nothing (`ResolveFieldAsync`: a name that does not resolve stops that record with a
 `ZabbixParameterException` and sends nothing, because a request's list REPLACES the object's). Both
 bases confirm with `ShouldProcessUnlessForced` (`ConfirmImpact.Medium`; `-Force` skips a prompt a lowered
-`$ConfirmPreference` would raise) and run the call with `TryRun`. **New** reads the created objects back in one `.get`
-and writes them, so it has no `-PassThru`. **Set** is a sink: it builds each piped record's
-request from that record's own bound values, updates in one call, and writes nothing unless
+`$ConfirmPreference` would raise) and run the call with `TryRun`. **New** is per record: each piped record is one
+`.create`, whose objects are read back in one `.get` and written, so it has no `-PassThru`; when a call after `.create`
+answered fails, the error names the created ids (its target and its message), because those objects exist. **Set** is a
+sink: it builds each piped record's request from that record's own bound values, updates in one call (one call per
+object when the server refuses that batch for one of them, as **Remove** deletes), and writes nothing unless
 `-PassThru`, which reads the changed objects back in one `.get` and writes them (Microsoft Learn, "Support the PassThru
 Parameter").
 

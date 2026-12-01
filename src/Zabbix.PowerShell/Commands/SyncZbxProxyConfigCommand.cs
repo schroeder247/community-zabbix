@@ -24,6 +24,10 @@ public sealed class SyncZbxProxyConfigCommand : ZabbixTargetCmdlet<ZabbixProxy>
     [ValidateRange(ValidateRangeKind.Positive)]
     public override ulong[]? Id { get; set; }
 
+    /// <summary>Syncs without the confirmation prompt a lowered <c>$ConfirmPreference</c> would raise; <c>-WhatIf</c> and an explicit <c>-Confirm</c> still apply.</summary>
+    [Parameter]
+    public SwitchParameter Force { get; set; }
+
     private readonly List<ZabbixReference<ZabbixProxy>> _proxies = [];
 
     /// <inheritdoc/>
@@ -38,7 +42,7 @@ public sealed class SyncZbxProxyConfigCommand : ZabbixTargetCmdlet<ZabbixProxy>
     /// <inheritdoc/>
     protected override void EndProcessing()
     {
-        if (!TryConfirm(_proxies, "Sync configuration of proxy", force: false, out IReadOnlyList<ulong> ids)) return;
+        if (!TryConfirm(_proxies, "Sync configuration of proxy", Force, out IReadOnlyList<ulong> ids)) return;
         var request = new ZabbixTaskCreateRequest
         {
             Type = ZabbixTaskType.ProxyConfigurationReload,

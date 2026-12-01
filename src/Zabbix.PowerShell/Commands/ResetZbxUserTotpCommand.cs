@@ -28,6 +28,10 @@ public sealed class ResetZbxUserTotpCommand : ZabbixTargetCmdlet<ZabbixUser>
     [Parameter]
     public SwitchParameter PassThru { get; set; }
 
+    /// <summary>Resets without the confirmation prompt a lowered <c>$ConfirmPreference</c> would raise; <c>-WhatIf</c> and an explicit <c>-Confirm</c> still apply.</summary>
+    [Parameter]
+    public SwitchParameter Force { get; set; }
+
     private readonly List<ZabbixReference<ZabbixUser>> _users = [];
 
     /// <inheritdoc/>
@@ -42,7 +46,7 @@ public sealed class ResetZbxUserTotpCommand : ZabbixTargetCmdlet<ZabbixUser>
     /// <inheritdoc/>
     protected override void EndProcessing()
     {
-        if (!TryConfirm(_users, "Reset TOTP of user", force: false, out IReadOnlyList<ulong> ids)) return;
+        if (!TryConfirm(_users, "Reset TOTP of user", Force, out IReadOnlyList<ulong> ids)) return;
         if (!TryRun(async cancellationToken =>
         {
             IReadOnlyList<ulong> changed = await ZabbixClient.Users.ResetTotpAsync(ids, cancellationToken).ConfigureAwait(false);

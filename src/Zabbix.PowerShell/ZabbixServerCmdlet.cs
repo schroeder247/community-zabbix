@@ -144,6 +144,70 @@ public abstract class ZabbixServerCmdlet : ZabbixCmdlet
         return confirmed.Count > 0;
     }
 
+    /// <summary>
+    /// Changes <paramref name="ids"/> in one call, the batch the server takes (one <c>.update</c> or <c>.delete</c> of
+    /// every object). That call is one transaction, so one object the server refuses (an id it does not know or the
+    /// caller may not change, a validation or database refusal of one object) refuses them all; one call per object then
+    /// changes the rest, and the refused one is its own error record (Learn RC06: handle each record as independently as
+    /// possible). A refusal of the caller (the token, the role, a missing method) or of the transport fails every call the
+    /// same way, so it is the command's one error. Runs on the pipeline thread.
+    /// </summary>
+    /// <param name="ids">The confirmed objects.</param>
+    /// <param name="change">The call, over the ids it is given.</param>
+    /// <param name="method">The API method, for the verbose record that says the batch went one object at a time.</param>
+    /// <returns>The ids changed: every one when the one call went, else those whose own call went.</returns>
+    private protected IReadOnlyList<ulong> ChangeEach(IReadOnlyList<ulong> ids, Func<IReadOnlyList<ulong>, CancellationToken, Task> change, string method)
+    {
+        ArgumentNullException.ThrowIfNull(ids);
+        ArgumentNullException.ThrowIfNull(change);
+        if (ids.Count == 0) return [];
+        if (ids.Count == 1) return TryRun(cancellationToken => change(ids, cancellationToken), ids[0]) ? ids : [];
+        if (!TryRun(cancellationToken => InOneCallAsync(ids, change, cancellationToken), out bool taken, ids.ToArray())) return [];
+        if (taken) return ids;
+        WriteVerbose($"{method} refused the batch of {ids.Count}; calling it once per object");
+        var changed = new List<ulong>(ids.Count);
+        foreach (ulong id in ids)
+        {
+            if (TryRun(cancellationToken => change([id], cancellationToken), id)) changed.Add(id);
+        }
+        return changed;
+    }
+
+    // The one call; false when the server refused it for what is in it, which a call per object tells apart.
+    private static async Task<bool> InOneCallAsync(IReadOnlyList<ulong> ids, Func<IReadOnlyList<ulong>, CancellationToken, Task> change, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await change(ids, cancellationToken).ConfigureAwait(false);
+            return true;
+        }
+        catch (ZabbixApiException refused) when (refused.Kind is ZabbixApiErrorKind.PermissionOrNotFound or ZabbixApiErrorKind.Validation or ZabbixApiErrorKind.Database)
+        {
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Writes the error of a <c>New-</c> whose call after <c>.create</c> answered failed (the read-back, or what the
+    /// command adds to it): the objects exist, so the record names them, its target their ids and its message saying they
+    /// were created, and keeps the failure's own id and category. An exception filter inside the operation: it answers
+    /// <see langword="false"/> for a stop, which stays a stop.
+    /// </summary>
+    /// <param name="failure">What failed after the create.</param>
+    /// <param name="target">The created object as the confirmation named it (<c>host 'web-01'</c>).</param>
+    /// <param name="ids">The ids <c>.create</c> answered.</param>
+    /// <param name="cancellationToken">The operation's token.</param>
+    private protected static bool CreatedThenFailed(Exception failure, string target, IReadOnlyList<ulong> ids, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(failure);
+        ArgumentNullException.ThrowIfNull(ids);
+        if (failure is OperationCanceledException && cancellationToken.IsCancellationRequested) return false;
+        ErrorRecord record = ZabbixErrors.From(failure, ids.Count == 1 ? ids[0] : ids.ToArray());
+        record.ErrorDetails = new ErrorDetails($"{target} was created ({string.Join(", ", ids)}), but the command failed after that: {failure.Message}");
+        ZabbixPipeline.Current?.Post(new ErrorWrite(record));
+        return true;
+    }
+
     private async Task<(IReadOnlyList<(ulong Id, string Target)> Resolved, IReadOnlyList<ErrorRecord> Failures)> ResolveCoreAsync<TEntity>(IReadOnlyList<ZabbixReference<TEntity>> references, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(references);

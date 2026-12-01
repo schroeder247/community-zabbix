@@ -15,12 +15,12 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// memory limit) and the answers merge into one document, written to the pipeline as text, or to <c>-Path</c>
 /// (replacing the file unless <c>-NoClobber</c>; <c>-WhatIf</c> previews the write), in the format the file's extension
 /// names unless <c>-Format</c> names it. The plaintext secrets in the export (passwords, SNMPv3 passphrases, client
-/// secrets) are redacted by default, with a warning; pass <c>-Unredacted</c> to keep them, or answer yes to the
-/// confirmation prompt in a host that can show one. An export whose secrets cannot be found is not written.
+/// secrets) are redacted by default, with a warning; pass <c>-Unredacted</c> to keep them. An export whose secrets cannot
+/// be found is not written.
 /// </para>
 /// </summary>
 /// <remarks>
-/// The redaction and the prompt are <see cref="ZabbixSecretDisclosure"/>'s. <c>configuration.export</c>'s own
+/// The redaction is <see cref="ZabbixSecretDisclosure"/>'s. <c>configuration.export</c>'s own
 /// <c>host_groups</c>/<c>template_groups</c> options export the group objects only
 /// (<c>CConfigurationExport::gatherHostGroups</c>/<c>gatherTemplateGroups</c>, 7.0–8.0, read the group rows and
 /// nothing else), so the command resolves the members itself (<c>host.get</c>/<c>template.get</c> by
@@ -140,13 +140,17 @@ public sealed class ExportZbxConfigurationCommand : ZabbixServerCmdlet
     [Parameter(ParameterSetName = "LiteralPath")]
     public SwitchParameter NoClobber { get; set; }
 
-    /// <summary>Includes the plaintext secrets (passwords, passphrases, client secrets) in the export rather than redacting them, without asking.</summary>
+    /// <summary>Includes the plaintext secrets (passwords, passphrases, client secrets) in the export rather than redacting them.</summary>
     /// <remarks>
-    /// This has no <c>-Force</c> alias on purpose: <c>-Force</c> reads as "overwrite the file", and as an alias of this
-    /// it would write plaintext secrets to disk.
+    /// Not <c>-Force</c>, nor an alias of it: <c>-Force</c> skips the confirmation of the file's write, and as this it
+    /// would write plaintext secrets to disk.
     /// </remarks>
     [Parameter]
     public SwitchParameter Unredacted { get; set; }
+
+    /// <summary>Writes the file without the confirmation prompt a lowered <c>$ConfirmPreference</c> would raise; <c>-WhatIf</c> and an explicit <c>-Confirm</c> still apply. It never includes the secrets: that is <c>-Unredacted</c>.</summary>
+    [Parameter]
+    public SwitchParameter Force { get; set; }
 
     // The parameters written on the command line, which the pipeline never rebinds.
     private HashSet<string> _written = [];
@@ -229,7 +233,7 @@ public sealed class ExportZbxConfigurationCommand : ZabbixServerCmdlet
                 WriteError(mismatch);
                 return;
             }
-            if (!ShouldProcess(resolved, "Write configuration export")) return;
+            if (!ShouldProcessUnlessForced(resolved, "Write configuration export", Force)) return;
             file = resolved;
         }
         string wire = (format ?? ZabbixConfigurationFormat.Json).ToWire();
@@ -378,7 +382,7 @@ public sealed class ExportZbxConfigurationCommand : ZabbixServerCmdlet
                 cmdlet.WriteError(new ErrorRecord(unredactable, "ZabbixConfigurationUnredactable", ErrorCategory.InvalidData, path));
                 return;
             }
-            if (!ZabbixSecretDisclosure.ShouldDisclose(cmdlet, redacted.Count, includeSecrets: false, "This export")) output = redacted.Text;
+            if (!ZabbixSecretDisclosure.ShouldDisclose(cmdlet, redacted.Count, includeSecrets: false)) output = redacted.Text;
         }
         if (path is null) cmdlet.WriteObject(output);
         else if (ZabbixDocumentFile.Write(cmdlet, path, output, noClobber) is { } failed) cmdlet.WriteError(failed);

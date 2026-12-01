@@ -38,6 +38,10 @@ public sealed class SendZbxHistoryCommand : ZabbixServerCmdlet
     [Parameter(ValueFromPipelineByPropertyName = true)]
     public int? Ns { get; set; }
 
+    /// <summary>Pushes without the confirmation prompt a lowered <c>$ConfirmPreference</c> would raise; <c>-WhatIf</c> and an explicit <c>-Confirm</c> still apply.</summary>
+    [Parameter]
+    public SwitchParameter Force { get; set; }
+
     private readonly List<ZabbixHistoryPushRequest> _values = [];
 
     /// <inheritdoc/>
@@ -48,7 +52,7 @@ public sealed class SendZbxHistoryCommand : ZabbixServerCmdlet
     protected override void EndProcessing()
     {
         if (_values.Count == 0) return;
-        if (!ShouldProcess($"{_values.Count} value(s)", "Push history")) return;
+        if (!ShouldProcessUnlessForced($"{_values.Count} value(s)", "Push history", Force)) return;
         if (TryRun(async cancellationToken => await ZabbixClient.History.PushAsync(_values, cancellationToken).ConfigureAwait(false), out ZabbixHistoryPushResult? result, Connected.Name))
             WriteObject(result);
     }

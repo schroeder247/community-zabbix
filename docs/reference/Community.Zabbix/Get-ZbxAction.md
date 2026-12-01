@@ -463,6 +463,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 ## OUTPUTS
 
 - `ZabbixAction`: Action class.
+- `long`: A number.
 
 ## RELATED LINKS
 

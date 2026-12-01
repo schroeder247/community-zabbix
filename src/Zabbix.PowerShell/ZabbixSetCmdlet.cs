@@ -11,8 +11,9 @@ namespace Community.Zabbix.PowerShell;
 /// named by <c>-Name</c>, <c>-Id</c> or the pipeline (<see cref="ZabbixTargetCmdlet{TEntity}"/>), resolved in one
 /// <c>.get</c>, confirmed per object with <see cref="Cmdlet.ShouldProcess(string, string)"/> alone (the generated
 /// <c>[Cmdlet]</c> attribute carries <c>ConfirmImpact.Medium</c>, the same contract <see cref="ZabbixNewCmdlet{TEntity}"/>
-/// uses), updated in one batched call; with <c>-PassThru</c>, read back in one <c>.get</c> for the whole batch of
-/// confirmed ids and written as the entity (the shape <c>Get-Zbx&lt;Entity&gt;</c> returns), otherwise a sink. The
+/// uses), updated in one call (or, when the server refuses that batch for one of its objects, one call per object, as a
+/// <c>Remove-</c> deletes); with <c>-PassThru</c>, the objects changed are read back in one <c>.get</c> and written as the
+/// entity (the shape <c>Get-Zbx&lt;Entity&gt;</c> returns), otherwise a sink. The
 /// derived class declares <c>-Name</c> and <c>-Id</c>, one <c>[Parameter]</c> per <c>*UpdateRequest</c> field (left
 /// <see langword="null"/> when not bound, so the request never sends it — the JSON context ignores
 /// <see langword="null"/> members; the object's own name field is <c>-NewName</c>, named only), and
@@ -42,8 +43,8 @@ public abstract class ZabbixSetCmdlet<TEntity, TRequest> : ZabbixTargetCmdlet<TE
     public SwitchParameter Force { get; set; }
 
     /// <summary>
-    /// Writes the changed objects, read back in one <c>.get</c> for the batch; without it the command writes nothing
-    /// and makes no read-back call.
+    /// Writes the changed objects, read back in one <c>.get</c>; without it the command writes nothing and makes no
+    /// read-back call.
     /// </summary>
     /// <remarks>
     /// A sink unless asked, like every <c>Set-</c> PowerShell has (Learn, "Strongly Encouraged Development Guidelines",
@@ -132,20 +133,13 @@ public abstract class ZabbixSetCmdlet<TEntity, TRequest> : ZabbixTargetCmdlet<TE
             }
         }
         _bound = null;
-        if (requests.Count == 0) return;
-        ulong[] confirmed = [.. requests.Keys];
-        if (TryRun(cancellationToken => UpdateAndReadBackAsync([.. requests.Values], PassThru, cancellationToken), out IReadOnlyList<TEntity>? updated, confirmed))
+        // A *.update is one transaction, as a *.delete is: ChangeEach sends one call, else one per object.
+        IReadOnlyList<ulong> changed = ChangeEach([.. requests.Keys], (ids, cancellationToken) => UpdateAsync(ZabbixClient, [.. ids.Select(id => requests[id])], cancellationToken), $"{api}.update");
+        if (!PassThru || changed.Count == 0) return;
+        if (TryRun(cancellationToken => ZabbixEntities.Of<TEntity>().SelectByIdAsync(ZabbixClient, changed, cancellationToken), out IReadOnlyList<TEntity>? updated, changed.ToArray()))
         {
             foreach (TEntity entity in updated) WriteObject(entity);
         }
-    }
-
-    private async Task<IReadOnlyList<TEntity>> UpdateAndReadBackAsync(IReadOnlyList<TRequest> requests, bool readBack, CancellationToken cancellationToken)
-    {
-        IReadOnlyList<ulong> ids = await UpdateAsync(ZabbixClient, requests, cancellationToken).ConfigureAwait(false);
-        return readBack
-            ? await ZabbixEntities.Of<TEntity>().SelectByIdAsync(ZabbixClient, ids, cancellationToken).ConfigureAwait(false)
-            : [];
     }
 
     /// <summary>

@@ -607,6 +607,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 ## OUTPUTS
 
 - `ZabbixTrigger`: The trigger read model, as returned by the Zabbix API.
+- `long`: A number.
 
 ## RELATED LINKS
 

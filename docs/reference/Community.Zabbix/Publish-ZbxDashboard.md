@@ -10,19 +10,19 @@ Creates or updates a dashboard from a document.
 ### Path (Default)
 
 ```
-Publish-ZbxDashboard [-Path] <string[]> [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Publish-ZbxDashboard [-Path] <string[]> [-PassThru] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### Text
 
 ```
-Publish-ZbxDashboard -Document <object> [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Publish-ZbxDashboard -Document <object> [-PassThru] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### LiteralPath
 
 ```
-Publish-ZbxDashboard -LiteralPath <string[]> [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Publish-ZbxDashboard -LiteralPath <string[]> [-PassThru] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -100,6 +100,21 @@ Paths of document files, taken literally (no wildcards); a piped file (Get-Child
 ### -PassThru
 
 Writes the published dashboard back, instead of nothing.
+
+| | |
+| --- | --- |
+| Type | `SwitchParameter` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -Force
+
+Publishes without the confirmation prompt a lowered $ConfirmPreference would raise; -WhatIf and an explicit -Confirm still apply.
 
 | | |
 | --- | --- |

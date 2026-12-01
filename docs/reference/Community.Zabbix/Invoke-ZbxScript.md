@@ -10,13 +10,13 @@ Runs a script on a host or for an event.
 ### Host (Default)
 
 ```
-Invoke-ZbxScript [-Script] <ZabbixReference<ZabbixScript>> [-HostReference] <ZabbixReference<ZabbixHost>> [-ManualInput <string>] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Invoke-ZbxScript [-Script] <ZabbixReference<ZabbixScript>> [-HostReference] <ZabbixReference<ZabbixHost>> [-ManualInput <string>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### Event
 
 ```
-Invoke-ZbxScript [-Script] <ZabbixReference<ZabbixScript>> -EventId <ulong> [-ManualInput <string>] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Invoke-ZbxScript [-Script] <ZabbixReference<ZabbixScript>> -EventId <ulong> [-ManualInput <string>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -95,6 +95,21 @@ The manual input the script's {MANUALINPUT} macro reads, when the script asks fo
 | | |
 | --- | --- |
 | Type | `string` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -Force
+
+Runs the script without the confirmation prompt a lowered $ConfirmPreference would raise; -WhatIf and an explicit -Confirm still apply.
+
+| | |
+| --- | --- |
+| Type | `SwitchParameter` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

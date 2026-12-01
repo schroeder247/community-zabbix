@@ -10,24 +10,24 @@ Exports hosts, templates and other objects as a configuration document.
 ### Pipeline (Default)
 
 ```
-Export-ZbxConfiguration [-Format <ZabbixConfigurationFormat>] [-HostGroup <ZabbixReference<ZabbixHostGroup>[]>] [-TemplateGroup <ZabbixReference<ZabbixTemplateGroup>[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Template <ZabbixReference<ZabbixTemplate>[]>] [-Map <ZabbixReference<ZabbixMap>[]>] [-MediaType <ZabbixReference<ZabbixMediaType>[]>] [-Dashboard <ZabbixReference<ZabbixDashboard>[]>] [-Image <ZabbixReference<ZabbixImage>[]>] [-RegExp <ZabbixReference<ZabbixRegExp>[]>] [-BatchSize <int>] [-Unredacted] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Export-ZbxConfiguration [-Format <ZabbixConfigurationFormat>] [-HostGroup <ZabbixReference<ZabbixHostGroup>[]>] [-TemplateGroup <ZabbixReference<ZabbixTemplateGroup>[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Template <ZabbixReference<ZabbixTemplate>[]>] [-Map <ZabbixReference<ZabbixMap>[]>] [-MediaType <ZabbixReference<ZabbixMediaType>[]>] [-Dashboard <ZabbixReference<ZabbixDashboard>[]>] [-Image <ZabbixReference<ZabbixImage>[]>] [-RegExp <ZabbixReference<ZabbixRegExp>[]>] [-BatchSize <int>] [-Unredacted] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### Path
 
 ```
-Export-ZbxConfiguration [-Format <ZabbixConfigurationFormat>] [-HostGroup <ZabbixReference<ZabbixHostGroup>[]>] [-TemplateGroup <ZabbixReference<ZabbixTemplateGroup>[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Template <ZabbixReference<ZabbixTemplate>[]>] [-Map <ZabbixReference<ZabbixMap>[]>] [-MediaType <ZabbixReference<ZabbixMediaType>[]>] [-Dashboard <ZabbixReference<ZabbixDashboard>[]>] [-Image <ZabbixReference<ZabbixImage>[]>] [-RegExp <ZabbixReference<ZabbixRegExp>[]>] [-BatchSize <int>] -Path <string> [-NoClobber] [-Unredacted] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Export-ZbxConfiguration [-Format <ZabbixConfigurationFormat>] [-HostGroup <ZabbixReference<ZabbixHostGroup>[]>] [-TemplateGroup <ZabbixReference<ZabbixTemplateGroup>[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Template <ZabbixReference<ZabbixTemplate>[]>] [-Map <ZabbixReference<ZabbixMap>[]>] [-MediaType <ZabbixReference<ZabbixMediaType>[]>] [-Dashboard <ZabbixReference<ZabbixDashboard>[]>] [-Image <ZabbixReference<ZabbixImage>[]>] [-RegExp <ZabbixReference<ZabbixRegExp>[]>] [-BatchSize <int>] -Path <string> [-NoClobber] [-Unredacted] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### LiteralPath
 
 ```
-Export-ZbxConfiguration [-Format <ZabbixConfigurationFormat>] [-HostGroup <ZabbixReference<ZabbixHostGroup>[]>] [-TemplateGroup <ZabbixReference<ZabbixTemplateGroup>[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Template <ZabbixReference<ZabbixTemplate>[]>] [-Map <ZabbixReference<ZabbixMap>[]>] [-MediaType <ZabbixReference<ZabbixMediaType>[]>] [-Dashboard <ZabbixReference<ZabbixDashboard>[]>] [-Image <ZabbixReference<ZabbixImage>[]>] [-RegExp <ZabbixReference<ZabbixRegExp>[]>] [-BatchSize <int>] -LiteralPath <string> [-NoClobber] [-Unredacted] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Export-ZbxConfiguration [-Format <ZabbixConfigurationFormat>] [-HostGroup <ZabbixReference<ZabbixHostGroup>[]>] [-TemplateGroup <ZabbixReference<ZabbixTemplateGroup>[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Template <ZabbixReference<ZabbixTemplate>[]>] [-Map <ZabbixReference<ZabbixMap>[]>] [-MediaType <ZabbixReference<ZabbixMediaType>[]>] [-Dashboard <ZabbixReference<ZabbixDashboard>[]>] [-Image <ZabbixReference<ZabbixImage>[]>] [-RegExp <ZabbixReference<ZabbixRegExp>[]>] [-BatchSize <int>] -LiteralPath <string> [-NoClobber] [-Unredacted] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-Name what to export with -HostGroup, -TemplateGroup, -HostReference, -Template, -Map, -MediaType, -Dashboard, -Image and -RegExp, or pipe the objects in (e.g. from Get-ZbxHost): everything the pipeline brings is one export, written once when it ends. A host group exports with the hosts in it, and a template group with the templates in it, so a group export can be imported as it stands. Hosts and templates are exported -BatchSize at a time (a single large export exhausts the frontend's PHP memory limit) and the answers merge into one document, written to the pipeline as text, or to -Path (replacing the file unless -NoClobber; -WhatIf previews the write), in the format the file's extension names unless -Format names it. The plaintext secrets in the export (passwords, SNMPv3 passphrases, client secrets) are redacted by default, with a warning; pass -Unredacted to keep them, or answer yes to the confirmation prompt in a host that can show one. An export whose secrets cannot be found is not written.
+Name what to export with -HostGroup, -TemplateGroup, -HostReference, -Template, -Map, -MediaType, -Dashboard, -Image and -RegExp, or pipe the objects in (e.g. from Get-ZbxHost): everything the pipeline brings is one export, written once when it ends. A host group exports with the hosts in it, and a template group with the templates in it, so a group export can be imported as it stands. Hosts and templates are exported -BatchSize at a time (a single large export exhausts the frontend's PHP memory limit) and the answers merge into one document, written to the pipeline as text, or to -Path (replacing the file unless -NoClobber; -WhatIf previews the write), in the format the file's extension names unless -Format names it. The plaintext secrets in the export (passwords, SNMPv3 passphrases, client secrets) are redacted by default, with a warning; pass -Unredacted to keep them. An export whose secrets cannot be found is not written.
 
 ## EXAMPLES
 
@@ -281,7 +281,22 @@ Leaves a file that already exists at -Path or -LiteralPath as it is (an error) r
 
 ### -Unredacted
 
-Includes the plaintext secrets (passwords, passphrases, client secrets) in the export rather than redacting them, without asking.
+Includes the plaintext secrets (passwords, passphrases, client secrets) in the export rather than redacting them.
+
+| | |
+| --- | --- |
+| Type | `SwitchParameter` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -Force
+
+Writes the file without the confirmation prompt a lowered $ConfirmPreference would raise; -WhatIf and an explicit -Confirm still apply. It never includes the secrets: that is -Unredacted.
 
 | | |
 | --- | --- |

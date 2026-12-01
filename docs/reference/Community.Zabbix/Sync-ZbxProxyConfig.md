@@ -10,19 +10,19 @@ Asks the server to send its configuration to proxies now.
 ### Pipeline (Default)
 
 ```
-Sync-ZbxProxyConfig [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Sync-ZbxProxyConfig [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### ByName
 
 ```
-Sync-ZbxProxyConfig [-Name] <string[]> [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Sync-ZbxProxyConfig [-Name] <string[]> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Sync-ZbxProxyConfig -Id <ulong[]> [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Sync-ZbxProxyConfig -Id <ulong[]> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -74,6 +74,21 @@ The proxies to push the configuration to, by id. A piped id selects the same way
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -Force
+
+Syncs without the confirmation prompt a lowered $ConfirmPreference would raise; -WhatIf and an explicit -Confirm still apply.
+
+| | |
+| --- | --- |
+| Type | `SwitchParameter` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
 | Position | Named |
 | Default value | None |
 | Pipeline input | False |

@@ -8,7 +8,7 @@ Creates a task for the server to run now.
 ## SYNTAX
 
 ```
-New-ZbxTask [-Type] <ZabbixTaskType> [-Request] <ZabbixTaskRequest> [-Proxy <ZabbixReference<ZabbixProxy>>] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxTask [-Type] <ZabbixTaskType> [-Request] <ZabbixTaskRequest> [-Proxy <ZabbixReference<ZabbixProxy>>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -75,6 +75,21 @@ The proxy to run the task on, when the target is proxy-monitored: an id, a name,
 | Type | `ZabbixReference<ZabbixProxy>` |
 | Parameter sets | (All) |
 | Aliases | ProxyId |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -Force
+
+Creates without the confirmation prompt a lowered $ConfirmPreference would raise; -WhatIf and an explicit -Confirm still apply.
+
+| | |
+| --- | --- |
+| Type | `SwitchParameter` |
+| Parameter sets | (All) |
+| Aliases | none |
 | Required | False |
 | Position | Named |
 | Default value | None |

@@ -549,6 +549,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 ## OUTPUTS
 
 - `ZabbixDiscoveryRule`: The discovery rule read model, as returned by the Zabbix API.
+- `long`: A number.
 
 ## RELATED LINKS
 

@@ -8,7 +8,7 @@ Creates a web scenario on a host.
 ## SYNTAX
 
 ```
-New-ZbxHttpTest [-Name] <string> [-HostReference] <ZabbixReference<ZabbixHost>> [-Step] <ZabbixHttpTestStepRequest[]> [-Delay <string>] [-Retries <int>] [-Agent <string>] [-HttpProxy <string>] [-Status <ZabbixHttpTestStatus>] [-Authentication <ZabbixHttpAuthentication>] [-HttpUser <string>] [-HttpPassword <SecureString>] [-HttpCredential <PSCredential>] [-VerifyPeer <bool>] [-VerifyHost <bool>] [-SslCertificateFile <string>] [-SslKeyFile <string>] [-SslKeyPassword <SecureString>] [-Variable <ZabbixHttpTestVariableRequest[]>] [-Header <ZabbixHttpTestHeaderRequest[]>] [-Tag <ZabbixTagRequest[]>] [-AdditionalProperty <Hashtable>] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxHttpTest [-Name] <string> [-HostReference] <ZabbixReference<ZabbixHost>> [-Step] <ZabbixHttpTestStepRequest[]> [-Delay <string>] [-Retries <int>] [-Agent <string>] [-HttpProxy <string>] [-Status <ZabbixHttpTestStatus>] [-Authentication <ZabbixHttpAuthentication>] [-HttpUser <string>] [-HttpPassword <SecureString>] [-HttpCredential <PSCredential>] [-VerifyPeer <bool>] [-VerifyHost <bool>] [-SslCertificateFile <string>] [-SslKeyFile <string>] [-SslKeyPassword <SecureString>] [-Variable <ZabbixHttpTestVariableRequest[]>] [-Header <ZabbixHttpTestHeaderRequest[]>] [-Tag <ZabbixTagRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -347,6 +347,21 @@ Extra fields merged onto the request last: keys match a request property by name
 | | |
 | --- | --- |
 | Type | `Hashtable` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -Force
+
+Creates without the confirmation prompt a lowered $ConfirmPreference would raise; -WhatIf and an explicit -Confirm still apply.
+
+| | |
+| --- | --- |
+| Type | `SwitchParameter` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

@@ -327,6 +327,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 ## OUTPUTS
 
 - `ZabbixHostDashboard`: HostDashboard.
+- `long`: A number.
 
 ## RELATED LINKS
 

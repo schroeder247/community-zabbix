@@ -345,6 +345,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 ## OUTPUTS
 
 - `ZabbixHostInterface`: Represents a Zabbix host interface.
+- `long`: A number.
 
 ## RELATED LINKS
 

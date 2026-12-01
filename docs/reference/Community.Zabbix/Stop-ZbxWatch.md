@@ -8,7 +8,7 @@ Stops a watch.
 ## SYNTAX
 
 ```
-Stop-ZbxWatch [-Name] <string> [-WhatIf] [-Confirm] [<CommonParameters>]
+Stop-ZbxWatch [-Name] <string> [-Force] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -48,6 +48,21 @@ The watch's name.
 | Position | 0 |
 | Default value | None |
 | Pipeline input | True (ByValue, ByPropertyName) |
+| Wildcards | False |
+
+### -Force
+
+Stops the watch without the confirmation prompt a lowered $ConfirmPreference would raise; -WhatIf and an explicit -Confirm still apply.
+
+| | |
+| --- | --- |
+| Type | `SwitchParameter` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
 | Wildcards | False |
 
 ### -WhatIf
