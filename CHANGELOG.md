@@ -786,6 +786,12 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   the entity's typed `GetAsync`, so the SDK's version gate refuses a method the server lacks before anything is sent, and
   `Invoke-ZbxApi` tells a read by the SDK's method table. `Publish-ZbxDashboard`'s shorthand refuses a graph name two
   graphs share (`ZabbixReferenceAmbiguous`).
+- **Breaking: `Get-ZbxHost` is generated like every `Get-`.** It gains `host.get`'s object filters (`-Proxy`,
+  `-ProxyGroup`, `-Template`, `-Interface`, `-Item`, `-Trigger`, `-Maintenance`, `-Graph`, `-DiscoveredService`), so a
+  piped proxy reads the hosts behind it; its class is `Commands.Generated.GetHostCommand`. `-SortOrder` takes
+  `System.ComponentModel.ListSortDirection[]` (`-SortOrder Descending` still binds), and `ZabbixSortOrder` is gone. A
+  nested-record builder's reference parameters take ids and objects only: a name is a binding error, and Tab offers none.
+  The singleton `Set-` commands take `-AdditionalProperty`, and `-PasswordCheckRules` and `-TlsAccept` take flags.
 
 ### Known limitations
 

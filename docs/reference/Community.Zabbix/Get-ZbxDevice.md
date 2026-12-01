@@ -10,25 +10,25 @@ Gets the devices that users enrolled.
 ### All (Default)
 
 ```
-Get-ZbxDevice [-Limit <int>] [-SortField <string[]>] [-Id <ulong[]>] [-Role <ZabbixReference<ZabbixRole>[]>] [-User <ZabbixReference<ZabbixUser>[]>] [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>] [-SortOrder <ZabbixSortOrder[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxDevice [-Limit <int>] [-SortField <string[]>] [-Id <ulong[]>] [-Role <ZabbixReference<ZabbixRole>[]>] [-User <ZabbixReference<ZabbixUser>[]>] [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ### ByName
 
 ```
-Get-ZbxDevice [-Name] <string[]> [-Limit <int>] [-SortField <string[]>] [-Role <ZabbixReference<ZabbixRole>[]>] [-User <ZabbixReference<ZabbixUser>[]>] [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>] [-SortOrder <ZabbixSortOrder[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxDevice [-Name] <string[]> [-Limit <int>] [-SortField <string[]>] [-Role <ZabbixReference<ZabbixRole>[]>] [-User <ZabbixReference<ZabbixUser>[]>] [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Get-ZbxDevice [-SortField <string[]>] -Id <ulong[]> [-Role <ZabbixReference<ZabbixRole>[]>] [-User <ZabbixReference<ZabbixUser>[]>] [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>] [-SortOrder <ZabbixSortOrder[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxDevice [-SortField <string[]>] -Id <ulong[]> [-Role <ZabbixReference<ZabbixRole>[]>] [-User <ZabbixReference<ZabbixUser>[]>] [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ### ByFilter
 
 ```
-Get-ZbxDevice [-SortField <string[]>] -Filter <ZabbixDeviceGetParameters> [-Role <ZabbixReference<ZabbixRole>[]>] [-User <ZabbixReference<ZabbixUser>[]>] [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>] [-SortOrder <ZabbixSortOrder[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxDevice [-SortField <string[]>] -Filter <ZabbixDeviceGetParameters> [-Role <ZabbixReference<ZabbixRole>[]>] [-User <ZabbixReference<ZabbixUser>[]>] [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -189,7 +189,7 @@ Ascending or descending, one per -SortField field (sortorder); a list shorter th
 
 | | |
 | --- | --- |
-| Type | `ZabbixSortOrder[]` |
+| Type | `ListSortDirection[]` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

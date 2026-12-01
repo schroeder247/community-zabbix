@@ -1202,7 +1202,9 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         if (renames) code.Append("Renames the ").Append(HelpOf(serviceObject!)?.Noun ?? Prose(_entityByObject[serviceObject!].Noun)).Append(" to this name. ");
         code.Append(summary);
         if (condition is not null) code.Append(' ').Append(Doc(char.ToUpperInvariant(condition[0]) + condition[1..] + ".", condition));
-        if (info.Reference is not null) code.Append(" Ids, names, or objects (e.g. from Get-Zbx").Append(info.Reference.EntityNoun).Append(").");
+        // A builder talks to no server, so its references take ids and objects, never a name (decisions.md: a builder's ids
+        // stay ids).
+        if (info.Reference is not null) code.Append(serviceObject is null ? " Ids or objects (e.g. from Get-Zbx" : " Ids, names, or objects (e.g. from Get-Zbx").Append(info.Reference.EntityNoun).Append(").");
         if (info.Scalar is not null) code.Append(" An id, a name, or the object (e.g. from Get-Zbx").Append(info.Scalar.Noun).Append(").");
         if (info.Json) code.Append(" Takes a hashtable, an ordered dictionary, a [pscustomobject] or an array of them, JSON text, or a JsonElement.");
         code.Append("</summary>\n");
@@ -1249,8 +1251,15 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         if (info.Reference is not null || info.Scalar is not null)
         {
             string entityType = "global::Community.Zabbix." + Prefixed(info.Reference?.EntityReadType ?? info.Scalar!.Read.Name);
-            code.Append("    [ZabbixReference<").Append(entityType).Append(">]\n");
-            code.Append("    [ZabbixCompleter<").Append(entityType).Append(">]\n");
+            if (serviceObject is null && info.Reference is not null)
+            {
+                code.Append("    [ZabbixReference<").Append(entityType).Append(">(IdsOnly = true)]\n");
+            }
+            else
+            {
+                code.Append("    [ZabbixReference<").Append(entityType).Append(">]\n");
+                code.Append("    [ZabbixCompleter<").Append(entityType).Append(">]\n");
+            }
         }
         code.Append(ValueFormAttributes(serviceObject is not null ? CmdletsOf(serviceObject)?.ValueForms : builder?.ValueForms, field.Wire));
         if (info.Flags) code.Append("    [ZabbixFlags<").Append(info.Type.TrimEnd('?')).Append(">]\n");

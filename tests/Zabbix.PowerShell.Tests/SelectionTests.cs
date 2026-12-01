@@ -233,20 +233,38 @@ public sealed class SelectionTests
     }
 
     [Fact]
-    public async Task A_Zabbix_record_of_another_object_is_not_a_name_to_select_by()
+    public async Task Get_ZbxHost_takes_every_object_filter_host_get_has_and_a_piped_proxy_selects_its_hosts()
     {
-        // A proxy names a proxy: piped to Get-ZbxHost it binds nothing, and its Name is not a host's to read (a host
-        // monitoring the proxy is often named after it).
+        // Get-ZbxHost is generated as every Get- is: a proxy piped to it binds -Proxy by its ProxyId, so it reads the hosts
+        // behind the proxy, never the hosts named after it.
         await using FakeZabbix server = await FakeZabbix.StartAsync();
-        server.On("proxy.get", """[{"proxyid":"5","name":"proxy-01"}]""");
-        server.On("host.get", FakeZabbix.Hosts(("10090", "proxy-01")));
+        server.On("proxy.get", """[{"proxyid":"5","name":"proxy-01"}]""").On("host.get", "[]");
         using Shell shell = Shell.Open();
         shell.Connect(server);
 
-        Run run = shell.Invoke("Get-ZbxProxy -Id 5 | Get-ZbxHost");
+        Run run = shell.Invoke("Get-ZbxProxy -Id 5 | Get-ZbxHost; Get-ZbxHost -Template 10001");
+
+        Assert.Empty(run.Errors);
+        JsonElement[] calls = [.. server.ParamsOf("host.get")];
+        Assert.Equal("""["5"]""", calls[0].GetProperty("proxyids").GetRawText());
+        Assert.False(calls[0].TryGetProperty("filter", out _));
+        Assert.Equal("""["10001"]""", calls[1].GetProperty("templateids").GetRawText());
+    }
+
+    [Fact]
+    public async Task A_Zabbix_record_of_another_object_is_not_a_name_to_select_by()
+    {
+        // A user names a user: piped to Get-ZbxHost, which filters by no user, it binds nothing, and its Name is not a
+        // host's to read. (A proxy, which Get-ZbxHost filters by, reads the hosts behind it.)
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("host.get", FakeZabbix.Hosts(("10090", "jdoe")));
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run run = shell.Invoke("[Community.Zabbix.ZabbixUser]@{ userid = '4'; username = 'jdoe' } | Get-ZbxHost");
 
         Assert.StartsWith("InputObjectNotBound,", Assert.Single(run.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
-        Assert.Contains("ZabbixProxy", run.Errors[0].Exception.Message, StringComparison.Ordinal);
+        Assert.Contains("ZabbixUser", run.Errors[0].Exception.Message, StringComparison.Ordinal);
         Assert.Empty(run.Output);
         Assert.Empty(server.ParamsOf("host.get"));
     }

@@ -10,25 +10,25 @@ Gets the host prototypes that discovery rules turn into hosts.
 ### All (Default)
 
 ```
-Get-ZbxHostPrototype [-Limit <int>] [-SortField <string[]>] [-Id <ulong[]>] [-Discovery <ZabbixReference<ZabbixDiscoveryRule>[]>] [-SelectGroupLinks] [-SelectGroupPrototypes] [-SelectDiscoveryRule] [-SelectParentHost] [-SelectInterfaces] [-SelectTemplates] [-SelectMacros] [-SelectTags] [-SelectDiscoveryRulePrototype] [-SelectDiscoveryData] [-SelectInheritedTags] [-Editable] [-SortOrder <ZabbixSortOrder[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxHostPrototype [-Limit <int>] [-SortField <string[]>] [-Id <ulong[]>] [-Discovery <ZabbixReference<ZabbixDiscoveryRule>[]>] [-SelectGroupLinks] [-SelectGroupPrototypes] [-SelectDiscoveryRule] [-SelectParentHost] [-SelectInterfaces] [-SelectTemplates] [-SelectMacros] [-SelectTags] [-SelectDiscoveryRulePrototype] [-SelectDiscoveryData] [-SelectInheritedTags] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ### ByName
 
 ```
-Get-ZbxHostPrototype [-Name] <string[]> [-Limit <int>] [-SortField <string[]>] [-Discovery <ZabbixReference<ZabbixDiscoveryRule>[]>] [-SelectGroupLinks] [-SelectGroupPrototypes] [-SelectDiscoveryRule] [-SelectParentHost] [-SelectInterfaces] [-SelectTemplates] [-SelectMacros] [-SelectTags] [-SelectDiscoveryRulePrototype] [-SelectDiscoveryData] [-SelectInheritedTags] [-Editable] [-SortOrder <ZabbixSortOrder[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxHostPrototype [-Name] <string[]> [-Limit <int>] [-SortField <string[]>] [-Discovery <ZabbixReference<ZabbixDiscoveryRule>[]>] [-SelectGroupLinks] [-SelectGroupPrototypes] [-SelectDiscoveryRule] [-SelectParentHost] [-SelectInterfaces] [-SelectTemplates] [-SelectMacros] [-SelectTags] [-SelectDiscoveryRulePrototype] [-SelectDiscoveryData] [-SelectInheritedTags] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Get-ZbxHostPrototype [-SortField <string[]>] -Id <ulong[]> [-Discovery <ZabbixReference<ZabbixDiscoveryRule>[]>] [-SelectGroupLinks] [-SelectGroupPrototypes] [-SelectDiscoveryRule] [-SelectParentHost] [-SelectInterfaces] [-SelectTemplates] [-SelectMacros] [-SelectTags] [-SelectDiscoveryRulePrototype] [-SelectDiscoveryData] [-SelectInheritedTags] [-Editable] [-SortOrder <ZabbixSortOrder[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxHostPrototype [-SortField <string[]>] -Id <ulong[]> [-Discovery <ZabbixReference<ZabbixDiscoveryRule>[]>] [-SelectGroupLinks] [-SelectGroupPrototypes] [-SelectDiscoveryRule] [-SelectParentHost] [-SelectInterfaces] [-SelectTemplates] [-SelectMacros] [-SelectTags] [-SelectDiscoveryRulePrototype] [-SelectDiscoveryData] [-SelectInheritedTags] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ### ByFilter
 
 ```
-Get-ZbxHostPrototype [-SortField <string[]>] -Filter <ZabbixHostPrototypeGetParameters> [-Discovery <ZabbixReference<ZabbixDiscoveryRule>[]>] [-SelectGroupLinks] [-SelectGroupPrototypes] [-SelectDiscoveryRule] [-SelectParentHost] [-SelectInterfaces] [-SelectTemplates] [-SelectMacros] [-SelectTags] [-SelectDiscoveryRulePrototype] [-SelectDiscoveryData] [-SelectInheritedTags] [-Editable] [-SortOrder <ZabbixSortOrder[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxHostPrototype [-SortField <string[]>] -Filter <ZabbixHostPrototypeGetParameters> [-Discovery <ZabbixReference<ZabbixDiscoveryRule>[]>] [-SelectGroupLinks] [-SelectGroupPrototypes] [-SelectDiscoveryRule] [-SelectParentHost] [-SelectInterfaces] [-SelectTemplates] [-SelectMacros] [-SelectTags] [-SelectDiscoveryRulePrototype] [-SelectDiscoveryData] [-SelectInheritedTags] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -339,7 +339,7 @@ Ascending or descending, one per -SortField field (sortorder); a list shorter th
 
 | | |
 | --- | --- |
-| Type | `ZabbixSortOrder[]` |
+| Type | `ListSortDirection[]` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

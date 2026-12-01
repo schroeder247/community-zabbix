@@ -10,25 +10,25 @@ Gets the API tokens that log users in to the API.
 ### All (Default)
 
 ```
-Get-ZbxToken [-Limit <int>] [-SortField <string[]>] [-Id <ulong[]>] [-User <ZabbixReference<ZabbixUser>[]>] [-SortOrder <ZabbixSortOrder[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxToken [-Limit <int>] [-SortField <string[]>] [-Id <ulong[]>] [-User <ZabbixReference<ZabbixUser>[]>] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ### ByName
 
 ```
-Get-ZbxToken [-Name] <string[]> [-Limit <int>] [-SortField <string[]>] [-User <ZabbixReference<ZabbixUser>[]>] [-SortOrder <ZabbixSortOrder[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxToken [-Name] <string[]> [-Limit <int>] [-SortField <string[]>] [-User <ZabbixReference<ZabbixUser>[]>] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Get-ZbxToken [-SortField <string[]>] -Id <ulong[]> [-User <ZabbixReference<ZabbixUser>[]>] [-SortOrder <ZabbixSortOrder[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxToken [-SortField <string[]>] -Id <ulong[]> [-User <ZabbixReference<ZabbixUser>[]>] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ### ByFilter
 
 ```
-Get-ZbxToken [-SortField <string[]>] -Filter <ZabbixTokenGetParameters> [-User <ZabbixReference<ZabbixUser>[]>] [-SortOrder <ZabbixSortOrder[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxToken [-SortField <string[]>] -Filter <ZabbixTokenGetParameters> [-User <ZabbixReference<ZabbixUser>[]>] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -159,7 +159,7 @@ Ascending or descending, one per -SortField field (sortorder); a list shorter th
 
 | | |
 | --- | --- |
-| Type | `ZabbixSortOrder[]` |
+| Type | `ListSortDirection[]` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

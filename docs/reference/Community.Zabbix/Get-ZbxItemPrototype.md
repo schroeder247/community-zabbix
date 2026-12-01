@@ -10,25 +10,25 @@ Gets the item prototypes that discovery rules turn into items.
 ### All (Default)
 
 ```
-Get-ZbxItemPrototype [-Limit <int>] [-SortField <string[]>] [-Id <ulong[]>] [-Template <ZabbixReference<ZabbixTemplate>[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Discovery <ZabbixReference<ZabbixDiscoveryRule>[]>] [-Graph <ZabbixReference<ZabbixGraph>[]>] [-Trigger <ZabbixReference<ZabbixTrigger>[]>] [-SelectValueMap] [-SelectHosts] [-SelectTriggers] [-SelectGraphs] [-SelectDiscoveryRule] [-SelectPreprocessing] [-SelectTags] [-SelectDiscoveryRulePrototype] [-SelectDiscoveryData] [-SelectInheritedTags] [-Editable] [-SortOrder <ZabbixSortOrder[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxItemPrototype [-Limit <int>] [-SortField <string[]>] [-Id <ulong[]>] [-Template <ZabbixReference<ZabbixTemplate>[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Discovery <ZabbixReference<ZabbixDiscoveryRule>[]>] [-Graph <ZabbixReference<ZabbixGraph>[]>] [-Trigger <ZabbixReference<ZabbixTrigger>[]>] [-SelectValueMap] [-SelectHosts] [-SelectTriggers] [-SelectGraphs] [-SelectDiscoveryRule] [-SelectPreprocessing] [-SelectTags] [-SelectDiscoveryRulePrototype] [-SelectDiscoveryData] [-SelectInheritedTags] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ### ByName
 
 ```
-Get-ZbxItemPrototype [-Name] <string[]> [-Limit <int>] [-SortField <string[]>] [-Template <ZabbixReference<ZabbixTemplate>[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Discovery <ZabbixReference<ZabbixDiscoveryRule>[]>] [-Graph <ZabbixReference<ZabbixGraph>[]>] [-Trigger <ZabbixReference<ZabbixTrigger>[]>] [-SelectValueMap] [-SelectHosts] [-SelectTriggers] [-SelectGraphs] [-SelectDiscoveryRule] [-SelectPreprocessing] [-SelectTags] [-SelectDiscoveryRulePrototype] [-SelectDiscoveryData] [-SelectInheritedTags] [-Editable] [-SortOrder <ZabbixSortOrder[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxItemPrototype [-Name] <string[]> [-Limit <int>] [-SortField <string[]>] [-Template <ZabbixReference<ZabbixTemplate>[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Discovery <ZabbixReference<ZabbixDiscoveryRule>[]>] [-Graph <ZabbixReference<ZabbixGraph>[]>] [-Trigger <ZabbixReference<ZabbixTrigger>[]>] [-SelectValueMap] [-SelectHosts] [-SelectTriggers] [-SelectGraphs] [-SelectDiscoveryRule] [-SelectPreprocessing] [-SelectTags] [-SelectDiscoveryRulePrototype] [-SelectDiscoveryData] [-SelectInheritedTags] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Get-ZbxItemPrototype [-SortField <string[]>] -Id <ulong[]> [-Template <ZabbixReference<ZabbixTemplate>[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Discovery <ZabbixReference<ZabbixDiscoveryRule>[]>] [-Graph <ZabbixReference<ZabbixGraph>[]>] [-Trigger <ZabbixReference<ZabbixTrigger>[]>] [-SelectValueMap] [-SelectHosts] [-SelectTriggers] [-SelectGraphs] [-SelectDiscoveryRule] [-SelectPreprocessing] [-SelectTags] [-SelectDiscoveryRulePrototype] [-SelectDiscoveryData] [-SelectInheritedTags] [-Editable] [-SortOrder <ZabbixSortOrder[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxItemPrototype [-SortField <string[]>] -Id <ulong[]> [-Template <ZabbixReference<ZabbixTemplate>[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Discovery <ZabbixReference<ZabbixDiscoveryRule>[]>] [-Graph <ZabbixReference<ZabbixGraph>[]>] [-Trigger <ZabbixReference<ZabbixTrigger>[]>] [-SelectValueMap] [-SelectHosts] [-SelectTriggers] [-SelectGraphs] [-SelectDiscoveryRule] [-SelectPreprocessing] [-SelectTags] [-SelectDiscoveryRulePrototype] [-SelectDiscoveryData] [-SelectInheritedTags] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ### ByFilter
 
 ```
-Get-ZbxItemPrototype [-SortField <string[]>] -Filter <ZabbixItemPrototypeGetParameters> [-Template <ZabbixReference<ZabbixTemplate>[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Discovery <ZabbixReference<ZabbixDiscoveryRule>[]>] [-Graph <ZabbixReference<ZabbixGraph>[]>] [-Trigger <ZabbixReference<ZabbixTrigger>[]>] [-SelectValueMap] [-SelectHosts] [-SelectTriggers] [-SelectGraphs] [-SelectDiscoveryRule] [-SelectPreprocessing] [-SelectTags] [-SelectDiscoveryRulePrototype] [-SelectDiscoveryData] [-SelectInheritedTags] [-Editable] [-SortOrder <ZabbixSortOrder[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxItemPrototype [-SortField <string[]>] -Filter <ZabbixItemPrototypeGetParameters> [-Template <ZabbixReference<ZabbixTemplate>[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Discovery <ZabbixReference<ZabbixDiscoveryRule>[]>] [-Graph <ZabbixReference<ZabbixGraph>[]>] [-Trigger <ZabbixReference<ZabbixTrigger>[]>] [-SelectValueMap] [-SelectHosts] [-SelectTriggers] [-SelectGraphs] [-SelectDiscoveryRule] [-SelectPreprocessing] [-SelectTags] [-SelectDiscoveryRulePrototype] [-SelectDiscoveryData] [-SelectInheritedTags] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -384,7 +384,7 @@ Ascending or descending, one per -SortField field (sortorder); a list shorter th
 
 | | |
 | --- | --- |
-| Type | `ZabbixSortOrder[]` |
+| Type | `ListSortDirection[]` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

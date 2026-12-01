@@ -10,19 +10,19 @@ Gets the history records of the values items collected.
 ### All (Default)
 
 ```
-Get-ZbxHistory [-Limit <int>] [-SortField <string[]>] [-Id <ulong[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Editable] [-From <DateTimeOffset>] [-Till <DateTimeOffset>] [-ValueType <ZabbixItemValueType>] [-SortOrder <ZabbixSortOrder[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxHistory [-Limit <int>] [-SortField <string[]>] [-Id <ulong[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Editable] [-From <DateTimeOffset>] [-Till <DateTimeOffset>] [-ValueType <ZabbixItemValueType>] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Get-ZbxHistory [-SortField <string[]>] -Id <ulong[]> [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Editable] [-From <DateTimeOffset>] [-Till <DateTimeOffset>] [-ValueType <ZabbixItemValueType>] [-SortOrder <ZabbixSortOrder[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxHistory [-SortField <string[]>] -Id <ulong[]> [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Editable] [-From <DateTimeOffset>] [-Till <DateTimeOffset>] [-ValueType <ZabbixItemValueType>] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ### ByFilter
 
 ```
-Get-ZbxHistory [-SortField <string[]>] -Filter <ZabbixHistoryGetParameters> [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Editable] [-From <DateTimeOffset>] [-Till <DateTimeOffset>] [-ValueType <ZabbixItemValueType>] [-SortOrder <ZabbixSortOrder[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxHistory [-SortField <string[]>] -Filter <ZabbixHistoryGetParameters> [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Editable] [-From <DateTimeOffset>] [-Till <DateTimeOffset>] [-ValueType <ZabbixItemValueType>] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -205,7 +205,7 @@ Ascending or descending, one per -SortField field (sortorder); a list shorter th
 
 | | |
 | --- | --- |
-| Type | `ZabbixSortOrder[]` |
+| Type | `ListSortDirection[]` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

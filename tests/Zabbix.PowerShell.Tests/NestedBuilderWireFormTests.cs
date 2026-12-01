@@ -131,9 +131,19 @@ public sealed class NestedBuilderWireFormTests
         Run byName = shell.Invoke("New-ZbxActionOperation -OperationType GroupAdd -OperationGroup 'Linux servers'");
         Run byId = shell.Invoke("(New-ZbxActionOperation -OperationType GroupAdd -OperationGroup 5).opgroup[0].groupid");
 
-        Assert.Contains(byName.Errors, e => e.Exception.Message.Contains("Linux servers", StringComparison.Ordinal));
+        // Refused at binding, naming the parameter, never thrown out of the command; and no name is offered by Tab.
+        ErrorRecord refused = Assert.Single(byName.Errors);
+        Assert.StartsWith("ParameterArgumentTransformationError,", refused.FullyQualifiedErrorId, StringComparison.Ordinal);
+        Assert.Contains("OperationGroup", refused.Exception.Message, StringComparison.Ordinal);
+        Assert.Contains("Linux servers", refused.Exception.Message, StringComparison.Ordinal);
         Assert.Empty(byId.Errors);
         Assert.Equal("5", Assert.Single(byId.Output).ToString());
+        string[] completed = [.. ModuleUnderTest.AllCmdlets
+            .Where(type => !typeof(ZabbixServerCmdlet).IsAssignableFrom(type))
+            .SelectMany(type => type.GetProperties().Select(property => (type, property)))
+            .Where(pair => pair.property.GetCustomAttributes(inherit: true).Any(attribute => attribute.GetType().Name.StartsWith("ZabbixCompleterAttribute", StringComparison.Ordinal)))
+            .Select(pair => $"{pair.type.Name} -{pair.property.Name}")];
+        Assert.Empty(completed);
     }
 
     [Theory]

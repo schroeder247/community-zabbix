@@ -10,25 +10,25 @@ Gets the host groups that organize hosts.
 ### All (Default)
 
 ```
-Get-ZbxHostGroup [-Limit <int>] [-SortField <string[]>] [-Id <ulong[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Graph <ZabbixReference<ZabbixGraph>[]>] [-Trigger <ZabbixReference<ZabbixTrigger>[]>] [-Maintenance <ZabbixReference<ZabbixMaintenanceRecord>[]>] [-SelectHosts] [-SelectGroupDiscoveries] [-SelectDiscoveryRules] [-SelectHostPrototypes] [-SelectDiscoveryData] [-Editable] [-SortOrder <ZabbixSortOrder[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxHostGroup [-Limit <int>] [-SortField <string[]>] [-Id <ulong[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Graph <ZabbixReference<ZabbixGraph>[]>] [-Trigger <ZabbixReference<ZabbixTrigger>[]>] [-Maintenance <ZabbixReference<ZabbixMaintenanceRecord>[]>] [-SelectHosts] [-SelectGroupDiscoveries] [-SelectDiscoveryRules] [-SelectHostPrototypes] [-SelectDiscoveryData] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ### ByName
 
 ```
-Get-ZbxHostGroup [-Name] <string[]> [-Limit <int>] [-SortField <string[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Graph <ZabbixReference<ZabbixGraph>[]>] [-Trigger <ZabbixReference<ZabbixTrigger>[]>] [-Maintenance <ZabbixReference<ZabbixMaintenanceRecord>[]>] [-SelectHosts] [-SelectGroupDiscoveries] [-SelectDiscoveryRules] [-SelectHostPrototypes] [-SelectDiscoveryData] [-Editable] [-SortOrder <ZabbixSortOrder[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxHostGroup [-Name] <string[]> [-Limit <int>] [-SortField <string[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Graph <ZabbixReference<ZabbixGraph>[]>] [-Trigger <ZabbixReference<ZabbixTrigger>[]>] [-Maintenance <ZabbixReference<ZabbixMaintenanceRecord>[]>] [-SelectHosts] [-SelectGroupDiscoveries] [-SelectDiscoveryRules] [-SelectHostPrototypes] [-SelectDiscoveryData] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Get-ZbxHostGroup [-SortField <string[]>] -Id <ulong[]> [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Graph <ZabbixReference<ZabbixGraph>[]>] [-Trigger <ZabbixReference<ZabbixTrigger>[]>] [-Maintenance <ZabbixReference<ZabbixMaintenanceRecord>[]>] [-SelectHosts] [-SelectGroupDiscoveries] [-SelectDiscoveryRules] [-SelectHostPrototypes] [-SelectDiscoveryData] [-Editable] [-SortOrder <ZabbixSortOrder[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxHostGroup [-SortField <string[]>] -Id <ulong[]> [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Graph <ZabbixReference<ZabbixGraph>[]>] [-Trigger <ZabbixReference<ZabbixTrigger>[]>] [-Maintenance <ZabbixReference<ZabbixMaintenanceRecord>[]>] [-SelectHosts] [-SelectGroupDiscoveries] [-SelectDiscoveryRules] [-SelectHostPrototypes] [-SelectDiscoveryData] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ### ByFilter
 
 ```
-Get-ZbxHostGroup [-SortField <string[]>] -Filter <ZabbixHostGroupGetParameters> [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Graph <ZabbixReference<ZabbixGraph>[]>] [-Trigger <ZabbixReference<ZabbixTrigger>[]>] [-Maintenance <ZabbixReference<ZabbixMaintenanceRecord>[]>] [-SelectHosts] [-SelectGroupDiscoveries] [-SelectDiscoveryRules] [-SelectHostPrototypes] [-SelectDiscoveryData] [-Editable] [-SortOrder <ZabbixSortOrder[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxHostGroup [-SortField <string[]>] -Filter <ZabbixHostGroupGetParameters> [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Graph <ZabbixReference<ZabbixGraph>[]>] [-Trigger <ZabbixReference<ZabbixTrigger>[]>] [-Maintenance <ZabbixReference<ZabbixMaintenanceRecord>[]>] [-SelectHosts] [-SelectGroupDiscoveries] [-SelectDiscoveryRules] [-SelectHostPrototypes] [-SelectDiscoveryData] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -303,7 +303,7 @@ Ascending or descending, one per -SortField field (sortorder); a list shorter th
 
 | | |
 | --- | --- |
-| Type | `ZabbixSortOrder[]` |
+| Type | `ListSortDirection[]` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

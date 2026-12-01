@@ -8,7 +8,7 @@ Changes the server's authentication settings.
 ## SYNTAX
 
 ```
-Set-ZbxAuthentication [-AuthenticationType <ZabbixAuthenticationType>] [-LdapAuthenticationEnabled <bool>] [-LdapCaseSensitive <ZabbixAuthenticationCase>] [-LdapUserDirectory <ZabbixReference<ZabbixUserDirectory>>] [-SamlAuthenticationEnabled <bool>] [-SamlCaseSensitive <ZabbixAuthenticationCase>] [-PasswordMinLength <int>] [-PasswordCheckRules <ZabbixPasswordCheckRules>] [-DisabledUserGroup <ZabbixReference<ZabbixUserGroup>>] [-JitProvisionInterval <string>] [-SamlJitStatus <bool>] [-LdapJitStatus <bool>] [-MfaStatus <bool>] [-Mfa <ZabbixReference<ZabbixMfaRecord>>] [-HttpAuthenticationEnabled <bool>] [-HttpLoginForm <ZabbixHttpLoginForm>] [-HttpStripDomains <string>] [-HttpCaseSensitive <ZabbixAuthenticationCase>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxAuthentication [-AuthenticationType <ZabbixAuthenticationType>] [-LdapAuthenticationEnabled <bool>] [-LdapCaseSensitive <ZabbixAuthenticationCase>] [-LdapUserDirectory <ZabbixReference<ZabbixUserDirectory>>] [-SamlAuthenticationEnabled <bool>] [-SamlCaseSensitive <ZabbixAuthenticationCase>] [-PasswordMinLength <int>] [-PasswordCheckRules <ZabbixPasswordCheckRules>] [-DisabledUserGroup <ZabbixReference<ZabbixUserGroup>>] [-JitProvisionInterval <string>] [-SamlJitStatus <bool>] [-LdapJitStatus <bool>] [-MfaStatus <bool>] [-Mfa <ZabbixReference<ZabbixMfaRecord>>] [-HttpAuthenticationEnabled <bool>] [-HttpLoginForm <ZabbixHttpLoginForm>] [-HttpStripDomains <string>] [-HttpCaseSensitive <ZabbixAuthenticationCase>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -142,7 +142,7 @@ The minimum password length (passwd_min_length).
 
 ### -PasswordCheckRules
 
-Which password strength rules apply (passwd_check_rules).
+Which password strength rules apply (passwd_check_rules); several as a list, e.g. -PasswordCheckRules Case,Digits.
 
 | | |
 | --- | --- |
@@ -297,6 +297,21 @@ Whether HTTP logins are case-sensitive (http_case_sensitive).
 | | |
 | --- | --- |
 | Type | `ZabbixAuthenticationCase` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -AdditionalProperty
+
+Extra fields merged onto the request last, winning over every parameter: keys are the API's field names (or the request's property names, case-insensitively); a nested value may be a hashtable or an array.
+
+| | |
+| --- | --- |
+| Type | `Hashtable` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

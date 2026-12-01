@@ -66,10 +66,9 @@ public sealed class TechnicalNameAliasTests
     }
 
     [Fact]
-    public async Task Get_ZbxHost_Group_resolves_the_hand_written_cmdlet_s_own_reference_filter()
+    public async Task Get_ZbxHost_Group_resolves_its_reference_filter()
     {
-        // Get-ZbxHost is hand-written (ZabbixCmdletEmitter.EmitGet skips "host"), so the generated reference-filter
-        // parameters never reach it; it wires the same HasReferenceFilters/ApplyReferenceFiltersAsync hook by hand.
+        // Get-ZbxHost is generated, as every Get- is, with host.get's reference filters (-Group among them).
         await using FakeZabbix server = await FakeZabbix.StartAsync();
         server.On("host.get", FakeZabbix.Hosts(("10084", "web-01")));
         using Shell shell = Shell.Open();

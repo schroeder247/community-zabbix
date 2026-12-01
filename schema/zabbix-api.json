@@ -59808,10 +59808,10 @@
     "skip": "Get-ZbxApiInfo is hand-written"
    },
    "authentication": {
-    "skip": "Get-/Set-ZbxAuthentication, on the singleton bases"
+    "skip": "Get-/Set-ZbxAuthentication are hand-written on the singleton bases (ZabbixSingletonGetCmdlet, ZabbixSingletonSetCmdlet): the object is one, with no id, no name and no Remove-, the three the generated shape is built on; the Set- base takes -AdditionalProperty as a generated Set- does"
    },
    "autoregistration": {
-    "skip": "Get-/Set-ZbxAutoregistration, on the singleton bases"
+    "skip": "Get-/Set-ZbxAutoregistration are hand-written on the singleton bases (ZabbixSingletonGetCmdlet, ZabbixSingletonSetCmdlet): the object is one, with no id, no name and no Remove-, the three the generated shape is built on; the Set- base takes -AdditionalProperty as a generated Set- does"
    },
    "configuration": {
     "skip": "Export-/Import-ZbxConfiguration are hand-written"
@@ -59861,7 +59861,6 @@
     ]
    },
    "host": {
-    "handWrittenGet": "Get-ZbxHost is hand-written",
     "interfaceShorthand": "interfaces",
     "names": {
      "display": "name",
@@ -59881,7 +59880,7 @@
     }
    },
    "housekeeping": {
-    "skip": "Get-/Set-ZbxHousekeeping, on the singleton bases"
+    "skip": "Get-/Set-ZbxHousekeeping are hand-written on the singleton bases (ZabbixSingletonGetCmdlet, ZabbixSingletonSetCmdlet): the object is one, with no id, no name and no Remove-, the three the generated shape is built on; the Set- base takes -AdditionalProperty as a generated Set- does"
    },
    "item": {
     "view": [
@@ -59946,7 +59945,7 @@
     "skip": "Get-ZbxServerInfo is hand-written"
    },
    "settings": {
-    "skip": "Get-/Set-ZbxSetting, on the singleton bases"
+    "skip": "Get-/Set-ZbxSetting are hand-written on the singleton bases (ZabbixSingletonGetCmdlet, ZabbixSingletonSetCmdlet): the object is one, with no id, no name and no Remove-, the three the generated shape is built on; the Set- base takes -AdditionalProperty as a generated Set- does"
    },
    "template": {
     "names": {

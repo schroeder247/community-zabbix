@@ -168,7 +168,6 @@ fails CI's clean-tree check.
       <ZabbixHelpBaseClassSource Include="$(MSBuildThisFileDirectory)Zabbix.PowerShell/ZabbixWireCmdlet.cs" />
       <ZabbixHelpBaseClassSource Include="$(MSBuildThisFileDirectory)Zabbix.PowerShell/ZabbixConnectionTransformationAttribute.cs" />
       <ZabbixHelpBaseClassSource Include="$(MSBuildThisFileDirectory)Zabbix.PowerShell/ZabbixConnectionCompleterAttribute.cs" />
-      <ZabbixHelpBaseClassSource Include="$(MSBuildThisFileDirectory)Zabbix.PowerShell/ZabbixSortOrder.cs" />
       <ZabbixHelpBaseClassSource Include="$(MSBuildThisFileDirectory)Zabbix.PowerShell/ZabbixParameterSets.cs" />
       <ZabbixHelpBaseClassSource Include="$(MSBuildThisFileDirectory)Zabbix.PowerShell/ZabbixGetCmdlet.cs" />
       <ZabbixHelpBaseClassSource Include="$(MSBuildThisFileDirectory)Zabbix.PowerShell/ZabbixTargetCmdlet.cs" />

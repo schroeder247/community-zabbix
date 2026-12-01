@@ -17,13 +17,10 @@ public sealed class SetZbxAutoregistrationCommand : ZabbixSingletonSetCmdlet<Zab
     /// Which incoming connection encryption modes autoregistration accepts (<c>tls_accept</c>). Give several modes as a
     /// list, e.g. <c>-TlsAccept Unencrypted,Psk</c>; they are combined into the one setting.
     /// </summary>
-    /// <remarks>
-    /// Which incoming connection encryption modes autoregistration accepts (<c>tls_accept</c>, a bitmask): an array
-    /// so <c>-TlsAccept Unencrypted,Psk</c> OR's every given mode onto one request field (<c>ZabbixTlsAcceptModes</c> is
-    /// <c>[Flags]</c>, but a scalar <c>ZabbixTlsAcceptModes?</c> parameter rejects an array literal with "Cannot convert
-    /// 'System.Object[]'").
-    /// </remarks>
-    [Parameter] public ZabbixTlsAcceptModes[]? TlsAccept { get; set; }
+    /// <remarks>The shape a generated command gives a <c>[Flags]</c> field: one value, a list combined by <see cref="ZabbixFlagsAttribute{TEnum}"/>.</remarks>
+    [Parameter]
+    [ZabbixFlags<ZabbixTlsAcceptModes>]
+    public ZabbixTlsAcceptModes? TlsAccept { get; set; }
 
     /// <summary>The pre-shared-key identity autoregistering agents must present (<c>tls_psk_identity</c>).</summary>
     [Parameter] public string? TlsPskIdentity { get; set; }
@@ -37,7 +34,7 @@ public sealed class SetZbxAutoregistrationCommand : ZabbixSingletonSetCmdlet<Zab
     /// <inheritdoc/>
     protected override ZabbixAutoregistrationUpdateRequest BuildRequest() => new()
     {
-        TlsAccept = TlsAccept is null ? null : TlsAccept.Aggregate(ZabbixTlsAcceptModes.None, (mask, mode) => mask | mode),
+        TlsAccept = TlsAccept,
         TlsPskIdentity = TlsPskIdentity,
         TlsPsk = TlsPsk is null ? null : new NetworkCredential(string.Empty, TlsPsk).Password,
     };

@@ -10,25 +10,25 @@ Gets the triggers that turn item values into problems.
 ### All (Default)
 
 ```
-Get-ZbxTrigger [-Limit <int>] [-SortField <string[]>] [-Id <ulong[]>] [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-Template <ZabbixReference<ZabbixTemplate>[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Item <ZabbixReference<ZabbixItem>[]>] [-Maintenance <ZabbixReference<ZabbixMaintenanceRecord>[]>] [-SelectGroups] [-SelectHostGroups] [-SelectTemplateGroups] [-SelectHosts] [-SelectItems] [-SelectFunctions] [-SelectDependencies] [-SelectDiscoveryRule] [-SelectLastEvent] [-SelectTags] [-SelectTriggerDiscovery] [-SelectDiscoveryData] [-SelectInheritedTags] [-Editable] [-ExpandExpression] [-SortOrder <ZabbixSortOrder[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxTrigger [-Limit <int>] [-SortField <string[]>] [-Id <ulong[]>] [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-Template <ZabbixReference<ZabbixTemplate>[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Item <ZabbixReference<ZabbixItem>[]>] [-Maintenance <ZabbixReference<ZabbixMaintenanceRecord>[]>] [-SelectGroups] [-SelectHostGroups] [-SelectTemplateGroups] [-SelectHosts] [-SelectItems] [-SelectFunctions] [-SelectDependencies] [-SelectDiscoveryRule] [-SelectLastEvent] [-SelectTags] [-SelectTriggerDiscovery] [-SelectDiscoveryData] [-SelectInheritedTags] [-Editable] [-ExpandExpression] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ### ByName
 
 ```
-Get-ZbxTrigger [-Name] <string[]> [-Limit <int>] [-SortField <string[]>] [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-Template <ZabbixReference<ZabbixTemplate>[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Item <ZabbixReference<ZabbixItem>[]>] [-Maintenance <ZabbixReference<ZabbixMaintenanceRecord>[]>] [-SelectGroups] [-SelectHostGroups] [-SelectTemplateGroups] [-SelectHosts] [-SelectItems] [-SelectFunctions] [-SelectDependencies] [-SelectDiscoveryRule] [-SelectLastEvent] [-SelectTags] [-SelectTriggerDiscovery] [-SelectDiscoveryData] [-SelectInheritedTags] [-Editable] [-ExpandExpression] [-SortOrder <ZabbixSortOrder[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxTrigger [-Name] <string[]> [-Limit <int>] [-SortField <string[]>] [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-Template <ZabbixReference<ZabbixTemplate>[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Item <ZabbixReference<ZabbixItem>[]>] [-Maintenance <ZabbixReference<ZabbixMaintenanceRecord>[]>] [-SelectGroups] [-SelectHostGroups] [-SelectTemplateGroups] [-SelectHosts] [-SelectItems] [-SelectFunctions] [-SelectDependencies] [-SelectDiscoveryRule] [-SelectLastEvent] [-SelectTags] [-SelectTriggerDiscovery] [-SelectDiscoveryData] [-SelectInheritedTags] [-Editable] [-ExpandExpression] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Get-ZbxTrigger [-SortField <string[]>] -Id <ulong[]> [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-Template <ZabbixReference<ZabbixTemplate>[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Item <ZabbixReference<ZabbixItem>[]>] [-Maintenance <ZabbixReference<ZabbixMaintenanceRecord>[]>] [-SelectGroups] [-SelectHostGroups] [-SelectTemplateGroups] [-SelectHosts] [-SelectItems] [-SelectFunctions] [-SelectDependencies] [-SelectDiscoveryRule] [-SelectLastEvent] [-SelectTags] [-SelectTriggerDiscovery] [-SelectDiscoveryData] [-SelectInheritedTags] [-Editable] [-ExpandExpression] [-SortOrder <ZabbixSortOrder[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxTrigger [-SortField <string[]>] -Id <ulong[]> [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-Template <ZabbixReference<ZabbixTemplate>[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Item <ZabbixReference<ZabbixItem>[]>] [-Maintenance <ZabbixReference<ZabbixMaintenanceRecord>[]>] [-SelectGroups] [-SelectHostGroups] [-SelectTemplateGroups] [-SelectHosts] [-SelectItems] [-SelectFunctions] [-SelectDependencies] [-SelectDiscoveryRule] [-SelectLastEvent] [-SelectTags] [-SelectTriggerDiscovery] [-SelectDiscoveryData] [-SelectInheritedTags] [-Editable] [-ExpandExpression] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ### ByFilter
 
 ```
-Get-ZbxTrigger [-SortField <string[]>] -Filter <ZabbixTriggerGetParameters> [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-Template <ZabbixReference<ZabbixTemplate>[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Item <ZabbixReference<ZabbixItem>[]>] [-Maintenance <ZabbixReference<ZabbixMaintenanceRecord>[]>] [-SelectGroups] [-SelectHostGroups] [-SelectTemplateGroups] [-SelectHosts] [-SelectItems] [-SelectFunctions] [-SelectDependencies] [-SelectDiscoveryRule] [-SelectLastEvent] [-SelectTags] [-SelectTriggerDiscovery] [-SelectDiscoveryData] [-SelectInheritedTags] [-Editable] [-ExpandExpression] [-SortOrder <ZabbixSortOrder[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxTrigger [-SortField <string[]>] -Filter <ZabbixTriggerGetParameters> [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-Template <ZabbixReference<ZabbixTemplate>[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Item <ZabbixReference<ZabbixItem>[]>] [-Maintenance <ZabbixReference<ZabbixMaintenanceRecord>[]>] [-SelectGroups] [-SelectHostGroups] [-SelectTemplateGroups] [-SelectHosts] [-SelectItems] [-SelectFunctions] [-SelectDependencies] [-SelectDiscoveryRule] [-SelectLastEvent] [-SelectTags] [-SelectTriggerDiscovery] [-SelectDiscoveryData] [-SelectInheritedTags] [-Editable] [-ExpandExpression] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -465,7 +465,7 @@ Ascending or descending, one per -SortField field (sortorder); a list shorter th
 
 | | |
 | --- | --- |
-| Type | `ZabbixSortOrder[]` |
+| Type | `ListSortDirection[]` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

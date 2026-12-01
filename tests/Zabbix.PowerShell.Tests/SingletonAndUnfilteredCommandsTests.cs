@@ -457,4 +457,27 @@ public sealed class SingletonAndUnfilteredCommandsTests
         Assert.Equal("system.uname", check.GetProperty("key_").GetString());
         Assert.Equal("10050", check.GetProperty("ports").GetString());
     }
+
+    [Fact]
+    public async Task The_singleton_Sets_take_flags_as_a_list_and_AdditionalProperty_as_a_generated_Set_does()
+    {
+        // The hand-written singletons keep the generated Set-'s shape: a [Flags] field takes a list, and
+        // -AdditionalProperty sends a field no parameter names.
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("authentication.update", """["passwd_check_rules"]""").On("autoregistration.update", "true").On("housekeeping.update", """["hk_events_mode"]""");
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run run = shell.Invoke("""
+            Set-ZbxAuthentication -PasswordCheckRules Case, Digits -Confirm:$false
+            Set-ZbxAutoregistration -TlsAccept Unencrypted, Psk -Confirm:$false
+            Set-ZbxHousekeeping -AdditionalProperty @{ hk_events_mode = 1 } -Confirm:$false
+            """);
+
+        Assert.Empty(run.Errors);
+        Assert.Equal(((int)(ZabbixPasswordCheckRules.Case | ZabbixPasswordCheckRules.Digits)).ToString(System.Globalization.CultureInfo.InvariantCulture),
+            Assert.Single(server.ParamsOf("authentication.update")).GetProperty("passwd_check_rules").ToString());
+        Assert.Equal("3", Assert.Single(server.ParamsOf("autoregistration.update")).GetProperty("tls_accept").ToString());
+        Assert.Equal("1", Assert.Single(server.ParamsOf("housekeeping.update")).GetProperty("hk_events_mode").ToString());
+    }
 }

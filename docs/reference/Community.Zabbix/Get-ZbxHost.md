@@ -10,25 +10,25 @@ Gets the hosts that Zabbix monitors.
 ### All (Default)
 
 ```
-Get-ZbxHost [-Id <ulong[]>] [-Limit <int>] [-SortField <string[]>] [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-SelectHostGroups] [-SelectDiscoveryData] [-SelectDiscoveryRules] [-SelectParentTemplates] [-SelectItems] [-SelectTriggers] [-SelectGraphs] [-SelectMacros] [-SelectDashboards] [-SelectInterfaces] [-SelectInventory] [-SelectHttpTests] [-SelectDiscoveryRule] [-SelectTags] [-SelectInheritedTags] [-SelectValueMaps] [-Editable] [-SortOrder <ZabbixSortOrder[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxHost [-Limit <int>] [-SortField <string[]>] [-Id <ulong[]>] [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-Proxy <ZabbixReference<ZabbixProxy>[]>] [-ProxyGroup <ZabbixReference<ZabbixProxyGroup>[]>] [-Template <ZabbixReference<ZabbixTemplate>[]>] [-Interface <ZabbixReference<ZabbixHostInterface>[]>] [-Item <ZabbixReference<ZabbixItem>[]>] [-Trigger <ZabbixReference<ZabbixTrigger>[]>] [-Maintenance <ZabbixReference<ZabbixMaintenanceRecord>[]>] [-Graph <ZabbixReference<ZabbixGraph>[]>] [-DiscoveredService <ZabbixReference<ZabbixDiscoveredService>[]>] [-HttpTestId <ulong[]>] [-SelectInheritedTags] [-SelectTags] [-SelectValueMaps] [-SelectParentTemplates] [-SelectMacros] [-SelectGroups] [-SelectHostGroups] [-SelectItems] [-SelectDiscoveries] [-SelectTriggers] [-SelectGraphs] [-SelectDashboards] [-SelectInterfaces] [-SelectInventory] [-SelectHttpTests] [-SelectDiscoveryRule] [-SelectHostDiscovery] [-SelectDiscoveryData] [-SelectDiscoveryRules] [-Editable] [-Severity <ZabbixSeverity[]>] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ### ByName
 
 ```
-Get-ZbxHost [-Name] <string[]> [-Limit <int>] [-SortField <string[]>] [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-SelectHostGroups] [-SelectDiscoveryData] [-SelectDiscoveryRules] [-SelectParentTemplates] [-SelectItems] [-SelectTriggers] [-SelectGraphs] [-SelectMacros] [-SelectDashboards] [-SelectInterfaces] [-SelectInventory] [-SelectHttpTests] [-SelectDiscoveryRule] [-SelectTags] [-SelectInheritedTags] [-SelectValueMaps] [-Editable] [-SortOrder <ZabbixSortOrder[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxHost [-Name] <string[]> [-Limit <int>] [-SortField <string[]>] [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-Proxy <ZabbixReference<ZabbixProxy>[]>] [-ProxyGroup <ZabbixReference<ZabbixProxyGroup>[]>] [-Template <ZabbixReference<ZabbixTemplate>[]>] [-Interface <ZabbixReference<ZabbixHostInterface>[]>] [-Item <ZabbixReference<ZabbixItem>[]>] [-Trigger <ZabbixReference<ZabbixTrigger>[]>] [-Maintenance <ZabbixReference<ZabbixMaintenanceRecord>[]>] [-Graph <ZabbixReference<ZabbixGraph>[]>] [-DiscoveredService <ZabbixReference<ZabbixDiscoveredService>[]>] [-HttpTestId <ulong[]>] [-SelectInheritedTags] [-SelectTags] [-SelectValueMaps] [-SelectParentTemplates] [-SelectMacros] [-SelectGroups] [-SelectHostGroups] [-SelectItems] [-SelectDiscoveries] [-SelectTriggers] [-SelectGraphs] [-SelectDashboards] [-SelectInterfaces] [-SelectInventory] [-SelectHttpTests] [-SelectDiscoveryRule] [-SelectHostDiscovery] [-SelectDiscoveryData] [-SelectDiscoveryRules] [-Editable] [-Severity <ZabbixSeverity[]>] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Get-ZbxHost -Id <ulong[]> [-SortField <string[]>] [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-SelectHostGroups] [-SelectDiscoveryData] [-SelectDiscoveryRules] [-SelectParentTemplates] [-SelectItems] [-SelectTriggers] [-SelectGraphs] [-SelectMacros] [-SelectDashboards] [-SelectInterfaces] [-SelectInventory] [-SelectHttpTests] [-SelectDiscoveryRule] [-SelectTags] [-SelectInheritedTags] [-SelectValueMaps] [-Editable] [-SortOrder <ZabbixSortOrder[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxHost [-SortField <string[]>] -Id <ulong[]> [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-Proxy <ZabbixReference<ZabbixProxy>[]>] [-ProxyGroup <ZabbixReference<ZabbixProxyGroup>[]>] [-Template <ZabbixReference<ZabbixTemplate>[]>] [-Interface <ZabbixReference<ZabbixHostInterface>[]>] [-Item <ZabbixReference<ZabbixItem>[]>] [-Trigger <ZabbixReference<ZabbixTrigger>[]>] [-Maintenance <ZabbixReference<ZabbixMaintenanceRecord>[]>] [-Graph <ZabbixReference<ZabbixGraph>[]>] [-DiscoveredService <ZabbixReference<ZabbixDiscoveredService>[]>] [-HttpTestId <ulong[]>] [-SelectInheritedTags] [-SelectTags] [-SelectValueMaps] [-SelectParentTemplates] [-SelectMacros] [-SelectGroups] [-SelectHostGroups] [-SelectItems] [-SelectDiscoveries] [-SelectTriggers] [-SelectGraphs] [-SelectDashboards] [-SelectInterfaces] [-SelectInventory] [-SelectHttpTests] [-SelectDiscoveryRule] [-SelectHostDiscovery] [-SelectDiscoveryData] [-SelectDiscoveryRules] [-Editable] [-Severity <ZabbixSeverity[]>] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ### ByFilter
 
 ```
-Get-ZbxHost -Filter <ZabbixHostGetParameters> [-SortField <string[]>] [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-SelectHostGroups] [-SelectDiscoveryData] [-SelectDiscoveryRules] [-SelectParentTemplates] [-SelectItems] [-SelectTriggers] [-SelectGraphs] [-SelectMacros] [-SelectDashboards] [-SelectInterfaces] [-SelectInventory] [-SelectHttpTests] [-SelectDiscoveryRule] [-SelectTags] [-SelectInheritedTags] [-SelectValueMaps] [-Editable] [-SortOrder <ZabbixSortOrder[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxHost [-SortField <string[]>] -Filter <ZabbixHostGetParameters> [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-Proxy <ZabbixReference<ZabbixProxy>[]>] [-ProxyGroup <ZabbixReference<ZabbixProxyGroup>[]>] [-Template <ZabbixReference<ZabbixTemplate>[]>] [-Interface <ZabbixReference<ZabbixHostInterface>[]>] [-Item <ZabbixReference<ZabbixItem>[]>] [-Trigger <ZabbixReference<ZabbixTrigger>[]>] [-Maintenance <ZabbixReference<ZabbixMaintenanceRecord>[]>] [-Graph <ZabbixReference<ZabbixGraph>[]>] [-DiscoveredService <ZabbixReference<ZabbixDiscoveredService>[]>] [-HttpTestId <ulong[]>] [-SelectInheritedTags] [-SelectTags] [-SelectValueMaps] [-SelectParentTemplates] [-SelectMacros] [-SelectGroups] [-SelectHostGroups] [-SelectItems] [-SelectDiscoveries] [-SelectTriggers] [-SelectGraphs] [-SelectDashboards] [-SelectInterfaces] [-SelectInventory] [-SelectHttpTests] [-SelectDiscoveryRule] [-SelectHostDiscovery] [-SelectDiscoveryData] [-SelectDiscoveryRules] [-Editable] [-Severity <ZabbixSeverity[]>] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -74,7 +74,7 @@ Get-ZbxHost -Group 'Linux servers' -CountOutput
 
 ### -Name
 
-The hosts' technical names, each matched exactly, as Zabbix stores it; * and ? are wildcards, and a pattern ignores case; brackets are literal. A piped name selects the same way.
+The objects' names, each matched exactly, as Zabbix stores it; * and ? are wildcards, and a pattern ignores case; brackets are literal. A piped name selects the same way.
 
 | | |
 | --- | --- |
@@ -87,39 +87,9 @@ The hosts' technical names, each matched exactly, as Zabbix stores it; * and ? a
 | Pipeline input | False |
 | Wildcards | True |
 
-### -Id
-
-The hosts' ids; piped objects carrying a HostId bind here, and a piped id selects the same way.
-
-| | |
-| --- | --- |
-| Type | `ulong[]` |
-| Parameter sets | ById, All |
-| Aliases | HostId |
-| Required | True, False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | True (ByPropertyName) |
-| Wildcards | False |
-
-### -Filter
-
-The full selection, as host.get's own parameters.
-
-| | |
-| --- | --- |
-| Type | `ZabbixHostGetParameters` |
-| Parameter sets | ByFilter |
-| Aliases | none |
-| Required | True |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
 ### -Limit
 
-At most this many hosts.
+At most this many objects.
 
 | | |
 | --- | --- |
@@ -147,9 +117,39 @@ Sort by these fields, in order (sortfield); Tab completes the fields host.get so
 | Pipeline input | False |
 | Wildcards | False |
 
+### -Id
+
+The objects' ids; piped objects carrying HostId bind here, and a piped id selects the same way.
+
+| | |
+| --- | --- |
+| Type | `ulong[]` |
+| Parameter sets | ById, All |
+| Aliases | HostId |
+| Required | True, False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | True (ByPropertyName) |
+| Wildcards | False |
+
+### -Filter
+
+The full selection, as host.get's own parameters (a typed record; a hashtable with the API's field names casts to it).
+
+| | |
+| --- | --- |
+| Type | `ZabbixHostGetParameters` |
+| Parameter sets | ByFilter |
+| Aliases | none |
+| Required | True |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
 ### -Group
 
-Only hosts in these host groups: ids, names, or objects (e.g. from Get-ZbxHostGroup).
+Filters by hostgroup: ids, names, or objects (e.g. from Get-ZbxHostGroup). From the pipeline it takes the GroupId of a piped hostgroup or of an object that is not a Zabbix record; another Zabbix record's GroupId is ignored. Wire field groupids.
 
 | | |
 | --- | --- |
@@ -162,13 +162,148 @@ Only hosts in these host groups: ids, names, or objects (e.g. from Get-ZbxHostGr
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -SelectHostGroups
+### -Proxy
 
-Select host groups. Wire field selectHostGroups.
+Filters by proxy: ids, names, or objects (e.g. from Get-ZbxProxy). From the pipeline it takes the ProxyId of a piped proxy or of an object that is not a Zabbix record; another Zabbix record's ProxyId is ignored. Wire field proxyids.
 
 | | |
 | --- | --- |
-| Type | `SwitchParameter` |
+| Type | `ZabbixReference<ZabbixProxy>[]` |
+| Parameter sets | (All) |
+| Aliases | ProxyId |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | True (ByPropertyName) |
+| Wildcards | False |
+
+### -ProxyGroup
+
+Filters by proxygroup: ids, names, or objects (e.g. from Get-ZbxProxyGroup). From the pipeline it takes the ProxyGroupId of a piped proxygroup or of an object that is not a Zabbix record; another Zabbix record's ProxyGroupId is ignored. Wire field proxy_groupids.
+
+| | |
+| --- | --- |
+| Type | `ZabbixReference<ZabbixProxyGroup>[]` |
+| Parameter sets | (All) |
+| Aliases | ProxyGroupId |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | True (ByPropertyName) |
+| Wildcards | False |
+
+### -Template
+
+Filters by template: ids, names, or objects (e.g. from Get-ZbxTemplate). From the pipeline it takes the TemplateId of a piped template or of an object that is not a Zabbix record; another Zabbix record's TemplateId is ignored. Wire field templateids.
+
+| | |
+| --- | --- |
+| Type | `ZabbixReference<ZabbixTemplate>[]` |
+| Parameter sets | (All) |
+| Aliases | TemplateId |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | True (ByPropertyName) |
+| Wildcards | False |
+
+### -Interface
+
+Filters by hostinterface: ids, names, or objects (e.g. from Get-ZbxHostInterface). From the pipeline it takes the InterfaceId of a piped hostinterface or of an object that is not a Zabbix record; another Zabbix record's InterfaceId is ignored. Wire field interfaceids.
+
+| | |
+| --- | --- |
+| Type | `ZabbixReference<ZabbixHostInterface>[]` |
+| Parameter sets | (All) |
+| Aliases | InterfaceId |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | True (ByPropertyName) |
+| Wildcards | False |
+
+### -Item
+
+Filters by item: ids, names, or objects (e.g. from Get-ZbxItem). From the pipeline it takes the ItemId of a piped item or of an object that is not a Zabbix record; another Zabbix record's ItemId is ignored. Wire field itemids.
+
+| | |
+| --- | --- |
+| Type | `ZabbixReference<ZabbixItem>[]` |
+| Parameter sets | (All) |
+| Aliases | ItemId |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | True (ByPropertyName) |
+| Wildcards | False |
+
+### -Trigger
+
+Filters by trigger: ids, names, or objects (e.g. from Get-ZbxTrigger). From the pipeline it takes the TriggerId of a piped trigger or of an object that is not a Zabbix record; another Zabbix record's TriggerId is ignored. Wire field triggerids.
+
+| | |
+| --- | --- |
+| Type | `ZabbixReference<ZabbixTrigger>[]` |
+| Parameter sets | (All) |
+| Aliases | TriggerId |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | True (ByPropertyName) |
+| Wildcards | False |
+
+### -Maintenance
+
+Filters by maintenance: ids, names, or objects (e.g. from Get-ZbxMaintenance). From the pipeline it takes the MaintenanceId of a piped maintenance or of an object that is not a Zabbix record; another Zabbix record's MaintenanceId is ignored. Wire field maintenanceids.
+
+| | |
+| --- | --- |
+| Type | `ZabbixReference<ZabbixMaintenanceRecord>[]` |
+| Parameter sets | (All) |
+| Aliases | MaintenanceId |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | True (ByPropertyName) |
+| Wildcards | False |
+
+### -Graph
+
+Filters by graph: ids, names, or objects (e.g. from Get-ZbxGraph). From the pipeline it takes the GraphId of a piped graph or of an object that is not a Zabbix record; another Zabbix record's GraphId is ignored. Wire field graphids.
+
+| | |
+| --- | --- |
+| Type | `ZabbixReference<ZabbixGraph>[]` |
+| Parameter sets | (All) |
+| Aliases | GraphId |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | True (ByPropertyName) |
+| Wildcards | False |
+
+### -DiscoveredService
+
+Filters by dservice: ids, names, or objects (e.g. from Get-ZbxDiscoveredService). From the pipeline it takes the DiscoveredServiceId of a piped dservice or of an object that is not a Zabbix record; another Zabbix record's DiscoveredServiceId is ignored. Wire field dserviceids.
+
+| | |
+| --- | --- |
+| Type | `ZabbixReference<ZabbixDiscoveredService>[]` |
+| Parameter sets | (All) |
+| Aliases | DiscoveredServiceId |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | True (ByPropertyName) |
+| Wildcards | False |
+
+### -HttpTestId
+
+Filters by raw httptestids (ids only: the object type these ids refer to varies, so names cannot be resolved). Wire field httptestids.
+
+| | |
+| --- | --- |
+| Type | `ulong[]` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -177,174 +312,9 @@ Select host groups. Wire field selectHostGroups.
 | Pipeline input | False |
 | Wildcards | False |
 
-### -SelectDiscoveryData
+### -SelectInheritedTags
 
-Select the discovery data of a discovered host (7.4+). Wire field selectDiscoveryData.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectDiscoveryRules
-
-Select the discovery rules that discovered the host (7.4+). Wire field selectDiscoveryRules.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectParentTemplates
-
-Select parent templates. Wire field selectParentTemplates.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectItems
-
-Select items. Wire field selectItems.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectTriggers
-
-Select triggers. Wire field selectTriggers.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectGraphs
-
-Select graphs. Wire field selectGraphs.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectMacros
-
-Select macros. Wire field selectMacros.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectDashboards
-
-Select dashboards. Wire field selectDashboards.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectInterfaces
-
-Select interfaces. Wire field selectInterfaces.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectInventory
-
-Select inventory. Wire field selectInventory.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectHttpTests
-
-Select http tests. Wire field selectHttpTests.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectDiscoveryRule
-
-Select discovery rule. Wire field selectDiscoveryRule.
+Return an inheritedTags property with the tags found on the templates linked to the host.
 
 | | |
 | --- | --- |
@@ -359,22 +329,7 @@ Select discovery rule. Wire field selectDiscoveryRule.
 
 ### -SelectTags
 
-Select tags. Wire field selectTags.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectInheritedTags
-
-Select inherited tags. Wire field selectInheritedTags.
+Adds the host's tags under `tags`.
 
 | | |
 | --- | --- |
@@ -389,7 +344,247 @@ Select inherited tags. Wire field selectInheritedTags.
 
 ### -SelectValueMaps
 
-Select value maps. Wire field selectValueMaps.
+Return a valuemaps property with the value maps defined on the host.
+
+| | |
+| --- | --- |
+| Type | `SwitchParameter` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -SelectParentTemplates
+
+Return a parentTemplates property with the templates linked to the host, including how each was linked. Supports count.
+
+| | |
+| --- | --- |
+| Type | `SwitchParameter` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -SelectMacros
+
+Return a macros property with the host's user macros.
+
+| | |
+| --- | --- |
+| Type | `SwitchParameter` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -SelectGroups
+
+Deprecated alias that returns the host groups in a groups property; use the host groups subselect instead. Zabbix 7.4 and later ignore it, so the client refuses it there.
+
+| | |
+| --- | --- |
+| Type | `SwitchParameter` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -SelectHostGroups
+
+Adds the groups the host is a member of under `hostgroups`.
+
+| | |
+| --- | --- |
+| Type | `SwitchParameter` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -SelectItems
+
+Adds the host's items under `items`. Supports count.
+
+| | |
+| --- | --- |
+| Type | `SwitchParameter` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -SelectDiscoveries
+
+Deprecated: adds the host's low-level discovery rules under `discoveries`. Supports count. Use the discovery rules subselect instead.
+
+| | |
+| --- | --- |
+| Type | `SwitchParameter` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -SelectTriggers
+
+Adds the host's triggers under `triggers`. Supports count.
+
+| | |
+| --- | --- |
+| Type | `SwitchParameter` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -SelectGraphs
+
+Adds the host's graphs under `graphs`. Supports count.
+
+| | |
+| --- | --- |
+| Type | `SwitchParameter` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -SelectDashboards
+
+Return a dashboards property with the host's dashboards. Supports count.
+
+| | |
+| --- | --- |
+| Type | `SwitchParameter` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -SelectInterfaces
+
+Adds the host's interfaces under `interfaces`. Supports count.
+
+| | |
+| --- | --- |
+| Type | `SwitchParameter` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -SelectInventory
+
+Adds the host's inventory record under `inventory`.
+
+| | |
+| --- | --- |
+| Type | `SwitchParameter` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -SelectHttpTests
+
+Adds the host's web scenarios under `httpTests`. Supports count.
+
+| | |
+| --- | --- |
+| Type | `SwitchParameter` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -SelectDiscoveryRule
+
+Adds the low-level discovery rule that created the host under `discoveryRule`.
+
+| | |
+| --- | --- |
+| Type | `SwitchParameter` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -SelectHostDiscovery
+
+Deprecated: return a hostDiscovery property linking a discovered host to its host prototype. Use the discovery data subselect instead.
+
+| | |
+| --- | --- |
+| Type | `SwitchParameter` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -SelectDiscoveryData
+
+Return a discoveryData property linking a discovered host to the host prototype it came from, with its discovery status and pending delete or disable times.
+
+| | |
+| --- | --- |
+| Type | `SwitchParameter` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -SelectDiscoveryRules
+
+Return a discoveryRules property with the host's low-level discovery rules. Supports count.
 
 | | |
 | --- | --- |
@@ -404,11 +599,26 @@ Select value maps. Wire field selectValueMaps.
 
 ### -Editable
 
-Only hosts the current user can edit. Wire field editable.
+Only objects the current user can edit. Wire field editable.
 
 | | |
 | --- | --- |
 | Type | `SwitchParameter` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -Severity
+
+Only the problems or events of these severities: one or more of NotClassified, Information, Warning, Average, High and Disaster. Wire field severities.
+
+| | |
+| --- | --- |
+| Type | `ZabbixSeverity[]` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -423,7 +633,7 @@ Ascending or descending, one per -SortField field (sortorder); a list shorter th
 
 | | |
 | --- | --- |
-| Type | `ZabbixSortOrder[]` |
+| Type | `ListSortDirection[]` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -557,10 +767,20 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 - `ulong[]`: Bound to -Id (ByPropertyName).
 - `ZabbixReference<ZabbixHostGroup>[]`: Bound to -Group (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
+- `ZabbixReference<ZabbixProxy>[]`: Bound to -Proxy (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
+- `ZabbixReference<ZabbixProxyGroup>[]`: Bound to -ProxyGroup (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
+- `ZabbixReference<ZabbixTemplate>[]`: Bound to -Template (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
+- `ZabbixReference<ZabbixHostInterface>[]`: Bound to -Interface (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
+- `ZabbixReference<ZabbixItem>[]`: Bound to -Item (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
+- `ZabbixReference<ZabbixTrigger>[]`: Bound to -Trigger (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
+- `ZabbixReference<ZabbixMaintenanceRecord>[]`: Bound to -Maintenance (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
+- `ZabbixReference<ZabbixGraph>[]`: Bound to -Graph (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
+- `ZabbixReference<ZabbixDiscoveredService>[]`: Bound to -DiscoveredService (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 
 ## OUTPUTS
 
 - `ZabbixHost`: Represents a Zabbix host object.
+- `long`: A number.
 
 ## RELATED LINKS
 

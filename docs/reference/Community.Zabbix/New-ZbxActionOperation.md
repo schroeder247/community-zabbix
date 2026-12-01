@@ -151,7 +151,7 @@ Message to send, including its subject, body, and media type; required when the 
 
 ### -OperationMessageGroup
 
-User groups whose members receive the message. Ids, names, or objects (e.g. from Get-ZbxUserGroup).
+User groups whose members receive the message. Ids or objects (e.g. from Get-ZbxUserGroup).
 
 | | |
 | --- | --- |
@@ -166,7 +166,7 @@ User groups whose members receive the message. Ids, names, or objects (e.g. from
 
 ### -OperationMessageUser
 
-Users who receive the message. Ids, names, or objects (e.g. from Get-ZbxUser).
+Users who receive the message. Ids or objects (e.g. from Get-ZbxUser).
 
 | | |
 | --- | --- |
@@ -196,7 +196,7 @@ Script to run; required when the operation runs a script.
 
 ### -OperationCommandGroup
 
-Host groups on whose hosts the script runs. Ids, names, or objects (e.g. from Get-ZbxHostGroup).
+Host groups on whose hosts the script runs. Ids or objects (e.g. from Get-ZbxHostGroup).
 
 | | |
 | --- | --- |
@@ -211,7 +211,7 @@ Host groups on whose hosts the script runs. Ids, names, or objects (e.g. from Ge
 
 ### -OperationCommandHost
 
-Hosts on which the script runs; a host ID of 0 runs the script on the current host. Ids, names, or objects (e.g. from Get-ZbxHost).
+Hosts on which the script runs; a host ID of 0 runs the script on the current host. Ids or objects (e.g. from Get-ZbxHost).
 
 | | |
 | --- | --- |
@@ -226,7 +226,7 @@ Hosts on which the script runs; a host ID of 0 runs the script on the current ho
 
 ### -OperationGroup
 
-Host groups the host is added to or removed from; required for operations that change host group membership. Ids, names, or objects (e.g. from Get-ZbxHostGroup).
+Host groups the host is added to or removed from; required for operations that change host group membership. Ids or objects (e.g. from Get-ZbxHostGroup).
 
 | | |
 | --- | --- |
@@ -241,7 +241,7 @@ Host groups the host is added to or removed from; required for operations that c
 
 ### -OperationTemplate
 
-Templates linked to or unlinked from the host; required for operations that link or unlink templates. Ids, names, or objects (e.g. from Get-ZbxTemplate).
+Templates linked to or unlinked from the host; required for operations that link or unlink templates. Ids or objects (e.g. from Get-ZbxTemplate).
 
 | | |
 | --- | --- |

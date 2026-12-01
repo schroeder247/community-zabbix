@@ -80,7 +80,7 @@ Describe 'Community.Zabbix module against <_.Label> (<_.Url>)' -ForEach $servers
         }
 
         It 'refuses a bad id at binding' {
-            { Get-ZbxHost -Id 'web01' -ErrorAction Stop } | Should -Throw -ErrorId 'CannotConvertArgumentNoMessage,Community.Zabbix.PowerShell.Commands.GetZbxHostCommand'
+            { Get-ZbxHost -Id 'web01' -ErrorAction Stop } | Should -Throw -ErrorId 'CannotConvertArgumentNoMessage,Community.Zabbix.PowerShell.Commands.Generated.GetHostCommand'
         }
 
         It 'names an API failure by its kind, and a refused token connects nothing' {

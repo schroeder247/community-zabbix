@@ -10,25 +10,25 @@ Gets the network discovery rules that scan IP ranges for hosts and services.
 ### All (Default)
 
 ```
-Get-ZbxNetworkDiscoveryRule [-Limit <int>] [-SortField <string[]>] [-Id <ulong[]>] [-DiscoveredHost <ZabbixReference<ZabbixDiscoveredHost>[]>] [-DiscoveredService <ZabbixReference<ZabbixDiscoveredService>[]>] [-SelectDHosts] [-SelectNetworkDiscoveryChecks] [-Editable] [-SortOrder <ZabbixSortOrder[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxNetworkDiscoveryRule [-Limit <int>] [-SortField <string[]>] [-Id <ulong[]>] [-DiscoveredHost <ZabbixReference<ZabbixDiscoveredHost>[]>] [-DiscoveredService <ZabbixReference<ZabbixDiscoveredService>[]>] [-SelectDHosts] [-SelectNetworkDiscoveryChecks] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ### ByName
 
 ```
-Get-ZbxNetworkDiscoveryRule [-Name] <string[]> [-Limit <int>] [-SortField <string[]>] [-DiscoveredHost <ZabbixReference<ZabbixDiscoveredHost>[]>] [-DiscoveredService <ZabbixReference<ZabbixDiscoveredService>[]>] [-SelectDHosts] [-SelectNetworkDiscoveryChecks] [-Editable] [-SortOrder <ZabbixSortOrder[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxNetworkDiscoveryRule [-Name] <string[]> [-Limit <int>] [-SortField <string[]>] [-DiscoveredHost <ZabbixReference<ZabbixDiscoveredHost>[]>] [-DiscoveredService <ZabbixReference<ZabbixDiscoveredService>[]>] [-SelectDHosts] [-SelectNetworkDiscoveryChecks] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Get-ZbxNetworkDiscoveryRule [-SortField <string[]>] -Id <ulong[]> [-DiscoveredHost <ZabbixReference<ZabbixDiscoveredHost>[]>] [-DiscoveredService <ZabbixReference<ZabbixDiscoveredService>[]>] [-SelectDHosts] [-SelectNetworkDiscoveryChecks] [-Editable] [-SortOrder <ZabbixSortOrder[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxNetworkDiscoveryRule [-SortField <string[]>] -Id <ulong[]> [-DiscoveredHost <ZabbixReference<ZabbixDiscoveredHost>[]>] [-DiscoveredService <ZabbixReference<ZabbixDiscoveredService>[]>] [-SelectDHosts] [-SelectNetworkDiscoveryChecks] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ### ByFilter
 
 ```
-Get-ZbxNetworkDiscoveryRule [-SortField <string[]>] -Filter <ZabbixNetworkDiscoveryRuleGetParameters> [-DiscoveredHost <ZabbixReference<ZabbixDiscoveredHost>[]>] [-DiscoveredService <ZabbixReference<ZabbixDiscoveredService>[]>] [-SelectDHosts] [-SelectNetworkDiscoveryChecks] [-Editable] [-SortOrder <ZabbixSortOrder[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxNetworkDiscoveryRule [-SortField <string[]>] -Filter <ZabbixNetworkDiscoveryRuleGetParameters> [-DiscoveredHost <ZabbixReference<ZabbixDiscoveredHost>[]>] [-DiscoveredService <ZabbixReference<ZabbixDiscoveredService>[]>] [-SelectDHosts] [-SelectNetworkDiscoveryChecks] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -230,7 +230,7 @@ Ascending or descending, one per -SortField field (sortorder); a list shorter th
 
 | | |
 | --- | --- |
-| Type | `ZabbixSortOrder[]` |
+| Type | `ListSortDirection[]` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

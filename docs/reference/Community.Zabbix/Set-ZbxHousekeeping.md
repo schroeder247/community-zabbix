@@ -8,7 +8,7 @@ Changes how long the server keeps history, trends, events and records.
 ## SYNTAX
 
 ```
-Set-ZbxHousekeeping [-HousekeepingEventsMode <bool>] [-HousekeepingEventsTrigger <string>] [-HousekeepingEventsService <string>] [-HousekeepingEventsInternal <string>] [-HousekeepingEventsDiscovery <string>] [-HousekeepingEventsAutoregistration <string>] [-HousekeepingServicesMode <bool>] [-HousekeepingServices <string>] [-HousekeepingAuditMode <bool>] [-HousekeepingAudit <string>] [-HousekeepingSessionsMode <bool>] [-HousekeepingSessions <string>] [-HousekeepingHistoryMode <bool>] [-HousekeepingHistoryGlobal <bool>] [-HousekeepingHistory <string>] [-HousekeepingTrendsMode <bool>] [-HousekeepingTrendsGlobal <bool>] [-HousekeepingTrends <string>] [-CompressionStatus <bool>] [-CompressOlder <string>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxHousekeeping [-HousekeepingEventsMode <bool>] [-HousekeepingEventsTrigger <string>] [-HousekeepingEventsService <string>] [-HousekeepingEventsInternal <string>] [-HousekeepingEventsDiscovery <string>] [-HousekeepingEventsAutoregistration <string>] [-HousekeepingServicesMode <bool>] [-HousekeepingServices <string>] [-HousekeepingAuditMode <bool>] [-HousekeepingAudit <string>] [-HousekeepingSessionsMode <bool>] [-HousekeepingSessions <string>] [-HousekeepingHistoryMode <bool>] [-HousekeepingHistoryGlobal <bool>] [-HousekeepingHistory <string>] [-HousekeepingTrendsMode <bool>] [-HousekeepingTrendsGlobal <bool>] [-HousekeepingTrends <string>] [-CompressionStatus <bool>] [-CompressOlder <string>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -327,6 +327,21 @@ How old data must be before it is compressed (compress_older).
 | | |
 | --- | --- |
 | Type | `string` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -AdditionalProperty
+
+Extra fields merged onto the request last, winning over every parameter: keys are the API's field names (or the request's property names, case-insensitively); a nested value may be a hashtable or an array.
+
+| | |
+| --- | --- |
+| Type | `Hashtable` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

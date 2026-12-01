@@ -10,25 +10,25 @@ Gets the events that triggers, discovery and the server raised.
 ### All (Default)
 
 ```
-Get-ZbxEvent [-Limit <int>] [-SortField <string[]>] [-Id <ulong[]>] [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-ObjectId <ulong[]>] [-ActionUser <ZabbixReference<ZabbixUser>[]>] [-SelectAcknowledgesAlias] [-SelectAcknowledges] [-SelectAlertsAlias] [-SelectAlerts] [-SelectHosts] [-SelectRelatedObject] [-SelectSuppressionData] [-SelectTags] [-Editable] [-Severity <ZabbixSeverity[]>] [-From <DateTimeOffset>] [-Till <DateTimeOffset>] [-SortOrder <ZabbixSortOrder[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxEvent [-Limit <int>] [-SortField <string[]>] [-Id <ulong[]>] [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-ObjectId <ulong[]>] [-ActionUser <ZabbixReference<ZabbixUser>[]>] [-SelectAcknowledgesAlias] [-SelectAcknowledges] [-SelectAlertsAlias] [-SelectAlerts] [-SelectHosts] [-SelectRelatedObject] [-SelectSuppressionData] [-SelectTags] [-Editable] [-Severity <ZabbixSeverity[]>] [-From <DateTimeOffset>] [-Till <DateTimeOffset>] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ### ByName
 
 ```
-Get-ZbxEvent [-Name] <string[]> [-Limit <int>] [-SortField <string[]>] [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-ObjectId <ulong[]>] [-ActionUser <ZabbixReference<ZabbixUser>[]>] [-SelectAcknowledgesAlias] [-SelectAcknowledges] [-SelectAlertsAlias] [-SelectAlerts] [-SelectHosts] [-SelectRelatedObject] [-SelectSuppressionData] [-SelectTags] [-Editable] [-Severity <ZabbixSeverity[]>] [-From <DateTimeOffset>] [-Till <DateTimeOffset>] [-SortOrder <ZabbixSortOrder[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxEvent [-Name] <string[]> [-Limit <int>] [-SortField <string[]>] [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-ObjectId <ulong[]>] [-ActionUser <ZabbixReference<ZabbixUser>[]>] [-SelectAcknowledgesAlias] [-SelectAcknowledges] [-SelectAlertsAlias] [-SelectAlerts] [-SelectHosts] [-SelectRelatedObject] [-SelectSuppressionData] [-SelectTags] [-Editable] [-Severity <ZabbixSeverity[]>] [-From <DateTimeOffset>] [-Till <DateTimeOffset>] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Get-ZbxEvent [-SortField <string[]>] -Id <ulong[]> [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-ObjectId <ulong[]>] [-ActionUser <ZabbixReference<ZabbixUser>[]>] [-SelectAcknowledgesAlias] [-SelectAcknowledges] [-SelectAlertsAlias] [-SelectAlerts] [-SelectHosts] [-SelectRelatedObject] [-SelectSuppressionData] [-SelectTags] [-Editable] [-Severity <ZabbixSeverity[]>] [-From <DateTimeOffset>] [-Till <DateTimeOffset>] [-SortOrder <ZabbixSortOrder[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxEvent [-SortField <string[]>] -Id <ulong[]> [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-ObjectId <ulong[]>] [-ActionUser <ZabbixReference<ZabbixUser>[]>] [-SelectAcknowledgesAlias] [-SelectAcknowledges] [-SelectAlertsAlias] [-SelectAlerts] [-SelectHosts] [-SelectRelatedObject] [-SelectSuppressionData] [-SelectTags] [-Editable] [-Severity <ZabbixSeverity[]>] [-From <DateTimeOffset>] [-Till <DateTimeOffset>] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ### ByFilter
 
 ```
-Get-ZbxEvent [-SortField <string[]>] -Filter <ZabbixEventGetParameters> [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-ObjectId <ulong[]>] [-ActionUser <ZabbixReference<ZabbixUser>[]>] [-SelectAcknowledgesAlias] [-SelectAcknowledges] [-SelectAlertsAlias] [-SelectAlerts] [-SelectHosts] [-SelectRelatedObject] [-SelectSuppressionData] [-SelectTags] [-Editable] [-Severity <ZabbixSeverity[]>] [-From <DateTimeOffset>] [-Till <DateTimeOffset>] [-SortOrder <ZabbixSortOrder[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxEvent [-SortField <string[]>] -Filter <ZabbixEventGetParameters> [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-ObjectId <ulong[]>] [-ActionUser <ZabbixReference<ZabbixUser>[]>] [-SelectAcknowledgesAlias] [-SelectAcknowledges] [-SelectAlertsAlias] [-SelectAlerts] [-SelectHosts] [-SelectRelatedObject] [-SelectSuppressionData] [-SelectTags] [-Editable] [-Severity <ZabbixSeverity[]>] [-From <DateTimeOffset>] [-Till <DateTimeOffset>] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -385,7 +385,7 @@ Ascending or descending, one per -SortField field (sortorder); a list shorter th
 
 | | |
 | --- | --- |
-| Type | `ZabbixSortOrder[]` |
+| Type | `ListSortDirection[]` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

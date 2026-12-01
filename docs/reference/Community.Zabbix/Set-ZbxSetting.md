@@ -8,19 +8,19 @@ Changes the frontend's global settings.
 ## SYNTAX
 
 ```
-Set-ZbxSetting [-Request] <ZabbixSettingsUpdateRequest> [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxSetting [-Request] <ZabbixSettingsUpdateRequest> [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-The Set-ZbxSetting cmdlet changes the global settings with settings.update. -Request is a ZabbixSettingsUpdateRequest that carries only the settings to change; a hashtable casts to it, keyed by its property names or the API's field names. Every setting left out keeps its value. The command writes the settings as read back after the update, and -WhatIf shows what would change.
+The Set-ZbxSetting cmdlet changes the global settings with settings.update. -Request is a ZabbixSettingsUpdateRequest that carries only the settings to change; a hashtable casts to it, keyed by its property names or the API's field names. Every setting left out keeps its value. With -PassThru, the command writes the settings as read back after the update, and -WhatIf shows what would change.
 
 ## EXAMPLES
 
 ### Example 1: Change the work period
 
 ```powershell
-Set-ZbxSetting -Request @{ WorkPeriod = '1-5,08:00-18:00' } | Select-Object WorkPeriod
+Set-ZbxSetting -Request @{ WorkPeriod = '1-5,08:00-18:00' } -PassThru | Select-Object WorkPeriod
 ```
 
 Monday to Friday, 08:00 to 18:00; graphs shade the rest of the week as non-working time.
@@ -48,6 +48,21 @@ The fields to change.
 | Position | 0 |
 | Default value | None |
 | Pipeline input | True (ByValue) |
+| Wildcards | False |
+
+### -AdditionalProperty
+
+Extra fields merged onto the request last, winning over every parameter: keys are the API's field names (or the request's property names, case-insensitively); a nested value may be a hashtable or an array.
+
+| | |
+| --- | --- |
+| Type | `Hashtable` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
 | Wildcards | False |
 
 ### -Force

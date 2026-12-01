@@ -336,7 +336,7 @@ public sealed class GetSelectionOptionsTests
             .Where(p => p.Name.StartsWith("Select", StringComparison.Ordinal) && !p.IsDefined(typeof(ObsoleteAttribute), inherit: false)
                 && !p.IsDefined(typeof(ZabbixUnsupportedAttribute), inherit: false))
             .Select(p => p.Name)];
-        string[] parameters = [.. typeof(Community.Zabbix.PowerShell.Commands.GetZbxHostCommand).GetProperties().Select(p => p.Name)];
+        string[] parameters = [.. typeof(Community.Zabbix.PowerShell.Commands.Generated.GetHostCommand).GetProperties().Select(p => p.Name)];
 
         Assert.Empty(options.Except(parameters));
     }

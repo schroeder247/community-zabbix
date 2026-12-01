@@ -10,25 +10,25 @@ Gets the network maps that draw hosts and their problems.
 ### All (Default)
 
 ```
-Get-ZbxMap [-Limit <int>] [-SortField <string[]>] [-Id <ulong[]>] [-User <ZabbixReference<ZabbixUser>[]>] [-SelectElements] [-SelectShapes] [-SelectLines] [-SelectLinks] [-SelectIconMap] [-SelectUrls] [-SelectUsers] [-SelectUserGroups] [-Editable] [-SortOrder <ZabbixSortOrder[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxMap [-Limit <int>] [-SortField <string[]>] [-Id <ulong[]>] [-User <ZabbixReference<ZabbixUser>[]>] [-SelectElements] [-SelectShapes] [-SelectLines] [-SelectLinks] [-SelectIconMap] [-SelectUrls] [-SelectUsers] [-SelectUserGroups] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ### ByName
 
 ```
-Get-ZbxMap [-Name] <string[]> [-Limit <int>] [-SortField <string[]>] [-User <ZabbixReference<ZabbixUser>[]>] [-SelectElements] [-SelectShapes] [-SelectLines] [-SelectLinks] [-SelectIconMap] [-SelectUrls] [-SelectUsers] [-SelectUserGroups] [-Editable] [-SortOrder <ZabbixSortOrder[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxMap [-Name] <string[]> [-Limit <int>] [-SortField <string[]>] [-User <ZabbixReference<ZabbixUser>[]>] [-SelectElements] [-SelectShapes] [-SelectLines] [-SelectLinks] [-SelectIconMap] [-SelectUrls] [-SelectUsers] [-SelectUserGroups] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Get-ZbxMap [-SortField <string[]>] -Id <ulong[]> [-User <ZabbixReference<ZabbixUser>[]>] [-SelectElements] [-SelectShapes] [-SelectLines] [-SelectLinks] [-SelectIconMap] [-SelectUrls] [-SelectUsers] [-SelectUserGroups] [-Editable] [-SortOrder <ZabbixSortOrder[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxMap [-SortField <string[]>] -Id <ulong[]> [-User <ZabbixReference<ZabbixUser>[]>] [-SelectElements] [-SelectShapes] [-SelectLines] [-SelectLinks] [-SelectIconMap] [-SelectUrls] [-SelectUsers] [-SelectUserGroups] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ### ByFilter
 
 ```
-Get-ZbxMap [-SortField <string[]>] -Filter <ZabbixMapGetParameters> [-User <ZabbixReference<ZabbixUser>[]>] [-SelectElements] [-SelectShapes] [-SelectLines] [-SelectLinks] [-SelectIconMap] [-SelectUrls] [-SelectUsers] [-SelectUserGroups] [-Editable] [-SortOrder <ZabbixSortOrder[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxMap [-SortField <string[]>] -Filter <ZabbixMapGetParameters> [-User <ZabbixReference<ZabbixUser>[]>] [-SelectElements] [-SelectShapes] [-SelectLines] [-SelectLinks] [-SelectIconMap] [-SelectUrls] [-SelectUsers] [-SelectUserGroups] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -294,7 +294,7 @@ Ascending or descending, one per -SortField field (sortorder); a list shorter th
 
 | | |
 | --- | --- |
-| Type | `ZabbixSortOrder[]` |
+| Type | `ListSortDirection[]` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

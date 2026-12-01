@@ -10,25 +10,25 @@ Gets the scripts that users and actions run.
 ### All (Default)
 
 ```
-Get-ZbxScript [-Limit <int>] [-SortField <string[]>] [-Id <ulong[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>] [-SelectGroups] [-SelectHostGroups] [-SelectHosts] [-SelectActions] [-Editable] [-SortOrder <ZabbixSortOrder[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxScript [-Limit <int>] [-SortField <string[]>] [-Id <ulong[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>] [-SelectGroups] [-SelectHostGroups] [-SelectHosts] [-SelectActions] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ### ByName
 
 ```
-Get-ZbxScript [-Name] <string[]> [-Limit <int>] [-SortField <string[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>] [-SelectGroups] [-SelectHostGroups] [-SelectHosts] [-SelectActions] [-Editable] [-SortOrder <ZabbixSortOrder[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxScript [-Name] <string[]> [-Limit <int>] [-SortField <string[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>] [-SelectGroups] [-SelectHostGroups] [-SelectHosts] [-SelectActions] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Get-ZbxScript [-SortField <string[]>] -Id <ulong[]> [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>] [-SelectGroups] [-SelectHostGroups] [-SelectHosts] [-SelectActions] [-Editable] [-SortOrder <ZabbixSortOrder[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxScript [-SortField <string[]>] -Id <ulong[]> [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>] [-SelectGroups] [-SelectHostGroups] [-SelectHosts] [-SelectActions] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ### ByFilter
 
 ```
-Get-ZbxScript [-SortField <string[]>] -Filter <ZabbixScriptGetParameters> [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>] [-SelectGroups] [-SelectHostGroups] [-SelectHosts] [-SelectActions] [-Editable] [-SortOrder <ZabbixSortOrder[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxScript [-SortField <string[]>] -Filter <ZabbixScriptGetParameters> [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>] [-SelectGroups] [-SelectHostGroups] [-SelectHosts] [-SelectActions] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -264,7 +264,7 @@ Ascending or descending, one per -SortField field (sortorder); a list shorter th
 
 | | |
 | --- | --- |
-| Type | `ZabbixSortOrder[]` |
+| Type | `ListSortDirection[]` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

@@ -14,11 +14,18 @@ namespace Community.Zabbix.PowerShell;
 /// <c>[Cmdlet]</c> attribute carries <c>ConfirmImpact.Medium</c>, the same contract every generated
 /// <c>New-</c>/<c>Set-Zbx&lt;Entity&gt;</c> uses), one update call, then, with <c>-PassThru</c>, one
 /// <see cref="GetAsync"/> read-back so it writes the settings object the way <see cref="ZabbixSingletonGetCmdlet{TEntity}"/>
-/// does; without it a sink.
+/// does; without it a sink. <c>-AdditionalProperty</c> is merged onto the request last, as on every generated
+/// <c>Set-</c>, so a field a newer Zabbix adds is sent without a new parameter.
 /// </summary>
 /// <typeparam name="TRequest">What <c>.update</c> takes.</typeparam>
 public abstract class ZabbixSingletonSetCmdlet<TRequest> : ZabbixServerCmdlet
+    where TRequest : notnull
 {
+    /// <summary>Extra fields merged onto the request last, winning over every parameter: keys are the API's field
+    /// names (or the request's property names, case-insensitively); a nested value may be a hashtable or an array.</summary>
+    [Parameter]
+    public System.Collections.Hashtable? AdditionalProperty { get; set; }
+
     /// <summary>
     /// Changes without a confirmation prompt; <c>-WhatIf</c> and an explicit <c>-Confirm</c> still apply
     /// (<see cref="ZabbixCmdlet.ShouldProcessUnlessForced"/>).
@@ -43,7 +50,7 @@ public abstract class ZabbixSingletonSetCmdlet<TRequest> : ZabbixServerCmdlet
     private async Task<object?> UpdateAndReadBackAsync(CancellationToken cancellationToken)
     {
         await PrepareRequestAsync(cancellationToken).ConfigureAwait(false);
-        await UpdateAsync(ZabbixClient, BuildRequest(), cancellationToken).ConfigureAwait(false);
+        await UpdateAsync(ZabbixClient, ZabbixPropertyOverrides.Apply(BuildRequest(), AdditionalProperty), cancellationToken).ConfigureAwait(false);
         return PassThru ? await GetAsync(cancellationToken).ConfigureAwait(false) : null;
     }
 

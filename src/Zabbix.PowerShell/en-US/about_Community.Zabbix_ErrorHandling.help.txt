@@ -52,7 +52,7 @@ LONG DESCRIPTION
 
         try { Get-ZbxHost -Name 'no-such-host' -ErrorAction Stop }
         catch { $_.FullyQualifiedErrorId; $_.CategoryInfo.Category }
-        # ZabbixNameNotFound,Community.Zabbix.PowerShell.Commands.GetZbxHostCommand
+        # ZabbixNameNotFound,Community.Zabbix.PowerShell.Commands.Generated.GetHostCommand
         # ObjectNotFound
 
     Connect-ZbxServer proves a token or a user name and password before it

@@ -36,8 +36,10 @@ public sealed class SetZbxAuthenticationCommand : ZabbixSingletonSetCmdlet<Zabbi
     /// <summary>The minimum password length (<c>passwd_min_length</c>).</summary>
     [Parameter] public int? PasswordMinLength { get; set; }
 
-    /// <summary>Which password strength rules apply (<c>passwd_check_rules</c>).</summary>
-    [Parameter] public ZabbixPasswordCheckRules? PasswordCheckRules { get; set; }
+    /// <summary>Which password strength rules apply (<c>passwd_check_rules</c>); several as a list, e.g. <c>-PasswordCheckRules Case,Digits</c>.</summary>
+    [Parameter]
+    [ZabbixFlags<ZabbixPasswordCheckRules>]
+    public ZabbixPasswordCheckRules? PasswordCheckRules { get; set; }
 
     /// <summary>The user group a JIT-provisioned but unmapped user lands in (<c>disabled_usrgrpid</c>): an id, a name, or the object (e.g. from Get-ZbxUserGroup).</summary>
     [Parameter]

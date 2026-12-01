@@ -130,8 +130,31 @@ public sealed record ZabbixReference<TEntity>
 [AttributeUsage(AttributeTargets.Property | AttributeTargets.Field, AllowMultiple = false)]
 internal sealed class ZabbixReferenceAttribute<TEntity> : ArgumentTransformationAttribute
 {
+    /// <summary>
+    /// Whether the parameter takes ids and objects only (a nested-record builder's, which talks to no server and so
+    /// resolves no name): a name is then refused here, the parameter's binding error, not an error out of the command.
+    /// </summary>
+    public bool IdsOnly { get; set; }
+
     /// <inheritdoc/>
     public override object? Transform(EngineIntrinsics engineIntrinsics, object? inputData)
+        => IdsOnly ? RefuseNames(TransformAny(inputData)) : TransformAny(inputData);
+
+    private static object? RefuseNames(object? transformed)
+    {
+        foreach (ZabbixReference<TEntity> reference in transformed switch { ZabbixReference<TEntity> one => [one], ZabbixReference<TEntity>[] many => many, _ => [] })
+        {
+            if (reference.Id is null)
+            {
+                string noun = typeof(TEntity).Name["Zabbix".Length..];
+                throw new ArgumentTransformationMetadataException(string.Create(CultureInfo.InvariantCulture,
+                    $"'{reference.Name}' is a name, and a nested-record builder resolves no names: give the {noun}'s id, or the object itself (e.g. from Get-Zbx{noun})."));
+            }
+        }
+        return transformed;
+    }
+
+    private static object? TransformAny(object? inputData)
     {
         // A [pscustomobject] stays wrapped: its members live on the PSObject (TryFrom reads the id from them).
         object? input = inputData is PSObject { BaseObject: not PSCustomObject } wrapped && wrapped.BaseObject is not TEntity ? wrapped.BaseObject : inputData;

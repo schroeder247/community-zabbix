@@ -83,7 +83,7 @@ public abstract class ZabbixGetCmdlet<TEntity, TParameters> : ZabbixServerCmdlet
     /// <c>-SortField</c> leaves the rest at the API's own default (ascending).
     /// </summary>
     [Parameter]
-    public ZabbixSortOrder[]? SortOrder { get; set; }
+    public System.ComponentModel.ListSortDirection[]? SortOrder { get; set; }
 
     /// <summary>Substring matches (<c>search</c>): a hashtable of wire field name to a substring or an array of substrings.</summary>
     [Parameter]
@@ -139,7 +139,7 @@ public abstract class ZabbixGetCmdlet<TEntity, TParameters> : ZabbixServerCmdlet
         for (int i = 0; i < sorted.Length; i++)
         {
             System.ComponentModel.ListSortDirection direction = SortOrder is { Length: > 0 } orders
-                ? i < orders.Length ? orders[i].ToDirection() : System.ComponentModel.ListSortDirection.Ascending
+                ? i < orders.Length ? orders[i] : System.ComponentModel.ListSortDirection.Ascending
                 : current is { } held && i < held.Count ? held[i].Direction : System.ComponentModel.ListSortDirection.Ascending;
             sorted[i] = new(fields[i], direction);
         }

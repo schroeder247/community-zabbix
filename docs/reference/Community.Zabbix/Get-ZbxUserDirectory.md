@@ -10,25 +10,25 @@ Gets the user directories that users authenticate against.
 ### All (Default)
 
 ```
-Get-ZbxUserDirectory [-Limit <int>] [-SortField <string[]>] [-Id <ulong[]>] [-SelectUserGroups] [-SelectProvisionMedia] [-SelectProvisionGroups] [-SortOrder <ZabbixSortOrder[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxUserDirectory [-Limit <int>] [-SortField <string[]>] [-Id <ulong[]>] [-SelectUserGroups] [-SelectProvisionMedia] [-SelectProvisionGroups] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ### ByName
 
 ```
-Get-ZbxUserDirectory [-Name] <string[]> [-Limit <int>] [-SortField <string[]>] [-SelectUserGroups] [-SelectProvisionMedia] [-SelectProvisionGroups] [-SortOrder <ZabbixSortOrder[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxUserDirectory [-Name] <string[]> [-Limit <int>] [-SortField <string[]>] [-SelectUserGroups] [-SelectProvisionMedia] [-SelectProvisionGroups] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Get-ZbxUserDirectory [-SortField <string[]>] -Id <ulong[]> [-SelectUserGroups] [-SelectProvisionMedia] [-SelectProvisionGroups] [-SortOrder <ZabbixSortOrder[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxUserDirectory [-SortField <string[]>] -Id <ulong[]> [-SelectUserGroups] [-SelectProvisionMedia] [-SelectProvisionGroups] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ### ByFilter
 
 ```
-Get-ZbxUserDirectory [-SortField <string[]>] -Filter <ZabbixUserDirectoryGetParameters> [-SelectUserGroups] [-SelectProvisionMedia] [-SelectProvisionGroups] [-SortOrder <ZabbixSortOrder[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxUserDirectory [-SortField <string[]>] -Filter <ZabbixUserDirectoryGetParameters> [-SelectUserGroups] [-SelectProvisionMedia] [-SelectProvisionGroups] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -181,7 +181,7 @@ Ascending or descending, one per -SortField field (sortorder); a list shorter th
 
 | | |
 | --- | --- |
-| Type | `ZabbixSortOrder[]` |
+| Type | `ListSortDirection[]` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

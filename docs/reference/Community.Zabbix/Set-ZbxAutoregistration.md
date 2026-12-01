@@ -8,7 +8,7 @@ Changes which connections active agents may autoregister over.
 ## SYNTAX
 
 ```
-Set-ZbxAutoregistration [-TlsAccept <ZabbixTlsAcceptModes[]>] [-TlsPskIdentity <string>] [-TlsPsk <SecureString>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxAutoregistration [-TlsAccept <ZabbixTlsAcceptModes>] [-TlsPskIdentity <string>] [-TlsPsk <SecureString>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -41,7 +41,7 @@ Which incoming connection encryption modes autoregistration accepts (tls_accept)
 
 | | |
 | --- | --- |
-| Type | `ZabbixTlsAcceptModes[]` |
+| Type | `ZabbixTlsAcceptModes` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -72,6 +72,21 @@ The pre-shared key itself (tls_psk), as a hex string.
 | | |
 | --- | --- |
 | Type | `SecureString` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -AdditionalProperty
+
+Extra fields merged onto the request last, winning over every parameter: keys are the API's field names (or the request's property names, case-insensitively); a nested value may be a hashtable or an array.
+
+| | |
+| --- | --- |
+| Type | `Hashtable` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
