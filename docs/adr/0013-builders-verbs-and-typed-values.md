@@ -236,3 +236,13 @@ await builder.Build().RunAsync();
 - Each step moves its tests, documents, samples and the modules with it, in this order: the typed key's name, the wire client, the agents, the proxies and the listener, the API client, and the requests.
 - `Zabbix.Wire` takes the DI and configuration-binding packages its standalone builder composes, as `Zabbix.Sdk` already does for its client.
 - The modules keep their commands.
+
+## Amendment (2026-12-01): one `Build()` path
+
+- Every standalone builder's `Build()` runs one core, `ZabbixOptionsCheck.Build` (internal, in Abstractions).
+  - It builds the container with `ValidateOnBuild` and `ValidateScopes`, runs the host's start validators
+    (`IStartupValidator`), and resolves the component.
+  - A registration that can't be built, or options that don't validate, become `InvalidOperationException` with the
+    failure inside.
+  - A constructor that composes in a container of its own (`new ZabbixClient(endpoint, token)`) runs the same core and
+    throws `ArgumentException` instead.

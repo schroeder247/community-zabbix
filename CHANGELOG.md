@@ -855,6 +855,10 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   one core, so `ZabbixWireClient.CreateBuilder().Build()` also runs the host's start validators and turns a
   registration it can't build into `InvalidOperationException`. A proxy option out of range is refused once, by its own
   rule (`OfflineBuffer` from 1 to 720 hours), and a push agent on the EF store with `DropNewest` is refused at `Build()`.
+- **The package pairs, recorded.** The decisions register and ADR 0004 count 41 `InternalsVisibleTo` pairs, twelve of
+  them between separately versioned packages. The three newly recorded are `Zabbix.Abstractions` to the EF store and to
+  `Zabbix.Agent.DotNet`, and `Zabbix.Agent` to `Zabbix.Agent.DotNet`. They stay a documented divergence, with the
+  family pinned to one version, until the shared pieces go public or into shared source.
 
 ### Known limitations
 

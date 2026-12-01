@@ -22,7 +22,7 @@ Each rule is enforced by the build or a test, not by review.
 
 | Rule | Enforced by | Microsoft reference |
 | --- | --- | --- |
-| A file's namespace is its project's `RootNamespace` plus its folder path. The SDK libraries are rooted at `Community.Zabbix`; a project whose types all live in one deeper namespace is rooted there (`Community.Zabbix.PowerShell`, `Community.Zabbix.Storage.EntityFrameworkCore`, `Community.Zabbix.Generator`), as `Microsoft.Extensions.Logging.Abstractions` is rooted at `Microsoft.Extensions.Logging`. Move the file, not the namespace. | IDE0130 at error (`.editorconfig`) | Learn, IDE0130 "Namespace does not match folder structure"; dotnet/runtime's `src/libraries/*/src` layout |
+| A file's namespace is its project's `RootNamespace` plus its folder path. The SDK libraries are rooted at `Community.Zabbix`; a project whose types all live in one deeper namespace is rooted there (`Community.Zabbix.PowerShell`, `Community.Zabbix.Generator`), as `Microsoft.Extensions.Logging.Abstractions` is rooted at `Microsoft.Extensions.Logging`. Move the file, not the namespace. | IDE0130 at error (`.editorconfig`) | Learn, IDE0130 "Namespace does not match folder structure"; dotnet/runtime's `src/libraries/*/src` layout |
 | `Add*` extensions on `IServiceCollection`, and every verb on an `IZabbix…Builder` they return, stay in the library's root namespace (`Community.Zabbix`), never `Microsoft.Extensions.DependencyInjection` and never a layer's sub-namespace. | `DesignConformanceTests.Every_add_extension_lives_in_the_root_namespace`, `Every_builder_verb_lives_in_the_root_namespace` | Learn, "Options pattern guidance for .NET library authors", Namespace guidance: "DO NOT use the `Microsoft.Extensions.DependencyInjection` namespace for non-official Microsoft packages" |
 | One public type per file, the file named after the type: `Name_N.cs` for a generic sharing its name with a non-generic type (`ZabbixQuery_2.cs`), `Name.Part.cs` for a part of a partial type declared elsewhere (`ZabbixHostClient.MassUpdate.cs`). One cmdlet per file under `Commands/`. A small internal helper may stay beside its user. | `DesignConformanceTests.Layout` (no allow-list entries) | dotnet/runtime's source layout (`ImmutableArray_1.cs`, `String.Manipulation.cs`) |
 | Nothing a build writes is committed: the JSON context, the module manifests' export lists, the MAML help, the types/format views and the reference pages are written under `obj/`/`bin/` only; docfx reads the reference pages from the modules' Release `obj/`. | CI `build` job: `git diff --exit-code` and an empty `git status --porcelain` after the build and the format check | dotnet/runtime's generated-sources check (a build that changes the tree fails) |
@@ -95,3 +95,17 @@ repositories commonly keep their help. The build writes it (HelpGen's `ZabbixBui
 text changes, and deletes the page of a command that is gone. The rule that a build leaves the tree clean still holds,
 so a change that alters a command's help without committing its regenerated page fails CI. Every other generated file
 stays under `obj/` and `bin/`.
+
+## Amendment (2026-12-01): the pairs counted again, and the EF store's root
+
+- The tree has 41 `InternalsVisibleTo` pairs. Twelve are between NuGet packages that version separately: the nine
+  above, plus `Zabbix.Abstractions` to `Zabbix.Agent.Storage.EntityFrameworkCore` and to `Zabbix.Agent.DotNet`, and
+  `Zabbix.Agent` to `Zabbix.Agent.DotNet`. Three run from a library to a PowerShell module (`Zabbix.Abstractions` to
+  each module), two between the modules, two to build-time tools, and 22 to test projects, the five samples' among them.
+- The three new library pairs join the nine as a divergence until they're closed
+  ([decisions register](../design/decisions.md#documented-divergences-to-be-closed)). The EF store reads the clock's
+  exact form. `Zabbix.Agent.DotNet` reads the agent's meter rules and listener, and the platform's words. Until then
+  the family ships at one version, pinned exactly at pack time.
+- The EF store package is rooted at `Community.Zabbix`, like the other SDK libraries. Its builder verbs are in
+  `Community.Zabbix` (row 2) and its store's types under `Storage/EntityFrameworkCore/`, so row 1's examples no longer
+  name it.

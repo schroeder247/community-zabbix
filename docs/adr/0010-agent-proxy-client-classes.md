@@ -267,3 +267,9 @@ into `Items`, so the modules program against the SDK as an application does.
   the same class in a host.
 - Documentation: the guides lead with the constructor. A later change restructures them.
 - `Wire` logs all carry the category `Community.Zabbix.ZabbixWireClient`, since the classes beneath it are internal.
+
+## Amendment (2026-12-01): the listener's start
+
+- `ZabbixListener` isn't a `ZabbixComponent`, but it follows §3's rule. Its `StartAsync` throws
+  `InvalidOperationException` saying what to set, with the `OptionsValidationException` inside, where it threw the
+  `OptionsValidationException` itself before.
