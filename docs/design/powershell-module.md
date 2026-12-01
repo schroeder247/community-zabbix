@@ -352,9 +352,8 @@ each module's compiled metadata, generated code included, and holds it to that.
   text in Zabbix's `ServerActive` grammar (`'a;b'` fails over, `'a,b'` is two independent
   destinations, each sent every value); a list given there is one HA cluster too. `Get-ZbxAgentItem -Agent` is an
   agent, a `DnsEndPoint` whose port is 10050 when the text names none.
-- **Objects the operation needs** (not the pipeline): `await ListAsync(ZabbixClient.X.GetAsync(p, ct), ct)` compiles
-  against both shapes of a generated client (stream or list), as `WriteAll` does; the generator's shape switch is a
-  recompile.
+- **Objects the operation needs** (not the pipeline): `await ZabbixClient.X.GetAsync(p, ct)`, the list a read answers in
+  one reply ([decisions.md](decisions.md), "A list read is one reply").
 - **References** resolve with `ResolveAsync` inside the operation: one `.get` for all names; a name that matches nothing
   is `ZabbixReferenceNotFound`, a name that matches several (item names repeat across hosts) `ZabbixReferenceAmbiguous`
   — a name never picks one of several objects to change. Shapes for the entities the commands refer to are in
@@ -362,9 +361,10 @@ each module's compiled metadata, generated code included, and holds it to that.
 - **The server's own protocol** (`Get-ZbxQueue`, `Test-ZbxItem`, `Send-ZbxData`…) finds the trapper with
   `ResolveTrapperAsync(-Server)`: the command's `-Server`, else `Connect-ZbxServer -Trapper`, else the active HA node
   from `hanode.get` — the frontend's own rule (`ZBase.php`), never the API host with a guessed port. The wire runs
-  over every node of that list in order, through one connection (`ZabbixWireLinks.Open`, a `ZabbixWireLink`) that the
-  command opens for its call and disposes when the call ends (`ZabbixServerWireCmdlet.CallWireAsync`), so certificate
-  mode's key is released then; an active proxy session holds its own until it stops. `Send-ZbxData -Server` needs no
+  over every node of that list in order, through a `ZabbixWireClient` built from its options (the nodes, the
+  `Connection`, the token and the `Resilience` of the retry words) that composes its own connection, and that the command
+  disposes when the call ends (`ZabbixServerWireCmdlet.CallWireAsync`), so certificate mode's key is released then; an
+  active proxy session holds its own link (`ZabbixWireLinks.Open`, a `ZabbixWireLink`) until it stops. `Send-ZbxData -Server` needs no
   connection: the sender protocol carries no credentials.
   The token it sends as `sid` is the connection's own (`ZabbixConnection.GetTokenAsync`: API token or login session;
   `trapper_auth.c` takes both). `Send-ZbxData` sends the pipeline's values in one call, which the wire client frames

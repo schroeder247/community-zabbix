@@ -74,7 +74,7 @@ public sealed class CopyZbxItemCommand : ZabbixServerCmdlet
             HostIds = [sourceId],
             Filter = Key is { Length: > 0 } ? new() { Key = [.. Key.Select(key => ZabbixItemKey.Parse(key))] } : null,
         };
-        IReadOnlyList<ZabbixItem> items = await ListAsync(ZabbixClient.Items.GetAsync(itemParameters, cancellationToken), cancellationToken).ConfigureAwait(false);
+        IReadOnlyList<ZabbixItem> items = await ZabbixClient.Items.GetAsync(itemParameters, cancellationToken).ConfigureAwait(false);
         foreach (string missing in (Key ?? []).Where(key => !items.Any(item => string.Equals(item.Key?.ToString(), key, StringComparison.Ordinal))))
         {
             ZabbixPipeline.Current?.Post(new ErrorWrite(new ErrorRecord(new ItemNotFoundException($"{SourceHost} has no item with the key '{missing}'"),
@@ -82,7 +82,7 @@ public sealed class CopyZbxItemCommand : ZabbixServerCmdlet
         }
         if (items.Count == 0) return [];
 
-        IReadOnlyList<ZabbixHost> targets = await ListAsync(ZabbixClient.Hosts.GetAsync(new ZabbixHostGetParameters { HostIds = [.. targetIds] }, cancellationToken), cancellationToken).ConfigureAwait(false);
+        IReadOnlyList<ZabbixHost> targets = await ZabbixClient.Hosts.GetAsync(new ZabbixHostGetParameters { HostIds = [.. targetIds] }, cancellationToken).ConfigureAwait(false);
         string document = await ZabbixClient.Configuration.ExportAsync(
             new ZabbixConfigurationExportRequest { Format = "json", Options = new ZabbixConfigurationExportOptionRequest { Hosts = [sourceId] } },
             cancellationToken).ConfigureAwait(false);
@@ -116,6 +116,6 @@ public sealed class CopyZbxItemCommand : ZabbixServerCmdlet
             HostIds = [.. targets.Select(target => target.HostId!.Value)],
             Filter = new() { Key = [.. items.Select(item => item.Key).OfType<ZabbixItemKey>()] },
         };
-        return await ListAsync(ZabbixClient.Items.GetAsync(copied, cancellationToken), cancellationToken).ConfigureAwait(false);
+        return await ZabbixClient.Items.GetAsync(copied, cancellationToken).ConfigureAwait(false);
     }
 }

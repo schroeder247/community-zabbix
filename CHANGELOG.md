@@ -797,6 +797,10 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   search condition set by its wire name, or read from JSON, sets the typed member that holds it (still sent as written
   until the member is set after it). `ZabbixClientOptions.MaxResponseContentBytes` validates up to `int.MaxValue`, the
   most one buffer holds; a larger value passed validation and was silently capped.
+- **Breaking: module internals.** `Import-ZbxConfiguration` asks its `deleteMissing` question from the typed rules, not
+  serialized text. The wire commands build their `ZabbixWireClient` from its options, so it composes and disposes its own
+  connection. The protected `ZabbixServerCmdlet.ListAsync` overloads and
+  `ZabbixCmdlet.WriteAll(Func<CancellationToken, IAsyncEnumerable<T>>)` are removed; await the typed call.
 
 ### Known limitations
 

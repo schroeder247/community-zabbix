@@ -3,7 +3,6 @@
 using System.Management.Automation;
 using System.Net;
 using System.Security;
-using Community.Zabbix.Protocol;
 
 namespace Community.Zabbix.PowerShell;
 
@@ -147,7 +146,8 @@ public abstract class ZabbixServerWireCmdlet : ZabbixServerCmdlet, IZabbixTlsPar
     /// nodes <see cref="ZabbixServerCmdlet.ResolveTrapperAsync"/> answers, tried in order, over <see cref="TrapperOptions"/>,
     /// authenticated with this connection's own token (an API token or the login session; <c>trapper_auth.c</c> takes
     /// both, per <c>CZabbixServer.php</c>). The call is tried once, or retried as <c>-MaximumRetryCount</c> asks. The wire
-    /// and its connection live for the call: disposing them releases what certificate mode read. Call inside an operation.
+    /// client composes its connection from its options and lives for the call: disposing it releases what certificate mode
+    /// read. Call inside an operation.
     /// </summary>
     /// <typeparam name="T">What the call answers.</typeparam>
     /// <param name="server">The command's <c>-Server</c>, if any.</param>
@@ -162,15 +162,20 @@ public abstract class ZabbixServerWireCmdlet : ZabbixServerCmdlet, IZabbixTlsPar
         IReadOnlyList<DnsEndPoint> nodes = await ResolveTrapperAsync(server, cancellationToken).ConfigureAwait(false);
         string? token = await Connected.GetTokenAsync(cancellationToken).ConfigureAwait(false);
         if (!string.IsNullOrEmpty(token)) RequireTokenProtected(nodes, options);
-        using ZabbixWireLink link = ZabbixWireLinks.Open(nodes, options, Connected.Time, Connected.Loggers);
-        using var wire = new ZabbixWireClient(link.AsExchange(), new ZabbixWireClientOptions { Server = string.Join(';', nodes.Distinct().Select(ZabbixEndPoint.Format)), Token = token, Resilience = ZabbixRetryParameters.Wire(this) },
-            Connected.Loggers, Connected.Time, meters: null);
+        using ZabbixWireClient wire = ZabbixWireLinks.OpenClient(new ZabbixWireClientOptions
+        {
+            Server = string.Join(';', nodes.Distinct().Select(ZabbixEndPoint.Format)),
+            Connection = options,
+            Token = token,
+            AllowUnencryptedCredentials = Connected.AllowsUnencryptedCredentials,
+            Resilience = ZabbixRetryParameters.Wire(this),
+        }, Connected.Loggers, Connected.Time);
         return await call(wire, cancellationToken).ConfigureAwait(false);
     }
 
-    // The rule of ZabbixWireClientOptions.AllowUnencryptedCredentials, which a client over a given link doesn't apply: the
-    // token goes unencrypted only to nodes on this machine, unless the connection allows it. Every node is checked, since a
-    // failover can reach any of them, before anything is written.
+    // The rule of ZabbixWireClientOptions.AllowUnencryptedCredentials, which the client applies too: checked here first, so
+    // the refusal names this module's parameters. The token goes unencrypted only to nodes on this machine, unless the
+    // connection allows it. Every node is checked, since a failover can reach any of them, before anything is written.
     private void RequireTokenProtected(IReadOnlyList<DnsEndPoint> nodes, ZabbixConnectionOptions options)
     {
         if (Connected.AllowsUnencryptedCredentials || options.Tls?.Mode is ZabbixTlsConnectMode.Psk or ZabbixTlsConnectMode.Certificate) return;

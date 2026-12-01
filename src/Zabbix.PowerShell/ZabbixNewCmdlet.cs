@@ -6,9 +6,9 @@ namespace Community.Zabbix.PowerShell;
 
 /// <summary>
 /// Provides the base of every <c>New-Zbx&lt;Entity&gt;</c> cmdlet (the generator emits the derived classes). The derived
-/// class declares one <c>[Parameter]</c> per <c>*CreateRequest</c> field (never <c>Mandatory</c>, even for an
-/// API-required field: <c>-AdditionalProperty</c> may supply it, and the request is validated after the merge) and builds the
-/// request in <see cref="CreateAsync"/>. The base confirms with <see cref="Cmdlet.ShouldProcess(string, string)"/>
+/// class declares one <c>[Parameter]</c> per <c>*CreateRequest</c> field (an API-required field is <c>Mandatory</c> in the
+/// <c>Fields</c> set and optional in the <c>AdditionalProperty</c> set, where <c>-AdditionalProperty</c> may supply it and
+/// the request is validated after the merge) and builds the request in <see cref="CreateAsync"/>. The base confirms with <see cref="Cmdlet.ShouldProcess(string, string)"/>
 /// alone (<c>ConfirmImpact.Medium</c>, below the default <c>$ConfirmPreference</c> of <c>High</c>, so an ordinary call
 /// prompts for nothing; <c>-WhatIf</c> previews, <c>-Confirm</c> asks), creates, then reads the created objects back in
 /// one <c>.get</c> and writes the entity, as <c>Get-Zbx&lt;Entity&gt;</c> does — always the entity, with no

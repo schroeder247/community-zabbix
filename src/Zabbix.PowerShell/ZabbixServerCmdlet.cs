@@ -258,24 +258,6 @@ public abstract class ZabbixServerCmdlet : ZabbixCmdlet
     }
 
     /// <summary>
-    /// The objects a generated client's <c>GetAsync</c> answers, as a list, whichever shape the client has (a stream or
-    /// a list): the same call compiles against both, so an operation that needs the objects (not the pipeline) survives
-    /// the generator's shape switch as a recompile, as <see cref="ZabbixCmdlet.WriteAll{T}(IAsyncEnumerable{T}, object?)"/> does.
-    /// </summary>
-    /// <typeparam name="T">The object.</typeparam>
-    /// <param name="source">The client's answer.</param>
-    /// <param name="cancellationToken">The operation's token.</param>
-    protected static async Task<IReadOnlyList<T>> ListAsync<T>(IAsyncEnumerable<T> source, CancellationToken cancellationToken)
-        => await source.ToListAsync(cancellationToken).ConfigureAwait(false);
-
-    /// <inheritdoc cref="ListAsync{T}(IAsyncEnumerable{T}, CancellationToken)"/>
-    protected static Task<IReadOnlyList<T>> ListAsync<T>(Task<IReadOnlyList<T>> source, CancellationToken cancellationToken)
-    {
-        ArgumentNullException.ThrowIfNull(source);
-        return source.WaitAsync(cancellationToken);
-    }
-
-    /// <summary>
     /// The server's trapper, as an ordered list of nodes (one HA cluster, tried in turn on failover):
     /// <paramref name="given"/>, else the connection's (<c>Connect-ZbxServer -Trapper</c>), else the active HA node's
     /// address and port from <c>hanode.get</c> — the frontend's own rule (<c>ZBase.php</c>: <c>$ZBX_SERVER</c>, else
@@ -294,7 +276,7 @@ public abstract class ZabbixServerCmdlet : ZabbixCmdlet
             Output = [ZabbixHANodeFields.Address, ZabbixHANodeFields.Port, ZabbixHANodeFields.Status],
             Filter = new() { ["status"] = (long)ZabbixHANodeStatus.Active },
         };
-        foreach (ZabbixHANode ha in await ListAsync(ZabbixClient.HANodes.GetAsync(active, cancellationToken), cancellationToken).ConfigureAwait(false))
+        foreach (ZabbixHANode ha in await ZabbixClient.HANodes.GetAsync(active, cancellationToken).ConfigureAwait(false))
         {
             if (!string.IsNullOrEmpty(ha.Address)) return [new DnsEndPoint(ha.Address, ha.Port?.Number ?? ZabbixWireClient.DefaultServerPort)];
         }

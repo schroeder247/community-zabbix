@@ -534,7 +534,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         code.Append("        return parameters;\n    }\n\n");
     }
 
-    // Query: the count when -CountOutput asks for it, else every page of the objects.
+    // Query: the count when -CountOutput asks for it, else the objects, which a list read answers in one reply.
     private static void EmitGetQuery(StringBuilder code, GetShape get)
     {
         string parametersType = get.ParametersType;
@@ -1474,8 +1474,9 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         // the text a typed field's parameter takes, parsed; a required one that's unbound has the placeholder below
         if (info.Parse is { } parse)
             return prop + " is null ? " + (!bang ? "null" : field.Kind == ZabbixTypedFields.Peers ? "[]" : "default") + " : " + parse + "(" + prop + ")";
-        // On a generated New-/Set- (serviceObject not null), a required field's own parameter is not Mandatory
-        // (EmitParameter) — -AdditionalProperty can always supply it instead (as for New-ZbxProxy -OperatingMode) — so the value here can genuinely be unbound (null) even though the
+        // On a generated New-/Set- (serviceObject not null), a required field's own parameter is Mandatory only in New-'s Fields
+        // set (EmitParameter): in the AdditionalProperty set, and on a Set-, -AdditionalProperty can supply it instead (as for
+        // New-ZbxProxy -OperatingMode) — so the value here can genuinely be unbound (null) even though the
         // record's own member is `required`. EmitRequiredFieldValidation (called before this expression runs) is
         // what actually enforces "required," with a clear error naming the field; the fallback below just avoids
         // building a request that would throw constructing it (id: "!.ToString()" NREs on null; struct: ".Value"

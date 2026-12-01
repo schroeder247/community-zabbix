@@ -11,11 +11,12 @@ using Community.Zabbix.Protocol;
 namespace Community.Zabbix.PowerShell.Tests;
 
 /// <summary>
-/// Certificate mode reads a private key and certificates from the TLS files into the connection a wire command opens
-/// (<see cref="ZabbixWireLinks"/>). Every command disposes that connection when its call ends, and an active proxy
-/// session when it stops, so the key's handle is released then rather than when the collector gets to it. Each test
-/// reads the certificate handles themselves (<see cref="ZabbixCertificateTrust.IsReleased"/>) of the link the command
-/// opened to a port of its own, where nothing listens, as the module announces it on its diagnostic listener.
+/// Certificate mode reads a private key and certificates from the TLS files into the connection a wire command opens:
+/// a link (<see cref="ZabbixWireLinks.Open"/>), or the one a wire client it builds composes (<see cref="ZabbixWireLinks.OpenClient"/>).
+/// Every command disposes it when its call ends, and an active proxy session when it stops, so the key's handle is
+/// released then rather than when the collector gets to it. Each test reads the certificate handles themselves
+/// (<see cref="ZabbixCertificateTrust.IsReleased"/>) of the connection the command opened to a port of its own, where
+/// nothing listens, through the link or the client the module announces on its diagnostic listener.
 /// </summary>
 public sealed class WireTrustReleaseTests : IDisposable, IObserver<DiagnosticListener>, IObserver<KeyValuePair<string, object?>>
 {
@@ -23,6 +24,7 @@ public sealed class WireTrustReleaseTests : IDisposable, IObserver<DiagnosticLis
     private readonly string _certificate;
     private readonly int _port = ClosedPort();
     private readonly ConcurrentQueue<ZabbixWireLink> _opened = new();
+    private readonly ConcurrentQueue<ZabbixWireClient> _clients = new();
     private readonly ConcurrentBag<IDisposable> _subscriptions = [];
 
     public WireTrustReleaseTests()
@@ -54,6 +56,7 @@ public sealed class WireTrustReleaseTests : IDisposable, IObserver<DiagnosticLis
     void IObserver<KeyValuePair<string, object?>>.OnNext(KeyValuePair<string, object?> value)
     {
         if (value is { Key: ZabbixWireLinks.LinkOpened, Value: ZabbixWireLink link }) _opened.Enqueue(link);
+        else if (value is { Key: ZabbixWireLinks.ClientOpened, Value: ZabbixWireClient client }) _clients.Enqueue(client);
     }
 
     void IObserver<DiagnosticListener>.OnCompleted()
@@ -84,8 +87,7 @@ public sealed class WireTrustReleaseTests : IDisposable, IObserver<DiagnosticLis
         Run run = shell.Invoke(command.Replace("{port}", Port(), StringComparison.Ordinal).Replace("{tls}", _certificate, StringComparison.Ordinal));
 
         Assert.NotEmpty(run.Errors);                                                                 // nothing listens: the exchange fails
-        ZabbixWireLink link = Assert.Single(Mine());
-        Assert.True(link.Trust!.IsReleased);
+        Assert.True(Assert.Single(Mine()).IsReleased);
     }
 
     [Theory]
@@ -103,8 +105,7 @@ public sealed class WireTrustReleaseTests : IDisposable, IObserver<DiagnosticLis
         Run run = shell.Invoke(command.Replace("{port}", Port(), StringComparison.Ordinal).Replace("{tls}", _certificate, StringComparison.Ordinal));
 
         Assert.NotEmpty(run.Errors);
-        ZabbixWireLink link = Assert.Single(Mine());
-        Assert.True(link.Trust!.IsReleased);
+        Assert.True(Assert.Single(Mine()).IsReleased);
     }
 
     [Fact]
@@ -115,12 +116,12 @@ public sealed class WireTrustReleaseTests : IDisposable, IObserver<DiagnosticLis
         try
         {
             Assert.Empty(started.Errors);
-            ZabbixWireLink link = Assert.Single(Mine());
-            Assert.False(link.Trust!.IsReleased);
+            ZabbixCertificateTrust trust = Assert.Single(Mine());
+            Assert.False(trust.IsReleased);
 
             shell.Invoke("Stop-ZbxActiveProxy probe -Confirm:$false");
 
-            Assert.True(link.Trust.IsReleased);
+            Assert.True(trust.IsReleased);
         }
         finally
         {
@@ -128,8 +129,13 @@ public sealed class WireTrustReleaseTests : IDisposable, IObserver<DiagnosticLis
         }
     }
 
-    // The links opened to this test's own port: tests run in parallel, and every link is announced to every listener.
-    private ZabbixWireLink[] Mine() => [.. _opened.Where(link => link.First.Port == _port)];
+    // The certificate trusts of the connections opened to this test's own port, a link's or a client's (read through the
+    // client): tests run in parallel, and every link and client is announced to every listener.
+    private ZabbixCertificateTrust[] Mine() =>
+    [
+        .. _opened.Where(link => link.First.Port == _port).Select(link => link.Trust!),
+        .. _clients.SelectMany(client => client.Links).Where(link => link.Entries[0].Node.Port == _port).Select(link => link.Trust!),
+    ];
 
     private string Port() => _port.ToString(System.Globalization.CultureInfo.InvariantCulture);
 

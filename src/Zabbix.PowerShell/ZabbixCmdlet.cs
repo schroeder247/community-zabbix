@@ -99,23 +99,6 @@ public abstract class ZabbixCmdlet : PSCmdlet, IDisposable
     }
 
     /// <summary>
-    /// <see cref="WriteAll{T}(Func{CancellationToken, Task{IReadOnlyList{T}}}, object?)"/> for a client that streams:
-    /// the stream is opened inside the operation with the stop token.
-    /// </summary>
-    /// <typeparam name="T">The element.</typeparam>
-    /// <param name="source">The call, given <see cref="StopToken"/>.</param>
-    /// <param name="target">What the command acts on, for the error record.</param>
-    protected bool WriteAll<T>(Func<CancellationToken, IAsyncEnumerable<T>> source, object? target)
-    {
-        ArgumentNullException.ThrowIfNull(source);
-        return Run<bool>(RunConnection, async (pipeline, cancellationToken) =>
-        {
-            await foreach (T item in source(cancellationToken).WithCancellation(cancellationToken).ConfigureAwait(false)) pipeline.Post(new OutputWrite(item));
-            return true;
-        }, out _, target);
-    }
-
-    /// <summary>
     /// <see cref="Cmdlet.ShouldProcess(string, string)"/>, except that <paramref name="force"/> skips its prompt (Learn,
     /// "Required Development Guidelines" RD04/RD05: a <c>Force</c> parameter "bypasses the calls to these two methods
     /// and proceeds with the operation … so that the cmdlet can be used in non-interactive scripts and hosts").

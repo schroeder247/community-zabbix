@@ -133,7 +133,7 @@ public sealed class ConfirmZbxProblemCommand : ZabbixTargetCmdlet<ZabbixProblem>
             IReadOnlyList<ulong> changed = await ZabbixClient.Events.AcknowledgeAsync(request, cancellationToken).ConfigureAwait(false);
             if (!PassThru || changed.Count == 0) return (IReadOnlyList<ZabbixProblem>)[];
             // Recent: a problem the update closed is resolved, and problem.get leaves resolved problems out without it.
-            return await ListAsync(ZabbixClient.Problems.GetAsync(new ZabbixProblemGetParameters { EventIds = changed, Recent = true }, cancellationToken), cancellationToken).ConfigureAwait(false);
+            return await ZabbixClient.Problems.GetAsync(new ZabbixProblemGetParameters { EventIds = changed, Recent = true }, cancellationToken).ConfigureAwait(false);
         }, out IReadOnlyList<ZabbixProblem>? problems, request)) return;
         foreach (ZabbixProblem problem in problems) WriteObject(problem);
     }

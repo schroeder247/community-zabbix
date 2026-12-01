@@ -71,7 +71,7 @@ public sealed class CopyZbxHostCommand : ZabbixTargetCmdlet<ZabbixHost>
 
     private async Task<IReadOnlyList<ZabbixHost>> CopyAsync(ulong id, CancellationToken cancellationToken)
     {
-        ZabbixHost source = (await ListAsync(ZabbixClient.Hosts.GetAsync(new ZabbixHostGetParameters { HostIds = [id] }, cancellationToken), cancellationToken).ConfigureAwait(false)) is [{ } found, ..]
+        ZabbixHost source = (await ZabbixClient.Hosts.GetAsync(new ZabbixHostGetParameters { HostIds = [id] }, cancellationToken).ConfigureAwait(false)) is [{ } found, ..]
             ? found
             : throw new ItemNotFoundException($"host {id} does not exist on {Connected.Name}");
         string document = await ZabbixClient.Configuration.ExportAsync(
@@ -92,6 +92,6 @@ public sealed class CopyZbxHostCommand : ZabbixTargetCmdlet<ZabbixHost>
         await ZabbixClient.Configuration.ImportAsync(new ZabbixConfigurationImportRequest { Format = "json", Source = renamed, Rules = rules }, cancellationToken).ConfigureAwait(false);
         if (!PassThru) return [];
         var byName = new ZabbixHostGetParameters { Filter = new() { HostName = [NewName!] } };
-        return await ListAsync(ZabbixClient.Hosts.GetAsync(byName, cancellationToken), cancellationToken).ConfigureAwait(false);
+        return await ZabbixClient.Hosts.GetAsync(byName, cancellationToken).ConfigureAwait(false);
     }
 }

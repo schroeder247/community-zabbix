@@ -12,12 +12,15 @@ namespace Community.Zabbix.PowerShell;
 /// nodes, as an application builds one to share a node list and its key files across clients. In certificate mode it
 /// holds the private key and the certificates it read from the TLS files. The opener owns the link
 /// and disposes it when it is done (a command when its call ends, a session when it stops), so the key is released then,
-/// not when the collector reaches it. A wire client or proxy uplink is built over the link's exchange and owns nothing.
+/// not when the collector reaches it. A proxy uplink is built over the link's exchange and owns nothing. A wire command
+/// builds a <see cref="ZabbixWireClient"/> from its options instead (<see cref="OpenClient"/>), which composes its own
+/// connection and releases it when it is disposed.
 /// </summary>
 /// <remarks>
-/// Every link is announced on the <see cref="DiagnosticListener"/> named <see cref="DiagnosticName"/> as a
-/// <see cref="LinkOpened"/> event whose payload is the link itself: the in-process observation
-/// <see cref="DiagnosticSource"/> is for, by which a test holds each opener to disposing what it opened.
+/// Every link and every wire client is announced on the <see cref="DiagnosticListener"/> named
+/// <see cref="DiagnosticName"/>, as a <see cref="LinkOpened"/> or <see cref="ClientOpened"/> event whose payload is the
+/// link or the client itself: the in-process observation <see cref="DiagnosticSource"/> is for, by which a test holds
+/// each opener to disposing what it opened.
 /// </remarks>
 internal static class ZabbixWireLinks
 {
@@ -26,6 +29,9 @@ internal static class ZabbixWireLinks
 
     /// <summary>The event a link is announced with; its payload is the <see cref="ZabbixWireLink"/>.</summary>
     internal const string LinkOpened = "LinkOpened";
+
+    /// <summary>The event a wire client is announced with; its payload is the <see cref="ZabbixWireClient"/>.</summary>
+    internal const string ClientOpened = "ClientOpened";
 
     private static readonly DiagnosticListener s_diagnostics = new(DiagnosticName);
 
@@ -43,5 +49,20 @@ internal static class ZabbixWireLinks
         var link = new ZabbixWireLink(nodes, options, loggers, time);
         if (s_diagnostics.IsEnabled(LinkOpened)) s_diagnostics.Write(LinkOpened, link);
         return link;
+    }
+
+    /// <summary>
+    /// Builds a wire client as <paramref name="options"/> says (its server's nodes, <see cref="ZabbixWireClientOptions.Connection"/>,
+    /// its token and its resilience): it composes its connection at its first request, and disposing it releases that.
+    /// </summary>
+    /// <param name="options">The client's options.</param>
+    /// <param name="loggers">Where the client logs.</param>
+    /// <param name="time">The clock the deadlines run on.</param>
+    /// <returns>The client, owned by the caller.</returns>
+    public static ZabbixWireClient OpenClient(ZabbixWireClientOptions options, ILoggerFactory loggers, TimeProvider time)
+    {
+        var client = new ZabbixWireClient(options, loggers, time, meters: null);
+        if (s_diagnostics.IsEnabled(ClientOpened)) s_diagnostics.Write(ClientOpened, client);
+        return client;
     }
 }

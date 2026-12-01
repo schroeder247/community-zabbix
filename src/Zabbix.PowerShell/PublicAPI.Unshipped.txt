@@ -5516,7 +5516,6 @@ Community.Zabbix.PowerShell.ZabbixCmdlet.StopToken.get -> System.Threading.Cance
 Community.Zabbix.PowerShell.ZabbixCmdlet.TryRun(System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task!>! operation, object? target) -> bool
 Community.Zabbix.PowerShell.ZabbixCmdlet.TryRun<T>(System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task<T>!>! operation, out T result, object? target) -> bool
 Community.Zabbix.PowerShell.ZabbixCmdlet.WriteAll<T>(System.Collections.Generic.IAsyncEnumerable<T>! source, object? target) -> bool
-Community.Zabbix.PowerShell.ZabbixCmdlet.WriteAll<T>(System.Func<System.Threading.CancellationToken, System.Collections.Generic.IAsyncEnumerable<T>!>! source, object? target) -> bool
 Community.Zabbix.PowerShell.ZabbixCmdlet.WriteAll<T>(System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<T>!>!>! source, object? target) -> bool
 Community.Zabbix.PowerShell.ZabbixCmdlet.ZabbixCmdlet() -> void
 Community.Zabbix.PowerShell.ZabbixConnection
@@ -6625,8 +6624,6 @@ static Community.Zabbix.PowerShell.ZabbixReference<TEntity>.Of(TEntity entity) -
 static Community.Zabbix.PowerShell.ZabbixReference<TEntity>.operator !=(Community.Zabbix.PowerShell.ZabbixReference<TEntity>? left, Community.Zabbix.PowerShell.ZabbixReference<TEntity>? right) -> bool
 static Community.Zabbix.PowerShell.ZabbixReference<TEntity>.operator ==(Community.Zabbix.PowerShell.ZabbixReference<TEntity>? left, Community.Zabbix.PowerShell.ZabbixReference<TEntity>? right) -> bool
 static Community.Zabbix.PowerShell.ZabbixReference<TEntity>.TryFrom(object? value, out Community.Zabbix.PowerShell.ZabbixReference<TEntity>? reference) -> bool
-static Community.Zabbix.PowerShell.ZabbixServerCmdlet.ListAsync<T>(System.Collections.Generic.IAsyncEnumerable<T>! source, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<T>!>!
-static Community.Zabbix.PowerShell.ZabbixServerCmdlet.ListAsync<T>(System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<T>!>! source, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<T>!>!
 static Community.Zabbix.PowerShell.ZabbixTimeMembers.LastTime(System.Management.Automation.PSObject! instance) -> System.DateTime?
 static Community.Zabbix.PowerShell.ZabbixTimeMembers.Time(System.Management.Automation.PSObject! instance) -> System.DateTime?
 virtual Community.Zabbix.PowerShell.ZabbixCmdlet.Dispose(bool disposing) -> void

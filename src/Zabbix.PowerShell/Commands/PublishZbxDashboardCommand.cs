@@ -117,7 +117,7 @@ public sealed class PublishZbxDashboardCommand : ZabbixServerCmdlet
         if (!TryRun(async cancellationToken =>
         {
             var byName = new ZabbixDashboardGetParameters { Filter = new() { Name = [request.Name!] } };
-            IReadOnlyList<ZabbixDashboard> existing = await ListAsync(ZabbixClient.Dashboards.GetAsync(byName, cancellationToken), cancellationToken).ConfigureAwait(false);
+            IReadOnlyList<ZabbixDashboard> existing = await ZabbixClient.Dashboards.GetAsync(byName, cancellationToken).ConfigureAwait(false);
             ulong id;
             if (existing.Count > 0)
             {

@@ -71,7 +71,7 @@ public sealed class CopyZbxTemplateCommand : ZabbixTargetCmdlet<ZabbixTemplate>
 
     private async Task<IReadOnlyList<ZabbixTemplate>> CopyAsync(ulong id, CancellationToken cancellationToken)
     {
-        ZabbixTemplate source = (await ListAsync(ZabbixClient.Templates.GetAsync(new ZabbixTemplateGetParameters { TemplateIds = [id] }, cancellationToken), cancellationToken).ConfigureAwait(false)) is [{ } found, ..]
+        ZabbixTemplate source = (await ZabbixClient.Templates.GetAsync(new ZabbixTemplateGetParameters { TemplateIds = [id] }, cancellationToken).ConfigureAwait(false)) is [{ } found, ..]
             ? found
             : throw new ItemNotFoundException($"template {id} does not exist on {Connected.Name}");
         string document = await ZabbixClient.Configuration.ExportAsync(
@@ -93,6 +93,6 @@ public sealed class CopyZbxTemplateCommand : ZabbixTargetCmdlet<ZabbixTemplate>
         await ZabbixClient.Configuration.ImportAsync(new ZabbixConfigurationImportRequest { Format = "json", Source = renamed, Rules = rules }, cancellationToken).ConfigureAwait(false);
         if (!PassThru) return [];
         var byName = new ZabbixTemplateGetParameters { Filter = new() { HostName = [NewName!] } };
-        return await ListAsync(ZabbixClient.Templates.GetAsync(byName, cancellationToken), cancellationToken).ConfigureAwait(false);
+        return await ZabbixClient.Templates.GetAsync(byName, cancellationToken).ConfigureAwait(false);
     }
 }

@@ -3,7 +3,6 @@
 using System.Management.Automation;
 using System.Net;
 using Community.Zabbix.PowerShell.Diagnostics;
-using Community.Zabbix.Protocol;
 using Microsoft.Extensions.Logging;
 
 namespace Community.Zabbix.PowerShell.Commands;
@@ -122,10 +121,14 @@ public sealed class SendZbxDataCommand : ZabbixServerWireCmdlet
         if (TryRun(async cancellationToken =>
             {
                 IReadOnlyList<DnsEndPoint> nodes = await ResolveTrapperAsync(Server, cancellationToken).ConfigureAwait(false);
-                // The connection lives for the send: disposing it releases what certificate mode read.
-                using ZabbixWireLink link = ZabbixWireLinks.Open(nodes, options, time, loggers);
-                using var wire = new ZabbixWireClient(link.AsExchange(ZabbixExchangeOptions.FollowRedirects),
-                    new ZabbixWireClientOptions { Server = string.Join(';', nodes.Distinct().Select(ZabbixEndPoint.Format)), Resilience = ZabbixRetryParameters.Wire(this) }, loggers, time, meters: null);
+                // The client composes its connection from its options, follows a proxy group's redirects as zabbix_sender
+                // does, and lives for the send: disposing it releases what certificate mode read.
+                using ZabbixWireClient wire = ZabbixWireLinks.OpenClient(new ZabbixWireClientOptions
+                {
+                    Server = string.Join(';', nodes.Distinct().Select(ZabbixEndPoint.Format)),
+                    Connection = options,
+                    Resilience = ZabbixRetryParameters.Wire(this),
+                }, loggers, time);
                 // One call: the client frames the values itself (zabbix_sender's 250 a frame) and stops at a failed frame, as
                 // zabbix_sender does. A frame that fails after earlier ones were taken is its ZabbixSenderIncompleteException:
                 // the answer for the frames taken is the command's output, and the exception, which names the values the

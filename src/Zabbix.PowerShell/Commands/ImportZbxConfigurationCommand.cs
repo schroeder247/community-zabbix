@@ -80,11 +80,23 @@ public sealed class ImportZbxConfigurationCommand : ZabbixServerCmdlet
         }
     }
 
+    /// <summary>
+    /// Whether a rule deletes what the document does not name: the <c>deleteMissing</c> of every rule family that has one,
+    /// read from the typed records (never from the text a serializer writes).
+    /// </summary>
+    /// <param name="rules">The import's rules.</param>
+    internal static bool DeletesMissing(ZabbixConfigurationImportRuleRequest rules)
+    {
+        ArgumentNullException.ThrowIfNull(rules);
+        return rules.DiscoveryRules?.DeleteMissing is true || rules.Graphs?.DeleteMissing is true || rules.HttpTests?.DeleteMissing is true
+            || rules.Items?.DeleteMissing is true || rules.TemplateDashboards?.DeleteMissing is true || rules.TemplateLinkage?.DeleteMissing is true
+            || rules.Triggers?.DeleteMissing is true || rules.ValueMaps?.DeleteMissing is true;
+    }
+
     // One document: confirmed, then imported.
     private void Import(string text, string target, ZabbixConfigurationFormat? format)
     {
-        bool deletes = ZabbixJsonShape.FromShell(Rules).GetRawText().Contains("\"deleteMissing\":true", StringComparison.Ordinal);
-        if (deletes
+        if (DeletesMissing(Rules!)
             ? !ShouldChange(target, "Import configuration, deleting what the document does not name", Force, ref _yesToAll, ref _noToAll)
             : !ShouldProcessUnlessForced(target, "Import configuration", Force))
         {
