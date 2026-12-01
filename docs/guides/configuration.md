@@ -213,7 +213,8 @@ dotnet user-secrets set "Zabbix:Servers:prod:ApiToken" "<token>"           # use
 
 - `Host.CreateApplicationBuilder` reads environment variables after `appsettings.json`, so the variable wins. It reads user secrets in
   the Development environment when the project has a `UserSecretsId`.
-- A token is one word. A token read from a file keeps its line end, and validation refuses whitespace, so trim it.
+- A token is one word: a server's `ApiToken`, and a wire client's `Token` under `Zabbix:WireClients`. A token read from a file keeps
+  its line end, and validation refuses whitespace, so trim it.
 - The secret members (`ZabbixClientOptions.ApiToken`, `ZabbixTlsOptions.Psk`, and the session password) are marked `[ZabbixSecret]`, the
   `ZabbixDataClassifications.Secret` class. The SDK's own events never write their values.
 - Turn redaction on with `builder.Logging.EnableRedaction()`, and set the SDK's redactors with

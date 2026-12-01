@@ -198,7 +198,7 @@ Accepts the frontend's certificate without checking it (a self-signed or interna
 
 ### -AllowUnencryptedCredential
 
-Sends the API token or the password to an endpoint that is plain http on another host, where it crosses the network in clear; without it such a connection is refused. A loopback endpoint never needs it. A warning says so.
+Sends the API token or the password to an endpoint that is plain http on another host, where it crosses the network in clear; without it such a connection is refused. It also lets the commands that speak the server's own protocol (Get-ZbxQueue, Test-ZbxItem, …) send the token to a trapper on another host without TLS, which they refuse otherwise. A loopback endpoint or trapper never needs it. A warning says so.
 
 | | |
 | --- | --- |

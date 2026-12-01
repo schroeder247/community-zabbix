@@ -741,6 +741,7 @@ Community.Zabbix.ZabbixWireClientBuilder.UseTimeProvider(System.TimeProvider! ti
 Community.Zabbix.ZabbixWireClientBuilder.ZabbixWireClientBuilder() -> void
 Community.Zabbix.ZabbixWireClientBuilderExtensions
 Community.Zabbix.ZabbixWireClientBuilderExtensions.extension<TBuilder>(TBuilder)
+Community.Zabbix.ZabbixWireClientBuilderExtensions.extension<TBuilder>(TBuilder).AllowUnencryptedCredentials() -> TBuilder
 Community.Zabbix.ZabbixWireClientBuilderExtensions.extension<TBuilder>(TBuilder).Bind(Microsoft.Extensions.Configuration.IConfiguration! section) -> TBuilder
 Community.Zabbix.ZabbixWireClientBuilderExtensions.extension<TBuilder>(TBuilder).Configure(System.Action<Community.Zabbix.ZabbixWireClientOptions!>! configure) -> TBuilder
 Community.Zabbix.ZabbixWireClientBuilderExtensions.extension<TBuilder>(TBuilder).WithBatchSize(int batchSize) -> TBuilder
@@ -749,6 +750,8 @@ Community.Zabbix.ZabbixWireClientBuilderExtensions.extension<TBuilder>(TBuilder)
 Community.Zabbix.ZabbixWireClientBuilderExtensions.extension<TBuilder>(TBuilder).WithServer(string! server) -> TBuilder
 Community.Zabbix.ZabbixWireClientBuilderExtensions.extension<TBuilder>(TBuilder).WithToken(string! token) -> TBuilder
 Community.Zabbix.ZabbixWireClientOptions
+Community.Zabbix.ZabbixWireClientOptions.AllowUnencryptedCredentials.get -> bool
+Community.Zabbix.ZabbixWireClientOptions.AllowUnencryptedCredentials.set -> void
 Community.Zabbix.ZabbixWireClientOptions.BatchSize.get -> int
 Community.Zabbix.ZabbixWireClientOptions.BatchSize.set -> void
 Community.Zabbix.ZabbixWireClientOptions.CheckTimeout.get -> System.TimeSpan
@@ -978,6 +981,7 @@ static Community.Zabbix.ZabbixWebhookLog.operator ==(Community.Zabbix.ZabbixWebh
 static Community.Zabbix.ZabbixWebhookLogEntry.operator !=(Community.Zabbix.ZabbixWebhookLogEntry? left, Community.Zabbix.ZabbixWebhookLogEntry? right) -> bool
 static Community.Zabbix.ZabbixWebhookLogEntry.operator ==(Community.Zabbix.ZabbixWebhookLogEntry? left, Community.Zabbix.ZabbixWebhookLogEntry? right) -> bool
 static Community.Zabbix.ZabbixWireClient.CreateBuilder() -> Community.Zabbix.ZabbixWireClientBuilder!
+static Community.Zabbix.ZabbixWireClientBuilderExtensions.AllowUnencryptedCredentials<TBuilder>(this TBuilder builder) -> TBuilder
 static Community.Zabbix.ZabbixWireClientBuilderExtensions.Bind<TBuilder>(this TBuilder builder, Microsoft.Extensions.Configuration.IConfiguration! section) -> TBuilder
 static Community.Zabbix.ZabbixWireClientBuilderExtensions.Configure<TBuilder>(this TBuilder builder, System.Action<Community.Zabbix.ZabbixWireClientOptions!>! configure) -> TBuilder
 static Community.Zabbix.ZabbixWireClientBuilderExtensions.WithBatchSize<TBuilder>(this TBuilder builder, int batchSize) -> TBuilder

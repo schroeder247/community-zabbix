@@ -701,6 +701,13 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   and past it answer not supported ("The page is larger than this key reads."). Upstream's agent fails past 1 GiB; the
   SDK caps lower because the page lands in the application's memory. `web.page.perf` reads the body to its end and keeps
   none of it, and a body that cannot be read is the key's reason instead of a fault.
+- **The wire's token never crosses the network in clear.** A `ZabbixWireClient` with a `Token` sent it unencrypted to any
+  server by default. It now refuses its first request to the server, before anything is written, when its own link is
+  unencrypted and a node isn't a loopback host, unless `ZabbixWireClientOptions.AllowUnencryptedCredentials` (builder:
+  `AllowUnencryptedCredentials()`) is set; a client built on an exchange isn't checked. `Get-ZbxQueue`,
+  `Get-ZbxServerStatus` and the `Test-Zbx*` wire commands refuse the same unless the trapper has TLS or
+  `Connect-ZbxServer -AllowUnencryptedCredential` was given. `WithToken` and validation refuse a token holding whitespace
+  or a control character, as the API's do. The AskServer sample takes the trapper's certificate files.
 
 ### Known limitations
 

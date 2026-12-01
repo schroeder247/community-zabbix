@@ -7,10 +7,19 @@ string server = Environment.GetEnvironmentVariable("ZABBIX_SERVER") ?? "zbx-serv
 string token = Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")
     ?? throw new InvalidOperationException("Set ZABBIX_API_TOKEN to a super admin's API token.");
 
-await using ZabbixWireClient wire = ZabbixWireClient.CreateBuilder()
+// The token goes over TLS, or unencrypted only to a server on this machine: for any other server, give the files of a
+// certificate the trapper accepts, as an agent's TLSCertFile, TLSKeyFile and TLSCAFile name them.
+ZabbixWireClientBuilder builder = ZabbixWireClient.CreateBuilder()
     .WithServer(server)
-    .WithToken(token)
-    .Build();
+    .WithToken(token);
+if (Environment.GetEnvironmentVariable("ZABBIX_TLS_CERT_FILE") is { } certificateFile)
+{
+    builder = builder.WithCertificate(certificateFile,
+        Environment.GetEnvironmentVariable("ZABBIX_TLS_KEY_FILE") ?? throw new InvalidOperationException("Set ZABBIX_TLS_KEY_FILE beside ZABBIX_TLS_CERT_FILE."),
+        Environment.GetEnvironmentVariable("ZABBIX_TLS_CA_FILE") ?? throw new InvalidOperationException("Set ZABBIX_TLS_CA_FILE beside ZABBIX_TLS_CERT_FILE."));
+}
+
+await using ZabbixWireClient wire = builder.Build();
 await wire.PingAsync();
 
 ZabbixServerStatus status = await wire.GetStatusAsync();

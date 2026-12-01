@@ -67,17 +67,33 @@ public static class ZabbixWireClientBuilderExtensions
 
         /// <summary>
         /// Sets the API token that the server's requests carry: the ping, the status, the queue, and the tests. A
-        /// <c>user.login</c> session's id works too. The token is never logged.
+        /// <c>user.login</c> session's id works too. The token is never logged, and goes unencrypted only to a loopback
+        /// server unless <see cref="AllowUnencryptedCredentials"/> is called.
         /// </summary>
         /// <param name="token">An API token, from <em>Users, API tokens</em> in the frontend.</param>
         /// <returns>The builder.</returns>
-        /// <exception cref="ArgumentException"><paramref name="token"/> is empty.</exception>
+        /// <exception cref="ArgumentException"><paramref name="token"/> is empty, or holds whitespace or a control character.</exception>
         /// <exception cref="ArgumentNullException"><paramref name="token"/> is <see langword="null"/>.</exception>
         public TBuilder WithToken([ZabbixSecret] string token)
         {
             ArgumentNullException.ThrowIfNull(builder);
             ArgumentException.ThrowIfNullOrWhiteSpace(token);
+            if (!ZabbixApiTokenCredential.IsWellFormed(token))
+                throw new ArgumentException("A token is one word: it holds no whitespace or control character (a token read from a file keeps its line end).", nameof(token));
             builder.Services.Configure<ZabbixWireClientOptions>(builder.Name, options => options.Token = token);
+            return builder;
+        }
+
+        /// <summary>
+        /// Lets the token go over an unencrypted connection to a server that isn't a loopback host, where it crosses the network
+        /// in clear with every request that carries it (<see cref="ZabbixWireClientOptions.AllowUnencryptedCredentials"/>).
+        /// Without it, such a client refuses its first request to the server, before anything is written.
+        /// </summary>
+        /// <returns>The builder.</returns>
+        public TBuilder AllowUnencryptedCredentials()
+        {
+            ArgumentNullException.ThrowIfNull(builder);
+            builder.Services.Configure<ZabbixWireClientOptions>(builder.Name, options => options.AllowUnencryptedCredentials = true);
             return builder;
         }
 
@@ -119,8 +135,9 @@ public static class ZabbixWireClientBuilderExtensions
 
         /// <summary>
         /// Binds the client's options to a configuration section, in order with the other verbs: <c>Server</c>,
-        /// <c>Token</c>, <c>BatchSize</c>, <c>MaxBatchBytes</c>, <c>CheckTimeout</c>, and a <c>Connection</c> subsection, as
-        /// <see cref="ZabbixWireClientOptions"/> names them. The section is read when the client is built.
+        /// <c>Token</c>, <c>AllowUnencryptedCredentials</c>, <c>BatchSize</c>, <c>MaxBatchBytes</c>, <c>CheckTimeout</c>, and a
+        /// <c>Connection</c> subsection, as <see cref="ZabbixWireClientOptions"/> names them. The section is read when the
+        /// client is built.
         /// </summary>
         /// <param name="section">The client's section.</param>
         /// <returns>The builder.</returns>

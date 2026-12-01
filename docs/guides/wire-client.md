@@ -195,12 +195,16 @@ keeps a small object per agent until you dispose it, plus a copy of the certific
 ## Ask a server for its status and queue
 
 The client sends the requests the web frontend sends to the server's trapper port. Most need an API token, which `WithToken` sets.
-A `user.login` session's id works too.
+A `user.login` session's id works too. The token goes over TLS, or unencrypted only to a server on this machine (`localhost`,
+`127.0.0.1`, `::1`). To any other server, a client with a token refuses its first request with `InvalidOperationException`,
+before anything is sent, because the token would cross the network in clear with every request. `AllowUnencryptedCredentials()`
+sends it anyway.
 
 ```csharp
 await using ZabbixWireClient wire = ZabbixWireClient.CreateBuilder()
     .WithServer("zabbix.example")
     .WithToken(apiToken)
+    .WithCertificate("/etc/zabbix/client.crt", "/etc/zabbix/client.key", "/etc/zabbix/ca.crt")   // TLS: see TLS and PSK
     .Build();
 
 await wire.PingAsync();
@@ -278,6 +282,7 @@ The builder's verbs set what `ZabbixWireClientOptions` holds, in the order you c
 | --- | --- |
 | `WithServer` | The server or proxy: one node, or the nodes of one HA cluster. Pass `DnsEndPoint` nodes, or Zabbix's spelling as text. A later call replaces it. |
 | `WithToken` | The API token the server's requests carry. |
+| `AllowUnencryptedCredentials` | Lets the token go unencrypted to a server that isn't a loopback host. |
 | `WithPsk`, `WithCertificate` | TLS with a pre-shared key, given as bytes, or with certificates, as files or as an `X509Certificate2`. A later call replaces an earlier one. See [TLS and PSK](tls-and-psk.md). |
 | `WithPeerCertificateIssuer`, `WithPeerCertificateSubject` | The issuer and subject the peer's certificate must carry. |
 | `WithTimeout` | How long one attempt on one node may take. |
@@ -306,6 +311,7 @@ client's `Resilience`, which reloads with its configuration, as an `HttpClient`'
 | --- | --- | --- |
 | `Server` | None | The server or proxy, or the nodes of one HA cluster. A client that only reads from agents doesn't need one. |
 | `Token` | None | The API token the server's requests carry, which `WithToken` sets, or a `user.login` session's id. It's never logged. |
+| `AllowUnencryptedCredentials` | `false` | Whether the token may go over an unencrypted connection to a server that isn't a loopback host. |
 | `BatchSize` | 250 (`DefaultBatchSize`) | The most values one frame carries. |
 | `MaxBatchBytes` | 1 GiB (`DefaultMaxBatchBytes`) | The most bytes one frame's JSON payload carries, before compression. |
 | `CheckTimeout` | 3 s | How long a read from an agent may take: whole seconds, 1 to 600. |
@@ -323,7 +329,7 @@ client's `Resilience`, which reloads with its configuration, as an `HttpClient`'
 
 A server passed to a constructor or to `WithServer` that doesn't parse throws `ArgumentException` there. Options that can't be used, including a
 certificate file that can't be read, throw `InvalidOperationException` at the first request, with the reason in the message and
-the cause inside. So does a request to the server when none is set.
+the cause inside. So does a request to the server when none is set, or when the token would go unencrypted to another host.
 
 ## The link beneath the client
 
@@ -352,7 +358,7 @@ ZabbixServerStatistics stats = await wire.GetStatisticsAsync();
   `ZabbixExchangeOptions.AcceptLargeReplies` accepts a reply of up to 16 GiB, as a proxy's configuration needs. Combine them with `|`.
 - A client built on an exchange sends everything over it. To also pass a token, logging, or a batch size, use
   `new ZabbixWireClient(exchange, options, loggers, time, meters)`. The options' `Server` then only names the other end in logs and
-  failures.
+  failures, and the token isn't checked against `AllowUnencryptedCredentials`: the exchange decides how it connects, so give it TLS.
 - A client built on an exchange retries as any client does. A failure the link raised before it wrote the request says so, and
   a decorator's own failure counts as one the server may have received, so a write isn't sent again after it.
 - The client owns nothing it was given. You must dispose the link after the clients that use it, because the link holds what

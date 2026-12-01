@@ -187,6 +187,113 @@ public sealed class ZabbixWireClientTests
         await Assert.ThrowsAsync<InvalidOperationException>(() => reading.GetAgentItemAsync("web-01", "agent.ping", TestContext.Current.CancellationToken));
     }
 
+    [Theory]
+    [InlineData("the-session\n")]                                                           // read from a file, with its line end
+    [InlineData("the-session\r\n")]
+    [InlineData("the session")]
+    public async Task A_token_that_is_not_one_word_is_refused_at_validation(string token)
+    {
+        IConfiguration section = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?> { ["Server"] = "zbx-server-01", ["Token"] = token }).Build();
+        using var given = new ZabbixWireClient(Answering(Pong), new ZabbixWireClientOptions { Token = token }, null, null, null);
+
+        ArgumentException verb = Assert.ThrowsAny<ArgumentException>(() => ZabbixWireClient.CreateBuilder().WithToken(token));
+        InvalidOperationException bound = Assert.Throws<InvalidOperationException>(() => ZabbixWireClient.CreateBuilder().Bind(section).Build().Dispose());
+        InvalidOperationException first = await Assert.ThrowsAsync<InvalidOperationException>(() => given.PingAsync(TestContext.Current.CancellationToken));
+
+        Assert.Equal("token", verb.ParamName);
+        Assert.Contains("line end", bound.Message, StringComparison.Ordinal);
+        Assert.IsType<OptionsValidationException>(first.InnerException);
+        Assert.DoesNotContain("the-session", verb.Message + bound.Message + first.Message, StringComparison.Ordinal);
+    }
+
+    // ----- the token in clear -------------------------------------------------------------------------------------
+
+    // A server on this machine that answers every request as a ping's success; its Frames are what each request carried.
+    private static FramesTests.Peer Pinged() => new((stream, _, stopping) => ZabbixHeader.WriteAsync(stream, Encoding.UTF8.GetBytes(Pong), stopping));
+
+    private static string? Sid(string frame)
+    {
+        using JsonDocument request = JsonDocument.Parse(frame);
+        return request.RootElement.TryGetProperty("sid", out JsonElement sid) ? sid.GetString() : null;
+    }
+
+    [Fact]
+    public async Task A_token_is_refused_at_the_first_request_when_a_node_on_another_host_is_unencrypted_and_nothing_is_written()
+    {
+        await using FramesTests.Peer peer = Pinged();
+        using var wire = new ZabbixWireClient(new ZabbixWireClientOptions { Server = $"{peer.Node};zbx-server-02", Token = "the-session" });
+
+        InvalidOperationException refused = await Assert.ThrowsAsync<InvalidOperationException>(() => wire.PingAsync(TestContext.Current.CancellationToken));
+
+        Assert.Contains("zbx-server-02:10051", refused.Message, StringComparison.Ordinal);                 // the HA node that isn't this machine
+        Assert.Contains(nameof(ZabbixWireClientOptions.AllowUnencryptedCredentials), refused.Message, StringComparison.Ordinal);
+        Assert.DoesNotContain("the-session", refused.Message, StringComparison.Ordinal);
+        Assert.False(peer.Frames.Reader.TryRead(out _));                                                   // not even the first node, on this machine, was sent anything
+    }
+
+    [Fact]
+    public async Task A_token_goes_unencrypted_to_a_server_on_this_machine()
+    {
+        await using FramesTests.Peer peer = Pinged();
+        using var wire = new ZabbixWireClient(new ZabbixWireClientOptions { Server = peer.Node.ToString(), Token = "the-session" });
+
+        await wire.PingAsync(TestContext.Current.CancellationToken);
+
+        Assert.Equal("the-session", Sid(await peer.Frames.Reader.ReadAsync(TestContext.Current.CancellationToken)));
+    }
+
+    [Fact]
+    public async Task AllowUnencryptedCredentials_lets_the_token_go_unencrypted_to_another_host()
+    {
+        await using FramesTests.Peer peer = Pinged();
+        string server = $"{peer.Node};zbx-server-02";
+        using var configured = new ZabbixWireClient(new ZabbixWireClientOptions { Server = server, Token = "the-session", AllowUnencryptedCredentials = true });
+        using ZabbixWireClient built = ZabbixWireClient.CreateBuilder().WithServer(server).WithToken("the-session").AllowUnencryptedCredentials().Build();
+
+        await configured.PingAsync(TestContext.Current.CancellationToken);
+        await built.PingAsync(TestContext.Current.CancellationToken);
+
+        Assert.Equal("the-session", Sid(await peer.Frames.Reader.ReadAsync(TestContext.Current.CancellationToken)));
+        Assert.Equal("the-session", Sid(await peer.Frames.Reader.ReadAsync(TestContext.Current.CancellationToken)));
+        Assert.True(built.Options.AllowUnencryptedCredentials);
+    }
+
+    [Fact]
+    public async Task A_given_exchange_carries_the_token_whatever_server_the_options_name()
+    {
+        // The exchange decides how it connects, so the options' Connection doesn't apply to it, and neither does the check.
+        var sent = new List<JsonElement>();
+        using var wire = new ZabbixWireClient(Answering(Pong, sent), new ZabbixWireClientOptions { Server = "zbx-server-02", Token = "the-session" }, null, null, null);
+
+        await wire.PingAsync(TestContext.Current.CancellationToken);
+
+        Assert.Equal("the-session", Assert.Single(sent).GetProperty("sid").GetString());
+    }
+
+    [Theory]
+    [InlineData(null, "zbx-server-02", null, false, true)]                                    // no token, nothing to keep
+    [InlineData("tok", "zbx-server-02", null, false, false)]
+    [InlineData("tok", "zbx-server-02", ZabbixTlsConnectMode.Unencrypted, false, false)]
+    [InlineData("tok", "zbx-server-02", ZabbixTlsConnectMode.Psk, false, true)]
+    [InlineData("tok", "zbx-server-02", ZabbixTlsConnectMode.Certificate, false, true)]
+    [InlineData("tok", "zbx-server-02", null, true, true)]
+    [InlineData("tok", "10.0.0.1", null, false, false)]
+    [InlineData("tok", "loopback", null, false, false)]                                       // Uri reads it as localhost; a resolver looks it up as written
+    [InlineData("tok", "localhost", null, false, true)]
+    [InlineData("tok", "LocalHost", null, false, true)]
+    [InlineData("tok", "127.0.0.1", null, false, true)]
+    [InlineData("tok", "127.0.0.2", null, false, true)]
+    [InlineData("tok", "::1", null, false, true)]
+    [InlineData("tok", "::ffff:127.0.0.1", null, false, true)]
+    public void The_token_goes_unencrypted_only_to_a_loopback_node_unless_the_options_allow_it(string? token, string host, ZabbixTlsConnectMode? tls, bool allow, bool allowed)
+    {
+        var options = new ZabbixWireClientOptions { Token = token, AllowUnencryptedCredentials = allow };
+        options.Connection.Tls = tls is { } mode ? new ZabbixTlsOptions { Mode = mode } : null;
+
+        Assert.Equal(allowed, options.AllowsTokenTo(new ZabbixServerNode(host)));
+    }
+
     // ----- agents -------------------------------------------------------------------------------------------------
 
     [Fact]

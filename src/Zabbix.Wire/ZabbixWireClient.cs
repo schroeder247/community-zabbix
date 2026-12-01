@@ -33,7 +33,8 @@ namespace Community.Zabbix;
 /// A client's settings are fixed when it's built: the constructors copy the options they're given, so a later change to
 /// that object doesn't reach the client. The options are checked at the first request, which is where certificate mode's
 /// files are read. Options that can't be used, a certificate file that can't be read among them, throw
-/// <see cref="InvalidOperationException"/> there, with the cause inside, as does a request to the server when none is set.
+/// <see cref="InvalidOperationException"/> there, with the cause inside, as does a request to the server when none is set,
+/// or when the token would cross the network in clear (<see cref="ZabbixWireClientOptions.AllowUnencryptedCredentials"/>).
 /// </para>
 /// <para>
 /// Every call runs through the client's resilience pipeline, its <see cref="ZabbixWireClientOptions.Resilience"/>'s
@@ -217,7 +218,7 @@ public class ZabbixWireClient : IDisposable, IAsyncDisposable
     /// <exception cref="ObjectDisposedException">The client was disposed.</exception>
     /// <exception cref="ZabbixSenderCanceledException">The token was cancelled after earlier frames of the call were taken.</exception>
     /// <exception cref="OperationCanceledException">The token was cancelled before the first frame was taken.</exception>
-    /// <exception cref="InvalidOperationException"><see cref="ZabbixWireClientOptions.Server"/> is not set, or does not parse.</exception>
+    /// <exception cref="InvalidOperationException"><see cref="ZabbixWireClientOptions.Server"/> is not set, or does not parse, or the token would go unencrypted to another host (<see cref="ZabbixWireClientOptions.AllowUnencryptedCredentials"/>).</exception>
     public virtual Task<ZabbixSenderResponse> SendAsync(IReadOnlyCollection<ZabbixValue> values, CancellationToken cancellationToken = default) => Sender.SendAsync(values, cancellationToken);
 
     /// <summary>Sends one value of a typed item to the server or proxy, collected now.</summary>
@@ -531,6 +532,18 @@ public class ZabbixWireClient : IDisposable, IAsyncDisposable
         return ZabbixWireClientOptions.TryParseServer(Options.Server, out IReadOnlyList<ZabbixServerNode>? nodes, out string? reason) ? nodes : throw new InvalidOperationException(reason);
     }
 
+    // The token never crosses the network in clear unless the options allow it (AllowUnencryptedCredentials). Checked where
+    // the client builds its own link, before anything is written, and against every node, since a failover can reach any of
+    // them; a given exchange decides how it connects, so its requests aren't checked.
+    private void RequireTokenProtected(IReadOnlyList<ZabbixServerNode> nodes)
+    {
+        foreach (ZabbixServerNode node in nodes)
+        {
+            if (!Options.AllowsTokenTo(node))
+                throw new InvalidOperationException($"The server {node} is another host and the connection to it is unencrypted, so the token would cross the network in clear; set TLS (WithPsk or WithCertificate), or set AllowUnencryptedCredentials.");
+        }
+    }
+
     // Thrown at the call, as a usage error is (TAP): a file the options name is what is wrong, not the request that read it.
     private ZabbixNodeLink Open(IReadOnlyList<ZabbixServerNode> nodes, ILogger logger)
     {
@@ -568,6 +581,7 @@ public class ZabbixWireClient : IDisposable, IAsyncDisposable
             else
             {
                 nodes = ServerNodes();
+                RequireTokenProtected(nodes);
                 ZabbixNodeLink link = Open(nodes, logger);
                 (sending, asking) = (link.Exchange(followRedirects: true), link.Exchange(followRedirects: false));
             }

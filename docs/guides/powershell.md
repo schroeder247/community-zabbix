@@ -50,7 +50,7 @@ authenticated read, and adds the connection. A refused token or password ends th
 | `-ApiToken`, `-Credential` | The credential: a `SecureString` or a `PSCredential`, never a plain or positional string. |
 | `-Name` | The connection's name. The default is the endpoint's host and port. |
 | `-NoDefault` | Adds the server without making it the current one. A first server always becomes current. |
-| `-AllowUnencryptedCredential` | Sends the credential over plain `http` to any host. Without it, plain `http` reaches a loopback host only. |
+| `-AllowUnencryptedCredential` | Sends the credential in clear: over plain `http` to any host, and to a trapper without TLS. Without it, both reach a loopback host only. |
 | `-Trapper` | The trapper for the commands that speak the server's own protocol. Without it, they ask the API for the active HA node. |
 | `-FrontendUri` | The frontend, when it isn't the endpoint's folder. |
 | `-MaximumRetryCount`, `-RetryIntervalSec` | How many times an API request that failed is sent again, and how many seconds apart, as `Invoke-RestMethod` takes them. See [Retry a failed call](#retry-a-failed-call). |

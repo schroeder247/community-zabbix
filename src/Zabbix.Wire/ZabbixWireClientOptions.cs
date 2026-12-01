@@ -31,6 +31,16 @@ public sealed class ZabbixWireClientOptions : IValidatableObject
     [ZabbixSecret]
     public string? Token { get; set; }
 
+    /// <summary>
+    /// Whether <see cref="Token"/> may be sent over an unencrypted connection to a node that isn't a loopback host;
+    /// <see langword="false"/> by default. Sent so, the token crosses the network in clear with every request that carries
+    /// it, so a client with a token refuses its first request to the server, before anything is written, unless
+    /// <see cref="Connection"/> sets TLS or this is set. A loopback node (<c>localhost</c>, <c>127.0.0.1</c>, <c>::1</c>)
+    /// never leaves the machine and is allowed, as <see cref="ZabbixClientOptions.AllowUnencryptedCredentials"/> allows a
+    /// loopback endpoint. A client built on an exchange isn't checked: the exchange decides how it connects.
+    /// </summary>
+    public bool AllowUnencryptedCredentials { get; set; }
+
     /// <summary>How the client connects: its deadline, TLS and compression, for the server and for every agent it reads from.</summary>
     [ValidateObjectMembers(typeof(ZabbixConnectionOptionsValidator))]
     public ZabbixConnectionOptions Connection { get; set; } = new();
@@ -61,6 +71,7 @@ public sealed class ZabbixWireClientOptions : IValidatableObject
     {
         Server = Server,
         Token = Token,
+        AllowUnencryptedCredentials = AllowUnencryptedCredentials,
         Connection = Connection?.Clone() ?? new(),
         BatchSize = BatchSize,
         MaxBatchBytes = MaxBatchBytes,
@@ -73,9 +84,22 @@ public sealed class ZabbixWireClientOptions : IValidatableObject
     {
         if (Server is not null && !TryParseServer(Server, out _, out string? reason))
             yield return new ValidationResult(reason, [nameof(Server)]);
+        if (Token is { Length: > 0 } token && !ZabbixApiTokenCredential.IsWellFormed(token))
+            yield return new ValidationResult("Token holds whitespace or a control character; a token read from a file keeps its line end, trim it.", [nameof(Token)]);
         if (CheckTimeout < TimeSpan.FromSeconds(1) || CheckTimeout > TimeSpan.FromSeconds(600) || CheckTimeout.Ticks % TimeSpan.TicksPerSecond != 0)
             yield return new ValidationResult($"CheckTimeout must be whole seconds from 1 to 600, as an agent takes it; it is {CheckTimeout}.", [nameof(CheckTimeout)]);
     }
+
+    /// <summary>
+    /// Whether <see cref="Token"/> may go to <paramref name="node"/> over <see cref="Connection"/>: there is none, the
+    /// connection is encrypted, the node is a loopback host, or <see cref="AllowUnencryptedCredentials"/> is set. The API
+    /// client's rule, <see cref="ZabbixClientOptions.AllowsCredentialsTo(string, bool, bool)"/>.
+    /// </summary>
+    /// <param name="node">A node the client's own link may reach.</param>
+    /// <returns>Whether the token may be sent to the node.</returns>
+    internal bool AllowsTokenTo(ZabbixServerNode node)
+        => string.IsNullOrEmpty(Token)
+           || ZabbixClientOptions.AllowsCredentialsTo(node.Host, Connection?.Tls?.Mode is ZabbixTlsConnectMode.Psk or ZabbixTlsConnectMode.Certificate, AllowUnencryptedCredentials);
 
     /// <summary>One destination of <c>ServerActive</c>'s grammar: a client talks to one server, whose nodes are the HA nodes of one cluster.</summary>
     /// <param name="server">The text that names the server.</param>

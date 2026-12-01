@@ -13,7 +13,7 @@ Small programs that use the SDK, one task each. They build with the solution, so
 | [WatchValues](https://github.com/schroeder247/community-zabbix/tree/main/samples/WatchValues) | Print each new value of a host group | `ZABBIX_URL`, `ZABBIX_API_TOKEN` |
 | [SendValues](https://github.com/schroeder247/community-zabbix/tree/main/samples/SendValues) | Send a value to a trapper item | `ZABBIX_SERVER` |
 | [ReadAgentItem](https://github.com/schroeder247/community-zabbix/tree/main/samples/ReadAgentItem) | Read an item from an agent | An agent, as an argument |
-| [AskServer](https://github.com/schroeder247/community-zabbix/tree/main/samples/AskServer) | Ask a server for its status and queue | `ZABBIX_SERVER`, `ZABBIX_API_TOKEN` |
+| [AskServer](https://github.com/schroeder247/community-zabbix/tree/main/samples/AskServer) | Ask a server for its status and queue | `ZABBIX_SERVER`, `ZABBIX_API_TOKEN`; for a server not on this machine, its trapper's certificate in `ZABBIX_TLS_CERT_FILE`, `ZABBIX_TLS_KEY_FILE` and `ZABBIX_TLS_CA_FILE`, since the token never goes in clear |
 | [PushAgent](https://github.com/schroeder247/community-zabbix/tree/main/samples/PushAgent) | Sample a value on a schedule and send it | `ZABBIX_SERVER` |
 | [ActiveAgent](https://github.com/schroeder247/community-zabbix/tree/main/samples/ActiveAgent) | Answer your own item keys in active checks | `ZABBIX_SERVER` |
 | [AppMetrics](https://github.com/schroeder247/community-zabbix/tree/main/samples/AppMetrics) | Answer an application's histogram, its discovery rows, and a discovery item of its own in active checks | `ZABBIX_SERVER` |

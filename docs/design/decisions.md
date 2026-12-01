@@ -358,9 +358,17 @@ and the position, never the text.
 A credential given to a server (an `ApiToken`, a `ZabbixCredential` given to the builder or the constructor) and a
 plain `http` endpoint on another host fail validation unless `ZabbixClientOptions.AllowUnencryptedCredentials` is set; a
 loopback endpoint is allowed, as the W3C Secure Contexts specification treats it as trustworthy, and an anonymous client
-may use `http`. *Why:* the token or the `user.login` password would cross the network in clear on every call; the
-Azure SDK's bearer policy refuses the same. One credential per client: options that carry an `ApiToken` beside a
-credential given in code fail, rather than one of the two being dropped.
+may use `http`. The wire's token, its `sid`, is held to the same rule: a `ZabbixWireClient` with a `Token` refuses its
+first request to the server, before anything is written, when the link it builds is unencrypted and a node isn't a loopback
+host, unless `ZabbixWireClientOptions.AllowUnencryptedCredentials` is set (a client built on an exchange isn't checked,
+since the exchange decides how it connects). The module's server-wire commands (`Get-ZbxQueue`, `Get-ZbxServerStatus`,
+`Test-ZbxItem`, `Test-ZbxExpression`, `Test-ZbxMediaType`) refuse it the same way, unless the trapper has TLS or the
+connection was made with `-AllowUnencryptedCredential`. A loopback node is an address in 127.0.0.0/8 or `::1`, or the name
+`localhost`: the wire resolves a name as written, so a name `Uri` reads as localhost (`loopback`) isn't one. *Why:* the token
+or the `user.login` password would cross the network in clear on every call; the Azure SDK's bearer policy refuses the
+same. Zabbix's own frontend sends its `sid` to the trapper in clear, but the 7.0 trapper accepts TLS, so the SDK can
+protect what the frontend can't. One credential per client: options that carry an `ApiToken` beside a credential given in
+code fail, rather than one of the two being dropped.
 
 ### Each package owns a block of event ids
 

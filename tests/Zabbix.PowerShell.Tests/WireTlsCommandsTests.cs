@@ -165,6 +165,22 @@ public sealed class WireTlsCommandsTests : IDisposable
     }
 
     [Fact]
+    public async Task The_connections_trapper_TLS_carries_the_token_to_nodes_on_another_host()
+    {
+        // Without TLS the token would be refused before anything is sent (ServerCommandsTests): the node after this one isn't this machine.
+        await using FakeZabbix api = await FakeZabbix.StartAsync();
+        await using FakeTrapper trapper = FakeTrapper.StartPsk(Identity, Key);
+        trapper.On("queue.get", """{"response":"success","data":[]}""");
+        using Shell shell = Shell.Open();
+        shell.Connect(api, $"-Trapper 127.0.0.1:{trapper.Port}, trapper.example -TrapperPskIdentity {Identity} -TrapperPsk {KeyArgument}");
+
+        Run queue = shell.Invoke("Get-ZbxQueue");
+
+        Assert.Empty(queue.Errors);
+        Assert.Equal("test-token", Assert.Single(trapper.FramesOf("queue.get")).GetProperty("sid").GetString());
+    }
+
+    [Fact]
     public async Task A_command_s_own_TLS_words_replace_the_connection_s()
     {
         // The connection's trapper takes PSK; -Tls Unencrypted on the command replaces it for that call, so the same

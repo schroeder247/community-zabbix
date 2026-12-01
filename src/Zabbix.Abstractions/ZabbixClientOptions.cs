@@ -1,6 +1,7 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.ComponentModel.DataAnnotations;
+using System.Net;
 
 namespace Community.Zabbix;
 
@@ -107,6 +108,24 @@ public sealed class ZabbixClientOptions : IValidatableObject
     // while another works it out (measured on .NET 10.0.14: 396 times in 20,000 trials of 10 threads for localhost and
     // 127.0.0.1), and clients built at once from one endpoint would refuse a loopback server as another host.
     private static bool IsLoopback(Uri endpoint) => new Uri(endpoint.OriginalString, UriKind.Absolute).IsLoopback;
+
+    /// <summary>
+    /// Whether a credential may be sent to <paramref name="host"/>: the rule of <see cref="AllowsCredentialsTo(Uri?, bool)"/>
+    /// for a connection that names its peer by host, as the wire's does. It may go over an encrypted connection, to a
+    /// loopback host, or when the options allow it.
+    /// </summary>
+    /// <param name="host">The host as the connection resolves it: an IP address (IPv6 without brackets) or a name.</param>
+    /// <param name="encrypted">Whether the connection is encrypted.</param>
+    /// <param name="allowUnencrypted">The options' <c>AllowUnencryptedCredentials</c>.</param>
+    /// <returns>Whether the credential may be sent.</returns>
+    internal static bool AllowsCredentialsTo(string host, bool encrypted, bool allowUnencrypted)
+        => allowUnencrypted || encrypted || IsLoopback(host);
+
+    // An address is loopback as the socket reaches it (127.0.0.0/8, ::1), and a name only when it is localhost, which resolvers
+    // keep on the machine (RFC 6761). Not through Uri, which also reads "loopback" as localhost: a resolver looks that name up
+    // as written.
+    private static bool IsLoopback(string host)
+        => IPAddress.TryParse(host, out IPAddress? address) ? IPAddress.IsLoopback(address) : string.Equals(host, "localhost", StringComparison.OrdinalIgnoreCase);
 
     /// <inheritdoc/>
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)

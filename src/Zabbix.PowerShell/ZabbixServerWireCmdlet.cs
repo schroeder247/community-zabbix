@@ -154,15 +154,35 @@ public abstract class ZabbixServerWireCmdlet : ZabbixServerCmdlet, IZabbixTlsPar
     /// <param name="call">The call, given the wire and the operation's token.</param>
     /// <param name="cancellationToken">The operation's token.</param>
     /// <returns>The call's answer.</returns>
+    /// <exception cref="InvalidOperationException">The token would cross the network in clear, and nothing was sent.</exception>
     private protected async Task<T> CallWireAsync<T>(IReadOnlyList<DnsEndPoint>? server, Func<ZabbixWireClient, CancellationToken, Task<T>> call, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(call);
         ZabbixConnectionOptions options = TrapperOptions;
         IReadOnlyList<DnsEndPoint> nodes = await ResolveTrapperAsync(server, cancellationToken).ConfigureAwait(false);
         string? token = await Connected.GetTokenAsync(cancellationToken).ConfigureAwait(false);
+        if (!string.IsNullOrEmpty(token)) RequireTokenProtected(nodes, options);
         using ZabbixWireLink link = ZabbixWireLinks.Open(nodes, options, Connected.Time, Connected.Loggers);
         using var wire = new ZabbixWireClient(link.AsExchange(), new ZabbixWireClientOptions { Server = string.Join(';', nodes.Distinct().Select(ZabbixEndPoint.Format)), Token = token, Resilience = ZabbixRetryParameters.Wire(this) },
             Connected.Loggers, Connected.Time, meters: null);
         return await call(wire, cancellationToken).ConfigureAwait(false);
     }
+
+    // The rule of ZabbixWireClientOptions.AllowUnencryptedCredentials, which a client over a given link doesn't apply: the
+    // token goes unencrypted only to nodes on this machine, unless the connection allows it. Every node is checked, since a
+    // failover can reach any of them, before anything is written.
+    private void RequireTokenProtected(IReadOnlyList<DnsEndPoint> nodes, ZabbixConnectionOptions options)
+    {
+        if (Connected.AllowsUnencryptedCredentials || options.Tls?.Mode is ZabbixTlsConnectMode.Psk or ZabbixTlsConnectMode.Certificate) return;
+        foreach (DnsEndPoint node in nodes)
+        {
+            if (!IsLoopback(node.Host))
+                throw new InvalidOperationException($"The trapper {ZabbixEndPoint.Format(node)} is another host and the connection to it is unencrypted, so the token would cross the network in clear; connect with -TrapperTls or give the command -Tls, or connect with -AllowUnencryptedCredential.");
+        }
+    }
+
+    // The SDK's loopback host, whose rule is internal to it (ZabbixClientOptions.AllowsCredentialsTo): an address as the
+    // socket reaches it, a name only when it is localhost.
+    private static bool IsLoopback(string host)
+        => IPAddress.TryParse(host, out IPAddress? address) ? IPAddress.IsLoopback(address) : string.Equals(host, "localhost", StringComparison.OrdinalIgnoreCase);
 }

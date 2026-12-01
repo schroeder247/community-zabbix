@@ -83,7 +83,9 @@ public sealed class ConnectZbxServerCommand : ZabbixCmdlet, IZabbixTlsParameters
 
     /// <summary>
     /// Sends the API token or the password to an endpoint that is plain <c>http</c> on another host, where it crosses the
-    /// network in clear; without it such a connection is refused. A loopback endpoint never needs it. A warning says so.
+    /// network in clear; without it such a connection is refused. It also lets the commands that speak the server's own
+    /// protocol (<c>Get-ZbxQueue</c>, <c>Test-ZbxItem</c>, …) send the token to a trapper on another host without TLS, which
+    /// they refuse otherwise. A loopback endpoint or trapper never needs it. A warning says so.
     /// </summary>
     [Parameter]
     public SwitchParameter AllowUnencryptedCredential { get; set; }

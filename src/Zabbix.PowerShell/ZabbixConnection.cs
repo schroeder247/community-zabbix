@@ -62,6 +62,13 @@ public sealed class ZabbixConnection : IDisposable
     /// </summary>
     internal ZabbixTlsOptions? TrapperTls { get; set; }
 
+    /// <summary>
+    /// Whether the credential may cross the network in clear (<c>Connect-ZbxServer -AllowUnencryptedCredential</c>): to a plain
+    /// <c>http</c> endpoint on another host, and as the session of the server's own protocol, to a trapper on another host
+    /// without TLS.
+    /// </summary>
+    internal bool AllowsUnencryptedCredentials { get; private init; }
+
     /// <summary>The API version the server reported when the connection was opened.</summary>
     public Version? ApiVersion { get; internal set; }
 
@@ -114,7 +121,7 @@ public sealed class ZabbixConnection : IDisposable
     /// <param name="time">The clock the connection runs on (the runspace context's).</param>
     /// <param name="frontend">The web frontend, when it is not at the endpoint's folder (<see cref="ZabbixClientOptions.FrontendUri"/>).</param>
     /// <param name="http">The HTTP knobs that differ from the SDK's pipeline (<see cref="ZabbixHttpSettings"/>); without them, the SDK's deadlines and no retry.</param>
-    /// <param name="allowUnencryptedCredentials">Whether a credential may go to a plain <c>http</c> endpoint on another host (<see cref="ZabbixClientOptions.AllowUnencryptedCredentials"/>).</param>
+    /// <param name="allowUnencryptedCredentials">Whether a credential may go to a plain <c>http</c> endpoint on another host (<see cref="ZabbixClientOptions.AllowUnencryptedCredentials"/>), and to a trapper on another host without TLS (<see cref="AllowsUnencryptedCredentials"/>).</param>
     internal static ZabbixConnection Open(string name, Uri endpoint, ZabbixCredential credential, bool exportTelemetry, TimeProvider? time = null, Uri? frontend = null, ZabbixHttpSettings? http = null, bool allowUnencryptedCredentials = false)
     {
         ArgumentNullException.ThrowIfNull(name);
@@ -141,7 +148,7 @@ public sealed class ZabbixConnection : IDisposable
         ServiceProvider provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
         try
         {
-            return new ZabbixConnection(name, endpoint, credential, provider, exportTelemetry);
+            return new ZabbixConnection(name, endpoint, credential, provider, exportTelemetry) { AllowsUnencryptedCredentials = allowUnencryptedCredentials };
         }
         catch (Exception) when (Dispose(provider, exportTelemetry))
         {

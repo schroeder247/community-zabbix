@@ -26,6 +26,39 @@ public sealed class ServerCommandsTests
     }
 
     [Fact]
+    public async Task Get_ZbxQueue_without_TrapperTls_refuses_to_send_the_token_in_clear_to_another_host()
+    {
+        await using FakeZabbix api = await FakeZabbix.StartAsync();
+        await using FakeTrapper trapper = FakeTrapper.Start();
+        trapper.On("queue.get", """{"response":"success","data":[]}""");
+        using Shell shell = Shell.Open();
+        shell.Connect(api, $"-Trapper 127.0.0.1:{trapper.Port}, trapper.example");                 // its second HA node isn't this machine
+
+        Run run = shell.Invoke("Get-ZbxQueue");
+
+        string refused = Assert.Single(run.Errors).ToString();
+        Assert.Contains("trapper.example:10051", refused, StringComparison.Ordinal);
+        Assert.Contains("-AllowUnencryptedCredential", refused, StringComparison.Ordinal);
+        Assert.Empty(run.Output);
+        Assert.Empty(trapper.Frames);                                                               // nothing sent, not even to the node on this machine
+    }
+
+    [Fact]
+    public async Task Get_ZbxQueue_sends_the_token_in_clear_to_another_host_when_the_connection_allows_unencrypted_credentials()
+    {
+        await using FakeZabbix api = await FakeZabbix.StartAsync();
+        await using FakeTrapper trapper = FakeTrapper.Start();
+        trapper.On("queue.get", """{"response":"success","data":[]}""");
+        using Shell shell = Shell.Open();
+        shell.Connect(api, $"-Trapper 127.0.0.1:{trapper.Port}, trapper.example -AllowUnencryptedCredential");
+
+        Run run = shell.Invoke("Get-ZbxQueue");
+
+        Assert.Empty(run.Errors);
+        Assert.Equal("test-token", Assert.Single(trapper.FramesOf("queue.get")).GetProperty("sid").GetString());
+    }
+
+    [Fact]
     public async Task Get_ZbxQueue_Details_reads_the_overdue_items_and_the_total()
     {
         await using FakeZabbix api = await FakeZabbix.StartAsync();
