@@ -131,6 +131,9 @@ internal static class ZabbixErrors
         OptionsValidationException or ArgumentException or FormatException => ErrorCategory.InvalidArgument,
         KeyNotFoundException or ItemNotFoundException => ErrorCategory.ObjectNotFound,
         ObjectDisposedException => ErrorCategory.ResourceUnavailable,
+        // The SDK's ZabbixVersionException: this server's version lacks the method or the field, as the server's own
+        // MethodNotFound says (NotImplemented above).
+        NotSupportedException => ErrorCategory.NotImplemented,
         // A trapper, a server wire request, an agent or a proxy request the peer declined: it answered, and said no.
         ZabbixRefusedException => ErrorCategory.InvalidOperation,
         InvalidOperationException => ErrorCategory.InvalidOperation,

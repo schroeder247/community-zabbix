@@ -2,7 +2,6 @@
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.Management.Automation;
 using System.Net;
-using System.Reflection;
 
 namespace Community.Zabbix.PowerShell;
 
@@ -244,8 +243,9 @@ public abstract class ZabbixServerCmdlet : ZabbixCmdlet
             }
             else if (ids is { Count: > 1 })
             {
-                var ambiguous = new AmbiguousMatchException(
-                    $"{ids.Count} {shape.Noun} objects on {Connected.Name} are named '{reference.Name}' ({string.Join(", ", ids)}): give the id or the object");
+                // The type ResolveFieldAsync throws for the same refusal, so ZabbixReferenceAmbiguous is one exception.
+                var ambiguous = new ZabbixParameterException("ZabbixReferenceAmbiguous",
+                    $"{ids.Count} {shape.Noun} objects on {Connected.Name} are named '{reference.Name}' ({string.Join(", ", ids)}): give the id or the object", innerException: null);
                 failures.Add(new ErrorRecord(ambiguous, "ZabbixReferenceAmbiguous", ErrorCategory.InvalidArgument, reference.Name));
             }
             else

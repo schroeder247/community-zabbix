@@ -30,12 +30,12 @@ internal static partial class ZabbixPowerShellLog
     [LoggerMessage(EventId = 14200, Level = LogLevel.Warning, Message = "{Kind} session {Name}'s loop failed one tick; it keeps running")]
     public static partial void SessionTickFailed(ILogger logger, string kind, string name, Exception exception);
 
-    /// <summary>A session failed to start; nothing was left running.</summary>
-    [LoggerMessage(EventId = 14201, Level = LogLevel.Error, Message = "{Kind} session {Name} failed to start")]
+    /// <summary>A session failed to start; nothing was left running. Debug: the failure is the starting command's, which writes it.</summary>
+    [LoggerMessage(EventId = 14201, Level = LogLevel.Debug, Message = "{Kind} session {Name} failed to start")]
     public static partial void SessionStartFailed(ILogger logger, string kind, string name, Exception exception);
 
-    /// <summary>A session failed to stop cleanly; its resources are released regardless.</summary>
-    [LoggerMessage(EventId = 14202, Level = LogLevel.Warning, Message = "{Kind} session {Name} failed to stop cleanly")]
+    /// <summary>A session failed to stop cleanly; its resources are released regardless. Debug: the failure is the stopping command's, which writes it.</summary>
+    [LoggerMessage(EventId = 14202, Level = LogLevel.Debug, Message = "{Kind} session {Name} failed to stop cleanly")]
     public static partial void SessionStopFailed(ILogger logger, string kind, string name, Exception exception);
 
     /// <summary>A scriptblock handler invocation (an agent item, a discovery source's tick) failed; the caller gets the failure, not a crash.</summary>

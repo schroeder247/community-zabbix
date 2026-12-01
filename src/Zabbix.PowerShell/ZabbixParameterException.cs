@@ -42,6 +42,20 @@ public sealed class ZabbixParameterException : ArgumentException, IZabbixErrorTy
         ErrorId = errorId;
     }
 
+    /// <summary>
+    /// An argument that cannot be used, which no one parameter carries: a name among the objects a command acts on, given
+    /// by <c>-Name</c> or the pipeline.
+    /// </summary>
+    /// <param name="errorId">The stable error id.</param>
+    /// <param name="message">What is wrong, and what to do.</param>
+    /// <param name="innerException">The cause, if any.</param>
+    internal ZabbixParameterException(string errorId, string message, Exception? innerException)
+        : base(message, innerException)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(errorId);
+        ErrorId = errorId;
+    }
+
     /// <summary>The stable error id (<c>ZabbixReferenceNotFound</c>, <c>ZabbixRequiredFieldMissing</c>, …).</summary>
     public string ErrorId { get; } = "ZabbixParameterInvalid";
 

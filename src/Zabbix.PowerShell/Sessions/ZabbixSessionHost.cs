@@ -106,7 +106,9 @@ internal sealed class ZabbixSessionHost : IAsyncDisposable
         catch (Exception failure)
         {
             telemetry.FinishSessionPhase(started, failure);
-            ZabbixPowerShellLog.SessionStartFailed(services.GetRequiredService<ILoggerFactory>().CreateLogger("Community.Zabbix.PowerShell.Sessions." + kind), kind, name, failure);
+            // Debug: the starting command gets the failure back and writes it as its error record.
+            ILogger logger = services.GetRequiredService<ILoggerFactory>().CreateLogger("Community.Zabbix.PowerShell.Sessions." + kind);
+            ZabbixPowerShellLog.SessionStartFailed(logger, kind, name, failure);
             if (component is not null) await component.DisposeAsync().ConfigureAwait(false);
             await services.DisposeAsync().ConfigureAwait(false);
             throw;
@@ -126,7 +128,9 @@ internal sealed class ZabbixSessionHost : IAsyncDisposable
         catch (Exception stopFailure)
         {
             Telemetry.FinishSessionPhase(stopped, stopFailure);
-            ZabbixPowerShellLog.SessionStopFailed(Loggers.CreateLogger("Community.Zabbix.PowerShell.Sessions." + _kind), _kind, _name, stopFailure);
+            // Debug: the stopping command gets the failure back and writes it as its error record.
+            ILogger logger = Loggers.CreateLogger("Community.Zabbix.PowerShell.Sessions." + _kind);
+            ZabbixPowerShellLog.SessionStopFailed(logger, _kind, _name, stopFailure);
             throw;
         }
         finally

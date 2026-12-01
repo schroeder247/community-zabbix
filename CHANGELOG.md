@@ -748,7 +748,8 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   object the server refuses (a read-only host) no longer fails a whole batch; `New-` names the objects it created when its
   read-back fails, instead of reporting a created object as failed; `New-ZbxHttpTest` resolves its host through the
   typed lookup. Every command that confirms takes `-Force`, and every `Get-` declares the count it writes
-  (`[OutputType]` with `long`).
+  (`[OutputType]` with `long`). Breaking: `Export-` and `Compare-ZbxConfiguration` no longer ask whether to include
+  plaintext secrets; they redact with a warning unless `-Unredacted` is given.
 - **One id grammar.** Every reader of an id written as text (a write's answer, the 8.0 emulations, the framed protocol,
   a proxy's configuration) uses one parser, digits only, whatever the thread's culture; they accepted a sign or white
   space the API's records already refused, and two parsed with the current culture.
@@ -801,6 +802,10 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   serialized text. The wire commands build their `ZabbixWireClient` from its options, so it composes and disposes its own
   connection. The protected `ZabbixServerCmdlet.ListAsync` overloads and
   `ZabbixCmdlet.WriteAll(Func<CancellationToken, IAsyncEnumerable<T>>)` are removed; await the typed call.
+- **Breaking: errors and logs.** A method or field the server's version lacks (`ZabbixVersionException`) is
+  `NotImplemented`, as the server's `MethodNotFound` is. `ZabbixReferenceAmbiguous` carries a `ZabbixParameterException`
+  (an `ArgumentException`) on every path, so `catch [System.Reflection.AmbiguousMatchException]` no longer catches it. A
+  session's start and stop failures (14201, 14202), which the command writes as its error, are logged at Debug.
 
 ### Known limitations
 

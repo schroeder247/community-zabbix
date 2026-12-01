@@ -222,7 +222,8 @@ public sealed class ZabbixActiveProxySession : IZabbixSession, IZabbixLoggedSess
         {
             link?.Dispose();
             telemetry.FinishSessionPhase(started, failure);
-            ZabbixPowerShellLog.SessionStartFailed(loggers.CreateLogger("Community.Zabbix.PowerShell.Sessions.ActiveProxy"), "ActiveProxy", name, failure);
+            ILogger logger = loggers.CreateLogger("Community.Zabbix.PowerShell.Sessions.ActiveProxy");
+            ZabbixPowerShellLog.SessionStartFailed(logger, "ActiveProxy", name, failure);
             telemetry.Dispose();
             loggers.Dispose();
             throw;

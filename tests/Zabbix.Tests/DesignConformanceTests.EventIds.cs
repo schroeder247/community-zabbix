@@ -36,7 +36,7 @@ public sealed partial class DesignConformanceTests
     /// so the library logs it at Debug; logging it at Error would write it twice, once per retry, as an error nobody
     /// failed to handle (Logging in .NET, "Log level").
     /// </summary>
-    private static readonly HashSet<int> TerminalErrorEvents = [2000, 3002, 3003, 3005, 3100, 3103, 3302, 3305, 5003, 6005, 6008, 6102, 7030, 7040, 14201];
+    private static readonly HashSet<int> TerminalErrorEvents = [2000, 3002, 3003, 3005, 3100, 3103, 3302, 3305, 5003, 6005, 6008, 6102, 7030, 7040];
 
     [Fact]
     public void Only_a_swallowed_outcome_is_logged_as_an_error()

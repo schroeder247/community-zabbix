@@ -195,8 +195,10 @@ public sealed class SessionTelemetryTests
     }
 
     [Fact]
-    public void SessionStartFailed_is_logged_at_Error_with_its_own_event_id()
+    public void SessionStartFailed_is_logged_at_Debug_with_its_own_event_id()
     {
+        // The starting command gets the failure back and writes it as its error record; the log says it again only for
+        // -Debug (decisions.md, "Each layer owns its log and telemetry").
         var logs = new FakeLogCollector();
         ILogger logger = new FakeLogger(logs);
 
@@ -204,12 +206,13 @@ public sealed class SessionTelemetryTests
 
         FakeLogRecord record = Assert.Single(logs.GetSnapshot());
         Assert.Equal(14201, record.Id.Id);
-        Assert.Equal(LogLevel.Error, record.Level);
+        Assert.Equal(LogLevel.Debug, record.Level);
     }
 
     [Fact]
-    public void SessionStopFailed_is_logged_at_Warning_with_its_own_event_id()
+    public void SessionStopFailed_is_logged_at_Debug_with_its_own_event_id()
     {
+        // The stopping command gets the failure back and writes it as its error record.
         var logs = new FakeLogCollector();
         ILogger logger = new FakeLogger(logs);
 
@@ -217,7 +220,7 @@ public sealed class SessionTelemetryTests
 
         FakeLogRecord record = Assert.Single(logs.GetSnapshot());
         Assert.Equal(14202, record.Id.Id);
-        Assert.Equal(LogLevel.Warning, record.Level);
+        Assert.Equal(LogLevel.Debug, record.Level);
     }
 
     [Fact]
