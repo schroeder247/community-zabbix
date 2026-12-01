@@ -127,7 +127,7 @@ public sealed class RequestShapeTests
 
         await api.Zabbix.Hosts["web-02"].UpdateAsync(h => h.Status = ZabbixHostStatus.Disabled, TestContext.Current.CancellationToken);
 
-        Assert.Equal("web-02", api.Script.ParamsOf("host.get").Single().GetProperty("filter").GetProperty("host").GetString());
+        Assert.Equal("""["web-02"]""", api.Script.ParamsOf("host.get").Single().GetProperty("filter").GetProperty("host").GetRawText());
         Assert.Equal("""{"hostid":"10084","status":1}""", api.Script.ParamsOf("host.update").Single().GetRawText());
     }
 

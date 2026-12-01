@@ -148,7 +148,7 @@ public sealed class FluentApiTests
 
         ZabbixHost host = await fluent.Zabbix.Hosts["web-01"].GetAsync(TestContext.Current.CancellationToken);
         Assert.Equal(10084UL, host.HostId);
-        Assert.Equal("web-01", fluent.Api.ParamsOf("host.get").Single().GetProperty("filter").GetProperty("host").GetString());
+        Assert.Equal("""["web-01"]""", fluent.Api.ParamsOf("host.get").Single().GetProperty("filter").GetProperty("host").GetRawText());
 
         await fluent.Zabbix.Hosts["web-01"].DeleteAsync(TestContext.Current.CancellationToken);
         Assert.Equal("10084", fluent.Api.ParamsOf("host.delete").Single()[0].ToString());
@@ -1255,6 +1255,126 @@ public sealed class FluentApiTests
         Assert.Equal(("web-01", "Linux"), (sent.GetProperty("host").GetString(), sent.GetProperty("group").GetString()));
         Assert.Equal(["web-01"], hosts.Select(host => host.HostName));
         Assert.Equal("7", fluent.Api.ParamsOf("host.get").Last().GetProperty("groupids")[0].GetString());
+    }
+
+    // web-01 (10084) is in Linux (7) only; Decommissioned (9) is a group without it. Each get answers what its options and
+    // filter select, as the server reads them: an option or a filter field left out selects everything.
+    private static ScriptedApi OneHostInLinux(ScriptedApi api) => api
+        .On("hostgroup.get", sent => Rows(
+            (Selects(sent, "groupids", "7") && Filters(sent, "name", "Linux"), """{"groupid":"7","name":"Linux"}"""),
+            (Selects(sent, "groupids", "9") && Filters(sent, "name", "Decommissioned"), """{"groupid":"9","name":"Decommissioned"}""")))
+        .On("host.get", sent => Rows(
+            (Selects(sent, "hostids", "10084") && Selects(sent, "groupids", "7") && Filters(sent, "host", "web-01"), """{"hostid":"10084","host":"web-01"}""")))
+        .On("item.get", sent => Rows(
+            (Selects(sent, "hostids", "10084") && Selects(sent, "host", "web-01") && Selects(sent, "groupids", "7") && Selects(sent, "group", "Linux"),
+             """{"itemid":"1","hostid":"10084","key_":"system.uptime","value_type":"3","lastvalue":"12","lastclock":"1700000000","lastns":"0","hosts":[{"hostid":"10084","host":"web-01"}]}""")))
+        .On("host.update", """{"hostids":["10084"]}""")
+        .On("host.delete", """{"hostids":["10084"]}""");
+
+    private static string Rows(params (bool Selected, string Row)[] rows) => "[" + string.Join(',', rows.Where(row => row.Selected).Select(row => row.Row)) + "]";
+
+    // Whether a get's option admits value: one value or a list of them, and an option left out admits anything.
+    private static bool Selects(JsonElement sent, string option, string value)
+        => !sent.TryGetProperty(option, out JsonElement given)
+           || (given.ValueKind == JsonValueKind.Array ? given.EnumerateArray().Any(each => each.ToString() == value) : given.ToString() == value);
+
+    private static bool Filters(JsonElement sent, string field, string value) => !sent.TryGetProperty("filter", out JsonElement filter) || Selects(filter, field, value);
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_host_outside_a_group_is_absent_through_it_and_is_neither_changed_nor_deleted(bool byId)
+    {
+        using Fluent fluent = Build(OneHostInLinux);
+        CancellationToken token = TestContext.Current.CancellationToken;
+        ZabbixHostNode web = byId ? fluent.Zabbix.HostGroups[9].Hosts["web-01"] : fluent.Zabbix.HostGroups["Decommissioned"].Hosts["web-01"];
+
+        ZabbixNotFoundException read = await Assert.ThrowsAsync<ZabbixNotFoundException>(() => web.GetAsync(token));
+        ZabbixHost? found = await web.FindAsync(token);
+        bool exists = await web.ExistsAsync(token);
+        await Assert.ThrowsAsync<ZabbixNotFoundException>(() => web.UpdateAsync(h => h.Status = ZabbixHostStatus.Disabled, token));
+        await Assert.ThrowsAsync<ZabbixNotFoundException>(() => web.DeleteAsync(token));
+
+        Assert.Equal(
+            byId ? "The Zabbix host 'web-01' is not in the host group with the id 9." : "The Zabbix host 'web-01' is not in the host group 'Decommissioned'.",
+            read.Message);
+        Assert.Equal(("host", "web-01"), (read.ObjectType, read.Name));
+        Assert.Null(found);
+        Assert.False(exists);
+        Assert.Empty(fluent.Api.ParamsOf("host.update"));
+        Assert.Empty(fluent.Api.ParamsOf("host.delete"));
+        Assert.All(fluent.Api.ParamsOf("host.get"), sent => Assert.Equal("""["9"]""", sent.GetProperty("groupids").GetRawText()));
+        Assert.True(await fluent.Zabbix.Hosts["web-01"].ExistsAsync(token));                    // the host itself is there
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_host_through_a_group_that_does_not_exist_is_the_group_s_absence(bool byId)
+    {
+        using Fluent fluent = Build(OneHostInLinux);
+        CancellationToken token = TestContext.Current.CancellationToken;
+        ZabbixHostNode web = byId ? fluent.Zabbix.HostGroups[99].Hosts["web-01"] : fluent.Zabbix.HostGroups["none"].Hosts["web-01"];
+
+        ZabbixNotFoundException read = await Assert.ThrowsAsync<ZabbixNotFoundException>(() => web.GetAsync(token));
+        ZabbixNotFoundException items = await Assert.ThrowsAsync<ZabbixNotFoundException>(async () => await web.GetLatestAsync(token).ToListAsync(token));
+
+        (string? Name, ulong? Id) group = byId ? (null, 99UL) : ("none", null);
+        Assert.Equal("hostgroup", read.ObjectType);
+        Assert.Equal(group, (read.Name, read.Id));
+        Assert.Equal((read.ObjectType, read.Name, read.Id), (items.ObjectType, items.Name, items.Id));
+        Assert.False(await web.ExistsAsync(token));
+    }
+
+    [Fact]
+    public async Task A_group_by_id_sends_its_id_and_a_group_by_name_is_read_for_its_ids_first()
+    {
+        using Fluent fluent = Build(OneHostInLinux);
+        CancellationToken token = TestContext.Current.CancellationToken;
+
+        ZabbixHost byId = await fluent.Zabbix.HostGroups[7].Hosts["web-01"].GetAsync(token);
+        ZabbixHost byName = await fluent.Zabbix.HostGroups["Linux"].Hosts["web-01"].GetAsync(token);
+
+        Assert.Equal((10084UL, 10084UL), (byId.HostId, byName.HostId));
+        Assert.Equal(["host.get", "hostgroup.get", "host.get"], fluent.Api.Calls.Select(call => call.Method));
+        Assert.Equal("Linux", Assert.Single(fluent.Api.ParamsOf("hostgroup.get")).GetProperty("filter").GetProperty("name").GetString());
+        Assert.All(fluent.Api.ParamsOf("host.get"), sent =>
+        {
+            Assert.Equal("""["7"]""", sent.GetProperty("groupids").GetRawText());
+            Assert.Equal("""["web-01"]""", sent.GetProperty("filter").GetProperty("host").GetRawText());
+        });
+    }
+
+    [Fact]
+    public async Task A_host_in_the_group_is_changed_and_deleted_through_it_and_one_the_group_listed_is_read_in_the_group_again()
+    {
+        using Fluent fluent = Build(OneHostInLinux);
+        CancellationToken token = TestContext.Current.CancellationToken;
+        ZabbixHostNode listed = Assert.Single(await fluent.Zabbix.HostGroups["Linux"].Hosts.ToListAsync(token));
+
+        await fluent.Zabbix.HostGroups[7].Hosts["web-01"].UpdateAsync(h => h.Status = ZabbixHostStatus.Disabled, token);
+        await listed.DeleteAsync(token);
+
+        Assert.Equal("10084", Assert.Single(fluent.Api.ParamsOf("host.update")).GetProperty("hostid").ToString());
+        Assert.Equal("10084", Assert.Single(fluent.Api.ParamsOf("host.delete"))[0].ToString());
+        JsonElement reread = fluent.Api.ParamsOf("host.get").Last();                             // the listed host's id, asked for in its group
+        Assert.Equal(("""["10084"]""", """["7"]"""), (reread.GetProperty("hostids").GetRawText(), reread.GetProperty("groupids").GetRawText()));
+    }
+
+    [Fact]
+    public async Task The_items_of_a_host_outside_a_group_say_it_is_not_in_the_group_not_that_it_has_no_item()
+    {
+        using Fluent fluent = Build(OneHostInLinux);
+        CancellationToken token = TestContext.Current.CancellationToken;
+        ZabbixHostNode web = fluent.Zabbix.HostGroups["Decommissioned"].Hosts["web-01"];
+
+        ZabbixNotFoundException latest = await Assert.ThrowsAsync<ZabbixNotFoundException>(async () => await web.GetLatestAsync(token).ToListAsync(token));
+        ZabbixNotFoundException last = await Assert.ThrowsAsync<ZabbixNotFoundException>(() => web.Items["system.uptime"].GetLastValueAsync(token));
+        ZabbixValue inLinux = await fluent.Zabbix.HostGroups["Linux"].Hosts["web-01"].Items["system.uptime"].GetLastValueAsync(token);
+
+        ZabbixNotFoundException[] absences = [latest, last];
+        Assert.All(absences, absent => Assert.Equal(("The Zabbix host 'web-01' is not in the host group 'Decommissioned'.", "host", "web-01"), (absent.Message, absent.ObjectType, absent.Name)));
+        Assert.Equal("12", inLinux.Value);
     }
 
     [Fact]

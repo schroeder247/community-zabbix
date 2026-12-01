@@ -30,8 +30,8 @@ public class ZabbixHostGroupNode : ZabbixNode
     public virtual string? Name => Selection.Group;
 
     /// <summary>
-    /// The group's hosts: enumerate them, or reach one by its technical name, <c>Hosts["web-01"]</c>, which reads that host only
-    /// while it's in the group. No call is made until it's asked.
+    /// The group's hosts: enumerate them, or reach one by its technical name, <c>Hosts["web-01"]</c>, which reads, changes and
+    /// deletes that host only while it's in the group. No call is made until it's asked.
     /// </summary>
     public virtual ZabbixHostScope Hosts => _hosts ?? throw new InvalidOperationException("The node was built for mocking, and this member is not overridden.");
 

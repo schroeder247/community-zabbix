@@ -624,6 +624,15 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   (`RequiredAssemblies`): an active proxy session never loads it itself, so a data provider that keeps an item's schedule
   with `[Community.Zabbix.ZabbixIntervalExtensions]::GetNextCheck` had to load it with `Add-Type`, as
   `samples/PowerShellProxy` did. Where `Community.Zabbix.Agent` has loaded its own copy first, the import takes that copy.
+- **A group's host node stays in its group.** `zabbix.HostGroups["Linux"].Hosts["web-01"]` read, changed and deleted
+  `web-01` wherever it was: `GetAsync`, `FindAsync`, `ExistsAsync`, `UpdateAsync` and `DeleteAsync` asked `host.get` for
+  the host without the group, so a delete through a group the host was not in deleted it all the same. Each now asks for
+  the host in the group: a group reached by id sends its id as `groupids`, and a group reached by name is read for its
+  ids first, since `host.get` takes no group name. Through a group the host is not in, `GetAsync`, `UpdateAsync` and
+  `DeleteAsync` throw `ZabbixNotFoundException` naming the host and the group ("The Zabbix host 'web-01' is not in the
+  host group 'Linux'.") and nothing is changed; `FindAsync` answers `null` and `ExistsAsync` `false`; and the node's
+  item reads say the same where they said the host had no such item. A host that a group's enumeration listed is read in
+  the group again before it is changed or deleted.
 
 ### Known limitations
 

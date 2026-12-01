@@ -21,8 +21,8 @@ public class ZabbixHostScope : ZabbixNode, IAsyncEnumerable<ZabbixHostNode>
     }
 
     /// <summary>
-    /// Gets one host of this set, by technical name: <c>Hosts["web-01"]</c>. A group's host is read only while it's in the group.
-    /// No call is made until it's asked.
+    /// Gets one host of this set, by technical name: <c>Hosts["web-01"]</c>. A group's host is read, changed and deleted only
+    /// while it's in the group. No call is made until it's asked.
     /// </summary>
     /// <param name="hostName">The host's technical name.</param>
     /// <returns>The host's node.</returns>

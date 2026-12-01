@@ -36,7 +36,9 @@ await foreach (ZabbixValue value in zabbix.Hosts["web-01"].GetLatestAsync())
 - A host reached by id and one reached by name are the same node, with the same members. So are two groups. `Id` and `Name` hold
   what the node was reached by.
 - Building a node makes no call.
-- A host reached through its group is read only while it's in the group.
+- A host reached through its group is read, changed and deleted only while it's in the group. Outside it, the node answers as
+  for a host that isn't there: `FindAsync` returns `null` and `ExistsAsync` `false`, and the other reads and the writes throw
+  `ZabbixNotFoundException`, whose message names the group.
 - A host's or a group's node reads its object with `GetAsync`, or `FindAsync` for `null` when there's none, changes it with
   `UpdateAsync(h => h.Status = ZabbixHostStatus.Disabled)`, and deletes it with `DeleteAsync`. A node reached by name reads the
   id first. An item's node reads and changes its item the same way.

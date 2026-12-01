@@ -37,41 +37,51 @@ public class ZabbixHostNode : ZabbixNode
     /// </summary>
     public virtual ZabbixItemScope Items => _items ?? throw new InvalidOperationException("The node was built for mocking, and this member is not overridden.");
 
-    /// <summary>Reads the host.</summary>
+    /// <summary>Reads the host; reached through a host group, only while it's in the group.</summary>
     /// <param name="cancellationToken">A cancellation token.</param>
     /// <returns>The host, as <c>host.get</c> returns it.</returns>
-    /// <exception cref="ZabbixNotFoundException">The host does not exist.</exception>
+    /// <exception cref="ZabbixNotFoundException">The host does not exist, or is not in the host group the node was reached through, which the message names.</exception>
     public virtual async Task<ZabbixHost> GetAsync(CancellationToken cancellationToken = default)
-        => await FindAsync(cancellationToken).ConfigureAwait(false) ?? throw Selection.AbsentHost();
+        => await FindAsync(cancellationToken).ConfigureAwait(false) ?? throw await HostAbsenceAsync(cancellationToken).ConfigureAwait(false);
 
-    /// <summary>Reads the host, if there is one.</summary>
+    /// <summary>Reads the host, if there is one; reached through a host group, only while it's in the group.</summary>
     /// <param name="cancellationToken">A cancellation token.</param>
-    /// <returns>The host, or <see langword="null"/> when the server has none of this name or id that the caller may read.</returns>
+    /// <returns>
+    /// The host, or <see langword="null"/> when the server has none of this name or id that the caller may read, or none in the
+    /// host group the node was reached through.
+    /// </returns>
     public virtual async Task<ZabbixHost?> FindAsync(CancellationToken cancellationToken = default)
     {
-        foreach (ZabbixHost host in await Client.Hosts.GetAsync(Selection.ToHostGet(), cancellationToken).ConfigureAwait(false))
+        if (await HostGetAsync(cancellationToken).ConfigureAwait(false) is not { } get) return null;
+        foreach (ZabbixHost host in await Client.Hosts.GetAsync(get, cancellationToken).ConfigureAwait(false))
             return host;
         return null;
     }
 
-    /// <summary>Deletes the host.</summary>
+    /// <summary>Deletes the host; reached through a host group, only while it's in the group.</summary>
     /// <param name="cancellationToken">A cancellation token.</param>
     /// <returns>A task that completes when the server has deleted it.</returns>
-    /// <exception cref="ZabbixNotFoundException">The node was reached by name, and the host does not exist.</exception>
+    /// <exception cref="ZabbixNotFoundException">
+    /// The node was reached by name, and the host does not exist; or it was reached through a host group, and the host is not
+    /// in it. Nothing is deleted.
+    /// </exception>
     /// <exception cref="ZabbixApiException">The server refused, or the node was reached by id and the server has no host with it.</exception>
     public virtual async Task DeleteAsync(CancellationToken cancellationToken = default)
         => await Client.Hosts.DeleteAsync(await IdAsync(cancellationToken).ConfigureAwait(false), cancellationToken).ConfigureAwait(false);
 
     /// <summary>
     /// Changes the host: names it by its id in a <c>host.update</c> request, reading the id first when the node was reached by
-    /// name, and lets <paramref name="configure"/> set the fields to change. What it leaves unset isn't sent, so the server
-    /// keeps it.
+    /// name or through a host group, and lets <paramref name="configure"/> set the fields to change. What it leaves unset isn't
+    /// sent, so the server keeps it.
     /// </summary>
     /// <param name="configure">Sets the fields to change: <c>h =&gt; h.Status = ZabbixHostStatus.Disabled</c>.</param>
     /// <param name="cancellationToken">A cancellation token.</param>
     /// <returns>A task that completes when the server has changed the host.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="configure"/> is <see langword="null"/>.</exception>
-    /// <exception cref="ZabbixNotFoundException">The node was reached by name, and the host does not exist.</exception>
+    /// <exception cref="ZabbixNotFoundException">
+    /// The node was reached by name, and the host does not exist; or it was reached through a host group, and the host is not
+    /// in it. Nothing is changed.
+    /// </exception>
     /// <exception cref="ZabbixApiException">The server refused the change, or the node was reached by id and the server has no host with it.</exception>
     public virtual Task UpdateAsync(Action<ZabbixHostUpdateRequest> configure, CancellationToken cancellationToken = default)
     {
@@ -86,9 +96,10 @@ public class ZabbixHostNode : ZabbixNode
         await Client.Hosts.UpdateAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
-    // The id the node was reached by, or the one host.get answers for its name.
+    // The id the node was reached by, or the one host.get answers for its name. Through a host group the host is read in the
+    // group even when its id is known (a node a group's enumeration made), so a write never reaches a host outside it.
     private async Task<ulong> IdAsync(CancellationToken cancellationToken)
-        => Selection.HostId ?? (await GetAsync(cancellationToken).ConfigureAwait(false)).HostId ?? throw Selection.AbsentHost();
+        => Selection is { HostId: { } id, HasGroup: false } ? id : (await GetAsync(cancellationToken).ConfigureAwait(false)).HostId ?? throw Selection.AbsentHost();
 
     /// <summary>Reads a typed item's last value.</summary>
     /// <typeparam name="T">The item's value type.</typeparam>

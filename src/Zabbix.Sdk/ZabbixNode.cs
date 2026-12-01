@@ -41,7 +41,7 @@ public abstract class ZabbixNode : IZabbixNode
     /// <summary>The item definitions beneath this node, with their latest values.</summary>
     /// <param name="cancellationToken">A cancellation token.</param>
     /// <returns>The items, as <c>item.get</c> returns them.</returns>
-    /// <exception cref="ZabbixNotFoundException">This node's host, group or item does not exist.</exception>
+    /// <exception cref="ZabbixNotFoundException">This node's host, group or item does not exist, or its host is not in the host group it was reached through.</exception>
     public virtual async IAsyncEnumerable<ZabbixItem> GetItemsAsync([EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
         IReadOnlyList<ZabbixItem> items = await ReadItemsAsync(cancellationToken).ConfigureAwait(false);
@@ -66,7 +66,8 @@ public abstract class ZabbixNode : IZabbixNode
 
     /// <summary>
     /// Whether this node's host, group or item exists on the server (Tester-Doer beside the reads, which throw
-    /// <see cref="ZabbixNotFoundException"/> for a missing host, group or item). The server itself always exists.
+    /// <see cref="ZabbixNotFoundException"/> for a missing host, group or item). A host reached through a host group exists
+    /// here only while it's in the group. The server itself always exists.
     /// </summary>
     /// <param name="cancellationToken">A cancellation token.</param>
     /// <returns>Whether it exists.</returns>
@@ -78,32 +79,61 @@ public abstract class ZabbixNode : IZabbixNode
                 return true;
             return itemKey.Parameters.Count > 0 && (await SameKeyAsync(itemKey, cancellationToken).ConfigureAwait(false)).Count > 0;
         }
-        if (Selection.HasHost) return await HostExistsAsync(cancellationToken).ConfigureAwait(false);
+        if (Selection.HasHost) return await HostExistsAsync(groupIds: null, cancellationToken).ConfigureAwait(false);
         if (Selection.HasGroup) return (await GroupIdsAsync(cancellationToken).ConfigureAwait(false)).Count > 0;
         return true;
     }
 
     /// <summary>
-    /// After a read that found nothing: nothing because the host, group or item is absent throws; nothing on a present host
-    /// or group is an answer. An item node's read filters on its key, so an empty answer on a present host means the key is
-    /// not there.
+    /// After a read that found nothing: nothing because the group, the host (or the host's place in the group) or the item is
+    /// absent throws; nothing on a present host or group is an answer. The group is asked first, so a host is never said to
+    /// be outside a group that doesn't exist. An item node's read filters on its key, so an empty answer on a present host
+    /// means the key is not there.
     /// </summary>
     private async Task ThrowIfAbsentAsync(CancellationToken cancellationToken)
     {
-        if (Selection.HasHost && !await HostExistsAsync(cancellationToken).ConfigureAwait(false))
-            throw Selection.AbsentHost();
-        if (Selection.HasGroup && (await GroupIdsAsync(cancellationToken).ConfigureAwait(false)).Count == 0)
-            throw Selection.AbsentGroup();
+        IReadOnlyList<ulong>? groups = null;
+        if (Selection.HasGroup)
+        {
+            groups = await GroupIdsAsync(cancellationToken).ConfigureAwait(false);
+            if (groups.Count == 0) throw Selection.AbsentGroup();
+        }
+        if (Selection.HasHost && !await HostExistsAsync(groups, cancellationToken).ConfigureAwait(false))
+            throw groups is null ? Selection.AbsentHost() : Selection.HostNotInGroup();
         if (Selection is { Key: { } key, HasHost: true })
             throw ZabbixNotFoundException.NoItem(Selection.HostText, key);
     }
 
-    // The selection's host, whichever way it was asked for: its technical name, its id, or both.
-    private async Task<bool> HostExistsAsync(CancellationToken cancellationToken)
+    /// <summary>
+    /// Why the selection's host was not found where it was asked for, after a read that found nothing: its host group is
+    /// absent, or the host is not in the group, or, with no group, the host is absent.
+    /// </summary>
+    internal async Task<ZabbixNotFoundException> HostAbsenceAsync(CancellationToken cancellationToken)
     {
-        foreach (ZabbixHost _ in await Client.Hosts.GetAsync(Selection.ToHostGet() with { Output = s_hostIdField }, cancellationToken).ConfigureAwait(false))
+        if (!Selection.HasGroup) return Selection.AbsentHost();
+        return (await GroupIdsAsync(cancellationToken).ConfigureAwait(false)).Count == 0 ? Selection.AbsentGroup() : Selection.HostNotInGroup();
+    }
+
+    // The selection's host, whichever way it was asked for (its technical name, its id, or both), and in its host group when
+    // it has one: groupIds are the group's ids when they were read already, null to read them here.
+    private async Task<bool> HostExistsAsync(IReadOnlyList<ulong>? groupIds, CancellationToken cancellationToken)
+    {
+        if ((groupIds is not null ? Selection.ToHostGet(groupIds) : await HostGetAsync(cancellationToken).ConfigureAwait(false)) is not { } get) return false;
+        foreach (ZabbixHost _ in await Client.Hosts.GetAsync(get with { Output = s_hostIdField }, cancellationToken).ConfigureAwait(false))
             return true;
         return false;
+    }
+
+    /// <summary>
+    /// The <c>host.get</c> that finds the selection's host, in its host group when it has one. A group reached by id is sent as
+    /// its id; a group reached by name is read for its ids first, since <c>host.get</c> takes a group's ids and never its name.
+    /// <see langword="null"/> when no group has that name, so no host is in it.
+    /// </summary>
+    internal async Task<ZabbixHostGetParameters?> HostGetAsync(CancellationToken cancellationToken)
+    {
+        if (Selection.Group is null) return Selection.ToHostGet(groupIds: null);
+        IReadOnlyList<ulong> groups = await GroupIdsAsync(cancellationToken).ConfigureAwait(false);
+        return groups.Count == 0 ? null : Selection.ToHostGet(groups);
     }
 
     /// <summary>The ids of the selection's group, by its name or its id: empty when there is none.</summary>
@@ -118,7 +148,7 @@ public abstract class ZabbixNode : IZabbixNode
     }
 
     /// <inheritdoc/>
-    /// <exception cref="ZabbixNotFoundException">This node's host, group or item does not exist.</exception>
+    /// <exception cref="ZabbixNotFoundException">This node's host, group or item does not exist, or its host is not in the host group it was reached through.</exception>
     public virtual async IAsyncEnumerable<ZabbixValue> GetLatestAsync([EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
         var keys = new ZabbixItemKeyReport(Logger);
@@ -132,7 +162,7 @@ public abstract class ZabbixNode : IZabbixNode
     /// reads a saturated second whole, so nothing is truncated. Rows outside <c>[from, to]</c> to the nanosecond are
     /// left out (the API's bounds are whole seconds).
     /// </remarks>
-    /// <exception cref="ZabbixNotFoundException">This node's host, group or item does not exist.</exception>
+    /// <exception cref="ZabbixNotFoundException">This node's host, group or item does not exist, or its host is not in the host group it was reached through.</exception>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "CA1716:Identifiers should not match keywords",
         Justification = "The window is from and to, as the history.get parameters' TimeFrom and TimeTo are; a Visual Basic caller writes [to].")]
     public virtual async IAsyncEnumerable<ZabbixValue> GetHistoryAsync(DateTimeOffset from, DateTimeOffset? to = null, [EnumeratorCancellation] CancellationToken cancellationToken = default)

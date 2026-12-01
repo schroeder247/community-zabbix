@@ -95,7 +95,7 @@ public sealed class NodeTests
         await host.UpdateAsync(h => h.Status = ZabbixHostStatus.Disabled, TestContext.Current.CancellationToken);
         await host.DeleteAsync(TestContext.Current.CancellationToken);
 
-        Assert.All(nodes.Api.ParamsOf("host.get"), sent => Assert.Equal("web-01", sent.GetProperty("filter").GetProperty("host").GetString()));
+        Assert.All(nodes.Api.ParamsOf("host.get"), sent => Assert.Equal("""["web-01"]""", sent.GetProperty("filter").GetProperty("host").GetRawText()));
         Assert.Equal(2, nodes.Api.ParamsOf("host.get").Count());
         Assert.Equal("10084", Assert.Single(nodes.Api.ParamsOf("host.update")).GetProperty("hostid").ToString());
         Assert.Equal("10084", Assert.Single(nodes.Api.ParamsOf("host.delete"))[0].ToString());

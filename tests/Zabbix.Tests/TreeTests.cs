@@ -123,7 +123,7 @@ public sealed class TreeTests
         ZabbixNotFoundException missing = await Assert.ThrowsAsync<ZabbixNotFoundException>(async () => await tree.Server.Hosts["typo"].GetLatestAsync(TestContext.Current.CancellationToken).ToListAsync(cancellationToken: TestContext.Current.CancellationToken));
 
         Assert.Equal(("host", "typo"), (missing.ObjectType, missing.Name));
-        Assert.Equal("typo", tree.Api.ParamsOf("host.get").Single().GetProperty("filter").GetProperty("host").GetString());
+        Assert.Equal("""["typo"]""", tree.Api.ParamsOf("host.get").Single().GetProperty("filter").GetProperty("host").GetRawText());
     }
 
     [Fact]

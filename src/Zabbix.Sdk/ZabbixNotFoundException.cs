@@ -7,11 +7,12 @@ namespace Community.Zabbix;
 
 /// <summary>
 /// The exception that is thrown when a host, a group or another object, by its name or id, or an item key, does not exist on
-/// the server, or when an item has never collected a value. Absence is answered one way across the tree: the first read of a
-/// node whose host, group or item does not exist throws this (a <see cref="KeyNotFoundException"/>, so a <c>catch</c> on the
-/// BCL type still sees it), and every <c>Get…Async</c> that finds nothing throws it where its <c>Find…Async</c> returns
-/// <see langword="null"/>. A caller that would rather test first calls <see cref="ZabbixNode.ExistsAsync"/> (Tester-Doer).
-/// A host that exists and has no items is not absent: it answers with nothing.
+/// the server, when a host is not in the host group a node reached it through, or when an item has never collected a value.
+/// Absence is answered one way across the tree: the first read of a node whose host, group or item does not exist throws
+/// this (a <see cref="KeyNotFoundException"/>, so a <c>catch</c> on the BCL type still sees it), and every <c>Get…Async</c>
+/// that finds nothing throws it where its <c>Find…Async</c> returns <see langword="null"/>. A caller that would rather test
+/// first calls <see cref="ZabbixNode.ExistsAsync"/> (Tester-Doer). A host that exists and has no items is not absent: it
+/// answers with nothing.
 /// </summary>
 public sealed class ZabbixNotFoundException : KeyNotFoundException, IZabbixErrorTyped
 {
@@ -51,24 +52,33 @@ public sealed class ZabbixNotFoundException : KeyNotFoundException, IZabbixError
         Id = id;
     }
 
-    private ZabbixNotFoundException(string message, string objectType, string name)
+    private ZabbixNotFoundException(string message, string objectType, string? name, ulong? id)
         : base(message)
     {
         ObjectType = objectType;
         Name = name;
+        Id = id;
     }
 
     /// <summary>An item key the host does not have.</summary>
     /// <param name="host">The host, as it was asked for: its technical name, or its id.</param>
     /// <param name="key">The key that was asked for.</param>
     internal static ZabbixNotFoundException NoItem(string host, ZabbixItemKey key)
-        => new($"The Zabbix host {host} has no item with a key named '{key.Name}'.", "item", key.ToString());
+        => new($"The Zabbix host {host} has no item with a key named '{key.Name}'.", "item", key.ToString(), null);
 
     /// <summary>An item that has never collected a value.</summary>
     /// <param name="host">The host, as it was asked for: its technical name, or its id.</param>
     /// <param name="key">The item's key.</param>
     internal static ZabbixNotFoundException NoValue(string host, ZabbixItemKey key)
-        => new($"The item '{key}' on the Zabbix host {host} has never collected a value.", "item", key.ToString());
+        => new($"The item '{key}' on the Zabbix host {host} has never collected a value.", "item", key.ToString(), null);
+
+    /// <summary>A host that is not in the host group a node reached it through: it is in other groups, or absent.</summary>
+    /// <param name="host">The host, as it was asked for: its technical name, or its id.</param>
+    /// <param name="group">The group, as it was asked for: its name, or its id.</param>
+    /// <param name="hostName">The host's technical name, when it was asked for by it.</param>
+    /// <param name="hostId">The host's id, kept when the host was asked for by its id alone.</param>
+    internal static ZabbixNotFoundException NotInGroup(string host, string group, string? hostName, ulong? hostId)
+        => new($"The Zabbix host {host} is not in the host group {group}.", "host", hostName, hostName is null ? hostId : null);
 
     /// <summary>
     /// The API object that is absent: <c>host</c>, <c>hostgroup</c>, the object of an API client's node, or <c>item</c>
