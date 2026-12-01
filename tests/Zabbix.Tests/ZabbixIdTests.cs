@@ -1,7 +1,10 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+using System.Globalization;
+using System.Text;
 using System.Text.Json;
 using Community.Zabbix.Hosting;
+using Community.Zabbix.Protocol;
 using Community.Zabbix.Proxy;
 
 namespace Community.Zabbix.Tests;
@@ -30,6 +33,52 @@ public sealed class ZabbixIdTests
     [InlineData("""{"hostid":true}""")]
     public void A_token_that_is_not_an_id_is_a_JSON_error(string json)
         => Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<ZabbixHost>(json, ZabbixJson.Options));
+
+    // One id grammar: decimal digits and nothing else, as the server writes an id, whatever the thread's culture. A sign or
+    // white space, which a current-culture integer style takes (the culture's own sign included), is an id to no reader.
+    [Theory]
+    [InlineData("+1")]
+    [InlineData(" 1")]
+    [InlineData("1 ")]
+    [InlineData("~1")]
+    public void Every_reader_refuses_an_id_with_a_sign_or_white_space_under_any_culture(string text)
+    {
+        CultureInfo current = CultureInfo.CurrentCulture;
+        var signed = (CultureInfo)CultureInfo.InvariantCulture.Clone();
+        signed.NumberFormat.PositiveSign = "~";
+        CultureInfo.CurrentCulture = signed;
+        try
+        {
+            string id = JsonSerializer.Serialize(text);
+            using JsonDocument answer = JsonDocument.Parse($$"""{"hostids":[{{id}}],"interfaceid":{{id}}}""");
+            using JsonDocument table = JsonDocument.Parse("""{"full_sync":1,"config_revision":1,"data":{"hosts":{"fields":["hostid","host","status"],"data":[[ID,"web-01",0]]}}}""".Replace("ID", id, StringComparison.Ordinal));
+
+            Assert.Throws<InvalidDataException>(() => ZabbixIds.Read(answer.RootElement, "hostids"));                                  // a write's answer
+            Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<ZabbixHost>($$"""{"hostid":{{id}}}""", ZabbixJson.Options));   // an API record
+            Assert.Throws<InvalidDataException>(() => ZabbixEmulation.Id(answer.RootElement, "interfaceid", "hostinterface.get"));     // an emulation's read
+            Assert.True(RefusesAsFramed(id));                                                                                          // the framed protocol
+            Assert.Empty(ZabbixProxyConfiguration.Empty.Merge(table.RootElement).Hosts);                                               // a proxy's configuration
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = current;
+        }
+    }
+
+    private static bool RefusesAsFramed(string json)
+    {
+        var reader = new Utf8JsonReader(Encoding.UTF8.GetBytes(json));
+        reader.Read();
+        try
+        {
+            new ZabbixIdNumberConverter().Read(ref reader, typeof(ulong), JsonSerializerOptions.Default);
+            return false;
+        }
+        catch (JsonException)
+        {
+            return true;
+        }
+    }
 
     [Fact]
     public void The_framed_protocol_writes_an_id_as_a_number()

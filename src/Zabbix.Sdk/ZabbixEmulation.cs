@@ -120,7 +120,7 @@ internal static class ZabbixEmulation
     /// <summary>The id in <paramref name="member"/>, which the request asked for.</summary>
     /// <exception cref="InvalidDataException">The row has no such member, or it is not an id.</exception>
     public static ulong Id(JsonElement row, string member, string method)
-        => Member(row, member, method) is { ValueKind: JsonValueKind.String } value && ulong.TryParse(value.GetString(), null, out ulong id)
+        => Member(row, member, method) is { ValueKind: JsonValueKind.String } value && ZabbixIds.TryParse(value.GetString(), out ulong id)
             ? id
             : throw Malformed(method, $"carries a '{member}' that is not an id");
 

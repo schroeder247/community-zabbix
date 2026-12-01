@@ -749,6 +749,9 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   read-back fails, instead of reporting a created object as failed; `New-ZbxHttpTest` resolves its host through the
   typed lookup. Every command that confirms takes `-Force`, and every `Get-` declares the count it writes
   (`[OutputType]` with `long`).
+- **One id grammar.** Every reader of an id written as text (a write's answer, the 8.0 emulations, the framed protocol,
+  a proxy's configuration) uses one parser, digits only, whatever the thread's culture; they accepted a sign or white
+  space the API's records already refused, and two parsed with the current culture.
 
 ### Known limitations
 

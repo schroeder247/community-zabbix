@@ -309,7 +309,7 @@ public sealed class ZabbixProxyConfiguration
     private static ulong? Id(JsonElement value) => value.ValueKind switch
     {
         JsonValueKind.Number when value.TryGetUInt64(out ulong number) => number,
-        JsonValueKind.String when ulong.TryParse(value.GetString(), null, out ulong id) => id,
+        JsonValueKind.String when ZabbixIds.TryParse(value.GetString(), out ulong id) => id,
         _ => null,
     };
 

@@ -1,12 +1,31 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+using System.Globalization;
 using System.Text.Json;
 
 namespace Community.Zabbix;
 
-/// <summary>Reading the ids a write returns: <c>{"hostids": ["1", "2"]}</c>.</summary>
+/// <summary>
+/// Reading ids: the one grammar every reader of an id written as text shares, and the ids a write returns
+/// (<c>{"hostids": ["1", "2"]}</c>).
+/// </summary>
 internal static class ZabbixIds
 {
+    /// <summary>
+    /// Reads <paramref name="text"/> as an id: decimal digits and nothing else, as the server writes one, whatever the
+    /// thread's culture. A sign or white space, which an integer style of the current culture would take, is not an id.
+    /// </summary>
+    /// <param name="text">The id's text.</param>
+    /// <param name="id">The id, when <paramref name="text"/> is one.</param>
+    /// <returns>Whether <paramref name="text"/> is an id.</returns>
+    public static bool TryParse(ReadOnlySpan<char> text, out ulong id) => ulong.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out id);
+
+    /// <summary>Reads UTF-8 <paramref name="text"/> as an id, by the grammar <see cref="TryParse(ReadOnlySpan{char}, out ulong)"/> reads.</summary>
+    /// <param name="text">The id's UTF-8 text.</param>
+    /// <param name="id">The id, when <paramref name="text"/> is one.</param>
+    /// <returns>Whether <paramref name="text"/> is an id.</returns>
+    public static bool TryParse(ReadOnlySpan<byte> text, out ulong id) => ulong.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out id);
+
     /// <summary><c>{}</c>: what a method that takes nothing is sent.</summary>
     public static JsonElement EmptyObject { get; } = JsonElement.Parse("{}");
 
@@ -23,7 +42,7 @@ internal static class ZabbixIds
         {
             list.Add(id.ValueKind switch
             {
-                JsonValueKind.String when ulong.TryParse(id.GetString(), null, out ulong parsed) => parsed,
+                JsonValueKind.String when TryParse(id.GetString(), out ulong parsed) => parsed,
                 JsonValueKind.Number when id.TryGetUInt64(out ulong number) => number,
                 _ => throw new InvalidDataException($"The result's '{field}' holds a {id.ValueKind} that is not an id (a decimal string or an unsigned integer)."),
             });
