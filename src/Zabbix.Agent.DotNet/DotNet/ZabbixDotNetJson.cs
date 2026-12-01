@@ -1,19 +1,18 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
-using System.Buffers;
 using System.Globalization;
 using System.Runtime;
-using System.Text;
-using System.Text.Encodings.Web;
 using System.Text.Json;
 using Community.Zabbix.Hosting;
+using Community.Zabbix.Items;
 
 namespace Community.Zabbix.DotNet;
 
 /// <summary>
 /// The JSON of <c>dotnet.app.metrics</c>, <c>dotnet.app.get</c> and <c>dotnet.app.info</c>
-/// (docs/adr/0016-dotnet-application-monitoring.md, "The JSON"), written with <see cref="Utf8JsonWriter"/> and the relaxed
-/// encoder discovery uses, as Zabbix's agents write text.
+/// (docs/adr/0016-dotnet-application-monitoring.md, "The JSON"), written as the agent's own JSON items write theirs
+/// (<see cref="ZabbixItemSet.Json"/>): <see cref="Utf8JsonWriter"/> and the relaxed encoder discovery uses, as Zabbix's agents
+/// write text.
 /// </summary>
 /// <remarks>
 /// The metrics' shape is one for every instrument, so a template's JSONPath is learned once:
@@ -25,15 +24,13 @@ namespace Community.Zabbix.DotNet;
 /// </remarks>
 internal static class ZabbixDotNetJson
 {
-    private static readonly JsonWriterOptions s_writing = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
-
     /// <summary>The JSON of <c>dotnet.app.metrics</c>: each instrument that has a series, by name, its series in key order.</summary>
     /// <param name="snapshot">The application's snapshot, collected.</param>
     /// <returns>The JSON.</returns>
     public static string Metrics(ZabbixDotNetSnapshot snapshot)
     {
         ArgumentNullException.ThrowIfNull(snapshot);
-        return Write(writer =>
+        return ZabbixItemSet.Json(writer =>
         {
             writer.WriteStartObject();
             if (snapshot.Collected is { } collected) writer.WriteString("collected", Instant(collected));
@@ -55,7 +52,7 @@ internal static class ZabbixDotNetJson
     {
         ArgumentNullException.ThrowIfNull(applications);
         ArgumentNullException.ThrowIfNull(meters);
-        return Write(writer =>
+        return ZabbixItemSet.Json(writer =>
         {
             writer.WriteStartArray();
             foreach ((ZabbixDotNetApplication application, ZabbixDotNetSnapshot snapshot, ZabbixDotNetSessionReport report) in applications)
@@ -89,7 +86,7 @@ internal static class ZabbixDotNetJson
         ArgumentNullException.ThrowIfNull(settings);
         ZabbixDotNetSessionReport report = application.Report();
         ZabbixDotNetProcessInfo info = application.Info;
-        return Write(writer =>
+        return ZabbixItemSet.Json(writer =>
         {
             writer.WriteStartObject();
             writer.WriteString("name", application.Name);
@@ -231,11 +228,4 @@ internal static class ZabbixDotNetJson
     private static bool IsWhole(double number) => Math.Floor(number) == number && Math.Abs(number) < 9.2e18;
 
     private static string Instant(DateTimeOffset at) => at.UtcDateTime.ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss'Z'", CultureInfo.InvariantCulture);
-
-    private static string Write(Action<Utf8JsonWriter> write)
-    {
-        var buffer = new ArrayBufferWriter<byte>();
-        using (var writer = new Utf8JsonWriter(buffer, s_writing)) write(writer);
-        return Encoding.UTF8.GetString(buffer.WrittenSpan);
-    }
 }

@@ -57,9 +57,6 @@ internal static class ZabbixDotNetCounterMap
 
     /// <summary>The tag of the GC's generation, on the collections and the heap sizes.</summary>
     public const string GenerationTag = "gc.heap.generation";
-
-    /// <summary>The tag of an exception's type, which a counter can't give: its series is the empty type.</summary>
-    public const string ErrorTypeTag = "error.type";
 }
 
 /// <summary>One counter's instrument: its name, kind and unit, its series' tag value, and the conversion.</summary>
@@ -71,8 +68,8 @@ internal static class ZabbixDotNetCounterMap
 /// <param name="Round">Whether the converted value is rounded to a whole number, as bytes are.</param>
 internal sealed record ZabbixDotNetCounterRow(string Instrument, ZabbixInstrumentKind Kind, string Unit, string? Tag, double Scale = 1, bool Round = false)
 {
-    /// <summary>The tag the row's value is under: the generation, or the exception's type.</summary>
-    public string? TagName => Tag is null ? null : Instrument == ZabbixDotNetCounterMap.CollectionsInstrument || Instrument == "dotnet.gc.last_collection.heap.size" ? ZabbixDotNetCounterMap.GenerationTag : ZabbixDotNetCounterMap.ErrorTypeTag;
+    /// <summary>The tag the row's value is under, the instrument's one documented tag: the generation, or the exception's type.</summary>
+    public string? TagName => Tag is null ? null : ZabbixMeterNaming.DocumentedOrders[Instrument][0];
 
     /// <summary>A counter's value as the instrument reads.</summary>
     /// <param name="value">The counter's value, or its running total.</param>

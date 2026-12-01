@@ -525,6 +525,12 @@ decision, and no fourth is added.
 the first caller's token; each bridge is where its contract meets the SDK, and one bridge per contract keeps every
 other line asynchronous. `DesignConformanceTests.Only_the_recorded_bridges_start_work_on_the_pool` holds the list.
 
+A thread of its own isn't a bridge to the pool. TraceEvent's `EventPipeEventSource.Process` is a synchronous contract too:
+it blocks until the session's stream ends. `ZabbixDotNetEventPipeSessions` runs it on one `LongRunning` task per session,
+as dotnet-monitor runs it: a dedicated thread, never one of the pool's, which the session's end awaits. Every overload of
+`TaskFactory.StartNew` is banned, the state-taking ones included, and that one call carries a `[SuppressMessage]` that names
+this decision. `DecisionCitationTests.Every_StartNew_overload_is_banned_and_only_the_recorded_thread_uses_one` holds both.
+
 ### Platform-specific code is annotated, guarded and answered
 
 Microsoft's [platform compatibility analyzer](https://learn.microsoft.com/dotnet/standard/analyzers/platform-compat-analyzer)

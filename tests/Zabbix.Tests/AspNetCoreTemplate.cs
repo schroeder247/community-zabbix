@@ -381,7 +381,7 @@ internal static class AspNetCoreTemplate
         static ZabbixTemplateItem Level(string id, string name, string instrument, string description) => new(id, name, Key(instrument))
         {
             ValueType = "FLOAT",
-            Description = description + " Read after an attach, it counts from the attach, so it can be offset or negative; the agent's own process reads it whole.",
+            Description = description + " It counts from when the agent began to read the application, an attach or, in the agent's own process, its listener's start, so it can be offset or negative.",
             Component = "kestrel",
             Master = AppDataKey,
             Path = new AspNetCorePath(instrument, "value", AspNetCoreStatus.Any, "sum", "0"),

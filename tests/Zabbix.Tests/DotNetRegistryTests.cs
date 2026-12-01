@@ -1,5 +1,6 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+using System.Net.Sockets;
 using System.Text.Json;
 using Community.Zabbix.DotNet;
 using Microsoft.Extensions.Logging;
@@ -261,14 +262,14 @@ public sealed class DotNetRegistryTests
         await using DotNetHarness harness = DotNetHarness.Create();
         harness.Process(100, serviceName: "orders-api");
         FakeSession session = await harness.AttachAsync("dotnet.app.metrics[orders-api]");
+        Task loop = await harness.LoopAsync("orders-api");
 
         harness.Time.Advance(TimeSpan.FromMinutes(30));
         await harness.AskAsync("dotnet.app.info[orders-api]");
         harness.Time.Advance(TimeSpan.FromMinutes(59));
         bool stoppedEarly = session.Disposed.IsCompleted;
         harness.Time.Advance(TimeSpan.FromMinutes(2));
-        await session.Disposed.WaitAsync(DotNetTesting.Guard, Ct);
-        await harness.Logs.EventAsync(logged => logged.Id.Id == 8101);
+        await loop.WaitAsync(DotNetTesting.Guard, Ct);                                   // the loop's end releases the application
         ZabbixAgentAnswer idle = await harness.AskAsync("dotnet.app.metrics[orders-api]");
         FakeSession again = await harness.Sessions.NextAsync();
 
@@ -277,6 +278,49 @@ public sealed class DotNetRegistryTests
         Assert.True(idle.IsSupported);
         Assert.Null(idle.Value);
         Assert.NotSame(session, again);
+    }
+
+    [Fact]
+    public async Task A_key_while_an_idle_session_stops_starts_none_until_the_stop_is_answered_and_the_next_session_stays_collecting()
+    {
+        await using DotNetHarness harness = DotNetHarness.Create();
+        harness.Process(100, serviceName: "orders-api");
+        FakeSession first = await harness.AttachAsync("dotnet.app.metrics[orders-api]");
+        Task firstLoop = await harness.LoopAsync("orders-api");
+        var answered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        first.StopAnswered = answered.Task;                                              // the runtime answers StopTracing late
+
+        harness.Time.Advance(TimeSpan.FromMinutes(61));                                   // the sweep stops the idle session
+        await harness.AskAsync("dotnet.app.metrics[orders-api]");                        // a key names it while its stop runs
+        int startedWhileStopping = harness.Sessions.All.Count;
+        answered.SetResult();
+        await firstLoop.WaitAsync(DotNetTesting.Guard, Ct);
+        await harness.AskAsync("dotnet.app.metrics[orders-api]");
+        FakeSession second = await harness.Sessions.NextAsync();
+        JsonElement info = DotNetTesting.Json((await harness.AskAsync("dotnet.app.info[orders-api]")).Value!);
+
+        Assert.Equal(1, startedWhileStopping);                                            // on .NET 6 and 7 a second session meets the first
+        Assert.NotSame(first, second);
+        Assert.Equal("collecting", info.GetProperty("metrics").GetProperty("state").GetString());
+    }
+
+    [Fact]
+    public async Task A_port_the_agent_s_account_can_t_open_says_so_and_a_failed_port_that_goes_and_comes_back_is_warned_of_again()
+    {
+        await using DotNetHarness harness = DotNetHarness.Create();
+        ZabbixDotNetEndpoint guarded = harness.Process(100, serviceName: "guarded");
+        harness.Probe.Fail(guarded, new SocketException((int)SocketError.AccessDenied));
+        ZabbixDotNetEndpoint silent = harness.Process(200, serviceName: "silent");
+        harness.Probe.Fail(silent, new TimeoutException("The diagnostics port didn't answer within the probe's deadline."));
+
+        await harness.AskAsync("dotnet.app.discovery");
+        harness.Endpoints.Remove(silent);
+        await harness.AskAsync("dotnet.app.discovery");                                  // its port is gone, and what was said of it
+        harness.Endpoints.Add(silent);
+        await harness.AskAsync("dotnet.app.discovery");
+
+        Assert.Contains("the agent's account has no access to its port", Assert.Single(harness.Logs.Events(logged => logged.Id.Id == 8002)).Message, StringComparison.Ordinal);
+        Assert.Equal(2, harness.Logs.Events(logged => logged.Id.Id == 8003).Length);
     }
 
     [Fact]

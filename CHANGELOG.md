@@ -830,6 +830,11 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   `trapper_hosts` names are looked up again at each pull, keeping the last addresses when a lookup fails. A heartbeat
   gets no reply or warning, `OnStatistics` answers on the active proxy too, an unknown agent is offered to
   autoregistration, and a throwing `OnConfiguration` handler answers "failed" and keeps the held configuration (7034).
+- **The .NET application monitor's sessions end cleanly.** A sweep only cancels a stale application's loop, so the
+  loop's own `finally` releases its claim and two sessions never overlap on .NET 6 or 7. A session's end awaits its
+  reading thread, and a stream that has already ended gets no `StopTracing`. A diagnostics pipe that accepts no
+  connection within five seconds fails, saying it's busy or gone; on Windows the agent waited forever. The meter naming
+  rules are one piece the agent's meter listener shares.
 
 ### Known limitations
 

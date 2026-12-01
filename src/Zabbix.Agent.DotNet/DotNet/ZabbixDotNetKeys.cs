@@ -52,7 +52,7 @@ internal sealed class ZabbixDotNetKeys(ZabbixDotNetApplicationRegistry registry)
     // dotnet.app.get's patterns by their text, built once: the key is asked every interval with the same few.
     private readonly ConcurrentDictionary<string, Regex> _patterns = new(StringComparer.Ordinal);
 
-    /// <summary>Answers one of the six keys.</summary>
+    /// <summary>Answers one of the seven keys.</summary>
     /// <param name="key">The key.</param>
     /// <param name="cancellationToken">The check's deadline.</param>
     /// <returns>The answer.</returns>
@@ -67,7 +67,7 @@ internal sealed class ZabbixDotNetKeys(ZabbixDotNetApplicationRegistry registry)
         registry.Touch(application);
         return key.Name switch
         {
-            Info => ZabbixAgentAnswer.Supported(key, ZabbixDotNetJson.Info(application, registry.Settings)),
+            Info => InfoOf(key, application),
             Metrics => MetricsOf(key, application),
             Metric => MetricOf(key, application),
             MetricDiscovery => DiscoverSeries(key, application),
@@ -87,22 +87,6 @@ internal sealed class ZabbixDotNetKeys(ZabbixDotNetApplicationRegistry registry)
     {
         string[] all = [application, instrument, .. parameters];
         return ZabbixItemKey.TryCreate(Metric, all, out ZabbixItemKey key) && key.ToString().Length + KeySlack <= ZabbixMeterNaming.MaxKeyLength;
-    }
-
-    /// <summary>Orders parameter lists ordinally, element by element, the shorter first on a tie, as discovery rows are ordered.</summary>
-    /// <param name="x">One list.</param>
-    /// <param name="y">The other.</param>
-    /// <returns>Their order.</returns>
-    public static int CompareParameters(string[] x, string[] y)
-    {
-        ArgumentNullException.ThrowIfNull(x);
-        ArgumentNullException.ThrowIfNull(y);
-        for (int i = 0; i < Math.Min(x.Length, y.Length); i++)
-        {
-            int order = string.CompareOrdinal(x[i], y[i]);
-            if (order != 0) return order;
-        }
-        return x.Length.CompareTo(y.Length);
     }
 
     private async Task<ZabbixAgentAnswer> DiscoverAsync(ZabbixItemKey key, CancellationToken cancellationToken)
@@ -197,6 +181,11 @@ internal sealed class ZabbixDotNetKeys(ZabbixDotNetApplicationRegistry registry)
             : ZabbixAgentAnswer.NotSupported(key, $"No .NET application {name} on this host; the agent sees: {seen}.");
     }
 
+    private ZabbixAgentAnswer InfoOf(ZabbixItemKey key, ZabbixDotNetApplication application)
+        => key.Parameters.Count > 1
+            ? ZabbixAgentAnswer.NotSupported(key, "dotnet.app.info takes one parameter, the application.")
+            : ZabbixAgentAnswer.Supported(key, ZabbixDotNetJson.Info(application, registry.Settings));
+
     private static ZabbixAgentAnswer MetricsOf(ZabbixItemKey key, ZabbixDotNetApplication application)
     {
         if (key.Parameters.Count > 1) return ZabbixAgentAnswer.NotSupported(key, "dotnet.app.metrics takes one parameter, the application.");
@@ -217,7 +206,7 @@ internal sealed class ZabbixDotNetKeys(ZabbixDotNetApplicationRegistry registry)
                 return ZabbixAgentAnswer.NotSupported(key, $"{instrument} is a histogram: ask for its statistics, {instrument}{Listed(exact)}.");
             return exact.Find(parameters) is { } series
                 ? ZabbixAgentAnswer.Supported(key, ZabbixDotNetJson.Number(series.Value))
-                : ZabbixAgentAnswer.NotSupported(key, Unknown(exact, bucket: false));
+                : ZabbixAgentAnswer.NotSupported(key, ZabbixMeterNaming.Unknown(exact.Name, exact.TagNames, bucket: false));
         }
         foreach ((ZabbixHistogramStatistics statistic, string suffix) in ZabbixMeterNaming.Statistics)
         {
@@ -241,13 +230,12 @@ internal sealed class ZabbixDotNetKeys(ZabbixDotNetApplicationRegistry registry)
         {
             return histogram.Find(parameters) is { } series
                 ? ZabbixAgentAnswer.Supported(key, ZabbixDotNetJson.Number(series.Statistics?.Of(statistic)))
-                : ZabbixAgentAnswer.NotSupported(key, Unknown(histogram, bucket: false));
+                : ZabbixAgentAnswer.NotSupported(key, ZabbixMeterNaming.Unknown(histogram.Name, histogram.TagNames, bucket: false));
         }
         if (parameters.Count == 0 || !ZabbixMeterNaming.TryReadBound(parameters[0], out double bound))
             return ZabbixAgentAnswer.NotSupported(key, $"{histogram.Name}.bucket takes a bucket's upper bound first: a number, or +Inf.");
-        if (histogram.Find([.. parameters.Skip(1)]) is not { } bucketed) return ZabbixAgentAnswer.NotSupported(key, Unknown(histogram, bucket: true));
-        double[] bounds = histogram.Bounds ?? [];
-        int index = double.IsPositiveInfinity(bound) ? bounds.Length : Array.IndexOf(bounds, bound);
+        if (histogram.Find([.. parameters.Skip(1)]) is not { } bucketed) return ZabbixAgentAnswer.NotSupported(key, ZabbixMeterNaming.Unknown(histogram.Name, histogram.TagNames, bucket: true));
+        int index = ZabbixMeterNaming.BucketIndex(histogram.Bounds, bound);
         if (index < 0) return ZabbixAgentAnswer.NotSupported(key, $"The histogram {histogram.Name} has no bucket with that upper bound.");
         IReadOnlyList<long>? counts = bucketed.Statistics?.Buckets;
         return ZabbixAgentAnswer.Supported(key, counts is null || index >= counts.Count ? null : counts[index].ToString(CultureInfo.InvariantCulture));
@@ -295,33 +283,14 @@ internal sealed class ZabbixDotNetKeys(ZabbixDotNetApplicationRegistry registry)
         return found.Count == 0 ? ZabbixAgentAnswer.Supported(key, null) : ZabbixAgentAnswer.Supported(key, ZabbixDiscovery.Create(found, row => row).ToString());
     }
 
-    // An instrument's rows: its own macros, then a macro per tag; null when its tags don't make distinct macros.
+    // An instrument's rows, as the agent's own meters' discovery writes them; null when its tags don't make distinct macros.
     private static List<(string Macro, string? Value)[]>? Rows(ZabbixDotNetInstrumentSnapshot instrument, bool buckets)
     {
         var rows = new List<(string Macro, string? Value)[]>();
         foreach (ZabbixDotNetSeriesSnapshot series in instrument.Series)
         {
-            var row = new List<(string Macro, string? Value)>(series.Names.Length + 5)
-            {
-                ("{#METER}", instrument.Meter),
-                ("{#INSTRUMENT}", instrument.Name),
-                ("{#KIND}", ZabbixMeterNaming.KindName(instrument.Kind)),
-                ("{#UNIT}", instrument.Unit),
-            };
-            var seen = new HashSet<string>(StringComparer.Ordinal);
-            for (int i = 0; i < series.Names.Length; i++)
-            {
-                string? macro = ZabbixMeterNaming.Macro(series.Names[i]);
-                if (macro is null || ZabbixMeterNaming.RowMacros.Contains(macro) || !seen.Add(macro)) return null;
-                row.Add((macro, series.Parameters[i]));
-            }
-            if (!buckets)
-            {
-                rows.Add([.. row]);
-                continue;
-            }
-            foreach (double bound in (instrument.Bounds ?? []).Append(double.PositiveInfinity))
-                rows.Add([.. row, ("{#LE}", ZabbixMeterNaming.Bound(bound))]);
+            if (ZabbixMeterNaming.Row(instrument.Meter, instrument.Name, instrument.Kind, instrument.Unit, series.Names, series.Parameters) is not { } row) return null;
+            rows.AddRange(ZabbixMeterNaming.Rows(row, instrument.Bounds, buckets));
         }
         return rows;
     }
@@ -350,11 +319,4 @@ internal sealed class ZabbixDotNetKeys(ZabbixDotNetApplicationRegistry registry)
         ZabbixHistogramStatistics.Percentile99 => "99th percentile",
         _ => "buckets",
     };
-
-    private static string Unknown(ZabbixDotNetInstrumentSnapshot instrument, bool bucket)
-    {
-        IReadOnlyList<string> names = instrument.TagNames;
-        string takes = names.Count == 0 ? "no parameters" : string.Create(CultureInfo.InvariantCulture, $"{names.Count} parameter(s): {string.Join(", ", names)}");
-        return $"The instrument {instrument.Name} has no series with these parameters; its keys take {(bucket ? "the bound, then " : string.Empty)}{takes}.";
-    }
 }

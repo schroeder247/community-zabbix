@@ -56,10 +56,10 @@ internal sealed class ZabbixDotNetIpcProbe(TimeProvider time, TimeSpan deadline)
     /// <inheritdoc/>
     public async Task<ZabbixDotNetProbeResult> ProbeAsync(ZabbixDotNetEndpoint endpoint, CancellationToken cancellationToken)
     {
-        ZabbixDotNetProcessInfo info = await WithinAsync(token => ZabbixDotNetIpcClient.ProcessInfoAsync(endpoint, token), cancellationToken).ConfigureAwait(false);
+        ZabbixDotNetProcessInfo info = await WithinAsync(token => ZabbixDotNetIpcClient.ProcessInfoAsync(endpoint, time, token), cancellationToken).ConfigureAwait(false);
         try
         {
-            ZabbixDotNetServiceName name = await WithinAsync(token => ZabbixDotNetIpcClient.ServiceNameAsync(endpoint, token), cancellationToken).ConfigureAwait(false);
+            ZabbixDotNetServiceName name = await WithinAsync(token => ZabbixDotNetIpcClient.ServiceNameAsync(endpoint, time, token), cancellationToken).ConfigureAwait(false);
             return new ZabbixDotNetProbeResult(info, name, EnvironmentFailure: null);
         }
         catch (Exception unread) when (unread is IOException or SocketException or TimeoutException)
@@ -82,7 +82,7 @@ internal sealed class ZabbixDotNetIpcProbe(TimeProvider time, TimeSpan deadline)
     {
         try
         {
-            ZabbixDotNetProcessInfo info = await WithinAsync(token => ZabbixDotNetIpcClient.ProcessInfoAsync(endpoint, token), cancellationToken).ConfigureAwait(false);
+            ZabbixDotNetProcessInfo info = await WithinAsync(token => ZabbixDotNetIpcClient.ProcessInfoAsync(endpoint, time, token), cancellationToken).ConfigureAwait(false);
             return info.RuntimeCookie == cookie ? ZabbixDotNetLiveness.Alive : ZabbixDotNetLiveness.Exited;
         }
         catch (SocketException)

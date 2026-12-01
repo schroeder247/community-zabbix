@@ -1,5 +1,7 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+using System.Globalization;
+using System.Reflection;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
 
@@ -44,6 +46,33 @@ public sealed partial class DecisionCitationTests
             .Order(StringComparer.Ordinal)];
 
         Assert.Equal(["ZabbixCmdlet.cs", "ZabbixNameCompleter.cs", "ZabbixSessionCredential.cs"], bridges);
+    }
+
+    [Fact]
+    public void Every_StartNew_overload_is_banned_and_only_the_recorded_thread_uses_one()
+    {
+        HashSet<string> banned = [.. File.ReadLines(Path.Combine(Repository.Root, "BannedSymbols.txt")).Select(line => line.Split(';')[0])];
+
+        List<string> unbanned = [.. typeof(TaskFactory).GetMethods(BindingFlags.Public | BindingFlags.Instance)
+            .Where(method => method.Name == nameof(TaskFactory.StartNew))
+            .Select(DocumentationId)
+            .Where(id => !banned.Contains(id))];
+        string[] users = [.. SourceFiles("src")
+            .Where(file => File.ReadAllText(file).Contains(".StartNew(", StringComparison.Ordinal))
+            .Select(file => Path.GetFileName(file))];
+
+        DesignConformanceTests.AssertNone(unbanned);
+        Assert.Equal(["ZabbixDotNetEventPipeSessions.cs"], users);
+    }
+
+    // A method's documentation comment id, as BannedSymbols.txt names it: M:Type.Name``arity(Parameter,…).
+    private static string DocumentationId(MethodInfo method)
+    {
+        static string Name(Type type) => type.IsGenericMethodParameter ? "``" + type.GenericParameterPosition.ToString(CultureInfo.InvariantCulture)
+            : type.IsGenericType ? $"{type.Namespace}.{type.Name[..type.Name.IndexOf('`', StringComparison.Ordinal)]}{{{string.Join(",", type.GetGenericArguments().Select(Name))}}}"
+            : type.FullName!;
+        string arity = method.IsGenericMethod ? "``" + method.GetGenericArguments().Length.ToString(CultureInfo.InvariantCulture) : string.Empty;
+        return $"M:{method.DeclaringType!.FullName}.{method.Name}{arity}({string.Join(",", method.GetParameters().Select(parameter => Name(parameter.ParameterType)))})";
     }
 
     [Fact]

@@ -115,7 +115,7 @@ zabbix_export:
               key: 'http.server.active_requests[{#DOTNET.APP}]'
               delay: '0'
               value_type: FLOAT
-              description: 'Requests in progress, as ASP.NET Core counts them. Read after an attach, it counts from the attach, so it can be offset or negative; the agent''s own process reads it whole.'
+              description: 'Requests in progress, as ASP.NET Core counts them. It counts from when the agent began to read the application, an attach or, in the agent''s own process, its listener''s start, so it can be offset or negative.'
               preprocessing:
                 - type: JSONPATH
                   parameters:
@@ -224,7 +224,7 @@ zabbix_export:
               key: 'kestrel.active_connections[{#DOTNET.APP}]'
               delay: '0'
               value_type: FLOAT
-              description: 'Connections open on every endpoint of the server. Read after an attach, it counts from the attach, so it can be offset or negative; the agent''s own process reads it whole.'
+              description: 'Connections open on every endpoint of the server. It counts from when the agent began to read the application, an attach or, in the agent''s own process, its listener''s start, so it can be offset or negative.'
               preprocessing:
                 - type: JSONPATH
                   parameters:
@@ -244,7 +244,7 @@ zabbix_export:
               key: 'kestrel.queued_connections[{#DOTNET.APP}]'
               delay: '0'
               value_type: FLOAT
-              description: 'Connections waiting to start. Read after an attach, it counts from the attach, so it can be offset or negative; the agent''s own process reads it whole.'
+              description: 'Connections waiting to start. It counts from when the agent began to read the application, an attach or, in the agent''s own process, its listener''s start, so it can be offset or negative.'
               preprocessing:
                 - type: JSONPATH
                   parameters:
@@ -264,7 +264,7 @@ zabbix_export:
               key: 'kestrel.queued_requests[{#DOTNET.APP}]'
               delay: '0'
               value_type: FLOAT
-              description: 'HTTP/2 and HTTP/3 requests waiting to start on their connections. Read after an attach, it counts from the attach, so it can be offset or negative; the agent''s own process reads it whole.'
+              description: 'HTTP/2 and HTTP/3 requests waiting to start on their connections. It counts from when the agent began to read the application, an attach or, in the agent''s own process, its listener''s start, so it can be offset or negative.'
               preprocessing:
                 - type: JSONPATH
                   parameters:
@@ -318,7 +318,7 @@ zabbix_export:
               key: 'kestrel.upgraded_connections[{#DOTNET.APP}]'
               delay: '0'
               value_type: FLOAT
-              description: 'HTTP/1.1 connections upgraded to another protocol, such as WebSockets, which MaxConcurrentConnections doesn''t count. Read after an attach, it counts from the attach, so it can be offset or negative; the agent''s own process reads it whole.'
+              description: 'HTTP/1.1 connections upgraded to another protocol, such as WebSockets, which MaxConcurrentConnections doesn''t count. It counts from when the agent began to read the application, an attach or, in the agent''s own process, its listener''s start, so it can be offset or negative.'
               preprocessing:
                 - type: JSONPATH
                   parameters:

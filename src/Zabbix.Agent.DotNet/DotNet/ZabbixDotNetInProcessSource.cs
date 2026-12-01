@@ -104,23 +104,27 @@ internal sealed class ZabbixDotNetInProcessSource : IDisposable
                     ? new ZabbixDotNetSeriesSnapshot(one.Names, one.Key.Parameters, null, StatisticsOf(closed))
                     : new ZabbixDotNetSeriesSnapshot(one.Names, one.Key.Parameters, Number(closed?.Value), null));
             }
-            series.Sort(static (x, y) => ZabbixDotNetKeys.CompareParameters(x.Parameters, y.Parameters));
-            ZabbixHistogramStatistics possible = histogram ? ZabbixHistogramStatistics.Summary | ZabbixHistogramStatistics.Percentiles | (instrument.Bounds is null ? 0 : ZabbixHistogramStatistics.Buckets) : 0;
+            series.Sort(static (x, y) => ZabbixMeterNaming.CompareParameters(x.Parameters, y.Parameters));
+            // The listener's percentiles are interpolated within the buckets: a histogram without buckets gives neither.
+            ZabbixHistogramStatistics possible = histogram ? ZabbixHistogramStatistics.Summary | (instrument.Bounds is null ? 0 : ZabbixHistogramStatistics.Percentiles | ZabbixHistogramStatistics.Buckets) : 0;
             instruments.Add(new ZabbixDotNetInstrumentSnapshot(instrument.Meter, instrument.Name, instrument.Kind, instrument.Unit, instrument.Order, series,
                 possible, histogram ? instrument.Statistics & possible : 0, instrument.Bounds));
         }
         return new ZabbixDotNetSnapshot(latest?.At, instruments);
     }
 
-    // The interval's statistics as the listener closed them: count, sum, least, greatest, p50, p95, p99, then the buckets.
+    // The interval's statistics as the listener closed them, each read at its place in ZabbixMeterNaming.Statistics, then the buckets.
     private static ZabbixDotNetStatistics? StatisticsOf(ZabbixSeriesValues? closed)
     {
         if (closed is null) return null;
         IReadOnlyList<string?> s = closed.Statistics;
-        return new ZabbixDotNetStatistics(At(s, 0), At(s, 1), At(s, 2), At(s, 3), At(s, 4), At(s, 5), At(s, 6), closed.Buckets);
+        return new ZabbixDotNetStatistics(At(s, ZabbixHistogramStatistics.Count), At(s, ZabbixHistogramStatistics.Sum), At(s, ZabbixHistogramStatistics.Minimum),
+            At(s, ZabbixHistogramStatistics.Maximum), At(s, ZabbixHistogramStatistics.Percentile50), At(s, ZabbixHistogramStatistics.Percentile95),
+            At(s, ZabbixHistogramStatistics.Percentile99), closed.Buckets);
     }
 
-    private static double? At(IReadOnlyList<string?> statistics, int index) => index < statistics.Count ? Number(statistics[index]) : null;
+    private static double? At(IReadOnlyList<string?> statistics, ZabbixHistogramStatistics statistic)
+        => ZabbixMeterNaming.IndexOf(statistic) is var index and >= 0 && index < statistics.Count ? Number(statistics[index]) : null;
 
     private static double? Number(string? text)
         => double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out double value) && double.IsFinite(value) ? value : null;

@@ -2,11 +2,13 @@
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.Buffers;
 using System.Buffers.Binary;
+using System.Collections.Immutable;
 using System.Globalization;
 using System.IO.Pipes;
 using System.Net.Sockets;
 using System.Runtime.InteropServices;
 using System.Security.Principal;
+using System.Text;
 using Community.Zabbix.Items;
 
 namespace Community.Zabbix.DotNet;
@@ -60,8 +62,17 @@ internal static class ZabbixDotNetIpcClient
     /// <summary>The longest <c>OTEL_SERVICE_NAME</c> value the reader decodes, in code units; a longer one can't name an application.</summary>
     internal const int MaxServiceNameUnits = 1024;
 
+    /// <summary>
+    /// The longest a named pipe's connection may take. A socket connects or refuses at once, while a client waits for a pipe
+    /// that is busy or gone: one that hasn't accepted by then fails, saying so, as a socket that refuses does.
+    /// </summary>
+    internal static TimeSpan ConnectDeadline { get; } = TimeSpan.FromSeconds(5);
+
     /// <summary>The one variable the environment reader keeps.</summary>
     internal const string ServiceNameVariable = "OTEL_SERVICE_NAME";
+
+    // An environment entry's head when it's that variable: OTEL_SERVICE_NAME= in UTF-16LE, compared as bytes, so no other entry is decoded.
+    private static readonly ImmutableArray<byte> s_serviceNamePrefix = ImmutableArray.Create(Encoding.Unicode.GetBytes(ServiceNameVariable + "="));
 
     /// <summary>The EventPipe command set ("Commands", 0x02).</summary>
     internal const byte EventPipeCommands = 0x02;
@@ -101,21 +112,31 @@ internal static class ZabbixDotNetIpcClient
     /// to the temporary directory can bind a socket of a runtime's name.
     /// </summary>
     /// <param name="endpoint">The port.</param>
+    /// <param name="time">The agent's clock, which a pipe's <see cref="ConnectDeadline"/> runs on.</param>
     /// <param name="cancellationToken">The deadline.</param>
     /// <returns>The connection, which the caller disposes.</returns>
     /// <exception cref="SocketException">The socket refused the connection: no process listens there any more.</exception>
     /// <exception cref="ZabbixDotNetIpcException">Another process holds the socket (<see cref="ZabbixDotNetIpcException.PeerProcessId"/>).</exception>
     /// <exception cref="IOException">The pipe can't be opened.</exception>
-    internal static async Task<Stream> ConnectAsync(ZabbixDotNetEndpoint endpoint, CancellationToken cancellationToken)
+    /// <exception cref="TimeoutException">The pipe accepted no connection within <see cref="ConnectDeadline"/>: it's busy, or gone.</exception>
+    internal static async Task<Stream> ConnectAsync(ZabbixDotNetEndpoint endpoint, TimeProvider time, CancellationToken cancellationToken)
     {
         if (endpoint.IsPipe)
         {
             if (!OperatingSystem.IsWindows()) throw ZabbixPlatform.NotSupported("A diagnostics port that is a named pipe", "Windows");
             var pipe = new NamedPipeClientStream(".", endpoint.Address, PipeDirection.InOut, PipeOptions.Asynchronous, TokenImpersonationLevel.Identification);
+            using var expiry = new CancellationTokenSource(ConnectDeadline, time);
+            using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, expiry.Token);
             try
             {
-                await pipe.ConnectAsync(cancellationToken).ConfigureAwait(false);
+                await pipe.ConnectAsync(linked.Token).ConfigureAwait(false);
                 return pipe;
+            }
+            catch (OperationCanceledException late) when (expiry.IsCancellationRequested && !cancellationToken.IsCancellationRequested)
+            {
+                await pipe.DisposeAsync().ConfigureAwait(false);
+                throw new TimeoutException(string.Create(CultureInfo.InvariantCulture,
+                    $"The diagnostics pipe {endpoint.Address} accepted no connection within {ConnectDeadline.TotalSeconds} seconds: it's busy, or its process has exited."), late);
             }
             catch
             {
@@ -253,20 +274,21 @@ internal static class ZabbixDotNetIpcClient
     /// connection.
     /// </summary>
     /// <param name="endpoint">The port.</param>
+    /// <param name="time">The agent's clock.</param>
     /// <param name="cancellationToken">The deadline.</param>
     /// <returns>The facts.</returns>
     /// <exception cref="ZabbixDotNetIpcException">The runtime knows neither command (before .NET 6), answered another error, or broke the protocol.</exception>
     /// <exception cref="IOException">The connection failed or closed early.</exception>
     /// <exception cref="SocketException">The socket refused the connection.</exception>
-    internal static async Task<ZabbixDotNetProcessInfo> ProcessInfoAsync(ZabbixDotNetEndpoint endpoint, CancellationToken cancellationToken)
+    internal static async Task<ZabbixDotNetProcessInfo> ProcessInfoAsync(ZabbixDotNetEndpoint endpoint, TimeProvider time, CancellationToken cancellationToken)
     {
         try
         {
-            return ParseProcessInfo(await AskAsync(endpoint, ProcessInfo3, cancellationToken).ConfigureAwait(false), versioned: true);
+            return ParseProcessInfo(await AskAsync(endpoint, ProcessInfo3, time, cancellationToken).ConfigureAwait(false), versioned: true);
         }
         catch (ZabbixDotNetIpcException unknown) when (unknown.IsUnknownCommand)
         {
-            return ParseProcessInfo(await AskAsync(endpoint, ProcessInfo2, cancellationToken).ConfigureAwait(false), versioned: false);
+            return ParseProcessInfo(await AskAsync(endpoint, ProcessInfo2, time, cancellationToken).ConfigureAwait(false), versioned: false);
         }
     }
 
@@ -275,14 +297,15 @@ internal static class ZabbixDotNetIpcClient
     /// characters that tell it isn't that variable, and none becomes a string.
     /// </summary>
     /// <param name="endpoint">The port.</param>
+    /// <param name="time">The agent's clock.</param>
     /// <param name="cancellationToken">The deadline.</param>
     /// <returns>Whether the variable is set, and its value when it's short enough to name an application.</returns>
     /// <exception cref="ZabbixDotNetIpcException">The runtime answered an error, the block is larger than the agent reads, or the entries overrun it.</exception>
     /// <exception cref="IOException">The connection failed or closed early.</exception>
     /// <exception cref="SocketException">The socket refused the connection.</exception>
-    internal static async Task<ZabbixDotNetServiceName> ServiceNameAsync(ZabbixDotNetEndpoint endpoint, CancellationToken cancellationToken)
+    internal static async Task<ZabbixDotNetServiceName> ServiceNameAsync(ZabbixDotNetEndpoint endpoint, TimeProvider time, CancellationToken cancellationToken)
     {
-        Stream stream = await ConnectAsync(endpoint, cancellationToken).ConfigureAwait(false);
+        Stream stream = await ConnectAsync(endpoint, time, cancellationToken).ConfigureAwait(false);
         await using (stream.ConfigureAwait(false))
         {
             await WriteRequestAsync(stream, ProcessCommands, ProcessEnvironment, cancellationToken).ConfigureAwait(false);
@@ -302,15 +325,16 @@ internal static class ZabbixDotNetIpcClient
     /// </summary>
     /// <param name="endpoint">The port.</param>
     /// <param name="plan">The session's providers, their arguments, and whether the runtime walks stacks.</param>
+    /// <param name="time">The agent's clock.</param>
     /// <param name="cancellationToken">The registry's stop.</param>
     /// <returns>The session's id, and the connection its events arrive on, which the caller disposes.</returns>
     /// <exception cref="ZabbixDotNetIpcException">The runtime answered an error, or the request is larger than a message holds.</exception>
     /// <exception cref="IOException">The connection failed or closed early.</exception>
     /// <exception cref="SocketException">The socket refused the connection.</exception>
-    internal static async Task<(ulong Session, Stream Events)> CollectTracingAsync(ZabbixDotNetEndpoint endpoint, ZabbixDotNetSessionPlan plan, CancellationToken cancellationToken)
+    internal static async Task<(ulong Session, Stream Events)> CollectTracingAsync(ZabbixDotNetEndpoint endpoint, ZabbixDotNetSessionPlan plan, TimeProvider time, CancellationToken cancellationToken)
     {
         byte[] request = CollectTracingRequest(plan);
-        Stream stream = await ConnectAsync(endpoint, cancellationToken).ConfigureAwait(false);
+        Stream stream = await ConnectAsync(endpoint, time, cancellationToken).ConfigureAwait(false);
         try
         {
             await stream.WriteAsync(request, cancellationToken).ConfigureAwait(false);
@@ -332,14 +356,15 @@ internal static class ZabbixDotNetIpcClient
     /// </summary>
     /// <param name="endpoint">The port.</param>
     /// <param name="session">The session's id, as its start answered it.</param>
+    /// <param name="time">The agent's clock.</param>
     /// <param name="cancellationToken">The stop's deadline.</param>
     /// <returns>A task that completes when the runtime has answered.</returns>
     /// <exception cref="ZabbixDotNetIpcException">The runtime answered an error.</exception>
     /// <exception cref="IOException">The connection failed or closed early.</exception>
     /// <exception cref="SocketException">The socket refused the connection: the process is gone.</exception>
-    internal static async Task StopTracingAsync(ZabbixDotNetEndpoint endpoint, ulong session, CancellationToken cancellationToken)
+    internal static async Task StopTracingAsync(ZabbixDotNetEndpoint endpoint, ulong session, TimeProvider time, CancellationToken cancellationToken)
     {
-        Stream stream = await ConnectAsync(endpoint, cancellationToken).ConfigureAwait(false);
+        Stream stream = await ConnectAsync(endpoint, time, cancellationToken).ConfigureAwait(false);
         await using (stream.ConfigureAwait(false))
         {
             await stream.WriteAsync(StopTracingRequest(session), cancellationToken).ConfigureAwait(false);
@@ -493,9 +518,9 @@ internal static class ZabbixDotNetIpcClient
 
     /// <summary>
     /// Reads a ProcessEnvironment continuation of <paramref name="byteCount"/> bytes (a <c>uint32</c> count of entries, then
-    /// each entry a string <c>NAME=VALUE</c>) and keeps <c>OTEL_SERVICE_NAME</c>. Each entry's first eighteen characters are
-    /// compared with <c>OTEL_SERVICE_NAME=</c>, ordinally; the rest of any other entry is read into a reused buffer, cleared
-    /// when the read ends, and dropped.
+    /// each entry a string <c>NAME=VALUE</c>) and keeps <c>OTEL_SERVICE_NAME</c>. Each entry's first eighteen characters' bytes
+    /// are compared with those of <c>OTEL_SERVICE_NAME=</c>, so no other entry is decoded; the rest of any other entry is read
+    /// into a reused buffer, cleared when the read ends, and dropped.
     /// </summary>
     /// <param name="stream">The connection, after the reply's payload.</param>
     /// <param name="byteCount">The bytes the reply announced.</param>
@@ -505,7 +530,6 @@ internal static class ZabbixDotNetIpcClient
     /// <exception cref="EndOfStreamException">The connection closed before the announced bytes.</exception>
     internal static async Task<ZabbixDotNetServiceName> ReadServiceNameAsync(Stream stream, uint byteCount, CancellationToken cancellationToken)
     {
-        const int Prefix = 18;                                                           // "OTEL_SERVICE_NAME=", in code units
         byte[] buffer = ArrayPool<byte>.Shared.Rent(16 * 1024);
         try
         {
@@ -522,9 +546,9 @@ internal static class ZabbixDotNetIpcClient
                 long bytes = (long)units * 2;
                 if (bytes > left) throw new ZabbixDotNetIpcException("An environment entry runs past the block's announced size.");
                 left -= bytes;
-                int head = (int)Math.Min(bytes, Prefix * 2);
+                int head = (int)Math.Min(bytes, s_serviceNamePrefix.Length);
                 await stream.ReadExactlyAsync(buffer.AsMemory(0, head), cancellationToken).ConfigureAwait(false);
-                if (found.IsSet || head < Prefix * 2 || !IsServiceName(buffer.AsSpan(0, head)))
+                if (found.IsSet || !buffer.AsSpan(0, head).SequenceEqual(s_serviceNamePrefix.AsSpan()))
                 {
                     await SkipAsync(stream, buffer, bytes - head, cancellationToken).ConfigureAwait(false);
                     continue;
@@ -549,9 +573,9 @@ internal static class ZabbixDotNetIpcClient
     }
 
     // One command on one connection: the request, then the reply's payload.
-    private static async Task<byte[]> AskAsync(ZabbixDotNetEndpoint endpoint, byte command, CancellationToken cancellationToken)
+    private static async Task<byte[]> AskAsync(ZabbixDotNetEndpoint endpoint, byte command, TimeProvider time, CancellationToken cancellationToken)
     {
-        Stream stream = await ConnectAsync(endpoint, cancellationToken).ConfigureAwait(false);
+        Stream stream = await ConnectAsync(endpoint, time, cancellationToken).ConfigureAwait(false);
         await using (stream.ConfigureAwait(false))
         {
             await WriteRequestAsync(stream, ProcessCommands, command, cancellationToken).ConfigureAwait(false);
@@ -559,22 +583,11 @@ internal static class ZabbixDotNetIpcClient
         }
     }
 
-    // Whether an entry's first eighteen code units are OTEL_SERVICE_NAME=, compared ordinally on the stack.
-    private static bool IsServiceName(ReadOnlySpan<byte> head)
-    {
-        Span<char> name = stackalloc char[head.Length / 2];
-        for (int i = 0; i < name.Length; i++) name[i] = (char)BinaryPrimitives.ReadUInt16LittleEndian(head[(2 * i)..]);
-        return name.SequenceEqual(ServiceNameVariable + "=");
-    }
-
-    // The value's code units, its terminating NUL dropped.
+    // The value's code units, its terminating NUL dropped: UTF-16LE, which Encoding.Unicode is on every host.
     private static string Decode(ReadOnlySpan<byte> value)
     {
-        int length = value.Length / 2;
-        Span<char> text = length <= 512 ? stackalloc char[length] : new char[length];
-        for (int i = 0; i < length; i++) text[i] = (char)BinaryPrimitives.ReadUInt16LittleEndian(value[(2 * i)..]);
-        if (length > 0 && text[^1] == '\0') text = text[..^1];
-        return new string(text);
+        if (value.Length >= 2 && value[^2] == 0 && value[^1] == 0) value = value[..^2];
+        return Encoding.Unicode.GetString(value);
     }
 
     private static async Task SkipAsync(Stream stream, byte[] buffer, long count, CancellationToken cancellationToken)
@@ -629,9 +642,9 @@ internal static class ZabbixDotNetIpcClient
     {
         WriteUInt32(payload, (uint)text.Length + 1);
         Span<byte> units = payload.GetSpan((text.Length + 1) * 2);
-        for (int i = 0; i < text.Length; i++) BinaryPrimitives.WriteUInt16LittleEndian(units[(2 * i)..], text[i]);
-        BinaryPrimitives.WriteUInt16LittleEndian(units[(2 * text.Length)..], 0);
-        payload.Advance((text.Length + 1) * 2);
+        int written = Encoding.Unicode.GetBytes(text, units);
+        units.Slice(written, 2).Clear();
+        payload.Advance(written + 2);
     }
 
     private static ReadOnlySpan<byte> Take(ReadOnlySpan<byte> payload, ref int at, int count)

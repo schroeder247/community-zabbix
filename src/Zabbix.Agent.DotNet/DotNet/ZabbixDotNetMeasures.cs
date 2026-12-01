@@ -264,7 +264,7 @@ internal sealed class ZabbixDotNetMeasures
             (string[] names, string[] parameters) = Parameters(order, tags);
             if (ZabbixDotNetKeys.Fits(_application, name, parameters)) series.Add(new ZabbixDotNetSeriesSnapshot(names, parameters, value, null));
         }
-        series.Sort(static (x, y) => ZabbixDotNetKeys.CompareParameters(x.Parameters, y.Parameters));
+        series.Sort(static (x, y) => ZabbixMeterNaming.CompareParameters(x.Parameters, y.Parameters));
         return new ZabbixDotNetInstrumentSnapshot(ZabbixDotNetSettings.RuntimeMeter, name, kind, unit, order, series, 0, 0, null);
     }
 
@@ -405,7 +405,7 @@ internal sealed class ZabbixDotNetMeasures
             List<ZabbixDotNetSeriesSnapshot> series = [.. Series.Values.Select(one => histogram
                 ? new ZabbixDotNetSeriesSnapshot(one.Names, one.Parameters, null, new ZabbixDotNetStatistics(one.Count, one.Sum, null, null, one.P50, one.P95, one.P99, null))
                 : new ZabbixDotNetSeriesSnapshot(one.Names, one.Parameters, one.Value, null))];
-            series.Sort(static (x, y) => ZabbixDotNetKeys.CompareParameters(x.Parameters, y.Parameters));
+            series.Sort(static (x, y) => ZabbixMeterNaming.CompareParameters(x.Parameters, y.Parameters));
             return new ZabbixDotNetInstrumentSnapshot(Meter, Name, Kind, Unit, Order, series, possible, Statistics & possible, null);
         }
     }

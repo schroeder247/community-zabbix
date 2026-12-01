@@ -329,6 +329,18 @@ public sealed class DotNetKeyTests
     }
 
     [Fact]
+    public async Task An_application_s_info_takes_one_parameter()
+    {
+        await using DotNetHarness harness = DotNetHarness.Create();
+        harness.Process(100, serviceName: "orders-api");
+        await harness.AskAsync("dotnet.app.discovery");
+
+        ZabbixAgentAnswer answer = await harness.AskAsync("dotnet.app.info[orders-api,extra]");
+
+        Assert.Equal("dotnet.app.info takes one parameter, the application.", answer.Error);
+    }
+
+    [Fact]
     public async Task The_applications_are_one_array_by_name_each_with_its_identity_and_the_named_meters_instruments_and_each_named_starts_its_session()
     {
         await using DotNetHarness harness = DotNetHarness.Create(options => options.Applications.Add("*-api"));

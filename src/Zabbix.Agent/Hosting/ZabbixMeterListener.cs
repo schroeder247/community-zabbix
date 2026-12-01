@@ -324,19 +324,13 @@ internal sealed class ZabbixMeterListener : IMetricsListener, IDisposable
         var rows = new List<(string Macro, string? Value)[]>();
         foreach (ZabbixMeterInstrument instrument in instruments)
         {
-            List<ZabbixMeterSeries> series = [.. instrument.Series.Values.Where(candidate => candidate.IsValid).OrderBy(candidate => candidate.Key.Parameters, ParametersComparer.Instance)];
+            List<ZabbixMeterSeries> series = [.. instrument.Series.Values.Where(candidate => candidate.IsValid).OrderBy(candidate => candidate.Key.Parameters, ZabbixMeterNaming.ParameterOrder)];
             var made = new List<(string Macro, string? Value)[]>();
             bool clash = false;
             foreach (ZabbixMeterSeries one in series)
             {
-                if (RowOf(instrument, one) is not { } row) { clash = true; break; }
-                if (!buckets)
-                {
-                    made.Add(row);
-                    continue;
-                }
-                foreach (double bound in (instrument.Bounds ?? []).Append(double.PositiveInfinity))
-                    made.Add([.. row, ("{#LE}", ZabbixMeterNaming.Bound(bound))]);
+                if (ZabbixMeterNaming.Row(instrument.Meter, instrument.Name, instrument.Kind, instrument.Unit, one.Names, one.Key.Parameters) is not { } row) { clash = true; break; }
+                made.AddRange(ZabbixMeterNaming.Rows(row, instrument.Bounds, buckets));
             }
             if (clash)
             {
@@ -348,37 +342,13 @@ internal sealed class ZabbixMeterListener : IMetricsListener, IDisposable
         return rows;
     }
 
-    // The row's own macros, then a macro per tag; null when a tag's macro is empty, repeats one, or is one of the row's own.
-    private static (string Macro, string? Value)[]? RowOf(ZabbixMeterInstrument instrument, ZabbixMeterSeries series)
-    {
-        var row = new List<(string Macro, string? Value)>(series.Names.Length + 4)
-        {
-            ("{#METER}", instrument.Meter),
-            ("{#INSTRUMENT}", instrument.Name),
-            ("{#KIND}", ZabbixMeterNaming.KindName(instrument.Kind)),
-            ("{#UNIT}", instrument.Unit),
-        };
-        var seen = new HashSet<string>(StringComparer.Ordinal);
-        for (int i = 0; i < series.Names.Length; i++)
-        {
-            string? macro = ZabbixMeterNaming.Macro(series.Names[i]);
-            if (macro is null || ZabbixMeterNaming.RowMacros.Contains(macro) || !seen.Add(macro)) return null;
-            row.Add((macro, series.Key.Parameters[i]));
-        }
-        return [.. row];
-    }
-
     private static string Unknown(ZabbixMeterInstrument instrument, bool bucket)
-    {
-        string[]? names = instrument.Order ?? instrument.Series.Values.FirstOrDefault()?.Names;
-        string takes = names is null || names.Length == 0 ? "no parameters" : $"{names.Length} parameter(s): {string.Join(", ", names)}";
-        return $"The instrument {instrument.Name} has no series with these parameters; its keys take {(bucket ? "the bound, then " : string.Empty)}{takes}.";
-    }
+        => ZabbixMeterNaming.Unknown(instrument.Name, instrument.Order ?? instrument.Series.Values.FirstOrDefault()?.Names, bucket);
 
     private static string? BucketValue(ZabbixMeterInstrument instrument, ZabbixSeriesValues values, double bound)
     {
-        if (values.Buckets is not { } cumulative || instrument.Bounds is not { } bounds) return null;
-        int index = double.IsPositiveInfinity(bound) ? bounds.Length : Array.IndexOf(bounds, bound);
+        if (values.Buckets is not { } cumulative || instrument.Bounds is null) return null;
+        int index = ZabbixMeterNaming.BucketIndex(instrument.Bounds, bound);
         return index < 0 || index >= cumulative.Count ? null : cumulative[index].ToString(System.Globalization.CultureInfo.InvariantCulture);
     }
 
@@ -502,23 +472,6 @@ internal sealed class ZabbixMeterListener : IMetricsListener, IDisposable
     /// are made for milliseconds, so a histogram in seconds without advice gets coarse percentiles.
     /// </summary>
     internal static IReadOnlyList<double> DefaultBounds { get; } = [0, 5, 10, 25, 50, 75, 100, 250, 500, 750, 1000, 2500, 5000, 7500, 10000];
-
-    /// <summary>Orders parameter lists ordinally, element by element, so discovery rows come in a stable order.</summary>
-    private sealed class ParametersComparer : IComparer<string[]>
-    {
-        public static ParametersComparer Instance { get; } = new();
-
-        public int Compare(string[]? x, string[]? y)
-        {
-            if (x is null || y is null) return x is null ? (y is null ? 0 : -1) : 1;
-            for (int i = 0; i < Math.Min(x.Length, y.Length); i++)
-            {
-                int order = string.CompareOrdinal(x[i], y[i]);
-                if (order != 0) return order;
-            }
-            return x.Length.CompareTo(y.Length);
-        }
-    }
 }
 
 /// <summary>Who closes a listener's intervals.</summary>

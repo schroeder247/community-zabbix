@@ -205,6 +205,100 @@ internal static class ZabbixMeterNaming
         ZabbixInstrumentKind.Gauge => "gauge",
         _ => "histogram",
     };
+
+    /// <summary>Where <paramref name="statistic"/> is in <see cref="Statistics"/>, and so in a closed series' statistics.</summary>
+    /// <param name="statistic">One statistic.</param>
+    /// <returns>Its index; -1 for a value that isn't one statistic.</returns>
+    public static int IndexOf(ZabbixHistogramStatistics statistic)
+    {
+        for (int i = 0; i < Statistics.Length; i++)
+        {
+            if (Statistics[i].Statistic == statistic) return i;
+        }
+        return -1;
+    }
+
+    /// <summary>
+    /// A series' discovery row: the instrument's macros, then a macro per tag with the tag's value. Every agent's discovery
+    /// writes it, so <c>dotnet.meter.discovery</c> and <c>dotnet.metric.discovery</c> give the same rows.
+    /// </summary>
+    /// <param name="meter">The meter's name.</param>
+    /// <param name="instrument">The instrument's name.</param>
+    /// <param name="kind">What the instrument measures.</param>
+    /// <param name="unit">Its unit.</param>
+    /// <param name="names">The tag each parameter is the value of.</param>
+    /// <param name="parameters">The series' key parameters.</param>
+    /// <returns>The row; <see langword="null"/> when a tag's macro is empty, repeats one, or is one of the row's own.</returns>
+    public static (string Macro, string? Value)[]? Row(string meter, string instrument, ZabbixInstrumentKind kind, string unit, IReadOnlyList<string> names, IReadOnlyList<string> parameters)
+    {
+        var row = new List<(string Macro, string? Value)>(names.Count + 4)
+        {
+            ("{#METER}", meter),
+            ("{#INSTRUMENT}", instrument),
+            ("{#KIND}", KindName(kind)),
+            ("{#UNIT}", unit),
+        };
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        for (int i = 0; i < names.Count; i++)
+        {
+            string? macro = Macro(names[i]);
+            if (macro is null || RowMacros.Contains(macro) || !seen.Add(macro)) return null;
+            row.Add((macro, parameters[i]));
+        }
+        return [.. row];
+    }
+
+    /// <summary>A series' rows: its <paramref name="row"/>, or for its buckets one per bound, each with the bound as <c>{#LE}</c>, the last <c>+Inf</c>.</summary>
+    /// <param name="row">The series' row.</param>
+    /// <param name="bounds">The histogram's bucket bounds, the last +Inf left out.</param>
+    /// <param name="buckets">Whether the rows are the buckets'.</param>
+    /// <returns>The rows.</returns>
+    public static IEnumerable<(string Macro, string? Value)[]> Rows((string Macro, string? Value)[] row, double[]? bounds, bool buckets)
+    {
+        if (!buckets)
+        {
+            yield return row;
+            yield break;
+        }
+        foreach (double bound in (bounds ?? []).Append(double.PositiveInfinity)) yield return [.. row, ("{#LE}", Bound(bound))];
+    }
+
+    /// <summary>Why a key names no series of an instrument: the parameters its keys take.</summary>
+    /// <param name="instrument">The instrument's name.</param>
+    /// <param name="names">The tags its keys take, in order; <see langword="null"/> or empty for none.</param>
+    /// <param name="bucket">Whether the key is a bucket's, whose bound comes first.</param>
+    /// <returns>The reason.</returns>
+    public static string Unknown(string instrument, IReadOnlyList<string>? names, bool bucket)
+    {
+        string takes = names is null || names.Count == 0 ? "no parameters" : string.Create(CultureInfo.InvariantCulture, $"{names.Count} parameter(s): {string.Join(", ", names)}");
+        return $"The instrument {instrument} has no series with these parameters; its keys take {(bucket ? "the bound, then " : string.Empty)}{takes}.";
+    }
+
+    /// <summary>Where the bucket of upper bound <paramref name="bound"/> is in a histogram's cumulative counts: the last for <c>+Inf</c>.</summary>
+    /// <param name="bounds">The histogram's bucket bounds, the last +Inf left out.</param>
+    /// <param name="bound">The key's bound.</param>
+    /// <returns>The index; -1 when no bucket has that bound.</returns>
+    public static int BucketIndex(double[]? bounds, double bound)
+        => double.IsPositiveInfinity(bound) ? bounds?.Length ?? 0 : bounds is null ? -1 : Array.IndexOf(bounds, bound);
+
+    /// <summary>Orders key parameter lists ordinally, element by element, the shorter first on a tie, as discovery rows are ordered.</summary>
+    /// <param name="x">One list.</param>
+    /// <param name="y">The other.</param>
+    /// <returns>Their order.</returns>
+    public static int CompareParameters(IReadOnlyList<string> x, IReadOnlyList<string> y)
+    {
+        ArgumentNullException.ThrowIfNull(x);
+        ArgumentNullException.ThrowIfNull(y);
+        for (int i = 0; i < Math.Min(x.Count, y.Count); i++)
+        {
+            int order = string.CompareOrdinal(x[i], y[i]);
+            if (order != 0) return order;
+        }
+        return x.Count.CompareTo(y.Count);
+    }
+
+    /// <summary><see cref="CompareParameters"/>, as a comparer.</summary>
+    public static IComparer<IReadOnlyList<string>> ParameterOrder { get; } = Comparer<IReadOnlyList<string>>.Create(CompareParameters);
 }
 
 /// <summary>What an instrument measures, as a key's value reads it; an observable instrument is its kind.</summary>

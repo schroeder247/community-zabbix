@@ -215,10 +215,13 @@ internal sealed class FakeSession(ZabbixDotNetEndpoint endpoint, ZabbixDotNetSes
         else _completion.TrySetException(failure);
     }
 
-    public Task StopAsync()
+    /// <summary>What the stop waits for, as a runtime's answer to StopTracing: at once, unless the test holds it.</summary>
+    public Task StopAnswered { get; set; } = Task.CompletedTask;
+
+    public async Task StopAsync()
     {
+        await StopAnswered;
         _completion.TrySetResult();
-        return Task.CompletedTask;
     }
 
     public async ValueTask DisposeAsync()
@@ -287,6 +290,10 @@ internal sealed class DotNetHarness : IAsyncDisposable
         await AskAsync(key);
         return await Sessions.NextAsync();
     }
+
+    /// <summary>The loop of the session that runs for <paramref name="application"/>: it ends once its session has stopped and the application is released.</summary>
+    public async Task<Task> LoopAsync(string application)
+        => (await Registry.FindAsync(application, DotNetTesting.Ct)).Application?.Loop ?? throw new InvalidOperationException($"No session runs for {application}.");
 
     public async ValueTask DisposeAsync()
     {

@@ -65,6 +65,22 @@ public sealed class DotNetInProcessTests
     }
 
     [Fact]
+    public async Task A_histogram_advised_no_buckets_says_it_has_none_when_asked_for_a_percentile()
+    {
+        string name = MeterTesting.UniqueMeter();
+        await using DotNetHarness harness = DotNetHarness.Create(options => options.MeterNames.Add(name));
+        using var meter = new Meter(name);
+        Histogram<double> latency = meter.CreateHistogram("orders.latency", "s", null, null, new InstrumentAdvice<double> { HistogramBucketBoundaries = [] });
+
+        await harness.AskAsync("dotnet.metric[,orders.latency.p95]");
+        latency.Record(0.2);
+        harness.Time.Advance(Interval);
+
+        Assert.Equal("The histogram orders.latency has no buckets, so it gives no 95th percentile.", (await harness.AskAsync("dotnet.metric[,orders.latency.p95]")).Error);
+        Assert.Equal("0.2", (await harness.AskAsync("dotnet.metric[,orders.latency.max]")).Value);
+    }
+
+    [Fact]
     public async Task The_runtime_s_meter_is_read_in_process_and_a_meter_outside_the_list_isn_t()
     {
         string listed = MeterTesting.UniqueMeter();

@@ -338,7 +338,7 @@ is read by a listener of the agent's, with the statistics of the agent's own met
 | --- | --- | --- | --- | --- |
 | Counter | The running total of the interval's increments since the session began | The runtime's total since the session began | Same | The total since the listener subscribed |
 | Observable counter | The running total of its increments since the session began | What its callback said | Same | What its callback said |
-| Up-down counter | Absent | The runtime's level; a synchronous one's since the session began | Same | Its level |
+| Up-down counter | Absent | The runtime's level; a synchronous one's since the session began | Same | Its level; a synchronous one's since the listener subscribed |
 | Gauge | What it last said | Same | Same, `Gauge<T>` included | Same |
 | Histogram `p50`, `p95`, `p99` | The runtime's quantiles of the interval | Same | Same | Interpolated within the buckets |
 | Histogram `count`, `sum` | Absent | Running totals | Same | Running totals |

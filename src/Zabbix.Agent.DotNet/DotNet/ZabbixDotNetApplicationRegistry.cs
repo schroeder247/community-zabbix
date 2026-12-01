@@ -21,8 +21,8 @@ namespace Community.Zabbix.DotNet;
 /// <para>Each application's session runs on a loop of its own: a session that ends while the process still answers reconnects
 /// after 1, 2, 4, … 60 seconds, the delay reset after a minute of health; one whose process is gone leaves a tombstone, which
 /// answers "exited" for an hour. One timer on the agent's clock sweeps the idle applications and the old tombstones.</para>
-/// <para>The maps are guarded by one lock, held for lookups and changes only, never across a wait; an application's own state
-/// has its own lock.</para>
+/// <para>The maps are guarded by one lock, held for lookups and changes only, never across a wait, a scan's listing or a log:
+/// what it decides to log is written after it. An application's own state has its own lock.</para>
 /// </remarks>
 internal sealed class ZabbixDotNetApplicationRegistry : IAsyncDisposable
 {
@@ -210,11 +210,13 @@ internal sealed class ZabbixDotNetApplicationRegistry : IAsyncDisposable
         }
         if (known.IsOwn || known.Loop is not null || known.Endpoint is not { } endpoint) return true;
         if (await _probe.CheckAsync(endpoint, known.Info.RuntimeCookie, cancellationToken).ConfigureAwait(false) != ZabbixDotNetLiveness.Exited) return true;
+        List<Action> logs = [];
         lock (_gate)
         {
             // A session started meanwhile ends with the process and leaves the tombstone itself.
-            if (_byName.TryGetValue(name, out ZabbixDotNetApplication? live) && ReferenceEquals(live, known) && live.Loop is null) ExitedLocked(live, _time.GetUtcNow());
+            if (_byName.TryGetValue(name, out ZabbixDotNetApplication? live) && ReferenceEquals(live, known) && live.Loop is null) ExitedLocked(live, _time.GetUtcNow(), logs);
         }
+        Write(logs);
         return false;
     }
 
@@ -242,8 +244,9 @@ internal sealed class ZabbixDotNetApplicationRegistry : IAsyncDisposable
         Task loop = RunAsync(application, stopping);
         lock (_gate)
         {
-            // The loop may have ended already (its end clears Stopping and disposes stopping), or a sweep may have stopped it:
-            // only a loop that still owns its stopping is recorded, so no ended loop's disposed source stays a key.
+            // The loop may have ended already (its end clears Stopping and disposes stopping): only a loop that still owns its
+            // stopping is recorded, so no ended loop's disposed source stays a key. A sweep only cancels a loop, whose end
+            // releases the application.
             if (ReferenceEquals(application.Stopping, stopping))
             {
                 application.Loop = loop;
@@ -295,17 +298,40 @@ internal sealed class ZabbixDotNetApplicationRegistry : IAsyncDisposable
     private List<string> NamesLocked()
         => [.. _byName.Values.Where(app => app.IsOwn ? OwnAdmitted : _admitted.Contains(app.Name)).Select(app => app.Name).Order(StringComparer.Ordinal)];
 
-    // The scan running, or a new one: forced for discovery; for an unknown name only when none ran this interval.
+    // The scan running, or a new one: forced for discovery; for an unknown name only when none ran this interval. It's decided
+    // under the lock and runs after it, since listing the ports is I/O.
     private Task<ZabbixDotNetScanOutcome> ScanningAsync(bool force)
     {
+        TaskCompletionSource<ZabbixDotNetScanOutcome> started;
+        CancellationToken stopping;
         lock (_gate)
         {
             if (_scan is { IsCompleted: false } running) return running;
             if (!force && _scan is { } last && _scanned && _time.GetElapsedTime(_lastScan) < _settings.Interval) return last;
             _lastScan = _time.GetTimestamp();
             _scanned = true;
-            return _scan = ScanAsync(_stopping.Token);
+            stopping = _stopping.Token;
+            started = new TaskCompletionSource<ZabbixDotNetScanOutcome>(TaskCreationOptions.RunContinuationsAsynchronously);
+            _scan = started.Task;
         }
+        _ = ScanIntoAsync(started, stopping);                                           // never fails: its outcome is the published task's
+        return started.Task;
+    }
+
+    // A scan the lock decided on: it runs on the caller's thread up to its first wait, and its outcome, a failure included, is
+    // the task the lock published, which disposal awaits.
+    private async Task ScanIntoAsync(TaskCompletionSource<ZabbixDotNetScanOutcome> started, CancellationToken stopping)
+    {
+        Task<ZabbixDotNetScanOutcome> scan = ScanAsync(stopping);
+        await ((Task)scan).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+        started.TrySetFromTask(scan);
+    }
+
+    // Writes what was decided under the lock, after it, so no key waits on a logging provider.
+    private static void Write(List<Action> logs)
+    {
+        foreach (Action log in logs) log();
+        logs.Clear();
     }
 
     private async Task<ZabbixDotNetScanOutcome> ScanAsync(CancellationToken stopping)
@@ -323,12 +349,15 @@ internal sealed class ZabbixDotNetApplicationRegistry : IAsyncDisposable
         DotNetLog.DotNetEndpointsScanned(_logger, _agent, endpoints.Count, _endpoints.Directory);
         DateTimeOffset now = _time.GetUtcNow();
         List<ZabbixDotNetEndpoint> probing = [];
+        List<Action> logs = [];
         lock (_gate)
         {
             HashSet<string> present = [.. endpoints.Select(endpoint => endpoint.Identity)];
             foreach (ZabbixDotNetApplication gone in _byEndpoint.Values.Where(app => !present.Contains(app.Endpoint?.Identity ?? string.Empty) && app.Loop is null).ToList())
-                ExitedLocked(gone, now);
+                ExitedLocked(gone, now, logs);
+            // A port that's gone takes what the agent noted of it along, so nothing grows with every process the host ran.
             foreach (string identity in _skipped.Keys.Where(identity => !present.Contains(identity)).ToList()) _skipped.Remove(identity);
+            _probeWarned.RemoveWhere(identity => !present.Contains(identity));
             foreach (ZabbixDotNetEndpoint endpoint in endpoints)
             {
                 if (_byEndpoint.ContainsKey(endpoint.Identity)) continue;
@@ -336,6 +365,7 @@ internal sealed class ZabbixDotNetApplicationRegistry : IAsyncDisposable
                 probing.Add(endpoint);
             }
         }
+        Write(logs);
         var probed = new ConcurrentBag<(ZabbixDotNetEndpoint Endpoint, ZabbixDotNetProbeResult? Result, Exception? Failure)>();
         try
         {
@@ -361,21 +391,22 @@ internal sealed class ZabbixDotNetApplicationRegistry : IAsyncDisposable
             // The oldest of several processes with one name keeps the bare name.
             foreach ((ZabbixDotNetEndpoint endpoint, ZabbixDotNetProbeResult? result, Exception? failure) in probed.OrderBy(entry => entry.Endpoint.Created ?? DateTimeOffset.MaxValue))
             {
-                if (result is null) Failed(endpoint, failure, at);
-                else Admit(endpoint, result, at);
+                if (result is null) Failed(endpoint, failure, at, logs);
+                else Admit(endpoint, result, at, logs);
             }
-            Admission();
+            Admission(logs);
         }
+        Write(logs);
         return new ZabbixDotNetScanOutcome(null);
     }
 
     // A probe that failed: before .NET 6, or not answering; asked again at later scans, less often each time.
-    private void Failed(ZabbixDotNetEndpoint endpoint, Exception? failure, DateTimeOffset now)
+    private void Failed(ZabbixDotNetEndpoint endpoint, Exception? failure, DateTimeOffset now, List<Action> logs)
     {
         if (failure is ZabbixDotNetIpcException { IsUnknownCommand: true })
         {
             _skipped[endpoint.Identity] = new Skipped(null, 0);
-            DotNetLog.DotNetProcessSkipped(_logger, _agent, endpoint.ProcessId, "its runtime is older than .NET 6");
+            Skip(logs, endpoint, "its runtime is older than .NET 6");
             return;
         }
         int failures = (_skipped.TryGetValue(endpoint.Identity, out Skipped? earlier) ? earlier.Failures : 0) + 1;
@@ -383,41 +414,49 @@ internal sealed class ZabbixDotNetApplicationRegistry : IAsyncDisposable
         _skipped[endpoint.Identity] = new Skipped(now + wait, failures);
         if (!_probeWarned.Add(endpoint.Identity)) return;
         // A port that refuses is the file a process that ended left behind, common in a busy temporary directory: no warning.
-        if (failure is SocketException) DotNetLog.DotNetProcessSkipped(_logger, _agent, endpoint.ProcessId, "its port refuses connections, a port a process that ended left behind");
-        else if (failure is ZabbixDotNetIpcException { PeerProcessId: { } holder }) DotNetLog.DotNetPortHeldByAnother(_logger, _agent, endpoint.ProcessId, holder);
-        else DotNetLog.DotNetProbeFailed(_logger, _agent, endpoint.ProcessId, failure ?? new TimeoutException("The probe gave no answer."));
+        // One the agent's account may not open (EACCES) is another account's process's.
+        if (failure is SocketException { SocketErrorCode: SocketError.AccessDenied }) Skip(logs, endpoint, "the agent's account has no access to its port");
+        else if (failure is SocketException) Skip(logs, endpoint, "its port refuses connections, a port a process that ended left behind");
+        else if (failure is ZabbixDotNetIpcException { PeerProcessId: { } holder }) logs.Add(() => DotNetLog.DotNetPortHeldByAnother(_logger, _agent, endpoint.ProcessId, holder));
+        else
+        {
+            Exception unanswered = failure ?? new TimeoutException("The probe gave no answer.");
+            logs.Add(() => DotNetLog.DotNetProbeFailed(_logger, _agent, endpoint.ProcessId, unanswered));
+        }
     }
 
+    private void Skip(List<Action> logs, ZabbixDotNetEndpoint endpoint, string reason) => logs.Add(() => DotNetLog.DotNetProcessSkipped(_logger, _agent, endpoint.ProcessId, reason));
+
     // A probe that answered: the process's name, unless it answers for another process or isn't ready to be named.
-    private void Admit(ZabbixDotNetEndpoint endpoint, ZabbixDotNetProbeResult result, DateTimeOffset now)
+    private void Admit(ZabbixDotNetEndpoint endpoint, ZabbixDotNetProbeResult result, DateTimeOffset now, List<Action> logs)
     {
         ZabbixDotNetProcessInfo info = result.Info;
         if (info.ProcessId != endpoint.ProcessId)
         {
             _skipped[endpoint.Identity] = new Skipped(null, 0);
-            DotNetLog.DotNetProcessSkipped(_logger, _agent, endpoint.ProcessId, "its port answers for another process");
+            Skip(logs, endpoint, "its port answers for another process");
             return;
         }
         if (info.RuntimeMajor is > 0 and < 6)
         {
             _skipped[endpoint.Identity] = new Skipped(null, 0);
-            DotNetLog.DotNetProcessSkipped(_logger, _agent, endpoint.ProcessId, "its runtime is older than .NET 6");
+            Skip(logs, endpoint, "its runtime is older than .NET 6");
             return;
         }
-        if (result.EnvironmentFailure is { } unread && _probeWarned.Add(endpoint.Identity)) DotNetLog.DotNetProbeFailed(_logger, _agent, endpoint.ProcessId, unread);
+        if (result.EnvironmentFailure is { } unread && _probeWarned.Add(endpoint.Identity)) logs.Add(() => DotNetLog.DotNetProbeFailed(_logger, _agent, endpoint.ProcessId, unread));
         // A runtime asked at its very start may not have loaded its entry assembly: a young port is asked again rather than
         // named after its program for its whole life.
         if (info.EntryAssembly.Length == 0 && ZabbixDotNetNaming.Usable(result.ServiceName.Value) is null && endpoint.Created is { } created && now - created < YoungPort)
         {
             _skipped[endpoint.Identity] = new Skipped(now, 0);
-            DotNetLog.DotNetProcessSkipped(_logger, _agent, endpoint.ProcessId, "its runtime hasn't loaded its entry assembly yet");
+            Skip(logs, endpoint, "its runtime hasn't loaded its entry assembly yet");
             return;
         }
         (string chosen, string? serviceName, bool unusable) = ZabbixDotNetNaming.Choose(result.ServiceName, info.EntryAssembly, info.CommandLine, endpoint.ProcessId);
         if (!ZabbixDotNetNaming.Admits(_settings.Applications, chosen))
         {
             _skipped[endpoint.Identity] = new Skipped(null, 0);
-            DotNetLog.DotNetProcessSkipped(_logger, _agent, endpoint.ProcessId, "the agent's filter by name leaves it out");
+            Skip(logs, endpoint, "the agent's filter by name leaves it out");
             return;
         }
         string name = chosen;
@@ -425,9 +464,9 @@ internal sealed class ZabbixDotNetApplicationRegistry : IAsyncDisposable
         {
             name = ZabbixDotNetNaming.WithProcessId(chosen, endpoint.ProcessId);
             for (int n = 2; _byName.ContainsKey(name); n++) name = ZabbixDotNetNaming.WithProcessId(chosen, endpoint.ProcessId) + "." + n.ToString(System.Globalization.CultureInfo.InvariantCulture);
-            DotNetLog.DotNetApplicationNameTaken(_logger, _agent, chosen, endpoint.ProcessId, name);
+            logs.Add(() => DotNetLog.DotNetApplicationNameTaken(_logger, _agent, chosen, endpoint.ProcessId, name));
         }
-        if (unusable) DotNetLog.DotNetServiceNameUnusable(_logger, _agent, endpoint.ProcessId, name);
+        if (unusable) logs.Add(() => DotNetLog.DotNetServiceNameUnusable(_logger, _agent, endpoint.ProcessId, name));
         var application = new ZabbixDotNetApplication(name, info, serviceName, endpoint, endpoint.Created);
         _byName[name] = application;
         _byEndpoint[endpoint.Identity] = application;
@@ -436,7 +475,7 @@ internal sealed class ZabbixDotNetApplicationRegistry : IAsyncDisposable
     }
 
     // At most MaxApplications attached ones: those with a session first, then the oldest; each left out is warned of once.
-    private void Admission()
+    private void Admission(List<Action> logs)
     {
         List<ZabbixDotNetApplication> ranked = [.. _byEndpoint.Values
             .OrderByDescending(app => app.Loop is not null)
@@ -445,22 +484,28 @@ internal sealed class ZabbixDotNetApplicationRegistry : IAsyncDisposable
         _admitted.Clear();
         foreach (ZabbixDotNetApplication app in ranked.Take(_settings.MaxApplications)) _admitted.Add(app.Name);
         foreach (ZabbixDotNetApplication app in ranked.Skip(_settings.MaxApplications))
-            if (_leftOut.Add(app.Name)) DotNetLog.DotNetApplicationLimitReached(_logger, _agent, _settings.MaxApplications, app.Name, app.ProcessId);
+            if (_leftOut.Add(app.Name)) logs.Add(() => DotNetLog.DotNetApplicationLimitReached(_logger, _agent, _settings.MaxApplications, app.Name, app.ProcessId));
     }
 
-    // An application whose process is gone: out of the maps, a tombstone in its place, its session's loop already ended.
-    private void ExitedLocked(ZabbixDotNetApplication application, DateTimeOffset at)
+    // An application whose process is gone: out of the maps, and what was warned of it, a tombstone in its place, its session's
+    // loop already ended.
+    private void ExitedLocked(ZabbixDotNetApplication application, DateTimeOffset at, List<Action> logs)
     {
         if (!_byName.TryGetValue(application.Name, out ZabbixDotNetApplication? live) || !ReferenceEquals(live, application)) return;
         _byName.Remove(application.Name);
         if (application.Endpoint is { } endpoint) _byEndpoint.Remove(endpoint.Identity);
         _admitted.Remove(application.Name);
         _leftOut.Remove(application.Name);
+        string warned = application.Name + "\0";
+        foreach (string key in _unreadWarned.Keys)
+        {
+            if (key.StartsWith(warned, StringComparison.Ordinal)) _unreadWarned.TryRemove(key, out _);
+        }
         _tombstones[application.Name] = new Tombstone(application.ProcessId, at);
         while (_tombstones.Count > MaxTombstones)
             _tombstones.Remove(_tombstones.MinBy(entry => entry.Value.At).Key);
-        DotNetLog.DotNetApplicationDetached(_logger, _agent, application.Name, application.ProcessId, "its process exited");
-        Admission();
+        logs.Add(() => DotNetLog.DotNetApplicationDetached(_logger, _agent, application.Name, application.ProcessId, "its process exited"));
+        Admission(logs);
     }
 
     // The session's loop: start it, read it until its stream ends, reconnect while the process answers, end with the process.
@@ -565,7 +610,9 @@ internal sealed class ZabbixDotNetApplicationRegistry : IAsyncDisposable
         application.Idle();
         if (exited)
         {
-            lock (_gate) ExitedLocked(application, _time.GetUtcNow());
+            List<Action> logs = [];
+            lock (_gate) ExitedLocked(application, _time.GetUtcNow(), logs);
+            Write(logs);
             return;
         }
         if (attached)
@@ -700,9 +747,9 @@ internal sealed class ZabbixDotNetApplicationRegistry : IAsyncDisposable
                 if (app.Loop is null) continue;
                 if (unasked)
                 {
+                    // Cancelled only: the loop's own end releases the application once its stop is answered, so a key meanwhile
+                    // starts no session beside it, and its end can't idle the session after it.
                     if (app.Stopping is { } stopping) idleSessions.Add(stopping);
-                    app.Stopping = null;
-                    app.Loop = null;
                     continue;
                 }
                 if (app.RetryDue(now, Unasked)) app.Restart();

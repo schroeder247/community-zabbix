@@ -2,8 +2,8 @@
 
 The .NET applications on an agent's host as Zabbix items, for agents built with the Community Zabbix SDK, as Zabbix's Java
 gateway monitors JVMs: no code in the applications. The agent finds each .NET process by its diagnostics port, reads the
-runtime's counters and the meters the process publishes over that local port, and answers six keys for each, its own
-process included, which it reads in-process. A runtime before .NET 9 publishes event counters rather than the
+runtime's counters and the meters the process publishes over that local port, and answers seven keys for each, its
+own process included, which it reads in-process. A runtime before .NET 9 publishes event counters rather than the
 `System.Runtime` meter; the agent maps them to the .NET 9 instruments, so one template reads every runtime from .NET 6.
 
 ```shell

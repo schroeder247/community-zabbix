@@ -86,7 +86,7 @@ public sealed class DotNetIpcTests
             ? ErrorReply(ZabbixDotNetIpcClient.UnknownCommand)
             : Reply(ZabbixDotNetIpcClient.Ok, ProcessInfo(null, 31, cookie, "cmd", "Linux", "x64", "Legacy", "7.0.20", null)));
 
-        ZabbixDotNetProcessInfo info = await ZabbixDotNetIpcClient.ProcessInfoAsync(port.Endpoint, Ct);
+        ZabbixDotNetProcessInfo info = await ZabbixDotNetIpcClient.ProcessInfoAsync(port.Endpoint, TimeProvider.System, Ct);
 
         Assert.Equal(("Legacy", "7.0.20", 7), (info.EntryAssembly, info.RuntimeVersion, info.RuntimeMajor));
         Assert.Equal([(byte)0x08, (byte)0x04], port.Commands);
@@ -98,8 +98,8 @@ public sealed class DotNetIpcTests
         await using FakeDiagnosticsPort failing = FakeDiagnosticsPort.Start(_ => ErrorReply(unchecked((int)0x80004005)));
         await using FakeDiagnosticsPort old = FakeDiagnosticsPort.Start(_ => ErrorReply(ZabbixDotNetIpcClient.UnknownCommand));
 
-        ZabbixDotNetIpcException failed = await Assert.ThrowsAsync<ZabbixDotNetIpcException>(() => ZabbixDotNetIpcClient.ProcessInfoAsync(failing.Endpoint, Ct));
-        ZabbixDotNetIpcException unknown = await Assert.ThrowsAsync<ZabbixDotNetIpcException>(() => ZabbixDotNetIpcClient.ProcessInfoAsync(old.Endpoint, Ct));
+        ZabbixDotNetIpcException failed = await Assert.ThrowsAsync<ZabbixDotNetIpcException>(() => ZabbixDotNetIpcClient.ProcessInfoAsync(failing.Endpoint, TimeProvider.System, Ct));
+        ZabbixDotNetIpcException unknown = await Assert.ThrowsAsync<ZabbixDotNetIpcException>(() => ZabbixDotNetIpcClient.ProcessInfoAsync(old.Endpoint, TimeProvider.System, Ct));
 
         Assert.Equal(unchecked((int)0x80004005), failed.HResult);
         Assert.False(failed.IsUnknownCommand);
@@ -154,7 +154,7 @@ public sealed class DotNetIpcTests
         BinaryPrimitives.WriteUInt32LittleEndian(payload, ZabbixDotNetIpcClient.MaxEnvironmentBytes + 1);
         await using FakeDiagnosticsPort port = FakeDiagnosticsPort.Start(_ => Reply(ZabbixDotNetIpcClient.Ok, payload));
 
-        ZabbixDotNetIpcException refused = await Assert.ThrowsAsync<ZabbixDotNetIpcException>(() => ZabbixDotNetIpcClient.ServiceNameAsync(port.Endpoint, Ct));
+        ZabbixDotNetIpcException refused = await Assert.ThrowsAsync<ZabbixDotNetIpcException>(() => ZabbixDotNetIpcClient.ServiceNameAsync(port.Endpoint, TimeProvider.System, Ct));
 
         Assert.Contains("more than the", refused.Message, StringComparison.Ordinal);
     }
@@ -217,7 +217,7 @@ public sealed class DotNetIpcTests
         string client = plan.Providers[1].Arguments["ClientId"];
         await using FakeDiagnosticsPort port = FakeDiagnosticsPort.Start(_ => Reply(ZabbixDotNetIpcClient.Ok, UInt64(7)));
 
-        (_, Stream events) = await ZabbixDotNetIpcClient.CollectTracingAsync(port.Endpoint, plan, Ct);
+        (_, Stream events) = await ZabbixDotNetIpcClient.CollectTracingAsync(port.Endpoint, plan, TimeProvider.System, Ct);
         await events.DisposeAsync();
 
         byte[] expected = Request(0x02, 0x03,
@@ -238,7 +238,7 @@ public sealed class DotNetIpcTests
         ZabbixDotNetSessionPlan plan = ZabbixDotNetSessionPlan.For(10, DotNetTesting.Settings(options => options.IncludeDefaultMeters = false), countersForced: false);
         await using FakeDiagnosticsPort port = FakeDiagnosticsPort.Start(_ => Reply(ZabbixDotNetIpcClient.Ok, UInt64(7)));
 
-        (_, Stream events) = await ZabbixDotNetIpcClient.CollectTracingAsync(port.Endpoint, plan, Ct);
+        (_, Stream events) = await ZabbixDotNetIpcClient.CollectTracingAsync(port.Endpoint, plan, TimeProvider.System, Ct);
         await events.DisposeAsync();
 
         byte[] expected = Request(0x02, 0x04,
@@ -269,7 +269,7 @@ public sealed class DotNetIpcTests
     {
         await using FakeDiagnosticsPort port = FakeDiagnosticsPort.Start(_ => [.. Reply(ZabbixDotNetIpcClient.Ok, UInt64(0x1122334455667788)), .. "Nettrace!"u8]);
 
-        (ulong session, Stream events) = await ZabbixDotNetIpcClient.CollectTracingAsync(port.Endpoint, ZabbixDotNetSessionPlan.For(10, DotNetTesting.Settings(), false), Ct);
+        (ulong session, Stream events) = await ZabbixDotNetIpcClient.CollectTracingAsync(port.Endpoint, ZabbixDotNetSessionPlan.For(10, DotNetTesting.Settings(), false), TimeProvider.System, Ct);
         using var read = new MemoryStream();
         await using (events) await events.CopyToAsync(read, Ct);
 
@@ -292,12 +292,51 @@ public sealed class DotNetIpcTests
     }
 
     [Fact]
+    public async Task A_pipe_that_accepts_no_connection_fails_at_the_connect_deadline_saying_so()
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "A diagnostics port is a named pipe on Windows only.");
+        var time = new FakeTimeProvider();
+        var missing = new ZabbixDotNetEndpoint(Environment.ProcessId, "zbx-" + Guid.NewGuid().ToString("N")[..8], null, DateTimeOffset.UnixEpoch, IsPipe: true);
+
+        Task<ZabbixDotNetProcessInfo> asked = ZabbixDotNetIpcClient.ProcessInfoAsync(missing, time, Ct);
+        time.Advance(ZabbixDotNetIpcClient.ConnectDeadline);
+
+        TimeoutException late = await Assert.ThrowsAsync<TimeoutException>(() => asked.WaitAsync(DotNetTesting.Guard, Ct));
+        Assert.Contains("accepted no connection within 5 seconds", late.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task A_session_whose_stream_has_ended_stops_without_StopTracing()
+    {
+        // The stream ends with the reply, as when the process exits: a stop to its pipe would wait out the deadline.
+        await using FakeDiagnosticsPort port = FakeDiagnosticsPort.Start(_ => Reply(ZabbixDotNetIpcClient.Ok, UInt64(42)));
+        IZabbixDotNetSession session = await new ZabbixDotNetEventPipeSessions(TimeProvider.System).StartAsync(port.Endpoint, ZabbixDotNetSessionPlan.For(10, DotNetTesting.Settings(), false), _ => { }, Ct);
+        await Task.WhenAny(session.Completion).WaitAsync(DotNetTesting.Guard, Ct);
+
+        await session.DisposeAsync();
+
+        Assert.DoesNotContain(ZabbixDotNetIpcClient.StopTracing, port.Commands);
+    }
+
+    [Fact]
+    public async Task A_session_s_disposal_ends_once_its_reading_thread_has()
+    {
+        // The stream stays open and quiet: only the session's close ends the read.
+        await using FakeDiagnosticsPort port = FakeDiagnosticsPort.Start(_ => Reply(ZabbixDotNetIpcClient.Ok, UInt64(42)), holdOpen: true);
+        IZabbixDotNetSession session = await new ZabbixDotNetEventPipeSessions(TimeProvider.System).StartAsync(port.Endpoint, ZabbixDotNetSessionPlan.For(10, DotNetTesting.Settings(), false), _ => { }, Ct);
+
+        await session.DisposeAsync().AsTask().WaitAsync(DotNetTesting.Guard, Ct);
+
+        Assert.True(session.Completion.IsCompleted);
+    }
+
+    [Fact]
     public async Task A_runtime_that_refuses_the_session_answers_its_HRESULT()
     {
         await using FakeDiagnosticsPort port = FakeDiagnosticsPort.Start(_ => ErrorReply(unchecked((int)0x80131515)));
 
         ZabbixDotNetIpcException refused = await Assert.ThrowsAsync<ZabbixDotNetIpcException>(
-            () => ZabbixDotNetIpcClient.CollectTracingAsync(port.Endpoint, ZabbixDotNetSessionPlan.For(9, DotNetTesting.Settings(), false), Ct));
+            () => ZabbixDotNetIpcClient.CollectTracingAsync(port.Endpoint, ZabbixDotNetSessionPlan.For(9, DotNetTesting.Settings(), false), TimeProvider.System, Ct));
 
         Assert.Equal(unchecked((int)0x80131515), refused.HResult);
     }
@@ -309,8 +348,8 @@ public sealed class DotNetIpcTests
             ? Reply(ZabbixDotNetIpcClient.Ok, UInt64(0x1122334455667788))
             : ErrorReply(unchecked((int)0x80004005)));
 
-        await ZabbixDotNetIpcClient.StopTracingAsync(port.Endpoint, 0x1122334455667788, Ct);
-        ZabbixDotNetIpcException failed = await Assert.ThrowsAsync<ZabbixDotNetIpcException>(() => ZabbixDotNetIpcClient.StopTracingAsync(port.Endpoint, 42, Ct));
+        await ZabbixDotNetIpcClient.StopTracingAsync(port.Endpoint, 0x1122334455667788, TimeProvider.System, Ct);
+        ZabbixDotNetIpcException failed = await Assert.ThrowsAsync<ZabbixDotNetIpcException>(() => ZabbixDotNetIpcClient.StopTracingAsync(port.Endpoint, 42, TimeProvider.System, Ct));
 
         Assert.Equal(Request(0x02, 0x01, UInt64(0x1122334455667788)), port.Requests[0]);
         Assert.Equal(unchecked((int)0x80004005), failed.HResult);
@@ -324,7 +363,7 @@ public sealed class DotNetIpcTests
         int named = Environment.ProcessId + 1;
         await using FakeDiagnosticsPort port = FakeDiagnosticsPort.Start(_ => Reply(ZabbixDotNetIpcClient.Ok, ProcessInfo(1, (ulong)named, Guid.NewGuid(), "c", "Linux", "x64", "A", "8.0.1", "r")), named);
 
-        ZabbixDotNetIpcException refused = await Assert.ThrowsAsync<ZabbixDotNetIpcException>(() => ZabbixDotNetIpcClient.ProcessInfoAsync(port.Endpoint, Ct));
+        ZabbixDotNetIpcException refused = await Assert.ThrowsAsync<ZabbixDotNetIpcException>(() => ZabbixDotNetIpcClient.ProcessInfoAsync(port.Endpoint, TimeProvider.System, Ct));
 
         Assert.Equal(Environment.ProcessId, refused.PeerProcessId);
         Assert.Empty(port.Commands);
@@ -344,7 +383,7 @@ public sealed class DotNetIpcTests
         }
 
         Assert.Equal(OperatingSystem.IsLinux() || OperatingSystem.IsMacOS() ? Environment.ProcessId : null, peer);
-        Assert.Equal(9L, (await ZabbixDotNetIpcClient.ProcessInfoAsync(port.Endpoint, Ct)).ProcessId);
+        Assert.Equal(9L, (await ZabbixDotNetIpcClient.ProcessInfoAsync(port.Endpoint, TimeProvider.System, Ct)).ProcessId);
     }
 
     // The sidecar's peer, 0, needs a process in a PID namespace the agent's can't see: the rule is tested, not the kernel.
@@ -374,7 +413,7 @@ public sealed class DotNetIpcTests
         Assert.SkipUnless(OperatingSystem.IsWindows(), "A diagnostics port is a named pipe on Windows only.");
         await using FakeDiagnosticsPort port = FakeDiagnosticsPort.Start(_ => Reply(ZabbixDotNetIpcClient.Ok, ProcessInfo(1, 9, Guid.NewGuid(), "c", "Windows", "x64", "A", "10.0.1", "win-x64")));
 
-        await ZabbixDotNetIpcClient.ProcessInfoAsync(port.Endpoint, Ct);
+        await ZabbixDotNetIpcClient.ProcessInfoAsync(port.Endpoint, TimeProvider.System, Ct);
 
         Assert.Equal([TokenImpersonationLevel.Identification], port.ClientLevels);
     }
@@ -472,10 +511,13 @@ internal sealed class FakeDiagnosticsPort : IAsyncDisposable
     private readonly Socket? _listener;
     private readonly Task _serving;
     private readonly List<IAsyncDisposable> _held = [];
+    private readonly List<Task> _answering = [];
+    private readonly bool _holdOpen;
 
-    private FakeDiagnosticsPort(Func<FakeRequest, byte[]?> reply, int processId)
+    private FakeDiagnosticsPort(Func<FakeRequest, byte[]?> reply, int processId, bool holdOpen)
     {
         _reply = reply;
+        _holdOpen = holdOpen;
         string name = "zbx-" + Guid.NewGuid().ToString("N")[..8];
         if (OperatingSystem.IsWindows())
         {
@@ -520,8 +562,11 @@ internal sealed class FakeDiagnosticsPort : IAsyncDisposable
         }
     }
 
-    /// <summary>A port served by the test's own process, under its process id unless <paramref name="processId"/> names another.</summary>
-    public static FakeDiagnosticsPort Start(Func<FakeRequest, byte[]?> reply, int? processId = null) => new(reply, processId ?? Environment.ProcessId);
+    /// <summary>
+    /// A port served by the test's own process, under its process id unless <paramref name="processId"/> names another; with
+    /// <paramref name="holdOpen"/>, each connection stays open after its reply, as a session's stream does.
+    /// </summary>
+    public static FakeDiagnosticsPort Start(Func<FakeRequest, byte[]?> reply, int? processId = null, bool holdOpen = false) => new(reply, processId ?? Environment.ProcessId, holdOpen);
 
     public async ValueTask DisposeAsync()
     {
@@ -531,7 +576,12 @@ internal sealed class FakeDiagnosticsPort : IAsyncDisposable
         catch (OperationCanceledException) { }
         catch (SocketException) { }
         catch (ObjectDisposedException) { }
-        foreach (IAsyncDisposable held in _held) await held.DisposeAsync();
+        Task[] answering;
+        lock (_answering) answering = [.. _answering];
+        await Task.WhenAll(answering).WaitAsync(DotNetTesting.Guard);
+        IAsyncDisposable[] held;
+        lock (_held) held = [.. _held];
+        foreach (IAsyncDisposable connection in held) await connection.DisposeAsync();
         if (!OperatingSystem.IsWindows()) File.Delete(Endpoint.Address);
         _stop.Dispose();
     }
@@ -553,6 +603,7 @@ internal sealed class FakeDiagnosticsPort : IAsyncDisposable
         }
     }
 
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope", Justification = "Each connection's answer owns its pipe and disposes it, or holds it for the port to dispose; the port awaits every answer when it stops.")]
     private async Task ServePipesAsync(string name)
     {
         while (!_stop.IsCancellationRequested)
@@ -567,7 +618,21 @@ internal sealed class FakeDiagnosticsPort : IAsyncDisposable
                 await pipe.DisposeAsync();
                 throw;
             }
+            // Each connection is answered on its own, as a runtime's server answers them: a client may hold one, a session's
+            // stream, while it opens another, its stop, and a pipe's flush waits for its client to read.
+            lock (_answering) _answering.Add(AnswerPipeAsync(pipe));
+        }
+    }
+
+    private async Task AnswerPipeAsync(NamedPipeServerStream pipe)
+    {
+        try
+        {
             await AnswerAsync(pipe);
+        }
+        catch (Exception ended) when (ended is IOException or OperationCanceledException or ObjectDisposedException)
+        {
+            await pipe.DisposeAsync();                                                   // the client went, or the port stops
         }
     }
 
@@ -597,6 +662,11 @@ internal sealed class FakeDiagnosticsPort : IAsyncDisposable
         }
         await connection.WriteAsync(reply, _stop.Token);
         await connection.FlushAsync(_stop.Token);
+        if (_holdOpen)
+        {
+            lock (_held) _held.Add(connection);
+            return;
+        }
         await connection.DisposeAsync();
     }
 

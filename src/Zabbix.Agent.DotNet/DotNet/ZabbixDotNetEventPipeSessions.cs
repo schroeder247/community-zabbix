@@ -17,8 +17,9 @@ namespace Community.Zabbix.DotNet;
 /// <see cref="EventPipeEventSource.Process"/> is synchronous: it reads the stream until it ends. One long-running task per session
 /// holds it, as dotnet-monitor does, at most one per application the agent reads. Stopping sends StopTracing on a second
 /// connection within a deadline, so the application's metrics reference count falls and the runtime ends the stream; then
-/// TraceEvent is asked to stop processing and the session's connection is closed. A process that's gone fails the stop, which is
-/// swallowed as dotnet/diagnostics swallows it.
+/// TraceEvent is asked to stop processing and the session's connection is closed, and the session ends when its task has. A
+/// process that's gone fails the stop, which is swallowed as dotnet/diagnostics swallows it; a stream that has already ended
+/// is a process that has, and isn't sent a stop.
 /// </remarks>
 /// <param name="time">The agent's clock, which the stop's deadline runs on.</param>
 internal sealed class ZabbixDotNetEventPipeSessions(TimeProvider time) : IZabbixDotNetSessionFactory
@@ -44,7 +45,7 @@ internal sealed class ZabbixDotNetEventPipeSessions(TimeProvider time) : IZabbix
         Stream events;
         try
         {
-            (session, events) = await ZabbixDotNetIpcClient.CollectTracingAsync(endpoint, plan, linked.Token).ConfigureAwait(false);
+            (session, events) = await ZabbixDotNetIpcClient.CollectTracingAsync(endpoint, plan, time, linked.Token).ConfigureAwait(false);
         }
         catch (OperationCanceledException late) when (timed.IsCancellationRequested && !cancellationToken.IsCancellationRequested)
         {
@@ -82,6 +83,7 @@ internal sealed class ZabbixDotNetEventPipeSessions(TimeProvider time) : IZabbix
 
         public int EventsLost => Volatile.Read(ref _eventsLost);
 
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("ApiDesign", "RS0030:Do not use banned APIs", Justification = "TraceEvent's Process is synchronous: one long-running task per session reads it on a thread of its own, not the pool's, and the session's end awaits it (decisions.md, \"Async meets a synchronous contract\").")]
         public static Running Start(ZabbixDotNetEndpoint endpoint, ulong session, Stream events, ZabbixDotNetSessionFilter filter, Action<ZabbixDotNetEvent> sink, TimeProvider time)
         {
             var running = new Running(endpoint, session, events, filter, sink, time);
@@ -93,11 +95,13 @@ internal sealed class ZabbixDotNetEventPipeSessions(TimeProvider time) : IZabbix
 
         public async Task StopAsync()
         {
-            if (Interlocked.Exchange(ref _stopped, 1) != 0) return;
+            // A stream that has ended has no session left to stop: its process exited, and a pipe that's gone would only be
+            // waited for until the deadline.
+            if (Interlocked.Exchange(ref _stopped, 1) != 0 || Completion.IsCompleted) return;
             using var deadline = new CancellationTokenSource(StopDeadline, _time);
             try
             {
-                await ZabbixDotNetIpcClient.StopTracingAsync(_endpoint, _session, deadline.Token).ConfigureAwait(false);
+                await ZabbixDotNetIpcClient.StopTracingAsync(_endpoint, _session, _time, deadline.Token).ConfigureAwait(false);
             }
             catch (Exception gone) when (gone is IOException or SocketException or TimeoutException or PlatformNotSupportedException or ObjectDisposedException)
             {
@@ -115,9 +119,11 @@ internal sealed class ZabbixDotNetEventPipeSessions(TimeProvider time) : IZabbix
         {
             if (Interlocked.Exchange(ref _disposed, 1) != 0) return;
             await StopAsync().ConfigureAwait(false);
-            // Closing the session's connection ends a read the stop didn't: Process returns, or throws into Completion, which the
-            // loop reads.
+            // Closing the session's connection ends a read the stop didn't: Process returns, or throws into Completion. Its end is
+            // awaited, so its lost events are counted and no late event reaches the session that follows; a failure the close
+            // caused is the close's.
             await _events.DisposeAsync().ConfigureAwait(false);
+            await Completion.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
         }
 
         private void Process()
