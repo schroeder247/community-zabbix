@@ -82,10 +82,9 @@ public partial class ZabbixClient : IZabbixNode, IDisposable, IAsyncDisposable
     /// <summary>Initializes a client at <paramref name="endpoint"/> that sends an API token (<em>Users, API tokens</em> in the frontend).</summary>
     /// <param name="endpoint">The frontend's address, e.g. <c>https://zabbix.example/</c>, or the JSON-RPC endpoint; an absolute URL.</param>
     /// <param name="token">The API token to send with every call.</param>
-    /// <exception cref="ArgumentException"><paramref name="token"/> is empty.</exception>
+    /// <exception cref="ArgumentException"><paramref name="token"/> is empty, or <paramref name="endpoint"/> is plain <c>http</c> to another host (<see cref="ZabbixClientOptions.AllowUnencryptedCredentials"/>).</exception>
     /// <exception cref="ArgumentNullException"><paramref name="endpoint"/> or <paramref name="token"/> is <see langword="null"/>.</exception>
     /// <exception cref="UriFormatException"><paramref name="endpoint"/> isn't an absolute URL.</exception>
-    /// <exception cref="OptionsValidationException">The endpoint is plain <c>http</c> to another host (<see cref="ZabbixClientOptions.AllowUnencryptedCredentials"/>).</exception>
     public ZabbixClient(string endpoint, [ZabbixSecret] string token)
         : this(AbsoluteUri(endpoint), ZabbixCredential.FromApiToken(token))
     {
@@ -94,9 +93,8 @@ public partial class ZabbixClient : IZabbixNode, IDisposable, IAsyncDisposable
     /// <summary>Initializes a client at <paramref name="endpoint"/> that sends an API token (<em>Users, API tokens</em> in the frontend).</summary>
     /// <param name="endpoint">The frontend's address, e.g. <c>https://zabbix.example/</c>, or the JSON-RPC endpoint.</param>
     /// <param name="token">The API token to send with every call.</param>
-    /// <exception cref="ArgumentException"><paramref name="token"/> is empty, or <paramref name="endpoint"/> isn't an absolute address.</exception>
+    /// <exception cref="ArgumentException"><paramref name="token"/> is empty, or <paramref name="endpoint"/> isn't an absolute address or is plain <c>http</c> to another host (<see cref="ZabbixClientOptions.AllowUnencryptedCredentials"/>).</exception>
     /// <exception cref="ArgumentNullException"><paramref name="endpoint"/> or <paramref name="token"/> is <see langword="null"/>.</exception>
-    /// <exception cref="OptionsValidationException">The endpoint is plain <c>http</c> to another host (<see cref="ZabbixClientOptions.AllowUnencryptedCredentials"/>).</exception>
     public ZabbixClient(Uri endpoint, [ZabbixSecret] string token)
         : this(endpoint, ZabbixCredential.FromApiToken(token))
     {
@@ -105,10 +103,9 @@ public partial class ZabbixClient : IZabbixNode, IDisposable, IAsyncDisposable
     /// <summary>Initializes a client at <paramref name="endpoint"/> that logs in with a user's name and password on its first call.</summary>
     /// <param name="endpoint">The frontend's address, e.g. <c>https://zabbix.example/</c>, or the JSON-RPC endpoint; an absolute URL.</param>
     /// <param name="login">The user's name and password; only those two are read.</param>
-    /// <exception cref="ArgumentException">The user's name or password is empty.</exception>
+    /// <exception cref="ArgumentException">The user's name or password is empty, or <paramref name="endpoint"/> is plain <c>http</c> to another host (<see cref="ZabbixClientOptions.AllowUnencryptedCredentials"/>).</exception>
     /// <exception cref="ArgumentNullException"><paramref name="endpoint"/> or <paramref name="login"/> is <see langword="null"/>.</exception>
     /// <exception cref="UriFormatException"><paramref name="endpoint"/> isn't an absolute URL.</exception>
-    /// <exception cref="OptionsValidationException">The endpoint is plain <c>http</c> to another host (<see cref="ZabbixClientOptions.AllowUnencryptedCredentials"/>).</exception>
     public ZabbixClient(string endpoint, NetworkCredential login)
         : this(AbsoluteUri(endpoint), FromLogin(login))
     {
@@ -117,9 +114,8 @@ public partial class ZabbixClient : IZabbixNode, IDisposable, IAsyncDisposable
     /// <summary>Initializes a client at <paramref name="endpoint"/> that logs in with a user's name and password on its first call.</summary>
     /// <param name="endpoint">The frontend's address, e.g. <c>https://zabbix.example/</c>, or the JSON-RPC endpoint.</param>
     /// <param name="login">The user's name and password; only those two are read.</param>
-    /// <exception cref="ArgumentException">The user's name or password is empty, or <paramref name="endpoint"/> isn't an absolute address.</exception>
+    /// <exception cref="ArgumentException">The user's name or password is empty, or <paramref name="endpoint"/> isn't an absolute address or is plain <c>http</c> to another host (<see cref="ZabbixClientOptions.AllowUnencryptedCredentials"/>).</exception>
     /// <exception cref="ArgumentNullException"><paramref name="endpoint"/> or <paramref name="login"/> is <see langword="null"/>.</exception>
-    /// <exception cref="OptionsValidationException">The endpoint is plain <c>http</c> to another host (<see cref="ZabbixClientOptions.AllowUnencryptedCredentials"/>).</exception>
     public ZabbixClient(Uri endpoint, NetworkCredential login)
         : this(endpoint, FromLogin(login))
     {
@@ -128,9 +124,9 @@ public partial class ZabbixClient : IZabbixNode, IDisposable, IAsyncDisposable
     /// <summary>Initializes a client at <paramref name="endpoint"/>, spoken to with <paramref name="credential"/>, such as one that reads a vault.</summary>
     /// <param name="endpoint">The frontend's address, e.g. <c>https://zabbix.example/</c>, or the JSON-RPC endpoint; an absolute URL.</param>
     /// <param name="credential">How requests prove who they are: your own, <see cref="ZabbixCredential.FromApiToken"/>, <see cref="ZabbixCredential.FromLogin"/>, or <see cref="ZabbixCredential.Anonymous"/> for the methods that need no authentication. It stays yours: the client never disposes it.</param>
+    /// <exception cref="ArgumentException"><paramref name="endpoint"/> is plain <c>http</c> to another host and the credential isn't anonymous (<see cref="ZabbixClientOptions.AllowUnencryptedCredentials"/>).</exception>
     /// <exception cref="ArgumentNullException"><paramref name="endpoint"/> or <paramref name="credential"/> is <see langword="null"/>.</exception>
     /// <exception cref="UriFormatException"><paramref name="endpoint"/> isn't an absolute URL.</exception>
-    /// <exception cref="OptionsValidationException">The endpoint is plain <c>http</c> to another host and the credential isn't anonymous (<see cref="ZabbixClientOptions.AllowUnencryptedCredentials"/>).</exception>
     public ZabbixClient(string endpoint, ZabbixCredential credential)
         : this(AbsoluteUri(endpoint), credential)
     {
@@ -143,9 +139,8 @@ public partial class ZabbixClient : IZabbixNode, IDisposable, IAsyncDisposable
     /// It's the client <c>ZabbixClient.CreateBuilder().WithEndpoint(endpoint).WithCredential(credential).Build()</c> builds, in a
     /// container of its own that it disposes.
     /// </remarks>
-    /// <exception cref="ArgumentException"><paramref name="endpoint"/> isn't an absolute address.</exception>
+    /// <exception cref="ArgumentException"><paramref name="endpoint"/> isn't an absolute address, or is plain <c>http</c> to another host and the credential isn't anonymous (<see cref="ZabbixClientOptions.AllowUnencryptedCredentials"/>).</exception>
     /// <exception cref="ArgumentNullException"><paramref name="endpoint"/> or <paramref name="credential"/> is <see langword="null"/>.</exception>
-    /// <exception cref="OptionsValidationException">The endpoint is plain <c>http</c> to another host and the credential isn't anonymous (<see cref="ZabbixClientOptions.AllowUnencryptedCredentials"/>).</exception>
     public ZabbixClient(Uri endpoint, ZabbixCredential credential)
         : this(ZabbixClientBuilder.Compose(endpoint, credential))
     {
@@ -173,7 +168,7 @@ public partial class ZabbixClient : IZabbixNode, IDisposable, IAsyncDisposable
             ZabbixClientOptions options = services.GetRequiredService<IOptionsMonitor<ZabbixClientOptions>>().Get(name);
             _credential = services.GetRequiredKeyedService<ZabbixCredential>(name);
             _transport = services.GetRequiredKeyedService<IZabbixTransport>(name);
-            _endpoint = ZabbixHttp.WithoutUserInfo(ZabbixClientOptions.GetApiEndpoint(options.Endpoint ?? throw new OptionsValidationException(name, typeof(ZabbixClientOptions), ["Endpoint is required"])));
+            _endpoint = ZabbixHttp.WithoutUserInfo(ZabbixClientOptions.GetApiEndpoint(options.Endpoint ?? throw new OptionsValidationException(name, typeof(ZabbixClientOptions), [ZabbixClientOptions.EndpointRequired])));
             _frontendUri = ZabbixFrontend.BaseOf(_endpoint, options.FrontendUri);
             Time = services.GetRequiredService<TimeProvider>();
             Loggers = services.GetRequiredService<ILoggerFactory>();

@@ -93,6 +93,9 @@ public sealed class ZabbixClientOptions : IValidatableObject
     /// </summary>
     public IDictionary<string, TimeSpan> Timeouts { get; } = new Dictionary<string, TimeSpan>(StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>The validation message for a client with no endpoint.</summary>
+    internal const string EndpointRequired = "Endpoint is required: the web frontend's address or its api_jsonrpc.php.";
+
     /// <summary>The validation message for a credential that would cross the network in clear.</summary>
     internal const string UnencryptedCredential = "The endpoint is plain http to another host, so a credential would cross the network in clear; use https, or set AllowUnencryptedCredentials.";
 
@@ -133,7 +136,10 @@ public sealed class ZabbixClientOptions : IValidatableObject
         if (FrontendUri is { } frontend
             && (!frontend.IsAbsoluteUri || (frontend.Scheme != Uri.UriSchemeHttp && frontend.Scheme != Uri.UriSchemeHttps)))
         {
-            yield return new ValidationResult($"FrontendUri must be an absolute http or https URI, not '{frontend}'", [nameof(FrontendUri)]);
+            // The scheme, never the URI: an absolute one may carry user info, which nothing the SDK writes renders.
+            yield return new ValidationResult(frontend.IsAbsoluteUri
+                ? $"FrontendUri must be an absolute http or https URI, not a {frontend.Scheme} one."
+                : "FrontendUri must be an absolute http or https URI, not a relative one.", [nameof(FrontendUri)]);
         }
         if (ApiToken is { Length: > 0 } token && !ZabbixApiTokenCredential.IsWellFormed(token))
             yield return new ValidationResult("ApiToken holds whitespace or a control character; a token read from a file keeps its line end, trim it.", [nameof(ApiToken)]);
@@ -142,7 +148,7 @@ public sealed class ZabbixClientOptions : IValidatableObject
         foreach (KeyValuePair<string, TimeSpan> timeout in Timeouts)
         {
             if (timeout.Value <= TimeSpan.Zero)
-                yield return new ValidationResult($"Timeouts:{timeout.Key} must be positive", [nameof(Timeouts)]);
+                yield return new ValidationResult($"Timeouts:{timeout.Key} must be positive.", [nameof(Timeouts)]);
         }
     }
 }

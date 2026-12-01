@@ -757,6 +757,11 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   `NullReferenceException`; the generated methods document their exceptions in one block, `TimeoutException` included;
   a doc sentence with an `&` keeps its markup; the emulations' public docs say they aren't atomic; the field-type table
   the generator keeps is checked against the overlay.
+- **Breaking: one exception for an invalid argument.** A `ZabbixClient` constructor refuses an endpoint its credential
+  can't be sent to with `ArgumentException` naming `endpoint` (the `OptionsValidationException` inside), where it threw
+  `OptionsValidationException`; `Build()` still throws `InvalidOperationException`. `Watch(plan)` names `plan` in every
+  refusal, a configured `FrontendUri` keeps no user info, and validation messages are sentences that never echo a URI's
+  user info.
 
 ### Known limitations
 

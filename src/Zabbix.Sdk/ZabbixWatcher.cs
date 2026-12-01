@@ -61,9 +61,10 @@ internal sealed class ZabbixWatcher : IZabbixWatcher
         if (!Enum.IsDefined(plan.FullMode))
             throw new ArgumentOutOfRangeException(nameof(plan), plan.FullMode, "The plan's full mode is not a BoundedChannelFullMode.");
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(plan.MaxItems, nameof(plan));
-        ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(plan.Interval, TimeSpan.Zero);
-        ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(plan.RefreshInterval, TimeSpan.Zero);
-        if (plan.AllowedLateness is { } late) ArgumentOutOfRangeException.ThrowIfLessThan(late, TimeSpan.Zero);
+        // Each check names the parameter the caller passed, the plan, not the member or a local (FDG: ParamName).
+        ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(plan.Interval, TimeSpan.Zero, nameof(plan));
+        ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(plan.RefreshInterval, TimeSpan.Zero, nameof(plan));
+        if (plan.AllowedLateness is { } late) ArgumentOutOfRangeException.ThrowIfLessThan(late, TimeSpan.Zero, nameof(plan));
         ZabbixClient client = node.Client;
         _serverStopping = client.Stopping;
         ObjectDisposedException.ThrowIf(_serverStopping.IsCancellationRequested, client);

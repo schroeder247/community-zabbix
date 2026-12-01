@@ -1,6 +1,7 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.Diagnostics.Metrics;
+using Community.Zabbix.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
@@ -137,14 +138,25 @@ public sealed class ZabbixClientBuilder : IZabbixClientBuilder
 
     /// <summary>
     /// The container a constructor builds its client from: the same registration and the same verbs as a builder's, checked as
-    /// <see cref="Build"/> checks them, with the options' failures thrown as they are.
+    /// <see cref="Build"/> checks them. The options' failure is the constructor's argument's: the endpoint, which the
+    /// credential's rules are checked against.
     /// </summary>
     /// <param name="endpoint">The frontend's address or the JSON-RPC endpoint.</param>
     /// <param name="credential">The client's credential.</param>
     /// <returns>The container, which the client owns.</returns>
-    /// <exception cref="OptionsValidationException">The options don't validate.</exception>
+    /// <exception cref="ArgumentException">The options don't validate; the inner <see cref="OptionsValidationException"/> holds each failure.</exception>
     internal static ServiceProvider Compose(Uri endpoint, ZabbixCredential credential)
-        => new ZabbixClientBuilder().WithEndpoint(endpoint).WithCredential(credential).Compose();
+    {
+        ZabbixClientBuilder builder = new ZabbixClientBuilder().WithEndpoint(endpoint).WithCredential(credential);
+        try
+        {
+            return builder.Compose();
+        }
+        catch (OptionsValidationException invalid)
+        {
+            throw ZabbixOptionsCheck.InvalidArgument(nameof(endpoint), invalid);
+        }
+    }
 
     // The builder's container, checked as a host checks at start: every registration it can construct, and the options it
     // validates on start. A failure releases what the container built.

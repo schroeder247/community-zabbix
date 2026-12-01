@@ -131,7 +131,7 @@ public static class ZabbixClientServiceCollectionExtensions
         {
             string name = NameOf(key);
             ZabbixClientOptions options = provider.GetRequiredService<IOptionsMonitor<ZabbixClientOptions>>().Get(name);
-            Uri endpoint = ZabbixClientOptions.GetApiEndpoint(options.Endpoint ?? throw new OptionsValidationException(name, typeof(ZabbixClientOptions), ["Endpoint is required"]));
+            Uri endpoint = ZabbixClientOptions.GetApiEndpoint(options.Endpoint ?? throw new OptionsValidationException(name, typeof(ZabbixClientOptions), [ZabbixClientOptions.EndpointRequired]));
             ZabbixCredential credential = provider.GetRequiredKeyedService<ZabbixCredential>(name);
             // Whatever registered the credential, none goes out in clear: the options' own validation sees only a file's
             // ApiToken, and this is where the credential and the endpoint first meet.

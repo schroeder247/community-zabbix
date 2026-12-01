@@ -41,7 +41,7 @@ public sealed class ZabbixFrontend
         ArgumentNullException.ThrowIfNull(baseUri);
         ArgumentNullException.ThrowIfNull(version);
         if (!baseUri.IsAbsoluteUri || (baseUri.Scheme != Uri.UriSchemeHttp && baseUri.Scheme != Uri.UriSchemeHttps))
-            throw new ArgumentException($"The frontend's base must be an absolute http or https URI, not '{baseUri}'.", nameof(baseUri));
+            throw new ArgumentException($"The frontend's base must be an absolute http or https URI, not '{ZabbixHttp.WithoutUserInfo(baseUri)}'.", nameof(baseUri));
         if (version < s_v70)
             throw new ZabbixVersionException($"Zabbix {version} is older than 7.0, the oldest frontend whose routes are known.", version);
         BaseUri = AsFolder(ZabbixHttp.WithoutUserInfo(baseUri));
@@ -90,10 +90,11 @@ public sealed class ZabbixFrontend
 
     /// <summary>
     /// The frontend's base for a server reached at <paramref name="endpoint"/>: <paramref name="configured"/> when given,
-    /// else the endpoint's folder (the frontend serves <c>api_jsonrpc.php</c> beside <c>zabbix.php</c>).
+    /// else the endpoint's folder (the frontend serves <c>api_jsonrpc.php</c> beside <c>zabbix.php</c>). Either is kept
+    /// without user info, as <see cref="ZabbixClient.Endpoint"/> is.
     /// </summary>
     internal static Uri BaseOf(Uri endpoint, Uri? configured)
-        => configured is not null ? AsFolder(configured) : new Uri(new UriBuilder(endpoint) { Query = string.Empty, Fragment = string.Empty }.Uri, ".");
+        => configured is not null ? AsFolder(ZabbixHttp.WithoutUserInfo(configured)) : new Uri(new UriBuilder(endpoint) { Query = string.Empty, Fragment = string.Empty }.Uri, ".");
 
     private static Uri AsFolder(Uri uri)
         => uri.AbsolutePath.EndsWith('/') ? uri : new UriBuilder(uri) { Path = uri.AbsolutePath + "/" }.Uri;

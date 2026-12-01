@@ -130,7 +130,13 @@ public sealed class ZabbixClientTests
             InvalidOperationException refused = Assert.Throws<InvalidOperationException>(() => builder.Build().Dispose());
             Assert.Contains("AllowUnencryptedCredentials", refused.Message, StringComparison.Ordinal);
             Assert.IsType<OptionsValidationException>(refused.InnerException);
-            Assert.Throws<OptionsValidationException>(() => new ZabbixClient(new Uri(endpoint), "tok").Dispose());   // the constructor, as the builder
+            // The constructor's endpoint is an argument, so its refusal is an ArgumentException naming it (FDG); the builder,
+            // which takes none, refuses its state.
+            ArgumentException argument = Assert.Throws<ArgumentException>(() => new ZabbixClient(new Uri(endpoint), "tok").Dispose());
+            Assert.Equal("endpoint", argument.ParamName);
+            Assert.Contains("AllowUnencryptedCredentials", argument.Message, StringComparison.Ordinal);
+            Assert.IsType<OptionsValidationException>(argument.InnerException);
+            Assert.Equal("endpoint", Assert.Throws<ArgumentException>(() => new ZabbixClient(endpoint, new ZabbixApiTokenCredential("tok")).Dispose()).ParamName);
         }
     }
 
@@ -306,6 +312,21 @@ public sealed class ZabbixClientTests
             || (record.StructuredState?.Any(pair => pair.Value?.Contains(Secret, StringComparison.Ordinal) == true) ?? false));
         Assert.DoesNotContain(tags, tag => tag.Contains(Secret, StringComparison.Ordinal));
         Assert.DoesNotContain(Secret, client.Endpoint.ToString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_frontend_s_user_info_is_never_kept_nor_echoed_in_a_refusal()
+    {
+        const string Secret = "zbx-test-frontend-SECRET";
+        using ZabbixClient client = ZabbixClient.CreateBuilder().WithEndpoint("https://zbx.example/").WithToken("tok")
+            .WithFrontend(new Uri($"https://admin:{Secret}@frontend.example/zabbix/")).Build();
+
+        Assert.Equal("https://frontend.example/zabbix/", client.FrontendUri.AbsoluteUri);
+        Assert.Empty(client.FrontendUri.UserInfo);
+        InvalidOperationException refused = Assert.Throws<InvalidOperationException>(() => ZabbixClient.CreateBuilder().WithEndpoint("https://zbx.example/").WithToken("tok")
+            .WithFrontend(new Uri($"ftp://admin:{Secret}@frontend.example/")).Build().Dispose());
+        Assert.DoesNotContain(Secret, refused.Message, StringComparison.Ordinal);
+        Assert.DoesNotContain(Secret, Assert.Throws<ArgumentException>(() => new ZabbixFrontend(new Uri($"ftp://admin:{Secret}@frontend.example/"), new Version(7, 0))).Message, StringComparison.Ordinal);
     }
 
     [Fact]

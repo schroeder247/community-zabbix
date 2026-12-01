@@ -4,7 +4,11 @@ using Microsoft.Extensions.Options;
 
 namespace Community.Zabbix.Hosting;
 
-/// <summary>Holds what a component constructed directly was given to the validators a registration runs at start.</summary>
+/// <summary>
+/// Holds what a component constructed directly was given to the validators a registration runs at start: the one rule for
+/// every package, so a constructor's bad argument is an <see cref="ArgumentException"/> and a component's bad state an
+/// <see cref="InvalidOperationException"/> (Framework Design Guidelines, standard exception types).
+/// </summary>
 internal static class ZabbixOptionsCheck
 {
     /// <summary>Refuses to start: the component's state is what is wrong (Framework Design Guidelines, standard exception types).</summary>
@@ -31,8 +35,20 @@ internal static class ZabbixOptionsCheck
         where TOptions : class
     {
         string[] failures = Failures(parameter, options, validators);
-        if (failures.Length > 0)
-            throw new ArgumentException(string.Join(" ", failures), parameter, new OptionsValidationException(parameter, typeof(TOptions), failures));
+        if (failures.Length > 0) throw InvalidArgument(parameter, new OptionsValidationException(parameter, typeof(TOptions), failures));
+    }
+
+    /// <summary>
+    /// Refuses an argument a container's validation failed: what the caller just passed is what is wrong, as a constructor
+    /// that composes its component in a container of its own finds out.
+    /// </summary>
+    /// <param name="parameter">The parameter that holds what failed.</param>
+    /// <param name="failure">The validation's failure, kept as the inner exception.</param>
+    /// <returns>The exception to throw: its message is the failures, each a sentence.</returns>
+    public static ArgumentException InvalidArgument(string parameter, OptionsValidationException failure)
+    {
+        ArgumentNullException.ThrowIfNull(failure);
+        return new ArgumentException(string.Join(" ", failure.Failures), parameter, failure);
     }
 
     private static string[] Failures<TOptions>(string name, TOptions options, IEnumerable<IValidateOptions<TOptions>> validators)

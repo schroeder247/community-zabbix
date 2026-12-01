@@ -83,7 +83,8 @@ The builder's verbs apply in the order you call them:
 | `UseLogging`, `UseTimeProvider`, `UseMeterFactory` | Where the client logs, the clock it reads, and the meters it counts on. Only the builder from `CreateBuilder()` has these: in a host, the client uses the host's. |
 
 - `Build()` checks the options with the rules a host checks at start. If they don't validate, it throws `InvalidOperationException`,
-  with each failure in the `OptionsValidationException` inside. A constructor throws the `OptionsValidationException` itself.
+  with each failure in the `OptionsValidationException` inside. A constructor checks the same rules, and throws `ArgumentException`
+  naming `endpoint` instead, with the same `OptionsValidationException` inside: what you passed it is what's wrong.
 - `Build()` runs once. To build another client, create another builder.
 - You must dispose the client you build. The logger factory you pass to `UseLogging` stays yours.
 - Without `UseLogging`, the client logs nowhere. Its traces and metrics still flow, because activity sources and meters are

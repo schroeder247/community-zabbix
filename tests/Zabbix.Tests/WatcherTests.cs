@@ -258,6 +258,28 @@ public sealed class WatcherTests
         Assert.Throws<ObjectDisposedException>(() => client.Hosts["web-01"].Watch(new ZabbixWatchPlan(TimeSpan.FromSeconds(30))));
     }
 
+    [Theory]
+    [InlineData("interval")]
+    [InlineData("refresh")]
+    [InlineData("lateness")]
+    [InlineData("buffer")]
+    public void A_refused_plan_is_named_as_the_parameter_the_caller_passed(string wrong)
+    {
+        var every = new ZabbixWatchPlan(TimeSpan.FromSeconds(30));
+        ZabbixWatchPlan plan = wrong switch
+        {
+            "interval" => every with { Interval = TimeSpan.Zero },
+            "refresh" => every with { RefreshInterval = TimeSpan.Zero },
+            "lateness" => every with { AllowedLateness = TimeSpan.FromSeconds(-1) },
+            _ => every with { MaxItems = 0 },
+        };
+        using Watched w = Build(new ScriptedApi());
+
+        ArgumentOutOfRangeException refused = Assert.Throws<ArgumentOutOfRangeException>(() => w.Server.AllHosts.Watch(plan));
+
+        Assert.Equal("plan", refused.ParamName);
+    }
+
     [Fact]
     public async Task The_api_logs_under_the_client_and_the_tree_under_the_node_never_an_internal_type()
     {

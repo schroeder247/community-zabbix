@@ -49,6 +49,37 @@ public sealed partial class DesignConformanceTests
         Assert.Equal(["A.cs:5", "A.cs:6", "A.cs:7", "A.cs:12"], FragmentMessages([tree]).Select(offender => offender[..offender.IndexOf(' ', StringComparison.Ordinal)].TrimEnd(':')));
     }
 
+    /// <summary>
+    /// A validation failure is a message too: an <see cref="Microsoft.Extensions.Options.OptionsValidationException"/>
+    /// joins them into its own, and a constructor's <see cref="ArgumentException"/> carries them. Read on the client's side
+    /// (the SDK and the options it shares in Abstractions), where an option is set in code or in a document.
+    /// </summary>
+    [Fact]
+    public void Validation_messages_are_sentences()
+        => AssertNone(FragmentValidationMessages(Sources.Library.Where(tree => IsUnder(tree, "Zabbix.Sdk") || IsUnder(tree, "Zabbix.Abstractions"))));
+
+    [Fact]
+    public void The_validation_message_rule_reads_results_failures_and_validation_exceptions()
+    {
+        SyntaxTree tree = Sources.ParseText("""
+            class A
+            {
+                void M(string key, System.Uri uri)
+                {
+                    _ = new System.ComponentModel.DataAnnotations.ValidationResult("Endpoint is required", ["Endpoint"]);
+                    _ = new System.ComponentModel.DataAnnotations.ValidationResult($"Timeouts:{key} must be positive", ["Timeouts"]);
+                    _ = Microsoft.Extensions.Options.ValidateOptionsResult.Fail("the key is not set");
+                    throw new Microsoft.Extensions.Options.OptionsValidationException("x", typeof(A), ["Endpoint is required"]);
+                    _ = new System.ComponentModel.DataAnnotations.ValidationResult($"Timeouts:{key} must be positive.", ["Timeouts"]);
+                    _ = Microsoft.Extensions.Options.ValidateOptionsResult.Fail("The key is not set.");
+                    throw new Microsoft.Extensions.Options.OptionsValidationException("x", typeof(A), ["Endpoint is required."]);
+                }
+            }
+            """, "src/X/A.cs");
+
+        Assert.Equal(["A.cs:5", "A.cs:6", "A.cs:7", "A.cs:8"], FragmentValidationMessages([tree]).Select(offender => offender[..offender.IndexOf(' ', StringComparison.Ordinal)].TrimEnd(':')));
+    }
+
     [Fact]
     public void No_exception_message_carries_a_personal_or_secret_value()
         => AssertNone(ClassifiedValuesInMessages(Sources.Library));
@@ -90,6 +121,34 @@ public sealed partial class DesignConformanceTests
             yield return $"{Where(tree, message)}: {message}";
         }
     }
+
+    /// <summary>
+    /// Every validation message that is not a sentence: a <c>ValidationResult</c>'s error message, the text a
+    /// <c>ValidateOptionsResult.Fail</c> is given, and each failure an <c>OptionsValidationException</c> is built with.
+    /// </summary>
+    internal static IEnumerable<string> FragmentValidationMessages(IEnumerable<SyntaxTree> trees)
+    {
+        foreach (SyntaxTree tree in trees)
+        {
+            foreach (SyntaxNode node in tree.GetRoot().DescendantNodes())
+            {
+                IEnumerable<ExpressionSyntax> messages = node switch
+                {
+                    ObjectCreationExpressionSyntax { Type: var type, ArgumentList.Arguments: [var first, ..] } when SimpleName(type) == "ValidationResult" => [first.Expression],
+                    ObjectCreationExpressionSyntax { Type: var type, ArgumentList.Arguments: [_, _, { Expression: CollectionExpressionSyntax failures }] } when SimpleName(type) == "OptionsValidationException"
+                        => failures.Elements.OfType<ExpressionElementSyntax>().Select(element => element.Expression),
+                    InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "Fail", Expression: var owner }, ArgumentList.Arguments: [var only] }
+                        when owner.ToString().EndsWith("ValidateOptionsResult", StringComparison.Ordinal) => [only.Expression],
+                    _ => [],
+                };
+                foreach (ExpressionSyntax message in messages.Where(message => message is LiteralExpressionSyntax or InterpolatedStringExpressionSyntax && !IsSentence(message)))
+                    yield return $"{Where(tree, message)}: {message}";
+            }
+        }
+    }
+
+    private static bool IsUnder(SyntaxTree tree, string library)
+        => tree.FilePath.Replace('\\', '/').Contains($"/src/{library}/", StringComparison.Ordinal);
 
     internal static IEnumerable<string> ClassifiedValuesInMessages(IEnumerable<SyntaxTree> trees)
     {
