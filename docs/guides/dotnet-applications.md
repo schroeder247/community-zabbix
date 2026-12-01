@@ -206,7 +206,9 @@ agent gives them the names of the .NET 9 instruments, so one set of items reads 
   session; an application without one is asked at its port, since a Unix socket a crashed process left behind stays listed. An
   empty name is the agent's own process.
 - **A key of a known application answers no value until its first values**, while its session starts or reconnects, so Zabbix
-  keeps the item supported. The first values come one interval after the first key named it.
+  keeps the item supported. The first values come one interval after the first key named it. `zabbix_get` prints no value as
+  `ZBX_NODATA`. Asked in the classic form (`-P plaintext`), which has no way to say no value, the passive agent answers not
+  supported: "The key has no value yet."
 - **`dotnet.app.get` reads many applications at once**, for a template that discovers inside each, as the ASP.NET Core templates
   do. It lists the applications `dotnet.app.discovery` would, and names each, so its session starts and stays. Its patterns are
   .NET's regular expressions, each matched within a second, an empty one every application or none left out; one .NET can't read

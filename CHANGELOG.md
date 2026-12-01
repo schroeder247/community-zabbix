@@ -677,6 +677,12 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   bar; when a later frame fails it writes the answer for the frames taken (`ZabbixSenderIncompleteException.Delivered`),
   then that exception with the values not confirmed (`Unconfirmed`), where it reported one error and a rerun stored the
   frames taken twice.
+- **A passive agent answers "no value" as Zabbix's agent does.** A supported key without a value
+  (`ZabbixAgentAnswer.Supported(key, null)`: a handler returning `null`, a .NET application's key before its first
+  interval, an agent module scriptblock that writes nothing) went out in JSON as `{}`, which a Zabbix server reads as a
+  network error that deactivates the host's agent interface, and `GetAgentItemAsync` threw on it; it is now
+  `{"value":null}`, as Zabbix's agent writes it. The classic form answers `ZBX_NOTSUPPORTED` with "The key has no value
+  yet.", and event 6200 logs what was sent.
 
 ### Known limitations
 

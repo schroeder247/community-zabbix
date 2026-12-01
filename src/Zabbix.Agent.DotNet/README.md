@@ -33,7 +33,9 @@ await agent.StartAsync();
 
 An application is named by its `OTEL_SERVICE_NAME`, else its entry assembly; an empty application parameter names the
 agent's own process. Its session starts with the first key that names it and ends when its process exits or no key has
-named it for an hour. `AddDotNetApplications(configuration.GetSection("Zabbix:ActiveAgents:web-01:DotNetApplications"))`
+named it for an hour. Until the session's first values, its keys answer no value, so Zabbix keeps their items supported;
+`zabbix_get` prints that as `ZBX_NODATA`, or as not supported when it asks in the classic form (`-P plaintext`), which has no
+way to say no value. `AddDotNetApplications(configuration.GetSection("Zabbix:ActiveAgents:web-01:DotNetApplications"))`
 reads the same settings from a file, and the passive agent takes the same verbs.
 
 - **The account.** A diagnostics port admits its process's own account and the super-user: run the agent as the

@@ -77,9 +77,9 @@ internal static partial class ListenerLog
 
     // ----- 6200: the passive agent ----------------------------------------------------------------------------
 
-    /// <summary>A passive check was answered.</summary>
-    [LoggerMessage(EventId = 6200, Level = LogLevel.Debug, Message = "Passive check {Key}: {Supported}")]
-    public static partial void PassiveCheckAnswered(ILogger logger, [ZabbixItemKeyData] ZabbixItemKey key, bool supported);
+    /// <summary>A passive check was answered with what was sent: <c>a value</c>, <c>no value</c> (JSON only), or <c>not supported</c>.</summary>
+    [LoggerMessage(EventId = 6200, Level = LogLevel.Debug, Message = "Passive check {Key}: {Answer}")]
+    public static partial void PassiveCheckAnswered(ILogger logger, [ZabbixItemKeyData] ZabbixItemKey key, string answer);
 
     // ----- 6300: the connector endpoint -----------------------------------------------------------------------
 

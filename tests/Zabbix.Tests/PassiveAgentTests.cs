@@ -6,6 +6,8 @@ using System.Text.Json;
 using Community.Zabbix.Listening;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Testing;
 
 namespace Community.Zabbix.Tests;
 
@@ -96,6 +98,54 @@ public sealed class PassiveAgentTests
         Assert.Equal("web-01", data[0].GetProperty("value").GetString());
         Assert.Equal("This agent does not answer the key.", data[1].GetProperty("error").GetString());
         Assert.Contains("deadline", data[2].GetProperty("error").GetString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task A_supported_key_without_a_value_is_answered_in_json_as_a_null_value_not_as_an_empty_row()
+    {
+        // A server reads a row with neither value nor error as a network error, and deactivates the host's agent interface
+        // (agent_get.c zbx_agent_handle_response, async_worker.c); Zabbix's agent writes "value":null (listener.c
+        // process_passive_checks_json). Two producers of Supported(key, null): a user's read with nothing this time, and a
+        // .NET key before its first interval, the agent's own process here.
+        await using DotNetHarness dotnet = DotNetHarness.Create();
+        Func<ZabbixItemKey, string?> unread = _ => null;
+        var agent = new ZabbixPassiveCheckResponder(ZabbixItemDictionary.BuiltIn("web-01").Add("custom.none", unread!).Add(dotnet.Items));
+
+        ReadOnlyMemory<byte> reply = await agent.Handler(new ZabbixRequest("""{"request":"passive checks","data":[{"key":"agent.ping"},{"key":"custom.none"},{"key":"dotnet.app.metrics"},{"key":"nope"}]}"""u8.ToArray(), null), TestContext.Current.CancellationToken);
+
+        using JsonDocument answer = JsonDocument.Parse(reply);
+        Assert.Equal("""[{"value":"1"},{"value":null},{"value":null},{"error":"This agent does not answer the key."}]""", answer.RootElement.GetProperty("data").GetRawText());
+    }
+
+    [Fact]
+    public async Task The_wire_client_reads_a_key_without_a_value_from_the_sdk_s_own_agent_as_supported_with_no_value()
+    {
+        await using ZabbixPassiveAgent agent = ZabbixPassiveAgent.CreateBuilder("edge-01")
+            .AllowPeer(IPAddress.Loopback)
+            .Configure(o => { o.Address = "127.0.0.1"; o.Port = 0; })
+            .AddItem("custom.none", _ => null!)
+            .Build();
+        await agent.StartAsync(TestContext.Current.CancellationToken);
+        using var wire = new ZabbixWireClient();
+
+        ZabbixAgentAnswer answer = await wire.GetAgentItemAsync($"127.0.0.1:{((IPEndPoint)agent.Listener!.LocalEndPoint!).Port}", "custom.none", TestContext.Current.CancellationToken);
+
+        Assert.Equal(ZabbixAgentAnswer.Supported(ZabbixItemKey.Parse("custom.none"), null), answer);
+    }
+
+    [Fact]
+    public async Task The_classic_form_has_no_way_to_say_no_value_so_answers_not_supported_with_the_reason_and_logs_what_it_sent()
+    {
+        // An empty classic reply is a network error to the server too (agent_get.c), so ZBX_NOTSUPPORTED stays, with the SDK's reason.
+        var logs = new FakeLogCollector();
+        using ILoggerFactory loggers = LoggerFactory.Create(logging => logging.AddProvider(new FakeLoggerProvider(logs)).SetMinimumLevel(LogLevel.Debug));
+        var agent = new ZabbixPassiveCheckResponder(new ZabbixItemDictionary().Add("custom.none", _ => null!).Add("custom.one", _ => "1"), options: null, loggers, time: null);
+
+        ReadOnlyMemory<byte> classic = await agent.Handler(new ZabbixRequest("custom.none\n"u8.ToArray(), null), TestContext.Current.CancellationToken);
+        await agent.Handler(new ZabbixRequest("""{"request":"passive checks","data":[{"key":"custom.none"},{"key":"custom.one"},{"key":"nope"}]}"""u8.ToArray(), null), TestContext.Current.CancellationToken);
+
+        Assert.Equal("ZBX_NOTSUPPORTED\0The key has no value yet.", Encoding.UTF8.GetString(classic.Span));
+        Assert.Equal(["not supported", "no value", "a value", "not supported"], logs.GetSnapshot().Where(record => record.Id.Id == 6200).Select(record => record.GetStructuredStateValue("Answer")));
     }
 
     [Theory]

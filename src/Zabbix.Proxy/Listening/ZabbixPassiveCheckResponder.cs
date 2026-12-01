@@ -25,12 +25,18 @@ internal sealed partial class ZabbixPassiveAgentRefusalJson : JsonSerializerCont
 
 /// <summary>
 /// Answers item keys as a listener's handler: the passive agent. Speaks both forms the server uses — the 7.x JSON
-/// <c>passive checks</c> request (several keys, each with its timeout) and the classic one key per connection answered
-/// with the value or <c>ZBX_NOTSUPPORTED\0reason</c>, which is what <see cref="ZabbixWireClient"/> sends.
+/// <c>passive checks</c> request (several keys, each with its timeout), which <see cref="ZabbixWireClient"/> sends, and the
+/// classic one key per connection answered with the value or <c>ZBX_NOTSUPPORTED\0reason</c>. A supported key without a
+/// value is <c>"value":null</c> in JSON, as Zabbix's agent answers it, and not supported in the classic form, which can't
+/// say it.
 /// </summary>
 public sealed class ZabbixPassiveCheckResponder
 {
     private static ReadOnlySpan<byte> NotSupported => "ZBX_NOTSUPPORTED\0"u8;
+
+    // The classic form's reason for a supported key without a value: it has no "no value", and an empty reply is a network
+    // error to the server (agent_get.c zbx_agent_handle_response), as it is from Zabbix's own agent.
+    private const string NoValueYet = "The key has no value yet.";
 
     // Zabbix's agent's own Timeout, which a request that names none takes.
     private static readonly TimeSpan s_defaultCheckTimeout = TimeSpan.FromSeconds(3);
@@ -96,7 +102,7 @@ public sealed class ZabbixPassiveCheckResponder
                     results.Add(new ZabbixPassiveCheckResult(null, "Unsupported timeout value."));   // zbx_validate_item_timeout
                     continue;
                 }
-                ZabbixAgentAnswer answer = await AnswerAsync(item.Key, item.Timeout is { } seconds ? TimeSpan.FromSeconds(seconds) : CheckTimeout, cancellationToken).ConfigureAwait(false);
+                ZabbixAgentAnswer answer = await AnswerAsync(item.Key, item.Timeout is { } seconds ? TimeSpan.FromSeconds(seconds) : CheckTimeout, classic: false, cancellationToken).ConfigureAwait(false);
                 results.Add(new ZabbixPassiveCheckResult(answer.Value, answer.Error));
             }
             return JsonSerializer.SerializeToUtf8Bytes(new ZabbixPassiveCheckResponse(ZabbixWire.AgentVersion, ZabbixWire.AgentVariant, results), ZabbixPassiveAgentJson.Default.ZabbixPassiveCheckResponse);
@@ -104,15 +110,17 @@ public sealed class ZabbixPassiveCheckResponder
 
         // The classic form: one key, the value back, or ZBX_NOTSUPPORTED followed by a NUL and the reason.
         string text = Encoding.UTF8.GetString(payload.Span).TrimEnd('\r', '\n');
-        ZabbixAgentAnswer one = await AnswerAsync(text, CheckTimeout, cancellationToken).ConfigureAwait(false);
-        return one.Value is { } value ? Encoding.UTF8.GetBytes(value) : NotSupportedReply(one.Error ?? "not supported");
+        ZabbixAgentAnswer one = await AnswerAsync(text, CheckTimeout, classic: true, cancellationToken).ConfigureAwait(false);
+        return one is { Error: null, Value: { } value } ? Encoding.UTF8.GetBytes(value) : NotSupportedReply(one.Error ?? NoValueYet);
     }
 
-    private async ValueTask<ZabbixAgentAnswer> AnswerAsync(string? text, TimeSpan timeout, CancellationToken cancellationToken)
+    // The key's answer as the request's form sends it, logged so: the classic form answers a key without a value not supported.
+    private async ValueTask<ZabbixAgentAnswer> AnswerAsync(string? text, TimeSpan timeout, bool classic, CancellationToken cancellationToken)
     {
         if (!ZabbixItemKey.TryParse(text, out ZabbixItemKey key)) return ZabbixAgentAnswer.NotSupported(default, "Invalid item key format.");
         ZabbixAgentAnswer answer = await _handlers.AnswerLoggedAsync(key, timeout, _time, _logger, cancellationToken).ConfigureAwait(false);
-        ListenerLog.PassiveCheckAnswered(_logger, key, answer.IsSupported);
+        if (classic && answer is { IsSupported: true, Value: null }) answer = ZabbixAgentAnswer.NotSupported(key, NoValueYet);
+        ListenerLog.PassiveCheckAnswered(_logger, key, !answer.IsSupported ? "not supported" : answer.Value is null ? "no value" : "a value");
         return answer;
     }
 
