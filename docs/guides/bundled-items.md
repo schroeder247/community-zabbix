@@ -201,8 +201,8 @@ On macOS, another account's processes are counted but their memory and times rea
 
 | Key | Linux | Windows | macOS | Notes |
 | --- | --- | --- | --- | --- |
-| `web.page.get[host,<path>,<port>]`, `web.page.perf[…]` | ✓ | ✓ | ✓ | redirects not followed, the server's certificate not checked, as Zabbix |
-| `web.page.regexp[host,<path>,<port>,regexp,<length>,<output>]` | ✓ | ✓ | ✓ | |
+| `web.page.get[host,<path>,<port>]`, `web.page.perf[…]` | ✓ | ✓ | ✓ | redirects not followed, the server's certificate not checked, as Zabbix. `get` reads at most 16 MiB of body, declared or inflated, where Zabbix's agent reads up to 1 GiB: the SDK runs inside an application, so a page can't cost it a gigabyte. `perf` reads the body to its end and keeps none of it |
+| `web.page.regexp[host,<path>,<port>,regexp,<length>,<output>]` | ✓ | ✓ | ✓ | at most 16 MiB of body, as `get` |
 | `web.certificate.get[hostname,<port>,<address>]` | ✓ | ✓ | ✓ | agent 2's key and JSON; the chain is checked against the host's trust store |
 
 ## Keys sampled over time

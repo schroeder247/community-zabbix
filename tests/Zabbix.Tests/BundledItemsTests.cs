@@ -1,6 +1,7 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.Globalization;
+using System.IO.Compression;
 using System.Net;
 using System.Net.Security;
 using System.Net.Sockets;
@@ -443,6 +444,84 @@ public sealed class BundledItemsTests : IDisposable
         Assert.Equal("The key has the wrong number of parameters for this type.", await ErrorAsync(items, $"web.page.regexp[127.0.0.1,/,{port}]"));
     }
 
+    // Within the cap (ZabbixFileItems.MaxWebPage) a page is read whole, whether its length is declared, known only at its
+    // last chunk, or known only once it is inflated.
+    [Theory]
+    [InlineData("declared")]
+    [InlineData("chunked")]
+    [InlineData("gzip")]
+    public async Task A_page_within_the_cap_is_read_whole_however_it_is_sent(string form)
+    {
+        using var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        int port = ((IPEndPoint)listener.LocalEndpoint).Port;
+        byte[] response = Page(form, 4096);
+        var items = new ZabbixWebItems();
+
+        string page = await AskWhileServingAsync(listener, response, () => ValueAsync(items, $"web.page.get[127.0.0.1,/,{port}]"), readRequest: true);
+        string line = await AskWhileServingAsync(listener, response, () => ValueAsync(items, $"web.page.regexp[127.0.0.1,/,{port},^x+$]"), readRequest: true);
+        string seconds = await AskWhileServingAsync(listener, response, () => ValueAsync(items, $"web.page.perf[127.0.0.1,/,{port}]"), readRequest: true);
+
+        Assert.EndsWith("\r\n\r\n" + new string('x', 4096), page, StringComparison.Ordinal);
+        Assert.Equal(new string('x', 4096), line);
+        Assert.InRange(double.Parse(seconds, CultureInfo.InvariantCulture), 0, 3);
+    }
+
+    // Past the cap, get and regexp are not supported, with the SDK's reason: a declared length is refused before the body
+    // is read, an undeclared one when the cap is reached, and a gzip body of a few KiB once it has inflated past the cap.
+    [Theory]
+    [InlineData("declared")]
+    [InlineData("chunked")]
+    [InlineData("gzip")]
+    public async Task A_page_past_the_cap_is_not_supported_with_the_SDK_s_reason(string form)
+    {
+        using var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        int port = ((IPEndPoint)listener.LocalEndpoint).Port;
+        byte[] response = Page(form, (int)ZabbixFileItems.MaxWebPage + 1);
+        var items = new ZabbixWebItems();
+
+        string? page = await AskWhileServingAsync(listener, response, () => ErrorAsync(items, $"web.page.get[127.0.0.1,/,{port}]"), readRequest: true, cutShort: true);
+        string? line = await AskWhileServingAsync(listener, response, () => ErrorAsync(items, $"web.page.regexp[127.0.0.1,/,{port},^x+$]"), readRequest: true, cutShort: true);
+
+        Assert.Equal("The page is larger than this key reads.", page);
+        Assert.Equal("The page is larger than this key reads.", line);
+    }
+
+    // web.page.perf keeps no body (zbx_curl_ignore_cb), so no cap applies: it reads a page past the cap to its end (the
+    // reply is written whole) and answers how long that took.
+    [Theory]
+    [InlineData("declared")]
+    [InlineData("chunked")]
+    [InlineData("gzip")]
+    public async Task Perf_reads_a_page_past_the_cap_to_its_end_and_answers_its_time(string form)
+    {
+        using var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        int port = ((IPEndPoint)listener.LocalEndpoint).Port;
+
+        string seconds = await AskWhileServingAsync(listener, Page(form, (int)ZabbixFileItems.MaxWebPage + 1), () => ValueAsync(new ZabbixWebItems(), $"web.page.perf[127.0.0.1,/,{port}]"), readRequest: true);
+
+        Assert.InRange(double.Parse(seconds, CultureInfo.InvariantCulture), 0, 3);
+    }
+
+    // A body that cannot be read (here gzip that isn't) is not supported, with the SDK's reason, for every page key.
+    [Fact]
+    public async Task A_page_whose_body_cannot_be_read_is_not_supported_with_the_SDK_s_reason()
+    {
+        using var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        int port = ((IPEndPoint)listener.LocalEndpoint).Port;
+        byte[] response = Encoding.ASCII.GetBytes("HTTP/1.1 200 OK\r\nContent-Encoding: gzip\r\nContent-Length: 8\r\nConnection: close\r\n\r\nnot gzip");
+        var items = new ZabbixWebItems();
+
+        string? page = await AskWhileServingAsync(listener, response, () => ErrorAsync(items, $"web.page.get[127.0.0.1,/,{port}]"), readRequest: true);
+        string? seconds = await AskWhileServingAsync(listener, response, () => ErrorAsync(items, $"web.page.perf[127.0.0.1,/,{port}]"), readRequest: true);
+
+        Assert.StartsWith("The page cannot be read: ", page, StringComparison.Ordinal);
+        Assert.StartsWith("The page cannot be read: ", seconds, StringComparison.Ordinal);
+    }
+
     [Fact]
     public async Task A_self_signed_certificate_is_reported_as_one()
     {
@@ -574,10 +653,11 @@ public sealed class BundledItemsTests : IDisposable
             => ValueTask.FromResult(ZabbixAgentAnswer.Supported(key, "42"));
     }
 
-    // The checker's answer, once the one connection it made has been served and closed.
-    private static async Task<string> AskWhileServingAsync(TcpListener listener, byte[] reply, Func<Task<string>> ask, bool readRequest = false)
+    // The checker's answer, once the one connection it made has been served and closed. A checker that refuses the reply
+    // part-way (cutShort) may hang up before all of it is written.
+    private static async Task<T> AskWhileServingAsync<T>(TcpListener listener, byte[] reply, Func<Task<T>> ask, bool readRequest = false, bool cutShort = false)
     {
-        Task serving = ServeOnceAsync(listener, reply, readRequest);
+        Task serving = ServeOnceAsync(listener, reply, readRequest, cutShort);
         try
         {
             return await ask();
@@ -588,7 +668,7 @@ public sealed class BundledItemsTests : IDisposable
         }
     }
 
-    private static async Task ServeOnceAsync(TcpListener listener, byte[] greeting, bool readRequest = false)
+    private static async Task ServeOnceAsync(TcpListener listener, byte[] greeting, bool readRequest = false, bool cutShort = false)
     {
         using TcpClient client = await listener.AcceptTcpClientAsync(Ct);
         NetworkStream stream = client.GetStream();
@@ -599,8 +679,15 @@ public sealed class BundledItemsTests : IDisposable
             while (read < 4 || !Encoding.ASCII.GetString(request, 0, read).Contains("\r\n\r\n", StringComparison.Ordinal))
                 read += await stream.ReadAsync(request.AsMemory(read), Ct);
         }
-        await stream.WriteAsync(greeting, Ct);
-        await stream.FlushAsync(Ct);
+        try
+        {
+            await stream.WriteAsync(greeting, Ct);
+            await stream.FlushAsync(Ct);
+        }
+        catch (IOException) when (cutShort)
+        {
+            return;
+        }
         // Read until the checker hangs up (QUIT, its SSH identification, or nothing), so the reply is not cut short.
         byte[] rest = new byte[1024];
         try
@@ -610,6 +697,24 @@ public sealed class BundledItemsTests : IDisposable
         catch (IOException)
         {
         }
+    }
+
+    // A page of length bytes of 'x', sent with its length declared, in one chunk with no length, or gzip-compressed with
+    // the compressed length declared (a page past the cap then arrives as a few KiB).
+    private static byte[] Page(string form, int length)
+    {
+        const string Head = "HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nConnection: close\r\n";
+        byte[] body = new byte[length];
+        Array.Fill(body, (byte)'x');
+        if (form == "chunked") return [.. Encoding.ASCII.GetBytes($"{Head}Transfer-Encoding: chunked\r\n\r\n{length:x}\r\n"), .. body, .. "\r\n0\r\n\r\n"u8];
+        string encoding = string.Empty;
+        if (form == "gzip")
+        {
+            using var compressed = new MemoryStream();
+            using (var gzip = new GZipStream(compressed, CompressionLevel.SmallestSize, leaveOpen: true)) gzip.Write(body);
+            (body, encoding) = (compressed.ToArray(), "Content-Encoding: gzip\r\n");
+        }
+        return [.. Encoding.ASCII.GetBytes($"{Head}{encoding}Content-Length: {body.Length}\r\n\r\n"), .. body];
     }
 
     private void Process(int pid, string name, string state, int uid, int ppid, string cmdline, int rss, int vsize)
@@ -648,7 +753,7 @@ public sealed class BundledItemsTests : IDisposable
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(Ct);
         deadline.CancelAfter(TimeSpan.FromSeconds(3));
         ZabbixAgentAnswer answer = await items.GetValueAsync(Key(key), deadline.Token);
-        Assert.False(answer.IsSupported, $"{key} answered {answer.Value}");
+        Assert.False(answer.IsSupported, $"{key} answered {answer.Value?[..Math.Min(answer.Value.Length, 200)]}");     // a page past the cap is 16 MiB
         return answer.Error;
     }
 }

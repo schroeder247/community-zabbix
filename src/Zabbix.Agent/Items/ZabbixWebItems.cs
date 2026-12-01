@@ -20,7 +20,10 @@ namespace Community.Zabbix.Items;
 /// <remarks>
 /// A page is fetched as Zabbix's agent fetches it: <c>GET</c> over a connection of its own (<c>Connection: close</c>),
 /// redirects not followed, the server's certificate not checked, compressed bodies decoded, and the user agent
-/// <c>Zabbix &lt;version&gt;</c>. The answer is the status line and headers, then the body.
+/// <c>Zabbix &lt;version&gt;</c>. The answer is the status line and headers, then the body. Unlike Zabbix's agent, which
+/// reads up to 1 GiB, <c>web.page.get</c> and <c>web.page.regexp</c> read at most 16 MiB of body, declared or inflated, and
+/// past it answer not supported: these keys run inside an application. <c>web.page.perf</c> reads the body to its end and
+/// keeps none of it.
 /// </remarks>
 public sealed class ZabbixWebItems : ZabbixItemProvider
 {
@@ -48,7 +51,7 @@ public sealed class ZabbixWebItems : ZabbixItemProvider
     private static async ValueTask<string> PageAsync(ZabbixItemKey key, int parameters, CancellationToken cancellationToken)
     {
         ZabbixItemSet.AtMost(key, parameters);
-        return await FetchAsync(Address(key), cancellationToken).ConfigureAwait(false);
+        return await FetchAsync(Address(key), keepBody: true, cancellationToken).ConfigureAwait(false);
     }
 
     private async ValueTask<string> PerfAsync(ZabbixItemKey key, CancellationToken cancellationToken)
@@ -56,7 +59,7 @@ public sealed class ZabbixWebItems : ZabbixItemProvider
         ZabbixItemSet.AtMost(key, 3);
         Uri address = Address(key);
         long started = _time.GetTimestamp();
-        _ = await FetchAsync(address, cancellationToken).ConfigureAwait(false);
+        _ = await FetchAsync(address, keepBody: false, cancellationToken).ConfigureAwait(false);
         return ZabbixItemSet.Float(_time.GetElapsedTime(started).TotalSeconds);
     }
 
@@ -70,7 +73,7 @@ public sealed class ZabbixWebItems : ZabbixItemProvider
         int length = int.MaxValue;
         if (lengthText.Length > 0 && (!int.TryParse(lengthText, NumberStyles.None, CultureInfo.InvariantCulture, out length) || length < 1)) throw ZabbixItemException.InvalidParameter(4);
         Regex expression = ZabbixItemSet.Expression(pattern, 3);
-        string page = await FetchAsync(Address(key), cancellationToken).ConfigureAwait(false);
+        string page = await FetchAsync(Address(key), keepBody: true, cancellationToken).ConfigureAwait(false);
         foreach (string line in page.Split('\n'))
         {
             string text = line.TrimEnd('\r');
@@ -102,7 +105,9 @@ public sealed class ZabbixWebItems : ZabbixItemProvider
         return builder.Uri;
     }
 
-    private static async Task<string> FetchAsync(Uri address, CancellationToken cancellationToken)
+    // The page: its status line, headers and body. Without its body (web.page.perf, which keeps none: zbx_curl_ignore_cb),
+    // the body is read to its end and dropped, and the answer is empty.
+    private static async Task<string> FetchAsync(Uri address, bool keepBody, CancellationToken cancellationToken)
     {
         // An agent's check opens a connection of its own, as Zabbix's agent does (Connection: close): a handler per
         // check, disposed with it, so nothing is pooled across checks or shared with the application's clients.
@@ -111,6 +116,9 @@ public sealed class ZabbixWebItems : ZabbixItemProvider
             AllowAutoRedirect = false,
             AutomaticDecompression = DecompressionMethods.All,
             UseCookies = false,
+            // A page refused part-way (past MaxWebPage) closes its connection at once rather than draining it: the
+            // connection is never reused.
+            MaxResponseDrainSize = 0,
             // curl_page_get sets CURLOPT_SSL_VERIFYPEER and CURLOPT_SSL_VERIFYHOST to 0: a page check reads the page,
             // whoever's certificate the server shows (web.certificate.get is the key that judges it).
 #pragma warning disable CA5359
@@ -132,6 +140,25 @@ public sealed class ZabbixWebItems : ZabbixItemProvider
         }
         using (response)
         {
+            try
+            {
+                if (!keepBody)
+                {
+                    await response.Content.CopyToAsync(Stream.Null, cancellationToken).ConfigureAwait(false);
+                    return string.Empty;
+                }
+                // At most MaxWebPage bytes, declared or inflated: unbounded, a small compressed body could inflate to
+                // gigabytes in the application.
+                await response.Content.LoadIntoBufferAsync(ZabbixFileItems.MaxWebPage, cancellationToken).ConfigureAwait(false);
+            }
+            catch (HttpRequestException tooLarge) when (tooLarge.HttpRequestError == HttpRequestError.ConfigurationLimitExceeded)
+            {
+                throw new ZabbixItemException("The page is larger than this key reads.", tooLarge);
+            }
+            catch (Exception failed) when (failed is HttpRequestException or InvalidDataException)
+            {
+                throw new ZabbixItemException($"The page cannot be read: {failed.Message}", failed);
+            }
             var text = new StringBuilder();
             text.Append(CultureInfo.InvariantCulture, $"HTTP/{response.Version.Major}.{response.Version.Minor} {(int)response.StatusCode} {response.ReasonPhrase}\r\n");
             foreach (KeyValuePair<string, IEnumerable<string>> header in response.Headers.Concat(response.Content.Headers))

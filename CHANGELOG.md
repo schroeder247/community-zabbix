@@ -696,6 +696,11 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   see); otherwise the agent sends it nothing and warns once (event 8007). The scan leaves out links and files with
   content. A session keeps at most `MaxTimeSeries` series and as many instruments, and 64 event counters, and drops the
   rest with one warning (event 8205); event 8202 is once per instrument. A Windows pipe's server isn't checked yet.
+- **A bundled web page is read to 16 MiB.** `web.page.get` and `web.page.regexp` buffered any page up to 2 GB in the
+  host application, a small compressed body inflated whole; they now read at most 16 MiB of body, declared or inflated,
+  and past it answer not supported ("The page is larger than this key reads."). Upstream's agent fails past 1 GiB; the
+  SDK caps lower because the page lands in the application's memory. `web.page.perf` reads the body to its end and keeps
+  none of it, and a body that cannot be read is the key's reason instead of a fault.
 
 ### Known limitations
 

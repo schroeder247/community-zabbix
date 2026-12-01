@@ -22,6 +22,10 @@ public sealed class ZabbixFileItems : ZabbixItemProvider
 {
     // ZBX_MAX_VFS_FILE_SIZE: vfs.file.contents refuses a larger file.
     private const long MaxContents = 16 * 1024 * 1024;
+    // web.page.get and web.page.regexp refuse a larger page, declared or inflated. Upstream fails past 1 GiB
+    // (ZBX_MAX_RECV_DATA_SIZE), in a daemon of its own; these keys run inside an application, where a page that inflates
+    // to a gigabyte would cost the application that much memory.
+    internal const long MaxWebPage = 16 * 1024 * 1024;
     private static readonly System.Collections.Immutable.ImmutableArray<uint> s_cksumTable = CksumTable();
 
     // Every entry but "." and "..", and a directory that cannot be read says so.
