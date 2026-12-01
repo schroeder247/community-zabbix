@@ -821,6 +821,10 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   meter factory and clock, as the rest of their telemetry is, instead of a meter of their own on the system clock
   (`ZabbixWireLink` gains a constructor taking an `IMeterFactory`). A store's `zabbix.store.pending` is one instrument
   per meter, so a disposed store no longer stays reachable through it.
+- **A peer's words reach the push plane's logs only as classified detail.** A refusal's `Message` keeps the server's
+  or trapper's words, which its caller needs. Every push-plane event a refusal may reach (the send loop's 3100 and
+  3108, the passive proxy's 7031) now writes them as classified `PeerText` and leaves the exception object out, as the
+  SDK's 4003, 4007 and 5003 already did. The server's `info` that 3201, 3203, 7012 and 7031 carry is classified too.
 
 ### Known limitations
 

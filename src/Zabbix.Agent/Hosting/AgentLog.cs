@@ -1,5 +1,6 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+using Community.Zabbix.Diagnostics;
 using Microsoft.Extensions.Logging;
 
 namespace Community.Zabbix.Hosting;
@@ -100,9 +101,19 @@ internal static partial class AgentLog
 
     // ----- 31xx: the send loop's outcomes --------------------------------------------------------------------------------
 
-    /// <summary>The destination threw instead of answering: the batch is kept and retried like a transient failure.</summary>
-    [LoggerMessage(EventId = 3100, Level = LogLevel.Error, Message = "Delivery of {Count} value(s) threw (attempt {Attempt}); the batch is kept and retried")]
-    public static partial void DeliveryFaulted(ILogger logger, int count, int attempt, Exception exception);
+    /// <summary>
+    /// The destination threw instead of answering: the batch is kept and retried like a transient failure. A refusal (a
+    /// caller's own delegate may throw the trapper's or the server's) is its classified words, never the exception
+    /// (<see cref="ZabbixLoggableFailure"/>).
+    /// </summary>
+    public static void DeliveryFaulted(ILogger logger, int count, int attempt, Exception failure)
+    {
+        Exception? exception = ZabbixLoggableFailure.Of(failure, out string? detail);
+        DeliveryFaulted(logger, count, attempt, exception, detail);
+    }
+
+    [LoggerMessage(EventId = 3100, Level = LogLevel.Error, Message = "Delivery of {Count} value(s) threw (attempt {Attempt}); the batch is kept and retried: {Detail}")]
+    private static partial void DeliveryFaulted(ILogger logger, int count, int attempt, Exception? exception, [ZabbixPeerText] string? detail);
 
     /// <summary>The destination paused uploads (Zabbix's <c>upload: disabled</c>): the batch is held, not failed.</summary>
     [LoggerMessage(EventId = 3101, Level = LogLevel.Information, Message = "Delivery of {Count} value(s) held: the destination has paused uploads")]
@@ -134,10 +145,18 @@ internal static partial class AgentLog
 
     /// <summary>
     /// The Upload pipeline stopped retrying a batch it would have kept, because a <c>ShouldHandle</c> or a
-    /// <c>MaxRetryAttempts</c> set in its options said so: nothing keeps the batch from then on, so it is dropped.
+    /// <c>MaxRetryAttempts</c> set in its options said so: nothing keeps the batch from then on, so it is dropped. A refusal is
+    /// its classified words, never the exception (<see cref="ZabbixLoggableFailure"/>).
     /// </summary>
-    [LoggerMessage(EventId = 3108, Level = LogLevel.Warning, Message = "Delivery of {Count} value(s) not acknowledged after {Attempts} attempt(s), and the retry stopped there; dropping the batch")]
-    public static partial void DeliveryGivenUp(ILogger logger, int count, int attempts, Exception? exception);
+    public static void DeliveryGivenUp(ILogger logger, int count, int attempts, Exception? failure)
+    {
+        string? detail = null;
+        Exception? exception = failure is null ? null : ZabbixLoggableFailure.Of(failure, out detail);
+        DeliveryGivenUp(logger, count, attempts, exception, detail);
+    }
+
+    [LoggerMessage(EventId = 3108, Level = LogLevel.Warning, Message = "Delivery of {Count} value(s) not acknowledged after {Attempts} attempt(s), and the retry stopped there; dropping the batch: {Detail}")]
+    private static partial void DeliveryGivenUp(ILogger logger, int count, int attempts, Exception? exception, [ZabbixPeerText] string? detail);
 
     // ----- 32xx: the active agent ---------------------------------------------------------------------------------------
 
@@ -147,7 +166,7 @@ internal static partial class AgentLog
 
     /// <summary>The server answered the item request with something other than success.</summary>
     [LoggerMessage(EventId = 3201, Level = LogLevel.Warning, Message = "Active agent {Agent}: the server refused the active checks request: {Reason}")]
-    public static partial void ActiveChecksRefused(ILogger logger, string agent, string reason);
+    public static partial void ActiveChecksRefused(ILogger logger, string agent, [ZabbixPeerText] string reason);
 
     /// <summary>The item request did not reach the server, or its answer was not one; the held list stays.</summary>
     [LoggerMessage(EventId = 3202, Level = LogLevel.Warning, Message = "Active agent {Agent} could not refresh its items; keeping the list held")]
@@ -155,7 +174,7 @@ internal static partial class AgentLog
 
     /// <summary>The server answered a batch with something other than success: the batch is kept and retried, as upstream's agents do.</summary>
     [LoggerMessage(EventId = 3203, Level = LogLevel.Warning, Message = "Active agent {Agent}: the server did not accept agent data; the batch is kept and retried: {Reason}")]
-    public static partial void AgentDataRefused(ILogger logger, string agent, string reason);
+    public static partial void AgentDataRefused(ILogger logger, string agent, [ZabbixPeerText] string reason);
 
     /// <summary>A heartbeat did not reach the server.</summary>
     [LoggerMessage(EventId = 3204, Level = LogLevel.Warning, Message = "Active agent {Agent}: heartbeat failed")]

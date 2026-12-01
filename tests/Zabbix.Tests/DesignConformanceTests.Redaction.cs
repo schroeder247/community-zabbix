@@ -81,15 +81,38 @@ public sealed partial class DesignConformanceTests
     /// A refusal's message carries the peer's words, which its caller needs (decisions.md, "Refusals and failures are two
     /// families"), so the SDK's own log sites that a failure reaches write a classified detail in place of the exception
     /// object: through an unredacted logger, a refusal's words, bare or inside another failure, reach neither the message,
-    /// the state nor the exception. 4003 is a call's failure, 4007 a logout's and 5003 a watcher's tick.
+    /// the state nor the exception. 4003 is a call's failure, 4007 a logout's and 5003 a watcher's tick; in the push plane,
+    /// 3100 and 3108 a delivery's (a caller's own delegate may throw a trapper's or a server's refusal, which the send loop
+    /// keeps the batch for) and 7031 a passive proxy's conversation. The server's words that reach an event as text, its
+    /// <c>info</c>, are a classified parameter: 3201, 3203, 7012 and 7031.
     /// </summary>
     [Fact]
     public void A_refusal_reaches_the_sdk_s_logs_only_as_a_classified_detail()
     {
-        List<MethodInfo> sites = [.. FailureLogSites(typeof(ZabbixClient).Assembly)];
+        List<MethodInfo> sites = [.. new[] { typeof(ZabbixClient).Assembly, typeof(Hosting.ZabbixSendLoop).Assembly, typeof(ZabbixPassiveProxy).Assembly }.SelectMany(FailureLogSites)];
 
-        Assert.Equal(["Failed", "LogoutFailed", "WatcherTickFailed"], sites.Select(site => site.Name).Order(StringComparer.Ordinal));
+        Assert.Equal(["DeliveryFaulted", "DeliveryGivenUp", "Failed", "LogoutFailed", "ProxyConversationFailed", "WatcherTickFailed"],
+            sites.Select(site => site.Name).Order(StringComparer.Ordinal));
         AssertNone(RefusalLeaks(sites));
+        AssertNone(UnclassifiedPeerWords(PeerWordsParameters));
+    }
+
+    [Fact]
+    public void The_peer_words_rule_finds_an_event_that_takes_them_unclassified()
+        => Assert.Equal(["1003 destination: the server's words, not [ZabbixPeerText]"], UnclassifiedPeerWords(new Dictionary<int, string> { [1003] = "destination" }));
+
+    /// <summary>The events the server's words reach as text (its <c>info</c>), and the parameter that takes them.</summary>
+    private static readonly Dictionary<int, string> PeerWordsParameters = new() { [3201] = "reason", [3203] = "reason", [7012] = "info", [7031] = "detail" };
+
+    /// <summary>Returns <c>id parameter</c> for each event whose parameter that takes the server's words is missing or not <see cref="ZabbixPeerTextAttribute"/>.</summary>
+    private static List<string> UnclassifiedPeerWords(IReadOnlyDictionary<int, string> parameters)
+    {
+        List<(MethodInfo Method, LoggerMessageAttribute Attribute)> events = [.. LoggerMessages()];
+        return [.. parameters
+            .Where(pair => events.Where(entry => entry.Attribute.EventId == pair.Key)
+                .Select(entry => entry.Method.GetParameters().SingleOrDefault(parameter => parameter.Name == pair.Value))
+                .SingleOrDefault()?.GetCustomAttribute<ZabbixPeerTextAttribute>() is null)
+            .Select(pair => $"{pair.Key} {pair.Value}: the server's words, not [ZabbixPeerText]")];
     }
 
     [Fact]
@@ -125,14 +148,16 @@ public sealed partial class DesignConformanceTests
 
     /// <summary>
     /// Invokes each method with an API refusal whose <c>data</c> holds <see cref="PeerWords"/>, bare and inside another
-    /// failure, and returns <c>Type.Method</c> for each whose record carried them in its message, state or exception.
+    /// failure, and a trapper's refusal whose <c>info</c> holds them, and returns <c>Type.Method</c> for each whose record
+    /// carried them in its message, state or exception.
     /// </summary>
     internal static IEnumerable<string> RefusalLeaks(IEnumerable<MethodInfo> methods)
     {
         var refusal = new ZabbixApiException(-32602, "Invalid params.", $"Invalid parameter \"/1/name\": {PeerWords}.", "item.get");
+        var trapper = new ZabbixTrapperRefusedException("failed", PeerWords);
         foreach (MethodInfo method in methods)
         {
-            foreach (Exception failure in new Exception[] { refusal, new AggregateException(refusal) })
+            foreach (Exception failure in new Exception[] { refusal, new AggregateException(refusal), trapper })
             {
                 var collector = new FakeLogCollector();
                 var logger = new FakeLogger(collector);

@@ -19,11 +19,11 @@ internal static partial class TreeLog
 
     /// <summary>
     /// One watcher tick failed; it is skipped, counted, and the cadence kept. Warning: the next tick reads from where this one
-    /// started, so nothing is lost. A refusal is its classified words, never the exception (<see cref="ApiLog.Loggable"/>).
+    /// started, so nothing is lost. A refusal is its classified words, never the exception (<see cref="ZabbixLoggableFailure"/>).
     /// </summary>
     public static void WatcherTickFailed(ILogger logger, string scope, string errorType, Exception failure)
     {
-        Exception? exception = ApiLog.Loggable(failure, out string? detail);
+        Exception? exception = ZabbixLoggableFailure.Of(failure, out string? detail);
         WatcherTickFailed(logger, scope, errorType, exception, detail);
     }
 

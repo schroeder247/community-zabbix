@@ -356,7 +356,7 @@ public class ZabbixPassiveProxy : ZabbixComponent
         }
         catch (Exception failure) when (ZabbixProxyPaging.IsTransient(failure, cancellationToken))
         {
-            ProxyLog.ProxyConversationFailed(_logger, Name, "proxy config", peer, failure.Message, failure);
+            ProxyLog.ProxyConversationFailed(_logger, Name, "proxy config", peer, ZabbixErrorType.Of(failure), failure);
             _telemetry.Finish(operation, failure);
         }
         finally
@@ -454,7 +454,7 @@ public class ZabbixPassiveProxy : ZabbixComponent
         }
         catch (Exception failure) when (ZabbixProxyPaging.IsTransient(failure, cancellationToken))
         {
-            ProxyLog.ProxyConversationFailed(_logger, Name, "proxy data", peer, failure.Message, failure);   // the page stays leased for the next pull
+            ProxyLog.ProxyConversationFailed(_logger, Name, "proxy data", peer, ZabbixErrorType.Of(failure), failure);   // the page stays leased for the next pull
             _telemetry.Finish(operation, failure);
         }
     }
@@ -487,11 +487,11 @@ public class ZabbixPassiveProxy : ZabbixComponent
                 return JsonSerializer.Deserialize((await conversation.ReadAsync(cancellation).ConfigureAwait(false)).Span, ZabbixProxyJson.Default.ZabbixProxyResponse)
                     ?? throw new JsonException("The server acknowledged proxy tasks with null.");
             }, cancellationToken).ConfigureAwait(false);
-            if (!ack.IsSuccess) ProxyLog.ProxyConversationFailed(_logger, Name, "proxy tasks", peer, ack.Info ?? "the server did not acknowledge the task results");
+            if (!ack.IsSuccess) ProxyLog.ProxyConversationRefused(_logger, Name, "proxy tasks", peer, ack.Info ?? "the server did not acknowledge the task results");
         }
         catch (Exception failure) when (ZabbixProxyPaging.IsTransient(failure, cancellationToken))
         {
-            ProxyLog.ProxyConversationFailed(_logger, Name, "proxy tasks", peer, failure.Message, failure);   // the results stay leased for the next poll
+            ProxyLog.ProxyConversationFailed(_logger, Name, "proxy tasks", peer, ZabbixErrorType.Of(failure), failure);   // the results stay leased for the next poll
         }
     }
 }

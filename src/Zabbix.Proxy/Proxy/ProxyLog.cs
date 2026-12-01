@@ -1,6 +1,7 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.Net;
+using Community.Zabbix.Diagnostics;
 using Microsoft.Extensions.Logging;
 
 namespace Community.Zabbix.Proxy;
@@ -42,7 +43,7 @@ internal static partial class ProxyLog
 
     /// <summary>The server has disabled history uploads: the proxy holds its history and asks, without history, until they are enabled.</summary>
     [LoggerMessage(EventId = 7012, Level = LogLevel.Warning, Message = "Proxy {Proxy} holds its history: the server has disabled uploads ({Info})")]
-    public static partial void ProxyUploadHeld(ILogger logger, string proxy, string info);
+    public static partial void ProxyUploadHeld(ILogger logger, string proxy, [ZabbixPeerText] string info);
 
     /// <summary>The server has enabled uploads again.</summary>
     [LoggerMessage(EventId = 7013, Level = LogLevel.Information, Message = "Proxy {Proxy} resumes uploading: the server has enabled uploads")]
@@ -87,9 +88,24 @@ internal static partial class ProxyLog
     [LoggerMessage(EventId = 7030, Level = LogLevel.Error, Message = "Proxy {Proxy}: the {Loop} loop faulted and has stopped")]
     public static partial void ProxyLoopFaulted(ILogger logger, string proxy, string loop, Exception exception);
 
-    /// <summary>A passive conversation with the server ended without its acknowledgement; what it carried is kept.</summary>
-    [LoggerMessage(EventId = 7031, Level = LogLevel.Warning, Message = "Proxy {Proxy}: the {Request} conversation with {Peer} failed: {Reason}")]
-    public static partial void ProxyConversationFailed(ILogger logger, string proxy, string request, string? peer, string reason, Exception? exception = null);
+    /// <summary>
+    /// A passive conversation with the server ended without its acknowledgement; what it carried is kept. The reason is the
+    /// SDK's own words; a refusal, bare or inside <paramref name="failure"/>, is its classified words, never the exception
+    /// (<see cref="ZabbixLoggableFailure"/>).
+    /// </summary>
+    public static void ProxyConversationFailed(ILogger logger, string proxy, string request, string? peer, string reason, Exception? failure = null)
+    {
+        string? detail = null;
+        Exception? exception = failure is null ? null : ZabbixLoggableFailure.Of(failure, out detail);
+        ProxyConversationFailed(logger, proxy, request, peer, reason, exception, detail);
+    }
+
+    /// <summary>The server answered a passive conversation with a refusal: its <c>info</c> is the classified detail.</summary>
+    public static void ProxyConversationRefused(ILogger logger, string proxy, string request, string? peer, string info)
+        => ProxyConversationFailed(logger, proxy, request, peer, "refused", null, info);
+
+    [LoggerMessage(EventId = 7031, Level = LogLevel.Warning, Message = "Proxy {Proxy}: the {Request} conversation with {Peer} failed ({Reason}): {Detail}")]
+    private static partial void ProxyConversationFailed(ILogger logger, string proxy, string request, string? peer, string reason, Exception? exception, [ZabbixPeerText] string? detail);
 
     /// <summary>A registered <see cref="ZabbixPassiveProxyConfigurationCallback"/> vetoed an incoming configuration; the held configuration is kept.</summary>
     [LoggerMessage(EventId = 7032, Level = LogLevel.Warning, Message = "Proxy {Proxy}: the configuration handler vetoed revision {Revision}: {Reason}")]
