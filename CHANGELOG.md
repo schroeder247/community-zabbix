@@ -565,8 +565,12 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   `-LdapUserDirectory`, `-DisabledUserGroup` and `-Mfa` on `Set-ZbxAuthentication`, and `-Image` and `-RegExp` on
   `Export-ZbxConfiguration` (`-GlobalRegexId` has no alias). A name that
   matches nothing, or several objects, stops the request. Ids of objects whose names repeat across hosts (`-ValueMapId`,
-  `-MasterItemId`, `-InterfaceId`), the owner a `New-` creates on (`-HostId`) and a dashboard's, a map's and a report's
-  owner (`-UserId`, beside the `-User` they are shared with) stay ids.
+  `-MasterItemId`, `-InterfaceId`) and the owner a `New-` creates on (`-HostId`) stay ids.
+- **Breaking:** a dashboard's, a map's and a scheduled report's owner is `-Owner`, the frontend's label, on their `New-`
+  and `Set-` commands, and takes the user as a name, an id or the object, resolved before the call. It was `-UserId`, an
+  id, because `-User` is the users they are shared with, or a report is sent to. `UserId` stays the alias a piped record
+  binds, so `-UserId 5` still sends the id. The overlay names a reference's parameter where its own name is another
+  field's (`cmdlets.objects.<object>.referenceNames`); `New-ZbxToken -User` is unchanged.
 - **Breaking:** `Start-ZbxWatch -HostName` is `-Host` and `-Group` is `-HostGroup`, each an id, a name or the object.
 - **Breaking:** `Export-ZbxConfiguration` exports only a piped record's own object: an item's `HostId` no longer exports
   its host, a template group's `GroupId` exports the template group rather than a host group of that id, and a piped object
@@ -577,6 +581,12 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   session (`ZabbixActiveProxy`, `ZabbixPassiveProxy`, `ZabbixProxyUplink`, and the PowerShell sessions over them) now sends
   a row with its own id while that rises above every id the session has sent, and with the next id otherwise; a page sent
   again before the server took one keeps the ids it went with, so the server still drops what it already has.
+- **A proxy's store takes the proxy's own checks.** `ZabbixActiveProxy` and `ZabbixPassiveProxy` took a value written to
+  `Store` only for a trapper, HTTP agent or active agent item, the types the trapper takes from outside, and dropped any other
+  without a word, so the values of an External check the proxy runs itself, as the `CustomProxy` sample does, never reached the
+  server. `Store` now takes a value for any enabled item of a monitored host in the configuration, whatever its type
+  (`ZabbixProxyAdmission.Knows`). The trapper still checks a value from outside by the item's type and `trapper_hosts` before
+  the store: `sender data` for an External item is refused with `item type "10" cannot be used with traps`.
 - **Breaking:** `OnTask`'s handler answers a `ZabbixProxyTaskResult?`, and `null` uploads nothing: a check-now task has no
   result in Zabbix's protocol. A handler that throws on a remote command still reports it failed; on any other task the
   failure is logged only. `Register-ZbxActiveProxyTaskHandler` runs a check-now task's scriptblock and reports nothing, and
@@ -588,6 +598,10 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   CA1416, CA1418 and CA1422 are pinned as errors; the C library calls name Linux and macOS; the .NET applications package's
   named-pipe refusal says what runs where. Tests hold every P/Invoke's platforms, the public platform attributes, the
   absence of any suppression, and the bundled items page's platform columns against what each key answers on each system.
+- `Community.Zabbix.Proxy` loads the agent library, `Community.Zabbix.Agent.dll`, when it is imported
+  (`RequiredAssemblies`): an active proxy session never loads it itself, so a data provider that keeps an item's schedule
+  with `[Community.Zabbix.ZabbixIntervalExtensions]::GetNextCheck` had to load it with `Add-Type`, as
+  `samples/PowerShellProxy` did. Where `Community.Zabbix.Agent` has loaded its own copy first, the import takes that copy.
 
 ### Known limitations
 

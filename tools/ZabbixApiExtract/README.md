@@ -84,8 +84,10 @@ against the merged model, so a stale entry fails the run like any other merge pr
   value-form attributes a parameter carries, the visible and technical name fields of an object that has both
   (`names`: a host's `name` is `-DisplayName` and `-Name` is an alias of its `host`), and the property a field takes
   where its own name would hide a `PSCmdlet` member (`unhide`: a user directory's `host` is `LdapHost`; a field it does not
-  list takes its name followed by `Value`), and the user name and password fields its requests also take as one
-  credential (`credentials`: an item's `username` and `password` are `-Credential`); the nested-record builders
+  list takes its name followed by `Value`), the user name and password fields its requests also take as one
+  credential (`credentials`: an item's `username` and `password` are `-Credential`), and the parameter an id field takes
+  its object by where the rule's name is another field's (`referenceNames`: a dashboard's `userid` is `-Owner` beside
+  its `users`, `-User`); the nested-record builders
   (`New-Zbx<Concept>`: the record, by its description name, the fields taken by position, the help's words, their value
   forms and the fields the owner's command fills); the get options every `Get-` takes as a switch (`editable`:
   `-Editable`); and the objects a name identifies on the whole server (`globalNames`: a request's `proxyid` is `-Proxy`,

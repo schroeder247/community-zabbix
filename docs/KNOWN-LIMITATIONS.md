@@ -217,9 +217,6 @@ These are the known gaps and deliberate limits of the alpha, before 1.0.0.
   `Set-` and `Remove-` does, but two hosts (or a template and the hosts it is linked to) can each have a scenario of that
   name, and such a name is refused as ambiguous: pipe the scenario from `Get-ZbxHttpTest -Host`, or give `-Id`.
   `httptest.get` has no `searchWildcardsEnabled`, so a name is found by a search the command narrows to the exact name.
-- **A dashboard's, a map's and a report's owner is an id.** `-UserId` on the `New-` and `Set-` commands of dashboards,
-  maps and reports takes the owner's id: the name a reference to the user would take, `-User`, is the users the object
-  is shared with (or a report is sent to). `New-ZbxToken -User` takes the user as a name, an id or the object.
 - **A command retries only as `Invoke-RestMethod` does.** `Connect-ZbxServer` and each command that speaks a Zabbix
   protocol try a call once unless `-MaximumRetryCount` is given, and then wait the same `-RetryIntervalSec` before each
   retry, with no backoff or jitter. What may go again is still the SDK's decision: a write the server may have taken, the
@@ -259,7 +256,7 @@ through `PSModulePath`; each row is a test in `tests/Zabbix.PowerShell.Tests/Pro
 | `Import-Module Community.Zabbix`, then the older copy loaded by path (`Add-Type -Path`, as a module's `RequiredAssemblies` does) | Fails: `FileLoadException: … Version=8.0.0.0 …. Assembly with same name is already loaded`. The default load context holds one copy of a name, whatever the versions. |
 | An older BouncyCastle 2.x (2.4.0) loaded first, then `Import-Module Community.Zabbix` | Refused: `FileLoadException: The module needs BouncyCastle.Cryptography 2.7.0 or newer, but the session already loaded BouncyCastle.Cryptography 2.4.0 under the same assembly version 2.0.0.0. …`. Every BouncyCastle 2.x is assembly version 2.0.0.0, so without the check the runtime would bind the module to the older release and fail later on a member it lacks. The import compares file versions of every assembly the module ships that is already loaded under the same assembly version; a patch-level difference is accepted. |
 | `Import-Module Community.Zabbix.Agent` (or `Community.Zabbix.Proxy`) without importing `Community.Zabbix` | Works: `RequiredModules` imports `Community.Zabbix` first, and the sibling's references to the shared assemblies resolve from the `Zabbix` folder. |
-| `Community.Zabbix.Agent` and `Community.Zabbix.Proxy` in one session | Works: both import over the one `Community.Zabbix`, and each runs its commands. |
+| `Community.Zabbix.Agent` and `Community.Zabbix.Proxy` in one session | Works: both import over the one `Community.Zabbix`, and each runs its commands. `Community.Zabbix.Proxy` loads the agent library from its own folder at its import (`RequiredAssemblies`, a load by path); when the agent module has loaded its copy first, the same build's file, the runtime answers that load with the loaded copy. |
 | `Remove-Module Community.Zabbix` with a sibling imported | Refused, as a non-terminating error `Modules_ModuleIsRequired`; nothing is removed and the sibling's sessions keep running. |
 | `Remove-Module Community.Zabbix -Force` with a sibling imported | `Community.Zabbix` is removed and its context closed, which stops the sibling's sessions too; the sibling stays imported, and `Import-Module Community.Zabbix` afterwards gives it a fresh context. |
 

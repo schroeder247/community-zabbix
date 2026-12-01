@@ -135,17 +135,5 @@ public sealed class ZabbixBuildHelpTask : MSBuildTask
     // The reference pages: one per command, the same model, and nothing else in the folder (a page for a command that
     // no longer exists is deleted, so the folder never drifts from the module). Returns the number of pages.
     private int WriteReferencePages(IReadOnlyList<CmdletDoc> cmdlets, IReadOnlyDictionary<string, string> types)
-    {
-        Directory.CreateDirectory(ReferenceDirectory);
-        var written = new HashSet<string>(StringComparer.Ordinal);
-        foreach ((string name, string page) in MarkdownWriter.Build(cmdlets, OnlineBase, ModuleName, types, ConceptTopic))
-        {
-            string path = Path.Combine(ReferenceDirectory, name);
-            written.Add(Path.GetFullPath(path));
-            GeneratedFile.Write(path, page);
-        }
-        foreach (string stale in Directory.EnumerateFiles(ReferenceDirectory, "*.md").Where(f => !written.Contains(Path.GetFullPath(f))))
-            File.Delete(stale);
-        return written.Count;
-    }
+        => GeneratedFile.WriteFolder(ReferenceDirectory, "*.md", MarkdownWriter.Build(cmdlets, OnlineBase, ModuleName, types, ConceptTopic));
 }

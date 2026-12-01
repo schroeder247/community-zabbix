@@ -247,4 +247,26 @@ public sealed class CmdletShapeTests
         EmitProblem problem = Assert.Single(emitted.Problems);
         Assert.Contains("TokenCredential", problem.Message, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public void A_reference_the_description_names_takes_that_name_and_one_that_names_no_reference_is_reported()
+    {
+        // cmdlets.objects.probe.referenceNames: the owner userid, whose rule name the users list has (-User), is -Owner, a
+        // reference to one user with the id's name as its alias. An entry for a field that is no reference (login, text) or
+        // with a name another field has (proxyid as User) leaves the field as it was and is a problem.
+        string description = ReferencesDescription.Replace(
+            "\"probe\": {\"credentials\": {\"Credential\": [\"login\", \"password\"], \"TokenCredential\": [\"login\", \"token\"]}}",
+            "\"probe\": {\"referenceNames\": {\"userid\": \"Owner\", \"login\": \"Account\", \"proxyid\": \"User\"}}",
+            StringComparison.Ordinal);
+        EmitResult emitted = new ZabbixCmdletEmitter(ApiDescription.Read(description)).Emit(TestContext.Current.CancellationToken);
+        string probe = emitted.Files.Single(file => file.Name == "ProbeCommands.g.cs").Code;
+
+        Assert.Contains("[global::System.Management.Automation.Alias(\"UserId\")]\n    [ZabbixReference<global::Community.Zabbix.ZabbixUser>]\n    [ZabbixCompleter<global::Community.Zabbix.ZabbixUser>]\n"
+            + "    public global::Community.Zabbix.PowerShell.ZabbixReference<global::Community.Zabbix.ZabbixUser>? Owner { get; set; }", probe, StringComparison.Ordinal);
+        Assert.Contains("ZabbixReference<global::Community.Zabbix.ZabbixUser>[]? User { get; set; }", probe, StringComparison.Ordinal);
+        Assert.DoesNotContain("UserId { get; set; }", probe, StringComparison.Ordinal);
+        Assert.Contains("public ulong? ProxyId { get; set; }", probe, StringComparison.Ordinal);
+        Assert.Contains("public string? Login { get; set; }", probe, StringComparison.Ordinal);
+        Assert.Equal(["probe.login", "probe.proxyid"], emitted.Problems.Select(problem => problem.Subject).Order(StringComparer.Ordinal));
+    }
 }

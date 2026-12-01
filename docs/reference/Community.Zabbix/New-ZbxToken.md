@@ -31,7 +31,7 @@ An API token logs a user in to the API without a password; it is created without
 New-ZbxToken -Name 'Inventory script' -Description 'Read-only access for the inventory script'
 ```
 
-Writes the new token (token.create, read back with token.get). It belongs to the calling user unless -UserId names another, and it has no secret yet: the server generates one only on request.
+Writes the new token (token.create, read back with token.get). It belongs to the calling user unless -User names another, and it has no secret yet: the server generates one only on request.
 
 ### Example 2: Create a token and connect with it
 

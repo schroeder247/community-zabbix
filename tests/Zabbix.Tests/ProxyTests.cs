@@ -102,6 +102,27 @@ public sealed class ProxyTests
     }
 
     [Fact]
+    public async Task The_proxy_s_own_check_written_to_its_store_is_uploaded_and_a_trap_for_that_item_is_still_refused()
+    {
+        // An External check is the proxy's own to run (samples/CustomProxy): its value, written to Store, is kept and
+        // uploaded by item id as a trapped one is. A value a sender traps for the same item is refused at the intake, as
+        // Zabbix's proxy refuses it: sender data takes trapper and HTTP agent items only.
+        await using var server = new FakeZabbixServer();
+        server.Configure(Hosts, Items + ",[101,10,10,\"site.check\",0,\"\",0]");
+        await server.StartAsync();
+        await using Running proxy = await StartAsync(server.Node);
+
+        await proxy.Proxy.Store!.WriteAsync(new ZabbixValue("web-01", "site.check", "200", DateTimeOffset.FromUnixTimeSeconds(1_700_000_000)), TestContext.Current.CancellationToken);
+        JsonElement row = (await UploadedAsync(server, itemId: 101, count: 1))[0];
+        using ZabbixSender sender = proxy.Sender();
+        ZabbixSenderResponse trapped = await sender.SendAsync([new ZabbixValue("web-01", "site.check", "500", DateTimeOffset.FromUnixTimeSeconds(1_700_000_001))], TestContext.Current.CancellationToken);
+
+        Assert.Equal(("200", 1_700_000_000L), (row.GetProperty("value").GetString(), row.GetProperty("clock").GetInt64()));
+        Assert.Equal((0, 1), (trapped.Processed, trapped.Failed));
+        Assert.Contains(proxy.Logs.GetSnapshot(), record => record.Id.Id == 7020 && record.Message.Contains("item type \"10\" cannot be used with traps", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public async Task The_uplink_s_exchanges_report_on_the_host_s_wire_telemetry()
     {
         await using FakeZabbixServer server = await ServerAsync();

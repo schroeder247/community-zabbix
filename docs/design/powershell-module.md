@@ -130,12 +130,14 @@ is mandatory. A reference to other objects → `ZabbixReference<T>[]` with `[Zab
 an id field of an object a name identifies on the whole server (`cmdlets.globalNames`: a proxy, a role, a user group) →
 one `ZabbixReference<T>` named for the object, its id's name kept as the alias the pipeline binds (`-Proxy`, alias
 `ProxyId`), while an object whose names repeat across hosts (`-ValueMapId`, `-MasterItemId`, `-InterfaceId`), the owner a
-`New-` creates on (`-HostId`), a builder's id, and a field whose reference name another of its request's fields takes (a
-dashboard's owner beside its `-User` shares) stay ids; a secret — a name ending in `password`, `passwd`, `passphrase`,
-`secret`, `apikey`, `psk`, `token` or `private_key`, so not a PSK identity, a token URL or an SSH check's key file name
-(`privatekey`) — → `SecureString`; and a user name and password pair (`cmdlets.objects.<object>.credentials`) is also
-one `PSCredential` with `[Credential]` (`-Credential`, `-IpmiCredential`, `-BindCredential`), given instead of the pair,
-never beside either half (`ZabbixCredentialConflict`), the pair staying for a change of one of the two.
+`New-` creates on (`-HostId`), a builder's id, and a field whose reference name another of its request's fields takes
+stay ids, unless the description names the reference (`cmdlets.objects.<object>.referenceNames`: a dashboard's, a map's
+and a report's owner is `-Owner`, the frontend's label, beside the `-User` they are shared with); a secret — a name
+ending in `password`, `passwd`, `passphrase`, `secret`, `apikey`, `psk`, `token` or `private_key`, so not a PSK
+identity, a token URL or an SSH check's key file name (`privatekey`) — → `SecureString`; and a user name and password
+pair (`cmdlets.objects.<object>.credentials`) is also one `PSCredential` with `[Credential]` (`-Credential`,
+`-IpmiCredential`, `-BindCredential`), given instead of the pair, never beside either half (`ZabbixCredentialConflict`),
+the pair staying for a change of one of the two.
 On a `Set-` the object's own name field is `-NewName`, named only (`Rename-Item`'s word; `-Name` says which objects to
 change, as on `Get-`). The generated class supplies `CreateAsync` (New) or `BuildRequest` and `UpdateAsync` (Set), resolving each reference
 field all or nothing (`ResolveFieldAsync`: a name that does not resolve stops that record with a
@@ -443,7 +445,13 @@ shared assembly from `Community.Zabbix`'s folder through `AssemblyLoadContext.Re
 answers only for an assembly of `Community.Zabbix`'s own closure (its `Community.Zabbix.PowerShell.deps.json`, read by
 `AssemblyDependencyResolver`) and only when the file's assembly version is at least the requested one; a stray file in
 the folder, or a reference to a newer version than `Community.Zabbix` ships, gets no answer (`ZabbixModuleDependenciesTests`).
-Isolation in its own load context is still the open step below.
+Isolation in its own load context is still the open step below. Both sibling folders carry the agent library
+(`Community.Zabbix.Agent.dll`), which the proxy library references. An active proxy session never loads it, yet a data
+provider's scriptblock keeps an item's schedule with its `ZabbixIntervalExtensions`, so `Community.Zabbix.Proxy` lists
+it in `RequiredAssemblies` and PowerShell loads it at the import; when `Community.Zabbix.Agent` has loaded its own copy
+first, the runtime answers that load by path with the copy it holds, as the two are the same build's file
+(`A_proxy_sessions_data_provider_uses_the_agent_library_without_Add_Type`,
+`Both_sibling_modules_import_into_one_session_and_each_runs_its_commands`).
 
 Measured on pwsh 7.6.6 (.NET 10.0.12):
 - pwsh itself ships no `Microsoft.Extensions.*` beyond `ObjectPool` 10.0.0.0 (the same assembly version this module

@@ -127,6 +127,29 @@ public sealed class ProxyAdmissionTests
     }
 
     [Fact]
+    public async Task The_store_takes_the_proxy_s_own_checks_of_any_type_and_the_intake_still_refuses_values_from_outside_by_type()
+    {
+        // Knows is the store's Admit: the proxy's own checks (an External check, as samples/CustomProxy runs them) write
+        // there directly, so it asks only for an enabled item of a monitored host. A trapped value still meets the type
+        // rules at the intake first: sender data never reaches an External item, agent data never a trapper item.
+        ZabbixProxyAdmission rule = await RuleAsync(Config("""[100,10,10,"ext",0,"",0],[101,2,10,"trap",0,"",0],[102,10,10,"off",1,"",0],[103,10,11,"k",0,"",0]"""));
+        await using var store = new ZabbixMemoryStore<ZabbixValue>();
+        var refused = new List<string>();
+        System.Threading.Channels.ChannelWriter<ZabbixValue> sender = rule.CreateWriter(store, "sender data", IPAddress.Loopback, (_, reason) => refused.Add(reason));
+        System.Threading.Channels.ChannelWriter<ZabbixValue> agent = rule.CreateWriter(store, "agent data", IPAddress.Loopback, (_, reason) => refused.Add(reason));
+
+        Assert.True(rule.Knows(Value("ext")));
+        Assert.True(rule.Knows(Value("trap")));
+        Assert.False(rule.Knows(Value("off")));                                              // a disabled item
+        Assert.False(rule.Knows(Value("k", "off-01")));                                      // a host not monitored
+        Assert.False(rule.Knows(Value("nothing")));                                          // no such item
+        Assert.False(sender.TryWrite(Value("ext")));
+        Assert.False(agent.TryWrite(Value("trap")));
+        Assert.Equal(["item type \"10\" cannot be used with traps", "item type \"2\" does not take agent data"], refused);
+        Assert.Equal(0, store.Count);
+    }
+
+    [Fact]
     public async Task The_intake_writes_what_the_rule_admits_and_reports_each_refusal()
     {
         ZabbixProxyAdmission rule = await RuleAsync(Config("""[100,2,10,"k",0,"192.0.2.1",0]"""));

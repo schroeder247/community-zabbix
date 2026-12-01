@@ -10,13 +10,13 @@ Creates a scheduled report.
 ### Fields (Default)
 
 ```
-New-ZbxReport [-Name] <string> [-UserId <ulong>] [-Description <string>] [-Status <ZabbixReportStatus>] -Dashboard <ZabbixReference<ZabbixDashboard>> [-Period <ZabbixReportPeriod>] [-Cycle <ZabbixReportCycle>] [-Weekdays <int>] [-StartTime <TimeOnly>] [-ActiveSince <DateOnly>] [-ActiveTill <DateOnly>] [-Subject <string>] [-Message <string>] [-User <ZabbixReportUserRequest[]>] [-UserGroup <ZabbixReportUserGroupRequest[]>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxReport [-Name] <string> [-Owner <ZabbixReference<ZabbixUser>>] [-Description <string>] [-Status <ZabbixReportStatus>] -Dashboard <ZabbixReference<ZabbixDashboard>> [-Period <ZabbixReportPeriod>] [-Cycle <ZabbixReportCycle>] [-Weekdays <int>] [-StartTime <TimeOnly>] [-ActiveSince <DateOnly>] [-ActiveTill <DateOnly>] [-Subject <string>] [-Message <string>] [-User <ZabbixReportUserRequest[]>] [-UserGroup <ZabbixReportUserGroupRequest[]>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### AdditionalProperty
 
 ```
-New-ZbxReport [[-Name] <string>] [-UserId <ulong>] [-Description <string>] [-Status <ZabbixReportStatus>] [-Dashboard <ZabbixReference<ZabbixDashboard>>] [-Period <ZabbixReportPeriod>] [-Cycle <ZabbixReportCycle>] [-Weekdays <int>] [-StartTime <TimeOnly>] [-ActiveSince <DateOnly>] [-ActiveTill <DateOnly>] [-Subject <string>] [-Message <string>] [-User <ZabbixReportUserRequest[]>] [-UserGroup <ZabbixReportUserGroupRequest[]>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxReport [[-Name] <string>] [-Owner <ZabbixReference<ZabbixUser>>] [-Description <string>] [-Status <ZabbixReportStatus>] [-Dashboard <ZabbixReference<ZabbixDashboard>>] [-Period <ZabbixReportPeriod>] [-Cycle <ZabbixReportCycle>] [-Weekdays <int>] [-StartTime <TimeOnly>] [-ActiveSince <DateOnly>] [-ActiveTill <DateOnly>] [-Subject <string>] [-Message <string>] [-User <ZabbixReportUserRequest[]>] [-UserGroup <ZabbixReportUserGroupRequest[]>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -35,15 +35,15 @@ Creates a scheduled report named Weekly ops summary. -Weekdays is a bit set of t
 
 ## PARAMETERS
 
-### -UserId
+### -Owner
 
-The report owner, by user ID. The caller is used when omitted.
+The report owner, by user ID. The caller is used when omitted. An id, a name, or the object (e.g. from Get-ZbxUser).
 
 | | |
 | --- | --- |
-| Type | `ulong` |
+| Type | `ZabbixReference<ZabbixUser>` |
 | Parameter sets | (All) |
-| Aliases | none |
+| Aliases | UserId |
 | Required | False |
 | Position | Named |
 | Default value | None |
@@ -319,7 +319,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ulong`: Bound to -UserId (ByPropertyName).
+- `ZabbixReference<ZabbixUser>`: Bound to -Owner (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `string`: Bound to -Name (ByPropertyName), -Description (ByPropertyName), -Subject (ByPropertyName), -Message (ByPropertyName). Text.
 - `ZabbixReportStatus`: Bound to -Status (ByPropertyName). The report status values: ZBX_REPORT_STATUS_* in defines.inc.php.
 - `ZabbixReference<ZabbixDashboard>`: Bound to -Dashboard (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.

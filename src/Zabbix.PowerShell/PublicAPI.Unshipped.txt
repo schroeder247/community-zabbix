@@ -1328,6 +1328,8 @@ Community.Zabbix.PowerShell.Commands.Generated.NewDashboardCommand.DisplayPeriod
 Community.Zabbix.PowerShell.Commands.Generated.NewDashboardCommand.Name.get -> string?
 Community.Zabbix.PowerShell.Commands.Generated.NewDashboardCommand.Name.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.NewDashboardCommand.NewDashboardCommand() -> void
+Community.Zabbix.PowerShell.Commands.Generated.NewDashboardCommand.Owner.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixUser!>?
+Community.Zabbix.PowerShell.Commands.Generated.NewDashboardCommand.Owner.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.NewDashboardCommand.Page.get -> Community.Zabbix.ZabbixDashboardPageRequest![]?
 Community.Zabbix.PowerShell.Commands.Generated.NewDashboardCommand.Page.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.NewDashboardCommand.Private.get -> bool?
@@ -1336,8 +1338,6 @@ Community.Zabbix.PowerShell.Commands.Generated.NewDashboardCommand.User.get -> C
 Community.Zabbix.PowerShell.Commands.Generated.NewDashboardCommand.User.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.NewDashboardCommand.UserGroup.get -> Community.Zabbix.ZabbixDashboardUserGroupRequest![]?
 Community.Zabbix.PowerShell.Commands.Generated.NewDashboardCommand.UserGroup.set -> void
-Community.Zabbix.PowerShell.Commands.Generated.NewDashboardCommand.UserId.get -> ulong?
-Community.Zabbix.PowerShell.Commands.Generated.NewDashboardCommand.UserId.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.NewDashboardPageCommand
 Community.Zabbix.PowerShell.Commands.Generated.NewDashboardPageCommand.DisplayPeriod.get -> int?
 Community.Zabbix.PowerShell.Commands.Generated.NewDashboardPageCommand.DisplayPeriod.set -> void
@@ -2180,6 +2180,8 @@ Community.Zabbix.PowerShell.Commands.Generated.NewMapCommand.MarkElements.set ->
 Community.Zabbix.PowerShell.Commands.Generated.NewMapCommand.Name.get -> string?
 Community.Zabbix.PowerShell.Commands.Generated.NewMapCommand.Name.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.NewMapCommand.NewMapCommand() -> void
+Community.Zabbix.PowerShell.Commands.Generated.NewMapCommand.Owner.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixUser!>?
+Community.Zabbix.PowerShell.Commands.Generated.NewMapCommand.Owner.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.NewMapCommand.Private.get -> bool?
 Community.Zabbix.PowerShell.Commands.Generated.NewMapCommand.Private.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.NewMapCommand.SeverityMin.get -> Community.Zabbix.ZabbixSeverity?
@@ -2200,8 +2202,6 @@ Community.Zabbix.PowerShell.Commands.Generated.NewMapCommand.User.get -> Communi
 Community.Zabbix.PowerShell.Commands.Generated.NewMapCommand.User.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.NewMapCommand.UserGroup.get -> Community.Zabbix.ZabbixMapUserGroupRequest![]?
 Community.Zabbix.PowerShell.Commands.Generated.NewMapCommand.UserGroup.set -> void
-Community.Zabbix.PowerShell.Commands.Generated.NewMapCommand.UserId.get -> ulong?
-Community.Zabbix.PowerShell.Commands.Generated.NewMapCommand.UserId.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.NewMapCommand.Width.get -> int?
 Community.Zabbix.PowerShell.Commands.Generated.NewMapCommand.Width.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.NewMapElementCommand
@@ -2574,6 +2574,8 @@ Community.Zabbix.PowerShell.Commands.Generated.NewReportCommand.Message.set -> v
 Community.Zabbix.PowerShell.Commands.Generated.NewReportCommand.Name.get -> string?
 Community.Zabbix.PowerShell.Commands.Generated.NewReportCommand.Name.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.NewReportCommand.NewReportCommand() -> void
+Community.Zabbix.PowerShell.Commands.Generated.NewReportCommand.Owner.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixUser!>?
+Community.Zabbix.PowerShell.Commands.Generated.NewReportCommand.Owner.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.NewReportCommand.Period.get -> Community.Zabbix.ZabbixReportPeriod?
 Community.Zabbix.PowerShell.Commands.Generated.NewReportCommand.Period.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.NewReportCommand.StartTime.get -> System.TimeOnly?
@@ -2586,8 +2588,6 @@ Community.Zabbix.PowerShell.Commands.Generated.NewReportCommand.User.get -> Comm
 Community.Zabbix.PowerShell.Commands.Generated.NewReportCommand.User.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.NewReportCommand.UserGroup.get -> Community.Zabbix.ZabbixReportUserGroupRequest![]?
 Community.Zabbix.PowerShell.Commands.Generated.NewReportCommand.UserGroup.set -> void
-Community.Zabbix.PowerShell.Commands.Generated.NewReportCommand.UserId.get -> ulong?
-Community.Zabbix.PowerShell.Commands.Generated.NewReportCommand.UserId.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.NewReportCommand.Weekdays.get -> int?
 Community.Zabbix.PowerShell.Commands.Generated.NewReportCommand.Weekdays.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.NewRoleCommand
@@ -3281,6 +3281,8 @@ Community.Zabbix.PowerShell.Commands.Generated.SetDashboardCommand.DisplayPeriod
 Community.Zabbix.PowerShell.Commands.Generated.SetDashboardCommand.DisplayPeriod.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetDashboardCommand.NewName.get -> string?
 Community.Zabbix.PowerShell.Commands.Generated.SetDashboardCommand.NewName.set -> void
+Community.Zabbix.PowerShell.Commands.Generated.SetDashboardCommand.Owner.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixUser!>?
+Community.Zabbix.PowerShell.Commands.Generated.SetDashboardCommand.Owner.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetDashboardCommand.Page.get -> Community.Zabbix.ZabbixDashboardUpdatePageRequest![]?
 Community.Zabbix.PowerShell.Commands.Generated.SetDashboardCommand.Page.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetDashboardCommand.Private.get -> bool?
@@ -3290,8 +3292,6 @@ Community.Zabbix.PowerShell.Commands.Generated.SetDashboardCommand.User.get -> C
 Community.Zabbix.PowerShell.Commands.Generated.SetDashboardCommand.User.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetDashboardCommand.UserGroup.get -> Community.Zabbix.ZabbixDashboardUserGroupRequest![]?
 Community.Zabbix.PowerShell.Commands.Generated.SetDashboardCommand.UserGroup.set -> void
-Community.Zabbix.PowerShell.Commands.Generated.SetDashboardCommand.UserId.get -> ulong?
-Community.Zabbix.PowerShell.Commands.Generated.SetDashboardCommand.UserId.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRuleCommand
 Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRuleCommand.AdditionalProperty.get -> System.Collections.Hashtable?
 Community.Zabbix.PowerShell.Commands.Generated.SetDiscoveryRuleCommand.AdditionalProperty.set -> void
@@ -4021,6 +4021,8 @@ Community.Zabbix.PowerShell.Commands.Generated.SetMapCommand.MarkElements.get ->
 Community.Zabbix.PowerShell.Commands.Generated.SetMapCommand.MarkElements.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetMapCommand.NewName.get -> string?
 Community.Zabbix.PowerShell.Commands.Generated.SetMapCommand.NewName.set -> void
+Community.Zabbix.PowerShell.Commands.Generated.SetMapCommand.Owner.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixUser!>?
+Community.Zabbix.PowerShell.Commands.Generated.SetMapCommand.Owner.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetMapCommand.Private.get -> bool?
 Community.Zabbix.PowerShell.Commands.Generated.SetMapCommand.Private.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetMapCommand.SetMapCommand() -> void
@@ -4042,8 +4044,6 @@ Community.Zabbix.PowerShell.Commands.Generated.SetMapCommand.User.get -> Communi
 Community.Zabbix.PowerShell.Commands.Generated.SetMapCommand.User.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetMapCommand.UserGroup.get -> Community.Zabbix.ZabbixMapUserGroupRequest![]?
 Community.Zabbix.PowerShell.Commands.Generated.SetMapCommand.UserGroup.set -> void
-Community.Zabbix.PowerShell.Commands.Generated.SetMapCommand.UserId.get -> ulong?
-Community.Zabbix.PowerShell.Commands.Generated.SetMapCommand.UserId.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetMapCommand.Width.get -> int?
 Community.Zabbix.PowerShell.Commands.Generated.SetMapCommand.Width.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetMediaTypeCommand
@@ -4281,6 +4281,8 @@ Community.Zabbix.PowerShell.Commands.Generated.SetReportCommand.Message.get -> s
 Community.Zabbix.PowerShell.Commands.Generated.SetReportCommand.Message.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetReportCommand.NewName.get -> string?
 Community.Zabbix.PowerShell.Commands.Generated.SetReportCommand.NewName.set -> void
+Community.Zabbix.PowerShell.Commands.Generated.SetReportCommand.Owner.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixUser!>?
+Community.Zabbix.PowerShell.Commands.Generated.SetReportCommand.Owner.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetReportCommand.Period.get -> Community.Zabbix.ZabbixReportPeriod?
 Community.Zabbix.PowerShell.Commands.Generated.SetReportCommand.Period.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetReportCommand.SetReportCommand() -> void
@@ -4294,8 +4296,6 @@ Community.Zabbix.PowerShell.Commands.Generated.SetReportCommand.User.get -> Comm
 Community.Zabbix.PowerShell.Commands.Generated.SetReportCommand.User.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetReportCommand.UserGroup.get -> Community.Zabbix.ZabbixReportUserGroupRequest![]?
 Community.Zabbix.PowerShell.Commands.Generated.SetReportCommand.UserGroup.set -> void
-Community.Zabbix.PowerShell.Commands.Generated.SetReportCommand.UserId.get -> ulong?
-Community.Zabbix.PowerShell.Commands.Generated.SetReportCommand.UserId.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetReportCommand.Weekdays.get -> int?
 Community.Zabbix.PowerShell.Commands.Generated.SetReportCommand.Weekdays.set -> void
 Community.Zabbix.PowerShell.Commands.Generated.SetRoleCommand

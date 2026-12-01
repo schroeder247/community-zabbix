@@ -40,4 +40,31 @@ internal static class GeneratedFile
         using (var writer = new StreamWriter(stream, Encoding.UTF8)) document.Save(writer);
         return Write(path, stream.ToArray());
     }
+
+    /// <summary>
+    /// Writes <paramref name="files"/> into <paramref name="directory"/>, each only when its text changed, and deletes every
+    /// other file there that <paramref name="pattern"/> matches, so the folder holds these files and no other, each under
+    /// its name as given.
+    /// </summary>
+    /// <remarks>
+    /// The other files go first, each named as the folder spells it. Where the file system ignores case (Windows, macOS),
+    /// a file renamed only in case (<c>Get-ZbxHaNode.md</c> to <c>Get-ZbxHANode.md</c>) is the same file as the old one, and
+    /// a write would keep the old spelling: deleted first, it is written afresh under the new one. Deleted after the
+    /// writes, it would take the page just written with it.
+    /// </remarks>
+    /// <param name="directory">The folder, created when missing.</param>
+    /// <param name="pattern">The files the folder holds only these of (<c>*.md</c>).</param>
+    /// <param name="files">Each file's name in the folder and its text.</param>
+    /// <returns>The number of files.</returns>
+    public static int WriteFolder(string directory, string pattern, IEnumerable<(string Name, string Text)> files)
+    {
+        Directory.CreateDirectory(directory);
+        (string Name, string Text)[] all = [.. files];
+        var names = new HashSet<string>(all.Select(file => file.Name), StringComparer.Ordinal);
+        foreach (string stale in Directory.GetFiles(directory, pattern).Where(path => !names.Contains(Path.GetFileName(path))))
+            File.Delete(stale);
+        foreach ((string name, string text) in all)
+            Write(Path.Combine(directory, name), text);
+        return all.Length;
+    }
 }

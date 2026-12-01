@@ -3,7 +3,7 @@
 # Vocabulary: Inventory script; Inventory reader
 
 #region Create an API token
-# Writes the new token (token.create, read back with token.get). It belongs to the calling user unless -UserId names
+# Writes the new token (token.create, read back with token.get). It belongs to the calling user unless -User names
 # another, and it has no secret yet: the server generates one only on request.
 New-ZbxToken -Name 'Inventory script' -Description 'Read-only access for the inventory script'
 #endregion

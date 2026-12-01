@@ -100,6 +100,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         var files = new List<GeneratedSource>();
         List<EntityInfo> entities = [.. api.Services.Select(BuildEntity).Where(e => e is not null).Select(e => e!)];
         _entityByObject = entities.ToDictionary(e => e.Object, StringComparer.Ordinal);
+        CheckReferenceNames();
         files.Add(new("ZabbixEntities.g.cs", EmitEntities(entities)));
 
         foreach (ServiceDescription service in api.Services)
@@ -946,7 +947,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         if (update && Renames(serviceObject, field)) return "NewName";
         // An id field that takes its object as a reference is named for the object, its id's name kept as the alias the
         // pipeline binds (-Proxy, alias ProxyId).
-        if (ScalarReference(serviceObject, field) is not null) return ReferenceName(field);
+        if (ScalarReference(serviceObject, field) is not null) return ReferenceName(serviceObject!, field);
         CmdletObject? shape = CmdletsOf(serviceObject);
         string name = shape?.Names is { } names && field.Kind == "string"
             ? field.Wire == names.Technical ? "Name" : field.Wire == names.Display ? "DisplayName" : field.Name
@@ -961,23 +962,43 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
     // names repeat across hosts (an item, a value map, an interface, a discovery rule) keeps its id, as a name would not say
     // which; so does the owner a New- creates on (a host or a template, which one reference type cannot resolve) and a
     // builder's id, which no server resolves. A field whose reference name another field of its request already has keeps
-    // its id too: a dashboard's owner (userid) beside the users it is shared with (users, -User).
+    // its id too, unless the description names its parameter (cmdlets.objects.<object>.referenceNames): a dashboard's
+    // owner (userid) is -Owner, the frontend's label, beside the users it is shared with (users, -User).
     private EntityInfo? ScalarReference(string? serviceObject, FieldDescription field)
     {
         if (serviceObject is null || field.Kind != "id") return null;
         string? referred = _ownedIdObjects.TryGetValue((serviceObject, field.Wire), out string? owned) ? owned : _idObjects.GetValueOrDefault(field.Wire);
         if (referred is null || !_globalNames.Contains(referred) || !_entityByObject.TryGetValue(referred, out EntityInfo? entity) || entity.NameField is null) return null;
-        string name = ReferenceName(field);
+        string name = ReferenceName(serviceObject, field);
         bool taken = _byObjectRole[(serviceObject, "request")].Any(request => request.Fields.Contains(field)
             && request.Fields.Any(other => other != field && string.Equals(Singular(other), name, StringComparison.Ordinal)));
         return taken ? null : entity;
     }
 
-    // A reference to one object is named for the object: its id field's name without Id (ProxyId: -Proxy).
-    private static string ReferenceName(FieldDescription field)
+    // A reference to one object is named for the object: its id field's name without Id (ProxyId: -Proxy), or the name
+    // the description gives it where that one is another field's (cmdlets.objects.<object>.referenceNames).
+    private string ReferenceName(string serviceObject, FieldDescription field)
     {
+        if (CmdletsOf(serviceObject)?.ReferenceNames.FirstOrDefault(named => named.Wire == field.Wire) is { } reviewed) return reviewed.Parameter;
         string id = Singular(field);
         return id.Length > 2 && id.EndsWith("Id", StringComparison.Ordinal) ? id[..^2] : id;
+    }
+
+    // A reference name the description gives a field that no request of its object takes as a reference names no
+    // parameter: the field is not an id of an object a name identifies on the whole server, or the name is another
+    // field's. Reported at the entry, which is otherwise left without effect.
+    private void CheckReferenceNames()
+    {
+        foreach (CmdletObject shape in _cmdletObjects.Values)
+        {
+            foreach (NamedReference named in shape.ReferenceNames)
+            {
+                FieldDescription[] fields = [.. _byObjectRole[(shape.Object, "request")].SelectMany(request => request.Fields).Where(field => field.Wire == named.Wire)];
+                if (fields.Length > 0 && fields.All(field => ScalarReference(shape.Object, field) is not null)) continue;
+                _problems.Add(new(ZabbixDiagnostics.Malformed, "the reference name " + named.Parameter + " names " + named.Wire
+                    + ", which no request of " + shape.Object + " takes as a reference: not an id of an object a name identifies on the whole server, or a name another of its fields has", shape.Object, named.Wire));
+            }
+        }
     }
 
     // Whether the field is the object's own name (the entity's name field, text): the field a Set- renames the object with.

@@ -111,7 +111,10 @@ public sealed class ZabbixProxyOptions : IValidatableObject
     internal ZabbixComponentVersion ProtocolVersion => Version is null ? ZabbixProxyProtocol.Default
         : ZabbixComponentVersion.TryParse(Version, System.Globalization.CultureInfo.InvariantCulture, out ZabbixComponentVersion version) ? version : throw new InvalidOperationException($"The version '{Version}' is not major.minor[.patch].");
 
-    /// <summary>The store's policy: the cap, the overflow, the offline buffer's age and the admission rule's peer-free part.</summary>
+    /// <summary>
+    /// The store's policy: the cap, the overflow, the offline buffer's age and what it admits, a value for an enabled item of
+    /// a monitored host (<see cref="ZabbixProxyAdmission.Knows"/>); the item's type and peer are the intake's to check.
+    /// </summary>
     internal ZabbixStorePolicy<ZabbixValue> StoragePolicy(Func<ZabbixValue, bool> admit) => new()
     {
         MaxItems = MaxItems ?? ZabbixStorePolicy<ZabbixValue>.DefaultMaxItems,

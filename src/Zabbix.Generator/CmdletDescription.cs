@@ -62,7 +62,8 @@ internal sealed record CmdletDescription(EquatableArray<CmdletObject> Objects, E
         entry.TryGetProperty("names", out JsonElement names) ? new NameFields(Required(names, "display"), Required(names, "technical")) : null,
         [.. Pairs(entry, "unhide").Select(p => new UnhiddenField(p.Wire, p.Value.GetString() ?? throw new InvalidOperationException("an unhidden property name is not a string")))],
         ApiDescription.Strings(entry, "view"),
-        [.. Pairs(entry, "credentials").Select(p => Credential(p.Wire, p.Value))]);
+        [.. Pairs(entry, "credentials").Select(p => Credential(p.Wire, p.Value))],
+        [.. Pairs(entry, "referenceNames").Select(p => new NamedReference(p.Wire, p.Value.GetString() ?? throw new InvalidOperationException("a reference's parameter name is not a string")))]);
 
     private static CredentialPair Credential(string parameter, JsonElement wires)
         => wires.ValueKind == JsonValueKind.Array && wires.GetArrayLength() == 2

@@ -1108,7 +1108,7 @@ class Merger:
                 self.problems.append(f'cmdlets.objects.{obj}: not an API object')
                 continue
             requests = [r for r in (self._request(services, obj, 'create'), self._request(services, obj, 'update')) if r is not None]
-            for key in ('switches', 'valueForms', 'unhide'):
+            for key in ('switches', 'valueForms', 'unhide', 'referenceNames'):
                 for wire in entry.get(key, {}):
                     if not any(wire in r.fields for r in requests):
                         self.problems.append(f'cmdlets.objects.{obj}.{key}: {wire} is not a field of {obj}.create or {obj}.update')

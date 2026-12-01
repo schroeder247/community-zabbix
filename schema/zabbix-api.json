@@ -59820,6 +59820,11 @@
      ]
     }
    },
+   "dashboard": {
+    "referenceNames": {
+     "userid": "Owner"
+    }
+   },
    "discoveryrule": {
     "credentials": {
      "Credential": [
@@ -59891,6 +59896,11 @@
      ]
     }
    },
+   "map": {
+    "referenceNames": {
+     "userid": "Owner"
+    }
+   },
    "mediatype": {
     "credentials": {
      "Credential": [
@@ -59907,6 +59917,11 @@
      "clock",
      "acknowledged"
     ]
+   },
+   "report": {
+    "referenceNames": {
+     "userid": "Owner"
+    }
    },
    "script": {
     "credentials": {

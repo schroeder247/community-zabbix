@@ -175,6 +175,53 @@ public sealed class ReferenceFieldTests
     }
 
     [Fact]
+    public async Task An_owner_is_taken_as_a_user_by_name_and_an_id_through_its_alias_needs_no_lookup()
+    {
+        // A dashboard's, a map's and a report's owner is -Owner, the frontend's label: -User is the users they are shared
+        // with or sent to. A name is resolved in one user.get that searches by it (Connect-ZbxServer's credential check is
+        // a user.get of its own); UserId, the alias a piped record binds, still takes an id.
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("user.get", """[{"userid":"4","username":"jdoe"}]""").On("map.create", """{"sysmapids":["3"]}""")
+              .On("map.get", """[{"sysmapid":"3","name":"Office map"}]""").On("report.get", """[{"reportid":"5","name":"Weekly ops summary"}]""")
+              .On("report.update", """{"reportids":["5"]}""");
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run created = shell.Invoke("New-ZbxMap -Name 'Office map' -Width 800 -Height 600 -Owner jdoe -Confirm:$false");
+        Run changed = shell.Invoke("Set-ZbxReport -Id 5 -UserId 9 -Confirm:$false");
+
+        Assert.Empty(created.Errors);
+        Assert.Empty(changed.Errors);
+        JsonElement lookup = Assert.Single(server.ParamsOf("user.get"), call => call.TryGetProperty("search", out _));
+        Assert.Equal("jdoe", Assert.Single(lookup.GetProperty("search").GetProperty("username").EnumerateArray()).GetString());
+        Assert.Equal("4", Assert.Single(server.ParamsOf("map.create")).GetProperty("userid").GetString());
+        Assert.Equal("9", Assert.Single(Assert.Single(server.ParamsOf("report.update")).EnumerateArray()).GetProperty("userid").GetString());
+    }
+
+    [Fact]
+    public async Task A_piped_user_owns_the_dashboard_New_creates_and_a_piped_maps_owner_is_not_sent_back()
+    {
+        // A user record binds -Owner by its UserId, its own id; a map's UserId is the map's field, which Set-ZbxMap must
+        // not send back as a change (ZabbixPipedRecord).
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("dashboard.create", """{"dashboardids":["6"]}""").On("dashboard.get", """[{"dashboardid":"6","name":"Ops overview","userid":"4"}]""")
+              .On("map.get", """[{"sysmapid":"3","name":"Office map","userid":"7"}]""").On("map.update", """{"sysmapids":["3"]}""");
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run created = shell.Invoke("[Community.Zabbix.ZabbixUser]@{ userid = '4'; username = 'jdoe' } | New-ZbxDashboard -Name 'Ops overview' -Page @{} -Confirm:$false");
+        Run changed = shell.Invoke("Get-ZbxMap -Name 'Office map' | Set-ZbxMap -Width 1200 -Confirm:$false");
+
+        Assert.Empty(created.Errors);
+        Assert.Empty(changed.Errors);
+        Assert.Equal("4", Assert.Single(server.ParamsOf("dashboard.create")).GetProperty("userid").GetString());
+        Assert.DoesNotContain(server.ParamsOf("user.get"), call => call.TryGetProperty("search", out _));
+        JsonElement update = Assert.Single(Assert.Single(server.ParamsOf("map.update")).EnumerateArray());
+        Assert.Equal(1200, update.GetProperty("width").GetInt32());
+        Assert.False(update.TryGetProperty("userid", out _), update.GetRawText());
+    }
+
+    [Fact]
     public async Task New_ZbxUser_takes_its_role_by_name()
     {
         await using FakeZabbix server = await FakeZabbix.StartAsync();

@@ -2,6 +2,8 @@
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.Diagnostics;
 using System.Diagnostics.Metrics;
+using System.Globalization;
+using System.Text.Json;
 using Community.Zabbix.PowerShell.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.Metrics.Testing;
@@ -255,14 +257,17 @@ public sealed class ProcessTests
     [Fact]
     public async Task Both_sibling_modules_import_into_one_session_and_each_runs_its_commands()
     {
+        // The agent module's command runs before Community.Zabbix.Proxy is imported, so the agent library is loaded from
+        // the agent module's folder when the proxy module's import loads its own copy by path (RequiredAssemblies): the
+        // runtime answers that load with the copy already loaded, the same file.
         (int exit, string output) = await PwshAsync($$"""
             $PSStyle.OutputRendering = 'PlainText'
             $ErrorActionPreference = 'Stop'
             {{await ModulePathAsync()}}
             Import-Module Community.Zabbix.Agent
+            Start-ZbxPassiveAgent -Name zbx -Port 0 -Confirm:$false | Out-Null; Stop-ZbxPassiveAgent -Name zbx -Confirm:$false
             Import-Module Community.Zabbix.Proxy
             ((Get-Module).Name | Sort-Object) -join ','
-            Start-ZbxPassiveAgent -Name zbx -Port 0 -Confirm:$false | Out-Null; Stop-ZbxPassiveAgent -Name zbx -Confirm:$false
             New-ZbxProxyData -ProxyName zbx -Session ([guid]::NewGuid().ToString('N')) -History (New-ZbxProxyHistoryItem -ItemId 1 -Value 1) | Out-Null
             'done'
             """, environment: []);
@@ -270,6 +275,63 @@ public sealed class ProcessTests
         Assert.True(exit == 0, output);
         string[] lines = output.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         Assert.Equal(["Community.Zabbix,Community.Zabbix.Agent,Community.Zabbix.Proxy", "done"], lines.Where(line => !line.StartsWith("Microsoft.PowerShell", StringComparison.Ordinal)));
+    }
+
+    [Fact]
+    public async Task A_proxy_sessions_data_provider_uses_the_agent_library_without_Add_Type()
+    {
+        // An active proxy session never loads the agent library itself, and a data provider that keeps each item on its own
+        // schedule calls ZabbixIntervalExtensions, as samples/PowerShellProxy does: Community.Zabbix.Proxy loads the library
+        // when it is imported, so the provider's runspace finds the type with only that module imported.
+        string expected = ZabbixInterval.Parse("1m").GetNextCheck(DateTimeOffset.FromUnixTimeSeconds(1700000000), TimeZoneInfo.Utc)!.Value
+            .ToUnixTimeSeconds().ToString(CultureInfo.InvariantCulture);
+        FakeTrapper server = FakeTrapper.Start();
+        server.On("proxy config", "{}").On("proxy data", """{"response":"success"}""");
+        try
+        {
+            JsonElement? page = null;
+            (int exit, string output) = await PwshAsync($$"""
+                $PSStyle.OutputRendering = 'PlainText'
+                $ErrorActionPreference = 'Stop'
+                {{await ModulePathAsync()}}
+                Import-Module Community.Zabbix.Proxy
+                Start-ZbxActiveProxy probe zbx-proxy '127.0.0.1:{{server.Port}}' -RefreshInterval 00:00:00.050 -Confirm:$false | Out-Null
+                Register-ZbxActiveProxyDataProvider probe { $value = try { [string][Community.Zabbix.ZabbixIntervalExtensions]::GetNextCheck([Community.Zabbix.ZabbixInterval]::Parse('1m'), [DateTimeOffset]::FromUnixTimeSeconds(1700000000), [TimeZoneInfo]::Utc).ToUnixTimeSeconds() } catch { $_.Exception.Message }; [Community.Zabbix.Proxy.ZabbixProxyDataPage]::new([Community.Zabbix.Proxy.ZabbixProxyHistoryItem[]]@([Community.Zabbix.Proxy.ZabbixProxyHistoryItem]::new(1, 42, [DateTimeOffset]::FromUnixTimeSeconds(1700000000), $value))) } | Out-Null
+                """, environment: [], meanwhile: async input =>
+                {
+                    page = await FrameAsync(server, "proxy data", static frame => frame.TryGetProperty("history data", out _));
+                    await input.WriteLineAsync("Stop-ZbxActiveProxy probe -Confirm:$false");
+                });
+
+            Assert.True(exit == 0, output);
+            Assert.Equal(expected, page!.Value.GetProperty("history data")[0].GetProperty("value").GetString());
+        }
+        finally
+        {
+            await server.DisposeAsync();
+        }
+    }
+
+    // The first frame of a request that matches, waiting on the trapper's signal for each frame that arrives; bounded as
+    // the process itself is.
+    private static async Task<JsonElement> FrameAsync(FakeTrapper server, string request, Func<JsonElement, bool> matches)
+    {
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        deadline.CancelAfter(TimeSpan.FromMinutes(2));
+        while (true)
+        {
+            TaskCompletionSource<string> next = server.ExpectArrival();
+            foreach (JsonElement frame in server.FramesOf(request))
+                if (matches(frame)) return frame;
+            try
+            {
+                await next.Task.WaitAsync(deadline.Token);
+            }
+            catch (OperationCanceledException) when (deadline.IsCancellationRequested && !TestContext.Current.CancellationToken.IsCancellationRequested)
+            {
+                throw new TimeoutException($"no '{request}' frame matched within 2 minutes");
+            }
+        }
     }
 
     [Fact]
@@ -582,7 +644,10 @@ public sealed class ProcessTests
         Assert.Contains("traces", server.OtlpPaths);
     }
 
-    private static async Task<(int Exit, string Output)> PwshAsync(string script, Dictionary<string, string> environment)
+    // pwsh reads its script from standard input and runs each line as it arrives, so a test that drives what the script
+    // started (meanwhile) writes the script's next lines once it has seen what it waits for; the script ends when the input
+    // closes.
+    private static async Task<(int Exit, string Output)> PwshAsync(string script, Dictionary<string, string> environment, Func<TextWriter, Task>? meanwhile = null)
     {
         var start = new ProcessStartInfo(Pwsh, ["-NoProfile", "-NonInteractive", "-Command", "-"])
         {
@@ -595,10 +660,25 @@ public sealed class ProcessTests
         start.Environment["TERM"] = "dumb";
         foreach ((string name, string value) in environment) start.Environment[name] = value;
         using Process process = Process.Start(start)!;
-        await process.StandardInput.WriteAsync(script);
-        process.StandardInput.Close();
         Task<string> output = process.StandardOutput.ReadToEndAsync(TestContext.Current.CancellationToken);
         Task<string> error = process.StandardError.ReadToEndAsync(TestContext.Current.CancellationToken);
+        await process.StandardInput.WriteAsync(script);
+        if (meanwhile is not null)
+        {
+            try
+            {
+                await process.StandardInput.WriteLineAsync();
+                await process.StandardInput.FlushAsync(TestContext.Current.CancellationToken);
+                await meanwhile(process.StandardInput);
+            }
+            catch
+            {
+                // Not left running past its test: the test fails with what it waited for.
+                process.Kill(entireProcessTree: true);
+                throw;
+            }
+        }
+        process.StandardInput.Close();
         try
         {
             await process.WaitForExitAsync(TestContext.Current.CancellationToken).WaitAsync(TimeSpan.FromMinutes(2), TestContext.Current.CancellationToken);

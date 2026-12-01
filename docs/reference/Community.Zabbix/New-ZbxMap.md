@@ -10,13 +10,13 @@ Creates a network map.
 ### Fields (Default)
 
 ```
-New-ZbxMap [-Name] <string> [-Width] <int> [-Private <bool>] [-ShowSuppressed <bool>] [-ExpandProblem <ZabbixMapExpandProblem>] [-Shape <ZabbixMapShapeRequest[]>] [-Line <ZabbixMapLineRequest[]>] [-Element <ZabbixMapElementRequest[]>] [-User <ZabbixMapUserRequest[]>] [-UserGroup <ZabbixMapUserGroupRequest[]>] -Height <int> [-BackgroundScale <ZabbixMapBackgroundScale>] [-ShowElementLabel <ZabbixMapShowElementLabel>] [-ShowLinkLabel <ZabbixMapShowElementLabel>] [-Link <ZabbixMapLinkRequest[]>] [-Background <ZabbixReference<ZabbixImage>>] [-LabelType <ZabbixMapLabelType>] [-LabelLocation <ZabbixMapLabelLocation>] [-Highlight <bool>] [-MarkElements <int>] [-ShowUnacknowledged <ZabbixMapShowUnacknowledged>] [-GridSize <int>] [-GridShow <bool>] [-GridAlign <bool>] [-LabelFormat <bool>] [-LabelTypeHost <ZabbixMapLabelType>] [-LabelTypeHostGroup <ZabbixMapLabelType>] [-LabelTypeTrigger <ZabbixMapLabelType>] [-LabelTypeMap <ZabbixMapLabelType>] [-LabelTypeImage <ZabbixMapLabelType>] [-LabelStringHost <string>] [-LabelStringHostGroup <string>] [-LabelStringTrigger <string>] [-LabelStringMap <string>] [-LabelStringImage <string>] [-IconMap <ZabbixReference<ZabbixIconMap>>] [-ExpandMacros <bool>] [-SeverityMin <ZabbixSeverity>] [-UserId <ulong>] [-Url <ZabbixMapUrlRequest[]>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxMap [-Name] <string> [-Width] <int> [-Private <bool>] [-ShowSuppressed <bool>] [-ExpandProblem <ZabbixMapExpandProblem>] [-Shape <ZabbixMapShapeRequest[]>] [-Line <ZabbixMapLineRequest[]>] [-Element <ZabbixMapElementRequest[]>] [-User <ZabbixMapUserRequest[]>] [-UserGroup <ZabbixMapUserGroupRequest[]>] -Height <int> [-BackgroundScale <ZabbixMapBackgroundScale>] [-ShowElementLabel <ZabbixMapShowElementLabel>] [-ShowLinkLabel <ZabbixMapShowElementLabel>] [-Link <ZabbixMapLinkRequest[]>] [-Background <ZabbixReference<ZabbixImage>>] [-LabelType <ZabbixMapLabelType>] [-LabelLocation <ZabbixMapLabelLocation>] [-Highlight <bool>] [-MarkElements <int>] [-ShowUnacknowledged <ZabbixMapShowUnacknowledged>] [-GridSize <int>] [-GridShow <bool>] [-GridAlign <bool>] [-LabelFormat <bool>] [-LabelTypeHost <ZabbixMapLabelType>] [-LabelTypeHostGroup <ZabbixMapLabelType>] [-LabelTypeTrigger <ZabbixMapLabelType>] [-LabelTypeMap <ZabbixMapLabelType>] [-LabelTypeImage <ZabbixMapLabelType>] [-LabelStringHost <string>] [-LabelStringHostGroup <string>] [-LabelStringTrigger <string>] [-LabelStringMap <string>] [-LabelStringImage <string>] [-IconMap <ZabbixReference<ZabbixIconMap>>] [-ExpandMacros <bool>] [-SeverityMin <ZabbixSeverity>] [-Owner <ZabbixReference<ZabbixUser>>] [-Url <ZabbixMapUrlRequest[]>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### AdditionalProperty
 
 ```
-New-ZbxMap [[-Name] <string>] [[-Width] <int>] [-Private <bool>] [-ShowSuppressed <bool>] [-ExpandProblem <ZabbixMapExpandProblem>] [-Shape <ZabbixMapShapeRequest[]>] [-Line <ZabbixMapLineRequest[]>] [-Element <ZabbixMapElementRequest[]>] [-User <ZabbixMapUserRequest[]>] [-UserGroup <ZabbixMapUserGroupRequest[]>] [-Height <int>] [-BackgroundScale <ZabbixMapBackgroundScale>] [-ShowElementLabel <ZabbixMapShowElementLabel>] [-ShowLinkLabel <ZabbixMapShowElementLabel>] [-Link <ZabbixMapLinkRequest[]>] [-Background <ZabbixReference<ZabbixImage>>] [-LabelType <ZabbixMapLabelType>] [-LabelLocation <ZabbixMapLabelLocation>] [-Highlight <bool>] [-MarkElements <int>] [-ShowUnacknowledged <ZabbixMapShowUnacknowledged>] [-GridSize <int>] [-GridShow <bool>] [-GridAlign <bool>] [-LabelFormat <bool>] [-LabelTypeHost <ZabbixMapLabelType>] [-LabelTypeHostGroup <ZabbixMapLabelType>] [-LabelTypeTrigger <ZabbixMapLabelType>] [-LabelTypeMap <ZabbixMapLabelType>] [-LabelTypeImage <ZabbixMapLabelType>] [-LabelStringHost <string>] [-LabelStringHostGroup <string>] [-LabelStringTrigger <string>] [-LabelStringMap <string>] [-LabelStringImage <string>] [-IconMap <ZabbixReference<ZabbixIconMap>>] [-ExpandMacros <bool>] [-SeverityMin <ZabbixSeverity>] [-UserId <ulong>] [-Url <ZabbixMapUrlRequest[]>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxMap [[-Name] <string>] [[-Width] <int>] [-Private <bool>] [-ShowSuppressed <bool>] [-ExpandProblem <ZabbixMapExpandProblem>] [-Shape <ZabbixMapShapeRequest[]>] [-Line <ZabbixMapLineRequest[]>] [-Element <ZabbixMapElementRequest[]>] [-User <ZabbixMapUserRequest[]>] [-UserGroup <ZabbixMapUserGroupRequest[]>] [-Height <int>] [-BackgroundScale <ZabbixMapBackgroundScale>] [-ShowElementLabel <ZabbixMapShowElementLabel>] [-ShowLinkLabel <ZabbixMapShowElementLabel>] [-Link <ZabbixMapLinkRequest[]>] [-Background <ZabbixReference<ZabbixImage>>] [-LabelType <ZabbixMapLabelType>] [-LabelLocation <ZabbixMapLabelLocation>] [-Highlight <bool>] [-MarkElements <int>] [-ShowUnacknowledged <ZabbixMapShowUnacknowledged>] [-GridSize <int>] [-GridShow <bool>] [-GridAlign <bool>] [-LabelFormat <bool>] [-LabelTypeHost <ZabbixMapLabelType>] [-LabelTypeHostGroup <ZabbixMapLabelType>] [-LabelTypeTrigger <ZabbixMapLabelType>] [-LabelTypeMap <ZabbixMapLabelType>] [-LabelTypeImage <ZabbixMapLabelType>] [-LabelStringHost <string>] [-LabelStringHostGroup <string>] [-LabelStringTrigger <string>] [-LabelStringMap <string>] [-LabelStringImage <string>] [-IconMap <ZabbixReference<ZabbixIconMap>>] [-ExpandMacros <bool>] [-SeverityMin <ZabbixSeverity>] [-Owner <ZabbixReference<ZabbixUser>>] [-Url <ZabbixMapUrlRequest[]>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -605,15 +605,15 @@ Lowest trigger severity shown on the map; problems below it are not displayed.
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -UserId
+### -Owner
 
-ID of the user who owns the map. Defaults to the calling user; only administrators may set another owner.
+ID of the user who owns the map. Defaults to the calling user; only administrators may set another owner. An id, a name, or the object (e.g. from Get-ZbxUser).
 
 | | |
 | --- | --- |
-| Type | `ulong` |
+| Type | `ZabbixReference<ZabbixUser>` |
 | Parameter sets | (All) |
-| Aliases | none |
+| Aliases | UserId |
 | Required | False |
 | Position | Named |
 | Default value | None |
@@ -712,7 +712,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 - `ZabbixMapShowUnacknowledged`: Bound to -ShowUnacknowledged (ByPropertyName). The map show unacknowledged values: EXTACK_OPTION_* in defines.inc.php.
 - `ZabbixReference<ZabbixIconMap>`: Bound to -IconMap (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixSeverity`: Bound to -SeverityMin (ByPropertyName). A trigger or problem severity.
-- `ulong`: Bound to -UserId (ByPropertyName).
+- `ZabbixReference<ZabbixUser>`: Bound to -Owner (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixMapUrlRequest[]`: Bound to -Url (ByPropertyName). urls of a ZabbixMapCreateRequest.
 
 ## OUTPUTS

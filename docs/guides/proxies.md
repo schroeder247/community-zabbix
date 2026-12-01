@@ -196,8 +196,12 @@ goes with the ids it went with, so the server still drops what it already has.
 
 A proxy that runs checks of its own writes each answer to `Store`, a `ZabbixValue` for the item's host and key, with
 `IsSupported = false` and the reason when the key isn't supported. The store numbers, keeps, and resends those values, as it does
-the trapper's. The [CustomProxy sample](../../samples/CustomProxy/README.md) checks its External check items so, each on its
-interval, and its [PowerShell twin](../../samples/PowerShellProxy/README.md) does it from a data provider.
+the trapper's. It takes a value for any enabled item of a monitored host in the configuration, whatever the item's type: the
+rules above for the item's type and `trapper_hosts` apply to what the trapper receives, before the store. The
+[CustomProxy sample](https://github.com/schroeder247/community-zabbix/tree/main/samples/CustomProxy) checks its External
+check items so, each on its interval, and its
+[PowerShell twin](https://github.com/schroeder247/community-zabbix/tree/main/samples/PowerShellProxy) does it from a data
+provider.
 
 `DiscoveryStore`, `AutoregistrationStore`, `AvailabilityStore`, and `TasksStore` on the proxy are where you write other rows to
 upload. They're in memory, and `null` before start and after stop. Write a discovery result with `ZabbixProxyDiscovery.WriteAsync`.

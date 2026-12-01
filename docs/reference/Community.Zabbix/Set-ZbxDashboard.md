@@ -10,19 +10,19 @@ Changes a dashboard.
 ### Pipeline (Default)
 
 ```
-Set-ZbxDashboard [-NewName <string>] [-UserId <ulong>] [-Private <bool>] [-User <ZabbixDashboardUserRequest[]>] [-UserGroup <ZabbixDashboardUserGroupRequest[]>] [-DisplayPeriod <int>] [-AutoStart <bool>] [-Page <ZabbixDashboardUpdatePageRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxDashboard [-NewName <string>] [-Owner <ZabbixReference<ZabbixUser>>] [-Private <bool>] [-User <ZabbixDashboardUserRequest[]>] [-UserGroup <ZabbixDashboardUserGroupRequest[]>] [-DisplayPeriod <int>] [-AutoStart <bool>] [-Page <ZabbixDashboardUpdatePageRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### ByName
 
 ```
-Set-ZbxDashboard [-Name] <string[]> [-NewName <string>] [-UserId <ulong>] [-Private <bool>] [-User <ZabbixDashboardUserRequest[]>] [-UserGroup <ZabbixDashboardUserGroupRequest[]>] [-DisplayPeriod <int>] [-AutoStart <bool>] [-Page <ZabbixDashboardUpdatePageRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxDashboard [-Name] <string[]> [-NewName <string>] [-Owner <ZabbixReference<ZabbixUser>>] [-Private <bool>] [-User <ZabbixDashboardUserRequest[]>] [-UserGroup <ZabbixDashboardUserGroupRequest[]>] [-DisplayPeriod <int>] [-AutoStart <bool>] [-Page <ZabbixDashboardUpdatePageRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Set-ZbxDashboard -Id <ulong[]> [-NewName <string>] [-UserId <ulong>] [-Private <bool>] [-User <ZabbixDashboardUserRequest[]>] [-UserGroup <ZabbixDashboardUserGroupRequest[]>] [-DisplayPeriod <int>] [-AutoStart <bool>] [-Page <ZabbixDashboardUpdatePageRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxDashboard -Id <ulong[]> [-NewName <string>] [-Owner <ZabbixReference<ZabbixUser>>] [-Private <bool>] [-User <ZabbixDashboardUserRequest[]>] [-UserGroup <ZabbixDashboardUserGroupRequest[]>] [-DisplayPeriod <int>] [-AutoStart <bool>] [-Page <ZabbixDashboardUpdatePageRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -94,15 +94,15 @@ Renames the dashboard to this name. Name of the dashboard.
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -UserId
+### -Owner
 
-ID of the user who owns the dashboard.
+ID of the user who owns the dashboard. An id, a name, or the object (e.g. from Get-ZbxUser).
 
 | | |
 | --- | --- |
-| Type | `ulong` |
+| Type | `ZabbixReference<ZabbixUser>` |
 | Parameter sets | (All) |
-| Aliases | none |
+| Aliases | UserId |
 | Required | False |
 | Position | Named |
 | Default value | None |
@@ -274,7 +274,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 ## INPUTS
 
 - `string`: Bound to -NewName (ByPropertyName). Text.
-- `ulong`: Bound to -UserId (ByPropertyName).
+- `ZabbixReference<ZabbixUser>`: Bound to -Owner (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `bool`: Bound to -Private (ByPropertyName), -AutoStart (ByPropertyName). True or false.
 - `ZabbixDashboardUserRequest[]`: Bound to -User (ByPropertyName). users of a ZabbixDashboardCreateRequest.
 - `ZabbixDashboardUserGroupRequest[]`: Bound to -UserGroup (ByPropertyName). userGroups of a ZabbixDashboardCreateRequest.

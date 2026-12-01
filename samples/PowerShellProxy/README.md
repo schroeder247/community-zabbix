@@ -29,9 +29,9 @@ until `Stop-ZbxActiveProxy` or the runspace closes.
   provider anew. The C# proxy's store keeps its values until the server takes them.
 - **Any ids.** The provider numbers its rows 0. The session numbers each row above every id it has sent, as a proxy must.
 - **The provider runs apart.** The session runs it on a runspace of its own, from the scriptblock's text, so the script puts
-  the inventory into that text, and `$script:` variables keep the schedule from one run to the next.
-- **The agent library is loaded by the script.** `GetNextCheck` is in `Community.Zabbix.Agent.dll`, which a proxy session
-  doesn't load, so the script loads it from the module's folder, unless the agent module already has.
+  the inventory into that text, and `$script:` variables keep the schedule from one run to the next. `GetNextCheck` is in
+  the agent library, `Community.Zabbix.Agent.dll`, which `Community.Zabbix.Proxy` loads when it's imported, so that
+  runspace finds it too.
 - **Redirects come as exceptions.** `Invoke-WebRequest -MaximumRedirection 0` reports a redirect it doesn't follow, as it does
   an error status, with an `HttpResponseException` that carries the response.
 

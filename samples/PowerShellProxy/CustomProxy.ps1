@@ -153,10 +153,5 @@ $provider = {
 }
 
 $text = $provider.ToString().Replace('<sites>', (ConvertTo-Json -InputObject $sites -Compress).Replace("'", "''"))
-# The schedule an agent keeps (ZabbixIntervalExtensions) is in the agent library, which a proxy session doesn't load: load
-# it from the module's folder unless the agent module has, and the provider's runspace finds it too.
-if (-not ('Community.Zabbix.ZabbixIntervalExtensions' -as [type])) {
-    Add-Type -Path (Join-Path (Get-Module Community.Zabbix.Proxy | Select-Object -First 1).ModuleBase 'Community.Zabbix.Agent.dll')
-}
 Start-ZbxActiveProxy -Name $ProxyName -ProxyName $ProxyName -Server $Server -RefreshInterval $RefreshInterval
 Register-ZbxActiveProxyDataProvider -Session $ProxyName -ScriptBlock ([scriptblock]::Create($text))

@@ -27,8 +27,11 @@ namespace Community.Zabbix.Proxy;
 /// an IPv4-mapped peer matching its IPv4 form. An empty list admits everyone on a 7.x protocol and no one from 8.0
 /// (by the protocol version the server announced).</item>
 /// </list>
-/// <see cref="Knows"/> is the peer-free part (the store's <c>Admit</c> predicate) and <see cref="GetRefusalReason"/> the whole
-/// rule for one request. Not modelled: the host's <c>tls_accept</c> against the connection's security (<c>zbx_host_check_permissions</c>) —
+/// <see cref="GetRefusalReason"/> is the whole rule for one request, which the intake (<see cref="CreateWriter"/>) applies
+/// before a trapped value reaches the store. <see cref="Knows"/> is the first rule alone, the store's <c>Admit</c>
+/// predicate: the store also takes what the proxy's own checks write (an External check it runs), which no request
+/// carries, so it asks for a known, enabled item of a monitored host, of any type, and leaves the type and the peer to the
+/// intake. Not modelled: the host's <c>tls_accept</c> against the connection's security (<c>zbx_host_check_permissions</c>) —
 /// the listener does not hand a handler the connection's TLS state — and macros other than user macros,
 /// <c>{HOST.HOST}</c> and <c>{HOST.NAME}</c>.
 /// </remarks>
@@ -115,15 +118,18 @@ public sealed partial class ZabbixProxyAdmission
         return new ZabbixProxyAdmission(config, protocol, peers.ToFrozenDictionary());
     }
 
-    /// <summary>The peer-free part of the rule: the host and key name an enabled item of a monitored host, of a type that takes values from outside.</summary>
+    /// <summary>
+    /// What the store takes, its <c>Admit</c> predicate: the host and key name an enabled item of a monitored host, of any
+    /// type. The proxy's own checks write their values straight to the store, an External check's as much as a trap item's;
+    /// a value from outside has passed the item's type and <c>trapper_hosts</c> at the intake (<see cref="CreateWriter"/>) first.
+    /// </summary>
     /// <param name="value">The value.</param>
-    /// <returns>Whether a request could admit it.</returns>
+    /// <returns>Whether the configuration has an enabled item of a monitored host for it.</returns>
     public bool Knows(ZabbixValue value)
     {
         ArgumentNullException.ThrowIfNull(value);
         return _config.ItemsByKey.TryGetValue((value.HostName, value.Key.ToString()), out ZabbixProxyConfigurationItem? item)
-               && item.Status == ZabbixItemStatus.Active && _config.Hosts[item.HostId].Status == ZabbixHostStatus.Enabled
-               && item.Type is ZabbixItemType.Trapper or ZabbixItemType.HttpAgent or ZabbixItemType.ZabbixActive;
+               && item.Status == ZabbixItemStatus.Active && _config.Hosts[item.HostId].Status == ZabbixHostStatus.Enabled;
     }
 
     /// <summary>The whole rule for one value of one request: why it is refused, or <see langword="null"/> when it is admitted.</summary>
@@ -158,8 +164,9 @@ public sealed partial class ZabbixProxyAdmission
     /// A writer that admits by this rule for one request and passes what it admits to <paramref name="store"/>: the
     /// trapper writes to it, so its <c>processed</c>/<c>failed</c> counts are Zabbix's. The trapper writes through a
     /// <see cref="ChannelWriter{T}"/> and the peer is the request's; the store's <c>Admit</c> predicate sees only the
-    /// value, so it can hold the peer-free part (<see cref="Knows"/>) and not <c>trapper_hosts</c>. A writer per request
-    /// is the narrowest place the peer and the request kind exist together.
+    /// value, and the proxy's own checks write there too, so it holds only the first rule (<see cref="Knows"/>), never the
+    /// item's type or <c>trapper_hosts</c>. A writer per request is the narrowest place the peer and the request kind exist
+    /// together.
     /// </summary>
     /// <param name="store">Where admitted values go.</param>
     /// <param name="request">The request kind.</param>

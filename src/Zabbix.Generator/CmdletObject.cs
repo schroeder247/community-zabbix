@@ -15,6 +15,7 @@ namespace Community.Zabbix.Generator;
 /// <param name="View">The wire fields of its read record's default table, in column order; empty when the rule over the
 /// record picks them (<see cref="ZabbixTypesEmitter.TableColumns"/>).</param>
 /// <param name="Credentials">The user name and password pairs its requests carry, each also taken as one credential.</param>
+/// <param name="ReferenceNames">The parameters its id fields take their objects by where the rule's name is another field's.</param>
 internal sealed record CmdletObject(
     string Object,
     string? Skip,
@@ -26,4 +27,5 @@ internal sealed record CmdletObject(
     NameFields? Names,
     EquatableArray<UnhiddenField> Unhidden,
     EquatableArray<string> View,
-    EquatableArray<CredentialPair> Credentials = default);
+    EquatableArray<CredentialPair> Credentials = default,
+    EquatableArray<NamedReference> ReferenceNames = default);

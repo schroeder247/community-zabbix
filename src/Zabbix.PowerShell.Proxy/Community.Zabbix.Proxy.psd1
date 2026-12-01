@@ -10,6 +10,12 @@
 # does not load the assembly. Nothing generated is checked in (docs/adr/0004-conventions.md).
 @{
     RootModule           = 'Community.Zabbix.PowerShell.Proxy.dll'
+    # The agent library, which this folder carries because the proxy library references it. An active proxy session never
+    # loads it, yet a data provider's scriptblock uses its types to keep an item's schedule as an agent does
+    # ([Community.Zabbix.ZabbixIntervalExtensions]::GetNextCheck): RequiredAssemblies loads it at the import, before the
+    # root module (about_Module_Manifests), so the provider's runspace finds them without Add-Type. Where
+    # Community.Zabbix.Agent has already loaded its copy, the same build's file, the runtime answers this load with it.
+    RequiredAssemblies   = @('Community.Zabbix.Agent.dll')
     ModuleVersion        = '1.0.0'
     GUID                 = 'c4a92d17-6e3b-4f80-b5d1-7e9a0c2f4b68'
     Author               = 'Community Zabbix contributors'

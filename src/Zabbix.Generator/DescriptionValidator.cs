@@ -96,6 +96,7 @@ internal static class DescriptionValidator
                 ValueForms = Forms(o.ValueForms, o.Object, problems),
                 Unhidden = [.. o.Unhidden.Where(u => Identifier(u.Property, o.Object, u.Wire, problems))],
                 Credentials = [.. o.Credentials.Where(c => Identifier(c.Parameter, o.Object, c.User, problems))],
+                ReferenceNames = [.. o.ReferenceNames.Where(r => Identifier(r.Parameter, o.Object, r.Wire, problems))],
             })],
             [.. cmdlets.Builders
                 .Where(b => Unique(b.Concept, concepts, "cmdlets", "builder", problems) && Identifier(b.Concept, b.Concept, null, problems))

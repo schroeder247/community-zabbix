@@ -232,6 +232,24 @@ public sealed class PassiveProxyTests
     }
 
     [Fact]
+    public async Task The_proxy_s_own_check_written_to_its_store_is_pulled_by_item_id()
+    {
+        // An External check is the proxy's own to run: its value, written to Store, is kept until the server pulls it, as a
+        // trapped value is, whatever the item's type.
+        await using Running proxy = await StartAsync();
+        await ConfigureAsync(proxy, """
+            {"full_sync":1,"config_revision":9,"data":{"hosts":{"fields":["hostid","host","status"],"data":[[10,"web-01",0]]},
+             "items":{"fields":["itemid","type","hostid","key_","status","trapper_hosts","allow_traps"],"data":[[101,10,10,"site.check",0,"",0]]}}}
+            """);
+
+        await proxy.Proxy.Store!.WriteAsync(new ZabbixValue("web-01", "site.check", "200", DateTimeOffset.FromUnixTimeSeconds(1_700_000_000)), TestContext.Current.CancellationToken);
+        JsonElement page = await PullAsync(proxy, """{"response":"success"}""");
+
+        JsonElement row = Assert.Single(page.GetProperty("history data").EnumerateArray());
+        Assert.Equal((101L, "200"), (row.GetProperty("itemid").GetInt64(), row.GetProperty("value").GetString()));
+    }
+
+    [Fact]
     public async Task A_page_pulled_again_before_the_server_took_one_goes_with_the_ids_it_went_with()
     {
         int asked = 0;
