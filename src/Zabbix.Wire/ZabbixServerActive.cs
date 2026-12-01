@@ -12,7 +12,7 @@ namespace Community.Zabbix;
 /// starts one active-checks thread per destination) — and a <c>;</c> separates the HA nodes of one destination, tried in
 /// order with failover (<c>zbx_set_data_destination_hosts</c>, <c>src/libs/zbxcfg/cfg.c</c> 853-908, 7.0/7.4/8.0 alike).
 /// Each element is a <see cref="ZabbixServerNode"/> (<c>zbx_parse_serveractive_element</c>), and an address named twice
-/// anywhere in the value is refused ("specified more than once"). The type is the list of destinations, each an ordered
+/// anywhere in the value is refused. The type is the list of destinations, each an ordered
 /// node list — exactly what <c>ZabbixFrames.Over</c> takes — so a destination composes into an exchange as it is.
 /// </summary>
 /// <remarks>
@@ -105,7 +105,7 @@ internal sealed class ZabbixServerActive : IReadOnlyList<IReadOnlyList<ZabbixSer
     public static bool TryParse(ReadOnlySpan<char> s, IFormatProvider? provider, [MaybeNullWhen(false)] out ZabbixServerActive result)
         => TryParse(s, provider, out result, out _);
 
-    /// <summary>Parses <c>ServerActive</c>, and says why it does not parse in upstream's words.</summary>
+    /// <summary>Parses <c>ServerActive</c>, and says why it does not parse.</summary>
     /// <param name="s">The value, e.g. <c>zbx1;zbx2:10052,proxy-b</c>.</param>
     /// <param name="provider">Unused: the grammar is culture-free.</param>
     /// <param name="result">The destinations.</param>
@@ -125,12 +125,12 @@ internal sealed class ZabbixServerActive : IReadOnlyList<IReadOnlyList<ZabbixSer
                 ReadOnlySpan<char> text = clusterText[element];
                 if (!ZabbixServerNode.TryParse(text, provider, out ZabbixServerNode node))
                 {
-                    error = $"error parsing the \"ServerActive\" parameter: address \"{text}\" is invalid";
+                    error = $"The ServerActive address \"{text}\" is not valid.";
                     return false;
                 }
                 if (!seen.Add(node))
                 {
-                    error = $"error parsing the \"ServerActive\" parameter: address \"{text}\" specified more than once";
+                    error = $"The ServerActive address \"{text}\" is named more than once.";
                     return false;
                 }
                 cluster.Add(node);

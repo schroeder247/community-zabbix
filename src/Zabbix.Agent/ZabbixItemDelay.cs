@@ -149,9 +149,9 @@ internal sealed class ZabbixItemDelay : IEquatable<ZabbixItemDelay>, ISpanParsab
         => TryParse(s, out result, out _);
 
     /// <summary>
-    /// Parses <paramref name="s"/> and, when it is not a delay an agent schedules, says why in upstream's words
-    /// (<c>Invalid update interval "…".</c>, <c>Invalid flexible interval "…".</c>, <c>Invalid scheduling interval "…".</c>),
-    /// which is what an agent reports as the item's not-supported reason. The grammar is <see cref="ZabbixInterval"/>'s;
+    /// Parses <paramref name="s"/> and, when it is not a delay an agent schedules, says why (<c>The update interval "…" is
+    /// not valid.</c>, and so of a flexible or a scheduling interval), which is what an agent reports as the item's
+    /// not-supported reason. The grammar is <see cref="ZabbixInterval"/>'s;
     /// an agent adds upstream's rules (<c>zbx_interval_preproc</c>): no macro, an update interval of at most a day and of 0
     /// only beside a custom interval, and a flexible interval of 0 only beside an update interval that isn't.
     /// </summary>
@@ -209,7 +209,7 @@ internal sealed class ZabbixItemDelay : IEquatable<ZabbixItemDelay>, ISpanParsab
         return true;
     }
 
-    private static string Invalid(string kind, ReadOnlySpan<char> text) => $"Invalid {kind} interval \"{text}\".";
+    private static string Invalid(string kind, ReadOnlySpan<char> text) => $"The {kind} interval \"{text}\" is not valid.";
 
     // ----- formatting and equality ------------------------------------------------------------------------------------
 

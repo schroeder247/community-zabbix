@@ -251,7 +251,7 @@ public sealed class ZabbixFileSystemItems : ZabbixItemProvider, IDisposable
     private string DeviceDiscovery()
     {
         if (!_files.IsLinux) throw ZabbixItemException.NotOnThisSystem("Linux");
-        if (!_files.DirectoryExists("/sys/class/block")) throw new ZabbixItemException("Cannot obtain device list: failed to open /dev/ directory.");
+        if (!_files.DirectoryExists("/sys/class/block")) throw new ZabbixItemException("The block devices cannot be listed: /sys/class/block does not exist.");
         return ZabbixItemSet.Json(json =>
         {
             json.WriteStartArray();

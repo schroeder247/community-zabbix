@@ -214,7 +214,7 @@ internal sealed class ZabbixGetter : IDisposable
             if (row.TryGetProperty("error", out JsonElement error))
             {
                 string reason = TextOf(error);
-                return new ZabbixAgentAnswer(key, null, reason.Length > 0 ? reason : "Not supported by Zabbix Agent");
+                return new ZabbixAgentAnswer(key, null, reason.Length > 0 ? reason : "The agent does not support the key and gave no reason.");
             }
             if (!row.TryGetProperty("value", out JsonElement value)) throw new InvalidDataException("The agent's reply row has neither a value nor an error.");
             return new ZabbixAgentAnswer(key, value.ValueKind == JsonValueKind.Null ? null : TextOf(value), null);
@@ -239,9 +239,9 @@ internal sealed class ZabbixGetter : IDisposable
             ReadOnlySpan<byte> rest = reply.Span[NotSupported.Length..];
             int separator = rest.IndexOf((byte)0);
             string reason = separator >= 0 ? Encoding.UTF8.GetString(rest[(separator + 1)..]) : string.Empty;
-            return new ZabbixAgentAnswer(key, null, reason.Length > 0 ? reason : "Not supported by Zabbix Agent");
+            return new ZabbixAgentAnswer(key, null, reason.Length > 0 ? reason : "The agent does not support the key and gave no reason.");
         }
-        if (reply.Span.SequenceEqual(AgentError)) return new ZabbixAgentAnswer(key, null, "Zabbix Agent non-critical error");   // never a value
+        if (reply.Span.SequenceEqual(AgentError)) return new ZabbixAgentAnswer(key, null, "The agent reported an error and gave no reason.");   // never a value
         return new ZabbixAgentAnswer(key, Encoding.UTF8.GetString(reply.Span), null);
     }
 

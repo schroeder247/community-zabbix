@@ -169,7 +169,7 @@ public sealed class ActiveAgentTests
         Assert.Equal(1, items[102].GetProperty("state").GetInt32());
         Assert.Equal("This agent does not answer the key.", items[102].GetProperty("value").GetString());
         Assert.Equal(1, items[103].GetProperty("state").GetInt32());                   // "1w" is not an update interval
-        Assert.Equal("Invalid update interval \"1w\".", items[103].GetProperty("value").GetString());
+        Assert.Equal("The update interval \"1w\" is not valid.", items[103].GetProperty("value").GetString());
         Assert.Equal([1L, 2L, 3L, 4L], Ids(data).Order());                            // running ids, one per value
         Assert.Contains(logs.Events, entry => entry.Id == 3205 && entry.Level == LogLevel.Warning);
     }

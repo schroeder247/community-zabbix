@@ -117,7 +117,7 @@ public sealed class AdversarialTrapperRowTests
         (string response, string info) = await SendAsync(trapper, frame);
 
         Assert.Equal("failed", response);
-        Assert.Equal("not a sender data request", info);
+        Assert.Equal("the request is not sender data", info);
         Assert.Equal(0, store.Count);
     }
 

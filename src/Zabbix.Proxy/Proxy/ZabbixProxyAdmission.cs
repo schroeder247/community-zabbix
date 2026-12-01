@@ -193,7 +193,7 @@ public sealed partial class ZabbixProxyAdmission
     /// <param name="value">The value.</param>
     /// <param name="request">The request that carried it: <c>sender data</c> or <c>agent data</c>.</param>
     /// <param name="peer">Who sent it.</param>
-    /// <returns>The refusal in Zabbix's words, or <see langword="null"/>.</returns>
+    /// <returns>The refusal, or <see langword="null"/>.</returns>
     public string? GetRefusalReason(ZabbixValue value, string request, IPAddress? peer)
     {
         ArgumentNullException.ThrowIfNull(value);
@@ -214,7 +214,7 @@ public sealed partial class ZabbixProxyAdmission
         }
         return _peers.TryGetValue(item.ItemId, out PeerList? allowed) && allowed.Contains(peer, _names)
             ? null
-            : $"connection from \"{peer}\" rejected, allowed hosts: \"{string.Join(',', item.TrapperHosts)}\"";
+            : $"the peer {peer} is not one of the item's allowed hosts \"{string.Join(',', item.TrapperHosts)}\"";
     }
 
     /// <summary>

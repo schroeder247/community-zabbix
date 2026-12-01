@@ -172,17 +172,17 @@ public sealed class ZabbixWebItems : ZabbixItemProvider
     // web.certificate.get (src/go/plugins/web/certificate): hostname, port, address.
     private async ValueTask<string> CertificateAsync(ZabbixItemKey key, CancellationToken cancellationToken)
     {
-        if (key.Parameters.Count == 0 || ZabbixItemSet.Parameter(key, 0).Length == 0) throw new ZabbixItemException("Invalid parameters: too few parameters.");
-        if (key.Parameters.Count > 3) throw new ZabbixItemException("Invalid parameters: too many parameters.");
+        if (key.Parameters.Count == 0 || ZabbixItemSet.Parameter(key, 0).Length == 0) throw new ZabbixItemException("The key needs its first parameter, the domain.");
+        if (key.Parameters.Count > 3) throw new ZabbixItemException("The key takes at most three parameters.");
         string domain = ZabbixItemSet.Parameter(key, 0);
         if (Uri.TryCreate(domain, UriKind.Absolute, out Uri? url) && url.Scheme == Uri.UriSchemeHttps) domain = url.Host;
         string portText = ZabbixItemSet.Parameter(key, 1);
         int port = url is { IsDefaultPort: false } ? url.Port : 443;
         if (portText.Length > 0)
-            port = ushort.TryParse(portText, NumberStyles.None, CultureInfo.InvariantCulture, out ushort parsed) ? parsed : throw new ZabbixItemException("Invalid parameters: invalid port.");
+            port = ushort.TryParse(portText, NumberStyles.None, CultureInfo.InvariantCulture, out ushort parsed) ? parsed : throw new ZabbixItemException("The second parameter is not a port.");
         string address = ZabbixItemSet.Parameter(key, 2) is { Length: > 0 } a ? a : domain;
         if (IPAddress.TryParse(address.Trim('[', ']'), out IPAddress? ip) && ip.AddressFamily == AddressFamily.InterNetworkV6)
-            throw new ZabbixItemException($"Invalid parameters: {address} can not be ipv6.");
+            throw new ZabbixItemException($"The address {address} is IPv6, which this key does not take.");
         X509Certificate2 leaf;
         var intermediates = new X509Certificate2Collection();
         try
@@ -201,12 +201,12 @@ public sealed class ZabbixWebItems : ZabbixItemProvider
             await using (tls.ConfigureAwait(false))
             {
                 await tls.AuthenticateAsClientAsync(new SslClientAuthenticationOptions { TargetHost = domain }, cancellationToken).ConfigureAwait(false);
-                leaf = X509CertificateLoader.LoadCertificate((tls.RemoteCertificate ?? throw new ZabbixItemException("Cannot fetch data.")).GetRawCertData());
+                leaf = X509CertificateLoader.LoadCertificate((tls.RemoteCertificate ?? throw new ZabbixItemException("The server sent no certificate.")).GetRawCertData());
             }
         }
         catch (Exception failed) when (failed is SocketException or IOException or System.Security.Authentication.AuthenticationException)
         {
-            throw new ZabbixItemException($"Cannot fetch data: failed to dial TLS certificate: {failed.Message}", failed);
+            throw new ZabbixItemException($"The TLS connection to read the certificate failed: {failed.Message}", failed);
         }
         using (leaf)
         {

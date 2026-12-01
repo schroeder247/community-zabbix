@@ -36,17 +36,17 @@ public sealed class ServerActiveTests
     }
 
     [Theory]
-    [InlineData("zbx1;zbx1", "specified more than once")]
-    [InlineData("zbx1,zbx1:10051", "specified more than once")]                          // the same address in two destinations
-    [InlineData("zbx1;;zbx2", "is invalid")]
-    [InlineData("zbx1,", "is invalid")]
-    [InlineData("a b", "is invalid")]
-    [InlineData("", "is invalid")]
-    public void A_value_upstream_refuses_is_refused_in_upstreams_words(string text, string reason)
+    [InlineData("zbx1;zbx1", "is named more than once")]
+    [InlineData("zbx1,zbx1:10051", "is named more than once")]                           // the same address in two destinations
+    [InlineData("zbx1;;zbx2", "is not valid")]
+    [InlineData("zbx1,", "is not valid")]
+    [InlineData("a b", "is not valid")]
+    [InlineData("", "is not valid")]
+    public void A_value_upstream_refuses_is_refused_with_its_reason(string text, string reason)
     {
         Assert.False(ZabbixServerActive.TryParse(text, CultureInfo.InvariantCulture, out _, out string? error));
         Assert.Contains(reason, error, StringComparison.Ordinal);
-        Assert.StartsWith("error parsing the \"ServerActive\" parameter", error, StringComparison.Ordinal);
+        Assert.StartsWith("The ServerActive address", error, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -129,7 +129,7 @@ public sealed class ServerActiveTests
 
         OptionsValidationException failure = Assert.Throws<OptionsValidationException>(() => provider.GetRequiredService<IOptionsMonitor<ZabbixPushAgentOptions>>().Get("edge"));
 
-        Assert.Contains(failure.Failures, message => message.Contains("specified more than once", StringComparison.Ordinal));
+        Assert.Contains(failure.Failures, message => message.Contains("is named more than once", StringComparison.Ordinal));
     }
 
     [Fact]

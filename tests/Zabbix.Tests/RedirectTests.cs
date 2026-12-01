@@ -132,7 +132,7 @@ public sealed class RedirectTests
 
         IOException failed = await Assert.ThrowsAnyAsync<IOException>(async () => await exchange("{}"u8.ToArray(), TestContext.Current.CancellationToken));
 
-        Assert.Contains("sequential redirect responses detected", failed.Message, StringComparison.Ordinal);
+        Assert.Contains("redirected a second time", failed.Message, StringComparison.Ordinal);
         Assert.Equal("redirect", ZabbixErrorType.Of(failed));
         Assert.Equal(0, third.Frames.Reader.Count);
         Assert.Contains(logs.GetSnapshot(), record => record.Id.Id == 1111 && record.Level == LogLevel.Debug);
@@ -149,7 +149,7 @@ public sealed class RedirectTests
         await exchange("{}"u8.ToArray(), TestContext.Current.CancellationToken);                                        // revision 5 followed
         IOException stale = await Assert.ThrowsAnyAsync<IOException>(async () => await exchange("{}"u8.ToArray(), TestContext.Current.CancellationToken));
 
-        Assert.Contains("connection was reset because of service being offline", stale.Message, StringComparison.Ordinal);
+        Assert.Contains("older than the one the exchange follows", stale.Message, StringComparison.Ordinal);
         Assert.Equal(0, elsewhere.Frames.Reader.Count);
     }
 

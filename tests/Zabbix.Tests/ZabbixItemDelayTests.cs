@@ -89,11 +89,11 @@ public sealed class ZabbixItemDelayTests
         => Assert.Equal(scheduling, ZabbixItemDelay.Parse(text, CultureInfo.InvariantCulture).IsScheduling);
 
     [Theory]
-    [InlineData("0", "Invalid update interval \"0\".")]
-    [InlineData("1w", "Invalid update interval \"1w\".")]
-    [InlineData("1;0x1-6,00:00-23:00", "Invalid flexible interval \"0x1-6,00:00-23:00\".")]
-    [InlineData("1;x", "Invalid scheduling interval \"x\".")]
-    [InlineData("0;0/1-6,00:00-23:00", "Invalid flexible interval \"0/1-6,00:00-23:00\".")]
+    [InlineData("0", "The update interval \"0\" is not valid.")]
+    [InlineData("1w", "The update interval \"1w\" is not valid.")]
+    [InlineData("1;0x1-6,00:00-23:00", "The flexible interval \"0x1-6,00:00-23:00\" is not valid.")]
+    [InlineData("1;x", "The scheduling interval \"x\" is not valid.")]
+    [InlineData("0;0/1-6,00:00-23:00", "The flexible interval \"0/1-6,00:00-23:00\" is not valid.")]
     public void A_bad_delay_fails_in_upstream_s_words(string text, string message)
         => Assert.Equal(message, Assert.Throws<FormatException>(() => ZabbixItemDelay.Parse(text, CultureInfo.InvariantCulture)).Message);
 
@@ -229,10 +229,10 @@ public sealed class ZabbixItemDelayTests
     }
 
     [Theory]
-    [InlineData("{$DELAY}", "Invalid update interval \"{$DELAY}\".")]
-    [InlineData("1m;10s/{$OFFICE_HOURS}", "Invalid flexible interval \"10s/{$OFFICE_HOURS}\".")]
-    [InlineData("1w", "Invalid update interval \"1w\".")]
-    [InlineData("0", "Invalid update interval \"0\".")]
+    [InlineData("{$DELAY}", "The update interval \"{$DELAY}\" is not valid.")]
+    [InlineData("1m;10s/{$OFFICE_HOURS}", "The flexible interval \"10s/{$OFFICE_HOURS}\" is not valid.")]
+    [InlineData("1w", "The update interval \"1w\" is not valid.")]
+    [InlineData("0", "The update interval \"0\" is not valid.")]
     public void An_interval_an_agent_does_not_schedule_fails_in_upstream_s_words(string text, string message)
         => Assert.Equal(message, Assert.Throws<FormatException>(() => ZabbixInterval.Parse(text).GetNextCheck(DateTimeOffset.UnixEpoch, TimeZoneInfo.Utc)).Message);
 

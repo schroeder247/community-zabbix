@@ -294,7 +294,7 @@ public sealed partial class ZabbixSystemItems : ZabbixItemProvider, IDisposable
         {
             "full" => _files.ReadFirstLine("/proc/version"),
             "short" => _files.ReadFirstLine("/proc/version_signature"),
-            _ => OsName() ?? throw new ZabbixItemException("Cannot open /etc/issue.net."),
+            _ => OsName() ?? throw new ZabbixItemException("The file /etc/issue.net cannot be read."),
         };
     }
 
@@ -625,7 +625,7 @@ public sealed partial class ZabbixSystemItems : ZabbixItemProvider, IDisposable
     {
         if (!_files.IsLinux && OperatingSystem.IsMacOS() && macName is not null) return ZabbixItemSet.Integer(ZabbixMacCalls.Int32(macName));
         if (!_files.IsLinux) throw ZabbixItemException.NotOnThisSystem(macName is null ? "Linux" : "Linux and macOS");
-        return ZabbixItemSet.Integer(_files.ReadNumber(path, $"Cannot obtain data from {path}."));
+        return ZabbixItemSet.Integer(_files.ReadNumber(path, $"The file {path} does not start with a number."));
     }
 
     // vm_memory_size (linux/memory.c): sysinfo()'s figures are /proc/meminfo's MemTotal, MemFree and Buffers.

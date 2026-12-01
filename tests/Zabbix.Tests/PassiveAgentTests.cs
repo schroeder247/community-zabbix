@@ -149,10 +149,10 @@ public sealed class PassiveAgentTests
     }
 
     [Theory]
-    [InlineData("""{"request":"active checks","data":[{"key":"agent.ping","timeout":3}]}""", "unknown request \"active checks\"")]
-    [InlineData("""{"data":[{"key":"agent.ping","timeout":3}]}""", "cannot find the \"request\" object in the received JSON object")]
-    [InlineData("""{"request":"passive checks"}""", "cannot find the \"data\" array in the received JSON object")]
-    [InlineData("""{"request":"passive checks","data":[]}""", "received empty \"data\" tag")]
+    [InlineData("""{"request":"active checks","data":[{"key":"agent.ping","timeout":3}]}""", "The request \"active checks\" is not one this agent answers.")]
+    [InlineData("""{"data":[{"key":"agent.ping","timeout":3}]}""", "The request has no \"request\" field.")]
+    [InlineData("""{"request":"passive checks"}""", "The request has no \"data\" array.")]
+    [InlineData("""{"request":"passive checks","data":[]}""", "The request's \"data\" array is empty.")]
     public async Task A_json_request_that_is_not_a_passive_check_is_answered_in_json_with_the_reason(string request, string reason)
     {
         // listener.c 8.0:54-144 answers such a request in JSON, so the agent does too, not in plaintext.
@@ -173,7 +173,7 @@ public sealed class PassiveAgentTests
 
         using JsonDocument answer = JsonDocument.Parse(await agent.Handler(new ZabbixRequest(Encoding.UTF8.GetBytes($$"""{"request":"passive checks","data":[{"key":"agent.ping","timeout":{{timeout}}}]}"""), null), TestContext.Current.CancellationToken));
 
-        Assert.Equal("Unsupported timeout value.", answer.RootElement.GetProperty("data")[0].GetProperty("error").GetString());
+        Assert.Equal("The timeout is not from 1 to 600 seconds.", answer.RootElement.GetProperty("data")[0].GetProperty("error").GetString());
     }
 
     [Fact]

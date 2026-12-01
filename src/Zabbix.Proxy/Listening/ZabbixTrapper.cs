@@ -90,7 +90,7 @@ internal sealed partial class ZabbixTrapperJson : JsonSerializerContext
 /// </remarks>
 public sealed class ZabbixTrapper
 {
-    private static readonly ReadOnlyMemory<byte> s_notATrapperRequest = Encoding.UTF8.GetBytes("""{"response":"failed","info":"not a sender data request"}""");
+    private static readonly ReadOnlyMemory<byte> s_notATrapperRequest = Encoding.UTF8.GetBytes("""{"response":"failed","info":"the request is not sender data"}""");
 
     /// <summary>The counter of values a trapper took or refused, tagged <see cref="OutcomeTag"/>.</summary>
     public const string ValuesInstrument = "zabbix.listener.trapper.values";
@@ -201,7 +201,7 @@ public sealed class ZabbixTrapper
     {
         if (frame.Data is null) return Answer("success", 0, 0, started);                      // no "data": upstream answers success
         if (frame.Session is { } token && token.Length != SessionTokenLength) return Refuse(request, string.Create(CultureInfo.InvariantCulture, $"invalid session token length {token.Length}"));
-        if (frame.Host is not { } host) return Refuse(request, "cannot find \"host\" token");
+        if (frame.Host is not { } host) return Refuse(request, "the agent data names no host");
         if (!items.TryGetHost(host, out ulong hostId))
             return JsonSerializer.SerializeToUtf8Bytes(new ZabbixTrapperResponse("success", $"unknown host '{host}'"), ZabbixTrapperJson.Default.ZabbixTrapperResponse);
 

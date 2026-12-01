@@ -77,7 +77,7 @@ public sealed class ProxyAdmissionTests
         Assert.Null(rule.GetRefusalReason(value, "sender data", IPAddress.Loopback));
         Assert.Null(rule.GetRefusalReason(value, "sender data", IPAddress.Parse("::ffff:127.0.0.1")));
         Assert.Null(rule.GetRefusalReason(value, "sender data", IPAddress.IPv6Loopback));
-        Assert.StartsWith("connection from \"192.0.2.7\" rejected", rule.GetRefusalReason(value, "sender data", IPAddress.Parse("192.0.2.7")), StringComparison.Ordinal);
+        Assert.StartsWith("the peer 192.0.2.7 is not one of the item's allowed hosts", rule.GetRefusalReason(value, "sender data", IPAddress.Parse("192.0.2.7")), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -125,7 +125,7 @@ public sealed class ProxyAdmissionTests
         ZabbixProxyAdmission outage = await next.NextAsync(config, V70, resolve, TestContext.Current.CancellationToken);
         ZabbixProxyAdmission revised = await outage.NextAsync(Config("""[100,2,10,"k",0,"collector.example",0],[101,2,10,"other",0,"",0]"""), V70, resolve, TestContext.Current.CancellationToken);
 
-        Assert.StartsWith("connection from \"192.0.2.50\" rejected", admitted.GetRefusalReason(value, "sender data", sender), StringComparison.Ordinal);
+        Assert.StartsWith("the peer 192.0.2.50 is not one of the item's allow", admitted.GetRefusalReason(value, "sender data", sender), StringComparison.Ordinal);
         Assert.Null(next.GetRefusalReason(value, "sender data", sender));
         Assert.Null(outage.GetRefusalReason(value, "sender data", sender));
         Assert.Null(revised.GetRefusalReason(value, "sender data", sender));

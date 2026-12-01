@@ -810,8 +810,9 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
 - **One rule for a failure's log level.** A failure handed back to the caller is Debug, a refusal is Warning, a failure
   a loop retries on its next turn is Warning, and one that loses work for good or stops a component is Error
   (`decisions.md`). So the wire's handed-back redirects, stopped sends, unfollowed redirects and failed agent reads
-  (1008, 1009, 1111, 1201) are Debug, a failed watcher tick (5003) is Warning, and a proxy task result the store drops is
-  Error and moves into the history-and-tasks block as 7019; the stats provider's failure is now 7033.
+  (1008, 1009, 1111, 1201) are Debug, and the module writes them to the debug stream instead of `-Verbose`. A failed
+  watcher tick (5003) is Warning, and a proxy task result the store drops is Error. Breaking: that event moves from 7021
+  to 7019, in the history-and-tasks block, and the stats provider's failure from 7019 to 7033.
 - **The wire's exchanges.** A read from an agent over the getter's own connection may take the check's timeout and a
   second more once connected, as `zabbix_get` gives it, so a slow check is no longer cut short and asked again. A wire
   client reads certificate mode's files once for every connection, outside its lock, and keeps one getter per agent
@@ -835,6 +836,11 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   reading thread, and a stream that has already ended gets no `StopTracing`. A diagnostics pipe that accepts no
   connection within five seconds fails, saying it's busy or gone; on Windows the agent waited forever. The meter naming
   rules are one piece the agent's meter listener shares.
+- **The SDK's own words.** Texts the SDK reproduced from Zabbix are now its own sentences with the same facts: the
+  redirect failures, `ServerActive` parse errors, an active agent's invalid-interval and invalid-key reasons, the
+  getter's reasons for an agent that gave none, the passive check responder's and the trapper's replies, the proxy's
+  `active checks` and allowed-hosts refusals, the TLS acceptor's refusals and several bundled items' reasons. A
+  conformance test holds the libraries to a deny-list of Zabbix's messages.
 
 ### Known limitations
 

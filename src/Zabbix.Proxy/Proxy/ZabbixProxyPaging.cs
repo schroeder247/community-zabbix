@@ -149,7 +149,7 @@ internal static class ZabbixProxyPaging
             if (config.ConfigurationRevision != 0 && address is not null)
                 autoregistrations.Offer(host, ask.HostMetadata, address.IsIPv4MappedToIPv6 ? address.MapToIPv4() : address, ask.Port is >= 0 and <= ushort.MaxValue ? ask.Port : null,
                     autoregistrationStore);
-            return ActiveChecksFailed($"host [{host}] not found");
+            return ActiveChecksFailed($"host \"{host}\" is not in the configuration");
         }
         if (found.Status != ZabbixHostStatus.Enabled) return ActiveChecksFailed($"host \"{host}\" not monitored");
 

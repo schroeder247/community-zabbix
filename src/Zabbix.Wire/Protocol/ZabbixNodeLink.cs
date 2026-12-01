@@ -35,11 +35,11 @@ namespace Community.Zabbix.Protocol;
 /// </remarks>
 internal sealed class ZabbixNodeLink : IDisposable
 {
-    /// <summary>What upstream says when a redirect is older than the one followed.</summary>
-    internal const string StaleRedirect = "connection was reset because of service being offline";
+    /// <summary>Why a redirect older than the one followed is not followed.</summary>
+    internal const string StaleRedirect = "The redirect is older than the one the exchange follows.";
 
-    /// <summary>What upstream says when one exchange is redirected twice.</summary>
-    internal const string SequentialRedirects = "sequential redirect responses detected";
+    /// <summary>Why a second redirect in one exchange is not followed.</summary>
+    internal const string SequentialRedirects = "The exchange was redirected a second time; it follows one redirect.";
 
     /// <summary>The key under which a failure names its node in <see cref="Exception.Data"/>.</summary>
     internal const string NodeDataKey = "Zabbix.Node";

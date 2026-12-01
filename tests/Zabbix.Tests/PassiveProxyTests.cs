@@ -413,7 +413,7 @@ public sealed class PassiveProxyTests
         JsonElement answer = await agent.ReceiveAsync();
 
         Assert.Equal("failed", answer.GetProperty("response").GetString());
-        Assert.Equal("host [nowhere] not found", answer.GetProperty("info").GetString());
+        Assert.Equal("host \"nowhere\" is not in the configuration", answer.GetProperty("info").GetString());
     }
 
     [Fact]
@@ -444,7 +444,7 @@ public sealed class PassiveProxyTests
         await AskAsync(proxy, """{"request":"active checks","host":"agent-01"}""");
         JsonElement page = await PullAsync(proxy, """{"response":"success"}""");
 
-        Assert.Equal(("failed", "host [new-host] not found"), (first.GetProperty("response").GetString(), first.GetProperty("info").GetString()));
+        Assert.Equal(("failed", "host \"new-host\" is not in the configuration"), (first.GetProperty("response").GetString(), first.GetProperty("info").GetString()));
         Assert.Equal("failed", again.GetProperty("response").GetString());
         JsonElement row = Assert.Single(page.GetProperty("auto registration").EnumerateArray());
         Assert.Equal(("new-host", "linux", "127.0.0.1"), (row.GetProperty("host").GetString(), row.GetProperty("host_metadata").GetString(), row.GetProperty("ip").GetString()));

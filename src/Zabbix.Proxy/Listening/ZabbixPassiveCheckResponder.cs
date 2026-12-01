@@ -90,16 +90,16 @@ public sealed class ZabbixPassiveCheckResponder
             ZabbixPassiveCheckRequest? frame;
             try { frame = JsonSerializer.Deserialize(payload.Span, ZabbixPassiveAgentJson.Default.ZabbixPassiveCheckRequest); }
             catch (JsonException unreadable) { return ErrorReply($"cannot read the passive checks request: {unreadable.Message}"); }
-            if (frame?.Request is not { } kind) return ErrorReply("cannot find the \"request\" object in the received JSON object");
-            if (kind != "passive checks") return ErrorReply($"unknown request \"{kind}\"");
-            if (frame.Data is null) return ErrorReply("cannot find the \"data\" array in the received JSON object");
-            if (frame.Data.Count == 0) return ErrorReply("received empty \"data\" tag");
+            if (frame?.Request is not { } kind) return ErrorReply("The request has no \"request\" field.");
+            if (kind != "passive checks") return ErrorReply($"The request \"{kind}\" is not one this agent answers.");
+            if (frame.Data is null) return ErrorReply("The request has no \"data\" array.");
+            if (frame.Data.Count == 0) return ErrorReply("The request's \"data\" array is empty.");
             var results = new List<ZabbixPassiveCheckResult>(frame.Data.Count);
             foreach (ZabbixPassiveCheckItem item in frame.Data)
             {
                 if (item.Timeout is < 1 or > 600)
                 {
-                    results.Add(new ZabbixPassiveCheckResult(null, "Unsupported timeout value."));   // zbx_validate_item_timeout
+                    results.Add(new ZabbixPassiveCheckResult(null, "The timeout is not from 1 to 600 seconds."));   // zbx_validate_item_timeout
                     continue;
                 }
                 ZabbixAgentAnswer answer = await AnswerAsync(item.Key, item.Timeout is { } seconds ? TimeSpan.FromSeconds(seconds) : CheckTimeout, classic: false, cancellationToken).ConfigureAwait(false);
@@ -117,7 +117,7 @@ public sealed class ZabbixPassiveCheckResponder
     // The key's answer as the request's form sends it, logged so: the classic form answers a key without a value not supported.
     private async ValueTask<ZabbixAgentAnswer> AnswerAsync(string? text, TimeSpan timeout, bool classic, CancellationToken cancellationToken)
     {
-        if (!ZabbixItemKey.TryParse(text, out ZabbixItemKey key)) return ZabbixAgentAnswer.NotSupported(default, "Invalid item key format.");
+        if (!ZabbixItemKey.TryParse(text, out ZabbixItemKey key)) return ZabbixAgentAnswer.NotSupported(default, "The item key cannot be parsed.");
         ZabbixAgentAnswer answer = await _handlers.AnswerLoggedAsync(key, timeout, _time, _logger, cancellationToken).ConfigureAwait(false);
         if (classic && answer is { IsSupported: true, Value: null }) answer = ZabbixAgentAnswer.NotSupported(key, NoValueYet);
         ListenerLog.PassiveCheckAnswered(_logger, key, !answer.IsSupported ? "not supported" : answer.Value is null ? "no value" : "a value");

@@ -1,6 +1,7 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.Reflection;
+using System.Text.RegularExpressions;
 using Community.Zabbix.Tests.Conformance;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -110,6 +111,86 @@ public sealed partial class DesignConformanceTests
             """, "src/X/A.cs");
 
         Assert.Equal(["A.cs:3: s"], ClassifiedValuesInMessages([tree]));
+    }
+
+    /// <summary>
+    /// A message the libraries write is the SDK's own words (CONTRIBUTING, "Design standard"; ADR 0009's amendment of
+    /// 2026-11-03): Zabbix's texts are AGPL-3.0, and a reason the SDK sends reaches the server and its frontend. No rule can
+    /// recognize upstream wording, so this one holds every string literal in the libraries, an interpolated one read with
+    /// its holes, to Zabbix's own messages that the SDK once reproduced.
+    /// </summary>
+    [Fact]
+    public void No_literal_reproduces_a_zabbix_message()
+        => AssertNone(UpstreamMessages(Sources.Library));
+
+    [Fact]
+    public void The_upstream_message_rule_finds_zabbix_s_words_in_a_literal_and_an_interpolation()
+    {
+        SyntaxTree tree = Sources.ParseText("""
+            class A
+            {
+                const string Stale = "connection was reset because of service being offline";
+                string M(string kind, string text) => $"Invalid {kind} interval \"{text}\".";
+                string N(string host) => $"The host \"{host}\" is not in the configuration.";
+            }
+            """, "src/X/A.cs");
+
+        Assert.Equal(["A.cs:3", "A.cs:4"], UpstreamMessages([tree]).Select(offender => offender[..offender.IndexOf(' ', StringComparison.Ordinal)].TrimEnd(':')));
+    }
+
+    /// <summary>
+    /// Zabbix's own messages, as patterns over a literal's text (an interpolation's holes read as <c>{expression}</c>):
+    /// the redirect, <c>ServerActive</c>, update interval, item key and getter texts (push-07), and the proxy's and the
+    /// bundled items' (X-06).
+    /// </summary>
+    private static readonly Regex[] ZabbixMessages = [.. new[]
+    {
+        "connection was reset because of service being offline",
+        "sequential redirect responses detected",
+        "error parsing the \"ServerActive\" parameter",
+        @"Invalid (update|flexible|scheduling|\{[^}]*\}) interval",
+        "Invalid item key format",
+        "Not supported by Zabbix Agent",
+        "Zabbix Agent non-critical error",
+        @"^\{[^}]*\} cannot be opened: ",
+        "rejected, allowed hosts",
+        "connections are not allowed",
+        "in the received JSON object",
+        "unknown request \"",
+        "received empty \"data\" tag",
+        "Unsupported timeout value",
+        "not a sender data request",
+        "cannot find \"host\" token",
+        @"host \[[^\]]*\] not found",
+        "Invalid parameters: ",
+        "Cannot fetch data",
+        "Cannot open /etc/issue.net",
+        "Cannot obtain (data from|device list)",
+        "Cannot read cpu utilization data",
+    }.Select(pattern => new Regex(pattern, RegexOptions.CultureInvariant))];
+
+    /// <summary>Every string literal in <paramref name="trees"/> that matches one of <see cref="ZabbixMessages"/>: <c>file:line: pattern</c>.</summary>
+    internal static IEnumerable<string> UpstreamMessages(IEnumerable<SyntaxTree> trees)
+    {
+        foreach (SyntaxTree tree in trees)
+        {
+            foreach (SyntaxNode node in tree.GetRoot().DescendantNodes())
+            {
+                string? text = node switch
+                {
+                    LiteralExpressionSyntax { RawKind: (int)SyntaxKind.StringLiteralExpression or (int)SyntaxKind.Utf8StringLiteralExpression } literal => literal.Token.ValueText,
+                    InterpolatedStringExpressionSyntax interpolated => string.Concat(interpolated.Contents.Select(content => content switch
+                    {
+                        InterpolatedStringTextSyntax part => part.TextToken.ValueText,
+                        InterpolationSyntax hole => "{" + hole.Expression + "}",
+                        _ => string.Empty,
+                    })),
+                    _ => null,
+                };
+                if (text is not null && ZabbixMessages.FirstOrDefault(pattern => pattern.IsMatch(text)) is { } matched)
+                    yield return $"{Where(tree, node)}: {matched}";
+            }
+        }
     }
 
     /// <summary>Every message argument of an exception the libraries construct that is not a sentence: <c>file:line: text</c>.</summary>

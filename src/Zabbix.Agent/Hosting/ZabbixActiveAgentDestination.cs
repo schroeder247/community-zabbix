@@ -464,7 +464,7 @@ internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IA
         {
             if (!ZabbixItemKey.TryParse(assignment.Key.ToString(), out ZabbixItemKey key))
             {
-                Admit(assignment.ItemId, "Invalid item key format.", supported: false, now);
+                Admit(assignment.ItemId, "The item key cannot be parsed.", supported: false, now);
                 continue;
             }
             if (!ZabbixItemDelay.TryParse(assignment.Delay.ToString(), out ZabbixItemDelay? delay, out string? error))

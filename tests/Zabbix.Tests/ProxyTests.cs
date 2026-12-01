@@ -696,7 +696,7 @@ public sealed class ProxyTests
 
         Assert.Equal(("success", "unknown host 'nobody'"), (unknown.GetProperty("response").GetString(), Info(unknown)));     // success: the agent does not retry
         Assert.Equal(("failed", "invalid session token length 3"), (shortSession.GetProperty("response").GetString(), Info(shortSession)));
-        Assert.Equal(("failed", "cannot find \"host\" token"), (hostless.GetProperty("response").GetString(), Info(hostless)));
+        Assert.Equal(("failed", "the agent data names no host"), (hostless.GetProperty("response").GetString(), Info(hostless)));
         // A trapper item, an unknown item, an item of a host not monitored, a row without an item id: failed; the rest processed.
         Assert.Equal(("success", "processed: 1; failed: 4; total: 5"), (mixed.GetProperty("response").GetString(), Counts(mixed)));
         Assert.Equal("ok", (await UploadedAsync(server, itemId: 101, count: 1))[0].GetProperty("value").GetString());

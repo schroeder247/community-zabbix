@@ -341,7 +341,7 @@ public sealed class WireTests
         Assert.False(unknown.IsSupported);
         Assert.Equal("Unsupported item key.", unknown.Error);
         Assert.False(broken.IsSupported);
-        Assert.Equal("Zabbix Agent non-critical error", broken.Error);
+        Assert.Equal("The agent reported an error and gave no reason.", broken.Error);
         Assert.Equal("""{"request":"passive checks","data":[{"key":"agent.ping","timeout":3}]}""", requests.First());
         Assert.Equal(["agent.ping", "no.such.key", "broken"], requests.Skip(1));             // plaintext from then on, remembered
         Assert.Equal(3, logs.GetSnapshot().Count(record => record.Id.Id == 1200));
@@ -351,7 +351,7 @@ public sealed class WireTests
     [InlineData("""{"version":"7.0.0","variant":1,"data":[{"value":"1"}]}""", "1", null)]
     [InlineData("""{"version":"7.0.0","variant":1,"data":[{"value":null}]}""", null, null)]
     [InlineData("""{"version":"7.0.0","variant":1,"data":[{"error":"Unsupported item key."}]}""", null, "Unsupported item key.")]
-    [InlineData("""{"version":"7.0.0","variant":1,"data":[{"error":""}]}""", null, "Not supported by Zabbix Agent")]
+    [InlineData("""{"version":"7.0.0","variant":1,"data":[{"error":""}]}""", null, "The agent does not support the key and gave no reason.")]
     public async Task The_getter_reads_a_7_0_agent_s_json_answer_as_upstream_does(string reply, string? value, string? error)
     {
         using var getter = new ZabbixGetter((_, _) => ValueTask.FromResult<ReadOnlyMemory<byte>>(Encoding.UTF8.GetBytes(reply)), "scripted");

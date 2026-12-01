@@ -23,7 +23,7 @@ namespace Community.Zabbix.Listening;
 /// <remarks>
 /// <para>A first byte of <c>0x16</c> is a TLS handshake record; anything else is a plain Zabbix frame. A hello offering
 /// a PSK key exchange goes to the PSK server here, any other to the certificate server
-/// (<see cref="ZabbixTls.WrapServerAsync"/>); a kind outside the set is refused with upstream's words. The hello is read
+/// (<see cref="ZabbixTls.WrapServerAsync"/>); a kind outside the set is refused. The hello is read
 /// here because <see cref="System.Net.Security.SslStream"/> has no PSK and its <c>ServerOptionsSelectionCallback</c> never
 /// sees the offered suites, while one BouncyCastle server for both would move certificate trust off
 /// <see cref="System.Security.Cryptography.X509Certificates.X509Chain"/>; so the ClientHello is peeked (nothing consumed)
@@ -105,12 +105,12 @@ internal sealed class ZabbixTlsAcceptor : IDisposable
         if (kind != HandshakeRecord)
         {
             if (!_accept.HasFlag(ZabbixTlsAcceptModes.Unencrypted))
-                throw new ZabbixConnectionRefusedException("Unencrypted connections are not allowed.", ZabbixListenerRejection.UnencryptedNotAllowed);
+                throw new ZabbixConnectionRefusedException("This listener does not accept unencrypted connections.", ZabbixListenerRejection.UnencryptedNotAllowed);
             return new ZabbixAcceptedConnection(transport, ZabbixTlsAcceptModes.Unencrypted, null);
         }
         const ZabbixTlsAcceptModes tlsKinds = ZabbixTlsAcceptModes.Psk | ZabbixTlsAcceptModes.Certificate;
         ZabbixTlsAcceptModes allowed = _accept & tlsKinds;
-        if (allowed == 0) throw new ZabbixConnectionRefusedException("TLS connections are not allowed.", ZabbixListenerRejection.TlsNotAllowed);
+        if (allowed == 0) throw new ZabbixConnectionRefusedException("This listener does not accept TLS connections.", ZabbixListenerRejection.TlsNotAllowed);
         bool psk = allowed == tlsKinds ? await OffersPskAsync(transport.Input, cancellationToken).ConfigureAwait(false) : allowed == ZabbixTlsAcceptModes.Psk;
         return psk ? await AcceptPskAsync(transport, cancellationToken).ConfigureAwait(false) : await AcceptCertificateAsync(transport, peer, cancellationToken).ConfigureAwait(false);
     }

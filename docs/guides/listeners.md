@@ -124,7 +124,7 @@ counts and the seconds spent in `info`. A sender reads it as [Read the reply](wi
 - A proxy's trapper writes straight to the proxy's store. Over a durable store, a value counts as processed only once it's committed.
 - A relay's trapper writes to its intake buffer, and the agent moves values from there to the store. A value counts as processed once
   it's in the buffer, so a store's refusal or a failed commit doesn't reach the sender.
-- A frame that isn't a trapper request is answered `failed`, with `not a sender data request` in `info` (event 6101).
+- A frame that isn't a trapper request is answered `failed`, with `the request is not sender data` in `info` (event 6101).
 - The counts are `zabbix.listener.trapper.values`, tagged `processed` or `failed`.
 
 ## Receive a connector's stream

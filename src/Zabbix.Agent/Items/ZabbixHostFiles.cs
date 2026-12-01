@@ -7,7 +7,7 @@ namespace Community.Zabbix.Items;
 /// <summary>
 /// The operating system's own files a bundled key reads, Linux's <c>/proc</c> and <c>/sys</c> as Zabbix's agent reads
 /// them, under a root: <c>/</c> on a host, a fixture tree in a test. A file that cannot be read is the key's
-/// not-supported reason, in Zabbix's words ("/proc/meminfo cannot be opened: …").
+/// not-supported reason ("The file /proc/meminfo cannot be read: …").
 /// </summary>
 internal sealed class ZabbixHostFiles(string root, bool linux)
 {
@@ -37,7 +37,7 @@ internal sealed class ZabbixHostFiles(string root, bool linux)
 
     public bool DirectoryExists(string path) => Directory.Exists(Resolve(path));
 
-    /// <summary>The file's text; "&lt;path&gt; cannot be opened: &lt;reason&gt;" when it cannot be read.</summary>
+    /// <summary>The file's text; "The file &lt;path&gt; cannot be read: &lt;reason&gt;" when it cannot be read.</summary>
     public string ReadAllText(string path)
     {
         try
@@ -46,7 +46,7 @@ internal sealed class ZabbixHostFiles(string root, bool linux)
         }
         catch (Exception refused) when (refused is IOException or UnauthorizedAccessException)
         {
-            throw new ZabbixItemException($"{path} cannot be opened: {refused.Message}", refused);
+            throw new ZabbixItemException($"The file {path} cannot be read: {refused.Message}", refused);
         }
     }
 
@@ -63,7 +63,7 @@ internal sealed class ZabbixHostFiles(string root, bool linux)
         }
     }
 
-    /// <summary>The file's lines; "&lt;path&gt; cannot be opened: &lt;reason&gt;" when it cannot be read.</summary>
+    /// <summary>The file's lines; "The file &lt;path&gt; cannot be read: &lt;reason&gt;" when it cannot be read.</summary>
     public string[] ReadLines(string path) => ReadAllText(path).Split('\n', StringSplitOptions.RemoveEmptyEntries);
 
     /// <summary>The file's first line, trimmed as Zabbix trims it (<c>zbx_rtrim</c>, whitespace).</summary>

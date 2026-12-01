@@ -17,7 +17,7 @@ internal sealed class ZabbixProcessSamples(ZabbixItemCollector collector)
 {
     protected override string FullReason => "The agent already follows as many process queries as it can.";
 
-    protected override string FailedReason => "Cannot read cpu utilization data.";
+    protected override string FailedReason => "The processes' CPU use cannot be read.";
 
     /// <summary>
     /// The percentage of one processor the query's processes used over the last <paramref name="seconds"/>: two
