@@ -24,10 +24,14 @@ namespace Community.Zabbix.Protocol;
 /// upstream's active-checks thread shares its <c>addrs</c> between the three.
 /// </summary>
 /// <remarks>
-/// The link owns what certificate mode read from its files (<see cref="ZabbixCertificateTrust"/>: the private key and the
+/// <para>The link owns what certificate mode read from its files (<see cref="ZabbixCertificateTrust"/>: the private key and the
 /// CA, chain and revocation certificates), so whoever builds a link disposes it: a sender, getter or server wire built
-/// from nodes, a host for the links it runs on. An exchange or notification taken from a disposed link throws
-/// <see cref="ObjectDisposedException"/>.
+/// from nodes, a host for the links it runs on. A link given a trust its owner read once for all its links (a wire
+/// client's) leaves that trust to the owner. An exchange or notification taken from a disposed link throws
+/// <see cref="ObjectDisposedException"/>.</para>
+/// <para>A failure the link throws names the node it happened on, in its <see cref="Exception.Data"/> under
+/// <c>Zabbix.Node</c>: the node that failed after the write, or the last node tried when none connected. Only the link
+/// knows which node it was, since a failover moves the list.</para>
 /// </remarks>
 internal sealed class ZabbixNodeLink : IDisposable
 {
@@ -37,6 +41,9 @@ internal sealed class ZabbixNodeLink : IDisposable
     /// <summary>What upstream says when one exchange is redirected twice.</summary>
     internal const string SequentialRedirects = "sequential redirect responses detected";
 
+    /// <summary>The key under which a failure names its node in <see cref="Exception.Data"/>.</summary>
+    internal const string NodeDataKey = "Zabbix.Node";
+
     private readonly List<Entry> _entries;
     private readonly Lock _gate = new();
     private readonly ZabbixConnectionOptions _options;
@@ -45,9 +52,16 @@ internal sealed class ZabbixNodeLink : IDisposable
     private readonly ZabbixWireTelemetry _telemetry;
     private readonly ZabbixTlsConnectMode _tls;
     private readonly ZabbixCertificateTrust? _trust;
+    private readonly bool _ownsTrust;
     private volatile bool _disposed;
 
     public ZabbixNodeLink(IReadOnlyList<ZabbixServerNode> nodes, ZabbixConnectionOptions? options, TimeProvider? time, ILogger? logger, ZabbixWireTelemetry? telemetry)
+        : this(nodes, options, time, logger, telemetry, trust: null)
+    {
+    }
+
+    /// <summary>A link that presents <paramref name="trust"/> in certificate mode: what its owner read once for all its links, and keeps owning.</summary>
+    public ZabbixNodeLink(IReadOnlyList<ZabbixServerNode> nodes, ZabbixConnectionOptions? options, TimeProvider? time, ILogger? logger, ZabbixWireTelemetry? telemetry, ZabbixCertificateTrust? trust)
     {
         ArgumentNullException.ThrowIfNull(nodes);
         if (nodes.Count == 0) throw new ArgumentException("An exchange needs at least one node.", nameof(nodes));
@@ -59,9 +73,11 @@ internal sealed class ZabbixNodeLink : IDisposable
         if (_options.Tls is { } tls) ZabbixTls.Validate(tls);
         _tls = _options.Tls?.Mode ?? ZabbixTlsConnectMode.Unencrypted;
         _time = time ?? TimeProvider.System;
-        // Certificate mode's files are read once, here, as upstream reads them once per process: a missing or unreadable
-        // file fails the composition, not every exchange. The trust lives as long as this link, and Dispose releases it.
-        _trust = _tls == ZabbixTlsConnectMode.Certificate && _options.Tls is { } certificate ? ZabbixCertificateTrust.Load(certificate, _time) : null;
+        // Certificate mode's files are read once, here, as upstream reads them once per process, unless the owner read them
+        // for all its links: a missing or unreadable file fails the composition, not every exchange. A trust read here
+        // lives as long as this link, and Dispose releases it.
+        _ownsTrust = trust is null;
+        _trust = _tls == ZabbixTlsConnectMode.Certificate && _options.Tls is { } certificate ? trust ?? ZabbixCertificateTrust.Load(certificate, _time) : null;
         _logger = logger ?? NullLogger.Instance;
         _telemetry = telemetry ?? ZabbixWireTelemetry.Shared;
     }
@@ -320,6 +336,7 @@ internal sealed class ZabbixNodeLink : IDisposable
                 if (only is null) Rotate(entry);
                 if (step + 1 >= order.Length)
                 {
+                    surfaced.Data[NodeDataKey] = attempt.Node.ToString();                    // the last node tried
                     if (surfaced == failure) throw;
                     throw surfaced;
                 }
@@ -359,6 +376,7 @@ internal sealed class ZabbixNodeLink : IDisposable
         else if (failure is InvalidDataException) ZabbixLayerTelemetry.Event(operation, ZabbixWireTelemetry.FrameRefusedEvent);
         if (failure is not OperationCanceledException)
         {
+            failure.Data[NodeDataKey] = attempt.Node.ToString();
             if (!attempt.KeepList) Rotate(attempt.Entry);
             if (_logger.IsEnabled(LogLevel.Debug))
             {
@@ -370,11 +388,11 @@ internal sealed class ZabbixNodeLink : IDisposable
         _telemetry.Finish(operation, failure, extra: ZabbixWireTelemetry.Peer(attempt.Node));
     }
 
-    /// <summary>Releases the certificate trust; an exchange already connected finishes on the stream it has.</summary>
+    /// <summary>Releases the certificate trust the link read; an exchange already connected finishes on the stream it has.</summary>
     public void Dispose()
     {
         _disposed = true;
-        _trust?.Dispose();
+        if (_ownsTrust) _trust?.Dispose();
     }
 
     // commshigh.c zbx_addrs_failover: the failed entry goes behind the others — only while it is still first, so two

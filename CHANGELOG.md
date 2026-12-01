@@ -812,6 +812,11 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   (`decisions.md`). So the wire's handed-back redirects, stopped sends, unfollowed redirects and failed agent reads
   (1008, 1009, 1111, 1201) are Debug, a failed watcher tick (5003) is Warning, and a proxy task result the store drops is
   Error and moves into the history-and-tasks block as 7019; the stats provider's failure is now 7033.
+- **The wire's exchanges.** A read from an agent over the getter's own connection may take the check's timeout and a
+  second more once connected, as `zabbix_get` gives it, so a slow check is no longer cut short and asked again. A wire
+  client reads certificate mode's files once for every connection, outside its lock, and keeps one getter per agent
+  however the agent is spelled (at most 1,024 agents). A failure names, under `Zabbix.Node`, the node it happened on,
+  which after a failover isn't the first.
 
 ### Known limitations
 

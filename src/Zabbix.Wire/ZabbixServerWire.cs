@@ -41,9 +41,10 @@ internal sealed partial class ZabbixServerWireJson : JsonSerializerContext
 /// <see cref="InvalidDataException"/>; a failed exchange throws what the sender and the getter throw for it
 /// (<see cref="System.Net.Sockets.SocketException"/>, <see cref="IOException"/>,
 /// <see cref="System.Security.Authentication.AuthenticationException"/>, <see cref="TimeoutException"/>), with the request
-/// and the endpoint in its <see cref="Exception.Data"/> under <c>Zabbix.Request</c> and <c>Zabbix.Node</c>. Every request is
-/// a span and a duration on the client's telemetry (<see cref="Diagnostics.ZabbixTelemetryNames.Wire"/>), which name the
-/// request and the endpoint.
+/// and the endpoint in its <see cref="Exception.Data"/> under <c>Zabbix.Request</c> and <c>Zabbix.Node</c>: the node the
+/// link says failed, which after a failover isn't the first one, or over a given exchange the node the wire was built for.
+/// Every request is a span and a duration on the client's telemetry (<see cref="Diagnostics.ZabbixTelemetryNames.Wire"/>),
+/// which name the request; the exchange beneath it names the node that answered or failed.
 /// </summary>
 /// <remarks>
 /// A server wire is thread-safe: its session and node are fixed when it is built, and each request opens a connection of
@@ -52,12 +53,11 @@ internal sealed partial class ZabbixServerWireJson : JsonSerializerContext
 internal sealed class ZabbixServerWire : IDisposable
 {
     private readonly ZabbixExchangeCallback _exchange;
-    private readonly ZabbixServerNode? _node;
     private readonly string _nodeName;
 
     // The keys a failed exchange's Data carries; the class summary documents them.
     private const string RequestDataKey = "Zabbix.Request";
-    private const string NodeDataKey = "Zabbix.Node";
+    private const string NodeDataKey = ZabbixNodeLink.NodeDataKey;
     private readonly ILogger _logger;
     private readonly ZabbixWireTelemetry _telemetry;
     private readonly bool _ownsTelemetry;
@@ -150,7 +150,6 @@ internal sealed class ZabbixServerWire : IDisposable
             throw new ArgumentNullException(nameof(exchange));
         }
         _exchange = exchange;
-        _node = node;
         _nodeName = node?.ToString() ?? "(unresolved)";
         _sessionId = sessionId ?? string.Empty;
         _logger = logger ?? NullLogger.Instance;
@@ -324,7 +323,7 @@ internal sealed class ZabbixServerWire : IDisposable
         }
         ReadOnlyMemory<byte> payload = buffer.WrittenMemory;
 
-        ZabbixOperation operation = _telemetry.StartServerWireRequest(request, _node);
+        ZabbixOperation operation = _telemetry.StartServerWireRequest(request);
         try
         {
             T result = Pipeline is { } pipeline
@@ -343,10 +342,11 @@ internal sealed class ZabbixServerWire : IDisposable
         {
             // A failed exchange is thrown as the exchange raised it, the most specific standard type (a TimeoutException is
             // a TimeoutException here as from the sender and the getter). Its own message names neither the server nor
-            // the call, so both go on its Data, the log event and the span.
+            // the call, so both go on its Data, the log event and the span. The link named the node that failed; a given
+            // exchange's failure is named for the node this wire was built for.
             failure.Data[RequestDataKey] = request;
-            failure.Data[NodeDataKey] = _nodeName;
-            WireLog.ServerWireFailed(_logger, request, _nodeName, failure);
+            if (failure.Data[NodeDataKey] is not string node) failure.Data[NodeDataKey] = node = _nodeName;
+            WireLog.ServerWireFailed(_logger, request, node, failure);
             _telemetry.Finish(operation, failure);
             throw;
         }

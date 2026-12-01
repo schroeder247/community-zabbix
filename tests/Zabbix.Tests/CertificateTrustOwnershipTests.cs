@@ -59,6 +59,21 @@ public sealed class CertificateTrustOwnershipTests : IDisposable
     }
 
     [Fact]
+    public async Task A_wire_client_reads_its_certificate_and_key_once_and_one_agent_s_spellings_share_one_connection()
+    {
+        int agent = ClosedPort();
+        using var wire = new ZabbixWireClient(new ZabbixWireClientOptions { Server = $"127.0.0.1:{ClosedPort()}", Connection = new ZabbixConnectionOptions { Tls = _certificate }, Resilience = RetryTesting.RequestAtOnce() });
+
+        await Assert.ThrowsAsync<SocketException>(() => wire.PingAsync(TestContext.Current.CancellationToken));
+        await Assert.ThrowsAsync<SocketException>(() => wire.GetAgentItemAsync($"localhost:{agent}", "agent.ping", TestContext.Current.CancellationToken));
+        await Assert.ThrowsAsync<SocketException>(() => wire.GetAgentItemAsync($"LOCALHOST:{agent}", "agent.ping", TestContext.Current.CancellationToken));
+        await Assert.ThrowsAsync<SocketException>(() => wire.GetAgentItemAsync(new DnsEndPoint("localhost", agent), ZabbixItemKey.Parse("agent.ping"), TestContext.Current.CancellationToken));
+
+        Assert.Equal(2, wire.Links.Count);                                                  // the server's, and the agent's however it was named
+        Assert.Single(wire.Links.Select(link => link.Trust).Distinct());                    // the files were read once, for both
+    }
+
+    [Fact]
     public async Task A_certificate_file_that_cannot_be_read_fails_a_wire_client_s_first_request_as_its_state()
     {
         var unreadable = new ZabbixTlsOptions { Mode = ZabbixTlsConnectMode.Certificate, CaFile = Path.Combine(_directory, "absent.pem"), CertificateFile = _certificate.CertificateFile, KeyFile = _certificate.KeyFile };

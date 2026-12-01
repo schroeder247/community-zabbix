@@ -189,8 +189,10 @@ A key the agent doesn't support is an answer with `Error` set, not an exception.
 with a `ZabbixItemKey<T>`, throws `ZabbixItemNotSupportedException` instead, with the same `Error`. `ZabbixAgentRefusedException`
 means the agent refused the request as a whole, and its `Error` says why. Network, TLS, deadline, and frame failures throw as they do for a send.
 
-The client asks in JSON first and falls back to plaintext for an agent older than 7.0, which it remembers for that agent. It
-keeps a small object per agent until you dispose it, plus a copy of the certificate and key if you use certificate TLS.
+The client asks in JSON first and falls back to plaintext for an agent older than 7.0, which it remembers for that agent,
+however you name it, for up to 1,024 agents. It reads the certificate and key of certificate TLS once, for the server and every
+agent. The agent is told `CheckTimeout`, and a read may take that and one second more once connected, beyond the connection's
+`Timeout`, as `zabbix_get` allows.
 
 ## Ask a server for its status and queue
 

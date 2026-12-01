@@ -65,14 +65,18 @@ public class ZabbixWireClient : IDisposable, IAsyncDisposable
     /// <summary>The trapper port of a server or proxy.</summary>
     public const int DefaultServerPort = ZabbixServerNode.DefaultPort;
 
+    /// <summary>How many agents a client keeps what it learned about (that one speaks plaintext); past that it forgets them all.</summary>
+    internal const int MaxAgents = 1024;
+
     private readonly ZabbixExchangeCallback? _exchange;
     private readonly ILoggerFactory _loggers;
     private readonly TimeProvider _time;
     private readonly ZabbixWireTelemetry? _telemetry;                    // on the application's meters, when it gave them
     private readonly Lock _gate = new();
-    private readonly List<ZabbixNodeLink> _links = [];
-    private readonly Dictionary<string, ZabbixGetter> _getters = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, ZabbixGetter> _getters = new(StringComparer.OrdinalIgnoreCase);   // by the agent's node, host names in any case
     private (ZabbixSender Sender, ZabbixServerWire ServerWire)? _connected;
+    private ZabbixNodeLink? _serverLink;
+    private ZabbixCertificateTrust? _trust;                              // certificate mode's files, read once for every link
     private ZabbixPipelines? _pipelines;                                 // the container's, or the client's own once built
     private bool _ownsPipelines;
     private IDisposable? _container;
@@ -178,12 +182,16 @@ public class ZabbixWireClient : IDisposable, IAsyncDisposable
     /// <summary>What sends values, for the send loop in <c>Community.Zabbix.Agent</c>.</summary>
     internal ZabbixSender Sender => Connect().Sender;
 
-    /// <summary>The connections the client built, for what certificate mode read from their files.</summary>
+    /// <summary>The connections the client holds: the server's, and one for each agent it remembers.</summary>
     internal IReadOnlyList<ZabbixNodeLink> Links
     {
         get
         {
-            lock (_gate) return [.. _links];
+            lock (_gate)
+            {
+                IEnumerable<ZabbixNodeLink?> links = [_serverLink, .. _getters.Values.Select(getter => getter.Link)];
+                return [.. links.OfType<ZabbixNodeLink>()];
+            }
         }
     }
 
@@ -481,7 +489,7 @@ public class ZabbixWireClient : IDisposable, IAsyncDisposable
         if (disposing) ReleaseHeld();
     }
 
-    // The connections, the getters, the links and the builder's container, once, and not while a container shares the client.
+    // The connections, the getters, the trust and the builder's container, once, and not while a container shares the client.
     private void ReleaseHeld()
     {
         IDisposable? container;
@@ -494,10 +502,11 @@ public class ZabbixWireClient : IDisposable, IAsyncDisposable
                 connected.Sender.Dispose();
                 connected.ServerWire.Dispose();
             }
+            _serverLink?.Dispose();
             foreach (ZabbixGetter getter in _getters.Values) getter.Dispose();
-            foreach (ZabbixNodeLink link in _links) link.Dispose();
             if (_ownsPipelines) _pipelines?.Dispose();
             _telemetry?.Dispose();
+            _trust?.Dispose();
             (container, _container) = (_container, null);
         }
 
@@ -575,24 +584,46 @@ public class ZabbixWireClient : IDisposable, IAsyncDisposable
     }
 
     // Thrown at the call, as a usage error is (TAP): a file the options name is what is wrong, not the request that read it.
-    private ZabbixNodeLink Open(IReadOnlyList<ZabbixServerNode> nodes, ILogger logger)
+    private static T Usable<T>(Func<T> build)
     {
-        ZabbixNodeLink link;
         try
         {
-            link = new ZabbixNodeLink(nodes, Options.Connection, _time, logger, _telemetry);
+            return build();
         }
         catch (Exception unusable) when (unusable is IOException or InvalidDataException or UnauthorizedAccessException or CryptographicException or ArgumentException)
         {
             throw new InvalidOperationException($"Options.Connection cannot be used: {unusable.Message}", unusable);
         }
-        _links.Add(link);
-        return link;
     }
 
-    // Built once, at the first request that needs the server: the link's certificate files are read here, and the sends and
-    // the server's requests share its node list. Sends follow a proxy group's redirects as zabbix_sender does; a server never
-    // sends one to the frontend's requests.
+    // A connection on the client's trust: building one reads no file.
+    private ZabbixNodeLink Open(IReadOnlyList<ZabbixServerNode> nodes, ILogger logger, ZabbixCertificateTrust? trust)
+        => Usable(() => new ZabbixNodeLink(nodes, Options.Connection, _time, logger, _telemetry, trust));
+
+    // Certificate mode's files, read once for the server's connection and every agent's, and outside the gate, so a call
+    // that needs no file never waits on a disk. Two first calls may both read them: the client keeps one and releases the
+    // other.
+    private ZabbixCertificateTrust? Trust()
+    {
+        if (_exchange is not null || Options.Connection.Tls is not { Mode: ZabbixTlsConnectMode.Certificate } certificate) return null;
+        lock (_gate)
+        {
+            if (_trust is not null) return _trust;
+        }
+        ZabbixCertificateTrust read = Usable(() =>
+        {
+            ZabbixTls.Validate(certificate);
+            return ZabbixCertificateTrust.Load(certificate, _time);
+        });
+        ZabbixCertificateTrust? kept;
+        lock (_gate) kept = _disposed ? null : _trust ??= read;
+        if (kept != read) read.Dispose();
+        ObjectDisposedException.ThrowIf(kept is null, this);
+        return kept;
+    }
+
+    // Built once, at the first request that needs the server; the sends and the server's requests share its node list.
+    // Sends follow a proxy group's redirects as zabbix_sender does; a server never sends one to the frontend's requests.
     private (ZabbixSender Sender, ZabbixServerWire ServerWire) Connect()
     {
         lock (_gate)
@@ -600,6 +631,13 @@ public class ZabbixWireClient : IDisposable, IAsyncDisposable
             ObjectDisposedException.ThrowIf(_disposed, this);
             if (_connected is { } connected) return connected;
             CheckOptions();
+            if (_exchange is null) RequireTokenProtected(ServerNodes());                // before a file is read
+        }
+        ZabbixCertificateTrust? trust = Trust();
+        lock (_gate)
+        {
+            ObjectDisposedException.ThrowIf(_disposed, this);
+            if (_connected is { } connected) return connected;
             ILogger logger = _loggers.CreateLogger<ZabbixWireClient>();
             ZabbixExchangeCallback sending, asking;
             IReadOnlyList<ZabbixServerNode>? nodes;
@@ -611,50 +649,53 @@ public class ZabbixWireClient : IDisposable, IAsyncDisposable
             else
             {
                 nodes = ServerNodes();
-                RequireTokenProtected(nodes);
-                ZabbixNodeLink link = Open(nodes, logger);
-                (sending, asking) = (link.Exchange(followRedirects: true), link.Exchange(followRedirects: false));
+                _serverLink = Open(nodes, logger, trust);
+                (sending, asking) = (_serverLink.Exchange(followRedirects: true), _serverLink.Exchange(followRedirects: false));
             }
             ResiliencePipeline request = RequestPipeline();
             (ZabbixSender, ZabbixServerWire) built = (
                 new ZabbixSender(sending, nodes is null ? "the given exchange" : string.Join(", ", nodes), logger) { BatchSize = Options.BatchSize, MaxBatchBytes = Options.MaxBatchBytes, Pipeline = request },
-                new ZabbixServerWire(asking, Options.Token, logger, _telemetry, nodes?[0]) { Pipeline = request });
+                new ZabbixServerWire(asking, Options.Token, logger, _telemetry, nodes?[0]) { Pipeline = request });   // names a given exchange's failures
             _connected = built;
             return built;
         }
     }
 
     // An agent named as text, read at its first request: on the agent's port when it names none. Over a given exchange the
-    // text only names the agent in logs and failures.
+    // name only names the agent in logs and failures.
     private ZabbixGetter Getter(string agent)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(agent);
-        return Getter(agent, node: null);
+        return Getter(agent, ZabbixServerNode.Parse(agent, DefaultAgentPort, nameof(agent)));
     }
 
     private ZabbixGetter Getter(ZabbixServerNode node) => Getter(node.ToString(), node);
 
-    // One getter for each agent, by the name it was asked for.
-    private ZabbixGetter Getter(string agent, ZabbixServerNode? node)
+    // One getter for each agent, however it is named (web-01, WEB-01:10050, a DnsEndPoint), so what one learns holds for
+    // every spelling. A client in a container lives as long as the process and may read from a whole fleet, so it
+    // remembers MaxAgents agents at most: past that it forgets them all, and all a getter loses is that its agent speaks
+    // plaintext. A forgotten getter owns no file or key (the client's trust is shared), so nothing needs releasing.
+    private ZabbixGetter Getter(string agent, ZabbixServerNode node)
     {
+        string named = node.ToString();
         lock (_gate)
         {
             ObjectDisposedException.ThrowIf(_disposed, this);
-            if (_getters.TryGetValue(agent, out ZabbixGetter? known)) return known;
+            if (_getters.TryGetValue(named, out ZabbixGetter? known)) return known;
             CheckOptions();
+        }
+        ZabbixCertificateTrust? trust = Trust();
+        lock (_gate)
+        {
+            ObjectDisposedException.ThrowIf(_disposed, this);
+            if (_getters.TryGetValue(named, out ZabbixGetter? known)) return known;
             ILogger logger = _loggers.CreateLogger<ZabbixWireClient>();
-            ZabbixGetter getter;
             ResiliencePipeline request = RequestPipeline();
-            if (_exchange is { } exchange)
-            {
-                getter = new ZabbixGetter(exchange, agent, logger) { CheckTimeout = Options.CheckTimeout, Pipeline = request };
-            }
-            else
-            {
-                ZabbixServerNode reached = node ?? ZabbixServerNode.Parse(agent, DefaultAgentPort, nameof(agent));
-                getter = new ZabbixGetter(Open([reached], logger).Exchange(followRedirects: false), reached.ToString(), logger) { CheckTimeout = Options.CheckTimeout, Pipeline = request };
-            }
-            _getters.Add(agent, getter);
+            ZabbixGetter getter = _exchange is { } exchange
+                ? new ZabbixGetter(exchange, agent, logger) { CheckTimeout = Options.CheckTimeout, Pipeline = request }
+                : new ZabbixGetter(Open([node], logger, trust), named, logger) { CheckTimeout = Options.CheckTimeout, Pipeline = request };
+            if (_getters.Count >= MaxAgents) _getters.Clear();
+            _getters.Add(named, getter);
             return getter;
         }
     }

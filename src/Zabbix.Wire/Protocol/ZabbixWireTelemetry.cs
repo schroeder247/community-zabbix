@@ -74,20 +74,14 @@ internal sealed class ZabbixWireTelemetry : ZabbixLayerTelemetry
             { "rpc.method", ZabbixRequestName.Of(request) },
         });
 
-    /// <summary>Opens a server-wire request: the span is named for the request, as an RPC span is for its method.</summary>
+    /// <summary>
+    /// Opens a server-wire request: the span is named for the request, as an RPC span is for its method. It names no node:
+    /// a failover can move the request to another, so the exchange beneath it names the node that answered or failed.
+    /// </summary>
     /// <param name="request">The request (<c>queue.get</c>, <c>status.get</c>, …).</param>
-    /// <param name="node">The server, when the wire knows it.</param>
     /// <returns>The operation.</returns>
-    internal ZabbixOperation StartServerWireRequest(string request, ZabbixServerNode? node)
-    {
-        var tags = new TagList { { "rpc.system.name", "zabbix" }, { "rpc.method", request } };
-        if (node is { } server)
-        {
-            tags.Add("server.address", server.Host);
-            tags.Add("server.port", server.Port);
-        }
-        return Start(request, ActivityKind.Client, tags);
-    }
+    internal ZabbixOperation StartServerWireRequest(string request)
+        => Start(request, ActivityKind.Client, new TagList { { "rpc.system.name", "zabbix" }, { "rpc.method", request } });
 
     internal static TagList Peer(ZabbixServerNode node) => new() { { "server.address", node.Host }, { "server.port", node.Port } };
 

@@ -29,6 +29,10 @@ internal sealed class ZabbixGetter : IDisposable
     /// <summary>The agent's passive port.</summary>
     public const int DefaultPort = 10050;
 
+    // How much longer than the check's timeout a read over the getter's own connection may take once connected: the second
+    // zabbix_get and the server's poller add (get_value, checks_agent.c).
+    private static readonly TimeSpan s_answerMargin = TimeSpan.FromSeconds(1);
+
     private static ReadOnlySpan<byte> NotSupported => "ZBX_NOTSUPPORTED"u8;
     private static ReadOnlySpan<byte> AgentError => "ZBX_ERROR"u8;
     private readonly ZabbixExchangeCallback _exchange;
@@ -88,7 +92,8 @@ internal sealed class ZabbixGetter : IDisposable
     {
     }
 
-    private ZabbixGetter(ZabbixNodeLink link, string destination, ILogger? logger)
+    // A client that owns `link`: the wire client's, over the certificate trust the client read once.
+    internal ZabbixGetter(ZabbixNodeLink link, string destination, ILogger? logger)
         : this(link.Exchange(followRedirects: false), link, destination, logger)
     {
     }
@@ -119,7 +124,9 @@ internal sealed class ZabbixGetter : IDisposable
 
     /// <summary>
     /// The check's timeout the JSON request carries: whole seconds, 1 to 600, as the agent validates it
-    /// (<c>zbx_validate_item_timeout</c>); 3 s, the agent's own default, unless said otherwise.
+    /// (<c>zbx_validate_item_timeout</c>); 3 s, the agent's own default, unless said otherwise. Over the getter's own
+    /// connection, the request and its reply may take this and a second more once connected, past the connection's
+    /// deadline, as <c>zabbix_get</c> gives them: a slow check is not cut short and asked again.
     /// </summary>
     public TimeSpan CheckTimeout { get; init; } = TimeSpan.FromSeconds(3);
 
@@ -183,7 +190,7 @@ internal sealed class ZabbixGetter : IDisposable
             json.WriteEndArray();
             json.WriteEndObject();
         }
-        ReadOnlyMemory<byte> reply = await _exchange(request.WrittenMemory, cancellationToken).ConfigureAwait(false);
+        ReadOnlyMemory<byte> reply = await ExchangeAsync(request.WrittenMemory, cancellationToken).ConfigureAwait(false);
         JsonDocument document;
         try { document = JsonDocument.Parse(reply); }
         catch (JsonException)
@@ -214,12 +221,19 @@ internal sealed class ZabbixGetter : IDisposable
         }
     }
 
+    // Over its own connection, the agent was told CheckTimeout, so the read may take that and the margin once connected
+    // (ADR 0014 section 6, as proxy config does); a given exchange keeps its own deadline.
+    private ValueTask<ReadOnlyMemory<byte>> ExchangeAsync(ReadOnlyMemory<byte> request, CancellationToken cancellationToken)
+        => _link is { } link
+            ? link.ExchangeAsync(request, followRedirects: false, allowLarge: false, CheckTimeout + s_answerMargin, cancellationToken)
+            : _exchange(request, cancellationToken);
+
     private static string TextOf(JsonElement element) => element.ValueKind == JsonValueKind.String ? element.GetString() ?? string.Empty : element.GetRawText();
 
     // The pre-7.0 half of zbx_agent_handle_response.
     private async Task<ZabbixAgentAnswer> AskInPlaintextAsync(ZabbixItemKey key, CancellationToken cancellationToken)
     {
-        ReadOnlyMemory<byte> reply = await _exchange(Encoding.UTF8.GetBytes(key.ToString()), cancellationToken).ConfigureAwait(false);
+        ReadOnlyMemory<byte> reply = await ExchangeAsync(Encoding.UTF8.GetBytes(key.ToString()), cancellationToken).ConfigureAwait(false);
         if (reply.Span.StartsWith(NotSupported))
         {
             ReadOnlySpan<byte> rest = reply.Span[NotSupported.Length..];

@@ -53,7 +53,12 @@ public sealed class ZabbixWireClientOptions : IValidatableObject
     [Range(ZabbixSender.EnvelopeBytes + 1, DefaultMaxBatchBytes)]
     public long MaxBatchBytes { get; set; } = DefaultMaxBatchBytes;
 
-    /// <summary>How long a read from an agent may take, which the request carries: whole seconds, 1 to 600; 3 seconds, Zabbix's default.</summary>
+    /// <summary>
+    /// How long a read from an agent may take, which the request carries: whole seconds, 1 to 600; 3 seconds, Zabbix's
+    /// default. Once connected, the read may take this and a second more, past <see cref="ZabbixConnectionOptions.Timeout"/>,
+    /// as <c>zabbix_get</c> allows, so a slow check isn't cut short and asked again. The request pipeline's
+    /// <see cref="ZabbixPipelineOptions.TotalTimeout"/> still bounds the call, and over a given exchange its own deadline rules.
+    /// </summary>
     public TimeSpan CheckTimeout { get; set; } = TimeSpan.FromSeconds(3);
 
     /// <summary>

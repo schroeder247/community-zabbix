@@ -1,5 +1,6 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+using System.Net;
 using System.Net.Sockets;
 using System.Text;
 using System.Text.Json;
@@ -9,6 +10,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Testing;
 using Microsoft.Extensions.Options;
+using Microsoft.Extensions.Time.Testing;
 
 namespace Community.Zabbix.Tests;
 
@@ -373,6 +375,91 @@ public sealed class ZabbixWireClientTests
 
         Assert.Equal(4, requests.Count);
         Assert.Equal([true, false, false, true], requests.Select(request => request.StartsWith('{')));
+    }
+
+    // An exchange for two agents told apart by the key asked: old.key goes to an agent older than 7.0, which reads the JSON
+    // request as a key and answers in plaintext; any other key to an agent that answers in JSON.
+    private static ZabbixExchangeCallback OldAndNewAgents(List<string> requests) => (request, _) =>
+    {
+        string text = Encoding.UTF8.GetString(request.Span);
+        requests.Add(text);
+        return ValueTask.FromResult<ReadOnlyMemory<byte>>(Encoding.UTF8.GetBytes(text.Contains("old.key", StringComparison.Ordinal) ? "1" : AgentAnswer));
+    };
+
+    [Fact]
+    public async Task What_a_client_learns_about_an_agent_holds_however_the_agent_is_named()
+    {
+        var requests = new List<string>();
+        using var wire = new ZabbixWireClient(OldAndNewAgents(requests));
+
+        await wire.GetAgentItemAsync("old-agent", "old.key", TestContext.Current.CancellationToken);                          // JSON, then plaintext
+        await wire.GetAgentItemAsync("OLD-AGENT:10050", "old.key", TestContext.Current.CancellationToken);                    // the same agent: plaintext at once
+        await wire.GetAgentItemAsync(new DnsEndPoint("old-agent", 10050), ZabbixItemKey.Parse("old.key"), TestContext.Current.CancellationToken);  // and again
+
+        Assert.Equal([true, false, false, false], requests.Select(request => request.StartsWith('{')));
+    }
+
+    [Fact]
+    public async Task A_client_remembers_a_bounded_number_of_agents()
+    {
+        // A client in a container lives as long as the process, and a service may read from a whole fleet through it: past
+        // MaxAgents agents it forgets what it learned, and an older agent is asked in JSON again before plaintext.
+        var requests = new List<string>();
+        using var wire = new ZabbixWireClient(OldAndNewAgents(requests));
+        await wire.GetAgentItemAsync("old-agent", "old.key", TestContext.Current.CancellationToken);
+
+        for (int agent = 0; agent < ZabbixWireClient.MaxAgents; agent++)
+            await wire.GetAgentItemAsync($"agent-{agent}", "agent.ping", TestContext.Current.CancellationToken);
+        await wire.GetAgentItemAsync("old-agent", "old.key", TestContext.Current.CancellationToken);
+
+        Assert.Equal([true, false, true, false], requests.Where(request => request.Contains("old.key", StringComparison.Ordinal)).Select(request => request.StartsWith('{')));
+    }
+
+    [Fact]
+    public async Task A_read_from_an_agent_may_take_its_check_timeout_and_the_agent_is_asked_once()
+    {
+        // The agent is told the check's timeout, 10 s, so the connection's own deadline, 2 s, must not cut the read short and
+        // have the pipeline ask again: zabbix_get and the server's poller give a read its timeout and a second more.
+        var time = new FakeTimeProvider();
+        var answer = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        await using var agent = new FramesTests.Peer(async (stream, _, stopping) =>
+        {
+            await answer.Task.WaitAsync(stopping);
+            await ZabbixHeader.WriteAsync(stream, Encoding.UTF8.GetBytes(AgentAnswer), stopping);
+        });
+        using var wire = new ZabbixWireClient(new ZabbixWireClientOptions
+        {
+            Connection = new ZabbixConnectionOptions { Timeout = TimeSpan.FromSeconds(2) },
+            CheckTimeout = TimeSpan.FromSeconds(10),
+            Resilience = RetryTesting.RequestAtOnce(),
+        }, null, time, null);
+
+        Task<ZabbixAgentAnswer> reading = wire.GetAgentItemAsync(agent.Node.ToString(), "slow.check", TestContext.Current.CancellationToken);
+        await agent.Frames.Reader.ReadAsync(TestContext.Current.CancellationToken);           // the agent has the request
+        time.Advance(TimeSpan.FromSeconds(5));                                                  // past the connection's deadline, within the check's
+        answer.SetResult();
+
+        Assert.Equal("1", (await reading).Value);
+        Assert.False(agent.Frames.Reader.TryRead(out _));                                       // asked once
+    }
+
+    [Fact]
+    public async Task A_failure_on_the_second_node_names_the_second_node()
+    {
+        // The first node refuses the connect, so the link fails over to the second, a standby that resets the request: the
+        // failure and its log name the node that failed, not the first one configured.
+        await using var standby = new FramesTests.Peer(FramesTests.Peer.Reset);
+        var logs = new FakeLogCollector();
+        using var provider = new FakeLoggerProvider(logs);
+        using var loggers = new LoggerFactory([provider]);
+        using var wire = new ZabbixWireClient(new ZabbixWireClientOptions { Server = $"127.0.0.1:{FramesTests.ClosedPort()};{standby.Node}", Resilience = RetryTesting.RequestAtOnce() }, loggers, null, null);
+
+        Exception failure = await Assert.ThrowsAnyAsync<Exception>(() => wire.PingAsync(TestContext.Current.CancellationToken));
+
+        Assert.Equal("status.get", failure.Data["Zabbix.Request"]);
+        Assert.Equal(standby.Node.ToString(), failure.Data["Zabbix.Node"]);
+        FakeLogRecord failed = Assert.Single(logs.GetSnapshot(), record => record.Id.Id == 1302);
+        Assert.Contains(failed.StructuredState!, pair => pair is { Key: "Node" } && pair.Value == standby.Node.ToString());
     }
 
     // ----- redirects ----------------------------------------------------------------------------------------------
