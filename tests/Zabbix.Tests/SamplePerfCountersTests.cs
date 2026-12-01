@@ -7,12 +7,29 @@ using PerfCounters;
 namespace Community.Zabbix.Tests;
 
 /// <summary>
-/// The PerfCounters sample (samples/PerfCounters) on Windows' own counters. Its types can't be made elsewhere, and the
-/// build's platform analyzer holds its program's check, so it has no test on the other systems.
+/// The PerfCounters sample (samples/PerfCounters): its program's agent on every system, and Windows' own counters. Its
+/// counters can't be made elsewhere, and the build's platform analyzer holds its program's check, so off Windows the agent
+/// is built without them.
 /// </summary>
 public sealed class SamplePerfCountersTests
 {
     private static CancellationToken Cancel => TestContext.Current.CancellationToken;
+
+    [Theory]
+    [InlineData(null, "127.0.0.1")]
+    [InlineData("10.0.0.10", "10.0.0.10")]
+    [InlineData("fd00::10", "fd00::10")]
+    [InlineData("zbx-server-01", "zbx-server-01")]
+    public async Task The_program_s_agent_builds_for_the_server_s_address_or_name_and_for_this_machine_without_one(string? server, string peer)
+    {
+        // Program.cs's chain, built and never run, so nothing listens: ZABBIX_SERVER is the one peer. Off Windows, where the
+        // program stops before the chain, it has no counters.
+        ZabbixPassiveAgentBuilder builder = ZabbixPassiveAgent.CreateBuilder("perf-01").AllowServer(server);
+        if (OperatingSystem.IsWindows()) builder.AddItems(new CounterItems(TimeProvider.System));
+        await using ZabbixPassiveAgent agent = builder.Build();
+
+        Assert.Equal([peer], agent.Options.AllowedPeers);
+    }
 
     [Fact]
     [SupportedOSPlatform("windows")]

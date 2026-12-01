@@ -20,6 +20,31 @@ public sealed class SampleWindowsServicesTests
 
     private static CancellationToken Cancel => TestContext.Current.CancellationToken;
 
+    [Theory]
+    [InlineData(null, "127.0.0.1")]
+    [InlineData("10.0.0.10", "10.0.0.10")]
+    [InlineData("fd00::10", "fd00::10")]
+    [InlineData("zbx-server-01", "zbx-server-01")]
+    public async Task The_program_s_agent_builds_for_the_server_s_address_or_name_and_for_this_machine_without_one(string? server, string peer)
+    {
+        // Program.cs's chain with restarts on, built and never run, so nothing listens: ZABBIX_SERVER is the one peer, over
+        // the host's key. Off Windows, where the program stops before the chain, it has no service keys.
+        RestartPolicy restarts = new Restarts().Policy;
+        ZabbixPassiveAgentBuilder builder = ZabbixPassiveAgent.CreateBuilder("web-01").AllowServer(server);
+        if (OperatingSystem.IsWindows()) builder.AddItems(new ServiceItems(restarts.Services));
+        builder
+            .AllowPsk("web-01", new byte[32])
+            .AddItem("system.run", restarts.AnswerAsync)
+            .Configure(o =>
+            {
+                foreach (string rule in restarts.KeyRules) o.KeyRules.Add(rule);
+            });
+        await using ZabbixPassiveAgent agent = builder.Build();
+
+        Assert.Equal([peer], agent.Options.AllowedPeers);
+        Assert.Equal(restarts.KeyRules, agent.Options.KeyRules);
+    }
+
     [Fact]
     public void The_rules_allow_each_listed_restart_exactly_and_end_with_the_default_deny()
     {

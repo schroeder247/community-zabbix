@@ -22,9 +22,9 @@ Console.CancelKeyPress += (_, press) =>
     stop.Cancel();
 };
 
-// The one peer that may poll this agent: the Zabbix server or proxy.
+// The one peer that may poll this agent: the Zabbix server or proxy, by its address or DNS name (ServerPeer.cs).
 await using ZabbixPassiveAgent agent = ZabbixPassiveAgent.CreateBuilder(Environment.MachineName)
-    .AllowPeer(Environment.GetEnvironmentVariable("ZABBIX_SERVER") ?? "127.0.0.1")
+    .AllowServer(Environment.GetEnvironmentVariable("ZABBIX_SERVER"))
     .AddItems(new DirectoryItems(settings, LdapSearcher.For(settings)))
     .Build();
 

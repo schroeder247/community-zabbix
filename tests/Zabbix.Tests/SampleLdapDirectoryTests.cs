@@ -21,6 +21,22 @@ public sealed class SampleLdapDirectoryTests
 
     private static LdapSettings Shipped { get; } = LdapSettings.Load(Path.Combine(AppContext.BaseDirectory, "searches.json"));
 
+    [Theory]
+    [InlineData(null, "127.0.0.1")]
+    [InlineData("10.0.0.10", "10.0.0.10")]
+    [InlineData("fd00::10", "fd00::10")]
+    [InlineData("zbx-server-01", "zbx-server-01")]
+    public async Task The_program_s_agent_builds_for_the_server_s_address_or_name_and_for_this_machine_without_one(string? server, string peer)
+    {
+        // Program.cs's chain, built and never run, so nothing listens: ZABBIX_SERVER is the one peer.
+        await using ZabbixPassiveAgent agent = ZabbixPassiveAgent.CreateBuilder("dc-monitor")
+            .AllowServer(server)
+            .AddItems(new DirectoryItems(Shipped, LdapSearcher.For(Shipped)))
+            .Build();
+
+        Assert.Equal([peer], agent.Options.AllowedPeers);
+    }
+
     [Fact]
     public void The_sample_s_searches_load_and_pass_their_checks()
     {

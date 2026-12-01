@@ -28,10 +28,12 @@ until `Stop-ZbxActiveProxy` or the runspace closes.
 - **It keeps nothing.** The session has no store: a page whose upload fails isn't sent again, and the next refresh asks the
   provider anew. The C# proxy's store keeps its values until the server takes them.
 - **Any ids.** The provider numbers its rows 0. The session numbers each row above every id it has sent, as a proxy must.
-- **The provider runs apart.** The session runs it on a runspace of its own, from the scriptblock's text, so the script puts
-  the inventory into that text, and `$script:` variables keep the schedule from one run to the next. `GetNextCheck` is in
-  the agent library, `Community.Zabbix.Agent.dll`, which `Community.Zabbix.Proxy` loads when it's imported, so that
-  runspace finds it too.
+- **The provider runs apart.** The session runs it on a runspace of its own, from the scriptblock's text alone, so the
+  provider reads and checks the inventory itself, from the path the script leaves in `$env:ZABBIX_SITES_INVENTORY`: the
+  file stays data, and none of it becomes code. The script runs the provider once first, so a bad file fails at once. The
+  variable is the process's, so in one process start a second session once the first has refreshed. `$script:` variables
+  keep the sites and the schedule from one run to the next. `GetNextCheck` is in the agent library,
+  `Community.Zabbix.Agent.dll`, which `Community.Zabbix.Proxy` loads when it's imported, so that runspace finds it too.
 - **Redirects come as exceptions.** `Invoke-WebRequest -MaximumRedirection 0` reports a redirect it doesn't follow, as it does
   an error status, with an `HttpResponseException` that carries the response.
 

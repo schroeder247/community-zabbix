@@ -12,13 +12,14 @@ if (!OperatingSystem.IsWindows())
     return 1;
 }
 
-// The one peer that may poll this agent, and so the one that may ask it for a restart: the Zabbix server or proxy.
-string server = Environment.GetEnvironmentVariable("ZABBIX_SERVER") ?? "127.0.0.1";
+// The one peer that may poll this agent, and so the one that may ask it for a restart: the Zabbix server or proxy, by its
+// address or DNS name (ServerPeer.cs).
+string? server = Environment.GetEnvironmentVariable("ZABBIX_SERVER");
 RestartPolicy? restarts = RestartPolicy.FromList(Environment.GetEnvironmentVariable("ZABBIX_RESTARTABLE_SERVICES"),
     new ServiceRestarter(), TimeProvider.System, line => Console.WriteLine($"{DateTimeOffset.UtcNow:u} {line}"));
 
 ZabbixPassiveAgentBuilder builder = ZabbixPassiveAgent.CreateBuilder(Environment.MachineName)
-    .AllowPeer(server)
+    .AllowServer(server)
     .AddItems(new ServiceItems(restarts?.Services ?? []));
 if (restarts is not null)
 {

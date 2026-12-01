@@ -70,24 +70,25 @@ if ($Setup) {
     return
 }
 
-# The inventory is checked here, so a bad file fails now and not in the session's log. A site's name goes into item keys,
-# and a check finds the address by that name, so a key can't send the proxy to an address of its own.
-$sites = @((Get-Content -LiteralPath $Inventory -Raw | ConvertFrom-Json).sites)
-foreach ($site in $sites) {
-    if ($site.name -cnotmatch '^[A-Za-z0-9_.-]{1,128}$') { throw "'$($site.name)' isn't a site name: use letters, digits, '_', '-' and '.'." }
-    $address = $null
-    if (-not [uri]::TryCreate($site.url, [UriKind]::Absolute, [ref]$address) -or $address.Scheme -notin 'http', 'https') {
-        throw "$($site.name)'s address isn't an http or https URL."
-    }
-}
-
-# Before each upload the session runs the provider on a runspace of its own, from the scriptblock's text, so the inventory
-# goes into the text; $script: state stays in that runspace from one run to the next.
+# Before each upload the session runs the provider on a runspace of its own, from the scriptblock's text alone. So the
+# provider reads the inventory itself, from the path this script leaves in $env:ZABBIX_SITES_INVENTORY, and the file
+# stays data: none of it becomes code. $script: state stays in that runspace from one run to the next.
+$env:ZABBIX_SITES_INVENTORY = (Resolve-Path -LiteralPath $Inventory).ProviderPath
 $provider = {
     param($config)
     if ($null -eq $script:siteUrls) {
-        $script:siteUrls = [System.Collections.Generic.Dictionary[string, uri]]::new([StringComparer]::Ordinal)
-        foreach ($site in (ConvertFrom-Json -InputObject '<sites>')) { $script:siteUrls[$site.name] = [uri]$site.url }
+        # A site's name goes into item keys, and a check finds the address by that name, so a key can't send the proxy to
+        # an address of its own.
+        $urls = [System.Collections.Generic.Dictionary[string, uri]]::new([StringComparer]::Ordinal)
+        foreach ($site in @((Get-Content -LiteralPath $env:ZABBIX_SITES_INVENTORY -Raw | ConvertFrom-Json).sites)) {
+            if ($site.name -cnotmatch '^[A-Za-z0-9_.-]{1,128}$') { throw "'$($site.name)' isn't a site name: use letters, digits, '_', '-' and '.'." }
+            $address = $null
+            if (-not [uri]::TryCreate($site.url, [UriKind]::Absolute, [ref]$address) -or $address.Scheme -notin 'http', 'https') {
+                throw "$($site.name)'s address isn't an http or https URL."
+            }
+            $urls[$site.name] = $address
+        }
+        $script:siteUrls = $urls
         $script:nextChecks = @{}
     }
 
@@ -152,6 +153,8 @@ $provider = {
     if ($rows.Count -gt 0) { [Community.Zabbix.Proxy.ZabbixProxyDataPage]::new($rows) }
 }
 
-$text = $provider.ToString().Replace('<sites>', (ConvertTo-Json -InputObject $sites -Compress).Replace("'", "''"))
+# The provider's first run reads and checks the inventory. Run it once here, with no configuration, so a bad file fails
+# now and not in the session's log.
+$null = & $provider $null
 Start-ZbxActiveProxy -Name $ProxyName -ProxyName $ProxyName -Server $Server -RefreshInterval $RefreshInterval
-Register-ZbxActiveProxyDataProvider -Session $ProxyName -ScriptBlock ([scriptblock]::Create($text))
+Register-ZbxActiveProxyDataProvider -Session $ProxyName -ScriptBlock $provider

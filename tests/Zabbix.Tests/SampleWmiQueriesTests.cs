@@ -17,6 +17,24 @@ public sealed class SampleWmiQueriesTests
 
     private static WmiSettings Shipped { get; } = WmiSettings.Load(Path.Combine(AppContext.BaseDirectory, "queries.json"));
 
+    [Theory]
+    [InlineData(null, "127.0.0.1")]
+    [InlineData("10.0.0.10", "10.0.0.10")]
+    [InlineData("fd00::10", "fd00::10")]
+    [InlineData("zbx-server-01", "zbx-server-01")]
+    public async Task The_program_s_agent_builds_for_the_server_s_address_or_name_and_for_this_machine_without_one(string? server, string peer)
+    {
+        // Program.cs's chain, built and never run, so nothing listens: ZABBIX_SERVER is the one peer. WMI is Windows' own, so
+        // elsewhere, where the program stops before the chain, a reader of the test's stands in for it.
+        Func<WmiQuery, IReadOnlyList<WmiRow>> read = OperatingSystem.IsWindows() ? WmiReader.For(Shipped) : _ => [];
+        await using ZabbixPassiveAgent agent = ZabbixPassiveAgent.CreateBuilder("iis-01")
+            .AllowServer(server)
+            .AddItems(new WmiItems(Shipped, read))
+            .Build();
+
+        Assert.Equal([peer], agent.Options.AllowedPeers);
+    }
+
     [Fact]
     public void The_sample_s_queries_load_with_their_namespaces()
     {

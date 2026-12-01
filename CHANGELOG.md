@@ -683,6 +683,12 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   network error that deactivates the host's agent interface, and `GetAgentItemAsync` threw on it; it is now
   `{"value":null}`, as Zabbix's agent writes it. The classic form answers `ZBX_NOTSUPPORTED` with "The key has no value
   yet.", and event 6200 logs what was sent.
+- **The Windows and LDAP samples start, and the PowerShell proxy sample runs no code from its inventory.**
+  PerfCounters, WindowsServices, WmiQueries and LdapDirectory passed `ZABBIX_SERVER`, or `127.0.0.1` without it, to
+  `AllowPeer(string)`, which takes only a DNS name, so each threw at its builder (LdapDirectory on every system). They
+  now pass an address as an `IPAddress`, and `IPAddress.Loopback` without one, and a test builds each program's agent.
+  PowerShellProxy's provider reads and checks `inventory.json` itself, from `$env:ZABBIX_SITES_INVENTORY`; the file's
+  JSON was spliced into its code, where a typographic quote broke the provider or ran code.
 
 ### Known limitations
 

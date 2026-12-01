@@ -6,7 +6,7 @@ using Community.Zabbix.Proxy;
 
 namespace Community.Zabbix.PowerShell.Tests;
 
-/// <summary>The active-proxy client: <c>Start-/Get-/Stop-ZbxActiveProxy</c>, <c>Get-ZbxActiveProxyLog</c>, <c>Receive-ZbxProxyConfig</c>, <c>Send-ZbxProxyData</c>, and the history/data constructors.</summary>
+/// <summary>The active-proxy client: <c>Start-/Get-/Stop-ZbxActiveProxy</c>, <c>Get-ZbxActiveProxyLog</c>, <c>Receive-ZbxProxyConfig</c>, <c>Send-ZbxProxyData</c>, the history/data constructors, and the PowerShellProxy sample's session.</summary>
 public sealed class ProxyClientCommandsTests
 {
     private static readonly TimeSpan Guard = TimeSpan.FromSeconds(30);
@@ -310,6 +310,44 @@ public sealed class ProxyClientCommandsTests
         {
             shell.Invoke("Stop-ZbxActiveProxy probe -Confirm:$false");
             await server.DisposeAsync();
+        }
+    }
+
+    [Theory]
+    // A property the checks don't read, holding a typographic quote (PowerShell's too) and a subexpression.
+    [InlineData("""{"name":"web","url":"https://web.example/","note":"’$($env:ZBX_SAMPLE_INJECTED=1)’"}""")]
+    // An address with a typographic quote, which [uri] takes.
+    [InlineData("""{"name":"web","url":"https://web.example/it’s"}""")]
+    public async Task The_proxy_sample_reads_its_inventory_as_data_and_runs_none_of_it(string site)
+    {
+        // samples/PowerShellProxy/CustomProxy.ps1 against a server of the test's, whose configuration holds the sample's
+        // discovery rule: the rule's value is the inventory's site, and nothing in the file ran or broke the provider.
+        string folder = Directory.CreateTempSubdirectory("zbx-sample-proxy-").FullName;
+        string inventory = Path.Combine(folder, "inventory.json");
+        await File.WriteAllTextAsync(inventory, $$"""{"sites":[{{site}}]}""", TestContext.Current.CancellationToken);
+        string sample = Path.Combine(ModuleUnderTest.RepositoryRoot, "samples", "PowerShellProxy", "CustomProxy.ps1");
+        FakeTrapper server = FakeTrapper.Start();
+        server.On("proxy config", """
+            {"full_sync":1,"config_revision":1,"data":{
+            "hosts":{"fields":["hostid","host","status","name"],"data":[[100,"sites",0,"sites"]]},
+            "items":{"fields":["itemid","type","hostid","key_","delay","status","timeout"],"data":[[1,10,100,"sites.discovery","1m",0,""]]}}}
+            """);
+        server.On("proxy data", """{"response":"success"}""");
+        using Shell shell = Shell.Open();
+        try
+        {
+            Run started = shell.Invoke($"& '{sample}' -Server '127.0.0.1:{server.Port}' -ProxyName probe -Inventory '{inventory}' -RefreshInterval 00:00:00.050");
+            Assert.Empty(started.Errors);
+
+            JsonElement frame = await WaitForAsync(server, "proxy data", static frame => frame.TryGetProperty("history data", out _));
+            Assert.Equal("""[{"{#SITE}":"web"}]""", frame.GetProperty("history data")[0].GetProperty("value").GetString());
+            Assert.Null(Environment.GetEnvironmentVariable("ZBX_SAMPLE_INJECTED"));
+        }
+        finally
+        {
+            shell.Invoke("Stop-ZbxActiveProxy probe -Confirm:$false");
+            await server.DisposeAsync();
+            Directory.Delete(folder, recursive: true);
         }
     }
 
