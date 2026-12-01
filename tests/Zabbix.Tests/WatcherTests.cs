@@ -25,8 +25,8 @@ public sealed class WatcherTests
 
     private static readonly TimeSpan Wait = TimeSpan.FromSeconds(30);                      // a safety net for a hung test, never a pacing sleep
 
-    private static string Item(string itemId = "1", string key = "cpu", long lastclock = T0, string lastvalue = "1")
-        => $$"""{"itemid":"{{itemId}}","hostid":"10","key_":"{{key}}","name":"CPU","delay":"10s","value_type":"0","lastvalue":"{{lastvalue}}","lastclock":"{{lastclock.ToString(CultureInfo.InvariantCulture)}}","lastns":"0","hosts":[{"hostid":"10","host":"web-01"}]}""";
+    private static string Item(string itemId = "1", string key = "cpu", long lastclock = T0, string lastvalue = "1", int valueType = 0)
+        => $$"""{"itemid":"{{itemId}}","hostid":"10","key_":"{{key}}","name":"CPU","delay":"10s","value_type":"{{valueType.ToString(CultureInfo.InvariantCulture)}}","lastvalue":"{{lastvalue}}","lastclock":"{{lastclock.ToString(CultureInfo.InvariantCulture)}}","lastns":"0","hosts":[{"hostid":"10","host":"web-01"}]}""";
 
     private sealed class Watched : IDisposable
     {
@@ -278,6 +278,50 @@ public sealed class WatcherTests
         ArgumentOutOfRangeException refused = Assert.Throws<ArgumentOutOfRangeException>(() => w.Server.AllHosts.Watch(plan));
 
         Assert.Equal("plan", refused.ParamName);
+    }
+
+    [Fact]
+    public async Task A_watched_item_whose_value_type_changes_is_read_from_its_new_history_table()
+    {
+        // The item is edited from float (0) to unsigned (3). history.get is keyed by the value type, so the refresh that
+        // sees the new type moves the item's reads to its new table: the old one would never have a value again.
+        int type = 0;
+        FakeHistory history = new FakeHistory().Add("1", ZabbixItemValueType.Float, T0, 0, "1")
+            .Add("1", ZabbixItemValueType.Unsigned, T0 + 20, 0, "7").Add("1", ZabbixItemValueType.Unsigned, T0 + 30, 0, "8");
+        using Watched w = Build(new ScriptedApi()
+            .On("item.get", _ => type == 0 ? $"[{Item()}]" : $"[{Item(lastclock: T0 + 20, lastvalue: "7", valueType: 3)}]")
+            .On("history.get", history.Answer));
+        await using IZabbixWatcher watcher = w.Server.Hosts["web-01"].Watch(new ZabbixWatchPlan(TimeSpan.FromSeconds(30)) { RefreshInterval = TimeSpan.FromSeconds(30) });
+        await w.TicksAsync(1);
+
+        type = 3;
+        w.Time.Advance(TimeSpan.FromSeconds(30));
+        await w.TicksAsync(2);
+
+        Assert.Equal(3, w.Api.ParamsOf("history.get").Last().GetProperty("history").GetInt32());
+        Assert.Equal("8", watcher.Current[("web-01", ZabbixItemKey.Parse("cpu"))].Value);
+    }
+
+    [Fact]
+    public async Task A_failed_tick_reports_the_error_type_the_transport_reported()
+    {
+        // A reply that isn't JSON-RPC is the transport's invalid_response; the tick sees the failure the transport surfaced,
+        // and reports the same, not the framed wire's invalid_frame.
+        using Watched w = Build(new ScriptedApi(), _ => new NotJsonRpc());
+        await using IZabbixWatcher watcher = w.Server.Hosts["web-01"].Watch(new ZabbixWatchPlan(TimeSpan.FromSeconds(30)));
+        await w.TicksAsync(1);
+
+        IReadOnlyList<FakeLogRecord> logs = w.Logs.GetSnapshot();
+        string? transport = logs.First(record => record.Id.Id == 4003).GetStructuredStateValue("ErrorType");
+        Assert.Equal("invalid_response", transport);
+        Assert.Equal(transport, logs.First(record => record.Id.Id == 5003).GetStructuredStateValue("ErrorType"));
+        Assert.Equal(transport, Assert.Single(w.Failures.GetMeasurementSnapshot()).Tags["error.type"]);
+    }
+
+    private sealed class NotJsonRpc : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+            => Task.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.OK) { Content = new StringContent("<html></html>", System.Text.Encoding.UTF8, "text/html") });
     }
 
     [Fact]

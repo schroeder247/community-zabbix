@@ -77,9 +77,9 @@ internal sealed class ZabbixTreeTelemetry : ZabbixLayerTelemetry
 
     /// <summary>Counts a failed watcher tick.</summary>
     /// <param name="scope">The watched node's depth.</param>
-    /// <param name="failure">What failed.</param>
-    internal void PollFailed(string scope, Exception failure)
-        => _failures.Add(1, new KeyValuePair<string, object?>(ScopeTag, scope), new KeyValuePair<string, object?>("error.type", ZabbixErrorType.Of(failure)));
+    /// <param name="errorType">What failed, as the tick's span says it (<see cref="ZabbixApiErrorType"/>).</param>
+    internal void PollFailed(string scope, string errorType)
+        => _failures.Add(1, new KeyValuePair<string, object?>(ScopeTag, scope), new KeyValuePair<string, object?>("error.type", errorType));
 
     /// <summary>Counts a value a reader's bound shed.</summary>
     /// <param name="scope">The watched node's depth.</param>

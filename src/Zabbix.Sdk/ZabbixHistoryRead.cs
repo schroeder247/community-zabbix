@@ -45,16 +45,17 @@ internal static class ZabbixHistoryRead
 
     /// <summary>One value type's rows with a readable clock, oldest first, from second <paramref name="from"/> to <paramref name="to"/> inclusive.</summary>
     internal static async IAsyncEnumerable<(ZabbixHistoryRecord Record, ZabbixClock Clock)> ReadAsync(
-        ZabbixClient client, Func<CancellationToken, Task<Version>> apiVersion, ZabbixTreeTelemetry telemetry, ILogger logger, ZabbixItemValueType type,
+        ZabbixClient client, ILogger logger, ZabbixItemValueType type,
         IReadOnlyList<ulong> itemIds, long from, long? to, [EnumeratorCancellation] CancellationToken cancellationToken)
     {
+        ZabbixTreeTelemetry telemetry = client.TreeTelemetry;
         // 8.0 cuts a binary or JSON value unless told not to (CHistory.php 8.0:120); 7.x doesn't take the option
         bool uncut = type is ZabbixItemValueType.Binary or ZabbixItemValueType.Json
-                     && ZabbixApiMethods.SupportsField(ZabbixApiMethod.HistoryGet, "maxValueSize", await apiVersion(cancellationToken).ConfigureAwait(false));
+                     && ZabbixApiMethods.SupportsField(ZabbixApiMethod.HistoryGet, "maxValueSize", await client.GetApiVersionAsync(cancellationToken).ConfigureAwait(false));
         long cursor = from;
         while (to is not { } end || cursor <= end)
         {
-            (List<ZabbixHistoryRecord> page, List<(ZabbixHistoryRecord, ZabbixClock)> rows) = await PageAsync(client, telemetry, logger, type, Page(type, itemIds, cursor, to, PageSize), uncut, cancellationToken).ConfigureAwait(false);
+            (IReadOnlyList<ZabbixHistoryRecord> page, List<(ZabbixHistoryRecord, ZabbixClock)> rows) = await PageAsync(client, telemetry, logger, type, Page(type, itemIds, cursor, to, PageSize), uncut, cancellationToken).ConfigureAwait(false);
             // A page answered after the caller stopped asking is not yielded: a read that was cancelled is not "nothing
             // more was there", even when the reply arrived (the transport may finish a request its caller gave up on).
             cancellationToken.ThrowIfCancellationRequested();
@@ -82,22 +83,26 @@ internal static class ZabbixHistoryRead
         }
     }
 
-    private static async Task<(List<ZabbixHistoryRecord> Page, List<(ZabbixHistoryRecord, ZabbixClock)> Rows)> PageAsync(
+    private static async Task<(IReadOnlyList<ZabbixHistoryRecord> Page, List<(ZabbixHistoryRecord, ZabbixClock)> Rows)> PageAsync(
         ZabbixClient client, ZabbixTreeTelemetry telemetry, ILogger logger, ZabbixItemValueType type, ZabbixHistoryGetParameters parameters, bool uncut,
         CancellationToken cancellationToken)
     {
         ZabbixOperation operation = telemetry.StartHistoryPage(type, parameters.Limit);
-        var page = new List<ZabbixHistoryRecord>(parameters.Limit ?? 0);
+        IReadOnlyList<ZabbixHistoryRecord> page;
         try
         {
             // 8.0 cuts a binary or JSON value at 64 KiB by default (the maxValueSize rule's default, CHistory.php); only an
             // explicit null reads it whole, which ZabbixOptional<int>.Null says (sent as "maxValueSize": null).
-            IReadOnlyList<ZabbixHistoryRecord> reply = await client.History.GetAsync(uncut ? parameters with { MaxValueSize = ZabbixOptional<int>.Null } : parameters, cancellationToken).ConfigureAwait(false);
-            page.AddRange(reply);
+            page = await client.History.GetAsync(uncut ? parameters with { MaxValueSize = ZabbixOptional<int>.Null } : parameters, cancellationToken).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException cancelled) when (cancellationToken.IsCancellationRequested)
+        {
+            telemetry.Finish(operation, cancelled);                                       // the caller stopped asking: not an error
+            throw;
         }
         catch (Exception failure)
         {
-            telemetry.Finish(operation, failure);
+            telemetry.Finish(operation, failure, ZabbixApiErrorType.Of(failure));       // the transport's error type for the same failure
             throw;
         }
         telemetry.Finish(operation, extra: new System.Diagnostics.TagList { { "zabbix.tree.history.rows", page.Count } });

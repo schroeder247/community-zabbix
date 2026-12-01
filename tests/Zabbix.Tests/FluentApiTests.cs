@@ -1222,7 +1222,7 @@ public sealed class FluentApiTests
         await linux.DeleteAsync(TestContext.Current.CancellationToken);
 
         Assert.Equal(("Linux", 7UL), (linux.Name, group.GroupId));
-        Assert.Equal("Linux", fluent.Api.ParamsOf("hostgroup.get").First().GetProperty("filter").GetProperty("name").GetString());
+        Assert.Equal("""["Linux"]""", fluent.Api.ParamsOf("hostgroup.get").First().GetProperty("filter").GetProperty("name").GetRawText());
         Assert.Equal("7", fluent.Api.ParamsOf("hostgroup.delete").Single()[0].ToString());
     }
 
@@ -1337,7 +1337,7 @@ public sealed class FluentApiTests
 
         Assert.Equal((10084UL, 10084UL), (byId.HostId, byName.HostId));
         Assert.Equal(["host.get", "hostgroup.get", "host.get"], fluent.Api.Calls.Select(call => call.Method));
-        Assert.Equal("Linux", Assert.Single(fluent.Api.ParamsOf("hostgroup.get")).GetProperty("filter").GetProperty("name").GetString());
+        Assert.Equal("""["Linux"]""", Assert.Single(fluent.Api.ParamsOf("hostgroup.get")).GetProperty("filter").GetProperty("name").GetRawText());
         Assert.All(fluent.Api.ParamsOf("host.get"), sent =>
         {
             Assert.Equal("""["7"]""", sent.GetProperty("groupids").GetRawText());
@@ -1442,6 +1442,51 @@ public sealed class FluentApiTests
     }
 
     [Fact]
+    public async Task The_server_s_items_are_its_hosts_items_never_a_template_s_and_the_tree_filters_by_typed_fields()
+    {
+        // item.get answers hosts' and templates' items alike unless told templated: false; the root scope has no host or
+        // group to narrow it, and every other scope's host is a host. The filters are the records' typed members, so a
+        // field is a one-value list, the form every typed filter sends.
+        using Fluent fluent = Build(api => api.On("item.get", "[]").On("hostgroup.get", """[{"groupid":"7","name":"Linux"}]"""));
+        CancellationToken token = TestContext.Current.CancellationToken;
+
+        await fluent.Zabbix.AllHosts.GetItemsAsync(token).CountAsync(cancellationToken: token);
+        Assert.False(await fluent.Zabbix.Hosts["web-01"].Items["net.if.in[\"eth0\"]"].ExistsAsync(token));
+        Assert.True(await fluent.Zabbix.HostGroups["Linux"].ExistsAsync(token));
+
+        JsonElement[] reads = [.. fluent.Api.ParamsOf("item.get")];
+        Assert.Equal(3, reads.Length);                                                            // the server's, the key's, the key's parts
+        Assert.All(reads, sent => Assert.False(sent.GetProperty("templated").GetBoolean()));
+        Assert.Equal("net.if.in[\"eth0\"]", Assert.Single(reads[1].GetProperty("filter").GetProperty("key_").EnumerateArray()).GetString());
+        Assert.Equal("net.if.in[", reads[2].GetProperty("search").GetProperty("key_").GetString());
+        Assert.Equal("Linux", Assert.Single(fluent.Api.ParamsOf("hostgroup.get").Single().GetProperty("filter").GetProperty("name").EnumerateArray()).GetString());
+    }
+
+    [Fact]
+    public async Task An_item_reached_by_key_is_deleted_by_its_id_and_a_scope_reaches_a_host_by_id()
+    {
+        using Fluent fluent = Build(api => api
+            .On("item.get", """[{"itemid":"501","hostid":"10084","key_":"agent.ping","value_type":"3","hosts":[{"hostid":"10084","host":"web-01"}]}]""")
+            .On("item.delete", """{"itemids":["501"]}""")
+            .On("hostgroup.get", """[{"groupid":"7","name":"Linux"}]""")
+            .On("host.get", """[{"hostid":"10084","host":"web-01"}]"""));
+        CancellationToken token = TestContext.Current.CancellationToken;
+
+        await fluent.Zabbix.Hosts["web-01"].Items["agent.ping"].DeleteAsync(token);
+        ZabbixHostNode byId = fluent.Zabbix.HostGroups["Linux"].Hosts[10084];
+        ZabbixHost host = await byId.GetAsync(token);
+
+        Assert.Equal("501", Assert.Single(fluent.Api.ParamsOf("item.delete"))[0].ToString());
+        Assert.Equal((10084UL, (string?)null, 10084UL), (byId.Id, byId.HostName, host.HostId));
+        JsonElement sent = fluent.Api.ParamsOf("host.get").Last();
+        Assert.Equal(("""["10084"]""", """["7"]"""), (sent.GetProperty("hostids").GetRawText(), sent.GetProperty("groupids").GetRawText()));
+
+        using Fluent none = Build(api => api.On("item.get", "[]").On("host.get", """[{"hostid":"10084","host":"web-01"}]"""));
+        await Assert.ThrowsAsync<ZabbixNotFoundException>(() => none.Zabbix.Hosts["web-01"].Items["agent.ping"].DeleteAsync(token));
+        Assert.Empty(none.Api.ParamsOf("item.delete"));                                           // nothing deleted
+    }
+
+    [Fact]
     public async Task A_typed_history_takes_its_window_and_a_token_or_none()
     {
         using Fluent fluent = Build(api => api
@@ -1456,7 +1501,7 @@ public sealed class FluentApiTests
 #pragma warning restore xUnit1051
 
         Assert.All([windowed, bare, ranged], Assert.Empty);
-        Assert.Equal(3, fluent.Api.ParamsOf("item.get").Count(sent => sent.GetProperty("filter").GetProperty("key_").GetString() == "system.cpu.load[all,avg1]"));
+        Assert.Equal(3, fluent.Api.ParamsOf("item.get").Count(sent => sent.GetProperty("filter").GetProperty("key_")[0].GetString() == "system.cpu.load[all,avg1]"));
         Assert.Contains(fluent.Api.ParamsOf("history.get"), sent => sent.GetProperty("time_from").ToString() == "0");
     }
 

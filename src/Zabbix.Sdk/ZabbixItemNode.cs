@@ -67,6 +67,19 @@ public class ZabbixItemNode : ZabbixNode
         await Client.Items.UpdateAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
+    /// <summary>
+    /// Deletes the item: reads its id, then names it in an <c>item.delete</c> request; reached through a host group, only
+    /// while its host is in the group.
+    /// </summary>
+    /// <param name="cancellationToken">A cancellation token.</param>
+    /// <returns>A task that completes when the server has deleted it.</returns>
+    /// <exception cref="ZabbixNotFoundException">The host, or the item, does not exist. Nothing is deleted.</exception>
+    public virtual async Task DeleteAsync(CancellationToken cancellationToken = default)
+    {
+        ZabbixItem item = await GetAsync(cancellationToken).ConfigureAwait(false);
+        await Client.Items.DeleteAsync(item.ItemId ?? throw ZabbixNotFoundException.NoItem(Selection.HostText, Key), cancellationToken).ConfigureAwait(false);
+    }
+
     /// <summary>The item's last value (<c>lastvalue</c>).</summary>
     /// <param name="cancellationToken">A cancellation token.</param>
     /// <returns>The value.</returns>

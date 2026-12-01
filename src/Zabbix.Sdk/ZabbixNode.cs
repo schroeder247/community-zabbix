@@ -185,7 +185,7 @@ public abstract class ZabbixNode : IZabbixNode
         List<IAsyncEnumerable<ZabbixValue>> cursors = [.. items
             .GroupBy(item => item.Value.Type)
             .OrderBy(group => group.Key)
-            .Select(group => ZabbixHistoryRead.ReadAsync(Client, Client.GetApiVersionAsync, Client.TreeTelemetry, logger, group.Key, [.. group.Select(item => item.Key)], from, to, cancellationToken)
+            .Select(group => ZabbixHistoryRead.ReadAsync(Client, logger, group.Key, [.. group.Select(item => item.Key)], from, to, cancellationToken)
                 .Select(row => ToValue(items, row)))];
         return ZabbixHistoryRead.MergeAsync(cursors, static value => value.Clock, cancellationToken);
 

@@ -207,7 +207,10 @@ or a comparison filter.
 ### Indexers mint sub-clients without a call
 
 `client.Hosts["web-01"]`, `client.Hosts[10084]` and `host.Items[key]` mint sub-clients (the Azure `GetBlobContainerClient`
-shape), one node type whether an id or a name reached it. An indexer must not do I/O, and minting costs no call.
+shape). A host or a host group is one node type whether an id or a name reached it, at every depth (`HostGroups["Linux"].Hosts[10084]`
+too). An item is not yet: `host.Items[key]` is the tree's `ZabbixItemNode`, and `client.Items[id]` the generic object node,
+without the latest value, the history or `Watch`, until an item reached by id can name its host without a call. An
+indexer must not do I/O, and minting costs no call.
 *Consequence:* the first read of a missing name or id throws `ZabbixNotFoundException : KeyNotFoundException`, and
 `ExistsAsync` is the Tester-Doer beside it, at every depth. Every `Get…Async` that finds nothing throws it, and its
 `Find…Async` returns `null` (ADR 0013, section 4).

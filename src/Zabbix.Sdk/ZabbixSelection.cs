@@ -51,11 +51,14 @@ internal sealed record ZabbixSelection(string? Group = null, string? Host = null
     public ZabbixItemGetParameters ToKeySearch() => ToItemGet() with
     {
         Filter = null,
-        Search = new() { ["key_"] = Key is { } key ? key.Name + "[" : string.Empty },
+        Search = new() { Key = Key is { } key ? key.Name + "[" : string.Empty },
         StartSearch = true,
     };
 
-    /// <summary>The wire form of this selection.</summary>
+    /// <summary>
+    /// The wire form of this selection: hosts' items only (<c>templated: false</c>), since <c>item.get</c> answers templates'
+    /// items too unless told not to, and a scope is a set of hosts.
+    /// </summary>
     public ZabbixItemGetParameters ToItemGet() => new()
     {
         Output = s_itemFields,
@@ -63,7 +66,8 @@ internal sealed record ZabbixSelection(string? Group = null, string? Host = null
         HostIds = HostId is { } hostId ? [hostId] : null,
         Group = Group,
         GroupIds = GroupId is { } groupId ? [groupId] : null,
-        Filter = Key is { } key ? new() { ["key_"] = key.ToString() } : null,
+        Templated = false,
+        Filter = Key is { } key ? new() { Key = [key] } : null,
         SelectHosts = s_hostFields,
         Sort = [ZabbixItemFields.ItemId],
     };
@@ -86,7 +90,7 @@ internal sealed record ZabbixSelection(string? Group = null, string? Host = null
     public ZabbixHostGroupGetParameters ToGroupGet() => new()
     {
         GroupIds = GroupId is { } groupId ? [groupId] : null,
-        Filter = Group is { } group ? new() { ["name"] = group } : null,
+        Filter = Group is { } group ? new() { Name = [group] } : null,
     };
 
     /// <summary>The depth this selection is, for telemetry: <c>server</c>, <c>group</c>, <c>host</c> or <c>item</c>.</summary>

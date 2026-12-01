@@ -8,7 +8,8 @@ namespace Community.Zabbix;
 
 /// <summary>
 /// Represents a value as the API compares it in <c>filter</c> and <c>search</c>: a scalar or a list of scalars.
-/// Implicit from the C# forms so a filter reads <c>Filter = new() { ["key_"] = key }</c>; carries whatever the API wrote when read.
+/// Implicit from the C# forms, so a filter on a field the record doesn't type reads <c>Filter = new() { ["a_newer_field"] = "x" }</c>
+/// (a typed field is the record's own member: <c>Filter = new() { Key = [key] }</c>); carries whatever the API wrote when read.
 /// Equal when the JSON is (<see cref="JsonElement.DeepEquals"/>).
 /// </summary>
 /// <remarks>

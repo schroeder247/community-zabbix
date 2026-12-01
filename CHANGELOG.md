@@ -762,6 +762,10 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   `OptionsValidationException`; `Build()` still throws `InvalidOperationException`. `Watch(plan)` names `plan` in every
   refusal, a configured `FrontendUri` keeps no user info, and validation messages are sentences that never echo a URI's
   user info.
+- **The tree.** `AllHosts` reads hosts' items only (`templated: false`), not templates' too, so watchers stop polling
+  template items; the tree's filters are the typed members, not wire names; a watched item whose value type changes is
+  read from its new history table; a failed watcher tick or history page reports the transport's `error.type`. New:
+  `ZabbixItemNode.DeleteAsync`, and a scope's id indexer (`HostGroups["Linux"].Hosts[10084]`).
 
 ### Known limitations
 

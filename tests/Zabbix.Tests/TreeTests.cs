@@ -58,7 +58,7 @@ public sealed class TreeTests
         Assert.False(calls[0].TryGetProperty("group", out _));
         Assert.Equal("Linux servers", calls[1].GetProperty("group").GetString());
         Assert.Equal("web-01", calls[2].GetProperty("host").GetString());
-        Assert.Equal("system.cpu.load[all,avg1]", calls[3].GetProperty("filter").GetProperty("key_").GetString());
+        Assert.Equal("system.cpu.load[all,avg1]", calls[3].GetProperty("filter").GetProperty("key_")[0].GetString());
         Assert.Equal("web-01", calls[3].GetProperty("host").GetString());
     }
 
@@ -69,7 +69,7 @@ public sealed class TreeTests
 
         await tree.Server.Hosts["web-01"].Items["k[\"a\"]"].GetLatestAsync(TestContext.Current.CancellationToken).CountAsync(cancellationToken: TestContext.Current.CancellationToken);
 
-        Assert.Equal("k[\"a\"]", tree.Api.ParamsOf("item.get").Single().GetProperty("filter").GetProperty("key_").GetString());
+        Assert.Equal("k[\"a\"]", tree.Api.ParamsOf("item.get").Single().GetProperty("filter").GetProperty("key_")[0].GetString());
     }
 
     [Fact]

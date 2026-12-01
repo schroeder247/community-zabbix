@@ -149,11 +149,14 @@ internal sealed class ZabbixWatcher : IZabbixWatcher
         }
         catch (Exception failure) when (!stopping.IsCancellationRequested)
         {
+            // The transport's error type for what it surfaced, given explicitly: a callee's cancellation is a failed tick
+            // too, which the span would otherwise end as a stop (only a token's owner decides that).
+            string errorType = ZabbixApiErrorType.Of(failure);
             Publish();                                                                    // what was yielded before the failure is current
             Interlocked.Increment(ref _failed);
-            _telemetry.PollFailed(_scope, failure);
-            TreeLog.WatcherTickFailed(_logger, _scope, ZabbixErrorType.Of(failure), failure);
-            _telemetry.Finish(operation, failure);
+            _telemetry.PollFailed(_scope, errorType);
+            TreeLog.WatcherTickFailed(_logger, _scope, errorType, failure);
+            _telemetry.Finish(operation, failure, errorType);
         }
         catch (OperationCanceledException cancelled)
         {
@@ -181,7 +184,8 @@ internal sealed class ZabbixWatcher : IZabbixWatcher
         {
             if (item is not { ItemId: { } id, ValueType: { } type, HostName: { } host } || !_keys.TryRead(item, out ZabbixItemKey key)) continue;
             present.Add(id);
-            if (_items.TryGetValue(id, out WatchedItem? known) && known.Key == key && known.Host == host) continue;
+            // A changed value type is a changed item: history.get is read per value type, so the old table has no more values.
+            if (_items.TryGetValue(id, out WatchedItem? known) && known.Key == key && known.Host == host && known.Type == type) continue;
             var watched = new WatchedItem(host, key, type);
             if (known is not null) _latest.Remove((known.Host, known.Key));
             _items[id] = watched;

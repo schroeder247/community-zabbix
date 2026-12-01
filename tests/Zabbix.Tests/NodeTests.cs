@@ -140,7 +140,7 @@ public sealed class NodeTests
         Assert.Same(host, byKey.Host);
         Assert.Equal("0.42", value.Value);
         Assert.Equal(["system.cpu.load[all,avg1]", "agent.ping"], all.Select(item => item.Key.ToString()));
-        Assert.Equal("system.cpu.load[all,avg1]", nodes.Api.ParamsOf("item.get").First().GetProperty("filter").GetProperty("key_").GetString());
+        Assert.Equal("system.cpu.load[all,avg1]", nodes.Api.ParamsOf("item.get").First().GetProperty("filter").GetProperty("key_")[0].GetString());
         Assert.Throws<FormatException>(() => host.Items["not a key["]);
     }
 

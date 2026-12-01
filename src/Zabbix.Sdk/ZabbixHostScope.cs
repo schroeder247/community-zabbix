@@ -37,6 +37,21 @@ public class ZabbixHostScope : ZabbixNode, IAsyncEnumerable<ZabbixHostNode>
         }
     }
 
+    /// <summary>
+    /// Gets one host of this set, by id: <c>HostGroups["Linux"].Hosts[10084]</c>, the same node as by name. A group's host is
+    /// read, changed and deleted only while it's in the group. No call is made until it's asked.
+    /// </summary>
+    /// <param name="hostId">The host's id.</param>
+    /// <returns>The host's node.</returns>
+    public virtual ZabbixHostNode this[ulong hostId]
+    {
+        get
+        {
+            Client.ThrowIfDisposed();
+            return new ZabbixHostNode(Client, Selection with { HostId = hostId });
+        }
+    }
+
     /// <inheritdoc/>
     /// <exception cref="ZabbixNotFoundException">The group does not exist.</exception>
     public virtual async IAsyncEnumerator<ZabbixHostNode> GetAsyncEnumerator(CancellationToken cancellationToken = default)
