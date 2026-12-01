@@ -24,10 +24,19 @@ internal static partial class ApiLog
     [LoggerMessage(EventId = 4002, Level = LogLevel.Debug, Message = "JSON-RPC {Method} #{RequestId} ← result in {ElapsedMs:F1} ms")]
     public static partial void Replied(ILogger logger, string method, long requestId, double elapsedMs);
 
-    /// <summary>The exchange failed: no reply in time, not a JSON-RPC reply, or a result the model cannot read.</summary>
+    /// <summary>
+    /// The exchange failed: no reply in time, not a JSON-RPC reply, a result the model cannot read, or no token from the
+    /// credential (a refused login among them).
+    /// </summary>
     /// <remarks>Debug: the exception is the caller's, who decides what it means and logs it once at the level it chooses.</remarks>
-    [LoggerMessage(EventId = 4003, Level = LogLevel.Debug, Message = "JSON-RPC {Method} #{RequestId} failed ({ErrorType})")]
-    public static partial void Failed(ILogger logger, string method, long requestId, string errorType, Exception exception);
+    public static void Failed(ILogger logger, string method, long requestId, string errorType, Exception failure)
+    {
+        Exception? exception = Loggable(failure, out string? detail);
+        Failed(logger, method, requestId, errorType, exception, detail);
+    }
+
+    [LoggerMessage(EventId = 4003, Level = LogLevel.Debug, Message = "JSON-RPC {Method} #{RequestId} failed ({ErrorType}): {Detail}")]
+    private static partial void Failed(ILogger logger, string method, long requestId, string errorType, Exception? exception, [ZabbixPeerText] string? detail);
 
     /// <summary>The server refused the session before running the method; the credential logs in again and the call is sent once more.</summary>
     [LoggerMessage(EventId = 4004, Level = LogLevel.Information, Message = "JSON-RPC {Method} #{RequestId}: the session was refused ({Kind}); logging in again and re-sending once")]
@@ -42,6 +51,33 @@ internal static partial class ApiLog
     public static partial void LoggedOut(ILogger logger, string server);
 
     /// <summary>A disposed client could not end its credential's login session; the server expires it.</summary>
-    [LoggerMessage(EventId = 4007, Level = LogLevel.Debug, Message = "Zabbix server {Server}: user.logout failed ({ErrorType}); the login session is left to expire")]
-    public static partial void LogoutFailed(ILogger logger, string server, string errorType, Exception exception);
+    public static void LogoutFailed(ILogger logger, string server, string errorType, Exception failure)
+    {
+        Exception? exception = Loggable(failure, out string? detail);
+        LogoutFailed(logger, server, errorType, exception, detail);
+    }
+
+    [LoggerMessage(EventId = 4007, Level = LogLevel.Debug, Message = "Zabbix server {Server}: user.logout failed ({ErrorType}); the login session is left to expire: {Detail}")]
+    private static partial void LogoutFailed(ILogger logger, string server, string errorType, Exception? exception, [ZabbixPeerText] string? detail);
+
+    /// <summary>
+    /// What a log site writes for <paramref name="failure"/>. A refusal, bare or inside another failure, carries the peer's
+    /// words in its message, which echo the request's values (decisions.md, "Refusals and failures are two families"): its
+    /// message is written as a classified detail, and the exception object, which a sink renders whole, not at all. Any
+    /// other failure is written as the exception it is.
+    /// </summary>
+    /// <param name="failure">The failure the log site was handed.</param>
+    /// <param name="detail">The refusal's message, to log as <see cref="ZabbixPeerTextAttribute"/>; <see langword="null"/> for any other failure.</param>
+    /// <returns>The exception to log: <paramref name="failure"/>, or <see langword="null"/> for a refusal.</returns>
+    internal static Exception? Loggable(Exception failure, out string? detail)
+    {
+        for (Exception? cause = failure; cause is not null; cause = cause.InnerException)
+        {
+            if (cause is not ZabbixRefusedException) continue;
+            detail = failure.Message;
+            return null;
+        }
+        detail = null;
+        return failure;
+    }
 }

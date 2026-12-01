@@ -190,7 +190,8 @@ public sealed class SessionCredentialTests
         await zabbix.DisposeAsync();                                                              // never throws
 
         Assert.Equal("user.logout", server.Methods.Last());
-        Assert.Contains(logger.Collector.GetSnapshot(), record => record.Id.Id == 4007 && record.Exception is ZabbixApiException);
+        // The refusal's words are a classified detail, never the exception object, which a sink renders whole.
+        Assert.Contains(logger.Collector.GetSnapshot(), record => record.Id.Id == 4007 && record.Exception is null);
         Assert.Throws<ObjectDisposedException>(() => zabbix.AllHosts);
     }
 

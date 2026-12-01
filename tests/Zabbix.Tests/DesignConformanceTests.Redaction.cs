@@ -75,6 +75,87 @@ public sealed partial class DesignConformanceTests
             [$"{typeof(ClassifiedLeakProbe).FullName}.{nameof(ClassifiedLeakProbe.Leak)}: key"],
             ClassifiedLeaks([typeof(ClassifiedLeakProbe).GetMethod(nameof(ClassifiedLeakProbe.Leak))!]));
 
+    private const string PeerWords = "peer-words-d4e7";
+
+    /// <summary>
+    /// A refusal's message carries the peer's words, which its caller needs (decisions.md, "Refusals and failures are two
+    /// families"), so the SDK's own log sites that a failure reaches write a classified detail in place of the exception
+    /// object: through an unredacted logger, a refusal's words, bare or inside another failure, reach neither the message,
+    /// the state nor the exception. 4003 is a call's failure, 4007 a logout's and 5003 a watcher's tick.
+    /// </summary>
+    [Fact]
+    public void A_refusal_reaches_the_sdk_s_logs_only_as_a_classified_detail()
+    {
+        List<MethodInfo> sites = [.. FailureLogSites(typeof(ZabbixClient).Assembly)];
+
+        Assert.Equal(["Failed", "LogoutFailed", "WatcherTickFailed"], sites.Select(site => site.Name).Order(StringComparer.Ordinal));
+        AssertNone(RefusalLeaks(sites));
+    }
+
+    [Fact]
+    public void The_refusal_rule_finds_a_refusal_logged_as_the_exception_it_is()
+        => Assert.Equal(
+            [$"{typeof(RefusalLeakProbe).FullName}.{nameof(RefusalLeakProbe.Leak)}"],
+            RefusalLeaks([typeof(RefusalLeakProbe).GetMethod(nameof(RefusalLeakProbe.Leak))!]));
+
+    /// <summary>
+    /// The rule's other half: an SDK event that takes an exception is private and carries a classified detail, so a failure
+    /// reaches it only through its log class's own entry point, which keeps a refusal out of the exception.
+    /// </summary>
+    [Fact]
+    public void An_sdk_event_that_takes_an_exception_is_reached_only_through_its_entry_point()
+    {
+        List<string> offenders = [.. LoggerMessages()
+            .Where(entry => entry.Method.DeclaringType!.Assembly == typeof(ZabbixClient).Assembly
+                && entry.Method.GetParameters().Any(parameter => typeof(Exception).IsAssignableFrom(parameter.ParameterType)))
+            .Where(entry => !entry.Method.IsPrivate || !entry.Method.GetParameters().Any(parameter => parameter.GetCustomAttribute<ZabbixPeerTextAttribute>() is not null))
+            .Select(entry => $"{entry.Attribute.EventId} {entry.Method.Name}: takes an exception, so it is private beside a [ZabbixPeerText] detail")];
+
+        AssertNone(offenders);
+    }
+
+    /// <summary>A log class's entry points that a failure reaches: its static methods that take a logger and an exception and are not themselves events.</summary>
+    private static IEnumerable<MethodInfo> FailureLogSites(Assembly library)
+        => library.GetTypes()
+            .Where(type => type.Name.EndsWith("Log", StringComparison.Ordinal))
+            .SelectMany(type => type.GetMethods(Declared))
+            .Where(method => method.IsStatic && method.GetCustomAttribute<LoggerMessageAttribute>() is null
+                && method.GetParameters().Any(parameter => parameter.ParameterType == typeof(ILogger))
+                && method.GetParameters().Any(parameter => parameter.ParameterType == typeof(Exception)));
+
+    /// <summary>
+    /// Invokes each method with an API refusal whose <c>data</c> holds <see cref="PeerWords"/>, bare and inside another
+    /// failure, and returns <c>Type.Method</c> for each whose record carried them in its message, state or exception.
+    /// </summary>
+    internal static IEnumerable<string> RefusalLeaks(IEnumerable<MethodInfo> methods)
+    {
+        var refusal = new ZabbixApiException(-32602, "Invalid params.", $"Invalid parameter \"/1/name\": {PeerWords}.", "item.get");
+        foreach (MethodInfo method in methods)
+        {
+            foreach (Exception failure in new Exception[] { refusal, new AggregateException(refusal) })
+            {
+                var collector = new FakeLogCollector();
+                var logger = new FakeLogger(collector);
+                method.Invoke(null, [.. method.GetParameters().Select(parameter => parameter.ParameterType switch
+                {
+                    Type type when type == typeof(ILogger) => logger,
+                    Type type when type == typeof(Exception) => failure,
+                    Type type when type == typeof(string) => "value",
+                    Type type when type.IsValueType => Activator.CreateInstance(type),
+                    _ => null,
+                })]);
+                // StructuredState casts, and a hand-written call's state may be text: read the pairs only where there are some.
+                if (collector.GetSnapshot().Any(record => ((record.State as IEnumerable<KeyValuePair<string, string?>>)?.Select(pair => pair.Value) ?? [])
+                    .Append(record.Message).Append(record.Exception?.ToString())
+                    .Any(text => text?.Contains(PeerWords, StringComparison.Ordinal) == true)))
+                {
+                    yield return $"{method.DeclaringType!.FullName}.{method.Name}";
+                    break;
+                }
+            }
+        }
+    }
+
     private static bool HasClassifiedParameter(MethodInfo method)
         => method.GetParameters().Any(parameter => parameter.GetCustomAttributes<DataClassificationAttribute>().Any());
 
@@ -122,6 +203,13 @@ public sealed partial class DesignConformanceTests
             _ => null,
         };
     }
+}
+
+/// <summary>A hand-written log site that writes a refusal as the exception it is: the refusal rule must find it.</summary>
+internal static class RefusalLeakProbe
+{
+    public static void Leak(ILogger logger, Exception failure)
+        => logger.Log(LogLevel.Error, new EventId(2), "The tick failed.", failure, static (state, _) => state);
 }
 
 /// <summary>A hand-written log call that renders a classified value: the leak rule must find it.</summary>

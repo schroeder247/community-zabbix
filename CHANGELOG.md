@@ -740,6 +740,10 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
 - **Breaking: a scheduled report's dates can be cleared.** `report.update` couldn't clear `active_since` or
   `active_till`: a null `DateOnly?` was left out, and `AdditionalFields` refused the key. They are now
   `ZabbixOptional<DateOnly>`, whose `Null` writes Zabbix's "not set", `""`.
+- **The server's words stay out of the SDK's own logs.** A refusal's message keeps the server's text, for the caller to
+  read, but events 4003, 4007 and 5003 logged the whole `ZabbixApiException`, so that text reached the logs unredacted,
+  where event 4001 already writes it as `[redacted]`. They now log the refusal's code and kind and a classified detail,
+  and a conformance test keeps every SDK log site from logging a refusal object.
 
 ### Known limitations
 

@@ -300,7 +300,10 @@ The API plane does the same for its resilience pipeline: Polly's `TimeoutRejecte
 each with Polly's exception inside, so one `catch (TimeoutException)` serves both planes.
 *Consequence:* every concrete public exception is sealed, has the three standard constructors and names its own
 `error.type` (`IZabbixErrorTyped`); no library exception derives from `Exception` itself except the refusal base; a
-message is a sentence and carries no personal or secret value. `DesignConformanceTests` holds each rule. The family
+message is a sentence and carries no personal or secret value, with one exception: a refusal's message carries the peer's
+words (an API error's `data`, a trapper's or agent's `info`), because they are what its caller needs to see what was
+refused, so a log site writes a refusal as a classified detail, never as the exception object (below, "Each layer owns its
+log and telemetry"). `DesignConformanceTests` holds each rule. The family
 follows Microsoft's exception guidance: derive from `Exception` or a common base, never from `ApplicationException`, and
 use an existing type where it carries the meaning ([using standard exception
 types](https://learn.microsoft.com/dotnet/standard/design-guidelines/using-standard-exception-types)); three common
@@ -358,7 +361,10 @@ logs it once; Error is kept for an outcome the library swallows to keep a loop, 
 level](https://learn.microsoft.com/dotnet/core/extensions/logging/overview#log-level)); `DesignConformanceTests.EventIds`
 lists those events. A peer's free text (an API error's `data`, a trapper's or agent's `info`) echoes the request's
 values, so it is classified `ZabbixDataClassifications.PeerText` and written as `[redacted]` (`ZabbixPeerTextRedactor`;
-erased by the fallback when no policy names it), and a failed span's
+erased by the fallback when no policy names it). A refusal's `Message` carries the same words, so an event a failure
+reaches (the SDK's 4003, 4007 and 5003) writes a refusal, bare or inside another failure, as that classified detail and
+leaves the exception object out, which a sink would render whole
+(`DesignConformanceTests.A_refusal_reaches_the_sdk_s_logs_only_as_a_classified_detail`). A failed span's
 status says the error type, never the message: a span is exported unredacted ([data
 redaction](https://learn.microsoft.com/dotnet/core/extensions/data-redaction)). An item key's parse failure names the rule
 and the position, never the text.
