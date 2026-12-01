@@ -40,8 +40,9 @@ the attributes (an attribute cannot take a type parameter), the SDK calls, and t
 
 **Get** — `ZabbixGetCmdlet<TEntity, TParameters>` owns the parameter sets `All` / `ById` (`-Id ulong[]`, which also
 binds by property name in the default set, so a piped record selects itself) / `ByName` (`-Name`: names alone in one
-`filter`, exact, as Zabbix stores them; a pattern in one `search` with `searchWildcardsEnabled`, which ignores case; `*`
-and `?` are wildcards, brackets are literal, `[SupportsWildcards]`;
+`filter`, exact, as Zabbix stores them — where the get's filter refuses the name field, as `mfa.get`'s and
+`userdirectory.get`'s do, in one `search` the module narrows to the exact names; a pattern in one `search` with
+`searchWildcardsEnabled`, which ignores case; `*` and `?` are wildcards, brackets are literal, `[SupportsWildcards]`;
 `ZabbixNamePattern`; a name with no wildcard that matches nothing is a non-terminating `ObjectNotFound`,
 `ZabbixNameNotFound`, as `Get-Service` writes, while a pattern that matches nothing writes nothing — not under `-Limit`
 or `-CountOutput`) / `ByFilter` (`-Filter TParameters`, the typed `*GetParameters`), and `-Limit`,
@@ -170,9 +171,10 @@ host prototype and template create requests (the visible name is `-DisplayName`)
 would read as the host to change.
 
 **Entity shape** — each entity is registered once in `ZabbixEntities` (`ZabbixEntityShape.Create<TEntity, TParameters>`:
-API name, id and name fields, the entity's typed `GetAsync`). It is what turns a name into an id (an exact `filter`) and
-what completion fetches, through the typed client, so its version gate refuses a method the server does not have before
-anything is sent. The generator emits the table.
+API name, id and name fields, the entity's typed `GetAsync`, and whether the get's filter takes the name field, from its
+parameters' `FilterableFields`). It is what turns a name into an id (an exact `filter`, or a `search` compared exactly
+in the module where the filter refuses the name) and what completion fetches, through the typed client, so its version
+gate refuses a method the server does not have before anything is sent. The generator emits the table.
 
 Rules every command follows (the bases enforce them; `ModuleShapeTests` checks the rest by reflection):
 - all I/O goes through `TryRun`/`WriteAll` with `StopToken`; nothing calls `WriteObject` off the pipeline thread;
