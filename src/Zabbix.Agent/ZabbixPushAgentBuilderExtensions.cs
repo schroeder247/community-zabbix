@@ -108,7 +108,7 @@ public static class ZabbixPushAgentBuilderExtensions
             where TService : notnull
         {
             ArgumentNullException.ThrowIfNull(read);
-            return builder.Requiring<TBuilder, TService>(key.Key.Name).AddPollOf(key, interval, provider => _ => ValueTask.FromResult(ZabbixServiceDelegates.Read(provider, read)));
+            return builder.Requiring<TBuilder, TService>(key.Key.Name).AddPollOf(key, interval, provider => _ => ZabbixServiceDelegates.ReadAsync(provider, read));
         }
 
         /// <summary>

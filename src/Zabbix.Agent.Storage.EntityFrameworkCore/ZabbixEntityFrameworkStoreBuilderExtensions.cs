@@ -5,10 +5,8 @@ using Community.Zabbix.Storage.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 // The builder's verbs live where the builders do, so UseEntityFrameworkStore is found beside UseStore without a second
-// using; the store itself stays in its own namespace.
-#pragma warning disable IDE0130 // Namespace does not match folder structure
+// using; the store itself stays in its own namespace, Storage/EntityFrameworkCore/.
 namespace Community.Zabbix;
-#pragma warning restore IDE0130
 
 /// <summary>
 /// Provides <c>UseEntityFrameworkStore</c>, which gives a push agent or a proxy a durable store on EF Core, the same on every

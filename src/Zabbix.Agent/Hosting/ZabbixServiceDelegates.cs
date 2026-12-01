@@ -30,17 +30,21 @@ internal static class ZabbixServiceDelegates
             throw new InvalidOperationException($"The item '{keyName}' reads the service {service.Name}, which the agent's container doesn't have: register it in the builder's Services.");
     }
 
-    /// <summary>Reads a value from the service, in a scope of its own.</summary>
+    /// <summary>
+    /// Reads a value from the service, in a scope of its own that ends asynchronously: Microsoft's container refuses to end a
+    /// scope synchronously over a service that only implements <see cref="IAsyncDisposable"/>.
+    /// </summary>
     /// <typeparam name="TService">The service.</typeparam>
     /// <typeparam name="T">The value.</typeparam>
     /// <param name="provider">The agent's container.</param>
     /// <param name="read">The delegate.</param>
     /// <returns>The value.</returns>
-    public static T Read<TService, T>(IServiceProvider provider, Func<TService, T> read)
+    public static async ValueTask<T> ReadAsync<TService, T>(IServiceProvider provider, Func<TService, T> read)
         where TService : notnull
     {
-        using IServiceScope scope = provider.CreateScope();
-        return read(scope.ServiceProvider.GetRequiredService<TService>());
+        AsyncServiceScope scope = provider.CreateAsyncScope();
+        await using (scope.ConfigureAwait(false))
+            return read(scope.ServiceProvider.GetRequiredService<TService>());
     }
 
     /// <summary>Reads a value from the service asynchronously, in a scope of its own.</summary>

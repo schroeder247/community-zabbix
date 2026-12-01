@@ -2,7 +2,6 @@
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.Threading.Channels;
 using Community.Zabbix.Storage;
-using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 
@@ -12,12 +11,12 @@ namespace Community.Zabbix.Hosting;
 /// Merges an agent's sources into its store. Each source is an async stream (a <see cref="ZabbixPoll"/>, a trap,
 /// anything that yields records); the agent pumps every one into the one store, and when every source ends it
 /// completes the store so the send loop draining it (<see cref="ZabbixSendLoop"/>) delivers what is left and stops.
-/// One source faulting never stops the others. It is a <see cref="BackgroundService"/>, so the host is its lifetime; without
-/// a host, call <see cref="BackgroundService.StartAsync"/> and <see cref="BackgroundService.StopAsync"/> on it by hand. An
-/// agent does not preprocess: in Zabbix that is the server's or the proxy's.
+/// One source faulting never stops the others. Its push agent runs it (<see cref="RunAsync(Action{Exception}?, Action{int}?, CancellationToken, CancellationToken)"/>)
+/// and stops it in two phases, so the agent is its lifetime. An agent does not preprocess: in Zabbix that is the server's
+/// or the proxy's.
 /// </summary>
 /// <typeparam name="T">The record.</typeparam>
-internal sealed class ZabbixSourcePump<T> : BackgroundService
+internal sealed class ZabbixSourcePump<T>
 {
     private readonly ChannelWriter<T> _storage;
     private readonly IReadOnlyList<IAsyncEnumerable<T>> _sources;
@@ -67,9 +66,6 @@ internal sealed class ZabbixSourcePump<T> : BackgroundService
             _storage.Complete();
         }
     }
-
-    /// <inheritdoc/>
-    protected override Task ExecuteAsync(CancellationToken stoppingToken) => RunAsync(stoppingToken);
 
     // A store is offered a record without waiting first: a durable store commits everything taken while a commit is under
     // way in the next one, where a write that waits for its own commit would cost one commit per record. Only a store full

@@ -6,9 +6,10 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
   <!-- The durable store: EF Core behind ZabbixPersistentStore<T>'s asynchronous members, so any provider (Npgsql, SQLite, SQL Server…)
        is a `new ZabbixEntityFrameworkStore<T>(o => o.UseX(…), …)` away. The store contract is Zabbix.Agent's (the first host that needs a store),
        so this package depends on it and on nothing of the proxy's: an agent takes a durable store without the
-       listeners (docs/adr/0006-protocol-split.md). The namespace is the store's, not the package's. -->
+       listeners (docs/adr/0006-protocol-split.md). Rooted at Community.Zabbix, as the builder verb's namespace is
+       (docs/adr/0004-conventions.md): the store's files are under Storage/EntityFrameworkCore/, its namespace. -->
   <PropertyGroup>
-    <RootNamespace>Community.Zabbix.Storage.EntityFrameworkCore</RootNamespace>
+    <RootNamespace>Community.Zabbix</RootNamespace>
     <AssemblyName>Community.Zabbix.Agent.Storage.EntityFrameworkCore</AssemblyName>
     <PackageId>Community.Zabbix.Agent.Storage.EntityFrameworkCore</PackageId>
     <Description>A durable Zabbix store on EF Core: one table per store, the record's properties as its columns, a leased batch kept until its destination acknowledges it.</Description>

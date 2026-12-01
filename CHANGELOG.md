@@ -841,6 +841,10 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   getter's reasons for an agent that gave none, the passive check responder's and the trapper's replies, the proxy's
   `active checks` and allowed-hosts refusals, the TLS acceptor's refusals and several bundled items' reasons. A
   conformance test holds the libraries to a deny-list of Zabbix's messages.
+- **The agent's lifecycle.** A push agent whose start fails partway releases what it built: each destination's sender,
+  with its connection and key, and its store. A value read from a scoped service ends its scope asynchronously, so a
+  service that is only `IAsyncDisposable` works. The source pump is a plain class, and the EF Core store's types sit
+  under the `Community.Zabbix` root namespace like the rest of the packages.
 
 ### Known limitations
 

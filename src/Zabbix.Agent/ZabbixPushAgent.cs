@@ -171,43 +171,58 @@ public class ZabbixPushAgent : ZabbixComponent
         return new ZabbixMemoryStore<ZabbixValue>(policy, Loggers, Time, _meters);
     }
 
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope", Justification = "Each sender is held by its Destination, whose disposal (OnStoppedAsync, OnDisposeAsync, OnDispose) disposes it; a failed start disposes those already built.")]
-    private protected override Task OnStartingAsync(CancellationToken cancellationToken)
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope", Justification = "Each sender and store is held by its Destination, whose disposal (OnStoppedAsync, OnDisposeAsync, OnDispose) disposes it; a failed start disposes every one already built.")]
+    private protected override async Task OnStartingAsync(CancellationToken cancellationToken)
     {
         ZabbixServerActive serverActive = ZabbixServerActiveValidation.Parse(Options.ServerActive);
         ZabbixPipelines pipelines = Pipelines();
-        var destinations = new Destination[serverActive.Count];
-        for (int i = 0; i < destinations.Length; i++)
+        var destinations = new List<Destination>(serverActive.Count);
+        try
         {
-            IReadOnlyList<ZabbixServerNode> nodes = serverActive[i];
-            string name = destinations.Length == 1 ? Name : $"{Name}[{string.Join(';', nodes)}]";
-            ZabbixStore<ZabbixValue> store = StoreFor(Options, name);
-            if (destinations.Take(i).Any(earlier => ReferenceEquals(earlier.Store, store)))
-                throw new InvalidOperationException($"Agent '{Name}': UseStore returned one store for two destinations; each destination needs its own store, or each would send only a share of the values.");
-            // The sender builds the destination's connection over its HA nodes and owns it (a certificate's key among it):
-            // disposing the destination disposes the sender. Certificate files that cannot be read fail the start here.
-            ZabbixSender sender;
-            try { sender = new ZabbixSender(nodes, Options.Connection, Time, Loggers.CreateLogger<ZabbixWireClient>(), _wire); }
-            catch
+            for (int i = 0; i < serverActive.Count; i++)
             {
-                foreach (Destination built in destinations.Take(i)) built.Sender.Dispose();
-                throw;
+                IReadOnlyList<ZabbixServerNode> nodes = serverActive[i];
+                string name = serverActive.Count == 1 ? Name : $"{Name}[{string.Join(';', nodes)}]";
+                ZabbixStore<ZabbixValue> store = StoreFor(Options, name);
+                if (destinations.Any(earlier => ReferenceEquals(earlier.Store, store)))
+                    throw new InvalidOperationException($"Agent '{Name}': UseStore returned one store for two destinations; each destination needs its own store, or each would send only a share of the values.");
+                var status = new ZabbixComponentStatus(name, _telemetry);
+                status.Attach(store);
+                ResiliencePipeline upload = pipelines.Get(ZabbixConnectionRole.Upload, serverActive.Count == 1 ? null : string.Join(';', nodes));
+                // The sender builds the destination's connection over its HA nodes and owns it (a certificate's key among
+                // it): disposing the destination disposes the sender. Certificate files that cannot be read fail the start
+                // here, and the store built for it goes, since no destination holds it yet.
+                ZabbixSender sender;
+                try { sender = new ZabbixSender(nodes, Options.Connection, Time, Loggers.CreateLogger<ZabbixWireClient>(), _wire); }
+                catch
+                {
+                    await store.DisposeAsync().ConfigureAwait(false);
+                    throw;
+                }
+                destinations.Add(new Destination(store, sender, status, upload));
             }
-            var status = new ZabbixComponentStatus(name, _telemetry);
-            status.Attach(store);
-            destinations[i] = new Destination(store, sender, status, pipelines.Get(ZabbixConnectionRole.Upload, destinations.Length == 1 ? null : string.Join(';', nodes)));
         }
-        Volatile.Write(ref _destinations, destinations);
+        catch
+        {
+            // A start that fails partway releases what it built (ADR 0010 section 3): each destination's sender, with its
+            // connection and key, and its store.
+            foreach (Destination built in destinations)
+            {
+                await built.Store.DisposeAsync().ConfigureAwait(false);
+                built.Sender.Dispose();
+            }
+            throw;
+        }
+        Volatile.Write(ref _destinations, [.. destinations]);
         Status = destinations[0].Status;
         Volatile.Write(ref _statuses, [.. destinations.Select(destination => destination.Status)]);
         // Every value goes to every destination (upstream: each ServerActive destination has its own buffer).
-        ChannelWriter<ZabbixValue> writer = destinations.Length == 1 ? destinations[0].Store : new ZabbixFanOutWriter<ZabbixValue>([.. destinations.Select(destination => destination.Store)]);
+        ChannelWriter<ZabbixValue> writer = destinations.Count == 1 ? destinations[0].Store : new ZabbixFanOutWriter<ZabbixValue>([.. destinations.Select(destination => destination.Store)]);
         IEnumerable<IAsyncEnumerable<ZabbixValue>> sources = _sources.Select(source => source(_provider));
         // The meters its metrics rules enable, sent every interval for its host: one more producing source.
         if (_meterListener is not null)
             sources = sources.Append(new ZabbixMeterSource(_meterListener, Name, Options.HostName, Options.Meters.Interval, Time, Loggers.CreateLogger<ZabbixMeterSource>()));
         _pump = new ZabbixSourcePump<ZabbixValue>(writer, sources, Loggers.CreateLogger<ZabbixSourcePump<ZabbixValue>>());
-        return Task.CompletedTask;
     }
 
     private protected override Task OnStartAsync(CancellationToken cancellationToken)
@@ -267,7 +282,6 @@ public class ZabbixPushAgent : ZabbixComponent
         await _draining.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);            // faults were logged where they happened
         if (!_pumping.IsCompleted && _abandoning is not null) await _abandoning.CancelAsync().ConfigureAwait(false);
         await _pumping.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);            // a late pump never writes into a disposed store
-        _pump?.Dispose();
         foreach (Destination destination in Interlocked.Exchange(ref _destinations, []))
         {
             await destination.Store.DisposeAsync().ConfigureAwait(false);
@@ -294,7 +308,6 @@ public class ZabbixPushAgent : ZabbixComponent
         // would fault, event 3002; a delivery through a disposed sender would be reported a defect). Faults were logged where they happened.
         await _pumping.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
         await _draining.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
-        _pump?.Dispose();
         foreach (Destination destination in Interlocked.Exchange(ref _destinations, []))
         {
             await destination.Store.DisposeAsync().ConfigureAwait(false);
@@ -325,7 +338,6 @@ public class ZabbixPushAgent : ZabbixComponent
                 if (!closing.IsCompletedSuccessfully) _ = closing.AsTask();
                 destination.Sender.Dispose();
             }
-            _pump?.Dispose();
             _pipelines?.Dispose();
             _abandoning?.Dispose();
             _stoppingSources.Dispose();

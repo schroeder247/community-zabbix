@@ -36,7 +36,6 @@ public sealed class AdversarialStressHostTests
     /// <summary>Which scenario covers which hosted service: the enumeration below fails on a type missing here.</summary>
     private static readonly Dictionary<Type, string> Scenarios = new()
     {
-        [typeof(ZabbixSourcePump<>)] = nameof(A_bare_agent_pump_stopped_mid_traffic_completes_its_storage_and_loses_nothing_it_wrote),
         [typeof(ZabbixHostedComponent)] = nameof(An_agent_fed_by_a_trapper_stopped_mid_traffic_delivers_every_value_the_trapper_acknowledged),
         [typeof(ZabbixPushAgent)] = nameof(An_agent_fed_by_a_trapper_stopped_mid_traffic_delivers_every_value_the_trapper_acknowledged),
         [typeof(ZabbixTrapperSource)] = nameof(An_agent_fed_by_a_trapper_stopped_mid_traffic_delivers_every_value_the_trapper_acknowledged),
@@ -379,10 +378,10 @@ public sealed class AdversarialStressHostTests
     {
         Channel<string>[] sources = [.. Enumerable.Range(0, Producers).Select(_ => Channel.CreateUnbounded<string>())];
         var storage = Channel.CreateBounded<string>(new BoundedChannelOptions(64) { FullMode = BoundedChannelFullMode.Wait });
-        HostApplicationBuilder builder = Builder();
-        builder.Services.AddHostedService(_ => new ZabbixSourcePump<string>(storage.Writer, sources.Select(source => source.Reader.ReadAllAsync())));
-        using IHost host = builder.Build();
-        await host.StartAsync(TestContext.Current.CancellationToken);
+        var pump = new ZabbixSourcePump<string>(storage.Writer, sources.Select(source => source.Reader.ReadAllAsync()));
+        using var stopping = new CancellationTokenSource();
+        using var abandoning = new CancellationTokenSource();
+        Task pumping = pump.RunAsync(null, null, stopping.Token, abandoning.Token);
         var midpoint = new Midpoint(StopAfter);
         var drained = new List<string>();
         Task draining = Task.Run(async () =>
@@ -404,7 +403,12 @@ public sealed class AdversarialStressHostTests
         }, producers.Token);
         await midpoint.Reached;
 
-        await StopMidTrafficAsync(host, producers, traffic);
+        // Its agent's stop: the sources end, and the drain window bounds the values still in hand.
+        await stopping.CancelAsync();
+        abandoning.CancelAfter(TimeSpan.FromSeconds(10));
+        await pumping.WaitAsync(Failsafe, TestContext.Current.CancellationToken);                    // no loop left running past the bound
+        await producers.CancelAsync();
+        await traffic.WaitAsync(Failsafe, TestContext.Current.CancellationToken);
 
         await draining.WaitAsync(Failsafe, TestContext.Current.CancellationToken);                   // the storage completed: the reader ended
         Assert.Equal(drained.Count, drained.Distinct(StringComparer.Ordinal).Count());

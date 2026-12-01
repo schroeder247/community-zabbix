@@ -191,6 +191,23 @@ public sealed class TypedItemTests
     }
 
     [Fact]
+    public async Task A_scoped_service_that_only_disposes_asynchronously_answers_an_item()
+    {
+        // Microsoft's container refuses to end a scope synchronously over a service that is only IAsyncDisposable, so each
+        // check's scope ends asynchronously.
+        var scopes = new ScopeLog();
+        ZabbixActiveAgentBuilder builder = ZabbixActiveAgent.CreateBuilder("web-01").AddServer("zbx-1")
+            .AddItem(new ZabbixItemKey<string>("app.scope"), (AsyncScoped scoped) => scoped.Id);
+        builder.Services.AddSingleton(scopes).AddScoped<AsyncScoped>();
+        using ZabbixActiveAgent agent = builder.Build();
+
+        ZabbixAgentAnswer answer = await AnswerAsync(agent.Items, "app.scope");
+
+        Assert.True(answer.IsSupported, answer.Error);
+        Assert.Equal(1, scopes.Disposed);
+    }
+
+    [Fact]
     public void An_item_or_a_poll_that_reads_a_service_the_container_lacks_fails_the_build()
     {
         ZabbixActiveAgentBuilder item = ZabbixActiveAgent.CreateBuilder("web-01").AddServer("zbx-1").AddItem(Requests, (IOrders orders) => orders.Pending);
@@ -439,6 +456,17 @@ public sealed class TypedItemTests
         public int Disposed => Volatile.Read(ref _disposed);
 
         public void Ended() => Interlocked.Increment(ref _disposed);
+    }
+
+    private sealed class AsyncScoped(ScopeLog scopes) : IAsyncDisposable
+    {
+        public string Id { get; } = Guid.NewGuid().ToString("N");
+
+        public ValueTask DisposeAsync()
+        {
+            scopes.Ended();
+            return ValueTask.CompletedTask;
+        }
     }
 
     private sealed class Scoped(ScopeLog scopes) : IDisposable

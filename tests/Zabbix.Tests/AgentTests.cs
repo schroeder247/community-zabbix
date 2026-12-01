@@ -37,7 +37,7 @@ public sealed class AgentTests
     public async Task An_agent_merges_its_sources_into_the_store_and_completes_it_when_they_end()
     {
         await using var storage = new ZabbixMemoryStore<int>();
-        using var agent = new ZabbixSourcePump<int>(storage, [Numbers(1, 2, TestContext.Current.CancellationToken), Numbers(3, 2, TestContext.Current.CancellationToken)]);
+        var agent = new ZabbixSourcePump<int>(storage, [Numbers(1, 2, TestContext.Current.CancellationToken), Numbers(3, 2, TestContext.Current.CancellationToken)]);
 
         await agent.RunAsync(TestContext.Current.CancellationToken);
         List<int> sent = await storage.ToListAsync(cancellationToken: TestContext.Current.CancellationToken).AsTask().WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);   // the stream ends: the store was completed
@@ -50,7 +50,7 @@ public sealed class AgentTests
     {
         var logs = new FakeLogCollector();
         await using var storage = new ZabbixMemoryStore<int>();
-        using var agent = new ZabbixSourcePump<int>(storage, [Faulty(TestContext.Current.CancellationToken), Numbers(1, 3, TestContext.Current.CancellationToken)], new FakeLogger<ZabbixSourcePump<int>>(logs));
+        var agent = new ZabbixSourcePump<int>(storage, [Faulty(TestContext.Current.CancellationToken), Numbers(1, 3, TestContext.Current.CancellationToken)], new FakeLogger<ZabbixSourcePump<int>>(logs));
 
         await agent.RunAsync(TestContext.Current.CancellationToken);
 
@@ -73,7 +73,7 @@ public sealed class AgentTests
         var logs = new FakeLogCollector();
         var faults = new List<Exception>();
         await using var storage = new ZabbixMemoryStore<int>();
-        using var agent = new ZabbixSourcePump<int>(storage, [TimesOut(TestContext.Current.CancellationToken)], new FakeLogger<ZabbixSourcePump<int>>(logs));
+        var agent = new ZabbixSourcePump<int>(storage, [TimesOut(TestContext.Current.CancellationToken)], new FakeLogger<ZabbixSourcePump<int>>(logs));
 
         await agent.RunAsync(faults.Add, null, TestContext.Current.CancellationToken, TestContext.Current.CancellationToken);
 
@@ -100,7 +100,7 @@ public sealed class AgentTests
     public async Task The_pump_commits_a_durable_store_in_batches_not_one_value_per_commit()
     {
         await using var storage = new CountingStore();
-        using var agent = new ZabbixSourcePump<int>(storage, [Numbers(1, 1000, TestContext.Current.CancellationToken)]);
+        var agent = new ZabbixSourcePump<int>(storage, [Numbers(1, 1000, TestContext.Current.CancellationToken)]);
 
         await agent.RunAsync(TestContext.Current.CancellationToken);
         await storage.FlushAsync().WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken);
@@ -118,7 +118,7 @@ public sealed class AgentTests
         for (int i = 0; i < 5; i++) edge.Writer.TryWrite(i);
         await using var storage = new ZabbixMemoryStore<int>(new ZabbixStorePolicy<int> { MaxItems = 1, FullMode = BoundedChannelFullMode.Wait });
         storage.TryWrite(-1);                                                                     // full: the pump waits with the first value in hand
-        using var agent = new ZabbixSourcePump<int>(storage, [new ZabbixCompletingSource<int>(edge.Reader)], new FakeLogger<ZabbixSourcePump<int>>(logs));
+        var agent = new ZabbixSourcePump<int>(storage, [new ZabbixCompletingSource<int>(edge.Reader)], new FakeLogger<ZabbixSourcePump<int>>(logs));
         using var abandoning = new CancellationTokenSource();
 
         Task pumping = agent.RunAsync(null, abandoned.Add, CancellationToken.None, abandoning.Token);
@@ -149,15 +149,23 @@ public sealed class AgentTests
         Assert.Equal(1, full.Count);
     }
 
+    private static async IAsyncEnumerable<int> ThenWaits(int count, [EnumeratorCancellation] CancellationToken cancellationToken = default)
+    {
+        for (int i = 1; i <= count; i++) yield return i;
+        await new TaskCompletionSource().Task.WaitAsync(cancellationToken);                      // produces until its agent stops it
+    }
+
     [Fact]
-    public async Task An_agent_is_a_hosted_service_that_stops_with_the_host()
+    public async Task A_pump_its_agent_stops_ends_its_sources_and_completes_the_store_with_what_they_wrote()
     {
         await using var storage = new ZabbixMemoryStore<int>();
-        using var agent = new ZabbixSourcePump<int>(storage, [Numbers(1, 3, TestContext.Current.CancellationToken)]);
+        var agent = new ZabbixSourcePump<int>(storage, [ThenWaits(3, TestContext.Current.CancellationToken)]);
+        using var stopping = new CancellationTokenSource();
 
-        await agent.StartAsync(TestContext.Current.CancellationToken);
-        await agent.ExecuteTask!.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
-        await agent.StopAsync(TestContext.Current.CancellationToken);
+        Task pumping = agent.RunAsync(null, null, stopping.Token, TestContext.Current.CancellationToken);
+        while (storage.Count < 3) await Task.Yield();
+        await stopping.CancelAsync();
+        await pumping.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
 
         Assert.Equal(3, storage.Count);
         Assert.False(storage.TryWrite(4));                                      // completed for input; what is held drains downstream

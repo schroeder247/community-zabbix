@@ -13,6 +13,47 @@ namespace Community.Zabbix.Tests;
 public sealed class AgentLifecycleTests
 {
     [Fact]
+    public async Task A_push_agent_whose_start_fails_partway_releases_the_stores_it_built()
+    {
+        // The second destination's store is the first one's, so the start fails once the first destination is built: its
+        // store and its sender are released, not left to the collector.
+        var built = new List<ZabbixStore<ZabbixValue>>();
+        var options = new ZabbixPushAgentOptions { HostName = "web-01", ServerActive = "127.0.0.1:10051,127.0.0.2:10051" };
+        options.Storage = (_, policy, loggers, time, meters) =>
+        {
+            if (built.Count == 1) return built[0];
+            var store = new ZabbixMemoryStore<ZabbixValue>(policy, loggers, time, meters);
+            built.Add(store);
+            return store;
+        };
+        await using var agent = new ZabbixPushAgent(options);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => agent.StartAsync(TestContext.Current.CancellationToken));
+
+        Assert.True(Assert.Single(built).IsCompleted);
+    }
+
+    [Fact]
+    public async Task A_push_agent_whose_sender_cannot_be_built_releases_the_store_built_for_it()
+    {
+        string absent = Path.Combine(Path.GetTempPath(), $"zbx-absent-{Guid.NewGuid():N}.pem");
+        ZabbixStore<ZabbixValue>? built = null;
+        var options = new ZabbixPushAgentOptions
+        {
+            HostName = "web-01",
+            ServerActive = "127.0.0.1:10051",
+            Connection = { Tls = new ZabbixTlsOptions { Mode = ZabbixTlsConnectMode.Certificate, CaFile = absent, CertificateFile = absent, KeyFile = absent } },
+        };
+        options.Storage = (_, policy, loggers, time, meters) => built = new ZabbixMemoryStore<ZabbixValue>(policy, loggers, time, meters);
+        await using var agent = new ZabbixPushAgent(options);
+
+        await Assert.ThrowsAnyAsync<Exception>(() => agent.StartAsync(TestContext.Current.CancellationToken));   // the certificate's files can't be read
+
+        Assert.NotNull(built);
+        Assert.True(built.IsCompleted);
+    }
+
+    [Fact]
     public async Task The_agent_runs_its_phases_in_the_host_s_order_and_drains_before_it_disposes()
     {
         var (port, received) = MockTrapper.Collect(2);
