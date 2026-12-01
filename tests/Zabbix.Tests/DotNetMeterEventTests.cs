@@ -212,6 +212,30 @@ public sealed class DotNetMeterEventTests
     }
 
     [Fact]
+    public void Instruments_series_and_event_counters_with_ever_new_names_stop_at_the_session_s_limits_with_one_warning_each()
+    {
+        ZabbixDotNetMeasures named = Measures(9, Meter, options => (options.MaxTimeSeries, options.MaxHistograms) = (3, 1));
+        ZabbixDotNetMeasures tagged = Measures(9, Meter, options => (options.MaxTimeSeries, options.MaxHistograms) = (3, 1));
+        ZabbixDotNetMeasures counted = Measures(8, Meter);
+        List<ZabbixDotNetWarning> warnings = [];
+
+        for (int i = 0; i < 100; i++)
+        {
+            warnings.AddRange(named.Apply(new ZabbixDotNetInstrumentBegun(Meter, $"orders.kind{i}", "Counter`1", "")));
+            warnings.AddRange(named.Apply(new ZabbixDotNetCounterValue(Meter, $"orders.kind{i}", "", "", 1, 1)));
+            warnings.AddRange(tagged.Apply(new ZabbixDotNetCounterValue(Meter, "orders.placed", "", $"region=r{i}", 1, 1)));
+            warnings.AddRange(counted.Apply(new ZabbixDotNetCounterSample($"planted-{i}", false, i, "")));
+        }
+        Closed(named, tagged, counted);
+
+        Assert.Equal(3, named.Snapshot().Instruments.Count(instrument => instrument.Meter == Meter));
+        Assert.Equal(3, tagged.Snapshot().Find("orders.placed")!.Series.Count);
+        Assert.Equal(ZabbixDotNetMeasures.MaxCounters, counted.Snapshot().Instruments.Count(instrument => instrument.Name.StartsWith("planted-", StringComparison.Ordinal)));
+        Assert.Equal([(ZabbixDotNetWarningKind.InstrumentLimit, 3), (ZabbixDotNetWarningKind.SessionSeriesLimit, 3), (ZabbixDotNetWarningKind.CounterLimit, ZabbixDotNetMeasures.MaxCounters)],
+            warnings.Select(warning => (warning.Kind, warning.Limit)));
+    }
+
+    [Fact]
     public void Nothing_is_answered_before_the_first_interval_closes_and_the_first_counters_arrive()
     {
         var time = new FakeTimeProvider();

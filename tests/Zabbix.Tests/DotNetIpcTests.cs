@@ -317,6 +317,58 @@ public sealed class DotNetIpcTests
     }
 
     [Fact]
+    public async Task A_socket_another_process_holds_under_a_port_s_name_is_refused_before_any_command()
+    {
+        Assert.SkipWhen(OperatingSystem.IsWindows(), "A Windows port is a named pipe, whose server's process the agent doesn't check yet.");
+        // The test's own process listens, under a name that gives another process: a port planted for that process.
+        int named = Environment.ProcessId + 1;
+        await using FakeDiagnosticsPort port = FakeDiagnosticsPort.Start(_ => Reply(ZabbixDotNetIpcClient.Ok, ProcessInfo(1, (ulong)named, Guid.NewGuid(), "c", "Linux", "x64", "A", "8.0.1", "r")), named);
+
+        ZabbixDotNetIpcException refused = await Assert.ThrowsAsync<ZabbixDotNetIpcException>(() => ZabbixDotNetIpcClient.ProcessInfoAsync(port.Endpoint, Ct));
+
+        Assert.Equal(Environment.ProcessId, refused.PeerProcessId);
+        Assert.Empty(port.Commands);
+    }
+
+    [Fact]
+    public async Task A_socket_the_named_process_holds_is_used()
+    {
+        Assert.SkipWhen(OperatingSystem.IsWindows(), "A Windows port is a named pipe.");
+        await using FakeDiagnosticsPort port = FakeDiagnosticsPort.Start(_ => Reply(ZabbixDotNetIpcClient.Ok, ProcessInfo(1, 9, Guid.NewGuid(), "c", "Linux", "x64", "A", "8.0.1", "r")));
+        int? peer;
+        // The port answers one connection at a time: this one closes before the agent's.
+        using (var socket = new Socket(AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified))
+        {
+            await socket.ConnectAsync(new UnixDomainSocketEndPoint(port.Endpoint.Address), Ct);
+            peer = ZabbixDotNetIpcClient.PeerProcessId(socket);
+        }
+
+        Assert.Equal(OperatingSystem.IsLinux() || OperatingSystem.IsMacOS() ? Environment.ProcessId : null, peer);
+        Assert.Equal(9L, (await ZabbixDotNetIpcClient.ProcessInfoAsync(port.Endpoint, Ct)).ProcessId);
+    }
+
+    // The sidecar's peer, 0, needs a process in a PID namespace the agent's can't see: the rule is tested, not the kernel.
+    [Theory]
+    [InlineData(4120, 4120, true, true)]
+    [InlineData(4120, 4120, false, true)]
+    [InlineData(0, 1, true, true)]                                                          // a sidecar's application, which Linux gives as 0
+    [InlineData(0, 1, false, false)]                                                        // macOS has no namespaces: 0 is no process
+    [InlineData(31337, 7, true, true)]                                                      // seen from the host: its own id, the last NSpid, is the name's
+    [InlineData(31337, 8, true, false)]
+    [InlineData(4121, 4120, true, false)]
+    [InlineData(4121, 4120, false, false)]
+    public void A_socket_s_peer_is_the_named_process_by_its_id_its_own_namespace_s_id_or_on_Linux_none(int peer, int named, bool linux, bool used)
+        => Assert.Equal(used, ZabbixDotNetIpcClient.IsNamedProcess(peer, named, linux ? id => id == 31337 ? 7 : id : null));
+
+    [Theory]
+    [InlineData("NSpid:\t31337\t7", 7)]
+    [InlineData("NSpid:\t4120", 4120)]
+    [InlineData("NSpid:", null)]
+    [InlineData("NSpid:\tx", null)]
+    public void A_process_s_id_in_its_own_namespace_is_the_last_on_its_NSpid_line(string line, int? id)
+        => Assert.Equal(id, ZabbixDotNetIpcClient.LastNamespaceId(line));
+
+    [Fact]
     public async Task A_pipe_is_opened_at_the_identification_level_so_its_server_can_t_act_as_the_agent()
     {
         Assert.SkipUnless(OperatingSystem.IsWindows(), "A diagnostics port is a named pipe on Windows only.");
@@ -421,13 +473,13 @@ internal sealed class FakeDiagnosticsPort : IAsyncDisposable
     private readonly Task _serving;
     private readonly List<IAsyncDisposable> _held = [];
 
-    private FakeDiagnosticsPort(Func<FakeRequest, byte[]?> reply)
+    private FakeDiagnosticsPort(Func<FakeRequest, byte[]?> reply, int processId)
     {
         _reply = reply;
         string name = "zbx-" + Guid.NewGuid().ToString("N")[..8];
         if (OperatingSystem.IsWindows())
         {
-            Endpoint = new ZabbixDotNetEndpoint(4242, name, null, DateTimeOffset.UnixEpoch, IsPipe: true);
+            Endpoint = new ZabbixDotNetEndpoint(processId, name, null, DateTimeOffset.UnixEpoch, IsPipe: true);
             _serving = ServePipesAsync(name);
             return;
         }
@@ -435,7 +487,7 @@ internal sealed class FakeDiagnosticsPort : IAsyncDisposable
         _listener = new Socket(AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified);
         _listener.Bind(new UnixDomainSocketEndPoint(path));
         _listener.Listen(16);
-        Endpoint = new ZabbixDotNetEndpoint(4242, path, 1, DateTimeOffset.UnixEpoch, IsPipe: false);
+        Endpoint = new ZabbixDotNetEndpoint(processId, path, 1, DateTimeOffset.UnixEpoch, IsPipe: false);
         _serving = ServeSocketsAsync(_listener);
     }
 
@@ -468,7 +520,8 @@ internal sealed class FakeDiagnosticsPort : IAsyncDisposable
         }
     }
 
-    public static FakeDiagnosticsPort Start(Func<FakeRequest, byte[]?> reply) => new(reply);
+    /// <summary>A port served by the test's own process, under its process id unless <paramref name="processId"/> names another.</summary>
+    public static FakeDiagnosticsPort Start(Func<FakeRequest, byte[]?> reply, int? processId = null) => new(reply, processId ?? Environment.ProcessId);
 
     public async ValueTask DisposeAsync()
     {
@@ -488,7 +541,15 @@ internal sealed class FakeDiagnosticsPort : IAsyncDisposable
         while (!_stop.IsCancellationRequested)
         {
             Socket accepted = await listener.AcceptAsync(_stop.Token);
-            await AnswerAsync(new NetworkStream(accepted, ownsSocket: true));
+            var connection = new NetworkStream(accepted, ownsSocket: true);
+            try
+            {
+                await AnswerAsync(connection);
+            }
+            catch (EndOfStreamException)
+            {
+                await connection.DisposeAsync();                                         // closed before its request, as the agent closes a port another process holds
+            }
         }
     }
 

@@ -20,9 +20,23 @@ namespace Community.Zabbix.DotNet;
 /// <para>A series' key parameters follow the instrument's order (declared, documented, or its tags sorted), an absent tag an
 /// empty parameter; a series beyond the instrument's limit, or whose parameters can't make a key, is left out, each with one
 /// warning per instrument. Two meters with an instrument of one name make the same keys: the second is left out.</para>
+/// <para>The application at the port's other end chooses every name and tag the session reports, and a genuine runtime reports
+/// every instrument its meters publish whatever its own limits, so the session's state has limits of its own: at most
+/// <c>MaxTimeSeries</c> series across its instruments, as the runtime counts them, and as many instruments, since one without a
+/// series holds state too; at most <see cref="MaxCounters"/> event counters; and at most <see cref="MaxRefused"/> refused tags
+/// remembered. Past a limit, what's new is dropped, with one warning per session.</para>
 /// </remarks>
 internal sealed class ZabbixDotNetMeasures
 {
+    /// <summary>
+    /// The most event counters a session keeps: the runtime's event source publishes 27 (<c>RuntimeEventSource.cs</c>), and
+    /// the rest of the limit is room for a later runtime's.
+    /// </summary>
+    internal const int MaxCounters = 64;
+
+    /// <summary>The most refused tags a session remembers, across its instruments, so that a refused series costs one lookup.</summary>
+    internal const int MaxRefused = 1000;
+
     private readonly Lock _gate = new();
     private readonly string _application;
     private readonly ZabbixDotNetSettings _settings;
@@ -38,6 +52,8 @@ internal sealed class ZabbixDotNetMeasures
     private bool _metricsExpected;
     private bool _intervalSeen;
     private bool _counterSeen;
+    private int _series;
+    private int _refused;
     private DateTimeOffset? _at;
     private long _version;
     private (long Version, ZabbixDotNetSnapshot Snapshot)? _snapshot;
@@ -82,7 +98,10 @@ internal sealed class ZabbixDotNetMeasures
 
     /// <summary>Applies one event of the session.</summary>
     /// <param name="value">The event.</param>
-    /// <returns>The warnings it raised, each an instrument's first of its kind: logged by the caller, after the lock.</returns>
+    /// <returns>
+    /// The warnings it raised, each an instrument's first of its kind or the session's first past one of its limits: logged by
+    /// the caller, after the lock.
+    /// </returns>
     public ZabbixDotNetWarning[] Apply(ZabbixDotNetEvent value)
     {
         List<ZabbixDotNetWarning>? warnings = null;
@@ -91,7 +110,7 @@ internal sealed class ZabbixDotNetMeasures
             switch (value)
             {
                 case ZabbixDotNetCounterSample sample:
-                    Count(sample);
+                    Count(sample, ref warnings);
                     break;
                 case ZabbixDotNetIntervalClosed:
                     _intervalSeen = true;
@@ -179,10 +198,18 @@ internal sealed class ZabbixDotNetMeasures
     private ZabbixHistogramStatistics Possible(ZabbixInstrumentKind kind)
         => kind != ZabbixInstrumentKind.Histogram ? 0 : ZabbixHistogramStatistics.Percentiles | (_runtimeMajor >= 8 ? ZabbixHistogramStatistics.Count | ZabbixHistogramStatistics.Sum : 0);
 
-    private void Count(ZabbixDotNetCounterSample sample)
+    private void Count(ZabbixDotNetCounterSample sample, ref List<ZabbixDotNetWarning>? warnings)
     {
         _counterSeen = true;
-        if (!_counters.TryGetValue(sample.Name, out CounterState? counter)) _counters[sample.Name] = counter = new CounterState(sample.IsIncrement, sample.Units);
+        if (!_counters.TryGetValue(sample.Name, out CounterState? counter))
+        {
+            if (_counters.Count >= MaxCounters)
+            {
+                LimitReached(ZabbixDotNetWarningKind.CounterLimit, sample.Name, ZabbixDotNetSettings.RuntimeMeter, MaxCounters, ref warnings);
+                return;
+            }
+            _counters[sample.Name] = counter = new CounterState(sample.IsIncrement, sample.Units);
+        }
         if (sample.IsIncrement) counter.Value += sample.Value;
         else counter.Value = sample.Value;
         int generation = sample.Name switch { "gen-0-gc-count" => 0, "gen-1-gc-count" => 1, "gen-2-gc-count" => 2, _ => -1 };
@@ -250,14 +277,16 @@ internal sealed class ZabbixDotNetMeasures
         _ => null,
     };
 
-    // The instrument of that name, made at its first event; null when another meter's instrument holds the name.
+    // The instrument of that name, made at its first event; null when another meter's instrument holds the name, or the
+    // session holds as many instruments as series.
     private InstrumentState? InstrumentOf(string meter, string name, ZabbixInstrumentKind? kind, string unit, ref List<ZabbixDotNetWarning>? warnings)
     {
         if (_instruments.TryGetValue(name, out InstrumentState? state))
         {
             if (!string.Equals(state.Meter, meter, StringComparison.Ordinal))
             {
-                if (_warned.Add($"{ZabbixDotNetWarningKind.KeyTaken}:{meter}:{name}"))
+                // Once per instrument, whichever meter: the meters' names are the peer's, and each would be remembered.
+                if (_warned.Add($"{ZabbixDotNetWarningKind.KeyTaken}:{name}"))
                     (warnings ??= []).Add(new ZabbixDotNetWarning(ZabbixDotNetWarningKind.KeyTaken, name, meter, state.Name, state.Meter, 0));
                 return null;
             }
@@ -265,12 +294,30 @@ internal sealed class ZabbixDotNetMeasures
             if (unit.Length > 0) state.Unit = unit;
             return state;
         }
+        if (_instruments.Count >= _settings.MaxTimeSeries)
+        {
+            LimitReached(ZabbixDotNetWarningKind.InstrumentLimit, name, meter, _settings.MaxTimeSeries, ref warnings);
+            return null;
+        }
         state = new InstrumentState(meter, name, kind ?? ZabbixInstrumentKind.Gauge, kind is not null, unit, _settings.OrderOf(name), _settings.MaxSeriesOf(name), _settings.StatisticsOf(name));
         _instruments[name] = state;
         return state;
     }
 
-    // The series a value event's tags make, made at its first value unless the instrument's limit or the key's rules refuse it.
+    // A tag refused, remembered while the session remembers fewer than MaxRefused.
+    private void Refuse(InstrumentState instrument, string tags)
+    {
+        if (_refused < MaxRefused && instrument.Refused.Add(tags)) _refused++;
+    }
+
+    // A limit of the session's, warned of once a session.
+    private void LimitReached(ZabbixDotNetWarningKind kind, string instrument, string meter, int limit, ref List<ZabbixDotNetWarning>? warnings)
+    {
+        if (_warned.Add(kind.ToString())) (warnings ??= []).Add(new ZabbixDotNetWarning(kind, instrument, meter, null, null, limit));
+    }
+
+    // The series a value event's tags make, made at its first value unless the instrument's limit, the session's or the key's
+    // rules refuse it.
     private SeriesState? SeriesOf(string meter, string name, ZabbixInstrumentKind kind, string unit, string tags, ref List<ZabbixDotNetWarning>? warnings)
     {
         if (InstrumentOf(meter, name, kind, unit, ref warnings) is not { } instrument) return null;
@@ -280,18 +327,25 @@ internal sealed class ZabbixDotNetMeasures
         (string[] Names, string[] Parameters)? key = parsed is null ? null : Parameters(instrument.Order, parsed);
         if (key is null || !ZabbixDotNetKeys.Fits(_application, name, key.Value.Parameters))
         {
-            instrument.Refuse(tags);
+            Refuse(instrument, tags);
             if (_warned.Add($"{ZabbixDotNetWarningKind.KeyInvalid}:{name}")) (warnings ??= []).Add(new ZabbixDotNetWarning(ZabbixDotNetWarningKind.KeyInvalid, name, meter, null, null, 0));
             return null;
         }
         if (instrument.Series.Count >= instrument.MaxSeries)
         {
-            instrument.Refuse(tags);
+            Refuse(instrument, tags);
             if (_warned.Add($"{ZabbixDotNetWarningKind.SeriesLimit}:{name}")) (warnings ??= []).Add(new ZabbixDotNetWarning(ZabbixDotNetWarningKind.SeriesLimit, name, meter, null, null, instrument.MaxSeries));
+            return null;
+        }
+        if (_series >= _settings.MaxTimeSeries)
+        {
+            Refuse(instrument, tags);
+            LimitReached(ZabbixDotNetWarningKind.SessionSeriesLimit, name, meter, _settings.MaxTimeSeries, ref warnings);
             return null;
         }
         series = new SeriesState(key.Value.Names, key.Value.Parameters);
         instrument.Series[tags] = series;
+        _series++;
         return series;
     }
 
@@ -321,8 +375,6 @@ internal sealed class ZabbixDotNetMeasures
     /// <summary>An instrument's state: what it measures, its order, limit and statistics, and its series by their tags' text.</summary>
     private sealed class InstrumentState(string meter, string name, ZabbixInstrumentKind kind, bool kindKnown, string unit, string[]? order, int maxSeries, ZabbixHistogramStatistics statistics)
     {
-        private const int MaxRefused = 1000;
-
         public string Meter { get; } = meter;
 
         public string Name { get; } = name;
@@ -343,13 +395,9 @@ internal sealed class ZabbixDotNetMeasures
 
         public Dictionary<string, SeriesState> Series { get; } = new(StringComparer.Ordinal);
 
-        // Tags already refused, so a refused series costs one lookup; bounded, as tags without bound would grow it.
+        // Tags already refused, so a refused series costs one lookup; bounded across the session (MaxRefused), as tags without
+        // bound would grow it.
         public HashSet<string> Refused { get; } = new(StringComparer.Ordinal);
-
-        public void Refuse(string tags)
-        {
-            if (Refused.Count < MaxRefused) Refused.Add(tags);
-        }
 
         public ZabbixDotNetInstrumentSnapshot Snapshot(ZabbixHistogramStatistics possible)
         {
@@ -393,7 +441,7 @@ internal sealed class ZabbixDotNetMeasures
     }
 }
 
-/// <summary>The warnings an application's measures give once per instrument.</summary>
+/// <summary>The warnings an application's measures give once per instrument, or for a limit of the session's, once per session.</summary>
 internal enum ZabbixDotNetWarningKind
 {
     /// <summary>A series' parameters can't make a key (event 8200).</summary>
@@ -407,6 +455,15 @@ internal enum ZabbixDotNetWarningKind
 
     /// <summary>An instrument's tags don't make distinct discovery macros (event 8203).</summary>
     MacrosClash,
+
+    /// <summary>The session made <c>MaxTimeSeries</c> series, across its instruments (event 8205).</summary>
+    SessionSeriesLimit,
+
+    /// <summary>The session holds <c>MaxTimeSeries</c> instruments (event 8205).</summary>
+    InstrumentLimit,
+
+    /// <summary>The session holds <see cref="ZabbixDotNetMeasures.MaxCounters"/> event counters (event 8205).</summary>
+    CounterLimit,
 }
 
 /// <summary>A warning a measure raised, for its caller to log after the lock.</summary>
@@ -415,5 +472,5 @@ internal enum ZabbixDotNetWarningKind
 /// <param name="Meter">Its meter's name.</param>
 /// <param name="Other">The instrument that holds the keys, for <see cref="ZabbixDotNetWarningKind.KeyTaken"/>.</param>
 /// <param name="OtherMeter">That instrument's meter.</param>
-/// <param name="Limit">The limit, for <see cref="ZabbixDotNetWarningKind.SeriesLimit"/>.</param>
+/// <param name="Limit">The limit, for <see cref="ZabbixDotNetWarningKind.SeriesLimit"/> and the session's limits.</param>
 internal sealed record ZabbixDotNetWarning(ZabbixDotNetWarningKind Kind, string Instrument, string Meter, string? Other, string? OtherMeter, int Limit);

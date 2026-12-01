@@ -27,9 +27,15 @@ internal interface IZabbixDotNetEndpoints
 /// every readable process's environment.
 /// </summary>
 /// <remarks>
-/// The agent's own port is left out: its process id, and on Linux its own key, the start time in jiffies of
+/// <para>The agent's own port is left out: its process id, and on Linux its own key, the start time in jiffies of
 /// <c>/proc/self/stat</c>, the key the runtime writes. Another socket with the agent's process id and another key belongs to
-/// a process in another PID namespace that shares the directory, a sidecar's application, and is kept.
+/// a process in another PID namespace that shares the directory, a sidecar's application, and is kept.</para>
+/// <para>Anyone who can write to the directory can make an entry of a runtime's name, so the scan keeps only what may be a
+/// socket, with the BCL alone: a link, which could lead the agent to any socket on the host, and a file with content, since a
+/// socket's size is zero, are left out. The BCL can't tell an empty file from a socket; the kernel refuses a connect to
+/// anything but a socket, and the connect checks the process at the socket's other end
+/// (<see cref="ZabbixDotNetIpcClient.ConnectAsync"/>). The scan is a filter, not the check: an entry can change between the
+/// two.</para>
 /// </remarks>
 internal sealed class ZabbixDotNetEndpointScanner : IZabbixDotNetEndpoints
 {
@@ -83,6 +89,7 @@ internal sealed class ZabbixDotNetEndpointScanner : IZabbixDotNetEndpoints
             }
             if (!TryReadSocket(name, out int processId, out ulong key)) continue;
             if (processId == _ownProcessId && (_ownKey is null || _ownKey == key)) continue;
+            if (!MayBeSocket(path)) continue;
             found.Add(new ZabbixDotNetEndpoint(processId, path, key, WrittenAt(path), IsPipe: false));
         }
         return found;
@@ -158,6 +165,24 @@ internal sealed class ZabbixDotNetEndpointScanner : IZabbixDotNetEndpoints
     }
 
     private static bool Digits(ReadOnlySpan<char> text) => !text.IsEmpty && !text.ContainsAnyExceptInRange('0', '9');
+
+    // Not a link, and empty as a socket is; an entry gone since the listing, or unreadable, is left out.
+    private static bool MayBeSocket(string path)
+    {
+        try
+        {
+            var entry = new FileInfo(path);
+            return entry.LinkTarget is null && entry.Length == 0;
+        }
+        catch (IOException)
+        {
+            return false;
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return false;
+        }
+    }
 
     private static DateTimeOffset? WrittenAt(string path)
     {

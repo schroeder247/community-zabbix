@@ -10,7 +10,8 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
   2026-11-30 (§3, §4 and Order, from the design of step 2: the `dotnet.app.running` key, the template names, the
   dashboard, the .NET 6–8 variants, lost resources and where the templates live); amended a third time 2026-11-30 (§3,
   §4, §5, §7, Order and Consequences, from the design of step 3: the `dotnet.app.get` key, what an attached runtime's
-  levels and histograms give, the histogram limits as options, and the ASP.NET Core templates)
+  levels and histograms give, the histogram limits as options, and the ASP.NET Core templates); amended 2026-12-01 (§6:
+  the trust model, from the code review)
 - **Date:** 2026-11-29
 - **Amends:** [0015](0015-dotnet-measures-as-items.md) §3 (the agent's own process is one discovered application, not a separate key family) and §5 (the diagnostics package is `Community.Zabbix.Agent.DotNet`, this method's core).
 
@@ -194,6 +195,22 @@ applications it attaches to (50 by default).
   LocalSystem. It never opens a network path to an application. It finds the ports by the protocol's documented names in
   its own temporary directory and connects to each by its exact path, so a dsrouter endpoint is never chosen for a
   process, and it doesn't walk other processes' environments on Linux to find other namespaces.
+- **Trust.** The agent trusts every process whose port it can open, for the name it gives (§2) and for the values it
+  reports. A port is a name in a shared directory, which anyone who can write there can take, so the agent trusts only
+  what the kernel vouches for:
+  - The scan keeps no link and no file with content.
+  - A socket is used only when the process at its other end is the one its name gives: on Linux through `SO_PEERCRED`,
+    and on macOS through `LOCAL_PEERPID`, as Microsoft's client reads it (dotnet/diagnostics#6133).
+  - On Linux, a socket is also used when the peer's id in its own PID namespace (the last `NSpid`) is the name's. So is
+    one whose peer the agent's namespace can't see (pid 0): a sidecar's application, where the shared volume is the
+    boundary of trust.
+  - Otherwise the agent sends the socket nothing (event 8007).
+  - A Windows pipe's server process isn't checked yet; the identification level is the protection there.
+  - Within that trust a process still names itself and reports what it likes, so the agent bounds a session's state
+    itself rather than through the runtime's limits: at most `MaxTimeSeries` series and as many instruments, and 64
+    event counters, the rest dropped with one warning a session (event 8205).
+  - On a host with other accounts and a shared `/tmp`, run the agent as the applications' account, and narrow it with
+    the `Applications` filter.
 - **Read-only.** The agent only reads counters and meters. No key takes a dump or a trace, starts a profiler, or
   changes the application, and the package bans Microsoft's diagnostics client whole.
 - **No secrets.** The environment is read only for the name (§2): the package's reader decodes that one variable. A

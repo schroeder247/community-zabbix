@@ -384,6 +384,7 @@ internal sealed class ZabbixDotNetApplicationRegistry : IAsyncDisposable
         if (!_probeWarned.Add(endpoint.Identity)) return;
         // A port that refuses is the file a process that ended left behind, common in a busy temporary directory: no warning.
         if (failure is SocketException) DotNetLog.DotNetProcessSkipped(_logger, _agent, endpoint.ProcessId, "its port refuses connections, a port a process that ended left behind");
+        else if (failure is ZabbixDotNetIpcException { PeerProcessId: { } holder }) DotNetLog.DotNetPortHeldByAnother(_logger, _agent, endpoint.ProcessId, holder);
         else DotNetLog.DotNetProbeFailed(_logger, _agent, endpoint.ProcessId, failure ?? new TimeoutException("The probe gave no answer."));
     }
 
@@ -635,6 +636,15 @@ internal sealed class ZabbixDotNetApplicationRegistry : IAsyncDisposable
                 break;
             case ZabbixDotNetWarningKind.MacrosClash:
                 DotNetLog.DotNetMacrosClash(_logger, _agent, warning.Instrument, application.Name);
+                break;
+            case ZabbixDotNetWarningKind.SessionSeriesLimit:
+                DotNetLog.DotNetSessionLimitReached(_logger, _agent, application.Name, warning.Limit, "series");
+                break;
+            case ZabbixDotNetWarningKind.InstrumentLimit:
+                DotNetLog.DotNetSessionLimitReached(_logger, _agent, application.Name, warning.Limit, "instruments");
+                break;
+            case ZabbixDotNetWarningKind.CounterLimit:
+                DotNetLog.DotNetSessionLimitReached(_logger, _agent, application.Name, warning.Limit, "event counters");
                 break;
         }
     }

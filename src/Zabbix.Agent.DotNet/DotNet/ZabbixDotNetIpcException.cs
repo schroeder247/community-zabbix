@@ -35,4 +35,18 @@ internal sealed class ZabbixDotNetIpcException : IOException
 
     /// <summary>Whether the runtime didn't know the command: <c>DS_IPC_E_UNKNOWN_COMMAND</c>, 0x80131385.</summary>
     public bool IsUnknownCommand => HResult == ZabbixDotNetIpcClient.UnknownCommand;
+
+    /// <summary>
+    /// The process at the other end of the port's socket, when it isn't the process the port's name gives; <see langword="null"/>
+    /// for every other failure.
+    /// </summary>
+    public int? PeerProcessId { get; private init; }
+
+    /// <summary>A port whose socket another process holds: no command reached it.</summary>
+    /// <param name="address">The socket's path.</param>
+    /// <param name="processId">The process its name gives.</param>
+    /// <param name="peerProcessId">The process at its other end, as the agent's PID namespace sees it.</param>
+    /// <returns>The failure.</returns>
+    public static ZabbixDotNetIpcException HeldByAnother(string address, int processId, int peerProcessId)
+        => new(string.Create(CultureInfo.InvariantCulture, $"The diagnostics port {address} is named for process {processId}, and process {peerProcessId} holds it.")) { PeerProcessId = peerProcessId };
 }

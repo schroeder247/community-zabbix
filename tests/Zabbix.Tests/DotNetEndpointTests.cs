@@ -1,5 +1,6 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+using System.Net.Sockets;
 using Community.Zabbix.DotNet;
 
 namespace Community.Zabbix.Tests;
@@ -7,8 +8,9 @@ namespace Community.Zabbix.Tests;
 /// <summary>
 /// The scan for diagnostics ports by the protocol's naming: a runtime's socket <c>dotnet-diagnostic-{pid}-{key}-socket</c>, a
 /// pipe <c>dotnet-diagnostic-{pid}</c>, never a dsrouter's; the agent's own port left out, by its process id and on Linux its
-/// key, so another namespace's process with the agent's id is kept; and a port in a folder whose path holds a comma or a space
-/// kept, since the agent connects to the exact path itself.
+/// key, so another namespace's process with the agent's id is kept; a port in a folder whose path holds a comma or a space
+/// kept, since the agent connects to the exact path itself; and a link or a file with content named like a port left out, since
+/// a port is a socket.
 /// </summary>
 public sealed class DotNetEndpointTests : IDisposable
 {
@@ -55,6 +57,22 @@ public sealed class DotNetEndpointTests : IDisposable
         // Another namespace's process with the agent's id, a sidecar's application, is kept where the key tells them apart.
         Assert.Equal([(42, 9999UL), (100, 1000UL), (200, 2000UL)], onLinux);
         Assert.Equal([(100, 1000UL), (200, 2000UL)], onMac);
+    }
+
+    [Fact]
+    public void A_link_and_a_file_with_content_named_like_a_port_are_left_out_and_a_socket_is_kept()
+    {
+        Assert.SkipWhen(OperatingSystem.IsWindows(), "A Windows port is a pipe, which the scan lists from the pipe namespace.");
+        string socket = Path.Combine(_directory.FullName, "dotnet-diagnostic-300-3000-socket");
+        using var listener = new Socket(AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified);
+        listener.Bind(new UnixDomainSocketEndPoint(socket));
+        listener.Listen(1);
+        // A link would lead the agent to whatever socket it names; a socket's size is zero, so a file with content is none.
+        File.CreateSymbolicLink(Path.Combine(_directory.FullName, "dotnet-diagnostic-100-1000-socket"), socket);
+        File.WriteAllText(Path.Combine(_directory.FullName, "dotnet-diagnostic-200-2000-socket"), "planted");
+        var scanner = new ZabbixDotNetEndpointScanner(_directory.FullName, pipes: false, ownProcessId: 1, ownKey: null);
+
+        Assert.Equal([300], scanner.Scan().Select(endpoint => endpoint.ProcessId));
     }
 
     [Fact]

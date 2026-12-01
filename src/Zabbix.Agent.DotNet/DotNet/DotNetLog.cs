@@ -48,6 +48,13 @@ internal static partial class DotNetLog
     [LoggerMessage(EventId = 8006, Level = LogLevel.Warning, Message = "Agent {Agent} reads {Limit} applications, its limit; {Application} (process {ProcessId}) is left out")]
     public static partial void DotNetApplicationLimitReached(ILogger logger, string agent, int limit, string application, int processId);
 
+    /// <summary>
+    /// The socket of a port named for a process is held by another process: planted, or not the runtime's. The agent sends it
+    /// nothing, and asks again at later scans, less often each time. Once per port.
+    /// </summary>
+    [LoggerMessage(EventId = 8007, Level = LogLevel.Warning, Message = "Agent {Agent}: the diagnostics port named for process {ProcessId} is held by process {Holder}; the agent leaves it out")]
+    public static partial void DotNetPortHeldByAnother(ILogger logger, string agent, int processId, int holder);
+
     // ----- 81xx: sessions -----------------------------------------------------------------------------------------------
 
     /// <summary>The agent started reading an application, once per attach: from its session, or in-process for its own.</summary>
@@ -110,4 +117,11 @@ internal static partial class DotNetLog
     /// <summary>A meter prefix (<c>Orders.*</c>) asked of a runtime before .NET 9, which reads whole meter names only. Once per application and meter.</summary>
     [LoggerMessage(EventId = 8204, Level = LogLevel.Warning, Message = "Agent {Agent}: {Application} runs .NET {Runtime}, which reads whole meter names only; {Meter} isn't read")]
     public static partial void DotNetMeterPrefixUnsupported(ILogger logger, string agent, string application, string runtime, string meter);
+
+    /// <summary>
+    /// An application's session reported more series, instruments or event counters than the agent keeps for one session:
+    /// <c>MaxTimeSeries</c> series and as many instruments, and 64 event counters. The rest are dropped. Once per session and limit.
+    /// </summary>
+    [LoggerMessage(EventId = 8205, Level = LogLevel.Warning, Message = "Agent {Agent}: {Application}'s session reported more than {Limit} {What}, the most the agent keeps; the rest are dropped")]
+    public static partial void DotNetSessionLimitReached(ILogger logger, string agent, string application, int limit, string what);
 }

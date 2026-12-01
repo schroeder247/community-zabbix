@@ -453,6 +453,17 @@ builder.Services.AddZabbixActiveAgent("web-01")
   same account. An agent on the host doesn't look inside containers.
 - **Keep an application out** with `DOTNET_EnableDiagnostics=0` in its environment, which closes its port to every tool, the
   debugger and dotnet-counters included, or with the `Applications` filter.
+- **Trust.** The agent trusts every process whose port it can open, for the names it gives and for the values it reports: a
+  process names itself, through `OTEL_SERVICE_NAME` or its entry assembly, and reports what it likes. Anyone who can write to
+  the temporary directory can make a socket of a runtime's name, so the scan leaves out links, which could lead to any socket
+  on the host, and files with content, and on Linux and macOS the agent uses a socket only when the process at its other end
+  is the one its name gives, as Microsoft's diagnostics client now checks it. Otherwise it sends the socket nothing, warns
+  once (event 8007), and asks again at later scans. On Linux an agent on the host also reads a container's process by its id
+  inside the container, and a sidecar reads its application, which its PID namespace can't see: the shared directory is the
+  boundary there. On Windows the process that serves a pipe isn't checked yet, and the identification level is the
+  protection. A session keeps at most `MaxTimeSeries` series, as many instruments, and 64 event counters, and drops the rest
+  with one warning (event 8205), so a process that reports ever-new names costs the agent no more. On a host with other
+  accounts and a shared `/tmp`, run the agent as the applications' account, and narrow it with the `Applications` filter.
 
 ## What it does and doesn't do to an application
 
@@ -497,9 +508,10 @@ event counters (event 8104). By default it opens no meter session on those runti
 ## Events
 
 The package's events are 80xx for finding and naming applications, 81xx for their sessions, and 82xx for their instruments,
-under the category `Community.Zabbix.DotNet.ZabbixDotNetApplicationRegistry`: ports found (8000) and skipped (8002),
-applications attached (8100) and detached (8101), sessions lost (8102), shared (8103) and taken (8104), runtime limits (8105) and
-errors (8106), a sweep of idle sessions that failed (8108), and instruments left out (8200 to 8204). The agent's own process logs the events of an agent's own meters, 3011 to
+under the category `Community.Zabbix.DotNet.ZabbixDotNetApplicationRegistry`: ports found (8000), skipped (8002) and held by
+another process (8007), applications attached (8100) and detached (8101), sessions lost (8102), shared (8103) and taken (8104),
+runtime limits (8105) and errors (8106), a sweep of idle sessions that failed (8108), instruments left out (8200 to 8204), and a
+session's limits in the agent (8205). The agent's own process logs the events of an agent's own meters, 3011 to
 3019, under `Community.Zabbix.Hosting.ZabbixMeterListener`. An event names an application and its process id, never a tag value,
 an environment value, or a command line. See [Telemetry](telemetry.md#alert-on-log-events).
 

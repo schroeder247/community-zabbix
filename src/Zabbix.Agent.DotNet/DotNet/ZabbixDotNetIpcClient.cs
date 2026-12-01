@@ -5,6 +5,7 @@ using System.Buffers.Binary;
 using System.Globalization;
 using System.IO.Pipes;
 using System.Net.Sockets;
+using System.Runtime.InteropServices;
 using System.Security.Principal;
 using Community.Zabbix.Items;
 
@@ -80,17 +81,30 @@ internal static class ZabbixDotNetIpcClient
     /// <summary>The level every provider is enabled at: <c>EventLevel.Informational</c>.</summary>
     internal const uint InformationalLevel = 4;
 
+    // getsockopt's options for a Unix socket's peer, as dotnet/diagnostics' UnixSocketPeer reads them: Linux's SOL_SOCKET and
+    // SO_PEERCRED, 17 and on PowerPC 21 (socket(7), asm-generic/socket.h), a struct ucred of three 32-bit fields, the pid
+    // first; macOS's SOL_LOCAL and LOCAL_PEERPID (sys/un.h), a pid_t.
+    private const int LinuxSocketLevel = 1;
+    private const int LinuxPeerCredentials = 17;
+    private const int PowerPcPeerCredentials = 21;
+    private const int MacLocalLevel = 0;
+    private const int MacPeerProcessId = 2;
+
     /// <summary>
     /// Connects to <paramref name="endpoint"/>'s exact address: the Unix domain socket's path, or the named pipe. A pipe is
     /// opened at the identification level: its server may learn who the agent is, never act as the agent. Anyone can create
     /// a pipe of a runtime's name, and the agent may run as LocalSystem, so impersonation would hand an account with
     /// <c>SeImpersonatePrivilege</c> the agent's token; a runtime's own pipe server never impersonates (dotnet/runtime,
-    /// <c>src/native/eventpipe/ds-ipc-pal-namedpipe.c</c>, which also refuses remote clients).
+    /// <c>src/native/eventpipe/ds-ipc-pal-namedpipe.c</c>, which also refuses remote clients). A socket is used only when the
+    /// process at its other end is the one its name gives (<see cref="IsNamedProcess"/>), on Linux and macOS, as
+    /// dotnet/diagnostics' client checks a socket it found for a process (<c>UnixSocketPeer.cs</c>): anyone who can write
+    /// to the temporary directory can bind a socket of a runtime's name.
     /// </summary>
     /// <param name="endpoint">The port.</param>
     /// <param name="cancellationToken">The deadline.</param>
     /// <returns>The connection, which the caller disposes.</returns>
     /// <exception cref="SocketException">The socket refused the connection: no process listens there any more.</exception>
+    /// <exception cref="ZabbixDotNetIpcException">Another process holds the socket (<see cref="ZabbixDotNetIpcException.PeerProcessId"/>).</exception>
     /// <exception cref="IOException">The pipe can't be opened.</exception>
     internal static async Task<Stream> ConnectAsync(ZabbixDotNetEndpoint endpoint, CancellationToken cancellationToken)
     {
@@ -109,17 +123,20 @@ internal static class ZabbixDotNetIpcClient
                 throw;
             }
         }
-        return await ConnectSocketAsync(endpoint.Address, cancellationToken).ConfigureAwait(false);
+        return await ConnectSocketAsync(endpoint, cancellationToken).ConfigureAwait(false);
     }
 
-    // The socket goes to the stream that owns it once it's connected; a connection that fails disposes it here.
+    // The socket goes to the stream that owns it once it's connected and its peer is the named process; a connection that
+    // fails, or that another process holds, is disposed here before anything is written to it.
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope", Justification = "The stream owns the connected socket (ownsSocket); a failed connection disposes it.")]
-    private static async Task<Stream> ConnectSocketAsync(string path, CancellationToken cancellationToken)
+    private static async Task<Stream> ConnectSocketAsync(ZabbixDotNetEndpoint endpoint, CancellationToken cancellationToken)
     {
         var socket = new Socket(AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified);
         try
         {
-            await socket.ConnectAsync(new UnixDomainSocketEndPoint(path), cancellationToken).ConfigureAwait(false);
+            await socket.ConnectAsync(new UnixDomainSocketEndPoint(endpoint.Address), cancellationToken).ConfigureAwait(false);
+            if (PeerProcessId(socket) is { } peer && !IsNamedProcess(peer, endpoint.ProcessId, OperatingSystem.IsLinux() ? OwnNamespaceProcessId : null))
+                throw ZabbixDotNetIpcException.HeldByAnother(endpoint.Address, endpoint.ProcessId, peer);
             return new NetworkStream(socket, ownsSocket: true);
         }
         catch
@@ -127,6 +144,108 @@ internal static class ZabbixDotNetIpcClient
             socket.Dispose();
             throw;
         }
+    }
+
+    /// <summary>
+    /// The process at the other end of a connected Unix domain socket, the one that listens on it, as the kernel recorded it:
+    /// <c>SO_PEERCRED</c>'s pid on Linux, which is the peer's id in the agent's PID namespace and 0 when that namespace can't
+    /// see the peer (pid_namespaces(7)), and <c>LOCAL_PEERPID</c> on macOS; <see langword="null"/> on another system, where
+    /// the agent can't tell.
+    /// </summary>
+    /// <param name="socket">The connected socket.</param>
+    /// <returns>The peer's process id, or <see langword="null"/>.</returns>
+    /// <exception cref="SocketException">The kernel didn't answer.</exception>
+    /// <exception cref="ZabbixDotNetIpcException">The kernel's answer isn't the size the option has.</exception>
+    internal static int? PeerProcessId(Socket socket)
+    {
+        ArgumentNullException.ThrowIfNull(socket);
+        if (OperatingSystem.IsLinux())
+        {
+            Span<byte> credentials = stackalloc byte[12];
+            return Read(socket, LinuxSocketLevel, RuntimeInformation.ProcessArchitecture == Architecture.Ppc64le ? PowerPcPeerCredentials : LinuxPeerCredentials, credentials);
+        }
+        if (OperatingSystem.IsMacOS())
+        {
+            Span<byte> processId = stackalloc byte[4];
+            return Read(socket, MacLocalLevel, MacPeerProcessId, processId);
+        }
+        return null;
+
+        // The option's value, its first field the pid in the host's byte order; a read the kernel interrupted is asked again.
+        static int Read(Socket socket, int level, int option, Span<byte> value)
+        {
+            int length;
+            while (true)
+            {
+                try
+                {
+                    length = socket.GetRawSocketOption(level, option, value);
+                    break;
+                }
+                catch (SocketException interrupted) when (interrupted.SocketErrorCode == SocketError.Interrupted)
+                {
+                    // getsockopt was interrupted before it answered: ask again, as dotnet/diagnostics does.
+                }
+            }
+            if (length != value.Length)
+                throw new ZabbixDotNetIpcException(string.Create(CultureInfo.InvariantCulture, $"The kernel gave {length} bytes of the socket's peer, not the option's {value.Length}."));
+            return MemoryMarshal.Read<int>(value);
+        }
+    }
+
+    /// <summary>
+    /// Whether a socket's peer is the process the port's name gives: the same id; on Linux, also a peer the agent sees from an
+    /// ancestor PID namespace whose id in its own namespace, the last of its <c>NSpid</c>, is the name's (an agent on the host
+    /// that reads a container's shared <c>/tmp</c>), and a peer the agent's namespace can't see at all, id 0: a sidecar's
+    /// application in a namespace of its own, for which the shared directory is the boundary of trust. The runtime names its
+    /// socket with its id in its own namespace.
+    /// </summary>
+    /// <param name="peer">The peer's id, as the agent's namespace sees it.</param>
+    /// <param name="named">The id the port's name gives.</param>
+    /// <param name="ownNamespaceId">
+    /// A process's id in its own namespace, <see langword="null"/> when it can't be read; <see langword="null"/> itself where
+    /// there are no PID namespaces (macOS).
+    /// </param>
+    /// <returns>Whether the agent may use the socket.</returns>
+    internal static bool IsNamedProcess(int peer, int named, Func<int, int?>? ownNamespaceId)
+    {
+        if (peer == named) return true;
+        if (ownNamespaceId is null) return false;
+        return peer == 0 || (peer > 0 && ownNamespaceId(peer) == named);
+    }
+
+    /// <summary>
+    /// A process's id in its own PID namespace: the last of the ids on the <c>NSpid</c> line of <c>/proc/&lt;pid&gt;/status</c>
+    /// (proc(5)), which runs from the namespace of <c>/proc</c>'s mount to the process's own; <see langword="null"/> when it
+    /// can't be read.
+    /// </summary>
+    /// <param name="processId">The process's id in the agent's namespace.</param>
+    /// <returns>Its id in its own namespace, or <see langword="null"/>.</returns>
+    internal static int? OwnNamespaceProcessId(int processId)
+    {
+        try
+        {
+            foreach (string line in File.ReadLines(string.Create(CultureInfo.InvariantCulture, $"/proc/{processId}/status")))
+                if (line.StartsWith("NSpid:", StringComparison.Ordinal)) return LastNamespaceId(line);
+            return null;
+        }
+        catch (IOException)
+        {
+            return null;
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>The last id of an <c>NSpid:</c> line, its ids separated by tabs; <see langword="null"/> when it has none.</summary>
+    /// <param name="line">The line.</param>
+    /// <returns>The id, or <see langword="null"/>.</returns>
+    internal static int? LastNamespaceId(string line)
+    {
+        string[] ids = line["NSpid:".Length..].Split(['\t', ' '], StringSplitOptions.RemoveEmptyEntries);
+        return ids.Length > 0 && int.TryParse(ids[^1], NumberStyles.None, CultureInfo.InvariantCulture, out int id) ? id : null;
     }
 
     /// <summary>

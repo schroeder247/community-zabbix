@@ -68,7 +68,8 @@ public sealed class ZabbixDotNetApplicationOptions : IValidatableObject
     /// default, as dotnet-monitor and dotnet-counters have it, and at most 100,000. Every series of every instrument the agent
     /// reads takes one, first come first served, and the runtime never frees one. A counter's series holds up to eight 64-byte
     /// cells in the application, so 100,000 series can hold about 50 MB of it. See <see cref="MaxHistograms"/> for what a value
-    /// other than another tool's costs.
+    /// other than another tool's costs. The agent keeps no more of a session itself: as many series, and as many instruments,
+    /// whatever the runtime reports; past either, what's new is dropped with one warning a session.
     /// </summary>
     [Range(1, 100_000)]
     public int MaxTimeSeries { get; set; } = ZabbixDotNetSessionPlan.DefaultMaxTimeSeries;

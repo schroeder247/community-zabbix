@@ -689,6 +689,13 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   now pass an address as an `IPAddress`, and `IPAddress.Loopback` without one, and a test builds each program's agent.
   PowerShellProxy's provider reads and checks `inventory.json` itself, from `$env:ZABBIX_SITES_INVENTORY`; the file's
   JSON was spliced into its code, where a typographic quote broke the provider or ran code.
+- **The .NET applications package checks the ports it reads.** Any account that can write the shared temporary
+  directory could plant a socket under a runtime's port name and feed the agent names and values, and a session's state
+  grew with every name it was sent. On Linux and macOS a socket is now used only when the process at its other end is the
+  one its name gives (on Linux also a container's process by its own id, and a sidecar's application its namespace can't
+  see); otherwise the agent sends it nothing and warns once (event 8007). The scan leaves out links and files with
+  content. A session keeps at most `MaxTimeSeries` series and as many instruments, and 64 event counters, and drops the
+  rest with one warning (event 8205); event 8202 is once per instrument. A Windows pipe's server isn't checked yet.
 
 ### Known limitations
 

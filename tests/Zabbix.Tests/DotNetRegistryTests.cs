@@ -425,6 +425,40 @@ public sealed class DotNetRegistryTests
     }
 
     [Fact]
+    public async Task Instruments_past_the_session_s_limit_are_dropped_with_one_warning_a_session()
+    {
+        await using DotNetHarness harness = DotNetHarness.Create(options =>
+        {
+            options.MeterNames.Add("Orders");
+            (options.MaxTimeSeries, options.MaxHistograms) = (2, 1);
+        });
+        harness.Process(100, "9.0.4", serviceName: "orders-api");
+        FakeSession session = await harness.AttachAsync("dotnet.app.metrics[orders-api]");
+
+        for (int i = 0; i < 10; i++) session.Push(new ZabbixDotNetCounterValue("Orders", "orders.kind" + i, "", "", 1, 1));
+
+        Assert.Contains("orders-api's session reported more than 2 instruments", Assert.Single(harness.Logs.Events(logged => logged.Id.Id == 8205)).Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task A_port_another_process_holds_is_warned_of_once_and_asked_again_later()
+    {
+        await using DotNetHarness harness = DotNetHarness.Create();
+        ZabbixDotNetEndpoint planted = harness.Process(100, serviceName: "orders-api");
+        harness.Probe.Fail(planted, ZabbixDotNetIpcException.HeldByAnother(planted.Address, 100, 666));
+
+        await harness.AskAsync("dotnet.app.discovery");
+        harness.Time.Advance(TimeSpan.FromSeconds(10));
+        await harness.AskAsync("dotnet.app.discovery");
+        harness.Probe.Answer(planted, DotNetTesting.Info(100), "orders-api");
+        harness.Time.Advance(TimeSpan.FromSeconds(20));
+        ZabbixDiscovery later = ZabbixDiscovery.Parse((await harness.AskAsync("dotnet.app.discovery")).Value!);
+
+        Assert.Contains("named for process 100 is held by process 666", Assert.Single(harness.Logs.Events(logged => logged.Id.Id == 8007)).Message, StringComparison.Ordinal);
+        Assert.Contains(later, row => row["{#DOTNET.APP}"] == "orders-api");
+    }
+
+    [Fact]
     public async Task A_meter_prefix_isn_t_asked_of_a_runtime_before_NET_9_with_a_warning()
     {
         await using DotNetHarness harness = DotNetHarness.Create(options => options.MeterNames.Add("Orders.*"));
