@@ -43,7 +43,7 @@ internal static class ZabbixFieldEntries
         var read = new List<T>(elements.Count);
         foreach (JsonElement element in elements)
         {
-            if (element.ValueKind != JsonValueKind.String || !TryConvert(element.GetString()!, parse, out T? one)) return null;
+            if (element.ValueKind != JsonValueKind.String || element.GetString() is not { } text || !TryConvert(text, parse, out T? one)) return null;
             read.Add(one);
         }
         return read;
