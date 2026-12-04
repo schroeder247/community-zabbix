@@ -200,7 +200,14 @@ jobs:
           base=https://github.com/PowerShell/PowerShell/releases/download/v7.7.0
           cd "$RUNNER_TEMP"
           curl --fail --silent --show-error --location --retry 3 --remote-name "$base/powershell-7.7.0-linux-x64.tar.gz" --remote-name "$base/hashes.sha256"
-          grep ' \*\?powershell-7.7.0-linux-x64.tar.gz$' hashes.sha256 | sed 's/ \*/  /' | sha256sum --check
+          # The release's list has one "hash *file" line per asset; its case and line endings aren't promised.
+          expected=$(tr -d '\r' < hashes.sha256 | grep -i ' \*\?powershell-7.7.0-linux-x64.tar.gz$' | cut -d' ' -f1 | tr 'A-F' 'a-f')
+          actual=$(sha256sum powershell-7.7.0-linux-x64.tar.gz | cut -d' ' -f1)
+          if [ -z "$expected" ] || [ "$expected" != "$actual" ]; then
+            echo "::error::powershell-7.7.0-linux-x64.tar.gz: the release lists sha256 '$expected', the download has '$actual'"
+            head -c 400 hashes.sha256 | od -c | head -12
+            exit 1
+          fi
           mkdir pwsh-7.7 && tar -xzf powershell-7.7.0-linux-x64.tar.gz -C pwsh-7.7 && chmod +x pwsh-7.7/pwsh
           echo "$RUNNER_TEMP/pwsh-7.7" >> "$GITHUB_PATH"
       - run: pwsh -NoProfile -Command '$PSVersionTable.PSVersion.ToString(); [Environment]::Version.ToString()'
