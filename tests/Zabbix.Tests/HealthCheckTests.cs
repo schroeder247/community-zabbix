@@ -232,8 +232,12 @@ public sealed class HealthCheckTests
     [Fact]
     public async Task An_active_proxy_whose_trapper_stopped_listening_reports_the_failure_status()
     {
+        await using var server = new FakeZabbixServer();
+        await server.StartAsync();
         var services = new ServiceCollection();
-        services.AddZabbixActiveProxy("proxy-01").WithServer("127.0.0.1:1").Listen(IPAddress.Loopback, 0).AllowPeer(IPAddress.Loopback);
+        // Configured when the start returns, so the trapper alone decides the check.
+        services.AddZabbixActiveProxy("proxy-01").WithServer(server.Node.ToDnsEndPoint()).Listen(IPAddress.Loopback, 0).AllowPeer(IPAddress.Loopback)
+            .Configure(o => o.WaitForServerAtStart = true);
         services.AddHealthChecks().AddZabbixActiveProxy("proxy-01", failureStatus: HealthStatus.Degraded);
         using ServiceProvider provider = services.BuildValidated();
         ZabbixActiveProxy proxy = provider.GetRequiredKeyedService<ZabbixActiveProxy>("proxy-01");

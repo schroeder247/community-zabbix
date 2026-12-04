@@ -19,13 +19,21 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// the proxy (its <c>tls_accept</c>) is reached with <c>-PskIdentity</c> and <c>-Psk</c>, or the certificate parameters,
 /// as the proxy's own <c>TLSConnect</c> would.
 /// </para>
+/// <para type="description">
+/// The command returns once the server has answered the first pull, so the next line of a script finds the proxy
+/// configured. A refusal (a proxy the server doesn't know yet) returns the session with a warning that carries the server's
+/// words, and the proxy keeps asking with backoff. A server that doesn't answer is asked again for up to <c>-Timeout</c>
+/// (30 seconds by default); when it hasn't answered by then, or you press Ctrl+C, the proxy is stopped and no session is
+/// kept, and a timeout ends the command with an OperationTimeout error. Pass <c>-NoWait</c> to return as soon as the proxy runs: it pulls the configuration in the
+/// background, and the session's <c>Status.LastConfigured</c> (<c>Get-ZbxActiveProxy</c>) says when it arrived.
+/// </para>
 /// </summary>
 /// <remarks>
 /// No data source is registered by default: register one with <c>Register-ZbxActiveProxyDataProvider</c>, or push
 /// history with <c>Send-ZbxProxyData</c>. The session's proxy is <see cref="ZabbixActiveProxy"/>, with
 /// <see cref="ZabbixProxyOptions.UseTrapper"/> off.
 /// </remarks>
-[Cmdlet(VerbsLifecycle.Start, "ZbxActiveProxy", SupportsShouldProcess = true)]
+[Cmdlet(VerbsLifecycle.Start, "ZbxActiveProxy", SupportsShouldProcess = true, DefaultParameterSetName = ParameterSets.Wait)]
 [OutputType(typeof(ZabbixActiveProxySession))]
 public sealed class StartZbxActiveProxyCommand : ZabbixWireCmdlet
 {
@@ -53,6 +61,22 @@ public sealed class StartZbxActiveProxyCommand : ZabbixWireCmdlet
     [ZabbixDuration]
     public TimeSpan RefreshInterval { get; set; } = TimeSpan.FromSeconds(60);
 
+    /// <summary>
+    /// How long to wait for the server's first answer: Zabbix's time suffix (<c>'30s'</c>), seconds or a time span; 30
+    /// seconds by default. When it passes, the proxy is stopped and the command ends with an OperationTimeout error. Not with
+    /// <c>-NoWait</c>.
+    /// </summary>
+    [Parameter(ParameterSetName = ParameterSets.Wait)]
+    [ZabbixDuration(MinimumSeconds = 1)]
+    public TimeSpan Timeout { get; set; } = TimeSpan.FromSeconds(30);
+
+    /// <summary>
+    /// Return as soon as the proxy runs, without waiting for the server's first configuration (the SDK's
+    /// <c>WaitForServerAtStart</c> unset).
+    /// </summary>
+    [Parameter(ParameterSetName = ParameterSets.NoWait, Mandatory = true)]
+    public SwitchParameter NoWait { get; set; }
+
     /// <summary>Writes the session to the pipeline.</summary>
     [Parameter]
     public SwitchParameter PassThru { get; set; }
@@ -75,13 +99,54 @@ public sealed class StartZbxActiveProxyCommand : ZabbixWireCmdlet
         using Activity? span = ZabbixPowerShellTelemetry.StartCommandSpan(MyInvocation.MyCommand.Name);
         // TLS words that don't validate, certificate files that can't be read, or a session that can't start: one error,
         // and no session.
-        if (TryRun(cancellationToken => ZabbixActiveProxySession.StartAsync(Name, ProxyName, nodes, RefreshInterval, connection, time, cancellationToken), out ZabbixActiveProxySession? session, Name)
-            && !ZabbixContext.Sessions.TryAdd(session!))
+        // The wait is bounded on the context's clock. A start that ends early, by the timeout or by Ctrl+C, has already
+        // stopped and disposed the proxy (the session host does on any failed start), so nothing is left running.
+        bool timedOut = false;
+        async Task<ZabbixActiveProxySession?> StartAsync(CancellationToken cancellationToken)
+        {
+            if (NoWait) return await ZabbixActiveProxySession.StartAsync(Name, ProxyName, nodes, RefreshInterval, connection, waitForServer: false, time, cancellationToken).ConfigureAwait(false);
+            using var timeout = new CancellationTokenSource(Timeout, time);
+            using var waiting = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, timeout.Token);
+            try
+            {
+                return await ZabbixActiveProxySession.StartAsync(Name, ProxyName, nodes, RefreshInterval, connection, waitForServer: true, time, waiting.Token).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException) when (timeout.IsCancellationRequested && !cancellationToken.IsCancellationRequested)
+            {
+                timedOut = true;
+                return null;
+            }
+        }
+        bool ran = TryRun(StartAsync, out ZabbixActiveProxySession? session, Name);
+        if (timedOut)
+        {
+            string server = ServerText(nodes);
+            ThrowTerminatingError(new ErrorRecord(
+                new TimeoutException(string.Create(System.Globalization.CultureInfo.InvariantCulture,
+                    $"the server '{server}' didn't answer the proxy's configuration request within {Timeout.TotalSeconds:0.###} seconds, so the proxy was stopped: pass -Timeout to wait longer, or -NoWait to start without waiting")),
+                "ZabbixActiveProxyStartTimeout", ErrorCategory.OperationTimeout, Name));
+            return;
+        }
+        if (ran && session is not null && !ZabbixContext.Sessions.TryAdd(session))
         {
             TryRun(async _ => await ((IAsyncDisposable)session!).DisposeAsync().ConfigureAwait(false), Name);
             WriteError(new ErrorRecord(new InvalidOperationException($"an active-proxy session named '{Name}' is already running"), "ZabbixActiveProxyNameInUse", ErrorCategory.ResourceExists, Name));
             return;
         }
+        // A refusal ended the wait: the script learns why the proxy has no configuration, in the server's words, which the
+        // status keeps until the server hands one over.
+        if (!NoWait && session?.Status is { LastConfigured: null, LastRefusal: { } refused })
+            WriteWarning($"the server '{ServerText(nodes)}' refused proxy '{ProxyName}' its configuration, so it has none yet and asks again with backoff: {refused}");
         if (session is not null && PassThru) WriteObject(session);
+    }
+
+    // The nodes as Zabbix's Server spells them: host:port, an IPv6 address bracketed, the nodes joined by ';'.
+    private static string ServerText(IReadOnlyList<DnsEndPoint> nodes)
+        => string.Join(';', nodes.Select(node => node.Host.Contains(':', StringComparison.Ordinal) ? $"[{node.Host}]:{node.Port}" : $"{node.Host}:{node.Port}"));
+
+    private static class ParameterSets
+    {
+        public const string Wait = "Wait";
+        public const string NoWait = "NoWait";
     }
 }

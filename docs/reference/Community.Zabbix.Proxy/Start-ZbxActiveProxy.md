@@ -7,8 +7,16 @@ Starts an active proxy as a session: it pulls the server's configuration on a ca
 
 ## SYNTAX
 
+### Wait (Default)
+
 ```
-Start-ZbxActiveProxy [-Name] <string> [-ProxyName] <string> [-Server] <DnsEndPoint[]> [-RefreshInterval <TimeSpan>] [-PassThru] [-Tls <ZabbixTlsConnectMode>] [-PskIdentity <string>] [-Psk <SecureString>] [-Certificate <string>] [-CertificateKey <string>] [-CertificateAuthority <string>] [-CertificateRevocationList <string>] [-ServerIssuer <string>] [-ServerSubject <string>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Start-ZbxActiveProxy [-Name] <string> [-ProxyName] <string> [-Server] <DnsEndPoint[]> [-RefreshInterval <TimeSpan>] [-Timeout <TimeSpan>] [-PassThru] [-Tls <ZabbixTlsConnectMode>] [-PskIdentity <string>] [-Psk <SecureString>] [-Certificate <string>] [-CertificateKey <string>] [-CertificateAuthority <string>] [-CertificateRevocationList <string>] [-ServerIssuer <string>] [-ServerSubject <string>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### NoWait
+
+```
+Start-ZbxActiveProxy [-Name] <string> [-ProxyName] <string> [-Server] <DnsEndPoint[]> [-RefreshInterval <TimeSpan>] -NoWait [-PassThru] [-Tls <ZabbixTlsConnectMode>] [-PskIdentity <string>] [-Psk <SecureString>] [-Certificate <string>] [-CertificateKey <string>] [-CertificateAuthority <string>] [-CertificateRevocationList <string>] [-ServerIssuer <string>] [-ServerSubject <string>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -21,15 +29,26 @@ The session is kept in this runspace under -Name. It runs the SDK's active proxy
 
 ```powershell
 Start-ZbxActiveProxy -Name 'uplink' -ProxyName 'proxy-01' -Server 'zabbix.example:10051'
-Start-Sleep -Seconds 2
 Get-ZbxActiveProxy -Name 'uplink' |
     Select-Object Name, ProxyName, Version, @{ Name = 'Revision'; Expression = { $_.Configuration.ConfigurationRevision } }, IsHeld
 Stop-ZbxActiveProxy -Name 'uplink'
 ```
 
-The session pulls proxy-01's configuration from the server's trapper now and every -RefreshInterval (60 s by default) until Stop-ZbxActiveProxy. Version is the protocol it speaks: the server's own, adopted from its first refusal. The configuration's revision is 0 until the server answers a pull; IsHeld says whether the server has disabled the proxy's uploads.
+The session pulls proxy-01's configuration from the server's trapper now and every -RefreshInterval (60 s by default) until Stop-ZbxActiveProxy; the command returns once the server has answered the first pull. Version is the protocol it speaks: the server's own, adopted from its first refusal. The configuration's revision is 0 while the server refuses the proxy; IsHeld says whether the server has disabled the proxy's uploads.
 
-### Example 2: Start with a shorter refresh
+### Example 2: Wait longer for the first configuration, or not at all
+
+```powershell
+Start-ZbxActiveProxy -Name 'uplink' -ProxyName 'proxy-01' -Server 'zabbix.example:10051' -Timeout '2m'
+Stop-ZbxActiveProxy -Name 'uplink'
+$session = Start-ZbxActiveProxy -Name 'uplink' -ProxyName 'proxy-01' -Server 'zabbix.example:10051' -NoWait -PassThru
+$session.Status | Select-Object Name, LastConfigured
+Stop-ZbxActiveProxy -Name 'uplink'
+```
+
+The command returns once the server has answered the proxy's first pull, waiting up to -Timeout (30 seconds by default): a refusal returns the session with a warning, and with no answer the proxy is stopped and the command fails with an OperationTimeout error. -NoWait returns as soon as the proxy runs, and Status.LastConfigured shows when the configuration arrives.
+
+### Example 3: Start with a shorter refresh
 
 ```powershell
 Start-ZbxActiveProxy -Name 'uplink' -ProxyName 'proxy-01' -Server 'zabbix.example:10051' -RefreshInterval '10s' -PassThru |
@@ -39,7 +58,7 @@ Stop-ZbxActiveProxy -Name 'uplink'
 
 -RefreshInterval is a duration ('10s', seconds or a time span; Set-ZbxActiveProxy changes it on a running session); -PassThru writes the session. Several -Server entries are HA nodes, tried in turn.
 
-### Example 3: Push values from a data provider
+### Example 4: Push values from a data provider
 
 ```powershell
 Start-ZbxActiveProxy -Name 'uplink' -ProxyName 'proxy-01' -Server 'zabbix.example:10051' -RefreshInterval '2s'
@@ -116,6 +135,36 @@ How often to re-pull the configuration: Zabbix's time suffix ('1m'), seconds or 
 | Required | False |
 | Position | Named |
 | Default value | 60 seconds |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -Timeout
+
+How long to wait for the server's first answer: Zabbix's time suffix ('30s'), seconds or a time span; 30 seconds by default. When it passes, the proxy is stopped and the command ends with an OperationTimeout error. Not with -NoWait.
+
+| | |
+| --- | --- |
+| Type | `TimeSpan` |
+| Parameter sets | Wait |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | 30 seconds |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -NoWait
+
+Return as soon as the proxy runs, without waiting for the server's first configuration (the SDK's WaitForServerAtStart unset).
+
+| | |
+| --- | --- |
+| Type | `SwitchParameter` |
+| Parameter sets | NoWait |
+| Aliases | none |
+| Required | True |
+| Position | Named |
+| Default value | None |
 | Pipeline input | False |
 | Wildcards | False |
 

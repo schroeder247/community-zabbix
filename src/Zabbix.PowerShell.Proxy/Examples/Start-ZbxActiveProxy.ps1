@@ -27,13 +27,24 @@ Stop-ZbxActiveProxy -Name 'cache-wait' -WarningAction SilentlyContinue
 
 #region Start an active proxy
 # The session pulls proxy-01's configuration from the server's trapper now and every -RefreshInterval (60 s by
-# default) until Stop-ZbxActiveProxy. Version is the protocol it speaks: the server's own, adopted from its first
-# refusal. The configuration's revision is 0 until the server answers a pull; IsHeld says whether the server has
-# disabled the proxy's uploads.
+# default) until Stop-ZbxActiveProxy; the command returns once the server has answered the first pull. Version is the
+# protocol it speaks: the server's own, adopted from its first refusal. The configuration's revision is 0 while the
+# server refuses the proxy; IsHeld says whether the server has disabled the proxy's uploads.
 Start-ZbxActiveProxy -Name 'uplink' -ProxyName 'proxy-01' -Server 'zabbix.example:10051'
-Start-Sleep -Seconds 2
 Get-ZbxActiveProxy -Name 'uplink' |
     Select-Object Name, ProxyName, Version, @{ Name = 'Revision'; Expression = { $_.Configuration.ConfigurationRevision } }, IsHeld
+Stop-ZbxActiveProxy -Name 'uplink'
+#endregion
+
+#region Wait longer for the first configuration, or not at all
+# The command returns once the server has answered the proxy's first pull, waiting up to -Timeout (30 seconds by
+# default): a refusal returns the session with a warning, and with no answer the proxy is stopped and the command fails
+# with an OperationTimeout error. -NoWait returns as soon as the proxy runs, and Status.LastConfigured shows when the
+# configuration arrives.
+Start-ZbxActiveProxy -Name 'uplink' -ProxyName 'proxy-01' -Server 'zabbix.example:10051' -Timeout '2m'
+Stop-ZbxActiveProxy -Name 'uplink'
+$session = Start-ZbxActiveProxy -Name 'uplink' -ProxyName 'proxy-01' -Server 'zabbix.example:10051' -NoWait -PassThru
+$session.Status | Select-Object Name, LastConfigured
 Stop-ZbxActiveProxy -Name 'uplink'
 #endregion
 

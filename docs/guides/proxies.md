@@ -35,8 +35,15 @@ await proxy.StartAsync();
 
 For its configuration, the proxy:
 
-- Pulls `proxy config` before its trapper opens and every `ConfigurationInterval`, and merges each delta into what it holds. Until the
-  first configuration arrives, every value sent to it is refused.
+- Pulls `proxy config` at once when it starts and every `ConfigurationInterval`, and merges each delta into what it holds.
+- Makes no call to the server in `StartAsync`, which returns once the proxy runs, so an application's own endpoints don't wait on
+  Zabbix. The trapper opens with the start. Until the first configuration arrives, every value sent to it is refused with "failed",
+  `active checks` fails for every host, the proxy's health check reports Degraded, and `Status.LastConfigured` is `null`. A batch
+  job or a test that needs the configuration before it goes on sets `WaitForServerAtStart`: `StartAsync` then waits for the server's
+  first answer. A configuration is admitted before it returns. A refusal, such as the closed connection of a server that doesn't
+  know the proxy yet, ends the wait too, and the proxy asks again with backoff. No answer at all is asked for again on the `Config`
+  pipeline, so the wait ends with the server's first answer, the host's `StartupTimeout`, or the cancellation of the start's token.
+  `Start-ZbxActiveProxy` waits by default, up to `-Timeout` (30 seconds), and `-NoWait` returns at once.
 - Keeps what it holds when a pull fails (event 7001).
 - Announces `Version` until a server refuses it and names its own, which the proxy adopts (events 7002, 7003).
 - Pulls again on its `Config` pipeline after a pull fails or is refused, from 2 seconds and doubling up to 60, with jitter, until the
@@ -286,6 +293,7 @@ make `Build()` throw `InvalidOperationException`, or `StartAsync` on a proxy you
 | `Connection` | See [Set options](wire-client.md#set-options) | Active only. How the proxy connects to the server. |
 | `Version` | 7.4.0 when active, none when passive | `major.minor[.patch]`. Required on a passive proxy. `WithVersion` sets it from a `Version` or from Zabbix's spelling. |
 | `ConfigurationInterval` | 10 s | Active only. How often to pull the configuration. A running proxy reads it again after each pull. |
+| `WaitForServerAtStart` | `false` | Active only. Whether `StartAsync` waits for the server's first answer to `proxy config`. Read once, at start. |
 | `DataInterval` | 1 s | Active only. How often to send history when no more is waiting. |
 | `PageSize` | 1000 | The most values one page carries: 1 to 100,000. |
 | `OfflineBuffer` | 1 hour | How long history is kept when it can't be sent: 1 to 720 hours. |
@@ -362,6 +370,9 @@ Stop-ZbxPassiveProxy -Name 'dmz-proxy'
 - `Start-ZbxActiveProxy` runs a `ZabbixActiveProxy` with no trapper (`UseTrapper` off). It pulls the configuration every
   `-RefreshInterval` (60 s), which `Set-ZbxActiveProxy` changes from the next pull, and uploads what
   `Register-ZbxActiveProxyDataProvider` scriptblocks return, every second. `Register-ZbxActiveProxyTaskHandler` runs the server's tasks.
+  It returns once the server has answered the first pull, waiting up to `-Timeout` (30 s). A refusal returns the session with a
+  warning that carries the server's words, and the proxy keeps asking. With no answer by `-Timeout`, the proxy is stopped and the
+  command fails with an OperationTimeout error. `-NoWait` returns as soon as the proxy runs.
 
 See [PowerShell](powershell.md) for the protocol commands that run with no session.
 

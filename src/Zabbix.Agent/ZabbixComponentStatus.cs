@@ -88,7 +88,8 @@ public sealed class ZabbixComponentStatus : IProgress<ZabbixSendProgress>
     /// <summary>
     /// What the server said when it last refused the component's request for its item list or its configuration (Zabbix's
     /// <c>info</c>, such as "host [web-01] not found"), until it next hands one over; <see langword="null"/> before any
-    /// refusal and after an answer. It is the server's text, not the SDK's.
+    /// refusal and after an answer. It is the server's text, not the SDK's, except for a proxy whose server closed the
+    /// connection without answering, where it says what that silence means.
     /// </summary>
     public string? LastRefusal => Volatile.Read(ref _lastRefusal);
 

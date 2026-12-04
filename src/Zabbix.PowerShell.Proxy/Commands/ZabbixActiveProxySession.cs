@@ -159,7 +159,7 @@ public sealed class ZabbixActiveProxySession : IZabbixSessionKind<ZabbixActivePr
     }
 
     internal static async Task<ZabbixActiveProxySession> StartAsync(string name, string proxyName, IReadOnlyList<DnsEndPoint> nodes, TimeSpan refreshInterval, ZabbixConnectionOptions connection,
-        TimeProvider time, CancellationToken cancellationToken)
+        bool waitForServer, TimeProvider time, CancellationToken cancellationToken)
     {
         var registered = new Registered(name);
         ZabbixActiveProxy? proxy = null;
@@ -173,6 +173,7 @@ public sealed class ZabbixActiveProxySession : IZabbixSessionKind<ZabbixActivePr
                     options.UseTrapper = false;
                     options.ConfigurationInterval = refreshInterval;
                     options.Connection = connection;
+                    options.WaitForServerAtStart = waitForServer;                       // the command's wait, bounded by its token
                 })
                 .AddProvider((config, cancellation) => registered.ProvideAsync(config, failure => ZabbixPowerShellLog.SessionTickFailed(log, "ActiveProxy", name, failure), cancellation))
                 .OnTask(registered.TaskAsync)

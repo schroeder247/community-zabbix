@@ -273,7 +273,13 @@ public sealed class AdversarialHostTests
             .WithServer(server.ToDnsEndPoint())
             .Listen(IPAddress.Loopback, 0)
             .AllowPeer(System.Net.IPAddress.Loopback)
-            .Configure(o => { o.DataInterval = TimeSpan.FromMilliseconds(20); o.ConfigurationInterval = TimeSpan.FromMinutes(1); configure?.Invoke(o); });
+            .Configure(o =>
+            {
+                o.DataInterval = TimeSpan.FromMilliseconds(20);
+                o.ConfigurationInterval = TimeSpan.FromMinutes(1);
+                o.WaitForServerAtStart = true;                                                 // these tests trap values as soon as the start returns
+                configure?.Invoke(o);
+            });
         compose?.Invoke(proxy);
         ServiceProvider provider = collection.BuildValidated();
         if (start)

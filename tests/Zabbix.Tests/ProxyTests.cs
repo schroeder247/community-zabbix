@@ -55,7 +55,13 @@ public sealed class ProxyTests
             .WithServer(server.ToDnsEndPoint())
             .Listen(IPAddress.Loopback, 0)
             .AllowPeer(IPAddress.Loopback)
-            .Configure(o => { o.DataInterval = TimeSpan.FromMilliseconds(20); o.ConfigurationInterval = TimeSpan.FromMinutes(1); configure?.Invoke(o); });
+            .Configure(o =>
+            {
+                o.DataInterval = TimeSpan.FromMilliseconds(20);
+                o.ConfigurationInterval = TimeSpan.FromMinutes(1);
+                o.WaitForServerAtStart = true;                                                 // these tests trap values as soon as the start returns
+                configure?.Invoke(o);
+            });
         compose?.Invoke(proxy);
         ServiceProvider provider = services.BuildValidated();
         var hosted = (IHostedLifecycleService)provider.GetServices<IHostedService>().Single();
@@ -567,10 +573,24 @@ public sealed class ProxyTests
         int port = ((IPEndPoint)closed.LocalEndpoint).Port;
         closed.Stop();                                                                        // nothing listens there now
 
-        await using Running proxy = await StartAsync(new ZabbixServerNode("127.0.0.1", port), o => o.Connection.Timeout = TimeSpan.FromSeconds(5));
+        // No answer at all would hold a waiting start: this proxy starts without waiting, and its loop's first pull fails.
+        await using Running proxy = await StartAsync(new ZabbixServerNode("127.0.0.1", port), o =>
+        {
+            o.Connection.Timeout = TimeSpan.FromSeconds(5);
+            o.WaitForServerAtStart = false;
+        });
+        using var waited = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        waited.CancelAfter(TimeSpan.FromSeconds(30));
+        FakeLogRecord? failed = null;
+        await foreach (FakeLogRecord record in proxy.Logs.GetLogsAsync(waited.Token))
+            if (record.Id.Id == 7001)
+            {
+                failed = record;
+                break;
+            }
 
         Assert.Equal(0, proxy.Proxy.Configuration.ConfigurationRevision);
-        Assert.Contains(proxy.Logs.GetSnapshot(), record => record.Id.Id == 7001 && record.Level == LogLevel.Warning);
+        Assert.Equal(LogLevel.Warning, failed?.Level);
     }
 
     [Fact]

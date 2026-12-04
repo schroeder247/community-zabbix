@@ -572,6 +572,15 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   `WithTimeout`, which set what it presents to a sender and leave the agent's own connection alone.
 - **A loopback address the listener can't bind is logged.** When `ListenLocalhost` leaves out `::1` on a host without
   IPv6, the listener writes one Warning, event 6010, that names the address and the error, as Kestrel does.
+- **`WaitForServerAtStart` on `ZabbixProxyOptions`.** Set it, in code or as `"WaitForServerAtStart": true` in a proxy's
+  section, to have an active proxy's `StartAsync` wait for the server's first answer to `proxy config`: a configuration is
+  admitted before the start returns, and a refusal ends the wait too, after which the proxy asks again with backoff. No
+  answer at all is asked for again until the host's `StartupTimeout` or the token ends the wait. Off by default; a passive
+  proxy ignores it.
+- **`-Timeout` and `-NoWait` on `Start-ZbxActiveProxy`.** The command waits for the server's first answer by default, up
+  to `-Timeout` (a time span or Zabbix's time suffix, 30 seconds by default). A refusal returns the session with one warning
+  that carries the server's words; with no answer the proxy is stopped and the command ends with an OperationTimeout error
+  (`ZabbixActiveProxyStartTimeout`). `-NoWait` returns as soon as the proxy runs; the two are in different parameter sets.
 
 ### Changed
 
@@ -1189,6 +1198,16 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   listens on IPv6 too, and `WithTrapper(IConfiguration)` is unchanged.
 - **A second `WithTrapper` adds endpoints.** An agent still has one trapper; a later call applies after the earlier one,
   so its `Listen…` calls add endpoints to the same trapper.
+- **Breaking: the active proxy's start no longer waits for the Zabbix server.** `StartingAsync` makes no call, and
+  `host.StartAsync()` and `proxy.StartAsync()` return once the loops run: the first `proxy config` is the configuration
+  loop's first turn, retried on the `Config` pipeline like every later one. Code that read `Configuration` right after the
+  start sets `WaitForServerAtStart`.
+- **Breaking: the active proxy's trapper opens with its start**, before the first configuration. Until a configuration is
+  admitted, a trapped value is answered "failed" and `active checks` fails for every host, as for a host the server never
+  named; senders and agents retry.
+- **An active proxy's health check reports Degraded until its first configuration**, and `Status.LastConfigured` says
+  when it arrived, so a readiness probe sees the wait the start no longer shows. `Status.LastRefusal` holds the server's
+  words when it refuses `proxy config`, as an active agent's does for its item list, until a configuration is admitted.
 
 ### Known limitations
 

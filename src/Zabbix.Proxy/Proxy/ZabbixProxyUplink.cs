@@ -178,6 +178,13 @@ public sealed class ZabbixProxyUplink
         }
     }
 
+    /// <summary>What a <c>proxy config</c> the server closed without answering means, as the refusal's reason.</summary>
+    /// <param name="proxyName">The proxy's name as the server knows it.</param>
+    /// <returns>The reason, in the words event 7002 logs it with.</returns>
+    internal static string NoAnswer(string proxyName)
+        => $"the server closed the connection without answering; it does so when it does not know proxy '{proxyName}' "
+            + "(not created yet, or not yet in its configuration cache: CacheUpdateFrequency) or does not allow its address or encryption; its log says which";
+
     private async Task<ZabbixProxyConfiguration> PullAsync(ZabbixProxyConfiguration held, bool adopt, CancellationToken cancellationToken)
     {
         ZabbixComponentVersion version = ProtocolVersion;
@@ -191,8 +198,7 @@ public sealed class ZabbixProxyUplink
         catch (InvalidDataException silent) when (ZabbixHeader.IsNoReply(silent))
         {
             // The server logs why and sends nothing (zbx_send_proxyconfig); say what that means from here.
-            string reason = $"the server closed the connection without answering; it does so when it does not know proxy '{ProxyName}' "
-                + "(not created yet, or not yet in its configuration cache: CacheUpdateFrequency) or does not allow its address or encryption; its log says which";
+            string reason = NoAnswer(ProxyName);
             ProxyLog.ProxyConfigRefused(_logger, ProxyName, announced, "unknown", reason);
             throw new ZabbixProxyRefusedException($"The server refused proxy config: {reason}.", silent);
         }

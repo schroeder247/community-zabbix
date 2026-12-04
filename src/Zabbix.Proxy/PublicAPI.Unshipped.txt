@@ -901,5 +901,7 @@ static Community.Zabbix.ZabbixProxyHealthChecksBuilderExtensions.AddZabbixListen
 Community.Zabbix.IZabbixTrapperBuilder
 Community.Zabbix.IZabbixTrapperBuilder.Name.get -> string!
 Community.Zabbix.IZabbixTrapperBuilder.Services.get -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+Community.Zabbix.ZabbixProxyOptions.WaitForServerAtStart.get -> bool
+Community.Zabbix.ZabbixProxyOptions.WaitForServerAtStart.set -> void
 Community.Zabbix.ZabbixTrapperAgentBuilderExtensions.extension<TBuilder>(TBuilder).WithTrapper(System.Action<Community.Zabbix.IZabbixTrapperBuilder!>! configure) -> TBuilder
 static Community.Zabbix.ZabbixTrapperAgentBuilderExtensions.WithTrapper<TBuilder>(this TBuilder builder, System.Action<Community.Zabbix.IZabbixTrapperBuilder!>! configure) -> TBuilder

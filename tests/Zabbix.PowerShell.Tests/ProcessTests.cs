@@ -624,13 +624,14 @@ public sealed class ProcessTests
         // subscribes to the "Zabbix.*" wildcard) carries it exactly like a command's own
         // — a fresh process, like the sibling test above, so the OTEL_* env vars this reads are isolated from every
         // other test. The session's target (port 1) never needs to be reachable: StartSessionPhase/FinishSessionPhase
-        // run synchronously in Start-ZbxActiveProxy, before the session's own background pull ever gets a reply.
+        // run synchronously in Start-ZbxActiveProxy, before the session's own background pull ever gets a reply, and -NoWait
+        // has the command return without waiting for one.
         await using FakeZabbix server = await FakeZabbix.StartAsync();
         string script = $"""
             {await ModulePathAsync()}
             Import-Module Community.Zabbix.Proxy -ErrorAction Stop
             Connect-ZbxServer -Uri '{server.Endpoint}' -ApiToken (ConvertTo-SecureString 't' -AsPlainText -Force) -ErrorAction Stop
-            Start-ZbxActiveProxy probe zbx-proxy '127.0.0.1:1' -Confirm:$false -ErrorAction Stop | Out-Null
+            Start-ZbxActiveProxy probe zbx-proxy '127.0.0.1:1' -Confirm:$false -NoWait -ErrorAction Stop | Out-Null
             Stop-ZbxActiveProxy probe -Confirm:$false
             Disconnect-ZbxServer
             'done'

@@ -33,6 +33,13 @@ namespace Community.Zabbix;
 /// is asked for again through its <see cref="ZabbixResilienceOptions.Config"/> pipeline, from 2 to 60 seconds with jitter,
 /// rather than at the next tick; once connected, a pull may take upstream's 600 seconds, so a large configuration isn't cut
 /// at the connection's <see cref="ZabbixConnectionOptions.Timeout"/>.</para>
+/// <para>The start makes no call (docs/adr/0020-start-without-the-server.md): the first <c>proxy config</c> is the
+/// configuration loop's first turn, on the same pipeline as every later one, so a server that is down or slow doesn't hold
+/// up the host's start. The trapper opens with the start; until the first configuration is admitted the admission is
+/// <see cref="ZabbixProxyAdmission.Empty"/>, so a trapped value is refused with "failed" and <c>active checks</c> fails
+/// for every host, as for a host the server never named. <see cref="ZabbixProxyOptions.WaitForServerAtStart"/> has the
+/// start await the server's first answer instead: a configuration, or a refusal, after which the loop asks again. Until the first configuration the status says the proxy is waiting
+/// for one, which its health check reports.</para>
 /// </remarks>
 /// <example>
 /// <code language="csharp">
@@ -58,7 +65,6 @@ public class ZabbixActiveProxy : ZabbixComponent
     private readonly CancellationTokenSource _stoppingUpload = new();
     private readonly ZabbixPipelines? _containerPipelines;
     private ZabbixPipelines? _pipelines;                                                   // the proxy's own, when no container gave them
-    private Exception? _configFailure;                                                     // the first pull failed: the loop backs off from it
     private ZabbixProxyAdmission _admission = ZabbixProxyAdmission.Empty;
     private Running? _running;                                                             // what StartingAsync built; null before it
     private ZabbixProxyStores? _stores;                                                    // the stores until they are disposed
@@ -209,6 +215,7 @@ public class ZabbixActiveProxy : ZabbixComponent
         ZabbixProxyStores stores = ZabbixProxyStores.Create(Name, Options, _history, policy, Loggers, _meters, Time);
         _stores = stores;
         Status = new ZabbixComponentStatus(Name);
+        Status.ExpectConfiguration();                                                     // degraded from the start until the first configuration
         Status.Attach(stores.History);
         // The one server or HA cluster: the start has checked that Server names one.
         IReadOnlyList<ZabbixServerNode> nodes = ZabbixServerActive.Parse(Options.Server!, CultureInfo.InvariantCulture)[0];
@@ -237,7 +244,8 @@ public class ZabbixActiveProxy : ZabbixComponent
         var sender = new ZabbixProxyDataSender(Name, stores, Options.PageSize, () => Configuration, () => providers, () => onTask, _telemetry, _logger, Time, Status);
         var running = new Running(stores, uplink, trapper, sender, providers, pipelines.Get(ZabbixConnectionRole.Config), pipelines.Get(ZabbixConnectionRole.Upload));
         _running = running;
-        await PullFirstConfigAsync(uplink, cancellationToken).ConfigureAwait(false);       // the first configuration before the port opens
+        // No call to the server: the trapper binds on the empty admission, which refuses every value until the
+        // configuration loop's first turn admits a configuration.
         if (trapper is not null) await trapper.OnStartingAsync(cancellationToken).ConfigureAwait(false);
         return running;
     }
@@ -246,9 +254,33 @@ public class ZabbixActiveProxy : ZabbixComponent
     {
         if (Interlocked.Exchange(ref _started, 1) != 0) return;
         Running running = await PrepareAsync(cancellationToken).ConfigureAwait(false);
-        _pullingConfig = ZabbixProxyPaging.RunAsync("configuration", stopping => PullConfigLoopAsync(running, stopping), _logger, Name, _stoppingConfig.Token);
-        _uploading = ZabbixProxyPaging.RunAsync("upload", stopping => UploadLoopAsync(running, stopping), _logger, Name, _stoppingUpload.Token);
+        // The trapper opens with the start either way: until a configuration is admitted it answers every value "failed".
         if (running.Trapper is { } trapper) await trapper.OnStartAsync(cancellationToken).ConfigureAwait(false);
+        bool waited = Options.WaitForServerAtStart;
+        ZabbixProxyRefusedException? refused = null;
+        if (waited)
+        {
+            // The caller asked to wait for the server: the start ends with its first answer. A configuration is admitted; a
+            // refusal (a proxy it doesn't know, a version it doesn't serve) says the server was reached, so the start
+            // returns on the empty admission and the loop asks again on its schedule. Only no answer at all is asked for
+            // again here, on the Config pipeline, until the token ends the wait; that or any other failure ends the start.
+            using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _stoppingConfig.Token);
+            ZabbixProxyConfiguration? pulled = await ZabbixPipelineExecution.ExecuteAsync<ZabbixProxyConfiguration?>(running.Config, ProxyConfig, async token =>
+            {
+                try
+                {
+                    return await PullOnceAsync(running.Uplink, token).ConfigureAwait(false);
+                }
+                catch (ZabbixProxyRefusedException refusal)
+                {
+                    refused = refusal;                                                      // logged by the uplink, with the server's words
+                    return null;
+                }
+            }, linked.Token).ConfigureAwait(false);
+            if (pulled is not null) await AdmitAsync(running.Uplink, pulled, linked.Token).ConfigureAwait(false);
+        }
+        _pullingConfig = ZabbixProxyPaging.RunAsync("configuration", stopping => PullConfigLoopAsync(running, pullFirst: !waited || refused is not null, refused, stopping), _logger, Name, _stoppingConfig.Token);
+        _uploading = ZabbixProxyPaging.RunAsync("upload", stopping => UploadLoopAsync(running, stopping), _logger, Name, _stoppingUpload.Token);
     }
 
     private protected override Task OnStartedAsync(CancellationToken cancellationToken) => Task.CompletedTask;
@@ -342,10 +374,13 @@ public class ZabbixActiveProxy : ZabbixComponent
     /// </summary>
     internal static TimeSpan ConfigExchangeTimeout => ZabbixProxyUplink.ConfigurationTimeout;
 
-    private async Task PullConfigLoopAsync(Running running, CancellationToken stopping)
+    // The configuration loop. Its first turn, at once, is the first configuration unless the start already has it; a
+    // failed turn backs off on the Config pipeline from the first delay, as every later turn does, rather than waiting for a
+    // tick. A refusal the start's wait ended with is that turn's first attempt: the loop backs off from it.
+    private async Task PullConfigLoopAsync(Running running, bool pullFirst, Exception? refused, CancellationToken stopping)
     {
         using var timer = new PeriodicTimer(Options.ConfigurationInterval, Time);
-        if (Interlocked.Exchange(ref _configFailure, null) is { } failed) await PullConfigAsync(running, failed, stopping).ConfigureAwait(false);
+        if (pullFirst) await PullConfigAsync(running, refused, stopping).ConfigureAwait(false);
         while (await timer.WaitForNextTickAsync(stopping).ConfigureAwait(false))
         {
             await PullConfigAsync(running, failed: null, stopping).ConfigureAwait(false);
@@ -353,25 +388,8 @@ public class ZabbixActiveProxy : ZabbixComponent
         }
     }
 
-    // The first configuration, before the port opens: one pull, so a server that is down doesn't hold the start, and the
-    // proxy starts on the configuration it holds. A failure is kept for the loop, whose pipeline backs off from it.
-    private async Task PullFirstConfigAsync(ZabbixProxyUplink uplink, CancellationToken cancellationToken)
-    {
-        ZabbixProxyConfiguration pulled;
-        try
-        {
-            pulled = await PullOnceAsync(uplink, cancellationToken).ConfigureAwait(false);
-        }
-        catch (Exception failure) when (ZabbixProxyPaging.IsTransient(failure, cancellationToken))
-        {
-            _configFailure = failure;                                                       // logged by the pull
-            return;
-        }
-        await AdmitAsync(uplink, pulled, cancellationToken).ConfigureAwait(false);
-    }
-
     // One configuration through the Config pipeline, which pulls again after a failure or a refusal, with backoff, until the
-    // server answers; `failed` is a failure that already happened, the first pull's. The held configuration stays meanwhile.
+    // server answers; `failed` is a refusal that already happened, the start's. The held configuration stays meanwhile.
     private async Task PullConfigAsync(Running running, Exception? failed, CancellationToken cancellationToken)
     {
         ZabbixProxyUplink uplink = running.Uplink;
@@ -388,13 +406,20 @@ public class ZabbixActiveProxy : ZabbixComponent
         await AdmitAsync(uplink, pulled, cancellationToken).ConfigureAwait(false);
     }
 
-    // One pull: a refusal is logged (7002) with the server's words by the uplink, and any other failure here, once each.
+    // One pull: a refusal is logged (7002) with the server's words by the uplink, and any other failure here, once each. A
+    // refusal is also the status's LastRefusal, in the words the log gives it, until a configuration is admitted.
     private async ValueTask<ZabbixProxyConfiguration> PullOnceAsync(ZabbixProxyUplink uplink, CancellationToken cancellationToken)
     {
         ZabbixProxyConfiguration held = Admission.Configuration;
         try
         {
             return await uplink.GetConfigurationAsync(held, cancellationToken).ConfigureAwait(false);
+        }
+        catch (ZabbixProxyRefusedException refusal)
+        {
+            // A refusal without a request is the server's silence, which the uplink explains (ZabbixProxyUplink.NoAnswer).
+            Status.Refused(refusal.Info ?? (refusal.Request is null ? ZabbixProxyUplink.NoAnswer(Name) : "no reason given"));
+            throw;
         }
         catch (Exception failure) when (failure is not ZabbixProxyRefusedException && ZabbixProxyPaging.IsTransient(failure, cancellationToken))
         {
@@ -412,6 +437,7 @@ public class ZabbixActiveProxy : ZabbixComponent
         try
         {
             Volatile.Write(ref _admission, await held.NextAsync(pulled, uplink.ProtocolVersion, Options.Resolve, cancellationToken).ConfigureAwait(false));
+            Status.Configured(Time.GetUtcNow());                                            // the health check stops waiting for it
         }
         catch (Exception failure) when (ZabbixProxyPaging.IsTransient(failure, cancellationToken))
         {

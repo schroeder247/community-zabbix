@@ -115,8 +115,9 @@ public sealed class WireTrustReleaseTests : IDisposable, IObserver<DiagnosticLis
     {
         // The session's proxy is the SDK's ZabbixActiveProxy, which owns its uplink's connection (its Link, internal to
         // Zabbix.Proxy, read by reflection): the session holds the trust until Stop-ZbxActiveProxy disposes the proxy.
+        // -NoWait: the port here never answers proxy config, and the test is about the session's trust, not its first pull.
         using Shell shell = Shell.Open();
-        Run started = shell.Invoke($"Start-ZbxActiveProxy probe zbx-proxy 127.0.0.1:{Port()} {_certificate} -Confirm:$false -PassThru");
+        Run started = shell.Invoke($"Start-ZbxActiveProxy probe zbx-proxy 127.0.0.1:{Port()} {_certificate} -Confirm:$false -NoWait -PassThru");
         try
         {
             Assert.Empty(started.Errors);

@@ -147,12 +147,12 @@ public sealed class ProxyResilienceTests
         // A pull would be cut at the connection's 10 seconds without the 600.
         await using ServiceProvider provider = Proxy(slow.Node, time, _ => { }, o => o.Connection.Timeout = TimeSpan.FromSeconds(10));
         var hosted = (IHostedLifecycleService)provider.GetServices<IHostedService>().Single();
-        Task started = StartAsync(hosted);                                                   // the first pull, before the trapper opens
+        await StartAsync(hosted).WaitAsync(Guard, Cancel);                                   // the first pull is the loop's first turn
+        await using var running = new Running(provider, hosted, provider.GetRequiredKeyedService<ZabbixActiveProxy>("proxy-01"), provider.GetFakeLogCollector(), time);
         TaskCompletionSource pull = await asked.Reader.ReadAsync(Cancel).AsTask().WaitAsync(Guard, Cancel);
         time.Advance(TimeSpan.FromSeconds(30));
         pull.SetResult();
-        await started.WaitAsync(Guard, Cancel);
-        await using var running = new Running(provider, hosted, provider.GetRequiredKeyedService<ZabbixActiveProxy>("proxy-01"), provider.GetFakeLogCollector(), time);
+        await AdmittedAsync(running.Proxy, revision: 1);
 
         Assert.Equal(1, running.Proxy.Configuration.ConfigurationRevision);
     }
@@ -170,7 +170,7 @@ public sealed class ProxyResilienceTests
             resilience.Upload.Retry.Delay = TimeSpan.FromSeconds(5);
             resilience.Upload.Retry.BackoffType = DelayBackoffType.Constant;
             resilience.Upload.Retry.UseJitter = false;
-        }), time);
+        }, o => o.WaitForServerAtStart = true), time);                                       // web-01 is admitted when the start returns
         var trapped = (IPEndPoint)proxy.Proxy.Listener!.LocalEndPoints[0]!;
         using var sender = new ZabbixSender(trapped.Address.ToString(), trapped.Port);
 

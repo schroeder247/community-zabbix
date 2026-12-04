@@ -52,6 +52,21 @@ public sealed class ZabbixProxyOptions : IValidatableObject
     /// </summary>
     public TimeSpan ConfigurationInterval { get; set; } = TimeSpan.FromSeconds(10);
 
+    /// <summary>
+    /// Whether an active proxy's <c>StartAsync</c> waits for the first configuration; <see langword="false"/> by default.
+    /// Unset, the start makes no call and returns once the loops run: the first <c>proxy config</c> is the configuration
+    /// loop's first turn, the trapper answers every value "failed" until that configuration is admitted, and the health
+    /// check reports Degraded until then. Set, the start awaits the server's first answer: a configuration, which is admitted
+    /// before the start returns, or a refusal (a proxy it doesn't know, which it answers by closing the connection), after
+    /// which the start returns and the loop asks again with backoff. No answer at all is asked for again on the
+    /// <see cref="ZabbixResilienceOptions.Config"/> pipeline, so the wait ends with the server's first answer, the host's
+    /// <c>StartupTimeout</c>, or the cancellation of the start's token, and another failure fails the start. Set it in
+    /// a batch job or a test that needs the configuration before it goes on, and leave it in a web application, whose
+    /// endpoints shouldn't wait on the Zabbix server. A passive proxy reads no configuration at start, so it has no effect
+    /// there. Read once, at start.
+    /// </summary>
+    public bool WaitForServerAtStart { get; set; }
+
     /// <summary>How often an active proxy sends history when there is no <c>more</c>; Zabbix's <c>DataSenderFrequency</c>.</summary>
     public TimeSpan DataInterval { get; set; } = TimeSpan.FromSeconds(1);
 
