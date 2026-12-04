@@ -295,6 +295,89 @@ public sealed class ZabbixItemKeysTests
         Assert.Throws<FormatException>(() => ZabbixItemKeys.File.Details("C:\\a,b\\"));
     }
 
+    /// <summary>
+    /// The factories took default arguments before they took overloads, and every default was its type's default value
+    /// (null, false, or an enumeration's first member). So each shorter overload must be the longest one's leading
+    /// parameters, by name and type, and a call with only those must build the key the longest builds with the rest left
+    /// at their type's default: a call written against the default arguments then binds and builds as it did.
+    /// </summary>
+    [Fact]
+    public void A_call_with_only_the_leading_arguments_builds_the_key_the_former_default_arguments_built()
+    {
+        int compared = 0;
+        foreach (Type group in Groups())
+        {
+            foreach (IGrouping<string, MethodInfo> overloads in group.GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly)
+                .Where(method => !method.IsSpecialName)
+                .GroupBy(method => method.Name))
+            {
+                MethodInfo longest = overloads.MaxBy(method => method.GetParameters().Length)!;
+                ParameterInfo[] all = longest.GetParameters();
+                foreach (MethodInfo shorter in overloads.Where(method => method != longest))
+                {
+                    string member = $"{group.Name}.{shorter.Name}({shorter.GetParameters().Length})";
+                    ParameterInfo[] leading = shorter.GetParameters();
+                    Assert.True(leading.Length < all.Length, $"{member} has as many parameters as the longest overload.");
+                    for (int i = 0; i < leading.Length; i++)
+                    {
+                        Assert.True(
+                            leading[i].Name == all[i].Name && leading[i].ParameterType == all[i].ParameterType,
+                            $"{member}: parameter {i} is not the longest overload's.");
+                    }
+
+                    object?[] arguments = [.. leading.Select(Sample)];
+                    object?[] longArguments = [.. arguments, .. all.Skip(leading.Length).Select(parameter => DefaultOf(parameter.ParameterType))];
+                    (object? viaShorter, Exception? shorterError) = Call(shorter, arguments);
+                    (object? viaLongest, Exception? longestError) = Call(longest, longArguments);
+                    if (shorterError is not null || longestError is not null)
+                    {
+                        Assert.Equal(longestError?.GetType(), shorterError?.GetType());
+                        Assert.Equal((longestError as ArgumentException)?.ParamName, (shorterError as ArgumentException)?.ParamName);
+                    }
+                    else
+                    {
+                        Assert.Equal(viaLongest!.GetType(), viaShorter!.GetType());
+                        Assert.True(KeyOf(viaLongest).ToString() == KeyOf(viaShorter).ToString(), $"{member} built {KeyOf(viaShorter)}, the longest overload {KeyOf(viaLongest)}.");
+                    }
+
+                    compared++;
+                }
+            }
+        }
+
+        // The overloads that replaced the default arguments: a later factory adds to them.
+        Assert.InRange(compared, 167, int.MaxValue);
+    }
+
+    private static (object? Result, Exception? Error) Call(MethodInfo method, object?[] arguments)
+    {
+        try
+        {
+            return (method.Invoke(null, arguments), null);
+        }
+        catch (TargetInvocationException exception) when (exception.InnerException is not null)
+        {
+            return (null, exception.InnerException);
+        }
+    }
+
+    // A value other than the type's default, so a leading argument that went missing on its way to the longest overload shows.
+    private static object Sample(ParameterInfo parameter)
+    {
+        Type type = Nullable.GetUnderlyingType(parameter.ParameterType) ?? parameter.ParameterType;
+        if (type == typeof(string)) return "x";
+        if (type == typeof(int)) return 2;
+        if (type == typeof(long)) return 2L;
+        if (type == typeof(bool)) return true;
+        if (type == typeof(TimeSpan)) return TimeSpan.FromSeconds(2);
+        Assert.True(type.IsEnum, $"{parameter.Member.Name}.{parameter.Name} is of a type this test cannot fill.");
+        Array values = Enum.GetValuesAsUnderlyingType(type);
+        return Enum.ToObject(type, values.GetValue(values.Length > 1 ? 1 : 0)!);
+    }
+
+    private static object? DefaultOf(Type type)
+        => type.IsValueType && Nullable.GetUnderlyingType(type) is null ? Activator.CreateInstance(type) : null;
+
     private static async Task<string> Answer(ZabbixItemProvider provider, ZabbixItemKey key)
     {
         ZabbixAgentAnswer answer = await provider.GetValueAsync(key, Ct);
