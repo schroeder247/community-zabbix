@@ -14,7 +14,8 @@ namespace Community.Zabbix;
 /// Registers a <see cref="ZabbixWireClient"/> in a container: its named options, validated by the client's own rules when
 /// the host starts, and the client, which the container builds from them, shares and disposes. A named client is a keyed
 /// service, which <see cref="IZabbixWireClientFactory"/> returns by name. <see cref="ZabbixWireClient.CreateBuilder"/> builds
-/// its client through the same registration, in a container of its own.
+/// its client through the same registration, in a container of its own. It registers the logging, the meters and the clock
+/// the client is built with, each only when the container has none, as <c>AddHttpClient</c> does.
 /// </summary>
 /// <remarks>
 /// The container owns the client it hands out: a caller's <c>Dispose</c> leaves it running, and the container disposes it
@@ -53,6 +54,11 @@ public static class ZabbixWireClientServiceCollectionExtensions
         if (services.Any(descriptor => descriptor.IsKeyedService && descriptor.ServiceType == typeof(ZabbixWireClient) && Equals(descriptor.ServiceKey, name)))
             return builder;
 
+        // What the client is built with is registered with it, as AddHttpClient registers what it uses: a client a
+        // container builds always counts on that container's meters, never on the wire's process-wide meter.
+        services.AddLogging();
+        services.AddMetrics();
+        services.TryAddSingleton(TimeProvider.System);
         services.AddOptions<ZabbixWireClientOptions>(name).ValidateOnStart();
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IValidateOptions<ZabbixWireClientOptions>, ZabbixWireClientOptionsValidator>());
         services.TryAddSingleton<IZabbixWireClientFactory, ZabbixWireClientFactory>();
@@ -61,15 +67,14 @@ public static class ZabbixWireClientServiceCollectionExtensions
         ZabbixPipelines.Register<ZabbixWireClientOptions>(services, typeof(ZabbixWireClient), name, static options => options.Resilience,
             new ZabbixPipelineRole(ZabbixConnectionRole.Request, ZabbixRetryGates.Request));
 
-        // The client's own constructor, from the named options. The container's logging, clock and meters are used when it
-        // has them, and the client's defaults otherwise: no logging, the system's clock, and the wire's own meter. The
+        // The client's own constructor, from the named options, with the container's logging, clock and meters. The
         // container holds the client through its owner, which releases it when the container is disposed; the client it
         // hands out is shared, so a caller's dispose leaves it running.
         services.TryAddKeyedSingleton(name, static (provider, key) => new ZabbixWireClientOwner(new ZabbixWireClient(
             provider.GetRequiredService<IOptionsMonitor<ZabbixWireClientOptions>>().Get(NameOf(key)),
-            provider.GetService<ILoggerFactory>(),
-            provider.GetService<TimeProvider>(),
-            provider.GetService<IMeterFactory>(),
+            provider.GetRequiredService<ILoggerFactory>(),
+            provider.GetRequiredService<TimeProvider>(),
+            provider.GetRequiredService<IMeterFactory>(),
             ZabbixPipelines.FromContainer(provider, typeof(ZabbixWireClient), NameOf(key)))));
         services.TryAddKeyedSingleton(name, static (provider, key) => provider.GetRequiredKeyedService<ZabbixWireClientOwner>(key).Client);
 

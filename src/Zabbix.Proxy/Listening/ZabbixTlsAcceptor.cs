@@ -4,6 +4,7 @@ using System.Buffers;
 using System.Buffers.Binary;
 using System.Collections.Immutable;
 using System.IO.Pipelines;
+using System.Net;
 using System.Security.Authentication;
 using System.Security.Cryptography;
 using System.Text;
@@ -48,18 +49,30 @@ internal sealed class ZabbixTlsAcceptor : IDisposable
     private readonly (byte[] Identity, string Key)[] _psk;
     private readonly ILogger _logger;
     private readonly TimeProvider _time;
+    private readonly ZabbixListenerTelemetry? _telemetry;
+
+    /// <summary>An acceptor for <paramref name="options"/>' accept set that counts no handshake.</summary>
+    /// <param name="options">The listener's options.</param>
+    /// <param name="logger">The listener's logger: a refused certificate's reason is logged there.</param>
+    /// <param name="time">The listener's clock: a CRL's validity is judged on it.</param>
+    public ZabbixTlsAcceptor(ZabbixListenerOptions options, ILogger logger, TimeProvider time)
+        : this(options, logger, time, telemetry: null)
+    {
+    }
 
     /// <summary>An acceptor for <paramref name="options"/>' accept set.</summary>
     /// <param name="options">The listener's options.</param>
     /// <param name="logger">The listener's logger: a refused certificate's reason is logged there.</param>
     /// <param name="time">The listener's clock: a CRL's validity is judged on it.</param>
-    public ZabbixTlsAcceptor(ZabbixListenerOptions options, ILogger logger, TimeProvider time)
+    /// <param name="telemetry">The listener's instruments: each TLS handshake is counted and timed there.</param>
+    public ZabbixTlsAcceptor(ZabbixListenerOptions options, ILogger logger, TimeProvider time, ZabbixListenerTelemetry? telemetry)
     {
         ArgumentNullException.ThrowIfNull(options);
         ArgumentNullException.ThrowIfNull(logger);
         ArgumentNullException.ThrowIfNull(time);
         _logger = logger;
         _time = time;
+        _telemetry = telemetry;
         _accept = options.TlsAccept;
         if (_accept.HasFlag(ZabbixTlsAcceptModes.Certificate) && options.Tls is { } tls)
         {
@@ -91,7 +104,14 @@ internal sealed class ZabbixTlsAcceptor : IDisposable
     /// with, and what to dispose afterwards. Throws <see cref="ZabbixConnectionRefusedException"/> for a kind outside
     /// the set, <see cref="AuthenticationException"/> for a failed handshake.
     /// </summary>
-    public async ValueTask<ZabbixAcceptedConnection> AcceptAsync(IDuplexPipe transport, string peer, CancellationToken cancellationToken)
+    public ValueTask<ZabbixAcceptedConnection> AcceptAsync(IDuplexPipe transport, string peer, CancellationToken cancellationToken)
+        => AcceptAsync(transport, local: null, peer, cancellationToken);
+
+    /// <summary>
+    /// Admits the connection's protection, as <see cref="AcceptAsync(IDuplexPipe, string, CancellationToken)"/> does, and
+    /// counts a TLS handshake under the address the listener is bound to.
+    /// </summary>
+    public async ValueTask<ZabbixAcceptedConnection> AcceptAsync(IDuplexPipe transport, EndPoint? local, string peer, CancellationToken cancellationToken)
     {
         ReadResult first = await transport.Input.ReadAsync(cancellationToken).ConfigureAwait(false);
         if (first.Buffer.IsEmpty)
@@ -111,8 +131,23 @@ internal sealed class ZabbixTlsAcceptor : IDisposable
         const ZabbixTlsAcceptModes tlsKinds = ZabbixTlsAcceptModes.Psk | ZabbixTlsAcceptModes.Certificate;
         ZabbixTlsAcceptModes allowed = _accept & tlsKinds;
         if (allowed == 0) throw new ZabbixConnectionRefusedException("This listener does not accept TLS connections.", ZabbixListenerRejection.TlsNotAllowed);
+        // The handshake starts with its first byte, as Kestrel's does with its middleware; it's counted once the hello says
+        // which kind it is, since the kind is one of its tags. A hello that never completes is cut by the connection's
+        // deadline, and then counted nowhere but on the connection's duration.
+        long started = _telemetry?.Timestamp() ?? 0;
         bool psk = allowed == tlsKinds ? await OffersPskAsync(transport.Input, cancellationToken).ConfigureAwait(false) : allowed == ZabbixTlsAcceptModes.Psk;
-        return psk ? await AcceptPskAsync(transport, cancellationToken).ConfigureAwait(false) : await AcceptCertificateAsync(transport, peer, cancellationToken).ConfigureAwait(false);
+        ZabbixListenerTelemetry.Handshake? handshake = _telemetry?.HandshakeStarted(ZabbixListenerTelemetry.Endpoint(local), psk ? ZabbixTlsAcceptModes.Psk : ZabbixTlsAcceptModes.Certificate, started);
+        try
+        {
+            ZabbixAcceptedConnection accepted = psk ? await AcceptPskAsync(transport, cancellationToken).ConfigureAwait(false) : await AcceptCertificateAsync(transport, peer, cancellationToken).ConfigureAwait(false);
+            if (handshake is { } done) _telemetry!.HandshakeEnded(done, failure: null);
+            return accepted;
+        }
+        catch (Exception failure) when (handshake is { } failed)
+        {
+            _telemetry!.HandshakeEnded(failed, failure);
+            throw;
+        }
     }
 
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope", Justification = "On success the SslStream owns the adapter (leaveInnerStreamOpen: false); on failure it is disposed here.")]

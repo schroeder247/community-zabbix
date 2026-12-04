@@ -8,8 +8,8 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
     (ZabbixFrames), TLS with certificates and PSK (ZabbixTls), redirects, and the typed clients over it: the sender,
     the getter and the server wire. A protocol of its own, so an application that only calls the JSON-RPC API does
     not take a TLS stack, and one that only sends values does not take the API's HTTP pipeline. It depends on the
-    contracts, BouncyCastle, the telemetry abstractions, the container, the options' configuration binding and Polly
-    only; never on Zabbix.Sdk or Zabbix.Api (DesignConformanceTests holds that).
+    contracts, BouncyCastle, the telemetry abstractions, the container, logging and metrics, the options' configuration
+    binding and Polly only; never on Zabbix.Sdk or Zabbix.Api (DesignConformanceTests holds that).
   -->
   <PropertyGroup>
     <RootNamespace>Community.Zabbix</RootNamespace>
@@ -39,6 +39,11 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
          the client in a container of its own, through the AddZabbixWireClient an application's host calls, and builds it,
          so the two paths are one. -->
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <!-- The registrations register what they use (docs/adr/0024-health-reports-and-telemetry.md, section 3):
+         AddZabbixWireClient calls AddLogging() and AddMetrics(), as AddHttpClient does, so a client a container builds
+         counts on that container's meters. Zabbix.Agent and Zabbix.Sdk already take both. -->
+    <PackageReference Include="Microsoft.Extensions.Logging" />
+    <PackageReference Include="Microsoft.Extensions.Diagnostics" />
     <!-- The builder's Bind verb: a section binds to the client's named options, by the generated binder. -->
     <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" />
     <!-- The door on the host builder (docs/adr/0017-host-entry-points.md, section 1): IHostApplicationBuilder, the

@@ -591,6 +591,12 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   reaches an item (ADR 0024).
   The ".NET applications by SDK agent" templates read `dotnet.health.status`, with a trigger below healthy, and discover
   the checks from `dotnet.health.discovery`, each with its status and duration.
+- **The listener counts queued connections and TLS handshakes, as Kestrel does.** `zabbix.listener.queued_connections`
+  (`{connection}`) counts a connection waiting for a slot under `MaxConcurrentConnections`;
+  `zabbix.listener.active_tls_handshakes` (`{handshake}`) and `zabbix.listener.tls_handshake.duration` (`s`) count and time each
+  TLS handshake, tagged `zabbix.tls.accept` and, on failure, `error.type`. They mirror `kestrel.queued_connections`,
+  `kestrel.active_tls_handshakes` and `kestrel.tls_handshake.duration`, with the same `network.transport`, `server.address` and
+  `server.port` tags.
 
 ### Changed
 
@@ -1224,6 +1230,11 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   know is `rpc.method` = `_OTHER` on both, its span is named `jsonrpc` and carries the caller's name as
   `rpc.method_original`; a known method in another case is recorded in the catalogue's spelling. The span gains
   `jsonrpc.protocol.version` (`2.0`) and `jsonrpc.request.id`. The telemetry guide lists every old name beside its new one.
+- **`AddZabbixWireClient` and `AddZabbixListener` register what they use.** Each calls `AddLogging()`, `AddMetrics()` and
+  `TryAddSingleton(TimeProvider.System)`, as `AddHttpClient` does, so a client or listener a container builds always counts on
+  that container's `IMeterFactory`. Before, a container without `AddMetrics()` sent a wire client's measurements to the wire's
+  process-wide meter, shared by every container. `Community.Zabbix.Wire` now references `Microsoft.Extensions.Logging` and
+  `Microsoft.Extensions.Diagnostics`, which every host already has.
 
 ### Known limitations
 

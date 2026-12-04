@@ -12,7 +12,8 @@ namespace Community.Zabbix.Tests;
 /// (<c>obj/project.assets.json</c>, the closure NuGet resolved for it, transitive packages included): <c>Zabbix.Sdk</c>,
 /// the JSON-RPC API, takes Microsoft.Extensions packages and the HTTP resilience pipeline and nothing of the wire, the
 /// hosts, the listeners or a database; <c>Zabbix.Wire</c>, the framed TCP wire, takes the contracts, BouncyCastle, the
-/// telemetry abstractions (the logging generator that honours a data classification), the container and the options'
+/// telemetry abstractions (the logging generator that honours a data classification), logging and metrics (which its
+/// client's registration registers, docs/adr/0024-health-reports-and-telemetry.md, section 3), the container and the options'
 /// configuration binding its client's builder composes (docs/adr/0013-builders-verbs-and-typed-values.md), and Polly's core
 /// and its registration for the connection policies (docs/adr/0014-connection-resilience.md), and nothing of the API or of
 /// Microsoft.Extensions.Resilience. The hosting
@@ -56,6 +57,8 @@ public sealed partial class DesignConformanceTests
         Assert.Contains("Community.Zabbix.Abstractions", closure);
         Assert.Contains("Microsoft.Extensions.Telemetry.Abstractions", closure);   // the extended generator: classified log parameters
         Assert.Contains("Microsoft.Extensions.DependencyInjection", closure);      // the builder's own container, built as a host's is
+        Assert.Contains("Microsoft.Extensions.Logging", closure);                  // AddZabbixWireClient registers what it uses: AddLogging()
+        Assert.Contains("Microsoft.Extensions.Diagnostics", closure);              // and AddMetrics(), as AddHttpClient does
         Assert.Contains("Polly.Core", closure);                                    // the connection policies: a pipeline around each attempt
         Assert.Contains("Polly.Extensions", closure);                              // registered with AddResiliencePipeline: telemetry, clock, reloads
         Assert.DoesNotContain("Microsoft.Extensions.Telemetry", closure);          // the implementation is the application's

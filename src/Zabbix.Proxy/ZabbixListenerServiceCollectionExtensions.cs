@@ -15,7 +15,8 @@ namespace Community.Zabbix;
 /// Registers a <see cref="ZabbixListener"/> in an application's host: its named options, validated by the listener's own
 /// rules when the host starts, and the listener, which the container builds from them, hosts, shares and disposes. A named
 /// listener is a keyed service. <see cref="ZabbixListener.CreateBuilder"/> builds its listener through the same
-/// registration, in a container of its own.
+/// registration, in a container of its own. It registers the logging, the meters and the clock the listener is built with,
+/// each only when the container has none, as <c>AddHttpClient</c> does.
 /// </summary>
 /// <remarks>
 /// The container owns the listener it hands out: a caller's <c>Dispose</c> leaves it running, and the container disposes
@@ -53,6 +54,11 @@ public static class ZabbixListenerServiceCollectionExtensions
         if (services.Any(descriptor => descriptor.IsKeyedService && descriptor.ServiceType == typeof(ZabbixListener) && Equals(descriptor.ServiceKey, name)))
             return builder;
 
+        // What the listener is built with is registered with it, as AddHttpClient registers what it uses: a listener a
+        // container builds always counts on that container's meters, never on a meter of its own.
+        services.AddLogging();
+        services.AddMetrics();
+        services.TryAddSingleton(TimeProvider.System);
         services.AddZabbixSocketTransport();
         services.AddOptions<ZabbixListenerOptions>(name).ValidateOnStart();
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IValidateOptions<ZabbixListenerOptions>, ZabbixListenerOptionsValidator>());
@@ -71,7 +77,7 @@ public static class ZabbixListenerServiceCollectionExtensions
         ZabbixConversationCallback conversation = options.Conversation
             ?? throw new InvalidOperationException($"The listener '{name}' can't be built as it's set: OnRequest says what answers a request.");
         return new ZabbixListener(options, conversation, provider.GetRequiredKeyedService<IConnectionListenerFactory>(ZabbixListener.TransportKey),
-            provider.GetService<ILoggerFactory>(), provider.GetService<TimeProvider>(), provider.GetService<IMeterFactory>());
+            provider.GetRequiredService<ILoggerFactory>(), provider.GetRequiredService<TimeProvider>(), provider.GetRequiredService<IMeterFactory>());
     }
 
     // A keyed registration is resolved by the listener's name, the key it was registered under.

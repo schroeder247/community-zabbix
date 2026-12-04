@@ -28,6 +28,8 @@ using MeterProvider metrics = Sdk.CreateMeterProviderBuilder()
 
 - The sources and meters are process-wide, so these providers see every client and agent in the process.
 - A builder's `UseMeterFactory` puts a client's or an agent's instruments on your `IMeterFactory`, as a host's container does.
+  `AddZabbixWireClient` and `AddZabbixListener` call `AddLogging()` and `AddMetrics()`, as `AddHttpClient` does, and the agents'
+  and proxies' registrations call `AddMetrics()`, so what a container builds counts on that container's meter factory.
   The wire client's constructor `new ZabbixWireClient(options, loggers, time, meters)` takes one too.
 - The exporters read `OTEL_EXPORTER_OTLP_ENDPOINT` and the other `OTEL_*` variables.
 - Every source and meter is named under `Community.Zabbix.`, so the wildcard picks up a layer added later.
@@ -64,7 +66,7 @@ await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("web-01")
 | --- | --- | --- |
 | `Community.Zabbix.Api` (`Api`) | One client span per JSON-RPC call, named for the method (`jsonrpc` for a method the SDK doesn't know) | `rpc.client.call.duration` |
 | `Community.Zabbix.Wire` (`Wire`) | `zabbix.wire.exchange`, `zabbix.wire.notify`, one per request `ZabbixWireClient` asks a server | `zabbix.wire.exchange.duration`, `zabbix.wire.failovers`, `zabbix.wire.redirects` |
-| `Community.Zabbix.Listener` (`Listener`) | `zabbix.listener.request`, one server span per connection | `zabbix.listener.connection.duration`, `zabbix.listener.active_connections`, `zabbix.listener.rejected_connections`, `zabbix.listener.trapper.values` |
+| `Community.Zabbix.Listener` (`Listener`) | `zabbix.listener.request`, one server span per connection | `zabbix.listener.connection.duration`, `zabbix.listener.active_connections`, `zabbix.listener.rejected_connections`, `zabbix.listener.queued_connections`, `zabbix.listener.tls_handshake.duration`, `zabbix.listener.active_tls_handshakes`, `zabbix.listener.trapper.values` |
 | `Community.Zabbix.Store` (`Store`) | None | `zabbix.store.pending`, `zabbix.store.dropped`, `zabbix.store.acknowledged` |
 | `Community.Zabbix.Tree` (`Tree`) | `zabbix.tree.history.page`, `zabbix.tree.watcher.tick` | `zabbix.tree.operation.duration`, `zabbix.tree.watcher.polls`, `zabbix.tree.watcher.failures`, `zabbix.tree.watcher.dropped` |
 | `Community.Zabbix.Agent` (`Agent`) | One per exchange (`active checks`, `agent data`) | `zabbix.agent.exchange.duration`, `zabbix.agent.values`, `zabbix.agent.meter.dropped` |
@@ -126,6 +128,8 @@ Earlier builds wrote names that v1.45.0 changed. A dashboard or alert that reads
 | Do an application's meters fit in their keys? | `zabbix.agent.meter.dropped` (measurements an agent dropped) | `zabbix.agent.meter.reason`: `series_limit`, `invalid_key` |
 | Is the HA pair moving? | `zabbix.wire.failovers`, `zabbix.wire.redirects` | |
 | Who is knocking? | `zabbix.listener.rejected_connections` | `zabbix.listener.rejection` |
+| Is a listener full? | `zabbix.listener.queued_connections` (connections waiting for a slot) | `server.port` |
+| Are TLS handshakes slow or failing? | `zabbix.listener.tls_handshake.duration`, `zabbix.listener.active_tls_handshakes` | `zabbix.tls.accept` (`psk`, `cert`), `error.type` |
 | What do trappers take? | `zabbix.listener.trapper.values` | `zabbix.listener.trapper.outcome`: `processed`, `failed` |
 | What do proxies forward? | `zabbix.proxy.values` | `zabbix.proxy.outcome` (`uploaded`, `held`, `refused`, `unmapped`, `invalid`), `zabbix.proxy.kind` |
 | Are proxy exchanges failing? | `zabbix.proxy.operation.duration` | `zabbix.proxy.operation` (`config`, `data`, `tasks`), `zabbix.proxy.mode`, `error.type` |

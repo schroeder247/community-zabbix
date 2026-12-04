@@ -2,6 +2,7 @@
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.Buffers;
 using System.Collections.Concurrent;
+using System.Diagnostics;
 using System.Diagnostics.Metrics;
 using System.IO.Pipelines;
 using System.Net;
@@ -226,7 +227,7 @@ public sealed class ZabbixListener : IHostedLifecycleService, IAsyncDisposable, 
     internal async Task OnStartingAsync(CancellationToken cancellationToken)
     {
         Hosting.ZabbixOptionsCheck.RequireValid(nameof(ZabbixListener), _options, new ZabbixListenerOptionsValidator());
-        var admission = new Admission(_options, _logger, _time);
+        var admission = new Admission(_options, _logger, _time, _telemetry);
         if (Interlocked.CompareExchange(ref _admission, admission, null) is not null)
         {
             admission.Dispose();                                                           // a second start keeps the first's
@@ -486,7 +487,7 @@ public sealed class ZabbixListener : IHostedLifecycleService, IAsyncDisposable, 
                 }
                 // The global limiter queues up to its limit — a slot freeing is what admits the next connection, so a
                 // flood waits or is refused, never handled unbounded.
-                using RateLimitLease lease = await admission.Global.AcquireAsync(1, deadline.Token).ConfigureAwait(false);
+                using RateLimitLease lease = await AcquireAsync(admission.Global, connection.LocalEndPoint, deadline.Token).ConfigureAwait(false);
                 if (!lease.IsAcquired)
                 {
                     Refuse(peer, ZabbixListenerRejection.ListenerFull);
@@ -511,6 +512,24 @@ public sealed class ZabbixListener : IHostedLifecycleService, IAsyncDisposable, 
         finally
         {
             Interlocked.Decrement(ref _active);
+        }
+    }
+
+    // A slot that is free is taken at once and the connection is never queued; one that isn't counts the connection on
+    // queued_connections until it gets a slot or gives up, as Kestrel counts a connection waiting to start.
+    private async ValueTask<RateLimitLease> AcquireAsync(ConcurrencyLimiter global, EndPoint? local, CancellationToken deadline)
+    {
+        ValueTask<RateLimitLease> acquiring = global.AcquireAsync(1, deadline);
+        if (acquiring.IsCompleted) return await acquiring.ConfigureAwait(false);
+        TagList endpoint = ZabbixListenerTelemetry.Endpoint(local);
+        _telemetry.Queued(endpoint);
+        try
+        {
+            return await acquiring.ConfigureAwait(false);
+        }
+        finally
+        {
+            _telemetry.Dequeued(endpoint);
         }
     }
 
@@ -553,7 +572,7 @@ public sealed class ZabbixListener : IHostedLifecycleService, IAsyncDisposable, 
         Stream? owned = null;
         try
         {
-            ZabbixAcceptedConnection accepted = await acceptor.AcceptAsync(connection.Transport, connection.RemoteEndPoint?.ToString() ?? "an unknown peer", deadline).ConfigureAwait(false);
+            ZabbixAcceptedConnection accepted = await acceptor.AcceptAsync(connection.Transport, connection.LocalEndPoint, connection.RemoteEndPoint?.ToString() ?? "an unknown peer", deadline).ConfigureAwait(false);
             security = accepted.Security;
             owned = accepted.Owned;
             PipeReader reader = accepted.Transport.Input;
@@ -660,10 +679,10 @@ public sealed class ZabbixListener : IHostedLifecycleService, IAsyncDisposable, 
     // object, handed to the accept loop, so nothing after start reads a field that might not be set.
     private sealed class Admission : IDisposable
     {
-        public Admission(ZabbixListenerOptions options, ILogger logger, TimeProvider time)
+        public Admission(ZabbixListenerOptions options, ILogger logger, TimeProvider time, ZabbixListenerTelemetry telemetry)
         {
             Allowed = options.Allowed();
-            Acceptor = new ZabbixTlsAcceptor(options, logger, time);
+            Acceptor = new ZabbixTlsAcceptor(options, logger, time, telemetry);
             Global = new ConcurrencyLimiter(new ConcurrencyLimiterOptions { PermitLimit = options.MaxConcurrentConnections, QueueLimit = options.MaxConcurrentConnections, QueueProcessingOrder = QueueProcessingOrder.OldestFirst });
             int perPeer = options.MaxConnectionsPerPeer;
             PerPeer = PartitionedRateLimiter.Create<IPAddress, IPAddress>(peer => RateLimitPartition.GetConcurrencyLimiter(peer, _ => new ConcurrencyLimiterOptions { PermitLimit = perPeer, QueueLimit = 0 }));

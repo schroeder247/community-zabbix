@@ -72,6 +72,12 @@ A refused connection is closed without a reply. It's logged once per peer and re
 `unencrypted_not_allowed`, `tls_not_allowed`, or `connection_refused`. A connection whose `Timeout` passes before it's served is
 logged the same way, with the reason `timeout`.
 
+A connection that waits for a slot under `MaxConcurrentConnections` is counted on `zabbix.listener.queued_connections` until it
+gets one. Each TLS handshake is counted on `zabbix.listener.active_tls_handshakes` while it runs and timed on
+`zabbix.listener.tls_handshake.duration`, with its kind in `zabbix.tls.accept` and `error.type` when it fails. These are
+Kestrel's `kestrel.queued_connections`, `kestrel.active_tls_handshakes` and `kestrel.tls_handshake.duration`, under the
+listener's name.
+
 ## Accept encrypted connections
 
 ```csharp

@@ -61,7 +61,8 @@ internal sealed class ZabbixWireTelemetry : ZabbixLayerTelemetry
     /// <summary>
     /// The instance an exchange built without a container reports to: one per process, owning one
     /// <see cref="ZabbixTelemetryNames.Wire"/> meter, because an exchange is a delegate with no lifetime to dispose a meter
-    /// of its own at (a meter per delegate would stay registered for the life of the process).
+    /// of its own at (a meter per delegate would stay registered for the life of the process). A registration never reaches
+    /// it: <c>AddZabbixWireClient</c> registers the container's meter factory with the client.
     /// </summary>
     internal static ZabbixWireTelemetry Shared => s_fallback.Value;
 

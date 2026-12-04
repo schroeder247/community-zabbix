@@ -394,7 +394,8 @@ spans, and metrics.
 ## Register it in a host
 
 `AddZabbixWireClient` registers a client under a name. The container builds it, shares it, and disposes it, and the client logs
-through the host's logging.
+through the host's logging and counts on the host's meters. It calls `AddLogging()` and `AddMetrics()`, as `AddHttpClient` does,
+so a client from a container of its own counts on that container's meters too.
 
 ```csharp
 HostApplicationBuilder builder = Host.CreateApplicationBuilder(args);

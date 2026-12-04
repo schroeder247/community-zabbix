@@ -11,8 +11,10 @@ namespace Community.Zabbix.Listening;
 /// Publishes the listener layer's traces and metrics (<see cref="ZabbixTelemetryNames.Listener"/>). One
 /// server span per accepted connection (one framed request each, so the connection's span is the request's), closed with
 /// the connection-duration sample in the same call; the connections open now; the connections refused before they were
-/// served, by reason. The names mirror what Kestrel's <c>ConnectionHandler</c> path would have published for free
-/// (<c>kestrel.connection.duration</c>, <c>kestrel.active_connections</c>, <c>kestrel.rejected_connections</c>), under
+/// served, by reason; the connections queued for a slot; the TLS handshakes in progress and how long each took. The names,
+/// units and tags mirror what Kestrel's <c>ConnectionHandler</c> path would have published for free
+/// (<c>kestrel.connection.duration</c>, <c>kestrel.active_connections</c>, <c>kestrel.rejected_connections</c>,
+/// <c>kestrel.queued_connections</c>, <c>kestrel.tls_handshake.duration</c>, <c>kestrel.active_tls_handshakes</c>), under
 /// the listener's own prefix because the listener owns its accept loop (see <see cref="ZabbixListener"/>).
 /// </summary>
 internal sealed class ZabbixListenerTelemetry : ZabbixLayerTelemetry
@@ -32,6 +34,15 @@ internal sealed class ZabbixListenerTelemetry : ZabbixLayerTelemetry
     /// <summary>The connections refused before they were served, tagged <see cref="RejectionTag"/>.</summary>
     public const string RejectedConnections = "zabbix.listener.rejected_connections";
 
+    /// <summary>The connections waiting for a slot under <see cref="ZabbixListenerOptions.MaxConcurrentConnections"/>.</summary>
+    public const string QueuedConnections = "zabbix.listener.queued_connections";
+
+    /// <summary>How long a TLS handshake took, in seconds; <see cref="SecurityTag"/>, and <c>error.type</c> on failure.</summary>
+    public const string TlsHandshakeDuration = "zabbix.listener.tls_handshake.duration";
+
+    /// <summary>The TLS handshakes in progress now, tagged <see cref="SecurityTag"/>.</summary>
+    public const string ActiveTlsHandshakes = "zabbix.listener.active_tls_handshakes";
+
     /// <summary>Why a connection was refused: <c>peer_not_allowed</c>, <c>peer_limit</c>, <c>listener_full</c>, <c>tls_not_allowed</c>, <c>unencrypted_not_allowed</c>, <c>connection_refused</c>.</summary>
     public const string RejectionTag = "zabbix.listener.rejection";
 
@@ -42,6 +53,9 @@ internal sealed class ZabbixListenerTelemetry : ZabbixLayerTelemetry
 
     private readonly UpDownCounter<long> _active;
     private readonly Counter<long> _rejected;
+    private readonly UpDownCounter<long> _queued;
+    private readonly Histogram<double> _handshakeDuration;
+    private readonly UpDownCounter<long> _handshakes;
 
     /// <summary>The listener's telemetry on the host's meters.</summary>
     /// <param name="meters">The host's meter factory; an owned meter when <see langword="null"/>.</param>
@@ -51,12 +65,14 @@ internal sealed class ZabbixListenerTelemetry : ZabbixLayerTelemetry
     {
         _active = Meter.CreateUpDownCounter<long>(ActiveConnections, unit: "{connection}", description: "Connections a Zabbix listener is serving now.");
         _rejected = Meter.CreateCounter<long>(RejectedConnections, unit: "{connection}", description: "Connections a Zabbix listener refused before serving them.");
+        _queued = Meter.CreateUpDownCounter<long>(QueuedConnections, unit: "{connection}", description: "Connections a Zabbix listener has queued, waiting to start.");
+        _handshakeDuration = Meter.CreateHistogram(TlsHandshakeDuration, unit: "s", description: "How long a TLS handshake on a Zabbix listener took.", tags: null, advice: DurationAdvice);
+        _handshakes = Meter.CreateUpDownCounter<long>(ActiveTlsHandshakes, unit: "{handshake}", description: "TLS handshakes in progress on a Zabbix listener.");
     }
 
-    /// <summary>Opens a served connection: its server span, its start time, and one more active connection.</summary>
+    /// <summary>The tags every connection instrument shares, Kestrel's: the transport and where the listener is bound.</summary>
     /// <param name="local">Where the listener is bound.</param>
-    /// <param name="peer">Who connected.</param>
-    internal ZabbixOperation Accepted(EndPoint? local, EndPoint? peer)
+    internal static TagList Endpoint(EndPoint? local)
     {
         var tags = new TagList { { "network.transport", "tcp" } };
         if (local is IPEndPoint server)
@@ -64,6 +80,49 @@ internal sealed class ZabbixListenerTelemetry : ZabbixLayerTelemetry
             tags.Add("server.address", server.Address.ToString());
             tags.Add("server.port", server.Port);
         }
+        return tags;
+    }
+
+    /// <summary>Counts a connection that waits for a slot, until <see cref="Dequeued"/>.</summary>
+    /// <param name="endpoint">What <see cref="Endpoint"/> returned.</param>
+    internal void Queued(in TagList endpoint) => _queued.Add(1, endpoint);
+
+    /// <summary>Counts a queued connection out: it has a slot, or it gave up waiting.</summary>
+    /// <param name="endpoint">The tags <see cref="Queued"/> was given.</param>
+    internal void Dequeued(in TagList endpoint) => _queued.Add(-1, endpoint);
+
+    /// <summary>Opens a TLS handshake: one more in progress, and its start time.</summary>
+    /// <param name="endpoint">What <see cref="Endpoint"/> returned.</param>
+    /// <param name="kind">The kind of handshake the hello asked for.</param>
+    /// <param name="started">When the handshake began: the first byte of the hello was read.</param>
+    internal Handshake HandshakeStarted(TagList endpoint, ZabbixTlsAcceptModes kind, long started)
+    {
+        endpoint.Add(SecurityTag, Word(kind));
+        _handshakes.Add(1, endpoint);
+        return new Handshake(endpoint, started);
+    }
+
+    /// <summary>Closes a TLS handshake: its duration, with <c>error.type</c> when it failed, and one fewer in progress.</summary>
+    /// <param name="handshake">What <see cref="HandshakeStarted"/> returned.</param>
+    /// <param name="failure">The failure, when it failed.</param>
+    internal void HandshakeEnded(in Handshake handshake, Exception? failure)
+    {
+        _handshakes.Add(-1, handshake.Tags);
+        TagList tags = handshake.Tags;
+        // Kestrel tags any exception, a cancelled handshake included: a handshake cut at the deadline didn't complete.
+        if (failure is not null) tags.Add("error.type", ZabbixErrorType.Of(failure));
+        _handshakeDuration.Record(Time.GetElapsedTime(handshake.StartTimestamp).TotalSeconds, tags);
+    }
+
+    /// <summary>The clock's timestamp now, for <see cref="HandshakeStarted"/>.</summary>
+    internal long Timestamp() => Time.GetTimestamp();
+
+    /// <summary>Opens a served connection: its server span, its start time, and one more active connection.</summary>
+    /// <param name="local">Where the listener is bound.</param>
+    /// <param name="peer">Who connected.</param>
+    internal ZabbixOperation Accepted(EndPoint? local, EndPoint? peer)
+    {
+        TagList tags = Endpoint(local);
         _active.Add(1, tags);
         ZabbixOperation operation = Start(RequestSpan, ActivityKind.Server, tags);
         if (operation.Activity is { } activity && peer is IPEndPoint client)
@@ -98,4 +157,9 @@ internal sealed class ZabbixListenerTelemetry : ZabbixLayerTelemetry
         ZabbixTlsAcceptModes.Certificate => "cert",
         _ => "unencrypted",
     };
+
+    /// <summary>A TLS handshake in progress: its tags and its start.</summary>
+    /// <param name="Tags">The endpoint's tags and the handshake's kind.</param>
+    /// <param name="StartTimestamp">When it began, on the listener's clock.</param>
+    internal readonly record struct Handshake(TagList Tags, long StartTimestamp);
 }
