@@ -216,7 +216,8 @@ public virtual IAsyncEnumerable<ZabbixEvent> EnumerateAsync(Action<ZabbixEventGe
 | `Alerts`, `AuditLogs` | `time_from`, sorted by `clock` ascending, through `ZabbixHistoryRead`'s pager, which handles equal clocks at a page edge |
 
 - It reads 5,000 at a time, as history does, and yields items, not pages. A caller's `Limit` caps the total.
-- The method sets `Sort` and the cursor. A caller who sets either throws `ArgumentException`, naming the member.
+- The method sets `Sort`, and a caller who sets it throws `ArgumentException`, naming the member. A lower bound the
+  caller sets on the cursor's field seeds the cursor, and an upper bound on it ends the enumeration.
 - Cancellation between pages stops the next request.
 - `GetAsync` stays one reply. The other clients keep the decision, and its remarks name `EnumerateAsync` where it
   exists.

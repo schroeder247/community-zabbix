@@ -3,8 +3,9 @@
 namespace Community.Zabbix;
 
 /// <summary>
-/// Represents one object of an API client that the API can change and delete, by its id:
-/// <c>zabbix.Items[id].UpdateAsync(i =&gt; i.Status = ZabbixItemStatus.Disabled)</c>. No call is made until it's asked.
+/// Represents one object of an API client that the API can change and delete, by its id,
+/// <c>zabbix.Items[id].UpdateAsync(i =&gt; i.Status = ZabbixItemStatus.Disabled)</c>, or by the name that is unique to it,
+/// <c>zabbix.Templates["Linux by Zabbix agent"]</c>. No call is made until it's asked.
 /// </summary>
 /// <typeparam name="T">The record the API reads the object as.</typeparam>
 /// <typeparam name="TUpdate">The request that changes the object.</typeparam>
@@ -30,28 +31,49 @@ public class ZabbixUpdatableObjectNode<T, TUpdate> : ZabbixObjectNode<T>
         _update = update;
     }
 
+    internal ZabbixUpdatableObjectNode(string name, string objectType, Func<ulong, CancellationToken, Task<T?>> find, Func<string, CancellationToken, Task<T?>> findByName,
+        Func<T, ulong?> idOf, Func<ulong, CancellationToken, Task> delete, Func<ulong, TUpdate> request, Func<TUpdate, CancellationToken, Task> update)
+        : base(name, objectType, find, findByName, idOf)
+    {
+        _delete = delete;
+        _request = request;
+        _update = update;
+    }
+
     /// <summary>
-    /// Changes the object: the request names it by <see cref="ZabbixObjectNode{T}.Id"/>, and <paramref name="configure"/> sets
-    /// the fields to change. What it leaves unset isn't sent, so the server keeps it.
+    /// Changes the object: the request names it by <see cref="ZabbixObjectNode{T}.Id"/>, read first in one call filtered by
+    /// the name when the node was reached by name, and <paramref name="configure"/> sets the fields to change. What it leaves
+    /// unset isn't sent, so the server keeps it.
     /// </summary>
     /// <param name="configure">Sets the fields to change: <c>i =&gt; i.Status = ZabbixItemStatus.Disabled</c>.</param>
     /// <param name="cancellationToken">A token that cancels the call.</param>
     /// <returns>A task that completes when the server has changed the object.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="configure"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ZabbixNotFoundException">The node was reached by name, and the server has no object of that name. Nothing is changed.</exception>
     /// <exception cref="ZabbixApiException">The server refused the change, or has no object with this id that the caller may change.</exception>
     public virtual Task UpdateAsync(Action<TUpdate> configure, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(configure);
         if (_request is null || _update is null) throw new InvalidOperationException("The node was built for mocking, and this member is not overridden.");
-        TUpdate request = _request(Id);
-        configure(request);
-        return _update(request, cancellationToken);
+        return UpdateCoreAsync(configure, _request, _update, cancellationToken);
     }
 
-    /// <summary>Deletes the object.</summary>
+    /// <summary>Deletes the object, reading its id first in one call filtered by the name when the node was reached by name.</summary>
     /// <param name="cancellationToken">A token that cancels the call.</param>
     /// <returns>A task that completes when the server has deleted it.</returns>
+    /// <exception cref="ZabbixNotFoundException">The node was reached by name, and the server has no object of that name. Nothing is deleted.</exception>
     /// <exception cref="ZabbixApiException">The server refused, or has no object with this id that the caller may delete.</exception>
-    public virtual Task DeleteAsync(CancellationToken cancellationToken = default)
-        => (_delete ?? throw new InvalidOperationException("The node was built for mocking, and this member is not overridden."))(Id, cancellationToken);
+    public virtual async Task DeleteAsync(CancellationToken cancellationToken = default)
+    {
+        Func<ulong, CancellationToken, Task> delete = _delete ?? throw new InvalidOperationException("The node was built for mocking, and this member is not overridden.");
+        await delete(await IdAsync(cancellationToken).ConfigureAwait(false), cancellationToken).ConfigureAwait(false);
+    }
+
+    // The argument checks above run when the call is made, not when its task is awaited (TAP: a usage error is synchronous).
+    private async Task UpdateCoreAsync(Action<TUpdate> configure, Func<ulong, TUpdate> request, Func<TUpdate, CancellationToken, Task> update, CancellationToken cancellationToken)
+    {
+        TUpdate changes = request(await IdAsync(cancellationToken).ConfigureAwait(false));
+        configure(changes);
+        await update(changes, cancellationToken).ConfigureAwait(false);
+    }
 }

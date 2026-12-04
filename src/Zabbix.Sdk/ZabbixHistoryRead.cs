@@ -69,36 +69,125 @@ internal static class ZabbixHistoryRead
         // 8.0 cuts a binary or JSON value unless told not to (CHistory.php 8.0:120); 7.x doesn't take the option
         bool uncut = type is ZabbixItemValueType.Binary or ZabbixItemValueType.Json
                      && ZabbixApiMethods.SupportsField(ZabbixApiMethod.HistoryGet, "maxValueSize", await client.GetApiVersionAsync(cancellationToken).ConfigureAwait(false));
-        long cursor = from;
-        while (to is not { } end || cursor <= end)
+        async Task<(int, IReadOnlyList<(ZabbixHistoryRecord, ZabbixClock)>)> PageOfAsync(long? first, long? last, int? limit, CancellationToken token)
         {
-            (IReadOnlyList<ZabbixHistoryRecord> page, List<(ZabbixHistoryRecord, ZabbixClock)> rows) = await PageAsync(client, telemetry, logger, type, Page(type, itemIds, cursor, to, PageSize), uncut, cancellationToken).ConfigureAwait(false);
+            (IReadOnlyList<ZabbixHistoryRecord> page, List<(ZabbixHistoryRecord, ZabbixClock)> rows) = await PageAsync(client, telemetry, logger, type, Page(type, itemIds, first ?? from, last, limit), uncut, token).ConfigureAwait(false);
+            return (page.Count, rows);
+        }
+        void SecondRead(long second, int count, int seen)
+        {
+            TreeLog.HistorySecondRead(logger, (int)type, second, count);
+            if (count < seen) TreeLog.HistorySecondShrank(logger, (int)type, second, count, seen);
+        }
+        await foreach ((ZabbixHistoryRecord, ZabbixClock) row in BySecondAsync(PageOfAsync, static row => row.Item2.Seconds, from, to, cap: null, SecondRead, cancellationToken).ConfigureAwait(false))
+            yield return row;
+    }
+
+    /// <summary>
+    /// The second cursor, for any record with a clock in whole seconds and a <c>.get</c> that takes a time range and a
+    /// limit, sorted by the clock ascending: history here, and the alerts and the audit log through their
+    /// <c>EnumerateAsync</c>. A page that saturates has its last second read again whole, without a limit, before the
+    /// cursor moves past it, so rows that share a second at a page edge are neither lost nor read twice. A
+    /// <paramref name="cap"/> bounds the rows yielded, and the last page asks only for what is left of it.
+    /// </summary>
+    /// <param name="page">Reads one page: the first and last second, inclusive (the first <see langword="null"/> for none
+    /// on the first page, the last <see langword="null"/> for none), and the limit (<see langword="null"/> for a whole
+    /// second); answers how many rows the server sent and the ones that can be ordered, oldest first.</param>
+    /// <param name="second">The second a row's clock is in.</param>
+    /// <param name="from">The first second, inclusive; <see langword="null"/> for none.</param>
+    /// <param name="to">The last second, inclusive; <see langword="null"/> for none.</param>
+    /// <param name="cap">The most rows to yield; <see langword="null"/> for all of them.</param>
+    /// <param name="secondRead">Told the second read again whole, how many rows it had, and how many the page had seen of it.</param>
+    /// <param name="cancellationToken">Stops the next request; a page answered after it is not yielded.</param>
+    internal static async IAsyncEnumerable<T> BySecondAsync<T>(
+        Func<long?, long?, int?, CancellationToken, Task<(int Count, IReadOnlyList<T> Rows)>> page, Func<T, long> second,
+        long? from, long? to, int? cap, Action<long, int, int>? secondRead, [EnumeratorCancellation] CancellationToken cancellationToken)
+    {
+        int yielded = 0;
+        long? cursor = from;
+        while (to is not { } end || cursor is not { } next || next <= end)
+        {
+            int limit = cap is { } most ? Math.Min(PageSize, most - yielded) : PageSize;
+            cancellationToken.ThrowIfCancellationRequested();
+            (int count, IReadOnlyList<T> rows) = await page(cursor, to, limit, cancellationToken).ConfigureAwait(false);
             // A page answered after the caller stopped asking is not yielded: a read that was cancelled is not "nothing
             // more was there", even when the reply arrived (the transport may finish a request its caller gave up on).
             cancellationToken.ThrowIfCancellationRequested();
-            if (page.Count < PageSize)
+            // the last page, or the one the cap asked for only what is left of
+            if (count < limit || limit < PageSize)
             {
-                foreach ((ZabbixHistoryRecord, ZabbixClock) row in rows) yield return row;
+                foreach (T row in rows) yield return row;
                 yield break;
             }
-            if (rows.Count == 0) yield break;                                                 // a full page with no readable clock: logged by PageAsync
+            if (rows.Count == 0) yield break;                                                 // a full page with no readable clock
 
-            long second = rows[^1].Item2.Seconds;
+            long last = second(rows[^1]);
             int seen = 0;
-            foreach ((ZabbixHistoryRecord, ZabbixClock) row in rows)
+            foreach (T row in rows)
             {
-                if (row.Item2.Seconds < second) yield return row;
-                else seen++;
+                if (second(row) >= last) seen++;
+                else
+                {
+                    yield return row;
+                    yielded++;
+                }
             }
 
-            (_, List<(ZabbixHistoryRecord, ZabbixClock)> whole) = await PageAsync(client, telemetry, logger, type, Page(type, itemIds, second, second, limit: null), uncut, cancellationToken).ConfigureAwait(false);
+            (_, IReadOnlyList<T> whole) = await page(last, last, null, cancellationToken).ConfigureAwait(false);
             cancellationToken.ThrowIfCancellationRequested();
-            TreeLog.HistorySecondRead(logger, (int)type, second, whole.Count);
-            if (whole.Count < seen) TreeLog.HistorySecondShrank(logger, (int)type, second, whole.Count, seen);
-            foreach ((ZabbixHistoryRecord, ZabbixClock) row in whole) yield return row;
-            cursor = second + 1;
+            secondRead?.Invoke(last, whole.Count, seen);
+            foreach (T row in whole)
+            {
+                if (yielded == cap) yield break;
+                yield return row;
+                yielded++;
+            }
+            if (yielded == cap) yield break;
+            cursor = last + 1;
         }
     }
+
+    /// <summary>
+    /// The id cursor, for a <c>.get</c> that takes a lower bound on the id (<c>eventid_from</c>, inclusive) and a limit,
+    /// sorted by the id ascending: events and problems through their <c>EnumerateAsync</c>. The first page starts at
+    /// <paramref name="from"/>, and each page after it continues from the id after the last one read, so no row is read
+    /// twice and none before the first bound is read. A <paramref name="cap"/> bounds the rows yielded, and the last
+    /// page asks only for what is left of it.
+    /// </summary>
+    /// <param name="page">Reads one page: the first id, inclusive (<see langword="null"/> for none), and the limit.</param>
+    /// <param name="id">A row's id.</param>
+    /// <param name="from">The first id, inclusive; <see langword="null"/> for none.</param>
+    /// <param name="cap">The most rows to yield; <see langword="null"/> for all of them.</param>
+    /// <param name="cancellationToken">Stops the next request; a page answered after it is not yielded.</param>
+    internal static async IAsyncEnumerable<T> ByIdAsync<T>(
+        Func<ulong?, int, CancellationToken, Task<IReadOnlyList<T>>> page, Func<T, ulong?> id, ulong? from, int? cap, [EnumeratorCancellation] CancellationToken cancellationToken)
+    {
+        int yielded = 0;
+        ulong? cursor = from;
+        while (true)
+        {
+            int limit = cap is { } most ? Math.Min(PageSize, most - yielded) : PageSize;
+            cancellationToken.ThrowIfCancellationRequested();
+            IReadOnlyList<T> rows = await page(cursor, limit, cancellationToken).ConfigureAwait(false);
+            cancellationToken.ThrowIfCancellationRequested();
+            ulong? last = null;
+            foreach (T row in rows)
+            {
+                if (id(row) is { } rowId && (last is null || rowId > last)) last = rowId;
+                yield return row;
+                yielded++;
+            }
+            if (rows.Count < limit || limit < PageSize || last is not { } through || through == ulong.MaxValue) yield break;
+            cursor = through + 1;
+        }
+    }
+
+    /// <summary>
+    /// A caller's output with the field a cursor reads added when it names fields and leaves that one out; an output the
+    /// server fills (none, or a keyword) is kept as it is, since it holds every field.
+    /// </summary>
+    internal static ZabbixOutput<T>? Including<T>(ZabbixOutput<T>? output, ZabbixField<T> field)
+        => output is { Keyword: null, Fields: { } fields } && !fields.Any(named => named.Name == field.Name) ? [.. fields, field] : output;
 
     private static async Task<(IReadOnlyList<ZabbixHistoryRecord> Page, List<(ZabbixHistoryRecord, ZabbixClock)> Rows)> PageAsync(
         ZabbixClient client, ZabbixTreeTelemetry telemetry, ILogger logger, ZabbixItemValueType type, ZabbixHistoryGetParameters parameters, bool uncut,

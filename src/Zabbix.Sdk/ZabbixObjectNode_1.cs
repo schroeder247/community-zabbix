@@ -3,7 +3,8 @@
 namespace Community.Zabbix;
 
 /// <summary>
-/// Represents one object of an API client, by its id: <c>zabbix.Items[id]</c>. No call is made until it's asked.
+/// Represents one object of an API client, by its id, <c>zabbix.Items[id]</c>, or by the name that is unique to it,
+/// <c>zabbix.Templates["Linux by Zabbix agent"]</c>: the same node either way. No call is made until it's asked.
 /// </summary>
 /// <typeparam name="T">The record the API reads the object as.</typeparam>
 public class ZabbixObjectNode<T>
@@ -11,6 +12,8 @@ public class ZabbixObjectNode<T>
 {
     private readonly string? _objectType;
     private readonly Func<ulong, CancellationToken, Task<T?>>? _find;
+    private readonly Func<string, CancellationToken, Task<T?>>? _findByName;
+    private readonly Func<T, ulong?>? _idOf;
 
     /// <summary>Initializes a node for mocking; every member of a node built this way is to be overridden.</summary>
     protected ZabbixObjectNode()
@@ -24,29 +27,63 @@ public class ZabbixObjectNode<T>
         _find = find;
     }
 
-    /// <summary>Gets the object's id.</summary>
-    public virtual ulong Id { get; }
+    internal ZabbixObjectNode(string name, string objectType, Func<ulong, CancellationToken, Task<T?>> find, Func<string, CancellationToken, Task<T?>> findByName, Func<T, ulong?> idOf)
+    {
+        Name = name;
+        _objectType = objectType;
+        _find = find;
+        _findByName = findByName;
+        _idOf = idOf;
+    }
+
+    /// <summary>
+    /// Gets the id the node was reached by; <see langword="null"/> for a node reached by name, which stays so after a read
+    /// (the record a read returns carries the id).
+    /// </summary>
+    public virtual ulong? Id { get; }
+
+    /// <summary>Gets the object's name, when the node was reached by it; <see langword="null"/> when it was reached by id.</summary>
+    public virtual string? Name { get; }
 
     /// <summary>Reads the object.</summary>
     /// <param name="cancellationToken">A token that cancels the call.</param>
     /// <returns>The object, as the API reads it.</returns>
-    /// <exception cref="ZabbixNotFoundException">The server has no object with this id that the caller may read.</exception>
+    /// <exception cref="ZabbixNotFoundException">The server has no object with this id or name that the caller may read.</exception>
     public virtual async Task<T> GetAsync(CancellationToken cancellationToken = default)
-        => await FindAsync(cancellationToken).ConfigureAwait(false)
-            ?? throw new ZabbixNotFoundException(_objectType ?? "object", Id);
+        => await FindAsync(cancellationToken).ConfigureAwait(false) ?? throw NotFound();
 
     /// <summary>
     /// Whether the object exists on the server: the Tester-Doer beside <see cref="GetAsync"/>, which throws
     /// <see cref="ZabbixNotFoundException"/> where this answers <see langword="false"/>.
     /// </summary>
     /// <param name="cancellationToken">A token that cancels the call.</param>
-    /// <returns><see langword="true"/> when the server has an object with this id that the caller may read.</returns>
+    /// <returns><see langword="true"/> when the server has an object with this id or name that the caller may read.</returns>
     public virtual async Task<bool> ExistsAsync(CancellationToken cancellationToken = default)
         => await FindAsync(cancellationToken).ConfigureAwait(false) is not null;
 
-    /// <summary>Reads the object, if there is one.</summary>
+    /// <summary>Reads the object, if there is one: by its id, or reached by name, in one read filtered by the name.</summary>
     /// <param name="cancellationToken">A token that cancels the call.</param>
-    /// <returns>The object, or <see langword="null"/> when the server has none with this id that the caller may read.</returns>
+    /// <returns>The object, or <see langword="null"/> when the server has none with this id or name that the caller may read.</returns>
     public virtual Task<T?> FindAsync(CancellationToken cancellationToken = default)
-        => (_find ?? throw new InvalidOperationException("The node was built for mocking, and this member is not overridden."))(Id, cancellationToken);
+    {
+        if (Id is { } id) return (_find ?? throw Mocked())(id, cancellationToken);
+        return (_findByName ?? throw Mocked())(Name ?? throw Mocked(), cancellationToken);
+    }
+
+    /// <summary>
+    /// The object's id: the node's own, or, for a node reached by name, read in one call filtered by the name, so a change
+    /// or a delete names the object as the API requires.
+    /// </summary>
+    internal async Task<ulong> IdAsync(CancellationToken cancellationToken)
+    {
+        if (Id is { } id) return id;
+        T found = await FindAsync(cancellationToken).ConfigureAwait(false) ?? throw NotFound();
+        return (_idOf ?? throw Mocked())(found)
+            ?? throw new InvalidDataException($"The server answered the read of {_objectType} '{Name}' without its id.");
+    }
+
+    private ZabbixNotFoundException NotFound()
+        => Id is { } id ? new ZabbixNotFoundException(_objectType ?? "object", id) : new ZabbixNotFoundException(_objectType ?? "object", Name ?? string.Empty);
+
+    private static InvalidOperationException Mocked() => new("The node was built for mocking, and this member is not overridden.");
 }

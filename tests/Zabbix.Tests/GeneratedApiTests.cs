@@ -76,8 +76,48 @@ public sealed class GeneratedApiTests
             .Where(member => member.Element("summary")?.Value.Contains("as one reply", StringComparison.Ordinal) == true)];
 
         Assert.True(reads.Count > 50, $"{reads.Count} list reads");
-        Assert.All(reads, read => Assert.Contains("there is no paged form", read.Element("remarks")?.Value ?? "", StringComparison.Ordinal));
-        Assert.Contains(reads, read => read.Element("remarks")!.Descendants("see").Any(see => (string?)see.Attribute("cref") == "P:Community.Zabbix.ZabbixClientOptions.MaxResponseContentBytes"));
+        // where the API has a moving filter the remarks name EnumerateAsync instead (ADR 0018, section 6)
+        string[] paged = [.. reads.Where(read => read.Element("remarks")!.Descendants("see").Any(see => ((string?)see.Attribute("cref"))?.Contains(".EnumerateAsync(", StringComparison.Ordinal) == true))
+            .Select(read => ((string)read.Attribute("name")!)[2..].Split('.')[2]).Distinct().Order(StringComparer.Ordinal)];
+        Assert.Equal(["ZabbixAlertClient", "ZabbixAuditLogClient", "ZabbixEventClient", "ZabbixProblemClient"], paged);
+        Assert.All(reads.Where(read => !paged.Contains(((string)read.Attribute("name")!)[2..].Split('.')[2])),
+            read => Assert.Contains("there is no paged form", read.Element("remarks")?.Value ?? "", StringComparison.Ordinal));
+        Assert.All(reads, read => Assert.Contains(read.Element("remarks")!.Descendants("see"), see => (string?)see.Attribute("cref") == "P:Community.Zabbix.ZabbixClientOptions.MaxResponseContentBytes"));
+    }
+
+    /// <summary>
+    /// <c>EnumerateAsync</c> is on the four clients whose <c>.get</c> has a moving filter and a sort that makes it a
+    /// cursor (ADR 0018, section 6), and on no other: the generator emits it only where the parameters' sortable fields
+    /// hold the cursor's sort field, so a client loses it when the description stops listing that field.
+    /// </summary>
+    [Fact]
+    public void EnumerateAsync_is_where_the_get_sorts_by_its_moving_filter_and_nowhere_else()
+    {
+        Dictionary<string, string> expected = new(StringComparer.Ordinal)
+        {
+            ["ZabbixEventClient"] = "eventid",
+            ["ZabbixProblemClient"] = "eventid",
+            ["ZabbixAlertClient"] = "clock",
+            ["ZabbixAuditLogClient"] = "clock",
+        };
+        Type[] clients = [.. typeof(ZabbixHostClient).Assembly.GetExportedTypes().Where(type => type.GetMethod("EnumerateAsync") is not null)];
+
+        Assert.Equal(expected.Keys.Order(StringComparer.Ordinal), clients.Select(type => type.Name).Order(StringComparer.Ordinal));
+        foreach (Type client in clients)
+        {
+            Type parameters = client.GetMethod("EnumerateAsync")!.GetParameters()[0].ParameterType.GetGenericArguments()[0];
+            var sortable = (System.Collections.Frozen.FrozenSet<string>)parameters.GetProperty("SortableFields")!.GetValue(null)!;
+            Assert.True(sortable.Contains(expected[client.Name]), $"{parameters.Name} sorts by {expected[client.Name]}");
+        }
+
+        System.Text.Json.Nodes.JsonNode description = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(SchemaPath))!;
+        System.Text.Json.Nodes.JsonArray sortableProblems = description["types"]!.AsArray().Single(type => (string?)type!["name"] == "ProblemGetParameters")!["sortable"]!.AsArray();
+        sortableProblems.Remove(sortableProblems.Single(field => (string?)field == "eventid"));
+        GeneratorDriverRunResult run = Run(description.ToJsonString(), "Clients");
+        string Client(string name) => run.GeneratedTrees.Single(tree => Path.GetFileName(tree.FilePath) == name).GetText(TestContext.Current.CancellationToken).ToString();
+
+        Assert.DoesNotContain("EnumerateAsync(", Client("ZabbixProblemClient.g.cs"), StringComparison.Ordinal);
+        Assert.Contains("EnumerateAsync(", Client("ZabbixEventClient.g.cs"), StringComparison.Ordinal);
     }
 
     [Fact]

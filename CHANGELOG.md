@@ -548,6 +548,20 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   answering as a `ZabbixTrapper`), and control time and read telemetry (`FakeTimeProvider`, `AddFakeLogging()`,
   `MetricCollector<T>` on the SDK's meters). `samples/ClientTests` holds every snippet as an xunit test. No mocking library
   is used, and a conformance test keeps every project under `samples/` and `tests/` free of one.
+- **Templates, proxies, proxy groups and users open by name** ([ADR 0018](docs/adr/0018-typed-values.md), section 5).
+  `zabbix.Templates["Linux by Zabbix agent"]`, `Proxies["edge-01"]`, `ProxyGroups["site-a"]` and `Users["Admin"]` return
+  the node their id returns, by the field that names the object (`host`, `name`, `username`). The indexer makes no
+  call; the first read is one get filtered by the name, a missing name throws `ZabbixNotFoundException` there and
+  `ExistsAsync` answers `false`, and `UpdateAsync` and `DeleteAsync` read the id first.
+- **A read template or host group links a host** (ADR 0018, section 5). `ZabbixHostTemplateRequest(ZabbixTemplate)` and
+  `ZabbixHostGroupRequest(ZabbixHostGroup)` take the record, so `h.Templates = [new(template)]` needs no
+  `TemplateId!.Value`; a record read without its id throws `ArgumentException`. The conversions from `ulong` stay.
+- **`EnumerateAsync` reads events, problems, alerts and the audit log page by page** (ADR 0018, section 6).
+  `zabbix.AuditLogs.EnumerateAsync(q => q.TimeFrom = since)` returns an `IAsyncEnumerable<T>` that reads 5,000 rows a
+  request on the API's moving filter: `eventid_from` for events and problems, `time_from` for alerts and the audit log,
+  whose page edge reads its second again whole. A caller's lower bound on that field starts the read and its upper bound
+  ends it; `Limit` caps the total; setting `Sort` throws `ArgumentException`; cancelling stops the next request.
+  `GetAsync` stays one reply, and its remarks name the method.
 
 ### Changed
 
@@ -1148,6 +1162,10 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   server was reached, the agent keeps asking with backoff, and the new `ZabbixComponentStatus.LastRefusal` holds what the
   server said. Only no answer at all keeps the start waiting. `Start-ZbxActiveAgent` likewise returns its session for a host
   the server doesn't know yet, with a warning in the server's words that names `Initialize-ZbxAgentHost`.
+- **Breaking:** `ZabbixObjectNode<T>.Id` is a `ulong?`, as `ZabbixHostNode.Id` is, and the node has a `string? Name`.
+  A node reached by id has its id and no name. One reached by name has its name, and its `Id` stays `null`: a read
+  returns the record with its id. Code that read `zabbix.Items[id].Id` as a `ulong` reads `.Id!.Value`, or keeps the id
+  it passed.
 
 ### Known limitations
 

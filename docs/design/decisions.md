@@ -211,7 +211,9 @@ no offset and no comparison operator, so neither an offset nor an id cursor (`id
 that re-reads with a growing `limit` costs the square of the result. History, the one unbounded read, is paged by the
 tree already (by time, `time_from`/`time_till`). *Consequence:* every generated list read says so in its remarks
 (`GeneratedApiTests.Every_list_read_says_it_is_one_reply_and_why`); the reason to re-open is the API gaining an offset
-or a comparison filter.
+or a comparison filter. Events, problems, alerts and the audit log have one, a moving filter sorted into a cursor
+(`eventid_from`, `time_from`), so they also take `EnumerateAsync`, which reads them page by page (ADR 0018, section 6),
+and their `GetAsync` remarks name it.
 
 ### Indexers mint sub-clients without a call
 

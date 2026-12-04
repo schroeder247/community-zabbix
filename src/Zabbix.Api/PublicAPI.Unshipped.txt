@@ -7662,6 +7662,7 @@ Community.Zabbix.Requests.ZabbixHostGroupRequest.Equals(Community.Zabbix.Request
 Community.Zabbix.Requests.ZabbixHostGroupRequest.GroupId.get -> ulong
 Community.Zabbix.Requests.ZabbixHostGroupRequest.GroupId.init -> void
 Community.Zabbix.Requests.ZabbixHostGroupRequest.ZabbixHostGroupRequest() -> void
+Community.Zabbix.Requests.ZabbixHostGroupRequest.ZabbixHostGroupRequest(Community.Zabbix.ZabbixHostGroup! group) -> void
 Community.Zabbix.Requests.ZabbixHostGroupRequest.ZabbixHostGroupRequest(ulong groupId) -> void
 Community.Zabbix.Requests.ZabbixHostGroupUpdateRequest
 Community.Zabbix.Requests.ZabbixHostGroupUpdateRequest.<Clone>$() -> Community.Zabbix.Requests.ZabbixHostGroupUpdateRequest!
@@ -8738,6 +8739,7 @@ Community.Zabbix.Requests.ZabbixHostTemplateRequest.Equals(Community.Zabbix.Requ
 Community.Zabbix.Requests.ZabbixHostTemplateRequest.TemplateId.get -> ulong
 Community.Zabbix.Requests.ZabbixHostTemplateRequest.TemplateId.init -> void
 Community.Zabbix.Requests.ZabbixHostTemplateRequest.ZabbixHostTemplateRequest() -> void
+Community.Zabbix.Requests.ZabbixHostTemplateRequest.ZabbixHostTemplateRequest(Community.Zabbix.ZabbixTemplate! template) -> void
 Community.Zabbix.Requests.ZabbixHostTemplateRequest.ZabbixHostTemplateRequest(ulong templateId) -> void
 Community.Zabbix.Requests.ZabbixHostTemplatesClearRequest
 Community.Zabbix.Requests.ZabbixHostTemplatesClearRequest.<Clone>$() -> Community.Zabbix.Requests.ZabbixHostTemplatesClearRequest!

@@ -213,11 +213,17 @@ await zabbix.Items[itemId].DeleteAsync();
 | `CreateAsync`, `UpdateAsync` | Changes one object or several | The ids the server answered |
 | `DeleteAsync` | Deletes one object or several | For several, the ids the server answered. For one, nothing. |
 | `this[id]` | One object: `GetAsync`, `FindAsync`, and `UpdateAsync` and `DeleteAsync` where the API changes and deletes it. It makes no call until you ask. | A node |
+| `this[name]` | The same node, by a name unique to the object, on hosts, host groups, templates, proxies, proxy groups and users | A node |
+| `EnumerateAsync` | Reads what its parameters select page by page, on events, problems, alerts and the audit log. See below. | The records, one at a time |
 
 - `Hosts["web-01"]` takes a host's name, and `HostGroups["Linux servers"]` a group's. `Hosts[10084]` and `HostGroups[5]` take
   their ids and give the same node. Each node reads, finds, updates, and deletes its object, a host's reaches its items,
   `Hosts["web-01"].Items["system.uptime"]`, and a group's its hosts, `HostGroups["Linux servers"].Hosts["web-01"]`. See
   [The tree and the watcher](tree-and-watcher.md).
+- `Templates["Linux by Zabbix agent"]` takes a template's technical name, `Proxies["edge-01"]` and `ProxyGroups["site-a"]` a name,
+  and `Users["Admin"]` a username. Each gives the node its id gives. The first read is one get filtered by the name. A missing
+  name throws `ZabbixNotFoundException` there, and `ExistsAsync` returns `false`. The node's `Name` is the name, and its `Id` is
+  `null`.
 - A `Get…Async` throws `ZabbixNotFoundException` when there's nothing to return, and its `Find…Async` returns `null`.
 - Every method takes an optional `CancellationToken` last, on every form: `await zabbix.Hosts.GetAsync(cancellationToken)`,
   `await zabbix.Hosts.GetAsync(q => q.Limit = 10, cancellationToken)`.
@@ -266,12 +272,38 @@ var hosts = await zabbix.Hosts.GetAsync(q =>
   `q.Output = [new ZabbixField<ZabbixHost>("a_new_field")]`. A parameter the SDK doesn't name goes in `AdditionalFields`, which
   refuses the ones that would change the reply's shape.
 - A reply is read whole, up to `ZabbixClientOptions.MaxResponseContentBytes` (1 GiB). The API has no paging, so narrow a large read with the
-  parameters.
+  parameters, or read events, problems, alerts and the audit log with `EnumerateAsync`.
 - A field the server sends that a record doesn't model is kept in its `AdditionalFields` (`IZabbixAdditionalFields`).
 - For a method the clients don't name, `zabbix.SendAsync(method, parameters, cancellationToken)` sends raw JSON and returns the raw
   `result`.
 - `ZabbixJson.Options`, and its `TypeInfoResolver`, are the contract the SDK reads and writes the API with: ids as strings and enums as
   their numbers. `JsonSerializer.Serialize(host, ZabbixJson.Options)` writes a record as the API takes it.
+
+### Read events and the audit log page by page
+
+Events, problems, alerts and the audit log can be too many for one reply. `EnumerateAsync` reads them 5,000 at a time and
+returns each record as it comes. It takes the same lambda as `GetAsync`.
+
+```csharp
+DateTimeOffset since = DateTimeOffset.UtcNow.AddDays(-1);
+
+await foreach (ZabbixAuditLogRecord record in zabbix.AuditLogs.EnumerateAsync(q => q.TimeFrom = since))
+    Console.WriteLine($"{record.Clock} {record.UserName} {record.ResourceName}");
+
+await foreach (ZabbixEvent e in zabbix.Events.EnumerateAsync(q => q.Severities = [ZabbixSeverity.High, ZabbixSeverity.Disaster]))
+    Console.WriteLine(e.Name);
+```
+
+- The API has no cursor. Events and problems continue from the event id after the last one read, in `eventid` order. Alerts and
+  the audit log continue from the second after the last one read, in `clock` order. A second that a page ends inside is read
+  again whole, so records that share it are neither lost nor read twice.
+- The method sets the sort. Setting `Sort` throws `ArgumentException`, which names it.
+- A lower bound on the cursor's field starts the read there: `EventIdFrom` for events and problems, `TimeFrom` for alerts and
+  the audit log. No page goes back before it. An upper bound, `EventIdTo` or `TimeTo`, is sent on every page and ends the read.
+- `Limit` caps the total, and the last page asks only for the rest.
+- A page is read when the loop reaches it. Cancelling stops the next request.
+- An `Output` that names fields gets the cursor's field added.
+- Trends have no sort, so they have no `EnumerateAsync`. Read them in time windows with `TimeFrom` and `TimeTo`.
 
 ## Create and update objects
 
@@ -306,6 +338,15 @@ await zabbix.HostGroups["Linux servers"].UpdateAsync(g => g.Name = "Linux");
   `CreateAsync(hostId, balance, ZabbixItemType.Trapper, ZabbixItemValueType.Float)`. So does a character or a log item.
 - A create also takes the request itself, which a target-typed `new` builds:
   `await zabbix.Hosts.CreateAsync(new("web-03", [linux]) { VisibleName = "Web 3" })`. Several requests go in one call as a list.
+- A template and a host group link through the request's constructor that takes the record you read. The record must have its
+  id, or the constructor throws `ArgumentException`.
+
+```csharp
+ZabbixTemplate active = await zabbix.Templates["Linux by Zabbix agent active"].GetAsync();
+ZabbixHostGroup servers = await zabbix.HostGroups["Linux servers"].GetAsync();
+ulong web04 = await zabbix.Hosts.CreateAsync(new("web-04", [new(servers)]) { Templates = [new(active)] });
+```
+
 - A node by name reads its object's id first, and throws `ZabbixNotFoundException` when there's none. A node by id sends the update
   without reading. The lambda can't change the id: a request's required members are set once.
 - A value nested in a request needs no `new`:

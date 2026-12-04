@@ -350,7 +350,9 @@ public sealed class RequestShapeTests
             if (required.Length == 0) continue;
             checkedRecords++;
             if (record.GetConstructor(Type.EmptyTypes) is null) offenders.Add($"{record.Name}: no constructor that takes nothing");
-            ConstructorInfo[] setting = [.. record.GetConstructors().Where(constructor => constructor.IsDefined(typeof(SetsRequiredMembersAttribute)))];
+            // a link request's constructor from the record it links (ADR 0018, section 5) sets the id from it, beside the one that takes the id
+            ConstructorInfo[] setting = [.. record.GetConstructors().Where(constructor => constructor.IsDefined(typeof(SetsRequiredMembersAttribute))
+                && constructor.GetParameters() is not [{ ParameterType: { IsClass: true, Namespace: "Community.Zabbix" } }])];
             if (setting is not [ConstructorInfo constructor])
             {
                 offenders.Add($"{record.Name}: {setting.Length} public constructors set the required members");
