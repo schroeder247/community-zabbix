@@ -202,7 +202,7 @@ internal sealed partial class ZabbixApiEmitter
         {
             code.Append("    /// <summary>").Append(search ? "Text that " : "Values one of which ").Append("<see cref=\"").Append(owner).Append("\"/> ")
                 .Append(search ? "contains" : "holds").Append(" (<c>").Append(Doc(wire, wire)).Append("</c>).</summary>\n");
-            if (field.Deprecated is not null) code.Append("    [global::System.Obsolete(\"Deprecated since Zabbix ").Append(field.Deprecated).Append(" (API_DEPRECATED).\")]\n");
+            if (field.Deprecated is not null) code.Append("    ").Append(Deprecation(field, model)).Append('\n');
             if (type == "string") code.Append(UrlSuppression(member, "    "));
             // setting the member drops a condition set on its field by wire name: the later word is sent
             code.Append("    public ").Append(type).Append("? ").Append(member).Append(" { get; set { field = value; Forget(").Append(Lit(wire)).Append("); } }\n\n");
@@ -215,17 +215,17 @@ internal sealed partial class ZabbixApiEmitter
         code.Append("    /// <inheritdoc/>\n    protected override bool PrintMembers(global::System.Text.StringBuilder builder) => base.PrintMembers(builder);\n\n");
         bool obsolete = members.Exists(m => m.Field.Deprecated is not null);
         code.Append("    /// <inheritdoc/>\n    protected override global::System.Collections.Generic.IEnumerable<").Append(Pair).Append("> MemberConditions()\n    {\n");
-        if (obsolete) code.Append("#pragma warning disable CS0618 // the dictionary sends the deprecated fields too\n");
+        if (obsolete) code.Append("#pragma warning disable ZBX1001 // the dictionary sends the deprecated fields too\n");
         foreach ((string member, string wire, _, string value, _, _, _) in members)
         {
             string local = Local(member);
             code.Append("        if (").Append(member).Append(" is { } ").Append(local).Append(") yield return new(").Append(Lit(wire)).Append(", ").Append(value).Append(");\n");
         }
-        if (obsolete) code.Append("#pragma warning restore CS0618\n");
+        if (obsolete) code.Append("#pragma warning restore ZBX1001\n");
         code.Append("    }\n\n");
         // a condition set by its wire name (the indexer, a deserialized filter) sets the member that types it
         code.Append("    /// <inheritdoc/>\n    protected override bool TrySetMember(string wireName, global::Community.Zabbix.ZabbixFieldValue wireValue)\n    {\n");
-        if (obsolete) code.Append("#pragma warning disable CS0618 // a deprecated field is set on its member too\n");
+        if (obsolete) code.Append("#pragma warning disable ZBX1001 // a deprecated field is set on its member too\n");
         code.Append("        switch (wireName)\n        {\n");
         var cased = new HashSet<string>(StringComparer.Ordinal);
         foreach ((string member, string wire, _, _, string read, _, _) in members)
@@ -237,7 +237,7 @@ internal sealed partial class ZabbixApiEmitter
             code.Append("                ").Append(member).Append(" = ").Append(local).Append(";\n                return true;\n            }\n");
         }
         code.Append("            default:\n                return false;\n        }\n");
-        if (obsolete) code.Append("#pragma warning restore CS0618\n");
+        if (obsolete) code.Append("#pragma warning restore ZBX1001\n");
         code.Append("    }\n");
         return code.Append("}\n").ToString();
     }

@@ -341,7 +341,7 @@ Return the triggers this trigger depends on in the dependencies property.
 
 ### -SelectDiscoveryRule
 
-Adds the trigger's originating discovery rule under `discoveryRule`.
+Adds the trigger's originating discovery rule under `discoveryRule`. Through -Filter, a field list takes only itemid, type, snmp_oid, hostid, name, key_, delay, status, trapper_hosts, templateid, params, ipmi_sensor, authtype, username, password, publickey, privatekey, flags, interfaceid, description, lifetime_type, lifetime, enabled_lifetime_type, enabled_lifetime, jmx_endpoint, master_itemid, timeout, url, query_fields, posts, status_codes, follow_redirects, post_type, http_proxy, headers, retrieve_mode, request_method, output_format (Zabbix 8.0 and later), ssl_cert_file, ssl_key_file, ssl_key_password, verify_peer, verify_host, allow_traps, state, error, parameters, uuid, time_shift (Zabbix 8.0 and later), lookback_limit (Zabbix 8.0 and later), granularity (Zabbix 8.0 and later) and query (Zabbix 8.0 and later); the server refuses any other field. Before Zabbix 7.4 it takes any field.
 
 | | |
 | --- | --- |
@@ -371,7 +371,7 @@ Return the most recent event of the trigger in the lastEvent property.
 
 ### -SelectTags
 
-Return the tags of the trigger in the tags property.
+Return the tags of the trigger in the tags property. Through -Filter, a field list takes only tag, value and automatic; the server refuses any other field. Before Zabbix 8.0 it takes any field.
 
 | | |
 | --- | --- |
@@ -386,7 +386,7 @@ Return the tags of the trigger in the tags property.
 
 ### -SelectTriggerDiscovery
 
-Deprecated; returns the discovery data of a discovered trigger in the triggerDiscovery property. Use SelectDiscoveryData instead.
+Deprecated; returns the discovery data of a discovered trigger in the triggerDiscovery property. Use SelectDiscoveryData instead. Through -Filter, a field list takes only parent_triggerid, status, ts_delete, ts_disable and disable_source; the server refuses any other field. Before Zabbix 7.4 it takes any field.
 
 | | |
 | --- | --- |
@@ -401,7 +401,7 @@ Deprecated; returns the discovery data of a discovered trigger in the triggerDis
 
 ### -SelectDiscoveryData
 
-Return the discovery data of a discovered trigger, such as the parent prototype and the deletion schedule, in the discoveryData property.
+Return the discovery data of a discovered trigger, such as the parent prototype and the deletion schedule, in the discoveryData property. Through -Filter, a field list takes only parent_triggerid, status, ts_delete, ts_disable and disable_source; the server refuses any other field.
 
 | | |
 | --- | --- |
@@ -416,7 +416,7 @@ Return the discovery data of a discovered trigger, such as the parent prototype 
 
 ### -SelectInheritedTags
 
-Return the tags the trigger inherits from its items, hosts and templates in the inheritedTags property.
+Return the tags the trigger inherits from its items, hosts and templates in the inheritedTags property. Through -Filter, a field list takes only tag, value, object and objectid; the server refuses any other field.
 
 | | |
 | --- | --- |

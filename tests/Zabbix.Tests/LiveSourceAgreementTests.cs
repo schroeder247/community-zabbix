@@ -9,7 +9,8 @@ namespace Community.Zabbix.Tests;
 /// What the frontend's PHP does, held against each lab server: a switch the server reads as there or not, a last value
 /// older than the history period, an event that is not a trigger's, and a tag filter without its tag. Each first sends
 /// the request the SDK used to send, raw, and checks the server answers it the way that made the SDK wrong; then the
-/// typed call, which must answer what its caller meant.
+/// typed call, which must answer what its caller meant. And every select option's field list, field by field, against the
+/// list the SDK checks before it sends.
 /// </summary>
 public sealed class LiveSourceAgreementTests
 {
@@ -119,5 +120,58 @@ public sealed class LiveSourceAgreementTests
 
         Assert.Empty(problems);
         Assert.Empty(events);
+    }
+
+    [Theory, MemberData(nameof(LiveMatrix.Versions), MemberType = typeof(LiveMatrix))]
+    public async Task Every_field_a_select_lists_is_taken_alone_and_one_outside_the_list_is_refused(string version)
+    {
+        await using LiveScope scope = LiveScope.Open(version, "src-select");
+        Version server = Version.Parse(version);
+        using JsonDocument model = JsonDocument.Parse(await File.ReadAllTextAsync(Path.Combine(Repository.Root, "schema", "zabbix-api.json"), Cancel));
+        var failures = new List<string>();
+        int options = 0;
+        foreach (JsonElement type in model.RootElement.GetProperty("types").EnumerateArray())
+        {
+            if (type.GetProperty("role").GetString() != "get" || !type.TryGetProperty("method", out JsonElement api)) continue;
+            ZabbixApiMethod method = ZabbixApiMethod.Parse(api.GetString()!);
+            if (!ZabbixApiMethods.Supports(method, server)) continue;
+            foreach (JsonElement field in type.GetProperty("fields").EnumerateArray())
+            {
+                string option = field.GetProperty("wire").GetString()!;
+                if (!ZabbixApiMethods.SupportsField(method, option, server) || !ZabbixApiMethods.TryGetOutputFields(method, option, server, out IReadOnlyList<string>? listed)) continue;
+                // a get that fails for a reason of its own (a store the lab has not configured) says nothing about the option
+                if (await RefusalAsync(scope, method, option, "extend") is not null) continue;
+                options++;
+                foreach (string name in listed)
+                {
+                    if (await RefusalAsync(scope, method, option, new[] { name }) is { } refusal) failures.Add($"{method} {option} {name}: {refusal}");
+                }
+                // "value must be one of …", or "value must be "groupid"" where the list has one field (hostprototype.get's
+                // selectGroupLinks); 7.0 names a deprecated alias by the option it stands for (select_alerts as selectAlerts)
+                string? outside = await RefusalAsync(scope, method, option, new[] { "zbx_no_such_field" });
+                if (outside is null || !outside.Contains("/1\": value must be ", StringComparison.Ordinal)) failures.Add($"{method} {option}: a field outside the list was answered with {outside ?? "a result"}");
+            }
+        }
+
+        Assert.True(options > 50, $"only {options} select options were checked");
+        Assert.True(failures.Count == 0, string.Join(Environment.NewLine, failures));
+    }
+
+    // The server's refusal of one get that sets only the select option, or null when it answers.
+    private static async Task<string?> RefusalAsync(LiveScope scope, ZabbixApiMethod method, string option, object value)
+    {
+        try
+        {
+            await scope.Server.RpcAsync(method.ToString(), new Dictionary<string, object> { [option] = value });
+            return null;
+        }
+        catch (ZabbixApiException refused)
+        {
+            return refused.Message + " " + refused.Detail;
+        }
+        catch (HttpRequestException failed)
+        {
+            return "HTTP " + failed.StatusCode;
+        }
     }
 }

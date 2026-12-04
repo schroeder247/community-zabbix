@@ -227,7 +227,7 @@ Filters by user: ids, names, or objects (e.g. from Get-ZbxUser). From the pipeli
 
 ### -SelectHosts
 
-Return a hosts property with the hosts whose events triggered the action operation.
+Return a hosts property with the hosts whose events triggered the action operation. Through -Filter, a field list takes only hostid, host, monitored_by, proxyid, proxy_groupid, assigned_proxyid, status, ipmi_authtype, ipmi_privilege, ipmi_username, ipmi_password, maintenanceid, maintenance_status, maintenance_type, maintenance_from, name, flags, description, tls_connect, tls_accept, tls_issuer, tls_subject, inventory_mode and active_available; the server refuses any other field.
 
 | | |
 | --- | --- |
@@ -242,7 +242,7 @@ Return a hosts property with the hosts whose events triggered the action operati
 
 ### -SelectMediaTypes
 
-Return a mediatypes property with the media types used for the message alert.
+Return a mediatypes property with the media types used for the message alert. Through -Filter, a field list takes only mediatypeid, type, name, smtp_server, smtp_helo, smtp_email, exec_path, gsm_modem, username, passwd, status, smtp_port, smtp_security, smtp_verify_peer, smtp_verify_host, smtp_authentication, maxsessions, maxattempts, attempt_interval, message_format, script, timeout, process_tags, show_event_menu, event_menu_url, event_menu_name, description, provider, parameters, redirection_url (Zabbix 7.4 and later), client_id (Zabbix 7.4 and later), client_secret (Zabbix 7.4 and later), authorization_url (Zabbix 7.4 and later), token_url (Zabbix 7.4 and later), tokens_status (Zabbix 7.4 and later), access_token (Zabbix 7.4 and later), access_token_updated (Zabbix 7.4 and later), access_expires_in (Zabbix 7.4 and later), refresh_token (Zabbix 7.4 and later) and content_type (before Zabbix 7.4); the server refuses any other field.
 
 | | |
 | --- | --- |
@@ -257,7 +257,7 @@ Return a mediatypes property with the media types used for the message alert.
 
 ### -SelectUsers
 
-Adds the message recipients under `users`.
+Adds the message recipients under `users`. Through -Filter, a field list takes only userid, username, name, surname, url, autologin, autologout, lang, default_maintenance_period (Zabbix 8.0 and later), refresh, theme, attempt_failed, attempt_ip, attempt_clock, rows_per_page, timezone, roleid, userdirectoryid, ts_provisioned and provisioned; the server refuses any other field.
 
 | | |
 | --- | --- |

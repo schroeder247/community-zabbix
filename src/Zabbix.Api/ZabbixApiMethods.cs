@@ -110,6 +110,73 @@ public static partial class ZabbixApiMethods
         if (!SupportsField(method, field, serverVersion)) throw new ZabbixVersionException(serverVersion, s_fields[method][field]);
     }
 
+    // method → select option (exact, as the validator reads it) → the fields it takes, per version
+    private static readonly FrozenDictionary<ZabbixApiMethod, FrozenDictionary<string, OutputFieldList>> s_outputFields = DescribeOutputFields();
+
+    /// <summary>
+    /// The fields <paramref name="option"/>, a select option of <paramref name="method"/>, takes on a server of
+    /// <paramref name="serverVersion"/>: its rule's list, the server refusing any other field with "value must be one of".
+    /// </summary>
+    /// <param name="method">The API method.</param>
+    /// <param name="option">The select option, as the API spells it (<c>selectParentTemplates</c>).</param>
+    /// <param name="serverVersion">The server's version (<c>apiinfo.version</c>).</param>
+    /// <param name="fields">The wire names of the fields, in the order the source lists them, when the version has a list.</param>
+    /// <returns><see langword="true"/> when the version takes only the listed fields; <see langword="false"/> when the table has no list for the option there, and the server judges.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="option"/> or <paramref name="serverVersion"/> is <see langword="null"/>.</exception>
+    public static bool TryGetOutputFields(ZabbixApiMethod method, string option, Version serverVersion, [NotNullWhen(true)] out IReadOnlyList<string>? fields)
+    {
+        ArgumentNullException.ThrowIfNull(option);
+        ArgumentNullException.ThrowIfNull(serverVersion);
+        fields = s_outputFields.TryGetValue(method, out FrozenDictionary<string, OutputFieldList>? options) && options.TryGetValue(option, out OutputFieldList? list)
+            ? list.For(serverVersion)
+            : null;
+        return fields is not null;
+    }
+
+    /// <summary>
+    /// Throws <see cref="ArgumentException"/> when <paramref name="output"/> names a field that <paramref name="option"/>, a
+    /// select option of <paramref name="method"/>, does not take, which the server would refuse with "value must be one of".
+    /// <see cref="ZabbixOutput.Extend"/> and an unset option always pass, as does an option the table has no list for.
+    /// </summary>
+    /// <typeparam name="TRecord">The record the option returns.</typeparam>
+    /// <param name="method">The API method.</param>
+    /// <param name="option">The select option, as the API spells it (<c>selectParentTemplates</c>).</param>
+    /// <param name="output">What the option asks for.</param>
+    /// <param name="serverVersion">The server's version; <see langword="null"/> when it was not read, and then a field is refused only when no version takes it.</param>
+    /// <param name="paramName">The name the exception gives the argument: the caller's parameter that holds the option.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="option"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">A field is not one the option takes; the message names it and the fields the option takes.</exception>
+    public static void EnsureOutputFields<TRecord>(ZabbixApiMethod method, string option, ZabbixOutput<TRecord>? output, Version? serverVersion, string? paramName)
+    {
+        ArgumentNullException.ThrowIfNull(option);
+        if (output?.Fields is not { } named || !s_outputFields.TryGetValue(method, out FrozenDictionary<string, OutputFieldList>? options)
+            || !options.TryGetValue(option, out OutputFieldList? list)) return;
+        IReadOnlyList<string>? taken = serverVersion is null ? list.AnyVersion() : list.For(serverVersion);
+        if (taken is null) return;
+        foreach (ZabbixField<TRecord> field in named)
+        {
+            if (taken.Contains(field.Name, StringComparer.Ordinal)) continue;
+            string where = serverVersion is null ? string.Empty : " on Zabbix " + serverVersion.ToString(2);
+            throw new ArgumentException($"{method}'s {option} does not take the field '{field.Name}'{where}; it takes {string.Join(", ", taken)}.", paramName);
+        }
+    }
+
+    /// <summary>
+    /// A select option's fields: each with the versions that take it (<see langword="null"/> edges: every version with a
+    /// list), and the first version with a list, when an older one takes any field.
+    /// </summary>
+    private sealed class OutputFieldList(Version? since, (string Wire, Version? Since, Version? RemovedIn)[] fields)
+    {
+        /// <summary>The fields a server of <paramref name="server"/> takes, or null when its rule has no list.</summary>
+        public IReadOnlyList<string>? For(Version server)
+            => since is not null && !AtLeast(server, since)
+                ? null
+                : [.. fields.Where(f => (f.Since is null || AtLeast(server, f.Since)) && (f.RemovedIn is null || !AtLeast(server, f.RemovedIn))).Select(f => f.Wire).Distinct(StringComparer.Ordinal)];
+
+        /// <summary>The fields some version takes, or null when a version takes any field.</summary>
+        public IReadOnlyList<string>? AnyVersion() => since is not null ? null : [.. fields.Select(f => f.Wire).Distinct(StringComparer.Ordinal)];
+    }
+
     // Versions compare by major.minor: 7.4.15 has what 7.4 has; 8.0.0 (8.0.0rc1 reports "8.0.0") lacks what 8.0 removed.
     internal static bool AtLeast(Version server, Version threshold)
         => server.Major > threshold.Major || (server.Major == threshold.Major && server.Minor >= threshold.Minor);

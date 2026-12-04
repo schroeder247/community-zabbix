@@ -468,7 +468,10 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
     {
         foreach (FieldDescription field in get.Selects)
         {
+            // the switch sends extend; a field list goes through -Filter, where the SDK checks it against the option's list
+            string takes = OutputField.Sentence(field) is { Length: > 0 } sentence ? " " + Doc("Through -Filter, a" + sentence[1..], field.Wire) : string.Empty;
             code.Append("    /// <summary>").Append(Doc(field.Summary, "Returns every field of the related object(s). Wire field " + field.Wire + "."))
+                .Append(takes)
                 .Append("</summary>\n    [global::System.Management.Automation.Parameter]\n    public global::System.Management.Automation.SwitchParameter ").Append(field.Name).Append(" { get; set; }\n\n");
         }
         foreach ((GetSwitch option, _) in get.Switches)
@@ -1605,7 +1608,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
     // gate refuses it where it was removed (ZabbixApiMethods.EnsureFieldSupported). Setting its [Obsolete] member is the
     // point, so the warning is off for that one line, never the file.
     private static StringBuilder Obsolete(StringBuilder code, FieldDescription field)
-        => field.Deprecated is null ? code : code.Append("#pragma warning disable CS0618 // deprecated since Zabbix ").Append(field.Deprecated).Append(", still sent where the server takes it\n");
+        => field.Deprecated is null ? code : code.Append("#pragma warning disable ZBX1001 // deprecated since Zabbix ").Append(field.Deprecated).Append(", still sent where the server takes it\n");
 
     // PSCmdlet's own members a Zabbix parameter could be named after (-Host): such a parameter's property takes another
     // name and keeps this one as an alias (CmdletPropertyName, FilterProperty), never `new`.
@@ -1616,7 +1619,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
 
     private static readonly string[] s_cmdletMembers = ["Host", "Events", "InvokeCommand", "InvokeProvider", "SessionState", "MyInvocation", "PagingParameters", "ParameterSetName", "CommandRuntime", "Stopping", "CommandOrigin", "JobRepository", "JobManager"];
 
-    private static string Restored(FieldDescription field) => field.Deprecated is null ? string.Empty : "#pragma warning restore CS0618\n";
+    private static string Restored(FieldDescription field) => field.Deprecated is null ? string.Empty : "#pragma warning restore ZBX1001\n";
 
     // Where -Id selects many records, not one object each: history's -Id is the item's (itemid), so -Limit with it reads
     // the latest N values (with -SortField clock -SortOrder Descending) — -Id and -Limit together resolve

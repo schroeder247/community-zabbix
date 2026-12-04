@@ -155,7 +155,7 @@ Filters by proxy: ids, names, or objects (e.g. from Get-ZbxProxy). From the pipe
 
 ### -SelectProxies
 
-Return a proxies property with the proxies in the group. Supports count.
+Return a proxies property with the proxies in the group. Supports count. Through -Filter, a field list takes only proxyid, name, local_address, local_port, operating_mode, allowed_addresses, address, port, description, tls_connect, tls_accept, tls_issuer, tls_subject, custom_timeouts, timeout_zabbix_agent, timeout_simple_check, timeout_snmp_agent, timeout_external_check, timeout_db_monitor, timeout_http_agent, timeout_ssh_agent, timeout_telnet_agent, timeout_script, timeout_browser, timeout_telemetry_query (Zabbix 8.0 and later), lastaccess, version, compatibility and state; the server refuses any other field.
 
 | | |
 | --- | --- |

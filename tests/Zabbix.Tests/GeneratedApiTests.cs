@@ -131,8 +131,35 @@ public sealed class GeneratedApiTests
 
         Assert.Contains("public string? SortOrder { get; init; }", fresh, StringComparison.Ordinal);
         Assert.DoesNotContain("Sortorder", fresh, StringComparison.Ordinal);
-        Assert.Contains("[global::System.Obsolete(\"Renamed to SortOrder.\")]", kept, StringComparison.Ordinal);
+        Assert.Contains("[global::System.Obsolete(\"Renamed to SortOrder.\", DiagnosticId = \"ZBX1002\", UrlFormat = \"https://github.com/schroeder247/community-zabbix/blob/main/docs/generator-diagnostics.md#zbx1002\")]", kept, StringComparison.Ordinal);
         Assert.Contains("public string? Sortorder { get => SortOrder; init => SortOrder = value; }", kept, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// Every generated <c>[Obsolete]</c> carries an id of its own and a link to the id's page, as the .NET libraries' do, so a
+    /// caller who must keep a deprecated field for an older server switches off that id alone; a deprecated field names the
+    /// member to set instead where the source names one.
+    /// </summary>
+    [Fact]
+    public void Every_generated_obsoletion_has_an_id_a_page_and_names_its_replacement()
+    {
+        string page = File.ReadAllText(Path.Combine(Repository.Root, "docs", "generator-diagnostics.md"));
+        ObsoleteAttribute[] all = [.. typeof(ZabbixHost).Assembly.GetTypes()
+            .SelectMany(type => type.GetMembers(BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly))
+            // the compiler marks a constructor of a record with required members [Obsolete] for compilers that predate them
+            .Where(member => member.MemberType != MemberTypes.Constructor)
+            .Select(member => member.GetCustomAttribute<ObsoleteAttribute>())
+            .OfType<ObsoleteAttribute>()];
+
+        Assert.NotEmpty(all);
+        Assert.All(all, obsolete =>
+        {
+            Assert.Matches("^ZBX100[12]$", obsolete.DiagnosticId);
+            Assert.Equal("https://github.com/schroeder247/community-zabbix/blob/main/docs/generator-diagnostics.md#" + "zbx" + obsolete.DiagnosticId![3..], obsolete.UrlFormat);
+            Assert.Contains("## " + obsolete.DiagnosticId, page, StringComparison.Ordinal);
+        });
+        Assert.Equal("Zabbix 7.0 deprecates this field; use SelectAlerts.", typeof(ZabbixEventGetParameters).GetProperty("SelectAlertsAlias")!.GetCustomAttribute<ObsoleteAttribute>()!.Message);
+        Assert.Equal("Zabbix 7.4 deprecates this field.", typeof(ZabbixHostGetParameters).GetProperty("SelectHostDiscovery")!.GetCustomAttribute<ObsoleteAttribute>()!.Message);
     }
 
     /// <summary>A description sentence that writes an entity (<c>&amp;lt;</c>) keeps its markup, as one without does.</summary>
@@ -1248,14 +1275,14 @@ public sealed class GeneratedApiTests
         // Invalid parameter "/1": unexpected parameter "hostids".
         using ScriptedApi api = new ScriptedApi().On("apiinfo.version", "\"" + version + "\"").On("maintenance.create", """{"maintenanceids":["9"]}""");
         (ZabbixClient client, _) = Build(api);
-#pragma warning disable CS0618 // the deprecated field is the subject
+#pragma warning disable ZBX1001 // the deprecated field is the subject
         var request = new ZabbixMaintenanceCreateRequest { Name = "m", ActiveSince = ZabbixClock.UnixEpoch.ToDateTimeOffset(), ActiveTill = DateTimeOffset.FromUnixTimeSeconds(1), TimePeriods = [], HostIds = [10] };
-#pragma warning restore CS0618
+#pragma warning restore ZBX1001
 
         ZabbixVersionException refused = await Assert.ThrowsAsync<ZabbixVersionException>(() => client.Maintenances.CreateAsync(request, TestContext.Current.CancellationToken));
-#pragma warning disable CS0618
+#pragma warning disable ZBX1001
         ZabbixMaintenanceCreateRequest clean = request with { HostIds = null };
-#pragma warning restore CS0618
+#pragma warning restore ZBX1001
         ZabbixVersionException batch = await Assert.ThrowsAsync<ZabbixVersionException>(() => client.Maintenances.CreateAsync([clean, request], TestContext.Current.CancellationToken));
 
         Assert.Equal("hostids", refused.Field);
@@ -1275,9 +1302,9 @@ public sealed class GeneratedApiTests
     {
         using ScriptedApi api = new ScriptedApi().On("apiinfo.version", "\"7.0.31\"").On("maintenance.create", """{"maintenanceids":["9"]}""");
         (ZabbixClient client, _) = Build(api);
-#pragma warning disable CS0618
+#pragma warning disable ZBX1001
         var request = new ZabbixMaintenanceCreateRequest { Name = "m", ActiveSince = ZabbixClock.UnixEpoch.ToDateTimeOffset(), ActiveTill = DateTimeOffset.FromUnixTimeSeconds(1), TimePeriods = [], HostIds = [10] };
-#pragma warning restore CS0618
+#pragma warning restore ZBX1001
 
         Assert.Equal(9UL, await client.Maintenances.CreateAsync(request, TestContext.Current.CancellationToken));
 
@@ -1391,6 +1418,83 @@ public sealed class GeneratedApiTests
         await client.Hosts.GetAsync(q => q.SelectGroups = ZabbixOutput.Extend, TestContext.Current.CancellationToken);
 
         Assert.Equal("extend", Assert.Single(api.ParamsOf("host.get")).GetProperty("selectGroups").GetString());
+    }
+
+    // ----- a select option's field list, checked against the fields its rule takes (outputFields) ---------------------
+
+    [Fact]
+    public async Task A_select_field_the_option_does_not_take_is_refused_before_anything_is_sent()
+    {
+        // host.get's selectParentTemplates takes six fields (CHost.php 8.0:546); a template's vendor_name is refused by
+        // every version with "value must be one of"
+        using ScriptedApi api = new ScriptedApi().On("apiinfo.version", "\"8.0.0\"").On("host.get", "[]");
+        (ZabbixClient client, _) = Build(api);
+
+        ArgumentException refused = await Assert.ThrowsAsync<ArgumentException>(() => client.Hosts.GetAsync(q => q.SelectParentTemplates = [ZabbixTemplateFields.VendorName], TestContext.Current.CancellationToken));
+        ArgumentException counted = await Assert.ThrowsAsync<ArgumentException>(() => client.Hosts.CountAsync(q => q.SelectParentTemplates = [ZabbixTemplateFields.VisibleName, ZabbixTemplateFields.Readme], TestContext.Current.CancellationToken));
+
+        Assert.Equal("parameters", refused.ParamName);
+        Assert.StartsWith("host.get's selectParentTemplates does not take the field 'vendor_name'; it takes templateid, host, name, description, uuid, link_type.", refused.Message, StringComparison.Ordinal);
+        Assert.Contains("'readme'", counted.Message, StringComparison.Ordinal);
+        Assert.Empty(api.ParamsOf("host.get"));
+        Assert.Empty(api.ParamsOf("apiinfo.version"));
+    }
+
+    [Fact]
+    public async Task A_select_s_own_fields_and_extend_are_sent_without_asking_the_version()
+    {
+        using ScriptedApi api = new ScriptedApi().On("apiinfo.version", "\"8.0.0\"").On("host.get", "[]");
+        (ZabbixClient client, _) = Build(api);
+
+        await client.Hosts.GetAsync(q => q.SelectParentTemplates = [ZabbixTemplateFields.VisibleName, ZabbixTemplateFields.HostName], TestContext.Current.CancellationToken);
+        await client.Hosts.GetAsync(q => q.SelectParentTemplates = ZabbixOutput.Extend, TestContext.Current.CancellationToken);
+
+        Assert.Equal(["name", "host"], api.ParamsOf("host.get").First().GetProperty("selectParentTemplates").EnumerateArray().Select(field => field.GetString()));
+        Assert.Equal("extend", api.ParamsOf("host.get").Last().GetProperty("selectParentTemplates").GetString());
+        Assert.Empty(api.ParamsOf("apiinfo.version"));
+    }
+
+    [Theory]
+    [InlineData("7.4.16", false)]
+    [InlineData("8.0.0", true)]
+    public async Task A_select_field_one_version_added_is_checked_against_the_server_s_version(string version, bool taken)
+    {
+        // host.get's selectInheritedTags takes tag and value on 7.4 (CHost.php 7.4:1962), and object and objectid too on 8.0
+        using ScriptedApi api = new ScriptedApi().On("apiinfo.version", "\"" + version + "\"").On("host.get", "[]");
+        (ZabbixClient client, _) = Build(api);
+
+        Task read = client.Hosts.GetAsync(q => q.SelectInheritedTags = [ZabbixInheritedTagFields.Tag, ZabbixInheritedTagFields.ObjectType], TestContext.Current.CancellationToken);
+
+        if (taken)
+        {
+            await read;
+            Assert.Single(api.ParamsOf("host.get"));
+            return;
+        }
+        ArgumentException refused = await Assert.ThrowsAsync<ArgumentException>(() => read);
+        Assert.Contains("'object' on Zabbix 7.4; it takes tag, value.", refused.Message, StringComparison.Ordinal);
+        Assert.Empty(api.ParamsOf("host.get"));
+    }
+
+    [Fact]
+    public void The_table_has_each_select_s_fields_per_version_and_none_where_a_version_takes_any_field()
+    {
+        Assert.True(ZabbixApiMethods.TryGetOutputFields(ZabbixApiMethod.HostGet, "selectParentTemplates", new Version(7, 0), out IReadOnlyList<string>? parents));
+        Assert.Equal(["templateid", "host", "name", "description", "uuid", "link_type"], parents);
+        Assert.False(ZabbixApiMethods.TryGetOutputFields(ZabbixApiMethod.HostGet, "selectInheritedTags", new Version(7, 0, 32), out _));
+        Assert.True(ZabbixApiMethods.TryGetOutputFields(ZabbixApiMethod.HostGet, "selectInheritedTags", new Version(7, 4), out IReadOnlyList<string>? tags74));
+        Assert.True(ZabbixApiMethods.TryGetOutputFields(ZabbixApiMethod.HostGet, "selectInheritedTags", new Version(8, 0), out IReadOnlyList<string>? tags80));
+        Assert.Equal(["tag", "value"], tags74);
+        Assert.Equal(["tag", "value", "object", "objectid"], tags80);
+        // taken in 7.0 and 8.0, not 7.4 (CHostPrototype.php)
+        Assert.True(ZabbixApiMethods.TryGetOutputFields(ZabbixApiMethod.HostPrototypeGet, "selectDiscoveryRule", new Version(7, 4), out IReadOnlyList<string>? rule74));
+        Assert.True(ZabbixApiMethods.TryGetOutputFields(ZabbixApiMethod.HostPrototypeGet, "selectDiscoveryRule", new Version(8, 0), out IReadOnlyList<string>? rule80));
+        Assert.DoesNotContain("output_format", rule74);
+        Assert.Contains("output_format", rule80);
+        Assert.False(ZabbixApiMethods.TryGetOutputFields(ZabbixApiMethod.HostGet, "output", new Version(8, 0), out _));
+        // without a version, only a field no version takes is refused, and an option some version takes any field for is not checked
+        ZabbixApiMethods.EnsureOutputFields<ZabbixInheritedTag>(ZabbixApiMethod.HostGet, "selectInheritedTags", [ZabbixInheritedTagFields.ObjectType], null, "output");
+        Assert.Throws<ArgumentException>(() => ZabbixApiMethods.EnsureOutputFields<ZabbixTemplate>(ZabbixApiMethod.HostGet, "selectParentTemplates", [ZabbixTemplateFields.VendorName], null, "output"));
     }
 
     // ----- requirements, list shapes and enums the extractor reads from the services' validation rules -----------------

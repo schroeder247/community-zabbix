@@ -23553,6 +23553,7 @@ static Community.Zabbix.ZabbixApiMethodInfo.operator ==(Community.Zabbix.ZabbixA
 static Community.Zabbix.ZabbixApiMethods.All.get -> System.Collections.Generic.IReadOnlyDictionary<Community.Zabbix.ZabbixApiMethod, Community.Zabbix.ZabbixApiMethodInfo!>!
 static Community.Zabbix.ZabbixApiMethods.DescribedVersions.get -> System.Collections.Generic.IReadOnlyList<System.Version!>!
 static Community.Zabbix.ZabbixApiMethods.EnsureFieldSupported(Community.Zabbix.ZabbixApiMethod method, string! field, System.Version! serverVersion) -> void
+static Community.Zabbix.ZabbixApiMethods.EnsureOutputFields<TRecord>(Community.Zabbix.ZabbixApiMethod method, string! option, Community.Zabbix.ZabbixOutput<TRecord>? output, System.Version? serverVersion, string? paramName) -> void
 static Community.Zabbix.ZabbixApiMethods.EnsureSupported(Community.Zabbix.ZabbixApiMethod method, System.Version! serverVersion) -> void
 static Community.Zabbix.ZabbixApiMethods.IsIdempotent(Community.Zabbix.ZabbixApiMethod method) -> bool
 static Community.Zabbix.ZabbixApiMethods.IsRead(Community.Zabbix.ZabbixApiMethod method) -> bool
@@ -23561,6 +23562,7 @@ static Community.Zabbix.ZabbixApiMethods.Supports(Community.Zabbix.ZabbixApiMeth
 static Community.Zabbix.ZabbixApiMethods.SupportsField(Community.Zabbix.ZabbixApiMethod method, string! field, System.Version! serverVersion) -> bool
 static Community.Zabbix.ZabbixApiMethods.TryGet(Community.Zabbix.ZabbixApiMethod method, out Community.Zabbix.ZabbixApiMethodInfo? info) -> bool
 static Community.Zabbix.ZabbixApiMethods.TryGetField(Community.Zabbix.ZabbixApiMethod method, string! field, out Community.Zabbix.ZabbixApiField? info) -> bool
+static Community.Zabbix.ZabbixApiMethods.TryGetOutputFields(Community.Zabbix.ZabbixApiMethod method, string! option, System.Version! serverVersion, out System.Collections.Generic.IReadOnlyList<string!>? fields) -> bool
 static Community.Zabbix.ZabbixApmLog.operator !=(Community.Zabbix.ZabbixApmLog? left, Community.Zabbix.ZabbixApmLog? right) -> bool
 static Community.Zabbix.ZabbixApmLog.operator ==(Community.Zabbix.ZabbixApmLog? left, Community.Zabbix.ZabbixApmLog? right) -> bool
 static Community.Zabbix.ZabbixApmLogAttributeFilter.operator !=(Community.Zabbix.ZabbixApmLogAttributeFilter? left, Community.Zabbix.ZabbixApmLogAttributeFilter? right) -> bool

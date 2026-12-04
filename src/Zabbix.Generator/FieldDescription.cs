@@ -13,7 +13,9 @@ namespace Community.Zabbix.Generator;
 /// the extractor's mechanical name, when <see cref="ZabbixNames"/> named the field by its words instead (a cmdlet keeps it
 /// as a parameter alias); <see cref="Nanoseconds"/>: a clock's nanoseconds field on the wire (<c>ns</c> beside
 /// <c>clock</c>), folded into the one member by <see cref="ZabbixClockPairs"/>; <see cref="Presence"/>: a <c>.get</c>
-/// option the server reads as there or not (<c>!is_null($options['monitored_hosts'])</c>), so <c>false</c> is never sent.
+/// option the server reads as there or not (<c>!is_null($options['monitored_hosts'])</c>), so <c>false</c> is never sent;
+/// <see cref="OutputFields"/>: the fields a select option takes, the server refusing any other ("value must be one of"),
+/// from <see cref="OutputFieldsSince"/> on when an older version takes any field.
 /// </summary>
 internal sealed record FieldDescription(
     string Name,
@@ -32,7 +34,9 @@ internal sealed record FieldDescription(
     bool Nullable = false,
     string? PreviousName = null,
     string? Nanoseconds = null,
-    bool Presence = false)
+    bool Presence = false,
+    EquatableArray<OutputField> OutputFields = default,
+    string? OutputFieldsSince = null)
 {
     public static FieldDescription Read(JsonElement element) => new(
         element.GetProperty("name").GetString()!,
@@ -51,5 +55,21 @@ internal sealed record FieldDescription(
         // of that name, so the description does not flag it.
         ApiDescription.Flag(element, "secret") || element.GetProperty("wire").GetString() == "sessionid",
         ApiDescription.Flag(element, "nullable"),
-        Presence: ApiDescription.Flag(element, "presence"));
+        Presence: ApiDescription.Flag(element, "presence"),
+        OutputFields: ReadOutputFields(element),
+        OutputFieldsSince: ApiDescription.Text(element, "outputFieldsSince"));
+
+    // a plain name is taken by every version with a list; an object names the versions that take it
+    private static EquatableArray<OutputField> ReadOutputFields(JsonElement element)
+    {
+        if (!element.TryGetProperty("outputFields", out JsonElement list) || list.ValueKind != JsonValueKind.Array) return default;
+        var fields = new List<OutputField>();
+        foreach (JsonElement entry in list.EnumerateArray())
+        {
+            if (entry.ValueKind == JsonValueKind.String) fields.Add(new(entry.GetString()!, null, null));
+            else if (entry.ValueKind == JsonValueKind.Object && ApiDescription.Text(entry, "wire") is { } wire)
+                fields.Add(new(wire, ApiDescription.Text(entry, "since"), ApiDescription.Text(entry, "removed")));
+        }
+        return new([.. fields]);
+    }
 }

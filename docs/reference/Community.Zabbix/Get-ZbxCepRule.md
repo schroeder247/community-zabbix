@@ -132,7 +132,7 @@ The full selection, as ceprule.get's own parameters (a typed record; a hashtable
 
 ### -SelectFilter
 
-Return the filter of the rule in the filter property.
+Return the filter of the rule in the filter property. Through -Filter, a field list takes only evaltype, eval_formula, formula and conditions; the server refuses any other field.
 
 | | |
 | --- | --- |
@@ -147,7 +147,7 @@ Return the filter of the rule in the filter property.
 
 ### -SelectWindow
 
-Return the time window settings of the rule in the window property.
+Return the time window settings of the rule in the window property. Through -Filter, a field list takes only duration, capacity, group_by_host_group, group_by_host, group_by_tags, tags, event_count_tag and script; the server refuses any other field.
 
 | | |
 | --- | --- |
@@ -162,7 +162,7 @@ Return the time window settings of the rule in the window property.
 
 ### -SelectOperations
 
-Return the operations of the rule in the operations property.
+Return the operations of the rule in the operations property. Through -Filter, a field list takes only sortorder, execute_when, filter, type, event_name, severity, suppress_duration, tag, new_tag, tag_value, scope and scope_filter; the server refuses any other field.
 
 | | |
 | --- | --- |

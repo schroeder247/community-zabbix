@@ -132,7 +132,7 @@ The full selection, as userdirectory.get's own parameters (a typed record; a has
 
 ### -SelectUserGroups
 
-Return the user groups that use the directory in a usrgrps property; accepts count to return only their number.
+Return the user groups that use the directory in a usrgrps property; accepts count to return only their number. Through -Filter, a field list takes only usrgrpid, name, gui_access, users_status, debug_mode, userdirectoryid, mfa_status, mfaid, proxy_mode (Zabbix 8.0 and later) and proxy_group_mode (Zabbix 8.0 and later); the server refuses any other field.
 
 | | |
 | --- | --- |
@@ -147,7 +147,7 @@ Return the user groups that use the directory in a usrgrps property; accepts cou
 
 ### -SelectProvisionMedia
 
-Return the media type mappings of the directory in a provision_media property.
+Return the media type mappings of the directory in a provision_media property. Through -Filter, a field list takes only userdirectory_mediaid, mediatypeid, name, attribute, active, severity and period; the server refuses any other field.
 
 | | |
 | --- | --- |
@@ -162,7 +162,7 @@ Return the media type mappings of the directory in a provision_media property.
 
 ### -SelectProvisionGroups
 
-Return the provisioning group mappings of the directory in a provision_groups property.
+Return the provisioning group mappings of the directory in a provision_groups property. Through -Filter, a field list takes only name, roleid and user_groups; the server refuses any other field.
 
 | | |
 | --- | --- |

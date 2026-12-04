@@ -22,6 +22,11 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
     <!-- Not in a browser: its HTTP pipeline is built on SocketsHttpHandler, which a browser sandbox has none of
          (Directory.Build.targets). -->
     <ZabbixUnsupportedOSPlatforms>browser</ZabbixUnsupportedOSPlatforms>
+    <!-- The generated API's own obsoletion ids (docs/generator-diagnostics.md): System.Text.Json's source generator
+         reads and writes every member of the records it serializes, a deprecated field too, and its output switches off
+         CS0618 alone, not an [Obsolete]'s DiagnosticId. The SDK sends a deprecated field where the server takes it, so
+         those reads are the point; the generated clients already switch the ids off line by line. -->
+    <NoWarn>$(NoWarn);ZBX1001;ZBX1002</NoWarn>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Zabbix.Abstractions/Zabbix.Abstractions.csproj" />

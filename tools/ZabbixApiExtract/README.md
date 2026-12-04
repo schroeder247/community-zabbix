@@ -115,12 +115,18 @@ a record or field the description no longer has.
 `verify` is a second, independent reading of every version's source (its own walk and constant evaluator; it shares
 only the tokenizer and parser) compared mechanically with `schema/zabbix-api.json`: objects, methods, `min_user_type`,
 authentication, every request field and nested field, required flags, `in` lists and enums, lengths, deprecations,
-kinds, filter/search/sort whitelists, output fields, relation shapes and the tables a request is stored in. Every
+kinds, filter/search/sort whitelists, output fields, each select's accepted fields (`OUTPUT-IN`), relation shapes and the tables a request is stored in. Every
 difference is one line (`<version> <CODE> <api> <path>: … [file:line]`). The run fails on any line not recorded in
 `schema/verify-exceptions.json` with the source reason it is not a defect (globs allowed), and on a recorded exception
 that no longer occurs. Run it after every regeneration; a new line is either a defect to fix here or a reason to record.
 
 ## Facts about secrets, defaults and nulls
+
+- **What a select takes.** A `.get`'s select option whose `API_OUTPUT` rule has an `in` (`selectParentTemplates`:
+  `templateid, host, name, description, uuid, link_type`, `CHost.php` 8.0:546) carries it as `outputFields`, the server
+  refusing any other field with "value must be one of". A field not every listing version takes is `{wire, since,
+  removed}`, one entry per run of versions; a version whose rule has no `in` takes any field, and `outputFieldsSince` is
+  the first that has one. The generator checks a select's fields against the list before sending.
 
 - **Present or not.** A `.get` option every version reads only as null or not (`!is_null($options['monitored_hosts'])`,
   `CHost.php` 8.0:285), or only as a plain condition, and one version at least as null or not, carries `presence`: there any

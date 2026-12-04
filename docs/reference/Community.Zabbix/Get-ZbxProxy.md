@@ -164,7 +164,7 @@ Filters by proxygroup: ids, names, or objects (e.g. from Get-ZbxProxyGroup). Fro
 
 ### -SelectAssignedHosts
 
-Return the hosts that the proxy group has assigned to the proxy in the assignedHosts property; supports count.
+Return the hosts that the proxy group has assigned to the proxy in the assignedHosts property; supports count. Through -Filter, a field list takes only hostid, host, monitored_by, status, ipmi_authtype, ipmi_privilege, ipmi_username, ipmi_password, maintenanceid, maintenance_status, maintenance_type, maintenance_from, name, flags, description, tls_connect, tls_accept, tls_issuer, tls_subject, inventory_mode and active_available; the server refuses any other field.
 
 | | |
 | --- | --- |
@@ -179,7 +179,7 @@ Return the hosts that the proxy group has assigned to the proxy in the assignedH
 
 ### -SelectHosts
 
-Return the hosts monitored directly by the proxy in the hosts property; supports count.
+Return the hosts monitored directly by the proxy in the hosts property; supports count. Through -Filter, a field list takes only hostid, host, monitored_by, status, ipmi_authtype, ipmi_privilege, ipmi_username, ipmi_password, maintenanceid, maintenance_status, maintenance_type, maintenance_from, name, flags, description, tls_connect, tls_accept, tls_issuer, tls_subject, inventory_mode and active_available; the server refuses any other field.
 
 | | |
 | --- | --- |
@@ -194,7 +194,7 @@ Return the hosts monitored directly by the proxy in the hosts property; supports
 
 ### -SelectProxyGroup
 
-Return the proxy group of the proxy in the proxyGroup property.
+Return the proxy group of the proxy in the proxyGroup property. Through -Filter, a field list takes only name, failover_delay, min_online, description and state; the server refuses any other field.
 
 | | |
 | --- | --- |
@@ -209,7 +209,7 @@ Return the proxy group of the proxy in the proxyGroup property.
 
 ### -SelectApm
 
-Return the proxy's APM data collection settings in the apm property.
+Return the proxy's APM data collection settings in the apm property. Through -Filter, a field list takes only data_collection_status, max_messages_per_second and additional_resource_attributes; the server refuses any other field.
 
 | | |
 | --- | --- |

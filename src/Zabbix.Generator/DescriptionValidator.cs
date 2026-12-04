@@ -54,6 +54,8 @@ internal static class DescriptionValidator
                         Since = Version(f.Since, t.Name, f.Wire, problems),
                         Removed = Version(f.Removed, t.Name, f.Wire, problems),
                         Deprecated = Version(f.Deprecated, t.Name, f.Wire, problems),
+                        OutputFields = new([.. f.OutputFields.Select(o => o with { Since = Version(o.Since, t.Name, f.Wire, problems), Removed = Version(o.Removed, t.Name, f.Wire, problems) })]),
+                        OutputFieldsSince = Version(f.OutputFieldsSince, t.Name, f.Wire, problems),
                     })],
             });
         }

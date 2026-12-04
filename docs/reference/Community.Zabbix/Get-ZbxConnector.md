@@ -132,7 +132,7 @@ The full selection, as connector.get's own parameters (a typed record; a hashtab
 
 ### -SelectTags
 
-Return the tag conditions of each connector in the tags property.
+Return the tag conditions of each connector in the tags property. Through -Filter, a field list takes only tag, operator and value; the server refuses any other field.
 
 | | |
 | --- | --- |

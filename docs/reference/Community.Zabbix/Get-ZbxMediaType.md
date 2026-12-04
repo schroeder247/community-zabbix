@@ -170,7 +170,7 @@ Filters by user: ids, names, or objects (e.g. from Get-ZbxUser). From the pipeli
 
 ### -SelectActions
 
-Return the actions that send messages through each media type in the actions property.
+Return the actions that send messages through each media type in the actions property. Through -Filter, a field list takes only actionid, esc_period, eventsource, name, status, pause_symptoms, pause_suppressed and notify_if_canceled; the server refuses any other field.
 
 | | |
 | --- | --- |
@@ -200,7 +200,7 @@ Return the message templates of each media type in the message_templates propert
 
 ### -SelectUsers
 
-Return the users that use each media type in the users property.
+Return the users that use each media type in the users property. Through -Filter, a field list takes only userid, username, name, surname, url, autologin, autologout, lang, default_maintenance_period (Zabbix 8.0 and later), refresh, theme, attempt_failed, attempt_ip, attempt_clock, rows_per_page, timezone, roleid, userdirectoryid, ts_provisioned and provisioned; the server refuses any other field. Before Zabbix 7.4 it takes any field.
 
 | | |
 | --- | --- |

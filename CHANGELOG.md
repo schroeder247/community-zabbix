@@ -507,6 +507,13 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   the supported versions: .NET 10 and 11, PowerShell 7.6 LTS and 7.7.
 - **A trimming and native AOT statement** in FEATURES and in each package's readme. The AOT probe roots every
   compatible library whole.
+- **A select's field list is checked against what the server takes.** A `Select*` option given a field the select
+  doesn't take throws `ArgumentException` before anything is sent, naming the field and the fields it takes. Where
+  the list differs between versions, the server's version is read first. `ZabbixApiMethods.TryGetOutputFields`
+  returns the list, and each `Select*` member and `-Select*` switch documents it.
+- **Obsolete members have their own warning ids.** A field Zabbix deprecates is `[Obsolete]` with `ZBX1001` and
+  names the member to use instead; a renamed member's old name has `ZBX1002`. Each id links to its page, so code
+  that must keep a deprecated field can switch off that id alone.
 
 ### Changed
 
@@ -1017,6 +1024,8 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   the first release; after 1.0.0 it keeps the shipped surface through later prereleases.
 - **Three mass-update emulations are safe to trim and to compile ahead of time.** Host mass update, template mass
   update and host interface replace called `JsonArray.Add<T>`, which a trimmed or native AOT application warned on.
+- **Breaking:** generated `[Obsolete]` members warn as `ZBX1001` or `ZBX1002`, not CS0618. A
+  `#pragma warning disable CS0618` or `<NoWarn>CS0618</NoWarn>` around them no longer applies; use the new ids.
 
 ### Known limitations
 

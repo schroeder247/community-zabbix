@@ -201,7 +201,7 @@ Filters by user: ids, names, or objects (e.g. from Get-ZbxUser). From the pipeli
 
 ### -SelectAcknowledgesAlias
 
-The 7.0 spelling of selectAcknowledges (SelectAcknowledges): the same selection, deprecated in 7.0 (API_DEPRECATED) and refused from 7.4 (CEvent.php).
+The 7.0 spelling of selectAcknowledges (SelectAcknowledges): the same selection, deprecated in 7.0 (API_DEPRECATED) and refused from 7.4 (CEvent.php). Through -Filter, a field list takes only acknowledgeid, userid, clock, message, action, old_severity, new_severity, suppress_until, taskid, username, name and surname; the server refuses any other field.
 
 | | |
 | --- | --- |
@@ -216,7 +216,7 @@ The 7.0 spelling of selectAcknowledges (SelectAcknowledges): the same selection,
 
 ### -SelectAcknowledges
 
-Return an acknowledges property with the updates made to the event, newest first; supports count.
+Return an acknowledges property with the updates made to the event, newest first; supports count. Through -Filter, a field list takes only acknowledgeid, userid, clock, message, action, old_severity, new_severity, suppress_until, taskid, username, name, surname, maintenanceid (Zabbix 8.0 and later), details (Zabbix 8.0 and later) and cep_ruleid (Zabbix 8.0 and later); the server refuses any other field.
 
 | | |
 | --- | --- |
@@ -231,7 +231,7 @@ Return an acknowledges property with the updates made to the event, newest first
 
 ### -SelectAlertsAlias
 
-The 7.0 spelling of selectAlerts (SelectAlerts): the same selection, deprecated in 7.0 (API_DEPRECATED) and refused from 7.4 (CEvent.php).
+The 7.0 spelling of selectAlerts (SelectAlerts): the same selection, deprecated in 7.0 (API_DEPRECATED) and refused from 7.4 (CEvent.php). Through -Filter, a field list takes only alertid, actionid, userid, clock, mediatypeid, sendto, subject, message, status, retries, error, esc_step, alerttype, p_eventid and acknowledgeid; the server refuses any other field.
 
 | | |
 | --- | --- |
@@ -246,7 +246,7 @@ The 7.0 spelling of selectAlerts (SelectAlerts): the same selection, deprecated 
 
 ### -SelectAlerts
 
-Adds the alerts the event produced under `alerts`, newest first.
+Adds the alerts the event produced under `alerts`, newest first. Through -Filter, a field list takes only alertid, actionid, userid, clock, mediatypeid, sendto, subject, message, status, retries, error, esc_step, alerttype, p_eventid and acknowledgeid; the server refuses any other field.
 
 | | |
 | --- | --- |
@@ -261,7 +261,7 @@ Adds the alerts the event produced under `alerts`, newest first.
 
 ### -SelectHosts
 
-Adds, under `hosts`, the hosts holding the event's source object. Works for trigger, item and LLD rule events.
+Adds, under `hosts`, the hosts holding the event's source object. Works for trigger, item and LLD rule events. Through -Filter, a field list takes only hostid, host, monitored_by, proxyid, proxy_groupid, assigned_proxyid, status, ipmi_authtype, ipmi_privilege, ipmi_username, ipmi_password, maintenanceid, maintenance_status, maintenance_type, maintenance_from, name, flags, description, tls_connect, tls_accept, tls_issuer, tls_subject, inventory_mode and active_available; the server refuses any other field.
 
 | | |
 | --- | --- |
@@ -291,7 +291,7 @@ Adds the event's originating object under `relatedObject`. The event source dete
 
 ### -SelectSuppressionData
 
-Return a suppression_data property with the active maintenances and manual suppressions of the event.
+Return a suppression_data property with the active maintenances and manual suppressions of the event. Through -Filter, a field list takes only maintenanceid, suppress_until, userid and cep_ruleid (Zabbix 8.0 and later); the server refuses any other field.
 
 | | |
 | --- | --- |
@@ -306,7 +306,7 @@ Return a suppression_data property with the active maintenances and manual suppr
 
 ### -SelectTags
 
-Return a tags property with the tags of the event.
+Return a tags property with the tags of the event. Through -Filter, a field list takes only tag and value; the server refuses any other field.
 
 | | |
 | --- | --- |

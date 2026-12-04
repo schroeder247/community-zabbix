@@ -347,6 +347,10 @@ class Eval:
             if up == '__CLASS__':
                 return self.cls
             return self.r.define(n.a)
+        if k == 'prop' and isinstance(n.a, Node) and n.a.kind == 'var' and n.a.a == 'this' and isinstance(n.b, str):
+            # a property's declared default (`private $user_output_fields = [...]`, CReport.php 8.0:47), read for the
+            # class the method runs for; what a constructor or a method assigns later is not read
+            return self.r.prop(self.called or self.cls, n.b) if (self.called or self.cls) else Opaque('prop:' + n.b)
         if k == 'cconst':
             c = self.resolve(n.a)
             return self.r.const(c, n.b) if c else Opaque('cconst')
@@ -1091,6 +1095,7 @@ class FieldFact:
     values: set | None = None       # 'in' integer values
     ranges: list | None = None
     strings: list | None = None
+    in_unknown: bool = False        # an 'in' this reader could not evaluate (built from the table schema, $hosts_fields)
     length: int | None = None
     deprecated: bool = False
     replacement: str | None = None
@@ -1157,6 +1162,7 @@ def to_fact(vocab: Vocab, rule: Any, where: str) -> FieldFact | None:
     if isinstance(rule.get('replacement'), str):
         f.replacement = rule['replacement']
     f.values, f.ranges, f.strings = in_values(rule.get('in'))
+    f.in_unknown = 'in' in rule and not known(rule['in'])
     if isinstance(rule.get('length'), int) and not isinstance(rule.get('length'), bool):
         f.length = rule['length']
     if t in ('object', 'objects') and isinstance(rule.get('fields'), dict):
@@ -1562,10 +1568,29 @@ class Comparer:
             self.rep.add(v, 'LENGTH', api, p, f'length {f.length} in the source, {fd["maxLength"]} in {record}', f.where)
         # values
         self.values(v, f, kind, api, p, record)
+        # a select's accepted fields
+        if f.type == 'output' and len(path) == 1 and path[0] != 'output':
+            self.output_in(v, f, fd, api, p, record)
         # nested
         nested = Model.record_of(kind)
         if nested and f.fields is not None:
             self.request(v, vocab, facts, f, nested, api, path, seen)
+
+    def output_in(self, v: str, f: FieldFact, fd: dict, api: str, p: str, record: str) -> None:
+        """A select's API_OUTPUT 'in' is the fields it takes (the validator answers anything else with "value must be one
+        of"); the description's outputFields hold the same list per version, and none where the rule has no 'in'. An 'in'
+        this reader cannot evaluate (array_keys of the table schema, CHostPrototype.php 8.0:41) is not compared."""
+        if f.in_unknown:
+            return
+        want = set(f.strings or [])
+        listed = fd.get('outputFields')
+        have: set = set()
+        if listed and not (fd.get('outputFieldsSince') and vkey(v) < vkey(fd['outputFieldsSince'])):
+            have = {e if isinstance(e, str) else e['wire'] for e in listed if isinstance(e, str) or present_in(e, v)}
+        if want - have:
+            self.rep.add(v, 'OUTPUT-IN', api, p, f'the source takes {sorted(want - have)}, {record}.outputFields lacks them', f.where)
+        if have - want:
+            self.rep.add(v, 'OUTPUT-IN', api, p, f'{record}.outputFields has {sorted(have - want)}, the source ' + ('refuses them' if want else 'takes any field'), f.where)
 
     def values(self, v: str, f: FieldFact, kind: str, api: str, p: str, record: str) -> None:
         if not f.values:

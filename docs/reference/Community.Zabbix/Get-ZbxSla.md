@@ -155,7 +155,7 @@ Filters by service: ids, names, or objects (e.g. from Get-ZbxService). From the 
 
 ### -SelectServiceTags
 
-Return a service_tags property with the service tags of the SLA; supports count.
+Return a service_tags property with the service tags of the SLA; supports count. Through -Filter, a field list takes only tag, operator and value; the server refuses any other field.
 
 | | |
 | --- | --- |
@@ -170,7 +170,7 @@ Return a service_tags property with the service tags of the SLA; supports count.
 
 ### -SelectSchedule
 
-Return a schedule property with the weekly schedule of the SLA; supports count.
+Return a schedule property with the weekly schedule of the SLA; supports count. Through -Filter, a field list takes only period_from and period_to; the server refuses any other field.
 
 | | |
 | --- | --- |
@@ -185,7 +185,7 @@ Return a schedule property with the weekly schedule of the SLA; supports count.
 
 ### -SelectExcludedDowntimes
 
-Return an excluded_downtimes property with the excluded downtimes of the SLA; supports count.
+Return an excluded_downtimes property with the excluded downtimes of the SLA; supports count. Through -Filter, a field list takes only name, period_from and period_to; the server refuses any other field.
 
 | | |
 | --- | --- |

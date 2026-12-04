@@ -215,7 +215,7 @@ Filters by trigger: ids, names, or objects (e.g. from Get-ZbxTrigger). From the 
 
 ### -SelectValueMap
 
-Return a valuemap property with the value map of the item prototype.
+Return a valuemap property with the value map of the item prototype. Through -Filter, a field list takes only valuemapid, name and mappings; the server refuses any other field.
 
 | | |
 | --- | --- |
@@ -275,7 +275,7 @@ Adds the graph prototypes that reference the item prototype under `graphs`. Supp
 
 ### -SelectDiscoveryRule
 
-Adds the item prototype's parent low-level discovery rule under `discoveryRule`.
+Adds the item prototype's parent low-level discovery rule under `discoveryRule`. Through -Filter, a field list takes only itemid, type, snmp_oid, hostid, name, key_, delay, status, trapper_hosts, templateid, params, ipmi_sensor, authtype, username, password, publickey, privatekey, flags, interfaceid, description, lifetime_type, lifetime, enabled_lifetime_type, enabled_lifetime, jmx_endpoint, master_itemid, timeout, url, query_fields, posts, status_codes, follow_redirects, post_type, http_proxy, headers, retrieve_mode, request_method, output_format (Zabbix 8.0 and later), ssl_cert_file, ssl_key_file, ssl_key_password, verify_peer, verify_host, allow_traps, state, error, parameters, uuid, time_shift (Zabbix 8.0 and later), lookback_limit (Zabbix 8.0 and later), granularity (Zabbix 8.0 and later) and query (Zabbix 8.0 and later); the server refuses any other field. Before Zabbix 7.4 it takes any field.
 
 | | |
 | --- | --- |
@@ -305,7 +305,7 @@ Return a preprocessing property with the preprocessing steps of the item prototy
 
 ### -SelectTags
 
-Return a tags property with the item prototype tags.
+Return a tags property with the item prototype tags. Through -Filter, a field list takes only tag and value; the server refuses any other field. Before Zabbix 8.0 it takes any field.
 
 | | |
 | --- | --- |
@@ -320,7 +320,7 @@ Return a tags property with the item prototype tags.
 
 ### -SelectDiscoveryRulePrototype
 
-Return a discoveryRulePrototype property with the parent low-level discovery rule prototype the item prototype belongs to.
+Return a discoveryRulePrototype property with the parent low-level discovery rule prototype the item prototype belongs to. Through -Filter, a field list takes only itemid, type, snmp_oid, hostid, name, key_, delay, status, trapper_hosts, templateid, params, ipmi_sensor, authtype, username, password, publickey, privatekey, flags, interfaceid, description, lifetime_type, lifetime, enabled_lifetime_type, enabled_lifetime, jmx_endpoint, master_itemid, timeout, url, query_fields, posts, status_codes, follow_redirects, post_type, http_proxy, headers, retrieve_mode, request_method, output_format (Zabbix 8.0 and later), ssl_cert_file, ssl_key_file, ssl_key_password, verify_peer, verify_host, allow_traps, parameters, discover, uuid, time_shift (Zabbix 8.0 and later), lookback_limit (Zabbix 8.0 and later), granularity (Zabbix 8.0 and later) and query (Zabbix 8.0 and later); the server refuses any other field.
 
 | | |
 | --- | --- |
@@ -335,7 +335,7 @@ Return a discoveryRulePrototype property with the parent low-level discovery rul
 
 ### -SelectDiscoveryData
 
-Return a discoveryData property linking a discovered item prototype to the prototype it came from, with its discovery status and pending delete or disable times.
+Return a discoveryData property linking a discovered item prototype to the prototype it came from, with its discovery status and pending delete or disable times. Through -Filter, a field list takes only parent_itemid, key_, status, ts_delete, ts_disable and disable_source; the server refuses any other field.
 
 | | |
 | --- | --- |
@@ -350,7 +350,7 @@ Return a discoveryData property linking a discovered item prototype to the proto
 
 ### -SelectInheritedTags
 
-Return an inheritedTags property with the tags found on the template or host and its linked templates.
+Return an inheritedTags property with the tags found on the template or host and its linked templates. Through -Filter, a field list takes only tag, value, object and objectid; the server refuses any other field.
 
 | | |
 | --- | --- |

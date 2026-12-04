@@ -155,7 +155,7 @@ Filters by host: ids, names, or objects (e.g. from Get-ZbxHost). Required. From 
 
 ### -SelectPages
 
-Return a pages property with the dashboard pages and their widgets.
+Return a pages property with the dashboard pages and their widgets. Through -Filter, a field list takes only dashboard_pageid, name, display_period and widgets; the server refuses any other field.
 
 | | |
 | --- | --- |

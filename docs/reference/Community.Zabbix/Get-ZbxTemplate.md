@@ -240,7 +240,7 @@ Filters by trigger: ids, names, or objects (e.g. from Get-ZbxTrigger). From the 
 
 ### -SelectTags
 
-Return a tags property with the tags of the template.
+Return a tags property with the tags of the template. Through -Filter, a field list takes only tag and value; the server refuses any other field.
 
 | | |
 | --- | --- |
@@ -255,7 +255,7 @@ Return a tags property with the tags of the template.
 
 ### -SelectValueMaps
 
-Return a valuemaps property with the value maps of the template.
+Return a valuemaps property with the value maps of the template. Through -Filter, a field list takes only valuemapid, name, mappings and uuid; the server refuses any other field.
 
 | | |
 | --- | --- |
@@ -270,7 +270,7 @@ Return a valuemaps property with the value maps of the template.
 
 ### -SelectParentTemplates
 
-Return a parentTemplates property with the templates linked to the template; supports count.
+Return a parentTemplates property with the templates linked to the template; supports count. Through -Filter, a field list takes only templateid, host, name, description and uuid; the server refuses any other field.
 
 | | |
 | --- | --- |
@@ -360,7 +360,7 @@ Return an items property with the items of the template; supports count.
 
 ### -SelectDiscoveries
 
-Return a discoveries property with the LLD rules of the template; supports count. Deprecated in favour of selectDiscoveryRules.
+Return a discoveries property with the LLD rules of the template; supports count. Deprecated in favour of selectDiscoveryRules. Through -Filter, a field list takes only itemid, type, snmp_oid, name, key_, delay, status, trapper_hosts, templateid, params, ipmi_sensor, authtype, username, password, publickey, privatekey, description, lifetime_type, lifetime, enabled_lifetime_type, enabled_lifetime, jmx_endpoint, master_itemid, timeout, url, query_fields, posts, status_codes, follow_redirects, post_type, http_proxy, headers, retrieve_mode, request_method, output_format (Zabbix 8.0 and later), ssl_cert_file, ssl_key_file, ssl_key_password, verify_peer, verify_host, allow_traps, parameters, uuid, time_shift (Zabbix 8.0 and later), lookback_limit (Zabbix 8.0 and later), granularity (Zabbix 8.0 and later) and query (Zabbix 8.0 and later); the server refuses any other field. Before Zabbix 7.4 it takes any field.
 
 | | |
 | --- | --- |
@@ -405,7 +405,7 @@ Return a graphs property with the graphs of the template; supports count.
 
 ### -SelectMacros
 
-Return a macros property with the user macros of the template.
+Return a macros property with the user macros of the template. Through -Filter, a field list takes only hostmacroid, macro, value, type, description and config; the server refuses any other field. Before Zabbix 7.4 it takes any field.
 
 | | |
 | --- | --- |
@@ -450,7 +450,7 @@ Return an httpTests property with the web scenarios of the template; supports co
 
 ### -SelectDiscoveryRules
 
-Return a discoveryRules property with the LLD rules of the template; supports count.
+Return a discoveryRules property with the LLD rules of the template; supports count. Through -Filter, a field list takes only itemid, type, snmp_oid, name, key_, delay, status, trapper_hosts, templateid, params, ipmi_sensor, authtype, username, password, publickey, privatekey, description, lifetime_type, lifetime, enabled_lifetime_type, enabled_lifetime, jmx_endpoint, master_itemid, timeout, url, query_fields, posts, status_codes, follow_redirects, post_type, http_proxy, headers, retrieve_mode, request_method, output_format (Zabbix 8.0 and later), ssl_cert_file, ssl_key_file, ssl_key_password, verify_peer, verify_host, allow_traps, parameters, uuid, time_shift (Zabbix 8.0 and later), lookback_limit (Zabbix 8.0 and later), granularity (Zabbix 8.0 and later) and query (Zabbix 8.0 and later); the server refuses any other field.
 
 | | |
 | --- | --- |
@@ -465,7 +465,7 @@ Return a discoveryRules property with the LLD rules of the template; supports co
 
 ### -SelectInheritedTags
 
-Return an inheritedTags property with the tags found on linked templates.
+Return an inheritedTags property with the tags found on linked templates. Through -Filter, a field list takes only tag, value, object and objectid; the server refuses any other field.
 
 | | |
 | --- | --- |

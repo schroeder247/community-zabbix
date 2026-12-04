@@ -209,7 +209,7 @@ Filters by proxygroup: ids, names, or objects (e.g. from Get-ZbxProxyGroup). Fro
 
 ### -SelectUsers
 
-Return the members of each user group in the users property.
+Return the members of each user group in the users property. Through -Filter, a field list takes only userid, username, name, surname, url, autologin, autologout, lang, default_maintenance_period (Zabbix 8.0 and later), refresh, theme, attempt_failed, attempt_ip, attempt_clock, rows_per_page, timezone, roleid, userdirectoryid, ts_provisioned and provisioned; the server refuses any other field. Before Zabbix 7.4 it takes any field.
 
 | | |
 | --- | --- |
@@ -284,7 +284,7 @@ Return the tag-based permissions of each user group in the tag_filters property.
 
 ### -SelectApmFilters
 
-Return the APM resource attribute filters of each user group in the apm_filters property.
+Return the APM resource attribute filters of each user group in the apm_filters property. Through -Filter, a field list takes only key, value and signal_type; the server refuses any other field.
 
 | | |
 | --- | --- |

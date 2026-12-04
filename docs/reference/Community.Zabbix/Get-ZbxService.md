@@ -199,7 +199,7 @@ Filters by sla: ids, names, or objects (e.g. from Get-ZbxSla). From the pipeline
 
 ### -SelectParents
 
-Adds the parent services under `parents`. Supports count.
+Adds the parent services under `parents`. Supports count. Through -Filter, a field list takes only serviceid, uuid, name, status, algorithm, sortorder, weight, propagation_rule, propagation_value, description, created_at and readonly; the server refuses any other field.
 
 | | |
 | --- | --- |
@@ -214,7 +214,7 @@ Adds the parent services under `parents`. Supports count.
 
 ### -SelectChildren
 
-Adds the service's children under `children`. Supports count.
+Adds the service's children under `children`. Supports count. Through -Filter, a field list takes only serviceid, uuid, name, status, algorithm, sortorder, weight, propagation_rule, propagation_value, description, created_at and readonly; the server refuses any other field.
 
 | | |
 | --- | --- |
@@ -229,7 +229,7 @@ Adds the service's children under `children`. Supports count.
 
 ### -SelectTags
 
-Adds the service's tags under `tags`. Supports count.
+Adds the service's tags under `tags`. Supports count. Through -Filter, a field list takes only tag and value; the server refuses any other field.
 
 | | |
 | --- | --- |
@@ -244,7 +244,7 @@ Adds the service's tags under `tags`. Supports count.
 
 ### -SelectProblemTags
 
-Adds the service's problem tags under `problem_tags`. Supports count.
+Adds the service's problem tags under `problem_tags`. Supports count. Through -Filter, a field list takes only tag, operator and value; the server refuses any other field.
 
 | | |
 | --- | --- |
@@ -259,7 +259,7 @@ Adds the service's problem tags under `problem_tags`. Supports count.
 
 ### -SelectProblemEvents
 
-Return a problem_events property with the problem events affecting the service, each with its event ID, severity and name. Supports count.
+Return a problem_events property with the problem events affecting the service, each with its event ID, severity and name. Supports count. Through -Filter, a field list takes only eventid, severity and name; the server refuses any other field.
 
 | | |
 | --- | --- |
@@ -274,7 +274,7 @@ Return a problem_events property with the problem events affecting the service, 
 
 ### -SelectStatusRules
 
-Adds the status rules under `status_rules`. Supports count.
+Adds the status rules under `status_rules`. Supports count. Through -Filter, a field list takes only type, limit_value, limit_status and new_status; the server refuses any other field.
 
 | | |
 | --- | --- |

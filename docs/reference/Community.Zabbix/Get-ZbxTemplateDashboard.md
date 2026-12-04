@@ -155,7 +155,7 @@ Filters by template: ids, names, or objects (e.g. from Get-ZbxTemplate). From th
 
 ### -SelectPages
 
-Adds the dashboard pages under `pages`, ordered as displayed.
+Adds the dashboard pages under `pages`, ordered as displayed. Through -Filter, a field list takes only dashboard_pageid, name, display_period and widgets; the server refuses any other field.
 
 | | |
 | --- | --- |

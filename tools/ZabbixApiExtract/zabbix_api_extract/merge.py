@@ -489,6 +489,8 @@ class Field:
         self.secret = False                # a password, key or token (Merger.mark_secrets)
         self.nullable = False              # null is a request of its own (overlay nullMeaningful)
         self.presence = False              # a get option the code reads as present or not: false is never sent
+        self.output_fields: list | None = None   # a select's accepted fields (its API_OUTPUT rule's 'in'), Merger.output_fields
+        self.output_since: str | None = None     # the first version whose rule has that list, when an older one has none
 
     def to_json(self) -> dict:
         since, removed = since_removed(self.versions)
@@ -517,6 +519,10 @@ class Field:
             out['nullable'] = True
         if self.presence:
             out['presence'] = True
+        if self.output_fields:
+            out['outputFields'] = self.output_fields
+            if self.output_since:
+                out['outputFieldsSince'] = self.output_since
         return out
 
 
@@ -1648,6 +1654,48 @@ class Merger:
     # ------------------------------------------------------------------------------------------------------------------
     # methods
 
+    def output_fields(self, api: str, wire: str, f: Field, rules: dict) -> None:
+        """A select's accepted fields: the strings of its API_OUTPUT rule's 'in' per version (selectParentTemplates takes
+        templateid, host, name, description, uuid and link_type, CHost.php 8.0:546), a field not every listing version
+        takes as {wire, since, removed}, one entry per run of versions. A version whose rule has no 'in' (a 7.x select with defaults only) takes any
+        field, so the list holds from the first version that has one (outputFieldsSince) and the client checks nothing
+        before it."""
+        lists = {v: list(((r or {}).get('in') or {}).get('strings') or []) for v, r in rules.items() if r is not None}
+        listed = [v for v in VERSIONS if lists.get(v)]
+        if not listed:
+            return
+        taking = [v for v in VERSIONS if v in lists]
+        if taking[taking.index(listed[0]):] != listed:
+            self.problems.append(f'outputFields {api}: {wire} has a field list in {listed} but not in every later version that takes it')
+            return
+        names: list[str] = []
+        for v in reversed(listed):
+            names += [n for n in lists[v] if n not in names]
+        entries: list = []
+        for n in names:
+            have = [v for v in listed if n in lists[v]]
+            if have == listed:
+                entries.append(n)
+                continue
+            # one entry per run of versions: hostprototype.get's selectDiscoveryRule takes output_format in 7.0 and 8.0,
+            # not 7.4 (CHostPrototype.php), so the name has an entry that 7.4 removes and one 8.0 brings back
+            runs: list[list[str]] = []
+            for v in have:
+                if runs and listed.index(v) == listed.index(runs[-1][-1]) + 1:
+                    runs[-1].append(v)
+                else:
+                    runs.append([v])
+            for run in runs:
+                since, removed = since_removed(run)
+                entry: dict = {'wire': n}
+                if since != listed[0]:
+                    entry['since'] = since
+                if removed:
+                    entry['removed'] = removed
+                entries.append(entry)
+        f.output_fields = entries
+        f.output_since = listed[0] if listed[0] != taking[0] else None
+
     def method(self, obj: str, m: str, pv: dict, info: dict, model: str | None, tables: dict) -> dict:
         present = [v for v in VERSIONS if v in pv and m in pv[v]['methods']]
         per = {v: pv[v]['methods'][m] for v in present}
@@ -1703,6 +1751,9 @@ class Merger:
             for wire, f in record.fields.items():
                 reads = [((per[v].get('params') or {}).get('fields', {}).get(wire) or {}).get('read') for v in present]
                 f.presence = f.kind == 'apibool' and 'null' in reads and all(r in (None, 'null', 'truthy') for r in reads)
+            for wire, f in record.fields.items():
+                if f.kind == 'output' and wire != 'output':
+                    self.output_fields(api, wire, f, {v: (per[v].get('params') or {}).get('fields', {}).get(wire) for v in present})
             filterable = sorted({x for v in present for x in ((per[v].get('params') or {}).get('fields', {}).get('filter', {}) or {}).get('filterable', [])})
             searchable = sorted({x for v in present for x in ((per[v].get('params') or {}).get('fields', {}).get('search', {}) or {}).get('filterable', [])})
             sortable = sorted({x for v in present for x in (pv[v].get('output') or {}).get('sortable', [])})

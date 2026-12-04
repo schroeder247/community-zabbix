@@ -209,7 +209,7 @@ Filters by maintenance: ids, names, or objects (e.g. from Get-ZbxMaintenance). F
 
 ### -SelectHosts
 
-Return the hosts in the group in the hosts property; supports count.
+Return the hosts in the group in the hosts property; supports count. Through -Filter, a field list takes only hostid, host, name, description, proxyid, status, ipmi_authtype, ipmi_privilege, ipmi_password, ipmi_username, inventory_mode, tls_connect, tls_accept, tls_psk_identity, tls_psk, tls_issuer, tls_subject, maintenanceid, maintenance_type, maintenance_from, maintenance_status and flags; the server refuses any other field.
 
 | | |
 | --- | --- |
@@ -224,7 +224,7 @@ Return the hosts in the group in the hosts property; supports count.
 
 ### -SelectGroupDiscoveries
 
-Deprecated; returns the discovery data of a discovered host group in the groupDiscoveries property. Use SelectDiscoveryData instead.
+Deprecated; returns the discovery data of a discovered host group in the groupDiscoveries property. Use SelectDiscoveryData instead. Through -Filter, a field list takes only parent_group_prototypeid, name, ts_delete, status and lastcheck (before Zabbix 7.4); the server refuses any other field.
 
 | | |
 | --- | --- |
@@ -239,7 +239,7 @@ Deprecated; returns the discovery data of a discovered host group in the groupDi
 
 ### -SelectDiscoveryRules
 
-Return the discovery rules that created the host group in the discoveryRules property.
+Return the discovery rules that created the host group in the discoveryRules property. Through -Filter, a field list takes only itemid, type, snmp_oid, hostid, name, key_, delay, status, trapper_hosts, templateid, params, ipmi_sensor, authtype, username, password, publickey, privatekey, flags (Zabbix 7.4 and later), interfaceid, description, lifetime_type (Zabbix 7.4 and later), lifetime, enabled_lifetime_type (Zabbix 7.4 and later), enabled_lifetime (Zabbix 7.4 and later), jmx_endpoint, master_itemid, timeout, url, query_fields, posts, status_codes, follow_redirects, post_type, http_proxy, headers, retrieve_mode, request_method, output_format (Zabbix 8.0 and later), ssl_cert_file, ssl_key_file, ssl_key_password, verify_peer, verify_host, allow_traps, state, error, parameters, time_shift (Zabbix 8.0 and later), lookback_limit (Zabbix 8.0 and later), granularity (Zabbix 8.0 and later) and query (Zabbix 8.0 and later); the server refuses any other field.
 
 | | |
 | --- | --- |
@@ -254,7 +254,7 @@ Return the discovery rules that created the host group in the discoveryRules pro
 
 ### -SelectHostPrototypes
 
-Return the host prototypes that create the host group in the hostPrototypes property.
+Return the host prototypes that create the host group in the hostPrototypes property. Through -Filter, a field list takes only hostid, host, name, status, templateid, inventory_mode, discover, custom_interfaces and uuid; the server refuses any other field.
 
 | | |
 | --- | --- |
@@ -269,7 +269,7 @@ Return the host prototypes that create the host group in the hostPrototypes prop
 
 ### -SelectDiscoveryData
 
-Return the discovery data of a discovered host group, such as the parent group prototype and the deletion schedule, in the discoveryData property.
+Return the discovery data of a discovered host group, such as the parent group prototype and the deletion schedule, in the discoveryData property. Through -Filter, a field list takes only parent_group_prototypeid, name, ts_delete and status; the server refuses any other field.
 
 | | |
 | --- | --- |

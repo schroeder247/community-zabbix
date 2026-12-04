@@ -87,6 +87,9 @@ Get-ZbxItem -Host web-01 -Search @{ key_ = 'system.cpu' } -CountOutput
 - `-Filter` takes the object's whole `.get` parameters, as the typed record or a hashtable keyed by wire or C# names. A key that names a field of the
   object goes into the API's `filter`. A key the record doesn't know is refused, never dropped.
 - `-Search`, `-SortField`, `-CountOutput`, and the `-Select*` switches work with any selection.
+- A `-Select*` switch asks for every field the select takes. A field list goes through `-Filter`
+  (`-Filter @{ SelectParentTemplates = @('templateid', 'name') }`), and a field the select doesn't take is refused before
+  anything is sent. Each switch's help lists the fields its select takes.
 
 ## Create and change objects
 

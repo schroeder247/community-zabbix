@@ -277,7 +277,7 @@ Return the time periods of the maintenance in a timeperiods property.
 
 ### -SelectTriggers
 
-Return the triggers the maintenance applies to in a triggers property.
+Return the triggers the maintenance applies to in a triggers property. Through -Filter, a field list takes only triggerid, expression, description, url, status, value, priority, lastchange, comments, error, templateid, type, state, flags, recovery_mode, recovery_expression, correlation_mode, correlation_tag, manual_close, opdata, event_name and url_name; the server refuses any other field.
 
 | | |
 | --- | --- |
@@ -292,7 +292,7 @@ Return the triggers the maintenance applies to in a triggers property.
 
 ### -SelectEventNames
 
-Return the event name conditions of the maintenance in an event_names property.
+Return the event name conditions of the maintenance in an event_names property. Through -Filter, a field list takes only operator and value; the server refuses any other field.
 
 | | |
 | --- | --- |

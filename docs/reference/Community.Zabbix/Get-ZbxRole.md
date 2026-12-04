@@ -149,7 +149,7 @@ The full selection, as role.get's own parameters (a typed record; a hashtable wi
 
 ### -SelectRules
 
-Return the access rules of the role in the rules property.
+Return the access rules of the role in the rules property. Through -Filter, a field list takes only ui, ui.default_access, profile.redirect.enforce (Zabbix 8.0 and later), profile.redirect.url (Zabbix 8.0 and later), services.read.mode, services.read.list, services.read.tag, services.write.mode, services.write.list, services.write.tag, modules, modules.default_access, api.access, api.mode, api, actions, actions.default_access, devices.access (Zabbix 8.0 and later), devices.actions (Zabbix 8.0 and later) and devices.actions.default_access (Zabbix 8.0 and later); the server refuses any other field.
 
 | | |
 | --- | --- |
@@ -164,7 +164,7 @@ Return the access rules of the role in the rules property.
 
 ### -SelectUsers
 
-Return the users that have the role in the users property; supports count.
+Return the users that have the role in the users property; supports count. Through -Filter, a field list takes only userid, username, name, surname, url, autologin, autologout, lang, default_maintenance_period (Zabbix 8.0 and later), refresh, theme, attempt_failed, attempt_ip, attempt_clock, rows_per_page, timezone, roleid, userdirectoryid, ts_provisioned and provisioned; the server refuses any other field.
 
 | | |
 | --- | --- |

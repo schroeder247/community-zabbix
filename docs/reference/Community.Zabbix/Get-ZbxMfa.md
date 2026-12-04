@@ -132,7 +132,7 @@ The full selection, as mfa.get's own parameters (a typed record; a hashtable wit
 
 ### -SelectUserGroups
 
-Return the user groups that use the MFA method in a usrgrps property; accepts count to return only their number.
+Return the user groups that use the MFA method in a usrgrps property; accepts count to return only their number. Through -Filter, a field list takes only usrgrpid, name, gui_access, users_status, debug_mode, userdirectoryid, mfa_status, proxy_mode (Zabbix 8.0 and later) and proxy_group_mode (Zabbix 8.0 and later); the server refuses any other field.
 
 | | |
 | --- | --- |

@@ -215,7 +215,7 @@ Filters by hostinterface: ids, names, or objects (e.g. from Get-ZbxHostInterface
 
 ### -SelectDiscoveryRule
 
-Return a discoveryRule property with the parent LLD rule; it is empty when the parent is itself an LLD rule prototype.
+Return a discoveryRule property with the parent LLD rule; it is empty when the parent is itself an LLD rule prototype. Through -Filter, a field list takes only itemid, type, snmp_oid, hostid, name, key_, delay, status, trapper_hosts, templateid, params, ipmi_sensor, authtype, username, password, publickey, privatekey, flags, interfaceid, description, lifetime_type, lifetime, enabled_lifetime_type, enabled_lifetime, jmx_endpoint, master_itemid, timeout, url, query_fields, posts, status_codes, follow_redirects, post_type, http_proxy, headers, retrieve_mode, request_method, output_format (Zabbix 8.0 and later), ssl_cert_file, ssl_key_file, ssl_key_password, verify_peer, verify_host, allow_traps, state, error, parameters, uuid, time_shift (Zabbix 8.0 and later), lookback_limit (Zabbix 8.0 and later), granularity (Zabbix 8.0 and later) and query (Zabbix 8.0 and later); the server refuses any other field.
 
 | | |
 | --- | --- |
@@ -230,7 +230,7 @@ Return a discoveryRule property with the parent LLD rule; it is empty when the p
 
 ### -SelectDiscoveryRulePrototype
 
-Return a discoveryRulePrototype property with the parent LLD rule prototype; it is empty when the parent is an LLD rule.
+Return a discoveryRulePrototype property with the parent LLD rule prototype; it is empty when the parent is an LLD rule. Through -Filter, a field list takes only itemid, type, snmp_oid, hostid, name, key_, delay, status, trapper_hosts, templateid, params, ipmi_sensor, authtype, username, password, publickey, privatekey, flags, interfaceid, description, lifetime_type, lifetime, enabled_lifetime_type, enabled_lifetime, jmx_endpoint, master_itemid, timeout, url, query_fields, posts, status_codes, follow_redirects, post_type, http_proxy, headers, retrieve_mode, request_method, output_format (Zabbix 8.0 and later), ssl_cert_file, ssl_key_file, ssl_key_password, verify_peer, verify_host, allow_traps, parameters, discover, uuid, time_shift (Zabbix 8.0 and later), lookback_limit (Zabbix 8.0 and later), granularity (Zabbix 8.0 and later) and query (Zabbix 8.0 and later); the server refuses any other field.
 
 | | |
 | --- | --- |
@@ -245,7 +245,7 @@ Return a discoveryRulePrototype property with the parent LLD rule prototype; it 
 
 ### -SelectDiscoveryData
 
-Return a discoveryData property with the low-level discovery details of a discovered LLD rule prototype, such as its parent prototype, discovery status and scheduled deletion and disabling times.
+Return a discoveryData property with the low-level discovery details of a discovered LLD rule prototype, such as its parent prototype, discovery status and scheduled deletion and disabling times. Through -Filter, a field list takes only parent_itemid, key_, status, ts_delete, ts_disable and disable_source; the server refuses any other field.
 
 | | |
 | --- | --- |
@@ -260,7 +260,7 @@ Return a discoveryData property with the low-level discovery details of a discov
 
 ### -SelectDiscoveryRulePrototypes
 
-Return a discoveryRulePrototypes property with the child LLD rule prototypes of each prototype; supports count.
+Return a discoveryRulePrototypes property with the child LLD rule prototypes of each prototype; supports count. Through -Filter, a field list takes only itemid, type, snmp_oid, hostid, name, key_, delay, status, trapper_hosts, templateid, params, ipmi_sensor, authtype, username, password, publickey, privatekey, flags, interfaceid, description, lifetime_type, lifetime, enabled_lifetime_type, enabled_lifetime, jmx_endpoint, master_itemid, timeout, url, query_fields, posts, status_codes, follow_redirects, post_type, http_proxy, headers, retrieve_mode, request_method, output_format (Zabbix 8.0 and later), ssl_cert_file, ssl_key_file, ssl_key_password, verify_peer, verify_host, allow_traps, parameters, discover, uuid, time_shift (Zabbix 8.0 and later), lookback_limit (Zabbix 8.0 and later), granularity (Zabbix 8.0 and later) and query (Zabbix 8.0 and later); the server refuses any other field.
 
 | | |
 | --- | --- |

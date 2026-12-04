@@ -240,6 +240,11 @@ var hosts = await zabbix.Hosts.GetAsync(q =>
 
 - `Output`, each `Select*`, and `Sort` take the fields of the record they return, a `ZabbixField<TRecord>`, so a host's field
   doesn't compile in an item's query. `ZabbixOutput.Extend` fits any output or select.
+- Most selects take fewer fields than their record has. A host's `SelectParentTemplates` takes a template's id, technical name,
+  visible name, description, UUID and link type, and the server refuses any other. So a list with another field throws
+  `ArgumentException` before anything is sent, naming the field and the ones the select takes. Where the list differs between
+  versions, the server's version is read first. Each `Select*` member lists its fields in its documentation, and
+  `ZabbixApiMethods.TryGetOutputFields(method, option, version, out fields)` returns them.
 - A get's reply is always its records. The parameters leave out what would change its shape (`countOutput`, `groupCount`, `groupBy`,
   `preservekeys`, and a select's `count`): `CountAsync` counts.
 - `Sort` is one list: the API's `sortfield` and `sortorder`, a direction for each field.
@@ -342,6 +347,9 @@ call the version doesn't have throws `ZabbixVersionException`, a `NotSupportedEx
 
 - Versions compare by major and minor.
 - To test first, call `ZabbixApiMethods.Supports(method, version)` or `ZabbixApiMethods.SupportsField(method, field, version)`.
+- A field Zabbix deprecates is `[Obsolete]` with the id `ZBX1001`, and names the member to use instead where there is one. Code
+  that must still send it to an older server can switch that id off alone: `#pragma warning disable ZBX1001`. A member renamed
+  after a release keeps its old name as `ZBX1002`. The ids are listed in [the diagnostics page](../generator-diagnostics.md).
 - A `ZabbixApiMethod` names a method. Its members name every method of the three versions, `ZabbixApiMethod.HostGet` among them; for
   one the SDK doesn't name, write `new ZabbixApiMethod("object.method")` or `ZabbixApiMethod.Parse(name)`. A string doesn't convert to
   one.

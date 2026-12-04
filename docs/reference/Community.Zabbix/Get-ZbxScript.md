@@ -185,7 +185,7 @@ Filters by usergroup: ids, names, or objects (e.g. from Get-ZbxUserGroup). From 
 
 ### -SelectGroups
 
-Return a groups property with the host groups the script can run on; deprecated in favour of selectHostGroups and removed in later versions.
+Return a groups property with the host groups the script can run on; deprecated in favour of selectHostGroups and removed in later versions. Through -Filter, a field list takes only groupid, name, flags and uuid; the server refuses any other field.
 
 | | |
 | --- | --- |
@@ -200,7 +200,7 @@ Return a groups property with the host groups the script can run on; deprecated 
 
 ### -SelectHostGroups
 
-Adds, under `hostgroups`, the host groups where the script is allowed to run.
+Adds, under `hostgroups`, the host groups where the script is allowed to run. Through -Filter, a field list takes only groupid, name, flags and uuid; the server refuses any other field.
 
 | | |
 | --- | --- |
@@ -215,7 +215,7 @@ Adds, under `hostgroups`, the host groups where the script is allowed to run.
 
 ### -SelectHosts
 
-Adds, under `hosts`, the hosts where the script may run.
+Adds, under `hosts`, the hosts where the script may run. Through -Filter, a field list takes only hostid, host, name, description, status, proxyid, inventory_mode, flags, ipmi_authtype, ipmi_privilege, ipmi_username, ipmi_password, maintenanceid, maintenance_status, maintenance_type, maintenance_from, tls_connect, tls_accept, tls_issuer and tls_subject; the server refuses any other field.
 
 | | |
 | --- | --- |
@@ -230,7 +230,7 @@ Adds, under `hosts`, the hosts where the script may run.
 
 ### -SelectActions
 
-Adds the actions that reference the script under `actions`.
+Adds the actions that reference the script under `actions`. Through -Filter, a field list takes only actionid, name, eventsource, status, esc_period, pause_suppressed, notify_if_canceled and pause_symptoms; the server refuses any other field.
 
 | | |
 | --- | --- |

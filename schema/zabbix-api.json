@@ -7962,19 +7962,145 @@
      "name": "SelectHosts",
      "wire": "selectHosts",
      "kind": "output",
-     "summary": "Return a hosts property with the hosts whose events triggered the action operation."
+     "summary": "Return a hosts property with the hosts whose events triggered the action operation.",
+     "outputFields": [
+      "hostid",
+      "host",
+      "monitored_by",
+      "proxyid",
+      "proxy_groupid",
+      "assigned_proxyid",
+      "status",
+      "ipmi_authtype",
+      "ipmi_privilege",
+      "ipmi_username",
+      "ipmi_password",
+      "maintenanceid",
+      "maintenance_status",
+      "maintenance_type",
+      "maintenance_from",
+      "name",
+      "flags",
+      "description",
+      "tls_connect",
+      "tls_accept",
+      "tls_issuer",
+      "tls_subject",
+      "inventory_mode",
+      "active_available"
+     ]
     },
     {
      "name": "SelectMediaTypes",
      "wire": "selectMediatypes",
      "kind": "output",
-     "summary": "Return a mediatypes property with the media types used for the message alert."
+     "summary": "Return a mediatypes property with the media types used for the message alert.",
+     "outputFields": [
+      "mediatypeid",
+      "type",
+      "name",
+      "smtp_server",
+      "smtp_helo",
+      "smtp_email",
+      "exec_path",
+      "gsm_modem",
+      "username",
+      "passwd",
+      "status",
+      "smtp_port",
+      "smtp_security",
+      "smtp_verify_peer",
+      "smtp_verify_host",
+      "smtp_authentication",
+      "maxsessions",
+      "maxattempts",
+      "attempt_interval",
+      "message_format",
+      "script",
+      "timeout",
+      "process_tags",
+      "show_event_menu",
+      "event_menu_url",
+      "event_menu_name",
+      "description",
+      "provider",
+      "parameters",
+      {
+       "wire": "redirection_url",
+       "since": "7.4"
+      },
+      {
+       "wire": "client_id",
+       "since": "7.4"
+      },
+      {
+       "wire": "client_secret",
+       "since": "7.4"
+      },
+      {
+       "wire": "authorization_url",
+       "since": "7.4"
+      },
+      {
+       "wire": "token_url",
+       "since": "7.4"
+      },
+      {
+       "wire": "tokens_status",
+       "since": "7.4"
+      },
+      {
+       "wire": "access_token",
+       "since": "7.4"
+      },
+      {
+       "wire": "access_token_updated",
+       "since": "7.4"
+      },
+      {
+       "wire": "access_expires_in",
+       "since": "7.4"
+      },
+      {
+       "wire": "refresh_token",
+       "since": "7.4"
+      },
+      {
+       "wire": "content_type",
+       "removed": "7.4"
+      }
+     ]
     },
     {
      "name": "SelectUsers",
      "wire": "selectUsers",
      "kind": "output",
-     "summary": "Adds the message recipients under `users`."
+     "summary": "Adds the message recipients under `users`.",
+     "outputFields": [
+      "userid",
+      "username",
+      "name",
+      "surname",
+      "url",
+      "autologin",
+      "autologout",
+      "lang",
+      {
+       "wire": "default_maintenance_period",
+       "since": "8.0"
+      },
+      "refresh",
+      "theme",
+      "attempt_failed",
+      "attempt_ip",
+      "attempt_clock",
+      "rows_per_page",
+      "timezone",
+      "roleid",
+      "userdirectoryid",
+      "ts_provisioned",
+      "provisioned"
+     ]
     },
     {
      "name": "Filter",
@@ -11057,21 +11183,51 @@
      "wire": "selectFilter",
      "kind": "output",
      "since": "8.0",
-     "summary": "Return the filter of the rule in the filter property."
+     "summary": "Return the filter of the rule in the filter property.",
+     "outputFields": [
+      "evaltype",
+      "eval_formula",
+      "formula",
+      "conditions"
+     ]
     },
     {
      "name": "SelectWindow",
      "wire": "selectWindow",
      "kind": "output",
      "since": "8.0",
-     "summary": "Return the time window settings of the rule in the window property."
+     "summary": "Return the time window settings of the rule in the window property.",
+     "outputFields": [
+      "duration",
+      "capacity",
+      "group_by_host_group",
+      "group_by_host",
+      "group_by_tags",
+      "tags",
+      "event_count_tag",
+      "script"
+     ]
     },
     {
      "name": "SelectOperations",
      "wire": "selectOperations",
      "kind": "output",
      "since": "8.0",
-     "summary": "Return the operations of the rule in the operations property."
+     "summary": "Return the operations of the rule in the operations property.",
+     "outputFields": [
+      "sortorder",
+      "execute_when",
+      "filter",
+      "type",
+      "event_name",
+      "severity",
+      "suppress_duration",
+      "tag",
+      "new_tag",
+      "tag_value",
+      "scope",
+      "scope_filter"
+     ]
     },
     {
      "name": "Sortfield",
@@ -13012,7 +13168,12 @@
      "name": "SelectTags",
      "wire": "selectTags",
      "kind": "output",
-     "summary": "Return the tag conditions of each connector in the tags property."
+     "summary": "Return the tag conditions of each connector in the tags property.",
+     "outputFields": [
+      "tag",
+      "operator",
+      "value"
+     ]
     },
     {
      "name": "SortField",
@@ -13927,19 +14088,33 @@
      "name": "SelectUsers",
      "wire": "selectUsers",
      "kind": "output",
-     "summary": "Adds, under `users`, everyone the dashboard is shared with."
+     "summary": "Adds, under `users`, everyone the dashboard is shared with.",
+     "outputFields": [
+      "userid",
+      "permission"
+     ]
     },
     {
      "name": "SelectUserGroups",
      "wire": "selectUserGroups",
      "kind": "output",
-     "summary": "Adds the user groups that can see the shared dashboard under `userGroups`."
+     "summary": "Adds the user groups that can see the shared dashboard under `userGroups`.",
+     "outputFields": [
+      "usrgrpid",
+      "permission"
+     ]
     },
     {
      "name": "SelectPages",
      "wire": "selectPages",
      "kind": "output",
-     "summary": "Return a pages property with the dashboard pages in display order."
+     "summary": "Return a pages property with the dashboard pages in display order.",
+     "outputFields": [
+      "dashboard_pageid",
+      "name",
+      "display_period",
+      "widgets"
+     ]
     },
     {
      "name": "CountOutput",
@@ -16389,21 +16564,166 @@
      "wire": "selectDiscoveryRule",
      "kind": "output",
      "since": "7.4",
-     "summary": "Return the parent discovery rule that created this rule from a discovery rule prototype in the discoveryRule property."
+     "summary": "Return the parent discovery rule that created this rule from a discovery rule prototype in the discoveryRule property.",
+     "outputFields": [
+      "itemid",
+      "type",
+      "snmp_oid",
+      "hostid",
+      "name",
+      "key_",
+      "delay",
+      "status",
+      "trapper_hosts",
+      "templateid",
+      "params",
+      "ipmi_sensor",
+      "authtype",
+      "username",
+      "password",
+      "publickey",
+      "privatekey",
+      "flags",
+      "interfaceid",
+      "description",
+      "lifetime_type",
+      "lifetime",
+      "enabled_lifetime_type",
+      "enabled_lifetime",
+      "jmx_endpoint",
+      "master_itemid",
+      "timeout",
+      "url",
+      "query_fields",
+      "posts",
+      "status_codes",
+      "follow_redirects",
+      "post_type",
+      "http_proxy",
+      "headers",
+      "retrieve_mode",
+      "request_method",
+      {
+       "wire": "output_format",
+       "since": "8.0"
+      },
+      "ssl_cert_file",
+      "ssl_key_file",
+      "ssl_key_password",
+      "verify_peer",
+      "verify_host",
+      "allow_traps",
+      "state",
+      "error",
+      "parameters",
+      "uuid",
+      {
+       "wire": "time_shift",
+       "since": "8.0"
+      },
+      {
+       "wire": "lookback_limit",
+       "since": "8.0"
+      },
+      {
+       "wire": "granularity",
+       "since": "8.0"
+      },
+      {
+       "wire": "query",
+       "since": "8.0"
+      }
+     ]
     },
     {
      "name": "SelectDiscoveryData",
      "wire": "selectDiscoveryData",
      "kind": "output",
      "since": "7.4",
-     "summary": "Return the discovery data of a rule created from a discovery rule prototype, such as the parent prototype and the deletion and disabling schedule, in the discoveryData property."
+     "summary": "Return the discovery data of a rule created from a discovery rule prototype, such as the parent prototype and the deletion and disabling schedule, in the discoveryData property.",
+     "outputFields": [
+      "parent_itemid",
+      "key_",
+      "status",
+      "ts_delete",
+      "ts_disable",
+      "disable_source"
+     ]
     },
     {
      "name": "SelectDiscoveryRulePrototypes",
      "wire": "selectDiscoveryRulePrototypes",
      "kind": "output",
      "since": "7.4",
-     "summary": "Return the discovery rule prototypes of the rule in the discoveryRulePrototypes property; supports count."
+     "summary": "Return the discovery rule prototypes of the rule in the discoveryRulePrototypes property; supports count.",
+     "outputFields": [
+      "itemid",
+      "type",
+      "snmp_oid",
+      "hostid",
+      "name",
+      "key_",
+      "delay",
+      "status",
+      "trapper_hosts",
+      "templateid",
+      "params",
+      "ipmi_sensor",
+      "authtype",
+      "username",
+      "password",
+      "publickey",
+      "privatekey",
+      "flags",
+      "interfaceid",
+      "description",
+      "lifetime_type",
+      "lifetime",
+      "enabled_lifetime_type",
+      "enabled_lifetime",
+      "jmx_endpoint",
+      "master_itemid",
+      "timeout",
+      "url",
+      "query_fields",
+      "posts",
+      "status_codes",
+      "follow_redirects",
+      "post_type",
+      "http_proxy",
+      "headers",
+      "retrieve_mode",
+      "request_method",
+      {
+       "wire": "output_format",
+       "since": "8.0"
+      },
+      "ssl_cert_file",
+      "ssl_key_file",
+      "ssl_key_password",
+      "verify_peer",
+      "verify_host",
+      "allow_traps",
+      "parameters",
+      "discover",
+      "uuid",
+      {
+       "wire": "time_shift",
+       "since": "8.0"
+      },
+      {
+       "wire": "lookback_limit",
+       "since": "8.0"
+      },
+      {
+       "wire": "granularity",
+       "since": "8.0"
+      },
+      {
+       "wire": "query",
+       "since": "8.0"
+      }
+     ]
     }
    ]
   },
@@ -17864,28 +18184,241 @@
      "wire": "selectDiscoveryRule",
      "kind": "output",
      "since": "7.4",
-     "summary": "Return a discoveryRule property with the parent LLD rule; it is empty when the parent is itself an LLD rule prototype."
+     "summary": "Return a discoveryRule property with the parent LLD rule; it is empty when the parent is itself an LLD rule prototype.",
+     "outputFields": [
+      "itemid",
+      "type",
+      "snmp_oid",
+      "hostid",
+      "name",
+      "key_",
+      "delay",
+      "status",
+      "trapper_hosts",
+      "templateid",
+      "params",
+      "ipmi_sensor",
+      "authtype",
+      "username",
+      "password",
+      "publickey",
+      "privatekey",
+      "flags",
+      "interfaceid",
+      "description",
+      "lifetime_type",
+      "lifetime",
+      "enabled_lifetime_type",
+      "enabled_lifetime",
+      "jmx_endpoint",
+      "master_itemid",
+      "timeout",
+      "url",
+      "query_fields",
+      "posts",
+      "status_codes",
+      "follow_redirects",
+      "post_type",
+      "http_proxy",
+      "headers",
+      "retrieve_mode",
+      "request_method",
+      {
+       "wire": "output_format",
+       "since": "8.0"
+      },
+      "ssl_cert_file",
+      "ssl_key_file",
+      "ssl_key_password",
+      "verify_peer",
+      "verify_host",
+      "allow_traps",
+      "state",
+      "error",
+      "parameters",
+      "uuid",
+      {
+       "wire": "time_shift",
+       "since": "8.0"
+      },
+      {
+       "wire": "lookback_limit",
+       "since": "8.0"
+      },
+      {
+       "wire": "granularity",
+       "since": "8.0"
+      },
+      {
+       "wire": "query",
+       "since": "8.0"
+      }
+     ]
     },
     {
      "name": "SelectDiscoveryRulePrototype",
      "wire": "selectDiscoveryRulePrototype",
      "kind": "output",
      "since": "7.4",
-     "summary": "Return a discoveryRulePrototype property with the parent LLD rule prototype; it is empty when the parent is an LLD rule."
+     "summary": "Return a discoveryRulePrototype property with the parent LLD rule prototype; it is empty when the parent is an LLD rule.",
+     "outputFields": [
+      "itemid",
+      "type",
+      "snmp_oid",
+      "hostid",
+      "name",
+      "key_",
+      "delay",
+      "status",
+      "trapper_hosts",
+      "templateid",
+      "params",
+      "ipmi_sensor",
+      "authtype",
+      "username",
+      "password",
+      "publickey",
+      "privatekey",
+      "flags",
+      "interfaceid",
+      "description",
+      "lifetime_type",
+      "lifetime",
+      "enabled_lifetime_type",
+      "enabled_lifetime",
+      "jmx_endpoint",
+      "master_itemid",
+      "timeout",
+      "url",
+      "query_fields",
+      "posts",
+      "status_codes",
+      "follow_redirects",
+      "post_type",
+      "http_proxy",
+      "headers",
+      "retrieve_mode",
+      "request_method",
+      {
+       "wire": "output_format",
+       "since": "8.0"
+      },
+      "ssl_cert_file",
+      "ssl_key_file",
+      "ssl_key_password",
+      "verify_peer",
+      "verify_host",
+      "allow_traps",
+      "parameters",
+      "discover",
+      "uuid",
+      {
+       "wire": "time_shift",
+       "since": "8.0"
+      },
+      {
+       "wire": "lookback_limit",
+       "since": "8.0"
+      },
+      {
+       "wire": "granularity",
+       "since": "8.0"
+      },
+      {
+       "wire": "query",
+       "since": "8.0"
+      }
+     ]
     },
     {
      "name": "SelectDiscoveryData",
      "wire": "selectDiscoveryData",
      "kind": "output",
      "since": "7.4",
-     "summary": "Return a discoveryData property with the low-level discovery details of a discovered LLD rule prototype, such as its parent prototype, discovery status and scheduled deletion and disabling times."
+     "summary": "Return a discoveryData property with the low-level discovery details of a discovered LLD rule prototype, such as its parent prototype, discovery status and scheduled deletion and disabling times.",
+     "outputFields": [
+      "parent_itemid",
+      "key_",
+      "status",
+      "ts_delete",
+      "ts_disable",
+      "disable_source"
+     ]
     },
     {
      "name": "SelectDiscoveryRulePrototypes",
      "wire": "selectDiscoveryRulePrototypes",
      "kind": "output",
      "since": "7.4",
-     "summary": "Return a discoveryRulePrototypes property with the child LLD rule prototypes of each prototype; supports count."
+     "summary": "Return a discoveryRulePrototypes property with the child LLD rule prototypes of each prototype; supports count.",
+     "outputFields": [
+      "itemid",
+      "type",
+      "snmp_oid",
+      "hostid",
+      "name",
+      "key_",
+      "delay",
+      "status",
+      "trapper_hosts",
+      "templateid",
+      "params",
+      "ipmi_sensor",
+      "authtype",
+      "username",
+      "password",
+      "publickey",
+      "privatekey",
+      "flags",
+      "interfaceid",
+      "description",
+      "lifetime_type",
+      "lifetime",
+      "enabled_lifetime_type",
+      "enabled_lifetime",
+      "jmx_endpoint",
+      "master_itemid",
+      "timeout",
+      "url",
+      "query_fields",
+      "posts",
+      "status_codes",
+      "follow_redirects",
+      "post_type",
+      "http_proxy",
+      "headers",
+      "retrieve_mode",
+      "request_method",
+      {
+       "wire": "output_format",
+       "since": "8.0"
+      },
+      "ssl_cert_file",
+      "ssl_key_file",
+      "ssl_key_password",
+      "verify_peer",
+      "verify_host",
+      "allow_traps",
+      "parameters",
+      "discover",
+      "uuid",
+      {
+       "wire": "time_shift",
+       "since": "8.0"
+      },
+      {
+       "wire": "lookback_limit",
+       "since": "8.0"
+      },
+      {
+       "wire": "granularity",
+       "since": "8.0"
+      },
+      {
+       "wire": "query",
+       "since": "8.0"
+      }
+     ]
     },
     {
      "name": "LimitSelects",
@@ -20722,13 +21255,53 @@
      "refused": true,
      "replacement": "selectAcknowledges",
      "deprecated": "7.0",
-     "summary": "The 7.0 spelling of <c>selectAcknowledges</c> (<see cref=\"SelectAcknowledges\"/>): the same selection, deprecated in 7.0 (<c>API_DEPRECATED</c>) and refused from 7.4 (<c>CEvent.php</c>)."
+     "summary": "The 7.0 spelling of <c>selectAcknowledges</c> (<see cref=\"SelectAcknowledges\"/>): the same selection, deprecated in 7.0 (<c>API_DEPRECATED</c>) and refused from 7.4 (<c>CEvent.php</c>).",
+     "outputFields": [
+      "acknowledgeid",
+      "userid",
+      "clock",
+      "message",
+      "action",
+      "old_severity",
+      "new_severity",
+      "suppress_until",
+      "taskid",
+      "username",
+      "name",
+      "surname"
+     ]
     },
     {
      "name": "SelectAcknowledges",
      "wire": "selectAcknowledges",
      "kind": "output",
-     "summary": "Return an acknowledges property with the updates made to the event, newest first; supports count."
+     "summary": "Return an acknowledges property with the updates made to the event, newest first; supports count.",
+     "outputFields": [
+      "acknowledgeid",
+      "userid",
+      "clock",
+      "message",
+      "action",
+      "old_severity",
+      "new_severity",
+      "suppress_until",
+      "taskid",
+      "username",
+      "name",
+      "surname",
+      {
+       "wire": "maintenanceid",
+       "since": "8.0"
+      },
+      {
+       "wire": "details",
+       "since": "8.0"
+      },
+      {
+       "wire": "cep_ruleid",
+       "since": "8.0"
+      }
+     ]
     },
     {
      "name": "SelectAlertsAlias",
@@ -20738,19 +21311,79 @@
      "refused": true,
      "replacement": "selectAlerts",
      "deprecated": "7.0",
-     "summary": "The 7.0 spelling of <c>selectAlerts</c> (<see cref=\"SelectAlerts\"/>): the same selection, deprecated in 7.0 (<c>API_DEPRECATED</c>) and refused from 7.4 (<c>CEvent.php</c>)."
+     "summary": "The 7.0 spelling of <c>selectAlerts</c> (<see cref=\"SelectAlerts\"/>): the same selection, deprecated in 7.0 (<c>API_DEPRECATED</c>) and refused from 7.4 (<c>CEvent.php</c>).",
+     "outputFields": [
+      "alertid",
+      "actionid",
+      "userid",
+      "clock",
+      "mediatypeid",
+      "sendto",
+      "subject",
+      "message",
+      "status",
+      "retries",
+      "error",
+      "esc_step",
+      "alerttype",
+      "p_eventid",
+      "acknowledgeid"
+     ]
     },
     {
      "name": "SelectAlerts",
      "wire": "selectAlerts",
      "kind": "output",
-     "summary": "Adds the alerts the event produced under `alerts`, newest first."
+     "summary": "Adds the alerts the event produced under `alerts`, newest first.",
+     "outputFields": [
+      "alertid",
+      "actionid",
+      "userid",
+      "clock",
+      "mediatypeid",
+      "sendto",
+      "subject",
+      "message",
+      "status",
+      "retries",
+      "error",
+      "esc_step",
+      "alerttype",
+      "p_eventid",
+      "acknowledgeid"
+     ]
     },
     {
      "name": "SelectHosts",
      "wire": "selectHosts",
      "kind": "output",
-     "summary": "Adds, under `hosts`, the hosts holding the event's source object. Works for trigger, item and LLD rule events."
+     "summary": "Adds, under `hosts`, the hosts holding the event's source object. Works for trigger, item and LLD rule events.",
+     "outputFields": [
+      "hostid",
+      "host",
+      "monitored_by",
+      "proxyid",
+      "proxy_groupid",
+      "assigned_proxyid",
+      "status",
+      "ipmi_authtype",
+      "ipmi_privilege",
+      "ipmi_username",
+      "ipmi_password",
+      "maintenanceid",
+      "maintenance_status",
+      "maintenance_type",
+      "maintenance_from",
+      "name",
+      "flags",
+      "description",
+      "tls_connect",
+      "tls_accept",
+      "tls_issuer",
+      "tls_subject",
+      "inventory_mode",
+      "active_available"
+     ]
     },
     {
      "name": "SelectRelatedObject",
@@ -20762,13 +21395,26 @@
      "name": "SelectSuppressionData",
      "wire": "selectSuppressionData",
      "kind": "output",
-     "summary": "Return a suppression_data property with the active maintenances and manual suppressions of the event."
+     "summary": "Return a suppression_data property with the active maintenances and manual suppressions of the event.",
+     "outputFields": [
+      "maintenanceid",
+      "suppress_until",
+      "userid",
+      {
+       "wire": "cep_ruleid",
+       "since": "8.0"
+      }
+     ]
     },
     {
      "name": "SelectTags",
      "wire": "selectTags",
      "kind": "output",
-     "summary": "Return a tags property with the tags of the event."
+     "summary": "Return a tags property with the tags of the event.",
+     "outputFields": [
+      "tag",
+      "value"
+     ]
     },
     {
      "name": "SortField",
@@ -21373,14 +22019,90 @@
      "name": "SelectDiscoveryRule",
      "wire": "selectDiscoveryRule",
      "kind": "output",
-     "summary": "Return the discovery rule that created the graph in the discoveryRule property."
+     "summary": "Return the discovery rule that created the graph in the discoveryRule property.",
+     "outputFields": [
+      "itemid",
+      "type",
+      "snmp_oid",
+      "hostid",
+      "name",
+      "key_",
+      "delay",
+      "status",
+      "trapper_hosts",
+      "templateid",
+      "params",
+      "ipmi_sensor",
+      "authtype",
+      "username",
+      "password",
+      "publickey",
+      "privatekey",
+      "flags",
+      "interfaceid",
+      "description",
+      "lifetime_type",
+      "lifetime",
+      "enabled_lifetime_type",
+      "enabled_lifetime",
+      "jmx_endpoint",
+      "master_itemid",
+      "timeout",
+      "url",
+      "query_fields",
+      "posts",
+      "status_codes",
+      "follow_redirects",
+      "post_type",
+      "http_proxy",
+      "headers",
+      "retrieve_mode",
+      "request_method",
+      {
+       "wire": "output_format",
+       "since": "8.0"
+      },
+      "ssl_cert_file",
+      "ssl_key_file",
+      "ssl_key_password",
+      "verify_peer",
+      "verify_host",
+      "allow_traps",
+      "state",
+      "error",
+      "parameters",
+      "uuid",
+      {
+       "wire": "time_shift",
+       "since": "8.0"
+      },
+      {
+       "wire": "lookback_limit",
+       "since": "8.0"
+      },
+      {
+       "wire": "granularity",
+       "since": "8.0"
+      },
+      {
+       "wire": "query",
+       "since": "8.0"
+      }
+     ],
+     "outputFieldsSince": "7.4"
     },
     {
      "name": "SelectGraphDiscovery",
      "wire": "selectGraphDiscovery",
      "kind": "output",
      "deprecated": "7.4",
-     "summary": "Deprecated; returns the discovery data of a discovered graph in the graphDiscovery property. Use SelectDiscoveryData instead."
+     "summary": "Deprecated; returns the discovery data of a discovered graph in the graphDiscovery property. Use SelectDiscoveryData instead.",
+     "outputFields": [
+      "parent_graphid",
+      "status",
+      "ts_delete"
+     ],
+     "outputFieldsSince": "7.4"
     },
     {
      "name": "CountOutput",
@@ -21423,7 +22145,12 @@
      "wire": "selectDiscoveryData",
      "kind": "output",
      "since": "7.4",
-     "summary": "Return the discovery data of a discovered graph, such as the parent prototype, status and deletion time, in the discoveryData property."
+     "summary": "Return the discovery data of a discovered graph, such as the parent prototype, status and deletion time, in the discoveryData property.",
+     "outputFields": [
+      "parent_graphid",
+      "status",
+      "ts_delete"
+     ]
     }
    ]
   },
@@ -22134,7 +22861,77 @@
      "name": "SelectDiscoveryRule",
      "wire": "selectDiscoveryRule",
      "kind": "output",
-     "summary": "Return the low-level discovery rule that the graph prototype belongs to in a discoveryRule property."
+     "summary": "Return the low-level discovery rule that the graph prototype belongs to in a discoveryRule property.",
+     "outputFields": [
+      "itemid",
+      "type",
+      "snmp_oid",
+      "hostid",
+      "name",
+      "key_",
+      "delay",
+      "status",
+      "trapper_hosts",
+      "templateid",
+      "params",
+      "ipmi_sensor",
+      "authtype",
+      "username",
+      "password",
+      "publickey",
+      "privatekey",
+      "flags",
+      "interfaceid",
+      "description",
+      "lifetime_type",
+      "lifetime",
+      "enabled_lifetime_type",
+      "enabled_lifetime",
+      "jmx_endpoint",
+      "master_itemid",
+      "timeout",
+      "url",
+      "query_fields",
+      "posts",
+      "status_codes",
+      "follow_redirects",
+      "post_type",
+      "http_proxy",
+      "headers",
+      "retrieve_mode",
+      "request_method",
+      {
+       "wire": "output_format",
+       "since": "8.0"
+      },
+      "ssl_cert_file",
+      "ssl_key_file",
+      "ssl_key_password",
+      "verify_peer",
+      "verify_host",
+      "allow_traps",
+      "state",
+      "error",
+      "parameters",
+      "uuid",
+      {
+       "wire": "time_shift",
+       "since": "8.0"
+      },
+      {
+       "wire": "lookback_limit",
+       "since": "8.0"
+      },
+      {
+       "wire": "granularity",
+       "since": "8.0"
+      },
+      {
+       "wire": "query",
+       "since": "8.0"
+      }
+     ],
+     "outputFieldsSince": "7.4"
     },
     {
      "name": "CountOutput",
@@ -22177,14 +22974,87 @@
      "wire": "selectDiscoveryRulePrototype",
      "kind": "output",
      "since": "7.4",
-     "summary": "Return the parent low-level discovery rule prototype of the graph prototype in a discoveryRulePrototype property."
+     "summary": "Return the parent low-level discovery rule prototype of the graph prototype in a discoveryRulePrototype property.",
+     "outputFields": [
+      "itemid",
+      "type",
+      "snmp_oid",
+      "hostid",
+      "name",
+      "key_",
+      "delay",
+      "status",
+      "trapper_hosts",
+      "templateid",
+      "params",
+      "ipmi_sensor",
+      "authtype",
+      "username",
+      "password",
+      "publickey",
+      "privatekey",
+      "flags",
+      "interfaceid",
+      "description",
+      "lifetime_type",
+      "lifetime",
+      "enabled_lifetime_type",
+      "enabled_lifetime",
+      "jmx_endpoint",
+      "master_itemid",
+      "timeout",
+      "url",
+      "query_fields",
+      "posts",
+      "status_codes",
+      "follow_redirects",
+      "post_type",
+      "http_proxy",
+      "headers",
+      "retrieve_mode",
+      "request_method",
+      {
+       "wire": "output_format",
+       "since": "8.0"
+      },
+      "ssl_cert_file",
+      "ssl_key_file",
+      "ssl_key_password",
+      "verify_peer",
+      "verify_host",
+      "allow_traps",
+      "parameters",
+      "discover",
+      "uuid",
+      {
+       "wire": "time_shift",
+       "since": "8.0"
+      },
+      {
+       "wire": "lookback_limit",
+       "since": "8.0"
+      },
+      {
+       "wire": "granularity",
+       "since": "8.0"
+      },
+      {
+       "wire": "query",
+       "since": "8.0"
+      }
+     ]
     },
     {
      "name": "SelectDiscoveryData",
      "wire": "selectDiscoveryData",
      "kind": "output",
      "since": "7.4",
-     "summary": "Return, for a discovered graph prototype, the link to the prototype it was discovered from and its discovery status in a discoveryData property."
+     "summary": "Return, for a discovered graph prototype, the link to the prototype it was discovered from and its discovery status in a discoveryData property.",
+     "outputFields": [
+      "parent_graphid",
+      "status",
+      "ts_delete"
+     ]
     }
    ]
   },
@@ -23548,7 +24418,13 @@
      "name": "SelectPages",
      "wire": "selectPages",
      "kind": "output",
-     "summary": "Return a pages property with the dashboard pages and their widgets."
+     "summary": "Return a pages property with the dashboard pages and their widgets.",
+     "outputFields": [
+      "dashboard_pageid",
+      "name",
+      "display_period",
+      "widgets"
+     ]
     },
     {
      "name": "CountOutput",
@@ -23827,7 +24703,20 @@
      "name": "SelectInheritedTags",
      "wire": "selectInheritedTags",
      "kind": "output",
-     "summary": "Return an inheritedTags property with the tags found on the templates linked to the host."
+     "summary": "Return an inheritedTags property with the tags found on the templates linked to the host.",
+     "outputFields": [
+      "tag",
+      "value",
+      {
+       "wire": "object",
+       "since": "8.0"
+      },
+      {
+       "wire": "objectid",
+       "since": "8.0"
+      }
+     ],
+     "outputFieldsSince": "7.4"
     },
     {
      "name": "Severities",
@@ -23845,25 +24734,51 @@
      "name": "SelectTags",
      "wire": "selectTags",
      "kind": "output",
-     "summary": "Adds the host's tags under `tags`."
+     "summary": "Adds the host's tags under `tags`.",
+     "outputFields": [
+      "tag",
+      "value",
+      "automatic"
+     ]
     },
     {
      "name": "SelectValueMaps",
      "wire": "selectValueMaps",
      "kind": "output",
-     "summary": "Return a valuemaps property with the value maps defined on the host."
+     "summary": "Return a valuemaps property with the value maps defined on the host.",
+     "outputFields": [
+      "valuemapid",
+      "name",
+      "mappings"
+     ]
     },
     {
      "name": "SelectParentTemplates",
      "wire": "selectParentTemplates",
      "kind": "output",
-     "summary": "Return a parentTemplates property with the templates linked to the host, including how each was linked. Supports count."
+     "summary": "Return a parentTemplates property with the templates linked to the host, including how each was linked. Supports count.",
+     "outputFields": [
+      "templateid",
+      "host",
+      "name",
+      "description",
+      "uuid",
+      "link_type"
+     ]
     },
     {
      "name": "SelectMacros",
      "wire": "selectMacros",
      "kind": "output",
-     "summary": "Return a macros property with the host's user macros."
+     "summary": "Return a macros property with the host's user macros.",
+     "outputFields": [
+      "hostmacroid",
+      "macro",
+      "value",
+      "type",
+      "description",
+      "automatic"
+     ]
     },
     {
      "name": "GroupIds",
@@ -24116,7 +25031,75 @@
      "wire": "selectDiscoveries",
      "kind": "output",
      "deprecated": "7.4",
-     "summary": "Deprecated: adds the host's low-level discovery rules under `discoveries`. Supports count. Use the discovery rules subselect instead."
+     "summary": "Deprecated: adds the host's low-level discovery rules under `discoveries`. Supports count. Use the discovery rules subselect instead.",
+     "outputFields": [
+      "itemid",
+      "type",
+      "snmp_oid",
+      "name",
+      "key_",
+      "delay",
+      "status",
+      "trapper_hosts",
+      "templateid",
+      "params",
+      "ipmi_sensor",
+      "authtype",
+      "username",
+      "password",
+      "publickey",
+      "privatekey",
+      "flags",
+      "interfaceid",
+      "description",
+      "lifetime_type",
+      "lifetime",
+      "enabled_lifetime_type",
+      "enabled_lifetime",
+      "jmx_endpoint",
+      "master_itemid",
+      "timeout",
+      "url",
+      "query_fields",
+      "posts",
+      "status_codes",
+      "follow_redirects",
+      "post_type",
+      "http_proxy",
+      "headers",
+      "retrieve_mode",
+      "request_method",
+      {
+       "wire": "output_format",
+       "since": "8.0"
+      },
+      "ssl_cert_file",
+      "ssl_key_file",
+      "ssl_key_password",
+      "verify_peer",
+      "verify_host",
+      "allow_traps",
+      "state",
+      "error",
+      "parameters",
+      {
+       "wire": "time_shift",
+       "since": "8.0"
+      },
+      {
+       "wire": "lookback_limit",
+       "since": "8.0"
+      },
+      {
+       "wire": "granularity",
+       "since": "8.0"
+      },
+      {
+       "wire": "query",
+       "since": "8.0"
+      }
+     ],
+     "outputFieldsSince": "7.4"
     },
     {
      "name": "SelectTriggers",
@@ -24158,14 +25141,92 @@
      "name": "SelectDiscoveryRule",
      "wire": "selectDiscoveryRule",
      "kind": "output",
-     "summary": "Adds the low-level discovery rule that created the host under `discoveryRule`."
+     "summary": "Adds the low-level discovery rule that created the host under `discoveryRule`.",
+     "outputFields": [
+      "itemid",
+      "type",
+      "snmp_oid",
+      "hostid",
+      "name",
+      "key_",
+      "delay",
+      "status",
+      "trapper_hosts",
+      "templateid",
+      "params",
+      "ipmi_sensor",
+      "authtype",
+      "username",
+      "password",
+      "publickey",
+      "privatekey",
+      "flags",
+      "interfaceid",
+      "description",
+      "lifetime_type",
+      "lifetime",
+      "enabled_lifetime_type",
+      "enabled_lifetime",
+      "jmx_endpoint",
+      "master_itemid",
+      "timeout",
+      "url",
+      "query_fields",
+      "posts",
+      "status_codes",
+      "follow_redirects",
+      "post_type",
+      "http_proxy",
+      "headers",
+      "retrieve_mode",
+      "request_method",
+      {
+       "wire": "output_format",
+       "since": "8.0"
+      },
+      "ssl_cert_file",
+      "ssl_key_file",
+      "ssl_key_password",
+      "verify_peer",
+      "verify_host",
+      "allow_traps",
+      "state",
+      "error",
+      "parameters",
+      {
+       "wire": "time_shift",
+       "since": "8.0"
+      },
+      {
+       "wire": "lookback_limit",
+       "since": "8.0"
+      },
+      {
+       "wire": "granularity",
+       "since": "8.0"
+      },
+      {
+       "wire": "query",
+       "since": "8.0"
+      }
+     ],
+     "outputFieldsSince": "7.4"
     },
     {
      "name": "SelectHostDiscovery",
      "wire": "selectHostDiscovery",
      "kind": "output",
      "deprecated": "7.4",
-     "summary": "Deprecated: return a hostDiscovery property linking a discovered host to its host prototype. Use the discovery data subselect instead."
+     "summary": "Deprecated: return a hostDiscovery property linking a discovered host to its host prototype. Use the discovery data subselect instead.",
+     "outputFields": [
+      "host",
+      "parent_hostid",
+      "status",
+      "ts_delete",
+      "ts_disable",
+      "disable_source"
+     ],
+     "outputFieldsSince": "7.4"
     },
     {
      "name": "CountOutput",
@@ -24214,14 +25275,89 @@
      "wire": "selectDiscoveryData",
      "kind": "output",
      "since": "7.4",
-     "summary": "Return a discoveryData property linking a discovered host to the host prototype it came from, with its discovery status and pending delete or disable times."
+     "summary": "Return a discoveryData property linking a discovered host to the host prototype it came from, with its discovery status and pending delete or disable times.",
+     "outputFields": [
+      "host",
+      "parent_hostid",
+      "status",
+      "ts_delete",
+      "ts_disable",
+      "disable_source"
+     ]
     },
     {
      "name": "SelectDiscoveryRules",
      "wire": "selectDiscoveryRules",
      "kind": "output",
      "since": "7.4",
-     "summary": "Return a discoveryRules property with the host's low-level discovery rules. Supports count."
+     "summary": "Return a discoveryRules property with the host's low-level discovery rules. Supports count.",
+     "outputFields": [
+      "itemid",
+      "type",
+      "snmp_oid",
+      "name",
+      "key_",
+      "delay",
+      "status",
+      "trapper_hosts",
+      "templateid",
+      "params",
+      "ipmi_sensor",
+      "authtype",
+      "username",
+      "password",
+      "publickey",
+      "privatekey",
+      "flags",
+      "interfaceid",
+      "description",
+      "lifetime_type",
+      "lifetime",
+      "enabled_lifetime_type",
+      "enabled_lifetime",
+      "jmx_endpoint",
+      "master_itemid",
+      "timeout",
+      "url",
+      "query_fields",
+      "posts",
+      "status_codes",
+      "follow_redirects",
+      "post_type",
+      "http_proxy",
+      "headers",
+      "retrieve_mode",
+      "request_method",
+      {
+       "wire": "output_format",
+       "since": "8.0"
+      },
+      "ssl_cert_file",
+      "ssl_key_file",
+      "ssl_key_password",
+      "verify_peer",
+      "verify_host",
+      "allow_traps",
+      "state",
+      "error",
+      "parameters",
+      {
+       "wire": "time_shift",
+       "since": "8.0"
+      },
+      {
+       "wire": "lookback_limit",
+       "since": "8.0"
+      },
+      {
+       "wire": "granularity",
+       "since": "8.0"
+      },
+      {
+       "wire": "query",
+       "since": "8.0"
+      }
+     ]
     }
    ]
   },
@@ -24539,26 +25675,151 @@
      "name": "SelectHosts",
      "wire": "selectHosts",
      "kind": "output",
-     "summary": "Return the hosts in the group in the hosts property; supports count."
+     "summary": "Return the hosts in the group in the hosts property; supports count.",
+     "outputFields": [
+      "hostid",
+      "host",
+      "name",
+      "description",
+      "proxyid",
+      "status",
+      "ipmi_authtype",
+      "ipmi_privilege",
+      "ipmi_password",
+      "ipmi_username",
+      "inventory_mode",
+      "tls_connect",
+      "tls_accept",
+      "tls_psk_identity",
+      "tls_psk",
+      "tls_issuer",
+      "tls_subject",
+      "maintenanceid",
+      "maintenance_type",
+      "maintenance_from",
+      "maintenance_status",
+      "flags"
+     ]
     },
     {
      "name": "SelectGroupDiscoveries",
      "wire": "selectGroupDiscoveries",
      "kind": "output",
      "deprecated": "7.4",
-     "summary": "Deprecated; returns the discovery data of a discovered host group in the groupDiscoveries property. Use SelectDiscoveryData instead."
+     "summary": "Deprecated; returns the discovery data of a discovered host group in the groupDiscoveries property. Use SelectDiscoveryData instead.",
+     "outputFields": [
+      "parent_group_prototypeid",
+      "name",
+      "ts_delete",
+      "status",
+      {
+       "wire": "lastcheck",
+       "removed": "7.4"
+      }
+     ]
     },
     {
      "name": "SelectDiscoveryRules",
      "wire": "selectDiscoveryRules",
      "kind": "output",
-     "summary": "Return the discovery rules that created the host group in the discoveryRules property."
+     "summary": "Return the discovery rules that created the host group in the discoveryRules property.",
+     "outputFields": [
+      "itemid",
+      "type",
+      "snmp_oid",
+      "hostid",
+      "name",
+      "key_",
+      "delay",
+      "status",
+      "trapper_hosts",
+      "templateid",
+      "params",
+      "ipmi_sensor",
+      "authtype",
+      "username",
+      "password",
+      "publickey",
+      "privatekey",
+      {
+       "wire": "flags",
+       "since": "7.4"
+      },
+      "interfaceid",
+      "description",
+      {
+       "wire": "lifetime_type",
+       "since": "7.4"
+      },
+      "lifetime",
+      {
+       "wire": "enabled_lifetime_type",
+       "since": "7.4"
+      },
+      {
+       "wire": "enabled_lifetime",
+       "since": "7.4"
+      },
+      "jmx_endpoint",
+      "master_itemid",
+      "timeout",
+      "url",
+      "query_fields",
+      "posts",
+      "status_codes",
+      "follow_redirects",
+      "post_type",
+      "http_proxy",
+      "headers",
+      "retrieve_mode",
+      "request_method",
+      {
+       "wire": "output_format",
+       "since": "8.0"
+      },
+      "ssl_cert_file",
+      "ssl_key_file",
+      "ssl_key_password",
+      "verify_peer",
+      "verify_host",
+      "allow_traps",
+      "state",
+      "error",
+      "parameters",
+      {
+       "wire": "time_shift",
+       "since": "8.0"
+      },
+      {
+       "wire": "lookback_limit",
+       "since": "8.0"
+      },
+      {
+       "wire": "granularity",
+       "since": "8.0"
+      },
+      {
+       "wire": "query",
+       "since": "8.0"
+      }
+     ]
     },
     {
      "name": "SelectHostPrototypes",
      "wire": "selectHostPrototypes",
      "kind": "output",
-     "summary": "Return the host prototypes that create the host group in the hostPrototypes property."
+     "summary": "Return the host prototypes that create the host group in the hostPrototypes property.",
+     "outputFields": [
+      "hostid",
+      "host",
+      "name",
+      "status",
+      "templateid",
+      "inventory_mode",
+      "discover",
+      "custom_interfaces",
+      "uuid"
+     ]
     },
     {
      "name": "CountOutput",
@@ -24607,7 +25868,13 @@
      "wire": "selectDiscoveryData",
      "kind": "output",
      "since": "7.4",
-     "summary": "Return the discovery data of a discovered host group, such as the parent group prototype and the deletion schedule, in the discoveryData property."
+     "summary": "Return the discovery data of a discovered host group, such as the parent group prototype and the deletion schedule, in the discoveryData property.",
+     "outputFields": [
+      "parent_group_prototypeid",
+      "name",
+      "ts_delete",
+      "status"
+     ]
     }
    ]
   },
@@ -27215,49 +28482,286 @@
      "name": "SelectGroupLinks",
      "wire": "selectGroupLinks",
      "kind": "output",
-     "summary": "Return a groupLinks property with the host groups created hosts are added to."
+     "summary": "Return a groupLinks property with the host groups created hosts are added to.",
+     "outputFields": [
+      "groupid"
+     ]
     },
     {
      "name": "SelectGroupPrototypes",
      "wire": "selectGroupPrototypes",
      "kind": "output",
-     "summary": "Adds the host prototype's group prototypes under `groupPrototypes`."
+     "summary": "Adds the host prototype's group prototypes under `groupPrototypes`.",
+     "outputFields": [
+      "group_prototypeid",
+      "name"
+     ]
     },
     {
      "name": "SelectDiscoveryRule",
      "wire": "selectDiscoveryRule",
      "kind": "output",
-     "summary": "Adds the owning low-level discovery rule of the host prototype under `discoveryRule`."
+     "summary": "Adds the owning low-level discovery rule of the host prototype under `discoveryRule`.",
+     "outputFields": [
+      "itemid",
+      "type",
+      "snmp_oid",
+      "hostid",
+      "name",
+      "key_",
+      "delay",
+      "status",
+      "trapper_hosts",
+      "templateid",
+      "params",
+      "ipmi_sensor",
+      "authtype",
+      "username",
+      "password",
+      "publickey",
+      "privatekey",
+      "flags",
+      "interfaceid",
+      "description",
+      "lifetime_type",
+      "lifetime",
+      "enabled_lifetime_type",
+      "enabled_lifetime",
+      "jmx_endpoint",
+      "master_itemid",
+      "timeout",
+      "url",
+      "query_fields",
+      "posts",
+      "status_codes",
+      "follow_redirects",
+      "post_type",
+      "http_proxy",
+      "headers",
+      "retrieve_mode",
+      "request_method",
+      {
+       "wire": "output_format",
+       "removed": "7.4"
+      },
+      {
+       "wire": "output_format",
+       "since": "8.0"
+      },
+      "ssl_cert_file",
+      "ssl_key_file",
+      "ssl_key_password",
+      "verify_peer",
+      "verify_host",
+      "allow_traps",
+      {
+       "wire": "state",
+       "since": "7.4"
+      },
+      {
+       "wire": "error",
+       "since": "7.4"
+      },
+      {
+       "wire": "parameters",
+       "since": "7.4"
+      },
+      "uuid",
+      {
+       "wire": "time_shift",
+       "since": "8.0"
+      },
+      {
+       "wire": "lookback_limit",
+       "since": "8.0"
+      },
+      {
+       "wire": "granularity",
+       "since": "8.0"
+      },
+      {
+       "wire": "query",
+       "since": "8.0"
+      },
+      {
+       "wire": "history",
+       "removed": "7.4"
+      },
+      {
+       "wire": "trends",
+       "removed": "7.4"
+      },
+      {
+       "wire": "value_type",
+       "removed": "7.4"
+      },
+      {
+       "wire": "units",
+       "removed": "7.4"
+      },
+      {
+       "wire": "formula",
+       "removed": "7.4"
+      },
+      {
+       "wire": "logtimefmt",
+       "removed": "7.4"
+      },
+      {
+       "wire": "valuemapid",
+       "removed": "7.4"
+      },
+      {
+       "wire": "inventory_link",
+       "removed": "7.4"
+      },
+      {
+       "wire": "evaltype",
+       "removed": "7.4"
+      },
+      {
+       "wire": "discover",
+       "removed": "7.4"
+      }
+     ]
     },
     {
      "name": "SelectParentHost",
      "wire": "selectParentHost",
      "kind": "output",
-     "summary": "Adds the owning host of the host prototype under `parentHost`."
+     "summary": "Adds the owning host of the host prototype under `parentHost`.",
+     "outputFields": [
+      "hostid",
+      "proxyid",
+      "host",
+      "status",
+      "ipmi_authtype",
+      "ipmi_privilege",
+      "ipmi_username",
+      "ipmi_password",
+      "maintenanceid",
+      "maintenance_status",
+      "maintenance_type",
+      "maintenance_from",
+      "name",
+      "flags",
+      "templateid",
+      "description",
+      "tls_connect",
+      "tls_accept",
+      "tls_issuer",
+      "tls_subject",
+      "tls_psk_identity",
+      "tls_psk",
+      "discover",
+      "custom_interfaces",
+      "uuid",
+      "name_upper",
+      "vendor_name",
+      "vendor_version",
+      "proxy_groupid",
+      "monitored_by",
+      {
+       "wire": "wizard_ready",
+       "since": "7.4"
+      },
+      {
+       "wire": "readme",
+       "since": "7.4"
+      }
+     ]
     },
     {
      "name": "SelectInterfaces",
      "wire": "selectInterfaces",
      "kind": "output",
-     "summary": "Return an interfaces property with the custom interfaces of the host prototype."
+     "summary": "Return an interfaces property with the custom interfaces of the host prototype.",
+     "outputFields": [
+      "type",
+      "useip",
+      "ip",
+      "dns",
+      "port",
+      "main",
+      "details"
+     ]
     },
     {
      "name": "SelectTemplates",
      "wire": "selectTemplates",
      "kind": "output",
-     "summary": "Adds the host prototype's linked templates under `templates`. Supports count."
+     "summary": "Adds the host prototype's linked templates under `templates`. Supports count.",
+     "outputFields": [
+      "hostid",
+      "proxyid",
+      "host",
+      "status",
+      "ipmi_authtype",
+      "ipmi_privilege",
+      "ipmi_username",
+      "ipmi_password",
+      "maintenanceid",
+      "maintenance_status",
+      "maintenance_type",
+      "maintenance_from",
+      "name",
+      "flags",
+      "templateid",
+      "description",
+      "tls_connect",
+      "tls_accept",
+      "tls_issuer",
+      "tls_subject",
+      "tls_psk_identity",
+      "tls_psk",
+      "discover",
+      "custom_interfaces",
+      "uuid",
+      "name_upper",
+      "vendor_name",
+      "vendor_version",
+      "proxy_groupid",
+      "monitored_by",
+      {
+       "wire": "wizard_ready",
+       "since": "7.4"
+      },
+      {
+       "wire": "readme",
+       "since": "7.4"
+      }
+     ]
     },
     {
      "name": "SelectMacros",
      "wire": "selectMacros",
      "kind": "output",
-     "summary": "Return a macros property with the user macros of the host prototype."
+     "summary": "Return a macros property with the user macros of the host prototype.",
+     "outputFields": [
+      "hostmacroid",
+      "macro",
+      "value",
+      "type",
+      "description",
+      {
+       "wire": "hostid",
+       "removed": "7.4"
+      },
+      {
+       "wire": "automatic",
+       "removed": "7.4"
+      }
+     ]
     },
     {
      "name": "SelectTags",
      "wire": "selectTags",
      "kind": "output",
-     "summary": "Adds the host prototype's tags under `tags`."
+     "summary": "Adds the host prototype's tags under `tags`.",
+     "outputFields": [
+      "tag",
+      "value"
+     ]
     },
     {
      "name": "SortField",
@@ -27300,21 +28804,103 @@
      "wire": "selectDiscoveryRulePrototype",
      "kind": "output",
      "since": "7.4",
-     "summary": "Return a discoveryRulePrototype property with the parent low-level discovery rule prototype the host prototype belongs to."
+     "summary": "Return a discoveryRulePrototype property with the parent low-level discovery rule prototype the host prototype belongs to.",
+     "outputFields": [
+      "itemid",
+      "type",
+      "snmp_oid",
+      "hostid",
+      "name",
+      "key_",
+      "delay",
+      "status",
+      "trapper_hosts",
+      "templateid",
+      "params",
+      "ipmi_sensor",
+      "authtype",
+      "username",
+      "password",
+      "publickey",
+      "privatekey",
+      "flags",
+      "interfaceid",
+      "description",
+      "lifetime_type",
+      "lifetime",
+      "enabled_lifetime_type",
+      "enabled_lifetime",
+      "jmx_endpoint",
+      "master_itemid",
+      "timeout",
+      "url",
+      "query_fields",
+      "posts",
+      "status_codes",
+      "follow_redirects",
+      "post_type",
+      "http_proxy",
+      "headers",
+      "retrieve_mode",
+      "request_method",
+      {
+       "wire": "output_format",
+       "since": "8.0"
+      },
+      "ssl_cert_file",
+      "ssl_key_file",
+      "ssl_key_password",
+      "verify_peer",
+      "verify_host",
+      "allow_traps",
+      "parameters",
+      "discover",
+      "uuid",
+      {
+       "wire": "time_shift",
+       "since": "8.0"
+      },
+      {
+       "wire": "lookback_limit",
+       "since": "8.0"
+      },
+      {
+       "wire": "granularity",
+       "since": "8.0"
+      },
+      {
+       "wire": "query",
+       "since": "8.0"
+      }
+     ]
     },
     {
      "name": "SelectDiscoveryData",
      "wire": "selectDiscoveryData",
      "kind": "output",
      "since": "7.4",
-     "summary": "Return a discoveryData property linking a discovered host prototype to the prototype it came from, with its discovery status and pending delete or disable times."
+     "summary": "Return a discoveryData property linking a discovered host prototype to the prototype it came from, with its discovery status and pending delete or disable times.",
+     "outputFields": [
+      "host",
+      "parent_hostid",
+      "status",
+      "ts_delete",
+      "ts_disable",
+      "disable_source"
+     ]
     },
     {
      "name": "SelectInheritedTags",
      "wire": "selectInheritedTags",
      "kind": "output",
      "since": "8.0",
-     "summary": "Return an inheritedTags property with the tags found on the linked templates."
+     "summary": "Return an inheritedTags property with the tags found on the linked templates.",
+     "outputFields": [
+      "tag",
+      "value",
+      "object",
+      "objectid"
+     ]
     }
    ]
   },
@@ -28736,7 +30322,12 @@
      "name": "SelectTags",
      "wire": "selectTags",
      "kind": "output",
-     "summary": "Return a tags property with the tags of the web scenario."
+     "summary": "Return a tags property with the tags of the web scenario.",
+     "outputFields": [
+      "tag",
+      "value"
+     ],
+     "outputFieldsSince": "8.0"
     },
     {
      "name": "CountOutput",
@@ -28786,7 +30377,13 @@
      "wire": "selectInheritedTags",
      "kind": "output",
      "since": "8.0",
-     "summary": "Return an inheritedTags property with the tags found on the template, host and linked templates."
+     "summary": "Return an inheritedTags property with the tags found on the template, host and linked templates.",
+     "outputFields": [
+      "tag",
+      "value",
+      "object",
+      "objectid"
+     ]
     }
    ]
   },
@@ -30684,7 +32281,12 @@
      "name": "SelectValueMap",
      "wire": "selectValueMap",
      "kind": "output",
-     "summary": "Return the value map of each item in the valuemap property."
+     "summary": "Return the value map of each item in the valuemap property.",
+     "outputFields": [
+      "valuemapid",
+      "name",
+      "mappings"
+     ]
     },
     {
      "name": "EvalType",
@@ -30853,7 +32455,12 @@
      "name": "SelectTags",
      "wire": "selectTags",
      "kind": "output",
-     "summary": "Return the tags of each item in the tags property."
+     "summary": "Return the tags of each item in the tags property.",
+     "outputFields": [
+      "tag",
+      "value"
+     ],
+     "outputFieldsSince": "8.0"
     },
     {
      "name": "SelectTriggers",
@@ -30871,14 +32478,93 @@
      "name": "SelectDiscoveryRule",
      "wire": "selectDiscoveryRule",
      "kind": "output",
-     "summary": "Adds, under `discoveryRule`, the low-level discovery rule that produced each item."
+     "summary": "Adds, under `discoveryRule`, the low-level discovery rule that produced each item.",
+     "outputFields": [
+      "itemid",
+      "type",
+      "snmp_oid",
+      "hostid",
+      "name",
+      "key_",
+      "delay",
+      "status",
+      "trapper_hosts",
+      "templateid",
+      "params",
+      "ipmi_sensor",
+      "authtype",
+      "username",
+      "password",
+      "publickey",
+      "privatekey",
+      "flags",
+      "interfaceid",
+      "description",
+      "lifetime_type",
+      "lifetime",
+      "enabled_lifetime_type",
+      "enabled_lifetime",
+      "jmx_endpoint",
+      "master_itemid",
+      "timeout",
+      "url",
+      "query_fields",
+      "posts",
+      "status_codes",
+      "follow_redirects",
+      "post_type",
+      "http_proxy",
+      "headers",
+      "retrieve_mode",
+      "request_method",
+      {
+       "wire": "output_format",
+       "since": "8.0"
+      },
+      "ssl_cert_file",
+      "ssl_key_file",
+      "ssl_key_password",
+      "verify_peer",
+      "verify_host",
+      "allow_traps",
+      "state",
+      "error",
+      "parameters",
+      "uuid",
+      {
+       "wire": "time_shift",
+       "since": "8.0"
+      },
+      {
+       "wire": "lookback_limit",
+       "since": "8.0"
+      },
+      {
+       "wire": "granularity",
+       "since": "8.0"
+      },
+      {
+       "wire": "query",
+       "since": "8.0"
+      }
+     ],
+     "outputFieldsSince": "7.4"
     },
     {
      "name": "SelectItemDiscovery",
      "wire": "selectItemDiscovery",
      "kind": "output",
      "deprecated": "7.4",
-     "summary": "Return the discovery data of each item in the itemDiscovery property. Deprecated; use the discovery data selection instead."
+     "summary": "Return the discovery data of each item in the itemDiscovery property. Deprecated; use the discovery data selection instead.",
+     "outputFields": [
+      "parent_itemid",
+      "key_",
+      "status",
+      "ts_delete",
+      "ts_disable",
+      "disable_source"
+     ],
+     "outputFieldsSince": "7.4"
     },
     {
      "name": "SelectPreprocessing",
@@ -30933,7 +32619,15 @@
      "wire": "selectDiscoveryData",
      "kind": "output",
      "since": "7.4",
-     "summary": "Return the discovery data of each item in the discoveryData property, which links a discovered item to the item prototype it was created from."
+     "summary": "Return the discovery data of each item in the discoveryData property, which links a discovered item to the item prototype it was created from.",
+     "outputFields": [
+      "parent_itemid",
+      "key_",
+      "status",
+      "ts_delete",
+      "ts_disable",
+      "disable_source"
+     ]
     },
     {
      "name": "InheritedTags",
@@ -30947,7 +32641,13 @@
      "wire": "selectInheritedTags",
      "kind": "output",
      "since": "8.0",
-     "summary": "Return the tags that each item inherits from its host, template and linked templates in the inheritedTags property."
+     "summary": "Return the tags that each item inherits from its host, template and linked templates in the inheritedTags property.",
+     "outputFields": [
+      "tag",
+      "value",
+      "object",
+      "objectid"
+     ]
     }
    ]
   },
@@ -31860,7 +33560,12 @@
      "name": "SelectValueMap",
      "wire": "selectValueMap",
      "kind": "output",
-     "summary": "Return a valuemap property with the value map of the item prototype."
+     "summary": "Return a valuemap property with the value map of the item prototype.",
+     "outputFields": [
+      "valuemapid",
+      "name",
+      "mappings"
+     ]
     },
     {
      "name": "TemplateIds",
@@ -31986,7 +33691,77 @@
      "name": "SelectDiscoveryRule",
      "wire": "selectDiscoveryRule",
      "kind": "output",
-     "summary": "Adds the item prototype's parent low-level discovery rule under `discoveryRule`."
+     "summary": "Adds the item prototype's parent low-level discovery rule under `discoveryRule`.",
+     "outputFields": [
+      "itemid",
+      "type",
+      "snmp_oid",
+      "hostid",
+      "name",
+      "key_",
+      "delay",
+      "status",
+      "trapper_hosts",
+      "templateid",
+      "params",
+      "ipmi_sensor",
+      "authtype",
+      "username",
+      "password",
+      "publickey",
+      "privatekey",
+      "flags",
+      "interfaceid",
+      "description",
+      "lifetime_type",
+      "lifetime",
+      "enabled_lifetime_type",
+      "enabled_lifetime",
+      "jmx_endpoint",
+      "master_itemid",
+      "timeout",
+      "url",
+      "query_fields",
+      "posts",
+      "status_codes",
+      "follow_redirects",
+      "post_type",
+      "http_proxy",
+      "headers",
+      "retrieve_mode",
+      "request_method",
+      {
+       "wire": "output_format",
+       "since": "8.0"
+      },
+      "ssl_cert_file",
+      "ssl_key_file",
+      "ssl_key_password",
+      "verify_peer",
+      "verify_host",
+      "allow_traps",
+      "state",
+      "error",
+      "parameters",
+      "uuid",
+      {
+       "wire": "time_shift",
+       "since": "8.0"
+      },
+      {
+       "wire": "lookback_limit",
+       "since": "8.0"
+      },
+      {
+       "wire": "granularity",
+       "since": "8.0"
+      },
+      {
+       "wire": "query",
+       "since": "8.0"
+      }
+     ],
+     "outputFieldsSince": "7.4"
     },
     {
      "name": "SelectPreprocessing",
@@ -31998,7 +33773,12 @@
      "name": "SelectTags",
      "wire": "selectTags",
      "kind": "output",
-     "summary": "Return a tags property with the item prototype tags."
+     "summary": "Return a tags property with the item prototype tags.",
+     "outputFields": [
+      "tag",
+      "value"
+     ],
+     "outputFieldsSince": "8.0"
     },
     {
      "name": "CountOutput",
@@ -32047,21 +33827,103 @@
      "wire": "selectDiscoveryRulePrototype",
      "kind": "output",
      "since": "7.4",
-     "summary": "Return a discoveryRulePrototype property with the parent low-level discovery rule prototype the item prototype belongs to."
+     "summary": "Return a discoveryRulePrototype property with the parent low-level discovery rule prototype the item prototype belongs to.",
+     "outputFields": [
+      "itemid",
+      "type",
+      "snmp_oid",
+      "hostid",
+      "name",
+      "key_",
+      "delay",
+      "status",
+      "trapper_hosts",
+      "templateid",
+      "params",
+      "ipmi_sensor",
+      "authtype",
+      "username",
+      "password",
+      "publickey",
+      "privatekey",
+      "flags",
+      "interfaceid",
+      "description",
+      "lifetime_type",
+      "lifetime",
+      "enabled_lifetime_type",
+      "enabled_lifetime",
+      "jmx_endpoint",
+      "master_itemid",
+      "timeout",
+      "url",
+      "query_fields",
+      "posts",
+      "status_codes",
+      "follow_redirects",
+      "post_type",
+      "http_proxy",
+      "headers",
+      "retrieve_mode",
+      "request_method",
+      {
+       "wire": "output_format",
+       "since": "8.0"
+      },
+      "ssl_cert_file",
+      "ssl_key_file",
+      "ssl_key_password",
+      "verify_peer",
+      "verify_host",
+      "allow_traps",
+      "parameters",
+      "discover",
+      "uuid",
+      {
+       "wire": "time_shift",
+       "since": "8.0"
+      },
+      {
+       "wire": "lookback_limit",
+       "since": "8.0"
+      },
+      {
+       "wire": "granularity",
+       "since": "8.0"
+      },
+      {
+       "wire": "query",
+       "since": "8.0"
+      }
+     ]
     },
     {
      "name": "SelectDiscoveryData",
      "wire": "selectDiscoveryData",
      "kind": "output",
      "since": "7.4",
-     "summary": "Return a discoveryData property linking a discovered item prototype to the prototype it came from, with its discovery status and pending delete or disable times."
+     "summary": "Return a discoveryData property linking a discovered item prototype to the prototype it came from, with its discovery status and pending delete or disable times.",
+     "outputFields": [
+      "parent_itemid",
+      "key_",
+      "status",
+      "ts_delete",
+      "ts_disable",
+      "disable_source"
+     ]
     },
     {
      "name": "SelectInheritedTags",
      "wire": "selectInheritedTags",
      "kind": "output",
      "since": "8.0",
-     "summary": "Return an inheritedTags property with the tags found on the template or host and its linked templates."
+     "summary": "Return an inheritedTags property with the tags found on the template or host and its linked templates.",
+     "outputFields": [
+      "tag",
+      "value",
+      "object",
+      "objectid"
+     ]
     }
    ]
   },
@@ -34121,14 +35983,42 @@
      "wire": "selectTriggers",
      "kind": "output",
      "since": "8.0",
-     "summary": "Return the triggers the maintenance applies to in a triggers property."
+     "summary": "Return the triggers the maintenance applies to in a triggers property.",
+     "outputFields": [
+      "triggerid",
+      "expression",
+      "description",
+      "url",
+      "status",
+      "value",
+      "priority",
+      "lastchange",
+      "comments",
+      "error",
+      "templateid",
+      "type",
+      "state",
+      "flags",
+      "recovery_mode",
+      "recovery_expression",
+      "correlation_mode",
+      "correlation_tag",
+      "manual_close",
+      "opdata",
+      "event_name",
+      "url_name"
+     ]
     },
     {
      "name": "SelectEventNames",
      "wire": "selectEventNames",
      "kind": "output",
      "since": "8.0",
-     "summary": "Return the event name conditions of the maintenance in an event_names property."
+     "summary": "Return the event name conditions of the maintenance in an event_names property.",
+     "outputFields": [
+      "operator",
+      "value"
+     ]
     }
    ]
   },
@@ -37538,7 +39428,17 @@
      "name": "SelectActions",
      "wire": "selectActions",
      "kind": "output",
-     "summary": "Return the actions that send messages through each media type in the actions property."
+     "summary": "Return the actions that send messages through each media type in the actions property.",
+     "outputFields": [
+      "actionid",
+      "esc_period",
+      "eventsource",
+      "name",
+      "status",
+      "pause_symptoms",
+      "pause_suppressed",
+      "notify_if_canceled"
+     ]
     },
     {
      "name": "MediaTypeIds",
@@ -37616,7 +39516,33 @@
      "name": "SelectUsers",
      "wire": "selectUsers",
      "kind": "output",
-     "summary": "Return the users that use each media type in the users property."
+     "summary": "Return the users that use each media type in the users property.",
+     "outputFields": [
+      "userid",
+      "username",
+      "name",
+      "surname",
+      "url",
+      "autologin",
+      "autologout",
+      "lang",
+      {
+       "wire": "default_maintenance_period",
+       "since": "8.0"
+      },
+      "refresh",
+      "theme",
+      "attempt_failed",
+      "attempt_ip",
+      "attempt_clock",
+      "rows_per_page",
+      "timezone",
+      "roleid",
+      "userdirectoryid",
+      "ts_provisioned",
+      "provisioned"
+     ],
+     "outputFieldsSince": "7.4"
     },
     {
      "name": "CountOutput",
@@ -38219,7 +40145,24 @@
      "name": "SelectUserGroups",
      "wire": "selectUsrgrps",
      "kind": "output",
-     "summary": "Return the user groups that use the MFA method in a usrgrps property; accepts count to return only their number."
+     "summary": "Return the user groups that use the MFA method in a usrgrps property; accepts count to return only their number.",
+     "outputFields": [
+      "usrgrpid",
+      "name",
+      "gui_access",
+      "users_status",
+      "debug_mode",
+      "userdirectoryid",
+      "mfa_status",
+      {
+       "wire": "proxy_mode",
+       "since": "8.0"
+      },
+      {
+       "wire": "proxy_group_mode",
+       "since": "8.0"
+      }
+     ]
     },
     {
      "name": "SortField",
@@ -39800,19 +41743,55 @@
      "name": "SelectAcknowledges",
      "wire": "selectAcknowledges",
      "kind": "output",
-     "summary": "Return the update history of the problem, newest first, in an acknowledges property; accepts count to return only the number of updates."
+     "summary": "Return the update history of the problem, newest first, in an acknowledges property; accepts count to return only the number of updates.",
+     "outputFields": [
+      "acknowledgeid",
+      "userid",
+      "clock",
+      "message",
+      "action",
+      "old_severity",
+      "new_severity",
+      "suppress_until",
+      "taskid",
+      {
+       "wire": "maintenanceid",
+       "since": "8.0"
+      },
+      {
+       "wire": "details",
+       "since": "8.0"
+      },
+      {
+       "wire": "cep_ruleid",
+       "since": "8.0"
+      }
+     ]
     },
     {
      "name": "SelectSuppressionData",
      "wire": "selectSuppressionData",
      "kind": "output",
-     "summary": "Return the active maintenances and manual suppressions of the problem in a suppression_data property."
+     "summary": "Return the active maintenances and manual suppressions of the problem in a suppression_data property.",
+     "outputFields": [
+      "maintenanceid",
+      "suppress_until",
+      "userid",
+      {
+       "wire": "cep_ruleid",
+       "since": "8.0"
+      }
+     ]
     },
     {
      "name": "SelectTags",
      "wire": "selectTags",
      "kind": "output",
-     "summary": "Return the tags of the problem in a tags property."
+     "summary": "Return the tags of the problem in a tags property.",
+     "outputFields": [
+      "tag",
+      "value"
+     ]
     },
     {
      "name": "SortField",
@@ -40690,19 +42669,72 @@
      "name": "SelectAssignedHosts",
      "wire": "selectAssignedHosts",
      "kind": "output",
-     "summary": "Return the hosts that the proxy group has assigned to the proxy in the assignedHosts property; supports count."
+     "summary": "Return the hosts that the proxy group has assigned to the proxy in the assignedHosts property; supports count.",
+     "outputFields": [
+      "hostid",
+      "host",
+      "monitored_by",
+      "status",
+      "ipmi_authtype",
+      "ipmi_privilege",
+      "ipmi_username",
+      "ipmi_password",
+      "maintenanceid",
+      "maintenance_status",
+      "maintenance_type",
+      "maintenance_from",
+      "name",
+      "flags",
+      "description",
+      "tls_connect",
+      "tls_accept",
+      "tls_issuer",
+      "tls_subject",
+      "inventory_mode",
+      "active_available"
+     ]
     },
     {
      "name": "SelectHosts",
      "wire": "selectHosts",
      "kind": "output",
-     "summary": "Return the hosts monitored directly by the proxy in the hosts property; supports count."
+     "summary": "Return the hosts monitored directly by the proxy in the hosts property; supports count.",
+     "outputFields": [
+      "hostid",
+      "host",
+      "monitored_by",
+      "status",
+      "ipmi_authtype",
+      "ipmi_privilege",
+      "ipmi_username",
+      "ipmi_password",
+      "maintenanceid",
+      "maintenance_status",
+      "maintenance_type",
+      "maintenance_from",
+      "name",
+      "flags",
+      "description",
+      "tls_connect",
+      "tls_accept",
+      "tls_issuer",
+      "tls_subject",
+      "inventory_mode",
+      "active_available"
+     ]
     },
     {
      "name": "SelectProxyGroup",
      "wire": "selectProxyGroup",
      "kind": "output",
-     "summary": "Return the proxy group of the proxy in the proxyGroup property."
+     "summary": "Return the proxy group of the proxy in the proxyGroup property.",
+     "outputFields": [
+      "name",
+      "failover_delay",
+      "min_online",
+      "description",
+      "state"
+     ]
     },
     {
      "name": "SortField",
@@ -40739,7 +42771,12 @@
      "wire": "selectApm",
      "kind": "output",
      "since": "8.0",
-     "summary": "Return the proxy's APM data collection settings in the apm property."
+     "summary": "Return the proxy's APM data collection settings in the apm property.",
+     "outputFields": [
+      "data_collection_status",
+      "max_messages_per_second",
+      "additional_resource_attributes"
+     ]
     }
    ]
   },
@@ -40922,7 +42959,41 @@
      "name": "SelectProxies",
      "wire": "selectProxies",
      "kind": "output",
-     "summary": "Return a proxies property with the proxies in the group. Supports count."
+     "summary": "Return a proxies property with the proxies in the group. Supports count.",
+     "outputFields": [
+      "proxyid",
+      "name",
+      "local_address",
+      "local_port",
+      "operating_mode",
+      "allowed_addresses",
+      "address",
+      "port",
+      "description",
+      "tls_connect",
+      "tls_accept",
+      "tls_issuer",
+      "tls_subject",
+      "custom_timeouts",
+      "timeout_zabbix_agent",
+      "timeout_simple_check",
+      "timeout_snmp_agent",
+      "timeout_external_check",
+      "timeout_db_monitor",
+      "timeout_http_agent",
+      "timeout_ssh_agent",
+      "timeout_telnet_agent",
+      "timeout_script",
+      "timeout_browser",
+      {
+       "wire": "timeout_telemetry_query",
+       "since": "8.0"
+      },
+      "lastaccess",
+      "version",
+      "compatibility",
+      "state"
+     ]
     },
     {
      "name": "SortField",
@@ -41427,7 +43498,13 @@
      "name": "SelectExpressions",
      "wire": "selectExpressions",
      "kind": "output",
-     "summary": "Return an expressions property with the expressions of the global regular expression."
+     "summary": "Return an expressions property with the expressions of the global regular expression.",
+     "outputFields": [
+      "expression",
+      "expression_type",
+      "exp_delimiter",
+      "case_sensitive"
+     ]
     },
     {
      "name": "CountOutput",
@@ -41824,13 +43901,22 @@
      "name": "SelectUsers",
      "wire": "selectUsers",
      "kind": "output",
-     "summary": "Return the user recipients of the report in the users property."
+     "summary": "Return the user recipients of the report in the users property.",
+     "outputFields": [
+      "userid",
+      "access_userid",
+      "exclude"
+     ]
     },
     {
      "name": "SelectUserGroups",
      "wire": "selectUserGroups",
      "kind": "output",
-     "summary": "Return the user group recipients of the report in the user_groups property."
+     "summary": "Return the user group recipients of the report in the user_groups property.",
+     "outputFields": [
+      "usrgrpid",
+      "access_userid"
+     ]
     },
     {
      "name": "SortField",
@@ -42215,13 +44301,75 @@
      "name": "SelectRules",
      "wire": "selectRules",
      "kind": "output",
-     "summary": "Return the access rules of the role in the rules property."
+     "summary": "Return the access rules of the role in the rules property.",
+     "outputFields": [
+      "ui",
+      "ui.default_access",
+      {
+       "wire": "profile.redirect.enforce",
+       "since": "8.0"
+      },
+      {
+       "wire": "profile.redirect.url",
+       "since": "8.0"
+      },
+      "services.read.mode",
+      "services.read.list",
+      "services.read.tag",
+      "services.write.mode",
+      "services.write.list",
+      "services.write.tag",
+      "modules",
+      "modules.default_access",
+      "api.access",
+      "api.mode",
+      "api",
+      "actions",
+      "actions.default_access",
+      {
+       "wire": "devices.access",
+       "since": "8.0"
+      },
+      {
+       "wire": "devices.actions",
+       "since": "8.0"
+      },
+      {
+       "wire": "devices.actions.default_access",
+       "since": "8.0"
+      }
+     ]
     },
     {
      "name": "SelectUsers",
      "wire": "selectUsers",
      "kind": "output",
-     "summary": "Return the users that have the role in the users property; supports count."
+     "summary": "Return the users that have the role in the users property; supports count.",
+     "outputFields": [
+      "userid",
+      "username",
+      "name",
+      "surname",
+      "url",
+      "autologin",
+      "autologout",
+      "lang",
+      {
+       "wire": "default_maintenance_period",
+       "since": "8.0"
+      },
+      "refresh",
+      "theme",
+      "attempt_failed",
+      "attempt_ip",
+      "attempt_clock",
+      "rows_per_page",
+      "timezone",
+      "roleid",
+      "userdirectoryid",
+      "ts_provisioned",
+      "provisioned"
+     ]
     },
     {
      "name": "SortField",
@@ -43211,25 +45359,69 @@
      "removed": "7.4",
      "refused": true,
      "deprecated": "7.0",
-     "summary": "Return a groups property with the host groups the script can run on; deprecated in favour of selectHostGroups and removed in later versions."
+     "summary": "Return a groups property with the host groups the script can run on; deprecated in favour of selectHostGroups and removed in later versions.",
+     "outputFields": [
+      "groupid",
+      "name",
+      "flags",
+      "uuid"
+     ]
     },
     {
      "name": "SelectHostGroups",
      "wire": "selectHostGroups",
      "kind": "output",
-     "summary": "Adds, under `hostgroups`, the host groups where the script is allowed to run."
+     "summary": "Adds, under `hostgroups`, the host groups where the script is allowed to run.",
+     "outputFields": [
+      "groupid",
+      "name",
+      "flags",
+      "uuid"
+     ]
     },
     {
      "name": "SelectHosts",
      "wire": "selectHosts",
      "kind": "output",
-     "summary": "Adds, under `hosts`, the hosts where the script may run."
+     "summary": "Adds, under `hosts`, the hosts where the script may run.",
+     "outputFields": [
+      "hostid",
+      "host",
+      "name",
+      "description",
+      "status",
+      "proxyid",
+      "inventory_mode",
+      "flags",
+      "ipmi_authtype",
+      "ipmi_privilege",
+      "ipmi_username",
+      "ipmi_password",
+      "maintenanceid",
+      "maintenance_status",
+      "maintenance_type",
+      "maintenance_from",
+      "tls_connect",
+      "tls_accept",
+      "tls_issuer",
+      "tls_subject"
+     ]
     },
     {
      "name": "SelectActions",
      "wire": "selectActions",
      "kind": "output",
-     "summary": "Adds the actions that reference the script under `actions`."
+     "summary": "Adds the actions that reference the script under `actions`.",
+     "outputFields": [
+      "actionid",
+      "name",
+      "eventsource",
+      "status",
+      "esc_period",
+      "pause_suppressed",
+      "notify_if_canceled",
+      "pause_symptoms"
+     ]
     },
     {
      "name": "CountOutput",
@@ -43863,37 +46055,85 @@
      "name": "SelectParents",
      "wire": "selectParents",
      "kind": "output",
-     "summary": "Adds the parent services under `parents`. Supports count."
+     "summary": "Adds the parent services under `parents`. Supports count.",
+     "outputFields": [
+      "serviceid",
+      "uuid",
+      "name",
+      "status",
+      "algorithm",
+      "sortorder",
+      "weight",
+      "propagation_rule",
+      "propagation_value",
+      "description",
+      "created_at",
+      "readonly"
+     ]
     },
     {
      "name": "SelectChildren",
      "wire": "selectChildren",
      "kind": "output",
-     "summary": "Adds the service's children under `children`. Supports count."
+     "summary": "Adds the service's children under `children`. Supports count.",
+     "outputFields": [
+      "serviceid",
+      "uuid",
+      "name",
+      "status",
+      "algorithm",
+      "sortorder",
+      "weight",
+      "propagation_rule",
+      "propagation_value",
+      "description",
+      "created_at",
+      "readonly"
+     ]
     },
     {
      "name": "SelectTags",
      "wire": "selectTags",
      "kind": "output",
-     "summary": "Adds the service's tags under `tags`. Supports count."
+     "summary": "Adds the service's tags under `tags`. Supports count.",
+     "outputFields": [
+      "tag",
+      "value"
+     ]
     },
     {
      "name": "SelectProblemTags",
      "wire": "selectProblemTags",
      "kind": "output",
-     "summary": "Adds the service's problem tags under `problem_tags`. Supports count."
+     "summary": "Adds the service's problem tags under `problem_tags`. Supports count.",
+     "outputFields": [
+      "tag",
+      "operator",
+      "value"
+     ]
     },
     {
      "name": "SelectProblemEvents",
      "wire": "selectProblemEvents",
      "kind": "output",
-     "summary": "Return a problem_events property with the problem events affecting the service, each with its event ID, severity and name. Supports count."
+     "summary": "Return a problem_events property with the problem events affecting the service, each with its event ID, severity and name. Supports count.",
+     "outputFields": [
+      "eventid",
+      "severity",
+      "name"
+     ]
     },
     {
      "name": "SelectStatusRules",
      "wire": "selectStatusRules",
      "kind": "output",
-     "summary": "Adds the status rules under `status_rules`. Supports count."
+     "summary": "Adds the status rules under `status_rules`. Supports count.",
+     "outputFields": [
+      "type",
+      "limit_value",
+      "limit_status",
+      "new_status"
+     ]
     },
     {
      "name": "SelectStatusTimeline",
@@ -45670,19 +47910,33 @@
      "name": "SelectServiceTags",
      "wire": "selectServiceTags",
      "kind": "output",
-     "summary": "Return a service_tags property with the service tags of the SLA; supports count."
+     "summary": "Return a service_tags property with the service tags of the SLA; supports count.",
+     "outputFields": [
+      "tag",
+      "operator",
+      "value"
+     ]
     },
     {
      "name": "SelectSchedule",
      "wire": "selectSchedule",
      "kind": "output",
-     "summary": "Return a schedule property with the weekly schedule of the SLA; supports count."
+     "summary": "Return a schedule property with the weekly schedule of the SLA; supports count.",
+     "outputFields": [
+      "period_from",
+      "period_to"
+     ]
     },
     {
      "name": "SelectExcludedDowntimes",
      "wire": "selectExcludedDowntimes",
      "kind": "output",
-     "summary": "Return an excluded_downtimes property with the excluded downtimes of the SLA; supports count."
+     "summary": "Return an excluded_downtimes property with the excluded downtimes of the SLA; supports count.",
+     "outputFields": [
+      "name",
+      "period_from",
+      "period_to"
+     ]
     },
     {
      "name": "SortField",
@@ -47154,7 +49408,13 @@
      "name": "SelectPages",
      "wire": "selectPages",
      "kind": "output",
-     "summary": "Adds the dashboard pages under `pages`, ordered as displayed."
+     "summary": "Adds the dashboard pages under `pages`, ordered as displayed.",
+     "outputFields": [
+      "dashboard_pageid",
+      "name",
+      "display_period",
+      "widgets"
+     ]
     },
     {
      "name": "CountOutput",
@@ -47595,19 +49855,36 @@
      "name": "SelectTags",
      "wire": "selectTags",
      "kind": "output",
-     "summary": "Return a tags property with the tags of the template."
+     "summary": "Return a tags property with the tags of the template.",
+     "outputFields": [
+      "tag",
+      "value"
+     ]
     },
     {
      "name": "SelectValueMaps",
      "wire": "selectValueMaps",
      "kind": "output",
-     "summary": "Return a valuemaps property with the value maps of the template."
+     "summary": "Return a valuemaps property with the value maps of the template.",
+     "outputFields": [
+      "valuemapid",
+      "name",
+      "mappings",
+      "uuid"
+     ]
     },
     {
      "name": "SelectParentTemplates",
      "wire": "selectParentTemplates",
      "kind": "output",
-     "summary": "Return a parentTemplates property with the templates linked to the template; supports count."
+     "summary": "Return a parentTemplates property with the templates linked to the template; supports count.",
+     "outputFields": [
+      "templateid",
+      "host",
+      "name",
+      "description",
+      "uuid"
+     ]
     },
     {
      "name": "GroupIds",
@@ -47774,7 +50051,72 @@
      "wire": "selectDiscoveries",
      "kind": "output",
      "deprecated": "7.4",
-     "summary": "Return a discoveries property with the LLD rules of the template; supports count. Deprecated in favour of selectDiscoveryRules."
+     "summary": "Return a discoveries property with the LLD rules of the template; supports count. Deprecated in favour of selectDiscoveryRules.",
+     "outputFields": [
+      "itemid",
+      "type",
+      "snmp_oid",
+      "name",
+      "key_",
+      "delay",
+      "status",
+      "trapper_hosts",
+      "templateid",
+      "params",
+      "ipmi_sensor",
+      "authtype",
+      "username",
+      "password",
+      "publickey",
+      "privatekey",
+      "description",
+      "lifetime_type",
+      "lifetime",
+      "enabled_lifetime_type",
+      "enabled_lifetime",
+      "jmx_endpoint",
+      "master_itemid",
+      "timeout",
+      "url",
+      "query_fields",
+      "posts",
+      "status_codes",
+      "follow_redirects",
+      "post_type",
+      "http_proxy",
+      "headers",
+      "retrieve_mode",
+      "request_method",
+      {
+       "wire": "output_format",
+       "since": "8.0"
+      },
+      "ssl_cert_file",
+      "ssl_key_file",
+      "ssl_key_password",
+      "verify_peer",
+      "verify_host",
+      "allow_traps",
+      "parameters",
+      "uuid",
+      {
+       "wire": "time_shift",
+       "since": "8.0"
+      },
+      {
+       "wire": "lookback_limit",
+       "since": "8.0"
+      },
+      {
+       "wire": "granularity",
+       "since": "8.0"
+      },
+      {
+       "wire": "query",
+       "since": "8.0"
+      }
+     ],
+     "outputFieldsSince": "7.4"
     },
     {
      "name": "SelectTriggers",
@@ -47792,7 +50134,16 @@
      "name": "SelectMacros",
      "wire": "selectMacros",
      "kind": "output",
-     "summary": "Return a macros property with the user macros of the template."
+     "summary": "Return a macros property with the user macros of the template.",
+     "outputFields": [
+      "hostmacroid",
+      "macro",
+      "value",
+      "type",
+      "description",
+      "config"
+     ],
+     "outputFieldsSince": "7.4"
     },
     {
      "name": "SelectDashboards",
@@ -47853,7 +50204,71 @@
      "wire": "selectDiscoveryRules",
      "kind": "output",
      "since": "7.4",
-     "summary": "Return a discoveryRules property with the LLD rules of the template; supports count."
+     "summary": "Return a discoveryRules property with the LLD rules of the template; supports count.",
+     "outputFields": [
+      "itemid",
+      "type",
+      "snmp_oid",
+      "name",
+      "key_",
+      "delay",
+      "status",
+      "trapper_hosts",
+      "templateid",
+      "params",
+      "ipmi_sensor",
+      "authtype",
+      "username",
+      "password",
+      "publickey",
+      "privatekey",
+      "description",
+      "lifetime_type",
+      "lifetime",
+      "enabled_lifetime_type",
+      "enabled_lifetime",
+      "jmx_endpoint",
+      "master_itemid",
+      "timeout",
+      "url",
+      "query_fields",
+      "posts",
+      "status_codes",
+      "follow_redirects",
+      "post_type",
+      "http_proxy",
+      "headers",
+      "retrieve_mode",
+      "request_method",
+      {
+       "wire": "output_format",
+       "since": "8.0"
+      },
+      "ssl_cert_file",
+      "ssl_key_file",
+      "ssl_key_password",
+      "verify_peer",
+      "verify_host",
+      "allow_traps",
+      "parameters",
+      "uuid",
+      {
+       "wire": "time_shift",
+       "since": "8.0"
+      },
+      {
+       "wire": "lookback_limit",
+       "since": "8.0"
+      },
+      {
+       "wire": "granularity",
+       "since": "8.0"
+      },
+      {
+       "wire": "query",
+       "since": "8.0"
+      }
+     ]
     },
     {
      "name": "InheritedTags",
@@ -47867,7 +50282,13 @@
      "wire": "selectInheritedTags",
      "kind": "output",
      "since": "8.0",
-     "summary": "Return an inheritedTags property with the tags found on linked templates."
+     "summary": "Return an inheritedTags property with the tags found on linked templates.",
+     "outputFields": [
+      "tag",
+      "value",
+      "object",
+      "objectid"
+     ]
     }
    ]
   },
@@ -48072,7 +50493,14 @@
      "name": "SelectTemplates",
      "wire": "selectTemplates",
      "kind": "output",
-     "summary": "Return a templates property with the templates in the group; supports count."
+     "summary": "Return a templates property with the templates in the group; supports count.",
+     "outputFields": [
+      "templateid",
+      "host",
+      "name",
+      "description",
+      "uuid"
+     ]
     },
     {
      "name": "CountOutput",
@@ -50266,7 +52694,77 @@
      "name": "SelectDiscoveryRule",
      "wire": "selectDiscoveryRule",
      "kind": "output",
-     "summary": "Adds the trigger's originating discovery rule under `discoveryRule`."
+     "summary": "Adds the trigger's originating discovery rule under `discoveryRule`.",
+     "outputFields": [
+      "itemid",
+      "type",
+      "snmp_oid",
+      "hostid",
+      "name",
+      "key_",
+      "delay",
+      "status",
+      "trapper_hosts",
+      "templateid",
+      "params",
+      "ipmi_sensor",
+      "authtype",
+      "username",
+      "password",
+      "publickey",
+      "privatekey",
+      "flags",
+      "interfaceid",
+      "description",
+      "lifetime_type",
+      "lifetime",
+      "enabled_lifetime_type",
+      "enabled_lifetime",
+      "jmx_endpoint",
+      "master_itemid",
+      "timeout",
+      "url",
+      "query_fields",
+      "posts",
+      "status_codes",
+      "follow_redirects",
+      "post_type",
+      "http_proxy",
+      "headers",
+      "retrieve_mode",
+      "request_method",
+      {
+       "wire": "output_format",
+       "since": "8.0"
+      },
+      "ssl_cert_file",
+      "ssl_key_file",
+      "ssl_key_password",
+      "verify_peer",
+      "verify_host",
+      "allow_traps",
+      "state",
+      "error",
+      "parameters",
+      "uuid",
+      {
+       "wire": "time_shift",
+       "since": "8.0"
+      },
+      {
+       "wire": "lookback_limit",
+       "since": "8.0"
+      },
+      {
+       "wire": "granularity",
+       "since": "8.0"
+      },
+      {
+       "wire": "query",
+       "since": "8.0"
+      }
+     ],
+     "outputFieldsSince": "7.4"
     },
     {
      "name": "SelectLastEvent",
@@ -50278,14 +52776,28 @@
      "name": "SelectTags",
      "wire": "selectTags",
      "kind": "output",
-     "summary": "Return the tags of the trigger in the tags property."
+     "summary": "Return the tags of the trigger in the tags property.",
+     "outputFields": [
+      "tag",
+      "value",
+      "automatic"
+     ],
+     "outputFieldsSince": "8.0"
     },
     {
      "name": "SelectTriggerDiscovery",
      "wire": "selectTriggerDiscovery",
      "kind": "output",
      "deprecated": "7.4",
-     "summary": "Deprecated; returns the discovery data of a discovered trigger in the triggerDiscovery property. Use SelectDiscoveryData instead."
+     "summary": "Deprecated; returns the discovery data of a discovered trigger in the triggerDiscovery property. Use SelectDiscoveryData instead.",
+     "outputFields": [
+      "parent_triggerid",
+      "status",
+      "ts_delete",
+      "ts_disable",
+      "disable_source"
+     ],
+     "outputFieldsSince": "7.4"
     },
     {
      "name": "CountOutput",
@@ -50334,7 +52846,14 @@
      "wire": "selectDiscoveryData",
      "kind": "output",
      "since": "7.4",
-     "summary": "Return the discovery data of a discovered trigger, such as the parent prototype and the deletion schedule, in the discoveryData property."
+     "summary": "Return the discovery data of a discovered trigger, such as the parent prototype and the deletion schedule, in the discoveryData property.",
+     "outputFields": [
+      "parent_triggerid",
+      "status",
+      "ts_delete",
+      "ts_disable",
+      "disable_source"
+     ]
     },
     {
      "name": "MaintenanceIds",
@@ -50355,7 +52874,13 @@
      "wire": "selectInheritedTags",
      "kind": "output",
      "since": "8.0",
-     "summary": "Return the tags the trigger inherits from its items, hosts and templates in the inheritedTags property."
+     "summary": "Return the tags the trigger inherits from its items, hosts and templates in the inheritedTags property.",
+     "outputFields": [
+      "tag",
+      "value",
+      "object",
+      "objectid"
+     ]
     }
    ]
   },
@@ -51030,13 +53555,88 @@
      "name": "SelectDiscoveryRule",
      "wire": "selectDiscoveryRule",
      "kind": "output",
-     "summary": "Return the low-level discovery rule that the trigger prototype belongs to in a discoveryRule property."
+     "summary": "Return the low-level discovery rule that the trigger prototype belongs to in a discoveryRule property.",
+     "outputFields": [
+      "itemid",
+      "type",
+      "snmp_oid",
+      "hostid",
+      "name",
+      "key_",
+      "delay",
+      "status",
+      "trapper_hosts",
+      "templateid",
+      "params",
+      "ipmi_sensor",
+      "authtype",
+      "username",
+      "password",
+      "publickey",
+      "privatekey",
+      "flags",
+      "interfaceid",
+      "description",
+      "lifetime_type",
+      "lifetime",
+      "enabled_lifetime_type",
+      "enabled_lifetime",
+      "jmx_endpoint",
+      "master_itemid",
+      "timeout",
+      "url",
+      "query_fields",
+      "posts",
+      "status_codes",
+      "follow_redirects",
+      "post_type",
+      "http_proxy",
+      "headers",
+      "retrieve_mode",
+      "request_method",
+      {
+       "wire": "output_format",
+       "since": "8.0"
+      },
+      "ssl_cert_file",
+      "ssl_key_file",
+      "ssl_key_password",
+      "verify_peer",
+      "verify_host",
+      "allow_traps",
+      "state",
+      "error",
+      "parameters",
+      "uuid",
+      {
+       "wire": "time_shift",
+       "since": "8.0"
+      },
+      {
+       "wire": "lookback_limit",
+       "since": "8.0"
+      },
+      {
+       "wire": "granularity",
+       "since": "8.0"
+      },
+      {
+       "wire": "query",
+       "since": "8.0"
+      }
+     ],
+     "outputFieldsSince": "7.4"
     },
     {
      "name": "SelectTags",
      "wire": "selectTags",
      "kind": "output",
-     "summary": "Return the tags of the trigger prototype in a tags property."
+     "summary": "Return the tags of the trigger prototype in a tags property.",
+     "outputFields": [
+      "tag",
+      "value"
+     ],
+     "outputFieldsSince": "8.0"
     },
     {
      "name": "CountOutput",
@@ -51085,21 +53685,102 @@
      "wire": "selectDiscoveryRulePrototype",
      "kind": "output",
      "since": "7.4",
-     "summary": "Return the parent low-level discovery rule prototype of the trigger prototype in a discoveryRulePrototype property."
+     "summary": "Return the parent low-level discovery rule prototype of the trigger prototype in a discoveryRulePrototype property.",
+     "outputFields": [
+      "itemid",
+      "type",
+      "snmp_oid",
+      "hostid",
+      "name",
+      "key_",
+      "delay",
+      "status",
+      "trapper_hosts",
+      "templateid",
+      "params",
+      "ipmi_sensor",
+      "authtype",
+      "username",
+      "password",
+      "publickey",
+      "privatekey",
+      "flags",
+      "interfaceid",
+      "description",
+      "lifetime_type",
+      "lifetime",
+      "enabled_lifetime_type",
+      "enabled_lifetime",
+      "jmx_endpoint",
+      "master_itemid",
+      "timeout",
+      "url",
+      "query_fields",
+      "posts",
+      "status_codes",
+      "follow_redirects",
+      "post_type",
+      "http_proxy",
+      "headers",
+      "retrieve_mode",
+      "request_method",
+      {
+       "wire": "output_format",
+       "since": "8.0"
+      },
+      "ssl_cert_file",
+      "ssl_key_file",
+      "ssl_key_password",
+      "verify_peer",
+      "verify_host",
+      "allow_traps",
+      "parameters",
+      "discover",
+      "uuid",
+      {
+       "wire": "time_shift",
+       "since": "8.0"
+      },
+      {
+       "wire": "lookback_limit",
+       "since": "8.0"
+      },
+      {
+       "wire": "granularity",
+       "since": "8.0"
+      },
+      {
+       "wire": "query",
+       "since": "8.0"
+      }
+     ]
     },
     {
      "name": "SelectDiscoveryData",
      "wire": "selectDiscoveryData",
      "kind": "output",
      "since": "7.4",
-     "summary": "Return, for a discovered trigger prototype, the link to the prototype it was discovered from and its discovery status in a discoveryData property."
+     "summary": "Return, for a discovered trigger prototype, the link to the prototype it was discovered from and its discovery status in a discoveryData property.",
+     "outputFields": [
+      "parent_triggerid",
+      "status",
+      "ts_delete",
+      "ts_disable",
+      "disable_source"
+     ]
     },
     {
      "name": "SelectInheritedTags",
      "wire": "selectInheritedTags",
      "kind": "output",
      "since": "8.0",
-     "summary": "Return the tags the trigger prototype inherits from templates, hosts and the item prototypes in its expressions in an inheritedTags property."
+     "summary": "Return the tags the trigger prototype inherits from templates, hosts and the item prototypes in its expressions in an inheritedTags property.",
+     "outputFields": [
+      "tag",
+      "value",
+      "object",
+      "objectid"
+     ]
     }
    ]
   },
@@ -52293,19 +54974,51 @@
      "name": "SelectUserGroups",
      "wire": "selectUsrgrps",
      "kind": "output",
-     "summary": "Return the user groups that use the directory in a usrgrps property; accepts count to return only their number."
+     "summary": "Return the user groups that use the directory in a usrgrps property; accepts count to return only their number.",
+     "outputFields": [
+      "usrgrpid",
+      "name",
+      "gui_access",
+      "users_status",
+      "debug_mode",
+      "userdirectoryid",
+      "mfa_status",
+      "mfaid",
+      {
+       "wire": "proxy_mode",
+       "since": "8.0"
+      },
+      {
+       "wire": "proxy_group_mode",
+       "since": "8.0"
+      }
+     ]
     },
     {
      "name": "SelectProvisionMedia",
      "wire": "selectProvisionMedia",
      "kind": "output",
-     "summary": "Return the media type mappings of the directory in a provision_media property."
+     "summary": "Return the media type mappings of the directory in a provision_media property.",
+     "outputFields": [
+      "userdirectory_mediaid",
+      "mediatypeid",
+      "name",
+      "attribute",
+      "active",
+      "severity",
+      "period"
+     ]
     },
     {
      "name": "SelectProvisionGroups",
      "wire": "selectProvisionGroups",
      "kind": "output",
-     "summary": "Return the provisioning group mappings of the directory in a provision_groups property."
+     "summary": "Return the provisioning group mappings of the directory in a provision_groups property.",
+     "outputFields": [
+      "name",
+      "roleid",
+      "user_groups"
+     ]
     },
     {
      "name": "SortField",
@@ -53359,25 +56072,104 @@
      "name": "SelectUserGroups",
      "wire": "selectUsrgrps",
      "kind": "output",
-     "summary": "Return a usrgrps property with the user groups the user belongs to."
+     "summary": "Return a usrgrps property with the user groups the user belongs to.",
+     "outputFields": [
+      "usrgrpid",
+      "name",
+      "gui_access",
+      "users_status",
+      "debug_mode",
+      "userdirectoryid",
+      "mfa_status",
+      "mfaid",
+      {
+       "wire": "proxy_mode",
+       "since": "8.0"
+      },
+      {
+       "wire": "proxy_group_mode",
+       "since": "8.0"
+      }
+     ],
+     "outputFieldsSince": "7.4"
     },
     {
      "name": "SelectMedias",
      "wire": "selectMedias",
      "kind": "output",
-     "summary": "Return a medias property with the user's notification media."
+     "summary": "Return a medias property with the user's notification media.",
+     "outputFields": [
+      "mediaid",
+      "mediatypeid",
+      "sendto",
+      "active",
+      "severity",
+      "period",
+      "userdirectory_mediaid",
+      "provisioned"
+     ],
+     "outputFieldsSince": "7.4"
     },
     {
      "name": "SelectMediatypes",
      "wire": "selectMediatypes",
      "kind": "output",
-     "summary": "Return a mediatypes property with the media types the user's media use."
+     "summary": "Return a mediatypes property with the media types the user's media use.",
+     "outputFields": [
+      "mediatypeid",
+      "type",
+      "name",
+      "smtp_server",
+      "smtp_helo",
+      "smtp_email",
+      "exec_path",
+      "gsm_modem",
+      "username",
+      "passwd",
+      "status",
+      "smtp_port",
+      "smtp_security",
+      "smtp_verify_peer",
+      "smtp_verify_host",
+      "smtp_authentication",
+      "maxsessions",
+      "maxattempts",
+      "attempt_interval",
+      "message_format",
+      "script",
+      "timeout",
+      "process_tags",
+      "show_event_menu",
+      "event_menu_url",
+      "event_menu_name",
+      "description",
+      "provider",
+      "parameters",
+      "redirection_url",
+      "client_id",
+      "client_secret",
+      "authorization_url",
+      "token_url",
+      "tokens_status",
+      "access_token",
+      "access_token_updated",
+      "access_expires_in",
+      "refresh_token"
+     ],
+     "outputFieldsSince": "7.4"
     },
     {
      "name": "SelectRole",
      "wire": "selectRole",
      "kind": "output",
-     "summary": "Return a role property with the user's role."
+     "summary": "Return a role property with the user's role.",
+     "outputFields": [
+      "roleid",
+      "name",
+      "type",
+      "readonly"
+     ],
+     "outputFieldsSince": "7.4"
     },
     {
      "name": "GetAccess",
@@ -53846,7 +56638,33 @@
      "name": "SelectUsers",
      "wire": "selectUsers",
      "kind": "output",
-     "summary": "Return the members of each user group in the users property."
+     "summary": "Return the members of each user group in the users property.",
+     "outputFields": [
+      "userid",
+      "username",
+      "name",
+      "surname",
+      "url",
+      "autologin",
+      "autologout",
+      "lang",
+      {
+       "wire": "default_maintenance_period",
+       "since": "8.0"
+      },
+      "refresh",
+      "theme",
+      "attempt_failed",
+      "attempt_ip",
+      "attempt_clock",
+      "rows_per_page",
+      "timezone",
+      "roleid",
+      "userdirectoryid",
+      "ts_provisioned",
+      "provisioned"
+     ],
+     "outputFieldsSince": "7.4"
     },
     {
      "name": "SelectRights",
@@ -53922,7 +56740,12 @@
      "wire": "selectApmFilters",
      "kind": "output",
      "since": "8.0",
-     "summary": "Return the APM resource attribute filters of each user group in the apm_filters property."
+     "summary": "Return the APM resource attribute filters of each user group in the apm_filters property.",
+     "outputFields": [
+      "key",
+      "value",
+      "signal_type"
+     ]
     },
     {
      "name": "SelectProxies",
@@ -55419,7 +58242,12 @@
      "name": "SelectMappings",
      "wire": "selectMappings",
      "kind": "output",
-     "summary": "Return the mapping rules of each value map in the mappings property."
+     "summary": "Return the mapping rules of each value map in the mappings property.",
+     "outputFields": [
+      "type",
+      "value",
+      "newvalue"
+     ]
     },
     {
      "name": "CountOutput",

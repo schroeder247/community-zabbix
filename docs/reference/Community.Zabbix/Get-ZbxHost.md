@@ -314,7 +314,7 @@ Filters by raw httptestids (ids only: the object type these ids refer to varies,
 
 ### -SelectInheritedTags
 
-Return an inheritedTags property with the tags found on the templates linked to the host.
+Return an inheritedTags property with the tags found on the templates linked to the host. Through -Filter, a field list takes only tag, value, object (Zabbix 8.0 and later) and objectid (Zabbix 8.0 and later); the server refuses any other field. Before Zabbix 7.4 it takes any field.
 
 | | |
 | --- | --- |
@@ -329,7 +329,7 @@ Return an inheritedTags property with the tags found on the templates linked to 
 
 ### -SelectTags
 
-Adds the host's tags under `tags`.
+Adds the host's tags under `tags`. Through -Filter, a field list takes only tag, value and automatic; the server refuses any other field.
 
 | | |
 | --- | --- |
@@ -344,7 +344,7 @@ Adds the host's tags under `tags`.
 
 ### -SelectValueMaps
 
-Return a valuemaps property with the value maps defined on the host.
+Return a valuemaps property with the value maps defined on the host. Through -Filter, a field list takes only valuemapid, name and mappings; the server refuses any other field.
 
 | | |
 | --- | --- |
@@ -359,7 +359,7 @@ Return a valuemaps property with the value maps defined on the host.
 
 ### -SelectParentTemplates
 
-Return a parentTemplates property with the templates linked to the host, including how each was linked. Supports count.
+Return a parentTemplates property with the templates linked to the host, including how each was linked. Supports count. Through -Filter, a field list takes only templateid, host, name, description, uuid and link_type; the server refuses any other field.
 
 | | |
 | --- | --- |
@@ -374,7 +374,7 @@ Return a parentTemplates property with the templates linked to the host, includi
 
 ### -SelectMacros
 
-Return a macros property with the host's user macros.
+Return a macros property with the host's user macros. Through -Filter, a field list takes only hostmacroid, macro, value, type, description and automatic; the server refuses any other field.
 
 | | |
 | --- | --- |
@@ -434,7 +434,7 @@ Adds the host's items under `items`. Supports count.
 
 ### -SelectDiscoveries
 
-Deprecated: adds the host's low-level discovery rules under `discoveries`. Supports count. Use the discovery rules subselect instead.
+Deprecated: adds the host's low-level discovery rules under `discoveries`. Supports count. Use the discovery rules subselect instead. Through -Filter, a field list takes only itemid, type, snmp_oid, name, key_, delay, status, trapper_hosts, templateid, params, ipmi_sensor, authtype, username, password, publickey, privatekey, flags, interfaceid, description, lifetime_type, lifetime, enabled_lifetime_type, enabled_lifetime, jmx_endpoint, master_itemid, timeout, url, query_fields, posts, status_codes, follow_redirects, post_type, http_proxy, headers, retrieve_mode, request_method, output_format (Zabbix 8.0 and later), ssl_cert_file, ssl_key_file, ssl_key_password, verify_peer, verify_host, allow_traps, state, error, parameters, time_shift (Zabbix 8.0 and later), lookback_limit (Zabbix 8.0 and later), granularity (Zabbix 8.0 and later) and query (Zabbix 8.0 and later); the server refuses any other field. Before Zabbix 7.4 it takes any field.
 
 | | |
 | --- | --- |
@@ -539,7 +539,7 @@ Adds the host's web scenarios under `httpTests`. Supports count.
 
 ### -SelectDiscoveryRule
 
-Adds the low-level discovery rule that created the host under `discoveryRule`.
+Adds the low-level discovery rule that created the host under `discoveryRule`. Through -Filter, a field list takes only itemid, type, snmp_oid, hostid, name, key_, delay, status, trapper_hosts, templateid, params, ipmi_sensor, authtype, username, password, publickey, privatekey, flags, interfaceid, description, lifetime_type, lifetime, enabled_lifetime_type, enabled_lifetime, jmx_endpoint, master_itemid, timeout, url, query_fields, posts, status_codes, follow_redirects, post_type, http_proxy, headers, retrieve_mode, request_method, output_format (Zabbix 8.0 and later), ssl_cert_file, ssl_key_file, ssl_key_password, verify_peer, verify_host, allow_traps, state, error, parameters, time_shift (Zabbix 8.0 and later), lookback_limit (Zabbix 8.0 and later), granularity (Zabbix 8.0 and later) and query (Zabbix 8.0 and later); the server refuses any other field. Before Zabbix 7.4 it takes any field.
 
 | | |
 | --- | --- |
@@ -554,7 +554,7 @@ Adds the low-level discovery rule that created the host under `discoveryRule`.
 
 ### -SelectHostDiscovery
 
-Deprecated: return a hostDiscovery property linking a discovered host to its host prototype. Use the discovery data subselect instead.
+Deprecated: return a hostDiscovery property linking a discovered host to its host prototype. Use the discovery data subselect instead. Through -Filter, a field list takes only host, parent_hostid, status, ts_delete, ts_disable and disable_source; the server refuses any other field. Before Zabbix 7.4 it takes any field.
 
 | | |
 | --- | --- |
@@ -569,7 +569,7 @@ Deprecated: return a hostDiscovery property linking a discovered host to its hos
 
 ### -SelectDiscoveryData
 
-Return a discoveryData property linking a discovered host to the host prototype it came from, with its discovery status and pending delete or disable times.
+Return a discoveryData property linking a discovered host to the host prototype it came from, with its discovery status and pending delete or disable times. Through -Filter, a field list takes only host, parent_hostid, status, ts_delete, ts_disable and disable_source; the server refuses any other field.
 
 | | |
 | --- | --- |
@@ -584,7 +584,7 @@ Return a discoveryData property linking a discovered host to the host prototype 
 
 ### -SelectDiscoveryRules
 
-Return a discoveryRules property with the host's low-level discovery rules. Supports count.
+Return a discoveryRules property with the host's low-level discovery rules. Supports count. Through -Filter, a field list takes only itemid, type, snmp_oid, name, key_, delay, status, trapper_hosts, templateid, params, ipmi_sensor, authtype, username, password, publickey, privatekey, flags, interfaceid, description, lifetime_type, lifetime, enabled_lifetime_type, enabled_lifetime, jmx_endpoint, master_itemid, timeout, url, query_fields, posts, status_codes, follow_redirects, post_type, http_proxy, headers, retrieve_mode, request_method, output_format (Zabbix 8.0 and later), ssl_cert_file, ssl_key_file, ssl_key_password, verify_peer, verify_host, allow_traps, state, error, parameters, time_shift (Zabbix 8.0 and later), lookback_limit (Zabbix 8.0 and later), granularity (Zabbix 8.0 and later) and query (Zabbix 8.0 and later); the server refuses any other field.
 
 | | |
 | --- | --- |

@@ -155,7 +155,7 @@ Filters by host: ids, names, or objects (e.g. from Get-ZbxHost). From the pipeli
 
 ### -SelectMappings
 
-Return the mapping rules of each value map in the mappings property.
+Return the mapping rules of each value map in the mappings property. Through -Filter, a field list takes only type, value and newvalue; the server refuses any other field.
 
 | | |
 | --- | --- |

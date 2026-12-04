@@ -220,7 +220,7 @@ Filters by user: ids, names, or objects (e.g. from Get-ZbxUser). From the pipeli
 
 ### -SelectAcknowledges
 
-Return the update history of the problem, newest first, in an acknowledges property; accepts count to return only the number of updates.
+Return the update history of the problem, newest first, in an acknowledges property; accepts count to return only the number of updates. Through -Filter, a field list takes only acknowledgeid, userid, clock, message, action, old_severity, new_severity, suppress_until, taskid, maintenanceid (Zabbix 8.0 and later), details (Zabbix 8.0 and later) and cep_ruleid (Zabbix 8.0 and later); the server refuses any other field.
 
 | | |
 | --- | --- |
@@ -235,7 +235,7 @@ Return the update history of the problem, newest first, in an acknowledges prope
 
 ### -SelectSuppressionData
 
-Return the active maintenances and manual suppressions of the problem in a suppression_data property.
+Return the active maintenances and manual suppressions of the problem in a suppression_data property. Through -Filter, a field list takes only maintenanceid, suppress_until, userid and cep_ruleid (Zabbix 8.0 and later); the server refuses any other field.
 
 | | |
 | --- | --- |
@@ -250,7 +250,7 @@ Return the active maintenances and manual suppressions of the problem in a suppr
 
 ### -SelectTags
 
-Return the tags of the problem in a tags property.
+Return the tags of the problem in a tags property. Through -Filter, a field list takes only tag and value; the server refuses any other field.
 
 | | |
 | --- | --- |

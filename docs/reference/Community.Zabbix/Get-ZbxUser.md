@@ -194,7 +194,7 @@ Filters by mediatype: ids, names, or objects (e.g. from Get-ZbxMediaType). From 
 
 ### -SelectUserGroups
 
-Return a usrgrps property with the user groups the user belongs to.
+Return a usrgrps property with the user groups the user belongs to. Through -Filter, a field list takes only usrgrpid, name, gui_access, users_status, debug_mode, userdirectoryid, mfa_status, mfaid, proxy_mode (Zabbix 8.0 and later) and proxy_group_mode (Zabbix 8.0 and later); the server refuses any other field. Before Zabbix 7.4 it takes any field.
 
 | | |
 | --- | --- |
@@ -209,7 +209,7 @@ Return a usrgrps property with the user groups the user belongs to.
 
 ### -SelectMedias
 
-Return a medias property with the user's notification media.
+Return a medias property with the user's notification media. Through -Filter, a field list takes only mediaid, mediatypeid, sendto, active, severity, period, userdirectory_mediaid and provisioned; the server refuses any other field. Before Zabbix 7.4 it takes any field.
 
 | | |
 | --- | --- |
@@ -224,7 +224,7 @@ Return a medias property with the user's notification media.
 
 ### -SelectMediatypes
 
-Return a mediatypes property with the media types the user's media use.
+Return a mediatypes property with the media types the user's media use. Through -Filter, a field list takes only mediatypeid, type, name, smtp_server, smtp_helo, smtp_email, exec_path, gsm_modem, username, passwd, status, smtp_port, smtp_security, smtp_verify_peer, smtp_verify_host, smtp_authentication, maxsessions, maxattempts, attempt_interval, message_format, script, timeout, process_tags, show_event_menu, event_menu_url, event_menu_name, description, provider, parameters, redirection_url, client_id, client_secret, authorization_url, token_url, tokens_status, access_token, access_token_updated, access_expires_in and refresh_token; the server refuses any other field. Before Zabbix 7.4 it takes any field.
 
 | | |
 | --- | --- |
@@ -239,7 +239,7 @@ Return a mediatypes property with the media types the user's media use.
 
 ### -SelectRole
 
-Return a role property with the user's role.
+Return a role property with the user's role. Through -Filter, a field list takes only roleid, name, type and readonly; the server refuses any other field. Before Zabbix 7.4 it takes any field.
 
 | | |
 | --- | --- |

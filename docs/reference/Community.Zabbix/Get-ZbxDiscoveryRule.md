@@ -344,7 +344,7 @@ Return the overrides of the rule in the overrides property.
 
 ### -SelectDiscoveryRule
 
-Return the parent discovery rule that created this rule from a discovery rule prototype in the discoveryRule property.
+Return the parent discovery rule that created this rule from a discovery rule prototype in the discoveryRule property. Through -Filter, a field list takes only itemid, type, snmp_oid, hostid, name, key_, delay, status, trapper_hosts, templateid, params, ipmi_sensor, authtype, username, password, publickey, privatekey, flags, interfaceid, description, lifetime_type, lifetime, enabled_lifetime_type, enabled_lifetime, jmx_endpoint, master_itemid, timeout, url, query_fields, posts, status_codes, follow_redirects, post_type, http_proxy, headers, retrieve_mode, request_method, output_format (Zabbix 8.0 and later), ssl_cert_file, ssl_key_file, ssl_key_password, verify_peer, verify_host, allow_traps, state, error, parameters, uuid, time_shift (Zabbix 8.0 and later), lookback_limit (Zabbix 8.0 and later), granularity (Zabbix 8.0 and later) and query (Zabbix 8.0 and later); the server refuses any other field.
 
 | | |
 | --- | --- |
@@ -359,7 +359,7 @@ Return the parent discovery rule that created this rule from a discovery rule pr
 
 ### -SelectDiscoveryData
 
-Return the discovery data of a rule created from a discovery rule prototype, such as the parent prototype and the deletion and disabling schedule, in the discoveryData property.
+Return the discovery data of a rule created from a discovery rule prototype, such as the parent prototype and the deletion and disabling schedule, in the discoveryData property. Through -Filter, a field list takes only parent_itemid, key_, status, ts_delete, ts_disable and disable_source; the server refuses any other field.
 
 | | |
 | --- | --- |
@@ -374,7 +374,7 @@ Return the discovery data of a rule created from a discovery rule prototype, suc
 
 ### -SelectDiscoveryRulePrototypes
 
-Return the discovery rule prototypes of the rule in the discoveryRulePrototypes property; supports count.
+Return the discovery rule prototypes of the rule in the discoveryRulePrototypes property; supports count. Through -Filter, a field list takes only itemid, type, snmp_oid, hostid, name, key_, delay, status, trapper_hosts, templateid, params, ipmi_sensor, authtype, username, password, publickey, privatekey, flags, interfaceid, description, lifetime_type, lifetime, enabled_lifetime_type, enabled_lifetime, jmx_endpoint, master_itemid, timeout, url, query_fields, posts, status_codes, follow_redirects, post_type, http_proxy, headers, retrieve_mode, request_method, output_format (Zabbix 8.0 and later), ssl_cert_file, ssl_key_file, ssl_key_password, verify_peer, verify_host, allow_traps, parameters, discover, uuid, time_shift (Zabbix 8.0 and later), lookback_limit (Zabbix 8.0 and later), granularity (Zabbix 8.0 and later) and query (Zabbix 8.0 and later); the server refuses any other field.
 
 | | |
 | --- | --- |

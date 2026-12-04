@@ -185,7 +185,7 @@ Filters by trigger: ids, names, or objects (e.g. from Get-ZbxTrigger). From the 
 
 ### -SelectTemplates
 
-Return a templates property with the templates in the group; supports count.
+Return a templates property with the templates in the group; supports count. Through -Filter, a field list takes only templateid, host, name, description and uuid; the server refuses any other field.
 
 | | |
 | --- | --- |

@@ -155,7 +155,7 @@ Filters by discoveryrule: ids, names, or objects (e.g. from Get-ZbxDiscoveryRule
 
 ### -SelectGroupLinks
 
-Return a groupLinks property with the host groups created hosts are added to.
+Return a groupLinks property with the host groups created hosts are added to. Through -Filter, a field list takes only groupid; the server refuses any other field.
 
 | | |
 | --- | --- |
@@ -170,7 +170,7 @@ Return a groupLinks property with the host groups created hosts are added to.
 
 ### -SelectGroupPrototypes
 
-Adds the host prototype's group prototypes under `groupPrototypes`.
+Adds the host prototype's group prototypes under `groupPrototypes`. Through -Filter, a field list takes only group_prototypeid and name; the server refuses any other field.
 
 | | |
 | --- | --- |
@@ -185,7 +185,7 @@ Adds the host prototype's group prototypes under `groupPrototypes`.
 
 ### -SelectDiscoveryRule
 
-Adds the owning low-level discovery rule of the host prototype under `discoveryRule`.
+Adds the owning low-level discovery rule of the host prototype under `discoveryRule`. Through -Filter, a field list takes only itemid, type, snmp_oid, hostid, name, key_, delay, status, trapper_hosts, templateid, params, ipmi_sensor, authtype, username, password, publickey, privatekey, flags, interfaceid, description, lifetime_type, lifetime, enabled_lifetime_type, enabled_lifetime, jmx_endpoint, master_itemid, timeout, url, query_fields, posts, status_codes, follow_redirects, post_type, http_proxy, headers, retrieve_mode, request_method, output_format (before Zabbix 7.4; Zabbix 8.0 and later), ssl_cert_file, ssl_key_file, ssl_key_password, verify_peer, verify_host, allow_traps, state (Zabbix 7.4 and later), error (Zabbix 7.4 and later), parameters (Zabbix 7.4 and later), uuid, time_shift (Zabbix 8.0 and later), lookback_limit (Zabbix 8.0 and later), granularity (Zabbix 8.0 and later), query (Zabbix 8.0 and later), history (before Zabbix 7.4), trends (before Zabbix 7.4), value_type (before Zabbix 7.4), units (before Zabbix 7.4), formula (before Zabbix 7.4), logtimefmt (before Zabbix 7.4), valuemapid (before Zabbix 7.4), inventory_link (before Zabbix 7.4), evaltype (before Zabbix 7.4) and discover (before Zabbix 7.4); the server refuses any other field.
 
 | | |
 | --- | --- |
@@ -200,7 +200,7 @@ Adds the owning low-level discovery rule of the host prototype under `discoveryR
 
 ### -SelectParentHost
 
-Adds the owning host of the host prototype under `parentHost`.
+Adds the owning host of the host prototype under `parentHost`. Through -Filter, a field list takes only hostid, proxyid, host, status, ipmi_authtype, ipmi_privilege, ipmi_username, ipmi_password, maintenanceid, maintenance_status, maintenance_type, maintenance_from, name, flags, templateid, description, tls_connect, tls_accept, tls_issuer, tls_subject, tls_psk_identity, tls_psk, discover, custom_interfaces, uuid, name_upper, vendor_name, vendor_version, proxy_groupid, monitored_by, wizard_ready (Zabbix 7.4 and later) and readme (Zabbix 7.4 and later); the server refuses any other field.
 
 | | |
 | --- | --- |
@@ -215,7 +215,7 @@ Adds the owning host of the host prototype under `parentHost`.
 
 ### -SelectInterfaces
 
-Return an interfaces property with the custom interfaces of the host prototype.
+Return an interfaces property with the custom interfaces of the host prototype. Through -Filter, a field list takes only type, useip, ip, dns, port, main and details; the server refuses any other field.
 
 | | |
 | --- | --- |
@@ -230,7 +230,7 @@ Return an interfaces property with the custom interfaces of the host prototype.
 
 ### -SelectTemplates
 
-Adds the host prototype's linked templates under `templates`. Supports count.
+Adds the host prototype's linked templates under `templates`. Supports count. Through -Filter, a field list takes only hostid, proxyid, host, status, ipmi_authtype, ipmi_privilege, ipmi_username, ipmi_password, maintenanceid, maintenance_status, maintenance_type, maintenance_from, name, flags, templateid, description, tls_connect, tls_accept, tls_issuer, tls_subject, tls_psk_identity, tls_psk, discover, custom_interfaces, uuid, name_upper, vendor_name, vendor_version, proxy_groupid, monitored_by, wizard_ready (Zabbix 7.4 and later) and readme (Zabbix 7.4 and later); the server refuses any other field.
 
 | | |
 | --- | --- |
@@ -245,7 +245,7 @@ Adds the host prototype's linked templates under `templates`. Supports count.
 
 ### -SelectMacros
 
-Return a macros property with the user macros of the host prototype.
+Return a macros property with the user macros of the host prototype. Through -Filter, a field list takes only hostmacroid, macro, value, type, description, hostid (before Zabbix 7.4) and automatic (before Zabbix 7.4); the server refuses any other field.
 
 | | |
 | --- | --- |
@@ -260,7 +260,7 @@ Return a macros property with the user macros of the host prototype.
 
 ### -SelectTags
 
-Adds the host prototype's tags under `tags`.
+Adds the host prototype's tags under `tags`. Through -Filter, a field list takes only tag and value; the server refuses any other field.
 
 | | |
 | --- | --- |
@@ -275,7 +275,7 @@ Adds the host prototype's tags under `tags`.
 
 ### -SelectDiscoveryRulePrototype
 
-Return a discoveryRulePrototype property with the parent low-level discovery rule prototype the host prototype belongs to.
+Return a discoveryRulePrototype property with the parent low-level discovery rule prototype the host prototype belongs to. Through -Filter, a field list takes only itemid, type, snmp_oid, hostid, name, key_, delay, status, trapper_hosts, templateid, params, ipmi_sensor, authtype, username, password, publickey, privatekey, flags, interfaceid, description, lifetime_type, lifetime, enabled_lifetime_type, enabled_lifetime, jmx_endpoint, master_itemid, timeout, url, query_fields, posts, status_codes, follow_redirects, post_type, http_proxy, headers, retrieve_mode, request_method, output_format (Zabbix 8.0 and later), ssl_cert_file, ssl_key_file, ssl_key_password, verify_peer, verify_host, allow_traps, parameters, discover, uuid, time_shift (Zabbix 8.0 and later), lookback_limit (Zabbix 8.0 and later), granularity (Zabbix 8.0 and later) and query (Zabbix 8.0 and later); the server refuses any other field.
 
 | | |
 | --- | --- |
@@ -290,7 +290,7 @@ Return a discoveryRulePrototype property with the parent low-level discovery rul
 
 ### -SelectDiscoveryData
 
-Return a discoveryData property linking a discovered host prototype to the prototype it came from, with its discovery status and pending delete or disable times.
+Return a discoveryData property linking a discovered host prototype to the prototype it came from, with its discovery status and pending delete or disable times. Through -Filter, a field list takes only host, parent_hostid, status, ts_delete, ts_disable and disable_source; the server refuses any other field.
 
 | | |
 | --- | --- |
@@ -305,7 +305,7 @@ Return a discoveryData property linking a discovered host prototype to the proto
 
 ### -SelectInheritedTags
 
-Return an inheritedTags property with the tags found on the linked templates.
+Return an inheritedTags property with the tags found on the linked templates. Through -Filter, a field list takes only tag, value, object and objectid; the server refuses any other field.
 
 | | |
 | --- | --- |

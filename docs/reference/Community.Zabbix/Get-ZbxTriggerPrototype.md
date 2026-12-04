@@ -320,7 +320,7 @@ Return the triggers and trigger prototypes that the trigger prototype depends on
 
 ### -SelectDiscoveryRule
 
-Return the low-level discovery rule that the trigger prototype belongs to in a discoveryRule property.
+Return the low-level discovery rule that the trigger prototype belongs to in a discoveryRule property. Through -Filter, a field list takes only itemid, type, snmp_oid, hostid, name, key_, delay, status, trapper_hosts, templateid, params, ipmi_sensor, authtype, username, password, publickey, privatekey, flags, interfaceid, description, lifetime_type, lifetime, enabled_lifetime_type, enabled_lifetime, jmx_endpoint, master_itemid, timeout, url, query_fields, posts, status_codes, follow_redirects, post_type, http_proxy, headers, retrieve_mode, request_method, output_format (Zabbix 8.0 and later), ssl_cert_file, ssl_key_file, ssl_key_password, verify_peer, verify_host, allow_traps, state, error, parameters, uuid, time_shift (Zabbix 8.0 and later), lookback_limit (Zabbix 8.0 and later), granularity (Zabbix 8.0 and later) and query (Zabbix 8.0 and later); the server refuses any other field. Before Zabbix 7.4 it takes any field.
 
 | | |
 | --- | --- |
@@ -335,7 +335,7 @@ Return the low-level discovery rule that the trigger prototype belongs to in a d
 
 ### -SelectTags
 
-Return the tags of the trigger prototype in a tags property.
+Return the tags of the trigger prototype in a tags property. Through -Filter, a field list takes only tag and value; the server refuses any other field. Before Zabbix 8.0 it takes any field.
 
 | | |
 | --- | --- |
@@ -350,7 +350,7 @@ Return the tags of the trigger prototype in a tags property.
 
 ### -SelectDiscoveryRulePrototype
 
-Return the parent low-level discovery rule prototype of the trigger prototype in a discoveryRulePrototype property.
+Return the parent low-level discovery rule prototype of the trigger prototype in a discoveryRulePrototype property. Through -Filter, a field list takes only itemid, type, snmp_oid, hostid, name, key_, delay, status, trapper_hosts, templateid, params, ipmi_sensor, authtype, username, password, publickey, privatekey, flags, interfaceid, description, lifetime_type, lifetime, enabled_lifetime_type, enabled_lifetime, jmx_endpoint, master_itemid, timeout, url, query_fields, posts, status_codes, follow_redirects, post_type, http_proxy, headers, retrieve_mode, request_method, output_format (Zabbix 8.0 and later), ssl_cert_file, ssl_key_file, ssl_key_password, verify_peer, verify_host, allow_traps, parameters, discover, uuid, time_shift (Zabbix 8.0 and later), lookback_limit (Zabbix 8.0 and later), granularity (Zabbix 8.0 and later) and query (Zabbix 8.0 and later); the server refuses any other field.
 
 | | |
 | --- | --- |
@@ -365,7 +365,7 @@ Return the parent low-level discovery rule prototype of the trigger prototype in
 
 ### -SelectDiscoveryData
 
-Return, for a discovered trigger prototype, the link to the prototype it was discovered from and its discovery status in a discoveryData property.
+Return, for a discovered trigger prototype, the link to the prototype it was discovered from and its discovery status in a discoveryData property. Through -Filter, a field list takes only parent_triggerid, status, ts_delete, ts_disable and disable_source; the server refuses any other field.
 
 | | |
 | --- | --- |
@@ -380,7 +380,7 @@ Return, for a discovered trigger prototype, the link to the prototype it was dis
 
 ### -SelectInheritedTags
 
-Return the tags the trigger prototype inherits from templates, hosts and the item prototypes in its expressions in an inheritedTags property.
+Return the tags the trigger prototype inherits from templates, hosts and the item prototypes in its expressions in an inheritedTags property. Through -Filter, a field list takes only tag, value, object and objectid; the server refuses any other field.
 
 | | |
 | --- | --- |

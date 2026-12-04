@@ -132,7 +132,7 @@ The full selection, as dashboard.get's own parameters (a typed record; a hashtab
 
 ### -SelectUsers
 
-Adds, under `users`, everyone the dashboard is shared with.
+Adds, under `users`, everyone the dashboard is shared with. Through -Filter, a field list takes only userid and permission; the server refuses any other field.
 
 | | |
 | --- | --- |
@@ -147,7 +147,7 @@ Adds, under `users`, everyone the dashboard is shared with.
 
 ### -SelectUserGroups
 
-Adds the user groups that can see the shared dashboard under `userGroups`.
+Adds the user groups that can see the shared dashboard under `userGroups`. Through -Filter, a field list takes only usrgrpid and permission; the server refuses any other field.
 
 | | |
 | --- | --- |
@@ -162,7 +162,7 @@ Adds the user groups that can see the shared dashboard under `userGroups`.
 
 ### -SelectPages
 
-Return a pages property with the dashboard pages in display order.
+Return a pages property with the dashboard pages in display order. Through -Filter, a field list takes only dashboard_pageid, name, display_period and widgets; the server refuses any other field.
 
 | | |
 | --- | --- |

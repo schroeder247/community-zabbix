@@ -132,7 +132,7 @@ The full selection, as report.get's own parameters (a typed record; a hashtable 
 
 ### -SelectUsers
 
-Return the user recipients of the report in the users property.
+Return the user recipients of the report in the users property. Through -Filter, a field list takes only userid, access_userid and exclude; the server refuses any other field.
 
 | | |
 | --- | --- |
@@ -147,7 +147,7 @@ Return the user recipients of the report in the users property.
 
 ### -SelectUserGroups
 
-Return the user group recipients of the report in the user_groups property.
+Return the user group recipients of the report in the user_groups property. Through -Filter, a field list takes only usrgrpid and access_userid; the server refuses any other field.
 
 | | |
 | --- | --- |

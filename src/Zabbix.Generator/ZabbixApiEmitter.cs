@@ -561,10 +561,22 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
         string current = member.TrimStart('@');
         if (old == member || !_shipped.Contains(record + "." + old.TrimStart('@'))) return;
         code.Append("    /// <summary>The name <see cref=\"").Append(current).Append("\"/> had before it was renamed, kept until the next major version.</summary>\n");
-        code.Append("    [global::System.Obsolete(").Append(Lit("Renamed to " + current + ".")).Append(")]\n");
+        code.Append("    ").Append(ZabbixObsoletions.Attribute(Lit("Renamed to " + current + "."), ZabbixObsoletions.RenamedMember)).Append('\n');
         code.Append("    [global::System.Text.Json.Serialization.JsonIgnore]\n");
         code.Append("    [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]\n");
         code.Append("    public ").Append(declared).Append(' ').Append(old).Append(" { get => ").Append(member).Append("; ").Append(setter).Append(" => ").Append(member).Append(" = value; }\n\n");
+    }
+
+    /// <summary>
+    /// The <c>[Obsolete]</c> of a field Zabbix deprecates (<see cref="ZabbixObsoletions.DeprecatedField"/>): the version, and the
+    /// member to set instead where the source names a replacement and <paramref name="record"/> has it (its wire name otherwise).
+    /// </summary>
+    private static string Deprecation(FieldDescription field, TypeDescription? record)
+    {
+        string? instead = field.Replacement is not { } wire ? null
+            : record?.Fields.FirstOrDefault(f => f.Wire == wire) is { } replacement ? Member(replacement.Name).TrimStart('@') : wire;
+        string message = "Zabbix " + field.Deprecated + " deprecates this field" + (instead is null ? "." : "; use " + instead + ".");
+        return ZabbixObsoletions.Attribute(Lit(message), ZabbixObsoletions.DeprecatedField);
     }
 
     // One field's member; what it was declared as (its type and setter), or null for one a forwarder can't stand in for.
@@ -593,6 +605,8 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
         if (presence)
             code.Append("    /// <remarks>Sent only when <see langword=\"true\"/>: the server asks only whether the option is there, so <see langword=\"false\"/> is left out and means the same as unset.</remarks>\n");
         if (field.Json is not null) code.Append("    /// <remarks>Untyped JSON: ").Append(Doc(field.Json, "untyped")).Append(".</remarks>\n");
+        if (t.Role == "get" && OutputField.Sentence(field) is { Length: > 0 } takes)
+            code.Append("    /// <remarks>").Append(Doc(takes, field.Wire)).Append(" The call checks the list before it sends.</remarks>\n");
         if (marksMain)
             code.Append("    /// <remarks>An interface that leaves <c>Main</c> unset, as <see cref=\"global::Community.Zabbix.ZabbixInterface\"/>'s factories do, is the main one if it's the first of its type and no other of its type is marked main, and otherwise isn't.</remarks>\n");
         code.Append(presence ? "    [global::System.Text.Json.Serialization.JsonIgnore]\n" : "    [global::System.Text.Json.Serialization.JsonPropertyName(" + Lit(field.Wire) + ")]\n");
@@ -631,8 +645,7 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
         }
         if (converter is not null) code.Append("    [global::System.Text.Json.Serialization.JsonConverter(typeof(").Append(converter).Append("))]\n");
         code.Append(Versioning(field.Since, field.Removed, field.Replacement is null ? null : "use " + field.Replacement, "    "));
-        if (field.Deprecated is not null)
-            code.Append("    [global::System.Obsolete(\"Deprecated since Zabbix ").Append(field.Deprecated).Append(" (API_DEPRECATED).\")]\n");
+        if (field.Deprecated is not null) code.Append("    ").Append(Deprecation(field, t)).Append('\n');
         // StringLength, not MaxLength: MaxLengthAttribute(int)'s validation covers both strings and collections, so it
         // checks for ICollection by reflection at runtime (RequiresUnreferencedCode, IL2026 under trimming) even for a
         // string. StringLengthAttribute is the string-only rule and needs no reflection — trim-safe, same check.
@@ -851,7 +864,7 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
         bool obsolete = printed.Exists(p => p.Obsolete);
         code.Append("    private bool PrintMembers(global::System.Text.StringBuilder builder)\n    {\n");
         code.Append("        bool more = false;\n");
-        if (obsolete) code.Append("#pragma warning disable CS0618 // the text form reads the deprecated members too, as the compiler's would\n");
+        if (obsolete) code.Append("#pragma warning disable ZBX1001 // the text form reads the deprecated members too, as the compiler's would\n");
         foreach ((string member, string kind, bool secret, _, bool optional) in printed)
         {
             string label = Lit(kind == "conditions" ? member[..^"Fields".Length].TrimStart('@') : member.TrimStart('@'));
@@ -861,7 +874,7 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
                 : optional ? ".Member(builder, ref more, " + label + ", " + member + ".IsSent ? " + member + " : null);\n"
                 : ".Member(builder, ref more, " + label + ", " + member + ");\n");
         }
-        if (obsolete) code.Append("#pragma warning restore CS0618\n");
+        if (obsolete) code.Append("#pragma warning restore ZBX1001\n");
         if (bag) code.Append("        ").Append(Text).Append(".Count(builder, ref more, \"AdditionalFields\", AdditionalFields);\n");
         code.Append("        return more;\n    }\n\n");
     }
@@ -887,7 +900,7 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
         code.Append("    public bool Equals(").Append(name).Append("? other)\n    {\n");
         code.Append("        if (ReferenceEquals(this, other)) return true;\n");
         code.Append("        if (other is null) return false;\n");
-        if (obsolete) code.Append("#pragma warning disable CS0618 // equality reads the deprecated members too, as the compiler's would\n");
+        if (obsolete) code.Append("#pragma warning disable ZBX1001 // equality reads the deprecated members too, as the compiler's would\n");
         code.Append("        return true");
         foreach ((string member, string type, string kind, _) in members)
         {
@@ -902,11 +915,11 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
         }
         if (bag) code.Append("\n            && ").Append(Equality).Append(".DictionaryEqual(AdditionalFields, other.AdditionalFields)");
         code.Append(";\n");
-        if (obsolete) code.Append("#pragma warning restore CS0618\n");
+        if (obsolete) code.Append("#pragma warning restore ZBX1001\n");
         code.Append("    }\n\n");
         code.Append("    /// <inheritdoc/>\n    public override int GetHashCode()\n    {\n");
         code.Append("        var hash = new global::System.HashCode();\n");
-        if (obsolete) code.Append("#pragma warning disable CS0618 // as Equals\n");
+        if (obsolete) code.Append("#pragma warning disable ZBX1001 // as Equals\n");
         foreach ((string member, _, string kind, _) in members)
         {
             code.Append(Shape(kind) switch
@@ -917,7 +930,7 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
                 _ => "        hash.Add(" + member + ");\n",
             });
         }
-        if (obsolete) code.Append("#pragma warning restore CS0618\n");
+        if (obsolete) code.Append("#pragma warning restore ZBX1001\n");
         if (bag) code.Append("        ").Append(Equality).Append(".AddDictionary(ref hash, AdditionalFields);\n");
         code.Append("        return hash.ToHashCode();\n    }\n\n");
     }
@@ -1049,8 +1062,69 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
                 code.Append("        }, global::System.StringComparer.Ordinal),\n");
             }
         }
+        code.Append("    });\n\n");
+        // the fields each select option takes: what the client checks a field list against before it sends (EmitOutputChecks)
+        const string ListType = "global::Community.Zabbix.ZabbixApiMethods.OutputFieldList";
+        const string OptionsType = "global::System.Collections.Frozen.FrozenDictionary<string, " + ListType + ">";
+        code.Append("    private static global::System.Collections.Frozen.FrozenDictionary<").Append(MethodType).Append(", ").Append(OptionsType).Append("> DescribeOutputFields() => global::System.Collections.Frozen.FrozenDictionary.ToFrozenDictionary(new global::System.Collections.Generic.Dictionary<").Append(MethodType).Append(", ").Append(OptionsType).Append(">\n    {\n");
+        foreach (ServiceDescription service in api.Services)
+        {
+            foreach (MethodDescription m in service.Methods)
+            {
+                ImmutableArray<CheckedSelect> selects = CheckedSelects(m);
+                if (selects.IsEmpty) continue;
+                string method = Method(service, m);
+                code.Append("        [").Append(method).Append("] = global::System.Collections.Frozen.FrozenDictionary.ToFrozenDictionary(new global::System.Collections.Generic.Dictionary<string, ").Append(ListType).Append(">(global::System.StringComparer.Ordinal)\n        {\n");
+                foreach (CheckedSelect select in selects)
+                {
+                    FieldDescription f = select.Field;
+                    code.Append("            [").Append(Lit(f.Wire)).Append("] = new(").Append(f.OutputFieldsSince is null ? "null" : VersionLiteral(f.OutputFieldsSince)).Append(", [")
+                        .Append(string.Join(", ", f.OutputFields.Select(o => "(" + Lit(o.Wire) + ", " + (o.Since is null ? "null" : VersionLiteral(o.Since)) + ", " + (o.Removed is null ? "null" : VersionLiteral(o.Removed)) + ")")))
+                        .Append("]),\n");
+                }
+                code.Append("        }, global::System.StringComparer.Ordinal),\n");
+            }
+        }
         code.Append("    });\n}\n");
         return code.ToString();
+    }
+
+    /// <summary>
+    /// A select option whose field list the client checks before it sends: the field, its member on the get's parameters,
+    /// and whether the list differs between versions, so the check needs the server's version.
+    /// </summary>
+    private sealed record CheckedSelect(FieldDescription Field, string Member, bool VariesByVersion);
+
+    /// <summary>The select options of <paramref name="m"/>'s get parameters that carry a field list (<c>outputFields</c>).</summary>
+    private ImmutableArray<CheckedSelect> CheckedSelects(MethodDescription m)
+    {
+        string p = m.Parameters;
+        string? record = p.StartsWith("object:", StringComparison.Ordinal) ? p[7..] : null;
+        if (record is null || !_types.TryGetValue(record, out TypeDescription? t) || t.Role != "get") return [];
+        return [.. t.Fields
+            .Where(f => f.OutputFields.Length > 0 && f.Kind.StartsWith(ZabbixTypedFields.Output, StringComparison.Ordinal))
+            .Select(f => new CheckedSelect(f, Member(f.Name), f.OutputFieldsSince is not null || f.OutputFields.Any(o => o.Since is not null || o.Removed is not null)))];
+    }
+
+    /// <summary>
+    /// The select check: before sending, a select option's field list that names a field the option does not take is refused
+    /// with <see cref="ArgumentException"/>, naming the field and the list (<c>ZabbixApiMethods.EnsureOutputFields</c>). The
+    /// server's version is asked for only for an option whose list differs between versions, and only when it names fields.
+    /// </summary>
+    private static void EmitOutputChecks(StringBuilder code, string method, ImmutableArray<CheckedSelect> selects)
+    {
+        foreach (CheckedSelect select in selects)
+        {
+            FieldDescription f = select.Field;
+            if (f.Deprecated is not null) code.Append("#pragma warning disable ZBX1001 // a deprecated select is still checked where the server takes it\n");
+            string read = "parameters." + select.Member;
+            string call = "global::Community.Zabbix.ZabbixApiMethods.EnsureOutputFields(" + method + ", " + Lit(f.Wire) + ", " + read + ", ";
+            if (select.VariesByVersion)
+                code.Append("        if (").Append(read).Append("?.Fields is not null) ").Append(call).Append("await ApiVersion(cancellationToken).ConfigureAwait(false), nameof(parameters));\n");
+            else
+                code.Append("        ").Append(call).Append("null, nameof(parameters));\n");
+            if (f.Deprecated is not null) code.Append("#pragma warning restore ZBX1001\n");
+        }
     }
 
     /// <summary>
@@ -1110,7 +1184,7 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
         // a ZabbixOptional<T> is a struct, set when it is sent; any other member is set when it isn't null
         string Set(GatedField f) => f.Optional ? Read(f) + ".IsSent" + (nullable ? " == true" : string.Empty) : Read(f) + " is not null";
         // a refused field is API_DEPRECATED before it goes, so its member is [Obsolete]: reading it is the point
-        code.Append("#pragma warning disable CS0618\n");
+        code.Append("#pragma warning disable ZBX1001\n");
         string indent = "        ";
         // The version is asked for once, and only when a gated field is set: one test over every gated field, then
         // each field's check against that one version (a `fieldServer ??=` per check read as always-null to CA1508 on
@@ -1136,7 +1210,7 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
         }
         code.Append(indent).Append("}\n");
         if (loopOver is not null) code.Append("        }\n");
-        code.Append("#pragma warning restore CS0618\n");
+        code.Append("#pragma warning restore ZBX1001\n");
     }
 
     private static string VersionLiteral(string version) => "new global::System.Version(" + version.Replace(".", ", ") + ")";
@@ -1532,10 +1606,19 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
         FieldDescription? limit = described?.Fields.FirstOrDefault(f => f.Wire == "limit" && f.Kind == "int");
         string checks = (filtered ? "        global::Community.Zabbix.ZabbixGetConditions.ThrowIfEmptyList(parameters.Filter, nameof(parameters));\n" : string.Empty)
             + (limit is not null ? "        if (parameters." + Member(limit.Name) + " is < 1) throw new global::System.ArgumentOutOfRangeException(nameof(parameters), parameters." + Member(limit.Name) + ", \"A limit is at least 1: Zabbix 7.x reads a lower one as no limit and its stricter gets refuse it; leave it unset for no limit.\");\n" : string.Empty);
-        string checksDoc = (filtered ? "    /// <exception cref=\"global::System.ArgumentException\">A field of the filter is an empty list: Zabbix 7.0 reads it as no condition and returns everything, 7.4 and later as matching nothing, so it's refused before it's sent; leave the field unset instead.</exception>\n" : string.Empty)
+        // a select option's field list the option does not take is refused too (EmitOutputChecks): one ArgumentException says both
+        ImmutableArray<CheckedSelect> selects = CheckedSelects(m);
+        string[] arguments = [.. new[]
+        {
+            filtered ? "A field of the filter is an empty list: Zabbix 7.0 reads it as no condition and returns everything, 7.4 and later as matching nothing, so it's refused before it's sent; leave the field unset instead." : null,
+            selects.IsEmpty ? null : (filtered ? "Or a" : "A") + " select option's field list names a field the option does not take, which the server would refuse; the message names the fields it takes.",
+        }.OfType<string>()];
+        string argumentDoc = arguments.Length == 0 ? string.Empty : "    /// <exception cref=\"global::System.ArgumentException\">" + string.Join(" ", arguments) + "</exception>\n";
+        string checksDoc = argumentDoc
             + (limit is not null ? "    /// <exception cref=\"global::System.ArgumentOutOfRangeException\">The limit is below 1, which Zabbix 7.x reads as no limit and its stricter gets refuse.</exception>\n" : string.Empty);
         var body = new StringBuilder(checks).Append(gate);
         EmitFieldGate(body, Method(service, m), refused, "parameters", null, null, nullable: false);
+        EmitOutputChecks(body, Method(service, m), selects);
         body.Append("        return await Transport.SendAsync(").Append(Lit(m.Api)).Append(", parameters, ").Append(Root(parameters)).Append(", ").Append(Root(result)).Append(", cancellationToken).ConfigureAwait(false);\n");
         EmitReads(code, new Reads(
             "GetAsync", parameters, "global::System.Threading.Tasks.Task<" + result + ">", required,
@@ -1553,6 +1636,7 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
         {
             var count = new StringBuilder(filtered ? "        global::Community.Zabbix.ZabbixGetConditions.ThrowIfEmptyList(parameters.Filter, nameof(parameters));\n" : string.Empty).Append(gate);
             EmitFieldGate(count, Method(service, m), refused, "parameters", null, null, nullable: false);
+            EmitOutputChecks(count, Method(service, m), selects);
             count.Append("        return global::Community.Zabbix.ZabbixApiResults.ReadCount(await Transport.SendAsync(").Append(Lit(m.Api)).Append(", global::Community.Zabbix.ZabbixApiResults.Counting(parameters, ").Append(Root(parameters)).Append("), ")
                 .Append(Root("global::System.Text.Json.Nodes.JsonNode")).Append(", cancellationToken).ConfigureAwait(false), ").Append(Lit(m.Api)).Append(");\n");
             EmitReads(code, new Reads(
@@ -1563,7 +1647,7 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
                 Configured: "<c>" + m.Api + "</c> with <c>countOutput</c>, with parameters <paramref name=\"configure\"/> fills: how many objects they select.",
                 ParametersDoc: "What to select.",
                 Returns: "How many objects the parameters select.",
-                Details: (filtered ? checksDoc[..(checksDoc.IndexOf("</exception>", StringComparison.Ordinal) + 13)] : string.Empty) + Throws(m.Api, gated, refused) + Remarks(m, emulated: false),
+                Details: argumentDoc + Throws(m.Api, gated, refused) + Remarks(m, emulated: false),
                 Attributes: Versioning(m.Since, m.Removed, m.Replacement, "    ")), count.ToString());
         }
     }

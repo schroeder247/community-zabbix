@@ -86,10 +86,6 @@
    "reason": "version is required for SNMP details only, as details are"
   },
   {
-   "key": "8.0 SORT-EXTRA event.get /sortfield",
-   "reason": "event.get sorts by $sortColumns plus rowscount (array_merge, CEvent.php 8.0:103); verify reads $sortColumns alone"
-  },
-  {
    "key": "* FIELD-MISSING hostinterface.create /interface_ref",
    "reason": "CHostInterface::checkInput's allow-list (8.0:248) lets the configuration import's own keys through: interface_ref joins an imported interface to its items, and createInterfaces stores neither it nor items; the description leaves both out (overlay.json notFields)"
   },

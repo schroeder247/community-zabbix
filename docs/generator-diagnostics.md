@@ -72,3 +72,27 @@ the extractor did not type: it is reported here, kept as an `int`, and closed by
 `fieldKinds` or `fieldEnums`.
 
 ZBX0007 is not used: both generators report an unreadable description as ZBX0001.
+
+## Obsolete members of the generated API
+
+The ids below are not the generator's own: the compiler reports them where a caller uses a generated member marked
+`[Obsolete]`, in place of CS0618, as the .NET libraries' `SYSLIB` ids are. Each id names one reason, so a caller who must
+keep such a member switches off that id alone (`#pragma warning disable ZBX1001`, or `<NoWarn>` in the project) and still
+sees every other obsoletion. `ZBX5xxx` is kept for members marked `[Experimental]`.
+
+The SDK's own project switches both ids off, because System.Text.Json's source generator reads and writes every
+member of the records it serializes and its output switches off CS0618 alone, not an `[Obsolete]`'s own id.
+
+## ZBX1001
+
+**A field Zabbix deprecates** (warning). The field's validation rule in the Zabbix source has `API_DEPRECATED` from the
+version the message names. A server of the described range still takes it, so the SDK still sends it where the server
+does, and refuses it before sending where a later version removed it (`ZabbixVersionException`). Where the source names
+the field that takes its place, the message names the member to set instead (`SelectAlerts` for the event get's
+`select_alerts`). Move to that member; switch the id off only for code that must still talk to the older server.
+
+## ZBX1002
+
+**A member renamed after a release** (warning). The member's name changed in a later release, and the old name is kept
+as a forwarder to the new one until the next major version. The message names the new member; use it. The old name is
+left out of the JSON contract, the text form and the editor's list.

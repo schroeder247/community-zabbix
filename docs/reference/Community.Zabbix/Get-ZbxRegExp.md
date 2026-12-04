@@ -132,7 +132,7 @@ The full selection, as regexp.get's own parameters (a typed record; a hashtable 
 
 ### -SelectExpressions
 
-Return an expressions property with the expressions of the global regular expression.
+Return an expressions property with the expressions of the global regular expression. Through -Filter, a field list takes only expression, expression_type, exp_delimiter and case_sensitive; the server refuses any other field.
 
 | | |
 | --- | --- |

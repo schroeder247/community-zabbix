@@ -305,7 +305,7 @@ Return the graph items in the gitems property.
 
 ### -SelectDiscoveryRule
 
-Return the discovery rule that created the graph in the discoveryRule property.
+Return the discovery rule that created the graph in the discoveryRule property. Through -Filter, a field list takes only itemid, type, snmp_oid, hostid, name, key_, delay, status, trapper_hosts, templateid, params, ipmi_sensor, authtype, username, password, publickey, privatekey, flags, interfaceid, description, lifetime_type, lifetime, enabled_lifetime_type, enabled_lifetime, jmx_endpoint, master_itemid, timeout, url, query_fields, posts, status_codes, follow_redirects, post_type, http_proxy, headers, retrieve_mode, request_method, output_format (Zabbix 8.0 and later), ssl_cert_file, ssl_key_file, ssl_key_password, verify_peer, verify_host, allow_traps, state, error, parameters, uuid, time_shift (Zabbix 8.0 and later), lookback_limit (Zabbix 8.0 and later), granularity (Zabbix 8.0 and later) and query (Zabbix 8.0 and later); the server refuses any other field. Before Zabbix 7.4 it takes any field.
 
 | | |
 | --- | --- |
@@ -320,7 +320,7 @@ Return the discovery rule that created the graph in the discoveryRule property.
 
 ### -SelectGraphDiscovery
 
-Deprecated; returns the discovery data of a discovered graph in the graphDiscovery property. Use SelectDiscoveryData instead.
+Deprecated; returns the discovery data of a discovered graph in the graphDiscovery property. Use SelectDiscoveryData instead. Through -Filter, a field list takes only parent_graphid, status and ts_delete; the server refuses any other field. Before Zabbix 7.4 it takes any field.
 
 | | |
 | --- | --- |
@@ -335,7 +335,7 @@ Deprecated; returns the discovery data of a discovered graph in the graphDiscove
 
 ### -SelectDiscoveryData
 
-Return the discovery data of a discovered graph, such as the parent prototype, status and deletion time, in the discoveryData property.
+Return the discovery data of a discovered graph, such as the parent prototype, status and deletion time, in the discoveryData property. Through -Filter, a field list takes only parent_graphid, status and ts_delete; the server refuses any other field.
 
 | | |
 | --- | --- |
