@@ -6,6 +6,7 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
 
 - **Status:** Accepted
 - **Date:** 2026-12-04
+- **Amended by:** [0025](0025-review-of-the-finished-shape.md), for §3, §4, §5 and the bases: sessions by value, the watch job on `Job2`, `-Key` and `-KeyName`, closed bases.
 - **Amends:** [0003](0003-powershell-module-split.md) decision 1, whose table puts the configuration documents in the
   module (§2); [decisions.md](../design/decisions.md), "PowerShell: binding through PowerShell's own seams", and
   [`powershell-module.md`](../design/powershell-module.md)'s reference rule, "the owner a `New-` creates on
@@ -173,6 +174,8 @@ New-ZbxProxyData -Session <string>                 New-ZbxProxyData -SessionToke
 - Agents and proxies stay sessions: they answer requests and write no output, so a job's output streams would stay
   empty.
 
+*Amended by [0025](0025-review-of-the-finished-shape.md) §7:* Every `-Session` takes the session by value, never by property name; `Test-ZbxAgentItem`'s optional `-Session` is the exception, its pipeline carrying keys.
+
 ### 4. A watch is a `Job`
 
 ```csharp
@@ -196,6 +199,8 @@ Show-ZbxWatch cpu -Live                                       # stays: a live vi
   engine's `Get-Job`, `Receive-Job` and `Stop-Job` replace them.
 - A watch whose connection closes ends `Stopped`. `Remove-Module Community.Zabbix` stops and removes the watch jobs.
 
+*Amended by [0025](0025-review-of-the-finished-shape.md) §3:* `ZabbixWatchJob` derives from `Job2`, because only `Job2` may set a state with its reason: a watch whose reader fails ends `Failed` with the exception as `JobStateInfo.Reason`; a failed read is an error record carrying the read's own exception and category.
+
 ### 5. Grammar parameters take the SDK's type
 
 ```csharp
@@ -212,6 +217,8 @@ internal sealed class ZabbixValueAttribute<T> : ArgumentTransformationAttribute 
 - What a user types is unchanged. `Get-Command` reports `ZabbixDuration`, and each value is parsed once.
 - `-Key` has one type, `ZabbixItemKey`, on every command, and leaves the reviewed list of names with two types.
 - The one list grammar, `-TrapperHosts`, takes the type its request member has.
+
+*Amended by [0025](0025-review-of-the-finished-shape.md) §7:* `-Key` has one type, `ZabbixItemKey`, on every command but `New-ZbxNetworkDiscoveryCheck`'s OID; a handler's key name is `-KeyName`. `Port`, `InterfacePort` and `Timeout` stay on the reviewed list: the API's macro-taking `ZabbixPort` and `ZabbixDuration` beside a listener's port number and a command's wait.
 
 ## Rejected
 
@@ -243,3 +250,5 @@ internal sealed class ZabbixValueAttribute<T> : ArgumentTransformationAttribute 
   the lab before it is committed.
 - The parameter-name table in `A_parameter_name_has_one_type_across_the_modules` loses `Key`, `Port`, `InterfacePort` and
   `Timeout` once their types agree.
+
+*Amended by [0025](0025-review-of-the-finished-shape.md) §7:* The cmdlet base classes are public with `private protected` constructors and machinery; only their parameters are API.

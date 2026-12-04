@@ -6,6 +6,7 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
 
 - **Status:** Accepted
 - **Date:** 2026-12-04
+- **Amended by:** [0025](0025-review-of-the-finished-shape.md), for §1 (the verb is `AddHealthReports`), §2 (the listener's tags) and §4 (public names, the wire's method, versions, plurals).
 - **Amends:** [0015](0015-dotnet-measures-as-items.md) §4 (what it left open: the active and passive agents' source of
   a report, an overall status key, the first report); [0006](0006-protocol-split.md) §2 (`Zabbix.Wire` takes the
   logging and metrics packages)
@@ -96,6 +97,8 @@ extension<TBuilder>(TBuilder builder) where TBuilder : IZabbixPushAgentBuilder
 - The form without a predicate exposes every check, as a null predicate does. It is an overload, not a default
   argument, as the repository's overload rule asks of every public method of the agents' libraries.
 
+*Amended by [0025](0025-review-of-the-finished-shape.md) §2:* The agents' verb is `AddHealthReports`, not `AddHealthChecks`, which on a service collection registers checks.
+
 ### 2. The listener's connection instruments, shaped like Kestrel's
 
 | Instrument | Kind | Unit | Tags |
@@ -105,6 +108,8 @@ extension<TBuilder>(TBuilder builder) where TBuilder : IZabbixPushAgentBuilder
 | `zabbix.listener.active_tls_handshakes` | UpDownCounter | `{handshake}` | those, `zabbix.tls.accept` |
 
 They live in `ZabbixListenerTelemetry` beside the three that exist, and `ZabbixTelemetryNames` lists them.
+
+*Amended by [0025](0025-review-of-the-finished-shape.md) §5:* The listener's connection instruments carry `network.type`, and certificate connections' durations `tls.protocol.version`, as Kestrel's (semantic conventions v1.45.0); an IPv4-mapped address counts as `ipv4`.
 
 ### 3. Registrations register what they use
 
@@ -137,6 +142,8 @@ and `Zabbix.Sdk` already reference. 0006 §2's table of `Zabbix.Wire`'s dependen
   read them from there, and a later version changes that class.
 - The SDK knows Zabbix's methods, so it sets `rpc.method` by default, where the convention asks a general-purpose
   instrumentation not to. The catalogue is the configured list of known methods the convention asks for.
+
+*Amended by [0025](0025-review-of-the-finished-shape.md) §5:* Every instrument, `zabbix.` tag, span event and fixed span name is a public constant of `ZabbixTelemetryNames` (`Instruments`, `Tags`, `Events`, `Spans`) in `Community.Zabbix`; each layer's telemetry reads them, the PublicAPI files record their values, and a conformance test holds the instruments the layers create to `Instruments`. A server-wire request outside the protocol's list is `rpc.method` = `_OTHER`, the span named `zabbix` with the caller's text as `rpc.method_original`, as §4 does for the API. Every activity source and meter carries `ZabbixLayerTelemetry.ScopeVersion` of its library. A counter keeps the conventions' plural (`zabbix.wire.failovers`, unit `{failover}`) beside its singular span event (`zabbix.wire.failover`).
 
 ## Rejected
 

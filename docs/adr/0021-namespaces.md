@@ -6,6 +6,7 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
 
 - **Status:** Accepted
 - **Date:** 2026-12-04
+- **Amended by:** [0025](0025-review-of-the-finished-shape.md), for §3: the rule's test, and the testing package's verb.
 - **Amends:** [0002](0002-package-ids.md) decision 3 and its 2026-11-03 amendment ("the package boundary is not a
   namespace boundary" stays; the root namespace gains a rule for what it holds)
 
@@ -87,6 +88,8 @@ public sealed partial record ZabbixHostSearch { /* … */ }
 | `Community.Zabbix.PowerShell…` | The modules' assemblies | Unchanged: a script names cmdlets, not namespaces |
 
 Every `Add…`, `Map…`, `CreateBuilder` and verb extension class is in the root, whatever package it comes from.
+
+*Amended by [0025](0025-review-of-the-finished-shape.md) §1:* ADR 0021's rule is held by `Every_type_a_caller_names_is_in_the_root_namespace`: outside the root there is no public exception, extension class or class of constants, and no type that a root entry point's parameters, a handler's parameters and result, or their type arguments make a caller write; `Community.Zabbix.Listening` holds no public type, and `.Hosting`, `.Protocol`, `.Items`, `.Proxy` and `.Connector` are layers a caller opts into with a `using`. Every verb extension class is in the root, except the testing package, whose `UseFakeApi` stays with its fakes in `Community.Zabbix.Testing`, as ADR 0022 §3 sketched.
 
 ## Rejected
 

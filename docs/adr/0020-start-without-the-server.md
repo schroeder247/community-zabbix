@@ -6,6 +6,7 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
 
 - **Status:** Accepted
 - **Date:** 2026-12-04
+- **Amended by:** [0025](0025-review-of-the-finished-shape.md), for §1: the trapper opens with the start when the proxy has one.
 - **Amends:** [0014](0014-connection-resilience.md) §3 (the first `active checks` and the first `proxy config` are no
   longer part of the start)
 
@@ -58,6 +59,8 @@ PHP frontend and `create/src/schema.tmpl`, not the proxy's C code. §1 decides t
   trapped value is refused with "failed", as for a host the server never named, and `active checks` fails for every
   host. Senders and agents then retry as they do against any proxy that doesn't know them.
 - The push agent and the passive components made no call at start before this record, and don't change.
+
+*Amended by [0025](0025-review-of-the-finished-shape.md) §6:* The trapper, when the proxy has one, opens with the start and answers `failed` until the first configuration is admitted.
 
 ### 2. Who needs the old order asks for it
 

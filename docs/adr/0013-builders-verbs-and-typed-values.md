@@ -6,7 +6,7 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
 
 - **Status:** Accepted
 - **Date:** 2026-11-10
-- **Amended by:** [0014](0014-connection-resilience.md), for §2: `ConfigureResilience` and `AddResilience` on every builder that connects to a server; [0017](0017-host-entry-points.md), for §1 (a fourth way in, on the host builder) and §2 (the `On…` verbs gain a form that takes a service); [0018](0018-typed-values.md), for §5: every typed value takes one shape, and two bit sets become flags; [0019](0019-listening.md), for §2: a `Listen…` row in the verb table; `UseSocketTransport` and the proxies' `WithTrapper` go.
+- **Amended by:** [0014](0014-connection-resilience.md), for §2: `ConfigureResilience` and `AddResilience` on every builder that connects to a server; [0017](0017-host-entry-points.md), for §1 (a fourth way in, on the host builder) and §2 (the `On…` verbs gain a form that takes a service); [0018](0018-typed-values.md), for §5: every typed value takes one shape, and two bit sets become flags; [0019](0019-listening.md), for §2: a `Listen…` row in the verb table; `UseSocketTransport` and the proxies' `WithTrapper` go; [0025](0025-review-of-the-finished-shape.md), for §2: `OnRequest` answers a request and `OnConnection` a connection.
 - **Amends:** [0012](0012-typed-bcl-fluent-api.md) §1 (the typed key's name), §3 (writes take a lambda, as reads do) and §5 (every component has a builder); [0010](0010-agent-proxy-client-classes.md) §2 (the positional constructors go); [0006](0006-protocol-split.md) §2 (`Zabbix.Wire`'s dependencies); [0008](0008-item-providers-and-plugins.md) (the items builder, and items keyed by the agent's name).
 
 ## Context
@@ -86,6 +86,8 @@ extension<TBuilder>(TBuilder builder) where TBuilder : IZabbixPushAgentBuilder
 | `On…` | What answers a request the component receives | `OnTask`, `OnConfiguration`, `OnStatistics`, `OnRequest` |
 | `Configure`, `Configure…` | Any option, or one part's options, through a delegate, applied in order | `Configure(o => o.Send.BatchSize = 100)`, `ConfigureResilience(r => r.Upload.Retry.MaxDelay = TimeSpan.FromMinutes(1))`, `ConfigureHttpClientBuilder(...)` |
 | `Bind` | Options from configuration | `Bind(configuration.GetSection("Zabbix:Agent"))` |
+
+*Amended by [0025](0025-review-of-the-finished-shape.md) §6:* A listener's builder answers a request with `OnRequest` (one frame in, one out) and a connection with `OnConnection` (a conversation of several frames).
 
 | Was | Is |
 | --- | --- |

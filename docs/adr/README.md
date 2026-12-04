@@ -40,3 +40,4 @@ guidance wins, and the ADR gains a dated amendment that cites it ([the precedenc
 | [0022](0022-testing.md) | Testing code that uses the SDK: a guide and a sample first, every exception and result buildable, then `Community.Zabbix.Testing` |
 | [0023](0023-powershell-round-2.md) | The modules before 1.0: owners by name, id or object; the module's logic in the SDK; sessions by object; a watch as a job; grammar parameters typed |
 | [0024](0024-health-reports-and-telemetry.md) | Health reports as items, the listener's connection instruments shaped like Kestrel's, registrations that register what they use, and the API's telemetry to the JSON-RPC convention |
+| [0025](0025-review-of-the-finished-shape.md) | What the review of the finished shape changed: the namespace rule's test, one health-check parameter list, the watcher as a class, exceptions that take their message first, telemetry names as constants, `OnConnection`, closed cmdlet bases, one spelling per concept |

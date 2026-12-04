@@ -6,6 +6,7 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
 
 - **Status:** Accepted
 - **Date:** 2026-12-04
+- **Amended by:** [0025](0025-review-of-the-finished-shape.md), for §1: an active proxy's trapper is off until a `Listen…` verb or `UseTrapper` asks for one.
 - **Amends:** [0013](0013-builders-verbs-and-typed-values.md) §2 (a `Listen…` row in the verb table; `UseSocketTransport`
   and the proxies' `WithTrapper` go); [0002](0002-package-ids.md), 2026-11-03 amendment (the listener's entry types
   leave `Community.Zabbix.Listening`)
@@ -98,6 +99,8 @@ public class ZabbixListenerOptions
 | `ZabbixListener.LocalEndPoint` | `LocalEndPoints` |
 
 `services.AddZabbixSocketTransport()` stays: it registers Kestrel's socket transport, which is a component.
+
+*Amended by [0025](0025-review-of-the-finished-shape.md) §6:* An active proxy opens its trapper only when a `Listen…` verb on its builder, or `UseTrapper = true` (a document row's `UseTrapper` key), asks for one; a passive proxy always opens it, whatever `UseTrapper` says.
 
 ### 2. A push agent's trapper is a nested builder
 

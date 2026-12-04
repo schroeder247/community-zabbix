@@ -8,7 +8,7 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
   totals and clamped percentiles, the declared order first, series as the limit's unit, and the discovery key's
   instrument and rows)
 - **Date:** 2026-11-29
-- **Amended by:** [0016](0016-dotnet-application-monitoring.md), for §3 (the agent's own process is one discovered application) and §5 (the diagnostics package is `Community.Zabbix.Agent.DotNet`); [0024](0024-health-reports-and-telemetry.md), for §4: the active and passive agents answer from the publisher's last report, an overall status key, and "not supported" before the first report.
+- **Amended by:** [0016](0016-dotnet-application-monitoring.md), for §3 (the agent's own process is one discovered application) and §5 (the diagnostics package is `Community.Zabbix.Agent.DotNet`); [0024](0024-health-reports-and-telemetry.md), for §4: the active and passive agents answer from the publisher's last report, an overall status key, and "not supported" before the first report; [0025](0025-review-of-the-finished-shape.md), for §4: the verb is `AddHealthReports`.
 - **Amends:** [0009](0009-bundled-items.md) (the SDK's own keys, under `dotnet.`; the Windows package split in two; other .NET processes as a package); [0012](0012-typed-bcl-fluent-api.md) (`AddMeter` takes histograms, runs on the active agent, and reads Microsoft's metrics rules).
 
 ## Context
@@ -118,6 +118,8 @@ exposes them over HTTP. An optional predicate chooses which checks.
 On the push agent, the verb registers an `IHealthCheckPublisher`, so `HealthCheckPublisherOptions` sets the schedule
 and the agent sends each report. A check's description and exception text can carry a connection string, so they are
 left out unless the application asks for them.
+
+*Amended by [0025](0025-review-of-the-finished-shape.md) §2:* The agents' verb is `AddHealthReports`, not `AddHealthChecks`, which on a service collection registers checks.
 
 ### 5. Zabbix's keys from packages
 

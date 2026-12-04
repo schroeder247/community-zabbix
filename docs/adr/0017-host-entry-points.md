@@ -6,6 +6,7 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
 
 - **Status:** Accepted
 - **Date:** 2026-12-04
+- **Amended by:** [0025](0025-review-of-the-finished-shape.md), for §1: the clients' rows are `Zabbix:Clients:{name}` and `Zabbix:Client`, and the connector has a door.
 - **Amends:** [0013](0013-builders-verbs-and-typed-values.md) §1 (a fourth way in, on the host builder) and §2 (the
   `On…` verbs gain a form that takes a service)
 
@@ -66,6 +67,8 @@ builder.AddZabbixPushAgent("web-01").AddMeter("Orders");
 - `Bind` gains a section-path form, `Bind("Zabbix:Agents:web-01")`, read from the host's configuration.
 - The packages reference `Microsoft.Extensions.Hosting.Abstractions` only. Telemetry stays the application's own
   `AddSource` and `AddMeter` lines with `ZabbixTelemetryNames`: the SDK references no OpenTelemetry package.
+
+*Amended by [0025](0025-review-of-the-finished-shape.md) §8 and §6:* The API clients' row is `Zabbix:Clients:{name}`, not `Zabbix:Servers:{name}`, and the unnamed client's `Zabbix:Client`. `builder.AddZabbixConnector(name)` binds `Zabbix:Connectors:{name}`.
 
 ### 2. The client's HTTP
 
