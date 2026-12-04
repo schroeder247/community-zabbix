@@ -80,7 +80,7 @@ public sealed class ProcessTests
 
         Assert.True(exit == 0, output);
         string[] lines = output.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        Assert.Equal(["268", "Default", "7.0.31", "0", "0"], lines);   // 268 cmdlets, no alias; no host, listener or EF assembly
+        Assert.Equal(["265", "Default", "7.0.31", "0", "0"], lines);   // 265 cmdlets, no alias; no host, listener or EF assembly
     }
 
     [Theory]
@@ -123,7 +123,7 @@ public sealed class ProcessTests
     }
 
     [Theory]
-    [InlineData("Community.Zabbix.Agent", "Start-ZbxPassiveAgent -AllowedPeer '127.0.0.1' -Name zbx -Port 0 -Confirm:$false; Stop-ZbxPassiveAgent -Name zbx -Confirm:$false", 21)]
+    [InlineData("Community.Zabbix.Agent", "Start-ZbxPassiveAgent -AllowedPeer '127.0.0.1' -Name zbx -Port 0 -Confirm:$false; Stop-ZbxPassiveAgent -Name zbx -Confirm:$false", 19)]
     [InlineData("Community.Zabbix.Proxy", "New-ZbxProxyData -ProxyName zbx -SessionToken ([guid]::NewGuid().ToString('N')) -History (New-ZbxProxyHistoryItem -ItemId 1 -Value 1) | Out-Null", 22)]
     public async Task A_sibling_module_imports_Zabbix_first_and_runs_from_its_own_folder(string module, string command, int cmdlets)
     {
