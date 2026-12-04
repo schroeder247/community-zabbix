@@ -308,6 +308,7 @@ the command is decided by what failed, never by the command's mood; `SourceConfo
 | TLS words without a mode to choose: a key and a certificate without `-Tls` (`ZabbixWireCmdlet`, `ZabbixServerWireCmdlet`) | `ZabbixTlsModeAmbiguous` | yes |
 | A second confirmation a host cannot prompt for (`ZabbixCmdlet.ShouldChange`) | `ZabbixConfirmationUnavailable` | yes |
 | `Test-ZbxAgentItem -Session` names no running session (`TestZbxAgentItemCommand`; a `Test-` otherwise writes its finding, never an error) | `ZabbixAgentNotFound` | yes |
+| `Start-ZbxActiveAgent` waited `-Timeout` and the server sent no item list (`StartZbxActiveAgentCommand`); the agent was stopped | `ZabbixAgentStartTimeout` (`OperationTimeout`) | yes: no session is kept |
 | The API refuses a call, a request fails, a connection closed under the call | `ZabbixApi.<Kind>`, the exception's `error.type` | no: the next object goes on |
 | A reference or a `-Name` that matches nothing, or several | `ZabbixReferenceNotFound`, `ZabbixNameNotFound`, `ZabbixReferenceAmbiguous` | no |
 | A document file that cannot be read or written (`ZabbixDocumentFile`) | `ZabbixFileNotFound`, `ZabbixFileAmbiguous`, `ZabbixFileExists`, `ZabbixFileReadFailed`, `ZabbixFileWriteFailed` | no (`Test-ZbxConfiguration` reports it as its finding) |

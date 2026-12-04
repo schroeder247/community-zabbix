@@ -44,6 +44,18 @@ public sealed class ZabbixActiveAgentOptions : IValidatableObject
     /// <summary>How often the item list is refreshed; Zabbix's <c>RefreshActiveChecks</c>.</summary>
     public TimeSpan RefreshInterval { get; set; } = TimeSpan.FromSeconds(5);
 
+    /// <summary>
+    /// Whether <c>StartAsync</c> waits for the first item list from each destination; <see langword="false"/> by default. Unset,
+    /// the start makes no call and returns once the loops run: the first <c>active checks</c> is the refresh loop's first
+    /// turn, and the health check reports Degraded until it is answered. Set, the start awaits that turn on the
+    /// <see cref="ZabbixResilienceOptions.Config"/> pipeline, and a failure of the turn fails the start. That pipeline retries
+    /// until the server answers, so the wait ends with the server's first answer, the host's <c>StartupTimeout</c>, or the
+    /// cancellation of the start's token. Set it in a batch job or a test that needs the item list
+    /// before it goes on, and leave it in a web application, whose endpoints shouldn't wait on the Zabbix server. Read once,
+    /// at start.
+    /// </summary>
+    public bool WaitForServerAtStart { get; set; }
+
     /// <summary>How often a heartbeat goes; Zabbix's <c>HeartbeatFrequency</c>: whole seconds, 1 to 3600. Zero turns it off.</summary>
     public TimeSpan HeartbeatInterval { get; set; } = TimeSpan.FromSeconds(60);
 

@@ -18,11 +18,18 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// <c>-CertificateKey</c> and <c>-CertificateAuthority</c> to connect with certificates (Zabbix's <c>TLSConnect</c>,
 /// <c>-Tls</c>, chooses when both are given).
 /// </para>
+/// <para type="description">
+/// The command returns once the server has sent the first item list, so the next line of a script finds the agent
+/// collecting. It asks again with backoff for up to <c>-Timeout</c> (30 seconds by default); when the server hasn't
+/// answered by then, or you press Ctrl+C, the agent is stopped and no session is kept, and a timeout ends the command with
+/// an OperationTimeout error. Pass <c>-NoWait</c> to return as soon as the agent runs: it asks for the list in the background, and
+/// the session's <c>AgentStatus.LastConfigured</c> (<c>Get-ZbxActiveAgentStatus</c>) says when it arrived.
+/// </para>
 /// </summary>
 /// <remarks>
 /// Runs a <see cref="ZabbixActiveAgentDestination"/>; its session state is not persisted.
 /// </remarks>
-[Cmdlet(VerbsLifecycle.Start, "ZbxActiveAgent", SupportsShouldProcess = true)]
+[Cmdlet(VerbsLifecycle.Start, "ZbxActiveAgent", SupportsShouldProcess = true, DefaultParameterSetName = ParameterSets.Wait)]
 [OutputType(typeof(ZabbixAgentSession))]
 public sealed class StartZbxActiveAgentCommand : ZabbixAgentSessionCommand
 {
@@ -62,6 +69,22 @@ public sealed class StartZbxActiveAgentCommand : ZabbixAgentSessionCommand
     [ZabbixTlsMode]
     public ZabbixTlsConnectMode? Tls { get; set; }
 
+    /// <summary>
+    /// How long to wait for the server's first item list: Zabbix's time suffix (<c>'30s'</c>), seconds or a time span; 30
+    /// seconds by default. When it passes, the agent is stopped and the command ends with an OperationTimeout error. Not with
+    /// <c>-NoWait</c>.
+    /// </summary>
+    [Parameter(ParameterSetName = ParameterSets.Wait)]
+    [ZabbixDuration(MinimumSeconds = 1)]
+    public TimeSpan Timeout { get; set; } = TimeSpan.FromSeconds(30);
+
+    /// <summary>
+    /// Return as soon as the agent runs, without waiting for the server's first item list (the SDK's
+    /// <c>WaitForServerAtStart</c> unset).
+    /// </summary>
+    [Parameter(ParameterSetName = ParameterSets.NoWait, Mandatory = true)]
+    public SwitchParameter NoWait { get; set; }
+
     /// <inheritdoc/>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope",
         Justification = "The session is disposed through the async bridge (TryRun) when TryAdd loses the name race, and owned by ZabbixContext.Sessions (disposed on Stop-, Remove-Module or the runspace closing) once TryAdd succeeds; the analyzer cannot see either transfer across the assembly boundary.")]
@@ -93,15 +116,48 @@ public sealed class StartZbxActiveAgentCommand : ZabbixAgentSessionCommand
             options.RefreshInterval = RefreshInterval;
             options.HeartbeatInterval = HeartbeatInterval;
             options.Connection.Tls = tls;
+            options.WaitForServerAtStart = !NoWait;                                     // a command finishes its action, within -Timeout
             ApplyKeys(options.KeyRules, bundled => options.IncludeBundledItems = bundled);
         }
-        if (TryRun(cancellationToken => ZabbixAgentSession.StartActiveAsync(Name, Configure, plugins, pluginSettings, Handler, time, cancellationToken), out ZabbixAgentSession? session, Name)
-            && !ZabbixContext.Sessions.TryAdd(session!))
+        // The wait is bounded on the context's clock. A start that ends early, by the timeout or by Ctrl+C, has already
+        // stopped and disposed the agent (the session host does on any failed start), so nothing is left running.
+        bool timedOut = false;
+        async Task<ZabbixAgentSession?> StartAsync(CancellationToken cancellationToken)
+        {
+            if (NoWait) return await ZabbixAgentSession.StartActiveAsync(Name, Configure, plugins, pluginSettings, Handler, time, cancellationToken).ConfigureAwait(false);
+            using var timeout = new CancellationTokenSource(Timeout, time);
+            using var waiting = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, timeout.Token);
+            try
+            {
+                return await ZabbixAgentSession.StartActiveAsync(Name, Configure, plugins, pluginSettings, Handler, time, waiting.Token).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException) when (timeout.IsCancellationRequested && !cancellationToken.IsCancellationRequested)
+            {
+                timedOut = true;
+                return null;
+            }
+        }
+        bool ran = TryRun(StartAsync, out ZabbixAgentSession? session, Name);
+        if (timedOut)
+        {
+            ThrowTerminatingError(new ErrorRecord(
+                new TimeoutException(string.Create(System.Globalization.CultureInfo.InvariantCulture,
+                    $"the server '{Server}' sent no item list within {Timeout.TotalSeconds:0.###} seconds, so the agent was stopped: pass -Timeout to wait longer, or -NoWait to start without waiting")),
+                "ZabbixAgentStartTimeout", ErrorCategory.OperationTimeout, Name));
+            return;
+        }
+        if (ran && session is not null && !ZabbixContext.Sessions.TryAdd(session))
         {
             TryRun(async cancellationToken => { await ((IAsyncDisposable)session!).DisposeAsync().ConfigureAwait(false); return true; }, out _, Name);
             WriteError(new ErrorRecord(new InvalidOperationException($"an agent session named '{Name}' is already running"), "ZabbixAgentNameInUse", ErrorCategory.ResourceExists, Name));
             return;
         }
         if (session is not null && PassThru) WriteObject(session);
+    }
+
+    private static class ParameterSets
+    {
+        public const string Wait = "Wait";
+        public const string NoWait = "NoWait";
     }
 }

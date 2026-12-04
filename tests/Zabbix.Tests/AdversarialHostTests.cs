@@ -107,10 +107,11 @@ public sealed class AdversarialHostTests
         await using AdversarialScriptedServer server = await AdversarialScriptedServer.StartAsync((kind, _, _) => kind == "active checks"
             ? """{"response":"success","data":[{"itemid":"100","key":"adv.one","delay":"1h"},{"itemid":"100","key":"adv.one","delay":"1h"},{"itemid":"101","key":"adv.two","delay":"1h"}],"config_revision":"2"}"""
             : Success);
-        using ServiceProvider provider = ActiveAgent(server.Node, new FakeTimeProvider(), o => { });
+        using ServiceProvider provider = ActiveAgent(server.Node, new FakeTimeProvider(), o => o.WaitForServerAtStart = true);
         IHostedLifecycleService hosted = Hosted(provider);
 
         await hosted.StartingAsync(TestContext.Current.CancellationToken);
+        await hosted.StartAsync(TestContext.Current.CancellationToken);                 // waits for the first item list
 
         Assert.Equal(2, provider.GetRequiredKeyedService<ZabbixActiveAgent>("adv").Sessions[0].Assignments.Count);
         await StopAsync(hosted);

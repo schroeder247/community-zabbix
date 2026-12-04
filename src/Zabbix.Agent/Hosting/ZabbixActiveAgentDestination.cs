@@ -30,6 +30,12 @@ namespace Community.Zabbix.Hosting;
 /// that does not parse makes the item not supported, and it is not scheduled. The due queue is the loop's local state,
 /// not a scheduler type: a refresh replaces the loop rather than editing the queue, so there is no coordination to own.
 /// </para>
+/// <para>
+/// The start makes no call (docs/adr/0020-start-without-the-server.md): the first <c>active checks</c> is the refresh loop's
+/// first turn, on the same pipeline as every later one, so a server that is down or slow doesn't hold up the host's start.
+/// <see cref="ZabbixActiveAgentOptions.WaitForServerAtStart"/> has <see cref="StartAsync"/> await that turn instead, and fail
+/// with it. Until the first list the status says the agent is waiting for one, which its health check reports.
+/// </para>
 /// </remarks>
 internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IAsyncDisposable, IDisposable
 {
@@ -64,7 +70,6 @@ internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IA
     private long _configRevision;
     private long _nextId;
     private int _uploadPaused;
-    private Exception? _refreshFailure;                                  // the first ask failed: the refresh loop backs off from it
     // The check loop's own token source, linked to _stoppingLoops. Whoever takes it out from under the gate owns it (the
     // refresh replacing it, a disposal ending it) and is the only one to cancel or dispose it.
     private readonly Lock _generationGate = new();
@@ -154,6 +159,7 @@ internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IA
         StoreName = serverActive.Count > 1 ? $"{name}[{string.Join(';', Destination)}]" : name;
         Session = session ?? Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(16));
         Status = new ZabbixComponentStatus(StoreName, _telemetry);
+        Status.ExpectConfiguration();                                                    // degraded until the first item list
         // Each destination has its own instances, named after it when the agent has several.
         ZabbixPipelines own = pipelines ?? (_ownPipelines = ZabbixPipelines.Create(typeof(ZabbixActiveAgent), name, options.Resilience, loggers, time,
             new ZabbixPipelineRole(ZabbixConnectionRole.Config, ZabbixRetryGates.Config), new ZabbixPipelineRole(ZabbixConnectionRole.Upload, ZabbixSendLoop.Gate)));
@@ -190,7 +196,8 @@ internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IA
     public ZabbixComponentStatus Status { get; }
 
     /// <inheritdoc/>
-    public async Task StartingAsync(CancellationToken cancellationToken)
+    /// <remarks>Builds the store and the link, and makes no call: the first item list is the refresh loop's.</remarks>
+    public Task StartingAsync(CancellationToken cancellationToken)
     {
         _store = new ZabbixMemoryStore<ZabbixAgentDataItem>(
             new ZabbixStorePolicy<ZabbixAgentDataItem> { Name = StoreName, MaxItems = _options.MaxItems ?? ZabbixStorePolicy<ZabbixAgentDataItem>.DefaultMaxItems, FullMode = _options.FullMode },
@@ -204,22 +211,36 @@ internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IA
         Interlocked.Exchange(ref _link, link)?.Dispose();
         _exchange = link.Exchange(followRedirects: true);
         _notify = link.NotifyAsync;                                                      // answered only to redirect it
-        await ZabbixAgentLoop.PassAsync(_name, "refresh", Status, _logger, RefreshFirstAsync, cancellationToken).ConfigureAwait(false);   // the first item list before the loops start
+        return Task.CompletedTask;
     }
 
     /// <inheritdoc/>
-    /// <remarks>A second call does nothing: one agent runs one set of loops, and the first start's are the ones stopped.</remarks>
+    /// <remarks>
+    /// Starts the loops and returns; the refresh loop's first turn asks for the item list. With
+    /// <see cref="ZabbixActiveAgentOptions.WaitForServerAtStart"/> set, it first awaits that turn on the <c>Config</c> pipeline,
+    /// bounded by <paramref name="cancellationToken"/>, and throws what ended it. A second call does nothing: one agent runs
+    /// one set of loops, and the first start's are the ones stopped.
+    /// </remarks>
     public async Task StartAsync(CancellationToken cancellationToken)
     {
         if (Interlocked.Exchange(ref _started, 1) != 0) return;
         if (_store is null) await StartingAsync(cancellationToken).ConfigureAwait(false);
         Status.Started(_time.GetUtcNow());
+        bool waited = _options.WaitForServerAtStart;
+        if (waited)
+        {
+            // The caller asked for the old order: the item list before the loops run. Neither the token's cancellation nor a
+            // failure is the loops' to swallow here: either ends the start.
+            using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _stoppingLoops.Token);
+            ZabbixActiveChecksResponse response = await ZabbixPipelineExecution.ExecuteAsync(_config, ActiveChecks, AskAsync, linked.Token).ConfigureAwait(false);
+            await ApplyAsync(response).ConfigureAwait(false);
+        }
         ZabbixStore<ZabbixAgentDataItem> store = _store ?? throw new System.Diagnostics.UnreachableException("StartingAsync builds the store.");
         _draining = ZabbixAgentLoop.PassAsync(_name, "send", Status, _logger,
             async stopping => await ZabbixSendLoop.RunAsync(store, DeliverAsync, new ZabbixSendLoopContext { Send = _options.Send, Time = _time, Logger = _logger, Progress = Status }, _upload, AgentData,
                 stopping, _abandoningDrain.Token).ConfigureAwait(false),
             _stoppingDrain.Token);
-        _refreshing = RefreshLoopAsync(_stoppingLoops.Token);
+        _refreshing = RefreshLoopAsync(askFirst: !waited, _stoppingLoops.Token);
         _heartbeat = _options.HeartbeatInterval > TimeSpan.Zero ? HeartbeatLoopAsync(_stoppingLoops.Token) : Task.CompletedTask;
     }
 
@@ -303,40 +324,25 @@ internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IA
 
     // ----- the item list ---------------------------------------------------------------------------------------
 
-    private async Task RefreshLoopAsync(CancellationToken stopping)
+    // The refresh loop. Its first turn, at once, is the first item list unless the start already waited for it; a failed
+    // turn backs off on the Config pipeline from the first delay, as every later turn does, rather than waiting for a tick.
+    private async Task RefreshLoopAsync(bool askFirst, CancellationToken stopping)
     {
         using var timer = new PeriodicTimer(_options.RefreshInterval, _time);
-        if (Interlocked.Exchange(ref _refreshFailure, null) is { } failed)
-            await ZabbixAgentLoop.PassAsync(_name, "refresh", Status, _logger, token => RefreshAsync(failed, token), stopping).ConfigureAwait(false);
+        if (askFirst)
+            await ZabbixAgentLoop.PassAsync(_name, "refresh", Status, _logger, RefreshAsync, stopping).ConfigureAwait(false);
         while (await timer.WaitForNextTickAsync(stopping).ConfigureAwait(false))
-            await ZabbixAgentLoop.PassAsync(_name, "refresh", Status, _logger, token => RefreshAsync(failed: null, token), stopping).ConfigureAwait(false);
-    }
-
-    // The first item list, before the loops start: one ask, so a server that is down doesn't hold the host's start. A
-    // failure is kept for the refresh loop, whose pipeline backs off from it rather than waiting for its first tick.
-    private async Task RefreshFirstAsync(CancellationToken cancellationToken)
-    {
-        ZabbixActiveChecksResponse response;
-        try
-        {
-            response = await AskAsync(cancellationToken).ConfigureAwait(false);
-        }
-        catch (Exception failure) when (IsRefreshFailure(failure, cancellationToken))
-        {
-            _refreshFailure = failure;                                                   // logged by the ask
-            return;
-        }
-        await ApplyAsync(response).ConfigureAwait(false);
+            await ZabbixAgentLoop.PassAsync(_name, "refresh", Status, _logger, RefreshAsync, stopping).ConfigureAwait(false);
     }
 
     // One refresh through the Config pipeline, which asks again after a failure or a refusal, with backoff, until the server
-    // answers; `failed` is a failure that already happened, the first attempt's. The held list stays meanwhile.
-    private async Task RefreshAsync(Exception? failed, CancellationToken cancellationToken)
+    // answers. The held list stays meanwhile.
+    private async Task RefreshAsync(CancellationToken cancellationToken)
     {
         ZabbixActiveChecksResponse response;
         try
         {
-            response = await ZabbixPipelineExecution.ExecuteAsync(_config, ActiveChecks, AskAsync, cancellationToken, replay: failed).ConfigureAwait(false);
+            response = await ZabbixPipelineExecution.ExecuteAsync(_config, ActiveChecks, AskAsync, cancellationToken).ConfigureAwait(false);
         }
         catch (Exception failure)
         {
@@ -382,6 +388,7 @@ internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IA
     // A list the server handed over: its word on uploads, and its items when the revision moved.
     private async Task ApplyAsync(ZabbixActiveChecksResponse response)
     {
+        Status.Configured(_time.GetUtcNow());
         Upload(response.Upload);
         if (response.Data is null) return;                                                // the revision matched: nothing changed
         FrozenDictionary<ulong, ZabbixItemAssignment> assignments = Assign(response.Data);

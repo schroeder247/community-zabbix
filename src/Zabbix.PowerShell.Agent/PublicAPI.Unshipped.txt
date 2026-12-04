@@ -219,3 +219,7 @@ static Community.Zabbix.PowerShell.Commands.ZabbixAgentHostItemStatus.operator !
 static Community.Zabbix.PowerShell.Commands.ZabbixAgentHostItemStatus.operator ==(Community.Zabbix.PowerShell.Commands.ZabbixAgentHostItemStatus? left, Community.Zabbix.PowerShell.Commands.ZabbixAgentHostItemStatus? right) -> bool
 static Community.Zabbix.PowerShell.Commands.ZabbixAgentHostStatus.operator !=(Community.Zabbix.PowerShell.Commands.ZabbixAgentHostStatus? left, Community.Zabbix.PowerShell.Commands.ZabbixAgentHostStatus? right) -> bool
 static Community.Zabbix.PowerShell.Commands.ZabbixAgentHostStatus.operator ==(Community.Zabbix.PowerShell.Commands.ZabbixAgentHostStatus? left, Community.Zabbix.PowerShell.Commands.ZabbixAgentHostStatus? right) -> bool
+Community.Zabbix.PowerShell.Commands.StartZbxActiveAgentCommand.NoWait.get -> System.Management.Automation.SwitchParameter
+Community.Zabbix.PowerShell.Commands.StartZbxActiveAgentCommand.NoWait.set -> void
+Community.Zabbix.PowerShell.Commands.StartZbxActiveAgentCommand.Timeout.get -> System.TimeSpan
+Community.Zabbix.PowerShell.Commands.StartZbxActiveAgentCommand.Timeout.set -> void

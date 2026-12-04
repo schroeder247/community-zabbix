@@ -519,3 +519,6 @@ static Community.Zabbix.ZabbixActiveAgentHostApplicationBuilderExtensions.Bind<T
 static Community.Zabbix.ZabbixAgentsHostApplicationBuilderExtensions.AddZabbixAgents(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder) -> Microsoft.Extensions.Hosting.IHostApplicationBuilder!
 static Community.Zabbix.ZabbixPushAgentHostApplicationBuilderExtensions.AddZabbixPushAgent(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder, string! name) -> Community.Zabbix.IZabbixPushAgentBuilder!
 static Community.Zabbix.ZabbixPushAgentHostApplicationBuilderExtensions.Bind<TBuilder>(this TBuilder builder, string! configurationSectionPath) -> TBuilder
+Community.Zabbix.ZabbixActiveAgentOptions.WaitForServerAtStart.get -> bool
+Community.Zabbix.ZabbixActiveAgentOptions.WaitForServerAtStart.set -> void
+Community.Zabbix.ZabbixComponentStatus.LastConfigured.get -> System.DateTimeOffset?

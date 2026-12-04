@@ -14,7 +14,9 @@ namespace Community.Zabbix.Hosting;
 /// waiting (in the store or held by the send loop) and nothing has been delivered for longer than
 /// <see cref="StaleAfter"/> (counted from the start when nothing ever was): the destination is down and the loss window
 /// is approaching;</item>
-/// <item><b>Degraded</b> when the store is past <see cref="DegradedFillFraction"/> of its cap, when the send loop holds a
+/// <item><b>Degraded</b> when an active agent has had no item list, or an active proxy no configuration, since the start
+/// (<see cref="ZabbixComponentStatus.LastConfigured"/>): the start no longer waits for it, so readiness shows the wait;
+/// when the store is past <see cref="DegradedFillFraction"/> of its cap, when the send loop holds a
 /// batch the destination did not take (a failure or a paused upload), when the latest final answer was a rejection, or
 /// when nothing has been delivered in the <see cref="StaleAfter"/> since the start: an agent is not healthy on faith;</item>
 /// <item><b>Healthy</b> otherwise.</item>
@@ -72,6 +74,7 @@ public sealed class ZabbixComponentHealthCheck : IHealthCheck
         if (_status.StartedAt is { } started) data["startedAt"] = started;
         if (_status.LastDelivered is { } delivered) data["lastDelivered"] = delivered;
         if (_status.LastRejected is { } rejected) data["lastRejected"] = rejected;
+        if (_status.LastConfigured is { } configured) data["lastConfigured"] = configured;
 
         string name = _status.Name;
         // A failure reports what the registration says it should, so the application decides what a failing agent means
@@ -84,6 +87,8 @@ public sealed class ZabbixComponentHealthCheck : IHealthCheck
             return ReportAsync(new HealthCheckResult(failure, $"{name}: a loop is faulting: {fault.Message}", fault, data));
         if (silent && stored + held > 0)
             return ReportAsync(new HealthCheckResult(failure, $"{name}: {stored + held} value(s) waiting, nothing delivered since {since:u}", data: data));
+        if (_status.IsAwaitingConfiguration)
+            return ReportAsync(HealthCheckResult.Degraded($"{name}: no item list or configuration from the server since the start", data: data));
         if (_status.MaxItems is { } cap && stored >= cap * DegradedFillFraction)
             return ReportAsync(HealthCheckResult.Degraded($"{name}: store {stored}/{cap}", data: data));
         if (held > 0)

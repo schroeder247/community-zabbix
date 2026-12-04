@@ -148,13 +148,17 @@ public sealed class ActiveAgentTests
         await using FakeServer server = await FakeServer.StartAsync(Script);
         var time = new WatchedClock();
         using var logs = new LogProbe();
-        using ServiceProvider provider = Agent("items", server.Node, time, logs, o => o.Send.BatchSize = 4);
+        using ServiceProvider provider = Agent("items", server.Node, time, logs, o =>
+        {
+            o.Send.BatchSize = 4;
+            o.WaitForServerAtStart = true;
+        });
         var hosted = (IHostedLifecycleService)provider.GetServices<IHostedService>().Single();
 
         await hosted.StartingAsync(TestContext.Current.CancellationToken);
         var agent = provider.GetRequiredKeyedService<ZabbixActiveAgent>("items").Sessions[0];
-        Assert.Equal(4, agent.Assignments.Count);                                       // asked before the loops start
         await hosted.StartAsync(TestContext.Current.CancellationToken);
+        Assert.Equal(4, agent.Assignments.Count);                                       // the start waited for the list
         JsonElement data = await server.NextAsync("agent data").WaitAsync(Guard, TestContext.Current.CancellationToken);
         await StopAsync(hosted);
 
@@ -189,6 +193,7 @@ public sealed class ActiveAgentTests
         await hosted.StartingAsync(TestContext.Current.CancellationToken);
         var agent = provider.GetRequiredKeyedService<ZabbixActiveAgent>("refused-checks").Sessions[0];
         await hosted.StartAsync(TestContext.Current.CancellationToken);
+        await logs.WaitForAsync(3201).WaitAsync(Guard, TestContext.Current.CancellationToken);   // the refresh loop's first turn
         await StopAsync(hosted);
 
         Assert.Empty(agent.Assignments);
@@ -203,10 +208,11 @@ public sealed class ActiveAgentTests
             ? """{"response":"success","data":[{"itemid":"100","key":"agent.ping","delay":"1h"},{"itemid":"100","key":"agent.ping[x]","delay":"1h"},{"itemid":"101","key":"custom.fast","delay":"1h"}],"config_revision":"2"}"""
             : Success);
         using var logs = new LogProbe();
-        using ServiceProvider provider = Agent("repeats", server.Node, new WatchedClock(), logs, _ => { });
+        using ServiceProvider provider = Agent("repeats", server.Node, new WatchedClock(), logs, o => o.WaitForServerAtStart = true);
         var hosted = (IHostedLifecycleService)provider.GetServices<IHostedService>().Single();
 
         await hosted.StartingAsync(TestContext.Current.CancellationToken);
+        await hosted.StartAsync(TestContext.Current.CancellationToken);
         var agent = provider.GetRequiredKeyedService<ZabbixActiveAgent>("repeats").Sessions[0];
 
         Assert.Equal(2, agent.Assignments.Count);
@@ -407,8 +413,8 @@ public sealed class ActiveAgentTests
         var hosted = (IHostedLifecycleService)provider.GetServices<IHostedService>().Single();
 
         await hosted.StartingAsync(TestContext.Current.CancellationToken);
-        await logs.WaitForAsync(3202).WaitAsync(Guard, TestContext.Current.CancellationToken);
         await hosted.StartAsync(TestContext.Current.CancellationToken);
+        await logs.WaitForAsync(3202).WaitAsync(Guard, TestContext.Current.CancellationToken);   // the refresh loop's first turn
         time.Advance(TimeSpan.FromSeconds(5));                                        // the heartbeat's timer exists from StartAsync
         await logs.WaitForAsync(3204).WaitAsync(Guard, TestContext.Current.CancellationToken);
         await StopAsync(hosted);

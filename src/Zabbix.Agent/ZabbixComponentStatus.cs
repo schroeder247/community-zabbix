@@ -26,6 +26,8 @@ public sealed class ZabbixComponentStatus : IProgress<ZabbixSendProgress>
     private long _startedTicks;
     private long _lastDeliveredTicks;
     private long _lastRejectedTicks;
+    private long _lastConfiguredTicks;
+    private int _expectsConfiguration;
     private readonly Lock _watch = new();
     private TimeProvider? _watchClock;         // the clock the last silence was measured on
     private long _watchedTicks;                // the proof instant (UTC ticks) it was measured from
@@ -75,6 +77,15 @@ public sealed class ZabbixComponentStatus : IProgress<ZabbixSendProgress>
 
     /// <summary>When a batch was last refused for good; <see langword="null"/> if none was.</summary>
     public DateTimeOffset? LastRejected => At(ref _lastRejectedTicks);
+
+    /// <summary>
+    /// When the server last answered the component's request for its item list or its configuration; <see langword="null"/>
+    /// before the first answer, and always for a component that asks for neither (a push or a passive agent).
+    /// </summary>
+    public DateTimeOffset? LastConfigured => At(ref _lastConfiguredTicks);
+
+    /// <summary>Whether the component asks the server for an item list or a configuration and has had no answer yet.</summary>
+    internal bool IsAwaitingConfiguration => Volatile.Read(ref _expectsConfiguration) != 0 && LastConfigured is null;
 
     /// <summary>A loop's latest fault, while it lasts (until that loop's next good pass); <see langword="null"/> when none is faulting.</summary>
     public Exception? Fault => _faults.Values.FirstOrDefault();
@@ -128,6 +139,13 @@ public sealed class ZabbixComponentStatus : IProgress<ZabbixSendProgress>
     /// <summary>Marks the start, from which a never-delivering component's grace is measured.</summary>
     /// <param name="at">The instant.</param>
     internal void Started(DateTimeOffset at) => Interlocked.Exchange(ref _startedTicks, at.UtcTicks);
+
+    /// <summary>Marks a component that asks the server for an item list or a configuration: until the first answer, it is waiting for one.</summary>
+    internal void ExpectConfiguration() => Volatile.Write(ref _expectsConfiguration, 1);
+
+    /// <summary>The server answered the request for the item list or the configuration.</summary>
+    /// <param name="at">The instant.</param>
+    internal void Configured(DateTimeOffset at) => Interlocked.Exchange(ref _lastConfiguredTicks, at.UtcTicks);
 
     /// <summary>
     /// How long since the last proof that the destination works (the last delivery, else the start), measured on

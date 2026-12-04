@@ -4,6 +4,7 @@ using System.Management.Automation;
 using Community.Zabbix.PowerShell.Commands;
 using Community.Zabbix.PowerShell.Diagnostics;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Time.Testing;
 
 namespace Community.Zabbix.PowerShell.Tests;
 
@@ -41,6 +42,178 @@ public sealed class AgentCommandsTests
             shell.Invoke("Stop-ZbxActiveAgent probe -Confirm:$false");
             await server.DisposeAsync();
         }
+    }
+
+    [Fact]
+    public async Task Start_ZbxActiveAgent_returns_after_the_first_item_list()
+    {
+        FakeTrapper server = FakeTrapper.Start();
+        using var gate = new ManualResetEventSlim();
+        var asked = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        int answered = 0;
+        server.On("active checks", _ =>
+        {
+            asked.TrySetResult();
+            gate.Wait(Guard);                                                                 // the server holds its answer
+            Volatile.Write(ref answered, 1);
+            return EmptyChecks;
+        }).On("agent data", Success);
+        using Shell shell = Shell.Open();
+        try
+        {
+            Task<(Run Run, bool Answered)> starting = Task.Run(() =>
+            {
+                Run run = shell.Invoke($"Start-ZbxActiveAgent probe web-01 '127.0.0.1:{server.Port}' -Confirm:$false");
+                return (run, Volatile.Read(ref answered) == 1);
+            }, TestContext.Current.CancellationToken);
+            await asked.Task.WaitAsync(Guard, TestContext.Current.CancellationToken);
+            bool waiting = !starting.IsCompleted;
+            gate.Set();
+            (Run started, bool listed) = await starting.WaitAsync(Guard, TestContext.Current.CancellationToken);
+
+            Assert.Empty(started.Errors);
+            Assert.True(waiting);
+            Assert.True(listed);
+        }
+        finally
+        {
+            gate.Set();
+            shell.Invoke("Stop-ZbxActiveAgent probe -Confirm:$false");
+            await server.DisposeAsync();
+        }
+    }
+
+    [Fact]
+    public async Task Start_ZbxActiveAgent_NoWait_returns_before_the_server_answers()
+    {
+        FakeTrapper server = FakeTrapper.Start();
+        using var gate = new ManualResetEventSlim();
+        int answered = 0;
+        server.On("active checks", _ =>
+        {
+            gate.Wait(Guard);
+            Volatile.Write(ref answered, 1);
+            return EmptyChecks;
+        }).On("agent data", Success);
+        using Shell shell = Shell.Open();
+        try
+        {
+            Run started = shell.Invoke($"Start-ZbxActiveAgent probe web-01 '127.0.0.1:{server.Port}' -Confirm:$false -NoWait -PassThru");
+
+            Assert.Empty(started.Errors);
+            Assert.Equal(0, Volatile.Read(ref answered));
+            var session = Assert.IsType<ZabbixAgentSession>(Assert.Single(started.Output).BaseObject);
+            Assert.Null(session.AgentStatus?.LastConfigured);
+            Assert.Same(session, Assert.Single(shell.Invoke("Get-ZbxActiveAgentStatus").Output).BaseObject);
+        }
+        finally
+        {
+            gate.Set();
+            shell.Invoke("Stop-ZbxActiveAgent probe -Confirm:$false");
+            await server.DisposeAsync();
+        }
+    }
+
+    [Fact]
+    public async Task Start_ZbxActiveAgent_ends_at_its_Timeout_with_an_OperationTimeout_error_and_keeps_no_session()
+    {
+        FakeTrapper server = FakeTrapper.Start();
+        using var gate = new ManualResetEventSlim();
+        var asked = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        server.On("active checks", _ =>
+        {
+            asked.TrySetResult();
+            gate.Wait(Guard);                                                                 // never answers while the test runs
+            return EmptyChecks;
+        }).On("agent data", Success);
+        using Shell shell = Shell.Open();
+        var time = new FakeTimeProvider();
+        shell.Context.Time = time;
+        try
+        {
+            await using Call call = shell.Start($"try {{ Start-ZbxActiveAgent probe web-01 '127.0.0.1:{server.Port}' -Confirm:$false -Timeout 30 }} catch {{ $_ }}");
+            await asked.Task.WaitAsync(Guard, TestContext.Current.CancellationToken);
+            time.Advance(TimeSpan.FromSeconds(30));
+            PSDataCollection<PSObject> output = await call.Running.WaitAsync(Guard, TestContext.Current.CancellationToken);
+
+            var error = Assert.IsType<ErrorRecord>(Assert.Single(output).BaseObject);         // terminating: the catch block saw it
+            Assert.Equal(ErrorCategory.OperationTimeout, error.CategoryInfo.Category);
+            Assert.StartsWith("ZabbixAgentStartTimeout", error.FullyQualifiedErrorId, StringComparison.Ordinal);
+            Assert.Contains($"127.0.0.1:{server.Port}", error.Exception.Message, StringComparison.Ordinal);
+            Assert.Contains("30 seconds", error.Exception.Message, StringComparison.Ordinal);
+            Assert.Contains("-NoWait", error.Exception.Message, StringComparison.Ordinal);
+            Assert.Empty(shell.Invoke("Get-ZbxActiveAgentStatus").Output);
+        }
+        finally
+        {
+            gate.Set();
+            await server.DisposeAsync();
+        }
+    }
+
+    [Fact]
+    public async Task Start_ZbxActiveAgent_stopped_while_it_waits_keeps_no_session()
+    {
+        FakeTrapper server = FakeTrapper.Start();
+        using var gate = new ManualResetEventSlim();
+        var asked = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        server.On("active checks", _ =>
+        {
+            asked.TrySetResult();
+            gate.Wait(Guard);
+            return EmptyChecks;
+        }).On("agent data", Success);
+        using Shell shell = Shell.Open();
+        shell.Context.Time = new FakeTimeProvider();
+        try
+        {
+            await using (Call call = shell.Start($"Start-ZbxActiveAgent probe web-01 '127.0.0.1:{server.Port}' -Confirm:$false"))
+            {
+                await asked.Task.WaitAsync(Guard, TestContext.Current.CancellationToken);
+                await call.StopAsync().WaitAsync(Guard, TestContext.Current.CancellationToken);   // Ctrl+C
+                await Assert.ThrowsAsync<PipelineStoppedException>(() => call.Running.WaitAsync(Guard, TestContext.Current.CancellationToken));
+            }
+
+            Assert.Empty(shell.Invoke("Get-ZbxActiveAgentStatus").Output);
+        }
+        finally
+        {
+            gate.Set();
+            await server.DisposeAsync();
+        }
+    }
+
+    [Fact]
+    public async Task Start_ZbxActiveAgent_returns_before_its_Timeout_when_the_server_answers()
+    {
+        FakeTrapper server = FakeTrapper.Start();
+        server.On("active checks", EmptyChecks).On("agent data", Success);
+        using Shell shell = Shell.Open();
+        shell.Context.Time = new FakeTimeProvider();                                            // never advanced: no timeout can fire
+        try
+        {
+            Run started = shell.Invoke($"Start-ZbxActiveAgent probe web-01 '127.0.0.1:{server.Port}' -Confirm:$false -Timeout 5 -PassThru");
+
+            Assert.Empty(started.Errors);
+            var session = Assert.IsType<ZabbixAgentSession>(Assert.Single(started.Output).BaseObject);
+            Assert.NotNull(session.AgentStatus?.LastConfigured);
+        }
+        finally
+        {
+            shell.Invoke("Stop-ZbxActiveAgent probe -Confirm:$false");
+            await server.DisposeAsync();
+        }
+    }
+
+    [Fact]
+    public void Start_ZbxActiveAgent_refuses_Timeout_with_NoWait()
+    {
+        using Shell shell = Shell.Open();
+
+        Run run = shell.Invoke("Start-ZbxActiveAgent probe web-01 '127.0.0.1:1' -Confirm:$false -NoWait -Timeout 5");
+
+        Assert.Contains("AmbiguousParameterSet", Assert.Single(run.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
+        Assert.Empty(shell.Invoke("Get-ZbxActiveAgentStatus").Output);
     }
 
     [Fact]

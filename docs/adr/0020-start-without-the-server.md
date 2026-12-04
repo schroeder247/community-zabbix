@@ -83,7 +83,9 @@ public sealed class ZabbixProxyOptions
 - A passive proxy reads no configuration at start, so the option has no effect there, and its summary says so.
 - A batch job or a test that needs the item list before it continues sets the option. A web application leaves it.
 - `Start-ZbxActiveAgent` and `Start-ZbxActiveProxy` set it by default, since a command finishes its action, and take
-  `-NoWait` to leave it unset.
+  `-NoWait` to leave it unset. The wait has a bound: `-Timeout`, a `TimeSpan`, 30 seconds unless given. When it passes,
+  the command stops the session it started and ends with a timeout error that names the server. `-NoWait` returns at
+  once, and the two can't be given together.
 
 ### 3. Readiness is the health check's
 

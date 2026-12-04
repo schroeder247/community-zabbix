@@ -535,6 +535,14 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   or `0.0.0.0` on a host without IPv6. On a proxy, a `Listen` verb turns the trapper on.
 - **`ZabbixListenerOptions.EndPoints` and `GetEndPoints()`.** `EndPoints` holds what the verbs add; `GetEndPoints()` is
   what the listener binds: those endpoints, or else every address of `Address` at `Port`.
+- **`WaitForServerAtStart` on `ZabbixActiveAgentOptions`.** Set it, in code or as `"WaitForServerAtStart": true` in
+  configuration, to have `StartAsync` wait for each destination's first item list, as it did before; a failure of that
+  turn fails the start, and the host's `StartupTimeout` and the token bound the wait. Off by default.
+- **`ZabbixComponentStatus.LastConfigured`.** When the server last answered an active agent's request for its item list;
+  `null` before the first answer and for components that ask for none.
+- **`-Timeout` and `-NoWait` on `Start-ZbxActiveAgent`.** The command waits for the first item list by default, up to
+  `-Timeout` (a time span or Zabbix's time suffix, 30 seconds by default); past it the agent is stopped and the command ends
+  with an OperationTimeout error. `-NoWait` returns as soon as the agent runs; the two are in different parameter sets.
 
 ### Changed
 
@@ -1094,6 +1102,12 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   `Start-ZbxPassiveAgent` and `Start-ZbxPassiveProxy` takes several addresses.
 - **An IPv4-mapped peer is checked as its IPv4 address.** A peer that reaches a `[::]` socket over IPv4 arrives as
   `::ffff:10.0.0.5`; the allowed list and the per-peer limit read it as `10.0.0.5`.
+- **Breaking: the active agent's start no longer waits for the Zabbix server.** `StartingAsync` makes no call, and
+  `host.StartAsync()` and `agent.StartAsync()` return once the loops run: the first `active checks` is the refresh loop's
+  first turn, retried on the `Config` pipeline like every later one. Code that read `Assignments` right after the start sets
+  `WaitForServerAtStart`.
+- **The components' health check reports Degraded while an active agent has had no item list since the start**, so a
+  readiness probe sees the wait the start no longer shows.
 
 ### Known limitations
 

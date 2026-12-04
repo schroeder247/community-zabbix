@@ -245,16 +245,18 @@ public sealed class RedirectTests
         await using var moved = Answering(_ => RedirectTo(target.Node, 4));
         var services = new Microsoft.Extensions.DependencyInjection.ServiceCollection();
         services.AddZabbixActiveAgent("moved").AddServer(new DnsEndPoint(moved.Node.Host, moved.Node.Port))
-            .Configure(options => { options.HeartbeatInterval = TimeSpan.Zero; options.RefreshInterval = TimeSpan.FromDays(1); });
+            .Configure(options => { options.HeartbeatInterval = TimeSpan.Zero; options.RefreshInterval = TimeSpan.FromDays(1); options.WaitForServerAtStart = true; });
         await using Microsoft.Extensions.DependencyInjection.ServiceProvider provider = services.BuildValidated();
         ZabbixActiveAgent component = Microsoft.Extensions.DependencyInjection.ServiceProviderKeyedServiceExtensions.GetRequiredKeyedService<ZabbixActiveAgent>(provider, "moved");
 
         await component.HostStartingAsync(TestContext.Current.CancellationToken);
+        await component.HostStartAsync(TestContext.Current.CancellationToken);           // waits for the first item list
         Hosting.ZabbixActiveAgentDestination agent = component.Sessions[0];
-        await agent.StoppedAsync(TestContext.Current.CancellationToken);
+        await ActiveAgentTests.StopAsync(agent);
 
         Assert.Equal(100UL, Assert.Single(agent.Assignments).Key);
         Assert.Equal(1, moved.Frames.Reader.Count);
-        Assert.Equal(1, target.Frames.Reader.Count);
+        Assert.True(target.Frames.Reader.TryRead(out string? first));
+        Assert.Contains("\"active checks\"", first, StringComparison.Ordinal);              // then, maybe, the agent data the loops sent there too
     }
 }

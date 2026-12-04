@@ -197,11 +197,12 @@ public sealed class ServerActiveTests
         await using var two = new FramesTests.Peer((stream, frame, stopping) => Answer(second, stream, frame, stopping));
         var services = new ServiceCollection();
         services.AddZabbixActiveAgent("active").AddServer(new DnsEndPoint(one.Node.Host, one.Node.Port)).AddServer(new DnsEndPoint(two.Node.Host, two.Node.Port))
-            .Configure(options => { options.HeartbeatInterval = TimeSpan.Zero; options.RefreshInterval = TimeSpan.FromDays(1); });
+            .Configure(options => { options.HeartbeatInterval = TimeSpan.Zero; options.RefreshInterval = TimeSpan.FromDays(1); options.WaitForServerAtStart = true; });
         await using ServiceProvider provider = services.BuildValidated();
         var hosted = (IHostedLifecycleService)provider.GetServices<IHostedService>().Single();
 
         await hosted.StartingAsync(TestContext.Current.CancellationToken);
+        await hosted.StartAsync(TestContext.Current.CancellationToken);                 // waits for each destination's first item list
         await hosted.StoppingAsync(TestContext.Current.CancellationToken);
         await hosted.StopAsync(TestContext.Current.CancellationToken);
         await hosted.StoppedAsync(TestContext.Current.CancellationToken);
