@@ -22,32 +22,32 @@ internal sealed class ZabbixAgentTelemetry : ZabbixLayerTelemetry
     public const string MeterName = ZabbixTelemetryNames.Agent;
 
     /// <summary>The histogram of exchange durations with the server, in seconds.</summary>
-    public const string ExchangeDurationInstrument = "zabbix.agent.exchange.duration";
+    public const string ExchangeDurationInstrument = ZabbixTelemetryNames.Instruments.AgentExchangeDuration;
 
     /// <summary>The counter of values by outcome (<see cref="OutcomeTag"/>).</summary>
-    public const string ValuesInstrument = "zabbix.agent.values";
+    public const string ValuesInstrument = ZabbixTelemetryNames.Instruments.AgentValues;
 
     /// <summary>The tag naming the agent.</summary>
-    public const string AgentTag = "zabbix.agent.name";
+    public const string AgentTag = ZabbixTelemetryNames.Tags.AgentName;
 
     /// <summary>The tag naming the request (<c>active checks</c>, <c>agent data</c>).</summary>
-    public const string RequestTag = "zabbix.agent.request";
+    public const string RequestTag = ZabbixTelemetryNames.Tags.AgentRequest;
 
     /// <summary>
     /// The tag on <see cref="ValuesInstrument"/>: <c>delivered</c>, <c>rejected</c>, <c>retried</c> (an attempt that
     /// failed; the loop keeps the batch), <c>held</c> (an attempt the destination paused), <c>returned</c> (handed back to
     /// the source at stop), <c>abandoned</c> (lost at stop).
     /// </summary>
-    public const string OutcomeTag = "zabbix.agent.delivery.outcome";
+    public const string OutcomeTag = ZabbixTelemetryNames.Tags.AgentDeliveryOutcome;
 
     /// <summary>The counter of meter measurements an agent dropped, by why (<see cref="MeterReasonTag"/>).</summary>
-    public const string MeterDroppedInstrument = "zabbix.agent.meter.dropped";
+    public const string MeterDroppedInstrument = ZabbixTelemetryNames.Instruments.AgentMeterDropped;
 
     /// <summary>
     /// The tag on <see cref="MeterDroppedInstrument"/>: <see cref="MeterSeriesLimit"/> (the instrument made as many series as
     /// its limit allows) or <see cref="MeterInvalidKey"/> (the measurement's tags can't make an item key).
     /// </summary>
-    public const string MeterReasonTag = "zabbix.agent.meter.reason";
+    public const string MeterReasonTag = ZabbixTelemetryNames.Tags.AgentMeterReason;
 
     /// <summary>A measurement that would have made a series past its instrument's limit.</summary>
     public const string MeterSeriesLimit = "series_limit";
@@ -55,7 +55,7 @@ internal sealed class ZabbixAgentTelemetry : ZabbixLayerTelemetry
     /// <summary>A measurement whose tags can't make an item key.</summary>
     public const string MeterInvalidKey = "invalid_key";
 
-    private static readonly ActivitySource s_activities = new(SourceName);
+    private static readonly ActivitySource s_activities = new(SourceName, ScopeVersion(typeof(ZabbixAgentTelemetry).Assembly));
 
     private readonly Counter<long> _values;
     private readonly Counter<long> _meterDropped;

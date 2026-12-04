@@ -2,6 +2,7 @@
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.Diagnostics.Metrics;
 using System.Net;
+using System.Net.Sockets;
 using System.Text;
 using Community.Zabbix.Listening;
 using Community.Zabbix.Protocol;
@@ -114,6 +115,41 @@ public sealed class ListenerConnectionInstrumentsTests
         Assert.Equal("tls_handshake_failed", timed.Tags["error.type"]);
         Assert.Equal("psk", timed.Tags[ZabbixListenerTelemetry.SecurityTag]);
         Assert.Equal(0, handshakes.GetMeasurementSnapshot().Sum(measurement => measurement.Value));
+    }
+
+    [Fact]
+    public async Task An_ipv4_peer_on_a_dual_stack_listener_is_counted_as_ipv4()
+    {
+        if (!Socket.OSSupportsIPv6) Assert.Skip("This host has no IPv6, so no dual-stack socket.");
+        using ServiceProvider metrics = new ServiceCollection().AddMetrics().BuildServiceProvider();
+        IMeterFactory meters = metrics.GetRequiredService<IMeterFactory>();
+        using var active = new MetricCollector<long>(meters, ZabbixTelemetryNames.Listener, ZabbixTelemetryNames.Instruments.ListenerActiveConnections);
+        using var durations = new MetricCollector<double>(meters, ZabbixTelemetryNames.Listener, ZabbixTelemetryNames.Instruments.ListenerConnectionDuration);
+
+        var options = new ZabbixListenerOptions { Timeout = TimeSpan.FromSeconds(10) };
+        options.EndPoints.Add(new IPEndPoint(IPAddress.IPv6Any, 0));                             // ListenAnyIP's one socket for both families
+        options.AllowedPeers.Add("127.0.0.1");
+        var listener = new ZabbixListener(options, (request, _) => ValueTask.FromResult(request.Payload), ListenerTests.Transport(), loggers: null, time: null, meters);
+        await listener.OnStartingAsync(TestContext.Current.CancellationToken);
+        await listener.StartAsync(TestContext.Current.CancellationToken);
+        var bound = (IPEndPoint)listener.LocalEndPoints[0]!;
+        try
+        {
+            await ZabbixFrames.Connect(new ZabbixServerNode("127.0.0.1", bound.Port), new ZabbixConnectionOptions())("one"u8.ToArray(), TestContext.Current.CancellationToken);
+            await durations.WaitForMeasurementsAsync(1, TimeSpan.FromSeconds(10));
+        }
+        finally
+        {
+            await listener.OnStoppingAsync(TestContext.Current.CancellationToken);
+            await listener.OnStopAsync(TestContext.Current.CancellationToken);
+            await listener.OnStoppedAsync(TestContext.Current.CancellationToken);
+            await listener.DisposeAsync();
+        }
+
+        Assert.All(active.GetMeasurementSnapshot(), measurement => Assert.Equal("ipv4", measurement.Tags["network.type"]));
+        CollectedMeasurement<double> served = Assert.Single(durations.GetMeasurementSnapshot());
+        Assert.Equal("ipv4", served.Tags["network.type"]);
+        Assert.False(served.Tags.ContainsKey("tls.protocol.version"));                          // unencrypted: no TLS version
     }
 
     private static ZabbixExchangeCallback Client(ZabbixServerNode node, string identity)

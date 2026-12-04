@@ -26,19 +26,19 @@ internal sealed class ZabbixProxyTelemetry : ZabbixLayerTelemetry
     public const string Name = ZabbixTelemetryNames.Proxy;
 
     /// <summary>The duration histogram, seconds, tagged <c>zabbix.proxy.operation</c> (<c>config</c>, <c>data</c>, <c>tasks</c>).</summary>
-    public const string DurationInstrument = "zabbix.proxy.operation.duration";
+    public const string DurationInstrument = ZabbixTelemetryNames.Instruments.ProxyOperationDuration;
 
     /// <summary>The records counter, tagged <c>zabbix.proxy.outcome</c> and <see cref="KindTag"/>.</summary>
-    public const string ValuesInstrument = "zabbix.proxy.values";
+    public const string ValuesInstrument = ZabbixTelemetryNames.Instruments.ProxyValues;
 
     /// <summary>The span of one configuration exchange.</summary>
-    public const string ConfigSpan = "zabbix.proxy.config";
+    public const string ConfigSpan = ZabbixTelemetryNames.Spans.ProxyConfig;
 
     /// <summary>The span of one history page.</summary>
-    public const string DataSpan = "zabbix.proxy.data";
+    public const string DataSpan = ZabbixTelemetryNames.Spans.ProxyData;
 
     /// <summary>The span of one passive <c>proxy tasks</c> pull: the task results out, the server's tasks in.</summary>
-    public const string TasksSpan = "zabbix.proxy.tasks";
+    public const string TasksSpan = ZabbixTelemetryNames.Spans.ProxyTasks;
 
     /// <summary>Values the server acknowledged.</summary>
     public const string Uploaded = "uploaded";
@@ -59,13 +59,13 @@ internal sealed class ZabbixProxyTelemetry : ZabbixLayerTelemetry
     public const string Invalid = "invalid";
 
     /// <summary>The span's tag for the configuration revision an exchange ended on.</summary>
-    public const string RevisionTag = "zabbix.proxy.config_revision";
+    public const string RevisionTag = ZabbixTelemetryNames.Tags.ProxyConfigRevision;
 
     /// <summary>The span's tag for how many history values a page carried; not <see cref="ValuesInstrument"/>, an instrument's name.</summary>
-    public const string PageValuesTag = "zabbix.proxy.page.values";
+    public const string PageValuesTag = ZabbixTelemetryNames.Tags.ProxyPageValues;
 
     /// <summary>The tag that names the <c>proxy data</c> kind a record travels as.</summary>
-    public const string KindTag = "zabbix.proxy.kind";
+    public const string KindTag = ZabbixTelemetryNames.Tags.ProxyKind;
 
     /// <summary>Item values: <c>history data</c>.</summary>
     public const string History = "history";
@@ -82,7 +82,7 @@ internal sealed class ZabbixProxyTelemetry : ZabbixLayerTelemetry
     /// <summary>Task results: <c>tasks</c>.</summary>
     public const string Tasks = "tasks";
 
-    private static readonly ActivitySource s_proxySource = new(Name);
+    private static readonly ActivitySource s_proxySource = new(Name, ScopeVersion(typeof(ZabbixProxyTelemetry).Assembly));
 
     private readonly Counter<long> _values;
 
@@ -144,11 +144,11 @@ internal sealed class ZabbixProxyTelemetry : ZabbixLayerTelemetry
     /// <param name="kind">One of the kind constants; <see cref="History"/> when not said.</param>
     internal void Values(string proxy, string outcome, long count, string kind = History)
     {
-        if (count > 0) _values.Add(count, new TagList { { "zabbix.proxy.name", proxy }, { "zabbix.proxy.outcome", outcome }, { KindTag, kind } });
+        if (count > 0) _values.Add(count, new TagList { { ZabbixTelemetryNames.Tags.ProxyName, proxy }, { ZabbixTelemetryNames.Tags.ProxyOutcome, outcome }, { KindTag, kind } });
     }
 
     private static TagList Tags(string proxy, string operation, bool passive)
-        => new() { { "zabbix.proxy.name", proxy }, { "zabbix.proxy.operation", operation }, { "zabbix.proxy.mode", passive ? "passive" : "active" } };
+        => new() { { ZabbixTelemetryNames.Tags.ProxyName, proxy }, { ZabbixTelemetryNames.Tags.ProxyOperation, operation }, { ZabbixTelemetryNames.Tags.ProxyMode, passive ? "passive" : "active" } };
 
     private static TagList Peer(EndPoint? peer)
     {

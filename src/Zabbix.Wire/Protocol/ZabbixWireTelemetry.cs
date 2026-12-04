@@ -17,31 +17,34 @@ namespace Community.Zabbix.Protocol;
 internal sealed class ZabbixWireTelemetry : ZabbixLayerTelemetry
 {
     /// <summary>The span of a request/reply exchange.</summary>
-    public const string ExchangeSpan = "zabbix.wire.exchange";
+    public const string ExchangeSpan = ZabbixTelemetryNames.Spans.WireExchange;
 
     /// <summary>The span of a notification (written, never answered).</summary>
-    public const string NotifySpan = "zabbix.wire.notify";
+    public const string NotifySpan = ZabbixTelemetryNames.Spans.WireNotify;
 
     /// <summary>The duration histogram, seconds, per exchange or notification.</summary>
-    public const string DurationInstrument = "zabbix.wire.exchange.duration";
+    public const string DurationInstrument = ZabbixTelemetryNames.Instruments.WireExchangeDuration;
 
     /// <summary>The counter of connect-time failovers from one node to the next.</summary>
-    public const string FailoverInstrument = "zabbix.wire.failovers";
+    public const string FailoverInstrument = ZabbixTelemetryNames.Instruments.WireFailovers;
 
     /// <summary>The counter of redirect replies (a proxy group moving a host).</summary>
-    public const string RedirectInstrument = "zabbix.wire.redirects";
+    public const string RedirectInstrument = ZabbixTelemetryNames.Instruments.WireRedirects;
 
     /// <summary>The span event for a failover.</summary>
-    public const string FailoverEvent = "zabbix.wire.failover";
+    public const string FailoverEvent = ZabbixTelemetryNames.Events.WireFailover;
 
     /// <summary>The span event for a refused frame.</summary>
-    public const string FrameRefusedEvent = "zabbix.wire.frame_refused";
+    public const string FrameRefusedEvent = ZabbixTelemetryNames.Events.WireFrameRefused;
 
     /// <summary>The span event for a followed redirect (a new target, or a reset).</summary>
-    public const string RedirectEvent = "zabbix.wire.redirect";
+    public const string RedirectEvent = ZabbixTelemetryNames.Events.WireRedirect;
 
     /// <summary>The span event for a passed deadline.</summary>
-    public const string DeadlineEvent = "zabbix.wire.deadline";
+    public const string DeadlineEvent = ZabbixTelemetryNames.Events.WireDeadline;
+
+    /// <summary>The wire's <c>rpc.system.name</c>, and the name of a server-wire request's span when the request is <c>_OTHER</c>.</summary>
+    public const string SystemName = "zabbix";
 
     private static readonly ActivitySource s_activities = new(ZabbixTelemetryNames.Wire, ScopeVersion(typeof(ZabbixWireTelemetry).Assembly));
     private static readonly Lazy<ZabbixWireTelemetry> s_fallback = new(() => new ZabbixWireTelemetry(null, null));
@@ -70,19 +73,27 @@ internal sealed class ZabbixWireTelemetry : ZabbixLayerTelemetry
         => Start(notify ? NotifySpan : ExchangeSpan, ActivityKind.Client, new TagList
         {
             { "network.transport", "tcp" },
-            { "zabbix.tls.mode", TlsModeTag(tls) },
-            { ZabbixRpcConventions.SystemName, "zabbix" },
+            { ZabbixTelemetryNames.Tags.TlsMode, TlsModeTag(tls) },
+            { ZabbixRpcConventions.SystemName, SystemName },
             { ZabbixRpcConventions.Method, ZabbixRequestName.Of(request) },
         });
 
     /// <summary>
     /// Opens a server-wire request: the span is named for the request, as an RPC span is for its method. It names no node:
-    /// a failover can move the request to another, so the exchange beneath it names the node that answered or failed.
+    /// a failover can move the request to another, so the exchange beneath it names the node that answered or failed. A
+    /// request the protocol doesn't know is <c>_OTHER</c> on the span and the duration, and the span is named
+    /// <c>zabbix</c> and carries the caller's text as <c>rpc.method_original</c>, as the RPC conventions ask and as the
+    /// API client does: a caller's text (a typo, a made-up request) would otherwise be a series for the life of the process.
     /// </summary>
-    /// <param name="request">The request (<c>queue.get</c>, <c>status.get</c>, …).</param>
+    /// <param name="request">The request (<c>queue.get</c>, <c>status.get</c>, …), as the caller wrote it.</param>
     /// <returns>The operation.</returns>
     internal ZabbixOperation StartServerWireRequest(string request)
-        => Start(request, ActivityKind.Client, new TagList { { ZabbixRpcConventions.SystemName, "zabbix" }, { ZabbixRpcConventions.Method, request } });
+    {
+        string method = ZabbixRequestName.Of(request);
+        bool known = method != ZabbixRequestName.OtherRequest;
+        TagList spanOnly = known ? default : new TagList { { ZabbixRpcConventions.MethodOriginal, request } };
+        return Start(known ? method : SystemName, ActivityKind.Client, new TagList { { ZabbixRpcConventions.SystemName, SystemName }, { ZabbixRpcConventions.Method, method } }, spanOnly);
+    }
 
     internal static TagList Peer(ZabbixServerNode node) => new() { { "server.address", node.Host }, { "server.port", node.Port } };
 
@@ -97,7 +108,7 @@ internal sealed class ZabbixWireTelemetry : ZabbixLayerTelemetry
     internal void Redirected(in ZabbixOperation operation, ZabbixServerNode node, bool reset)
     {
         TagList tags = Peer(node);
-        tags.Add("zabbix.wire.redirect.reset", reset);
+        tags.Add(ZabbixTelemetryNames.Tags.WireRedirectReset, reset);
         _redirects.Add(1, tags);
         Event(operation, RedirectEvent, tags);
     }

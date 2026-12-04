@@ -293,4 +293,25 @@ public sealed class ZabbixServerWireTests
         Assert.Equal("refused", samples[1].Tags["error.type"]);
         Assert.Equal("item.test", samples[1].Tags["rpc.method"]);
     }
+
+    [Fact]
+    public async Task A_request_the_protocol_doesnt_know_is_other_on_the_duration_and_keeps_its_text_on_the_span_only()
+    {
+        using var capture = new TelemetryCapture(ZabbixTelemetryNames.Wire);
+        using var telemetry = new ZabbixWireTelemetry(capture.Meters);
+        using var durations = new MetricCollector<double>(capture.Meters, ZabbixTelemetryNames.Wire, ZabbixTelemetryNames.Instruments.WireExchangeDuration);
+        var trapper = new FakeTrapper { Answer = _ => """{"response":"success","data":{}}""" };
+        using var wire = new ZabbixServerWire(trapper.Exchange, "sid", logger: null, telemetry: telemetry, node: null, time: null);
+        using var data = JsonDocument.Parse("{}");
+
+        await wire.SendRequestAsync("made.up", data.RootElement, TestContext.Current.CancellationToken);
+        await wire.PingAsync(TestContext.Current.CancellationToken);
+
+        IReadOnlyList<CollectedMeasurement<double>> samples = durations.GetMeasurementSnapshot();
+        Assert.Equal(["_OTHER", "status.get"], samples.Select(sample => sample.Tags["rpc.method"]));
+        Assert.All(samples, sample => Assert.False(sample.Tags.ContainsKey("rpc.method_original")));
+        Assert.Equal(["zabbix", "status.get"], capture.Spans.Select(span => span.DisplayName));
+        Assert.Equal("made.up", capture.Spans[0].GetTagItem("rpc.method_original"));
+        Assert.Null(capture.Spans[1].GetTagItem("rpc.method_original"));
+    }
 }

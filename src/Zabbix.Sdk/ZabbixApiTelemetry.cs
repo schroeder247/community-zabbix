@@ -84,8 +84,8 @@ internal sealed class ZabbixApiTelemetry : ZabbixLayerTelemetry
         Finish(operation, refusal, errorType: code, extra: new TagList
         {
             { ZabbixRpcConventions.StatusCode, code },
-            { "zabbix.api.error.code", refusal.Code },
-            { "zabbix.api.error.kind", KindName(refusal.Kind) },
+            { ZabbixTelemetryNames.Tags.ApiErrorCode, refusal.Code },
+            { ZabbixTelemetryNames.Tags.ApiErrorKind, KindName(refusal.Kind) },
         });
     }
 

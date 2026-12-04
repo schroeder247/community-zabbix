@@ -27,7 +27,7 @@ public sealed class AgentTests
         await using var server = new FakeZabbixServer();
         await server.StartAsync(cancellationToken);
         await using ServiceProvider services = Services();
-        using var values = new MetricCollector<long>(services.GetRequiredService<IMeterFactory>(), ZabbixTelemetryNames.Agent, "zabbix.agent.values");
+        using var values = new MetricCollector<long>(services.GetRequiredService<IMeterFactory>(), ZabbixTelemetryNames.Agent, ZabbixTelemetryNames.Instruments.AgentValues);
         var time = new FakeTimeProvider();
         long busy = 2;
 
@@ -43,7 +43,7 @@ public sealed class AgentTests
 
         Assert.Equal([("web-01", "app.busy.hosts", "2"), ("web-01", "app.busy.hosts", "3")],
             server.Received.Select(value => (value.HostName, value.Key.Name, value.Value)));
-        Assert.All(values.GetMeasurementSnapshot(), measurement => Assert.Equal("delivered", measurement.Tags["zabbix.agent.delivery.outcome"]));
+        Assert.All(values.GetMeasurementSnapshot(), measurement => Assert.Equal("delivered", measurement.Tags[ZabbixTelemetryNames.Tags.AgentDeliveryOutcome]));
     }
 
     [Fact]
@@ -53,13 +53,13 @@ public sealed class AgentTests
         await using ZabbixListener server = Loopback((_, _) => ValueTask.FromResult<ReadOnlyMemory<byte>>(Encoding.UTF8.GetBytes(Refused)));
         await server.StartAsync(cancellationToken);
         await using ServiceProvider services = Services();
-        using var values = new MetricCollector<long>(services.GetRequiredService<IMeterFactory>(), ZabbixTelemetryNames.Agent, "zabbix.agent.values");
+        using var values = new MetricCollector<long>(services.GetRequiredService<IMeterFactory>(), ZabbixTelemetryNames.Agent, ZabbixTelemetryNames.Instruments.AgentValues);
 
         await using ZabbixPushAgent agent = Agent(server.LocalEndPoints[0], () => 2, new FakeTimeProvider(), services);
         await agent.StartAsync(cancellationToken);
         await values.WaitForMeasurementsAsync(1, cancellationToken);
 
-        Assert.Equal("rejected", values.LastMeasurement!.Tags["zabbix.agent.delivery.outcome"]);
+        Assert.Equal("rejected", values.LastMeasurement!.Tags[ZabbixTelemetryNames.Tags.AgentDeliveryOutcome]);
         Assert.Contains(services.GetFakeLogCollector().GetSnapshot(),
             record => record.Level == LogLevel.Warning && record.Message.Contains("rejected", StringComparison.Ordinal));
     }

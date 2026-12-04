@@ -5,7 +5,8 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
 # Telemetry
 
 Every package publishes its traces and metrics through `System.Diagnostics` and its logs through `ILogger`. Your application decides
-what to collect and where to export it. `ZabbixTelemetryNames`, in `Community.Zabbix.Abstractions`, has the names to subscribe to.
+what to collect and where to export it. `ZabbixTelemetryNames`, in the `Community.Zabbix` namespace of `Community.Zabbix.Abstractions`, has the
+names to subscribe to, and every instrument, tag, event and span name the SDK writes.
 
 ```bash
 dotnet add package OpenTelemetry.Exporter.OpenTelemetryProtocol   # brings OpenTelemetry
@@ -33,6 +34,7 @@ using MeterProvider metrics = Sdk.CreateMeterProviderBuilder()
 - The exporters read `OTEL_EXPORTER_OTLP_ENDPOINT` and the other `OTEL_*` variables.
 - Every source and meter is named under `Community.Zabbix.`, so the wildcard picks up a layer added later.
 - To take one layer only, name it: `AddSource(ZabbixTelemetryNames.Api)`.
+- Every source and meter carries its library's version, so a backend tells which release emitted a span or a measurement.
 
 ## Collect logs
 
@@ -72,6 +74,21 @@ await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("web-01")
 | `Community.Zabbix.Proxy` (`Proxy`) | `zabbix.proxy.config`, `zabbix.proxy.data`, `zabbix.proxy.tasks` (a passive proxy's `proxy tasks`) | `zabbix.proxy.operation.duration`, `zabbix.proxy.values` |
 | `Community.Zabbix.PowerShell` (`PowerShell`) | One per command, named for it. One per session start and stop (`{kind}.start`, `{kind}.stop`), a child of the command's. One root span per handler invocation (`{kind}.invoke`), linked to its session's. | `zabbix.powershell.command.duration`, `zabbix.powershell.session.duration`, `zabbix.powershell.handler.duration`, `zabbix.powershell.handler.invocations` |
 
+Each name in the tables below is a constant of `ZabbixTelemetryNames`: an instrument in `Instruments`, a `zabbix.` tag in `Tags`,
+a span event in `Events`, and a span with a fixed name in `Spans`. Use them in a dashboard's code, a view, or a test, so a name the SDK
+changes fails your build and not your dashboard:
+
+```csharp
+using Microsoft.Extensions.Diagnostics.Metrics.Testing;
+
+using var values = new MetricCollector<long>(meters, ZabbixTelemetryNames.Agent, ZabbixTelemetryNames.Instruments.AgentValues);
+// ... run the agent ...
+object? outcome = values.LastMeasurement?.Tags[ZabbixTelemetryNames.Tags.AgentDeliveryOutcome];            // "delivered"
+```
+
+The attributes an OpenTelemetry convention defines, such as `server.address`, `error.type`, `rpc.method` and `network.type`, keep the
+convention's names and have no constant here.
+
 These hold across layers:
 
 - Durations are histograms in seconds, with bucket boundaries from 5 ms to 60 s.
@@ -79,8 +96,16 @@ These hold across layers:
 - A failure adds `error.type` to both and sets the span's status to that type, never to the message. A peer's refusal isn't attached as an
   exception, because its text echoes the request. A caller's cancellation isn't an error.
 - An exchange with a peer carries `server.address` and `server.port`.
-- A wire span carries `network.transport`, `zabbix.tls.mode`, and the Zabbix request as `rpc.method`.
+- A wire span carries `network.transport`, `zabbix.tls.mode`, and the Zabbix request as `rpc.method`. A request the protocol doesn't
+  know, such as a name you pass to `SendRequestAsync`, is `_OTHER`: the span is then named `zabbix` and carries your text as
+  `rpc.method_original`, and the duration doesn't, so a typo adds no series.
+- A listener's connection instruments carry `network.transport`, `network.type` (`ipv4` or `ipv6`), `server.address` and `server.port`,
+  as Kestrel's do. An IPv4 peer on a dual-stack socket (`ListenAnyIP`'s `[::]`) counts as `ipv4`. A certificate connection's duration
+  and its handshake's duration carry `tls.protocol.version` (`1.2`, `1.3`).
 - A listener span carries the peer as `client.address`. A metric doesn't, because a tag per peer has no bound.
+- A counter and the span event for the same thing share one word: `zabbix.wire.failovers` counts what each `zabbix.wire.failover` event
+  marks, and `zabbix.wire.redirects` each `zabbix.wire.redirect`. The counter's name is plural because it counts occurrences, as the
+  OpenTelemetry naming rules ask of a counter with a unit such as `{failover}`.
 - A proxy span carries the server as `network.peer.address` and `network.peer.port`, the configuration revision as
   `zabbix.proxy.config_revision`, and a page's count of values as `zabbix.proxy.page.values`. The duration sample doesn't: each would
   make a series per connection, per revision, or per page size.
@@ -115,6 +140,20 @@ Earlier builds wrote names that v1.45.0 changed. A dashboard or alert that reads
 | `rpc.method` = the caller's name, for any method | `rpc.method` = `_OTHER`, and `rpc.method_original` on the span, for a method the SDK doesn't know | The span and the duration |
 | The span named for the caller's method, for any method | The span named `jsonrpc`, for a method the SDK doesn't know | The span |
 | None | `jsonrpc.protocol.version`, `jsonrpc.request.id` | The span |
+
+## Read what changed
+
+Earlier builds wrote these on the wire and the listener. A dashboard or alert that reads them changes too:
+
+| Earlier | Now | Where |
+| --- | --- | --- |
+| `rpc.method` = the caller's text, for any request `ZabbixWireClient.SendRequestAsync` sends | `rpc.method` = `_OTHER` for a request the protocol doesn't know, and `rpc.method_original` = the caller's text on the span | `zabbix.wire.exchange.duration` and the server-wire span |
+| The server-wire span named for the caller's text | The span named `zabbix`, for a request the protocol doesn't know | The span |
+| No `network.type` | `network.type` = `ipv4` or `ipv6` | Every listener connection instrument, the connection span |
+| No `tls.protocol.version` | `tls.protocol.version` = `1.2` or `1.3`, for a certificate connection | `zabbix.listener.connection.duration`, `zabbix.listener.tls_handshake.duration`, the connection span |
+| No version on the agent's, proxy's, listener's and PowerShell module's sources, and on the store's and trapper's meters | The library's version | The instrumentation scope |
+
+A new tag splits a series in two where a query grouped by every tag. No instrument, tag or event was renamed.
 
 ## Build a dashboard
 

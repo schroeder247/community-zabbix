@@ -23,6 +23,29 @@ public sealed class SessionTelemetryTests
     private static IMeterFactory Meters() => new ServiceCollection().AddMetrics().BuildServiceProvider().GetRequiredService<IMeterFactory>();
 
     [Fact]
+    public void The_module_creates_exactly_the_powershell_instruments_the_telemetry_names_declare_on_a_versioned_meter()
+    {
+        IMeterFactory meters = Meters();
+        var seen = new ConcurrentBag<Instrument>();
+        using var listener = new MeterListener
+        {
+            InstrumentPublished = (instrument, _) =>
+            {
+                if (instrument.Meter.Scope == meters) seen.Add(instrument);
+            },
+        };
+        listener.Start();
+        using var telemetry = new ZabbixPowerShellTelemetry(meters, new FakeTimeProvider());
+
+        string[] declared = [.. typeof(ZabbixTelemetryNames.Instruments).GetFields()
+            .Select(field => (string)field.GetRawConstantValue()!)
+            .Where(name => name.StartsWith("zabbix.powershell.", StringComparison.Ordinal))
+            .Order(StringComparer.Ordinal)];
+        Assert.Equal(declared, seen.Select(instrument => instrument.Name).Order(StringComparer.Ordinal));
+        Assert.All(seen, instrument => Assert.False(string.IsNullOrEmpty(instrument.Meter.Version)));
+    }
+
+    [Fact]
     public void Every_duration_histogram_advises_second_scale_buckets()
     {
         // An OpenTelemetry SDK's default boundaries are made for milliseconds: a duration in seconds needs its own.

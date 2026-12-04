@@ -567,6 +567,7 @@ public sealed class ZabbixListener : IHostedLifecycleService, IAsyncDisposable, 
     {
         ZabbixOperation operation = _telemetry.Accepted(connection.LocalEndPoint, connection.RemoteEndPoint);
         ZabbixTlsAcceptModes? security = null;
+        string? tlsVersion = null;
         Exception? failure = null;
         string? errorType = null;
         Stream? owned = null;
@@ -574,6 +575,7 @@ public sealed class ZabbixListener : IHostedLifecycleService, IAsyncDisposable, 
         {
             ZabbixAcceptedConnection accepted = await acceptor.AcceptAsync(connection.Transport, connection.LocalEndPoint, connection.RemoteEndPoint?.ToString() ?? "an unknown peer", deadline).ConfigureAwait(false);
             security = accepted.Security;
+            tlsVersion = accepted.TlsProtocolVersion;
             owned = accepted.Owned;
             PipeReader reader = accepted.Transport.Input;
             PipeWriter writer = accepted.Transport.Output;
@@ -627,7 +629,7 @@ public sealed class ZabbixListener : IHostedLifecycleService, IAsyncDisposable, 
         }
         finally
         {
-            _telemetry.Closed(operation, security, failure, errorType);
+            _telemetry.Closed(operation, security, tlsVersion, failure, errorType);
             if (owned is not null) await owned.DisposeAsync().ConfigureAwait(false);
         }
     }

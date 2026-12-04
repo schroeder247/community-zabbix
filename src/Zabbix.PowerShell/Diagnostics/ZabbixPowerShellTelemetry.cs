@@ -19,42 +19,42 @@ internal sealed class ZabbixPowerShellTelemetry : ZabbixLayerTelemetry
     public const string SourceName = ZabbixTelemetryNames.PowerShell;
 
     /// <summary>The command duration histogram, in seconds, tagged <c>zabbix.command</c> and <c>error.type</c>.</summary>
-    public const string CommandDuration = "zabbix.powershell.command.duration";
+    public const string CommandDuration = ZabbixTelemetryNames.Instruments.PowerShellCommandDuration;
 
     /// <summary>The tag naming the command.</summary>
-    public const string CommandTag = "zabbix.command";
+    public const string CommandTag = ZabbixTelemetryNames.Tags.PowerShellCommand;
 
     /// <summary>
     /// The session-lifecycle span duration, in seconds, tagged <see cref="SessionKindTag"/>, <see cref="SessionNameTag"/>,
     /// <see cref="SessionPhaseTag"/> and <c>error.type</c>.
     /// </summary>
-    public const string SessionDuration = "zabbix.powershell.session.duration";
+    public const string SessionDuration = ZabbixTelemetryNames.Instruments.PowerShellSessionDuration;
 
     /// <summary>The tag naming the session's kind (<c>ActiveAgent</c>, <c>ActiveProxy</c>, <c>Watch</c>...).</summary>
-    public const string SessionKindTag = "zabbix.session.kind";
+    public const string SessionKindTag = ZabbixTelemetryNames.Tags.PowerShellSessionKind;
 
     /// <summary>The tag naming the session.</summary>
-    public const string SessionNameTag = "zabbix.session.name";
+    public const string SessionNameTag = ZabbixTelemetryNames.Tags.PowerShellSessionName;
 
     /// <summary>The tag naming the lifecycle phase (<c>start</c> or <c>stop</c>).</summary>
-    public const string SessionPhaseTag = "zabbix.session.phase";
+    public const string SessionPhaseTag = ZabbixTelemetryNames.Tags.PowerShellSessionPhase;
 
     /// <summary>
     /// The scriptblock-handler invocation span duration, in seconds, tagged <see cref="HandlerKindTag"/>,
     /// <see cref="HandlerOutcomeTag"/> and <c>error.type</c>.
     /// </summary>
-    public const string HandlerDuration = "zabbix.powershell.handler.duration";
+    public const string HandlerDuration = ZabbixTelemetryNames.Instruments.PowerShellHandlerDuration;
 
     /// <summary>The tag naming the handler's kind (<c>agent-item</c>, <c>discovery-tick</c>...).</summary>
-    public const string HandlerKindTag = "zabbix.handler.kind";
+    public const string HandlerKindTag = ZabbixTelemetryNames.Tags.PowerShellHandlerKind;
 
     /// <summary>The tag naming a handler invocation's outcome (<c>succeeded</c>, <c>failed</c>, <c>canceled</c>).</summary>
-    public const string HandlerOutcomeTag = "zabbix.handler.outcome";
+    public const string HandlerOutcomeTag = ZabbixTelemetryNames.Tags.PowerShellHandlerOutcome;
 
     /// <summary>Handler invocations, tagged <see cref="HandlerKindTag"/> and <see cref="HandlerOutcomeTag"/>.</summary>
-    public const string HandlerInvocations = "zabbix.powershell.handler.invocations";
+    public const string HandlerInvocations = ZabbixTelemetryNames.Instruments.PowerShellHandlerInvocations;
 
-    private static readonly ActivitySource s_traces = new(SourceName);
+    private static readonly ActivitySource s_traces = new(SourceName, ScopeVersion(typeof(ZabbixPowerShellTelemetry).Assembly));
 
     /// <summary>
     /// The bucket boundaries the module's own durations in seconds are recorded into: the OpenTelemetry semantic

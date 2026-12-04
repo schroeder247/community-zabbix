@@ -248,11 +248,11 @@ public abstract class ZabbixStore<T> : ChannelWriter<T>, IAsyncEnumerable<T>, IA
 /// </summary>
 internal sealed class ZabbixStoreTelemetry : IDisposable
 {
-    public const string DroppedInstrument = "zabbix.store.dropped";
-    public const string AcknowledgedInstrument = "zabbix.store.acknowledged";
-    public const string PendingInstrument = "zabbix.store.pending";
-    public const string NameTag = "zabbix.store.name";
-    public const string ReasonTag = "zabbix.store.reason";
+    public const string DroppedInstrument = ZabbixTelemetryNames.Instruments.StoreDropped;
+    public const string AcknowledgedInstrument = ZabbixTelemetryNames.Instruments.StoreAcknowledged;
+    public const string PendingInstrument = ZabbixTelemetryNames.Instruments.StorePending;
+    public const string NameTag = ZabbixTelemetryNames.Tags.StoreName;
+    public const string ReasonTag = ZabbixTelemetryNames.Tags.StoreReason;
 
     private readonly Meter? _owned;
     private readonly Meter _meter;                     // the host factory's, which disposes it; or _owned
@@ -266,7 +266,9 @@ internal sealed class ZabbixStoreTelemetry : IDisposable
 
     public ZabbixStoreTelemetry(IMeterFactory? meters, string store, Func<int> held)
     {
-        _meter = meters?.Create(ZabbixTelemetryNames.Store) ?? (_owned = new Meter(ZabbixTelemetryNames.Store));
+        // The scope carries the library's version, as every layer's does, so a backend tells which release counted.
+        var scope = new MeterOptions(ZabbixTelemetryNames.Store) { Version = ZabbixLayerTelemetry.ScopeVersion(typeof(ZabbixStoreTelemetry).Assembly) };
+        _meter = meters?.Create(scope) ?? (_owned = new Meter(scope));
         _dropped = _meter.CreateCounter<long>(DroppedInstrument, unit: "{record}", description: "Records a store did not keep, by reason.");
         _acknowledged = _meter.CreateCounter<long>(AcknowledgedInstrument, unit: "{record}", description: "Records a store's consumer acknowledged: the destination has them.");
         _store = store;

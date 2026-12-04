@@ -94,10 +94,10 @@ public sealed class ZabbixTrapper
     private static readonly ReadOnlyMemory<byte> s_notATrapperRequest = Encoding.UTF8.GetBytes("""{"response":"failed","info":"the request is not sender data"}""");
 
     /// <summary>The counter of values a trapper took or refused, tagged <see cref="OutcomeTag"/>.</summary>
-    public const string ValuesInstrument = "zabbix.listener.trapper.values";
+    public const string ValuesInstrument = ZabbixTelemetryNames.Instruments.ListenerTrapperValues;
 
     /// <summary>The value's outcome: <c>processed</c> or <c>failed</c>.</summary>
-    public const string OutcomeTag = "zabbix.listener.trapper.outcome";
+    public const string OutcomeTag = ZabbixTelemetryNames.Tags.ListenerTrapperOutcome;
 
     private readonly ChannelWriter<ZabbixValue> _values;
     private readonly TimeProvider _time;
@@ -128,7 +128,7 @@ public sealed class ZabbixTrapper
         _values = values;
         _time = time ?? TimeProvider.System;
         _logger = (ILogger?)loggers?.CreateLogger<ZabbixTrapper>() ?? NullLogger<ZabbixTrapper>.Instance;
-        _meter = meters?.Create(ZabbixListenerTelemetry.Name);
+        _meter = meters?.Create(ZabbixListenerTelemetry.Scope);                            // the listener's own meter, version and all
         _counted = _meter?.CreateCounter<long>(ValuesInstrument, unit: "{value}", description: "Values a Zabbix trapper took (processed) or refused (failed).");
     }
 

@@ -4,5 +4,9 @@ using System.IO.Pipelines;
 
 namespace Community.Zabbix.Listening;
 
-/// <summary>An admitted connection: where the frame is read and the reply written, how it is protected, what to dispose.</summary>
-internal readonly record struct ZabbixAcceptedConnection(IDuplexPipe Transport, ZabbixTlsAcceptModes Security, Stream? Owned);
+/// <summary>
+/// An admitted connection: where the frame is read and the reply written, how it is protected, what to dispose, and the
+/// TLS version a certificate handshake negotiated (<c>tls.protocol.version</c>'s value: <c>1.2</c>, <c>1.3</c>), or
+/// <see langword="null"/>.
+/// </summary>
+internal readonly record struct ZabbixAcceptedConnection(IDuplexPipe Transport, ZabbixTlsAcceptModes Security, Stream? Owned, string? TlsProtocolVersion = null);

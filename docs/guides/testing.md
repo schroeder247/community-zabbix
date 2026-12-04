@@ -265,7 +265,7 @@ await using ServiceProvider services = new ServiceCollection()
     .AddMetrics()
     .BuildServiceProvider();
 IMeterFactory meters = services.GetRequiredService<IMeterFactory>();
-using var values = new MetricCollector<long>(meters, ZabbixTelemetryNames.Agent, "zabbix.agent.values");
+using var values = new MetricCollector<long>(meters, ZabbixTelemetryNames.Agent, ZabbixTelemetryNames.Instruments.AgentValues);
 var time = new FakeTimeProvider();
 
 await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("web-01")

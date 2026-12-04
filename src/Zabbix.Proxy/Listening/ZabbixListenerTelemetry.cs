@@ -23,33 +23,39 @@ internal sealed class ZabbixListenerTelemetry : ZabbixLayerTelemetry
     public const string Name = ZabbixTelemetryNames.Listener;
 
     /// <summary>The server span one connection opens.</summary>
-    public const string RequestSpan = "zabbix.listener.request";
+    public const string RequestSpan = ZabbixTelemetryNames.Spans.ListenerRequest;
 
     /// <summary>How long a served connection lived, accept to close, in seconds; <c>error.type</c> on failure.</summary>
-    public const string ConnectionDuration = "zabbix.listener.connection.duration";
+    public const string ConnectionDuration = ZabbixTelemetryNames.Instruments.ListenerConnectionDuration;
 
     /// <summary>The connections being served now.</summary>
-    public const string ActiveConnections = "zabbix.listener.active_connections";
+    public const string ActiveConnections = ZabbixTelemetryNames.Instruments.ListenerActiveConnections;
 
     /// <summary>The connections refused before they were served, tagged <see cref="RejectionTag"/>.</summary>
-    public const string RejectedConnections = "zabbix.listener.rejected_connections";
+    public const string RejectedConnections = ZabbixTelemetryNames.Instruments.ListenerRejectedConnections;
 
     /// <summary>The connections waiting for a slot under <see cref="ZabbixListenerOptions.MaxConcurrentConnections"/>.</summary>
-    public const string QueuedConnections = "zabbix.listener.queued_connections";
+    public const string QueuedConnections = ZabbixTelemetryNames.Instruments.ListenerQueuedConnections;
 
     /// <summary>How long a TLS handshake took, in seconds; <see cref="SecurityTag"/>, and <c>error.type</c> on failure.</summary>
-    public const string TlsHandshakeDuration = "zabbix.listener.tls_handshake.duration";
+    public const string TlsHandshakeDuration = ZabbixTelemetryNames.Instruments.ListenerTlsHandshakeDuration;
 
     /// <summary>The TLS handshakes in progress now, tagged <see cref="SecurityTag"/>.</summary>
-    public const string ActiveTlsHandshakes = "zabbix.listener.active_tls_handshakes";
+    public const string ActiveTlsHandshakes = ZabbixTelemetryNames.Instruments.ListenerActiveTlsHandshakes;
 
     /// <summary>Why a connection was refused: <c>peer_not_allowed</c>, <c>peer_limit</c>, <c>listener_full</c>, <c>tls_not_allowed</c>, <c>unencrypted_not_allowed</c>, <c>connection_refused</c>.</summary>
-    public const string RejectionTag = "zabbix.listener.rejection";
+    public const string RejectionTag = ZabbixTelemetryNames.Tags.ListenerRejection;
 
     /// <summary>How the served connection was protected: <c>unencrypted</c>, <c>psk</c> or <c>cert</c>.</summary>
-    public const string SecurityTag = "zabbix.tls.accept";
+    public const string SecurityTag = ZabbixTelemetryNames.Tags.TlsAccept;
 
-    private static readonly ActivitySource s_listenerSource = new(Name);
+    private static readonly ActivitySource s_listenerSource = new(Name, ScopeVersion(typeof(ZabbixListenerTelemetry).Assembly));
+
+    /// <summary>
+    /// The listener's meter scope, with the library's version: the trapper counts on the same meter, and a meter factory
+    /// hands out one meter per name and version, so both create it from this.
+    /// </summary>
+    internal static MeterOptions Scope => new(Name) { Version = ScopeVersion(typeof(ZabbixListenerTelemetry).Assembly) };
 
     private readonly UpDownCounter<long> _active;
     private readonly Counter<long> _rejected;
@@ -70,18 +76,37 @@ internal sealed class ZabbixListenerTelemetry : ZabbixLayerTelemetry
         _handshakes = Meter.CreateUpDownCounter<long>(ActiveTlsHandshakes, unit: "{handshake}", description: "TLS handshakes in progress on a Zabbix listener.");
     }
 
-    /// <summary>The tags every connection instrument shares, Kestrel's: the transport and where the listener is bound.</summary>
-    /// <param name="local">Where the listener is bound.</param>
+    /// <summary>
+    /// The tags every connection instrument shares, Kestrel's: the transport, the network (<c>network.type</c>), and the
+    /// local address and port. A dual-stack socket (<c>ListenAnyIP</c>'s <c>[::]</c>) takes an IPv4 peer on an IPv4-mapped
+    /// address, which is counted as <c>ipv4</c>: the peer came over IPv4, and the address alone no longer says so.
+    /// </summary>
+    /// <param name="local">The connection's local endpoint, or where the listener is bound.</param>
     internal static TagList Endpoint(EndPoint? local)
     {
         var tags = new TagList { { "network.transport", "tcp" } };
         if (local is IPEndPoint server)
         {
+            bool ipv4 = server.Address.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork || server.Address.IsIPv4MappedToIPv6;
+            tags.Add("network.type", ipv4 ? "ipv4" : "ipv6");
             tags.Add("server.address", server.Address.ToString());
             tags.Add("server.port", server.Port);
         }
         return tags;
     }
+
+    /// <summary>
+    /// <c>tls.protocol.version</c>'s value for a negotiated protocol: the numeric part of its name (<c>1.2</c>, <c>1.3</c>),
+    /// as the conventions and Kestrel write it; <see langword="null"/> for one with no TLS version.
+    /// </summary>
+    /// <param name="protocol">The negotiated protocol.</param>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Security", "CA5398:Avoid hardcoded SslProtocols values", Justification = "It names a protocol the handshake already negotiated, for a tag; it chooses none.")]
+    internal static string? TlsProtocolVersion(System.Security.Authentication.SslProtocols protocol) => protocol switch
+    {
+        System.Security.Authentication.SslProtocols.Tls13 => "1.3",
+        System.Security.Authentication.SslProtocols.Tls12 => "1.2",
+        _ => null,
+    };
 
     /// <summary>Counts a connection that waits for a slot, until <see cref="Dequeued"/>.</summary>
     /// <param name="endpoint">What <see cref="Endpoint"/> returned.</param>
@@ -102,13 +127,18 @@ internal sealed class ZabbixListenerTelemetry : ZabbixLayerTelemetry
         return new Handshake(endpoint, started);
     }
 
-    /// <summary>Closes a TLS handshake: its duration, with <c>error.type</c> when it failed, and one fewer in progress.</summary>
+    /// <summary>
+    /// Closes a TLS handshake: its duration, with <c>error.type</c> when it failed and <c>tls.protocol.version</c> when it
+    /// negotiated one, and one fewer in progress.
+    /// </summary>
     /// <param name="handshake">What <see cref="HandshakeStarted"/> returned.</param>
     /// <param name="failure">The failure, when it failed.</param>
-    internal void HandshakeEnded(in Handshake handshake, Exception? failure)
+    /// <param name="tlsProtocolVersion">The negotiated version, when known.</param>
+    internal void HandshakeEnded(in Handshake handshake, Exception? failure, string? tlsProtocolVersion)
     {
         _handshakes.Add(-1, handshake.Tags);
         TagList tags = handshake.Tags;
+        if (tlsProtocolVersion is not null) tags.Add("tls.protocol.version", tlsProtocolVersion);
         // Kestrel tags any exception, a cancelled handshake included: a handshake cut at the deadline didn't complete.
         if (failure is not null) tags.Add("error.type", ZabbixErrorType.Of(failure));
         _handshakeDuration.Record(Time.GetElapsedTime(handshake.StartTimestamp).TotalSeconds, tags);
@@ -136,12 +166,14 @@ internal sealed class ZabbixListenerTelemetry : ZabbixLayerTelemetry
     /// <summary>Closes a served connection: the span and the duration sample together, and one fewer active connection.</summary>
     /// <param name="operation">What <see cref="Accepted"/> returned.</param>
     /// <param name="security">How the connection was protected, once known.</param>
+    /// <param name="tlsProtocolVersion">The TLS version a certificate handshake negotiated, when known.</param>
     /// <param name="failure">The failure, when it failed.</param>
     /// <param name="errorType">An explicit <c>error.type</c> (a timeout, a refusal inside the connection).</param>
-    internal void Closed(in ZabbixOperation operation, ZabbixTlsAcceptModes? security, Exception? failure = null, string? errorType = null)
+    internal void Closed(in ZabbixOperation operation, ZabbixTlsAcceptModes? security, string? tlsProtocolVersion, Exception? failure = null, string? errorType = null)
     {
         _active.Add(-1, operation.Tags);
         TagList extra = security is { } kind ? new TagList { { SecurityTag, Word(kind) } } : default;
+        if (tlsProtocolVersion is not null) extra.Add("tls.protocol.version", tlsProtocolVersion);
         Finish(operation, failure, errorType, extra);
     }
 

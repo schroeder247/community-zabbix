@@ -14,28 +14,28 @@ namespace Community.Zabbix.Diagnostics;
 internal sealed class ZabbixTreeTelemetry : ZabbixLayerTelemetry
 {
     /// <summary>The histogram of pull-plane operation durations, in seconds, tagged <see cref="OperationTag"/> and <c>error.type</c>.</summary>
-    public const string OperationDuration = "zabbix.tree.operation.duration";
+    public const string OperationDuration = ZabbixTelemetryNames.Instruments.TreeOperationDuration;
 
     /// <summary>The counter of watcher ticks that completed, tagged <see cref="ScopeTag"/>.</summary>
-    public const string WatcherPolls = "zabbix.tree.watcher.polls";
+    public const string WatcherPolls = ZabbixTelemetryNames.Instruments.TreeWatcherPolls;
 
     /// <summary>The counter of watcher ticks that failed (the tick is skipped, the cadence kept), tagged <see cref="ScopeTag"/> and <c>error.type</c>.</summary>
-    public const string WatcherFailures = "zabbix.tree.watcher.failures";
+    public const string WatcherFailures = ZabbixTelemetryNames.Instruments.TreeWatcherFailures;
 
     /// <summary>The counter of values a watcher's readers lost to their buffers' bounds, tagged <see cref="ScopeTag"/>.</summary>
-    public const string WatcherDropped = "zabbix.tree.watcher.dropped";
+    public const string WatcherDropped = ZabbixTelemetryNames.Instruments.TreeWatcherDropped;
 
     /// <summary>The span of one <c>history.get</c> page.</summary>
-    public const string HistoryPageSpan = "zabbix.tree.history.page";
+    public const string HistoryPageSpan = ZabbixTelemetryNames.Spans.TreeHistoryPage;
 
     /// <summary>The span of one watcher tick.</summary>
-    public const string WatcherTickSpan = "zabbix.tree.watcher.tick";
+    public const string WatcherTickSpan = ZabbixTelemetryNames.Spans.TreeWatcherTick;
 
     /// <summary>The operation tag: <c>history.page</c> or <c>watcher.tick</c>.</summary>
-    public const string OperationTag = "zabbix.tree.operation";
+    public const string OperationTag = ZabbixTelemetryNames.Tags.TreeOperation;
 
     /// <summary>The scope tag: <c>server</c>, <c>group</c>, <c>host</c> or <c>item</c> (the depth, never a name: low cardinality).</summary>
-    public const string ScopeTag = "zabbix.tree.scope";
+    public const string ScopeTag = ZabbixTelemetryNames.Tags.TreeScope;
 
     private static readonly ActivitySource s_activities = new(ZabbixTelemetryNames.Tree, ScopeVersion(typeof(ZabbixTreeTelemetry).Assembly));
 
@@ -60,8 +60,8 @@ internal sealed class ZabbixTreeTelemetry : ZabbixLayerTelemetry
     /// <returns>The operation.</returns>
     internal ZabbixOperation StartHistoryPage(ZabbixItemValueType valueType, int? limit)
     {
-        var tags = new TagList { { OperationTag, "history.page" }, { ZabbixRpcConventions.Method, "history.get" }, { "zabbix.tree.value_type", (int)valueType } };
-        if (limit is { } n) tags.Add("zabbix.tree.history.limit", n);
+        var tags = new TagList { { OperationTag, "history.page" }, { ZabbixRpcConventions.Method, "history.get" }, { ZabbixTelemetryNames.Tags.TreeValueType, (int)valueType } };
+        if (limit is { } n) tags.Add(ZabbixTelemetryNames.Tags.TreeHistoryLimit, n);
         return Start(HistoryPageSpan, ActivityKind.Client, tags);
     }
 

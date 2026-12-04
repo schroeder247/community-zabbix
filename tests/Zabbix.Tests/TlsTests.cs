@@ -1,5 +1,6 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+using System.Diagnostics.Metrics;
 using System.Net;
 using System.Net.Sockets;
 using System.Numerics;
@@ -9,6 +10,8 @@ using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using Community.Zabbix.Protocol;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Diagnostics.Metrics.Testing;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Logging.Testing;
@@ -418,6 +421,45 @@ public sealed class TlsTests : IDisposable
         }
 
         Assert.Contains(logs.GetSnapshot(), record => record.Id.Id == 1103 && record.Message.Contains(reason, StringComparison.Ordinal));
+    }
+
+    // The listener's certificate connections carry the negotiated version, as Kestrel's connection and handshake
+    // durations do (tls.protocol.version), and the IPv4 network they came over (network.type).
+    [Fact]
+    public async Task A_cert_connection_tags_its_duration_and_its_handshake_with_the_negotiated_tls_version()
+    {
+        (ZabbixTlsOptions server, _, Issued client) = Pki();
+        var options = new Zabbix.ZabbixListenerOptions { Address = "127.0.0.1", Port = 0, TlsAccept = ZabbixTlsAcceptModes.Certificate };
+        options.AllowedPeers.Add("127.0.0.1");
+        options.Tls = new ZabbixTlsOptions { CaFile = server.CaFile, CertificateFile = server.CertificateFile, KeyFile = server.KeyFile };
+        using ServiceProvider metrics = new ServiceCollection().AddMetrics().BuildServiceProvider();
+        IMeterFactory meters = metrics.GetRequiredService<IMeterFactory>();
+        using var connections = new MetricCollector<double>(meters, ZabbixTelemetryNames.Listener, ZabbixTelemetryNames.Instruments.ListenerConnectionDuration);
+        using var handshakes = new MetricCollector<double>(meters, ZabbixTelemetryNames.Listener, ZabbixTelemetryNames.Instruments.ListenerTlsHandshakeDuration);
+        var listener = new ZabbixListener(options, (request, _) => ValueTask.FromResult(request.Payload), ListenerTests.Transport(), loggers: null, time: null, meters);
+        await listener.OnStartingAsync(TestContext.Current.CancellationToken);
+        await listener.StartAsync(TestContext.Current.CancellationToken);
+        try
+        {
+            var node = new ZabbixServerNode("127.0.0.1", ((IPEndPoint)listener.LocalEndPoints[0]!).Port);
+            await ZabbixFrames.Connect(node, new ZabbixConnectionOptions { Tls = Client(client) })("hello"u8.ToArray(), TestContext.Current.CancellationToken);
+            await connections.WaitForMeasurementsAsync(1, TimeSpan.FromSeconds(10));
+        }
+        finally
+        {
+            await listener.OnStoppingAsync(TestContext.Current.CancellationToken);
+            await listener.OnStopAsync(TestContext.Current.CancellationToken);
+            await listener.OnStoppedAsync(TestContext.Current.CancellationToken);
+            await listener.DisposeAsync();
+        }
+
+        CollectedMeasurement<double> connection = Assert.Single(connections.GetMeasurementSnapshot());
+        CollectedMeasurement<double> handshake = Assert.Single(handshakes.GetMeasurementSnapshot());
+        Assert.Contains(connection.Tags["tls.protocol.version"], new object?[] { "1.2", "1.3" });
+        Assert.Equal(connection.Tags["tls.protocol.version"], handshake.Tags["tls.protocol.version"]);
+        Assert.Equal("cert", connection.Tags[ZabbixTelemetryNames.Tags.TlsAccept]);
+        Assert.Equal("ipv4", connection.Tags["network.type"]);
+        Assert.Equal("ipv4", handshake.Tags["network.type"]);
     }
 
     // ----- pre-shared key: the deadline reaches a synchronous handshake ---------------------------------------

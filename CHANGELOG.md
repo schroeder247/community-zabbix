@@ -667,6 +667,16 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
 - **A row named as the read records name a host creates it.** `New-ZbxHost`, `New-ZbxHostPrototype` and
   `New-ZbxTemplate` take `-Name` also as `HostName` and `-DisplayName` as `VisibleName`, the records' own names, so a row
   exported from `Get-ZbxHost` binds both. A `Set-` takes no such alias.
+- **Every telemetry name is a public constant.** `ZabbixTelemetryNames` gains four nested classes: `Instruments` (every
+  instrument the SDK's meters create, `rpc.client.call.duration` included), `Tags` (every `zabbix.` tag), `Events` (the
+  span events) and `Spans` (the spans with a fixed name). A dashboard, a view or a test names them instead of spelling
+  them, and the PublicAPI files record each value. The samples and the telemetry guide use them.
+- **The listener's connection instruments carry `network.type`, and certificate connections `tls.protocol.version`.** As
+  Kestrel's do: `ipv4` or `ipv6` on every connection instrument (an IPv4 peer on `ListenAnyIP`'s dual-stack socket counts
+  as `ipv4`), and `1.2` or `1.3` on `zabbix.listener.connection.duration` and `zabbix.listener.tls_handshake.duration`.
+- **Every activity source and meter carries its library's version.** The agent's, proxy's, listener's and PowerShell
+  module's sources and the store's and trapper's meters now name the release that emitted a span or a measurement, as
+  the API's, tree's and wire's already did.
 
 ### Changed
 
@@ -1395,6 +1405,12 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   `-Clock` takes Unix seconds too.
 - The CI job for PowerShell 7.7 imports the agent and proxy modules too: each starts a listener on loopback and the
   agent answers a key, so the three modules are tested on the newer of the two versions the guide claims.
+- **Breaking:** **A server-wire request the protocol doesn't know is `_OTHER`.** `ZabbixWireClient.SendRequestAsync`
+  with a request outside the protocol's list records `rpc.method` = `_OTHER` on `zabbix.wire.exchange.duration` (was the
+  caller's text), names the span `zabbix` (was the caller's text), and keeps the text on the span as
+  `rpc.method_original`, as the API client does. A dashboard that grouped by the caller's request name changes.
+- **New tags split listener series.** A query over `zabbix.listener.*` that groups by every tag sees `network.type`
+  (and `tls.protocol.version` on certificate connections) as new dimensions. No instrument, tag or event was renamed.
 
 ### Known limitations
 

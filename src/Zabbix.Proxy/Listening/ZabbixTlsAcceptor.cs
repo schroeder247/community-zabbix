@@ -140,12 +140,12 @@ internal sealed class ZabbixTlsAcceptor : IDisposable
         try
         {
             ZabbixAcceptedConnection accepted = psk ? await AcceptPskAsync(transport, cancellationToken).ConfigureAwait(false) : await AcceptCertificateAsync(transport, peer, cancellationToken).ConfigureAwait(false);
-            if (handshake is { } done) _telemetry!.HandshakeEnded(done, failure: null);
+            if (handshake is { } done) _telemetry!.HandshakeEnded(done, failure: null, accepted.TlsProtocolVersion);
             return accepted;
         }
         catch (Exception failure) when (handshake is { } failed)
         {
-            _telemetry!.HandshakeEnded(failed, failure);
+            _telemetry!.HandshakeEnded(failed, failure, tlsProtocolVersion: null);
             throw;
         }
     }
@@ -158,7 +158,8 @@ internal sealed class ZabbixTlsAcceptor : IDisposable
         {
             ZabbixCertificateTrust trust = _certificate ?? throw new AuthenticationException("The listener accepts certificates but has no certificate to present.");
             Stream secured = await ZabbixTls.WrapServerAsync(raw, trust, peer, _logger, cancellationToken).ConfigureAwait(false);
-            return new ZabbixAcceptedConnection(StreamPipe(secured), ZabbixTlsAcceptModes.Certificate, secured);
+            string? version = secured is System.Net.Security.SslStream ssl ? ZabbixListenerTelemetry.TlsProtocolVersion(ssl.SslProtocol) : null;
+            return new ZabbixAcceptedConnection(StreamPipe(secured), ZabbixTlsAcceptModes.Certificate, secured, version);
         }
         catch
         {

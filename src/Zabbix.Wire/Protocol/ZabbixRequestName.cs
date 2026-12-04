@@ -16,6 +16,15 @@ internal static class ZabbixRequestName
     private static readonly FrozenSet<string> s_requests = ZabbixRequestTable.Requests.Append("active check heartbeat").ToFrozenSet(StringComparer.Ordinal);
 
     /// <summary>
+    /// The request <paramref name="request"/> names, when it is one of the protocol's requests; <c>_OTHER</c> for any other
+    /// text (a request a caller made up, a typo), so a caller's text never becomes a series.
+    /// </summary>
+    /// <param name="request">The request's name, as a caller wrote it.</param>
+    /// <returns>The request's name, or <c>_OTHER</c>.</returns>
+    public static string Of(string? request)
+        => request is not null && s_requests.TryGetValue(request, out string? known) ? known : OtherRequest;
+
+    /// <summary>
     /// The request a frame's payload names (its top-level <c>request</c>), when it is one of the protocol's requests;
     /// <c>_OTHER</c> for any other payload (a plain-text passive check, an unknown request), so the tag's values stay the
     /// protocol's few and never carry a payload's own text.
