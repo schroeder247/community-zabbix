@@ -139,8 +139,9 @@ public sealed class LiveSourceAgreementTests
             {
                 string option = field.GetProperty("wire").GetString()!;
                 if (!ZabbixApiMethods.SupportsField(method, option, server) || !ZabbixApiMethods.TryGetOutputFields(method, option, server, out IReadOnlyList<string>? listed)) continue;
-                // a get that fails for a reason of its own (a store the lab has not configured) says nothing about the option
-                if (await RefusalAsync(scope, method, option, "extend") is not null) continue;
+                // a get the server refuses for a reason of its own (a store the lab has not configured) says nothing about the
+                // option; a failed exchange is not such a refusal, and the sweep goes on to report it
+                if (await RefusalAsync(scope, method, option, "extend") is { } own && !own.StartsWith("HTTP ", StringComparison.Ordinal)) continue;
                 options++;
                 foreach (string name in listed)
                 {
@@ -157,12 +158,15 @@ public sealed class LiveSourceAgreementTests
         Assert.True(failures.Count == 0, string.Join(Environment.NewLine, failures));
     }
 
-    // The server's refusal of one get that sets only the select option, or null when it answers.
+    // The server's refusal of one get that sets only the select option and a limit of one row, or null when it answers.
+    // The server checks the option's fields before it reads a row, so the limit changes nothing the sweep holds; without it,
+    // 8.0's item.get reads every item of every template, over 10,000 with each select, and passes PHP's 128 MB memory
+    // limit: an empty HTTP 500 whose retries open the client's circuit for every call after it.
     private static async Task<string?> RefusalAsync(LiveScope scope, ZabbixApiMethod method, string option, object value)
     {
         try
         {
-            await scope.Server.RpcAsync(method.ToString(), new Dictionary<string, object> { [option] = value });
+            await scope.Server.RpcAsync(method.ToString(), new Dictionary<string, object> { [option] = value, ["limit"] = 1 });
             return null;
         }
         catch (ZabbixApiException refused)
