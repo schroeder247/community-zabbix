@@ -1,7 +1,7 @@
 # This Source Code Form is subject to the terms of the Mozilla Public
 # License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
-$now = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
-$null = New-ZbxMaintenance -Name 'Patch window' -Group 'Web servers' -Host 'db-01' -ActiveSince $now -ActiveTill ($now + 7200) -TimePeriod (New-ZbxMaintenanceTimePeriod -TimePeriodType Onetime -StartDate $now -Period 7200)
+$now = Get-Date
+$null = New-ZbxMaintenance -Name 'Patch window' -Group 'Web servers' -Host 'db-01' -ActiveSince $now -ActiveTill $now.AddHours(2) -TimePeriod (New-ZbxMaintenanceTimePeriod -TimePeriodType Onetime -StartDate $now -Period 2h)
 
 #region Get a maintenance by name
 # -Name matches exactly; a * turns it into a search.

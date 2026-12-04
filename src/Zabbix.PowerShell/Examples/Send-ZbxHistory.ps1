@@ -26,21 +26,22 @@ do {
 
 #region Backfill one value at a past time
 # history.push through the API (not the trapper port): the item must be a trapper item (or an HTTP agent item that
-# allows traps). -Clock is required, in Unix seconds; the result is the API's raw answer.
-Send-ZbxHistory -HostName 'web-01' -Key 'app.requests' -Value 17 -Clock ([DateTimeOffset]::UtcNow.AddHours(-1).ToUnixTimeSeconds())
+# allows traps). -Clock is required: a date, or Unix seconds; the result is the API's raw answer.
+Send-ZbxHistory -HostName 'web-01' -Key 'app.requests' -Value 17 -Clock (Get-Date).AddHours(-1)
 #endregion
 
 #region Backfill a series through the pipeline
 # Objects with HostName (or Host), Key, Value and Clock properties bind by name; every piped value goes in one
 # history.push call when the pipeline ends. Get-ZbxHistory reads the series back once the server has written it.
-$start = [DateTimeOffset]::UtcNow.AddMinutes(-30).ToUnixTimeSeconds()
-0..2 | ForEach-Object { [pscustomobject]@{ Host = 'web-01'; Key = 'app.requests'; Value = 5 * $_; Clock = $start + 600 * $_ } } |
+$start = (Get-Date).AddMinutes(-30)
+0..2 | ForEach-Object { [pscustomobject]@{ Host = 'web-01'; Key = 'app.requests'; Value = 5 * $_; Clock = $start.AddMinutes(10 * $_) } } |
     Send-ZbxHistory | Out-Null
 Start-Sleep -Seconds 8
 Get-ZbxItem -Host 'web-01' | Where-Object Key -eq 'app.requests' | Get-ZbxHistory -SortField clock | Select-Object Clock, Value
 #endregion
 
 #region Preview a backfill with -WhatIf
-# ConfirmImpact is Low: -WhatIf says how many values it would push, and pushes nothing.
-Send-ZbxHistory -HostName 'web-01' -Key 'app.requests' -Value 99 -Clock ([DateTimeOffset]::UtcNow.AddDays(-1).ToUnixTimeSeconds()) -WhatIf
+# ConfirmImpact is Low: -WhatIf says how many values it would push, and pushes nothing. -Clock takes Unix seconds too,
+# as a log or another tool writes them.
+Send-ZbxHistory -HostName 'web-01' -Key 'app.requests' -Value 99 -Clock 1767225600 -WhatIf
 #endregion

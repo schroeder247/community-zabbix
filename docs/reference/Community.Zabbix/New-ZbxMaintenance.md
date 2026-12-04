@@ -28,20 +28,20 @@ A maintenance period suppresses problems, and optionally data collection, for ho
 ### Example 1: Put a host into maintenance for the next two hours
 
 ```powershell
-$now = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
-$window = New-ZbxMaintenanceTimePeriod -TimePeriodType Onetime -StartDate $now -Period 7200
-New-ZbxMaintenance -Name 'Patch window' -Host 'web-01' -ActiveSince $now -ActiveTill ($now + 7200) -TimePeriod $window |
+$start = Get-Date
+$window = New-ZbxMaintenanceTimePeriod -TimePeriodType Onetime -StartDate $start -Period 2h
+New-ZbxMaintenance -Name 'Patch window' -Host 'web-01' -ActiveSince $start -ActiveTill $start.AddHours(2) -TimePeriod $window |
     Select-Object MaintenanceId, Name, MaintenanceType, ActiveSince, ActiveTill
 ```
 
--ActiveSince/-ActiveTill bound the maintenance (Unix seconds); the one-time period inside it is built with New-ZbxMaintenanceTimePeriod. -HostReference (alias -Host) takes host names, ids or objects. Data is still collected (Normal).
+-ActiveSince/-ActiveTill bound the maintenance (dates); the one-time period inside it is built with New-ZbxMaintenanceTimePeriod, whose -Period is a length (2h, or a TimeSpan). -HostReference (alias -Host) takes host names, ids or objects. Data is still collected (Normal).
 
 ### Example 2: Stop data collection for a group during a planned outage
 
 ```powershell
-$start = [DateTimeOffset]::new([datetime]::UtcNow.Date.AddDays(1).AddHours(22)).ToUnixTimeSeconds()
-$window = New-ZbxMaintenanceTimePeriod -TimePeriodType Onetime -StartDate $start -Period (4 * 3600)
-New-ZbxMaintenance -Name 'Database upgrade' -Group 'Linux servers' -MaintenanceType Nodata -Description 'PostgreSQL 16 upgrade' -ActiveSince $start -ActiveTill ($start + 4 * 3600) -TimePeriod $window |
+$start = (Get-Date).Date.AddDays(1).AddHours(22)
+$window = New-ZbxMaintenanceTimePeriod -TimePeriodType Onetime -StartDate $start -Period 4h
+New-ZbxMaintenance -Name 'Database upgrade' -Group 'Linux servers' -MaintenanceType Nodata -Description 'PostgreSQL 16 upgrade' -ActiveSince $start -ActiveTill $start.AddHours(4) -TimePeriod $window |
     Select-Object Name, MaintenanceType, Description
 ```
 
@@ -50,9 +50,9 @@ New-ZbxMaintenance -Name 'Database upgrade' -Group 'Linux servers' -MaintenanceT
 ### Example 3: Suppress only the problems that carry a tag
 
 ```powershell
-$now = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
-$window = New-ZbxMaintenanceTimePeriod -TimePeriodType Onetime -StartDate $now -Period 3600
-$null = New-ZbxMaintenance -Name 'Checkout release' -Host 'web-01', 'db-01' -Tag @{ tag = 'env'; operator = 0; value = 'prod' } -ActiveSince $now -ActiveTill ($now + 3600) -TimePeriod $window
+$now = Get-Date
+$window = New-ZbxMaintenanceTimePeriod -TimePeriodType Onetime -StartDate $now -Period 1h
+$null = New-ZbxMaintenance -Name 'Checkout release' -Host 'web-01', 'db-01' -Tag @{ tag = 'env'; operator = 0; value = 'prod' } -ActiveSince $now -ActiveTill $now.AddHours(1) -TimePeriod $window
 (Get-ZbxMaintenance -Name 'Checkout release' -SelectTags -SelectHosts) | Select-Object Name, @{ n = 'Hosts'; e = { $_.Hosts.HostName -join ', ' } }, @{ n = 'Tags'; e = { $_.Tags | ForEach-Object { '{0}={1}' -f $_.tag, $_.value } } }
 ```
 

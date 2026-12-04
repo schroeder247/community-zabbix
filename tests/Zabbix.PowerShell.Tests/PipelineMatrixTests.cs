@@ -317,7 +317,12 @@ public sealed class PipelineMatrixTests
                 // properties reach the wire. (Before, the matrix wrote the changed object to -InputObject on the command
                 // line and piped the other object for its properties alone.)
                 bool foreign = changed is not null && !parameter.ByValue && parameter.Entity != changed;
-                bool typedBinds = !foreign && (parameter.ByValue || parameter.Answers(idMember));
+                // A typed entity whose own property names a field another parameter requires, as another enum (a host
+                // interface's Type, an InterfaceType, on New-ZbxItem, whose -Type is an ItemType), is refused for that
+                // parameter by the binder before this one's value is used: the form is that parameter's case.
+                bool clashes = parameter.Entity!.GetProperties().Any(property => pipeline.Any(other => other != parameter && other.Uses.Any(use => use.Mandatory) && other.Answers(property.Name)
+                    && Nullable.GetUnderlyingType(property.PropertyType) is { IsEnum: true } given && Nullable.GetUnderlyingType(other.Property.PropertyType) is { IsEnum: true } taken && given != taken));
+                bool typedBinds = !foreign && !clashes && (parameter.ByValue || parameter.Answers(idMember));
                 // A record carrying the id by the entity's own id name binds by property name, and by value to a reference
                 // parameter (ZabbixReference.TryFrom: an Import-Csv row of ids).
                 bool customBinds = parameter.Answers(idMember) || (parameter.ByValue && parameter.IsReference);
@@ -329,7 +334,7 @@ public sealed class PipelineMatrixTests
                 // then that property, not the id, so such a form is the binder's documented behaviour, not this case's.
                 string[] entityProperties = [.. parameter.Entity!.GetProperties().Select(p => p.Name)];
                 bool typedByOther = !typedBinds && !foreign && entityProperties.Any(parameter.Answers);
-                bool typedElsewhere = !foreign && (typedByOther || TakenElsewhere(p => p.ByValue || entityProperties.Any(p.Answers)));
+                bool typedElsewhere = !foreign && (clashes || typedByOther || TakenElsewhere(p => p.ByValue || entityProperties.Any(p.Answers)));
 
                 yield return Expect("a typed entity", "$piped | " + call, typed, typedBinds, typedElsewhere);
                 yield return Expect("b [pscustomobject]", "$piped | " + call, custom, customBinds,

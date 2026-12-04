@@ -5,7 +5,7 @@
 $sw = [Diagnostics.Stopwatch]::StartNew()
 do {
     Start-Sleep -Seconds 2
-    $null = Send-ZbxHistory 'web-01' 'app.requests' 150 -Clock ([DateTimeOffset]::UtcNow.ToUnixTimeSeconds()) -Confirm:$false
+    $null = Send-ZbxHistory 'web-01' 'app.requests' 150 -Clock (Get-Date) -Confirm:$false
 } until ((Get-ZbxTrigger -Host 'web-01').Value -eq 'Problem' -or $sw.Elapsed.TotalSeconds -gt 240)
 
 #region List a host's triggers

@@ -60690,7 +60690,7 @@
     "noun": "maintenance period",
     "role": "that cover planned work",
     "sample": "Patch window",
-    "create": "-Group 'Linux servers' -ActiveSince ([DateTimeOffset]::UtcNow.ToUnixTimeSeconds()) -ActiveTill ([DateTimeOffset]::UtcNow.AddDays(30).ToUnixTimeSeconds()) -TimePeriod (New-ZbxMaintenanceTimePeriod OneTime -Period '7200')",
+    "create": "-Group 'Linux servers' -ActiveSince (Get-Date) -ActiveTill (Get-Date).AddDays(30) -TimePeriod (New-ZbxMaintenanceTimePeriod OneTime -Period 2h)",
     "change": "-Description 'Monthly kernel updates'",
     "changeNote": "Sets the description of {target}."
    },
@@ -61640,7 +61640,7 @@
     "noun": "SLA",
     "role": "that set the uptime services should reach",
     "sample": "Business hours SLA",
-    "create": "-Period Monthly -Slo 99.9 -EffectiveDate ([DateTimeOffset]::new(2026, 1, 1, 0, 0, 0, [TimeSpan]::Zero).ToUnixTimeSeconds()) -Timezone 'UTC' -ServiceTag @{ tag = 'service'; value = 'shop' }",
+    "create": "-Period Monthly -Slo 99.9 -EffectiveDate ([DateTimeOffset]::new(2026, 1, 1, 0, 0, 0, [TimeSpan]::Zero)) -Timezone 'UTC' -ServiceTag @{ tag = 'service'; value = 'shop' }",
     "change": "-Slo 99.5",
     "changeNote": "Lowers the objective of {target} to 99.5 percent."
    },

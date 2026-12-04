@@ -13,8 +13,7 @@ Get-ZbxAuditLog -SortField clock -SortOrder Descending -Limit 5 |
 #region Show what changed on one object
 # -Filter takes auditlog.get's own parameters: here the records whose resourcename is the host, in the last hour.
 # Details holds the changed fields as JSON.
-$hour = [DateTimeOffset]::UtcNow.AddHours(-1).ToUnixTimeSeconds()
-Get-ZbxAuditLog -Filter @{ filter = @{ resourcename = 'web-02' }; time_from = $hour } |
+Get-ZbxAuditLog -Filter @{ filter = @{ resourcename = 'web-02' }; TimeFrom = (Get-Date).AddHours(-1) } |
     Select-Object Action, Details
 #endregion
 

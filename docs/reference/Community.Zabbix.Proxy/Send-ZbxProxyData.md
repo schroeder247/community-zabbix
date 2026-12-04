@@ -31,14 +31,14 @@ One 'proxy data' request on its own connection, no session. The server takes val
 
 ```powershell
 $item = Get-ZbxItem -Host 'web-01' | Where-Object Key -eq 'app.requests'
-$start = [DateTimeOffset]::UtcNow.AddMinutes(-3).ToUnixTimeSeconds()
-0..2 | ForEach-Object { New-ZbxProxyHistoryItem -ItemId $item.ItemId -Value (10 * $_) -Clock ($start + 60 * $_) } |
+$start = (Get-Date).AddMinutes(-3)
+0..2 | ForEach-Object { New-ZbxProxyHistoryItem -ItemId $item.ItemId -Value (10 * $_) -Clock $start.AddMinutes($_) } |
     Send-ZbxProxyData -ProxyName 'proxy-01' -Server 'zabbix.example:10051' | Out-Null
 Start-Sleep -Seconds 5
 Get-ZbxHistory -Id $item.ItemId -SortField clock | Select-Object Clock, Value
 ```
 
-The piped entries are gathered and sent as one page in one request. -Clock stamps a value in the past (Unix seconds); Get-ZbxHistory reads the values back once the server has written them.
+The piped entries are gathered and sent as one page in one request. -Clock stamps a value in the past (a date); Get-ZbxHistory reads the values back once the server has written them.
 
 ### Example 3: Say that more is held behind this page
 

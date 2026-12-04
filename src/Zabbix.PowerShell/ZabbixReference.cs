@@ -133,7 +133,8 @@ internal sealed class ZabbixReferenceAttribute<TEntity> : ArgumentTransformation
 {
     /// <summary>
     /// Whether the parameter takes ids and objects only (a nested-record builder's, which talks to no server and so
-    /// resolves no name): a name is then refused here, the parameter's binding error, not an error out of the command.
+    /// resolves no name, or a reference to an object that has no name, such as a host interface): a name is then refused
+    /// here, the parameter's binding error, not an error out of the command.
     /// </summary>
     public bool IdsOnly { get; set; }
 
@@ -149,7 +150,7 @@ internal sealed class ZabbixReferenceAttribute<TEntity> : ArgumentTransformation
             {
                 string noun = typeof(TEntity).Name["Zabbix".Length..];
                 throw new ArgumentTransformationMetadataException(string.Create(CultureInfo.InvariantCulture,
-                    $"'{reference.Name}' is a name, and a nested-record builder resolves no names: give the {noun}'s id, or the object itself (e.g. from Get-Zbx{noun})."));
+                    $"'{reference.Name}' is a name, and this parameter resolves no names: give the {noun}'s id, or the object itself (e.g. from Get-Zbx{noun})."));
             }
         }
         return transformed;

@@ -113,6 +113,43 @@ public sealed class PipedRecordBindingTests
         }
     }
 
+    [Theory]
+    [InlineData("New-ZbxHost", "host.create", "hostids")]
+    [InlineData("New-ZbxTemplate", "template.create", "templateids")]
+    public async Task A_row_that_names_the_object_as_its_read_record_does_creates_it_under_those_names(string command, string method, string ids)
+    {
+        // The read records call the technical name HostName and the visible one VisibleName: a row exported from
+        // Get-ZbxHost or Get-ZbxTemplate binds both.
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On(method, $$"""{"{{ids}}":["9"]}""").On("host.get", """[{"hostid":"9","host":"a"}]""").On("template.get", """[{"templateid":"9","host":"a"}]""");
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run run = shell.Invoke($"[pscustomobject]@{{ HostName = 'a'; VisibleName = 'A'; Group = 2 }} | {command} -Confirm:$false");
+
+        Assert.Empty(run.Errors);
+        JsonElement created = Assert.Single(server.ParamsOf(method));
+        Assert.Equal("a", created.GetProperty("host").GetString());
+        Assert.Equal("A", created.GetProperty("name").GetString());
+    }
+
+    [Fact]
+    public async Task A_row_s_visible_name_changes_nothing_on_Set_ZbxHost()
+    {
+        // A row of read records piped to Set- names the host by its id; its VisibleName is what the host already has.
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("host.get", FakeZabbix.Hosts(("9", "a"))).On("host.update", """{"hostids":["9"]}""");
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run run = shell.Invoke("[pscustomobject]@{ HostId = 9; VisibleName = 'A'; Description = 'd' } | Set-ZbxHost -Confirm:$false");
+
+        Assert.Empty(run.Errors);
+        JsonElement updated = Assert.Single(Assert.Single(server.ParamsOf("host.update")).EnumerateArray());
+        Assert.False(updated.TryGetProperty("name", out _), updated.GetRawText());
+        Assert.Equal("d", updated.GetProperty("description").GetString());
+    }
+
     [Fact]
     public async Task A_piped_host_gives_a_new_item_its_id_and_nothing_else()
     {

@@ -102,6 +102,40 @@ public sealed class ProcessTests
         }
     }
 
+    [Fact]
+    public async Task The_listener_modules_start_a_session_in_a_fresh_pwsh_process()
+    {
+        // The agent and proxy modules carry Kestrel's assemblies, which pwsh's own runtime loads: each starts a listener on
+        // loopback, the agent answers a key over it, and both stop. CI runs it on every pwsh the modules claim.
+        int agentPort = FreePort(), proxyPort = FreePort();
+        (int exit, string output) = await PwshAsync($$"""
+            $PSStyle.OutputRendering = 'PlainText'
+            $ErrorActionPreference = 'Stop'
+            {{await ModulePathAsync()}}
+            Import-Module Community.Zabbix.Agent, Community.Zabbix.Proxy
+            Start-ZbxPassiveAgent -Name zbx-agent -AllowedPeer '127.0.0.1' -Address '127.0.0.1' -Port {{agentPort}} -Confirm:$false
+            Start-ZbxPassiveProxy -Name zbx-proxy -AllowedPeer '127.0.0.1' -Version '7.0' -Address '127.0.0.1' -Port {{proxyPort}} -Confirm:$false
+            (Get-ZbxAgentItem -Agent '127.0.0.1:{{agentPort}}' -Key 'agent.ping').Value
+            [bool](Get-ZbxPassiveProxy -Name zbx-proxy).Started
+            Stop-ZbxPassiveAgent -Name zbx-agent -Confirm:$false
+            Stop-ZbxPassiveProxy -Name zbx-proxy -Confirm:$false
+            "$($PSVersionTable.PSVersion) on .NET $([Environment]::Version)"
+            """, environment: []);
+
+        Assert.True(exit == 0, output);
+        string[] lines = output.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        // The last line names the pwsh and runtime it ran on, so a CI log says which one passed or failed.
+        Assert.True(lines.Length == 3 && lines[0] == "1" && lines[1] == "True", "pwsh wrote:\n" + output);
+    }
+
+    // A loopback port no one listens on now, for a listener the script starts.
+    private static int FreePort()
+    {
+        using var probe = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0);
+        probe.Start();
+        return ((System.Net.IPEndPoint)probe.LocalEndpoint).Port;
+    }
+
     [Theory]
     [InlineData("Community.Zabbix", "about_Community.Zabbix")]
     [InlineData("Community.Zabbix.Agent", "about_Community.Zabbix.Agent")]

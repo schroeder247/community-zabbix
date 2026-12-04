@@ -31,8 +31,8 @@ Write-ZbxPassiveProxyHistory -Session 'dmz-proxy' -HostName 'web-01' -Key 'app.r
 
 #region Queue a series with past clocks
 # Each object binds by property name; -Clock takes a date, Unix seconds or a clock.
-$start = [DateTimeOffset]::UtcNow.AddMinutes(-3).ToUnixTimeSeconds()
-0..2 | ForEach-Object { [pscustomobject]@{ Host = 'web-01'; Key = 'app.requests'; Value = 10 * $_; Clock = $start + 60 * $_ } } |
+$start = (Get-Date).AddMinutes(-3)
+0..2 | ForEach-Object { [pscustomobject]@{ Host = 'web-01'; Key = 'app.requests'; Value = 10 * $_; Clock = $start.AddMinutes($_) } } |
     Write-ZbxPassiveProxyHistory -Session 'dmz-proxy'
 #endregion
 

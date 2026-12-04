@@ -354,7 +354,10 @@ The module implements the verdicts above:
   on a host or template, `-ProxyId` on `-Proxy`), which is how `Get-ZbxHost | Get-ZbxItem` binds by property name; the spelling of a name that would hide a `PSCmdlet` member
   (`-Host` for `-HostName`, `-HostReference`; the property's name is `cmdlets.objects.<object>.unhide` in
   `schema/overlay.json`, else the name followed by `Value`); the one name host-like objects share for a field (`-Name`,
-  `-DisplayName`, for the objects `cmdlets.objects.<object>.names` lists); and PowerShell's own path and computer aliases (`-PSPath`, `-LP`, `-ComputerName`).
+  `-DisplayName`, for the objects `cmdlets.objects.<object>.names` lists) and, on their `New-`, the names their read records
+  give it (`HostName`, `VisibleName`), so a row exported from `Get-ZbxHost` creates the host it names (a `Set-` takes no
+  such alias: a row of read records would send back the visible name the host already has); and PowerShell's own path and
+  computer aliases (`-PSPath`, `-LP`, `-ComputerName`).
   `ModuleShapeTests.Every_parameter_alias_binds_what_a_name_cannot` holds the rule.
   Above the words, the cmdlet guidelines decide the name ([Strongly Encouraged Development
   Guidelines](https://learn.microsoft.com/powershell/scripting/developer/cmdlet/strongly-encouraged-development-guidelines),

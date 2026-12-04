@@ -20,16 +20,16 @@ The Send-ZbxHistory cmdlet writes values into trapper items (and HTTP agent item
 ### Example 1: Backfill one value at a past time
 
 ```powershell
-Send-ZbxHistory -HostName 'web-01' -Key 'app.requests' -Value 17 -Clock ([DateTimeOffset]::UtcNow.AddHours(-1).ToUnixTimeSeconds())
+Send-ZbxHistory -HostName 'web-01' -Key 'app.requests' -Value 17 -Clock (Get-Date).AddHours(-1)
 ```
 
-history.push through the API (not the trapper port): the item must be a trapper item (or an HTTP agent item that allows traps). -Clock is required, in Unix seconds; the result is the API's raw answer.
+history.push through the API (not the trapper port): the item must be a trapper item (or an HTTP agent item that allows traps). -Clock is required: a date, or Unix seconds; the result is the API's raw answer.
 
 ### Example 2: Backfill a series through the pipeline
 
 ```powershell
-$start = [DateTimeOffset]::UtcNow.AddMinutes(-30).ToUnixTimeSeconds()
-0..2 | ForEach-Object { [pscustomobject]@{ Host = 'web-01'; Key = 'app.requests'; Value = 5 * $_; Clock = $start + 600 * $_ } } |
+$start = (Get-Date).AddMinutes(-30)
+0..2 | ForEach-Object { [pscustomobject]@{ Host = 'web-01'; Key = 'app.requests'; Value = 5 * $_; Clock = $start.AddMinutes(10 * $_) } } |
     Send-ZbxHistory | Out-Null
 Start-Sleep -Seconds 8
 Get-ZbxItem -Host 'web-01' | Where-Object Key -eq 'app.requests' | Get-ZbxHistory -SortField clock | Select-Object Clock, Value
@@ -40,10 +40,10 @@ Objects with HostName (or Host), Key, Value and Clock properties bind by name; e
 ### Example 3: Preview a backfill with -WhatIf
 
 ```powershell
-Send-ZbxHistory -HostName 'web-01' -Key 'app.requests' -Value 99 -Clock ([DateTimeOffset]::UtcNow.AddDays(-1).ToUnixTimeSeconds()) -WhatIf
+Send-ZbxHistory -HostName 'web-01' -Key 'app.requests' -Value 99 -Clock 1767225600 -WhatIf
 ```
 
-ConfirmImpact is Low: -WhatIf says how many values it would push, and pushes nothing.
+ConfirmImpact is Low: -WhatIf says how many values it would push, and pushes nothing. -Clock takes Unix seconds too, as a log or another tool writes them.
 
 ## PARAMETERS
 

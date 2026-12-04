@@ -164,9 +164,9 @@ public sealed class TechnicalNameAliasTests
     {
         using Shell shell = Shell.Open();
 
-        Run run = shell.Invoke("$p = (Get-Command New-ZbxHostPrototype).Parameters; '{0} {1} {2} {3}' -f $p.ContainsKey('Name'), $p.ContainsKey('DisplayName'), $p.ContainsKey('HostName'), ($p['Name'].Aliases -join ',')");
+        Run run = shell.Invoke("$p = (Get-Command New-ZbxHostPrototype).Parameters; '{0} {1} {2} {3} {4}' -f $p.ContainsKey('Name'), $p.ContainsKey('DisplayName'), $p.ContainsKey('HostName'), ($p['Name'].Aliases -join ','), ($p['DisplayName'].Aliases -join ',')");
 
         Assert.Empty(run.Errors);
-        Assert.Equal("True True False Host", Assert.Single(run.Output).ToString());
+        Assert.Equal("True True False Host,HostName VisibleName", Assert.Single(run.Output).ToString());
     }
 }

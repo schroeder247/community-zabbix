@@ -37,8 +37,7 @@ Audit records are returned oldest first unless sorted; -SortField clock -SortOrd
 ### Example 2: Show what changed on one object
 
 ```powershell
-$hour = [DateTimeOffset]::UtcNow.AddHours(-1).ToUnixTimeSeconds()
-Get-ZbxAuditLog -Filter @{ filter = @{ resourcename = 'web-02' }; time_from = $hour } |
+Get-ZbxAuditLog -Filter @{ filter = @{ resourcename = 'web-02' }; TimeFrom = (Get-Date).AddHours(-1) } |
     Select-Object Action, Details
 ```
 

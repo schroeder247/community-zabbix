@@ -10,25 +10,25 @@ Gets the items that collect values from hosts.
 ### All (Default)
 
 ```
-Get-ZbxItem [-Limit <int>] [-SortField <string[]>] [-Id <ulong[]>] [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-Template <ZabbixReference<ZabbixTemplate>[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Proxy <ZabbixReference<ZabbixProxy>[]>] [-Interface <ZabbixReference<ZabbixHostInterface>[]>] [-Graph <ZabbixReference<ZabbixGraph>[]>] [-Trigger <ZabbixReference<ZabbixTrigger>[]>] [-SelectValueMap] [-SelectHosts] [-SelectInterfaces] [-SelectTags] [-SelectTriggers] [-SelectGraphs] [-SelectDiscoveryRule] [-SelectItemDiscovery] [-SelectPreprocessing] [-SelectDiscoveryData] [-SelectInheritedTags] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxItem [-Limit <int>] [-SortField <string[]>] [-Id <ulong[]>] [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-Template <ZabbixReference<ZabbixTemplate>[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Proxy <ZabbixReference<ZabbixProxy>[]>] [-Interface <ZabbixReference<ZabbixHostInterface>[]>] [-Graph <ZabbixReference<ZabbixGraph>[]>] [-Trigger <ZabbixReference<ZabbixTrigger>[]>] [-SelectValueMap] [-SelectHosts] [-SelectInterfaces] [-SelectTags] [-SelectTriggers] [-SelectGraphs] [-SelectDiscoveryRule] [-SelectItemDiscovery] [-SelectPreprocessing] [-SelectDiscoveryData] [-SelectInheritedTags] [-Editable] [-Key <ZabbixItemKey[]>] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ### ByName
 
 ```
-Get-ZbxItem [-Name] <string[]> [-Limit <int>] [-SortField <string[]>] [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-Template <ZabbixReference<ZabbixTemplate>[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Proxy <ZabbixReference<ZabbixProxy>[]>] [-Interface <ZabbixReference<ZabbixHostInterface>[]>] [-Graph <ZabbixReference<ZabbixGraph>[]>] [-Trigger <ZabbixReference<ZabbixTrigger>[]>] [-SelectValueMap] [-SelectHosts] [-SelectInterfaces] [-SelectTags] [-SelectTriggers] [-SelectGraphs] [-SelectDiscoveryRule] [-SelectItemDiscovery] [-SelectPreprocessing] [-SelectDiscoveryData] [-SelectInheritedTags] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxItem [-Name] <string[]> [-Limit <int>] [-SortField <string[]>] [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-Template <ZabbixReference<ZabbixTemplate>[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Proxy <ZabbixReference<ZabbixProxy>[]>] [-Interface <ZabbixReference<ZabbixHostInterface>[]>] [-Graph <ZabbixReference<ZabbixGraph>[]>] [-Trigger <ZabbixReference<ZabbixTrigger>[]>] [-SelectValueMap] [-SelectHosts] [-SelectInterfaces] [-SelectTags] [-SelectTriggers] [-SelectGraphs] [-SelectDiscoveryRule] [-SelectItemDiscovery] [-SelectPreprocessing] [-SelectDiscoveryData] [-SelectInheritedTags] [-Editable] [-Key <ZabbixItemKey[]>] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Get-ZbxItem [-SortField <string[]>] -Id <ulong[]> [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-Template <ZabbixReference<ZabbixTemplate>[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Proxy <ZabbixReference<ZabbixProxy>[]>] [-Interface <ZabbixReference<ZabbixHostInterface>[]>] [-Graph <ZabbixReference<ZabbixGraph>[]>] [-Trigger <ZabbixReference<ZabbixTrigger>[]>] [-SelectValueMap] [-SelectHosts] [-SelectInterfaces] [-SelectTags] [-SelectTriggers] [-SelectGraphs] [-SelectDiscoveryRule] [-SelectItemDiscovery] [-SelectPreprocessing] [-SelectDiscoveryData] [-SelectInheritedTags] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxItem [-SortField <string[]>] -Id <ulong[]> [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-Template <ZabbixReference<ZabbixTemplate>[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Proxy <ZabbixReference<ZabbixProxy>[]>] [-Interface <ZabbixReference<ZabbixHostInterface>[]>] [-Graph <ZabbixReference<ZabbixGraph>[]>] [-Trigger <ZabbixReference<ZabbixTrigger>[]>] [-SelectValueMap] [-SelectHosts] [-SelectInterfaces] [-SelectTags] [-SelectTriggers] [-SelectGraphs] [-SelectDiscoveryRule] [-SelectItemDiscovery] [-SelectPreprocessing] [-SelectDiscoveryData] [-SelectInheritedTags] [-Editable] [-Key <ZabbixItemKey[]>] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ### ByFilter
 
 ```
-Get-ZbxItem [-SortField <string[]>] -Filter <ZabbixItemGetParameters> [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-Template <ZabbixReference<ZabbixTemplate>[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Proxy <ZabbixReference<ZabbixProxy>[]>] [-Interface <ZabbixReference<ZabbixHostInterface>[]>] [-Graph <ZabbixReference<ZabbixGraph>[]>] [-Trigger <ZabbixReference<ZabbixTrigger>[]>] [-SelectValueMap] [-SelectHosts] [-SelectInterfaces] [-SelectTags] [-SelectTriggers] [-SelectGraphs] [-SelectDiscoveryRule] [-SelectItemDiscovery] [-SelectPreprocessing] [-SelectDiscoveryData] [-SelectInheritedTags] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxItem [-SortField <string[]>] -Filter <ZabbixItemGetParameters> [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-Template <ZabbixReference<ZabbixTemplate>[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Proxy <ZabbixReference<ZabbixProxy>[]>] [-Interface <ZabbixReference<ZabbixHostInterface>[]>] [-Graph <ZabbixReference<ZabbixGraph>[]>] [-Trigger <ZabbixReference<ZabbixTrigger>[]>] [-SelectValueMap] [-SelectHosts] [-SelectInterfaces] [-SelectTags] [-SelectTriggers] [-SelectGraphs] [-SelectDiscoveryRule] [-SelectItemDiscovery] [-SelectPreprocessing] [-SelectDiscoveryData] [-SelectInheritedTags] [-Editable] [-Key <ZabbixItemKey[]>] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -45,7 +45,15 @@ Get-ZbxItem -Host 'web-01' | Select-Object ItemId, Name, Key, Type, ValueType
 
 -Host takes a host name, id or object. Key is the item key (the API's key_ field).
 
-### Example 2: Find items by name with a wildcard
+### Example 2: Find an item by its key
+
+```powershell
+Get-ZbxItem -Host 'web-01' -Key 'app.requests', 'app.status' | Select-Object ItemId, Name, Key
+```
+
+-Key matches each key exactly, as Zabbix stores it, brackets and parameters included; a key Zabbix can't read is refused before anything is sent.
+
+### Example 3: Find items by name with a wildcard
 
 ```powershell
 Get-ZbxItem -Name 'Req*' -Host 'web-01' |
@@ -54,7 +62,7 @@ Get-ZbxItem -Name 'Req*' -Host 'web-01' |
 
 A * in -Name searches instead of matching exactly; combine it with -Host to stay on one host. LastClock is the time of the latest value, and the Unix epoch before the first; LastTime is that as a local date, empty before the first.
 
-### Example 3: Search the items of every host in a group, through the pipeline
+### Example 4: Search the items of every host in a group, through the pipeline
 
 ```powershell
 Get-ZbxHost -Group 'Web servers' | Get-ZbxItem -Search @{ key_ = 'app.' } | Select-Object HostId, Key
@@ -62,7 +70,7 @@ Get-ZbxHost -Group 'Web servers' | Get-ZbxItem -Search @{ key_ = 'app.' } | Sele
 
 A piped host binds -Host by its HostId; -Search is item.get's substring search, keyed by the API field name.
 
-### Example 4: Show the triggers that watch an item
+### Example 5: Show the triggers that watch an item
 
 ```powershell
 Get-ZbxItem -Host 'web-01' -SelectTriggers |
@@ -426,6 +434,21 @@ Only objects the current user can edit. Wire field editable.
 | | |
 | --- | --- |
 | Type | `SwitchParameter` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -Key
+
+The keys to select, each matched exactly, as Zabbix stores it (system.cpu.load[all,avg1]); combines with the other parameters. Wire field key_.
+
+| | |
+| --- | --- |
+| Type | `ZabbixItemKey[]` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

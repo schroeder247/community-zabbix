@@ -448,4 +448,100 @@ public sealed class GeneratedCrudCommandsTests
         Assert.Equal(0, condition.GetProperty("conditiontype").GetInt32());
         Assert.Equal("7", condition.GetProperty("value").GetString());
     }
+
+    [Fact]
+    public async Task Get_ZbxItem_Key_selects_each_key_exactly_beside_the_host()
+    {
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("host.get", FakeZabbix.Hosts(("10", "web-01"))).On("item.get", "[]");
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run run = shell.Invoke("Get-ZbxItem -Host web-01 -Key 'a[b]', 'c'");
+
+        Assert.Empty(run.Errors);
+        JsonElement read = Assert.Single(server.ParamsOf("item.get"));
+        Assert.Equal("""["a[b]","c"]""", read.GetProperty("filter").GetProperty("key_").GetRawText());
+        Assert.Equal("""["10"]""", read.GetProperty("hostids").GetRawText());
+    }
+
+    [Theory]
+    [InlineData("Get-ZbxItem")]
+    [InlineData("Get-ZbxItemPrototype")]
+    [InlineData("Get-ZbxDiscoveryRule")]
+    [InlineData("Get-ZbxDiscoveryRulePrototype")]
+    public async Task A_key_Zabbix_cannot_read_is_refused_at_binding(string command)
+    {
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run run = shell.Invoke(command + " -Key 'a[b'");
+
+        Assert.StartsWith("ParameterArgumentTransformationError,", Assert.Single(run.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
+        Assert.DoesNotContain(server.Calls, call => call.Method is "item.get" or "itemprototype.get" or "discoveryrule.get" or "discoveryruleprototype.get");
+    }
+
+    [Fact]
+    public async Task Piped_hosts_each_get_an_agent_item_on_their_own_main_agent_interface()
+    {
+        // Host 1 has a main agent interface; host 2 has none (an SNMP one only, which the filter leaves out): its item
+        // is its own error, and host 1's is still created.
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("host.get", FakeZabbix.Hosts(("1", "web-01"), ("2", "snmp-02")));
+        server.On("hostinterface.get", parameters => parameters.GetProperty("hostids")[0].GetString() == "1"
+            ? """[{"interfaceid":"11","hostid":"1","main":"1","type":"1"}]"""
+            : "[]");
+        server.On("item.create", """{"itemids":["70"]}""").On("item.get", """[{"itemid":"70","name":"Uptime"}]""");
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run run = shell.Invoke("Get-ZbxHost -Id 1, 2 | New-ZbxItem -Name Uptime -Key system.uptime -Type Zabbix -ValueType Unsigned -Delay 1m -Confirm:$false");
+
+        ErrorRecord error = Assert.Single(run.Errors);
+        Assert.StartsWith("ZabbixInterfaceNotFound", error.FullyQualifiedErrorId, StringComparison.Ordinal);
+        Assert.Equal(ErrorCategory.ObjectNotFound, error.CategoryInfo.Category);
+        JsonElement created = Assert.Single(server.ParamsOf("item.create"));
+        Assert.Equal("1", created.GetProperty("hostid").GetString());
+        Assert.Equal("11", created.GetProperty("interfaceid").GetString());
+        JsonElement[] lookups = [.. server.ParamsOf("hostinterface.get")];
+        Assert.Equal(["1", "2"], lookups.Select(lookup => lookup.GetProperty("hostids")[0].GetString()));
+        Assert.All(lookups, lookup => Assert.Equal("""{"main":[1],"type":[1]}""", lookup.GetProperty("filter").GetRawText()));
+    }
+
+    [Theory]
+    [InlineData("New-ZbxItem -Host 1 -InterfaceId 5 -Name Uptime -Key system.uptime -Type Zabbix -ValueType Unsigned -Delay 1m", "item.create", "5")]
+    [InlineData("New-ZbxItem -Host 1 -Interface ([Community.Zabbix.ZabbixHostInterface]@{ InterfaceId = 6 }) -Name Uptime -Key system.uptime -Type Zabbix -ValueType Unsigned -Delay 1m", "item.create", "6")]
+    [InlineData("New-ZbxItem -Host 1 -Name Requests -Key app.requests -Type Trapper -ValueType Unsigned", "item.create", null)]
+    [InlineData("New-ZbxItem -Template 1 -Name Uptime -Key system.uptime -Type Zabbix -ValueType Unsigned -Delay 1m", "item.create", null)]
+    [InlineData("Set-ZbxItem -Id 70 -Type Trapper -InterfaceId 0", "item.update", "0")]
+    [InlineData("Set-ZbxItem -Id 70 -NewName Uptime", "item.update", null)]
+    public async Task An_interface_given_or_not_needed_is_sent_as_given_and_read_from_no_host(string command, string method, string? interfaceId)
+    {
+        // An id (0 included, Zabbix's "no interface") or an interface object is sent as it is; a trapper item needs none, and
+        // an item on a template has no interface to take.
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("host.get", FakeZabbix.Hosts(("1", "web-01"))).On("template.get", """[{"templateid":"1","host":"t"}]""");
+        server.On("item.create", """{"itemids":["70"]}""").On("item.update", """{"itemids":["70"]}""").On("item.get", """[{"itemid":"70","name":"Uptime"}]""");
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run run = shell.Invoke(command + " -Confirm:$false");
+
+        Assert.Empty(run.Errors);
+        Assert.Empty(server.ParamsOf("hostinterface.get"));
+        JsonElement sent = Assert.Single(server.ParamsOf(method));
+        if (sent.ValueKind == JsonValueKind.Array) sent = Assert.Single(sent.EnumerateArray());
+        Assert.Equal(interfaceId, sent.TryGetProperty("interfaceid", out JsonElement given) ? given.GetString() : null);
+    }
+
+    [Fact]
+    public void An_interface_is_taken_by_id_or_object_never_by_a_name()
+    {
+        using Shell shell = Shell.Open();
+
+        Run run = shell.Invoke("New-ZbxItem -Host 1 -Interface agent -Name Uptime -Key system.uptime -Type Zabbix -ValueType Unsigned -Delay 1m -WhatIf");
+
+        Assert.StartsWith("ParameterArgumentTransformationError,", Assert.Single(run.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
+    }
 }

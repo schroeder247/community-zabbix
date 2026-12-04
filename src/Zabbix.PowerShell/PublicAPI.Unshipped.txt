@@ -1457,8 +1457,8 @@ Community.Zabbix.PowerShell.Commands.NewZbxDiscoveryRuleCommand.Template.get -> 
 Community.Zabbix.PowerShell.Commands.NewZbxDiscoveryRuleCommand.Template.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxDiscoveryRuleCommand.HttpProxy.get -> string?
 Community.Zabbix.PowerShell.Commands.NewZbxDiscoveryRuleCommand.HttpProxy.set -> void
-Community.Zabbix.PowerShell.Commands.NewZbxDiscoveryRuleCommand.InterfaceId.get -> ulong?
-Community.Zabbix.PowerShell.Commands.NewZbxDiscoveryRuleCommand.InterfaceId.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxDiscoveryRuleCommand.Interface.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixHostInterface!>?
+Community.Zabbix.PowerShell.Commands.NewZbxDiscoveryRuleCommand.Interface.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxDiscoveryRuleCommand.IpmiSensor.get -> string?
 Community.Zabbix.PowerShell.Commands.NewZbxDiscoveryRuleCommand.IpmiSensor.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxDiscoveryRuleCommand.JmxEndpoint.get -> string?
@@ -1569,8 +1569,8 @@ Community.Zabbix.PowerShell.Commands.NewZbxDiscoveryRulePrototypeCommand.Templat
 Community.Zabbix.PowerShell.Commands.NewZbxDiscoveryRulePrototypeCommand.Template.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxDiscoveryRulePrototypeCommand.HttpProxy.get -> string?
 Community.Zabbix.PowerShell.Commands.NewZbxDiscoveryRulePrototypeCommand.HttpProxy.set -> void
-Community.Zabbix.PowerShell.Commands.NewZbxDiscoveryRulePrototypeCommand.InterfaceId.get -> ulong?
-Community.Zabbix.PowerShell.Commands.NewZbxDiscoveryRulePrototypeCommand.InterfaceId.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxDiscoveryRulePrototypeCommand.Interface.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixHostInterface!>?
+Community.Zabbix.PowerShell.Commands.NewZbxDiscoveryRulePrototypeCommand.Interface.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxDiscoveryRulePrototypeCommand.IpmiSensor.get -> string?
 Community.Zabbix.PowerShell.Commands.NewZbxDiscoveryRulePrototypeCommand.IpmiSensor.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxDiscoveryRulePrototypeCommand.JmxEndpoint.get -> string?
@@ -1929,8 +1929,8 @@ Community.Zabbix.PowerShell.Commands.NewZbxItemCommand.Template.get -> Community
 Community.Zabbix.PowerShell.Commands.NewZbxItemCommand.Template.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxItemCommand.HttpProxy.get -> string?
 Community.Zabbix.PowerShell.Commands.NewZbxItemCommand.HttpProxy.set -> void
-Community.Zabbix.PowerShell.Commands.NewZbxItemCommand.InterfaceId.get -> ulong?
-Community.Zabbix.PowerShell.Commands.NewZbxItemCommand.InterfaceId.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxItemCommand.Interface.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixHostInterface!>?
+Community.Zabbix.PowerShell.Commands.NewZbxItemCommand.Interface.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxItemCommand.InventoryLink.get -> int?
 Community.Zabbix.PowerShell.Commands.NewZbxItemCommand.InventoryLink.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxItemCommand.IpmiSensor.get -> string?
@@ -2043,8 +2043,8 @@ Community.Zabbix.PowerShell.Commands.NewZbxItemPrototypeCommand.Template.get -> 
 Community.Zabbix.PowerShell.Commands.NewZbxItemPrototypeCommand.Template.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxItemPrototypeCommand.HttpProxy.get -> string?
 Community.Zabbix.PowerShell.Commands.NewZbxItemPrototypeCommand.HttpProxy.set -> void
-Community.Zabbix.PowerShell.Commands.NewZbxItemPrototypeCommand.InterfaceId.get -> ulong?
-Community.Zabbix.PowerShell.Commands.NewZbxItemPrototypeCommand.InterfaceId.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxItemPrototypeCommand.Interface.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixHostInterface!>?
+Community.Zabbix.PowerShell.Commands.NewZbxItemPrototypeCommand.Interface.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxItemPrototypeCommand.IpmiSensor.get -> string?
 Community.Zabbix.PowerShell.Commands.NewZbxItemPrototypeCommand.IpmiSensor.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxItemPrototypeCommand.JmxEndpoint.get -> string?
@@ -3425,8 +3425,8 @@ Community.Zabbix.PowerShell.Commands.SetZbxDiscoveryRuleCommand.Header.get -> Co
 Community.Zabbix.PowerShell.Commands.SetZbxDiscoveryRuleCommand.Header.set -> void
 Community.Zabbix.PowerShell.Commands.SetZbxDiscoveryRuleCommand.HttpProxy.get -> string?
 Community.Zabbix.PowerShell.Commands.SetZbxDiscoveryRuleCommand.HttpProxy.set -> void
-Community.Zabbix.PowerShell.Commands.SetZbxDiscoveryRuleCommand.InterfaceId.get -> ulong?
-Community.Zabbix.PowerShell.Commands.SetZbxDiscoveryRuleCommand.InterfaceId.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxDiscoveryRuleCommand.Interface.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixHostInterface!>?
+Community.Zabbix.PowerShell.Commands.SetZbxDiscoveryRuleCommand.Interface.set -> void
 Community.Zabbix.PowerShell.Commands.SetZbxDiscoveryRuleCommand.IpmiSensor.get -> string?
 Community.Zabbix.PowerShell.Commands.SetZbxDiscoveryRuleCommand.IpmiSensor.set -> void
 Community.Zabbix.PowerShell.Commands.SetZbxDiscoveryRuleCommand.JmxEndpoint.get -> string?
@@ -3533,8 +3533,8 @@ Community.Zabbix.PowerShell.Commands.SetZbxDiscoveryRulePrototypeCommand.Header.
 Community.Zabbix.PowerShell.Commands.SetZbxDiscoveryRulePrototypeCommand.Header.set -> void
 Community.Zabbix.PowerShell.Commands.SetZbxDiscoveryRulePrototypeCommand.HttpProxy.get -> string?
 Community.Zabbix.PowerShell.Commands.SetZbxDiscoveryRulePrototypeCommand.HttpProxy.set -> void
-Community.Zabbix.PowerShell.Commands.SetZbxDiscoveryRulePrototypeCommand.InterfaceId.get -> ulong?
-Community.Zabbix.PowerShell.Commands.SetZbxDiscoveryRulePrototypeCommand.InterfaceId.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxDiscoveryRulePrototypeCommand.Interface.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixHostInterface!>?
+Community.Zabbix.PowerShell.Commands.SetZbxDiscoveryRulePrototypeCommand.Interface.set -> void
 Community.Zabbix.PowerShell.Commands.SetZbxDiscoveryRulePrototypeCommand.IpmiSensor.get -> string?
 Community.Zabbix.PowerShell.Commands.SetZbxDiscoveryRulePrototypeCommand.IpmiSensor.set -> void
 Community.Zabbix.PowerShell.Commands.SetZbxDiscoveryRulePrototypeCommand.JmxEndpoint.get -> string?
@@ -3847,8 +3847,8 @@ Community.Zabbix.PowerShell.Commands.SetZbxItemCommand.History.get -> Community.
 Community.Zabbix.PowerShell.Commands.SetZbxItemCommand.History.set -> void
 Community.Zabbix.PowerShell.Commands.SetZbxItemCommand.HttpProxy.get -> string?
 Community.Zabbix.PowerShell.Commands.SetZbxItemCommand.HttpProxy.set -> void
-Community.Zabbix.PowerShell.Commands.SetZbxItemCommand.InterfaceId.get -> ulong?
-Community.Zabbix.PowerShell.Commands.SetZbxItemCommand.InterfaceId.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxItemCommand.Interface.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixHostInterface!>?
+Community.Zabbix.PowerShell.Commands.SetZbxItemCommand.Interface.set -> void
 Community.Zabbix.PowerShell.Commands.SetZbxItemCommand.InventoryLink.get -> int?
 Community.Zabbix.PowerShell.Commands.SetZbxItemCommand.InventoryLink.set -> void
 Community.Zabbix.PowerShell.Commands.SetZbxItemCommand.IpmiSensor.get -> string?
@@ -3957,8 +3957,8 @@ Community.Zabbix.PowerShell.Commands.SetZbxItemPrototypeCommand.History.get -> C
 Community.Zabbix.PowerShell.Commands.SetZbxItemPrototypeCommand.History.set -> void
 Community.Zabbix.PowerShell.Commands.SetZbxItemPrototypeCommand.HttpProxy.get -> string?
 Community.Zabbix.PowerShell.Commands.SetZbxItemPrototypeCommand.HttpProxy.set -> void
-Community.Zabbix.PowerShell.Commands.SetZbxItemPrototypeCommand.InterfaceId.get -> ulong?
-Community.Zabbix.PowerShell.Commands.SetZbxItemPrototypeCommand.InterfaceId.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxItemPrototypeCommand.Interface.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixHostInterface!>?
+Community.Zabbix.PowerShell.Commands.SetZbxItemPrototypeCommand.Interface.set -> void
 Community.Zabbix.PowerShell.Commands.SetZbxItemPrototypeCommand.IpmiSensor.get -> string?
 Community.Zabbix.PowerShell.Commands.SetZbxItemPrototypeCommand.IpmiSensor.set -> void
 Community.Zabbix.PowerShell.Commands.SetZbxItemPrototypeCommand.JmxEndpoint.get -> string?
@@ -6583,3 +6583,11 @@ override Community.Zabbix.PowerShell.Commands.ZabbixWatchJob.UnblockJob() -> voi
 override Community.Zabbix.PowerShell.Commands.ZabbixWatchJob.UnblockJobAsync() -> void
 override Community.Zabbix.PowerShell.Commands.ZabbixWatchJob.StatusMessage.get -> string!
 override Community.Zabbix.PowerShell.Commands.ZabbixWatchJob.StopJob() -> void
+Community.Zabbix.PowerShell.Commands.GetZbxDiscoveryRuleCommand.Key.get -> Community.Zabbix.ZabbixItemKey[]?
+Community.Zabbix.PowerShell.Commands.GetZbxDiscoveryRuleCommand.Key.set -> void
+Community.Zabbix.PowerShell.Commands.GetZbxDiscoveryRulePrototypeCommand.Key.get -> Community.Zabbix.ZabbixItemKey[]?
+Community.Zabbix.PowerShell.Commands.GetZbxDiscoveryRulePrototypeCommand.Key.set -> void
+Community.Zabbix.PowerShell.Commands.GetZbxItemCommand.Key.get -> Community.Zabbix.ZabbixItemKey[]?
+Community.Zabbix.PowerShell.Commands.GetZbxItemCommand.Key.set -> void
+Community.Zabbix.PowerShell.Commands.GetZbxItemPrototypeCommand.Key.get -> Community.Zabbix.ZabbixItemKey[]?
+Community.Zabbix.PowerShell.Commands.GetZbxItemPrototypeCommand.Key.set -> void

@@ -83,7 +83,7 @@ Technical name of the template, unique among hosts and templates.
 | --- | --- |
 | Type | `string` |
 | Parameter sets | Fields, AdditionalProperty |
-| Aliases | Host |
+| Aliases | Host, HostName |
 | Required | True, False |
 | Position | 0 |
 | Default value | None |
@@ -98,7 +98,7 @@ Visible name of the template; defaults to the technical name.
 | --- | --- |
 | Type | `string` |
 | Parameter sets | (All) |
-| Aliases | none |
+| Aliases | VisibleName |
 | Required | False |
 | Position | Named |
 | Default value | None |

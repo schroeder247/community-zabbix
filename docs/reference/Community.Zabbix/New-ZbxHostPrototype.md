@@ -74,7 +74,7 @@ Host prototype technical name; a low-level discovery macro must appear in it.
 | --- | --- |
 | Type | `string` |
 | Parameter sets | Fields, AdditionalProperty |
-| Aliases | Host |
+| Aliases | Host, HostName |
 | Required | True, False |
 | Position | 0 |
 | Default value | None |
@@ -89,7 +89,7 @@ Visible name of hosts created from the prototype; may contain low-level discover
 | --- | --- |
 | Type | `string` |
 | Parameter sets | (All) |
-| Aliases | none |
+| Aliases | VisibleName |
 | Required | False |
 | Position | Named |
 | Default value | None |

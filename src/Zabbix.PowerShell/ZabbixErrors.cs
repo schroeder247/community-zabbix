@@ -117,7 +117,7 @@ internal static class ZabbixErrors
             ZabbixApiErrorKind.Database => ErrorCategory.InvalidOperation,
             _ => ErrorCategory.NotSpecified,
         },
-        ZabbixParameterException { ErrorId: "ZabbixReferenceNotFound" } => ErrorCategory.ObjectNotFound,
+        ZabbixParameterException { ErrorId: "ZabbixReferenceNotFound" or ZabbixMainInterface.NotFound } => ErrorCategory.ObjectNotFound,
         OperationCanceledException => ErrorCategory.OperationStopped,
         TimeoutException => ErrorCategory.OperationTimeout,
         AuthenticationException => ErrorCategory.SecurityError,

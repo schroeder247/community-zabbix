@@ -496,7 +496,8 @@ public sealed class ParameterShapeTests
         // grammars that a command takes as the parameter of its name is the member's type, T? (the allowed hosts an array of
         // their entries), bound through ZabbixValueAttribute<T>: without it the engine would read an unquoted 90d as the
         // number 90. New-ZbxHost's one-interface shorthand takes the interface's port the same way, and so does every command
-        // that names an item by its key (Copy-ZbxItem, Get-ZbxAgentItem and Initialize-ZbxAgentHost take several).
+        // that names an item by its key (Copy-ZbxItem, Get-ZbxAgentItem, Initialize-ZbxAgentHost and the Get- of an object
+        // keyed by an item key take several).
         (Type Cmdlet, string Name, Type Grammar, Type Declared)[] expected = [.. ModuleUnderTest.AllCmdlets
             .SelectMany(cmdlet => RequestOf(cmdlet) is { } record
                 ? record.GetProperties().Select(member => (cmdlet, member.Name, Grammar: GrammarOf(member.PropertyType)))
@@ -511,7 +512,11 @@ public sealed class ParameterShapeTests
             .Append((typeof(Commands.TestZbxAgentItemCommand), "Key", typeof(ZabbixItemKey), typeof(ZabbixItemKey?)))
             .Append((typeof(Commands.CopyZbxItemCommand), "Key", typeof(ZabbixItemKey), typeof(ZabbixItemKey[])))
             .Append((typeof(Commands.GetZbxAgentItemCommand), "Key", typeof(ZabbixItemKey), typeof(ZabbixItemKey[])))
-            .Append((typeof(Commands.InitializeZbxAgentHostCommand), "Key", typeof(ZabbixItemKey), typeof(ZabbixItemKey[])))];
+            .Append((typeof(Commands.InitializeZbxAgentHostCommand), "Key", typeof(ZabbixItemKey), typeof(ZabbixItemKey[])))
+            .Append((typeof(Commands.GetZbxItemCommand), "Key", typeof(ZabbixItemKey), typeof(ZabbixItemKey[])))
+            .Append((typeof(Commands.GetZbxItemPrototypeCommand), "Key", typeof(ZabbixItemKey), typeof(ZabbixItemKey[])))
+            .Append((typeof(Commands.GetZbxDiscoveryRuleCommand), "Key", typeof(ZabbixItemKey), typeof(ZabbixItemKey[])))
+            .Append((typeof(Commands.GetZbxDiscoveryRulePrototypeCommand), "Key", typeof(ZabbixItemKey), typeof(ZabbixItemKey[])))];
         (Type Cmdlet, string Name, Type Grammar)[] carried = [.. Parameters()
             .Select(parameter => (parameter.Cmdlet, parameter.Parameter.Name, Grammar: Generic(parameter.Parameter, typeof(ZabbixValueAttribute<>))))
             .Where(parameter => parameter.Grammar is not null)

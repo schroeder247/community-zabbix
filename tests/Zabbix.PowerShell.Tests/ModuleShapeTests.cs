@@ -90,9 +90,10 @@ public sealed partial class ModuleShapeTests
         // "Parameter names and aliases"): -Id on a hand-written command's -InputObject (the generated Set- and Remove- take
         // a real -Id, as Get- does), a piped object's own <Concept>Id property (Get-ZbxHost |
         // Get-ZbxItem binds HostId), the spelling of a name that would hide a PSCmdlet member (-Host), the name host-like
-        // objects share for one field (-Name, -DisplayName), and PowerShell's own path and computer aliases. Never a
-        // former spelling: a plural id list, a *Raw twin, a mechanical capitalisation.
-        string[] shared = ["Id", "Host", "Name", "DisplayName", "ComputerName", "PSPath", "LP", "Path", "FullName", "LiteralPath"];
+        // objects share for one field (-Name, -DisplayName) and the names their read records give it (HostName, VisibleName),
+        // which a row exported from Get-ZbxHost carries, and PowerShell's own path and computer aliases. Never a former
+        // spelling: a plural id list, a *Raw twin, a mechanical capitalisation.
+        string[] shared = ["Id", "Host", "Name", "DisplayName", "HostName", "VisibleName", "ComputerName", "PSPath", "LP", "Path", "FullName", "LiteralPath"];
         var pipelineId = new Regex("^[A-Z][A-Za-z0-9]*Id$");
         using Shell shell = Shell.Open();
 

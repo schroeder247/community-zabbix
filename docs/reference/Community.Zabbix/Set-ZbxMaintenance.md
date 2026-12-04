@@ -35,7 +35,7 @@ A maintenance period suppresses problems, and optionally data collection, for ho
 
 ```powershell
 $m = Get-ZbxMaintenance -Name 'Patch window' -SelectTimePeriods
-$period = New-ZbxMaintenanceTimePeriod -TimePeriodType Onetime -StartDate $m.ActiveSince -Period 7200
+$period = New-ZbxMaintenanceTimePeriod -TimePeriodType Onetime -StartDate $m.ActiveSince -Period 2h
 Set-ZbxMaintenance -Name 'Patch window' -ActiveTill ($m.ActiveSince + [TimeSpan]::FromHours(2)) -TimePeriod $period -PassThru |
     Select-Object Name, ActiveSince, ActiveTill
 ```

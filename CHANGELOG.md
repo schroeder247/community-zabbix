@@ -99,10 +99,9 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   about is keyed by `ulong` (`zabbix.Scripts.GetByHostAsync`). A trapper item's allowed hosts are
   a list of `ZabbixPeer`, each from an `IPAddress`, an `IPNetwork`, a DNS name or a macro, sent as Zabbix's comma-separated
   text, and `ZabbixListenerOptions.ParseAllowedPeers()` reads a listener's list as the same entries. Each reads back what the
-  server sends. The PowerShell modules keep their text parameters (`-Delay 5m`, `-History 90d`, `-InterfacePort 10050`,
-  `-TrapperHosts '10.0.0.0/8,::1'`, `-SortField` and `-SortOrder`), which take the text unquoted too, and check it with
-  these types when it binds; a `TimeSpan`, a typed value or a list (`-TrapperHosts '10.0.0.0/8','::1'`) becomes the text
-  Zabbix writes.
+  server sends. The PowerShell modules' parameters of these grammars are these types (`-Delay 5m`, `-History 90d`,
+  `-InterfacePort 10050`, `-TrapperHosts '10.0.0.0/8,::1'`), bound from the text as the script wrote it, unquoted too;
+  a `TimeSpan`, a typed value or a list (`-TrapperHosts '10.0.0.0/8','::1'`) binds as the type.
 - **The tree and the watcher.** A host, `zabbix.Hosts["web-01"]` or `zabbix.Hosts[10084]`, its items,
   `host.Items["system.uptime"]`, and host groups answer `GetLatestAsync`, `GetHistoryAsync` and `Watch`; a group's node
   (`zabbix.HostGroups["Linux"]`) also reads, updates and deletes the group, and reaches its hosts by name; a typed read takes
@@ -332,7 +331,7 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   (whose parameters can carry a credential, `ZabbixDataClassifications.ItemKey`) classified, and the SDK's redactor for each
   class set on the application's own redaction builder: `services.AddRedaction(r => r.SetZabbixRedactors())`, which leaves
   `EnableRedaction`, the logger's options and the fallback to the application.
-- **The `Community.Zabbix` module.** 267 cmdlets over `Community.Zabbix.Sdk` and `Community.Zabbix.Wire`: a per-runspace connection context (`Connect-ZbxServer`,
+- **The `Community.Zabbix` module.** 265 cmdlets over `Community.Zabbix.Sdk` and `Community.Zabbix.Wire`: a per-runspace connection context (`Connect-ZbxServer`,
   `Get-ZbxContext`), generated `Get-`/`New-`/`Set-`/`Remove-` cmdlets for every API object, the `Set-` and `Remove-` and
   every command that acts on the objects it is given told which objects by `-Name`, by `-Id` or by the pipeline as a
   `Get-` is, the fields the server requires mandatory on a `New-`, another object named by its name, its id or the object
@@ -656,6 +655,18 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   -KeyName app.health -ScriptBlock { 'ok' }`, `Start-ZbxActiveAgent … -PassThru | Initialize-ZbxAgentHost`, and the same
   on `Unregister-ZbxAgentHandler`, `Get-`, `Publish-`, `Unpublish-` and `Export-ZbxAgentHost`, `Write-ZbxPassiveProxyHistory`
   and the five proxy `Register-` commands. Never by property name, since an active-proxy session's `Session` is its token.
+- **`Get-ZbxItem -Key`.** `Get-ZbxItem`, `Get-ZbxItemPrototype`, `Get-ZbxDiscoveryRule` and
+  `Get-ZbxDiscoveryRulePrototype` select by item key, each key matched exactly (`filter.key_`), beside `-Host` and the
+  other parameters: `Get-ZbxItem -Host web-01 -Key 'system.cpu.load[all,avg1]'`. The parameter is `ZabbixItemKey[]`, so a
+  key Zabbix can't read is refused at binding.
+- **A polled item takes the host's main interface.** `New-ZbxItem`, `New-ZbxDiscoveryRule` and their prototypes, created
+  on a host without `-Interface`, are polled through the host's main interface of the type the item's type needs (agent,
+  SNMP, IPMI or JMX), read with one `hostinterface.get` per host, so `Get-ZbxHost -Group x | New-ZbxItem -Type Zabbix …`
+  creates the item on every host. A host without one is that host's `ObjectNotFound` error (`ZabbixInterfaceNotFound`);
+  an item on a template, or of a type whose interface is optional, takes none.
+- **A row named as the read records name a host creates it.** `New-ZbxHost`, `New-ZbxHostPrototype` and
+  `New-ZbxTemplate` take `-Name` also as `HostName` and `-DisplayName` as `VisibleName`, the records' own names, so a row
+  exported from `Get-ZbxHost` binds both. A `Set-` takes no such alias.
 
 ### Changed
 
@@ -710,17 +721,8 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   `New-`, `Set-` or `Remove-` takes piped objects through is no longer in its syntax, its parameter list or its inputs.
 - `Get-ZbxHaNode` is spelled `Get-ZbxHANode`, as the SDK's `ZabbixHANode` is. PowerShell finds a command whatever its
   case, so scripts are unaffected; its reference page is now `Get-ZbxHANode.md`.
-- **Breaking:** a parameter that takes one of Zabbix's grammars as text checks it when it binds: `-Delay`, `-History`,
-  `-Trends`, `-Timeout`, `-Port`, `-TrapperHosts` and `-Key` on the generated `New-` and `Set-` commands and builders, the
-  `Set-ZbxHousekeeping` periods, `Set-ZbxAuthentication -JitProvisionInterval`, `New-` and `Set-ZbxHttpTest -Delay` and
-  `New-ZbxHost -InterfacePort`. Text outside the grammar is a `ParameterArgumentValidationError` that names the
-  parameter, before the command runs, instead of an `InvalidArgument` error while the request was built. The parameters
-  stay strings, so `-History 90d` unquoted sends `90d`, and they take a `TimeSpan` (`-History (New-TimeSpan -Days 90)`
-  sends `90d`), the SDK's typed value and a list (`-TrapperHosts '10.0.0.0/8','::1'` sends `10.0.0.0/8,::1`), which
-  were refused.
-- **Breaking:** `Watch-ZbxItem` is `Start-ZbxWatch`: it starts the watch that `Get-`, `Receive-`, `Show-` and
-  `Stop-ZbxWatch` act on, as `Start-Job` starts a job (Learn, "Approved Verbs for PowerShell Commands"). Its parameters are
-  unchanged, and the old name has no alias.
+- **Breaking:** `Watch-ZbxItem` is `Start-ZbxWatch`: it starts a watch, as `Start-Job` starts a job (Learn, "Approved
+  Verbs for PowerShell Commands"). Its parameters are unchanged, and the old name has no alias.
 - **Breaking:** `Clear-ZbxAgentHost` is `Unpublish-ZbxAgentHost`, the pair of `Publish-ZbxAgentHost`: it deletes what the
   session provisioned, where `Clear` empties what it keeps. Its parameters are unchanged, and the old name has no alias.
 - **Breaking:** `Export-ZbxAgentTemplate` is `Export-ZbxAgentHost`: it exports the session's host with its interface and
@@ -733,11 +735,10 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   `Community.Zabbix.Proxy` module exports 22 commands. The old names have no alias.
 - **Breaking:** the commands that act on something in an agent or proxy session name it with `-Session`, as
   `Initialize-ZbxAgentHost` and `Test-ZbxAgentItem` do, instead of `-Name`: `Register-ZbxAgentHandler`,
-  `Register-ZbxActiveAgentHandler`, `Register-ZbxPassiveAgentHandler`, `Register-ZbxActiveProxyDataProvider`,
-  `Register-ZbxActiveProxyTaskHandler`, `Register-ZbxPassiveProxyConfigHandler`, `Register-ZbxPassiveProxyDataProvider`,
-  `Register-ZbxPassiveProxyStatsProvider` and `Write-ZbxPassiveProxyHistory`. `-Name` stays the session's own name on the
-  commands whose noun is the session (`Start-`, `Stop-` and `Get-Zbx*Status`). The position is unchanged, so a positional
-  call still works; the session no longer binds from a piped object's `Name`.
+  `Register-ZbxActiveProxyDataProvider`, `Register-ZbxActiveProxyTaskHandler`, `Register-ZbxPassiveProxyConfigHandler`,
+  `Register-ZbxPassiveProxyDataProvider`, `Register-ZbxPassiveProxyStatsProvider` and `Write-ZbxPassiveProxyHistory`.
+  `-Name` stays the session's own name on the commands whose noun is the session (`Start-`, `Stop-` and `Get-`). The
+  position is unchanged, so a positional call still works; the session no longer binds from a piped object's `Name`.
 - **Breaking:** the generated `Set-` and `Remove-` commands are told which objects as `Get-` is, in three parameter sets:
   `-Name` at position 0 (exact names, case-insensitive, one object per name; patterns go through `Get-… |`), `-Id`
   (`ulong[]`, as on `Get-`), or the pipeline (objects, ids or names, and a row without the object's id by its `Name`
@@ -1385,6 +1386,15 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
 - **Breaking: `Copy-ZbxHost` and `Copy-ZbxTemplate` copy one source per `-NewName`.** A second host or template given or
   piped for the same `-NewName` is a `ZabbixCopyNeedsOneSource` error and is not copied; before, its import merged into
   the first copy. Both commands call the SDK's copy, which always reads the copy back.
+- **Breaking:** the interface an item, a discovery rule or a prototype of either is polled through is `-Interface`, a
+  `ZabbixReference<ZabbixHostInterface>` that takes an id or the interface (`Get-ZbxHostInterface`), on the `New-` and
+  `Set-` commands; `-InterfaceId` is its alias, so scripts are unchanged, and `-InterfaceId 0` still sends `0`. A name is
+  refused at binding: an interface has none. The commands' `InterfaceId` property is `Interface`.
+- The help examples pass dates and lengths as the parameters take them (`-ActiveSince $start -ActiveTill
+  $start.AddHours(2)`, `-Period 2h`, `-Clock (Get-Date).AddHours(-1)`), not Unix seconds; one labelled example shows that
+  `-Clock` takes Unix seconds too.
+- The CI job for PowerShell 7.7 imports the agent and proxy modules too: each starts a listener on loopback and the
+  agent answers a key, so the three modules are tested on the newer of the two versions the guide claims.
 
 ### Known limitations
 

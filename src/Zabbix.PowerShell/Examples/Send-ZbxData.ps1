@@ -63,9 +63,9 @@ Get-ZbxItem -Host 'web-01' | Where-Object Key -eq 'app.requests' |
 #endregion
 
 #region Send a value with its own timestamp
-# -Clock (Unix seconds) and -Ns stamp the value as collected earlier; the server keeps it at that time.
-$collected = [DateTimeOffset]::UtcNow.AddMinutes(-2)
-Send-ZbxData -HostName 'web-01' -Key 'app.requests' -Value 30 -Clock $collected.ToUnixTimeSeconds() -Server 'zabbix.example:10051' |
+# -Clock (a date, or Unix seconds) and -Ns stamp the value as collected earlier; the server keeps it at that time.
+$collected = (Get-Date).AddMinutes(-2)
+Send-ZbxData -HostName 'web-01' -Key 'app.requests' -Value 30 -Clock $collected -Server 'zabbix.example:10051' |
     Select-Object Processed, Failed
 #endregion
 

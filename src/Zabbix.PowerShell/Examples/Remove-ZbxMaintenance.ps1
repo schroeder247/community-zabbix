@@ -2,8 +2,8 @@
 # License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 # Vocabulary: Patch
 
-$now = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
-$null = New-ZbxMaintenance -Name 'Patch window' -Host 'web-01' -ActiveSince $now -ActiveTill ($now + 3600) -TimePeriod (New-ZbxMaintenanceTimePeriod -TimePeriodType Onetime -StartDate $now -Period 3600)
+$now = Get-Date
+$null = New-ZbxMaintenance -Name 'Patch window' -Host 'web-01' -ActiveSince $now -ActiveTill $now.AddHours(1) -TimePeriod (New-ZbxMaintenanceTimePeriod -TimePeriodType Onetime -StartDate $now -Period 1h)
 
 #region Delete a maintenance by name
 # -Name takes maintenance names, -Id their ids, and the pipeline maintenance objects. ConfirmImpact is High, so
@@ -11,8 +11,8 @@ $null = New-ZbxMaintenance -Name 'Patch window' -Host 'web-01' -ActiveSince $now
 Remove-ZbxMaintenance -Name 'Patch window' -Confirm:$false
 #endregion
 
-$now = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
-$null = New-ZbxMaintenance -Name 'Patch window' -Host 'web-01' -ActiveSince ($now - 7200) -ActiveTill ($now - 3600) -TimePeriod (New-ZbxMaintenanceTimePeriod -TimePeriodType Onetime -StartDate ($now - 7200) -Period 3600)
+$now = Get-Date
+$null = New-ZbxMaintenance -Name 'Patch window' -Host 'web-01' -ActiveSince $now.AddHours(-2) -ActiveTill $now.AddHours(-1) -TimePeriod (New-ZbxMaintenanceTimePeriod -TimePeriodType Onetime -StartDate $now.AddHours(-2) -Period 1h)
 
 #region Delete every expired maintenance, through the pipeline
 # Get-ZbxMaintenance writes maintenance objects; the ones whose ActiveTill has passed are piped to

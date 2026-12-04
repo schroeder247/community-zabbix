@@ -9,19 +9,26 @@ New-ZbxItem -Host 'web-01' -Name 'Queue length' -Key 'app.queue' -Type Trapper -
 #endregion
 
 #region Create an agent item that polls every minute
-# A polled agent item needs the host's agent interface (-InterfaceId) and an update interval (-Delay).
-$h = Get-ZbxHost -Name 'web-01' -SelectInterfaces
-New-ZbxItem -Host $h -InterfaceId $h.Interfaces[0].InterfaceId -Name 'Uptime' -Key 'system.uptime' `
-    -Type Zabbix -ValueType Unsigned -Units 'uptime' -Delay '1m' |
-    Select-Object Name, Key, Delay, Units
+# A polled agent item needs an update interval (-Delay) and the interface it is polled through: without -Interface it
+# is the host's main agent interface. -Interface takes an interface's id or the interface (Get-ZbxHostInterface).
+New-ZbxItem -Host 'web-01' -Name 'Uptime' -Key 'system.uptime' -Type Zabbix -ValueType Unsigned -Units 'uptime' -Delay '1m' |
+    Select-Object Name, Key, Delay, Units, InterfaceId
+#endregion
+
+#region Add the same agent item to every host of a group
+# Each piped host gets the item on its own main agent interface; a host without one is an ObjectNotFound error
+# (ZabbixInterfaceNotFound), and the other hosts still get theirs.
+Get-ZbxHost -Group 'Linux servers' |
+    New-ZbxItem -Name 'Free memory' -Key 'vm.memory.size[available]' -Type Zabbix -ValueType Unsigned -Units 'B' -Delay '1m' |
+    Select-Object HostId, Key, InterfaceId
 #endregion
 
 #region Create an SSH item that signs in with a credential
 # -Credential gives the SSH user name and password as one credential (Get-Credential prompts for one), instead of
-# -UserName and -Password; the item runs -TypeParameters on the host over its interface.
-$h = Get-ZbxHost -Name 'web-01' -SelectInterfaces
+# -UserName and -Password; the item runs -TypeParameters on the host over the interface -Interface names.
+$agent = Get-ZbxHostInterface -Host 'web-01' | Where-Object Type -EQ Agent | Select-Object -First 1
 $credential = [pscredential]::new('monitor', (ConvertTo-SecureString 'Chang3-me-soon!' -AsPlainText -Force))
-New-ZbxItem -Host $h -InterfaceId $h.Interfaces[0].InterfaceId -Name 'Uptime over SSH' -Key 'ssh.run[uptime]' `
+New-ZbxItem -Host 'web-01' -Interface $agent -Name 'Uptime over SSH' -Key 'ssh.run[uptime]' `
     -Type Ssh -ValueType Text -TypeParameters 'uptime' -Delay '1h' -Credential $credential |
     Select-Object Name, Key, Type
 #endregion

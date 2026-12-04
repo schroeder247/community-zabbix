@@ -6,7 +6,7 @@ Set-ZbxTrigger -Name 'Too many requests on web-01' -ManualClose
 $sw = [Diagnostics.Stopwatch]::StartNew()
 do {
     Start-Sleep -Seconds 2
-    $null = Send-ZbxHistory 'web-01' 'app.requests' 150 -Clock ([DateTimeOffset]::UtcNow.ToUnixTimeSeconds()) -Confirm:$false
+    $null = Send-ZbxHistory 'web-01' 'app.requests' 150 -Clock (Get-Date) -Confirm:$false
 } until ((Get-ZbxProblem -Host 'web-01') -or $sw.Elapsed.TotalSeconds -gt 240)
 
 <#

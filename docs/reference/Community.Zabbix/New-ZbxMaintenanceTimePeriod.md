@@ -20,20 +20,20 @@ A time period says when a maintenance is in effect: once, or every day, week or 
 ### Example 1: Build a one-time window and use it in a maintenance
 
 ```powershell
-$start = [DateTimeOffset]::UtcNow.AddHours(1).ToUnixTimeSeconds()
-$window = New-ZbxMaintenanceTimePeriod -TimePeriodType Onetime -StartDate $start -Period 7200
-New-ZbxMaintenance -Name 'Patch window' -Host 'web-01' -ActiveSince $start -ActiveTill ($start + 7200) -TimePeriod $window |
+$start = (Get-Date).AddHours(1)
+$window = New-ZbxMaintenanceTimePeriod -TimePeriodType Onetime -StartDate $start -Period 2h
+New-ZbxMaintenance -Name 'Patch window' -Host 'web-01' -ActiveSince $start -ActiveTill $start.AddHours(2) -TimePeriod $window |
     Select-Object MaintenanceId, Name
 ```
 
-A Onetime period starts at -StartDate (Unix seconds) and lasts -Period seconds. The builder only writes a hashtable in the wire shape; New-ZbxMaintenance sends it in -TimePeriod.
+A Onetime period starts at -StartDate (a date; Unix seconds bind too) and lasts -Period (2h, or a TimeSpan). The builder only writes a hashtable in the wire shape; New-ZbxMaintenance sends it in -TimePeriod.
 
 ### Example 2: A weekly window: Sundays 02:00 to 04:00
 
 ```powershell
-$weekly = New-ZbxMaintenanceTimePeriod -TimePeriodType Weekly -Every 1 -DayOfWeek 64 -StartTime '02:00' -Period (2 * 3600)
-$since = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
-$null = New-ZbxMaintenance -Name 'Sunday patching' -Group 'Web servers' -ActiveSince $since -ActiveTill ($since + 90 * 86400) -TimePeriod $weekly
+$weekly = New-ZbxMaintenanceTimePeriod -TimePeriodType Weekly -Every 1 -DayOfWeek 64 -StartTime '02:00' -Period 2h
+$since = Get-Date
+$null = New-ZbxMaintenance -Name 'Sunday patching' -Group 'Web servers' -ActiveSince $since -ActiveTill $since.AddDays(90) -TimePeriod $weekly
 (Get-ZbxMaintenance -Name 'Sunday patching' -SelectTimePeriods).TimePeriods | Format-Table timeperiod_type, every, dayofweek, start_time, period
 ```
 
@@ -43,11 +43,11 @@ Weekly periods use -DayOfWeek as a bit mask (Monday = 1 ... Sunday = 64), -Start
 
 ```powershell
 $periods = @(
-    New-ZbxMaintenanceTimePeriod -TimePeriodType Monthly -Every 5 -DayOfWeek 16 -Month 4095 -StartTime '22:00' -Period 3600
-    New-ZbxMaintenanceTimePeriod -TimePeriodType Daily -Every 1 -StartTime '03:00' -Period 900
+    New-ZbxMaintenanceTimePeriod -TimePeriodType Monthly -Every 5 -DayOfWeek 16 -Month 4095 -StartTime '22:00' -Period 1h
+    New-ZbxMaintenanceTimePeriod -TimePeriodType Daily -Every 1 -StartTime '03:00' -Period 15m
 )
-$since = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
-$null = New-ZbxMaintenance -Name 'Month-end freeze' -Host 'db-01' -ActiveSince $since -ActiveTill ($since + 365 * 86400) -TimePeriod $periods
+$since = Get-Date
+$null = New-ZbxMaintenance -Name 'Month-end freeze' -Host 'db-01' -ActiveSince $since -ActiveTill $since.AddDays(365) -TimePeriod $periods
 (Get-ZbxMaintenance -Name 'Month-end freeze' -SelectTimePeriods).TimePeriods | Format-Table timeperiod_type, every, dayofweek, month, start_time, period
 ```
 

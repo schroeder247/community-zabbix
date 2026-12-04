@@ -77,13 +77,14 @@ Every API object has generated `Get-`, `New-`, `Set-`, and `Remove-` commands, s
 ```powershell
 Get-ZbxHost -Name 'web-0?' -SelectInterfaces                       # * and ? are wildcards; [ and ] are literal
 Get-ZbxHostGroup -Filter @{ with_hosts = $true }                    # -Filter takes the typed *GetParameters
+Get-ZbxItem -Host web-01 -Key 'system.cpu.load[all,avg1]'             # a key exactly; -Search finds part of one
 Get-ZbxItem -Host web-01 -Search @{ key_ = 'system.cpu' } -CountOutput
 ```
 
 - Results are typed records with the SDK's property names. A host's technical name (the API's `host`) is `HostName`, and its visible name
   (`name`) is `VisibleName`. A field the server sends that a record doesn't model still reads as a property.
 - A `Get-` selects by `-Id`, by `-Name` (a name exactly, as Zabbix stores it, or a pattern with `*` or `?`, which ignores case; a backtick escapes `*` and `?`), by a reference such as `-Host` or `-Group` (a name, an id, or
-  an object), or by `-Filter`.
+  an object), or by `-Filter`. An item, a discovery rule and their prototypes are also selected by `-Key`, each key exactly.
 - `-Filter` takes the object's whole `.get` parameters, as the typed record or a hashtable keyed by wire or C# names. A key that names a field of the
   object goes into the API's `filter`. A key the record doesn't know is refused, never dropped.
 - `-Search`, `-SortField`, `-CountOutput`, and the `-Select*` switches work with any selection.
@@ -95,6 +96,7 @@ Get-ZbxItem -Host web-01 -Search @{ key_ = 'system.cpu' } -CountOutput
 
 ```powershell
 New-ZbxHost -Name web-02 -Group 'Linux servers' -InterfaceType Agent -InterfaceIP '10.0.0.12' -Tag @{ env = 'prod' }
+Get-ZbxHost -Group 'Linux servers' | New-ZbxItem -Name Uptime -Key system.uptime -Type Zabbix -ValueType Unsigned -Delay 1m
 Get-ZbxHost -Name 'web-*' | Set-ZbxHost -Description 'web tier' -PassThru
 Set-ZbxHostGroup -Name 'Databases' -NewName 'SQL servers'
 Remove-ZbxHost -Id 10084
@@ -108,7 +110,10 @@ Remove-ZbxHost -Id 10084
 - A parameter the connected server's version doesn't have fails before the call is sent.
 - `-AdditionalProperty`, on every generated `New-` and `Set-`, adds any field the command has no parameter for. It's merged last and wins over a named
   parameter. A `$null` value takes the field out of the request.
-- `Import-Csv` rows bind by column name, one object per row. A column for a yes-or-no field (`FollowRedirects`) or a switch (`ManualClose`)
+- An item polled through an interface (agent, SNMP, IPMI, JMX) takes it as `-Interface`, an id or the interface. Without it, a `New-` on a host
+  uses the host's main interface of that type, and a host without one is that host's `ObjectNotFound` error.
+- `Import-Csv` rows bind by column name, one object per row. A host's or a template's row takes the names the records give them, `HostName`
+  and `VisibleName`, as well as `Name` and `DisplayName`, so a row exported from `Get-ZbxHost` names the host it creates. A column for a yes-or-no field (`FollowRedirects`) or a switch (`ManualClose`)
   takes `True`, `False`, `1` or `0`; an empty cell leaves the field as it is, and other text is that row's error.
 - Hashtables bind as a cast (`[Community.Zabbix.Requests.ZabbixHostGroupCreateRequest]@{ name = 'Databases' }`), as an argument, and nested at any depth. A piped
   hashtable binds nothing: pipe a `[pscustomobject]`, or splat the hashtable.

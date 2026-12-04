@@ -4,12 +4,18 @@
 $sw = [Diagnostics.Stopwatch]::StartNew()
 do {
     Start-Sleep -Seconds 2
-    $null = Send-ZbxHistory 'web-01' 'app.requests' 42 -Clock ([DateTimeOffset]::UtcNow.ToUnixTimeSeconds()) -Confirm:$false
+    $null = Send-ZbxHistory 'web-01' 'app.requests' 42 -Clock (Get-Date) -Confirm:$false
 } until ((Get-ZbxItem -Host 'web-01' -Name 'Requests').LastTime -or $sw.Elapsed.TotalSeconds -gt 240)
 
 #region List a host's items
 # -Host takes a host name, id or object. Key is the item key (the API's key_ field).
 Get-ZbxItem -Host 'web-01' | Select-Object ItemId, Name, Key, Type, ValueType
+#endregion
+
+#region Find an item by its key
+# -Key matches each key exactly, as Zabbix stores it, brackets and parameters included; a key Zabbix can't read is
+# refused before anything is sent.
+Get-ZbxItem -Host 'web-01' -Key 'app.requests', 'app.status' | Select-Object ItemId, Name, Key
 #endregion
 
 #region Find items by name with a wildcard

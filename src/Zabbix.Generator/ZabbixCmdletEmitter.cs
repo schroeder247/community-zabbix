@@ -307,7 +307,8 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         List<(GetList List, FieldDescription Field)> Lists,
         FieldDescription? From,
         FieldDescription? Till,
-        FieldDescription? ValueType);
+        FieldDescription? ValueType,
+        FieldDescription? Key);
 
     private GetShape GetShapeOf(ServiceDescription service, EntityInfo entity)
     {
@@ -335,7 +336,10 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
                 .Select(option => (option.option, option.Item2!))],
             fields.FirstOrDefault(f => f.Wire == "time_from" && f.Kind == "clock"),
             fields.FirstOrDefault(f => f.Wire == "time_till" && f.Kind == "clock"),
-            fields.FirstOrDefault(f => f.Wire == "history" && f.Kind.StartsWith("enum:", StringComparison.Ordinal)));
+            fields.FirstOrDefault(f => f.Wire == "history" && f.Kind.StartsWith("enum:", StringComparison.Ordinal)),
+            // An object keyed by an item key (an item, a discovery rule and their prototypes) is selected by it, exactly:
+            // its read record's key field, which its get's filter carries under the same member.
+            entity.Read.Fields.FirstOrDefault(f => f.Kind == ZabbixTypedFields.ItemKey));
     }
 
     // Get-Zbx<Entity> on ZabbixGetCmdlet<TEntity, TParameters>: its help, then each part of the class in order.
@@ -357,6 +361,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
             EmitGetFilterParameter(code, field, concept, target, field.Required);
         EmitGetSwitches(code, get);
         EmitGetWindow(code, get);
+        EmitGetKey(code, get);
         EmitApplyEntityFilters(code, get);
         EmitGetQuery(code, get);
         EmitApplyReferenceFilters(code, get);
@@ -484,6 +489,20 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         }
     }
 
+    // -Key: the keys an item, a discovery rule or a prototype of either has, each matched exactly (filter.key_), in every
+    // set, so it narrows -Host, -Name and the rest; the SDK's key type, as Send-ZbxData's and Start-ZbxWatch's -Key are,
+    // so a key Zabbix can't read is refused at binding. Not from the pipeline: a piped item's own Key would narrow a read
+    // that its ItemId already selects.
+    private static void EmitGetKey(StringBuilder code, GetShape get)
+    {
+        if (get.Key is null) return;
+        code.Append("    /// <summary>The keys to select, each matched exactly, as Zabbix stores it (<c>system.cpu.load[all,avg1]</c>); combines with the other parameters. Wire field ")
+            .Append(get.Key.Wire).Append(".</summary>\n");
+        code.Append("    [global::System.Management.Automation.Parameter]\n");
+        code.Append(ZabbixValueAttribute("global::Community.Zabbix.ZabbixItemKey"));
+        code.Append("    public global::Community.Zabbix.ZabbixItemKey[]? Key { get; set; }\n\n");
+    }
+
     // ApplyEntityFilters always overrides (not just when the entity has its own -Select*/-Editable): folding
     // the sort (-SortField and -SortOrder)/Search/SearchByAny/StartSearch/ExcludeSearch/SearchWildcardsEnabled onto an
     // existing parameters instance needs `with`, which only compiles against the concrete record type this generated
@@ -511,6 +530,8 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
             code.Append("        if (Till is { } till) parameters = parameters with { ").Append(get.Till.Name).Append(" = till };\n");
         if (get.ValueType is not null)
             code.Append("        if (ValueType is { } valueType) parameters = parameters with { ").Append(get.ValueType.Name).Append(" = valueType };\n");
+        if (get.Key is not null)
+            code.Append("        if (Key is { Length: > 0 } key) parameters = parameters with { Filter = parameters.Filter with { ").Append(get.Key.Name).Append(" = key } };\n");
         if (LimitsById(get.Service.Object, get.Entity))
             code.Append("        if (parameters.Limit is null && ServerLimit is { } limit) parameters = parameters with { Limit = limit };\n");
         code.Append("        return parameters;\n    }\n\n");
@@ -663,7 +684,22 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
             code.Append("        var request = new ").Append(requestType).Append("\n        {\n");
             foreach ((FieldDescription field, ParamInfo info) in parameters) Obsolete(code, field).Append("            ").Append(field.Name).Append(" = ").Append(NestedSecretsAware(nested, field, AssignWithShorthand(service.Object, field, info, shorthandField))).Append(",\n").Append(Restored(field));
             code.Append("        };\n");
-            code.Append("        return [await ZabbixClient.").Append(service.Property).Append(".CreateAsync(global::Community.Zabbix.PowerShell.ZabbixPropertyOverrides.Apply(request, AdditionalProperty), cancellationToken).ConfigureAwait(false)];\n    }\n");
+            if (MainInterfaceOf(service.Object, parameters) is { } polled)
+            {
+                // An item polled through an interface and created on a host without -Interface is polled through the host's
+                // main interface of the type the item's type needs (ZabbixMainInterface), read once per host; a host
+                // without one is that host's error, and the next piped host is still created.
+                code.Append("        request = global::Community.Zabbix.PowerShell.ZabbixPropertyOverrides.Apply(request, AdditionalProperty);\n");
+                code.Append("        if (").Append(polled.Interface).Append(" is null && !IsBound(nameof(").Append(polled.Interface).Append(")) && ").Append(polled.Host)
+                    .Append(" is not null && request.").Append(polled.Field.Name).Append(" is null && global::Community.Zabbix.PowerShell.ZabbixMainInterface.TypeFor(request.").Append(polled.Type.Name).Append(") is { } interfaceType)\n");
+                code.Append("            request.").Append(polled.Field.Name).Append(" = await global::Community.Zabbix.PowerShell.ZabbixMainInterface.FindAsync(ZabbixClient, request.").Append(polled.HostField.Name)
+                    .Append(", interfaceType, cancellationToken).ConfigureAwait(false);\n");
+                code.Append("        return [await ZabbixClient.").Append(service.Property).Append(".CreateAsync(request, cancellationToken).ConfigureAwait(false)];\n    }\n");
+            }
+            else
+            {
+                code.Append("        return [await ZabbixClient.").Append(service.Property).Append(".CreateAsync(global::Community.Zabbix.PowerShell.ZabbixPropertyOverrides.Apply(request, AdditionalProperty), cancellationToken).ConfigureAwait(false)];\n    }\n");
+            }
         }
         else
         {
@@ -683,6 +719,20 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
                 .Append(" ?? AdditionalProperty?[").Append(Lit(nameField.Wire)).Append("]?.ToString();\n");
         }
         code.Append("}\n\n");
+    }
+
+    // What a New- needs to poll through the host's main interface when -Interface is not given: the interface field
+    // (InterfaceReference), the host it is created on (a host reference a template can take the place of: an item on a
+    // template has no interface) and the item type that says which interface it needs. Null for any other New-.
+    private sealed record MainInterface(FieldDescription Field, string Interface, FieldDescription HostField, string Host, FieldDescription Type);
+
+    private MainInterface? MainInterfaceOf(string serviceObject, List<(FieldDescription Field, ParamInfo Info)> parameters)
+    {
+        FieldDescription? polled = parameters.FirstOrDefault(p => p.Info.IdReference is not null).Field;
+        FieldDescription? host = parameters.FirstOrDefault(p => p.Field.Wire == "hostid" && p.Info.Scalar is not null && OwnerTemplate(serviceObject, p.Field) is not null).Field;
+        FieldDescription? type = parameters.FirstOrDefault(p => p.Field.Wire == "type" && p.Field.Kind == "enum:ItemType").Field;
+        return polled is null || host is null || type is null ? null
+            : new(polled, CmdletPropertyName(serviceObject, polled), host, CmdletPropertyName(serviceObject, host), type);
     }
 
     // New-Zbx* takes the object's name first and its next required scalar second
@@ -1072,7 +1122,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         // An id field that takes its object as a reference is named for the object, its id's name kept as the alias the
         // pipeline binds (-Proxy, alias ProxyId). A name that would hide a PSCmdlet member is <Member>Reference, its
         // spelling an alias, as the Get- filter and New-ZbxHttpTest's -Host are.
-        if (ScalarReference(serviceObject, field) is not null) return FilterProperty(ReferenceName(serviceObject!, field));
+        if (ScalarReference(serviceObject, field) is not null || InterfaceReference(serviceObject, field) is not null) return FilterProperty(ReferenceName(serviceObject!, field));
         CmdletObject? shape = CmdletsOf(serviceObject);
         string name = shape?.Names is { } names && field.Kind == "string"
             ? field.Wire == names.Technical ? "Name" : field.Wire == names.Display ? "DisplayName" : field.Name
@@ -1099,6 +1149,13 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
             && request.Fields.Any(other => other != field && string.Equals(Singular(other), name, StringComparison.Ordinal)));
         return taken ? null : entity;
     }
+
+    // The interface an item, a discovery rule or a prototype of either is polled through (interfaceid) is a reference to
+    // the interface, -Interface, its id's name kept as the alias: an id or the object (a piped Get-ZbxHostInterface), never
+    // a name, which an interface doesn't have. The interface's own request carries its id too, which stays an id.
+    private EntityInfo? InterfaceReference(string? serviceObject, FieldDescription field)
+        => serviceObject is not null && serviceObject != "hostinterface" && field.Kind == "id" && field.Wire == "interfaceid"
+            && _entityByObject.TryGetValue("hostinterface", out EntityInfo? polled) ? polled : null;
 
     // The template a New- takes in place of its host (-Template beside -Host): the hostid an item, a discovery rule, a macro
     // or a value map is created on names a host or a template, which share the host table, and one reference type resolves
@@ -1216,6 +1273,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         // stay ids).
         if (info.Reference is not null) code.Append(serviceObject is null ? " Ids or objects (e.g. from Get-Zbx" : " Ids, names, or objects (e.g. from Get-Zbx").Append(info.Reference.EntityNoun).Append(").");
         if (info.Scalar is not null) code.Append(" An id, a name, or the object (e.g. from Get-Zbx").Append(info.Scalar.Noun).Append(").");
+        if (info.IdReference is not null) code.Append(" An id or the object (e.g. from Get-Zbx").Append(info.IdReference.Noun).Append(").");
         if (ownerTemplate is not null) code.Append(" -Template takes a template in its place: exactly one of -Host and -Template is given.");
         if (info.Json) code.Append(" Takes a hashtable, an ordered dictionary, a [pscustomobject] or an array of them, JSON text, or a JsonElement.");
         code.Append("</summary>\n");
@@ -1247,6 +1305,12 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         // -NewName takes no alias: on a Set-, -Host would read as the host to change.
         NameFields? names = info.Reference is null && !renames ? CmdletsOf(serviceObject)?.Names : null;
         if (names is not null && field.Wire == names.Technical && field.Kind == "string") aliases.Add("Host");
+        // On a New-, both names also take the member names the object's read record gives them (TechnicalName,
+        // VisibleName), so a row exported from Get-Zbx<Object> creates the object it names. A Set- takes no such alias: a
+        // row of read records piped to it would send back the visible name it already has.
+        if (create && names is not null && field.Kind == "string" && (field.Wire == names.Technical || field.Wire == names.Display)
+            && _entityByObject.TryGetValue(serviceObject!, out EntityInfo? named) && named.Read.Fields.FirstOrDefault(f => f.Wire == field.Wire) is { } read)
+            aliases.Add(read.Name);
         // A reference to one object keeps its id's name, the property a piped record carries it by (-Proxy, ProxyId), after
         // its own spelling where that would hide a PSCmdlet member (-HostReference: Host, HostId).
         if (info.Scalar is not null)
@@ -1254,6 +1318,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
             aliases.Add(ReferenceName(serviceObject!, field));
             aliases.Add(Singular(field));
         }
+        if (info.IdReference is not null) aliases.Add(Singular(field));
         if (!renames && cmdletProperty != field.Name && HidesCmdletMember(field.Name)) aliases.Insert(0, field.Name);
         if (!renames && cmdletProperty != Singular(field) && HidesCmdletMember(Singular(field))) aliases.Insert(0, Singular(field));
         aliases.RemoveAll(alias => string.Equals(alias, cmdletProperty, StringComparison.OrdinalIgnoreCase));
@@ -1272,6 +1337,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
                 code.Append("    [ZabbixCompleter<").Append(entityType).Append(">]\n");
             }
         }
+        if (info.IdReference is not null) code.Append("    [ZabbixReference<").Append(Qualified(info.IdReference.Read.Name)).Append(">(IdsOnly = true)]\n");
         code.Append(ValueFormAttributes(serviceObject is not null ? CmdletsOf(serviceObject)?.ValueForms : builder?.ValueForms, field.Wire));
         if (info.Flags) code.Append("    [ZabbixFlags<").Append(info.Type.TrimEnd('?')).Append(">]\n");
         if (info.Clock) code.Append("    [global::Community.Zabbix.PowerShell.ZabbixClock]\n");
@@ -1366,7 +1432,8 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
     // parameter is the record member's SDK type (the allowed hosts an array of their entries) bound through
     // ZabbixValueAttribute<T>, T this type.
     // Scalar: the object an id field takes as a reference (ScalarReference), the parameter ZabbixReference<TEntity>.
-    private sealed record ParamInfo(string Type, bool Secret, bool IsId, bool IsStruct, ReferenceListInfo? Reference = null, bool Flags = false, string? PairName = null, bool Json = false, bool Clock = false, bool TimeOfDay = false, string? Grammar = null, EntityInfo? Scalar = null);
+    // IdReference: the object an id field takes as a reference by its id or the object only (InterfaceReference).
+    private sealed record ParamInfo(string Type, bool Secret, bool IsId, bool IsStruct, ReferenceListInfo? Reference = null, bool Flags = false, string? PairName = null, bool Json = false, bool Clock = false, bool TimeOfDay = false, string? Grammar = null, EntityInfo? Scalar = null, EntityInfo? IdReference = null);
 
     /// <summary>A nested single-id request record recognized as a reference to an entity the generated entity table already knows.</summary>
     /// <param name="EntityObject">The entity's API object name (<c>hostgroup</c>).</param>
@@ -1414,8 +1481,10 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         switch (field.Kind)
         {
             case "id":
-                return ScalarReference(serviceObject, field) is { } referred
-                    ? new("global::Community.Zabbix.PowerShell.ZabbixReference<" + Qualified(referred.Read.Name) + ">?", false, false, false, Scalar: referred)
+                if (ScalarReference(serviceObject, field) is { } referred)
+                    return new("global::Community.Zabbix.PowerShell.ZabbixReference<" + Qualified(referred.Read.Name) + ">?", false, false, false, Scalar: referred);
+                return InterfaceReference(serviceObject, field) is { } polled
+                    ? new("global::Community.Zabbix.PowerShell.ZabbixReference<" + Qualified(polled.Read.Name) + ">?", false, false, false, IdReference: polled)
                     : new("ulong?", false, true, true);
             case "clock": return new("global::System.DateTimeOffset?", false, false, true, Clock: true);
             case "date": return new("global::System.DateOnly?", false, false, true);
@@ -1472,6 +1541,11 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
             // parameters its own record bound (ZabbixSetCmdlet keeps them), where the dictionary holds only the command line's.
             string enumType = info.Type.TrimEnd('?');
             return "IsBound(nameof(" + prop + ")) ? (" + prop + ".IsPresent ? " + enumType + "." + members.On + " : " + enumType + "." + members.Off + ") : null";
+        }
+        if (info.IdReference is not null)
+        {
+            // An id given as 0 (Zabbix's "no interface", which the reference drops) is still sent, as -InterfaceId 0 was.
+            return prop + "?.Id ?? (IsBound(nameof(" + prop + ")) ? 0UL : (ulong?)null)";
         }
         if (info.Reference is not null)
         {

@@ -308,7 +308,7 @@ Technical name of the host, unique among hosts and templates; an active agent's 
 | --- | --- |
 | Type | `string` |
 | Parameter sets | Fields, AdditionalProperty |
-| Aliases | Host |
+| Aliases | Host, HostName |
 | Required | True, False |
 | Position | 0 |
 | Default value | None |
@@ -383,7 +383,7 @@ Visible name of the host. Defaults to the technical host name.
 | --- | --- |
 | Type | `string` |
 | Parameter sets | (All) |
-| Aliases | none |
+| Aliases | VisibleName |
 | Required | False |
 | Position | Named |
 | Default value | None |

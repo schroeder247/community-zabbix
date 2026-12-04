@@ -396,6 +396,22 @@ public sealed class HelpTests(HelpFixture fixture) : IClassFixture<HelpFixture>
 
     [Theory]
     [MemberData(nameof(ModuleUnderTest.Names), MemberType = typeof(ModuleUnderTest))]
+    public void No_example_turns_a_date_into_Unix_seconds(string module)
+    {
+        // A clock parameter takes a date (Get-Date, $start.AddHours(2)) and a length takes 2h: an example that computes
+        // Unix seconds first teaches the wire's form instead. A literal number, labelled, still shows that seconds bind; the
+        // setup outside an example's region isn't help, and may do as it needs.
+        XNamespace command = "http://schemas.microsoft.com/maml/dev/command/2004/10";
+        XNamespace dev = "http://schemas.microsoft.com/maml/dev/2004/10";
+        string[] examples = [.. XDocument.Load(ModuleUnderTest.Named(module).HelpFile).Descendants(command + "example")
+            .Select(example => example.Element(dev + "code")!.Value)
+            .Where(code => code.Contains("ToUnixTimeSeconds", StringComparison.Ordinal))];
+
+        Assert.Empty(examples);
+    }
+
+    [Theory]
+    [MemberData(nameof(ModuleUnderTest.Names), MemberType = typeof(ModuleUnderTest))]
     public void No_help_text_carries_a_maintainers_note(string module)
     {
         // A parameter's help is its <summary>; a maintainer's notes (internal documents, file names, planning terms) are

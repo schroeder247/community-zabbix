@@ -58,12 +58,12 @@ Objects with Host (or HostName), Key and Value properties (Clock and Ns optional
 ### Example 5: Send a value with its own timestamp
 
 ```powershell
-$collected = [DateTimeOffset]::UtcNow.AddMinutes(-2)
-Send-ZbxData -HostName 'web-01' -Key 'app.requests' -Value 30 -Clock $collected.ToUnixTimeSeconds() -Server 'zabbix.example:10051' |
+$collected = (Get-Date).AddMinutes(-2)
+Send-ZbxData -HostName 'web-01' -Key 'app.requests' -Value 30 -Clock $collected -Server 'zabbix.example:10051' |
     Select-Object Processed, Failed
 ```
 
--Clock (Unix seconds) and -Ns stamp the value as collected earlier; the server keeps it at that time.
+-Clock (a date, or Unix seconds) and -Ns stamp the value as collected earlier; the server keeps it at that time.
 
 ### Example 6: Send over TLS with a pre-shared key
 

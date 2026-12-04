@@ -15,11 +15,11 @@ with -PassThru.
 #>
 #region Answer with a few statistics
 # The hashtable's keys and values are the answer's data, as the requesting item reads them; a key the statistics don't
-# model, started here, is passed on as it is. A queue request gets the count.
+# model, site here, is passed on as it is. A queue request gets the count.
 Register-ZbxPassiveProxyStatsProvider -Session 'dmz-proxy' -ScriptBlock {
     param($request)
     if ($request.Type -eq 'Queue') { return 0 }
-    @{ version = '7.0.0'; started = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds() }
+    @{ version = '7.0.0'; site = 'dmz' }
 }
 #endregion
 

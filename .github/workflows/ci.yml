@@ -178,10 +178,12 @@ jobs:
       - run: ./aot/Zabbix.AotSmoke
 
   # PowerShell 7.7, the newer of the two supported versions (README, "Supported versions"), which runs on .NET 11: the
-  # module, built on the pinned .NET 10 SDK, is staged and imported in a fresh pwsh 7.7 process and runs a command
-  # (ProcessTests.The_module_imports_in_a_fresh_pwsh_process, which starts the first pwsh on PATH). The release's
+  # three modules, built on the pinned .NET 10 SDK, are staged and imported in fresh pwsh 7.7 processes (ProcessTests,
+  # which starts the first pwsh on PATH): Community.Zabbix connects and runs a command, and the agent and proxy modules,
+  # which carry Kestrel's assemblies, each start a listener on loopback and the agent answers a key. The release's
   # self-contained Linux build, checked against the release's published hashes, so the runner's own pwsh is untouched.
-  # The filtered run sits under the project's test floor, which exits 9; any failure still fails the step.
+  # The filtered run sits under the project's test floor, which exits 9; any failure still fails the step, and a failed
+  # test prints what pwsh wrote.
   powershell-7-7:
     if: github.event_name == 'push' || github.event_name == 'pull_request'
     runs-on: ubuntu-latest
@@ -212,11 +214,16 @@ jobs:
           fi
           mkdir pwsh-7.7 && tar -xzf powershell-7.7.0-linux-x64.tar.gz -C pwsh-7.7 && chmod +x pwsh-7.7/pwsh
           echo "$RUNNER_TEMP/pwsh-7.7" >> "$GITHUB_PATH"
-      - run: pwsh -NoProfile -Command '$PSVersionTable.PSVersion.ToString(); [Environment]::Version.ToString()'
+      # The tests start the first pwsh on PATH: this one, or the step fails naming the version it found.
+      - run: >-
+          pwsh -NoProfile -Command '$v = $PSVersionTable.PSVersion.ToString(); "pwsh $v on .NET $([Environment]::Version)";
+          if ($v -ne "7.7.0") { Write-Output "::error::the first pwsh on PATH is $v, not 7.7.0"; exit 1 }'
       - run: dotnet build tests/Zabbix.PowerShell.Tests --configuration Debug -warnaserror
       - run: >-
           dotnet run --project tests/Zabbix.PowerShell.Tests --configuration Debug --no-build --
-          --filter-method "*.ProcessTests.The_module_imports_in_a_fresh_pwsh_process" --ignore-exit-code 9
+          --filter-method "*.ProcessTests.The_module_imports_in_a_fresh_pwsh_process"
+          --filter-method "*.ProcessTests.The_listener_modules_start_a_session_in_a_fresh_pwsh_process"
+          --ignore-exit-code 9
 
   # The live smoke: one real server on every push and pull request. Zabbix 8.0 only, created on the runner with podman
   # from the lab's own definitions (tests/lab: lab.sh and live.sh document it in their headers), then the fast live

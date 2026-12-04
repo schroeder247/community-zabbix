@@ -2,14 +2,14 @@
 # License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 # Vocabulary: Patch
 
-$now = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
-$null = New-ZbxMaintenance -Name 'Patch window' -Host 'web-01' -ActiveSince $now -ActiveTill ($now + 3600) -TimePeriod (New-ZbxMaintenanceTimePeriod -TimePeriodType Onetime -StartDate $now -Period 3600)
+$now = Get-Date
+$null = New-ZbxMaintenance -Name 'Patch window' -Host 'web-01' -ActiveSince $now -ActiveTill $now.AddHours(1) -TimePeriod (New-ZbxMaintenanceTimePeriod -TimePeriodType Onetime -StartDate $now -Period 1h)
 
 #region Extend a maintenance by an hour
 # -Name takes the maintenance's name (-Id its id, the pipeline the object); only the parameters given are sent
 # (maintenance.update). With -PassThru the changed maintenance is read back and written to the pipeline.
 $m = Get-ZbxMaintenance -Name 'Patch window' -SelectTimePeriods
-$period = New-ZbxMaintenanceTimePeriod -TimePeriodType Onetime -StartDate $m.ActiveSince -Period 7200
+$period = New-ZbxMaintenanceTimePeriod -TimePeriodType Onetime -StartDate $m.ActiveSince -Period 2h
 Set-ZbxMaintenance -Name 'Patch window' -ActiveTill ($m.ActiveSince + [TimeSpan]::FromHours(2)) -TimePeriod $period -PassThru |
     Select-Object Name, ActiveSince, ActiveTill
 #endregion

@@ -19,10 +19,10 @@ New-ZbxProxyHistoryItem -ItemId $item.ItemId -Value 42
 #endregion
 
 #region Build a series with past timestamps
-# -Clock stamps each value (Unix seconds); -Ns and -Id may be given too when replaying stored data.
+# -Clock stamps each value (a date, Unix seconds or a clock); -Ns and -Id may be given too when replaying stored data.
 $item = Get-ZbxItem -Host 'web-01' | Where-Object Key -eq 'app.requests'
-$start = [DateTimeOffset]::UtcNow.AddMinutes(-5).ToUnixTimeSeconds()
-0..4 | ForEach-Object { New-ZbxProxyHistoryItem -ItemId $item.ItemId -Value (100 + $_) -Clock ($start + 60 * $_) } |
+$start = (Get-Date).AddMinutes(-5)
+0..4 | ForEach-Object { New-ZbxProxyHistoryItem -ItemId $item.ItemId -Value (100 + $_) -Clock $start.AddMinutes($_) } |
     Select-Object ItemId, Clock, Value
 #endregion
 
