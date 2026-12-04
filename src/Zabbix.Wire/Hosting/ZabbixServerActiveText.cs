@@ -61,6 +61,31 @@ internal static class ZabbixServerActiveText
         }
     }
 
+    /// <summary>
+    /// One destination of <paramref name="nodes"/>, in failover order, for the verbs that take an <see cref="EndPoint"/>: a
+    /// <see cref="DnsEndPoint"/> as it is, and an <see cref="IPEndPoint"/>, such as a listener's <c>LocalEndPoints</c>, as
+    /// its address and port.
+    /// </summary>
+    /// <param name="nodes">The nodes; two or more are one HA cluster.</param>
+    /// <param name="parameter">The caller's parameter, which an exception names.</param>
+    /// <returns>The destination's nodes, each with its port.</returns>
+    /// <exception cref="ArgumentException">No node, a node of another kind, a node named twice, or a node on port 0.</exception>
+    public static string Destination(ReadOnlySpan<EndPoint> nodes, string parameter)
+    {
+        var named = new DnsEndPoint[nodes.Length];
+        for (int i = 0; i < nodes.Length; i++)
+        {
+            named[i] = nodes[i] switch
+            {
+                null => throw new ArgumentNullException(parameter),
+                DnsEndPoint name => name,
+                IPEndPoint address => new DnsEndPoint(address.Address.ToString(), address.Port),
+                _ => throw new ArgumentException($"A server is a host name or an IP address with a port, a DnsEndPoint or an IPEndPoint; {nodes[i].GetType().Name} '{nodes[i]}' is neither.", parameter),
+            };
+        }
+        return Destination(named, parameter);
+    }
+
     private static string One(string server, string parameter, string why)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(server, parameter);

@@ -2,6 +2,7 @@
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.Diagnostics.CodeAnalysis;
 using System.Net;
+using System.Runtime.CompilerServices;
 using System.Threading.Channels;
 using Community.Zabbix.Hosting;
 using Microsoft.Extensions.Configuration;
@@ -56,11 +57,28 @@ public static class ZabbixPushAgentBuilderExtensions
         /// <param name="nodes">The destination's nodes, in failover order.</param>
         /// <returns>The builder.</returns>
         /// <exception cref="ArgumentException">No node, a node named twice, or a node that isn't a host and port.</exception>
+        // An empty call, AddServer(), is the host-name form's: the endpoint form is for what a listener hands out.
+        [OverloadResolutionPriority(1)]
         public TBuilder AddServer(params ReadOnlySpan<DnsEndPoint> nodes)
         {
             ArgumentNullException.ThrowIfNull(builder);
             string destination = ZabbixServerActiveText.Destination(nodes, nameof(nodes));
             builder.Services.Configure<ZabbixPushAgentOptions>(builder.Name, options => options.ServerActive = ZabbixServerActiveText.Add(options.ServerActive, destination));
+            return builder;
+        }
+
+        /// <summary>
+        /// Adds a destination that receives every value, as <c>AddServer(params ReadOnlySpan&lt;DnsEndPoint&gt;)</c> does. Takes a <see cref="DnsEndPoint"/> or an <see cref="IPEndPoint"/>, such as a
+        /// listener's <c>LocalEndPoints[0]</c>, for each node.
+        /// </summary>
+        /// <param name="nodes">The nodes, in failover order: each a <see cref="DnsEndPoint"/> or an <see cref="IPEndPoint"/>.</param>
+        /// <returns>The builder.</returns>
+        /// <exception cref="ArgumentException">No node, a node that is neither a <see cref="DnsEndPoint"/> nor an <see cref="IPEndPoint"/>, a node named twice, or a node on port 0.</exception>
+        public TBuilder AddServer(params ReadOnlySpan<EndPoint> nodes)
+        {
+            ArgumentNullException.ThrowIfNull(builder);
+            string text = ZabbixServerActiveText.Destination(nodes, nameof(nodes));
+            builder.Services.Configure<ZabbixPushAgentOptions>(builder.Name, options => options.ServerActive = ZabbixServerActiveText.Add(options.ServerActive, text));
             return builder;
         }
 

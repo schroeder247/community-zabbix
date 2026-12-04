@@ -10,8 +10,9 @@ namespace Community.Zabbix;
 /// <summary>
 /// Provides the verbs of a listener's builder, the same on the builder <see cref="ZabbixListener.CreateBuilder"/> returns
 /// and on the one <see cref="ZabbixListenerServiceCollectionExtensions.AddZabbixListener"/> returns: what answers a
-/// request, and any of its options. Each verb writes the listener's named options, which apply in the order of
-/// the calls, and returns the builder it was called on. The verbs that say where it listens and who may connect are
+/// request (<c>OnRequest</c>, one frame in and one out) or a connection (<c>OnConnection</c>, several frames), and any
+/// of its options. Each verb writes the listener's named options, which apply in the order of the calls, and returns the
+/// builder it was called on. The verbs that say where it listens and who may connect are
 /// <see cref="ZabbixPeersBuilderExtensions"/>', and the ones that protect and time a connection
 /// <see cref="ZabbixConnectionBuilderExtensions"/>'.
 /// </summary>
@@ -23,7 +24,8 @@ public static class ZabbixListenerBuilderExtensions
     {
         /// <summary>
         /// Answers each connection's request with <paramref name="handler"/>: one frame in, one frame out, as a trapper and a
-        /// passive agent answer. A handler that throws is answered <c>failed</c>. A later <c>OnRequest</c> replaces it.
+        /// passive agent answer. A handler that throws is answered <c>failed</c>. A later <c>OnRequest</c> or
+        /// <c>OnConnection</c> replaces it.
         /// </summary>
         /// <param name="handler">The reply's payload for a request: <c>new ZabbixTrapper(values.Writer).Handler</c>.</param>
         /// <returns>The builder.</returns>
@@ -31,17 +33,18 @@ public static class ZabbixListenerBuilderExtensions
         public TBuilder OnRequest(Func<ZabbixRequest, CancellationToken, ValueTask<ReadOnlyMemory<byte>>> handler)
         {
             ArgumentNullException.ThrowIfNull(handler);
-            return builder.OnRequest(ZabbixConversationContext.Reply(handler));
+            return builder.OnConnection(ZabbixConversationContext.Reply(handler));
         }
 
         /// <summary>
         /// Hands each connection, after its first frame, to <paramref name="conversation"/>, which reads and writes the frames
-        /// that follow, as a passive proxy's conversations with its server go. A later <c>OnRequest</c> replaces it.
+        /// that follow, as a passive proxy's conversations with its server go. A conversation that throws is logged and ends
+        /// its connection, and the listener goes on. A later <c>OnConnection</c> or <c>OnRequest</c> replaces it.
         /// </summary>
         /// <param name="conversation">The connection: its request, and the frames after it, both ways.</param>
         /// <returns>The builder.</returns>
         /// <exception cref="ArgumentNullException"><paramref name="conversation"/> is <see langword="null"/>.</exception>
-        public TBuilder OnRequest(Func<ZabbixConversationContext, CancellationToken, ValueTask> conversation)
+        public TBuilder OnConnection(Func<ZabbixConversationContext, CancellationToken, ValueTask> conversation)
         {
             ArgumentNullException.ThrowIfNull(conversation);
             return builder.Configure(options => options.Conversation = conversation);
@@ -50,7 +53,7 @@ public static class ZabbixListenerBuilderExtensions
         /// <summary>
         /// Answers each connection's request with <paramref name="handler"/>, which takes a service from the listener's
         /// container, resolved for each request in a scope of its own that ends when the handler returns; otherwise as
-        /// <c>OnRequest(handler)</c>. A later <c>OnRequest</c> replaces it.
+        /// <c>OnRequest(handler)</c>. A later <c>OnRequest</c> or <c>OnConnection</c> replaces it.
         /// </summary>
         /// <typeparam name="TService">The service the handler takes.</typeparam>
         /// <param name="handler">The reply's payload for a request: <c>(IntakeQueue queue, ZabbixRequest request, CancellationToken ct) =&gt; queue.TakeAsync(request, ct)</c>.</param>
@@ -60,24 +63,24 @@ public static class ZabbixListenerBuilderExtensions
             where TService : notnull
         {
             ArgumentNullException.ThrowIfNull(handler);
-            return builder.OnConversation<TBuilder, TService>(services => ZabbixConversationContext.Reply((request, cancellationToken)
+            return builder.OnConversation<TBuilder, TService>("OnRequest", services => ZabbixConversationContext.Reply((request, cancellationToken)
                 => ZabbixServiceDelegates.ReadAsync<TService, ReadOnlyMemory<byte>>(services, (service, token) => handler(service, request, token), cancellationToken)));
         }
 
         /// <summary>
         /// Hands each connection, after its first frame, to <paramref name="conversation"/>, which takes a service from the
         /// listener's container, resolved for each connection in a scope of its own that ends when the conversation does;
-        /// otherwise as <c>OnRequest(conversation)</c>. A later <c>OnRequest</c> replaces it.
+        /// otherwise as <c>OnConnection(conversation)</c>. A later <c>OnConnection</c> or <c>OnRequest</c> replaces it.
         /// </summary>
         /// <typeparam name="TService">The service the conversation takes.</typeparam>
         /// <param name="conversation">The service, and the connection: its request, and the frames after it, both ways.</param>
         /// <returns>The builder.</returns>
         /// <exception cref="ArgumentNullException"><paramref name="conversation"/> is <see langword="null"/>.</exception>
-        public TBuilder OnRequest<TService>(Func<TService, ZabbixConversationContext, CancellationToken, ValueTask> conversation)
+        public TBuilder OnConnection<TService>(Func<TService, ZabbixConversationContext, CancellationToken, ValueTask> conversation)
             where TService : notnull
         {
             ArgumentNullException.ThrowIfNull(conversation);
-            return builder.OnConversation<TBuilder, TService>(services => async (context, cancellationToken) =>
+            return builder.OnConversation<TBuilder, TService>("OnConnection", services => async (context, cancellationToken) =>
             {
                 AsyncServiceScope scope = services.CreateAsyncScope();
                 await using (scope.ConfigureAwait(false))
@@ -121,14 +124,14 @@ public static class ZabbixListenerBuilderExtensions
 
     // A conversation that takes a service: the listener's options, made when the listener is built, reach the container,
     // refuse a service it doesn't have, and give the conversation the container to make a scope in.
-    private static TBuilder OnConversation<TBuilder, TService>(this TBuilder builder, Func<IServiceProvider, Func<ZabbixConversationContext, CancellationToken, ValueTask>> conversation)
+    private static TBuilder OnConversation<TBuilder, TService>(this TBuilder builder, string verb, Func<IServiceProvider, Func<ZabbixConversationContext, CancellationToken, ValueTask>> conversation)
         where TBuilder : IZabbixListenerBuilder
         where TService : notnull
     {
         ArgumentNullException.ThrowIfNull(builder);
         builder.Services.AddOptions<ZabbixListenerOptions>(builder.Name).Configure<IServiceProvider>((options, services) =>
         {
-            ZabbixServiceDelegates.RequireFor<TService>(services, "OnRequest");
+            ZabbixServiceDelegates.RequireFor<TService>(services, verb);
             options.Conversation = conversation(services);
         });
         return builder;

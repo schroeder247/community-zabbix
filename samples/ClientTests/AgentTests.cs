@@ -55,8 +55,7 @@ public sealed class AgentTests
         await using ServiceProvider services = Services();
         using var values = new MetricCollector<long>(services.GetRequiredService<IMeterFactory>(), ZabbixTelemetryNames.Agent, "zabbix.agent.values");
 
-        var bound = (IPEndPoint)server.LocalEndPoints[0];
-        await using ZabbixPushAgent agent = Agent(new DnsEndPoint(bound.Address.ToString(), bound.Port), () => 2, new FakeTimeProvider(), services);
+        await using ZabbixPushAgent agent = Agent(server.LocalEndPoints[0], () => 2, new FakeTimeProvider(), services);
         await agent.StartAsync(cancellationToken);
         await values.WaitForMeasurementsAsync(1, cancellationToken);
 
@@ -66,7 +65,7 @@ public sealed class AgentTests
     }
 
     /// <summary>The application's agent, given the test's clock, logging and meters.</summary>
-    private static ZabbixPushAgent Agent(DnsEndPoint server, Func<long> busyCount, TimeProvider time, IServiceProvider services)
+    private static ZabbixPushAgent Agent(EndPoint server, Func<long> busyCount, TimeProvider time, IServiceProvider services)
     {
         return HostReport.Agent("web-01", server, busyCount)
             // A batch of one goes as soon as it's collected, so only the polls wait on the clock.

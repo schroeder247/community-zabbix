@@ -161,8 +161,8 @@ public class ZabbixPassiveProxy : ZabbixComponent
     {
         if (string.IsNullOrWhiteSpace(Name)) throw new InvalidOperationException("The proxy cannot start without a name: set Options.Name to its name as the server knows it.");
         if (Options.Version is null) throw new InvalidOperationException($"Passive proxy '{Name}': {ZabbixProxyOptions.PassiveVersionRequired}");
-        if (!Options.UseTrapper) throw new InvalidOperationException($"Passive proxy '{Name}': the server reaches a passive proxy on its trapper, so UseTrapper can't be false.");
-        ZabbixOptionsCheck.RequireValid(Name, Options, new ZabbixProxyOptionsValidator(), new ZabbixProxyProtocolValidator());
+        // The server reaches a passive proxy on its trapper, so it opens it whatever UseTrapper says.
+        ZabbixOptionsCheck.RequireValid(Name, Options, new ZabbixProxyOptionsValidator(passive: true), new ZabbixProxyProtocolValidator());
     }
 
     /// <summary>The session the server de-duplicates this process's pages on.</summary>

@@ -70,12 +70,12 @@ public static class ZabbixListenerServiceCollectionExtensions
         return builder;
     }
 
-    // The listener's own constructor, from the named options and what OnRequest set in them.
+    // The listener's own constructor, from the named options and what OnRequest or OnConnection set in them.
     private static ZabbixListener Create(IServiceProvider provider, string name)
     {
         ZabbixListenerOptions options = provider.GetRequiredService<IOptionsMonitor<ZabbixListenerOptions>>().Get(name);
         ZabbixConversationCallback conversation = options.Conversation
-            ?? throw new InvalidOperationException($"The listener '{name}' can't be built as it's set: OnRequest says what answers a request.");
+            ?? throw new InvalidOperationException($"The listener '{name}' can't be built as it's set: OnRequest or OnConnection says what answers a request.");
         return new ZabbixListener(options, conversation, provider.GetRequiredKeyedService<IConnectionListenerFactory>(ZabbixListener.TransportKey),
             provider.GetRequiredService<ILoggerFactory>(), provider.GetRequiredService<TimeProvider>(), provider.GetRequiredService<IMeterFactory>());
     }

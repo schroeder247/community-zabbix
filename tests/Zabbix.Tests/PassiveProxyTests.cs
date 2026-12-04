@@ -554,16 +554,27 @@ public sealed class PassiveProxyTests
     }
 
     [Fact]
-    public async Task A_passive_proxy_without_its_trapper_is_refused_at_start()
+    public async Task A_passive_proxy_opens_its_trapper_whatever_UseTrapper_says()
     {
-        // The server reaches a passive proxy on its trapper, so one without it could never be configured or pulled. It names
-        // no allowed peers: they're the trapper's, so it's the trapper it's refused for.
+        // The server reaches a passive proxy on its trapper, so it opens it even when the option, which only an active proxy
+        // reads, says not to.
         await using ZabbixPassiveProxy proxy = ZabbixPassiveProxy.CreateBuilder("proxy-02").WithVersion("7.4")
+            .Listen(IPAddress.Loopback, 0).AllowPeer(IPAddress.Loopback)
             .Configure(o => o.UseTrapper = false).Build();
+        await proxy.StartAsync(TestContext.Current.CancellationToken);
 
-        InvalidOperationException refused = await Assert.ThrowsAsync<InvalidOperationException>(() => proxy.StartAsync(TestContext.Current.CancellationToken));
+        Assert.NotNull(proxy.Listener);
+        Assert.NotEmpty(proxy.Listener.LocalEndPoints);
+        await proxy.StopAsync(TestContext.Current.CancellationToken);
+    }
 
-        Assert.Contains("UseTrapper", refused.Message, StringComparison.Ordinal);
+    [Fact]
+    public void A_passive_proxy_that_names_no_allowed_peer_is_refused_for_its_trapper()
+    {
+        InvalidOperationException refused = Assert.Throws<InvalidOperationException>(() =>
+            ZabbixPassiveProxy.CreateBuilder("proxy-02").WithVersion("7.4").Configure(o => o.UseTrapper = false).Build());
+
+        Assert.Contains("Trapper", refused.Message + refused.InnerException?.Message, StringComparison.Ordinal);
     }
 
     // One frame to the proxy, as an agent sends it, and the reply.

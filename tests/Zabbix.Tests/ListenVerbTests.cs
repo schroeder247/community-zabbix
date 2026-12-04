@@ -21,6 +21,26 @@ public sealed class ListenVerbTests
 
     private static int PortOf(EndPoint endPoint) => ((IPEndPoint)endPoint).Port;
 
+    // Why these tests can't use IPv6 here, or null when they can. A platform can report IPv6 support and still refuse ::1 or a
+    // dual-mode socket (IPv6 turned off on the adapter, or a container without it): the listener then warns and goes on with
+    // IPv4, so a test of what IPv6 does skips rather than fails.
+    private static readonly Lazy<string?> s_noIPv6 = new(() =>
+    {
+        if (!Socket.OSSupportsIPv6) return "The host has no IPv6.";
+        try
+        {
+            using var loopback = new Socket(AddressFamily.InterNetworkV6, SocketType.Stream, ProtocolType.Tcp);
+            loopback.Bind(new IPEndPoint(IPAddress.IPv6Loopback, 0));
+            using var dual = new Socket(AddressFamily.InterNetworkV6, SocketType.Stream, ProtocolType.Tcp) { DualMode = true };
+            dual.Bind(new IPEndPoint(IPAddress.IPv6Any, 0));
+            return null;
+        }
+        catch (SocketException failure)
+        {
+            return $"The host can't bind [::1] or a dual-mode [::] socket ({failure.SocketErrorCode}).";
+        }
+    });
+
     [Fact]
     public async Task Two_listen_calls_bind_two_sockets_and_each_answers()
     {
@@ -45,7 +65,7 @@ public sealed class ListenVerbTests
     [Fact]
     public async Task ListenAnyIP_accepts_on_both_loopback_addresses_with_one_socket()
     {
-        Assert.SkipUnless(Socket.OSSupportsIPv6, "The host has no IPv6.");
+        Assert.SkipWhen(s_noIPv6.Value is not null, s_noIPv6.Value ?? string.Empty);
         await using ZabbixListener listener = ZabbixListener.CreateBuilder()
             .ListenAnyIP(0)
             .AllowPeer(IPAddress.Loopback)
@@ -64,7 +84,7 @@ public sealed class ListenVerbTests
     [Fact]
     public async Task An_address_list_in_the_options_binds_a_socket_per_address()
     {
-        Assert.SkipUnless(Socket.OSSupportsIPv6, "The host has no IPv6.");
+        Assert.SkipWhen(s_noIPv6.Value is not null, s_noIPv6.Value ?? string.Empty);
         await using ZabbixListener listener = ZabbixListener.CreateBuilder()
             .Configure(o => (o.Address, o.Port) = ("127.0.0.1,::1", 0))
             .AllowPeer(IPAddress.Loopback)
@@ -80,7 +100,7 @@ public sealed class ListenVerbTests
     [Fact]
     public async Task A_peer_reaching_a_dual_mode_socket_over_IPv4_is_admitted_by_its_IPv4_address()
     {
-        Assert.SkipUnless(Socket.OSSupportsIPv6, "The host has no IPv6.");
+        Assert.SkipWhen(s_noIPv6.Value is not null, s_noIPv6.Value ?? string.Empty);
         EndPoint? seen = null;
         await using ZabbixListener listener = ZabbixListener.CreateBuilder()
             .ListenAnyIP(0)
@@ -100,7 +120,7 @@ public sealed class ListenVerbTests
     [Fact]
     public async Task A_peer_reaching_a_dual_mode_socket_over_IPv4_is_refused_when_its_IPv4_address_is_not_allowed()
     {
-        Assert.SkipUnless(Socket.OSSupportsIPv6, "The host has no IPv6.");
+        Assert.SkipWhen(s_noIPv6.Value is not null, s_noIPv6.Value ?? string.Empty);
         await using ZabbixListener listener = ZabbixListener.CreateBuilder()
             .ListenAnyIP(0)
             .AllowPeer(IPAddress.Parse("10.0.0.5"))

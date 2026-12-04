@@ -60,6 +60,7 @@ public static class ZabbixPushAgentHostApplicationBuilderExtensions
         /// <param name="configurationSectionPath">The section's path, such as <c>Zabbix:PushAgents:web-01</c>.</param>
         /// <returns>The builder.</returns>
         /// <exception cref="ArgumentNullException"><paramref name="configurationSectionPath"/> is <see langword="null"/>.</exception>
+        /// <exception cref="InvalidOperationException">The builder's container has no <c>IConfiguration</c> to read the path from: pass the section, <c>Bind(section)</c>.</exception>
         /// <example>
         /// <code language="csharp">
         /// builder.Services.AddZabbixPushAgent("web-01").Bind("Zabbix:PushAgents:web-01");
@@ -69,6 +70,7 @@ public static class ZabbixPushAgentHostApplicationBuilderExtensions
         {
             ArgumentNullException.ThrowIfNull(builder);
             ArgumentNullException.ThrowIfNull(configurationSectionPath);
+            ZabbixSectionPath.RequireConfiguration(builder.Services, configurationSectionPath);
             builder.Services.AddOptions<ZabbixPushAgentOptions>(builder.Name).BindConfiguration(configurationSectionPath);
             return builder;
         }

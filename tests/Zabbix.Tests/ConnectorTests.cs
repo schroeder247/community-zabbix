@@ -419,4 +419,34 @@ public sealed class ConnectorTests
             await app.StopAsync(TestContext.Current.CancellationToken);
         }
     }
+
+    [Fact]
+    public async Task The_host_builder_door_binds_the_named_row_and_follows_its_reload()
+    {
+        Channel<ZabbixConnectorRecord> sink = Channel.CreateUnbounded<ZabbixConnectorRecord>();
+        IConfigurationRoot configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { ["Zabbix:Connectors:events:BearerToken"] = "first-token" }).Build();
+        (WebApplication app, Uri endpoint, _) = await HostAsync(
+            builder =>
+            {
+                builder.Configuration.AddConfiguration(configuration);
+                builder.AddZabbixConnector("events");
+            },
+            app => app.MapZabbixConnector("/zabbix/connector", "events", sink.Writer));
+        await using (app)
+        {
+            using var http = new HttpClient();
+            using HttpRequestMessage before = Post(endpoint, "first-token");
+            using HttpResponseMessage accepted = await http.SendAsync(before, TestContext.Current.CancellationToken);
+
+            configuration["Zabbix:Connectors:events:BearerToken"] = "second-token";
+            configuration.Reload();
+            using HttpRequestMessage stale = Post(endpoint, "first-token");
+            using HttpRequestMessage rotated = Post(endpoint, "second-token");
+            using HttpResponseMessage refused = await http.SendAsync(stale, TestContext.Current.CancellationToken);
+            using HttpResponseMessage taken = await http.SendAsync(rotated, TestContext.Current.CancellationToken);
+
+            Assert.Equal((HttpStatusCode.OK, HttpStatusCode.Unauthorized, HttpStatusCode.OK), (accepted.StatusCode, refused.StatusCode, taken.StatusCode));
+            await app.StopAsync(TestContext.Current.CancellationToken);
+        }
+    }
 }

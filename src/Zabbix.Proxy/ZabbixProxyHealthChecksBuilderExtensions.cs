@@ -75,7 +75,7 @@ public static class ZabbixProxyHealthChecksBuilderExtensions
             provider => [provider.GetRequiredKeyedService<ZabbixActiveProxy>(proxyName).Status], configure, failureStatus, tags, timeout, ZabbixComponentHealthChecks.Proxy,
             provider =>
             {
-                // The trapper exists only while the proxy runs, and not at all without UseTrapper: until then, the uploads decide.
+                // The trapper exists only while the proxy runs, and only when a Listen verb or UseTrapper opened one: otherwise the uploads decide.
                 ZabbixActiveProxy proxy = provider.GetRequiredKeyedService<ZabbixActiveProxy>(proxyName);
                 return () => proxy.Listener is { } trapper ? new ZabbixListenerHealthCheck(proxy.Name, ZabbixComponentHealthChecks.Proxy, () => trapper) : null;
             });

@@ -181,7 +181,7 @@ Every section is a map from a name to one row of options. A row's keys are the o
       }
     },
     "Proxies": {
-      "proxy-01": { "Server": "zbx-server-01;zbx-server-02", "Trapper": { "Port": 10052, "AllowedPeers": [ "10.0.0.0/8" ] } }
+      "proxy-01": { "Server": "zbx-server-01;zbx-server-02", "UseTrapper": true, "Trapper": { "Port": 10052, "AllowedPeers": [ "10.0.0.0/8" ] } }
     }
   }
 }
@@ -202,8 +202,9 @@ builder.Services.AddZabbixProxies(builder.Configuration);   // PushAgents with t
   `Server`. A `,` fails validation at start, because a proxy reports to one server or cluster. In code, `WithServer` sets it.
 - **A proxy's mode.** A row's `Mode` key, `Active` (the default) or `Passive`, chooses the class, as Zabbix's `ProxyMode` does. It's
   the row's, not an option of the proxy.
-- **A proxy's listener.** It's the proxy's `Trapper` subsection, the same options a push agent's `Trapper` has. A passive proxy
-  (`"Mode": "Passive"`) must also set `Version` to the server's version.
+- **A proxy's listener.** It's the proxy's `Trapper` subsection, the same options a push agent's `Trapper` has. An active proxy
+  opens it only when the row sets `"UseTrapper": true`, as a `Listen…` verb does in code. A passive proxy (`"Mode": "Passive"`)
+  always opens it, and must also set `Version` to the server's version.
 - **An agent's `Trapper`.** Without `Community.Zabbix.Proxy`, this subsection isn't bound.
 - **`KeyRules`.** On an active or passive agent, these are Zabbix's `AllowKey` and `DenyKey` lines, tried in order. Rules that don't
   parse, or that allow every key, fail validation at start.

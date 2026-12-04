@@ -637,6 +637,17 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
 - **`-MaxItems`, `-RefreshInterval` and `-AllowedLateness` on `Start-ZbxWatch`.** They set the watch plan's other members.
   `-MaxItems` also bounds the values the job holds for `Receive-Job` (4096 by default), so a long `Receive-Job -Keep` watch
   can hold more.
+- **`ZabbixProxyTaskResult.Completed(task, output)` and `Failed(task, error)`.** An `OnTask` handler answers with the task
+  in hand: the result's type is the one that answers the task's kind (`RemoteCommandResult` for a remote command,
+  `DataResult` for a data task), and its clock, time to live and parent are the task's. A task of a kind that has no result,
+  such as check-now, throws `ArgumentException`.
+- **`builder.AddZabbixConnector(name)` on the host builder.** It binds the row `Zabbix:Connectors:{name}` (the new
+  `ZabbixConfigurationSections.Connectors`), and `MapZabbixConnector(pattern, name, …)` maps the endpoint over it; a reload
+  of the row reaches the next request. The minimal-API sample uses it.
+- **Server verbs take an `EndPoint`.** `AddServer(params ReadOnlySpan<EndPoint>)` on the push and active agents and
+  `WithServer(params ReadOnlySpan<EndPoint>)` on the active proxy and the wire client take a `DnsEndPoint` or an
+  `IPEndPoint`, such as a listener's `LocalEndPoints[0]`, and throw `ArgumentException` for another kind. A `DnsEndPoint`
+  argument still binds to its own overload.
 
 ### Changed
 
@@ -1342,6 +1353,18 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
 - **Breaking:** **`ZabbixWatchJob` derives from `Job2`, not `Job`.** Only a `Job2` may give the reason for the state it
   sets, as the engine's thread job does. Starting it again does nothing; suspending, resuming and unblocking it throw
   `NotSupportedException`.
+- **Breaking:** **A conversation is `OnConnection`, and `OnRequest` is one frame in and one out.** The listener builder's
+  `OnRequest(conversation)` and `OnRequest<TService>(conversation)` are now `OnConnection`, so a lambda that only throws
+  names one contract and completion offers one parameter list. The `ZabbixListener` constructors keep their shape.
+- **Breaking:** **An active proxy opens no trapper until you ask for one.** `ZabbixProxyOptions.UseTrapper` is `false` by
+  default; a `Listen…` verb on the proxy's builder sets it, and a document row sets it with `"UseTrapper": true`. A proxy
+  that only uploads no longer binds 10051 or needs allowed peers, and a trapper asked for without one fails at start naming
+  `AllowPeer` and `UseTrapper`. A passive proxy always opens its trapper and no longer refuses `UseTrapper = false`.
+- **`Bind(path)` on a standalone builder fails at the call.** A builder whose container has no `IConfiguration`, such as
+  a `CreateBuilder`'s, throws `InvalidOperationException` naming `Bind(section)` (agents, proxies, listener, wire client).
+- **Guides name only members the SDK has.** `TryCreateClient`, the listener's handler shapes, the proxy's trapper switch
+  and the health checks' parameter list are corrected, a documentation test checks every SDK name a guide puts in
+  backticks against the public API, and the sender guide puts 8.0's `{$TRAPPER.ALLOWED_HOSTS}` first.
 
 ### Known limitations
 

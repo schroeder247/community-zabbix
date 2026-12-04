@@ -7,7 +7,7 @@ using Community.Zabbix.Connector;
 // connector's events handled by a service, and the client's health check.
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 builder.AddZabbixClient("prod");                                                     // Zabbix:Servers:prod, then ConnectionStrings:prod
-builder.Services.AddZabbixConnector(builder.Configuration.GetSection("Zabbix:Connector"));   // who may post: BearerToken, AllowedPeers
+builder.AddZabbixConnector("events");                                                // Zabbix:Connectors:events: who may post
 builder.Services.AddSingleton<ProblemLog>();
 builder.Services.AddHealthChecks().AddZabbixClient("prod");
 
@@ -21,7 +21,7 @@ app.MapGet("/hosts", async ([FromKeyedServices("prod")] ZabbixClient zabbix, Can
 });
 
 // The connector posts here; each batch goes to the service, from the request's scope.
-app.MapZabbixConnector<ProblemLog>("/zabbix/events", (log, batch, cancellationToken) => log.WriteAsync(batch, cancellationToken));
+app.MapZabbixConnector<ProblemLog>("/zabbix/events", "events", (log, batch, cancellationToken) => log.WriteAsync(batch, cancellationToken));
 
 app.MapHealthChecks("/healthz");
 

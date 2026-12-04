@@ -772,14 +772,15 @@ Community.Zabbix.ZabbixApiException.ZabbixApiException(int code, string! message
 const Community.Zabbix.ZabbixConfigurationSections.Listeners = "Listeners" -> string!
 Community.Zabbix.ZabbixApiException.ZabbixApiException(string? message) -> void
 Community.Zabbix.ZabbixApiException.ZabbixApiException(string? message, System.Exception? innerException) -> void
-Community.Zabbix.ZabbixClientOptions.Password.get -> string?
-Community.Zabbix.ZabbixClientOptions.Password.set -> void
 Community.Zabbix.ZabbixClientOptions.ApplicationName.get -> string?
 Community.Zabbix.ZabbixClientOptions.ApplicationName.set -> void
+Community.Zabbix.ZabbixClientOptions.Password.get -> string?
+Community.Zabbix.ZabbixClientOptions.Password.set -> void
 Community.Zabbix.ZabbixClientOptions.UserName.get -> string?
 Community.Zabbix.ZabbixClientOptions.UserName.set -> void
 Community.Zabbix.ZabbixMfaRequiredException.ZabbixMfaRequiredException(string? message) -> void
 Community.Zabbix.ZabbixMfaRequiredException.ZabbixMfaRequiredException(string? message, System.Exception? innerException) -> void
 Community.Zabbix.ZabbixRefusedException.ZabbixRefusedException(string? message) -> void
 Community.Zabbix.ZabbixRefusedException.ZabbixRefusedException(string? message, System.Exception? innerException) -> void
+const Community.Zabbix.ZabbixConfigurationSections.Connectors = "Connectors" -> string!
 const Community.Zabbix.ZabbixConfigurationSections.Server = "Server" -> string!

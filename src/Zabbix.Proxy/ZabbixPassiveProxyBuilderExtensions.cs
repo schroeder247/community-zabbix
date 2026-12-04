@@ -23,7 +23,8 @@ public static class ZabbixPassiveProxyBuilderExtensions
         /// <summary>
         /// Shows each configuration the server pushes to <paramref name="handler"/> before it replaces the one held, which it
         /// may refuse: <see cref="ZabbixProxyConfigurationVerdict.Refuse"/> keeps the one held, and the server reads the reason in
-        /// the proxy's <c>failed</c> answer; <see cref="ZabbixProxyConfigurationVerdict.Accepted"/> takes it. Without it, every
+        /// the proxy's <c>failed</c> answer; <see cref="ZabbixProxyConfigurationVerdict.Accepted"/> takes it. A handler that
+        /// throws is logged (event 7034) and keeps the one held, and the server reads <c>failed</c>. Without it, every
         /// configuration is taken. A later <c>OnConfiguration</c> replaces it.
         /// </summary>
         /// <param name="handler">Takes the configuration pushed and the one held, and answers whether to take it.</param>

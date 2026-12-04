@@ -935,7 +935,7 @@ public sealed class FluentApiTests
         await using ZabbixListener listener = ZabbixListener.CreateBuilder()
             .Listen(new IPEndPoint(IPAddress.Loopback, 0))
             .AllowPeer(IPAddress.Loopback)
-            .OnRequest(async (conversation, cancellationToken) =>
+            .OnConnection(async (conversation, cancellationToken) =>
             {
                 await conversation.WriteAsync("""{"response":"success","info":"first"}"""u8.ToArray(), cancellationToken);
                 await conversation.WriteAsync("""{"response":"success","info":"second"}"""u8.ToArray(), cancellationToken);

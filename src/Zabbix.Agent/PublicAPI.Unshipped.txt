@@ -535,3 +535,7 @@ Community.Zabbix.ZabbixHealthReportsPushAgentBuilderExtensions.extension<TBuilde
 Community.Zabbix.ZabbixHealthReportsPushAgentBuilderExtensions.extension<TBuilder>(TBuilder).AddHealthReports(System.Func<Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckRegistration!, bool>? predicate) -> TBuilder
 static Community.Zabbix.ZabbixHealthReportsPushAgentBuilderExtensions.AddHealthReports<TBuilder>(this TBuilder builder) -> TBuilder
 static Community.Zabbix.ZabbixHealthReportsPushAgentBuilderExtensions.AddHealthReports<TBuilder>(this TBuilder builder, System.Func<Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckRegistration!, bool>? predicate) -> TBuilder
+Community.Zabbix.ZabbixActiveAgentBuilderExtensions.extension<TBuilder>(TBuilder).AddServer(params System.ReadOnlySpan<System.Net.EndPoint!> nodes) -> TBuilder
+Community.Zabbix.ZabbixPushAgentBuilderExtensions.extension<TBuilder>(TBuilder).AddServer(params System.ReadOnlySpan<System.Net.EndPoint!> nodes) -> TBuilder
+static Community.Zabbix.ZabbixActiveAgentBuilderExtensions.AddServer<TBuilder>(this TBuilder builder, params System.ReadOnlySpan<System.Net.EndPoint!> nodes) -> TBuilder
+static Community.Zabbix.ZabbixPushAgentBuilderExtensions.AddServer<TBuilder>(this TBuilder builder, params System.ReadOnlySpan<System.Net.EndPoint!> nodes) -> TBuilder

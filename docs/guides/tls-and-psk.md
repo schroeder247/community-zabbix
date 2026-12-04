@@ -104,6 +104,7 @@ using System.Net;
 
 await using ZabbixActiveProxy proxy = ZabbixActiveProxy.CreateBuilder("proxy-01")
     .WithServer("zabbix.example")
+    .ListenAnyIP(10051)
     .AllowPeer(IPNetwork.Parse("10.0.0.0/8"))
     .WithPsk("proxy-01", proxyKey)
     .Build();

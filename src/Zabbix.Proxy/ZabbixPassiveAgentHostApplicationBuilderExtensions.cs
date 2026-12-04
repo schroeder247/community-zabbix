@@ -55,6 +55,7 @@ public static class ZabbixPassiveAgentHostApplicationBuilderExtensions
         /// <param name="configurationSectionPath">The section's path, such as <c>Zabbix:PassiveAgents:probe-01</c>.</param>
         /// <returns>The builder.</returns>
         /// <exception cref="ArgumentNullException"><paramref name="configurationSectionPath"/> is <see langword="null"/>.</exception>
+        /// <exception cref="InvalidOperationException">The builder's container has no <c>IConfiguration</c> to read the path from: pass the section, <c>Bind(section)</c>.</exception>
         /// <example>
         /// <code language="csharp">
         /// builder.Services.AddZabbixPassiveAgent("probe-01").Bind("Zabbix:PassiveAgents:probe-01");
@@ -64,6 +65,7 @@ public static class ZabbixPassiveAgentHostApplicationBuilderExtensions
         {
             ArgumentNullException.ThrowIfNull(builder);
             ArgumentNullException.ThrowIfNull(configurationSectionPath);
+            ZabbixSectionPath.RequireConfiguration(builder.Services, configurationSectionPath);
             builder.Services.AddOptions<ZabbixPassiveAgentOptions>(builder.Name).BindConfiguration(configurationSectionPath);
             return builder;
         }

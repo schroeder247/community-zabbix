@@ -22,8 +22,8 @@ namespace Community.Zabbix;
 public static class ZabbixActiveProxyServiceCollectionExtensions
 {
     /// <summary>
-    /// Registers an active proxy named <paramref name="name"/>, which the host starts and stops: a trapper on 10051 unless
-    /// set, the configuration pulled from its server, and history uploaded as <c>proxy data</c>. Registering a name again
+    /// Registers an active proxy named <paramref name="name"/>, which the host starts and stops: the configuration pulled
+    /// from its server, history uploaded as <c>proxy data</c>, and a trapper once a <c>Listen</c> verb asks for one. Registering a name again
     /// continues setting up that proxy, as <c>AddHttpClient</c> does. The proxy is the keyed service
     /// <c>GetRequiredKeyedService&lt;ZabbixActiveProxy&gt;(name)</c>.
     /// </summary>
@@ -33,14 +33,15 @@ public static class ZabbixActiveProxyServiceCollectionExtensions
     /// <exception cref="ArgumentException"><paramref name="name"/> is empty.</exception>
     /// <exception cref="ArgumentNullException"><paramref name="services"/> or <paramref name="name"/> is <see langword="null"/>.</exception>
     /// <remarks>
-    /// You must name its server with <c>WithServer</c>, and who may reach its trapper with <c>AllowPeer</c>: a proxy without
-    /// them doesn't start. This method binds no configuration: <c>Bind</c> does, and <c>AddZabbixProxies</c> binds each
+    /// You must name its server with <c>WithServer</c>, and, once a <c>Listen</c> verb opens its trapper, who may reach the
+    /// trapper with <c>AllowPeer</c>: a proxy without them doesn't start. This method binds no configuration: <c>Bind</c> does, and <c>AddZabbixProxies</c> binds each
     /// <c>Proxies:{name}</c> row of a document.
     /// </remarks>
     /// <example>
     /// <code language="csharp">
     /// builder.Services.AddZabbixActiveProxy("proxy-01")
     ///     .WithServer("zbx-server-01")
+    ///     .ListenAnyIP(10051)
     ///     .AllowPeer(IPNetwork.Parse("10.0.0.0/8"));
     /// builder.Services.AddHealthChecks().AddZabbixActiveProxy("proxy-01");
     /// </code>

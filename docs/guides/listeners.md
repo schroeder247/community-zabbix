@@ -139,22 +139,24 @@ counts and the seconds spent in `info`. A sender reads it as [Read the reply](wi
 
 A Zabbix connector (`New-ZbxConnector`, or `connector.create`) streams item values and events as newline-delimited JSON over HTTP.
 `MapZabbixConnector` maps the endpoint it posts to, in a `Microsoft.NET.Sdk.Web` project, and writes each record into a channel.
-`AddZabbixConnector` registers who may post, from code or a configuration section, and the endpoint reads it again after a reload,
-so a rotated token needs no restart:
+`AddZabbixConnector` registers who may post, under a name the endpoint takes. On the host builder, `builder.AddZabbixConnector(name)`
+binds the row `Zabbix:Connectors:{name}`, and the endpoint reads it again after a reload, so a rotated token needs no restart:
 
 ```csharp
 using System.Threading.Channels;
 using Community.Zabbix.Connector;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
-builder.Services.AddZabbixConnector(builder.Configuration.GetSection("Zabbix:Connector"));   // BearerToken, AllowedPeers
+builder.AddZabbixConnector("events");                                              // Zabbix:Connectors:events: BearerToken, AllowedPeers
 WebApplication app = builder.Build();
 
 Channel<ZabbixConnectorRecord> records = Channel.CreateBounded<ZabbixConnectorRecord>(
     new BoundedChannelOptions(10_000) { FullMode = BoundedChannelFullMode.Wait });    // Wait paces the server and loses nothing
-app.MapZabbixConnector("/zabbix/connector", records.Writer);
+app.MapZabbixConnector("/zabbix/connector", "events", records.Writer);
 await app.RunAsync();
 ```
+
+`builder.Services.AddZabbixConnector` registers the same options from code or a section you pass, with or without a name.
 
 Read `records.Reader`. Each record is a `ZabbixConnectorValue` (an item value: `ItemId`, `Host`, `Type`, `Value`, `Clock`) or a
 `ZabbixConnectorEvent` (an event: `EventId`, `Name`, `Severity`, `Hosts`, `Tags`). A value's `Value` is its text, as the API's
@@ -257,10 +259,12 @@ Console.WriteLine(string.Join(", ", listener.LocalEndPoints));
   option, and `UseLogging`, `UseTimeProvider`, and `UseMeterFactory` set its logging, clock, and meters.
 - The builder holds a container of its own, `Services`, as a proxy's and an agent's builders do: the verbs write the listener's
   options there, and the listener that `Build()` returns owns that container and disposes it.
-- `OnRequest` takes a `ZabbixRequestCallback`, one frame in and one out, or a `ZabbixConversationCallback`, for a protocol of
-  several frames. A later call replaces it. Either can take a service from the listener's container as its first parameter,
+- `OnRequest` takes a handler, one frame in and one out: a `ZabbixRequest` in, the reply's payload out. `OnConnection` takes a
+  conversation, `(ZabbixConversationContext conversation, CancellationToken ct) => …`, which owns the connection after its first
+  frame, for a protocol of several frames. A conversation that throws is logged and ends its connection. A later call of either
+  replaces the one before. Either can take a service from the listener's container as its first parameter,
   `(IntakeQueue queue, ZabbixRequest request, CancellationToken ct) => …`, resolved for each connection in a scope of its own
-  that ends with it. A service the container doesn't have is refused when the listener is built, naming it and `OnRequest`.
+  that ends with it. A service the container doesn't have is refused when the listener is built, naming it and the verb.
 - `Build()` checks the options with the rules the listener checks at start, and throws `InvalidOperationException` saying what to
   set. It runs once.
 - `StartAsync` binds the ports and starts accepting. After it, `LocalEndPoints` names each bound socket, so a listener on port
@@ -271,12 +275,12 @@ Console.WriteLine(string.Join(", ", listener.LocalEndPoints));
 
 | Piece | What it does |
 | --- | --- |
-| `ZabbixListener` | Serves one framed request per connection through a `ZabbixRequestCallback`, which receives a `ZabbixRequest` (`Payload`, `Peer`) and returns the reply's payload. A handler that throws is answered `failed` (event 6005). `CreateBuilder` builds one on Kestrel's socket transport, and its constructors take an `IConnectionListenerFactory` of your own. |
-| `ZabbixConversationCallback` | Takes the connection whole, for a protocol of several frames. `ZabbixConversationContext.Reply(handler)` is the one-frame case. |
+| `ZabbixListener` | Serves one framed request per connection through a handler, which receives a `ZabbixRequest` (`Payload`, `Peer`) and returns the reply's payload. A handler that throws is answered `failed` (event 6005). `CreateBuilder` builds one on Kestrel's socket transport, and its constructors take an `IConnectionListenerFactory` of your own. |
+| `ZabbixConversationContext` | A connection that a conversation takes whole, for a protocol of several frames: `OnConnection`, or a constructor's conversation. `ZabbixConversationContext.Reply(handler)` is the one-frame case. |
 | `ZabbixTrapper` | `Handler` writes each value into a `ChannelWriter<ZabbixValue>`. Give it a channel in `BoundedChannelFullMode.Wait` mode: a channel that drops reports a dropped value as kept. |
 | `ZabbixTrapperSource` | Pairs the trapper with its listener: a push agent's `WithTrapper`. `StartAsync` and `StopAsync` run it on its own, and its stop completes what `ReadAllAsync` reads. Read its values once. |
 | `ZabbixPassiveCheckResponder` | `Handler` answers keys from a `ZabbixItemDictionary` table. `ZabbixPassiveAgent` pairs it with its listener. |
-| `ZabbixProxyUplink` | The active proxy's side of the server conversation, over any `ZabbixExchangeCallback` ([the link](wire-client.md#the-link-beneath-the-client)). `GetConfigurationAsync(held)` pulls `proxy config` and merges it into the configuration held, over the constructor's configuration exchange when it's given one: `link.AsExchange(ZabbixExchangeOptions.AcceptLargeReplies, ZabbixProxyUplink.ConfigurationTimeout)` gives a large configuration upstream's 600 seconds once connected, `UploadAsync(page, backlog, proxyDelay)` sends a `proxy data` page, with `ZabbixProxyBacklog.More` when more waits behind it and the age of the oldest value left behind as a `TimeSpan`, and `ProbeAsync` asks a server that disabled uploads whether it has enabled them. |
+| `ZabbixProxyUplink` | The active proxy's side of the server conversation, over any exchange, one payload in and one out ([the link](wire-client.md#the-link-beneath-the-client)). `GetConfigurationAsync(held)` pulls `proxy config` and merges it into the configuration held, over the constructor's configuration exchange when it's given one: `link.AsExchange(ZabbixExchangeOptions.AcceptLargeReplies, ZabbixProxyUplink.ConfigurationTimeout)` gives a large configuration upstream's 600 seconds once connected, `UploadAsync(page, backlog, proxyDelay)` sends a `proxy data` page, with `ZabbixProxyBacklog.More` when more waits behind it and the age of the oldest value left behind as a `TimeSpan`, and `ProbeAsync` asks a server that disabled uploads whether it has enabled them. |
 | `ZabbixProxyAdmission` | `CreateAsync(configuration, protocol)` creates the admission rule for a configuration, `GetRefusalReason` says why a value is refused, and `CreateWriter` writes what one request admits to a store. |
 | `ZabbixProxyDataProviders` | Asks providers for pages and merges them. |
 | `ZabbixListenerOptions.ParseAllowedPeers()` | Reads `AllowedPeers` as the listeners read it, so you can check a list before you use it. Each entry is a `ZabbixPeer`: its `Network` is an address or a block as an `IPNetwork`, and its `HostName` a name the listener resolves at each connection. |
@@ -297,9 +301,10 @@ builder.Services.AddZabbixPushAgent("relay")
   the `Listen…` verbs, `AllowPeer`, `AllowPsk`, and the connection verbs `WithPsk`, `WithCertificate` and `WithTimeout`, which
   set what the trapper presents to a sender and leave the agent's own connection alone. `WithTrapper(port)` is
   `WithTrapper(t => t.ListenAnyIP(port))`, and `WithTrapper(section)` binds a document row's `Trapper` section.
-- A proxy's trapper listens where the proxy builder's `Listen` verbs say, `.ListenAnyIP(10051).AllowPeer(…)`, and a `Listen`
-  verb turns the trapper on. Its other options are the proxy options' `Trapper`, which `Configure` sets and the document row's
-  `Trapper` section binds.
+- An active proxy opens no trapper unless you ask for one: a `Listen` verb on its builder, `.ListenAnyIP(10051).AllowPeer(…)`,
+  turns it on and says where it listens, and so does `UseTrapper` set to `true`, which a document row's `UseTrapper` key sets. A
+  passive proxy always opens its trapper, since its server reaches it there. The trapper's other options are the proxy options'
+  `Trapper`, which `Configure` sets and the document row's `Trapper` section binds.
 - Every registration calls `AddZabbixSocketTransport`, which registers the transport under its own service key,
   `ZabbixListener.TransportKey`. To replace it, register another `IConnectionListenerFactory` under that key. A class you construct
   builds the transport itself.
@@ -336,7 +341,8 @@ builder.AddZabbixListener("intake").OnRequest(new ZabbixTrapper(intake.Writer).H
 
 `AddZabbixListener(name)` on `services.AddHealthChecks()` adds `zabbix-listener-{name}`, with the `zabbix` and `listener` tags. It's
 healthy while the listener accepts connections, and reports `failureStatus`, `Unhealthy` unless you pass another, before the host
-starts it and after it stops. `name`, `tags` and `timeout` work as on the other checks.
+starts it and after it stops. `name`, `failureStatus`, `tags` and `timeout` are the parameters every Zabbix health check takes, in
+that order, as `AddCheck` has them.
 
 ```csharp
 builder.Services.AddHealthChecks().AddZabbixListener("intake");

@@ -44,6 +44,7 @@ namespace Community.Zabbix;
 /// <code language="csharp">
 /// await using ZabbixActiveProxy proxy = ZabbixActiveProxy.CreateBuilder("proxy-01")
 ///     .WithServer("zbx-server-01")
+///     .ListenAnyIP(10051)
 ///     .AllowPeer(IPNetwork.Parse("10.0.0.0/8"))
 ///     .Build();
 /// await proxy.StartAsync();
@@ -140,6 +141,7 @@ public class ZabbixActiveProxy : ZabbixComponent
     /// <code language="csharp">
     /// await using ZabbixActiveProxy proxy = ZabbixActiveProxy.CreateBuilder("proxy-01")
     ///     .WithServer("zbx-server-01;zbx-server-02")
+    ///     .ListenAnyIP(10051)
     ///     .AllowPeer(IPNetwork.Parse("10.0.0.0/8"))
     ///     .UseEntityFrameworkStore(db =&gt; db.UseSqlite("Data Source=proxy.db"))
     ///     .Build();

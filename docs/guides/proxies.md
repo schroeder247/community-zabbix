@@ -21,6 +21,7 @@ using System.Net;
 
 await using ZabbixActiveProxy proxy = ZabbixActiveProxy.CreateBuilder("proxy-01")
     .WithServer("zbx-server-01")
+    .ListenAnyIP(10051)
     .AllowPeer(IPNetwork.Parse("10.0.0.0/8"))
     .Configure(o => o.OfflineBuffer = TimeSpan.FromHours(24))
     .Build();
@@ -29,15 +30,18 @@ await proxy.StartAsync();
 
 - `CreateBuilder` takes the proxy's name as the server knows it.
 - `WithServer` sets the server the proxy reports to.
-- `AllowPeer` says who may reach the proxy's trapper: an `IPNetwork`, an `IPAddress`, or a DNS name. The trapper listens on 10051
-  unless a `Listen…` verb says where (`ListenAnyIP(10052)`), and follows the rules in [Choose who may connect](listeners.md#choose-who-may-connect).
+- `ListenAnyIP` opens the proxy's trapper, where agents and senders reach it, and says where it listens: here 10051 on every
+  interface. Without a `Listen…` verb an active proxy opens no trapper and only uploads what its providers and stores hold.
+- `AllowPeer` says who may reach the trapper: an `IPNetwork`, an `IPAddress`, or a DNS name. A trapper that names no peer fails
+  the start, and the message names `AllowPeer` and `UseTrapper`. It follows the rules in
+  [Choose who may connect](listeners.md#choose-who-may-connect).
 - `Build()` checks the options with the rules a host checks at start, and throws `InvalidOperationException` saying what to set.
 
 For its configuration, the proxy:
 
 - Pulls `proxy config` at once when it starts and every `ConfigurationInterval`, and merges each delta into what it holds.
 - Makes no call to the server in `StartAsync`, which returns once the proxy runs, so an application's own endpoints don't wait on
-  Zabbix. The trapper opens with the start. Until the first configuration arrives, every value sent to it is refused with "failed",
+  Zabbix. The trapper, when it has one, opens with the start. Until the first configuration arrives, every value sent to it is refused with "failed",
   `active checks` fails for every host, the proxy's health check reports Degraded, and `Status.LastConfigured` is `null`. A batch
   job or a test that needs the configuration before it goes on sets `WaitForServerAtStart`: `StartAsync` then waits for the server's
   first answer. A configuration is admitted before it returns. A refusal, such as the closed connection of a server that doesn't
@@ -78,6 +82,7 @@ using System.Net;
 
 await using ZabbixActiveProxy proxy = ZabbixActiveProxy.CreateBuilder("proxy-01")
     .WithServer("zbx-server-01;zbx-server-02")                    // one cluster: its nodes, in the order they're tried
+    .ListenAnyIP(10051)
     .AllowPeer(IPNetwork.Parse("10.0.0.0/8"))
     .Build();
 ```
@@ -94,6 +99,7 @@ using System.Net;
 
 await using ZabbixActiveProxy proxy = ZabbixActiveProxy.CreateBuilder("proxy-01")
     .WithServer("zbx-server-01;zbx-server-02")
+    .ListenAnyIP(10051)
     .AllowPeer(IPNetwork.Parse("10.0.0.0/8"))
     .ConfigureResilience(resilience => resilience.Config.Retry.MaxDelay = TimeSpan.FromMinutes(5))
     .Build();
@@ -164,6 +170,7 @@ using Microsoft.EntityFrameworkCore;
 
 await using ZabbixActiveProxy proxy = ZabbixActiveProxy.CreateBuilder("proxy-01")
     .WithServer("zbx-server-01")
+    .ListenAnyIP(10051)
     .AllowPeer(IPNetwork.Parse("10.0.0.0/8"))
     .UseEntityFrameworkStore(db => db.UseNpgsql(connectionString))
     .Build();
@@ -183,18 +190,19 @@ using System.Net;
 
 await using ZabbixActiveProxy proxy = ZabbixActiveProxy.CreateBuilder("proxy-01")
     .WithServer("zbx-server-01")
+    .ListenAnyIP(10051)
     .AllowPeer(IPNetwork.Parse("10.0.0.0/8"))
     .OnTask((task, cancellationToken) => ValueTask.FromResult(task.Type == ZabbixProxyTaskType.RemoteCommand
-        ? new ZabbixProxyTaskResult(ZabbixProxyTaskType.RemoteCommandResult, task.Clock, task.Ttl, ZabbixProxyTaskResultStatus.Completed, "done", task.ParentTaskId ?? 0UL)
+        ? ZabbixProxyTaskResult.Completed(task, "done")
         : null))                                                  // a check-now task has no result
     .Build();
 ```
 
 | Verb | On | What it does |
 | --- | --- | --- |
-| `OnTask` | Both | Runs a task the server hands back, and returns the result to upload, or `null` for a task that has none, such as check-now. Without it, tasks are only logged (event 7015). A handler that throws is logged (event 7018), and a remote command is reported as failed. |
+| `OnTask` | Both | Runs a task the server hands back, and returns the result to upload, or `null` for a task that has none, such as check-now. `ZabbixProxyTaskResult.Completed(task, output)` and `Failed(task, error)` make the result, with the type that answers the task's kind and the task's clock, time to live and parent. Without it, tasks are only logged (event 7015). A handler that throws is logged (event 7018), and a remote command is reported as failed. |
 | `AddProvider` | Both | Adds a page of your own values to each upload. A provider that throws is skipped for that turn (event 7017). |
-| `OnConfiguration` | Passive | Can veto a pushed configuration: return `ZabbixProxyConfigurationVerdict.Refuse(reason)`, or `ZabbixProxyConfigurationVerdict.Accepted` to take it. A veto keeps the configuration held, and the server reads the reason (event 7032). |
+| `OnConfiguration` | Passive | Can veto a pushed configuration: return `ZabbixProxyConfigurationVerdict.Refuse(reason)`, or `ZabbixProxyConfigurationVerdict.Accepted` to take it. A veto keeps the configuration held, and the server reads the reason (event 7032). A handler that throws keeps it too, and is logged (event 7034). |
 | `OnStatistics` | Both | Answers `zabbix.stats` for the internal statistics: the handler takes the request, a `ZabbixProxyStatisticsRequest`, and returns a `ZabbixServerStatistics`, written as the wire client reads it. Without it, the reply's `data` is empty. |
 | `OnQueue` | Both | Answers `zabbix.stats` for the queue (the request's `Type` is `Queue`): the handler takes the request, with the queue's `From` and `To`, and returns the count. Without it, the reply's `data` is empty. |
 
@@ -213,6 +221,7 @@ HostApplicationBuilder builder = Host.CreateApplicationBuilder(args);
 builder.Services.AddScoped<ITaskRunner, TaskRunner>();
 builder.Services.AddZabbixActiveProxy("proxy-01")
     .WithServer("zbx-server-01")
+    .ListenAnyIP(10051)
     .AllowPeer(IPNetwork.Parse("10.0.0.0/8"))
     .OnTask((ITaskRunner runner, ZabbixProxyTask task, CancellationToken cancellationToken) => runner.RunAsync(task, cancellationToken));
 await builder.Build().RunAsync();
@@ -301,7 +310,7 @@ make `Build()` throw `InvalidOperationException`, or `StartAsync` on a proxy you
 | `MaxItems` | 100,000 | The store's cap, in values. |
 | `FullMode` | `DropOldest` | What a full store does. See [Stores](stores.md#set-a-policy). |
 | `Trapper` | Port 10051 | The listener for agents and senders, and for the server on a passive proxy. The `Listen…` verbs, `AllowPeer`, and `AllowPsk` set it. See [Set a listener's options](listeners.md#set-a-listeners-options). |
-| `UseTrapper` | `true` | Active only. `false` opens no trapper: the proxy takes nothing from agents or senders, and uploads what its providers and stores hold, as Zabbix's with `StartTrappers=0`. The trapper's options aren't validated then, so it needs no allowed peers. A passive proxy refuses to start without it. |
+| `UseTrapper` | `false` | Active only. `true` opens the trapper, as a `Listen…` verb does; a document row sets it with its `UseTrapper` key. `false` opens no trapper: the proxy takes nothing from agents or senders, and uploads what its providers and stores hold, as Zabbix's with `StartTrappers=0`. The trapper's options aren't validated then, so it needs no allowed peers. A passive proxy always opens its trapper. |
 
 ## In an application with a host
 
@@ -315,6 +324,7 @@ HostApplicationBuilder builder = Host.CreateApplicationBuilder(args);
 
 builder.Services.AddZabbixActiveProxy("proxy-01")
     .WithServer("zbx-server-01")
+    .ListenAnyIP(10051)
     .AllowPeer(IPNetwork.Parse("10.0.0.0/8"));
 
 builder.Services.AddZabbixPassiveProxy("dmz-proxy")
@@ -353,7 +363,7 @@ you chain. `builder.AddZabbixProxies()` registers every row this way. See
 [Register from the host builder](configuration.md#register-from-the-host-builder).
 
 ```csharp
-builder.AddZabbixActiveProxy("proxy-01").AllowPeer(IPNetwork.Parse("10.0.0.0/8"));
+builder.AddZabbixActiveProxy("proxy-01").ListenAnyIP(10051).AllowPeer(IPNetwork.Parse("10.0.0.0/8"));
 ```
 
 ## Use it from PowerShell

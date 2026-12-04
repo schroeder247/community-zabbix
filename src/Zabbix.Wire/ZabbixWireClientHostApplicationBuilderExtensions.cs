@@ -84,6 +84,7 @@ public static class ZabbixWireClientHostApplicationBuilderExtensions
         /// <param name="configurationSectionPath">The section's path, such as <c>Zabbix:WireClients:trapper</c>.</param>
         /// <returns>The builder.</returns>
         /// <exception cref="ArgumentNullException"><paramref name="configurationSectionPath"/> is <see langword="null"/>.</exception>
+        /// <exception cref="InvalidOperationException">The builder's container has no <c>IConfiguration</c> to read the path from: pass the section, <c>Bind(section)</c>.</exception>
         /// <example>
         /// <code language="csharp">
         /// builder.Services.AddZabbixWireClient("trapper").Bind("Zabbix:WireClients:trapper");
@@ -93,6 +94,7 @@ public static class ZabbixWireClientHostApplicationBuilderExtensions
         {
             ArgumentNullException.ThrowIfNull(builder);
             ArgumentNullException.ThrowIfNull(configurationSectionPath);
+            ZabbixSectionPath.RequireConfiguration(builder.Services, configurationSectionPath);
             builder.Services.AddOptions<ZabbixWireClientOptions>(builder.Name).BindConfiguration(configurationSectionPath);
             return builder;
         }

@@ -56,6 +56,7 @@ public static class ZabbixListenerHostApplicationBuilderExtensions
         /// <param name="configurationSectionPath">The section's path, such as <c>Zabbix:Listeners:intake</c>.</param>
         /// <returns>The builder.</returns>
         /// <exception cref="ArgumentNullException"><paramref name="configurationSectionPath"/> is <see langword="null"/>.</exception>
+        /// <exception cref="InvalidOperationException">The builder's container has no <c>IConfiguration</c> to read the path from: pass the section, <c>Bind(section)</c>.</exception>
         /// <example>
         /// <code language="csharp">
         /// builder.Services.AddZabbixListener("intake").Bind("Zabbix:Listeners:intake");
@@ -65,6 +66,7 @@ public static class ZabbixListenerHostApplicationBuilderExtensions
         {
             ArgumentNullException.ThrowIfNull(builder);
             ArgumentNullException.ThrowIfNull(configurationSectionPath);
+            ZabbixSectionPath.RequireConfiguration(builder.Services, configurationSectionPath);
             builder.Services.AddOptions<ZabbixListenerOptions>(builder.Name).BindConfiguration(configurationSectionPath);
             return builder;
         }

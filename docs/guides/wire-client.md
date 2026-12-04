@@ -56,9 +56,11 @@ A returned `ZabbixSenderResponse` means the server took every frame.
 
 A value the server refused isn't an exception; `Failed` counts it. If `Failed` is above 0, check that:
 
+- Your address is in the item's allowed hosts (`trapper_hosts`). On Zabbix 8.0 a new trapper item's allowed hosts are
+  `{$TRAPPER.ALLOWED_HOSTS}`, which is `127.0.0.1,::1` unless you change the macro, so a sender on another machine is refused
+  until you do. An empty list denies every host on 8.0 and admits every host on 7.x.
 - The host and the key exist.
 - The value has the item's type.
-- Your address is in the item's allowed hosts (`trapper_hosts`).
 - The server has loaded the item. A new item reaches its configuration cache at the next `CacheUpdateFrequency` refresh.
 
 ### Handle failures
@@ -413,7 +415,7 @@ await wire.SendAsync("web-01", new ZabbixItemKey<long>("app.requests"), 42);
 - `AddZabbixWireClient` returns an `IZabbixWireClientBuilder`, which takes the verbs of [Create a client](#create-a-client) except
   `UseLogging`, `UseTimeProvider`, and `UseMeterFactory`: the client uses the container's logging, clock, and meters.
 - `IZabbixWireClientFactory.CreateClient(name)` returns the client registered under the name, built once and shared. It throws
-  `KeyNotFoundException` for a name nobody registered, and `TryCreate` asks first.
+  `KeyNotFoundException` for a name nobody registered, and `TryCreateClient` asks first.
 - The container owns the client. A `Dispose` or `DisposeAsync` on the client it hands out leaves it running for everyone else, as
   disposing an `HttpClient` from `IHttpClientFactory` leaves its handler, and the container disposes it at shutdown.
 - The client is also a keyed singleton: `[FromKeyedServices("prod")] ZabbixWireClient wire`.

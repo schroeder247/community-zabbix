@@ -1036,3 +1036,5 @@ Community.Zabbix.ZabbixWireClientHostApplicationBuilderExtensions.extension<TBui
 static Community.Zabbix.ZabbixWireClientHostApplicationBuilderExtensions.AddZabbixWireClient(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder, string! name) -> Community.Zabbix.IZabbixWireClientBuilder!
 static Community.Zabbix.ZabbixWireClientHostApplicationBuilderExtensions.AddZabbixWireClients(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder) -> Microsoft.Extensions.Hosting.IHostApplicationBuilder!
 static Community.Zabbix.ZabbixWireClientHostApplicationBuilderExtensions.Bind<TBuilder>(this TBuilder builder, string! configurationSectionPath) -> TBuilder
+Community.Zabbix.ZabbixWireClientBuilderExtensions.extension<TBuilder>(TBuilder).WithServer(params System.ReadOnlySpan<System.Net.EndPoint!> nodes) -> TBuilder
+static Community.Zabbix.ZabbixWireClientBuilderExtensions.WithServer<TBuilder>(this TBuilder builder, params System.ReadOnlySpan<System.Net.EndPoint!> nodes) -> TBuilder

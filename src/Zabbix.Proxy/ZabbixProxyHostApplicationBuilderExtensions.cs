@@ -33,7 +33,7 @@ public static class ZabbixProxyHostApplicationBuilderExtensions
     /// { "ConnectionStrings": { "proxy-01": "zbx-server-01" } }
     /// </code>
     /// <code language="csharp">
-    /// builder.AddZabbixActiveProxy("proxy-01").AllowPeer(IPNetwork.Parse("10.0.0.0/8"));
+    /// builder.AddZabbixActiveProxy("proxy-01").ListenAnyIP(10051).AllowPeer(IPNetwork.Parse("10.0.0.0/8"));
     /// </code>
     /// </example>
     public static IZabbixActiveProxyBuilder AddZabbixActiveProxy(this IHostApplicationBuilder builder, string name)
@@ -85,6 +85,7 @@ public static class ZabbixProxyHostApplicationBuilderExtensions
         /// <param name="configurationSectionPath">The section's path, such as <c>Zabbix:Proxies:proxy-01</c>.</param>
         /// <returns>The builder.</returns>
         /// <exception cref="ArgumentNullException"><paramref name="configurationSectionPath"/> is <see langword="null"/>.</exception>
+        /// <exception cref="InvalidOperationException">The builder's container has no <c>IConfiguration</c> to read the path from: pass the section, <c>Bind(section)</c>.</exception>
         /// <example>
         /// <code language="csharp">
         /// builder.Services.AddZabbixActiveProxy("proxy-01").Bind("Zabbix:Proxies:proxy-01");
@@ -94,6 +95,7 @@ public static class ZabbixProxyHostApplicationBuilderExtensions
         {
             ArgumentNullException.ThrowIfNull(builder);
             ArgumentNullException.ThrowIfNull(configurationSectionPath);
+            ZabbixSectionPath.RequireConfiguration(builder.Services, configurationSectionPath);
             builder.Services.AddOptions<ZabbixProxyOptions>(builder.Name).BindConfiguration(configurationSectionPath);
             return builder;
         }

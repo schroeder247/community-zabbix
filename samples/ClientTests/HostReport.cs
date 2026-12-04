@@ -53,7 +53,7 @@ internal sealed class HostReport(ZabbixClient zabbix)
     /// An agent for <paramref name="hostName"/> that sends <paramref name="busyCount"/> to <paramref name="server"/> every
     /// minute. The caller adds what its host gives it, a clock, logging and meters, and builds it.
     /// </summary>
-    public static ZabbixPushAgentBuilder Agent(string hostName, DnsEndPoint server, Func<long> busyCount)
+    public static ZabbixPushAgentBuilder Agent(string hostName, EndPoint server, Func<long> busyCount)
         => ZabbixPushAgent.CreateBuilder(hostName)
             .AddServer(server)
             .AddPoll(BusyHostsKey, TimeSpan.FromMinutes(1), busyCount);

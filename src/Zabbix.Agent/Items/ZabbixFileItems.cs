@@ -138,11 +138,18 @@ public sealed class ZabbixFileItems : ZabbixItemProvider
         // The newlines in the file: an empty line counts, a last line without one does not.
         FileStream file = Open(name);
         await using System.Runtime.CompilerServices.ConfiguredAsyncDisposable closing = file.ConfigureAwait(false);
-        byte[] buffer = new byte[65536];
-        ulong lines = 0;
-        int read;
-        while ((read = await file.ReadAsync(buffer, cancellationToken).ConfigureAwait(false)) > 0) lines += (ulong)buffer.AsSpan(0, read).Count((byte)'\n');
-        return ZabbixItemSet.Integer(lines);
+        byte[] buffer = System.Buffers.ArrayPool<byte>.Shared.Rent(65536);              // a scratch buffer per call, from the pool
+        try
+        {
+            ulong lines = 0;
+            int read;
+            while ((read = await file.ReadAsync(buffer, cancellationToken).ConfigureAwait(false)) > 0) lines += (ulong)buffer.AsSpan(0, read).Count((byte)'\n');
+            return ZabbixItemSet.Integer(lines);
+        }
+        finally
+        {
+            System.Buffers.ArrayPool<byte>.Shared.Return(buffer);
+        }
     }
 
     private static string FileTime(ZabbixItemKey key)
@@ -271,12 +278,19 @@ public sealed class ZabbixFileItems : ZabbixItemProvider
     {
         uint crc = 0;
         long length = 0;
-        byte[] buffer = new byte[65536];
-        int read;
-        while ((read = await data.ReadAsync(buffer, cancellationToken).ConfigureAwait(false)) > 0)
+        byte[] buffer = System.Buffers.ArrayPool<byte>.Shared.Rent(65536);
+        try
         {
-            foreach (byte b in buffer.AsSpan(0, read)) crc = (crc << 8) ^ s_cksumTable[(int)((crc >> 24) ^ b)];
-            length += read;
+            int read;
+            while ((read = await data.ReadAsync(buffer, cancellationToken).ConfigureAwait(false)) > 0)
+            {
+                foreach (byte b in buffer.AsSpan(0, read)) crc = (crc << 8) ^ s_cksumTable[(int)((crc >> 24) ^ b)];
+                length += read;
+            }
+        }
+        finally
+        {
+            System.Buffers.ArrayPool<byte>.Shared.Return(buffer);
         }
         for (long n = length; n != 0; n >>= 8) crc = (crc << 8) ^ s_cksumTable[(int)((crc >> 24) ^ (byte)(n & 0xFF))];
         return ~crc;
@@ -744,14 +758,21 @@ public sealed class ZabbixFileItems : ZabbixItemProvider
         FileStream file = Open(name);
         await using System.Runtime.CompilerServices.ConfiguredAsyncDisposable closing = file.ConfigureAwait(false);
         using var memory = new MemoryStream();
-        byte[] buffer = new byte[65536];
-        int read;
-        while ((read = await file.ReadAsync(buffer, cancellationToken).ConfigureAwait(false)) > 0)
+        byte[] buffer = System.Buffers.ArrayPool<byte>.Shared.Rent(65536);
+        try
         {
-            if (memory.Length + read > MaxContents) throw TooLarge();
-            await memory.WriteAsync(buffer.AsMemory(0, read), cancellationToken).ConfigureAwait(false);
+            int read;
+            while ((read = await file.ReadAsync(buffer, cancellationToken).ConfigureAwait(false)) > 0)
+            {
+                if (memory.Length + read > MaxContents) throw TooLarge();
+                await memory.WriteAsync(buffer.AsMemory(0, read), cancellationToken).ConfigureAwait(false);
+            }
+            return memory.ToArray();
         }
-        return memory.ToArray();
+        finally
+        {
+            System.Buffers.ArrayPool<byte>.Shared.Return(buffer);
+        }
     }
 
     // The file's lines as they are read, so a search of a large log holds one line and stops at its match. A line ends at

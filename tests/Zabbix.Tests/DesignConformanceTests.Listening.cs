@@ -116,4 +116,42 @@ public sealed partial class DesignConformanceTests
 
         Assert.True(proxy.Options.UseTrapper);
     }
+
+    [Fact]
+    public async Task An_active_proxy_opens_no_trapper_until_a_listen_verb_asks_for_one()
+    {
+        // ADR 0019: a Listen verb on the proxy's builder turns its trapper on. Without one, a proxy that only uploads needs
+        // no allowed peers and binds no port.
+        await using ZabbixActiveProxy proxy = ZabbixActiveProxy.CreateBuilder("proxy-01").WithServer("127.0.0.1:9").Build();
+        await proxy.StartAsync(TestContext.Current.CancellationToken);
+
+        Assert.False(proxy.Options.UseTrapper);
+        Assert.Null(proxy.Listener);
+        await proxy.StopAsync(TestContext.Current.CancellationToken);
+    }
+
+    [Fact]
+    public void A_trapper_asked_for_without_an_allowed_peer_is_refused_naming_AllowPeer_and_UseTrapper()
+    {
+        InvalidOperationException refused = Assert.Throws<InvalidOperationException>(() =>
+            ZabbixActiveProxy.CreateBuilder("proxy-01").WithServer("127.0.0.1:9").ListenLocalhost(10077).Build());
+
+        string message = refused.Message + refused.InnerException?.Message;
+        Assert.Contains("AllowPeer", message, StringComparison.Ordinal);
+        Assert.Contains("UseTrapper", message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_request_handler_and_a_conversation_have_a_verb_each()
+    {
+        // One frame in and one out is OnRequest; owning the connection is OnConnection, so a lambda that only throws
+        // still names one contract.
+        string[] verbs = [.. typeof(ZabbixListenerBuilderExtensions).GetMethods()
+            .Where(method => method.Name is "OnRequest" or "OnConnection")
+            .Select(method => $"{method.Name}:{method.GetParameters()[1].ParameterType.GetGenericArguments().Any(type => type == typeof(ZabbixConversationContext))}")];
+        Assert.Equal(["OnConnection:True", "OnConnection:True", "OnRequest:False", "OnRequest:False"], verbs.Order());
+
+        ZabbixListenerBuilder builder = ZabbixListener.CreateBuilder().OnRequest((request, cancellationToken) => throw new InvalidOperationException());
+        Assert.NotNull(builder);
+    }
 }

@@ -2,6 +2,7 @@
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.Diagnostics.CodeAnalysis;
 using System.Net;
+using System.Runtime.CompilerServices;
 using Community.Zabbix.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -51,7 +52,24 @@ public static class ZabbixActiveProxyBuilderExtensions
         /// <param name="nodes">The server's nodes, in failover order.</param>
         /// <returns>The builder.</returns>
         /// <exception cref="ArgumentException">No node, a node named twice, or a node that isn't a host and port.</exception>
+        // An empty call, WithServer(), is the host-name form's: the endpoint form is for what a listener hands out.
+        [OverloadResolutionPriority(1)]
         public TBuilder WithServer(params ReadOnlySpan<DnsEndPoint> nodes)
+        {
+            ArgumentNullException.ThrowIfNull(builder);
+            string text = ZabbixServerActiveText.Destination(nodes, nameof(nodes));
+            builder.Services.Configure<ZabbixProxyOptions>(builder.Name, options => options.Server = text);
+            return builder;
+        }
+
+        /// <summary>
+        /// Sets the server the proxy reports to, as <c>WithServer(params ReadOnlySpan&lt;DnsEndPoint&gt;)</c> does. Takes a <see cref="DnsEndPoint"/> or an <see cref="IPEndPoint"/>, such as a
+        /// listener's <c>LocalEndPoints[0]</c>, for each node.
+        /// </summary>
+        /// <param name="nodes">The nodes, in failover order: each a <see cref="DnsEndPoint"/> or an <see cref="IPEndPoint"/>.</param>
+        /// <returns>The builder.</returns>
+        /// <exception cref="ArgumentException">No node, a node that is neither a <see cref="DnsEndPoint"/> nor an <see cref="IPEndPoint"/>, a node named twice, or a node on port 0.</exception>
+        public TBuilder WithServer(params ReadOnlySpan<EndPoint> nodes)
         {
             ArgumentNullException.ThrowIfNull(builder);
             string text = ZabbixServerActiveText.Destination(nodes, nameof(nodes));

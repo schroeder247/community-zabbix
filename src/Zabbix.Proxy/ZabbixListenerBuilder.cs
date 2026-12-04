@@ -95,7 +95,7 @@ public sealed class ZabbixListenerBuilder : IZabbixListenerBuilder
     /// </summary>
     /// <returns>The listener, which you must dispose. <see cref="ZabbixListener.StartAsync"/> binds it and starts accepting.</returns>
     /// <exception cref="InvalidOperationException">
-    /// <see cref="Build"/> ran before, no <c>OnRequest</c> says what answers a request, or the options don't validate: the
+    /// <see cref="Build"/> ran before, no <c>OnRequest</c> or <c>OnConnection</c> says what answers a request, or the options don't validate: the
     /// message says what to set, and the <see cref="OptionsValidationException"/> inside holds each failure.
     /// </exception>
     public ZabbixListener Build()
@@ -106,7 +106,7 @@ public sealed class ZabbixListenerBuilder : IZabbixListenerBuilder
         return Hosting.ZabbixOptionsCheck.Build("The listener", () => _services.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true }), container =>
         {
             if (container.GetRequiredService<IOptionsMonitor<ZabbixListenerOptions>>().Get(Name).Conversation is null)
-                throw new InvalidOperationException("The listener can't be built as it's set: OnRequest says what answers a request.");
+                throw new InvalidOperationException("The listener can't be built as it's set: OnRequest or OnConnection says what answers a request.");
             ZabbixListener listener = container.GetRequiredKeyedService<ZabbixListener>(Name);
             listener.OwnContainer(container);
             return listener;

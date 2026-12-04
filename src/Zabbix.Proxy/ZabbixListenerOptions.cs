@@ -125,7 +125,7 @@ public class ZabbixListenerOptions : IValidatableObject
     internal ZabbixAllowedPeers Allowed() => ZabbixAllowedPeers.Parse(string.Join(',', AllowedPeers), null);
 
     /// <summary>
-    /// What answers a connection of a listener <c>AddZabbixListener</c> registered, which its <c>OnRequest</c> sets; code
+    /// What answers a connection of a listener <c>AddZabbixListener</c> registered, which its <c>OnRequest</c> or <c>OnConnection</c> sets; code
     /// only, never bound. A trapper, a passive agent and a proxy answer with their own and leave it unset.
     /// </summary>
     internal ZabbixConversationCallback? Conversation { get; set; }

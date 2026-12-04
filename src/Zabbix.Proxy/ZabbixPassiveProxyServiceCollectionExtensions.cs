@@ -59,6 +59,7 @@ public static class ZabbixPassiveProxyServiceCollectionExtensions
         services.AddZabbixWireTelemetry();                                                 // the host's meter factory and the wire's telemetry, as every Add* registers them
         services.AddOptions<ZabbixProxyOptions>(name)
             .Validate(options => options.Version is not null, ZabbixProxyOptions.PassiveVersionRequired)
+            .PostConfigure(options => options.UseTrapper = true)                         // the server reaches a passive proxy on its trapper
             .ValidateOnStart();
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IValidateOptions<ZabbixProxyOptions>, ZabbixProxyOptionsValidator>());
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IValidateOptions<ZabbixProxyOptions>, ZabbixProxyProtocolValidator>());

@@ -51,7 +51,8 @@ namespace Community.Zabbix;
 /// <c>AddZabbixWireClients</c>; <c>PushAgents</c> by <c>Zabbix.Agent</c>'s
 /// <c>AddZabbixAgents</c> and <c>Zabbix.Proxy</c>'s <c>AddZabbixProxies</c>; <c>ActiveAgents</c> by
 /// <c>AddZabbixAgents</c> only; <c>PassiveAgents</c>, <c>Proxies</c> and an agent's <c>Trapper</c> by
-/// <c>Zabbix.Proxy</c>'s <c>AddZabbixProxies</c> only. In <c>ServerActive</c>, <c>;</c> separates the HA nodes of
+/// <c>Zabbix.Proxy</c>'s <c>AddZabbixProxies</c> only; <c>Listeners</c> and <c>Connectors</c> by the host builder's
+/// <c>AddZabbixListener(name)</c> and <c>AddZabbixConnector(name)</c>. In <c>ServerActive</c>, <c>;</c> separates the HA nodes of
 /// one destination and <c>,</c> one destination from another; a proxy's <c>Mode</c> is <c>Active</c> by default.
 /// </example>
 public static class ZabbixConfigurationSections
@@ -93,8 +94,14 @@ public static class ZabbixConfigurationSections
     public const string Listeners = "Listeners";
 
     /// <summary>
+    /// The key of the connectors map; bound only by <c>Zabbix.Proxy</c>'s <c>AddZabbixConnector(name)</c> on the host builder: who
+    /// may post to the endpoint <c>MapZabbixConnector</c> maps under that name.
+    /// </summary>
+    public const string Connectors = "Connectors";
+
+    /// <summary>
     /// The keys of every map, by which each root tells the document from the host's whole configuration passed in its
     /// place: a configuration that holds none of them but a <see cref="Section"/> is read from that section.
     /// </summary>
-    internal static IReadOnlyList<string> Maps { get; } = [Servers, WireClients, PushAgents, ActiveAgents, PassiveAgents, Proxies, Listeners];
+    internal static IReadOnlyList<string> Maps { get; } = [Servers, WireClients, PushAgents, ActiveAgents, PassiveAgents, Proxies, Listeners, Connectors];
 }

@@ -30,6 +30,53 @@ public sealed record ZabbixProxyTaskResult
         ParentTaskId = parentTaskId;
     }
 
+    /// <summary>
+    /// Creates the result of a task that ran: its type is the one that answers the task's kind
+    /// (<see cref="ZabbixProxyTaskType.RemoteCommandResult"/> for a remote command, <see cref="ZabbixProxyTaskType.DataResult"/>
+    /// for a data task), and its clock, time to live and parent are the task's, as Zabbix's proxy echoes them.
+    /// </summary>
+    /// <param name="task">The task the server handed over.</param>
+    /// <param name="output">What the command wrote, or <see langword="null"/> for nothing.</param>
+    /// <returns>The result to return from <c>OnTask</c>.</returns>
+    /// <exception cref="ArgumentException"><paramref name="task"/> is of a kind that has no result, such as check-now or close-problem.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="task"/> is <see langword="null"/>.</exception>
+    /// <example>
+    /// <code language="csharp">
+    /// builder.OnTask((task, ct) =&gt; ValueTask.FromResult&lt;ZabbixProxyTaskResult?&gt;(ZabbixProxyTaskResult.Completed(task, "done")));
+    /// </code>
+    /// </example>
+    public static ZabbixProxyTaskResult Completed(ZabbixProxyTask task, string? output)
+        => For(task, ZabbixProxyTaskResultStatus.Completed, output);
+
+    /// <summary>
+    /// Creates the result of a task that failed or couldn't run, with the same type, clock, time to live and parent as
+    /// <see cref="Completed"/> gives.
+    /// </summary>
+    /// <param name="task">The task the server handed over.</param>
+    /// <param name="error">Why it failed, which the server shows as the command's result.</param>
+    /// <returns>The result to return from <c>OnTask</c>.</returns>
+    /// <exception cref="ArgumentException"><paramref name="task"/> is of a kind that has no result, such as check-now or close-problem, or <paramref name="error"/> is empty.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="task"/> or <paramref name="error"/> is <see langword="null"/>.</exception>
+    public static ZabbixProxyTaskResult Failed(ZabbixProxyTask task, string error)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(error);
+        return For(task, ZabbixProxyTaskResultStatus.Failed, error);
+    }
+
+    // Zabbix answers a remote command with a remote-command result and a data task with a data result
+    // (ZBX_TM_TASK_REMOTE_COMMAND_RESULT, ZBX_TM_TASK_DATA_RESULT); no other kind is answered.
+    private static ZabbixProxyTaskResult For(ZabbixProxyTask task, ZabbixProxyTaskResultStatus status, string? info)
+    {
+        ArgumentNullException.ThrowIfNull(task);
+        ZabbixProxyTaskType type = task.Type switch
+        {
+            ZabbixProxyTaskType.RemoteCommand => ZabbixProxyTaskType.RemoteCommandResult,
+            ZabbixProxyTaskType.Data => ZabbixProxyTaskType.DataResult,
+            _ => throw new ArgumentException($"A {task.Type} task has no result: only a remote command and a data task are answered, so OnTask returns null for this one.", nameof(task)),
+        };
+        return new ZabbixProxyTaskResult(type, task.Clock, task.Ttl, status, info, task.ParentTaskId ?? 0UL);
+    }
+
     /// <summary>Gets the task's own type, echoed back.</summary>
     [JsonPropertyName("type")]
     public ZabbixProxyTaskType Type { get; init; }
