@@ -11,7 +11,7 @@ longer answered. A key no scriptblock was registered for is an error. It writes 
 #>
 #region Stop answering a key
 # app.health is answered while its scriptblock is registered, and is a key nothing answers once it is removed.
-Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-01' -Port 30150
+Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-01' -AllowedPeer '127.0.0.1' -Port 30150
 Register-ZbxAgentHandler -Session 'web-agent' -Key 'app.health' -ScriptBlock { 'ok' }
 Test-ZbxAgentItem -Key 'app.health' -Session 'web-agent' -Raw
 Unregister-ZbxAgentHandler -Session 'web-agent' -Key 'app.health'
@@ -21,7 +21,7 @@ Stop-ZbxPassiveAgent -Name 'web-agent'
 
 #region Give a built-in key back its own answer
 # A scriptblock registered for agent.hostname answers instead of the built-in key until it is unregistered.
-Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-01' -Port 30150
+Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-01' -AllowedPeer '127.0.0.1' -Port 30150
 Register-ZbxAgentHandler -Session 'web-agent' -Key 'agent.hostname' -ScriptBlock { 'renamed' }
 Test-ZbxAgentItem -Key 'agent.hostname' -Session 'web-agent' -Raw
 Unregister-ZbxAgentHandler -Session 'web-agent' -Key 'agent.hostname'
@@ -35,7 +35,7 @@ $catalogue = @(
     New-ZbxAgentHandler -Key 'app.health' -ScriptBlock { 'ok' }
     New-ZbxAgentHandler -Key 'app.version' -ScriptBlock { '2.4.1' }
 )
-Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-01' -Port 30150
+Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-01' -AllowedPeer '127.0.0.1' -Port 30150
 $catalogue | Register-ZbxAgentHandler -Session 'web-agent'
 $catalogue | Unregister-ZbxAgentHandler -Session 'web-agent'
 Stop-ZbxPassiveAgent -Name 'web-agent'

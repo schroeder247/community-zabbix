@@ -20,7 +20,7 @@ The Stop-ZbxPassiveAgent cmdlet stops the passive agent session named in -Name, 
 ### Example 1: Stop a passive agent by name
 
 ```powershell
-Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-01' -Port 30150
+Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-01' -AllowedPeer '127.0.0.1' -Port 30150
 Stop-ZbxPassiveAgent -Name 'web-agent'
 @(Get-ZbxPassiveAgentStatus).Count
 ```
@@ -30,8 +30,8 @@ Closes the session's listener (the port is free again) and disposes the session.
 ### Example 2: Stop every passive agent of this runspace
 
 ```powershell
-Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-01' -Port 30150
-Start-ZbxPassiveAgent -Name 'db-agent' -Hostname 'db-01' -Port 30151
+Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-01' -AllowedPeer '127.0.0.1' -Port 30150
+Start-ZbxPassiveAgent -Name 'db-agent' -Hostname 'db-01' -AllowedPeer '127.0.0.1' -Port 30151
 Get-ZbxPassiveAgentStatus | Stop-ZbxPassiveAgent
 @(Get-ZbxPassiveAgentStatus).Count
 ```
@@ -41,7 +41,7 @@ Get-ZbxPassiveAgentStatus writes each running session; Stop-ZbxPassiveAgent bind
 ### Example 3: Preview a stop with -WhatIf
 
 ```powershell
-Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-01' -Port 30150
+Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-01' -AllowedPeer '127.0.0.1' -Port 30150
 Stop-ZbxPassiveAgent -Name 'web-agent' -WhatIf
 Stop-ZbxPassiveAgent -Name 'web-agent'
 ```

@@ -45,7 +45,7 @@ Test-ZbxAgentItem -Key 'agent.hostname' -Hostname 'web-01' -Raw
 ### Example 3: Test a running session's own handlers
 
 ```powershell
-Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-01' -Port 30150
+Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-01' -AllowedPeer '127.0.0.1' -Port 30150
 Register-ZbxPassiveAgentHandler -Session 'web-agent' -Key 'app.health' -ScriptBlock { 'ok' }
 Test-ZbxAgentItem -Key 'app.health' -Session 'web-agent' | Select-Object Key, Value, IsSupported, Error
 Test-ZbxAgentItem -Key 'no.such.key' -Session 'web-agent' | Select-Object Key, Value, IsSupported, Error
@@ -57,7 +57,7 @@ Stop-ZbxPassiveAgent -Name 'web-agent'
 ### Example 4: Build a key of your own from bundled ones
 
 ```powershell
-Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-01' -Port 30150
+Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-01' -AllowedPeer '127.0.0.1' -Port 30150
 Register-ZbxPassiveAgentHandler -Session 'web-agent' -Key 'app.disk.alarm' -ScriptBlock {
     if ([double](Test-ZbxAgentItem -Key 'vfs.fs.size[/,pused]' -Raw) -gt 90) { 1 } else { 0 }
 }

@@ -532,4 +532,34 @@ public sealed class ProxyClientCommandsTests
             }
         }
     }
+
+    [Fact]
+    public void New_ZbxProxyHistoryItem_NotSupported_builds_a_not_supported_row_whose_value_is_the_reason()
+    {
+        using Shell shell = Shell.Open();
+
+        Run built = shell.Invoke("New-ZbxProxyHistoryItem -ItemId 42 -Value 'no such file' -NotSupported; New-ZbxProxyHistoryItem -ItemId 43 -Value '7'");
+
+        Assert.Empty(built.Errors);
+        Assert.Collection(built.Output.Select(row => (ZabbixProxyHistoryItem)row.BaseObject),
+            notSupported => Assert.Equal((Community.Zabbix.ZabbixItemState?)Community.Zabbix.ZabbixItemState.NotSupported, notSupported.State),
+            supported => Assert.Null(supported.State));
+    }
+
+    [Fact]
+    public void New_ZbxProxyHistoryItem_takes_NotSupported_from_a_record_s_text()
+    {
+        // An Import-Csv row carries every column as text: True marks its row not supported, and False and an empty cell
+        // leave theirs supported.
+        using Shell shell = Shell.Open();
+
+        Run built = shell.Invoke("""
+            [pscustomobject]@{ ItemId = 42; Value = 'no such file'; NotSupported = 'True' },
+            [pscustomobject]@{ ItemId = 43; Value = '7'; NotSupported = 'False' },
+            [pscustomobject]@{ ItemId = 44; Value = '8'; NotSupported = '' } | New-ZbxProxyHistoryItem
+            """);
+
+        Assert.Empty(built.Errors);
+        Assert.Equal([Community.Zabbix.ZabbixItemState.NotSupported, null, null], built.Output.Select(row => ((ZabbixProxyHistoryItem)row.BaseObject).State));
+    }
 }

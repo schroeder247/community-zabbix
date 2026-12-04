@@ -21,8 +21,8 @@ $catalogue = @(
     New-ZbxAgentHandler -Key 'app.health' -ScriptBlock { 'ok' }
     New-ZbxAgentHandler -Key 'app.version' -ScriptBlock { '2.4.1' }
 )
-Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-01' -Port 30150
-Start-ZbxPassiveAgent -Name 'db-agent' -Hostname 'db-01' -Port 30151
+Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-01' -AllowedPeer '127.0.0.1' -Port 30150
+Start-ZbxPassiveAgent -Name 'db-agent' -Hostname 'db-01' -AllowedPeer '127.0.0.1' -Port 30151
 $catalogue | Register-ZbxPassiveAgentHandler -Session 'web-agent'
 $catalogue | Register-ZbxPassiveAgentHandler -Session 'db-agent'
 Get-ZbxAgentItem -Agent '127.0.0.1:30151' -Key 'app.health', 'app.version' | Select-Object Key, Value

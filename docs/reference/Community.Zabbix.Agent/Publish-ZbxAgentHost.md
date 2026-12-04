@@ -8,12 +8,12 @@ Adds an item to the session's host for every key the session now answers.
 ## SYNTAX
 
 ```
-Publish-ZbxAgentHost [-Session] <string> [-RemoveStale] [-ValueType <ZabbixItemValueType>] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Publish-ZbxAgentHost [-Session] <string> [-ValueType <ZabbixItemValueType>] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-The Publish-ZbxAgentHost cmdlet compares the keys the agent session named in -Session answers, its built-in keys and registered handlers, with the items of the host Initialize-ZbxAgentHost provisioned, and creates an item for each key that has none. With -RemoveStale it also deletes the items it created for keys the session no longer answers; it never touches an item something else created. It writes the host's status only with -PassThru, and -WhatIf shows what would change.
+The Publish-ZbxAgentHost cmdlet compares the keys the agent session named in -Session answers, its built-in keys and registered handlers, with the items of the host Initialize-ZbxAgentHost provisioned, and creates an item for each key that has none. It never deletes an item: Unpublish-ZbxAgentHost -Stale removes the items it created for keys the session no longer answers. It writes the host's status only with -PassThru, and -WhatIf shows what would change.
 
 ## EXAMPLES
 
@@ -24,32 +24,9 @@ Register-ZbxActiveAgentHandler -Session 'web-agent' -Key 'app.version' -ScriptBl
 Publish-ZbxAgentHost -Session 'web-agent' -ValueType Character -PassThru | ForEach-Object Items | Select-Object Key, HasLocalHandler
 ```
 
-app.version gets its item; -ValueType sets the type of the items created for handler keys (Text when omitted, which stores any answer; the built-in keys always get their own).
-
-### Example 2: Preview removing the items of keys the session dropped
-
-```powershell
-Publish-ZbxAgentHost -Session 'web-agent' -RemoveStale -WhatIf
-```
-
--WhatIf shows what -RemoveStale would delete, and deletes nothing.
+The new handler's key, app.version, gets its item. -ValueType sets the type of the items created for handler keys (Text when omitted, which stores any answer); the built-in keys always get their own.
 
 ## PARAMETERS
-
-### -RemoveStale
-
-Removes items Initialize-/Publish-ZbxAgentHost created for a key the session no longer answers.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
 
 ### -ValueType
 

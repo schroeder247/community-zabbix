@@ -8,16 +8,24 @@ Deletes what an agent session provisioned on the server.
 ## SYNTAX
 
 ```
-Unpublish-ZbxAgentHost [-Session] <string> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Unpublish-ZbxAgentHost [-Session] <string> [-Force] [-Stale] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-The Unpublish-ZbxAgentHost cmdlet deletes the items Initialize-ZbxAgentHost and Publish-ZbxAgentHost created for the agent session named in -Session, and the host and its interface when Initialize-ZbxAgentHost created them; a host that existed before is never deleted, only the items the session added to it. It asks for confirmation first unless -Confirm:$false or -Force is given, and -WhatIf shows what it would delete. It writes nothing.
+The Unpublish-ZbxAgentHost cmdlet deletes the items Initialize-ZbxAgentHost and Publish-ZbxAgentHost created for the agent session named in -Session, and the host and its interface when Initialize-ZbxAgentHost created them; a host that existed before is never deleted, only the items the session added to it. With -Stale it deletes only the items it created for keys the session no longer answers, and keeps the host. It asks for confirmation first, for each item with -Stale, unless -Confirm:$false or -Force is given, and -WhatIf shows what it would delete. It writes nothing.
 
 ## EXAMPLES
 
-### Example 1: Remove what an agent session provisioned
+### Example 1: Preview removing the items of keys the session dropped
+
+```powershell
+Unpublish-ZbxAgentHost -Session 'web-agent' -Stale -WhatIf
+```
+
+-WhatIf names each item -Stale would delete, and deletes nothing.
+
+### Example 2: Remove what an agent session provisioned
 
 ```powershell
 Unpublish-ZbxAgentHost -Session 'web-agent' -Confirm:$false
@@ -31,6 +39,21 @@ Initialize-ZbxAgentHost created web-02, so the host goes with its items; a searc
 ### -Force
 
 Unpublishes without the confirmation prompt ConfirmImpact.High otherwise asks for; -WhatIf and an explicit -Confirm still apply.
+
+| | |
+| --- | --- |
+| Type | `SwitchParameter` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -Stale
+
+Removes only the items Initialize-/Publish-ZbxAgentHost created for a key the session no longer answers, each confirmed by name (their history goes with them), and keeps the host and the other items.
 
 | | |
 | --- | --- |

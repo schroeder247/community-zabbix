@@ -12,7 +12,7 @@ same for one kind and refuse the other. A binding from New-ZbxAgentHandler can b
 #>
 #region Answer a key on a passive agent
 # The handler's argument is the key; Parameters holds its parameters, here none.
-Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-01' -Port 30150
+Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-01' -AllowedPeer '127.0.0.1' -Port 30150
 Register-ZbxAgentHandler -Session 'web-agent' -Key 'app.health' -ScriptBlock { 'ok' }
 Get-ZbxAgentItem -Agent '127.0.0.1:30150' -Key 'app.health' | Select-Object Key, Value
 Stop-ZbxPassiveAgent -Name 'web-agent'
@@ -20,7 +20,7 @@ Stop-ZbxPassiveAgent -Name 'web-agent'
 
 #region Answer a key with parameters
 # app.queue[orders] reaches the handler as a key whose Parameters[0] is orders.
-Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-01' -Port 30150
+Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-01' -AllowedPeer '127.0.0.1' -Port 30150
 Register-ZbxAgentHandler -Session 'web-agent' -Key 'app.queue' -ScriptBlock {
     param($key)
     @{ orders = 12; mail = 0 }[$key.Parameters[0]]

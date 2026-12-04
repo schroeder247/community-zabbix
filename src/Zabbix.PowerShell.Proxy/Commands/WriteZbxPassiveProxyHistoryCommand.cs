@@ -64,6 +64,14 @@ public sealed class WriteZbxPassiveProxyHistoryCommand : ZabbixCmdlet
         // meet on history's (itemid, clock, ns) key, and the server would keep one (ZabbixContext.Stamp).
         DateTimeOffset clock = Clock ?? ZabbixContext.Stamp(ZabbixContext.Time);
         var value = new ZabbixValue(HostName!, Key!, Value!, Ns is { } ns ? ZabbixClockAttribute.WithNanoseconds(clock, ns) : clock);
+        // The store drops a value its configuration doesn't name and tells no one, so the refusal is said here, and the
+        // pipeline goes on to the next value.
+        if (!session.Admission.Knows(value))
+        {
+            WriteError(new ErrorRecord(new InvalidOperationException($"the configuration of passive-proxy session '{Session}' has no enabled item '{Key}' on a monitored host '{HostName}', so its store refuses the value"),
+                "ZabbixProxyValueRefused", ErrorCategory.InvalidData, value));
+            return;
+        }
         TryRun(cancellationToken => store.WriteAsync(value, cancellationToken).AsTask(), Session);
     }
 }

@@ -133,23 +133,26 @@ public sealed class AgentCommandsTests
         }
     }
 
-    [Fact]
-    public void Start_ZbxPassiveAgent_defaults_AllowedPeer_to_loopback_only_fail_closed()
+    [Theory]
+    [InlineData("Start-ZbxPassiveAgent probe web-01 -Port 0 -Confirm:$false -PassThru")]
+    [InlineData("Start-ZbxPassiveProxy probe -Version 7.4 -Port 0 -Confirm:$false -PassThru")]
+    public void A_listener_started_without_AllowedPeer_starts_nothing(string start)
     {
-        // Zabbix's own agent never wildcards Server= by default; -AllowedPeer must be the same: loopback only,
-        // unless the caller names the real server(s) explicitly.
+        // Zabbix's agent doesn't start without Server=, and the cmdlet has no default for it, loopback included: who may
+        // connect is always said, by the passive agent as by the passive proxy.
         using Shell shell = Shell.Open();
         try
         {
-            Run started = shell.Invoke("Start-ZbxPassiveAgent probe web-01 -Port 0 -Confirm:$false -PassThru");
+            Run started = shell.Invoke(start);
 
-            Assert.Empty(started.Errors);
-            var session = Assert.IsType<ZabbixAgentSession>(Assert.Single(started.Output).BaseObject);
-            Assert.NotNull(session.Listener);
+            Assert.StartsWith("MissingMandatoryParameter,", Assert.Single(started.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
+            Assert.Contains("AllowedPeer", started.Errors[0].Exception.Message, StringComparison.Ordinal);
+            Assert.Empty(started.Output);
+            Assert.Empty(shell.Context.Sessions.OfType<IZabbixSession>());
         }
         finally
         {
-            shell.Invoke("Stop-ZbxPassiveAgent probe -Confirm:$false");
+            shell.Invoke("Stop-ZbxPassiveAgent probe -Confirm:$false; Stop-ZbxPassiveProxy probe -Confirm:$false");
         }
     }
 
@@ -584,6 +587,73 @@ public sealed class AgentCommandsTests
             Assert.True(again.Output.Count >= 2);
             Assert.Empty(cleared.Errors);
             Assert.Empty(cleared.Output);
+        }
+        finally
+        {
+            shell.Invoke("Stop-ZbxPassiveAgent probe -Confirm:$false");
+        }
+    }
+
+    [Fact]
+    public void A_handler_given_to_the_start_answers_from_the_first_check_and_is_provisioned_beside_the_four()
+    {
+        using Shell shell = Shell.Open();
+        try
+        {
+            Run started = shell.Invoke("Start-ZbxPassiveAgent probe web-01 127.0.0.1 -Port 0 -Confirm:$false -PassThru -Handler (New-ZbxAgentHandler -Key app.first -ScriptBlock { param($key, $word) $word } -ArgumentList 'first')");
+            Assert.Empty(started.Errors);
+            var session = Assert.IsType<ZabbixAgentSession>(Assert.Single(started.Output).BaseObject);
+
+            Run tested = shell.Invoke("Test-ZbxAgentItem -Key app.first -Session probe");
+
+            Assert.Empty(tested.Errors);
+            Assert.Equal("first", Assert.Single(tested.Output).Properties["Value"].Value);
+            Assert.True(session.HasRegisteredHandler("app.first"));
+            Assert.Equal(["agent.hostname", "agent.ping", "agent.version", "app.first", "system.uname"], session.ProvisionedKeys.Order(StringComparer.Ordinal));
+        }
+        finally
+        {
+            shell.Invoke("Stop-ZbxPassiveAgent probe -Confirm:$false");
+        }
+    }
+
+    [Fact]
+    public void A_handler_given_to_the_start_under_a_key_that_is_not_a_name_starts_nothing()
+    {
+        // The table refuses a key with parameters as a name. It says so before an agent is built, so nothing is left
+        // listening under a name no command knows.
+        using Shell shell = Shell.Open();
+        try
+        {
+            Run started = shell.Invoke("Start-ZbxPassiveAgent probe web-01 127.0.0.1 -Port 0 -Confirm:$false -PassThru -Handler (New-ZbxAgentHandler -Key 'app.queue[orders]' -ScriptBlock { 1 })");
+
+            Assert.IsType<ArgumentException>(Assert.Single(started.Errors).Exception);
+            Assert.Contains("'app.queue[orders]' is not an item key name", started.Errors[0].Exception.Message, StringComparison.Ordinal);
+            Assert.Empty(started.Output);
+            Assert.Empty(shell.Context.Sessions.OfType<ZabbixAgentSession>());
+        }
+        finally
+        {
+            shell.Invoke("Stop-ZbxPassiveAgent probe -Confirm:$false");
+        }
+    }
+
+    [Fact]
+    public void Unregistering_a_handler_given_to_the_start_leaves_its_key_to_no_one()
+    {
+        // The agent adds its own answers at its start under the names left free, so a binding for agent.hostname is the
+        // only answer that key ever had: once it's unregistered, the key is one nobody answers.
+        using Shell shell = Shell.Open();
+        try
+        {
+            shell.Invoke("Start-ZbxPassiveAgent probe web-01 127.0.0.1 -Port 0 -Confirm:$false -Handler (New-ZbxAgentHandler -Key agent.hostname -ScriptBlock { 'renamed' })");
+
+            Run answered = shell.Invoke("Test-ZbxAgentItem -Key agent.hostname -Session probe");
+            Run unregistered = shell.Invoke("Unregister-ZbxAgentHandler probe -Key agent.hostname -Confirm:$false; Test-ZbxAgentItem -Key agent.hostname -Session probe");
+
+            Assert.Equal("renamed", Assert.Single(answered.Output).Properties["Value"].Value);
+            Assert.Empty(unregistered.Errors);
+            Assert.False((bool)Assert.Single(unregistered.Output).Properties["IsSupported"].Value);
         }
         finally
         {

@@ -77,16 +77,18 @@ public sealed class PassiveProxyCommandsTests
     }
 
     [Fact]
-    public void Send_ZbxPassiveProxyHistory_writes_into_the_session_s_store()
+    public async Task Send_ZbxPassiveProxyHistory_writes_into_the_session_s_store()
     {
         using Shell shell = Shell.Open();
         try
         {
-            shell.Invoke("Start-ZbxPassiveProxy probe 127.0.0.1 -Version 7.4 -Port 0 -Confirm:$false");
+            ZabbixPassiveProxySession session = await StartConfiguredAsync(shell, "agent.ping");
 
             Run sent = shell.Invoke("Write-ZbxPassiveProxyHistory probe web-01 agent.ping 1 -Confirm:$false");
 
             Assert.Empty(sent.Errors);
+            Assert.True(session.Store!.TryLease(out Storage.ZabbixStoreEntry<ZabbixValue> entry));
+            Assert.Equal(("web-01", "agent.ping", "1"), (entry.Record.HostName, entry.Record.Key.ToString(), entry.Record.Value));
         }
         finally
         {
@@ -132,14 +134,14 @@ public sealed class PassiveProxyCommandsTests
     }
 
     [Fact]
-    public void One_bad_key_among_a_thousand_rows_is_one_error_and_the_rest_are_written()
+    public async Task One_bad_key_among_a_thousand_rows_is_one_error_and_the_rest_are_written()
     {
         // A key outside the item key's grammar is refused at binding, that row's one error, as on Send-ZbxData; it never
         // ends the pipeline.
         using Shell shell = Shell.Open();
         try
         {
-            shell.Invoke("Start-ZbxPassiveProxy probe 127.0.0.1 -Version 7.4 -Port 0 -Confirm:$false");
+            await StartConfiguredAsync(shell, "app.count");
 
             Run run = shell.Invoke("""
                 1..1000 | ForEach-Object { [pscustomobject]@{ Host = 'web-01'; Key = $(if ($_ -eq 500) { 'bad key[' } else { 'app.count' }); Value = "$_" } } | Write-ZbxPassiveProxyHistory probe -Confirm:$false -Verbose
@@ -173,6 +175,19 @@ public sealed class PassiveProxyCommandsTests
 
         Assert.Empty(run.Output);
         Assert.Contains("ZabbixPassiveProxyNotFound", Assert.Single(run.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
+    }
+
+    // A passive proxy named probe whose server has pushed it one monitored host, web-01, with one enabled item per key:
+    // the store takes values only for an item the server's configuration gives the proxy.
+    private static async Task<ZabbixPassiveProxySession> StartConfiguredAsync(Shell shell, params string[] keys)
+    {
+        Run started = shell.Invoke("Start-ZbxPassiveProxy probe 127.0.0.1 -Version 7.4 -Port 0 -Confirm:$false -PassThru");
+        var session = Assert.IsType<ZabbixPassiveProxySession>(Assert.Single(started.Output).BaseObject);
+        string items = string.Join(',', keys.Select((key, index) => $"[{100 + index},2,10,{JsonSerializer.Serialize(key)},0,\"\",0]"));
+        JsonElement ack = await RequestAsync(((IPEndPoint)session.Listener!.LocalEndPoint!).Port, """{"request":"proxy config"}""",
+            """{"full_sync":1,"config_revision":1,"data":{"hosts":{"fields":["hostid","host","status"],"data":[[10,"web-01",0]]},"items":{"fields":["itemid","type","hostid","key_","status","trapper_hosts","allow_traps"],"data":[""" + items + "]}}}");
+        Assert.Equal("success", ack.GetProperty("response").GetString());
+        return session;
     }
 
     // ----- Register-ZbxPassiveProxyConfigHandler / -DataProvider / -StatsProvider ---------------------------------------
@@ -309,6 +324,33 @@ public sealed class PassiveProxyCommandsTests
             Assert.Equal(5, queue.GetProperty("data").GetProperty("queue").GetInt64());
             Assert.Equal(2, statistics.GetProperty("data").GetProperty("hosts").GetInt32());
             Assert.Equal(0, session.Configuration.ConfigurationRevision);
+        }
+        finally
+        {
+            shell.Invoke("Stop-ZbxPassiveProxy probe -Confirm:$false");
+        }
+    }
+
+    [Fact]
+    public async Task Write_ZbxPassiveProxyHistory_reports_each_value_its_configuration_refuses_and_writes_the_rest()
+    {
+        // The store drops a value for an item its configuration doesn't name and tells no one: the command says so, as
+        // that row's error, and the pipeline goes on to the next row.
+        using Shell shell = Shell.Open();
+        try
+        {
+            ZabbixPassiveProxySession session = await StartConfiguredAsync(shell, "app.status");
+
+            Run written = shell.Invoke("""
+                'app.other', 'app.status', 'app.missing' | ForEach-Object { [pscustomobject]@{ Host = 'web-01'; Key = $_; Value = 'ok' } } | Write-ZbxPassiveProxyHistory probe -Confirm:$false
+                """);
+
+            Assert.Equal(2, written.Errors.Count);
+            Assert.All(written.Errors, error => Assert.StartsWith("ZabbixProxyValueRefused,", error.FullyQualifiedErrorId, StringComparison.Ordinal));
+            Assert.Equal(["app.other", "app.missing"], written.Errors.Select(error => ((ZabbixValue)error.TargetObject).Key.ToString()));
+            Assert.True(session.Store!.TryLease(out Storage.ZabbixStoreEntry<ZabbixValue> entry));
+            Assert.Equal("app.status", entry.Record.Key.ToString());
+            Assert.False(session.Store.TryLease(out _));
         }
         finally
         {

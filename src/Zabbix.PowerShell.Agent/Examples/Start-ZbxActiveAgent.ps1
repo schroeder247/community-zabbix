@@ -34,6 +34,16 @@ Get-ZbxItem -Host 'web-01' | Where-Object Type -eq 'ZabbixActive' | Select-Objec
 Stop-ZbxActiveAgent -Name 'web-agent'
 #endregion
 
+#region Answer a key of your own from the first check
+# -Handler takes New-ZbxAgentHandler's bindings and puts them in the agent's table before it starts, so the first check
+# of app.health is answered. A handler registered after the start can miss that check, which is then sent as not
+# supported.
+Start-ZbxActiveAgent -Name 'web-agent' -Hostname 'web-01' -Server 'zabbix.example:10051' `
+    -Handler (New-ZbxAgentHandler -Key 'app.health' -ScriptBlock { 'ok' })
+Test-ZbxAgentItem -Key 'app.health' -Session 'web-agent' | Select-Object Key, Value, IsSupported
+Stop-ZbxActiveAgent -Name 'web-agent'
+#endregion
+
 #region Start an agent with host metadata and its own cadence
 # -HostMetadata is what auto-registration actions filter on; -RefreshInterval and -HeartbeatInterval take Zabbix's
 # time suffixes ('30s', '2m'), seconds or a time span.

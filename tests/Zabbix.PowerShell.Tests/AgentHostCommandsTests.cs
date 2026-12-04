@@ -1,5 +1,6 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+using System.Management.Automation;
 using System.Text.Json;
 using Community.Zabbix.PowerShell.Commands;
 
@@ -22,9 +23,13 @@ public sealed class AgentHostCommandsTests
     private static int ScriptItemCreate(FakeZabbix server, string startId)
     {
         int next = int.Parse(startId, System.Globalization.CultureInfo.InvariantCulture);
-        server.On("item.create", _ => $$"""{"itemids":["{{next++}}"]}""");
+        // One id per item asked for, as item.create answers a batch.
+        server.On("item.create", parameters => $$"""{"itemids":[{{string.Join(',', Enumerable.Range(0, parameters.ValueKind == JsonValueKind.Array ? parameters.GetArrayLength() : 1).Select(_ => $"\"{next++}\""))}}]}""");
         return next;
     }
+
+    // The items item.create was asked for: a call names its items in one array.
+    private static JsonElement[] CreatedItems(FakeZabbix server) => [.. server.ParamsOf("item.create").SelectMany(call => call.EnumerateArray())];
 
     [Fact]
     public async Task Initialize_ZbxAgentHost_creates_the_host_interface_and_one_item_per_handler_key()
@@ -53,7 +58,7 @@ public sealed class AgentHostCommandsTests
             Assert.All(status.Items, item => Assert.True(item.HasLocalHandler));
 
             Assert.Contains(server.Calls, call => call.Method == "host.create");
-            Assert.Equal(4, server.Calls.Count(call => call.Method == "item.create"));
+            Assert.Equal(4, CreatedItems(server).Length);
         }
         finally
         {
@@ -86,7 +91,7 @@ public sealed class AgentHostCommandsTests
             Assert.Equal("", agent.GetProperty("ip").GetString());
             Assert.Equal(0, agent.GetProperty("useip").GetInt32());
             Assert.Equal(port.ToString(System.Globalization.CultureInfo.InvariantCulture), agent.GetProperty("port").GetString());
-            JsonElement[] items = [.. server.ParamsOf("item.create")];
+            JsonElement[] items = CreatedItems(server);
             Assert.Equal(4, items.Length);
             Assert.All(items, item =>
             {
@@ -125,7 +130,7 @@ public sealed class AgentHostCommandsTests
             Run run = shell.Invoke("Initialize-ZbxAgentHost probe -Confirm:$false" + valueType);
 
             Assert.Empty(run.Errors);
-            Dictionary<string, int> valueTypes = server.ParamsOf("item.create").ToDictionary(
+            Dictionary<string, int> valueTypes = CreatedItems(server).ToDictionary(
                 item => item.GetProperty("key_").GetString()!, item => item.GetProperty("value_type").GetInt32(), StringComparer.Ordinal);
             Assert.Equal(3, valueTypes["agent.ping"]);
             Assert.Equal(1, valueTypes["agent.version"]);
@@ -160,7 +165,7 @@ public sealed class AgentHostCommandsTests
         Assert.Equal("10.0.0.7", agent.GetProperty("ip").GetString());
         Assert.Equal(1, agent.GetProperty("useip").GetInt32());
         Assert.Equal("10050", agent.GetProperty("port").GetString());
-        JsonElement item = Assert.Single(server.ParamsOf("item.create"));
+        JsonElement item = Assert.Single(CreatedItems(server));
         Assert.False(item.TryGetProperty("interfaceid", out _));
         Assert.Equal(7, item.GetProperty("type").GetInt32());
     }
@@ -245,7 +250,7 @@ public sealed class AgentHostCommandsTests
     }
 
     [Fact]
-    public async Task Publish_ZbxAgentHost_RemoveStale_deletes_an_item_this_bookkeeping_created_for_a_key_no_longer_handled()
+    public async Task Unpublish_ZbxAgentHost_Stale_deletes_an_item_this_bookkeeping_created_for_a_key_no_longer_handled_and_keeps_the_host()
     {
         await using FakeZabbix server = await FakeZabbix.StartAsync();
         server.On("host.get", parameters => parameters.TryGetProperty("hostids", out _)
@@ -271,10 +276,11 @@ public sealed class AgentHostCommandsTests
             Assert.True(shell.Context.Sessions.TryGet("probe", out ZabbixAgentSession? session));
             Assert.True(session!.Handlers.Remove("agent.ping"));
 
-            Run published = shell.Invoke("Publish-ZbxAgentHost probe -RemoveStale -Confirm:$false");
+            Run unpublished = shell.Invoke("Unpublish-ZbxAgentHost probe -Stale -Confirm:$false");
 
-            Assert.Empty(published.Errors);
+            Assert.Empty(unpublished.Errors);
             Assert.Contains(server.Calls, call => call.Method == "item.delete");
+            Assert.DoesNotContain(server.Calls, call => call.Method == "host.delete");
         }
         finally
         {
@@ -283,7 +289,58 @@ public sealed class AgentHostCommandsTests
     }
 
     [Fact]
-    public async Task Publish_ZbxAgentHost_without_RemoveStale_never_deletes_anything()
+    public async Task Unpublish_ZbxAgentHost_Stale_asks_at_high_impact_for_each_stale_item_by_name()
+    {
+        // A stale item's deletion takes its history with it, so it asks as every deletion does: at the default
+        // $ConfirmPreference a host that cannot prompt deletes nothing. -WhatIf previews, and -Force deletes what it names.
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("host.get", parameters => parameters.TryGetProperty("hostids", out _)
+            ? FullHost("100", ("1", "agent.ping"), ("2", "agent.version"), ("3", "agent.hostname"), ("4", "system.uname"))
+            : "[]");
+        server.On("hostgroup.get", "[]");
+        server.On("hostgroup.create", CreatedGroup);
+        server.On("host.create", CreatedHost);
+        server.On("hostinterface.get", """[{"interfaceid":"10","hostid":"100","type":1}]""");
+        server.On("item.get", "[]");
+        server.On("item.delete", """{"itemids":["1"]}""");
+        ScriptItemCreate(server, "1");
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+        shell.Invoke("Start-ZbxPassiveAgent probe web-01 127.0.0.1 -Port 0 -Confirm:$false");
+        try
+        {
+            shell.Invoke("Initialize-ZbxAgentHost probe -Confirm:$false");
+            Assert.True(shell.Context.Sessions.TryGet("probe", out ZabbixAgentSession? session));
+            Assert.True(session!.Handlers.Remove("agent.ping"));
+            Assert.True(session.Handlers.Remove("system.uname"));
+            ulong ping = session.HostRecord!.ItemIds["agent.ping"];
+            ulong uname = session.HostRecord.ItemIds["system.uname"];
+
+            Run asked = shell.Invoke("Unpublish-ZbxAgentHost probe -Stale");
+            Run previewed = shell.Invoke("Unpublish-ZbxAgentHost probe -Stale -WhatIf");
+
+            Assert.NotEmpty(asked.Errors);
+            Assert.Empty(previewed.Errors);
+            Assert.Empty(server.ParamsOf("item.delete"));
+            Assert.Equal(4, session.HostRecord.ItemIds.Count);
+
+            Run forced = shell.Invoke("Unpublish-ZbxAgentHost probe -Stale -Force -Verbose");
+
+            Assert.Empty(forced.Errors);
+            Assert.Contains(forced.Verbose, line => line.Contains($"\"Remove stale agent host item\" on target \"item 'agent.ping' ({ping}) on host 'web-01'\" (-Force)", StringComparison.Ordinal));
+            Assert.Contains(forced.Verbose, line => line.Contains($"\"Remove stale agent host item\" on target \"item 'system.uname' ({uname}) on host 'web-01'\" (-Force)", StringComparison.Ordinal));
+            Assert.Equal(new[] { ping, uname }.Order(), Assert.Single(server.ParamsOf("item.delete")).EnumerateArray().Select(id => ulong.Parse(id.GetString()!, System.Globalization.CultureInfo.InvariantCulture)).Order());
+            Assert.Equal(["agent.hostname", "agent.version"], session.HostRecord.ItemIds.Keys.Order(StringComparer.Ordinal));
+            Assert.DoesNotContain(server.Calls, call => call.Method == "host.delete");
+        }
+        finally
+        {
+            shell.Invoke("Stop-ZbxPassiveAgent probe -Confirm:$false");
+        }
+    }
+
+    [Fact]
+    public async Task Publish_ZbxAgentHost_never_deletes_anything()
     {
         await using FakeZabbix server = await FakeZabbix.StartAsync();
         server.On("host.get", parameters => parameters.TryGetProperty("hostids", out _)
@@ -411,7 +468,95 @@ public sealed class AgentHostCommandsTests
         Run run = shell.Invoke("Initialize-ZbxAgentHost -Key 'a.b','c.d' -HostName web-01 -Confirm:$false");
 
         Assert.Empty(run.Errors);
-        Assert.Equal(2, server.Calls.Count(call => call.Method == "item.create"));
+        Assert.Equal(2, CreatedItems(server).Length);
+    }
+
+    [Fact]
+    public async Task Provisioning_creates_the_missing_items_in_one_call_each_naming_only_what_an_item_needs()
+    {
+        // One item.create carries every key that has no item yet, once each, and a key that has one is reused. An item
+        // names its host, name, type, key, value type and interval: no unset master item, URL or SNMP OID beside them.
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("host.get", "[]");
+        server.On("hostgroup.get", "[]");
+        server.On("hostgroup.create", CreatedGroup);
+        server.On("host.create", CreatedHost);
+        server.On("hostinterface.get", """[{"interfaceid":"10","hostid":"100","type":1}]""");
+        server.On("item.get", """[{"itemid":"7","key_":"a.b","hostid":"100"}]""");
+        ScriptItemCreate(server, "8");
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run run = shell.Invoke("Initialize-ZbxAgentHost -Key 'a.b','c.d','e.f','c.d' -HostName web-01 -Confirm:$false");
+
+        Assert.Empty(run.Errors);
+        JsonElement[] items = [.. Assert.Single(server.ParamsOf("item.create")).EnumerateArray()];
+        Assert.Equal(["c.d", "e.f"], items.Select(item => item.GetProperty("key_").GetString()));
+        Assert.All(items, item =>
+        {
+            Assert.Equal("100", item.GetProperty("hostid").GetString());
+            Assert.Equal("1m", item.GetProperty("delay").GetString());
+            Assert.False(item.TryGetProperty("master_itemid", out _));
+            Assert.False(item.TryGetProperty("url", out _));
+            Assert.False(item.TryGetProperty("snmp_oid", out _));
+        });
+    }
+
+    [Fact]
+    public async Task Provisioning_says_when_item_create_answers_fewer_ids_than_the_items_it_was_asked_for()
+    {
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("host.get", "[]");
+        server.On("hostgroup.get", "[]");
+        server.On("hostgroup.create", CreatedGroup);
+        server.On("host.create", CreatedHost);
+        server.On("hostinterface.get", """[{"interfaceid":"10","hostid":"100","type":1}]""");
+        server.On("item.get", "[]");
+        server.On("item.create", """{"itemids":["1"]}""");
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run run = shell.Invoke("Initialize-ZbxAgentHost -Key 'a.b','c.d' -HostName web-01 -Confirm:$false");
+
+        ErrorRecord error = Assert.Single(run.Errors);
+        Assert.IsType<InvalidDataException>(error.Exception);
+        Assert.Equal("item.create answered 1 id(s) for the 2 item(s) it was asked to create.", error.Exception.Message);
+    }
+
+    [Fact]
+    public async Task Get_ZbxAgentHost_of_a_host_deleted_since_it_was_provisioned_is_the_sdk_s_not_found()
+    {
+        // The absence is the one the SDK's host node answers, ZabbixNotFoundException with the id, as for any other read.
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        int deleted = 0;
+        server.On("host.get", parameters => parameters.TryGetProperty("hostids", out _) && Volatile.Read(ref deleted) == 0
+            ? FullHost("100", ("1", "agent.ping"), ("2", "agent.version"), ("3", "agent.hostname"), ("4", "system.uname"))
+            : "[]");
+        server.On("hostgroup.get", "[]");
+        server.On("hostgroup.create", CreatedGroup);
+        server.On("host.create", CreatedHost);
+        server.On("hostinterface.get", """[{"interfaceid":"10","hostid":"100","type":1}]""");
+        server.On("item.get", "[]");
+        ScriptItemCreate(server, "1");
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+        shell.Invoke("Start-ZbxPassiveAgent probe web-01 127.0.0.1 -Port 0 -Confirm:$false");
+        try
+        {
+            Assert.Empty(shell.Invoke("Initialize-ZbxAgentHost probe -Confirm:$false").Errors);
+            Volatile.Write(ref deleted, 1);
+
+            Run run = shell.Invoke("Get-ZbxAgentHost probe");
+
+            ErrorRecord error = Assert.Single(run.Errors);
+            Assert.Equal(100UL, Assert.IsType<ZabbixNotFoundException>(error.Exception).Id);
+            Assert.Equal(ErrorCategory.ObjectNotFound, error.CategoryInfo.Category);
+            Assert.Empty(run.Output);
+        }
+        finally
+        {
+            shell.Invoke("Stop-ZbxPassiveAgent probe -Confirm:$false");
+        }
     }
 
     [Fact]
@@ -446,5 +591,18 @@ public sealed class AgentHostCommandsTests
         {
             shell.Invoke("Stop-ZbxPassiveAgent probe -Confirm:$false");
         }
+    }
+
+    [Fact]
+    public void Removing_stale_items_is_unpublishing_at_high_impact_and_publishing_never_deletes()
+    {
+        // A stale item's deletion takes its history: it's asked for at the impact every deletion is, one prompt per item.
+        CmdletAttribute unpublish = typeof(UnpublishZbxAgentHostCommand).GetCustomAttributes(typeof(CmdletAttribute), false).OfType<CmdletAttribute>().Single();
+        CmdletAttribute publish = typeof(PublishZbxAgentHostCommand).GetCustomAttributes(typeof(CmdletAttribute), false).OfType<CmdletAttribute>().Single();
+
+        Assert.Equal(ConfirmImpact.High, unpublish.ConfirmImpact);
+        Assert.NotNull(typeof(UnpublishZbxAgentHostCommand).GetProperty(nameof(UnpublishZbxAgentHostCommand.Stale)));
+        Assert.Equal(ConfirmImpact.Medium, publish.ConfirmImpact);
+        Assert.Null(typeof(PublishZbxAgentHostCommand).GetProperty("RemoveStale"));
     }
 }

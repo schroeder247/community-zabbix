@@ -9,14 +9,13 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// <para type="synopsis">Builds one entry of a proxy's history data, for <c>New-ZbxProxyData -History</c>, <c>Send-ZbxProxyData</c> or a data provider's page.</para>
 /// <para type="description">
 /// Writes a <c>ZabbixProxyHistoryItem</c>:
-/// sequence id, item id, clock, nanoseconds and value. It has no log-item fields (log timestamp, source, severity) and
-/// no not-supported flag; the server treats a value of exactly <c>ZBX_NOTSUPPORTED</c> as the item being not supported.
+/// sequence id, item id, clock, nanoseconds and value. With <c>-NotSupported</c> the item is not supported and the value
+/// is the reason, as the SDK's own proxy sends it. It has no log-item fields (log timestamp, source, severity).
 /// </para>
 /// </summary>
 /// <remarks>
-/// <see cref="ZabbixProxyHistoryItem"/> is the wire shape only (id, item id, clock, ns, value). A not-supported item
-/// is still sendable, by convention, with <c>-Value</c> carrying the agent's own <c>ZBX_NOTSUPPORTED\0reason</c> text.
-/// The command is named after what it writes; "Proxy" keeps it apart from the API's history commands (<c>Get-</c>,
+/// <see cref="ZabbixProxyHistoryItem"/> is the wire shape (id, item id, clock, ns, value, state). The command is named
+/// after what it writes; "Proxy" keeps it apart from the API's history commands (<c>Get-</c>,
 /// <c>Send-</c> and <c>Clear-ZbxHistory</c>).
 /// </remarks>
 [Cmdlet(VerbsCommon.New, "ZbxProxyHistoryItem")]
@@ -41,6 +40,11 @@ public sealed class NewZbxProxyHistoryItemCommand : ZabbixCmdlet
     [Parameter(ValueFromPipelineByPropertyName = true)]
     public int? Ns { get; set; }
 
+    /// <summary>Marks the item not supported (<see cref="ZabbixItemState.NotSupported"/>): <c>-Value</c> is then the reason.</summary>
+    [Parameter(ValueFromPipelineByPropertyName = true)]
+    [ZabbixSwitchText]
+    public SwitchParameter NotSupported { get; set; }
+
     /// <summary>The store's sequence id; auto-assigned when omitted.</summary>
     [Parameter(ValueFromPipelineByPropertyName = true)]
     public long? Id { get; set; }
@@ -53,6 +57,7 @@ public sealed class NewZbxProxyHistoryItemCommand : ZabbixCmdlet
             Id ?? ZabbixContext.NextProxySequence(),
             ItemId,
             Ns is { } ns ? ZabbixClockAttribute.WithNanoseconds(clock, ns) : clock,
-            Value));
+            Value,
+            NotSupported ? ZabbixItemState.NotSupported : null));
     }
 }

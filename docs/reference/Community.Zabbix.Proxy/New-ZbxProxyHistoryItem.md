@@ -8,12 +8,12 @@ Builds one value for the history data of a proxy data request.
 ## SYNTAX
 
 ```
-New-ZbxProxyHistoryItem [-ItemId] <ulong> [-Value] <string> [-Clock <DateTimeOffset>] [-Ns <int>] [-Id <long>] [<CommonParameters>]
+New-ZbxProxyHistoryItem [-ItemId] <ulong> [-Value] <string> [-Clock <DateTimeOffset>] [-Ns <int>] [-NotSupported] [-Id <long>] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-The New-ZbxProxyHistoryItem cmdlet writes one ZabbixProxyHistoryItem: the item's id, the value as text, its clock (now when -Clock is not given, with a sub-second -Ns so two values in one second never collide) and a sequence id the server removes duplicates by. It is one entry of the history data a proxy sends, for New-ZbxProxyData, Send-ZbxProxyData or a data provider's page. -ItemId, -Value, -Clock, -Ns and -Id bind by property name, so items piped from Get-ZbxItem give their own ids. Nothing is sent to the server.
+The New-ZbxProxyHistoryItem cmdlet writes one ZabbixProxyHistoryItem: the item's id, the value as text, its clock (now when -Clock is not given, with a sub-second -Ns so two values in one second never collide) and a sequence id the server removes duplicates by. It is one entry of the history data a proxy sends, for New-ZbxProxyData, Send-ZbxProxyData or a data provider's page. With -NotSupported the entry reports its item as not supported, and -Value is the reason. -ItemId, -Value, -Clock, -Ns, -NotSupported and -Id bind by property name, so items piped from Get-ZbxItem give their own ids. Nothing is sent to the server.
 
 ## EXAMPLES
 
@@ -46,7 +46,16 @@ Get-ZbxItem -Host 'web-01' | Where-Object Key -eq 'app.status' | New-ZbxProxyHis
 
 -ItemId (and -Value, -Clock, -Ns, -Id) bind by property name, so an item from Get-ZbxItem supplies its own ItemId.
 
-### Example 4: Put the entries into a proxy data request
+### Example 4: Report an item as not supported
+
+```powershell
+$item = Get-ZbxItem -Host 'web-01' | Where-Object Key -eq 'app.status'
+New-ZbxProxyHistoryItem -ItemId $item.ItemId -Value 'The status file is missing.' -NotSupported | Select-Object ItemId, Value, State
+```
+
+-NotSupported marks the entry not supported, as a proxy reports a check that failed: -Value is then the reason, which the server shows as the item's error.
+
+### Example 5: Put the entries into a proxy data request
 
 ```powershell
 $item = Get-ZbxItem -Host 'web-01' | Where-Object Key -eq 'app.requests'
@@ -118,6 +127,21 @@ The nanoseconds within the second; a stamped sub-second value by default (histor
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
+### -NotSupported
+
+Marks the item not supported (NotSupported): -Value is then the reason.
+
+| | |
+| --- | --- |
+| Type | `SwitchParameter` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | True (ByPropertyName) |
+| Wildcards | False |
+
 ### -Id
 
 The store's sequence id; auto-assigned when omitted.
@@ -143,6 +167,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 - `string`: Bound to -Value (ByPropertyName). Text.
 - `DateTimeOffset`: Bound to -Clock (ByPropertyName).
 - `int`: Bound to -Ns (ByPropertyName). A number.
+- `SwitchParameter`: Bound to -NotSupported (ByPropertyName). A switch.
 - `long`: Bound to -Id (ByPropertyName). A number.
 
 ## OUTPUTS

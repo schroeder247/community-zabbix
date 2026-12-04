@@ -123,7 +123,7 @@ public sealed class ProcessTests
     }
 
     [Theory]
-    [InlineData("Community.Zabbix.Agent", "Start-ZbxPassiveAgent -Name zbx -Port 0 -Confirm:$false; Stop-ZbxPassiveAgent -Name zbx -Confirm:$false", 21)]
+    [InlineData("Community.Zabbix.Agent", "Start-ZbxPassiveAgent -AllowedPeer '127.0.0.1' -Name zbx -Port 0 -Confirm:$false; Stop-ZbxPassiveAgent -Name zbx -Confirm:$false", 21)]
     [InlineData("Community.Zabbix.Proxy", "New-ZbxProxyData -ProxyName zbx -Session ([guid]::NewGuid().ToString('N')) -History (New-ZbxProxyHistoryItem -ItemId 1 -Value 1) | Out-Null", 22)]
     public async Task A_sibling_module_imports_Zabbix_first_and_runs_from_its_own_folder(string module, string command, int cmdlets)
     {
@@ -265,7 +265,7 @@ public sealed class ProcessTests
             $ErrorActionPreference = 'Stop'
             {{await ModulePathAsync()}}
             Import-Module Community.Zabbix.Agent
-            Start-ZbxPassiveAgent -Name zbx -Port 0 -Confirm:$false | Out-Null; Stop-ZbxPassiveAgent -Name zbx -Confirm:$false
+            Start-ZbxPassiveAgent -AllowedPeer '127.0.0.1' -Name zbx -Port 0 -Confirm:$false | Out-Null; Stop-ZbxPassiveAgent -Name zbx -Confirm:$false
             Import-Module Community.Zabbix.Proxy
             ((Get-Module).Name | Sort-Object) -join ','
             New-ZbxProxyData -ProxyName zbx -Session ([guid]::NewGuid().ToString('N')) -History (New-ZbxProxyHistoryItem -ItemId 1 -Value 1) | Out-Null
@@ -342,7 +342,7 @@ public sealed class ProcessTests
             $PSStyle.OutputRendering = 'PlainText'
             {{await ModulePathAsync()}}
             Import-Module Community.Zabbix.Agent -ErrorAction Stop
-            Start-ZbxPassiveAgent -Name zbx -Port 0 -Confirm:$false -ErrorAction Stop | Out-Null
+            Start-ZbxPassiveAgent -AllowedPeer '127.0.0.1' -Name zbx -Port 0 -Confirm:$false -ErrorAction Stop | Out-Null
             try { Remove-Module Community.Zabbix -ErrorAction Stop; 'removed' } catch { $_.FullyQualifiedErrorId }
             ((Get-Module).Name | Where-Object { $_ -like 'Community.Zabbix*' } | Sort-Object) -join ','
             Stop-ZbxPassiveAgent -Name zbx -Confirm:$false -ErrorAction Stop
@@ -363,7 +363,7 @@ public sealed class ProcessTests
             $PSStyle.OutputRendering = 'PlainText'
             {{await ModulePathAsync()}}
             Import-Module Community.Zabbix.Agent -ErrorAction Stop
-            Start-ZbxPassiveAgent -Name zbx -Port 0 -Confirm:$false -ErrorAction Stop | Out-Null
+            Start-ZbxPassiveAgent -AllowedPeer '127.0.0.1' -Name zbx -Port 0 -Confirm:$false -ErrorAction Stop | Out-Null
             Remove-Module Community.Zabbix -Force -ErrorAction Stop
             ((Get-Module).Name | Where-Object { $_ -like 'Community.Zabbix*' } | Sort-Object) -join ','
             try { Stop-ZbxPassiveAgent -Name zbx -Confirm:$false -ErrorAction Stop; 'still running' } catch { $_.Exception.GetType().Name }

@@ -49,7 +49,7 @@ Get-ZbxItem -Host 'web-01' | Where-Object Key -eq 'app.queue[orders]' | Select-O
 Stop-ZbxActiveAgent -Name 'web-agent'
 ```
 
-Register right after starting: a check that runs before the handler exists is sent as not supported, and the server shows the item unsupported until the next good value. The item's LastValue is what the server stored.
+Register right after starting, or give the handler to Start-ZbxActiveAgent -Handler (New-ZbxAgentHandler) to answer it from the first check: a check that runs before the handler exists is sent as not supported, and the server shows the item unsupported until the next good value. The item's LastValue is what the server stored.
 
 ### Example 3: Register a catalogue of handlers through the pipeline
 

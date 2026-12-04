@@ -1,6 +1,5 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
-using System.Management.Automation;
 using System.Net;
 
 namespace Community.Zabbix.PowerShell.Commands;
@@ -49,10 +48,10 @@ internal static class ZabbixAgentHostProvisioning
     public static async Task<ZabbixAgentHostRecord> EnsureHostAsync(
         ZabbixClient client, string hostName, string hostGroup, string interfaceAddress, int interfacePort, CancellationToken cancellationToken)
     {
-        IReadOnlyList<ZabbixHost> existing = await client.Hosts.GetAsync(new ZabbixHostGetParameters
+        IReadOnlyList<ZabbixHost> existing = await client.Hosts.GetAsync(q =>
         {
-            Filter = new() { ["host"] = hostName },
-            SelectInterfaces = ZabbixOutput.Extend,
+            q.Filter.HostName = [hostName];
+            q.SelectInterfaces = ZabbixOutput.Extend;
         }, cancellationToken).ConfigureAwait(false);
 
         if (existing.Count > 0)
@@ -72,18 +71,14 @@ internal static class ZabbixAgentHostProvisioning
         ulong groupId = await EnsureGroupAsync(client, hostGroup, cancellationToken).ConfigureAwait(false);
         ulong createdHostId = await client.Hosts.CreateAsync(hostName, [groupId], host => host.Interfaces = [AgentInterface(interfaceAddress, interfacePort)], cancellationToken).ConfigureAwait(false);
 
-        IReadOnlyList<ZabbixHostInterface> interfaces = await client.HostInterfaces.GetAsync(
-            new ZabbixHostInterfaceGetParameters { HostIds = [createdHostId] }, cancellationToken).ConfigureAwait(false);
+        IReadOnlyList<ZabbixHostInterface> interfaces = await client.HostInterfaces.GetAsync(q => q.HostIds = [createdHostId], cancellationToken).ConfigureAwait(false);
         return new ZabbixAgentHostRecord(createdHostId, hostName, interfaces.Count > 0 ? interfaces[0].InterfaceId : null, hostCreated: true, interfaceCreated: true);
     }
 
     /// <summary>Ensures the host group named <paramref name="name"/> exists and returns its id.</summary>
     public static async Task<ulong> EnsureGroupAsync(ZabbixClient client, string name, CancellationToken cancellationToken)
     {
-        IReadOnlyList<ZabbixHostGroup> existing = await client.HostGroups.GetAsync(new ZabbixHostGroupGetParameters
-        {
-            Filter = new() { ["name"] = name },
-        }, cancellationToken).ConfigureAwait(false);
+        IReadOnlyList<ZabbixHostGroup> existing = await client.HostGroups.GetAsync(q => q.Filter.Name = [name], cancellationToken).ConfigureAwait(false);
         if (existing.Count > 0) return existing[0].GroupId!.Value;
 
         return await client.HostGroups.CreateAsync(name, cancellationToken).ConfigureAwait(false);
@@ -93,14 +88,9 @@ internal static class ZabbixAgentHostProvisioning
     /// Ensures one item per distinct key in <paramref name="keys"/> on <paramref name="hostId"/>, reusing an item whose
     /// key already matches and creating the rest as <paramref name="type"/> (<see cref="ItemTypeOf"/>: a passive
     /// agent's keys as Zabbix agent items, polled on <paramref name="interfaceId"/>, an active agent's as active
-    /// checks, which name no interface), each with the value type <see cref="ValueTypeOf"/> gives its key.
+    /// checks, which name no interface), each with the value type <see cref="ValueTypeOf"/> gives its key, all in one call.
     /// </summary>
-    /// <remarks>
-    /// The conditionally-required fields send the API's own unset value, since the request record's <c>required</c>
-    /// members do not accept <see langword="null"/>: <c>""</c> for the plain-text <c>url</c>/<c>snmp_oid</c>, but
-    /// <c>"0"</c> for the id reference <c>master_itemid</c> (Zabbix 7.0 answers <c>""</c> with "a number is
-    /// expected"). <c>value_type</c> is always sent: 8.0's <c>CItemGeneral.php</c> requires it on every branch.
-    /// </remarks>
+    /// <remarks><c>value_type</c> is always sent: 8.0's <c>CItemGeneral.php</c> requires it on every branch.</remarks>
     /// <param name="client">The server.</param>
     /// <param name="hostId">The host.</param>
     /// <param name="keys">The item keys.</param>
@@ -114,52 +104,45 @@ internal static class ZabbixAgentHostProvisioning
         var result = new Dictionary<string, ulong>(StringComparer.Ordinal);
         if (keys.Count == 0) return result;
 
-        IReadOnlyList<ZabbixItem> existing = await client.Items.GetAsync(
-            new ZabbixItemGetParameters { HostIds = [hostId] }, cancellationToken).ConfigureAwait(false);
+        IReadOnlyList<ZabbixItem> existing = await client.Items.GetAsync(q => q.HostIds = [hostId], cancellationToken).ConfigureAwait(false);
         Dictionary<string, ulong> byKey = new(StringComparer.Ordinal);
         foreach (ZabbixItem item in existing)
             if (item.Key is { } key && item.ItemId is { } id) byKey[key.ToString()] = id;
 
+        List<string> missing = [];
         foreach (string key in keys)
         {
-            if (byKey.TryGetValue(key, out ulong itemId))
-            {
-                result[key] = itemId;
-                continue;
-            }
-
-            ulong created = await client.Items.CreateAsync(new ZabbixItemCreateRequest
-            {
-                HostId = hostId,
-                Name = DeriveName(key),
-                Type = type,
-                Key = ZabbixItemKey.Parse(key),
-                InterfaceId = type == ZabbixItemType.Zabbix ? interfaceId : null,
-                ValueType = ValueTypeOf(key, valueType),
-                Delay = TimeSpan.FromMinutes(1),
-                // master_itemid is an id reference: Zabbix 7.0 accepts "0" (unset) but rejects "" ("a number is
-                // expected"), unlike url/snmp_oid, which are plain text fields.
-                MasterItemId = 0UL,
-                Url = string.Empty,
-                SnmpOid = string.Empty,
-            }, cancellationToken).ConfigureAwait(false);
-            result[key] = byKey[key] = created;
+            if (byKey.TryGetValue(key, out ulong itemId)) result[key] = itemId;
+            else if (!missing.Contains(key, StringComparer.Ordinal)) missing.Add(key);
         }
+        if (missing.Count == 0) return result;
+
+        IReadOnlyList<ulong> created = await client.Items.CreateAsync(
+            [.. missing.Select(key => new ZabbixItemCreateRequest(hostId, DeriveName(key), type, ZabbixItemKey.Parse(key), ValueTypeOf(key, valueType))
+            {
+                InterfaceId = type == ZabbixItemType.Zabbix ? interfaceId : null,
+                Delay = TimeSpan.FromMinutes(1),
+            })], cancellationToken).ConfigureAwait(false);
+        if (created.Count != missing.Count) throw new InvalidDataException($"item.create answered {created.Count} id(s) for the {missing.Count} item(s) it was asked to create.");
+        for (int i = 0; i < missing.Count; i++) result[missing[i]] = created[i];
         return result;
     }
 
     /// <summary>The item type a session's keys are checked with: a passive agent is polled (Zabbix agent), an active one sends (active checks).</summary>
     internal static ZabbixItemType ItemTypeOf(ZabbixAgentSession? session) => session?.Kind == ZabbixAgentKind.Passive ? ZabbixItemType.Zabbix : ZabbixItemType.ZabbixActive;
 
-    /// <summary>Removes the items in <paramref name="record"/> not in <paramref name="stillHandled"/> and stops tracking them.</summary>
-    public static async Task RemoveStaleAsync(ZabbixClient client, ZabbixAgentHostRecord record, IReadOnlyList<string> stillHandled, CancellationToken cancellationToken)
+    /// <summary>The items in <paramref name="record"/> for a key not in <paramref name="stillHandled"/>, by key.</summary>
+    public static IEnumerable<KeyValuePair<string, ulong>> StaleItems(ZabbixAgentHostRecord record, IReadOnlyList<string> stillHandled)
     {
         var keep = new HashSet<string>(stillHandled, StringComparer.Ordinal);
-        List<ulong> stale = [.. record.ItemIds.Where(pair => !keep.Contains(pair.Key)).Select(pair => pair.Value)];
-        if (stale.Count == 0) return;
-        await client.Items.DeleteAsync(stale, cancellationToken).ConfigureAwait(false);
-        foreach (string key in record.ItemIds.Where(pair => stale.Contains(pair.Value)).Select(pair => pair.Key).ToList())
-            record.ItemIds.Remove(key);
+        return [.. record.ItemIds.Where(pair => !keep.Contains(pair.Key))];
+    }
+
+    /// <summary>Removes <paramref name="items"/>, items of <paramref name="record"/>, in one call, and stops tracking them.</summary>
+    public static async Task RemoveItemsAsync(ZabbixClient client, ZabbixAgentHostRecord record, IReadOnlyList<KeyValuePair<string, ulong>> items, CancellationToken cancellationToken)
+    {
+        await client.Items.DeleteAsync([.. items.Select(item => item.Value)], cancellationToken).ConfigureAwait(false);
+        foreach ((string key, _) in items) record.ItemIds.Remove(key);
     }
 
     /// <summary>Removes everything <paramref name="record"/> says this bookkeeping created: its items always, its interface and host only if it created them.</summary>
@@ -182,14 +165,14 @@ internal static class ZabbixAgentHostProvisioning
     /// <summary>Builds the status object <c>Initialize-</c>/<c>Publish-</c>/<c>Get-ZbxAgentHost</c> emit with <c>-PassThru</c>.</summary>
     public static async Task<ZabbixAgentHostStatus> ReadStatusAsync(ZabbixClient client, ulong hostId, IReadOnlySet<string>? localHandlerKeys, CancellationToken cancellationToken)
     {
-        IReadOnlyList<ZabbixHost> hosts = await client.Hosts.GetAsync(new ZabbixHostGetParameters
+        IReadOnlyList<ZabbixHost> hosts = await client.Hosts.GetAsync(q =>
         {
-            HostIds = [hostId],
-            SelectItems = ZabbixOutput.Extend,
-            SelectInterfaces = ZabbixOutput.Extend,
+            q.HostIds = [hostId];
+            q.SelectItems = ZabbixOutput.Extend;
+            q.SelectInterfaces = ZabbixOutput.Extend;
         }, cancellationToken).ConfigureAwait(false);
-        if (hosts.Count == 0) throw new ItemNotFoundException($"host '{hostId}' no longer exists on the server");
-        ZabbixHost host = hosts[0];
+        // A host deleted since it was provisioned is absent as the SDK says it: the node's read throws ZabbixNotFoundException.
+        ZabbixHost host = hosts.Count > 0 ? hosts[0] : await client.Hosts[hostId].GetAsync(cancellationToken).ConfigureAwait(false);
         List<ZabbixAgentHostItemStatus> items =
         [
             .. (host.Items ?? []).Where(item => item.Key is not null && item.ItemId is not null)

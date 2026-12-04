@@ -10,7 +10,7 @@ not support. It talks to the agent directly, so it needs no Zabbix server and no
 agent answers before an item is created for it.
 #>
 # An agent to query: a passive agent session on a spare port (a real Zabbix agent listens on 10050).
-Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-01' -Port 30153
+Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-01' -AllowedPeer '127.0.0.1' -Port 30153
 Register-ZbxPassiveAgentHandler -Session 'web-agent' -Key 'app.health' -ScriptBlock { 'ok' }
 
 #region Ask an agent for one value

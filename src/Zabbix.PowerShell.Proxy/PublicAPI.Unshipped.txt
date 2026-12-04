@@ -37,6 +37,8 @@ Community.Zabbix.PowerShell.Commands.NewZbxProxyHistoryItemCommand.Id.set -> voi
 Community.Zabbix.PowerShell.Commands.NewZbxProxyHistoryItemCommand.ItemId.get -> ulong
 Community.Zabbix.PowerShell.Commands.NewZbxProxyHistoryItemCommand.ItemId.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxProxyHistoryItemCommand.NewZbxProxyHistoryItemCommand() -> void
+Community.Zabbix.PowerShell.Commands.NewZbxProxyHistoryItemCommand.NotSupported.get -> System.Management.Automation.SwitchParameter
+Community.Zabbix.PowerShell.Commands.NewZbxProxyHistoryItemCommand.NotSupported.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxProxyHistoryItemCommand.Ns.get -> int?
 Community.Zabbix.PowerShell.Commands.NewZbxProxyHistoryItemCommand.Ns.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxProxyHistoryItemCommand.Value.get -> string!

@@ -10,7 +10,7 @@ the value the agent answers when the server or Get-ZbxAgentItem asks for that ke
 can be piped in instead. It refuses an active session; Register-ZbxAgentHandler takes either kind. It writes the
 session only with -PassThru.
 #>
-Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-01' -Port 30150
+Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-01' -AllowedPeer '127.0.0.1' -Port 30150
 
 #region Answer a custom item key
 # The scriptblock runs on the session's own runspace (not this one: module commands and your variables are not

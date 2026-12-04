@@ -10,22 +10,22 @@ session also stops when the runspace closes. -WhatIf shows which session it woul
 #>
 #region Stop a passive agent by name
 # Closes the session's listener (the port is free again) and disposes the session.
-Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-01' -Port 30150
+Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-01' -AllowedPeer '127.0.0.1' -Port 30150
 Stop-ZbxPassiveAgent -Name 'web-agent'
 @(Get-ZbxPassiveAgentStatus).Count
 #endregion
 
 #region Stop every passive agent of this runspace
 # Get-ZbxPassiveAgentStatus writes each running session; Stop-ZbxPassiveAgent binds its Name from the pipeline.
-Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-01' -Port 30150
-Start-ZbxPassiveAgent -Name 'db-agent' -Hostname 'db-01' -Port 30151
+Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-01' -AllowedPeer '127.0.0.1' -Port 30150
+Start-ZbxPassiveAgent -Name 'db-agent' -Hostname 'db-01' -AllowedPeer '127.0.0.1' -Port 30151
 Get-ZbxPassiveAgentStatus | Stop-ZbxPassiveAgent
 @(Get-ZbxPassiveAgentStatus).Count
 #endregion
 
 #region Preview a stop with -WhatIf
 # -WhatIf names the session it would stop and leaves it listening. ConfirmImpact is Medium: -Confirm asks first.
-Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-01' -Port 30150
+Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-01' -AllowedPeer '127.0.0.1' -Port 30150
 Stop-ZbxPassiveAgent -Name 'web-agent' -WhatIf
 Stop-ZbxPassiveAgent -Name 'web-agent'
 #endregion

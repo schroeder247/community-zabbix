@@ -20,7 +20,7 @@ Test-ZbxAgentItem -Key 'agent.hostname' -Hostname 'web-01' -Raw
 #region Test a running session's own handlers
 # -Session dispatches through that session's full handler set, its scriptblocks and plugins included, exactly as a
 # server's check would. A key nothing answers comes back with Error set rather than as a terminating error.
-Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-01' -Port 30150
+Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-01' -AllowedPeer '127.0.0.1' -Port 30150
 Register-ZbxPassiveAgentHandler -Session 'web-agent' -Key 'app.health' -ScriptBlock { 'ok' }
 Test-ZbxAgentItem -Key 'app.health' -Session 'web-agent' | Select-Object Key, Value, IsSupported, Error
 Test-ZbxAgentItem -Key 'no.such.key' -Session 'web-agent' | Select-Object Key, Value, IsSupported, Error
@@ -30,7 +30,7 @@ Stop-ZbxPassiveAgent -Name 'web-agent'
 #region Build a key of your own from bundled ones
 # A scriptblock handler reads bundled keys with Test-ZbxAgentItem -Raw: here app.disk.alarm answers 1 when the root file
 # system is more than 90 percent full.
-Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-01' -Port 30150
+Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-01' -AllowedPeer '127.0.0.1' -Port 30150
 Register-ZbxPassiveAgentHandler -Session 'web-agent' -Key 'app.disk.alarm' -ScriptBlock {
     if ([double](Test-ZbxAgentItem -Key 'vfs.fs.size[/,pused]' -Raw) -gt 90) { 1 } else { 0 }
 }

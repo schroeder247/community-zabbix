@@ -35,8 +35,9 @@ Stop-ZbxActiveAgent -Name 'web-agent'
 #endregion
 
 #region Push a handler's value to the server
-# Register right after starting: a check that runs before the handler exists is sent as not supported, and the
-# server shows the item unsupported until the next good value. The item's LastValue is what the server stored.
+# Register right after starting, or give the handler to Start-ZbxActiveAgent -Handler (New-ZbxAgentHandler) to answer
+# it from the first check: a check that runs before the handler exists is sent as not supported, and the server shows
+# the item unsupported until the next good value. The item's LastValue is what the server stored.
 Start-ZbxActiveAgent -Name 'web-agent' -Hostname 'web-01' -Server 'zabbix.example:10051'
 Register-ZbxActiveAgentHandler -Session 'web-agent' -Key 'app.queue' -ScriptBlock {
     param($key)

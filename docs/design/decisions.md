@@ -477,10 +477,11 @@ worker host without one.
 `AllowedPeers` is required on every SDK listener, the trapper included, and an empty list fails validation; "everyone"
 is written out. This deliberately deviates from the upstream server's trapper, which has no peer list. *Why:* a
 listener that accepts values is always told who may send them; upstream's agent and proxy already refuse an empty
-`Server=`. The PowerShell listener cmdlets make `-AllowedPeers` required for the same reason. The connector endpoint (`MapZabbixConnector`) takes a
-`ZabbixConnectorOptions` that names a bearer token (the connector object's `authtype` bearer, compared in constant
-time), a peer list, or `AllowAnonymous` for an endpoint the application's own authorization guards; naming none refuses
-the mapping.
+`Server=`. The PowerShell listener cmdlets make `-AllowedPeer` mandatory for the same reason, `Start-ZbxPassiveAgent`
+as `Start-ZbxPassiveProxy`: Zabbix's agent doesn't start without `Server=`, so the cmdlet has no loopback default. The
+connector endpoint (`MapZabbixConnector`) takes a `ZabbixConnectorOptions` that names a bearer token (the connector
+object's `authtype` bearer, compared in constant time), a peer list, or `AllowAnonymous` for an endpoint the
+application's own authorization guards; naming none refuses the mapping.
 
 The listeners' transport is Kestrel's socket transport registered under the key `ZabbixListener.TransportKey`
 (`AddZabbixSocketTransport`), not the unkeyed `IConnectionListenerFactory`. *Why:* in a web application that unkeyed

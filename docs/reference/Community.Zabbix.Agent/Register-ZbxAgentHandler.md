@@ -28,7 +28,7 @@ The Register-ZbxAgentHandler cmdlet adds a handler to the active or passive agen
 ### Example 1: Answer a key on a passive agent
 
 ```powershell
-Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-01' -Port 30150
+Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-01' -AllowedPeer '127.0.0.1' -Port 30150
 Register-ZbxAgentHandler -Session 'web-agent' -Key 'app.health' -ScriptBlock { 'ok' }
 Get-ZbxAgentItem -Agent '127.0.0.1:30150' -Key 'app.health' | Select-Object Key, Value
 Stop-ZbxPassiveAgent -Name 'web-agent'
@@ -39,7 +39,7 @@ The handler's argument is the key; Parameters holds its parameters, here none.
 ### Example 2: Answer a key with parameters
 
 ```powershell
-Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-01' -Port 30150
+Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-01' -AllowedPeer '127.0.0.1' -Port 30150
 Register-ZbxAgentHandler -Session 'web-agent' -Key 'app.queue' -ScriptBlock {
     param($key)
     @{ orders = 12; mail = 0 }[$key.Parameters[0]]

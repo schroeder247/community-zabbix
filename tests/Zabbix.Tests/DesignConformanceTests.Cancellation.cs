@@ -17,9 +17,23 @@ public sealed partial class DesignConformanceTests
 {
     private static readonly string[] CancellationTypes = ["OperationCanceledException", "TaskCanceledException"];
 
+    // What the rule reads: the libraries, and the PowerShell modules, whose sessions catch a cancellation as a library's
+    // loop does. No test project's library list holds the modules, so they are named here.
+    private static IReadOnlyList<SyntaxTree> CancellationSources => [.. Sources.Library, .. Sources.Modules];
+
     [Fact]
     public void Every_cancellation_catch_asks_whose_cancellation_it_is()
-        => AssertNone(Waivers.Outstanding(nameof(Every_cancellation_catch_asks_whose_cancellation_it_is), UnownedCancellationCatches(Sources.Library)));
+        => AssertNone(Waivers.Outstanding(nameof(Every_cancellation_catch_asks_whose_cancellation_it_is), UnownedCancellationCatches(CancellationSources)));
+
+    [Fact]
+    public void The_cancellation_rule_reads_the_modules_as_well_as_the_libraries()
+    {
+        string source = Path.Combine(Repository.Root, "src");
+        HashSet<string> projects = [.. CancellationSources.Select(tree => Path.GetRelativePath(source, tree.FilePath).Split(Path.DirectorySeparatorChar)[0])];
+
+        Assert.All((string[])["Zabbix.Wire", "Zabbix.Agent", "Zabbix.PowerShell", "Zabbix.PowerShell.Agent", "Zabbix.PowerShell.Proxy"], project => Assert.Contains(project, projects));
+        Assert.Contains(CancellationSources, tree => Path.GetFileName(tree.FilePath) == "ZabbixAgentSession.cs");
+    }
 
     [Fact]
     public void The_cancellation_rule_finds_a_catch_that_does_not_ask_whose_cancellation_it_is()

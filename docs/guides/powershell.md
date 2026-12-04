@@ -200,7 +200,7 @@ Initialize-ZbxAgentHost -Session web-agent -HostGroup 'Web servers' -InterfaceAd
 ### Start an agent
 
 - `Start-ZbxActiveAgent` asks the server for its host's active checks and pushes their values. It needs no open port.
-- `Start-ZbxPassiveAgent` listens on `-Port` (10050) and answers only `-AllowedPeer`, which defaults to `127.0.0.1` and `::1`, as Zabbix's own agent does.
+- `Start-ZbxPassiveAgent` listens on `-Port` (10050) and answers only `-AllowedPeer`, which it requires, as Zabbix's own agent requires `Server=`.
 - Both answer `agent.ping`, `agent.version`, `agent.hostname`, and `system.uname`, and the [bundled keys](bundled-items.md) unless you pass `-NoBundledItems`.
 - Both load [plugins](plugins.md): `-Plugin` names them, `-PluginPath` is their folder, and `-PluginSetting` is each one's settings. A plugin that can't be
   loaded fails the start.
@@ -212,6 +212,8 @@ removes it. `Test-ZbxAgentItem` answers a key without a server.
 
 - The first argument is the parsed key, and the last output, as text, is the value.
 - A handler that throws makes the key not supported until it answers again.
+- A handler registered after the start answers from then on, and a check that runs before it is sent as not supported. To answer from the first check, give
+  the `Start-` command the handlers as `-Handler`, which takes `New-ZbxAgentHandler`'s bindings.
 - A handler runs in the session's own runspace, with `Community.Zabbix` and the agent module imported, but not your variables, functions, or connections.
   `$script:` variables persist between calls, and a session's handlers run one at a time.
 - The scriptblocks go into the agent's `Items`, the same table a C# agent answers from (see [Items](items.md)). Each replaces a plugin's key or a built-in key of
@@ -220,7 +222,7 @@ removes it. `Test-ZbxAgentItem` answers a key without a server.
 ### Provision the host
 
 `Initialize-ZbxAgentHost` creates or reuses the host, its interface, and one item per answered key. `Publish-ZbxAgentHost` adds items for later handlers.
-`Unpublish-ZbxAgentHost` deletes only what the session created.
+`Unpublish-ZbxAgentHost` deletes only what the session created; with `-Stale`, only the items of keys the session no longer answers, asking for each.
 
 ### Start a proxy
 

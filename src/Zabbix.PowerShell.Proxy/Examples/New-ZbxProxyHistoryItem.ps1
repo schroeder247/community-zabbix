@@ -7,8 +7,9 @@ Builds one value for the history data of a proxy data request.
 The New-ZbxProxyHistoryItem cmdlet writes one ZabbixProxyHistoryItem: the item's id, the value as text, its clock (now
 when -Clock is not given, with a sub-second -Ns so two values in one second never collide) and a sequence id the server
 removes duplicates by. It is one entry of the history data a proxy sends, for New-ZbxProxyData, Send-ZbxProxyData or a
-data provider's page. -ItemId, -Value, -Clock, -Ns and -Id bind by property name, so items piped from Get-ZbxItem give
-their own ids. Nothing is sent to the server.
+data provider's page. With -NotSupported the entry reports its item as not supported, and -Value is the reason. -ItemId,
+-Value, -Clock, -Ns, -NotSupported and -Id bind by property name, so items piped from Get-ZbxItem give their own ids.
+Nothing is sent to the server.
 #>
 #region Build one history value for an item
 # One entry of a proxy's 'history data' array: the item's id, the value as text, and now as its clock (Unix seconds,
@@ -29,6 +30,13 @@ $start = [DateTimeOffset]::UtcNow.AddMinutes(-5).ToUnixTimeSeconds()
 # -ItemId (and -Value, -Clock, -Ns, -Id) bind by property name, so an item from Get-ZbxItem supplies its own ItemId.
 Get-ZbxItem -Host 'web-01' | Where-Object Key -eq 'app.status' | New-ZbxProxyHistoryItem -Value 'degraded' |
     Select-Object ItemId, Value
+#endregion
+
+#region Report an item as not supported
+# -NotSupported marks the entry not supported, as a proxy reports a check that failed: -Value is then the reason, which
+# the server shows as the item's error.
+$item = Get-ZbxItem -Host 'web-01' | Where-Object Key -eq 'app.status'
+New-ZbxProxyHistoryItem -ItemId $item.ItemId -Value 'The status file is missing.' -NotSupported | Select-Object ItemId, Value, State
 #endregion
 
 #region Put the entries into a proxy data request

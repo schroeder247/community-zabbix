@@ -8,7 +8,7 @@ Starts an active agent as a session: it asks its servers which items to collect,
 ## SYNTAX
 
 ```
-Start-ZbxActiveAgent [-Name] <string> [[-HostName] <string>] [-Server] <string> [-HostMetadata <string>] [-RefreshInterval <TimeSpan>] [-HeartbeatInterval <TimeSpan>] [-Tls <ZabbixTlsConnectMode>] [-PassThru] [-KeyRule <string[]>] [-NoBundledItems] [-Plugin <string[]>] [-PluginPath <string>] [-PluginSetting <Hashtable>] [-PskIdentity <string>] [-Psk <SecureString>] [-Certificate <string>] [-CertificateKey <string>] [-CertificateAuthority <string>] [-CertificateRevocationList <string>] [-ServerIssuer <string>] [-ServerSubject <string>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Start-ZbxActiveAgent [-Name] <string> [[-HostName] <string>] [-Server] <string> [-HostMetadata <string>] [-RefreshInterval <TimeSpan>] [-HeartbeatInterval <TimeSpan>] [-Tls <ZabbixTlsConnectMode>] [-PassThru] [-Handler <ZabbixAgentHandlerBinding[]>] [-KeyRule <string[]>] [-NoBundledItems] [-Plugin <string[]>] [-PluginPath <string>] [-PluginSetting <Hashtable>] [-PskIdentity <string>] [-Psk <SecureString>] [-Certificate <string>] [-CertificateKey <string>] [-CertificateAuthority <string>] [-CertificateRevocationList <string>] [-ServerIssuer <string>] [-ServerSubject <string>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -38,7 +38,18 @@ Stop-ZbxActiveAgent -Name 'web-agent'
 
 The agent re-asks for its items every -RefreshInterval (5 seconds by default) and sends each value when the item's own interval is due; the server then shows it as the item's LastValue.
 
-### Example 3: Start an agent with host metadata and its own cadence
+### Example 3: Answer a key of your own from the first check
+
+```powershell
+Start-ZbxActiveAgent -Name 'web-agent' -Hostname 'web-01' -Server 'zabbix.example:10051' `
+    -Handler (New-ZbxAgentHandler -Key 'app.health' -ScriptBlock { 'ok' })
+Test-ZbxAgentItem -Key 'app.health' -Session 'web-agent' | Select-Object Key, Value, IsSupported
+Stop-ZbxActiveAgent -Name 'web-agent'
+```
+
+-Handler takes New-ZbxAgentHandler's bindings and puts them in the agent's table before it starts, so the first check of app.health is answered. A handler registered after the start can miss that check, which is then sent as not supported.
+
+### Example 4: Start an agent with host metadata and its own cadence
 
 ```powershell
 Start-ZbxActiveAgent -Name 'web-agent' -Hostname 'web-01' -Server 'zabbix.example:10051' -HostMetadata 'Linux web' `
@@ -49,7 +60,7 @@ Stop-ZbxActiveAgent -Name 'web-agent'
 
 -HostMetadata is what auto-registration actions filter on; -RefreshInterval and -HeartbeatInterval take Zabbix's time suffixes ('30s', '2m'), seconds or a time span. -PassThru writes the session. -Server is Zabbix's ServerActive text: 'a;b' is one HA cluster, tried in turn; 'a,b' is two independent destinations, each sent every value. Quote it: PowerShell ends a command at a bare ';'.
 
-### Example 4: Run an agent for the length of a script
+### Example 5: Run an agent for the length of a script
 
 ```powershell
 Start-ZbxActiveAgent -Name 'web-agent' -Hostname 'web-01' -Server 'zabbix.example:10051'
@@ -179,6 +190,21 @@ Writes the session to the pipeline.
 | | |
 | --- | --- |
 | Type | `SwitchParameter` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -Handler
+
+Handlers the agent answers from its first check: New-ZbxAgentHandler's bindings, put in its table before it starts. A handler that Register-Zbx*AgentHandler adds after the start answers from then on, so a check before it is sent as not supported. A binding for a built-in key answers in its place, as an application's own key does: unregistering it leaves the key unanswered.
+
+| | |
+| --- | --- |
+| Type | `ZabbixAgentHandlerBinding[]` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

@@ -116,7 +116,7 @@ internal sealed class ZabbixNameCompleter<TEntity>(ZabbixEntityShape<TEntity> sh
                 if (write is OutputWrite { Value: IReadOnlyList<KeyValuePair<string, string>> fetched }) names = fetched;
             }
         }
-        catch (OperationCanceledException)
+        catch (OperationCanceledException) when (deadline.IsCancellationRequested)
         {
             // Past the deadline: the fetch was cancelled with it; offer nothing now.
         }

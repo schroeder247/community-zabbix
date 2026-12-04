@@ -29,6 +29,16 @@ public abstract class ZabbixAgentSessionCommand : ZabbixTlsCmdlet
     public SwitchParameter PassThru { get; set; }
 
     /// <summary>
+    /// Handlers the agent answers from its first check: <c>New-ZbxAgentHandler</c>'s bindings, put in its table before it
+    /// starts. A handler that <c>Register-Zbx*AgentHandler</c> adds after the start answers from then on, so a check
+    /// before it is sent as not supported. A binding for a built-in key answers in its place, as an application's own key
+    /// does: unregistering it leaves the key unanswered.
+    /// </summary>
+    [Parameter]
+    [ValidateNotNull]
+    public ZabbixAgentHandlerBinding[] Handler { get; set; } = [];
+
+    /// <summary>
     /// Which keys the agent answers, as lines of Zabbix's agent configuration, tried in order, the first that matches
     /// deciding: <c>'AllowKey=vfs.file.*[*]', 'DenyKey=*'</c>. In a pattern <c>*</c> matches any characters, in the name
     /// or in a parameter. Without it the agent answers every key but <c>system.run</c>, as Zabbix's agents do. A denied

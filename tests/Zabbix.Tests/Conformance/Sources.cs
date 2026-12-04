@@ -26,6 +26,11 @@ internal static class Sources
 
     public static IReadOnlyList<SyntaxTree> Library => LibraryTrees.Value;
 
+    private static readonly Lazy<IReadOnlyList<SyntaxTree>> ModuleTrees = new(() => [.. new[] { "Zabbix.PowerShell", "Zabbix.PowerShell.Agent", "Zabbix.PowerShell.Proxy" }.SelectMany(folder => Parse(Path.Combine(Repository.Root, "src", folder)))]);
+
+    /// <summary>The PowerShell modules' sources, which no test project's library list holds.</summary>
+    public static IReadOnlyList<SyntaxTree> Modules => ModuleTrees.Value;
+
     public static CSharpCompilation Tests => TestCompilation.Value;
 
     public static SyntaxTree ParseText(string text, string path) => CSharpSyntaxTree.ParseText(text, CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.Preview), path);

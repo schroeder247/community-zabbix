@@ -59,8 +59,6 @@ Community.Zabbix.PowerShell.Commands.PublishZbxAgentHostCommand
 Community.Zabbix.PowerShell.Commands.PublishZbxAgentHostCommand.PassThru.get -> System.Management.Automation.SwitchParameter
 Community.Zabbix.PowerShell.Commands.PublishZbxAgentHostCommand.PassThru.set -> void
 Community.Zabbix.PowerShell.Commands.PublishZbxAgentHostCommand.PublishZbxAgentHostCommand() -> void
-Community.Zabbix.PowerShell.Commands.PublishZbxAgentHostCommand.RemoveStale.get -> System.Management.Automation.SwitchParameter
-Community.Zabbix.PowerShell.Commands.PublishZbxAgentHostCommand.RemoveStale.set -> void
 Community.Zabbix.PowerShell.Commands.PublishZbxAgentHostCommand.ValueType.get -> Community.Zabbix.ZabbixItemValueType
 Community.Zabbix.PowerShell.Commands.PublishZbxAgentHostCommand.ValueType.set -> void
 Community.Zabbix.PowerShell.Commands.RegisterZbxActiveAgentHandlerCommand
@@ -112,6 +110,8 @@ Community.Zabbix.PowerShell.Commands.TestZbxAgentItemCommand.Timeout.set -> void
 Community.Zabbix.PowerShell.Commands.UnpublishZbxAgentHostCommand
 Community.Zabbix.PowerShell.Commands.UnpublishZbxAgentHostCommand.Force.get -> System.Management.Automation.SwitchParameter
 Community.Zabbix.PowerShell.Commands.UnpublishZbxAgentHostCommand.Force.set -> void
+Community.Zabbix.PowerShell.Commands.UnpublishZbxAgentHostCommand.Stale.get -> System.Management.Automation.SwitchParameter
+Community.Zabbix.PowerShell.Commands.UnpublishZbxAgentHostCommand.Stale.set -> void
 Community.Zabbix.PowerShell.Commands.UnpublishZbxAgentHostCommand.UnpublishZbxAgentHostCommand() -> void
 Community.Zabbix.PowerShell.Commands.UnregisterZbxAgentHandlerCommand
 Community.Zabbix.PowerShell.Commands.UnregisterZbxAgentHandlerCommand.Force.get -> System.Management.Automation.SwitchParameter
@@ -170,6 +170,8 @@ Community.Zabbix.PowerShell.Commands.ZabbixAgentSession.Listener.get -> Communit
 Community.Zabbix.PowerShell.Commands.ZabbixAgentSession.Name.get -> string!
 Community.Zabbix.PowerShell.Commands.ZabbixAgentSession.Started.get -> System.DateTimeOffset
 Community.Zabbix.PowerShell.Commands.ZabbixAgentSessionCommand
+Community.Zabbix.PowerShell.Commands.ZabbixAgentSessionCommand.Handler.get -> Community.Zabbix.PowerShell.Commands.ZabbixAgentHandlerBinding![]!
+Community.Zabbix.PowerShell.Commands.ZabbixAgentSessionCommand.Handler.set -> void
 Community.Zabbix.PowerShell.Commands.ZabbixAgentSessionCommand.HostName.get -> string!
 Community.Zabbix.PowerShell.Commands.ZabbixAgentSessionCommand.HostName.set -> void
 Community.Zabbix.PowerShell.Commands.ZabbixAgentSessionCommand.KeyRule.get -> string![]?

@@ -2,7 +2,6 @@
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.Collections.Frozen;
 using System.Management.Automation;
-using Community.Zabbix.Items;
 using Community.Zabbix.Listening;
 using Community.Zabbix.PowerShell.Diagnostics;
 using Community.Zabbix.PowerShell.Sessions;
@@ -33,9 +32,16 @@ public sealed class ZabbixAgentSession : IZabbixSession, IZabbixLoggedSession
     private ZabbixScriptRunspace? _bridge;
     private int _stopped;
 
+    // The four every Zabbix agent answers, which the agent adds, with the bundled items, as it starts.
+    private static readonly FrozenSet<string> s_builtInKeys = FrozenSet.Create(StringComparer.Ordinal, "agent.ping", "agent.version", "agent.hostname", "system.uname");
+
+    // The keys the agent's plugins put in its table, which the table held before the agent started.
+    private readonly FrozenSet<string> _pluginKeys;
+
     private ZabbixAgentSession(string name, ZabbixAgentKind kind, string hostName, DateTimeOffset started, ZabbixSessionHost host, IReadOnlyList<ZabbixComponentStatus> statuses, ZabbixListener? listener,
-        ZabbixItemDictionary handlers)
+        ZabbixItemDictionary handlers, FrozenSet<string> pluginKeys)
     {
+        _pluginKeys = pluginKeys;
         Name = name;
         Kind = kind;
         HostName = hostName;
@@ -56,17 +62,17 @@ public sealed class ZabbixAgentSession : IZabbixSession, IZabbixLoggedSession
     internal ZabbixItemDictionary Handlers => _handlers;
 
     /// <summary>
-    /// The keys the session's host gets items for (<c>Initialize-</c>, <c>Publish-</c>, <c>Get-ZbxAgentHost</c>): every
-    /// key the session answers but the bundled items, Zabbix's own keys, which take parameters the session cannot
-    /// guess and whose items Zabbix's templates bring.
+    /// The keys the session's host gets items for (<c>Initialize-</c>, <c>Publish-</c>, <c>Get-ZbxAgentHost</c>): the four
+    /// every Zabbix agent answers, its plugins' keys and every key a scriptblock is registered for; never the bundled items,
+    /// Zabbix's own keys, which take parameters the session cannot guess and whose items Zabbix's templates bring.
     /// </summary>
-    internal IReadOnlyList<string> ProvisionedKeys => [.. _handlers.Keys.Where(key => !BundledKeyNames.Contains(key))];
-
-    // The bundled families' keys, read from their public providers as an application reads them.
-    private static FrozenSet<string> BundledKeyNames { get; } =
-        new ZabbixItemProvider[] { new ZabbixSystemItems(), new ZabbixProcessItems(), new ZabbixFileSystemItems(), new ZabbixFileItems(), new ZabbixNetworkItems(), new ZabbixWebItems() }
-            .SelectMany(provider => provider.Items).Select(item => item.KeyName).Append("agent.variant").Append("agent.hostmetadata")
-            .ToFrozenSet(StringComparer.Ordinal);
+    internal IReadOnlyList<string> ProvisionedKeys
+    {
+        get
+        {
+            lock (_registrationGate) return [.. _handlers.Keys.Where(key => s_builtInKeys.Contains(key) || _pluginKeys.Contains(key) || _replaced.ContainsKey(key))];
+        }
+    }
 
     /// <summary>What <c>agent.hostname</c> answers, and (for an active agent) the host the server assigns items to — the same value <c>Initialize-ZbxAgentHost</c> defaults <c>-HostName</c> to.</summary>
     internal string HostName { get; }
@@ -89,6 +95,28 @@ public sealed class ZabbixAgentSession : IZabbixSession, IZabbixLoggedSession
     internal void RegisterHandler(string keyName, ScriptBlock scriptBlock, IReadOnlyList<object?> arguments)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(keyName);
+        ZabbixItemCallback handler = ScriptHandler(scriptBlock, arguments);
+        lock (_registrationGate)
+        {
+            if (!_replaced.ContainsKey(keyName)) _replaced[keyName] = _handlers.TryGetValue(keyName, out ZabbixItemCallback? earlier) ? earlier : null;
+            _handlers[keyName] = handler;
+        }
+    }
+
+    // A -Handler binding the start put in the table: the answer it replaced is the one the key had before the binding.
+    private void RegisterStarting(ZabbixAgentHandlerBinding binding, ZabbixItemCallback? replaced)
+    {
+        ZabbixItemCallback handler = ScriptHandler(binding.ScriptBlock, binding.ArgumentList);
+        lock (_registrationGate)
+        {
+            _replaced.TryAdd(binding.Key, replaced);
+            _handlers[binding.Key] = handler;
+        }
+    }
+
+    // What answers a key with a scriptblock, run on the session's own runspace.
+    private ZabbixItemCallback ScriptHandler(ScriptBlock scriptBlock, IReadOnlyList<object?> arguments)
+    {
         ArgumentNullException.ThrowIfNull(scriptBlock);
         ArgumentNullException.ThrowIfNull(arguments);
         ZabbixScriptRunspace bridge = Bridge();
@@ -114,11 +142,7 @@ public sealed class ZabbixAgentSession : IZabbixSession, IZabbixLoggedSession
                 return new ZabbixAgentAnswer(key, null, failure.Message);
             }
         };
-        lock (_registrationGate)
-        {
-            if (!_replaced.ContainsKey(keyName)) _replaced[keyName] = _handlers.TryGetValue(keyName, out ZabbixItemCallback? earlier) ? earlier : null;
-            _handlers[keyName] = handler;
-        }
+        return handler;
     }
 
     /// <summary>Whether a scriptblock is registered for <paramref name="keyName"/> (<see cref="RegisterHandler(string, ScriptBlock, IReadOnlyList{object})"/>).</summary>
@@ -194,9 +218,10 @@ public sealed class ZabbixAgentSession : IZabbixSession, IZabbixLoggedSession
     ZabbixPowerShellLoggerProvider IZabbixLoggedSession.Logs => Logs;
 
     /// <summary>An active agent: the SDK's class, built by its builder, one destination per <c>ServerActive</c> element over the session's one table.</summary>
-    internal static async Task<ZabbixAgentSession> StartActiveAsync(string name, Action<ZabbixActiveAgentOptions> configure, ZabbixPluginOptions? plugins, IConfiguration? pluginSettings, TimeProvider time,
-        CancellationToken cancellationToken)
+    internal static async Task<ZabbixAgentSession> StartActiveAsync(string name, Action<ZabbixActiveAgentOptions> configure, ZabbixPluginOptions? plugins, IConfiguration? pluginSettings,
+        IReadOnlyList<ZabbixAgentHandlerBinding> handlers, TimeProvider time, CancellationToken cancellationToken)
     {
+        var starting = new StartingTable(handlers);
         ZabbixActiveAgent? agent = null;
         ZabbixSessionHost host = await ZabbixSessionHost.StartAsync("ActiveAgent", name, time, (loggers, meters) =>
         {
@@ -208,16 +233,19 @@ public sealed class ZabbixAgentSession : IZabbixSession, IZabbixLoggedSession
             if (plugins is not null && pluginSettings is not null) builder.AddPlugins(plugins, pluginSettings);
             else if (plugins is not null) builder.AddPlugins(plugins);
             agent = builder.Build();
+            starting.Fill(agent.Items);
             return new ZabbixSessionComponent(agent.StartAsync, agent.StopAsync, agent.DisposeAsync);
         }, cancellationToken).ConfigureAwait(false);
         ZabbixActiveAgent started = agent ?? throw new System.Diagnostics.UnreachableException("The session builds its agent before it returns.");
-        return new ZabbixAgentSession(name, ZabbixAgentKind.Active, started.Options.HostName, time.GetUtcNow(), host, started.Statuses, listener: null, started.Items);
+        return await starting.AttachAsync(new ZabbixAgentSession(name, ZabbixAgentKind.Active, started.Options.HostName, time.GetUtcNow(), host, started.Statuses, listener: null, started.Items, starting.PluginKeys))
+            .ConfigureAwait(false);
     }
 
     /// <summary>A passive agent: the SDK's class, built by its builder, its listener on the SDK's socket transport.</summary>
-    internal static async Task<ZabbixAgentSession> StartPassiveAsync(string name, Action<ZabbixPassiveAgentOptions> configure, ZabbixPluginOptions? plugins, IConfiguration? pluginSettings, TimeProvider time,
-        CancellationToken cancellationToken)
+    internal static async Task<ZabbixAgentSession> StartPassiveAsync(string name, Action<ZabbixPassiveAgentOptions> configure, ZabbixPluginOptions? plugins, IConfiguration? pluginSettings,
+        IReadOnlyList<ZabbixAgentHandlerBinding> handlers, TimeProvider time, CancellationToken cancellationToken)
     {
+        var starting = new StartingTable(handlers);
         ZabbixPassiveAgent? agent = null;
         ZabbixSessionHost host = await ZabbixSessionHost.StartAsync("PassiveAgent", name, time, (loggers, meters) =>
         {
@@ -229,10 +257,12 @@ public sealed class ZabbixAgentSession : IZabbixSession, IZabbixLoggedSession
             if (plugins is not null && pluginSettings is not null) builder.AddPlugins(plugins, pluginSettings);
             else if (plugins is not null) builder.AddPlugins(plugins);
             agent = builder.Build();
+            starting.Fill(agent.Items);
             return new ZabbixSessionComponent(agent.StartAsync, agent.StopAsync, agent.DisposeAsync);
         }, cancellationToken).ConfigureAwait(false);
         ZabbixPassiveAgent started = agent ?? throw new System.Diagnostics.UnreachableException("The session builds its agent before it returns.");
-        return new ZabbixAgentSession(name, ZabbixAgentKind.Passive, started.Options.HostName, time.GetUtcNow(), host, statuses: [], started.Listener, started.Items);
+        return await starting.AttachAsync(new ZabbixAgentSession(name, ZabbixAgentKind.Passive, started.Options.HostName, time.GetUtcNow(), host, statuses: [], started.Listener, started.Items, starting.PluginKeys))
+            .ConfigureAwait(false);
     }
 
     /// <inheritdoc/>
@@ -246,6 +276,64 @@ public sealed class ZabbixAgentSession : IZabbixSession, IZabbixLoggedSession
         finally
         {
             if (_bridge is not null) await _bridge.DisposeAsync().ConfigureAwait(false);
+        }
+    }
+
+    // The agent's table between its build and its start: what its plugins put there (the agent adds its defaults, the four
+    // and the bundled items, as it starts), and the -Handler bindings, which answer from the first check. A binding's key
+    // waits for the session, which the start returns, and then answers as the session does.
+    private sealed class StartingTable
+    {
+        private readonly IReadOnlyList<ZabbixAgentHandlerBinding> _bindings;
+        private readonly TaskCompletionSource<ZabbixAgentSession> _session = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        private readonly Dictionary<string, ZabbixItemCallback?> _replaced = new(StringComparer.Ordinal);
+        // Each binding's key with the answer that waits for the session, in a table of their own first: it refuses a key
+        // that isn't a name here, before any agent is built.
+        private readonly ZabbixItemDictionary _waiting = new();
+
+        public StartingTable(IReadOnlyList<ZabbixAgentHandlerBinding> bindings)
+        {
+            _bindings = bindings;
+            foreach (ZabbixAgentHandlerBinding binding in bindings)
+            {
+                string keyName = binding.Key;
+                _waiting[keyName] = async (key, cancellationToken) =>
+                {
+                    ZabbixAgentSession session = await _session.Task.WaitAsync(cancellationToken).ConfigureAwait(false);
+                    return session._handlers.TryGetValue(keyName, out ZabbixItemCallback? answer)
+                        ? await answer(key, cancellationToken).ConfigureAwait(false)
+                        : new ZabbixAgentAnswer(key, null, $"No handler answers '{keyName}' any more.");
+                };
+            }
+        }
+
+        public FrozenSet<string> PluginKeys { get; private set; } = FrozenSet<string>.Empty;
+
+        public void Fill(ZabbixItemDictionary items)
+        {
+            PluginKeys = items.Keys.ToFrozenSet(StringComparer.Ordinal);
+            foreach ((string keyName, ZabbixItemCallback waiting) in _waiting)
+            {
+                _replaced[keyName] = items.TryGetValue(keyName, out ZabbixItemCallback? earlier) ? earlier : null;
+                items[keyName] = waiting;
+            }
+        }
+
+        // A session that cannot take its bindings (its script runspace does not open) is stopped: no command could reach
+        // it, since the start that fails gives it no name in the runspace.
+        public async Task<ZabbixAgentSession> AttachAsync(ZabbixAgentSession session)
+        {
+            try
+            {
+                foreach (ZabbixAgentHandlerBinding binding in _bindings) session.RegisterStarting(binding, _replaced[binding.Key]);
+            }
+            catch
+            {
+                await session.DisposeAsync().ConfigureAwait(false);
+                throw;
+            }
+            _session.SetResult(session);
+            return session;
         }
     }
 }

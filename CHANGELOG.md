@@ -882,6 +882,19 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   monitor asks Windows which process created the pipe's server end (`GetNamedPipeServerProcessId`) and sends a pipe
   another process serves nothing (event 8007), as it already treats a socket whose peer is another process on Linux
   and macOS. A server id Windows won't give refuses the pipe.
+- **Breaking:** `Start-ZbxPassiveAgent -AllowedPeer` is mandatory, as `Start-ZbxPassiveProxy`'s is and as Zabbix's
+  agent requires `Server=`. It defaulted to `127.0.0.1` and `::1`; a script that relied on that now names them.
+- **Breaking:** `Publish-ZbxAgentHost -RemoveStale` is `Unpublish-ZbxAgentHost -Stale`, which asks for each stale item
+  by name at High impact (`-Force` or `-Confirm:$false` skips the prompt, `-WhatIf` lists the items);
+  `Publish-ZbxAgentHost` never deletes. The removal ran unprompted at the default `$ConfirmPreference`.
+- `Start-ZbxActiveAgent` and `Start-ZbxPassiveAgent` take `-Handler`, the bindings `New-ZbxAgentHandler` builds, and
+  answer their keys from the first check; a handler registered after the start could miss it.
+- `Initialize-` and `Publish-ZbxAgentHost` create the missing items in one `item.create`, which the server takes or
+  refuses whole, without unset `master_itemid`, `url` or `snmp_oid`. A session's host gets items for the four
+  built-in keys, its plugins' keys and its registered keys; a host deleted since is `ZabbixNotFoundException`.
+- `New-ZbxProxyHistoryItem -NotSupported` builds a not-supported row whose value is the reason.
+  `Write-ZbxPassiveProxyHistory` writes an error (`ZabbixProxyValueRefused`) for a value the session's configuration
+  doesn't name, which the store dropped silently.
 
 ### Known limitations
 

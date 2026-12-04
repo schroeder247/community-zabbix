@@ -35,9 +35,9 @@ LONG DESCRIPTION
 
         A passive agent (Start-ZbxPassiveAgent) listens on -Port (10050 by
         default) and answers the server's polls of Zabbix agent items
-        (type Zabbix). It answers only the peers -AllowedPeer lets in:
-        127.0.0.1 and ::1 unless given, as Zabbix's own agent does, so name
-        the server's address or network.
+        (type Zabbix). It answers only the peers -AllowedPeer lets in, and
+        requires it, as Zabbix's own agent requires Server=: name the
+        server's address or network.
 
         Each session is kept in this runspace under its -Name, unique among
         the agent sessions (active and passive alike), and found by that name
@@ -54,7 +54,11 @@ LONG DESCRIPTION
         the parsed key, so app.queue[orders] arrives with Parameters = orders;
         its last output, as text, is the value. New-ZbxAgentHandler builds a
         key and scriptblock binding to pipe into several sessions, and
-        Unregister-ZbxAgentHandler removes a key's scriptblock.
+        Unregister-ZbxAgentHandler removes a key's scriptblock. A handler
+        registered after the start answers from then on, and a check that
+        runs before it is sent as not supported: Start-ZbxActiveAgent and
+        Start-ZbxPassiveAgent take the bindings as -Handler and answer
+        them from the first check.
 
         A handler runs in the session's own runspace, not the caller's: it
         has Community.Zabbix and this module imported, but not the caller's
@@ -100,12 +104,13 @@ LONG DESCRIPTION
         for a key that answers numbers you want to graph.
 
         What was created is remembered on the session:
-        Publish-ZbxAgentHost adds items for handlers registered later (and,
-        with -RemoveStale, removes those it created for keys no longer
-        answered), Get-ZbxAgentHost reads the host back with each item's
+        Publish-ZbxAgentHost adds items for handlers registered later,
+        Get-ZbxAgentHost reads the host back with each item's
         HasLocalHandler, Export-ZbxAgentHost exports it, and
         Unpublish-ZbxAgentHost deletes what was created, never a host or item
-        that existed before. The server starts checking a new host when its
+        that existed before; with -Stale it deletes only the items created
+        for keys no longer answered, asking for each, and keeps the host.
+        The server starts checking a new host when its
         configuration cache reloads (CacheUpdateFrequency, 60 s by default).
 
     Logs

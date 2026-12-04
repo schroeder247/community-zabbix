@@ -11,9 +11,8 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// <summary>
 /// <para type="synopsis">Starts a passive agent as a session: a listener that answers the built-in keys to whichever server asks, until stopped.</para>
 /// <para type="description">
-/// <c>-AllowedPeer</c> defaults to <c>127.0.0.1</c>/<c>::1</c> only — fail-closed, the
-/// same as Zabbix's own agent (<c>Server=</c> is never a wildcard by default); give the real server(s) explicitly to
-/// accept anything else. Give the agent's credentials (<c>-PskIdentity</c> and <c>-Psk</c>, or <c>-Certificate</c>,
+/// <c>-AllowedPeer</c> is required, as Zabbix's own agent requires <c>Server=</c>: the listener accepts connections only
+/// from the peers it names. Give the agent's credentials (<c>-PskIdentity</c> and <c>-Psk</c>, or <c>-Certificate</c>,
 /// <c>-CertificateKey</c> and <c>-CertificateAuthority</c>) to require TLS: the listener then accepts those kinds only,
 /// unless <c>-TlsAccept</c> (Zabbix's <c>TLSAccept</c>) says otherwise (<c>-TlsAccept Unencrypted,Psk</c> while a
 /// server moves over).
@@ -23,13 +22,10 @@ namespace Community.Zabbix.PowerShell.Commands;
 [OutputType(typeof(ZabbixAgentSession))]
 public sealed class StartZbxPassiveAgentCommand : ZabbixAgentSessionCommand
 {
-    /// <summary>
-    /// Who may connect: IP addresses, CIDR blocks and DNS names (Zabbix's <c>Server=</c> line). Fail-closed by
-    /// default: only the loopback addresses, never every peer.
-    /// </summary>
-    [Parameter(Position = 2)]
+    /// <summary>Who may connect: IP addresses, CIDR blocks and DNS names (Zabbix's <c>Server=</c> line).</summary>
+    [Parameter(Mandatory = true, Position = 2)]
     [ValidateNotNullOrEmpty]
-    public string[] AllowedPeer { get; set; } = ["127.0.0.1", "::1"];
+    public string[] AllowedPeer { get; set; } = null!;
 
     /// <summary>The address to bind; every interface by default.</summary>
     [Parameter]
@@ -84,7 +80,7 @@ public sealed class StartZbxPassiveAgentCommand : ZabbixAgentSessionCommand
 
         TimeProvider time = ZabbixContext.Time;
         using Activity? span = ZabbixPowerShellTelemetry.StartCommandSpan(MyInvocation.MyCommand.Name);
-        if (TryRun(cancellationToken => ZabbixAgentSession.StartPassiveAsync(Name, Configure, plugins, pluginSettings, time, cancellationToken), out ZabbixAgentSession? session, Name)
+        if (TryRun(cancellationToken => ZabbixAgentSession.StartPassiveAsync(Name, Configure, plugins, pluginSettings, Handler, time, cancellationToken), out ZabbixAgentSession? session, Name)
             && !ZabbixContext.Sessions.TryAdd(session!))
         {
             TryRun(async cancellationToken => { await session!.DisposeAsync().ConfigureAwait(false); return true; }, out _, Name);

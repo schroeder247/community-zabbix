@@ -95,7 +95,7 @@ public sealed class StartZbxActiveAgentCommand : ZabbixAgentSessionCommand
             options.Connection.Tls = tls;
             ApplyKeys(options.KeyRules, bundled => options.IncludeBundledItems = bundled);
         }
-        if (TryRun(cancellationToken => ZabbixAgentSession.StartActiveAsync(Name, Configure, plugins, pluginSettings, time, cancellationToken), out ZabbixAgentSession? session, Name)
+        if (TryRun(cancellationToken => ZabbixAgentSession.StartActiveAsync(Name, Configure, plugins, pluginSettings, Handler, time, cancellationToken), out ZabbixAgentSession? session, Name)
             && !ZabbixContext.Sessions.TryAdd(session!))
         {
             TryRun(async cancellationToken => { await session!.DisposeAsync().ConfigureAwait(false); return true; }, out _, Name);

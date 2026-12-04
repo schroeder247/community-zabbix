@@ -130,6 +130,9 @@ public sealed class ZabbixPassiveProxySession : IZabbixSession, IZabbixLoggedSes
     /// <summary>The configuration held now (merged from the server's <c>proxy config</c> pushes).</summary>
     public ZabbixProxyConfiguration Configuration => _host.Configuration;
 
+    /// <summary>What the store takes: a value of an enabled item of a monitored host in the configuration held now.</summary>
+    internal ZabbixProxyAdmission Admission => _host.Admission;
+
     /// <summary>The store the server's <c>proxy data</c> pulls page from; where <c>Write-ZbxPassiveProxyHistory</c> writes.</summary>
     internal Storage.ZabbixStore<ZabbixValue>? Store => _host.Store;
 

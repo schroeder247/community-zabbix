@@ -20,7 +20,7 @@ The Unregister-ZbxAgentHandler cmdlet removes the scriptblock Register-ZbxAgentH
 ### Example 1: Stop answering a key
 
 ```powershell
-Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-01' -Port 30150
+Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-01' -AllowedPeer '127.0.0.1' -Port 30150
 Register-ZbxAgentHandler -Session 'web-agent' -Key 'app.health' -ScriptBlock { 'ok' }
 Test-ZbxAgentItem -Key 'app.health' -Session 'web-agent' -Raw
 Unregister-ZbxAgentHandler -Session 'web-agent' -Key 'app.health'
@@ -33,7 +33,7 @@ app.health is answered while its scriptblock is registered, and is a key nothing
 ### Example 2: Give a built-in key back its own answer
 
 ```powershell
-Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-01' -Port 30150
+Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-01' -AllowedPeer '127.0.0.1' -Port 30150
 Register-ZbxAgentHandler -Session 'web-agent' -Key 'agent.hostname' -ScriptBlock { 'renamed' }
 Test-ZbxAgentItem -Key 'agent.hostname' -Session 'web-agent' -Raw
 Unregister-ZbxAgentHandler -Session 'web-agent' -Key 'agent.hostname'
@@ -50,7 +50,7 @@ $catalogue = @(
     New-ZbxAgentHandler -Key 'app.health' -ScriptBlock { 'ok' }
     New-ZbxAgentHandler -Key 'app.version' -ScriptBlock { '2.4.1' }
 )
-Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-01' -Port 30150
+Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-01' -AllowedPeer '127.0.0.1' -Port 30150
 $catalogue | Register-ZbxAgentHandler -Session 'web-agent'
 $catalogue | Unregister-ZbxAgentHandler -Session 'web-agent'
 Stop-ZbxPassiveAgent -Name 'web-agent'

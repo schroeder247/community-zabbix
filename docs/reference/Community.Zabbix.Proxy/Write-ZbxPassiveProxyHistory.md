@@ -13,7 +13,7 @@ Write-ZbxPassiveProxyHistory [-Session] <string> [-HostName] <string> [-Key] <st
 
 ## DESCRIPTION
 
-The Write-ZbxPassiveProxyHistory cmdlet adds a value for the item -Key of the host -HostName to the store of the passive proxy session named in -Session; the server takes it with the next proxy data it pulls. The host must be one the server's configuration gives the proxy. Objects with HostName (or Host), Key, Value and, optionally, Clock bind by property name, so a batch can be piped in. -WhatIf shows what would be queued.
+The Write-ZbxPassiveProxyHistory cmdlet adds a value for the item -Key of the host -HostName to the store of the passive proxy session named in -Session; the server takes it with the next proxy data it pulls. The item must be one the server's configuration gives the proxy, enabled on a monitored host: a value for any other is an error, and isn't queued. Objects with HostName (or Host), Key, Value and, optionally, Clock bind by property name, so a batch can be piped in. -WhatIf shows what would be queued.
 
 ## EXAMPLES
 

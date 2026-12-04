@@ -340,22 +340,22 @@ public sealed class AdversarialParameterTests
     [Fact]
     public async Task Initialize_ZbxAgentHost_creates_one_item_per_distinct_key()
     {
-        // A repeated key must not send item.create twice: against a real server the second create fails after the host
-        // and the first item exist, and the failed operation's record (the host it created) is never kept, so
-        // Unpublish-ZbxAgentHost cannot remove them.
+        // A repeated key must not be named twice in item.create: against a real server the create fails after the host
+        // exists, and the failed operation's record (the host it created) is never kept, so Unpublish-ZbxAgentHost
+        // cannot remove it.
         await using FakeZabbix server = await FakeZabbix.StartAsync();
         server.On("host.get", "[]").On("hostgroup.get", """[{"groupid":"50","name":"PowerShell agents"}]""")
               .On("host.create", """{"hostids":["100"]}""").On("hostinterface.get", """[{"interfaceid":"10","hostid":"100","type":1}]""")
               .On("item.get", "[]");
         int next = 1;
-        server.On("item.create", _ => $$"""{"itemids":["{{next++}}"]}""");
+        server.On("item.create", items => $$"""{"itemids":[{{string.Join(',', items.EnumerateArray().Select(_ => $"\"{next++}\""))}}]}""");
         using Shell shell = Shell.Open();
         shell.Connect(server);
 
         Run run = shell.Invoke("Initialize-ZbxAgentHost -Key agent.ping, agent.ping, AGENT.PING -HostName h -Confirm:$false");
 
         Assert.Empty(run.Errors);
-        Assert.Equal(["agent.ping", "AGENT.PING"], server.ParamsOf("item.create").Select(create => create.GetProperty("key_").GetString()));
+        Assert.Equal(["agent.ping", "AGENT.PING"], Assert.Single(server.ParamsOf("item.create")).EnumerateArray().Select(create => create.GetProperty("key_").GetString()));
     }
 
     [Theory]
