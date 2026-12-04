@@ -27,7 +27,7 @@ Copy-ZbxHost [-NewName] <string> -Id <ulong[]> [-Force] [-PassThru] [-Connection
 
 ## DESCRIPTION
 
-The Copy-ZbxHost cmdlet exports the host given to -Name, -Id or the pipeline with configuration.export, renames the document to -NewName, points its graphs and trigger expressions at the copy, and imports it with configuration.import. The copy gets the host's items, triggers, graphs, discovery rules, macros, tags and interfaces; a calculated item's formula that names the original host is copied unchanged. With -Force a host already named -NewName is updated from the copy; without it only what is missing is created. The command writes the copy only with -PassThru.
+The Copy-ZbxHost cmdlet exports the host given to -Name, -Id or the pipeline with configuration.export, renames the document to -NewName, points its graphs and trigger expressions at the copy, and imports it with configuration.import. The copy gets the host's items, triggers, graphs, discovery rules, macros, tags and interfaces; a calculated item's formula that names the original host is copied unchanged. With -Force a host already named -NewName is updated from the copy; without it only what is missing is created. The command writes the copy only with -PassThru. One host is copied per -NewName: a second host given or piped is an error, and is not copied.
 
 ## EXAMPLES
 

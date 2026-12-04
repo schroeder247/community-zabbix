@@ -54,7 +54,7 @@ The running passive-proxy session: the session object, or its name (Start-ZbxPas
 | Required | True |
 | Position | 0 |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByValue) |
 | Wildcards | False |
 
 ### -ScriptBlock
@@ -108,7 +108,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-None.
+- `ZabbixPassiveProxySession`: Bound to -Session (ByValue). Represents a passive proxy's listener kept running as a session: the server comes to it.
 
 ## OUTPUTS
 

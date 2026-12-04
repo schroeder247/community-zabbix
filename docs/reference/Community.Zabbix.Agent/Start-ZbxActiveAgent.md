@@ -62,7 +62,7 @@ The agent re-asks for its items every -RefreshInterval (5 seconds by default) an
 
 ```powershell
 Start-ZbxActiveAgent -Name 'web-agent' -Hostname 'web-01' -Server 'zabbix.example:10051' `
-    -Handler (New-ZbxAgentHandler -Key 'app.health' -ScriptBlock { 'ok' })
+    -Handler (New-ZbxAgentHandler -KeyName 'app.health' -ScriptBlock { 'ok' })
 Test-ZbxAgentItem -Key 'app.health' -Session 'web-agent' | Select-Object Key, Value, IsSupported
 Stop-ZbxActiveAgent -Name 'web-agent'
 ```

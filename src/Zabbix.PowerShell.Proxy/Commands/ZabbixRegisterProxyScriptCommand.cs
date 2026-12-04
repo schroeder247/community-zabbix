@@ -14,9 +14,14 @@ namespace Community.Zabbix.PowerShell.Commands;
 public abstract class ZabbixRegisterProxyScriptCommand<TSession> : ZabbixCmdlet
     where TSession : class
 {
+    /// <summary>Initializes the command; only the modules' own commands derive from this class.</summary>
+    private protected ZabbixRegisterProxyScriptCommand()
+    {
+    }
+
     /// <summary>
     /// The running session: the object <c>Get-</c> or a start's <c>-PassThru</c> writes, or its name. Abstract so the derived
-    /// command declares it with <c>[Parameter(Mandatory = true, Position = 0)]</c> and the binding and completer of its
+    /// command declares it with <c>[Parameter(Mandatory = true, Position = 0, ValueFromPipeline = true)]</c> and the binding and completer of its
     /// kind, <c>[ZabbixSession&lt;TSession&gt;]</c> and <c>[ZabbixSessionCompleter&lt;TSession&gt;]</c>, which a generic
     /// base can't name. Never by property name: a piped active-proxy session's own <c>Session</c> property is its token.
     /// </summary>

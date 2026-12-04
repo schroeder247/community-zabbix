@@ -577,6 +577,30 @@ public sealed partial class ModuleShapeTests
         Assert.Empty(offenders);
     }
 
+    [Fact]
+    public void Every_Session_takes_the_session_from_the_pipeline_by_value_and_never_by_property_name()
+    {
+        // ADR 0023 §3: Get- writes the session object, which every command with a -Session takes by value. Never by
+        // property name: an active-proxy session's own Session property is the protocol's token, which would bind as a
+        // session's name. Test-ZbxAgentItem is the reviewed exception: its pipeline carries the keys to test, and its
+        // optional -Session picks the handlers they are answered by before the first key arrives.
+        List<string> offenders = [];
+        int checkedCount = 0;
+        foreach (Type type in CmdletTypes())
+        {
+            if (type == typeof(Commands.TestZbxAgentItemCommand) || type.GetProperty("Session") is not { } property) continue;
+            ParameterAttribute[] uses = [.. property.GetCustomAttributes<ParameterAttribute>(true)];
+            if (uses.Length == 0) continue;
+            checkedCount++;
+            CmdletAttribute cmdlet = type.GetCustomAttribute<CmdletAttribute>()!;
+            if (!uses.Any(use => use.ValueFromPipeline)) offenders.Add($"{cmdlet.VerbName}-{cmdlet.NounName}: not from the pipeline");
+            if (uses.Any(use => use.ValueFromPipelineByPropertyName)) offenders.Add($"{cmdlet.VerbName}-{cmdlet.NounName}: by property name");
+        }
+
+        Assert.True(checkedCount >= 13, $"{checkedCount} commands");
+        Assert.Empty(offenders);
+    }
+
     private static bool IsTarget(Type type) => Derives(type, typeof(ZabbixTargetCmdlet<>));
 
     private static bool Derives(Type type, Type generic)

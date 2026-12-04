@@ -21,17 +21,19 @@ public sealed class RegisterZbxAgentHandlerCommand : ZabbixCmdlet
     /// <summary>
     /// The running agent session, active or passive: the object <c>Get-ZbxActiveAgent</c>, <c>Get-ZbxPassiveAgent</c> or a
     /// start's <c>-PassThru</c> writes, or its name (<c>Start-ZbxActiveAgent</c>'s or <c>Start-ZbxPassiveAgent</c>'s
-    /// <c>-Name</c>). A name no session has fails the binding.
+    /// <c>-Name</c>). A name no session has fails the binding. A piped session binds it with a key name and a scriptblock;
+    /// with a piped binding, the session is named here.
     /// </summary>
-    [Parameter(Mandatory = true, Position = 0)]
+    [Parameter(ParameterSetName = ParameterSets.Direct, Mandatory = true, Position = 0, ValueFromPipeline = true)]
+    [Parameter(ParameterSetName = ParameterSets.Binding, Mandatory = true, Position = 0)]
     [ZabbixSession<ZabbixAgentSession>]
     [ZabbixSessionCompleter<ZabbixAgentSession>]
     public ZabbixAgentSession Session { get; set; } = null!;
 
-    /// <summary>The item key's name.</summary>
+    /// <summary>The name of the item key the scriptblock answers, without parameters (<c>app.queue</c>, not <c>app.queue[orders]</c>): the scriptblock answers the key with any parameters.</summary>
     [Parameter(ParameterSetName = ParameterSets.Direct, Mandatory = true, Position = 1)]
     [ValidateNotNullOrWhiteSpace]
-    public string? Key { get; set; }
+    public string? KeyName { get; set; }
 
     /// <summary>The scriptblock; receives the dispatched key, then the values of <c>-ArgumentList</c>, and returns the answer.</summary>
     [Parameter(ParameterSetName = ParameterSets.Direct, Mandatory = true, Position = 2)]
@@ -56,8 +58,8 @@ public sealed class RegisterZbxAgentHandlerCommand : ZabbixCmdlet
     protected override void ProcessRecord()
     {
         (string key, ScriptBlock body, IReadOnlyList<object?> arguments) = Binding is not null
-            ? (Binding.Key, Binding.ScriptBlock, Binding.ArgumentList)
-            : (Key!, ScriptBlock!, ArgumentList ?? []);
+            ? (Binding.KeyName, Binding.ScriptBlock, Binding.ArgumentList)
+            : (KeyName!, ScriptBlock!, ArgumentList ?? []);
         Session.RegisterHandler(key, body, arguments);
         if (PassThru) WriteObject(Session);
     }
@@ -65,7 +67,7 @@ public sealed class RegisterZbxAgentHandlerCommand : ZabbixCmdlet
     /// <summary>The parameter sets: a key with its scriptblock, or a piped handler binding.</summary>
     private static class ParameterSets
     {
-        /// <summary>A key and its scriptblock.</summary>
+        /// <summary>A key name and its scriptblock.</summary>
         public const string Direct = "Direct";
 
         /// <summary>A handler binding from <c>New-ZbxAgentHandler</c>.</summary>

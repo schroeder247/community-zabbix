@@ -37,7 +37,7 @@ Listener.LocalEndPoints are the addresses and ports the server polls.
 
 ```powershell
 $agent = Get-ZbxPassiveAgent -Name 'web-agent'
-Register-ZbxAgentHandler -Session $agent -Key 'app.health' -ScriptBlock { 'ok' }
+Register-ZbxAgentHandler -Session $agent -KeyName 'app.health' -ScriptBlock { 'ok' }
 Test-ZbxAgentItem -Key 'app.health' -Session $agent | Select-Object Key, Value
 ```
 

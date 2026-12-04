@@ -38,7 +38,7 @@ Creates web-02 (host group -HostGroup, created if missing; 'PowerShell agents' w
 
 ```powershell
 Start-ZbxActiveAgent -Name 'web-agent' -Hostname 'web-02' -Server 'zabbix.example:10051'
-Register-ZbxAgentHandler -Session 'web-agent' -Key 'app.health' -ScriptBlock { 'ok' }
+Register-ZbxAgentHandler -Session 'web-agent' -KeyName 'app.health' -ScriptBlock { 'ok' }
 Initialize-ZbxAgentHost -Session 'web-agent' -HostGroup 'Web servers' -PassThru | ForEach-Object Items
 Get-ZbxItem -Host 'web-02' | Select-Object Key, ValueType | Sort-Object Key
 Stop-ZbxActiveAgent -Name 'web-agent'
@@ -60,7 +60,7 @@ Idempotent by host name and item key: a second run reuses the host, interface an
 
 ```powershell
 Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-02' -AllowedPeer '10.0.0.0/24' -Port 30150
-Register-ZbxAgentHandler -Session 'web-agent' -Key 'app.health' -ScriptBlock { 'ok' }
+Register-ZbxAgentHandler -Session 'web-agent' -KeyName 'app.health' -ScriptBlock { 'ok' }
 Initialize-ZbxAgentHost -Session 'web-agent' -HostGroup 'Web servers' -InterfaceAddress '10.0.0.7' -PassThru | ForEach-Object Items
 Stop-ZbxPassiveAgent -Name 'web-agent'
 ```
@@ -81,7 +81,7 @@ The running agent session whose handler keys become items, and which remembers w
 | Required | True |
 | Position | 0 |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByValue) |
 | Wildcards | False |
 
 ### -Key
@@ -218,7 +218,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-None.
+- `ZabbixAgentSession`: Bound to -Session (ByValue). Represents an active or passive agent kept running as a session in the runspace.
 
 ## OUTPUTS
 

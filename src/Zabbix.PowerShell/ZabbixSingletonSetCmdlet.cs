@@ -21,6 +21,11 @@ namespace Community.Zabbix.PowerShell;
 public abstract class ZabbixSingletonSetCmdlet<TRequest> : ZabbixServerCmdlet
     where TRequest : notnull
 {
+    /// <summary>Initializes the command; only the modules' own commands derive from this class.</summary>
+    private protected ZabbixSingletonSetCmdlet()
+    {
+    }
+
     /// <summary>Extra fields merged onto the request last, winning over every parameter: keys are the API's field
     /// names (or the request's property names, case-insensitively); a nested value may be a hashtable or an array.</summary>
     [Parameter]
@@ -55,7 +60,7 @@ public abstract class ZabbixSingletonSetCmdlet<TRequest> : ZabbixServerCmdlet
     }
 
     /// <summary>What the confirmation prompt names, e.g. <c>"the housekeeping settings"</c>.</summary>
-    protected abstract string Subject { get; }
+    private protected abstract string Subject { get; }
 
     /// <summary>
     /// Resolves the references the parameters name (<c>Set-ZbxAuthentication -Mfa</c>) into the ids
@@ -63,18 +68,18 @@ public abstract class ZabbixSingletonSetCmdlet<TRequest> : ZabbixServerCmdlet
     /// The base does nothing.
     /// </summary>
     /// <param name="cancellationToken">The operation's token.</param>
-    protected virtual Task PrepareRequestAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+    private protected virtual Task PrepareRequestAsync(CancellationToken cancellationToken) => Task.CompletedTask;
 
     /// <summary>The request built from whichever parameters were bound.</summary>
-    protected abstract TRequest BuildRequest();
+    private protected abstract TRequest BuildRequest();
 
     /// <summary>The one call: <c>client.&lt;Singleton&gt;.UpdateAsync(request, cancellationToken)</c>.</summary>
     /// <param name="client">The server.</param>
     /// <param name="request">The request.</param>
     /// <param name="cancellationToken">The stop token.</param>
-    protected abstract Task<object?> UpdateAsync(ZabbixClient client, TRequest request, CancellationToken cancellationToken);
+    private protected abstract Task<object?> UpdateAsync(ZabbixClient client, TRequest request, CancellationToken cancellationToken);
 
     /// <summary>The read-back after <see cref="UpdateAsync"/>: <c>client.&lt;Singleton&gt;.GetAsync(null, cancellationToken)</c>, the same call the paired <c>Get-Zbx&lt;Singleton&gt;</c> makes.</summary>
     /// <param name="cancellationToken">The stop token.</param>
-    protected abstract Task<object?> GetAsync(CancellationToken cancellationToken);
+    private protected abstract Task<object?> GetAsync(CancellationToken cancellationToken);
 }

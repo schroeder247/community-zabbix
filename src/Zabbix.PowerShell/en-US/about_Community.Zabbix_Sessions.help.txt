@@ -98,7 +98,9 @@ LONG DESCRIPTION
         takes it as -Session (Register-ZbxAgentHandler -Session,
         Initialize-ZbxAgentHost -Session). An agent's or proxy's -Name and
         -Session also take the session object that Get- or -PassThru
-        writes, Tab offers the names of the running sessions of the kind,
+        writes, -Session from the pipeline too (Get-ZbxPassiveAgent web |
+        Register-ZbxAgentHandler -KeyName app.health -ScriptBlock { 'ok' }),
+        Tab offers the names of the running sessions of the kind,
         and the agent and proxy Get- commands take wildcards
         (Get-ZbxPassiveAgent web-*). (Get-ZbxContext).SessionCount
         counts them.

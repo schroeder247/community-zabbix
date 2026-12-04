@@ -14,6 +14,11 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// </summary>
 public abstract class ZabbixAgentSessionCommand : ZabbixTlsCmdlet
 {
+    /// <summary>Initializes the command; only the modules' own commands derive from this class.</summary>
+    private protected ZabbixAgentSessionCommand()
+    {
+    }
+
     /// <summary>The name this session is kept under; unique among the runspace's agent sessions, active and passive alike.</summary>
     [Parameter(Mandatory = true, Position = 0)]
     [ValidateNotNullOrWhiteSpace]

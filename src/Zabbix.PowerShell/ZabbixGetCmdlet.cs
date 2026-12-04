@@ -19,6 +19,11 @@ namespace Community.Zabbix.PowerShell;
 public abstract class ZabbixGetCmdlet<TEntity, TParameters> : ZabbixServerCmdlet
     where TParameters : IZabbixGetParameters
 {
+    /// <summary>Initializes the command; only the modules' own commands derive from this class.</summary>
+    private protected ZabbixGetCmdlet()
+    {
+    }
+
     /// <summary>The objects' names; the derived class declares it with <c>[Parameter(Mandatory = true, Position = 0, ParameterSetName = ByName)]</c>, <c>[ZabbixName]</c> (a number or an object is no name) and <c>[ZabbixCompleter&lt;TEntity&gt;]</c>.</summary>
     public abstract string[]? Name { get; set; }
 
@@ -130,7 +135,7 @@ public abstract class ZabbixGetCmdlet<TEntity, TParameters> : ZabbixServerCmdlet
     /// <param name="current">The sort the parameters hold.</param>
     /// <returns>The sort to send, or <see langword="null"/> to keep <paramref name="current"/>.</returns>
     /// <exception cref="ArgumentException">A name in <see cref="SortField"/> is empty.</exception>
-    protected IReadOnlyList<ZabbixSort<TEntity>>? SortWire(IReadOnlyList<ZabbixSort<TEntity>>? current)
+    private protected IReadOnlyList<ZabbixSort<TEntity>>? SortWire(IReadOnlyList<ZabbixSort<TEntity>>? current)
     {
         if (SortField is not { Length: > 0 } && SortOrder is not { Length: > 0 }) return null;
         ZabbixField<TEntity>[] fields = SortField is { Length: > 0 } ? [.. SortField.Select(name => new ZabbixField<TEntity>(name))] : [.. (current ?? []).Select(sort => sort.Field)];
@@ -147,7 +152,7 @@ public abstract class ZabbixGetCmdlet<TEntity, TParameters> : ZabbixServerCmdlet
     }
 
     /// <summary>The bound <see cref="Search"/> hashtable as the wire's own field-name/value dictionary, or <see langword="null"/> when not bound.</summary>
-    protected IReadOnlyDictionary<string, ZabbixFieldValue>? SearchDictionary()
+    private protected IReadOnlyDictionary<string, ZabbixFieldValue>? SearchDictionary()
     {
         if (Search is not { Count: > 0 }) return null;
         var search = new Dictionary<string, ZabbixFieldValue>(StringComparer.Ordinal);
@@ -203,7 +208,7 @@ public abstract class ZabbixGetCmdlet<TEntity, TParameters> : ZabbixServerCmdlet
 
     /// <summary>The <c>.get</c> parameters the bound parameter set selects.</summary>
     /// <exception cref="ParameterBindingException">A piped object selects nothing (<see cref="InputObject"/>).</exception>
-    protected TParameters Selection()
+    private protected TParameters Selection()
     {
         ZabbixEntityShape<TEntity> shape = ZabbixEntities.Of<TEntity>();
         _namesHere = null;

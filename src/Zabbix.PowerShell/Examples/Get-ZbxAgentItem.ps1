@@ -11,7 +11,7 @@ agent answers before an item is created for it.
 #>
 # An agent to query: a passive agent session on a spare port (a real Zabbix agent listens on 10050).
 Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-01' -AllowedPeer '127.0.0.1' -Port 30153
-Register-ZbxAgentHandler -Session 'web-agent' -Key 'app.health' -ScriptBlock { 'ok' }
+Register-ZbxAgentHandler -Session 'web-agent' -KeyName 'app.health' -ScriptBlock { 'ok' }
 
 #region Ask an agent for one value
 # The zabbix_get protocol, straight to the agent: no server and no Connect-ZbxServer needed. -Agent is host or

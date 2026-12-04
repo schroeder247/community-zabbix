@@ -4,7 +4,10 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
 -->
 # The PowerShell modules: the contributor contract
 
-This page is for contributors: the contracts the generated and hand-written cmdlets follow. To use the module, start with
+This page is for contributors: the contracts the generated and hand-written cmdlets follow. The base classes are public,
+since a public cmdlet needs an accessible base, but they are not a contract for other code: their constructors and the
+members a command overrides or calls are `private protected`, so only the three modules derive from them (the agent and
+proxy modules through `InternalsVisibleTo`), and only their parameters are public. To use the module, start with
 [the PowerShell walk-through](../../src/Zabbix.PowerShell/GETTING-STARTED.md) and `Get-Help about_Community.Zabbix`.
 
 The PowerShell surface is three modules ([ADR 0003](../adr/0003-powershell-module-split.md)), each a project whose build
@@ -328,9 +331,9 @@ The modules use the SDK as an application does, so whatever a script does, a C# 
   The `sid` of `ZabbixWireClient` logs in through the keyed `IZabbixTransport` that `AddZabbixClient` registers under the name,
   the seam the register records for it (decisions.md, "One raw door"); nothing registers the transport unkeyed.
 - **A configuration document** is the SDK's `ZabbixConfigurationDocument` in JSON: `Export-ZbxConfiguration` merges a
-  batched JSON export and redacts it with it, `Copy-ZbxHost` and `Copy-ZbxTemplate` export, rename and import with
-  `ExportDocumentAsync`, `RenameHost` or `RenameTemplate` and `ImportDocumentAsync`, the calls `ZabbixHostNode.CopyAsync`
-  makes, and the trapper a sender finds is `ZabbixClient.GetTrapperNodesAsync`. `-Format` is the model's
+  batched JSON export and redacts it with it, `Copy-ZbxHost` and `Copy-ZbxTemplate` call the SDK's
+  copy, `ZabbixHostNode.CopyAsync` and `ZabbixTemplateClient.CopyAsync`, with `CopyRules` or, under `-Force`,
+  `OverwriteCopyRules`, and refuse a second source for one `-NewName` (`ZabbixCopyNeedsOneSource`), and the trapper a sender finds is `ZabbixClient.GetTrapperNodesAsync`. `-Format` is the model's
   `ZabbixConfigurationFormat`. YAML and XML stay at the module's edge, carried as the server wrote them, since the SDK
   reads neither (ADR 0023, section 2).
 - **A method no generated client names** goes through `ZabbixClient.SendAsync` with the SDK's JSON contract

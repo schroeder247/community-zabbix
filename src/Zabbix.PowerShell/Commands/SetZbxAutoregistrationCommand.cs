@@ -29,10 +29,10 @@ public sealed class SetZbxAutoregistrationCommand : ZabbixSingletonSetCmdlet<Zab
     [Parameter] public SecureString? TlsPsk { get; set; }
 
     /// <inheritdoc/>
-    protected override string Subject => "the autoregistration settings";
+    private protected override string Subject => "the autoregistration settings";
 
     /// <inheritdoc/>
-    protected override ZabbixAutoregistrationUpdateRequest BuildRequest() => new()
+    private protected override ZabbixAutoregistrationUpdateRequest BuildRequest() => new()
     {
         TlsAccept = TlsAccept,
         TlsPskIdentity = TlsPskIdentity,
@@ -40,13 +40,13 @@ public sealed class SetZbxAutoregistrationCommand : ZabbixSingletonSetCmdlet<Zab
     };
 
     /// <inheritdoc/>
-    protected override async Task<object?> UpdateAsync(ZabbixClient client, ZabbixAutoregistrationUpdateRequest request, CancellationToken cancellationToken)
+    private protected override async Task<object?> UpdateAsync(ZabbixClient client, ZabbixAutoregistrationUpdateRequest request, CancellationToken cancellationToken)
     {
         await client.Autoregistration.UpdateAsync(request, cancellationToken).ConfigureAwait(false);
         return null;
     }
 
     /// <inheritdoc/>
-    protected override async Task<object?> GetAsync(CancellationToken cancellationToken)
+    private protected override async Task<object?> GetAsync(CancellationToken cancellationToken)
         => await ZabbixClient.Autoregistration.GetAsync(cancellationToken).ConfigureAwait(false);
 }

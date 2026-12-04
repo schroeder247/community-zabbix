@@ -10,6 +10,11 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// </summary>
 public abstract class ZabbixHostStatusCommand : ZabbixTargetCmdlet<ZabbixHost>
 {
+    /// <summary>Initializes the command; only the modules' own commands derive from this class.</summary>
+    private protected ZabbixHostStatusCommand()
+    {
+    }
+
     /// <summary>The hosts, by technical name: exact, as Zabbix stores it, with no wildcards; a name two hosts share is an error, and neither is changed. A piped name selects the same way.</summary>
     [Parameter(Mandatory = true, Position = 0, ParameterSetName = ZabbixParameterSets.ByName)]
     [ZabbixName]

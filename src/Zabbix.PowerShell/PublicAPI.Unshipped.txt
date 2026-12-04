@@ -1,7 +1,6 @@
 #nullable enable
 abstract Community.Zabbix.PowerShell.Sessions.ZabbixSessionCmdlet.Name.get -> string!
 abstract Community.Zabbix.PowerShell.Sessions.ZabbixSessionCmdlet.Name.set -> void
-abstract Community.Zabbix.PowerShell.ZabbixGetCmdlet<TEntity, TParameters>.CountAsync(Community.Zabbix.ZabbixClient! client, TParameters parameters, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<long>!
 abstract Community.Zabbix.PowerShell.ZabbixGetCmdlet<TEntity, TParameters>.Filter.get -> TParameters?
 abstract Community.Zabbix.PowerShell.ZabbixGetCmdlet<TEntity, TParameters>.Filter.set -> void
 abstract Community.Zabbix.PowerShell.ZabbixGetCmdlet<TEntity, TParameters>.Id.get -> ulong[]?
@@ -10,18 +9,8 @@ abstract Community.Zabbix.PowerShell.ZabbixGetCmdlet<TEntity, TParameters>.Limit
 abstract Community.Zabbix.PowerShell.ZabbixGetCmdlet<TEntity, TParameters>.Limit.set -> void
 abstract Community.Zabbix.PowerShell.ZabbixGetCmdlet<TEntity, TParameters>.Name.get -> string![]?
 abstract Community.Zabbix.PowerShell.ZabbixGetCmdlet<TEntity, TParameters>.Name.set -> void
-abstract Community.Zabbix.PowerShell.ZabbixGetCmdlet<TEntity, TParameters>.Query(Community.Zabbix.ZabbixClient! client, TParameters parameters) -> void
 abstract Community.Zabbix.PowerShell.ZabbixGetCmdlet<TEntity, TParameters>.SortField.get -> string![]?
 abstract Community.Zabbix.PowerShell.ZabbixGetCmdlet<TEntity, TParameters>.SortField.set -> void
-abstract Community.Zabbix.PowerShell.ZabbixNewCmdlet<TEntity>.CreateAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<ulong>!>!
-abstract Community.Zabbix.PowerShell.ZabbixRemoveCmdlet<TEntity>.DeleteAsync(Community.Zabbix.ZabbixClient! client, System.Collections.Generic.IReadOnlyList<ulong>! ids, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
-abstract Community.Zabbix.PowerShell.ZabbixSetCmdlet<TEntity, TRequest>.BuildRequest(ulong id) -> TRequest
-abstract Community.Zabbix.PowerShell.ZabbixSetCmdlet<TEntity, TRequest>.UpdateAsync(Community.Zabbix.ZabbixClient! client, System.Collections.Generic.IReadOnlyList<TRequest>! requests, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<ulong>!>!
-abstract Community.Zabbix.PowerShell.ZabbixSingletonGetCmdlet<TEntity>.GetAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<TEntity>!
-abstract Community.Zabbix.PowerShell.ZabbixSingletonSetCmdlet<TRequest>.BuildRequest() -> TRequest
-abstract Community.Zabbix.PowerShell.ZabbixSingletonSetCmdlet<TRequest>.GetAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<object?>!
-abstract Community.Zabbix.PowerShell.ZabbixSingletonSetCmdlet<TRequest>.Subject.get -> string!
-abstract Community.Zabbix.PowerShell.ZabbixSingletonSetCmdlet<TRequest>.UpdateAsync(Community.Zabbix.ZabbixClient! client, TRequest request, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<object?>!
 abstract Community.Zabbix.PowerShell.ZabbixTargetCmdlet<TEntity>.Id.get -> ulong[]?
 abstract Community.Zabbix.PowerShell.ZabbixTargetCmdlet<TEntity>.Id.set -> void
 abstract Community.Zabbix.PowerShell.ZabbixTargetCmdlet<TEntity>.Name.get -> string![]?
@@ -5437,7 +5426,6 @@ Community.Zabbix.PowerShell.Commands.ZabbixHostStatusCommand.Force.get -> System
 Community.Zabbix.PowerShell.Commands.ZabbixHostStatusCommand.Force.set -> void
 Community.Zabbix.PowerShell.Commands.ZabbixHostStatusCommand.PassThru.get -> System.Management.Automation.SwitchParameter
 Community.Zabbix.PowerShell.Commands.ZabbixHostStatusCommand.PassThru.set -> void
-Community.Zabbix.PowerShell.Commands.ZabbixHostStatusCommand.ZabbixHostStatusCommand() -> void
 Community.Zabbix.PowerShell.Commands.ZabbixTagCommand
 Community.Zabbix.PowerShell.Commands.ZabbixTagCommand.HostReference.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixHost!>![]?
 Community.Zabbix.PowerShell.Commands.ZabbixTagCommand.HostReference.set -> void
@@ -5449,7 +5437,6 @@ Community.Zabbix.PowerShell.Commands.ZabbixTagCommand.Tag.get -> Community.Zabbi
 Community.Zabbix.PowerShell.Commands.ZabbixTagCommand.Tag.set -> void
 Community.Zabbix.PowerShell.Commands.ZabbixTagCommand.Value.get -> string?
 Community.Zabbix.PowerShell.Commands.ZabbixTagCommand.Value.set -> void
-Community.Zabbix.PowerShell.Commands.ZabbixTagCommand.ZabbixTagCommand() -> void
 Community.Zabbix.PowerShell.Commands.ZabbixTrapperEndpoint
 Community.Zabbix.PowerShell.Commands.ZabbixTrapperEndpoint.Address.get -> string!
 Community.Zabbix.PowerShell.Commands.ZabbixTrapperEndpoint.Address.init -> void
@@ -5477,34 +5464,22 @@ Community.Zabbix.PowerShell.Diagnostics.ZabbixSessionLogEntry.Timestamp.get -> S
 Community.Zabbix.PowerShell.Diagnostics.ZabbixSessionLogEntry.Timestamp.init -> void
 Community.Zabbix.PowerShell.Diagnostics.ZabbixSessionLogEntry.ZabbixSessionLogEntry() -> void
 Community.Zabbix.PowerShell.Sessions.ZabbixClearSessionLogCmdlet
-Community.Zabbix.PowerShell.Sessions.ZabbixClearSessionLogCmdlet.ZabbixClearSessionLogCmdlet() -> void
 Community.Zabbix.PowerShell.Sessions.ZabbixGetSessionLogCmdlet
 Community.Zabbix.PowerShell.Sessions.ZabbixGetSessionLogCmdlet.Level.get -> Microsoft.Extensions.Logging.LogLevel?
 Community.Zabbix.PowerShell.Sessions.ZabbixGetSessionLogCmdlet.Level.set -> void
 Community.Zabbix.PowerShell.Sessions.ZabbixGetSessionLogCmdlet.Tail.get -> int?
 Community.Zabbix.PowerShell.Sessions.ZabbixGetSessionLogCmdlet.Tail.set -> void
-Community.Zabbix.PowerShell.Sessions.ZabbixGetSessionLogCmdlet.ZabbixGetSessionLogCmdlet() -> void
 Community.Zabbix.PowerShell.Sessions.ZabbixScriptRunspaceException
 Community.Zabbix.PowerShell.Sessions.ZabbixScriptRunspaceException.ZabbixScriptRunspaceException() -> void
 Community.Zabbix.PowerShell.Sessions.ZabbixScriptRunspaceException.ZabbixScriptRunspaceException(string! message) -> void
 Community.Zabbix.PowerShell.Sessions.ZabbixScriptRunspaceException.ZabbixScriptRunspaceException(string! message, System.Exception? innerException) -> void
 Community.Zabbix.PowerShell.Sessions.ZabbixScriptRunspaceException.ZabbixScriptRunspaceException(string! message, System.Exception? innerException, System.Management.Automation.ErrorRecord! errorRecord) -> void
 Community.Zabbix.PowerShell.Sessions.ZabbixSessionCmdlet
-Community.Zabbix.PowerShell.Sessions.ZabbixSessionCmdlet.ZabbixSessionCmdlet() -> void
 Community.Zabbix.PowerShell.Sessions.ZabbixStopSessionCmdlet
-Community.Zabbix.PowerShell.Sessions.ZabbixStopSessionCmdlet.ZabbixStopSessionCmdlet() -> void
 Community.Zabbix.PowerShell.ZabbixAdditionalFieldsAdapter
 Community.Zabbix.PowerShell.ZabbixAdditionalFieldsAdapter.ZabbixAdditionalFieldsAdapter() -> void
 Community.Zabbix.PowerShell.ZabbixCmdlet
 Community.Zabbix.PowerShell.ZabbixCmdlet.Dispose() -> void
-Community.Zabbix.PowerShell.ZabbixCmdlet.ShouldChange(string! target, string! action, bool force, ref bool yesToAll, ref bool noToAll) -> bool
-Community.Zabbix.PowerShell.ZabbixCmdlet.ShouldProcessUnlessForced(string! target, string! action, bool force) -> bool
-Community.Zabbix.PowerShell.ZabbixCmdlet.StopToken.get -> System.Threading.CancellationToken
-Community.Zabbix.PowerShell.ZabbixCmdlet.TryRun(System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task!>! operation, object? target) -> bool
-Community.Zabbix.PowerShell.ZabbixCmdlet.TryRun<T>(System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task<T>!>! operation, out T result, object? target) -> bool
-Community.Zabbix.PowerShell.ZabbixCmdlet.WriteAll<T>(System.Collections.Generic.IAsyncEnumerable<T>! source, object? target) -> bool
-Community.Zabbix.PowerShell.ZabbixCmdlet.WriteAll<T>(System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<T>!>!>! source, object? target) -> bool
-Community.Zabbix.PowerShell.ZabbixCmdlet.ZabbixCmdlet() -> void
 Community.Zabbix.PowerShell.ZabbixConnection
 Community.Zabbix.PowerShell.ZabbixConnection.ApiVersion.get -> System.Version?
 Community.Zabbix.PowerShell.ZabbixConnection.Client.get -> Community.Zabbix.ZabbixClient!
@@ -5528,16 +5503,12 @@ Community.Zabbix.PowerShell.ZabbixGetCmdlet<TEntity, TParameters>.Search.get -> 
 Community.Zabbix.PowerShell.ZabbixGetCmdlet<TEntity, TParameters>.Search.set -> void
 Community.Zabbix.PowerShell.ZabbixGetCmdlet<TEntity, TParameters>.SearchByAny.get -> System.Management.Automation.SwitchParameter
 Community.Zabbix.PowerShell.ZabbixGetCmdlet<TEntity, TParameters>.SearchByAny.set -> void
-Community.Zabbix.PowerShell.ZabbixGetCmdlet<TEntity, TParameters>.SearchDictionary() -> System.Collections.Generic.IReadOnlyDictionary<string!, Community.Zabbix.ZabbixFieldValue>?
 Community.Zabbix.PowerShell.ZabbixGetCmdlet<TEntity, TParameters>.SearchWildcardsEnabled.get -> System.Management.Automation.SwitchParameter
 Community.Zabbix.PowerShell.ZabbixGetCmdlet<TEntity, TParameters>.SearchWildcardsEnabled.set -> void
-Community.Zabbix.PowerShell.ZabbixGetCmdlet<TEntity, TParameters>.Selection() -> TParameters
 Community.Zabbix.PowerShell.ZabbixGetCmdlet<TEntity, TParameters>.SortOrder.get -> System.ComponentModel.ListSortDirection[]?
 Community.Zabbix.PowerShell.ZabbixGetCmdlet<TEntity, TParameters>.SortOrder.set -> void
-Community.Zabbix.PowerShell.ZabbixGetCmdlet<TEntity, TParameters>.SortWire(System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixSort<TEntity>>? current) -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixSort<TEntity>>?
 Community.Zabbix.PowerShell.ZabbixGetCmdlet<TEntity, TParameters>.StartSearch.get -> System.Management.Automation.SwitchParameter
 Community.Zabbix.PowerShell.ZabbixGetCmdlet<TEntity, TParameters>.StartSearch.set -> void
-Community.Zabbix.PowerShell.ZabbixGetCmdlet<TEntity, TParameters>.ZabbixGetCmdlet() -> void
 Community.Zabbix.PowerShell.ZabbixModule
 Community.Zabbix.PowerShell.ZabbixModule.OnImport() -> void
 Community.Zabbix.PowerShell.ZabbixModule.OnRemove(System.Management.Automation.PSModuleInfo! psModuleInfo) -> void
@@ -5547,7 +5518,6 @@ Community.Zabbix.PowerShell.ZabbixNewCmdlet<TEntity>.Force.get -> System.Managem
 Community.Zabbix.PowerShell.ZabbixNewCmdlet<TEntity>.Force.set -> void
 Community.Zabbix.PowerShell.ZabbixNewCmdlet<TEntity>.InputObject.get -> System.Management.Automation.PSObject?
 Community.Zabbix.PowerShell.ZabbixNewCmdlet<TEntity>.InputObject.set -> void
-Community.Zabbix.PowerShell.ZabbixNewCmdlet<TEntity>.ZabbixNewCmdlet() -> void
 Community.Zabbix.PowerShell.ZabbixParameterException
 Community.Zabbix.PowerShell.ZabbixParameterException.ErrorId.get -> string!
 Community.Zabbix.PowerShell.ZabbixParameterException.ZabbixParameterException() -> void
@@ -5564,16 +5534,9 @@ Community.Zabbix.PowerShell.ZabbixReference<TEntity>.Name.get -> string?
 Community.Zabbix.PowerShell.ZabbixRemoveCmdlet<TEntity>
 Community.Zabbix.PowerShell.ZabbixRemoveCmdlet<TEntity>.Force.get -> System.Management.Automation.SwitchParameter
 Community.Zabbix.PowerShell.ZabbixRemoveCmdlet<TEntity>.Force.set -> void
-Community.Zabbix.PowerShell.ZabbixRemoveCmdlet<TEntity>.ZabbixRemoveCmdlet() -> void
 Community.Zabbix.PowerShell.ZabbixServerCmdlet
-Community.Zabbix.PowerShell.ZabbixServerCmdlet.Connected.get -> Community.Zabbix.PowerShell.ZabbixConnection!
 Community.Zabbix.PowerShell.ZabbixServerCmdlet.Connection.get -> Community.Zabbix.PowerShell.ZabbixConnection?
 Community.Zabbix.PowerShell.ZabbixServerCmdlet.Connection.set -> void
-Community.Zabbix.PowerShell.ZabbixServerCmdlet.ResolveAsync<TEntity>(System.Collections.Generic.IReadOnlyList<Community.Zabbix.PowerShell.ZabbixReference<TEntity>!>! references, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<ulong>!>!
-Community.Zabbix.PowerShell.ZabbixServerCmdlet.ResolveFieldAsync<TEntity>(System.Collections.Generic.IReadOnlyList<Community.Zabbix.PowerShell.ZabbixReference<TEntity>!>! references, string! parameter, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<ulong>!>!
-Community.Zabbix.PowerShell.ZabbixServerCmdlet.ResolveTrapperAsync(System.Collections.Generic.IReadOnlyList<System.Net.DnsEndPoint!>? given, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<System.Net.DnsEndPoint!>!>!
-Community.Zabbix.PowerShell.ZabbixServerCmdlet.ZabbixClient.get -> Community.Zabbix.ZabbixClient!
-Community.Zabbix.PowerShell.ZabbixServerCmdlet.ZabbixServerCmdlet() -> void
 Community.Zabbix.PowerShell.ZabbixServerWireCmdlet
 Community.Zabbix.PowerShell.ZabbixServerWireCmdlet.Certificate.get -> string?
 Community.Zabbix.PowerShell.ZabbixServerWireCmdlet.Certificate.set -> void
@@ -5597,15 +5560,12 @@ Community.Zabbix.PowerShell.ZabbixServerWireCmdlet.ServerSubject.get -> string?
 Community.Zabbix.PowerShell.ZabbixServerWireCmdlet.ServerSubject.set -> void
 Community.Zabbix.PowerShell.ZabbixServerWireCmdlet.Tls.get -> Community.Zabbix.ZabbixTlsConnectMode?
 Community.Zabbix.PowerShell.ZabbixServerWireCmdlet.Tls.set -> void
-Community.Zabbix.PowerShell.ZabbixServerWireCmdlet.ZabbixServerWireCmdlet() -> void
 Community.Zabbix.PowerShell.ZabbixSetCmdlet<TEntity, TRequest>
 Community.Zabbix.PowerShell.ZabbixSetCmdlet<TEntity, TRequest>.Force.get -> System.Management.Automation.SwitchParameter
 Community.Zabbix.PowerShell.ZabbixSetCmdlet<TEntity, TRequest>.Force.set -> void
 Community.Zabbix.PowerShell.ZabbixSetCmdlet<TEntity, TRequest>.PassThru.get -> System.Management.Automation.SwitchParameter
 Community.Zabbix.PowerShell.ZabbixSetCmdlet<TEntity, TRequest>.PassThru.set -> void
-Community.Zabbix.PowerShell.ZabbixSetCmdlet<TEntity, TRequest>.ZabbixSetCmdlet() -> void
 Community.Zabbix.PowerShell.ZabbixSingletonGetCmdlet<TEntity>
-Community.Zabbix.PowerShell.ZabbixSingletonGetCmdlet<TEntity>.ZabbixSingletonGetCmdlet() -> void
 Community.Zabbix.PowerShell.ZabbixSingletonSetCmdlet<TRequest>
 Community.Zabbix.PowerShell.ZabbixSingletonSetCmdlet<TRequest>.AdditionalProperty.get -> System.Collections.Hashtable?
 Community.Zabbix.PowerShell.ZabbixSingletonSetCmdlet<TRequest>.AdditionalProperty.set -> void
@@ -5613,11 +5573,9 @@ Community.Zabbix.PowerShell.ZabbixSingletonSetCmdlet<TRequest>.Force.get -> Syst
 Community.Zabbix.PowerShell.ZabbixSingletonSetCmdlet<TRequest>.Force.set -> void
 Community.Zabbix.PowerShell.ZabbixSingletonSetCmdlet<TRequest>.PassThru.get -> System.Management.Automation.SwitchParameter
 Community.Zabbix.PowerShell.ZabbixSingletonSetCmdlet<TRequest>.PassThru.set -> void
-Community.Zabbix.PowerShell.ZabbixSingletonSetCmdlet<TRequest>.ZabbixSingletonSetCmdlet() -> void
 Community.Zabbix.PowerShell.ZabbixTargetCmdlet<TEntity>
 Community.Zabbix.PowerShell.ZabbixTargetCmdlet<TEntity>.InputObject.get -> System.Management.Automation.PSObject![]?
 Community.Zabbix.PowerShell.ZabbixTargetCmdlet<TEntity>.InputObject.set -> void
-Community.Zabbix.PowerShell.ZabbixTargetCmdlet<TEntity>.ZabbixTargetCmdlet() -> void
 Community.Zabbix.PowerShell.ZabbixTimeMembers
 Community.Zabbix.PowerShell.ZabbixTlsCmdlet
 Community.Zabbix.PowerShell.ZabbixTlsCmdlet.Certificate.get -> string?
@@ -5636,11 +5594,9 @@ Community.Zabbix.PowerShell.ZabbixTlsCmdlet.ServerIssuer.get -> string?
 Community.Zabbix.PowerShell.ZabbixTlsCmdlet.ServerIssuer.set -> void
 Community.Zabbix.PowerShell.ZabbixTlsCmdlet.ServerSubject.get -> string?
 Community.Zabbix.PowerShell.ZabbixTlsCmdlet.ServerSubject.set -> void
-Community.Zabbix.PowerShell.ZabbixTlsCmdlet.ZabbixTlsCmdlet() -> void
 Community.Zabbix.PowerShell.ZabbixWireCmdlet
 Community.Zabbix.PowerShell.ZabbixWireCmdlet.Tls.get -> Community.Zabbix.ZabbixTlsConnectMode?
 Community.Zabbix.PowerShell.ZabbixWireCmdlet.Tls.set -> void
-Community.Zabbix.PowerShell.ZabbixWireCmdlet.ZabbixWireCmdlet() -> void
 const Community.Zabbix.PowerShell.Commands.ZabbixTagCommand.ByName = "ByName" -> string!
 const Community.Zabbix.PowerShell.Commands.ZabbixTagCommand.ByTag = "ByTag" -> string!
 override Community.Zabbix.PowerShell.Commands.ClearZbxHistoryCommand.Id.get -> ulong[]?
@@ -6554,19 +6510,13 @@ override Community.Zabbix.PowerShell.Commands.UnblockZbxUserCommand.Name.set -> 
 override Community.Zabbix.PowerShell.Commands.ZabbixApiInfo.Equals(object? obj) -> bool
 override Community.Zabbix.PowerShell.Commands.ZabbixApiInfo.GetHashCode() -> int
 override Community.Zabbix.PowerShell.Commands.ZabbixApiInfo.ToString() -> string!
-override Community.Zabbix.PowerShell.Commands.ZabbixHostStatusCommand.EndProcessing() -> void
 override Community.Zabbix.PowerShell.Commands.ZabbixHostStatusCommand.Id.get -> ulong[]?
 override Community.Zabbix.PowerShell.Commands.ZabbixHostStatusCommand.Id.set -> void
 override Community.Zabbix.PowerShell.Commands.ZabbixHostStatusCommand.Name.get -> string![]?
 override Community.Zabbix.PowerShell.Commands.ZabbixHostStatusCommand.Name.set -> void
-override Community.Zabbix.PowerShell.Commands.ZabbixHostStatusCommand.ProcessRecord() -> void
-override Community.Zabbix.PowerShell.Commands.ZabbixTagCommand.ProcessRecord() -> void
 override Community.Zabbix.PowerShell.Diagnostics.ZabbixSessionLogEntry.Equals(object? obj) -> bool
 override Community.Zabbix.PowerShell.Diagnostics.ZabbixSessionLogEntry.GetHashCode() -> int
 override Community.Zabbix.PowerShell.Diagnostics.ZabbixSessionLogEntry.ToString() -> string!
-override Community.Zabbix.PowerShell.Sessions.ZabbixClearSessionLogCmdlet.ProcessRecord() -> void
-override Community.Zabbix.PowerShell.Sessions.ZabbixGetSessionLogCmdlet.ProcessRecord() -> void
-override Community.Zabbix.PowerShell.Sessions.ZabbixStopSessionCmdlet.ProcessRecord() -> void
 override Community.Zabbix.PowerShell.ZabbixAdditionalFieldsAdapter.GetProperties(object! baseObject) -> System.Collections.ObjectModel.Collection<System.Management.Automation.PSAdaptedProperty!>!
 override Community.Zabbix.PowerShell.ZabbixAdditionalFieldsAdapter.GetProperty(object! baseObject, string! propertyName) -> System.Management.Automation.PSAdaptedProperty?
 override Community.Zabbix.PowerShell.ZabbixAdditionalFieldsAdapter.GetPropertyTypeName(System.Management.Automation.PSAdaptedProperty! adaptedProperty) -> string!
@@ -6576,11 +6526,6 @@ override Community.Zabbix.PowerShell.ZabbixAdditionalFieldsAdapter.IsGettable(Sy
 override Community.Zabbix.PowerShell.ZabbixAdditionalFieldsAdapter.IsSettable(System.Management.Automation.PSAdaptedProperty! adaptedProperty) -> bool
 override Community.Zabbix.PowerShell.ZabbixAdditionalFieldsAdapter.SetPropertyValue(System.Management.Automation.PSAdaptedProperty! adaptedProperty, object! value) -> void
 override Community.Zabbix.PowerShell.ZabbixConnection.ToString() -> string!
-override Community.Zabbix.PowerShell.ZabbixGetCmdlet<TEntity, TParameters>.BeginProcessing() -> void
-override Community.Zabbix.PowerShell.ZabbixGetCmdlet<TEntity, TParameters>.EndProcessing() -> void
-override Community.Zabbix.PowerShell.ZabbixGetCmdlet<TEntity, TParameters>.ProcessRecord() -> void
-override Community.Zabbix.PowerShell.ZabbixNewCmdlet<TEntity>.BeginProcessing() -> void
-override Community.Zabbix.PowerShell.ZabbixNewCmdlet<TEntity>.ProcessRecord() -> void
 override Community.Zabbix.PowerShell.ZabbixRecordConverter.CanConvertFrom(object! sourceValue, System.Type! destinationType) -> bool
 override Community.Zabbix.PowerShell.ZabbixRecordConverter.CanConvertTo(object! sourceValue, System.Type! destinationType) -> bool
 override Community.Zabbix.PowerShell.ZabbixRecordConverter.ConvertFrom(object! sourceValue, System.Type! destinationType, System.IFormatProvider! formatProvider, bool ignoreCase) -> object?
@@ -6588,21 +6533,10 @@ override Community.Zabbix.PowerShell.ZabbixRecordConverter.ConvertTo(object! sou
 override Community.Zabbix.PowerShell.ZabbixReference<TEntity>.Equals(object? obj) -> bool
 override Community.Zabbix.PowerShell.ZabbixReference<TEntity>.GetHashCode() -> int
 override Community.Zabbix.PowerShell.ZabbixReference<TEntity>.ToString() -> string!
-override Community.Zabbix.PowerShell.ZabbixRemoveCmdlet<TEntity>.EndProcessing() -> void
-override Community.Zabbix.PowerShell.ZabbixRemoveCmdlet<TEntity>.ProcessRecord() -> void
-override Community.Zabbix.PowerShell.ZabbixServerCmdlet.BeginProcessing() -> void
-override Community.Zabbix.PowerShell.ZabbixServerWireCmdlet.BeginProcessing() -> void
-override Community.Zabbix.PowerShell.ZabbixSetCmdlet<TEntity, TRequest>.EndProcessing() -> void
-override Community.Zabbix.PowerShell.ZabbixSetCmdlet<TEntity, TRequest>.ProcessRecord() -> void
-override Community.Zabbix.PowerShell.ZabbixSingletonGetCmdlet<TEntity>.ProcessRecord() -> void
-override Community.Zabbix.PowerShell.ZabbixSingletonSetCmdlet<TRequest>.ProcessRecord() -> void
-override Community.Zabbix.PowerShell.ZabbixTargetCmdlet<TEntity>.BeginProcessing() -> void
-override Community.Zabbix.PowerShell.ZabbixWireCmdlet.BeginProcessing() -> void
 static Community.Zabbix.PowerShell.Commands.ZabbixApiInfo.operator !=(Community.Zabbix.PowerShell.Commands.ZabbixApiInfo? left, Community.Zabbix.PowerShell.Commands.ZabbixApiInfo? right) -> bool
 static Community.Zabbix.PowerShell.Commands.ZabbixApiInfo.operator ==(Community.Zabbix.PowerShell.Commands.ZabbixApiInfo? left, Community.Zabbix.PowerShell.Commands.ZabbixApiInfo? right) -> bool
 static Community.Zabbix.PowerShell.Diagnostics.ZabbixSessionLogEntry.operator !=(Community.Zabbix.PowerShell.Diagnostics.ZabbixSessionLogEntry? left, Community.Zabbix.PowerShell.Diagnostics.ZabbixSessionLogEntry? right) -> bool
 static Community.Zabbix.PowerShell.Diagnostics.ZabbixSessionLogEntry.operator ==(Community.Zabbix.PowerShell.Diagnostics.ZabbixSessionLogEntry? left, Community.Zabbix.PowerShell.Diagnostics.ZabbixSessionLogEntry? right) -> bool
-static Community.Zabbix.PowerShell.ZabbixCmdlet.ZabbixContext.get -> Community.Zabbix.PowerShell.ZabbixContext!
 static Community.Zabbix.PowerShell.ZabbixReference<TEntity>.ById(ulong id) -> Community.Zabbix.PowerShell.ZabbixReference<TEntity>!
 static Community.Zabbix.PowerShell.ZabbixReference<TEntity>.ByName(string! name) -> Community.Zabbix.PowerShell.ZabbixReference<TEntity>!
 static Community.Zabbix.PowerShell.ZabbixReference<TEntity>.Of(TEntity entity) -> Community.Zabbix.PowerShell.ZabbixReference<TEntity>!
@@ -6611,13 +6545,6 @@ static Community.Zabbix.PowerShell.ZabbixReference<TEntity>.operator ==(Communit
 static Community.Zabbix.PowerShell.ZabbixReference<TEntity>.TryFrom(object? value, out Community.Zabbix.PowerShell.ZabbixReference<TEntity>? reference) -> bool
 static Community.Zabbix.PowerShell.ZabbixTimeMembers.LastTime(System.Management.Automation.PSObject! instance) -> System.DateTime?
 static Community.Zabbix.PowerShell.ZabbixTimeMembers.Time(System.Management.Automation.PSObject! instance) -> System.DateTime?
-virtual Community.Zabbix.PowerShell.ZabbixCmdlet.Dispose(bool disposing) -> void
-virtual Community.Zabbix.PowerShell.ZabbixGetCmdlet<TEntity, TParameters>.ApplyEntityFilters(TParameters parameters) -> TParameters
-virtual Community.Zabbix.PowerShell.ZabbixGetCmdlet<TEntity, TParameters>.ApplyReferenceFiltersAsync(TParameters parameters, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<TParameters>!
-virtual Community.Zabbix.PowerShell.ZabbixGetCmdlet<TEntity, TParameters>.HasReferenceFilters.get -> bool
-virtual Community.Zabbix.PowerShell.ZabbixNewCmdlet<TEntity>.CreatedName.get -> string?
-virtual Community.Zabbix.PowerShell.ZabbixSetCmdlet<TEntity, TRequest>.PrepareRequestAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
-virtual Community.Zabbix.PowerShell.ZabbixSingletonSetCmdlet<TRequest>.PrepareRequestAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 Community.Zabbix.PowerShell.Commands.SetZbxContextCommand
 Community.Zabbix.PowerShell.Commands.SetZbxContextCommand.SetZbxContextCommand() -> void
 Community.Zabbix.PowerShell.Commands.SetZbxContextCommand.Connection.get -> Community.Zabbix.PowerShell.ZabbixConnection?

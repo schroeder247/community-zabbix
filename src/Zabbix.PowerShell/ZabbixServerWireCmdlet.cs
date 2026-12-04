@@ -19,6 +19,11 @@ namespace Community.Zabbix.PowerShell;
 /// </remarks>
 public abstract class ZabbixServerWireCmdlet : ZabbixServerCmdlet, IZabbixTlsParameters, IZabbixRetryParameters
 {
+    /// <summary>Initializes the command; only the modules' own commands derive from this class.</summary>
+    private protected ZabbixServerWireCmdlet()
+    {
+    }
+
     /// <summary>
     /// How many times the request is sent again after it failed, as <c>Invoke-RestMethod -MaximumRetryCount</c> retries; none
     /// when omitted, so a failure is reported at once. A request no node received (the connection or its TLS handshake failed

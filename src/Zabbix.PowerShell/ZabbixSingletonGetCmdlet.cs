@@ -11,6 +11,11 @@ namespace Community.Zabbix.PowerShell;
 /// <typeparam name="TEntity">The settings object <c>.get</c> returns.</typeparam>
 public abstract class ZabbixSingletonGetCmdlet<TEntity> : ZabbixServerCmdlet
 {
+    /// <summary>Initializes the command; only the modules' own commands derive from this class.</summary>
+    private protected ZabbixSingletonGetCmdlet()
+    {
+    }
+
     /// <inheritdoc/>
     protected override void ProcessRecord()
     {
@@ -19,5 +24,5 @@ public abstract class ZabbixSingletonGetCmdlet<TEntity> : ZabbixServerCmdlet
 
     /// <summary>The one call: <c>client.&lt;Singleton&gt;.GetAsync(cancellationToken)</c>.</summary>
     /// <param name="cancellationToken">The stop token.</param>
-    protected abstract Task<TEntity> GetAsync(CancellationToken cancellationToken);
+    private protected abstract Task<TEntity> GetAsync(CancellationToken cancellationToken);
 }

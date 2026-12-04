@@ -50,11 +50,12 @@ LONG DESCRIPTION
         stopped or the runspace closes (about_Community.Zabbix_Sessions).
 
     Handlers
-        Register-ZbxAgentHandler adds a scriptblock that answers -Key in the
-        session given in -Session, active or passive. Its first argument is
+        Register-ZbxAgentHandler adds a scriptblock that answers the key
+        -KeyName names, without parameters, in the session given in -Session
+        or piped, active or passive. Its first argument is
         the parsed key, so app.queue[orders] arrives with Parameters = orders;
         its last output, as text, is the value. New-ZbxAgentHandler builds a
-        key and scriptblock binding to pipe into several sessions, and
+        key name and scriptblock binding to pipe into several sessions, and
         Unregister-ZbxAgentHandler removes a key's scriptblock. A handler
         registered after the start answers from then on, and a check that
         runs before it is sent as not supported: Start-ZbxActiveAgent and
@@ -136,7 +137,7 @@ EXAMPLES
 
         Connect-ZbxServer -Uri https://zabbix.example/ -ApiToken $token
         Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-02' -AllowedPeer '127.0.0.1', '10.0.0.0/24' -Port 30150
-        Register-ZbxAgentHandler -Session 'web-agent' -Key 'app.health' -ScriptBlock { 'ok' }
+        Register-ZbxAgentHandler -Session 'web-agent' -KeyName 'app.health' -ScriptBlock { 'ok' }
         Get-ZbxAgentItem -Agent '127.0.0.1:30150' -Key 'app.health', 'agent.version'
         Initialize-ZbxAgentHost -Session 'web-agent' -HostGroup 'Web servers' -InterfaceAddress '10.0.0.7' -PassThru
         Get-ZbxPassiveAgentLog -Name 'web-agent' -Tail 10

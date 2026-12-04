@@ -8,6 +8,7 @@ The Copy-ZbxTemplate cmdlet exports the template given to -Name, -Id or the pipe
 gives every part a new UUID and imports it with configuration.import, so the copy is a template of its own rather than
 an update of the original. Items, triggers, graphs, discovery rules and dashboards come along. With -Force a template
 already named -NewName is updated from the copy. The command writes the copy only with -PassThru.
+One template is copied per -NewName: a second template given or piped is an error, and is not copied.
 #>
 #region Copy a template to change it safely
 # The copy is a separate template: change it, link it to one test host, and the original stays as it is.

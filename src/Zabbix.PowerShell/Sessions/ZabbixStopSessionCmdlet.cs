@@ -11,6 +11,11 @@ namespace Community.Zabbix.PowerShell.Sessions;
 /// </summary>
 public abstract class ZabbixStopSessionCmdlet : ZabbixSessionCmdlet
 {
+    /// <summary>Initializes the command; only the modules' own commands derive from this class.</summary>
+    private protected ZabbixStopSessionCmdlet()
+    {
+    }
+
     /// <inheritdoc/>
     protected override void ProcessRecord()
     {

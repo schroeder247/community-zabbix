@@ -9,6 +9,7 @@ its graphs and trigger expressions at the copy, and imports it with configuratio
 items, triggers, graphs, discovery rules, macros, tags and interfaces; a calculated item's formula that names the
 original host is copied unchanged. With -Force a host already named -NewName is updated from the copy; without it only
 what is missing is created. The command writes the copy only with -PassThru.
+One host is copied per -NewName: a second host given or piped is an error, and is not copied.
 #>
 #region Copy a host
 # The copy takes web-01's groups, interfaces, items and triggers under the name web-02.

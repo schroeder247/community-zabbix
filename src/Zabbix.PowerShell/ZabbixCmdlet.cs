@@ -18,6 +18,11 @@ namespace Community.Zabbix.PowerShell;
 /// </summary>
 public abstract class ZabbixCmdlet : PSCmdlet, IDisposable
 {
+    /// <summary>Initializes the command; only the modules' own commands derive from this class.</summary>
+    private protected ZabbixCmdlet()
+    {
+    }
+
     private CancellationTokenSource? _stop;
 
     /// <summary>
@@ -25,10 +30,10 @@ public abstract class ZabbixCmdlet : PSCmdlet, IDisposable
     /// Ctrl+C and <c>PowerShell.Stop()</c>), linked with the command's own cancellation for when a downstream command has
     /// taken all it wants (<c>Select-Object -First</c>). Read it on the pipeline thread.
     /// </summary>
-    protected CancellationToken StopToken => (_stop ??= CancellationTokenSource.CreateLinkedTokenSource(PipelineStopToken)).Token;
+    private protected CancellationToken StopToken => (_stop ??= CancellationTokenSource.CreateLinkedTokenSource(PipelineStopToken)).Token;
 
     /// <summary>The context of the runspace this command runs in.</summary>
-    protected static ZabbixContext ZabbixContext => ZabbixContext.Of(System.Management.Automation.Runspaces.Runspace.DefaultRunspace);
+    private protected static ZabbixContext ZabbixContext => ZabbixContext.Of(System.Management.Automation.Runspaces.Runspace.DefaultRunspace);
 
     /// <summary>
     /// The connection whose telemetry, log bridge and lease the next <c>TryRun</c> uses; <see langword="null"/>
@@ -40,7 +45,7 @@ public abstract class ZabbixCmdlet : PSCmdlet, IDisposable
     /// <param name="operation">The work, given <see cref="StopToken"/>.</param>
     /// <param name="target">What the command acts on, for the error record.</param>
     /// <exception cref="PipelineStoppedException">The pipeline was stopped.</exception>
-    protected bool TryRun(Func<CancellationToken, Task> operation, object? target)
+    private protected bool TryRun(Func<CancellationToken, Task> operation, object? target)
     {
         ArgumentNullException.ThrowIfNull(operation);
         return Run<bool>(RunConnection, async (_, cancellationToken) =>
@@ -56,7 +61,7 @@ public abstract class ZabbixCmdlet : PSCmdlet, IDisposable
     /// <param name="result">The result, when the operation succeeded.</param>
     /// <param name="target">What the command acts on, for the error record.</param>
     /// <exception cref="PipelineStoppedException">The pipeline was stopped.</exception>
-    protected bool TryRun<T>(Func<CancellationToken, Task<T>> operation, [MaybeNullWhen(false)] out T result, object? target)
+    private protected bool TryRun<T>(Func<CancellationToken, Task<T>> operation, [MaybeNullWhen(false)] out T result, object? target)
     {
         ArgumentNullException.ThrowIfNull(operation);
         return Run(RunConnection, (_, cancellationToken) => operation(cancellationToken), out result, target);
@@ -69,7 +74,7 @@ public abstract class ZabbixCmdlet : PSCmdlet, IDisposable
     /// <typeparam name="T">The element.</typeparam>
     /// <param name="source">The stream; enumerated with <see cref="StopToken"/>.</param>
     /// <param name="target">What the command acts on, for the error record.</param>
-    protected bool WriteAll<T>(IAsyncEnumerable<T> source, object? target)
+    private protected bool WriteAll<T>(IAsyncEnumerable<T> source, object? target)
     {
         ArgumentNullException.ThrowIfNull(source);
         return Run<bool>(RunConnection, async (pipeline, cancellationToken) =>
@@ -88,7 +93,7 @@ public abstract class ZabbixCmdlet : PSCmdlet, IDisposable
     /// <typeparam name="T">The element.</typeparam>
     /// <param name="source">The call, given <see cref="StopToken"/>.</param>
     /// <param name="target">What the command acts on, for the error record.</param>
-    protected bool WriteAll<T>(Func<CancellationToken, Task<IReadOnlyList<T>>> source, object? target)
+    private protected bool WriteAll<T>(Func<CancellationToken, Task<IReadOnlyList<T>>> source, object? target)
     {
         ArgumentNullException.ThrowIfNull(source);
         return Run<bool>(RunConnection, async (pipeline, cancellationToken) =>
@@ -108,7 +113,7 @@ public abstract class ZabbixCmdlet : PSCmdlet, IDisposable
     /// <param name="target">The object changed.</param>
     /// <param name="action">The change.</param>
     /// <param name="force">Whether <c>-Force</c> was given.</param>
-    protected bool ShouldProcessUnlessForced(string target, string action, bool force)
+    private protected bool ShouldProcessUnlessForced(string target, string action, bool force)
     {
         if (force && !WhatIfInEffect() && !ConfirmExplicitlyRequested())
         {
@@ -133,7 +138,7 @@ public abstract class ZabbixCmdlet : PSCmdlet, IDisposable
     /// <param name="force">Whether <c>-Force</c> was given.</param>
     /// <param name="yesToAll">The command's Yes-to-All answer, kept across calls.</param>
     /// <param name="noToAll">The command's No-to-All answer, kept across calls.</param>
-    protected bool ShouldChange(string target, string action, bool force, ref bool yesToAll, ref bool noToAll)
+    private protected bool ShouldChange(string target, string action, bool force, ref bool yesToAll, ref bool noToAll)
     {
         if (!ShouldProcessUnlessForced(target, action, force)) return false;
         if (force || ConfirmExplicitlyDeclined()) return true;

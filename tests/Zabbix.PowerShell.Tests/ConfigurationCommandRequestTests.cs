@@ -38,12 +38,15 @@ public sealed class ConfigurationCommandRequestTests
 
         Assert.Empty(run.Errors);
         Assert.Empty(run.Output);
+        // The SDK's copy reads one host and always reads the copy back, which it returns; without -PassThru the command
+        // writes nothing of it.
         string rules = """{"discoveryRules":{"createMissing":true,"updateExisting":false},"graphs":{"createMissing":true,"updateExisting":false},"hosts":{"createMissing":true,"updateExisting":false},"httptests":{"createMissing":true,"updateExisting":false},"items":{"createMissing":true,"updateExisting":false},"templateLinkage":{"createMissing":true},"triggers":{"createMissing":true,"updateExisting":false},"valueMaps":{"createMissing":true,"updateExisting":false}}""";
         Assert.Equal(
             [
-                """host.get {"hostids":["10084"]}""",
+                """host.get {"hostids":["10084"],"limit":1}""",
                 """configuration.export {"format":"json","options":{"hosts":["10084"]}}""",
                 "configuration.import {\"format\":\"json\",\"source\":" + JsonSerializer.Serialize(Renamed("web-02")) + ",\"rules\":" + rules + "}",
+                """host.get {"filter":{"host":["web-02"]},"limit":1}""",
             ],
             Sent(server));
     }
@@ -68,7 +71,7 @@ public sealed class ConfigurationCommandRequestTests
             "configuration.import {\"format\":\"json\",\"source\":" + JsonSerializer.Serialize(Renamed("web-02")) + ",\"rules\":"
             + """{"discoveryRules":{"createMissing":true,"updateExisting":true},"graphs":{"createMissing":true,"updateExisting":true},"hosts":{"createMissing":true,"updateExisting":true},"httptests":{"createMissing":true,"updateExisting":true},"items":{"createMissing":true,"updateExisting":true},"templateLinkage":{"createMissing":true},"triggers":{"createMissing":true,"updateExisting":true},"valueMaps":{"createMissing":true,"updateExisting":true}}""" + "}",
             sent[2]);
-        Assert.Equal("""host.get {"filter":{"host":["web-02"]}}""", sent[3]);
+        Assert.Equal("""host.get {"filter":{"host":["web-02"]},"limit":1}""", sent[3]);
     }
 
     [Fact]
@@ -85,11 +88,81 @@ public sealed class ConfigurationCommandRequestTests
 
         Assert.Empty(run.Errors);
         string[] sent = Sent(server);
-        Assert.Equal("""configuration.export {"format":"json","options":{"templates":["1"]}}""", sent[^2]);
-        using JsonDocument import = JsonDocument.Parse(sent[^1]["configuration.import ".Length..]);
+        Assert.Equal("""configuration.export {"format":"json","options":{"templates":["1"]}}""", sent[1]);
+        using JsonDocument import = JsonDocument.Parse(sent[2]["configuration.import ".Length..]);
         Assert.Equal(
             """{"zabbix_export":{"version":"7.0","templates":[{"template":"tpl-copy","name":"tpl-copy","items":[{"key":"k"}]}],"graphs":[{"name":"g","graph_items":[{"item":{"host":"tpl-copy","key":"k"}}]}]}}""",
             import.RootElement.GetProperty("source").GetString());
+    }
+
+    [Theory]
+    [InlineData("", false)]
+    [InlineData(" -Force -PassThru", true)]
+    public async Task Copy_ZbxTemplate_reads_the_source_exports_it_imports_it_renamed_and_reads_the_copy_back(string switches, bool force)
+    {
+        const string export = """{"zabbix_export":{"version":"7.0","templates":[{"template":"tpl-app","name":"Application","items":[{"key":"k"}]}]}}""";
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("template.get", """[{"templateid":"1","host":"tpl-app","name":"Application"}]""");
+        server.On("configuration.export", JsonSerializer.Serialize(export));
+        server.On("configuration.import", "true");
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run run = shell.Invoke("Copy-ZbxTemplate -Id 1 -NewName tpl-copy -Confirm:$false" + switches);
+
+        Assert.Empty(run.Errors);
+        Assert.Equal(force ? 1 : 0, run.Output.Count);
+        string update = force ? "true" : "false";
+        string rules = "{\"discoveryRules\":{\"createMissing\":true,\"updateExisting\":" + update + "},\"graphs\":{\"createMissing\":true,\"updateExisting\":" + update
+            + "},\"httptests\":{\"createMissing\":true,\"updateExisting\":" + update + "},\"items\":{\"createMissing\":true,\"updateExisting\":" + update
+            + "},\"templateLinkage\":{\"createMissing\":true},\"templates\":{\"createMissing\":true,\"updateExisting\":" + update + "},\"templateDashboards\":{\"createMissing\":true,\"updateExisting\":" + update
+            + "},\"triggers\":{\"createMissing\":true,\"updateExisting\":" + update + "},\"valueMaps\":{\"createMissing\":true,\"updateExisting\":" + update + "}}";
+        string[] sent = Sent(server);
+        Assert.Equal(
+            [
+                """template.get {"templateids":["1"]}""",
+                """configuration.export {"format":"json","options":{"templates":["1"]}}""",
+                "configuration.import {\"format\":\"json\",\"source\":" + JsonSerializer.Serialize("""{"zabbix_export":{"version":"7.0","templates":[{"template":"tpl-copy","name":"tpl-copy","items":[{"key":"k"}]}]}}""") + ",\"rules\":" + rules + "}",
+                """template.get {"filter":{"host":["tpl-copy"]}}""",
+            ],
+            sent);
+    }
+
+    [Theory]
+    [InlineData("Copy-ZbxHost web-01, web-03 -NewName web-02 -Confirm:$false", "host.get", "hostid", "host", "web-03")]
+    [InlineData("'web-01', 'web-03' | Copy-ZbxHost -NewName web-02 -Confirm:$false", "host.get", "hostid", "host", "web-03")]
+    [InlineData("Copy-ZbxTemplate web-01, web-03 -NewName web-02 -Confirm:$false", "template.get", "templateid", "templates", "web-03")]
+    public async Task A_copy_of_several_sources_to_one_NewName_copies_the_first_and_refuses_each_other(string script, string get, string idField, string exported, string refused)
+    {
+        // Two sources imported under one name would be merged into one copy: the second import finds the first copy and
+        // adds what it lacks.
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On(get, request =>
+        {
+            string all = $$"""[{"{{idField}}":"1","host":"web-01","name":"web-01"},{"{{idField}}":"3","host":"web-03","name":"web-03"}]""";
+            string text = request.GetRawText();
+            return text.Contains("\"3\"", StringComparison.Ordinal) || text.Contains("web-03", StringComparison.Ordinal) && !text.Contains("web-01", StringComparison.Ordinal)
+                ? $$"""[{"{{idField}}":"3","host":"web-03","name":"web-03"}]"""
+                : text.Contains("\"1\"", StringComparison.Ordinal) || text.Contains("web-02", StringComparison.Ordinal) || text.Contains("web-01", StringComparison.Ordinal) && !text.Contains("web-03", StringComparison.Ordinal)
+                    ? $$"""[{"{{idField}}":"1","host":"web-01","name":"web-01"}]"""
+                    : all;
+        });
+        server.On("configuration.export", request => JsonSerializer.Serialize(exported == "host"
+            ? """{"zabbix_export":{"version":"7.0","hosts":[{"host":"web-01","name":"web-01"}]}}"""
+            : """{"zabbix_export":{"version":"7.0","templates":[{"template":"web-01","name":"web-01"}]}}"""));
+        server.On("configuration.import", "true");
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run run = shell.Invoke(script);
+
+        ErrorRecord error = Assert.Single(run.Errors);
+        Assert.Equal("ZabbixCopyNeedsOneSource," + (get == "host.get" ? typeof(CopyZbxHostCommand) : typeof(CopyZbxTemplateCommand)).FullName, error.FullyQualifiedErrorId);
+        Assert.Equal(ErrorCategory.InvalidArgument, error.CategoryInfo.Category);
+        Assert.Contains(refused, error.Exception.Message, StringComparison.Ordinal);
+        Assert.Contains(refused, error.TargetObject?.ToString(), StringComparison.Ordinal);
+        Assert.Single(server.ParamsOf("configuration.export"));
+        Assert.Single(server.ParamsOf("configuration.import"));
     }
 
     [Fact]

@@ -17,6 +17,11 @@ namespace Community.Zabbix.PowerShell;
 /// <typeparam name="TEntity">The object removed.</typeparam>
 public abstract class ZabbixRemoveCmdlet<TEntity> : ZabbixTargetCmdlet<TEntity>
 {
+    /// <summary>Initializes the command; only the modules' own commands derive from this class.</summary>
+    private protected ZabbixRemoveCmdlet()
+    {
+    }
+
     private readonly List<ZabbixReference<TEntity>> _references = [];
 
     /// <summary>

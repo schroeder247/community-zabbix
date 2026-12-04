@@ -107,8 +107,8 @@ public sealed class ZabbixAgentSession : IZabbixSessionKind<ZabbixAgentSession>,
         ZabbixItemCallback handler = ScriptHandler(binding.ScriptBlock, binding.ArgumentList);
         lock (_registrationGate)
         {
-            _replaced.TryAdd(binding.Key, replaced);
-            _handlers[binding.Key] = handler;
+            _replaced.TryAdd(binding.KeyName, replaced);
+            _handlers[binding.KeyName] = handler;
         }
     }
 
@@ -310,7 +310,7 @@ public sealed class ZabbixAgentSession : IZabbixSessionKind<ZabbixAgentSession>,
             _bindings = bindings;
             foreach (ZabbixAgentHandlerBinding binding in bindings)
             {
-                string keyName = binding.Key;
+                string keyName = binding.KeyName;
                 _waiting[keyName] = async (key, cancellationToken) =>
                 {
                     ZabbixAgentSession session = await _session.Task.WaitAsync(cancellationToken).ConfigureAwait(false);
@@ -339,7 +339,7 @@ public sealed class ZabbixAgentSession : IZabbixSessionKind<ZabbixAgentSession>,
         {
             try
             {
-                foreach (ZabbixAgentHandlerBinding binding in _bindings) session.RegisterStarting(binding, _replaced[binding.Key]);
+                foreach (ZabbixAgentHandlerBinding binding in _bindings) session.RegisterStarting(binding, _replaced[binding.KeyName]);
             }
             catch
             {

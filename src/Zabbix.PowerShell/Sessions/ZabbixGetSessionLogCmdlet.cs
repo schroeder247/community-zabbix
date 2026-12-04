@@ -13,6 +13,11 @@ namespace Community.Zabbix.PowerShell.Sessions;
 /// </summary>
 public abstract class ZabbixGetSessionLogCmdlet : ZabbixSessionCmdlet
 {
+    /// <summary>Initializes the command; only the modules' own commands derive from this class.</summary>
+    private protected ZabbixGetSessionLogCmdlet()
+    {
+    }
+
     /// <summary>Only the last N entries.</summary>
     [Parameter]
     [ValidateRange(1, 1_000_000)]

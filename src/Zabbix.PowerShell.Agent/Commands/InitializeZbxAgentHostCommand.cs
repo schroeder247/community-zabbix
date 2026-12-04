@@ -32,7 +32,7 @@ public sealed class InitializeZbxAgentHostCommand : ZabbixServerCmdlet
     /// The running agent session whose handler keys become items, and which remembers what was created on the server:
     /// the session object, or its name. A name no session has fails the binding.
     /// </summary>
-    [Parameter(ParameterSetName = ParameterSets.Session, Mandatory = true, Position = 0)]
+    [Parameter(ParameterSetName = ParameterSets.Session, Mandatory = true, Position = 0, ValueFromPipeline = true)]
     [ZabbixSession<ZabbixAgentSession>]
     [ZabbixSessionCompleter<ZabbixAgentSession>]
     public ZabbixAgentSession? Session { get; set; }

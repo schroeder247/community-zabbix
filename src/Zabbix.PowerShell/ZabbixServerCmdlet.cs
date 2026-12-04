@@ -12,6 +12,11 @@ namespace Community.Zabbix.PowerShell;
 /// </summary>
 public abstract class ZabbixServerCmdlet : ZabbixCmdlet
 {
+    /// <summary>Initializes the command; only the modules' own commands derive from this class.</summary>
+    private protected ZabbixServerCmdlet()
+    {
+    }
+
     private ZabbixConnection? _connection;
 
     /// <summary>The server to talk to: a connection name from <c>Get-ZbxContext</c>, or the connection object. The current server when omitted.</summary>
@@ -21,13 +26,13 @@ public abstract class ZabbixServerCmdlet : ZabbixCmdlet
     public ZabbixConnection? Connection { get; set; }
 
     /// <summary>The connection this command talks to; a terminating error when the session is not connected.</summary>
-    protected ZabbixConnection Connected => _connection ??= Connection ?? ZabbixContext.Current ?? NotConnected();
+    private protected ZabbixConnection Connected => _connection ??= Connection ?? ZabbixContext.Current ?? NotConnected();
 
     /// <summary>
     /// The SDK root of <see cref="Connected"/>. Named after its type (as <see cref="ZabbixCmdlet.ZabbixContext"/> is), so a
     /// command can keep a <c>-Server</c> parameter (a trapper's address) without hiding it.
     /// </summary>
-    protected ZabbixClient ZabbixClient => Connected.Client;
+    private protected ZabbixClient ZabbixClient => Connected.Client;
 
     /// <summary>
     /// Whether this command needs a connection before it runs. A command that can do its work without the API (a
@@ -68,7 +73,7 @@ public abstract class ZabbixServerCmdlet : ZabbixCmdlet
     /// <typeparam name="TEntity">The object referred to.</typeparam>
     /// <param name="references">The references.</param>
     /// <param name="cancellationToken">The operation's token.</param>
-    protected async Task<IReadOnlyList<ulong>> ResolveAsync<TEntity>(IReadOnlyList<ZabbixReference<TEntity>> references, CancellationToken cancellationToken)
+    private protected async Task<IReadOnlyList<ulong>> ResolveAsync<TEntity>(IReadOnlyList<ZabbixReference<TEntity>> references, CancellationToken cancellationToken)
         => [.. (await ResolveTargetsAsync(references, cancellationToken).ConfigureAwait(false)).Select(target => target.Id)];
 
     /// <summary>
@@ -98,7 +103,7 @@ public abstract class ZabbixServerCmdlet : ZabbixCmdlet
     /// <param name="parameter">The parameter that carries them, for the error.</param>
     /// <param name="cancellationToken">The operation's token.</param>
     /// <exception cref="ZabbixParameterException">A reference matched nothing, or more than one object.</exception>
-    protected async Task<IReadOnlyList<ulong>> ResolveFieldAsync<TEntity>(IReadOnlyList<ZabbixReference<TEntity>> references, string parameter, CancellationToken cancellationToken)
+    private protected async Task<IReadOnlyList<ulong>> ResolveFieldAsync<TEntity>(IReadOnlyList<ZabbixReference<TEntity>> references, string parameter, CancellationToken cancellationToken)
     {
         (IReadOnlyList<(ulong Id, string Target)> resolved, IReadOnlyList<ErrorRecord> failures) = await ResolveCoreAsync(references, cancellationToken).ConfigureAwait(false);
         if (failures.Count > 0)
@@ -267,7 +272,7 @@ public abstract class ZabbixServerCmdlet : ZabbixCmdlet
     /// <param name="cancellationToken">The operation's token.</param>
     /// <returns>The nodes to try, in order; never empty.</returns>
     /// <exception cref="InvalidOperationException">No trapper is known and the API names no active node.</exception>
-    protected async Task<IReadOnlyList<DnsEndPoint>> ResolveTrapperAsync(IReadOnlyList<DnsEndPoint>? given, CancellationToken cancellationToken)
+    private protected async Task<IReadOnlyList<DnsEndPoint>> ResolveTrapperAsync(IReadOnlyList<DnsEndPoint>? given, CancellationToken cancellationToken)
     {
         if (given is { Count: > 0 }) return given;
         if (Connected.Trapper is { Count: > 0 } configured) return configured;

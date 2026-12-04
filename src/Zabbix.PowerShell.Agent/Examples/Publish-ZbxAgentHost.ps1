@@ -1,7 +1,7 @@
 # This Source Code Form is subject to the terms of the Mozilla Public
 # License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 Start-ZbxActiveAgent -Name 'web-agent' -Hostname 'web-02' -Server 'zabbix.example:10051'
-Register-ZbxAgentHandler -Session 'web-agent' -Key 'app.health' -ScriptBlock { 'ok' }
+Register-ZbxAgentHandler -Session 'web-agent' -KeyName 'app.health' -ScriptBlock { 'ok' }
 $null = Initialize-ZbxAgentHost -Session 'web-agent' -HostGroup 'Web servers'
 
 <#
@@ -17,7 +17,7 @@ change.
 #region Publish a handler registered after the host was provisioned
 # The new handler's key, app.version, gets its item. -ValueType sets the type of the items created for handler keys
 # (Text when omitted, which stores any answer); the built-in keys always get their own.
-Register-ZbxAgentHandler -Session 'web-agent' -Key 'app.version' -ScriptBlock { '2.4.1' }
+Register-ZbxAgentHandler -Session 'web-agent' -KeyName 'app.version' -ScriptBlock { '2.4.1' }
 Publish-ZbxAgentHost -Session 'web-agent' -ValueType Character -PassThru | ForEach-Object Items | Select-Object Key, HasLocalHandler
 #endregion
 

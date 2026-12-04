@@ -11,6 +11,11 @@ namespace Community.Zabbix.PowerShell.Sessions;
 /// </summary>
 public abstract class ZabbixSessionCmdlet : ZabbixCmdlet
 {
+    /// <summary>Initializes the command; only the modules' own commands derive from this class.</summary>
+    private protected ZabbixSessionCmdlet()
+    {
+    }
+
     /// <summary>
     /// The session's name (the <c>-Name</c> it was started with), or the session itself: a piped session binds by its
     /// <c>Name</c>. Abstract so the derived command declares it with <c>[Parameter(Mandatory = true, Position = 0,

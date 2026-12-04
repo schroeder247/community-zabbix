@@ -5,17 +5,17 @@ using System.Management.Automation;
 namespace Community.Zabbix.PowerShell.Commands;
 
 /// <summary>
-/// <para type="synopsis">Builds a key/scriptblock binding for piping into <c>Register-ZbxAgentHandler</c> (or its
+/// <para type="synopsis">Builds a key name/scriptblock binding for piping into <c>Register-ZbxAgentHandler</c> (or its
 /// kind-checked wrappers), so a catalogue of handlers can be built once and registered onto several sessions.</para>
 /// </summary>
 [Cmdlet(VerbsCommon.New, "ZbxAgentHandler")]
 [OutputType(typeof(ZabbixAgentHandlerBinding))]
 public sealed class NewZbxAgentHandlerCommand : ZabbixCmdlet
 {
-    /// <summary>The item key's name.</summary>
+    /// <summary>The name of the item key the scriptblock answers, without parameters (<c>app.queue</c>, not <c>app.queue[orders]</c>): the scriptblock answers the key with any parameters.</summary>
     [Parameter(Mandatory = true, Position = 0)]
     [ValidateNotNullOrWhiteSpace]
-    public string Key { get; set; } = null!;
+    public string KeyName { get; set; } = null!;
 
     /// <summary>The scriptblock; receives the dispatched key, then the values of <c>-ArgumentList</c>, and returns the answer.</summary>
     [Parameter(Mandatory = true, Position = 1)]
@@ -29,5 +29,5 @@ public sealed class NewZbxAgentHandlerCommand : ZabbixCmdlet
     public object?[]? ArgumentList { get; set; }
 
     /// <inheritdoc/>
-    protected override void ProcessRecord() => WriteObject(new ZabbixAgentHandlerBinding { Key = Key, ScriptBlock = ScriptBlock, ArgumentList = ArgumentList ?? [] });
+    protected override void ProcessRecord() => WriteObject(new ZabbixAgentHandlerBinding { KeyName = KeyName, ScriptBlock = ScriptBlock, ArgumentList = ArgumentList ?? [] });
 }

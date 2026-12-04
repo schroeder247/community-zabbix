@@ -96,17 +96,27 @@ public class ZabbixHostNode : ZabbixNode
         await Client.Hosts.UpdateAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
-    // What a copy imports when the caller names no rules: what is missing of the host and what it holds, as Copy-ZbxHost
-    // without -Force does; nothing that exists is changed.
-    private static readonly ZabbixConfigurationImportRuleRequest s_copyRules = new()
+    /// <summary>
+    /// Gets the rules a copy imports under when the caller names none: what is missing of the host and of what it holds is
+    /// created, and nothing that exists is changed.
+    /// </summary>
+    public static ZabbixConfigurationImportRuleRequest CopyRules { get; } = Rules(updateExisting: false);
+
+    /// <summary>
+    /// Gets the rules that also update what exists: a host already named as the copy, and its items, triggers, graphs,
+    /// discovery rules, value maps and web scenarios, take the copy's values.
+    /// </summary>
+    public static ZabbixConfigurationImportRuleRequest OverwriteCopyRules { get; } = Rules(updateExisting: true);
+
+    private static ZabbixConfigurationImportRuleRequest Rules(bool updateExisting) => new()
     {
-        Hosts = new() { CreateMissing = true, UpdateExisting = false },
-        Items = new() { CreateMissing = true, UpdateExisting = false },
-        Triggers = new() { CreateMissing = true, UpdateExisting = false },
-        Graphs = new() { CreateMissing = true, UpdateExisting = false },
-        DiscoveryRules = new() { CreateMissing = true, UpdateExisting = false },
-        ValueMaps = new() { CreateMissing = true, UpdateExisting = false },
-        HttpTests = new() { CreateMissing = true, UpdateExisting = false },
+        Hosts = new() { CreateMissing = true, UpdateExisting = updateExisting },
+        Items = new() { CreateMissing = true, UpdateExisting = updateExisting },
+        Triggers = new() { CreateMissing = true, UpdateExisting = updateExisting },
+        Graphs = new() { CreateMissing = true, UpdateExisting = updateExisting },
+        DiscoveryRules = new() { CreateMissing = true, UpdateExisting = updateExisting },
+        ValueMaps = new() { CreateMissing = true, UpdateExisting = updateExisting },
+        HttpTests = new() { CreateMissing = true, UpdateExisting = updateExisting },
         TemplateLinkage = new() { CreateMissing = true },
     };
 
@@ -124,12 +134,12 @@ public class ZabbixHostNode : ZabbixNode
     /// <exception cref="ZabbixNotFoundException">The host does not exist, or is not in the host group the node was reached through; or the copy can't be read back.</exception>
     /// <exception cref="ZabbixApiException">The server refused the export or the import.</exception>
     public virtual Task<ZabbixHost> CopyAsync(string newName, CancellationToken cancellationToken = default)
-        => CopyAsync(newName, s_copyRules, cancellationToken);
+        => CopyAsync(newName, CopyRules, cancellationToken);
 
     /// <summary>
     /// Copies the host to a new technical name on the same server, as <see cref="CopyAsync(string, CancellationToken)"/>
-    /// does, importing the copy under <paramref name="rules"/>: update what exists of a host already named
-    /// <paramref name="newName"/>, for one.
+    /// does, importing the copy under <paramref name="rules"/>: <see cref="OverwriteCopyRules"/> updates what exists of a host
+    /// already named <paramref name="newName"/>.
     /// </summary>
     /// <param name="newName">The copy's technical and visible name.</param>
     /// <param name="rules">What each kind of object does when the copy names one that exists, or does not.</param>

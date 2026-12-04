@@ -176,7 +176,7 @@ internal static class ZabbixAgentHostProvisioning
         List<ZabbixAgentHostItemStatus> items =
         [
             .. (host.Items ?? []).Where(item => item.Key is not null && item.ItemId is not null)
-                .Select(item => new ZabbixAgentHostItemStatus { Key = item.Key!.Value.ToString(), ItemId = item.ItemId!.Value, HasLocalHandler = localHandlerKeys?.Contains(item.Key!.Value.ToString()) ?? false }),
+                .Select(item => new ZabbixAgentHostItemStatus { Key = item.Key!.Value, ItemId = item.ItemId!.Value, HasLocalHandler = localHandlerKeys?.Contains(item.Key!.Value.ToString()) ?? false }),
         ];
         return new ZabbixAgentHostStatus { Host = host, Items = items };
     }

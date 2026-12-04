@@ -14,6 +14,8 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// host already named <c>-NewName</c> (and its items, triggers, graphs and discovery rules) is updated from the copy;
 /// without it, existing objects are left as they are. Writes nothing unless <c>-PassThru</c>. Supports
 /// <c>-WhatIf</c>/<c>-Confirm</c> (ConfirmImpact Medium), naming the resolved host.
+/// One run copies one host: a second host named or piped for the same
+/// <c>-NewName</c> is an error (<c>ZabbixCopyNeedsOneSource</c>) and is not copied, since its import would merge into the first copy.
 /// </para>
 /// </summary>
 [Cmdlet(VerbsCommon.Copy, "ZbxHost", DefaultParameterSetName = ZabbixParameterSets.Pipeline, SupportsShouldProcess = true, ConfirmImpact = ConfirmImpact.Medium)]
@@ -52,6 +54,10 @@ public sealed class CopyZbxHostCommand : ZabbixTargetCmdlet<ZabbixHost>
     /// <inheritdoc/>
     private protected override string Doing => "copy";
 
+    // The first source this run copies; every other is refused, since a second import under the same -NewName would
+    // find the first copy and add what it lacks, merging two hosts into one.
+    private (ulong Id, string Target)? _source;
+
     /// <inheritdoc/>
     protected override void ProcessRecord()
     {
@@ -61,37 +67,21 @@ public sealed class CopyZbxHostCommand : ZabbixTargetCmdlet<ZabbixHost>
         if (!TryRun(cancellationToken => ResolveTargetsAsync(references, cancellationToken), out IReadOnlyList<(ulong Id, string Target)>? resolved, references.ToArray())) return;
         foreach ((ulong id, string target) in resolved.DistinctBy(target => target.Id))
         {
-            if (!ShouldProcess($"{target} -> '{NewName}'", "Copy host")) continue;
-            if (TryRun(cancellationToken => CopyAsync(id, cancellationToken), out IReadOnlyList<ZabbixHost>? copies, target) && PassThru)
+            if (_source is { } first)
             {
-                foreach (ZabbixHost copy in copies) WriteObject(copy);
+                if (first.Id != id)
+                {
+                    WriteError(new ErrorRecord(
+                        new ArgumentException($"{target} is not copied: -NewName '{NewName}' names the copy of {first.Target}, and one -NewName can't name copies of two hosts."),
+                        "ZabbixCopyNeedsOneSource", ErrorCategory.InvalidArgument, target));
+                }
+                continue;
             }
+            _source = (id, target);
+            if (!ShouldProcess($"{target} -> '{NewName}'", "Copy host")) continue;
+            // The SDK's copy: the export, the rename, the import under its rules, and the copy read back by its new name.
+            if (TryRun(cancellationToken => ZabbixClient.Hosts[id].CopyAsync(NewName!, Force ? ZabbixHostNode.OverwriteCopyRules : ZabbixHostNode.CopyRules, cancellationToken), out ZabbixHost? copy, target) && PassThru)
+                WriteObject(copy);
         }
-    }
-
-    private async Task<IReadOnlyList<ZabbixHost>> CopyAsync(ulong id, CancellationToken cancellationToken)
-    {
-        ZabbixHost source = (await ZabbixClient.Hosts.GetAsync(new ZabbixHostGetParameters { HostIds = [id] }, cancellationToken).ConfigureAwait(false)) is [{ } found, ..]
-            ? found
-            : throw new ItemNotFoundException($"host {id} does not exist on {Connected.Name}");
-        // The SDK's copy step by step, as ZabbixHostNode.CopyAsync makes it, so the command's reads stay its own: the source
-        // by id (the node reads by name, one at most), and the copy only for -PassThru (the node always reads it back).
-        ZabbixConfigurationDocument document = await ZabbixClient.Configuration.ExportDocumentAsync(
-            new ZabbixConfigurationExportOptionRequest { Hosts = [id] }, cancellationToken).ConfigureAwait(false);
-        var rules = new ZabbixConfigurationImportRuleRequest
-        {
-            Hosts = new ZabbixConfigurationImportRuleHostRequest { CreateMissing = true, UpdateExisting = Force.IsPresent },
-            Items = new ZabbixConfigurationImportRuleItemRequest { CreateMissing = true, UpdateExisting = Force.IsPresent },
-            Triggers = new ZabbixConfigurationImportRuleTriggerRequest { CreateMissing = true, UpdateExisting = Force.IsPresent },
-            Graphs = new ZabbixConfigurationImportRuleGraphRequest { CreateMissing = true, UpdateExisting = Force.IsPresent },
-            DiscoveryRules = new ZabbixConfigurationImportRuleDiscoveryRuleRequest { CreateMissing = true, UpdateExisting = Force.IsPresent },
-            ValueMaps = new ZabbixConfigurationImportRuleValueMapRequest { CreateMissing = true, UpdateExisting = Force.IsPresent },
-            HttpTests = new ZabbixConfigurationImportRuleHttpTestRequest { CreateMissing = true, UpdateExisting = Force.IsPresent },
-            TemplateLinkage = new ZabbixConfigurationImportRuleTemplateLinkageRequest { CreateMissing = true },
-        };
-        await ZabbixClient.Configuration.ImportDocumentAsync(document.RenameHost(source.HostName!, NewName!), rules, cancellationToken).ConfigureAwait(false);
-        if (!PassThru) return [];
-        var byName = new ZabbixHostGetParameters { Filter = new() { HostName = [NewName!] } };
-        return await ZabbixClient.Hosts.GetAsync(byName, cancellationToken).ConfigureAwait(false);
     }
 }

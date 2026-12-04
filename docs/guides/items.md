@@ -30,7 +30,7 @@ Every way of adding keys ends in that table, in C# and in PowerShell:
 
 | To | C# | PowerShell |
 | --- | --- | --- |
-| Answer one key | `AddItem` on the agent's builder | `Register-ZbxAgentHandler -Session web -Key app.health -ScriptBlock { 'ok' }` |
+| Answer one key | `AddItem` on the agent's builder | `Register-ZbxAgentHandler -Session web -KeyName app.health -ScriptBlock { 'ok' }` |
 | Add keys while the agent runs | `agent.Items.Add(…)` | `Register-ZbxAgentHandler` after `Start-`: a session's table is always live |
 | Ship several keys as one unit | A `ZabbixItemProvider`, added with `AddItems`, or `agent.Items.Add(provider)` while the agent runs | Several `New-ZbxAgentHandler` bindings piped to `Register-ZbxAgentHandler` |
 | [Load keys from a folder](plugins.md) | `AddPlugins(section)`, or `agent.Items.Register(items => items.AddPlugins(section))` while the agent runs | `Start-ZbxActiveAgent -Name web -HostName web-01 -Server zbx-server-01 -Plugin Queues -PluginPath /opt/plugins` |
@@ -303,8 +303,8 @@ exactly as a C# handler is, from the next check on:
 ```powershell
 Import-Module Community.Zabbix.Agent
 Start-ZbxPassiveAgent -Name web -HostName web-01 -AllowedPeer '127.0.0.1', '10.0.0.0/24' -Port 10050
-Register-ZbxAgentHandler -Session web -Key app.health -ScriptBlock { 'ok' }
-Register-ZbxAgentHandler -Session web -Key app.queue.depth -ScriptBlock { param($key) @(Get-ChildItem "/var/spool/app/$($key[0])").Count }
+Register-ZbxAgentHandler -Session web -KeyName app.health -ScriptBlock { 'ok' }
+Register-ZbxAgentHandler -Session web -KeyName app.queue.depth -ScriptBlock { param($key) @(Get-ChildItem "/var/spool/app/$($key[0])").Count }
 Test-ZbxAgentItem 'app.queue.depth[orders]' -Session web                 # as the agent answers it, without a server
 ```
 
@@ -313,7 +313,7 @@ Test-ZbxAgentItem 'app.queue.depth[orders]' -Session web                 # as th
 - **Where it runs.** In the session's own runspace, with `Community.Zabbix` and the agent module imported, but not your variables,
   functions, or connections. A scriptblock that calls the API must connect itself. `$script:` variables persist between calls, and
   a session's scriptblocks run one at a time.
-- **Several keys as a unit.** `New-ZbxAgentHandler` builds a key and scriptblock binding. A script that writes several is a set of
+- **Several keys as a unit.** `New-ZbxAgentHandler` builds a key name and scriptblock binding. A script that writes several is a set of
   keys, piped into one session or several: `.\QueueKeys.ps1 | Register-ZbxAgentHandler -Session web`.
 - **C# providers in a session.** `-Plugin`, `-PluginPath`, and `-PluginSetting` on `Start-ZbxActiveAgent` and
   `Start-ZbxPassiveAgent` load [plugins](plugins.md) as `AddPlugins` does. A scriptblock registered under a plugin's key replaces

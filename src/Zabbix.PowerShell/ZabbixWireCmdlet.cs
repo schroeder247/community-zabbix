@@ -11,6 +11,11 @@ namespace Community.Zabbix.PowerShell;
 /// </summary>
 public abstract class ZabbixWireCmdlet : ZabbixTlsCmdlet
 {
+    /// <summary>Initializes the command; only the modules' own commands derive from this class.</summary>
+    private protected ZabbixWireCmdlet()
+    {
+    }
+
     /// <summary>
     /// How the connection is protected (Zabbix's <c>TLSConnect</c>): <c>Unencrypted</c>, <c>Psk</c> or
     /// <c>Certificate</c> (or <c>cert</c>). When omitted, <c>Psk</c> if <c>-Psk</c> or

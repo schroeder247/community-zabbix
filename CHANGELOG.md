@@ -648,6 +648,14 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   `WithServer(params ReadOnlySpan<EndPoint>)` on the active proxy and the wire client take a `DnsEndPoint` or an
   `IPEndPoint`, such as a listener's `LocalEndPoints[0]`, and throw `ArgumentException` for another kind. A `DnsEndPoint`
   argument still binds to its own overload.
+- **`ZabbixTemplateClient.CopyAsync` copies a template by its id** to a new technical name on the same server: it
+  exports the template, renames it, its references and its UUIDs, imports the copy and reads it back, as
+  `ZabbixHostNode.CopyAsync` does for a host. `ZabbixTemplateClient.CopyRules` and `OverwriteCopyRules`, and
+  `ZabbixHostNode.CopyRules` and `OverwriteCopyRules`, are the rule sets the copies import under.
+- **Every `-Session` takes the session from the pipeline**, by value: `Get-ZbxPassiveAgent web | Register-ZbxAgentHandler
+  -KeyName app.health -ScriptBlock { 'ok' }`, `Start-ZbxActiveAgent … -PassThru | Initialize-ZbxAgentHost`, and the same
+  on `Unregister-ZbxAgentHandler`, `Get-`, `Publish-`, `Unpublish-` and `Export-ZbxAgentHost`, `Write-ZbxPassiveProxyHistory`
+  and the five proxy `Register-` commands. Never by property name, since an active-proxy session's `Session` is its token.
 
 ### Changed
 
@@ -1365,6 +1373,18 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
 - **Guides name only members the SDK has.** `TryCreateClient`, the listener's handler shapes, the proxy's trapper switch
   and the health checks' parameter list are corrected, a documentation test checks every SDK name a guide puts in
   backticks against the public API, and the sender guide puts 8.0's `{$TRAPPER.ALLOWED_HOSTS}` first.
+- **Breaking: the cmdlet base classes are closed to code outside the modules.** `ZabbixCmdlet`, `ZabbixServerCmdlet`,
+  `ZabbixGetCmdlet<,>` and the other abstract bases stay public, since a public cmdlet needs an accessible base, but their
+  constructors and the members a command calls or overrides are `private protected`; only their parameters are public.
+  The generic bases' members the generated commands override stay `protected` until the generator emits the narrower form.
+- **Breaking: an agent handler's key parameter is `-KeyName`.** `New-`, `Register-` and `Unregister-ZbxAgentHandler` take
+  `-KeyName` (a key's name, without parameters) where they took `-Key`, and `ZabbixAgentHandlerBinding.Key` is `KeyName`.
+  `Unregister-ZbxAgentHandler` takes key names by property name only (a `New-ZbxAgentHandler` binding still binds); the
+  pipeline's value is the session.
+- **Breaking: `ZabbixAgentHostItemStatus.Key` is a `ZabbixItemKey`**, as `ZabbixItem.Key` is, not text.
+- **Breaking: `Copy-ZbxHost` and `Copy-ZbxTemplate` copy one source per `-NewName`.** A second host or template given or
+  piped for the same `-NewName` is a `ZabbixCopyNeedsOneSource` error and is not copied; before, its import merged into
+  the first copy. Both commands call the SDK's copy, which always reads the copy back.
 
 ### Known limitations
 

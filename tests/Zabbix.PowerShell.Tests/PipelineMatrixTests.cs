@@ -338,11 +338,14 @@ public sealed class PipelineMatrixTests
                 yield return Expect("d bare id", "$piped | " + call, PipedId, valueBinds, TakenElsewhere(p => p.ByValue));
                 if (parameter.IsReference && valueBinds && nameMember is not null && nameMember != idMember)
                     yield return new Form("d' bare name", "$piped | " + call, ServerName, (run, calls) => ResolvedByName(run, calls, NameFilterable(parameter.Entity!))) { Outcome = "resolved by name" };
-                yield return Expect("e array of ids", "$piped | " + call, new object[] { PipedId, OtherId }, valueBinds, TakenElsewhere(p => p.ByValue), both: true);
+                // A copy names one copy, so it copies the first piped object and refuses the second
+                // (ZabbixCopyNeedsOneSource): two imports under one -NewName would merge two objects into one copy.
+                bool oneSource = type == typeof(Commands.CopyZbxHostCommand) || type == typeof(Commands.CopyZbxTemplateCommand);
+                yield return Expect("e array of ids", "$piped | " + call, new object[] { PipedId, OtherId }, valueBinds, TakenElsewhere(p => p.ByValue), both: true, oneSource);
                 // A Set- applies two records' values for the one object their own ids name as running them one by one would:
                 // the later wins (the piped id is sent last), so only a by-value parameter sends both.
                 bool lastWins = changed is not null && !parameter.ByValue;
-                yield return Expect("e array of entities", "$piped | " + call, lastWins ? new[] { Entity(OtherId), typed } : new[] { typed, Entity(OtherId) }, typedBinds, typedElsewhere, both: !lastWins);
+                yield return Expect("e array of entities", "$piped | " + call, lastWins ? new[] { Entity(OtherId), typed } : new[] { typed, Entity(OtherId) }, typedBinds, typedElsewhere, both: !lastWins, oneSource);
                 yield return new Form("f empty pipeline", "@() | " + call, null, (run, calls) => NoWrite(calls).Concat(run.Errors.Select(e => "error " + e.FullyQualifiedErrorId)));
                 yield return new Form("g $null", "$null | " + call, null, (run, calls) => NoWrite(calls));
 
@@ -369,9 +372,9 @@ public sealed class PipelineMatrixTests
 
             private bool TakenElsewhere(Func<PipelineParameter, bool> takes) => pipeline.Any(p => p != parameter && takes(p));
 
-            private static Form Expect(string name, string script, object? input, bool bound, bool elsewhere, bool both = false)
+            private static Form Expect(string name, string script, object? input, bool bound, bool elsewhere, bool both = false, bool oneSource = false)
                 => new(name, script, input, (run, calls) =>
-                    bound ? Reached(run, calls, both)
+                    bound ? oneSource && both ? OneSourceReached(run, calls) : Reached(run, calls, both)
                     : elsewhere ? []
                     : NotBound(run, calls))
                 {
@@ -384,6 +387,15 @@ public sealed class PipelineMatrixTests
                 string wire = string.Join('\n', calls.Select(c => c.Method + " " + c.Params.GetRawText()));
                 if (!wire.Contains(PipedId, StringComparison.Ordinal)) yield return "the piped id never reached the wire: " + Short(wire);
                 if (both && !wire.Contains(OtherId, StringComparison.Ordinal)) yield return "the second piped id never reached the wire: " + Short(wire);
+            }
+
+            // The first piped object is copied and the second is one ZabbixCopyNeedsOneSource error that names it.
+            private static IEnumerable<string> OneSourceReached(Run run, (string Method, JsonElement Params, string? Authorization)[] calls)
+            {
+                foreach (string problem in Reached(run with { Errors = [.. run.Errors.Where(e => !e.FullyQualifiedErrorId.StartsWith("ZabbixCopyNeedsOneSource,", StringComparison.Ordinal))] }, calls, both: false))
+                    yield return problem;
+                if (run.Errors.Count(e => e.FullyQualifiedErrorId.StartsWith("ZabbixCopyNeedsOneSource,", StringComparison.Ordinal) && e.Exception.Message.Contains(OtherId, StringComparison.Ordinal)) != 1)
+                    yield return "the second piped object was not refused as a second source";
             }
 
             private static IEnumerable<string> ResolvedByName(Run run, (string Method, JsonElement Params, string? Authorization)[] calls, bool filterable)

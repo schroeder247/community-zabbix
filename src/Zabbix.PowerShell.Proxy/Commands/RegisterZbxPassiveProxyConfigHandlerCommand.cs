@@ -25,7 +25,7 @@ namespace Community.Zabbix.PowerShell.Commands;
 public sealed class RegisterZbxPassiveProxyConfigHandlerCommand : ZabbixRegisterProxyScriptCommand<ZabbixPassiveProxySession>
 {
     /// <summary>The running passive-proxy session: the session object, or its name (<c>Start-ZbxPassiveProxy</c>'s <c>-Name</c>). A name no session has fails the binding.</summary>
-    [Parameter(Mandatory = true, Position = 0)]
+    [Parameter(Mandatory = true, Position = 0, ValueFromPipeline = true)]
     [ZabbixSession<ZabbixPassiveProxySession>]
     [ZabbixSessionCompleter<ZabbixPassiveProxySession>]
     public override ZabbixPassiveProxySession Session { get; set; } = null!;

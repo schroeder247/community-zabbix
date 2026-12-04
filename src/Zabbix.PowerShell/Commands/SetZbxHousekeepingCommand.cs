@@ -72,10 +72,10 @@ public sealed class SetZbxHousekeepingCommand : ZabbixSingletonSetCmdlet<ZabbixH
     [Parameter, ZabbixValue<ZabbixDuration>] public ZabbixDuration? CompressOlder { get; set; }
 
     /// <inheritdoc/>
-    protected override string Subject => "the housekeeping settings";
+    private protected override string Subject => "the housekeeping settings";
 
     /// <inheritdoc/>
-    protected override ZabbixHousekeepingUpdateRequest BuildRequest() => new()
+    private protected override ZabbixHousekeepingUpdateRequest BuildRequest() => new()
     {
         HousekeepingEventsMode = HousekeepingEventsMode,
         HousekeepingEventsTrigger = HousekeepingEventsTrigger,
@@ -100,10 +100,10 @@ public sealed class SetZbxHousekeepingCommand : ZabbixSingletonSetCmdlet<ZabbixH
     };
 
     /// <inheritdoc/>
-    protected override async Task<object?> UpdateAsync(ZabbixClient client, ZabbixHousekeepingUpdateRequest request, CancellationToken cancellationToken)
+    private protected override async Task<object?> UpdateAsync(ZabbixClient client, ZabbixHousekeepingUpdateRequest request, CancellationToken cancellationToken)
         => await client.Housekeeping.UpdateAsync(request, cancellationToken).ConfigureAwait(false);
 
     /// <inheritdoc/>
-    protected override async Task<object?> GetAsync(CancellationToken cancellationToken)
+    private protected override async Task<object?> GetAsync(CancellationToken cancellationToken)
         => await ZabbixClient.Housekeeping.GetAsync(cancellationToken).ConfigureAwait(false);
 }

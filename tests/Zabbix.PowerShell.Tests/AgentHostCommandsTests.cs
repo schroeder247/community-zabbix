@@ -31,8 +31,10 @@ public sealed class AgentHostCommandsTests
     // The items item.create was asked for: a call names its items in one array.
     private static JsonElement[] CreatedItems(FakeZabbix server) => [.. server.ParamsOf("item.create").SelectMany(call => call.EnumerateArray())];
 
-    [Fact]
-    public async Task Initialize_ZbxAgentHost_creates_the_host_interface_and_one_item_per_handler_key()
+    [Theory]
+    [InlineData("Initialize-ZbxAgentHost probe -Confirm:$false -PassThru")]
+    [InlineData("Get-ZbxPassiveAgent probe | Initialize-ZbxAgentHost -Confirm:$false -PassThru")]
+    public async Task Initialize_ZbxAgentHost_creates_the_host_interface_and_one_item_per_handler_key(string script)
     {
         await using FakeZabbix server = await FakeZabbix.StartAsync();
         server.On("host.get", parameters => parameters.TryGetProperty("hostids", out _)
@@ -49,7 +51,7 @@ public sealed class AgentHostCommandsTests
         shell.Invoke("Start-ZbxPassiveAgent probe web-01 127.0.0.1 -Port 0 -Confirm:$false");
         try
         {
-            Run run = shell.Invoke("Initialize-ZbxAgentHost probe -Confirm:$false -PassThru");
+            Run run = shell.Invoke(script);
 
             Assert.Empty(run.Errors);
             var status = Assert.IsType<ZabbixAgentHostStatus>(Assert.Single(run.Output).BaseObject);
@@ -126,7 +128,7 @@ public sealed class AgentHostCommandsTests
         shell.Invoke("Start-ZbxPassiveAgent probe web-01 127.0.0.1 -Port 0 -Confirm:$false");
         try
         {
-            shell.Invoke("Register-ZbxAgentHandler probe -Key 'app.health' -ScriptBlock { 'ok' }");
+            shell.Invoke("Register-ZbxAgentHandler probe -KeyName 'app.health' -ScriptBlock { 'ok' }");
             Run run = shell.Invoke("Initialize-ZbxAgentHost probe -Confirm:$false" + valueType);
 
             Assert.Empty(run.Errors);
@@ -236,12 +238,15 @@ public sealed class AgentHostCommandsTests
             shell.Invoke("Initialize-ZbxAgentHost probe -Confirm:$false");
 
             Run run = shell.Invoke("Get-ZbxAgentHost probe");
+            Run piped = shell.Invoke("Get-ZbxPassiveAgent probe | Get-ZbxAgentHost");
 
             Assert.Empty(run.Errors);
+            Assert.Empty(piped.Errors);
+            Assert.Equal(5, Assert.IsType<ZabbixAgentHostStatus>(Assert.Single(piped.Output).BaseObject).Items.Count);
             var status = Assert.IsType<ZabbixAgentHostStatus>(Assert.Single(run.Output).BaseObject);
             Assert.Equal(5, status.Items.Count);
-            Assert.True(status.Items.Single(i => i.Key == "agent.ping").HasLocalHandler);
-            Assert.False(status.Items.Single(i => i.Key == "stale.key").HasLocalHandler);
+            Assert.True(status.Items.Single(i => i.Key.ToString() == "agent.ping").HasLocalHandler);
+            Assert.False(status.Items.Single(i => i.Key.ToString() == "stale.key").HasLocalHandler);
         }
         finally
         {

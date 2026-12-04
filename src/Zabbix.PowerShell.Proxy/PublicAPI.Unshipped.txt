@@ -171,7 +171,6 @@ Community.Zabbix.PowerShell.Commands.ZabbixRegisterProxyScriptCommand<TSession>.
 Community.Zabbix.PowerShell.Commands.ZabbixRegisterProxyScriptCommand<TSession>.PassThru.set -> void
 Community.Zabbix.PowerShell.Commands.ZabbixRegisterProxyScriptCommand<TSession>.ScriptBlock.get -> System.Management.Automation.ScriptBlock!
 Community.Zabbix.PowerShell.Commands.ZabbixRegisterProxyScriptCommand<TSession>.ScriptBlock.set -> void
-Community.Zabbix.PowerShell.Commands.ZabbixRegisterProxyScriptCommand<TSession>.ZabbixRegisterProxyScriptCommand() -> void
 Community.Zabbix.PowerShell.ZabbixProxyModule
 Community.Zabbix.PowerShell.ZabbixProxyModule.OnImport() -> void
 Community.Zabbix.PowerShell.ZabbixProxyModule.OnRemove(System.Management.Automation.PSModuleInfo! psModuleInfo) -> void
@@ -202,7 +201,6 @@ override Community.Zabbix.PowerShell.Commands.StopZbxPassiveProxyCommand.Name.ge
 override Community.Zabbix.PowerShell.Commands.StopZbxPassiveProxyCommand.Name.set -> void
 override Community.Zabbix.PowerShell.Commands.ZabbixActiveProxySession.ToString() -> string!
 override Community.Zabbix.PowerShell.Commands.ZabbixPassiveProxySession.ToString() -> string!
-override Community.Zabbix.PowerShell.Commands.ZabbixRegisterProxyScriptCommand<TSession>.ProcessRecord() -> void
 Community.Zabbix.PowerShell.Commands.StartZbxActiveProxyCommand.NoWait.get -> System.Management.Automation.SwitchParameter
 Community.Zabbix.PowerShell.Commands.StartZbxActiveProxyCommand.NoWait.set -> void
 Community.Zabbix.PowerShell.Commands.StartZbxActiveProxyCommand.Timeout.get -> System.TimeSpan

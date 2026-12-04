@@ -97,6 +97,29 @@ public sealed class PassiveProxyCommandsTests
     }
 
     [Fact]
+    public async Task Write_ZbxPassiveProxyHistory_and_a_Register_command_take_the_session_Get_ZbxPassiveProxy_writes_from_the_pipeline()
+    {
+        using Shell shell = Shell.Open();
+        try
+        {
+            ZabbixPassiveProxySession session = await StartConfiguredAsync(shell, "agent.ping");
+
+            Run sent = shell.Invoke("Get-ZbxPassiveProxy probe | Write-ZbxPassiveProxyHistory -HostName web-01 -Key agent.ping -Value 1 -Confirm:$false");
+            Run registered = shell.Invoke("Get-ZbxPassiveProxy probe | Register-ZbxPassiveProxyConfigHandler -ScriptBlock { 'not today' } -PassThru");
+
+            Assert.Empty(sent.Errors);
+            Assert.True(session.Store!.TryLease(out ZabbixStoreEntry<ZabbixValue> entry));
+            Assert.Equal(("web-01", "agent.ping", "1"), (entry.Record.HostName, entry.Record.Key.ToString(), entry.Record.Value));
+            Assert.Empty(registered.Errors);
+            Assert.Same(session, Assert.Single(registered.Output).BaseObject);
+        }
+        finally
+        {
+            shell.Invoke("Stop-ZbxPassiveProxy probe -Confirm:$false");
+        }
+    }
+
+    [Fact]
     public async Task Write_ZbxPassiveProxyHistory_stamps_each_write_in_one_second_at_its_own_instant()
     {
         // Stamped at the whole second (ns 0), three writes of one item in one second would meet on history's

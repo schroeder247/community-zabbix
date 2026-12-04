@@ -51,7 +51,7 @@ Stop-ZbxActiveAgent -Name 'web-agent'
 # of app.health is answered. A handler registered after the start can miss that check, which is then sent as not
 # supported.
 Start-ZbxActiveAgent -Name 'web-agent' -Hostname 'web-01' -Server 'zabbix.example:10051' `
-    -Handler (New-ZbxAgentHandler -Key 'app.health' -ScriptBlock { 'ok' })
+    -Handler (New-ZbxAgentHandler -KeyName 'app.health' -ScriptBlock { 'ok' })
 Test-ZbxAgentItem -Key 'app.health' -Session 'web-agent' | Select-Object Key, Value, IsSupported
 Stop-ZbxActiveAgent -Name 'web-agent'
 #endregion

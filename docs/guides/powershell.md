@@ -154,7 +154,7 @@ and the tasks a server administrator scripts, have commands of their own:
 
 | Area | Commands |
 | --- | --- |
-| Hosts and templates | `Add-` and `Remove-ZbxHostGroupMember`, `Add-` and `Remove-ZbxHostTemplate` (link and unlink), `Remove-ZbxTag` (one tag, the others kept), `Enable-ZbxHost`, `Copy-ZbxHost` and `Copy-ZbxTemplate` (to another name), `Copy-ZbxItem` (onto other hosts), `Wait-ZbxHost` (until a host exists) |
+| Hosts and templates | `Add-` and `Remove-ZbxHostGroupMember`, `Add-` and `Remove-ZbxHostTemplate` (link and unlink), `Remove-ZbxTag` (one tag, the others kept), `Enable-ZbxHost`, `Copy-ZbxHost` and `Copy-ZbxTemplate` (one source to another name), `Copy-ZbxItem` (onto other hosts), `Wait-ZbxHost` (until a host exists) |
 | Problems and checks | `Confirm-ZbxProblem` (acknowledge, with a message, a severity, suppression, or closing), `Invoke-ZbxCheckNow`, `Invoke-ZbxScript` (on a host or for an event), `Test-ZbxExpression`, `Clear-ZbxHistory` |
 | Server settings | `Get-` and `Set-ZbxSetting`, `Get-` and `Set-ZbxAuthentication`, `Get-` and `Set-ZbxAutoregistration`, `Get-` and `Set-ZbxHousekeeping` |
 | Users and permissions | `Unblock-ZbxUser`, `Reset-ZbxUserTotp`, `Invoke-ZbxUserProvision`, `Test-ZbxUserDirectory`, `Invoke-ZbxHostGroupPropagation`, `Invoke-ZbxTemplateGroupPropagation` |
@@ -203,13 +203,14 @@ Each tries its request once, unless `-MaximumRetryCount` asks for retries, and a
 
 A `Start-` command of a sibling module starts a session that keeps running after it returns, in the background of the runspace, under its `-Name`. The other
 commands find it by that name: as `-Name` when the session is what they act on (`Stop-`, `Get-`), and as `-Session` when they act on something in
-it (`Register-`, `Initialize-ZbxAgentHost`). Both also take the session object that `Get-` or `-PassThru` writes, and Tab offers the names of the running
-sessions of the kind.
+it (`Register-`, `Initialize-ZbxAgentHost`). Both also take the session object that `Get-` or `-PassThru` writes, from the pipeline too
+(`Get-ZbxPassiveAgent web-agent | Register-ZbxAgentHandler -KeyName app.health -ScriptBlock { 'ok' }`), and Tab offers the names of the running
+sessions of the kind. A handler is registered under a key's name, `-KeyName`, without parameters: it answers the key with any parameters.
 
 ```powershell
 Import-Module Community.Zabbix.Agent
 Start-ZbxPassiveAgent -Name web-agent -HostName web-02 -AllowedPeer '127.0.0.1', '10.0.0.0/24' -Port 30150
-Register-ZbxAgentHandler -Session web-agent -Key 'app.queue' -ScriptBlock { param($key) "depth of $($key.Parameters[0])" }
+Register-ZbxAgentHandler -Session web-agent -KeyName 'app.queue' -ScriptBlock { param($key) "depth of $($key.Parameters[0])" }
 Get-ZbxAgentItem -Agent '127.0.0.1:30150' -Key 'app.queue[orders]', 'agent.version'
 Initialize-ZbxAgentHost -Session web-agent -HostGroup 'Web servers' -InterfaceAddress '10.0.0.7'
 ```

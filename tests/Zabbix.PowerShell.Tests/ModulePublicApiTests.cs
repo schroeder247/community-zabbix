@@ -51,6 +51,84 @@ public sealed class ModulePublicApiTests
         if (module == "Community.Zabbix.PowerShell") Assert.Contains("Community.Zabbix.Diagnostics.ZabbixLayerTelemetry", plumbing);   // the scan sees an internal use
     }
 
+    // Members of the generic bases that the generated commands override as "protected override": they close when the
+    // cmdlet generator emits "private protected override".
+    private static readonly HashSet<string> s_generatedOverrides =
+    [
+        "ZabbixGetCmdlet`2.Query", "ZabbixGetCmdlet`2.CountAsync", "ZabbixGetCmdlet`2.HasReferenceFilters", "ZabbixGetCmdlet`2.ApplyReferenceFiltersAsync",
+        "ZabbixGetCmdlet`2.ApplyEntityFilters", "ZabbixNewCmdlet`1.CreateAsync", "ZabbixNewCmdlet`1.CreatedName", "ZabbixSetCmdlet`2.PrepareRequestAsync",
+        "ZabbixSetCmdlet`2.BuildRequest", "ZabbixSetCmdlet`2.UpdateAsync", "ZabbixRemoveCmdlet`1.DeleteAsync",
+    ];
+
+    [Theory]
+    [InlineData("Community.Zabbix.PowerShell")]
+    [InlineData("Community.Zabbix.PowerShell.Agent")]
+    [InlineData("Community.Zabbix.PowerShell.Proxy")]
+    public void An_abstract_command_base_shows_only_parameters(string module)
+    {
+        // A base a command derives from is public, since a public cmdlet needs an accessible base, but it is the modules'
+        // machinery and not a contract for others to derive from: no constructor outside the modules, and nothing visible
+        // to a deriving type but the parameters, the engine's overrides and the dispose pattern.
+        Type[] bases = [.. Assembly.Load(module).GetExportedTypes()
+            .Where(type => type.IsAbstract && !type.IsInterface && typeof(System.Management.Automation.Cmdlet).IsAssignableFrom(type))];
+        Assert.NotEmpty(bases);
+        const BindingFlags declared = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly;
+        List<string> offenders = [];
+        foreach (Type type in bases)
+        {
+            offenders.AddRange(type.GetConstructors(declared).Where(Visible).Select(constructor => $"{type.Name}: constructor"));
+            foreach (MemberInfo member in type.GetMembers(declared))
+            {
+                bool visible = member switch
+                {
+                    MethodInfo method => !method.IsSpecialName && Visible(method),
+                    PropertyInfo property => property.GetAccessors(nonPublic: true).Any(Visible),
+                    FieldInfo field => !field.IsLiteral && (field.IsPublic || field.IsFamily || field.IsFamilyOrAssembly),
+                    EventInfo add => add.AddMethod is { } adder && Visible(adder),
+                    _ => false,
+                };
+                if (!visible || Allowed(type, member) || s_generatedOverrides.Contains($"{type.Name}.{member.Name}")) continue;
+                offenders.Add($"{type.Name}.{member.Name}");
+            }
+        }
+
+        Assert.Empty(offenders);
+
+        static bool Visible(MethodBase method) => method.IsPublic || method.IsFamily || method.IsFamilyOrAssembly;
+
+        static bool Allowed(Type type, MemberInfo member) => member switch
+        {
+            // A parameter, or an abstract one that each command declares with its own [Parameter] (-Name, -Id, -Session).
+            PropertyInfo property => property.IsDefined(typeof(System.Management.Automation.ParameterAttribute), inherit: true)
+                || property.GetMethod is { IsAbstract: true, IsPublic: true }
+                || property.GetAccessors(nonPublic: true).Any(accessor => EngineOverride(accessor)),
+            MethodInfo method => EngineOverride(method)
+                || method.Name == nameof(IDisposable.Dispose) && method.GetParameters() is [] or [{ ParameterType.Name: nameof(Boolean) }],
+            _ => false,
+        };
+
+        // An override of a member the engine's Cmdlet or PSCmdlet declares (BeginProcessing, ProcessRecord, ...).
+        static bool EngineOverride(MethodInfo method)
+            => method.GetBaseDefinition().DeclaringType is { } origin && origin.Assembly == typeof(System.Management.Automation.Cmdlet).Assembly;
+    }
+
+    [Theory]
+    [InlineData("Community.Zabbix.PowerShell")]
+    [InlineData("Community.Zabbix.PowerShell.Agent")]
+    [InlineData("Community.Zabbix.PowerShell.Proxy")]
+    public void A_property_named_Key_on_a_record_a_module_writes_is_an_item_key(string module)
+    {
+        // One name, one type (SD03): a key read from the server or sent to it is a ZabbixItemKey, as ZabbixItem.Key is; a
+        // handler's name, which is not a key, is named KeyName.
+        string[] offenders = [.. Assembly.Load(module).GetExportedTypes()
+            .Where(type => !typeof(System.Management.Automation.Cmdlet).IsAssignableFrom(type))
+            .SelectMany(type => type.GetProperties(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
+                .Where(property => property.Name == "Key" && (Nullable.GetUnderlyingType(property.PropertyType) ?? property.PropertyType) != typeof(ZabbixItemKey))
+                .Select(property => $"{type.Name}.Key: {property.PropertyType.Name}"))];
+
+        Assert.Empty(offenders);
+    }
+
     [Fact]
     public void No_object_a_command_writes_can_be_disposed_by_a_method_of_its_own()
     {

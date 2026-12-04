@@ -8,29 +8,29 @@ Builds a handler for an item key, to register on agent sessions.
 ## SYNTAX
 
 ```
-New-ZbxAgentHandler [-Key] <string> [-ScriptBlock] <ScriptBlock> [-ArgumentList <object[]>] [<CommonParameters>]
+New-ZbxAgentHandler [-KeyName] <string> [-ScriptBlock] <ScriptBlock> [-ArgumentList <object[]>] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-The New-ZbxAgentHandler cmdlet writes a binding of an item key and the scriptblock that answers it, without registering it anywhere. Piped into Register-ZbxAgentHandler, the binding is added to that session, active or passive, so a catalogue of handlers can be built once and registered on several sessions. Nothing is sent anywhere.
+The New-ZbxAgentHandler cmdlet writes a binding of an item key's name and the scriptblock that answers it, without registering it anywhere. Piped into Register-ZbxAgentHandler, the binding is added to that session, active or passive, so a catalogue of handlers can be built once and registered on several sessions. Nothing is sent anywhere.
 
 ## EXAMPLES
 
 ### Example 1: Build a handler binding
 
 ```powershell
-New-ZbxAgentHandler -Key 'app.health' -ScriptBlock { 'ok' }
+New-ZbxAgentHandler -KeyName 'app.health' -ScriptBlock { 'ok' }
 ```
 
-A key and the scriptblock that answers it, as one object; nothing is registered yet.
+A key's name and the scriptblock that answers it, as one object; nothing is registered yet.
 
 ### Example 2: Register one catalogue on several agents
 
 ```powershell
 $catalogue = @(
-    New-ZbxAgentHandler -Key 'app.health' -ScriptBlock { 'ok' }
-    New-ZbxAgentHandler -Key 'app.version' -ScriptBlock { '2.4.1' }
+    New-ZbxAgentHandler -KeyName 'app.health' -ScriptBlock { 'ok' }
+    New-ZbxAgentHandler -KeyName 'app.version' -ScriptBlock { '2.4.1' }
 )
 Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-01' -AllowedPeer '127.0.0.1' -Port 30150
 Start-ZbxPassiveAgent -Name 'db-agent' -Hostname 'db-01' -AllowedPeer '127.0.0.1' -Port 30151
@@ -47,16 +47,16 @@ Built once, piped into Register-ZbxAgentHandler for each session, which binds ea
 
 ```powershell
 $services = 'nginx', 'redis'
-$services | ForEach-Object { New-ZbxAgentHandler -Key "svc.$_" -ScriptBlock { 'running' } } | Select-Object Key
+$services | ForEach-Object { New-ZbxAgentHandler -KeyName "svc.$_" -ScriptBlock { 'running' } } | Select-Object KeyName
 ```
 
 A realistic script: one binding per service, keyed svc.<name>, ready to pipe into Register-ZbxAgentHandler.
 
 ## PARAMETERS
 
-### -Key
+### -KeyName
 
-The item key's name.
+The name of the item key the scriptblock answers, without parameters (app.queue, not app.queue[orders]): the scriptblock answers the key with any parameters.
 
 | | |
 | --- | --- |
@@ -109,7 +109,7 @@ None.
 
 ## OUTPUTS
 
-- `ZabbixAgentHandlerBinding`: One key/scriptblock binding built by New-ZbxAgentHandler, for piping into Register-ZbxAgentHandler.
+- `ZabbixAgentHandlerBinding`: One key name/scriptblock binding built by New-ZbxAgentHandler, for piping into Register-ZbxAgentHandler.
 
 ## RELATED LINKS
 

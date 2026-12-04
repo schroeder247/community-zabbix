@@ -14,6 +14,8 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// already named <c>-NewName</c> (and its items, triggers, graphs and discovery rules) is updated from the copy.
 /// Writes nothing unless <c>-PassThru</c>. Supports <c>-WhatIf</c>/<c>-Confirm</c> (ConfirmImpact Medium), naming the
 /// resolved template.
+/// One run copies one template: a second template named or piped for the same
+/// <c>-NewName</c> is an error (<c>ZabbixCopyNeedsOneSource</c>) and is not copied, since its import would merge into the first copy.
 /// </para>
 /// </summary>
 [Cmdlet(VerbsCommon.Copy, "ZbxTemplate", DefaultParameterSetName = ZabbixParameterSets.Pipeline, SupportsShouldProcess = true, ConfirmImpact = ConfirmImpact.Medium)]
@@ -52,6 +54,10 @@ public sealed class CopyZbxTemplateCommand : ZabbixTargetCmdlet<ZabbixTemplate>
     /// <inheritdoc/>
     private protected override string Doing => "copy";
 
+    // The first source this run copies; every other is refused, since a second import under the same -NewName would
+    // find the first copy and add what it lacks, merging two templates into one.
+    private (ulong Id, string Target)? _source;
+
     /// <inheritdoc/>
     protected override void ProcessRecord()
     {
@@ -61,36 +67,21 @@ public sealed class CopyZbxTemplateCommand : ZabbixTargetCmdlet<ZabbixTemplate>
         if (!TryRun(cancellationToken => ResolveTargetsAsync(references, cancellationToken), out IReadOnlyList<(ulong Id, string Target)>? resolved, references.ToArray())) return;
         foreach ((ulong id, string target) in resolved.DistinctBy(target => target.Id))
         {
-            if (!ShouldProcess($"{target} -> '{NewName}'", "Copy template")) continue;
-            if (TryRun(cancellationToken => CopyAsync(id, cancellationToken), out IReadOnlyList<ZabbixTemplate>? copies, target) && PassThru)
+            if (_source is { } first)
             {
-                foreach (ZabbixTemplate copy in copies) WriteObject(copy);
+                if (first.Id != id)
+                {
+                    WriteError(new ErrorRecord(
+                        new ArgumentException($"{target} is not copied: -NewName '{NewName}' names the copy of {first.Target}, and one -NewName can't name copies of two templates."),
+                        "ZabbixCopyNeedsOneSource", ErrorCategory.InvalidArgument, target));
+                }
+                continue;
             }
+            _source = (id, target);
+            if (!ShouldProcess($"{target} -> '{NewName}'", "Copy template")) continue;
+            // The SDK's copy: the export, the rename, the import under its rules, and the copy read back by its new name.
+            if (TryRun(cancellationToken => ZabbixClient.Templates.CopyAsync(id, NewName!, Force ? ZabbixTemplateClient.OverwriteCopyRules : ZabbixTemplateClient.CopyRules, cancellationToken), out ZabbixTemplate? copy, target) && PassThru)
+                WriteObject(copy);
         }
-    }
-
-    private async Task<IReadOnlyList<ZabbixTemplate>> CopyAsync(ulong id, CancellationToken cancellationToken)
-    {
-        ZabbixTemplate source = (await ZabbixClient.Templates.GetAsync(new ZabbixTemplateGetParameters { TemplateIds = [id] }, cancellationToken).ConfigureAwait(false)) is [{ } found, ..]
-            ? found
-            : throw new ItemNotFoundException($"template {id} does not exist on {Connected.Name}");
-        ZabbixConfigurationDocument document = await ZabbixClient.Configuration.ExportDocumentAsync(
-            new ZabbixConfigurationExportOptionRequest { Templates = [id] }, cancellationToken).ConfigureAwait(false);
-        var rules = new ZabbixConfigurationImportRuleRequest
-        {
-            Templates = new ZabbixConfigurationImportRuleTemplateRequest { CreateMissing = true, UpdateExisting = Force.IsPresent },
-            Items = new ZabbixConfigurationImportRuleItemRequest { CreateMissing = true, UpdateExisting = Force.IsPresent },
-            Triggers = new ZabbixConfigurationImportRuleTriggerRequest { CreateMissing = true, UpdateExisting = Force.IsPresent },
-            Graphs = new ZabbixConfigurationImportRuleGraphRequest { CreateMissing = true, UpdateExisting = Force.IsPresent },
-            DiscoveryRules = new ZabbixConfigurationImportRuleDiscoveryRuleRequest { CreateMissing = true, UpdateExisting = Force.IsPresent },
-            ValueMaps = new ZabbixConfigurationImportRuleValueMapRequest { CreateMissing = true, UpdateExisting = Force.IsPresent },
-            HttpTests = new ZabbixConfigurationImportRuleHttpTestRequest { CreateMissing = true, UpdateExisting = Force.IsPresent },
-            TemplateLinkage = new ZabbixConfigurationImportRuleTemplateLinkageRequest { CreateMissing = true },
-            TemplateDashboards = new ZabbixConfigurationImportRuleTemplateDashboardRequest { CreateMissing = true, UpdateExisting = Force.IsPresent },
-        };
-        await ZabbixClient.Configuration.ImportDocumentAsync(document.RenameTemplate(source.HostName!, NewName!), rules, cancellationToken).ConfigureAwait(false);
-        if (!PassThru) return [];
-        var byName = new ZabbixTemplateGetParameters { Filter = new() { HostName = [NewName!] } };
-        return await ZabbixClient.Templates.GetAsync(byName, cancellationToken).ConfigureAwait(false);
     }
 }

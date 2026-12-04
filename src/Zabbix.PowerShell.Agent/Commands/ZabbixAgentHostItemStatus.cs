@@ -6,7 +6,7 @@ namespace Community.Zabbix.PowerShell.Commands;
 public sealed record ZabbixAgentHostItemStatus
 {
     /// <summary>Gets the item's key.</summary>
-    public required string Key { get; init; }
+    public required ZabbixItemKey Key { get; init; }
 
     /// <summary>Gets the item's id.</summary>
     public required ulong ItemId { get; init; }

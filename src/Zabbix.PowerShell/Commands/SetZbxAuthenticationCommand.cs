@@ -80,14 +80,14 @@ public sealed class SetZbxAuthenticationCommand : ZabbixSingletonSetCmdlet<Zabbi
     [Parameter] public ZabbixAuthenticationCase? HttpCaseSensitive { get; set; }
 
     /// <inheritdoc/>
-    protected override string Subject => "the authentication settings";
+    private protected override string Subject => "the authentication settings";
 
     private ulong? _ldapUserDirectoryId;
     private ulong? _disabledUserGroupId;
     private ulong? _mfaId;
 
     /// <inheritdoc/>
-    protected override async Task PrepareRequestAsync(CancellationToken cancellationToken)
+    private protected override async Task PrepareRequestAsync(CancellationToken cancellationToken)
     {
         _ldapUserDirectoryId = LdapUserDirectory is null ? null : (await ResolveFieldAsync([LdapUserDirectory], nameof(LdapUserDirectory), cancellationToken).ConfigureAwait(false))[0];
         _disabledUserGroupId = DisabledUserGroup is null ? null : (await ResolveFieldAsync([DisabledUserGroup], nameof(DisabledUserGroup), cancellationToken).ConfigureAwait(false))[0];
@@ -95,7 +95,7 @@ public sealed class SetZbxAuthenticationCommand : ZabbixSingletonSetCmdlet<Zabbi
     }
 
     /// <inheritdoc/>
-    protected override ZabbixAuthenticationUpdateRequest BuildRequest() => new()
+    private protected override ZabbixAuthenticationUpdateRequest BuildRequest() => new()
     {
         AuthenticationType = AuthenticationType,
         LdapAuthenticationEnabled = LdapAuthenticationEnabled,
@@ -118,10 +118,10 @@ public sealed class SetZbxAuthenticationCommand : ZabbixSingletonSetCmdlet<Zabbi
     };
 
     /// <inheritdoc/>
-    protected override async Task<object?> UpdateAsync(ZabbixClient client, ZabbixAuthenticationUpdateRequest request, CancellationToken cancellationToken)
+    private protected override async Task<object?> UpdateAsync(ZabbixClient client, ZabbixAuthenticationUpdateRequest request, CancellationToken cancellationToken)
         => await client.Authentication.UpdateAsync(request, cancellationToken).ConfigureAwait(false);
 
     /// <inheritdoc/>
-    protected override async Task<object?> GetAsync(CancellationToken cancellationToken)
+    private protected override async Task<object?> GetAsync(CancellationToken cancellationToken)
         => await ZabbixClient.Authentication.GetAsync(cancellationToken).ConfigureAwait(false);
 }

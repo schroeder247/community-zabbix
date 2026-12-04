@@ -419,7 +419,7 @@ await zabbix.History.PushAsync("web-01", pending, 41UL);
 
 A configuration export in JSON is a `ZabbixConfigurationDocument`. Export hosts and templates as one document, merge
 documents, redact the secrets in one, rename a host or a template in it, and import it, with the calls
-`Export-ZbxConfiguration`, `Copy-ZbxHost` and `Import-ZbxConfiguration` make.
+`Export-ZbxConfiguration`, `Copy-ZbxHost`, `Copy-ZbxTemplate` and `Import-ZbxConfiguration` make.
 
 ```csharp
 using Community.Zabbix.Requests;   // names the export's options
@@ -433,6 +433,7 @@ File.WriteAllText("export.json", export.Redact().ToString());
 await zabbix.Configuration.ImportDocumentAsync(export.RenameHost("web-01", "web-03"));
 
 ZabbixHost copy = await zabbix.Hosts["web-01"].CopyAsync("web-02");
+ZabbixTemplate template = await zabbix.Templates.CopyAsync(10001, "Template App copy", ZabbixTemplateClient.OverwriteCopyRules);
 ```
 
 - `ExportDocumentAsync` exports hosts and templates 20 at a time and merges the answers, so a large export stays under
@@ -442,7 +443,9 @@ ZabbixHost copy = await zabbix.Hosts["web-01"].CopyAsync("web-02");
 - `ImportDocumentAsync` creates what is missing and updates what exists, for every kind of object that 7.0 to 8.0
   import. It deletes nothing. Pass a `ZabbixConfigurationImportRuleRequest` for other rules.
 - `CopyAsync` exports the host, renames it and its references, imports the copy and reads it back. A host that already
-  has the new name keeps what it has, unless the rules you pass update it.
+  has the new name keeps what it has, unless the rules you pass update it: `ZabbixHostNode.OverwriteCopyRules` does.
+- `Templates.CopyAsync` copies a template by its id the same way, and gives the copy new UUIDs, since the import matches
+  a template and its parts by UUID before name. `ZabbixTemplateClient.CopyRules` and `OverwriteCopyRules` are its rules.
 - The SDK reads JSON only. To export or import YAML or XML, send a `ZabbixConfigurationExportRequest` or a
   `ZabbixConfigurationImportRequest` with its `Format`, and keep the text as it is.
 

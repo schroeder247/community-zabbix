@@ -8,6 +8,11 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// <summary>Shared body for <c>Get-ZbxActiveAgent</c> and <c>Get-ZbxPassiveAgent</c>: both kinds are kept as the same <see cref="ZabbixAgentSession"/>, told apart by <see cref="ZabbixAgentSession.Kind"/>.</summary>
 public abstract class ZabbixAgentKindCommand : ZabbixCmdlet
 {
+    /// <summary>Initializes the command; only the modules' own commands derive from this class.</summary>
+    private protected ZabbixAgentKindCommand()
+    {
+    }
+
     private protected abstract ZabbixAgentKind Kind { get; }
 
     private protected void GetByName(string[]? names)

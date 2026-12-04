@@ -20,7 +20,7 @@ The Publish-ZbxAgentHost cmdlet compares the keys the agent session named in -Se
 ### Example 1: Publish a handler registered after the host was provisioned
 
 ```powershell
-Register-ZbxAgentHandler -Session 'web-agent' -Key 'app.version' -ScriptBlock { '2.4.1' }
+Register-ZbxAgentHandler -Session 'web-agent' -KeyName 'app.version' -ScriptBlock { '2.4.1' }
 Publish-ZbxAgentHost -Session 'web-agent' -ValueType Character -PassThru | ForEach-Object Items | Select-Object Key, HasLocalHandler
 ```
 
@@ -70,7 +70,7 @@ The running agent session whose handler keys become items, and which remembers w
 | Required | True |
 | Position | 0 |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByValue) |
 | Wildcards | False |
 
 ### -Connection
@@ -102,7 +102,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-None.
+- `ZabbixAgentSession`: Bound to -Session (ByValue). Represents an active or passive agent kept running as a session in the runspace.
 
 ## OUTPUTS
 

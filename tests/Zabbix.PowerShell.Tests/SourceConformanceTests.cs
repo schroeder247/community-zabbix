@@ -44,6 +44,21 @@ public sealed partial class SourceConformanceTests
         Assert.All(quoted, floor => Assert.Contains(floor, pinned));
     }
 
+    [Theory]
+    [InlineData("src/Zabbix.PowerShell/Commands/CopyZbxHostCommand.cs")]
+    [InlineData("src/Zabbix.PowerShell/Commands/CopyZbxTemplateCommand.cs")]
+    public void A_copy_command_calls_the_SDKs_copy_and_imports_nothing_itself(string relative)
+    {
+        // The SDK owns the copy (the export, the rename, the import's rules, the read back); a command that rebuilt it
+        // would drift from it.
+        string code = Code(relative.Replace('/', Path.DirectorySeparatorChar));
+
+        Assert.Contains(".CopyAsync(", code, StringComparison.Ordinal);
+        Assert.DoesNotContain("ImportDocumentAsync", code, StringComparison.Ordinal);
+        Assert.DoesNotContain("ExportDocumentAsync", code, StringComparison.Ordinal);
+        Assert.DoesNotContain("ZabbixConfigurationImportRule", code, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void Every_sample_script_parses()
     {

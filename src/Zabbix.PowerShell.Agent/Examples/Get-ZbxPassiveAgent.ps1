@@ -26,7 +26,7 @@ Get-ZbxPassiveAgent -Name 'web-*' | ForEach-Object { $_.Listener.LocalEndPoints 
 #region Register a handler on the session Get- wrote
 # The session object binds to -Session as its name does.
 $agent = Get-ZbxPassiveAgent -Name 'web-agent'
-Register-ZbxAgentHandler -Session $agent -Key 'app.health' -ScriptBlock { 'ok' }
+Register-ZbxAgentHandler -Session $agent -KeyName 'app.health' -ScriptBlock { 'ok' }
 Test-ZbxAgentItem -Key 'app.health' -Session $agent | Select-Object Key, Value
 #endregion
 

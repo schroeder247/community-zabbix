@@ -49,7 +49,7 @@ The running passive-proxy session: the session object, or its name (Start-ZbxPas
 | Required | True |
 | Position | 0 |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByValue) |
 | Wildcards | False |
 
 ### -HostName
@@ -141,6 +141,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
+- `ZabbixPassiveProxySession`: Bound to -Session (ByValue). Represents a passive proxy's listener kept running as a session: the server comes to it.
 - `string`: Bound to -HostName (ByPropertyName), -Value (ByPropertyName). Text.
 - `ZabbixItemKey`: Bound to -Key (ByPropertyName). Represents a Zabbix item key: its text, verbatim, with a parsed view of its name and parameters.
 - `DateTimeOffset`: Bound to -Clock (ByPropertyName).

@@ -20,6 +20,11 @@ namespace Community.Zabbix.PowerShell;
 /// <typeparam name="TEntity">The object created (for <see cref="ZabbixEntities"/>: its API name in the confirmation prompt, and the shape read back).</typeparam>
 public abstract class ZabbixNewCmdlet<TEntity> : ZabbixServerCmdlet
 {
+    /// <summary>Initializes the command; only the modules' own commands derive from this class.</summary>
+    private protected ZabbixNewCmdlet()
+    {
+    }
+
     /// <summary>
     /// Creates without a confirmation prompt even where <c>$ConfirmPreference</c> is at or below
     /// <c>ConfirmImpact.Medium</c>; <c>-WhatIf</c> and an explicit <c>-Confirm</c> still apply

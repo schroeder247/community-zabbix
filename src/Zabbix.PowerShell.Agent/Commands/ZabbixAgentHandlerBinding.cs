@@ -4,11 +4,14 @@ using System.Management.Automation;
 
 namespace Community.Zabbix.PowerShell.Commands;
 
-/// <summary>One key/scriptblock binding built by <c>New-ZbxAgentHandler</c>, for piping into <c>Register-ZbxAgentHandler</c>.</summary>
+/// <summary>One key name/scriptblock binding built by <c>New-ZbxAgentHandler</c>, for piping into <c>Register-ZbxAgentHandler</c>.</summary>
 public sealed record ZabbixAgentHandlerBinding
 {
-    /// <summary>Gets the item key's name (no wildcards: <see cref="ZabbixItemDictionary"/> keys by exact name).</summary>
-    public required string Key { get; init; }
+    /// <summary>
+    /// Gets the name of the item key the scriptblock answers, without parameters and wildcards: a name, as
+    /// <see cref="ZabbixItemDictionary"/> keys its handlers, and not an item key.
+    /// </summary>
+    public required string KeyName { get; init; }
 
     /// <summary>Gets the scriptblock: it receives the dispatched <see cref="ZabbixItemKey"/> as its first argument, and its last output value becomes the answer.</summary>
     public required ScriptBlock ScriptBlock { get; init; }

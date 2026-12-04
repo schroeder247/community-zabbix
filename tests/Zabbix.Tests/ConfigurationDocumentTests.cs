@@ -260,6 +260,51 @@ public sealed class ConfigurationDocumentTests
     }
 
     [Fact]
+    public async Task A_template_copy_reads_the_template_exports_it_imports_it_renamed_under_the_rules_and_reads_the_copy_back()
+    {
+        using Api api = Build(script => script
+            .On("template.get", parameters => parameters.TryGetProperty("templateids", out _)
+                ? """[{"templateid":"1","host":"tpl-app","name":"Application"}]"""
+                : """[{"templateid":"2","host":"tpl-copy","name":"tpl-copy"}]""")
+            .On("configuration.export", JsonSerializer.Serialize("""{"zabbix_export":{"version":"7.0","templates":[{"template":"tpl-app","name":"Application"}]}}"""))
+            .On("configuration.import", "true"));
+
+        ZabbixTemplate copy = await api.Zabbix.Templates.CopyAsync(1, "tpl-copy", ZabbixTemplateClient.OverwriteCopyRules, Cancel);
+
+        Assert.Equal(2UL, copy.TemplateId);
+        Assert.Equal(
+            [
+                """template.get {"templateids":["1"]}""",
+                """configuration.export {"format":"json","options":{"templates":["1"]}}""",
+                "configuration.import {\"format\":\"json\",\"source\":" + JsonSerializer.Serialize("""{"zabbix_export":{"version":"7.0","templates":[{"template":"tpl-copy","name":"tpl-copy"}]}}""")
+                    + ""","rules":{"discoveryRules":{"createMissing":true,"updateExisting":true},"graphs":{"createMissing":true,"updateExisting":true},"httptests":{"createMissing":true,"updateExisting":true},"items":{"createMissing":true,"updateExisting":true},"templateLinkage":{"createMissing":true},"templates":{"createMissing":true,"updateExisting":true},"templateDashboards":{"createMissing":true,"updateExisting":true},"triggers":{"createMissing":true,"updateExisting":true},"valueMaps":{"createMissing":true,"updateExisting":true}}}""",
+                """template.get {"filter":{"host":["tpl-copy"]}}""",
+            ],
+            Sent(api.Script));
+    }
+
+    [Fact]
+    public async Task A_template_copy_of_a_template_that_does_not_exist_exports_nothing()
+    {
+        using Api api = Build(script => script.On("template.get", "[]"));
+
+        await Assert.ThrowsAsync<ZabbixNotFoundException>(() => api.Zabbix.Templates.CopyAsync(1, "tpl-copy", Cancel));
+
+        Assert.Empty(api.Script.ParamsOf("configuration.export"));
+        await Assert.ThrowsAsync<ArgumentNullException>(() => api.Zabbix.Templates.CopyAsync(1, "tpl-copy", null!, Cancel));
+        await Assert.ThrowsAsync<ArgumentException>(() => api.Zabbix.Templates.CopyAsync(1, " ", Cancel));
+    }
+
+    [Fact]
+    public void The_copy_rule_sets_create_what_is_missing_and_only_the_overwrite_set_updates_what_exists()
+    {
+        Assert.Equal((true, false), (ZabbixHostNode.CopyRules.Hosts!.CreateMissing, ZabbixHostNode.CopyRules.Hosts.UpdateExisting));
+        Assert.Equal((true, true), (ZabbixHostNode.OverwriteCopyRules.Items!.CreateMissing, ZabbixHostNode.OverwriteCopyRules.Items.UpdateExisting));
+        Assert.Equal((true, false), (ZabbixTemplateClient.CopyRules.Templates!.CreateMissing, ZabbixTemplateClient.CopyRules.Templates.UpdateExisting));
+        Assert.Equal((true, true), (ZabbixTemplateClient.OverwriteCopyRules.TemplateDashboards!.CreateMissing, ZabbixTemplateClient.OverwriteCopyRules.TemplateDashboards.UpdateExisting));
+    }
+
+    [Fact]
     public async Task GetTrapperNodesAsync_reads_the_active_nodes_with_an_address_and_their_port_else_the_default()
     {
         using Api api = Build(script => script.On("hanode.get", """[{"address":"","status":"3"},{"address":"zabbix-a","port":"10061","status":"3"},{"address":"zabbix-b","status":"3"}]"""));

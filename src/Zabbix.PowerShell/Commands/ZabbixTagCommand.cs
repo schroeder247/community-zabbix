@@ -19,6 +19,11 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// </remarks>
 public abstract class ZabbixTagCommand : ZabbixServerCmdlet
 {
+    /// <summary>Initializes the command; only the modules' own commands derive from this class.</summary>
+    private protected ZabbixTagCommand()
+    {
+    }
+
     /// <summary>The parameter set that takes the hosts from the pipeline and the tag by name.</summary>
     public const string ByName = "ByName";
 

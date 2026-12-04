@@ -541,7 +541,7 @@ public sealed class AgentCommandsTests
         {
             Run run = shell.Invoke("""
                 $agent = Start-ZbxPassiveAgent probe web-01 127.0.0.1 -Port 0 -Confirm:$false -PassThru
-                Register-ZbxAgentHandler -Session $agent -Key custom.echo -ScriptBlock { 'x' }
+                Register-ZbxAgentHandler -Session $agent -KeyName custom.echo -ScriptBlock { 'x' }
                 Test-ZbxAgentItem custom.echo -Session $agent -Raw
                 Get-ZbxPassiveAgent probe | Stop-ZbxPassiveAgent -Confirm:$false
                 @(Get-ZbxPassiveAgent).Count
@@ -651,15 +651,46 @@ public sealed class AgentCommandsTests
     }
 
     [Fact]
+    public void Register_and_Unregister_ZbxAgentHandler_take_the_session_Get_ZbxPassiveAgent_writes_from_the_pipeline()
+    {
+        using Shell shell = Shell.Open();
+        try
+        {
+            shell.Invoke("Start-ZbxPassiveAgent probe web-01 127.0.0.1 -Port 0 -Confirm:$false");
+
+            Run registered = shell.Invoke("Get-ZbxPassiveAgent probe | Register-ZbxAgentHandler -KeyName custom.echo -ScriptBlock { 'echoed' } -PassThru");
+            Assert.Empty(registered.Errors);
+            Assert.IsType<ZabbixAgentSession>(Assert.Single(registered.Output).BaseObject, exactMatch: false);
+            Assert.Equal("echoed", Assert.Single(shell.Invoke("Test-ZbxAgentItem custom.echo -Session probe -Raw").Output).BaseObject);
+
+            // A binding from New-ZbxAgentHandler still binds -KeyName by property name.
+            Assert.Empty(shell.Invoke("Register-ZbxAgentHandler probe -KeyName custom.other -ScriptBlock { 'x' }").Errors);
+            Run byName = shell.Invoke("New-ZbxAgentHandler custom.other { 'x' } | Unregister-ZbxAgentHandler probe -Confirm:$false");
+            Assert.Empty(byName.Errors);
+
+            Run unregistered = shell.Invoke("Get-ZbxPassiveAgent probe | Unregister-ZbxAgentHandler -KeyName custom.echo -Confirm:$false");
+
+            Assert.Empty(unregistered.Errors);
+            Run answered = shell.Invoke("Test-ZbxAgentItem custom.echo -Session probe");
+            Assert.Equal("This agent does not answer the key.", Assert.Single(answered.Output).Properties["Error"].Value);
+            Assert.Equal("This agent does not answer the key.", Assert.Single(shell.Invoke("Test-ZbxAgentItem custom.other -Session probe").Output).Properties["Error"].Value);
+        }
+        finally
+        {
+            shell.Invoke("Stop-ZbxPassiveAgent probe -Confirm:$false");
+        }
+    }
+
+    [Fact]
     public void Unregister_ZbxAgentHandler_removes_a_keys_scriptblock_and_the_key_is_no_longer_answered()
     {
         using Shell shell = Shell.Open();
         try
         {
             shell.Invoke("Start-ZbxPassiveAgent probe web-01 127.0.0.1 -Port 0 -Confirm:$false");
-            Assert.Empty(shell.Invoke("Register-ZbxAgentHandler -Session probe -Key custom.echo -ScriptBlock { 'echoed' }").Errors);
+            Assert.Empty(shell.Invoke("Register-ZbxAgentHandler -Session probe -KeyName custom.echo -ScriptBlock { 'echoed' }").Errors);
 
-            Run run = shell.Invoke("Unregister-ZbxAgentHandler -Session probe -Key custom.echo");
+            Run run = shell.Invoke("Unregister-ZbxAgentHandler -Session probe -KeyName custom.echo");
 
             Assert.Empty(run.Errors);
             Assert.Empty(run.Output);
@@ -728,7 +759,7 @@ public sealed class AgentCommandsTests
             shell.Invoke("Start-ZbxPassiveAgent probe web-01 127.0.0.1 -Port 0 -Confirm:$false");
             Assert.Empty(shell.Invoke("Register-ZbxAgentHandler probe custom.echo { 'x' }").Errors);
 
-            Run run = shell.Invoke("'agent.ping', 'custom.echo' | Unregister-ZbxAgentHandler -Session probe");
+            Run run = shell.Invoke("Unregister-ZbxAgentHandler -Session probe -KeyName 'agent.ping', 'custom.echo'");
 
             ErrorRecord error = Assert.Single(run.Errors);
             Assert.Equal(ErrorCategory.ObjectNotFound, error.CategoryInfo.Category);
@@ -860,7 +891,7 @@ public sealed class AgentCommandsTests
         using Shell shell = Shell.Open();
         try
         {
-            Run started = shell.Invoke("Start-ZbxPassiveAgent probe web-01 127.0.0.1 -Port 0 -Confirm:$false -PassThru -Handler (New-ZbxAgentHandler -Key app.first -ScriptBlock { param($key, $word) $word } -ArgumentList 'first')");
+            Run started = shell.Invoke("Start-ZbxPassiveAgent probe web-01 127.0.0.1 -Port 0 -Confirm:$false -PassThru -Handler (New-ZbxAgentHandler -KeyName app.first -ScriptBlock { param($key, $word) $word } -ArgumentList 'first')");
             Assert.Empty(started.Errors);
             var session = Assert.IsType<ZabbixAgentSession>(Assert.Single(started.Output).BaseObject);
 
@@ -885,7 +916,7 @@ public sealed class AgentCommandsTests
         using Shell shell = Shell.Open();
         try
         {
-            Run started = shell.Invoke("Start-ZbxPassiveAgent probe web-01 127.0.0.1 -Port 0 -Confirm:$false -PassThru -Handler (New-ZbxAgentHandler -Key 'app.queue[orders]' -ScriptBlock { 1 })");
+            Run started = shell.Invoke("Start-ZbxPassiveAgent probe web-01 127.0.0.1 -Port 0 -Confirm:$false -PassThru -Handler (New-ZbxAgentHandler -KeyName 'app.queue[orders]' -ScriptBlock { 1 })");
 
             Assert.IsType<ArgumentException>(Assert.Single(started.Errors).Exception);
             Assert.Contains("'app.queue[orders]' is not an item key name", started.Errors[0].Exception.Message, StringComparison.Ordinal);
@@ -906,10 +937,10 @@ public sealed class AgentCommandsTests
         using Shell shell = Shell.Open();
         try
         {
-            shell.Invoke("Start-ZbxPassiveAgent probe web-01 127.0.0.1 -Port 0 -Confirm:$false -Handler (New-ZbxAgentHandler -Key agent.hostname -ScriptBlock { 'renamed' })");
+            shell.Invoke("Start-ZbxPassiveAgent probe web-01 127.0.0.1 -Port 0 -Confirm:$false -Handler (New-ZbxAgentHandler -KeyName agent.hostname -ScriptBlock { 'renamed' })");
 
             Run answered = shell.Invoke("Test-ZbxAgentItem -Key agent.hostname -Session probe");
-            Run unregistered = shell.Invoke("Unregister-ZbxAgentHandler probe -Key agent.hostname -Confirm:$false; Test-ZbxAgentItem -Key agent.hostname -Session probe");
+            Run unregistered = shell.Invoke("Unregister-ZbxAgentHandler probe -KeyName agent.hostname -Confirm:$false; Test-ZbxAgentItem -Key agent.hostname -Session probe");
 
             Assert.Equal("renamed", Assert.Single(answered.Output).Properties["Value"].Value);
             Assert.Empty(unregistered.Errors);

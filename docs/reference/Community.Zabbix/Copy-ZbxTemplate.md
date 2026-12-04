@@ -27,7 +27,7 @@ Copy-ZbxTemplate [-NewName] <string> -Id <ulong[]> [-Force] [-PassThru] [-Connec
 
 ## DESCRIPTION
 
-The Copy-ZbxTemplate cmdlet exports the template given to -Name, -Id or the pipeline with configuration.export, renames the document to -NewName, gives every part a new UUID and imports it with configuration.import, so the copy is a template of its own rather than an update of the original. Items, triggers, graphs, discovery rules and dashboards come along. With -Force a template already named -NewName is updated from the copy. The command writes the copy only with -PassThru.
+The Copy-ZbxTemplate cmdlet exports the template given to -Name, -Id or the pipeline with configuration.export, renames the document to -NewName, gives every part a new UUID and imports it with configuration.import, so the copy is a template of its own rather than an update of the original. Items, triggers, graphs, discovery rules and dashboards come along. With -Force a template already named -NewName is updated from the copy. The command writes the copy only with -PassThru. One template is copied per -NewName: a second template given or piped is an error, and is not copied.
 
 ## EXAMPLES
 

@@ -17,6 +17,11 @@ namespace Community.Zabbix.PowerShell;
 /// <typeparam name="TEntity">The object acted on.</typeparam>
 public abstract class ZabbixTargetCmdlet<TEntity> : ZabbixServerCmdlet
 {
+    /// <summary>Initializes the command; only the modules' own commands derive from this class.</summary>
+    private protected ZabbixTargetCmdlet()
+    {
+    }
+
     /// <summary>
     /// The objects' names, each matched exactly, as Zabbix stores it. Abstract because its completer is keyed on the entity, and an
     /// attribute cannot take a type parameter: the derived class declares it with

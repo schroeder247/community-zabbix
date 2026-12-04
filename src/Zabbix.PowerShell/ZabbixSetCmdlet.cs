@@ -23,6 +23,11 @@ namespace Community.Zabbix.PowerShell;
 /// <typeparam name="TRequest">The entity's <c>*UpdateRequest</c>.</typeparam>
 public abstract class ZabbixSetCmdlet<TEntity, TRequest> : ZabbixTargetCmdlet<TEntity>
 {
+    /// <summary>Initializes the command; only the modules' own commands derive from this class.</summary>
+    private protected ZabbixSetCmdlet()
+    {
+    }
+
     // One entry per run of pipeline records whose by-property-name values, and the parameters they bound, are the same:
     // those values and parameters, and the objects they apply to: a piped template's own Groups bind by property name
     // per record, and a request built once at the end from whatever the parameters held last would give every template

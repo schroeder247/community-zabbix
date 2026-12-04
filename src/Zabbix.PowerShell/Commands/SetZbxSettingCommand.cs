@@ -29,16 +29,16 @@ public sealed class SetZbxSettingCommand : ZabbixSingletonSetCmdlet<ZabbixSettin
     public ZabbixSettingsUpdateRequest? Request { get; set; }
 
     /// <inheritdoc/>
-    protected override string Subject => "the frontend's global settings";
+    private protected override string Subject => "the frontend's global settings";
 
     /// <inheritdoc/>
-    protected override ZabbixSettingsUpdateRequest BuildRequest() => Request!;
+    private protected override ZabbixSettingsUpdateRequest BuildRequest() => Request!;
 
     /// <inheritdoc/>
-    protected override async Task<object?> UpdateAsync(ZabbixClient client, ZabbixSettingsUpdateRequest request, CancellationToken cancellationToken)
+    private protected override async Task<object?> UpdateAsync(ZabbixClient client, ZabbixSettingsUpdateRequest request, CancellationToken cancellationToken)
         => await client.Settings.UpdateAsync(request, cancellationToken).ConfigureAwait(false);
 
     /// <inheritdoc/>
-    protected override async Task<object?> GetAsync(CancellationToken cancellationToken)
+    private protected override async Task<object?> GetAsync(CancellationToken cancellationToken)
         => await ZabbixClient.Settings.GetAsync(cancellationToken).ConfigureAwait(false);
 }

@@ -21,6 +21,11 @@ namespace Community.Zabbix.PowerShell;
 /// </remarks>
 public abstract class ZabbixTlsCmdlet : ZabbixCmdlet, IZabbixTlsParameters
 {
+    /// <summary>Initializes the command; only the modules' own commands derive from this class.</summary>
+    private protected ZabbixTlsCmdlet()
+    {
+    }
+
     /// <summary>
     /// The pre-shared-key identity (Zabbix's <c>TLSPSKIdentity</c>), at most 512 bytes of UTF-8. With <c>-Psk</c>, TLS
     /// with a pre-shared key.

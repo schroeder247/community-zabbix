@@ -22,7 +22,7 @@ namespace Community.Zabbix.PowerShell.Commands;
 public sealed class RegisterZbxActiveProxyDataProviderCommand : ZabbixRegisterProxyScriptCommand<ZabbixActiveProxySession>
 {
     /// <summary>The running active-proxy session: the session object, or its name (<c>Start-ZbxActiveProxy</c>'s <c>-Name</c>). A name no session has fails the binding.</summary>
-    [Parameter(Mandatory = true, Position = 0)]
+    [Parameter(Mandatory = true, Position = 0, ValueFromPipeline = true)]
     [ZabbixSession<ZabbixActiveProxySession>]
     [ZabbixSessionCompleter<ZabbixActiveProxySession>]
     public override ZabbixActiveProxySession Session { get; set; } = null!;

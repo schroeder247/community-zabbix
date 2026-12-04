@@ -157,7 +157,7 @@ Describe 'Community.Zabbix module against <_.Label> (<_.Url>)' -ForEach $servers
             $fromServer = if ($env:ZABBIX_TEST_HOST_FROM_SERVER) { $env:ZABBIX_TEST_HOST_FROM_SERVER } else { 'host.containers.internal' }
             # The pod's address as this machine sees it depends on the network mode: every peer is let in.
             $null = Start-ZbxPassiveAgent -Name $agentName -HostName $agentHost -AllowedPeer '0.0.0.0/0', '::/0' -Port 0 -Confirm:$false -ErrorAction Stop
-            Register-ZbxAgentHandler -Session $agentName -Key 'zbxtest.passive' -ScriptBlock { '17' } -ErrorAction Stop
+            Register-ZbxAgentHandler -Session $agentName -KeyName 'zbxtest.passive' -ScriptBlock { '17' } -ErrorAction Stop
         }
 
         AfterAll {

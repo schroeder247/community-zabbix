@@ -10,6 +10,11 @@ namespace Community.Zabbix.PowerShell.Sessions;
 /// </summary>
 public abstract class ZabbixClearSessionLogCmdlet : ZabbixSessionCmdlet
 {
+    /// <summary>Initializes the command; only the modules' own commands derive from this class.</summary>
+    private protected ZabbixClearSessionLogCmdlet()
+    {
+    }
+
     /// <inheritdoc/>
     protected override void ProcessRecord()
     {

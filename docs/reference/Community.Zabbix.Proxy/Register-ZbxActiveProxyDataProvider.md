@@ -81,7 +81,7 @@ The running active-proxy session: the session object, or its name (Start-ZbxActi
 | Required | True |
 | Position | 0 |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByValue) |
 | Wildcards | False |
 
 ### -ScriptBlock
@@ -135,7 +135,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-None.
+- `ZabbixActiveProxySession`: Bound to -Session (ByValue). Represents an active proxy kept running as a session: the SDK's ZabbixActiveProxy, built as an application builds one, with CreateBuilder on the session's logging and meters, and without a trapper.
 
 ## OUTPUTS
 
