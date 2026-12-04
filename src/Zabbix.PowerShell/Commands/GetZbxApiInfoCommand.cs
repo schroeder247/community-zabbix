@@ -27,6 +27,6 @@ public sealed class GetZbxApiInfoCommand : ZabbixServerCmdlet
     protected override void ProcessRecord()
     {
         if (TryRun(ZabbixClient.GetApiVersionAsync, out Version? version, Connected.Name))
-            WriteObject(new ZabbixApiInfo(version, Connected.Name, Connected.Endpoint, Connected.Credential.ToString()!));
+            WriteObject(new ZabbixApiInfo { Version = version, Connection = Connected.Name, Endpoint = Connected.Endpoint, Credential = Connected.Credential.ToString()! });
     }
 }

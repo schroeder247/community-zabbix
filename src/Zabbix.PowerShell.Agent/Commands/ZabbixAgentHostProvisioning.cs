@@ -176,9 +176,9 @@ internal static class ZabbixAgentHostProvisioning
         List<ZabbixAgentHostItemStatus> items =
         [
             .. (host.Items ?? []).Where(item => item.Key is not null && item.ItemId is not null)
-                .Select(item => new ZabbixAgentHostItemStatus(item.Key!.Value.ToString(), item.ItemId!.Value, localHandlerKeys?.Contains(item.Key!.Value.ToString()) ?? false)),
+                .Select(item => new ZabbixAgentHostItemStatus { Key = item.Key!.Value.ToString(), ItemId = item.ItemId!.Value, HasLocalHandler = localHandlerKeys?.Contains(item.Key!.Value.ToString()) ?? false }),
         ];
-        return new ZabbixAgentHostStatus(host, items);
+        return new ZabbixAgentHostStatus { Host = host, Items = items };
     }
 
     // An agent interface: an IP address is polled as one (useip 1), anything else as a DNS name the server resolves

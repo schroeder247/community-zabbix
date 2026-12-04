@@ -1056,6 +1056,12 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
 - **Every public struct says what `default` is.** The data structs' summaries say a default value is a value of zeros;
   a default `ZabbixPipelineKey` is an invalid key whose `Component` and `Name` are null, and the pipeline registry
   throws `ArgumentException` for it instead of a `NullReferenceException`.
+- **Breaking:** `ZabbixApiMethodInfo` and `ZabbixApiField` are nominal records: `required` `init` properties, no
+  positional constructor and no `Deconstruct`, so the catalogue can gain a fact without a break. Build one with an
+  object initializer (`new ZabbixApiField { Method = …, Field = …, Since = … }`).
+- **Breaking:** the module records `ZabbixApiInfo`, `ZabbixSessionLogEntry`, `ZabbixAgentHostStatus`,
+  `ZabbixAgentHostItemStatus` and `ZabbixAgentHandlerBinding` are nominal in the same way. Their properties, and the
+  format views that bind to them, are unchanged.
 
 ### Known limitations
 

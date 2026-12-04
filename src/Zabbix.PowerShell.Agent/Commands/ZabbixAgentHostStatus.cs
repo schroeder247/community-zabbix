@@ -3,6 +3,11 @@
 namespace Community.Zabbix.PowerShell.Commands;
 
 /// <summary>The host as the server sees it, with which of its items a local handler still answers.</summary>
-/// <param name="Host">The host, as <c>host.get</c> answered.</param>
-/// <param name="Items">Its items, each flagged with whether a local handler answers that key.</param>
-public sealed record ZabbixAgentHostStatus(ZabbixHost Host, IReadOnlyList<ZabbixAgentHostItemStatus> Items);
+public sealed record ZabbixAgentHostStatus
+{
+    /// <summary>Gets the host, as <c>host.get</c> answered.</summary>
+    public required ZabbixHost Host { get; init; }
+
+    /// <summary>Gets its items, each flagged with whether a local handler answers that key.</summary>
+    public required IReadOnlyList<ZabbixAgentHostItemStatus> Items { get; init; }
+}

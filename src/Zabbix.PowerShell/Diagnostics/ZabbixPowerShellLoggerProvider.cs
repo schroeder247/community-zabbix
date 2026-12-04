@@ -77,7 +77,7 @@ internal sealed class ZabbixPowerShellLoggerProvider : ILoggerProvider
 
     private void Buffer(LogLevel level, EventId eventId, string category, string message, Exception? exception)
     {
-        _buffer.Enqueue(new ZabbixSessionLogEntry(_time.GetUtcNow(), level, category, message));
+        _buffer.Enqueue(new ZabbixSessionLogEntry { Timestamp = _time.GetUtcNow(), Level = level, Category = category, Message = message });
         if (Interlocked.Increment(ref _bufferCount) > BufferCapacity && _buffer.TryDequeue(out _)) Interlocked.Decrement(ref _bufferCount);
         // DropOldest never refuses a write; false only once the provider is disposed, when nothing will flush it
         if (level >= LogLevel.Warning) _ = _pending.Writer.TryWrite(new LogWrite(level, eventId, category, message, exception));

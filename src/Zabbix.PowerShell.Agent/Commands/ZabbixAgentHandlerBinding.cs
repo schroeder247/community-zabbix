@@ -5,10 +5,14 @@ using System.Management.Automation;
 namespace Community.Zabbix.PowerShell.Commands;
 
 /// <summary>One key/scriptblock binding built by <c>New-ZbxAgentHandler</c>, for piping into the <c>Register-Zbx*AgentHandler</c> commands.</summary>
-/// <param name="Key">The item key's name (no wildcards: <see cref="ZabbixItemDictionary"/> keys by exact name).</param>
-/// <param name="ScriptBlock">Receives the dispatched <see cref="ZabbixItemKey"/> as its first argument; its last output value becomes the answer.</param>
-public sealed record ZabbixAgentHandlerBinding(string Key, ScriptBlock ScriptBlock)
+public sealed record ZabbixAgentHandlerBinding
 {
+    /// <summary>Gets the item key's name (no wildcards: <see cref="ZabbixItemDictionary"/> keys by exact name).</summary>
+    public required string Key { get; init; }
+
+    /// <summary>Gets the scriptblock: it receives the dispatched <see cref="ZabbixItemKey"/> as its first argument, and its last output value becomes the answer.</summary>
+    public required ScriptBlock ScriptBlock { get; init; }
+
     /// <summary>The values the scriptblock receives after the key (<c>New-ZbxAgentHandler -ArgumentList</c>): data, never code.</summary>
     public IReadOnlyList<object?> ArgumentList { get; init; } = [];
 }

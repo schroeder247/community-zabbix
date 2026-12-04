@@ -824,7 +824,6 @@ Community.Zabbix.ZabbixAlertType.Command = 1 -> Community.Zabbix.ZabbixAlertType
 Community.Zabbix.ZabbixAlertType.Message = 0 -> Community.Zabbix.ZabbixAlertType
 Community.Zabbix.ZabbixApiField
 Community.Zabbix.ZabbixApiField.<Clone>$() -> Community.Zabbix.ZabbixApiField!
-Community.Zabbix.ZabbixApiField.Deconstruct(out Community.Zabbix.ZabbixApiMethod Method, out string! Field, out System.Version! Since, out System.Version? RemovedIn, out string? Replacement) -> void
 Community.Zabbix.ZabbixApiField.Equals(Community.Zabbix.ZabbixApiField? other) -> bool
 Community.Zabbix.ZabbixApiField.Field.get -> string!
 Community.Zabbix.ZabbixApiField.Field.init -> void
@@ -836,7 +835,7 @@ Community.Zabbix.ZabbixApiField.Replacement.get -> string?
 Community.Zabbix.ZabbixApiField.Replacement.init -> void
 Community.Zabbix.ZabbixApiField.Since.get -> System.Version!
 Community.Zabbix.ZabbixApiField.Since.init -> void
-Community.Zabbix.ZabbixApiField.ZabbixApiField(Community.Zabbix.ZabbixApiMethod Method, string! Field, System.Version! Since, System.Version? RemovedIn, string? Replacement) -> void
+Community.Zabbix.ZabbixApiField.ZabbixApiField() -> void
 Community.Zabbix.ZabbixApiMethod
 Community.Zabbix.ZabbixApiMethod.Equals(Community.Zabbix.ZabbixApiMethod other) -> bool
 Community.Zabbix.ZabbixApiMethod.Name.get -> string!
@@ -848,7 +847,6 @@ Community.Zabbix.ZabbixApiMethodInfo
 Community.Zabbix.ZabbixApiMethodInfo.<Clone>$() -> Community.Zabbix.ZabbixApiMethodInfo!
 Community.Zabbix.ZabbixApiMethodInfo.AcceptsAuthenticationSince.get -> System.Version?
 Community.Zabbix.ZabbixApiMethodInfo.AcceptsAuthenticationSince.init -> void
-Community.Zabbix.ZabbixApiMethodInfo.Deconstruct(out Community.Zabbix.ZabbixApiMethod Method, out System.Version! Since, out System.Version? RemovedIn, out Community.Zabbix.ZabbixRoleType? MinimumUserType, out Community.Zabbix.ZabbixApiMethodTraits Traits, out System.Version? AcceptsAuthenticationSince, out string? Replacement) -> void
 Community.Zabbix.ZabbixApiMethodInfo.Equals(Community.Zabbix.ZabbixApiMethodInfo? other) -> bool
 Community.Zabbix.ZabbixApiMethodInfo.IsIdempotent.get -> bool
 Community.Zabbix.ZabbixApiMethodInfo.IsRead.get -> bool
@@ -865,7 +863,7 @@ Community.Zabbix.ZabbixApiMethodInfo.Since.get -> System.Version!
 Community.Zabbix.ZabbixApiMethodInfo.Since.init -> void
 Community.Zabbix.ZabbixApiMethodInfo.Traits.get -> Community.Zabbix.ZabbixApiMethodTraits
 Community.Zabbix.ZabbixApiMethodInfo.Traits.init -> void
-Community.Zabbix.ZabbixApiMethodInfo.ZabbixApiMethodInfo(Community.Zabbix.ZabbixApiMethod Method, System.Version! Since, System.Version? RemovedIn, Community.Zabbix.ZabbixRoleType? MinimumUserType, Community.Zabbix.ZabbixApiMethodTraits Traits, System.Version? AcceptsAuthenticationSince, string? Replacement) -> void
+Community.Zabbix.ZabbixApiMethodInfo.ZabbixApiMethodInfo() -> void
 Community.Zabbix.ZabbixApiMethodTraits
 Community.Zabbix.ZabbixApiMethodTraits.Idempotent = 2 -> Community.Zabbix.ZabbixApiMethodTraits
 Community.Zabbix.ZabbixApiMethodTraits.None = 0 -> Community.Zabbix.ZabbixApiMethodTraits

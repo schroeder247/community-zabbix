@@ -3,7 +3,14 @@
 namespace Community.Zabbix.PowerShell.Commands;
 
 /// <summary>One item of a <see cref="ZabbixAgentHostStatus"/>.</summary>
-/// <param name="Key">The item's key.</param>
-/// <param name="ItemId">The item's id.</param>
-/// <param name="HasLocalHandler">Whether the session this status was read through answers this key.</param>
-public sealed record ZabbixAgentHostItemStatus(string Key, ulong ItemId, bool HasLocalHandler);
+public sealed record ZabbixAgentHostItemStatus
+{
+    /// <summary>Gets the item's key.</summary>
+    public required string Key { get; init; }
+
+    /// <summary>Gets the item's id.</summary>
+    public required ulong ItemId { get; init; }
+
+    /// <summary>Gets whether the session this status was read through answers this key.</summary>
+    public required bool HasLocalHandler { get; init; }
+}

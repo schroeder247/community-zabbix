@@ -125,20 +125,18 @@ Community.Zabbix.PowerShell.Commands.ZabbixAgentHandlerBinding
 Community.Zabbix.PowerShell.Commands.ZabbixAgentHandlerBinding.<Clone>$() -> Community.Zabbix.PowerShell.Commands.ZabbixAgentHandlerBinding!
 Community.Zabbix.PowerShell.Commands.ZabbixAgentHandlerBinding.ArgumentList.get -> System.Collections.Generic.IReadOnlyList<object?>!
 Community.Zabbix.PowerShell.Commands.ZabbixAgentHandlerBinding.ArgumentList.init -> void
-Community.Zabbix.PowerShell.Commands.ZabbixAgentHandlerBinding.Deconstruct(out string! Key, out System.Management.Automation.ScriptBlock! ScriptBlock) -> void
 Community.Zabbix.PowerShell.Commands.ZabbixAgentHandlerBinding.Equals(Community.Zabbix.PowerShell.Commands.ZabbixAgentHandlerBinding? other) -> bool
 Community.Zabbix.PowerShell.Commands.ZabbixAgentHandlerBinding.Key.get -> string!
 Community.Zabbix.PowerShell.Commands.ZabbixAgentHandlerBinding.Key.init -> void
 Community.Zabbix.PowerShell.Commands.ZabbixAgentHandlerBinding.ScriptBlock.get -> System.Management.Automation.ScriptBlock!
 Community.Zabbix.PowerShell.Commands.ZabbixAgentHandlerBinding.ScriptBlock.init -> void
-Community.Zabbix.PowerShell.Commands.ZabbixAgentHandlerBinding.ZabbixAgentHandlerBinding(string! Key, System.Management.Automation.ScriptBlock! ScriptBlock) -> void
+Community.Zabbix.PowerShell.Commands.ZabbixAgentHandlerBinding.ZabbixAgentHandlerBinding() -> void
 Community.Zabbix.PowerShell.Commands.ZabbixAgentHostCommand
 Community.Zabbix.PowerShell.Commands.ZabbixAgentHostCommand.Session.get -> string!
 Community.Zabbix.PowerShell.Commands.ZabbixAgentHostCommand.Session.set -> void
 Community.Zabbix.PowerShell.Commands.ZabbixAgentHostCommand.ZabbixAgentHostCommand() -> void
 Community.Zabbix.PowerShell.Commands.ZabbixAgentHostItemStatus
 Community.Zabbix.PowerShell.Commands.ZabbixAgentHostItemStatus.<Clone>$() -> Community.Zabbix.PowerShell.Commands.ZabbixAgentHostItemStatus!
-Community.Zabbix.PowerShell.Commands.ZabbixAgentHostItemStatus.Deconstruct(out string! Key, out ulong ItemId, out bool HasLocalHandler) -> void
 Community.Zabbix.PowerShell.Commands.ZabbixAgentHostItemStatus.Equals(Community.Zabbix.PowerShell.Commands.ZabbixAgentHostItemStatus? other) -> bool
 Community.Zabbix.PowerShell.Commands.ZabbixAgentHostItemStatus.HasLocalHandler.get -> bool
 Community.Zabbix.PowerShell.Commands.ZabbixAgentHostItemStatus.HasLocalHandler.init -> void
@@ -146,16 +144,15 @@ Community.Zabbix.PowerShell.Commands.ZabbixAgentHostItemStatus.ItemId.get -> ulo
 Community.Zabbix.PowerShell.Commands.ZabbixAgentHostItemStatus.ItemId.init -> void
 Community.Zabbix.PowerShell.Commands.ZabbixAgentHostItemStatus.Key.get -> string!
 Community.Zabbix.PowerShell.Commands.ZabbixAgentHostItemStatus.Key.init -> void
-Community.Zabbix.PowerShell.Commands.ZabbixAgentHostItemStatus.ZabbixAgentHostItemStatus(string! Key, ulong ItemId, bool HasLocalHandler) -> void
+Community.Zabbix.PowerShell.Commands.ZabbixAgentHostItemStatus.ZabbixAgentHostItemStatus() -> void
 Community.Zabbix.PowerShell.Commands.ZabbixAgentHostStatus
 Community.Zabbix.PowerShell.Commands.ZabbixAgentHostStatus.<Clone>$() -> Community.Zabbix.PowerShell.Commands.ZabbixAgentHostStatus!
-Community.Zabbix.PowerShell.Commands.ZabbixAgentHostStatus.Deconstruct(out Community.Zabbix.ZabbixHost! Host, out System.Collections.Generic.IReadOnlyList<Community.Zabbix.PowerShell.Commands.ZabbixAgentHostItemStatus!>! Items) -> void
 Community.Zabbix.PowerShell.Commands.ZabbixAgentHostStatus.Equals(Community.Zabbix.PowerShell.Commands.ZabbixAgentHostStatus? other) -> bool
 Community.Zabbix.PowerShell.Commands.ZabbixAgentHostStatus.Host.get -> Community.Zabbix.ZabbixHost!
 Community.Zabbix.PowerShell.Commands.ZabbixAgentHostStatus.Host.init -> void
 Community.Zabbix.PowerShell.Commands.ZabbixAgentHostStatus.Items.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.PowerShell.Commands.ZabbixAgentHostItemStatus!>!
 Community.Zabbix.PowerShell.Commands.ZabbixAgentHostStatus.Items.init -> void
-Community.Zabbix.PowerShell.Commands.ZabbixAgentHostStatus.ZabbixAgentHostStatus(Community.Zabbix.ZabbixHost! Host, System.Collections.Generic.IReadOnlyList<Community.Zabbix.PowerShell.Commands.ZabbixAgentHostItemStatus!>! Items) -> void
+Community.Zabbix.PowerShell.Commands.ZabbixAgentHostStatus.ZabbixAgentHostStatus() -> void
 Community.Zabbix.PowerShell.Commands.ZabbixAgentKind
 Community.Zabbix.PowerShell.Commands.ZabbixAgentKind.Active = 0 -> Community.Zabbix.PowerShell.Commands.ZabbixAgentKind
 Community.Zabbix.PowerShell.Commands.ZabbixAgentKind.Passive = 1 -> Community.Zabbix.PowerShell.Commands.ZabbixAgentKind

@@ -29,5 +29,5 @@ public sealed class NewZbxAgentHandlerCommand : ZabbixCmdlet
     public object?[]? ArgumentList { get; set; }
 
     /// <inheritdoc/>
-    protected override void ProcessRecord() => WriteObject(new ZabbixAgentHandlerBinding(Key, ScriptBlock) { ArgumentList = ArgumentList ?? [] });
+    protected override void ProcessRecord() => WriteObject(new ZabbixAgentHandlerBinding { Key = Key, ScriptBlock = ScriptBlock, ArgumentList = ArgumentList ?? [] });
 }

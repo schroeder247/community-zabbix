@@ -1042,12 +1042,13 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
                 string method = Method(service, m);
                 string[] traits = [.. new[] { (m.IsRead, "Read"), (m.Idempotent, "Idempotent"), (m.RequiresAuthentication, "RequiresAuthentication") }
                     .Where(trait => trait.Item1).Select(trait => "global::Community.Zabbix.ZabbixApiMethodTraits." + trait.Item2)];
-                code.Append("        [").Append(method).Append("] = new(").Append(method).Append(", ")
-                    .Append(VersionLiteral(since)).Append(", ").Append(removed is null ? "null" : VersionLiteral(removed)).Append(", ")
-                    .Append(min).Append(", ")
-                    .Append(traits.Length == 0 ? "global::Community.Zabbix.ZabbixApiMethodTraits.None" : string.Join(" | ", traits)).Append(", ")
-                    .Append(m.AcceptsAuthenticationSince is null ? "null" : VersionLiteral(m.AcceptsAuthenticationSince)).Append(", ")
-                    .Append(m.Replacement is null ? "null" : Lit(m.Replacement)).Append("),\n");
+                // the record is nominal (ADR 0018 §3): a member the catalogue gains later is one more initializer here
+                code.Append("        [").Append(method).Append("] = new() { Method = ").Append(method)
+                    .Append(", Since = ").Append(VersionLiteral(since)).Append(", RemovedIn = ").Append(removed is null ? "null" : VersionLiteral(removed))
+                    .Append(", MinimumUserType = ").Append(min)
+                    .Append(", Traits = ").Append(traits.Length == 0 ? "global::Community.Zabbix.ZabbixApiMethodTraits.None" : string.Join(" | ", traits))
+                    .Append(", AcceptsAuthenticationSince = ").Append(m.AcceptsAuthenticationSince is null ? "null" : VersionLiteral(m.AcceptsAuthenticationSince))
+                    .Append(", Replacement = ").Append(m.Replacement is null ? "null" : Lit(m.Replacement)).Append(" },\n");
             }
         }
         code.Append("    });\n\n");
@@ -1064,10 +1065,10 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
                 code.Append("        [").Append(method).Append("] = global::System.Collections.Frozen.FrozenDictionary.ToFrozenDictionary(new global::System.Collections.Generic.Dictionary<string, global::Community.Zabbix.ZabbixApiField>(global::System.StringComparer.Ordinal)\n        {\n");
                 foreach (GatedField f in versioned)
                 {
-                    code.Append("            [").Append(Lit(f.Field.Wire)).Append("] = new(").Append(method).Append(", ").Append(Lit(f.Field.Wire)).Append(", ")
-                        .Append(VersionLiteral(f.Since)).Append(", ")
-                        .Append(f.Removed is null ? "null" : VersionLiteral(f.Removed)).Append(", ")
-                        .Append(f.Removed is null || f.Field.Replacement is null ? "null" : Lit(f.Field.Replacement)).Append("),\n");
+                    code.Append("            [").Append(Lit(f.Field.Wire)).Append("] = new() { Method = ").Append(method).Append(", Field = ").Append(Lit(f.Field.Wire))
+                        .Append(", Since = ").Append(VersionLiteral(f.Since))
+                        .Append(", RemovedIn = ").Append(f.Removed is null ? "null" : VersionLiteral(f.Removed))
+                        .Append(", Replacement = ").Append(f.Removed is null || f.Field.Replacement is null ? "null" : Lit(f.Field.Replacement)).Append(" },\n");
                 }
                 code.Append("        }, global::System.StringComparer.Ordinal),\n");
             }

@@ -5410,13 +5410,12 @@ Community.Zabbix.PowerShell.Commands.ZabbixApiInfo.Connection.get -> string!
 Community.Zabbix.PowerShell.Commands.ZabbixApiInfo.Connection.init -> void
 Community.Zabbix.PowerShell.Commands.ZabbixApiInfo.Credential.get -> string!
 Community.Zabbix.PowerShell.Commands.ZabbixApiInfo.Credential.init -> void
-Community.Zabbix.PowerShell.Commands.ZabbixApiInfo.Deconstruct(out System.Version! Version, out string! Connection, out System.Uri! Endpoint, out string! Credential) -> void
 Community.Zabbix.PowerShell.Commands.ZabbixApiInfo.Endpoint.get -> System.Uri!
 Community.Zabbix.PowerShell.Commands.ZabbixApiInfo.Endpoint.init -> void
 Community.Zabbix.PowerShell.Commands.ZabbixApiInfo.Equals(Community.Zabbix.PowerShell.Commands.ZabbixApiInfo? other) -> bool
 Community.Zabbix.PowerShell.Commands.ZabbixApiInfo.Version.get -> System.Version!
 Community.Zabbix.PowerShell.Commands.ZabbixApiInfo.Version.init -> void
-Community.Zabbix.PowerShell.Commands.ZabbixApiInfo.ZabbixApiInfo(System.Version! Version, string! Connection, System.Uri! Endpoint, string! Credential) -> void
+Community.Zabbix.PowerShell.Commands.ZabbixApiInfo.ZabbixApiInfo() -> void
 Community.Zabbix.PowerShell.Commands.ZabbixConfigurationFormat
 Community.Zabbix.PowerShell.Commands.ZabbixConfigurationFormat.Json = 0 -> Community.Zabbix.PowerShell.Commands.ZabbixConfigurationFormat
 Community.Zabbix.PowerShell.Commands.ZabbixConfigurationFormat.Xml = 1 -> Community.Zabbix.PowerShell.Commands.ZabbixConfigurationFormat
@@ -5477,7 +5476,6 @@ Community.Zabbix.PowerShell.Diagnostics.ZabbixSessionLogEntry
 Community.Zabbix.PowerShell.Diagnostics.ZabbixSessionLogEntry.<Clone>$() -> Community.Zabbix.PowerShell.Diagnostics.ZabbixSessionLogEntry!
 Community.Zabbix.PowerShell.Diagnostics.ZabbixSessionLogEntry.Category.get -> string!
 Community.Zabbix.PowerShell.Diagnostics.ZabbixSessionLogEntry.Category.init -> void
-Community.Zabbix.PowerShell.Diagnostics.ZabbixSessionLogEntry.Deconstruct(out System.DateTimeOffset Timestamp, out Microsoft.Extensions.Logging.LogLevel Level, out string! Category, out string! Message) -> void
 Community.Zabbix.PowerShell.Diagnostics.ZabbixSessionLogEntry.Equals(Community.Zabbix.PowerShell.Diagnostics.ZabbixSessionLogEntry? other) -> bool
 Community.Zabbix.PowerShell.Diagnostics.ZabbixSessionLogEntry.Level.get -> Microsoft.Extensions.Logging.LogLevel
 Community.Zabbix.PowerShell.Diagnostics.ZabbixSessionLogEntry.Level.init -> void
@@ -5485,7 +5483,7 @@ Community.Zabbix.PowerShell.Diagnostics.ZabbixSessionLogEntry.Message.get -> str
 Community.Zabbix.PowerShell.Diagnostics.ZabbixSessionLogEntry.Message.init -> void
 Community.Zabbix.PowerShell.Diagnostics.ZabbixSessionLogEntry.Timestamp.get -> System.DateTimeOffset
 Community.Zabbix.PowerShell.Diagnostics.ZabbixSessionLogEntry.Timestamp.init -> void
-Community.Zabbix.PowerShell.Diagnostics.ZabbixSessionLogEntry.ZabbixSessionLogEntry(System.DateTimeOffset Timestamp, Microsoft.Extensions.Logging.LogLevel Level, string! Category, string! Message) -> void
+Community.Zabbix.PowerShell.Diagnostics.ZabbixSessionLogEntry.ZabbixSessionLogEntry() -> void
 Community.Zabbix.PowerShell.Sessions.ZabbixClearSessionLogCmdlet
 Community.Zabbix.PowerShell.Sessions.ZabbixClearSessionLogCmdlet.ZabbixClearSessionLogCmdlet() -> void
 Community.Zabbix.PowerShell.Sessions.ZabbixGetSessionLogCmdlet
