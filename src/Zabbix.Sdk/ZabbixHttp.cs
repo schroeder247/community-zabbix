@@ -1,5 +1,6 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+using System.Net.Http.Headers;
 using Microsoft.Extensions.Options;
 
 namespace Community.Zabbix;
@@ -48,6 +49,31 @@ public static class ZabbixHttp
 
     /// <summary>The deadline a request carries when <see cref="ZabbixClientOptions.Timeouts"/> names its method: it replaces the attempt and total timeouts.</summary>
     public static HttpRequestOptionsKey<TimeSpan> Deadline { get; } = new("Zabbix.Deadline");
+
+    /// <summary>
+    /// The SDK's product and comment in a <c>User-Agent</c>: <c>Community.Zabbix/1.0.0 (.NET 10.0.1; Linux)</c>, the version
+    /// without its commit, as the telemetry scope carries it.
+    /// </summary>
+    private static readonly ProductInfoHeaderValue s_product = new("Community.Zabbix", Diagnostics.ZabbixLayerTelemetry.ScopeVersion(typeof(ZabbixHttp).Assembly));
+
+    private static readonly ProductInfoHeaderValue s_platform = new($"(.NET {Environment.Version.ToString(3)}; {Platform()})");
+
+    private static string Platform()
+        => OperatingSystem.IsWindows() ? "Windows"
+            : OperatingSystem.IsLinux() ? "Linux"
+            : OperatingSystem.IsMacOS() ? "macOS"
+            : OperatingSystem.IsFreeBSD() ? "FreeBSD"
+            : "other";
+
+    /// <summary>Puts the application's name, when it gives one, and then the SDK's product in a client's <c>User-Agent</c>.</summary>
+    /// <param name="agent">The client's default <c>User-Agent</c>.</param>
+    /// <param name="applicationName">The application's product token (<see cref="ZabbixClientOptions.ApplicationName"/>), already validated.</param>
+    internal static void SetUserAgent(HttpHeaderValueCollection<ProductInfoHeaderValue> agent, string? applicationName)
+    {
+        if (applicationName is { Length: > 0 }) agent.Add(ProductInfoHeaderValue.Parse(applicationName));
+        agent.Add(s_product);
+        agent.Add(s_platform);
+    }
 
     // Every method is a POST, so the HTTP verb says nothing about safety; the JSON-RPC method does, and the generated
     // capability table (ZabbixApiMethods, read from each version's source: whether anything reachable from the method

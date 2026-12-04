@@ -197,6 +197,26 @@ public static class ZabbixClientBuilderExtensions
             ArgumentNullException.ThrowIfNull(builder);
             ZabbixApiMethod.ThrowIfDefault(method);
             builder.Services.Configure<ZabbixClientOptions>(builder.Name, options => options.Timeouts[method.Name] = timeout);
+            // A method the API table doesn't know passes the options' validation only when a verb named it, as here.
+            builder.Services.Configure<ZabbixTimeoutMethods>(builder.Name, marked => marked.Names.Add(method.Name));
+            return builder;
+        }
+
+        /// <summary>
+        /// Names the application first in the <c>User-Agent</c> every request carries, before the SDK's own product
+        /// (<see cref="ZabbixClientOptions.ApplicationName"/>): <c>inventory-sync Community.Zabbix/1.0.0 (.NET 10.0.1; Linux)</c>.
+        /// A Zabbix operator reading the web server's log then tells this application's calls from another's.
+        /// </summary>
+        /// <param name="applicationName">One product token, such as <c>inventory-sync</c> or <c>inventory-sync/2.1</c>.</param>
+        /// <returns>The builder.</returns>
+        /// <exception cref="ArgumentNullException"><paramref name="applicationName"/> is <see langword="null"/>.</exception>
+        /// <exception cref="ArgumentException"><paramref name="applicationName"/> is not one product token: it's empty, or holds a space, a control character or a separator.</exception>
+        public TBuilder WithApplicationName(string applicationName)
+        {
+            ArgumentNullException.ThrowIfNull(builder);
+            ArgumentNullException.ThrowIfNull(applicationName);
+            if (!ZabbixClientOptions.IsProductToken(applicationName)) throw new ArgumentException(ZabbixClientOptions.ApplicationNameMalformed, nameof(applicationName));
+            builder.Services.Configure<ZabbixClientOptions>(builder.Name, options => options.ApplicationName = applicationName);
             return builder;
         }
 
@@ -219,8 +239,9 @@ public static class ZabbixClientBuilderExtensions
 
         /// <summary>
         /// Binds the client's options to a configuration section, in order with the other verbs: the words of
-        /// <see cref="ZabbixClientOptions"/> (<c>Endpoint</c>, <c>FrontendUri</c>, <c>ApiToken</c>, <c>AllowUnencryptedCredentials</c>,
-        /// <c>MaxConnectionsPerServer</c>, <c>MaxResponseContentBytes</c>, <c>Timeouts</c>), and a <c>Resilience</c> subsection in
+        /// <see cref="ZabbixClientOptions"/> (<c>Endpoint</c>, <c>FrontendUri</c>, <c>ApiToken</c> or <c>UserName</c> and <c>Password</c>,
+        /// <c>AllowUnencryptedCredentials</c>, <c>MaxConnectionsPerServer</c>, <c>MaxResponseContentBytes</c>, <c>Timeouts</c>,
+        /// <c>ApplicationName</c>), and a <c>Resilience</c> subsection in
         /// the shape of <see cref="HttpStandardResilienceOptions"/>. The section is bound, not copied; what a reload changes is
         /// documented on <see cref="ZabbixClientOptions"/>.
         /// </summary>

@@ -613,6 +613,23 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   references, imports the copy and reads it back; an overload takes the import rules.
 - **`ZabbixClient.GetTrapperNodesAsync`**: the server's trapper as the API names it, the active HA node's address and
   port from `hanode.get`.
+- **The unnamed client has a door on the host builder.** `builder.AddZabbixClient()` registers the client injected as plain
+  `ZabbixClient`, from the row `Zabbix:Server` and then `ConnectionStrings:Zabbix`; with neither, the host fails at start naming
+  both. `AddZabbixClients` registers it too when the document has a `Zabbix:Server` row. A named client stays keyed.
+- **A login can come from configuration.** `ZabbixClientOptions.UserName` and `Password`, and `UserName=…;Password=…` in a
+  connection string, log in as `WithLogin` does. A token and a login together, or half a login, fail validation.
+- **Every request names the SDK in its `User-Agent`**, `Community.Zabbix/<version> (.NET <version>; <OS>)`, and
+  `WithApplicationName` or `ApplicationName` puts the application's name first. Clearing the header through
+  `ConfigureHttpClientBuilder` sends none.
+- **The raw door takes JSON text.** `ZabbixClient.SendAsync(method, string parameters)` checks the text is one JSON value and
+  writes it as it is, with no document to dispose.
+- **`EnumerateAsync` takes the parameters record** beside its lambda, on events, problems, alerts and the audit log, so a
+  stored query enumerates as a written one.
+- **A read record links wherever its id would.** Every link request whose one field is an object's id takes the read record
+  too (`new ZabbixMaintenanceGroupRequest(group)`, a user's groups, a template's groups, a trigger's dependencies, and the
+  rest), and throws `ArgumentException` for a record read without its id.
+- **An item is created under a host node.** `zabbix.Hosts["web-01"].Items.CreateAsync(key, ZabbixItemType.Trapper)` reads the
+  host's id once and creates the item; a missing host throws `ZabbixNotFoundException` before anything is written.
 
 ### Changed
 
@@ -1295,6 +1312,17 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   token (`TokenExpired`), a refused login (`LoginFailed`) and a login that wants a second factor now fail it as an
   unknown token and a terminated session did, and none of them clears after 30 seconds: the idle probe,
   `apiinfo.version`, sends no credential and never clears it.
+- **Breaking:** `ZabbixNotFoundException(string objectType, string name)` and `(string objectType, ulong id)` are the
+  factories `ZabbixNotFoundException.ForName` and `ForId`, and `ZabbixVersionException(string message, Version serverVersion)` is
+  `(string? message, Version serverVersion, Exception? innerException)`. An exception's first text is its message, so
+  `new ZabbixVersionException("…", null)` and `new ZabbixNotFoundException("…", null)` compile.
+- **The standard exception constructors take nullable arguments.** `message` and `innerException` of the API client's
+  exceptions (`ZabbixApiException`, `ZabbixMfaRequiredException`, `ZabbixRefusedException`, `ZabbixVersionException`,
+  `ZabbixNotFoundException`) are nullable, as `System.Exception`'s are.
+- **A misspelt method in `Timeouts` fails validation.** A key that names no API method fails at start, naming the key;
+  a method the SDK doesn't list takes its timeout through `WithTimeout(new ZabbixApiMethod("…"), …)`.
+- **An HTTP 500 with no body says what it usually is**: the frontend's PHP stopping on `memory_limit` or
+  `max_execution_time`. The exception is still an `HttpRequestException` with `StatusCode` 500.
 
 ### Known limitations
 

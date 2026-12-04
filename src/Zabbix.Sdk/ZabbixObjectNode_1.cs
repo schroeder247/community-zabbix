@@ -83,7 +83,7 @@ public class ZabbixObjectNode<T>
     }
 
     private ZabbixNotFoundException NotFound()
-        => Id is { } id ? new ZabbixNotFoundException(_objectType ?? "object", id) : new ZabbixNotFoundException(_objectType ?? "object", Name ?? string.Empty);
+        => Id is { } id ? ZabbixNotFoundException.ForId(_objectType ?? "object", id) : ZabbixNotFoundException.ForName(_objectType ?? "object", Name ?? string.Empty);
 
     private static InvalidOperationException Mocked() => new("The node was built for mocking, and this member is not overridden.");
 }

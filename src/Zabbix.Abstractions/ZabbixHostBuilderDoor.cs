@@ -37,9 +37,23 @@ internal static class ZabbixHostBuilderDoor
     /// <param name="apply">Sets the options from the connection string's text.</param>
     internal static void ApplyConnectionString<TOptions>(IServiceCollection services, IConfiguration configuration, string name, Action<TOptions, string> apply)
         where TOptions : class
+        => ApplyConnectionString(services, configuration, name, name, apply);
+
+    /// <summary>
+    /// Applies <c>ConnectionStrings:{connectionName}</c> to the options named <paramref name="name"/>: for an unnamed
+    /// component, whose options have the default name and whose connection string has a name of its own.
+    /// </summary>
+    /// <typeparam name="TOptions">The component's options.</typeparam>
+    /// <param name="services">The container.</param>
+    /// <param name="configuration">The host's configuration.</param>
+    /// <param name="name">The options' name.</param>
+    /// <param name="connectionName">The connection string's name.</param>
+    /// <param name="apply">Sets the options from the connection string's text.</param>
+    internal static void ApplyConnectionString<TOptions>(IServiceCollection services, IConfiguration configuration, string name, string connectionName, Action<TOptions, string> apply)
+        where TOptions : class
         => services.Configure<TOptions>(name, options =>
         {
-            if (configuration.GetConnectionString(name) is { Length: > 0 } text) apply(options, text.Trim());
+            if (configuration.GetConnectionString(connectionName) is { Length: > 0 } text) apply(options, text.Trim());
         });
 
     /// <summary>
@@ -55,13 +69,25 @@ internal static class ZabbixHostBuilderDoor
     /// <param name="hasServer">Whether the options name a server.</param>
     internal static void RequireServer<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] TOptions>(IServiceCollection services, string name, string component, string map, string key, Func<TOptions, bool> hasServer)
         where TOptions : class
+        => RequireServer(services, name, hasServer, $"The {component} '{name}' has no server: neither {ConfigurationPath.Combine(SectionPath(map, name), key)} nor "
+            + $"{ConnectionStringPath(name)} sets one, and no verb did.");
+
+    /// <summary>
+    /// Fails the named options at start when they end with no server, with <paramref name="message"/>, which names the
+    /// places the door looked. Registered once per name, however often the door is called.
+    /// </summary>
+    /// <typeparam name="TOptions">The component's options.</typeparam>
+    /// <param name="services">The container.</param>
+    /// <param name="name">The options' name.</param>
+    /// <param name="hasServer">Whether the options name a server.</param>
+    /// <param name="message">The failure, naming where the server could have come from.</param>
+    internal static void RequireServer<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] TOptions>(IServiceCollection services, string name, Func<TOptions, bool> hasServer, string message)
+        where TOptions : class
     {
         services.AddOptions<TOptions>(name).ValidateOnStart();
         if (services.Any(descriptor => descriptor.ServiceType == typeof(IValidateOptions<TOptions>) && descriptor.ImplementationInstance is ServerRequired<TOptions> required && required.Name == name))
             return;
 
-        string message = $"The {component} '{name}' has no server: neither {ConfigurationPath.Combine(SectionPath(map, name), key)} nor "
-            + $"{ConnectionStringPath(name)} sets one, and no verb did.";
         services.AddSingleton<IValidateOptions<TOptions>>(new ServerRequired<TOptions>(name, hasServer, message));
     }
 

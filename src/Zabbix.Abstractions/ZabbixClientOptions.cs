@@ -8,8 +8,9 @@ namespace Community.Zabbix;
 /// <summary>
 /// Represents the options for one Zabbix server. Bound by <c>AddZabbixClient</c> from code, from a configuration section or
 /// from a hashtable, and validated before anything starts. The leaves are exactly the configuration keys. A credential
-/// handed over in code (a <see cref="ZabbixCredential"/>, given to the server's builder or constructor) and
-/// <see cref="ApiToken"/> are two ways to give the one credential: giving both fails validation.
+/// handed over in code (a <see cref="ZabbixCredential"/>, given to the server's builder or constructor), <see cref="ApiToken"/>
+/// and a login (<see cref="UserName"/> and <see cref="Password"/>) are three ways to give the one credential: giving two
+/// fails validation.
 /// </summary>
 /// <remarks>
 /// These values are read once, when the server's transport, credential and socket handler are first
@@ -64,6 +65,25 @@ public sealed class ZabbixClientOptions : IValidatableObject
     public string? ApiToken { get; set; }
 
     /// <summary>
+    /// The user who logs in (<c>user.login</c>) when the options carry a login instead of a token: the alternative to
+    /// <see cref="ApiToken"/>, given with <see cref="Password"/>, and never beside a credential given in code. The client logs
+    /// in on the first call that needs a session, and again when the server ends it, as <c>WithLogin</c> has it.
+    /// </summary>
+    public string? UserName { get; set; }
+
+    /// <summary>The password of <see cref="UserName"/>; given with it, or not at all. It's never logged.</summary>
+    [ZabbixSecret]
+    public string? Password { get; set; }
+
+    /// <summary>
+    /// The application's name, put first in the <c>User-Agent</c> every request carries:
+    /// <c>inventory-sync Community.Zabbix/1.0.0 (.NET 10.0.1; Linux)</c>, so a Zabbix operator reading the web server's log
+    /// can tell this application's calls from another's. One product token of the header (RFC 9110, section 10.1.5), such
+    /// as <c>inventory-sync</c> or <c>inventory-sync/2.1</c>: no spaces. Unset, the header names the SDK alone.
+    /// </summary>
+    public string? ApplicationName { get; set; }
+
+    /// <summary>
     /// Whether a credential may be sent to an endpoint that is plain <c>http</c> on another host; <see langword="false"/>
     /// by default. An API token or a <c>user.login</c> password sent over <c>http</c> crosses the network in clear on every
     /// call, so the client refuses to start with one unless this is set. A loopback endpoint (<c>localhost</c>,
@@ -96,6 +116,21 @@ public sealed class ZabbixClientOptions : IValidatableObject
 
     /// <summary>The validation message for a client with no endpoint.</summary>
     internal const string EndpointRequired = "Endpoint is required: the web frontend's address or its api_jsonrpc.php.";
+
+    // Whether the options carry a login: UserName and Password, both set. A method, so configuration binding never sees it.
+    private bool HasLogin() => !string.IsNullOrEmpty(UserName) && !string.IsNullOrEmpty(Password);
+
+    /// <summary>The message for an application name that is not one product token.</summary>
+    internal const string ApplicationNameMalformed = "ApplicationName is one product token of the User-Agent header, such as inventory-sync or inventory-sync/2.1: no spaces, control characters or separators.";
+
+    /// <summary>
+    /// Whether <paramref name="text"/> is one product of a <c>User-Agent</c> header, a token with an optional <c>/version</c>
+    /// token, as <see cref="System.Net.Http.Headers.ProductHeaderValue"/> reads one.
+    /// </summary>
+    /// <param name="text">The application's name.</param>
+    /// <returns>Whether the header can carry it as it is.</returns>
+    internal static bool IsProductToken(string text)
+        => text.Length > 0 && System.Net.Http.Headers.ProductHeaderValue.TryParse(text, out System.Net.Http.Headers.ProductHeaderValue? product) && product.ToString() == text;
 
     /// <summary>The validation message for a credential that would cross the network in clear.</summary>
     internal const string UnencryptedCredential = "The endpoint is plain http to another host, so a credential would cross the network in clear; use https, or set AllowUnencryptedCredentials.";
@@ -146,6 +181,14 @@ public sealed class ZabbixClientOptions : IValidatableObject
             yield return new ValidationResult("ApiToken holds whitespace or a control character; a token read from a file keeps its line end, trim it.", [nameof(ApiToken)]);
         if (ApiToken is { Length: > 0 } && !AllowsCredentialsTo(Endpoint, AllowUnencryptedCredentials))
             yield return new ValidationResult(UnencryptedCredential, [nameof(ApiToken), nameof(Endpoint)]);
+        if (string.IsNullOrEmpty(UserName) != string.IsNullOrEmpty(Password))
+            yield return new ValidationResult("UserName and Password make one login: give both, or neither.", [nameof(UserName), nameof(Password)]);
+        if (HasLogin() && ApiToken is { Length: > 0 })
+            yield return new ValidationResult("The options carry an ApiToken and a login (UserName and Password); give one of them.", [nameof(ApiToken), nameof(UserName)]);
+        if (HasLogin() && !AllowsCredentialsTo(Endpoint, AllowUnencryptedCredentials))
+            yield return new ValidationResult(UnencryptedCredential, [nameof(Password), nameof(Endpoint)]);
+        if (ApplicationName is { } application && !IsProductToken(application))
+            yield return new ValidationResult(ApplicationNameMalformed, [nameof(ApplicationName)]);
         foreach (KeyValuePair<string, TimeSpan> timeout in Timeouts)
         {
             if (timeout.Value <= TimeSpan.Zero)

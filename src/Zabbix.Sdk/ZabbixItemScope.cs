@@ -43,6 +43,62 @@ public class ZabbixItemScope : IAsyncEnumerable<ZabbixItemNode>
         }
     }
 
+    /// <summary>
+    /// <c>item.create</c> for <paramref name="key"/> on this host (writes): reads the host's id once, by the name or the id
+    /// the node was reached by, then creates the item as <see cref="ZabbixItemClient.CreateAsync{T}(ulong, ZabbixItemKey{T}, ZabbixItemType, CancellationToken)"/>
+    /// does: its key and name are the key's text, and its value type follows <typeparamref name="T"/>.
+    /// </summary>
+    /// <typeparam name="T">The type of the item's values.</typeparam>
+    /// <param name="key">The item's typed key.</param>
+    /// <param name="type">The kind of check that collects the item's values: <see cref="ZabbixItemType.Trapper"/> for one an application sends.</param>
+    /// <param name="cancellationToken">Cancels the calls.</param>
+    /// <returns>The id of the item the call created.</returns>
+    /// <exception cref="ArgumentException"><paramref name="key"/> is the default value.</exception>
+    /// <exception cref="ZabbixNotFoundException">The host does not exist, or is not in the host group the node was reached through; nothing is created.</exception>
+    /// <exception cref="ZabbixApiException">The server refused the read or the create.</exception>
+    /// <example>
+    /// <code language="csharp">
+    /// ulong itemId = await zabbix.Hosts["web-01"].Items.CreateAsync(new ZabbixItemKey&lt;double&gt;("app.orders.rate"), ZabbixItemType.Trapper);
+    /// </code>
+    /// </example>
+    public virtual Task<ulong> CreateAsync<T>(ZabbixItemKey<T> key, ZabbixItemType type, CancellationToken cancellationToken = default)
+        where T : ISpanParsable<T>
+    {
+        if (key.Key == default) throw new ArgumentException("The key is the default value, which names no item: declare it with new ZabbixItemKey<T>(\"name\").", nameof(key));
+        return CreateCoreAsync(hostId => Host.Client.Items.CreateAsync(hostId, key, type, cancellationToken), cancellationToken);
+    }
+
+    /// <summary>
+    /// <c>item.create</c> for <paramref name="key"/> on this host, with the fields <paramref name="configure"/> sets (writes):
+    /// reads the host's id once, then creates the item as
+    /// <see cref="ZabbixItemClient.CreateAsync{T}(ulong, ZabbixItemKey{T}, ZabbixItemType, Action{ZabbixItemCreateRequest}, CancellationToken)"/> does.
+    /// </summary>
+    /// <typeparam name="T">The type of the item's values.</typeparam>
+    /// <param name="key">The item's typed key.</param>
+    /// <param name="type">The kind of check that collects the item's values.</param>
+    /// <param name="configure">Sets the item's other fields: <c>i =&gt; i.Name = "Pending orders"</c>.</param>
+    /// <param name="cancellationToken">Cancels the calls.</param>
+    /// <returns>The id of the item the call created.</returns>
+    /// <exception cref="ArgumentException"><paramref name="key"/> is the default value.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="configure"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ZabbixNotFoundException">The host does not exist, or is not in the host group the node was reached through; nothing is created.</exception>
+    /// <exception cref="ZabbixApiException">The server refused the read or the create.</exception>
+    public virtual Task<ulong> CreateAsync<T>(ZabbixItemKey<T> key, ZabbixItemType type, Action<ZabbixItemCreateRequest> configure, CancellationToken cancellationToken = default)
+        where T : ISpanParsable<T>
+    {
+        if (key.Key == default) throw new ArgumentException("The key is the default value, which names no item: declare it with new ZabbixItemKey<T>(\"name\").", nameof(key));
+        ArgumentNullException.ThrowIfNull(configure);
+        return CreateCoreAsync(hostId => Host.Client.Items.CreateAsync(hostId, key, type, configure, cancellationToken), cancellationToken);
+    }
+
+    // The host's id first, so a missing host throws before anything is written.
+    private async Task<ulong> CreateCoreAsync(Func<ulong, Task<ulong>> create, CancellationToken cancellationToken)
+    {
+        ZabbixHostNode host = Host;
+        host.Client.ThrowIfDisposed();
+        return await create(await host.IdAsync(cancellationToken).ConfigureAwait(false)).ConfigureAwait(false);
+    }
+
     /// <inheritdoc/>
     /// <exception cref="ZabbixNotFoundException">The host does not exist.</exception>
     public virtual async IAsyncEnumerator<ZabbixItemNode> GetAsyncEnumerator(CancellationToken cancellationToken = default)

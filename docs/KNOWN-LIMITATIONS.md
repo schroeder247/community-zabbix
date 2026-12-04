@@ -56,6 +56,11 @@ These are the known gaps and deliberate limits of the alpha, before 1.0.0.
   (`HostGroups = groups`, then `groups.Add(…)`) changes with it, its equality and hash included. Build a record over a
   list nobody changes afterwards (a collection expression copies), or copy it in.
 
+- **No configuration schema yet (after 1.0).** The packages ship no `ConfigurationSchema.json` for the `Zabbix` section, so an
+  editor completes no key of `appsettings.json`. The document spans seven packages' options and their `Resilience` subsections,
+  and a schema generated from them, packed and checked in CI, is a build step of its own; it is planned after 1.0 because it adds
+  keys to no API and the guides' tables list every key now ([Configuration](guides/configuration.md)).
+
 ## Bundled items
 
 - **Not every Zabbix key is answered.** Windows' registry, performance counter, service, WMI and event log keys, the log

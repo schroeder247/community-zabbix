@@ -20342,11 +20342,8 @@ Community.Zabbix.ZabbixVersionException.Replacement.get -> string?
 Community.Zabbix.ZabbixVersionException.ServerVersion.get -> System.Version?
 Community.Zabbix.ZabbixVersionException.Since.get -> System.Version?
 Community.Zabbix.ZabbixVersionException.ZabbixVersionException() -> void
-Community.Zabbix.ZabbixVersionException.ZabbixVersionException(string! message) -> void
 Community.Zabbix.ZabbixVersionException.ZabbixVersionException(Community.Zabbix.ZabbixApiMethod method, System.Version! serverVersion, Community.Zabbix.ZabbixApiMethodInfo! capability) -> void
 Community.Zabbix.ZabbixVersionException.ZabbixVersionException(System.Version! serverVersion, Community.Zabbix.ZabbixApiField! field) -> void
-Community.Zabbix.ZabbixVersionException.ZabbixVersionException(string! message, System.Exception! innerException) -> void
-Community.Zabbix.ZabbixVersionException.ZabbixVersionException(string! message, System.Version! serverVersion) -> void
 Community.Zabbix.ZabbixWeekdays
 Community.Zabbix.ZabbixWeekdays.Friday = 16 -> Community.Zabbix.ZabbixWeekdays
 Community.Zabbix.ZabbixWeekdays.Monday = 1 -> Community.Zabbix.ZabbixWeekdays
@@ -27436,3 +27433,70 @@ static readonly Community.Zabbix.ZabbixValueMapFields.ValueMapId -> Community.Za
 static readonly Community.Zabbix.ZabbixValueMapMappingFields.NewValue -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixValueMapMapping!>
 static readonly Community.Zabbix.ZabbixValueMapMappingFields.Type -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixValueMapMapping!>
 static readonly Community.Zabbix.ZabbixValueMapMappingFields.Value -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixValueMapMapping!>
+Community.Zabbix.Requests.ZabbixActionOperationCommandGroupRequest.ZabbixActionOperationCommandGroupRequest(Community.Zabbix.ZabbixHostGroup! group) -> void
+Community.Zabbix.Requests.ZabbixActionOperationCommandHostRequest.ZabbixActionOperationCommandHostRequest(Community.Zabbix.ZabbixHost! host) -> void
+Community.Zabbix.Requests.ZabbixActionOperationCommandRequest.ZabbixActionOperationCommandRequest(Community.Zabbix.ZabbixScript! script) -> void
+Community.Zabbix.Requests.ZabbixActionOperationGroupRequest.ZabbixActionOperationGroupRequest(Community.Zabbix.ZabbixHostGroup! group) -> void
+Community.Zabbix.Requests.ZabbixActionOperationMessageGroupRequest.ZabbixActionOperationMessageGroupRequest(Community.Zabbix.ZabbixUserGroup! group) -> void
+Community.Zabbix.Requests.ZabbixActionOperationMessageUserRequest.ZabbixActionOperationMessageUserRequest(Community.Zabbix.ZabbixUser! user) -> void
+Community.Zabbix.Requests.ZabbixActionOperationTemplateRequest.ZabbixActionOperationTemplateRequest(Community.Zabbix.ZabbixTemplate! template) -> void
+Community.Zabbix.Requests.ZabbixActionRecoveryOperationCommandGroupRequest.ZabbixActionRecoveryOperationCommandGroupRequest(Community.Zabbix.ZabbixHostGroup! group) -> void
+Community.Zabbix.Requests.ZabbixActionRecoveryOperationCommandHostRequest.ZabbixActionRecoveryOperationCommandHostRequest(Community.Zabbix.ZabbixHost! host) -> void
+Community.Zabbix.Requests.ZabbixActionRecoveryOperationCommandRequest.ZabbixActionRecoveryOperationCommandRequest(Community.Zabbix.ZabbixScript! script) -> void
+Community.Zabbix.Requests.ZabbixActionRecoveryOperationMessageGroupRequest.ZabbixActionRecoveryOperationMessageGroupRequest(Community.Zabbix.ZabbixUserGroup! group) -> void
+Community.Zabbix.Requests.ZabbixActionRecoveryOperationMessageUserRequest.ZabbixActionRecoveryOperationMessageUserRequest(Community.Zabbix.ZabbixUser! user) -> void
+Community.Zabbix.Requests.ZabbixActionUpdateOperationCommandGroupRequest.ZabbixActionUpdateOperationCommandGroupRequest(Community.Zabbix.ZabbixHostGroup! group) -> void
+Community.Zabbix.Requests.ZabbixActionUpdateOperationCommandHostRequest.ZabbixActionUpdateOperationCommandHostRequest(Community.Zabbix.ZabbixHost! host) -> void
+Community.Zabbix.Requests.ZabbixActionUpdateOperationCommandRequest.ZabbixActionUpdateOperationCommandRequest(Community.Zabbix.ZabbixScript! script) -> void
+Community.Zabbix.Requests.ZabbixActionUpdateOperationMessageGroupRequest.ZabbixActionUpdateOperationMessageGroupRequest(Community.Zabbix.ZabbixUserGroup! group) -> void
+Community.Zabbix.Requests.ZabbixActionUpdateOperationMessageUserRequest.ZabbixActionUpdateOperationMessageUserRequest(Community.Zabbix.ZabbixUser! user) -> void
+Community.Zabbix.Requests.ZabbixDiscoveryRuleOverrideOperationTemplateRequest.ZabbixDiscoveryRuleOverrideOperationTemplateRequest(Community.Zabbix.ZabbixTemplate! template) -> void
+Community.Zabbix.Requests.ZabbixDiscoveryRulePrototypeOverrideOperationTemplateRequest.ZabbixDiscoveryRulePrototypeOverrideOperationTemplateRequest(Community.Zabbix.ZabbixTemplate! template) -> void
+Community.Zabbix.Requests.ZabbixHostGroupMassAddGroupRequest.ZabbixHostGroupMassAddGroupRequest(Community.Zabbix.ZabbixHostGroup! group) -> void
+Community.Zabbix.Requests.ZabbixHostGroupMassAddHostRequest.ZabbixHostGroupMassAddHostRequest(Community.Zabbix.ZabbixHost! host) -> void
+Community.Zabbix.Requests.ZabbixHostGroupMassGroupRequest.ZabbixHostGroupMassGroupRequest(Community.Zabbix.ZabbixHostGroup! group) -> void
+Community.Zabbix.Requests.ZabbixHostGroupMassHostRequest.ZabbixHostGroupMassHostRequest(Community.Zabbix.ZabbixHost! host) -> void
+Community.Zabbix.Requests.ZabbixHostGroupPropagateGroupRequest.ZabbixHostGroupPropagateGroupRequest(Community.Zabbix.ZabbixHostGroup! group) -> void
+Community.Zabbix.Requests.ZabbixHostMassAddGroupRequest.ZabbixHostMassAddGroupRequest(Community.Zabbix.ZabbixHostGroup! group) -> void
+Community.Zabbix.Requests.ZabbixHostMassAddHostRequest.ZabbixHostMassAddHostRequest(Community.Zabbix.ZabbixHost! host) -> void
+Community.Zabbix.Requests.ZabbixHostMassAddTemplateRequest.ZabbixHostMassAddTemplateRequest(Community.Zabbix.ZabbixTemplate! template) -> void
+Community.Zabbix.Requests.ZabbixHostMassGroupRequest.ZabbixHostMassGroupRequest(Community.Zabbix.ZabbixHostGroup! group) -> void
+Community.Zabbix.Requests.ZabbixHostMassHostRequest.ZabbixHostMassHostRequest(Community.Zabbix.ZabbixHost! host) -> void
+Community.Zabbix.Requests.ZabbixHostMassTemplateRequest.ZabbixHostMassTemplateRequest(Community.Zabbix.ZabbixTemplate! template) -> void
+Community.Zabbix.Requests.ZabbixHostMassTemplatesClearRequest.ZabbixHostMassTemplatesClearRequest(Community.Zabbix.ZabbixTemplate! template) -> void
+Community.Zabbix.Requests.ZabbixHostPrototypeGroupLinkRequest.ZabbixHostPrototypeGroupLinkRequest(Community.Zabbix.ZabbixHostGroup! group) -> void
+Community.Zabbix.Requests.ZabbixHostPrototypeTemplateRequest.ZabbixHostPrototypeTemplateRequest(Community.Zabbix.ZabbixTemplate! template) -> void
+Community.Zabbix.Requests.ZabbixHostTemplatesClearRequest.ZabbixHostTemplatesClearRequest(Community.Zabbix.ZabbixTemplate! template) -> void
+Community.Zabbix.Requests.ZabbixMaintenanceGroupRequest.ZabbixMaintenanceGroupRequest(Community.Zabbix.ZabbixHostGroup! group) -> void
+Community.Zabbix.Requests.ZabbixMaintenanceHostRequest.ZabbixMaintenanceHostRequest(Community.Zabbix.ZabbixHost! host) -> void
+Community.Zabbix.Requests.ZabbixMaintenanceTriggerRequest.ZabbixMaintenanceTriggerRequest(Community.Zabbix.ZabbixTrigger! trigger) -> void
+Community.Zabbix.Requests.ZabbixProxyHostRequest.ZabbixProxyHostRequest(Community.Zabbix.ZabbixHost! host) -> void
+Community.Zabbix.Requests.ZabbixRoleRuleServicesReadListRequest.ZabbixRoleRuleServicesReadListRequest(Community.Zabbix.ZabbixServiceRecord! service) -> void
+Community.Zabbix.Requests.ZabbixRoleRuleServicesWriteListRequest.ZabbixRoleRuleServicesWriteListRequest(Community.Zabbix.ZabbixServiceRecord! service) -> void
+Community.Zabbix.Requests.ZabbixServiceChildrenRequest.ZabbixServiceChildrenRequest(Community.Zabbix.ZabbixServiceRecord! service) -> void
+Community.Zabbix.Requests.ZabbixServiceParentRequest.ZabbixServiceParentRequest(Community.Zabbix.ZabbixServiceRecord! service) -> void
+Community.Zabbix.Requests.ZabbixTemplateGroupMassAddGroupRequest.ZabbixTemplateGroupMassAddGroupRequest(Community.Zabbix.ZabbixTemplateGroup! group) -> void
+Community.Zabbix.Requests.ZabbixTemplateGroupMassAddTemplateRequest.ZabbixTemplateGroupMassAddTemplateRequest(Community.Zabbix.ZabbixTemplate! template) -> void
+Community.Zabbix.Requests.ZabbixTemplateGroupMassGroupRequest.ZabbixTemplateGroupMassGroupRequest(Community.Zabbix.ZabbixTemplateGroup! group) -> void
+Community.Zabbix.Requests.ZabbixTemplateGroupMassTemplateRequest.ZabbixTemplateGroupMassTemplateRequest(Community.Zabbix.ZabbixTemplate! template) -> void
+Community.Zabbix.Requests.ZabbixTemplateGroupPropagateGroupRequest.ZabbixTemplateGroupPropagateGroupRequest(Community.Zabbix.ZabbixTemplateGroup! group) -> void
+Community.Zabbix.Requests.ZabbixTemplateGroupRequest.ZabbixTemplateGroupRequest(Community.Zabbix.ZabbixTemplateGroup! group) -> void
+Community.Zabbix.Requests.ZabbixTemplateMassAddGroupRequest.ZabbixTemplateMassAddGroupRequest(Community.Zabbix.ZabbixTemplateGroup! group) -> void
+Community.Zabbix.Requests.ZabbixTemplateMassAddTemplateRequest.ZabbixTemplateMassAddTemplateRequest(Community.Zabbix.ZabbixTemplate! template) -> void
+Community.Zabbix.Requests.ZabbixTemplateMassAddTemplatesLinkRequest.ZabbixTemplateMassAddTemplatesLinkRequest(Community.Zabbix.ZabbixTemplate! template) -> void
+Community.Zabbix.Requests.ZabbixTemplateMassGroupRequest.ZabbixTemplateMassGroupRequest(Community.Zabbix.ZabbixTemplateGroup! group) -> void
+Community.Zabbix.Requests.ZabbixTemplateMassTemplatesClearRequest.ZabbixTemplateMassTemplatesClearRequest(Community.Zabbix.ZabbixTemplate! template) -> void
+Community.Zabbix.Requests.ZabbixTemplateMassTemplatesLinkRequest.ZabbixTemplateMassTemplatesLinkRequest(Community.Zabbix.ZabbixTemplate! template) -> void
+Community.Zabbix.Requests.ZabbixTemplateRequest.ZabbixTemplateRequest(Community.Zabbix.ZabbixTemplate! template) -> void
+Community.Zabbix.Requests.ZabbixTemplateTemplatesClearRequest.ZabbixTemplateTemplatesClearRequest(Community.Zabbix.ZabbixTemplate! template) -> void
+Community.Zabbix.Requests.ZabbixTriggerDependencyRequest.ZabbixTriggerDependencyRequest(Community.Zabbix.ZabbixTrigger! trigger) -> void
+Community.Zabbix.Requests.ZabbixTriggerPrototypeDependencyRequest.ZabbixTriggerPrototypeDependencyRequest(Community.Zabbix.ZabbixTrigger! trigger) -> void
+Community.Zabbix.Requests.ZabbixUserDirectoryProvisionGroupUserGroupRequest.ZabbixUserDirectoryProvisionGroupUserGroupRequest(Community.Zabbix.ZabbixUserGroup! group) -> void
+Community.Zabbix.Requests.ZabbixUserDirectoryTestProvisionGroupUserGroupRequest.ZabbixUserDirectoryTestProvisionGroupUserGroupRequest(Community.Zabbix.ZabbixUserGroup! group) -> void
+Community.Zabbix.Requests.ZabbixUserGroupProxyGroupRequest.ZabbixUserGroupProxyGroupRequest(Community.Zabbix.ZabbixProxyGroup! group) -> void
+Community.Zabbix.Requests.ZabbixUserGroupProxyRequest.ZabbixUserGroupProxyRequest(Community.Zabbix.ZabbixProxy! proxy) -> void
+Community.Zabbix.Requests.ZabbixUserGroupRequest.ZabbixUserGroupRequest(Community.Zabbix.ZabbixUserGroup! group) -> void
+Community.Zabbix.Requests.ZabbixUserGroupUserRequest.ZabbixUserGroupUserRequest(Community.Zabbix.ZabbixUser! user) -> void
+Community.Zabbix.ZabbixVersionException.ZabbixVersionException(string? message) -> void
+Community.Zabbix.ZabbixVersionException.ZabbixVersionException(string? message, System.Exception? innerException) -> void
+Community.Zabbix.ZabbixVersionException.ZabbixVersionException(string? message, System.Version! serverVersion, System.Exception? innerException) -> void

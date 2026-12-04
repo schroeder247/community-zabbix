@@ -64,18 +64,23 @@ name only the component:
 
 ```csharp
 HostApplicationBuilder builder = Host.CreateApplicationBuilder(args);
+builder.AddZabbixClient();                                  // Zabbix:Server, then ConnectionStrings:Zabbix
 builder.AddZabbixClient("prod");                            // Zabbix:Servers:prod, then ConnectionStrings:prod
 builder.AddZabbixPushAgent("web-01").AddMeter("Orders");    // Zabbix:PushAgents:web-01, then ConnectionStrings:web-01
 ```
 
 | Door | Row | Connection string |
 | --- | --- | --- |
-| `AddZabbixClient(name)` | `Zabbix:Servers:{name}` | An absolute URL, or `Endpoint=…;ApiToken=…` |
+| `AddZabbixClient()` | `Zabbix:Server` | `ConnectionStrings:Zabbix`: an absolute URL, `Endpoint=…;ApiToken=…`, or `Endpoint=…;UserName=…;Password=…` |
+| `AddZabbixClient(name)` | `Zabbix:Servers:{name}` | An absolute URL, `Endpoint=…;ApiToken=…`, or `Endpoint=…;UserName=…;Password=…` |
 | `AddZabbixWireClient(name)` | `Zabbix:WireClients:{name}` | The server: `host:port`, the nodes of a cluster separated by `;` |
 | `AddZabbixPushAgent(name)`, `AddZabbixActiveAgent(name)` | `Zabbix:PushAgents:{name}`, `Zabbix:ActiveAgents:{name}` | `ServerActive`, in the same spelling |
 | `AddZabbixActiveProxy(name)` | `Zabbix:Proxies:{name}` | `Server`, in the same spelling |
 | `AddZabbixPassiveAgent(name)`, `AddZabbixPassiveProxy(name)`, `AddZabbixListener(name)` | `Zabbix:PassiveAgents:{name}`, `Zabbix:Proxies:{name}`, `Zabbix:Listeners:{name}` | None: they listen |
 
+- `AddZabbixClient()` registers the unnamed client, which you inject as plain `ZabbixClient`. `AddZabbixClient(name)` registers a
+  keyed client: the name is its key, `[FromKeyedServices("prod")] ZabbixClient`. An Aspire integration's `Add…Client(name)`
+  registers the plain type instead; here the plain type is the unnamed door's.
 - Each door applies three steps in order: the row, then the connection string, then the verbs you chain on the builder it returns.
   For a value two steps set, the later one wins.
 - The row and the connection string are bound, not copied. A configuration reload reaches the options monitor, and each component's
@@ -83,7 +88,8 @@ builder.AddZabbixPushAgent("web-01").AddMeter("Orders");    // Zabbix:PushAgents
 - A component that connects to a server and has none fails when the host starts. The message names the row's key and the
   connection string, the two places the door looked.
 - `AddZabbixClients()`, `AddZabbixWireClients()`, `AddZabbixAgents()` and `AddZabbixProxies()` register every row of their
-  sections, each through its door, so each row's connection string applies too.
+  sections, each through its door, so each row's connection string applies too. `AddZabbixClients()` also registers the unnamed
+  client when the document has a `Zabbix:Server` row.
 - A door adds no health check, traces or metrics. Add them where you add your others, for example
   `builder.Services.AddHealthChecks().AddZabbixPushAgent("web-01")`, and `AddSource` and `AddMeter` with the names in
   `ZabbixTelemetryNames` ([Telemetry](telemetry.md)).
@@ -97,6 +103,7 @@ Every section is a map from a name to one row of options. A row's keys are the o
 
 | Section | Bound by | Options of a row |
 | --- | --- | --- |
+| `Zabbix:Server` | `AddZabbixClient()` on the host builder, and `AddZabbixClients` | `ZabbixClientOptions` of the unnamed client, as a server row |
 | `Zabbix:Servers:{name}` | `AddZabbixClients` | `ZabbixClientOptions`, with a `Resilience` subsection in the shape of `HttpStandardResilienceOptions` |
 | `Zabbix:WireClients:{name}` | `AddZabbixWireClients` | `ZabbixWireClientOptions`: the server or proxy, the token, and the `Connection` and `Resilience` subsections |
 | `Zabbix:PushAgents:{name}` | `AddZabbixAgents`, `AddZabbixProxies` | `ZabbixPushAgentOptions` |
@@ -131,16 +138,20 @@ Every section is a map from a name to one row of options. A row's keys are the o
 | Key | Default | Meaning |
 | --- | --- | --- |
 | `Endpoint` | Required | The frontend's address, `https://zabbix.example/`, whose `api_jsonrpc.php` the client calls. Or the JSON-RPC endpoint itself, `https://zabbix.example/api_jsonrpc.php`. |
-| `ApiToken` | None | The API token, a secret. Without one, and without a credential in code, the server is anonymous. |
+| `ApiToken` | None | The API token, a secret. Without one, a login, or a credential in code, the server is anonymous. |
+| `UserName`, `Password` | None | A login (`user.login`) in place of a token. Give both. The password is a secret. |
 | `FrontendUri` | The endpoint's folder | Where the web frontend is, for page links. |
 | `AllowUnencryptedCredentials` | `false` | Whether a credential may go to a plain `http` endpoint on another host. |
 | `MaxConnectionsPerServer` | 100 | The most connections held open to the server. 0 is the platform's default. |
 | `MaxResponseContentBytes` | 1 GiB | The largest reply the client reads. |
-| `Timeouts` | None | A deadline per API method, replacing both the attempt and the total timeout for it. |
+| `Timeouts` | None | A deadline per API method, replacing both the attempt and the total timeout for it. A key that names no API method fails validation. |
+| `ApplicationName` | None | Your application's name, first in the `User-Agent` of every request, such as `inventory-sync`. One word, no spaces. |
 | `Resilience` | The standard handler's | `Retry`, `AttemptTimeout`, `TotalRequestTimeout`, `CircuitBreaker`, and `RateLimiter`. See [Change retries and timeouts](api-client.md#change-retries-and-timeouts). |
 
 - The options are validated when the host starts. A missing `Endpoint`, a `FrontendUri` that isn't an absolute `http` or `https` URI, a
-  token holding whitespace, a credential for plain `http`, and a non-positive timeout each fail with `OptionsValidationException`.
+  token holding whitespace, a credential for plain `http`, a token beside a login, half a login, a `Timeouts` key that names no API
+  method, and a non-positive timeout each fail with `OptionsValidationException`. A method the SDK doesn't list takes a timeout through
+  `WithTimeout(new ZabbixApiMethod("vendor.call"), timeout)`, which validation then accepts.
 - The `Resilience` keys must meet the standard handler's own rules: the total timeout must exceed the attempt timeout.
 - Only the `Resilience` subsection takes effect on a reload. The endpoint, token, connection cap, and per-method deadlines are read
   once, so changing them takes a restart.
@@ -231,9 +242,8 @@ builder.Services.AddZabbixPushAgent("edge-01")                         // edge-0
 
 - Each binding and each verb is one step on the same named options, run in the order you registered them. For a value both set,
   the later step wins. A row's name is the agent's host name unless a step sets `HostName`.
-- A credential given in code and an `ApiToken` in the row are two credentials for one client, and validation refuses the pair.
-- The document registers named clients only. For the unnamed client, which is also injected as plain `ZabbixClient`, bind one row
-  directly: `builder.Services.AddZabbixClient().Bind(builder.Configuration.GetSection("Zabbix:Servers:prod"))`.
+- A credential given in code and an `ApiToken` or a login in the row are two credentials for one client, and validation refuses the pair.
+- The unnamed client, which is also injected as plain `ZabbixClient`, has its own row, `Zabbix:Server`, beside the map of named ones.
 
 ## Keep secrets out of the document
 

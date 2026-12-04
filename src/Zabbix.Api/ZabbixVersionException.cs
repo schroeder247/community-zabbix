@@ -18,14 +18,14 @@ public sealed class ZabbixVersionException : NotSupportedException, IZabbixError
 
     /// <summary>A refusal with a message.</summary>
     /// <param name="message">The message.</param>
-    public ZabbixVersionException(string message) : base(message)
+    public ZabbixVersionException(string? message) : base(message)
     {
     }
 
     /// <summary>A refusal with a message and a cause.</summary>
     /// <param name="message">The message.</param>
     /// <param name="innerException">The cause.</param>
-    public ZabbixVersionException(string message, Exception innerException) : base(message, innerException)
+    public ZabbixVersionException(string? message, Exception? innerException) : base(message, innerException)
     {
     }
 
@@ -48,12 +48,17 @@ public sealed class ZabbixVersionException : NotSupportedException, IZabbixError
         Replacement = capability.Replacement;
     }
 
-    /// <summary>A server too old for what was asked of it, with the reason in <paramref name="message"/>.</summary>
+    /// <summary>
+    /// A server too old for what was asked of it, with the reason in <paramref name="message"/> and the failure that caused it,
+    /// if any. The message comes first, as in every exception's constructors; the version and the cause follow, so a
+    /// <see langword="null"/> cause binds this constructor and no other.
+    /// </summary>
     /// <param name="message">The reason, a sentence.</param>
     /// <param name="serverVersion">The server's version.</param>
+    /// <param name="innerException">The failure that caused this one, or <see langword="null"/>.</param>
     /// <exception cref="ArgumentNullException"><paramref name="serverVersion"/> is <see langword="null"/>.</exception>
-    public ZabbixVersionException(string message, Version serverVersion)
-        : base(message)
+    public ZabbixVersionException(string? message, Version serverVersion, Exception? innerException)
+        : base(message, innerException)
     {
         ArgumentNullException.ThrowIfNull(serverVersion);
         ServerVersion = serverVersion;

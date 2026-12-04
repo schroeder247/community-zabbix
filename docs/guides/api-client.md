@@ -275,14 +275,17 @@ var hosts = await zabbix.Hosts.GetAsync(q =>
   parameters, or read events, problems, alerts and the audit log with `EnumerateAsync`.
 - A field the server sends that a record doesn't model is kept in its `AdditionalFields` (`IZabbixAdditionalFields`).
 - For a method the clients don't name, `zabbix.SendAsync(method, parameters, cancellationToken)` sends raw JSON and returns the raw
-  `result`.
+  `result`. The parameters are a `JsonElement`, or the JSON text itself, which the client checks and writes as it is, with no
+  document to dispose:
+  `await zabbix.SendAsync(ZabbixApiMethod.HostGet, """{"output":["hostid","host"]}""")`. The result owns its memory.
 - `ZabbixJson.Options`, and its `TypeInfoResolver`, are the contract the SDK reads and writes the API with: ids as strings and enums as
   their numbers. `JsonSerializer.Serialize(host, ZabbixJson.Options)` writes a record as the API takes it.
 
 ### Read events and the audit log page by page
 
 Events, problems, alerts and the audit log can be too many for one reply. `EnumerateAsync` reads them 5,000 at a time and
-returns each record as it comes. It takes the same lambda as `GetAsync`.
+returns each record as it comes. It takes the same lambda as `GetAsync`, or the parameters themselves, so a stored query
+enumerates as a written one.
 
 ```csharp
 DateTimeOffset since = DateTimeOffset.UtcNow.AddDays(-1);
@@ -338,14 +341,19 @@ await zabbix.HostGroups["Linux servers"].UpdateAsync(g => g.Name = "Linux");
   `CreateAsync(hostId, balance, ZabbixItemType.Trapper, ZabbixItemValueType.Float)`. So does a character or a log item.
 - A create also takes the request itself, which a target-typed `new` builds:
   `await zabbix.Hosts.CreateAsync(new("web-03", [linux]) { VisibleName = "Web 3" })`. Several requests go in one call as a list.
-- A template and a host group link through the request's constructor that takes the record you read. The record must have its
-  id, or the constructor throws `ArgumentException`.
+- A request that links an object by its id also takes the record you read: a host's templates and groups, a maintenance's hosts and
+  groups, a template's groups, a user's groups, a trigger's dependencies. The record must have its id, or the constructor throws
+  `ArgumentException`.
 
 ```csharp
 ZabbixTemplate active = await zabbix.Templates["Linux by Zabbix agent active"].GetAsync();
 ZabbixHostGroup servers = await zabbix.HostGroups["Linux servers"].GetAsync();
 ulong web04 = await zabbix.Hosts.CreateAsync(new("web-04", [new(servers)]) { Templates = [new(active)] });
 ```
+
+- An item is created under a host node too. The node reads the host's id once, and a missing host throws
+  `ZabbixNotFoundException` before anything is written:
+  `await zabbix.Hosts["web-02"].Items.CreateAsync(pending, ZabbixItemType.Trapper)`.
 
 - A node by name reads its object's id first, and throws `ZabbixNotFoundException` when there's none. A node by id sends the update
   without reading. The lambda can't change the id: a request's required members are set once.
@@ -533,7 +541,15 @@ builder.Services.AddZabbixClient("prod")
 ```
 
 `WithTimeout(TimeSpan)` sets how long any call may take, retries included: the attempt and the total timeout together, with the
-circuit breaker's sampling duration widened to match. A method `WithTimeout(method, timeout)` names keeps its own.
+circuit breaker's sampling duration widened to match. A method `WithTimeout(method, timeout)` names keeps its own. A `Timeouts` key in
+configuration that names no API method fails validation, so a misspelt method doesn't stay on the default deadline.
+
+### Name your application
+
+Every request carries a `User-Agent` that names the SDK and its version, such as `Community.Zabbix/1.0.0 (.NET 10.0.1; Linux)`, so
+a Zabbix operator can tell these calls apart in the web server's log. `WithApplicationName("inventory-sync")`, or `ApplicationName`
+in configuration, puts your application's name first. To send no `User-Agent`, clear it:
+`ConfigureHttpClientBuilder(http => http.ConfigureHttpClient(c => c.DefaultRequestHeaders.UserAgent.Clear()))`.
 
 The pipeline keeps the standard handler's defaults:
 
@@ -638,10 +654,13 @@ ZabbixClient zabbix = app.Services.GetRequiredService<IZabbixClientFactory>().Cr
   its login session. A client you construct or build is yours to dispose.
 - The client is also a keyed singleton: `[FromKeyedServices("prod")] ZabbixClient zabbix`.
 - The options are validated when the host starts. A missing `Endpoint`, a token holding whitespace (a token read from a file keeps its
-  line end), or a credential bound for plain `http` fails with `OptionsValidationException`.
+  line end), a credential bound for plain `http`, or a `Timeouts` key that names no API method fails with `OptionsValidationException`.
+- A login can come from configuration too: `UserName` and `Password` in the row, in place of `ApiToken`.
 
 On the host builder, `builder.AddZabbixClient("prod")` registers the same client and reads the host's configuration itself: the row
-`Zabbix:Servers:prod`, then `ConnectionStrings:prod`, an absolute URL or `Endpoint=…;ApiToken=…`, then the verbs you chain. See
+`Zabbix:Servers:prod`, then `ConnectionStrings:prod`, an absolute URL, `Endpoint=…;ApiToken=…` or `Endpoint=…;UserName=…;Password=…`,
+then the verbs you chain. The name is the client's key. `builder.AddZabbixClient()` registers the unnamed client, injected as plain
+`ZabbixClient`, from the row `Zabbix:Server` and `ConnectionStrings:Zabbix`. See
 [Register from the host builder](configuration.md#register-from-the-host-builder).
 
 ```csharp

@@ -425,29 +425,87 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
         code.Append("    public static ").Append(name).Append(" FromUInt64(ulong id) => new(id);\n\n");
     }
 
-    // The requests that link a read object, and the record each takes: h.Templates = [new(template)] needs no id written
-    // out (ADR 0018, section 5). A constructor, not a conversion: the record may have been read without its id, and an
-    // implicit conversion must neither lose data nor throw.
-    private static readonly Dictionary<string, (string Record, string Parameter, string Noun)> s_linkRecords = new(StringComparer.Ordinal)
-    {
-        ["HostTemplateRequest"] = ("Template", "template", "template"),
-        ["HostGroupRequest"] = ("HostGroup", "group", "host group"),
-    };
-
+    // The requests that link a read object take the record: h.Templates = [new(template)], m.Groups = [new(group)], with no id
+    // written out (ADR 0018, section 5). Every request whose one field is a required id gets one, when that id is a read
+    // record's own id (ZabbixCmdletEmitter.EntityIdField). A constructor, not a conversion: the record may have been read
+    // without its id, and an implicit conversion must neither lose data nor throw.
     private void EmitLinkConstructor(StringBuilder code, TypeDescription t, string name)
     {
-        if (!s_linkRecords.TryGetValue(t.Name, out (string Record, string Parameter, string Noun) link) || t.Fields.Length != 1 || t.Fields[0] is not { Required: true, Kind: "id" } id) return;
-        if (!_types.TryGetValue(link.Record, out TypeDescription? read) || read.Fields.FirstOrDefault(f => f.Wire == id.Wire && f.Kind == "id") is not { } readId) return;
-        string parameter = link.Parameter;
+        if (t.Role != "nested-request" || t.Fields.Length != 1 || t.Fields[0] is not { Required: true, Kind: "id" } id) return;
+        if (LinkedRecord(t.Name, id.Wire) is not { } read || read.Fields.FirstOrDefault(f => f.Wire == id.Wire && f.Kind == "id") is not { } readId) return;
+        (string parameter, string noun) = LinkWords(read.Name);
         code.Append("    /// <summary>Initializes the request that names <paramref name=\"").Append(parameter).Append("\"/> by its id: <c>[new(").Append(parameter).Append(")]</c>.</summary>\n");
-        code.Append("    /// <param name=\"").Append(parameter).Append("\">The ").Append(link.Noun).Append(", as the API read it, with its id (<c>").Append(id.Wire).Append("</c>).</param>\n");
+        code.Append("    /// <param name=\"").Append(parameter).Append("\">The ").Append(noun).Append(", as the API read it, with its id (<c>").Append(id.Wire).Append("</c>).</param>\n");
         code.Append("    /// <exception cref=\"global::System.ArgumentNullException\"><paramref name=\"").Append(parameter).Append("\"/> is <see langword=\"null\"/>.</exception>\n");
         code.Append("    /// <exception cref=\"global::System.ArgumentException\"><paramref name=\"").Append(parameter).Append("\"/> was read without its id: its output left out <c>").Append(id.Wire).Append("</c>.</exception>\n");
         code.Append("    [global::System.Diagnostics.CodeAnalysis.SetsRequiredMembers]\n");
         code.Append("    public ").Append(name).Append('(').Append(Qualified(read.Name)).Append(' ').Append(parameter).Append(")\n");
         code.Append("        : this((").Append(parameter).Append(" ?? throw new global::System.ArgumentNullException(nameof(").Append(parameter).Append("))).").Append(Member(readId.Name))
-            .Append(" ?? throw new global::System.ArgumentException(").Append(Lit("The " + link.Noun + " was read without its id; read it with " + id.Wire + " in its output to link it.")).Append(", nameof(").Append(parameter).Append(")))\n");
+            .Append(" ?? throw new global::System.ArgumentException(").Append(Lit("The " + noun + " was read without its id; read it with " + id.Wire + " in its output to link it.")).Append(", nameof(").Append(parameter).Append(")))\n");
         code.Append("    {\n    }\n\n");
+    }
+
+    // Each read record by its own id's wire name: hostid is a host's, groupid a host group's and a template group's.
+    private Dictionary<string, List<(string Object, TypeDescription Read)>>? _readsById;
+
+    /// <summary>
+    /// The read record a link request's id names. Several records share an id's wire name (<c>groupid</c>: host and template
+    /// groups; <c>triggerid</c>: triggers and their prototypes), so a prototype is taken only by a request about prototypes, then
+    /// the record whose first word is the request's (<c>TemplateMassAddGroupRequest</c>: a template group), then the shortest
+    /// object, which is the plain one (<c>MaintenanceGroupRequest</c>: a host group).
+    /// </summary>
+    private TypeDescription? LinkedRecord(string request, string wire)
+    {
+        if (_readsById is null)
+        {
+            _readsById = new(StringComparer.Ordinal);
+            foreach (ServiceDescription service in api.Services)
+            {
+                if (service.Methods.FirstOrDefault(m => m.Shape == "get-list" && m.Result.StartsWith("list:object:", StringComparison.Ordinal)) is not { } get
+                    || !_types.TryGetValue(get.Result[12..], out TypeDescription? read)
+                    || ZabbixCmdletEmitter.EntityIdField(service, read) is not { Kind: "id" } own)
+                {
+                    continue;
+                }
+                if (!_readsById.TryGetValue(own.Wire, out List<(string, TypeDescription)>? reads)) _readsById[own.Wire] = reads = [];
+                reads.Add((service.Object, read));
+            }
+        }
+        if (!_readsById.TryGetValue(wire, out List<(string Object, TypeDescription Read)>? candidates)) return null;
+        bool prototypes = request.Contains("Prototype");
+        List<(string Object, TypeDescription Read)> kept = [.. candidates.Where(c => prototypes || !c.Read.Name.Contains("Prototype"))];
+        string first = FirstWord(request);
+        List<(string Object, TypeDescription Read)> sameWord = [.. kept.Where(c => FirstWord(c.Read.Name) == first)];
+        if (sameWord.Count > 0) kept = sameWord;
+        return kept.OrderBy(c => c.Object.Length).ThenBy(c => c.Object, StringComparer.Ordinal).Select(c => c.Read).FirstOrDefault();
+    }
+
+    private static string FirstWord(string pascal)
+    {
+        int end = 1;
+        while (end < pascal.Length && !char.IsUpper(pascal[end])) end++;
+        return pascal[..end];
+    }
+
+    /// <summary>
+    /// The constructor's parameter and the noun its documentation uses, from the record's name: <c>HostGroup</c> is a
+    /// <c>group</c> and a "host group", as every group is a <c>group</c>; <c>ServiceRecord</c> is a <c>service</c>.
+    /// </summary>
+    private static (string Parameter, string Noun) LinkWords(string record)
+    {
+        string bare = record.EndsWith("Record", StringComparison.Ordinal) ? record[..^6] : record;
+        var words = new List<string>();
+        int start = 0;
+        for (int i = 1; i <= bare.Length; i++)
+        {
+            if (i == bare.Length || char.IsUpper(bare[i]))
+            {
+                words.Add(char.ToLowerInvariant(bare[start]) + bare[(start + 1)..i]);
+                start = i;
+            }
+        }
+        string parameter = words[^1] == "group" ? "group" : string.Concat(words.Select((w, k) => k == 0 ? w : char.ToUpperInvariant(w[0]) + w[1..]));
+        return (parameter, string.Join(" ", words));
     }
 
     /// <summary>
@@ -1625,7 +1683,7 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
     /// The remarks of a generated call: the emulation where the server no longer has the method, and the Zabbix frontend
     /// class that implements it, named without a line number (a line moves with every Zabbix release).
     /// </summary>
-    private static string Remarks(MethodDescription m, bool emulated, bool paged = false, string? enumeratedBy = null)
+    private static string Remarks(MethodDescription m, bool emulated, bool paged = false, string? enumeratedBy = null, string? enumeratedWith = null)
     {
         string? implementation = m.Source is { } source ? source.Split(':')[0] : null;
         implementation = implementation?[(implementation.LastIndexOf('/') + 1)..];
@@ -1633,7 +1691,7 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
         if (emulated)
             sentences.Add("Where the server no longer has <c>" + m.Api + "</c>, the change is made with the methods it has, in calls that are not one "
                 + "transaction: a change someone else makes between them can be undone, or can fail this call after it wrote (the SDK's known limitations, Behaviour).");
-        if (paged) sentences.Add(enumeratedBy is null ? OnePage : EnumeratedPage(enumeratedBy));
+        if (paged) sentences.Add(enumeratedBy is null || enumeratedWith is null ? OnePage : EnumeratedPage(enumeratedBy, enumeratedWith));
         if (implementation is not null) sentences.Add("The Zabbix frontend implements <c>" + m.Api + "</c> in <c>" + implementation + "</c>.");
         return sentences.Count == 0 ? string.Empty : "    /// <remarks>" + string.Join(" ", sentences) + "</remarks>\n";
     }
@@ -1650,8 +1708,8 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
     /// A list read of a client whose <c>.get</c> has a moving filter: still one reply, and its remarks name the method that
     /// reads page by page (ADR 0018, section 6).
     /// </summary>
-    internal static string EnumeratedPage(string cursor) => "The reply is read whole, bounded by <see cref=\"global::Community.Zabbix.ZabbixClientOptions.MaxResponseContentBytes\"/>; "
-        + "<see cref=\"EnumerateAsync\"/> reads what the parameters select page by page instead, on the API's moving filter <c>" + cursor + "</c>.";
+    internal static string EnumeratedPage(string cursor, string parameters) => "The reply is read whole, bounded by <see cref=\"global::Community.Zabbix.ZabbixClientOptions.MaxResponseContentBytes\"/>; "
+        + "<see cref=\"EnumerateAsync(" + parameters.Replace("global::", string.Empty) + ", System.Threading.CancellationToken)\"/> reads what the parameters select page by page instead, on the API's moving filter <c>" + cursor + "</c>.";
 
     private void EmitGet(StringBuilder code, ServiceDescription service, MethodDescription m)
     {
@@ -1697,7 +1755,7 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
             Configured: "<c>" + m.Api + "</c>, with parameters <paramref name=\"configure\"/> fills" + Traits(m),
             ParametersDoc: "What to select and what to return.",
             Returns: selected,
-            Details: checksDoc + Throws(m.Api, gated, refused) + Remarks(m, emulated: false, paged: m.Shape == "get-list", enumeratedBy: enumerated?.From.Wire),
+            Details: checksDoc + Throws(m.Api, gated, refused) + Remarks(m, emulated: false, paged: m.Shape == "get-list", enumeratedBy: enumerated?.From.Wire, enumeratedWith: parameters),
             Attributes: Versioning(m.Since, m.Removed, m.Replacement, "    ")), body.ToString());
         if (m.Shape != "get-list" || !_types.ContainsKey(record)) return;
         if (!required) EmitGetById(code, service, m, record, parameters, result);
@@ -1823,6 +1881,15 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
         string ordered = Member(p.Ordered.Name);
         string field = p.Record + "Fields." + ordered;
         const string Read = "global::Community.Zabbix.ZabbixHistoryRead";
+        string remarks = "    /// <remarks>The API has no cursor of its own, so each page is a <c>" + m.Api + "</c> whose <c>" + p.From.Wire + "</c> is past what was read: "
+            + (time
+                ? "the second after the last one read. A second a page ends inside is read again whole first, so rows that share it are neither lost nor read twice."
+                : "the id after the last one read, so no object is read twice.")
+            + " The first page starts at the lower bound the parameters set, if any, and no page goes back before it; an upper bound is sent on every page and ends the read."
+            + " The exceptions of each page's call are thrown by the enumeration. <see cref=\"GetAsync(" + parameters.Replace("global::", string.Empty) + ", System.Threading.CancellationToken)\"/> reads one reply instead.</remarks>\n";
+
+        // The lambda form fills the parameters and hands them to the parameters form, as GetAsync's two forms do, so a
+        // stored query enumerates as a written one and an override of the parameters form serves both.
         code.Append("\n    /// <summary><c>").Append(m.Api).Append("</c>, read page by page: every object the parameters <paramref name=\"configure\"/> fills select, in <c>")
             .Append(p.SortWire).Append("</c> order, 5,000 to a request.</summary>\n");
         code.Append("    /// <param name=\"configure\">Fills the parameters: what to select and what to return. A lower bound starts the cursor at <c>").Append(p.From.Wire).Append("</c> on the first page, an upper bound ends the read, and a limit caps the total; the sort is the method's own.</param>\n");
@@ -1832,18 +1899,28 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
         code.Append("    /// <exception cref=\"global::System.ArgumentException\"><paramref name=\"configure\"/> set the sort, which the method sets to page.</exception>\n");
         code.Append("    /// <exception cref=\"global::System.ArgumentOutOfRangeException\">The limit is below 1.</exception>\n");
         code.Append(throws);
-        code.Append("    /// <remarks>The API has no cursor of its own, so each page is a <c>").Append(m.Api).Append("</c> whose <c>").Append(p.From.Wire).Append("</c> is past what was read: ")
-            .Append(time
-                ? "the second after the last one read. A second a page ends inside is read again whole first, so rows that share it are neither lost nor read twice."
-                : "the id after the last one read, so no object is read twice.")
-            .Append(" The first page starts at the lower bound <paramref name=\"configure\"/> sets, if any, and no page goes back before it; an upper bound is sent on every page and ends the read.")
-            .Append(" The exceptions of each page's call are thrown by the enumeration. <see cref=\"GetAsync(").Append(parameters.Replace("global::", string.Empty)).Append(", System.Threading.CancellationToken)\"/> reads one reply instead.</remarks>\n");
+        code.Append(remarks);
         code.Append(Versioning(m.Since, m.Removed, m.Replacement, "    "));
         code.Append("    public virtual global::System.Collections.Generic.IAsyncEnumerable<").Append(p.Record).Append("> EnumerateAsync(global::System.Action<").Append(parameters).Append("> configure, ").Append(Token).Append(" cancellationToken = default)\n    {\n");
         code.Append("        global::System.ArgumentNullException.ThrowIfNull(configure);\n");
         code.Append("        var parameters = new ").Append(parameters).Append("();\n        configure(parameters);\n");
-        code.Append("        if (parameters.Sort is not null) throw new global::System.ArgumentException(").Append(Lit("EnumerateAsync sorts by " + p.SortWire + " to page; leave Sort unset.")).Append(", nameof(configure));\n");
-        code.Append("        if (parameters.").Append(limit).Append(" is < 1) throw new global::System.ArgumentOutOfRangeException(nameof(configure), parameters.").Append(limit).Append(", \"A limit is at least 1; leave it unset to read every object.\");\n");
+        code.Append("        return EnumerateAsync(parameters, cancellationToken);\n    }\n");
+
+        code.Append("\n    /// <summary><c>").Append(m.Api).Append("</c>, read page by page: every object <paramref name=\"parameters\"/> select, in <c>")
+            .Append(p.SortWire).Append("</c> order, 5,000 to a request.</summary>\n");
+        code.Append("    /// <param name=\"parameters\">What to select and what to return. A lower bound starts the cursor at <c>").Append(p.From.Wire).Append("</c> on the first page, an upper bound ends the read, and a limit caps the total; the sort is the method's own. They're read when the call is made, not changed.</param>\n");
+        code.Append("    /// <param name=\"cancellationToken\">Stops the next request.</param>\n");
+        code.Append("    /// <returns>The objects, in <c>").Append(p.SortWire).Append("</c> order; each page is read when the enumeration reaches it.</returns>\n");
+        code.Append("    /// <exception cref=\"global::System.ArgumentNullException\"><paramref name=\"parameters\"/> is <see langword=\"null\"/>.</exception>\n");
+        code.Append("    /// <exception cref=\"global::System.ArgumentException\"><paramref name=\"parameters\"/> set the sort, which the method sets to page.</exception>\n");
+        code.Append("    /// <exception cref=\"global::System.ArgumentOutOfRangeException\">The limit is below 1.</exception>\n");
+        code.Append(throws);
+        code.Append(remarks);
+        code.Append(Versioning(m.Since, m.Removed, m.Replacement, "    "));
+        code.Append("    public virtual global::System.Collections.Generic.IAsyncEnumerable<").Append(p.Record).Append("> EnumerateAsync(").Append(parameters).Append(" parameters, ").Append(Token).Append(" cancellationToken = default)\n    {\n");
+        code.Append("        global::System.ArgumentNullException.ThrowIfNull(parameters);\n");
+        code.Append("        if (parameters.Sort is not null) throw new global::System.ArgumentException(").Append(Lit("EnumerateAsync sorts by " + p.SortWire + " to page; leave Sort unset.")).Append(", nameof(parameters));\n");
+        code.Append("        if (parameters.").Append(limit).Append(" is < 1) throw new global::System.ArgumentOutOfRangeException(nameof(parameters), parameters.").Append(limit).Append(", \"A limit is at least 1; leave it unset to read every object.\");\n");
         code.Append("        ").Append(parameters).Append(" paged = parameters with { Sort = [").Append(field).Append(']');
         if (p.Output is { } output) code.Append(", ").Append(s_commonGetOptions["output"]).Append(" = ").Append(Read).Append(".Including(parameters.").Append(s_commonGetOptions["output"]).Append(", ").Append(field).Append(')');
         code.Append(" };\n");

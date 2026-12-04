@@ -184,7 +184,7 @@ public sealed class HostApplicationBuilderTests
     [Fact]
     public async Task A_client_connection_string_with_an_unknown_key_fails_at_start_without_showing_its_text()
     {
-        HostApplicationBuilder builder = Builder(("ConnectionStrings:prod", "Endpoint=https://cs.example/;Password=secret-text"));
+        HostApplicationBuilder builder = Builder(("ConnectionStrings:prod", "Endpoint=https://cs.example/;Secret=secret-text"));
         builder.AddZabbixClient("prod");
 
         using IHost host = builder.Build();

@@ -3,6 +3,7 @@
 using System.Buffers;
 using System.Collections.Frozen;
 using System.Globalization;
+using System.Net;
 using System.Net.Http.Headers;
 using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
@@ -177,12 +178,21 @@ internal sealed class JsonRpcTransport(
         // error object). A failed status stands, as the HttpRequestException that carries it, unless the body is JSON and
         // this call's envelope: a gateway's 429 or 503 keeps its status whatever JSON of its own it carries.
         bool json = response.Content.Headers.ContentType?.MediaType is "application/json" or "application/json-rpc";
-        if (!response.IsSuccessStatusCode && !json) response.EnsureSuccessStatusCode();
-
         ReadOnlySequence<byte> body = Unprefixed(response.Content is ZabbixBufferedContent buffered
             ? buffered.Body
             : new(await response.Content.ReadAsByteArrayAsync(cancellationToken).ConfigureAwait(false)));   // a pipeline without the buffering handler
-        if (!response.IsSuccessStatusCode && !IsTheEnvelope(body, method, id)) response.EnsureSuccessStatusCode();
+        if (!response.IsSuccessStatusCode && (!json || !IsTheEnvelope(body, method, id)))
+        {
+            // A frontend whose PHP stops on its memory_limit or max_execution_time answers 500 with nothing at all: the
+            // bare status would name neither the cause nor the remedy.
+            if (response.StatusCode == HttpStatusCode.InternalServerError && body.IsEmpty)
+            {
+                throw new HttpRequestException(HttpRequestError.Unknown,
+                    $"The {method} call got HTTP 500 with no body: the frontend's PHP most often stopped on its memory_limit or max_execution_time. "
+                    + "Narrow the request (its output, a limit or a filter) or raise the limit.", inner: null, HttpStatusCode.InternalServerError);
+            }
+            response.EnsureSuccessStatusCode();
+        }
         if (!OpensAnObject(body)) throw NotTheApi(method, id, response.Content.Headers.ContentType?.MediaType);
         return Read(body, method, id, read, state);
     }

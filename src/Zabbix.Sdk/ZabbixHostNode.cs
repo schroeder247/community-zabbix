@@ -158,7 +158,7 @@ public class ZabbixHostNode : ZabbixNode
 
     // The id the node was reached by, or the one host.get answers for its name. Through a host group the host is read in the
     // group even when its id is known (a node a group's enumeration made), so a write never reaches a host outside it.
-    private async Task<ulong> IdAsync(CancellationToken cancellationToken)
+    internal async Task<ulong> IdAsync(CancellationToken cancellationToken)
         => Selection is { HostId: { } id, HasGroup: false } ? id : (await GetAsync(cancellationToken).ConfigureAwait(false)).HostId ?? throw Selection.AbsentHost();
 
     /// <summary>Reads a typed item's last value.</summary>

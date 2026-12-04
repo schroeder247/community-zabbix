@@ -13,6 +13,7 @@ using System.Text.Json.Serialization.Metadata;
 using System.Threading.Channels;
 using Community.Zabbix;
 using Community.Zabbix.Requests;
+using Community.Zabbix.Testing;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -537,6 +538,41 @@ await using (ServiceProvider redactors = redacting.BuildServiceProvider())
         Console.WriteLine("aot smoke: the SDK's redactors didn't redact");
         return 1;
     }
+}
+
+// The API client's doors on a slim host builder: a client from its connection string, the unnamed client from its row, every
+// row of the document with a Resilience subsection, Bind(path), and the client's health check run once against the fake API.
+Microsoft.AspNetCore.Builder.WebApplicationBuilder doors = Microsoft.AspNetCore.Builder.WebApplication.CreateSlimBuilder();
+doors.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
+{
+    ["ConnectionStrings:smoke"] = "Endpoint=http://127.0.0.1:9/;ApiToken=" + new string('a', 64),
+    ["Zabbix:Server:Endpoint"] = "http://127.0.0.1:9/",
+    ["Zabbix:Servers:east:Endpoint"] = "http://127.0.0.1:9/",
+    ["Zabbix:Servers:east:Resilience:Retry:MaxRetryAttempts"] = "1",
+    ["Zabbix:Servers:west:Endpoint"] = "http://127.0.0.1:9/",
+    ["Zabbix:Servers:west:Timeouts:host.get"] = "00:00:30",
+    ["Probe:faked:ApplicationName"] = "aot-smoke",
+});
+doors.AddZabbixClient("smoke");
+doors.AddZabbixClients();
+var fakeApi = new FakeZabbixApi();
+doors.Services.AddZabbixClient("faked").Bind("Probe:faked").UseFakeApi(fakeApi);
+doors.Services.AddHealthChecks().AddZabbixClient("faked");
+await using (Microsoft.AspNetCore.Builder.WebApplication host = doors.Build())
+{
+    var endpoint = new Uri("http://127.0.0.1:9/api_jsonrpc.php");
+    bool resolved = host.Services.GetRequiredKeyedService<ZabbixClient>("smoke").Endpoint == endpoint
+        && host.Services.GetRequiredService<ZabbixClient>().Endpoint == endpoint
+        && host.Services.GetRequiredKeyedService<ZabbixClient>("east").Endpoint == endpoint
+        && host.Services.GetRequiredKeyedService<ZabbixClient>("west").Endpoint == endpoint;
+    Microsoft.Extensions.Diagnostics.HealthChecks.HealthReport report = await host.Services
+        .GetRequiredService<Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckService>().CheckHealthAsync().ConfigureAwait(false);
+    if (!resolved || report.Status != Microsoft.Extensions.Diagnostics.HealthChecks.HealthStatus.Healthy || fakeApi.Calls.Count == 0)
+    {
+        Console.WriteLine($"aot smoke: the host builder's doors resolved {resolved}, and the health check answered {report.Status} after {fakeApi.Calls.Count} call(s)");
+        return 1;
+    }
+    Console.WriteLine("api doors: connection string, unnamed row, every row, Bind(path), health check");
 }
 
 // The connector's endpoint on a slim web host: its options from AddZabbixConnector, and a handler that takes a service

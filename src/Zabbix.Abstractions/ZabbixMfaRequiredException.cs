@@ -23,14 +23,14 @@ public sealed class ZabbixMfaRequiredException : AuthenticationException, IZabbi
 
     /// <summary>A refusal with a message.</summary>
     /// <param name="message">The message.</param>
-    public ZabbixMfaRequiredException(string message) : base(message)
+    public ZabbixMfaRequiredException(string? message) : base(message)
     {
     }
 
     /// <summary>A refusal caused by another.</summary>
     /// <param name="message">The message.</param>
     /// <param name="innerException">The cause.</param>
-    public ZabbixMfaRequiredException(string message, Exception innerException) : base(message, innerException)
+    public ZabbixMfaRequiredException(string? message, Exception? innerException) : base(message, innerException)
     {
     }
 

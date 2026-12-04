@@ -43,7 +43,7 @@ public sealed class ZabbixFrontend
         if (!baseUri.IsAbsoluteUri || (baseUri.Scheme != Uri.UriSchemeHttp && baseUri.Scheme != Uri.UriSchemeHttps))
             throw new ArgumentException($"The frontend's base must be an absolute http or https URI, not '{ZabbixHttp.WithoutUserInfo(baseUri)}'.", nameof(baseUri));
         if (version < s_v70)
-            throw new ZabbixVersionException($"Zabbix {version} is older than 7.0, the oldest frontend whose routes are known.", version);
+            throw new ZabbixVersionException($"Zabbix {version} is older than 7.0, the oldest frontend whose routes are known.", version, null);
         BaseUri = AsFolder(ZabbixHttp.WithoutUserInfo(baseUri));
         Version = new Version(version.Major, version.Minor);
     }

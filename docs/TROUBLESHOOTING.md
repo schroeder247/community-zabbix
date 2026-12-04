@@ -28,6 +28,7 @@ await using ZabbixWireClient wire = ZabbixWireClient.CreateBuilder().WithServer(
 | --- | --- | --- |
 | `InvalidDataException` naming the endpoint | The reply wasn't JSON-RPC. The address points at another page of the frontend. | Pass the frontend's address. The client calls its `api_jsonrpc.php`. |
 | `HttpRequestException` | The request couldn't be sent, the reply was an HTTP error status, the circuit is open, or the concurrency limit was reached. | Check the address and the network. Its message says which. |
+| `HttpRequestException` with `StatusCode` 500 and "no body" | The frontend's PHP stopped before it answered, most often on its `memory_limit` or `max_execution_time`. | Ask for less: a narrower `Output`, a `Limit`, a filter. Or raise the limit in the frontend's PHP settings. |
 | `TimeoutException` | The call passed its deadline. | Raise the timeout, or ask for less. See [Retries](guides/api-client.md). |
 | `ZabbixApiException` with `Kind` `NotAuthorized`, `SessionTerminated`, `TokenExpired`, or `LoginFailed` | The credential isn't accepted. | Check the token or the user name and password. |
 | `ZabbixMfaRequiredException` | The user's group requires multi-factor authentication, which the API can't complete. | Use an API token for this user. |

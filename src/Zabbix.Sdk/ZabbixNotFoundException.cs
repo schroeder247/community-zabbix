@@ -23,35 +23,41 @@ public sealed class ZabbixNotFoundException : KeyNotFoundException, IZabbixError
 
     /// <summary>An absence with a message.</summary>
     /// <param name="message">The message.</param>
-    public ZabbixNotFoundException(string message) : base(message)
+    public ZabbixNotFoundException(string? message) : base(message)
     {
     }
 
     /// <summary>An absence caused by another failure.</summary>
     /// <param name="message">The message.</param>
     /// <param name="innerException">The cause.</param>
-    public ZabbixNotFoundException(string message, Exception innerException) : base(message, innerException)
+    public ZabbixNotFoundException(string? message, Exception? innerException) : base(message, innerException)
     {
     }
 
-    /// <summary>The server has no <paramref name="objectType"/> named <paramref name="name"/>.</summary>
+    /// <summary>
+    /// The server has no <paramref name="objectType"/> named <paramref name="name"/>. A factory, not a constructor: an
+    /// exception's constructors take its message first, and here the first text is the object's type.
+    /// </summary>
     /// <param name="objectType">The API object, in the API's word (<c>host</c>, <c>hostgroup</c>).</param>
     /// <param name="name">The name that was asked for.</param>
-    public ZabbixNotFoundException(string objectType, string name)
-        : base($"The Zabbix server has no {objectType} named '{name}'.")
+    /// <returns>The exception, with <see cref="ObjectType"/> and <see cref="Name"/> set.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="objectType"/> or <paramref name="name"/> is <see langword="null"/>.</exception>
+    public static ZabbixNotFoundException ForName(string objectType, string name)
     {
-        ObjectType = objectType;
-        Name = name;
+        ArgumentNullException.ThrowIfNull(objectType);
+        ArgumentNullException.ThrowIfNull(name);
+        return new($"The Zabbix server has no {objectType} named '{name}'.", objectType, name, null);
     }
 
     /// <summary>The server has no <paramref name="objectType"/> with the id <paramref name="id"/>.</summary>
     /// <param name="objectType">The API object, in the API's word (<c>host</c>, <c>hostgroup</c>).</param>
     /// <param name="id">The id that was asked for.</param>
-    public ZabbixNotFoundException(string objectType, ulong id)
-        : base(string.Create(CultureInfo.InvariantCulture, $"The Zabbix server has no {objectType} with the id {id}."))
+    /// <returns>The exception, with <see cref="ObjectType"/> and <see cref="Id"/> set.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="objectType"/> is <see langword="null"/>.</exception>
+    public static ZabbixNotFoundException ForId(string objectType, ulong id)
     {
-        ObjectType = objectType;
-        Id = id;
+        ArgumentNullException.ThrowIfNull(objectType);
+        return new(string.Create(CultureInfo.InvariantCulture, $"The Zabbix server has no {objectType} with the id {id}."), objectType, null, id);
     }
 
     private ZabbixNotFoundException(string message, string objectType, string? name, ulong? id)

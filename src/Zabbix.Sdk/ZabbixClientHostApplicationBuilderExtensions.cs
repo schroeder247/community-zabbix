@@ -6,6 +6,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Http.Resilience;
+using Microsoft.Extensions.Options;
 
 namespace Community.Zabbix;
 
@@ -21,13 +22,55 @@ public static class ZabbixClientHostApplicationBuilderExtensions
     // The keys of a client's connection string, beside a bare absolute URL.
     private const string EndpointKey = "Endpoint";
     private const string ApiTokenKey = "ApiToken";
+    private const string UserNameKey = "UserName";
+    private const string PasswordKey = "Password";
+
+    // The unnamed client's connection string: ConnectionStrings:Zabbix.
+    private const string UnnamedConnectionString = "Zabbix";
+
+    /// <summary>
+    /// Registers the unnamed client, injected as plain <see cref="ZabbixClient"/>, as <c>Services.AddZabbixClient()</c> does,
+    /// and sets it up from the host's configuration: first the row <c>Zabbix:Server</c>, bound and not copied; then
+    /// <c>ConnectionStrings:Zabbix</c> when the configuration has one, either an absolute URL or
+    /// <c>Endpoint=…;ApiToken=…</c> (or <c>UserName=…;Password=…</c> in place of the token); then the verbs chained on the
+    /// returned builder. A client that ends with no endpoint fails when the host starts, with a message that names both
+    /// places. For several servers, <see cref="AddZabbixClient(IHostApplicationBuilder, string)"/> registers each under its
+    /// name, which is its key: unlike an Aspire integration's <c>Add…Client(name)</c>, a named client is keyed.
+    /// </summary>
+    /// <param name="builder">The host's builder.</param>
+    /// <returns>The client's builder, whose verbs apply after the configuration.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="builder"/> is <see langword="null"/>.</exception>
+    /// <example>
+    /// <code language="json">
+    /// { "ConnectionStrings": { "Zabbix": "Endpoint=https://zabbix.example/;ApiToken=..." } }
+    /// </code>
+    /// <code language="csharp">
+    /// builder.AddZabbixClient();
+    /// // later: a constructor parameter of type ZabbixClient
+    /// </code>
+    /// </example>
+    public static IZabbixClientBuilder AddZabbixClient(this IHostApplicationBuilder builder)
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+
+        IZabbixClientBuilder client = builder.Services.AddZabbixClient()
+            .Bind(builder.Configuration.GetSection(ConfigurationPath.Combine(ZabbixConfigurationSections.Section, ZabbixConfigurationSections.Server)));
+        ZabbixHostBuilderDoor.ApplyConnectionString<ZabbixClientOptions>(builder.Services, builder.Configuration, Options.DefaultName, UnnamedConnectionString,
+            static (options, text) => Apply(options, text, UnnamedConnectionString));
+        ZabbixHostBuilderDoor.RequireServer<ZabbixClientOptions>(builder.Services, Options.DefaultName, static options => options.Endpoint is not null,
+            $"The unnamed client has no server: neither {ConfigurationPath.Combine(ZabbixConfigurationSections.Section, ZabbixConfigurationSections.Server, EndpointKey)} nor "
+            + $"{ZabbixHostBuilderDoor.ConnectionStringPath(UnnamedConnectionString)} sets one, and no verb did.");
+        return client;
+    }
 
     /// <summary>
     /// Registers a client named <paramref name="name"/>, as <c>Services.AddZabbixClient(name)</c> does, and sets it up from
     /// the host's configuration: first the row <c>Zabbix:Servers:{name}</c>, bound and not copied, so a reload reaches the
     /// options monitor; then <c>ConnectionStrings:{name}</c> when the configuration has one, either an absolute URL or
-    /// <c>Endpoint=…;ApiToken=…</c>; then the verbs chained on the returned builder. A client that ends with no endpoint
-    /// fails when the host starts, with a message that names both places.
+    /// <c>Endpoint=…;ApiToken=…</c> (or <c>UserName=…;Password=…</c> in place of the token); then the verbs chained on the
+    /// returned builder. A client that ends with no endpoint fails when the host starts, with a message that names both
+    /// places. The name is the client's key: it is injected as <c>[FromKeyedServices("prod")] ZabbixClient</c>, and
+    /// <see cref="AddZabbixClient(IHostApplicationBuilder)"/> registers the unnamed client, injected as the plain type.
     /// </summary>
     /// <param name="builder">The host's builder.</param>
     /// <param name="name">The client's name: its row, its connection string, and the key it's registered under.</param>
@@ -58,7 +101,8 @@ public static class ZabbixClientHostApplicationBuilderExtensions
     /// <summary>
     /// Registers a client for every row of <c>Zabbix:Servers</c> in the host's configuration, each as
     /// <see cref="AddZabbixClient(IHostApplicationBuilder, string)"/> registers it, so each row's connection string applies
-    /// too. The names are read once, here, so a name a reload adds isn't registered.
+    /// too, and the unnamed client as <see cref="AddZabbixClient(IHostApplicationBuilder)"/> does when the configuration
+    /// has a <c>Zabbix:Server</c> row. The names are read once, here, so a name a reload adds isn't registered.
     /// </summary>
     /// <param name="builder">The host's builder.</param>
     /// <returns>The host's builder, so that calls can be chained.</returns>
@@ -74,6 +118,8 @@ public static class ZabbixClientHostApplicationBuilderExtensions
 
         foreach (IConfigurationSection server in builder.Configuration.GetSection(ConfigurationPath.Combine(ZabbixConfigurationSections.Section, ZabbixConfigurationSections.Servers)).GetChildren())
             builder.AddZabbixClient(server.Key);
+        if (builder.Configuration.GetSection(ConfigurationPath.Combine(ZabbixConfigurationSections.Section, ZabbixConfigurationSections.Server)).Exists())
+            builder.AddZabbixClient();
 
         return builder;
     }
@@ -105,7 +151,8 @@ public static class ZabbixClientHostApplicationBuilderExtensions
         }
     }
 
-    // A bare absolute http or https URL is the endpoint; anything else is read as Endpoint=…;ApiToken=…, the keys in any case.
+    // A bare absolute http or https URL is the endpoint; anything else is read as Endpoint=…;ApiToken=… or
+    // Endpoint=…;UserName=…;Password=…, the keys in any case.
     private static void Apply(ZabbixClientOptions options, string text, string name)
     {
         if (Uri.TryCreate(text, UriKind.Absolute, out Uri? url) && (url.Scheme == Uri.UriSchemeHttps || url.Scheme == Uri.UriSchemeHttp))
@@ -131,6 +178,10 @@ public static class ZabbixClientHostApplicationBuilderExtensions
                 options.Endpoint = Uri.TryCreate(value, UriKind.Absolute, out Uri? endpoint) ? endpoint : throw Malformed(name);
             else if (string.Equals(key, ApiTokenKey, StringComparison.OrdinalIgnoreCase))
                 options.ApiToken = value;
+            else if (string.Equals(key, UserNameKey, StringComparison.OrdinalIgnoreCase))
+                options.UserName = value;
+            else if (string.Equals(key, PasswordKey, StringComparison.OrdinalIgnoreCase))
+                options.Password = value;
             else
                 throw Malformed(name);
         }
@@ -138,5 +189,5 @@ public static class ZabbixClientHostApplicationBuilderExtensions
 
     // The text itself is never in the message: it may hold a token.
     private static InvalidOperationException Malformed(string name)
-        => new($"{ZabbixHostBuilderDoor.ConnectionStringPath(name)} is neither an absolute URL nor '{EndpointKey}=…;{ApiTokenKey}=…' with an absolute endpoint.");
+        => new($"{ZabbixHostBuilderDoor.ConnectionStringPath(name)} is neither an absolute URL nor '{EndpointKey}=…;{ApiTokenKey}=…' (or '{UserNameKey}=…;{PasswordKey}=…') with an absolute endpoint.");
 }

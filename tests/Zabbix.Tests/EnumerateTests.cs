@@ -88,6 +88,25 @@ public sealed class EnumerateTests
     }
 
     [Fact]
+    public async Task A_stored_query_pages_as_the_lambda_with_the_same_values_does()
+    {
+        using Api lambda = Build(script => script.On("event.get", parameters => Events(parameters, 6_000)));
+        using Api stored = Build(script => script.On("event.get", parameters => Events(parameters, 6_000)));
+        var query = new ZabbixEventGetParameters { Severities = [ZabbixSeverity.High], EventIdFrom = 10 };
+
+        List<ulong> byLambda = [];
+        await foreach (ZabbixEvent e in lambda.Zabbix.Events.EnumerateAsync(q => { q.Severities = [ZabbixSeverity.High]; q.EventIdFrom = 10; }, Cancel)) byLambda.Add(e.EventId!.Value);
+        List<ulong> byParameters = [];
+        await foreach (ZabbixEvent e in stored.Zabbix.Events.EnumerateAsync(query, Cancel)) byParameters.Add(e.EventId!.Value);
+
+        Assert.Equal(byLambda, byParameters);
+        Assert.Equal(lambda.Script.ParamsOf("event.get").Select(call => call.GetRawText()), stored.Script.ParamsOf("event.get").Select(call => call.GetRawText()));
+        Assert.Null(query.Sort);
+        Assert.Throws<ArgumentNullException>(() => stored.Zabbix.Events.EnumerateAsync((ZabbixEventGetParameters)null!, Cancel));
+        Assert.Contains("Sort", Assert.Throws<ArgumentException>(() => stored.Zabbix.Alerts.EnumerateAsync(new ZabbixAlertGetParameters { Sort = [ZabbixAlertFields.Clock] }, Cancel)).Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Problems_page_on_the_same_cursor()
     {
         using Api api = Build(script => script.On("problem.get", parameters => Events(parameters, 5_001)));
@@ -164,7 +183,7 @@ public sealed class EnumerateTests
         Assert.Contains("Sort", Assert.Throws<ArgumentException>(() => api.Zabbix.Problems.EnumerateAsync(q => q.Sort = [ZabbixProblemFields.EventId], Cancel)).Message, StringComparison.Ordinal);
         Assert.Contains("Sort", Assert.Throws<ArgumentException>(() => api.Zabbix.AuditLogs.EnumerateAsync(q => q.Sort = [ZabbixAuditLogRecordFields.Clock], Cancel)).Message, StringComparison.Ordinal);
         Assert.Contains("Sort", Assert.Throws<ArgumentException>(() => api.Zabbix.Alerts.EnumerateAsync(q => q.Sort = [ZabbixAlertFields.Clock], Cancel)).Message, StringComparison.Ordinal);
-        Assert.Throws<ArgumentNullException>(() => api.Zabbix.Events.EnumerateAsync(null!, Cancel));
+        Assert.Throws<ArgumentNullException>(() => api.Zabbix.Events.EnumerateAsync((Action<ZabbixEventGetParameters>)null!, Cancel));
         Assert.Throws<ArgumentOutOfRangeException>(() => api.Zabbix.Events.EnumerateAsync(q => q.Limit = 0, Cancel));
         Assert.Empty(api.Script.Calls);
     }

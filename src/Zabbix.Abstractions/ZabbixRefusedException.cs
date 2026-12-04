@@ -27,14 +27,14 @@ public abstract class ZabbixRefusedException : Exception, IZabbixErrorTyped
 
     /// <summary>Initializes a refusal with a message.</summary>
     /// <param name="message">The message, which says what was refused and the peer's reason.</param>
-    protected ZabbixRefusedException(string message) : base(message)
+    protected ZabbixRefusedException(string? message) : base(message)
     {
     }
 
     /// <summary>Initializes a refusal with a message and the failure that caused it.</summary>
     /// <param name="message">The message, which says what was refused and the peer's reason.</param>
     /// <param name="innerException">The failure that caused this one.</param>
-    protected ZabbixRefusedException(string message, Exception? innerException) : base(message, innerException)
+    protected ZabbixRefusedException(string? message, Exception? innerException) : base(message, innerException)
     {
     }
 

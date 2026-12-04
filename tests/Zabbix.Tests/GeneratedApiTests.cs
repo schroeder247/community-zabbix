@@ -101,12 +101,15 @@ public sealed class GeneratedApiTests
             ["ZabbixAlertClient"] = "clock",
             ["ZabbixAuditLogClient"] = "clock",
         };
-        Type[] clients = [.. typeof(ZabbixHostClient).Assembly.GetExportedTypes().Where(type => type.GetMethod("EnumerateAsync") is not null)];
+        // The lambda form of each EnumerateAsync; its parameters form beside it takes the same parameters type.
+        static MethodInfo? Lambda(Type type) => type.GetMethods().SingleOrDefault(method => method.Name == "EnumerateAsync" && method.GetParameters()[0].ParameterType.IsGenericType);
+        Type[] clients = [.. typeof(ZabbixHostClient).Assembly.GetExportedTypes().Where(type => Lambda(type) is not null)];
 
         Assert.Equal(expected.Keys.Order(StringComparer.Ordinal), clients.Select(type => type.Name).Order(StringComparer.Ordinal));
         foreach (Type client in clients)
         {
-            Type parameters = client.GetMethod("EnumerateAsync")!.GetParameters()[0].ParameterType.GetGenericArguments()[0];
+            Type parameters = Lambda(client)!.GetParameters()[0].ParameterType.GetGenericArguments()[0];
+            Assert.NotNull(client.GetMethod("EnumerateAsync", [parameters, typeof(CancellationToken)]));
             var sortable = (System.Collections.Frozen.FrozenSet<string>)parameters.GetProperty("SortableFields")!.GetValue(null)!;
             Assert.True(sortable.Contains(expected[client.Name]), $"{parameters.Name} sorts by {expected[client.Name]}");
         }

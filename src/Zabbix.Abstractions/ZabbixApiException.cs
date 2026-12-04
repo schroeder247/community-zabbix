@@ -22,14 +22,14 @@ public sealed class ZabbixApiException : ZabbixRefusedException, IZabbixErrorTyp
 
     /// <summary>A failure with a message.</summary>
     /// <param name="message">The message.</param>
-    public ZabbixApiException(string message) : base(message)
+    public ZabbixApiException(string? message) : base(message)
     {
     }
 
     /// <summary>A failure caused by another.</summary>
     /// <param name="message">The message.</param>
     /// <param name="innerException">The cause.</param>
-    public ZabbixApiException(string message, Exception innerException) : base(message, innerException)
+    public ZabbixApiException(string? message, Exception? innerException) : base(message, innerException)
     {
     }
 

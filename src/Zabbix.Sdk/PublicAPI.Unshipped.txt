@@ -245,10 +245,6 @@ Community.Zabbix.ZabbixNotFoundException.Id.get -> ulong?
 Community.Zabbix.ZabbixNotFoundException.Name.get -> string?
 Community.Zabbix.ZabbixNotFoundException.ObjectType.get -> string?
 Community.Zabbix.ZabbixNotFoundException.ZabbixNotFoundException() -> void
-Community.Zabbix.ZabbixNotFoundException.ZabbixNotFoundException(string! message) -> void
-Community.Zabbix.ZabbixNotFoundException.ZabbixNotFoundException(string! message, System.Exception! innerException) -> void
-Community.Zabbix.ZabbixNotFoundException.ZabbixNotFoundException(string! objectType, string! name) -> void
-Community.Zabbix.ZabbixNotFoundException.ZabbixNotFoundException(string! objectType, ulong id) -> void
 Community.Zabbix.ZabbixObjectNode<T>
 Community.Zabbix.ZabbixObjectNode<T>.ZabbixObjectNode() -> void
 Community.Zabbix.ZabbixPageView
@@ -1310,3 +1306,17 @@ virtual Community.Zabbix.ZabbixProxyClient.this[string! name].get -> Community.Z
 virtual Community.Zabbix.ZabbixProxyGroupClient.this[string! name].get -> Community.Zabbix.ZabbixUpdatableObjectNode<Community.Zabbix.ZabbixProxyGroup!, Community.Zabbix.Requests.ZabbixProxyGroupUpdateRequest!>!
 virtual Community.Zabbix.ZabbixTemplateClient.this[string! name].get -> Community.Zabbix.ZabbixUpdatableObjectNode<Community.Zabbix.ZabbixTemplate!, Community.Zabbix.Requests.ZabbixTemplateUpdateRequest!>!
 virtual Community.Zabbix.ZabbixUserClient.this[string! name].get -> Community.Zabbix.ZabbixUpdatableObjectNode<Community.Zabbix.ZabbixUser!, Community.Zabbix.Requests.ZabbixUserUpdateRequest!>!
+Community.Zabbix.ZabbixClientBuilderExtensions.extension<TBuilder>(TBuilder).WithApplicationName(string! applicationName) -> TBuilder
+Community.Zabbix.ZabbixNotFoundException.ZabbixNotFoundException(string? message) -> void
+Community.Zabbix.ZabbixNotFoundException.ZabbixNotFoundException(string? message, System.Exception? innerException) -> void
+static Community.Zabbix.ZabbixClientBuilderExtensions.WithApplicationName<TBuilder>(this TBuilder builder, string! applicationName) -> TBuilder
+static Community.Zabbix.ZabbixClientHostApplicationBuilderExtensions.AddZabbixClient(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder) -> Community.Zabbix.IZabbixClientBuilder!
+static Community.Zabbix.ZabbixNotFoundException.ForId(string! objectType, ulong id) -> Community.Zabbix.ZabbixNotFoundException!
+static Community.Zabbix.ZabbixNotFoundException.ForName(string! objectType, string! name) -> Community.Zabbix.ZabbixNotFoundException!
+virtual Community.Zabbix.ZabbixAlertClient.EnumerateAsync(Community.Zabbix.Requests.ZabbixAlertGetParameters! parameters, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<Community.Zabbix.ZabbixAlert!>!
+virtual Community.Zabbix.ZabbixAuditLogClient.EnumerateAsync(Community.Zabbix.Requests.ZabbixAuditLogGetParameters! parameters, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<Community.Zabbix.ZabbixAuditLogRecord!>!
+virtual Community.Zabbix.ZabbixClient.SendAsync(Community.Zabbix.ZabbixApiMethod method, string! parameters, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Text.Json.JsonElement>!
+virtual Community.Zabbix.ZabbixEventClient.EnumerateAsync(Community.Zabbix.Requests.ZabbixEventGetParameters! parameters, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<Community.Zabbix.ZabbixEvent!>!
+virtual Community.Zabbix.ZabbixItemScope.CreateAsync<T>(Community.Zabbix.ZabbixItemKey<T> key, Community.Zabbix.ZabbixItemType type, System.Action<Community.Zabbix.Requests.ZabbixItemCreateRequest!>! configure, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<ulong>!
+virtual Community.Zabbix.ZabbixItemScope.CreateAsync<T>(Community.Zabbix.ZabbixItemKey<T> key, Community.Zabbix.ZabbixItemType type, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<ulong>!
+virtual Community.Zabbix.ZabbixProblemClient.EnumerateAsync(Community.Zabbix.Requests.ZabbixProblemGetParameters! parameters, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<Community.Zabbix.ZabbixProblem!>!

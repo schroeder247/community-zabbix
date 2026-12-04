@@ -59,6 +59,12 @@ public static class ZabbixConfigurationSections
     /// <summary>The section a host's configuration keeps the document under.</summary>
     public const string Section = "Zabbix";
 
+    /// <summary>
+    /// The key of the one unnamed server's row, beside the map of named ones: bound by <c>Zabbix.Sdk</c>'s
+    /// <c>AddZabbixClient()</c> on the host builder, and by <c>AddZabbixClients</c> when the document has it.
+    /// </summary>
+    public const string Server = "Server";
+
     /// <summary>The key of the servers map; bound by <c>Zabbix.Sdk</c>'s <c>AddZabbixClients</c>.</summary>
     public const string Servers = "Servers";
 

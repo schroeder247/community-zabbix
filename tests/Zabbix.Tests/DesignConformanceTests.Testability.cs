@@ -37,13 +37,13 @@ public sealed partial class DesignConformanceTests
         ZabbixVersionException thrown = Assert.Throws<ZabbixVersionException>(() => ZabbixApiMethods.EnsureSupported(method, old));
 
         var built = new ZabbixVersionException(method, old, ZabbixApiMethods.All[method]);
-        var byId = new ZabbixNotFoundException("host", 10084UL);
+        var byId = ZabbixNotFoundException.ForId("host", 10084UL);
 
         Assert.Equal((thrown.Message, thrown.Method, thrown.ServerVersion, thrown.Since, thrown.RemovedIn), (built.Message, built.Method, built.ServerVersion, built.Since, built.RemovedIn));
         Assert.Equal(("host", 10084UL, (string?)null), (byId.ObjectType, byId.Id, byId.Name));
         Assert.Throws<ArgumentNullException>("serverVersion", () => new ZabbixVersionException(method, null!, ZabbixApiMethods.All[method]));
         Assert.Throws<ArgumentNullException>("field", () => new ZabbixVersionException(old, null!));
-        Assert.Throws<ArgumentNullException>("serverVersion", () => new ZabbixVersionException("too old", (Version)null!));
+        Assert.Throws<ArgumentNullException>("serverVersion", () => new ZabbixVersionException("too old", null!, null));
     }
 
     [Fact]
@@ -88,7 +88,11 @@ public sealed partial class DesignConformanceTests
     {
         foreach (Type type in types.Where(type => typeof(Exception).IsAssignableFrom(type) && !type.IsAbstract))
         {
-            HashSet<(Module, int)> stored = [.. type.GetConstructors(BindingFlags.Public | BindingFlags.Instance).SelectMany(constructor => StoredFields(constructor, [])).Select(field => (field.Module, field.MetadataToken))];
+            // A public constructor, or a public factory that returns the type (ZabbixNotFoundException.ForName), whose data
+            // takes no message first and so isn't a constructor (the exception constructors' rule).
+            IEnumerable<MethodBase> doors = type.GetConstructors(BindingFlags.Public | BindingFlags.Instance)
+                .Concat<MethodBase>(type.GetMethods(BindingFlags.Public | BindingFlags.Static).Where(method => method.ReturnType == type));
+            HashSet<(Module, int)> stored = [.. doors.SelectMany(door => StoredFields(door, [])).Select(field => (field.Module, field.MetadataToken))];
             foreach (PropertyInfo property in type.GetProperties(BindingFlags.Public | BindingFlags.Instance))
             {
                 if (property.GetIndexParameters().Length != 0 || property.SetMethod is { IsPublic: true }) continue;
@@ -99,13 +103,20 @@ public sealed partial class DesignConformanceTests
         }
     }
 
-    /// <summary>The fields a constructor stores, with those of the constructors it chains to (<c>: this(…)</c>, <c>: base(…)</c>).</summary>
+    /// <summary>
+    /// The fields a constructor stores, with those of the constructors it chains to (<c>: this(…)</c>, <c>: base(…)</c>), or
+    /// those of the type's constructors a factory calls.
+    /// </summary>
     private static IEnumerable<FieldInfo> StoredFields(MethodBase constructor, HashSet<MethodBase> seen)
     {
         if (!seen.Add(constructor)) yield break;
         foreach ((System.Reflection.Emit.OpCode op, object operand) in CallGraph.Of.Instructions(constructor))
         {
             if (op == System.Reflection.Emit.OpCodes.Stfld && operand is FieldInfo field) yield return field;
+            else if (op == System.Reflection.Emit.OpCodes.Newobj && constructor.IsStatic && operand is ConstructorInfo made && made.DeclaringType == constructor.DeclaringType)
+            {
+                foreach (FieldInfo set in StoredFields(made, seen)) yield return set;
+            }
             else if (op == System.Reflection.Emit.OpCodes.Call && operand is ConstructorInfo chained && chained.DeclaringType!.IsAssignableFrom(constructor.DeclaringType))
             {
                 foreach (FieldInfo inherited in StoredFields(chained, seen)) yield return inherited;

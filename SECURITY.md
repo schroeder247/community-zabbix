@@ -58,6 +58,13 @@ Out of scope:
   `0.0.0.0/0,::/0`, which must be written out precisely because it admits everyone).
 - Issues requiring a pre-compromised host or a malicious operator with local credentials.
 
+## What a request says about the caller
+
+Every API request carries a `User-Agent` header: `Community.Zabbix/<version> (.NET <version>; <OS family>)`, after the
+application's own name when it sets `ApplicationName`. It names the SDK, the .NET runtime and the operating system's family,
+nothing about the host or the user, so the Zabbix server's web log can tell these calls apart. An application that sends none
+clears it with `ConfigureHttpClientBuilder(http => http.ConfigureHttpClient(c => c.DefaultRequestHeaders.UserAgent.Clear()))`.
+
 ## What the wire's TLS checks, and what it does not
 
 The framed-TCP protocols (sender, getter, server wire, agents, proxies, listeners) hold TLS to Zabbix's own rules, so

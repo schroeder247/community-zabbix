@@ -14,7 +14,7 @@ internal sealed record ZabbixCredentialInCode(ZabbixCredential? Credential);
 
 /// <summary>
 /// Checks a client's options against the credential its builder gave in code: never beside the options' own
-/// <see cref="ZabbixClientOptions.ApiToken"/>, and never over plain <c>http</c> to another host unless the options allow it. Only the
+/// <see cref="ZabbixClientOptions.ApiToken"/> or login, and never over plain <c>http</c> to another host unless the options allow it. Only the
 /// last credential verb counts, so a later one replaces what an earlier one gave.
 /// </summary>
 /// <param name="services">The container, which holds the client's <see cref="ZabbixCredentialInCode"/> under its name.</param>
@@ -28,6 +28,8 @@ internal sealed class ZabbixCredentialValidator(IServiceProvider services) : IVa
         List<string> failures = [];
         if (!string.IsNullOrEmpty(options.ApiToken))
             failures.Add("The options carry an ApiToken beside the credential given in code; give one of them.");
+        if (!string.IsNullOrEmpty(options.UserName) || !string.IsNullOrEmpty(options.Password))
+            failures.Add("The options carry a login (UserName and Password) beside the credential given in code; give one of them.");
         if (given.Credential is { } credential && !ReferenceEquals(credential, ZabbixCredential.Anonymous)
             && !ZabbixClientOptions.AllowsCredentialsTo(options.Endpoint, options.AllowUnencryptedCredentials))
         {

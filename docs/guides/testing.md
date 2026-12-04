@@ -57,14 +57,15 @@ sealed class FakeHost : ZabbixHostNode
 
 ### Throw what the client throws
 
-To test how your code handles an error, throw what the client would. Each exception's constructor that takes its data is public:
+To test how your code handles an error, throw what the client would. Each exception's constructor or factory that takes its data is
+public:
 
 ```csharp
 Exception[] failures =
 [
     new ZabbixApiException(-32500, "Application error.", "No permissions to referred object or it does not exist!", "item.get"),
-    new ZabbixNotFoundException("host", "web-03"),
-    new ZabbixNotFoundException("host", 10084UL),
+    ZabbixNotFoundException.ForName("host", "web-03"),
+    ZabbixNotFoundException.ForId("host", 10084UL),
     new ZabbixVersionException(ZabbixApiMethod.CepRuleGet, new Version(7, 0), ZabbixApiMethods.All[ZabbixApiMethod.CepRuleGet]),
 ];
 ```
@@ -72,6 +73,8 @@ Exception[] failures =
 - `ZabbixApiException` reads its `Kind`, `Reason` and `ParameterPath` from the code and the detail, as it does for a server's answer.
 - `ZabbixVersionException` takes the method's row of `ZabbixApiMethods.All`, and sets `Since`, `RemovedIn`, `Replacement` and the
   message from it. `new ZabbixVersionException(version, field)` takes a refused field's row instead.
+- `ZabbixNotFoundException.ForName` and `ForId` set `ObjectType` and `Name` or `Id`. They are factories because an exception's
+  constructors take the message first; `new ZabbixNotFoundException(message, null)` is the plain form.
 
 ## Fake the server
 

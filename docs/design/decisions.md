@@ -226,6 +226,16 @@ indexer must not do I/O, and minting costs no call.
 `ExistsAsync` is the Tester-Doer beside it, at every depth. Every `Get…Async` that finds nothing throws it, and its
 `Find…Async` returns `null` (ADR 0013, section 4).
 
+### A client's name is its key
+
+`AddZabbixClient(name)` on the host builder and on a service collection registers a keyed client: the name is its key, its row
+(`Zabbix:Servers:{name}`) and its connection string. The unnamed client, `AddZabbixClient()`, is the plain `ZabbixClient`, with
+its own row, `Zabbix:Server`, and connection string, `ConnectionStrings:Zabbix`. An Aspire integration spells it the other way
+(`Add…Client(connectionName)` registers the plain type, `AddKeyed…Client(name)` the keyed one); the SDK keeps one meaning for a
+name across both doors and the factory, `IZabbixClientFactory.CreateClient(name)`, so a name never means "the plain type" in one
+place and "a key" in another.
+*Consequence:* `ApiClientConfigurationTests` resolves the unnamed door's client as the plain type and a named one by its key.
+
 ### One raw door; the plumbing under it is internal
 
 `ZabbixClient.SendAsync` is the one raw JSON-RPC door. The transport under it, the clients' transport constructors,

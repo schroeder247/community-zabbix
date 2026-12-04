@@ -37,11 +37,11 @@ internal sealed record ZabbixSelection(string? Group = null, string? Host = null
 
     /// <summary>The selection's host is absent: by its technical name, or by its id.</summary>
     /// <returns>The exception that says so.</returns>
-    public ZabbixNotFoundException AbsentHost() => Host is { } name ? new ZabbixNotFoundException("host", name) : new ZabbixNotFoundException("host", HostId.GetValueOrDefault());
+    public ZabbixNotFoundException AbsentHost() => Host is { } name ? ZabbixNotFoundException.ForName("host", name) : ZabbixNotFoundException.ForId("host", HostId.GetValueOrDefault());
 
     /// <summary>The selection's group is absent: by its name, or by its id.</summary>
     /// <returns>The exception that says so.</returns>
-    public ZabbixNotFoundException AbsentGroup() => Group is { } name ? new ZabbixNotFoundException("hostgroup", name) : new ZabbixNotFoundException("hostgroup", GroupId.GetValueOrDefault());
+    public ZabbixNotFoundException AbsentGroup() => Group is { } name ? ZabbixNotFoundException.ForName("hostgroup", name) : ZabbixNotFoundException.ForId("hostgroup", GroupId.GetValueOrDefault());
 
     /// <summary>The selection's host is not in its group, which exists: the host is in other groups, or absent.</summary>
     /// <returns>The exception that says so, naming the host and the group.</returns>

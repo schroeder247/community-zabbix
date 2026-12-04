@@ -421,9 +421,9 @@ public partial class ZabbixClient : IZabbixNode, IDisposable, IAsyncDisposable
 
     /// <summary>
     /// Calls <paramref name="method"/> with <paramref name="parameters"/> as its <c>params</c> and returns its raw
-    /// <c>result</c>: the raw door for a method the clients do not name, without a type of its own. Parse the parameters
-    /// from text (<c>JsonDocument.Parse(text).RootElement</c>) or build them with
-    /// <see cref="JsonSerializer.SerializeToElement{TValue}(TValue, JsonTypeInfo{TValue})"/>.
+    /// <c>result</c>: the raw door for a method the clients do not name, without a type of its own. Build the parameters with
+    /// <see cref="JsonSerializer.SerializeToElement{TValue}(TValue, JsonTypeInfo{TValue})"/>, or pass their text to
+    /// <see cref="SendAsync(ZabbixApiMethod, string, CancellationToken)"/>, which needs no document.
     /// </summary>
     /// <param name="method">The API method: <see cref="ZabbixApiMethod.HostGet"/>, or <c>new ZabbixApiMethod("object.method")</c>.</param>
     /// <param name="parameters">The method's parameters, as JSON.</param>
@@ -440,6 +440,36 @@ public partial class ZabbixClient : IZabbixNode, IDisposable, IAsyncDisposable
         ZabbixApiMethod.ThrowIfDefault(method);
         ThrowIfDisposed();
         return Transport.SendAsync(method.Name, parameters, s_element, cancellationToken);
+    }
+
+    /// <summary>
+    /// Calls <paramref name="method"/> with the JSON text <paramref name="parameters"/> as its <c>params</c> and returns its
+    /// raw <c>result</c>: the raw door's text form. The text is checked to be one JSON value and written as it is, with no
+    /// document parsed and left to dispose; the result owns its memory, so it outlives the call.
+    /// </summary>
+    /// <param name="method">The API method: <see cref="ZabbixApiMethod.HostGet"/>, or <c>new ZabbixApiMethod("object.method")</c>.</param>
+    /// <param name="parameters">The method's parameters, as JSON text: <c>{"output":["hostid"]}</c>.</param>
+    /// <param name="cancellationToken">A cancellation token, which reaches the socket.</param>
+    /// <returns>The call's <c>result</c>, as the server answered it.</returns>
+    /// <exception cref="ArgumentException"><paramref name="method"/> is the default value, or <paramref name="parameters"/> is empty.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="parameters"/> is <see langword="null"/>.</exception>
+    /// <exception cref="JsonException"><paramref name="parameters"/> is not one JSON value; nothing was sent.</exception>
+    /// <exception cref="ZabbixApiException">The API answered with an error object.</exception>
+    /// <exception cref="HttpRequestException">The request could not be sent, or the server answered with an HTTP failure status.</exception>
+    /// <exception cref="TimeoutException">The reply did not arrive within the call's deadline (<see cref="ZabbixClientOptions.Timeouts"/>).</exception>
+    /// <exception cref="InvalidDataException">The reply is not the API's answer to this request.</exception>
+    /// <exception cref="ObjectDisposedException">The client was disposed.</exception>
+    /// <example>
+    /// <code language="csharp">
+    /// JsonElement hosts = await zabbix.SendAsync(ZabbixApiMethod.HostGet, """{"output":["hostid","host"]}""");
+    /// </code>
+    /// </example>
+    public virtual Task<JsonElement> SendAsync(ZabbixApiMethod method, [StringSyntax(StringSyntaxAttribute.Json)] string parameters, CancellationToken cancellationToken = default)
+    {
+        ZabbixApiMethod.ThrowIfDefault(method);
+        ArgumentException.ThrowIfNullOrEmpty(parameters);
+        ThrowIfDisposed();
+        return Transport.SendAsync(method.Name, new ZabbixRawJson(parameters), ZabbixRawJson.TypeInfo, cancellationToken);
     }
 
     /// <summary>

@@ -68,8 +68,6 @@ Community.Zabbix.ZabbixApiException.ServerMessage.get -> string?
 Community.Zabbix.ZabbixApiException.ZabbixApiException() -> void
 Community.Zabbix.ZabbixApiException.ZabbixApiException(int code, string! message, string? detail, string? method) -> void
 Community.Zabbix.ZabbixApiException.ZabbixApiException(int code, string! message, string? detail, string? method, System.Exception? innerException) -> void
-Community.Zabbix.ZabbixApiException.ZabbixApiException(string! message) -> void
-Community.Zabbix.ZabbixApiException.ZabbixApiException(string! message, System.Exception! innerException) -> void
 Community.Zabbix.ZabbixApiTokenCredential
 Community.Zabbix.ZabbixApiTokenCredential.ZabbixApiTokenCredential(string! token) -> void
 Community.Zabbix.ZabbixAverageWindow
@@ -238,8 +236,6 @@ Community.Zabbix.ZabbixItemsBuilderExtensions.extension<TBuilder>(TBuilder).AddI
 Community.Zabbix.ZabbixItemsBuilderExtensions.extension<TBuilder>(TBuilder).AddItems(System.Func<System.IServiceProvider!, Community.Zabbix.ZabbixItemProvider!>! factory) -> TBuilder
 Community.Zabbix.ZabbixMfaRequiredException
 Community.Zabbix.ZabbixMfaRequiredException.ZabbixMfaRequiredException() -> void
-Community.Zabbix.ZabbixMfaRequiredException.ZabbixMfaRequiredException(string! message) -> void
-Community.Zabbix.ZabbixMfaRequiredException.ZabbixMfaRequiredException(string! message, System.Exception! innerException) -> void
 Community.Zabbix.ZabbixOutput
 Community.Zabbix.ZabbixOutput.Keyword.get -> string!
 Community.Zabbix.ZabbixOutput<TRecord>
@@ -323,8 +319,6 @@ Community.Zabbix.ZabbixProcessState.Zombie = 3 -> Community.Zabbix.ZabbixProcess
 Community.Zabbix.ZabbixRedactionBuilderExtensions
 Community.Zabbix.ZabbixRefusedException
 Community.Zabbix.ZabbixRefusedException.ZabbixRefusedException() -> void
-Community.Zabbix.ZabbixRefusedException.ZabbixRefusedException(string! message) -> void
-Community.Zabbix.ZabbixRefusedException.ZabbixRefusedException(string! message, System.Exception? innerException) -> void
 Community.Zabbix.ZabbixSample<T>
 Community.Zabbix.ZabbixSample<T>.Deconstruct(out System.DateTimeOffset time, out T value) -> void
 Community.Zabbix.ZabbixSample<T>.Equals(Community.Zabbix.ZabbixSample<T> other) -> bool
@@ -776,3 +770,16 @@ Community.Zabbix.ZabbixApiException.ParameterPath.get -> string?
 Community.Zabbix.ZabbixApiException.Reason.get -> string?
 Community.Zabbix.ZabbixApiException.ZabbixApiException(int code, string! message, string? detail, string? method, System.Text.Json.JsonElement error, System.Exception? innerException) -> void
 const Community.Zabbix.ZabbixConfigurationSections.Listeners = "Listeners" -> string!
+Community.Zabbix.ZabbixApiException.ZabbixApiException(string? message) -> void
+Community.Zabbix.ZabbixApiException.ZabbixApiException(string? message, System.Exception? innerException) -> void
+Community.Zabbix.ZabbixClientOptions.Password.get -> string?
+Community.Zabbix.ZabbixClientOptions.Password.set -> void
+Community.Zabbix.ZabbixClientOptions.ApplicationName.get -> string?
+Community.Zabbix.ZabbixClientOptions.ApplicationName.set -> void
+Community.Zabbix.ZabbixClientOptions.UserName.get -> string?
+Community.Zabbix.ZabbixClientOptions.UserName.set -> void
+Community.Zabbix.ZabbixMfaRequiredException.ZabbixMfaRequiredException(string? message) -> void
+Community.Zabbix.ZabbixMfaRequiredException.ZabbixMfaRequiredException(string? message, System.Exception? innerException) -> void
+Community.Zabbix.ZabbixRefusedException.ZabbixRefusedException(string? message) -> void
+Community.Zabbix.ZabbixRefusedException.ZabbixRefusedException(string? message, System.Exception? innerException) -> void
+const Community.Zabbix.ZabbixConfigurationSections.Server = "Server" -> string!

@@ -75,6 +75,22 @@ public sealed class RequestCompileTests
             """));
 
     [Fact]
+    public void A_test_s_null_cause_binds_one_constructor_of_each_exception_the_api_client_throws()
+        => Assert.Empty(Errors("""
+            Exception[] thrown =
+            [
+                new ZabbixVersionException("m", null),
+                new ZabbixNotFoundException("m", null),
+                new ZabbixApiException("m", null),
+                new ZabbixMfaRequiredException("m", null),
+                new ZabbixVersionException(null),
+                new ZabbixVersionException("too old", new Version(6, 0), null),
+                ZabbixNotFoundException.ForName("host", "web-03"),
+                ZabbixNotFoundException.ForId("host", 10084UL),
+            ];
+            """));
+
+    [Fact]
     public void An_item_s_key_is_a_ZabbixItemKey_and_text_is_no_typed_key()
     {
         Assert.NotEmpty(Errors("""await zabbix.Items.CreateAsync(1UL, "Requests", ZabbixItemType.Trapper, "app.requests", ZabbixItemValueType.Unsigned);"""));

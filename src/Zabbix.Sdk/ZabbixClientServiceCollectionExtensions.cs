@@ -3,6 +3,7 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Http;
 using Microsoft.Extensions.Http.Resilience;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -22,7 +23,8 @@ public static class ZabbixClientServiceCollectionExtensions
 {
     /// <summary>
     /// Registers a client for every server <paramref name="document"/> declares under <see cref="ZabbixConfigurationSections.Servers"/>, by name, bound
-    /// to its own subsection. The section is read once here to learn the names, so a name added by a reload is not
+    /// to its own subsection, and the unnamed client, injected as the plain type, from <see cref="ZabbixConfigurationSections.Server"/> when the
+    /// document has that row. The section is read once here to learn the names, so a name added by a reload is not
     /// registered; everything under a name is bound, not copied, so its options monitor sees a reload, and what each
     /// consumer does with that is its own contract (for a client: <see cref="ZabbixClientOptions"/>, where only the
     /// <c>Resilience</c> words take effect live). The agents' and proxies' sections are bound by their own packages'
@@ -50,8 +52,11 @@ public static class ZabbixClientServiceCollectionExtensions
         ArgumentNullException.ThrowIfNull(services);
         ArgumentNullException.ThrowIfNull(document);
 
-        foreach (IConfigurationSection server in DocumentOf(document).GetSection(ZabbixConfigurationSections.Servers).GetChildren())
+        IConfiguration read = DocumentOf(document);
+        foreach (IConfigurationSection server in read.GetSection(ZabbixConfigurationSections.Servers).GetChildren())
             services.AddZabbixClient(server.Key).Bind(server);
+        if (read.GetSection(ZabbixConfigurationSections.Server) is { } unnamed && unnamed.Exists())
+            services.AddZabbixClient().Bind(unnamed);
 
         return services;
     }
@@ -110,6 +115,7 @@ public static class ZabbixClientServiceCollectionExtensions
         services.AddOptions<ZabbixClientOptions>(name).ValidateOnStart();
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IValidateOptions<ZabbixClientOptions>, ZabbixClientOptionsValidator>());
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IValidateOptions<ZabbixClientOptions>, ZabbixCredentialValidator>());
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IValidateOptions<ZabbixClientOptions>, ZabbixTimeoutsValidator>());
         services.TryAddSingleton(TimeProvider.System);
         services.AddLogging();
         services.AddZabbixTelemetry();
@@ -118,12 +124,15 @@ public static class ZabbixClientServiceCollectionExtensions
         // What the client's calls last met: its health check answers from it, and probes only when it's old.
         services.TryAddKeyedSingleton<ZabbixClientActivity>(name);
 
-        // The credential is a keyed service: the builder's credential verbs replace this default, a file's ApiToken, or
-        // anonymous without one.
+        // The credential is a keyed service: the builder's credential verbs replace this default, a file's ApiToken or
+        // login, or anonymous without either (the options' validation refuses both at once).
         services.TryAddKeyedSingleton<ZabbixCredential>(name, (provider, key) =>
-            provider.GetRequiredService<IOptionsMonitor<ZabbixClientOptions>>().Get(NameOf(key)).ApiToken is { Length: > 0 } token
-                ? new ZabbixApiTokenCredential(token)
-                : ZabbixCredential.Anonymous);
+            provider.GetRequiredService<IOptionsMonitor<ZabbixClientOptions>>().Get(NameOf(key)) switch
+            {
+                { ApiToken: { Length: > 0 } token } => new ZabbixApiTokenCredential(token),
+                { UserName: { Length: > 0 } user, Password: { Length: > 0 } password } => ZabbixCredential.FromLogin(user, password),
+                _ => ZabbixCredential.Anonymous,
+            });
 
         AddHttpPipeline(services, name);
 
@@ -181,6 +190,16 @@ public static class ZabbixClientServiceCollectionExtensions
     /// </summary>
     private static void AddHttpPipeline(IServiceCollection services, string name)
     {
+        // The SDK and its version on every request, after the application's name when it gives one, so the web server's log
+        // tells these calls apart. Added first, so a ConfigureHttpClientBuilder that clears the header wins. The name is read
+        // once, when the factory first builds this client's options, and not each time it hands out an HttpClient: the
+        // client's logout runs while the container is being disposed, when nothing can be resolved from it.
+        services.AddOptions<HttpClientFactoryOptions>(ZabbixHttp.GetClientName(name))
+            .Configure<IOptionsMonitor<ZabbixClientOptions>>((factory, clients) =>
+            {
+                string? application = clients.Get(name).ApplicationName;
+                factory.HttpClientActions.Add(client => ZabbixHttp.SetUserAgent(client.DefaultRequestHeaders.UserAgent, application));
+            });
         services.AddHttpClient(ZabbixHttp.GetClientName(name))
             // No client-wide deadline: every deadline is the resilience handler's (attempt and total), and the body is
             // read inside them by the innermost handler below, so HttpClient.Timeout would only be a second, outer clock.
