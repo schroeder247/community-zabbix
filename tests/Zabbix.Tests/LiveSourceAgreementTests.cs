@@ -82,12 +82,16 @@ public sealed class LiveSourceAgreementTests
         scope.Delete("action", action);
         LiveFixtures.LiveHost host = await LiveFixtures.HostAsync(scope, "src-event", [("zbxtest.number", ZabbixItemValueType.Float)]);
         string itemId = host["zbxtest.number"].ItemId.ToString(CultureInfo.InvariantCulture);
-        // text in a number item makes it unsupported: an internal event of the item
+        // Text in a number item makes it unsupported, and the server raises the item's internal event on that change of state
+        // only if its configuration cache holds an enabled internal action then. One sync of that cache hands the trapper the
+        // item before it reads the action, so the first text can make the item unsupported with no event, and the same text
+        // again is no change. Each attempt sends a number first, so the text is a new change every time; the number's own
+        // change can raise a recovery event, so the loop asks for the problem.
         string eventId = await LiveApi.EventuallyAsync(async () =>
         {
-            try { await scope.Server.RpcAsync("history.push", new[] { new { itemid = itemId, value = "not a number" } }); }
+            try { await scope.Server.RpcAsync("history.push", new[] { new { itemid = itemId, value = "1" }, new { itemid = itemId, value = "not a number" } }); }
             catch (ZabbixApiException) { return null; }
-            JsonElement events = await scope.Server.RpcAsync("event.get", new { source = 3, @object = 4, objectids = new[] { itemId }, output = new[] { "eventid" } });
+            JsonElement events = await scope.Server.RpcAsync("event.get", new { source = 3, @object = 4, objectids = new[] { itemId }, value = 1, output = new[] { "eventid" } });
             return events.GetArrayLength() > 0 ? events[0].GetProperty("eventid").GetString() : null;
         }, "the item's internal event");
         ulong id = ulong.Parse(eventId, CultureInfo.InvariantCulture);
