@@ -263,6 +263,10 @@ has is under Removed, with what replaces it.
   rules) run on the staged modules. Every push and pull request builds on three systems and runs a live smoke against
   Zabbix 8.0, and the full live matrix runs nightly. `FileVersion` rises within a version prefix (alpha.N is N, beta.N
   1000+N, rc.N 2000+N, a release 9999), and `PublicAPI.Shipped.txt` keeps the shipped surface from 1.0.0 on.
+- **A watch can hold its first read for its first reader.** With `ZabbixWatchPlan.StartsOnFirstReader`, the watcher
+  makes its first read only when the first reader has attached, so that reader gets the first read's values and
+  every value after, each once. `Start-ZbxWatch` sets it: its job's output starts with the values the watch read
+  first, whatever the timing between the read and the job.
 
 ### Changed
 
