@@ -1235,6 +1235,14 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   that container's `IMeterFactory`. Before, a container without `AddMetrics()` sent a wire client's measurements to the wire's
   process-wide meter, shared by every container. `Community.Zabbix.Wire` now references `Microsoft.Extensions.Logging` and
   `Microsoft.Extensions.Diagnostics`, which every host already has.
+- **Breaking:** every PowerShell parameter in one of Zabbix's grammars is the SDK's type for it: `-Delay`
+  `ZabbixInterval` (a web scenario's `ZabbixDuration`), `-History`, `-Trends`, `-Timeout` and the housekeeper's periods
+  `ZabbixDuration`, `-Port` and `-InterfacePort` `ZabbixPort`, `-Key` `ZabbixItemKey`, `-TrapperHosts` `ZabbixPeer[]`.
+  `Get-Command` and the help name the type. What a script types and what reaches the server are unchanged (`-History
+  90d` is ninety days, `{$MACRO}` and `{#MACRO}` bind); text the type refuses is now a
+  `ParameterArgumentTransformationError` naming the parameter.
+- **Breaking:** `Get-ZbxAgentItem -Key` and `Initialize-ZbxAgentHost -Key` are `ZabbixItemKey[]` and refuse at binding a
+  key Zabbix can't read; `Test-ZbxAgentItem -Key` reads an unquoted key as typed (`1y` is the key `1y`).
 
 ### Known limitations
 

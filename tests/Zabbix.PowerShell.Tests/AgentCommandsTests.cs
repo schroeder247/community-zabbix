@@ -406,7 +406,9 @@ public sealed class AgentCommandsTests
 
         Run run = shell.Invoke("'agent.ping', 'bad[', 'agent.version' | Test-ZbxAgentItem -Raw");
 
-        Assert.Equal(ErrorCategory.InvalidArgument, Assert.Single(run.Errors).CategoryInfo.Category);
+        ErrorRecord refused = Assert.Single(run.Errors);
+        Assert.StartsWith("ParameterArgumentTransformationError,", refused.FullyQualifiedErrorId, StringComparison.Ordinal);
+        Assert.Equal(ErrorCategory.InvalidData, refused.CategoryInfo.Category);
         Assert.Equal(2, run.Output.Count);
     }
 

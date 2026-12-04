@@ -16,7 +16,7 @@ Start-ZbxWatch [-Name] <string> [-Interval <TimeSpan>] [-Force] [-Connection <Za
 ### Host
 
 ```
-Start-ZbxWatch [-Name] <string> [-HostReference] <ZabbixReference<ZabbixHost>> [[-Key] <string>] [-Interval <TimeSpan>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Start-ZbxWatch [-Name] <string> [-HostReference] <ZabbixReference<ZabbixHost>> [[-Key] <ZabbixItemKey>] [-Interval <TimeSpan>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### Group
@@ -90,7 +90,7 @@ The item key on -Host: that host's one item. A key Zabbix can't read is refused 
 
 | | |
 | --- | --- |
-| Type | `string` |
+| Type | `ZabbixItemKey` |
 | Parameter sets | Host |
 | Aliases | none |
 | Required | False |

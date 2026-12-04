@@ -25,8 +25,8 @@ public sealed class CopyZbxItemCommand : ZabbixServerCmdlet
 
     /// <summary>The item keys to copy, each checked against the key's grammar when it binds; every item on <c>-SourceHost</c> when omitted.</summary>
     [Parameter]
-    [ValidateZabbixText<ZabbixItemKey>]
-    public string[]? Key { get; set; }
+    [ZabbixValue<ZabbixItemKey>]
+    public ZabbixItemKey[]? Key { get; set; }
 
     /// <summary>The hosts to copy the items onto.</summary>
     [Parameter(Mandatory = true, Position = 1, ValueFromPipeline = true)]
@@ -72,13 +72,13 @@ public sealed class CopyZbxItemCommand : ZabbixServerCmdlet
         var itemParameters = new ZabbixItemGetParameters
         {
             HostIds = [sourceId],
-            Filter = Key is { Length: > 0 } ? new() { Key = [.. Key.Select(key => ZabbixItemKey.Parse(key))] } : null,
+            Filter = Key is { Length: > 0 } ? new() { Key = [.. Key] } : null,
         };
         IReadOnlyList<ZabbixItem> items = await ZabbixClient.Items.GetAsync(itemParameters, cancellationToken).ConfigureAwait(false);
-        foreach (string missing in (Key ?? []).Where(key => !items.Any(item => string.Equals(item.Key?.ToString(), key, StringComparison.Ordinal))))
+        foreach (ZabbixItemKey missing in (Key ?? []).Where(key => !items.Any(item => item.Key == key)))
         {
             ZabbixPipeline.Current?.Post(new ErrorWrite(new ErrorRecord(new ItemNotFoundException($"{SourceHost} has no item with the key '{missing}'"),
-                "ZabbixItemNotFound", ErrorCategory.ObjectNotFound, missing)));
+                "ZabbixItemNotFound", ErrorCategory.ObjectNotFound, missing.ToString())));
         }
         if (items.Count == 0) return [];
 
@@ -94,7 +94,7 @@ public sealed class CopyZbxItemCommand : ZabbixServerCmdlet
         if (Key is { Length: > 0 } && host["items"] is JsonArray exportedItems)
         {
             foreach (JsonNode? item in exportedItems.ToArray())
-                if (item?["key"]?.GetValue<string>() is not { } key || !Key.Contains(key, StringComparer.Ordinal)) exportedItems.Remove(item);
+                if (item?["key"]?.GetValue<string>() is not { } key || !Key.Any(wanted => string.Equals(wanted.ToString(), key, StringComparison.Ordinal))) exportedItems.Remove(item);
         }
 
         foreach (ZabbixHost target in targets)

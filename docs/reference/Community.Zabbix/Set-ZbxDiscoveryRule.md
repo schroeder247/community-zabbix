@@ -10,19 +10,19 @@ Changes a discovery rule.
 ### Pipeline (Default)
 
 ```
-Set-ZbxDiscoveryRule [-LifetimeType <ZabbixLowLevelDiscoveryLifetimeType>] [-Uuid <string>] [-NewName <string>] [-Type <ZabbixItemType>] [-Key <string>] [-Lifetime <string>] [-EnabledLifetimeType <ZabbixLowLevelDiscoveryEnabledLifetimeType>] [-EnabledLifetime <string>] [-Description <string>] [-Status <ZabbixItemStatus>] [-Preprocessing <ZabbixPreprocessingStepRequest[]>] [-LowLevelDiscoveryMacroPath <ZabbixDiscoveryRuleLowLevelDiscoveryMacroPathRequest[]>] [-Filter <ZabbixDiscoveryRuleFilterRequest>] [-Override <ZabbixDiscoveryRuleOverrideRequest[]>] [-Parameter <ZabbixDiscoveryRuleParameterRequest[]>] [-TypeParameters <string>] [-Timeout <string>] [-Delay <string>] [-UserName <string>] [-Password <SecureString>] [-MasterItemId <ulong>] [-InterfaceId <ulong>] [-Url <string>] [-QueryField <ZabbixDiscoveryRuleQueryFieldRequest[]>] [-RequestMethod <ZabbixHttpRequestMethod>] [-PostType <ZabbixItemPostType>] [-Posts <string>] [-Header <ZabbixDiscoveryRuleHeaderRequest[]>] [-StatusCodes <string>] [-FollowRedirects <bool>] [-RetrieveMode <ZabbixHttpTestRetrieveMode>] [-OutputFormat <ZabbixItemHttpOutputFormat>] [-HttpProxy <string>] [-AuthenticationType <int>] [-VerifyPeer <bool>] [-VerifyHost <bool>] [-SslCertificateFile <string>] [-SslKeyFile <string>] [-SslKeyPassword <SecureString>] [-AllowTraps <bool>] [-TrapperHosts <string>] [-IpmiSensor <string>] [-JmxEndpoint <string>] [-SnmpOid <string>] [-PublicKey <string>] [-PrivateKey <string>] [-TimeShift <string>] [-LookbackLimit <string>] [-Granularity <string>] [-Query <ZabbixDiscoveryRuleQueryRequest>] [-Credential <PSCredential>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxDiscoveryRule [-LifetimeType <ZabbixLowLevelDiscoveryLifetimeType>] [-Uuid <string>] [-NewName <string>] [-Type <ZabbixItemType>] [-Key <ZabbixItemKey>] [-Lifetime <ZabbixDuration>] [-EnabledLifetimeType <ZabbixLowLevelDiscoveryEnabledLifetimeType>] [-EnabledLifetime <ZabbixDuration>] [-Description <string>] [-Status <ZabbixItemStatus>] [-Preprocessing <ZabbixPreprocessingStepRequest[]>] [-LowLevelDiscoveryMacroPath <ZabbixDiscoveryRuleLowLevelDiscoveryMacroPathRequest[]>] [-Filter <ZabbixDiscoveryRuleFilterRequest>] [-Override <ZabbixDiscoveryRuleOverrideRequest[]>] [-Parameter <ZabbixDiscoveryRuleParameterRequest[]>] [-TypeParameters <string>] [-Timeout <ZabbixDuration>] [-Delay <ZabbixInterval>] [-UserName <string>] [-Password <SecureString>] [-MasterItemId <ulong>] [-InterfaceId <ulong>] [-Url <string>] [-QueryField <ZabbixDiscoveryRuleQueryFieldRequest[]>] [-RequestMethod <ZabbixHttpRequestMethod>] [-PostType <ZabbixItemPostType>] [-Posts <string>] [-Header <ZabbixDiscoveryRuleHeaderRequest[]>] [-StatusCodes <string>] [-FollowRedirects <bool>] [-RetrieveMode <ZabbixHttpTestRetrieveMode>] [-OutputFormat <ZabbixItemHttpOutputFormat>] [-HttpProxy <string>] [-AuthenticationType <int>] [-VerifyPeer <bool>] [-VerifyHost <bool>] [-SslCertificateFile <string>] [-SslKeyFile <string>] [-SslKeyPassword <SecureString>] [-AllowTraps <bool>] [-TrapperHosts <ZabbixPeer[]>] [-IpmiSensor <string>] [-JmxEndpoint <string>] [-SnmpOid <string>] [-PublicKey <string>] [-PrivateKey <string>] [-TimeShift <ZabbixDuration>] [-LookbackLimit <ZabbixDuration>] [-Granularity <ZabbixDuration>] [-Query <ZabbixDiscoveryRuleQueryRequest>] [-Credential <PSCredential>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### ByName
 
 ```
-Set-ZbxDiscoveryRule [-Name] <string[]> [-LifetimeType <ZabbixLowLevelDiscoveryLifetimeType>] [-Uuid <string>] [-NewName <string>] [-Type <ZabbixItemType>] [-Key <string>] [-Lifetime <string>] [-EnabledLifetimeType <ZabbixLowLevelDiscoveryEnabledLifetimeType>] [-EnabledLifetime <string>] [-Description <string>] [-Status <ZabbixItemStatus>] [-Preprocessing <ZabbixPreprocessingStepRequest[]>] [-LowLevelDiscoveryMacroPath <ZabbixDiscoveryRuleLowLevelDiscoveryMacroPathRequest[]>] [-Filter <ZabbixDiscoveryRuleFilterRequest>] [-Override <ZabbixDiscoveryRuleOverrideRequest[]>] [-Parameter <ZabbixDiscoveryRuleParameterRequest[]>] [-TypeParameters <string>] [-Timeout <string>] [-Delay <string>] [-UserName <string>] [-Password <SecureString>] [-MasterItemId <ulong>] [-InterfaceId <ulong>] [-Url <string>] [-QueryField <ZabbixDiscoveryRuleQueryFieldRequest[]>] [-RequestMethod <ZabbixHttpRequestMethod>] [-PostType <ZabbixItemPostType>] [-Posts <string>] [-Header <ZabbixDiscoveryRuleHeaderRequest[]>] [-StatusCodes <string>] [-FollowRedirects <bool>] [-RetrieveMode <ZabbixHttpTestRetrieveMode>] [-OutputFormat <ZabbixItemHttpOutputFormat>] [-HttpProxy <string>] [-AuthenticationType <int>] [-VerifyPeer <bool>] [-VerifyHost <bool>] [-SslCertificateFile <string>] [-SslKeyFile <string>] [-SslKeyPassword <SecureString>] [-AllowTraps <bool>] [-TrapperHosts <string>] [-IpmiSensor <string>] [-JmxEndpoint <string>] [-SnmpOid <string>] [-PublicKey <string>] [-PrivateKey <string>] [-TimeShift <string>] [-LookbackLimit <string>] [-Granularity <string>] [-Query <ZabbixDiscoveryRuleQueryRequest>] [-Credential <PSCredential>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxDiscoveryRule [-Name] <string[]> [-LifetimeType <ZabbixLowLevelDiscoveryLifetimeType>] [-Uuid <string>] [-NewName <string>] [-Type <ZabbixItemType>] [-Key <ZabbixItemKey>] [-Lifetime <ZabbixDuration>] [-EnabledLifetimeType <ZabbixLowLevelDiscoveryEnabledLifetimeType>] [-EnabledLifetime <ZabbixDuration>] [-Description <string>] [-Status <ZabbixItemStatus>] [-Preprocessing <ZabbixPreprocessingStepRequest[]>] [-LowLevelDiscoveryMacroPath <ZabbixDiscoveryRuleLowLevelDiscoveryMacroPathRequest[]>] [-Filter <ZabbixDiscoveryRuleFilterRequest>] [-Override <ZabbixDiscoveryRuleOverrideRequest[]>] [-Parameter <ZabbixDiscoveryRuleParameterRequest[]>] [-TypeParameters <string>] [-Timeout <ZabbixDuration>] [-Delay <ZabbixInterval>] [-UserName <string>] [-Password <SecureString>] [-MasterItemId <ulong>] [-InterfaceId <ulong>] [-Url <string>] [-QueryField <ZabbixDiscoveryRuleQueryFieldRequest[]>] [-RequestMethod <ZabbixHttpRequestMethod>] [-PostType <ZabbixItemPostType>] [-Posts <string>] [-Header <ZabbixDiscoveryRuleHeaderRequest[]>] [-StatusCodes <string>] [-FollowRedirects <bool>] [-RetrieveMode <ZabbixHttpTestRetrieveMode>] [-OutputFormat <ZabbixItemHttpOutputFormat>] [-HttpProxy <string>] [-AuthenticationType <int>] [-VerifyPeer <bool>] [-VerifyHost <bool>] [-SslCertificateFile <string>] [-SslKeyFile <string>] [-SslKeyPassword <SecureString>] [-AllowTraps <bool>] [-TrapperHosts <ZabbixPeer[]>] [-IpmiSensor <string>] [-JmxEndpoint <string>] [-SnmpOid <string>] [-PublicKey <string>] [-PrivateKey <string>] [-TimeShift <ZabbixDuration>] [-LookbackLimit <ZabbixDuration>] [-Granularity <ZabbixDuration>] [-Query <ZabbixDiscoveryRuleQueryRequest>] [-Credential <PSCredential>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Set-ZbxDiscoveryRule -Id <ulong[]> [-LifetimeType <ZabbixLowLevelDiscoveryLifetimeType>] [-Uuid <string>] [-NewName <string>] [-Type <ZabbixItemType>] [-Key <string>] [-Lifetime <string>] [-EnabledLifetimeType <ZabbixLowLevelDiscoveryEnabledLifetimeType>] [-EnabledLifetime <string>] [-Description <string>] [-Status <ZabbixItemStatus>] [-Preprocessing <ZabbixPreprocessingStepRequest[]>] [-LowLevelDiscoveryMacroPath <ZabbixDiscoveryRuleLowLevelDiscoveryMacroPathRequest[]>] [-Filter <ZabbixDiscoveryRuleFilterRequest>] [-Override <ZabbixDiscoveryRuleOverrideRequest[]>] [-Parameter <ZabbixDiscoveryRuleParameterRequest[]>] [-TypeParameters <string>] [-Timeout <string>] [-Delay <string>] [-UserName <string>] [-Password <SecureString>] [-MasterItemId <ulong>] [-InterfaceId <ulong>] [-Url <string>] [-QueryField <ZabbixDiscoveryRuleQueryFieldRequest[]>] [-RequestMethod <ZabbixHttpRequestMethod>] [-PostType <ZabbixItemPostType>] [-Posts <string>] [-Header <ZabbixDiscoveryRuleHeaderRequest[]>] [-StatusCodes <string>] [-FollowRedirects <bool>] [-RetrieveMode <ZabbixHttpTestRetrieveMode>] [-OutputFormat <ZabbixItemHttpOutputFormat>] [-HttpProxy <string>] [-AuthenticationType <int>] [-VerifyPeer <bool>] [-VerifyHost <bool>] [-SslCertificateFile <string>] [-SslKeyFile <string>] [-SslKeyPassword <SecureString>] [-AllowTraps <bool>] [-TrapperHosts <string>] [-IpmiSensor <string>] [-JmxEndpoint <string>] [-SnmpOid <string>] [-PublicKey <string>] [-PrivateKey <string>] [-TimeShift <string>] [-LookbackLimit <string>] [-Granularity <string>] [-Query <ZabbixDiscoveryRuleQueryRequest>] [-Credential <PSCredential>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxDiscoveryRule -Id <ulong[]> [-LifetimeType <ZabbixLowLevelDiscoveryLifetimeType>] [-Uuid <string>] [-NewName <string>] [-Type <ZabbixItemType>] [-Key <ZabbixItemKey>] [-Lifetime <ZabbixDuration>] [-EnabledLifetimeType <ZabbixLowLevelDiscoveryEnabledLifetimeType>] [-EnabledLifetime <ZabbixDuration>] [-Description <string>] [-Status <ZabbixItemStatus>] [-Preprocessing <ZabbixPreprocessingStepRequest[]>] [-LowLevelDiscoveryMacroPath <ZabbixDiscoveryRuleLowLevelDiscoveryMacroPathRequest[]>] [-Filter <ZabbixDiscoveryRuleFilterRequest>] [-Override <ZabbixDiscoveryRuleOverrideRequest[]>] [-Parameter <ZabbixDiscoveryRuleParameterRequest[]>] [-TypeParameters <string>] [-Timeout <ZabbixDuration>] [-Delay <ZabbixInterval>] [-UserName <string>] [-Password <SecureString>] [-MasterItemId <ulong>] [-InterfaceId <ulong>] [-Url <string>] [-QueryField <ZabbixDiscoveryRuleQueryFieldRequest[]>] [-RequestMethod <ZabbixHttpRequestMethod>] [-PostType <ZabbixItemPostType>] [-Posts <string>] [-Header <ZabbixDiscoveryRuleHeaderRequest[]>] [-StatusCodes <string>] [-FollowRedirects <bool>] [-RetrieveMode <ZabbixHttpTestRetrieveMode>] [-OutputFormat <ZabbixItemHttpOutputFormat>] [-HttpProxy <string>] [-AuthenticationType <int>] [-VerifyPeer <bool>] [-VerifyHost <bool>] [-SslCertificateFile <string>] [-SslKeyFile <string>] [-SslKeyPassword <SecureString>] [-AllowTraps <bool>] [-TrapperHosts <ZabbixPeer[]>] [-IpmiSensor <string>] [-JmxEndpoint <string>] [-SnmpOid <string>] [-PublicKey <string>] [-PrivateKey <string>] [-TimeShift <ZabbixDuration>] [-LookbackLimit <ZabbixDuration>] [-Granularity <ZabbixDuration>] [-Query <ZabbixDiscoveryRuleQueryRequest>] [-Credential <PSCredential>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -145,7 +145,7 @@ Item key of the discovery rule; it must be unique on the host or template.
 
 | | |
 | --- | --- |
-| Type | `string` |
+| Type | `ZabbixItemKey` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -160,7 +160,7 @@ How long entities that are no longer discovered are kept before deletion, as a t
 
 | | |
 | --- | --- |
-| Type | `string` |
+| Type | `ZabbixDuration` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -190,7 +190,7 @@ How long entities that are no longer discovered stay enabled before they are dis
 
 | | |
 | --- | --- |
-| Type | `string` |
+| Type | `ZabbixDuration` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -325,7 +325,7 @@ Timeout for collecting the data, as a time unit from 1 to 600 seconds with user 
 
 | | |
 | --- | --- |
-| Type | `string` |
+| Type | `ZabbixDuration` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -340,7 +340,7 @@ Update interval, as a time unit with a suffix (30s, 1m) or a user macro, optiona
 
 | | |
 | --- | --- |
-| Type | `string` |
+| Type | `ZabbixInterval` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -685,7 +685,7 @@ Comma-separated IP addresses, CIDR ranges or DNS names allowed to send data to Z
 
 | | |
 | --- | --- |
-| Type | `string` |
+| Type | `ZabbixPeer[]` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -775,7 +775,7 @@ How far a telemetry query rule shifts its processing window back from the curren
 
 | | |
 | --- | --- |
-| Type | `string` |
+| Type | `ZabbixDuration` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -790,7 +790,7 @@ How far back a telemetry query rule looks for data when earlier checks are missi
 
 | | |
 | --- | --- |
-| Type | `string` |
+| Type | `ZabbixDuration` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -805,7 +805,7 @@ The fixed length of each aggregation bucket in the processing window of a teleme
 
 | | |
 | --- | --- |
-| Type | `string` |
+| Type | `ZabbixDuration` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -919,8 +919,10 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 ## INPUTS
 
 - `ZabbixLowLevelDiscoveryLifetimeType`: Bound to -LifetimeType (ByPropertyName). The low level discovery lifetime type values: ZBX_LLD_DELETE_* in defines.inc.php.
-- `string`: Bound to -Uuid (ByPropertyName), -NewName (ByPropertyName), -Key (ByPropertyName), -Lifetime (ByPropertyName), -EnabledLifetime (ByPropertyName), -Description (ByPropertyName), -TypeParameters (ByPropertyName), -Timeout (ByPropertyName), -Delay (ByPropertyName), -UserName (ByPropertyName), -Url (ByPropertyName), -Posts (ByPropertyName), -StatusCodes (ByPropertyName), -HttpProxy (ByPropertyName), -SslCertificateFile (ByPropertyName), -SslKeyFile (ByPropertyName), -TrapperHosts (ByPropertyName), -IpmiSensor (ByPropertyName), -JmxEndpoint (ByPropertyName), -SnmpOid (ByPropertyName), -PublicKey (ByPropertyName), -PrivateKey (ByPropertyName), -TimeShift (ByPropertyName), -LookbackLimit (ByPropertyName), -Granularity (ByPropertyName). Text.
+- `string`: Bound to -Uuid (ByPropertyName), -NewName (ByPropertyName), -Description (ByPropertyName), -TypeParameters (ByPropertyName), -UserName (ByPropertyName), -Url (ByPropertyName), -Posts (ByPropertyName), -StatusCodes (ByPropertyName), -HttpProxy (ByPropertyName), -SslCertificateFile (ByPropertyName), -SslKeyFile (ByPropertyName), -IpmiSensor (ByPropertyName), -JmxEndpoint (ByPropertyName), -SnmpOid (ByPropertyName), -PublicKey (ByPropertyName), -PrivateKey (ByPropertyName). Text.
 - `ZabbixItemType`: Bound to -Type (ByPropertyName). The item type values: ITEM_TYPE_* in defines.inc.php.
+- `ZabbixItemKey`: Bound to -Key (ByPropertyName). Represents a Zabbix item key: its text, verbatim, with a parsed view of its name and parameters.
+- `ZabbixDuration`: Bound to -Lifetime (ByPropertyName), -EnabledLifetime (ByPropertyName), -Timeout (ByPropertyName), -TimeShift (ByPropertyName), -LookbackLimit (ByPropertyName), -Granularity (ByPropertyName). Represents a length of time as Zabbix spells it: how long an item's history and trends are kept, how long a check or a script may take, how long an escalation step or a session lasts.
 - `ZabbixLowLevelDiscoveryEnabledLifetimeType`: Bound to -EnabledLifetimeType (ByPropertyName). The low level discovery enabled lifetime type values: ZBX_LLD_DISABLE_* in defines.inc.php.
 - `ZabbixItemStatus`: Bound to -Status (ByPropertyName). The item status values: ITEM_STATUS_* in defines.inc.php.
 - `ZabbixPreprocessingStepRequest[]`: Bound to -Preprocessing (ByPropertyName). A preprocessing step to set on an item, an item prototype or a discovery rule.
@@ -928,6 +930,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 - `ZabbixDiscoveryRuleFilterRequest`: Bound to -Filter (ByPropertyName). filter of a ZabbixDiscoveryRuleCreateRequest.
 - `ZabbixDiscoveryRuleOverrideRequest[]`: Bound to -Override (ByPropertyName). overrides of a ZabbixDiscoveryRuleCreateRequest.
 - `ZabbixDiscoveryRuleParameterRequest[]`: Bound to -Parameter (ByPropertyName). parameters of a ZabbixDiscoveryRuleCreateRequest.
+- `ZabbixInterval`: Bound to -Delay (ByPropertyName). Represents an update interval as Zabbix spells it: how often an item, an item prototype or a discovery rule is checked.
 - `ulong`: Bound to -MasterItemId (ByPropertyName), -InterfaceId (ByPropertyName).
 - `ZabbixDiscoveryRuleQueryFieldRequest[]`: Bound to -QueryField (ByPropertyName). query_fields of a ZabbixDiscoveryRuleCreateRequest.
 - `ZabbixHttpRequestMethod`: Bound to -RequestMethod (ByPropertyName). The HTTP request method values: HTTPCHECK_REQUEST_* in defines.inc.php.
@@ -937,6 +940,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 - `ZabbixHttpTestRetrieveMode`: Bound to -RetrieveMode (ByPropertyName). The HTTP test retrieve mode values: HTTPTEST_STEP_RETRIEVE_MODE_* in defines.inc.php.
 - `ZabbixItemHttpOutputFormat`: Bound to -OutputFormat (ByPropertyName). The item HTTP output format values: HTTPCHECK_STORE_* in defines.inc.php.
 - `int`: Bound to -AuthenticationType (ByPropertyName). A number.
+- `ZabbixPeer[]`: Bound to -TrapperHosts (ByPropertyName). Represents a host that may connect, as one entry of Zabbix's list of them: an address, a block of addresses, a DNS name or a macro.
 - `ZabbixDiscoveryRuleQueryRequest`: Bound to -Query (ByPropertyName). query of a ZabbixDiscoveryRuleCreateRequest.
 
 ## OUTPUTS

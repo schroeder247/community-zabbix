@@ -10,19 +10,19 @@ Changes a proxy.
 ### Pipeline (Default)
 
 ```
-Set-ZbxProxy [-ProxyGroup <ZabbixReference<ZabbixProxyGroup>>] [-OperatingMode <ZabbixProxyOperatingMode>] [-CustomTimeouts <bool>] [-NewName <string>] [-LocalAddress <string>] [-LocalPort <string>] [-Description <string>] [-AllowedAddresses <string>] [-Address <string>] [-Port <string>] [-TlsConnect <ZabbixTlsConnectMode>] [-TlsAccept <ZabbixTlsAcceptModes>] [-TlsPskIdentity <string>] [-TlsPsk <SecureString>] [-TlsIssuer <string>] [-TlsSubject <string>] [-TimeoutZabbixAgent <string>] [-TimeoutSimpleCheck <string>] [-TimeoutSnmpAgent <string>] [-TimeoutExternalCheck <string>] [-TimeoutDbMonitor <string>] [-TimeoutHttpAgent <string>] [-TimeoutSshAgent <string>] [-TimeoutTelnetAgent <string>] [-TimeoutScript <string>] [-TimeoutBrowser <string>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Apm <ZabbixProxyApmRequest>] [-TimeoutTelemetryQuery <string>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxProxy [-ProxyGroup <ZabbixReference<ZabbixProxyGroup>>] [-OperatingMode <ZabbixProxyOperatingMode>] [-CustomTimeouts <bool>] [-NewName <string>] [-LocalAddress <string>] [-LocalPort <ZabbixPort>] [-Description <string>] [-AllowedAddresses <string>] [-Address <string>] [-Port <ZabbixPort>] [-TlsConnect <ZabbixTlsConnectMode>] [-TlsAccept <ZabbixTlsAcceptModes>] [-TlsPskIdentity <string>] [-TlsPsk <SecureString>] [-TlsIssuer <string>] [-TlsSubject <string>] [-TimeoutZabbixAgent <ZabbixDuration>] [-TimeoutSimpleCheck <ZabbixDuration>] [-TimeoutSnmpAgent <ZabbixDuration>] [-TimeoutExternalCheck <ZabbixDuration>] [-TimeoutDbMonitor <ZabbixDuration>] [-TimeoutHttpAgent <ZabbixDuration>] [-TimeoutSshAgent <ZabbixDuration>] [-TimeoutTelnetAgent <ZabbixDuration>] [-TimeoutScript <ZabbixDuration>] [-TimeoutBrowser <ZabbixDuration>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Apm <ZabbixProxyApmRequest>] [-TimeoutTelemetryQuery <ZabbixDuration>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### ByName
 
 ```
-Set-ZbxProxy [-Name] <string[]> [-ProxyGroup <ZabbixReference<ZabbixProxyGroup>>] [-OperatingMode <ZabbixProxyOperatingMode>] [-CustomTimeouts <bool>] [-NewName <string>] [-LocalAddress <string>] [-LocalPort <string>] [-Description <string>] [-AllowedAddresses <string>] [-Address <string>] [-Port <string>] [-TlsConnect <ZabbixTlsConnectMode>] [-TlsAccept <ZabbixTlsAcceptModes>] [-TlsPskIdentity <string>] [-TlsPsk <SecureString>] [-TlsIssuer <string>] [-TlsSubject <string>] [-TimeoutZabbixAgent <string>] [-TimeoutSimpleCheck <string>] [-TimeoutSnmpAgent <string>] [-TimeoutExternalCheck <string>] [-TimeoutDbMonitor <string>] [-TimeoutHttpAgent <string>] [-TimeoutSshAgent <string>] [-TimeoutTelnetAgent <string>] [-TimeoutScript <string>] [-TimeoutBrowser <string>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Apm <ZabbixProxyApmRequest>] [-TimeoutTelemetryQuery <string>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxProxy [-Name] <string[]> [-ProxyGroup <ZabbixReference<ZabbixProxyGroup>>] [-OperatingMode <ZabbixProxyOperatingMode>] [-CustomTimeouts <bool>] [-NewName <string>] [-LocalAddress <string>] [-LocalPort <ZabbixPort>] [-Description <string>] [-AllowedAddresses <string>] [-Address <string>] [-Port <ZabbixPort>] [-TlsConnect <ZabbixTlsConnectMode>] [-TlsAccept <ZabbixTlsAcceptModes>] [-TlsPskIdentity <string>] [-TlsPsk <SecureString>] [-TlsIssuer <string>] [-TlsSubject <string>] [-TimeoutZabbixAgent <ZabbixDuration>] [-TimeoutSimpleCheck <ZabbixDuration>] [-TimeoutSnmpAgent <ZabbixDuration>] [-TimeoutExternalCheck <ZabbixDuration>] [-TimeoutDbMonitor <ZabbixDuration>] [-TimeoutHttpAgent <ZabbixDuration>] [-TimeoutSshAgent <ZabbixDuration>] [-TimeoutTelnetAgent <ZabbixDuration>] [-TimeoutScript <ZabbixDuration>] [-TimeoutBrowser <ZabbixDuration>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Apm <ZabbixProxyApmRequest>] [-TimeoutTelemetryQuery <ZabbixDuration>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Set-ZbxProxy -Id <ulong[]> [-ProxyGroup <ZabbixReference<ZabbixProxyGroup>>] [-OperatingMode <ZabbixProxyOperatingMode>] [-CustomTimeouts <bool>] [-NewName <string>] [-LocalAddress <string>] [-LocalPort <string>] [-Description <string>] [-AllowedAddresses <string>] [-Address <string>] [-Port <string>] [-TlsConnect <ZabbixTlsConnectMode>] [-TlsAccept <ZabbixTlsAcceptModes>] [-TlsPskIdentity <string>] [-TlsPsk <SecureString>] [-TlsIssuer <string>] [-TlsSubject <string>] [-TimeoutZabbixAgent <string>] [-TimeoutSimpleCheck <string>] [-TimeoutSnmpAgent <string>] [-TimeoutExternalCheck <string>] [-TimeoutDbMonitor <string>] [-TimeoutHttpAgent <string>] [-TimeoutSshAgent <string>] [-TimeoutTelnetAgent <string>] [-TimeoutScript <string>] [-TimeoutBrowser <string>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Apm <ZabbixProxyApmRequest>] [-TimeoutTelemetryQuery <string>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxProxy -Id <ulong[]> [-ProxyGroup <ZabbixReference<ZabbixProxyGroup>>] [-OperatingMode <ZabbixProxyOperatingMode>] [-CustomTimeouts <bool>] [-NewName <string>] [-LocalAddress <string>] [-LocalPort <ZabbixPort>] [-Description <string>] [-AllowedAddresses <string>] [-Address <string>] [-Port <ZabbixPort>] [-TlsConnect <ZabbixTlsConnectMode>] [-TlsAccept <ZabbixTlsAcceptModes>] [-TlsPskIdentity <string>] [-TlsPsk <SecureString>] [-TlsIssuer <string>] [-TlsSubject <string>] [-TimeoutZabbixAgent <ZabbixDuration>] [-TimeoutSimpleCheck <ZabbixDuration>] [-TimeoutSnmpAgent <ZabbixDuration>] [-TimeoutExternalCheck <ZabbixDuration>] [-TimeoutDbMonitor <ZabbixDuration>] [-TimeoutHttpAgent <ZabbixDuration>] [-TimeoutSshAgent <ZabbixDuration>] [-TimeoutTelnetAgent <ZabbixDuration>] [-TimeoutScript <ZabbixDuration>] [-TimeoutBrowser <ZabbixDuration>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Apm <ZabbixProxyApmRequest>] [-TimeoutTelemetryQuery <ZabbixDuration>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -178,7 +178,7 @@ Port that active agents use to connect to the proxy when it belongs to a proxy g
 
 | | |
 | --- | --- |
-| Type | `string` |
+| Type | `ZabbixPort` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -238,7 +238,7 @@ Port of a passive proxy that the server connects to; user macros allowed. Defaul
 
 | | |
 | --- | --- |
-| Type | `string` |
+| Type | `ZabbixPort` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -343,7 +343,7 @@ Timeout for Zabbix agent checks processed by the proxy, from 1 to 600 seconds wi
 
 | | |
 | --- | --- |
-| Type | `string` |
+| Type | `ZabbixDuration` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -358,7 +358,7 @@ Timeout for simple checks processed by the proxy, from 1 to 600 seconds with use
 
 | | |
 | --- | --- |
-| Type | `string` |
+| Type | `ZabbixDuration` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -373,7 +373,7 @@ Timeout for SNMP agent checks processed by the proxy, from 1 to 600 seconds with
 
 | | |
 | --- | --- |
-| Type | `string` |
+| Type | `ZabbixDuration` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -388,7 +388,7 @@ Timeout for external checks processed by the proxy, from 1 to 600 seconds with u
 
 | | |
 | --- | --- |
-| Type | `string` |
+| Type | `ZabbixDuration` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -403,7 +403,7 @@ Timeout for database monitor checks processed by the proxy, from 1 to 600 second
 
 | | |
 | --- | --- |
-| Type | `string` |
+| Type | `ZabbixDuration` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -418,7 +418,7 @@ Timeout for HTTP agent checks processed by the proxy, from 1 to 600 seconds with
 
 | | |
 | --- | --- |
-| Type | `string` |
+| Type | `ZabbixDuration` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -433,7 +433,7 @@ Timeout for SSH agent checks processed by the proxy, from 1 to 600 seconds with 
 
 | | |
 | --- | --- |
-| Type | `string` |
+| Type | `ZabbixDuration` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -448,7 +448,7 @@ Timeout for Telnet agent checks processed by the proxy, from 1 to 600 seconds wi
 
 | | |
 | --- | --- |
-| Type | `string` |
+| Type | `ZabbixDuration` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -463,7 +463,7 @@ Timeout for script items processed by the proxy, from 1 to 600 seconds with user
 
 | | |
 | --- | --- |
-| Type | `string` |
+| Type | `ZabbixDuration` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -478,7 +478,7 @@ Timeout for browser items processed by the proxy, from 1 to 600 seconds with use
 
 | | |
 | --- | --- |
-| Type | `string` |
+| Type | `ZabbixDuration` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -523,7 +523,7 @@ Timeout for telemetry query items processed by the proxy, from 1 to 600 seconds 
 
 | | |
 | --- | --- |
-| Type | `string` |
+| Type | `ZabbixDuration` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -609,9 +609,11 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 - `ZabbixReference<ZabbixProxyGroup>`: Bound to -ProxyGroup (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixProxyOperatingMode`: Bound to -OperatingMode (ByPropertyName). The proxy operating mode values: PROXY_OPERATING_MODE_* in defines.inc.php.
 - `bool`: Bound to -CustomTimeouts (ByPropertyName). True or false.
-- `string`: Bound to -NewName (ByPropertyName), -LocalAddress (ByPropertyName), -LocalPort (ByPropertyName), -Description (ByPropertyName), -AllowedAddresses (ByPropertyName), -Address (ByPropertyName), -Port (ByPropertyName), -TlsPskIdentity (ByPropertyName), -TlsIssuer (ByPropertyName), -TlsSubject (ByPropertyName), -TimeoutZabbixAgent (ByPropertyName), -TimeoutSimpleCheck (ByPropertyName), -TimeoutSnmpAgent (ByPropertyName), -TimeoutExternalCheck (ByPropertyName), -TimeoutDbMonitor (ByPropertyName), -TimeoutHttpAgent (ByPropertyName), -TimeoutSshAgent (ByPropertyName), -TimeoutTelnetAgent (ByPropertyName), -TimeoutScript (ByPropertyName), -TimeoutBrowser (ByPropertyName), -TimeoutTelemetryQuery (ByPropertyName). Text.
+- `string`: Bound to -NewName (ByPropertyName), -LocalAddress (ByPropertyName), -Description (ByPropertyName), -AllowedAddresses (ByPropertyName), -Address (ByPropertyName), -TlsPskIdentity (ByPropertyName), -TlsIssuer (ByPropertyName), -TlsSubject (ByPropertyName). Text.
+- `ZabbixPort`: Bound to -LocalPort (ByPropertyName), -Port (ByPropertyName). Represents a port as Zabbix takes it: a number from 0 to 65535, or a macro that holds one, where the field takes a macro.
 - `ZabbixTlsConnectMode`: Bound to -TlsConnect (ByPropertyName). How a connection is protected: Zabbix's TLSConnect, which an agent, a proxy and the wire client connect with, and the tls_connect of a host or proxy in the API.
 - `ZabbixTlsAcceptModes`: Bound to -TlsAccept (ByPropertyName). The connections a host or proxy accepts: a set of HOST_ENCRYPTION_* bits.
+- `ZabbixDuration`: Bound to -TimeoutZabbixAgent (ByPropertyName), -TimeoutSimpleCheck (ByPropertyName), -TimeoutSnmpAgent (ByPropertyName), -TimeoutExternalCheck (ByPropertyName), -TimeoutDbMonitor (ByPropertyName), -TimeoutHttpAgent (ByPropertyName), -TimeoutSshAgent (ByPropertyName), -TimeoutTelnetAgent (ByPropertyName), -TimeoutScript (ByPropertyName), -TimeoutBrowser (ByPropertyName), -TimeoutTelemetryQuery (ByPropertyName). Represents a length of time as Zabbix spells it: how long an item's history and trends are kept, how long a check or a script may take, how long an escalation step or a session lasts.
 - `ZabbixReference<ZabbixHost>[]`: Bound to -HostReference (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixProxyApmRequest`: Bound to -Apm (ByPropertyName). How a proxy collects application performance monitoring data.
 

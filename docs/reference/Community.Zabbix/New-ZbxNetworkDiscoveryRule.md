@@ -10,13 +10,13 @@ Creates a network discovery rule.
 ### Fields (Default)
 
 ```
-New-ZbxNetworkDiscoveryRule [-Name] <string> [-IPRange] <string> [-Proxy <ZabbixReference<ZabbixProxy>>] [-Delay <string>] [-Status <ZabbixNetworkDiscoveryRuleStatus>] [-ConcurrencyMax <int>] [-Check <ZabbixNetworkDiscoveryCheckRequest[]>] [-Snmpv3AuthenticationPassphrase <SecureString>] [-Snmpv3PrivacyPassphrase <SecureString>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxNetworkDiscoveryRule [-Name] <string> [-IPRange] <string> [-Proxy <ZabbixReference<ZabbixProxy>>] [-Delay <ZabbixDuration>] [-Status <ZabbixNetworkDiscoveryRuleStatus>] [-ConcurrencyMax <int>] [-Check <ZabbixNetworkDiscoveryCheckRequest[]>] [-Snmpv3AuthenticationPassphrase <SecureString>] [-Snmpv3PrivacyPassphrase <SecureString>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### AdditionalProperty
 
 ```
-New-ZbxNetworkDiscoveryRule [[-Name] <string>] [[-IPRange] <string>] [-Proxy <ZabbixReference<ZabbixProxy>>] [-Delay <string>] [-Status <ZabbixNetworkDiscoveryRuleStatus>] [-ConcurrencyMax <int>] [-Check <ZabbixNetworkDiscoveryCheckRequest[]>] [-Snmpv3AuthenticationPassphrase <SecureString>] [-Snmpv3PrivacyPassphrase <SecureString>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxNetworkDiscoveryRule [[-Name] <string>] [[-IPRange] <string>] [-Proxy <ZabbixReference<ZabbixProxy>>] [-Delay <ZabbixDuration>] [-Status <ZabbixNetworkDiscoveryRuleStatus>] [-ConcurrencyMax <int>] [-Check <ZabbixNetworkDiscoveryCheckRequest[]>] [-Snmpv3AuthenticationPassphrase <SecureString>] [-Snmpv3PrivacyPassphrase <SecureString>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -129,7 +129,7 @@ How often the rule runs, as a time unit with a suffix (30s, 1h) or a user macro.
 
 | | |
 | --- | --- |
-| Type | `string` |
+| Type | `ZabbixDuration` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -273,7 +273,8 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 ## INPUTS
 
 - `ZabbixReference<ZabbixProxy>`: Bound to -Proxy (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
-- `string`: Bound to -Name (ByPropertyName), -IPRange (ByPropertyName), -Delay (ByPropertyName). Text.
+- `string`: Bound to -Name (ByPropertyName), -IPRange (ByPropertyName). Text.
+- `ZabbixDuration`: Bound to -Delay (ByPropertyName). Represents a length of time as Zabbix spells it: how long an item's history and trends are kept, how long a check or a script may take, how long an escalation step or a session lasts.
 - `ZabbixNetworkDiscoveryRuleStatus`: Bound to -Status (ByPropertyName). The network discovery rule status values: DRULE_STATUS_* in defines.inc.php.
 - `int`: Bound to -ConcurrencyMax (ByPropertyName). A number.
 - `ZabbixNetworkDiscoveryCheckRequest[]`: Bound to -Check (ByPropertyName). Network discovery check request class.

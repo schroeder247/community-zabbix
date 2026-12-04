@@ -8,7 +8,7 @@ Sends values to a server's or proxy's trapper, as zabbix_sender does.
 ## SYNTAX
 
 ```
-Send-ZbxData [-HostName] <string> [-Key] <string> [-Value] <string> [-Clock <DateTimeOffset>] [-Ns <int>] [-Server <DnsEndPoint[]>] [-Force] [-MaximumRetryCount <int>] [-RetryIntervalSec <int>] [-Tls <ZabbixTlsConnectMode>] [-PskIdentity <string>] [-Psk <SecureString>] [-Certificate <string>] [-CertificateKey <string>] [-CertificateAuthority <string>] [-CertificateRevocationList <string>] [-ServerIssuer <string>] [-ServerSubject <string>] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Send-ZbxData [-HostName] <string> [-Key] <ZabbixItemKey> [-Value] <string> [-Clock <DateTimeOffset>] [-Ns <int>] [-Server <DnsEndPoint[]>] [-Force] [-MaximumRetryCount <int>] [-RetryIntervalSec <int>] [-Tls <ZabbixTlsConnectMode>] [-PskIdentity <string>] [-Psk <SecureString>] [-Certificate <string>] [-CertificateKey <string>] [-CertificateAuthority <string>] [-CertificateRevocationList <string>] [-ServerIssuer <string>] [-ServerSubject <string>] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -96,7 +96,7 @@ The item key (system.cpu.load[all,avg1]), checked against the key's grammar when
 
 | | |
 | --- | --- |
-| Type | `string` |
+| Type | `ZabbixItemKey` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | True |
@@ -374,7 +374,8 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `string`: Bound to -HostName (ByPropertyName), -Key (ByPropertyName), -Value (ByPropertyName). Text.
+- `string`: Bound to -HostName (ByPropertyName), -Value (ByPropertyName). Text.
+- `ZabbixItemKey`: Bound to -Key (ByPropertyName). Represents a Zabbix item key: its text, verbatim, with a parsed view of its name and parameters.
 - `DateTimeOffset`: Bound to -Clock (ByPropertyName).
 - `int`: Bound to -Ns (ByPropertyName). A number.
 

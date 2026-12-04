@@ -10,13 +10,13 @@ Creates a proxy group.
 ### Fields (Default)
 
 ```
-New-ZbxProxyGroup [-Name] <string> [-FailoverDelay <string>] [-MinOnline <string>] [-Description <string>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxProxyGroup [-Name] <string> [-FailoverDelay <ZabbixDuration>] [-MinOnline <string>] [-Description <string>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### AdditionalProperty
 
 ```
-New-ZbxProxyGroup [[-Name] <string>] [-FailoverDelay <string>] [-MinOnline <string>] [-Description <string>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxProxyGroup [[-Name] <string>] [-FailoverDelay <ZabbixDuration>] [-MinOnline <string>] [-Description <string>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -56,7 +56,7 @@ How long a proxy in the group may go without contacting the server before it cou
 
 | | |
 | --- | --- |
-| Type | `string` |
+| Type | `ZabbixDuration` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -154,7 +154,8 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `string`: Bound to -Name (ByPropertyName), -FailoverDelay (ByPropertyName), -MinOnline (ByPropertyName), -Description (ByPropertyName). Text.
+- `string`: Bound to -Name (ByPropertyName), -MinOnline (ByPropertyName), -Description (ByPropertyName). Text.
+- `ZabbixDuration`: Bound to -FailoverDelay (ByPropertyName). Represents a length of time as Zabbix spells it: how long an item's history and trends are kept, how long a check or a script may take, how long an escalation step or a session lasts.
 
 ## OUTPUTS
 

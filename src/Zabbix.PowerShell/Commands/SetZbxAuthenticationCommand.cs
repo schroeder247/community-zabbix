@@ -49,7 +49,7 @@ public sealed class SetZbxAuthenticationCommand : ZabbixSingletonSetCmdlet<Zabbi
     public ZabbixReference<ZabbixUserGroup>? DisabledUserGroup { get; set; }
 
     /// <summary>How often JIT-provisioned users are refreshed (<c>jit_provision_interval</c>).</summary>
-    [Parameter, ZabbixText<ZabbixDuration>, ValidateZabbixText<ZabbixDuration>] public string? JitProvisionInterval { get; set; }
+    [Parameter, ZabbixValue<ZabbixDuration>] public ZabbixDuration? JitProvisionInterval { get; set; }
 
     /// <summary>Whether SAML just-in-time provisioning is enabled (<c>saml_jit_status</c>).</summary>
     [Parameter] public bool? SamlJitStatus { get; set; }
@@ -106,7 +106,7 @@ public sealed class SetZbxAuthenticationCommand : ZabbixSingletonSetCmdlet<Zabbi
         PasswordMinLength = PasswordMinLength,
         PasswordCheckRules = PasswordCheckRules,
         DisabledUserGroupId = _disabledUserGroupId,
-        JitProvisionInterval = JitProvisionInterval is null ? null : ZabbixDuration.Parse(JitProvisionInterval),
+        JitProvisionInterval = JitProvisionInterval,
         SamlJitStatus = SamlJitStatus,
         LdapJitStatus = LdapJitStatus,
         MfaStatus = MfaStatus,

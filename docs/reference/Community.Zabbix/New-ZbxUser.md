@@ -10,13 +10,13 @@ Creates a user.
 ### Fields (Default)
 
 ```
-New-ZbxUser [-UserName] <string> [-FirstName <string>] [-LastName <string>] [-Password <SecureString>] [-Url <string>] [-AutoLogin <bool>] [-AutoLogout <string>] [-Language <string>] [-Refresh <string>] [-Theme <string>] [-RowsPerPage <int>] [-Timezone <string>] [-Role <ZabbixReference<ZabbixRole>>] [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>] [-Media <ZabbixUserMediaRequest[]>] [-DefaultMaintenancePeriod <string>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxUser [-UserName] <string> [-FirstName <string>] [-LastName <string>] [-Password <SecureString>] [-Url <string>] [-AutoLogin <bool>] [-AutoLogout <ZabbixDuration>] [-Language <string>] [-Refresh <ZabbixDuration>] [-Theme <string>] [-RowsPerPage <int>] [-Timezone <string>] [-Role <ZabbixReference<ZabbixRole>>] [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>] [-Media <ZabbixUserMediaRequest[]>] [-DefaultMaintenancePeriod <ZabbixDuration>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### AdditionalProperty
 
 ```
-New-ZbxUser [[-UserName] <string>] [-FirstName <string>] [-LastName <string>] [-Password <SecureString>] [-Url <string>] [-AutoLogin <bool>] [-AutoLogout <string>] [-Language <string>] [-Refresh <string>] [-Theme <string>] [-RowsPerPage <int>] [-Timezone <string>] [-Role <ZabbixReference<ZabbixRole>>] [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>] [-Media <ZabbixUserMediaRequest[]>] [-DefaultMaintenancePeriod <string>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxUser [[-UserName] <string>] [-FirstName <string>] [-LastName <string>] [-Password <SecureString>] [-Url <string>] [-AutoLogin <bool>] [-AutoLogout <ZabbixDuration>] [-Language <string>] [-Refresh <ZabbixDuration>] [-Theme <string>] [-RowsPerPage <int>] [-Timezone <string>] [-Role <ZabbixReference<ZabbixRole>>] [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>] [-Media <ZabbixUserMediaRequest[]>] [-DefaultMaintenancePeriod <ZabbixDuration>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -157,7 +157,7 @@ Idle time after which the user session expires, in seconds or with a time suffix
 
 | | |
 | --- | --- |
-| Type | `string` |
+| Type | `ZabbixDuration` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -187,7 +187,7 @@ Automatic page refresh period, in seconds or with a time suffix, up to 1 hour. D
 
 | | |
 | --- | --- |
-| Type | `string` |
+| Type | `ZabbixDuration` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -292,7 +292,7 @@ Default duration offered when this user creates a maintenance, from 5 minutes to
 
 | | |
 | --- | --- |
-| Type | `string` |
+| Type | `ZabbixDuration` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -360,8 +360,9 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `string`: Bound to -UserName (ByPropertyName), -FirstName (ByPropertyName), -LastName (ByPropertyName), -Url (ByPropertyName), -AutoLogout (ByPropertyName), -Language (ByPropertyName), -Refresh (ByPropertyName), -Theme (ByPropertyName), -Timezone (ByPropertyName), -DefaultMaintenancePeriod (ByPropertyName). Text.
+- `string`: Bound to -UserName (ByPropertyName), -FirstName (ByPropertyName), -LastName (ByPropertyName), -Url (ByPropertyName), -Language (ByPropertyName), -Theme (ByPropertyName), -Timezone (ByPropertyName). Text.
 - `bool`: Bound to -AutoLogin (ByPropertyName). True or false.
+- `ZabbixDuration`: Bound to -AutoLogout (ByPropertyName), -Refresh (ByPropertyName), -DefaultMaintenancePeriod (ByPropertyName). Represents a length of time as Zabbix spells it: how long an item's history and trends are kept, how long a check or a script may take, how long an escalation step or a session lasts.
 - `int`: Bound to -RowsPerPage (ByPropertyName). A number.
 - `ZabbixReference<ZabbixRole>`: Bound to -Role (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixReference<ZabbixUserGroup>[]`: Bound to -UserGroup (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.

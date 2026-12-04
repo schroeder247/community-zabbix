@@ -370,9 +370,11 @@ public sealed class ParameterShapeTests
     [Fact]
     public void A_parameter_name_means_one_type_in_all_three_modules()
     {
-        // A generated New-/Set- field of the same name is the API's own text ("3s", "{$TIMEOUT}"), never this shape.
+        // A generated New-/Set- field of the same name is the API's own value in its grammar ("3s", "{$TIMEOUT}"), the SDK's
+        // type bound through ZabbixValueAttribute<T>, never this shape.
         string[] split = [.. Parameters()
-            .Where(parameter => SharedShapes.Contains(parameter.Parameter.Name) && parameter.Parameter.PropertyType != typeof(string))
+            .Where(parameter => SharedShapes.Contains(parameter.Parameter.Name) && parameter.Parameter.PropertyType != typeof(string)
+                && Generic(parameter.Parameter, typeof(ZabbixValueAttribute<>)) is null)
             .GroupBy(parameter => parameter.Parameter.Name)
             .Where(group => group.Select(parameter => Nullable.GetUnderlyingType(parameter.Parameter.PropertyType) ?? parameter.Parameter.PropertyType).Distinct().Count() > 1)
             .Select(group => $"{group.Key}: {string.Join(", ", group.Select(parameter => $"{parameter.Cmdlet.Name} {parameter.Parameter.PropertyType.Name}"))}")];
@@ -383,17 +385,21 @@ public sealed class ParameterShapeTests
     [Fact]
     public void A_parameter_name_has_one_type_across_the_modules()
     {
-        // SD03, "Use Consistent Parameter Types": a name keeps its type on every cmdlet. Compared by shape: a nullable is
-        // its value type, an array its element, a reference a reference whatever it names, each object's own enum one
-        // enum (-Status, -Type), each object's own request record or get parameters one record (-Tag, -Filter) and each
-        // kind's own running session one session (-Session: an agent's, an active proxy's, a passive proxy's). The
+        // SD03, "Use Consistent Parameter Types": a name keeps its type on every cmdlet. Compared by shape: a nullable
+        // is its value type, an array its element, a reference a reference whatever it names, each object's own enum
+        // one enum (-Status, -Type), each object's own request record or get parameters one record (-Tag, -Filter) and
+        // each kind's own running session one session (-Session: an agent's, an active proxy's, a passive proxy's). The
         // reviewed differences are listed: the API's own word for two concepts (a report's -ActiveSince is a date, a
-        // maintenance's a clock; -ManualInput is a script's flag and the input Invoke-ZbxScript passes), a wire or agent
-        // command naming a host group by the string it creates it under, and the API's text beside a typed shell value
-        // (-Port is the API's text, which takes a {$MACRO}; an agent's or a proxy's listening port is a number, and -Address
-        // is the API's text, an address or a DNS name, beside the IPAddress a listener binds), and a list
-        // parameter's singular beside another object's scalar of the same word (-Macro: a host's macros, a user macro's
-        // name; -Highlight: a map link's highlights, a map's highlight flag).
+        // maintenance's a clock; an item's -Delay is an update interval, a web scenario's a length of time;
+        // -ManualInput is a script's flag and the input Invoke-ZbxScript passes), a wire or agent command naming a host
+        // group by the string it creates it under, the API's value beside a shell value of the same word (-Port and
+        // -InterfacePort are the API's ZabbixPort, which takes a {$MACRO}, where an agent's or a proxy's listening
+        // port, and the port Initialize-ZbxAgentHost reads from it, is a number; -Timeout is the API's ZabbixDuration
+        // beside the TimeSpan a command waits; -Key is an item key everywhere but where it is a handler's name,
+        // New-ZbxAgentHandler's and its kin's, or an SNMP OID, New-ZbxNetworkDiscoveryCheck's; -Address is the API's
+        // text, an address or a DNS name, beside the IPAddress a listener binds), and a list parameter's singular
+        // beside another object's scalar of the same word (-Macro: a host's macros, a user macro's name; -Highlight: a
+        // map link's highlights, a map's highlight flag).
         string[] reviewed =
         [
             "ActiveSince: DateOnly, DateTimeOffset",
@@ -402,28 +408,29 @@ public sealed class ParameterShapeTests
             "Agent: DnsEndPoint, String",
             "AuthenticationType: Enum, Int32",
             "Configuration: JsonElement, Record",
+            "Delay: ZabbixDuration, ZabbixInterval",
             "Details: Record, SwitchParameter",
             "EventName: Record, String",
             "Expression: Record, String",
             "Highlight: Boolean, Record",
-            "History: String, ZabbixProxyHistoryItem",
+            "History: ZabbixDuration, ZabbixProxyHistoryItem",
             "HostGroup: Reference, String",
             "Id: Int64, String, UInt64",
             "InputObject: PSObject, String",
             "Interface: Record, Reference",
-            "InterfacePort: Int32, String",
+            "InterfacePort: Int32, ZabbixPort",
             "Key: String, ZabbixItemKey",
             "Macro: Record, String",
             "ManualInput: Boolean, String",
             "Parameter: Object, Record",
-            "Period: Enum, String",
-            "Port: Int32, String",
+            "Period: Enum, ZabbixDuration",
+            "Port: Int32, ZabbixPort",
             "Posts: JsonElement, String",
             "Proxy: Reference, Uri",
             "Script: Reference, String",
             "Server: DnsEndPoint, String",
             "Tag: Record, String",
-            "Timeout: String, TimeSpan",
+            "Timeout: TimeSpan, ZabbixDuration",
             "Type: Enum, String",
             "Url: Record, String",
             "UseIP: Enum, SwitchParameter",
@@ -483,48 +490,59 @@ public sealed class ParameterShapeTests
     }
 
     [Fact]
-    public void Every_parameter_of_a_Zabbix_grammar_is_text_converted_and_checked_at_binding()
+    public void Every_parameter_of_a_Zabbix_grammar_is_the_SDK_type_bound_through_ZabbixValue()
     {
         // docs/design/powershell-binding.md, "Text in Zabbix's grammars". A request record's member of one of Zabbix's
-        // grammars that a command takes as the parameter of its name is a string, converted by ZabbixTextAttribute<T> and
-        // checked by ValidateZabbixTextAttribute<T> for the member's own type: a typed parameter would read an unquoted 90d
-        // as the number 90. New-ZbxHost's one-interface shorthand takes the interface's port the same way, and the commands
-        // that send a value to an item or watch one take its -Key the same way (Copy-ZbxItem's list of keys is checked, not converted).
-        (Type Cmdlet, string Name, Type Grammar)[] expected = [.. ModuleUnderTest.AllCmdlets
+        // grammars that a command takes as the parameter of its name is the member's type, T? (the allowed hosts an array of
+        // their entries), bound through ZabbixValueAttribute<T>: without it the engine would read an unquoted 90d as the
+        // number 90. New-ZbxHost's one-interface shorthand takes the interface's port the same way, and so does every command
+        // that names an item by its key (Copy-ZbxItem, Get-ZbxAgentItem and Initialize-ZbxAgentHost take several).
+        (Type Cmdlet, string Name, Type Grammar, Type Declared)[] expected = [.. ModuleUnderTest.AllCmdlets
             .SelectMany(cmdlet => RequestOf(cmdlet) is { } record
                 ? record.GetProperties().Select(member => (cmdlet, member.Name, Grammar: GrammarOf(member.PropertyType)))
                     .Where(member => member.Grammar is not null && cmdlet.GetProperty(member.Name)?.GetCustomAttributes<ParameterAttribute>().Any() == true)
-                    .Select(member => (cmdlet, member.Name, member.Grammar!))
+                    .Select(member => (cmdlet, member.Name, member.Grammar!, Declared(member.Grammar!)))
                 : [])
-            .Append((typeof(Commands.NewZbxHostCommand), "InterfacePort", typeof(ZabbixPort)))
-            .Append((typeof(Commands.SendZbxDataCommand), "Key", typeof(ZabbixItemKey)))
-            .Append((typeof(Commands.SendZbxHistoryCommand), "Key", typeof(ZabbixItemKey)))
-            .Append((typeof(Commands.WriteZbxPassiveProxyHistoryCommand), "Key", typeof(ZabbixItemKey)))
-            .Append((typeof(Commands.StartZbxWatchCommand), "Key", typeof(ZabbixItemKey)))];
+            .Append((typeof(Commands.NewZbxHostCommand), "InterfacePort", typeof(ZabbixPort), typeof(ZabbixPort?)))
+            .Append((typeof(Commands.SendZbxDataCommand), "Key", typeof(ZabbixItemKey), typeof(ZabbixItemKey?)))
+            .Append((typeof(Commands.SendZbxHistoryCommand), "Key", typeof(ZabbixItemKey), typeof(ZabbixItemKey?)))
+            .Append((typeof(Commands.WriteZbxPassiveProxyHistoryCommand), "Key", typeof(ZabbixItemKey), typeof(ZabbixItemKey?)))
+            .Append((typeof(Commands.StartZbxWatchCommand), "Key", typeof(ZabbixItemKey), typeof(ZabbixItemKey?)))
+            .Append((typeof(Commands.TestZbxAgentItemCommand), "Key", typeof(ZabbixItemKey), typeof(ZabbixItemKey?)))
+            .Append((typeof(Commands.CopyZbxItemCommand), "Key", typeof(ZabbixItemKey), typeof(ZabbixItemKey[])))
+            .Append((typeof(Commands.GetZbxAgentItemCommand), "Key", typeof(ZabbixItemKey), typeof(ZabbixItemKey[])))
+            .Append((typeof(Commands.InitializeZbxAgentHostCommand), "Key", typeof(ZabbixItemKey), typeof(ZabbixItemKey[])))];
         (Type Cmdlet, string Name, Type Grammar)[] carried = [.. Parameters()
-            .Select(parameter => (parameter.Cmdlet, parameter.Parameter.Name, Grammar: Generic(parameter.Parameter, typeof(ZabbixTextAttribute<>))))
+            .Select(parameter => (parameter.Cmdlet, parameter.Parameter.Name, Grammar: Generic(parameter.Parameter, typeof(ZabbixValueAttribute<>))))
             .Where(parameter => parameter.Grammar is not null)
             .Select(parameter => (parameter.Cmdlet, parameter.Name, parameter.Grammar!))];
 
         string[] offenders = [.. expected
-            .Where(member => member.Cmdlet.GetProperty(member.Name)!.PropertyType != typeof(string)
-                || Generic(member.Cmdlet.GetProperty(member.Name)!, typeof(ZabbixTextAttribute<>)) != member.Grammar
-                || Generic(member.Cmdlet.GetProperty(member.Name)!, typeof(ValidateZabbixTextAttribute<>)) != member.Grammar)
-            .Concat(carried.Where(parameter => !expected.Contains(parameter)))
-            .Select(member => $"{member.Cmdlet.Name} -{member.Name} ({member.Grammar.Name})")];
+            .Where(member => member.Cmdlet.GetProperty(member.Name)!.PropertyType != member.Declared
+                || Generic(member.Cmdlet.GetProperty(member.Name)!, typeof(ZabbixValueAttribute<>)) != member.Grammar)
+            .Select(member => $"{member.Cmdlet.Name} -{member.Name} ({member.Grammar.Name}): {member.Cmdlet.GetProperty(member.Name)!.PropertyType.Name}")
+            .Concat(carried.Where(parameter => !expected.Any(member => (member.Cmdlet, member.Name, member.Grammar) == parameter))
+                .Select(parameter => $"{parameter.Cmdlet.Name} -{parameter.Name} ({parameter.Grammar.Name}): not a grammar member")),
+            // Each value is read once, at binding: no command keeps the text and parses it again.
+            .. Parameters().Where(parameter => parameter.Parameter.GetCustomAttributes().Any(a => a.GetType().Name.Contains("ZabbixText", StringComparison.Ordinal)))
+                .Select(parameter => $"{parameter.Cmdlet.Name} -{parameter.Parameter.Name}: text")];
 
         Assert.Empty(offenders);
-        Assert.Contains((typeof(Commands.NewZbxItemCommand), "TrapperHosts", typeof(ZabbixPeer)), expected);
-        Assert.Contains((typeof(Commands.SetZbxItemCommand), "Key", typeof(ZabbixItemKey)), expected);
-        Assert.Contains((typeof(Commands.NewZbxHttpTestStepCommand), "Timeout", typeof(ZabbixDuration)), expected);
-        Assert.Contains((typeof(Commands.SetZbxHousekeepingCommand), "CompressOlder", typeof(ZabbixDuration)), expected);
-        Assert.Contains((typeof(Commands.NewZbxHttpTestCommand), "Delay", typeof(ZabbixDuration)), expected);
-        Assert.Contains((typeof(Commands.SetZbxHostInterfaceCommand), "Port", typeof(ZabbixPort)), expected);
+        Assert.Contains((typeof(Commands.NewZbxItemCommand), "TrapperHosts", typeof(ZabbixPeer), typeof(ZabbixPeer[])), expected);
+        Assert.Contains((typeof(Commands.SetZbxItemCommand), "Key", typeof(ZabbixItemKey), typeof(ZabbixItemKey?)), expected);
+        Assert.Contains((typeof(Commands.NewZbxHttpTestStepCommand), "Timeout", typeof(ZabbixDuration), typeof(ZabbixDuration?)), expected);
+        Assert.Contains((typeof(Commands.SetZbxHousekeepingCommand), "CompressOlder", typeof(ZabbixDuration), typeof(ZabbixDuration?)), expected);
+        Assert.Contains((typeof(Commands.NewZbxHttpTestCommand), "Delay", typeof(ZabbixDuration), typeof(ZabbixDuration?)), expected);
+        Assert.Contains((typeof(Commands.SetZbxHostInterfaceCommand), "Port", typeof(ZabbixPort), typeof(ZabbixPort?)), expected);
+        Assert.Contains((typeof(Commands.NewZbxItemCommand), "Delay", typeof(ZabbixInterval), typeof(ZabbixInterval?)), expected);
+
+        // The allowed hosts are a list of entries; every other grammar is one value.
+        static Type Declared(Type grammar) => grammar == typeof(ZabbixPeer) ? typeof(ZabbixPeer[]) : typeof(Nullable<>).MakeGenericType(grammar);
     }
 
     // The request record a command's parameters fill: a generated New-'s create request, a generated or singleton Set-'s
     // update request, a nested-record builder's record, and the web scenario commands' requests.
-    private static Type? RequestOf(Type cmdlet)
+    internal static Type? RequestOf(Type cmdlet)
     {
         if (cmdlet == typeof(Commands.NewZbxHttpTestCommand)) return typeof(ZabbixHttpTestCreateRequest);
         if (cmdlet == typeof(Commands.SetZbxHttpTestCommand)) return typeof(ZabbixHttpTestUpdateRequest);
@@ -548,7 +566,7 @@ public sealed class ParameterShapeTests
 
     // The SDK type of one of Zabbix's grammars a record member holds, the allowed hosts' list as its entry type; null for
     // any other member.
-    private static Type? GrammarOf(Type member)
+    internal static Type? GrammarOf(Type member)
     {
         Type type = Nullable.GetUnderlyingType(member) ?? member;
         if (type == typeof(ZabbixInterval) || type == typeof(ZabbixDuration) || type == typeof(ZabbixPort) || type == typeof(ZabbixItemKey)) return type;

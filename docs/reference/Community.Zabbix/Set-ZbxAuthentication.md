@@ -8,7 +8,7 @@ Changes the server's authentication settings.
 ## SYNTAX
 
 ```
-Set-ZbxAuthentication [-AuthenticationType <ZabbixAuthenticationType>] [-LdapAuthenticationEnabled <bool>] [-LdapCaseSensitive <ZabbixAuthenticationCase>] [-LdapUserDirectory <ZabbixReference<ZabbixUserDirectory>>] [-SamlAuthenticationEnabled <bool>] [-SamlCaseSensitive <ZabbixAuthenticationCase>] [-PasswordMinLength <int>] [-PasswordCheckRules <ZabbixPasswordCheckRules>] [-DisabledUserGroup <ZabbixReference<ZabbixUserGroup>>] [-JitProvisionInterval <string>] [-SamlJitStatus <bool>] [-LdapJitStatus <bool>] [-MfaStatus <bool>] [-Mfa <ZabbixReference<ZabbixMfaRecord>>] [-HttpAuthenticationEnabled <bool>] [-HttpLoginForm <ZabbixHttpLoginForm>] [-HttpStripDomains <string>] [-HttpCaseSensitive <ZabbixAuthenticationCase>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxAuthentication [-AuthenticationType <ZabbixAuthenticationType>] [-LdapAuthenticationEnabled <bool>] [-LdapCaseSensitive <ZabbixAuthenticationCase>] [-LdapUserDirectory <ZabbixReference<ZabbixUserDirectory>>] [-SamlAuthenticationEnabled <bool>] [-SamlCaseSensitive <ZabbixAuthenticationCase>] [-PasswordMinLength <int>] [-PasswordCheckRules <ZabbixPasswordCheckRules>] [-DisabledUserGroup <ZabbixReference<ZabbixUserGroup>>] [-JitProvisionInterval <ZabbixDuration>] [-SamlJitStatus <bool>] [-LdapJitStatus <bool>] [-MfaStatus <bool>] [-Mfa <ZabbixReference<ZabbixMfaRecord>>] [-HttpAuthenticationEnabled <bool>] [-HttpLoginForm <ZabbixHttpLoginForm>] [-HttpStripDomains <string>] [-HttpCaseSensitive <ZabbixAuthenticationCase>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -176,7 +176,7 @@ How often JIT-provisioned users are refreshed (jit_provision_interval).
 
 | | |
 | --- | --- |
-| Type | `string` |
+| Type | `ZabbixDuration` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

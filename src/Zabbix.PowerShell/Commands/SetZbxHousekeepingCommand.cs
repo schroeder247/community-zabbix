@@ -15,37 +15,37 @@ public sealed class SetZbxHousekeepingCommand : ZabbixSingletonSetCmdlet<ZabbixH
     [Parameter] public bool? HousekeepingEventsMode { get; set; }
 
     /// <summary>How long trigger events are kept, e.g. <c>365d</c> (<c>hk_events_trigger</c>).</summary>
-    [Parameter, ZabbixText<ZabbixDuration>, ValidateZabbixText<ZabbixDuration>] public string? HousekeepingEventsTrigger { get; set; }
+    [Parameter, ZabbixValue<ZabbixDuration>] public ZabbixDuration? HousekeepingEventsTrigger { get; set; }
 
     /// <summary>How long service events are kept (<c>hk_events_service</c>).</summary>
-    [Parameter, ZabbixText<ZabbixDuration>, ValidateZabbixText<ZabbixDuration>] public string? HousekeepingEventsService { get; set; }
+    [Parameter, ZabbixValue<ZabbixDuration>] public ZabbixDuration? HousekeepingEventsService { get; set; }
 
     /// <summary>How long internal events are kept (<c>hk_events_internal</c>).</summary>
-    [Parameter, ZabbixText<ZabbixDuration>, ValidateZabbixText<ZabbixDuration>] public string? HousekeepingEventsInternal { get; set; }
+    [Parameter, ZabbixValue<ZabbixDuration>] public ZabbixDuration? HousekeepingEventsInternal { get; set; }
 
     /// <summary>How long discovery events are kept (<c>hk_events_discovery</c>).</summary>
-    [Parameter, ZabbixText<ZabbixDuration>, ValidateZabbixText<ZabbixDuration>] public string? HousekeepingEventsDiscovery { get; set; }
+    [Parameter, ZabbixValue<ZabbixDuration>] public ZabbixDuration? HousekeepingEventsDiscovery { get; set; }
 
     /// <summary>How long autoregistration events are kept (<c>hk_events_autoreg</c>).</summary>
-    [Parameter, ZabbixText<ZabbixDuration>, ValidateZabbixText<ZabbixDuration>] public string? HousekeepingEventsAutoregistration { get; set; }
+    [Parameter, ZabbixValue<ZabbixDuration>] public ZabbixDuration? HousekeepingEventsAutoregistration { get; set; }
 
     /// <summary>Whether old service data is removed by an age (<c>hk_services_mode</c>).</summary>
     [Parameter] public bool? HousekeepingServicesMode { get; set; }
 
     /// <summary>How long service data is kept (<c>hk_services</c>).</summary>
-    [Parameter, ZabbixText<ZabbixDuration>, ValidateZabbixText<ZabbixDuration>] public string? HousekeepingServices { get; set; }
+    [Parameter, ZabbixValue<ZabbixDuration>] public ZabbixDuration? HousekeepingServices { get; set; }
 
     /// <summary>Whether the audit log is removed by an age (<c>hk_audit_mode</c>).</summary>
     [Parameter] public bool? HousekeepingAuditMode { get; set; }
 
     /// <summary>How long the audit log is kept (<c>hk_audit</c>).</summary>
-    [Parameter, ZabbixText<ZabbixDuration>, ValidateZabbixText<ZabbixDuration>] public string? HousekeepingAudit { get; set; }
+    [Parameter, ZabbixValue<ZabbixDuration>] public ZabbixDuration? HousekeepingAudit { get; set; }
 
     /// <summary>Whether old user sessions are removed by an age (<c>hk_sessions_mode</c>).</summary>
     [Parameter] public bool? HousekeepingSessionsMode { get; set; }
 
     /// <summary>How long user sessions are kept (<c>hk_sessions</c>).</summary>
-    [Parameter, ZabbixText<ZabbixDuration>, ValidateZabbixText<ZabbixDuration>] public string? HousekeepingSessions { get; set; }
+    [Parameter, ZabbixValue<ZabbixDuration>] public ZabbixDuration? HousekeepingSessions { get; set; }
 
     /// <summary>Whether history is removed by an age (<c>hk_history_mode</c>).</summary>
     [Parameter] public bool? HousekeepingHistoryMode { get; set; }
@@ -54,7 +54,7 @@ public sealed class SetZbxHousekeepingCommand : ZabbixSingletonSetCmdlet<ZabbixH
     [Parameter] public bool? HousekeepingHistoryGlobal { get; set; }
 
     /// <summary>The global history period (<c>hk_history</c>).</summary>
-    [Parameter, ZabbixText<ZabbixDuration>, ValidateZabbixText<ZabbixDuration>] public string? HousekeepingHistory { get; set; }
+    [Parameter, ZabbixValue<ZabbixDuration>] public ZabbixDuration? HousekeepingHistory { get; set; }
 
     /// <summary>Whether trends are removed by an age (<c>hk_trends_mode</c>).</summary>
     [Parameter] public bool? HousekeepingTrendsMode { get; set; }
@@ -63,13 +63,13 @@ public sealed class SetZbxHousekeepingCommand : ZabbixSingletonSetCmdlet<ZabbixH
     [Parameter] public bool? HousekeepingTrendsGlobal { get; set; }
 
     /// <summary>The global trend period (<c>hk_trends</c>).</summary>
-    [Parameter, ZabbixText<ZabbixDuration>, ValidateZabbixText<ZabbixDuration>] public string? HousekeepingTrends { get; set; }
+    [Parameter, ZabbixValue<ZabbixDuration>] public ZabbixDuration? HousekeepingTrends { get; set; }
 
     /// <summary>Whether history/trend compression is enabled (<c>compression_status</c>).</summary>
     [Parameter] public bool? CompressionStatus { get; set; }
 
     /// <summary>How old data must be before it is compressed (<c>compress_older</c>).</summary>
-    [Parameter, ZabbixText<ZabbixDuration>, ValidateZabbixText<ZabbixDuration>] public string? CompressOlder { get; set; }
+    [Parameter, ZabbixValue<ZabbixDuration>] public ZabbixDuration? CompressOlder { get; set; }
 
     /// <inheritdoc/>
     protected override string Subject => "the housekeeping settings";
@@ -78,25 +78,25 @@ public sealed class SetZbxHousekeepingCommand : ZabbixSingletonSetCmdlet<ZabbixH
     protected override ZabbixHousekeepingUpdateRequest BuildRequest() => new()
     {
         HousekeepingEventsMode = HousekeepingEventsMode,
-        HousekeepingEventsTrigger = HousekeepingEventsTrigger is null ? null : ZabbixDuration.Parse(HousekeepingEventsTrigger),
-        HousekeepingEventsService = HousekeepingEventsService is null ? null : ZabbixDuration.Parse(HousekeepingEventsService),
-        HousekeepingEventsInternal = HousekeepingEventsInternal is null ? null : ZabbixDuration.Parse(HousekeepingEventsInternal),
-        HousekeepingEventsDiscovery = HousekeepingEventsDiscovery is null ? null : ZabbixDuration.Parse(HousekeepingEventsDiscovery),
-        HousekeepingEventsAutoregistration = HousekeepingEventsAutoregistration is null ? null : ZabbixDuration.Parse(HousekeepingEventsAutoregistration),
+        HousekeepingEventsTrigger = HousekeepingEventsTrigger,
+        HousekeepingEventsService = HousekeepingEventsService,
+        HousekeepingEventsInternal = HousekeepingEventsInternal,
+        HousekeepingEventsDiscovery = HousekeepingEventsDiscovery,
+        HousekeepingEventsAutoregistration = HousekeepingEventsAutoregistration,
         HousekeepingServicesMode = HousekeepingServicesMode,
-        HousekeepingServices = HousekeepingServices is null ? null : ZabbixDuration.Parse(HousekeepingServices),
+        HousekeepingServices = HousekeepingServices,
         HousekeepingAuditMode = HousekeepingAuditMode,
-        HousekeepingAudit = HousekeepingAudit is null ? null : ZabbixDuration.Parse(HousekeepingAudit),
+        HousekeepingAudit = HousekeepingAudit,
         HousekeepingSessionsMode = HousekeepingSessionsMode,
-        HousekeepingSessions = HousekeepingSessions is null ? null : ZabbixDuration.Parse(HousekeepingSessions),
+        HousekeepingSessions = HousekeepingSessions,
         HousekeepingHistoryMode = HousekeepingHistoryMode,
         HousekeepingHistoryGlobal = HousekeepingHistoryGlobal,
-        HousekeepingHistory = HousekeepingHistory is null ? null : ZabbixDuration.Parse(HousekeepingHistory),
+        HousekeepingHistory = HousekeepingHistory,
         HousekeepingTrendsMode = HousekeepingTrendsMode,
         HousekeepingTrendsGlobal = HousekeepingTrendsGlobal,
-        HousekeepingTrends = HousekeepingTrends is null ? null : ZabbixDuration.Parse(HousekeepingTrends),
+        HousekeepingTrends = HousekeepingTrends,
         CompressionStatus = CompressionStatus,
-        CompressOlder = CompressOlder is null ? null : ZabbixDuration.Parse(CompressOlder),
+        CompressOlder = CompressOlder,
     };
 
     /// <inheritdoc/>

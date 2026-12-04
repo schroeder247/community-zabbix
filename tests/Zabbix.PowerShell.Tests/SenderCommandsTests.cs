@@ -68,7 +68,7 @@ public sealed class SenderCommandsTests
             """);
 
         ErrorRecord refused = Assert.Single(run.Errors);
-        Assert.StartsWith("ParameterArgumentValidationError,", refused.FullyQualifiedErrorId, StringComparison.Ordinal);
+        Assert.StartsWith("ParameterArgumentTransformationError,", refused.FullyQualifiedErrorId, StringComparison.Ordinal);
         Assert.Equal(999, trapper.FramesOf("sender data").Sum(frame => frame.GetProperty("data").GetArrayLength()));
     }
 
@@ -82,7 +82,7 @@ public sealed class SenderCommandsTests
         foreach (string command in commands)
         {
             System.Reflection.PropertyInfo key = ((CmdletInfo)shell.Invoke($"Get-Command {command}").Output.Single().BaseObject).ImplementingType.GetProperty("Key")!;
-            Assert.True(key.GetCustomAttributes(inherit: true).Any(attribute => attribute.GetType().Name.StartsWith("ValidateZabbixTextAttribute", StringComparison.Ordinal)), command);
+            Assert.True(key.GetCustomAttributes(inherit: true).Any(attribute => attribute.GetType().Name.StartsWith("ZabbixValueAttribute", StringComparison.Ordinal)), command);
             Assert.DoesNotContain(key.GetCustomAttributes(inherit: true), attribute => attribute.GetType().Name.StartsWith("ZabbixCompleterAttribute", StringComparison.Ordinal));
         }
     }

@@ -29,7 +29,9 @@ public sealed class TestZbxAgentItemCommand : ZabbixCmdlet
 {
     /// <summary>The item key to dispatch.</summary>
     [Parameter(Mandatory = true, Position = 0, ValueFromPipeline = true)]
-    public ZabbixItemKey Key { get; set; }
+    [ValidateNotNull]
+    [ZabbixValue<ZabbixItemKey>]
+    public ZabbixItemKey? Key { get; set; }
 
     /// <summary>What <c>agent.hostname</c> answers; ignored with <c>-Session</c> (the session's own hostname applies).</summary>
     [Parameter]
@@ -64,7 +66,7 @@ public sealed class TestZbxAgentItemCommand : ZabbixCmdlet
     /// <inheritdoc/>
     protected override void ProcessRecord()
     {
-        ZabbixItemKey key = Key;
+        ZabbixItemKey key = Key!.Value;
         if (TryRun(cancellationToken => _handlers!.AnswerAsync(key, Timeout, cancellationToken).AsTask(), out ZabbixAgentAnswer? answer, key))
             WriteObject(Raw.IsPresent ? answer.Value ?? answer.Error : answer);
     }

@@ -10,19 +10,19 @@ Changes a proxy group.
 ### Pipeline (Default)
 
 ```
-Set-ZbxProxyGroup [-NewName <string>] [-FailoverDelay <string>] [-MinOnline <string>] [-Description <string>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxProxyGroup [-NewName <string>] [-FailoverDelay <ZabbixDuration>] [-MinOnline <string>] [-Description <string>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### ByName
 
 ```
-Set-ZbxProxyGroup [-Name] <string[]> [-NewName <string>] [-FailoverDelay <string>] [-MinOnline <string>] [-Description <string>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxProxyGroup [-Name] <string[]> [-NewName <string>] [-FailoverDelay <ZabbixDuration>] [-MinOnline <string>] [-Description <string>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Set-ZbxProxyGroup -Id <ulong[]> [-NewName <string>] [-FailoverDelay <string>] [-MinOnline <string>] [-Description <string>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxProxyGroup -Id <ulong[]> [-NewName <string>] [-FailoverDelay <ZabbixDuration>] [-MinOnline <string>] [-Description <string>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -100,7 +100,7 @@ How long a proxy in the group may go without contacting the server before it cou
 
 | | |
 | --- | --- |
-| Type | `string` |
+| Type | `ZabbixDuration` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -213,7 +213,8 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `string`: Bound to -NewName (ByPropertyName), -FailoverDelay (ByPropertyName), -MinOnline (ByPropertyName), -Description (ByPropertyName). Text.
+- `string`: Bound to -NewName (ByPropertyName), -MinOnline (ByPropertyName), -Description (ByPropertyName). Text.
+- `ZabbixDuration`: Bound to -FailoverDelay (ByPropertyName). Represents a length of time as Zabbix spells it: how long an item's history and trends are kept, how long a check or a script may take, how long an escalation step or a session lasts.
 
 ## OUTPUTS
 

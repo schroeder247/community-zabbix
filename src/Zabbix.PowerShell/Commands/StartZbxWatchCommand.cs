@@ -43,9 +43,8 @@ public sealed class StartZbxWatchCommand : ZabbixServerCmdlet
 
     /// <summary>The item key on <c>-Host</c>: that host's one item. A key Zabbix can't read is refused at binding.</summary>
     [Parameter(Position = 2, ParameterSetName = ParameterSets.Host)]
-    [ZabbixText<ZabbixItemKey>]
-    [ValidateZabbixText<ZabbixItemKey>]
-    public string? Key { get; set; }
+    [ZabbixValue<ZabbixItemKey>]
+    public ZabbixItemKey? Key { get; set; }
 
     /// <summary>A host group's items: an id, a name, or the object (e.g. from <c>Get-ZbxHostGroup</c>).</summary>
     [Parameter(Mandatory = true, ParameterSetName = ParameterSets.Group)]
@@ -72,7 +71,7 @@ public sealed class StartZbxWatchCommand : ZabbixServerCmdlet
             ? hostReference.Id is { } hostId ? ZabbixClient.Hosts[hostId] : ZabbixClient.Hosts[hostReference.Name!]
             : null;
         IZabbixNode node = host is not null
-            ? Key is not null ? host.Items[Key] : host
+            ? Key is { } key ? host.Items[key] : host
             : HostGroup is { } group ? group.Id is { } groupId ? ZabbixClient.HostGroups[groupId] : ZabbixClient.HostGroups[group.Name!]
             : ZabbixClient.AllHosts;
 

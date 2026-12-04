@@ -8,7 +8,7 @@ Changes how long the server keeps history, trends, events and records.
 ## SYNTAX
 
 ```
-Set-ZbxHousekeeping [-HousekeepingEventsMode <bool>] [-HousekeepingEventsTrigger <string>] [-HousekeepingEventsService <string>] [-HousekeepingEventsInternal <string>] [-HousekeepingEventsDiscovery <string>] [-HousekeepingEventsAutoregistration <string>] [-HousekeepingServicesMode <bool>] [-HousekeepingServices <string>] [-HousekeepingAuditMode <bool>] [-HousekeepingAudit <string>] [-HousekeepingSessionsMode <bool>] [-HousekeepingSessions <string>] [-HousekeepingHistoryMode <bool>] [-HousekeepingHistoryGlobal <bool>] [-HousekeepingHistory <string>] [-HousekeepingTrendsMode <bool>] [-HousekeepingTrendsGlobal <bool>] [-HousekeepingTrends <string>] [-CompressionStatus <bool>] [-CompressOlder <string>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxHousekeeping [-HousekeepingEventsMode <bool>] [-HousekeepingEventsTrigger <ZabbixDuration>] [-HousekeepingEventsService <ZabbixDuration>] [-HousekeepingEventsInternal <ZabbixDuration>] [-HousekeepingEventsDiscovery <ZabbixDuration>] [-HousekeepingEventsAutoregistration <ZabbixDuration>] [-HousekeepingServicesMode <bool>] [-HousekeepingServices <ZabbixDuration>] [-HousekeepingAuditMode <bool>] [-HousekeepingAudit <ZabbixDuration>] [-HousekeepingSessionsMode <bool>] [-HousekeepingSessions <ZabbixDuration>] [-HousekeepingHistoryMode <bool>] [-HousekeepingHistoryGlobal <bool>] [-HousekeepingHistory <ZabbixDuration>] [-HousekeepingTrendsMode <bool>] [-HousekeepingTrendsGlobal <bool>] [-HousekeepingTrends <ZabbixDuration>] [-CompressionStatus <bool>] [-CompressOlder <ZabbixDuration>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -56,7 +56,7 @@ How long trigger events are kept, e.g. 365d (hk_events_trigger).
 
 | | |
 | --- | --- |
-| Type | `string` |
+| Type | `ZabbixDuration` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -71,7 +71,7 @@ How long service events are kept (hk_events_service).
 
 | | |
 | --- | --- |
-| Type | `string` |
+| Type | `ZabbixDuration` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -86,7 +86,7 @@ How long internal events are kept (hk_events_internal).
 
 | | |
 | --- | --- |
-| Type | `string` |
+| Type | `ZabbixDuration` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -101,7 +101,7 @@ How long discovery events are kept (hk_events_discovery).
 
 | | |
 | --- | --- |
-| Type | `string` |
+| Type | `ZabbixDuration` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -116,7 +116,7 @@ How long autoregistration events are kept (hk_events_autoreg).
 
 | | |
 | --- | --- |
-| Type | `string` |
+| Type | `ZabbixDuration` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -146,7 +146,7 @@ How long service data is kept (hk_services).
 
 | | |
 | --- | --- |
-| Type | `string` |
+| Type | `ZabbixDuration` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -176,7 +176,7 @@ How long the audit log is kept (hk_audit).
 
 | | |
 | --- | --- |
-| Type | `string` |
+| Type | `ZabbixDuration` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -206,7 +206,7 @@ How long user sessions are kept (hk_sessions).
 
 | | |
 | --- | --- |
-| Type | `string` |
+| Type | `ZabbixDuration` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -251,7 +251,7 @@ The global history period (hk_history).
 
 | | |
 | --- | --- |
-| Type | `string` |
+| Type | `ZabbixDuration` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -296,7 +296,7 @@ The global trend period (hk_trends).
 
 | | |
 | --- | --- |
-| Type | `string` |
+| Type | `ZabbixDuration` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -326,7 +326,7 @@ How old data must be before it is compressed (compress_older).
 
 | | |
 | --- | --- |
-| Type | `string` |
+| Type | `ZabbixDuration` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

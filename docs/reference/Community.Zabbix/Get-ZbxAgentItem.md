@@ -8,7 +8,7 @@ Asks a Zabbix agent for item values, as zabbix_get does.
 ## SYNTAX
 
 ```
-Get-ZbxAgentItem [-Agent] <DnsEndPoint> [-Key] <string[]> [-Timeout <TimeSpan>] [-MaximumRetryCount <int>] [-RetryIntervalSec <int>] [-Tls <ZabbixTlsConnectMode>] [-PskIdentity <string>] [-Psk <SecureString>] [-Certificate <string>] [-CertificateKey <string>] [-CertificateAuthority <string>] [-CertificateRevocationList <string>] [-ServerIssuer <string>] [-ServerSubject <string>] [<CommonParameters>]
+Get-ZbxAgentItem [-Agent] <DnsEndPoint> [-Key] <ZabbixItemKey[]> [-Timeout <TimeSpan>] [-MaximumRetryCount <int>] [-RetryIntervalSec <int>] [-Tls <ZabbixTlsConnectMode>] [-PskIdentity <string>] [-Psk <SecureString>] [-Certificate <string>] [-CertificateKey <string>] [-CertificateAuthority <string>] [-CertificateRevocationList <string>] [-ServerIssuer <string>] [-ServerSubject <string>] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -66,7 +66,7 @@ The item key(s) to query.
 
 | | |
 | --- | --- |
-| Type | `string[]` |
+| Type | `ZabbixItemKey[]` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | True |

@@ -10,19 +10,19 @@ Changes a script.
 ### Pipeline (Default)
 
 ```
-Set-ZbxScript [-NewName <string>] [-Scope <ZabbixScriptScope>] [-Type <ZabbixScriptType>] [-Group <ZabbixReference<ZabbixHostGroup>>] [-Description <string>] [-MenuPath <string>] [-UserGroup <ZabbixReference<ZabbixUserGroup>>] [-HostAccess <ZabbixPermissionLevel>] [-Confirmation <string>] [-Command <string>] [-ExecuteOn <ZabbixScriptExecuteOn>] [-Port <string>] [-AuthenticationType <ZabbixItemAuthenticationType>] [-PublicKey <string>] [-PrivateKey <string>] [-UserName <string>] [-Password <SecureString>] [-Timeout <string>] [-Parameter <ZabbixScriptParameterRequest[]>] [-Url <string>] [-NewWindow <bool>] [-ManualInput <bool>] [-ManualInputPrompt <string>] [-ManualInputValidatorType <ZabbixScriptManualInputType>] [-ManualInputValidator <string>] [-ManualInputDefaultValue <string>] [-Credential <PSCredential>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxScript [-NewName <string>] [-Scope <ZabbixScriptScope>] [-Type <ZabbixScriptType>] [-Group <ZabbixReference<ZabbixHostGroup>>] [-Description <string>] [-MenuPath <string>] [-UserGroup <ZabbixReference<ZabbixUserGroup>>] [-HostAccess <ZabbixPermissionLevel>] [-Confirmation <string>] [-Command <string>] [-ExecuteOn <ZabbixScriptExecuteOn>] [-Port <ZabbixPort>] [-AuthenticationType <ZabbixItemAuthenticationType>] [-PublicKey <string>] [-PrivateKey <string>] [-UserName <string>] [-Password <SecureString>] [-Timeout <ZabbixDuration>] [-Parameter <ZabbixScriptParameterRequest[]>] [-Url <string>] [-NewWindow <bool>] [-ManualInput <bool>] [-ManualInputPrompt <string>] [-ManualInputValidatorType <ZabbixScriptManualInputType>] [-ManualInputValidator <string>] [-ManualInputDefaultValue <string>] [-Credential <PSCredential>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### ByName
 
 ```
-Set-ZbxScript [-Name] <string[]> [-NewName <string>] [-Scope <ZabbixScriptScope>] [-Type <ZabbixScriptType>] [-Group <ZabbixReference<ZabbixHostGroup>>] [-Description <string>] [-MenuPath <string>] [-UserGroup <ZabbixReference<ZabbixUserGroup>>] [-HostAccess <ZabbixPermissionLevel>] [-Confirmation <string>] [-Command <string>] [-ExecuteOn <ZabbixScriptExecuteOn>] [-Port <string>] [-AuthenticationType <ZabbixItemAuthenticationType>] [-PublicKey <string>] [-PrivateKey <string>] [-UserName <string>] [-Password <SecureString>] [-Timeout <string>] [-Parameter <ZabbixScriptParameterRequest[]>] [-Url <string>] [-NewWindow <bool>] [-ManualInput <bool>] [-ManualInputPrompt <string>] [-ManualInputValidatorType <ZabbixScriptManualInputType>] [-ManualInputValidator <string>] [-ManualInputDefaultValue <string>] [-Credential <PSCredential>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxScript [-Name] <string[]> [-NewName <string>] [-Scope <ZabbixScriptScope>] [-Type <ZabbixScriptType>] [-Group <ZabbixReference<ZabbixHostGroup>>] [-Description <string>] [-MenuPath <string>] [-UserGroup <ZabbixReference<ZabbixUserGroup>>] [-HostAccess <ZabbixPermissionLevel>] [-Confirmation <string>] [-Command <string>] [-ExecuteOn <ZabbixScriptExecuteOn>] [-Port <ZabbixPort>] [-AuthenticationType <ZabbixItemAuthenticationType>] [-PublicKey <string>] [-PrivateKey <string>] [-UserName <string>] [-Password <SecureString>] [-Timeout <ZabbixDuration>] [-Parameter <ZabbixScriptParameterRequest[]>] [-Url <string>] [-NewWindow <bool>] [-ManualInput <bool>] [-ManualInputPrompt <string>] [-ManualInputValidatorType <ZabbixScriptManualInputType>] [-ManualInputValidator <string>] [-ManualInputDefaultValue <string>] [-Credential <PSCredential>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Set-ZbxScript -Id <ulong[]> [-NewName <string>] [-Scope <ZabbixScriptScope>] [-Type <ZabbixScriptType>] [-Group <ZabbixReference<ZabbixHostGroup>>] [-Description <string>] [-MenuPath <string>] [-UserGroup <ZabbixReference<ZabbixUserGroup>>] [-HostAccess <ZabbixPermissionLevel>] [-Confirmation <string>] [-Command <string>] [-ExecuteOn <ZabbixScriptExecuteOn>] [-Port <string>] [-AuthenticationType <ZabbixItemAuthenticationType>] [-PublicKey <string>] [-PrivateKey <string>] [-UserName <string>] [-Password <SecureString>] [-Timeout <string>] [-Parameter <ZabbixScriptParameterRequest[]>] [-Url <string>] [-NewWindow <bool>] [-ManualInput <bool>] [-ManualInputPrompt <string>] [-ManualInputValidatorType <ZabbixScriptManualInputType>] [-ManualInputValidator <string>] [-ManualInputDefaultValue <string>] [-Credential <PSCredential>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxScript -Id <ulong[]> [-NewName <string>] [-Scope <ZabbixScriptScope>] [-Type <ZabbixScriptType>] [-Group <ZabbixReference<ZabbixHostGroup>>] [-Description <string>] [-MenuPath <string>] [-UserGroup <ZabbixReference<ZabbixUserGroup>>] [-HostAccess <ZabbixPermissionLevel>] [-Confirmation <string>] [-Command <string>] [-ExecuteOn <ZabbixScriptExecuteOn>] [-Port <ZabbixPort>] [-AuthenticationType <ZabbixItemAuthenticationType>] [-PublicKey <string>] [-PrivateKey <string>] [-UserName <string>] [-Password <SecureString>] [-Timeout <ZabbixDuration>] [-Parameter <ZabbixScriptParameterRequest[]>] [-Url <string>] [-NewWindow <bool>] [-ManualInput <bool>] [-ManualInputPrompt <string>] [-ManualInputValidatorType <ZabbixScriptManualInputType>] [-ManualInputValidator <string>] [-ManualInputDefaultValue <string>] [-Credential <PSCredential>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -250,7 +250,7 @@ Port for SSH/Telnet scripts.
 
 | | |
 | --- | --- |
-| Type | `string` |
+| Type | `ZabbixPort` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -340,7 +340,7 @@ Execution timeout of a webhook script, from 1s to 60s with an optional time suff
 
 | | |
 | --- | --- |
-| Type | `string` |
+| Type | `ZabbixDuration` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -558,14 +558,16 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `string`: Bound to -NewName (ByPropertyName), -Description (ByPropertyName), -MenuPath (ByPropertyName), -Confirmation (ByPropertyName), -Command (ByPropertyName), -Port (ByPropertyName), -PublicKey (ByPropertyName), -PrivateKey (ByPropertyName), -UserName (ByPropertyName), -Timeout (ByPropertyName), -Url (ByPropertyName), -ManualInputPrompt (ByPropertyName), -ManualInputValidator (ByPropertyName), -ManualInputDefaultValue (ByPropertyName). Text.
+- `string`: Bound to -NewName (ByPropertyName), -Description (ByPropertyName), -MenuPath (ByPropertyName), -Confirmation (ByPropertyName), -Command (ByPropertyName), -PublicKey (ByPropertyName), -PrivateKey (ByPropertyName), -UserName (ByPropertyName), -Url (ByPropertyName), -ManualInputPrompt (ByPropertyName), -ManualInputValidator (ByPropertyName), -ManualInputDefaultValue (ByPropertyName). Text.
 - `ZabbixScriptScope`: Bound to -Scope (ByPropertyName). The script scope values: ZBX_SCRIPT_SCOPE_* in defines.inc.php.
 - `ZabbixScriptType`: Bound to -Type (ByPropertyName). The script type values: ZBX_SCRIPT_TYPE_* in defines.inc.php.
 - `ZabbixReference<ZabbixHostGroup>`: Bound to -Group (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixReference<ZabbixUserGroup>`: Bound to -UserGroup (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixPermissionLevel`: Bound to -HostAccess (ByPropertyName). An access level: what a user group has to a host or template group, what a user or user group has to a shared dashboard or map, and the host permission a script needs.
 - `ZabbixScriptExecuteOn`: Bound to -ExecuteOn (ByPropertyName). The script execute on values: ZBX_SCRIPT_EXECUTE_ON_* in defines.inc.php.
+- `ZabbixPort`: Bound to -Port (ByPropertyName). Represents a port as Zabbix takes it: a number from 0 to 65535, or a macro that holds one, where the field takes a macro.
 - `ZabbixItemAuthenticationType`: Bound to -AuthenticationType (ByPropertyName). The item authentication type values: ITEM_AUTHTYPE_* in defines.inc.php.
+- `ZabbixDuration`: Bound to -Timeout (ByPropertyName). Represents a length of time as Zabbix spells it: how long an item's history and trends are kept, how long a check or a script may take, how long an escalation step or a session lasts.
 - `ZabbixScriptParameterRequest[]`: Bound to -Parameter (ByPropertyName). parameters of a ZabbixScriptCreateRequest.
 - `bool`: Bound to -NewWindow (ByPropertyName), -ManualInput (ByPropertyName). True or false.
 - `ZabbixScriptManualInputType`: Bound to -ManualInputValidatorType (ByPropertyName). The script manual input type values: ZBX_SCRIPT_MANUALINPUT_TYPE_* in defines.inc.php.

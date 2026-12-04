@@ -63,7 +63,7 @@ public sealed class NestedBuilderWireFormTests
         using Shell shell = Shell.Open();
         using var powershell = System.Management.Automation.PowerShell.Create(shell.Runspace);
         powershell.AddCommand(cmdlet.VerbName + "-" + cmdlet.NounName);
-        foreach (PropertyInfo parameter in parameters) powershell.AddParameter(parameter.Name, Sample(parameter.PropertyType, Member(contract, parameter.Name)));
+        foreach (PropertyInfo parameter in parameters) powershell.AddParameter(parameter.Name, Sample(parameter.PropertyType));
 
         var table = Assert.IsType<Hashtable>(Assert.Single(Shell.Invoke(powershell, builder)).BaseObject);
 
@@ -232,19 +232,17 @@ public sealed class NestedBuilderWireFormTests
         }
     }
 
-    // The type of the record member a parameter writes, when the builder names it alike.
-    private static Type? Member(JsonTypeInfo contract, string parameter)
-        => contract.Properties.FirstOrDefault(p => p.AttributeProvider is MemberInfo m && m.Name == parameter)?.PropertyType is { } type
-            ? Nullable.GetUnderlyingType(type) ?? type
-            : null;
-
     // A value for one builder parameter: "AABBCC" for a string passes the color check, stays itself as a widget type and
-    // becomes {#AABBCC} as an LLD macro, and "1h" for a string that writes a length of time; an enum's second member
-    // (non-zero where there is one); a nested record built from its own contract.
-    private static object? Sample(Type type, Type? member)
+    // becomes {#AABBCC} as an LLD macro; the SDK's value for a parameter of one of Zabbix's grammars; an enum's second
+    // member (non-zero where there is one); a nested record built from its own contract.
+    private static object? Sample(Type type)
     {
         Type bare = Nullable.GetUnderlyingType(type) ?? type;
-        if (bare == typeof(string)) return member == typeof(ZabbixDuration) || member == typeof(ZabbixInterval) ? "1h" : "AABBCC";
+        if (bare == typeof(ZabbixDuration) || bare == typeof(ZabbixInterval)) return bare.GetMethod("Parse", [typeof(string)])!.Invoke(null, ["1h"]);
+        if (bare == typeof(ZabbixPort)) return ZabbixPort.Parse("80");
+        if (bare == typeof(ZabbixItemKey)) return ZabbixItemKey.Parse("app.status");
+        if (bare == typeof(ZabbixPeer[])) return new[] { ZabbixPeer.Parse("192.0.2.1") };
+        if (bare == typeof(string)) return "AABBCC";
         if (bare == typeof(int) || bare == typeof(long) || bare == typeof(ulong) || bare == typeof(double)) return 3;
         if (bare == typeof(bool)) return true;
         if (bare == typeof(ulong)) return "5";

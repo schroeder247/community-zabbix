@@ -29,7 +29,8 @@ public sealed class GetZbxAgentItemCommand : ZabbixWireCmdlet, IZabbixRetryParam
     /// <summary>The item key(s) to query.</summary>
     [Parameter(Mandatory = true, Position = 1)]
     [ValidateNotNullOrEmpty]
-    public string[]? Key { get; set; }
+    [ZabbixValue<ZabbixItemKey>]
+    public ZabbixItemKey[]? Key { get; set; }
 
     /// <summary>The connect/read timeout, 1 to 300 seconds; 10 seconds by default. Takes Zabbix's time suffix (<c>'30s'</c>, <c>'5m'</c>), seconds or a time span.</summary>
     [Parameter]
@@ -68,7 +69,7 @@ public sealed class GetZbxAgentItemCommand : ZabbixWireCmdlet, IZabbixRetryParam
         if (!TryRun(_ => Task.FromResult(ZabbixWireLinks.Open([node], connection, time, loggers.Factory)), out ZabbixWireLink? link, node)) return;
         using ZabbixWireLink owned = link;
         using var wire = new ZabbixWireClient(owned.AsExchange(), new ZabbixWireClientOptions { Resilience = ZabbixRetryParameters.Wire(this) }, loggers.Factory, time, meters: null);
-        foreach (string key in Key!)
+        foreach (string key in Key!.Select(key => key.ToString()))
         {
             if (TryRun(cancellationToken => wire.GetAgentItemAsync(ZabbixEndPoint.Format(node), key, cancellationToken), out ZabbixAgentAnswer? answer, key))
                 WriteObject(answer);

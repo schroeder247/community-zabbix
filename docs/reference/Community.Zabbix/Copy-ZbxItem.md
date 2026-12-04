@@ -8,7 +8,7 @@ Copies items from one host onto other hosts.
 ## SYNTAX
 
 ```
-Copy-ZbxItem [-SourceHost] <ZabbixReference<ZabbixHost>> [-TargetHost] <ZabbixReference<ZabbixHost>[]> [-Key <string[]>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Copy-ZbxItem [-SourceHost] <ZabbixReference<ZabbixHost>> [-TargetHost] <ZabbixReference<ZabbixHost>[]> [-Key <ZabbixItemKey[]>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -68,7 +68,7 @@ The item keys to copy, each checked against the key's grammar when it binds; eve
 
 | | |
 | --- | --- |
-| Type | `string[]` |
+| Type | `ZabbixItemKey[]` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

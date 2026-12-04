@@ -39,7 +39,7 @@ Community.Zabbix.PowerShell.Commands.InitializeZbxAgentHostCommand.InterfaceAddr
 Community.Zabbix.PowerShell.Commands.InitializeZbxAgentHostCommand.InterfaceAddress.set -> void
 Community.Zabbix.PowerShell.Commands.InitializeZbxAgentHostCommand.InterfacePort.get -> int?
 Community.Zabbix.PowerShell.Commands.InitializeZbxAgentHostCommand.InterfacePort.set -> void
-Community.Zabbix.PowerShell.Commands.InitializeZbxAgentHostCommand.Key.get -> string![]?
+Community.Zabbix.PowerShell.Commands.InitializeZbxAgentHostCommand.Key.get -> Community.Zabbix.ZabbixItemKey[]?
 Community.Zabbix.PowerShell.Commands.InitializeZbxAgentHostCommand.Key.set -> void
 Community.Zabbix.PowerShell.Commands.InitializeZbxAgentHostCommand.PassThru.get -> System.Management.Automation.SwitchParameter
 Community.Zabbix.PowerShell.Commands.InitializeZbxAgentHostCommand.PassThru.set -> void
@@ -106,7 +106,7 @@ Community.Zabbix.PowerShell.Commands.StopZbxPassiveAgentCommand.StopZbxPassiveAg
 Community.Zabbix.PowerShell.Commands.TestZbxAgentItemCommand
 Community.Zabbix.PowerShell.Commands.TestZbxAgentItemCommand.HostName.get -> string!
 Community.Zabbix.PowerShell.Commands.TestZbxAgentItemCommand.HostName.set -> void
-Community.Zabbix.PowerShell.Commands.TestZbxAgentItemCommand.Key.get -> Community.Zabbix.ZabbixItemKey
+Community.Zabbix.PowerShell.Commands.TestZbxAgentItemCommand.Key.get -> Community.Zabbix.ZabbixItemKey?
 Community.Zabbix.PowerShell.Commands.TestZbxAgentItemCommand.Key.set -> void
 Community.Zabbix.PowerShell.Commands.TestZbxAgentItemCommand.Raw.get -> System.Management.Automation.SwitchParameter
 Community.Zabbix.PowerShell.Commands.TestZbxAgentItemCommand.Raw.set -> void

@@ -8,7 +8,7 @@ Builds a web scenario step for the -Step of New-ZbxHttpTest and Set-ZbxHttpTest.
 ## SYNTAX
 
 ```
-New-ZbxHttpTestStep [-Name] <string> [-Url] <string> [-StepNumber <int>] [-QueryField <ZabbixHttpTestStepQueryFieldRequest[]>] [-Posts <JsonElement>] [-Variable <ZabbixHttpTestStepVariableRequest[]>] [-Header <ZabbixHttpTestStepHeaderRequest[]>] [-FollowRedirects <bool>] [-RetrieveMode <ZabbixHttpTestRetrieveMode>] [-Timeout <string>] [-Required <string>] [-StatusCodes <string>] [<CommonParameters>]
+New-ZbxHttpTestStep [-Name] <string> [-Url] <string> [-StepNumber <int>] [-QueryField <ZabbixHttpTestStepQueryFieldRequest[]>] [-Posts <JsonElement>] [-Variable <ZabbixHttpTestStepVariableRequest[]>] [-Header <ZabbixHttpTestStepHeaderRequest[]>] [-FollowRedirects <bool>] [-RetrieveMode <ZabbixHttpTestRetrieveMode>] [-Timeout <ZabbixDuration>] [-Required <string>] [-StatusCodes <string>] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -176,7 +176,7 @@ Request timeout, in seconds or as a time suffix, from 1 second to 1 hour; user m
 
 | | |
 | --- | --- |
-| Type | `string` |
+| Type | `ZabbixDuration` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

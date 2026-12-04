@@ -10,13 +10,13 @@ Creates a connector.
 ### Fields (Default)
 
 ```
-New-ZbxConnector [-Name] <string> [-Url] <string> [-Protocol <ZabbixConnectorProtocol>] [-DataType <ZabbixConnectorDataType>] [-ItemValueType <int>] [-AuthenticationType <ZabbixHttpAuthentication>] [-UserName <string>] [-Password <SecureString>] [-Token <SecureString>] [-MaxRecords <int>] [-MaxSenders <int>] [-MaxAttempts <int>] [-AttemptInterval <string>] [-Timeout <string>] [-HttpProxy <string>] [-VerifyPeer <bool>] [-VerifyHost <bool>] [-SslCertificateFile <string>] [-SslKeyFile <string>] [-SslKeyPassword <SecureString>] [-Description <string>] [-Status <ZabbixConnectorStatus>] [-TagsEvaluationType <ZabbixConditionEvaluationType>] [-Tag <ZabbixConnectorTagRequest[]>] [-Credential <PSCredential>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxConnector [-Name] <string> [-Url] <string> [-Protocol <ZabbixConnectorProtocol>] [-DataType <ZabbixConnectorDataType>] [-ItemValueType <int>] [-AuthenticationType <ZabbixHttpAuthentication>] [-UserName <string>] [-Password <SecureString>] [-Token <SecureString>] [-MaxRecords <int>] [-MaxSenders <int>] [-MaxAttempts <int>] [-AttemptInterval <ZabbixDuration>] [-Timeout <ZabbixDuration>] [-HttpProxy <string>] [-VerifyPeer <bool>] [-VerifyHost <bool>] [-SslCertificateFile <string>] [-SslKeyFile <string>] [-SslKeyPassword <SecureString>] [-Description <string>] [-Status <ZabbixConnectorStatus>] [-TagsEvaluationType <ZabbixConditionEvaluationType>] [-Tag <ZabbixConnectorTagRequest[]>] [-Credential <PSCredential>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### AdditionalProperty
 
 ```
-New-ZbxConnector [[-Name] <string>] [[-Url] <string>] [-Protocol <ZabbixConnectorProtocol>] [-DataType <ZabbixConnectorDataType>] [-ItemValueType <int>] [-AuthenticationType <ZabbixHttpAuthentication>] [-UserName <string>] [-Password <SecureString>] [-Token <SecureString>] [-MaxRecords <int>] [-MaxSenders <int>] [-MaxAttempts <int>] [-AttemptInterval <string>] [-Timeout <string>] [-HttpProxy <string>] [-VerifyPeer <bool>] [-VerifyHost <bool>] [-SslCertificateFile <string>] [-SslKeyFile <string>] [-SslKeyPassword <SecureString>] [-Description <string>] [-Status <ZabbixConnectorStatus>] [-TagsEvaluationType <ZabbixConditionEvaluationType>] [-Tag <ZabbixConnectorTagRequest[]>] [-Credential <PSCredential>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxConnector [[-Name] <string>] [[-Url] <string>] [-Protocol <ZabbixConnectorProtocol>] [-DataType <ZabbixConnectorDataType>] [-ItemValueType <int>] [-AuthenticationType <ZabbixHttpAuthentication>] [-UserName <string>] [-Password <SecureString>] [-Token <SecureString>] [-MaxRecords <int>] [-MaxSenders <int>] [-MaxAttempts <int>] [-AttemptInterval <ZabbixDuration>] [-Timeout <ZabbixDuration>] [-HttpProxy <string>] [-VerifyPeer <bool>] [-VerifyHost <bool>] [-SslCertificateFile <string>] [-SslKeyFile <string>] [-SslKeyPassword <SecureString>] [-Description <string>] [-Status <ZabbixConnectorStatus>] [-TagsEvaluationType <ZabbixConditionEvaluationType>] [-Tag <ZabbixConnectorTagRequest[]>] [-Credential <PSCredential>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -221,7 +221,7 @@ How long to wait between attempts, as a time unit from 0 to 10 seconds; applies 
 
 | | |
 | --- | --- |
-| Type | `string` |
+| Type | `ZabbixDuration` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -236,7 +236,7 @@ How long to wait for the receiver to respond, as a time unit from 1 to 60 second
 
 | | |
 | --- | --- |
-| Type | `string` |
+| Type | `ZabbixDuration` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -469,11 +469,12 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `string`: Bound to -Name (ByPropertyName), -Url (ByPropertyName), -UserName (ByPropertyName), -AttemptInterval (ByPropertyName), -Timeout (ByPropertyName), -HttpProxy (ByPropertyName), -SslCertificateFile (ByPropertyName), -SslKeyFile (ByPropertyName), -Description (ByPropertyName). Text.
+- `string`: Bound to -Name (ByPropertyName), -Url (ByPropertyName), -UserName (ByPropertyName), -HttpProxy (ByPropertyName), -SslCertificateFile (ByPropertyName), -SslKeyFile (ByPropertyName), -Description (ByPropertyName). Text.
 - `ZabbixConnectorProtocol`: Bound to -Protocol (ByPropertyName). The connector protocol values: ZBX_STREAMING_PROTOCOL_* in defines.inc.php.
 - `ZabbixConnectorDataType`: Bound to -DataType (ByPropertyName). The connector data type values: ZBX_CONNECTOR_DATA_TYPE_* in defines.inc.php.
 - `int`: Bound to -ItemValueType (ByPropertyName), -MaxRecords (ByPropertyName), -MaxSenders (ByPropertyName), -MaxAttempts (ByPropertyName). A number.
 - `ZabbixHttpAuthentication`: Bound to -AuthenticationType (ByPropertyName). The HTTP authentication values: ZBX_HTTP_AUTH_* in defines.inc.php.
+- `ZabbixDuration`: Bound to -AttemptInterval (ByPropertyName), -Timeout (ByPropertyName). Represents a length of time as Zabbix spells it: how long an item's history and trends are kept, how long a check or a script may take, how long an escalation step or a session lasts.
 - `bool`: Bound to -VerifyPeer (ByPropertyName), -VerifyHost (ByPropertyName). True or false.
 - `ZabbixConnectorStatus`: Bound to -Status (ByPropertyName). The connector status values: ZBX_CONNECTOR_STATUS_* in defines.inc.php.
 - `ZabbixConditionEvaluationType`: Bound to -TagsEvaluationType (ByPropertyName). The condition evaluation type values: CONDITION_EVAL_TYPE_* in defines.inc.php.

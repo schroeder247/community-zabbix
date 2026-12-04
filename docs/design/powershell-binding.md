@@ -263,27 +263,33 @@ The module implements the verdicts above:
   whose port is 10050 when the text names none.
 - **Text in Zabbix's grammars.** A parameter whose field is one of Zabbix's grammars (an update interval, a length of
   time, a port, the allowed hosts, an item key: `-Delay`, `-History`, `-Timeout`, `-Port`, `-TrapperHosts`, `-Key`, the
-  housekeeper's periods) is a `string`, because in argument mode PowerShell reads an unquoted `90d` as the decimal 90,
-  `1y` as an sbyte and `30s` as a short ([about_Numeric_Literals](https://learn.microsoft.com/powershell/module/microsoft.powershell.core/about/about_numeric_literals)),
-  and only a string parameter binds the text the script was written in: a `ZabbixDuration` parameter would send `-History
-  90d` as 90 seconds, silently. The strongly typed parameter the cmdlet guidelines ask for (SD03, "use strongly-typed .NET
-  types") is had at binding instead: the generator puts `ZabbixTextAttribute<T>`, a transformation, and
-  `ValidateZabbixTextAttribute<T>`, a validation, on every such parameter, `T` the SDK type that reads the field
-  (`ZabbixInterval`, `ZabbixDuration`, `ZabbixPort`, `ZabbixPeer`, `ZabbixItemKey`), `New-ZbxHost`'s one-interface
-  `-InterfacePort` included, and the hand-written commands put them on theirs (`Set-ZbxHousekeeping`,
-  `Set-ZbxAuthentication -JitProvisionInterval`, `New-` and `Set-ZbxHttpTest -Delay`). The transformation turns a `TimeSpan` into the length Zabbix writes (`90d`), a
-  `T` into its text, an `IPAddress` or an `IPNetwork` into the entry that allows it, and an array into the comma-separated
-  list, and passes anything else through untouched, so the engine keeps the typed text; the validation reads the final
-  text with `T` and fails with the SDK's message, a `ParameterArgumentValidationError` that names the parameter, before
-  the command runs. `ParameterShapeTests` holds every such parameter to both attributes, by the type of the request
-  record's member. A record piped into a `Set-` binds its own fields by property name, so they're read the same way: a
-  value the SDK can't read stops that record's binding with the same error, where it used to be dropped before the request
-  was built. Expression mode is the engine's own: an unquoted `90d` there is the decimal 90 before any binding
-  (`@{ History = 90d }` sends 90), so text in a hashtable or a variable is quoted (`'90d'`). Every `-Key` that takes an
-  item key carries the pair too (`Send-ZbxData`, `Send-ZbxHistory`, `Copy-ZbxItem`, `Write-ZbxPassiveProxyHistory`,
-  `Start-ZbxWatch`), and
-  none completes item names, which are not keys: a piped row whose key Zabbix would refuse is that row's one binding
-  error, and the other rows go on.
+  housekeeper's periods) is the SDK's type for it (`ZabbixInterval`, `ZabbixDuration`, `ZabbixPort`, `ZabbixItemKey`;
+  `-TrapperHosts` an array of `ZabbixPeer` entries), so `Get-Command` and the help name the type, and the value is read
+  once, at binding. The engine's own conversion can't bind it: in argument mode PowerShell reads an unquoted `90d` as the
+  decimal 90, `1y` as an sbyte and `30s` as a short ([about_Numeric_Literals](https://learn.microsoft.com/powershell/module/microsoft.powershell.core/about/about_numeric_literals)),
+  and converting that number would bind `-History 90d` as 90 seconds, silently. So every such parameter carries
+  `ZabbixValueAttribute<T>`, a transformation, which receives the argument before the engine converts it: the number
+  comes wrapped with the text it was typed as, and the transformation reads that text with `T`. A `T` binds as given, a
+  `TimeSpan` as the length Zabbix writes (`90d`), an `IPAddress` or an `IPNetwork` as the entry that allows it, and
+  anything else as `T` reads its text; on `-TrapperHosts` text and an array's elements are joined with commas and read
+  as the list Zabbix writes, and on a parameter that takes several values (`Copy-ZbxItem -Key`) an array binds element
+  by element. Text `T` refuses is a `ParameterArgumentTransformationError` that names the parameter and carries the
+  SDK's message, before the command runs. A user macro (`{$HISTORY}`) and an LLD macro (`{#DELAY}`) are values every
+  one of these types holds, so they bind as before. The generator declares each grammar field's parameter so, `New-ZbxHost`'s
+  one-interface `-InterfacePort` included, and the hand-written commands follow (`Set-ZbxHousekeeping`,
+  `Set-ZbxAuthentication -JitProvisionInterval`, `New-` and `Set-ZbxHttpTest -Delay`). `ParameterShapeTests` holds
+  every such parameter to the type and the attribute, by the type of the request record's member, and
+  `GrammarParameterWireTests` sends each form a script writes through every one of them. A record piped into a `Set-`
+  binds its own fields by property name, so they're read the same way: a value the SDK can't read stops that record's
+  binding with the same error, where it used to be dropped before the request was built. Expression mode is the
+  engine's own: an unquoted `90d` there is the decimal 90 before any binding (`@{ History = 90d }` sends 90), so text in
+  a hashtable or a variable is quoted (`'90d'`). Every `-Key` that names an item by its key is a `ZabbixItemKey` bound
+  the same way (`Send-ZbxData`, `Send-ZbxHistory`, `Copy-ZbxItem`, `Write-ZbxPassiveProxyHistory`, `Start-ZbxWatch`,
+  `Get-ZbxAgentItem`, `Test-ZbxAgentItem`, `Initialize-ZbxAgentHost`), and none completes item names, which are not
+  keys: a piped row whose key Zabbix would refuse is that row's one binding error, and the other rows go on. Two `-Key`
+  parameters stay text: an agent handler's (`New-`, `Register-` and `Unregister-ZbxAgentHandler`), which names the
+  handler a key's name is dispatched to, and `New-ZbxNetworkDiscoveryCheck`'s, which is an SNMP OID for an SNMP check
+  (`SNMPv2-MIB::sysDescr.0` is no item key).
 - **Switches and Booleans from text.** A switch a generated command takes by property name (`New-ZbxHost -UseIP`, `New-`/`Set-ZbxTrigger
   -ManualClose`, `New-`/`Set-ZbxTriggerPrototype -ManualClose`) carries `ZabbixSwitchTextAttribute`, because an
   `Import-Csv` row carries every column as text and the binder converts no text to a switch: a row's `False` bound

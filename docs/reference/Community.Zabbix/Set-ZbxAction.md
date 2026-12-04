@@ -10,19 +10,19 @@ Changes an action.
 ### Pipeline (Default)
 
 ```
-Set-ZbxAction [-NewName <string>] [-EventSource <ZabbixEventSource>] [-Status <ZabbixActionStatus>] [-EscalationPeriod <string>] [-PauseSymptoms <bool>] [-PauseSuppressed <bool>] [-Filter <ZabbixActionFilterRequest>] [-Operation <ZabbixActionOperationRequest[]>] [-RecoveryOperation <ZabbixActionRecoveryOperationRequest[]>] [-UpdateOperation <ZabbixActionUpdateOperationRequest[]>] [-NotifyIfCanceled <bool>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxAction [-NewName <string>] [-EventSource <ZabbixEventSource>] [-Status <ZabbixActionStatus>] [-EscalationPeriod <ZabbixDuration>] [-PauseSymptoms <bool>] [-PauseSuppressed <bool>] [-Filter <ZabbixActionFilterRequest>] [-Operation <ZabbixActionOperationRequest[]>] [-RecoveryOperation <ZabbixActionRecoveryOperationRequest[]>] [-UpdateOperation <ZabbixActionUpdateOperationRequest[]>] [-NotifyIfCanceled <bool>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### ByName
 
 ```
-Set-ZbxAction [-Name] <string[]> [-NewName <string>] [-EventSource <ZabbixEventSource>] [-Status <ZabbixActionStatus>] [-EscalationPeriod <string>] [-PauseSymptoms <bool>] [-PauseSuppressed <bool>] [-Filter <ZabbixActionFilterRequest>] [-Operation <ZabbixActionOperationRequest[]>] [-RecoveryOperation <ZabbixActionRecoveryOperationRequest[]>] [-UpdateOperation <ZabbixActionUpdateOperationRequest[]>] [-NotifyIfCanceled <bool>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxAction [-Name] <string[]> [-NewName <string>] [-EventSource <ZabbixEventSource>] [-Status <ZabbixActionStatus>] [-EscalationPeriod <ZabbixDuration>] [-PauseSymptoms <bool>] [-PauseSuppressed <bool>] [-Filter <ZabbixActionFilterRequest>] [-Operation <ZabbixActionOperationRequest[]>] [-RecoveryOperation <ZabbixActionRecoveryOperationRequest[]>] [-UpdateOperation <ZabbixActionUpdateOperationRequest[]>] [-NotifyIfCanceled <bool>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Set-ZbxAction -Id <ulong[]> [-NewName <string>] [-EventSource <ZabbixEventSource>] [-Status <ZabbixActionStatus>] [-EscalationPeriod <string>] [-PauseSymptoms <bool>] [-PauseSuppressed <bool>] [-Filter <ZabbixActionFilterRequest>] [-Operation <ZabbixActionOperationRequest[]>] [-RecoveryOperation <ZabbixActionRecoveryOperationRequest[]>] [-UpdateOperation <ZabbixActionUpdateOperationRequest[]>] [-NotifyIfCanceled <bool>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxAction -Id <ulong[]> [-NewName <string>] [-EventSource <ZabbixEventSource>] [-Status <ZabbixActionStatus>] [-EscalationPeriod <ZabbixDuration>] [-PauseSymptoms <bool>] [-PauseSuppressed <bool>] [-Filter <ZabbixActionFilterRequest>] [-Operation <ZabbixActionOperationRequest[]>] [-RecoveryOperation <ZabbixActionRecoveryOperationRequest[]>] [-UpdateOperation <ZabbixActionUpdateOperationRequest[]>] [-NotifyIfCanceled <bool>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -143,7 +143,7 @@ The default duration of an escalation step, as a time unit from 60 seconds to 1 
 
 | | |
 | --- | --- |
-| Type | `string` |
+| Type | `ZabbixDuration` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -331,9 +331,10 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `string`: Bound to -NewName (ByPropertyName), -EscalationPeriod (ByPropertyName). Text.
+- `string`: Bound to -NewName (ByPropertyName). Text.
 - `ZabbixEventSource`: Bound to -EventSource (ByPropertyName). The event source values: EVENT_SOURCE_* in defines.inc.php.
 - `ZabbixActionStatus`: Bound to -Status (ByPropertyName). The action status values: ACTION_STATUS_* in defines.inc.php.
+- `ZabbixDuration`: Bound to -EscalationPeriod (ByPropertyName). Represents a length of time as Zabbix spells it: how long an item's history and trends are kept, how long a check or a script may take, how long an escalation step or a session lasts.
 - `bool`: Bound to -PauseSymptoms (ByPropertyName), -PauseSuppressed (ByPropertyName), -NotifyIfCanceled (ByPropertyName). True or false.
 - `ZabbixActionFilterRequest`: Bound to -Filter (ByPropertyName). filter of a ZabbixActionCreateRequest.
 - `ZabbixActionOperationRequest[]`: Bound to -Operation (ByPropertyName). operations of a ZabbixActionCreateRequest.

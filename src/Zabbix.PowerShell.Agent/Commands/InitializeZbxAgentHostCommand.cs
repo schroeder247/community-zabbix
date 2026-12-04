@@ -43,7 +43,8 @@ public sealed class InitializeZbxAgentHostCommand : ZabbixServerCmdlet
     /// </summary>
     [Parameter(ParameterSetName = ParameterSets.Spec, Mandatory = true)]
     [ValidateNotNullOrEmpty]
-    public string[]? Key { get; set; }
+    [ZabbixValue<ZabbixItemKey>]
+    public ZabbixItemKey[]? Key { get; set; }
 
     /// <summary>The monitored host's technical name. Default: the session's own <c>HostName</c>.</summary>
     [Parameter(Position = 1)]
@@ -93,7 +94,7 @@ public sealed class InitializeZbxAgentHostCommand : ZabbixServerCmdlet
             WriteError(new ErrorRecord(new PSArgumentException("No -HostName and the session carries none."), "ZabbixAgentHostNoHostName", ErrorCategory.InvalidArgument, null));
             return;
         }
-        IReadOnlyList<string> keys = session is not null ? session.ProvisionedKeys : Key!;
+        IReadOnlyList<string> keys = session is not null ? session.ProvisionedKeys : [.. Key!.Select(key => key.ToString())];
         if (!ShouldProcess(hostName, "Initialize agent host")) return;
 
         // A passive agent is polled where its listener is, at its first named address when it has one; an active one is

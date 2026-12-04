@@ -140,7 +140,7 @@ Community.Zabbix.PowerShell.Commands.WriteZbxPassiveProxyHistoryCommand.Clock.ge
 Community.Zabbix.PowerShell.Commands.WriteZbxPassiveProxyHistoryCommand.Clock.set -> void
 Community.Zabbix.PowerShell.Commands.WriteZbxPassiveProxyHistoryCommand.HostName.get -> string?
 Community.Zabbix.PowerShell.Commands.WriteZbxPassiveProxyHistoryCommand.HostName.set -> void
-Community.Zabbix.PowerShell.Commands.WriteZbxPassiveProxyHistoryCommand.Key.get -> string?
+Community.Zabbix.PowerShell.Commands.WriteZbxPassiveProxyHistoryCommand.Key.get -> Community.Zabbix.ZabbixItemKey?
 Community.Zabbix.PowerShell.Commands.WriteZbxPassiveProxyHistoryCommand.Key.set -> void
 Community.Zabbix.PowerShell.Commands.WriteZbxPassiveProxyHistoryCommand.Ns.get -> int?
 Community.Zabbix.PowerShell.Commands.WriteZbxPassiveProxyHistoryCommand.Ns.set -> void

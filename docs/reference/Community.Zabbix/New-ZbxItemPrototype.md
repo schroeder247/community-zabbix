@@ -10,13 +10,13 @@ Creates an item prototype.
 ### Fields (Default)
 
 ```
-New-ZbxItemPrototype [-Name] <string> [-Type] <ZabbixItemType> [-HostReference <ZabbixReference<ZabbixHost>>] [-Template <ZabbixReference<ZabbixTemplate>>] [-Uuid <string>] -RuleId <ulong> -Key <string> -ValueType <ZabbixItemValueType> [-Units <string>] [-History <string>] [-Trends <string>] [-ValueMapId <ulong>] [-LogTimeFormat <string>] [-Description <string>] [-Status <ZabbixItemStatus>] [-Discover <ZabbixItemDiscoverMode>] [-Tag <ZabbixTagRequest[]>] [-Preprocessing <ZabbixPreprocessingStepRequest[]>] [-Parameter <ZabbixItemPrototypeParameterRequest[]>] [-TypeParameters <string>] [-Timeout <string>] [-Delay <string>] [-UserName <string>] [-Password <SecureString>] [-MasterItemId <ulong>] [-InterfaceId <ulong>] [-Url <string>] [-QueryField <ZabbixItemPrototypeQueryFieldRequest[]>] [-RequestMethod <ZabbixHttpRequestMethod>] [-PostType <ZabbixItemPostType>] [-Posts <string>] [-Header <ZabbixItemPrototypeHeaderRequest[]>] [-StatusCodes <string>] [-FollowRedirects <bool>] [-RetrieveMode <ZabbixHttpTestRetrieveMode>] [-OutputFormat <ZabbixItemHttpOutputFormat>] [-HttpProxy <string>] [-AuthenticationType <int>] [-VerifyPeer <bool>] [-VerifyHost <bool>] [-SslCertificateFile <string>] [-SslKeyFile <string>] [-SslKeyPassword <SecureString>] [-AllowTraps <bool>] [-TrapperHosts <string>] [-IpmiSensor <string>] [-JmxEndpoint <string>] [-SnmpOid <string>] [-PublicKey <string>] [-PrivateKey <string>] [-TimeShift <string>] [-LookbackLimit <string>] [-Granularity <string>] [-Query <ZabbixItemPrototypeQueryRequest>] [-Credential <PSCredential>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxItemPrototype [-Name] <string> [-Type] <ZabbixItemType> [-HostReference <ZabbixReference<ZabbixHost>>] [-Template <ZabbixReference<ZabbixTemplate>>] [-Uuid <string>] -RuleId <ulong> -Key <ZabbixItemKey> -ValueType <ZabbixItemValueType> [-Units <string>] [-History <ZabbixDuration>] [-Trends <ZabbixDuration>] [-ValueMapId <ulong>] [-LogTimeFormat <string>] [-Description <string>] [-Status <ZabbixItemStatus>] [-Discover <ZabbixItemDiscoverMode>] [-Tag <ZabbixTagRequest[]>] [-Preprocessing <ZabbixPreprocessingStepRequest[]>] [-Parameter <ZabbixItemPrototypeParameterRequest[]>] [-TypeParameters <string>] [-Timeout <ZabbixDuration>] [-Delay <ZabbixInterval>] [-UserName <string>] [-Password <SecureString>] [-MasterItemId <ulong>] [-InterfaceId <ulong>] [-Url <string>] [-QueryField <ZabbixItemPrototypeQueryFieldRequest[]>] [-RequestMethod <ZabbixHttpRequestMethod>] [-PostType <ZabbixItemPostType>] [-Posts <string>] [-Header <ZabbixItemPrototypeHeaderRequest[]>] [-StatusCodes <string>] [-FollowRedirects <bool>] [-RetrieveMode <ZabbixHttpTestRetrieveMode>] [-OutputFormat <ZabbixItemHttpOutputFormat>] [-HttpProxy <string>] [-AuthenticationType <int>] [-VerifyPeer <bool>] [-VerifyHost <bool>] [-SslCertificateFile <string>] [-SslKeyFile <string>] [-SslKeyPassword <SecureString>] [-AllowTraps <bool>] [-TrapperHosts <ZabbixPeer[]>] [-IpmiSensor <string>] [-JmxEndpoint <string>] [-SnmpOid <string>] [-PublicKey <string>] [-PrivateKey <string>] [-TimeShift <ZabbixDuration>] [-LookbackLimit <ZabbixDuration>] [-Granularity <ZabbixDuration>] [-Query <ZabbixItemPrototypeQueryRequest>] [-Credential <PSCredential>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### AdditionalProperty
 
 ```
-New-ZbxItemPrototype [[-Name] <string>] [[-Type] <ZabbixItemType>] [-HostReference <ZabbixReference<ZabbixHost>>] [-Template <ZabbixReference<ZabbixTemplate>>] [-Uuid <string>] [-RuleId <ulong>] [-Key <string>] [-ValueType <ZabbixItemValueType>] [-Units <string>] [-History <string>] [-Trends <string>] [-ValueMapId <ulong>] [-LogTimeFormat <string>] [-Description <string>] [-Status <ZabbixItemStatus>] [-Discover <ZabbixItemDiscoverMode>] [-Tag <ZabbixTagRequest[]>] [-Preprocessing <ZabbixPreprocessingStepRequest[]>] [-Parameter <ZabbixItemPrototypeParameterRequest[]>] [-TypeParameters <string>] [-Timeout <string>] [-Delay <string>] [-UserName <string>] [-Password <SecureString>] [-MasterItemId <ulong>] [-InterfaceId <ulong>] [-Url <string>] [-QueryField <ZabbixItemPrototypeQueryFieldRequest[]>] [-RequestMethod <ZabbixHttpRequestMethod>] [-PostType <ZabbixItemPostType>] [-Posts <string>] [-Header <ZabbixItemPrototypeHeaderRequest[]>] [-StatusCodes <string>] [-FollowRedirects <bool>] [-RetrieveMode <ZabbixHttpTestRetrieveMode>] [-OutputFormat <ZabbixItemHttpOutputFormat>] [-HttpProxy <string>] [-AuthenticationType <int>] [-VerifyPeer <bool>] [-VerifyHost <bool>] [-SslCertificateFile <string>] [-SslKeyFile <string>] [-SslKeyPassword <SecureString>] [-AllowTraps <bool>] [-TrapperHosts <string>] [-IpmiSensor <string>] [-JmxEndpoint <string>] [-SnmpOid <string>] [-PublicKey <string>] [-PrivateKey <string>] [-TimeShift <string>] [-LookbackLimit <string>] [-Granularity <string>] [-Query <ZabbixItemPrototypeQueryRequest>] [-Credential <PSCredential>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxItemPrototype [[-Name] <string>] [[-Type] <ZabbixItemType>] [-HostReference <ZabbixReference<ZabbixHost>>] [-Template <ZabbixReference<ZabbixTemplate>>] [-Uuid <string>] [-RuleId <ulong>] [-Key <ZabbixItemKey>] [-ValueType <ZabbixItemValueType>] [-Units <string>] [-History <ZabbixDuration>] [-Trends <ZabbixDuration>] [-ValueMapId <ulong>] [-LogTimeFormat <string>] [-Description <string>] [-Status <ZabbixItemStatus>] [-Discover <ZabbixItemDiscoverMode>] [-Tag <ZabbixTagRequest[]>] [-Preprocessing <ZabbixPreprocessingStepRequest[]>] [-Parameter <ZabbixItemPrototypeParameterRequest[]>] [-TypeParameters <string>] [-Timeout <ZabbixDuration>] [-Delay <ZabbixInterval>] [-UserName <string>] [-Password <SecureString>] [-MasterItemId <ulong>] [-InterfaceId <ulong>] [-Url <string>] [-QueryField <ZabbixItemPrototypeQueryFieldRequest[]>] [-RequestMethod <ZabbixHttpRequestMethod>] [-PostType <ZabbixItemPostType>] [-Posts <string>] [-Header <ZabbixItemPrototypeHeaderRequest[]>] [-StatusCodes <string>] [-FollowRedirects <bool>] [-RetrieveMode <ZabbixHttpTestRetrieveMode>] [-OutputFormat <ZabbixItemHttpOutputFormat>] [-HttpProxy <string>] [-AuthenticationType <int>] [-VerifyPeer <bool>] [-VerifyHost <bool>] [-SslCertificateFile <string>] [-SslKeyFile <string>] [-SslKeyPassword <SecureString>] [-AllowTraps <bool>] [-TrapperHosts <ZabbixPeer[]>] [-IpmiSensor <string>] [-JmxEndpoint <string>] [-SnmpOid <string>] [-PublicKey <string>] [-PrivateKey <string>] [-TimeShift <ZabbixDuration>] [-LookbackLimit <ZabbixDuration>] [-Granularity <ZabbixDuration>] [-Query <ZabbixItemPrototypeQueryRequest>] [-Credential <PSCredential>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -132,7 +132,7 @@ Item key of the prototype; must contain at least one low-level discovery macro a
 
 | | |
 | --- | --- |
-| Type | `string` |
+| Type | `ZabbixItemKey` |
 | Parameter sets | Fields, AdditionalProperty |
 | Aliases | none |
 | Required | True, False |
@@ -177,7 +177,7 @@ How long the server keeps the values, as a time unit with a suffix (0 keeps none
 
 | | |
 | --- | --- |
-| Type | `string` |
+| Type | `ZabbixDuration` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -192,7 +192,7 @@ How long the server keeps the hourly trends of a numeric item, as a time unit wi
 
 | | |
 | --- | --- |
-| Type | `string` |
+| Type | `ZabbixDuration` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -342,7 +342,7 @@ Item check timeout (HTTP-agent / script items), e.g. "3s".
 
 | | |
 | --- | --- |
-| Type | `string` |
+| Type | `ZabbixDuration` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -357,7 +357,7 @@ Update interval, as a time unit with a suffix (30s, 1m) or a user macro, optiona
 
 | | |
 | --- | --- |
-| Type | `string` |
+| Type | `ZabbixInterval` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -702,7 +702,7 @@ Allowed hosts for a trapper item prototype.
 
 | | |
 | --- | --- |
-| Type | `string` |
+| Type | `ZabbixPeer[]` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -792,7 +792,7 @@ How far the processing window is shifted back in time, as a time unit from 0 to 
 
 | | |
 | --- | --- |
-| Type | `string` |
+| Type | `ZabbixDuration` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -807,7 +807,7 @@ How far back the processing window may reach when earlier updates are missing or
 
 | | |
 | --- | --- |
-| Type | `string` |
+| Type | `ZabbixDuration` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -822,7 +822,7 @@ Length of each aggregation bucket inside the processing window, as a time unit f
 
 | | |
 | --- | --- |
-| Type | `string` |
+| Type | `ZabbixDuration` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -922,15 +922,18 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 - `ZabbixReference<ZabbixHost>`: Bound to -HostReference (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixReference<ZabbixTemplate>`: Bound to -Template (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
-- `string`: Bound to -Uuid (ByPropertyName), -Name (ByPropertyName), -Key (ByPropertyName), -Units (ByPropertyName), -History (ByPropertyName), -Trends (ByPropertyName), -LogTimeFormat (ByPropertyName), -Description (ByPropertyName), -TypeParameters (ByPropertyName), -Timeout (ByPropertyName), -Delay (ByPropertyName), -UserName (ByPropertyName), -Url (ByPropertyName), -Posts (ByPropertyName), -StatusCodes (ByPropertyName), -HttpProxy (ByPropertyName), -SslCertificateFile (ByPropertyName), -SslKeyFile (ByPropertyName), -TrapperHosts (ByPropertyName), -IpmiSensor (ByPropertyName), -JmxEndpoint (ByPropertyName), -SnmpOid (ByPropertyName), -PublicKey (ByPropertyName), -PrivateKey (ByPropertyName), -TimeShift (ByPropertyName), -LookbackLimit (ByPropertyName), -Granularity (ByPropertyName). Text.
+- `string`: Bound to -Uuid (ByPropertyName), -Name (ByPropertyName), -Units (ByPropertyName), -LogTimeFormat (ByPropertyName), -Description (ByPropertyName), -TypeParameters (ByPropertyName), -UserName (ByPropertyName), -Url (ByPropertyName), -Posts (ByPropertyName), -StatusCodes (ByPropertyName), -HttpProxy (ByPropertyName), -SslCertificateFile (ByPropertyName), -SslKeyFile (ByPropertyName), -IpmiSensor (ByPropertyName), -JmxEndpoint (ByPropertyName), -SnmpOid (ByPropertyName), -PublicKey (ByPropertyName), -PrivateKey (ByPropertyName). Text.
 - `ulong`: Bound to -RuleId (ByPropertyName), -ValueMapId (ByPropertyName), -MasterItemId (ByPropertyName), -InterfaceId (ByPropertyName).
 - `ZabbixItemType`: Bound to -Type (ByPropertyName). The item type values: ITEM_TYPE_* in defines.inc.php.
+- `ZabbixItemKey`: Bound to -Key (ByPropertyName). Represents a Zabbix item key: its text, verbatim, with a parsed view of its name and parameters.
 - `ZabbixItemValueType`: Bound to -ValueType (ByPropertyName). The item value type values: ITEM_VALUE_TYPE_* in defines.inc.php.
+- `ZabbixDuration`: Bound to -History (ByPropertyName), -Trends (ByPropertyName), -Timeout (ByPropertyName), -TimeShift (ByPropertyName), -LookbackLimit (ByPropertyName), -Granularity (ByPropertyName). Represents a length of time as Zabbix spells it: how long an item's history and trends are kept, how long a check or a script may take, how long an escalation step or a session lasts.
 - `ZabbixItemStatus`: Bound to -Status (ByPropertyName). The item status values: ITEM_STATUS_* in defines.inc.php.
 - `ZabbixItemDiscoverMode`: Bound to -Discover (ByPropertyName). The item discover mode values: ITEM_* in defines.inc.php.
 - `ZabbixTagRequest[]`: Bound to -Tag (ByPropertyName). A tag to set on an object: a name with an optional value, such as env=prod.
 - `ZabbixPreprocessingStepRequest[]`: Bound to -Preprocessing (ByPropertyName). A preprocessing step to set on an item, an item prototype or a discovery rule.
 - `ZabbixItemPrototypeParameterRequest[]`: Bound to -Parameter (ByPropertyName). parameters of a ZabbixItemPrototypeCreateRequest.
+- `ZabbixInterval`: Bound to -Delay (ByPropertyName). Represents an update interval as Zabbix spells it: how often an item, an item prototype or a discovery rule is checked.
 - `ZabbixItemPrototypeQueryFieldRequest[]`: Bound to -QueryField (ByPropertyName). query_fields of a ZabbixItemPrototypeCreateRequest.
 - `ZabbixHttpRequestMethod`: Bound to -RequestMethod (ByPropertyName). The HTTP request method values: HTTPCHECK_REQUEST_* in defines.inc.php.
 - `ZabbixItemPostType`: Bound to -PostType (ByPropertyName). The item post type values: ZBX_POSTTYPE_* in defines.inc.php.
@@ -939,6 +942,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 - `ZabbixHttpTestRetrieveMode`: Bound to -RetrieveMode (ByPropertyName). The HTTP test retrieve mode values: HTTPTEST_STEP_RETRIEVE_MODE_* in defines.inc.php.
 - `ZabbixItemHttpOutputFormat`: Bound to -OutputFormat (ByPropertyName). The item HTTP output format values: HTTPCHECK_STORE_* in defines.inc.php.
 - `int`: Bound to -AuthenticationType (ByPropertyName). A number.
+- `ZabbixPeer[]`: Bound to -TrapperHosts (ByPropertyName). Represents a host that may connect, as one entry of Zabbix's list of them: an address, a block of addresses, a DNS name or a macro.
 - `ZabbixItemPrototypeQueryRequest`: Bound to -Query (ByPropertyName). query of a ZabbixItemPrototypeCreateRequest.
 
 ## OUTPUTS

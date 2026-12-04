@@ -32,10 +32,9 @@ public sealed class SendZbxDataCommand : ZabbixServerWireCmdlet
 
     /// <summary>The item key (<c>system.cpu.load[all,avg1]</c>), checked against the key's grammar when it binds.</summary>
     [Parameter(Mandatory = true, Position = 1, ValueFromPipelineByPropertyName = true)]
-    [ValidateNotNullOrWhiteSpace]
-    [ZabbixText<ZabbixItemKey>]
-    [ValidateZabbixText<ZabbixItemKey>]
-    public string? Key { get; set; }
+    [ValidateNotNull]
+    [ZabbixValue<ZabbixItemKey>]
+    public ZabbixItemKey? Key { get; set; }
 
     /// <summary>The value; an empty string is a value, as <c>zabbix_sender -o ''</c> sends it (a text or log item takes it).</summary>
     [Parameter(Mandatory = true, Position = 2, ValueFromPipelineByPropertyName = true)]
@@ -94,7 +93,7 @@ public sealed class SendZbxDataCommand : ZabbixServerWireCmdlet
     {
         try
         {
-            _items.Add(new ZabbixValue(HostName!, Key!, Value!, time));
+            _items.Add(new ZabbixValue(HostName!, Key!.Value, Value!, time));
         }
         catch (FormatException refused)
         {

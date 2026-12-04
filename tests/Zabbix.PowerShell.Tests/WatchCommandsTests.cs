@@ -60,7 +60,7 @@ public sealed class WatchCommandsTests
         Run run = shell.Invoke("Start-ZbxWatch probe web-01 'a[b' -Confirm:$false; @(Get-Job).Count");
 
         ErrorRecord error = Assert.Single(run.Errors);
-        Assert.StartsWith("ParameterArgumentValidationError,", error.FullyQualifiedErrorId, StringComparison.Ordinal);
+        Assert.StartsWith("ParameterArgumentTransformationError,", error.FullyQualifiedErrorId, StringComparison.Ordinal);
         Assert.Contains("Key", error.ToString(), StringComparison.Ordinal);
         Assert.Equal(0, Assert.Single(run.Output).BaseObject);
     }

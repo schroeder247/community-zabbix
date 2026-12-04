@@ -10,13 +10,13 @@ Creates a host.
 ### Fields (Default)
 
 ```
-New-ZbxHost [-Name] <string> [-MonitoredBy <ZabbixMonitoredBy>] [-Proxy <ZabbixReference<ZabbixProxy>>] [-ProxyGroup <ZabbixReference<ZabbixProxyGroup>>] [-TlsConnect <ZabbixTlsConnectMode>] [-TlsAccept <ZabbixTlsAcceptModes>] [-TlsPskIdentity <string>] [-TlsPsk <SecureString>] [-TlsIssuer <string>] [-TlsSubject <string>] -Group <ZabbixReference<ZabbixHostGroup>[]> [-Template <ZabbixReference<ZabbixTemplate>[]>] [-Tag <ZabbixTagRequest[]>] [-Macro <ZabbixHostMacroRequest[]>] [-Status <ZabbixHostStatus>] [-InventoryMode <ZabbixHostInventoryMode>] [-IpmiAuthenticationType <ZabbixIpmiAuthenticationType>] [-IpmiPrivilege <ZabbixIpmiPrivilege>] [-IpmiUserName <string>] [-IpmiPassword <SecureString>] [-DisplayName <string>] [-Description <string>] [-Interface <ZabbixHostInterfaceRequest[]>] [-IpmiCredential <PSCredential>] [-InterfaceType <ZabbixInterfaceType>] [-InterfaceIP <string>] [-InterfaceDns <string>] [-InterfacePort <string>] [-UseIP] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxHost [-Name] <string> [-MonitoredBy <ZabbixMonitoredBy>] [-Proxy <ZabbixReference<ZabbixProxy>>] [-ProxyGroup <ZabbixReference<ZabbixProxyGroup>>] [-TlsConnect <ZabbixTlsConnectMode>] [-TlsAccept <ZabbixTlsAcceptModes>] [-TlsPskIdentity <string>] [-TlsPsk <SecureString>] [-TlsIssuer <string>] [-TlsSubject <string>] -Group <ZabbixReference<ZabbixHostGroup>[]> [-Template <ZabbixReference<ZabbixTemplate>[]>] [-Tag <ZabbixTagRequest[]>] [-Macro <ZabbixHostMacroRequest[]>] [-Status <ZabbixHostStatus>] [-InventoryMode <ZabbixHostInventoryMode>] [-IpmiAuthenticationType <ZabbixIpmiAuthenticationType>] [-IpmiPrivilege <ZabbixIpmiPrivilege>] [-IpmiUserName <string>] [-IpmiPassword <SecureString>] [-DisplayName <string>] [-Description <string>] [-Interface <ZabbixHostInterfaceRequest[]>] [-IpmiCredential <PSCredential>] [-InterfaceType <ZabbixInterfaceType>] [-InterfaceIP <string>] [-InterfaceDns <string>] [-InterfacePort <ZabbixPort>] [-UseIP] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### AdditionalProperty
 
 ```
-New-ZbxHost [[-Name] <string>] [-MonitoredBy <ZabbixMonitoredBy>] [-Proxy <ZabbixReference<ZabbixProxy>>] [-ProxyGroup <ZabbixReference<ZabbixProxyGroup>>] [-TlsConnect <ZabbixTlsConnectMode>] [-TlsAccept <ZabbixTlsAcceptModes>] [-TlsPskIdentity <string>] [-TlsPsk <SecureString>] [-TlsIssuer <string>] [-TlsSubject <string>] [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-Template <ZabbixReference<ZabbixTemplate>[]>] [-Tag <ZabbixTagRequest[]>] [-Macro <ZabbixHostMacroRequest[]>] [-Status <ZabbixHostStatus>] [-InventoryMode <ZabbixHostInventoryMode>] [-IpmiAuthenticationType <ZabbixIpmiAuthenticationType>] [-IpmiPrivilege <ZabbixIpmiPrivilege>] [-IpmiUserName <string>] [-IpmiPassword <SecureString>] [-DisplayName <string>] [-Description <string>] [-Interface <ZabbixHostInterfaceRequest[]>] [-IpmiCredential <PSCredential>] -AdditionalProperty <Hashtable> [-InterfaceType <ZabbixInterfaceType>] [-InterfaceIP <string>] [-InterfaceDns <string>] [-InterfacePort <string>] [-UseIP] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxHost [[-Name] <string>] [-MonitoredBy <ZabbixMonitoredBy>] [-Proxy <ZabbixReference<ZabbixProxy>>] [-ProxyGroup <ZabbixReference<ZabbixProxyGroup>>] [-TlsConnect <ZabbixTlsConnectMode>] [-TlsAccept <ZabbixTlsAcceptModes>] [-TlsPskIdentity <string>] [-TlsPsk <SecureString>] [-TlsIssuer <string>] [-TlsSubject <string>] [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-Template <ZabbixReference<ZabbixTemplate>[]>] [-Tag <ZabbixTagRequest[]>] [-Macro <ZabbixHostMacroRequest[]>] [-Status <ZabbixHostStatus>] [-InventoryMode <ZabbixHostInventoryMode>] [-IpmiAuthenticationType <ZabbixIpmiAuthenticationType>] [-IpmiPrivilege <ZabbixIpmiPrivilege>] [-IpmiUserName <string>] [-IpmiPassword <SecureString>] [-DisplayName <string>] [-Description <string>] [-Interface <ZabbixHostInterfaceRequest[]>] [-IpmiCredential <PSCredential>] -AdditionalProperty <Hashtable> [-InterfaceType <ZabbixInterfaceType>] [-InterfaceIP <string>] [-InterfaceDns <string>] [-InterfacePort <ZabbixPort>] [-UseIP] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -501,7 +501,7 @@ The shorthand interface's port. Default 10050 (161 for -InterfaceType Snmp).
 
 | | |
 | --- | --- |
-| Type | `string` |
+| Type | `ZabbixPort` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -574,7 +574,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 - `ZabbixReference<ZabbixProxyGroup>`: Bound to -ProxyGroup (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixTlsConnectMode`: Bound to -TlsConnect (ByPropertyName). How a connection is protected: Zabbix's TLSConnect, which an agent, a proxy and the wire client connect with, and the tls_connect of a host or proxy in the API.
 - `ZabbixTlsAcceptModes`: Bound to -TlsAccept (ByPropertyName). The connections a host or proxy accepts: a set of HOST_ENCRYPTION_* bits.
-- `string`: Bound to -TlsPskIdentity (ByPropertyName), -TlsIssuer (ByPropertyName), -TlsSubject (ByPropertyName), -Name (ByPropertyName), -IpmiUserName (ByPropertyName), -DisplayName (ByPropertyName), -Description (ByPropertyName), -InterfaceIP (ByPropertyName), -InterfaceDns (ByPropertyName), -InterfacePort (ByPropertyName). Text.
+- `string`: Bound to -TlsPskIdentity (ByPropertyName), -TlsIssuer (ByPropertyName), -TlsSubject (ByPropertyName), -Name (ByPropertyName), -IpmiUserName (ByPropertyName), -DisplayName (ByPropertyName), -Description (ByPropertyName), -InterfaceIP (ByPropertyName), -InterfaceDns (ByPropertyName). Text.
 - `ZabbixReference<ZabbixHostGroup>[]`: Bound to -Group (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixReference<ZabbixTemplate>[]`: Bound to -Template (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixTagRequest[]`: Bound to -Tag (ByPropertyName). A tag to set on an object: a name with an optional value, such as env=prod.
@@ -585,6 +585,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 - `ZabbixIpmiPrivilege`: Bound to -IpmiPrivilege (ByPropertyName). The IPMI privilege values: IPMI_PRIVILEGE_* in defines.inc.php.
 - `ZabbixHostInterfaceRequest[]`: Bound to -Interface (ByPropertyName). interfaces of a ZabbixHostCreateRequest.
 - `ZabbixInterfaceType`: Bound to -InterfaceType (ByPropertyName). The interface type values: INTERFACE_TYPE_* in defines.inc.php.
+- `ZabbixPort`: Bound to -InterfacePort (ByPropertyName). Represents a port as Zabbix takes it: a number from 0 to 65535, or a macro that holds one, where the field takes a macro.
 - `SwitchParameter`: Bound to -UseIP (ByPropertyName). A switch.
 
 ## OUTPUTS

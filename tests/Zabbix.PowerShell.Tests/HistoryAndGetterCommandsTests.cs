@@ -52,7 +52,7 @@ public sealed class HistoryAndGetterCommandsTests
             1..1000 | ForEach-Object { [pscustomobject]@{ Host = 'web-01'; Key = $(if ($_ -eq 500) { 'bad key[' } else { 'app.count' }); Value = $_; Clock = 1700000000 + $_ } } | Send-ZbxHistory -Confirm:$false
             """);
 
-        Assert.StartsWith("ParameterArgumentValidationError,", Assert.Single(run.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
+        Assert.StartsWith("ParameterArgumentTransformationError,", Assert.Single(run.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
         Assert.Equal(999, Assert.Single(server.ParamsOf("history.push")).GetArrayLength());
     }
 

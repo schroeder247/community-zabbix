@@ -43,9 +43,8 @@ public sealed class SetZbxHttpTestCommand : ZabbixSetCmdlet<ZabbixHttpTest, Zabb
 
     /// <summary>Seconds between executions.</summary>
     [Parameter]
-    [ZabbixText<ZabbixDuration>]
-    [ValidateZabbixText<ZabbixDuration>]
-    public string? Delay { get; set; }
+    [ZabbixValue<ZabbixDuration>]
+    public ZabbixDuration? Delay { get; set; }
 
     /// <summary>Retries on a failed step.</summary>
     [Parameter]
@@ -135,7 +134,7 @@ public sealed class SetZbxHttpTestCommand : ZabbixSetCmdlet<ZabbixHttpTest, Zabb
         {
             HttpTestId = id,
             Name = NewName,
-            Delay = Delay is null ? null : ZabbixDuration.Parse(Delay),
+            Delay = Delay,
             Retries = Retries,
             Agent = Agent,
             Status = Status,

@@ -94,7 +94,7 @@ public sealed class TypedValueParameterTests
         Run run = shell.Invoke(script);
 
         ErrorRecord error = Assert.Single(run.Errors);
-        Assert.StartsWith("ParameterArgumentValidationError,", error.FullyQualifiedErrorId, StringComparison.Ordinal);
+        Assert.StartsWith("ParameterArgumentTransformationError,", error.FullyQualifiedErrorId, StringComparison.Ordinal);
         Assert.Equal(parameter, Assert.IsAssignableFrom<ParameterBindingException>(error.Exception).ParameterName);
         Assert.Contains(message, error.Exception.Message, StringComparison.Ordinal);
         Assert.Empty(run.Output);

@@ -29,10 +29,9 @@ public sealed class WriteZbxPassiveProxyHistoryCommand : ZabbixCmdlet
 
     /// <summary>The item key (<c>system.cpu.load[all,avg1]</c>), checked against the key's grammar when it binds.</summary>
     [Parameter(Mandatory = true, Position = 2, ValueFromPipelineByPropertyName = true)]
-    [ValidateNotNullOrWhiteSpace]
-    [ZabbixText<ZabbixItemKey>]
-    [ValidateZabbixText<ZabbixItemKey>]
-    public string? Key { get; set; }
+    [ValidateNotNull]
+    [ZabbixValue<ZabbixItemKey>]
+    public ZabbixItemKey? Key { get; set; }
 
     /// <summary>The value.</summary>
     [Parameter(Mandatory = true, Position = 3, ValueFromPipelineByPropertyName = true)]
@@ -61,7 +60,7 @@ public sealed class WriteZbxPassiveProxyHistoryCommand : ZabbixCmdlet
         // Now to the tick, from the runspace's one stamp: at the whole second, two values of an item in that second would
         // meet on history's (itemid, clock, ns) key, and the server would keep one (ZabbixContext.Stamp).
         DateTimeOffset clock = Clock ?? ZabbixContext.Stamp(ZabbixContext.Time);
-        var value = new ZabbixValue(HostName!, Key!, Value!, Ns is { } ns ? ZabbixClockAttribute.WithNanoseconds(clock, ns) : clock);
+        var value = new ZabbixValue(HostName!, Key!.Value, Value!, Ns is { } ns ? ZabbixClockAttribute.WithNanoseconds(clock, ns) : clock);
         // The store drops a value its configuration doesn't name and tells no one, so the refusal is said here, and the
         // pipeline goes on to the next value.
         if (!session.Admission.Knows(value))

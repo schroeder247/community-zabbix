@@ -19,10 +19,9 @@ public sealed class SendZbxHistoryCommand : ZabbixServerCmdlet
 
     /// <summary>The item key (<c>system.cpu.load[all,avg1]</c>), checked against the key's grammar when it binds.</summary>
     [Parameter(Mandatory = true, Position = 1, ValueFromPipelineByPropertyName = true)]
-    [ValidateNotNullOrWhiteSpace]
-    [ZabbixText<ZabbixItemKey>]
-    [ValidateZabbixText<ZabbixItemKey>]
-    public string? Key { get; set; }
+    [ValidateNotNull]
+    [ZabbixValue<ZabbixItemKey>]
+    public ZabbixItemKey? Key { get; set; }
 
     /// <summary>The value, as given: a string is sent as that string (never read as JSON), a number as a number.</summary>
     [Parameter(Mandatory = true, Position = 2, ValueFromPipelineByPropertyName = true)]
@@ -47,7 +46,7 @@ public sealed class SendZbxHistoryCommand : ZabbixServerCmdlet
 
     /// <inheritdoc/>
     protected override void ProcessRecord()
-        => _values.Add(new ZabbixHistoryPushRequest { HostName = HostName, Key = Key is null ? null : ZabbixItemKey.Parse(Key), Value = ZabbixJsonShape.FromValue(Value), Clock = Ns is { } ns ? ZabbixClockAttribute.WithNanoseconds(Clock, ns) : Clock });
+        => _values.Add(new ZabbixHistoryPushRequest { HostName = HostName, Key = Key, Value = ZabbixJsonShape.FromValue(Value), Clock = Ns is { } ns ? ZabbixClockAttribute.WithNanoseconds(Clock, ns) : Clock });
 
     /// <inheritdoc/>
     protected override void EndProcessing()

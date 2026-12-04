@@ -8,7 +8,7 @@ Writes values with past clocks into items through the API.
 ## SYNTAX
 
 ```
-Send-ZbxHistory [-HostName] <string> [-Key] <string> [-Value] <object> -Clock <DateTimeOffset> [-Ns <int>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Send-ZbxHistory [-HostName] <string> [-Key] <ZabbixItemKey> [-Value] <object> -Clock <DateTimeOffset> [-Ns <int>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -68,7 +68,7 @@ The item key (system.cpu.load[all,avg1]), checked against the key's grammar when
 
 | | |
 | --- | --- |
-| Type | `string` |
+| Type | `ZabbixItemKey` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | True |
@@ -166,7 +166,8 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `string`: Bound to -HostName (ByPropertyName), -Key (ByPropertyName). Text.
+- `string`: Bound to -HostName (ByPropertyName). Text.
+- `ZabbixItemKey`: Bound to -Key (ByPropertyName). Represents a Zabbix item key: its text, verbatim, with a parsed view of its name and parameters.
 - `object`: Bound to -Value (ByPropertyName). Each object as the API answers it.
 - `DateTimeOffset`: Bound to -Clock (ByPropertyName).
 - `int`: Bound to -Ns (ByPropertyName). A number.

@@ -147,7 +147,7 @@ public sealed class PassiveProxyCommandsTests
                 1..1000 | ForEach-Object { [pscustomobject]@{ Host = 'web-01'; Key = $(if ($_ -eq 500) { 'bad key[' } else { 'app.count' }); Value = "$_" } } | Write-ZbxPassiveProxyHistory probe -Confirm:$false -Verbose
                 """);
 
-            Assert.StartsWith("ParameterArgumentValidationError,", Assert.Single(run.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
+            Assert.StartsWith("ParameterArgumentTransformationError,", Assert.Single(run.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
             Assert.Equal(999, run.Verbose.Count(line => line.Contains("Write passive-proxy history", StringComparison.Ordinal)));
         }
         finally

@@ -16,7 +16,7 @@ Initialize-ZbxAgentHost [-Session] <ZabbixAgentSession> [[-HostName] <string>] [
 ### Spec
 
 ```
-Initialize-ZbxAgentHost [[-HostName] <string>] -Key <string[]> [-HostGroup <string>] [-InterfaceAddress <string>] [-InterfacePort <int>] [-ValueType <ZabbixItemValueType>] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Initialize-ZbxAgentHost [[-HostName] <string>] -Key <ZabbixItemKey[]> [-HostGroup <string>] [-InterfaceAddress <string>] [-InterfacePort <int>] [-ValueType <ZabbixItemValueType>] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -90,7 +90,7 @@ The item keys to create, when there is no running session to read them from. Not
 
 | | |
 | --- | --- |
-| Type | `string[]` |
+| Type | `ZabbixItemKey[]` |
 | Parameter sets | Spec |
 | Aliases | none |
 | Required | True |

@@ -8,7 +8,7 @@ Builds an action operation for the -Operation of New-ZbxAction and Set-ZbxAction
 ## SYNTAX
 
 ```
-New-ZbxActionOperation [-OperationType] <ZabbixOperationType> [-EscalationPeriod <string>] [-EscalationStepFrom <int>] [-EscalationStepTo <int>] [-EvaluationType <ZabbixConditionEvaluationType>] [-OperationCondition <ZabbixActionOperationConditionRequest[]>] [-OperationMessage <ZabbixActionOperationMessageRequest>] [-OperationMessageGroup <ZabbixReference<ZabbixUserGroup>[]>] [-OperationMessageUser <ZabbixReference<ZabbixUser>[]>] [-OperationCommand <ZabbixActionOperationCommandRequest>] [-OperationCommandGroup <ZabbixReference<ZabbixHostGroup>[]>] [-OperationCommandHost <ZabbixReference<ZabbixHost>[]>] [-OperationGroup <ZabbixReference<ZabbixHostGroup>[]>] [-OperationTemplate <ZabbixReference<ZabbixTemplate>[]>] [-OperationInventory <ZabbixActionOperationInventoryRequest>] [-OperationTag <ZabbixActionOperationTagRequest[]>] [<CommonParameters>]
+New-ZbxActionOperation [-OperationType] <ZabbixOperationType> [-EscalationPeriod <ZabbixDuration>] [-EscalationStepFrom <int>] [-EscalationStepTo <int>] [-EvaluationType <ZabbixConditionEvaluationType>] [-OperationCondition <ZabbixActionOperationConditionRequest[]>] [-OperationMessage <ZabbixActionOperationMessageRequest>] [-OperationMessageGroup <ZabbixReference<ZabbixUserGroup>[]>] [-OperationMessageUser <ZabbixReference<ZabbixUser>[]>] [-OperationCommand <ZabbixActionOperationCommandRequest>] [-OperationCommandGroup <ZabbixReference<ZabbixHostGroup>[]>] [-OperationCommandHost <ZabbixReference<ZabbixHost>[]>] [-OperationGroup <ZabbixReference<ZabbixHostGroup>[]>] [-OperationTemplate <ZabbixReference<ZabbixTemplate>[]>] [-OperationInventory <ZabbixActionOperationInventoryRequest>] [-OperationTag <ZabbixActionOperationTagRequest[]>] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -65,7 +65,7 @@ Duration of this escalation step, as a time unit with an optional suffix from 60
 
 | | |
 | --- | --- |
-| Type | `string` |
+| Type | `ZabbixDuration` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
