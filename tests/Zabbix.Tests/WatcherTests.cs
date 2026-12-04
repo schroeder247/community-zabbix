@@ -138,6 +138,41 @@ public sealed class WatcherTests
         Assert.Equal("4", watcher.Current[("web-01", ZabbixItemKey.Parse("cpu"))].Value);
     }
 
+    [Fact]
+    public async Task A_watcher_that_starts_on_its_first_reader_reads_nothing_before_it_and_gives_it_the_first_reads_values()
+    {
+        // A reader gets the values read once it attached: one attached after Watch could miss the first read's. With
+        // StartsOnFirstReader the first read waits for the first reader, however long the caller takes to attach it.
+        using Watched w = Build(new FakeZabbixApi().On("apiinfo.version", "\"7.0.0\"").On("item.get", $"[{Item()}]").On("history.get", Collected(1).Answer));
+        await using ZabbixWatcher watcher = w.Server.Hosts["web-01"].Watch(new ZabbixWatchPlan(TimeSpan.FromSeconds(30)) { StartsOnFirstReader = true });
+        await w.Server.GetApiVersionAsync(TestContext.Current.CancellationToken);                  // a request sent after Watch has been answered…
+        Assert.Empty(w.Api.ParamsOf("item.get"));                                                // …and the first read has not begun
+        Assert.Equal(0, watcher.SucceededPollCount);
+
+        await using IAsyncEnumerator<ZabbixValue> reading = watcher.GetAsyncEnumerator(TestContext.Current.CancellationToken);
+        await w.TicksAsync(1);
+        w.Time.Advance(TimeSpan.FromSeconds(30));
+        await w.TicksAsync(2);
+
+        var values = new List<string>();
+        for (int n = 0; n < 2; n++) { Assert.True(await reading.MoveNextAsync()); values.Add(reading.Current.Value); }
+        Assert.Equal(["1", "2"], values);                                                    // the first read's latest value, then the next read's
+        Assert.Equal(0, watcher.DroppedCount);
+    }
+
+    [Fact]
+    public async Task A_watcher_that_starts_on_its_first_reader_and_is_disposed_unread_ends_without_a_read()
+    {
+        using Watched w = Build(new FakeZabbixApi().On("item.get", $"[{Item()}]"));
+        ZabbixWatcher watcher = w.Server.Hosts["web-01"].Watch(new ZabbixWatchPlan(TimeSpan.FromSeconds(30)) { StartsOnFirstReader = true });
+
+        await watcher.DisposeAsync().AsTask().WaitAsync(Wait, TestContext.Current.CancellationToken);
+
+        Assert.Empty(w.Api.ParamsOf("item.get"));
+        Assert.Equal(0, watcher.SucceededPollCount + watcher.FailedPollCount);
+        Assert.Contains(w.Logs.GetSnapshot(), record => record.Id.Id == 5004);              // stopped, as a watcher that read does
+    }
+
     /// <summary>Holds every request until <paramref name="release"/> completes.</summary>
     private sealed class Held(HttpMessageHandler inner, Task release) : DelegatingHandler(inner)
     {

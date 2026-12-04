@@ -13,8 +13,10 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// The scope is <c>-Host</c> and <c>-Key</c> (one item), <c>-Host</c> alone (a host's items), <c>-HostGroup</c> (a
 /// host group's items), or every host when none are given. It writes the job, as <c>Start-Job</c> does: <c>Get-Job</c>
 /// lists it, <c>Receive-Job</c> reads the values, <c>Stop-Job</c> stops it and <c>Show-ZbxWatch</c> draws its current
-/// values. It starts something that keeps running, so it honours <c>-WhatIf</c> and <c>-Confirm</c> (ConfirmImpact
-/// Medium), as the other <c>Start-Zbx</c> commands do.
+/// values. The job's values start with the watch's first read, the latest value of each item (and every value an item
+/// collected since the command ran), and go on with each value read after, each once. It starts something that keeps
+/// running, so it honours <c>-WhatIf</c> and <c>-Confirm</c> (ConfirmImpact Medium), as the other <c>Start-Zbx</c>
+/// commands do.
 /// </para>
 /// </summary>
 /// <remarks>
@@ -107,7 +109,9 @@ public sealed class StartZbxWatchCommand : ZabbixServerCmdlet
         if (!ShouldProcessUnlessForced($"{scope} as watch '{Name}'", "Start item watch", Force)) return;
 
         using Activity? span = ZabbixPowerShellTelemetry.StartCommandSpan(MyInvocation.MyCommand.Name);
-        var plan = new ZabbixWatchPlan(Interval) { AllowedLateness = AllowedLateness };
+        // The watch's first read waits for the job's reader, which the job attaches in its constructor: the job's output
+        // starts with the first read's values, whenever the server answers it.
+        var plan = new ZabbixWatchPlan(Interval) { AllowedLateness = AllowedLateness, StartsOnFirstReader = true };
         if (MaxItems is { } maxItems) plan = plan with { MaxItems = maxItems };
         if (RefreshInterval is { } refresh) plan = plan with { RefreshInterval = refresh };
         ZabbixWatcher watcher = node.Watch(plan);

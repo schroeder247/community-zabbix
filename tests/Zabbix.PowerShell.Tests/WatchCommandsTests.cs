@@ -260,23 +260,20 @@ public sealed class WatchCommandsTests
     [Fact]
     public async Task MaxItems_RefreshInterval_and_AllowedLateness_set_the_plan_and_MaxItems_bounds_what_the_job_holds()
     {
-        // Fifteen values in one read after the seed's one: a bound of ten keeps the newest ten and counts six dropped. A
-        // reader gets the values read once it attached, and the job attaches in its constructor, after Watch has begun the
-        // seed's item.get: answered before that, the seed's value reached no reader and five were dropped. The item.get is
-        // held until Start-ZbxWatch has written the job.
+        // Fifteen values in one read after the seed's one: a bound of ten keeps the newest ten and counts six dropped.
         await using FakeZabbix server = await FakeZabbix.StartAsync();
         string rows = string.Join(",", Enumerable.Range(1, 15).Select(n => $$"""{"itemid":"1","clock":"{{1000 + n}}","ns":"0","value":"{{n}}"}"""));
-        server.On("item.get", OneItem).On("host.get", FakeZabbix.Hosts(("10084", "web-01"))).On("history.get", $"[{rows}]").Stall("item.get");
+        server.On("item.get", OneItem).On("host.get", FakeZabbix.Hosts(("10084", "web-01"))).On("history.get", $"[{rows}]");
         using Shell shell = Shell.Open();
         var time = new FakeTimeProvider();
         shell.Context.Time = time;
         shell.Connect(server);
 
         Run started = shell.Invoke("Start-ZbxWatch probe web-01 -Interval 1m -MaxItems 10 -RefreshInterval 5m -AllowedLateness 2m");
-        server.Release("item.get");
         Assert.Empty(started.Errors);
         var watch = (ZabbixWatchJob)Assert.Single(started.Output).BaseObject;
-        Assert.Equal(new ZabbixWatchPlan(TimeSpan.FromMinutes(1)) { MaxItems = 10, RefreshInterval = TimeSpan.FromMinutes(5), AllowedLateness = TimeSpan.FromMinutes(2) }, watch.Plan);
+        // The watch's first read waits for the job's reader, so the job holds the seed's value whenever the server answers.
+        Assert.Equal(new ZabbixWatchPlan(TimeSpan.FromMinutes(1)) { MaxItems = 10, RefreshInterval = TimeSpan.FromMinutes(5), AllowedLateness = TimeSpan.FromMinutes(2), StartsOnFirstReader = true }, watch.Plan);
         await WaitForAsync(() => watch.SucceededPollCount == 1);
         time.Advance(TimeSpan.FromMinutes(1));
         // The values move from the watcher's buffer to the job's output on their own thread: six dropped and ten held
@@ -286,6 +283,42 @@ public sealed class WatchCommandsTests
         Run received = shell.Invoke("Receive-Job probe");
         Assert.Equal([.. Enumerable.Range(6, 10).Select(n => n.ToString(System.Globalization.CultureInfo.InvariantCulture))], received.Output.Select(value => ((ZabbixValue)value.BaseObject).Value));
         shell.Invoke("Stop-Job probe");
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task The_job_starts_with_the_values_of_the_watchs_first_read_whether_the_server_or_the_job_is_first(bool serverFirst)
+    {
+        // The job's reader attached after Watch had sent the first read's item.get: answered first, the seed's value
+        // reached no reader. The watch Start-ZbxWatch starts waits for its first reader, so either order gives the same.
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        string rows = string.Join(",", Enumerable.Range(1, 15).Select(n => $$"""{"itemid":"1","clock":"{{1000 + n}}","ns":"0","value":"{{n}}"}"""));
+        server.On("item.get", OneItem).On("host.get", FakeZabbix.Hosts(("10084", "web-01"))).On("history.get", $"[{rows}]");
+        if (!serverFirst) server.Stall("item.get");
+        using Shell shell = Shell.Open();
+        var time = new FakeTimeProvider();
+        shell.Context.Time = time;
+        shell.Connect(server);
+        ZabbixWatchPlan plan = new ZabbixWatchPlan(TimeSpan.FromMinutes(1)) { MaxItems = 20, StartsOnFirstReader = true };
+
+        // The job built as Start-ZbxWatch builds it, with room between Watch and the job's reader for the server.
+        ZabbixWatcher watcher = shell.Context.Current!.Client.Hosts["web-01"].Watch(plan);
+        if (serverFirst)
+        {
+            Assert.Empty(shell.Invoke("Get-ZbxHost -Name web-01").Errors);                  // a request sent after Watch is answered…
+            Assert.Empty(server.ParamsOf("item.get"));                                       // …and the first read waits for the reader
+        }
+        using var watch = new ZabbixWatchJob("probe", "a watch", watcher, shell.Context.Current!, shell.Context.Sessions);
+        if (!serverFirst) server.Release("item.get");                                       // the reader was first: the read is answered now
+        await WaitForAsync(() => watch.SucceededPollCount == 1 && watch.Output.Count == 1);
+        time.Advance(TimeSpan.FromMinutes(1));
+        await WaitForAsync(() => watch.Output.Count == 16);
+
+        Assert.Equal([.. Enumerable.Range(0, 16).Select(n => n.ToString(System.Globalization.CultureInfo.InvariantCulture))], watch.Output.ReadAll().Select(value => ((ZabbixValue)value.BaseObject).Value));
+        Assert.Equal(0, watch.DroppedCount);
+        Assert.Equal(2, watch.SucceededPollCount);                                           // the seed and one read: sixteen values, each once
+        watch.StopJob();
     }
 
     private const string OneItem = """[{"itemid":"1","hostid":"10084","key_":"agent.ping","value_type":"3","lastclock":"1000","lastns":"0","lastvalue":"0","hosts":[{"hostid":"10084","host":"web-01"}]}]""";

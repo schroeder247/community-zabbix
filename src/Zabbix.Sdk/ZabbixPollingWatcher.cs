@@ -9,7 +9,8 @@ using Microsoft.Extensions.Logging;
 namespace Community.Zabbix;
 
 /// <summary>
-/// Observes a node. From construction, a <see cref="PeriodicTimer"/> on the client's clock ticks at the plan's interval,
+/// Observes a node. From construction (or, when the plan says <see cref="ZabbixWatchPlan.StartsOnFirstReader"/>, from
+/// the first reader's attach), a <see cref="PeriodicTimer"/> on the client's clock ticks at the plan's interval,
 /// and each tick reads the <c>history.get</c> of the node's items since the newest clock it has seen (less the allowed
 /// lateness), so every value an item collects is yielded, whatever the item's own <c>delay</c>; a sampler of
 /// <c>lastvalue</c> would skip them. The item set is read at start (its latest values seed <see cref="Current"/>) and
@@ -35,6 +36,8 @@ internal sealed class ZabbixPollingWatcher : ZabbixWatcher
     private readonly ZabbixItemKeyReport _keys;
     private readonly long _lateness;
     private readonly ZabbixClock _started;
+    // Set by the first reader when the plan starts on it; null when the first read starts at once.
+    private readonly TaskCompletionSource? _firstReader;
 
     // The poll loop is the only writer of what follows; readers see Current through one volatile snapshot.
     private readonly Dictionary<ulong, WatchedItem> _items = [];
@@ -81,6 +84,8 @@ internal sealed class ZabbixPollingWatcher : ZabbixWatcher
         // The second the watch began, whole: a collector's clock and this one agree to the second at best, and a value
         // stamped earlier in that second (the source's own clock) was still collected after Watch was called.
         _started = new ZabbixClock(_time.GetUtcNow().ToUnixTimeSeconds(), 0);
+        // Asynchronous continuations: the first reader's GetAsyncEnumerator returns at once, and the poll runs on its own.
+        if (plan.StartsOnFirstReader) _firstReader = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         _polling = PollAsync();
     }
 
@@ -112,6 +117,7 @@ internal sealed class ZabbixPollingWatcher : ZabbixWatcher
         TreeLog.WatcherStarted(_logger, _scope, Plan.Interval.TotalSeconds);
         try
         {
+            if (_firstReader is { } first) await first.Task.WaitAsync(stopping).ConfigureAwait(false);
             using var timer = new PeriodicTimer(Plan.Interval, _time);
             do
             {
@@ -278,6 +284,7 @@ internal sealed class ZabbixPollingWatcher : ZabbixWatcher
             OnDropped);
         _readers.Attach(channel);
         if (_stopped) _ = channel.Writer.TryComplete();                                   // a stopped watcher has nothing more to say
+        _ = _firstReader?.TrySetResult();                                                 // attached first, so the first read's values reach it
         return new Reader(this, channel, cancellationToken);
     }
 

@@ -348,6 +348,8 @@ Community.Zabbix.ZabbixWatchPlan.MaxItems.get -> int
 Community.Zabbix.ZabbixWatchPlan.MaxItems.init -> void
 Community.Zabbix.ZabbixWatchPlan.RefreshInterval.get -> System.TimeSpan
 Community.Zabbix.ZabbixWatchPlan.RefreshInterval.init -> void
+Community.Zabbix.ZabbixWatchPlan.StartsOnFirstReader.get -> bool
+Community.Zabbix.ZabbixWatchPlan.StartsOnFirstReader.init -> void
 Community.Zabbix.ZabbixWatchPlan.ZabbixWatchPlan(System.TimeSpan interval) -> void
 Community.Zabbix.ZabbixWatcher
 Community.Zabbix.ZabbixWatcher.ZabbixWatcher() -> void

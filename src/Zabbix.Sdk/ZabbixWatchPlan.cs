@@ -30,6 +30,16 @@ public sealed record ZabbixWatchPlan
     public TimeSpan RefreshInterval { get; init; } = TimeSpan.FromMinutes(1);
 
     /// <summary>
+    /// Gets whether the watcher's first read waits for its first reader. <see langword="false"/> by default: the watcher
+    /// reads from <see cref="ZabbixNode.Watch(ZabbixWatchPlan)"/> on, whether or not anyone reads, and a reader gets the
+    /// values read once it is attached, so one attached after the first read has ended misses that read's values. When
+    /// <see langword="true"/>, the first read begins when the first enumerator is created
+    /// (<see cref="ZabbixWatcher.GetAsyncEnumerator(CancellationToken)"/>), so that reader gets every value the watcher
+    /// reads, the first read's included, however long its caller took to attach it.
+    /// </summary>
+    public bool StartsOnFirstReader { get; init; }
+
+    /// <summary>
     /// How late a value may reach the server's history, after a newer value of the same node was read, and still be
     /// yielded: each tick reads from the newest clock it has seen minus this. History is read by clock and the API has no
     /// insertion cursor, so a value that arrives later than this (a proxy delivering a backlog) is not seen by the

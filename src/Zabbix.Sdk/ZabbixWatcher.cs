@@ -47,7 +47,11 @@ public abstract class ZabbixWatcher : IAsyncEnumerable<ZabbixValue>, IAsyncDispo
     /// <remarks>It is set before <see cref="FailedPollCount"/> counts the failure, so a reader that sees the count go up sees this failure or a later one.</remarks>
     public abstract Exception? LastPollFailure { get; }
 
-    /// <summary>Returns a reader that yields every value read from now on, in clock order, until the watcher stops.</summary>
+    /// <summary>
+    /// Returns a reader that yields every value read from now on, in clock order, until the watcher stops. The first
+    /// reader of a watcher whose plan says <see cref="ZabbixWatchPlan.StartsOnFirstReader"/> also gets the first read's
+    /// values, because that read begins only once it is attached.
+    /// </summary>
     /// <param name="cancellationToken">Ends this reader's wait for its next value; the watcher runs on.</param>
     /// <returns>The reader; dispose it to detach its buffer.</returns>
     public abstract IAsyncEnumerator<ZabbixValue> GetAsyncEnumerator(CancellationToken cancellationToken = default);

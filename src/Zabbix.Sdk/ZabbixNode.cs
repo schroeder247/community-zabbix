@@ -224,7 +224,7 @@ public abstract class ZabbixNode
                 : throw new InvalidDataException($"The history.get reply carries a row of item {row.Record.ItemId?.ToString(CultureInfo.InvariantCulture) ?? "(none)"}, which was not asked for.");
     }
 
-    /// <summary>Observes this node under <paramref name="plan"/>: the watcher reads what the node's items collected since its last read, on its own heartbeat from construction, whether or not anyone is reading, and yields every value in clock order.</summary>
+    /// <summary>Observes this node under <paramref name="plan"/>: the watcher reads what the node's items collected since its last read, on its own heartbeat from construction (or from its first reader, when the plan says <see cref="ZabbixWatchPlan.StartsOnFirstReader"/>), whether or not anyone is reading, and yields every value in clock order.</summary>
     /// <param name="plan">How often, and how a reader is buffered.</param>
     /// <returns>The running watcher.</returns>
     public virtual ZabbixWatcher Watch(ZabbixWatchPlan plan)

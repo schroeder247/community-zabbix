@@ -19,7 +19,8 @@ do {
 Starts a watch, as a job, that collects every value the items in its scope report.
 .DESCRIPTION
 The Start-ZbxWatch cmdlet starts a watch and writes it as a job, as Start-Job does: every -Interval it reads the values
-the items in its scope collected since the last read, and keeps the newest value of each. The scope is one item (-Host
+the items in its scope collected since the last read, and the job's values start with its first read (the latest value
+of each item, and every value an item collected since the command ran), each value once. The scope is one item (-Host
 and -Key), a host's items (-Host), a host group's items (-HostGroup), or every host; -Host and -HostGroup take a name,
 an id or the object. Get-Job lists the watch, Receive-Job reads the values that arrived, Stop-Job ends it and
 Remove-Job removes it; Show-ZbxWatch draws the current values as a table. The job holds up to -MaxItems values nobody

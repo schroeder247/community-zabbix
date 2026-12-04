@@ -17,9 +17,9 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// <c>Wait-Job</c> waits for it to end and <c>Stop-Job</c> stops it.
 /// </summary>
 /// <remarks>
-/// Its output is each <see cref="ZabbixValue"/> the watch reads, bounded at <see cref="ZabbixWatchPlan.MaxItems"/>
-/// values: when nobody receives them, the oldest is dropped and counted in <see cref="DroppedCount"/>, as the watcher's
-/// own readers are. A failed read of the server is an error record that carries the read's exception
+/// Its output is each <see cref="ZabbixValue"/> the watch reads, from its first read on, bounded at
+/// <see cref="ZabbixWatchPlan.MaxItems"/> values: when nobody receives them, the oldest is dropped and counted in
+/// <see cref="DroppedCount"/>, as the watcher's own readers are. A failed read of the server is an error record that carries the read's exception
 /// (<see cref="ZabbixWatcher.LastPollFailure"/>) and its category, and the watch reads again at its next interval. A
 /// watch ends <see cref="JobState.Stopped"/>: by <c>Stop-Job</c>, when its connection closes, when the runspace closes,
 /// or on <c>Remove-Module</c>, which also removes it from the repository. A watch whose reader fails ends
@@ -63,7 +63,8 @@ public sealed class ZabbixWatchJob : Job2, IZabbixSession
         PSBeginTime = _started.LocalDateTime;
         _telemetry = new ZabbixPowerShellTelemetry(meters: null, time);
         _telemetry.FinishSessionPhase(_telemetry.StartSessionPhase("Watch", name, "start"));
-        // The reader is registered here, on the calling thread, so the job sees every value from the moment it starts.
+        // The reader is registered here, on the calling thread, so the job sees every value from the moment it starts; a
+        // watcher whose plan starts on its first reader begins its first read only now, so the job sees that read's too.
         IAsyncEnumerator<ZabbixValue> reader = watcher.GetAsyncEnumerator(_reading.Token);
         SetJobState(JobState.Running);
         _pump = PumpAsync(reader);

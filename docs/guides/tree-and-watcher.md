@@ -139,14 +139,17 @@ item beneath the node, and yields each value once, whatever each item's own `del
 | `AllowedLateness` | One `Interval` | How late a value may reach the server's history and still be yielded. |
 | `MaxItems` | 4096 | How many values each reader may fall behind before its buffer sheds. |
 | `FullMode` | `DropOldest` | What a full reader buffer does. `Wait` throws `ArgumentException`, because a reader must never pace the poll. |
+| `StartsOnFirstReader` | `false` | Whether the first read waits for the first reader, so that reader also gets the first read's values. |
 
 What to expect:
 
-- The watcher starts polling as soon as you call `Watch`, on its own timer, whether or not anyone reads.
+- The watcher starts polling as soon as you call `Watch`, on its own timer, whether or not anyone reads. With `StartsOnFirstReader`,
+  it starts when the first enumerator is created instead.
 - The first tick reads the item set and yields each item's latest value. For an item that collected after you called `Watch`, it yields
   every value since then. Later ticks yield what the items collected since.
 - Each `await foreach` is its own reader with its own bounded buffer, attached when its enumerator is created. It sees the values that
-  arrive from then on.
+  arrive from then on, so a reader created after the first tick has ended misses that tick's values. Set `StartsOnFirstReader` when
+  the first reader must have them.
 - A slow reader loses counted values (`DroppedCount`, logged as event 5009). It never delays the poll.
 - `Current` holds the latest value of every item seen so far, by host and key.
 - A failed tick never ends the watch. It's logged (event 5003), counted in `FailedPollCount`, and skipped, and the next tick tries again.
@@ -261,7 +264,9 @@ Receive-Job $watch -Wait | Select-Object -First 5        # waits for each value
 Stop-Job $watch; Remove-Job $watch
 ```
 
-`-MaxItems`, `-RefreshInterval` and `-AllowedLateness` set the plan's other members. `-MaxItems` also bounds the values the job holds
+The job's values start with the watch's first read and go on with each value read after, each once: the command's watch sets
+`StartsOnFirstReader`, and the job attaches its reader before that read begins. `-MaxItems`, `-RefreshInterval` and
+`-AllowedLateness` set the plan's other members. `-MaxItems` also bounds the values the job holds
 for `Receive-Job`. A failed read is an error record of the job that carries the read's exception, and the watch reads again at its next
 interval. A watch whose reader fails ends `Failed`, with that exception as `JobStateInfo.Reason`; `Stop-Job` ends it `Stopped`.
 
