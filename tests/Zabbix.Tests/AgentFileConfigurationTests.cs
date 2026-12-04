@@ -1,0 +1,507 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+using System.Text;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Options;
+
+namespace Community.Zabbix.Tests;
+
+/// <summary>
+/// A Zabbix agent's own configuration file as a configuration source: <c>zabbix_agentd.conf</c> and
+/// <c>zabbix_agent2.conf</c> read as Zabbix's agents read them (comments, <c>Include</c> with its wildcard, the last of a
+/// repeated parameter, the errors they report), written into the <c>Zabbix:ActiveAgents</c> and <c>Zabbix:PassiveAgents</c>
+/// rows, and bound by the agents' own doors.
+/// </summary>
+public sealed class AgentFileConfigurationTests : IDisposable
+{
+    // The SDK's sentence before Zabbix's agent's own words.
+    private const string Refuses = "Zabbix's agent refuses this configuration: ";
+
+    private const string Psk = "1f87b595725ac58dd977beef14b97461a7c1045b9a1c963065002c5473194952";
+
+    // The parameters zabbix_agentd's package sets, with the comment blocks it writes around them, as its manual describes
+    // the file: options documented as comments, a few set, and the drop-in folder included last.
+    private const string PackagedAgentd = """
+        # This is a configuration file for Zabbix agent daemon (Unix)
+        # To get more information about Zabbix, visit the manual.
+
+        ############ GENERAL PARAMETERS #################
+
+        ### Option: PidFile
+        #	Name of PID file.
+        #
+        # Mandatory: no
+        # Default:
+        # PidFile=/tmp/zabbix_agentd.pid
+
+        PidFile=/run/zabbix/zabbix_agentd.pid
+
+        ### Option: LogFile
+        #	Log file name for LogType 'file' parameter.
+        #
+        # Mandatory: yes, if LogType is set to file, otherwise no
+        # Default:
+        # LogFile=
+
+        LogFile=/var/log/zabbix/zabbix_agentd.log
+
+        ### Option: LogFileSize
+        #	Maximum size of log file in MB.
+        #	0 - disable automatic log rotation.
+        #
+        # Mandatory: no
+        # Range: 0-1024
+        # Default:
+        # LogFileSize=1
+
+        LogFileSize=0
+
+        ##### Passive checks related
+
+        ### Option: Server
+        #	List of comma delimited IP addresses, optionally in CIDR notation, or DNS names of Zabbix servers and Zabbix proxies.
+        #
+        # Mandatory: yes, if StartAgents is not explicitly set to 0
+        # Default:
+        # Server=
+
+        Server=127.0.0.1
+
+        ### Option: ListenPort
+        #	Agent will listen on this port for connections from the server.
+        #
+        # Mandatory: no
+        # Range: 1024-32767
+        # Default:
+        # ListenPort=10050
+
+        ##### Active checks related
+
+        ### Option: ServerActive
+        #	Zabbix server/proxy address or cluster configuration to get active checks from.
+        #
+        # Mandatory: no
+        # Default:
+        # ServerActive=
+
+        ServerActive=127.0.0.1
+
+        ### Option: Hostname
+        #	List of comma delimited unique, case sensitive hostnames.
+        #
+        # Mandatory: no
+        # Default:
+        # Hostname=
+
+        Hostname=Zabbix server
+
+        ### Option: Include
+        #	You may include individual files or all files in a directory in the configuration file.
+        #
+        # Mandatory: no
+        # Default:
+        # Include=
+
+        Include=zabbix_agentd.d/*.conf
+        """;
+
+    // zabbix_agent2's package: the same general parameters, and the agent's own sockets and plugin settings.
+    private const string PackagedAgent2 = """
+        # This is a configuration file for Zabbix agent 2 (Unix)
+
+        ### Option: PidFile
+        # Default:
+        # PidFile=/tmp/zabbix_agent2.pid
+
+        PidFile=/run/zabbix/zabbix_agent2.pid
+
+        LogFile=/var/log/zabbix/zabbix_agent2.log
+
+        LogFileSize=0
+
+        Server=127.0.0.1
+
+        ServerActive=127.0.0.1
+
+        Hostname=Zabbix server
+
+        Include=zabbix_agent2.d/*.conf
+
+        PluginSocket=/run/zabbix/agent.plugin.sock
+
+        ControlSocket=/run/zabbix/agent.sock
+
+        Plugins.SystemRun.LogRemoteCommands=0
+
+        Include=zabbix_agent2.d/plugins.d/*.conf
+        """;
+
+    private readonly DirectoryInfo _folder = Directory.CreateTempSubdirectory("zbx-agent-file-");
+
+    public void Dispose() => _folder.Delete(recursive: true);
+
+    private string Write(string relative, string text)
+    {
+        string path = Path.Combine(_folder.FullName, relative);
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        File.WriteAllText(path, text.ReplaceLineEndings("\n"));
+        return path;
+    }
+
+    // A host whose configuration is the file alone, with the agents' doors registered: their options as the agents get them.
+    private static (ZabbixActiveAgentOptions? Active, ZabbixPassiveAgentOptions? Passive) Bind(Action<IConfigurationBuilder> source, string name = "web-01")
+    {
+        HostApplicationBuilder builder = Host.CreateEmptyApplicationBuilder(new HostApplicationBuilderSettings());
+        source(builder.Configuration);
+        bool active = builder.Configuration.GetSection("Zabbix:ActiveAgents:" + name).Exists();
+        bool passive = builder.Configuration.GetSection("Zabbix:PassiveAgents:" + name).Exists();
+        builder.AddZabbixActiveAgent(name);
+        builder.AddZabbixPassiveAgent(name);
+        using IHost host = builder.Build();
+        return (active ? host.Services.GetRequiredService<IOptionsMonitor<ZabbixActiveAgentOptions>>().Get(name) : null,
+            passive ? host.Services.GetRequiredService<IOptionsMonitor<ZabbixPassiveAgentOptions>>().Get(name) : null);
+    }
+
+    private static IConfigurationRoot Read(string path, string name = "web-01") => new ConfigurationBuilder().AddZabbixAgentFile(path, name).Build();
+
+    // The failure the file's provider reports, as FileConfigurationProvider wraps it: the inner exception is Zabbix's own message.
+    private static string Refusal(string path)
+    {
+        InvalidDataException failure = Assert.Throws<InvalidDataException>(() => Read(path));
+        return Assert.IsType<FormatException>(failure.InnerException).Message;
+    }
+
+    [Fact]
+    public void The_packaged_zabbix_agentd_conf_binds_an_active_and_a_passive_agent()
+    {
+        string path = Write("zabbix_agentd.conf", PackagedAgentd);
+        Write("zabbix_agentd.d/userparameter_mysql.conf", "UserParameter=mysql.ping,mysqladmin ping | grep -c alive\n");
+
+        (ZabbixActiveAgentOptions? active, ZabbixPassiveAgentOptions? passive) = Bind(configuration => configuration.AddZabbixAgentFile(path, "web-01"));
+
+        Assert.NotNull(active);
+        Assert.Equal("Zabbix server", active.HostName);
+        Assert.Equal("127.0.0.1", active.ServerActive);
+        Assert.NotNull(passive);
+        Assert.Equal("Zabbix server", passive.HostName);
+        Assert.Equal(["127.0.0.1"], passive.AllowedPeers);
+        Assert.Equal(10050, passive.Port);
+    }
+
+    [Fact]
+    public void The_packaged_zabbix_agent2_conf_binds_with_its_sockets_and_plugin_settings_passed_over()
+    {
+        string path = Write("zabbix_agent2.conf", PackagedAgent2);
+        Write("zabbix_agent2.d/plugins.d/mongodb.conf", "Plugins.MongoDB.System.Path=/usr/sbin/zabbix-agent2-plugin/mongodb\n");
+
+        (ZabbixActiveAgentOptions? active, ZabbixPassiveAgentOptions? passive) = Bind(configuration => configuration.AddZabbixAgentFile(path, "web-01"));
+
+        Assert.Equal("Zabbix server", active?.HostName);
+        Assert.Equal("127.0.0.1", active?.ServerActive);
+        Assert.Equal(["127.0.0.1"], passive?.AllowedPeers);
+    }
+
+    [Fact]
+    public void Every_mapped_parameter_reaches_the_options_through_the_agents_binding()
+    {
+        string pskFile = Write("agent.psk", Psk + "\n");
+        string path = Write("zabbix_agentd.conf", $"""
+            Hostname=web-01.example
+            HostMetadata=Linux web
+            ServerActive=zbx-01:10051;zbx-02 , zbx-dr
+            Server=10.0.0.0/8, zbx-01
+            ListenIP=127.0.0.1, ::1
+            ListenPort=20050
+            RefreshActiveChecks=120
+            HeartbeatFrequency=0
+            Timeout=7
+            BufferSend=2
+            BufferSize=500
+            AllowKey=system.run[/usr/bin/uptime]
+            DenyKey=vfs.file.contents[/etc/shadow]
+            EnableRemoteCommands=0
+            TLSConnect=psk
+            TLSAccept=unencrypted,psk,cert
+            TLSPSKIdentity=web-01 psk
+            TLSPSKFile={pskFile}
+            TLSCAFile=/etc/zabbix/ca.pem
+            TLSCertFile=/etc/zabbix/agent.crt
+            TLSKeyFile=/etc/zabbix/agent.key
+            TLSCRLFile=/etc/zabbix/crl.pem
+            TLSServerCertIssuer=CN=Zabbix CA
+            TLSServerCertSubject=CN=zbx-01
+            """);
+
+        (ZabbixActiveAgentOptions? active, ZabbixPassiveAgentOptions? passive) = Bind(configuration => configuration.AddZabbixAgentFile(path, "web-01"));
+
+        Assert.NotNull(active);
+        Assert.Equal("web-01.example", active.HostName);
+        Assert.Equal("Linux web", active.HostMetadata);
+        Assert.Equal("zbx-01:10051;zbx-02,zbx-dr", active.ServerActive);
+        Assert.Equal(TimeSpan.FromMinutes(2), active.RefreshInterval);
+        Assert.Equal(TimeSpan.Zero, active.HeartbeatInterval);
+        Assert.Equal(TimeSpan.FromSeconds(7), active.CheckTimeout);
+        Assert.Equal(TimeSpan.FromSeconds(7), active.Connection.Timeout);
+        Assert.Equal(TimeSpan.FromSeconds(2), active.Send.FlushInterval);
+        Assert.Equal(500, active.Send.BatchSize);
+        Assert.Equal(["AllowKey=system.run[/usr/bin/uptime]", "DenyKey=vfs.file.contents[/etc/shadow]", "DenyKey=system.run[*]"], active.KeyRules);
+        Assert.Equal(ZabbixTlsConnectMode.Psk, active.Connection.Tls?.Mode);
+        Assert.Equal("web-01 psk", active.Connection.Tls?.PskIdentity);
+        Assert.Equal(Psk, active.Connection.Tls?.Psk);
+        Assert.Null(active.Connection.Tls?.CertificateFile);                     // TLSConnect=psk: the certificate is the listener's
+
+        Assert.NotNull(passive);
+        Assert.Equal("web-01.example", passive.HostName);
+        Assert.Equal(["10.0.0.0/8,zbx-01"], passive.AllowedPeers);
+        Assert.Equal("127.0.0.1,::1", passive.Address);
+        Assert.Equal(20050, passive.Port);
+        Assert.Equal(TimeSpan.FromSeconds(7), passive.CheckTimeout);
+        Assert.Equal(active.KeyRules, passive.KeyRules);
+        Assert.Equal(ZabbixTlsAcceptModes.Unencrypted | ZabbixTlsAcceptModes.Psk | ZabbixTlsAcceptModes.Certificate, passive.TlsAccept);
+        Assert.Equal(ZabbixTlsConnectMode.Unencrypted, passive.Tls?.Mode);
+        Assert.Equal("web-01 psk", passive.Tls?.PskIdentity);
+        Assert.Equal(Psk, passive.Tls?.Psk);
+        Assert.Equal("/etc/zabbix/ca.pem", passive.Tls?.CaFile);
+        Assert.Equal("/etc/zabbix/agent.crt", passive.Tls?.CertificateFile);
+        Assert.Equal("/etc/zabbix/agent.key", passive.Tls?.KeyFile);
+        Assert.Equal("/etc/zabbix/crl.pem", passive.Tls?.CrlFile);
+        Assert.Equal("CN=Zabbix CA", passive.Tls?.PeerCertificateIssuer);
+        Assert.Equal("CN=zbx-01", passive.Tls?.PeerCertificateSubject);
+    }
+
+    [Fact]
+    public void A_certificate_connection_takes_the_certificate_files_and_pins()
+    {
+        string path = Write("zabbix_agentd.conf", """
+            ServerActive=zbx-01
+            TLSConnect=cert
+            TLSCAFile=/etc/zabbix/ca.pem
+            TLSCertFile=/etc/zabbix/agent.crt
+            TLSKeyFile=/etc/zabbix/agent.key
+            TLSCRLFile=/etc/zabbix/crl.pem
+            TLSServerCertIssuer=CN=Zabbix CA
+            TLSServerCertSubject=CN=zbx-01
+            """);
+
+        (ZabbixActiveAgentOptions? active, ZabbixPassiveAgentOptions? passive) = Bind(configuration => configuration.AddZabbixAgentFile(path, "web-01"));
+
+        ZabbixTlsOptions? tls = active?.Connection.Tls;
+        Assert.Equal(ZabbixTlsConnectMode.Certificate, tls?.Mode);
+        Assert.Equal(("/etc/zabbix/ca.pem", "/etc/zabbix/agent.crt", "/etc/zabbix/agent.key", "/etc/zabbix/crl.pem"), (tls?.CaFile, tls?.CertificateFile, tls?.KeyFile, tls?.CrlFile));
+        Assert.Equal(("CN=Zabbix CA", "CN=zbx-01"), (tls?.PeerCertificateIssuer, tls?.PeerCertificateSubject));
+        Assert.Null(passive);                                                     // no Server: Zabbix's agent doesn't listen
+    }
+
+    [Fact]
+    public void A_push_agent_bound_to_the_active_row_takes_the_server_the_host_and_the_batching_and_passes_the_rest_over()
+    {
+        string path = Write("zabbix_agentd.conf", "ServerActive=zbx-01\nHostname=web-01.example\nRefreshActiveChecks=30\nBufferSend=3\nAllowKey=app.*\n");
+        HostApplicationBuilder builder = Host.CreateEmptyApplicationBuilder(new HostApplicationBuilderSettings());
+        builder.Configuration.AddZabbixAgentFile(path, "web-01");
+
+        builder.Services.AddZabbixPushAgent("web-01").Bind(builder.Configuration.GetSection("Zabbix:ActiveAgents:web-01"));
+        using IHost host = builder.Build();
+        ZabbixPushAgentOptions options = host.Services.GetRequiredService<IOptionsMonitor<ZabbixPushAgentOptions>>().Get("web-01");
+
+        Assert.Equal(("zbx-01", "web-01.example", TimeSpan.FromSeconds(3)), (options.ServerActive, options.HostName, options.Send.FlushInterval));
+    }
+
+    [Fact]
+    public void A_file_writes_only_the_rows_it_turns_on()
+    {
+        string passiveOnly = Write("passive.conf", "Server=zbx-01\nHostname=web-01\n");
+        string activeOnly = Write("active.conf", "Server=zbx-01\nStartAgents=0\nServerActive=zbx-01\n");
+
+        IConfigurationRoot passive = Read(passiveOnly);
+        IConfigurationRoot active = Read(activeOnly);
+
+        Assert.False(passive.GetSection("Zabbix:ActiveAgents:web-01").Exists());
+        Assert.Equal("zbx-01", passive["Zabbix:PassiveAgents:web-01:AllowedPeers:0"]);
+        Assert.False(active.GetSection("Zabbix:PassiveAgents:web-01").Exists());
+        Assert.Equal("zbx-01", active["Zabbix:ActiveAgents:web-01:ServerActive"]);
+    }
+
+    [Fact]
+    public void Include_reads_a_file_a_folder_and_a_wildcard_relative_to_the_file_and_rules_keep_their_order()
+    {
+        string path = Write("zabbix_agentd.conf", """
+            ServerActive=zbx-01
+            AllowKey=app.first
+            Include=one.conf
+            Include=folder
+            Include=pattern/*.conf
+            DenyKey=app.last
+            """);
+        Write("one.conf", "AllowKey=app.one\nInclude=nested/two.conf\n");
+        Write("nested/two.conf", "AllowKey=app.two\n");
+        Write("folder/a", "AllowKey=app.folder.a\n");
+        Write("folder/b.txt", "AllowKey=app.folder.b\n");
+        Write("pattern/c.conf", "AllowKey=app.pattern.c\n");
+        Write("pattern/c.conf.bak", "AllowKey=app.pattern.backup\n");
+        Write("pattern/d.conf", "AllowKey=app.pattern.d\n");
+
+        IConfigurationRoot configuration = Read(path);
+
+        Assert.Equal(["AllowKey=app.first", "AllowKey=app.one", "AllowKey=app.two", "AllowKey=app.folder.a", "AllowKey=app.folder.b",
+                "AllowKey=app.pattern.c", "AllowKey=app.pattern.d", "DenyKey=app.last"],
+            configuration.GetSection("Zabbix:ActiveAgents:web-01:KeyRules").GetChildren().OrderBy(rule => int.Parse(rule.Key, System.Globalization.CultureInfo.InvariantCulture)).Select(rule => rule.Value));
+    }
+
+    [Fact]
+    public void An_absolute_include_is_read_as_written()
+    {
+        string included = Write("elsewhere/hostname.conf", "Hostname=from-include\n");
+        string path = Write("zabbix_agentd.conf", $"ServerActive=zbx-01\nInclude={included}\n");
+
+        Assert.Equal("from-include", Read(path)["Zabbix:ActiveAgents:web-01:HostName"]);
+    }
+
+    [Fact]
+    public void A_parameter_given_twice_takes_the_last_value_as_zabbixs_agents_do()
+    {
+        string path = Write("zabbix_agentd.conf", "ServerActive=zbx-01\nHostname=first\nInclude=later.conf\n");
+        Write("later.conf", "Hostname=second\n");
+
+        Assert.Equal("second", Read(path)["Zabbix:ActiveAgents:web-01:HostName"]);
+    }
+
+    [Fact]
+    public void A_whole_value_in_braces_is_read_from_the_environment_and_an_unset_one_is_as_if_the_line_were_absent()
+    {
+        string variable = "ZBX_TEST_HOSTNAME_" + Guid.NewGuid().ToString("N")[..8].ToUpperInvariant();
+        Environment.SetEnvironmentVariable(variable, "from-environment");
+        try
+        {
+            string path = Write("zabbix_agentd.conf", $"ServerActive=zbx-01\nHostname=${{{variable}}}\nHostMetadata=${{{variable}_UNSET}}\n");
+
+            IConfigurationRoot configuration = Read(path);
+
+            Assert.Equal("from-environment", configuration["Zabbix:ActiveAgents:web-01:HostName"]);
+            Assert.Null(configuration["Zabbix:ActiveAgents:web-01:HostMetadata"]);
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable(variable, null);
+        }
+    }
+
+    [Theory]
+    [InlineData("hostname=web-01", "unknown parameter \"hostname\" in config file \"{0}\", line 2")]
+    [InlineData("NoSuchParameter=1", "unknown parameter \"NoSuchParameter\" in config file \"{0}\", line 2")]
+    [InlineData("Hostname", "invalid entry \"Hostname\" (not following \"parameter=value\" notation) in config file \"{0}\", line 2")]
+    [InlineData("RefreshActiveChecks=0", "wrong value of \"RefreshActiveChecks\" in config file \"{0}\", line 2")]
+    [InlineData("Timeout=31", "wrong value of \"Timeout\" in config file \"{0}\", line 2")]
+    [InlineData("ListenPort=port", "wrong value of \"ListenPort\" in config file \"{0}\", line 2")]
+    [InlineData("TLSConnect=tls", "wrong value of \"TLSConnect\" in config file \"{0}\", line 2")]
+    [InlineData("TLSAccept=psk,none", "wrong value of \"TLSAccept\" in config file \"{0}\", line 2")]
+    public void A_line_zabbixs_agent_refuses_is_refused_with_its_message(string line, string message)
+    {
+        string path = Write("zabbix_agentd.conf", "ServerActive=zbx-01\n" + line + "\n");
+
+        Assert.Equal(Refuses + string.Format(System.Globalization.CultureInfo.InvariantCulture, message, path), Refusal(path));
+    }
+
+    [Fact]
+    public void Several_host_names_are_refused_because_an_agent_answers_for_one()
+    {
+        string path = Write("zabbix_agentd.conf", "ServerActive=zbx-01\nHostname=web-01,web-02\n");
+
+        Assert.Contains("Hostname", Refusal(path), StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("AllowKeyRegexp=^system\\.run\\[.*\\]$")]
+    [InlineData("DenyKeyRegexp=^vfs\\.file\\..*$")]
+    public void A_regular_expression_key_rule_is_refused_because_leaving_it_out_would_change_what_the_agent_answers(string line)
+    {
+        string path = Write("zabbix_agentd.conf", "ServerActive=zbx-01\n" + line + "\n");
+
+        Assert.Contains(line[..line.IndexOf('=', StringComparison.Ordinal)], Refusal(path), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void An_include_that_is_missing_or_a_wildcard_short_of_the_last_component_is_refused()
+    {
+        string missing = Write("missing.conf", "Include=nowhere.conf\n");
+        string early = Write("early.conf", "Include=parts*/agent.conf\n");
+        string bare = Write("bare.conf", "Include=*.conf\n");
+
+        Assert.Equal(Refuses + Path.Combine(_folder.FullName, "nowhere.conf") + ": No such file or directory", Refusal(missing));
+        Assert.Equal(Refuses + "parts*/agent.conf: glob pattern should be the last component of the path", Refusal(early));
+        Assert.Equal(Refuses + "*.conf: path should be absolute", Refusal(bare));
+    }
+
+    [Fact]
+    public void An_include_that_includes_itself_is_refused_after_ten_levels()
+    {
+        string path = Write("zabbix_agentd.conf", "Include=zabbix_agentd.conf\n");
+
+        Assert.StartsWith(Refuses + "Recursion detected! Skipped processing of '", Refusal(path), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_missing_file_fails_unless_it_is_optional()
+    {
+        string path = Path.Combine(_folder.FullName, "absent.conf");
+
+        Assert.Throws<FileNotFoundException>(() => Read(path));
+        Assert.Empty(new ConfigurationBuilder().AddZabbixAgentFile(path, "web-01", optional: true).Build().AsEnumerable());
+    }
+
+    [Fact]
+    public async Task A_change_to_the_file_is_read_again_when_reload_on_change_is_asked()
+    {
+        string path = Write("zabbix_agentd.conf", "ServerActive=zbx-01\nHostname=before\n");
+        IConfigurationRoot configuration = new ConfigurationBuilder().AddZabbixAgentFile(path, "web-01", optional: false, reloadOnChange: true).Build();
+        var reloaded = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        using IDisposable _ = Microsoft.Extensions.Primitives.ChangeToken.OnChange(configuration.GetReloadToken, () =>
+        {
+            if (configuration["Zabbix:ActiveAgents:web-01:HostName"] == "after") reloaded.TrySetResult();
+        });
+
+        Write("zabbix_agentd.conf", "ServerActive=zbx-01\nHostname=after\n");
+        await reloaded.Task.WaitAsync(TimeSpan.FromSeconds(30), TimeProvider.System, TestContext.Current.CancellationToken);
+
+        Assert.Equal("after", configuration["Zabbix:ActiveAgents:web-01:HostName"]);
+    }
+
+    [Fact]
+    public void A_stream_is_read_as_a_file_without_a_location()
+    {
+        using var stream = new MemoryStream(Encoding.UTF8.GetBytes("ServerActive=zbx-01\nHostname=from-stream\n"));
+
+        IConfigurationRoot configuration = new ConfigurationBuilder().AddZabbixAgentStream(stream, "web-01").Build();
+
+        Assert.Equal("from-stream", configuration["Zabbix:ActiveAgents:web-01:HostName"]);
+    }
+
+    [Fact]
+    public void The_source_can_be_set_up_by_hand_with_a_file_provider()
+    {
+        string path = Write("zabbix_agentd.conf", "ServerActive=zbx-01\n");
+
+        IConfigurationRoot configuration = new ConfigurationBuilder().AddZabbixAgentFile(source =>
+        {
+            source.Path = "zabbix_agentd.conf";
+            source.Name = "db-01";
+            source.FileProvider = new Microsoft.Extensions.FileProviders.PhysicalFileProvider(_folder.FullName);
+        }).Build();
+
+        Assert.Equal("zbx-01", configuration["Zabbix:ActiveAgents:db-01:ServerActive"]);
+        Assert.True(File.Exists(path));
+    }
+
+    [Fact]
+    public void A_name_is_required_and_cannot_hold_the_key_delimiter()
+    {
+        var builder = new ConfigurationBuilder();
+
+        Assert.Throws<ArgumentException>(() => builder.AddZabbixAgentFile("zabbix_agentd.conf", ""));
+        Assert.Throws<ArgumentException>(() => builder.AddZabbixAgentFile("zabbix_agentd.conf", "web:01"));
+        Assert.Throws<ArgumentException>(() => builder.AddZabbixAgentFile("", "web-01"));
+        Assert.Throws<ArgumentNullException>(() => ((IConfigurationBuilder)null!).AddZabbixAgentFile("zabbix_agentd.conf", "web-01"));
+        Assert.Throws<InvalidOperationException>(() => builder.AddZabbixAgentFile(source => source.Path = "zabbix_agentd.conf").Build());
+    }
+}

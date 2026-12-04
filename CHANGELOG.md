@@ -694,6 +694,12 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
 - **The unnamed wire client has a door on the host builder.** `builder.AddZabbixWireClient()` registers the client injected
   as plain `ZabbixWireClient`, from the row `Zabbix:WireClient` and then `ConnectionStrings:ZabbixWire`; with neither, the
   host fails at start naming both. `AddZabbixWireClients` registers it too when the document has a `Zabbix:WireClient` row.
+- **A Zabbix agent's configuration file is a configuration source.** `AddZabbixAgentFile(path, name)`, with
+  `AddIniFile`'s `optional` and `reloadOnChange` overloads, an `IFileProvider` overload, one that sets up
+  `ZabbixAgentFileConfigurationSource` by hand, and `AddZabbixAgentStream(stream, name)`, reads a `zabbix_agentd.conf` or
+  `zabbix_agent2.conf` as Zabbix's agents read it (comments, `Include` with its wildcard, `${VAR}` values, the last of a repeated
+  parameter, their error messages) into the `Zabbix:ActiveAgents:{name}` and `Zabbix:PassiveAgents:{name}` rows. The agents
+  guide's table lists every parameter: the key it's read into, or why it isn't read.
 
 ### Changed
 
@@ -1453,6 +1459,13 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   `ZBX1002` off in System.Text.Json's generated serializer only, where the project switched them off for every file.
 - **A history page's row count is on its span only.** `zabbix.tree.history.rows` is no longer a tag of
   `zabbix.tree.operation.duration`, where it made a series per page size; the `zabbix.tree.history.page` span still carries it.
+- **`Community.Zabbix.Agent` depends on `Microsoft.Extensions.Configuration.FileExtensions`.** The agent file source is a
+  `FileConfigurationProvider`, so the package brings it and the physical file provider, as `AddJsonFile` and `AddIniFile` do.
+- **The ActiveAgent sample starts from a Zabbix agent's configuration file** when `ZABBIX_AGENT_CONF` names one, and from
+  `ZABBIX_SERVER` otherwise.
+- **Known limitations name two items for after 1.0:** a JSON-RPC batch call on the API client, which can be added without a
+  break, and a load context of the modules' own for their third-party dependencies, the SDK's types staying in the default
+  context so a script's type names resolve.
 
 ### Known limitations
 

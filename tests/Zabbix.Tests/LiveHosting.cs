@@ -26,12 +26,15 @@ internal static class LiveHosting
     public static LogLevel Level { get; } = Enum.TryParse(Environment.GetEnvironmentVariable("ZABBIX_TEST_LOG_LEVEL"), ignoreCase: true, out LogLevel level) ? level : LogLevel.Information;
 
     /// <summary>Builds and starts a host with <paramref name="configure"/>'s registrations.</summary>
-    public static async Task<IHost> StartAsync(Action<IServiceCollection> configure)
+    public static Task<IHost> StartAsync(Action<IServiceCollection> configure) => StartFromBuilderAsync(builder => configure(builder.Services));
+
+    /// <summary>Builds and starts a host that <paramref name="configure"/> sets up whole: its configuration sources too.</summary>
+    public static async Task<IHost> StartFromBuilderAsync(Action<HostApplicationBuilder> configure)
     {
         HostApplicationBuilder builder = Host.CreateEmptyApplicationBuilder(new HostApplicationBuilderSettings { EnvironmentName = Environments.Development });
         builder.Services.AddLogging(logging => logging.AddProvider(new TestOutputLoggerProvider()).SetMinimumLevel(Level));
         builder.Services.AddMetrics();
-        configure(builder.Services);
+        configure(builder);
         IHost host = builder.Build();
         await host.StartAsync(TestContext.Current.CancellationToken);
         return host;

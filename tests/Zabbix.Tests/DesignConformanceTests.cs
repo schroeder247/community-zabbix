@@ -457,7 +457,9 @@ public sealed partial class DesignConformanceTests
             .Select(type => type.GetGenericArguments()[0])
             .Where(type => type is { IsClass: true, IsAbstract: false, ContainsGenericParameters: false } && type.GetConstructor(Type.EmptyTypes) is not null)
             // a get's parameters, and a create's or an update's request, are one call's request, not options (ADR 0013, section 4)
-            .Where(type => !type.Name.EndsWith("Parameters", StringComparison.Ordinal) && !type.Name.EndsWith("Request", StringComparison.Ordinal));
+            .Where(type => !type.Name.EndsWith("Parameters", StringComparison.Ordinal) && !type.Name.EndsWith("Request", StringComparison.Ordinal))
+            // a configuration source that its Add…File(Action<TSource>) sets up, as AddIniFile's, is a source, not options
+            .Where(type => !typeof(Microsoft.Extensions.Configuration.IConfigurationSource).IsAssignableFrom(type));
         return [.. taken.Concat(configured).Concat(configuredByCallback).Where(options => !options.IsGenericParameter && Libraries.Contains(options.Assembly))];
     }
 

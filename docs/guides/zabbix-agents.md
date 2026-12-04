@@ -653,6 +653,76 @@ await builder.Build().RunAsync();
 - **A push agent** sends every key of each report to its `HostName`, so create the keys as trapper items. It sends the discovery
   rows when they change and at least once an hour, as it sends its meters' rows.
 
+## Start from Zabbix's agent configuration file
+
+A host that runs Zabbix's agent today has a `zabbix_agentd.conf` or a `zabbix_agent2.conf`. `AddZabbixAgentFile` reads it into the
+agents' rows of the configuration document, so an agent of the SDK starts with the same server, host name, timeouts, key rules and
+TLS settings:
+
+```csharp
+HostApplicationBuilder builder = Host.CreateApplicationBuilder(args);
+builder.Configuration.AddZabbixAgentFile("/etc/zabbix/zabbix_agentd.conf", "web-01");
+builder.AddZabbixAgents();                                     // the active agent the file's ServerActive turns on
+builder.AddZabbixPassiveAgent("web-01");                       // and the passive one its Server turns on, from Community.Zabbix.Proxy
+builder.AddZabbixActiveAgent("web-01").AddItem(new ZabbixItemKey<string>("app.version"), () => "2.4.1");
+
+await builder.Build().RunAsync();
+```
+
+- **The rows.** The file writes `Zabbix:ActiveAgents:{name}` when it sets `ServerActive`, and `Zabbix:PassiveAgents:{name}` when it
+  sets `Server` and doesn't set `StartAgents=0`: Zabbix's agent runs active checks and listens on the same conditions. The name is
+  the second argument.
+- **The overloads** are `AddIniFile`'s: `(path, name)`, `(path, name, optional)`, `(path, name, optional, reloadOnChange)`, one that
+  takes an `IFileProvider`, one that sets up the `ZabbixAgentFileConfigurationSource` by hand, and `AddZabbixAgentStream(stream, name)`.
+  `optional` makes a missing file no error. `reloadOnChange` reads the file again when it changes, and the agents apply what they
+  apply on a reload. A change to an included file alone is read at the next change to the main file.
+- **It's one source among the others.** A source added after it, such as the environment variables a host adds, overrides its
+  keys, and a verb overrides both.
+- **A push agent** has no row in the file, as Zabbix's sender has none: bind one to the active row,
+  `builder.Services.AddZabbixPushAgent("web-01").Bind(builder.Configuration.GetSection("Zabbix:ActiveAgents:web-01"))`. It reads
+  `ServerActive`, `HostName`, `Connection` and `Send`, and passes the rest over.
+
+The file is read as Zabbix's agents read it:
+
+- A line is trimmed of blanks; a blank line and a line that starts with `#` are skipped. A parameter's name is case-sensitive.
+- A value that is exactly `${NAME}` is that environment variable's value, as in Zabbix 7.4 and later. When the variable is unset,
+  or a value is empty, the line is as if it weren't there.
+- `Include` is followed where it stands: a file, every file of a folder, or the files of a folder that a `*` in the last component
+  matches. A relative path starts from the main file's folder. Ten levels deep at most. A folder's files are read in ordinal order,
+  where Zabbix reads them in the file system's order.
+- A parameter that can be given once and is given twice keeps the last value, as both agents do.
+- What Zabbix's agent refuses is refused, with its message: a line without `=`, an unknown parameter, a number out of its range, a
+  `TLSConnect` or `TLSAccept` word it doesn't know, a missing include. Loading the configuration then throws an
+  `InvalidDataException` whose inner `FormatException` carries the message.
+
+| Parameter | Row and key | Note |
+| --- | --- | --- |
+| `ServerActive` | Active `ServerActive` | Writes the active row. Blanks around `,` and `;` are removed. |
+| `Server` | Passive `AllowedPeers` | Writes the passive row. |
+| `StartAgents` | None | `0` writes no passive row. Other values aren't read. |
+| `Hostname` | Both rows' `HostName` | One name. A comma-delimited list is refused: an agent of the SDK answers for one host. Unset, the row's name is the host name. |
+| `HostMetadata` | Active `HostMetadata` | |
+| `ListenIP` | Passive `Address` | |
+| `ListenPort` | Passive `Port` | |
+| `RefreshActiveChecks` | Active `RefreshInterval` | Seconds. |
+| `HeartbeatFrequency` | Active `HeartbeatInterval` | Seconds; `0` turns heartbeats off. |
+| `Timeout` | Active `CheckTimeout` and `Connection:Timeout`, passive `CheckTimeout` | Seconds. |
+| `BufferSend` | Active `Send:FlushInterval` | Seconds. |
+| `BufferSize` | Active `Send:BatchSize` | |
+| `AllowKey`, `DenyKey`, `EnableRemoteCommands` | Both rows' `KeyRules` | In file order, includes in place. `EnableRemoteCommands` is `AllowKey=system.run[*]` (1) or `DenyKey=system.run[*]` (0), as Zabbix reads it. |
+| `TLSConnect` | Active `Connection:Tls:Mode` | `unencrypted`, `psk`, `cert`. |
+| `TLSAccept` | Passive `TlsAccept` | |
+| `TLSPSKIdentity`, `TLSPSKFile` | `PskIdentity` and `Psk` of the active row's `Connection:Tls` when `TLSConnect=psk`, and of the passive row's `Tls` when `TLSAccept` has `psk` | `Psk` is the key file's content, read when the configuration loads. |
+| `TLSCAFile`, `TLSCertFile`, `TLSKeyFile`, `TLSCRLFile`, `TLSServerCertIssuer`, `TLSServerCertSubject` | `CaFile`, `CertificateFile`, `KeyFile`, `CrlFile`, `PeerCertificateIssuer`, `PeerCertificateSubject`, in the same places when the mode is `cert` | |
+| `Include` | None | Followed. |
+| `AllowKeyRegexp`, `DenyKeyRegexp` | None | Refused: the SDK's key rules are wildcard patterns, and leaving a rule out would change which keys the agent answers. |
+| `UserParameter`, `UserParameterDir`, `UnsafeUserParameters`, `Alias`, `LoadModule`, `LoadModulePath`, `Plugins.*`, `PluginSocket`, `PluginTimeout`, `PerfCounter`, `PerfCounterEn` | None | Not read. An agent's items are code: `AddItem`, and [Plugins](plugins.md). |
+| `HostnameItem`, `HostMetadataItem`, `HostInterface`, `HostInterfaceItem` | None | Not read. The SDK's agents have no setting an item computes, and no host interface for autoregistration. |
+| `TLSCipherAll`, `TLSCipherAll13`, `TLSCipherCert`, `TLSCipherCert13`, `TLSCipherPSK`, `TLSCipherPSK13` | None | Not read. .NET's TLS chooses the cipher suites. |
+| `EnablePersistentBuffer`, `PersistentBufferFile`, `PersistentBufferPeriod` | None | Not read. A durable store is code: [Stores](stores.md). |
+| `SourceIP`, `ListenBacklog`, `ForceActiveChecksOnStart`, `StatusPort`, `ControlSocket` | None | Not read. The SDK's agents have no equivalent. |
+| `LogFile`, `LogFileSize`, `LogType`, `DebugLevel`, `LogRemoteCommands`, `MaxLinesPerSecond`, `PidFile`, `User`, `AllowRoot`, `EnableProfiler`, `ProfilerDir`, `ProfilerInterval`, `ProfilerMaxFilesPerProfile` | None | Not read. Logging, the process and its account are the host's. |
+
 ## Use them from PowerShell
 
 The `Community.Zabbix.Agent` module runs the active and passive agents as sessions in a runspace. See [PowerShell](powershell.md).

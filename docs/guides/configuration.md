@@ -257,6 +257,28 @@ builder.Services.AddZabbixPushAgent("edge-01")                         // edge-0
 - A credential given in code and an `ApiToken` or a login in the row are two credentials for one client, and validation refuses the pair.
 - The unnamed client, which is also injected as plain `ZabbixClient`, has its own row, `Zabbix:Client`, beside the map of named ones.
 
+## Read a Zabbix agent's configuration file
+
+`AddZabbixAgentFile`, from `Community.Zabbix.Agent`, adds a `zabbix_agentd.conf` or `zabbix_agent2.conf` as a configuration source.
+It writes the parameters the agents have an equivalent for into the `Zabbix:ActiveAgents:{name}` and `Zabbix:PassiveAgents:{name}`
+rows, which the doors and the roots bind as any other row:
+
+```csharp
+HostApplicationBuilder builder = Host.CreateApplicationBuilder(args);
+builder.Configuration.AddZabbixAgentFile("/etc/zabbix/zabbix_agentd.conf", "web-01", optional: false, reloadOnChange: true);
+builder.AddZabbixAgents();
+```
+
+- The overloads are `AddIniFile`'s, each with the rows' name after the path, and `AddZabbixAgentStream(stream, name)` reads a stream.
+- The active row is written when the file sets `ServerActive`, and the passive row when it sets `Server` and doesn't set
+  `StartAgents=0`.
+- Sources added after it override its keys: `Zabbix__ActiveAgents__web-01__HostName` in the environment wins over the file's
+  `Hostname`.
+- A file Zabbix's agent refuses fails to load with the agent's own message.
+
+[Start from Zabbix's agent configuration file](zabbix-agents.md#start-from-zabbixs-agent-configuration-file) has the table of every
+parameter: the key it's read into, or why it isn't read.
+
 ## Keep secrets out of the document
 
 Never commit a token, password, or pre-shared key. Every key of the document has an environment variable form, with `__` for each `:`,

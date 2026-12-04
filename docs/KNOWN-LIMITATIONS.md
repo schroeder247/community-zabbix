@@ -60,6 +60,9 @@ These are the known gaps and deliberate limits of the alpha, before 1.0.0.
   editor completes no key of `appsettings.json`. The document spans seven packages' options and their `Resilience` subsections,
   and a schema generated from them, packed and checked in CI, is a build step of its own; it is planned after 1.0 because it adds
   keys to no API and the guides' tables list every key now ([Configuration](guides/configuration.md)).
+- **No JSON-RPC batch call (after 1.0).** The API client sends one request per call; JSON-RPC 2.0's batch, an array of requests
+  in one HTTP request, isn't offered. It can be added later as a new method beside the others, which changes no call that exists,
+  so it waits for a measured need.
 
 ## Bundled items
 
@@ -272,9 +275,11 @@ These are the known gaps and deliberate limits of the alpha, before 1.0.0.
   context, because those types are part of the SDK's public surface. If another module has already loaded an older copy
   of one of them in the same session, `Import-Module Community.Zabbix` fails with a `FileLoadException`. Importing `Community.Zabbix` first
   helps a module that only *references* the older version, not one that loads its own copy by path; see "Shared
-  assemblies across modules, measured" below. Otherwise use a separate session. A module-owned load context for the
-  implementation-only dependencies is planned for a 1.x release, not 1.0: it splits each module into two assemblies, and the
-  `Microsoft.Extensions.*` types on the SDK's surface stay in the default context whatever it does
+  assemblies across modules, measured" below. Otherwise use a separate session.
+- **The modules' third-party dependencies share the default load context (after 1.0).** Loading the dependencies only the
+  implementation uses in an assembly load context of the module's own would end most conflicts. It splits each module into two
+  assemblies, and the SDK's own types, with the `Microsoft.Extensions.*` types on its surface, must stay in the default context so
+  that a script's type names (`[Community.Zabbix.ZabbixValue]`) resolve, so it's planned for a 1.x release
   ([decisions](design/decisions.md), "Documented divergences").
 
 ### Shared assemblies across modules, measured

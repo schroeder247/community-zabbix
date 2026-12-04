@@ -31,6 +31,9 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
          (AddLogging) for an agent composed outside a generic host. -->
     <PackageReference Include="Microsoft.Extensions.Diagnostics" />
     <PackageReference Include="Microsoft.Extensions.Logging" />
+    <!-- A Zabbix agent's own configuration file is a configuration source: FileConfigurationProvider's optional,
+         reload-on-change file, as AddJsonFile and AddIniFile read theirs. -->
+    <PackageReference Include="Microsoft.Extensions.Configuration.FileExtensions" />
     <!-- A section of the document binds to named options. -->
     <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" />
     <!-- The extended [LoggerMessage] generator, which honours [ZabbixItemKeyData] on the agents' events. -->

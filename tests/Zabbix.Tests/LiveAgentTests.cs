@@ -51,6 +51,50 @@ public sealed class LiveAgentTests
     }
 
     /// <summary>
+    /// The way in for a host that runs Zabbix's agent today: the active agent is configured by a <c>zabbix_agentd.conf</c> alone,
+    /// with no verb and no item of its own, and the server's <c>agent.ping</c> reaches history and its heartbeats make the
+    /// host's active checks available.
+    /// </summary>
+    [Theory, MemberData(nameof(LiveMatrix.Versions), MemberType = typeof(LiveMatrix))]
+    public async Task An_active_agent_configured_only_by_a_zabbix_agentd_conf_registers_and_delivers(string version)
+    {
+        (_, ZabbixServerNode trapper) = LiveMatrix.RequireTrapper(version);
+        await using LiveScope scope = LiveScope.Open(version, "agent-file");
+        LiveFixtures.LiveHost host = await LiveFixtures.HostAsync(scope, "agent-file", []);
+        LiveFixtures.LiveItem ping = await LiveFixtures.ItemAsync(scope, host, "agent.ping", ZabbixItemValueType.Unsigned, ZabbixItemType.ZabbixActive, ""","delay":"1s" """);
+        DirectoryInfo folder = Directory.CreateTempSubdirectory("zbx-live-agent-file-");
+        string path = Path.Combine(folder.FullName, "zabbix_agentd.conf");
+        await File.WriteAllTextAsync(path, $"""
+            # The agent's settings, as Zabbix's own agent on this host would read them.
+            ServerActive={trapper.Host}:{trapper.Port}
+            Hostname={host.Host}
+            RefreshActiveChecks=2
+            HeartbeatFrequency=2
+            BufferSend=1
+            Timeout=5
+            """, TestContext.Current.CancellationToken);
+
+        IHost app = await LiveHosting.StartFromBuilderAsync(builder =>
+        {
+            builder.Configuration.AddZabbixAgentFile(path, "zbx");
+            builder.AddZabbixAgents();
+        });
+        try
+        {
+            IReadOnlyList<ZabbixHistoryRecord> pings = await LiveFixtures.HistoryAsync(scope.Server, ping, 1);
+            string available = await ActiveAvailableAsync(scope, host, "1");
+
+            Assert.Equal("1", pings[0].Value);
+            Assert.Equal("1", available);
+        }
+        finally
+        {
+            await app.ShutdownAsync();
+            folder.Delete(recursive: true);
+        }
+    }
+
+    /// <summary>
     /// The killed upload, for the agent: the relay forwards the first <c>agent data</c> that carries values, the server
     /// stores them, and the agent's connection is cut before the reply. The agent must re-send that batch with the same
     /// <c>session</c> and ids, and the server must drop what it already has (<c>active.c</c>: a row whose id is not above

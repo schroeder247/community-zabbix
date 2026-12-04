@@ -539,3 +539,26 @@ Community.Zabbix.ZabbixActiveAgentBuilderExtensions.extension<TBuilder>(TBuilder
 Community.Zabbix.ZabbixPushAgentBuilderExtensions.extension<TBuilder>(TBuilder).AddServer(params System.ReadOnlySpan<System.Net.EndPoint!> nodes) -> TBuilder
 static Community.Zabbix.ZabbixActiveAgentBuilderExtensions.AddServer<TBuilder>(this TBuilder builder, params System.ReadOnlySpan<System.Net.EndPoint!> nodes) -> TBuilder
 static Community.Zabbix.ZabbixPushAgentBuilderExtensions.AddServer<TBuilder>(this TBuilder builder, params System.ReadOnlySpan<System.Net.EndPoint!> nodes) -> TBuilder
+Community.Zabbix.ZabbixAgentFileConfigurationExtensions
+Community.Zabbix.ZabbixAgentFileConfigurationProvider
+Community.Zabbix.ZabbixAgentFileConfigurationProvider.ZabbixAgentFileConfigurationProvider(Community.Zabbix.ZabbixAgentFileConfigurationSource! source) -> void
+Community.Zabbix.ZabbixAgentFileConfigurationSource
+Community.Zabbix.ZabbixAgentFileConfigurationSource.Name.get -> string?
+Community.Zabbix.ZabbixAgentFileConfigurationSource.Name.set -> void
+Community.Zabbix.ZabbixAgentFileConfigurationSource.ZabbixAgentFileConfigurationSource() -> void
+Community.Zabbix.ZabbixAgentStreamConfigurationProvider
+Community.Zabbix.ZabbixAgentStreamConfigurationProvider.ZabbixAgentStreamConfigurationProvider(Community.Zabbix.ZabbixAgentStreamConfigurationSource! source) -> void
+Community.Zabbix.ZabbixAgentStreamConfigurationSource
+Community.Zabbix.ZabbixAgentStreamConfigurationSource.Name.get -> string?
+Community.Zabbix.ZabbixAgentStreamConfigurationSource.Name.set -> void
+Community.Zabbix.ZabbixAgentStreamConfigurationSource.ZabbixAgentStreamConfigurationSource() -> void
+override Community.Zabbix.ZabbixAgentFileConfigurationProvider.Load(System.IO.Stream! stream) -> void
+override Community.Zabbix.ZabbixAgentFileConfigurationSource.Build(Microsoft.Extensions.Configuration.IConfigurationBuilder! builder) -> Microsoft.Extensions.Configuration.IConfigurationProvider!
+override Community.Zabbix.ZabbixAgentStreamConfigurationProvider.Load(System.IO.Stream! stream) -> void
+override Community.Zabbix.ZabbixAgentStreamConfigurationSource.Build(Microsoft.Extensions.Configuration.IConfigurationBuilder! builder) -> Microsoft.Extensions.Configuration.IConfigurationProvider!
+static Community.Zabbix.ZabbixAgentFileConfigurationExtensions.AddZabbixAgentFile(this Microsoft.Extensions.Configuration.IConfigurationBuilder! builder, Microsoft.Extensions.FileProviders.IFileProvider? provider, string! path, string! name, bool optional, bool reloadOnChange) -> Microsoft.Extensions.Configuration.IConfigurationBuilder!
+static Community.Zabbix.ZabbixAgentFileConfigurationExtensions.AddZabbixAgentFile(this Microsoft.Extensions.Configuration.IConfigurationBuilder! builder, System.Action<Community.Zabbix.ZabbixAgentFileConfigurationSource!>? configureSource) -> Microsoft.Extensions.Configuration.IConfigurationBuilder!
+static Community.Zabbix.ZabbixAgentFileConfigurationExtensions.AddZabbixAgentFile(this Microsoft.Extensions.Configuration.IConfigurationBuilder! builder, string! path, string! name) -> Microsoft.Extensions.Configuration.IConfigurationBuilder!
+static Community.Zabbix.ZabbixAgentFileConfigurationExtensions.AddZabbixAgentFile(this Microsoft.Extensions.Configuration.IConfigurationBuilder! builder, string! path, string! name, bool optional) -> Microsoft.Extensions.Configuration.IConfigurationBuilder!
+static Community.Zabbix.ZabbixAgentFileConfigurationExtensions.AddZabbixAgentFile(this Microsoft.Extensions.Configuration.IConfigurationBuilder! builder, string! path, string! name, bool optional, bool reloadOnChange) -> Microsoft.Extensions.Configuration.IConfigurationBuilder!
+static Community.Zabbix.ZabbixAgentFileConfigurationExtensions.AddZabbixAgentStream(this Microsoft.Extensions.Configuration.IConfigurationBuilder! builder, System.IO.Stream! stream, string! name) -> Microsoft.Extensions.Configuration.IConfigurationBuilder!
