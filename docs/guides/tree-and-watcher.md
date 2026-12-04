@@ -115,7 +115,7 @@ if (!await web.ExistsAsync()) return;
 ```csharp
 using var stop = new CancellationTokenSource(TimeSpan.FromMinutes(5));
 
-await using IZabbixWatcher watcher = zabbix.HostGroups["Linux servers"].Watch(new ZabbixWatchPlan(TimeSpan.FromSeconds(30)));
+await using ZabbixWatcher watcher = zabbix.HostGroups["Linux servers"].Watch(new ZabbixWatchPlan(TimeSpan.FromSeconds(30)));
 try
 {
     await foreach (ZabbixValue changed in watcher.WithCancellation(stop.Token))
@@ -150,7 +150,9 @@ What to expect:
 - A slow reader loses counted values (`DroppedCount`, logged as event 5009). It never delays the poll.
 - `Current` holds the latest value of every item seen so far, by host and key.
 - A failed tick never ends the watch. It's logged (event 5003), counted in `FailedPollCount`, and skipped, and the next tick tries again.
-  A group that doesn't exist yet is such a failure.
+  A group that doesn't exist yet is such a failure. `LastPollFailure` is the latest failed tick's exception, and `null` again once a tick
+  succeeds. A `ZabbixApiException` whose `Kind` is `TokenExpired` says the credential needs renewing; an `HttpRequestException` says the
+  server can't be reached.
 - A value that reaches the server's history later than `AllowedLateness` after the watcher read a newer value, such as a proxy
   delivering a backlog, isn't seen by the watcher. `GetHistoryAsync` over that window reads it.
 
@@ -240,7 +242,7 @@ internal sealed class GroupWatch(IZabbixClientFactory clients) : BackgroundServi
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         ZabbixHostGroupNode group = clients.CreateClient("prod").HostGroups["Linux servers"];
-        await using IZabbixWatcher watcher = group.Watch(new ZabbixWatchPlan(TimeSpan.FromSeconds(30)));
+        await using ZabbixWatcher watcher = group.Watch(new ZabbixWatchPlan(TimeSpan.FromSeconds(30)));
 
         await foreach (ZabbixValue value in watcher.WithCancellation(stoppingToken))
             Console.WriteLine(value);
@@ -258,6 +260,10 @@ $watch = Start-ZbxWatch -Name cpu -Host 'web-01' -Key 'system.cpu.load[all,avg1]
 Receive-Job $watch -Wait | Select-Object -First 5        # waits for each value
 Stop-Job $watch; Remove-Job $watch
 ```
+
+`-MaxItems`, `-RefreshInterval` and `-AllowedLateness` set the plan's other members. `-MaxItems` also bounds the values the job holds
+for `Receive-Job`. A failed read is an error record of the job that carries the read's exception, and the watch reads again at its next
+interval. A watch whose reader fails ends `Failed`, with that exception as `JobStateInfo.Reason`; `Stop-Job` ends it `Stopped`.
 
 See [PowerShell](powershell.md).
 

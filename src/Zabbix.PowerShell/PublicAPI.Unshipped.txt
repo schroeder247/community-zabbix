@@ -5325,6 +5325,8 @@ Community.Zabbix.PowerShell.Commands.ShowZbxWatchCommand.Name.get -> string?
 Community.Zabbix.PowerShell.Commands.ShowZbxWatchCommand.Name.set -> void
 Community.Zabbix.PowerShell.Commands.ShowZbxWatchCommand.ShowZbxWatchCommand() -> void
 Community.Zabbix.PowerShell.Commands.StartZbxWatchCommand
+Community.Zabbix.PowerShell.Commands.StartZbxWatchCommand.AllowedLateness.get -> System.TimeSpan?
+Community.Zabbix.PowerShell.Commands.StartZbxWatchCommand.AllowedLateness.set -> void
 Community.Zabbix.PowerShell.Commands.StartZbxWatchCommand.Force.get -> System.Management.Automation.SwitchParameter
 Community.Zabbix.PowerShell.Commands.StartZbxWatchCommand.Force.set -> void
 Community.Zabbix.PowerShell.Commands.StartZbxWatchCommand.HostGroup.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixHostGroup!>?
@@ -5335,8 +5337,12 @@ Community.Zabbix.PowerShell.Commands.StartZbxWatchCommand.Interval.get -> System
 Community.Zabbix.PowerShell.Commands.StartZbxWatchCommand.Interval.set -> void
 Community.Zabbix.PowerShell.Commands.StartZbxWatchCommand.Key.get -> Community.Zabbix.ZabbixItemKey?
 Community.Zabbix.PowerShell.Commands.StartZbxWatchCommand.Key.set -> void
+Community.Zabbix.PowerShell.Commands.StartZbxWatchCommand.MaxItems.get -> int?
+Community.Zabbix.PowerShell.Commands.StartZbxWatchCommand.MaxItems.set -> void
 Community.Zabbix.PowerShell.Commands.StartZbxWatchCommand.Name.get -> string?
 Community.Zabbix.PowerShell.Commands.StartZbxWatchCommand.Name.set -> void
+Community.Zabbix.PowerShell.Commands.StartZbxWatchCommand.RefreshInterval.get -> System.TimeSpan?
+Community.Zabbix.PowerShell.Commands.StartZbxWatchCommand.RefreshInterval.set -> void
 Community.Zabbix.PowerShell.Commands.StartZbxWatchCommand.StartZbxWatchCommand() -> void
 Community.Zabbix.PowerShell.Commands.SyncZbxProxyConfigCommand
 Community.Zabbix.PowerShell.Commands.SyncZbxProxyConfigCommand.Force.get -> System.Management.Automation.SwitchParameter
@@ -6630,9 +6636,23 @@ Community.Zabbix.PowerShell.Commands.ZabbixWatchJob
 Community.Zabbix.PowerShell.Commands.ZabbixWatchJob.Current.get -> System.Collections.Generic.IReadOnlyCollection<Community.Zabbix.ZabbixValue!>!
 Community.Zabbix.PowerShell.Commands.ZabbixWatchJob.DroppedCount.get -> long
 Community.Zabbix.PowerShell.Commands.ZabbixWatchJob.FailedPollCount.get -> long
+Community.Zabbix.PowerShell.Commands.ZabbixWatchJob.LastPollFailure.get -> System.Exception?
 Community.Zabbix.PowerShell.Commands.ZabbixWatchJob.Plan.get -> Community.Zabbix.ZabbixWatchPlan!
 Community.Zabbix.PowerShell.Commands.ZabbixWatchJob.SucceededPollCount.get -> long
 override Community.Zabbix.PowerShell.Commands.ZabbixWatchJob.HasMoreData.get -> bool
 override Community.Zabbix.PowerShell.Commands.ZabbixWatchJob.Location.get -> string!
+override Community.Zabbix.PowerShell.Commands.ZabbixWatchJob.ResumeJob() -> void
+override Community.Zabbix.PowerShell.Commands.ZabbixWatchJob.ResumeJobAsync() -> void
+override Community.Zabbix.PowerShell.Commands.ZabbixWatchJob.StartJob() -> void
+override Community.Zabbix.PowerShell.Commands.ZabbixWatchJob.StartJobAsync() -> void
+override Community.Zabbix.PowerShell.Commands.ZabbixWatchJob.StopJob(bool force, string! reason) -> void
+override Community.Zabbix.PowerShell.Commands.ZabbixWatchJob.StopJobAsync() -> void
+override Community.Zabbix.PowerShell.Commands.ZabbixWatchJob.StopJobAsync(bool force, string! reason) -> void
+override Community.Zabbix.PowerShell.Commands.ZabbixWatchJob.SuspendJob() -> void
+override Community.Zabbix.PowerShell.Commands.ZabbixWatchJob.SuspendJob(bool force, string! reason) -> void
+override Community.Zabbix.PowerShell.Commands.ZabbixWatchJob.SuspendJobAsync() -> void
+override Community.Zabbix.PowerShell.Commands.ZabbixWatchJob.SuspendJobAsync(bool force, string! reason) -> void
+override Community.Zabbix.PowerShell.Commands.ZabbixWatchJob.UnblockJob() -> void
+override Community.Zabbix.PowerShell.Commands.ZabbixWatchJob.UnblockJobAsync() -> void
 override Community.Zabbix.PowerShell.Commands.ZabbixWatchJob.StatusMessage.get -> string!
 override Community.Zabbix.PowerShell.Commands.ZabbixWatchJob.StopJob() -> void

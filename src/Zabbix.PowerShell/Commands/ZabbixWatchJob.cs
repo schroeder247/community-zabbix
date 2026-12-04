@@ -1,6 +1,7 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.Collections.Concurrent;
+using System.ComponentModel;
 using System.Globalization;
 using System.Management.Automation;
 using System.Management.Automation.Runspaces;
@@ -11,23 +12,28 @@ using Community.Zabbix.PowerShell.Diagnostics;
 namespace Community.Zabbix.PowerShell.Commands;
 
 /// <summary>
-/// Represents a running <see cref="IZabbixWatcher"/> as a PowerShell job. <c>Start-ZbxWatch</c> writes it and adds it to
+/// Represents a running <see cref="ZabbixWatcher"/> as a PowerShell job. <c>Start-ZbxWatch</c> writes it and adds it to
 /// the session's job repository, so <c>Get-Job</c> lists it, <c>Receive-Job</c> reads the values it collected,
 /// <c>Wait-Job</c> waits for it to end and <c>Stop-Job</c> stops it.
 /// </summary>
 /// <remarks>
 /// Its output is each <see cref="ZabbixValue"/> the watch reads, bounded at <see cref="ZabbixWatchPlan.MaxItems"/>
 /// values: when nobody receives them, the oldest is dropped and counted in <see cref="DroppedCount"/>, as the watcher's
-/// own readers are. A failed read of the server is an error record, and the watch reads again at its next interval. A
+/// own readers are. A failed read of the server is an error record that carries the read's exception
+/// (<see cref="ZabbixWatcher.LastPollFailure"/>) and its category, and the watch reads again at its next interval. A
 /// watch ends <see cref="JobState.Stopped"/>: by <c>Stop-Job</c>, when its connection closes, when the runspace closes,
-/// or on <c>Remove-Module</c>, which also removes it from the repository.
+/// or on <c>Remove-Module</c>, which also removes it from the repository. A watch whose reader fails ends
+/// <see cref="JobState.Failed"/>, with the failure as <see cref="JobStateInfo.Reason"/> and as an error record.
+/// It is a <see cref="Job2"/>, as the engine's thread job is, because only a <see cref="Job2"/> may give the reason
+/// for the state it sets. It runs from <c>Start-ZbxWatch</c>, so starting it again does nothing, and a watch can't be
+/// suspended, resumed or unblocked.
 /// </remarks>
-public sealed class ZabbixWatchJob : Job, IZabbixSession
+public sealed class ZabbixWatchJob : Job2, IZabbixSession
 {
     // The jobs each runspace's Start-ZbxWatch added to its repository, for Remove-Module to take back out.
     private static readonly ConditionalWeakTable<Runspace, ConcurrentDictionary<ZabbixWatchJob, JobRepository>> s_added = [];
 
-    private readonly IZabbixWatcher _watcher;
+    private readonly ZabbixWatcher _watcher;
     private readonly ZabbixSessions _sessions;
     private readonly ZabbixPowerShellTelemetry _telemetry;
     private readonly CancellationTokenSource _reading = new();
@@ -40,9 +46,10 @@ public sealed class ZabbixWatchJob : Job, IZabbixSession
     private readonly Task? _pump;
     private readonly Task? _failures;
     private long _dropped;
+    private Exception? _reported;
     private Runspace? _addedIn;
 
-    internal ZabbixWatchJob(string name, string scope, IZabbixWatcher watcher, ZabbixConnection connection, ZabbixSessions sessions)
+    internal ZabbixWatchJob(string name, string scope, ZabbixWatcher watcher, ZabbixConnection connection, ZabbixSessions sessions)
         : base(scope, name)
     {
         _watcher = watcher;
@@ -75,6 +82,9 @@ public sealed class ZabbixWatchJob : Job, IZabbixSession
     /// <summary>How many reads of the server failed (each an error record of the job; the watch reads again at its next interval).</summary>
     public long FailedPollCount => _watcher.FailedPollCount;
 
+    /// <summary>The exception the latest read of the server failed with; <see langword="null"/> before any failed and once a read succeeds again.</summary>
+    public Exception? LastPollFailure => _watcher.LastPollFailure;
+
     /// <summary>How many values were dropped, oldest first, because the job held <see cref="ZabbixWatchPlan.MaxItems"/> values nobody had received.</summary>
     public long DroppedCount => _watcher.DroppedCount + Interlocked.Read(ref _dropped);
 
@@ -102,6 +112,69 @@ public sealed class ZabbixWatchJob : Job, IZabbixSession
         _sessions.Retire(this);
         _ = StopAsync();
     }
+
+    /// <summary>Does nothing: the watch runs from the moment <c>Start-ZbxWatch</c> wrote it.</summary>
+    public override void StartJob()
+    {
+    }
+
+    /// <summary>Does nothing but say it is done: the watch runs from the moment <c>Start-ZbxWatch</c> wrote it.</summary>
+    public override void StartJobAsync() => OnStartJobCompleted(new AsyncCompletedEventArgs(null, cancelled: false, null));
+
+    /// <summary>Stops the watch, as <see cref="StopJob()"/> does.</summary>
+    /// <param name="force">Not used: a watch stops at once.</param>
+    /// <param name="reason">Not used.</param>
+    public override void StopJob(bool force, string reason) => StopJob();
+
+    /// <summary>Stops the watch, as <see cref="StopJob()"/> does, and then says it is done.</summary>
+    public override void StopJobAsync()
+    {
+        StopJob();
+        OnStopJobCompleted(new AsyncCompletedEventArgs(null, cancelled: false, null));
+    }
+
+    /// <summary>Stops the watch, as <see cref="StopJob()"/> does, and then says it is done.</summary>
+    /// <param name="force">Not used: a watch stops at once.</param>
+    /// <param name="reason">Not used.</param>
+    public override void StopJobAsync(bool force, string reason) => StopJobAsync();
+
+    /// <summary>Refused: a watch can't be suspended. <c>Stop-Job</c> ends it.</summary>
+    /// <exception cref="NotSupportedException">Always.</exception>
+    public override void SuspendJob() => throw NotSuspendable();
+
+    /// <summary>Refused: a watch can't be suspended. <c>Stop-Job</c> ends it.</summary>
+    /// <exception cref="NotSupportedException">Always.</exception>
+    public override void SuspendJobAsync() => throw NotSuspendable();
+
+    /// <summary>Refused: a watch can't be suspended. <c>Stop-Job</c> ends it.</summary>
+    /// <param name="force">Not used.</param>
+    /// <param name="reason">Not used.</param>
+    /// <exception cref="NotSupportedException">Always.</exception>
+    public override void SuspendJob(bool force, string reason) => throw NotSuspendable();
+
+    /// <summary>Refused: a watch can't be suspended. <c>Stop-Job</c> ends it.</summary>
+    /// <param name="force">Not used.</param>
+    /// <param name="reason">Not used.</param>
+    /// <exception cref="NotSupportedException">Always.</exception>
+    public override void SuspendJobAsync(bool force, string reason) => throw NotSuspendable();
+
+    /// <summary>Refused: a watch is never suspended, so there is nothing to resume.</summary>
+    /// <exception cref="NotSupportedException">Always.</exception>
+    public override void ResumeJob() => throw NotSuspendable();
+
+    /// <summary>Refused: a watch is never suspended, so there is nothing to resume.</summary>
+    /// <exception cref="NotSupportedException">Always.</exception>
+    public override void ResumeJobAsync() => throw NotSuspendable();
+
+    /// <summary>Refused: a watch never blocks on input.</summary>
+    /// <exception cref="NotSupportedException">Always.</exception>
+    public override void UnblockJob() => throw new NotSupportedException("A watch never blocks on input.");
+
+    /// <summary>Refused: a watch never blocks on input.</summary>
+    /// <exception cref="NotSupportedException">Always.</exception>
+    public override void UnblockJobAsync() => throw new NotSupportedException("A watch never blocks on input.");
+
+    private static NotSupportedException NotSuspendable() => new("A watch can't be suspended or resumed; Stop-Job ends it and Start-ZbxWatch starts another.");
 
     /// <inheritdoc/>
     protected override void Dispose(bool disposing)
@@ -143,7 +216,11 @@ public sealed class ZabbixWatchJob : Job, IZabbixSession
     }
 
     // Stops reading at once and is Stopped when it returns, whoever asks first; every caller gets the same disposal to await.
-    private Task StopAsync()
+    private Task StopAsync() => EndAsync(failure: null);
+
+    // Ends the job: Stopped when asked to stop, Failed with the reason when its reader failed. The first end wins, so a
+    // watch stopped by Stop-Job stays Stopped whatever its reader does after.
+    private Task EndAsync(Exception? failure)
     {
         lock (_stopGate)
         {
@@ -151,7 +228,8 @@ public sealed class ZabbixWatchJob : Job, IZabbixSession
             _stopping = DisposeWatcherAsync();
         }
         PSEndTime = _time.GetLocalNow().DateTime;
-        SetJobState(JobState.Stopped);
+        if (failure is null) SetJobState(JobState.Stopped);
+        else SetJobState(JobState.Failed, failure);
         return _stopping;
     }
 
@@ -181,6 +259,7 @@ public sealed class ZabbixWatchJob : Job, IZabbixSession
 
     private async Task PumpAsync(IAsyncEnumerator<ZabbixValue> reader)
     {
+        Exception? failure = null;
         try
         {
             while (await reader.MoveNextAsync().ConfigureAwait(false)) Write(reader.Current);
@@ -191,15 +270,16 @@ public sealed class ZabbixWatchJob : Job, IZabbixSession
         }
         catch (Exception readFailed) when (readFailed is not OutOfMemoryException)
         {
-            // The reader itself failed, not one poll: the job cannot go on, so it keeps the failure and stops.
-            Error.Add(new ErrorRecord(readFailed, "ZabbixWatchReadFailed", ErrorCategory.ReadError, Name));
+            // The reader itself failed, not one poll: the job cannot go on, so it keeps the failure and ends Failed.
+            failure = readFailed;
+            Error.Add(new ErrorRecord(readFailed, "ZabbixWatchReadFailed", CategoryOf(readFailed), Name));
         }
         finally
         {
             await reader.DisposeAsync().ConfigureAwait(false);
         }
-        // The watcher ended on its own (its client was disposed): the job ends with it.
-        if (!_reading.IsCancellationRequested) _ = StopAsync();
+        // The watcher ended on its own (its client was disposed), or its reader failed: the job ends with it.
+        if (!_reading.IsCancellationRequested) _ = EndAsync(failure);
     }
 
     // The job's output is bounded as a watcher's reader is: the oldest value goes when it is full.
@@ -231,15 +311,31 @@ public sealed class ZabbixWatchJob : Job, IZabbixSession
         }
     }
 
+    // One record per check that found a new failure, carrying the latest one's own exception. The watcher keeps the
+    // exception before it counts it, so a count that went up has its cause, unless a later read succeeded and cleared it,
+    // or this check already reported it.
     private long Report(long reported)
     {
         long failed = FailedPollCount;
         if (failed > reported)
         {
-            var exception = new InvalidOperationException(string.Format(CultureInfo.InvariantCulture,
-                "{0} read(s) of the server by watch '{1}' failed ({2} in all); it reads again every {3}.", failed - reported, Name, failed, Plan.Interval));
-            Error.Add(new ErrorRecord(exception, "ZabbixWatchReadFailed", ErrorCategory.ReadError, Name));
+            Exception? failure = _watcher.LastPollFailure;
+            if (failure is null)
+            {
+                var exception = new InvalidOperationException(string.Format(CultureInfo.InvariantCulture,
+                    "{0} read(s) of the server by watch '{1}' failed ({2} in all), and a later read succeeded; it reads every {3}.", failed - reported, Name, failed, Plan.Interval));
+                Error.Add(new ErrorRecord(exception, "ZabbixWatchReadFailed", ErrorCategory.ReadError, Name));
+            }
+            else if (!ReferenceEquals(failure, _reported))
+            {
+                _reported = failure;
+                Error.Add(new ErrorRecord(failure, "ZabbixWatchReadFailed", CategoryOf(failure), Name));
+            }
         }
         return failed;
     }
+
+    // The category the commands give the same failure, so an expired token is an AuthenticationError here too.
+    private static ErrorCategory CategoryOf(Exception failure)
+        => ZabbixErrors.CategoryOf(failure) is var category && category != ErrorCategory.NotSpecified ? category : ErrorCategory.ReadError;
 }

@@ -39,7 +39,7 @@ namespace Community.Zabbix;
 /// double load = await zabbix.Hosts["web-01"].GetLastAsync(ZabbixItemKeys.Cpu.Load());
 /// </code>
 /// </example>
-public partial class ZabbixClient : IZabbixNode, IDisposable, IAsyncDisposable
+public partial class ZabbixClient : IDisposable, IAsyncDisposable
 {
     private static readonly JsonTypeInfo<JsonElement> s_element = (JsonTypeInfo<JsonElement>)ZabbixJson.Options.GetTypeInfo(typeof(JsonElement));
     // Null only in a client built for mocking, whose members are overridden; Built says so to a member that is not.
@@ -308,17 +308,17 @@ public partial class ZabbixClient : IZabbixNode, IDisposable, IAsyncDisposable
         return nodes;
     }
 
-    /// <inheritdoc/>
+    /// <inheritdoc cref="ZabbixNode.GetLatestAsync(CancellationToken)"/>
     public virtual IAsyncEnumerable<ZabbixValue> GetLatestAsync(CancellationToken cancellationToken = default)
     {
         ThrowIfDisposed();
         return Built(_all).GetLatestAsync(cancellationToken);
     }
 
-    /// <inheritdoc/>
+    /// <inheritdoc cref="ZabbixNode.GetHistoryAsync(DateTimeOffset, CancellationToken)"/>
     public IAsyncEnumerable<ZabbixValue> GetHistoryAsync(DateTimeOffset from, CancellationToken cancellationToken = default) => GetHistoryAsync(from, null, cancellationToken);
 
-    /// <inheritdoc/>
+    /// <inheritdoc cref="ZabbixNode.GetHistoryAsync(DateTimeOffset, DateTimeOffset?, CancellationToken)"/>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "CA1716:Identifiers should not match keywords",
         Justification = "The window is from and to, as the history.get parameters' TimeFrom and TimeTo are; a Visual Basic caller writes [to].")]
     public virtual IAsyncEnumerable<ZabbixValue> GetHistoryAsync(DateTimeOffset from, DateTimeOffset? to, CancellationToken cancellationToken = default)
@@ -327,8 +327,10 @@ public partial class ZabbixClient : IZabbixNode, IDisposable, IAsyncDisposable
         return Built(_all).GetHistoryAsync(from, to, cancellationToken);
     }
 
-    /// <inheritdoc/>
-    public virtual IZabbixWatcher Watch(ZabbixWatchPlan plan)
+    /// <summary>Observes every item on the server under <paramref name="plan"/>, as <see cref="ZabbixNode.Watch(ZabbixWatchPlan)"/> observes a node's.</summary>
+    /// <param name="plan">How often, and how a reader is buffered.</param>
+    /// <returns>The running watcher.</returns>
+    public virtual ZabbixWatcher Watch(ZabbixWatchPlan plan)
     {
         ThrowIfDisposed();
         return Built(_all).Watch(plan);

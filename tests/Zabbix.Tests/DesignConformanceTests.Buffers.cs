@@ -20,8 +20,8 @@ public sealed partial class DesignConformanceTests
         ["ZabbixMemoryStore.cs"] = (2, "the store itself: bounded by MaxItems under its FullMode, or unbounded"),
         ["ZabbixPersistentStore.cs"] = (3, "three coalescing signals of capacity one (work, wake, room), which hold no records"),
         ["ZabbixPoll.cs"] = (1, "the poll's cadence runs whatever its reader does; DropOldest sheds what a slow reader misses, counted (3006), and what it holds at stop is counted (3007)"),
+        ["ZabbixPollingWatcher.cs"] = (1, "a watch's readers each take what was collected since their last read"),
         ["ZabbixTrapperSource.cs"] = (1, "the edge between the listener and the agent's pump, in Wait mode: a full edge is answered failed to the sender, never dropped silently"),
-        ["ZabbixWatcher.cs"] = (1, "a watch's readers each take what was collected since their last read"),
     };
 
     [Fact]

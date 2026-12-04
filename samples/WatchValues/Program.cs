@@ -16,7 +16,7 @@ Console.CancelKeyPress += (_, press) =>
 };
 
 await using var zabbix = new ZabbixClient(endpoint, token);
-await using IZabbixWatcher watcher = zabbix.HostGroups[group].Watch(new ZabbixWatchPlan(TimeSpan.FromSeconds(30)));
+await using ZabbixWatcher watcher = zabbix.HostGroups[group].Watch(new ZabbixWatchPlan(TimeSpan.FromSeconds(30)));
 try
 {
     await foreach (ZabbixValue value in watcher.WithCancellation(stop.Token))

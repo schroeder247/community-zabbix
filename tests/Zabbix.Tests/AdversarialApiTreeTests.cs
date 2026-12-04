@@ -67,7 +67,7 @@ public sealed class AdversarialApiTreeTests
     {
         var api = new FakeZabbixApi().On("apiinfo.version", "\"7.0.0\"").On("item.get", "[]").On("host.get", """[{"hostid":"10"}]""").On("history.get", "[]");
         using Harness harness = Build(api);
-        await using IZabbixWatcher watcher = harness.Server.Hosts["empty-01"].Watch(new ZabbixWatchPlan(TimeSpan.FromSeconds(30)));
+        await using ZabbixWatcher watcher = harness.Server.Hosts["empty-01"].Watch(new ZabbixWatchPlan(TimeSpan.FromSeconds(30)));
 
         await harness.PolledAsync(1);
         harness.Time.Advance(TimeSpan.FromSeconds(30));
@@ -86,7 +86,7 @@ public sealed class AdversarialApiTreeTests
             .On("item.get", _ => Interlocked.Increment(ref refreshes) == 1 ? $"[{Item("1", "a")},{Item("2", "b")}]" : $"[{Item("1", "a")}]")
             .On("history.get", "[]");
         using Harness harness = Build(api);
-        await using IZabbixWatcher watcher = harness.Server.Hosts["web-01"].Watch(new ZabbixWatchPlan(TimeSpan.FromSeconds(30)) { RefreshInterval = TimeSpan.FromSeconds(30) });
+        await using ZabbixWatcher watcher = harness.Server.Hosts["web-01"].Watch(new ZabbixWatchPlan(TimeSpan.FromSeconds(30)) { RefreshInterval = TimeSpan.FromSeconds(30) });
 
         await harness.PolledAsync(1);
         Assert.Equal(2, watcher.Current.Count);
@@ -103,8 +103,8 @@ public sealed class AdversarialApiTreeTests
             => parameters.GetProperty("time_from").GetInt64() <= T0 + 10 ? $$"""[{"itemid":"1","clock":"{{T0 + 10}}","ns":"0","value":"7"}]""" : "[]";
         var api = new FakeZabbixApi().On("apiinfo.version", "\"7.0.0\"").On("item.get", $"[{Item("1", "a")}]").On("history.get", History);
         using Harness harness = Build(api);
-        await using IZabbixWatcher first = harness.Server.Hosts["web-01"].Watch(new ZabbixWatchPlan(TimeSpan.FromSeconds(30)));
-        await using IZabbixWatcher second = harness.Server.Hosts["web-01"].Items["a"].Watch(new ZabbixWatchPlan(TimeSpan.FromSeconds(30)));
+        await using ZabbixWatcher first = harness.Server.Hosts["web-01"].Watch(new ZabbixWatchPlan(TimeSpan.FromSeconds(30)));
+        await using ZabbixWatcher second = harness.Server.Hosts["web-01"].Items["a"].Watch(new ZabbixWatchPlan(TimeSpan.FromSeconds(30)));
         await using IAsyncEnumerator<ZabbixValue> one = first.GetAsyncEnumerator(TestContext.Current.CancellationToken);
         await using IAsyncEnumerator<ZabbixValue> two = second.GetAsyncEnumerator(TestContext.Current.CancellationToken);
         ValueTask<bool> nextOne = one.MoveNextAsync();

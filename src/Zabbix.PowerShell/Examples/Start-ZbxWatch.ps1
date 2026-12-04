@@ -22,8 +22,10 @@ The Start-ZbxWatch cmdlet starts a watch and writes it as a job, as Start-Job do
 the items in its scope collected since the last read, and keeps the newest value of each. The scope is one item (-Host
 and -Key), a host's items (-Host), a host group's items (-HostGroup), or every host; -Host and -HostGroup take a name,
 an id or the object. Get-Job lists the watch, Receive-Job reads the values that arrived, Stop-Job ends it and
-Remove-Job removes it; Show-ZbxWatch draws the current values as a table. The job holds up to 4096 values nobody has
-received and then drops the oldest, counted in DroppedCount.
+Remove-Job removes it; Show-ZbxWatch draws the current values as a table. The job holds up to -MaxItems values nobody
+has received, 4096 by default, and then drops the oldest, counted in DroppedCount; -RefreshInterval and
+-AllowedLateness set how often the item set is read again and how late a value may arrive. A failed read is an error
+record of the job that carries the read's exception, and a watch whose reader fails ends Failed.
 #>
 #region Watch one item and read its values as they arrive
 # -Interval takes Zabbix's time suffixes ('2s', '1m'), seconds or a time span; the watch reads every two seconds and
@@ -35,8 +37,9 @@ Remove-Job $watch
 #endregion
 
 #region Watch every item of a host group
-# -HostGroup watches each item of each host in the group; Location is the connection the watch reads through.
-$watch = Start-ZbxWatch -Name 'linux' -HostGroup 'Linux servers' -Interval '30s'
-$watch | Select-Object Name, Location, PSBeginTime
+# -HostGroup watches each item of each host in the group; Location is the connection the watch reads through. The job
+# holds the newest 100 values nobody has received, and reads the group's item set again every five minutes.
+$watch = Start-ZbxWatch -Name 'linux' -HostGroup 'Linux servers' -Interval '30s' -MaxItems 100 -RefreshInterval '5m'
+$watch | Select-Object Name, Location, PSBeginTime, @{ Name = 'MaxItems'; Expression = { $_.Plan.MaxItems } }
 Remove-Job $watch -Force
 #endregion

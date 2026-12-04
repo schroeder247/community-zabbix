@@ -10,7 +10,18 @@ namespace Community.Zabbix;
 /// What every node shares: the client it asks through, and the reads compiled from its selection. Its members are
 /// virtual and a derived type has a protected constructor, so a test can stand in for any node of the tree.
 /// </summary>
-public abstract class ZabbixNode : IZabbixNode
+/// <remarks>
+/// A node reads the latest values and history of the items beneath it (the client, a group, a host, an item). The depth
+/// you call at is the scope: the node compiles itself to the <c>item.get</c> filter, so there is no targeting parameter
+/// anywhere. Every read is a stream: history is paged and yields page by page, so a long history never sits in memory
+/// whole. The latest values are one <c>item.get</c> reply (the API has no cursor for <c>item.get</c>: no offset and no
+/// range filter on <c>itemid</c>), read whole and then yielded, so the depth you call at is also the size of that reply.
+/// The streams are cold: each enumeration reads the server again (two <c>await foreach</c> over one
+/// <see cref="GetHistoryAsync(DateTimeOffset, DateTimeOffset?, CancellationToken)"/> sequence are two full reads), so
+/// materialise a result to share it. The reads and <see cref="Watch(ZabbixWatchPlan)"/> are members of the class, not of a
+/// public interface, so a member added later breaks no derived type.
+/// </remarks>
+public abstract class ZabbixNode
 {
     private static readonly ZabbixOutput<ZabbixItem> s_itemHostIdField = [ZabbixItemFields.HostId];
     private static readonly ZabbixOutput<ZabbixHost> s_hostIdField = [ZabbixHostFields.HostId];
@@ -147,7 +158,9 @@ public abstract class ZabbixNode : IZabbixNode
         return ids;
     }
 
-    /// <inheritdoc/>
+    /// <summary>The latest value of every item beneath this node (<c>item.get</c> with <c>lastvalue</c>); an item with no value in the server's history period (24 hours unless set otherwise) yields nothing. <see cref="ZabbixItemNode.FindLastValueAsync"/> reads one item's older value from its history.</summary>
+    /// <param name="cancellationToken">A cancellation token, which reaches the socket.</param>
+    /// <returns>Each collected item's last value, stamped with its host.</returns>
     /// <exception cref="ZabbixNotFoundException">This node's host, group or item does not exist, or its host is not in the host group it was reached through.</exception>
     public virtual async IAsyncEnumerable<ZabbixValue> GetLatestAsync([EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
@@ -156,11 +169,21 @@ public abstract class ZabbixNode : IZabbixNode
             if (ToValue(item, keys) is { } value) yield return value;
     }
 
-    /// <inheritdoc/>
+    /// <summary>The history of every item beneath this node from an instant until now; see <see cref="GetHistoryAsync(DateTimeOffset, DateTimeOffset?, CancellationToken)"/>.</summary>
+    /// <param name="from">The start, inclusive.</param>
+    /// <param name="cancellationToken">A cancellation token, which reaches the socket.</param>
+    /// <returns>The values collected since <paramref name="from"/>, in clock order across every item beneath this node.</returns>
     /// <exception cref="ZabbixNotFoundException">This node's host, group or item does not exist, or its host is not in the host group it was reached through.</exception>
     public IAsyncEnumerable<ZabbixValue> GetHistoryAsync(DateTimeOffset from, CancellationToken cancellationToken = default) => GetHistoryAsync(from, null, cancellationToken);
 
-    /// <inheritdoc/>
+    /// <summary>
+    /// The history of every item beneath this node between two instants, in clock order across every item and value type
+    /// (<c>history.get</c>, paged; a second that fills a page is read whole, so nothing is truncated).
+    /// </summary>
+    /// <param name="from">The start, inclusive.</param>
+    /// <param name="to">The end, inclusive; now when <see langword="null"/>.</param>
+    /// <param name="cancellationToken">A cancellation token, which reaches the socket.</param>
+    /// <returns>The values collected in the window, in clock order across every item beneath this node.</returns>
     /// <remarks>
     /// One <c>history.get</c> cursor per value type the items have, merged into one time line in clock order; each cursor
     /// reads a saturated second whole, so nothing is truncated. Rows outside <c>[from, to]</c> to the nanosecond are
@@ -201,11 +224,13 @@ public abstract class ZabbixNode : IZabbixNode
                 : throw new InvalidDataException($"The history.get reply carries a row of item {row.Record.ItemId?.ToString(CultureInfo.InvariantCulture) ?? "(none)"}, which was not asked for.");
     }
 
-    /// <inheritdoc/>
-    public virtual IZabbixWatcher Watch(ZabbixWatchPlan plan)
+    /// <summary>Observes this node under <paramref name="plan"/>: the watcher reads what the node's items collected since its last read, on its own heartbeat from construction, whether or not anyone is reading, and yields every value in clock order.</summary>
+    /// <param name="plan">How often, and how a reader is buffered.</param>
+    /// <returns>The running watcher.</returns>
+    public virtual ZabbixWatcher Watch(ZabbixWatchPlan plan)
     {
         ArgumentNullException.ThrowIfNull(plan);
-        return new ZabbixWatcher(this, plan, Logger);                                      // the tree logs under ZabbixNode, its public type
+        return new ZabbixPollingWatcher(this, plan, Logger);                                      // the tree logs under ZabbixNode, its public type
     }
 
     internal static ZabbixValue? ToValue(ZabbixItem item, ZabbixItemKeyReport keys)

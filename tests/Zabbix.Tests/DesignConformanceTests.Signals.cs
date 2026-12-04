@@ -68,7 +68,7 @@ public sealed partial class DesignConformanceTests
         var api = new FakeZabbixApi().On("item.get", "[]");
         services.AddZabbixClient().UseFakeApi(api);
         await using ServiceProvider provider = services.BuildValidated();
-        await using IZabbixWatcher watcher = provider.GetRequiredService<ZabbixClient>()
+        await using ZabbixWatcher watcher = provider.GetRequiredService<ZabbixClient>()
             .Watch(new ZabbixWatchPlan(TimeSpan.FromMinutes(1)));
         IReadOnlyDictionary<ZabbixApiMethod, ZabbixApiMethodInfo> methods = ZabbixApiMethods.All;
         IReadOnlyDictionary<(string HostName, ZabbixItemKey Key), ZabbixValue> current = watcher.Current;

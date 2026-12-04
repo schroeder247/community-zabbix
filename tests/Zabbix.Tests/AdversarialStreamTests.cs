@@ -157,7 +157,7 @@ public sealed class AdversarialStreamTests
         using (tree)
         using (polls)
         {
-            await using IZabbixWatcher watcher = tree.Server.Hosts["web-01"].Watch(new ZabbixWatchPlan(TimeSpan.FromSeconds(30)) { MaxItems = 4 });
+            await using ZabbixWatcher watcher = tree.Server.Hosts["web-01"].Watch(new ZabbixWatchPlan(TimeSpan.FromSeconds(30)) { MaxItems = 4 });
             await TicksAsync(polls, 1);
             IAsyncEnumerator<ZabbixValue> abandoned = watcher.GetAsyncEnumerator(TestContext.Current.CancellationToken);   // never read, never disposed
 
@@ -169,10 +169,10 @@ public sealed class AdversarialStreamTests
             }
 
             Assert.Equal(4, watcher.SucceededPollCount);
-            Assert.Equal(1, ((ZabbixWatcher)watcher).Readers);                               // held until disposed: the watcher cannot know it was abandoned
+            Assert.Equal(1, ((ZabbixPollingWatcher)watcher).Readers);                               // held until disposed: the watcher cannot know it was abandoned
             Assert.Equal(90 - 4, watcher.DroppedCount);                                            // everything past its four is shed, counted
             await abandoned.DisposeAsync();
-            Assert.Equal(0, ((ZabbixWatcher)watcher).Readers);
+            Assert.Equal(0, ((ZabbixPollingWatcher)watcher).Readers);
         }
     }
 
@@ -183,7 +183,7 @@ public sealed class AdversarialStreamTests
         using (tree)
         using (polls)
         {
-            await using IZabbixWatcher watcher = tree.Server.Hosts["web-01"].Watch(new ZabbixWatchPlan(TimeSpan.FromSeconds(30)));
+            await using ZabbixWatcher watcher = tree.Server.Hosts["web-01"].Watch(new ZabbixWatchPlan(TimeSpan.FromSeconds(30)));
             await TicksAsync(polls, 1);
             using var cancel = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
             IAsyncEnumerator<ZabbixValue> reader = watcher.GetAsyncEnumerator(cancel.Token);
@@ -197,7 +197,7 @@ public sealed class AdversarialStreamTests
             await reader.DisposeAsync();
 
             Assert.IsAssignableFrom<OperationCanceledException>(next);                       // two values were buffered; cancellation still wins
-            Assert.Equal(0, ((ZabbixWatcher)watcher).Readers);
+            Assert.Equal(0, ((ZabbixPollingWatcher)watcher).Readers);
         }
     }
 
@@ -208,7 +208,7 @@ public sealed class AdversarialStreamTests
         using (tree)
         using (polls)
         {
-            await using IZabbixWatcher watcher = tree.Server.Hosts["web-01"].Watch(new ZabbixWatchPlan(TimeSpan.FromSeconds(30)));
+            await using ZabbixWatcher watcher = tree.Server.Hosts["web-01"].Watch(new ZabbixWatchPlan(TimeSpan.FromSeconds(30)));
             await TicksAsync(polls, 1);
             IAsyncEnumerator<ZabbixValue> gone = watcher.GetAsyncEnumerator(TestContext.Current.CancellationToken);
             await using IAsyncEnumerator<ZabbixValue> staying = watcher.GetAsyncEnumerator(TestContext.Current.CancellationToken);
@@ -225,7 +225,7 @@ public sealed class AdversarialStreamTests
             var read = new List<string>();
             for (int n = 0; n < 6; n++) { Assert.True(await staying.MoveNextAsync()); read.Add(staying.Current.Value); }
             Assert.Equal(["1", "2", "3", "4", "5", "6"], read);
-            Assert.Equal(1, ((ZabbixWatcher)watcher).Readers);
+            Assert.Equal(1, ((ZabbixPollingWatcher)watcher).Readers);
         }
     }
 

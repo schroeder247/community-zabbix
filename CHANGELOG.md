@@ -630,6 +630,13 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   rest), and throws `ArgumentException` for a record read without its id.
 - **An item is created under a host node.** `zabbix.Hosts["web-01"].Items.CreateAsync(key, ZabbixItemType.Trapper)` reads the
   host's id once and creates the item; a missing host throws `ZabbixNotFoundException` before anything is written.
+- **`ZabbixWatcher.LastPollFailure`.** A watcher keeps the exception its latest tick failed with, and clears it when a tick
+  succeeds, so a caller tells an expired token (`ZabbixApiException` with `Kind` `TokenExpired`) from a network that is down
+  (`HttpRequestException`). It is set before `FailedPollCount` counts the failure. `ZabbixWatchJob.LastPollFailure` shows it
+  in PowerShell.
+- **`-MaxItems`, `-RefreshInterval` and `-AllowedLateness` on `Start-ZbxWatch`.** They set the watch plan's other members.
+  `-MaxItems` also bounds the values the job holds for `Receive-Job` (4096 by default), so a long `Receive-Job -Keep` watch
+  can hold more.
 
 ### Changed
 
@@ -1323,6 +1330,18 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   a method the SDK doesn't list takes its timeout through `WithTimeout(new ZabbixApiMethod("…"), …)`.
 - **An HTTP 500 with no body says what it usually is**: the frontend's PHP stopping on `memory_limit` or
   `max_execution_time`. The exception is still an `HttpRequestException` with `StatusCode` 500.
+- **Breaking:** **The watcher is the abstract class `ZabbixWatcher`, not the interface `IZabbixWatcher`.** `Watch` on
+  `ZabbixClient` and on every node returns `ZabbixWatcher`; a member added later is virtual with a default, which no derived
+  type has to write. A test fakes a watcher by deriving from it through its protected constructor.
+- **Breaking:** **`IZabbixNode`, `IZabbixReadable` and `IZabbixWatchable` are gone.** No public member took them, and a
+  member added to a public interface breaks every implementer. `GetLatestAsync`, `GetHistoryAsync` and `Watch` are virtual
+  members of `ZabbixNode` and `ZabbixClient`, documented there; code that took "any node" takes a `ZabbixNode`.
+- **A watch job's failed read carries its cause.** The job's error record is the read's own exception, with the category the
+  commands give it (an expired token is an `AuthenticationError`), where it was one `ReadError` with a count. A watch whose
+  reader fails ends `Failed`, with the exception as `JobStateInfo.Reason`; `Stop-Job` still ends it `Stopped`.
+- **Breaking:** **`ZabbixWatchJob` derives from `Job2`, not `Job`.** Only a `Job2` may give the reason for the state it
+  sets, as the engine's thread job does. Starting it again does nothing; suspending, resuming and unblocking it throw
+  `NotSupportedException`.
 
 ### Known limitations
 

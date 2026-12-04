@@ -87,8 +87,8 @@ public sealed class LiveDefectTests
     }
 
     /// <summary>
-    /// A watcher runs from construction and yields every value the watched items collect (<c>IZabbixNode.Watch</c>,
-    /// <c>IZabbixWatcher</c>), including the values collected between <c>Watch</c> and its first poll: seeding an item
+    /// A watcher runs from construction and yields every value the watched items collect (<c>ZabbixNode.Watch</c>,
+    /// <c>ZabbixWatcher</c>), including the values collected between <c>Watch</c> and its first poll: seeding an item
     /// from <c>item.get</c>'s <c>lastclock</c> and reading history only after it would collapse those values to the latest
     /// one. The test holds the first <c>item.get</c> until three values of one second are in history, so the window is
     /// certain rather than a race.
@@ -108,7 +108,7 @@ public sealed class LiveDefectTests
         services.AddZabbixClient().Configure(options => { options.Endpoint = target.Endpoint; options.ApiToken = target.Token; });
         services.AddHttpClient(ZabbixHttp.GetClientName()).AddHttpMessageHandler(() => new ItemGetGate.Handler(gate));
         await using ServiceProvider provider = services.BuildServiceProvider();
-        await using IZabbixWatcher watcher = provider.GetRequiredService<ZabbixClient>().Hosts[host.Host].Items["zbxtest.src"].Watch(new ZabbixWatchPlan(TimeSpan.FromSeconds(1)));
+        await using ZabbixWatcher watcher = provider.GetRequiredService<ZabbixClient>().Hosts[host.Host].Items["zbxtest.src"].Watch(new ZabbixWatchPlan(TimeSpan.FromSeconds(1)));
         await using IAsyncEnumerator<ZabbixValue> reader = watcher.GetAsyncEnumerator(cancel);         // attached before anything is sent
         await gate.Held.Task.WaitAsync(cancel);                                                          // the first poll's item.get is in flight
 

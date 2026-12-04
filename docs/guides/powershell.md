@@ -172,6 +172,8 @@ Stop-Job $watch; Remove-Job $watch
 
 A watch is a job. `Get-Job` lists it, `Receive-Job` reads its values, `Wait-Job` waits for it to end, and `Stop-Job`
 stops it. It also stops when its connection closes. `Remove-Module Community.Zabbix` stops and removes every watch job.
+A failed read is an error record of the job, with the read's exception and its category, such as `AuthenticationError`
+for an expired token. A watch whose reader fails ends `Failed`. `-MaxItems` bounds the values the job holds.
 
 | Commands | What they do |
 | --- | --- |

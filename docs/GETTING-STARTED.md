@@ -216,7 +216,7 @@ server, and yields each new value once.
 
 ```csharp
 using var stop = new CancellationTokenSource(TimeSpan.FromMinutes(5));
-await using IZabbixWatcher watcher = zabbix.HostGroups["Linux servers"].Watch(new ZabbixWatchPlan(TimeSpan.FromSeconds(30)));
+await using ZabbixWatcher watcher = zabbix.HostGroups["Linux servers"].Watch(new ZabbixWatchPlan(TimeSpan.FromSeconds(30)));
 try
 {
     await foreach (ZabbixValue changed in watcher.WithCancellation(stop.Token))

@@ -492,7 +492,7 @@ public sealed partial class AdversarialDesignConformanceTests
     // An indexer that hands out a node reads nothing and throws for nothing: the node's first call answers.
     private static bool IsLazyNode(Type type)
     {
-        if (typeof(IZabbixNode).IsAssignableFrom(type)) return true;
+        if (typeof(ZabbixNode).IsAssignableFrom(type)) return true;
         for (Type? current = type; current is not null; current = current.BaseType)
             if (current.IsGenericType && current.GetGenericTypeDefinition() == typeof(ZabbixObjectNode<>)) return true;
         return false;

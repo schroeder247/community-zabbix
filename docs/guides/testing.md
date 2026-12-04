@@ -54,6 +54,8 @@ sealed class FakeHost : ZabbixHostNode
 - The records the API returns, such as `ZabbixHost`, have a public constructor and `init` properties, so a fake builds them with an
   initializer. Every type a client returns can be built this way, or by a public constructor or a subclass, so the SDK has no
   model factory.
+- `Watch` returns a `ZabbixWatcher`, an abstract class. A fake node's `Watch` returns a subclass that yields the values the test
+  chooses and sets `FailedPollCount` and `LastPollFailure`, so code that reports a failed poll is tested without a server.
 
 ### Throw what the client throws
 

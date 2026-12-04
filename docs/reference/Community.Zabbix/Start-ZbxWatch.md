@@ -10,24 +10,24 @@ Starts a watch, as a job, that collects every value the items in its scope repor
 ### Every (Default)
 
 ```
-Start-ZbxWatch [-Name] <string> [-Interval <TimeSpan>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Start-ZbxWatch [-Name] <string> [-Interval <TimeSpan>] [-MaxItems <int>] [-RefreshInterval <TimeSpan>] [-AllowedLateness <TimeSpan>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### Host
 
 ```
-Start-ZbxWatch [-Name] <string> [-HostReference] <ZabbixReference<ZabbixHost>> [[-Key] <ZabbixItemKey>] [-Interval <TimeSpan>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Start-ZbxWatch [-Name] <string> [-HostReference] <ZabbixReference<ZabbixHost>> [[-Key] <ZabbixItemKey>] [-Interval <TimeSpan>] [-MaxItems <int>] [-RefreshInterval <TimeSpan>] [-AllowedLateness <TimeSpan>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### Group
 
 ```
-Start-ZbxWatch [-Name] <string> -HostGroup <ZabbixReference<ZabbixHostGroup>> [-Interval <TimeSpan>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Start-ZbxWatch [-Name] <string> -HostGroup <ZabbixReference<ZabbixHostGroup>> [-Interval <TimeSpan>] [-MaxItems <int>] [-RefreshInterval <TimeSpan>] [-AllowedLateness <TimeSpan>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-The Start-ZbxWatch cmdlet starts a watch and writes it as a job, as Start-Job does: every -Interval it reads the values the items in its scope collected since the last read, and keeps the newest value of each. The scope is one item (-Host and -Key), a host's items (-Host), a host group's items (-HostGroup), or every host; -Host and -HostGroup take a name, an id or the object. Get-Job lists the watch, Receive-Job reads the values that arrived, Stop-Job ends it and Remove-Job removes it; Show-ZbxWatch draws the current values as a table. The job holds up to 4096 values nobody has received and then drops the oldest, counted in DroppedCount.
+The Start-ZbxWatch cmdlet starts a watch and writes it as a job, as Start-Job does: every -Interval it reads the values the items in its scope collected since the last read, and keeps the newest value of each. The scope is one item (-Host and -Key), a host's items (-Host), a host group's items (-HostGroup), or every host; -Host and -HostGroup take a name, an id or the object. Get-Job lists the watch, Receive-Job reads the values that arrived, Stop-Job ends it and Remove-Job removes it; Show-ZbxWatch draws the current values as a table. The job holds up to -MaxItems values nobody has received, 4096 by default, and then drops the oldest, counted in DroppedCount; -RefreshInterval and -AllowedLateness set how often the item set is read again and how late a value may arrive. A failed read is an error record of the job that carries the read's exception, and a watch whose reader fails ends Failed.
 
 ## EXAMPLES
 
@@ -45,12 +45,12 @@ Remove-Job $watch
 ### Example 2: Watch every item of a host group
 
 ```powershell
-$watch = Start-ZbxWatch -Name 'linux' -HostGroup 'Linux servers' -Interval '30s'
-$watch | Select-Object Name, Location, PSBeginTime
+$watch = Start-ZbxWatch -Name 'linux' -HostGroup 'Linux servers' -Interval '30s' -MaxItems 100 -RefreshInterval '5m'
+$watch | Select-Object Name, Location, PSBeginTime, @{ Name = 'MaxItems'; Expression = { $_.Plan.MaxItems } }
 Remove-Job $watch -Force
 ```
 
--HostGroup watches each item of each host in the group; Location is the connection the watch reads through.
+-HostGroup watches each item of each host in the group; Location is the connection the watch reads through. The job holds the newest 100 values nobody has received, and reads the group's item set again every five minutes.
 
 ## PARAMETERS
 
@@ -129,6 +129,51 @@ How often to read what the items collected; 30 seconds by default. Takes Zabbix'
 | Pipeline input | False |
 | Wildcards | False |
 
+### -MaxItems
+
+How many values the job holds that nobody has received, before it drops the oldest (counted in DroppedCount); 4096 by default. It is also the bound of the watch's own reader.
+
+| | |
+| --- | --- |
+| Type | `int` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -RefreshInterval
+
+How often to read the set of items again, to pick up items created since; one minute by default. Takes Zabbix's time suffix ('5m'), seconds or a time span.
+
+| | |
+| --- | --- |
+| Type | `TimeSpan` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -AllowedLateness
+
+How late a value may reach the server's history and still be read: each read starts this far before the newest clock read so far. One -Interval by default. Takes Zabbix's time suffix ('2m'), seconds or a time span.
+
+| | |
+| --- | --- |
+| Type | `TimeSpan` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
 ### -Force
 
 Starts the watch without the confirmation prompt a lowered $ConfirmPreference would raise; -WhatIf and an explicit -Confirm still apply.
@@ -177,7 +222,7 @@ None.
 
 ## OUTPUTS
 
-- `ZabbixWatchJob`: Represents a running IZabbixWatcher as a PowerShell job.
+- `ZabbixWatchJob`: Represents a running ZabbixWatcher as a PowerShell job.
 
 ## RELATED LINKS
 

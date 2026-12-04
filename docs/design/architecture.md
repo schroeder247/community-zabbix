@@ -61,7 +61,7 @@ ZabbixClient                 the root — one API endpoint + one credential; wha
 ├── control plane            the Zabbix API: one entity client per API object, generated from the API description
 │     client.Hosts / .Items / .Triggers / .Templates / … each with GetAsync(params) · CountAsync · CreateAsync/UpdateAsync/DeleteAsync
 └── data plane               the function: value = f(host, key, time)
-      pull   server ⊃ AllHosts ⊃ Items every node answers IZabbixReadable + IZabbixWatchable
+      pull   server ⊃ AllHosts ⊃ Items every node answers GetLatestAsync, GetHistoryAsync and Watch
       push   source → Agent → Proxy → Sender → Server    every stage takes a ZabbixValue; every edge is a bounded channel
 ```
 
@@ -109,15 +109,17 @@ ZabbixClient        contains Hosts          (a set; Groups are views over it)
     ZabbixItemNode  the leaf: a definition (delay, value type) and the value stream
 ```
 
-Every node answers the **same two interfaces**:
+Every node, and the client, answers the **same two kinds of call**. They are virtual members of the classes
+(`ZabbixNode`, `ZabbixClient`), not public interfaces, so a member added later breaks no implementer:
 
-- **`IZabbixReadable`** — ask it for data: `GetLatestAsync()` (`item.get` with `lastvalue`/`lastclock`,
+- **Read** — ask it for data: `GetLatestAsync()` (`item.get` with `lastvalue`/`lastclock`,
   filtered to this node) and `GetHistoryAsync(range)` (`history.get`, paged oldest-first by a `(clock, ns)` cursor, a
   saturated second read whole, value types merged in clock order, yielded as they arrive). Every read returns
   `IAsyncEnumerable<ZabbixValue>`: history yields page by page, and the latest values are one `item.get` reply, read
   whole and then yielded (the API has no cursor for `item.get`).
-- **`IZabbixWatchable`** — tell it to observe: `Watch(plan)` returns a running
-  `IZabbixWatcher : IAsyncEnumerable<ZabbixValue>` (the implementation, `ZabbixWatcher`, is internal). The plan says
+- **Watch** — tell it to observe: `Watch(plan)` returns a running `ZabbixWatcher`, an abstract class that is an
+  `IAsyncEnumerable<ZabbixValue>` (the implementation is internal; a test derives its own). `LastPollFailure` keeps the
+  latest failed tick's exception until a tick succeeds. The plan says
   how often; the node says which items. Every node passes the caller's plan through unchanged; a node does not yet
   carry an interval of its own that would override the plan.
 

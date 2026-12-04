@@ -137,7 +137,7 @@ public sealed class PipelineCompositionTests
         await using var store = new ZabbixMemoryStore<ZabbixValue>();
         var sent = new List<ZabbixValue>();
 
-        IZabbixWatcher watcher = composed.Server.Hosts["web-01"].Watch(new ZabbixWatchPlan(TimeSpan.FromSeconds(10)));
+        ZabbixWatcher watcher = composed.Server.Hosts["web-01"].Watch(new ZabbixWatchPlan(TimeSpan.FromSeconds(10)));
         IAsyncEnumerator<ZabbixValue> reader = watcher.GetAsyncEnumerator(TestContext.Current.CancellationToken);   // attached before the clock moves
         Task pumping = Task.Run(async () =>
         {
@@ -227,7 +227,7 @@ public sealed class PipelineCompositionTests
         var history = new FakeHistory().Add("1", ZabbixItemValueType.Float, T0 + 10, 0, "1").Add("1", ZabbixItemValueType.Float, T0 + 20, 0, "2");
         using Composed<FakeZabbixApi> composed = Build(() => new FakeZabbixApi().On("item.get", Item).On("history.get", history.Answer), time);
         using var polls = new MetricCollector<long>(composed.Provider.GetRequiredService<IMeterFactory>(), ZabbixTelemetryNames.Tree, ZabbixTreeTelemetry.WatcherPolls);
-        await using IZabbixWatcher watcher = composed.Server.Hosts["web-01"].Watch(new ZabbixWatchPlan(TimeSpan.FromSeconds(10)));
+        await using ZabbixWatcher watcher = composed.Server.Hosts["web-01"].Watch(new ZabbixWatchPlan(TimeSpan.FromSeconds(10)));
         using var leaving = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         await using IAsyncEnumerator<ZabbixValue> quitter = watcher.GetAsyncEnumerator(leaving.Token);
         await using IAsyncEnumerator<ZabbixValue> stayer = watcher.GetAsyncEnumerator(TestContext.Current.CancellationToken);

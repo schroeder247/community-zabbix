@@ -57,6 +57,27 @@ public sealed class StartZbxWatchCommand : ZabbixServerCmdlet
     [ZabbixDuration]
     public TimeSpan Interval { get; set; } = TimeSpan.FromSeconds(30);
 
+    /// <summary>
+    /// How many values the job holds that nobody has received, before it drops the oldest (counted in
+    /// <c>DroppedCount</c>); 4096 by default. It is also the bound of the watch's own reader.
+    /// </summary>
+    [Parameter]
+    [ValidateRange(1, int.MaxValue)]
+    public int? MaxItems { get; set; }
+
+    /// <summary>How often to read the set of items again, to pick up items created since; one minute by default. Takes Zabbix's time suffix (<c>'5m'</c>), seconds or a time span.</summary>
+    [Parameter]
+    [ZabbixDuration]
+    public TimeSpan? RefreshInterval { get; set; }
+
+    /// <summary>
+    /// How late a value may reach the server's history and still be read: each read starts this far before the newest
+    /// clock read so far. One <c>-Interval</c> by default. Takes Zabbix's time suffix (<c>'2m'</c>), seconds or a time span.
+    /// </summary>
+    [Parameter]
+    [ZabbixDuration]
+    public TimeSpan? AllowedLateness { get; set; }
+
     /// <summary>Starts the watch without the confirmation prompt a lowered <c>$ConfirmPreference</c> would raise; <c>-WhatIf</c> and an explicit <c>-Confirm</c> still apply.</summary>
     [Parameter]
     public SwitchParameter Force { get; set; }
@@ -70,7 +91,7 @@ public sealed class StartZbxWatchCommand : ZabbixServerCmdlet
         ZabbixHostNode? host = HostReference is { } hostReference
             ? hostReference.Id is { } hostId ? ZabbixClient.Hosts[hostId] : ZabbixClient.Hosts[hostReference.Name!]
             : null;
-        IZabbixNode node = host is not null
+        ZabbixNode node = host is not null
             ? Key is { } key ? host.Items[key] : host
             : HostGroup is { } group ? group.Id is { } groupId ? ZabbixClient.HostGroups[groupId] : ZabbixClient.HostGroups[group.Name!]
             : ZabbixClient.AllHosts;
@@ -86,7 +107,10 @@ public sealed class StartZbxWatchCommand : ZabbixServerCmdlet
         if (!ShouldProcessUnlessForced($"{scope} as watch '{Name}'", "Start item watch", Force)) return;
 
         using Activity? span = ZabbixPowerShellTelemetry.StartCommandSpan(MyInvocation.MyCommand.Name);
-        IZabbixWatcher watcher = node.Watch(new ZabbixWatchPlan(Interval));
+        var plan = new ZabbixWatchPlan(Interval) { AllowedLateness = AllowedLateness };
+        if (MaxItems is { } maxItems) plan = plan with { MaxItems = maxItems };
+        if (RefreshInterval is { } refresh) plan = plan with { RefreshInterval = refresh };
+        ZabbixWatcher watcher = node.Watch(plan);
         var job = new ZabbixWatchJob(Name!, $"Start-ZbxWatch {scope}", watcher, Connected, ZabbixContext.Sessions);
         // TryAdd is the authoritative gate (the TryGet above only avoids starting and then immediately stopping a
         // watcher this call would not keep); a race lost here, two commands naming the same watch in the same
