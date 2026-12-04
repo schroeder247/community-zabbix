@@ -3,7 +3,6 @@
 using System.Diagnostics.CodeAnalysis;
 using Community.Zabbix.Hosting;
 using Community.Zabbix.Items;
-using Community.Zabbix.Listening;
 using Microsoft.AspNetCore.Connections;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;

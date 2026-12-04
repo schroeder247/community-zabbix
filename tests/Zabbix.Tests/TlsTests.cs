@@ -400,8 +400,8 @@ public sealed class TlsTests : IDisposable
         options.AllowedPeers.Add("127.0.0.1");
         options.Tls = new ZabbixTlsOptions { CaFile = server.CaFile, CertificateFile = server.CertificateFile, KeyFile = server.KeyFile, CrlFile = crlFile };
         var logs = new FakeLogCollector();
-        using var loggers = new SingleLoggerFactory(new FakeLogger<Zabbix.Listening.ZabbixListener>(logs));
-        var listener = new Zabbix.Listening.ZabbixListener(options, (request, _) => ValueTask.FromResult(request.Payload), ListenerTests.Transport(), loggers, new FakeTimeProvider(now.AddDays(daysLater)), meters: null);
+        using var loggers = new SingleLoggerFactory(new FakeLogger<ZabbixListener>(logs));
+        var listener = new ZabbixListener(options, (request, _) => ValueTask.FromResult(request.Payload), ListenerTests.Transport(), loggers, new FakeTimeProvider(now.AddDays(daysLater)), meters: null);
         await listener.OnStartingAsync(TestContext.Current.CancellationToken);
         await listener.StartAsync(TestContext.Current.CancellationToken);
         try

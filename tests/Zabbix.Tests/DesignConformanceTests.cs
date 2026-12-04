@@ -41,7 +41,7 @@ public sealed partial class DesignConformanceTests
         List<string> names = [.. Libraries.All.Select(library => library.GetName().Name!)];
 
         Assert.Contains(typeof(ZabbixTelemetryNames).Assembly.GetName().Name, names);
-        Assert.Contains(typeof(Zabbix.Listening.ZabbixListener).Assembly.GetName().Name, names);
+        Assert.Contains(typeof(ZabbixListener).Assembly.GetName().Name, names);
         Assert.Contains(typeof(ZabbixHost).Assembly.GetName().Name, names);
         Assert.Contains(typeof(Zabbix.Storage.EntityFrameworkCore.ZabbixEntityFrameworkStore<>).Assembly.GetName().Name, names);
         Assert.Contains("Community.Zabbix.Api", names);

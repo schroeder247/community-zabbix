@@ -68,7 +68,7 @@ public sealed partial class DesignConformanceTests
     [InlineData(typeof(ZabbixTreeTelemetry), "zabbix.tree.")]
     [InlineData(typeof(Zabbix.Protocol.ZabbixWireTelemetry), "zabbix.wire.")]
     [InlineData(typeof(Zabbix.Listening.ZabbixListenerTelemetry), "zabbix.listener.")]
-    [InlineData(typeof(Zabbix.Listening.ZabbixTrapper), "zabbix.listener.")]
+    [InlineData(typeof(ZabbixTrapper), "zabbix.listener.")]
     [InlineData(typeof(Zabbix.Storage.ZabbixStoreTelemetry), "zabbix.store.")]
     [InlineData(typeof(Zabbix.Hosting.ZabbixAgentTelemetry), "zabbix.agent.")]
     [InlineData(typeof(Zabbix.Proxy.ZabbixProxyTelemetry), "zabbix.proxy.")]

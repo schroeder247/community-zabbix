@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Connections;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
-namespace Community.Zabbix.Listening;
+namespace Community.Zabbix;
 
 /// <summary>
 /// Provides a trapper as a push agent's source: a listener whose handler is a <see cref="ZabbixTrapper"/> writing into one

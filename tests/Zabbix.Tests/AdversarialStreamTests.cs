@@ -4,7 +4,6 @@ using System.Diagnostics.Metrics;
 using System.Globalization;
 using Community.Zabbix.Diagnostics;
 using Community.Zabbix.Hosting;
-using Community.Zabbix.Listening;
 using Community.Zabbix.Storage;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.Metrics.Testing;

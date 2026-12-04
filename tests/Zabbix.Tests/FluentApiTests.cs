@@ -692,7 +692,7 @@ public sealed class FluentApiTests
         using ZabbixPassiveAgent agent = Peers(ZabbixPassiveAgent.CreateBuilder("web-01")).Build();
         using ZabbixActiveProxy active = Peers(ZabbixActiveProxy.CreateBuilder("proxy-01").WithServer("zbx-1")).Build();
         using ZabbixPassiveProxy passive = Peers(ZabbixPassiveProxy.CreateBuilder("proxy-dmz").WithVersion("7.4")).Build();
-        using Listening.ZabbixListener listener = Peers(Listening.ZabbixListener.CreateBuilder()).OnRequest((_, _) => ValueTask.FromResult(ReadOnlyMemory<byte>.Empty)).Build();
+        using ZabbixListener listener = Peers(ZabbixListener.CreateBuilder()).OnRequest((_, _) => ValueTask.FromResult(ReadOnlyMemory<byte>.Empty)).Build();
         var services = new ServiceCollection();
         Peers(services.AddZabbixPassiveProxy("proxy-dmz").WithVersion("7.4"));
         using ServiceProvider provider = services.BuildValidated();
@@ -703,15 +703,15 @@ public sealed class FluentApiTests
         Assert.Equal(text, passive.Options.Trapper.AllowedPeers);
         Assert.Equal(text, provider.GetRequiredKeyedService<ZabbixPassiveProxy>("proxy-dmz").Options.Trapper.AllowedPeers);
         Assert.Throws<ArgumentException>(() => ZabbixActiveProxy.CreateBuilder("proxy-01").AllowPeer("10.0.0.1"));       // an address is typed
-        Assert.Equal("0.0.0.0/0", Peered(Listening.ZabbixListener.CreateBuilder().AllowPeer(default(IPNetwork))));            // .NET reads a default network as every IPv4 address
+        Assert.Equal("0.0.0.0/0", Peered(ZabbixListener.CreateBuilder().AllowPeer(default(IPNetwork))));            // .NET reads a default network as every IPv4 address
         Assert.Throws<ArgumentNullException>(() => ZabbixPassiveProxy.CreateBuilder("proxy-dmz").AllowPeer((IPAddress)null!));
     }
 
     // The one peer a listener's builder lets in.
-    private static string Peered(Listening.ZabbixListenerBuilder builder) => Assert.Single(Listened(builder).AllowedPeers);
+    private static string Peered(ZabbixListenerBuilder builder) => Assert.Single(Listened(builder).AllowedPeers);
 
     // The options a listener's builder holds, read from its container as Build reads them.
-    private static ZabbixListenerOptions Listened(Listening.ZabbixListenerBuilder builder)
+    private static ZabbixListenerOptions Listened(ZabbixListenerBuilder builder)
     {
         using ServiceProvider services = builder.Services.BuildServiceProvider();
         return services.GetRequiredService<IOptionsMonitor<ZabbixListenerOptions>>().Get(builder.Name);
@@ -909,10 +909,10 @@ public sealed class FluentApiTests
     {
         System.Threading.Channels.Channel<ZabbixValue> values = System.Threading.Channels.Channel.CreateBounded<ZabbixValue>(
             new System.Threading.Channels.BoundedChannelOptions(16) { FullMode = System.Threading.Channels.BoundedChannelFullMode.Wait });
-        await using Listening.ZabbixListener listener = Listening.ZabbixListener.CreateBuilder()
+        await using ZabbixListener listener = ZabbixListener.CreateBuilder()
             .UseSocketTransport(new IPEndPoint(IPAddress.Loopback, 0))
             .AllowPeer(IPAddress.Loopback)
-            .OnRequest(new Listening.ZabbixTrapper(values.Writer).Handler)
+            .OnRequest(new ZabbixTrapper(values.Writer).Handler)
             .Build();
 
         await listener.OnStartingAsync(TestContext.Current.CancellationToken);
@@ -931,7 +931,7 @@ public sealed class FluentApiTests
     [Fact]
     public async Task A_listener_s_builder_takes_a_conversation_of_several_frames()
     {
-        await using Listening.ZabbixListener listener = Listening.ZabbixListener.CreateBuilder()
+        await using ZabbixListener listener = ZabbixListener.CreateBuilder()
             .UseSocketTransport(new IPEndPoint(IPAddress.Loopback, 0))
             .AllowPeer(IPAddress.Loopback)
             .OnRequest(async (conversation, cancellationToken) =>
@@ -957,14 +957,14 @@ public sealed class FluentApiTests
     [Fact]
     public void A_listener_s_builder_needs_what_answers_and_who_may_connect_and_builds_once()
     {
-        InvalidOperationException unanswered = Assert.Throws<InvalidOperationException>(() => Listening.ZabbixListener.CreateBuilder().AllowPeer(IPAddress.Loopback).Build().Dispose());
+        InvalidOperationException unanswered = Assert.Throws<InvalidOperationException>(() => ZabbixListener.CreateBuilder().AllowPeer(IPAddress.Loopback).Build().Dispose());
         InvalidOperationException peerless = Assert.Throws<InvalidOperationException>(() =>
-            Listening.ZabbixListener.CreateBuilder().OnRequest((_, _) => ValueTask.FromResult(ReadOnlyMemory<byte>.Empty)).Build().Dispose());
-        Listening.ZabbixListenerBuilder builder = Listening.ZabbixListener.CreateBuilder()
+            ZabbixListener.CreateBuilder().OnRequest((_, _) => ValueTask.FromResult(ReadOnlyMemory<byte>.Empty)).Build().Dispose());
+        ZabbixListenerBuilder builder = ZabbixListener.CreateBuilder()
             .AllowPeer(IPAddress.Loopback)
             .AllowPsk("web-01", Psk)
             .OnRequest((_, _) => ValueTask.FromResult(ReadOnlyMemory<byte>.Empty));
-        using Listening.ZabbixListener built = builder.Build();
+        using ZabbixListener built = builder.Build();
 
         Assert.Contains("OnRequest", unanswered.Message, StringComparison.Ordinal);
         Assert.Contains("AllowedPeers", peerless.Message, StringComparison.Ordinal);
@@ -972,7 +972,7 @@ public sealed class FluentApiTests
         Assert.Throws<InvalidOperationException>(() => builder.Build().Dispose());
         Assert.Throws<InvalidOperationException>(() => builder.AllowPeer(IPAddress.IPv6Loopback));
         Assert.Throws<InvalidOperationException>(() => builder.UseSocketTransport(10051));
-        Assert.Throws<ArgumentOutOfRangeException>(() => Listening.ZabbixListener.CreateBuilder().UseSocketTransport(65536));
+        Assert.Throws<ArgumentOutOfRangeException>(() => ZabbixListener.CreateBuilder().UseSocketTransport(65536));
     }
 
     [Fact]
@@ -980,11 +980,11 @@ public sealed class FluentApiTests
     {
         LoggerFactory? built = null;
         using var application = new LoggerFactory();
-        Listening.ZabbixListenerBuilder owned = Listening.ZabbixListener.CreateBuilder()
+        ZabbixListenerBuilder owned = ZabbixListener.CreateBuilder()
             .AllowPeer(IPAddress.Loopback)
             .OnRequest((_, _) => ValueTask.FromResult(ReadOnlyMemory<byte>.Empty));
         owned.Services.AddSingleton<ILoggerFactory>(_ => built = new LoggerFactory());     // the container builds it, so owns it
-        Listening.ZabbixListenerBuilder given = Listening.ZabbixListener.CreateBuilder()
+        ZabbixListenerBuilder given = ZabbixListener.CreateBuilder()
             .AllowPeer(IPAddress.Loopback)
             .UseLogging(application)
             .OnRequest((_, _) => ValueTask.FromResult(ReadOnlyMemory<byte>.Empty));
@@ -1006,7 +1006,7 @@ public sealed class FluentApiTests
     [Fact]
     public void A_listener_s_socket_transport_port_binds_every_interface_and_its_credentials_set_what_it_accepts()
     {
-        Listening.ZabbixListenerBuilder builder = Listening.ZabbixListener.CreateBuilder()
+        ZabbixListenerBuilder builder = ZabbixListener.CreateBuilder()
             .UseSocketTransport(new IPEndPoint(IPAddress.Loopback, 10061))
             .UseSocketTransport(10062)                                                            // a later call replaces it
             .AllowPeer(IPAddress.Loopback)

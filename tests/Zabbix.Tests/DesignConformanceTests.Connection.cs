@@ -42,7 +42,7 @@ public sealed partial class DesignConformanceTests
             typeof(ZabbixActiveAgentBuilder), typeof(IZabbixActiveAgentBuilder),
             typeof(ZabbixActiveProxyBuilder), typeof(IZabbixActiveProxyBuilder),
             typeof(ZabbixPassiveProxyBuilder), typeof(IZabbixPassiveProxyBuilder),
-            typeof(Listening.ZabbixListenerBuilder), typeof(IZabbixListenerBuilder),
+            typeof(ZabbixListenerBuilder), typeof(IZabbixListenerBuilder),
             typeof(ZabbixPassiveAgentBuilder), typeof(IZabbixPassiveAgentBuilder),
         ];
 
@@ -72,7 +72,7 @@ public sealed partial class DesignConformanceTests
         Type[] connectedTo =
         [
             typeof(ZabbixPassiveProxyBuilder), typeof(IZabbixPassiveProxyBuilder),
-            typeof(Listening.ZabbixListenerBuilder), typeof(IZabbixListenerBuilder),
+            typeof(ZabbixListenerBuilder), typeof(IZabbixListenerBuilder),
             typeof(ZabbixPassiveAgentBuilder), typeof(IZabbixPassiveAgentBuilder),
         ];
 

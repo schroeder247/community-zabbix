@@ -1032,6 +1032,10 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   request adds `using Community.Zabbix.Requests;`.
 - **Breaking: a PowerShell cast takes the full name,** `[Community.Zabbix.Requests.ZabbixHistoryGetParameters]@{…}`.
   The modules add no type accelerator on import.
+- **Breaking: the listener's entry types are in `Community.Zabbix`.** `ZabbixListener`, `ZabbixListenerBuilder`,
+  `ZabbixTrapper`, `ZabbixTrapperSource` and `ZabbixPassiveCheckResponder` moved from `Community.Zabbix.Listening`, so one
+  `using Community.Zabbix;` reaches them with every other `CreateBuilder`. `ZabbixRequest` and `ZabbixConversationContext`,
+  which a handler receives, stay in `Community.Zabbix.Listening`.
 
 ### Known limitations
 

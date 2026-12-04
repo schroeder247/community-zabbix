@@ -7,10 +7,11 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Threading.Channels;
 using Community.Zabbix.Storage;
+using Community.Zabbix.Listening;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 
-namespace Community.Zabbix.Listening;
+namespace Community.Zabbix;
 
 /// <summary>
 /// One row of a trapper frame, as upstream reads every row of <c>sender data</c> and <c>agent data</c> alike

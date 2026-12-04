@@ -5,7 +5,6 @@ using System.Collections;
 using System.Management.Automation;
 using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
-using Community.Zabbix.Listening;
 using Community.Zabbix.PowerShell.Diagnostics;
 using Community.Zabbix.PowerShell.Sessions;
 using Community.Zabbix.Proxy;

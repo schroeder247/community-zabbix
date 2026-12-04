@@ -165,7 +165,7 @@ Community.Zabbix.PowerShell.Commands.ZabbixAgentSession
 Community.Zabbix.PowerShell.Commands.ZabbixAgentSession.AgentStatus.get -> Community.Zabbix.ZabbixComponentStatus?
 Community.Zabbix.PowerShell.Commands.ZabbixAgentSession.DestinationStatus.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixComponentStatus!>!
 Community.Zabbix.PowerShell.Commands.ZabbixAgentSession.Kind.get -> Community.Zabbix.PowerShell.Commands.ZabbixAgentKind
-Community.Zabbix.PowerShell.Commands.ZabbixAgentSession.Listener.get -> Community.Zabbix.Listening.ZabbixListener?
+Community.Zabbix.PowerShell.Commands.ZabbixAgentSession.Listener.get -> Community.Zabbix.ZabbixListener?
 Community.Zabbix.PowerShell.Commands.ZabbixAgentSession.Name.get -> string!
 Community.Zabbix.PowerShell.Commands.ZabbixAgentSession.Started.get -> System.DateTimeOffset
 Community.Zabbix.PowerShell.Commands.ZabbixAgentSessionCommand

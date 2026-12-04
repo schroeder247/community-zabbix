@@ -4,7 +4,6 @@ using System.Net;
 using System.Net.Sockets;
 using System.Security.Authentication;
 using System.Text;
-using Community.Zabbix.Listening;
 using Community.Zabbix.Protocol;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Testing;

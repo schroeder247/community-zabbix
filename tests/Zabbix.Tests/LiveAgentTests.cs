@@ -3,7 +3,6 @@
 using System.Net;
 using System.Security.Cryptography;
 using System.Text.Json;
-using Community.Zabbix.Listening;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 

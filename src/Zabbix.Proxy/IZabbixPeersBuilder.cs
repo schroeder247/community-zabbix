@@ -5,7 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace Community.Zabbix;
 
 /// <summary>
-/// Represents a builder of something peers connect to: a <see cref="Listening.ZabbixListener"/>, a passive agent, or a proxy,
+/// Represents a builder of something peers connect to: a <see cref="ZabbixListener"/>, a passive agent, or a proxy,
 /// whose trapper is its listener. <see cref="ZabbixPeersBuilderExtensions"/> holds the verbs that say who may connect,
 /// <c>AllowPeer</c> and <c>AllowPsk</c>, so each is written once for every such builder.
 /// </summary>

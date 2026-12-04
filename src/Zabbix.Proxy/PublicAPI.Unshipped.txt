@@ -105,30 +105,30 @@ Community.Zabbix.Listening.ZabbixConversationContext.ReadAsync(System.Threading.
 Community.Zabbix.Listening.ZabbixConversationContext.ReadLargeAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<System.ReadOnlyMemory<byte>>
 Community.Zabbix.Listening.ZabbixConversationContext.Request.get -> Community.Zabbix.Listening.ZabbixRequest
 Community.Zabbix.Listening.ZabbixConversationContext.WriteAsync(System.ReadOnlyMemory<byte> payload, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask
-Community.Zabbix.Listening.ZabbixListener
-Community.Zabbix.Listening.ZabbixListener.Dispose() -> void
-Community.Zabbix.Listening.ZabbixListener.DisposeAsync() -> System.Threading.Tasks.ValueTask
-Community.Zabbix.Listening.ZabbixListener.InFlight.get -> int
-Community.Zabbix.Listening.ZabbixListener.LocalEndPoint.get -> System.Net.EndPoint?
-Community.Zabbix.Listening.ZabbixListener.StartAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
-Community.Zabbix.Listening.ZabbixListener.StopAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
-Community.Zabbix.Listening.ZabbixListener.ZabbixListener(Community.Zabbix.ZabbixListenerOptions! options, System.Func<Community.Zabbix.Listening.ZabbixConversationContext!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask>! conversation, Microsoft.AspNetCore.Connections.IConnectionListenerFactory! transport) -> void
-Community.Zabbix.Listening.ZabbixListener.ZabbixListener(Community.Zabbix.ZabbixListenerOptions! options, System.Func<Community.Zabbix.Listening.ZabbixConversationContext!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask>! conversation, Microsoft.AspNetCore.Connections.IConnectionListenerFactory! transport, Microsoft.Extensions.Logging.ILoggerFactory? loggers, System.TimeProvider? time, System.Diagnostics.Metrics.IMeterFactory? meters) -> void
-Community.Zabbix.Listening.ZabbixListener.ZabbixListener(Community.Zabbix.ZabbixListenerOptions! options, System.Func<Community.Zabbix.Listening.ZabbixRequest, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<System.ReadOnlyMemory<byte>>>! handler, Microsoft.AspNetCore.Connections.IConnectionListenerFactory! transport) -> void
-Community.Zabbix.Listening.ZabbixListener.ZabbixListener(Community.Zabbix.ZabbixListenerOptions! options, System.Func<Community.Zabbix.Listening.ZabbixRequest, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<System.ReadOnlyMemory<byte>>>! handler, Microsoft.AspNetCore.Connections.IConnectionListenerFactory! transport, Microsoft.Extensions.Logging.ILoggerFactory? loggers, System.TimeProvider? time, System.Diagnostics.Metrics.IMeterFactory? meters) -> void
-Community.Zabbix.Listening.ZabbixListenerBuilder
-Community.Zabbix.Listening.ZabbixListenerBuilder.Build() -> Community.Zabbix.Listening.ZabbixListener!
-Community.Zabbix.Listening.ZabbixListenerBuilder.Name.get -> string!
-Community.Zabbix.Listening.ZabbixListenerBuilder.Services.get -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
-Community.Zabbix.Listening.ZabbixListenerBuilder.UseLogging(Microsoft.Extensions.Logging.ILoggerFactory! loggers) -> Community.Zabbix.Listening.ZabbixListenerBuilder!
-Community.Zabbix.Listening.ZabbixListenerBuilder.UseMeterFactory(System.Diagnostics.Metrics.IMeterFactory! meters) -> Community.Zabbix.Listening.ZabbixListenerBuilder!
-Community.Zabbix.Listening.ZabbixListenerBuilder.UseTimeProvider(System.TimeProvider! time) -> Community.Zabbix.Listening.ZabbixListenerBuilder!
-Community.Zabbix.Listening.ZabbixListenerBuilder.ZabbixListenerBuilder() -> void
-Community.Zabbix.Listening.ZabbixPassiveCheckResponder
-Community.Zabbix.Listening.ZabbixPassiveCheckResponder.CheckTimeout.get -> System.TimeSpan
-Community.Zabbix.Listening.ZabbixPassiveCheckResponder.Handler.get -> System.Func<Community.Zabbix.Listening.ZabbixRequest, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<System.ReadOnlyMemory<byte>>>!
-Community.Zabbix.Listening.ZabbixPassiveCheckResponder.ZabbixPassiveCheckResponder(Community.Zabbix.ZabbixItemDictionary! items) -> void
-Community.Zabbix.Listening.ZabbixPassiveCheckResponder.ZabbixPassiveCheckResponder(Community.Zabbix.ZabbixItemDictionary! items, Community.Zabbix.ZabbixPassiveAgentOptions? options, Microsoft.Extensions.Logging.ILoggerFactory? loggers, System.TimeProvider? time) -> void
+Community.Zabbix.ZabbixListener
+Community.Zabbix.ZabbixListener.Dispose() -> void
+Community.Zabbix.ZabbixListener.DisposeAsync() -> System.Threading.Tasks.ValueTask
+Community.Zabbix.ZabbixListener.InFlight.get -> int
+Community.Zabbix.ZabbixListener.LocalEndPoint.get -> System.Net.EndPoint?
+Community.Zabbix.ZabbixListener.StartAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Community.Zabbix.ZabbixListener.StopAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Community.Zabbix.ZabbixListener.ZabbixListener(Community.Zabbix.ZabbixListenerOptions! options, System.Func<Community.Zabbix.Listening.ZabbixConversationContext!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask>! conversation, Microsoft.AspNetCore.Connections.IConnectionListenerFactory! transport) -> void
+Community.Zabbix.ZabbixListener.ZabbixListener(Community.Zabbix.ZabbixListenerOptions! options, System.Func<Community.Zabbix.Listening.ZabbixConversationContext!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask>! conversation, Microsoft.AspNetCore.Connections.IConnectionListenerFactory! transport, Microsoft.Extensions.Logging.ILoggerFactory? loggers, System.TimeProvider? time, System.Diagnostics.Metrics.IMeterFactory? meters) -> void
+Community.Zabbix.ZabbixListener.ZabbixListener(Community.Zabbix.ZabbixListenerOptions! options, System.Func<Community.Zabbix.Listening.ZabbixRequest, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<System.ReadOnlyMemory<byte>>>! handler, Microsoft.AspNetCore.Connections.IConnectionListenerFactory! transport) -> void
+Community.Zabbix.ZabbixListener.ZabbixListener(Community.Zabbix.ZabbixListenerOptions! options, System.Func<Community.Zabbix.Listening.ZabbixRequest, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<System.ReadOnlyMemory<byte>>>! handler, Microsoft.AspNetCore.Connections.IConnectionListenerFactory! transport, Microsoft.Extensions.Logging.ILoggerFactory? loggers, System.TimeProvider? time, System.Diagnostics.Metrics.IMeterFactory? meters) -> void
+Community.Zabbix.ZabbixListenerBuilder
+Community.Zabbix.ZabbixListenerBuilder.Build() -> Community.Zabbix.ZabbixListener!
+Community.Zabbix.ZabbixListenerBuilder.Name.get -> string!
+Community.Zabbix.ZabbixListenerBuilder.Services.get -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+Community.Zabbix.ZabbixListenerBuilder.UseLogging(Microsoft.Extensions.Logging.ILoggerFactory! loggers) -> Community.Zabbix.ZabbixListenerBuilder!
+Community.Zabbix.ZabbixListenerBuilder.UseMeterFactory(System.Diagnostics.Metrics.IMeterFactory! meters) -> Community.Zabbix.ZabbixListenerBuilder!
+Community.Zabbix.ZabbixListenerBuilder.UseTimeProvider(System.TimeProvider! time) -> Community.Zabbix.ZabbixListenerBuilder!
+Community.Zabbix.ZabbixListenerBuilder.ZabbixListenerBuilder() -> void
+Community.Zabbix.ZabbixPassiveCheckResponder
+Community.Zabbix.ZabbixPassiveCheckResponder.CheckTimeout.get -> System.TimeSpan
+Community.Zabbix.ZabbixPassiveCheckResponder.Handler.get -> System.Func<Community.Zabbix.Listening.ZabbixRequest, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<System.ReadOnlyMemory<byte>>>!
+Community.Zabbix.ZabbixPassiveCheckResponder.ZabbixPassiveCheckResponder(Community.Zabbix.ZabbixItemDictionary! items) -> void
+Community.Zabbix.ZabbixPassiveCheckResponder.ZabbixPassiveCheckResponder(Community.Zabbix.ZabbixItemDictionary! items, Community.Zabbix.ZabbixPassiveAgentOptions? options, Microsoft.Extensions.Logging.ILoggerFactory? loggers, System.TimeProvider? time) -> void
 Community.Zabbix.Listening.ZabbixRequest
 Community.Zabbix.Listening.ZabbixRequest.Deconstruct(out System.ReadOnlyMemory<byte> payload, out System.Net.EndPoint? peer) -> void
 Community.Zabbix.Listening.ZabbixRequest.Equals(Community.Zabbix.Listening.ZabbixRequest other) -> bool
@@ -138,22 +138,22 @@ Community.Zabbix.Listening.ZabbixRequest.Peer.get -> System.Net.EndPoint?
 Community.Zabbix.Listening.ZabbixRequest.Peer.init -> void
 Community.Zabbix.Listening.ZabbixRequest.ZabbixRequest() -> void
 Community.Zabbix.Listening.ZabbixRequest.ZabbixRequest(System.ReadOnlyMemory<byte> payload, System.Net.EndPoint? peer) -> void
-Community.Zabbix.Listening.ZabbixTrapper
-Community.Zabbix.Listening.ZabbixTrapper.FailedCount.get -> long
-Community.Zabbix.Listening.ZabbixTrapper.Handler.get -> System.Func<Community.Zabbix.Listening.ZabbixRequest, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<System.ReadOnlyMemory<byte>>>!
-Community.Zabbix.Listening.ZabbixTrapper.ReceivedCount.get -> long
-Community.Zabbix.Listening.ZabbixTrapper.ZabbixTrapper(System.Threading.Channels.ChannelWriter<Community.Zabbix.ZabbixValue!>! values) -> void
-Community.Zabbix.Listening.ZabbixTrapper.ZabbixTrapper(System.Threading.Channels.ChannelWriter<Community.Zabbix.ZabbixValue!>! values, Microsoft.Extensions.Logging.ILoggerFactory? loggers, System.TimeProvider? time, System.Diagnostics.Metrics.IMeterFactory? meters) -> void
-Community.Zabbix.Listening.ZabbixTrapperSource
-Community.Zabbix.Listening.ZabbixTrapperSource.Dispose() -> void
-Community.Zabbix.Listening.ZabbixTrapperSource.DisposeAsync() -> System.Threading.Tasks.ValueTask
-Community.Zabbix.Listening.ZabbixTrapperSource.Listener.get -> Community.Zabbix.Listening.ZabbixListener!
-Community.Zabbix.Listening.ZabbixTrapperSource.ReadAllAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<Community.Zabbix.ZabbixValue!>!
-Community.Zabbix.Listening.ZabbixTrapperSource.StartAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
-Community.Zabbix.Listening.ZabbixTrapperSource.StopAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
-Community.Zabbix.Listening.ZabbixTrapperSource.Trapper.get -> Community.Zabbix.Listening.ZabbixTrapper!
-Community.Zabbix.Listening.ZabbixTrapperSource.ZabbixTrapperSource(Community.Zabbix.ZabbixListenerOptions! options, Microsoft.AspNetCore.Connections.IConnectionListenerFactory! transport) -> void
-Community.Zabbix.Listening.ZabbixTrapperSource.ZabbixTrapperSource(Community.Zabbix.ZabbixListenerOptions! options, Microsoft.AspNetCore.Connections.IConnectionListenerFactory! transport, Microsoft.Extensions.Logging.ILoggerFactory? loggers, System.TimeProvider? time, System.Diagnostics.Metrics.IMeterFactory? meters) -> void
+Community.Zabbix.ZabbixTrapper
+Community.Zabbix.ZabbixTrapper.FailedCount.get -> long
+Community.Zabbix.ZabbixTrapper.Handler.get -> System.Func<Community.Zabbix.Listening.ZabbixRequest, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<System.ReadOnlyMemory<byte>>>!
+Community.Zabbix.ZabbixTrapper.ReceivedCount.get -> long
+Community.Zabbix.ZabbixTrapper.ZabbixTrapper(System.Threading.Channels.ChannelWriter<Community.Zabbix.ZabbixValue!>! values) -> void
+Community.Zabbix.ZabbixTrapper.ZabbixTrapper(System.Threading.Channels.ChannelWriter<Community.Zabbix.ZabbixValue!>! values, Microsoft.Extensions.Logging.ILoggerFactory? loggers, System.TimeProvider? time, System.Diagnostics.Metrics.IMeterFactory? meters) -> void
+Community.Zabbix.ZabbixTrapperSource
+Community.Zabbix.ZabbixTrapperSource.Dispose() -> void
+Community.Zabbix.ZabbixTrapperSource.DisposeAsync() -> System.Threading.Tasks.ValueTask
+Community.Zabbix.ZabbixTrapperSource.Listener.get -> Community.Zabbix.ZabbixListener!
+Community.Zabbix.ZabbixTrapperSource.ReadAllAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<Community.Zabbix.ZabbixValue!>!
+Community.Zabbix.ZabbixTrapperSource.StartAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Community.Zabbix.ZabbixTrapperSource.StopAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Community.Zabbix.ZabbixTrapperSource.Trapper.get -> Community.Zabbix.ZabbixTrapper!
+Community.Zabbix.ZabbixTrapperSource.ZabbixTrapperSource(Community.Zabbix.ZabbixListenerOptions! options, Microsoft.AspNetCore.Connections.IConnectionListenerFactory! transport) -> void
+Community.Zabbix.ZabbixTrapperSource.ZabbixTrapperSource(Community.Zabbix.ZabbixListenerOptions! options, Microsoft.AspNetCore.Connections.IConnectionListenerFactory! transport, Microsoft.Extensions.Logging.ILoggerFactory? loggers, System.TimeProvider? time, System.Diagnostics.Metrics.IMeterFactory? meters) -> void
 Community.Zabbix.Proxy.ZabbixProxyAdmission
 Community.Zabbix.Proxy.ZabbixProxyAdmission.Configuration.get -> Community.Zabbix.Proxy.ZabbixProxyConfiguration!
 Community.Zabbix.Proxy.ZabbixProxyAdmission.CreateWriter(System.Threading.Channels.ChannelWriter<Community.Zabbix.ZabbixValue!>! store, Community.Zabbix.Proxy.ZabbixProxyTrapRequest request, System.Net.IPAddress? peer) -> System.Threading.Channels.ChannelWriter<Community.Zabbix.ZabbixValue!>!
@@ -497,7 +497,7 @@ Community.Zabbix.ZabbixActiveProxy.AvailabilityStore.get -> Community.Zabbix.Sto
 Community.Zabbix.ZabbixActiveProxy.Configuration.get -> Community.Zabbix.Proxy.ZabbixProxyConfiguration!
 Community.Zabbix.ZabbixActiveProxy.DiscoveryStore.get -> Community.Zabbix.Storage.ZabbixStore<Community.Zabbix.Proxy.ZabbixProxyDiscoveryItem!>?
 Community.Zabbix.ZabbixActiveProxy.IsHeld.get -> bool
-Community.Zabbix.ZabbixActiveProxy.Listener.get -> Community.Zabbix.Listening.ZabbixListener?
+Community.Zabbix.ZabbixActiveProxy.Listener.get -> Community.Zabbix.ZabbixListener?
 Community.Zabbix.ZabbixActiveProxy.Options.get -> Community.Zabbix.ZabbixProxyOptions!
 Community.Zabbix.ZabbixActiveProxy.Session.get -> string!
 Community.Zabbix.ZabbixActiveProxy.Status.get -> Community.Zabbix.ZabbixComponentStatus!
@@ -555,7 +555,7 @@ Community.Zabbix.ZabbixListenerOptions.ZabbixListenerOptions() -> void
 Community.Zabbix.ZabbixListenerServiceCollectionExtensions
 Community.Zabbix.ZabbixPassiveAgent
 Community.Zabbix.ZabbixPassiveAgent.Items.get -> Community.Zabbix.ZabbixItemDictionary!
-Community.Zabbix.ZabbixPassiveAgent.Listener.get -> Community.Zabbix.Listening.ZabbixListener?
+Community.Zabbix.ZabbixPassiveAgent.Listener.get -> Community.Zabbix.ZabbixListener?
 Community.Zabbix.ZabbixPassiveAgent.Options.get -> Community.Zabbix.ZabbixPassiveAgentOptions!
 Community.Zabbix.ZabbixPassiveAgent.Status.get -> Community.Zabbix.ZabbixComponentStatus!
 Community.Zabbix.ZabbixPassiveAgent.ZabbixPassiveAgent() -> void
@@ -596,7 +596,7 @@ Community.Zabbix.ZabbixPassiveProxy.AvailabilityStore.get -> Community.Zabbix.St
 Community.Zabbix.ZabbixPassiveProxy.Configuration.get -> Community.Zabbix.Proxy.ZabbixProxyConfiguration!
 Community.Zabbix.ZabbixPassiveProxy.DiscoveryStore.get -> Community.Zabbix.Storage.ZabbixStore<Community.Zabbix.Proxy.ZabbixProxyDiscoveryItem!>?
 Community.Zabbix.ZabbixPassiveProxy.IsHeld.get -> bool
-Community.Zabbix.ZabbixPassiveProxy.Listener.get -> Community.Zabbix.Listening.ZabbixListener?
+Community.Zabbix.ZabbixPassiveProxy.Listener.get -> Community.Zabbix.ZabbixListener?
 Community.Zabbix.ZabbixPassiveProxy.Options.get -> Community.Zabbix.ZabbixProxyOptions!
 Community.Zabbix.ZabbixPassiveProxy.Session.get -> string!
 Community.Zabbix.ZabbixPassiveProxy.Status.get -> Community.Zabbix.ZabbixComponentStatus!
@@ -676,9 +676,9 @@ Community.Zabbix.ZabbixTrapperAgentBuilderExtensions.extension<TBuilder>(TBuilde
 Community.Zabbix.ZabbixTrapperAgentBuilderExtensions.extension<TBuilder>(TBuilder).WithTrapper(int port, System.Action<Community.Zabbix.ZabbixListenerOptions!>? configure) -> TBuilder
 Community.Zabbix.ZabbixTrapperAgentBuilderExtensions.extension<TBuilder>(TBuilder).WithTrapper(int port) -> TBuilder
 Community.Zabbix.ZabbixTrapperAgentBuilderExtensions.extension<TBuilder>(TBuilder).WithTrapper(Microsoft.Extensions.Configuration.IConfiguration! section) -> TBuilder
-const Community.Zabbix.Listening.ZabbixListener.TransportKey = "Zabbix" -> string!
-const Community.Zabbix.Listening.ZabbixTrapper.OutcomeTag = "zabbix.listener.trapper.outcome" -> string!
-const Community.Zabbix.Listening.ZabbixTrapper.ValuesInstrument = "zabbix.listener.trapper.values" -> string!
+const Community.Zabbix.ZabbixListener.TransportKey = "Zabbix" -> string!
+const Community.Zabbix.ZabbixTrapper.OutcomeTag = "zabbix.listener.trapper.outcome" -> string!
+const Community.Zabbix.ZabbixTrapper.ValuesInstrument = "zabbix.listener.trapper.values" -> string!
 override Community.Zabbix.Connector.ZabbixConnectorError.Equals(object? obj) -> bool
 override Community.Zabbix.Connector.ZabbixConnectorError.GetHashCode() -> int
 override Community.Zabbix.Connector.ZabbixConnectorError.ToString() -> string!
@@ -762,7 +762,7 @@ static Community.Zabbix.Connector.ZabbixConnectorRecord.operator ==(Community.Za
 static Community.Zabbix.Connector.ZabbixConnectorValue.operator !=(Community.Zabbix.Connector.ZabbixConnectorValue? left, Community.Zabbix.Connector.ZabbixConnectorValue? right) -> bool
 static Community.Zabbix.Connector.ZabbixConnectorValue.operator ==(Community.Zabbix.Connector.ZabbixConnectorValue? left, Community.Zabbix.Connector.ZabbixConnectorValue? right) -> bool
 static Community.Zabbix.Listening.ZabbixConversationContext.Reply(System.Func<Community.Zabbix.Listening.ZabbixRequest, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<System.ReadOnlyMemory<byte>>>! handler) -> System.Func<Community.Zabbix.Listening.ZabbixConversationContext!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask>!
-static Community.Zabbix.Listening.ZabbixListener.CreateBuilder() -> Community.Zabbix.Listening.ZabbixListenerBuilder!
+static Community.Zabbix.ZabbixListener.CreateBuilder() -> Community.Zabbix.ZabbixListenerBuilder!
 static Community.Zabbix.Listening.ZabbixRequest.operator !=(Community.Zabbix.Listening.ZabbixRequest left, Community.Zabbix.Listening.ZabbixRequest right) -> bool
 static Community.Zabbix.Listening.ZabbixRequest.operator ==(Community.Zabbix.Listening.ZabbixRequest left, Community.Zabbix.Listening.ZabbixRequest right) -> bool
 static Community.Zabbix.Proxy.ZabbixProxyAdmission.CreateAsync(Community.Zabbix.Proxy.ZabbixProxyConfiguration! config, System.Version! protocol, System.Func<string!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyList<System.Net.IPAddress!>!>>? resolve, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Community.Zabbix.Proxy.ZabbixProxyAdmission!>

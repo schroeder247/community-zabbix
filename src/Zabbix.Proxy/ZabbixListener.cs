@@ -10,13 +10,14 @@ using System.Text.Json;
 using System.Threading.RateLimiting;
 using Community.Zabbix.Diagnostics;
 using Community.Zabbix.Protocol;
+using Community.Zabbix.Listening;
 using Microsoft.AspNetCore.Connections;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 
-namespace Community.Zabbix.Listening;
+namespace Community.Zabbix;
 
 /// <summary>
 /// Accepts Zabbix connections and serves one framed request per connection through a handler.

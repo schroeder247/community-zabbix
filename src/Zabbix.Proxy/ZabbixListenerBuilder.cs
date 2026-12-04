@@ -6,7 +6,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
-namespace Community.Zabbix.Listening;
+namespace Community.Zabbix;
 
 /// <summary>
 /// Builds a <see cref="ZabbixListener"/> on Kestrel's socket transport, without a host: <see cref="ZabbixListener.CreateBuilder"/>

@@ -4,7 +4,6 @@ using System.Net;
 using System.Net.Sockets;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
-using Community.Zabbix.Listening;
 using Community.Zabbix.Protocol;
 using Microsoft.Extensions.DependencyInjection;
 

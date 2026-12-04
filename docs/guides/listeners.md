@@ -221,7 +221,6 @@ The classes above are built from public pieces, and each works on its own. Here,
 ```csharp
 using System.Net;
 using System.Threading.Channels;
-using Community.Zabbix.Listening;
 
 Channel<ZabbixValue> values = Channel.CreateBounded<ZabbixValue>(
     new BoundedChannelOptions(10_000) { FullMode = BoundedChannelFullMode.Wait });
@@ -235,6 +234,9 @@ await listener.StartAsync(cancellationToken);                        // binds th
 Console.WriteLine(listener.LocalEndPoint);
 ```
 
+- The listener, its builder, the trapper and the responder are in `Community.Zabbix`, with every component's `CreateBuilder`. A
+  handler's parameters, `ZabbixRequest` and `ZabbixConversationContext`, are in `Community.Zabbix.Listening`: a lambda doesn't
+  name them, so it needs no `using`.
 - `UseSocketTransport` binds Kestrel's socket transport: on a port of every interface, or on an `IPEndPoint`. You don't build the
   transport yourself.
 - `AllowPeer` and `AllowPsk` are the verbs a passive agent and a proxy have. The connection verbs every component has set how a
@@ -290,7 +292,6 @@ builder.Services.AddZabbixPushAgent("relay")
 ```csharp
 using System.Net;
 using System.Threading.Channels;
-using Community.Zabbix.Listening;
 
 Channel<ZabbixValue> intake = Channel.CreateBounded<ZabbixValue>(
     new BoundedChannelOptions(10_000) { FullMode = BoundedChannelFullMode.Wait });
