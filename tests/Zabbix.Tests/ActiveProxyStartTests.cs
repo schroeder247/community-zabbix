@@ -132,6 +132,18 @@ public sealed class ActiveProxyStartTests
         }
     }
 
+    // The status learns of the configuration after the admission rule is published, on the same task: a test that reads the
+    // status waits for the status, since the revision is visible a moment before it.
+    private static async Task ConfiguredAsync(ZabbixActiveProxy proxy)
+    {
+        using var waited = new CancellationTokenSource(Guard);
+        while (proxy.Status.LastConfigured is null)
+        {
+            waited.Token.ThrowIfCancellationRequested();
+            await Task.Yield();
+        }
+    }
+
     private static ZabbixSender Sender(ZabbixActiveProxy proxy)
     {
         var trapper = (IPEndPoint)proxy.Listener!.LocalEndPoints[0]!;
@@ -320,7 +332,7 @@ public sealed class ActiveProxyStartTests
         await server.Asked.WaitAsync(Guard, Cancel);
         HealthCheckResult waiting = await new ZabbixComponentHealthCheck(proxy.Status, time).CheckHealthAsync(new HealthCheckContext(), Cancel);
         server.Release();
-        await AdmittedAsync(proxy).WaitAsync(Guard, Cancel);
+        await ConfiguredAsync(proxy).WaitAsync(Guard, Cancel);
         HealthCheckResult configured = await new ZabbixComponentHealthCheck(proxy.Status, time).CheckHealthAsync(new HealthCheckContext(), Cancel);
         await host.StopAsync(Cancel);
 
