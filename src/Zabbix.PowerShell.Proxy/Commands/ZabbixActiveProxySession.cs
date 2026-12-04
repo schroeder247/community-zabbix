@@ -178,8 +178,11 @@ public sealed class ZabbixActiveProxySession : IZabbixSession, IZabbixLoggedSess
         return new ZabbixActiveProxySession(name, time.GetUtcNow(), session, proxy ?? throw new System.Diagnostics.UnreachableException("The session builds its proxy before it returns."), registered);
     }
 
-    /// <inheritdoc/>
-    public async ValueTask DisposeAsync()
+    /// <summary>
+    /// Stops the session. Implemented explicitly: the session is the runspace's, stopped by its <c>Stop-</c> command, so a
+    /// script holding it has no <c>DisposeAsync()</c> that would leave it listed after it stopped.
+    /// </summary>
+    async ValueTask IAsyncDisposable.DisposeAsync()
     {
         if (Interlocked.Exchange(ref _stopped, 1) != 0) return;
         try

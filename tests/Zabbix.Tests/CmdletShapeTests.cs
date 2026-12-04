@@ -106,8 +106,8 @@ public sealed class CmdletShapeTests
     public void A_skipped_object_and_a_hand_written_get_are_left_out_without_a_diagnostic()
     {
         Assert.DoesNotContain(s_emitted.Files, file => file.Name == "GadgetCommands.g.cs");
-        Assert.DoesNotContain(s_emitted.Files, file => file.Code.Contains("class GetHostGroupCommand", StringComparison.Ordinal));
-        Assert.Contains("class GetTemplateCommand", File("TemplateCommands.g.cs"), StringComparison.Ordinal);
+        Assert.DoesNotContain(s_emitted.Files, file => file.Code.Contains("class GetZbxHostGroupCommand", StringComparison.Ordinal));
+        Assert.Contains("class GetZbxTemplateCommand", File("TemplateCommands.g.cs"), StringComparison.Ordinal);
         Assert.DoesNotContain(s_emitted.Problems, problem => problem.Record is "gadget" or "hostgroup");
     }
 
@@ -138,9 +138,9 @@ public sealed class CmdletShapeTests
     {
         string builders = File("ZabbixNestedBuilders.g.cs");
 
-        Assert.Contains("class NewWidgetGroupCommand", builders, StringComparison.Ordinal);
+        Assert.Contains("class NewZbxWidgetGroupCommand", builders, StringComparison.Ordinal);
         Assert.Contains("Position = 0", builders, StringComparison.Ordinal);
-        Assert.DoesNotContain("NewMissingCommand", builders, StringComparison.Ordinal);
+        Assert.DoesNotContain("NewZbxMissingCommand", builders, StringComparison.Ordinal);
         EmitProblem missing = Assert.Single(s_emitted.Problems);
         Assert.Equal((ZabbixDiagnostics.NotGenerated, "Missing"), (missing.Descriptor, missing.Record));
     }

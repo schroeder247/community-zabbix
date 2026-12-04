@@ -70,7 +70,18 @@ Disconnect-ZbxServer -Name 'staging'
 
 A named connection that is not the default is reached with -Connection, by its name or by the object -PassThru wrote. The current server stays what it was.
 
-### Example 5: Tell the connection where the server's trapper listens
+### Example 5: Share a connection with parallel branches
+
+```powershell
+$zbx = Connect-ZbxServer -Uri 'https://zabbix.example/api_jsonrpc.php' -ApiToken $token -Name 'parallel' -NoDefault -PassThru
+Get-ZbxHost -Name 'web-*' -Connection $zbx | ForEach-Object -Parallel { Get-ZbxItem -Host $_ -Connection $using:zbx } -ThrottleLimit 8 |
+    Select-Object ItemId, Name
+Disconnect-ZbxServer -Name 'parallel'
+```
+
+A ForEach-Object -Parallel branch or a thread job runs in a runspace of its own, which starts unconnected. Pass the connection in with $using: instead of connecting again in every branch: each branch calls through the same connection.
+
+### Example 6: Tell the connection where the server's trapper listens
 
 ```powershell
 $lab = Connect-ZbxServer -Uri 'https://zabbix.example/api_jsonrpc.php' -ApiToken $token -Trapper 'zabbix.example:10051' -Name 'lab' -NoDefault -PassThru
@@ -80,7 +91,7 @@ Disconnect-ZbxServer -Name 'lab'
 
 -Trapper is the server's trapper port as this machine reaches it, for the commands that speak the Zabbix protocol instead of the API (Send-ZbxData and the agent/proxy commands). Without it they ask the API for the active HA node's address, which may not be reachable from a client behind NAT.
 
-### Example 6: Encrypt the trapper connection
+### Example 7: Encrypt the trapper connection
 
 ```powershell
 Connect-ZbxServer -Uri 'https://zabbix.example/api_jsonrpc.php' -ApiToken $token -Trapper 'zabbix.example:10051' -TrapperPskIdentity 'web-01' -TrapperPsk ./web-01.psk -Name 'tls' -NoDefault

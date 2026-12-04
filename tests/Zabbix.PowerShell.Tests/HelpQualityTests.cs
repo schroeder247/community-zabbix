@@ -105,7 +105,7 @@ public sealed partial class HelpQualityTests
         string[] scripts = [.. ModuleUnderTest.All.SelectMany(module => Directory.GetFiles(Path.Combine(module.ProjectDirectory, "Examples"), "*.ps1"))];
         var scripted = new HashSet<string>(scripts.Select(Path.GetFileNameWithoutExtension)!, StringComparer.OrdinalIgnoreCase);
         string[] missing = [.. ModuleUnderTest.AllCmdlets
-            .Where(type => type.Namespace != "Community.Zabbix.PowerShell.Commands.Generated")
+            .Where(type => !ModuleUnderTest.IsGenerated(type))
             .Select(type => type.GetCustomAttribute<CmdletAttribute>()!)
             .Select(cmdlet => cmdlet.VerbName + "-" + cmdlet.NounName)
             .Where(name => !scripted.Contains(name))];

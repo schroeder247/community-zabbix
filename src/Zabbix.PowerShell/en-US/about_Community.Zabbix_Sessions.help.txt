@@ -19,14 +19,19 @@ LONG DESCRIPTION
 
         Nothing is shared between runspaces. A background job, a
         ForEach-Object -Parallel branch or a new runspace starts
-        unconnected, and a cmdlet there fails with ZabbixNotConnected until
-        it connects itself:
+        unconnected, and a cmdlet there fails with ZabbixNotConnected
+        unless it is given a connection. Pass the connection in with
+        $using: rather than connecting again in each branch, which would
+        ask the server for its version and prove the credential each time:
 
-            1..3 | ForEach-Object -Parallel {
-                Import-Module Community.Zabbix
-                Connect-ZbxServer -Uri $using:uri -ApiToken $using:token
-                Get-ZbxHost -Id $_
-            }
+            $zbx = Connect-ZbxServer -Uri https://zabbix.example/ -ApiToken $token -PassThru
+            Get-ZbxHost -Name 'web-*' | ForEach-Object -Parallel {
+                Get-ZbxItem -Host $_ -Connection $using:zbx
+            } -ThrottleLimit 8
+            $job = Start-ThreadJob { Get-ZbxProblem -Connection $using:zbx }
+
+        The connection stays this runspace's: Disconnect-ZbxServer here
+        closes it once the calls in flight on it return.
 
         Closing the runspace, or Remove-Module Community.Zabbix, closes its
         connections and stops its sessions.
@@ -68,9 +73,15 @@ LONG DESCRIPTION
             Get-ZbxApiVersion                   # the current server
             Get-ZbxApiVersion -Connection dr    # the one named dr
 
+        Set-ZbxContext makes another connection the current server, by its
+        name or by the connection object:
+
+            Set-ZbxContext dr                   # dr is now the current server
+
         Disconnect-ZbxServer closes a connection (the current one when no
-        -Name is given); the current server is then none until the next
-        Connect-ZbxServer.
+        -Name is given). When it closes the current one, no other server
+        becomes current until Set-ZbxContext or Connect-ZbxServer names
+        one, so a command meant for one server never reaches another.
 
     Running sessions
         Some cmdlets start something that keeps running after they return:
@@ -121,6 +132,8 @@ EXAMPLES
         Connect-ZbxServer -Uri https://zabbix-dr.example/ -ApiToken $drToken -Name dr -NoDefault
         Get-ZbxHost -Name 'web-01'                  # current server
         Get-ZbxHost -Name 'web-01' -Connection dr   # the DR server
+        Set-ZbxContext dr                           # work on the DR server
+        Get-ZbxHost -Name 'web-01'                  # now the DR server
         Disconnect-ZbxServer -Name dr
 
 SEE ALSO
@@ -128,4 +141,5 @@ SEE ALSO
     Connect-ZbxServer
     Disconnect-ZbxServer
     Get-ZbxContext
+    Set-ZbxContext
     Start-ZbxWatch

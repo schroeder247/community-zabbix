@@ -349,7 +349,7 @@ public sealed class ConnectZbxServerCommand : ZabbixCmdlet, IZabbixTlsParameters
         }
         finally
         {
-            connection?.Dispose();
+            connection?.Close();
         }
     }
 }

@@ -19,7 +19,7 @@ public sealed class ErrorAndConfirmationTests
         Run run = shell.Invoke("Get-ZbxHost");
 
         ErrorRecord error = Assert.Single(run.Errors);
-        Assert.Equal("ZabbixApi.Permission,Community.Zabbix.PowerShell.Commands.Generated.GetHostCommand", error.FullyQualifiedErrorId);
+        Assert.Equal("ZabbixApi.Permission,Community.Zabbix.PowerShell.Commands.GetZbxHostCommand", error.FullyQualifiedErrorId);
         Assert.Equal(ErrorCategory.PermissionDenied, error.CategoryInfo.Category);
         Assert.IsType<ZabbixApiException>(error.Exception);
     }

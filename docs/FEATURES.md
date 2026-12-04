@@ -157,9 +157,10 @@ What each package and module does. To choose one, see [Key concepts](../README.m
 
 ## PowerShell modules
 
-### `Community.Zabbix` (267 cmdlets)
+### `Community.Zabbix` (268 cmdlets)
 
-- `Connect-ZbxServer` with an API token or a user name and password, and several named connections in one session.
+- `Connect-ZbxServer` with an API token or a user name and password, and several named connections in one session;
+  `Set-ZbxContext` makes one of them the current server.
 - `Get-`, `New-`, `Set-` and `Remove-` commands for every API object, with pipeline input, `-WhatIf` and `-Confirm`,
   and tab completion of names from the server.
 - Configuration export, import, comparison and testing in JSON, XML or YAML, and copies of hosts, templates and items.

@@ -286,8 +286,13 @@ public abstract class ZabbixServerCmdlet : ZabbixCmdlet
 
     private ZabbixConnection NotConnected()
     {
+        // With servers still connected (the current one was disconnected), none becomes current by itself: a command meant
+        // for one server must not reach another. The message names them.
+        string connected = string.Join(", ", ZabbixContext.Servers.Keys.Order(StringComparer.OrdinalIgnoreCase));
         ThrowTerminatingError(new ErrorRecord(
-            new InvalidOperationException("not connected to a Zabbix server: run Connect-ZbxServer first, or pass -Connection"),
+            new InvalidOperationException(connected.Length == 0
+                ? "not connected to a Zabbix server: run Connect-ZbxServer first, or pass -Connection"
+                : $"no server is current: run Set-ZbxContext with one of the connected servers ({connected}), or pass -Connection"),
             "ZabbixNotConnected", ErrorCategory.ConnectionError, null));
         return null!;
     }

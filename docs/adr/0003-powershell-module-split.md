@@ -119,7 +119,7 @@ store. Az and Microsoft.Graph ship one module per area the same way, beside one 
   name cannot stays ([powershell-binding.md](../design/powershell-binding.md), "Parameter names and aliases").
 - **`Zabbix.Proxy` carries no store.** `Start-ZbxActiveProxy -Store`, `New-ZbxProxyDataStore` and
   `Get-ZbxProxyDataStore` are removed: the session never read the store. The module no longer references EF Core, SQLite
-  or Npgsql, and has 23 cmdlets. `Zabbix` has 267 (the generated `ceprule`, `device` and `hostdashboard` commands).
+  or Npgsql, and has 23 cmdlets. `Zabbix` has 268 (the generated `ceprule`, `device` and `hostdashboard` commands).
 - **One `-Server` shape.** Every server address is `ZabbixServerNode[]`, one HA cluster tried in order; there is no
   `-Port` beside it. `Start-ZbxActiveAgent -Server` is a `ZabbixServerActive`.
 - **Smaller folders.** A module folder no longer carries PowerShell's own native files, and a staged folder no longer

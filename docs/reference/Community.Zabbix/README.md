@@ -35,6 +35,7 @@ One page per command, the same text `Get-Help <command> -Full` shows; `Get-Help 
 | [Remove-ZbxConnector](Remove-ZbxConnector.md) | Removes connectors. |
 | [Set-ZbxConnector](Set-ZbxConnector.md) | Changes a connector. |
 | [Get-ZbxContext](Get-ZbxContext.md) | Gets the session's connections and the current one. |
+| [Set-ZbxContext](Set-ZbxContext.md) | Makes a connected server the current one. |
 | [Get-ZbxCorrelation](Get-ZbxCorrelation.md) | Gets the event correlations that close problems when new events match them. |
 | [New-ZbxCorrelation](New-ZbxCorrelation.md) | Creates an event correlation. |
 | [Remove-ZbxCorrelation](Remove-ZbxCorrelation.md) | Removes event correlations. |

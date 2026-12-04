@@ -82,7 +82,7 @@ internal static class CommandSourceParser
     }
 
     // The parameters the parts of a partial class without [Cmdlet] declare, by class name: a hand-written part adds to
-    // the generated command (Commands/Generated/NewTokenCommand.Generate.cs adds New-ZbxToken -Generate).
+    // the generated command (Commands/NewZbxTokenCommand.Generate.cs adds New-ZbxToken -Generate).
     private static Dictionary<string, List<ParameterDoc>> PartialParameters(IReadOnlyList<CompilationUnitSyntax> commands, IReadOnlyDictionary<string, string> constants)
     {
         var parts = new Dictionary<string, List<ParameterDoc>>(StringComparer.Ordinal);

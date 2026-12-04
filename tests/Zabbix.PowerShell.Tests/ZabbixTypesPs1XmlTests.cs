@@ -63,6 +63,49 @@ public sealed class ZabbixTypesPs1XmlTests
     }
 
     [Fact]
+    public void Every_read_records_key_property_set_names_a_property_of_the_record()
+    {
+        // about_Types.ps1xml, PSStandardMembers: Sort-Object, Group-Object and Compare-Object with no property use the
+        // type's DefaultKeyPropertySet; without one a bare Sort-Object compares the records' text.
+        ApiDescription description = ApiDescription.Read(File.ReadAllText(SchemaPath));
+        var types = System.Xml.Linq.XDocument.Load(GeneratedTypesPath).Root!.Elements("Type").ToArray();
+        Dictionary<string, string[]> keys = types
+            .Select(type => (Name: (string)type.Element("Name")!, Key: type.Element("Members")?.Elements("MemberSet")
+                .Where(set => (string?)set.Element("Name") == "PSStandardMembers")
+                .SelectMany(set => set.Element("Members")!.Elements("PropertySet"))
+                .FirstOrDefault(set => (string?)set.Element("Name") == "DefaultKeyPropertySet")))
+            .Where(type => type.Key is not null)
+            .ToDictionary(type => type.Name, type => type.Key!.Element("ReferencedProperties")!.Elements("Name").Select(name => name.Value).ToArray());
+        string[] reads = [.. description.Types
+            .Where(t => t.Role == "read" && t.Fields.Any(f => f.Kind == "id"))
+            .Select(t => "Community.Zabbix." + (t.Name.StartsWith("Zabbix", StringComparison.Ordinal) ? t.Name : "Zabbix" + t.Name))
+            .Distinct()];
+
+        string[] offenders = [.. keys
+            .Where(key => key.Value.Length != 1 || typeof(ZabbixHost).Assembly.GetType(key.Key)?.GetProperty(key.Value[0]) is null)
+            .Select(key => key.Key + ": " + string.Join(", ", key.Value))
+            .Concat(reads.Where(read => !keys.ContainsKey(read)).Select(read => read + ": no key"))];
+
+        Assert.Empty(offenders);
+        Assert.Equal(["HostName"], keys["Community.Zabbix.ZabbixHost"]);
+        Assert.Equal(["Name"], keys["Community.Zabbix.ZabbixItem"]);
+    }
+
+    [Fact]
+    public async Task A_bare_Sort_Object_orders_hosts_by_their_name()
+    {
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("host.get", FakeZabbix.Hosts(("1", "web-03"), ("3", "web-01"), ("2", "web-02")));
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run run = shell.Invoke("Get-ZbxHost | Sort-Object | ForEach-Object HostId");
+
+        Assert.Empty(run.Errors);
+        Assert.Equal(["3", "2", "1"], run.Output.Select(o => o.ToString()));
+    }
+
+    [Fact]
     public void Import_Module_loads_Zabbix_types_ps1xml_Get_TypeData_shows_the_converter_and_the_adapter()
     {
         using Shell shell = Shell.Open();

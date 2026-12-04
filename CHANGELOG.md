@@ -479,6 +479,13 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
 - **`Bind` takes a section path** of the host's configuration, `Bind("Zabbix:PushAgents:web-01")`, bound so a reload
   reaches the options monitor. `ZabbixConfigurationSections.Listeners` names a `Zabbix:Listeners:{name}` row.
   `Community.Zabbix.Sdk` and `Community.Zabbix.Wire` reference `Microsoft.Extensions.Hosting.Abstractions`.
+- **`Set-ZbxContext`** makes a connected server the current one, by name or by the connection object. After
+  `Disconnect-ZbxServer` closes the current server no other becomes current, so a command meant for one server never
+  reaches another; the `ZabbixNotConnected` message now names the servers still connected and `Set-ZbxContext`.
+- **`[Community.Zabbix.PowerShell.ZabbixReference[...]]` casts** from a name, an id, the object or a row carrying the
+  id (`ZabbixReferenceConverter`), so a script function can declare the type a command's syntax shows.
+- **Read records have a default key property**, their name or else their id, which a bare `Sort-Object`,
+  `Group-Object` or `Compare-Object` uses.
 
 ### Changed
 
@@ -942,6 +949,17 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
 - **`zabbix.proxy.operation.duration` carries only bounded tags.** The server's address and port, the configuration
   revision and the page count are on the span only, so the histogram's series no longer grow without bound. The
   count's span tag is `zabbix.proxy.page.values`.
+- **A CSV row's yes-or-no columns bind.** On the generated `New-` and `Set-` commands, 116 `bool?` parameters
+  (`FollowRedirects`, `VerifyPeer`, `AllowTraps` and the rest) read `True`, `False`, `1` and `0` from a row's text; an
+  empty cell leaves the field unchanged, and other text is that row's error. A row's `False` bound nothing, silently.
+- **`Start-ZbxWatch -Key` checks the item key when it binds.** A key Zabbix can't read is a
+  `ParameterArgumentValidationError` naming `-Key`, where it was a raw `FormatException`.
+- **Breaking:** generated command classes are `Community.Zabbix.PowerShell.Commands.<Verb>Zbx<Noun>Command`, as the
+  hand-written ones are, and error ids change with them: `ZabbixNotConnected,Community.Zabbix.PowerShell.Commands.GetZbxHostCommand`.
+- **Breaking:** `ZabbixContext`, `ZabbixConnection` and the watch, agent and proxy session objects have no public
+  `Dispose()` or `DisposeAsync()`; their commands close them. A context disposed through `IDisposable` is replaced by
+  the next command.
+- The documents show a parallel branch or a thread job using `-Connection $using:zbx` in place of reconnecting.
 
 ### Known limitations
 

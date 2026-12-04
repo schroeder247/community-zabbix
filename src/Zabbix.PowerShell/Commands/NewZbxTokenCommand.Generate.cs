@@ -3,12 +3,12 @@
 using System.Management.Automation;
 using System.Security;
 
-namespace Community.Zabbix.PowerShell.Commands.Generated;
+namespace Community.Zabbix.PowerShell.Commands;
 
 // The hand-written part of the generated New-ZbxToken: -Generate. token.create stores a token without its secret, and
 // token.generate is the one call that answers it, once; without this switch a script must call it through
 // Invoke-ZbxApi and read the secret as a plain string.
-public sealed partial class NewTokenCommand
+public sealed partial class NewZbxTokenCommand
 {
     /// <summary>
     /// Also generates each new token's secret (<c>token.generate</c>) and adds it to the written token as the property

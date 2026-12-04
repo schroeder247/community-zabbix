@@ -115,6 +115,93 @@ public sealed class ContextTests
     }
 
     [Fact]
+    public async Task Set_ZbxContext_makes_a_connected_server_the_current_one_in_this_runspace_only()
+    {
+        await using FakeZabbix prod = await FakeZabbix.StartAsync();
+        await using FakeZabbix dr = await FakeZabbix.StartAsync();
+        dr.On("apiinfo.version", "\"8.0.0\"");
+        using Shell shell = Shell.Open();
+        using Shell other = Shell.Open();
+        foreach (Shell each in new[] { shell, other })
+        {
+            each.Connect(prod, "-Name prod");
+            each.Connect(dr, "-Name dr -NoDefault");
+        }
+
+        Run byName = shell.Invoke("Set-ZbxContext dr; Get-ZbxApiVersion");
+
+        Assert.Empty(byName.Errors);
+        Assert.Equal(new Version(8, 0, 0), (Version)Assert.Single(byName.Output).BaseObject);
+        Assert.Equal("dr", shell.Context.Current!.Name);
+        Assert.Equal("prod", other.Context.Current!.Name);
+
+        Run byObject = shell.Invoke("Set-ZbxContext -Connection $prod -PassThru", new Dictionary<string, object?> { ["prod"] = shell.Context.Servers["prod"] });
+
+        Assert.Empty(byObject.Errors);
+        Assert.Same(shell.Context, Assert.Single(byObject.Output).BaseObject);
+        Assert.Equal("prod", shell.Context.Current!.Name);
+    }
+
+    [Fact]
+    public async Task Set_ZbxContext_refuses_a_name_or_a_connection_this_runspace_does_not_hold()
+    {
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        using Shell shell = Shell.Open();
+        using Shell other = Shell.Open();
+        shell.Connect(server, "-Name prod");
+        other.Connect(server, "-Name elsewhere");
+
+        Run unknown = shell.Invoke("Set-ZbxContext dr");
+        Run foreign = shell.Invoke("Set-ZbxContext -Connection $elsewhere", new Dictionary<string, object?> { ["elsewhere"] = other.Context.Current });
+
+        // An unknown name is refused at binding, as every -Connection refuses it; another runspace's connection binds, and is not this one's.
+        Assert.StartsWith("ParameterArgumentTransformationError,", Assert.Single(unknown.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
+        Assert.StartsWith("ZabbixConnectionNotFound,", Assert.Single(foreign.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
+        Assert.Equal("prod", shell.Context.Current!.Name);
+        Assert.Equal("elsewhere", other.Context.Current!.Name);
+    }
+
+    [Fact]
+    public async Task Disconnecting_the_current_server_leaves_none_current_until_Set_ZbxContext_names_one()
+    {
+        // No other server becomes current by itself: a command meant for prod must not reach dr because prod went away.
+        await using FakeZabbix prod = await FakeZabbix.StartAsync();
+        await using FakeZabbix dr = await FakeZabbix.StartAsync();
+        dr.On("apiinfo.version", "\"8.0.0\"");
+        using Shell shell = Shell.Open();
+        shell.Connect(prod, "-Name prod");
+        shell.Connect(dr, "-Name dr -NoDefault");
+
+        Run disconnected = shell.Invoke("Disconnect-ZbxServer; Get-ZbxApiVersion");
+
+        ErrorRecord error = Assert.Single(disconnected.Errors);
+        Assert.StartsWith("ZabbixNotConnected,", error.FullyQualifiedErrorId, StringComparison.Ordinal);
+        Assert.Contains("Set-ZbxContext", error.Exception.Message, StringComparison.Ordinal);
+        Assert.Contains("dr", error.Exception.Message, StringComparison.Ordinal);
+        Assert.Null(shell.Context.Current);
+
+        Run chosen = shell.Invoke("Set-ZbxContext dr; Get-ZbxApiVersion");
+
+        Assert.Empty(chosen.Errors);
+        Assert.Equal(new Version(8, 0, 0), (Version)Assert.Single(chosen.Output).BaseObject);
+    }
+
+    [Fact]
+    public async Task A_context_disposed_through_its_interface_is_replaced_and_the_next_connect_works()
+    {
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+        ((IDisposable)shell.Context).Dispose();
+
+        shell.Connect(server);
+        Run version = shell.Invoke("Get-ZbxApiVersion");
+
+        Assert.Empty(version.Errors);
+        Assert.Single(version.Output);
+    }
+
+    [Fact]
     public async Task Reconnecting_under_a_name_closes_the_old_connection()
     {
         await using FakeZabbix server = await FakeZabbix.StartAsync();

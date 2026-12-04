@@ -78,7 +78,7 @@ public sealed class StartZbxActiveProxyCommand : ZabbixWireCmdlet
         if (TryRun(cancellationToken => ZabbixActiveProxySession.StartAsync(Name, ProxyName, nodes, RefreshInterval, connection, time, cancellationToken), out ZabbixActiveProxySession? session, Name)
             && !ZabbixContext.Sessions.TryAdd(session!))
         {
-            TryRun(async _ => await session!.DisposeAsync().ConfigureAwait(false), Name);
+            TryRun(async _ => await ((IAsyncDisposable)session!).DisposeAsync().ConfigureAwait(false), Name);
             WriteError(new ErrorRecord(new InvalidOperationException($"an active-proxy session named '{Name}' is already running"), "ZabbixActiveProxyNameInUse", ErrorCategory.ResourceExists, Name));
             return;
         }

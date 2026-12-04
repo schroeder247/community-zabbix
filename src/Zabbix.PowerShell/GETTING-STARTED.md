@@ -61,8 +61,8 @@ Major  Minor  Build  Revision
   commands that use it ask the API for the active HA node.
 - A credential the server refuses ends the command with an error and adds no connection: `ZabbixApi.SessionTerminated` for an unknown token,
   and `ZabbixApi.LoginFailed` for a wrong password.
-- The connection belongs to this runspace. A job or a `ForEach-Object -Parallel` branch connects on its own
-  (`Get-Help about_Community.Zabbix_Sessions`).
+- The connection belongs to this runspace. A job or a `ForEach-Object -Parallel` branch starts unconnected: pass the connection in
+  (`-Connection $using:zbx`, with `$zbx` from `Connect-ZbxServer -PassThru`) instead of connecting again (`Get-Help about_Community.Zabbix_Sessions`).
 
 No token yet? Log in with `-Credential`, which works for the whole walk-through. `New-ZbxToken -Generate` then makes a token. Its `Secret` property
 holds the secret as a `SecureString`, and the server shows it only this once.
@@ -220,7 +220,7 @@ catch {
 ```
 
 ```text
-ZabbixApi.Validation,Community.Zabbix.PowerShell.Commands.Generated.NewHostGroupCommand
+ZabbixApi.Validation,Community.Zabbix.PowerShell.Commands.NewZbxHostGroupCommand
 hostgroup.create: Invalid params. Host group "Web servers" already exists.
 ```
 

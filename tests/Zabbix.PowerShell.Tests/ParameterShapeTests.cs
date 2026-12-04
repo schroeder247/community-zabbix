@@ -451,6 +451,21 @@ public sealed class ParameterShapeTests
     }
 
     [Fact]
+    public void Every_Boolean_parameter_bound_by_property_name_reads_a_rows_text()
+    {
+        // docs/design/powershell-binding.md, "Switches and Booleans from text": an Import-Csv row carries True or False as
+        // text, which the binder converts to no bool?, so without the transformation the column bound nothing, silently.
+        string[] offenders = [.. Parameters()
+            .Where(parameter => parameter.Parameter.PropertyType == typeof(bool?)
+                && parameter.Parameter.GetCustomAttributes<ParameterAttribute>(true).Any(use => use.ValueFromPipelineByPropertyName)
+                && parameter.Parameter.GetCustomAttribute<ZabbixBooleanTextAttribute>() is null)
+            .Select(parameter => $"{parameter.Cmdlet.Name} -{parameter.Parameter.Name}")];
+
+        Assert.Empty(offenders);
+        Assert.NotNull(typeof(Commands.SetZbxItemCommand).GetProperty("FollowRedirects")!.GetCustomAttribute<ZabbixBooleanTextAttribute>());
+    }
+
+    [Fact]
     public void A_duration_is_a_TimeSpan_read_as_seconds_and_a_time_is_a_DateTimeOffset_read_as_a_date()
     {
         // No -FooSeconds int beside a TimeSpan sibling, and every TimeSpan or DateTimeOffset
@@ -472,17 +487,18 @@ public sealed class ParameterShapeTests
         // grammars that a command takes as the parameter of its name is a string, converted by ZabbixTextAttribute<T> and
         // checked by ValidateZabbixTextAttribute<T> for the member's own type: a typed parameter would read an unquoted 90d
         // as the number 90. New-ZbxHost's one-interface shorthand takes the interface's port the same way, and the commands
-        // that send a value to an item take its -Key the same way (Copy-ZbxItem's list of keys is checked, not converted).
+        // that send a value to an item or watch one take its -Key the same way (Copy-ZbxItem's list of keys is checked, not converted).
         (Type Cmdlet, string Name, Type Grammar)[] expected = [.. ModuleUnderTest.AllCmdlets
             .SelectMany(cmdlet => RequestOf(cmdlet) is { } record
                 ? record.GetProperties().Select(member => (cmdlet, member.Name, Grammar: GrammarOf(member.PropertyType)))
                     .Where(member => member.Grammar is not null && cmdlet.GetProperty(member.Name)?.GetCustomAttributes<ParameterAttribute>().Any() == true)
                     .Select(member => (cmdlet, member.Name, member.Grammar!))
                 : [])
-            .Append((typeof(Commands.Generated.NewHostCommand), "InterfacePort", typeof(ZabbixPort)))
+            .Append((typeof(Commands.NewZbxHostCommand), "InterfacePort", typeof(ZabbixPort)))
             .Append((typeof(Commands.SendZbxDataCommand), "Key", typeof(ZabbixItemKey)))
             .Append((typeof(Commands.SendZbxHistoryCommand), "Key", typeof(ZabbixItemKey)))
-            .Append((typeof(Commands.WriteZbxPassiveProxyHistoryCommand), "Key", typeof(ZabbixItemKey)))];
+            .Append((typeof(Commands.WriteZbxPassiveProxyHistoryCommand), "Key", typeof(ZabbixItemKey)))
+            .Append((typeof(Commands.StartZbxWatchCommand), "Key", typeof(ZabbixItemKey)))];
         (Type Cmdlet, string Name, Type Grammar)[] carried = [.. Parameters()
             .Select(parameter => (parameter.Cmdlet, parameter.Parameter.Name, Grammar: Generic(parameter.Parameter, typeof(ZabbixTextAttribute<>))))
             .Where(parameter => parameter.Grammar is not null)
@@ -496,12 +512,12 @@ public sealed class ParameterShapeTests
             .Select(member => $"{member.Cmdlet.Name} -{member.Name} ({member.Grammar.Name})")];
 
         Assert.Empty(offenders);
-        Assert.Contains((typeof(Commands.Generated.NewItemCommand), "TrapperHosts", typeof(ZabbixPeer)), expected);
-        Assert.Contains((typeof(Commands.Generated.SetItemCommand), "Key", typeof(ZabbixItemKey)), expected);
-        Assert.Contains((typeof(Commands.Generated.NewHttpTestStepCommand), "Timeout", typeof(ZabbixDuration)), expected);
+        Assert.Contains((typeof(Commands.NewZbxItemCommand), "TrapperHosts", typeof(ZabbixPeer)), expected);
+        Assert.Contains((typeof(Commands.SetZbxItemCommand), "Key", typeof(ZabbixItemKey)), expected);
+        Assert.Contains((typeof(Commands.NewZbxHttpTestStepCommand), "Timeout", typeof(ZabbixDuration)), expected);
         Assert.Contains((typeof(Commands.SetZbxHousekeepingCommand), "CompressOlder", typeof(ZabbixDuration)), expected);
         Assert.Contains((typeof(Commands.NewZbxHttpTestCommand), "Delay", typeof(ZabbixDuration)), expected);
-        Assert.Contains((typeof(Commands.Generated.SetHostInterfaceCommand), "Port", typeof(ZabbixPort)), expected);
+        Assert.Contains((typeof(Commands.SetZbxHostInterfaceCommand), "Port", typeof(ZabbixPort)), expected);
     }
 
     // The request record a command's parameters fill: a generated New-'s create request, a generated or singleton Set-'s

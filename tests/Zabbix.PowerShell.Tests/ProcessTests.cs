@@ -80,7 +80,7 @@ public sealed class ProcessTests
 
         Assert.True(exit == 0, output);
         string[] lines = output.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        Assert.Equal(["267", "Default", "7.0.31", "0", "0"], lines);   // 267 cmdlets, no alias; no host, listener or EF assembly
+        Assert.Equal(["268", "Default", "7.0.31", "0", "0"], lines);   // 268 cmdlets, no alias; no host, listener or EF assembly
     }
 
     [Theory]

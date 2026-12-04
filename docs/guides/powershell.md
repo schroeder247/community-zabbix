@@ -25,7 +25,7 @@ Get-ZbxHost -Name web-01 | Show-ZbxPage                  # the host's page in th
 
 | Module | Commands | What it holds |
 | --- | --- | --- |
-| `Community.Zabbix` | 267 | The per-runspace context, the generated object commands, the admin, `Send-ZbxData`, `Get-ZbxAgentItem`, history, watch, and configuration commands, and `Show-ZbxPage` |
+| `Community.Zabbix` | 268 | The per-runspace context, the generated object commands, the admin, `Send-ZbxData`, `Get-ZbxAgentItem`, history, watch, and configuration commands, and `Show-ZbxPage` |
 | `Community.Zabbix.Agent` | 20 | Active and passive agent sessions, scriptblock item handlers, and agent-host provisioning |
 | `Community.Zabbix.Proxy` | 23 | Active and passive proxy sessions, the proxy protocol's builders, and the connector stream |
 
@@ -39,6 +39,7 @@ Get-ZbxHost -Name web-01 | Show-ZbxPage                  # the host's page in th
 ```powershell
 Connect-ZbxServer -Uri https://zabbix-dr.example/ -ApiToken $drToken -Name dr -NoDefault
 Get-ZbxHost -Name web-01 -Connection dr        # one call against another server
+Set-ZbxContext dr                              # dr is now the current server
 Get-ZbxContext                                 # the connections, the current one, the running sessions
 ```
 
@@ -56,9 +57,16 @@ authenticated read, and adds the connection. A refused token or password ends th
 | `-MaximumRetryCount`, `-RetryIntervalSec` | How many times an API request that failed is sent again, and how many seconds apart, as `Invoke-RestMethod` takes them. See [Retry a failed call](#retry-a-failed-call). |
 | `-TimeoutSec` | How long one try of an API request may take. The default is 10 seconds. |
 
-- Each runspace has its own context. A job, a `ForEach-Object -Parallel` branch, or another runspace fails with `ZabbixNotConnected` until it
-  connects itself.
-- `Disconnect-ZbxServer` closes one connection. Closing the runspace or `Remove-Module Community.Zabbix` closes them all and stops the runspace's
+- `Set-ZbxContext` makes another connection the current server, by its name or by the connection object.
+- Each runspace has its own context. A job, a `ForEach-Object -Parallel` branch, or another runspace starts unconnected. Pass the connection in
+  with `$using:` rather than connecting again in each branch:
+
+  ```powershell
+  $zbx = Connect-ZbxServer -Uri https://zabbix.example/ -ApiToken $token -PassThru
+  Get-ZbxHost -Name 'web-*' | ForEach-Object -Parallel { Get-ZbxItem -Host $_ -Connection $using:zbx } -ThrottleLimit 8
+  $job = Start-ThreadJob { Get-ZbxProblem -Connection $using:zbx }
+  ```
+- `Disconnect-ZbxServer` closes one connection. When it closes the current one, no other becomes current until `Set-ZbxContext` names one. Closing the runspace or `Remove-Module Community.Zabbix` closes them all and stops the runspace's
   sessions.
 - `Get-ZbxApiInfo` and `Get-ZbxServerInfo` say what a connection talks to: its name, endpoint, and authentication, and the server's API version.
 
@@ -97,6 +105,8 @@ Remove-ZbxHost -Id 10084
 - A parameter the connected server's version doesn't have fails before the call is sent.
 - `-AdditionalProperty`, on every generated `New-` and `Set-`, adds any field the command has no parameter for. It's merged last and wins over a named
   parameter. A `$null` value takes the field out of the request.
+- `Import-Csv` rows bind by column name, one object per row. A column for a yes-or-no field (`FollowRedirects`) or a switch (`ManualClose`)
+  takes `True`, `False`, `1` or `0`; an empty cell leaves the field as it is, and other text is that row's error.
 - Hashtables bind as a cast (`[Community.Zabbix.ZabbixHostGroupCreateRequest]@{ name = 'Databases' }`), as an argument, and nested at any depth. A piped
   hashtable binds nothing: pipe a `[pscustomobject]`, or splat the hashtable.
 
@@ -110,7 +120,8 @@ Remove-ZbxHost -Id 10084
 ## Handle errors
 
 A failed API call is a non-terminating error whose `FullyQualifiedErrorId` starts with `ZabbixApi.<Kind>`, such as `ZabbixApi.Validation` or
-`ZabbixApi.PermissionOrNotFound`. Branch on the kind, not the message. `Get-ZbxError` lists the recent ones.
+`ZabbixApi.PermissionOrNotFound`, and ends with the command's class, named for the command (`Community.Zabbix.PowerShell.Commands.GetZbxHostCommand`).
+Branch on the kind, not the message. `Get-ZbxError` lists the recent ones.
 
 ### Retry a failed call
 

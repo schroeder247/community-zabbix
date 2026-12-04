@@ -98,7 +98,7 @@ public sealed class StartZbxActiveAgentCommand : ZabbixAgentSessionCommand
         if (TryRun(cancellationToken => ZabbixAgentSession.StartActiveAsync(Name, Configure, plugins, pluginSettings, Handler, time, cancellationToken), out ZabbixAgentSession? session, Name)
             && !ZabbixContext.Sessions.TryAdd(session!))
         {
-            TryRun(async cancellationToken => { await session!.DisposeAsync().ConfigureAwait(false); return true; }, out _, Name);
+            TryRun(async cancellationToken => { await ((IAsyncDisposable)session!).DisposeAsync().ConfigureAwait(false); return true; }, out _, Name);
             WriteError(new ErrorRecord(new InvalidOperationException($"an agent session named '{Name}' is already running"), "ZabbixAgentNameInUse", ErrorCategory.ResourceExists, Name));
             return;
         }

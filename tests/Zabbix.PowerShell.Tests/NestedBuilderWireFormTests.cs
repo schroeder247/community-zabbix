@@ -20,8 +20,6 @@ namespace Community.Zabbix.PowerShell.Tests;
 /// </summary>
 public sealed class NestedBuilderWireFormTests
 {
-    private const string Generated = "Community.Zabbix.PowerShell.Commands.Generated";
-
     /// <summary>Every generated builder, with the record it is modelled on (its <c>Contract</c>).</summary>
     public static TheoryData<string> Builders()
     {
@@ -32,7 +30,7 @@ public sealed class NestedBuilderWireFormTests
 
     private static IEnumerable<Type> BuilderTypes()
         => typeof(ZabbixCmdlet).Assembly.GetTypes()
-            .Where(t => t.Namespace == Generated && t.GetProperty("Contract", BindingFlags.NonPublic | BindingFlags.Static) is not null)
+            .Where(t => ModuleUnderTest.IsGenerated(t) && t.GetProperty("Contract", BindingFlags.NonPublic | BindingFlags.Static) is not null)
             .OrderBy(t => t.Name, StringComparer.Ordinal);
 
     [Fact]

@@ -49,6 +49,32 @@ public sealed class ModulePublicApiTests
         if (module == "Community.Zabbix.PowerShell") Assert.Contains("Community.Zabbix.Diagnostics.ZabbixLayerTelemetry", plumbing);   // the scan sees an internal use
     }
 
+    [Fact]
+    public void No_object_a_command_writes_can_be_disposed_by_a_method_of_its_own()
+    {
+        // (Get-ZbxContext).Dispose() closed the runspace's context and left it in place, so the next Connect-ZbxServer
+        // failed with ObjectDisposedException; a session disposed this way stayed listed. Each is closed by its command
+        // (Disconnect-ZbxServer, Stop-ZbxWatch, ...), and its IDisposable is the module's, implemented explicitly.
+        Type[] written = [.. ModuleUnderTest.AllCmdlets
+            .SelectMany(type => type.GetCustomAttributes<System.Management.Automation.OutputTypeAttribute>(true))
+            .SelectMany(output => output.Type)
+            .Select(name => name.Type)
+            .OfType<Type>()
+            .Distinct()];
+        string[] offenders = [.. written
+            .Where(type => type.GetMethod("Dispose", BindingFlags.Public | BindingFlags.Instance, Type.EmptyTypes) is not null
+                || type.GetMethod("DisposeAsync", BindingFlags.Public | BindingFlags.Instance, Type.EmptyTypes) is not null)
+            .Select(type => type.FullName!)];
+
+        Assert.Empty(offenders);
+        Assert.Contains(typeof(ZabbixContext), written);
+        Assert.Contains(typeof(ZabbixConnection), written);
+        Assert.Contains(typeof(Commands.ZabbixWatch), written);
+        Assert.Contains(typeof(Commands.ZabbixAgentSession), written);
+        Assert.Contains(typeof(Commands.ZabbixActiveProxySession), written);
+        Assert.Contains(typeof(Commands.ZabbixPassiveProxySession), written);
+    }
+
     // Every type and member of Community.Zabbix.Abstractions the module references that a caller outside the family could not:
     // a type that is not visible, or a member whose every overload is neither public nor protected.
     private static (List<string> Plumbing, List<string> Offenders) InternalUses(string module)

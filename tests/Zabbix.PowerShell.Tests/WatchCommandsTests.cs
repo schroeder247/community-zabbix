@@ -44,6 +44,23 @@ public sealed class WatchCommandsTests
     }
 
     [Fact]
+    public async Task A_key_Zabbix_cannot_read_is_refused_at_binding_naming_the_parameter()
+    {
+        // The key went unchecked to the SDK, whose FormatException left ProcessRecord raw.
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("item.get", "[]").On("host.get", FakeZabbix.Hosts(("10084", "web-01")));
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run run = shell.Invoke("Start-ZbxWatch probe web-01 'a[b' -Confirm:$false; @(Get-ZbxWatch).Count");
+
+        System.Management.Automation.ErrorRecord error = Assert.Single(run.Errors);
+        Assert.StartsWith("ParameterArgumentValidationError,", error.FullyQualifiedErrorId, StringComparison.Ordinal);
+        Assert.Contains("Key", error.ToString(), StringComparison.Ordinal);
+        Assert.Equal(0, Assert.Single(run.Output).BaseObject);
+    }
+
+    [Fact]
     public async Task A_second_watch_of_the_same_name_is_refused_the_first_keeps_running()
     {
         await using FakeZabbix server = await FakeZabbix.StartAsync();

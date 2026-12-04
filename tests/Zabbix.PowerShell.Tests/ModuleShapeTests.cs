@@ -40,7 +40,7 @@ public sealed partial class ModuleShapeTests
         string[] all = [.. Cmdlets.Select(type => type.GetCustomAttribute<CmdletAttribute>()!).Select(c => $"{c.VerbName}-{c.NounName}")];
 
         Assert.Equal(all.Length, all.Distinct(StringComparer.OrdinalIgnoreCase).Count());
-        Assert.Equal((267, 21, 22), (ModuleUnderTest.Zabbix.Cmdlets.Count(), ModuleUnderTest.Agent.Cmdlets.Count(), ModuleUnderTest.Proxy.Cmdlets.Count()));
+        Assert.Equal((268, 21, 22), (ModuleUnderTest.Zabbix.Cmdlets.Count(), ModuleUnderTest.Agent.Cmdlets.Count(), ModuleUnderTest.Proxy.Cmdlets.Count()));
     }
 
     [Fact]
@@ -206,7 +206,7 @@ public sealed partial class ModuleShapeTests
         // case either way, in the emitter). The entity's own id option is exempt: its plural already equals the
         // wire field -Id itself binds.
         MethodInfo ofMethod = typeof(ZabbixEntities).GetMethod(nameof(ZabbixEntities.Of))!;
-        Type[] generatedGetCommands = [.. Cmdlets.Where(type => type.Namespace == "Community.Zabbix.PowerShell.Commands.Generated"
+        Type[] generatedGetCommands = [.. Cmdlets.Where(type => ModuleUnderTest.IsGenerated(type)
             && type.BaseType is { IsGenericType: true } baseType && baseType.GetGenericTypeDefinition() == typeof(ZabbixGetCmdlet<,>))];
         Assert.NotEmpty(generatedGetCommands);
 
@@ -242,6 +242,20 @@ public sealed partial class ModuleShapeTests
         Assert.All(Cmdlets, type => Assert.True(typeof(ZabbixCmdlet).IsAssignableFrom(type), $"{type.Name} does not derive ZabbixCmdlet"));
         Assert.All(Cmdlets, type => Assert.Contains(type.GetCustomAttribute<CmdletAttribute>()!.VerbName, approved));
         Assert.All(Cmdlets, type => Assert.StartsWith("Zbx", type.GetCustomAttribute<CmdletAttribute>()!.NounName, StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Every_cmdlet_class_is_named_for_its_command_in_the_commands_namespace()
+    {
+        // An error id is "<id>,<the class's full name>", stable for the product's life: a class named for its command
+        // (Get-ZbxHost is Community.Zabbix.PowerShell.Commands.GetZbxHostCommand, generated or hand-written) keeps its ids
+        // when a command moves between the two.
+        string[] offenders = [.. Cmdlets
+            .Where(type => type.GetCustomAttribute<CmdletAttribute>() is { } cmdlet
+                && type.FullName != "Community.Zabbix.PowerShell.Commands." + cmdlet.VerbName + cmdlet.NounName + "Command")
+            .Select(type => type.FullName!)];
+
+        Assert.Empty(offenders);
     }
 
     private static Hashtable ReadManifest(string path)

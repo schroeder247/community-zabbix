@@ -235,4 +235,40 @@ public sealed class ReferenceFieldTests
         Assert.Empty(run.Errors);
         Assert.Equal("1", Assert.Single(server.ParamsOf("user.create")).GetProperty("roleid").GetString());
     }
+
+    [Theory]
+    [InlineData("'web-01'", null, "web-01")]
+    [InlineData("'10084'", 10084UL, null)]
+    [InlineData("10084", 10084UL, null)]
+    [InlineData("[pscustomobject]@{ HostId = 7 }", 7UL, null)]
+    public void A_reference_casts_from_a_name_an_id_or_a_row_carrying_the_id(string value, ulong? id, string? name)
+    {
+        using Shell shell = Shell.Open();
+
+        Run run = shell.Invoke($"[Community.Zabbix.PowerShell.ZabbixReference[Community.Zabbix.ZabbixHost]]({value})");
+
+        Assert.Empty(run.Errors);
+        var reference = Assert.IsType<ZabbixReference<ZabbixHost>>(Assert.Single(run.Output).BaseObject);
+        Assert.Equal(id, reference.Id);
+        Assert.Equal(name, reference.Name);
+    }
+
+    [Fact]
+    public async Task A_script_function_takes_a_reference_by_name_or_by_the_object()
+    {
+        // The type is in every syntax line, so a function that wraps a command declares it and takes what the command takes.
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("host.get", FakeZabbix.Hosts(("10084", "web-01")));
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run run = shell.Invoke("""
+            function Show-Target { param([Community.Zabbix.PowerShell.ZabbixReference[Community.Zabbix.ZabbixHost]] $Target) "$Target" }
+            Show-Target web-01
+            Show-Target (Get-ZbxHost -Id 10084)
+            """);
+
+        Assert.Empty(run.Errors);
+        Assert.Equal(["'web-01'", "10084"], run.Output.Select(o => o.ToString()));
+    }
 }

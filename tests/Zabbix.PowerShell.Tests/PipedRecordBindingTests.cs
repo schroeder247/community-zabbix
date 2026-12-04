@@ -16,7 +16,7 @@ public sealed class PipedRecordBindingTests
 {
     /// <summary>Every generated <c>New-</c> and <c>Set-</c>.</summary>
     public static TheoryData<string> ChangeCommands { get; } = [.. ModuleUnderTest.Zabbix.Cmdlets
-        .Where(type => type.Namespace == "Community.Zabbix.PowerShell.Commands.Generated" && IsChange(type))
+        .Where(type => ModuleUnderTest.IsGenerated(type) && IsChange(type))
         .Select(type => type.GetCustomAttribute<CmdletAttribute>()!)
         .Select(cmdlet => $"{cmdlet.VerbName}-{cmdlet.NounName}")
         .Order(StringComparer.Ordinal)];
@@ -236,6 +236,27 @@ public sealed class PipedRecordBindingTests
         JsonElement[] updates = [.. Assert.Single(server.ParamsOf("trigger.update")).EnumerateArray()];
         Assert.Equal("1:1 2:0 3:- 4:1 5:0", string.Join(' ', updates.Select(update => update.GetProperty("triggerid").GetString()
             + ":" + (update.TryGetProperty("manual_close", out JsonElement manualClose) ? manualClose.ToString() : "-"))));
+    }
+
+    [Fact]
+    public async Task A_Boolean_field_from_csv_text_binds_as_given_an_empty_cell_as_not_given_and_other_text_as_that_rows_error()
+    {
+        // Import-Csv gives text, and the binder converts no text to a bool?: a row's False bound nothing, silently, so the
+        // item kept the server's value whatever the column said.
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("item.update", """{"itemids":["1","2","3","4","5"]}""");
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run run = shell.Invoke("""
+            "ItemId,FollowRedirects,Description`n1,True`n2,False`n3,,x`n4,0`n5,1`n6,maybe,y" | ConvertFrom-Csv | Set-ZbxItem -Confirm:$false
+            """);
+
+        ErrorRecord error = Assert.Single(run.Errors);
+        Assert.Contains("maybe", error.ToString(), StringComparison.Ordinal);
+        JsonElement[] updates = [.. Assert.Single(server.ParamsOf("item.update")).EnumerateArray()];
+        Assert.Equal("1:1 2:0 3:- 4:0 5:1", string.Join(' ', updates.Select(update => update.GetProperty("itemid").GetString()
+            + ":" + (update.TryGetProperty("follow_redirects", out JsonElement follow) ? follow.ToString() : "-"))));
     }
 
     [Fact]

@@ -96,7 +96,7 @@ public sealed class StartZbxPassiveProxyCommand : ZabbixTlsCmdlet
         if (TryRun(cancellationToken => ZabbixPassiveProxySession.StartAsync(Name, Configure, time, cancellationToken), out ZabbixPassiveProxySession? session, Name)
             && !ZabbixContext.Sessions.TryAdd(session!))
         {
-            TryRun(async _ => await session!.DisposeAsync().ConfigureAwait(false), Name);
+            TryRun(async _ => await ((IAsyncDisposable)session!).DisposeAsync().ConfigureAwait(false), Name);
             WriteError(new ErrorRecord(new InvalidOperationException($"a passive-proxy session named '{Name}' is already running"), "ZabbixPassiveProxyNameInUse", ErrorCategory.ResourceExists, Name));
             return;
         }

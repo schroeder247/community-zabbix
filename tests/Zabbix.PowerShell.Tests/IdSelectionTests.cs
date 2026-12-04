@@ -18,7 +18,7 @@ namespace Community.Zabbix.PowerShell.Tests;
 public sealed class IdSelectionTests
 {
     private static readonly Type[] GeneratedGetCommands = [.. typeof(ZabbixCmdlet).Assembly.GetExportedTypes()
-        .Where(type => !type.IsAbstract && type.Namespace == "Community.Zabbix.PowerShell.Commands.Generated"
+        .Where(type => !type.IsAbstract && ModuleUnderTest.IsGenerated(type)
             && type.BaseType is { IsGenericType: true } baseType && baseType.GetGenericTypeDefinition() == typeof(ZabbixGetCmdlet<,>))];
 
     [Fact]

@@ -11,7 +11,8 @@ namespace Community.Zabbix.Generator;
 /// <c>role: request/nested-request/get</c> record registers <c>Zabbix.PowerShell.ZabbixRecordConverter</c> as its
 /// <c>&lt;TypeConverter&gt;</c>, so a bare hashtable binds to it through PowerShell's own parameter binder; each
 /// <c>role: read</c> record registers <c>Zabbix.PowerShell.ZabbixAdditionalFieldsAdapter</c> as its
-/// <c>&lt;TypeAdapter&gt;</c>, so <c>$result.newfield</c> reads a wire field the record does not model.
+/// <c>&lt;TypeAdapter&gt;</c>, so <c>$result.newfield</c> reads a wire field the record does not model, and a
+/// <c>DefaultKeyPropertySet</c>, the property a bare <c>Sort-Object</c>, <c>Group-Object</c> or <c>Compare-Object</c> uses.
 /// </summary>
 /// <remarks>A pure function of <see cref="ApiDescription"/>, called by the build-time writer
 /// (<c>tools/Zabbix.PowerShell.HelpGen</c>), which reads the description text rather than reflecting over the assembly
@@ -28,12 +29,17 @@ internal static class ZabbixTypesEmitter
         var bound = new SortedSet<string>(StringComparer.Ordinal);
         var adapted = new SortedSet<string>(StringComparer.Ordinal);
         var members = new SortedDictionary<string, List<XElement>>(StringComparer.Ordinal);
+        Dictionary<string, ServiceDescription> services = description.Services
+            .GroupBy(s => s.Object, StringComparer.Ordinal)
+            .ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
         foreach (TypeDescription type in description.Types)
         {
             string full = "Community.Zabbix." + (type.Name.StartsWith("Zabbix", StringComparison.Ordinal) ? type.Name : "Zabbix" + type.Name);
             if (type.Role is "request" or "nested-request" or "get") bound.Add(full);
             else if (type.Role == "read" && type.ExtensionData) adapted.Add(full);
-            if (type.Role is "read" or "nested-read" && ShellMembers(type) is { Count: > 0 } extra) members[full] = extra;
+            List<XElement> extra = type.Role is "read" or "nested-read" ? ShellMembers(type) : [];
+            if (type.Role == "read" && KeyOf(type, services) is { } key) extra.Add(KeySet(key));
+            if (extra.Count > 0) members[full] = extra;
         }
         var types = new XElement("Types",
             bound.Select(name => new XElement("Type",
@@ -267,6 +273,22 @@ internal static class ZabbixTypesEmitter
         if ((name ?? id) is { } only) return "[string]$this." + only.Name;
         return null;
     }
+
+    // The property a read record is told apart by (about_Types.ps1xml, PSStandardMembers): the name the cmdlets select
+    // and resolve by, or the id where the record has no name, as the table view's first columns are. Without it a bare
+    // Sort-Object compares the records' text.
+    private static FieldDescription? KeyOf(TypeDescription type, Dictionary<string, ServiceDescription> services)
+        => ZabbixCmdletEmitter.EntityNameField(type.Object ?? string.Empty, type)
+            ?? (type.Object is { } apiObject && services.TryGetValue(apiObject, out ServiceDescription? service)
+                ? ZabbixCmdletEmitter.EntityIdField(service, type)
+                : type.Fields.FirstOrDefault(f => f.Kind == "id"));
+
+    private static XElement KeySet(FieldDescription key)
+        => new("MemberSet",
+            new XElement("Name", "PSStandardMembers"),
+            new XElement("Members", new XElement("PropertySet",
+                new XElement("Name", "DefaultKeyPropertySet"),
+                new XElement("ReferencedProperties", new XElement("Name", key.Name)))));
 
     private static XElement Alias(string name, string referenced)
         => new("AliasProperty", new XElement("Name", name), new XElement("ReferencedMemberName", referenced));

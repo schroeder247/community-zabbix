@@ -309,7 +309,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         if (!emitGet && !emitNew && !emitSet && !emitRemove) return null;
 
         var code = new StringBuilder(Header("Generated <c>Get</c>/<c>New</c>/<c>Set</c>/<c>Remove</c> for <c>" + service.Object + "</c>."));
-        code.Append("namespace Community.Zabbix.PowerShell.Commands.Generated;\n\n");
+        code.Append("namespace Community.Zabbix.PowerShell.Commands;\n\n");
         code.Append("using global::Community.Zabbix.PowerShell;\n\n");
 
         if (emitGet) EmitGet(code, service, entity);
@@ -372,7 +372,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         code.Append("[global::System.Management.Automation.Cmdlet(global::System.Management.Automation.VerbsCommon.Get, \"Zbx").Append(entity.Noun).Append("\", DefaultParameterSetName = ZabbixParameterSets.All, SupportsPaging = true)]\n");
         // -CountOutput writes the count, a long, in place of the objects (Learn RC04: the types a cmdlet writes).
         code.Append("[global::System.Management.Automation.OutputType(typeof(").Append(get.EntityType).Append("), typeof(long))]\n");
-        code.Append("public sealed class Get").Append(entity.Noun).Append("Command : ZabbixGetCmdlet<").Append(get.EntityType).Append(", ").Append(get.ParametersType).Append(">\n{\n");
+        code.Append(GeneratedCode).Append("public sealed class GetZbx").Append(entity.Noun).Append("Command : ZabbixGetCmdlet<").Append(get.EntityType).Append(", ").Append(get.ParametersType).Append(">\n{\n");
         EmitGetSelection(code, get);
         // Every *ids option the .get parameters carry becomes a filter parameter here, except the entity's own id (its
         // plural already equals entity.IdField + "s" — -Id already covers it). One that names a known entity becomes a
@@ -668,8 +668,8 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         EmitNewHelp(code, service, entity, parameters, siblingNames);
         code.Append("[global::System.Management.Automation.Cmdlet(global::System.Management.Automation.VerbsCommon.New, \"Zbx").Append(entity.Noun).Append("\", DefaultParameterSetName = ZabbixParameterSets.Fields, SupportsShouldProcess = true, ConfirmImpact = global::System.Management.Automation.ConfirmImpact.Medium)]\n");
         code.Append("[global::System.Management.Automation.OutputType(typeof(").Append(entityType).Append("))]\n");
-        // Partial: a hand-written part may add to a generated New- (Commands/Generated/NewTokenCommand.Generate.cs).
-        code.Append("public sealed partial class New").Append(entity.Noun).Append("Command : ZabbixNewCmdlet<").Append(entityType).Append(">\n{\n");
+        // Partial: a hand-written part may add to a generated New- (Commands/NewZbxTokenCommand.Generate.cs).
+        code.Append(GeneratedCode).Append("public sealed partial class NewZbx").Append(entity.Noun).Append("Command : ZabbixNewCmdlet<").Append(entityType).Append(">\n{\n");
         Dictionary<FieldDescription, int> positions = CreatePositions(entity, parameters);
         foreach ((FieldDescription field, ParamInfo info) in parameters)
             EmitParameter(code, service.Object, field, info, siblingNames, create: true, position: positions.TryGetValue(field, out int at) ? at : null);
@@ -977,7 +977,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         EmitSetHelp(code, service, entity, parameters, siblingNames);
         code.Append("[global::System.Management.Automation.Cmdlet(global::System.Management.Automation.VerbsCommon.Set, \"Zbx").Append(entity.Noun).Append("\", DefaultParameterSetName = ZabbixParameterSets.Pipeline, SupportsShouldProcess = true, ConfirmImpact = global::System.Management.Automation.ConfirmImpact.Medium)]\n");
         code.Append("[global::System.Management.Automation.OutputType(typeof(").Append(entityType).Append("))]\n");
-        code.Append("public sealed class Set").Append(entity.Noun).Append("Command : ZabbixSetCmdlet<").Append(entityType).Append(", ").Append(requestType).Append(">\n{\n");
+        code.Append(GeneratedCode).Append("public sealed class SetZbx").Append(entity.Noun).Append("Command : ZabbixSetCmdlet<").Append(entityType).Append(", ").Append(requestType).Append(">\n{\n");
         EmitTargetSelection(code, service, entity, entityType, "change", "changed");
         // The object's own name field is -NewName, named only (a second positional argument that renames is what Set-
         // took before; Rename-Item's -NewName is PowerShell's word for it): -Name selects, as on Get-.
@@ -1033,7 +1033,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         string entityType = "global::Community.Zabbix." + Prefixed(entity.Read.Name);
         EmitRemoveHelp(code, service, entity);
         code.Append("[global::System.Management.Automation.Cmdlet(global::System.Management.Automation.VerbsCommon.Remove, \"Zbx").Append(entity.Noun).Append("\", DefaultParameterSetName = ZabbixParameterSets.Pipeline, SupportsShouldProcess = true, ConfirmImpact = global::System.Management.Automation.ConfirmImpact.High)]\n");
-        code.Append("public sealed class Remove").Append(entity.Noun).Append("Command : ZabbixRemoveCmdlet<").Append(entityType).Append(">\n{\n");
+        code.Append(GeneratedCode).Append("public sealed class RemoveZbx").Append(entity.Noun).Append("Command : ZabbixRemoveCmdlet<").Append(entityType).Append(">\n{\n");
         EmitTargetSelection(code, service, entity, entityType, "delete", "deleted");
         code.Append("    /// <inheritdoc/>\n    protected override global::System.Threading.Tasks.Task DeleteAsync(ZabbixClient client, global::System.Collections.Generic.IReadOnlyList<ulong> ids, global::System.Threading.CancellationToken cancellationToken)\n");
         code.Append("        => client.").Append(service.Property).Append(".DeleteAsync(ids, cancellationToken);\n}\n\n");
@@ -1281,6 +1281,9 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         // A switch a row gives by property name comes as text (Import-Csv): True/False/1/0 bind as given, an empty cell
         // as not given (ZabbixSwitchTextAttribute); the binder alone takes no text for a switch.
         if (asSwitch && byPropertyName) code.Append("    [global::Community.Zabbix.PowerShell.ZabbixSwitchText]\n");
+        // A Boolean a row gives the same way: the binder converts no text to a bool?, so a row's False bound nothing,
+        // silently (ZabbixBooleanTextAttribute).
+        else if (info.Type == "bool?" && byPropertyName) code.Append("    [global::Community.Zabbix.PowerShell.ZabbixBooleanText]\n");
         if (info.Type == "string?") code.Append(ZabbixApiEmitter.UrlSuppression(cmdletProperty, "    "));
         code.Append("    public ").Append(asSwitch ? "global::System.Management.Automation.SwitchParameter" : info.Type).Append(' ').Append(cmdletProperty).Append(" { get; set; }\n\n");
     }
@@ -1526,7 +1529,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
     private string EmitNestedBuilders()
     {
         var code = new StringBuilder(Header("Nested-record builders: each returns a Hashtable keyed by the modelled record's wire names (case-insensitive, PowerShell's own @{} convention), so it casts onto any owner's differently-typed nested record of the same shape and reads back as $c.conditiontype, $c.lld_macro."));
-        code.Append("namespace Community.Zabbix.PowerShell.Commands.Generated;\n\n");
+        code.Append("namespace Community.Zabbix.PowerShell.Commands;\n\n");
         foreach (BuilderDescription builder in api.CmdletShape.Builders)
         {
             (string concept, string recordName, string noun, string use, string what) = (builder.Concept, builder.Record, builder.Noun, builder.Use, builder.What);
@@ -1543,7 +1546,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
             EmitBuilderHelp(code, concept, noun, use, what, [.. parameters.Where(p => Array.IndexOf(positional, p.Field.Wire) >= 0).OrderBy(p => Array.IndexOf(positional, p.Field.Wire)).Select(p => CmdletPropertyName(null, p.Field))]);
             code.Append("[global::System.Management.Automation.Cmdlet(global::System.Management.Automation.VerbsCommon.New, \"Zbx").Append(concept).Append("\")]\n");
             code.Append("[global::System.Management.Automation.OutputType(typeof(global::System.Collections.Hashtable))]\n");
-            code.Append("public sealed class New").Append(concept).Append("Command : ZabbixCmdlet\n{\n");
+            code.Append(GeneratedCode).Append("public sealed class NewZbx").Append(concept).Append("Command : ZabbixCmdlet\n{\n");
             foreach ((FieldDescription field, ParamInfo info) in parameters)
                 EmitParameter(code, null, field, info, conceptKey: concept, position: Array.IndexOf(positional, field.Wire) is var at and >= 0 ? at : null);
             string recordType = "global::Community.Zabbix." + Prefixed(recordName);
@@ -1606,6 +1609,11 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
 
     // PSCmdlet's own members a Zabbix parameter could be named after (-Host): such a parameter's property takes another
     // name and keeps this one as an alias (CmdletPropertyName, FilterProperty), never `new`.
+    // Every generated class says so, the mark tools and tests tell a generated command from a hand-written one by: the
+    // two share one namespace, and a class is named for its command (GetZbxHostCommand), so an error id
+    // ("<id>,<class>") stays the same when a command moves between them.
+    private const string GeneratedCode = "[global::System.CodeDom.Compiler.GeneratedCode(\"Community.Zabbix.Generator\", \"1.0\")]\n";
+
     private static readonly string[] s_cmdletMembers = ["Host", "Events", "InvokeCommand", "InvokeProvider", "SessionState", "MyInvocation", "PagingParameters", "ParameterSetName", "CommandRuntime", "Stopping", "CommandOrigin", "JobRepository", "JobManager"];
 
     private static string Restored(FieldDescription field) => field.Deprecated is null ? string.Empty : "#pragma warning restore CS0618\n";

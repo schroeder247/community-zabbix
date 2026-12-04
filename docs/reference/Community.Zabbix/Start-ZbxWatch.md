@@ -84,7 +84,7 @@ The host: its items, or with -Key its one item. An id, a technical name, or the 
 
 ### -Key
 
-The item key on -Host: that host's one item.
+The item key on -Host: that host's one item. A key Zabbix can't read is refused at binding.
 
 | | |
 | --- | --- |

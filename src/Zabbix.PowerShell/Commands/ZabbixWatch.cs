@@ -52,8 +52,11 @@ public sealed class ZabbixWatch : IZabbixSession
     /// <summary>The watcher itself, for <c>Receive-ZbxWatch</c> to enumerate (each enumeration is its own reader).</summary>
     internal IZabbixWatcher Watcher => _watcher;
 
-    /// <inheritdoc/>
-    public async ValueTask DisposeAsync()
+    /// <summary>
+    /// Stops the session. Implemented explicitly: the session is the runspace's, stopped by its <c>Stop-</c> command, so a
+    /// script holding it has no <c>DisposeAsync()</c> that would leave it listed after it stopped.
+    /// </summary>
+    async ValueTask IAsyncDisposable.DisposeAsync()
     {
         ZabbixOperation stopped = _telemetry.StartSessionPhase("Watch", Name, "stop");
         await _watcher.DisposeAsync().ConfigureAwait(false);

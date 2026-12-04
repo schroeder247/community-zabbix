@@ -82,7 +82,7 @@ public sealed class AdversarialErrorSurfaceTests
     {
         // Beside -AdditionalProperty (without it the field's parameter is mandatory, and the binder refuses the call), the
         // generated required-field gate's error has an id of its own: a bare ArgumentException would fall back to the
-        // type name ("System.ArgumentException,Community.Zabbix.PowerShell.Commands.Generated.NewItemCommand"), and a script could
+        // type name ("System.ArgumentException,Community.Zabbix.PowerShell.Commands.NewZbxItemCommand"), and a script could
         // not tell "you left out -Type" from any other bad argument.
         Run run = await FailAsync(script, "empty");
 

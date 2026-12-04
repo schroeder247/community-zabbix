@@ -265,8 +265,11 @@ public sealed class ZabbixAgentSession : IZabbixSession, IZabbixLoggedSession
             .ConfigureAwait(false);
     }
 
-    /// <inheritdoc/>
-    public async ValueTask DisposeAsync()
+    /// <summary>
+    /// Stops the session. Implemented explicitly: the session is the runspace's, stopped by its <c>Stop-</c> command, so a
+    /// script holding it has no <c>DisposeAsync()</c> that would leave it listed after it stopped.
+    /// </summary>
+    async ValueTask IAsyncDisposable.DisposeAsync()
     {
         if (Interlocked.Exchange(ref _stopped, 1) != 0) return;
         try
@@ -329,7 +332,7 @@ public sealed class ZabbixAgentSession : IZabbixSession, IZabbixLoggedSession
             }
             catch
             {
-                await session.DisposeAsync().ConfigureAwait(false);
+                await ((IAsyncDisposable)session).DisposeAsync().ConfigureAwait(false);
                 throw;
             }
             _session.SetResult(session);

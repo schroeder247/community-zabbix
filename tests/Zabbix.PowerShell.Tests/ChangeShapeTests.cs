@@ -171,7 +171,7 @@ public sealed class ChangeShapeTests
     public void A_generated_Get_declares_the_count_CountOutput_writes()
     {
         Type[] counting = [.. ModuleUnderTest.Zabbix.Cmdlets
-            .Where(type => type.Namespace == "Community.Zabbix.PowerShell.Commands.Generated" && type.GetCustomAttribute<CmdletAttribute>()!.VerbName == VerbsCommon.Get
+            .Where(type => ModuleUnderTest.IsGenerated(type) && type.GetCustomAttribute<CmdletAttribute>()!.VerbName == VerbsCommon.Get
                 && type.GetProperty("CountOutput") is not null)];
 
         Assert.NotEmpty(counting);

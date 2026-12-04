@@ -12,6 +12,7 @@ namespace Community.Zabbix.PowerShell;
 /// one resolution.
 /// </summary>
 /// <typeparam name="TEntity">The object referred to.</typeparam>
+[System.ComponentModel.TypeConverter(typeof(ZabbixReferenceConverter))]
 public sealed record ZabbixReference<TEntity>
 {
     private ZabbixReference(ulong? id, string? name)

@@ -37,6 +37,15 @@ Get-ZbxContext | Select-Object -ExpandProperty Servers
 Disconnect-ZbxServer -Name 'staging'
 #endregion
 
+#region Share a connection with parallel branches
+# A ForEach-Object -Parallel branch or a thread job runs in a runspace of its own, which starts unconnected. Pass the
+# connection in with $using: instead of connecting again in every branch: each branch calls through the same connection.
+$zbx = Connect-ZbxServer -Uri 'https://zabbix.example/api_jsonrpc.php' -ApiToken $token -Name 'parallel' -NoDefault -PassThru
+Get-ZbxHost -Name 'web-*' -Connection $zbx | ForEach-Object -Parallel { Get-ZbxItem -Host $_ -Connection $using:zbx } -ThrottleLimit 8 |
+    Select-Object ItemId, Name
+Disconnect-ZbxServer -Name 'parallel'
+#endregion
+
 #region Tell the connection where the server's trapper listens
 # -Trapper is the server's trapper port as this machine reaches it, for the commands that speak the Zabbix
 # protocol instead of the API (Send-ZbxData and the agent/proxy commands). Without it they ask the API for the

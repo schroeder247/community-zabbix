@@ -237,8 +237,15 @@ public sealed class ZabbixConnection : IDisposable
         await _services.DisposeAsync().ConfigureAwait(false);
     }
 
+    /// <summary>
+    /// Closes the connection. Implemented explicitly: the connection is the runspace's, closed by
+    /// <c>Disconnect-ZbxServer</c>, so a script holding it has no <c>Dispose()</c> that would leave it listed, closed.
+    /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1063:Implement IDisposable Correctly", Justification = "The connection is the runspace's, closed by Disconnect-ZbxServer; the explicit implementation keeps Dispose off the object a script holds, and the class is sealed with nothing to finalize.")]
+    void IDisposable.Dispose() => Close();
+
     /// <summary>Closes the connection: no new call starts on it, and the container is disposed when the last in-flight call returns.</summary>
-    public void Dispose()
+    internal void Close()
     {
         if (Interlocked.Exchange(ref _closed, 1) != 0) return;
         int inFlight = Volatile.Read(ref _references) - 1;

@@ -212,6 +212,10 @@ internal sealed record ModuleUnderTest(string Name, Assembly Assembly)
     /// <summary>The module names, for a theory that runs once per module.</summary>
     public static TheoryData<string> Names => [.. All.Select(module => module.Name)];
 
+    /// <summary>Whether <paramref name="cmdlet"/> is one <c>Zabbix.Generator</c> wrote (it marks each with <see cref="System.CodeDom.Compiler.GeneratedCodeAttribute"/>).</summary>
+    /// <param name="cmdlet">A cmdlet class.</param>
+    public static bool IsGenerated(Type cmdlet) => cmdlet.IsDefined(typeof(System.CodeDom.Compiler.GeneratedCodeAttribute), inherit: false);
+
     /// <summary>Every compiled cmdlet of the three modules.</summary>
     public static IEnumerable<Type> AllCmdlets => All.SelectMany(module => module.Cmdlets);
 

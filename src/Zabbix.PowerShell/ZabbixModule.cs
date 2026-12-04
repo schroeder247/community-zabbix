@@ -16,6 +16,8 @@ namespace Community.Zabbix.PowerShell;
 public sealed class ZabbixModule : IModuleAssemblyInitializer, IModuleAssemblyCleanup
 {
     /// <inheritdoc/>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope",
+        Justification = "The context belongs to the runspace's table, which closes it with the runspace or on Remove-Module (OnRemove).")]
     public void OnImport()
     {
         ZabbixModuleDependencies.Register();

@@ -40,8 +40,10 @@ public sealed class StartZbxWatchCommand : ZabbixServerCmdlet
     [ZabbixCompleter<ZabbixHost>]
     public ZabbixReference<ZabbixHost>? HostReference { get; set; }
 
-    /// <summary>The item key on <c>-Host</c>: that host's one item.</summary>
+    /// <summary>The item key on <c>-Host</c>: that host's one item. A key Zabbix can't read is refused at binding.</summary>
     [Parameter(Position = 2, ParameterSetName = ParameterSets.Host)]
+    [ZabbixText<ZabbixItemKey>]
+    [ValidateZabbixText<ZabbixItemKey>]
     public string? Key { get; set; }
 
     /// <summary>A host group's items: an id, a name, or the object (e.g. from <c>Get-ZbxHostGroup</c>).</summary>
@@ -97,7 +99,7 @@ public sealed class StartZbxWatchCommand : ZabbixServerCmdlet
         {
             TryRun(async cancellationToken =>
             {
-                await watch.DisposeAsync().ConfigureAwait(false);
+                await ((IAsyncDisposable)watch).DisposeAsync().ConfigureAwait(false);
                 return true;
             }, out _, Name);
             WriteError(new ErrorRecord(new InvalidOperationException($"a watch named '{Name}' is already running"), "ZabbixWatchNameInUse", ErrorCategory.ResourceExists, Name));

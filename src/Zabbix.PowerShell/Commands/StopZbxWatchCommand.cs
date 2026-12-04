@@ -34,7 +34,7 @@ public sealed class StopZbxWatchCommand : ZabbixCmdlet
         using Activity? span = ZabbixPowerShellTelemetry.StartCommandSpan(MyInvocation.MyCommand.Name);
         if (TryRun(async cancellationToken =>
             {
-                await watch.DisposeAsync().ConfigureAwait(false);
+                await ((IAsyncDisposable)watch).DisposeAsync().ConfigureAwait(false);
                 return true;
             }, out _, Name))
         {

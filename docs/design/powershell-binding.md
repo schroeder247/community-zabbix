@@ -280,10 +280,11 @@ The module implements the verdicts above:
   value the SDK can't read stops that record's binding with the same error, where it used to be dropped before the request
   was built. Expression mode is the engine's own: an unquoted `90d` there is the decimal 90 before any binding
   (`@{ History = 90d }` sends 90), so text in a hashtable or a variable is quoted (`'90d'`). Every `-Key` that takes an
-  item key carries the pair too (`Send-ZbxData`, `Send-ZbxHistory`, `Copy-ZbxItem`, `Write-ZbxPassiveProxyHistory`), and
+  item key carries the pair too (`Send-ZbxData`, `Send-ZbxHistory`, `Copy-ZbxItem`, `Write-ZbxPassiveProxyHistory`,
+  `Start-ZbxWatch`), and
   none completes item names, which are not keys: a piped row whose key Zabbix would refuse is that row's one binding
   error, and the other rows go on.
-- **Switches from text.** A switch a generated command takes by property name (`New-ZbxHost -UseIP`, `New-`/`Set-ZbxTrigger
+- **Switches and Booleans from text.** A switch a generated command takes by property name (`New-ZbxHost -UseIP`, `New-`/`Set-ZbxTrigger
   -ManualClose`, `New-`/`Set-ZbxTriggerPrototype -ManualClose`) carries `ZabbixSwitchTextAttribute`, because an
   `Import-Csv` row carries every column as text and the binder converts no text to a switch: a row's `False` bound
   nothing, silently, and an empty cell bound as present. The transformation reads `True`, `False`, `1` and `0` (any
@@ -291,7 +292,11 @@ The module implements the verdicts above:
   leave a parameter unbound (a refusal is a binding error, after which the binder binds the cell as present), so it binds
   the cell as false, and the `New-` and `Set-` bases unbind it before they read the record
   (`ZabbixPipedRecord.DropEmptySwitches`): the field keeps its default and is not sent. A bare `-ManualClose` and
-  `-ManualClose:$false` pass through as they are.
+  `-ManualClose:$false` pass through as they are. A `bool?` field a generated command takes by property name
+  (`-FollowRedirects`, `-VerifyPeer`, `-AllowTraps`, …) carries `ZabbixBooleanTextAttribute` for the same reason: the
+  binder converts no text to a `bool?`, so a row's `False` bound nothing and the object kept the server's value. It reads
+  the same four words, binds an empty cell as `null` (the field is not sent, so no unbinding is needed), and refuses other
+  text as the record's binding error. `ParameterShapeTests` holds every such parameter to it.
 - **Which objects a `Set-` or `Remove-` acts on.** They take them as `Get-` does (`ZabbixTargetCmdlet<TEntity>`), and so
   do the hand-written commands that act on the objects they are given (`Disable-ZbxHost`, `Copy-ZbxTemplate`,
   `Unblock-ZbxUser`, `Set-ZbxHttpTest`, …): `-Name` at position 0 (exact, as Zabbix stores the name, one object per name), `-Id` (`ulong[]`,
@@ -315,7 +320,10 @@ The module implements the verdicts above:
   is its own set, mandatory there, in which every field parameter is optional: the hashtable may carry the field, and the
   command checks it once merged (`ZabbixRequiredFieldMissing`). A requirement that depends on another field (an item's
   `master_itemid` for a dependent item) stays optional.
-- **References to one object and credentials.** An id field of an object a name identifies on the whole server is a
+- **References to one object and credentials.** `ZabbixReference<T>` carries a `[TypeConverter]` naming
+  `ZabbixReferenceConverter`, a `PSTypeConverter` over `ZabbixReference<T>.TryFrom`, so the type casts from a name, an id,
+  the object or a row carrying the id, and a script function can declare it; a command's own parameter keeps the
+  transformation for its policy (id 0 dropped, a name refused where only ids will do). An id field of an object a name identifies on the whole server is a
   `ZabbixReference<T>` named for the object, resolved all or nothing before the call (`Set-ZbxHost -Proxy proxy-01`,
   `New-ZbxUser -Role 'User role'`), its id's name its alias (`-ProxyId`, which a piped proxy binds); ids of objects whose
   names repeat across hosts stay ids. A user name and a password the request carries as two fields are also one
@@ -348,7 +356,9 @@ The module implements the verdicts above:
   divergences](decisions.md#documented-divergences-to-be-closed).
 - **Output.** One `ZabbixAdditionalFieldsAdapter : PSPropertyAdapter` is the `<TypeAdapter>` of every read record, so
   an unmodelled wire field reads as `$obj.<field>`; it returns the CLR properties first, then the bag's keys. The
-  manifest lists `Community.Zabbix.Api.dll` in `RequiredAssemblies` so the adapter registrations resolve. A generated
+  manifest lists `Community.Zabbix.Api.dll` in `RequiredAssemblies` so the adapter registrations resolve. The same types
+  file gives every read record a `DefaultKeyPropertySet` (`PSStandardMembers`), its name, or its id where it has none, so
+  a bare `Sort-Object`, `Group-Object` or `Compare-Object` uses it rather than the records' text. A generated
   `Community.Zabbix.format.ps1xml` gives every read record a table, list and wide view; the one `ScriptProperty`
   member is a user macro's bare `Name`.
 - **Not used.** Hand-written coercion, `LanguagePrimitives.ConvertTo` as the binder, PowerShell's JSON as the wire

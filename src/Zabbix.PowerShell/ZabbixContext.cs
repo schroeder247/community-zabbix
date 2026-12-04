@@ -21,11 +21,14 @@ namespace Community.Zabbix.PowerShell;
 /// command lookup per call. <see cref="Runspace.DefaultRunspace"/> is set on the pipeline thread for all of them, so
 /// one key serves cmdlets, completers, transformations and module cleanup. The weak key lets a dropped runspace's
 /// context be collected; a closing runspace (<see cref="Runspace.StateChanged"/>) and <c>Remove-Module</c>
-/// (<see cref="ZabbixModule"/>) dispose it.
+/// (<see cref="ZabbixModule"/>) dispose it. Its <see cref="IDisposable"/> is the module's, implemented explicitly, so a
+/// script that holds the context (<c>Get-ZbxContext</c>) has no <c>Dispose()</c> to close the runspace's connections
+/// by accident; <c>Disconnect-ZbxServer</c> closes them.
 /// </remarks>
 public sealed class ZabbixContext : IDisposable
 {
     private static readonly ConditionalWeakTable<Runspace, ZabbixContext> s_contexts = [];
+    private static readonly Lock s_replacing = new();
 
     private readonly Runspace _runspace;
     // Written under the gate (connect and disconnect are rare), read without it: a command sees one snapshot.
@@ -113,7 +116,17 @@ public sealed class ZabbixContext : IDisposable
     internal static ZabbixContext Of(Runspace runspace)
     {
         ArgumentNullException.ThrowIfNull(runspace);
-        return s_contexts.GetValue(runspace, static runspace => new ZabbixContext(runspace));
+        ZabbixContext context = s_contexts.GetValue(runspace, static runspace => new ZabbixContext(runspace));
+        if (!Volatile.Read(ref context._disposed)) return context;
+        // Disposed through its IDisposable while the runspace goes on: the runspace starts again unconnected, as after
+        // Remove-Module, rather than failing every later Connect-ZbxServer on a closed context.
+        lock (s_replacing)
+        {
+            if (s_contexts.TryGetValue(runspace, out ZabbixContext? now) && !Volatile.Read(ref now._disposed)) return now;
+            var fresh = new ZabbixContext(runspace);
+            s_contexts.AddOrUpdate(runspace, fresh);
+            return fresh;
+        }
     }
 
     /// <summary>The context of the runspace on the calling pipeline thread, if one was created.</summary>
@@ -137,7 +150,7 @@ public sealed class ZabbixContext : IDisposable
         if (s_contexts.TryGetValue(runspace, out ZabbixContext? context))
         {
             s_contexts.Remove(runspace);
-            context.Dispose();
+            context.Close();
         }
     }
 
@@ -165,7 +178,7 @@ public sealed class ZabbixContext : IDisposable
     // listed after its server is gone would say it is running when it is not.
     private void Close(ZabbixConnection connection)
     {
-        connection.Dispose();
+        connection.Close();
         foreach (Commands.ZabbixWatch watch in Sessions.OfType<Commands.ZabbixWatch>())
             if (ReferenceEquals(watch.Connection, connection)) Sessions.Retire(watch);
     }
@@ -184,6 +197,22 @@ public sealed class ZabbixContext : IDisposable
         }
         Close(connection);
         return true;
+    }
+
+    /// <summary>
+    /// Makes <paramref name="connection"/> the current server, when this context holds it under its name: not a
+    /// connection another runspace connected, nor one disconnected since.
+    /// </summary>
+    /// <param name="connection">The connection.</param>
+    internal bool TrySetCurrent(ZabbixConnection connection)
+    {
+        ArgumentNullException.ThrowIfNull(connection);
+        lock (_gate)
+        {
+            if (_disposed || !_servers.TryGetValue(connection.Name, out ZabbixConnection? held) || !ReferenceEquals(held, connection)) return false;
+            _current = connection;
+            return true;
+        }
     }
 
     /// <summary>The server named <paramref name="name"/>, or the current one when <paramref name="name"/> is <see langword="null"/>.</summary>
@@ -205,7 +234,11 @@ public sealed class ZabbixContext : IDisposable
     }
 
     /// <summary>Stops every session and closes every connection.</summary>
-    public void Dispose()
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1063:Implement IDisposable Correctly", Justification = "The context is the runspace's, closed with it or by Remove-Module; the explicit implementation keeps Dispose off the object Get-ZbxContext writes, and the class is sealed with nothing to finalize.")]
+    void IDisposable.Dispose() => Close();
+
+    // Stops every session and closes every connection: the runspace closing, Remove-Module, or the IDisposable above.
+    private void Close()
     {
         ImmutableDictionary<string, ZabbixConnection> servers;
         lock (_gate)
@@ -218,7 +251,7 @@ public sealed class ZabbixContext : IDisposable
         }
         _runspace.StateChanged -= OnStateChanged;
         Sessions.Close();
-        foreach (ZabbixConnection connection in servers.Values) connection.Dispose();
+        foreach (ZabbixConnection connection in servers.Values) connection.Close();
         Completions.Dispose();
     }
 }

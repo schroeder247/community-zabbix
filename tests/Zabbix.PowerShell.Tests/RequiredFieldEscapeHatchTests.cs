@@ -17,7 +17,7 @@ namespace Community.Zabbix.PowerShell.Tests;
 public sealed class RequiredFieldEscapeHatchTests
 {
     private static Type[] Generated(Type baseDefinition) => [.. typeof(ZabbixCmdlet).Assembly.GetExportedTypes()
-        .Where(type => !type.IsAbstract && type.Namespace == "Community.Zabbix.PowerShell.Commands.Generated"
+        .Where(type => !type.IsAbstract && ModuleUnderTest.IsGenerated(type)
             && type.BaseType is { IsGenericType: true } baseType && baseType.GetGenericTypeDefinition() == baseDefinition)];
 
     // The parameters a command makes mandatory in its Fields set.
@@ -50,9 +50,9 @@ public sealed class RequiredFieldEscapeHatchTests
 
         // The server's unconditional requirements, as the description derives them: item.create's value_type is required on
         // every arm, its master item, URL and SNMP OID only for some types, so those stay optional.
-        Type item = generatedNew.Single(type => type.Name == "NewItemCommand");
+        Type item = generatedNew.Single(type => type.Name == "NewZbxItemCommand");
         Assert.Equal(["HostId", "Key", "Name", "Type", "ValueType"], MandatoryFields(item));
-        Assert.Equal(["Name"], MandatoryFields(generatedNew.Single(type => type.Name == "NewHostGroupCommand")));
+        Assert.Equal(["Name"], MandatoryFields(generatedNew.Single(type => type.Name == "NewZbxHostGroupCommand")));
     }
 
     [Fact]
