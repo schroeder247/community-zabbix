@@ -91,7 +91,9 @@ public sealed class WatchCommandsTests
         var time = new FakeTimeProvider();
         shell.Context.Time = time;
         shell.Connect(server);
-        Assert.Empty(shell.Invoke("$w = Start-ZbxWatch probe web-01 -Interval 1m").Errors);
+        Run started = shell.Invoke("$w = Start-ZbxWatch probe web-01 -Interval 1m; $w");
+        Assert.Empty(started.Errors);
+        var watch = (ZabbixWatchJob)Assert.Single(started.Output).BaseObject;
 
         // Without -Wait it writes what the job holds and returns, where Receive-ZbxWatch waited for the next value.
         await using (Call now = shell.Start("Receive-Job $w"))
@@ -101,7 +103,7 @@ public sealed class WatchCommandsTests
         }
 
         await using Call call = shell.Start("Receive-Job $w -Wait | Select-Object -First 1");
-        PSDataCollection<PSObject> first = await UntilDoneAsync(call, time);
+        PSDataCollection<PSObject> first = await UntilDoneAsync(call, time, watch);
 
         Assert.IsType<ZabbixValue>(Assert.Single(first).BaseObject);
         Assert.Empty(call.Streams.Error);
@@ -216,14 +218,23 @@ public sealed class WatchCommandsTests
             .On("history.get", (JsonElement _) => $$"""[{"itemid":"1","clock":"{{1000 + Interlocked.Increment(ref read)}}","ns":"0","value":"1"}]""");
     }
 
-    // Moves the watch's clock on until the call ends: each minute is a read that brings a value.
-    private static async Task<PSDataCollection<PSObject>> UntilDoneAsync(Call call, FakeTimeProvider time)
+    // Moves the watch's clock on until the call ends: each minute is a read that brings a value. The connection's request
+    // deadlines run on the same clock (the standard resilience handler takes the container's TimeProvider), so a minute
+    // moved while a read is in flight times that read out, and the job reports it as a failed read. The clock moves only
+    // once the read before has ended, the seed read at the start included: a read is over when it is counted.
+    private static async Task<PSDataCollection<PSObject>> UntilDoneAsync(Call call, FakeTimeProvider time, ZabbixWatchJob watch)
     {
+        long ended = 0;
         DateTime deadline = DateTime.UtcNow + Failsafe;
         while (!call.Running.IsCompleted && DateTime.UtcNow < deadline)
         {
-            time.Advance(TimeSpan.FromMinutes(1));
-            await Task.WhenAny(call.Running, Task.Delay(TimeSpan.FromMilliseconds(50), TestContext.Current.CancellationToken));
+            long polls = watch.SucceededPollCount + watch.FailedPollCount;
+            if (polls > ended)
+            {
+                ended = polls;
+                time.Advance(TimeSpan.FromMinutes(1));
+            }
+            await Task.WhenAny(call.Running, Task.Delay(TimeSpan.FromMilliseconds(20), TestContext.Current.CancellationToken));
         }
         return await call.Running.WaitAsync(Failsafe, TestContext.Current.CancellationToken);
     }

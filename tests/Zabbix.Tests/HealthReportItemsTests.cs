@@ -41,15 +41,26 @@ public sealed class HealthReportItemsTests
         });
         try
         {
-            byte[] frame = (await trapper.Frames.WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken))[0];
-            Dictionary<string, string> values = Values(frame);
+            // The agent sends values as they come, so a flush can fall between a report's values: the test reads frames until
+            // one report's every key has arrived.
+            using var waited = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+            waited.CancelAfter(TimeSpan.FromSeconds(30));
+            string[] keys = ["dotnet.health.status", "dotnet.health.status[db]", "dotnet.health.status[web]", "dotnet.health.duration[db]", "dotnet.health.discovery"];
+            var values = new Dictionary<string, string>(StringComparer.Ordinal);
+            var sent = new StringBuilder();
+            while (!keys.All(values.ContainsKey))
+            {
+                byte[] frame = await trapper.All.ReadAsync(waited.Token);
+                sent.Append(Encoding.UTF8.GetString(frame));
+                foreach ((string key, string value) in Values(frame)) values[key] = value;
+            }
 
             Assert.Equal("0", values["dotnet.health.status"]);
             Assert.Equal("0", values["dotnet.health.status[db]"]);
             Assert.Equal("2", values["dotnet.health.status[web]"]);
             Assert.True(values.ContainsKey("dotnet.health.duration[db]"));
             Assert.Contains("\"{#NAME}\":\"db\"", values["dotnet.health.discovery"], StringComparison.Ordinal);
-            Assert.DoesNotContain("hunter2", Encoding.UTF8.GetString(frame), StringComparison.Ordinal);
+            Assert.DoesNotContain("hunter2", sent.ToString(), StringComparison.Ordinal);
         }
         finally
         {

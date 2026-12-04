@@ -166,6 +166,7 @@ internal sealed class RecordingTrapper : IAsyncDisposable
     private readonly TcpListener _listener = new(IPAddress.Loopback, 0);
     private readonly CancellationTokenSource _serving = new();
     private readonly TaskCompletionSource<IReadOnlyList<byte[]>> _recorded = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private readonly System.Threading.Channels.Channel<byte[]> _all = System.Threading.Channels.Channel.CreateUnbounded<byte[]>();
     private readonly Task _loop;
 
     public RecordingTrapper(int frames)
@@ -180,6 +181,9 @@ internal sealed class RecordingTrapper : IAsyncDisposable
 
     /// <summary>The first frames' request payloads, in order, once that many arrived.</summary>
     public Task<IReadOnlyList<byte[]>> Frames => _recorded.Task;
+
+    /// <summary>Every frame's request payload, in order, as it arrives: for a test that reads until what it waits for has come.</summary>
+    public System.Threading.Channels.ChannelReader<byte[]> All => _all.Reader;
 
     public async ValueTask DisposeAsync()
     {
@@ -202,6 +206,7 @@ internal sealed class RecordingTrapper : IAsyncDisposable
                     await using NetworkStream stream = client.GetStream();
                     byte[] request = (await ZabbixHeader.ReadAsync(stream, serving)).ToArray();
                     if (recorded.Count < frames) recorded.Add(request);
+                    _all.Writer.TryWrite(request);
                     await ZabbixHeader.WriteAsync(stream, Encoding.UTF8.GetBytes(MockTrapper.Success(MockTrapper.Values(request), 0)), serving);
                     if (recorded.Count == frames) _recorded.TrySetResult(recorded);
                 }
@@ -212,6 +217,7 @@ internal sealed class RecordingTrapper : IAsyncDisposable
         finally
         {
             _recorded.TrySetCanceled(serving);                                           // disposed before the count
+            _all.Writer.TryComplete();
         }
     }
 }

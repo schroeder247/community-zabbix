@@ -30,7 +30,7 @@ await proxy.StartAsync();
 - `CreateBuilder` takes the proxy's name as the server knows it.
 - `WithServer` sets the server the proxy reports to.
 - `AllowPeer` says who may reach the proxy's trapper: an `IPNetwork`, an `IPAddress`, or a DNS name. The trapper listens on 10051
-  unless `WithTrapper` sets another port, and follows the rules in [Choose who may connect](listeners.md#choose-who-may-connect).
+  unless a `Listen…` verb says where (`ListenAnyIP(10052)`), and follows the rules in [Choose who may connect](listeners.md#choose-who-may-connect).
 - `Build()` checks the options with the rules a host checks at start, and throws `InvalidOperationException` saying what to set.
 
 For its configuration, the proxy:
@@ -41,7 +41,8 @@ For its configuration, the proxy:
   `active checks` fails for every host, the proxy's health check reports Degraded, and `Status.LastConfigured` is `null`. A batch
   job or a test that needs the configuration before it goes on sets `WaitForServerAtStart`: `StartAsync` then waits for the server's
   first answer. A configuration is admitted before it returns. A refusal, such as the closed connection of a server that doesn't
-  know the proxy yet, ends the wait too, and the proxy asks again with backoff. No answer at all is asked for again on the `Config`
+  know the proxy yet, ends the wait too, and the proxy asks again with backoff; `Status.LastRefusal` holds what the server said
+  until a configuration is admitted. No answer at all is asked for again on the `Config`
   pipeline, so the wait ends with the server's first answer, the host's `StartupTimeout`, or the cancellation of the start's token.
   `Start-ZbxActiveProxy` waits by default, up to `-Timeout` (30 seconds), and `-NoWait` returns at once.
 - Keeps what it holds when a pull fails (event 7001).
@@ -278,7 +279,7 @@ await using ZabbixPassiveProxy proxy = ZabbixPassiveProxy.CreateBuilder("dmz-pro
 - `AllowPsk` lets an agent or a sender connect with its own identity and key, as an entry of the trapper's `AllowedPsks`.
 - A key is 16 to 256 bytes. The options keep it as the hex digits a `TLSPSKFile` holds.
 - A trapper that took only unencrypted connections, its default, takes pre-shared-key connections only after either verb. To take
-  both, set `TlsAccept` with `WithTrapper` or `Configure` after it. See [TLS and PSK](tls-and-psk.md).
+  both, set `TlsAccept` with `Configure` after it. See [TLS and PSK](tls-and-psk.md).
 
 ## Set options
 
@@ -301,7 +302,7 @@ make `Build()` throw `InvalidOperationException`, or `StartAsync` on a proxy you
 | `Resilience` | `Config` and `Upload` | Active only. How a pull and a page that failed are asked for and sent again. See [Tune how an active proxy retries](#tune-how-an-active-proxy-retries). |
 | `MaxItems` | 100,000 | The store's cap, in values. |
 | `FullMode` | `DropOldest` | What a full store does. See [Stores](stores.md#set-a-policy). |
-| `Trapper` | Port 10051 | The listener for agents and senders, and for the server on a passive proxy. `WithTrapper`, `AllowPeer`, and `AllowPsk` set it. See [Set a listener's options](listeners.md#set-a-listeners-options). |
+| `Trapper` | Port 10051 | The listener for agents and senders, and for the server on a passive proxy. The `Listen…` verbs, `AllowPeer`, and `AllowPsk` set it. See [Set a listener's options](listeners.md#set-a-listeners-options). |
 | `UseTrapper` | `true` | Active only. `false` opens no trapper: the proxy takes nothing from agents or senders, and uploads what its providers and stores hold, as Zabbix's with `StartTrappers=0`. The trapper's options aren't validated then, so it needs no allowed peers. A passive proxy refuses to start without it. |
 
 ## In an application with a host
