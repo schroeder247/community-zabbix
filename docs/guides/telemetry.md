@@ -62,7 +62,7 @@ await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("web-01")
 
 | Name (`ZabbixTelemetryNames.`) | Spans | Instruments |
 | --- | --- | --- |
-| `Community.Zabbix.Api` (`Api`) | One client span per JSON-RPC call, named for the method | `rpc.client.call.duration` |
+| `Community.Zabbix.Api` (`Api`) | One client span per JSON-RPC call, named for the method (`jsonrpc` for a method the SDK doesn't know) | `rpc.client.call.duration` |
 | `Community.Zabbix.Wire` (`Wire`) | `zabbix.wire.exchange`, `zabbix.wire.notify`, one per request `ZabbixWireClient` asks a server | `zabbix.wire.exchange.duration`, `zabbix.wire.failovers`, `zabbix.wire.redirects` |
 | `Community.Zabbix.Listener` (`Listener`) | `zabbix.listener.request`, one server span per connection | `zabbix.listener.connection.duration`, `zabbix.listener.active_connections`, `zabbix.listener.rejected_connections`, `zabbix.listener.trapper.values` |
 | `Community.Zabbix.Store` (`Store`) | None | `zabbix.store.pending`, `zabbix.store.dropped`, `zabbix.store.acknowledged` |
@@ -83,9 +83,37 @@ These hold across layers:
 - A proxy span carries the server as `network.peer.address` and `network.peer.port`, the configuration revision as
   `zabbix.proxy.config_revision`, and a page's count of values as `zabbix.proxy.page.values`. The duration sample doesn't: each would
   make a series per connection, per revision, or per page size.
-- The API follows the OpenTelemetry RPC conventions (`rpc.system.name` = `jsonrpc`, `rpc.method`). A server error sets `error.type` and
-  `rpc.response.status_code` to the JSON-RPC code, and adds `zabbix.api.error.code` and `zabbix.api.error.kind` (`validation`,
-  `session_terminated`, `transient`, and others). A pipeline timeout is `timeout`.
+- The API follows the OpenTelemetry JSON-RPC and RPC metrics semantic conventions, v1.45.0, in the next section.
+
+## Read the API's attributes
+
+The API's span and `rpc.client.call.duration` follow the OpenTelemetry
+[JSON-RPC](https://github.com/open-telemetry/semantic-conventions/blob/v1.45.0/docs/rpc/json-rpc.md) and
+[RPC metrics](https://github.com/open-telemetry/semantic-conventions/blob/v1.45.0/docs/rpc/rpc-metrics.md) semantic conventions,
+v1.45.0. The JSON-RPC page is in Development there, so a later version can rename an attribute; the release notes say when.
+
+| Attribute | Span | Duration |
+| --- | --- | --- |
+| `rpc.system.name` | `jsonrpc` | `jsonrpc` |
+| `rpc.method` | The method, spelled as the SDK's catalogue (`ZabbixApiMethods`) spells it, or `_OTHER` for a method it doesn't know | The same |
+| `rpc.method_original` | The caller's name, when it differs from `rpc.method`: a method the SDK doesn't know, or a known one in another case | Not set |
+| `jsonrpc.protocol.version` | `2.0` | Not set |
+| `jsonrpc.request.id` | The request's id, as a string | Not set: each call has its own |
+| `rpc.status_code` | The JSON-RPC error code, as a string (`-32602`), on an error reply | The same |
+| `error.type` | On failure: the JSON-RPC code for an error reply, otherwise a name such as `timeout` | The same |
+| `zabbix.api.error.code`, `zabbix.api.error.kind` | On an error reply: the code as a number, and its kind (`validation`, `session_terminated`, `transient`, and others) | The same |
+| `server.address`, `server.port` | The API's host and port | The same |
+
+`_OTHER` keeps a raw call to a mistyped method from adding a series to the histogram. The span keeps the caller's name.
+
+Earlier builds wrote names that v1.45.0 changed. A dashboard or alert that reads them changes too:
+
+| Earlier | Now | Where |
+| --- | --- | --- |
+| `rpc.response.status_code` | `rpc.status_code` | The span and the duration |
+| `rpc.method` = the caller's name, for any method | `rpc.method` = `_OTHER`, and `rpc.method_original` on the span, for a method the SDK doesn't know | The span and the duration |
+| The span named for the caller's method, for any method | The span named `jsonrpc`, for a method the SDK doesn't know | The span |
+| None | `jsonrpc.protocol.version`, `jsonrpc.request.id` | The span |
 
 ## Build a dashboard
 

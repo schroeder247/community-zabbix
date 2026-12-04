@@ -69,7 +69,7 @@ internal sealed class JsonRpcTransport(
         // Written once, before the call starts: a request that cannot be written is the caller's argument, not a failed
         // call, and a renewed session sends the same bytes again (the token travels in a header).
         ReadOnlyMemory<byte> envelope = ZabbixRequestJson.Envelope(method, parameters, parametersInfo, id);
-        ZabbixOperation operation = telemetry.Start(method, endpoint);
+        ZabbixOperation operation = telemetry.Start(method, endpoint, id);
         ApiLog.Requesting(logger, method, id);
         bool asking = false;                                                    // waiting on the credential for a token
         try

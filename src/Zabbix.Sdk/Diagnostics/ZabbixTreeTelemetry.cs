@@ -60,7 +60,7 @@ internal sealed class ZabbixTreeTelemetry : ZabbixLayerTelemetry
     /// <returns>The operation.</returns>
     internal ZabbixOperation StartHistoryPage(ZabbixItemValueType valueType, int? limit)
     {
-        var tags = new TagList { { OperationTag, "history.page" }, { "rpc.method", "history.get" }, { "zabbix.tree.value_type", (int)valueType } };
+        var tags = new TagList { { OperationTag, "history.page" }, { ZabbixRpcConventions.Method, "history.get" }, { "zabbix.tree.value_type", (int)valueType } };
         if (limit is { } n) tags.Add("zabbix.tree.history.limit", n);
         return Start(HistoryPageSpan, ActivityKind.Client, tags);
     }

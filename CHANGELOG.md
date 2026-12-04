@@ -1218,6 +1218,12 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
 - **An active proxy's health check reports Degraded until its first configuration**, and `Status.LastConfigured` says
   when it arrived, so a readiness probe sees the wait the start no longer shows. `Status.LastRefusal` holds the server's
   words when it refuses `proxy config`, as an active agent's does for its item list, until a configuration is admitted.
+- **Breaking: the API client's telemetry follows the OpenTelemetry JSON-RPC conventions, v1.45.0**
+  ([ADR 0024](docs/adr/0024-health-reports-and-telemetry.md) §4). `rpc.response.status_code` is now `rpc.status_code`
+  (the JSON-RPC code as a string) on the span and on `rpc.client.call.duration`. A method the SDK's catalogue doesn't
+  know is `rpc.method` = `_OTHER` on both, its span is named `jsonrpc` and carries the caller's name as
+  `rpc.method_original`; a known method in another case is recorded in the catalogue's spelling. The span gains
+  `jsonrpc.protocol.version` (`2.0`) and `jsonrpc.request.id`. The telemetry guide lists every old name beside its new one.
 
 ### Known limitations
 

@@ -440,7 +440,7 @@ public sealed class SessionCredentialTests
         Assert.All(calls, call =>
         {
             Assert.Equal("login_failed", call.GetTagItem("error.type"));
-            Assert.Null(call.GetTagItem("rpc.response.status_code"));                          // no reply of its own
+            Assert.Null(call.GetTagItem("rpc.status_code"));                          // no reply of its own
         });
     }
 

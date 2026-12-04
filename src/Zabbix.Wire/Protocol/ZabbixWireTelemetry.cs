@@ -70,8 +70,8 @@ internal sealed class ZabbixWireTelemetry : ZabbixLayerTelemetry
         {
             { "network.transport", "tcp" },
             { "zabbix.tls.mode", TlsModeTag(tls) },
-            { "rpc.system.name", "zabbix" },
-            { "rpc.method", ZabbixRequestName.Of(request) },
+            { ZabbixRpcConventions.SystemName, "zabbix" },
+            { ZabbixRpcConventions.Method, ZabbixRequestName.Of(request) },
         });
 
     /// <summary>
@@ -81,7 +81,7 @@ internal sealed class ZabbixWireTelemetry : ZabbixLayerTelemetry
     /// <param name="request">The request (<c>queue.get</c>, <c>status.get</c>, …).</param>
     /// <returns>The operation.</returns>
     internal ZabbixOperation StartServerWireRequest(string request)
-        => Start(request, ActivityKind.Client, new TagList { { "rpc.system.name", "zabbix" }, { "rpc.method", request } });
+        => Start(request, ActivityKind.Client, new TagList { { ZabbixRpcConventions.SystemName, "zabbix" }, { ZabbixRpcConventions.Method, request } });
 
     internal static TagList Peer(ZabbixServerNode node) => new() { { "server.address", node.Host }, { "server.port", node.Port } };
 

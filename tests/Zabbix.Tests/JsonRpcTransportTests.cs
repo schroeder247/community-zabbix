@@ -160,7 +160,7 @@ public sealed class JsonRpcTransportTests
         Activity span = Assert.Single(capture.Spans);
         Assert.Equal(ActivityStatusCode.Error, span.Status);
         Assert.Equal("-32500", span.GetTagItem("error.type"));
-        Assert.Equal("-32500", span.GetTagItem("rpc.response.status_code"));
+        Assert.Equal("-32500", span.GetTagItem("rpc.status_code"));
         Assert.Equal("permission_or_not_found", span.GetTagItem("zabbix.api.error.kind"));
         CollectedMeasurement<double> duration = Assert.Single(capture.Durations.GetMeasurementSnapshot());
         Assert.Equal("-32500", duration.Tags["error.type"]);
