@@ -1546,6 +1546,14 @@ class Comparer:
         # the number the source validates, as the SDK reads it
         if kind in TYPED_TEXT:
             kind = 'int' if expected is not None and 'string' not in expected and 'int' in expected else 'string'
+        # a declared set of strings (overlay enums.<key>.strings: the configuration formats) is the text the source
+        # validates, each member's wire text one of the rule's 'in' strings
+        texts = self.m.enums.get(kind[5:]) if kind.startswith('enum:') else None
+        if texts is not None and texts['members'] and all('wire' in m for m in texts['members']):
+            refused = sorted(m['wire'] for m in texts['members'] if present_in(m, v) and m['wire'] not in (f.strings or []))
+            if refused:
+                self.rep.add(v, 'ENUM-VALUE-REFUSED', api, p, f'{texts["name"]} has {refused}, which the source refuses', f.where)
+            kind = 'string'
         if expected is not None and not any(kind == e or (e.endswith(':') and kind.startswith(e)) for e in expected):
             if kind in ('json', 'list:json'):
                 self.rep.add(v, 'KIND-UNTYPED', api, p, f'{f.type} in the source, untyped json in {record}' + (f' ({fd["json"]})' if fd.get('json') else ''), f.where)

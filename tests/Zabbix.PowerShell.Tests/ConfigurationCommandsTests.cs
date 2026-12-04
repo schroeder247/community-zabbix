@@ -62,11 +62,11 @@ public sealed class ConfigurationCommandsTests
     }
 
     [Fact]
-    public void ZabbixConfigurationSecrets_counts_and_redacts_password_ipmi_password_and_client_secret()
+    public void ZabbixDocumentSecrets_counts_and_redacts_password_ipmi_password_and_client_secret()
     {
         const string json = """{"password":"p1","ipmi_password":"p2","client_secret":"p3","name":"kept","password":""}""";
 
-        (string redacted, int count) = ZabbixConfigurationSecrets.Redact(json, "json");
+        (string redacted, int count) = ZabbixDocumentSecrets.Redact(json, "json");
 
         Assert.Equal(3, count);
         Assert.DoesNotContain("p1", redacted, StringComparison.Ordinal);
@@ -76,20 +76,20 @@ public sealed class ConfigurationCommandsTests
     }
 
     [Fact]
-    public void ZabbixConfigurationSecrets_treats_an_already_empty_secret_as_no_finding()
+    public void ZabbixDocumentSecrets_treats_an_already_empty_secret_as_no_finding()
     {
-        int count = ZabbixConfigurationSecrets.Count("""{"password":""}""", "json");
+        int count = ZabbixDocumentSecrets.Count("""{"password":""}""", "json");
         Assert.Equal(0, count);
     }
 
     [Fact]
-    public void ZabbixConfigurationSecrets_redacts_xml_and_yaml_too()
+    public void ZabbixDocumentSecrets_redacts_xml_and_yaml_too()
     {
-        (string xml, int xmlCount) = ZabbixConfigurationSecrets.Redact("<host><password>hunter2</password></host>", "xml");
+        (string xml, int xmlCount) = ZabbixDocumentSecrets.Redact("<host><password>hunter2</password></host>", "xml");
         Assert.Equal(1, xmlCount);
         Assert.DoesNotContain("hunter2", xml, StringComparison.Ordinal);
 
-        (string yaml, int yamlCount) = ZabbixConfigurationSecrets.Redact("hosts:\n  - password: hunter2\n", "yaml");
+        (string yaml, int yamlCount) = ZabbixDocumentSecrets.Redact("hosts:\n  - password: hunter2\n", "yaml");
         Assert.Equal(1, yamlCount);
         Assert.DoesNotContain("hunter2", yaml, StringComparison.Ordinal);
     }
@@ -197,16 +197,16 @@ public sealed class ConfigurationCommandsTests
     [InlineData("json")]
     [InlineData("xml")]
     [InlineData("yaml")]
-    public void ZabbixConfigurationSecrets_redacts_every_secret_an_export_writes_and_keeps_the_rest(string format)
+    public void ZabbixDocumentSecrets_redacts_every_secret_an_export_writes_and_keeps_the_rest(string format)
     {
         // Every field the API marks as a secret, wherever the export writes it, each value whole; the rest as it was
         // written: JSON byte for byte, YAML line for line, XML node for node.
         string document = format switch { "xml" => SecretsXml, "yaml" => SecretsYaml, _ => SecretsJson };
 
-        (string redacted, int count) = ZabbixConfigurationSecrets.Redact(document, format);
+        (string redacted, int count) = ZabbixDocumentSecrets.Redact(document, format);
 
         Assert.Equal(5, count);
-        Assert.Equal(5, ZabbixConfigurationSecrets.Count(document, format));
+        Assert.Equal(5, ZabbixDocumentSecrets.Count(document, format));
         Assert.DoesNotContain("hush", redacted, StringComparison.Ordinal);
         switch (format)
         {
@@ -225,19 +225,19 @@ public sealed class ConfigurationCommandsTests
     }
 
     [Fact]
-    public void ZabbixConfigurationSecrets_redacts_a_json_secret_whole_however_it_is_written()
+    public void ZabbixDocumentSecrets_redacts_a_json_secret_whole_however_it_is_written()
     {
         // A structure under a secret's name goes whole, as does an escaped string, and the key given twice counts twice.
         const string json = """{"password":{"value":"p1"},"token":"p\u0032\"x","name":"kept","token":"p3","secret":null}""";
 
-        (string redacted, int count) = ZabbixConfigurationSecrets.Redact(json, "json");
+        (string redacted, int count) = ZabbixDocumentSecrets.Redact(json, "json");
 
         Assert.Equal(3, count);
         Assert.Equal("""{"password":"***REDACTED***","token":"***REDACTED***","name":"kept","token":"***REDACTED***","secret":null}""", redacted);
     }
 
     [Fact]
-    public void ZabbixConfigurationSecrets_redacts_a_yaml_block_scalar_whole_and_reads_no_key_inside_another_fields_block()
+    public void ZabbixDocumentSecrets_redacts_a_yaml_block_scalar_whole_and_reads_no_key_inside_another_fields_block()
     {
         // Symfony writes a multi-line string as a literal block (DUMP_MULTI_LINE_LITERAL_BLOCK), an empty line in it as an
         // empty line: the secret's lines go with its key, and a line of another field's block that reads like a key is
@@ -259,7 +259,7 @@ public sealed class ConfigurationCommandsTests
                       key: login
             """;
 
-        (string redacted, int count) = ZabbixConfigurationSecrets.Redact(yaml, "yaml");
+        (string redacted, int count) = ZabbixDocumentSecrets.Redact(yaml, "yaml");
 
         Assert.Equal(1, count);
         Assert.Equal("""
@@ -277,17 +277,17 @@ public sealed class ConfigurationCommandsTests
     }
 
     [Fact]
-    public void ZabbixConfigurationSecrets_refuses_what_it_cannot_read_and_counts_nothing_there()
+    public void ZabbixDocumentSecrets_refuses_what_it_cannot_read_and_counts_nothing_there()
     {
         // A secret inside a YAML flow collection has no line of its own to redact: refused, though counted. A JSON or XML
         // document that does not parse hides where its secrets are: refused, and nothing is counted.
         const string flow = "zabbix_export:\n  hosts:\n    - {host: web-01, ipmi_password: ipmi-hush}\n";
 
-        Assert.Throws<InvalidDataException>(() => ZabbixConfigurationSecrets.Redact(flow, "yaml"));
-        Assert.Equal(1, ZabbixConfigurationSecrets.Count(flow, "yaml"));
-        Assert.Throws<InvalidDataException>(() => ZabbixConfigurationSecrets.Redact("""{"password":"hunter2" """, "json"));
-        Assert.Throws<InvalidDataException>(() => ZabbixConfigurationSecrets.Redact("<host><password>hunter2</password>", "xml"));
-        Assert.Equal(0, ZabbixConfigurationSecrets.Count("""{"password":"hunter2" """, "json"));
+        Assert.Throws<InvalidDataException>(() => ZabbixDocumentSecrets.Redact(flow, "yaml"));
+        Assert.Equal(1, ZabbixDocumentSecrets.Count(flow, "yaml"));
+        Assert.Throws<InvalidDataException>(() => ZabbixDocumentSecrets.Redact("""{"password":"hunter2" """, "json"));
+        Assert.Throws<InvalidDataException>(() => ZabbixDocumentSecrets.Redact("<host><password>hunter2</password>", "xml"));
+        Assert.Equal(0, ZabbixDocumentSecrets.Count("""{"password":"hunter2" """, "json"));
     }
 
     [Fact]

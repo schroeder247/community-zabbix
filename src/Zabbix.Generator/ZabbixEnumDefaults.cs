@@ -28,6 +28,6 @@ internal static class ZabbixEnumDefaults
         string summary = e.Flags
             ? "None of the values: the empty set, which no <c>" + e.Family + "_*</c> define names, so the server refuses it."
             : "No value: the type's default, which no <c>" + e.Family + "_*</c> define names, so the server refuses it.";
-        return e with { Members = [new EnumMember(None, 0, null, summary, null, null), .. e.Members] };
+        return e with { Members = [new EnumMember(None, 0, null, summary, null, null, null), .. e.Members] };
     }
 }

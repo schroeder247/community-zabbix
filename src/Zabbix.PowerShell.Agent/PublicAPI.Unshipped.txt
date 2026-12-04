@@ -5,7 +5,7 @@ Community.Zabbix.PowerShell.Commands.ClearZbxPassiveAgentLogCommand
 Community.Zabbix.PowerShell.Commands.ClearZbxPassiveAgentLogCommand.ClearZbxPassiveAgentLogCommand() -> void
 Community.Zabbix.PowerShell.Commands.ExportZbxAgentHostCommand
 Community.Zabbix.PowerShell.Commands.ExportZbxAgentHostCommand.ExportZbxAgentHostCommand() -> void
-Community.Zabbix.PowerShell.Commands.ExportZbxAgentHostCommand.Format.get -> Community.Zabbix.PowerShell.Commands.ZabbixConfigurationFormat
+Community.Zabbix.PowerShell.Commands.ExportZbxAgentHostCommand.Format.get -> Community.Zabbix.ZabbixConfigurationFormat
 Community.Zabbix.PowerShell.Commands.ExportZbxAgentHostCommand.Format.set -> void
 Community.Zabbix.PowerShell.Commands.ExportZbxAgentHostCommand.LiteralPath.get -> string?
 Community.Zabbix.PowerShell.Commands.ExportZbxAgentHostCommand.LiteralPath.set -> void

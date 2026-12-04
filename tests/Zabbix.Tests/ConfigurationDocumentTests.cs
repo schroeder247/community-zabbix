@@ -1,0 +1,280 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+using System.Net;
+using System.Text.Json;
+using Community.Zabbix.Testing;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Community.Zabbix.Tests;
+
+/// <summary>
+/// ADR 0023, section 2: a configuration document in JSON is the SDK's, so a program exports, merges, redacts, renames,
+/// imports and copies as a script does, with the same calls; and the export formats are the model's enum, written as
+/// the strings the API takes.
+/// </summary>
+public sealed class ConfigurationDocumentTests
+{
+    private static CancellationToken Cancel => TestContext.Current.CancellationToken;
+
+    private sealed record Api(ZabbixClient Zabbix, FakeZabbixApi Script, ServiceProvider Provider) : IDisposable
+    {
+        public void Dispose() => Provider.Dispose();
+    }
+
+    private static Api Build(Func<FakeZabbixApi, FakeZabbixApi> script)
+    {
+        var services = new ServiceCollection();
+        FakeZabbixApi fake = script(new FakeZabbixApi());
+        services.AddSingleton(fake);
+        services.AddZabbixClient().Configure(options => { options.Endpoint = new Uri("https://zbx.example/api_jsonrpc.php"); options.ApiToken = "tok"; });
+        services.AddZabbixClient().UseFakeApi(fake);
+        ServiceProvider provider = services.BuildValidated();
+        return new Api(provider.GetRequiredService<ZabbixClient>(), provider.GetRequiredService<FakeZabbixApi>(), provider);
+    }
+
+    // The calls the fake saw after the client's own version read, as method and compact parameters.
+    private static string[] Sent(FakeZabbixApi api)
+        => [.. api.Calls.Where(call => call.Method != new ZabbixApiMethod("apiinfo.version")).Select(call => call.Method + " " + JsonSerializer.Serialize(call.Parameters))];
+
+    [Theory]
+    [InlineData(ZabbixConfigurationFormat.Json, "json")]
+    [InlineData(ZabbixConfigurationFormat.Xml, "xml")]
+    [InlineData(ZabbixConfigurationFormat.Yaml, "yaml")]
+    public async Task A_format_is_sent_as_the_lowercase_string_the_api_takes(ZabbixConfigurationFormat format, string wire)
+    {
+        using Api api = Build(script => script.On("configuration.export", "\"<zabbix_export/>\""));
+
+        await api.Zabbix.Configuration.ExportAsync(new ZabbixConfigurationExportRequest(format, new ZabbixConfigurationExportOptionRequest { Hosts = [1] }), Cancel);
+
+        Assert.Equal(wire, Assert.Single(api.Script.ParamsOf("configuration.export")).GetProperty("format").GetString());
+        Assert.Equal(format, JsonSerializer.Deserialize<ZabbixConfigurationFormat>("\"" + wire + "\""));
+    }
+
+    [Fact]
+    public void The_model_has_the_three_formats_the_import_takes_and_json_is_the_default()
+    {
+        Assert.Equal([ZabbixConfigurationFormat.Json, ZabbixConfigurationFormat.Xml, ZabbixConfigurationFormat.Yaml], Enum.GetValues<ZabbixConfigurationFormat>());
+        Assert.Equal(ZabbixConfigurationFormat.Json, default);
+    }
+
+    [Fact]
+    public void A_document_keeps_its_text_as_it_was_read()
+    {
+        const string json = "{\n  \"zabbix_export\": {\"version\": \"7.0\", \"hosts\": [{\"host\": \"web-01\"}]}\n}";
+
+        ZabbixConfigurationDocument document = ZabbixConfigurationDocument.Parse(json);
+
+        Assert.Equal(json, document.ToString());
+        Assert.Equal(0, document.SecretCount);
+        Assert.Same(document, document.Redact());
+    }
+
+    [Theory]
+    [InlineData("""{"zabbix_export": """)]
+    [InlineData("zabbix_export:\n  version: '7.0'\n")]
+    [InlineData("""{"a":1} {"b":2}""")]
+    [InlineData("")]
+    public void Text_that_is_not_one_json_value_is_refused(string text)
+        => Assert.ThrowsAny<JsonException>(() => ZabbixConfigurationDocument.Parse(text));
+
+    [Fact]
+    public void Redact_replaces_each_secret_value_whole_and_keeps_the_rest_byte_for_byte()
+    {
+        const string json = """{"password":"p1", "ipmi_password" : "p\"2", "client_secret":{"a":[1,2]},"details":{"authpassphrase":17},"name":"kept","password":"","privpassphrase":null}""";
+
+        ZabbixConfigurationDocument document = ZabbixConfigurationDocument.Parse(json);
+        ZabbixConfigurationDocument redacted = document.Redact();
+
+        Assert.Equal(4, document.SecretCount);
+        Assert.Equal(
+            """{"password":"***REDACTED***", "ipmi_password" : "***REDACTED***", "client_secret":"***REDACTED***","details":{"authpassphrase":"***REDACTED***"},"name":"kept","password":"","privpassphrase":null}""",
+            redacted.ToString());
+        Assert.Equal(0, redacted.SecretCount);
+    }
+
+    [Fact]
+    public void The_secret_fields_are_every_one_an_export_writes_and_no_public_label()
+    {
+        IReadOnlySet<string> fields = ZabbixConfigurationDocument.SecretFields;
+
+        Assert.Superset(new HashSet<string>(StringComparer.Ordinal) { "password", "ipmi_password", "ssl_key_password", "http_password", "client_secret", "authpassphrase", "privpassphrase" }, new HashSet<string>(fields, StringComparer.Ordinal));
+        Assert.DoesNotContain("tls_psk_identity", fields);
+        Assert.DoesNotContain("token_url", fields);
+    }
+
+    [Fact]
+    public void Merge_writes_each_section_once_in_order_and_each_element_once_as_the_server_wrote_it()
+    {
+        ZabbixConfigurationDocument first = ZabbixConfigurationDocument.Parse("""{"zabbix_export": {"version": "7.0", "host_groups": [{"name": "Web"}], "hosts": [{"host": "a"}]}}""");
+        ZabbixConfigurationDocument second = ZabbixConfigurationDocument.Parse("""{"zabbix_export": {"version": "7.4", "host_groups": [{"name": "Web"}], "hosts": [{"host": "b"}], "triggers": [{"expression": "x"}]}}""");
+
+        ZabbixConfigurationDocument merged = ZabbixConfigurationDocument.Merge([first, second]);
+
+        Assert.Equal(
+            """{"zabbix_export":{"version":"7.0","host_groups":[{"name": "Web"}],"hosts":[{"host": "a"},{"host": "b"}],"triggers":[{"expression": "x"}]}}""",
+            merged.ToString());
+    }
+
+    [Fact]
+    public void Merge_refuses_a_document_that_is_not_an_export()
+        => Assert.Throws<InvalidDataException>(() => ZabbixConfigurationDocument.Merge([ZabbixConfigurationDocument.Parse("""{"hosts":[]}""")]));
+
+    [Fact]
+    public void RenameHost_renames_the_host_and_its_references_and_nothing_else()
+    {
+        ZabbixConfigurationDocument document = ZabbixConfigurationDocument.Parse("""
+            {"zabbix_export":{"version":"7.0","hosts":[{"host":"web-01","name":"Web server","items":[{"name":"web-01","key":"k"}]},{"host":"db-01","name":"db-01"}],
+             "graphs":[{"name":"g","graph_items":[{"item":{"host":"web-01","key":"k"}}]}],
+             "triggers":[{"name":"web-01 down","expression":"last(/web-01/k)=0","recovery_expression":"last(/web-01/k)=1"}]}}
+            """);
+
+        string renamed = document.RenameHost("web-01", "we\"b-02").ToString();
+
+        Assert.Equal(
+            """{"zabbix_export":{"version":"7.0","hosts":[{"host":"COPY","name":"COPY","items":[{"name":"web-01","key":"k"}]},{"host":"db-01","name":"db-01"}],"graphs":[{"name":"g","graph_items":[{"item":{"host":"COPY","key":"k"}}]}],"triggers":[{"name":"web-01 down","expression":"last(/COPY/k)=0","recovery_expression":"last(/COPY/k)=1"}]}}""".Replace("COPY", "we\\u0022b-02", StringComparison.Ordinal),
+            renamed);
+        Assert.Throws<InvalidDataException>(() => document.RenameHost("no-such", "x"));
+    }
+
+    [Fact]
+    public void RenameTemplate_gives_every_part_but_the_groups_a_new_uuid()
+    {
+        ZabbixConfigurationDocument document = ZabbixConfigurationDocument.Parse("""
+            {"zabbix_export":{"template_groups":[{"uuid":"g0","name":"Templates"}],
+             "templates":[{"uuid":"t0","template":"tpl-app","name":"Application","items":[{"uuid":"i0","key":"k"}]}]}}
+            """);
+
+        using JsonDocument renamed = JsonDocument.Parse(document.RenameTemplate("tpl-app", "tpl-copy").ToString());
+
+        JsonElement export = renamed.RootElement.GetProperty("zabbix_export");
+        JsonElement template = export.GetProperty("templates")[0];
+        Assert.Equal("tpl-copy", template.GetProperty("template").GetString());
+        Assert.Equal("tpl-copy", template.GetProperty("name").GetString());
+        Assert.NotEqual("t0", template.GetProperty("uuid").GetString());
+        Assert.NotEqual("i0", template.GetProperty("items")[0].GetProperty("uuid").GetString());
+        Assert.Equal("g0", export.GetProperty("template_groups")[0].GetProperty("uuid").GetString());
+    }
+
+    [Fact]
+    public async Task ExportDocumentAsync_exports_in_one_call_what_one_batch_holds_and_keeps_the_servers_text()
+    {
+        const string written = "{\n  \"zabbix_export\": {\"version\": \"7.0\"}\n}";
+        using Api api = Build(script => script.On("configuration.export", JsonSerializer.Serialize(written)));
+
+        ZabbixConfigurationDocument document = await api.Zabbix.Configuration.ExportDocumentAsync(
+            new ZabbixConfigurationExportOptionRequest { Hosts = [.. Enumerable.Range(1, 20).Select(id => (ulong)id)], Maps = [5] }, Cancel);
+
+        Assert.Equal(written, document.ToString());
+        Assert.Single(api.Script.ParamsOf("configuration.export"));
+    }
+
+    [Fact]
+    public async Task ExportDocumentAsync_exports_twenty_at_a_time_with_the_other_options_in_the_first_call_and_merges_the_answers()
+    {
+        using Api api = Build(script => script.On("configuration.export", parameters => JsonSerializer.Serialize(
+            "{\"zabbix_export\":{\"version\":\"7.0\",\"hosts\":["
+            + string.Join(',', (parameters.GetProperty("options").TryGetProperty("hosts", out JsonElement hosts) ? hosts.EnumerateArray().Select(id => "{\"host\":\"h" + id.GetString() + "\"}") : []))
+            + "]}}")));
+
+        ZabbixConfigurationDocument document = await api.Zabbix.Configuration.ExportDocumentAsync(
+            new ZabbixConfigurationExportOptionRequest { Templates = [100], Hosts = [.. Enumerable.Range(1, 25).Select(id => (ulong)id)], Maps = [5] }, Cancel);
+
+        JsonElement[] calls = [.. api.Script.ParamsOf("configuration.export")];
+        Assert.Equal(2, calls.Length);
+        Assert.All(calls, call => Assert.Equal("json", call.GetProperty("format").GetString()));
+        Assert.Equal(["100"], calls[0].GetProperty("options").GetProperty("templates").EnumerateArray().Select(id => id.GetString()));
+        Assert.Equal(19, calls[0].GetProperty("options").GetProperty("hosts").GetArrayLength());
+        Assert.True(calls[0].GetProperty("options").TryGetProperty("maps", out _));
+        Assert.False(calls[1].GetProperty("options").TryGetProperty("maps", out _));
+        Assert.False(calls[1].GetProperty("options").TryGetProperty("templates", out _));
+        Assert.Equal(6, calls[1].GetProperty("options").GetProperty("hosts").GetArrayLength());
+        using JsonDocument merged = JsonDocument.Parse(document.ToString());
+        Assert.Equal(25, merged.RootElement.GetProperty("zabbix_export").GetProperty("hosts").GetArrayLength());
+    }
+
+    [Fact]
+    public async Task ExportDocumentAsync_takes_the_batch_size_it_is_given_and_refuses_none()
+    {
+        using Api api = Build(script => script.On("configuration.export", JsonSerializer.Serialize("""{"zabbix_export":{"hosts":[]}}""")));
+        var options = new ZabbixConfigurationExportOptionRequest { Hosts = [1, 2, 3, 4, 5] };
+
+        await api.Zabbix.Configuration.ExportDocumentAsync(options, 2, Cancel);
+
+        Assert.Equal([2, 2, 1], api.Script.ParamsOf("configuration.export").Select(call => call.GetProperty("options").GetProperty("hosts").GetArrayLength()));
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => api.Zabbix.Configuration.ExportDocumentAsync(options, 0, Cancel));
+    }
+
+    [Fact]
+    public async Task ImportDocumentAsync_imports_json_creating_and_updating_on_every_version_and_deleting_nothing()
+    {
+        using Api api = Build(script => script.On("configuration.import", "true"));
+        ZabbixConfigurationDocument document = ZabbixConfigurationDocument.Parse("""{"zabbix_export":{"version":"7.0"}}""");
+
+        await api.Zabbix.Configuration.ImportDocumentAsync(document, Cancel);
+        await api.Zabbix.Configuration.ImportDocumentAsync(document, new ZabbixConfigurationImportRuleRequest { Hosts = new() { CreateMissing = true } }, Cancel);
+
+        JsonElement[] calls = [.. api.Script.ParamsOf("configuration.import")];
+        Assert.All(calls, call => Assert.Equal("json", call.GetProperty("format").GetString()));
+        Assert.All(calls, call => Assert.Equal(document.ToString(), call.GetProperty("source").GetString()));
+        JsonElement rules = calls[0].GetProperty("rules");
+        Assert.Equal(
+            ["discoveryRules", "graphs", "host_groups", "template_groups", "hosts", "httptests", "images", "items", "maps", "mediaTypes", "templateLinkage", "templates", "templateDashboards", "triggers", "valueMaps"],
+            rules.EnumerateObject().Select(rule => rule.Name));
+        Assert.DoesNotContain("deleteMissing", rules.GetRawText(), StringComparison.Ordinal);
+        Assert.Equal("""{"hosts":{"createMissing":true}}""", calls[1].GetProperty("rules").GetRawText());
+    }
+
+    [Fact]
+    public async Task CopyAsync_reads_the_host_exports_it_imports_it_renamed_and_reads_the_copy_back()
+    {
+        using Api api = Build(script => script
+            .On("host.get", parameters => parameters.TryGetProperty("hostids", out _)
+                ? """[{"hostid":"10084","host":"web-01","name":"Web server"}]"""
+                : """[{"hostid":"10090","host":"web-02","name":"web-02"}]""")
+            .On("configuration.export", JsonSerializer.Serialize("""{"zabbix_export":{"version":"7.0","hosts":[{"host":"web-01","name":"Web server"}],"triggers":[{"expression":"last(/web-01/k)=0"}]}}"""))
+            .On("configuration.import", "true"));
+
+        ZabbixHost copy = await api.Zabbix.Hosts[10084].CopyAsync("web-02", Cancel);
+
+        Assert.Equal(10090UL, copy.HostId);
+        Assert.Equal(
+            [
+                """host.get {"hostids":["10084"],"limit":1}""",
+                """configuration.export {"format":"json","options":{"hosts":["10084"]}}""",
+                "configuration.import {\"format\":\"json\",\"source\":" + JsonSerializer.Serialize("""{"zabbix_export":{"version":"7.0","hosts":[{"host":"web-02","name":"web-02"}],"triggers":[{"expression":"last(/web-02/k)=0"}]}}""")
+                    + ""","rules":{"discoveryRules":{"createMissing":true,"updateExisting":false},"graphs":{"createMissing":true,"updateExisting":false},"hosts":{"createMissing":true,"updateExisting":false},"httptests":{"createMissing":true,"updateExisting":false},"items":{"createMissing":true,"updateExisting":false},"templateLinkage":{"createMissing":true},"triggers":{"createMissing":true,"updateExisting":false},"valueMaps":{"createMissing":true,"updateExisting":false}}}""",
+                """host.get {"filter":{"host":["web-02"]},"limit":1}""",
+            ],
+            Sent(api.Script));
+    }
+
+    [Fact]
+    public async Task CopyAsync_of_a_host_that_does_not_exist_exports_nothing()
+    {
+        using Api api = Build(script => script.On("host.get", "[]"));
+
+        await Assert.ThrowsAsync<ZabbixNotFoundException>(() => api.Zabbix.Hosts["no-such"].CopyAsync("web-02", Cancel));
+
+        Assert.Empty(api.Script.ParamsOf("configuration.export"));
+        await Assert.ThrowsAsync<ArgumentNullException>(() => api.Zabbix.Hosts["web-01"].CopyAsync("web-02", null!, Cancel));
+    }
+
+    [Fact]
+    public async Task GetTrapperNodesAsync_reads_the_active_nodes_with_an_address_and_their_port_else_the_default()
+    {
+        using Api api = Build(script => script.On("hanode.get", """[{"address":"","status":"3"},{"address":"zabbix-a","port":"10061","status":"3"},{"address":"zabbix-b","status":"3"}]"""));
+
+        IReadOnlyList<DnsEndPoint> nodes = await api.Zabbix.GetTrapperNodesAsync(Cancel);
+
+        Assert.Equal([new DnsEndPoint("zabbix-a", 10061), new DnsEndPoint("zabbix-b", 10051)], nodes);
+        Assert.Equal(["""hanode.get {"filter":{"status":3},"output":["address","port","status"]}"""], Sent(api.Script));
+    }
+
+    [Fact]
+    public async Task GetTrapperNodesAsync_names_none_when_the_api_names_no_active_node()
+    {
+        using Api api = Build(script => script.On("hanode.get", "[]"));
+
+        Assert.Empty(await api.Zabbix.GetTrapperNodesAsync(Cancel));
+    }
+}

@@ -115,6 +115,8 @@ await using ZabbixWireClient wire = ZabbixWireClient.CreateBuilder()
 ```
 
 - A client has one server, so `WithServer` sets it, and a later call replaces it. Several nodes in one call are one HA cluster.
+- The API names the server's trapper: `ZabbixClient.GetTrapperNodesAsync` reads the active node's address and port from
+  `hanode.get`, the frontend's own rule. The API's host is not the trapper's, so no node is guessed from it.
 
 - Within one attempt, the client tries the next node only when a connect or TLS handshake fails, never after the request is
   written.

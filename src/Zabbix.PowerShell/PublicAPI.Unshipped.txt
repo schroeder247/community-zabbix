@@ -56,7 +56,7 @@ Community.Zabbix.PowerShell.Commands.ClearZbxHistoryCommand.Force.get -> System.
 Community.Zabbix.PowerShell.Commands.ClearZbxHistoryCommand.Force.set -> void
 Community.Zabbix.PowerShell.Commands.CompareZbxConfigurationCommand
 Community.Zabbix.PowerShell.Commands.CompareZbxConfigurationCommand.CompareZbxConfigurationCommand() -> void
-Community.Zabbix.PowerShell.Commands.CompareZbxConfigurationCommand.Format.get -> Community.Zabbix.PowerShell.Commands.ZabbixConfigurationFormat?
+Community.Zabbix.PowerShell.Commands.CompareZbxConfigurationCommand.Format.get -> Community.Zabbix.ZabbixConfigurationFormat?
 Community.Zabbix.PowerShell.Commands.CompareZbxConfigurationCommand.Format.set -> void
 Community.Zabbix.PowerShell.Commands.CompareZbxConfigurationCommand.LiteralPath.get -> string![]?
 Community.Zabbix.PowerShell.Commands.CompareZbxConfigurationCommand.LiteralPath.set -> void
@@ -188,7 +188,7 @@ Community.Zabbix.PowerShell.Commands.ExportZbxConfigurationCommand.Dashboard.set
 Community.Zabbix.PowerShell.Commands.ExportZbxConfigurationCommand.ExportZbxConfigurationCommand() -> void
 Community.Zabbix.PowerShell.Commands.ExportZbxConfigurationCommand.Force.get -> System.Management.Automation.SwitchParameter
 Community.Zabbix.PowerShell.Commands.ExportZbxConfigurationCommand.Force.set -> void
-Community.Zabbix.PowerShell.Commands.ExportZbxConfigurationCommand.Format.get -> Community.Zabbix.PowerShell.Commands.ZabbixConfigurationFormat?
+Community.Zabbix.PowerShell.Commands.ExportZbxConfigurationCommand.Format.get -> Community.Zabbix.ZabbixConfigurationFormat?
 Community.Zabbix.PowerShell.Commands.ExportZbxConfigurationCommand.Format.set -> void
 Community.Zabbix.PowerShell.Commands.ExportZbxConfigurationCommand.HostGroup.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixHostGroup!>![]?
 Community.Zabbix.PowerShell.Commands.ExportZbxConfigurationCommand.HostGroup.set -> void
@@ -1206,6 +1206,7 @@ Community.Zabbix.PowerShell.Commands.GetZbxValueMapCommand.HostReference.get -> 
 Community.Zabbix.PowerShell.Commands.GetZbxValueMapCommand.HostReference.set -> void
 Community.Zabbix.PowerShell.Commands.GetZbxValueMapCommand.SelectMappings.get -> System.Management.Automation.SwitchParameter
 Community.Zabbix.PowerShell.Commands.GetZbxValueMapCommand.SelectMappings.set -> void
+Community.Zabbix.PowerShell.Commands.ImportZbxConfigurationCommand.Format.get -> Community.Zabbix.ZabbixConfigurationFormat?
 Community.Zabbix.PowerShell.Commands.NewZbxActionCommand
 Community.Zabbix.PowerShell.Commands.NewZbxActionCommand.AdditionalProperty.get -> System.Collections.Hashtable?
 Community.Zabbix.PowerShell.Commands.NewZbxActionCommand.AdditionalProperty.set -> void
@@ -4979,7 +4980,6 @@ Community.Zabbix.PowerShell.Commands.GetZbxTrendCommand.Till.set -> void
 Community.Zabbix.PowerShell.Commands.ImportZbxConfigurationCommand
 Community.Zabbix.PowerShell.Commands.ImportZbxConfigurationCommand.Force.get -> System.Management.Automation.SwitchParameter
 Community.Zabbix.PowerShell.Commands.ImportZbxConfigurationCommand.Force.set -> void
-Community.Zabbix.PowerShell.Commands.ImportZbxConfigurationCommand.Format.get -> Community.Zabbix.PowerShell.Commands.ZabbixConfigurationFormat?
 Community.Zabbix.PowerShell.Commands.ImportZbxConfigurationCommand.Format.set -> void
 Community.Zabbix.PowerShell.Commands.ImportZbxConfigurationCommand.ImportZbxConfigurationCommand() -> void
 Community.Zabbix.PowerShell.Commands.ImportZbxConfigurationCommand.LiteralPath.get -> string![]?
@@ -5343,7 +5343,7 @@ Community.Zabbix.PowerShell.Commands.SyncZbxProxyConfigCommand.Force.get -> Syst
 Community.Zabbix.PowerShell.Commands.SyncZbxProxyConfigCommand.Force.set -> void
 Community.Zabbix.PowerShell.Commands.SyncZbxProxyConfigCommand.SyncZbxProxyConfigCommand() -> void
 Community.Zabbix.PowerShell.Commands.TestZbxConfigurationCommand
-Community.Zabbix.PowerShell.Commands.TestZbxConfigurationCommand.Format.get -> Community.Zabbix.PowerShell.Commands.ZabbixConfigurationFormat?
+Community.Zabbix.PowerShell.Commands.TestZbxConfigurationCommand.Format.get -> Community.Zabbix.ZabbixConfigurationFormat?
 Community.Zabbix.PowerShell.Commands.TestZbxConfigurationCommand.Format.set -> void
 Community.Zabbix.PowerShell.Commands.TestZbxConfigurationCommand.LiteralPath.get -> string![]?
 Community.Zabbix.PowerShell.Commands.TestZbxConfigurationCommand.LiteralPath.set -> void
@@ -5414,10 +5414,6 @@ Community.Zabbix.PowerShell.Commands.ZabbixApiInfo.Equals(Community.Zabbix.Power
 Community.Zabbix.PowerShell.Commands.ZabbixApiInfo.Version.get -> System.Version!
 Community.Zabbix.PowerShell.Commands.ZabbixApiInfo.Version.init -> void
 Community.Zabbix.PowerShell.Commands.ZabbixApiInfo.ZabbixApiInfo() -> void
-Community.Zabbix.PowerShell.Commands.ZabbixConfigurationFormat
-Community.Zabbix.PowerShell.Commands.ZabbixConfigurationFormat.Json = 0 -> Community.Zabbix.PowerShell.Commands.ZabbixConfigurationFormat
-Community.Zabbix.PowerShell.Commands.ZabbixConfigurationFormat.Xml = 1 -> Community.Zabbix.PowerShell.Commands.ZabbixConfigurationFormat
-Community.Zabbix.PowerShell.Commands.ZabbixConfigurationFormat.Yaml = 2 -> Community.Zabbix.PowerShell.Commands.ZabbixConfigurationFormat
 Community.Zabbix.PowerShell.Commands.ZabbixConfigurationTestResult
 Community.Zabbix.PowerShell.Commands.ZabbixConfigurationTestResult.Format.get -> string?
 Community.Zabbix.PowerShell.Commands.ZabbixConfigurationTestResult.Format.init -> void

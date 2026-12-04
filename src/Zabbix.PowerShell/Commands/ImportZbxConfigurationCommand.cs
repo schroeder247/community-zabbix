@@ -104,6 +104,6 @@ public sealed class ImportZbxConfigurationCommand : ZabbixServerCmdlet
         }
 
         TryRun(cancellationToken => ZabbixClient.Configuration.ImportAsync(
-            new ZabbixConfigurationImportRequest { Format = format?.ToWire() ?? TestZbxConfigurationCommand.DetectFormat(text), Source = text, Rules = Rules! }, cancellationToken), out ZabbixConfigurationImportResult? _, target);
+            new ZabbixConfigurationImportRequest { Format = format ?? ZabbixConfigurationFormatWire.Detect(text), Source = text, Rules = Rules! }, cancellationToken), out ZabbixConfigurationImportResult? _, target);
     }
 }

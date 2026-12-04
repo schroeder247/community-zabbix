@@ -7,6 +7,9 @@ namespace Community.Zabbix.Generator;
 /// <summary>A define family as an enum.</summary>
 internal sealed record EnumDescription(string Name, string Family, string? Summary, bool Flags, EquatableArray<EnumMember> Members)
 {
+    /// <summary>Whether the API writes the enum's values as strings, each member's <see cref="EnumMember.Wire"/>, rather than as numbers.</summary>
+    public bool IsText => Members.Count > 0 && Members.All(m => m.Wire is not null);
+
     public static EnumDescription Read(JsonElement element) => new(
         element.GetProperty("name").GetString()!,
         element.GetProperty("family").GetString()!,
@@ -18,5 +21,6 @@ internal sealed record EnumDescription(string Name, string Family, string? Summa
             ApiDescription.Text(m, "define"),
             ApiDescription.Text(m, "summary"),
             ApiDescription.Text(m, "since"),
-            ApiDescription.Text(m, "removed")))]);
+            ApiDescription.Text(m, "removed"),
+            ApiDescription.Text(m, "wire")))]);
 }

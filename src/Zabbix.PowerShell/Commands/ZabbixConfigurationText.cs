@@ -1,20 +1,21 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.Text;
-using System.Text.Json;
 using System.Xml.Linq;
 
 namespace Community.Zabbix.PowerShell.Commands;
 
 /// <summary>
-/// Represents a configuration document as sections of elements, the one model the batched export merges into. Every
-/// format <c>configuration.export</c> writes has the same shape — a <c>zabbix_export</c> root whose sections are a scalar (<c>version</c>) or a list
-/// (<c>templates</c>, <c>hosts</c>, …), named the same in JSON, XML and YAML — so a document is its sections in order, a
-/// scalar kept from the first document that has it, a list the union of its elements compared by their exact text (the
-/// server writes an object the same way every time, so the groups every export batch repeats, and a trigger that spans two
-/// batches, appear once). An element is carried as the server wrote it, never re-serialized.
+/// Represents a configuration document in XML or YAML as sections of elements, the one model the batched export of those
+/// formats merges into: the module's edge, since the SDK reads JSON only (its <see cref="ZabbixConfigurationDocument"/>
+/// merges a JSON export). Every format <c>configuration.export</c> writes has the same shape — a <c>zabbix_export</c> root
+/// whose sections are a scalar (<c>version</c>) or a list (<c>templates</c>, <c>hosts</c>, …), named the same in JSON, XML
+/// and YAML — so a document is its sections in order, a scalar kept from the first document that has it, a list the union
+/// of its elements compared by their exact text (the server writes an object the same way every time, so the groups every
+/// export batch repeats, and a trigger that spans two batches, appear once). An element is carried as the server wrote
+/// it, never re-serialized.
 /// </summary>
-internal sealed class ZabbixConfigurationDocument
+internal sealed class ZabbixConfigurationText
 {
     private readonly List<string> _order = [];
     private readonly Dictionary<string, string> _scalars = new(StringComparer.Ordinal);
@@ -22,35 +23,30 @@ internal sealed class ZabbixConfigurationDocument
     private readonly Dictionary<string, HashSet<string>> _seen = new(StringComparer.Ordinal);
     private string? _declaration;
 
-    private ZabbixConfigurationDocument(string format) => Format = format;
+    private ZabbixConfigurationText(ZabbixConfigurationFormat format) => Format = format;
 
-    /// <summary>The wire format: <c>json</c>, <c>xml</c> or <c>yaml</c>.</summary>
-    public string Format { get; }
+    /// <summary>The format: <see cref="ZabbixConfigurationFormat.Xml"/> or <see cref="ZabbixConfigurationFormat.Yaml"/>.</summary>
+    public ZabbixConfigurationFormat Format { get; }
 
     /// <summary>Reads each of <paramref name="texts"/> into one document.</summary>
-    public static ZabbixConfigurationDocument Merge(IEnumerable<string> texts, string format)
+    /// <param name="texts">The documents, as the server wrote them.</param>
+    /// <param name="format">Their format: XML or YAML (a JSON export merges with <see cref="ZabbixConfigurationDocument.Merge"/>).</param>
+    public static ZabbixConfigurationText Merge(IEnumerable<string> texts, ZabbixConfigurationFormat format)
     {
         ArgumentNullException.ThrowIfNull(texts);
-        var document = new ZabbixConfigurationDocument(format);
+        if (format is not (ZabbixConfigurationFormat.Xml or ZabbixConfigurationFormat.Yaml))
+            throw new ArgumentOutOfRangeException(nameof(format), format, "The module merges XML and YAML; the SDK's document merges JSON.");
+        var document = new ZabbixConfigurationText(format);
         foreach (string text in texts)
         {
-            switch (format)
-            {
-                case "xml": document.ReadXml(text); break;
-                case "yaml": document.ReadYaml(text); break;
-                default: document.ReadJson(text); break;
-            }
+            if (format == ZabbixConfigurationFormat.Xml) document.ReadXml(text);
+            else document.ReadYaml(text);
         }
         return document;
     }
 
     /// <summary>The document in its format.</summary>
-    public string ToText() => Format switch
-    {
-        "xml" => WriteXml(),
-        "yaml" => WriteYaml(),
-        _ => WriteJson(),
-    };
+    public string ToText() => Format == ZabbixConfigurationFormat.Xml ? WriteXml() : WriteYaml();
 
     private void Scalar(string name, string value)
     {
@@ -68,41 +64,6 @@ internal sealed class ZabbixConfigurationDocument
         }
         foreach (string element in elements)
             if (_seen[name].Add(element)) list.Add(new ZabbixConfigurationElement(element));
-    }
-
-    private void ReadJson(string text)
-    {
-        using JsonDocument parsed = JsonDocument.Parse(text);
-        foreach (JsonProperty section in parsed.RootElement.GetProperty(TestZbxConfigurationCommand.ExportRoot).EnumerateObject())
-        {
-            if (section.Value.ValueKind == JsonValueKind.Array) List(section.Name, section.Value.EnumerateArray().Select(element => element.GetRawText()));
-            else Scalar(section.Name, section.Value.GetRawText());
-        }
-    }
-
-    private string WriteJson()
-    {
-        var buffer = new System.Buffers.ArrayBufferWriter<byte>();
-        using (var writer = new Utf8JsonWriter(buffer))
-        {
-            writer.WriteStartObject();
-            writer.WriteStartObject(TestZbxConfigurationCommand.ExportRoot);
-            foreach (string section in _order)
-            {
-                writer.WritePropertyName(section);
-                if (_scalars.TryGetValue(section, out string? scalar))
-                {
-                    writer.WriteRawValue(scalar, skipInputValidation: true);
-                    continue;
-                }
-                writer.WriteStartArray();
-                foreach (ZabbixConfigurationElement element in _lists[section]) writer.WriteRawValue(element.Text, skipInputValidation: true);
-                writer.WriteEndArray();
-            }
-            writer.WriteEndObject();
-            writer.WriteEndObject();
-        }
-        return Encoding.UTF8.GetString(buffer.WrittenSpan);
     }
 
     private void ReadXml(string text)

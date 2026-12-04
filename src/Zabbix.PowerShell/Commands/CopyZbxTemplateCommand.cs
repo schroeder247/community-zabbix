@@ -74,10 +74,8 @@ public sealed class CopyZbxTemplateCommand : ZabbixTargetCmdlet<ZabbixTemplate>
         ZabbixTemplate source = (await ZabbixClient.Templates.GetAsync(new ZabbixTemplateGetParameters { TemplateIds = [id] }, cancellationToken).ConfigureAwait(false)) is [{ } found, ..]
             ? found
             : throw new ItemNotFoundException($"template {id} does not exist on {Connected.Name}");
-        string document = await ZabbixClient.Configuration.ExportAsync(
-            new ZabbixConfigurationExportRequest { Format = "json", Options = new ZabbixConfigurationExportOptionRequest { Templates = [id] } },
-            cancellationToken).ConfigureAwait(false);
-        string renamed = ZabbixExportRename.Rename(document, "templates", "template", source.HostName!, NewName!);
+        ZabbixConfigurationDocument document = await ZabbixClient.Configuration.ExportDocumentAsync(
+            new ZabbixConfigurationExportOptionRequest { Templates = [id] }, cancellationToken).ConfigureAwait(false);
         var rules = new ZabbixConfigurationImportRuleRequest
         {
             Templates = new ZabbixConfigurationImportRuleTemplateRequest { CreateMissing = true, UpdateExisting = Force.IsPresent },
@@ -90,7 +88,7 @@ public sealed class CopyZbxTemplateCommand : ZabbixTargetCmdlet<ZabbixTemplate>
             TemplateLinkage = new ZabbixConfigurationImportRuleTemplateLinkageRequest { CreateMissing = true },
             TemplateDashboards = new ZabbixConfigurationImportRuleTemplateDashboardRequest { CreateMissing = true, UpdateExisting = Force.IsPresent },
         };
-        await ZabbixClient.Configuration.ImportAsync(new ZabbixConfigurationImportRequest { Format = "json", Source = renamed, Rules = rules }, cancellationToken).ConfigureAwait(false);
+        await ZabbixClient.Configuration.ImportDocumentAsync(document.RenameTemplate(source.HostName!, NewName!), rules, cancellationToken).ConfigureAwait(false);
         if (!PassThru) return [];
         var byName = new ZabbixTemplateGetParameters { Filter = new() { HostName = [NewName!] } };
         return await ZabbixClient.Templates.GetAsync(byName, cancellationToken).ConfigureAwait(false);

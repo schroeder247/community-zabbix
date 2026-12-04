@@ -71,7 +71,7 @@ public sealed class TestZbxConfigurationCommand : ZabbixCmdlet
         if (unreadable is not null) issues.Add($"Read failed: {unreadable.Exception.Message}");
         // A file's extension names its format when -Format does not; the two disagreeing is a finding.
         if (ZabbixConfigurationFormatWire.Resolve(Format, origin, out ZabbixConfigurationFormat? named) is { } mismatch) issues.Add(mismatch.Exception.Message);
-        string format = named?.ToWire() ?? DetectFormat(text);
+        string format = (named ?? ZabbixConfigurationFormatWire.Detect(text)).ToWire();
         if (issues.Count == 0)
         {
             try
@@ -105,7 +105,7 @@ public sealed class TestZbxConfigurationCommand : ZabbixCmdlet
             IsValid = issues.Count == 0,
             Source = origin,
             Format = format,
-            PlaintextSecretCount = ZabbixConfigurationSecrets.Count(text, format),
+            PlaintextSecretCount = ZabbixDocumentSecrets.Count(text, format),
             Issues = issues,
         };
         WriteObject(Quiet.IsPresent ? result.IsValid : result);
@@ -126,11 +126,5 @@ public sealed class TestZbxConfigurationCommand : ZabbixCmdlet
                 && (line.Length == ExportRoot.Length + 1 || char.IsWhiteSpace(line[ExportRoot.Length + 1]));
         }
         return false;
-    }
-
-    internal static string DetectFormat(string text)
-    {
-        string head = text.TrimStart();
-        return head.StartsWith('{') ? "json" : head.StartsWith('<') ? "xml" : "yaml";
     }
 }

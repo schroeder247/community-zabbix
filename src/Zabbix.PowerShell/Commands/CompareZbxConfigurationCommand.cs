@@ -77,7 +77,7 @@ public sealed class CompareZbxConfigurationCommand : ZabbixServerCmdlet
     private void Compare(string text, string target, ZabbixConfigurationFormat? format)
     {
         if (!TryRun(cancellationToken => ZabbixClient.Configuration.ImportCompareAsync(
-            new ZabbixConfigurationImportRequest { Format = format?.ToWire() ?? TestZbxConfigurationCommand.DetectFormat(text), Source = text, Rules = Rules! }, cancellationToken), out ZabbixConfigurationComparison? diff, target))
+            new ZabbixConfigurationImportRequest { Format = format ?? ZabbixConfigurationFormatWire.Detect(text), Source = text, Rules = Rules! }, cancellationToken), out ZabbixConfigurationComparison? diff, target))
         {
             return;
         }
@@ -87,7 +87,7 @@ public sealed class CompareZbxConfigurationCommand : ZabbixServerCmdlet
         System.Text.Json.Serialization.Metadata.JsonTypeInfo<ZabbixConfigurationComparison> contract = ZabbixContracts.Of<ZabbixConfigurationComparison>();
         string raw = JsonSerializer.Serialize(diff, contract);
         if (raw == "{}") return;                                         // in sync: nothing to write, as the server's [] is
-        (string redacted, int count) = ZabbixConfigurationSecrets.Redact(raw, "json");
+        (string redacted, int count) = ZabbixDocumentSecrets.Redact(raw, "json");
         ZabbixConfigurationComparison shown = ZabbixSecretDisclosure.ShouldDisclose(this, count, Unredacted)
             ? diff!
             : JsonSerializer.Deserialize(redacted, contract)!;

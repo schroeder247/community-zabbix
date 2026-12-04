@@ -206,7 +206,7 @@ public sealed class ApiReplyModelTests
         (Harness harness, ZabbixClient client) = Client(version, api);
         using Harness _ = harness;
 
-        ZabbixConfigurationImportResult result = await client.Configuration.ImportAsync(new ZabbixConfigurationImportRequest { Format = "json", Source = "{}", Rules = new() }, Cancel);
+        ZabbixConfigurationImportResult result = await client.Configuration.ImportAsync(new ZabbixConfigurationImportRequest { Format = ZabbixConfigurationFormat.Json, Source = "{}", Rules = new() }, Cancel);
 
         Assert.Equal(new ZabbixConfigurationImportResult(), result);
     }
@@ -221,7 +221,7 @@ public sealed class ApiReplyModelTests
         (Harness harness, ZabbixClient client) = Client("8.0.0", api);
         using Harness _ = harness;
 
-        ZabbixConfigurationImportResult result = await client.Configuration.ImportAsync(new ZabbixConfigurationImportRequest { Format = "json", Source = "{}", Rules = new(), ReturnMissingObjects = true }, Cancel);
+        ZabbixConfigurationImportResult result = await client.Configuration.ImportAsync(new ZabbixConfigurationImportRequest { Format = ZabbixConfigurationFormat.Json, Source = "{}", Rules = new(), ReturnMissingObjects = true }, Cancel);
 
         Assert.Equal("web-02", Assert.Single(result.MissingObjects!.Hosts!).Name);
         Assert.Equal(("web-02", "agent.ping"), (result.MissingObjects.Items![0].HostName, result.MissingObjects.Items[0].Key));
@@ -242,7 +242,7 @@ public sealed class ApiReplyModelTests
         (Harness harness, ZabbixClient client) = Client(version, api);
         using Harness _ = harness;
 
-        ZabbixConfigurationComparison diff = await client.Configuration.ImportCompareAsync(new ZabbixConfigurationImportRequest { Format = "json", Source = "{}", Rules = new() }, Cancel);
+        ZabbixConfigurationComparison diff = await client.Configuration.ImportCompareAsync(new ZabbixConfigurationImportRequest { Format = ZabbixConfigurationFormat.Json, Source = "{}", Rules = new() }, Cancel);
 
         ZabbixConfigurationChange template = Assert.Single(diff.Templates!.Updated!);
         Assert.Equal(("Shop", "Shop, v2"), (template.Before!.Value.GetProperty("description").GetString(), template.After!.Value.GetProperty("description").GetString()));
@@ -261,7 +261,7 @@ public sealed class ApiReplyModelTests
         (Harness harness, ZabbixClient client) = Client(version, api);
         using Harness _ = harness;
 
-        ZabbixConfigurationComparison diff = await client.Configuration.ImportCompareAsync(new ZabbixConfigurationImportRequest { Format = "json", Source = "{}", Rules = new() }, Cancel);
+        ZabbixConfigurationComparison diff = await client.Configuration.ImportCompareAsync(new ZabbixConfigurationImportRequest { Format = ZabbixConfigurationFormat.Json, Source = "{}", Rules = new() }, Cancel);
 
         Assert.Equal(new ZabbixConfigurationComparison(), diff);
     }
@@ -277,7 +277,7 @@ public sealed class ApiReplyModelTests
         (Harness harness, ZabbixClient client) = Client("8.0.0", api);
         using Harness _ = harness;
 
-        ZabbixConfigurationComparison diff = await client.Configuration.ImportCompareAsync(new ZabbixConfigurationImportRequest { Format = "json", Source = "{}", Rules = new() }, Cancel);
+        ZabbixConfigurationComparison diff = await client.Configuration.ImportCompareAsync(new ZabbixConfigurationImportRequest { Format = ZabbixConfigurationFormat.Json, Source = "{}", Rules = new() }, Cancel);
 
         Assert.Equal("graph", diff.Dashboards!.Updated![0].Pages!.Updated![0].Widgets!.Added![0].After!.Value.GetProperty("type").GetString());
     }

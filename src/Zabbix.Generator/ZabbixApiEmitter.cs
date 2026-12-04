@@ -93,6 +93,7 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
             }
             files.Add(new("ZabbixApi.g.cs", EmitAggregate(api.Services)));
             files.Add(new("ZabbixClient.Clients.g.cs", EmitClientProperties(api.Services)));
+            files.Add(new("ZabbixConfigurationSecrets.g.cs", EmitSecretFields()));
         }
         return new([.. files], [.. _problems]);
     }
@@ -250,6 +251,24 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
         return "global::Community.Zabbix.ZabbixApiJson.Default." + name;
     }
 
+    // ----- secrets -----------------------------------------------------------------------------------------
+
+    // Every wire field the description models that holds a secret, by the rule that makes a cmdlet's parameter a
+    // SecureString (ZabbixSecretNames): the names a configuration export carries a secret under, which
+    // ZabbixConfigurationDocument redacts. The export writes a field by its API name (an interface's authpassphrase, a web
+    // scenario's http_password, an item's ssl_key_password), except a media type's passwd, which it writes as password,
+    // the name an item's own field has.
+    private string EmitSecretFields()
+    {
+        var code = new StringBuilder(Opening(api.Range, "Community.Zabbix"));
+        code.Append("internal static partial class ZabbixConfigurationSecrets\n{\n");
+        code.Append("    private static partial global::System.Collections.Generic.IEnumerable<string> SecretFields() =>\n    [\n");
+        foreach (string wire in api.Types.SelectMany(t => t.Fields).Where(ZabbixSecretNames.IsSecret).Select(f => f.Wire).Distinct(StringComparer.Ordinal).OrderBy(w => w, StringComparer.Ordinal))
+            code.Append("        ").Append(Lit(wire)).Append(",\n");
+        code.Append("    ];\n}\n");
+        return code.ToString();
+    }
+
     // ----- enums -------------------------------------------------------------------------------------------
 
     private string EmitEnum(EnumDescription e)
@@ -264,13 +283,18 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
         long[] values = [.. e.Members.Select(m => m.Value)];
         if (!e.Flags && LooksLikeFlags(values))
             code.Append(Suppress("Design", "CA1027:Mark enums with FlagsAttribute", "One code per object, not bits: the API validates a single " + e.Family + "_* value (its 'in' list), and values that happen to be powers of two do not combine."));
-        code.Append("[global::System.Text.Json.Serialization.JsonConverter(typeof(global::Community.Zabbix.ZabbixEnumConverter<").Append(name).Append(">))]\n");
+        // An enum the API writes as strings (the configuration formats, json, xml and yaml) is written by the BCL's own
+        // converter, each member by its wire text; every other by its number, as Zabbix sends it.
+        code.Append(e.IsText
+            ? "[global::System.Text.Json.Serialization.JsonConverter(typeof(global::System.Text.Json.Serialization.JsonStringEnumConverter<" + name + ">))]\n"
+            : "[global::System.Text.Json.Serialization.JsonConverter(typeof(global::Community.Zabbix.ZabbixEnumConverter<" + name + ">))]\n");
         code.Append("public enum ").Append(name).Append("\n{\n");
         foreach (EnumMember member in e.Members)
         {
             string text = DocSentences.Member(member.Summary, member.Name, member.Define, member.Value);
             code.Append("    /// <summary>").Append(Doc(text, member.Name)).Append("</summary>\n");
             code.Append(Versioning(member.Since, member.Removed, null, "    "));
+            if (e.IsText) code.Append("    [global::System.Text.Json.Serialization.JsonStringEnumMemberName(").Append(Lit(member.Wire!)).Append(")]\n");
             // Float, Unsigned, Single, Int32, String: Zabbix's own word for the value (ITEM_VALUE_TYPE_FLOAT is "Numeric
             // (float)" in its documentation and frontend); an enum member's wire form is its number, so no attribute keeps
             // the Zabbix word if the member is renamed

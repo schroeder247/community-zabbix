@@ -5,24 +5,10 @@ using System.Management.Automation;
 namespace Community.Zabbix.PowerShell.Commands;
 
 /// <summary>
-/// The document formats <c>configuration.export</c>/<c>import</c>/<c>importcompare</c> take (<c>format</c>; <c>raw</c>
-/// is export-only and not offered). An enum, not a <c>[ValidateSet]</c> string: PowerShell binds <c>Json</c>,
-/// <c>json</c> and <c>JSON</c> to the same member, while the API accepts only the lowercase wire value
-/// (a case-insensitive <c>ValidateSet</c> passes <c>Json</c> through verbatim, and the server refuses it).
+/// The wire value of a <see cref="ZabbixConfigurationFormat"/>, the model's enum the configuration commands' <c>-Format</c>
+/// takes: PowerShell binds <c>Json</c>, <c>json</c> and <c>JSON</c> to the same member, while the API accepts only the
+/// lowercase wire value. And the format a document file's extension or text names.
 /// </summary>
-public enum ZabbixConfigurationFormat
-{
-    /// <summary><c>json</c>.</summary>
-    Json,
-
-    /// <summary><c>xml</c>.</summary>
-    Xml,
-
-    /// <summary><c>yaml</c>.</summary>
-    Yaml,
-}
-
-/// <summary>The wire value of a <see cref="ZabbixConfigurationFormat"/>.</summary>
 internal static class ZabbixConfigurationFormatWire
 {
     public static string ToWire(this ZabbixConfigurationFormat format) => format switch
@@ -61,5 +47,13 @@ internal static class ZabbixConfigurationFormatWire
         return new ErrorRecord(
             new PSArgumentException($"-Format {written} disagrees with the extension of '{path}', which names {extension}: leave -Format out to use {extension}, or name the file .{written.ToWire()}."),
             "ZabbixConfigurationFormatMismatch", ErrorCategory.InvalidArgument, path);
+    }
+
+    /// <summary>The format a document's text is in, by its first character: <c>{</c> JSON, <c>&lt;</c> XML, otherwise YAML.</summary>
+    /// <param name="text">The document.</param>
+    public static ZabbixConfigurationFormat Detect(string text)
+    {
+        string head = text.TrimStart();
+        return head.StartsWith('{') ? ZabbixConfigurationFormat.Json : head.StartsWith('<') ? ZabbixConfigurationFormat.Xml : ZabbixConfigurationFormat.Yaml;
     }
 }

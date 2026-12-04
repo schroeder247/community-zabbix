@@ -84,7 +84,7 @@ public sealed class CopyZbxItemCommand : ZabbixServerCmdlet
 
         IReadOnlyList<ZabbixHost> targets = await ZabbixClient.Hosts.GetAsync(new ZabbixHostGetParameters { HostIds = [.. targetIds] }, cancellationToken).ConfigureAwait(false);
         string document = await ZabbixClient.Configuration.ExportAsync(
-            new ZabbixConfigurationExportRequest { Format = "json", Options = new ZabbixConfigurationExportOptionRequest { Hosts = [sourceId] } },
+            new ZabbixConfigurationExportRequest { Format = ZabbixConfigurationFormat.Json, Options = new ZabbixConfigurationExportOptionRequest { Hosts = [sourceId] } },
             cancellationToken).ConfigureAwait(false);
         // Only the items asked for, not the whole host's items: configuration.export has no per-item scope, so the host's document is narrowed here,
         // by the export's own "key" member, before it is imported.
@@ -108,7 +108,7 @@ public sealed class CopyZbxItemCommand : ZabbixServerCmdlet
                 Hosts = new ZabbixConfigurationImportRuleHostRequest { CreateMissing = false, UpdateExisting = false },
                 Items = new ZabbixConfigurationImportRuleItemRequest { CreateMissing = true, UpdateExisting = Force.IsPresent },
             };
-            await ZabbixClient.Configuration.ImportAsync(new ZabbixConfigurationImportRequest { Format = "json", Source = exported.ToJsonString(), Rules = rules }, cancellationToken).ConfigureAwait(false);
+            await ZabbixClient.Configuration.ImportAsync(new ZabbixConfigurationImportRequest { Format = ZabbixConfigurationFormat.Json, Source = exported.ToJsonString(), Rules = rules }, cancellationToken).ConfigureAwait(false);
         }
         if (!PassThru) return [];
         var copied = new ZabbixItemGetParameters

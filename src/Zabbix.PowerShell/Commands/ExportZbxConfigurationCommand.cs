@@ -236,7 +236,7 @@ public sealed class ExportZbxConfigurationCommand : ZabbixServerCmdlet
             if (!ShouldProcessUnlessForced(resolved, "Write configuration export", Force)) return;
             file = resolved;
         }
-        string wire = (format ?? ZabbixConfigurationFormat.Json).ToWire();
+        ZabbixConfigurationFormat exported = format ?? ZabbixConfigurationFormat.Json;
         if (!TryRun(async cancellationToken =>
         {
             IReadOnlyList<ulong>? hostGroups = await IdsAsync(nameof(HostGroup), HostGroup, _hostGroups, cancellationToken).ConfigureAwait(false);
@@ -255,13 +255,13 @@ public sealed class ExportZbxConfigurationCommand : ZabbixServerCmdlet
                 Images = await IdsAsync(nameof(Image), Image, _images, cancellationToken).ConfigureAwait(false),
                 GlobalRegexes = await IdsAsync(nameof(RegExp), RegExp, _regExps, cancellationToken).ConfigureAwait(false),
             };
-            return await ExportAsync(ZabbixClient, wire, options, BatchSize, cancellationToken).ConfigureAwait(false);
+            return await ExportAsync(ZabbixClient, exported, options, BatchSize, cancellationToken).ConfigureAwait(false);
         }, out string? text, Connected.Name))
         {
             return;
         }
 
-        Emit(this, text!, wire, file, Unredacted, NoClobber);
+        Emit(this, text!, exported.ToWire(), file, Unredacted, NoClobber);
     }
 
     // The ids a parameter names: the command line's value and what every piped record named, each once; null (the option
@@ -305,18 +305,21 @@ public sealed class ExportZbxConfigurationCommand : ZabbixServerCmdlet
     }
 
     /// <summary>
-    /// How many hosts and templates one <c>configuration.export</c> call carries by default. Against the stock
-    /// frontend's 128M PHP <c>memory_limit</c>, the stock templates 50 at a time export on 7.0.31 and 8.0.0rc1 (2.9/3.2 MB of JSON), 100 at a time exhaust it on
-    /// 7.0.31 (HTTP 500, "Allowed memory size … exhausted" in <c>CConfigurationExport.php</c>), all of them at once on both.
+    /// How many hosts and templates one <c>configuration.export</c> call carries by default: the number
+    /// <see cref="ZabbixConfigurationClient.ExportDocumentAsync(ZabbixConfigurationExportOptionRequest, CancellationToken)"/>
+    /// exports at a time, which the stock frontend's PHP memory limit exports.
     /// </summary>
     internal const int DefaultBatchSize = 20;
 
     /// <summary>
     /// Exports <paramref name="options"/>, its hosts and templates <paramref name="batchSize"/> at a time: the first
-    /// call carries every other option too, and the answers merge into one document
-    /// (<see cref="ZabbixConfigurationDocument"/>).
+    /// call carries every other option too, and the answers merge into one document, a JSON one by the SDK's
+    /// <see cref="ZabbixConfigurationDocument.Merge"/>, an XML or YAML one by the module's <see cref="ZabbixConfigurationText"/>.
+    /// The batches are the SDK's own (<see cref="ZabbixConfigurationClient.ExportDocumentAsync(ZabbixConfigurationExportOptionRequest, int, CancellationToken)"/>),
+    /// kept here for the formats the SDK doesn't read: each document is written as the server wrote it, so one call's
+    /// answer is the text, whatever its format.
     /// </summary>
-    internal static async Task<string> ExportAsync(ZabbixClient client, string format, ZabbixConfigurationExportOptionRequest options, int batchSize, CancellationToken cancellationToken)
+    internal static async Task<string> ExportAsync(ZabbixClient client, ZabbixConfigurationFormat format, ZabbixConfigurationExportOptionRequest options, int batchSize, CancellationToken cancellationToken)
     {
         IReadOnlyList<ulong> templates = options.Templates ?? [];
         IReadOnlyList<ulong> hosts = options.Hosts ?? [];
@@ -334,7 +337,9 @@ public sealed class ExportZbxConfigurationCommand : ZabbixServerCmdlet
                 : new ZabbixConfigurationExportOptionRequest { Templates = batchTemplates.Length == 0 ? null : batchTemplates, Hosts = batchHosts.Length == 0 ? null : batchHosts };
             documents.Add(await client.Configuration.ExportAsync(new ZabbixConfigurationExportRequest { Format = format, Options = part }, cancellationToken).ConfigureAwait(false));
         }
-        return ZabbixConfigurationDocument.Merge(documents, format).ToText();
+        return format == ZabbixConfigurationFormat.Json
+            ? ZabbixConfigurationDocument.Merge(documents.Select(ZabbixConfigurationDocument.Parse)).ToString()
+            : ZabbixConfigurationText.Merge(documents, format).ToText();
     }
 
     /// <summary>The ids of the hosts in <paramref name="groupIds"/> (<c>host.get groupids</c>); none asked for, no call.</summary>
@@ -364,7 +369,7 @@ public sealed class ExportZbxConfigurationCommand : ZabbixServerCmdlet
 
     /// <summary>
     /// Gates the secrets, then writes to the pipeline or a file (<see cref="ZabbixDocumentFile"/>: a failure is an error
-    /// record). A document whose secrets cannot be found (<see cref="ZabbixConfigurationSecrets.Redact"/>) is not written
+    /// record). A document whose secrets cannot be found (<see cref="ZabbixDocumentSecrets.Redact"/>) is not written
     /// at all (<c>ZabbixConfigurationUnredactable</c>) unless <paramref name="includeSecrets"/> takes it as the server wrote it.
     /// </summary>
     internal static void Emit(PSCmdlet cmdlet, string text, string format, string? path, bool includeSecrets, bool noClobber)
@@ -375,7 +380,7 @@ public sealed class ExportZbxConfigurationCommand : ZabbixServerCmdlet
             (string Text, int Count) redacted;
             try
             {
-                redacted = ZabbixConfigurationSecrets.Redact(text, format);
+                redacted = ZabbixDocumentSecrets.Redact(text, format);
             }
             catch (InvalidDataException unredactable)
             {

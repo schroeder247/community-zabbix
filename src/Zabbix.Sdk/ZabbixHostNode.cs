@@ -96,6 +96,66 @@ public class ZabbixHostNode : ZabbixNode
         await Client.Hosts.UpdateAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
+    // What a copy imports when the caller names no rules: what is missing of the host and what it holds, as Copy-ZbxHost
+    // without -Force does; nothing that exists is changed.
+    private static readonly ZabbixConfigurationImportRuleRequest s_copyRules = new()
+    {
+        Hosts = new() { CreateMissing = true, UpdateExisting = false },
+        Items = new() { CreateMissing = true, UpdateExisting = false },
+        Triggers = new() { CreateMissing = true, UpdateExisting = false },
+        Graphs = new() { CreateMissing = true, UpdateExisting = false },
+        DiscoveryRules = new() { CreateMissing = true, UpdateExisting = false },
+        ValueMaps = new() { CreateMissing = true, UpdateExisting = false },
+        HttpTests = new() { CreateMissing = true, UpdateExisting = false },
+        TemplateLinkage = new() { CreateMissing = true },
+    };
+
+    /// <summary>
+    /// Copies the host to a new technical name on the same server: exports it (<c>configuration.export</c>) in JSON, renames
+    /// it and its references in the document (<see cref="ZabbixConfigurationDocument.RenameHost"/>), imports the result
+    /// (<c>configuration.import</c>), creating what is missing, and reads the copy back. Items, triggers, graphs, discovery
+    /// rules, value maps, web scenarios, macros, tags, interfaces and linked templates come along; a host already named
+    /// <paramref name="newName"/> is left as it is, and only what it lacks is created.
+    /// </summary>
+    /// <param name="newName">The copy's technical and visible name.</param>
+    /// <param name="cancellationToken">A cancellation token.</param>
+    /// <returns>The copy, as <c>host.get</c> reads it by its new name.</returns>
+    /// <exception cref="ArgumentException"><paramref name="newName"/> is <see langword="null"/>, empty or white space.</exception>
+    /// <exception cref="ZabbixNotFoundException">The host does not exist, or is not in the host group the node was reached through; or the copy can't be read back.</exception>
+    /// <exception cref="ZabbixApiException">The server refused the export or the import.</exception>
+    public virtual Task<ZabbixHost> CopyAsync(string newName, CancellationToken cancellationToken = default)
+        => CopyAsync(newName, s_copyRules, cancellationToken);
+
+    /// <summary>
+    /// Copies the host to a new technical name on the same server, as <see cref="CopyAsync(string, CancellationToken)"/>
+    /// does, importing the copy under <paramref name="rules"/>: update what exists of a host already named
+    /// <paramref name="newName"/>, for one.
+    /// </summary>
+    /// <param name="newName">The copy's technical and visible name.</param>
+    /// <param name="rules">What each kind of object does when the copy names one that exists, or does not.</param>
+    /// <param name="cancellationToken">A cancellation token.</param>
+    /// <returns>The copy, as <c>host.get</c> reads it by its new name.</returns>
+    /// <exception cref="ArgumentException"><paramref name="newName"/> is <see langword="null"/>, empty or white space.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="rules"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ZabbixNotFoundException">The host does not exist, or is not in the host group the node was reached through; or the copy can't be read back.</exception>
+    /// <exception cref="ZabbixApiException">The server refused the export or the import.</exception>
+    public virtual Task<ZabbixHost> CopyAsync(string newName, ZabbixConfigurationImportRuleRequest rules, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(newName);
+        ArgumentNullException.ThrowIfNull(rules);
+        return CopyCoreAsync(newName, rules, cancellationToken);
+    }
+
+    private async Task<ZabbixHost> CopyCoreAsync(string newName, ZabbixConfigurationImportRuleRequest rules, CancellationToken cancellationToken)
+    {
+        ZabbixHost source = await GetAsync(cancellationToken).ConfigureAwait(false);
+        ulong id = source.HostId ?? throw Selection.AbsentHost();
+        string name = source.HostName ?? throw new InvalidDataException($"The server answered the read of host {id} without its technical name.");
+        ZabbixConfigurationDocument document = await Client.Configuration.ExportDocumentAsync(new ZabbixConfigurationExportOptionRequest { Hosts = [id] }, cancellationToken).ConfigureAwait(false);
+        await Client.Configuration.ImportDocumentAsync(document.RenameHost(name, newName), rules, cancellationToken).ConfigureAwait(false);
+        return await Client.Hosts[newName].GetAsync(cancellationToken).ConfigureAwait(false);
+    }
+
     // The id the node was reached by, or the one host.get answers for its name. Through a host group the host is read in the
     // group even when its id is known (a node a group's enumeration made), so a write never reaches a host outside it.
     private async Task<ulong> IdAsync(CancellationToken cancellationToken)

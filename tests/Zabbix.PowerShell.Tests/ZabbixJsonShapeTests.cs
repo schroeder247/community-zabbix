@@ -36,7 +36,7 @@ public sealed partial class ZabbixJsonShapeTests
     {
         var table = new OrderedDictionary
         {
-            ["status"] = Community.Zabbix.PowerShell.Commands.ZabbixConfigurationFormat.Yaml,
+            ["status"] = ZabbixHANodeStatus.Unavailable,
             ["since"] = new DateTimeOffset(2026, 9, 25, 0, 0, 0, TimeSpan.Zero),
             ["flag"] = true,
             ["ratio"] = 0.5,

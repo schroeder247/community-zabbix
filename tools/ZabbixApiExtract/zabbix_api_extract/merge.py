@@ -253,14 +253,22 @@ class Enums:
         """A set of bits no define names, which the overlay declares with its values (``enums.<key>.values``): the days
         a weekly maintenance period or report runs on and the months a monthly period runs in are bit masks the services
         check as ranges (``CMaintenance.php`` 8.0:350-358, ``CReport.php`` 8.0:185), and ``defines.inc.php`` names no bit.
-        Every member is in every version, since the ranges are."""
+        Every member is in every version, since the ranges are.
+
+        A set of strings is declared the same way, by each member's wire text (``enums.<key>.strings``): the formats
+        ``configuration.export`` and ``import`` take are the strings of an ``in`` rule (``CConfiguration.php`` 8.0:138,
+        213), which no define names. Its members are numbered in the order written, and each carries its ``wire``
+        text; ``field_kinds`` checks every string against the rule of each field the family is given to."""
         if key in self.families:
             return bool(self.families[key].get('declared'))
         ov = self.overlay.get(key) or {}
         values = {k: v for k, v in (ov.get('values') or {}).items() if not k.startswith('_')}
-        if not values:
+        strings = {k: v for k, v in (ov.get('strings') or {}).items() if not k.startswith('_')}
+        if not values and not strings:
             return False
         members = {f'{key}_{suffix}': {'value': value, 'versions': list(VERSIONS), 'suffix': suffix} for suffix, value in values.items()}
+        members |= {f'{key}_{suffix}': {'value': index, 'versions': list(VERSIONS), 'suffix': suffix, 'wire': wire}
+                    for index, (suffix, wire) in enumerate(strings.items())}
         self.families[key] = {'key': key, 'prefix': key, 'members': members, 'fields': [], 'broad': False,
                               'flags': bool(ov.get('flags')), 'declared': True}
         return True
@@ -1317,6 +1325,7 @@ class Merger:
                 continue
             if spec.startswith('enum:') and self.enums.declared(spec[5:]):
                 self.enums.families[spec[5:]]['fields'].append(key)
+                self.check_strings(key, record, wire, self.enums.families[spec[5:]])
             elif spec.startswith('enum:') and spec[5:] not in self.enums.families:
                 # a family no rule names (a nested read record's code the service only ever writes): the defines the
                 # overlay lists (enum:A,B, named so a _DEFAULT member stays), or every define of the prefix (enum:PREFIX)
@@ -1341,6 +1350,22 @@ class Merger:
                 field.kind, field.reason = ('list:object:' if spec.startswith('list:') else 'object:') + nested, None
                 continue
             field.kind, field.reason = spec, None
+
+    def check_strings(self, key: str, record: 'Record', wire: str, family: dict) -> None:
+        """A declared set of strings given to a request's field: every member's wire text is a string the field's
+        ``in`` rule takes, in every version that has the method, so no member is one a server refuses."""
+        wires = [m['wire'] for m in family['members'].values() if m.get('wire') is not None]
+        if not wires:
+            return
+        method = (record.method or '').rpartition('.')[2]
+        rules = [((self.facts[v]['objects'].get(record.object or '') or {}).get('methods', {}).get(method) or {}) for v in VERSIONS]
+        taken = [((((r.get('params') or {}).get('fields') or {}).get(wire) or {}).get('in') or {}).get('strings') for r in rules if r]
+        if not taken:
+            self.problems.append(f'fieldKinds {key}: {family["key"]} is a set of strings, and no version of {record.method} has a rule for {wire}')
+        for strings in taken:
+            for text in wires:
+                if text not in (strings or []):
+                    self.problems.append(f'fieldKinds {key}: {family["key"]} member {text!r} is not a string the rule of {wire} takes')
 
     def per_version(self, obj: str) -> dict[str, dict]:
         return {v: self.facts[v]['objects'][obj] for v in VERSIONS if obj in self.facts[v]['objects']}
@@ -2103,6 +2128,9 @@ class Merger:
                 since, removed = since_removed(versions)
                 # a declared set's bits have no define to name (Enums.declared)
                 entry = {'name': mname, 'value': value} if fam.get('declared') else {'name': mname, 'value': value, 'define': define}
+                # a declared set of strings: the member's wire text, which the generator writes in place of the number
+                if info.get('wire') is not None:
+                    entry['wire'] = info['wire']
                 # overlay 'memberSummaries': a member's own sentence, keyed like 'members' by what follows the prefix
                 if (ov.get('memberSummaries') or {}).get(suffix):
                     entry['summary'] = ov['memberSummaries'][suffix]

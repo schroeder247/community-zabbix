@@ -314,7 +314,7 @@ the command is decided by what failed, never by the command's mood; `SourceConfo
 | The API refuses a call, a request fails, a connection closed under the call | `ZabbixApi.<Kind>`, the exception's `error.type` | no: the next object goes on |
 | A reference or a `-Name` that matches nothing, or several | `ZabbixReferenceNotFound`, `ZabbixNameNotFound`, `ZabbixReferenceAmbiguous` | no |
 | A document file that cannot be read or written (`ZabbixDocumentFile`) | `ZabbixFileNotFound`, `ZabbixFileAmbiguous`, `ZabbixFileExists`, `ZabbixFileReadFailed`, `ZabbixFileWriteFailed` | no (`Test-ZbxConfiguration` reports it as its finding) |
-| An export whose secrets cannot be found (`ZabbixConfigurationSecrets`: a document it cannot read, or YAML that holds a secret inside a flow collection), unless `-Unredacted` takes it as the server wrote it | `ZabbixConfigurationUnredactable` | no: nothing is written |
+| An export whose secrets cannot be found (`ZabbixDocumentSecrets`: a document it cannot read, or YAML that holds a secret inside a flow collection), unless `-Unredacted` takes it as the server wrote it | `ZabbixConfigurationUnredactable` | no: nothing is written |
 | A stop: Ctrl+C, `Select-Object -First` | `PipelineStoppedException`, not an error | — |
 
 `-ErrorAction Stop` makes any of them terminating, as everywhere in PowerShell.
@@ -327,6 +327,12 @@ The modules use the SDK as an application does, so whatever a script does, a C# 
   `-SkipCertificateCheck`, `-TimeoutSec` and `-Proxy` applied through `ConfigureHttpClientBuilder` and `WithTimeout`.
   The `sid` of `ZabbixWireClient` logs in through the keyed `IZabbixTransport` that `AddZabbixClient` registers under the name,
   the seam the register records for it (decisions.md, "One raw door"); nothing registers the transport unkeyed.
+- **A configuration document** is the SDK's `ZabbixConfigurationDocument` in JSON: `Export-ZbxConfiguration` merges a
+  batched JSON export and redacts it with it, `Copy-ZbxHost` and `Copy-ZbxTemplate` export, rename and import with
+  `ExportDocumentAsync`, `RenameHost` or `RenameTemplate` and `ImportDocumentAsync`, the calls `ZabbixHostNode.CopyAsync`
+  makes, and the trapper a sender finds is `ZabbixClient.GetTrapperNodesAsync`. `-Format` is the model's
+  `ZabbixConfigurationFormat`. YAML and XML stay at the module's edge, carried as the server wrote them, since the SDK
+  reads neither (ADR 0023, section 2).
 - **A method no generated client names** goes through `ZabbixClient.SendAsync` with the SDK's JSON contract
   (`ZabbixJson.Options`, which `ZabbixContracts` looks up). A name, a completion and a read-back by id after `New-` and
   `Set-` go through the entity's typed client (`GetAsync`, the entity shape's), the version gate included, as
@@ -389,8 +395,9 @@ each module's compiled metadata, generated code included, and holds it to that.
   "skipped 1 duplicates"), so a stamp at the whole second, or one guarded per pipeline only, loses values.
 - **A large export** is batched: `Export-ZbxConfiguration` exports hosts and templates `-BatchSize` (20) at a time
   and merges the answers into one document (a single export of a stock server's templates exhausts the frontend's PHP
-  memory limit). The merge model, `ZabbixConfigurationDocument` (`Commands/ZabbixConfigurationDocument.cs`), reads
-  JSON, XML and YAML.
+  memory limit). A JSON export merges and redacts as the SDK's `ZabbixConfigurationDocument`; XML and YAML, which the SDK
+  doesn't read, merge in the module's `ZabbixConfigurationText` (`Commands/ZabbixConfigurationText.cs`) and redact in
+  `ZabbixDocumentSecrets`, each document carried as the server wrote it.
 - **A reply is its record.** A command writes the SDK's model of what it asked (`Get-ZbxServerStatus` a
   `ZabbixServerStatus`, `Invoke-ZbxScript` a `ZabbixScriptExecuteResult`, `Get-ZbxSli` a `ZabbixSliReport`,
   `Test-ZbxItem` a `ZabbixItemTestResult`), and the format file gives the records with more than a handful of

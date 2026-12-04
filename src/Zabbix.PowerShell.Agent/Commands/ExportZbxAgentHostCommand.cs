@@ -70,7 +70,7 @@ public sealed class ExportZbxAgentHostCommand : ZabbixAgentHostCommand
         }
 
         if (!TryRun(cancellationToken => ZabbixClient.Configuration.ExportAsync(
-            new ZabbixConfigurationExportRequest { Format = Format.ToWire(), Options = new ZabbixConfigurationExportOptionRequest { Hosts = [record.HostId] } },
+            new ZabbixConfigurationExportRequest { Format = Format, Options = new ZabbixConfigurationExportOptionRequest { Hosts = [record.HostId] } },
             cancellationToken), out string? text, record.HostName))
         {
             return;

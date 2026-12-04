@@ -90,6 +90,11 @@ Community.Zabbix.ZabbixClientBuilderExtensions.extension<TBuilder>(TBuilder).Wit
 Community.Zabbix.ZabbixClientServiceCollectionExtensions
 Community.Zabbix.ZabbixConfigurationClient
 Community.Zabbix.ZabbixConfigurationClient.ZabbixConfigurationClient() -> void
+Community.Zabbix.ZabbixConfigurationDocument
+Community.Zabbix.ZabbixConfigurationDocument.Redact() -> Community.Zabbix.ZabbixConfigurationDocument!
+Community.Zabbix.ZabbixConfigurationDocument.RenameHost(string! from, string! to) -> Community.Zabbix.ZabbixConfigurationDocument!
+Community.Zabbix.ZabbixConfigurationDocument.RenameTemplate(string! from, string! to) -> Community.Zabbix.ZabbixConfigurationDocument!
+Community.Zabbix.ZabbixConfigurationDocument.SecretCount.get -> int
 Community.Zabbix.ZabbixConnectorClient
 Community.Zabbix.ZabbixConnectorClient.CountAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<long>!
 Community.Zabbix.ZabbixConnectorClient.GetAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixConnector!>!>!
@@ -361,6 +366,7 @@ Community.Zabbix.ZabbixWatchPlan.MaxItems.init -> void
 Community.Zabbix.ZabbixWatchPlan.RefreshInterval.get -> System.TimeSpan
 Community.Zabbix.ZabbixWatchPlan.RefreshInterval.init -> void
 Community.Zabbix.ZabbixWatchPlan.ZabbixWatchPlan(System.TimeSpan interval) -> void
+override Community.Zabbix.ZabbixConfigurationDocument.ToString() -> string!
 override Community.Zabbix.ZabbixWatchPlan.Equals(object? obj) -> bool
 override Community.Zabbix.ZabbixWatchPlan.GetHashCode() -> int
 override Community.Zabbix.ZabbixWatchPlan.ToString() -> string!
@@ -385,6 +391,9 @@ static Community.Zabbix.ZabbixClientBuilderExtensions.WithToken<TBuilder>(this T
 static Community.Zabbix.ZabbixClientServiceCollectionExtensions.AddZabbixClient(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Community.Zabbix.IZabbixClientBuilder!
 static Community.Zabbix.ZabbixClientServiceCollectionExtensions.AddZabbixClient(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, string! name) -> Community.Zabbix.IZabbixClientBuilder!
 static Community.Zabbix.ZabbixClientServiceCollectionExtensions.AddZabbixClients(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, Microsoft.Extensions.Configuration.IConfiguration! document) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static Community.Zabbix.ZabbixConfigurationDocument.Merge(System.Collections.Generic.IEnumerable<Community.Zabbix.ZabbixConfigurationDocument!>! documents) -> Community.Zabbix.ZabbixConfigurationDocument!
+static Community.Zabbix.ZabbixConfigurationDocument.Parse(string! json) -> Community.Zabbix.ZabbixConfigurationDocument!
+static Community.Zabbix.ZabbixConfigurationDocument.SecretFields.get -> System.Collections.Generic.IReadOnlySet<string!>!
 static Community.Zabbix.ZabbixFrontend.ViewsOf(Community.Zabbix.ZabbixPageKind kind) -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixPageView>!
 static Community.Zabbix.ZabbixHttp.Deadline.get -> System.Net.Http.HttpRequestOptionsKey<System.TimeSpan>
 static Community.Zabbix.ZabbixHttp.Method.get -> System.Net.Http.HttpRequestOptionsKey<Community.Zabbix.ZabbixApiMethod>
@@ -477,6 +486,7 @@ virtual Community.Zabbix.ZabbixClient.GetFrontendAsync(System.Threading.Cancella
 virtual Community.Zabbix.ZabbixClient.GetHistoryAsync(System.DateTimeOffset from, System.DateTimeOffset? to, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<Community.Zabbix.ZabbixValue!>!
 Community.Zabbix.ZabbixClient.GetHistoryAsync(System.DateTimeOffset from, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<Community.Zabbix.ZabbixValue!>!
 virtual Community.Zabbix.ZabbixClient.GetLatestAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<Community.Zabbix.ZabbixValue!>!
+virtual Community.Zabbix.ZabbixClient.GetTrapperNodesAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<System.Net.DnsEndPoint!>!>!
 virtual Community.Zabbix.ZabbixClient.GraphItems.get -> Community.Zabbix.ZabbixGraphItemClient!
 virtual Community.Zabbix.ZabbixClient.GraphPrototypes.get -> Community.Zabbix.ZabbixGraphPrototypeClient!
 virtual Community.Zabbix.ZabbixClient.Graphs.get -> Community.Zabbix.ZabbixGraphClient!
@@ -531,8 +541,12 @@ virtual Community.Zabbix.ZabbixClient.Users.get -> Community.Zabbix.ZabbixUserCl
 virtual Community.Zabbix.ZabbixClient.ValueMaps.get -> Community.Zabbix.ZabbixValueMapClient!
 virtual Community.Zabbix.ZabbixClient.Watch(Community.Zabbix.ZabbixWatchPlan! plan) -> Community.Zabbix.IZabbixWatcher!
 virtual Community.Zabbix.ZabbixConfigurationClient.ExportAsync(Community.Zabbix.Requests.ZabbixConfigurationExportRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string!>!
+virtual Community.Zabbix.ZabbixConfigurationClient.ExportDocumentAsync(Community.Zabbix.Requests.ZabbixConfigurationExportOptionRequest! options, int batchSize, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Community.Zabbix.ZabbixConfigurationDocument!>!
+virtual Community.Zabbix.ZabbixConfigurationClient.ExportDocumentAsync(Community.Zabbix.Requests.ZabbixConfigurationExportOptionRequest! options, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Community.Zabbix.ZabbixConfigurationDocument!>!
 virtual Community.Zabbix.ZabbixConfigurationClient.ImportAsync(Community.Zabbix.Requests.ZabbixConfigurationImportRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Community.Zabbix.ZabbixConfigurationImportResult!>!
 virtual Community.Zabbix.ZabbixConfigurationClient.ImportCompareAsync(Community.Zabbix.Requests.ZabbixConfigurationImportRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Community.Zabbix.ZabbixConfigurationComparison!>!
+virtual Community.Zabbix.ZabbixConfigurationClient.ImportDocumentAsync(Community.Zabbix.ZabbixConfigurationDocument! document, Community.Zabbix.Requests.ZabbixConfigurationImportRuleRequest! rules, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Community.Zabbix.ZabbixConfigurationImportResult!>!
+virtual Community.Zabbix.ZabbixConfigurationClient.ImportDocumentAsync(Community.Zabbix.ZabbixConfigurationDocument! document, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Community.Zabbix.ZabbixConfigurationImportResult!>!
 virtual Community.Zabbix.ZabbixConnectorClient.CountAsync(Community.Zabbix.Requests.ZabbixConnectorGetParameters! parameters, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<long>!
 virtual Community.Zabbix.ZabbixConnectorClient.CountAsync(System.Action<Community.Zabbix.Requests.ZabbixConnectorGetParameters!>! configure, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<long>!
 virtual Community.Zabbix.ZabbixConnectorClient.CreateAsync(Community.Zabbix.Requests.ZabbixConnectorCreateRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<ulong>!
@@ -740,6 +754,8 @@ virtual Community.Zabbix.ZabbixHostInterfaceClient.ReplaceHostInterfacesAsync(Co
 virtual Community.Zabbix.ZabbixHostInterfaceClient.this[ulong id].get -> Community.Zabbix.ZabbixUpdatableObjectNode<Community.Zabbix.ZabbixHostInterface!, Community.Zabbix.Requests.ZabbixHostInterfaceUpdateRequest!>!
 virtual Community.Zabbix.ZabbixHostInterfaceClient.UpdateAsync(Community.Zabbix.Requests.ZabbixHostInterfaceUpdateRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<ulong>!
 virtual Community.Zabbix.ZabbixHostInterfaceClient.UpdateAsync(System.Collections.Generic.IEnumerable<Community.Zabbix.Requests.ZabbixHostInterfaceUpdateRequest!>! requests, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<ulong>!>!
+virtual Community.Zabbix.ZabbixHostNode.CopyAsync(string! newName, Community.Zabbix.Requests.ZabbixConfigurationImportRuleRequest! rules, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Community.Zabbix.ZabbixHost!>!
+virtual Community.Zabbix.ZabbixHostNode.CopyAsync(string! newName, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Community.Zabbix.ZabbixHost!>!
 virtual Community.Zabbix.ZabbixHostNode.DeleteAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 virtual Community.Zabbix.ZabbixHostNode.FindAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Community.Zabbix.ZabbixHost?>!
 virtual Community.Zabbix.ZabbixHostNode.FindLastAsync<T>(Community.Zabbix.ZabbixItemKey<T> key, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Community.Zabbix.ZabbixSample<T>?>!

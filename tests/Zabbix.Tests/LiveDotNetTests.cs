@@ -58,7 +58,7 @@ public sealed class LiveDotNetTests
         foreach (ZabbixTemplateChecks checks in Both)
         {
             string source = await File.ReadAllTextAsync(Path.Combine(Repository.Root, DotNetTemplate.Folder, DotNetTemplate.FileName(checks)), Ct);
-            await scope.Server.Configuration.ImportAsync(new ZabbixConfigurationImportRequest { Format = "yaml", Source = source, Rules = Rules() }, Ct);
+            await scope.Server.Configuration.ImportAsync(new ZabbixConfigurationImportRequest { Format = ZabbixConfigurationFormat.Yaml, Source = source, Rules = Rules() }, Ct);
             templates[checks] = (await scope.Server.RpcAsync("template.get", new { filter = new { host = new[] { DotNetTemplate.Name(checks) } }, output = new[] { "templateid" } }))[0].GetProperty("templateid").GetString() is { } id
                 ? ulong.Parse(id, CultureInfo.InvariantCulture)
                 : throw new InvalidOperationException($"no template {DotNetTemplate.Name(checks)} after its import");
@@ -72,7 +72,7 @@ public sealed class LiveDotNetTests
         foreach (ZabbixTemplateChecks checks in Both)
         {
             string source = await File.ReadAllTextAsync(Path.Combine(Repository.Root, AspNetCoreTemplate.Folder, AspNetCoreTemplate.FileName(checks)), Ct);
-            await scope.Server.Configuration.ImportAsync(new ZabbixConfigurationImportRequest { Format = "yaml", Source = source, Rules = Rules() }, Ct);
+            await scope.Server.Configuration.ImportAsync(new ZabbixConfigurationImportRequest { Format = ZabbixConfigurationFormat.Yaml, Source = source, Rules = Rules() }, Ct);
             aspNetCore[checks] = (await scope.Server.RpcAsync("template.get", new { filter = new { host = new[] { AspNetCoreTemplate.Name(checks) } }, output = new[] { "templateid" } }))[0].GetProperty("templateid").GetString() is { } id
                 ? ulong.Parse(id, CultureInfo.InvariantCulture)
                 : throw new InvalidOperationException($"no template {AspNetCoreTemplate.Name(checks)} after its import");

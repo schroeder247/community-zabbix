@@ -1,6 +1,10 @@
 #nullable enable
 Community.Zabbix.IZabbixFrontendPage
 Community.Zabbix.IZabbixFrontendPage.ToPageTarget() -> Community.Zabbix.ZabbixPageTarget!
+Community.Zabbix.Requests.ZabbixConfigurationExportRequest.Format.get -> Community.Zabbix.ZabbixConfigurationFormat
+Community.Zabbix.Requests.ZabbixConfigurationExportRequest.ZabbixConfigurationExportRequest(Community.Zabbix.ZabbixConfigurationFormat format, Community.Zabbix.Requests.ZabbixConfigurationExportOptionRequest! options) -> void
+Community.Zabbix.Requests.ZabbixConfigurationImportRequest.Format.get -> Community.Zabbix.ZabbixConfigurationFormat
+Community.Zabbix.Requests.ZabbixConfigurationImportRequest.ZabbixConfigurationImportRequest(Community.Zabbix.ZabbixConfigurationFormat format, string! source, Community.Zabbix.Requests.ZabbixConfigurationImportRuleRequest! rules) -> void
 Community.Zabbix.ZabbixAction
 Community.Zabbix.ZabbixAction.<Clone>$() -> Community.Zabbix.ZabbixAction!
 Community.Zabbix.ZabbixAction.ActionId.get -> ulong?
@@ -2434,20 +2438,17 @@ Community.Zabbix.Requests.ZabbixConfigurationExportRequest.<Clone>$() -> Communi
 Community.Zabbix.Requests.ZabbixConfigurationExportRequest.AdditionalFields.get -> System.Collections.Generic.IDictionary<string!, System.Text.Json.JsonElement>?
 Community.Zabbix.Requests.ZabbixConfigurationExportRequest.AdditionalFields.set -> void
 Community.Zabbix.Requests.ZabbixConfigurationExportRequest.Equals(Community.Zabbix.Requests.ZabbixConfigurationExportRequest? other) -> bool
-Community.Zabbix.Requests.ZabbixConfigurationExportRequest.Format.get -> string!
 Community.Zabbix.Requests.ZabbixConfigurationExportRequest.Format.set -> void
 Community.Zabbix.Requests.ZabbixConfigurationExportRequest.Options.get -> Community.Zabbix.Requests.ZabbixConfigurationExportOptionRequest!
 Community.Zabbix.Requests.ZabbixConfigurationExportRequest.Options.set -> void
 Community.Zabbix.Requests.ZabbixConfigurationExportRequest.PrettyPrint.get -> bool?
 Community.Zabbix.Requests.ZabbixConfigurationExportRequest.PrettyPrint.set -> void
 Community.Zabbix.Requests.ZabbixConfigurationExportRequest.ZabbixConfigurationExportRequest() -> void
-Community.Zabbix.Requests.ZabbixConfigurationExportRequest.ZabbixConfigurationExportRequest(string! format, Community.Zabbix.Requests.ZabbixConfigurationExportOptionRequest! options) -> void
 Community.Zabbix.Requests.ZabbixConfigurationImportRequest
 Community.Zabbix.Requests.ZabbixConfigurationImportRequest.<Clone>$() -> Community.Zabbix.Requests.ZabbixConfigurationImportRequest!
 Community.Zabbix.Requests.ZabbixConfigurationImportRequest.AdditionalFields.get -> System.Collections.Generic.IDictionary<string!, System.Text.Json.JsonElement>?
 Community.Zabbix.Requests.ZabbixConfigurationImportRequest.AdditionalFields.set -> void
 Community.Zabbix.Requests.ZabbixConfigurationImportRequest.Equals(Community.Zabbix.Requests.ZabbixConfigurationImportRequest? other) -> bool
-Community.Zabbix.Requests.ZabbixConfigurationImportRequest.Format.get -> string!
 Community.Zabbix.Requests.ZabbixConfigurationImportRequest.Format.set -> void
 Community.Zabbix.Requests.ZabbixConfigurationImportRequest.ReturnMissingObjects.get -> bool?
 Community.Zabbix.Requests.ZabbixConfigurationImportRequest.ReturnMissingObjects.set -> void
@@ -2456,7 +2457,10 @@ Community.Zabbix.Requests.ZabbixConfigurationImportRequest.Rules.set -> void
 Community.Zabbix.Requests.ZabbixConfigurationImportRequest.Source.get -> string!
 Community.Zabbix.Requests.ZabbixConfigurationImportRequest.Source.set -> void
 Community.Zabbix.Requests.ZabbixConfigurationImportRequest.ZabbixConfigurationImportRequest() -> void
-Community.Zabbix.Requests.ZabbixConfigurationImportRequest.ZabbixConfigurationImportRequest(string! format, string! source, Community.Zabbix.Requests.ZabbixConfigurationImportRuleRequest! rules) -> void
+Community.Zabbix.ZabbixConfigurationFormat
+Community.Zabbix.ZabbixConfigurationFormat.Json = 0 -> Community.Zabbix.ZabbixConfigurationFormat
+Community.Zabbix.ZabbixConfigurationFormat.Xml = 1 -> Community.Zabbix.ZabbixConfigurationFormat
+Community.Zabbix.ZabbixConfigurationFormat.Yaml = 2 -> Community.Zabbix.ZabbixConfigurationFormat
 Community.Zabbix.ZabbixConfigurationImportResult
 Community.Zabbix.ZabbixConfigurationImportResult.<Clone>$() -> Community.Zabbix.ZabbixConfigurationImportResult!
 Community.Zabbix.ZabbixConfigurationImportResult.Equals(Community.Zabbix.ZabbixConfigurationImportResult? other) -> bool

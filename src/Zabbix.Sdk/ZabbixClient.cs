@@ -273,6 +273,41 @@ public partial class ZabbixClient : IZabbixNode, IDisposable, IAsyncDisposable
         }
     }
 
+    // The trapper's port when hanode.get names none: the server's default listen port (zabbix_server.conf, ListenPort).
+    private const int DefaultTrapperPort = 10051;
+
+    /// <summary>
+    /// The server's trapper, as the API names it: the address and port of the active node (<c>hanode.get</c>, reads), the
+    /// frontend's own rule for where to send what it sends to the server (<c>ZBase.php</c>: <c>$ZBX_SERVER</c>, else the
+    /// node whose status is active). A node that names no port listens on 10051.
+    /// </summary>
+    /// <param name="cancellationToken">Cancels the call.</param>
+    /// <returns>The active node, in the order the server lists them; empty when the API names none with an address.</returns>
+    /// <exception cref="ZabbixApiException">The server answered <c>hanode.get</c> with an error.</exception>
+    /// <exception cref="HttpRequestException">The request could not be sent, or the server answered with an HTTP failure status.</exception>
+    /// <exception cref="TimeoutException">The reply did not arrive within the call's deadline (<see cref="ZabbixClientOptions.Timeouts"/>).</exception>
+    /// <exception cref="InvalidDataException">The reply is not the API's answer to this request.</exception>
+    /// <exception cref="JsonException">The result is not what the model reads.</exception>
+    /// <remarks>
+    /// The API's host is not the trapper's: a frontend often runs apart from the server, so no node is guessed from the
+    /// endpoint. Give a sender or a module's connection the trapper where the API names none.
+    /// </remarks>
+    public virtual async Task<IReadOnlyList<DnsEndPoint>> GetTrapperNodesAsync(CancellationToken cancellationToken = default)
+    {
+        ThrowIfDisposed();
+        var active = new ZabbixHANodeGetParameters
+        {
+            Output = [ZabbixHANodeFields.Address, ZabbixHANodeFields.Port, ZabbixHANodeFields.Status],
+            Filter = new() { ["status"] = (long)ZabbixHANodeStatus.Active },
+        };
+        List<DnsEndPoint> nodes = [];
+        foreach (ZabbixHANode node in await HANodes.GetAsync(active, cancellationToken).ConfigureAwait(false))
+        {
+            if (!string.IsNullOrEmpty(node.Address)) nodes.Add(new DnsEndPoint(node.Address, node.Port?.Number ?? DefaultTrapperPort));
+        }
+        return nodes;
+    }
+
     /// <inheritdoc/>
     public virtual IAsyncEnumerable<ZabbixValue> GetLatestAsync(CancellationToken cancellationToken = default)
     {

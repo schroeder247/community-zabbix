@@ -74,10 +74,10 @@ public sealed class CopyZbxHostCommand : ZabbixTargetCmdlet<ZabbixHost>
         ZabbixHost source = (await ZabbixClient.Hosts.GetAsync(new ZabbixHostGetParameters { HostIds = [id] }, cancellationToken).ConfigureAwait(false)) is [{ } found, ..]
             ? found
             : throw new ItemNotFoundException($"host {id} does not exist on {Connected.Name}");
-        string document = await ZabbixClient.Configuration.ExportAsync(
-            new ZabbixConfigurationExportRequest { Format = "json", Options = new ZabbixConfigurationExportOptionRequest { Hosts = [id] } },
-            cancellationToken).ConfigureAwait(false);
-        string renamed = ZabbixExportRename.Rename(document, "hosts", "host", source.HostName!, NewName!);
+        // The SDK's copy step by step, as ZabbixHostNode.CopyAsync makes it, so the command's reads stay its own: the source
+        // by id (the node reads by name, one at most), and the copy only for -PassThru (the node always reads it back).
+        ZabbixConfigurationDocument document = await ZabbixClient.Configuration.ExportDocumentAsync(
+            new ZabbixConfigurationExportOptionRequest { Hosts = [id] }, cancellationToken).ConfigureAwait(false);
         var rules = new ZabbixConfigurationImportRuleRequest
         {
             Hosts = new ZabbixConfigurationImportRuleHostRequest { CreateMissing = true, UpdateExisting = Force.IsPresent },
@@ -89,7 +89,7 @@ public sealed class CopyZbxHostCommand : ZabbixTargetCmdlet<ZabbixHost>
             HttpTests = new ZabbixConfigurationImportRuleHttpTestRequest { CreateMissing = true, UpdateExisting = Force.IsPresent },
             TemplateLinkage = new ZabbixConfigurationImportRuleTemplateLinkageRequest { CreateMissing = true },
         };
-        await ZabbixClient.Configuration.ImportAsync(new ZabbixConfigurationImportRequest { Format = "json", Source = renamed, Rules = rules }, cancellationToken).ConfigureAwait(false);
+        await ZabbixClient.Configuration.ImportDocumentAsync(document.RenameHost(source.HostName!, NewName!), rules, cancellationToken).ConfigureAwait(false);
         if (!PassThru) return [];
         var byName = new ZabbixHostGetParameters { Filter = new() { HostName = [NewName!] } };
         return await ZabbixClient.Hosts.GetAsync(byName, cancellationToken).ConfigureAwait(false);

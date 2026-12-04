@@ -1043,6 +1043,36 @@
    ]
   },
   {
+   "name": "ConfigurationFormat",
+   "family": "CONFIGURATION_FORMAT",
+   "flags": false,
+   "summary": "The format of a configuration document: what <c>configuration.export</c> writes, and what <c>configuration.import</c> and <c>configuration.importcompare</c> read. The export's <c>raw</c>, the frontend's own form, has no member: the import refuses it.",
+   "fields": [
+    "ConfigurationExportRequest.format",
+    "ConfigurationImportRequest.format"
+   ],
+   "members": [
+    {
+     "name": "Json",
+     "value": 0,
+     "wire": "json",
+     "summary": "JSON (<c>json</c>)."
+    },
+    {
+     "name": "Xml",
+     "value": 1,
+     "wire": "xml",
+     "summary": "XML (<c>xml</c>)."
+    },
+    {
+     "name": "Yaml",
+     "value": 2,
+     "wire": "yaml",
+     "summary": "YAML (<c>yaml</c>)."
+    }
+   ]
+  },
+  {
    "name": "DhostStatus",
    "family": "DHOST_STATUS",
    "flags": false,
@@ -12200,9 +12230,9 @@
     {
      "name": "Format",
      "wire": "format",
-     "kind": "string",
+     "kind": "enum:ConfigurationFormat",
      "required": true,
-     "summary": "Format of the exported data: yaml, xml, json, or raw for an unprocessed PHP array."
+     "summary": "The format the document is written in."
     },
     {
      "name": "PrettyPrint",
@@ -12229,9 +12259,9 @@
     {
      "name": "Format",
      "wire": "format",
-     "kind": "string",
+     "kind": "enum:ConfigurationFormat",
      "required": true,
-     "summary": "Format of the serialized data in source: yaml, xml or json."
+     "summary": "The format of the document in <c>source</c>."
     },
     {
      "name": "Source",

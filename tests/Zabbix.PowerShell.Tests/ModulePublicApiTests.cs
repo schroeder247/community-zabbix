@@ -22,6 +22,8 @@ public sealed class ModulePublicApiTests
 
     private const BindingFlags Every = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static;
 
+    private static readonly string[] Modules = ["Community.Zabbix.PowerShell", "Community.Zabbix.PowerShell.Agent", "Community.Zabbix.PowerShell.Proxy"];
+
     [Theory]
     [InlineData("Community.Zabbix.Api")]
     [InlineData("Community.Zabbix.Sdk")]
@@ -76,6 +78,197 @@ public sealed class ModulePublicApiTests
         Assert.Contains(typeof(Commands.ZabbixActiveProxySession), written);
         Assert.Contains(typeof(Commands.ZabbixPassiveProxySession), written);
     }
+
+    /// <summary>
+    /// ADR 0023, section 2: what a script can do, a C# program can do with the same calls, so the logic of a module type
+    /// that names nothing of PowerShell belongs in the SDK. A type declared in a module names a type of
+    /// <c>System.Management.Automation</c> or a cmdlet, in its base, its interfaces, its attributes or a member's signature
+    /// (a nested type counts for the type it is nested in), or it is on the reviewed list with its reason.
+    /// </summary>
+    [Theory]
+    [InlineData("Community.Zabbix.PowerShell")]
+    [InlineData("Community.Zabbix.PowerShell.Agent")]
+    [InlineData("Community.Zabbix.PowerShell.Proxy")]
+    public void A_module_type_names_powershell_or_is_reviewed(string module)
+    {
+        string[] offenders = [.. Assembly.Load(module).GetTypes()
+            .Where(type => type.DeclaringType is null && !type.IsDefined(typeof(CompilerGeneratedAttribute), false) && !type.Name.StartsWith('<'))
+            .Where(type => !NamesPowerShell(type))
+            .Select(type => type.FullName!)
+            .Where(name => !NotPowerShell.ContainsKey(name))
+            .Order(StringComparer.Ordinal)];
+
+        Assert.True(offenders.Length == 0, string.Join('\n', offenders));
+    }
+
+    [Fact]
+    public void The_reviewed_list_names_only_module_types_that_name_nothing_of_powershell()
+    {
+        Type[] types = [.. Modules.SelectMany(module => Assembly.Load(module).GetTypes())];
+
+        Assert.All(NotPowerShell.Keys, name => Assert.False(types.FirstOrDefault(type => type.FullName == name) is not { } type || NamesPowerShell(type), name));
+    }
+
+    // The module types that name nothing of PowerShell and stay in a module, each with its reason.
+    private const string ShellForm = "the YAML and XML forms of a configuration document, which the SDK leaves to the module (ADR 0023, section 2): the SDK reads JSON only";
+    private const string GeneratedCommands = "the generated commands' registry of API objects: how a command turns a name or a piped object into an id, and completes names";
+    private const string ModuleLoading = "the module's own assembly loading in a PowerShell process that other modules share";
+    private const string ShellTelemetry = "the PowerShell layer's own log events, spans and metrics, around commands and scriptblock handlers";
+
+    private static readonly Dictionary<string, string> NotPowerShell = new(StringComparer.Ordinal)
+    {
+        ["Community.Zabbix.PowerShell.Commands.ZabbixConfigurationElement"] = ShellForm,
+        ["Community.Zabbix.PowerShell.Commands.ZabbixConfigurationText"] = ShellForm,
+        ["Community.Zabbix.PowerShell.Commands.ZabbixDocumentSecrets"] = ShellForm + "; a JSON document is redacted by the SDK's ZabbixConfigurationDocument",
+        ["Community.Zabbix.PowerShell.Commands.ZabbixAgentHostRecord"] = "what an agent session provisioned, kept on the session for Get- and Unpublish-ZbxAgentHost",
+        ["Community.Zabbix.PowerShell.Commands.ZabbixEndpoint"] = "Connect-ZbxServer's checks of the URL typed, before the SDK's own rule (ZabbixClientOptions.GetApiEndpoint)",
+        ["Community.Zabbix.PowerShell.Commands.ZabbixTagCommandText"] = "the tag commands' text for -WhatIf and their messages",
+        ["Community.Zabbix.PowerShell.Diagnostics.ZabbixHandlerOperation"] = ShellTelemetry,
+        ["Community.Zabbix.PowerShell.Diagnostics.ZabbixPowerShellLog"] = ShellTelemetry,
+        ["Community.Zabbix.PowerShell.Diagnostics.ZabbixPowerShellTelemetry"] = ShellTelemetry,
+        ["Community.Zabbix.PowerShell.Sessions.ZabbixSessionComponent"] = "the agent or proxy a session runs: the seam the agent and proxy modules build their sessions on",
+        ["Community.Zabbix.PowerShell.ZabbixBrowser"] = "hands a page to the user's browser, as Start-Process does",
+        ["Community.Zabbix.PowerShell.ZabbixContracts"] = "the SDK's JSON contract of a type, looked up for the generated commands and the binders",
+        ["Community.Zabbix.PowerShell.ZabbixEntities"] = GeneratedCommands,
+        ["Community.Zabbix.PowerShell.ZabbixEntityShape"] = GeneratedCommands,
+        ["Community.Zabbix.PowerShell.ZabbixEntityShape`1"] = GeneratedCommands,
+        ["Community.Zabbix.PowerShell.ZabbixGetSelection"] = GeneratedCommands,
+        ["Community.Zabbix.PowerShell.ZabbixModuleDependencies"] = ModuleLoading,
+        ["Community.Zabbix.PowerShell.ZabbixModulePlatformAssemblies"] = ModuleLoading,
+        ["Community.Zabbix.PowerShell.ZabbixNamedValues"] = "the shell's names for two free-text wire fields, map colors and widget types, which a parameter takes",
+        ["Community.Zabbix.PowerShell.ZabbixParameterException"] = "a command argument that can't be used, with the error id a script switches on",
+        ["Community.Zabbix.PowerShell.ZabbixParameterSets"] = "the parameter set names the generated commands share",
+        ["Community.Zabbix.PowerShell.ZabbixWireLinks"] = "the TLS files a wire command or a session reads, opened for its calls and released when they end",
+        ["Community.Zabbix.PowerShell.ZabbixWireNames"] = "the names the shell shows an unmodelled wire field by",
+    };
+
+    private static bool NamesPowerShell(Type type) => PowerShellTypes.Value.Contains(type);
+
+    // The types a command shows a script: what it writes ([OutputType]) and the types of its members, its parameters'
+    // types and the interfaces it implements. A type a command shows is PowerShell's surface, whatever it names.
+    private static readonly Lazy<HashSet<Type>> Surfaces = new(() =>
+    {
+        HashSet<Type> shown = [.. Modules.SelectMany(module => Assembly.Load(module).GetTypes())
+            .Where(type => typeof(System.Management.Automation.Cmdlet).IsAssignableFrom(type))
+            .SelectMany(command => command.GetCustomAttributes<System.Management.Automation.OutputTypeAttribute>(true)
+                .SelectMany(output => output.Type).Select(name => name.Type).OfType<Type>()
+                .Concat(command.GetProperties(BindingFlags.Public | BindingFlags.Instance).Select(property => property.PropertyType))
+                .Concat(command.GetInterfaces()))
+            .SelectMany(Unwrapped)];
+        for (bool grew = true; grew;)
+        {
+            grew = false;
+            foreach (Type member in shown.Where(type => Modules.Contains(type.Assembly.GetName().Name)).ToArray()
+                .SelectMany(type => type.GetProperties(BindingFlags.Public | BindingFlags.Instance)).Select(property => property.PropertyType).SelectMany(Unwrapped))
+            {
+                grew |= shown.Add(member);
+            }
+        }
+        return shown;
+    });
+
+    // The module types that name PowerShell: those whose declaration or code names a type of System.Management.Automation
+    // or a cmdlet, or a module type that does (the pipeline's queue names its writes, which name the error record they
+    // write); a base type whose derived type does; and a type a command shows a script (Surfaces).
+    private static readonly Lazy<HashSet<Type>> PowerShellTypes = new(() =>
+    {
+        Type[] types = [.. Modules.SelectMany(module => Assembly.Load(module).GetTypes()).Where(type => type.DeclaringType is null)];
+        IEnumerable<Type> Nested(Type outer) => outer.GetNestedTypes(Every).SelectMany(Nested).Prepend(outer);
+        Dictionary<Type, Type[]> names = types.ToDictionary(type => type, type => Nested(type).SelectMany(member => Named(member).Concat(Used(member))).Select(Outermost).Distinct().ToArray());
+        HashSet<Type> found = [.. types.Where(type => Surfaces.Value.Contains(type) || names[type].Any(IsPowerShell))];
+        for (bool grew = true; grew;)
+        {
+            grew = false;
+            foreach (Type type in types.Where(type => !found.Contains(type)))
+            {
+                if (names[type].Any(found.Contains) || types.Any(derived => found.Contains(derived) && (derived.IsSubclassOf(type) || derived.GetInterfaces().Any(implemented => Outermost(implemented.IsGenericType ? implemented.GetGenericTypeDefinition() : implemented) == type))))
+                    grew |= found.Add(type);
+            }
+        }
+        return found;
+    });
+
+    private static Type Outermost(Type type) => type.DeclaringType is { } outer && !type.IsGenericParameter ? Outermost(outer) : type;
+
+    // The types a type's code reads, from its methods' IL: each method, field and type token's type.
+    private static IEnumerable<Type> Used(Type type)
+    {
+        const BindingFlags declared = Every | BindingFlags.DeclaredOnly;
+        foreach (MethodBase method in type.GetMethods(declared).Cast<MethodBase>().Concat(type.GetConstructors(declared)))
+        {
+            byte[]? il = method.GetMethodBody()?.GetILAsByteArray();
+            if (il is null) continue;
+            for (int at = 0; at < il.Length;)
+            {
+                System.Reflection.Emit.OpCode code = il[at] == 0xFE ? TwoByte[il[at + 1]] : OneByte[il[at]];
+                at += code.Size;
+                if (code.OperandType is System.Reflection.Emit.OperandType.InlineMethod or System.Reflection.Emit.OperandType.InlineField
+                    or System.Reflection.Emit.OperandType.InlineType or System.Reflection.Emit.OperandType.InlineTok
+                    && Resolve(method, BitConverter.ToInt32(il, at)) is { } member)
+                {
+                    foreach (Type used in Unwrapped(member is Type named ? named : member.DeclaringType ?? typeof(object))) yield return used;
+                }
+                at += code.OperandType switch
+                {
+                    System.Reflection.Emit.OperandType.InlineNone => 0,
+                    System.Reflection.Emit.OperandType.ShortInlineBrTarget or System.Reflection.Emit.OperandType.ShortInlineI or System.Reflection.Emit.OperandType.ShortInlineVar => 1,
+                    System.Reflection.Emit.OperandType.InlineVar => 2,
+                    System.Reflection.Emit.OperandType.InlineI8 or System.Reflection.Emit.OperandType.InlineR => 8,
+                    System.Reflection.Emit.OperandType.InlineSwitch => 4 + (4 * BitConverter.ToInt32(il, at)),
+                    _ => 4,
+                };
+            }
+        }
+    }
+
+    private static MemberInfo? Resolve(MethodBase method, int token)
+    {
+        try
+        {
+            return method.Module.ResolveMember(token,
+                method.DeclaringType is { IsGenericType: true } owner ? owner.GetGenericArguments() : null,
+                method.IsGenericMethod ? method.GetGenericArguments() : null);
+        }
+        catch (ArgumentException)
+        {
+            return null;
+        }
+    }
+
+    private static readonly Dictionary<byte, System.Reflection.Emit.OpCode> OneByte = Codes(twoByte: false);
+    private static readonly Dictionary<byte, System.Reflection.Emit.OpCode> TwoByte = Codes(twoByte: true);
+
+    private static Dictionary<byte, System.Reflection.Emit.OpCode> Codes(bool twoByte)
+        => typeof(System.Reflection.Emit.OpCodes).GetFields(BindingFlags.Public | BindingFlags.Static)
+            .Select(field => (System.Reflection.Emit.OpCode)field.GetValue(null)!)
+            .Where(code => (code.Size == 2) == twoByte)
+            .ToDictionary(code => (byte)(code.Value & 0xFF));
+
+    // The types a type names outside its code: its base and interfaces, its attributes and its members' signatures.
+    private static IEnumerable<Type> Named(Type type)
+    {
+        const BindingFlags declared = Every | BindingFlags.DeclaredOnly;
+        IEnumerable<Type> named = [.. type.GetInterfaces(), .. type.GetCustomAttributesData().Select(attribute => attribute.AttributeType)];
+        if (type.BaseType is { } baseType) named = named.Append(baseType);
+        foreach (FieldInfo field in type.GetFields(declared)) named = named.Append(field.FieldType).Concat(field.GetCustomAttributesData().Select(attribute => attribute.AttributeType));
+        foreach (PropertyInfo property in type.GetProperties(declared)) named = named.Append(property.PropertyType).Concat(property.GetCustomAttributesData().Select(attribute => attribute.AttributeType));
+        foreach (MethodBase method in type.GetMethods(declared).Cast<MethodBase>().Concat(type.GetConstructors(declared)))
+        {
+            named = named.Concat(method.GetParameters().Select(parameter => parameter.ParameterType));
+            if (method is MethodInfo { ReturnType: var returned }) named = named.Append(returned);
+        }
+        return named.SelectMany(Unwrapped);
+    }
+
+    // A type and the types it is made of: an array's element, a generic's arguments.
+    private static IEnumerable<Type> Unwrapped(Type type)
+    {
+        if (type.HasElementType) return Unwrapped(type.GetElementType()!);
+        return type.IsGenericType ? type.GetGenericArguments().SelectMany(Unwrapped).Prepend(type.GetGenericTypeDefinition()) : [type];
+    }
+
+    private static bool IsPowerShell(Type type)
+        => type.Assembly.GetName().Name == "System.Management.Automation" || typeof(System.Management.Automation.Cmdlet).IsAssignableFrom(type);
 
     // Every type and member of Community.Zabbix.Abstractions the module references that a caller outside the family could not:
     // a type that is not visible, or a member whose every overload is neither public nor protected.

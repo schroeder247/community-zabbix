@@ -1737,7 +1737,7 @@
    "fields": {
     "format": {
      "name": "Format",
-     "summary": "Format of the exported data: yaml, xml, json, or raw for an unprocessed PHP array."
+     "summary": "The format the document is written in."
     },
     "prettyprint": {
      "name": "PrettyPrint",
@@ -1754,7 +1754,7 @@
    "fields": {
     "format": {
      "name": "Format",
-     "summary": "Format of the serialized data in source: yaml, xml or json."
+     "summary": "The format of the document in <c>source</c>."
     },
     "source": {
      "name": "Source",
@@ -26295,6 +26295,21 @@
     "DECEMBER": "December (2048)."
    },
    "_source": "the bits CMaintenance.php 8.0:355-356 checks as the range 1 to 4095 (0b111111111111); defines.inc.php names no bit"
+  },
+  "CONFIGURATION_FORMAT": {
+   "name": "ConfigurationFormat",
+   "summary": "The format of a configuration document: what <c>configuration.export</c> writes, and what <c>configuration.import</c> and <c>configuration.importcompare</c> read. The export's <c>raw</c>, the frontend's own form, has no member: the import refuses it.",
+   "strings": {
+    "JSON": "json",
+    "XML": "xml",
+    "YAML": "yaml"
+   },
+   "memberSummaries": {
+    "JSON": "JSON (<c>json</c>).",
+    "XML": "XML (<c>xml</c>).",
+    "YAML": "YAML (<c>yaml</c>)."
+   },
+   "_source": "the strings CConfiguration.php 7.0-8.0 validates format against: CExportWriterFactory::YAML, XML and JSON for configuration.export, which also takes RAW (8.0:138), and CImportReaderFactory::YAML, XML and JSON for configuration.import and importcompare (8.0:213); the merge checks each string against every version's rule"
   }
  },
  "fieldEnums": {
@@ -27813,7 +27828,9 @@
   "MaintenanceRecordTimeperiod.month": "enum:MONTHS",
   "Report.weekdays": "enum:WEEKDAYS",
   "ReportCreateRequest.weekdays": "enum:WEEKDAYS",
-  "ReportUpdateRequest.weekdays": "enum:WEEKDAYS"
+  "ReportUpdateRequest.weekdays": "enum:WEEKDAYS",
+  "ConfigurationExportRequest.format": "enum:CONFIGURATION_FORMAT",
+  "ConfigurationImportRequest.format": "enum:CONFIGURATION_FORMAT"
  },
  "serverDefines": {
   "_source": "the server's C defines a field's values are and no PHP file declares: ZBX_EVENT_NORMAL 0 and ZBX_EVENT_COPIED 1 (src/zabbix_server/cep/zbx_cep.h 8.0:43-44), event.flags and problem.flags",

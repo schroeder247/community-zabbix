@@ -1,7 +1,6 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.Text;
-using System.Text.RegularExpressions;
 
 namespace Community.Zabbix.Generator;
 
@@ -84,17 +83,9 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
     // it raises no diagnostic; every other object is generated or reported.
     private bool IsSkipped(string apiObject) => CmdletsOf(apiObject)?.Skip is not null;
 
-    // A secret is a name that ENDS in what it holds, in either spelling Zabbix uses (passwd: user.update, mediatype), or
-    // a private key's PEM content (private_key: a SAML user directory's sp_private_key).
-    // Anchored, so a name that only mentions one is not a secret: token_url is an OAuth URL, tokenid/tokens_status an id and a flag, and tls_psk_identity a public label the peer presents,
-    // not the key — the hand-written Set-ZbxAutoregistration and Start-Zbx*Agent type it a plain string too; and an SSH
-    // check's privatekey is the name of its key file, not the key.
-    // ModuleShapeTests.SecretName is the same rule for the reflective sweep, over the parameters' names.
-    private static readonly Regex s_secretName = new(@"(password|passwd|passphrase|secret|apikey|psk|token|private_key)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
-
-    // Whether a field holds a secret, by its wire name or its member name: what a parameter takes as a SecureString, a
-    // builder never takes, and a configuration export redacts.
-    private static bool IsSecretName(FieldDescription field) => s_secretName.IsMatch(field.Wire) || s_secretName.IsMatch(field.Name);
+    // Whether a field holds a secret (ZabbixSecretNames, the rule the SDK's configuration redaction shares): what a
+    // parameter takes as a SecureString and a builder never takes.
+    private static bool IsSecretName(FieldDescription field) => ZabbixSecretNames.IsSecret(field);
 
     /// <summary>The generated files (<c>ZabbixEntities.g.cs</c>, one file per entity's CRUD cmdlets, and the nested-record
     /// builders), and what could not be turned into a cmdlet or a builder.</summary>
@@ -119,25 +110,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         cancellationToken.ThrowIfCancellationRequested();
         files.Add(new("ZabbixNestedBuilders.g.cs", EmitNestedBuilders()));
         files.Add(new("ZabbixWireNames.g.cs", EmitWireNames()));
-        files.Add(new("ZabbixConfigurationSecrets.g.cs", EmitSecretFields()));
         return new([.. files], [.. _problems]);
-    }
-
-    // Every wire field the description models that holds a secret, by the rule that makes a parameter a SecureString
-    // (IsSecretName): the names a configuration export carries a secret under, which Export-, Compare- and
-    // Test-ZbxConfiguration redact (ZabbixConfigurationSecrets). The export writes a field by its API name (an interface's
-    // authpassphrase, a web scenario's http_password, an item's ssl_key_password), except a media type's passwd, which
-    // it writes as password, the name an item's own field has.
-    private string EmitSecretFields()
-    {
-        var code = new StringBuilder(Header("The wire fields that hold a secret, by the rule that makes a parameter a SecureString."));
-        code.Append("namespace Community.Zabbix.PowerShell.Commands;\n\n");
-        code.Append("internal static partial class ZabbixConfigurationSecrets\n{\n");
-        code.Append("    private static partial global::System.Collections.Generic.IEnumerable<string> SecretFields() =>\n    [\n");
-        foreach (string wire in api.Types.SelectMany(t => t.Fields).Where(IsSecretName).Select(f => f.Wire).Distinct(StringComparer.Ordinal).OrderBy(w => w, StringComparer.Ordinal))
-            code.Append("        ").Append(Lit(wire)).Append(",\n");
-        code.Append("    ];\n}\n");
-        return code.ToString();
     }
 
     // Every wire field name the description models anywhere, with the member name the records give it (the most common

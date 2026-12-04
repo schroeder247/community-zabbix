@@ -407,6 +407,37 @@ await zabbix.History.PushAsync("web-01", pending, 41UL);
 - A value of an item that wasn't supported (`IsSupported` is `false`) throws `ArgumentException`: its text is a reason, not a value.
 - For an item by its id, or a value as JSON, send a `ZabbixHistoryPushRequest`.
 
+## Export, copy and import configuration
+
+A configuration export in JSON is a `ZabbixConfigurationDocument`. Export hosts and templates as one document, merge
+documents, redact the secrets in one, rename a host or a template in it, and import it, with the calls
+`Export-ZbxConfiguration`, `Copy-ZbxHost` and `Import-ZbxConfiguration` make.
+
+```csharp
+using Community.Zabbix.Requests;   // names the export's options
+
+ZabbixConfigurationDocument export = await zabbix.Configuration.ExportDocumentAsync(
+    new ZabbixConfigurationExportOptionRequest { HostGroups = [7], Hosts = [10084, 10085] });
+
+Console.WriteLine($"{export.SecretCount} secrets");
+File.WriteAllText("export.json", export.Redact().ToString());
+
+await zabbix.Configuration.ImportDocumentAsync(export.RenameHost("web-01", "web-03"));
+
+ZabbixHost copy = await zabbix.Hosts["web-01"].CopyAsync("web-02");
+```
+
+- `ExportDocumentAsync` exports hosts and templates 20 at a time and merges the answers, so a large export stays under
+  the frontend's PHP memory limit. Pass a batch size to change it. One call's answer is kept as the server wrote it.
+- `Redact` replaces the value of every password, passphrase, key and token with `"***REDACTED***"` and keeps the rest of
+  the text. `SecretFields` names the fields, for a document in another format.
+- `ImportDocumentAsync` creates what is missing and updates what exists, for every kind of object that 7.0 to 8.0
+  import. It deletes nothing. Pass a `ZabbixConfigurationImportRuleRequest` for other rules.
+- `CopyAsync` exports the host, renames it and its references, imports the copy and reads it back. A host that already
+  has the new name keeps what it has, unless the rules you pass update it.
+- The SDK reads JSON only. To export or import YAML or XML, send a `ZabbixConfigurationExportRequest` or a
+  `ZabbixConfigurationImportRequest` with its `Format`, and keep the text as it is.
+
 ## Check what the server's version supports
 
 ```csharp

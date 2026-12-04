@@ -602,6 +602,17 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   `UseFakeApi(api)` on a client's builder puts it where the connection would be, so the client's serialization, version
   gate, retries and telemetry run and nothing goes to a network. `FakeZabbixServer` answers `sender data`, `agent data` and
   `active checks` on a loopback port and records what it takes (`Received`); an agent reaches it with `AddServer(server.EndPoint)`.
+- **`ZabbixConfigurationDocument`**: a configuration export in JSON, kept as its text. `Parse`, `Merge` (the exports of
+  several batches as one, each element as the server wrote it), `Redact` (every password, passphrase, key and token
+  replaced, `SecretCount` and `SecretFields` say which), `RenameHost` and `RenameTemplate` (the object, its references
+  and, for a template, its parts' UUIDs). A C# program exports, merges, redacts and copies as a script does.
+- **`ZabbixConfigurationClient.ExportDocumentAsync` and `ImportDocumentAsync`**: export hosts and templates 20 at a time,
+  or a batch size given, merged into one document; import one in JSON, creating what is missing and updating what exists
+  on every version, or under the rules given.
+- **`ZabbixHostNode.CopyAsync`**: `zabbix.Hosts["web-01"].CopyAsync("web-02")` exports the host, renames it and its
+  references, imports the copy and reads it back; an overload takes the import rules.
+- **`ZabbixClient.GetTrapperNodesAsync`**: the server's trapper as the API names it, the active HA node's address and
+  port from `hanode.get`.
 
 ### Changed
 
@@ -1251,6 +1262,15 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
 - **The testing guide and the ClientTests sample use `Community.Zabbix.Testing`**: the API client is faked with
   `FakeZabbixApi` and `UseFakeApi`, and the agent sends to a `FakeZabbixServer`; a handler or listener of your own remains
   the way to answer what the fakes don't.
+- **Breaking:** `ZabbixConfigurationExportRequest.Format` and `ZabbixConfigurationImportRequest.Format` are the model's
+  new `ZabbixConfigurationFormat` (`Json`, `Xml`, `Yaml`), sent as `json`, `xml` and `yaml`, in place of a `string`.
+  The export's `raw`, which the import refuses, has no member.
+- **Breaking:** the module's `Community.Zabbix.PowerShell.Commands.ZabbixConfigurationFormat` is gone for the model's
+  `Community.Zabbix.ZabbixConfigurationFormat`; `-Format Json`, `-Format yaml` and the rest bind as before.
+- **The configuration commands call the SDK:** `Export-ZbxConfiguration` merges and redacts a JSON export with
+  `ZabbixConfigurationDocument`, `Copy-ZbxHost` and `Copy-ZbxTemplate` export, rename and import with its calls, and the
+  sender commands find the trapper with `GetTrapperNodesAsync`. What each sends and writes is unchanged. YAML and XML stay
+  at the module's edge, carried as the server wrote them.
 
 ### Known limitations
 

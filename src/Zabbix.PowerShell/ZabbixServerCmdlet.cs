@@ -271,15 +271,7 @@ public abstract class ZabbixServerCmdlet : ZabbixCmdlet
     {
         if (given is { Count: > 0 }) return given;
         if (Connected.Trapper is { Count: > 0 } configured) return configured;
-        var active = new ZabbixHANodeGetParameters
-        {
-            Output = [ZabbixHANodeFields.Address, ZabbixHANodeFields.Port, ZabbixHANodeFields.Status],
-            Filter = new() { ["status"] = (long)ZabbixHANodeStatus.Active },
-        };
-        foreach (ZabbixHANode ha in await ZabbixClient.HANodes.GetAsync(active, cancellationToken).ConfigureAwait(false))
-        {
-            if (!string.IsNullOrEmpty(ha.Address)) return [new DnsEndPoint(ha.Address, ha.Port?.Number ?? ZabbixWireClient.DefaultServerPort)];
-        }
+        if (await ZabbixClient.GetTrapperNodesAsync(cancellationToken).ConfigureAwait(false) is { Count: > 0 } nodes) return nodes;
         throw new InvalidOperationException(
             $"The trapper of {Connected.Name} is not known and hanode.get names no active node: pass -Server host:port, or Connect-ZbxServer -Trapper host:port.");
     }
