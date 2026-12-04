@@ -11,10 +11,13 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
     assembly-load tests start a fresh pwsh process.
   -->
   <PropertyGroup>
-    <!-- The cases this project executes today, the same on every system, exactly; without the repository's own tests
-         (ZabbixRepositoryTests=false, CI's Windows and macOS legs), that many fewer. A run that executes fewer fails, so a
-         test silently dropped from discovery cannot pass unnoticed. -->
-    <ZabbixTestFloor>2103</ZabbixTestFloor>
+    <!-- The cases this project executes today, exactly: one fewer on Windows, which has no FIFO for the connector
+         stream's test to read. Without the repository's own tests (ZabbixRepositoryTests=false, CI's Windows and macOS
+         legs), that many fewer. A run that executes fewer fails, so a test silently dropped from discovery cannot pass
+         unnoticed. -->
+    <ZabbixTestFloor Condition="$([MSBuild]::IsOSPlatform('Linux'))">2121</ZabbixTestFloor>
+    <ZabbixTestFloor Condition="$([MSBuild]::IsOSPlatform('Windows'))">2120</ZabbixTestFloor>
+    <ZabbixTestFloor Condition="$([MSBuild]::IsOSPlatform('OSX'))">2121</ZabbixTestFloor>
     <ZabbixRepositoryTestCount>76</ZabbixRepositoryTestCount>
     <ZabbixTestFloor Condition="'$(ZabbixRepositoryTests)' == 'false'">$([MSBuild]::Subtract($(ZabbixTestFloor), $(ZabbixRepositoryTestCount)))</ZabbixTestFloor>
     <TestingPlatformCommandLineArguments Condition="'$(ZabbixInnerLoop)' != 'true'">$(TestingPlatformCommandLineArguments) --minimum-expected-tests $(ZabbixTestFloor)</TestingPlatformCommandLineArguments>

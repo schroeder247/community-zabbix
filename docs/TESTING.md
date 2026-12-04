@@ -95,8 +95,10 @@ dotnet pack Zabbix.slnx -c Release --no-build -warnaserror -m:1 -p:ZabbixSbom=tr
 
 Each test project pins its floor, `ZabbixTestFloor` in its `.csproj`, to the exact number of tests it executes (skipped
 tests not counted, as the platform counts them and as the TRX's "passed" does), and passes it as
-`--minimum-expected-tests`; a run that executes fewer fails. `Zabbix.Tests` pins one number per system, because each
-skips the platform calls of the others. Each project also pins the count of its `Scope=Repository` tests,
+`--minimum-expected-tests`; a run that executes fewer fails. Both projects pin one number per system: `Zabbix.Tests`
+because each system skips the platform calls of the others, and `Zabbix.PowerShell.Tests` because Windows has no FIFO
+for the connector stream's test to read. The numbers are what CI's runners execute; a machine that lacks something
+they have, such as an older .NET runtime for the attach tests, executes fewer and fails the floor. Each project also pins the count of its `Scope=Repository` tests,
 `ZabbixRepositoryTestCount`, which a run without them subtracts ([Traits](#traits)). `dotnet test` applies the floor.
 When a test project is run as a DLL, pass the floor yourself, read from the same `.csproj` so the number lives in one
 place:
@@ -108,10 +110,10 @@ dotnet exec tests/Zabbix.Tests/bin/Debug/net10.0/Zabbix.Tests.dll --minimum-expe
 
 | Floor | Linux | Windows | macOS |
 | --- | --- | --- | --- |
-| `Zabbix.Tests`, whole | 4266 | 4251 | 4252 |
-| `Zabbix.Tests`, without `Scope=Repository` | 3647 | 3632 | 3633 |
-| `Zabbix.PowerShell.Tests`, whole | 2103 | 2103 | 2103 |
-| `Zabbix.PowerShell.Tests`, without `Scope=Repository` | 2027 | 2027 | 2027 |
+| `Zabbix.Tests`, whole | 4323 | 4312 | 4310 |
+| `Zabbix.Tests`, without `Scope=Repository` | 3699 | 3688 | 3686 |
+| `Zabbix.PowerShell.Tests`, whole | 2121 | 2120 | 2121 |
+| `Zabbix.PowerShell.Tests`, without `Scope=Repository` | 2045 | 2044 | 2045 |
 
 On Linux the `Zabbix.Tests` floor counts the EF store's PostgreSQL tests: set `ZABBIX_TEST_POSTGRES` (below) to the lab's
 PostgreSQL (`tests/lab/zbxtest-postgres.yaml`, started by `tests/lab/lab.sh start pg`) before running it. Without it
