@@ -593,8 +593,8 @@ builder.AddZabbixActiveAgent("web-01").AddItem(version, () => "2.4.1");
 `AddZabbixPushAgent`, `AddZabbixActiveAgent` and `AddZabbixPassiveAgent` on `services.AddHealthChecks()` put an agent on the host's
 health checks, by the name you registered it under. Each check is named `zabbix-push-agent-{name}`, `zabbix-active-agent-{name}`,
 or `zabbix-passive-agent-{name}`, and tagged `zabbix` and `agent`, unless you pass a `name` and `tags` of your own; `failureStatus`
-says what an unhealthy agent reports. A web host maps the checks with `MapHealthChecks`, and a worker publishes them through an
-`IHealthCheckPublisher`. A push or active agent with several destinations reports the worst. To set its thresholds, pass
+says what an unhealthy agent reports. A web host maps the checks with `MapHealthChecks`, and an agent's `AddHealthChecks()` sends
+or answers them as items, as the next section shows. A push or active agent with several destinations reports the worst. To set its thresholds, pass
 `configure: o => o.StaleAfter = TimeSpan.FromMinutes(2)`. An agent built by its own builder, outside the application's container,
 takes a check over its status: `AddCheck("edge-01", new ZabbixComponentHealthCheck(agent.Status))`.
 
@@ -603,6 +603,56 @@ takes a check over its status: `AddCheck("edge-01", new ZabbixComponentHealthChe
 | Unhealthy | A loop is faulting, or values are waiting and nothing has been delivered for `StaleAfter` (5 min). | It stopped listening. |
 | Degraded | An active agent has had no item list since start, the store is past `DegradedFillFraction` (0.8) of its cap, the send loop holds a batch the destination didn't take, the latest final answer was a rejection, or nothing has been delivered in `StaleAfter` since start. | It hasn't started. |
 | Healthy | Otherwise. | It listens. |
+
+### Send or answer the application's health
+
+`AddHealthChecks()` on an agent's builder makes the application's health checks Zabbix items, as `MapHealthChecks` makes them an
+HTTP endpoint. A push agent sends each health report the host publishes; an active or passive agent answers the keys from the
+last report, and runs no check when the server asks.
+
+```csharp
+using Microsoft.Extensions.Diagnostics.HealthChecks;
+
+HostApplicationBuilder builder = Host.CreateApplicationBuilder(args);
+
+builder.Services.AddHealthChecks()
+    .AddCheck("web", () => HealthCheckResult.Healthy())
+    .AddCheck("db", () => HealthCheckResult.Unhealthy("The database refused the connection."), tags: ["ready"]);
+
+builder.Services.Configure<HealthCheckPublisherOptions>(options => options.Period = TimeSpan.FromMinutes(1));
+
+builder.Services.AddZabbixPushAgent("edge-01")
+    .AddServer("zbx-server-01")
+    .AddHealthChecks();
+
+builder.Services.AddZabbixActiveAgent("web-01")
+    .AddServer("zbx-server-01")
+    .AddHealthChecks(check => check.Tags.Contains("ready"));
+
+await builder.Build().RunAsync();
+```
+
+| Key | Value |
+| --- | --- |
+| `dotnet.health.status` | The report's overall status: `0` unhealthy, `1` degraded, `2` healthy, as `HealthStatus` numbers them. |
+| `dotnet.health.status[<name>]` | A check's status, in the same numbers. |
+| `dotnet.health.duration[<name>]` | How long the check took, in seconds. |
+| `dotnet.health.report` | The report as JSON, `{"status":0,"duration":…,"entries":{"db":{"status":0,"duration":…,"tags":["ready"]}}}`, for dependent items. |
+| `dotnet.health.discovery` | A row per check, `{#NAME}` and `{#TAGS}`, for a discovery rule. |
+
+- **One report for every agent.** The verb registers one `IHealthCheckPublisher` in the container, however many agents call it.
+  `HealthCheckPublisherOptions` sets the schedule: the first report 5 s after the start, then one every 30 s, unless you set
+  `Delay` and `Period`. Its `Predicate` chooses which checks run.
+- **The predicate chooses what the items show.** `AddHealthChecks(predicate)` takes the type of `HealthCheckPublisherOptions.Predicate`
+  and leaves out the checks it refuses. `dotnet.health.status` stays the whole report's status. Above, `web-01` answers
+  `dotnet.health.status[db]` and not `dotnet.health.status[web]`; `edge-01` sends both.
+- **A trigger needs no discovery.** `last(/web-01/dotnet.health.status)<2` fires when anything is degraded or unhealthy.
+- **Before the first report** every key is not supported, with the reason that there is no health report yet, as an agent answers
+  an item it can't read yet. A push agent sends nothing until then.
+- **No descriptions or exceptions.** A check's description and exception text can carry a connection string, so no key carries
+  them: only statuses, durations, names and tags.
+- **A push agent** sends every key of each report to its `HostName`, so create the keys as trapper items. It sends the discovery
+  rows when they change and at least once an hour, as it sends its meters' rows.
 
 ## Use them from PowerShell
 

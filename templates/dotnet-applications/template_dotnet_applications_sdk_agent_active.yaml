@@ -21,6 +21,8 @@ zabbix_export:
         runtime's cpu-usage counter, and before .NET 8 the GC pause time from time-in-gc. An application that goes keeps its items
         until {$DOTNET.APP.LOST.DELETE} has passed, so its "not running" problem stays visible.
 
+        The dotnet.health items read the health checks of the application the agent runs in, when it's built with AddHealthChecks().
+
         Guide: https://github.com/schroeder247/community-zabbix/blob/main/docs/guides/dotnet-applications.md
 
         This project is not affiliated with, endorsed by or sponsored by Zabbix LLC. Zabbix is a registered trademark of Zabbix LLC.
@@ -29,6 +31,28 @@ zabbix_export:
         version: 1.0.0-alpha.1
       groups:
         - name: Templates/Applications
+      items:
+        - uuid: 6c87720cc7254a638a100dcd784b36a4
+          name: '.NET health: overall status'
+          type: ZABBIX_ACTIVE
+          key: dotnet.health.status
+          delay: 1m
+          description: 'The overall status of the health checks of the application the agent runs in, from its last health report: 0 unhealthy, 1 degraded, 2 healthy. The agent answers it when it''s built with AddHealthChecks(); before the first report the item is not supported.'
+          valuemap:
+            name: '.NET health status'
+          tags:
+            - tag: component
+              value: health
+          triggers:
+            - uuid: 197125bd049244889ce45411ce0cf7fb
+              expression: 'last(/.NET applications by SDK agent active/dotnet.health.status)<2'
+              name: '.NET health: the application is not healthy'
+              opdata: 'Status: {ITEM.LASTVALUE1}'
+              priority: WARNING
+              description: 'The application''s last health report is degraded or unhealthy. The per-check items of the health checks discovery say which check.'
+              tags:
+                - tag: scope
+                  value: availability
       discovery_rules:
         - uuid: c68b7bfd731340abb92b9eee225ab22f
           name: '.NET applications discovery'
@@ -842,6 +866,39 @@ zabbix_export:
                   operator: REGEXP
                   value: ': Is not running$'
                   discover: NO_DISCOVER
+        - uuid: 7e7298402a8b4183914faab9f22d9758
+          name: '.NET health checks discovery'
+          type: ZABBIX_ACTIVE
+          key: dotnet.health.discovery
+          delay: 1h
+          description: 'The health checks of the application the agent runs in, as its last health report names them: {#NAME} names each and {#TAGS} lists its tags.'
+          item_prototypes:
+            - uuid: dc45fe611ee6480ebcb87e1cfe398107
+              name: '.NET health check {#NAME}: duration'
+              type: ZABBIX_ACTIVE
+              key: 'dotnet.health.duration[{#NAME}]'
+              delay: 1m
+              value_type: FLOAT
+              units: s
+              description: 'How long the check took in the last health report.'
+              tags:
+                - tag: component
+                  value: health
+                - tag: health_check
+                  value: '{#NAME}'
+            - uuid: 1d1d9997b4df4eada7a357bc713d89cd
+              name: '.NET health check {#NAME}: status'
+              type: ZABBIX_ACTIVE
+              key: 'dotnet.health.status[{#NAME}]'
+              delay: 1m
+              description: 'The check''s status in the last health report: 0 unhealthy, 1 degraded, 2 healthy.'
+              valuemap:
+                name: '.NET health status'
+              tags:
+                - tag: component
+                  value: health
+                - tag: health_check
+                  value: '{#NAME}'
       tags:
         - tag: class
           value: software
@@ -1132,3 +1189,12 @@ zabbix_export:
               newvalue: Workstation
             - value: '1'
               newvalue: Server
+        - uuid: 00667a23a73045b6b9d23d0e2bb5254a
+          name: '.NET health status'
+          mappings:
+            - value: '0'
+              newvalue: Unhealthy
+            - value: '1'
+              newvalue: Degraded
+            - value: '2'
+              newvalue: Healthy

@@ -73,6 +73,12 @@ and link the template to the host the agent answers for. The names say "SDK agen
   user closes it, or `{$DOTNET.APP.LOST.DELETE}` (7d) passes and its items are deleted. A restarted application is found again at
   the next discovery, within `{$DOTNET.APP.DOWN.TIME}`. A second instance of a name, `orders-api@1234`, gets no "Is not running":
   its process id never comes back.
+- **The agent's own application's health.** The item `dotnet.health.status` reads the overall status of the health checks of
+  the application the agent runs in, 0 unhealthy, 1 degraded, 2 healthy, and its trigger ".NET health: the application is not
+  healthy" (Warning) fires below 2. A second rule discovers the checks from `dotnet.health.discovery` and reads each one's
+  status and duration. The agent answers them when it's built with `AddHealthChecks()`
+  ([Send or answer the application's health](zabbix-agents.md#send-or-answer-the-applications-health)); otherwise they're
+  not supported.
 - **The dashboard.** One template dashboard, ".NET applications". Its Overview page has the host's problems and a graph per
   measure with a line per application; on its Applications page each widget shows one graph for each application, sorted by
   name, so a row of widgets is one application's. Zabbix 7.0 gives a discovered entity no dashboard of its own.

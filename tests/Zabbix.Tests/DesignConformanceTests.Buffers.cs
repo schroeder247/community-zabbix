@@ -16,6 +16,7 @@ public sealed partial class DesignConformanceTests
 {
     private static readonly Dictionary<string, (int Sites, string Reason)> ReviewedChannels = new(StringComparer.Ordinal)
     {
+        ["ZabbixHealthReportPublisher.cs"] = (1, "a push agent's latest health report, capacity one under DropOldest: a report it hasn't read when the next arrives is stale"),
         ["ZabbixMemoryStore.cs"] = (2, "the store itself: bounded by MaxItems under its FullMode, or unbounded"),
         ["ZabbixPersistentStore.cs"] = (3, "three coalescing signals of capacity one (work, wake, room), which hold no records"),
         ["ZabbixPoll.cs"] = (1, "the poll's cadence runs whatever its reader does; DropOldest sheds what a slow reader misses, counted (3006), and what it holds at stop is counted (3007)"),

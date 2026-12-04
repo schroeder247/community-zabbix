@@ -21,6 +21,8 @@ zabbix_export:
         runtime's cpu-usage counter, and before .NET 8 the GC pause time from time-in-gc. An application that goes keeps its items
         until {$DOTNET.APP.LOST.DELETE} has passed, so its "not running" problem stays visible.
 
+        The dotnet.health items read the health checks of the application the agent runs in, when it's built with AddHealthChecks().
+
         Guide: https://github.com/schroeder247/community-zabbix/blob/main/docs/guides/dotnet-applications.md
 
         This project is not affiliated with, endorsed by or sponsored by Zabbix LLC. Zabbix is a registered trademark of Zabbix LLC.
@@ -29,6 +31,27 @@ zabbix_export:
         version: 1.0.0-alpha.1
       groups:
         - name: Templates/Applications
+      items:
+        - uuid: 70c8b4f6183e440cafefe9e617d964a3
+          name: '.NET health: overall status'
+          key: dotnet.health.status
+          delay: 1m
+          description: 'The overall status of the health checks of the application the agent runs in, from its last health report: 0 unhealthy, 1 degraded, 2 healthy. The agent answers it when it''s built with AddHealthChecks(); before the first report the item is not supported.'
+          valuemap:
+            name: '.NET health status'
+          tags:
+            - tag: component
+              value: health
+          triggers:
+            - uuid: f4ba183a662e407fa2e01f92aa60741e
+              expression: 'last(/.NET applications by SDK agent/dotnet.health.status)<2'
+              name: '.NET health: the application is not healthy'
+              opdata: 'Status: {ITEM.LASTVALUE1}'
+              priority: WARNING
+              description: 'The application''s last health report is degraded or unhealthy. The per-check items of the health checks discovery say which check.'
+              tags:
+                - tag: scope
+                  value: availability
       discovery_rules:
         - uuid: 06d57cd93ec9445aae18411ef534d9f5
           name: '.NET applications discovery'
@@ -838,6 +861,36 @@ zabbix_export:
                   operator: REGEXP
                   value: ': Is not running$'
                   discover: NO_DISCOVER
+        - uuid: 97546a32e0cb4d83b1bee60d1094b980
+          name: '.NET health checks discovery'
+          key: dotnet.health.discovery
+          delay: 1h
+          description: 'The health checks of the application the agent runs in, as its last health report names them: {#NAME} names each and {#TAGS} lists its tags.'
+          item_prototypes:
+            - uuid: da86921fda2a498eb8589f2934861467
+              name: '.NET health check {#NAME}: duration'
+              key: 'dotnet.health.duration[{#NAME}]'
+              delay: 1m
+              value_type: FLOAT
+              units: s
+              description: 'How long the check took in the last health report.'
+              tags:
+                - tag: component
+                  value: health
+                - tag: health_check
+                  value: '{#NAME}'
+            - uuid: 4f45f33e6dc9407390561fe75ee15159
+              name: '.NET health check {#NAME}: status'
+              key: 'dotnet.health.status[{#NAME}]'
+              delay: 1m
+              description: 'The check''s status in the last health report: 0 unhealthy, 1 degraded, 2 healthy.'
+              valuemap:
+                name: '.NET health status'
+              tags:
+                - tag: component
+                  value: health
+                - tag: health_check
+                  value: '{#NAME}'
       tags:
         - tag: class
           value: software
@@ -1128,3 +1181,12 @@ zabbix_export:
               newvalue: Workstation
             - value: '1'
               newvalue: Server
+        - uuid: ca91e91d9d5d430a8125cc41ff24924f
+          name: '.NET health status'
+          mappings:
+            - value: '0'
+              newvalue: Unhealthy
+            - value: '1'
+              newvalue: Degraded
+            - value: '2'
+              newvalue: Healthy

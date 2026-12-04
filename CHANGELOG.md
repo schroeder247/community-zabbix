@@ -581,6 +581,16 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   to `-Timeout` (a time span or Zabbix's time suffix, 30 seconds by default). A refusal returns the session with one warning
   that carries the server's words; with no answer the proxy is stopped and the command ends with an OperationTimeout error
   (`ZabbixActiveProxyStartTimeout`). `-NoWait` returns as soon as the proxy runs; the two are in different parameter sets.
+- **`AddHealthChecks()` on every agent's builder makes the application's health checks Zabbix items.** A push agent
+  sends each report the host's health check publisher hands it; an active or passive agent answers from the last
+  report and runs no check on a poll. The keys are `dotnet.health.status` (the overall status, `HealthStatus`'s own
+  0, 1, 2), `dotnet.health.status[name]`, `dotnet.health.duration[name]`, `dotnet.health.report` and
+  `dotnet.health.discovery`. One `IHealthCheckPublisher` serves every agent of a container, so
+  `HealthCheckPublisherOptions` sets the schedule; before the first report each key is not supported, "no health
+  report yet". `AddHealthChecks(predicate)` chooses the checks the items show. No description or exception text
+  reaches an item (ADR 0024).
+  The ".NET applications by SDK agent" templates read `dotnet.health.status`, with a trigger below healthy, and discover
+  the checks from `dotnet.health.discovery`, each with its status and duration.
 
 ### Changed
 

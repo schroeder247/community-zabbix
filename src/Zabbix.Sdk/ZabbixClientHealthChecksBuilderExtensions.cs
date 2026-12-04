@@ -9,8 +9,8 @@ namespace Community.Zabbix;
 /// <summary>
 /// Adds the health of an API client to an application's health checks, as a library adds a check for what it connects to:
 /// <c>services.AddHealthChecks().AddZabbixClient("prod")</c>. The check resolves the client <c>AddZabbixClient</c> registered
-/// under the name when it runs. A web host maps the checks with <c>MapHealthChecks</c>, and a worker publishes them through an
-/// <c>IHealthCheckPublisher</c>.
+/// under the name when it runs. A web host maps the checks with <c>MapHealthChecks</c>, and an agent's <c>AddHealthChecks()</c>
+/// (<c>Community.Zabbix.Agent</c>) sends or answers them as Zabbix items.
 /// </summary>
 /// <remarks>
 /// The check answers from the client's own traffic: when a call ended in the last 30 seconds, the newest one decides.

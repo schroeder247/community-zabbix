@@ -12,8 +12,9 @@ namespace Community.Zabbix;
 /// Adds the health of this package's components to an application's health checks, as a library adds a check for what it
 /// connects to: <c>services.AddHealthChecks().AddZabbixActiveProxy("proxy-01")</c>. Each check resolves the component its
 /// registration (<c>AddZabbixPassiveAgent</c>, <c>AddZabbixActiveProxy</c>, <c>AddZabbixPassiveProxy</c>) made under the
-/// name it's given, when the check runs. A web host maps the checks with <c>MapHealthChecks</c>, and a worker publishes
-/// them through an <c>IHealthCheckPublisher</c>. <c>Community.Zabbix.Agent</c> adds the push and active agents' checks.
+/// name it's given, when the check runs. A web host maps the checks with <c>MapHealthChecks</c>, and an agent's
+/// <c>AddHealthChecks()</c> (<see cref="ZabbixHealthChecksAgentBuilderExtensions"/>) sends or answers them as items.
+/// <c>Community.Zabbix.Agent</c> adds the push and active agents' checks.
 /// </summary>
 /// <remarks>
 /// A component that only answers while it listens, a passive agent or a listener, is healthy while its listener accepts,

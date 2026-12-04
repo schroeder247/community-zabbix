@@ -88,6 +88,7 @@ internal static class DotNetTemplate
 
     private const string ApplicationState = ".NET application state";
     private const string GcMode = ".NET GC mode";
+    private const string HealthStatus = ".NET health status";
 
     /// <summary>The template's technical and visible name.</summary>
     public static string Name(ZabbixTemplateChecks checks) => checks == ZabbixTemplateChecks.Active ? ".NET applications by SDK agent active" : ".NET applications by SDK agent";
@@ -229,6 +230,60 @@ internal static class DotNetTemplate
         Items = Items,
         Graphs = Graphs,
         Overrides = Overrides,
+    };
+
+    /// <summary>
+    /// The health of the application the agent runs in (docs/adr/0024-health-reports-and-telemetry.md, §1): the overall status
+    /// its agent's <c>AddHealthChecks()</c> answers from the last report, a key with no parameter, so its trigger needs no
+    /// discovery. An agent built without the verb answers it "not supported".
+    /// </summary>
+    public static ZabbixTemplateItem HealthItem { get; } = new("item:health.status", ".NET health: overall status", ZabbixHealthReportPublisher.StatusKey)
+    {
+        Kind = ZabbixTemplateItemKind.Agent,
+        Delay = "1m",
+        Description = "The overall status of the health checks of the application the agent runs in, from its last health report: 0 unhealthy, 1 degraded, 2 healthy. The agent answers it when it's built with AddHealthChecks(); before the first report the item is not supported.",
+        Component = "health",
+        ValueMap = HealthStatus,
+        Triggers =
+        [
+            new("trigger:health.status", ".NET health: the application is not healthy", "last(/T/" + ZabbixHealthReportPublisher.StatusKey + ")<2", "WARNING", "availability")
+            {
+                OperationalData = "Status: {ITEM.LASTVALUE1}",
+                Description = "The application's last health report is degraded or unhealthy. The per-check items of the health checks discovery say which check.",
+            },
+        ],
+    };
+
+    /// <summary>
+    /// The application's health checks, one row each from <c>dotnet.health.discovery</c>, with each check's status and duration
+    /// from the same last report.
+    /// </summary>
+    public static ZabbixTemplateRule HealthRule { get; } = new("rule:health", ".NET health checks discovery", ZabbixHealthReportPublisher.DiscoveryKey)
+    {
+        Delay = "1h",
+        Description = "The health checks of the application the agent runs in, as its last health report names them: {#NAME} names each and {#TAGS} lists its tags.",
+        NamePrefix = ".NET health check {#NAME}: ",
+        Tags = [("health_check", "{#NAME}")],
+        Items =
+        [
+            new("item:health.check.status", "status", ZabbixHealthReportPublisher.StatusKey + "[{#NAME}]")
+            {
+                Kind = ZabbixTemplateItemKind.Agent,
+                Delay = "1m",
+                Description = "The check's status in the last health report: 0 unhealthy, 1 degraded, 2 healthy.",
+                Component = "health",
+                ValueMap = HealthStatus,
+            },
+            new("item:health.check.duration", "duration", ZabbixHealthReportPublisher.DurationKey + "[{#NAME}]")
+            {
+                Kind = ZabbixTemplateItemKind.Agent,
+                Delay = "1m",
+                ValueType = "FLOAT",
+                Units = "s",
+                Description = "How long the check took in the last health report.",
+                Component = "health",
+            },
+        ],
     };
 
     /// <summary>The template's YAML, as the committed file holds it.</summary>
@@ -586,11 +641,12 @@ internal static class DotNetTemplate
             { "description", Description(notice) },
             { "vendor", ZabbixTemplateWriter.VendorOf(version) },
             { "groups", ZabbixTemplateWriter.Groups() },
-            { "discovery_rules", new object[] { ZabbixTemplateWriter.Rule(file, Rule) } },
+            { "items", new object[] { ZabbixTemplateWriter.Item(file, HealthItem, string.Empty, [], prototype: false) } },
+            { "discovery_rules", new object[] { ZabbixTemplateWriter.Rule(file, Rule), ZabbixTemplateWriter.Rule(file, HealthRule) } },
             { "tags", ZabbixTemplateWriter.Tags(("class", "software"), ("target", "dotnet")) },
             { "macros", ZabbixTemplateWriter.Macros(Macros) },
             { "dashboards", new object[] { Dashboard(file) } },
-            { "valuemaps", new object[] { ZabbixTemplateWriter.ValueMap(file, ApplicationState, ("0", "Not running"), ("1", "Running")), ZabbixTemplateWriter.ValueMap(file, GcMode, ("0", "Workstation"), ("1", "Server")) } },
+            { "valuemaps", new object[] { ZabbixTemplateWriter.ValueMap(file, ApplicationState, ("0", "Not running"), ("1", "Running")), ZabbixTemplateWriter.ValueMap(file, GcMode, ("0", "Workstation"), ("1", "Server")), ZabbixTemplateWriter.ValueMap(file, HealthStatus, ("0", "Unhealthy"), ("1", "Degraded"), ("2", "Healthy")) } },
         });
     }
 
@@ -602,6 +658,8 @@ internal static class DotNetTemplate
         "Make {$DOTNET.METRICS.INTERVAL} the agent's Meters.Interval, 10 seconds by default. Before .NET 9 the CPU comes from the",
         "runtime's cpu-usage counter, and before .NET 8 the GC pause time from time-in-gc. An application that goes keeps its items",
         "until {$DOTNET.APP.LOST.DELETE} has passed, so its \"not running\" problem stays visible.",
+        string.Empty,
+        "The dotnet.health items read the health checks of the application the agent runs in, when it's built with AddHealthChecks().",
         string.Empty,
         "Guide: " + Guide,
         string.Empty,

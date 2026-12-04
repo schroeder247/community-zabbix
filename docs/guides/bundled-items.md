@@ -252,6 +252,18 @@ applications on its host and its own process:
 
 See [.NET applications](dotnet-applications.md).
 
+An agent with `AddHealthChecks()` answers, or a push agent sends, five more, from the application's last health report:
+
+| Key | What it answers |
+| --- | --- |
+| `dotnet.health.status` | The report's overall status: `0` unhealthy, `1` degraded, `2` healthy. |
+| `dotnet.health.status[<name>]` | A check's status, in the same numbers. |
+| `dotnet.health.duration[<name>]` | How long the check took, in seconds. |
+| `dotnet.health.report` | The report as JSON: each check's status, duration and tags. |
+| `dotnet.health.discovery` | A row per check: `{#NAME}`, `{#TAGS}`. |
+
+See [Send or answer the application's health](zabbix-agents.md#send-or-answer-the-applications-health).
+
 ## Keys the bundled set does not answer
 
 These Zabbix keys are answered as "This agent does not answer the key." unless a handler, a provider, or a plugin answers them:

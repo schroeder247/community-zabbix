@@ -153,6 +153,26 @@ public sealed partial class DotNetTemplateTests
     }
 
     [Fact]
+    public void The_application_s_health_is_an_item_of_the_template_with_its_trigger_and_its_checks_a_rule_of_their_own()
+    {
+        ZabbixTemplateItem health = DotNetTemplate.HealthItem;
+        ZabbixTemplateTrigger trigger = Assert.Single(health.Triggers);
+
+        Assert.Equal("dotnet.health.status", health.Key);
+        Assert.Equal(ZabbixTemplateItemKind.Agent, health.Kind);
+        Assert.Equal("last(/T/dotnet.health.status)<2", trigger.Expression);                 // degraded or unhealthy
+        Assert.Equal("dotnet.health.discovery", DotNetTemplate.HealthRule.Key);
+        Assert.Equal(["dotnet.health.duration[{#NAME}]", "dotnet.health.status[{#NAME}]"], DotNetTemplate.HealthRule.Items.Select(item => item.Key).Order(StringComparer.Ordinal));
+        Assert.All(DotNetTemplate.HealthRule.Items, item => Assert.Equal("{#NAME}", ZabbixItemKey.Parse(item.Key)[0]));
+        foreach (string text in Both())
+        {
+            Assert.Contains("\n      items:\n", text, StringComparison.Ordinal);
+            Assert.Contains("key: dotnet.health.status\n", text, StringComparison.Ordinal);
+            Assert.Contains("key: dotnet.health.discovery\n", text, StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
     public void Every_macro_key_graph_and_widget_a_template_names_is_one_it_holds()
     {
         HashSet<string> keys = [.. DotNetTemplate.Items.Select(item => item.Key)];

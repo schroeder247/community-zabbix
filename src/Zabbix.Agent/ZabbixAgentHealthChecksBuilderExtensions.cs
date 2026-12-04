@@ -11,7 +11,8 @@ namespace Community.Zabbix;
 /// Adds the health of this package's agents to an application's health checks, as a library adds a check for what it
 /// connects to: <c>services.AddHealthChecks().AddZabbixActiveAgent("web-01")</c>. Each check resolves the agent its
 /// registration (<c>AddZabbixPushAgent</c>, <c>AddZabbixActiveAgent</c>) made under the name it's given, when the check runs.
-/// A web host maps the checks with <c>MapHealthChecks</c>, and a worker publishes them through an <c>IHealthCheckPublisher</c>.
+/// A web host maps the checks with <c>MapHealthChecks</c>, and an agent's <c>AddHealthChecks()</c>
+/// (<see cref="ZabbixHealthChecksAgentBuilderExtensions"/>, <see cref="ZabbixHealthChecksPushAgentBuilderExtensions"/>) sends or answers them as items.
 /// <c>Community.Zabbix.Proxy</c> adds the passive agent's and the proxies' checks.
 /// </summary>
 /// <remarks>

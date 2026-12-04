@@ -523,3 +523,15 @@ Community.Zabbix.ZabbixActiveAgentOptions.WaitForServerAtStart.get -> bool
 Community.Zabbix.ZabbixActiveAgentOptions.WaitForServerAtStart.set -> void
 Community.Zabbix.ZabbixComponentStatus.LastConfigured.get -> System.DateTimeOffset?
 Community.Zabbix.ZabbixComponentStatus.LastRefusal.get -> string?
+Community.Zabbix.ZabbixHealthChecksAgentBuilderExtensions
+Community.Zabbix.ZabbixHealthChecksAgentBuilderExtensions.extension<TBuilder>(TBuilder)
+Community.Zabbix.ZabbixHealthChecksAgentBuilderExtensions.extension<TBuilder>(TBuilder).AddHealthChecks() -> TBuilder
+Community.Zabbix.ZabbixHealthChecksAgentBuilderExtensions.extension<TBuilder>(TBuilder).AddHealthChecks(System.Func<Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckRegistration!, bool>? predicate) -> TBuilder
+static Community.Zabbix.ZabbixHealthChecksAgentBuilderExtensions.AddHealthChecks<TBuilder>(this TBuilder builder) -> TBuilder
+static Community.Zabbix.ZabbixHealthChecksAgentBuilderExtensions.AddHealthChecks<TBuilder>(this TBuilder builder, System.Func<Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckRegistration!, bool>? predicate) -> TBuilder
+Community.Zabbix.ZabbixHealthChecksPushAgentBuilderExtensions
+Community.Zabbix.ZabbixHealthChecksPushAgentBuilderExtensions.extension<TBuilder>(TBuilder)
+Community.Zabbix.ZabbixHealthChecksPushAgentBuilderExtensions.extension<TBuilder>(TBuilder).AddHealthChecks() -> TBuilder
+Community.Zabbix.ZabbixHealthChecksPushAgentBuilderExtensions.extension<TBuilder>(TBuilder).AddHealthChecks(System.Func<Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckRegistration!, bool>? predicate) -> TBuilder
+static Community.Zabbix.ZabbixHealthChecksPushAgentBuilderExtensions.AddHealthChecks<TBuilder>(this TBuilder builder) -> TBuilder
+static Community.Zabbix.ZabbixHealthChecksPushAgentBuilderExtensions.AddHealthChecks<TBuilder>(this TBuilder builder, System.Func<Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckRegistration!, bool>? predicate) -> TBuilder
