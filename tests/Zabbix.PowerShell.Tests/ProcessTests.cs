@@ -271,14 +271,29 @@ public sealed class ProcessTests
         // context refuses once a copy of that name is loaded, whatever the versions. The module's copy is loaded first by
         // a command that logs (the getter builds its loggers before it connects; port 1 refuses at once), and the list of
         // loaded assemblies is printed, so the scenario never depends on when the import itself happens to load it.
-        (int exit, string output) = await PwshAsync($$"""
-            $PSStyle.OutputRendering = 'PlainText'
-            {{await ModulePathAsync()}}
-            Import-Module Community.Zabbix -ErrorAction Stop
-            Get-ZbxAgentItem -Agent 127.0.0.1:1 -Key agent.ping -Timeout 1 -ErrorAction SilentlyContinue -WarningAction SilentlyContinue | Out-Null
-            ([AppDomain]::CurrentDomain.GetAssemblies() | Where-Object { $_.GetName().Name -eq 'Microsoft.Extensions.Logging.Abstractions' } | ForEach-Object { $_.GetName().Version }) -join ','
-            try { Add-Type -Path '{{s_olderLoggingAbstractions}}' -ErrorAction Stop; 'loaded' } catch { $_.Exception.GetType().FullName; $_.Exception.Message }
-            """, environment: []);
+        // pwsh starts from the startup profile the last pwsh to exit wrote to its cache folder (.NET's ProfileOptimization,
+        // StartupProfileData-NonInteractive). One written by a process that loaded the older copy first, as the test
+        // before this one does, makes Add-Type answer this load with the 10.0.0.0 already loaded instead of refusing it.
+        // The process gets a cache folder of its own, so it starts with no profile; Windows keeps the folder under the
+        // user's local application data, which the environment can't move, and there the test still reads the user's.
+        DirectoryInfo cache = Directory.CreateTempSubdirectory("zbx-pwsh-cache-");
+        int exit;
+        string output;
+        try
+        {
+            (exit, output) = await PwshAsync($$"""
+                $PSStyle.OutputRendering = 'PlainText'
+                {{await ModulePathAsync()}}
+                Import-Module Community.Zabbix -ErrorAction Stop
+                Get-ZbxAgentItem -Agent 127.0.0.1:1 -Key agent.ping -Timeout 1 -ErrorAction SilentlyContinue -WarningAction SilentlyContinue | Out-Null
+                ([AppDomain]::CurrentDomain.GetAssemblies() | Where-Object { $_.GetName().Name -eq 'Microsoft.Extensions.Logging.Abstractions' } | ForEach-Object { $_.GetName().Version }) -join ','
+                try { Add-Type -Path '{{s_olderLoggingAbstractions}}' -ErrorAction Stop; 'loaded' } catch { $_.Exception.GetType().FullName; $_.Exception.Message }
+                """, environment: new() { ["XDG_CACHE_HOME"] = cache.FullName });
+        }
+        finally
+        {
+            cache.Delete(recursive: true);
+        }
 
         Assert.True(exit == 0, output);
         string[] lines = output.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
