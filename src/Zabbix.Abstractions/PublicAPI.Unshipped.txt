@@ -764,3 +764,4 @@ Community.Zabbix.ZabbixApiException.Error.get -> System.Text.Json.JsonElement?
 Community.Zabbix.ZabbixApiException.ParameterPath.get -> string?
 Community.Zabbix.ZabbixApiException.Reason.get -> string?
 Community.Zabbix.ZabbixApiException.ZabbixApiException(int code, string! message, string? detail, string? method, System.Text.Json.JsonElement error, System.Exception? innerException) -> void
+const Community.Zabbix.ZabbixConfigurationSections.Listeners = "Listeners" -> string!

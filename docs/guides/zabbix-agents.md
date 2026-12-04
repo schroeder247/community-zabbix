@@ -565,6 +565,14 @@ await builder.Build().RunAsync();
   `Zabbix:PushAgents:{name}` and every active agent under `Zabbix:ActiveAgents:{name}`. `AddZabbixProxies(builder.Configuration)`
   also registers every `Zabbix:PassiveAgents:{name}`. See [Configuration](configuration.md). Sources, items, and stores are code
   only: an `AddZabbixClient…` call with the same name adds them to the agent a row declares.
+- **On the host builder**, `builder.AddZabbixPushAgent(name)`, `builder.AddZabbixActiveAgent(name)` and
+  `builder.AddZabbixPassiveAgent(name)` read the host's configuration themselves: the agent's row, then, for a push or active agent,
+  `ConnectionStrings:{name}` as its `ServerActive`, then the verbs you chain. They add no health check. See
+  [Register from the host builder](configuration.md#register-from-the-host-builder).
+
+```csharp
+builder.AddZabbixActiveAgent("web-01").AddItem(version, () => "2.4.1");
+```
 
 ### Add a health check
 

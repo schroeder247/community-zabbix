@@ -337,6 +337,15 @@ key, `Active` (the default) or `Passive`, as Zabbix's `ProxyMode` does. See [Con
 builder.Services.AddZabbixProxies(builder.Configuration);
 ```
 
+On the host builder, `builder.AddZabbixActiveProxy(name)` and `builder.AddZabbixPassiveProxy(name)` read the host's configuration
+themselves: the row `Zabbix:Proxies:{name}`, then, for an active proxy, `ConnectionStrings:{name}` as its `Server`, then the verbs
+you chain. `builder.AddZabbixProxies()` registers every row this way. See
+[Register from the host builder](configuration.md#register-from-the-host-builder).
+
+```csharp
+builder.AddZabbixActiveProxy("proxy-01").AllowPeer(IPNetwork.Parse("10.0.0.0/8"));
+```
+
 ## Use it from PowerShell
 
 The `Community.Zabbix.Proxy` module runs a proxy as a session, kept under its `-Name`:

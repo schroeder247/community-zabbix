@@ -29,6 +29,9 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
     <PackageReference Include="Microsoft.Extensions.Options" />
     <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" />
     <PackageReference Include="Microsoft.Extensions.Configuration.Binder" />
+    <!-- The door on the host builder (docs/adr/0017-host-entry-points.md, section 1): IHostApplicationBuilder, the
+         abstraction only, never the generic host itself. -->
+    <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" />
     <PackageReference Include="Microsoft.Extensions.Logging" />
     <!-- The HTTP chain is the platform's: IHttpClientFactory, the DelegatingHandler pipeline, and the standard
          resilience handler (rate limiter → total timeout → retry → circuit breaker → attempt timeout). Nothing of

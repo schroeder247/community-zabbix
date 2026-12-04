@@ -507,3 +507,15 @@ virtual Community.Zabbix.ZabbixComponent.DisposeAsyncCore() -> System.Threading.
 ~override Community.Zabbix.Hosting.ZabbixSendProgress.ToString() -> string
 ~override Community.Zabbix.Storage.ZabbixStoreEntry<T>.Equals(object obj) -> bool
 ~override Community.Zabbix.Storage.ZabbixStoreEntry<T>.ToString() -> string
+Community.Zabbix.ZabbixActiveAgentHostApplicationBuilderExtensions
+Community.Zabbix.ZabbixActiveAgentHostApplicationBuilderExtensions.extension<TBuilder>(TBuilder)
+Community.Zabbix.ZabbixActiveAgentHostApplicationBuilderExtensions.extension<TBuilder>(TBuilder).Bind(string! configurationSectionPath) -> TBuilder
+Community.Zabbix.ZabbixAgentsHostApplicationBuilderExtensions
+Community.Zabbix.ZabbixPushAgentHostApplicationBuilderExtensions
+Community.Zabbix.ZabbixPushAgentHostApplicationBuilderExtensions.extension<TBuilder>(TBuilder)
+Community.Zabbix.ZabbixPushAgentHostApplicationBuilderExtensions.extension<TBuilder>(TBuilder).Bind(string! configurationSectionPath) -> TBuilder
+static Community.Zabbix.ZabbixActiveAgentHostApplicationBuilderExtensions.AddZabbixActiveAgent(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder, string! name) -> Community.Zabbix.IZabbixActiveAgentBuilder!
+static Community.Zabbix.ZabbixActiveAgentHostApplicationBuilderExtensions.Bind<TBuilder>(this TBuilder builder, string! configurationSectionPath) -> TBuilder
+static Community.Zabbix.ZabbixAgentsHostApplicationBuilderExtensions.AddZabbixAgents(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder) -> Microsoft.Extensions.Hosting.IHostApplicationBuilder!
+static Community.Zabbix.ZabbixPushAgentHostApplicationBuilderExtensions.AddZabbixPushAgent(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder, string! name) -> Community.Zabbix.IZabbixPushAgentBuilder!
+static Community.Zabbix.ZabbixPushAgentHostApplicationBuilderExtensions.Bind<TBuilder>(this TBuilder builder, string! configurationSectionPath) -> TBuilder

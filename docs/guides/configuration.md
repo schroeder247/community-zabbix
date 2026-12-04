@@ -57,6 +57,39 @@ Console.WriteLine(await prod.GetApiVersionAsync());
 An agent's builder binds a section of your own with `Bind`, and an agent you construct takes the same options through its
 constructor. See [Agents](zabbix-agents.md).
 
+## Register from the host builder
+
+Each component also has a door on the host builder, `IHostApplicationBuilder`. It reads the host's configuration itself, so you
+name only the component:
+
+```csharp
+HostApplicationBuilder builder = Host.CreateApplicationBuilder(args);
+builder.AddZabbixClient("prod");                            // Zabbix:Servers:prod, then ConnectionStrings:prod
+builder.AddZabbixPushAgent("web-01").AddMeter("Orders");    // Zabbix:PushAgents:web-01, then ConnectionStrings:web-01
+```
+
+| Door | Row | Connection string |
+| --- | --- | --- |
+| `AddZabbixClient(name)` | `Zabbix:Servers:{name}` | An absolute URL, or `Endpoint=…;ApiToken=…` |
+| `AddZabbixWireClient(name)` | `Zabbix:WireClients:{name}` | The server: `host:port`, the nodes of a cluster separated by `;` |
+| `AddZabbixPushAgent(name)`, `AddZabbixActiveAgent(name)` | `Zabbix:PushAgents:{name}`, `Zabbix:ActiveAgents:{name}` | `ServerActive`, in the same spelling |
+| `AddZabbixActiveProxy(name)` | `Zabbix:Proxies:{name}` | `Server`, in the same spelling |
+| `AddZabbixPassiveAgent(name)`, `AddZabbixPassiveProxy(name)`, `AddZabbixListener(name)` | `Zabbix:PassiveAgents:{name}`, `Zabbix:Proxies:{name}`, `Zabbix:Listeners:{name}` | None: they listen |
+
+- Each door applies three steps in order: the row, then the connection string, then the verbs you chain on the builder it returns.
+  For a value two steps set, the later one wins.
+- The row and the connection string are bound, not copied. A configuration reload reaches the options monitor, and each component's
+  guide says which options it applies while it runs.
+- A component that connects to a server and has none fails when the host starts. The message names the row's key and the
+  connection string, the two places the door looked.
+- `AddZabbixClients()`, `AddZabbixWireClients()`, `AddZabbixAgents()` and `AddZabbixProxies()` register every row of their
+  sections, each through its door, so each row's connection string applies too.
+- A door adds no health check, traces or metrics. Add them where you add your others, for example
+  `builder.Services.AddHealthChecks().AddZabbixPushAgent("web-01")`, and `AddSource` and `AddMeter` with the names in
+  `ZabbixTelemetryNames` ([Telemetry](telemetry.md)).
+- A builder from `builder.Services` binds a path of the host's configuration with `Bind(path)`:
+  `builder.Services.AddZabbixPushAgent("web-01").Bind("Zabbix:PushAgents:web-01")`. `Bind(section)` takes a section you hold.
+
 ## Choose the sections to bind
 
 Every section is a map from a name to one row of options. A row's keys are the option properties' names, in any case.
@@ -73,6 +106,7 @@ Every section is a map from a name to one row of options. A row's keys are the o
 | `Zabbix:ActiveAgents:{name}:Plugins`, `Zabbix:PassiveAgents:{name}:Plugins` | `AddPlugins(section)` on the agent's builder, from `Community.Zabbix.Agent.Plugins`. No document root calls it. | `Path`, `Assemblies`, and each plugin's settings under its name ([Plugins](plugins.md)) |
 | `Zabbix:ActiveAgents:{name}:DotNetApplications`, `Zabbix:PassiveAgents:{name}:DotNetApplications` | `AddDotNetApplications(section)` on the agent's builder, from `Community.Zabbix.Agent.DotNet`. No document root calls it. | `ZabbixDotNetApplicationOptions`: `Applications`, `MaxApplications`, `MaxHistograms`, `MaxTimeSeries`, `IncludeDefaultMeters`, `MeterNames`, a `Meters` subsection, and `IncludeCommandLine` ([.NET applications](dotnet-applications.md#configure-it)) |
 | `Zabbix:Proxies:{name}` | `AddZabbixProxies` only | `ZabbixProxyOptions`. `Mode` picks an active (the default) or a passive proxy. |
+| `Zabbix:Listeners:{name}` | `AddZabbixListener(name)` on the host builder only. No root registers a listener, whose answer is code. | `ZabbixListenerOptions` |
 
 - A root binds only its own sections and leaves the rest alone, so one document can serve several processes.
 - A process that hosts active agents and listeners calls both hosting roots. One that also calls the API adds `AddZabbixClients`.

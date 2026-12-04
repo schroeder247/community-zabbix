@@ -81,8 +81,14 @@ public static class ZabbixConfigurationSections
     public const string Proxies = "Proxies";
 
     /// <summary>
+    /// The key of the listeners map; bound only by <c>Zabbix.Proxy</c>'s <c>AddZabbixListener(name)</c> on the host builder. No
+    /// root registers a listener from the document, because what answers its requests is set in code.
+    /// </summary>
+    public const string Listeners = "Listeners";
+
+    /// <summary>
     /// The keys of every map, by which each root tells the document from the host's whole configuration passed in its
     /// place: a configuration that holds none of them but a <see cref="Section"/> is read from that section.
     /// </summary>
-    internal static IReadOnlyList<string> Maps { get; } = [Servers, WireClients, PushAgents, ActiveAgents, PassiveAgents, Proxies];
+    internal static IReadOnlyList<string> Maps { get; } = [Servers, WireClients, PushAgents, ActiveAgents, PassiveAgents, Proxies, Listeners];
 }

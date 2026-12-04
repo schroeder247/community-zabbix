@@ -98,6 +98,7 @@
           "BouncyCastle.Cryptography": "[2.7.0, )",
           "Community.Zabbix.Abstractions": "[1.0.0-alpha.1, )",
           "Microsoft.Extensions.DependencyInjection": "[10.0.12, )",
+          "Microsoft.Extensions.Hosting.Abstractions": "[10.0.12, )",
           "Microsoft.Extensions.Options.ConfigurationExtensions": "[10.0.12, )",
           "Microsoft.Extensions.Telemetry.Abstractions": "[10.10.0, )",
           "Polly.Core": "[8.4.2, )",

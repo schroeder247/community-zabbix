@@ -422,6 +422,14 @@ await wire.SendAsync("web-01", new ZabbixItemKey<long>("app.requests"), 42);
   bound to its row. See [Configuration](configuration.md#choose-the-sections-to-bind).
 - The options are checked when the host starts. Options that don't validate fail with `OptionsValidationException`.
 
+On the host builder, `builder.AddZabbixWireClient("prod")` registers the same client and reads the host's configuration itself: the
+row `Zabbix:WireClients:prod`, then `ConnectionStrings:prod`, the server as `host:port` with a cluster's nodes separated by `;`, then
+the verbs you chain. See [Register from the host builder](configuration.md#register-from-the-host-builder).
+
+```csharp
+builder.AddZabbixWireClient("prod").WithTimeout(TimeSpan.FromSeconds(5));
+```
+
 ## Use it from PowerShell
 
 The `Community.Zabbix` module has the same requests as commands: `Send-ZbxData`, `Get-ZbxAgentItem`, `Get-ZbxQueue`, and

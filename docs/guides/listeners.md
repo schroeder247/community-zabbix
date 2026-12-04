@@ -284,6 +284,14 @@ it names another, and every `Zabbix:PassiveAgents:{name}` and `Zabbix:Proxies:{n
 builder.Services.AddZabbixProxies(builder.Configuration);
 ```
 
+On the host builder, `builder.AddZabbixListener(name)` binds the row `Zabbix:Listeners:{name}`, then the verbs you chain. A listener
+reads no connection string, and its `OnRequest` is still yours to set. See
+[Register from the host builder](configuration.md#register-from-the-host-builder).
+
+```csharp
+builder.AddZabbixListener("intake").OnRequest(new ZabbixTrapper(intake.Writer).Handler);
+```
+
 ## Use it from PowerShell
 
 `Read-ZbxConnectorStream`, in the `Community.Zabbix.Proxy` module, parses a connector's newline-delimited JSON into item values and

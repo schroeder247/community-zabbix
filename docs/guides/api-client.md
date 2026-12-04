@@ -496,6 +496,15 @@ ZabbixClient zabbix = app.Services.GetRequiredService<IZabbixClientFactory>().Cr
 - The options are validated when the host starts. A missing `Endpoint`, a token holding whitespace (a token read from a file keeps its
   line end), or a credential bound for plain `http` fails with `OptionsValidationException`.
 
+On the host builder, `builder.AddZabbixClient("prod")` registers the same client and reads the host's configuration itself: the row
+`Zabbix:Servers:prod`, then `ConnectionStrings:prod`, an absolute URL or `Endpoint=…;ApiToken=…`, then the verbs you chain. See
+[Register from the host builder](configuration.md#register-from-the-host-builder).
+
+```csharp
+builder.AddZabbixClient("prod")
+    .WithTimeout(ZabbixApiMethod.ConfigurationImport, TimeSpan.FromMinutes(5));
+```
+
 ### Report the client's health
 
 ```csharp

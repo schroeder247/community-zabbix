@@ -59,9 +59,10 @@ public sealed partial class DesignConformanceTests
         Assert.Contains("Polly.Core", closure);                                    // the connection policies: a pipeline around each attempt
         Assert.Contains("Polly.Extensions", closure);                              // registered with AddResiliencePipeline: telemetry, clock, reloads
         Assert.DoesNotContain("Microsoft.Extensions.Telemetry", closure);          // the implementation is the application's
+        Assert.Contains("Microsoft.Extensions.Hosting.Abstractions", closure);    // the door on the host builder, the abstraction only
         Assert.Equal([], [.. closure.Where(name => name.StartsWith("Community.Zabbix.", StringComparison.Ordinal) && name != "Community.Zabbix.Abstractions")]);
         Assert.Equal([], [.. closure.Where(name => name.StartsWith("Microsoft.Extensions.Http", StringComparison.Ordinal)
-            || name.StartsWith("Microsoft.Extensions.Hosting", StringComparison.Ordinal) || name.StartsWith("Microsoft.AspNetCore", StringComparison.Ordinal)
+            || (name.StartsWith("Microsoft.Extensions.Hosting", StringComparison.Ordinal) && name != "Microsoft.Extensions.Hosting.Abstractions") || name.StartsWith("Microsoft.AspNetCore", StringComparison.Ordinal)
             || name.StartsWith("Microsoft.EntityFrameworkCore", StringComparison.Ordinal) || name.StartsWith("Microsoft.Extensions.Resilience", StringComparison.Ordinal)
             || (name.StartsWith("Polly", StringComparison.Ordinal) && name is not ("Polly.Core" or "Polly.Extensions")))]);
         Assert.Equal(["Microsoft.NETCore.App"], FrameworkReferences("Zabbix.Wire"));

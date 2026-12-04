@@ -1026,3 +1026,9 @@ virtual Community.Zabbix.ZabbixWireClient.TestItemAsync(Community.Zabbix.ZabbixI
 virtual Community.Zabbix.ZabbixWireClient.TestReportAsync(Community.Zabbix.ZabbixReportTestRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Community.Zabbix.ZabbixReportTestResult!>!
 ~override Community.Zabbix.ZabbixPipelineKey.Equals(object obj) -> bool
 ~override Community.Zabbix.ZabbixPipelineKey.ToString() -> string
+Community.Zabbix.ZabbixWireClientHostApplicationBuilderExtensions
+Community.Zabbix.ZabbixWireClientHostApplicationBuilderExtensions.extension<TBuilder>(TBuilder)
+Community.Zabbix.ZabbixWireClientHostApplicationBuilderExtensions.extension<TBuilder>(TBuilder).Bind(string! configurationSectionPath) -> TBuilder
+static Community.Zabbix.ZabbixWireClientHostApplicationBuilderExtensions.AddZabbixWireClient(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder, string! name) -> Community.Zabbix.IZabbixWireClientBuilder!
+static Community.Zabbix.ZabbixWireClientHostApplicationBuilderExtensions.AddZabbixWireClients(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder) -> Microsoft.Extensions.Hosting.IHostApplicationBuilder!
+static Community.Zabbix.ZabbixWireClientHostApplicationBuilderExtensions.Bind<TBuilder>(this TBuilder builder, string! configurationSectionPath) -> TBuilder

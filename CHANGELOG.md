@@ -468,6 +468,17 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
 - **Handlers take a service.** `OnTask`, `OnStatistics`, `OnQueue`, `OnConfiguration`, `OnRequest` and `AddProvider`
   take a delegate whose first parameter is a service from the container, resolved per call in a scope that ends when
   the handler returns. A missing service fails the start, naming the service and the verb.
+- **A door on the host builder for every component.** `builder.AddZabbixClient("prod")`, `AddZabbixWireClient`,
+  `AddZabbixPushAgent`, `AddZabbixActiveAgent`, `AddZabbixPassiveAgent`, `AddZabbixActiveProxy`,
+  `AddZabbixPassiveProxy` and `AddZabbixListener` extend `IHostApplicationBuilder` and return the same builder as
+  their `Services` forms. Each binds its row of the `Zabbix` document, then `ConnectionStrings:{name}` where it
+  connects to one server, then the verbs you chain. A component left with no server fails at start, naming both
+  places. No health check or telemetry is added (ADR 0017).
+- **`AddZabbixClients()`, `AddZabbixWireClients()`, `AddZabbixAgents()` and `AddZabbixProxies()` on the host builder**
+  register every row of their sections through those doors, so each row's connection string applies.
+- **`Bind` takes a section path** of the host's configuration, `Bind("Zabbix:PushAgents:web-01")`, bound so a reload
+  reaches the options monitor. `ZabbixConfigurationSections.Listeners` names a `Zabbix:Listeners:{name}` row.
+  `Community.Zabbix.Sdk` and `Community.Zabbix.Wire` reference `Microsoft.Extensions.Hosting.Abstractions`.
 
 ### Changed
 

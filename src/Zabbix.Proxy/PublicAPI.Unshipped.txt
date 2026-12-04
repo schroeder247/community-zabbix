@@ -882,3 +882,21 @@ Community.Zabbix.ZabbixTrapperAgentBuilderExtensions.extension<TBuilder>(TBuilde
 ~override Community.Zabbix.Proxy.ZabbixProxyConfigurationVerdict.ToString() -> string
 static Community.Zabbix.ZabbixTrapperAgentBuilderExtensions.WithTrapper<TBuilder>(this TBuilder builder, System.Net.IPEndPoint! endPoint) -> TBuilder
 static Community.Zabbix.ZabbixTrapperAgentBuilderExtensions.WithTrapper<TBuilder>(this TBuilder builder, System.Net.IPEndPoint! endPoint, System.Action<Community.Zabbix.ZabbixListenerOptions!>? configure) -> TBuilder
+Community.Zabbix.ZabbixListenerHostApplicationBuilderExtensions
+Community.Zabbix.ZabbixListenerHostApplicationBuilderExtensions.extension<TBuilder>(TBuilder)
+Community.Zabbix.ZabbixListenerHostApplicationBuilderExtensions.extension<TBuilder>(TBuilder).Bind(string! configurationSectionPath) -> TBuilder
+Community.Zabbix.ZabbixPassiveAgentHostApplicationBuilderExtensions
+Community.Zabbix.ZabbixPassiveAgentHostApplicationBuilderExtensions.extension<TBuilder>(TBuilder)
+Community.Zabbix.ZabbixPassiveAgentHostApplicationBuilderExtensions.extension<TBuilder>(TBuilder).Bind(string! configurationSectionPath) -> TBuilder
+Community.Zabbix.ZabbixProxiesHostApplicationBuilderExtensions
+Community.Zabbix.ZabbixProxyHostApplicationBuilderExtensions
+Community.Zabbix.ZabbixProxyHostApplicationBuilderExtensions.extension<TBuilder>(TBuilder)
+Community.Zabbix.ZabbixProxyHostApplicationBuilderExtensions.extension<TBuilder>(TBuilder).Bind(string! configurationSectionPath) -> TBuilder
+static Community.Zabbix.ZabbixListenerHostApplicationBuilderExtensions.AddZabbixListener(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder, string! name) -> Community.Zabbix.IZabbixListenerBuilder!
+static Community.Zabbix.ZabbixListenerHostApplicationBuilderExtensions.Bind<TBuilder>(this TBuilder builder, string! configurationSectionPath) -> TBuilder
+static Community.Zabbix.ZabbixPassiveAgentHostApplicationBuilderExtensions.AddZabbixPassiveAgent(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder, string! name) -> Community.Zabbix.IZabbixPassiveAgentBuilder!
+static Community.Zabbix.ZabbixPassiveAgentHostApplicationBuilderExtensions.Bind<TBuilder>(this TBuilder builder, string! configurationSectionPath) -> TBuilder
+static Community.Zabbix.ZabbixProxiesHostApplicationBuilderExtensions.AddZabbixProxies(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder) -> Microsoft.Extensions.Hosting.IHostApplicationBuilder!
+static Community.Zabbix.ZabbixProxyHostApplicationBuilderExtensions.AddZabbixActiveProxy(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder, string! name) -> Community.Zabbix.IZabbixActiveProxyBuilder!
+static Community.Zabbix.ZabbixProxyHostApplicationBuilderExtensions.AddZabbixPassiveProxy(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder, string! name) -> Community.Zabbix.IZabbixPassiveProxyBuilder!
+static Community.Zabbix.ZabbixProxyHostApplicationBuilderExtensions.Bind<TBuilder>(this TBuilder builder, string! configurationSectionPath) -> TBuilder

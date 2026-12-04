@@ -1275,3 +1275,9 @@ static Community.Zabbix.ZabbixClientBuilderExtensions.ConfigureSocketsHttpHandle
 static Community.Zabbix.ZabbixClientBuilderExtensions.WithClientCertificate<TBuilder>(this TBuilder builder, System.Security.Cryptography.X509Certificates.X509Certificate2! certificate) -> TBuilder
 static Community.Zabbix.ZabbixClientBuilderExtensions.WithProxy<TBuilder>(this TBuilder builder, System.Net.IWebProxy! proxy) -> TBuilder
 static Community.Zabbix.ZabbixClientHealthChecksBuilderExtensions.AddZabbixClient(this Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder! builder, string! clientName = "", string? name = null, Microsoft.Extensions.Diagnostics.HealthChecks.HealthStatus? failureStatus = null, System.Collections.Generic.IEnumerable<string!>? tags = null, System.TimeSpan? timeout = null) -> Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder!
+Community.Zabbix.ZabbixClientHostApplicationBuilderExtensions
+Community.Zabbix.ZabbixClientHostApplicationBuilderExtensions.extension<TBuilder>(TBuilder)
+Community.Zabbix.ZabbixClientHostApplicationBuilderExtensions.extension<TBuilder>(TBuilder).Bind(string! configurationSectionPath) -> TBuilder
+static Community.Zabbix.ZabbixClientHostApplicationBuilderExtensions.AddZabbixClient(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder, string! name) -> Community.Zabbix.IZabbixClientBuilder!
+static Community.Zabbix.ZabbixClientHostApplicationBuilderExtensions.AddZabbixClients(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder) -> Microsoft.Extensions.Hosting.IHostApplicationBuilder!
+static Community.Zabbix.ZabbixClientHostApplicationBuilderExtensions.Bind<TBuilder>(this TBuilder builder, string! configurationSectionPath) -> TBuilder

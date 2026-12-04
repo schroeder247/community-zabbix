@@ -39,7 +39,7 @@ public sealed class OptionsGraphTests
     private static readonly IReadOnlyDictionary<string, string> WithoutADocumentSection = new Dictionary<string, string>(StringComparer.Ordinal)
     {
         ["AddZabbixConnector"] = "A connector's endpoint is mapped in code, MapZabbixConnector, which a document can't hold; its options bind through AddZabbixConnector(name, section).",   // Zabbix.Proxy
-        ["AddZabbixListener"] = "A listener answers with code, OnRequest, which a document can't hold; its options bind through its builder's Bind(section).",   // Zabbix.Proxy
+        ["AddZabbixListener"] = "A listener answers with code, OnRequest, which a document can't hold, so no document root registers one; its options bind through its builder's Bind, or from the row Zabbix:Listeners:{name} on the host builder.",   // Zabbix.Proxy
     };
 
     private static IEnumerable<MethodInfo> NamedAddExtensions()
@@ -68,6 +68,7 @@ public sealed class OptionsGraphTests
     [InlineData(ZabbixConfigurationSections.ActiveAgents)]
     [InlineData(ZabbixConfigurationSections.PassiveAgents)]
     [InlineData(ZabbixConfigurationSections.Proxies)]
+    [InlineData(ZabbixConfigurationSections.Listeners)]
     public void Every_documented_section_is_a_real_key(string section) => Assert.False(string.IsNullOrWhiteSpace(section));
 
     /// <summary>
