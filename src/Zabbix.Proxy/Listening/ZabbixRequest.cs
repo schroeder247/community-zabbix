@@ -4,7 +4,10 @@ using System.Net;
 
 namespace Community.Zabbix.Listening;
 
-/// <summary>One framed request as the listener hands it to a handler.</summary>
+/// <summary>
+/// One framed request as the listener hands it to a handler. The default value is a value of zeros: an empty payload from
+/// no peer (<see cref="Peer"/> is <see langword="null"/>).
+/// </summary>
 public readonly record struct ZabbixRequest
 {
     /// <summary>Initializes a request.</summary>

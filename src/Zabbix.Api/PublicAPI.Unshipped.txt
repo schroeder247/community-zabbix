@@ -840,6 +840,8 @@ Community.Zabbix.ZabbixApiField.ZabbixApiField(Community.Zabbix.ZabbixApiMethod 
 Community.Zabbix.ZabbixApiMethod
 Community.Zabbix.ZabbixApiMethod.Equals(Community.Zabbix.ZabbixApiMethod other) -> bool
 Community.Zabbix.ZabbixApiMethod.Name.get -> string!
+Community.Zabbix.ZabbixApiMethod.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten) -> bool
+Community.Zabbix.ZabbixApiMethod.TryFormat(System.Span<char> destination, out int charsWritten) -> bool
 Community.Zabbix.ZabbixApiMethod.ZabbixApiMethod() -> void
 Community.Zabbix.ZabbixApiMethod.ZabbixApiMethod(string! name) -> void
 Community.Zabbix.ZabbixApiMethodInfo
@@ -23442,7 +23444,9 @@ static Community.Zabbix.ZabbixApiMethod.NetworkDiscoveryRuleGet.get -> Community
 static Community.Zabbix.ZabbixApiMethod.NetworkDiscoveryRuleUpdate.get -> Community.Zabbix.ZabbixApiMethod
 static Community.Zabbix.ZabbixApiMethod.operator !=(Community.Zabbix.ZabbixApiMethod left, Community.Zabbix.ZabbixApiMethod right) -> bool
 static Community.Zabbix.ZabbixApiMethod.operator ==(Community.Zabbix.ZabbixApiMethod left, Community.Zabbix.ZabbixApiMethod right) -> bool
-static Community.Zabbix.ZabbixApiMethod.Parse(string! name) -> Community.Zabbix.ZabbixApiMethod
+static Community.Zabbix.ZabbixApiMethod.Parse(string! s) -> Community.Zabbix.ZabbixApiMethod
+static Community.Zabbix.ZabbixApiMethod.Parse(System.ReadOnlySpan<byte> utf8Text) -> Community.Zabbix.ZabbixApiMethod
+static Community.Zabbix.ZabbixApiMethod.Parse(System.ReadOnlySpan<char> s) -> Community.Zabbix.ZabbixApiMethod
 static Community.Zabbix.ZabbixApiMethod.ProblemGet.get -> Community.Zabbix.ZabbixApiMethod
 static Community.Zabbix.ZabbixApiMethod.ProxyCreate.get -> Community.Zabbix.ZabbixApiMethod
 static Community.Zabbix.ZabbixApiMethod.ProxyDelete.get -> Community.Zabbix.ZabbixApiMethod
@@ -23518,6 +23522,9 @@ static Community.Zabbix.ZabbixApiMethod.TriggerPrototypeDelete.get -> Community.
 static Community.Zabbix.ZabbixApiMethod.TriggerPrototypeGet.get -> Community.Zabbix.ZabbixApiMethod
 static Community.Zabbix.ZabbixApiMethod.TriggerPrototypeUpdate.get -> Community.Zabbix.ZabbixApiMethod
 static Community.Zabbix.ZabbixApiMethod.TriggerUpdate.get -> Community.Zabbix.ZabbixApiMethod
+static Community.Zabbix.ZabbixApiMethod.TryParse(string? s, out Community.Zabbix.ZabbixApiMethod result) -> bool
+static Community.Zabbix.ZabbixApiMethod.TryParse(System.ReadOnlySpan<byte> utf8Text, out Community.Zabbix.ZabbixApiMethod result) -> bool
+static Community.Zabbix.ZabbixApiMethod.TryParse(System.ReadOnlySpan<char> s, out Community.Zabbix.ZabbixApiMethod result) -> bool
 static Community.Zabbix.ZabbixApiMethod.UserCheckAuthentication.get -> Community.Zabbix.ZabbixApiMethod
 static Community.Zabbix.ZabbixApiMethod.UserCreate.get -> Community.Zabbix.ZabbixApiMethod
 static Community.Zabbix.ZabbixApiMethod.UserDelete.get -> Community.Zabbix.ZabbixApiMethod

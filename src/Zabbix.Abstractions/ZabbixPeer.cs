@@ -32,7 +32,8 @@ namespace Community.Zabbix;
 /// </para>
 /// </remarks>
 [JsonConverter(typeof(ZabbixPeerConverter))]
-public readonly record struct ZabbixPeer : ISpanParsable<ZabbixPeer>
+public readonly struct ZabbixPeer :
+    IEquatable<ZabbixPeer>, IParsable<ZabbixPeer>, ISpanParsable<ZabbixPeer>, ISpanFormattable, IUtf8SpanParsable<ZabbixPeer>, IUtf8SpanFormattable
 {
     // The host macros the allowed hosts take, and the two 7.0 still takes under their old names.
     private static readonly ImmutableArray<string> s_hostMacros = ["{HOST.HOST}", "{HOSTNAME}", "{HOST.NAME}", "{HOST.CONN}", "{HOST.IP}", "{IPADDRESS}", "{HOST.DNS}"];
@@ -129,6 +130,63 @@ public readonly record struct ZabbixPeer : ISpanParsable<ZabbixPeer>
     /// <inheritdoc/>
     static bool ISpanParsable<ZabbixPeer>.TryParse(ReadOnlySpan<char> s, IFormatProvider? provider, out ZabbixPeer result) => TryParse(s, out result);
 
+    /// <summary>Writes the entry into a span of characters, as <see cref="ToString()"/> spells it.</summary>
+    /// <param name="destination">The span to write to.</param>
+    /// <param name="charsWritten">The number of characters written; 0 when <paramref name="destination"/> is too short.</param>
+    /// <returns><see langword="true"/> when the entry fit in <paramref name="destination"/>; otherwise <see langword="false"/>.</returns>
+    public bool TryFormat(Span<char> destination, out int charsWritten) => ZabbixFormat.TryWrite(ToString(), destination, out charsWritten);
+
+    /// <summary>Writes the entry into a span of bytes as UTF-8, as <see cref="ToString()"/> spells it.</summary>
+    /// <param name="utf8Destination">The span to write to.</param>
+    /// <param name="bytesWritten">The number of bytes written; 0 when <paramref name="utf8Destination"/> is too short.</param>
+    /// <returns><see langword="true"/> when the entry fit in <paramref name="utf8Destination"/>; otherwise <see langword="false"/>.</returns>
+    public bool TryFormat(Span<byte> utf8Destination, out int bytesWritten) => ZabbixFormat.TryWriteUtf8(ToString(), utf8Destination, out bytesWritten);
+
+    // The format and the provider are taken only because the interfaces take them: the entry has one spelling, the empty
+    // format, and Zabbix's spelling doesn't depend on culture.
+    /// <inheritdoc/>
+    string IFormattable.ToString(string? format, IFormatProvider? formatProvider)
+    {
+        ZabbixFormat.ThrowIfNotEmpty(format, nameof(ZabbixPeer));
+        return ToString();
+    }
+
+    /// <inheritdoc/>
+    bool ISpanFormattable.TryFormat(Span<char> destination, out int charsWritten, ReadOnlySpan<char> format, IFormatProvider? provider)
+    {
+        ZabbixFormat.ThrowIfNotEmpty(format, nameof(ZabbixPeer));
+        return TryFormat(destination, out charsWritten);
+    }
+
+    /// <inheritdoc/>
+    bool IUtf8SpanFormattable.TryFormat(Span<byte> utf8Destination, out int bytesWritten, ReadOnlySpan<char> format, IFormatProvider? provider)
+    {
+        ZabbixFormat.ThrowIfNotEmpty(format, nameof(ZabbixPeer));
+        return TryFormat(utf8Destination, out bytesWritten);
+    }
+
+    /// <summary>Parses the entry from UTF-8 text, as <see cref="Parse(ReadOnlySpan{char})"/> parses characters.</summary>
+    /// <param name="utf8Text">The entry's text, as UTF-8.</param>
+    /// <returns>The entry.</returns>
+    /// <exception cref="FormatException"><paramref name="utf8Text"/> isn't UTF-8, or isn't a entry.</exception>
+    public static ZabbixPeer Parse(ReadOnlySpan<byte> utf8Text)
+    {
+        _ = ZabbixFormat.ParseUtf8(utf8Text, throwOnFailure: true, out ZabbixPeer result);
+        return result;
+    }
+
+    /// <summary>Parses the entry from UTF-8 text, and says whether it is one.</summary>
+    /// <param name="utf8Text">The entry's text, as UTF-8.</param>
+    /// <param name="result">The entry, when <paramref name="utf8Text"/> is one.</param>
+    /// <returns><see langword="true"/> when <paramref name="utf8Text"/> is UTF-8 that spells a entry; otherwise <see langword="false"/>.</returns>
+    public static bool TryParse(ReadOnlySpan<byte> utf8Text, out ZabbixPeer result) => ZabbixFormat.ParseUtf8(utf8Text, throwOnFailure: false, out result);
+
+    /// <inheritdoc/>
+    static ZabbixPeer IUtf8SpanParsable<ZabbixPeer>.Parse(ReadOnlySpan<byte> utf8Text, IFormatProvider? provider) => Parse(utf8Text);
+
+    /// <inheritdoc/>
+    static bool IUtf8SpanParsable<ZabbixPeer>.TryParse(ReadOnlySpan<byte> utf8Text, IFormatProvider? provider, out ZabbixPeer result) => TryParse(utf8Text, out result);
+
     /// <summary>
     /// Parses Zabbix's allowed hosts: entries separated by commas, each maybe with spaces around it, such as
     /// <c>10.0.0.0/8, ::1, {$TRAPPER_HOSTS}</c>. Empty text is an empty list, which lets any host send.
@@ -149,6 +207,29 @@ public readonly record struct ZabbixPeer : ISpanParsable<ZabbixPeer>
     /// <summary>Returns the entry as Zabbix spells it.</summary>
     /// <returns>The entry's text; empty for the default value.</returns>
     public override string ToString() => _text ?? string.Empty;
+
+    /// <summary>Indicates whether this entry is <paramref name="other"/>: both are written the same, as Zabbix stores them.</summary>
+    /// <param name="other">The entry to compare with this one.</param>
+    /// <returns><see langword="true"/> when both are the same entry; otherwise <see langword="false"/>.</returns>
+    public bool Equals(ZabbixPeer other) => string.Equals(_text, other._text, StringComparison.Ordinal);
+
+    /// <inheritdoc/>
+    public override bool Equals([NotNullWhen(true)] object? obj) => obj is ZabbixPeer other && Equals(other);
+
+    /// <inheritdoc/>
+    public override int GetHashCode() => _text?.GetHashCode(StringComparison.Ordinal) ?? 0;
+
+    /// <summary>Indicates whether two entries are the same.</summary>
+    /// <param name="left">The first entry.</param>
+    /// <param name="right">The second entry.</param>
+    /// <returns><see langword="true"/> when both are the same entry; otherwise <see langword="false"/>.</returns>
+    public static bool operator ==(ZabbixPeer left, ZabbixPeer right) => left.Equals(right);
+
+    /// <summary>Indicates whether two entries differ.</summary>
+    /// <param name="left">The first entry.</param>
+    /// <param name="right">The second entry.</param>
+    /// <returns><see langword="true"/> when they differ; otherwise <see langword="false"/>.</returns>
+    public static bool operator !=(ZabbixPeer left, ZabbixPeer right) => !left.Equals(right);
 
     /// <summary>The entries a reply's allowed hosts hold, each kept as the server wrote it whether or not it fits the grammar.</summary>
     /// <param name="text">The server's text.</param>

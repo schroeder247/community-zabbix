@@ -12,7 +12,8 @@ namespace Community.Zabbix;
 /// </summary>
 /// <remarks>
 /// A get sends its sort as the API's <c>sortfield</c> and <c>sortorder</c>, two lists in step, and reads them back as one
-/// list of these.
+/// list of these. The default value is a value of zeros: the default field, which names no field, ascending; a get
+/// that holds it throws <see cref="ArgumentException"/>, as the field does.
 /// </remarks>
 /// <typeparam name="TRecord">The record the field belongs to.</typeparam>
 public readonly record struct ZabbixSort<TRecord>

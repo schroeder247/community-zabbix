@@ -2,7 +2,10 @@
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 namespace Community.Zabbix.Hosting;
 
-/// <summary>One report from a send loop: what became of a batch, and when.</summary>
+/// <summary>
+/// One report from a send loop: what became of a batch, and when. The default value is a value of zeros: no values
+/// <see cref="ZabbixSendOutcome.Delivered"/> at <see cref="DateTimeOffset.MinValue"/>.
+/// </summary>
 public readonly record struct ZabbixSendProgress
 {
     /// <summary>Initializes a report.</summary>

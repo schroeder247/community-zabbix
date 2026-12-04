@@ -30,7 +30,8 @@ namespace Community.Zabbix;
 /// </para>
 /// </remarks>
 [JsonConverter(typeof(ZabbixIntervalConverter))]
-public readonly record struct ZabbixInterval : ISpanParsable<ZabbixInterval>
+public readonly struct ZabbixInterval :
+    IEquatable<ZabbixInterval>, IParsable<ZabbixInterval>, ISpanParsable<ZabbixInterval>, ISpanFormattable, IUtf8SpanParsable<ZabbixInterval>, IUtf8SpanFormattable
 {
     // The text, as written; null for "0", so the default value is the zero interval.
     private readonly string? _text;
@@ -116,9 +117,89 @@ public readonly record struct ZabbixInterval : ISpanParsable<ZabbixInterval>
     /// <inheritdoc/>
     static bool ISpanParsable<ZabbixInterval>.TryParse(ReadOnlySpan<char> s, IFormatProvider? provider, out ZabbixInterval result) => TryParse(s, out result);
 
+    /// <summary>Writes the interval into a span of characters, as <see cref="ToString()"/> spells it.</summary>
+    /// <param name="destination">The span to write to.</param>
+    /// <param name="charsWritten">The number of characters written; 0 when <paramref name="destination"/> is too short.</param>
+    /// <returns><see langword="true"/> when the interval fit in <paramref name="destination"/>; otherwise <see langword="false"/>.</returns>
+    public bool TryFormat(Span<char> destination, out int charsWritten) => ZabbixFormat.TryWrite(ToString(), destination, out charsWritten);
+
+    /// <summary>Writes the interval into a span of bytes as UTF-8, as <see cref="ToString()"/> spells it.</summary>
+    /// <param name="utf8Destination">The span to write to.</param>
+    /// <param name="bytesWritten">The number of bytes written; 0 when <paramref name="utf8Destination"/> is too short.</param>
+    /// <returns><see langword="true"/> when the interval fit in <paramref name="utf8Destination"/>; otherwise <see langword="false"/>.</returns>
+    public bool TryFormat(Span<byte> utf8Destination, out int bytesWritten) => ZabbixFormat.TryWriteUtf8(ToString(), utf8Destination, out bytesWritten);
+
+    // The format and the provider are taken only because the interfaces take them: the interval has one spelling, the empty
+    // format, and Zabbix's spelling doesn't depend on culture.
+    /// <inheritdoc/>
+    string IFormattable.ToString(string? format, IFormatProvider? formatProvider)
+    {
+        ZabbixFormat.ThrowIfNotEmpty(format, nameof(ZabbixInterval));
+        return ToString();
+    }
+
+    /// <inheritdoc/>
+    bool ISpanFormattable.TryFormat(Span<char> destination, out int charsWritten, ReadOnlySpan<char> format, IFormatProvider? provider)
+    {
+        ZabbixFormat.ThrowIfNotEmpty(format, nameof(ZabbixInterval));
+        return TryFormat(destination, out charsWritten);
+    }
+
+    /// <inheritdoc/>
+    bool IUtf8SpanFormattable.TryFormat(Span<byte> utf8Destination, out int bytesWritten, ReadOnlySpan<char> format, IFormatProvider? provider)
+    {
+        ZabbixFormat.ThrowIfNotEmpty(format, nameof(ZabbixInterval));
+        return TryFormat(utf8Destination, out bytesWritten);
+    }
+
+    /// <summary>Parses the interval from UTF-8 text, as <see cref="Parse(ReadOnlySpan{char})"/> parses characters.</summary>
+    /// <param name="utf8Text">The interval's text, as UTF-8.</param>
+    /// <returns>The interval.</returns>
+    /// <exception cref="FormatException"><paramref name="utf8Text"/> isn't UTF-8, or isn't a interval.</exception>
+    public static ZabbixInterval Parse(ReadOnlySpan<byte> utf8Text)
+    {
+        _ = ZabbixFormat.ParseUtf8(utf8Text, throwOnFailure: true, out ZabbixInterval result);
+        return result;
+    }
+
+    /// <summary>Parses the interval from UTF-8 text, and says whether it is one.</summary>
+    /// <param name="utf8Text">The interval's text, as UTF-8.</param>
+    /// <param name="result">The interval, when <paramref name="utf8Text"/> is one.</param>
+    /// <returns><see langword="true"/> when <paramref name="utf8Text"/> is UTF-8 that spells a interval; otherwise <see langword="false"/>.</returns>
+    public static bool TryParse(ReadOnlySpan<byte> utf8Text, out ZabbixInterval result) => ZabbixFormat.ParseUtf8(utf8Text, throwOnFailure: false, out result);
+
+    /// <inheritdoc/>
+    static ZabbixInterval IUtf8SpanParsable<ZabbixInterval>.Parse(ReadOnlySpan<byte> utf8Text, IFormatProvider? provider) => Parse(utf8Text);
+
+    /// <inheritdoc/>
+    static bool IUtf8SpanParsable<ZabbixInterval>.TryParse(ReadOnlySpan<byte> utf8Text, IFormatProvider? provider, out ZabbixInterval result) => TryParse(utf8Text, out result);
+
     /// <summary>Returns the interval as Zabbix spells it.</summary>
     /// <returns>The interval's text: <c>0</c> for the default value.</returns>
     public override string ToString() => _text ?? "0";
+
+    /// <summary>Indicates whether this interval is <paramref name="other"/>: both are written the same, as Zabbix stores them.</summary>
+    /// <param name="other">The interval to compare with this one.</param>
+    /// <returns><see langword="true"/> when both are the same interval; otherwise <see langword="false"/>.</returns>
+    public bool Equals(ZabbixInterval other) => string.Equals(_text, other._text, StringComparison.Ordinal);
+
+    /// <inheritdoc/>
+    public override bool Equals([NotNullWhen(true)] object? obj) => obj is ZabbixInterval other && Equals(other);
+
+    /// <inheritdoc/>
+    public override int GetHashCode() => _text?.GetHashCode(StringComparison.Ordinal) ?? 0;
+
+    /// <summary>Indicates whether two intervals are the same.</summary>
+    /// <param name="left">The first interval.</param>
+    /// <param name="right">The second interval.</param>
+    /// <returns><see langword="true"/> when both are the same interval; otherwise <see langword="false"/>.</returns>
+    public static bool operator ==(ZabbixInterval left, ZabbixInterval right) => left.Equals(right);
+
+    /// <summary>Indicates whether two intervals differ.</summary>
+    /// <param name="left">The first interval.</param>
+    /// <param name="right">The second interval.</param>
+    /// <returns><see langword="true"/> when they differ; otherwise <see langword="false"/>.</returns>
+    public static bool operator !=(ZabbixInterval left, ZabbixInterval right) => !left.Equals(right);
 
     /// <summary>The interval a reply holds, kept as the server wrote it whether or not it fits the grammar.</summary>
     /// <param name="text">The server's text.</param>

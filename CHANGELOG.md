@@ -514,6 +514,15 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
 - **Obsolete members have their own warning ids.** A field Zabbix deprecates is `[Obsolete]` with `ZBX1001` and
   names the member to use instead; a renamed member's old name has `ZBX1002`. Each id links to its page, so code
   that must keep a deprecated field can switch off that id alone.
+- **The values with a text form parse and format as `IPAddress` does.** `ZabbixPort`, `ZabbixDuration`, `ZabbixInterval`,
+  `ZabbixPeer`, `ZabbixItemKey` and `ZabbixApiMethod` implement `IParsable<T>`, `ISpanParsable<T>`, `ISpanFormattable`,
+  `IUtf8SpanParsable<T>` and `IUtf8SpanFormattable`, and have the public `TryFormat(Span<char>, out int)`,
+  `TryFormat(Span<byte>, out int)`, `Parse(ReadOnlySpan<byte>)` and `TryParse(ReadOnlySpan<byte>, out T)` that
+  `IPAddress` has. A generic method `where T : ISpanParsable<T>, ISpanFormattable` takes each of them.
+- **`ZabbixApiMethod.TryParse` and `Parse(ReadOnlySpan<char>)`.** A method name is read without an exception, and a
+  method the SDK describes comes back as its member, spelled as the member is.
+- **`ZabbixEndPoint` reads a span of characters.** `Parse(ReadOnlySpan<char>)`, `Parse(ReadOnlySpan<char>, int)` and the
+  two `TryParse` twins sit beside the string forms and answer as they do.
 
 ### Changed
 
@@ -1036,6 +1045,17 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   `ZabbixTrapper`, `ZabbixTrapperSource` and `ZabbixPassiveCheckResponder` moved from `Community.Zabbix.Listening`, so one
   `using Community.Zabbix;` reaches them with every other `CreateBuilder`. `ZabbixRequest` and `ZabbixConversationContext`,
   which a handler receives, stay in `Community.Zabbix.Listening`.
+- **Breaking:** `ZabbixPort`, `ZabbixDuration`, `ZabbixInterval` and `ZabbixPeer` are `readonly struct`s, not
+  `readonly record struct`s, so a `with` expression on one no longer compiles. Equality is what each documented: two
+  values are equal when they're written the same. Their `Equals(object)` is annotated `[NotNullWhen(true)]`.
+- **Breaking:** `ZabbixItemKey.ToString(string?, IFormatProvider?)` and its four-argument `TryFormat` are explicit
+  interface members, as `IPAddress` has them. Through the interfaces, the empty format is the only one: `"G"` and any
+  other format throw `FormatException`. `ZabbixApiMethod.Parse(string)`'s parameter is `s`, as `IParsable<T>` names it.
+- **Breaking:** `ZabbixTokenRequestContext` is a `sealed class`, not a record struct: it held three references that were
+  null at `default`. Its constructor and its `init` accessors throw `ArgumentNullException` for a null.
+- **Every public struct says what `default` is.** The data structs' summaries say a default value is a value of zeros;
+  a default `ZabbixPipelineKey` is an invalid key whose `Component` and `Name` are null, and the pipeline registry
+  throws `ArgumentException` for it instead of a `NullReferenceException`.
 
 ### Known limitations
 

@@ -1,5 +1,5 @@
 #nullable enable
-abstract Community.Zabbix.ZabbixCredential.GetTokenAsync(Community.Zabbix.ZabbixTokenRequestContext context, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<string?>
+abstract Community.Zabbix.ZabbixCredential.GetTokenAsync(Community.Zabbix.ZabbixTokenRequestContext! context, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<string?>
 abstract Community.Zabbix.ZabbixGetConditions.<Clone>$() -> Community.Zabbix.ZabbixGetConditions!
 abstract Community.Zabbix.ZabbixGetConditions.MemberConditions() -> System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<string!, Community.Zabbix.ZabbixFieldValue>>!
 abstract Community.Zabbix.ZabbixItemProvider.GetValueAsync(Community.Zabbix.ZabbixItemKey key, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Community.Zabbix.ZabbixAgentAnswer!>
@@ -127,6 +127,8 @@ Community.Zabbix.ZabbixDnsRecordType.WellKnownService = 12 -> Community.Zabbix.Z
 Community.Zabbix.ZabbixDuration
 Community.Zabbix.ZabbixDuration.Equals(Community.Zabbix.ZabbixDuration other) -> bool
 Community.Zabbix.ZabbixDuration.Length.get -> System.TimeSpan?
+Community.Zabbix.ZabbixDuration.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten) -> bool
+Community.Zabbix.ZabbixDuration.TryFormat(System.Span<char> destination, out int charsWritten) -> bool
 Community.Zabbix.ZabbixDuration.ZabbixDuration() -> void
 Community.Zabbix.ZabbixField<TRecord>
 Community.Zabbix.ZabbixField<TRecord>.Ascending() -> Community.Zabbix.ZabbixSort<TRecord>
@@ -176,6 +178,8 @@ Community.Zabbix.ZabbixHostNameKind.NetBiosName = 4 -> Community.Zabbix.ZabbixHo
 Community.Zabbix.ZabbixHostNameKind.ShortHostName = 2 -> Community.Zabbix.ZabbixHostNameKind
 Community.Zabbix.ZabbixInterval
 Community.Zabbix.ZabbixInterval.Equals(Community.Zabbix.ZabbixInterval other) -> bool
+Community.Zabbix.ZabbixInterval.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten) -> bool
+Community.Zabbix.ZabbixInterval.TryFormat(System.Span<char> destination, out int charsWritten) -> bool
 Community.Zabbix.ZabbixInterval.UpdateInterval.get -> System.TimeSpan?
 Community.Zabbix.ZabbixInterval.ZabbixInterval() -> void
 Community.Zabbix.ZabbixItemDefinition
@@ -192,8 +196,8 @@ Community.Zabbix.ZabbixItemKey.GetParameterType(int index) -> Community.Zabbix.Z
 Community.Zabbix.ZabbixItemKey.Name.get -> string!
 Community.Zabbix.ZabbixItemKey.Parameters.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Community.Zabbix.ZabbixItemKey.this[int index].get -> string!
-Community.Zabbix.ZabbixItemKey.ToString(string? format, System.IFormatProvider? formatProvider) -> string!
-Community.Zabbix.ZabbixItemKey.TryFormat(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
+Community.Zabbix.ZabbixItemKey.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten) -> bool
+Community.Zabbix.ZabbixItemKey.TryFormat(System.Span<char> destination, out int charsWritten) -> bool
 Community.Zabbix.ZabbixItemKey.ZabbixItemKey() -> void
 Community.Zabbix.ZabbixItemKey<T>
 Community.Zabbix.ZabbixItemKey<T>.Equals(Community.Zabbix.ZabbixItemKey<T> other) -> bool
@@ -248,6 +252,8 @@ Community.Zabbix.ZabbixPeer
 Community.Zabbix.ZabbixPeer.Equals(Community.Zabbix.ZabbixPeer other) -> bool
 Community.Zabbix.ZabbixPeer.HostName.get -> string?
 Community.Zabbix.ZabbixPeer.Network.get -> System.Net.IPNetwork?
+Community.Zabbix.ZabbixPeer.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten) -> bool
+Community.Zabbix.ZabbixPeer.TryFormat(System.Span<char> destination, out int charsWritten) -> bool
 Community.Zabbix.ZabbixPeer.ZabbixPeer() -> void
 Community.Zabbix.ZabbixPeerTextAttribute
 Community.Zabbix.ZabbixPeerTextAttribute.ZabbixPeerTextAttribute() -> void
@@ -263,6 +269,8 @@ Community.Zabbix.ZabbixPluginEntry.ZabbixPluginEntry() -> void
 Community.Zabbix.ZabbixPort
 Community.Zabbix.ZabbixPort.Equals(Community.Zabbix.ZabbixPort other) -> bool
 Community.Zabbix.ZabbixPort.Number.get -> int?
+Community.Zabbix.ZabbixPort.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten) -> bool
+Community.Zabbix.ZabbixPort.TryFormat(System.Span<char> destination, out int charsWritten) -> bool
 Community.Zabbix.ZabbixPort.ZabbixPort() -> void
 Community.Zabbix.ZabbixProcessCpuTime
 Community.Zabbix.ZabbixProcessCpuTime.Privileged = 2 -> Community.Zabbix.ZabbixProcessCpuTime
@@ -361,14 +369,12 @@ Community.Zabbix.ZabbixTlsConnectMode.None = 0 -> Community.Zabbix.ZabbixTlsConn
 Community.Zabbix.ZabbixTlsConnectMode.Psk = 2 -> Community.Zabbix.ZabbixTlsConnectMode
 Community.Zabbix.ZabbixTlsConnectMode.Unencrypted = 1 -> Community.Zabbix.ZabbixTlsConnectMode
 Community.Zabbix.ZabbixTokenRequestContext
-Community.Zabbix.ZabbixTokenRequestContext.Equals(Community.Zabbix.ZabbixTokenRequestContext other) -> bool
 Community.Zabbix.ZabbixTokenRequestContext.Method.get -> string!
 Community.Zabbix.ZabbixTokenRequestContext.Method.init -> void
 Community.Zabbix.ZabbixTokenRequestContext.Time.get -> System.TimeProvider!
 Community.Zabbix.ZabbixTokenRequestContext.Time.init -> void
 Community.Zabbix.ZabbixTokenRequestContext.Transport.get -> Community.Zabbix.IZabbixTransport!
 Community.Zabbix.ZabbixTokenRequestContext.Transport.init -> void
-Community.Zabbix.ZabbixTokenRequestContext.ZabbixTokenRequestContext() -> void
 Community.Zabbix.ZabbixTokenRequestContext.ZabbixTokenRequestContext(Community.Zabbix.IZabbixTransport! transport, string! method, System.TimeProvider! time) -> void
 Community.Zabbix.ZabbixUdpSocketState
 Community.Zabbix.ZabbixUdpSocketState.Any = 0 -> Community.Zabbix.ZabbixUdpSocketState
@@ -415,11 +421,12 @@ const Community.Zabbix.ZabbixDataClassifications.TaxonomyName = "Zabbix" -> stri
 override Community.Zabbix.ZabbixAgentAnswer.Equals(object? obj) -> bool
 override Community.Zabbix.ZabbixAgentAnswer.GetHashCode() -> int
 override Community.Zabbix.ZabbixAgentAnswer.ToString() -> string!
-override Community.Zabbix.ZabbixApiTokenCredential.GetTokenAsync(Community.Zabbix.ZabbixTokenRequestContext context, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<string?>
+override Community.Zabbix.ZabbixApiTokenCredential.GetTokenAsync(Community.Zabbix.ZabbixTokenRequestContext! context, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<string?>
 override Community.Zabbix.ZabbixApiTokenCredential.ToString() -> string!
 override Community.Zabbix.ZabbixDiscovery.Equals(object? obj) -> bool
 override Community.Zabbix.ZabbixDiscovery.GetHashCode() -> int
 override Community.Zabbix.ZabbixDiscovery.ToString() -> string!
+override Community.Zabbix.ZabbixDuration.Equals(object? obj) -> bool
 override Community.Zabbix.ZabbixDuration.GetHashCode() -> int
 override Community.Zabbix.ZabbixDuration.ToString() -> string!
 override Community.Zabbix.ZabbixField<TRecord>.GetHashCode() -> int
@@ -433,6 +440,7 @@ override Community.Zabbix.ZabbixGetFields.<Clone>$() -> Community.Zabbix.ZabbixG
 override Community.Zabbix.ZabbixGetFields.Equals(object? obj) -> bool
 override Community.Zabbix.ZabbixGetFields.GetHashCode() -> int
 override Community.Zabbix.ZabbixGetFields.ToString() -> string!
+override Community.Zabbix.ZabbixInterval.Equals(object? obj) -> bool
 override Community.Zabbix.ZabbixInterval.GetHashCode() -> int
 override Community.Zabbix.ZabbixInterval.ToString() -> string!
 override Community.Zabbix.ZabbixItemDefinition.Equals(object? obj) -> bool
@@ -449,19 +457,20 @@ override Community.Zabbix.ZabbixOutput.ToString() -> string!
 override Community.Zabbix.ZabbixOutput<TRecord>.Equals(object? obj) -> bool
 override Community.Zabbix.ZabbixOutput<TRecord>.GetHashCode() -> int
 override Community.Zabbix.ZabbixOutput<TRecord>.ToString() -> string!
+override Community.Zabbix.ZabbixPeer.Equals(object? obj) -> bool
 override Community.Zabbix.ZabbixPeer.GetHashCode() -> int
 override Community.Zabbix.ZabbixPeer.ToString() -> string!
 override Community.Zabbix.ZabbixPeerTextRedactor.GetRedactedLength(System.ReadOnlySpan<char> input) -> int
 override Community.Zabbix.ZabbixPeerTextRedactor.Redact(System.ReadOnlySpan<char> source, System.Span<char> destination) -> int
+override Community.Zabbix.ZabbixPort.Equals(object? obj) -> bool
 override Community.Zabbix.ZabbixPort.GetHashCode() -> int
 override Community.Zabbix.ZabbixPort.ToString() -> string!
 override Community.Zabbix.ZabbixSample<T>.GetHashCode() -> int
-override Community.Zabbix.ZabbixSessionCredential.GetTokenAsync(Community.Zabbix.ZabbixTokenRequestContext context, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<string?>
+override Community.Zabbix.ZabbixSessionCredential.GetTokenAsync(Community.Zabbix.ZabbixTokenRequestContext! context, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<string?>
 override Community.Zabbix.ZabbixSessionCredential.Invalidate(string! token, Community.Zabbix.ZabbixApiException! refusal) -> bool
 override Community.Zabbix.ZabbixSessionCredential.ToString() -> string!
 override Community.Zabbix.ZabbixSort<TRecord>.GetHashCode() -> int
 override Community.Zabbix.ZabbixSort<TRecord>.ToString() -> string!
-override Community.Zabbix.ZabbixTokenRequestContext.GetHashCode() -> int
 override Community.Zabbix.ZabbixValue.Equals(object? obj) -> bool
 override Community.Zabbix.ZabbixValue.GetHashCode() -> int
 override Community.Zabbix.ZabbixValue.ToString() -> string!
@@ -490,8 +499,10 @@ static Community.Zabbix.ZabbixDuration.implicit operator Community.Zabbix.Zabbix
 static Community.Zabbix.ZabbixDuration.operator !=(Community.Zabbix.ZabbixDuration left, Community.Zabbix.ZabbixDuration right) -> bool
 static Community.Zabbix.ZabbixDuration.operator ==(Community.Zabbix.ZabbixDuration left, Community.Zabbix.ZabbixDuration right) -> bool
 static Community.Zabbix.ZabbixDuration.Parse(string! s) -> Community.Zabbix.ZabbixDuration
+static Community.Zabbix.ZabbixDuration.Parse(System.ReadOnlySpan<byte> utf8Text) -> Community.Zabbix.ZabbixDuration
 static Community.Zabbix.ZabbixDuration.Parse(System.ReadOnlySpan<char> s) -> Community.Zabbix.ZabbixDuration
 static Community.Zabbix.ZabbixDuration.TryParse(string? s, out Community.Zabbix.ZabbixDuration result) -> bool
+static Community.Zabbix.ZabbixDuration.TryParse(System.ReadOnlySpan<byte> utf8Text, out Community.Zabbix.ZabbixDuration result) -> bool
 static Community.Zabbix.ZabbixDuration.TryParse(System.ReadOnlySpan<char> s, out Community.Zabbix.ZabbixDuration result) -> bool
 static Community.Zabbix.ZabbixField<TRecord>.operator !=(Community.Zabbix.ZabbixField<TRecord> left, Community.Zabbix.ZabbixField<TRecord> right) -> bool
 static Community.Zabbix.ZabbixField<TRecord>.operator ==(Community.Zabbix.ZabbixField<TRecord> left, Community.Zabbix.ZabbixField<TRecord> right) -> bool
@@ -518,8 +529,10 @@ static Community.Zabbix.ZabbixInterval.implicit operator Community.Zabbix.Zabbix
 static Community.Zabbix.ZabbixInterval.operator !=(Community.Zabbix.ZabbixInterval left, Community.Zabbix.ZabbixInterval right) -> bool
 static Community.Zabbix.ZabbixInterval.operator ==(Community.Zabbix.ZabbixInterval left, Community.Zabbix.ZabbixInterval right) -> bool
 static Community.Zabbix.ZabbixInterval.Parse(string! s) -> Community.Zabbix.ZabbixInterval
+static Community.Zabbix.ZabbixInterval.Parse(System.ReadOnlySpan<byte> utf8Text) -> Community.Zabbix.ZabbixInterval
 static Community.Zabbix.ZabbixInterval.Parse(System.ReadOnlySpan<char> s) -> Community.Zabbix.ZabbixInterval
 static Community.Zabbix.ZabbixInterval.TryParse(string? s, out Community.Zabbix.ZabbixInterval result) -> bool
+static Community.Zabbix.ZabbixInterval.TryParse(System.ReadOnlySpan<byte> utf8Text, out Community.Zabbix.ZabbixInterval result) -> bool
 static Community.Zabbix.ZabbixInterval.TryParse(System.ReadOnlySpan<char> s, out Community.Zabbix.ZabbixInterval result) -> bool
 static Community.Zabbix.ZabbixItemDefinition.operator !=(Community.Zabbix.ZabbixItemDefinition? left, Community.Zabbix.ZabbixItemDefinition? right) -> bool
 static Community.Zabbix.ZabbixItemDefinition.operator ==(Community.Zabbix.ZabbixItemDefinition? left, Community.Zabbix.ZabbixItemDefinition? right) -> bool
@@ -527,9 +540,11 @@ static Community.Zabbix.ZabbixItemKey.Create(string! name, params System.ReadOnl
 static Community.Zabbix.ZabbixItemKey.operator !=(Community.Zabbix.ZabbixItemKey left, Community.Zabbix.ZabbixItemKey right) -> bool
 static Community.Zabbix.ZabbixItemKey.operator ==(Community.Zabbix.ZabbixItemKey left, Community.Zabbix.ZabbixItemKey right) -> bool
 static Community.Zabbix.ZabbixItemKey.Parse(string! s) -> Community.Zabbix.ZabbixItemKey
+static Community.Zabbix.ZabbixItemKey.Parse(System.ReadOnlySpan<byte> utf8Text) -> Community.Zabbix.ZabbixItemKey
 static Community.Zabbix.ZabbixItemKey.Parse(System.ReadOnlySpan<char> s) -> Community.Zabbix.ZabbixItemKey
 static Community.Zabbix.ZabbixItemKey.TryCreate(string? name, System.ReadOnlySpan<string!> parameters, out Community.Zabbix.ZabbixItemKey result) -> bool
 static Community.Zabbix.ZabbixItemKey.TryParse(string? s, out Community.Zabbix.ZabbixItemKey result) -> bool
+static Community.Zabbix.ZabbixItemKey.TryParse(System.ReadOnlySpan<byte> utf8Text, out Community.Zabbix.ZabbixItemKey result) -> bool
 static Community.Zabbix.ZabbixItemKey.TryParse(System.ReadOnlySpan<char> s, out Community.Zabbix.ZabbixItemKey result) -> bool
 static Community.Zabbix.ZabbixItemKey<T>.operator !=(Community.Zabbix.ZabbixItemKey<T> left, Community.Zabbix.ZabbixItemKey<T> right) -> bool
 static Community.Zabbix.ZabbixItemKey<T>.operator ==(Community.Zabbix.ZabbixItemKey<T> left, Community.Zabbix.ZabbixItemKey<T> right) -> bool
@@ -719,17 +734,21 @@ static Community.Zabbix.ZabbixPeer.implicit operator Community.Zabbix.ZabbixPeer
 static Community.Zabbix.ZabbixPeer.operator !=(Community.Zabbix.ZabbixPeer left, Community.Zabbix.ZabbixPeer right) -> bool
 static Community.Zabbix.ZabbixPeer.operator ==(Community.Zabbix.ZabbixPeer left, Community.Zabbix.ZabbixPeer right) -> bool
 static Community.Zabbix.ZabbixPeer.Parse(string! s) -> Community.Zabbix.ZabbixPeer
+static Community.Zabbix.ZabbixPeer.Parse(System.ReadOnlySpan<byte> utf8Text) -> Community.Zabbix.ZabbixPeer
 static Community.Zabbix.ZabbixPeer.Parse(System.ReadOnlySpan<char> s) -> Community.Zabbix.ZabbixPeer
 static Community.Zabbix.ZabbixPeer.ParseList(string! s) -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixPeer>!
 static Community.Zabbix.ZabbixPeer.TryParse(string? s, out Community.Zabbix.ZabbixPeer result) -> bool
+static Community.Zabbix.ZabbixPeer.TryParse(System.ReadOnlySpan<byte> utf8Text, out Community.Zabbix.ZabbixPeer result) -> bool
 static Community.Zabbix.ZabbixPeer.TryParse(System.ReadOnlySpan<char> s, out Community.Zabbix.ZabbixPeer result) -> bool
 static Community.Zabbix.ZabbixPort.FromInt32(int number) -> Community.Zabbix.ZabbixPort
 static Community.Zabbix.ZabbixPort.implicit operator Community.Zabbix.ZabbixPort(int number) -> Community.Zabbix.ZabbixPort
 static Community.Zabbix.ZabbixPort.operator !=(Community.Zabbix.ZabbixPort left, Community.Zabbix.ZabbixPort right) -> bool
 static Community.Zabbix.ZabbixPort.operator ==(Community.Zabbix.ZabbixPort left, Community.Zabbix.ZabbixPort right) -> bool
 static Community.Zabbix.ZabbixPort.Parse(string! s) -> Community.Zabbix.ZabbixPort
+static Community.Zabbix.ZabbixPort.Parse(System.ReadOnlySpan<byte> utf8Text) -> Community.Zabbix.ZabbixPort
 static Community.Zabbix.ZabbixPort.Parse(System.ReadOnlySpan<char> s) -> Community.Zabbix.ZabbixPort
 static Community.Zabbix.ZabbixPort.TryParse(string? s, out Community.Zabbix.ZabbixPort result) -> bool
+static Community.Zabbix.ZabbixPort.TryParse(System.ReadOnlySpan<byte> utf8Text, out Community.Zabbix.ZabbixPort result) -> bool
 static Community.Zabbix.ZabbixPort.TryParse(System.ReadOnlySpan<char> s, out Community.Zabbix.ZabbixPort result) -> bool
 static Community.Zabbix.ZabbixRedactionBuilderExtensions.SetZabbixRedactors(this Microsoft.Extensions.Compliance.Redaction.IRedactionBuilder! builder) -> Microsoft.Extensions.Compliance.Redaction.IRedactionBuilder!
 static Community.Zabbix.ZabbixSample<T>.operator !=(Community.Zabbix.ZabbixSample<T> left, Community.Zabbix.ZabbixSample<T> right) -> bool
@@ -738,8 +757,6 @@ static Community.Zabbix.ZabbixSort<TRecord>.FromZabbixField(Community.Zabbix.Zab
 static Community.Zabbix.ZabbixSort<TRecord>.implicit operator Community.Zabbix.ZabbixSort<TRecord>(Community.Zabbix.ZabbixField<TRecord> field) -> Community.Zabbix.ZabbixSort<TRecord>
 static Community.Zabbix.ZabbixSort<TRecord>.operator !=(Community.Zabbix.ZabbixSort<TRecord> left, Community.Zabbix.ZabbixSort<TRecord> right) -> bool
 static Community.Zabbix.ZabbixSort<TRecord>.operator ==(Community.Zabbix.ZabbixSort<TRecord> left, Community.Zabbix.ZabbixSort<TRecord> right) -> bool
-static Community.Zabbix.ZabbixTokenRequestContext.operator !=(Community.Zabbix.ZabbixTokenRequestContext left, Community.Zabbix.ZabbixTokenRequestContext right) -> bool
-static Community.Zabbix.ZabbixTokenRequestContext.operator ==(Community.Zabbix.ZabbixTokenRequestContext left, Community.Zabbix.ZabbixTokenRequestContext right) -> bool
 static Community.Zabbix.ZabbixValue.From<T>(string! hostName, Community.Zabbix.ZabbixItemKey<T> key, T value, System.DateTimeOffset time) -> Community.Zabbix.ZabbixValue!
 static Community.Zabbix.ZabbixValue.operator !=(Community.Zabbix.ZabbixValue? left, Community.Zabbix.ZabbixValue? right) -> bool
 static Community.Zabbix.ZabbixValue.operator ==(Community.Zabbix.ZabbixValue? left, Community.Zabbix.ZabbixValue? right) -> bool
@@ -748,18 +765,12 @@ virtual Community.Zabbix.ZabbixGetConditions.EqualityContract.get -> System.Type
 virtual Community.Zabbix.ZabbixGetConditions.Equals(Community.Zabbix.ZabbixGetConditions? other) -> bool
 virtual Community.Zabbix.ZabbixGetConditions.PrintMembers(System.Text.StringBuilder! builder) -> bool
 virtual Community.Zabbix.ZabbixGetConditions.TrySetMember(string! wireName, Community.Zabbix.ZabbixFieldValue wireValue) -> bool
-~override Community.Zabbix.ZabbixDuration.Equals(object obj) -> bool
 ~override Community.Zabbix.ZabbixField<TRecord>.Equals(object obj) -> bool
 ~override Community.Zabbix.ZabbixFieldValue.Equals(object obj) -> bool
-~override Community.Zabbix.ZabbixInterval.Equals(object obj) -> bool
 ~override Community.Zabbix.ZabbixItemKey<T>.Equals(object obj) -> bool
-~override Community.Zabbix.ZabbixPeer.Equals(object obj) -> bool
-~override Community.Zabbix.ZabbixPort.Equals(object obj) -> bool
 ~override Community.Zabbix.ZabbixSample<T>.Equals(object obj) -> bool
 ~override Community.Zabbix.ZabbixSample<T>.ToString() -> string
 ~override Community.Zabbix.ZabbixSort<TRecord>.Equals(object obj) -> bool
-~override Community.Zabbix.ZabbixTokenRequestContext.Equals(object obj) -> bool
-~override Community.Zabbix.ZabbixTokenRequestContext.ToString() -> string
 Community.Zabbix.ZabbixApiException.Error.get -> System.Text.Json.JsonElement?
 Community.Zabbix.ZabbixApiException.ParameterPath.get -> string?
 Community.Zabbix.ZabbixApiException.Reason.get -> string?

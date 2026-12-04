@@ -201,7 +201,8 @@ public sealed partial class DesignConformanceTests
     [Fact]
     public void The_oblivious_rule_spares_only_a_record_struct_s_synthesized_members()
     {
-        Assert.True(IsRecordStructSynthesized("~override Community.Zabbix.ZabbixDuration.Equals(object obj) -> bool"));
+        Assert.True(IsRecordStructSynthesized("~override Community.Zabbix.ZabbixFieldValue.Equals(object obj) -> bool"));
+        Assert.False(IsRecordStructSynthesized("~override Community.Zabbix.ZabbixDuration.Equals(object obj) -> bool"));
         Assert.False(IsRecordStructSynthesized("~override Community.Zabbix.ZabbixHost.Equals(object obj) -> bool"));
         Assert.False(IsRecordStructSynthesized("~Community.Zabbix.ZabbixDuration.Length.get -> System.TimeSpan?"));
     }

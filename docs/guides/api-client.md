@@ -331,6 +331,13 @@ await zabbix.HostGroups["Linux servers"].UpdateAsync(g => g.Name = "Linux");
 - An interval, a length, a port, and a trapper's hosts read back as the server wrote them, and `ToString()` gives that text.
   `item.Delay?.UpdateInterval` and `item.History?.Length` are `TimeSpan` values, and `null` for a macro. An empty list of trapper
   hosts lets any host send.
+- `ZabbixInterval`, `ZabbixDuration`, `ZabbixPort`, `ZabbixPeer`, `ZabbixItemKey`, and `ZabbixApiMethod` parse and format as
+  `IPAddress` does: `Parse` and `TryParse` take a string, characters, or UTF-8 bytes, and `TryFormat` writes the text `ToString()`
+  gives into characters or UTF-8 bytes. Generic code reaches them through `ISpanParsable<T>` and `IUtf8SpanFormattable`. They take
+  no format and no culture: a format other than the empty one throws `FormatException`.
+- A `default` value is the zero port, the zero length, or the zero interval. A default peer, item key, or method is empty. A
+  request that holds a default peer or method throws `ArgumentException` when it's sent; a default item key is sent as empty text,
+  which the server refuses where it needs a key.
 
 ## Check what the server's version supports
 

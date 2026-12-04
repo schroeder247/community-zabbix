@@ -26,7 +26,8 @@ namespace Community.Zabbix;
 /// kept as the server wrote it, its <see cref="Name"/> the whole text.</para>
 /// </remarks>
 [JsonConverter(typeof(ZabbixItemKeyConverter))]
-public readonly struct ZabbixItemKey : IEquatable<ZabbixItemKey>, ISpanParsable<ZabbixItemKey>, ISpanFormattable
+public readonly struct ZabbixItemKey :
+    IEquatable<ZabbixItemKey>, IParsable<ZabbixItemKey>, ISpanParsable<ZabbixItemKey>, ISpanFormattable, IUtf8SpanParsable<ZabbixItemKey>, IUtf8SpanFormattable
 {
     private static readonly System.Buffers.SearchValues<char> s_nameChars = System.Buffers.SearchValues.Create("0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz.-_");
     private readonly string? _text;
@@ -378,22 +379,62 @@ public readonly struct ZabbixItemKey : IEquatable<ZabbixItemKey>, ISpanParsable<
     /// <returns>The text.</returns>
     public override string ToString() => _text ?? string.Empty;
 
+    /// <summary>Writes the key into a span of characters, as <see cref="ToString()"/> spells it.</summary>
+    /// <param name="destination">The span to write to.</param>
+    /// <param name="charsWritten">The number of characters written; 0 when <paramref name="destination"/> is too short.</param>
+    /// <returns><see langword="true"/> when the key fit in <paramref name="destination"/>; otherwise <see langword="false"/>.</returns>
+    public bool TryFormat(Span<char> destination, out int charsWritten) => ZabbixFormat.TryWrite(ToString(), destination, out charsWritten);
+
+    /// <summary>Writes the key into a span of bytes as UTF-8, as <see cref="ToString()"/> spells it.</summary>
+    /// <param name="utf8Destination">The span to write to.</param>
+    /// <param name="bytesWritten">The number of bytes written; 0 when <paramref name="utf8Destination"/> is too short.</param>
+    /// <returns><see langword="true"/> when the key fit in <paramref name="utf8Destination"/>; otherwise <see langword="false"/>.</returns>
+    public bool TryFormat(Span<byte> utf8Destination, out int bytesWritten) => ZabbixFormat.TryWriteUtf8(ToString(), utf8Destination, out bytesWritten);
+
+    // The format and the provider are taken only because the interfaces take them: the key has one spelling, the empty
+    // format, and Zabbix's spelling doesn't depend on culture.
     /// <inheritdoc/>
-    public string ToString(string? format, IFormatProvider? formatProvider)
+    string IFormattable.ToString(string? format, IFormatProvider? formatProvider)
     {
-        ZabbixFormat.ThrowIfNotGeneral(format, nameof(ZabbixItemKey));
+        ZabbixFormat.ThrowIfNotEmpty(format, nameof(ZabbixItemKey));
         return ToString();
     }
 
     /// <inheritdoc/>
-    public bool TryFormat(Span<char> destination, out int charsWritten, ReadOnlySpan<char> format, IFormatProvider? provider)
+    bool ISpanFormattable.TryFormat(Span<char> destination, out int charsWritten, ReadOnlySpan<char> format, IFormatProvider? provider)
     {
-        ZabbixFormat.ThrowIfNotGeneral(format, nameof(ZabbixItemKey));
-        string text = ToString();
-        if (!text.TryCopyTo(destination)) { charsWritten = 0; return false; }
-        charsWritten = text.Length;
-        return true;
+        ZabbixFormat.ThrowIfNotEmpty(format, nameof(ZabbixItemKey));
+        return TryFormat(destination, out charsWritten);
     }
+
+    /// <inheritdoc/>
+    bool IUtf8SpanFormattable.TryFormat(Span<byte> utf8Destination, out int bytesWritten, ReadOnlySpan<char> format, IFormatProvider? provider)
+    {
+        ZabbixFormat.ThrowIfNotEmpty(format, nameof(ZabbixItemKey));
+        return TryFormat(utf8Destination, out bytesWritten);
+    }
+
+    /// <summary>Parses the key from UTF-8 text, as <see cref="Parse(ReadOnlySpan{char})"/> parses characters.</summary>
+    /// <param name="utf8Text">The key's text, as UTF-8.</param>
+    /// <returns>The key.</returns>
+    /// <exception cref="FormatException"><paramref name="utf8Text"/> isn't UTF-8, or isn't a key.</exception>
+    public static ZabbixItemKey Parse(ReadOnlySpan<byte> utf8Text)
+    {
+        _ = ZabbixFormat.ParseUtf8(utf8Text, throwOnFailure: true, out ZabbixItemKey result);
+        return result;
+    }
+
+    /// <summary>Parses the key from UTF-8 text, and says whether it is one.</summary>
+    /// <param name="utf8Text">The key's text, as UTF-8.</param>
+    /// <param name="result">The key, when <paramref name="utf8Text"/> is one.</param>
+    /// <returns><see langword="true"/> when <paramref name="utf8Text"/> is UTF-8 that spells a key; otherwise <see langword="false"/>.</returns>
+    public static bool TryParse(ReadOnlySpan<byte> utf8Text, out ZabbixItemKey result) => ZabbixFormat.ParseUtf8(utf8Text, throwOnFailure: false, out result);
+
+    /// <inheritdoc/>
+    static ZabbixItemKey IUtf8SpanParsable<ZabbixItemKey>.Parse(ReadOnlySpan<byte> utf8Text, IFormatProvider? provider) => Parse(utf8Text);
+
+    /// <inheritdoc/>
+    static bool IUtf8SpanParsable<ZabbixItemKey>.TryParse(ReadOnlySpan<byte> utf8Text, IFormatProvider? provider, out ZabbixItemKey result) => TryParse(utf8Text, out result);
 
     /// <summary>Keys are equal when their texts are, ordinally: the server's own <c>strcmp</c>.</summary>
     /// <param name="other">The other key.</param>
@@ -401,7 +442,7 @@ public readonly struct ZabbixItemKey : IEquatable<ZabbixItemKey>, ISpanParsable<
     public bool Equals(ZabbixItemKey other) => string.Equals(ToString(), other.ToString(), StringComparison.Ordinal);
 
     /// <inheritdoc/>
-    public override bool Equals(object? obj) => obj is ZabbixItemKey other && Equals(other);
+    public override bool Equals([NotNullWhen(true)] object? obj) => obj is ZabbixItemKey other && Equals(other);
 
     /// <inheritdoc/>
     public override int GetHashCode() => string.GetHashCode(ToString(), StringComparison.Ordinal);

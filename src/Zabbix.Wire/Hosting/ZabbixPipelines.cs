@@ -126,8 +126,16 @@ internal sealed class ZabbixPipelines : IDisposable, IAsyncDisposable
     internal static void SetNames(ResiliencePipelineRegistryOptions<ZabbixPipelineKey> options)
     {
         options.BuilderComparer = BuilderComparer.Instance;
-        options.BuilderNameFormatter = static key => key.Component.Name + "." + key.Role.ToString();
-        options.InstanceNameFormatter = static key => key.Destination is null ? key.Name : key.Name + "[" + key.Destination + "]";
+        options.BuilderNameFormatter = static key =>
+        {
+            ZabbixPipelineKey.ThrowIfDefault(key);
+            return key.Component.Name + "." + key.Role.ToString();
+        };
+        options.InstanceNameFormatter = static key =>
+        {
+            ZabbixPipelineKey.ThrowIfDefault(key);
+            return key.Destination is null ? key.Name : key.Name + "[" + key.Destination + "]";
+        };
     }
 
     /// <inheritdoc/>

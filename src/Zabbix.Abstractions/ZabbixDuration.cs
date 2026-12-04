@@ -31,7 +31,8 @@ namespace Community.Zabbix;
 /// </para>
 /// </remarks>
 [JsonConverter(typeof(ZabbixDurationConverter))]
-public readonly record struct ZabbixDuration : ISpanParsable<ZabbixDuration>
+public readonly struct ZabbixDuration :
+    IEquatable<ZabbixDuration>, IParsable<ZabbixDuration>, ISpanParsable<ZabbixDuration>, ISpanFormattable, IUtf8SpanParsable<ZabbixDuration>, IUtf8SpanFormattable
 {
     // The text, as written; null for "0", so the default value is the zero length.
     private readonly string? _text;
@@ -118,9 +119,89 @@ public readonly record struct ZabbixDuration : ISpanParsable<ZabbixDuration>
     /// <inheritdoc/>
     static bool ISpanParsable<ZabbixDuration>.TryParse(ReadOnlySpan<char> s, IFormatProvider? provider, out ZabbixDuration result) => TryParse(s, out result);
 
+    /// <summary>Writes the length into a span of characters, as <see cref="ToString()"/> spells it.</summary>
+    /// <param name="destination">The span to write to.</param>
+    /// <param name="charsWritten">The number of characters written; 0 when <paramref name="destination"/> is too short.</param>
+    /// <returns><see langword="true"/> when the length fit in <paramref name="destination"/>; otherwise <see langword="false"/>.</returns>
+    public bool TryFormat(Span<char> destination, out int charsWritten) => ZabbixFormat.TryWrite(ToString(), destination, out charsWritten);
+
+    /// <summary>Writes the length into a span of bytes as UTF-8, as <see cref="ToString()"/> spells it.</summary>
+    /// <param name="utf8Destination">The span to write to.</param>
+    /// <param name="bytesWritten">The number of bytes written; 0 when <paramref name="utf8Destination"/> is too short.</param>
+    /// <returns><see langword="true"/> when the length fit in <paramref name="utf8Destination"/>; otherwise <see langword="false"/>.</returns>
+    public bool TryFormat(Span<byte> utf8Destination, out int bytesWritten) => ZabbixFormat.TryWriteUtf8(ToString(), utf8Destination, out bytesWritten);
+
+    // The format and the provider are taken only because the interfaces take them: the length has one spelling, the empty
+    // format, and Zabbix's spelling doesn't depend on culture.
+    /// <inheritdoc/>
+    string IFormattable.ToString(string? format, IFormatProvider? formatProvider)
+    {
+        ZabbixFormat.ThrowIfNotEmpty(format, nameof(ZabbixDuration));
+        return ToString();
+    }
+
+    /// <inheritdoc/>
+    bool ISpanFormattable.TryFormat(Span<char> destination, out int charsWritten, ReadOnlySpan<char> format, IFormatProvider? provider)
+    {
+        ZabbixFormat.ThrowIfNotEmpty(format, nameof(ZabbixDuration));
+        return TryFormat(destination, out charsWritten);
+    }
+
+    /// <inheritdoc/>
+    bool IUtf8SpanFormattable.TryFormat(Span<byte> utf8Destination, out int bytesWritten, ReadOnlySpan<char> format, IFormatProvider? provider)
+    {
+        ZabbixFormat.ThrowIfNotEmpty(format, nameof(ZabbixDuration));
+        return TryFormat(utf8Destination, out bytesWritten);
+    }
+
+    /// <summary>Parses the length from UTF-8 text, as <see cref="Parse(ReadOnlySpan{char})"/> parses characters.</summary>
+    /// <param name="utf8Text">The length's text, as UTF-8.</param>
+    /// <returns>The length.</returns>
+    /// <exception cref="FormatException"><paramref name="utf8Text"/> isn't UTF-8, or isn't a length.</exception>
+    public static ZabbixDuration Parse(ReadOnlySpan<byte> utf8Text)
+    {
+        _ = ZabbixFormat.ParseUtf8(utf8Text, throwOnFailure: true, out ZabbixDuration result);
+        return result;
+    }
+
+    /// <summary>Parses the length from UTF-8 text, and says whether it is one.</summary>
+    /// <param name="utf8Text">The length's text, as UTF-8.</param>
+    /// <param name="result">The length, when <paramref name="utf8Text"/> is one.</param>
+    /// <returns><see langword="true"/> when <paramref name="utf8Text"/> is UTF-8 that spells a length; otherwise <see langword="false"/>.</returns>
+    public static bool TryParse(ReadOnlySpan<byte> utf8Text, out ZabbixDuration result) => ZabbixFormat.ParseUtf8(utf8Text, throwOnFailure: false, out result);
+
+    /// <inheritdoc/>
+    static ZabbixDuration IUtf8SpanParsable<ZabbixDuration>.Parse(ReadOnlySpan<byte> utf8Text, IFormatProvider? provider) => Parse(utf8Text);
+
+    /// <inheritdoc/>
+    static bool IUtf8SpanParsable<ZabbixDuration>.TryParse(ReadOnlySpan<byte> utf8Text, IFormatProvider? provider, out ZabbixDuration result) => TryParse(utf8Text, out result);
+
     /// <summary>Returns the length as Zabbix spells it.</summary>
     /// <returns>The length's text: <c>0</c> for the default value.</returns>
     public override string ToString() => _text ?? "0";
+
+    /// <summary>Indicates whether this length is <paramref name="other"/>: both are written the same, as Zabbix stores them.</summary>
+    /// <param name="other">The length to compare with this one.</param>
+    /// <returns><see langword="true"/> when both are the same length; otherwise <see langword="false"/>.</returns>
+    public bool Equals(ZabbixDuration other) => string.Equals(_text, other._text, StringComparison.Ordinal);
+
+    /// <inheritdoc/>
+    public override bool Equals([NotNullWhen(true)] object? obj) => obj is ZabbixDuration other && Equals(other);
+
+    /// <inheritdoc/>
+    public override int GetHashCode() => _text?.GetHashCode(StringComparison.Ordinal) ?? 0;
+
+    /// <summary>Indicates whether two lengths are the same.</summary>
+    /// <param name="left">The first length.</param>
+    /// <param name="right">The second length.</param>
+    /// <returns><see langword="true"/> when both are the same length; otherwise <see langword="false"/>.</returns>
+    public static bool operator ==(ZabbixDuration left, ZabbixDuration right) => left.Equals(right);
+
+    /// <summary>Indicates whether two lengths differ.</summary>
+    /// <param name="left">The first length.</param>
+    /// <param name="right">The second length.</param>
+    /// <returns><see langword="true"/> when they differ; otherwise <see langword="false"/>.</returns>
+    public static bool operator !=(ZabbixDuration left, ZabbixDuration right) => !left.Equals(right);
 
     /// <summary>The length a reply holds, kept as the server wrote it whether or not it fits the grammar.</summary>
     /// <param name="text">The server's text.</param>

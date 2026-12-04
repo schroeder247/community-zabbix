@@ -913,9 +913,13 @@ static Community.Zabbix.ZabbixConnectionBuilderExtensions.WithTimeout<TBuilder>(
 static Community.Zabbix.ZabbixEndPoint.Format(System.Net.DnsEndPoint! endPoint) -> string!
 static Community.Zabbix.ZabbixEndPoint.Parse(string! text) -> System.Net.DnsEndPoint!
 static Community.Zabbix.ZabbixEndPoint.Parse(string! text, int defaultPort) -> System.Net.DnsEndPoint!
+static Community.Zabbix.ZabbixEndPoint.Parse(System.ReadOnlySpan<char> text) -> System.Net.DnsEndPoint!
+static Community.Zabbix.ZabbixEndPoint.Parse(System.ReadOnlySpan<char> text, int defaultPort) -> System.Net.DnsEndPoint!
 static Community.Zabbix.ZabbixEndPoint.ParseServerActive(string! serverActive) -> System.Collections.Generic.IReadOnlyList<System.Collections.Generic.IReadOnlyList<System.Net.DnsEndPoint!>!>!
 static Community.Zabbix.ZabbixEndPoint.TryParse(string? text, int defaultPort, out System.Net.DnsEndPoint? endPoint) -> bool
 static Community.Zabbix.ZabbixEndPoint.TryParse(string? text, out System.Net.DnsEndPoint? endPoint) -> bool
+static Community.Zabbix.ZabbixEndPoint.TryParse(System.ReadOnlySpan<char> text, int defaultPort, out System.Net.DnsEndPoint? endPoint) -> bool
+static Community.Zabbix.ZabbixEndPoint.TryParse(System.ReadOnlySpan<char> text, out System.Net.DnsEndPoint? endPoint) -> bool
 static Community.Zabbix.ZabbixExpressionResult.operator !=(Community.Zabbix.ZabbixExpressionResult? left, Community.Zabbix.ZabbixExpressionResult? right) -> bool
 static Community.Zabbix.ZabbixExpressionResult.operator ==(Community.Zabbix.ZabbixExpressionResult? left, Community.Zabbix.ZabbixExpressionResult? right) -> bool
 static Community.Zabbix.ZabbixHistoryValueCounts.operator !=(Community.Zabbix.ZabbixHistoryValueCounts? left, Community.Zabbix.ZabbixHistoryValueCounts? right) -> bool

@@ -12,6 +12,11 @@ namespace Community.Zabbix;
 /// The pipeline's telemetry is named after its key: <c>pipeline.name</c> is the component's type and the role
 /// (<c>ZabbixActiveAgent.Upload</c>), and <c>pipeline.instance</c> the component's name, with the destination when the
 /// component has several (<c>web-01[zbx-1;zbx-2]</c>).
+/// <para>
+/// The default value is an invalid key: its <see cref="Component"/> and <see cref="Name"/> are <see langword="null"/>, which
+/// they are at no other time. Its <see cref="object.ToString"/>, <see cref="object.Equals(object?)"/> and
+/// <see cref="object.GetHashCode"/> answer, and the pipeline registry throws <see cref="ArgumentException"/> for it.
+/// </para>
 /// </remarks>
 public readonly record struct ZabbixPipelineKey
 {
@@ -44,10 +49,10 @@ public readonly record struct ZabbixPipelineKey
         Destination = destination;
     }
 
-    /// <summary>Gets the component's type.</summary>
+    /// <summary>Gets the component's type; <see langword="null"/> only in the default value.</summary>
     public Type Component { get; }
 
-    /// <summary>Gets the component's name.</summary>
+    /// <summary>Gets the component's name; <see langword="null"/> only in the default value.</summary>
     public string Name { get; }
 
     /// <summary>Gets what the connection is for.</summary>
@@ -55,4 +60,14 @@ public readonly record struct ZabbixPipelineKey
 
     /// <summary>Gets the destination when the component has several; <see langword="null"/> when it has one.</summary>
     public string? Destination { get; }
+
+    /// <summary>Throws when <paramref name="key"/> is the default value, which names no component.</summary>
+    /// <param name="key">The key the registry was handed.</param>
+    /// <exception cref="ArgumentException"><paramref name="key"/> is the default value.</exception>
+    internal static void ThrowIfDefault(ZabbixPipelineKey key)
+    {
+        // The default value skips the constructor, so the non-nullable members are null there and nowhere else.
+        if (key.Component is null || key.Name is null)
+            throw new ArgumentException("The pipeline key is the default value, which names no component: build it with a constructor.", nameof(key));
+    }
 }

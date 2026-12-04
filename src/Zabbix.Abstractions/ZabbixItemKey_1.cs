@@ -6,7 +6,8 @@ namespace Community.Zabbix;
 /// <summary>
 /// An item key and the type of its values. Declare one once and pass it wherever the item is sent, read, or answered, as
 /// <c>Meter.CreateCounter&lt;long&gt;("app.requests")</c> pairs a name with a type. The compiler then holds every use to that
-/// type, and nothing needs parsing.
+/// type, and nothing needs parsing. The default value is a value of zeros: the default <see cref="ZabbixItemKey"/>, whose
+/// text is empty.
 /// </summary>
 /// <typeparam name="T">
 /// The value's type: <see cref="long"/> or <see cref="ulong"/> for a numeric (unsigned) item, <see cref="double"/> for a numeric

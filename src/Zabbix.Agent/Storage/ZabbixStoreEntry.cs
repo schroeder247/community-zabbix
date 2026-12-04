@@ -6,7 +6,9 @@ namespace Community.Zabbix.Storage;
 /// A record as a store holds it: the <see cref="Sequence"/> the store gave it when it was admitted, when it was
 /// <see cref="Stored"/>, and the record. Sequences only grow: within one store's life, and — for a durable store —
 /// across restarts, because the sequence is written with the record. It is therefore an id a protocol can carry and a
-/// peer can de-duplicate on (Zabbix's <c>proxy data</c> <c>id</c>, checked against the session's <c>last_id</c>).
+/// peer can de-duplicate on (Zabbix's <c>proxy data</c> <c>id</c>, checked against the session's <c>last_id</c>). The default
+/// value is a value of zeros: sequence 0, stored at <see cref="DateTimeOffset.MinValue"/>, and <c>default(T)</c> as the
+/// record, which is <see langword="null"/> for a reference <typeparamref name="T"/>.
 /// </summary>
 /// <typeparam name="T">The record.</typeparam>
 public readonly record struct ZabbixStoreEntry<T>

@@ -112,7 +112,8 @@ public readonly struct ZabbixPort :
 | --- | --- |
 | `ZabbixPort` | Port 0 |
 | `ZabbixDuration`, `ZabbixInterval` | The zero length |
-| `ZabbixPeer`, `ZabbixItemKey`, `ZabbixApiMethod`, `ZabbixField<TRecord>` | Empty. Sending it throws `ArgumentException`, as `ZabbixField<TRecord>` did before this record |
+| `ZabbixPeer`, `ZabbixApiMethod`, `ZabbixField<TRecord>` | Empty. Sending it throws `ArgumentException`, as `ZabbixField<TRecord>` did before this record |
+| `ZabbixItemKey` | Empty. It is written as empty text, which every server refuses: a request built from untyped properties passes the caller's text through for the server to judge |
 | `ZabbixOptional<T>` | `Absent` |
 | `ZabbixProxyConfigurationVerdict` | `Accepted` |
 | `ZabbixSample<T>`, `ZabbixStoreEntry<T>`, `ZabbixSendProgress`, `ZabbixSort<TRecord>`, `ZabbixItemKey<T>`, `ZabbixFieldValue`, `ZabbixRequest` | A value of zeros: its summary says so, and a reference-typed member is annotated nullable where `default` leaves it null (`ZabbixStoreEntry<T>.Record` is `T`, which may be null for a reference `T`) |

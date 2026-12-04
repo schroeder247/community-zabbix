@@ -73,6 +73,33 @@ Evaluated AFTER each project body: the conditions here read what the project dec
     <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" PrivateAssets="all" />
   </ItemGroup>
 
+  <!-- The nullable-oblivious (~) lines a PublicAPI file may hold, beside RS0041, which has no occurrence: a data record
+       struct's synthesized Equals(object) and ToString(), which the language writes without annotations and which
+       can't be declared by hand without replacing what the compiler writes (docs/adr/0018-typed-values.md, section 1).
+       The values with a text form are plain structs and declare their own. Not read by the build:
+       DesignConformanceTests.The_only_nullable_oblivious_api_lines_are_the_listed_ones reads it, and fails on a ~ line
+       that isn't listed here and on a listed line that went away. -->
+  <PropertyGroup>
+    <ZabbixObliviousApi>
+      ~override Community.Zabbix.Hosting.ZabbixSendProgress.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.Hosting.ZabbixSendProgress.ToString() -&gt; string
+      ~override Community.Zabbix.Listening.ZabbixRequest.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.Listening.ZabbixRequest.ToString() -&gt; string
+      ~override Community.Zabbix.Proxy.ZabbixProxyConfigurationVerdict.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.Proxy.ZabbixProxyConfigurationVerdict.ToString() -&gt; string
+      ~override Community.Zabbix.Storage.ZabbixStoreEntry&lt;T&gt;.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.Storage.ZabbixStoreEntry&lt;T&gt;.ToString() -&gt; string
+      ~override Community.Zabbix.ZabbixField&lt;TRecord&gt;.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixFieldValue.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixItemKey&lt;T&gt;.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixPipelineKey.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixPipelineKey.ToString() -&gt; string
+      ~override Community.Zabbix.ZabbixSample&lt;T&gt;.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixSample&lt;T&gt;.ToString() -&gt; string
+      ~override Community.Zabbix.ZabbixSort&lt;TRecord&gt;.Equals(object obj) -&gt; bool
+    </ZabbixObliviousApi>
+  </PropertyGroup>
+
   <!-- The shipped surface is frozen by the pack, not by review. PKV*/CP* are MSBuild-task diagnostics, so CI packs
        with `dotnet pack -warnaserror`. The baseline is the last release on nuget.org, the feed nuget.config maps every
        package to (Community.Zabbix.* included), so CI restores it with no other source or credential (Learn, "Baseline package

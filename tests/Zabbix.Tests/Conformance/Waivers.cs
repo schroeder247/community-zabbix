@@ -12,6 +12,14 @@ internal static class Waivers
 {
     public static IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> ByRule { get; } = new Dictionary<string, IReadOnlyDictionary<string, string>>(StringComparer.Ordinal)
     {
+        // ADR 0018 section 2 decides the default pipeline key is an invalid key, documented as such, that the registry
+        // refuses: its two references are null there and nowhere else, so annotating them nullable would make every
+        // reader of a real key check for a null it never holds.
+        ["Every_public_struct_is_safe_at_default"] = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["ZabbixPipelineKey.Component: null at default, and not annotated nullable"] = "ADR 0018 section 2 (an invalid key; the registry throws ArgumentException for it)",
+            ["ZabbixPipelineKey.Name: null at default, and not annotated nullable"] = "ADR 0018 section 2 (an invalid key; the registry throws ArgumentException for it)",
+        },
     };
 
     /// <summary>The rule's offenders less its waivers, plus every waiver that no longer matches an offender (stale).</summary>

@@ -38,8 +38,42 @@ public static class ZabbixEndPoint
     /// <param name="endPoint">The endpoint, when the text is one.</param>
     /// <returns>Whether the text was an endpoint.</returns>
     public static bool TryParse([NotNullWhen(true)] string? text, int defaultPort, [NotNullWhen(true)] out DnsEndPoint? endPoint)
+        => TryParse(text.AsSpan(), defaultPort, out endPoint);
+
+    /// <summary>Reads a span of characters, on the trapper port, 10051, where it names no port.</summary>
+    /// <param name="text">A host, <c>host:port</c>, an IPv6 address, or <c>[ipv6]:port</c>.</param>
+    /// <returns>The endpoint.</returns>
+    /// <exception cref="ArgumentException"><paramref name="text"/> is empty or isn't an endpoint.</exception>
+    public static DnsEndPoint Parse(ReadOnlySpan<char> text) => Parse(text, ZabbixWireClient.DefaultServerPort);
+
+    /// <summary>Reads a span of characters, on <paramref name="defaultPort"/> where it names no port.</summary>
+    /// <param name="text">A host, <c>host:port</c>, an IPv6 address, or <c>[ipv6]:port</c>.</param>
+    /// <param name="defaultPort">The port when <paramref name="text"/> names none.</param>
+    /// <returns>The endpoint.</returns>
+    /// <exception cref="ArgumentException"><paramref name="text"/> is empty or isn't an endpoint.</exception>
+    public static DnsEndPoint Parse(ReadOnlySpan<char> text, int defaultPort)
     {
-        if (ZabbixServerNode.TryParse(text.AsSpan(), defaultPort, out ZabbixServerNode node))
+        if (text.IsWhiteSpace()) throw new ArgumentException("The endpoint is empty: write a host, host:port, an IPv6 address, or [ipv6]:port.", nameof(text));
+        return ZabbixServerNode.TryParse(text, defaultPort, out ZabbixServerNode node)
+            ? node
+            : throw new ArgumentException($"'{text}' is not a server node: expected host, host:port, an IPv6 address, or [ipv6]:port.", nameof(text));
+    }
+
+    /// <summary>Tries to read a span of characters, on the trapper port, 10051, where it names no port.</summary>
+    /// <param name="text">A host, <c>host:port</c>, an IPv6 address, or <c>[ipv6]:port</c>.</param>
+    /// <param name="endPoint">The endpoint, when the text is one.</param>
+    /// <returns>Whether the text was an endpoint.</returns>
+    public static bool TryParse(ReadOnlySpan<char> text, [NotNullWhen(true)] out DnsEndPoint? endPoint)
+        => TryParse(text, ZabbixWireClient.DefaultServerPort, out endPoint);
+
+    /// <summary>Tries to read a span of characters, on <paramref name="defaultPort"/> where it names no port.</summary>
+    /// <param name="text">A host, <c>host:port</c>, an IPv6 address, or <c>[ipv6]:port</c>.</param>
+    /// <param name="defaultPort">The port when <paramref name="text"/> names none.</param>
+    /// <param name="endPoint">The endpoint, when the text is one.</param>
+    /// <returns>Whether the text was an endpoint.</returns>
+    public static bool TryParse(ReadOnlySpan<char> text, int defaultPort, [NotNullWhen(true)] out DnsEndPoint? endPoint)
+    {
+        if (ZabbixServerNode.TryParse(text, defaultPort, out ZabbixServerNode node))
         {
             endPoint = node;
             return true;

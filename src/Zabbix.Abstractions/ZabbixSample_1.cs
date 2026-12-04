@@ -2,7 +2,10 @@
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 namespace Community.Zabbix;
 
-/// <summary>One typed value of an item, and when it was collected.</summary>
+/// <summary>
+/// One typed value of an item, and when it was collected. The default value is a value of zeros: <c>default(T)</c> at
+/// <see cref="DateTimeOffset.MinValue"/>, so <see cref="Value"/> is <see langword="null"/> for a reference <typeparamref name="T"/>.
+/// </summary>
 /// <typeparam name="T">The value's type.</typeparam>
 public readonly record struct ZabbixSample<T>
 {
