@@ -80,7 +80,7 @@ extension<TBuilder>(TBuilder builder) where TBuilder : IZabbixPushAgentBuilder
 | Verb | Means | Examples |
 | --- | --- | --- |
 | `Add…` | One more, never a replacement | `AddServer` (an agent's destinations), `AddPoll`, `AddItem`, `AddItems<T>`, `AddSource`, `AddMeter`, `AddPlugins`, `AddResilience` |
-| `Use…` | The one component of its kind; a later call replaces an earlier one | `UseStore`, `UseMemoryStore`, `UseEntityFrameworkStore`, `UseSocketTransport`, `UseLogging`, `UseTimeProvider` |
+| `Use…` | The one component of its kind; a later call replaces an earlier one | `UseStore`, `UseMemoryStore`, `UseEntityFrameworkStore`, `UseLogging`, `UseTimeProvider` |
 | `With…` | One attribute of what's built | `WithServer` (the one server of the wire client or an active proxy), `WithEndpoint`, `WithToken`, `WithCredential`, `WithPsk`, `WithCertificate`, `WithTimeout`, `WithCompression`, `WithTrapper`, `WithVersion` |
 | `Allow…` | Who may connect | `AllowPeer`, `AllowPsk`, `AllowUnencryptedCredentials` |
 | `On…` | What answers a request the component receives | `OnTask`, `OnConfiguration`, `OnStatistics`, `OnRequest` |
