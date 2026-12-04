@@ -25,7 +25,7 @@ namespace Community.Zabbix;
 /// Channel&lt;ZabbixValue&gt; values = Channel.CreateBounded&lt;ZabbixValue&gt;(
 ///     new BoundedChannelOptions(10_000) { FullMode = BoundedChannelFullMode.Wait });
 /// await using ZabbixListener listener = ZabbixListener.CreateBuilder()
-///     .UseSocketTransport(10051)
+///     .ListenAnyIP(10051)
 ///     .AllowPeer(IPNetwork.Parse("10.0.0.0/8"))
 ///     .OnRequest(new ZabbixTrapper(values.Writer).Handler)
 ///     .Build();
@@ -37,7 +37,7 @@ public sealed class ZabbixListenerBuilder : IZabbixListenerBuilder
     private readonly ServiceCollection _services = [];
     private bool _built;
 
-    /// <summary>A builder for a listener on port 10051 of every interface, until <c>UseSocketTransport</c> says otherwise.</summary>
+    /// <summary>A builder for a listener on port 10051 of every interface, until a <c>Listen</c> verb says otherwise.</summary>
     public ZabbixListenerBuilder() => _services.AddZabbixListener(Name);
 
     /// <summary>The listener's name in <see cref="Services"/>: <see cref="Options.DefaultName"/>, since it's the one listener there.</summary>

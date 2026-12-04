@@ -15,7 +15,7 @@ using Community.Zabbix;
 // A trapper that relays what it takes to zbx-server-01:
 await using ZabbixPushAgent relay = ZabbixPushAgent.CreateBuilder("relay")
     .AddServer("zbx-server-01")
-    .WithTrapper(10051, o => o.AllowedPeers.Add("10.0.0.0/8"))
+    .WithTrapper(t => t.ListenAnyIP(10051).AllowPeer(IPNetwork.Parse("10.0.0.0/8")))
     .Build();
 await relay.StartAsync();
 

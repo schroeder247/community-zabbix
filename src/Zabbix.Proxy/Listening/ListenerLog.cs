@@ -77,6 +77,13 @@ internal static partial class ListenerLog
     [LoggerMessage(EventId = 6009, Level = LogLevel.Warning, Message = "Releasing the listener's port failed after a synchronous disposal")]
     public static partial void UnbindFailed(ILogger logger, Exception exception);
 
+    /// <summary>
+    /// A loopback address the listener was told to bind can't be bound, <c>::1</c> on a host without IPv6: the listener goes
+    /// on with the other loopback address, as Kestrel's <c>ListenLocalhost</c> does, and says which and why (Warning).
+    /// </summary>
+    [LoggerMessage(EventId = 6010, Level = LogLevel.Warning, Message = "Unable to bind to {EndPoint} on the IPv6 loopback interface: '{Error}'")]
+    public static partial void LoopbackSkipped(ILogger logger, string endPoint, string error);
+
     /// <summary>An allowed-peer name did not resolve; it matches nothing for this connection.</summary>
     [LoggerMessage(EventId = 6006, Level = LogLevel.Warning, Message = "Allowed peer {Name} did not resolve; it matches nothing")]
     public static partial void AllowedPeerUnresolved(ILogger logger, string name, Exception exception);

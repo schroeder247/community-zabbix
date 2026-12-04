@@ -808,7 +808,7 @@ public sealed class FluentApiTests
     {
         Action<ZabbixListenerOptions> trapper = o => { o.AllowedPeers.Add("10.0.0.0/8"); o.MaxConcurrentConnections = 64; };
         var services = new ServiceCollection();
-        services.AddZabbixPushAgent("relay").AddServer("zbx-1").WithTrapper(10052, trapper);
+        services.AddZabbixPushAgent("relay").AddServer("zbx-1").WithTrapper(t => t.ListenAnyIP(10052).Services.Configure(t.Name, trapper));
         services.AddZabbixActiveProxy("proxy-01").WithServer("zbx-1").ListenAnyIP(10053).Configure(o => trapper(o.Trapper));
         services.AddZabbixPassiveProxy("proxy-dmz").WithVersion("7.4").ListenAnyIP(10054).Configure(o => trapper(o.Trapper));
         using ServiceProvider provider = services.BuildValidated();
@@ -816,7 +816,7 @@ public sealed class FluentApiTests
         ZabbixListenerOptions relay = provider.GetRequiredService<IOptionsMonitor<ZabbixListenerOptions>>().Get("relay");
         ZabbixListenerOptions active = provider.GetRequiredKeyedService<ZabbixActiveProxy>("proxy-01").Options.Trapper;
         ZabbixListenerOptions passive = provider.GetRequiredKeyedService<ZabbixPassiveProxy>("proxy-dmz").Options.Trapper;
-        Assert.Equal([(10052, 64), (10053, 64), (10054, 64)], new[] { (relay.Port, relay.MaxConcurrentConnections), (active.GetEndPoints()[0].Port, active.MaxConcurrentConnections), (passive.GetEndPoints()[0].Port, passive.MaxConcurrentConnections) });
+        Assert.Equal([(10052, 64), (10053, 64), (10054, 64)], new[] { relay, active, passive }.Select(o => (o.GetEndPoints()[0].Port, o.MaxConcurrentConnections)));
         Assert.All([relay, active, passive], options => Assert.Equal(["10.0.0.0/8"], options.AllowedPeers));
     }
 
@@ -826,7 +826,7 @@ public sealed class FluentApiTests
         // The verbs take the .NET type and write the text configuration spells.
         Action<ZabbixListenerOptions> trapper = o => o.AllowedPeers.Add("10.0.0.0/8");
         var services = new ServiceCollection();
-        services.AddZabbixPushAgent("relay").AddServer("zbx-1").WithTrapper(new IPEndPoint(IPAddress.Loopback, 10052), trapper);
+        services.AddZabbixPushAgent("relay").AddServer("zbx-1").WithTrapper(t => t.Listen(new IPEndPoint(IPAddress.Loopback, 10052)).AllowPeer(IPNetwork.Parse("10.0.0.0/8")));
         services.AddZabbixActiveProxy("proxy-01").WithServer("zbx-1").Listen(new IPEndPoint(IPAddress.IPv6Loopback, 10053)).Configure(o => trapper(o.Trapper));
         services.AddZabbixPassiveProxy("proxy-dmz").WithVersion("7.4").Listen(new IPEndPoint(IPAddress.Loopback, 10054)).AllowPeer(IPAddress.Loopback);
         using ServiceProvider provider = services.BuildValidated();

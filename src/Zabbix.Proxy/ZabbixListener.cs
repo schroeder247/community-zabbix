@@ -262,7 +262,8 @@ public sealed class ZabbixListener : IHostedLifecycleService, IAsyncDisposable, 
     }
 
     // Kestrel's own fallbacks on a host without IPv6: ListenAnyIP's [::] binds 0.0.0.0 instead, and ListenLocalhost's ::1
-    // is left out while its 127.0.0.1 binds. A port in use is never a reason to fall back.
+    // is left out while its 127.0.0.1 binds, with a warning that names it and the error. A port in use is never a reason to
+    // fall back.
     private async Task<IConnectionListener?> BindAsync(IPEndPoint endPoint, IReadOnlyList<IPEndPoint> endPoints, CancellationToken cancellationToken)
     {
         try
@@ -275,7 +276,10 @@ public sealed class ZabbixListener : IHostedLifecycleService, IAsyncDisposable, 
             if (endPoint.Address.Equals(IPAddress.IPv6Any))
                 return await _transport.BindAsync(new IPEndPoint(IPAddress.Any, endPoint.Port), cancellationToken).ConfigureAwait(false);
             if (endPoint.Address.Equals(IPAddress.IPv6Loopback) && endPoints.Contains(new IPEndPoint(IPAddress.Loopback, endPoint.Port)))
+            {
+                ListenerLog.LoopbackSkipped(_logger, endPoint.ToString(), failure.Message);
                 return null;
+            }
             throw;
         }
     }

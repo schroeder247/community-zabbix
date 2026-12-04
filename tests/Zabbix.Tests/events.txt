@@ -101,6 +101,7 @@
 6007	Community.Zabbix.Proxy	Error	HandlerFaultedLate
 6008	Community.Zabbix.Proxy	Warning	AcceptFailed
 6009	Community.Zabbix.Proxy	Warning	UnbindFailed
+6010	Community.Zabbix.Proxy	Warning	LoopbackSkipped
 6100	Community.Zabbix.Proxy	Debug	TrapperFrameReceived
 6101	Community.Zabbix.Proxy	Warning	TrapperFrameRejected
 6102	Community.Zabbix.Proxy	Error	TrapperWriteFaulted

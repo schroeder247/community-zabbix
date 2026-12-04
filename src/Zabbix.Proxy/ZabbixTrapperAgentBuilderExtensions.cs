@@ -2,7 +2,6 @@
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.Diagnostics.CodeAnalysis;
 using System.Diagnostics.Metrics;
-using System.Net;
 using Community.Zabbix.Listening;
 using Community.Zabbix.Storage;
 using Microsoft.AspNetCore.Connections;
@@ -17,8 +16,8 @@ namespace Community.Zabbix;
 
 /// <summary>
 /// Provides a push agent's trapper verb, the same on the builder <see cref="ZabbixPushAgent.CreateBuilder"/> returns and on
-/// the one <c>AddZabbixPushAgent</c> returns. It lives in this package because the listener is this package's, and it takes
-/// the options a proxy's <c>WithTrapper</c> takes, <see cref="ZabbixListenerOptions"/>.
+/// the one <c>AddZabbixPushAgent</c> returns. It lives in this package because the listener is this package's: the trapper
+/// has a builder of its own, <see cref="IZabbixTrapperBuilder"/>, which takes the verbs a listener takes.
 /// </summary>
 [SuppressMessage("Design", "CA1034:Nested types should not be visible",
     Justification = "The extension block is C# 14 syntax for extension members; the type the compiler emits for it is not one a caller names.")]
@@ -27,64 +26,47 @@ public static class ZabbixTrapperAgentBuilderExtensions
     extension<TBuilder>(TBuilder builder) where TBuilder : IZabbixPushAgentBuilder
     {
         /// <summary>
-        /// Sets the agent's trapper on <paramref name="port"/>, with the trapper's other options as they are; see
-        /// <c>WithTrapper(port, configure)</c>, and name its <see cref="ZabbixListenerOptions.AllowedPeers"/> there or in
-        /// configuration.
+        /// Sets the agent's trapper on every interface at <paramref name="port"/>, as <c>WithTrapper(t =&gt; t.ListenAnyIP(port))</c>
+        /// does. Name its peers in a later <c>WithTrapper(configure)</c> or in configuration.
         /// </summary>
         /// <param name="port">The port; <c>0</c> lets the platform pick one.</param>
         /// <returns>The builder.</returns>
-        public TBuilder WithTrapper(int port) => builder.WithTrapper(port, configure: null);
+        /// <exception cref="ArgumentOutOfRangeException"><paramref name="port"/> isn't 0 to 65535.</exception>
+        public TBuilder WithTrapper(int port) => builder.WithTrapper(trapper => trapper.ListenAnyIP(port));
 
         /// <summary>
-        /// Sets the agent's trapper on <paramref name="port"/>, a source: values that <c>zabbix_sender</c> or another agent
-        /// sends flow into the agent's stores and on to its servers, a sender relay. The trapper starts after the agent and
-        /// stops before it, and its intake holds as many values as each of the agent's stores,
-        /// <see cref="ZabbixPushAgentOptions.MaxItems"/>. An agent has one trapper: a later <c>WithTrapper</c> sets it again,
-        /// its port and settings applied after the earlier call's. You must name its
-        /// <see cref="ZabbixListenerOptions.AllowedPeers"/>. The options are read once, at start, so a reload doesn't move the port.
+        /// Sets the agent's trapper, a source: values that <c>zabbix_sender</c> or another agent sends flow into the agent's
+        /// stores and on to its servers, a sender relay. <paramref name="configure"/> says where it listens
+        /// (<c>Listen…</c>), who may send (<c>AllowPeer</c>, <c>AllowPsk</c>) and how a connection is protected and timed
+        /// (<c>WithPsk</c>, <c>WithCertificate</c>, <c>WithTimeout</c>); without a <c>Listen…</c> call it listens on port
+        /// 10051 of every IPv4 interface. You must name its peers. The trapper starts after the agent and stops before it,
+        /// and its intake holds as many values as each of the agent's stores, <see cref="ZabbixPushAgentOptions.MaxItems"/>.
+        /// An agent has one trapper: a later <c>WithTrapper</c> applies after this one, so its <c>Listen…</c> calls add
+        /// endpoints. The options are read once, at start, so a reload doesn't move the port.
         /// </summary>
-        /// <param name="port">The port; <c>0</c> lets the platform pick one.</param>
-        /// <param name="configure">The rest of the trapper's options: its peers and its TLS; none when <see langword="null"/>.</param>
+        /// <param name="configure">Sets the trapper up, on a builder with the agent's name and container.</param>
         /// <returns>The builder.</returns>
-        public TBuilder WithTrapper(int port, Action<ZabbixListenerOptions>? configure)
+        /// <exception cref="ArgumentNullException"><paramref name="configure"/> is <see langword="null"/>.</exception>
+        /// <example>
+        /// <code language="csharp">
+        /// agent.WithTrapper(t => t.ListenAnyIP(10051)
+        ///     .AllowPeer(IPNetwork.Parse("10.0.0.0/8"))
+        ///     .AllowPsk("relay", key));
+        /// </code>
+        /// </example>
+        public TBuilder WithTrapper(Action<IZabbixTrapperBuilder> configure)
         {
             ArgumentNullException.ThrowIfNull(builder);
-            OptionsBuilder<ZabbixListenerOptions> options = builder.Services.AddOptions<ZabbixListenerOptions>(builder.Name).Configure(o => { o.Port = port; configure?.Invoke(o); });
-            return builder.RegisterTrapper(options);
-        }
-
-        /// <summary>
-        /// Sets the agent's trapper on <paramref name="endPoint"/>, its address and port, with the trapper's other options as
-        /// they are; see <c>WithTrapper(endPoint, configure)</c>, and name its <see cref="ZabbixListenerOptions.AllowedPeers"/>
-        /// there or in configuration.
-        /// </summary>
-        /// <param name="endPoint">The address and port; port <c>0</c> lets the platform pick one.</param>
-        /// <returns>The builder.</returns>
-        /// <exception cref="ArgumentNullException"><paramref name="endPoint"/> is <see langword="null"/>.</exception>
-        public TBuilder WithTrapper(IPEndPoint endPoint) => builder.WithTrapper(endPoint, configure: null);
-
-        /// <summary>
-        /// Sets the agent's trapper on <paramref name="endPoint"/>, as <c>WithTrapper(port, configure)</c> sets it on every
-        /// interface: its address and port, and the rest of its options. You must name its
-        /// <see cref="ZabbixListenerOptions.AllowedPeers"/>.
-        /// </summary>
-        /// <param name="endPoint">The address and port; port <c>0</c> lets the platform pick one.</param>
-        /// <param name="configure">The rest of the trapper's options: its peers and its TLS; none when <see langword="null"/>.</param>
-        /// <returns>The builder.</returns>
-        /// <exception cref="ArgumentNullException"><paramref name="endPoint"/> is <see langword="null"/>.</exception>
-        public TBuilder WithTrapper(IPEndPoint endPoint, Action<ZabbixListenerOptions>? configure)
-        {
-            ArgumentNullException.ThrowIfNull(builder);
-            ArgumentNullException.ThrowIfNull(endPoint);
-            string address = endPoint.Address.ToString();
-            int port = endPoint.Port;
-            OptionsBuilder<ZabbixListenerOptions> options = builder.Services.AddOptions<ZabbixListenerOptions>(builder.Name).Configure(o => { o.Address = address; o.Port = port; configure?.Invoke(o); });
+            ArgumentNullException.ThrowIfNull(configure);
+            OptionsBuilder<ZabbixListenerOptions> options = builder.Services.AddOptions<ZabbixListenerOptions>(builder.Name);
+            configure(new ZabbixTrapperBuilder(builder.Name, builder.Services));
             return builder.RegisterTrapper(options);
         }
 
         /// <summary>
         /// Sets the agent's trapper from a configuration section, a push agent's document row's <c>Trapper</c> subsection, as
-        /// <c>WithTrapper(port, configure)</c> sets it in code. The port is the trapper port, 10051, when the section names none.
+        /// <c>WithTrapper(configure)</c> sets it in code: Zabbix's <c>Address</c> list and one <c>Port</c>, the trapper port,
+        /// 10051, when the section names none.
         /// </summary>
         /// <param name="section">The trapper's section.</param>
         /// <returns>The builder.</returns>

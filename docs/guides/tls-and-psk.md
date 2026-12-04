@@ -177,24 +177,22 @@ check that goes degraded, then unhealthy.
 `TlsAccept` says which protections a listener accepts, as a set of `ZabbixTlsAcceptModes`: `Unencrypted` (the default), `Psk`, and
 `Certificate`. It's Zabbix's `TLSAccept`.
 
-`AllowedPsks` is a table of identity to hex key, for a trapper that receives from many hosts:
+`AllowedPsks` is a table of identity to hex key, for a trapper that receives from many hosts. `AllowPsk` fills it:
 
 ```csharp
 await using ZabbixPushAgent relay = ZabbixPushAgent.CreateBuilder("relay")
     .AddServer("zbx-server-01")
-    .WithTrapper(10051, options =>
-    {
-        options.AllowedPeers.Add("10.0.0.0/8");
-        options.TlsAccept = ZabbixTlsAcceptModes.Psk;
-        options.AllowedPsks["web-01"] = web01Key;                          // one identity per sending host, its hex key
-        options.AllowedPsks["web-02"] = web02Key;                          // read from your secret store
-    })
+    .WithTrapper(t => t.ListenAnyIP(10051)
+        .AllowPeer(IPNetwork.Parse("10.0.0.0/8"))
+        .AllowPsk("web-01", web01Key)                                      // one identity per sending host, its key's bytes
+        .AllowPsk("web-02", web02Key))                                     // read from your secret store
     .Build();
 await relay.StartAsync();
 ```
 
-The builders of a passive agent, a proxy, and a listener take a peer's key as bytes: `AllowPsk("web-01", key)` adds it to
-`AllowedPsks` as hex. A listener that took only unencrypted connections, its default, then takes pre-shared-key ones only.
+The builders of a passive agent, a proxy, a listener and a push agent's trapper take a peer's key as bytes:
+`AllowPsk("web-01", key)` adds it to `AllowedPsks` as hex. A listener that took only unencrypted connections, its default,
+then takes pre-shared-key ones only.
 
 `Tls` holds a listener's credentials. Its `Mode` must stay `Unencrypted`:
 

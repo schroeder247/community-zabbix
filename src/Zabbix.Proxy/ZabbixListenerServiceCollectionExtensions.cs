@@ -38,7 +38,7 @@ public static class ZabbixListenerServiceCollectionExtensions
     /// <code language="csharp">
     /// Channel&lt;ZabbixValue&gt; values = Channel.CreateBounded&lt;ZabbixValue&gt;(10_000);
     /// builder.Services.AddZabbixListener("intake")
-    ///     .UseSocketTransport(10051)
+    ///     .ListenAnyIP(10051)
     ///     .AllowPeer(IPNetwork.Parse("10.0.0.0/8"))
     ///     .OnRequest(new ZabbixTrapper(values.Writer).Handler);
     /// </code>

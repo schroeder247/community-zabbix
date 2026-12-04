@@ -35,7 +35,7 @@ services.AddZabbixClient("smoke").WithEndpoint("http://127.0.0.1:9/api_jsonrpc.p
             return default;
         };
     });
-services.AddZabbixPushAgent("relay").WithTrapper(10099, o => o.AllowedPeers.Add("127.0.0.1")).AddServer("127.0.0.1:9");
+services.AddZabbixPushAgent("relay").WithTrapper(t => t.ListenAnyIP(10099).AllowPeer(IPAddress.Loopback)).AddServer("127.0.0.1:9");
 services.AddZabbixWireClient("smoke").WithServer("127.0.0.1:9").WithTimeout(TimeSpan.FromSeconds(5))
     .ConfigureResilience(resilience =>
     {
@@ -268,7 +268,7 @@ ZabbixPushAgentBuilder pushing = ZabbixPushAgent.CreateBuilder("smoke")
     .AddServer("127.0.0.1:9")
     .WithTimeout(TimeSpan.FromSeconds(5))
     .WithCompression()
-    .WithTrapper(10098, o => o.AllowedPeers.Add("127.0.0.1"))
+    .WithTrapper(t => t.ListenAnyIP(10098).AllowPeer(IPAddress.Loopback))
     .AddPoll(pending, TimeSpan.FromMinutes(1), (Counter counter) => counter.Value);
 pushing.Services.AddSingleton(new Counter(5));
 await using (ZabbixPushAgent relay = pushing.Build())

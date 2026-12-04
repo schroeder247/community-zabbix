@@ -514,7 +514,7 @@ public sealed class AdversarialHostTests
         await using AdversarialScriptedServer destination = await AdversarialScriptedServer.StartAsync((_, nth, frame) => nth == 0 ? release.Task : Task.FromResult(Taken(frame)));
         var builder = new HostApplicationBuilder(new HostApplicationBuilderSettings { DisableDefaults = true });
         builder.Services.AddZabbixPushAgent("adv")
-            .WithTrapper(0, o => { o.Address = "127.0.0.1"; o.AllowedPeers.Add("127.0.0.1"); })
+            .WithTrapper(t => t.Listen(IPAddress.Loopback, 0).AllowPeer(IPAddress.Loopback))
             .AddServer(new DnsEndPoint(destination.Node.Host, destination.Node.Port))
             .UseStore((_, _, _, _) => new AdversarialRowStore<ZabbixValue>(new ZabbixStorePolicy<ZabbixValue> { MaxItems = 1, FullMode = System.Threading.Channels.BoundedChannelFullMode.Wait }))
             .Configure(o => { o.Send.BatchSize = 1; o.Send.DrainTimeout = TimeSpan.FromSeconds(10); });

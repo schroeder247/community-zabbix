@@ -162,7 +162,8 @@ Channel<ZabbixValue> orders = Channel.CreateUnbounded<ZabbixValue>();
 await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("web-01")
     .AddServer("zbx-server-01")
     .AddSource(_ => orders.Reader)                                     // a channel your application writes to
-    .WithTrapper(10051, o => o.AllowedPeers.Add("10.0.0.0/8"))          // values from senders, with Community.Zabbix.Proxy
+    .WithTrapper(t => t.ListenAnyIP(10051)
+        .AllowPeer(IPNetwork.Parse("10.0.0.0/8")))                     // values from senders, with Community.Zabbix.Proxy
     .Build();
 ```
 
@@ -172,7 +173,7 @@ await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("web-01")
 | `AddPoll(interval, collect)` | A cycle for values known only at run time. `collect` returns one `ZabbixValue`, also asynchronously, or several. | A cycle that throws is logged (event 3005) and skipped. A poll holds up to 4,096 values for a reader that falls behind and drops the oldest (event 3006), so it keeps its cadence. |
 | `AddSource(services => …)` | Any `IAsyncEnumerable<ZabbixValue>`, or a `ChannelReader<ZabbixValue>` that ends by completion, made from the agent's container when it starts. | At stop the agent reads such a channel to its end rather than cutting it short. |
 | `AddMeter(meterNames)` | What the `Meter`s of your application record. | See [Send or answer your application's metrics](#send-or-answer-your-applications-metrics). |
-| `WithTrapper(port, …)` | Values from senders on a trapper port, or on an `IPEndPoint`'s address and port. It starts after the agent and stops before it. | It takes the `ZabbixListenerOptions` a proxy's trapper takes. See [Listeners](listeners.md). |
+| `WithTrapper(t => …)` | Values from senders, on the endpoints the trapper's `Listen…` verbs add. It starts after the agent and stops before it. | The trapper's builder takes the verbs a listener takes: `Listen…`, `AllowPeer`, `AllowPsk` and the connection verbs. `WithTrapper(port)` listens on every interface. See [Listeners](listeners.md). |
 
 A source that faults is logged (event 3002), and the others continue.
 

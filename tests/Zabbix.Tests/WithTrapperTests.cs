@@ -24,7 +24,7 @@ public sealed class WithTrapperTests
     {
         var services = new ServiceCollection();
         services.AddZabbixPushAgent("relay").AddServer("zbx-1")
-            .WithTrapper(0, o => { o.AllowedPeers.Add("127.0.0.1"); o.MaxConcurrentConnections = 5; })
+            .WithTrapper(t => t.AllowPeer(IPAddress.Loopback).Services.Configure<ZabbixListenerOptions>(t.Name, o => o.MaxConcurrentConnections = 5))
             .WithTrapper(Section(("Port", "10075"), ("MaxConcurrentConnections", "40")));
         using ServiceProvider provider = services.BuildValidated();
         ZabbixListenerOptions trapper = provider.GetRequiredService<IOptionsMonitor<ZabbixListenerOptions>>().Get("relay");

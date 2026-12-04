@@ -566,6 +566,12 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   `New-ZbxItemPrototype`, `New-ZbxDiscoveryRulePrototype`, `New-ZbxUserMacro` and `New-ZbxValueMap` take the template
   they create on by name, id or object (`New-ZbxItem -Template 'Web App' ...`), resolved in one `template.get` before the
   create. A piped template binds it by its `TemplateId`; `-TemplateId` is its alias.
+- **A push agent's trapper has a builder of its own.** `WithTrapper(t => t.ListenAnyIP(10051).AllowPeer(IPNetwork.Parse("10.0.0.0/8")).AllowPsk("relay", key))`
+  hands the delegate an `IZabbixTrapperBuilder`, with the agent's name and container. The trapper now takes the verbs a
+  listener takes: `Listen…`, `AllowPeer`, `AllowPsk`, and the connection verbs `WithPsk`, `WithCertificate` and
+  `WithTimeout`, which set what it presents to a sender and leave the agent's own connection alone.
+- **A loopback address the listener can't bind is logged.** When `ListenLocalhost` leaves out `::1` on a host without
+  IPv6, the listener writes one Warning, event 6010, that names the address and the error, as Kestrel does.
 
 ### Changed
 
@@ -1177,6 +1183,12 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   both is `ZabbixOwnerConflict`. `New-ZbxTemplateDashboard -TemplateId` is `-Template` the same way.
 - **Breaking: `Set-ZbxHostInterface -HostId` is `-Host`.** It moves an interface to a host given by name, id or object
   (property `HostReference`, aliases `Host` and `HostId`), as every id of a host now is in a `New-` or `Set-` request.
+- **Breaking:** a push agent's `WithTrapper(int, Action<ZabbixListenerOptions>)`, `WithTrapper(IPEndPoint)` and
+  `WithTrapper(IPEndPoint, Action<ZabbixListenerOptions>)` are gone. Write `WithTrapper(t => t.ListenAnyIP(port).AllowPeer(…))`,
+  or `t.Listen(endPoint)` for one address. `WithTrapper(int)` is `WithTrapper(t => t.ListenAnyIP(port))`, so it now
+  listens on IPv6 too, and `WithTrapper(IConfiguration)` is unchanged.
+- **A second `WithTrapper` adds endpoints.** An agent still has one trapper; a later call applies after the earlier one,
+  so its `Listen…` calls add endpoints to the same trapper.
 
 ### Known limitations
 

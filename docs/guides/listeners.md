@@ -20,7 +20,8 @@ settings alone. Only the connector endpoint runs in a web application.
 ```csharp
 await using ZabbixPushAgent relay = ZabbixPushAgent.CreateBuilder("relay")
     .AddServer("zbx-server-01")
-    .WithTrapper(10051, o => o.AllowedPeers.Add("10.0.0.0/8"))     // required: an empty list is refused
+    .WithTrapper(t => t.ListenAnyIP(10051)
+        .AllowPeer(IPNetwork.Parse("10.0.0.0/8")))                  // required: an empty list is refused
     .Build();
 await relay.StartAsync();
 ```
@@ -30,7 +31,8 @@ Values sent to port 10051 by anyone in `10.0.0.0/8` go into the agent's store an
 
 - It starts after the agent and stops before it, and goes with the agent.
 - What it reported as processed reaches the store before the agent drains, unless the drain window closes first (event 3008).
-- A later `WithTrapper` for the same agent sets up the same trapper, and the last call wins.
+- A later `WithTrapper` for the same agent sets up the same trapper. It applies after the earlier call, so its `Listen…` calls
+  add endpoints.
 
 Point `zabbix_sender` at a relay, and active agents at a [proxy](proxies.md). A trapper reads rows by host and key, which is how
 `zabbix_sender` names them. An active agent of 4.4 or later names its items by id, which only a proxy can resolve, because a proxy
@@ -41,11 +43,10 @@ holds the server's configuration. Its rows count as failed at a relay.
 Every listener fails closed: it needs a list of who may connect.
 
 ```csharp
-builder.WithTrapper(10051, o =>
-{
-    o.AllowedPeers.Add("10.0.0.0/8");                     // a CIDR block
-    o.AllowedPeers.Add("192.0.2.10, zbx-01.example");     // an address and a DNS name, comma-separated
-});
+builder.WithTrapper(t => t.ListenAnyIP(10051)
+    .AllowPeer(IPNetwork.Parse("10.0.0.0/8"))             // a CIDR block
+    .AllowPeer(IPAddress.Parse("192.0.2.10"))             // an address
+    .AllowPeer("zbx-01.example"));                        // a DNS name
 ```
 
 - `AllowedPeers` reads as Zabbix's `Server=` setting does: IP addresses, CIDR blocks, and DNS names, one per entry or
@@ -55,8 +56,9 @@ builder.WithTrapper(10051, o =>
   (event 6006).
 - An empty list is refused. `Build()`, and `StartAsync` on a listener you construct, throw `InvalidOperationException` saying
   what to set, and a host's validation at start throws `OptionsValidationException`.
-- The builders of a passive agent, a proxy, and a listener take its peers typed: `AllowPeer(IPNetwork.Parse("10.0.0.0/8"))`,
-  `AllowPeer(IPAddress)`, or `AllowPeer("zbx-01.example")` for a DNS name. Each call adds one entry.
+- The builders of a passive agent, a proxy, a listener and a push agent's trapper take its peers typed:
+  `AllowPeer(IPNetwork.Parse("10.0.0.0/8"))`, `AllowPeer(IPAddress)`, or `AllowPeer("zbx-01.example")` for a DNS name. Each
+  call adds one entry to `AllowedPeers`.
 
 Each connection is checked in this order, and then gets one framed request and its reply:
 
@@ -73,18 +75,17 @@ logged the same way, with the reason `timeout`.
 ## Accept encrypted connections
 
 ```csharp
-builder.WithTrapper(10051, o =>
-{
-    o.AllowedPeers.Add("10.0.0.0/8");
-    o.TlsAccept = ZabbixTlsAcceptModes.Psk;                                  // unencrypted connections are refused
-    o.AllowedPsks["web-01"] = File.ReadAllText("web-01.psk").Trim();       // identity to hex key, [ZabbixSecret]
-});
+builder.WithTrapper(t => t.ListenAnyIP(10051)
+    .AllowPeer(IPNetwork.Parse("10.0.0.0/8"))
+    .AllowPsk("web-01", Convert.FromHexString(File.ReadAllText("web-01.psk").Trim())));   // unencrypted connections are refused
 ```
 
 - For certificate mode, set `o.Tls = new ZabbixTlsOptions { CertificateFile = …, KeyFile = …, CaFile = … }`. Leave `Tls.Mode`
   unset, because `TlsAccept` decides.
-- The builders of a passive agent, a proxy, and a listener take a peer's key as bytes: `AllowPsk("web-01", key)` adds it to
-  `AllowedPsks` as hex. A listener that took only unencrypted connections, its default, then takes pre-shared-key ones only.
+- The builders of a passive agent, a proxy, a listener and a push agent's trapper take a peer's key as bytes:
+  `AllowPsk("web-01", key)` adds it to `AllowedPsks` as hex. A listener that took only unencrypted connections, its default,
+  then takes pre-shared-key ones only.
+- In options, `TlsAccept` says which protections are accepted and `AllowedPsks` maps an identity to its hex key.
 - A credential the accept set never uses, such as a key set while `TlsAccept` stays `Unencrypted`, fails validation.
 
 See [TLS and PSK](tls-and-psk.md), and [Security](../../SECURITY.md) for what the TLS checks and what it doesn't.
@@ -92,7 +93,7 @@ See [TLS and PSK](tls-and-psk.md), and [Security](../../SECURITY.md) for what th
 ## Set a listener's options
 
 A listener reads `ZabbixListenerOptions` once, at start. A configuration reload doesn't rebind a port or change a running listener's
-peers. A push agent's `WithTrapper` takes these options, and a proxy's are its `Trapper`.
+peers. A push agent's trapper's verbs write these options under the agent's name, and a proxy's are its `Trapper`.
 
 | Option | Default | Meaning |
 | --- | --- | --- |
@@ -279,15 +280,17 @@ Console.WriteLine(string.Join(", ", listener.LocalEndPoints));
 ```csharp
 builder.Services.AddZabbixPushAgent("relay")
     .AddServer("zbx-server-01")
-    .WithTrapper(10051, o => o.AllowedPeers.Add("10.0.0.0/8"));
+    .WithTrapper(t => t.ListenAnyIP(10051).AllowPeer(IPNetwork.Parse("10.0.0.0/8")));
 ```
 
 - The registration creates the same classes, and the host runs them: the trapper is a hosted service, registered after the agent,
   so it starts after it and stops before it. See [Agents](zabbix-agents.md#in-an-application-with-a-host).
-- An agent has one trapper. A later `WithTrapper` for the same agent sets it again, its port and settings applied after the
-  earlier call's.
-- An agent's `WithTrapper` takes a port, for every interface, or an `IPEndPoint` for one address:
-  `WithTrapper(new IPEndPoint(IPAddress.Loopback, 0))`.
+- An agent has one trapper. A later `WithTrapper` for the same agent applies after the earlier call, so its `Listen…` calls
+  add endpoints.
+- An agent's `WithTrapper(configure)` hands `configure` an `IZabbixTrapperBuilder`, with the agent's name and container. It takes
+  the `Listen…` verbs, `AllowPeer`, `AllowPsk`, and the connection verbs `WithPsk`, `WithCertificate` and `WithTimeout`, which
+  set what the trapper presents to a sender and leave the agent's own connection alone. `WithTrapper(port)` is
+  `WithTrapper(t => t.ListenAnyIP(port))`, and `WithTrapper(section)` binds a document row's `Trapper` section.
 - A proxy's trapper listens where the proxy builder's `Listen` verbs say, `.ListenAnyIP(10051).AllowPeer(…)`, and a `Listen`
   verb turns the trapper on. Its other options are the proxy options' `Trapper`, which `Configure` sets and the document row's
   `Trapper` section binds.
