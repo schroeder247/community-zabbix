@@ -153,9 +153,9 @@ the pack, the versions and the module install) run on Linux.
 over its diagnostics port as an agent does: its meter, its runtime's measures, its exit, and a dotnet-counters-style session
 beside the agent's; an ASP.NET Core one, compiled against the ASP.NET Core shared framework the tests run on, serves two routes
 through Kestrel. One of them reads a .NET 8 application's event counters, which needs a .NET 8 runtime installed beside the
-running one: CI's Linux leg installs the runtime alone (`dotnet-install.sh --runtime dotnet --channel 8.0`, no SDK) into the
-SDK's folder, and the test skips elsewhere, so the Linux floor counts it and the Windows and macOS floors don't. To run it on
-your machine, install a .NET 8 runtime into the folder of the SDK `global.json` pins.
+running one: every CI leg installs the runtime alone (`dotnet-install` with `--runtime dotnet --channel 8.0`, no SDK) into
+the SDK's folder, so the test executes on all three systems and each floor counts it. It skips where no .NET 8 runtime sits
+beside the running one. To run it on your machine, install a .NET 8 runtime into the folder of the SDK `global.json` pins.
 
 Apart from that PostgreSQL, the default run touches no external system. Every live test reads its servers from the
 environment below; when a variable is unset the test is skipped, with the remedy in the skip message.
