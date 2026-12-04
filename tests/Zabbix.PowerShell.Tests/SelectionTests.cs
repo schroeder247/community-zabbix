@@ -35,7 +35,7 @@ public sealed class SelectionTests
             Get-ZbxHost -Id 10084, 10085
             Get-ZbxHost 'Zabbix server', web01
             Get-ZbxHost 'web*' -Limit 5
-            Get-ZbxHost -Filter ([Community.Zabbix.ZabbixHostGetParameters]@{ Limit = 2 })
+            Get-ZbxHost -Filter ([Community.Zabbix.Requests.ZabbixHostGetParameters]@{ Limit = 2 })
             Get-ZbxHost
             """);
 

@@ -17,6 +17,15 @@ public sealed class ZabbixFormatPs1XmlTests
     private static readonly string SchemaPath = Path.Combine(AppContext.BaseDirectory, "schema", "zabbix-api.json");
     private static readonly string GeneratedFormatPath = Path.Combine(AppContext.BaseDirectory, "Community.Zabbix.format.ps1xml");
 
+    private static readonly HashSet<string> Sent = ZabbixNames.Sent(ApiDescription.Read(File.ReadAllText(SchemaPath)));
+
+    // A described type's full name: its Zabbix prefix, and the namespace the generator writes it into by its role.
+    internal static string FullName(string name)
+    {
+        string prefixed = name.StartsWith("Zabbix", StringComparison.Ordinal) ? name : "Zabbix" + name;
+        return ZabbixNames.NamespaceOf(prefixed, Sent) + "." + prefixed;
+    }
+
     [Fact]
     public void The_built_format_ps1xml_matches_a_fresh_regeneration_from_the_current_schema()
     {
@@ -42,7 +51,7 @@ public sealed class ZabbixFormatPs1XmlTests
         {
             FieldDescription? id = ZabbixCmdletEmitter.EntityIdField(services[read.Object!], read);
             if (id is null) continue;
-            string typeName = "Community.Zabbix." + (read.Name.StartsWith("Zabbix", StringComparison.Ordinal) ? read.Name : "Zabbix" + read.Name);
+            string typeName = FullName(read.Name);
             if (!tables.TryGetValue(typeName, out XElement? view))
             {
                 missing.Add(typeName);
@@ -73,7 +82,7 @@ public sealed class ZabbixFormatPs1XmlTests
         {
             string[] clocks = [.. type.Fields.Where(f => f.Kind == "clock").Select(f => f.Name)];
             if (clocks.Length == 0) continue;
-            string typeName = "Community.Zabbix." + (type.Name.StartsWith("Zabbix", StringComparison.Ordinal) ? type.Name : "Zabbix" + type.Name);
+            string typeName = FullName(type.Name);
             if (!views[typeName].Any()) violations.Add(typeName + ": no view");
             foreach (XElement view in views[typeName])
             {

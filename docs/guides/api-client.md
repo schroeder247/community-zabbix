@@ -33,6 +33,10 @@ foreach (ZabbixHost host in hosts)
 Never put a token in your source. Requests go through the platform's HTTP pipeline: `IHttpClientFactory` and the standard resilience
 handler.
 
+`using Community.Zabbix;` is the only `using` this needs. The requests, parameters, filters and searches a call fills
+(`ZabbixHostGetParameters`, `ZabbixHostCreateRequest`) are in `Community.Zabbix.Requests`. A lambda or a target-typed `new()`
+reaches them without naming them. Add `using Community.Zabbix.Requests;` only in a file that names one.
+
 ## Create a client
 
 Pass the frontend's address and an API token. You must dispose a client you construct. It behaves the same as one you

@@ -110,7 +110,7 @@ Remove-ZbxHost -Id 10084
   parameter. A `$null` value takes the field out of the request.
 - `Import-Csv` rows bind by column name, one object per row. A column for a yes-or-no field (`FollowRedirects`) or a switch (`ManualClose`)
   takes `True`, `False`, `1` or `0`; an empty cell leaves the field as it is, and other text is that row's error.
-- Hashtables bind as a cast (`[Community.Zabbix.ZabbixHostGroupCreateRequest]@{ name = 'Databases' }`), as an argument, and nested at any depth. A piped
+- Hashtables bind as a cast (`[Community.Zabbix.Requests.ZabbixHostGroupCreateRequest]@{ name = 'Databases' }`), as an argument, and nested at any depth. A piped
   hashtable binds nothing: pipe a `[pscustomobject]`, or splat the hashtable.
 
 ## Preview a change

@@ -17,6 +17,7 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
 {
     private readonly HashSet<string> _shipped = new(shipped, StringComparer.Ordinal);
     private readonly Dictionary<string, TypeDescription> _types = api.Types.ToDictionary(t => t.Name, StringComparer.Ordinal);
+    private readonly HashSet<string> _sent = ZabbixNames.Sent(api);
     private readonly Dictionary<string, EnumDescription> _enums = api.Enums.ToDictionary(e => e.Name, StringComparer.Ordinal);
     private readonly Dictionary<string, string> _jsonRoots = new(StringComparer.Ordinal);
     private readonly List<EmitProblem> _problems = [];
@@ -109,6 +110,10 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
 
     private static string Prefixed(string name) => name.StartsWith("Zabbix", StringComparison.Ordinal) ? name : "Zabbix" + name;
 
+    private string Qualified(string name) => ZabbixNames.Global(Prefixed(name), _sent);
+
+    private string NamespaceOf(string name) => ZabbixNames.NamespaceOf(name, _sent);
+
     private static string Member(string name) => CodeText.Identifier(s_reservedMembers.Contains(name) ? name + "Value" : name);
 
     // The description's sentences may carry <c>…</c>, <b>…</b> and <see cref="…"/>; anything else is escaped (CodeText).
@@ -116,8 +121,13 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
 
     private static string Lit(string value) => CodeText.Literal(value);
 
-    private static string Header(string range, string summary) =>
-        "// Emitted by Zabbix.Generator from the Zabbix " + range + " API description (schema/zabbix-api.json). Do not edit.\n#nullable enable\nnamespace Community.Zabbix;\n\n/// <summary>" + summary + "</summary>\n";
+    // A file in the root names the requests unqualified (a client's parameters, a cref), so it brings their namespace in.
+    private static string Header(string range, string summary, string ns = "Community.Zabbix") =>
+        Opening(range, ns) + "/// <summary>" + summary + "</summary>\n";
+
+    private static string Opening(string range, string ns = "Community.Zabbix") =>
+        "// Emitted by Zabbix.Generator from the Zabbix " + range + " API description (schema/zabbix-api.json). Do not edit.\n#nullable enable\nnamespace " + ns + ";\n\n"
+        + (ns == ZabbixNames.RequestsNamespace ? string.Empty : "using " + ZabbixNames.RequestsNamespace + ";\n\n");
 
     private static string Versioning(string? since, string? removed, string? replacement, string indent)
     {
@@ -182,14 +192,14 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
         if (kind.StartsWith("enum:", StringComparison.Ordinal))
         {
             string name = kind[5..];
-            if (_enums.ContainsKey(name)) return "global::Community.Zabbix." + Prefixed(name);
+            if (_enums.ContainsKey(name)) return Qualified(name);
             _problems.Add(new(ZabbixDiagnostics.Undeclared, $"'{kind}' names an enum the description does not declare", record, wire));
             return null;
         }
         if (kind.StartsWith("object:", StringComparison.Ordinal))
         {
             string name = kind[7..];
-            if (_types.ContainsKey(name)) return "global::Community.Zabbix." + Prefixed(name);
+            if (_types.ContainsKey(name)) return Qualified(name);
             _problems.Add(new(ZabbixDiagnostics.Undeclared, $"'{kind}' names a record the description does not declare", record, wire));
             return null;
         }
@@ -359,7 +369,7 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
     {
         string name = Prefixed(t.Name);
         RecordShape shape = RecordShape.Of(t);
-        var code = new StringBuilder(Header(api.Range, Doc(t.Summary, t.Name)));
+        var code = new StringBuilder(Header(api.Range, Doc(t.Summary, t.Name), NamespaceOf(Prefixed(t.Name))));
         EmitRecordDeclaration(code, t, name, shape);
         // the members first, so the constructors take exactly the required members the record declares
         var fields = new StringBuilder();
@@ -958,7 +968,7 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
         foreach (string record in _sendableBags.OrderBy(r => r, StringComparer.Ordinal))
         {
             code.Append("[assembly: global::System.Diagnostics.CodeAnalysis.SuppressMessage(\"Usage\", \"CA2227:Collection properties should be read only\", Justification = \"The caller's replaceable, null-by-default extension-data bag; System.Text.Json takes extension data only as a settable IDictionary.\", Scope = \"member\", Target = ")
-                .Append(Lit("~P:Community.Zabbix." + record + ".AdditionalFields")).Append(")]\n");
+                .Append(Lit("~P:" + NamespaceOf(record) + "." + record + ".AdditionalFields")).Append(")]\n");
         }
         return code.ToString();
     }
@@ -985,7 +995,7 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
     // name the values a caller most often wants.
     private string EmitMethodNames()
     {
-        var code = new StringBuilder("// Emitted by Zabbix.Generator from the Zabbix " + api.Range + " API description (schema/zabbix-api.json). Do not edit.\n#nullable enable\nnamespace Community.Zabbix;\n\n");
+        var code = new StringBuilder(Opening(api.Range));
         code.Append("public readonly partial struct ZabbixApiMethod\n{\n");
         var named = new HashSet<string>(StringComparer.Ordinal);
         foreach (ServiceDescription service in api.Services)
@@ -1027,7 +1037,7 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
                 string since = m.Since ?? service.Since ?? api.Oldest;
                 string? removed = m.Removed ?? service.Removed;
                 string min = m.MinUserType is int u
-                    ? userType is not null ? "(global::Community.Zabbix." + Prefixed(userType) + ")" + u.ToString(CultureInfo.InvariantCulture) : "(int?)" + u.ToString(CultureInfo.InvariantCulture)
+                    ? userType is not null ? "(" + Qualified(userType) + ")" + u.ToString(CultureInfo.InvariantCulture) : "(int?)" + u.ToString(CultureInfo.InvariantCulture)
                     : "null";
                 string method = Method(service, m);
                 string[] traits = [.. new[] { (m.IsRead, "Read"), (m.Idempotent, "Idempotent"), (m.RequiresAuthentication, "RequiresAuthentication") }
@@ -1762,7 +1772,7 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
     {
         if (service.Methods.FirstOrDefault(u => u.Name == "UpdateAsync" && u.Batch && u.Parameters.StartsWith("list:object:", StringComparison.Ordinal) && u.Result.StartsWith("ids:", StringComparison.Ordinal)) is not { } method) return null;
         if (!_types.TryGetValue(method.Parameters[12..], out TypeDescription? request)) return null;
-        return request.Fields.Where(f => f.Required).ToArray() is [{ Kind: "id" }] ? "global::Community.Zabbix." + Prefixed(request.Name) : null;
+        return request.Fields.Where(f => f.Required).ToArray() is [{ Kind: "id" }] ? Qualified(request.Name) : null;
     }
 
     // ----- aggregate and context ----------------------------------------------------------------------------
@@ -1794,7 +1804,7 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
     // overrides the property it needs.
     private string EmitClientProperties(EquatableArray<ServiceDescription> clients)
     {
-        var code = new StringBuilder("// Emitted by Zabbix.Generator from the Zabbix " + api.Range + " API description (schema/zabbix-api.json). Do not edit.\n#nullable enable\nnamespace Community.Zabbix;\n\n");
+        var code = new StringBuilder(Opening(api.Range));
         code.Append("public partial class ZabbixClient\n{\n");
         foreach (ServiceDescription s in clients)
         {
@@ -1808,7 +1818,7 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
 
     private string EmitContext()
     {
-        foreach (TypeDescription t in api.Types) Root("global::Community.Zabbix." + Prefixed(t.Name));
+        foreach (TypeDescription t in api.Types) Root(Qualified(t.Name));
         Root("string");
         Root("bool");
         Root("global::System.Text.Json.JsonElement");

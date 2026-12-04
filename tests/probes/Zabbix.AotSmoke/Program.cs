@@ -13,6 +13,7 @@ using System.Text.Json.Serialization.Metadata;
 using System.Threading.Channels;
 using Community.Zabbix;
 using Community.Zabbix.Listening;
+using Community.Zabbix.Requests;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;

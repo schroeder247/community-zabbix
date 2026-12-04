@@ -26,6 +26,7 @@ public sealed class RequestCompileTests
         using System.Threading;
         using System.Threading.Tasks;
         using Community.Zabbix;
+        using Community.Zabbix.Requests;
 
         """;
 

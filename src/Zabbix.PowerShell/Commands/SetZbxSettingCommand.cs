@@ -8,7 +8,7 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// <para type="synopsis">Updates the frontend's global settings (<c>settings.update</c>).</para>
 /// <para type="description">
 /// <c>-Request</c> is a <c>ZabbixSettingsUpdateRequest</c> carrying only the fields to change; cast it from a
-/// hashtable: <c>[Community.Zabbix.ZabbixSettingsUpdateRequest]@{ WorkPeriod = '1-5,09:00-18:00' }</c>. Every field
+/// hashtable: <c>[Community.Zabbix.Requests.ZabbixSettingsUpdateRequest]@{ WorkPeriod = '1-5,09:00-18:00' }</c>. Every field
 /// <c>settings.update</c> takes is a property of that type. Fields you leave out keep their current value. With
 /// <c>-PassThru</c>, writes the settings as read back after the update. Supports <c>-WhatIf</c>/<c>-Confirm</c> (ConfirmImpact Medium).
 /// </para>

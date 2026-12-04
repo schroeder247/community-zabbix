@@ -237,7 +237,7 @@ The module implements the verdicts above:
   `ZabbixTypesEmitter`) that the manifest loads through `TypesToProcess`. The records are `Zabbix.Api`'s generated
   output, so the registration lives in the module's types file, not in a `[TypeConverter]` attribute on the records.
   PowerShell's own parameter binder calls the converter for `-Filter`, a record-typed parameter, a nested record list
-  and a `[Community.Zabbix.ZabbixHostCreateRequest]@{…}` cast; no cmdlet calls a binder. `-Filter` is the entity's typed
+  and a `[Community.Zabbix.Requests.ZabbixHostCreateRequest]@{…}` cast; no cmdlet calls a binder. `-Filter` is the entity's typed
   `*GetParameters` record, to which a hashtable binds through the converter.
 - **Inside the converter.** `ZabbixJsonBinder` remaps keys to wire names recursively, by C# name or `JsonPropertyName`,
   refuses a key the contract does not know with `ArgumentException`, and deserializes once through the SDK's JSON

@@ -44,6 +44,22 @@ public sealed partial class ModuleShapeTests
     }
 
     [Fact]
+    public void Importing_the_modules_adds_no_type_accelerator()
+    {
+        // ADR 0021 §2: a script casts with the full name ([Community.Zabbix.Requests.ZabbixHostCreateRequest]). An
+        // accelerator is process-wide state that outlives the module, added through an engine type that isn't public API.
+        using Shell shell = Shell.Open();
+
+        Run run = shell.Invoke("""
+            [psobject].Assembly.GetType('System.Management.Automation.TypeAccelerators')::Get.GetEnumerator() |
+                Where-Object { $_.Value.Namespace -like 'Community.Zabbix*' } | ForEach-Object Key
+            """);
+
+        Assert.Empty(run.Errors);
+        Assert.Empty(run.Output);
+    }
+
+    [Fact]
     public void The_readmes_count_the_cmdlets_each_module_exports()
     {
         // The numbers a reader sees first: the module README's table and total, its reference-page count, and the

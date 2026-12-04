@@ -437,7 +437,7 @@ public sealed class ParameterShapeTests
             value = Nullable.GetUnderlyingType(value) ?? value;
             if (value.IsGenericType && value.GetGenericTypeDefinition() == typeof(ZabbixReference<>)) return "Reference";
             if (value.IsEnum && value.Namespace == "Community.Zabbix") return "Enum";
-            return value.Namespace == "Community.Zabbix" && (value.Name.EndsWith("Request", StringComparison.Ordinal) || value.Name.EndsWith("GetParameters", StringComparison.Ordinal)) ? "Record" : value.Name;
+            return value.Namespace == "Community.Zabbix.Requests" && (value.Name.EndsWith("Request", StringComparison.Ordinal) || value.Name.EndsWith("GetParameters", StringComparison.Ordinal)) ? "Record" : value.Name;
         }
 
         string[] split = [.. Parameters()
@@ -536,8 +536,8 @@ public sealed class ParameterShapeTests
                 case "ZabbixSetCmdlet`2": return arguments[1];
                 case "ZabbixSingletonSetCmdlet`1": return arguments[0];
                 case "ZabbixNewCmdlet`1":
-                    string entity = arguments[0].FullName!;
-                    string name = (entity.EndsWith("Record", StringComparison.Ordinal) ? entity[..^"Record".Length] : entity) + "CreateRequest";
+                    string entity = arguments[0].Name;
+                    string name = "Community.Zabbix.Requests." + (entity.EndsWith("Record", StringComparison.Ordinal) ? entity[..^"Record".Length] : entity) + "CreateRequest";
                     return arguments[0].Assembly.GetType(name) ?? throw new InvalidOperationException($"{cmdlet.Name}: no {name}");
             }
         }

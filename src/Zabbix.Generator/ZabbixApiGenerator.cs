@@ -47,13 +47,16 @@ public sealed class ZabbixApiGenerator : IIncrementalGenerator
     internal static EquatableArray<string> ShippedMembers(ImmutableArray<string> texts)
     {
         const string Prefix = "Community.Zabbix.";
+        const string Requests = ZabbixNames.RequestsNamespace + ".";
         var members = new SortedSet<string>(StringComparer.Ordinal);
         foreach (string text in texts)
         {
             foreach (string line in text.Split('\n'))
             {
                 int getter = line.IndexOf(".get -> ", StringComparison.Ordinal);
-                if (line.StartsWith(Prefix, StringComparison.Ordinal) && getter > Prefix.Length) members.Add(line.Substring(Prefix.Length, getter - Prefix.Length));
+                // a request's line names its namespace too (Community.Zabbix.Requests.), and the emitter keys a member by type name alone
+                int start = line.StartsWith(Requests, StringComparison.Ordinal) ? Requests.Length : Prefix.Length;
+                if (line.StartsWith(Prefix, StringComparison.Ordinal) && getter > start) members.Add(line.Substring(start, getter - start));
             }
         }
         return new([.. members]);

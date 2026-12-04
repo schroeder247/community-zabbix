@@ -12,6 +12,10 @@ internal static class Waivers
 {
     public static IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> ByRule { get; } = new Dictionary<string, IReadOnlyDictionary<string, string>>(StringComparer.Ordinal)
     {
+        ["Every_map_extension_and_create_builder_lives_in_the_root_namespace"] = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["Community.Zabbix.Listening.ZabbixListener.CreateBuilder"] = "ADR 0019 §3, which moves the listener a caller constructs to the root",
+        },
     };
 
     /// <summary>The rule's offenders less its waivers, plus every waiver that no longer matches an offender (stale).</summary>

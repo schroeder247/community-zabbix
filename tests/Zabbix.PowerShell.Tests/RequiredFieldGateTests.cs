@@ -121,7 +121,7 @@ public sealed class RequiredFieldGateTests
         using Shell shell = Shell.Open();
 
         Run run = shell.Invoke("""
-            $c = [Community.Zabbix.ZabbixActionFilterConditionRequest]@{ conditiontype = 1; value = '10084' }
+            $c = [Community.Zabbix.Requests.ZabbixActionFilterConditionRequest]@{ conditiontype = 1; value = '10084' }
             [System.Text.Json.JsonSerializer]::Serialize($c, $c.GetType(), [Community.Zabbix.ZabbixJson]::Options)
             """);
 

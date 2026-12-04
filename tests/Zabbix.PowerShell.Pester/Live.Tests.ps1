@@ -75,7 +75,7 @@ Describe 'Community.Zabbix module against <_.Label> (<_.Url>)' -ForEach $servers
         }
 
         It 'takes the typed get parameters' {
-            $filter = [Community.Zabbix.ZabbixHostGetParameters]@{ Limit = 1 }
+            $filter = [Community.Zabbix.Requests.ZabbixHostGetParameters]@{ Limit = 1 }
             @(Get-ZbxHost -Filter $filter).Count | Should -Be 1
         }
 
@@ -206,7 +206,7 @@ Describe 'Community.Zabbix module against <_.Label> (<_.Url>)' -ForEach $servers
 
         It 'sends a pscustomobject stream through Send-ZbxData and reads every clock back to the nanosecond' {
             if (-not $server.ServerPort) { Set-ItResult -Skipped -Because "ZABBIX_TEST_TRAPPERS has no $($server.Label) trapper" }
-            $item = Get-ZbxItem -Filter ([Community.Zabbix.ZabbixItemGetParameters]@{ HostIds = @($created.HostId); Filter = @{ key_ = 'zbxtest.float' } })
+            $item = Get-ZbxItem -Filter ([Community.Zabbix.Requests.ZabbixItemGetParameters]@{ HostIds = @($created.HostId); Filter = @{ key_ = 'zbxtest.float' } })
             # The trapper learns of a new item at its next configuration sync: send a probe until it is taken. Until then the
             # server answers "processed: 0; failed: 1" for the unknown item, which Send-ZbxData reports as a warning: the
             # probe's expected refusals, silenced here.
@@ -218,7 +218,7 @@ Describe 'Community.Zabbix module against <_.Label> (<_.Url>)' -ForEach $servers
 
             @($response).Count | Should -Be 1 -Because 'the stream is one batch (End), not a send per record'
             $response.Processed | Should -Be 3
-            $read = [Community.Zabbix.ZabbixHistoryGetParameters]@{ History = 'Float'; ItemIds = @($item.ItemId); TimeFrom = [int]$second }
+            $read = [Community.Zabbix.Requests.ZabbixHistoryGetParameters]@{ History = 'Float'; ItemIds = @($item.ItemId); TimeFrom = [int]$second }
             $history = Wait-Live { $h = @(Get-ZbxHistory -Filter $read -SortField clock, ns -SortOrder Ascending); if ($h.Count -ge 3) { , $h } } 'three values in history.get'
             # A public time holds 100 ns ticks, so the ticks within the second are what -Ns set.
             @($history | ForEach-Object { '{0}.{1:D7}={2}' -f $_.Clock.ToUnixTimeSeconds(), ($_.Clock.UtcTicks % 10000000), $_.Value }) | Should -Be @(
@@ -233,7 +233,7 @@ Describe 'Community.Zabbix module against <_.Label> (<_.Url>)' -ForEach $servers
             $item = Get-ZbxHost $hostName | New-ZbxItem -Name "$run-history" -Key 'zbxtest.history' -Type Trapper -ValueType Float -TrapperHosts '0.0.0.0/0,::/0' -Force -ErrorAction Stop
             # The trapper takes the item after its next configuration sync: resend until it is processed.
             Wait-Live { $r = Send-ZbxData -HostName $hostName -Key 'zbxtest.history' -Value '2.5' -Confirm:$false -WarningAction SilentlyContinue -ErrorAction SilentlyContinue; if ($r.Processed -eq 1) { $r } } 'the trapper to know zbxtest.history' | Out-Null
-            $read = [Community.Zabbix.ZabbixHistoryGetParameters]@{ History = 'Float'; ItemIds = @($item.ItemId) }
+            $read = [Community.Zabbix.Requests.ZabbixHistoryGetParameters]@{ History = 'Float'; ItemIds = @($item.ItemId) }
             $typed = Wait-Live { $h = @(Get-ZbxHistory -Filter $read); if ($h.Count -gt 0) { , $h } } 'a value in history.get'
 
             @($item | Get-ZbxHistory).Count | Should -Be $typed.Count

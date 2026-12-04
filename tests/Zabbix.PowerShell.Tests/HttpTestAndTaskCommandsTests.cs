@@ -301,8 +301,8 @@ public sealed class HttpTestAndTaskCommandsTests
         shell.Connect(server);
 
         Run run = shell.Invoke("""
-            $request = [Community.Zabbix.ZabbixTaskRequest]::new()
-            $itemProp = [Community.Zabbix.ZabbixTaskRequest].GetProperty('ItemId')
+            $request = [Community.Zabbix.Requests.ZabbixTaskRequest]::new()
+            $itemProp = [Community.Zabbix.Requests.ZabbixTaskRequest].GetProperty('ItemId')
             $itemProp.SetValue($request, [ulong]'100084')
             New-ZbxTask -Type CheckNow -Request $request -Confirm:$false
             """);

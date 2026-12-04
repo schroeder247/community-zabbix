@@ -86,7 +86,7 @@ internal sealed partial class ZabbixApiEmitter
             ZabbixTypedFields.ItemKey => ("global::Community.Zabbix.ZabbixItemKey", Entries + ".Of(" + local + ", static value => value.ToString())", Texts("global::Community.Zabbix.ZabbixItemKey")),
             ZabbixTypedFields.Peers => ("string", Entries + ".Of(" + local + ")", Entries + ".Texts(wireValue)"),
             _ when kind.StartsWith("enum:", StringComparison.Ordinal) && _enums.ContainsKey(kind[5..])
-                => ("global::Community.Zabbix." + Prefixed(kind[5..]), Entries + ".Of(" + local + ", static value => (long)value)", Numbers("static number => (global::Community.Zabbix." + Prefixed(kind[5..]) + ")number")),
+                => (Qualified(kind[5..]), Entries + ".Of(" + local + ", static value => (long)value)", Numbers("static number => (" + Qualified(kind[5..]) + ")number")),
             _ => null,
         };
     }
@@ -119,7 +119,7 @@ internal sealed partial class ZabbixApiEmitter
         const string Untyped = "global::Community.Zabbix.ZabbixGetFields";
         if (!get.GetParameters || !get.Name.EndsWith("GetParameters", StringComparison.Ordinal) || ModelOf(get) is not { } model) return Untyped;
         string name = Prefixed(get.Name[..^"Parameters".Length]) + (search ? "Search" : "Filter");
-        return ConditionMembers(get, model, name, search).Count > 0 ? "global::Community.Zabbix." + name : Untyped;
+        return ConditionMembers(get, model, name, search).Count > 0 ? ZabbixNames.Global(name, _sent) : Untyped;
     }
 
     // A record's fields, each a ZabbixField<TRecord> under its member's name; a clock folded with its nanoseconds
@@ -128,7 +128,7 @@ internal sealed partial class ZabbixApiEmitter
     {
         string record = Prefixed(model.Name);
         string name = record + "Fields";
-        string type = "global::Community.Zabbix.ZabbixField<global::Community.Zabbix." + record + ">";
+        string type = "global::Community.Zabbix.ZabbixField<" + ZabbixNames.Global(record, _sent) + ">";
         string first = Member(model.Fields.Length > 0 ? model.Fields[0].Name : "Id");
         var code = new StringBuilder(Header(api.Range,
             "The fields of <see cref=\"" + record + "\"/>, under their C# names, for a get's <c>output</c>, a <c>select</c> option that returns the record, and its sort: <c>Output = [" + name + "." + first + "]</c>."));
@@ -192,7 +192,7 @@ internal sealed partial class ZabbixApiEmitter
             ? "The <c>search</c> of <c>" + method + "</c> by field: each member set is one pattern its field must contain (<see cref=\"" + parameters + ".StartSearch\"/>, <see cref=\"" + parameters + ".SearchWildcardsEnabled\"/> and <see cref=\"" + parameters + ".SearchByAny\"/> say how)."
             : "The <c>filter</c> of <c>" + method + "</c> by field, typed as <see cref=\"" + record + "\"/> types it: each member set is one condition, met when the field holds one of its values.";
         const string Pair = "global::System.Collections.Generic.KeyValuePair<string, global::Community.Zabbix.ZabbixFieldValue>";
-        var code = new StringBuilder(Header(api.Range, summary));
+        var code = new StringBuilder(Header(api.Range, summary, NamespaceOf(name)));
         code.Append(Suppress("Naming", "CA1710:Identifiers should have correct suffix", "The API's own word for the parameter it fills (filter, search); the dictionary is the shape the parameter is sent in, not what the type is.")).Append('\n');
         code.Append("public sealed record ").Append(name).Append(" : global::Community.Zabbix.ZabbixGetConditions\n{\n");
         code.Append("    /// <summary>Initializes conditions with nothing set.</summary>\n    public ").Append(name).Append("()\n    {\n    }\n\n");

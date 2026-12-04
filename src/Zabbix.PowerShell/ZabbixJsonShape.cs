@@ -225,7 +225,7 @@ internal static class ZabbixJsonShape
     // A type the SDK's one source-generated contract knows (a request, a record, ZabbixOutput, an SDK enum with its own
     // converter...), except the JSON-native shapes the walk above already writes (string, the numbers, collections).
     private static JsonTypeInfo? Contract(Type type)
-        => type.Namespace is "Community.Zabbix" && ZabbixContracts.TryFind(type, out JsonTypeInfo? contract) ? contract : null;
+        => type.Namespace is "Community.Zabbix" or "Community.Zabbix.Requests" && ZabbixContracts.TryFind(type, out JsonTypeInfo? contract) ? contract : null;
 
     // A PSObject wrapping anything but the [pscustomobject] marker is its base object (PowerShell's own unwrap); the
     // marker's data lives in the PSObject's own members, so that one stays wrapped.

@@ -20,6 +20,8 @@ The [ClientTests sample](../../samples/README.md) runs each of these as xunit te
 constructor for a fake, and their members are virtual. Override the members your code calls:
 
 ```csharp
+using Community.Zabbix.Requests;   // the override names the parameters type
+
 ZabbixClient zabbix = new FakeZabbix();
 IReadOnlyList<ZabbixHost> hosts = await zabbix.Hosts.GetAsync(q => q.Output = [ZabbixHostFields.HostName]);
 double load = await zabbix.Hosts["web-01"].GetLastAsync(ZabbixItemKeys.Cpu.Load());

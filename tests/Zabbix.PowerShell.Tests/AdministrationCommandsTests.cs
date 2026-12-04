@@ -30,7 +30,7 @@ public sealed class AdministrationCommandsTests
         using Shell shell = Shell.Open();
         shell.Connect(server);
 
-        Run run = shell.Invoke("""Set-ZbxSetting ([Community.Zabbix.ZabbixSettingsUpdateRequest]@{ WorkPeriod = '1-5,09:00-18:00' })""");
+        Run run = shell.Invoke("""Set-ZbxSetting ([Community.Zabbix.Requests.ZabbixSettingsUpdateRequest]@{ WorkPeriod = '1-5,09:00-18:00' })""");
 
         Assert.Empty(run.Errors);
         JsonElement request = Assert.Single(server.ParamsOf("settings.update"));
@@ -64,7 +64,7 @@ public sealed class AdministrationCommandsTests
         shell.Connect(server);
 
         Run run = shell.Invoke("""
-            Test-ZbxUserDirectory ([Community.Zabbix.ZabbixUserDirectoryTestRequest]@{
+            Test-ZbxUserDirectory ([Community.Zabbix.Requests.ZabbixUserDirectoryTestRequest]@{
                 Host = 'ldap.example'; Port = '389'; BaseDN = 'dc=example'; SearchAttribute = 'uid'
                 TestUserName = 'probe'; TestPassword = 'secret'
             })

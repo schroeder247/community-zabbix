@@ -27,7 +27,7 @@ LONG DESCRIPTION
     names:
 
         Get-ZbxHost -Filter @{ filter = @{ status = 1 }; limit = 20 }
-        Get-ZbxItem -Filter ([Community.Zabbix.ZabbixItemGetParameters]@{ HostIds = '10084' })
+        Get-ZbxItem -Filter ([Community.Zabbix.Requests.ZabbixItemGetParameters]@{ HostIds = '10084' })
 
     A key that names a field of the object rather than a .get parameter
     goes into the API's filter (@{ host = 'web-01' } sends filter.host);

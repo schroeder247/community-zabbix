@@ -26,6 +26,46 @@ internal static class ZabbixNames
 
     private static readonly Vocabulary s_words = Vocabulary.Load();
 
+    /// <summary>The namespace of what a caller reaches through a lambda or a target-typed <c>new</c> (ADR 0021).</summary>
+    public const string RequestsNamespace = "Community.Zabbix.Requests";
+
+    /// <summary>
+    /// What a caller sends, by role in the description, each name with its <c>Zabbix</c> prefix: a method's request and
+    /// the records nested in it (<c>request</c>, <c>nested-request</c>), a get's parameters (<c>get</c>), and each get's
+    /// typed filter and search (<c>Zabbix{Object}GetFilter</c>, <c>Zabbix{Object}GetSearch</c>). What a server returns
+    /// (<c>read</c>, <c>nested-read</c>) is not here, whatever its name ends with (<c>ZabbixActionReadFilter</c>).
+    /// </summary>
+    /// <param name="api">The description.</param>
+    public static HashSet<string> Sent(ApiDescription api)
+    {
+        var sent = new HashSet<string>(StringComparer.Ordinal);
+        foreach (TypeDescription type in api.Types.Where(t => t.Role is "request" or "nested-request" or "get"))
+        {
+            string name = Prefixed(type.Name);
+            sent.Add(name);
+            if (type.Role != "get" || !type.GetParameters || !name.EndsWith("GetParameters", StringComparison.Ordinal)) continue;
+            string stem = name[..^"Parameters".Length];
+            sent.Add(stem + "Filter");
+            sent.Add(stem + "Search");
+        }
+        return sent;
+    }
+
+    /// <summary>
+    /// The namespace a generated type is written into: <see cref="RequestsNamespace"/> for what a caller sends
+    /// (<see cref="Sent"/>), and <c>Community.Zabbix</c> for everything else.
+    /// </summary>
+    /// <param name="name">The type's name, with its <c>Zabbix</c> prefix.</param>
+    /// <param name="sent">The description's <see cref="Sent"/> types.</param>
+    public static string NamespaceOf(string name, ISet<string> sent) => sent.Contains(name) ? RequestsNamespace : "Community.Zabbix";
+
+    /// <summary>A generated type's name as emitted code writes it, <c>global::</c> and its namespace before it.</summary>
+    /// <param name="name">The type's name, with its <c>Zabbix</c> prefix.</param>
+    /// <param name="sent">The description's <see cref="Sent"/> types.</param>
+    public static string Global(string name, ISet<string> sent) => "global::" + NamespaceOf(name, sent) + "." + name;
+
+    private static string Prefixed(string name) => name.StartsWith("Zabbix", StringComparison.Ordinal) ? name : "Zabbix" + name;
+
     /// <summary>
     /// The extractor's name for <paramref name="wire"/> (<c>merge.py</c> <c>pascal</c>): each part capitalised, a
     /// trailing <c>id</c>/<c>ids</c> split off. <c>tls_psk_identity</c> → <c>TlsPskIdentity</c>,

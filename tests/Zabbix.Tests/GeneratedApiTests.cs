@@ -167,7 +167,7 @@ public sealed class GeneratedApiTests
     public void A_sentence_that_writes_an_entity_keeps_its_markup()
     {
         System.Xml.Linq.XDocument xml = System.Xml.Linq.XDocument.Load(Path.ChangeExtension(typeof(ZabbixHistoryGetParameters).Assembly.Location, ".xml"));
-        System.Xml.Linq.XElement summary = xml.Descendants("member").Single(member => (string?)member.Attribute("name") == "P:Community.Zabbix.ZabbixHistoryGetParameters.MaxValueSize").Element("summary")!;
+        System.Xml.Linq.XElement summary = xml.Descendants("member").Single(member => (string?)member.Attribute("name") == "P:Community.Zabbix.Requests.ZabbixHistoryGetParameters.MaxValueSize").Element("summary")!;
 
         Assert.Contains(summary.Elements("c"), code => code.Value == "ZabbixOptional<int>.Null");
     }
@@ -753,7 +753,7 @@ public sealed class GeneratedApiTests
             .Select(t => t.Name)];
 
         Assert.NotEmpty(gets);
-        Assert.All(gets, get => Assert.NotNull(api.GetType("Community.Zabbix.Zabbix" + get[..^"Parameters".Length] + "Filter")));
+        Assert.All(gets, get => Assert.NotNull(api.GetType("Community.Zabbix.Requests.Zabbix" + get[..^"Parameters".Length] + "Filter")));
         Assert.All(description.Services.Where(s => s.Model is not null && gets.Any(g => description.Types.Any(t => t.Name == g && t.Object == s.Object))),
             service => Assert.NotNull(api.GetType("Community.Zabbix.Zabbix" + service.Model + "Fields")));
     }
@@ -830,7 +830,10 @@ public sealed class GeneratedApiTests
     [InlineData("ZabbixDiscoveryRuleDiscoveryData")]
     [InlineData("ZabbixHostPrototypeDiscoveryData")]
     public void A_per_object_copy_of_a_shared_record_is_not_part_of_the_model(string name)
-        => Assert.Null(typeof(ZabbixTag).Assembly.GetType("Community.Zabbix." + name));
+    {
+        Assert.Null(typeof(ZabbixTag).Assembly.GetType("Community.Zabbix." + name));
+        Assert.Null(typeof(ZabbixTag).Assembly.GetType("Community.Zabbix.Requests." + name));
+    }
 
     [Fact]
     public void A_read_tag_becomes_the_request_that_sets_it_again()
@@ -1795,6 +1798,88 @@ public sealed class GeneratedApiTests
     private const int EnumsWithoutASentence = 144;
 
     /// <summary>
+    /// The namespace goes by role (ADR 0021 §2): every record a method takes as its request or parameters, the filter and
+    /// search of those parameters, and every record reachable only from them, is in <c>Community.Zabbix.Requests</c>;
+    /// every record a method returns, and every record reachable from one, is in <c>Community.Zabbix</c>, whatever its name
+    /// ends with. Nothing else, from any library, is in <c>Community.Zabbix.Requests</c>.
+    /// </summary>
+    [Fact]
+    public void A_record_s_namespace_is_its_role_what_a_method_takes_one_level_down_and_what_it_returns_in_the_root()
+    {
+        (HashSet<Type> taken, HashSet<Type> returned) = RecordsByRole();
+        Type[] declared = [.. typeof(ZabbixHost).Assembly.GetExportedTypes().Where(type => type.Namespace == "Community.Zabbix.Requests")];
+
+        Assert.True(taken.Count > 600, $"only {taken.Count} records are taken: the walk no longer finds the requests");
+        Assert.Empty(taken.Where(type => type.Namespace != "Community.Zabbix.Requests").Select(type => type.FullName));
+        Assert.Empty(returned.Where(type => type.Namespace != "Community.Zabbix").Select(type => type.FullName));
+        Assert.Empty(declared.Except(taken).Select(type => type.FullName));
+        Assert.Empty(Conformance.Libraries.PublicTypes
+            .Where(type => type.Assembly != typeof(ZabbixHost).Assembly && type.Namespace == "Community.Zabbix.Requests")
+            .Select(type => type.FullName));
+    }
+
+    [Theory]
+    [InlineData("ZabbixHostCreateRequest", "Community.Zabbix.Requests")]
+    [InlineData("ZabbixHostGetFilter", "Community.Zabbix.Requests")]
+    [InlineData("ZabbixActionReadFilter", "Community.Zabbix")]
+    [InlineData("ZabbixTaskRecordRequest", "Community.Zabbix")]
+    public void A_record_named_like_a_request_is_where_its_role_puts_it(string name, string expected)
+    {
+        (HashSet<Type> taken, HashSet<Type> returned) = RecordsByRole();
+        Type type = Assert.Single(taken.Concat(returned), type => type.Name == name);
+
+        Assert.Equal(expected, type.Namespace);
+    }
+
+    // The records each method takes and returns, by the description, and every record reachable from them through
+    // their properties; a record reachable from both is returned. A ZabbixOutput or a ZabbixSort names a read record
+    // without carrying one, so only arrays, nullables and the BCL's generics are looked through.
+    private static (HashSet<Type> Taken, HashSet<Type> Returned) RecordsByRole()
+    {
+        ApiDescription description = ApiDescription.Read(File.ReadAllText(SchemaPath));
+        Assembly api = typeof(ZabbixHost).Assembly;
+        Dictionary<string, Type> records = api.GetExportedTypes().Where(type => !type.IsEnum && !type.IsGenericType).ToDictionary(type => type.Name, StringComparer.Ordinal);
+        Type? Record(string kind)
+        {
+            int at = kind.LastIndexOf("object:", StringComparison.Ordinal);
+            if (at < 0) return null;
+            string name = kind[(at + "object:".Length)..];
+            return records.GetValueOrDefault(name.StartsWith("Zabbix", StringComparison.Ordinal) ? name : "Zabbix" + name);
+        }
+        MethodDescription[] methods = [.. description.Services.SelectMany(service => service.Methods)];
+        IEnumerable<Type> takenRoots = methods.Select(method => Record(method.Parameters)).OfType<Type>()
+            .SelectMany(parameters => new[] { parameters, parameters.GetProperty("Filter")?.PropertyType, parameters.GetProperty("Search")?.PropertyType })
+            .OfType<Type>();
+        HashSet<Type> returned = Reachable(methods.Select(method => Record(method.Result)).OfType<Type>(), records);
+        HashSet<Type> taken = Reachable(takenRoots, records);
+        taken.ExceptWith(returned);
+        return (taken, returned);
+    }
+
+    private static HashSet<Type> Reachable(IEnumerable<Type> roots, Dictionary<string, Type> records)
+    {
+        var seen = new HashSet<Type>();
+        var pending = new Stack<Type>(roots.Where(root => records.ContainsValue(root)));
+        while (pending.TryPop(out Type? type))
+        {
+            if (!seen.Add(type)) continue;
+            foreach (PropertyInfo property in type.GetProperties(BindingFlags.Public | BindingFlags.Instance))
+                foreach (Type held in Held(property.PropertyType))
+                    if (records.TryGetValue(held.Name, out Type? record) && record == held) pending.Push(record);
+        }
+        return seen;
+
+        static IEnumerable<Type> Held(Type type)
+        {
+            if (type.IsArray) return Held(type.GetElementType()!);
+            if (Nullable.GetUnderlyingType(type) is { } underlying) return Held(underlying);
+            if (type.IsGenericType && type.Namespace?.StartsWith("System", StringComparison.Ordinal) == true)
+                return type.GetGenericArguments().SelectMany(Held);
+            return [type];
+        }
+    }
+
+    /// <summary>
     /// CA2227 is answered for a family in one counted place: every public record with a settable <c>AdditionalFields</c>
     /// bag, and only those, is named in <c>ZabbixApiSuppressions.g.cs</c>; no record suppresses it on its own.
     /// </summary>
@@ -1804,7 +1889,7 @@ public sealed class GeneratedApiTests
         var emitter = new ZabbixApiEmitter(ApiDescription.Read(File.ReadAllText(SchemaPath)));
         EquatableArray<GeneratedSource> models = emitter.Emit(ZabbixApiPart.Models, TestContext.Current.CancellationToken).Files;
         string place = models.Single(file => file.Name == "ZabbixApiSuppressions.g.cs").Code;
-        string[] named = [.. System.Text.RegularExpressions.Regex.Matches(place, "~P:Community\\.Zabbix\\.(\\w+)\\.AdditionalFields").Select(match => match.Groups[1].Value).Order(StringComparer.Ordinal)];
+        string[] named = [.. System.Text.RegularExpressions.Regex.Matches(place, "~P:Community\\.Zabbix\\.(?:Requests\\.)?(\\w+)\\.AdditionalFields").Select(match => match.Groups[1].Value).Order(StringComparer.Ordinal)];
         string[] settable = [.. typeof(ZabbixHost).Assembly.GetExportedTypes()
             .Where(type => type.GetProperty("AdditionalFields") is { CanWrite: true, SetMethod.IsPublic: true })
             .Select(type => type.Name).Order(StringComparer.Ordinal)];

@@ -11,7 +11,7 @@ namespace Community.Zabbix.PowerShell;
 /// <summary>
 /// Converts a <see cref="Hashtable"/>, an <see cref="OrderedDictionary"/> or a <c>[pscustomobject]</c> to any SDK
 /// request, parameters or nested record type, so PowerShell's own parameter binder can bind
-/// <c>[Community.Zabbix.ZabbixHostCreateRequest]@{ host = 'h' }</c> or a bare hashtable to a record-typed parameter, at any
+/// <c>[Community.Zabbix.Requests.ZabbixHostCreateRequest]@{ host = 'h' }</c> or a bare hashtable to a record-typed parameter, at any
 /// nesting depth.
 /// </summary>
 /// <remarks>

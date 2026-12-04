@@ -12,7 +12,7 @@
   <ViewDefinitions>
     <View>
       <Name>ZabbixNetworkDiscoveryCheckRequest.List</Name>
-      <ViewSelectedBy><TypeName>Community.Zabbix.ZabbixNetworkDiscoveryCheckRequest</TypeName></ViewSelectedBy>
+      <ViewSelectedBy><TypeName>Community.Zabbix.Requests.ZabbixNetworkDiscoveryCheckRequest</TypeName></ViewSelectedBy>
       <ListControl><ListEntries><ListEntry><ListItems>
         <ListItem><PropertyName>Type</PropertyName></ListItem>
         <ListItem><PropertyName>Key</PropertyName></ListItem>

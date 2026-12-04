@@ -26,7 +26,7 @@ LONG DESCRIPTION
         nested record, so the conversion is PowerShell's ordinary parameter
         binding, and a cast works the same way:
 
-            $request = [Community.Zabbix.ZabbixHostGroupCreateRequest]@{ name = 'Databases' }
+            $request = [Community.Zabbix.Requests.ZabbixHostGroupCreateRequest]@{ name = 'Databases' }
             New-ZbxHost -Host 'web-02' -Group 'Linux servers' `
                 -Tag @{ tag = 'env'; value = 'prod' }, @{ tag = 'role'; value = 'web' }
 

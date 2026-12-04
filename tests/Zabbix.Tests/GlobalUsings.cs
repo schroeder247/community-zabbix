@@ -8,3 +8,5 @@ global using ZabbixPeerResolverCallback = System.Func<string, System.Threading.C
 global using ZabbixProxyDataCallback = System.Func<Community.Zabbix.Proxy.ZabbixProxyConfiguration, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<Community.Zabbix.Proxy.ZabbixProxyDataPage?>>;
 global using ZabbixProxyTaskCallback = System.Func<Community.Zabbix.Proxy.ZabbixProxyTask, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<Community.Zabbix.Proxy.ZabbixProxyTaskResult?>>;
 global using ZabbixRequestCallback = System.Func<Community.Zabbix.Listening.ZabbixRequest, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<System.ReadOnlyMemory<byte>>>;
+// The tests name the requests, parameters, filters and searches they check; a caller's lambda doesn't (ADR 0021).
+global using Community.Zabbix.Requests;

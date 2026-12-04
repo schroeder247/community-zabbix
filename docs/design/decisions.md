@@ -39,6 +39,14 @@ ADRs: a lower document may add to a higher one and never contradicts it. Where t
   for a prefix on the namespace, and the root namespace is `Community.Zabbix`: the word the package ids, the
   assemblies and the modules carry ("Zabbix's trademark and licences"), so `Zabbix` alone stays free for the vendor and
   for other libraries, and a developer types the name they installed (`using Community.Zabbix;`).
+- **The root namespace holds what a caller names; requests are one level down.** `Community.Zabbix` holds the clients,
+  builders, options, the `Add…`, `Map…`, `CreateBuilder` and verb extensions, the typed values, the read records, the
+  enums, the `…Fields` catalogues and the exceptions. What a caller sends is in `Community.Zabbix.Requests`, by its
+  role and not its name: every request, the records nested in one, every get's parameters, filter and search. A caller
+  reaches them through a lambda or a target-typed `new()`, and adds `using Community.Zabbix.Requests;` only to name one.
+  What a server returns stays in the root, even a record whose name ends in `Filter` or `Request` (`ZabbixActionReadFilter`). The modules add no type accelerator; a script casts with the
+  full name (`[Community.Zabbix.Requests.ZabbixHostCreateRequest]@{…}`). The Azure SDK guidelines ask for few types in
+  the main namespace ([ADR 0021](../adr/0021-namespaces.md)).
 - **The sample is `ZabbixValue(HostName, Key, Value, Time)`.** `Time` is a `DateTimeOffset`, the BCL's instant. The record
   keeps the wire's seconds and nanoseconds internally, because a `DateTimeOffset` has 100 ns ticks and two values 50 ns
   apart would collide on history's `(itemid, clock, ns)` key when the SDK forwards them. Not `Sample` or `Reading`.

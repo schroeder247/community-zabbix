@@ -301,7 +301,7 @@ public sealed class GetSelectionOptionsTests
         shell.Connect(server);
 
         Run run = shell.Invoke("""
-            $typed = New-Object Community.Zabbix.ZabbixHostGroupGetParameters
+            $typed = New-Object Community.Zabbix.Requests.ZabbixHostGroupGetParameters
             $typed.WithHosts = $true
             Get-ZbxHostGroup -Filter $typed
             """);

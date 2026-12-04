@@ -1026,6 +1026,12 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   update and host interface replace called `JsonArray.Add<T>`, which a trimmed or native AOT application warned on.
 - **Breaking:** generated `[Obsolete]` members warn as `ZBX1001` or `ZBX1002`, not CS0618. A
   `#pragma warning disable CS0618` or `<NoWarn>CS0618</NoWarn>` around them no longer applies; use the new ids.
+- **Breaking: requests are in `Community.Zabbix.Requests`.** Every generated request, the records nested in one, and
+  every get's parameters, filter and search (607 types) are in this namespace; what a server returns stays in
+  `Community.Zabbix`. A call through a lambda or a target-typed `new()` compiles unchanged, and code that names a
+  request adds `using Community.Zabbix.Requests;`.
+- **Breaking: a PowerShell cast takes the full name,** `[Community.Zabbix.Requests.ZabbixHistoryGetParameters]@{…}`.
+  The modules add no type accelerator on import.
 
 ### Known limitations
 

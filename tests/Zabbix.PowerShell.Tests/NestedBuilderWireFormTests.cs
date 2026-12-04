@@ -292,7 +292,7 @@ public sealed class NestedBuilderWireFormTests
         if (depth > 2) return null;
         if (bare.IsGenericType && bare.GetGenericTypeDefinition() == typeof(IReadOnlyList<>))
             return SampleNode(bare.GetGenericArguments()[0], depth + 1) is { } item ? new JsonArray(item) : null;
-        return bare.Namespace == "Community.Zabbix" && global::Community.Zabbix.ZabbixApiJson.Default.GetTypeInfo(bare) is { Kind: JsonTypeInfoKind.Object } nested
+        return bare.Namespace is "Community.Zabbix" or "Community.Zabbix.Requests" && global::Community.Zabbix.ZabbixApiJson.Default.GetTypeInfo(bare) is { Kind: JsonTypeInfoKind.Object } nested
             ? SampleJson(nested, depth + 1)
             : null;
     }

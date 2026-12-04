@@ -94,6 +94,39 @@ public sealed partial class DocumentationTests
         Assert.Empty(Problems("using var wire = new ZabbixWireClient(applicationsOwnServer);", 1));
     }
 
+    /// <summary>
+    /// The requests, parameters, filters and searches are in <c>Community.Zabbix.Requests</c> (ADR 0021): a call that
+    /// reaches one through a lambda or a target-typed <c>new</c> compiles with <c>using Community.Zabbix;</c> alone, and
+    /// only code that names one needs the second <c>using</c>.
+    /// </summary>
+    [Fact]
+    public void A_call_through_a_lambda_or_a_target_typed_new_needs_no_using_for_the_requests()
+    {
+        const string Calls = """
+            using System.Net;
+
+            ZabbixClient zabbix = null;
+            var hosts = await zabbix.Hosts.GetAsync(q =>
+            {
+                q.Filter.Status = [ZabbixHostStatus.Enabled];
+                q.Search.VisibleName = "web";
+                q.Output = [ZabbixHostFields.HostId];
+            });
+            ulong linux = await zabbix.HostGroups.CreateAsync("Linux servers");
+            ulong id = await zabbix.Hosts.CreateAsync("web-02", [linux], h =>
+            {
+                h.Interfaces = [ZabbixInterface.Agent(IPAddress.Parse("10.0.0.2")), new() { Type = ZabbixInterfaceType.Snmp, IP = "10.0.0.2" }];
+                h.Tags = [("env", "prod")];
+            });
+            await zabbix.Hosts["web-02"].UpdateAsync(h => h.Status = ZabbixHostStatus.Disabled);
+            """;
+        const string Named = "ZabbixHostGetParameters parameters = new() { Limit = 1 };";
+
+        Assert.Empty(Problems(Calls, 1));
+        Assert.Contains(Problems(Named, 1), problem => problem.Contains("CS0246", StringComparison.Ordinal));
+        Assert.Empty(Problems("using Community.Zabbix.Requests;\n" + Named, 1));
+    }
+
     [Fact]
     public void Every_link_to_another_document_and_its_heading_resolves()
     {

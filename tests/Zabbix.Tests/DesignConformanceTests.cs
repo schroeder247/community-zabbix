@@ -198,6 +198,25 @@ public sealed partial class DesignConformanceTests
     }
 
     /// <summary>
+    /// The other entry points live with the <c>Add*</c>: every <c>Map*</c> extension and every <c>CreateBuilder</c> is in
+    /// the root namespace, whatever package declares it (ADR 0021 §3).
+    /// </summary>
+    [Fact]
+    public void Every_map_extension_and_create_builder_lives_in_the_root_namespace()
+    {
+        MethodInfo[] entries = [.. Libraries.PublicTypes
+            .SelectMany(type => type.GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly))
+            .Where(method => method.Name == "CreateBuilder"
+                             || method.Name.StartsWith("Map", StringComparison.Ordinal) && method.IsDefined(typeof(ExtensionAttribute), false))];
+
+        Assert.NotEmpty(entries);
+        AssertNone(Waivers.Outstanding(nameof(Every_map_extension_and_create_builder_lives_in_the_root_namespace), entries
+            .Where(method => method.DeclaringType!.Namespace != Libraries.RootNamespace)
+            .Select(method => $"{method.DeclaringType!.FullName}.{method.Name}")
+            .Distinct()));
+    }
+
+    /// <summary>
     /// The verbs on a builder an <c>Add*</c> returns live where the <c>Add*</c> does, in the root namespace: the builder
     /// arrives through the lambda, so a verb in a sub-namespace is invisible until the consumer guesses its <c>using</c>.
     /// A builder is a public interface named <c>IZabbix…Builder</c>.

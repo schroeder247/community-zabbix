@@ -170,7 +170,7 @@ public sealed class ReferenceListParametersTests
         using Shell shell = Shell.Open();
         shell.Connect(server);
 
-        Run run = shell.Invoke("Get-ZbxItem -HostId 10084 -Filter ([Community.Zabbix.ZabbixItemGetParameters]@{ Monitored = $true })");
+        Run run = shell.Invoke("Get-ZbxItem -HostId 10084 -Filter ([Community.Zabbix.Requests.ZabbixItemGetParameters]@{ Monitored = $true })");
 
         Assert.Empty(run.Errors);
         JsonElement request = Assert.Single(server.ParamsOf("item.get"));

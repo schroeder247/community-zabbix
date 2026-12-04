@@ -21,6 +21,7 @@ namespace Community.Zabbix.Generator;
 internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
 {
     private readonly Dictionary<string, TypeDescription> _types = api.Types.ToDictionary(t => t.Name, StringComparer.Ordinal);
+    private readonly HashSet<string> _sent = ZabbixNames.Sent(api);
     private readonly ILookup<(string? Object, string Role), TypeDescription> _byObjectRole = api.Types.ToLookup(t => (t.Object, t.Role));
     private readonly Dictionary<string, EnumDescription> _enums = api.Enums.ToDictionary(e => e.Name, StringComparer.Ordinal);
     private readonly List<EmitProblem> _problems = [];
@@ -239,8 +240,8 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
     // option always has a mandatory parameter (EmitGetFilterParameter) whose value replaces it
     // before the request is sent.
     // The selection names its output's fields by the API's names, and the factory makes them the entity's fields.
-    private static string Materialize(EntityInfo e, string parametersType)
-        => "selection => new " + parametersType + " { Output = selection.Output is { } output ? [.. global::System.Linq.Enumerable.Select(output, static name => new global::Community.Zabbix.ZabbixField<global::Community.Zabbix." + Prefixed(e.Read.Name) + ">(name))] : null, Filter = new(selection.Filter), Search = new(selection.Search), SearchByAny = selection.SearchByAny, StartSearch = selection.StartSearch, SearchWildcardsEnabled = selection.SearchWildcardsEnabled, Limit = selection.Limit" + RequiredEmpties(e) + " }";
+    private string Materialize(EntityInfo e, string parametersType)
+        => "selection => new " + parametersType + " { Output = selection.Output is { } output ? [.. global::System.Linq.Enumerable.Select(output, static name => new global::Community.Zabbix.ZabbixField<" + Qualified(e.Read.Name) + ">(name))] : null, Filter = new(selection.Filter), Search = new(selection.Search), SearchByAny = selection.SearchByAny, StartSearch = selection.StartSearch, SearchWildcardsEnabled = selection.SearchWildcardsEnabled, Limit = selection.Limit" + RequiredEmpties(e) + " }";
 
     // Every option the entity's *GetParameters requires, at its empty value, as object-initializer members (", HostIds = []"):
     // what every generated construction of the record must carry to compile; the mandatory parameter's value replaces it.
@@ -255,7 +256,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         return code.ToString();
     }
 
-    private static string EmitEntities(IReadOnlyList<EntityInfo> entities)
+    private string EmitEntities(IReadOnlyList<EntityInfo> entities)
     {
         var code = new StringBuilder(Header("The generated half of <see cref=\"global::Community.Zabbix.PowerShell.ZabbixEntities\"/>: one shape per API object with a <c>read</c> model and a <c>get</c> parameters record."));
         code.Append("namespace Community.Zabbix.PowerShell;\n\ninternal static partial class ZabbixEntities\n{\n");
@@ -263,8 +264,8 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         code.Append("        var shapes = new global::System.Collections.Generic.Dictionary<global::System.Type, object>();\n");
         foreach (EntityInfo e in entities)
         {
-            string entityType = "global::Community.Zabbix." + Prefixed(e.Read.Name);
-            string parametersType = "global::Community.Zabbix." + Prefixed(e.GetParameters.Name);
+            string entityType = Qualified(e.Read.Name);
+            string parametersType = Qualified(e.GetParameters.Name);
             string nameField = e.NameField ?? e.IdField;
             string nameMember = e.NameMember ?? e.IdMember;
             // The entity's own top-level *ids option (e.parametersType's IdsMember, e.g. TemplateIds) when it has
@@ -341,8 +342,8 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         return new(
             service,
             entity,
-            "global::Community.Zabbix." + Prefixed(entity.Read.Name),
-            "global::Community.Zabbix." + Prefixed(entity.GetParameters.Name),
+            Qualified(entity.Read.Name),
+            Qualified(entity.GetParameters.Name),
             GetFilters(entity),
             // Every selectX option (an output kind, wire "select...").
             [.. fields.Where(f => f.Kind.StartsWith(ZabbixTypedFields.Output, StringComparison.Ordinal) && f.Wire != "output")],
@@ -559,7 +560,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
     }
 
     // The reference filters, resolved to ids in one .get each before the selection is sent.
-    private static void EmitApplyReferenceFilters(StringBuilder code, GetShape get)
+    private void EmitApplyReferenceFilters(StringBuilder code, GetShape get)
     {
         string parametersType = get.ParametersType;
         List<(FieldDescription Field, string Concept, EntityInfo? Target)> idOptions = get.Filters;
@@ -572,7 +573,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         {
             if (target is not null)
             {
-                string referenceEntityType = "global::Community.Zabbix." + Prefixed(target.Read.Name);
+                string referenceEntityType = Qualified(target.Read.Name);
                 code.Append("        if (").Append(FilterProperty(concept)).Append(" is not null) parameters = parameters with { ").Append(field.Name)
                     .Append(" = await ResolveAsync<").Append(referenceEntityType).Append(">(").Append(FilterProperty(concept))
                     .Append(", cancellationToken).ConfigureAwait(false) };\n");
@@ -610,11 +611,11 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         return null;
     }
 
-    private static void EmitGetFilterParameter(StringBuilder code, FieldDescription field, string concept, EntityInfo? target, bool required)
+    private void EmitGetFilterParameter(StringBuilder code, FieldDescription field, string concept, EntityInfo? target, bool required)
     {
         if (target is not null)
         {
-            string entityType = "global::Community.Zabbix." + Prefixed(target.Read.Name);
+            string entityType = Qualified(target.Read.Name);
             code.Append("    /// <summary>Filters by ").Append(target.Object).Append(": ids, names, or objects (e.g. from Get-Zbx").Append(target.Noun)
                 .Append(").").Append(required ? " Required." : string.Empty)
                 .Append(" From the pipeline it takes the ").Append(concept).Append("Id of a piped ").Append(target.Object)
@@ -660,8 +661,8 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
     {
         TypeDescription? request = _byObjectRole[(service.Object, "request")].FirstOrDefault(t => t.Method == service.Object + ".create");
         if (request is null) { _problems.Add(new(ZabbixDiagnostics.NotGenerated, "create is a method of " + service.Object + " but no *CreateRequest is described", service.Object, null)); return; }
-        string entityType = "global::Community.Zabbix." + Prefixed(entity.Read.Name);
-        string requestType = "global::Community.Zabbix." + Prefixed(request.Name);
+        string entityType = Qualified(entity.Read.Name);
+        string requestType = Qualified(request.Name);
         List<(FieldDescription Field, ParamInfo Info)> parameters = Superseding([.. request.Fields.Select(f => (f, Param(f, request.Name, service.Object))).Where(p => p.Item2 is not null).Select(p => (p.f, p.Item2!))]);
         HashSet<string> siblingNames = [.. parameters.Select(p => p.Field.Name)];
         List<NestedSecrets> nested = NestedSecretsOf(service.Object, parameters, siblingNames, update: false, report: true);
@@ -759,8 +760,8 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
 
     // The one id a scalar reference parameter names, resolved as a request field's references are: all of it, or the request
     // is not sent (ResolveFieldAsync names the parameter).
-    private static string ScalarResolution(ParamInfo info, string property)
-        => "(await ResolveFieldAsync<global::Community.Zabbix." + Prefixed(info.Scalar!.Read.Name) + ">([" + property + "], nameof(" + property
+    private string ScalarResolution(ParamInfo info, string property)
+        => "(await ResolveFieldAsync<" + Qualified(info.Scalar!.Read.Name) + ">([" + property + "], nameof(" + property
             + "), cancellationToken).ConfigureAwait(false))[0]";
 
     // The object's credential pairs whose two fields the request has, each as (credential parameter, user parameter,
@@ -857,7 +858,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
                     if (report) _problems.Add(new(ZabbixDiagnostics.Malformed, "the nested secrets of " + entry.Wire + " go to the elements whose " + whenWire + " is " + entry.WhenMember + ", which is not a member of that field's enum", serviceObject, entry.Wire));
                     continue;
                 }
-                whenType = "global::Community.Zabbix." + Prefixed(enumName);
+                whenType = Qualified(enumName);
             }
             found.Add(new(list, CmdletPropertyName(serviceObject, list, update), element, secrets, when, whenType, entry.WhenMember));
         }
@@ -886,11 +887,11 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
     // The list's elements with its secrets set, decoded here, as the request is built, on every element that takes them and
     // sets none of its own. Given when the list holds no such element, they are refused rather than dropped. Each method
     // follows the member before it after a blank line.
-    private static void EmitNestedSecretsMethods(StringBuilder code, List<NestedSecrets> nested)
+    private void EmitNestedSecretsMethods(StringBuilder code, List<NestedSecrets> nested)
     {
         foreach (NestedSecrets list in nested)
         {
-            string elementType = "global::Community.Zabbix." + Prefixed(list.Element.Name);
+            string elementType = Qualified(list.Element.Name);
             string names = string.Join(" and ", list.Secrets.Select(secret => "-" + secret.Name));
             string field = list.WhenField is null ? string.Empty : "element." + list.WhenField.Name;
             string member = list.WhenType + "." + list.WhenMember;
@@ -947,7 +948,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         code.Append("    // ZabbixHostInterfaceRequest from the shorthand parameters above and appends it to -Interface. Gated on\n");
         code.Append("    // MyInvocation.BoundParameters, not a null check: -UseIP is a switch, whose false is also its default, so a\n");
         code.Append("    // null check cannot tell \"not given\" from \"given -UseIP:$false\".\n");
-        code.Append("    private global::Community.Zabbix.ZabbixHostInterfaceRequest[]? MergeInterfaces(global::Community.Zabbix.ZabbixHostInterfaceRequest[]? interfaces)\n    {\n");
+        code.Append("    private global::Community.Zabbix.Requests.ZabbixHostInterfaceRequest[]? MergeInterfaces(global::Community.Zabbix.Requests.ZabbixHostInterfaceRequest[]? interfaces)\n    {\n");
         code.Append("        if (!MyInvocation.BoundParameters.ContainsKey(nameof(InterfaceType)) && !MyInvocation.BoundParameters.ContainsKey(nameof(InterfaceIP))\n");
         code.Append("            && !MyInvocation.BoundParameters.ContainsKey(nameof(InterfaceDns)) && !MyInvocation.BoundParameters.ContainsKey(nameof(InterfacePort))\n");
         code.Append("            && !MyInvocation.BoundParameters.ContainsKey(nameof(UseIP)))\n");
@@ -955,7 +956,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         code.Append("        global::Community.Zabbix.ZabbixInterfaceType type = InterfaceType ?? global::Community.Zabbix.ZabbixInterfaceType.Agent;\n");
         // -InterfaceDns alone must not create useip=1 on 127.0.0.1, an interface that never reaches the named host. A DNS name without an address means connect by DNS, unless -UseIP says otherwise.
         code.Append("        bool useIP = MyInvocation.BoundParameters.ContainsKey(nameof(UseIP)) ? UseIP.IsPresent : InterfaceDns is null || InterfaceIP is not null;\n");
-        code.Append("        var shorthand = new global::Community.Zabbix.ZabbixHostInterfaceRequest\n        {\n");
+        code.Append("        var shorthand = new global::Community.Zabbix.Requests.ZabbixHostInterfaceRequest\n        {\n");
         code.Append("            Type = type,\n            Main = global::Community.Zabbix.ZabbixInterfacePriority.Primary,\n            UseIP = useIP ? global::Community.Zabbix.ZabbixHostInterfaceUseIP.IP : global::Community.Zabbix.ZabbixHostInterfaceUseIP.Dns,\n");
         code.Append("            IP = InterfaceIP ?? (useIP ? \"127.0.0.1\" : string.Empty),\n            Dns = InterfaceDns ?? string.Empty,\n");
         code.Append("            Port = InterfacePort is null ? (type == global::Community.Zabbix.ZabbixInterfaceType.Snmp ? 161 : 10050) : global::Community.Zabbix.ZabbixPort.Parse(InterfacePort),\n");
@@ -970,8 +971,8 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         FieldDescription? ownId = request.Fields.FirstOrDefault(f => f.Kind == "id" && f.Wire == entity.IdField) ?? request.Fields.FirstOrDefault(f => f.Kind == "id");
         if (ownId is null) { _problems.Add(new(ZabbixDiagnostics.NotGenerated, "the update request of " + service.Object + " carries no id field", service.Object, null)); return; }
 
-        string entityType = "global::Community.Zabbix." + Prefixed(entity.Read.Name);
-        string requestType = "global::Community.Zabbix." + Prefixed(request.Name);
+        string entityType = Qualified(entity.Read.Name);
+        string requestType = Qualified(request.Name);
         List<(FieldDescription Field, ParamInfo Info)> parameters = Superseding([.. request.Fields.Where(f => f != ownId).Select(f => (f, Param(f, request.Name, service.Object))).Where(p => p.Item2 is not null).Select(p => (p.f, p.Item2!))]);
         HashSet<string> siblingNames = [.. parameters.Select(p => p.Field.Name), ownId.Name];
         List<(FieldDescription Field, ParamInfo Info)> escapableRequired = [.. parameters.Where(p => IsEscapableRequired(service.Object, p.Field))];
@@ -994,7 +995,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
             foreach ((FieldDescription field, ParamInfo info) in references)
             {
                 code.Append(info.Reference is { } list
-                    ? "    private global::Community.Zabbix." + Prefixed(list.RecordType) + "[]? _resolved"
+                    ? "    private " + Qualified(list.RecordType) + "[]? _resolved"
                     : "    private ulong? _resolved").Append(field.Name).Append(";\n");
             }
             code.Append('\n');
@@ -1005,8 +1006,8 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
                 string property = CmdletPropertyName(service.Object, field, update: true);
                 if (info.Reference is { } r)
                 {
-                    string referenceEntityType = "global::Community.Zabbix." + Prefixed(r.EntityReadType);
-                    string referenceRecordType = "global::Community.Zabbix." + Prefixed(r.RecordType);
+                    string referenceEntityType = Qualified(r.EntityReadType);
+                    string referenceRecordType = Qualified(r.RecordType);
                     code.Append("        _resolved").Append(field.Name).Append(" = ").Append(property).Append(" is null ? null")
                         .Append(" : [.. global::System.Linq.Enumerable.Select(await ResolveFieldAsync<").Append(referenceEntityType).Append(">(").Append(property)
                         .Append(", nameof(").Append(property).Append("), cancellationToken).ConfigureAwait(false), id => new ").Append(referenceRecordType).Append(" { ").Append(r.RecordIdMember).Append(" = id })];\n");
@@ -1033,7 +1034,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
 
     private void EmitRemove(StringBuilder code, ServiceDescription service, EntityInfo entity)
     {
-        string entityType = "global::Community.Zabbix." + Prefixed(entity.Read.Name);
+        string entityType = Qualified(entity.Read.Name);
         EmitRemoveHelp(code, service, entity);
         code.Append("[global::System.Management.Automation.Cmdlet(global::System.Management.Automation.VerbsCommon.Remove, \"Zbx").Append(entity.Noun).Append("\", DefaultParameterSetName = ZabbixParameterSets.Pipeline, SupportsShouldProcess = true, ConfirmImpact = global::System.Management.Automation.ConfirmImpact.High)]\n");
         code.Append(GeneratedCode).Append("public sealed class RemoveZbx").Append(entity.Noun).Append("Command : ZabbixRemoveCmdlet<").Append(entityType).Append(">\n{\n");
@@ -1258,7 +1259,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
             code.Append("    [global::System.Management.Automation.Alias(").Append(string.Join(", ", aliases.Distinct(StringComparer.OrdinalIgnoreCase).Select(Lit))).Append(")]\n");
         if (info.Reference is not null || info.Scalar is not null)
         {
-            string entityType = "global::Community.Zabbix." + Prefixed(info.Reference?.EntityReadType ?? info.Scalar!.Read.Name);
+            string entityType = Qualified(info.Reference?.EntityReadType ?? info.Scalar!.Read.Name);
             if (serviceObject is null && info.Reference is not null)
             {
                 code.Append("    [ZabbixReference<").Append(entityType).Append(">(IdsOnly = true)]\n");
@@ -1396,7 +1397,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         {
             case "id":
                 return ScalarReference(serviceObject, field) is { } referred
-                    ? new("global::Community.Zabbix.PowerShell.ZabbixReference<global::Community.Zabbix." + Prefixed(referred.Read.Name) + ">?", false, false, false, Scalar: referred)
+                    ? new("global::Community.Zabbix.PowerShell.ZabbixReference<" + Qualified(referred.Read.Name) + ">?", false, false, false, Scalar: referred)
                     : new("ulong?", false, true, true);
             case "clock": return new("global::System.DateTimeOffset?", false, false, true, Clock: true);
             case "date": return new("global::System.DateOnly?", false, false, true);
@@ -1420,21 +1421,21 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         {
             string name = field.Kind[5..];
             return IsKnownEnum(name)
-                ? new("global::Community.Zabbix." + Prefixed(name) + "?", false, false, true, Flags: _enums.TryGetValue(name, out EnumDescription? e) && e.Flags)
+                ? new(Qualified(name) + "?", false, false, true, Flags: _enums.TryGetValue(name, out EnumDescription? e) && e.Flags)
                 : null;
         }
         if (field.Kind.StartsWith("object:", StringComparison.Ordinal))
         {
             string name = field.Kind[7..];
-            return _types.ContainsKey(name) ? new("global::Community.Zabbix." + Prefixed(name) + "?", false, false, false) : null;
+            return _types.ContainsKey(name) ? new(Qualified(name) + "?", false, false, false) : null;
         }
         if (field.Kind.StartsWith("list:object:", StringComparison.Ordinal))
         {
             string name = field.Kind[12..];
             if (!_types.ContainsKey(name)) return null;
             if (TryReferenceList(name, out ReferenceListInfo? reference))
-                return new("global::Community.Zabbix.PowerShell.ZabbixReference<global::Community.Zabbix." + Prefixed(reference.EntityReadType) + ">[]?", false, false, false, reference);
-            return new("global::Community.Zabbix." + Prefixed(name) + "[]?", false, false, false, PairName: PairNameOf(name));
+                return new("global::Community.Zabbix.PowerShell.ZabbixReference<" + Qualified(reference.EntityReadType) + ">[]?", false, false, false, reference);
+            return new(Qualified(name) + "[]?", false, false, false, PairName: PairNameOf(name));
         }
         if (field.Kind == "list:string") return new("string[]?", false, false, false);
         if (field.Kind == "list:id") return new("ulong[]?", false, false, false);
@@ -1458,8 +1459,8 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         {
             // Resolved in one .get for every name among the references (ResolveAsync short-circuits to zero network
             // calls when every reference already carries an id — the common @($g.GroupId)/piped Get- objects shape), then mapped back onto the nested request record New- already sent.
-            string entityType = "global::Community.Zabbix." + Prefixed(info.Reference.EntityReadType);
-            string recordType = "global::Community.Zabbix." + Prefixed(info.Reference.RecordType);
+            string entityType = Qualified(info.Reference.EntityReadType);
+            string recordType = Qualified(info.Reference.RecordType);
             // All of them or no request (ResolveFieldAsync): a field sent with only the references
             // that resolved says less than was asked.
             // A required reference field left unbound is for -AdditionalProperty to supply (EmitRequiredFieldValidation has checked
@@ -1552,7 +1553,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
             code.Append(GeneratedCode).Append("public sealed class NewZbx").Append(concept).Append("Command : ZabbixCmdlet\n{\n");
             foreach ((FieldDescription field, ParamInfo info) in parameters)
                 EmitParameter(code, null, field, info, conceptKey: concept, position: Array.IndexOf(positional, field.Wire) is var at and >= 0 ? at : null);
-            string recordType = "global::Community.Zabbix." + Prefixed(recordName);
+            string recordType = Qualified(recordName);
             // The contract the builder writes through; also what NestedBuilderWireFormTests binds each builder's output
             // back onto, generator-wide.
             code.Append("    internal static global::System.Text.Json.Serialization.Metadata.JsonTypeInfo<").Append(recordType)
@@ -1580,11 +1581,11 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
     // One builder parameter as its record member's value. As Assign, minus what a builder does not have: no server to
     // resolve a reference's name through (ZabbixReference.RequireId refuses one), no -AdditionalProperty to supply a required
     // member (its placeholder is dropped from the output unless the parameter was bound).
-    private static string BuilderValue(FieldDescription field, ParamInfo info, string prop)
+    private string BuilderValue(FieldDescription field, ParamInfo info, string prop)
     {
         bool required = field.Required && field.Kind is not ("bool" or "apibool");
         if (info.Reference is not null)
-            return prop + " is null ? null : [.. global::System.Linq.Enumerable.Select(" + prop + ", reference => new global::Community.Zabbix." + Prefixed(info.Reference.RecordType)
+            return prop + " is null ? null : [.. global::System.Linq.Enumerable.Select(" + prop + ", reference => new " + Qualified(info.Reference.RecordType)
                 + " { " + info.Reference.RecordIdMember + " = reference.RequireId(\"" + prop + "\") })]";
         if (info.IsId) return prop + (required ? " ?? 0UL" : string.Empty);
         if (info.Parse is { } parse) return prop + " is null ? null : " + parse + "(" + prop + ")";
@@ -1597,6 +1598,8 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
     // ----- shared -------------------------------------------------------------------------------------------
 
     private static string Prefixed(string name) => name.StartsWith("Zabbix", StringComparison.Ordinal) ? name : "Zabbix" + name;
+
+    private string Qualified(string name) => ZabbixNames.Global(Prefixed(name), _sent);
 
     private static string Noun(string client)
     {

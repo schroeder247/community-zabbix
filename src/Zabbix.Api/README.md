@@ -13,6 +13,7 @@ dotnet add package Community.Zabbix.Api
 
 ```csharp
 using Community.Zabbix;
+using Community.Zabbix.Requests;   // the requests and parameters, when a caller names one
 
 var request = new ZabbixHostGetParameters
 {

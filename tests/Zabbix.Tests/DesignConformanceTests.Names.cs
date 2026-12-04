@@ -61,7 +61,7 @@ public sealed partial class DesignConformanceTests
             }
             else
             {
-                Type record = api.GetType("Community.Zabbix.Zabbix" + ZabbixRespellings.Name(of))
+                Type record = (api.GetType("Community.Zabbix.Zabbix" + ZabbixRespellings.Name(of)) ?? api.GetType("Community.Zabbix.Requests.Zabbix" + ZabbixRespellings.Name(of)))
                     ?? throw new InvalidOperationException($"respell.fields names {of}, which the API has no record for");
                 if (record.GetProperty(field) is not null) offenders.Add($"{record.Name}.{field}");
             }

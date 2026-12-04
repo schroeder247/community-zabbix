@@ -22,10 +22,17 @@ internal static class ZabbixTypesEmitter
     private const string Converter = "Community.Zabbix.PowerShell.ZabbixRecordConverter";
     private const string Adapter = "Community.Zabbix.PowerShell.ZabbixAdditionalFieldsAdapter";
 
+    private static string FullName(TypeDescription type, ISet<string> sent)
+    {
+        string name = type.Name.StartsWith("Zabbix", StringComparison.Ordinal) ? type.Name : "Zabbix" + type.Name;
+        return ZabbixNames.NamespaceOf(name, sent) + "." + name;
+    }
+
     /// <summary>The generated <c>Community.Zabbix.types.ps1xml</c> text, LF-terminated, ending in a trailing newline.</summary>
     public static string Generate(ApiDescription description)
     {
         if (description is null) throw new ArgumentNullException(nameof(description));
+        HashSet<string> sent = ZabbixNames.Sent(description);
         var bound = new SortedSet<string>(StringComparer.Ordinal);
         var adapted = new SortedSet<string>(StringComparer.Ordinal);
         var members = new SortedDictionary<string, List<XElement>>(StringComparer.Ordinal);
@@ -34,7 +41,7 @@ internal static class ZabbixTypesEmitter
             .ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
         foreach (TypeDescription type in description.Types)
         {
-            string full = "Community.Zabbix." + (type.Name.StartsWith("Zabbix", StringComparison.Ordinal) ? type.Name : "Zabbix" + type.Name);
+            string full = FullName(type, sent);
             if (type.Role is "request" or "nested-request" or "get") bound.Add(full);
             else if (type.Role == "read" && type.ExtensionData) adapted.Add(full);
             List<XElement> extra = type.Role is "read" or "nested-read" ? ShellMembers(type) : [];
@@ -89,6 +96,7 @@ internal static class ZabbixTypesEmitter
     public static string GenerateFormat(ApiDescription description)
     {
         if (description is null) throw new ArgumentNullException(nameof(description));
+        HashSet<string> sent = ZabbixNames.Sent(description);
         Dictionary<string, ServiceDescription> services = description.Services
             .GroupBy(s => s.Object, StringComparer.Ordinal)
             .ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
@@ -96,10 +104,10 @@ internal static class ZabbixTypesEmitter
         var seen = new HashSet<string>(StringComparer.Ordinal);
         foreach (TypeDescription type in description.Types.Where(t => t.IsRead).OrderBy(t => t.Name, StringComparer.Ordinal))
         {
-            string full = "Community.Zabbix." + (type.Name.StartsWith("Zabbix", StringComparison.Ordinal) ? type.Name : "Zabbix" + type.Name);
+            string full = FullName(type, sent);
             if (!seen.Add(full)) continue;
             IReadOnlyList<FieldDescription> columns = TableColumns(type, services, type.Role == "read" ? description.CmdletShape.Objects.FirstOrDefault(o => o.Object == type.Object)?.View : null);
-            string shortName = full["Community.Zabbix.".Length..];
+            string shortName = full[(full.LastIndexOf('.') + 1)..];
             if (type.Role == "nested-read" && (type.Fields.Length <= 4 || columns.Count < 2))
             {
                 // PowerShell's own view of a small record would print a clock as its clock.ns text: one with a clock

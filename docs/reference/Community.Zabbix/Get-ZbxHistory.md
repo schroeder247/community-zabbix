@@ -52,7 +52,7 @@ Get-ZbxHistory -Host 'web-01' -SortField clock -SortOrder Descending -Limit 2 | 
 
 ```powershell
 $item = Get-ZbxItem -Host 'web-01' -Name 'Status'
-$filter = [Community.Zabbix.ZabbixHistoryGetParameters]@{
+$filter = [Community.Zabbix.Requests.ZabbixHistoryGetParameters]@{
     History  = 'Text'
     ItemIds  = @($item.ItemId)
     TimeFrom = [int][DateTimeOffset]::UtcNow.AddHours(-1).ToUnixTimeSeconds()

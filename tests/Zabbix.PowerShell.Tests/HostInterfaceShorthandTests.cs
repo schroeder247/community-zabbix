@@ -120,7 +120,7 @@ public sealed class HostInterfaceShorthandTests
         shell.Connect(server);
 
         Run run = shell.Invoke("""
-            $existing = [Community.Zabbix.ZabbixHostInterfaceRequest]@{ Type = 4; Ip = '10.0.0.2'; Port = '12345'; Useip = 1; Main = 1 }
+            $existing = [Community.Zabbix.Requests.ZabbixHostInterfaceRequest]@{ Type = 4; Ip = '10.0.0.2'; Port = '12345'; Useip = 1; Main = 1 }
             New-ZbxHost -Host web-01 -Group @('7') -Interface @($existing) -InterfaceType Agent -InterfaceIP '127.0.0.1' -InterfacePort '10050' -Confirm:$false
             """);
 

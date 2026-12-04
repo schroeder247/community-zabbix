@@ -333,7 +333,7 @@ public sealed class ConfigurationCommandsTests
         using Shell shell = Shell.Open();
         shell.Connect(server);
 
-        Run run = shell.Invoke("""'{"zabbix_export":{}}' | Import-ZbxConfiguration -Rules ([Community.Zabbix.ZabbixConfigurationImportRuleRequest]@{ Hosts = [Community.Zabbix.ZabbixConfigurationImportRuleHostRequest]@{ CreateMissing = $true } }) -Force""");
+        Run run = shell.Invoke("""'{"zabbix_export":{}}' | Import-ZbxConfiguration -Rules ([Community.Zabbix.Requests.ZabbixConfigurationImportRuleRequest]@{ Hosts = [Community.Zabbix.Requests.ZabbixConfigurationImportRuleHostRequest]@{ CreateMissing = $true } }) -Force""");
 
         Assert.Empty(run.Errors);
         JsonElement request = Assert.Single(server.ParamsOf("configuration.import"));
@@ -351,8 +351,8 @@ public sealed class ConfigurationCommandsTests
         using Shell shell = Shell.Open();
         shell.Connect(server);
 
-        Run imported = shell.Invoke("""'{"zabbix_export":{}}' | Import-ZbxConfiguration -Rules ([Community.Zabbix.ZabbixConfigurationImportRuleRequest]@{ Hosts = [Community.Zabbix.ZabbixConfigurationImportRuleHostRequest]@{ CreateMissing = $true } })""");
-        Run deleting = shell.Invoke("""'{"zabbix_export":{}}' | Import-ZbxConfiguration -Rules ([Community.Zabbix.ZabbixConfigurationImportRuleRequest]@{ Items = [Community.Zabbix.ZabbixConfigurationImportRuleItemRequest]@{ DeleteMissing = $true } })""");
+        Run imported = shell.Invoke("""'{"zabbix_export":{}}' | Import-ZbxConfiguration -Rules ([Community.Zabbix.Requests.ZabbixConfigurationImportRuleRequest]@{ Hosts = [Community.Zabbix.Requests.ZabbixConfigurationImportRuleHostRequest]@{ CreateMissing = $true } })""");
+        Run deleting = shell.Invoke("""'{"zabbix_export":{}}' | Import-ZbxConfiguration -Rules ([Community.Zabbix.Requests.ZabbixConfigurationImportRuleRequest]@{ Items = [Community.Zabbix.Requests.ZabbixConfigurationImportRuleItemRequest]@{ DeleteMissing = $true } })""");
 
         Assert.Empty(imported.Errors);
         Assert.Empty(imported.Output);
@@ -370,7 +370,7 @@ public sealed class ConfigurationCommandsTests
         using Shell shell = Shell.Open();
         shell.Connect(server);
 
-        Run run = shell.Invoke("""$ConfirmPreference = 'Medium'; '{"zabbix_export":{}}' | Import-ZbxConfiguration -Rules ([Community.Zabbix.ZabbixConfigurationImportRuleRequest]@{})""");
+        Run run = shell.Invoke("""$ConfirmPreference = 'Medium'; '{"zabbix_export":{}}' | Import-ZbxConfiguration -Rules ([Community.Zabbix.Requests.ZabbixConfigurationImportRuleRequest]@{})""");
 
         Assert.NotEmpty(run.Errors);
         Assert.Empty(server.ParamsOf("configuration.import"));
@@ -385,7 +385,7 @@ public sealed class ConfigurationCommandsTests
         shell.Connect(server);
 
         Run run = shell.Invoke("""
-            $diff = '{"zabbix_export":{}}' | Compare-ZbxConfiguration -Rules ([Community.Zabbix.ZabbixConfigurationImportRuleRequest]@{})
+            $diff = '{"zabbix_export":{}}' | Compare-ZbxConfiguration -Rules ([Community.Zabbix.Requests.ZabbixConfigurationImportRuleRequest]@{})
             @($diff).Count
             $diff.templates.updated[0].before.password
             """);
@@ -409,7 +409,7 @@ public sealed class ConfigurationCommandsTests
         using Shell shell = Shell.Open();
         shell.Connect(server);
 
-        Run run = shell.Invoke("@('{\"zabbix_export\":{}}' | Compare-ZbxConfiguration -Rules ([Community.Zabbix.ZabbixConfigurationImportRuleRequest]@{})" + unredacted + ").Count");
+        Run run = shell.Invoke("@('{\"zabbix_export\":{}}' | Compare-ZbxConfiguration -Rules ([Community.Zabbix.Requests.ZabbixConfigurationImportRuleRequest]@{})" + unredacted + ").Count");
 
         Assert.Empty(run.Errors);
         Assert.Equal("0", Assert.Single(run.Output).ToString());
@@ -423,7 +423,7 @@ public sealed class ConfigurationCommandsTests
         using Shell shell = Shell.Open();
         shell.Connect(server);
 
-        Run run = shell.Invoke("""('{"zabbix_export":{}}' | Compare-ZbxConfiguration -Rules ([Community.Zabbix.ZabbixConfigurationImportRuleRequest]@{}) -Unredacted).templates.added[0].after.template""");
+        Run run = shell.Invoke("""('{"zabbix_export":{}}' | Compare-ZbxConfiguration -Rules ([Community.Zabbix.Requests.ZabbixConfigurationImportRuleRequest]@{}) -Unredacted).templates.added[0].after.template""");
 
         Assert.Empty(run.Errors);
         Assert.Equal("next-t", Assert.Single(run.Output).ToString());
@@ -1047,7 +1047,7 @@ public sealed class ConfigurationCommandsTests
         using Shell shell = Shell.Open();
         shell.Connect(server);
 
-        Run run = shell.Invoke($$$"""'{"zabbix_export":{}}' | {{{command}}} -Format Json -Rules ([Community.Zabbix.ZabbixConfigurationImportRuleRequest]@{})""");
+        Run run = shell.Invoke($$$"""'{"zabbix_export":{}}' | {{{command}}} -Format Json -Rules ([Community.Zabbix.Requests.ZabbixConfigurationImportRuleRequest]@{})""");
 
         Assert.Empty(run.Errors);
         Assert.Equal("json", Assert.Single(server.ParamsOf(method)).GetProperty("format").GetString());

@@ -21,7 +21,7 @@ public sealed class ZabbixRecordConverterTests
         using Shell shell = Shell.Open();
 
         Run run = shell.Invoke("""
-            $r = [Community.Zabbix.ZabbixHostGroupCreateRequest]@{ name = 'Databases' }
+            $r = [Community.Zabbix.Requests.ZabbixHostGroupCreateRequest]@{ name = 'Databases' }
             $r.name
             """);
 
@@ -40,7 +40,7 @@ public sealed class ZabbixRecordConverterTests
 
         Run run = shell.Invoke("""
             function Test-ZbxRecordParameter {
-                param([Community.Zabbix.ZabbixHostGroupCreateRequest]$Request)
+                param([Community.Zabbix.Requests.ZabbixHostGroupCreateRequest]$Request)
                 $Request.name
             }
             Test-ZbxRecordParameter -Request @{ name = 'Web servers' }
@@ -56,7 +56,7 @@ public sealed class ZabbixRecordConverterTests
         using Shell shell = Shell.Open();
 
         Run run = shell.Invoke("""
-            $r = [Community.Zabbix.ZabbixDashboardCreateRequest]@{
+            $r = [Community.Zabbix.Requests.ZabbixDashboardCreateRequest]@{
                 name = 'd'
                 pages = @(@{ widgets = @(@{ type = 'problems'; fields = @(@{ type = 1; name = 'x'; value = 'y' }) }) })
             }
@@ -74,7 +74,7 @@ public sealed class ZabbixRecordConverterTests
 
         Run run = shell.Invoke("""
             $obj = [pscustomobject]@{ name = 'Databases' }
-            $r = [Community.Zabbix.ZabbixHostGroupCreateRequest]$obj
+            $r = [Community.Zabbix.Requests.ZabbixHostGroupCreateRequest]$obj
             $r.name
             """);
 
@@ -88,7 +88,7 @@ public sealed class ZabbixRecordConverterTests
         using Shell shell = Shell.Open();
 
         Run run = shell.Invoke("""
-            $r = [Community.Zabbix.ZabbixHostGroupGetParameters]([ordered]@{ WithHosts = $true; with_graphs = $true })
+            $r = [Community.Zabbix.Requests.ZabbixHostGroupGetParameters]([ordered]@{ WithHosts = $true; with_graphs = $true })
             "{0}|{1}" -f $r.WithHosts, $r.WithGraphs
             """);
 
@@ -102,7 +102,7 @@ public sealed class ZabbixRecordConverterTests
         using Shell shell = Shell.Open();
 
         Run run = shell.Invoke("""
-            $r = [Community.Zabbix.ZabbixHostGroupGetParameters]([pscustomobject]@{ WithHosts = $true; with_graphs = $true })
+            $r = [Community.Zabbix.Requests.ZabbixHostGroupGetParameters]([pscustomobject]@{ WithHosts = $true; with_graphs = $true })
             "{0}|{1}" -f $r.WithHosts, $r.WithGraphs
             """);
 
@@ -119,7 +119,7 @@ public sealed class ZabbixRecordConverterTests
         using Shell shell = Shell.Open();
 
         Run run = shell.Invoke("""
-            $r = [Community.Zabbix.ZabbixConfigurationImportRuleRequest]@{ Hosts = [Community.Zabbix.ZabbixConfigurationImportRuleHostRequest]@{ CreateMissing = $true } }
+            $r = [Community.Zabbix.Requests.ZabbixConfigurationImportRuleRequest]@{ Hosts = [Community.Zabbix.Requests.ZabbixConfigurationImportRuleHostRequest]@{ CreateMissing = $true } }
             $r.Hosts.CreateMissing
             """);
 
@@ -135,7 +135,7 @@ public sealed class ZabbixRecordConverterTests
         using Shell shell = Shell.Open();
 
         Run run = shell.Invoke("""
-            $groups = [Community.Zabbix.ZabbixHostGroupRequest[]]@{ groupid = '2' }
+            $groups = [Community.Zabbix.Requests.ZabbixHostGroupRequest[]]@{ groupid = '2' }
             "{0}|{1}" -f $groups.Count, $groups[0].GroupId
             """);
 
@@ -149,9 +149,9 @@ public sealed class ZabbixRecordConverterTests
         using Shell shell = Shell.Open();
 
         Run run = shell.Invoke("""
-            $typed = [Community.Zabbix.ZabbixHostGroupCreateRequest]::new()
+            $typed = [Community.Zabbix.Requests.ZabbixHostGroupCreateRequest]::new()
             $typed.name = 'Already typed'
-            $r = [Community.Zabbix.ZabbixHostGroupCreateRequest]$typed
+            $r = [Community.Zabbix.Requests.ZabbixHostGroupCreateRequest]$typed
             [object]::ReferenceEquals($typed, $r)
             """);
 
@@ -185,7 +185,7 @@ public sealed class ZabbixRecordConverterTests
         // drop an unknown key without a word.
         using Shell shell = Shell.Open();
 
-        Run run = shell.Invoke("[Community.Zabbix.ZabbixTagRequest]@{ tag = 'env'; bogus = 'x' }");
+        Run run = shell.Invoke("[Community.Zabbix.Requests.ZabbixTagRequest]@{ tag = 'env'; bogus = 'x' }");
 
         System.Management.Automation.ErrorRecord error = Assert.Single(run.Errors);
         Assert.Contains("bogus", error.ToString(), StringComparison.Ordinal);
@@ -196,7 +196,7 @@ public sealed class ZabbixRecordConverterTests
     {
         using Shell shell = Shell.Open();
 
-        Run run = shell.Invoke("([Community.Zabbix.ZabbixHostGroupCreateRequest]@{ name = 'Databases'; newfield = 'x' }).AdditionalFields['newfield'].GetString()");
+        Run run = shell.Invoke("([Community.Zabbix.Requests.ZabbixHostGroupCreateRequest]@{ name = 'Databases'; newfield = 'x' }).AdditionalFields['newfield'].GetString()");
 
         Assert.Empty(run.Errors);
         Assert.Equal("x", Assert.Single(run.Output).BaseObject);

@@ -36,7 +36,7 @@ public sealed class ZabbixTypesPs1XmlTests
         ApiDescription description = ApiDescription.Read(File.ReadAllText(SchemaPath));
         string[] expectedNames = [.. description.Types
             .Where(t => t.Role is "request" or "nested-request" or "get")
-            .Select(t => "Community.Zabbix." + (t.Name.StartsWith("Zabbix", StringComparison.Ordinal) ? t.Name : "Zabbix" + t.Name))
+            .Select(t => ZabbixFormatPs1XmlTests.FullName(t.Name))
             .Distinct()
             .Order(StringComparer.Ordinal)];
         Assert.NotEmpty(expectedNames);
@@ -52,7 +52,7 @@ public sealed class ZabbixTypesPs1XmlTests
         ApiDescription description = ApiDescription.Read(File.ReadAllText(SchemaPath));
         string[] expectedNames = [.. description.Types
             .Where(t => t.Role == "read" && t.ExtensionData)
-            .Select(t => "Community.Zabbix." + (t.Name.StartsWith("Zabbix", StringComparison.Ordinal) ? t.Name : "Zabbix" + t.Name))
+            .Select(t => ZabbixFormatPs1XmlTests.FullName(t.Name))
             .Distinct()
             .Order(StringComparer.Ordinal)];
         Assert.NotEmpty(expectedNames);
@@ -78,7 +78,7 @@ public sealed class ZabbixTypesPs1XmlTests
             .ToDictionary(type => type.Name, type => type.Key!.Element("ReferencedProperties")!.Elements("Name").Select(name => name.Value).ToArray());
         string[] reads = [.. description.Types
             .Where(t => t.Role == "read" && t.Fields.Any(f => f.Kind == "id"))
-            .Select(t => "Community.Zabbix." + (t.Name.StartsWith("Zabbix", StringComparison.Ordinal) ? t.Name : "Zabbix" + t.Name))
+            .Select(t => ZabbixFormatPs1XmlTests.FullName(t.Name))
             .Distinct()];
 
         string[] offenders = [.. keys
@@ -110,7 +110,7 @@ public sealed class ZabbixTypesPs1XmlTests
     {
         using Shell shell = Shell.Open();
 
-        Run converter = shell.Invoke("(Get-TypeData -TypeName 'Community.Zabbix.ZabbixHostCreateRequest').TypeConverter.FullName");
+        Run converter = shell.Invoke("(Get-TypeData -TypeName 'Community.Zabbix.Requests.ZabbixHostCreateRequest').TypeConverter.FullName");
         Run adapter = shell.Invoke("(Get-TypeData -TypeName 'Community.Zabbix.ZabbixHost').TypeAdapter.FullName");
 
         Assert.Empty(converter.Errors);

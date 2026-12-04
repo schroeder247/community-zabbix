@@ -21,7 +21,7 @@ At `ff8dd22`, `Zabbix.Api` declares 1,192 public types, all in `Community.Zabbix
 78 `…Filter`, 55 `…Search`, 146 `…Fields`, 8 results, and about 417 records and enums. The other libraries add 291.
 `using Community.Zabbix;` brings about 1,480 types into every file and every completion list.
 
-Of those, 618 (the requests, parameters, filters and searches) are reached through a lambda or a target-typed `new`,
+Of those, 607 (the requests, parameters, filters and searches) are reached through a lambda or a target-typed `new`,
 and a caller seldom names them:
 
 ```csharp
@@ -93,7 +93,7 @@ Every `Add…`, `Map…`, `CreateBuilder` and verb extension class is in the roo
 - **A: every generated type into `Community.Zabbix.Models`.** It meets Azure's rule most literally, but nearly every
   file that reads a host then needs a second `using`, for `ZabbixHost` and `ZabbixHostStatus`. The rule here keeps the
   types a caller names where the first `using` reaches them.
-- **C: keep one namespace, and record the Azure rule as weighed.** It costs nothing now, and leaves 618 types a caller
+- **C: keep one namespace, and record the Azure rule as weighed.** It costs nothing now, and leaves 607 types a caller
   seldom names in every completion list for good, since a namespace can't move after 1.0.
 - **`Community.Zabbix.Api` for the requests.** It is also an assembly's name, and that assembly's other public types
   (`ZabbixApiMethod`, the read records) stay in the root; one name meaning two things misleads.
@@ -104,7 +104,7 @@ Every `Add…`, `Map…`, `CreateBuilder` and verb extension class is in the roo
 
 ## Consequences
 
-- Breaking in namespace only, for the 618 moved types. Callers that use a lambda or a target-typed `new` compile
+- Breaking in namespace only, for the 607 moved types. Callers that use a lambda or a target-typed `new` compile
   unchanged; those that name a request add one `using`.
 - The PowerShell help's and examples' casts become `[Community.Zabbix.Requests.ZabbixHostCreateRequest]`.
 - `docs/design/decisions.md` gains the rule, and the guides that name a request add the `using`.
