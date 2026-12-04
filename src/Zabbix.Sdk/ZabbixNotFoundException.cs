@@ -45,7 +45,9 @@ public sealed class ZabbixNotFoundException : KeyNotFoundException, IZabbixError
     }
 
     /// <summary>The server has no <paramref name="objectType"/> with the id <paramref name="id"/>.</summary>
-    internal ZabbixNotFoundException(string objectType, ulong id)
+    /// <param name="objectType">The API object, in the API's word (<c>host</c>, <c>hostgroup</c>).</param>
+    /// <param name="id">The id that was asked for.</param>
+    public ZabbixNotFoundException(string objectType, ulong id)
         : base(string.Create(CultureInfo.InvariantCulture, $"The Zabbix server has no {objectType} with the id {id}."))
     {
         ObjectType = objectType;

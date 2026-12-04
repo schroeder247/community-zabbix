@@ -543,6 +543,11 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
 - **`-Timeout` and `-NoWait` on `Start-ZbxActiveAgent`.** The command waits for the first item list by default, up to
   `-Timeout` (a time span or Zabbix's time suffix, 30 seconds by default); past it the agent is stopped and the command ends
   with an OperationTimeout error. `-NoWait` returns as soon as the agent runs; the two are in different parameter sets.
+- **A testing guide in three parts, and a sample that runs in CI.** `docs/guides/testing.md` now shows how to replace a client
+  by subclass, fake the server (an HTTP handler, the wire client's exchange, a push agent against a loopback `ZabbixListener`
+  answering as a `ZabbixTrapper`), and control time and read telemetry (`FakeTimeProvider`, `AddFakeLogging()`,
+  `MetricCollector<T>` on the SDK's meters). `samples/ClientTests` holds every snippet as an xunit test. No mocking library
+  is used, and a conformance test keeps every project under `samples/` and `tests/` free of one.
 
 ### Changed
 
@@ -1133,6 +1138,11 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
 - **Agent and proxy sessions read as their name.** `ZabbixAgentSession`, `ZabbixActiveProxySession` and
   `ZabbixPassiveProxySession` return their name from `ToString()`, so a session piped or given where a name goes binds
   (`Get-ZbxPassiveAgent web-* | Stop-ZbxPassiveAgent`).
+- **The exceptions a fake throws can be built with their data.** `ZabbixVersionException(ZabbixApiMethod, Version,
+  ZabbixApiMethodInfo)`, `ZabbixVersionException(string, Version)`, `ZabbixVersionException(Version, ZabbixApiField)` and
+  `ZabbixNotFoundException(string, ulong)` are public, and check their arguments for null. Conformance tests hold that every
+  public exception's get-only data has a public constructor that sets it, and that every type a client returns can be
+  created by public code.
 
 ### Known limitations
 

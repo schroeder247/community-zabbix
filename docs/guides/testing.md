@@ -4,17 +4,19 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
 -->
 # Test code that uses the SDK
 
-Code that calls `ZabbixClient` or `ZabbixWireClient` can be tested without a server. Each client has a public seam for it:
+Code that calls `ZabbixClient` or `ZabbixWireClient`, or runs an agent, can be tested without a Zabbix server. Each has a public
+seam for it, and none needs a mocking library: a fake is a subclass, a handler or a listener of your own.
 
 | To test | Use | What runs |
 | --- | --- | --- |
 | Your code's logic, with the answers you choose | A subclass of `ZabbixClient` and of the object clients and nodes your code calls | Your code only |
 | Your code and what the API client sends and reads | An `HttpMessageHandler` that answers the API's calls, given to `ConfigureHttpClientBuilder` | Your code and the API client, retries included |
 | Your code and what the wire client sends and reads | The `ZabbixWireClient(exchange)` constructor, with an exchange that answers each request | Your code and the wire client, retries included |
+| Your code that runs an agent | A `ZabbixListener` on a loopback port, answering as a trapper | Your code and the agent, its store and its connection |
 
-The [ClientTests sample](../../samples/README.md) runs each of these as xunit tests.
+The [ClientTests sample](../../samples/README.md) runs each of these as xunit tests, and the snippets below come from it.
 
-## Fake the API client by subclass
+## Replace a client
 
 `ZabbixClient`, its object clients such as `ZabbixHostClient`, and its nodes such as `ZabbixHostNode` each have a protected
 constructor for a fake, and their members are virtual. Override the members your code calls:
@@ -48,15 +50,37 @@ sealed class FakeHost : ZabbixHostNode
 
 - A client built by the protected constructor has nothing behind it. A member you don't override has no server to call, so override
   every member the code under test reaches.
-- The records the API returns, such as `ZabbixHost`, have a public constructor and `init` properties, so a fake builds them.
-- To test how your code handles an error, throw what the client throws:
-  `new ZabbixApiException(-32500, "Application error.", "No permissions to referred object or it does not exist!", "item.get")`.
-- A mocking library that creates subclasses overrides the same members.
+- The records the API returns, such as `ZabbixHost`, have a public constructor and `init` properties, so a fake builds them with an
+  initializer. Every type a client returns can be built this way, or by a public constructor or a subclass, so the SDK has no
+  model factory.
 
-## Answer the API client's HTTP calls
+### Throw what the client throws
 
-Give the client a handler that answers its HTTP requests. The client then runs as it does against a server: it builds each request,
-reads each reply, and throws what it throws for a server's error.
+To test how your code handles an error, throw what the client would. Each exception's constructor that takes its data is public:
+
+```csharp
+Exception[] failures =
+[
+    new ZabbixApiException(-32500, "Application error.", "No permissions to referred object or it does not exist!", "item.get"),
+    new ZabbixNotFoundException("host", "web-03"),
+    new ZabbixNotFoundException("host", 10084UL),
+    new ZabbixVersionException(ZabbixApiMethod.CepRuleGet, new Version(7, 0), ZabbixApiMethods.All[ZabbixApiMethod.CepRuleGet]),
+];
+```
+
+- `ZabbixApiException` reads its `Kind`, `Reason` and `ParameterPath` from the code and the detail, as it does for a server's answer.
+- `ZabbixVersionException` takes the method's row of `ZabbixApiMethods.All`, and sets `Since`, `RemovedIn`, `Replacement` and the
+  message from it. `new ZabbixVersionException(version, field)` takes a refused field's row instead.
+
+## Fake the server
+
+Below a client, a fake answers what a server would. The client then runs as it does in production: it builds each request, reads
+each reply, retries, and throws what it throws for a server's error.
+
+
+### Answer the API client's HTTP calls
+
+Give the client a handler that answers its HTTP requests:
 
 ```csharp
 using System.Net;
@@ -97,7 +121,7 @@ sealed class HostsApi : HttpMessageHandler
 - In a host, the same verb works on a registered client:
   `builder.Services.AddZabbixClient("prod").ConfigureHttpClientBuilder(http => http.ConfigurePrimaryHttpMessageHandler(() => new HostsApi()))`.
 
-## Fake the wire client's exchange
+### Fake the wire client's exchange
 
 `new ZabbixWireClient(exchange)` sends every request over the exchange you give it. The exchange takes the request's payload and
 returns the reply's, both as JSON without the protocol's frame, so nothing listens and nothing connects:
@@ -121,9 +145,92 @@ ZabbixSenderResponse sent = await wire.SendAsync("web-01", new ZabbixItemKey<lon
   test a refused value.
 - An exception the exchange throws fails the call, after the retries the client would make over a network.
 - To give the client options, logging, a clock or meters as well, use
-  `new ZabbixWireClient(exchange, options, loggers, time, meters)`. With `Microsoft.Extensions.TimeProvider.Testing`'s
-  `FakeTimeProvider` as the clock, a test moves time instead of waiting for it.
+  `new ZabbixWireClient(exchange, options, loggers, time, meters)`.
 - `ZabbixSenderResponse` has a public constructor, for a fake of your own type that returns one.
+
+### Run an agent against a loopback listener
+
+An agent connects to a server, so a test gives it one: a `ZabbixListener` on a loopback port the system picks. A `ZabbixTrapper` as
+its handler answers `sender data` and `agent data` as the server does, and writes each value it takes to a channel the test reads:
+
+```csharp
+using System.Net;
+using System.Threading.Channels;
+
+Channel<ZabbixValue> received = Channel.CreateUnbounded<ZabbixValue>();
+var trapper = new ZabbixTrapper(received.Writer);
+await using ZabbixListener server = ZabbixListener.CreateBuilder()
+    .Listen(IPAddress.Loopback, 0)
+    .AllowPeer(IPAddress.Loopback)
+    .OnRequest(trapper.Handler.Invoke)
+    .Build();
+await server.StartAsync();
+var bound = (IPEndPoint)server.LocalEndPoints[0];
+
+await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("web-01")
+    .AddServer(new DnsEndPoint(bound.Address.ToString(), bound.Port))
+    .AddPoll(new ZabbixItemKey<long>("app.busy.hosts"), TimeSpan.FromMinutes(1), () => 2)
+    .Configure(options => options.Send.BatchSize = 1)
+    .Build();
+await agent.StartAsync();
+
+ZabbixValue sent = await received.Reader.ReadAsync();
+// sent.HostName is "web-01", sent.Key.Name is "app.busy.hosts", sent.Value is "2"
+```
+
+- Port `0` lets the system pick a free port, so tests run side by side. `LocalEndPoints` says which, once the listener has started.
+- The listener refuses a peer it doesn't allow: `AllowPeer(IPAddress.Loopback)` lets the agent in.
+- A batch of one goes as soon as it's collected. With the default batch, the agent waits for `Send.FlushInterval` first.
+- To test a refusal, answer with a handler of your own:
+  `.OnRequest((request, cancellationToken) => ValueTask.FromResult<ReadOnlyMemory<byte>>(Encoding.UTF8.GetBytes("""{"response":"failed","info":"host [web-01] not found"}""")))`.
+  The agent drops the batch, logs a warning and counts the values `rejected`.
+- An active agent connects the same way. Its first request is `active checks`, which a handler of yours answers with the items to
+  collect; a `ZabbixTrapper` answers the `agent data` that follows.
+
+## Control time and read telemetry
+
+Every client, agent, proxy and listener builder has `UseTimeProvider`, `UseLogging` and `UseMeterFactory`. A test gives them a clock
+it moves and logging and meters it reads, from `Microsoft.Extensions.TimeProvider.Testing` and
+`Microsoft.Extensions.Diagnostics.Testing`:
+
+```csharp
+using System.Diagnostics.Metrics;
+using System.Net;
+using Community.Zabbix.Diagnostics;
+using Microsoft.Extensions.Diagnostics.Metrics.Testing;
+using Microsoft.Extensions.Time.Testing;
+
+await using ServiceProvider services = new ServiceCollection()
+    .AddLogging(logging => logging.AddFakeLogging())
+    .AddMetrics()
+    .BuildServiceProvider();
+IMeterFactory meters = services.GetRequiredService<IMeterFactory>();
+using var values = new MetricCollector<long>(meters, ZabbixTelemetryNames.Agent, "zabbix.agent.values");
+var time = new FakeTimeProvider();
+
+await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("web-01")
+    .AddServer(new DnsEndPoint(bound.Address.ToString(), bound.Port))     // the loopback listener above
+    .AddPoll(new ZabbixItemKey<long>("app.busy.hosts"), TimeSpan.FromMinutes(1), () => 2)
+    .Configure(options => options.Send.BatchSize = 1)
+    .UseTimeProvider(time)
+    .UseLogging(services.GetRequiredService<ILoggerFactory>())
+    .UseMeterFactory(meters)
+    .Build();
+await agent.StartAsync();
+
+await values.WaitForMeasurementsAsync(1);       // the first poll, delivered
+time.Advance(TimeSpan.FromMinutes(1));          // the next poll, without waiting a minute
+await values.WaitForMeasurementsAsync(2);
+var logged = services.GetFakeLogCollector().GetSnapshot();
+```
+
+- `FakeTimeProvider` moves only when the test calls `Advance` or `SetUtcNow`. The agent's polls, its send loop's flush, an active
+  agent's heartbeats and configuration refreshes, and the retries' delays all wait on it.
+- A poll collects when the agent starts, then on each interval of its clock. Wait for a value to be delivered before you move the
+  clock past a timeout of the exchange in flight, or the exchange times out.
+- `MetricCollector<T>` listens to one instrument of the meters a factory made, so tests side by side don't count each other's
+  values. The meters and instruments are listed in [Telemetry](telemetry.md).
+- `AddFakeLogging()` keeps every record. A record's `Level`, `Id` and `Message` are what the SDK logged; the event ids never move.
 
 ## Limits
 
@@ -134,4 +241,5 @@ ZabbixSenderResponse sent = await wire.SendAsync("web-01", new ZabbixItemKey<lon
 
 - [The API client](api-client.md): the client's verbs, its errors and its retries.
 - [The wire client](wire-client.md#the-link-beneath-the-client): the exchange and the link beneath the client.
+- [Telemetry](telemetry.md): the meters, instruments and log events a test reads.
 - The [ClientTests sample](../../samples/README.md): these seams as an xunit test project.

@@ -243,6 +243,7 @@ Community.Zabbix.ZabbixNotFoundException.ZabbixNotFoundException() -> void
 Community.Zabbix.ZabbixNotFoundException.ZabbixNotFoundException(string! message) -> void
 Community.Zabbix.ZabbixNotFoundException.ZabbixNotFoundException(string! message, System.Exception! innerException) -> void
 Community.Zabbix.ZabbixNotFoundException.ZabbixNotFoundException(string! objectType, string! name) -> void
+Community.Zabbix.ZabbixNotFoundException.ZabbixNotFoundException(string! objectType, ulong id) -> void
 Community.Zabbix.ZabbixObjectNode<T>
 Community.Zabbix.ZabbixObjectNode<T>.ZabbixObjectNode() -> void
 Community.Zabbix.ZabbixPageView

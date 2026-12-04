@@ -29,11 +29,16 @@ public sealed class ZabbixVersionException : NotSupportedException, IZabbixError
     {
     }
 
-    /// <summary>The method refused for <paramref name="serverVersion"/>.</summary>
+    /// <summary>
+    /// The method refused for <paramref name="serverVersion"/>, as the client throws it: the message, <see cref="Since"/>,
+    /// <see cref="RemovedIn"/> and <see cref="Replacement"/> come from <paramref name="capability"/>. A fake client builds
+    /// one from what <see cref="ZabbixApiMethods.TryGet"/> answers.
+    /// </summary>
     /// <param name="method">The API method.</param>
     /// <param name="serverVersion">The server's version.</param>
     /// <param name="capability">What the table says about the method.</param>
-    internal ZabbixVersionException(ZabbixApiMethod method, Version serverVersion, ZabbixApiMethodInfo capability)
+    /// <exception cref="ArgumentNullException"><paramref name="serverVersion"/> or <paramref name="capability"/> is <see langword="null"/>.</exception>
+    public ZabbixVersionException(ZabbixApiMethod method, Version serverVersion, ZabbixApiMethodInfo capability)
         : base(Describe(method, serverVersion, capability))
     {
         Method = method;
@@ -46,16 +51,19 @@ public sealed class ZabbixVersionException : NotSupportedException, IZabbixError
     /// <summary>A server too old for what was asked of it, with the reason in <paramref name="message"/>.</summary>
     /// <param name="message">The reason, a sentence.</param>
     /// <param name="serverVersion">The server's version.</param>
-    internal ZabbixVersionException(string message, Version serverVersion)
+    /// <exception cref="ArgumentNullException"><paramref name="serverVersion"/> is <see langword="null"/>.</exception>
+    public ZabbixVersionException(string message, Version serverVersion)
         : base(message)
     {
+        ArgumentNullException.ThrowIfNull(serverVersion);
         ServerVersion = serverVersion;
     }
 
     /// <summary>A request field or get option <paramref name="serverVersion"/> does not take: not yet, or no longer.</summary>
     /// <param name="serverVersion">The server's version.</param>
     /// <param name="field">What the field table says about the field.</param>
-    internal ZabbixVersionException(Version serverVersion, ZabbixApiField field)
+    /// <exception cref="ArgumentNullException"><paramref name="serverVersion"/> or <paramref name="field"/> is <see langword="null"/>.</exception>
+    public ZabbixVersionException(Version serverVersion, ZabbixApiField field)
         : base(Describe(serverVersion, field))
     {
         Method = field.Method;
@@ -84,15 +92,24 @@ public sealed class ZabbixVersionException : NotSupportedException, IZabbixError
     /// <summary>The first version without it, if it was removed.</summary>
     public Version? RemovedIn { get; }
 
+    // The base constructor's message is composed first, so the arguments are checked here, before it reads them.
     private static string Describe(ZabbixApiMethod method, Version server, ZabbixApiMethodInfo capability)
-        => capability.RemovedIn is { } removed && ZabbixApiMethods.AtLeast(server, removed)
+    {
+        ArgumentNullException.ThrowIfNull(server, "serverVersion");
+        ArgumentNullException.ThrowIfNull(capability);
+        return capability.RemovedIn is { } removed && ZabbixApiMethods.AtLeast(server, removed)
             ? $"Zabbix {server} does not have {method}: it was removed in {removed.ToString(2)}" + (capability.Replacement is { } use ? $"; {use}." : ".")
             : $"Zabbix {server} does not have {method}: it arrived in {capability.Since.ToString(2)}.";
+    }
 
     private static string Describe(Version server, ZabbixApiField field)
-        => field.RemovedIn is { } removed && ZabbixApiMethods.AtLeast(server, removed)
+    {
+        ArgumentNullException.ThrowIfNull(server, "serverVersion");
+        ArgumentNullException.ThrowIfNull(field);
+        return field.RemovedIn is { } removed && ZabbixApiMethods.AtLeast(server, removed)
             ? $"Zabbix {server} does not accept {field.Field} in {field.Method}: it was removed in {removed.ToString(2)}" + (field.Replacement is { } use ? $"; use {use}." : ".")
             : $"Zabbix {server} does not accept {field.Field} in {field.Method}: it arrived in {field.Since.ToString(2)}.";
+    }
 
     /// <summary>The OpenTelemetry <c>error.type</c>: the call was not made because the server's version does not have it.</summary>
     string IZabbixErrorTyped.ErrorType => "version_unsupported";

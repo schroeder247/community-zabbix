@@ -1,8 +1,13 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+using System.Net;
+
 namespace ClientTests;
 
-/// <summary>The application's code under test: it reads hosts through the API client and sends a value through the wire client.</summary>
+/// <summary>
+/// The application's code under test: it reads hosts through the API client, sends a value through the wire client, and
+/// sets up an agent that sends the busy count on a schedule.
+/// </summary>
 internal sealed class HostReport(ZabbixClient zabbix)
 {
     public static ZabbixItemKey<long> BusyHostsKey { get; } = new("app.busy.hosts");
@@ -43,4 +48,13 @@ internal sealed class HostReport(ZabbixClient zabbix)
         ZabbixSenderResponse sent = await wire.SendAsync(hostName, BusyHostsKey, count, cancellationToken);
         return sent.Failed == 0;
     }
+
+    /// <summary>
+    /// An agent for <paramref name="hostName"/> that sends <paramref name="busyCount"/> to <paramref name="server"/> every
+    /// minute. The caller adds what its host gives it, a clock, logging and meters, and builds it.
+    /// </summary>
+    public static ZabbixPushAgentBuilder Agent(string hostName, DnsEndPoint server, Func<long> busyCount)
+        => ZabbixPushAgent.CreateBuilder(hostName)
+            .AddServer(server)
+            .AddPoll(BusyHostsKey, TimeSpan.FromMinutes(1), busyCount);
 }

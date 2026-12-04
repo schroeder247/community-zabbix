@@ -15,7 +15,12 @@
   <ItemGroup>
     <ProjectReference Include="../../src/Zabbix.Sdk/Zabbix.Sdk.csproj" />
     <ProjectReference Include="../../src/Zabbix.Wire/Zabbix.Wire.csproj" />
+    <!-- The agent under test, and the listener a test's loopback server is made of. -->
+    <ProjectReference Include="../../src/Zabbix.Proxy/Zabbix.Proxy.csproj" />
     <PackageReference Include="xunit.v3" />
+    <!-- A clock the test moves (FakeTimeProvider), and logging and meters it reads (AddFakeLogging, MetricCollector). -->
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
+    <PackageReference Include="Microsoft.Extensions.Diagnostics.Testing" />
     <!-- The repository's CI asks every test project for a TRX file and a GitHub summary; your own project needs neither. -->
     <PackageReference Include="Microsoft.Testing.Extensions.TrxReport" />
     <PackageReference Include="Microsoft.Testing.Extensions.GitHubActionsReport" />

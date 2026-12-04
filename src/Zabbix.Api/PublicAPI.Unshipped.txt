@@ -20337,7 +20337,10 @@ Community.Zabbix.ZabbixVersionException.ServerVersion.get -> System.Version?
 Community.Zabbix.ZabbixVersionException.Since.get -> System.Version?
 Community.Zabbix.ZabbixVersionException.ZabbixVersionException() -> void
 Community.Zabbix.ZabbixVersionException.ZabbixVersionException(string! message) -> void
+Community.Zabbix.ZabbixVersionException.ZabbixVersionException(Community.Zabbix.ZabbixApiMethod method, System.Version! serverVersion, Community.Zabbix.ZabbixApiMethodInfo! capability) -> void
+Community.Zabbix.ZabbixVersionException.ZabbixVersionException(System.Version! serverVersion, Community.Zabbix.ZabbixApiField! field) -> void
 Community.Zabbix.ZabbixVersionException.ZabbixVersionException(string! message, System.Exception! innerException) -> void
+Community.Zabbix.ZabbixVersionException.ZabbixVersionException(string! message, System.Version! serverVersion) -> void
 Community.Zabbix.ZabbixWeekdays
 Community.Zabbix.ZabbixWeekdays.Friday = 16 -> Community.Zabbix.ZabbixWeekdays
 Community.Zabbix.ZabbixWeekdays.Monday = 1 -> Community.Zabbix.ZabbixWeekdays

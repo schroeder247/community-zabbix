@@ -385,6 +385,8 @@ call the version doesn't have throws `ZabbixVersionException`, a `NotSupportedEx
 
 - Versions compare by major and minor.
 - To test first, call `ZabbixApiMethods.Supports(method, version)` or `ZabbixApiMethods.SupportsField(method, field, version)`.
+- A fake client throws the same exception with its data: its constructors are public, as [Test code that uses the SDK](testing.md#throw-what-the-client-throws)
+  shows.
 - A field Zabbix deprecates is `[Obsolete]` with the id `ZBX1001`, and names the member to use instead where there is one. Code
   that must still send it to an older server can switch that id off alone: `#pragma warning disable ZBX1001`. A member renamed
   after a release keeps its old name as `ZBX1002`. The ids are listed in [the diagnostics page](../generator-diagnostics.md).
