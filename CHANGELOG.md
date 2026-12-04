@@ -106,7 +106,7 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   `host.Items["system.uptime"]`, and host groups answer `GetLatestAsync`, `GetHistoryAsync` and `Watch`; a group's node
   (`zabbix.HostGroups["Linux"]`) also reads, updates and deletes the group, and reaches its hosts by name; a typed read takes
   its key, `host.GetLastAsync(ZabbixItemKeys.Cpu.Load())`; every `Get…Async` throws `ZabbixNotFoundException` when there's
-  nothing to return, and its `Find…Async` returns `null`; `IZabbixWatcher` streams the history collected since its last read, and counts its reads as `SucceededPollCount` and
+  nothing to return, and its `Find…Async` returns `null`; the `ZabbixWatcher` that `Watch` returns streams the history collected since its last read, and counts its reads as `SucceededPollCount` and
   `FailedPollCount` and what a slow reader lost as `DroppedCount`.
   A client finds a record by id only where the record has an id of its own: history and trends, whose rows share their
   item's id, are read with `GetAsync`.
@@ -157,8 +157,8 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
 - **Listeners** (`Community.Zabbix.Proxy`) on Kestrel's socket transport: the trapper, the passive agent
   (`ZabbixPassiveAgent`), the active and passive proxy (`ZabbixActiveProxy`, `ZabbixPassiveProxy`), and the connector
   endpoint (`MapZabbixConnector`). Every listener requires an explicit `AllowedPeers` list.
-  `ZabbixListener.CreateBuilder()` builds a listener of your own on the socket transport (`UseSocketTransport(port)` or an
-  `IPEndPoint`), with `OnRequest` for a handler or a conversation, and validates it in `Build()`; `AddZabbixListener("edge")`
+  `ZabbixListener.CreateBuilder()` builds a listener of your own on the socket transport (`ListenAnyIP(port)` or
+  `Listen(endPoint)`), with `OnRequest` for a handler and `OnConnection` for a conversation, and validates it in `Build()`; `AddZabbixListener("edge")`
   registers one as a hosted service and returns an `IZabbixListenerBuilder` with the same verbs, written once for both. A
   listener's builder and a passive agent's take the connection verbs (`WithPsk`, `WithCertificate`, `WithTimeout`,
   `WithCompression`), which set the listener's options. `StartAsync` binds the port and accepts, and `StopAsync` stops; the
@@ -176,8 +176,8 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   `ZabbixProxyStatisticsRequest`) set what answers the server, and `AddProvider` adds a page of the application's own values.
   The verbs a passive agent, a push agent or a listener has mean the same on a proxy and are written once for all of them:
   `AllowPeer` and `AllowPsk` on every builder of a listener (`IZabbixPeersBuilder`), `UseStore`, `UseMemoryStore` and
-  `UseEntityFrameworkStore` on a push agent's and a proxy's, and `WithTrapper(port, configure)` taking `ZabbixListenerOptions`
-  on both, a later call replacing the trapper; a push agent's trapper intake holds the agent's `MaxItems`. Both proxies
+  `UseEntityFrameworkStore` on a push agent's and a proxy's; a push agent's trapper is `WithTrapper(t => t.ListenAnyIP(10051))`
+  and a proxy's opens with the `Listen…` verbs on its builder; a push agent's trapper intake holds the agent's `MaxItems`. Both proxies
   have `Status`, `IsHeld` and `Store`, and an active proxy its `Session` and `Listener`. The proxies keep the `()`,
   `(options)` and `(options, loggers, time, meters)` constructors for an application that sets the options itself. `ZabbixTrapper` and
   `ZabbixTrapperSource` take `(…, loggers, time, meters)`, `ZabbixPassiveCheckResponder` takes `(items, options, loggers,
@@ -580,13 +580,13 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   to `-Timeout` (a time span or Zabbix's time suffix, 30 seconds by default). A refusal returns the session with one warning
   that carries the server's words; with no answer the proxy is stopped and the command ends with an OperationTimeout error
   (`ZabbixActiveProxyStartTimeout`). `-NoWait` returns as soon as the proxy runs; the two are in different parameter sets.
-- **`AddHealthChecks()` on every agent's builder makes the application's health checks Zabbix items.** A push agent
+- **`AddHealthReports()` on every agent's builder makes the application's health checks Zabbix items.** A push agent
   sends each report the host's health check publisher hands it; an active or passive agent answers from the last
   report and runs no check on a poll. The keys are `dotnet.health.status` (the overall status, `HealthStatus`'s own
   0, 1, 2), `dotnet.health.status[name]`, `dotnet.health.duration[name]`, `dotnet.health.report` and
   `dotnet.health.discovery`. One `IHealthCheckPublisher` serves every agent of a container, so
   `HealthCheckPublisherOptions` sets the schedule; before the first report each key is not supported, "no health
-  report yet". `AddHealthChecks(predicate)` chooses the checks the items show. No description or exception text
+  report yet". `AddHealthReports(predicate)` chooses the checks the items show. No description or exception text
   reaches an item (ADR 0024).
   The ".NET applications by SDK agent" templates read `dotnet.health.status`, with a trigger below healthy, and discover
   the checks from `dotnet.health.discovery`, each with its status and duration.
@@ -1112,7 +1112,7 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
 - **Breaking: a typed push-plane surface.** `OnStatistics` answers a `ZabbixServerStatistics` and `OnQueue` a count.
   The proxy records' fixed vocabularies are enums and addresses: `ZabbixProxyStatisticsType`,
   `ZabbixProxyTaskResultStatus`, `ZabbixProxyAutoregistrationConnection`, `ZabbixItemState`, an `IPAddress` for a
-  discovered host, `ZabbixProxyResponse.UploadDisabled`. The builders gain `WithTrapper(IPEndPoint)`, the modules'
+  discovered host, `ZabbixProxyResponse.UploadDisabled`. The modules'
   `Start-` commands take `-Address` as an `IPAddress`, `item.test`'s `TlsConnect` is a `ZabbixTlsConnectMode`, and an
   agent session's `Kind` is `ZabbixAgentKind`.
 - **A Windows diagnostics pipe is used only when the named process serves it.** After connecting, the .NET application
@@ -1275,8 +1275,8 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   `ZabbixPassiveProxySession` return their name from `ToString()`, so a session piped or given where a name goes binds
   (`Get-ZbxPassiveAgent web-* | Stop-ZbxPassiveAgent`).
 - **The exceptions a fake throws can be built with their data.** `ZabbixVersionException(ZabbixApiMethod, Version,
-  ZabbixApiMethodInfo)`, `ZabbixVersionException(string, Version)`, `ZabbixVersionException(Version, ZabbixApiField)` and
-  `ZabbixNotFoundException(string, ulong)` are public, and check their arguments for null. Conformance tests hold that every
+  ZabbixApiMethodInfo)`, `ZabbixVersionException(string?, Version, Exception?)`, `ZabbixVersionException(Version, ZabbixApiField)`
+  and `ZabbixNotFoundException.ForName` and `ForId` are public, and check their arguments for null. Conformance tests hold that every
   public exception's get-only data has a public constructor that sets it, and that every type a client returns can be
   created by public code.
 - **A waiting start ends with the server's first answer, a refusal included.** With `WaitForServerAtStart`, `StartAsync`
