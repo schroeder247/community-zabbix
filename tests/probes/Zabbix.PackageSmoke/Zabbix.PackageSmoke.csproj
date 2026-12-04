@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+
+  The packages as a consumer gets them. Everything else in the repository references the libraries as projects; this
+  console references the nine packed .nupkg files at the packed version, so a restore shows what only a package can:
+  the exact family pins (ZabbixExactFamilyVersions), the framework reference Community.Zabbix.Proxy passes on, and the
+  assets each package holds. tools/Test-ZbxPackages.ps1 copies it out of the repository (no Directory.Build.props,
+  central package versions or lock file reach it there, as none reach a consumer), restores from the packed folder
+  for Community.Zabbix.* and nuget.org for the rest (nuget.config), builds and runs it. CI and the release run it after
+  the pack and before anything is published (Learn, "Publish a NuGet package": test from a local feed first, because a
+  pushed version can never be pushed again). It is not in Zabbix.slnx and is never built in place.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Community.Zabbix.Abstractions" Version="$(ZabbixPackageVersion)" />
+    <PackageReference Include="Community.Zabbix.Agent" Version="$(ZabbixPackageVersion)" />
+    <PackageReference Include="Community.Zabbix.Agent.DotNet" Version="$(ZabbixPackageVersion)" />
+    <PackageReference Include="Community.Zabbix.Agent.Plugins" Version="$(ZabbixPackageVersion)" />
+    <PackageReference Include="Community.Zabbix.Agent.Storage.EntityFrameworkCore" Version="$(ZabbixPackageVersion)" />
+    <PackageReference Include="Community.Zabbix.Api" Version="$(ZabbixPackageVersion)" />
+    <PackageReference Include="Community.Zabbix.Proxy" Version="$(ZabbixPackageVersion)" />
+    <PackageReference Include="Community.Zabbix.Sdk" Version="$(ZabbixPackageVersion)" />
+    <PackageReference Include="Community.Zabbix.Wire" Version="$(ZabbixPackageVersion)" />
+  </ItemGroup>
+</Project>

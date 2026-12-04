@@ -8,7 +8,13 @@
     The version has one source, Directory.Build.props: VersionPrefix and VersionSuffix, read through MSBuild's own
     evaluation (dotnet msbuild -getProperty), so the packages' version is what this reports. The rules:
 
-    - The package version is VersionPrefix, followed by -VersionSuffix when a suffix is set (1.1.0-beta.1).
+    - The package version is VersionPrefix, followed by -VersionSuffix when a suffix is set (1.1.0-beta.1). A suffix
+      is alpha.N, beta.N or rc.N, with N below 1000.
+    - The assemblies' FileVersion is VersionPrefix and a fourth part that rises within the prefix: alpha.N is N, beta.N
+      is 1000+N, rc.N is 2000+N, and the release is 9999. AssemblyVersion stays major.0.0.0.
+    - The public-API freeze keys on whether a stable release exists: with no ZabbixPackageValidationBaseline (nothing
+      on nuget.org yet) a prerelease's PublicAPI.Shipped.txt files are empty; the release commit (no suffix) and every
+      version once a baseline is set hold the shipped surface in them, a prerelease such as 1.1.0-beta.1 included.
     - Every module manifest's ModuleVersion is VersionPrefix.
     - Every module manifest's PSData.Prerelease is VersionSuffix without its dots (beta.1 is beta1), because a
       PowerShell prerelease label is letters and digits only; with no suffix, no manifest carries a Prerelease.
@@ -36,12 +42,13 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 
-$evaluated = & dotnet msbuild (Join-Path $root 'src/Zabbix.Sdk/Zabbix.Sdk.csproj') -getProperty:VersionPrefix -getProperty:VersionSuffix -getProperty:PackageVersion
+$evaluated = & dotnet msbuild (Join-Path $root 'src/Zabbix.Sdk/Zabbix.Sdk.csproj') -getProperty:VersionPrefix -getProperty:VersionSuffix -getProperty:PackageVersion -getProperty:FileVersion -getProperty:AssemblyVersion -getProperty:ZabbixPackageValidationBaseline
 if ($LASTEXITCODE -ne 0) { throw "Test-ZbxReleaseVersion: MSBuild could not evaluate the version: $evaluated" }
 $properties = ($evaluated | Out-String | ConvertFrom-Json).Properties
 $prefix = [string]$properties.VersionPrefix
 $suffix = [string]$properties.VersionSuffix
 $version = [string]$properties.PackageVersion
+$baseline = [string]$properties.ZabbixPackageValidationBaseline
 $expected = if ($suffix) { "$prefix-$suffix" } else { $prefix }
 if ($version -ne $expected) { throw "Test-ZbxReleaseVersion: the package version is $version, not VersionPrefix-VersionSuffix ($expected)." }
 
@@ -51,6 +58,30 @@ if ($label -and $label -notmatch '^[A-Za-z0-9]+$') {
 }
 
 $failures = [Collections.Generic.List[string]]::new()
+
+# FileVersion's fourth part, as Directory.Build.props derives it; a suffix of another shape has none.
+$shape = [regex]::Match($suffix, '^(?<kind>alpha|beta|rc)\.(?<number>[0-9]{1,3})$')
+if ($suffix -and -not $shape.Success) {
+    $failures.Add("VersionSuffix '$suffix' is not alpha.N, beta.N or rc.N with N below 1000, so FileVersion cannot rise within $prefix.")
+} else {
+    $revision = if (-not $suffix) { 9999 } else { [int]$shape.Groups['number'].Value + @{ alpha = 0; beta = 1000; rc = 2000 }[$shape.Groups['kind'].Value] }
+    $fileVersion = "$prefix.$revision"
+    if ([string]$properties.FileVersion -ne $fileVersion) { $failures.Add("FileVersion is '$($properties.FileVersion)'; $version needs '$fileVersion'.") }
+}
+$assemblyVersion = "$(([version]$prefix).Major).0.0.0"
+if ([string]$properties.AssemblyVersion -ne $assemblyVersion) { $failures.Add("AssemblyVersion is '$($properties.AssemblyVersion)'; it is the major version only, '$assemblyVersion'.") }
+
+# Shipped.txt is empty only in a prerelease before the first stable release.
+$shipped = $baseline -or -not $suffix
+foreach ($file in Get-ChildItem -Path (Join-Path $root 'src/*/PublicAPI.Shipped.txt')) {
+    $lines = @(Get-Content -Path $file.FullName | Where-Object { $_.Trim() -and $_.Trim() -ne '#nullable enable' })
+    $relative = [IO.Path]::GetRelativePath($root, $file.FullName)
+    if ($shipped -and -not $lines) {
+        $failures.Add("$relative is empty, but $(if ($baseline) { "$baseline is released (ZabbixPackageValidationBaseline)" } else { "$version is a release" }): run tools/promote-public-api.sh.")
+    } elseif (-not $shipped -and $lines) {
+        $failures.Add("$relative has $($lines.Count) lines, but nothing is released yet (ZabbixPackageValidationBaseline is empty) and $version is a prerelease: the surface stays in PublicAPI.Unshipped.txt.")
+    }
+}
 foreach ($manifest in 'src/Zabbix.PowerShell/Community.Zabbix.psd1', 'src/Zabbix.PowerShell.Agent/Community.Zabbix.Agent.psd1', 'src/Zabbix.PowerShell.Proxy/Community.Zabbix.Proxy.psd1') {
     $data = Import-PowerShellDataFile -Path (Join-Path $root $manifest)
     if ($data.ModuleVersion -ne $prefix) { $failures.Add("$manifest has ModuleVersion '$($data.ModuleVersion)'; VersionPrefix is '$prefix'.") }
@@ -87,4 +118,4 @@ if ($Tag) {
 }
 
 if ($failures.Count) { throw "Test-ZbxReleaseVersion: $($failures -join ' ')" }
-[pscustomobject]@{ Version = $version; Prerelease = [bool]$suffix; ModulePrerelease = $label }
+[pscustomobject]@{ Version = $version; Prerelease = [bool]$suffix; ModulePrerelease = $label; FileVersion = $fileVersion }

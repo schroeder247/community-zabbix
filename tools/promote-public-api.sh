@@ -11,8 +11,9 @@
 # order without duplicates. Nothing else changes, so the next build reports no RS0016/RS0017 when the baseline was
 # current before (run tools/refresh-public-api.sh first if it may not be).
 #
-# Run it only for a release: DesignConformanceTests.PublicApi fails a tree whose Shipped files are populated while a
-# VersionSuffix is still set.
+# Run it only for a release: before the first stable release (ZabbixPackageValidationBaseline empty),
+# DesignConformanceTests.PublicApi and tools/Test-ZbxReleaseVersion.ps1 fail a tree whose Shipped files are populated
+# while a VersionSuffix is still set. After it, Shipped keeps what shipped through every later prerelease.
 #
 # Usage: tools/promote-public-api.sh [project-name ...]
 #   No arguments: every project under src/ that has a PublicAPI.Unshipped.txt.

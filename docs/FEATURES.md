@@ -155,6 +155,26 @@ What each package and module does. To choose one, see [Key concepts](../README.m
 - Shares the runtime's metrics session with dotnet-counters and dotnet-monitor when their settings match; the runtime's
   limits, `MaxHistograms` and `MaxTimeSeries`, are options, for an application with more routes than 20 histogram series hold.
 
+## Trimming and native AOT
+
+A package marked compatible builds with `IsAotCompatible`, so the trim and AOT analyzers check it alone, and CI publishes
+`tests/probes/Zabbix.AotSmoke` with native AOT under `-warnaserror`, every compatible library rooted whole, so they are also
+checked together. An application that leaves out the other packages stays trimmable and AOT-compatible.
+
+| Package | Trimming and native AOT |
+| --- | --- |
+| `Community.Zabbix.Abstractions` | Compatible |
+| `Community.Zabbix.Api` | Compatible |
+| `Community.Zabbix.Sdk` | Compatible |
+| `Community.Zabbix.Wire` | Compatible |
+| `Community.Zabbix.Agent` | Compatible |
+| `Community.Zabbix.Proxy` | Compatible |
+| `Community.Zabbix.Agent.Storage.EntityFrameworkCore` | Not compatible: EF Core builds its model by reflection |
+| `Community.Zabbix.Agent.Plugins` | Not compatible: it loads plugin assemblies at run time |
+| `Community.Zabbix.Agent.DotNet` | Not compatible: TraceEvent, which it reads applications with, is neither trimmable nor AOT-compatible |
+
+The PowerShell modules run inside `pwsh`, which isn't trimmed or AOT-compiled.
+
 ## PowerShell modules
 
 ### `Community.Zabbix` (268 cmdlets)

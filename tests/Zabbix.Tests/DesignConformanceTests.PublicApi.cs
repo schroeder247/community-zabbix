@@ -46,14 +46,15 @@ public sealed partial class DesignConformanceTests
     }
 
     /// <summary>
-    /// SemVer: the surface is frozen at the first release tag, not
-    /// before. While <c>Directory.Build.props</c> sets a <c>VersionSuffix</c> (a prerelease such as 1.1.0-beta.1),
-    /// nothing is shipped: <c>PublicAPI.Shipped.txt</c> is empty in every library and the whole surface is declared in
-    /// <c>PublicAPI.Unshipped.txt</c>. Without a suffix (a release), the shipped file holds every library's surface.
-    /// Both properties are read from <c>Directory.Build.props</c>, never hand-duplicated here.
+    /// SemVer: the surface is frozen at the first release tag, not before, and stays frozen after it. Before the first
+    /// release (no <c>ZabbixPackageValidationBaseline</c>) a prerelease ships nothing: <c>PublicAPI.Shipped.txt</c> is
+    /// empty in every library and the whole surface is declared in <c>PublicAPI.Unshipped.txt</c>. The release commit
+    /// (no <c>VersionSuffix</c>) and every version after a stable release (a baseline set, a 1.1.0-beta.1 included)
+    /// hold the shipped surface in the shipped file, which is what the generator's <c>[Obsolete]</c> forwarders are
+    /// written from. The properties are read from <c>Directory.Build.props</c>, never hand-duplicated here.
     /// </summary>
     [Fact]
-    public void The_shipped_public_api_baseline_is_empty_in_a_pre_release_and_holds_the_surface_in_a_release()
+    public void The_shipped_public_api_baseline_is_empty_only_in_a_prerelease_before_the_first_stable_release()
     {
         string props = File.ReadAllText(Path.Combine(Repository.Root, "Directory.Build.props"));
         Match prefix = VersionPrefixPattern().Match(props);
@@ -61,9 +62,41 @@ public sealed partial class DesignConformanceTests
         Version version = Version.Parse(prefix.Groups["version"].Value);
         Assert.True(version >= new Version(1, 0, 0), $"Directory.Build.props VersionPrefix is {version}: the first release is 1.0.0 and the version must not go backwards.");
         bool preRelease = VersionSuffixPattern().Match(props) is { Success: true } suffix && suffix.Groups["suffix"].Value.Trim().Length > 0;
+        bool stableReleased = BaselinePattern().Match(props) is { Success: true } baseline && baseline.Groups["baseline"].Value.Trim().Length > 0;
+        bool shipped = stableReleased || !preRelease;
 
         List<string> wrong = [.. Libraries.All.Select(Libraries.Folder)
-            .Where(library => preRelease ? ShippedApiLines(library).Any() : !ShippedApiLines(library).Any())];
+            .Where(library => shipped ? !ShippedApiLines(library).Any() : ShippedApiLines(library).Any())];
+
+        AssertNone(wrong);
+    }
+
+    /// <summary>
+    /// Every library's file version is the package's version prefix and a fourth part that rises within it (alpha.N is
+    /// N, beta.N is 1000+N, rc.N is 2000+N, the release is 9999), so two prereleases of one prefix are told apart by
+    /// their binaries. The mapping is written again here from <c>Directory.Build.props</c>' properties and compared with
+    /// what the build stamped.
+    /// </summary>
+    [Fact]
+    public void Every_library_file_version_rises_with_the_prerelease_suffix()
+    {
+        string props = File.ReadAllText(Path.Combine(Repository.Root, "Directory.Build.props"));
+        string prefix = VersionPrefixPattern().Match(props).Groups["version"].Value;
+        string suffix = VersionSuffixPattern().Match(props).Groups["suffix"].Value.Trim();
+        Match shape = SuffixShapePattern().Match(suffix);
+        Assert.True(suffix.Length == 0 || shape.Success, $"VersionSuffix '{suffix}' is not alpha.N, beta.N or rc.N");
+        int revision = suffix.Length == 0 ? 9999 : int.Parse(shape.Groups["number"].Value, System.Globalization.CultureInfo.InvariantCulture) + shape.Groups["kind"].Value switch
+        {
+            "alpha" => 0,
+            "beta" => 1000,
+            _ => 2000,
+        };
+        string expected = $"{prefix}.{revision}";
+
+        List<string> wrong = [.. Libraries.All
+            .Select(library => (Name: library.GetName().Name, Version: library.GetCustomAttribute<AssemblyFileVersionAttribute>()?.Version))
+            .Where(library => library.Version != expected)
+            .Select(library => $"{library.Name} has file version {library.Version}; expected {expected}")];
 
         AssertNone(wrong);
     }
@@ -216,4 +249,10 @@ public sealed partial class DesignConformanceTests
 
     [GeneratedRegex(@"<VersionSuffix>(?<suffix>[^<]*)</VersionSuffix>")]
     private static partial Regex VersionSuffixPattern();
+
+    [GeneratedRegex(@"<ZabbixPackageValidationBaseline>(?<baseline>[^<]*)</ZabbixPackageValidationBaseline>")]
+    private static partial Regex BaselinePattern();
+
+    [GeneratedRegex(@"^(?<kind>alpha|beta|rc)\.(?<number>[0-9]{1,3})$")]
+    private static partial Regex SuffixShapePattern();
 }

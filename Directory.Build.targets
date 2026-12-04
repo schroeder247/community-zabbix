@@ -11,6 +11,12 @@ Evaluated AFTER each project body: the conditions here read what the project dec
     <IsAotCompatible>true</IsAotCompatible>
   </PropertyGroup>
 
+  <!-- FileVersion's fourth part has a value only for the suffixes Directory.Build.props maps (alpha.N, beta.N, rc.N with
+       N below 1000, or none); a build with any other suffix would stamp a FileVersion that does not rise. -->
+  <Target Name="ZabbixFileRevisionIsKnown" BeforeTargets="CoreCompile" Condition="'$(ZabbixFileRevision)' == ''">
+    <Error Text="VersionSuffix '$(VersionSuffix)' is not alpha.N, beta.N or rc.N with N below 1000, so FileVersion has no fourth part (Directory.Build.props)." />
+  </Target>
+
   <!-- Wall-clock reads, sleeps, raw threads, SemaphoreSlim throttles and sync-over-async are build errors in library
        code (RS0030). CA1849 alone misses them in synchronous methods (measured). -->
   <ItemGroup Condition="'$(IsTestProject)' != 'true' and '$(IsRoslynComponent)' != 'true' and '$(OutputType)' != 'Exe'">
@@ -37,10 +43,12 @@ Evaluated AFTER each project body: the conditions here read what the project dec
 
   <!-- Every library's public surface is tracked by Microsoft.CodeAnalysis.PublicApiAnalyzers — the same "library"
        condition IsAotCompatible and the banned-symbol analyzer above use, so a new library project is under the rule
-       the day it is added (nothing here is a hand-kept list). While Directory.Build.props sets a VersionSuffix (a
-       pre-release, SemVer: nothing is shipped before the first release), PublicAPI.Shipped.txt stays EMPTY and every
-       public member is declared in PublicAPI.Unshipped.txt: the surface is frozen at the FIRST release tag, which is also the first time `Shipped.txt` gets content — moving a member there before
-       then would claim a compatibility promise that does not exist yet.
+       the day it is added (nothing here is a hand-kept list). Before the first release (no
+       ZabbixPackageValidationBaseline, and a VersionSuffix set) PublicAPI.Shipped.txt stays EMPTY and every public
+       member is declared in PublicAPI.Unshipped.txt: the surface is frozen at the FIRST release tag, which is also the
+       first time `Shipped.txt` gets content — moving a member there before then would claim a compatibility promise
+       that does not exist yet. From then on Shipped.txt keeps what shipped, through every later prerelease too: it is
+       what ZabbixApiEmitter's [Obsolete] forwarders are written from.
        RS0016/RS0017 (added/removed API must be declared) are the freeze mechanism itself and stay at error, project-
        wide: `dotnet build -warnaserror` passes only when every member is declared. Refresh after
        an intentional API change: `tools/refresh-public-api.sh` (CONTRIBUTING.md, "Build, test and the gates"). Generated members are

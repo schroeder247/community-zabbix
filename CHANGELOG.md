@@ -498,6 +498,15 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   `name`, `failureStatus`, `tags` and `timeout`, as the other checks do.
 - **Peers verbs on the connector's options.** Inside `AddZabbixConnector(options => …)`, `AllowPeer(IPNetwork)`,
   `AllowPeer(IPAddress)` and `AllowPeer(string hostName)` write what a listener's `AllowPeer` writes.
+- **A package smoke before publishing.** `tools/Test-ZbxPackages.ps1` and `tests/probes/Zabbix.PackageSmoke` restore
+  and build against the nine packed packages from a local feed, and check that each package holds its readme, icon,
+  notices and SBOM. CI and the release run them after the pack.
+- **The PowerShell Gallery's checks in CI.** `Test-ModuleManifest` and PSScriptAnalyzer's PSGallery rules run on the
+  staged modules, the help scripts, the proxy sample and the tools (`tools/Test-ZbxScriptAnalysis.ps1`).
+- **A PowerShell 7.7 job.** The module is staged, imported and run in a fresh pwsh 7.7 on .NET 11. INSTALL.md names
+  the supported versions: .NET 10 and 11, PowerShell 7.6 LTS and 7.7.
+- **A trimming and native AOT statement** in FEATURES and in each package's readme. The AOT probe roots every
+  compatible library whole.
 
 ### Changed
 
@@ -1002,6 +1011,12 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   its status, and an active proxy's the worse of its trapper, while it runs, and its status.
 - **No "(null)" in log text.** An event whose detail, peer, version or info is missing leaves it out, or says "an
   unknown peer", "unknown" or "none". The structured `Detail` value is then empty, not null.
+- **`FileVersion` rises within a version prefix:** alpha.N is N, beta.N is 1000+N, rc.N is 2000+N and a release is
+  9999. `AssemblyVersion` stays major-only. A `VersionSuffix` of any other shape stops the build.
+- **The public-API freeze keys on a stable release.** `PublicAPI.Shipped.txt` is empty only in a prerelease before
+  the first release; after 1.0.0 it keeps the shipped surface through later prereleases.
+- **Three mass-update emulations are safe to trim and to compile ahead of time.** Host mass update, template mass
+  update and host interface replace called `JsonArray.Add<T>`, which a trimmed or native AOT application warned on.
 
 ### Known limitations
 

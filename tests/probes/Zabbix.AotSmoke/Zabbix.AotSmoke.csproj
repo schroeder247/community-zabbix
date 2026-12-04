@@ -7,6 +7,11 @@
   compose (Learn, "Native AOT deployment": the analyzers and the publish are separate checks). CI publishes this
   console with `dotnet publish -warnaserror`, so any ILLink or ILC warning (IL2xxx, IL3xxx) fails the job, then runs
   the binary. It is not in Zabbix.slnx: it is published on its own, never packed or tested.
+
+  Every library that claims trim and AOT compatibility is rooted whole (TrimmerRootAssembly), so the publish analyses
+  every type and member of it, not only what Program.cs happens to call (Learn, "Prepare .NET libraries for trimming":
+  a test application lists each library as a root). The list is every src library whose IsAotCompatible is not false;
+  DesignConformanceTests derives it from the projects and fails when the two differ.
   -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
@@ -23,5 +28,13 @@
     <ProjectReference Include="../../../src/Zabbix.Agent/Zabbix.Agent.csproj" />
     <ProjectReference Include="../../../src/Zabbix.Proxy/Zabbix.Proxy.csproj" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+  </ItemGroup>
+  <ItemGroup>
+    <TrimmerRootAssembly Include="Community.Zabbix.Abstractions" />
+    <TrimmerRootAssembly Include="Community.Zabbix.Agent" />
+    <TrimmerRootAssembly Include="Community.Zabbix.Api" />
+    <TrimmerRootAssembly Include="Community.Zabbix.Proxy" />
+    <TrimmerRootAssembly Include="Community.Zabbix.Sdk" />
+    <TrimmerRootAssembly Include="Community.Zabbix.Wire" />
   </ItemGroup>
 </Project>

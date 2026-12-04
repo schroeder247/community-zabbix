@@ -4,7 +4,7 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
 -->
 # The PowerShell modules
 
-Three PowerShell 7.6 modules put the SDK in a shell. This guide is the overview. To learn them step by step, follow
+Three PowerShell modules, for 7.6 and 7.7, put the SDK in a shell. This guide is the overview. To learn them step by step, follow
 [Get started with the PowerShell module](../../src/Zabbix.PowerShell/GETTING-STARTED.md) first.
 
 ```powershell

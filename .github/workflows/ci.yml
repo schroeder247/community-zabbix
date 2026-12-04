@@ -135,6 +135,24 @@ jobs:
         run: |
           ./tools/Stage-ZbxModules.ps1 -Configuration $env:BUILD_CONFIGURATION -Destination "$env:RUNNER_TEMP/stage"
           ./tools/Test-ZbxModuleInstall.ps1 -Stage "$env:RUNNER_TEMP/stage"
+      # The Gallery's own checks on the same stage: Test-ModuleManifest and PSScriptAnalyzer's PSGallery rules at Error,
+      # and the same rules at Warning over the help scripts, the proxy sample and the tools (tools/Test-ZbxScriptAnalysis.ps1
+      # lists its suppressions with their reasons). The analyzer is pinned; the Gallery's short outages get three tries.
+      - name: The modules pass the Gallery's checks
+        if: runner.os == 'Linux'
+        shell: pwsh
+        run: |
+          foreach ($attempt in 1..3) {
+            try { Install-Module PSScriptAnalyzer -RequiredVersion 1.25.0 -Force -Scope CurrentUser -ErrorAction Stop; break }
+            catch { if ($attempt -eq 3) { throw }; Write-Warning "Installing PSScriptAnalyzer failed ($attempt of 3): $_"; Start-Sleep -Seconds 60 }
+          }
+          ./tools/Test-ZbxScriptAnalysis.ps1 -Stage "$env:RUNNER_TEMP/stage"
+      # The packed .nupkg files as a consumer restores them: each holds its readme, icon, notices and SBOM, and
+      # tests/probes/Zabbix.PackageSmoke builds and runs against all nine from a local feed (tools/Test-ZbxPackages.ps1).
+      - name: The packages restore and build as packages
+        if: runner.os == 'Linux'
+        shell: pwsh
+        run: ./tools/Test-ZbxPackages.ps1 -Packages packages
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
@@ -158,6 +176,38 @@ jobs:
           cache-dependency-path: '**/packages.lock.json'
       - run: dotnet publish tests/probes/Zabbix.AotSmoke/Zabbix.AotSmoke.csproj --configuration Release -warnaserror --output aot
       - run: ./aot/Zabbix.AotSmoke
+
+  # PowerShell 7.7, the newer of the two supported versions (README, "Supported versions"), which runs on .NET 11: the
+  # module, built on the pinned .NET 10 SDK, is staged and imported in a fresh pwsh 7.7 process and runs a command
+  # (ProcessTests.The_module_imports_in_a_fresh_pwsh_process, which starts the first pwsh on PATH). The release's
+  # self-contained Linux build, checked against the release's published hashes, so the runner's own pwsh is untouched.
+  # The filtered run sits under the project's test floor, which exits 9; any failure still fails the step.
+  powershell-7-7:
+    if: github.event_name == 'push' || github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false   # no step pushes, so the token is not kept in .git/config
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          global-json-file: global.json
+          cache: true
+          cache-dependency-path: '**/packages.lock.json'
+      - name: PowerShell 7.7.0
+        run: |
+          base=https://github.com/PowerShell/PowerShell/releases/download/v7.7.0
+          cd "$RUNNER_TEMP"
+          curl --fail --silent --show-error --location --retry 3 --remote-name "$base/powershell-7.7.0-linux-x64.tar.gz" --remote-name "$base/hashes.sha256"
+          grep ' \*\?powershell-7.7.0-linux-x64.tar.gz$' hashes.sha256 | sed 's/ \*/  /' | sha256sum --check
+          mkdir pwsh-7.7 && tar -xzf powershell-7.7.0-linux-x64.tar.gz -C pwsh-7.7 && chmod +x pwsh-7.7/pwsh
+          echo "$RUNNER_TEMP/pwsh-7.7" >> "$GITHUB_PATH"
+      - run: pwsh -NoProfile -Command '$PSVersionTable.PSVersion.ToString(); [Environment]::Version.ToString()'
+      - run: dotnet build tests/Zabbix.PowerShell.Tests --configuration Debug -warnaserror
+      - run: >-
+          dotnet run --project tests/Zabbix.PowerShell.Tests --configuration Debug --no-build --
+          --filter-method "*.ProcessTests.The_module_imports_in_a_fresh_pwsh_process" --ignore-exit-code 9
 
   # The live smoke: one real server on every push and pull request. Zabbix 8.0 only, created on the runner with podman
   # from the lab's own definitions (tests/lab: lab.sh and live.sh document it in their headers), then the fast live

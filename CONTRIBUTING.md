@@ -133,6 +133,23 @@ everything:
   `PSData.Prerelease`, the suffix without its dots (`beta1`).
 - The tag is `v` and that version. A release tag is refused while a `VersionSuffix` is set.
 - `CHANGELOG.md` has the version's heading dated (`## [1.1.0] - YYYY-MM-DD`); a tag without one is refused.
+- A `VersionSuffix` is `alpha.N`, `beta.N` or `rc.N`, N below 1000, and `FileVersion`'s fourth part follows it: N,
+  1000+N, 2000+N, and 9999 for a release.
+- `PublicAPI.Shipped.txt` is empty only in a prerelease before the first stable release (while
+  `ZabbixPackageValidationBaseline` is empty). The release commit, and every version after a release, a `1.1.0-beta.1`
+  included, keep what shipped there.
+
+Before anything is published, `tools/Test-ZbxPackages.ps1` restores and builds `tests/probes/Zabbix.PackageSmoke`
+against the packed `.nupkg` files from a local feed, and checks each holds its readme, icon, notices and SBOM. CI and the
+release run it after the pack. To run it locally:
+
+```bash
+dotnet pack Zabbix.slnx --configuration Release -m:1 -p:ZabbixSbom=true --output packages
+pwsh -NoProfile -File tools/Test-ZbxPackages.ps1 -Packages packages
+```
+
+CI also runs the PowerShell Gallery's checks on the staged modules, the help scripts, the sample and the tools
+(`tools/Test-ZbxScriptAnalysis.ps1`, which needs PSScriptAnalyzer and lists its suppressions with their reasons).
 
 The release commit dates the changelog heading and runs `tools/promote-public-api.sh`, which moves every library's
 `PublicAPI.Unshipped.txt` into `PublicAPI.Shipped.txt`. Tag that commit.

@@ -28,6 +28,8 @@ clients it holds); the synchronous `Dispose` sends nothing and leaves the sessio
 
 Requires .NET 10 (`net10.0`). Works with Zabbix 7.0, 7.4 and 8.0 ([known limitations](https://github.com/schroeder247/community-zabbix/blob/main/docs/KNOWN-LIMITATIONS.md)).
 
+Trimming and native AOT: compatible, and checked by a native AOT publish that roots the whole library.
+
 Documentation: https://github.com/schroeder247/community-zabbix (README, docs/GETTING-STARTED.md).
 
 Provided "as is", without warranty of any kind: use at your own risk.

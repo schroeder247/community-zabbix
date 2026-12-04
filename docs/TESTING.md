@@ -80,6 +80,16 @@ dotnet pack Zabbix.slnx -c Release --no-build -warnaserror -m:1 -p:ZabbixSbom=tr
   composes the API client, the agent with a trapper listener and the sender in one console; CI's `aot` job publishes
   it with `dotnet publish tests/probes/Zabbix.AotSmoke/Zabbix.AotSmoke.csproj -c Release -warnaserror` (any IL2xxx or
   IL3xxx warning fails) and runs the binary, which must print `aot smoke: ok`.
+- **The package smoke.** CI and the release check the packed .nupkg files as a consumer gets them before anything is
+  published. To run it locally, pack and then run the script on the folder:
+  `dotnet pack Zabbix.slnx -c Release -m:1 -p:ZabbixSbom=true -o packages`, then
+  `pwsh tools/Test-ZbxPackages.ps1 -Packages packages`.
+- **The Gallery's checks.** `tools/Test-ZbxScriptAnalysis.ps1 -Stage <stage>` runs the checks the PowerShell Gallery
+  runs on the modules `tools/Stage-ZbxModules.ps1` staged. It needs the PSScriptAnalyzer module installed.
+- **The locked probes.** `tests/probes/Zabbix.AotSmoke` and `tests/probes/Zabbix.Analyzers.Probe` have lock files and
+  are outside `Zabbix.slnx`. When a package or project reference changes, restore each by path with
+  `dotnet restore <probe csproj> --force-evaluate` and commit its `packages.lock.json`; CI restores them in locked
+  mode.
 - **The documentation site.** `docfx docfx.json --warningsAsErrors` builds the API reference from the Release build of
   the libraries and the cmdlet reference from the Release build of the modules; build those first, as
   `.github/workflows/docs.yml` does.

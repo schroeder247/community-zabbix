@@ -12,7 +12,9 @@ public partial class ZabbixHostInterfaceClient
     {
         string host = (request.HostId ?? throw new ArgumentException("A replacehostinterfaces request must name its hostid.", nameof(request))).ToString(CultureInfo.InvariantCulture);
         JsonObject body = ZabbixEmulation.Fields(ZabbixEmulation.Object(request, ZabbixApiJson.Default.ZabbixHostInterfaceReplaceHostInterfacesRequest));
-        JsonArray update = [new JsonObject { ["hostid"] = host, ["interfaces"] = body["interfaces"]?.DeepClone() ?? new JsonArray() }];
+        // Each element is cast to JsonNode: a collection expression of JsonObject binds JsonArray.Add<T>, which needs
+        // unreferenced and dynamic code, and the library's analyzer doesn't see the lowered call (the AOT probe's publish does).
+        JsonArray update = [(JsonNode)new JsonObject { ["hostid"] = host, ["interfaces"] = body["interfaces"]?.DeepClone() ?? new JsonArray() }];
         await ZabbixEmulation.SendAsync(Transport, "host.update", update, cancellationToken).ConfigureAwait(false);
         // replacehostinterfaces answered with the interfaces' ids; host.update answers with the host's, so read them back.
         JsonElement found = await ZabbixEmulation.SendAsync(Transport, "hostinterface.get", new JsonObject { ["hostids"] = new JsonArray(host), ["output"] = new JsonArray("interfaceid") }, cancellationToken).ConfigureAwait(false);

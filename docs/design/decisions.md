@@ -625,11 +625,20 @@ fails the build on a binary break against the last release on nuget.org.
 
 ### Assembly identity: a major-only version, no strong name
 
-`AssemblyVersion` is `<major>.0.0.0` and `FileVersion` the full version (`Directory.Build.props`), as the
-Microsoft.Extensions packages ship (10.0.0.0 for every 10.0.x) and as [the versioning
+`AssemblyVersion` is `<major>.0.0.0` (`Directory.Build.props`), as the Microsoft.Extensions packages ship (10.0.0.0 for
+every 10.0.x) and as [the versioning
 guidance](https://learn.microsoft.com/dotnet/standard/library-guidance/versioning#assembly-version) considers: one
 PowerShell session loads one copy of each assembly into the default context, and a module compiled against 1.1.0.0 would
-otherwise fail to bind the 1.0.0.0 another module already loaded. The assemblies are not strong-named. [The strong-naming
+otherwise fail to bind the 1.0.0.0 another module already loaded. [The NuGet package compatibility
+rules](https://learn.microsoft.com/dotnet/standard/library-guidance/nuget-package-compatibility-rules#assembly-versioning)
+say the opposite for a package outside the shared framework: change the assembly version with each release, so a patched
+binary is always loaded. Their reason is .NET Framework's GAC and binding redirects, which a net10.0-only library never
+meets, so the major-only version stays; the one-copy-per-session reason holds, and the version still never decreases.
+What a changing version would give is carried by `FileVersion` instead: `VersionPrefix` and a fourth part that rises
+within it (alpha.N is N, beta.N is 1000+N, rc.N is 2000+N, the release is 9999), derived from the suffix so a rebuild
+gives the same number. Two builds of one prefix are told apart by it, which is how the modules decide which of two copies
+under one assembly version is newer (`ZabbixModuleDependencies`). `tools/Test-ZbxReleaseVersion.ps1` and
+`DesignConformanceTests` hold the mapping. The assemblies are not strong-named. [The strong-naming
 guidance](https://learn.microsoft.com/dotnet/standard/library-guidance/strong-naming) is a CONSIDER aimed at .NET
 Framework consumers; these libraries target net10.0 only, where the runtime neither validates nor uses the signature.
 *The trigger to revisit:* a .NET Framework or .NET Standard target. If a key is ever added it never changes.

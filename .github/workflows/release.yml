@@ -71,6 +71,12 @@ jobs:
             test -s "${package%.nupkg}.spdx.json"
           done
 
+      # The packages as a consumer restores them, before anything is published: each holds its readme, icon, notices and
+      # SBOM, and tests/probes/Zabbix.PackageSmoke builds and runs against all of them from a local feed.
+      - name: The packages restore and build as packages
+        shell: pwsh
+        run: ./tools/Test-ZbxPackages.ps1 -Packages packages
+
       # Three folders named after their modules; a sibling's folder without the files Community.Zabbix's already holds
       # (tools/Stage-ZbxModules.ps1, ADR 0003). One zip per module.
       - name: Stage the modules as folders named after them

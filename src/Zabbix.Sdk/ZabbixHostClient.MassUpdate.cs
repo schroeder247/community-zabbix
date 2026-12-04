@@ -36,7 +36,9 @@ public partial class ZabbixHostClient
         Dictionary<string, Dictionary<string, string>> macros = fields["macros"] is null
             ? []
             : await ZabbixEmulation.MacroIdsAsync(Transport, "host.get", "hostids", "hostid", ids, cancellationToken).ConfigureAwait(false);
-        JsonArray updates = [.. ids.Select(id => ZabbixEmulation.Update(fields, "hostid", id, macros.GetValueOrDefault(id)))];
+        // Each element is cast to JsonNode: a collection expression of JsonObject binds JsonArray.Add<T>, which needs
+        // unreferenced and dynamic code, and the library's analyzer doesn't see the lowered call (the AOT probe's publish does).
+        JsonArray updates = [.. ids.Select(id => (JsonNode)ZabbixEmulation.Update(fields, "hostid", id, macros.GetValueOrDefault(id)))];
         return ZabbixIds.Read(await ZabbixEmulation.SendAsync(Transport, "host.update", updates, cancellationToken).ConfigureAwait(false), "hostids");
     }
 }

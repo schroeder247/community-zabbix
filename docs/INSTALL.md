@@ -4,9 +4,21 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
 -->
 # Install
 
-The libraries target .NET 10 (`net10.0`). To run an application that uses them, you need the .NET 10 runtime; to build one, you
-need the .NET 10 SDK. The modules need PowerShell 7.6 or later on Windows, macOS, or Linux. Windows PowerShell 5.1 isn't
-supported. One build of each module runs on every operating system.
+The libraries target .NET 10 (`net10.0`). To run an application that uses them, you need the .NET 10 runtime or later; to
+build one, you need the .NET 10 SDK or later. The modules need PowerShell 7.6 or later on Windows, macOS, or Linux. Windows
+PowerShell 5.1 isn't supported. One build of each module runs on every operating system.
+
+## Supported versions
+
+| | Supported | What CI runs |
+| --- | --- | --- |
+| .NET 10 | Yes: the packages target `net10.0` | Every test suite, on Linux, Windows and macOS |
+| .NET 11 | Yes: a `net10.0` package runs on it | The module imported and run under PowerShell 7.7, which runs on .NET 11 |
+| PowerShell 7.6 (LTS) | Yes: the manifests' minimum | Every module test, on Linux, Windows and macOS |
+| PowerShell 7.7 | Yes | The module staged, imported and run in a fresh `pwsh` 7.7 |
+
+A `net11.0` target is added when a .NET 11 API pays for it, and `net10.0` leaves when .NET 10's support ends. The
+build moves to a newer SDK in one reviewed change.
 
 There's no release yet. Community Zabbix is in alpha: nothing is on nuget.org, the PowerShell Gallery, a GitHub release or
 GitHub Packages. Until 1.0.0, build it [from source](#from-source). The other sections describe how you'll install a release,

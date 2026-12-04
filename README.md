@@ -38,8 +38,10 @@ any commit.
 
 ### Prerequisites
 
-- **.NET:** the .NET 10 SDK.
-- **PowerShell:** PowerShell 7.6 or later, on Windows, macOS, or Linux.
+- **.NET:** the .NET 10 SDK. The packages run on .NET 10 and .NET 11.
+- **PowerShell:** PowerShell 7.6 or 7.7, on Windows, macOS, or Linux.
+
+[Supported versions](docs/INSTALL.md#supported-versions) says what CI runs on each.
 - **Zabbix:** a 7.0, 7.4, or 8.0 server, and an API token if you use the API.
 
 ### Install

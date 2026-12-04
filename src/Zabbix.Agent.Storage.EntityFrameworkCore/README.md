@@ -29,6 +29,8 @@ store of your own construction goes to `UseStore((policy, loggers, time, meters)
 
 Requires .NET 10 (`net10.0`). Works with Zabbix 7.0, 7.4 and 8.0 ([known limitations](https://github.com/schroeder247/community-zabbix/blob/main/docs/KNOWN-LIMITATIONS.md)).
 
+Trimming and native AOT: not compatible, because EF Core builds its model by reflection.
+
 Documentation: https://github.com/schroeder247/community-zabbix (README, docs/GETTING-STARTED.md).
 
 Provided "as is", without warranty of any kind: use at your own risk.
