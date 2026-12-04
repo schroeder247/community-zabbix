@@ -12,7 +12,7 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
   to the release tags 7.0.32, 7.4.16 and 8.0.0 once Zabbix tagged 8.0.0 (§6).
 - **Date:** 2026-10-05
 - **Reversed in part by:** [0012](0012-typed-bcl-fluent-api.md), which brings back `AddMeter` and makes the API fluent. `client.Api` is now `zabbix.Hosts`.
-- **Amended by:** [0013](0013-builders-verbs-and-typed-values.md), for §2: `Zabbix.Wire` takes the DI and configuration-binding pieces its builder composes; [0014](0014-connection-resilience.md), for §2: `Zabbix.Wire` takes Polly for its connection policies.
+- **Amended by:** [0013](0013-builders-verbs-and-typed-values.md), for §2: `Zabbix.Wire` takes the DI and configuration-binding pieces its builder composes; [0014](0014-connection-resilience.md), for §2: `Zabbix.Wire` takes Polly for its connection policies; [0024](0024-health-reports-and-telemetry.md), for §2: `Zabbix.Wire` takes the logging and metrics packages.
 - **Amends:** [0002](0002-package-ids.md) (the package table) and [0003](0003-powershell-module-split.md) (the `Zabbix`
   module's references and count).
 

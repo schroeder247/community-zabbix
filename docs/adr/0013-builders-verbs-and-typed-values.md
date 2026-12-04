@@ -6,7 +6,7 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
 
 - **Status:** Accepted
 - **Date:** 2026-11-10
-- **Amended by:** [0014](0014-connection-resilience.md), for §2: `ConfigureResilience` and `AddResilience` on every builder that connects to a server.
+- **Amended by:** [0014](0014-connection-resilience.md), for §2: `ConfigureResilience` and `AddResilience` on every builder that connects to a server; [0017](0017-host-entry-points.md), for §1 (a fourth way in, on the host builder) and §2 (the `On…` verbs gain a form that takes a service); [0018](0018-typed-values.md), for §5: every typed value takes one shape, and two bit sets become flags; [0019](0019-listening.md), for §2: a `Listen…` row in the verb table; `UseSocketTransport` and the proxies' `WithTrapper` go.
 - **Amends:** [0012](0012-typed-bcl-fluent-api.md) §1 (the typed key's name), §3 (writes take a lambda, as reads do) and §5 (every component has a builder); [0010](0010-agent-proxy-client-classes.md) §2 (the positional constructors go); [0006](0006-protocol-split.md) §2 (`Zabbix.Wire`'s dependencies); [0008](0008-item-providers-and-plugins.md) (the items builder, and items keyed by the agent's name).
 
 ## Context

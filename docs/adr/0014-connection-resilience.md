@@ -6,6 +6,7 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
 
 - **Status:** Accepted; amended 2026-11-29 (§4: a refused TLS handshake isn't retried on `Request`; the modules retry only when asked)
 - **Date:** 2026-11-28
+- **Amended by:** [0020](0020-start-without-the-server.md), for §3: the first `active checks` and the first `proxy config` are no longer part of the start.
 - **Amends:** [0006](0006-protocol-split.md) §2 (`Zabbix.Wire` takes Polly); [0013](0013-builders-verbs-and-typed-values.md) §2 (two verbs, `ConfigureResilience` and `AddResilience`, on every builder that connects to a server).
 
 ## Context

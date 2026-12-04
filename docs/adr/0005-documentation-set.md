@@ -6,6 +6,7 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
 
 - **Status:** Accepted; amended 2026-10-30 (the published history; guides, reference and a contributing section; below)
 - **Date:** 2026-10-05
+- **Amended by:** [0022](0022-testing.md): a testing guide and a test sample join the set.
 
 ## Context
 

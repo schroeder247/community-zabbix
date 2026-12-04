@@ -6,6 +6,7 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
 
 - **Status:** Accepted; the package table is amended by [0006](0006-protocol-split.md) (`Zabbix.Wire` added, the EF store renamed `Zabbix.Agent.Storage.EntityFrameworkCore`, `Zabbix.Configuration.Yaml` removed) by [0008](0008-item-providers-and-plugins.md) (`Zabbix.Agent.Plugins` added) and by [0016](0016-dotnet-application-monitoring.md) (`Zabbix.Agent.DotNet` added); the root namespace is amended below; the package ids are amended below (2026-10-12: `Community.` + the assembly name), and the assembly names and the root namespace after them (2026-11-03: `Community.Zabbix` throughout)
 - **Date:** 2026-10-05
+- **Amended by:** [0019](0019-listening.md), for the 2026-11-03 amendment: the listener's entry types leave `Community.Zabbix.Listening`; [0021](0021-namespaces.md), for decision 3: the root namespace holds what a caller names, and the requests, parameters, filters and searches move to `Community.Zabbix.Requests`; [0022](0022-testing.md): the package `Community.Zabbix.Testing`.
 
 ## Context
 
