@@ -7962,11 +7962,12 @@ Community.Zabbix.ZabbixHostInterfaceReplaceHostInterfacesInterfaceRequest.Main.g
 Community.Zabbix.ZabbixHostInterfaceReplaceHostInterfacesInterfaceRequest.Main.init -> void
 Community.Zabbix.ZabbixHostInterfaceReplaceHostInterfacesInterfaceRequest.Port.get -> Community.Zabbix.ZabbixPort?
 Community.Zabbix.ZabbixHostInterfaceReplaceHostInterfacesInterfaceRequest.Port.init -> void
-Community.Zabbix.ZabbixHostInterfaceReplaceHostInterfacesInterfaceRequest.Type.get -> Community.Zabbix.ZabbixInterfaceType?
+Community.Zabbix.ZabbixHostInterfaceReplaceHostInterfacesInterfaceRequest.Type.get -> Community.Zabbix.ZabbixInterfaceType
 Community.Zabbix.ZabbixHostInterfaceReplaceHostInterfacesInterfaceRequest.Type.init -> void
 Community.Zabbix.ZabbixHostInterfaceReplaceHostInterfacesInterfaceRequest.UseIP.get -> Community.Zabbix.ZabbixHostInterfaceUseIP?
 Community.Zabbix.ZabbixHostInterfaceReplaceHostInterfacesInterfaceRequest.UseIP.init -> void
 Community.Zabbix.ZabbixHostInterfaceReplaceHostInterfacesInterfaceRequest.ZabbixHostInterfaceReplaceHostInterfacesInterfaceRequest() -> void
+Community.Zabbix.ZabbixHostInterfaceReplaceHostInterfacesInterfaceRequest.ZabbixHostInterfaceReplaceHostInterfacesInterfaceRequest(Community.Zabbix.ZabbixInterfaceType type) -> void
 Community.Zabbix.ZabbixHostInterfaceReplaceHostInterfacesRequest
 Community.Zabbix.ZabbixHostInterfaceReplaceHostInterfacesRequest.<Clone>$() -> Community.Zabbix.ZabbixHostInterfaceReplaceHostInterfacesRequest!
 Community.Zabbix.ZabbixHostInterfaceReplaceHostInterfacesRequest.AdditionalFields.get -> System.Collections.Generic.IDictionary<string!, System.Text.Json.JsonElement>?
@@ -11079,7 +11080,6 @@ Community.Zabbix.ZabbixItemStatus.Active = 0 -> Community.Zabbix.ZabbixItemStatu
 Community.Zabbix.ZabbixItemStatus.Disabled = 1 -> Community.Zabbix.ZabbixItemStatus
 Community.Zabbix.ZabbixItemStatus.NotSupported = 3 -> Community.Zabbix.ZabbixItemStatus
 Community.Zabbix.ZabbixItemType
-Community.Zabbix.ZabbixItemType.Aggregate = 8 -> Community.Zabbix.ZabbixItemType
 Community.Zabbix.ZabbixItemType.Browser = 22 -> Community.Zabbix.ZabbixItemType
 Community.Zabbix.ZabbixItemType.Calculated = 15 -> Community.Zabbix.ZabbixItemType
 Community.Zabbix.ZabbixItemType.DbMonitor = 11 -> Community.Zabbix.ZabbixItemType
@@ -11095,9 +11095,6 @@ Community.Zabbix.ZabbixItemType.Script = 21 -> Community.Zabbix.ZabbixItemType
 Community.Zabbix.ZabbixItemType.Simple = 3 -> Community.Zabbix.ZabbixItemType
 Community.Zabbix.ZabbixItemType.Snmp = 20 -> Community.Zabbix.ZabbixItemType
 Community.Zabbix.ZabbixItemType.SnmpTrap = 17 -> Community.Zabbix.ZabbixItemType
-Community.Zabbix.ZabbixItemType.Snmpv1 = 1 -> Community.Zabbix.ZabbixItemType
-Community.Zabbix.ZabbixItemType.Snmpv2c = 4 -> Community.Zabbix.ZabbixItemType
-Community.Zabbix.ZabbixItemType.Snmpv3 = 6 -> Community.Zabbix.ZabbixItemType
 Community.Zabbix.ZabbixItemType.Ssh = 13 -> Community.Zabbix.ZabbixItemType
 Community.Zabbix.ZabbixItemType.TelemetryQuery = 24 -> Community.Zabbix.ZabbixItemType
 Community.Zabbix.ZabbixItemType.Telnet = 14 -> Community.Zabbix.ZabbixItemType
@@ -13419,11 +13416,12 @@ Community.Zabbix.ZabbixNetworkDiscoveryCheckRequest.Snmpv3SecurityLevel.get -> C
 Community.Zabbix.ZabbixNetworkDiscoveryCheckRequest.Snmpv3SecurityLevel.init -> void
 Community.Zabbix.ZabbixNetworkDiscoveryCheckRequest.Snmpv3SecurityName.get -> string?
 Community.Zabbix.ZabbixNetworkDiscoveryCheckRequest.Snmpv3SecurityName.init -> void
-Community.Zabbix.ZabbixNetworkDiscoveryCheckRequest.Type.get -> Community.Zabbix.ZabbixNetworkDiscoveryCheckType?
+Community.Zabbix.ZabbixNetworkDiscoveryCheckRequest.Type.get -> Community.Zabbix.ZabbixNetworkDiscoveryCheckType
 Community.Zabbix.ZabbixNetworkDiscoveryCheckRequest.Type.init -> void
 Community.Zabbix.ZabbixNetworkDiscoveryCheckRequest.Unique.get -> int?
 Community.Zabbix.ZabbixNetworkDiscoveryCheckRequest.Unique.init -> void
 Community.Zabbix.ZabbixNetworkDiscoveryCheckRequest.ZabbixNetworkDiscoveryCheckRequest() -> void
+Community.Zabbix.ZabbixNetworkDiscoveryCheckRequest.ZabbixNetworkDiscoveryCheckRequest(Community.Zabbix.ZabbixNetworkDiscoveryCheckType type) -> void
 Community.Zabbix.ZabbixNetworkDiscoveryCheckType
 Community.Zabbix.ZabbixNetworkDiscoveryCheckType.Ftp = 3 -> Community.Zabbix.ZabbixNetworkDiscoveryCheckType
 Community.Zabbix.ZabbixNetworkDiscoveryCheckType.Http = 4 -> Community.Zabbix.ZabbixNetworkDiscoveryCheckType
@@ -16538,11 +16536,12 @@ Community.Zabbix.ZabbixTagFilter.<Clone>$() -> Community.Zabbix.ZabbixTagFilter!
 Community.Zabbix.ZabbixTagFilter.Equals(Community.Zabbix.ZabbixTagFilter? other) -> bool
 Community.Zabbix.ZabbixTagFilter.Operator.get -> Community.Zabbix.ZabbixTagOperator?
 Community.Zabbix.ZabbixTagFilter.Operator.init -> void
-Community.Zabbix.ZabbixTagFilter.Tag.get -> string?
+Community.Zabbix.ZabbixTagFilter.Tag.get -> string!
 Community.Zabbix.ZabbixTagFilter.Tag.init -> void
 Community.Zabbix.ZabbixTagFilter.Value.get -> string?
 Community.Zabbix.ZabbixTagFilter.Value.init -> void
 Community.Zabbix.ZabbixTagFilter.ZabbixTagFilter() -> void
+Community.Zabbix.ZabbixTagFilter.ZabbixTagFilter(string! tag) -> void
 Community.Zabbix.ZabbixTagOperator
 Community.Zabbix.ZabbixTagOperator.Equal = 1 -> Community.Zabbix.ZabbixTagOperator
 Community.Zabbix.ZabbixTagOperator.Exists = 4 -> Community.Zabbix.ZabbixTagOperator

@@ -2284,11 +2284,6 @@
      "define": "ITEM_TYPE_ZABBIX"
     },
     {
-     "name": "Snmpv1",
-     "value": 1,
-     "define": "ITEM_TYPE_SNMPV1"
-    },
-    {
      "name": "Trapper",
      "value": 2,
      "define": "ITEM_TYPE_TRAPPER"
@@ -2299,19 +2294,9 @@
      "define": "ITEM_TYPE_SIMPLE"
     },
     {
-     "name": "Snmpv2c",
-     "value": 4,
-     "define": "ITEM_TYPE_SNMPV2C"
-    },
-    {
      "name": "Internal",
      "value": 5,
      "define": "ITEM_TYPE_INTERNAL"
-    },
-    {
-     "name": "Snmpv3",
-     "value": 6,
-     "define": "ITEM_TYPE_SNMPV3"
     },
     {
      "name": "ZabbixActive",
@@ -2319,14 +2304,10 @@
      "define": "ITEM_TYPE_ZABBIX_ACTIVE"
     },
     {
-     "name": "Aggregate",
-     "value": 8,
-     "define": "ITEM_TYPE_AGGREGATE"
-    },
-    {
      "name": "Httptest",
      "value": 9,
-     "define": "ITEM_TYPE_HTTPTEST"
+     "define": "ITEM_TYPE_HTTPTEST",
+     "summary": "A web scenario's item: the server creates it with its web scenario, and <c>item.get</c> returns it only when asked for web items; it is never created or changed through <c>item.create</c> or <c>item.update</c>."
     },
     {
      "name": "External",
@@ -20575,13 +20556,13 @@
      "name": "Source",
      "wire": "source",
      "kind": "enum:EventSource",
-     "summary": "Return only events from the given source; defaults to trigger events."
+     "summary": "Return only events from the given source; the server takes trigger events when it is left out, so an event of another source is found only with its source and object set."
     },
     {
      "name": "ObjectType",
      "wire": "object",
      "kind": "enum:EventObject",
-     "summary": "Return only events of this type of object."
+     "summary": "Return only events of this type of object; the server takes a trigger when it is left out, so an event of another object is found only with its source and object set."
     },
     {
      "name": "Value",
@@ -23960,55 +23941,64 @@
      "name": "MonitoredHosts",
      "wire": "monitored_hosts",
      "kind": "apibool",
-     "summary": "If set, return only monitored (enabled) hosts."
+     "summary": "If set, return only monitored (enabled) hosts.",
+     "presence": true
     },
     {
      "name": "TemplatedHosts",
      "wire": "templated_hosts",
      "kind": "apibool",
-     "summary": "If set, return templates as well as hosts."
+     "summary": "If set, return templates as well as hosts.",
+     "presence": true
     },
     {
      "name": "WithItems",
      "wire": "with_items",
      "kind": "apibool",
-     "summary": "When set, keeps only hosts with at least one item. Overrides the monitored-items and simple-graph-items filters."
+     "summary": "When set, keeps only hosts with at least one item. Overrides the monitored-items and simple-graph-items filters.",
+     "presence": true
     },
     {
      "name": "WithItemPrototypes",
      "wire": "with_item_prototypes",
      "kind": "apibool",
-     "summary": "When set, keeps only hosts with item prototypes. This filter wins over the simple-graph-item-prototypes filter."
+     "summary": "When set, keeps only hosts with item prototypes. This filter wins over the simple-graph-item-prototypes filter.",
+     "presence": true
     },
     {
      "name": "WithSimpleGraphItems",
      "wire": "with_simple_graph_items",
      "kind": "apibool",
-     "summary": "When set, keeps only hosts owning items whose information type is numeric."
+     "summary": "When set, keeps only hosts owning items whose information type is numeric.",
+     "presence": true
     },
     {
      "name": "WithSimpleGraphItemPrototypes",
      "wire": "with_simple_graph_item_prototypes",
      "kind": "apibool",
-     "summary": "If set, return only hosts that have enabled item prototypes with a numeric type of information."
+     "summary": "If set, return only hosts that have enabled item prototypes with a numeric type of information.",
+     "presence": true
     },
     {
      "name": "WithMonitoredItems",
      "wire": "with_monitored_items",
      "kind": "apibool",
-     "summary": "When set, keeps hosts having at least one enabled item; this filter wins over the simple-graph-items filter."
+     "summary": "When set, keeps hosts having at least one enabled item; this filter wins over the simple-graph-items filter.",
+     "presence": true
     },
     {
      "name": "WithTriggers",
      "wire": "with_triggers",
      "kind": "apibool",
-     "summary": "When set, keeps only hosts with at least one trigger. Overrides the monitored-triggers filter."
+     "summary": "When set, keeps only hosts with at least one trigger. Overrides the monitored-triggers filter.",
+     "presence": true
     },
     {
      "name": "WithMonitoredTriggers",
      "wire": "with_monitored_triggers",
      "kind": "apibool",
-     "summary": "If set, return only hosts that have enabled triggers whose items are all enabled as well."
+     "summary": "If set, return only hosts that have enabled triggers whose items are all enabled as well.",
+     "presence": true
     },
     {
      "name": "WithHttptests",
@@ -24026,13 +24016,15 @@
      "name": "WithGraphs",
      "wire": "with_graphs",
      "kind": "apibool",
-     "summary": "When set, keeps hosts with at least one graph."
+     "summary": "When set, keeps hosts with at least one graph.",
+     "presence": true
     },
     {
      "name": "WithGraphPrototypes",
      "wire": "with_graph_prototypes",
      "kind": "apibool",
-     "summary": "When set, keeps hosts that define graph prototypes."
+     "summary": "When set, keeps hosts that define graph prototypes.",
+     "presence": true
     },
     {
      "name": "Editable",
@@ -25614,6 +25606,7 @@
      "name": "Type",
      "wire": "type",
      "kind": "enum:InterfaceType",
+     "required": true,
      "removed": "8.0",
      "summary": "Type of the interface: agent, SNMP, IPMI, or JMX."
     },
@@ -28717,13 +28710,15 @@
      "name": "ExpandName",
      "wire": "expandName",
      "kind": "apibool",
-     "summary": "When true, macros in the web scenario name are expanded."
+     "summary": "When true, macros in the web scenario name are expanded.",
+     "presence": true
     },
     {
      "name": "ExpandStepName",
      "wire": "expandStepName",
      "kind": "apibool",
-     "summary": "Set to true to resolve macros in step names."
+     "summary": "Set to true to resolve macros in step names.",
+     "presence": true
     },
     {
      "name": "SelectHosts",
@@ -30749,7 +30744,8 @@
      "name": "WebItems",
      "wire": "webitems",
      "kind": "apibool",
-     "summary": "When true, include the items of web scenarios, which are excluded by default."
+     "summary": "When true, include the items of web scenarios, which are excluded by default.",
+     "presence": true
     },
     {
      "name": "Inherited",
@@ -34930,6 +34926,12 @@
      "summary": "Map height, in pixels, between 1 and 65535. Required."
     },
     {
+     "name": "Links",
+     "wire": "links",
+     "kind": "list:object:MapLinkRequest",
+     "summary": "Links to draw between elements of the map."
+    },
+    {
      "name": "BackgroundScale",
      "wire": "background_scale",
      "kind": "enum:SysmapBackgroundScale",
@@ -34949,13 +34951,6 @@
      "kind": "enum:MapShowElementLabel",
      "since": "7.4",
      "summary": "Default display of link labels: always shown or hidden automatically. Individual links can override it."
-    },
-    {
-     "name": "Links",
-     "wire": "links",
-     "kind": "list:object:MapLinkRequest",
-     "since": "7.4",
-     "summary": "Links to draw between elements of the map."
     },
     {
      "name": "BackgroundId",
@@ -35245,7 +35240,8 @@
      "name": "ExpandUrls",
      "wire": "expandUrls",
      "kind": "apibool",
-     "summary": "If set, add the map-wide URLs to the matching map elements and expand macros in all element URLs."
+     "summary": "If set, add the map-wide URLs to the matching map elements and expand macros in all element URLs.",
+     "presence": true
     },
     {
      "name": "PreserveKeys",
@@ -35505,21 +35501,18 @@
      "wire": "triggerid",
      "kind": "id",
      "required": true,
-     "since": "7.4",
      "summary": "ID of the trigger whose problem state changes how the link is drawn."
     },
     {
      "name": "Drawtype",
      "wire": "drawtype",
      "kind": "enum:DrawType",
-     "since": "7.4",
      "summary": "How the link is drawn when this indicator applies: line, bold line, dotted, or dashed line."
     },
     {
      "name": "Color",
      "wire": "color",
      "kind": "string",
-     "since": "7.4",
      "summary": "Color of the link when this indicator applies, as a six-digit hexadecimal RGB value."
     }
    ]
@@ -35529,6 +35522,43 @@
    "role": "nested-request",
    "summary": "<c>links</c> of a <see cref=\"ZabbixMapCreateRequest\"/>.",
    "fields": [
+    {
+     "name": "Selementid1",
+     "wire": "selementid1",
+     "kind": "id",
+     "summary": "The ID of the map element at one end of the link."
+    },
+    {
+     "name": "Selementid2",
+     "wire": "selementid2",
+     "kind": "id",
+     "summary": "The ID of the map element at the other end of the link."
+    },
+    {
+     "name": "Label",
+     "wire": "label",
+     "kind": "string",
+     "maxLength": 2048,
+     "summary": "The text shown on the link; macros are supported."
+    },
+    {
+     "name": "Drawtype",
+     "wire": "drawtype",
+     "kind": "enum:DrawType",
+     "summary": "How the link is drawn by default: line, bold line, dot or dashed line. Defaults to line."
+    },
+    {
+     "name": "Color",
+     "wire": "color",
+     "kind": "string",
+     "summary": "The default color of the link, as a six-digit hexadecimal RGB value; defaults to 000000."
+    },
+    {
+     "name": "Linktriggers",
+     "wire": "linktriggers",
+     "kind": "list:object:MapLinkLinktriggerRequest",
+     "summary": "The triggers whose problems change the link appearance; used with the trigger indicator."
+    },
     {
      "name": "IndicatorType",
      "wire": "indicator_type",
@@ -35544,54 +35574,11 @@
      "summary": "The ID of the item whose value drives the link appearance; required when the indicator is an item value."
     },
     {
-     "name": "Selementid1",
-     "wire": "selementid1",
-     "kind": "id",
-     "since": "7.4",
-     "summary": "The ID of the map element at one end of the link."
-    },
-    {
-     "name": "Selementid2",
-     "wire": "selementid2",
-     "kind": "id",
-     "since": "7.4",
-     "summary": "The ID of the map element at the other end of the link."
-    },
-    {
-     "name": "Label",
-     "wire": "label",
-     "kind": "string",
-     "since": "7.4",
-     "maxLength": 2048,
-     "summary": "The text shown on the link; macros are supported."
-    },
-    {
      "name": "ShowLabel",
      "wire": "show_label",
      "kind": "enum:MapShowElementLabel",
      "since": "7.4",
      "summary": "Whether the label is shown always, hidden until hovered, or as set by the map default."
-    },
-    {
-     "name": "Drawtype",
-     "wire": "drawtype",
-     "kind": "enum:DrawType",
-     "since": "7.4",
-     "summary": "How the link is drawn by default: line, bold line, dot or dashed line. Defaults to line."
-    },
-    {
-     "name": "Color",
-     "wire": "color",
-     "kind": "string",
-     "since": "7.4",
-     "summary": "The default color of the link, as a six-digit hexadecimal RGB value; defaults to 000000."
-    },
-    {
-     "name": "Linktriggers",
-     "wire": "linktriggers",
-     "kind": "list:object:MapLinkLinktriggerRequest",
-     "since": "7.4",
-     "summary": "The triggers whose problems change the link appearance; used with the trigger indicator."
     },
     {
      "name": "Thresholds",
@@ -38904,6 +38891,7 @@
      "name": "Type",
      "wire": "type",
      "kind": "enum:NetworkDiscoveryCheckType",
+     "required": true,
      "summary": "The kind of service that the check probes."
     },
     {
@@ -46121,6 +46109,7 @@
      "name": "Tag",
      "wire": "tag",
      "kind": "string",
+     "required": true,
      "summary": "Name of the tag to match."
     },
     {
@@ -47666,19 +47655,22 @@
      "name": "WithItems",
      "wire": "with_items",
      "kind": "apibool",
-     "summary": "Keeps templates with at least one item."
+     "summary": "Keeps templates with at least one item.",
+     "presence": true
     },
     {
      "name": "WithTriggers",
      "wire": "with_triggers",
      "kind": "apibool",
-     "summary": "Keeps templates that define triggers."
+     "summary": "Keeps templates that define triggers.",
+     "presence": true
     },
     {
      "name": "WithGraphs",
      "wire": "with_graphs",
      "kind": "apibool",
-     "summary": "Keeps templates with at least one graph."
+     "summary": "Keeps templates with at least one graph.",
+     "presence": true
     },
     {
      "name": "WithHttpTests",
@@ -50065,13 +50057,15 @@
      "name": "Monitored",
      "wire": "monitored",
      "kind": "apibool",
-     "summary": "Return only enabled triggers whose items are all enabled and whose hosts are all monitored."
+     "summary": "Return only enabled triggers whose items are all enabled and whose hosts are all monitored.",
+     "presence": true
     },
     {
      "name": "Active",
      "wire": "active",
      "kind": "apibool",
-     "summary": "Keeps triggers that are enabled and sit on monitored hosts."
+     "summary": "Keeps triggers that are enabled and sit on monitored hosts.",
+     "presence": true
     },
     {
      "name": "Maintenance",
@@ -50083,25 +50077,29 @@
      "name": "WithUnacknowledgedEvents",
      "wire": "withUnacknowledgedEvents",
      "kind": "apibool",
-     "summary": "Keeps triggers with problem events nobody has acknowledged."
+     "summary": "Keeps triggers with problem events nobody has acknowledged.",
+     "presence": true
     },
     {
      "name": "WithAcknowledgedEvents",
      "wire": "withAcknowledgedEvents",
      "kind": "apibool",
-     "summary": "Return only triggers whose problem events are all acknowledged."
+     "summary": "Return only triggers whose problem events are all acknowledged.",
+     "presence": true
     },
     {
      "name": "WithLastEventUnacknowledged",
      "wire": "withLastEventUnacknowledged",
      "kind": "apibool",
-     "summary": "Return only triggers whose most recent problem event is unacknowledged."
+     "summary": "Return only triggers whose most recent problem event is unacknowledged.",
+     "presence": true
     },
     {
      "name": "SkipDependent",
      "wire": "skipDependent",
      "kind": "apibool",
-     "summary": "Skip triggers that depend on another trigger which is in the problem state."
+     "summary": "Skip triggers that depend on another trigger which is in the problem state.",
+     "presence": true
     },
     {
      "name": "Editable",
@@ -50137,7 +50135,8 @@
      "name": "OnlyTrue",
      "wire": "only_true",
      "kind": "apibool",
-     "summary": "Return only triggers that are in the problem state or that recently returned to OK, within the period configured for showing OK triggers."
+     "summary": "Return only triggers that are in the problem state or that recently returned to OK, within the period configured for showing OK triggers.",
+     "presence": true
     },
     {
      "name": "MinSeverity",
@@ -50197,19 +50196,22 @@
      "name": "ExpandDescription",
      "wire": "expandDescription",
      "kind": "apibool",
-     "summary": "When true, expand the macros in the trigger name."
+     "summary": "When true, expand the macros in the trigger name.",
+     "presence": true
     },
     {
      "name": "ExpandComment",
      "wire": "expandComment",
      "kind": "apibool",
-     "summary": "Set to true to resolve macros in the description."
+     "summary": "Set to true to resolve macros in the description.",
+     "presence": true
     },
     {
      "name": "ExpandExpression",
      "wire": "expandExpression",
      "kind": "apibool",
-     "summary": "When true, return the trigger expressions with item references in place of function IDs."
+     "summary": "When true, return the trigger expressions with item references in place of function IDs.",
+     "presence": true
     },
     {
      "name": "Output",
@@ -50892,13 +50894,15 @@
      "name": "Monitored",
      "wire": "monitored",
      "kind": "apibool",
-     "summary": "Keeps enabled trigger prototypes on monitored hosts whose items are all enabled."
+     "summary": "Keeps enabled trigger prototypes on monitored hosts whose items are all enabled.",
+     "presence": true
     },
     {
      "name": "Active",
      "wire": "active",
      "kind": "apibool",
-     "summary": "Keeps enabled trigger prototypes on monitored hosts only."
+     "summary": "Keeps enabled trigger prototypes on monitored hosts only.",
+     "presence": true
     },
     {
      "name": "Maintenance",
@@ -50970,7 +50974,8 @@
      "name": "ExpandExpression",
      "wire": "expandExpression",
      "kind": "apibool",
-     "summary": "Whether function references and macros in the returned expressions are expanded."
+     "summary": "Whether function references and macros in the returned expressions are expanded.",
+     "presence": true
     },
     {
      "name": "Output",
@@ -53378,7 +53383,8 @@
      "name": "GetAccess",
      "wire": "getAccess",
      "kind": "apibool",
-     "summary": "If set, add each user's frontend access method, debug mode and disabled status to the result."
+     "summary": "If set, add each user's frontend access method, debug mode and disabled status to the result.",
+     "presence": true
     },
     {
      "name": "CountOutput",
@@ -54755,7 +54761,8 @@
      "name": "GlobalMacro",
      "wire": "globalmacro",
      "kind": "apibool",
-     "summary": "Selects global macros rather than host macros."
+     "summary": "Selects global macros rather than host macros.",
+     "presence": true
     },
     {
      "name": "Inherited",

@@ -288,13 +288,14 @@ public sealed class TreeTests
     public async Task An_item_that_exists_and_never_collected_is_found_null_and_got_as_not_found()
     {
         const string never = """[{"itemid":"3","hostid":"11","key_":"agent.ping","value_type":"3","lastvalue":"","lastclock":"0","lastns":"0","hosts":[{"hostid":"11","host":"db-01"}]}]""";
-        using Tree tree = Build(api => api.On("item.get", never));
+        using Tree tree = Build(api => api.On("item.get", never).On("history.get", "[]"));
         ZabbixItemNode ping = tree.Server.Hosts["db-01"].Items["agent.ping"];
 
         Assert.Null(await ping.FindLastValueAsync(TestContext.Current.CancellationToken));
         ZabbixNotFoundException got = await Assert.ThrowsAsync<ZabbixNotFoundException>(() => ping.GetLastValueAsync(TestContext.Current.CancellationToken));
         Assert.Equal(("item", "agent.ping"), (got.ObjectType, got.Name));
-        Assert.Contains("never collected", got.Message, StringComparison.Ordinal);
+        Assert.Contains("no value in its history", got.Message, StringComparison.Ordinal);
+        Assert.Equal(2, tree.Api.ParamsOf("history.get").Count());                          // item.get's window is the history period: history is asked
         Assert.Empty(tree.Api.ParamsOf("host.get"));                                          // present: no second look
     }
 

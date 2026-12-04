@@ -58,7 +58,8 @@ public static class ZabbixHttp
     /// <summary>
     /// Whether <paramref name="method"/> must be sent without an <c>Authorization</c> header: its
     /// <c>requiresAuthentication()</c> is false. 7.0 refuses the header on all of them; 8.0 accepts it on
-    /// <c>apiinfo.version</c> only (<c>supportsAuthentication()</c>), so none carries one.
+    /// <c>apiinfo.version</c> and <c>serverinfo.get</c> only (<c>supportsAuthentication()</c>, <c>CLocalApiClient.php</c>
+    /// 8.0:190-192), and then fails the call if it's bad, so none carries one.
     /// </summary>
     /// <param name="method">The JSON-RPC method.</param>
     internal static bool IsAnonymous(string method) => !ZabbixApiMethods.RequiresAuthentication(ZabbixApiMethod.FromWire(method));

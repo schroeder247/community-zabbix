@@ -586,12 +586,17 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
         // an option whose null is a request of its own (history.get's maxValueSize, a report's dates): absent, null or a value
         bool optional = IsOptional(field, required);
         if (optional) type = "global::Community.Zabbix.ZabbixOptional<" + type + ">";
+        // an option the server reads as there or not: false would switch it on (CHost.php 8.0:285), so only true is sent,
+        // through a member of its own, and false means what it says on every version
+        bool presence = field.Presence && t.Role == "get" && field.Kind == "apibool";
         code.Append("    /// <summary>").Append(Doc(DocSentences.Field(field.Summary, member, field.Wire), field.Wire)).Append("</summary>\n");
+        if (presence)
+            code.Append("    /// <remarks>Sent only when <see langword=\"true\"/>: the server asks only whether the option is there, so <see langword=\"false\"/> is left out and means the same as unset.</remarks>\n");
         if (field.Json is not null) code.Append("    /// <remarks>Untyped JSON: ").Append(Doc(field.Json, "untyped")).Append(".</remarks>\n");
         if (marksMain)
             code.Append("    /// <remarks>An interface that leaves <c>Main</c> unset, as <see cref=\"global::Community.Zabbix.ZabbixInterface\"/>'s factories do, is the main one if it's the first of its type and no other of its type is marked main, and otherwise isn't.</remarks>\n");
-        code.Append("    [global::System.Text.Json.Serialization.JsonPropertyName(").Append(Lit(field.Wire)).Append(")]\n");
-        string? converter = field.Kind switch
+        code.Append(presence ? "    [global::System.Text.Json.Serialization.JsonIgnore]\n" : "    [global::System.Text.Json.Serialization.JsonPropertyName(" + Lit(field.Wire) + ")]\n");
+        string? converter = presence ? null : field.Kind switch
         {
             "bool" => "global::Community.Zabbix.ZabbixFlagConverter",
             "apibool" => "global::Community.Zabbix.ZabbixBoolConverter",
@@ -643,6 +648,13 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
             ? " { get; set => field = global::Community.Zabbix.ZabbixInterface.MarkMain(value); }\n\n"
             : " { get; " + setter + "; }\n\n";
         code.Append("    public ").Append(required ? "required " : string.Empty).Append(type).Append(required ? nullable + " " : optional ? " " : "? ").Append(member).Append(accessors);
+        if (presence)
+        {
+            code.Append("    [global::System.Text.Json.Serialization.JsonInclude]\n");
+            code.Append("    [global::System.Text.Json.Serialization.JsonPropertyName(").Append(Lit(field.Wire)).Append(")]\n");
+            code.Append("    [global::System.Text.Json.Serialization.JsonConverter(typeof(global::Community.Zabbix.ZabbixBoolConverter))]\n");
+            code.Append("    internal bool? ").Append(member.TrimStart('@')).Append("Sent => ").Append(member).Append(" is true ? true : null;\n\n");
+        }
         members.Wires.Add(field.Wire);
         return (type + (required ? nullable : optional ? string.Empty : "?"), setter);
     }
@@ -1512,7 +1524,17 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
         bool required = _types.TryGetValue(record, out TypeDescription? described) && described.Fields.Any(f => f.Required);
         bool one = m.Shape == "get-object";
         string selected = one ? "The object, as the server answered it." : "The objects the parameters select, in the order the server answered them; empty when none matches.";
-        var body = new StringBuilder(gate);
+        // what every version would answer differently is refused before it's sent: an empty list in the filter (7.0 skips
+        // the field and returns everything, zbx_empty in CApiService.php 7.0:1035-1039; 7.4 and 8.0 match nothing,
+        // db.inc.php 8.0:492-494), and a limit below 1 (the older gets read it as none, CHost.php 8.0:461; the strict ones
+        // refuse it, CEvent.php 8.0:106)
+        bool filtered = described is not null && described.Fields.Any(f => f.Wire == "filter" && f.Kind == "filter");
+        FieldDescription? limit = described?.Fields.FirstOrDefault(f => f.Wire == "limit" && f.Kind == "int");
+        string checks = (filtered ? "        global::Community.Zabbix.ZabbixGetConditions.ThrowIfEmptyList(parameters.Filter, nameof(parameters));\n" : string.Empty)
+            + (limit is not null ? "        if (parameters." + Member(limit.Name) + " is < 1) throw new global::System.ArgumentOutOfRangeException(nameof(parameters), parameters." + Member(limit.Name) + ", \"A limit is at least 1: Zabbix 7.x reads a lower one as no limit and its stricter gets refuse it; leave it unset for no limit.\");\n" : string.Empty);
+        string checksDoc = (filtered ? "    /// <exception cref=\"global::System.ArgumentException\">A field of the filter is an empty list: Zabbix 7.0 reads it as no condition and returns everything, 7.4 and later as matching nothing, so it's refused before it's sent; leave the field unset instead.</exception>\n" : string.Empty)
+            + (limit is not null ? "    /// <exception cref=\"global::System.ArgumentOutOfRangeException\">The limit is below 1, which Zabbix 7.x reads as no limit and its stricter gets refuse.</exception>\n" : string.Empty);
+        var body = new StringBuilder(checks).Append(gate);
         EmitFieldGate(body, Method(service, m), refused, "parameters", null, null, nullable: false);
         body.Append("        return await Transport.SendAsync(").Append(Lit(m.Api)).Append(", parameters, ").Append(Root(parameters)).Append(", ").Append(Root(result)).Append(", cancellationToken).ConfigureAwait(false);\n");
         EmitReads(code, new Reads(
@@ -1523,13 +1545,13 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
             Configured: "<c>" + m.Api + "</c>, with parameters <paramref name=\"configure\"/> fills" + Traits(m),
             ParametersDoc: "What to select and what to return.",
             Returns: selected,
-            Details: Throws(m.Api, gated, refused) + Remarks(m, emulated: false, paged: m.Shape == "get-list"),
+            Details: checksDoc + Throws(m.Api, gated, refused) + Remarks(m, emulated: false, paged: m.Shape == "get-list"),
             Attributes: Versioning(m.Since, m.Removed, m.Replacement, "    ")), body.ToString());
         if (m.Shape != "get-list" || !_types.ContainsKey(record)) return;
         if (!required) EmitGetById(code, service, m, record, parameters, result);
         if (m.Count)
         {
-            var count = new StringBuilder(gate);
+            var count = new StringBuilder(filtered ? "        global::Community.Zabbix.ZabbixGetConditions.ThrowIfEmptyList(parameters.Filter, nameof(parameters));\n" : string.Empty).Append(gate);
             EmitFieldGate(count, Method(service, m), refused, "parameters", null, null, nullable: false);
             count.Append("        return global::Community.Zabbix.ZabbixApiResults.ReadCount(await Transport.SendAsync(").Append(Lit(m.Api)).Append(", global::Community.Zabbix.ZabbixApiResults.Counting(parameters, ").Append(Root(parameters)).Append("), ")
                 .Append(Root("global::System.Text.Json.Nodes.JsonNode")).Append(", cancellationToken).ConfigureAwait(false), ").Append(Lit(m.Api)).Append(");\n");
@@ -1541,7 +1563,7 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
                 Configured: "<c>" + m.Api + "</c> with <c>countOutput</c>, with parameters <paramref name=\"configure\"/> fills: how many objects they select.",
                 ParametersDoc: "What to select.",
                 Returns: "How many objects the parameters select.",
-                Details: Throws(m.Api, gated, refused) + Remarks(m, emulated: false),
+                Details: (filtered ? checksDoc[..(checksDoc.IndexOf("</exception>", StringComparison.Ordinal) + 13)] : string.Empty) + Throws(m.Api, gated, refused) + Remarks(m, emulated: false),
                 Attributes: Versioning(m.Since, m.Removed, m.Replacement, "    ")), count.ToString());
         }
     }
@@ -1604,6 +1626,9 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
     // share, so finding "the one" by it would answer an arbitrary row.
     private void EmitGetById(StringBuilder code, ServiceDescription service, MethodDescription m, string record, string parameters, string result)
     {
+        // event.get reads trigger events unless told another source and object (CEvent.php 8.0:57-58, 217-218): an
+        // event's find by id is written beside the client (src/Zabbix.Sdk, ZabbixEventClient.Find.cs), across them all
+        if (s_ownFind.Contains(service.Object)) return;
         if (!m.Result.StartsWith("list:object:", StringComparison.Ordinal) || !_types.TryGetValue(m.Result[12..], out TypeDescription? read)) return;
         if (!_types.TryGetValue(record, out TypeDescription? get) || !HasOwnId(service, get)) return;
         if (ZabbixCmdletEmitter.EntityIdField(service, read) is not { } id) return;
@@ -1643,6 +1668,9 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
 
     // The objects whose nodes are written by hand, a host's and a host group's: one node type whether reached by id or by name.
     private static readonly HashSet<string> s_namedNodes = new(StringComparer.Ordinal) { "host", "hostgroup" };
+
+    // The objects whose find by id and id indexer are written by hand, beside the client.
+    private static readonly HashSet<string> s_ownFind = new(StringComparer.Ordinal) { "event" };
 
     // The request a node of this client updates its object with, when the update takes several and requires only the
     // object's id: the node's UpdateAsync builds it from the id and a lambda sets the rest.

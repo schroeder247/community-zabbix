@@ -189,7 +189,7 @@ await zabbix.Items[itemId].DeleteAsync();
 | Method | What it does | What it returns |
 | --- | --- | --- |
 | `GetAsync` | Reads the objects its parameters select. Pass a lambda that sets them, a `*GetParameters` record, or nothing for every object. | The records |
-| `FindAsync` | Reads one object by id, on a client whose objects have an id of their own: history and trends, whose rows share their item's id, have none | The record, or `null` when there's none you may read |
+| `FindAsync` | Reads one object by id, on a client whose objects have an id of their own: history and trends, whose rows share their item's id, have none. For an event, see below. | The record, or `null` when there's none you may read |
 | `CountAsync` | Counts objects, with the same parameters (`countOutput`) | The count |
 | `CreateAsync`, `UpdateAsync` | Changes one object or several | The ids the server answered |
 | `DeleteAsync` | Deletes one object or several | For several, the ids the server answered. For one, nothing. |
@@ -212,7 +212,7 @@ The parameters of a get:
 | `Output` | Names the fields that come back: the record's `Zabbix*Fields`, or `ZabbixOutput.Extend` for every field |
 | `Select*` | Adds related objects, and names their fields the same way: `q.SelectInterfaces = ZabbixOutput.Extend` |
 | `Sort` | Orders by fields of the record, each ascending unless it says `Descending()`: `q.Sort = [ZabbixHostFields.VisibleName]` |
-| `Limit` | Caps the objects that come back |
+| `Limit` | Caps the objects that come back: 1 or more, or unset for no cap |
 
 ```csharp
 var hosts = await zabbix.Hosts.GetAsync(q =>
@@ -229,6 +229,15 @@ var hosts = await zabbix.Hosts.GetAsync(q =>
   `preservekeys`, and a select's `count`): `CountAsync` counts.
 - `Sort` is one list: the API's `sortfield` and `sortorder`, a direction for each field.
 - `Filter` and `Search` are never `null`, and only what you set is sent.
+- A filter field set to an empty list throws `ArgumentException` before anything is sent. Zabbix 7.0 reads it as no condition and
+  returns everything; 7.4 and 8.0 match nothing. Leave the field unset, or don't call when there's nothing to look for. A `Limit`
+  below 1 throws `ArgumentOutOfRangeException` for the same reason: 7.x reads it as no limit, and its stricter gets refuse it.
+- Some switches, such as `MonitoredHosts`, `WithItems` and a trigger's `ExpandDescription`, are read by the server as there or
+  not: it switches one on for any value but null, `false` too. They're sent only when `true`, so `false` means the same as
+  unset, on every version. Their documentation says so.
+- `event.get` reads trigger events unless it's told a source and an object. `Events.FindAsync(id)` and `Events[id]` find an event
+  of any source: they ask for each source and object in turn until one has it. A trigger event costs one call, an internal one two
+  to four, and an id that no event has eight. `Events.FindAsync(id, source, objectType)` costs one.
 - For a field the SDK doesn't name yet, use the wire name: `q.Filter["a_new_field"] = "x"`, and
   `q.Output = [new ZabbixField<ZabbixHost>("a_new_field")]`. A parameter the SDK doesn't name goes in `AdditionalFields`, which
   refuses the ones that would change the reply's shape.

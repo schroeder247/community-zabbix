@@ -1,5 +1,6 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using Community.Zabbix.Diagnostics;
 using Microsoft.Extensions.Logging;
@@ -42,6 +43,22 @@ internal static class ZabbixHistoryRead
         Sort = s_sort,
         Limit = limit,
     };
+
+    private static readonly IReadOnlyList<ZabbixSort<ZabbixHistoryRecord>> s_newest = [new(ZabbixHistoryRecordFields.Clock, ListSortDirection.Descending), new(ZabbixHistoryRecordFields.ClockNanoseconds, ListSortDirection.Descending)];
+
+    /// <summary>
+    /// One item's newest row with a readable clock, or <see langword="null"/> when its history has none: <c>clock</c>
+    /// descending with a limit of one, which the server reads in growing time windows (an hour, a day, a week, a month,
+    /// then the rest, <c>CHistory.php</c> 8.0:206-264), so it costs one cheap call however old the value is.
+    /// </summary>
+    internal static async Task<(ZabbixHistoryRecord Record, ZabbixClock Clock)?> NewestAsync(ZabbixClient client, ILogger logger, ZabbixItemValueType type, ulong itemId, CancellationToken cancellationToken)
+    {
+        bool uncut = type is ZabbixItemValueType.Binary or ZabbixItemValueType.Json
+                     && ZabbixApiMethods.SupportsField(ZabbixApiMethod.HistoryGet, "maxValueSize", await client.GetApiVersionAsync(cancellationToken).ConfigureAwait(false));
+        ZabbixHistoryGetParameters newest = new() { ValueType = type, ItemIds = [itemId], Output = s_output, Sort = s_newest, Limit = 1 };
+        (_, List<(ZabbixHistoryRecord, ZabbixClock)> rows) = await PageAsync(client, client.TreeTelemetry, logger, type, newest, uncut, cancellationToken).ConfigureAwait(false);
+        return rows.Count > 0 ? rows[0] : null;
+    }
 
     /// <summary>One value type's rows with a readable clock, oldest first, from second <paramref name="from"/> to <paramref name="to"/> inclusive.</summary>
     internal static async IAsyncEnumerable<(ZabbixHistoryRecord Record, ZabbixClock Clock)> ReadAsync(

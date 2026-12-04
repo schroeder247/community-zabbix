@@ -13,7 +13,7 @@ namespace Community.Zabbix;
 /// </summary>
 public interface IZabbixReadable
 {
-    /// <summary>The latest value of every item beneath this node (<c>item.get</c> with <c>lastvalue</c>); an item that has never collected yields nothing.</summary>
+    /// <summary>The latest value of every item beneath this node (<c>item.get</c> with <c>lastvalue</c>); an item with no value in the server's history period (24 hours unless set otherwise) yields nothing. <see cref="ZabbixItemNode.FindLastValueAsync"/> reads one item's older value from its history.</summary>
     /// <param name="cancellationToken">A cancellation token, which reaches the socket.</param>
     /// <returns>Each collected item's last value, stamped with its host.</returns>
     IAsyncEnumerable<ZabbixValue> GetLatestAsync(CancellationToken cancellationToken = default);

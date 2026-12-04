@@ -3646,11 +3646,11 @@
     },
     "source": {
      "name": "Source",
-     "summary": "Return only events from the given source; defaults to trigger events."
+     "summary": "Return only events from the given source; the server takes trigger events when it is left out, so an event of another source is found only with its source and object set."
     },
     "object": {
      "name": "ObjectType",
-     "summary": "Return only events of this type of object."
+     "summary": "Return only events of this type of object; the server takes a trigger when it is left out, so an event of another object is found only with its source and object set."
     },
     "acknowledged": {
      "name": "Acknowledged",
@@ -25701,7 +25701,17 @@
    "name": "EvalType"
   },
   "ITEM_TYPE": {
-   "name": "ItemType"
+   "name": "ItemType",
+   "_source": "exclude: types no version's item.create, update or get takes or returns: ITEM_TYPE_SNMPV1 and ITEM_TYPE_AGGREGATE are 'Deprecated. Now only used in XML converters' (defines.inc.php 8.0:675, 682), SNMPv2c and SNMPv3 went with them into ITEM_TYPE_SNMP; item.create validates type against SUPPORTED_ITEM_TYPES, which has none of the four (CItem.php 7.0:53-58, 8.0:54-59). A web scenario's item (HTTPTEST) is only read: the server creates it with its web scenario",
+   "exclude": [
+    "SNMPV1",
+    "SNMPV2C",
+    "SNMPV3",
+    "AGGREGATE"
+   ],
+   "memberSummaries": {
+    "HTTPTEST": "A web scenario's item: the server creates it with its web scenario, and <c>item.get</c> returns it only when asked for web items; it is never created or changed through <c>item.create</c> or <c>item.update</c>."
+   }
   },
   "ZBX_LLD_DELETE": {
    "name": "LldLifetimeType"
@@ -26934,6 +26944,37 @@
   },
   "graphprototype.update": {
    "gitems": "list:fields:gitemid=id,itemid=id,color=string,drawtype=int,sortorder=int,yaxisside=int,calc_fnc=int,type=int"
+  }
+ },
+ "requiredFields": {
+  "_source": "a field the service requires by hand, which the extractor reads no rule for, or of a shape lent from another method (extraFields): a discovery check's type, on create and update alike (CDRule::validateDChecks: Field \"type\" is mandatory., CDRule.php 7.0:559, 7.4:562, 8.0:514); a replaced interface's type (CHostInterface::replaceHostInterfaces checks it with check_db_fields, CHostInterface.php 7.0:870, 7.4:871). Keyed by a record's name, a field of one record the overlay's nested section shares: a tag filter's tag, API_REQUIRED on event.get, problem.get, service.get (tags and problem_tags) and sla.get in every version (CEvent.php 7.0:114, 7.4:112, 8.0:113; CProblem.php:89; CService.php:104; CSla.php:73) and on host.get and item.get from 8.0 (CHost.php 8.0:536, CItem.php 8.0:447); a filter without a tag matches by nothing",
+  "drule.create": [
+   "dchecks.type"
+  ],
+  "drule.update": [
+   "dchecks.type"
+  ],
+  "hostinterface.replacehostinterfaces": [
+   "interfaces.type"
+  ],
+  "TagFilter": [
+   "tag"
+  ]
+ },
+ "acceptedSince": {
+  "_source": "a field an earlier version takes by hand though its rule names it only from a later version: 7.0 map.create checks links by hand and stores them in sysmaps_links (CMap.php 7.0:582-603, 1671); the rule names them from 7.4 (CMap.php 7.4:622); 7.0 takes a link's sysmaps_links columns and its linktriggers (stored in sysmaps_link_triggers, CMap.php 7.0:1843-1847), the rest of 7.4's link is 7.4's",
+  "map.create": {
+   "links": {
+    "since": "7.0",
+    "fields": [
+     "selementid1",
+     "selementid2",
+     "drawtype",
+     "color",
+     "label",
+     "linktriggers"
+    ]
+   }
   }
  },
  "readFields": {

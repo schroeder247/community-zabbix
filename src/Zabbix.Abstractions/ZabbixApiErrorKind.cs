@@ -16,13 +16,17 @@ public enum ZabbixApiErrorKind
     /// <summary>The request was refused as written: bad parameters, a malformed request (-32600, -32700), or any -32602/-32500 no other kind names.</summary>
     Validation,
 
-    /// <summary><c>Not authorized.</c> (-32602): no token was sent where one is required.</summary>
+    /// <summary>
+    /// <c>Not authorized.</c> (-32602): no credential was sent where one is required, or an API token (a 64-character value)
+    /// that is unknown, disabled, or whose user's group is disabled (<c>CUser.php</c> 8.0:3040-3042, 3172-3173).
+    /// </summary>
     NotAuthorized,
 
     /// <summary>
-    /// <c>Session terminated, re-login, please.</c> (-32602): the session or token is unknown or expired (on 7.0.31 and
-    /// the 8.0 release candidate: an unknown bearer token answers this too). Refused before the method ran, so a session credential may log in
-    /// again and re-send.
+    /// <c>Session terminated, re-login, please.</c> (-32602): the session is unknown or expired. A credential of any length
+    /// but 64 characters is read as a session id, so an unknown value of another length answers this too
+    /// (<c>CUser.php</c> 8.0:3194-3203); an unknown API token answers <see cref="NotAuthorized"/>. Refused before the method
+    /// ran, so a session credential may log in again and re-send.
     /// </summary>
     SessionTerminated,
 

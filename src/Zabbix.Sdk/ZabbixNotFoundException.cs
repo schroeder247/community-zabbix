@@ -7,7 +7,7 @@ namespace Community.Zabbix;
 
 /// <summary>
 /// The exception that is thrown when a host, a group or another object, by its name or id, or an item key, does not exist on
-/// the server, when a host is not in the host group a node reached it through, or when an item has never collected a value.
+/// the server, when a host is not in the host group a node reached it through, or when an item has no value in its history.
 /// Absence is answered one way across the tree: the first read of a node whose host, group or item does not exist throws
 /// this (a <see cref="KeyNotFoundException"/>, so a <c>catch</c> on the BCL type still sees it), and every <c>Get…Async</c>
 /// that finds nothing throws it where its <c>Find…Async</c> returns <see langword="null"/>. A caller that would rather test
@@ -66,11 +66,11 @@ public sealed class ZabbixNotFoundException : KeyNotFoundException, IZabbixError
     internal static ZabbixNotFoundException NoItem(string host, ZabbixItemKey key)
         => new($"The Zabbix host {host} has no item with a key named '{key.Name}'.", "item", key.ToString(), null);
 
-    /// <summary>An item that has never collected a value.</summary>
+    /// <summary>An item whose history holds no value: it has never collected, or the housekeeper removed what it did.</summary>
     /// <param name="host">The host, as it was asked for: its technical name, or its id.</param>
     /// <param name="key">The item's key.</param>
     internal static ZabbixNotFoundException NoValue(string host, ZabbixItemKey key)
-        => new($"The item '{key}' on the Zabbix host {host} has never collected a value.", "item", key.ToString(), null);
+        => new($"The item '{key}' on the Zabbix host {host} has no value in its history.", "item", key.ToString(), null);
 
     /// <summary>A host that is not in the host group a node reached it through: it is in other groups, or absent.</summary>
     /// <param name="host">The host, as it was asked for: its technical name, or its id.</param>

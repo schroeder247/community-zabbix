@@ -960,6 +960,22 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   `Dispose()` or `DisposeAsync()`; their commands close them. A context disposed through `IDisposable` is replaced by
   the next command.
 - The documents show a parallel branch or a thread job using `-Connection $using:zbx` in place of reconnecting.
+- **Breaking:** a `.get` switch the server treats as on whenever it is present (`MonitoredHosts`, `WithItems`,
+  `ExpandDescription`, `SkipDependent`, `WebItems` and 32 more) is sent only when `true`. `false` means the same as
+  unset on 7.0, 7.4 and 8.0; before, it switched the option on.
+- `GetLastValueAsync` and `FindLastValueAsync` read the item's newest history row, with one `history.get`, when
+  `item.get` has no last value. An item whose newest value is older than the server's history period (24 hours by
+  default) was reported as never collected.
+- `Events.FindAsync(id)` and `Events[id]` find an event of any source and object: one call for a trigger event, up
+  to eight for an id no event has. `Events.FindAsync(id, source, objectType)` takes one call. Before, only a trigger
+  event was found.
+- **Breaking:** `ZabbixTagFilter.Tag`, a discovery check's `Type` and a replaced interface's `Type` are required, as
+  every server requires them. `map.create`'s `Links` is modelled for 7.0 too, which takes it.
+- **Breaking:** a filter field set to an empty list throws `ArgumentException`, and a `Limit` below 1 throws
+  `ArgumentOutOfRangeException`, before anything is sent. 7.0 answered an empty list with every object where 7.4 and
+  8.0 answered none.
+- **Breaking:** `ZabbixItemType.Snmpv1`, `Snmpv2c`, `Snmpv3` and `Aggregate` are removed: no version takes or
+  returns them.
 
 ### Known limitations
 

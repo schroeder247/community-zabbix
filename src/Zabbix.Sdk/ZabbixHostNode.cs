@@ -106,13 +106,13 @@ public class ZabbixHostNode : ZabbixNode
     /// <param name="key">The item's key.</param>
     /// <param name="cancellationToken">A cancellation token.</param>
     /// <returns>The value.</returns>
-    /// <exception cref="ZabbixNotFoundException">The host or the item doesn't exist, or the item has never collected a value.</exception>
+    /// <exception cref="ZabbixNotFoundException">The host or the item doesn't exist, or the item has no value in its history.</exception>
     /// <exception cref="FormatException">The value isn't a <typeparamref name="T"/>.</exception>
     public virtual async Task<T> GetLastAsync<T>(ZabbixItemKey<T> key, CancellationToken cancellationToken = default)
         where T : ISpanParsable<T>
         => key.ParseValue((await Items[key.Key].GetLastValueAsync(cancellationToken).ConfigureAwait(false)).Value);
 
-    /// <summary>Reads a typed item's last value and when it was collected, or <see langword="null"/> when it has never collected one.</summary>
+    /// <summary>Reads a typed item's last value and when it was collected, or <see langword="null"/> when its history holds none (as <see cref="ZabbixItemNode.FindLastValueAsync"/>).</summary>
     /// <typeparam name="T">The item's value type.</typeparam>
     /// <param name="key">The item's key.</param>
     /// <param name="cancellationToken">A cancellation token.</param>

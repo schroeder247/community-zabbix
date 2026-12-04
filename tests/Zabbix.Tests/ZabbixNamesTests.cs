@@ -138,9 +138,9 @@ public sealed class ZabbixNamesTests
     {
         // The record and field gaps again (exp, reg, regex), the letters of the two-letter acronyms written in capitals (a,
         // h, i and p: HANode, DiscoveredHostIP, IP), and the parts a member name keeps as one word on purpose: aes192c,
-        // aes256c, v2c and snmpv2c (cipher and SNMP version names); d, n, v and x (Pie3D, AtLeastN, V1, XPath); hashi, corp,
+        // aes256c and v2c (cipher and SNMP version names); d, n, v and x (Pie3D, AtLeastN, V1, XPath); hashi, corp,
         // cyber and ark (HashiCorp and CyberArk, the vendors' own spelling).
-        string[] reviewed = ["a", "aes192c", "aes256c", "ark", "corp", "cyber", "d", "exp", "h", "hashi", "i", "n", "p", "reg", "regex", "snmpv2c", "v", "v2c", "x"];
+        string[] reviewed = ["a", "aes192c", "aes256c", "ark", "corp", "cyber", "d", "exp", "h", "hashi", "i", "n", "p", "reg", "regex", "v", "v2c", "x"];
 
         string[] unsplit = [.. Description.Enums.SelectMany(e => e.Members).Select(m => m.Name).SelectMany(ZabbixNames.UnsplitType).Distinct().Order(StringComparer.Ordinal)];
 

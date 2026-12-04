@@ -723,7 +723,30 @@ class VersionFacts:
                 self.interp.errors.clear()
         if 'get' in entry['methods'] and classdef:
             entry['output'] = self.output(obj, cls, entry)
+            self.option_reads(cls, entry['methods']['get'].get('params'))
         return entry
+
+    def option_reads(self, cls: str, params: dict | None) -> None:
+        """How the get reads each option, by every ``$options['x']`` in the class chain's code (comments left out):
+        ``null`` when it only asks whether the option is null (``!is_null($options['monitored_hosts'])``, ``CHost.php``
+        8.0:285), so any value but null, ``false`` too, switches it on; ``truthy`` when it only tests the value as a
+        condition (``if ($options['editable'])``), so ``false`` is the same as leaving it out; ``value`` otherwise (a
+        comparison, a tri-state test, a value handed on). Recorded on the option's rule as ``read``."""
+        fields = (params or {}).get('fields') or {}
+        if not fields:
+            return
+        uses: dict[str, set] = {}
+        for _, text in self.class_text(cls):
+            code = '\n'.join('' if line.lstrip().startswith(('*', '/*', '//')) else line for line in text.split('\n'))
+            for m in re.finditer(r"\$options\['(\w+)'\]", code):
+                if m.group(1) in fields:
+                    uses.setdefault(m.group(1), set()).add(_option_read(code[max(0, m.start() - 40):m.start()], code[m.end():m.end() + 40]))
+        for wire, kinds in uses.items():
+            kinds.discard('assign')
+            if kinds == {'null'} or kinds == {'truthy'}:
+                fields[wire]['read'] = next(iter(kinds))
+            elif kinds:
+                fields[wire]['read'] = 'value'
 
     def request(self, cls: str, fn, m: dict) -> None:
         """What one method validates its request with (``params``), the tables it stores the request in (``stores``) and
@@ -1072,6 +1095,22 @@ class VersionFacts:
             out['field'] = suffix.lower()
             out['fieldGuessed'] = True
         return out
+
+
+def _option_read(before: str, after: str) -> str:
+    """One read of ``$options['x']`` by the code around it: see ``Extractor.option_reads``."""
+    b, a = before.rstrip(), after.lstrip()
+    if re.match(r'=(?!=)', a) or re.match(r'\[', a):
+        return 'assign' if re.match(r'=(?!=)', a) else 'value'
+    if re.search(r'\b(is_null|isset)\(\s*$', b) or re.match(r'[!=]==?\s*null\b', a, re.I) \
+            or re.search(r'\bnull\s*[!=]==?\s*$', b, re.I):
+        return 'null'
+    if re.match(r'(===?|!==?|<>|<=?|>=?|\?\?)', a) or re.search(r'(===?|!==?|<>|<=?|>=?)\s*$', b):
+        return 'value'
+    if re.search(r'(\bif\s*\(|\belseif\s*\(|\bempty\(|&&|\|\||!|\(\s*!)\s*$', b) \
+            or re.match(r'(\?(?!\?)|&&|\|\||\)\s*(\{|&&|\|\||\?(?!\?)|\)))', a):
+        return 'truthy'
+    return 'value'
 
 
 def singular(word: str) -> str:

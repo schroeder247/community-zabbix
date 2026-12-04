@@ -64,8 +64,13 @@ required; any other kind is a generator kind as written, `attributes=map:string`
 `result` names; a field may list the versions that carry it, `versions`, and mark a credential the reply hands back,
 `secret`), and `notFields` (a field a read, keyed by the object, or a request or get, keyed by
 `object.method`, does not have although a table or a shared validation names it: `hostinterface.create`'s
-`interface_ref`, which only the configuration import uses; a dotted path names a nested field). Under `enums`,
-`memberSummaries` gives a member its own sentence, keyed like `members` by what follows the family's prefix.
+`interface_ref`, which only the configuration import uses; a dotted path names a nested field), `requiredFields` (a field
+the service requires by hand where no rule says so, by `object.method` and dotted path: a discovery check's `type`,
+`CDRule::validateDChecks`; or, keyed by a record's name, a field of a record the `nested` section shares: a tag filter's
+`tag`), and `acceptedSince` (a field an earlier version takes by hand though only a later version's rule names it, with the
+fields of its elements that version takes: 7.0 `map.create`'s `links`). Under `enums`, `memberSummaries` gives a member its
+own sentence, keyed like `members` by what follows the family's prefix, and `exclude` drops defines no version's API takes or
+returns (`ITEM_TYPE_SNMPV1`, kept only for the import converters).
 
 Three more sections are carried into the description as written (less their `_source` and `_comment` notes) and checked
 against the merged model, so a stale entry fails the run like any other merge problem:
@@ -116,6 +121,11 @@ difference is one line (`<version> <CODE> <api> <path>: … [file:line]`). The r
 that no longer occurs. Run it after every regeneration; a new line is either a defect to fix here or a reason to record.
 
 ## Facts about secrets, defaults and nulls
+
+- **Present or not.** A `.get` option every version reads only as null or not (`!is_null($options['monitored_hosts'])`,
+  `CHost.php` 8.0:285), or only as a plain condition, and one version at least as null or not, carries `presence`: there any
+  value but null switches it on, `false` too, so the generator sends it only when it is true. The facts record how each
+  version's code reads an option (`read`: `null`, `truthy` or `value`), from every `$options['x']` in the class chain.
 
 - **Secret.** A field the audit log masks (`CAudit::MASKED_PATHS`, read from each version) or named as a password,
   passphrase, PSK (and its identity), client secret, private key or token carries `secret`; the generator puts

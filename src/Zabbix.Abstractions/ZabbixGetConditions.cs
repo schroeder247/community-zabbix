@@ -7,7 +7,8 @@ namespace Community.Zabbix;
 
 /// <summary>
 /// Represents the <c>filter</c> or <c>search</c> of a <c>.get</c>: the generated types name each field the API takes, and the
-/// indexer sets a field they don't name, by its wire name. Only what is set is sent.
+/// indexer sets a field they don't name, by its wire name. Only what is set is sent. A filter field set to an empty list is
+/// refused before it's sent, because Zabbix 7.0 reads it as no condition and 7.4 and later as matching nothing.
 /// </summary>
 /// <example>
 /// <code language="csharp">
@@ -60,6 +61,25 @@ public abstract record ZabbixGetConditions : IReadOnlyDictionary<string, ZabbixF
             // the member first: setting it drops an earlier condition of its field, and this one is kept as written
             TrySetMember(key, value);
             (_fields ??= new(StringComparer.Ordinal))[key] = value;
+        }
+    }
+
+    /// <summary>
+    /// Refuses a filter with a field whose condition is an empty list, before it's sent. Zabbix 7.0 skips such a field and
+    /// returns everything (<c>zbx_empty</c>, <c>CApiService.php</c> 7.0:1035-1039); 7.4 and 8.0 match nothing
+    /// (<c>db.inc.php</c> 8.0:492-494). A lookup by a list that happens to be empty must not widen to the whole table on one
+    /// version, so every version gets the same answer: this exception.
+    /// </summary>
+    /// <param name="filter">The filter to check.</param>
+    /// <param name="paramName">The parameter the filter belongs to.</param>
+    /// <exception cref="ArgumentException">A field's condition is an empty list.</exception>
+    internal static void ThrowIfEmptyList(ZabbixGetConditions filter, string paramName)
+    {
+        ArgumentNullException.ThrowIfNull(filter);
+        foreach ((string field, ZabbixFieldValue value) in filter)
+        {
+            if (value.Element is { ValueKind: System.Text.Json.JsonValueKind.Array } list && list.GetArrayLength() == 0)
+                throw new ArgumentException($"The filter's field '{field}' is an empty list, which Zabbix 7.0 reads as no condition (everything) and 7.4 and later as matching nothing; leave the field unset instead.", paramName);
         }
     }
 

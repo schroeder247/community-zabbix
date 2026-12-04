@@ -8,7 +8,7 @@ Builds a map link for the -Link of New-ZbxMap and Set-ZbxMap.
 ## SYNTAX
 
 ```
-New-ZbxMapLink [-IndicatorType <ZabbixMapIndicatorType>] [-ItemId <ulong>] [-Element1Id <ulong>] [-Element2Id <ulong>] [-Label <string>] [-ShowLabel <ZabbixMapShowElementLabel>] [-DrawType <ZabbixDrawType>] [-Color <string>] [-LinkTrigger <ZabbixMapLinkTriggerRequest[]>] [-Threshold <ZabbixMapLinkThresholdRequest[]>] [-Highlight <ZabbixMapLinkHighlightRequest[]>] [<CommonParameters>]
+New-ZbxMapLink [-Element1Id <ulong>] [-Element2Id <ulong>] [-Label <string>] [-DrawType <ZabbixDrawType>] [-Color <string>] [-LinkTrigger <ZabbixMapLinkTriggerRequest[]>] [-IndicatorType <ZabbixMapIndicatorType>] [-ItemId <ulong>] [-ShowLabel <ZabbixMapShowElementLabel>] [-Threshold <ZabbixMapLinkThresholdRequest[]>] [-Highlight <ZabbixMapLinkHighlightRequest[]>] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -40,36 +40,6 @@ $null = Set-ZbxMap -Name 'Office map' -Link $uplink
 -DrawType picks the line style (Line, BoldLine, Dot, DashedLine ...); -Link replaces the previous link.
 
 ## PARAMETERS
-
-### -IndicatorType
-
-What drives the link appearance: nothing (a static link), the state of linked triggers, or the value of an item.
-
-| | |
-| --- | --- |
-| Type | `ZabbixMapIndicatorType` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -ItemId
-
-The ID of the item whose value drives the link appearance; required when the indicator is an item value.
-
-| | |
-| --- | --- |
-| Type | `ulong` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
 
 ### -Element1Id
 
@@ -116,21 +86,6 @@ The text shown on the link; macros are supported.
 | Pipeline input | False |
 | Wildcards | False |
 
-### -ShowLabel
-
-Whether the label is shown always, hidden until hovered, or as set by the map default.
-
-| | |
-| --- | --- |
-| Type | `ZabbixMapShowElementLabel` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
 ### -DrawType
 
 How the link is drawn by default: line, bold line, dot or dashed line. Defaults to line.
@@ -168,6 +123,51 @@ The triggers whose problems change the link appearance; used with the trigger in
 | | |
 | --- | --- |
 | Type | `ZabbixMapLinkTriggerRequest[]` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -IndicatorType
+
+What drives the link appearance: nothing (a static link), the state of linked triggers, or the value of an item.
+
+| | |
+| --- | --- |
+| Type | `ZabbixMapIndicatorType` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -ItemId
+
+The ID of the item whose value drives the link appearance; required when the indicator is an item value.
+
+| | |
+| --- | --- |
+| Type | `ulong` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -ShowLabel
+
+Whether the label is shown always, hidden until hovered, or as set by the map default.
+
+| | |
+| --- | --- |
+| Type | `ZabbixMapShowElementLabel` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

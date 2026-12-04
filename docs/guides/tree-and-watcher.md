@@ -51,10 +51,11 @@ await foreach (ZabbixValue value in zabbix.Hosts["web-01"].GetLatestAsync())
 ZabbixValue uptime = await zabbix.Hosts["web-01"].Items["system.uptime"].GetLastValueAsync();
 ```
 
-- `GetLatestAsync` is one `item.get` with each item's last value, read whole and then yielded. An item that has never collected yields
-  nothing.
-- `ZabbixItemNode.GetLastValueAsync` returns the item's last value, and throws `ZabbixNotFoundException` when the item exists and has
-  never collected. `FindLastValueAsync` returns `null` instead.
+- `GetLatestAsync` is one `item.get` with each item's last value, read whole and then yielded. `item.get` fills the last value from the
+  server's history period only (24 hours unless it is set otherwise), so an item with nothing newer yields nothing.
+- `ZabbixItemNode.GetLastValueAsync` returns the item's last value. When `item.get` has none, it reads the newest row of the item's
+  history with one more call (`history.get`, one row, newest first), so an item polled once a day still has a last value. It throws
+  `ZabbixNotFoundException` when the item exists and its history holds no value. `FindLastValueAsync` returns `null` instead.
 
 ## Read history
 

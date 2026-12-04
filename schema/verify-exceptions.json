@@ -14,10 +14,6 @@
    "reason": "as recovery operations: update operations' strict rules (CAction::getOperationValidationRules(ACTION_UPDATE_OPERATION), 8.0:2482) name neither opconditions nor opinventory"
   },
   {
-   "key": "7.0 FIELD-MISSING map.create /links",
-   "reason": "7.0 stores links it checks by hand (CMap::create, 7.0:1800); its rule names them from 7.4 (CMap.php 7.4:622), which is the since the model records. The client gates only removed fields, so a 7.0 caller sends links"
-  },
-  {
    "key": "* FIELD-UNFOUNDED host.massadd /interfaces/*",
    "reason": "host.massadd hands interfaces to API::HostInterface()->massAdd (CHost.php 8.0:865), whose allow-list takes these (CHostInterface.php 8.0:247); verify never follows another API method (overlay extraFields list:hostinterface.create)"
   },
@@ -82,32 +78,12 @@
    "reason": "a macro config's type is required whenever a config is given to a new macro (CTemplate::getMacroConfigValidationRules); verify reads the validation, inside if (array_key_exists('config', …)), as conditional"
   },
   {
-   "key": "* REQUIRED-MISSING drule.create /dchecks/type",
-   "reason": "recorded deviation: CDRule::validateDChecks requires type by hand (check_db_fields, 8.0:514); NetworkDiscoveryCheckRequest serves create and update and stays optional, the server refusing a check without type"
-  },
-  {
    "key": "* REQUIRED-MISSING hostinterface.create /details",
    "reason": "details are required for SNMP interfaces only (CHostInterface::checkSnmpInput, type == INTERFACE_TYPE_SNMP); optional is right for every other type"
   },
   {
    "key": "* REQUIRED-MISSING hostinterface.create /details/version",
    "reason": "version is required for SNMP details only, as details are"
-  },
-  {
-   "key": "* REQUIRED-MISSING hostinterface.replacehostinterfaces /interfaces/type",
-   "reason": "recorded deviation: replaceHostInterfaces checks type by hand (check_db_fields); the element record is shared with the other interface lists and stays optional, the server refusing an interface without type"
-  },
-  {
-   "key": "* REQUIRED-MISSING *.get /tags/tag",
-   "reason": "8.0 makes a tag filter's tag API_REQUIRED (CHost.php 8.0:560, CItem.php 8.0:461 …), 7.x does not; a field required on some versions only is not required in the merged model, the server refusing a filter without tag"
-  },
-  {
-   "key": "* REQUIRED-MISSING service.get /problem_tags/tag",
-   "reason": "every .get's tag filter is one ZabbixTagFilter (schema/overlay.json nested), whose tag is optional because host.get and the others take a filter without one on 7.x; service.get's problem_tags require it (CService.php 8.0:104), the server refusing a filter without tag"
-  },
-  {
-   "key": "* REQUIRED-MISSING sla.get /service_tags/tag",
-   "reason": "every .get's tag filter is one ZabbixTagFilter (schema/overlay.json nested), whose tag is optional because host.get and the others take a filter without one on 7.x; sla.get's service_tags require it (CSla.php 8.0:73), the server refusing a filter without tag"
   },
   {
    "key": "8.0 SORT-EXTRA event.get /sortfield",
@@ -144,6 +120,10 @@
   {
    "key": "* OPTION-MISSING itemprototype.get /groupids",
    "reason": "a $defOptions default (CItemPrototype.php 8.0:78) that no query reads; the description leaves it out (overlay.json notFields)"
+  },
+  {
+   "key": "7.0 FIELD-UNFOUNDED map.create /links/linktriggers",
+   "reason": "7.0 map.create stores a link's linktriggers in sysmaps_link_triggers by hand (CMap.php 7.0:1843-1847); verify reads only the sysmaps_links table the links go to (overlay acceptedSince)"
   }
  ]
 }

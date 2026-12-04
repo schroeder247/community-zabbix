@@ -80,23 +80,39 @@ public class ZabbixItemNode : ZabbixNode
         await Client.Items.DeleteAsync(item.ItemId ?? throw ZabbixNotFoundException.NoItem(Selection.HostText, Key), cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>The item's last value (<c>lastvalue</c>).</summary>
+    /// <summary>The item's last value: <c>lastvalue</c>, or the newest row of its history when that is older than the server's history period.</summary>
     /// <param name="cancellationToken">A cancellation token.</param>
     /// <returns>The value.</returns>
-    /// <exception cref="ZabbixNotFoundException">The host, or the item, does not exist, or the item has never collected a value.</exception>
+    /// <exception cref="ZabbixNotFoundException">The host, or the item, does not exist, or the item has no value in its history.</exception>
+    /// <remarks><inheritdoc cref="FindLastValueAsync" path="/remarks"/></remarks>
     public virtual async Task<ZabbixValue> GetLastValueAsync(CancellationToken cancellationToken = default)
         => await FindLastValueAsync(cancellationToken).ConfigureAwait(false) ?? throw ZabbixNotFoundException.NoValue(Selection.HostText, Key);
 
     /// <summary>
-    /// The item's last value (<c>lastvalue</c>), or <see langword="null"/> when the item exists and has never collected. An item
-    /// that does not exist is not a missing value, so it throws.
+    /// The item's last value, or <see langword="null"/> when the item exists and its history holds no value: it has never
+    /// collected, or the housekeeper removed what it collected. An item that does not exist is not a missing value, so it throws.
     /// </summary>
     /// <param name="cancellationToken">A cancellation token.</param>
-    /// <returns>The value, or <see langword="null"/> when the item has never collected.</returns>
+    /// <returns>The value, or <see langword="null"/> when the item's history holds none.</returns>
     /// <exception cref="ZabbixNotFoundException">The host, or the item, does not exist.</exception>
+    /// <remarks>
+    /// <c>item.get</c> fills <c>lastvalue</c> only from the history of the frontend's history period (24 hours unless the
+    /// server is set otherwise), so an item polled once a day, or on a host that has been down longer, answers none there.
+    /// Then one <c>history.get</c> reads the item's newest row (one row, newest first, which the server reads in growing
+    /// time windows): one call when the value is recent, two when it is older.
+    /// </remarks>
     public virtual async Task<ZabbixValue?> FindLastValueAsync(CancellationToken cancellationToken = default)
     {
-        await foreach (ZabbixValue value in GetLatestAsync(cancellationToken).ConfigureAwait(false)) return value;
+        var keys = new ZabbixItemKeyReport(Logger);
+        await foreach (ZabbixItem item in GetItemsAsync(cancellationToken).ConfigureAwait(false))
+        {
+            if (ToValue(item, keys) is { } value) return value;
+            // a value in the window but a key or host the reply left unreadable is no reason to read history
+            if (item.LastClockExact is { Seconds: > 0 } || item is not { ItemId: { } id, ValueType: { } type, HostName: { } host } || !keys.TryRead(item, out ZabbixItemKey key)) return null;
+            return await ZabbixHistoryRead.NewestAsync(Client, Logger, type, id, cancellationToken).ConfigureAwait(false) is ({ Value: { } newest }, var clock)
+                ? new ZabbixValue(host, key, newest, clock)
+                : null;
+        }
         return null;
     }
 }

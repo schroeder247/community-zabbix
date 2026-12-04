@@ -9,6 +9,7 @@ by wire name, the enum names, and the few facts the PHP does not state in a form
 file and line it was read from)."""
 from __future__ import annotations
 
+import copy
 import re
 from typing import Any
 
@@ -487,6 +488,7 @@ class Field:
         self.replacement: str | None = None
         self.secret = False                # a password, key or token (Merger.mark_secrets)
         self.nullable = False              # null is a request of its own (overlay nullMeaningful)
+        self.presence = False              # a get option the code reads as present or not: false is never sent
 
     def to_json(self) -> dict:
         since, removed = since_removed(self.versions)
@@ -513,6 +515,8 @@ class Field:
             out['secret'] = True
         if self.nullable:
             out['nullable'] = True
+        if self.presence:
+            out['presence'] = True
         return out
 
 
@@ -1036,6 +1040,7 @@ class Merger:
         self.field_kinds()
         self.mark_secrets()
         self.mark_nullable()
+        self.required_records()
         self.note_defaults()
         # records no method signature reaches are not emitted (dead vocabulary)
         reachable = self.reachable(services)
@@ -1692,6 +1697,12 @@ class Merger:
             pname = info.get('parameters') or f'{stem}GetParameters'
             record = self.build(pname, 'get', params, obj, api, tables, self.doc(pname).get('summary') or f'What <c>{api}</c> takes.')
             record.extra['getParameters'] = all(w in record.fields for w in COMMON_GET)
+            # an option every version that reads it tests for null only, or as a plain condition, and one at least for
+            # null only (CHost.php 8.0:285): false switches it on there and is the same as absent elsewhere, so it is
+            # never sent (facts' read, Extractor.option_reads)
+            for wire, f in record.fields.items():
+                reads = [((per[v].get('params') or {}).get('fields', {}).get(wire) or {}).get('read') for v in present]
+                f.presence = f.kind == 'apibool' and 'null' in reads and all(r in (None, 'null', 'truthy') for r in reads)
             filterable = sorted({x for v in present for x in ((per[v].get('params') or {}).get('fields', {}).get('filter', {}) or {}).get('filterable', [])})
             searchable = sorted({x for v in present for x in ((per[v].get('params') or {}).get('fields', {}).get('search', {}) or {}).get('filterable', [])})
             sortable = sorted({x for v in present for x in (pv[v].get('output') or {}).get('sortable', [])})
@@ -1714,7 +1725,7 @@ class Merger:
                 out['shape'] = 'call'
                 out['parameters'] = 'none'
         else:
-            params = vmerge(params_per)
+            params = vmerge(self.accepted_since(api, params_per, present))
             self.open_fields(obj, m, params, pv, present)
             t = params.get('type')
             if t in ('ids', 'cuids', 'strings_utf8') or (t == 'multiple' and not params.get('fields')):
@@ -1818,12 +1829,66 @@ class Merger:
                 self.problems.append(f'notFields {obj}.{m}: {path} names nothing')
                 continue
             del node['fields'][leaf]
+        self.required_fields(f'{obj}.{m}', params, present)
         if m == 'create':
             # a create never requires the object's own id, whatever a shared check_db_fields said in an update branch
             table = pv[present[-1]].get('table')
             pk = ((self.schemas.get(present[-1], {}).get(table) or {}) and next(iter(self.schemas[present[-1]][table]), None)) if table else None
             if pk and pk in fields:
                 fields[pk] = dict(fields[pk], required=[])
+
+    def accepted_since(self, api: str, params_per: dict[str, dict], present: list[str]) -> dict[str, dict]:
+        """overlay acceptedSince: a field an earlier version takes by hand though only a later version's rule names it
+        (7.0 map.create checks and stores links, CMap.php 7.0:582-603, 1671; the rule names them from 7.4): the earliest
+        rule that names it stands for the earlier versions too."""
+        reviewed = {w: v for w, v in (self.overlay.get('acceptedSince', {}).get(api) or {}).items() if not w.startswith('_')}
+        if not reviewed:
+            return params_per
+        out = {v: copy.deepcopy(p) for v, p in params_per.items()}
+        for wire, spec in reviewed.items():
+            donor = next((out[v]['fields'][wire] for v in present if v in out and wire in (out[v].get('fields') or {})), None)
+            if donor is None:
+                self.problems.append(f'acceptedSince {api}: {wire} names nothing')
+                continue
+            # the fields of its elements the earlier version takes (7.0's links: the sysmaps_links columns and linktriggers)
+            kept = set(spec.get('fields') or [])
+            missing = kept - set(donor.get('fields') or {})
+            if missing:
+                self.problems.append(f'acceptedSince {api}: {wire} has no {", ".join(sorted(missing))}')
+            for v in present:
+                if v in out and vkey(v) >= vkey(spec['since']) and wire not in out[v].setdefault('fields', {}):
+                    rule = copy.deepcopy(donor)
+                    if kept:
+                        rule['fields'] = {k: r for k, r in (rule.get('fields') or {}).items() if k in kept}
+                    out[v]['fields'][wire] = rule
+        return out
+
+    def required_records(self) -> None:
+        """overlay requiredFields keyed by a record's name: a field one record shared by review requires, though a path
+        it serves has no rule that says so (TagFilter's tag: event.get and the other strict gets require it in every
+        version, host.get from 8.0; a 7.x older get reads no rule at all)."""
+        for name, wires in (self.overlay.get('requiredFields') or {}).items():
+            if '.' in name or name.startswith('_'):
+                continue
+            record = self.records.get(name)
+            for wire in wires:
+                if record is None or wire not in record.fields:
+                    self.problems.append(f'requiredFields {name}: {wire} names nothing')
+                    continue
+                record.fields[wire].required = True
+
+    def required_fields(self, api: str, params: dict, present: list[str]) -> None:
+        """overlay requiredFields: a field the service requires by hand where the extractor sees no rule
+        (``Field "type" is mandatory.``, CDRule::validateDChecks, 8.0:514), or of a shape lent from another method."""
+        for path in self.overlay.get('requiredFields', {}).get(api) or []:
+            parent, _, leaf = path.rpartition('.')
+            node = self._node(params, parent) if parent else params
+            rule = ((node or {}).get('fields') or {}).get(leaf)
+            if rule is None:
+                self.problems.append(f'requiredFields {api}: {path} names nothing')
+                continue
+            versions = rule.get('versions') or (node or {}).get('versions') or present
+            node['fields'][leaf] = dict(rule, versions=versions, required=list(versions))
 
     @staticmethod
     def _node(params: dict, path: str) -> dict | None:
@@ -1949,8 +2014,16 @@ class Merger:
             # (SMTP_AUTHENTICATION_NORMAL → _PASSWORD in 7.4, EXPRESSION_TYPE_* → REGEX_TYPE_* in 8.0). The member is
             # named by the newest define and present in every version any of them is.
             by_value: dict[int, list[tuple[str, dict]]] = {}
+            # overlay 'exclude': defines no version's API takes or returns, kept only for the import converters
+            # (ITEM_TYPE_SNMPV1 and _AGGREGATE, defines.inc.php 8.0:675, 682; item.create takes SUPPORTED_ITEM_TYPES only)
+            excluded = {e for e in ov.get('exclude') or [] if not e.startswith('_')}
             for define, info in fam['members'].items():
+                if define.startswith(fam['prefix'] + '_') and define[len(fam['prefix']) + 1:] in excluded:
+                    excluded.discard(define[len(fam['prefix']) + 1:])
+                    continue
                 by_value.setdefault(info['value'], []).append((define, info))
+            for stale in sorted(excluded):
+                self.problems.append(f'enums.{key}.exclude: {stale} names no define')
             unique = []
             for value in sorted(by_value):
                 group = sorted(by_value[value], key=lambda di: (tuple(-x for x in max(vkey(v) for v in di[1]['versions'])), di[0]))
