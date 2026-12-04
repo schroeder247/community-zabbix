@@ -1,5 +1,7 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+using System.Text.Json;
+
 namespace Community.Zabbix.Tests;
 
 /// <summary>
@@ -81,16 +83,22 @@ public sealed class LiveNavigationTests
     public async Task The_audit_log_enumerated_from_a_time_returns_no_row_older_than_it(string version)
     {
         await using LiveScope scope = LiveScope.Open(version, "enumerate-from");
-        DateTimeOffset till = DateTimeOffset.FromUnixTimeSeconds(DateTimeOffset.UtcNow.AddMinutes(-2).ToUnixTimeSeconds());
-        // the middle of what the log holds, so rows on both sides of the bound exist
-        ZabbixAuditLogRecord oldest = Assert.Single(await scope.Server.AuditLogs.GetAsync(q => { q.Sort = [ZabbixAuditLogRecordFields.Clock]; q.Limit = 1; }, Cancel));
-        DateTimeOffset from = DateTimeOffset.FromUnixTimeSeconds((oldest.Clock!.Value.ToUnixTimeSeconds() + till.ToUnixTimeSeconds()) / 2);
+        // the test writes the rows it reads: a server started a minute ago has none in any window chosen from its past
+        DateTimeOffset from = DateTimeOffset.FromUnixTimeSeconds(DateTimeOffset.UtcNow.ToUnixTimeSeconds() - 1);
+        for (int i = 0; i < 3; i++)
+        {
+            JsonElement created = await scope.Server.RpcAsync("hostgroup.create", new { name = scope.Name($"audited-{i}") });
+            scope.Delete("hostgroup", created.Id("groupids"));
+        }
+        DateTimeOffset till = DateTimeOffset.FromUnixTimeSeconds(DateTimeOffset.UtcNow.ToUnixTimeSeconds() + 1);
+        // a row stamped at the bound can still arrive until the clock has passed it, and the count must not move
+        await LiveApi.EventuallyAsync(() => Task.FromResult(DateTimeOffset.UtcNow > till.AddSeconds(1) ? "past" : null), "the clock to pass the upper bound", TimeSpan.FromSeconds(30));
         long count = await scope.Server.AuditLogs.CountAsync(q => { q.TimeFrom = from; q.TimeTo = till; }, Cancel);
 
         List<ZabbixAuditLogRecord> rows = [];
         await foreach (ZabbixAuditLogRecord row in scope.Server.AuditLogs.EnumerateAsync(q => { q.TimeFrom = from; q.TimeTo = till; }, Cancel)) rows.Add(row);
 
-        Assert.NotEmpty(rows);
+        Assert.True(rows.Count >= 3, $"{rows.Count} rows for three groups created between {from} and {till}");
         Assert.All(rows, row => Assert.True(row.Clock >= from && row.Clock <= till, $"{row.Clock} is outside {from}..{till}"));
         Assert.Equal(count, rows.Count);
         Assert.Equal(rows.Count, rows.Select(row => row.AuditId).Distinct().Count());
