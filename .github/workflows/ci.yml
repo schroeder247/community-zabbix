@@ -200,8 +200,10 @@ jobs:
           base=https://github.com/PowerShell/PowerShell/releases/download/v7.7.0
           cd "$RUNNER_TEMP"
           curl --fail --silent --show-error --location --retry 3 --remote-name "$base/powershell-7.7.0-linux-x64.tar.gz" --remote-name "$base/hashes.sha256"
-          # The release's list has one "hash *file" line per asset; its case and line endings aren't promised.
-          expected=$(tr -d '\r' < hashes.sha256 | grep -i ' \*\?powershell-7.7.0-linux-x64.tar.gz$' | cut -d' ' -f1 | tr 'A-F' 'a-f')
+          # The release's list has one "hash *file" line per asset. 7.7.0's is UTF-16 with a byte order mark; its case
+          # and line endings aren't promised either.
+          list() { if [ "$(head -c 2 hashes.sha256 | od -An -tx1 | tr -d ' ')" = fffe ]; then iconv -f UTF-16 -t UTF-8 hashes.sha256; else cat hashes.sha256; fi; }
+          expected=$(list | tr -d '\r' | grep -i ' \*\?powershell-7.7.0-linux-x64.tar.gz$' | cut -d' ' -f1 | tr 'A-F' 'a-f')
           actual=$(sha256sum powershell-7.7.0-linux-x64.tar.gz | cut -d' ' -f1)
           if [ -z "$expected" ] || [ "$expected" != "$actual" ]; then
             echo "::error::powershell-7.7.0-linux-x64.tar.gz: the release lists sha256 '$expected', the download has '$actual'"
