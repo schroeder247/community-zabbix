@@ -12,7 +12,7 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
   to the release tags 7.0.32, 7.4.16 and 8.0.0 once Zabbix tagged 8.0.0 (§6).
 - **Date:** 2026-10-05
 - **Reversed in part by:** [0012](0012-typed-bcl-fluent-api.md), which brings back `AddMeter` and makes the API fluent. `client.Api` is now `zabbix.Hosts`.
-- **Amended by:** [0013](0013-builders-verbs-and-typed-values.md), for §2: `Zabbix.Wire` takes the DI and configuration-binding pieces its builder composes; [0014](0014-connection-resilience.md), for §2: `Zabbix.Wire` takes Polly for its connection policies; [0024](0024-health-reports-and-telemetry.md), for §2: `Zabbix.Wire` takes the logging and metrics packages; [0025](0025-review-of-the-finished-shape.md), for §2: the tree has no public interfaces.
+- **Amended by:** [0013](0013-builders-verbs-and-typed-values.md), for §2: `Zabbix.Wire` takes the DI and configuration-binding pieces its builder composes; [0014](0014-connection-resilience.md), for §2: `Zabbix.Wire` takes Polly for its connection policies; [0024](0024-health-reports-and-telemetry.md), for §2: `Zabbix.Wire` takes the logging and metrics packages; [0025](0025-review-of-the-finished-shape.md), for §2: the tree has no public interfaces; [0026](0026-agent-configuration-file-source.md), for §1: `Zabbix.Agent` takes the file configuration provider.
 - **Amends:** [0002](0002-package-ids.md) (the package table) and [0003](0003-powershell-module-split.md) (the `Zabbix`
   module's references and count).
 
@@ -47,6 +47,8 @@ Zabbix itself speaks three protocols, and each has its own weight:
 | `Zabbix.Agent` | hosting | the agents, the active agent and its item delays (`ZabbixItemDelay`), the send loop, the poll source, item handlers, health, and the store (`ZabbixStore<T>`, `PersistentStore<T>`, `MemoryStore<T>`, the storage builder, `ZabbixDelivery`) | `Zabbix.Wire` (with Polly, the send loop's retry: [0014](0014-connection-resilience.md)), the generic host's abstractions, health checks, logging and metrics | 268 KB | 28 |
 | `Zabbix.Proxy` | listening | the listener, the trapper, the passive agent, the proxies, the connector | `Zabbix.Agent`, `Zabbix.Api` (the generated `ZabbixTlsAcceptModes`), the ASP.NET Core shared framework: its connection layer (`Microsoft.AspNetCore.Connections`, Kestrel's socket transport) for the listeners, and `Microsoft.AspNetCore.Http`, `Routing` and `Builder` for the connector endpoint (`MapZabbixConnector`, mapped onto the caller's own web application); no web host is started by the listeners | 528 KB | 12 + the shared framework |
 | `Zabbix.Agent.Storage.EntityFrameworkCore` | hosting (a store) | `EfStore<T>`, the durable store; namespace `Zabbix.Storage.EntityFrameworkCore` | `Zabbix.Agent`, EF Core Relational | 18 KB | 35 |
+
+*Amended by [0026](0026-agent-configuration-file-source.md):* `Zabbix.Agent` also takes `Microsoft.Extensions.Configuration.FileExtensions` (and through it the physical file provider and file-system globbing) for its source that reads a Zabbix agent's configuration file.
 
 The EF store stays a package of its own (a consumer takes a durable store without the proxy) and is named after the
 contract it implements. The tree's interfaces (`IZabbixNode`, `IZabbixReadable`, `IZabbixWatchable`,
