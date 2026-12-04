@@ -3,6 +3,10 @@
   This Source Code Form is subject to the terms of the Mozilla Public
   License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
   -->
+  <PropertyGroup>
+    <!-- The web SDK warns when a solution-wide pack reaches a project that isn't packable; no sample is. -->
+    <WarnOnPackingNonPackableProject>false</WarnOnPackingNonPackableProject>
+  </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/Zabbix.Sdk/Zabbix.Sdk.csproj" />
     <ProjectReference Include="../../src/Zabbix.Proxy/Zabbix.Proxy.csproj" />
