@@ -15,21 +15,23 @@ public sealed record ZabbixValue
     /// <param name="hostName">The monitored host's technical name: the sender wire's <c>host</c>.</param>
     /// <param name="key">The item key.</param>
     /// <param name="value">The value in its canonical text form, or why the item is not supported.</param>
-    /// <param name="time">When the value was observed.</param>
-    public ZabbixValue(string hostName, ZabbixItemKey key, string value, DateTimeOffset time)
-    {
-        HostName = hostName;
-        Key = key;
-        Value = value;
-        Time = time;
-    }
-
-    internal ZabbixValue(string hostName, ZabbixItemKey key, string value, ZabbixClock clock)
+    /// <param name="clock">When the value was observed.</param>
+    public ZabbixValue(string hostName, ZabbixItemKey key, string value, DateTimeOffset clock)
     {
         HostName = hostName;
         Key = key;
         Value = value;
         Clock = clock;
+    }
+
+    // The parameter is named for the property it sets, so a store that builds a value through its constructor (EF Core's
+    // constructor binding) finds it.
+    internal ZabbixValue(string hostName, ZabbixItemKey key, string value, ZabbixClock instant)
+    {
+        HostName = hostName;
+        Key = key;
+        Value = value;
+        Instant = instant;
     }
 
     /// <summary>Gets the monitored host's technical name: the sender wire's <c>host</c>.</summary>
@@ -45,10 +47,10 @@ public sealed record ZabbixValue
     public string Value { get; init; }
 
     /// <summary>Gets when the value was observed, to 100 ns: the wire's <c>clock</c> and <c>ns</c>.</summary>
-    public DateTimeOffset Time { get => Clock.ToDateTimeOffset(); init => Clock = ZabbixClock.FromDateTimeOffset(value); }
+    public DateTimeOffset Clock { get => Instant.ToDateTimeOffset(); init => Instant = ZabbixClock.FromDateTimeOffset(value); }
 
     // The exact instant, to the nanosecond, for the SDK's own paths: history's key is (itemid, clock, ns).
-    internal ZabbixClock Clock { get; init; }
+    internal ZabbixClock Instant { get; init; }
 
     internal ZabbixValue(string hostName, string key, string value, ZabbixClock clock)
         : this(hostName, ZabbixItemKey.Parse(key), value, clock)
@@ -69,10 +71,10 @@ public sealed record ZabbixValue
     /// <param name="hostName">The monitored host's technical name.</param>
     /// <param name="key">The item key, parsed.</param>
     /// <param name="value">The value it carries.</param>
-    /// <param name="time">When the value was observed.</param>
+    /// <param name="clock">When the value was observed.</param>
     /// <exception cref="FormatException"><paramref name="key"/> is not an item key.</exception>
-    public ZabbixValue(string hostName, string key, string value, DateTimeOffset time)
-        : this(hostName, ZabbixItemKey.Parse(key), value, time)
+    public ZabbixValue(string hostName, string key, string value, DateTimeOffset clock)
+        : this(hostName, ZabbixItemKey.Parse(key), value, clock)
     {
     }
 
@@ -80,10 +82,10 @@ public sealed record ZabbixValue
     /// <param name="hostName">The monitored host's technical name.</param>
     /// <param name="key">The item key, parsed.</param>
     /// <param name="value">The number to send.</param>
-    /// <param name="time">When the value was observed.</param>
+    /// <param name="clock">When the value was observed.</param>
     /// <exception cref="FormatException"><paramref name="key"/> is not an item key.</exception>
-    public ZabbixValue(string hostName, string key, long value, DateTimeOffset time)
-        : this(hostName, key, value.ToString(CultureInfo.InvariantCulture), time)
+    public ZabbixValue(string hostName, string key, long value, DateTimeOffset clock)
+        : this(hostName, key, value.ToString(CultureInfo.InvariantCulture), clock)
     {
     }
 
@@ -94,11 +96,11 @@ public sealed record ZabbixValue
     /// <param name="hostName">The monitored host's technical name.</param>
     /// <param name="key">The item key, parsed.</param>
     /// <param name="value">The number to send.</param>
-    /// <param name="time">When the value was observed.</param>
+    /// <param name="clock">When the value was observed.</param>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="value"/> is not finite: Zabbix stores no NaN or infinity.</exception>
     /// <exception cref="FormatException"><paramref name="key"/> is not an item key.</exception>
-    public ZabbixValue(string hostName, string key, double value, DateTimeOffset time)
-        : this(hostName, key, Finite(value).ToString("R", CultureInfo.InvariantCulture), time)
+    public ZabbixValue(string hostName, string key, double value, DateTimeOffset clock)
+        : this(hostName, key, Finite(value).ToString("R", CultureInfo.InvariantCulture), clock)
     {
     }
 
@@ -107,12 +109,12 @@ public sealed record ZabbixValue
     /// <param name="hostName">The technical name of the host the value belongs to.</param>
     /// <param name="key">The typed key of the item the value belongs to.</param>
     /// <param name="value">The value it carries.</param>
-    /// <param name="time">When the value was collected.</param>
+    /// <param name="clock">When the value was collected.</param>
     /// <returns>The value, as the send path carries it.</returns>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="value"/> is NaN or infinite.</exception>
-    public static ZabbixValue From<T>(string hostName, ZabbixItemKey<T> key, T value, DateTimeOffset time)
+    public static ZabbixValue From<T>(string hostName, ZabbixItemKey<T> key, T value, DateTimeOffset clock)
         where T : ISpanParsable<T>
-        => new(hostName, key.Key, key.FormatValue(value), time);
+        => new(hostName, key.Key, key.FormatValue(value), clock);
 
     /// <summary>Reads this value as a <typeparamref name="T"/>.</summary>
     /// <typeparam name="T">The type the item holds.</typeparam>

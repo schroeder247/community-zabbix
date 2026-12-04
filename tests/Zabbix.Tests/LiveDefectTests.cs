@@ -3,7 +3,6 @@
 using System.Net;
 using System.Reflection;
 using System.Runtime.CompilerServices;
-using Community.Zabbix.Proxy;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
@@ -122,14 +121,14 @@ public sealed class LiveDefectTests
         try
         {
             while (yielded.Count < sent.Length && await reader.MoveNextAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(15), TimeProvider.System, cancel))
-                if (reader.Current.Clock.Seconds >= second) yielded.Add(reader.Current.Clock);
+                if (reader.Current.Instant.Seconds >= second) yielded.Add(reader.Current.Instant);
         }
         catch (TimeoutException)
         {
             // what was yielded is what the assertion reports
         }
 
-        Assert.Equal(sent.Select(v => v.Clock), yielded);
+        Assert.Equal(sent.Select(v => v.Instant), yielded);
     }
 
     /// <summary>Holds the first <c>item.get</c> until <see cref="Release"/>; <see cref="Held"/> says it is being held.</summary>

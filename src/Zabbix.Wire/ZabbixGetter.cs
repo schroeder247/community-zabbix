@@ -207,7 +207,7 @@ internal sealed class ZabbixGetter : IDisposable
                 return null;
             }
             if (root.TryGetProperty("error", out JsonElement refused))
-                throw new ZabbixAgentRefusedException(key, TextOf(refused));
+                throw ZabbixAgentRefusedException.ForKey(key, TextOf(refused));
             if (!root.TryGetProperty("data", out JsonElement data) || data.ValueKind != JsonValueKind.Array || data.GetArrayLength() == 0
                 || data[0] is not { ValueKind: JsonValueKind.Object } row)
                 throw new InvalidDataException("The agent's reply has no \"data\" row.");

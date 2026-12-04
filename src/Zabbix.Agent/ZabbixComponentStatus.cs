@@ -109,12 +109,12 @@ public sealed class ZabbixComponentStatus : IProgress<ZabbixSendProgress>
         {
             case ZabbixSendOutcome.Delivered:
                 Interlocked.Add(ref _delivered, value.Count);
-                Interlocked.Exchange(ref _lastDeliveredTicks, value.At.UtcTicks);
+                Interlocked.Exchange(ref _lastDeliveredTicks, value.Timestamp.UtcTicks);
                 Volatile.Write(ref _held, 0);
                 break;
             case ZabbixSendOutcome.Rejected:
                 Interlocked.Add(ref _rejected, value.Count);
-                Interlocked.Exchange(ref _lastRejectedTicks, value.At.UtcTicks);
+                Interlocked.Exchange(ref _lastRejectedTicks, value.Timestamp.UtcTicks);
                 Volatile.Write(ref _held, 0);
                 break;
             case ZabbixSendOutcome.Retried:

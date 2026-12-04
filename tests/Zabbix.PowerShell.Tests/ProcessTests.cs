@@ -330,7 +330,7 @@ public sealed class ProcessTests
                 {{await ModulePathAsync()}}
                 Import-Module Community.Zabbix.Proxy
                 Start-ZbxActiveProxy probe zbx-proxy '127.0.0.1:{{server.Port}}' -RefreshInterval 00:00:00.050 -Confirm:$false | Out-Null
-                Register-ZbxActiveProxyDataProvider probe { $value = try { [string][Community.Zabbix.ZabbixIntervalExtensions]::GetNextCheck([Community.Zabbix.ZabbixInterval]::Parse('1m'), [DateTimeOffset]::FromUnixTimeSeconds(1700000000), [TimeZoneInfo]::Utc).ToUnixTimeSeconds() } catch { $_.Exception.Message }; [Community.Zabbix.ZabbixProxyDataPage]::new([Community.Zabbix.Proxy.ZabbixProxyHistoryItem[]]@([Community.Zabbix.Proxy.ZabbixProxyHistoryItem]::new(1, 42, [DateTimeOffset]::FromUnixTimeSeconds(1700000000), $value))) } | Out-Null
+                Register-ZbxActiveProxyDataProvider probe { $value = try { [string][Community.Zabbix.ZabbixIntervalExtensions]::GetNextCheck([Community.Zabbix.ZabbixInterval]::Parse('1m'), [DateTimeOffset]::FromUnixTimeSeconds(1700000000), [TimeZoneInfo]::Utc).ToUnixTimeSeconds() } catch { $_.Exception.Message }; [Community.Zabbix.ZabbixProxyDataPage]::new([Community.Zabbix.ZabbixProxyHistoryItem[]]@([Community.Zabbix.ZabbixProxyHistoryItem]::new(1, 42, [DateTimeOffset]::FromUnixTimeSeconds(1700000000), $value))) } | Out-Null
                 """, environment: [], meanwhile: async input =>
                 {
                     page = await FrameAsync(server, "proxy data", static frame => frame.TryGetProperty("history data", out _));

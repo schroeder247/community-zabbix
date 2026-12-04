@@ -1,5 +1,6 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+using System.Diagnostics;
 using System.Runtime.CompilerServices;
 
 namespace Community.Zabbix;
@@ -9,8 +10,11 @@ namespace Community.Zabbix;
 /// same node either way. Read it, change it, delete it, reach its items by key (<c>host.Items["system.uptime"]</c>), or ask
 /// it and every item of the host answers. No call is made until it's asked.
 /// </summary>
+[DebuggerDisplay("{DebuggerDisplay,nq}")]
 public class ZabbixHostNode : ZabbixNode
 {
+    private string DebuggerDisplay => Id is { } id ? $"host {id}" : $"host {HostName ?? "(any)"}";
+
     // Null only in a node built for mocking, whose members are overridden.
     private readonly ZabbixItemScope? _items;
 
@@ -192,7 +196,7 @@ public class ZabbixHostNode : ZabbixNode
     public virtual async Task<ZabbixSample<T>?> FindLastAsync<T>(ZabbixItemKey<T> key, CancellationToken cancellationToken = default)
         where T : ISpanParsable<T>
         => await Items[key.Key].FindLastValueAsync(cancellationToken).ConfigureAwait(false) is { } value
-            ? new ZabbixSample<T>(value.Time, key.ParseValue(value.Value))
+            ? new ZabbixSample<T>(value.Clock, key.ParseValue(value.Value))
             : null;
 
     /// <summary>
@@ -234,6 +238,6 @@ public class ZabbixHostNode : ZabbixNode
         where T : ISpanParsable<T>
     {
         await foreach (ZabbixValue value in Items[key.Key].GetHistoryAsync(from, to, cancellationToken).ConfigureAwait(false))
-            yield return new ZabbixSample<T>(value.Time, key.ParseValue(value.Value));
+            yield return new ZabbixSample<T>(value.Clock, key.ParseValue(value.Value));
     }
 }

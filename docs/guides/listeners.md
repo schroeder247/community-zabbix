@@ -175,6 +175,8 @@ validation, with `OptionsValidationException`, when the host starts and when the
 a request needs both. The peer is the connection's remote address, so behind a reverse proxy, configure forwarded headers.
 
 - `MapZabbixConnector` without `AddZabbixConnector` throws `InvalidOperationException` that names it.
+- `builder.AddZabbixConnector()` binds the row `Zabbix:Connector`, and `builder.AddZabbixConnector(name)` the row
+  `Zabbix:Connectors:{name}`; on the service collection, `AddZabbixConnector(section)` binds a section you choose.
 - `AddZabbixConnector(name, …)` and `MapZabbixConnector(pattern, name, …)` register and map more than one connector.
 - `MapZabbixConnector(pattern, sink, options)` reads options you build once, and needs no `AddZabbixConnector`.
 - It returns a `ZabbixConnectorEndpointConventionBuilder`, so `.RequireAuthorization()` and your other conventions apply. The

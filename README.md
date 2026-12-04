@@ -95,7 +95,7 @@ Every client, agent and proxy is created in the same four ways, each with the sa
 | `new ZabbixClient(endpoint, token)` | Anywhere: the address and a credential | You: dispose it |
 | `ZabbixClient.CreateBuilder()`, its verbs, and `Build()` | Anywhere: timeouts, retries, a proxy, logging | You: dispose it |
 | `services.AddZabbixClient("prod")`, with the same verbs | A service collection | The container |
-| `builder.AddZabbixClient("prod")`, with the same verbs | The host builder: it reads `Zabbix:Servers:prod`, then `ConnectionStrings:prod` | The container |
+| `builder.AddZabbixClient("prod")`, with the same verbs | The host builder: it reads `Zabbix:Clients:prod`, then `ConnectionStrings:prod` | The container |
 
 ```csharp
 await using ZabbixClient built = ZabbixClient.CreateBuilder()
@@ -295,7 +295,7 @@ the verbs you chain add what a file can't hold:
 
 ```csharp
 HostApplicationBuilder builder = Host.CreateApplicationBuilder(args);
-builder.AddZabbixClient("prod")                                  // Zabbix:Servers:prod, then ConnectionStrings:prod
+builder.AddZabbixClient("prod")                                  // Zabbix:Clients:prod, then ConnectionStrings:prod
     .WithTimeout(ZabbixApiMethod.ConfigurationImport, TimeSpan.FromMinutes(5));
 builder.AddZabbixActiveAgent("web-01")                           // Zabbix:ActiveAgents:web-01, then ConnectionStrings:web-01
     .AddItem(new ZabbixItemKey<string>("app.version"), () => "2.4.1");
@@ -305,13 +305,13 @@ builder.Build().Run();
 ```json
 {
   "Zabbix": {
-    "Servers": { "prod": { "Endpoint": "https://zabbix.example/" } },
+    "Clients": { "prod": { "Endpoint": "https://zabbix.example/" } },
     "ActiveAgents": { "web-01": { "ServerActive": "zbx-server-01" } }
   }
 }
 ```
 
-Keep the token out of the file: set `Zabbix__Servers__prod__ApiToken` in the environment or in user secrets. `AddZabbixClients()`
+Keep the token out of the file: set `Zabbix__Clients__prod__ApiToken` in the environment or in user secrets. `AddZabbixClients()`
 and `AddZabbixAgents()` register every row of their sections. See [Configuration](docs/guides/configuration.md), and the
 [MinimalApi, PushWorker and WorkerService samples](samples/README.md).
 

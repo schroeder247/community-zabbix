@@ -67,21 +67,21 @@ public static class ZabbixPluginBuilderExtensions
 
         /// <summary>
         /// Loads the plugins <paramref name="options"/> lists, each with its settings from the subsection of
-        /// <paramref name="settings"/> named after it: <c>settings:SqlServer</c> is what the <c>SqlServer</c> plugin's entry
+        /// <paramref name="configuration"/> named after it: <c>configuration:SqlServer</c> is what the <c>SqlServer</c> plugin's entry
         /// receives.
         /// </summary>
         /// <param name="options">The folder and the names.</param>
-        /// <param name="settings">Where each plugin's settings are, one subsection per plugin.</param>
+        /// <param name="configuration">Where each plugin's settings are, one subsection per plugin.</param>
         /// <returns>The builder.</returns>
         /// <exception cref="InvalidOperationException">A listed plugin cannot be loaded, or its entry fails to register.</exception>
         [RequiresUnreferencedCode(Reason)]
         [RequiresDynamicCode(Reason)]
-        public TBuilder AddPlugins(ZabbixPluginOptions options, IConfiguration settings)
+        public TBuilder AddPlugins(ZabbixPluginOptions options, IConfiguration configuration)
         {
             ArgumentNullException.ThrowIfNull(builder);
             ArgumentNullException.ThrowIfNull(options);
-            ArgumentNullException.ThrowIfNull(settings);
-            ZabbixPluginLoader.Load(builder, options, settings);
+            ArgumentNullException.ThrowIfNull(configuration);
+            ZabbixPluginLoader.Load(builder, options, configuration);
             return builder;
         }
     }

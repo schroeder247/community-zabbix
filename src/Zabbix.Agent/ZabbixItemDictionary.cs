@@ -34,6 +34,7 @@ public sealed class ZabbixItemDictionary : IDictionary<string, ZabbixItemCallbac
     private readonly ConcurrentDictionary<string, ZabbixItemCallback> _handlers = new(StringComparer.Ordinal);
     private readonly ConcurrentDictionary<string, ZabbixItemProvider> _owners = new(StringComparer.Ordinal);   // names a provider answers
     private readonly List<IAsyncDisposable> _registered = [];                                           // what Register built, released with the agent
+    private readonly Lock _registeredGate = new();
     private readonly TimeProvider? _time;                                                               // the clock it was created with, for a table no agent owns
 
     /// <summary>An empty table, whose checks run on the system's clock unless an agent owns it.</summary>
@@ -331,7 +332,7 @@ public sealed class ZabbixItemDictionary : IDictionary<string, ZabbixItemCallbac
         var builder = new ZabbixRegistration(Owner?.Name ?? nameof(Items), services);
         configure(builder);
         ServiceProvider built = services.BuildServiceProvider();
-        lock (_registered) _registered.Add(built);
+        lock (_registeredGate) _registered.Add(built);
         var key = new ZabbixItemsKey(builder.Name);
         Compose(built.GetKeyedServices<ZabbixItemDictionary>(key), built.GetKeyedServices<ZabbixItemProvider>(key));
         return this;
@@ -343,7 +344,7 @@ public sealed class ZabbixItemDictionary : IDictionary<string, ZabbixItemCallbac
     internal async ValueTask ReleaseAsync()
     {
         IAsyncDisposable[] registered;
-        lock (_registered)
+        lock (_registeredGate)
         {
             registered = [.. _registered];
             _registered.Clear();

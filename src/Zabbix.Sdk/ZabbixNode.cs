@@ -202,7 +202,7 @@ public abstract class ZabbixNode
         ZabbixClock start = from;
         ZabbixClock? end = to is { } t ? t : null;
         await foreach (ZabbixValue value in ReadHistoryAsync(items, start.Seconds, end?.Seconds, cancellationToken).ConfigureAwait(false))
-            if (value.Clock >= start && (end is not { } last || value.Clock <= last)) yield return value;
+            if (value.Instant >= start && (end is not { } last || value.Instant <= last)) yield return value;
     }
 
     /// <summary>The history of <paramref name="items"/> from second <paramref name="from"/>, one cursor per value type, merged in clock order.</summary>
@@ -214,7 +214,7 @@ public abstract class ZabbixNode
             .OrderBy(group => group.Key)
             .Select(group => ZabbixHistoryRead.ReadAsync(Client, logger, group.Key, [.. group.Select(item => item.Key)], from, to, cancellationToken)
                 .Select(row => ToValue(items, row)))];
-        return ZabbixHistoryRead.MergeAsync(cursors, static value => value.Clock, cancellationToken);
+        return ZabbixHistoryRead.MergeAsync(cursors, static value => value.Instant, cancellationToken);
 
         // A row for an item that was not asked about, or with no value, is not history.get's answer to this read: the
         // reply is the server's fault (invalid_response), never a KeyNotFoundException or an empty value read as data.

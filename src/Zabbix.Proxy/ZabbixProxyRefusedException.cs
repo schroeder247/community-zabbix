@@ -18,22 +18,29 @@ public sealed class ZabbixProxyRefusedException : ZabbixRefusedException, IZabbi
 
     /// <summary>A refusal with a message.</summary>
     /// <param name="message">The message.</param>
-    public ZabbixProxyRefusedException(string message) : base(message)
+    public ZabbixProxyRefusedException(string? message) : base(message)
     {
     }
 
     /// <summary>A refusal caused by another failure.</summary>
     /// <param name="message">The message.</param>
     /// <param name="innerException">The cause.</param>
-    public ZabbixProxyRefusedException(string message, Exception innerException) : base(message, innerException)
+    public ZabbixProxyRefusedException(string? message, Exception? innerException) : base(message, innerException)
     {
     }
 
-    /// <summary>The server's refusal of <paramref name="request"/>.</summary>
+    /// <summary>
+    /// The server's refusal of <paramref name="request"/>.
+    /// A factory, not a constructor: an exception's constructors take its message first, and here the first text is <paramref name="request"/>.
+    /// </summary>
     /// <param name="request">The request refused: <c>proxy config</c>, <c>proxy data</c>.</param>
     /// <param name="info">The server's <c>info</c>.</param>
     /// <param name="serverVersion">The server's <c>version</c>, when it sent one that reads as a version.</param>
-    public ZabbixProxyRefusedException(string request, string? info, Version? serverVersion)
+    /// <returns>The exception, with its data set.</returns>
+    public static ZabbixProxyRefusedException ForRequest(string request, string? info, Version? serverVersion)
+        => new(request, info, serverVersion);
+
+    private ZabbixProxyRefusedException(string request, string? info, Version? serverVersion)
         : base($"The server refused {request}: {(info is { Length: > 0 } words ? words.TrimEnd('.') : "no reason given")}.")
     {
         Request = request;

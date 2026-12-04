@@ -1,5 +1,6 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Net;
 using System.Text.Json;
@@ -39,8 +40,12 @@ namespace Community.Zabbix;
 /// double load = await zabbix.Hosts["web-01"].GetLastAsync(ZabbixItemKeys.Cpu.Load());
 /// </code>
 /// </example>
+[DebuggerDisplay("{DebuggerDisplay,nq}")]
 public partial class ZabbixClient : IDisposable, IAsyncDisposable
 {
+    // The debugger shows the client by its name, endpoint and the kind of its credential: never the credential itself.
+    private string DebuggerDisplay => $"{Name} {_endpoint?.ToString() ?? "(no endpoint)"} ({_credential.GetType().Name})";
+
     private static readonly JsonTypeInfo<JsonElement> s_element = (JsonTypeInfo<JsonElement>)ZabbixJson.Options.GetTypeInfo(typeof(JsonElement));
     // Null only in a client built for mocking, whose members are overridden; Built says so to a member that is not.
     private readonly ZabbixHostScope? _all;

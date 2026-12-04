@@ -2,7 +2,6 @@
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.Net;
 using System.Threading.Channels;
-using Community.Zabbix.Proxy;
 
 namespace Community.Zabbix;
 

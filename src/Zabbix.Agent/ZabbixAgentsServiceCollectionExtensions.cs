@@ -17,26 +17,26 @@ namespace Community.Zabbix;
 public static class ZabbixAgentsServiceCollectionExtensions
 {
     /// <summary>
-    /// Registers every push agent and active agent <paramref name="document"/> declares, by name, bound to its own subsection:
+    /// Registers every push agent and active agent <paramref name="configuration"/> declares, by name, bound to its own subsection:
     /// <see cref="ZabbixConfigurationSections.PushAgents"/> and <see cref="ZabbixConfigurationSections.ActiveAgents"/>. Each
     /// is <c>AddZabbixPushAgent(name).Bind(section)</c> or <c>AddZabbixActiveAgent(name).Bind(section)</c>, so a call of the
     /// same name adds sources, items and stores to the agent a row declares, and the row's name is the agent's host unless the
     /// row sets <c>HostName</c>. The names are read once; what is under a name is bound, so its options monitor sees a reload.
-    /// An agent sends over the wire and never calls the API, so the document's <see cref="ZabbixConfigurationSections.Servers"/>
+    /// An agent sends over the wire and never calls the API, so the document's <see cref="ZabbixConfigurationSections.Clients"/>
     /// are not bound here: a host that also calls the API calls <c>Zabbix.Sdk</c>'s <c>AddZabbixClients</c> too.
     /// </summary>
     /// <param name="services">The container.</param>
-    /// <param name="document">
+    /// <param name="configuration">
     /// The <c>Zabbix</c> section, or the host's whole configuration (<c>builder.Configuration</c>): a configuration that
     /// holds none of the document's maps but a <see cref="ZabbixConfigurationSections.Section"/> is read from that section, as
     /// <c>AddZabbixClients</c> reads it.
     /// </param>
-    public static IServiceCollection AddZabbixAgents(this IServiceCollection services, IConfiguration document)
+    public static IServiceCollection AddZabbixAgents(this IServiceCollection services, IConfiguration configuration)
     {
         ArgumentNullException.ThrowIfNull(services);
-        ArgumentNullException.ThrowIfNull(document);
+        ArgumentNullException.ThrowIfNull(configuration);
 
-        document = DocumentOf(document);
+        IConfiguration document = DocumentOf(configuration);
         services.AddZabbixAgentSection(document);
         foreach (IConfigurationSection agent in document.GetSection(ZabbixConfigurationSections.ActiveAgents).GetChildren())
             services.AddZabbixActiveAgent(agent.Key).Bind(agent);

@@ -37,14 +37,14 @@ using Community.Zabbix;
 
 public sealed class QueuePlugin : ZabbixPluginEntry
 {
-    public override void Register(IZabbixItemsBuilder items, IConfiguration settings)
-        => items.AddItems(new QueueItems(new QueueReader(settings["ConnectionString"])));
+    public override void Register(IZabbixItemsBuilder items, IConfiguration section)
+        => items.AddItems(new QueueItems(new QueueReader(section["ConnectionString"])));
 }
 ```
 
 - The entry registers its providers as a library's registration does, so one library ships both ways.
 - The entry needs a public parameterless constructor. The agent creates it once.
-- `settings` is the plugin's own section of the configuration, empty when it has none.
+- `section` is the plugin's own section of the configuration, empty when it has none.
 - A plugin's keys follow [the rules every key follows](items.md#the-rules-every-key-follows). A name another provider holds is
   refused with `ArgumentException`.
 
@@ -74,8 +74,8 @@ assembly `<Name>.dll` among it.
 | `Assemblies` | Empty | The plugins to load, each by its assembly's name, in order. A file in the folder that nothing lists is never opened. |
 
 A configuration binder fills the options from a section's `Path` and `Assemblies`. Each plugin's settings go to `AddPlugins` beside
-them: `AddPlugins(options, settings)` gives each plugin the subsection of `settings` named after it, and `AddPlugins(options)` gives
-each an empty one. `AddPlugins(section)` reads the list and the settings from one section. A running agent loads plugins through
+them: `AddPlugins(options, configuration)` gives each plugin the subsection of `configuration` named after it, and `AddPlugins(options)` gives
+each an empty one. `AddPlugins(configuration)` reads the list and the settings from one section. A running agent loads plugins through
 its `Items`: `agent.Items.Register(items => items.AddPlugins(section))`, which returns `Items`.
 
 ## In an application with a host

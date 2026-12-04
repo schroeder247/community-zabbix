@@ -83,4 +83,35 @@ public sealed class FakeZabbixServerTests
         deadline.CancelAfter(TimeSpan.FromSeconds(30));
         while (server.Received.Count < count) await Task.Delay(TimeSpan.FromMilliseconds(20), deadline.Token);
     }
+
+    [Fact]
+    public async Task A_refused_host_s_values_are_refused_as_the_trapper_refuses_an_unknown_host()
+    {
+        await using var server = new FakeZabbixServer();
+        server.Refuse("web-01");
+        await server.StartAsync(TestContext.Current.CancellationToken);
+        using var sender = new ZabbixSender(server.EndPoint.Host, server.EndPoint.Port);
+
+        ZabbixTrapperRefusedException refused = await Assert.ThrowsAsync<ZabbixTrapperRefusedException>(
+            () => sender.SendAsync([new ZabbixValue("web-01", "app.busy", "1", DateTimeOffset.UnixEpoch)], TestContext.Current.CancellationToken));
+        ZabbixSenderResponse taken = await sender.SendAsync([new ZabbixValue("web-02", "app.busy", "1", DateTimeOffset.UnixEpoch)], TestContext.Current.CancellationToken);
+
+        Assert.Equal(("failed", "The fake server refuses the host web-01."), (refused.Response, refused.Info));
+        Assert.Equal(1, taken.Processed);
+        Assert.Equal(["web-02"], server.Received.Select(value => value.HostName));
+    }
+
+    [Fact]
+    public async Task The_trapper_s_seconds_spent_are_measured_on_the_server_s_clock()
+    {
+        var time = new Microsoft.Extensions.Time.Testing.FakeTimeProvider(new DateTimeOffset(2026, 1, 2, 3, 4, 5, TimeSpan.Zero));
+        await using var server = new FakeZabbixServer(time);
+        await server.StartAsync(TestContext.Current.CancellationToken);
+        using var sender = new ZabbixSender(server.EndPoint.Host, server.EndPoint.Port);
+
+        ZabbixSenderResponse taken = await sender.SendAsync([new ZabbixValue("web-01", "app.busy", "1", DateTimeOffset.UnixEpoch)], TestContext.Current.CancellationToken);
+
+        Assert.Equal(TimeSpan.Zero, taken.TimeSpent);
+        Assert.Throws<ArgumentNullException>("timeProvider", () => new FakeZabbixServer(null!));
+    }
 }

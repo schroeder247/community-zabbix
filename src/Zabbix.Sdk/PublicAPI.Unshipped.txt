@@ -375,7 +375,7 @@ static Community.Zabbix.ZabbixClientBuilderExtensions.WithTimeout<TBuilder>(this
 static Community.Zabbix.ZabbixClientBuilderExtensions.WithToken<TBuilder>(this TBuilder builder, string! token) -> TBuilder
 static Community.Zabbix.ZabbixClientServiceCollectionExtensions.AddZabbixClient(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Community.Zabbix.IZabbixClientBuilder!
 static Community.Zabbix.ZabbixClientServiceCollectionExtensions.AddZabbixClient(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, string! name) -> Community.Zabbix.IZabbixClientBuilder!
-static Community.Zabbix.ZabbixClientServiceCollectionExtensions.AddZabbixClients(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, Microsoft.Extensions.Configuration.IConfiguration! document) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static Community.Zabbix.ZabbixClientServiceCollectionExtensions.AddZabbixClients(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, Microsoft.Extensions.Configuration.IConfiguration! configuration) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
 static Community.Zabbix.ZabbixConfigurationDocument.Merge(System.Collections.Generic.IEnumerable<Community.Zabbix.ZabbixConfigurationDocument!>! documents) -> Community.Zabbix.ZabbixConfigurationDocument!
 static Community.Zabbix.ZabbixConfigurationDocument.Parse(string! json) -> Community.Zabbix.ZabbixConfigurationDocument!
 static Community.Zabbix.ZabbixConfigurationDocument.SecretFields.get -> System.Collections.Generic.IReadOnlySet<string!>!

@@ -85,7 +85,7 @@ public sealed class SourceAgreementTests
 
         Assert.NotNull(found);
         Assert.Equal("42", found.Value);
-        Assert.Equal(1_699_000_000, found.Clock.Seconds);
+        Assert.Equal(1_699_000_000, found.Instant.Seconds);
         Assert.Equal(found, got);
         JsonElement history = api.Script.ParamsOf("history.get").First();
         Assert.Equal(1, history.GetProperty("limit").GetInt32());

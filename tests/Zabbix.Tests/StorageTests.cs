@@ -391,7 +391,7 @@ public sealed class StorageTests
 
         Assert.Equal(2, entry.Record);
         Assert.Equal(1, store.DroppedCount);
-        Assert.Equal(time.GetUtcNow(), entry.Stored);
+        Assert.Equal(time.GetUtcNow(), entry.Timestamp);
     }
 
     [Fact]

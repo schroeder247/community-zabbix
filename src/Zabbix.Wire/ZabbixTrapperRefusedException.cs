@@ -18,21 +18,28 @@ public sealed class ZabbixTrapperRefusedException : ZabbixRefusedException
 
     /// <summary>A refusal with a message.</summary>
     /// <param name="message">The message.</param>
-    public ZabbixTrapperRefusedException(string message) : base(message)
+    public ZabbixTrapperRefusedException(string? message) : base(message)
     {
     }
 
     /// <summary>A refusal caused by another failure.</summary>
     /// <param name="message">The message.</param>
     /// <param name="innerException">The cause.</param>
-    public ZabbixTrapperRefusedException(string message, Exception innerException) : base(message, innerException)
+    public ZabbixTrapperRefusedException(string? message, Exception? innerException) : base(message, innerException)
     {
     }
 
-    /// <summary>A reply that is not a success.</summary>
+    /// <summary>
+    /// A reply that is not a success.
+    /// A factory, not a constructor: an exception's constructors take its message first, and here the first text is <paramref name="response"/>.
+    /// </summary>
     /// <param name="response">The reply's <c>response</c>.</param>
     /// <param name="info">The reply's <c>info</c>.</param>
-    public ZabbixTrapperRefusedException(string? response, string? info)
+    /// <returns>The exception, with its data set.</returns>
+    public static ZabbixTrapperRefusedException ForResponse(string? response, string? info)
+        => new(response, info);
+
+    private ZabbixTrapperRefusedException(string? response, string? info)
         : base($"The trapper answered {response ?? "no response"}: {info ?? "no info"}")
     {
         Response = response;

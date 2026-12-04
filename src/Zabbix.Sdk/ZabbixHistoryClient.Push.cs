@@ -99,8 +99,8 @@ public partial class ZabbixHistoryClient
         {
             HostName = value.HostName,
             Key = value.Key,
-            ClockSeconds = value.Clock.Seconds,
-            ClockNanoseconds = value.Clock.Nanoseconds,
+            ClockSeconds = value.Instant.Seconds,
+            ClockNanoseconds = value.Instant.Nanoseconds,
         };
     }
 }

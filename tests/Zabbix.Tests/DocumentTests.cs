@@ -20,7 +20,7 @@ public sealed class DocumentTests
 {
     private const string Json = """
         { "Zabbix": {
-            "Servers": {
+            "Clients": {
               "prod": { "Endpoint": "https://prod.example/api_jsonrpc.php", "ApiToken": "tok-prod", "MaxConnectionsPerServer": 7, "Resilience": { "Retry": { "MaxRetryAttempts": 5 } } },
               "staging": { "Endpoint": "https://staging.example/api_jsonrpc.php" } },
             "PushAgents": {
@@ -130,8 +130,8 @@ public sealed class DocumentTests
         var services = new ServiceCollection();
         services.AddZabbixClients(new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
         {
-            ["Servers:prod:Endpoint"] = "https://prod.example/api_jsonrpc.php",
-            ["Zabbix:Servers:other:Endpoint"] = "https://other.example/api_jsonrpc.php",
+            ["Clients:prod:Endpoint"] = "https://prod.example/api_jsonrpc.php",
+            ["Zabbix:Clients:other:Endpoint"] = "https://other.example/api_jsonrpc.php",
         }).Build());
         using ServiceProvider provider = services.BuildValidated();
 
@@ -212,7 +212,7 @@ public sealed class DocumentTests
 
     private static IConfigurationSection Document() => new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
     {
-        ["Zabbix:Servers:prod:Endpoint"] = "https://prod.example/api_jsonrpc.php",
+        ["Zabbix:Clients:prod:Endpoint"] = "https://prod.example/api_jsonrpc.php",
         ["Zabbix:PushAgents:edge:ServerActive"] = "zbx1",
         ["Zabbix:ActiveAgents:roaming:ServerActive"] = "zbx1",
     }).Build().GetSection(ZabbixConfigurationSections.Section);

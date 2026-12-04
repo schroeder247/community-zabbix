@@ -90,7 +90,7 @@ public sealed class AgentPluginCommandsTests : IDisposable
 
             public sealed class Entry : ZabbixPluginEntry
             {
-                public override void Register(IZabbixItemsBuilder items, IConfiguration settings) => items.AddItems(new Keys(settings["Prefix"] ?? ""));
+                public override void Register(IZabbixItemsBuilder items, IConfiguration section) => items.AddItems(new Keys(section["Prefix"] ?? ""));
             }
 
             public sealed class Keys(string prefix) : ZabbixItemProvider

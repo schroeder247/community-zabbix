@@ -80,8 +80,11 @@ The ids below are not the generator's own: the compiler reports them where a cal
 keep such a member switches off that id alone (`#pragma warning disable ZBX1001`, or `<NoWarn>` in the project) and still
 sees every other obsoletion. `ZBX5xxx` is kept for members marked `[Experimental]`.
 
-The SDK's own project switches both ids off, because System.Text.Json's source generator reads and writes every
-member of the records it serializes and its output switches off CS0618 alone, not an `[Obsolete]`'s own id.
+System.Text.Json's source generator reads and writes every member of the records it serializes, and its output switches
+off CS0618 alone, not an `[Obsolete]`'s own id. Neither a `#pragma` nor an `.editorconfig` severity reaches a
+source-generated file, so the generator package carries a diagnostic suppressor, `ZabbixGeneratedJsonSuppressor`
+(suppressions `ZBXS1001` and `ZBXS1002`), that suppresses the two ids in that generator's output and nowhere else. The SDK's
+own project keeps both ids on: a hand-written read of a deprecated member fails its build.
 
 ## ZBX1001
 

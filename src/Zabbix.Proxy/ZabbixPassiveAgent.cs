@@ -90,12 +90,12 @@ public class ZabbixPassiveAgent : ZabbixComponent
     }
 
     /// <summary>
-    /// Starts a builder for the agent of <paramref name="hostName"/>: who may poll it, its items, and its logging.
+    /// Starts a builder for the agent of <paramref name="name"/>: who may poll it, its items, and its logging.
     /// </summary>
-    /// <param name="hostName">The agent's name, and what <c>agent.hostname</c> answers unless <c>Configure</c> sets another.</param>
+    /// <param name="name">The agent's name, and what <c>agent.hostname</c> answers unless <c>Configure</c> sets another.</param>
     /// <returns>A builder whose <see cref="ZabbixPassiveAgentBuilder.Build"/> returns the agent.</returns>
-    /// <exception cref="ArgumentException"><paramref name="hostName"/> is empty.</exception>
-    /// <exception cref="ArgumentNullException"><paramref name="hostName"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="name"/> is empty.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="name"/> is <see langword="null"/>.</exception>
     /// <example>
     /// <code language="csharp">
     /// await using ZabbixPassiveAgent agent = ZabbixPassiveAgent.CreateBuilder("web-01")
@@ -104,7 +104,7 @@ public class ZabbixPassiveAgent : ZabbixComponent
     ///     .Build();
     /// </code>
     /// </example>
-    public static ZabbixPassiveAgentBuilder CreateBuilder(string hostName) => new(hostName);
+    public static ZabbixPassiveAgentBuilder CreateBuilder(string name) => new(name);
 
     /// <summary>What the agent reads when it starts.</summary>
     public ZabbixPassiveAgentOptions Options { get; }

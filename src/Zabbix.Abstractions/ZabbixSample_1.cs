@@ -10,26 +10,26 @@ namespace Community.Zabbix;
 public readonly record struct ZabbixSample<T>
 {
     /// <summary>Initializes a sample.</summary>
-    /// <param name="time">When the value was collected.</param>
+    /// <param name="clock">When the value was collected.</param>
     /// <param name="value">The value it held.</param>
-    public ZabbixSample(DateTimeOffset time, T value)
+    public ZabbixSample(DateTimeOffset clock, T value)
     {
-        Time = time;
+        Clock = clock;
         Value = value;
     }
 
     /// <summary>Gets when the value was collected.</summary>
-    public DateTimeOffset Time { get; init; }
+    public DateTimeOffset Clock { get; init; }
 
     /// <summary>Gets the value it held.</summary>
     public T Value { get; init; }
 
-    /// <summary>Gets the sample's time and value, as a tuple takes them: <c>var (time, load) = sample</c>.</summary>
-    /// <param name="time">When the value was collected.</param>
+    /// <summary>Gets the sample's clock and value, as a tuple takes them: <c>var (clock, load) = sample</c>.</summary>
+    /// <param name="clock">When the value was collected.</param>
     /// <param name="value">The value it held.</param>
-    public void Deconstruct(out DateTimeOffset time, out T value)
+    public void Deconstruct(out DateTimeOffset clock, out T value)
     {
-        time = Time;
+        clock = Clock;
         value = Value;
     }
 }

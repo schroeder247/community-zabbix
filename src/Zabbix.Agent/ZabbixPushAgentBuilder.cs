@@ -1,5 +1,6 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+using System.Diagnostics;
 using System.Diagnostics.Metrics;
 using Community.Zabbix.Hosting;
 using Microsoft.Extensions.DependencyInjection;
@@ -29,8 +30,11 @@ namespace Community.Zabbix;
 /// await agent.StartAsync();
 /// </code>
 /// </example>
+[DebuggerDisplay("{DebuggerDisplay,nq}")]
 public sealed class ZabbixPushAgentBuilder : IZabbixPushAgentBuilder
 {
+    private string DebuggerDisplay => $"{nameof(ZabbixPushAgentBuilder)} {(Name.Length == 0 ? "(unnamed)" : Name)}";
+
     private readonly ServiceCollection _services = [];
     private bool _built;
 

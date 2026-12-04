@@ -6,7 +6,6 @@ using System.Security.Authentication;
 using System.Text;
 using System.Text.Json.Nodes;
 using System.Text.Json.Schema;
-using Community.Zabbix.Hosting;
 using Community.Zabbix.Protocol;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Testing;

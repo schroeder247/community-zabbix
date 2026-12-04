@@ -26,7 +26,7 @@ public sealed class ZabbixSenderIncompleteException : IOException, IZabbixErrorT
 
     /// <summary>An incomplete send with a message.</summary>
     /// <param name="message">The message that describes the failure.</param>
-    public ZabbixSenderIncompleteException(string message) : base(message)
+    public ZabbixSenderIncompleteException(string? message) : base(message)
     {
         Unconfirmed = [];
     }
@@ -34,17 +34,24 @@ public sealed class ZabbixSenderIncompleteException : IOException, IZabbixErrorT
     /// <summary>An incomplete send with a message and the failed frame's exception.</summary>
     /// <param name="message">The message that describes the failure.</param>
     /// <param name="innerException">The failed frame's exception.</param>
-    public ZabbixSenderIncompleteException(string message, Exception innerException) : base(message, innerException)
+    public ZabbixSenderIncompleteException(string? message, Exception? innerException) : base(message, innerException)
     {
         Unconfirmed = [];
     }
 
-    /// <summary>A send to <paramref name="destination"/> that stopped at a failed frame.</summary>
+    /// <summary>
+    /// A send to <paramref name="destination"/> that stopped at a failed frame.
+    /// A factory, not a constructor: an exception's constructors take its message first, and here the first text is <paramref name="destination"/>.
+    /// </summary>
     /// <param name="destination">What the sender calls the other end.</param>
     /// <param name="delivered">The answer for the frames taken.</param>
     /// <param name="unconfirmed">The values of the failed frame and of every frame after it.</param>
     /// <param name="innerException">The failed frame's exception.</param>
-    public ZabbixSenderIncompleteException(string destination, ZabbixSenderResponse delivered, IReadOnlyList<ZabbixValue> unconfirmed, Exception innerException)
+    /// <returns>The exception, with its data set.</returns>
+    public static ZabbixSenderIncompleteException ForBatch(string destination, ZabbixSenderResponse delivered, IReadOnlyList<ZabbixValue> unconfirmed, Exception innerException)
+        => new(destination, delivered, unconfirmed, innerException);
+
+    private ZabbixSenderIncompleteException(string destination, ZabbixSenderResponse delivered, IReadOnlyList<ZabbixValue> unconfirmed, Exception innerException)
         : base(Describe(destination, delivered, unconfirmed, innerException), innerException)
     {
         Delivered = delivered;

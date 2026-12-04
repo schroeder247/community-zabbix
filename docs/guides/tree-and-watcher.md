@@ -18,7 +18,7 @@ dotnet add package Community.Zabbix.Sdk
 double load = await zabbix.Hosts["web-01"].GetLastAsync(ZabbixItemKeys.Cpu.Load());
 
 await foreach (ZabbixValue value in zabbix.Hosts["web-01"].GetLatestAsync())
-    Console.WriteLine($"{value.Key} = {value.Value} at {value.Time:u}");
+    Console.WriteLine($"{value.Key} = {value.Value} at {value.Clock:u}");
 ```
 
 ## Choose what to read
@@ -167,10 +167,10 @@ long count = await zabbix.Hosts["web-01"].GetLastAsync(requests);
 double free = await zabbix.Hosts["web-01"].GetLastAsync(ZabbixItemKeys.Disk.FreePercent("/"));
 
 if (await zabbix.Hosts["web-01"].FindLastAsync(requests) is { } last)
-    Console.WriteLine($"{last.Value} at {last.Time:u}");
+    Console.WriteLine($"{last.Value} at {last.Clock:u}");
 
 await foreach (ZabbixSample<long> sample in zabbix.Hosts["web-01"].GetHistoryAsync(requests, TimeSpan.FromHours(1)))
-    Console.WriteLine($"{sample.Time:u} {sample.Value}");
+    Console.WriteLine($"{sample.Clock:u} {sample.Value}");
 ```
 
 - `GetLastAsync` throws `ZabbixNotFoundException` when the item has no value, and `FindLastAsync` returns `null`.
@@ -184,7 +184,7 @@ The reads that mix items yield `ZabbixValue`, and its `As<T>` reads the value as
 ZabbixItemKey key = ZabbixItemKey.Create("vfs.fs.size", "/", "pfree");   // vfs.fs.size[/,pfree]
 
 if (await zabbix.Hosts["web-01"].Items[key].FindLastValueAsync() is { } last)
-    Console.WriteLine($"{key.Name}: {last.As<double>():0.0} % free at {last.Time:u}");
+    Console.WriteLine($"{key.Name}: {last.As<double>():0.0} % free at {last.Clock:u}");
 ```
 
 Every read and watch yields `ZabbixValue(HostName, Key, Value, Time)`:

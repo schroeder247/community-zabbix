@@ -2,7 +2,6 @@
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.Diagnostics.Metrics;
 using System.Net;
-using System.Text;
 using Community.Zabbix.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.Metrics.Testing;
@@ -18,8 +17,6 @@ namespace ClientTests;
 /// </summary>
 public sealed class AgentTests
 {
-    private const string Refused = """{"response":"failed","info":"host [web-01] not found"}""";
-
     [Fact]
     public async Task The_agent_sends_the_busy_count_each_minute_and_counts_it_delivered()
     {
@@ -50,12 +47,13 @@ public sealed class AgentTests
     public async Task A_value_the_server_refuses_is_dropped_and_logged()
     {
         CancellationToken cancellationToken = TestContext.Current.CancellationToken;
-        await using ZabbixListener server = Loopback((_, _) => ValueTask.FromResult<ReadOnlyMemory<byte>>(Encoding.UTF8.GetBytes(Refused)));
+        await using var server = new FakeZabbixServer();
+        server.Refuse("web-01");
         await server.StartAsync(cancellationToken);
         await using ServiceProvider services = Services();
         using var values = new MetricCollector<long>(services.GetRequiredService<IMeterFactory>(), ZabbixTelemetryNames.Agent, ZabbixTelemetryNames.Instruments.AgentValues);
 
-        await using ZabbixPushAgent agent = Agent(server.LocalEndPoints[0], () => 2, new FakeTimeProvider(), services);
+        await using ZabbixPushAgent agent = Agent(server.EndPoint, () => 2, new FakeTimeProvider(), services);
         await agent.StartAsync(cancellationToken);
         await values.WaitForMeasurementsAsync(1, cancellationToken);
 
@@ -75,14 +73,6 @@ public sealed class AgentTests
             .UseMeterFactory(services.GetRequiredService<IMeterFactory>())
             .Build();
     }
-
-    /// <summary>A server on a loopback port the system picks, answering each request with <paramref name="handler"/>.</summary>
-    private static ZabbixListener Loopback(Func<ZabbixRequest, CancellationToken, ValueTask<ReadOnlyMemory<byte>>> handler)
-        => ZabbixListener.CreateBuilder()
-            .Listen(IPAddress.Loopback, 0)
-            .AllowPeer(IPAddress.Loopback)
-            .OnRequest(handler)
-            .Build();
 
     /// <summary>Logging that keeps every record for the test to read, and meters a collector can listen to.</summary>
     private static ServiceProvider Services()

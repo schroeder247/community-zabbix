@@ -6,7 +6,7 @@ using Community.Zabbix.Connector;
 // An ASP.NET Core application: a keyed API client from configuration, an endpoint that reads hosts through it, a Zabbix
 // connector's events handled by a service, and the client's health check.
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
-builder.AddZabbixClient("prod");                                                     // Zabbix:Servers:prod, then ConnectionStrings:prod
+builder.AddZabbixClient("prod");                                                     // Zabbix:Clients:prod, then ConnectionStrings:prod
 builder.AddZabbixConnector("events");                                                // Zabbix:Connectors:events: who may post
 builder.Services.AddSingleton<ProblemLog>();
 builder.Services.AddHealthChecks().AddZabbixClient("prod");

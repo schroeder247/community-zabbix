@@ -12,9 +12,9 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
   <PropertyGroup>
     <RootNamespace>Community.Zabbix</RootNamespace>
     <AssemblyName>Community.Zabbix.Sdk</AssemblyName>
-    <!-- Package id = `Community.` + assembly name in every library (docs/adr/0002-package-ids.md, amendment): the
-         packages are community software for Zabbix, and the assembly and namespace keep the `Zabbix` a developer
-         expects. -->
+    <!-- Package id = assembly name in every library, `Community.Zabbix.<part>` (docs/adr/0002-package-ids.md, amendment): the
+         packages are community software for Zabbix, and every type is in the `Community.Zabbix` namespace or one below it
+         (docs/adr/0021-namespaces.md). -->
     <PackageId>Community.Zabbix.Sdk</PackageId>
     <Description>The Community Zabbix SDK: the JSON-RPC API over the platform's HTTP pipeline with generated clients for Zabbix 7.0, 7.4 and 8.0, and the host/item tree and its watcher.</Description>
     <PackageTags>zabbix;monitoring;json-rpc;api;opentelemetry</PackageTags>
@@ -22,11 +22,9 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
     <!-- Not in a browser: its HTTP pipeline is built on SocketsHttpHandler, which a browser sandbox has none of
          (Directory.Build.targets). -->
     <ZabbixUnsupportedOSPlatforms>browser</ZabbixUnsupportedOSPlatforms>
-    <!-- The generated API's own obsoletion ids (docs/generator-diagnostics.md): System.Text.Json's source generator
-         reads and writes every member of the records it serializes, a deprecated field too, and its output switches off
-         CS0618 alone, not an [Obsolete]'s DiagnosticId. The SDK sends a deprecated field where the server takes it, so
-         those reads are the point; the generated clients already switch the ids off line by line. -->
-    <NoWarn>$(NoWarn);ZBX1001;ZBX1002</NoWarn>
+    <!-- The generated API's own obsoletion ids (docs/generator-diagnostics.md) stay on here: System.Text.Json's generated
+         serializer reads every deprecated field, and Zabbix.Generator's ZabbixGeneratedJsonSuppressor suppresses the ids in
+         that output alone, so a hand-written read of a deprecated field still fails the build. -->
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Zabbix.Abstractions/Zabbix.Abstractions.csproj" />

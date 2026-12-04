@@ -4,7 +4,6 @@ abstract Community.Zabbix.ZabbixGetConditions.<Clone>$() -> Community.Zabbix.Zab
 abstract Community.Zabbix.ZabbixGetConditions.MemberConditions() -> System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<string!, Community.Zabbix.ZabbixFieldValue>>!
 abstract Community.Zabbix.ZabbixItemProvider.GetValueAsync(Community.Zabbix.ZabbixItemKey key, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Community.Zabbix.ZabbixAgentAnswer!>
 abstract Community.Zabbix.ZabbixItemProvider.Items.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixItemDefinition!>!
-abstract Community.Zabbix.ZabbixPluginEntry.Register(Community.Zabbix.IZabbixItemsBuilder! items, Microsoft.Extensions.Configuration.IConfiguration! settings) -> void
 Community.Zabbix.ZabbixTelemetryNames
 Community.Zabbix.IZabbixAdditionalFields
 Community.Zabbix.IZabbixAdditionalFields.AdditionalFields.get -> System.Collections.Generic.IDictionary<string!, System.Text.Json.JsonElement>?
@@ -319,15 +318,17 @@ Community.Zabbix.ZabbixProcessState.Zombie = 3 -> Community.Zabbix.ZabbixProcess
 Community.Zabbix.ZabbixRedactionBuilderExtensions
 Community.Zabbix.ZabbixRefusedException
 Community.Zabbix.ZabbixRefusedException.ZabbixRefusedException() -> void
+Community.Zabbix.ZabbixRefusedException.ZabbixRefusedException(string? message) -> void
+Community.Zabbix.ZabbixRefusedException.ZabbixRefusedException(string? message, System.Exception? innerException) -> void
 Community.Zabbix.ZabbixSample<T>
-Community.Zabbix.ZabbixSample<T>.Deconstruct(out System.DateTimeOffset time, out T value) -> void
+Community.Zabbix.ZabbixSample<T>.Clock.get -> System.DateTimeOffset
+Community.Zabbix.ZabbixSample<T>.Clock.init -> void
+Community.Zabbix.ZabbixSample<T>.Deconstruct(out System.DateTimeOffset clock, out T value) -> void
 Community.Zabbix.ZabbixSample<T>.Equals(Community.Zabbix.ZabbixSample<T> other) -> bool
-Community.Zabbix.ZabbixSample<T>.Time.get -> System.DateTimeOffset
-Community.Zabbix.ZabbixSample<T>.Time.init -> void
 Community.Zabbix.ZabbixSample<T>.Value.get -> T
 Community.Zabbix.ZabbixSample<T>.Value.init -> void
 Community.Zabbix.ZabbixSample<T>.ZabbixSample() -> void
-Community.Zabbix.ZabbixSample<T>.ZabbixSample(System.DateTimeOffset time, T value) -> void
+Community.Zabbix.ZabbixSample<T>.ZabbixSample(System.DateTimeOffset clock, T value) -> void
 Community.Zabbix.ZabbixSecretAttribute
 Community.Zabbix.ZabbixSecretAttribute.ZabbixSecretAttribute() -> void
 Community.Zabbix.ZabbixSessionCredential
@@ -377,6 +378,8 @@ Community.Zabbix.ZabbixUdpSocketState.Unconnected = 2 -> Community.Zabbix.Zabbix
 Community.Zabbix.ZabbixValue
 Community.Zabbix.ZabbixValue.<Clone>$() -> Community.Zabbix.ZabbixValue!
 Community.Zabbix.ZabbixValue.As<T>() -> T
+Community.Zabbix.ZabbixValue.Clock.get -> System.DateTimeOffset
+Community.Zabbix.ZabbixValue.Clock.init -> void
 Community.Zabbix.ZabbixValue.Equals(Community.Zabbix.ZabbixValue? other) -> bool
 Community.Zabbix.ZabbixValue.HostName.get -> string!
 Community.Zabbix.ZabbixValue.HostName.init -> void
@@ -384,14 +387,15 @@ Community.Zabbix.ZabbixValue.IsSupported.get -> bool
 Community.Zabbix.ZabbixValue.IsSupported.init -> void
 Community.Zabbix.ZabbixValue.Key.get -> Community.Zabbix.ZabbixItemKey
 Community.Zabbix.ZabbixValue.Key.init -> void
-Community.Zabbix.ZabbixValue.Time.get -> System.DateTimeOffset
-Community.Zabbix.ZabbixValue.Time.init -> void
 Community.Zabbix.ZabbixValue.Value.get -> string!
 Community.Zabbix.ZabbixValue.Value.init -> void
-Community.Zabbix.ZabbixValue.ZabbixValue(string! hostName, Community.Zabbix.ZabbixItemKey key, string! value, System.DateTimeOffset time) -> void
-Community.Zabbix.ZabbixValue.ZabbixValue(string! hostName, string! key, double value, System.DateTimeOffset time) -> void
-Community.Zabbix.ZabbixValue.ZabbixValue(string! hostName, string! key, long value, System.DateTimeOffset time) -> void
-Community.Zabbix.ZabbixValue.ZabbixValue(string! hostName, string! key, string! value, System.DateTimeOffset time) -> void
+Community.Zabbix.ZabbixValue.ZabbixValue(string! hostName, Community.Zabbix.ZabbixItemKey key, string! value, System.DateTimeOffset clock) -> void
+Community.Zabbix.ZabbixValue.ZabbixValue(string! hostName, string! key, double value, System.DateTimeOffset clock) -> void
+Community.Zabbix.ZabbixValue.ZabbixValue(string! hostName, string! key, long value, System.DateTimeOffset clock) -> void
+Community.Zabbix.ZabbixValue.ZabbixValue(string! hostName, string! key, string! value, System.DateTimeOffset clock) -> void
+abstract Community.Zabbix.ZabbixPluginEntry.Register(Community.Zabbix.IZabbixItemsBuilder! items, Microsoft.Extensions.Configuration.IConfiguration! section) -> void
+const Community.Zabbix.ZabbixConfigurationSections.Connector = "Connector" -> string!
+const Community.Zabbix.ZabbixConfigurationSections.Connectors = "Connectors" -> string!
 const Community.Zabbix.ZabbixTelemetryNames.Agent = "Community.Zabbix.Agent" -> string!
 const Community.Zabbix.ZabbixTelemetryNames.Api = "Community.Zabbix.Api" -> string!
 const Community.Zabbix.ZabbixTelemetryNames.Listener = "Community.Zabbix.Listener" -> string!
@@ -408,7 +412,7 @@ const Community.Zabbix.ZabbixConfigurationSections.PassiveAgents = "PassiveAgent
 const Community.Zabbix.ZabbixConfigurationSections.Proxies = "Proxies" -> string!
 const Community.Zabbix.ZabbixConfigurationSections.PushAgents = "PushAgents" -> string!
 const Community.Zabbix.ZabbixConfigurationSections.Section = "Zabbix" -> string!
-const Community.Zabbix.ZabbixConfigurationSections.Servers = "Servers" -> string!
+const Community.Zabbix.ZabbixConfigurationSections.Clients = "Clients" -> string!
 const Community.Zabbix.ZabbixConfigurationSections.Trapper = "Trapper" -> string!
 const Community.Zabbix.ZabbixConfigurationSections.WireClients = "WireClients" -> string!
 const Community.Zabbix.ZabbixDataClassifications.TaxonomyName = "Zabbix" -> string!
@@ -751,7 +755,7 @@ static Community.Zabbix.ZabbixSort<TRecord>.FromZabbixField(Community.Zabbix.Zab
 static Community.Zabbix.ZabbixSort<TRecord>.implicit operator Community.Zabbix.ZabbixSort<TRecord>(Community.Zabbix.ZabbixField<TRecord> field) -> Community.Zabbix.ZabbixSort<TRecord>
 static Community.Zabbix.ZabbixSort<TRecord>.operator !=(Community.Zabbix.ZabbixSort<TRecord> left, Community.Zabbix.ZabbixSort<TRecord> right) -> bool
 static Community.Zabbix.ZabbixSort<TRecord>.operator ==(Community.Zabbix.ZabbixSort<TRecord> left, Community.Zabbix.ZabbixSort<TRecord> right) -> bool
-static Community.Zabbix.ZabbixValue.From<T>(string! hostName, Community.Zabbix.ZabbixItemKey<T> key, T value, System.DateTimeOffset time) -> Community.Zabbix.ZabbixValue!
+static Community.Zabbix.ZabbixValue.From<T>(string! hostName, Community.Zabbix.ZabbixItemKey<T> key, T value, System.DateTimeOffset clock) -> Community.Zabbix.ZabbixValue!
 static Community.Zabbix.ZabbixValue.operator !=(Community.Zabbix.ZabbixValue? left, Community.Zabbix.ZabbixValue? right) -> bool
 static Community.Zabbix.ZabbixValue.operator ==(Community.Zabbix.ZabbixValue? left, Community.Zabbix.ZabbixValue? right) -> bool
 virtual Community.Zabbix.ZabbixCredential.Invalidate(string! token, Community.Zabbix.ZabbixApiException! refusal) -> bool
@@ -780,14 +784,11 @@ Community.Zabbix.ZabbixClientOptions.UserName.get -> string?
 Community.Zabbix.ZabbixClientOptions.UserName.set -> void
 Community.Zabbix.ZabbixMfaRequiredException.ZabbixMfaRequiredException(string? message) -> void
 Community.Zabbix.ZabbixMfaRequiredException.ZabbixMfaRequiredException(string? message, System.Exception? innerException) -> void
-Community.Zabbix.ZabbixRefusedException.ZabbixRefusedException(string? message) -> void
-Community.Zabbix.ZabbixRefusedException.ZabbixRefusedException(string? message, System.Exception? innerException) -> void
 Community.Zabbix.ZabbixTelemetryNames.Events
 Community.Zabbix.ZabbixTelemetryNames.Instruments
 Community.Zabbix.ZabbixTelemetryNames.Spans
 Community.Zabbix.ZabbixTelemetryNames.Tags
-const Community.Zabbix.ZabbixConfigurationSections.Connectors = "Connectors" -> string!
-const Community.Zabbix.ZabbixConfigurationSections.Server = "Server" -> string!
+const Community.Zabbix.ZabbixConfigurationSections.Client = "Client" -> string!
 const Community.Zabbix.ZabbixTelemetryNames.Events.ApiSessionRenew = "zabbix.api.session.renew" -> string!
 const Community.Zabbix.ZabbixTelemetryNames.Events.WireDeadline = "zabbix.wire.deadline" -> string!
 const Community.Zabbix.ZabbixTelemetryNames.Events.WireFailover = "zabbix.wire.failover" -> string!

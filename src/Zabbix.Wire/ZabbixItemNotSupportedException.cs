@@ -12,21 +12,28 @@ public sealed class ZabbixItemNotSupportedException : ZabbixRefusedException
 
     /// <summary>Initializes an exception with a message.</summary>
     /// <param name="message">The message, which says what isn't supported.</param>
-    public ZabbixItemNotSupportedException(string message) : base(message)
+    public ZabbixItemNotSupportedException(string? message) : base(message)
     {
     }
 
     /// <summary>Initializes an exception with a message and the failure that caused it.</summary>
     /// <param name="message">The message, which says what isn't supported.</param>
     /// <param name="innerException">The failure that caused this one.</param>
-    public ZabbixItemNotSupportedException(string message, Exception innerException) : base(message, innerException)
+    public ZabbixItemNotSupportedException(string? message, Exception? innerException) : base(message, innerException)
     {
     }
 
-    /// <summary>Initializes the exception for the agent's answer about <paramref name="key"/>.</summary>
+    /// <summary>
+    /// Initializes the exception for the agent's answer about <paramref name="key"/>.
+    /// A factory, not a constructor: an exception's constructors take its message first, and here the first text is <paramref name="error"/>.
+    /// </summary>
     /// <param name="key">The key that was asked for.</param>
     /// <param name="error">The agent's reason, verbatim: the answer's <see cref="ZabbixAgentAnswer.Error"/>.</param>
-    public ZabbixItemNotSupportedException(ZabbixItemKey key, string? error)
+    /// <returns>The exception, with its data set.</returns>
+    public static ZabbixItemNotSupportedException ForKey(ZabbixItemKey key, string? error)
+        => new(key, error);
+
+    private ZabbixItemNotSupportedException(ZabbixItemKey key, string? error)
         : base($"The agent doesn't support this item: {error ?? "it gave no reason"}")
     {
         Key = key;

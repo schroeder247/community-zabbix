@@ -1,5 +1,7 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+using System.Diagnostics;
+
 namespace Community.Zabbix;
 
 /// <summary>
@@ -7,9 +9,12 @@ namespace Community.Zabbix;
 /// <c>zabbix.Templates["Linux by Zabbix agent"]</c>: the same node either way. No call is made until it's asked.
 /// </summary>
 /// <typeparam name="T">The record the API reads the object as.</typeparam>
+[DebuggerDisplay("{DebuggerDisplay,nq}")]
 public class ZabbixObjectNode<T>
     where T : class
 {
+    private string DebuggerDisplay => Id is { } id ? $"{typeof(T).Name} {id}" : $"{typeof(T).Name} {Name ?? "(any)"}";
+
     private readonly string? _objectType;
     private readonly Func<ulong, CancellationToken, Task<T?>>? _find;
     private readonly Func<string, CancellationToken, Task<T?>>? _findByName;

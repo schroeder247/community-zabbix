@@ -18,21 +18,28 @@ public sealed class ZabbixServerRefusedException : ZabbixRefusedException
 
     /// <summary>A refusal with a message.</summary>
     /// <param name="message">The message.</param>
-    public ZabbixServerRefusedException(string message) : base(message)
+    public ZabbixServerRefusedException(string? message) : base(message)
     {
     }
 
     /// <summary>A refusal caused by another failure.</summary>
     /// <param name="message">The message.</param>
     /// <param name="innerException">The cause.</param>
-    public ZabbixServerRefusedException(string message, Exception innerException) : base(message, innerException)
+    public ZabbixServerRefusedException(string? message, Exception? innerException) : base(message, innerException)
     {
     }
 
-    /// <summary>The server's refusal of <paramref name="request"/>.</summary>
+    /// <summary>
+    /// The server's refusal of <paramref name="request"/>.
+    /// A factory, not a constructor: an exception's constructors take its message first, and here the first text is <paramref name="request"/>.
+    /// </summary>
     /// <param name="request">The request.</param>
     /// <param name="info">The server's <c>info</c>.</param>
-    public ZabbixServerRefusedException(string request, string? info)
+    /// <returns>The exception, with its data set.</returns>
+    public static ZabbixServerRefusedException ForRequest(string request, string? info)
+        => new(request, info);
+
+    private ZabbixServerRefusedException(string request, string? info)
         : base($"The Zabbix server refused {request}: {info}")
     {
         Request = request;

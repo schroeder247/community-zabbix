@@ -15,7 +15,7 @@ internal sealed class ZabbixSampleSeries(int width, TimeProvider time, object? s
     private const int History = (15 * 60) + 1;
 
     // A sample less than half a period after the last is not one: a tick that lands just after a series' first sample.
-    private static readonly TimeSpan s_closest = TimeSpan.FromSeconds(0.5);
+    private static readonly TimeSpan s_closest = TimeSpan.FromMilliseconds(500);
 
     private readonly Lock _gate = new();
     private readonly ulong[] _counters = new ulong[History * width];

@@ -272,7 +272,10 @@ These are the known gaps and deliberate limits of the alpha, before 1.0.0.
   context, because those types are part of the SDK's public surface. If another module has already loaded an older copy
   of one of them in the same session, `Import-Module Community.Zabbix` fails with a `FileLoadException`. Importing `Community.Zabbix` first
   helps a module that only *references* the older version, not one that loads its own copy by path; see "Shared
-  assemblies across modules, measured" below. Otherwise use a separate session.
+  assemblies across modules, measured" below. Otherwise use a separate session. A module-owned load context for the
+  implementation-only dependencies is planned for a 1.x release, not 1.0: it splits each module into two assemblies, and the
+  `Microsoft.Extensions.*` types on the SDK's surface stay in the default context whatever it does
+  ([decisions](design/decisions.md), "Documented divergences").
 
 ### Shared assemblies across modules, measured
 

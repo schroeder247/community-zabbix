@@ -3,7 +3,6 @@
 using System.Globalization;
 using System.Net;
 using System.Text.Json;
-using Community.Zabbix.Proxy;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 

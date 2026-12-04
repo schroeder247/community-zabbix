@@ -164,6 +164,19 @@ Pages with GitHub Actions as its source, set the variable `DEPLOY_PAGES` to `tru
 trusted-publishing policy for `schroeder247/community-zabbix` and `release.yml`; and create a Gallery key scoped to
 `Community.Zabbix*` with an expiry.
 
+Also once, before the first stable release, in the code (each is a change of its own, with its CHANGELOG entry):
+
+- The dependency floors: lower each to the lowest release that builds and passes both suites, or write its measured reason
+  in `docs/design/decisions.md` ("Dependency floors move for a reason"); today they are where the first alpha set them.
+- The two default-argument rows of "Documented divergences, to be closed" in `docs/design/decisions.md`: `Zabbix.Agent`'s
+  public constructors and the item-key factories. A default is compiled into the caller, so the overloads that replace them
+  are a break after 1.0 and none before it.
+- A run of both suites on the .NET 11 runtime (`DOTNET_ROLL_FORWARD=Major` on a machine with .NET 11 only, or a CI leg), so
+  that "Yes" in `docs/INSTALL.md`'s table for .NET 11 is measured for the packages as it is for the module.
+- The test floors (`ZabbixTestFloor` in each test project) recomputed from the counts of a green run of each CI leg.
+- Ask nuget.org to reserve the `Community.Zabbix` id prefix, and update "Package identity" in `docs/design/decisions.md`
+  with its answer.
+
 After each release: set `ZabbixPackageValidationBaseline` in `Directory.Build.props` to the version just published,
 add a new `## [Unreleased]` heading, and move the `--version` pins in `docs/INSTALL.md`.
 

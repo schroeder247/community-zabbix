@@ -20,6 +20,8 @@
       PowerShell prerelease label is letters and digits only; with no suffix, no manifest carries a Prerelease.
     - Every Zabbix template in templates/ names the package version as its vendor's version, which
       tools/regenerate-templates.sh writes from the same properties.
+    - A release (no VersionSuffix) has a "Package identity" section in docs/design/decisions.md: whether the id prefix is
+      reserved and how the packages are signed.
     - A tag is v followed by the package version. A release tag is refused while a VersionSuffix is set (it would publish
       prerelease packages under a release's version); v1.1.0-beta.1 is a prerelease.
     - With a tag, CHANGELOG.md has the version's heading dated (## [1.0.0] - YYYY-MM-DD): every package's
@@ -88,6 +90,15 @@ foreach ($manifest in 'src/Zabbix.PowerShell/Community.Zabbix.psd1', 'src/Zabbix
     $prerelease = $data.PrivateData.PSData['Prerelease']
     if ([string]$prerelease -cne $label) {
         $failures.Add("$manifest has Prerelease '$prerelease'; VersionSuffix '$suffix' needs '$label' (the suffix without its dots, empty when there is no suffix).")
+    }
+}
+
+# A release states the packages' identity: whether the id prefix is reserved and how the packages are signed
+# (docs/design/decisions.md, "Package identity"), so a consumer's trust policy has a written answer.
+if (-not $suffix) {
+    $decisions = Join-Path $root 'docs/design/decisions.md'
+    if (-not (Test-Path $decisions) -or -not (Select-String -Path $decisions -Pattern '^### Package identity' -Quiet)) {
+        $failures.Add("docs/design/decisions.md has no '### Package identity' section; a release says whether the id prefix is reserved and how the packages are signed.")
     }
 }
 

@@ -217,7 +217,7 @@ public sealed class ZabbixProxyUplink
                 ProxyLog.ProxyVersionAdopted(_logger, ProxyName, adopted, announced, serverVersion);
                 return await PullAsync(held, adopt: false, cancellationToken).ConfigureAwait(false);
             }
-            throw new ZabbixProxyRefusedException("proxy config", info,
+            throw ZabbixProxyRefusedException.ForRequest("proxy config", info,
                 ZabbixComponentVersion.TryParse(serverVersion, CultureInfo.InvariantCulture, out ZabbixComponentVersion parsed) ? parsed.ToVersion() : null);
         }
         ZabbixProxyConfiguration merged = held.Merge(root);

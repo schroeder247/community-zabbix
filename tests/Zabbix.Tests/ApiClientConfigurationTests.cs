@@ -13,7 +13,7 @@ namespace Community.Zabbix.Tests;
 
 /// <summary>
 /// What the API client takes from configuration and puts on the wire beside the call: the unnamed client's door on the host
-/// builder (row <c>Zabbix:Server</c>, then <c>ConnectionStrings:Zabbix</c>), a login from configuration, a method in
+/// builder (row <c>Zabbix:Client</c>, then <c>ConnectionStrings:Zabbix</c>), a login from configuration, a method in
 /// <c>Timeouts</c> that names no API method, the <c>User-Agent</c> every request carries, an HTTP 500 with no body, and
 /// the raw door's text form.
 /// </summary>
@@ -52,8 +52,8 @@ public sealed class ApiClientConfigurationTests
     public void The_unnamed_client_reads_its_row_first_and_the_connection_string_after_it()
     {
         HostApplicationBuilder builder = Builder(
-            ("Zabbix:Server:Endpoint", "https://row.example/"),
-            ("Zabbix:Server:MaxConnectionsPerServer", "7"));
+            ("Zabbix:Client:Endpoint", "https://row.example/"),
+            ("Zabbix:Client:MaxConnectionsPerServer", "7"));
         builder.AddZabbixClient();
         using IHost host = builder.Build();
 
@@ -72,15 +72,15 @@ public sealed class ApiClientConfigurationTests
 
         OptionsValidationException failed = await Assert.ThrowsAsync<OptionsValidationException>(() => host.StartAsync(Cancel));
 
-        Assert.Contains(failed.Failures, failure => failure.Contains("Zabbix:Server:Endpoint", StringComparison.Ordinal) && failure.Contains("ConnectionStrings:Zabbix", StringComparison.Ordinal));
+        Assert.Contains(failed.Failures, failure => failure.Contains("Zabbix:Client:Endpoint", StringComparison.Ordinal) && failure.Contains("ConnectionStrings:Zabbix", StringComparison.Ordinal));
     }
 
     [Fact]
     public void Every_client_on_the_host_builder_registers_the_unnamed_row_too_when_the_document_has_one()
     {
         HostApplicationBuilder builder = Builder(
-            ("Zabbix:Server:Endpoint", "https://one.example/"),
-            ("Zabbix:Servers:prod:Endpoint", "https://prod.example/"));
+            ("Zabbix:Client:Endpoint", "https://one.example/"),
+            ("Zabbix:Clients:prod:Endpoint", "https://prod.example/"));
         builder.AddZabbixClients();
         using IHost host = builder.Build();
 

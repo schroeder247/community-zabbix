@@ -211,7 +211,7 @@ public sealed class LiveStreamTests
             while (taken < sent.Length && await reader.MoveNextAsync())
             {
                 ZabbixValue value = reader.Current;
-                if (value.Clock.Seconds < second) continue;                                       // the fixture's probe value
+                if (value.Instant.Seconds < second) continue;                                       // the fixture's probe value
                 await buffer.WriteAsync(value with { HostName = target.Host, Key = dst }, Cancel);
                 Interlocked.Increment(ref taken);
             }
@@ -228,7 +228,7 @@ public sealed class LiveStreamTests
 
         IReadOnlyList<ZabbixHistoryRecord> arrived = [.. (await LiveFixtures.HistoryAsync(scope.Server, target["zbxtest.dst"], sent.Length + 1)).Where(r => r.ClockExact?.Seconds >= second)];
         Assert.Equal(sent.Length, drained);
-        Assert.Equal(sent.Select(v => (double.Parse(v.Value, CultureInfo.InvariantCulture), v.Clock.Seconds, v.Clock.Nanoseconds)),
+        Assert.Equal(sent.Select(v => (double.Parse(v.Value, CultureInfo.InvariantCulture), v.Instant.Seconds, v.Instant.Nanoseconds)),
                      arrived.Select(r => (double.Parse(r.Value!, CultureInfo.InvariantCulture), r.ClockExact!.Value.Seconds, r.ClockExact!.Value.Nanoseconds)));
     }
 

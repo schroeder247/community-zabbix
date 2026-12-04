@@ -138,4 +138,55 @@ public sealed class FakeZabbixApiTests
             return base.SendAsync(request, cancellationToken);
         }
     }
+
+    public static TheoryData<ZabbixApiErrorKind> WrittenKinds => [.. Enum.GetValues<ZabbixApiErrorKind>().Where(kind => kind != ZabbixApiErrorKind.Unknown)];
+
+    [Theory]
+    [MemberData(nameof(WrittenKinds))]
+    public async Task An_error_faked_by_its_kind_comes_back_as_that_kind(ZabbixApiErrorKind kind)
+    {
+        var api = new FakeZabbixApi().ReplyError(ZabbixApiMethod.HostCreate, kind);
+        await using ZabbixClient zabbix = ZabbixClient.CreateBuilder().UseFakeApi(api).Build();
+        using JsonDocument parameters = JsonDocument.Parse("""{"host":"web-01"}""");
+
+        ZabbixApiException refused = await Assert.ThrowsAsync<ZabbixApiException>(() => zabbix.SendAsync(ZabbixApiMethod.HostCreate, parameters.RootElement, TestContext.Current.CancellationToken));
+
+        Assert.Equal(kind, refused.Kind);
+    }
+
+    [Fact]
+    public void Unknown_is_no_kind_a_server_writes()
+        => Assert.Throws<ArgumentOutOfRangeException>("kind", () => new FakeZabbixApi().ReplyError(ZabbixApiMethod.HostGet, ZabbixApiErrorKind.Unknown));
+
+    [Fact]
+    public async Task A_status_faked_for_a_read_is_retried_and_for_a_write_is_sent_once()
+    {
+        var api = new FakeZabbixApi()
+            .ReplyStatus(ZabbixApiMethod.HostGet, System.Net.HttpStatusCode.ServiceUnavailable)
+            .ReplyStatus(ZabbixApiMethod.HostCreate, System.Net.HttpStatusCode.ServiceUnavailable);
+        await using ZabbixClient zabbix = ZabbixClient.CreateBuilder().UseFakeApi(api)
+            .ConfigureResilience(options => options.Retry.Delay = TimeSpan.Zero)
+            .Build();
+        using JsonDocument parameters = JsonDocument.Parse("""{"host":"web-01"}""");
+
+        await Assert.ThrowsAnyAsync<HttpRequestException>(() => zabbix.SendAsync(ZabbixApiMethod.HostGet, parameters.RootElement, TestContext.Current.CancellationToken));
+        await Assert.ThrowsAnyAsync<HttpRequestException>(() => zabbix.SendAsync(ZabbixApiMethod.HostCreate, parameters.RootElement, TestContext.Current.CancellationToken));
+
+        Assert.True(api.Calls.Count(call => call.Method == ZabbixApiMethod.HostGet) > 1);
+        Assert.Single(api.Calls, call => call.Method == ZabbixApiMethod.HostCreate);
+        Assert.Throws<ArgumentOutOfRangeException>("status", () => api.ReplyStatus(ZabbixApiMethod.HostGet, System.Net.HttpStatusCode.OK));
+    }
+
+    [Fact]
+    public async Task A_call_s_parameters_read_back_as_the_request_record()
+    {
+        var api = new FakeZabbixApi().Reply(ZabbixApiMethod.HostGet, Array.Empty<ZabbixHost>());
+        await using ZabbixClient zabbix = ZabbixClient.CreateBuilder().UseFakeApi(api).Build();
+
+        await zabbix.Hosts.GetAsync(q => q.Filter.HostName = ["db-01"], TestContext.Current.CancellationToken);
+
+        ZabbixHostGetParameters get = Assert.Single(api.Calls, call => call.Method == ZabbixApiMethod.HostGet).ParametersAs<ZabbixHostGetParameters>();
+        Assert.Equal(["db-01"], get.Filter.HostName!);
+        Assert.Throws<InvalidOperationException>(() => new ZabbixApiCall { Method = ZabbixApiMethod.HostGet, Parameters = default }.ParametersAs<ZabbixHostGetParameters>());
+    }
 }

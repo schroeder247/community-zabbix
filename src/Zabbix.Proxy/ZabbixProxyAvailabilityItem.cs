@@ -2,7 +2,7 @@
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.Text.Json.Serialization;
 
-namespace Community.Zabbix.Proxy;
+namespace Community.Zabbix;
 
 /// <summary>
 /// One row of <c>interface availability</c> (wire tag; despite the name this carries the classic-agent interface's

@@ -635,7 +635,7 @@ using Community.Zabbix;
 HostApplicationBuilder builder = Host.CreateApplicationBuilder(args);
 builder.Services.AddZabbixClient("prod")
     .WithEndpoint("https://zabbix.example/")
-    .Bind(builder.Configuration.GetSection("Zabbix:Servers:prod"));   // the token, kept out of the source
+    .Bind(builder.Configuration.GetSection("Zabbix:Clients:prod"));   // the token, kept out of the source
 builder.Logging.EnableRedaction();
 builder.Services.AddRedaction(redaction => redaction.SetZabbixRedactors());   // erases [ZabbixSecret] values from logs
 
@@ -661,9 +661,9 @@ ZabbixClient zabbix = app.Services.GetRequiredService<IZabbixClientFactory>().Cr
 - A login can come from configuration too: `UserName` and `Password` in the row, in place of `ApiToken`.
 
 On the host builder, `builder.AddZabbixClient("prod")` registers the same client and reads the host's configuration itself: the row
-`Zabbix:Servers:prod`, then `ConnectionStrings:prod`, an absolute URL, `Endpoint=…;ApiToken=…` or `Endpoint=…;UserName=…;Password=…`,
+`Zabbix:Clients:prod`, then `ConnectionStrings:prod`, an absolute URL, `Endpoint=…;ApiToken=…` or `Endpoint=…;UserName=…;Password=…`,
 then the verbs you chain. The name is the client's key. `builder.AddZabbixClient()` registers the unnamed client, injected as plain
-`ZabbixClient`, from the row `Zabbix:Server` and `ConnectionStrings:Zabbix`. See
+`ZabbixClient`, from the row `Zabbix:Client` and `ConnectionStrings:Zabbix`. See
 [Register from the host builder](configuration.md#register-from-the-host-builder).
 
 ```csharp

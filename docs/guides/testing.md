@@ -89,23 +89,30 @@ each reply, retries, and throws what it throws for a server's error.
 puts it where the client's connection would be:
 
 ```csharp
+using Community.Zabbix.Requests;
 using Community.Zabbix.Testing;
 
 var api = new FakeZabbixApi()
     .Reply(ZabbixApiMethod.HostGet, new[] { new ZabbixHost { HostId = 10084, HostName = "web-01", VisibleName = "Web 1" } })
-    .ReplyError(ZabbixApiMethod.ItemGet, -32500, "Application error.", "No permissions to referred object or it does not exist!");
+    .ReplyError(ZabbixApiMethod.ItemGet, ZabbixApiErrorKind.PermissionOrNotFound);
 await using ZabbixClient zabbix = ZabbixClient.CreateBuilder().UseFakeApi(api).Build();
 
 IReadOnlyList<ZabbixHost> hosts = await zabbix.Hosts.GetAsync(q => q.Output = [ZabbixHostFields.HostName, ZabbixHostFields.VisibleName]);
 ZabbixApiCall call = api.Calls.Single(call => call.Method == ZabbixApiMethod.HostGet);
-// call.Parameters is the host.get params the client wrote: {"output":["host","name"]}
+ZabbixHostGetParameters get = call.ParametersAs<ZabbixHostGetParameters>();    // get.Output holds HostName and VisibleName
 ```
 
 - `Reply` writes the result with `ZabbixJson.Options`, the contract the client reads the API with, so a record arrives as the
   server sends it. A type the contract doesn't describe fails when you give it. A `JsonElement` is written as it is.
 - `Reply(method, parameters => …)` makes the result from each call's `params`.
-- `ReplyError` answers with an `error` object, which the client throws as `ZabbixApiException`. A method you gave no answer is
-  answered `-32601`, as a server answers a method it doesn't have.
+- `ReplyError(method, kind)` answers with the `error` object the server writes for that `ZabbixApiErrorKind`, which the client
+  throws as `ZabbixApiException` with that `Kind`, so a test names the kind and not the server's text.
+  `ReplyError(method, code, message, data)` writes any other error. A method you gave no answer is answered `-32601`, as a
+  server answers a method it doesn't have.
+- `ReplyStatus(method, status)` answers with an HTTP status and no body, as a proxy in front of the frontend does. The client
+  retries a read on `503` and sends a write once.
+- `call.Parameters` is the `params` the client wrote, as JSON. `call.ParametersAs<T>()` reads them as the request record,
+  through `ZabbixJson.Options`, so a test compares typed fields.
 - `apiinfo.version` answers the newest version the SDK describes. `new FakeZabbixApi(new Version(7, 0, 32))` answers that one,
   and the client's version gate refuses what 7.0 doesn't have, as it would against that server.
 - `UseFakeApi` sets the client's endpoint to a loopback address and needs no token. Nothing goes to a network.
@@ -207,11 +214,15 @@ await agent.StartAsync();
   and `Received` holds it by host and key.
 - `Received` is a copy, read when you read it. Wait for the agent's own signal, such as its delivered count below, before you
   read it.
+- `Refuse("web-01")` refuses that host from then on, as a server refuses a host it doesn't know: its values, its agent's data
+  and its checks get `"response":"failed"`, and nothing it sends is taken.
+- `new FakeZabbixServer(time)` stamps a value that carries no clock, and measures the trapper's "seconds spent", on the
+  `TimeProvider` you give it. Without one it uses the system's clock.
 - A proxy's side of the server, `proxy config` and `proxy data`, isn't answered.
 
 ### Answer as you choose on a loopback listener
 
-To answer as the fake server doesn't, a refusal or a slow reply, run a `ZabbixListener` on a loopback port. A `ZabbixTrapper` as
+To answer as the fake server doesn't, a slow reply or a frame of your own, run a `ZabbixListener` on a loopback port. A `ZabbixTrapper` as
 its handler answers `sender data` and `agent data` as the server does, and writes each value it takes to a channel the test reads:
 
 ```csharp

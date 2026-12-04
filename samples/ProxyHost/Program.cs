@@ -1,0 +1,38 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+using System.Threading.Channels;
+using Community.Zabbix;
+
+// A site's worker, each part registered by its door on the host builder and set up from appsettings.json: an active proxy for
+// the site's agents, and an intake listener whose values a wire client sends on to the server.
+HostApplicationBuilder builder = Host.CreateApplicationBuilder(args);
+
+builder.AddZabbixActiveProxy("site-01");                     // Zabbix:Proxies:site-01, then ConnectionStrings:site-01
+
+Channel<ZabbixValue> intake = Channel.CreateBounded<ZabbixValue>(10_000);
+builder.AddZabbixListener("intake")                          // Zabbix:Listeners:intake
+    .OnRequest(new ZabbixTrapper(intake.Writer).Handler);
+builder.AddZabbixWireClient("upstream");                     // Zabbix:WireClients:upstream, then ConnectionStrings:upstream
+builder.Services.AddSingleton(intake.Reader);
+builder.Services.AddHostedService<Forwarder>();
+
+builder.Services.AddHealthChecks()
+    .AddZabbixActiveProxy("site-01")
+    .AddZabbixListener("intake");
+
+await builder.Build().RunAsync();
+
+/// <summary>Sends what the intake listener took to the server, up to 250 values a frame.</summary>
+internal sealed class Forwarder(ChannelReader<ZabbixValue> intake, [FromKeyedServices("upstream")] ZabbixWireClient upstream) : BackgroundService
+{
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    {
+        List<ZabbixValue> batch = [];
+        while (await intake.WaitToReadAsync(stoppingToken))
+        {
+            while (batch.Count < 250 && intake.TryRead(out ZabbixValue? value)) batch.Add(value);
+            await upstream.SendAsync(batch, stoppingToken);
+            batch.Clear();
+        }
+    }
+}

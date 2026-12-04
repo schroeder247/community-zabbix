@@ -27,7 +27,7 @@ public sealed class OptionsGraphTests
     /// </summary>
     private static readonly IReadOnlyDictionary<string, string> DocumentSectionOf = new Dictionary<string, string>(StringComparer.Ordinal)
     {
-        ["AddZabbixClient"] = ZabbixConfigurationSections.Servers,                    // Zabbix
+        ["AddZabbixClient"] = ZabbixConfigurationSections.Clients,                    // Zabbix
         ["AddZabbixWireClient"] = ZabbixConfigurationSections.WireClients,            // Zabbix.Wire
         ["AddZabbixPushAgent"] = ZabbixConfigurationSections.PushAgents,                // Zabbix
         ["AddZabbixActiveAgent"] = ZabbixConfigurationSections.ActiveAgents,    // Zabbix
@@ -66,7 +66,7 @@ public sealed class OptionsGraphTests
 
     /// <summary>Every section this table names actually exists as a constant on the document that is supposed to bind it.</summary>
     [Theory]
-    [InlineData(ZabbixConfigurationSections.Servers)]
+    [InlineData(ZabbixConfigurationSections.Clients)]
     [InlineData(ZabbixConfigurationSections.WireClients)]
     [InlineData(ZabbixConfigurationSections.PushAgents)]
     [InlineData(ZabbixConfigurationSections.ActiveAgents)]

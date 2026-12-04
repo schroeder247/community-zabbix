@@ -17,21 +17,28 @@ public sealed class ZabbixAgentRefusedException : ZabbixRefusedException
 
     /// <summary>Initializes a refusal with a message.</summary>
     /// <param name="message">The message, which says what was refused and why.</param>
-    public ZabbixAgentRefusedException(string message) : base(message)
+    public ZabbixAgentRefusedException(string? message) : base(message)
     {
     }
 
     /// <summary>Initializes a refusal with a message and the failure that caused it.</summary>
     /// <param name="message">The message, which says what was refused and why.</param>
     /// <param name="innerException">The failure that caused this one.</param>
-    public ZabbixAgentRefusedException(string message, Exception innerException) : base(message, innerException)
+    public ZabbixAgentRefusedException(string? message, Exception? innerException) : base(message, innerException)
     {
     }
 
-    /// <summary>Initializes the agent's refusal of the request for <paramref name="key"/>.</summary>
+    /// <summary>
+    /// Initializes the agent's refusal of the request for <paramref name="key"/>.
+    /// A factory, not a constructor: an exception's constructors take its message first, and here the first text is <paramref name="error"/>.
+    /// </summary>
     /// <param name="key">The key that was asked for.</param>
     /// <param name="error">The agent's <c>error</c> text, verbatim.</param>
-    public ZabbixAgentRefusedException(ZabbixItemKey key, string error)
+    /// <returns>The exception, with its data set.</returns>
+    public static ZabbixAgentRefusedException ForKey(ZabbixItemKey key, string error)
+        => new(key, error);
+
+    private ZabbixAgentRefusedException(ZabbixItemKey key, string error)
         : base($"The agent refused the request: {error}")
     {
         Key = key;

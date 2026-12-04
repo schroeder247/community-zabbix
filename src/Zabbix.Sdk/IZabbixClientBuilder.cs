@@ -14,7 +14,7 @@ public interface IZabbixClientBuilder
 {
     /// <summary>
     /// The client's name: the name of its options, and the key it's registered under, which a configuration document binds
-    /// from its <c>Servers:{name}</c> row.
+    /// from its <c>Clients:{name}</c> row.
     /// </summary>
     string Name { get; }
 

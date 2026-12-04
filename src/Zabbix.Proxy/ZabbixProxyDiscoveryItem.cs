@@ -2,8 +2,9 @@
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.Net;
 using System.Text.Json.Serialization;
+using Community.Zabbix.Proxy;
 
-namespace Community.Zabbix.Proxy;
+namespace Community.Zabbix;
 
 /// <summary>
 /// Represents one row of <c>discovery data</c>, as the wire carries it (<c>process_discovery_data_contents</c>,

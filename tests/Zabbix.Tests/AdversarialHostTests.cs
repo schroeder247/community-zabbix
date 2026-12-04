@@ -4,7 +4,6 @@ using System.Globalization;
 using System.Net;
 using System.Text;
 using System.Text.Json;
-using Community.Zabbix.Hosting;
 using Community.Zabbix.Listening;
 using Community.Zabbix.Proxy;
 using Community.Zabbix.Storage.EntityFrameworkCore;

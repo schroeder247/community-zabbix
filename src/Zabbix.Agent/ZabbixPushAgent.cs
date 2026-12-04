@@ -121,15 +121,15 @@ public class ZabbixPushAgent : ZabbixComponent
     }
 
     /// <summary>
-    /// Starts a builder for an agent that reports for <paramref name="hostName"/>: its sources, its servers, its store, and its
+    /// Starts a builder for an agent that reports for <paramref name="name"/>: its sources, its servers, its store, and its
     /// logging.
     /// </summary>
-    /// <param name="hostName">
+    /// <param name="name">
     /// The agent's name, and the host its typed polls and meters report for unless <c>Configure</c> sets another.
     /// </param>
     /// <returns>A builder whose <see cref="ZabbixPushAgentBuilder.Build"/> returns the agent.</returns>
-    /// <exception cref="ArgumentException"><paramref name="hostName"/> is empty.</exception>
-    /// <exception cref="ArgumentNullException"><paramref name="hostName"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="name"/> is empty.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="name"/> is <see langword="null"/>.</exception>
     /// <example>
     /// <code language="csharp">
     /// await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("web-01")
@@ -138,7 +138,7 @@ public class ZabbixPushAgent : ZabbixComponent
     ///     .Build();
     /// </code>
     /// </example>
-    public static ZabbixPushAgentBuilder CreateBuilder(string hostName) => new(hostName);
+    public static ZabbixPushAgentBuilder CreateBuilder(string name) => new(name);
 
     /// <summary>What the agent reads when it starts.</summary>
     public ZabbixPushAgentOptions Options { get; }

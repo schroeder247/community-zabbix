@@ -16,9 +16,9 @@ namespace Community.Zabbix;
 ///
 /// public sealed class QueuePlugin : ZabbixPluginEntry
 /// {
-///     public override void Register(IZabbixItemsBuilder items, IConfiguration settings)
+///     public override void Register(IZabbixItemsBuilder items, IConfiguration section)
 ///     {
-///         items.Services.AddSingleton&lt;IQueueReader&gt;(new QueueReader(settings["ConnectionString"]));
+///         items.Services.AddSingleton&lt;IQueueReader&gt;(new QueueReader(section["ConnectionString"]));
 ///         items.AddItems&lt;QueueItems&gt;();
 ///     }
 /// }
@@ -28,6 +28,6 @@ public abstract class ZabbixPluginEntry
 {
     /// <summary>Registers the plugin's providers, and what they need, in the agent's container.</summary>
     /// <param name="items">The agent.</param>
-    /// <param name="settings">The plugin's own configuration section (<c>Plugins:{name}</c>), empty when there is none.</param>
-    public abstract void Register(IZabbixItemsBuilder items, IConfiguration settings);
+    /// <param name="section">The plugin's own configuration section (<c>Plugins:{name}</c>), empty when there is none.</param>
+    public abstract void Register(IZabbixItemsBuilder items, IConfiguration section);
 }

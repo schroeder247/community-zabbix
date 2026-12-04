@@ -58,7 +58,7 @@ public sealed class AdversarialTrapperRowTests
         Assert.Equal("success", response);
         Assert.StartsWith(Counts(1, 1), info, StringComparison.Ordinal);
         Assert.True(store.TryLease(out ZabbixStoreEntry<ZabbixValue> kept));
-        Assert.Equal(("b", 999_999_999), (kept.Record.Key.ToString(), kept.Record.Clock.Nanoseconds));
+        Assert.Equal(("b", 999_999_999), (kept.Record.Key.ToString(), kept.Record.Instant.Nanoseconds));
     }
 
     [Theory]
@@ -76,7 +76,7 @@ public sealed class AdversarialTrapperRowTests
         Assert.Equal("success", response);
         Assert.StartsWith(Counts(1, 0), info, StringComparison.Ordinal);
         Assert.True(store.TryLease(out ZabbixStoreEntry<ZabbixValue> kept));
-        Assert.Equal(clock, kept.Record.Clock.Seconds);
+        Assert.Equal(clock, kept.Record.Instant.Seconds);
     }
 
     [Fact]

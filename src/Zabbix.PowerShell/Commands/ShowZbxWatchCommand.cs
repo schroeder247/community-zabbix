@@ -54,7 +54,7 @@ public sealed class ShowZbxWatchCommand : ZabbixCmdlet
         var rows = watch.Current
             .OrderBy(value => value.HostName, StringComparer.Ordinal)
             .ThenBy(value => value.Key.ToString(), StringComparer.Ordinal)
-            .Select(value => new string?[] { value.HostName, value.Key.ToString(), value.Value, value.Time.ToString("O", CultureInfo.InvariantCulture) })
+            .Select(value => new string?[] { value.HostName, value.Key.ToString(), value.Value, value.Clock.ToString("O", CultureInfo.InvariantCulture) })
             .ToList();
         string table = ZabbixAnsiRendering.Table(["Host", "Key", "Value", "Clock"], rows);
         return $"{watch.Name}  (succeeded={watch.SucceededPollCount} failed={watch.FailedPollCount} dropped={watch.DroppedCount})\n{table}";

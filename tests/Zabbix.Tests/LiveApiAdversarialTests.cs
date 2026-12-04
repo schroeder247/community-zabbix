@@ -101,6 +101,6 @@ public sealed class LiveApiAdversarialTests
         List<ZabbixValue> read = await scope.Server.Hosts[host.Host].Items["adv.history"]
             .GetHistoryAsync(DateTimeOffset.FromUnixTimeSeconds(second), DateTimeOffset.FromUnixTimeSeconds(second + 100), Cancel).ToListAsync(Cancel);
 
-        Assert.Equal(sent.Select(value => (value.Clock, value.Value)), read.Select(value => (value.Clock, value.Value)));
+        Assert.Equal(sent.Select(value => (value.Instant, value.Value)), read.Select(value => (value.Instant, value.Value)));
     }
 }

@@ -1,6 +1,6 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
-namespace Community.Zabbix.Proxy;
+namespace Community.Zabbix;
 
 /// <summary>
 /// Specifies how the server is to reach an agent a proxy offers for registration: an <c>auto registration</c> row's

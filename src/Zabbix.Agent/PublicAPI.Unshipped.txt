@@ -48,7 +48,7 @@ Community.Zabbix.ZabbixSendLoopContext.<Clone>$() -> Community.Zabbix.ZabbixSend
 Community.Zabbix.ZabbixSendLoopContext.Equals(Community.Zabbix.ZabbixSendLoopContext? other) -> bool
 Community.Zabbix.ZabbixSendLoopContext.Logger.get -> Microsoft.Extensions.Logging.ILogger!
 Community.Zabbix.ZabbixSendLoopContext.Logger.init -> void
-Community.Zabbix.ZabbixSendLoopContext.Progress.get -> System.IProgress<Community.Zabbix.Hosting.ZabbixSendProgress>?
+Community.Zabbix.ZabbixSendLoopContext.Progress.get -> System.IProgress<Community.Zabbix.ZabbixSendProgress>?
 Community.Zabbix.ZabbixSendLoopContext.Progress.init -> void
 Community.Zabbix.ZabbixSendLoopContext.Resilience.get -> Community.Zabbix.ZabbixResilienceOptions!
 Community.Zabbix.ZabbixSendLoopContext.Resilience.init -> void
@@ -57,24 +57,20 @@ Community.Zabbix.ZabbixSendLoopContext.Send.init -> void
 Community.Zabbix.ZabbixSendLoopContext.Time.get -> System.TimeProvider!
 Community.Zabbix.ZabbixSendLoopContext.Time.init -> void
 Community.Zabbix.ZabbixSendLoopContext.ZabbixSendLoopContext() -> void
-Community.Zabbix.Hosting.ZabbixSendOutcome
-Community.Zabbix.Hosting.ZabbixSendOutcome.Abandoned = 5 -> Community.Zabbix.Hosting.ZabbixSendOutcome
-Community.Zabbix.Hosting.ZabbixSendOutcome.Delivered = 0 -> Community.Zabbix.Hosting.ZabbixSendOutcome
-Community.Zabbix.Hosting.ZabbixSendOutcome.Held = 3 -> Community.Zabbix.Hosting.ZabbixSendOutcome
-Community.Zabbix.Hosting.ZabbixSendOutcome.Rejected = 1 -> Community.Zabbix.Hosting.ZabbixSendOutcome
-Community.Zabbix.Hosting.ZabbixSendOutcome.Retried = 2 -> Community.Zabbix.Hosting.ZabbixSendOutcome
-Community.Zabbix.Hosting.ZabbixSendOutcome.Returned = 4 -> Community.Zabbix.Hosting.ZabbixSendOutcome
-Community.Zabbix.Hosting.ZabbixSendProgress
-Community.Zabbix.Hosting.ZabbixSendProgress.At.get -> System.DateTimeOffset
-Community.Zabbix.Hosting.ZabbixSendProgress.At.init -> void
-Community.Zabbix.Hosting.ZabbixSendProgress.Count.get -> int
-Community.Zabbix.Hosting.ZabbixSendProgress.Count.init -> void
-Community.Zabbix.Hosting.ZabbixSendProgress.Deconstruct(out Community.Zabbix.Hosting.ZabbixSendOutcome outcome, out int count, out System.DateTimeOffset at) -> void
-Community.Zabbix.Hosting.ZabbixSendProgress.Equals(Community.Zabbix.Hosting.ZabbixSendProgress other) -> bool
-Community.Zabbix.Hosting.ZabbixSendProgress.Outcome.get -> Community.Zabbix.Hosting.ZabbixSendOutcome
-Community.Zabbix.Hosting.ZabbixSendProgress.Outcome.init -> void
-Community.Zabbix.Hosting.ZabbixSendProgress.ZabbixSendProgress() -> void
-Community.Zabbix.Hosting.ZabbixSendProgress.ZabbixSendProgress(Community.Zabbix.Hosting.ZabbixSendOutcome outcome, int count, System.DateTimeOffset at) -> void
+Community.Zabbix.ZabbixSendOutcome
+Community.Zabbix.ZabbixSendOutcome.Abandoned = 5 -> Community.Zabbix.ZabbixSendOutcome
+Community.Zabbix.ZabbixSendOutcome.Delivered = 0 -> Community.Zabbix.ZabbixSendOutcome
+Community.Zabbix.ZabbixSendOutcome.Held = 3 -> Community.Zabbix.ZabbixSendOutcome
+Community.Zabbix.ZabbixSendOutcome.Rejected = 1 -> Community.Zabbix.ZabbixSendOutcome
+Community.Zabbix.ZabbixSendOutcome.Retried = 2 -> Community.Zabbix.ZabbixSendOutcome
+Community.Zabbix.ZabbixSendOutcome.Returned = 4 -> Community.Zabbix.ZabbixSendOutcome
+Community.Zabbix.ZabbixSendProgress
+Community.Zabbix.ZabbixSendProgress.Count.get -> int
+Community.Zabbix.ZabbixSendProgress.Count.init -> void
+Community.Zabbix.ZabbixSendProgress.Equals(Community.Zabbix.ZabbixSendProgress other) -> bool
+Community.Zabbix.ZabbixSendProgress.Outcome.get -> Community.Zabbix.ZabbixSendOutcome
+Community.Zabbix.ZabbixSendProgress.Outcome.init -> void
+Community.Zabbix.ZabbixSendProgress.ZabbixSendProgress() -> void
 Community.Zabbix.Items.ZabbixFileItems
 Community.Zabbix.Items.ZabbixFileItems.ZabbixFileItems(System.TimeProvider? time = null) -> void
 Community.Zabbix.Items.ZabbixFileSystemItems
@@ -130,16 +126,12 @@ Community.Zabbix.ZabbixStoreDropReason.Expired = 2 -> Community.Zabbix.ZabbixSto
 Community.Zabbix.ZabbixStoreDropReason.Faulted = 6 -> Community.Zabbix.ZabbixStoreDropReason
 Community.Zabbix.ZabbixStoreDropReason.Refused = 0 -> Community.Zabbix.ZabbixStoreDropReason
 Community.Zabbix.ZabbixStoreEntry<T>
-Community.Zabbix.ZabbixStoreEntry<T>.Deconstruct(out long sequence, out System.DateTimeOffset stored, out T record) -> void
 Community.Zabbix.ZabbixStoreEntry<T>.Equals(Community.Zabbix.ZabbixStoreEntry<T> other) -> bool
 Community.Zabbix.ZabbixStoreEntry<T>.Record.get -> T
 Community.Zabbix.ZabbixStoreEntry<T>.Record.init -> void
 Community.Zabbix.ZabbixStoreEntry<T>.Sequence.get -> long
 Community.Zabbix.ZabbixStoreEntry<T>.Sequence.init -> void
-Community.Zabbix.ZabbixStoreEntry<T>.Stored.get -> System.DateTimeOffset
-Community.Zabbix.ZabbixStoreEntry<T>.Stored.init -> void
 Community.Zabbix.ZabbixStoreEntry<T>.ZabbixStoreEntry() -> void
-Community.Zabbix.ZabbixStoreEntry<T>.ZabbixStoreEntry(long sequence, System.DateTimeOffset stored, T record) -> void
 Community.Zabbix.ZabbixStorePolicy<T>
 Community.Zabbix.ZabbixStorePolicy<T>.<Clone>$() -> Community.Zabbix.ZabbixStorePolicy<T>!
 Community.Zabbix.ZabbixStorePolicy<T>.Admit.get -> System.Func<T, bool>?
@@ -375,11 +367,19 @@ Community.Zabbix.ZabbixSendOptions.DrainTimeout.set -> void
 Community.Zabbix.ZabbixSendOptions.FlushInterval.get -> System.TimeSpan
 Community.Zabbix.ZabbixSendOptions.FlushInterval.set -> void
 Community.Zabbix.ZabbixSendOptions.ZabbixSendOptions() -> void
+Community.Zabbix.ZabbixSendProgress.Deconstruct(out Community.Zabbix.ZabbixSendOutcome outcome, out int count, out System.DateTimeOffset timestamp) -> void
+Community.Zabbix.ZabbixSendProgress.Timestamp.get -> System.DateTimeOffset
+Community.Zabbix.ZabbixSendProgress.Timestamp.init -> void
+Community.Zabbix.ZabbixSendProgress.ZabbixSendProgress(Community.Zabbix.ZabbixSendOutcome outcome, int count, System.DateTimeOffset timestamp) -> void
 Community.Zabbix.ZabbixStoreBuilderExtensions
 Community.Zabbix.ZabbixStoreBuilderExtensions.extension<TBuilder>(TBuilder)
 Community.Zabbix.ZabbixStoreBuilderExtensions.extension<TBuilder>(TBuilder).UseMemoryStore() -> TBuilder
 Community.Zabbix.ZabbixStoreBuilderExtensions.extension<TBuilder>(TBuilder).UseStore(System.Func<Community.Zabbix.ZabbixStorePolicy<Community.Zabbix.ZabbixValue!>!, Microsoft.Extensions.Logging.ILoggerFactory!, System.TimeProvider!, System.Diagnostics.Metrics.IMeterFactory?, Community.Zabbix.ZabbixStore<Community.Zabbix.ZabbixValue!>!>! create) -> TBuilder
 Community.Zabbix.ZabbixStoreBuilderExtensions.extension<TBuilder>(TBuilder).UseStore(System.Func<System.IServiceProvider!, Community.Zabbix.ZabbixStorePolicy<Community.Zabbix.ZabbixValue!>!, Microsoft.Extensions.Logging.ILoggerFactory!, System.TimeProvider!, System.Diagnostics.Metrics.IMeterFactory?, Community.Zabbix.ZabbixStore<Community.Zabbix.ZabbixValue!>!>! create) -> TBuilder
+Community.Zabbix.ZabbixStoreEntry<T>.Deconstruct(out long sequence, out System.DateTimeOffset timestamp, out T record) -> void
+Community.Zabbix.ZabbixStoreEntry<T>.Timestamp.get -> System.DateTimeOffset
+Community.Zabbix.ZabbixStoreEntry<T>.Timestamp.init -> void
+Community.Zabbix.ZabbixStoreEntry<T>.ZabbixStoreEntry(long sequence, System.DateTimeOffset timestamp, T record) -> void
 const Community.Zabbix.ZabbixPersistentStore<T>.ReadAhead = 256 -> int
 const Community.Zabbix.ZabbixStorePolicy<T>.DefaultMaxItems = 100000 -> int
 override Community.Zabbix.Hosting.ZabbixItemAssignment.Equals(object? obj) -> bool
@@ -388,7 +388,7 @@ override Community.Zabbix.Hosting.ZabbixItemAssignment.ToString() -> string!
 override Community.Zabbix.ZabbixSendLoopContext.Equals(object? obj) -> bool
 override Community.Zabbix.ZabbixSendLoopContext.GetHashCode() -> int
 override Community.Zabbix.ZabbixSendLoopContext.ToString() -> string!
-override Community.Zabbix.Hosting.ZabbixSendProgress.GetHashCode() -> int
+override Community.Zabbix.ZabbixSendProgress.GetHashCode() -> int
 override Community.Zabbix.Items.ZabbixFileItems.GetValueAsync(Community.Zabbix.ZabbixItemKey key, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Community.Zabbix.ZabbixAgentAnswer!>
 override Community.Zabbix.Items.ZabbixFileItems.Items.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixItemDefinition!>!
 override Community.Zabbix.Items.ZabbixFileSystemItems.GetValueAsync(Community.Zabbix.ZabbixItemKey key, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Community.Zabbix.ZabbixAgentAnswer!>
@@ -438,15 +438,17 @@ override Community.Zabbix.ZabbixPushAgent.Dispose(bool disposing) -> void
 override Community.Zabbix.ZabbixPushAgent.DisposeAsyncCore() -> System.Threading.Tasks.ValueTask
 static Community.Zabbix.Hosting.ZabbixItemAssignment.operator !=(Community.Zabbix.Hosting.ZabbixItemAssignment? left, Community.Zabbix.Hosting.ZabbixItemAssignment? right) -> bool
 static Community.Zabbix.Hosting.ZabbixItemAssignment.operator ==(Community.Zabbix.Hosting.ZabbixItemAssignment? left, Community.Zabbix.Hosting.ZabbixItemAssignment? right) -> bool
-static Community.Zabbix.Hosting.ZabbixSendLoop.RunAsync<T>(Community.Zabbix.ZabbixStore<T>! store, System.Func<System.Collections.Generic.IReadOnlyList<T>!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<Community.Zabbix.Hosting.ZabbixSendOutcome>>! deliver, Community.Zabbix.ZabbixSendLoopContext! context, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<long>!
-static Community.Zabbix.Hosting.ZabbixSendLoop.RunAsync<T>(Community.Zabbix.ZabbixStore<T>! store, System.Func<System.Collections.Generic.IReadOnlyList<T>!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<Community.Zabbix.Hosting.ZabbixSendOutcome>>! deliver, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<long>!
-static Community.Zabbix.Hosting.ZabbixSendLoop.RunAsync<T>(System.Collections.Generic.IAsyncEnumerable<T>! source, System.Func<System.Collections.Generic.IReadOnlyList<T>!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<Community.Zabbix.Hosting.ZabbixSendOutcome>>! deliver, Community.Zabbix.ZabbixSendLoopContext! context, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<long>!
-static Community.Zabbix.Hosting.ZabbixSendLoop.RunAsync<T>(System.Collections.Generic.IAsyncEnumerable<T>! source, System.Func<System.Collections.Generic.IReadOnlyList<T>!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<Community.Zabbix.Hosting.ZabbixSendOutcome>>! deliver, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<long>!
+static Community.Zabbix.Hosting.ZabbixSendLoop.RunAsync<T>(Community.Zabbix.ZabbixStore<T>! store, System.Func<System.Collections.Generic.IReadOnlyList<T>!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<Community.Zabbix.ZabbixSendOutcome>>! deliver, Community.Zabbix.ZabbixSendLoopContext! context, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<long>!
+static Community.Zabbix.Hosting.ZabbixSendLoop.RunAsync<T>(Community.Zabbix.ZabbixStore<T>! store, System.Func<System.Collections.Generic.IReadOnlyList<T>!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<Community.Zabbix.ZabbixSendOutcome>>! deliver, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<long>!
+static Community.Zabbix.Hosting.ZabbixSendLoop.RunAsync<T>(System.Collections.Generic.IAsyncEnumerable<T>! source, System.Func<System.Collections.Generic.IReadOnlyList<T>!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<Community.Zabbix.ZabbixSendOutcome>>! deliver, Community.Zabbix.ZabbixSendLoopContext! context, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<long>!
+static Community.Zabbix.Hosting.ZabbixSendLoop.RunAsync<T>(System.Collections.Generic.IAsyncEnumerable<T>! source, System.Func<System.Collections.Generic.IReadOnlyList<T>!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<Community.Zabbix.ZabbixSendOutcome>>! deliver, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<long>!
+static Community.Zabbix.ZabbixActiveAgent.CreateBuilder(string! name) -> Community.Zabbix.ZabbixActiveAgentBuilder!
+static Community.Zabbix.ZabbixAgentsServiceCollectionExtensions.AddZabbixAgents(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, Microsoft.Extensions.Configuration.IConfiguration! configuration) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
 static Community.Zabbix.ZabbixSendLoopContext.operator !=(Community.Zabbix.ZabbixSendLoopContext? left, Community.Zabbix.ZabbixSendLoopContext? right) -> bool
 static Community.Zabbix.ZabbixSendLoopContext.operator ==(Community.Zabbix.ZabbixSendLoopContext? left, Community.Zabbix.ZabbixSendLoopContext? right) -> bool
-static Community.Zabbix.Hosting.ZabbixSendProgress.operator !=(Community.Zabbix.Hosting.ZabbixSendProgress left, Community.Zabbix.Hosting.ZabbixSendProgress right) -> bool
-static Community.Zabbix.Hosting.ZabbixSendProgress.operator ==(Community.Zabbix.Hosting.ZabbixSendProgress left, Community.Zabbix.Hosting.ZabbixSendProgress right) -> bool
-static Community.Zabbix.ZabbixWireClientExtensions.DeliverAsync(this Community.Zabbix.ZabbixWireClient! wire, System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixValue!>! batch, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Community.Zabbix.Hosting.ZabbixSendOutcome>
+static Community.Zabbix.ZabbixSendProgress.operator !=(Community.Zabbix.ZabbixSendProgress left, Community.Zabbix.ZabbixSendProgress right) -> bool
+static Community.Zabbix.ZabbixSendProgress.operator ==(Community.Zabbix.ZabbixSendProgress left, Community.Zabbix.ZabbixSendProgress right) -> bool
+static Community.Zabbix.ZabbixWireClientExtensions.DeliverAsync(this Community.Zabbix.ZabbixWireClient! wire, System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixValue!>! batch, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Community.Zabbix.ZabbixSendOutcome>
 static Community.Zabbix.ZabbixWireClientExtensions.DrainAsync(this Community.Zabbix.ZabbixWireClient! wire, Community.Zabbix.ZabbixStore<Community.Zabbix.ZabbixValue!>! store, Community.Zabbix.ZabbixSendLoopContext! context, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<long>!
 static Community.Zabbix.ZabbixWireClientExtensions.DrainAsync(this Community.Zabbix.ZabbixWireClient! wire, Community.Zabbix.ZabbixStore<Community.Zabbix.ZabbixValue!>! store, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<long>!
 static Community.Zabbix.ZabbixWireClientExtensions.DrainAsync(this Community.Zabbix.ZabbixWireClient! wire, System.Collections.Generic.IAsyncEnumerable<Community.Zabbix.ZabbixValue!>! source, Community.Zabbix.ZabbixSendLoopContext! context, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<long>!
@@ -455,7 +457,6 @@ static Community.Zabbix.ZabbixStoreEntry<T>.operator !=(Community.Zabbix.ZabbixS
 static Community.Zabbix.ZabbixStoreEntry<T>.operator ==(Community.Zabbix.ZabbixStoreEntry<T> left, Community.Zabbix.ZabbixStoreEntry<T> right) -> bool
 static Community.Zabbix.ZabbixStorePolicy<T>.operator !=(Community.Zabbix.ZabbixStorePolicy<T>? left, Community.Zabbix.ZabbixStorePolicy<T>? right) -> bool
 static Community.Zabbix.ZabbixStorePolicy<T>.operator ==(Community.Zabbix.ZabbixStorePolicy<T>? left, Community.Zabbix.ZabbixStorePolicy<T>? right) -> bool
-static Community.Zabbix.ZabbixActiveAgent.CreateBuilder(string! hostName) -> Community.Zabbix.ZabbixActiveAgentBuilder!
 static Community.Zabbix.ZabbixActiveAgentBuilderExtensions.AddItems<TProvider>(this Community.Zabbix.IZabbixActiveAgentBuilder! builder) -> Community.Zabbix.IZabbixActiveAgentBuilder!
 static Community.Zabbix.ZabbixActiveAgentBuilderExtensions.AddItems<TProvider>(this Community.Zabbix.ZabbixActiveAgentBuilder! builder) -> Community.Zabbix.ZabbixActiveAgentBuilder!
 static Community.Zabbix.ZabbixActiveAgentBuilderExtensions.AddServer<TBuilder>(this TBuilder builder, params System.ReadOnlySpan<System.Net.DnsEndPoint!> nodes) -> TBuilder
@@ -465,7 +466,6 @@ static Community.Zabbix.ZabbixActiveAgentBuilderExtensions.Configure<TBuilder>(t
 static Community.Zabbix.ZabbixActiveAgentServiceCollectionExtensions.AddZabbixActiveAgent(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, string! name) -> Community.Zabbix.IZabbixActiveAgentBuilder!
 static Community.Zabbix.ZabbixAgentHealthChecksBuilderExtensions.AddZabbixPushAgent(this Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder! builder, string! agentName, string? name = null, Microsoft.Extensions.Diagnostics.HealthChecks.HealthStatus? failureStatus = null, System.Collections.Generic.IEnumerable<string!>? tags = null, System.TimeSpan? timeout = null, System.Action<Community.Zabbix.ZabbixComponentHealthCheckOptions!>? configure = null) -> Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder!
 static Community.Zabbix.ZabbixAgentHealthChecksBuilderExtensions.AddZabbixActiveAgent(this Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder! builder, string! agentName, string? name = null, Microsoft.Extensions.Diagnostics.HealthChecks.HealthStatus? failureStatus = null, System.Collections.Generic.IEnumerable<string!>? tags = null, System.TimeSpan? timeout = null, System.Action<Community.Zabbix.ZabbixComponentHealthCheckOptions!>? configure = null) -> Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder!
-static Community.Zabbix.ZabbixAgentsServiceCollectionExtensions.AddZabbixAgents(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, Microsoft.Extensions.Configuration.IConfiguration! document) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
 static Community.Zabbix.ZabbixIntervalExtensions.GetNextCheck(this Community.Zabbix.ZabbixInterval interval, System.DateTimeOffset now, System.TimeZoneInfo! zone) -> System.DateTimeOffset?
 static Community.Zabbix.ZabbixIntervalExtensions.GetNextCheck(this Community.Zabbix.ZabbixInterval interval, System.DateTimeOffset now, System.TimeZoneInfo! zone, long seed) -> System.DateTimeOffset?
 static Community.Zabbix.ZabbixItemBuilderExtensions.AddItem<TBuilder, T, TService>(this TBuilder builder, Community.Zabbix.ZabbixItemKey<T> key, System.Func<TService, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<T>>! answer) -> TBuilder
@@ -482,7 +482,7 @@ static Community.Zabbix.ZabbixKeyRules.Parse(System.Collections.Generic.IEnumera
 static Community.Zabbix.ZabbixMeterBuilderExtensions.AddMeter<TBuilder>(this TBuilder builder, params System.ReadOnlySpan<string!> meterNames) -> TBuilder
 static Community.Zabbix.ZabbixMeterBuilderExtensions.AddMeter<TBuilder>(this TBuilder builder, string! meterName) -> TBuilder
 static Community.Zabbix.ZabbixMeterBuilderExtensions.ConfigureMeters<TBuilder>(this TBuilder builder, System.Action<Community.Zabbix.ZabbixMeterOptions!>! configure) -> TBuilder
-static Community.Zabbix.ZabbixPushAgent.CreateBuilder(string! hostName) -> Community.Zabbix.ZabbixPushAgentBuilder!
+static Community.Zabbix.ZabbixPushAgent.CreateBuilder(string! name) -> Community.Zabbix.ZabbixPushAgentBuilder!
 static Community.Zabbix.ZabbixPushAgentBuilderExtensions.AddPoll<TBuilder, T, TService>(this TBuilder builder, Community.Zabbix.ZabbixItemKey<T> key, System.TimeSpan interval, System.Func<TService, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<T>>! read) -> TBuilder
 static Community.Zabbix.ZabbixPushAgentBuilderExtensions.AddPoll<TBuilder, T, TService>(this TBuilder builder, Community.Zabbix.ZabbixItemKey<T> key, System.TimeSpan interval, System.Func<TService, T>! read) -> TBuilder
 static Community.Zabbix.ZabbixPushAgentBuilderExtensions.AddPoll<TBuilder, T>(this TBuilder builder, Community.Zabbix.ZabbixItemKey<T> key, System.TimeSpan interval, System.Func<System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<T>>! read) -> TBuilder
@@ -503,8 +503,8 @@ static Community.Zabbix.ZabbixStoreBuilderExtensions.UseStore<TBuilder>(this TBu
 virtual Community.Zabbix.ZabbixStore<T>.DisposeAsyncCore() -> System.Threading.Tasks.ValueTask
 virtual Community.Zabbix.ZabbixComponent.Dispose(bool disposing) -> void
 virtual Community.Zabbix.ZabbixComponent.DisposeAsyncCore() -> System.Threading.Tasks.ValueTask
-~override Community.Zabbix.Hosting.ZabbixSendProgress.Equals(object obj) -> bool
-~override Community.Zabbix.Hosting.ZabbixSendProgress.ToString() -> string
+~override Community.Zabbix.ZabbixSendProgress.Equals(object obj) -> bool
+~override Community.Zabbix.ZabbixSendProgress.ToString() -> string
 ~override Community.Zabbix.ZabbixStoreEntry<T>.Equals(object obj) -> bool
 ~override Community.Zabbix.ZabbixStoreEntry<T>.ToString() -> string
 Community.Zabbix.ZabbixActiveAgentHostApplicationBuilderExtensions

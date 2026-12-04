@@ -149,7 +149,7 @@ public sealed class EfStorageTests
         List<ZabbixValue> got = await store.ToListAsync(TestContext.Current.CancellationToken);
 
         Assert.Equal(["cpu[0]", "cpu[1]", "cpu[2]"], got.Select(value => value.Key.ToString()));
-        Assert.Equal(DateTimeOffset.UnixEpoch.AddSeconds(2), got[2].Clock);
+        Assert.Equal(DateTimeOffset.UnixEpoch.AddSeconds(2), got[2].Instant);
         Assert.Equal(0, store.Count);
     }
 

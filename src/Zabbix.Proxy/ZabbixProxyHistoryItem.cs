@@ -2,7 +2,7 @@
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.Text.Json.Serialization;
 
-namespace Community.Zabbix.Proxy;
+namespace Community.Zabbix;
 
 /// <summary>
 /// One value as <c>proxy data</c> carries it: by item id, with its id — the store's sequence, which the server

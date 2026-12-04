@@ -220,6 +220,7 @@ internal static class ZabbixTls
     private sealed class PskClient(TlsCrypto crypto, byte[] identity, byte[] key) : PskTlsClient(crypto, new PskIdentity(identity, key))
     {
         private readonly List<TlsSecret> _secrets = [];
+        private readonly Lock _secretsGate = new();
 
         protected override ProtocolVersion[] GetSupportedVersions() => [ProtocolVersion.TLSv13, ProtocolVersion.TLSv12];
 
@@ -229,7 +230,7 @@ internal static class ZabbixTls
         public override IList<TlsPskExternal> GetExternalPsks()
         {
             TlsSecret secret = Crypto.CreateSecret(key);
-            lock (_secrets) _secrets.Add(secret);
+            lock (_secretsGate) _secrets.Add(secret);
             return [new BasicTlsPskExternal(identity, secret, PrfAlgorithm.tls13_hkdf_sha256)];
         }
 
@@ -245,7 +246,7 @@ internal static class ZabbixTls
         public void Zero()
         {
             System.Security.Cryptography.CryptographicOperations.ZeroMemory(key);
-            lock (_secrets)
+            lock (_secretsGate)
             {
                 foreach (TlsSecret secret in _secrets) secret.Destroy();
                 _secrets.Clear();

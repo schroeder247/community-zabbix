@@ -26,7 +26,7 @@ public sealed class ZabbixSenderCanceledException : OperationCanceledException, 
 
     /// <summary>A cancelled send with a message.</summary>
     /// <param name="message">The message that describes the cancellation.</param>
-    public ZabbixSenderCanceledException(string message) : base(message)
+    public ZabbixSenderCanceledException(string? message) : base(message)
     {
         Unconfirmed = [];
     }
@@ -34,18 +34,25 @@ public sealed class ZabbixSenderCanceledException : OperationCanceledException, 
     /// <summary>A cancelled send with a message and the cancellation the frame threw.</summary>
     /// <param name="message">The message that describes the cancellation.</param>
     /// <param name="innerException">The cancellation the frame threw.</param>
-    public ZabbixSenderCanceledException(string message, Exception innerException) : base(message, innerException)
+    public ZabbixSenderCanceledException(string? message, Exception? innerException) : base(message, innerException)
     {
         Unconfirmed = [];
     }
 
-    /// <summary>A send to <paramref name="destination"/> that the caller cancelled after earlier frames were taken.</summary>
+    /// <summary>
+    /// A send to <paramref name="destination"/> that the caller cancelled after earlier frames were taken.
+    /// A factory, not a constructor: an exception's constructors take its message first, and here the first text is <paramref name="destination"/>.
+    /// </summary>
     /// <param name="destination">What the sender calls the other end.</param>
     /// <param name="delivered">The answer for the frames taken.</param>
     /// <param name="unconfirmed">The values of the cancelled frame and of every frame after it.</param>
     /// <param name="innerException">The cancellation the frame threw.</param>
     /// <param name="cancellationToken">The caller's token, which was cancelled.</param>
-    public ZabbixSenderCanceledException(string destination, ZabbixSenderResponse delivered, IReadOnlyList<ZabbixValue> unconfirmed, Exception innerException, CancellationToken cancellationToken)
+    /// <returns>The exception, with its data set.</returns>
+    public static ZabbixSenderCanceledException ForBatch(string destination, ZabbixSenderResponse delivered, IReadOnlyList<ZabbixValue> unconfirmed, Exception innerException, CancellationToken cancellationToken)
+        => new(destination, delivered, unconfirmed, innerException, cancellationToken);
+
+    private ZabbixSenderCanceledException(string destination, ZabbixSenderResponse delivered, IReadOnlyList<ZabbixValue> unconfirmed, Exception innerException, CancellationToken cancellationToken)
         : base(Describe(destination, delivered, unconfirmed), innerException, cancellationToken)
     {
         Delivered = delivered;

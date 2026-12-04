@@ -38,7 +38,7 @@ public sealed class HostApplicationBuilderTests
 
     private static readonly Door[] Doors =
     [
-        new("client", "prod", "Zabbix:Servers:prod", "Endpoint", "https://section.example/", "https://cs.example/", "https://verb.example/",
+        new("client", "prod", "Zabbix:Clients:prod", "Endpoint", "https://section.example/", "https://cs.example/", "https://verb.example/",
             static (builder, name) => builder.AddZabbixClient(name),
             static (builder, name, verb) => builder.AddZabbixClient(name).Configure(options => options.Endpoint = new Uri(verb)),
             static (services, name) => Monitor<ZabbixClientOptions>(services, name).Endpoint?.ToString()),
@@ -169,7 +169,7 @@ public sealed class HostApplicationBuilderTests
     public void A_client_connection_string_carries_its_endpoint_and_token()
     {
         HostApplicationBuilder builder = Builder(
-            ("Zabbix:Servers:prod:MaxConnectionsPerServer", "7"),
+            ("Zabbix:Clients:prod:MaxConnectionsPerServer", "7"),
             ("ConnectionStrings:prod", "endpoint=https://cs.example/api_jsonrpc.php; ApiToken=tok-cs"));
         builder.AddZabbixClient("prod");
 
@@ -261,8 +261,8 @@ public sealed class HostApplicationBuilderTests
     public void The_document_wide_doors_register_every_row_with_its_connection_string()
     {
         HostApplicationBuilder builder = Builder(
-            ("Zabbix:Servers:prod:Endpoint", "https://prod.example/"),
-            ("Zabbix:Servers:staging:MaxConnectionsPerServer", "3"),
+            ("Zabbix:Clients:prod:Endpoint", "https://prod.example/"),
+            ("Zabbix:Clients:staging:MaxConnectionsPerServer", "3"),
             ("ConnectionStrings:staging", "https://staging.example/"),
             ("Zabbix:WireClients:trapper:Server", "zbx-wire"),
             ("Zabbix:PushAgents:web-01:ServerActive", "zbx-push"),

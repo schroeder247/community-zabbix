@@ -20,7 +20,7 @@ dotnet add package Community.Zabbix.Proxy    # AddZabbixProxies: the push agents
 {
   "Logging": { "LogLevel": { "Default": "Information", "Polly": "Warning" } },
   "Zabbix": {
-    "Servers": {
+    "Clients": {
       "prod": {
         "Endpoint": "https://zabbix.example/",
         "Resilience": { "Retry": { "MaxRetryAttempts": 5 } }
@@ -48,7 +48,7 @@ ZabbixClient prod = app.Services.GetRequiredService<IZabbixClientFactory>().Crea
 Console.WriteLine(await prod.GetApiVersionAsync());
 ```
 
-- The token comes from the environment (`Zabbix__Servers__prod__ApiToken`) or another secret source. See
+- The token comes from the environment (`Zabbix__Clients__prod__ApiToken`) or another secret source. See
   [Keep secrets out of the document](#keep-secrets-out-of-the-document).
 - Each root also takes the whole `builder.Configuration`, and finds the `Zabbix` section in it.
 - The `"Polly": "Warning"` line quiets the one `Information` line the standard resilience handler logs for every call. A failed
@@ -64,19 +64,20 @@ name only the component:
 
 ```csharp
 HostApplicationBuilder builder = Host.CreateApplicationBuilder(args);
-builder.AddZabbixClient();                                  // Zabbix:Server, then ConnectionStrings:Zabbix
-builder.AddZabbixClient("prod");                            // Zabbix:Servers:prod, then ConnectionStrings:prod
+builder.AddZabbixClient();                                  // Zabbix:Client, then ConnectionStrings:Zabbix
+builder.AddZabbixClient("prod");                            // Zabbix:Clients:prod, then ConnectionStrings:prod
 builder.AddZabbixPushAgent("web-01").AddMeter("Orders");    // Zabbix:PushAgents:web-01, then ConnectionStrings:web-01
 ```
 
 | Door | Row | Connection string |
 | --- | --- | --- |
-| `AddZabbixClient()` | `Zabbix:Server` | `ConnectionStrings:Zabbix`: an absolute URL, `Endpoint=…;ApiToken=…`, or `Endpoint=…;UserName=…;Password=…` |
-| `AddZabbixClient(name)` | `Zabbix:Servers:{name}` | An absolute URL, `Endpoint=…;ApiToken=…`, or `Endpoint=…;UserName=…;Password=…` |
+| `AddZabbixClient()` | `Zabbix:Client` | `ConnectionStrings:Zabbix`: an absolute URL, `Endpoint=…;ApiToken=…`, or `Endpoint=…;UserName=…;Password=…` |
+| `AddZabbixClient(name)` | `Zabbix:Clients:{name}` | An absolute URL, `Endpoint=…;ApiToken=…`, or `Endpoint=…;UserName=…;Password=…` |
 | `AddZabbixWireClient(name)` | `Zabbix:WireClients:{name}` | The server: `host:port`, the nodes of a cluster separated by `;` |
 | `AddZabbixPushAgent(name)`, `AddZabbixActiveAgent(name)` | `Zabbix:PushAgents:{name}`, `Zabbix:ActiveAgents:{name}` | `ServerActive`, in the same spelling |
 | `AddZabbixActiveProxy(name)` | `Zabbix:Proxies:{name}` | `Server`, in the same spelling |
 | `AddZabbixPassiveAgent(name)`, `AddZabbixPassiveProxy(name)`, `AddZabbixListener(name)` | `Zabbix:PassiveAgents:{name}`, `Zabbix:Proxies:{name}`, `Zabbix:Listeners:{name}` | None: they listen |
+| `AddZabbixConnector()`, `AddZabbixConnector(name)` | `Zabbix:Connector`, `Zabbix:Connectors:{name}` | None: Zabbix posts to it |
 
 - `AddZabbixClient()` registers the unnamed client, which you inject as plain `ZabbixClient`. `AddZabbixClient(name)` registers a
   keyed client: the name is its key, `[FromKeyedServices("prod")] ZabbixClient`. An Aspire integration's `Add…Client(name)`
@@ -89,7 +90,14 @@ builder.AddZabbixPushAgent("web-01").AddMeter("Orders");    // Zabbix:PushAgents
   connection string, the two places the door looked.
 - `AddZabbixClients()`, `AddZabbixWireClients()`, `AddZabbixAgents()` and `AddZabbixProxies()` register every row of their
   sections, each through its door, so each row's connection string applies too. `AddZabbixClients()` also registers the unnamed
-  client when the document has a `Zabbix:Server` row.
+  client when the document has a `Zabbix:Client` row:
+
+  ```csharp
+  builder.AddZabbixClients();        // every row of Zabbix:Clients, and Zabbix:Client
+  builder.AddZabbixWireClients();    // every row of Zabbix:WireClients
+  builder.AddZabbixAgents();         // every row of Zabbix:PushAgents and Zabbix:ActiveAgents
+  ```
+
 - A door adds no health check, traces or metrics. Add them where you add your others, for example
   `builder.Services.AddHealthChecks().AddZabbixPushAgent("web-01")`, and `AddSource` and `AddMeter` with the names in
   `ZabbixTelemetryNames` ([Telemetry](telemetry.md)).
@@ -103,8 +111,8 @@ Every section is a map from a name to one row of options. A row's keys are the o
 
 | Section | Bound by | Options of a row |
 | --- | --- | --- |
-| `Zabbix:Server` | `AddZabbixClient()` on the host builder, and `AddZabbixClients` | `ZabbixClientOptions` of the unnamed client, as a server row |
-| `Zabbix:Servers:{name}` | `AddZabbixClients` | `ZabbixClientOptions`, with a `Resilience` subsection in the shape of `HttpStandardResilienceOptions` |
+| `Zabbix:Client` | `AddZabbixClient()` on the host builder, and `AddZabbixClients` | `ZabbixClientOptions` of the unnamed client, as a named row |
+| `Zabbix:Clients:{name}` | `AddZabbixClients` | `ZabbixClientOptions`, with a `Resilience` subsection in the shape of `HttpStandardResilienceOptions` |
 | `Zabbix:WireClients:{name}` | `AddZabbixWireClients` | `ZabbixWireClientOptions`: the server or proxy, the token, and the `Connection` and `Resilience` subsections |
 | `Zabbix:PushAgents:{name}` | `AddZabbixAgents`, `AddZabbixProxies` | `ZabbixPushAgentOptions` |
 | `Zabbix:PushAgents:{name}:Trapper` | `AddZabbixProxies` only | `ZabbixListenerOptions`: the agent's trapper listener |
@@ -114,6 +122,7 @@ Every section is a map from a name to one row of options. A row's keys are the o
 | `Zabbix:ActiveAgents:{name}:DotNetApplications`, `Zabbix:PassiveAgents:{name}:DotNetApplications` | `AddDotNetApplications(section)` on the agent's builder, from `Community.Zabbix.Agent.DotNet`. No document root calls it. | `ZabbixDotNetApplicationOptions`: `Applications`, `MaxApplications`, `MaxHistograms`, `MaxTimeSeries`, `IncludeDefaultMeters`, `MeterNames`, a `Meters` subsection, and `IncludeCommandLine` ([.NET applications](dotnet-applications.md#configure-it)) |
 | `Zabbix:Proxies:{name}` | `AddZabbixProxies` only | `ZabbixProxyOptions`. `Mode` picks an active (the default) or a passive proxy. |
 | `Zabbix:Listeners:{name}` | `AddZabbixListener(name)` on the host builder only. No root registers a listener, whose answer is code. | `ZabbixListenerOptions` |
+| `Zabbix:Connector`, `Zabbix:Connectors:{name}` | `AddZabbixConnector()` and `AddZabbixConnector(name)` on the host builder only | `ZabbixConnectorOptions`: `BearerToken`, `AllowedPeers`, `AllowAnonymous` ([Listeners](listeners.md)) |
 
 - A root binds only its own sections and leaves the rest alone, so one document can serve several processes.
 - A process that hosts active agents and listeners calls both hosting roots. One that also calls the API adds `AddZabbixClients`.
@@ -244,7 +253,7 @@ builder.Services.AddZabbixPushAgent("edge-01")                         // edge-0
 - Each binding and each verb is one step on the same named options, run in the order you registered them. For a value both set,
   the later step wins. A row's name is the agent's host name unless a step sets `HostName`.
 - A credential given in code and an `ApiToken` or a login in the row are two credentials for one client, and validation refuses the pair.
-- The unnamed client, which is also injected as plain `ZabbixClient`, has its own row, `Zabbix:Server`, beside the map of named ones.
+- The unnamed client, which is also injected as plain `ZabbixClient`, has its own row, `Zabbix:Client`, beside the map of named ones.
 
 ## Keep secrets out of the document
 
@@ -252,8 +261,8 @@ Never commit a token, password, or pre-shared key. Every key of the document has
 and any configuration source binds to the same key:
 
 ```bash
-export Zabbix__Servers__prod__ApiToken="$(cat /run/secrets/zabbix-token)"   # environment variable
-dotnet user-secrets set "Zabbix:Servers:prod:ApiToken" "<token>"           # user secrets, in Development
+export Zabbix__Clients__prod__ApiToken="$(cat /run/secrets/zabbix-token)"   # environment variable
+dotnet user-secrets set "Zabbix:Clients:prod:ApiToken" "<token>"           # user secrets, in Development
 ```
 
 - `Host.CreateApplicationBuilder` reads environment variables after `appsettings.json`, so the variable wins. It reads user secrets in

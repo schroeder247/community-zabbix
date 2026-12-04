@@ -1,6 +1,6 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
-namespace Community.Zabbix.Hosting;
+namespace Community.Zabbix;
 
 /// <summary>
 /// One report from a send loop: what became of a batch, and when. The default value is a value of zeros: no values
@@ -11,12 +11,12 @@ public readonly record struct ZabbixSendProgress
     /// <summary>Initializes a report.</summary>
     /// <param name="outcome">What became of the batch.</param>
     /// <param name="count">How many values it held.</param>
-    /// <param name="at">When, on the loop's clock.</param>
-    public ZabbixSendProgress(ZabbixSendOutcome outcome, int count, DateTimeOffset at)
+    /// <param name="timestamp">When, on the loop's clock.</param>
+    public ZabbixSendProgress(ZabbixSendOutcome outcome, int count, DateTimeOffset timestamp)
     {
         Outcome = outcome;
         Count = count;
-        At = at;
+        Timestamp = timestamp;
     }
 
     /// <summary>Gets what became of the batch.</summary>
@@ -26,16 +26,16 @@ public readonly record struct ZabbixSendProgress
     public int Count { get; init; }
 
     /// <summary>Gets when, on the loop's clock.</summary>
-    public DateTimeOffset At { get; init; }
+    public DateTimeOffset Timestamp { get; init; }
 
-    /// <summary>Gets the report's parts, as a tuple takes them: <c>var (outcome, count, at) = progress</c>.</summary>
+    /// <summary>Gets the report's parts, as a tuple takes them: <c>var (outcome, count, timestamp) = progress</c>.</summary>
     /// <param name="outcome">What became of the batch.</param>
     /// <param name="count">How many values it held.</param>
-    /// <param name="at">When, on the loop's clock.</param>
-    public void Deconstruct(out ZabbixSendOutcome outcome, out int count, out DateTimeOffset at)
+    /// <param name="timestamp">When, on the loop's clock.</param>
+    public void Deconstruct(out ZabbixSendOutcome outcome, out int count, out DateTimeOffset timestamp)
     {
         outcome = Outcome;
         count = Count;
-        at = At;
+        timestamp = Timestamp;
     }
 }

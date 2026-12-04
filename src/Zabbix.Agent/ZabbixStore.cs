@@ -190,7 +190,7 @@ public abstract class ZabbixStore<T> : ChannelWriter<T>, IAsyncEnumerable<T>, IA
     /// when the record may be handed out.
     /// </returns>
     protected ZabbixStoreDropReason? GetExpiryReason(in ZabbixStoreEntry<T> entry)
-        => Policy.MaxAge is { } age && Time.GetUtcNow() - entry.Stored > age ? ZabbixStoreDropReason.Expired
+        => Policy.MaxAge is { } age && Time.GetUtcNow() - entry.Timestamp > age ? ZabbixStoreDropReason.Expired
         : Policy.Discard is { } discard && discard(entry.Record) ? ZabbixStoreDropReason.Discarded
         : null;
 

@@ -153,5 +153,5 @@ public sealed class AdversarialProxyHardeningTests
     [InlineData("proxy \"p\" not found.", "The server refused proxy data: proxy \"p\" not found.")]
     [InlineData(null, "The server refused proxy data: no reason given.")]
     public void A_refusal_is_reported_as_one_sentence(string? info, string message)
-        => Assert.Equal(message, new ZabbixProxyRefusedException("proxy data", info, null).Message);
+        => Assert.Equal(message, ZabbixProxyRefusedException.ForRequest("proxy data", info, null).Message);
 }

@@ -1,5 +1,6 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+using System.Diagnostics;
 using System.Globalization;
 using System.Net;
 using System.Text;
@@ -32,28 +33,52 @@ namespace Community.Zabbix.Testing;
 /// await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("web-01").AddServer(server.EndPoint).Build();
 /// </code>
 /// </example>
+[DebuggerDisplay("{DebuggerDisplay,nq}")]
 public sealed class FakeZabbixServer : IAsyncDisposable
 {
+    private string DebuggerDisplay
+    {
+        get
+        {
+            lock (_gate) return $"FakeZabbixServer: {_items.Count} items, {_received.Count} values";
+        }
+    }
+
     private const int NotSupported = 1;                                                 // ITEM_STATE_NOTSUPPORTED
 
-    private static readonly ReadOnlyMemory<byte> s_unsupported = Encoding.UTF8.GetBytes("""{"response":"failed","info":"unsupported request"}""");
+    private static readonly ReadOnlyMemory<byte> s_unsupported = """{"response":"failed","info":"unsupported request"}"""u8.ToArray();
+    private static readonly ReadOnlyMemory<byte> s_noData = """{"response":"failed","info":"cannot find tag: data"}"""u8.ToArray();
 
     // The clock a value without its own is stamped by, and the trapper's "seconds spent" measured on: the system's, as a
-    // server's is. A test moves the agent's clock, not the server's.
-    private readonly TimeProvider _time = TimeProvider.System;
+    // server's is, unless the test gives one.
+    private readonly TimeProvider _time;
     private readonly ZabbixListener _listener;
     private readonly Lock _gate = new();
     private readonly List<(ulong Id, string HostName, ZabbixItemKey Key, TimeSpan Delay)> _items = [];
     private readonly List<ZabbixValue> _received = [];
     private readonly Dictionary<string, long> _lastIds = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _refused = new(StringComparer.Ordinal);
 
-    /// <summary>Initializes a server that isn't listening yet: <see cref="StartAsync"/> starts it.</summary>
+    /// <summary>Initializes a server on the system's clock that isn't listening yet: <see cref="StartAsync"/> starts it.</summary>
     public FakeZabbixServer()
-        => _listener = ZabbixListener.CreateBuilder()
-            .Listen(IPAddress.Loopback, 0)
-            .AllowPeer(IPAddress.Loopback)
-            .OnRequest(HandleAsync)
-            .Build();
+    {
+        _time = TimeProvider.System;
+        _listener = Listener();
+    }
+
+    /// <summary>
+    /// Initializes a server on <paramref name="timeProvider"/>, which isn't listening yet: a value that carries no clock is
+    /// stamped by it, and the trapper's "seconds spent" is measured on it. A test that moves an agent's clock can move the
+    /// server's with it.
+    /// </summary>
+    /// <param name="timeProvider">The server's clock, such as a <c>FakeTimeProvider</c>.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="timeProvider"/> is <see langword="null"/>.</exception>
+    public FakeZabbixServer(TimeProvider timeProvider)
+    {
+        ArgumentNullException.ThrowIfNull(timeProvider);
+        _time = timeProvider;
+        _listener = Listener();
+    }
 
     /// <summary>Gets where the server listens, for a component's <c>AddServer</c>.</summary>
     /// <value>The loopback address and the port the system picked.</value>
@@ -91,6 +116,22 @@ public sealed class FakeZabbixServer : IAsyncDisposable
         return this;
     }
 
+    /// <summary>
+    /// Refuses <paramref name="hostName"/> from now on, as a server refuses a host it doesn't know: its values, its agent's
+    /// data and its active checks get <c>"response":"failed"</c> with an <c>info</c> that names the host, and nothing it
+    /// sends is taken.
+    /// </summary>
+    /// <param name="hostName">The host, as the agent or sender names it.</param>
+    /// <returns>The server.</returns>
+    /// <exception cref="ArgumentException"><paramref name="hostName"/> is empty.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="hostName"/> is <see langword="null"/>.</exception>
+    public FakeZabbixServer Refuse(string hostName)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(hostName);
+        lock (_gate) _refused.Add(hostName);
+        return this;
+    }
+
     /// <summary>Starts listening, on a loopback port the system picks.</summary>
     /// <param name="cancellationToken">Stops waiting for the listener to bind.</param>
     /// <returns>A task that completes when the server listens: <see cref="EndPoint"/> then says where.</returns>
@@ -99,6 +140,13 @@ public sealed class FakeZabbixServer : IAsyncDisposable
     /// <summary>Stops listening, and closes every connection.</summary>
     /// <returns>A task that completes when the server has stopped.</returns>
     public ValueTask DisposeAsync() => _listener.DisposeAsync();
+
+    private ZabbixListener Listener()
+        => ZabbixListener.CreateBuilder()
+            .Listen(IPAddress.Loopback, 0)
+            .AllowPeer(IPAddress.Loopback)
+            .OnRequest(HandleAsync)
+            .Build();
 
     private ValueTask<ReadOnlyMemory<byte>> HandleAsync(ZabbixRequest request, CancellationToken cancellationToken)
     {
@@ -117,6 +165,7 @@ public sealed class FakeZabbixServer : IAsyncDisposable
         {
             JsonElement root = frame.RootElement;
             string? kind = root.ValueKind == JsonValueKind.Object && root.TryGetProperty("request", out JsonElement named) && named.ValueKind == JsonValueKind.String ? named.GetString() : null;
+            if (Refused(root) is { } refusal) return ValueTask.FromResult(refusal);
             ReadOnlyMemory<byte> reply = kind switch
             {
                 "sender data" or "agent data" => Take(root, started),
@@ -134,7 +183,7 @@ public sealed class FakeZabbixServer : IAsyncDisposable
     private ReadOnlyMemory<byte> Take(JsonElement frame, long started)
     {
         if (!frame.TryGetProperty("data", out JsonElement rows) || rows.ValueKind != JsonValueKind.Array)
-            return Encoding.UTF8.GetBytes("""{"response":"failed","info":"cannot find tag: data"}""");
+            return s_noData;
         string? frameHost = Text(frame, "host");
         string session = Text(frame, "session") ?? string.Empty;
         DateTimeOffset now = _time.GetUtcNow();
@@ -216,6 +265,30 @@ public sealed class FakeZabbixServer : IAsyncDisposable
         }
 
         return buffer.ToArray();
+    }
+
+    // A refusal of a host the server doesn't know, as the trapper refuses one, in the fake's own words: the frame's host, or any row's.
+    private ReadOnlyMemory<byte>? Refused(JsonElement frame)
+    {
+        if (frame.ValueKind != JsonValueKind.Object) return null;
+        lock (_gate)
+        {
+            if (_refused.Count == 0) return null;
+            string? hostName = Text(frame, "host");
+            if ((hostName is null || !_refused.Contains(hostName)) && frame.TryGetProperty("data", out JsonElement rows) && rows.ValueKind == JsonValueKind.Array)
+                hostName = rows.EnumerateArray().Select(row => row.ValueKind == JsonValueKind.Object ? Text(row, "host") : null).FirstOrDefault(name => name is not null && _refused.Contains(name));
+            if (hostName is null || !_refused.Contains(hostName)) return null;
+            using var buffer = new MemoryStream();
+            using (var writer = new Utf8JsonWriter(buffer))
+            {
+                writer.WriteStartObject();
+                writer.WriteString("response", "failed");
+                writer.WriteString("info", $"The fake server refuses the host {hostName}.");
+                writer.WriteEndObject();
+            }
+
+            return buffer.ToArray();
+        }
     }
 
     // A member's text as the trapper reads it: a string, or a number's or a literal's own text.

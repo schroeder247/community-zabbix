@@ -94,12 +94,12 @@ public class ZabbixActiveAgent : ZabbixComponent
     }
 
     /// <summary>
-    /// Starts a builder for the agent of <paramref name="hostName"/>: its servers, its items, and its logging.
+    /// Starts a builder for the agent of <paramref name="name"/>: its servers, its items, and its logging.
     /// </summary>
-    /// <param name="hostName">The agent's name, and the host as the server knows it unless <c>Configure</c> sets another.</param>
+    /// <param name="name">The agent's name, and the host as the server knows it unless <c>Configure</c> sets another.</param>
     /// <returns>A builder whose <see cref="ZabbixActiveAgentBuilder.Build"/> returns the agent.</returns>
-    /// <exception cref="ArgumentException"><paramref name="hostName"/> is empty.</exception>
-    /// <exception cref="ArgumentNullException"><paramref name="hostName"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="name"/> is empty.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="name"/> is <see langword="null"/>.</exception>
     /// <example>
     /// <code language="csharp">
     /// await using ZabbixActiveAgent agent = ZabbixActiveAgent.CreateBuilder("web-01")
@@ -108,7 +108,7 @@ public class ZabbixActiveAgent : ZabbixComponent
     ///     .Build();
     /// </code>
     /// </example>
-    public static ZabbixActiveAgentBuilder CreateBuilder(string hostName) => new(hostName);
+    public static ZabbixActiveAgentBuilder CreateBuilder(string name) => new(name);
 
     /// <summary>What the agent reads when it starts.</summary>
     public ZabbixActiveAgentOptions Options { get; }

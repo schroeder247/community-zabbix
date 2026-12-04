@@ -13,7 +13,8 @@ namespace Community.Zabbix.Tests;
 /// pipeline receives (ADR 0021 §1 and §3). A caller names an exception to catch it, a class of constants to read them, a
 /// verb's class to see the verb, and every type in an entry point's signature: its parameters, the parameters and the
 /// result of a handler it takes (C# makes a lambda type all its parameters once it types one, which a handler with
-/// services does), and their type arguments. The requests stay one level down by ADR 0021 §2.
+/// services does), and their type arguments; and what a root type a caller builds takes in its constructors and holds in its
+/// settable properties, with their type arguments. The requests stay one level down by ADR 0021 §2.
 /// </summary>
 public sealed partial class DesignConformanceTests
 {
@@ -25,7 +26,7 @@ public sealed partial class DesignConformanceTests
     public void The_namespace_rule_finds_an_exception_constants_a_verb_class_and_what_a_handler_names_below_the_root()
     {
         List<string> found = [.. NamedOutsideTheRoot(
-            [typeof(ProbeLayerException), typeof(ProbeNames), typeof(ProbeBuilderExtensions), typeof(ProbeTask), typeof(NamespaceProbeEntries)], "Community.Zabbix.Tests")];
+            [typeof(ProbeLayerException), typeof(ProbeNames), typeof(ProbeBuilderExtensions), typeof(ProbeTask), typeof(NamespaceProbeEntries), typeof(NamespaceProbePage)], "Community.Zabbix.Tests")];
 
         Assert.Contains($"{typeof(ProbeLayerException).FullName}: an exception", found);
         Assert.Contains($"{typeof(ProbeNames).FullName}: a class of constants", found);
@@ -34,6 +35,9 @@ public sealed partial class DesignConformanceTests
         Assert.Contains($"{typeof(ProbeResult).FullName}: named by NamespaceProbeEntries.AddProbe", found);
         Assert.Contains($"{typeof(ProbeOptions).FullName}: named by NamespaceProbeEntries.AddProbe", found);
         Assert.Contains($"{typeof(ProbeRecord).FullName}: named by NamespaceProbeEntries.AddProbe", found);
+        Assert.Contains($"{typeof(ProbeRow).FullName}: named by NamespaceProbePage's constructor", found);
+        Assert.Contains($"{typeof(ProbeProgress).FullName}: named by NamespaceProbePage.Progress", found);
+        Assert.DoesNotContain(found, offender => offender.StartsWith(typeof(ProbeSeen).FullName!, StringComparison.Ordinal));
         Assert.Empty(NamedOutsideTheRoot([typeof(ZabbixClient), typeof(ZabbixApiException), typeof(ZabbixClientServiceCollectionExtensions)], Libraries.RootNamespace));
     }
 
@@ -113,6 +117,22 @@ public sealed partial class DesignConformanceTests
         {
             foreach (Type named in entry.GetParameters().Skip(1).SelectMany(parameter => Named(parameter.ParameterType, 0)).Where(Below))
                 offenders.Add($"{named.FullName}: named by {entry.DeclaringType!.Name}.{entry.Name}");
+        }
+
+        // A root type a caller builds makes the caller write what its constructors take and what its settable properties
+        // hold, with their type arguments: a page's history rows, a context's progress.
+        foreach (Type built in all.Where(type => type.Namespace == root && !(type.IsAbstract && type.IsSealed) && !typeof(Delegate).IsAssignableFrom(type)))
+        {
+            foreach (ConstructorInfo constructor in built.GetConstructors(BindingFlags.Public | BindingFlags.Instance))
+            {
+                foreach (Type named in constructor.GetParameters().SelectMany(parameter => Named(parameter.ParameterType, 0)).Where(Below))
+                    offenders.Add($"{named.FullName}: named by {built.Name}'s constructor");
+            }
+            foreach (PropertyInfo property in built.GetProperties(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly).Where(property => property.SetMethod is { IsPublic: true }))
+            {
+                foreach (Type named in Named(property.PropertyType, 0).Where(Below))
+                    offenders.Add($"{named.FullName}: named by {built.Name}.{property.Name}");
+            }
         }
 
         return offenders.Order(StringComparer.Ordinal);

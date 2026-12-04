@@ -84,7 +84,7 @@ public sealed class TreeTests
         Assert.Equal("web-01", values[0].HostName);
         Assert.Equal(ZabbixItemKey.Parse("system.cpu.load[all,avg1]"), values[0].Key);
         Assert.Equal("0.42", values[0].Value);
-        Assert.Equal(new ZabbixClock(1_700_000_000, 501), values[0].Clock);                 // to the nanosecond, not the tick
+        Assert.Equal(new ZabbixClock(1_700_000_000, 501), values[0].Instant);                 // to the nanosecond, not the tick
     }
 
     [Fact]
@@ -187,8 +187,8 @@ public sealed class TreeTests
         List<ZabbixValue> history = await tree.Server.Hosts["web-01"].GetHistoryAsync(DateTimeOffset.FromUnixTimeSeconds(S - 1), cancellationToken: TestContext.Current.CancellationToken).ToListAsync(cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.Equal(6000 + 20 + 10, history.Count);
-        Assert.Equal(history.Count, history.Select(value => (value.Key, value.Clock)).Distinct().Count());             // each row exactly once
-        Assert.Equal(history.Select(value => value.Clock).Order(), history.Select(value => value.Clock));               // one time line across value types
+        Assert.Equal(history.Count, history.Select(value => (value.Key, value.Instant)).Distinct().Count());             // each row exactly once
+        Assert.Equal(history.Select(value => value.Instant).Order(), history.Select(value => value.Instant));               // one time line across value types
         JsonElement whole = tree.Api.ParamsOf("history.get").Single(call => call.TryGetProperty("time_till", out _));
         Assert.Equal((S, S), (whole.GetProperty("time_from").GetInt64(), whole.GetProperty("time_till").GetInt64()));
         Assert.False(whole.TryGetProperty("limit", out _));                                                           // the saturated second, read whole

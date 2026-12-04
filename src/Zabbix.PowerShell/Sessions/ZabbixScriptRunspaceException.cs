@@ -19,14 +19,14 @@ public sealed class ZabbixScriptRunspaceException : RuntimeException, IZabbixErr
 
     /// <summary>Creates the exception with a message.</summary>
     /// <param name="message">The error's message.</param>
-    public ZabbixScriptRunspaceException(string message) : base(message)
+    public ZabbixScriptRunspaceException(string? message) : base(message)
     {
     }
 
     /// <summary>A scriptblock's error stream carried a failure.</summary>
     /// <param name="message">The error's message.</param>
     /// <param name="innerException">The underlying exception, when the error record carried one.</param>
-    public ZabbixScriptRunspaceException(string message, Exception? innerException) : base(message, innerException)
+    public ZabbixScriptRunspaceException(string? message, Exception? innerException) : base(message, innerException)
     {
     }
 

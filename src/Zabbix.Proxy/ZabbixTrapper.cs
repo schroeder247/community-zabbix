@@ -2,7 +2,6 @@
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.Diagnostics.Metrics;
 using System.Globalization;
-using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Threading.Channels;
@@ -91,7 +90,7 @@ internal sealed partial class ZabbixTrapperJson : JsonSerializerContext
 /// </remarks>
 public sealed class ZabbixTrapper
 {
-    private static readonly ReadOnlyMemory<byte> s_notATrapperRequest = Encoding.UTF8.GetBytes("""{"response":"failed","info":"the request is not sender data"}""");
+    private static readonly ReadOnlyMemory<byte> s_notATrapperRequest = """{"response":"failed","info":"the request is not sender data"}"""u8.ToArray();
 
     /// <summary>The counter of values a trapper took or refused, tagged <see cref="OutcomeTag"/>.</summary>
     public const string ValuesInstrument = ZabbixTelemetryNames.Instruments.ListenerTrapperValues;

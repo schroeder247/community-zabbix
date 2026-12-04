@@ -5471,9 +5471,9 @@ Community.Zabbix.PowerShell.Sessions.ZabbixGetSessionLogCmdlet.Tail.get -> int?
 Community.Zabbix.PowerShell.Sessions.ZabbixGetSessionLogCmdlet.Tail.set -> void
 Community.Zabbix.PowerShell.Sessions.ZabbixScriptRunspaceException
 Community.Zabbix.PowerShell.Sessions.ZabbixScriptRunspaceException.ZabbixScriptRunspaceException() -> void
-Community.Zabbix.PowerShell.Sessions.ZabbixScriptRunspaceException.ZabbixScriptRunspaceException(string! message) -> void
-Community.Zabbix.PowerShell.Sessions.ZabbixScriptRunspaceException.ZabbixScriptRunspaceException(string! message, System.Exception? innerException) -> void
 Community.Zabbix.PowerShell.Sessions.ZabbixScriptRunspaceException.ZabbixScriptRunspaceException(string! message, System.Exception? innerException, System.Management.Automation.ErrorRecord! errorRecord) -> void
+Community.Zabbix.PowerShell.Sessions.ZabbixScriptRunspaceException.ZabbixScriptRunspaceException(string? message) -> void
+Community.Zabbix.PowerShell.Sessions.ZabbixScriptRunspaceException.ZabbixScriptRunspaceException(string? message, System.Exception? innerException) -> void
 Community.Zabbix.PowerShell.Sessions.ZabbixSessionCmdlet
 Community.Zabbix.PowerShell.Sessions.ZabbixStopSessionCmdlet
 Community.Zabbix.PowerShell.ZabbixAdditionalFieldsAdapter
@@ -5521,9 +5521,8 @@ Community.Zabbix.PowerShell.ZabbixNewCmdlet<TEntity>.InputObject.set -> void
 Community.Zabbix.PowerShell.ZabbixParameterException
 Community.Zabbix.PowerShell.ZabbixParameterException.ErrorId.get -> string!
 Community.Zabbix.PowerShell.ZabbixParameterException.ZabbixParameterException() -> void
-Community.Zabbix.PowerShell.ZabbixParameterException.ZabbixParameterException(string! errorId, string! parameter, string! message) -> void
-Community.Zabbix.PowerShell.ZabbixParameterException.ZabbixParameterException(string! message) -> void
-Community.Zabbix.PowerShell.ZabbixParameterException.ZabbixParameterException(string! message, System.Exception! innerException) -> void
+Community.Zabbix.PowerShell.ZabbixParameterException.ZabbixParameterException(string? message) -> void
+Community.Zabbix.PowerShell.ZabbixParameterException.ZabbixParameterException(string? message, System.Exception? innerException) -> void
 Community.Zabbix.PowerShell.ZabbixRecordConverter
 Community.Zabbix.PowerShell.ZabbixRecordConverter.ZabbixRecordConverter() -> void
 Community.Zabbix.PowerShell.ZabbixReference<TEntity>
@@ -6537,6 +6536,7 @@ static Community.Zabbix.PowerShell.Commands.ZabbixApiInfo.operator !=(Community.
 static Community.Zabbix.PowerShell.Commands.ZabbixApiInfo.operator ==(Community.Zabbix.PowerShell.Commands.ZabbixApiInfo? left, Community.Zabbix.PowerShell.Commands.ZabbixApiInfo? right) -> bool
 static Community.Zabbix.PowerShell.Diagnostics.ZabbixSessionLogEntry.operator !=(Community.Zabbix.PowerShell.Diagnostics.ZabbixSessionLogEntry? left, Community.Zabbix.PowerShell.Diagnostics.ZabbixSessionLogEntry? right) -> bool
 static Community.Zabbix.PowerShell.Diagnostics.ZabbixSessionLogEntry.operator ==(Community.Zabbix.PowerShell.Diagnostics.ZabbixSessionLogEntry? left, Community.Zabbix.PowerShell.Diagnostics.ZabbixSessionLogEntry? right) -> bool
+static Community.Zabbix.PowerShell.ZabbixParameterException.ForParameter(string! errorId, string! parameter, string! message) -> Community.Zabbix.PowerShell.ZabbixParameterException!
 static Community.Zabbix.PowerShell.ZabbixReference<TEntity>.ById(ulong id) -> Community.Zabbix.PowerShell.ZabbixReference<TEntity>!
 static Community.Zabbix.PowerShell.ZabbixReference<TEntity>.ByName(string! name) -> Community.Zabbix.PowerShell.ZabbixReference<TEntity>!
 static Community.Zabbix.PowerShell.ZabbixReference<TEntity>.Of(TEntity entity) -> Community.Zabbix.PowerShell.ZabbixReference<TEntity>!

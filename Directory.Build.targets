@@ -81,8 +81,8 @@ Evaluated AFTER each project body: the conditions here read what the project dec
        that isn't listed here and on a listed line that went away. -->
   <PropertyGroup>
     <ZabbixObliviousApi>
-      ~override Community.Zabbix.Hosting.ZabbixSendProgress.Equals(object obj) -&gt; bool
-      ~override Community.Zabbix.Hosting.ZabbixSendProgress.ToString() -&gt; string
+      ~override Community.Zabbix.ZabbixSendProgress.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixSendProgress.ToString() -&gt; string
       ~override Community.Zabbix.ZabbixRequest.Equals(object obj) -&gt; bool
       ~override Community.Zabbix.ZabbixRequest.ToString() -&gt; string
       ~override Community.Zabbix.ZabbixProxyConfigurationVerdict.Equals(object obj) -&gt; bool

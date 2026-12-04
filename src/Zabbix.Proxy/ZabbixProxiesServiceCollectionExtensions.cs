@@ -17,7 +17,7 @@ public static class ZabbixProxiesServiceCollectionExtensions
     private const string ModeKey = "Mode";
 
     /// <summary>
-    /// Registers every agent, agent-nested trapper, passive agent and proxy <paramref name="document"/> declares, by name,
+    /// Registers every agent, agent-nested trapper, passive agent and proxy <paramref name="configuration"/> declares, by name,
     /// bound to its own subsection. A proxy row is wired to
     /// <see cref="ZabbixActiveProxyServiceCollectionExtensions.AddZabbixActiveProxy"/> or
     /// <see cref="ZabbixPassiveProxyServiceCollectionExtensions.AddZabbixPassiveProxy"/> by its own <c>Mode</c> key,
@@ -25,7 +25,7 @@ public static class ZabbixProxiesServiceCollectionExtensions
     /// document never says which verb, only which mode, exactly as the proxy's own configuration file would.
     /// </summary>
     /// <param name="services">The container.</param>
-    /// <param name="document">
+    /// <param name="configuration">
     /// The <c>Zabbix</c> section, or the host's whole configuration (<c>builder.Configuration</c>): a configuration that
     /// holds none of the document's maps but a <see cref="ZabbixConfigurationSections.Section"/> is read from that section, as the
     /// other roots read it.
@@ -34,12 +34,12 @@ public static class ZabbixProxiesServiceCollectionExtensions
     /// The active agents' section is bound by <see cref="ZabbixAgentsServiceCollectionExtensions.AddZabbixAgents"/> only: a
     /// host of both calls both roots.
     /// </remarks>
-    public static IServiceCollection AddZabbixProxies(this IServiceCollection services, IConfiguration document)
+    public static IServiceCollection AddZabbixProxies(this IServiceCollection services, IConfiguration configuration)
     {
         ArgumentNullException.ThrowIfNull(services);
-        ArgumentNullException.ThrowIfNull(document);
+        ArgumentNullException.ThrowIfNull(configuration);
 
-        document = ZabbixAgentsServiceCollectionExtensions.DocumentOf(document);
+        IConfiguration document = ZabbixAgentsServiceCollectionExtensions.DocumentOf(configuration);
         services.AddZabbixAgentSection(document);
 
         foreach (IConfigurationSection agent in document.GetSection(ZabbixConfigurationSections.PushAgents).GetChildren())

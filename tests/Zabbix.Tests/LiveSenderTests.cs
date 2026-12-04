@@ -45,7 +45,7 @@ public sealed class LiveSenderTests
         List<ZabbixValue> tree = [];
         await foreach (ZabbixValue v in scope.Server.Hosts[host.Host].Items["zbxtest.text"].GetHistoryAsync(DateTimeOffset.FromUnixTimeSeconds(second), cancellationToken: TestContext.Current.CancellationToken))
             tree.Add(v);
-        Assert.Equal([values[0].Clock, values[1].Clock], tree.Select(v => v.Clock));
+        Assert.Equal([values[0].Instant, values[1].Instant], tree.Select(v => v.Instant));
         Assert.Equal([values[0].Value, values[1].Value], tree.Select(v => v.Value));
         Assert.All(tree, v => Assert.Equal(host.Host, v.HostName));
     }

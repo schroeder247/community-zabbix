@@ -309,7 +309,7 @@ public class ZabbixWireClient : IDisposable, IAsyncDisposable
     // A typed read's value, or why the agent doesn't support the key.
     private static T Typed<T>(ZabbixItemKey<T> key, ZabbixAgentAnswer answer)
         where T : ISpanParsable<T>
-        => answer is { IsSupported: true, Value: { } value } ? key.ParseValue(value) : throw new ZabbixItemNotSupportedException(key.Key, answer.Error);
+        => answer is { IsSupported: true, Value: { } value } ? key.ParseValue(value) : throw ZabbixItemNotSupportedException.ForKey(key.Key, answer.Error);
 
     /// <summary>
     /// <c>zabbix.stats</c>: the internal statistics of the server or proxy, the values of its <c>zabbix[...]</c> items

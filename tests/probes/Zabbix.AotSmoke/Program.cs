@@ -546,11 +546,11 @@ Microsoft.AspNetCore.Builder.WebApplicationBuilder doors = Microsoft.AspNetCore.
 doors.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
 {
     ["ConnectionStrings:smoke"] = "Endpoint=http://127.0.0.1:9/;ApiToken=" + new string('a', 64),
-    ["Zabbix:Server:Endpoint"] = "http://127.0.0.1:9/",
-    ["Zabbix:Servers:east:Endpoint"] = "http://127.0.0.1:9/",
-    ["Zabbix:Servers:east:Resilience:Retry:MaxRetryAttempts"] = "1",
-    ["Zabbix:Servers:west:Endpoint"] = "http://127.0.0.1:9/",
-    ["Zabbix:Servers:west:Timeouts:host.get"] = "00:00:30",
+    ["Zabbix:Client:Endpoint"] = "http://127.0.0.1:9/",
+    ["Zabbix:Clients:east:Endpoint"] = "http://127.0.0.1:9/",
+    ["Zabbix:Clients:east:Resilience:Retry:MaxRetryAttempts"] = "1",
+    ["Zabbix:Clients:west:Endpoint"] = "http://127.0.0.1:9/",
+    ["Zabbix:Clients:west:Timeouts:host.get"] = "00:00:30",
     ["Probe:faked:ApplicationName"] = "aot-smoke",
 });
 doors.AddZabbixClient("smoke");

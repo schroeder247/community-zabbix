@@ -12,7 +12,7 @@ namespace ItemPlugin;
 public sealed class UptimePlugin : ZabbixPluginEntry
 {
     /// <inheritdoc/>
-    public override void Register(IZabbixItemsBuilder items, IConfiguration settings)
+    public override void Register(IZabbixItemsBuilder items, IConfiguration section)
         => items.AddItems(new UptimeItems(TimeProvider.System));
 }
 

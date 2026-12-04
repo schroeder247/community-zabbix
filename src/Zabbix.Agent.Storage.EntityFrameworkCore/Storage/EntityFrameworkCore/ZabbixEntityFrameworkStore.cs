@@ -159,7 +159,7 @@ public sealed class ZabbixEntityFrameworkStore<T> : ZabbixPersistentStore<T> whe
         for (int i = 0; i < records.Count; i++)
         {
             entries[i] = context.Records.Add(records[i].Record);
-            entries[i].Property<long>(RecordContext<T>.StoredKey).CurrentValue = records[i].Stored.UtcTicks;
+            entries[i].Property<long>(RecordContext<T>.StoredKey).CurrentValue = records[i].Timestamp.UtcTicks;
         }
         await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return [.. entries.Select(entry => entry.Property<long>(RecordContext<T>.SeqKey).CurrentValue)];

@@ -2,7 +2,7 @@
 Community.Zabbix.ZabbixPluginBuilderExtensions
 Community.Zabbix.ZabbixPluginBuilderExtensions.extension<TBuilder>(TBuilder)
 Community.Zabbix.ZabbixPluginBuilderExtensions.extension<TBuilder>(TBuilder).AddPlugins(Community.Zabbix.ZabbixPluginOptions! options) -> TBuilder
-Community.Zabbix.ZabbixPluginBuilderExtensions.extension<TBuilder>(TBuilder).AddPlugins(Community.Zabbix.ZabbixPluginOptions! options, Microsoft.Extensions.Configuration.IConfiguration! settings) -> TBuilder
+Community.Zabbix.ZabbixPluginBuilderExtensions.extension<TBuilder>(TBuilder).AddPlugins(Community.Zabbix.ZabbixPluginOptions! options, Microsoft.Extensions.Configuration.IConfiguration! configuration) -> TBuilder
 Community.Zabbix.ZabbixPluginBuilderExtensions.extension<TBuilder>(TBuilder).AddPlugins(Microsoft.Extensions.Configuration.IConfiguration! configuration) -> TBuilder
 Community.Zabbix.ZabbixPluginOptions
 Community.Zabbix.ZabbixPluginOptions.Assemblies.get -> System.Collections.Generic.IList<string!>!
@@ -10,5 +10,5 @@ Community.Zabbix.ZabbixPluginOptions.Path.get -> string?
 Community.Zabbix.ZabbixPluginOptions.Path.set -> void
 Community.Zabbix.ZabbixPluginOptions.ZabbixPluginOptions() -> void
 static Community.Zabbix.ZabbixPluginBuilderExtensions.AddPlugins<TBuilder>(this TBuilder builder, Community.Zabbix.ZabbixPluginOptions! options) -> TBuilder
-static Community.Zabbix.ZabbixPluginBuilderExtensions.AddPlugins<TBuilder>(this TBuilder builder, Community.Zabbix.ZabbixPluginOptions! options, Microsoft.Extensions.Configuration.IConfiguration! settings) -> TBuilder
+static Community.Zabbix.ZabbixPluginBuilderExtensions.AddPlugins<TBuilder>(this TBuilder builder, Community.Zabbix.ZabbixPluginOptions! options, Microsoft.Extensions.Configuration.IConfiguration! configuration) -> TBuilder
 static Community.Zabbix.ZabbixPluginBuilderExtensions.AddPlugins<TBuilder>(this TBuilder builder, Microsoft.Extensions.Configuration.IConfiguration! configuration) -> TBuilder

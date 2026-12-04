@@ -1,6 +1,7 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.Text.Json;
+using System.Text.Json.Serialization.Metadata;
 
 namespace Community.Zabbix.Testing;
 
@@ -13,6 +14,27 @@ public sealed record ZabbixApiCall
 
     /// <summary>Gets the call's <c>params</c>, as the client wrote them; undefined when the call carried none.</summary>
     public required JsonElement Parameters { get; init; }
+
+    /// <summary>
+    /// Reads the call's parameters as the request record the client wrote them from, such as <c>ZabbixHostGetParameters</c>,
+    /// so a test compares typed fields and not wire names.
+    /// </summary>
+    /// <typeparam name="T">The request record: a type of the API model <see cref="ZabbixJson.Options"/> reads.</typeparam>
+    /// <returns>The parameters, read through <see cref="ZabbixJson.Options"/>.</returns>
+    /// <exception cref="InvalidOperationException">The call carried no parameters.</exception>
+    /// <exception cref="NotSupportedException"><typeparamref name="T"/> isn't a type <see cref="ZabbixJson.Options"/> can read.</exception>
+    /// <exception cref="JsonException">The parameters aren't a <typeparamref name="T"/>.</exception>
+    /// <example>
+    /// <code language="csharp">
+    /// ZabbixHostGetParameters get = api.Calls.Single(call => call.Method == ZabbixApiMethod.HostGet).ParametersAs&lt;ZabbixHostGetParameters&gt;();
+    /// </code>
+    /// </example>
+    public T ParametersAs<T>()
+    {
+        if (Parameters.ValueKind == JsonValueKind.Undefined) throw new InvalidOperationException($"The {Method} call carried no parameters.");
+        var info = (JsonTypeInfo<T>)ZabbixJson.Options.GetTypeInfo(typeof(T));
+        return Parameters.Deserialize(info) ?? throw new JsonException($"The {Method} call's parameters are null.");
+    }
 
     /// <summary>Whether <paramref name="other"/> is a call of the same method with the same parameters.</summary>
     /// <param name="other">The other call.</param>

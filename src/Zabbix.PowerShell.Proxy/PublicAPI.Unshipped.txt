@@ -16,7 +16,7 @@ Community.Zabbix.PowerShell.Commands.GetZbxPassiveProxyCommand.Name.set -> void
 Community.Zabbix.PowerShell.Commands.GetZbxPassiveProxyLogCommand
 Community.Zabbix.PowerShell.Commands.GetZbxPassiveProxyLogCommand.GetZbxPassiveProxyLogCommand() -> void
 Community.Zabbix.PowerShell.Commands.NewZbxProxyDataCommand
-Community.Zabbix.PowerShell.Commands.NewZbxProxyDataCommand.History.get -> Community.Zabbix.Proxy.ZabbixProxyHistoryItem![]?
+Community.Zabbix.PowerShell.Commands.NewZbxProxyDataCommand.History.get -> Community.Zabbix.ZabbixProxyHistoryItem![]?
 Community.Zabbix.PowerShell.Commands.NewZbxProxyDataCommand.History.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxProxyDataCommand.More.get -> System.Management.Automation.SwitchParameter
 Community.Zabbix.PowerShell.Commands.NewZbxProxyDataCommand.More.set -> void
@@ -78,7 +78,7 @@ Community.Zabbix.PowerShell.Commands.RegisterZbxPassiveProxyDataProviderCommand.
 Community.Zabbix.PowerShell.Commands.RegisterZbxPassiveProxyStatsProviderCommand
 Community.Zabbix.PowerShell.Commands.RegisterZbxPassiveProxyStatsProviderCommand.RegisterZbxPassiveProxyStatsProviderCommand() -> void
 Community.Zabbix.PowerShell.Commands.SendZbxProxyDataCommand
-Community.Zabbix.PowerShell.Commands.SendZbxProxyDataCommand.History.get -> Community.Zabbix.Proxy.ZabbixProxyHistoryItem![]!
+Community.Zabbix.PowerShell.Commands.SendZbxProxyDataCommand.History.get -> Community.Zabbix.ZabbixProxyHistoryItem![]!
 Community.Zabbix.PowerShell.Commands.SendZbxProxyDataCommand.History.set -> void
 Community.Zabbix.PowerShell.Commands.SendZbxProxyDataCommand.MaximumRetryCount.get -> int
 Community.Zabbix.PowerShell.Commands.SendZbxProxyDataCommand.MaximumRetryCount.set -> void

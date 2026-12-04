@@ -43,8 +43,9 @@ internal sealed class RecordContext<T>(DbContextOptions<RecordContext<T>> option
         entity.Property<long>(StoredKey);
         if (typeof(T) == typeof(ZabbixValue))
         {
-            entity.Ignore(nameof(ZabbixValue.Time));
-            entity.Property<ZabbixClock>(nameof(ZabbixValue.Clock));
+            entity.Ignore(nameof(ZabbixValue.Clock));
+            // The column keeps the name a table written before has: Clock, the wire's instant.
+            entity.Property<ZabbixClock>(nameof(ZabbixValue.Instant)).HasColumnName("Clock");
         }
     }
 

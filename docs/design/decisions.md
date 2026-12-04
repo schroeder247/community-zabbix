@@ -229,8 +229,8 @@ indexer must not do I/O, and minting costs no call.
 ### A client's name is its key
 
 `AddZabbixClient(name)` on the host builder and on a service collection registers a keyed client: the name is its key, its row
-(`Zabbix:Servers:{name}`) and its connection string. The unnamed client, `AddZabbixClient()`, is the plain `ZabbixClient`, with
-its own row, `Zabbix:Server`, and connection string, `ConnectionStrings:Zabbix`. An Aspire integration spells it the other way
+(`Zabbix:Clients:{name}`) and its connection string. The unnamed client, `AddZabbixClient()`, is the plain `ZabbixClient`, with
+its own row, `Zabbix:Client`, and connection string, `ConnectionStrings:Zabbix`. An Aspire integration spells it the other way
 (`Add…Client(connectionName)` registers the plain type, `AddKeyed…Client(name)` the keyed one); the SDK keeps one meaning for a
 name across both doors and the factory, `IZabbixClientFactory.CreateClient(name)`, so a name never means "the plain type" in one
 place and "a key" in another.
@@ -663,6 +663,44 @@ guidance](https://learn.microsoft.com/dotnet/standard/library-guidance/strong-na
 Framework consumers; these libraries target net10.0 only, where the runtime neither validates nor uses the signature.
 *The trigger to revisit:* a .NET Framework or .NET Standard target. If a key is ever added it never changes.
 
+### Package identity: an unreserved prefix, and nuget.org's signature with provenance
+
+The `Community.Zabbix` id prefix is not reserved on nuget.org. [ID prefix
+reservation](https://learn.microsoft.com/nuget/nuget-org/id-prefix-reservation) is granted by nuget.org on request to an
+owner it can identify, and this project has not asked for it; until it does, a package id that starts `Community.Zabbix`
+says nothing about who published it, and the owner on nuget.org does.
+
+The packages are not author-signed. nuget.org adds its [repository
+signature](https://learn.microsoft.com/nuget/reference/signed-packages-reference) to every package it accepts, so a
+consumer's [trust policy](https://learn.microsoft.com/nuget/consume-packages/installing-signed-packages) can require the
+nuget.org repository and this project's owner (`trustedSigners`, a `repository` with `owners`). What an author signature
+would add, a statement from the publisher that survives a copy to another feed, the release gives as a build-provenance
+attestation instead: every package, SBOM, module zip and template of a release is attested by the workflow that built it
+(`release.yml`, `actions/attest-build-provenance`), and `gh attestation verify <file> --repo <owner>/community-zabbix`
+checks it. [Trusted Publishing](https://learn.microsoft.com/nuget/nuget-org/trusted-publishing) means no long-lived key
+can publish in the project's name. *The trigger to revisit:* a code-signing certificate the project can hold, a consumer
+that requires author signatures, or the prefix reservation, asked for before the first stable release if nuget.org grants it
+to a project of this kind. `tools/Test-ZbxReleaseVersion.ps1` refuses a release whose decisions lack this section.
+
+### Internals shared across the family are pinned, not tracked
+
+Twelve `InternalsVisibleTo` pairs cross packages (`Zabbix.Abstractions` to `Zabbix.Api`, `Zabbix.Sdk`, `Zabbix.Wire`,
+`Zabbix.Agent`, `Zabbix.Proxy`, `Zabbix.Agent.Storage.EntityFrameworkCore` and `Zabbix.Agent.DotNet`; `Zabbix.Api` to
+`Zabbix.Sdk`; `Zabbix.Wire` to `Zabbix.Agent` and `Zabbix.Proxy`; `Zabbix.Agent` to `Zabbix.Proxy` and
+`Zabbix.Agent.DotNet`), and 1.0 keeps them. An internal member seen through `InternalsVisibleTo` "can introduce breaking
+changes" ([version and update
+considerations](https://learn.microsoft.com/dotnet/csharp/whats-new/version-update-considerations#introducing-breaking-changes-in-your-libraries))
+when the two assemblies can be mixed across versions. Here they can't: the `ZabbixExactFamilyVersions` target in
+`Directory.Build.targets` writes every `ProjectReference` dependency as `[version]`, so NuGet resolves one release of the
+whole family or fails, and the PowerShell modules ship the family they were built with. An internal change therefore only
+ever meets the assemblies built with it, which is what the guidance protects. `InternalAPI.*.txt` files (RS0051 to RS0061)
+would list every internal member of the granting assemblies for review, and are not added: the pin is the contract, and the
+list would review what no consumer can see. *The trigger to revisit:* a package that must version apart from the family (a
+consumer asking for `Community.Zabbix.Wire` without the matching `Community.Zabbix.Abstractions`); the pairs it reaches are
+then made public API or shared source first, as the clock's exact form (`ZabbixClock`) would be. `Zabbix.Api` to
+`Zabbix.Sdk` can't become shared source: the SDK's System.Text.Json context instantiates the converters the API's records
+name, and a second copy is a second type of the same name (`CS0436`).
+
 ### Dependency floors move for a reason
 
 A package's dependency versions are the floor every consumer inherits. [The dependency
@@ -672,6 +710,11 @@ which `NuGetAudit` reports) or an API the code starts to use, never only because
 Microsoft.Extensions 10.0.x line (the runtime's) and the 10.x line (dotnet/extensions: Resilience, Telemetry,
 Compliance) move together with EF Core's 10.0.x, because each 10.x release depends on the matching 10.0.x. Test projects
 may run on newer versions than the floor through `VersionOverride`, so the suite still sees current behaviour.
+
+The floors today, 10.0.12 and 10.10.0, are the servicing releases that were current when the first alpha was cut; no lower
+floor has been measured. The PowerShell modules run on the runtime of PowerShell 7.6, .NET 10.0.12, so a lower
+`System.Text.Json` floor gains a module nothing. Before 1.0 the floors are either lowered to the lowest release that builds and
+passes both suites, or each kept with a measured reason here; until then `Directory.Packages.props` points here.
 
 ### Transitive packages are locked, not pinned
 
@@ -966,7 +1009,7 @@ one deletes its line in the same commit, and follows the compatibility rules abo
 | --- | --- | --- |
 | public constructors of `Zabbix.Agent` take default arguments: the bundled items' classes (`ZabbixFileItems`, `ZabbixFileSystemItems`, `ZabbixNetworkItems`, `ZabbixProcessItems`, `ZabbixSystemItems`, `ZabbixWebItems`); the stores, the agent and proxy classes, the listener's pieces, `ZabbixComponentHealthCheck`, `ZabbixProxyUplink` and `ZabbixItemAssignment` take overloads | "DO use member overloading rather than defining members with default arguments" and "DO make only the longest overload virtual" ([member overloading](https://learn.microsoft.com/dotnet/standard/design-guidelines/member-overloading)); a default is compiled into the caller | each constructor's shorter forms become overloads that call the longest, and `Zabbix.Agent` joins the libraries `No_public_constructor_of_a_client_library_takes_a_default_argument` reads |
 | the item-key catalogue's factories take default arguments (`ZabbixItemKeys.Cpu.Load(scope = All, window = OneMinute)` and some sixty more): an argument left at its default stays out of the key, so the server applies its own default | "DO use member overloading rather than defining members with default arguments" ([member overloading](https://learn.microsoft.com/dotnet/standard/design-guidelines/member-overloading)); a default is compiled into the caller | each factory's shorter forms become overloads that call the longest, still leaving an omitted parameter out of the key, and `ZabbixItemKeys` leaves the types `No_public_method_of_a_client_library_takes_a_default_argument_but_its_token` passes over |
-| 41 `InternalsVisibleTo` pairs, twelve of them between NuGet packages that version separately (`Zabbix.Abstractions` to `Zabbix.Api`, `Zabbix.Sdk`, `Zabbix.Wire`, `Zabbix.Agent`, `Zabbix.Proxy`, `Zabbix.Agent.Storage.EntityFrameworkCore` and `Zabbix.Agent.DotNet`; `Zabbix.Api` to `Zabbix.Sdk`; `Zabbix.Wire` to `Zabbix.Agent` and `Zabbix.Proxy`; `Zabbix.Agent` to `Zabbix.Proxy` and `Zabbix.Agent.DotNet`). The three latest share: the EF store, the clock's exact form (`ZabbixClock`, `ZabbixValue.Clock`, and its Unix nanoseconds both ways); `Zabbix.Agent.DotNet`, twelve of `Zabbix.Agent`'s internals (`ZabbixMeterNaming`, `ZabbixMeterListener` and the interval, instrument, series, role and kind types it hands out, `ZabbixMeterOptionsValidator`, `ZabbixItemSet` and `ZabbixItemException`) and two of `Zabbix.Abstractions`' (`ZabbixLogSampling`, `ZabbixPlatform`) | internal members seen through `InternalsVisibleTo` "can introduce breaking changes" ([version and update considerations](https://learn.microsoft.com/dotnet/csharp/whats-new/version-update-considerations#introducing-breaking-changes-in-your-libraries)) | make the shared plumbing public (reviewed surface) or shared source compiled into each package: for the latest three, the clock's exact form (a public `ZabbixValue.UnixNanoseconds`, or a value converter in `Zabbix.Abstractions`) and the meter rules that make keys. Until then the family's versions are pinned exactly at pack time: the `ZabbixExactFamilyVersions` target in `Directory.Build.targets` rewrites every `ProjectReference` dependency as `[version]` after NuGet's `_GetProjectReferenceVersions`, so no NuGet consumer resolves a mixed set (the PowerShell modules are the row below; [ADR 0004](../adr/0004-conventions.md), amendment). `Zabbix.Api` to `Zabbix.Sdk` cannot become shared source: the SDK's System.Text.Json source-generated context instantiates the API's converters named by the records' `[JsonConverter]` attributes, and a second copy of a converter in the SDK is a second type of the same name (`CS0436`) |
+| 40 once-only flags (disposed, started, stopped) are `int` fields set with `Interlocked.Exchange(ref flag, 1)` or `CompareExchange(ref flag, 1, 0)`, in every package; each is correct, and the telemetry classes hold some of them | since .NET 9 `Interlocked.Exchange` and `CompareExchange` take any primitive or enum, so a flag can be the `bool` it means ([what's new in .NET 9 libraries](https://learn.microsoft.com/dotnet/core/whats-new/dotnet-9/libraries)) | after 1.0, as it changes no behaviour or API: each flag a `bool` with the generic `Interlocked.Exchange<T>`/`CompareExchange<T>`, in one change across the packages, and a source conformance test that no `Interlocked` call takes a literal `1` |
 | the PowerShell modules load every dependency, the implementation-only ones (BouncyCastle, Polly, OpenTelemetry, the caching and resilience packages) included, into the default load context, so an older copy another module loaded first fails `Import-Module Community.Zabbix` (`FileLoadException`) or, for an older release under the same assembly version, is refused by the import's file-version check | "load your module's dependencies into a custom `AssemblyLoadContext`" so they cannot conflict with another module's ([resolving PowerShell module assembly dependency conflicts](https://learn.microsoft.com/powershell/scripting/dev-cross-plat/resolving-dependency-conflicts)) | split each module into a thin cmdlet assembly in the default context and an engine assembly in a module-owned `AssemblyLoadContext` that holds the implementation-only set; the `Microsoft.Extensions.*` types on the SDK's public surface (`ILogger`, `IServiceProvider`) cannot move, so the seam is the SDK boundary, and the siblings' `ZabbixModuleDependencies` resolver moves into that context. `ProcessTests` pins the current behaviour (docs/KNOWN-LIMITATIONS.md, "Shared assemblies across modules, measured") |
 | the lab's images are pinned by digest and each pod names its `tools/zabbix-sources.lock` release (`SourceConformanceTests`), but nothing asks the running server for its version | "the model's provenance is a file in the repository" ([ADR 0006](../adr/0006-protocol-split.md), section 6); a test that claims a version should observe it ([integration tests](https://learn.microsoft.com/dotnet/core/testing/#integration-tests)) | `lab.sh status` or the first live test compares `apiinfo.version` and the server's reported build with the lock line for its pod |
 | the property tests (`PropertyTests`, CsCheck) cover the item key, the frame reader, the server-active list, the update interval, the clock, the record converter and the PSK; the allowed-peer list, `ZabbixProxyConfiguration.Merge` against an oracle, the item-key redactor and the node and component-version formats have examples only, and no parser is fuzzed coverage-guided | "write tests that cover the input space, not one example" ([unit testing best practices](https://learn.microsoft.com/dotnet/core/testing/unit-testing-best-practices)); property-based tests ([CsCheck](https://github.com/AnthonyLloyd/CsCheck)) and coverage-guided fuzzing ([SharpFuzz](https://github.com/Metalnem/sharpfuzz)) | a CsCheck property each for `ZabbixAllowedPeers` (`Parse(x.ToString())` equals `x`, `Contains` agrees with `IPNetwork.Contains`), `ZabbixProxyConfiguration.Merge` (a full snapshot then a delta equals the delta applied by id), the redactor (the name kept, no parameter character leaks) and the node and version formats (format then parse is identity; the span and UTF-8 formatters agree); a nightly SharpFuzz job over `ZabbixHeader.TryRead`, `ZabbixRedirect.TryParse`, the trapper row reader, the connector NDJSON reader, `ZabbixItemKey.TryParse` and `ZabbixAllowedPeers.TryParse`, seeded from the live captures |

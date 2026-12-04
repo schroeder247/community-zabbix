@@ -424,7 +424,8 @@ await wire.SendAsync("web-01", new ZabbixItemKey<long>("app.requests"), 42);
 - `Bind(builder.Configuration.GetSection("Wire"))` reads the options from a section you choose, keyed by their names: `Server`,
   `BatchSize`, `Connection:Timeout`, and the others in [Set options](#set-options). Keep the token out of the file.
 - `AddZabbixWireClients(builder.Configuration)` registers every client the document's `Zabbix:WireClients` section names, each
-  bound to its row. See [Configuration](configuration.md#choose-the-sections-to-bind).
+  bound to its row: `builder.Services.AddZabbixWireClients(builder.Configuration)`. See
+  [Configuration](configuration.md#choose-the-sections-to-bind).
 - The options are checked when the host starts. Options that don't validate fail with `OptionsValidationException`.
 
 On the host builder, `builder.AddZabbixWireClient("prod")` registers the same client and reads the host's configuration itself: the

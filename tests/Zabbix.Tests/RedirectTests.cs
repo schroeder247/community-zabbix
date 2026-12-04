@@ -6,7 +6,6 @@ using System.Net;
 using System.Net.Sockets;
 using System.Text;
 using Community.Zabbix.Diagnostics;
-using Community.Zabbix.Hosting;
 using Community.Zabbix.Protocol;
 using Microsoft.Extensions.Diagnostics.Metrics.Testing;
 using Microsoft.Extensions.Logging;

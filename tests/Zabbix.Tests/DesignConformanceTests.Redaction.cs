@@ -160,7 +160,7 @@ public sealed partial class DesignConformanceTests
     internal static IEnumerable<string> RefusalLeaks(IEnumerable<MethodInfo> methods)
     {
         var refusal = new ZabbixApiException(-32602, "Invalid params.", $"Invalid parameter \"/1/name\": {PeerWords}.", "item.get");
-        var trapper = new ZabbixTrapperRefusedException("failed", PeerWords);
+        var trapper = ZabbixTrapperRefusedException.ForResponse("failed", PeerWords);
         var mixed = new AggregateException(new InvalidOperationException("The sample failure."), refusal);
         foreach (MethodInfo method in methods)
         {

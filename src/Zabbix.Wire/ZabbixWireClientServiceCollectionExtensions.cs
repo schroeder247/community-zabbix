@@ -86,7 +86,7 @@ public static class ZabbixWireClientServiceCollectionExtensions
     }
 
     /// <summary>
-    /// Registers a wire client for every row <paramref name="document"/> declares under
+    /// Registers a wire client for every row <paramref name="configuration"/> declares under
     /// <see cref="ZabbixConfigurationSections.WireClients"/>, by name, bound to its own subsection: each is
     /// <c>AddZabbixWireClient(name).Bind(row)</c>, so a call of the same name in code adds to the client a row declares. The
     /// names are read once, here, so a name a reload adds isn't registered; what is under a name is bound, so its options
@@ -94,13 +94,13 @@ public static class ZabbixWireClientServiceCollectionExtensions
     /// (<see cref="ZabbixConfigurationSections"/>).
     /// </summary>
     /// <param name="services">The container.</param>
-    /// <param name="document">
+    /// <param name="configuration">
     /// The <c>Zabbix</c> section, or the host's whole configuration (<c>builder.Configuration</c>): a configuration that
     /// holds none of the document's maps but a <see cref="ZabbixConfigurationSections.Section"/> is read from that section, as
     /// the other roots read it.
     /// </param>
     /// <returns>The container, so that calls can be chained.</returns>
-    /// <exception cref="ArgumentNullException"><paramref name="services"/> or <paramref name="document"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="services"/> or <paramref name="configuration"/> is <see langword="null"/>.</exception>
     /// <example>
     /// <code language="json">
     /// { "Zabbix": { "WireClients": { "trapper": { "Server": "zbx-server-01;zbx-server-02", "Connection": { "Timeout": "00:00:05" } } } } }
@@ -111,12 +111,12 @@ public static class ZabbixWireClientServiceCollectionExtensions
     /// ZabbixWireClient trapper = services.GetRequiredService&lt;IZabbixWireClientFactory&gt;().CreateClient("trapper");
     /// </code>
     /// </example>
-    public static IServiceCollection AddZabbixWireClients(this IServiceCollection services, IConfiguration document)
+    public static IServiceCollection AddZabbixWireClients(this IServiceCollection services, IConfiguration configuration)
     {
         ArgumentNullException.ThrowIfNull(services);
-        ArgumentNullException.ThrowIfNull(document);
+        ArgumentNullException.ThrowIfNull(configuration);
 
-        foreach (IConfigurationSection client in DocumentOf(document).GetSection(ZabbixConfigurationSections.WireClients).GetChildren())
+        foreach (IConfigurationSection client in DocumentOf(configuration).GetSection(ZabbixConfigurationSections.WireClients).GetChildren())
             services.AddZabbixWireClient(client.Key).Bind(client);
 
         return services;

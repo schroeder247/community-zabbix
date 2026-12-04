@@ -209,8 +209,8 @@ public sealed class AdversarialStoreEfTests
     {
         await using Database database = await Database.OpenAsync(provider);
         string name = UniqueName();
-        await using (ZabbixEntityFrameworkStore<Zabbix.Proxy.ZabbixProxyAvailabilityItem> other = database.Store<Zabbix.Proxy.ZabbixProxyAvailabilityItem>(name))
-            await other.WriteAsync(new Zabbix.Proxy.ZabbixProxyAvailabilityItem(7, ZabbixAvailability.True), TestContext.Current.CancellationToken);   // an older schema, or another record, holds the table
+        await using (ZabbixEntityFrameworkStore<Zabbix.ZabbixProxyAvailabilityItem> other = database.Store<Zabbix.ZabbixProxyAvailabilityItem>(name))
+            await other.WriteAsync(new Zabbix.ZabbixProxyAvailabilityItem(7, ZabbixAvailability.True), TestContext.Current.CancellationToken);   // an older schema, or another record, holds the table
         await using ZabbixEntityFrameworkStore<ZabbixValue> store = database.Store<ZabbixValue>(name);
 
         InvalidOperationException failure = await Assert.ThrowsAsync<InvalidOperationException>(() => store.WriteAsync(Value(1), TestContext.Current.CancellationToken).AsTask());

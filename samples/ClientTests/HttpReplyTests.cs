@@ -1,5 +1,6 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+using Community.Zabbix.Requests;
 using Community.Zabbix.Testing;
 
 namespace ClientTests;
@@ -25,18 +26,18 @@ public sealed class HttpReplyTests
 
         Assert.Equal(["Web 1", "Web 2"], names);
         ZabbixApiCall call = Assert.Single(api.Calls, call => call.Method == ZabbixApiMethod.HostGet);
-        Assert.Equal(["host", "name"], call.Parameters.GetProperty("output").EnumerateArray().Select(field => field.GetString()));
+        Assert.Equal([ZabbixHostFields.HostName, ZabbixHostFields.VisibleName], call.ParametersAs<ZabbixHostGetParameters>().Output!.Fields!);
     }
 
     [Fact]
-    public async Task An_error_the_API_answers_is_a_ZabbixApiException()
+    public async Task An_error_the_API_answers_is_a_ZabbixApiException_of_its_kind()
     {
-        var api = new FakeZabbixApi().ReplyError(ZabbixApiMethod.HostGet, -32500, "Application error.", "No permissions to referred object or it does not exist!");
+        var api = new FakeZabbixApi().ReplyError(ZabbixApiMethod.HostGet, ZabbixApiErrorKind.PermissionOrNotFound);
         await using ZabbixClient zabbix = ZabbixClient.CreateBuilder().UseFakeApi(api).Build();
 
         ZabbixApiException error = await Assert.ThrowsAsync<ZabbixApiException>(
             () => new HostReport(zabbix).NamesAsync(TestContext.Current.CancellationToken));
 
-        Assert.Equal(-32500, error.Code);
+        Assert.Equal(ZabbixApiErrorKind.PermissionOrNotFound, error.Kind);
     }
 }

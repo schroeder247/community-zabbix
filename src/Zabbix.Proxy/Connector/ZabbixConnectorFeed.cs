@@ -41,6 +41,9 @@ public static class ZabbixConnectorFeed
 
     /// <summary>The records in a text of NDJSON — for a file or a test; <see cref="JsonException"/> at the first bad line.</summary>
     /// <param name="ndjson">The lines.</param>
+    /// <returns>The records, in the order of their lines.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="ndjson"/> is <see langword="null"/>.</exception>
+    /// <exception cref="JsonException">A line isn't a connector record.</exception>
     public static IReadOnlyList<ZabbixConnectorRecord> Parse(string ndjson)
     {
         ArgumentNullException.ThrowIfNull(ndjson);

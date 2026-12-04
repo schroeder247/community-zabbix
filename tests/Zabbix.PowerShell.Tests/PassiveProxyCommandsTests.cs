@@ -143,7 +143,7 @@ public sealed class PassiveProxyCommandsTests
             (long Clock, int Ns)[] stamps = [.. Enumerable.Range(0, 3).Select(_ =>
             {
                 Assert.True(session.Store!.TryLease(out ZabbixStoreEntry<ZabbixValue> entry));
-                ZabbixClock stamp = ZabbixClock.FromDateTimeOffset(entry.Record.Time);
+                ZabbixClock stamp = ZabbixClock.FromDateTimeOffset(entry.Record.Clock);
                 return (stamp.Seconds, stamp.Nanoseconds);
             })];
             Assert.Equal(3, stamps.Distinct().Count());
@@ -263,7 +263,7 @@ public sealed class PassiveProxyCommandsTests
             int port = ((IPEndPoint)session.Listener!.LocalEndPoints[0]!).Port;
 
             Run registered = shell.Invoke("""
-                Register-ZbxPassiveProxyDataProvider probe { [Community.Zabbix.ZabbixProxyDataPage]::new([Community.Zabbix.Proxy.ZabbixProxyHistoryItem[]]@([Community.Zabbix.Proxy.ZabbixProxyHistoryItem]::new(1, 42, [DateTimeOffset]::FromUnixTimeSeconds(1700000000), 'provided'))) } -PassThru
+                Register-ZbxPassiveProxyDataProvider probe { [Community.Zabbix.ZabbixProxyDataPage]::new([Community.Zabbix.ZabbixProxyHistoryItem[]]@([Community.Zabbix.ZabbixProxyHistoryItem]::new(1, 42, [DateTimeOffset]::FromUnixTimeSeconds(1700000000), 'provided'))) } -PassThru
                 """);
             Assert.Empty(registered.Errors);
 

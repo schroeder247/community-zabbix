@@ -202,12 +202,12 @@
       <Name>ZabbixValue.Table</Name>
       <ViewSelectedBy><TypeName>Community.Zabbix.ZabbixValue</TypeName></ViewSelectedBy>
       <TableControl>
-        <TableHeaders><TableColumnHeader /><TableColumnHeader /><TableColumnHeader /><TableColumnHeader><Label>Time</Label></TableColumnHeader><TableColumnHeader /></TableHeaders>
+        <TableHeaders><TableColumnHeader /><TableColumnHeader /><TableColumnHeader /><TableColumnHeader><Label>Clock</Label></TableColumnHeader><TableColumnHeader /></TableHeaders>
         <TableRowEntries><TableRowEntry><TableColumnItems>
           <TableColumnItem><PropertyName>Host</PropertyName></TableColumnItem>
           <TableColumnItem><PropertyName>Key</PropertyName></TableColumnItem>
           <TableColumnItem><PropertyName>Value</PropertyName></TableColumnItem>
-          <TableColumnItem><ScriptBlock>if ($_.Time.ToUnixTimeSeconds() -gt 0) { $_.Time.LocalDateTime }</ScriptBlock></TableColumnItem>
+          <TableColumnItem><ScriptBlock>if ($_.Clock.ToUnixTimeSeconds() -gt 0) { $_.Clock.LocalDateTime }</ScriptBlock></TableColumnItem>
           <TableColumnItem><PropertyName>IsSupported</PropertyName></TableColumnItem>
         </TableColumnItems></TableRowEntry></TableRowEntries>
       </TableControl>

@@ -165,7 +165,7 @@ public sealed class PipelineCompositionTests
         long taken = await sending.WaitAsync(Wait, TestContext.Current.CancellationToken);
 
         Assert.Equal(["1", "2", "3", "4", "5", "6"], sent.Select(value => value.Value));
-        Assert.Equal(sent.Select(value => value.Clock).Order(), sent.Select(value => value.Clock));   // clock order, end to end
+        Assert.Equal(sent.Select(value => value.Instant).Order(), sent.Select(value => value.Instant));   // clock order, end to end
         Assert.Equal(sent.Count, taken);
         Assert.Equal(0, store.Count);
     }

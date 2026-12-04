@@ -50,7 +50,7 @@ internal sealed class ZabbixProcessSamples(ZabbixItemCollector collector)
         foreach ((_, ZabbixSampleSeries one) in series)
         {
             if (one.State is not Query query) continue;
-            lock (query)
+            lock (query.Gate)
             {
                 var seen = new Dictionary<int, (ulong User, ulong System, ulong Start)>();
                 if (processes is not null) ReadLinux(processes, query, seen);
@@ -99,6 +99,9 @@ internal sealed class ZabbixProcessSamples(ZabbixItemCollector collector)
     /// <summary>What a query keeps between samples: its matcher, its running totals, and the last sample's processes.</summary>
     private sealed class Query(string name, ulong? userId, bool wantsUser, Regex? commandLine)
     {
+        // Guards the query's last readings, which a round and a reader can reach at once.
+        public Lock Gate { get; } = new();
+
         public string Name { get; } = name;
 
         public ulong? UserId { get; } = userId;

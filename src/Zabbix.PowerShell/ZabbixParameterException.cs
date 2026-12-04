@@ -20,22 +20,32 @@ public sealed class ZabbixParameterException : ArgumentException, IZabbixErrorTy
 
     /// <summary>An argument that cannot be used (id <c>ZabbixParameterInvalid</c>).</summary>
     /// <param name="message">What is wrong.</param>
-    public ZabbixParameterException(string message) : base(message)
+    public ZabbixParameterException(string? message) : base(message)
     {
     }
 
     /// <summary>An argument that cannot be used, because of another failure (id <c>ZabbixParameterInvalid</c>).</summary>
     /// <param name="message">What is wrong.</param>
     /// <param name="innerException">The cause.</param>
-    public ZabbixParameterException(string message, Exception innerException) : base(message, innerException)
+    public ZabbixParameterException(string? message, Exception? innerException) : base(message, innerException)
     {
     }
 
-    /// <summary>An argument that cannot be used.</summary>
+    /// <summary>
+    /// An argument that cannot be used, under its own error id. A factory, not a constructor: an exception's constructors
+    /// take its message first, and here the first text is <paramref name="errorId"/>.
+    /// </summary>
     /// <param name="errorId">The stable error id.</param>
     /// <param name="parameter">The parameter (without the dash).</param>
     /// <param name="message">What is wrong, and what to do.</param>
-    public ZabbixParameterException(string errorId, string parameter, string message)
+    /// <returns>The exception, with <see cref="ErrorId"/> and <see cref="ArgumentException.ParamName"/> set.</returns>
+    /// <exception cref="ArgumentException"><paramref name="errorId"/> is empty or white space.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="errorId"/> is <see langword="null"/>.</exception>
+    public static ZabbixParameterException ForParameter(string errorId, string parameter, string message)
+        => new(errorId, parameter, message);
+
+    // The module's own commands build it here; a caller outside takes the factory.
+    internal ZabbixParameterException(string errorId, string parameter, string message)
         : base(message, parameter)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(errorId);

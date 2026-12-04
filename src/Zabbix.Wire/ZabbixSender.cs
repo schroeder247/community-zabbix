@@ -268,13 +268,13 @@ internal sealed partial class ZabbixSender : IDisposable
             {
                 ZabbixSenderResponse taken = ZabbixSenderResponse.Sum(answers);
                 WireLog.SenderStopped(_logger, Destination, answers.Count, taken.Total, all.Length - sent);
-                throw new ZabbixSenderCanceledException(Destination, taken, [.. all[sent..].Select(static item => item.ToValue())], cancelled, cancellationToken);
+                throw ZabbixSenderCanceledException.ForBatch(Destination, taken, [.. all[sent..].Select(static item => item.ToValue())], cancelled, cancellationToken);
             }
             catch (Exception failure) when (answers.Count > 0 && !(failure is OperationCanceledException && cancellationToken.IsCancellationRequested))
             {
                 ZabbixSenderResponse taken = ZabbixSenderResponse.Sum(answers);
                 WireLog.SenderStopped(_logger, Destination, answers.Count, taken.Total, all.Length - sent);
-                throw new ZabbixSenderIncompleteException(Destination, taken, [.. all[sent..].Select(static item => item.ToValue())], failure);
+                throw ZabbixSenderIncompleteException.ForBatch(Destination, taken, [.. all[sent..].Select(static item => item.ToValue())], failure);
             }
             sent += count;
         }
@@ -380,7 +380,7 @@ internal sealed partial class ZabbixSender : IDisposable
         try { raw = JsonSerializer.Deserialize(payload, ZabbixSenderJson.Default.RawSenderResponse) ?? throw new InvalidDataException("The trapper answered with no object."); }
         catch (JsonException invalid) { throw new InvalidDataException("The trapper's reply is not JSON: " + invalid.Message, invalid); }
 
-        if (!string.Equals(raw.Response, "success", StringComparison.Ordinal)) throw new ZabbixTrapperRefusedException(raw.Response, raw.Info);
+        if (!string.Equals(raw.Response, "success", StringComparison.Ordinal)) throw ZabbixTrapperRefusedException.ForResponse(raw.Response, raw.Info);
 
         // The pattern admits digits past int and a decimal of dots ("1.2.3", "."), so each counter is parsed with TryParse:
         // a count that does not parse is a reply this cannot count, the same refusal as one that does not match.
@@ -390,7 +390,7 @@ internal sealed partial class ZabbixSender : IDisposable
             || !int.TryParse(match.Groups[2].ValueSpan, NumberStyles.None, CultureInfo.InvariantCulture, out int failed)
             || !int.TryParse(match.Groups[3].ValueSpan, NumberStyles.None, CultureInfo.InvariantCulture, out int total)
             || !double.TryParse(match.Groups[4].ValueSpan, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out double seconds))
-            throw new ZabbixTrapperRefusedException(raw.Response, raw.Info);
+            throw ZabbixTrapperRefusedException.ForResponse(raw.Response, raw.Info);
         return new ZabbixSenderResponse(processed, failed, total, TimeSpan.FromSeconds(seconds), match.Value);                // the whole info line: the pattern is anchored
     }
 }

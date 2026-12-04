@@ -1,5 +1,6 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+using System.Diagnostics;
 using System.Runtime.ExceptionServices;
 using Community.Zabbix.Hosting;
 using Microsoft.Extensions.Hosting;
@@ -41,8 +42,11 @@ namespace Community.Zabbix;
 /// await agent.RunAsync(stoppingToken);
 /// </code>
 /// </example>
+[DebuggerDisplay("{DebuggerDisplay,nq}")]
 public abstract class ZabbixComponent : IAsyncDisposable, IDisposable
 {
+    private string DebuggerDisplay => $"{GetType().Name} {Name}";
+
     private const int Created = 0;
     private const int Starting = 1;
     private const int Running = 2;

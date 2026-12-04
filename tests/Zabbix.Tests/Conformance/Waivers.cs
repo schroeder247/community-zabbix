@@ -10,9 +10,6 @@ namespace Community.Zabbix.Tests.Conformance;
 /// </summary>
 internal static class Waivers
 {
-    // The owner of the exception constructors' waivers below.
-    private const string Owner = "Zabbix.Wire and Zabbix.Proxy (the exception constructors' rule, as the API client's exceptions now have it)";
-
     public static IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> ByRule { get; } = new Dictionary<string, IReadOnlyDictionary<string, string>>(StringComparer.Ordinal)
     {
         // ADR 0018 section 2 decides the default pipeline key is an invalid key, documented as such, that the registry
@@ -28,40 +25,11 @@ internal static class Waivers
         {
             ["Community.Zabbix.Testing.ZabbixTestingBuilderExtensions: declares extension members"] = "ADR 0022 section 3 (the testing package's namespace)",
         },
-        // The wire's and the proxy's exceptions keep their data-first constructors until those packages take the rule: their
-        // reshaping is the same as ZabbixNotFoundException's (a factory for the data, nullable standard constructors).
-        ["Exception_constructors_take_the_message_first_and_never_differ_by_one_nullable_place"] = new Dictionary<string, string>(StringComparer.Ordinal)
+        // ADR 0017 section 1 promises every service-collection door a twin on the host builder. The unnamed wire client's
+        // twin reads an unnamed row and a connection string of its own, as the API client's unnamed door does.
+        ["Every_service_collection_door_has_a_host_builder_twin"] = new Dictionary<string, string>(StringComparer.Ordinal)
         {
-            ["Community.Zabbix.ZabbixProxyRefusedException(String message): message is not nullable"] = Owner,
-            ["Community.Zabbix.ZabbixProxyRefusedException(String message, Exception innerException): message is not nullable"] = Owner,
-            ["Community.Zabbix.ZabbixProxyRefusedException(String message, Exception innerException): innerException is not nullable"] = Owner,
-            ["Community.Zabbix.ZabbixProxyRefusedException(String request, String info, Version serverVersion): its first text is request, not the message; take the message first, or make it a factory"] = Owner,
-            ["Community.Zabbix.ZabbixAgentRefusedException(String message): message is not nullable"] = Owner,
-            ["Community.Zabbix.ZabbixAgentRefusedException(String message, Exception innerException): message is not nullable"] = Owner,
-            ["Community.Zabbix.ZabbixAgentRefusedException(String message, Exception innerException): innerException is not nullable"] = Owner,
-            ["Community.Zabbix.ZabbixAgentRefusedException(ZabbixItemKey key, String error): its first text is error, not the message; take the message first, or make it a factory"] = Owner,
-            ["Community.Zabbix.ZabbixItemNotSupportedException(String message): message is not nullable"] = Owner,
-            ["Community.Zabbix.ZabbixItemNotSupportedException(String message, Exception innerException): message is not nullable"] = Owner,
-            ["Community.Zabbix.ZabbixItemNotSupportedException(String message, Exception innerException): innerException is not nullable"] = Owner,
-            ["Community.Zabbix.ZabbixItemNotSupportedException(ZabbixItemKey key, String error): its first text is error, not the message; take the message first, or make it a factory"] = Owner,
-            ["Community.Zabbix.ZabbixSenderCanceledException(String message): message is not nullable"] = Owner,
-            ["Community.Zabbix.ZabbixSenderCanceledException(String message, Exception innerException): message is not nullable"] = Owner,
-            ["Community.Zabbix.ZabbixSenderCanceledException(String message, Exception innerException): innerException is not nullable"] = Owner,
-            ["Community.Zabbix.ZabbixSenderCanceledException(String destination, ZabbixSenderResponse delivered, IReadOnlyList`1 unconfirmed, Exception innerException, CancellationToken cancellationToken): its first text is destination, not the message; take the message first, or make it a factory"] = Owner,
-            ["Community.Zabbix.ZabbixSenderIncompleteException(String message): message is not nullable"] = Owner,
-            ["Community.Zabbix.ZabbixSenderIncompleteException(String message, Exception innerException): message is not nullable"] = Owner,
-            ["Community.Zabbix.ZabbixSenderIncompleteException(String message, Exception innerException): innerException is not nullable"] = Owner,
-            ["Community.Zabbix.ZabbixSenderIncompleteException(String destination, ZabbixSenderResponse delivered, IReadOnlyList`1 unconfirmed, Exception innerException): its first text is destination, not the message; take the message first, or make it a factory"] = Owner,
-            ["Community.Zabbix.ZabbixServerRefusedException(String message): message is not nullable"] = Owner,
-            ["Community.Zabbix.ZabbixServerRefusedException(String message, Exception innerException): message is not nullable"] = Owner,
-            ["Community.Zabbix.ZabbixServerRefusedException(String message, Exception innerException): innerException is not nullable"] = Owner,
-            ["Community.Zabbix.ZabbixServerRefusedException(String request, String info): its first text is request, not the message; take the message first, or make it a factory"] = Owner,
-            ["Community.Zabbix.ZabbixServerRefusedException(String message, Exception innerException) and (String request, String info) differ only at innerException, where null binds neither"] = Owner,
-            ["Community.Zabbix.ZabbixTrapperRefusedException(String message): message is not nullable"] = Owner,
-            ["Community.Zabbix.ZabbixTrapperRefusedException(String message, Exception innerException): message is not nullable"] = Owner,
-            ["Community.Zabbix.ZabbixTrapperRefusedException(String message, Exception innerException): innerException is not nullable"] = Owner,
-            ["Community.Zabbix.ZabbixTrapperRefusedException(String response, String info): its first text is response, not the message; take the message first, or make it a factory"] = Owner,
-            ["Community.Zabbix.ZabbixTrapperRefusedException(String message, Exception innerException) and (String response, String info) differ only at innerException, where null binds neither"] = Owner,
+            ["ZabbixWireClientServiceCollectionExtensions.AddZabbixWireClient(): no IHostApplicationBuilder.AddZabbixWireClient()"] = "ADR 0017 section 1 (the unnamed wire client's door on the host builder, after the API client's)",
         },
         ["Every_public_struct_is_safe_at_default"] = new Dictionary<string, string>(StringComparer.Ordinal)
         {

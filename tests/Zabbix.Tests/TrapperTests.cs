@@ -35,7 +35,7 @@ public sealed class TrapperTests
         Assert.Equal(2, response.Processed);
         Assert.Equal(0, response.Failed);
         Assert.Equal(["cpu", "mem"], got.Select(value => value.Key.ToString()));
-        Assert.Equal(DateTimeOffset.FromUnixTimeSeconds(1_700_000_000), got[0].Clock);
+        Assert.Equal(DateTimeOffset.FromUnixTimeSeconds(1_700_000_000), got[0].Instant);
         Assert.Equal(2, source.Trapper.ReceivedCount);
         await source.StopAsync(TestContext.Current.CancellationToken);
     }

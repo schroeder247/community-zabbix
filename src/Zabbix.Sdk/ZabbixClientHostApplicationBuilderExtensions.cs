@@ -30,7 +30,7 @@ public static class ZabbixClientHostApplicationBuilderExtensions
 
     /// <summary>
     /// Registers the unnamed client, injected as plain <see cref="ZabbixClient"/>, as <c>Services.AddZabbixClient()</c> does,
-    /// and sets it up from the host's configuration: first the row <c>Zabbix:Server</c>, bound and not copied; then
+    /// and sets it up from the host's configuration: first the row <c>Zabbix:Client</c>, bound and not copied; then
     /// <c>ConnectionStrings:Zabbix</c> when the configuration has one, either an absolute URL or
     /// <c>Endpoint=…;ApiToken=…</c> (or <c>UserName=…;Password=…</c> in place of the token); then the verbs chained on the
     /// returned builder. A client that ends with no endpoint fails when the host starts, with a message that names both
@@ -54,18 +54,18 @@ public static class ZabbixClientHostApplicationBuilderExtensions
         ArgumentNullException.ThrowIfNull(builder);
 
         IZabbixClientBuilder client = builder.Services.AddZabbixClient()
-            .Bind(builder.Configuration.GetSection(ConfigurationPath.Combine(ZabbixConfigurationSections.Section, ZabbixConfigurationSections.Server)));
+            .Bind(builder.Configuration.GetSection(ConfigurationPath.Combine(ZabbixConfigurationSections.Section, ZabbixConfigurationSections.Client)));
         ZabbixHostBuilderDoor.ApplyConnectionString<ZabbixClientOptions>(builder.Services, builder.Configuration, Options.DefaultName, UnnamedConnectionString,
             static (options, text) => Apply(options, text, UnnamedConnectionString));
         ZabbixHostBuilderDoor.RequireServer<ZabbixClientOptions>(builder.Services, Options.DefaultName, static options => options.Endpoint is not null,
-            $"The unnamed client has no server: neither {ConfigurationPath.Combine(ZabbixConfigurationSections.Section, ZabbixConfigurationSections.Server, EndpointKey)} nor "
+            $"The unnamed client has no server: neither {ConfigurationPath.Combine(ZabbixConfigurationSections.Section, ZabbixConfigurationSections.Client, EndpointKey)} nor "
             + $"{ZabbixHostBuilderDoor.ConnectionStringPath(UnnamedConnectionString)} sets one, and no verb did.");
         return client;
     }
 
     /// <summary>
     /// Registers a client named <paramref name="name"/>, as <c>Services.AddZabbixClient(name)</c> does, and sets it up from
-    /// the host's configuration: first the row <c>Zabbix:Servers:{name}</c>, bound and not copied, so a reload reaches the
+    /// the host's configuration: first the row <c>Zabbix:Clients:{name}</c>, bound and not copied, so a reload reaches the
     /// options monitor; then <c>ConnectionStrings:{name}</c> when the configuration has one, either an absolute URL or
     /// <c>Endpoint=…;ApiToken=…</c> (or <c>UserName=…;Password=…</c> in place of the token); then the verbs chained on the
     /// returned builder. A client that ends with no endpoint fails when the host starts, with a message that names both
@@ -92,17 +92,17 @@ public static class ZabbixClientHostApplicationBuilderExtensions
         ArgumentException.ThrowIfNullOrEmpty(name);
 
         IZabbixClientBuilder client = builder.Services.AddZabbixClient(name)
-            .Bind(builder.Configuration.GetSection(ZabbixHostBuilderDoor.SectionPath(ZabbixConfigurationSections.Servers, name)));
+            .Bind(builder.Configuration.GetSection(ZabbixHostBuilderDoor.SectionPath(ZabbixConfigurationSections.Clients, name)));
         ZabbixHostBuilderDoor.ApplyConnectionString<ZabbixClientOptions>(builder.Services, builder.Configuration, name, (options, text) => Apply(options, text, name));
-        ZabbixHostBuilderDoor.RequireServer<ZabbixClientOptions>(builder.Services, name, "client", ZabbixConfigurationSections.Servers, EndpointKey, static options => options.Endpoint is not null);
+        ZabbixHostBuilderDoor.RequireServer<ZabbixClientOptions>(builder.Services, name, "client", ZabbixConfigurationSections.Clients, EndpointKey, static options => options.Endpoint is not null);
         return client;
     }
 
     /// <summary>
-    /// Registers a client for every row of <c>Zabbix:Servers</c> in the host's configuration, each as
+    /// Registers a client for every row of <c>Zabbix:Clients</c> in the host's configuration, each as
     /// <see cref="AddZabbixClient(IHostApplicationBuilder, string)"/> registers it, so each row's connection string applies
     /// too, and the unnamed client as <see cref="AddZabbixClient(IHostApplicationBuilder)"/> does when the configuration
-    /// has a <c>Zabbix:Server</c> row. The names are read once, here, so a name a reload adds isn't registered.
+    /// has a <c>Zabbix:Client</c> row. The names are read once, here, so a name a reload adds isn't registered.
     /// </summary>
     /// <param name="builder">The host's builder.</param>
     /// <returns>The host's builder, so that calls can be chained.</returns>
@@ -116,9 +116,9 @@ public static class ZabbixClientHostApplicationBuilderExtensions
     {
         ArgumentNullException.ThrowIfNull(builder);
 
-        foreach (IConfigurationSection server in builder.Configuration.GetSection(ConfigurationPath.Combine(ZabbixConfigurationSections.Section, ZabbixConfigurationSections.Servers)).GetChildren())
+        foreach (IConfigurationSection server in builder.Configuration.GetSection(ConfigurationPath.Combine(ZabbixConfigurationSections.Section, ZabbixConfigurationSections.Clients)).GetChildren())
             builder.AddZabbixClient(server.Key);
-        if (builder.Configuration.GetSection(ConfigurationPath.Combine(ZabbixConfigurationSections.Section, ZabbixConfigurationSections.Server)).Exists())
+        if (builder.Configuration.GetSection(ConfigurationPath.Combine(ZabbixConfigurationSections.Section, ZabbixConfigurationSections.Client)).Exists())
             builder.AddZabbixClient();
 
         return builder;
@@ -133,12 +133,12 @@ public static class ZabbixClientHostApplicationBuilderExtensions
         /// A builder over a container without an <c>IConfiguration</c>, such as <see cref="ZabbixClient.CreateBuilder"/>'s,
         /// takes <c>Bind(section)</c> instead.
         /// </summary>
-        /// <param name="configurationSectionPath">The section's path, such as <c>Zabbix:Servers:prod</c>.</param>
+        /// <param name="configurationSectionPath">The section's path, such as <c>Zabbix:Clients:prod</c>.</param>
         /// <returns>The builder.</returns>
         /// <exception cref="ArgumentNullException"><paramref name="configurationSectionPath"/> is <see langword="null"/>.</exception>
         /// <example>
         /// <code language="csharp">
-        /// builder.Services.AddZabbixClient("prod").Bind("Zabbix:Servers:prod");
+        /// builder.Services.AddZabbixClient("prod").Bind("Zabbix:Clients:prod");
         /// </code>
         /// </example>
         public TBuilder Bind(string configurationSectionPath)

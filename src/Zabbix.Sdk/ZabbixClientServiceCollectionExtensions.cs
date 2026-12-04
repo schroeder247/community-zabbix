@@ -22,8 +22,8 @@ namespace Community.Zabbix;
 public static class ZabbixClientServiceCollectionExtensions
 {
     /// <summary>
-    /// Registers a client for every server <paramref name="document"/> declares under <see cref="ZabbixConfigurationSections.Servers"/>, by name, bound
-    /// to its own subsection, and the unnamed client, injected as the plain type, from <see cref="ZabbixConfigurationSections.Server"/> when the
+    /// Registers a client for every server <paramref name="configuration"/> declares under <see cref="ZabbixConfigurationSections.Clients"/>, by name, bound
+    /// to its own subsection, and the unnamed client, injected as the plain type, from <see cref="ZabbixConfigurationSections.Client"/> when the
     /// document has that row. The section is read once here to learn the names, so a name added by a reload is not
     /// registered; everything under a name is bound, not copied, so its options monitor sees a reload, and what each
     /// consumer does with that is its own contract (for a client: <see cref="ZabbixClientOptions"/>, where only the
@@ -31,7 +31,7 @@ public static class ZabbixClientServiceCollectionExtensions
     /// roots (<see cref="ZabbixConfigurationSections"/>).
     /// </summary>
     /// <param name="services">The container.</param>
-    /// <param name="document">
+    /// <param name="configuration">
     /// The <c>Zabbix</c> section, or the host's whole configuration (<c>builder.Configuration</c>): a configuration that
     /// holds none of the document's maps but a <see cref="ZabbixConfigurationSections.Section"/> is read from that section, as the agent's
     /// and the proxy's roots read it.
@@ -39,7 +39,7 @@ public static class ZabbixClientServiceCollectionExtensions
     /// <returns>The container, so that calls can be chained.</returns>
     /// <example>
     /// <code language="json">
-    /// { "Zabbix": { "Servers": { "prod": { "Endpoint": "https://zbx.example/api_jsonrpc.php", "ApiToken": "..." } } } }
+    /// { "Zabbix": { "Clients": { "prod": { "Endpoint": "https://zbx.example/api_jsonrpc.php", "ApiToken": "..." } } } }
     /// </code>
     /// <code language="csharp">
     /// builder.Services.AddZabbixClients(builder.Configuration.GetSection(ZabbixConfigurationSections.Section));
@@ -47,15 +47,15 @@ public static class ZabbixClientServiceCollectionExtensions
     /// ZabbixClient prod = services.GetRequiredService&lt;IZabbixClientFactory&gt;().CreateClient("prod");
     /// </code>
     /// </example>
-    public static IServiceCollection AddZabbixClients(this IServiceCollection services, IConfiguration document)
+    public static IServiceCollection AddZabbixClients(this IServiceCollection services, IConfiguration configuration)
     {
         ArgumentNullException.ThrowIfNull(services);
-        ArgumentNullException.ThrowIfNull(document);
+        ArgumentNullException.ThrowIfNull(configuration);
 
-        IConfiguration read = DocumentOf(document);
-        foreach (IConfigurationSection server in read.GetSection(ZabbixConfigurationSections.Servers).GetChildren())
+        IConfiguration read = DocumentOf(configuration);
+        foreach (IConfigurationSection server in read.GetSection(ZabbixConfigurationSections.Clients).GetChildren())
             services.AddZabbixClient(server.Key).Bind(server);
-        if (read.GetSection(ZabbixConfigurationSections.Server) is { } unnamed && unnamed.Exists())
+        if (read.GetSection(ZabbixConfigurationSections.Client) is { } unnamed && unnamed.Exists())
             services.AddZabbixClient().Bind(unnamed);
 
         return services;

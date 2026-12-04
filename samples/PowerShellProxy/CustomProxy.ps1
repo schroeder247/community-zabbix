@@ -93,7 +93,7 @@ $provider = {
     }
 
     $now = [DateTimeOffset]::UtcNow
-    $rows = [System.Collections.Generic.List[Community.Zabbix.Proxy.ZabbixProxyHistoryItem]]::new()
+    $rows = [System.Collections.Generic.List[Community.Zabbix.ZabbixProxyHistoryItem]]::new()
     foreach ($item in $config.Items.Values) {
         $hostRecord = $null
         $key = [Community.Zabbix.ZabbixItemKey]::new()
@@ -147,7 +147,7 @@ $provider = {
         }
 
         # Any id will do: the session numbers each row above every id it has sent.
-        $rows.Add([Community.Zabbix.Proxy.ZabbixProxyHistoryItem]::new(0, $item.ItemId, [DateTimeOffset]::UtcNow, $value, $state))
+        $rows.Add([Community.Zabbix.ZabbixProxyHistoryItem]::new(0, $item.ItemId, [DateTimeOffset]::UtcNow, $value, $state))
     }
 
     if ($rows.Count -gt 0) { [Community.Zabbix.ZabbixProxyDataPage]::new($rows) }

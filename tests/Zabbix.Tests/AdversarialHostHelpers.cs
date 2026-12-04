@@ -63,7 +63,7 @@ internal class ListBackedStore<T>(ZabbixStorePolicy<T>? policy = null, ILoggerFa
             {
                 long sequence = Math.Max(HighWater, Rows.Count == 0 ? 0 : Rows.Keys[^1]) + 1;
                 HighWater = sequence;
-                Rows.Add(sequence, (record.Stored, record.Record));
+                Rows.Add(sequence, (record.Timestamp, record.Record));
                 sequences.Add(sequence);
             }
             return ValueTask.FromResult<IReadOnlyList<long>>(sequences);

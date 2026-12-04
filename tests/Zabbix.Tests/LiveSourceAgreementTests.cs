@@ -64,7 +64,7 @@ public sealed class LiveSourceAgreementTests
 
         Assert.NotNull(last);
         Assert.Equal(8.5, double.Parse(last.Value, CultureInfo.InvariantCulture));
-        Assert.Equal(clock, last.Clock.Seconds);
+        Assert.Equal(clock, last.Instant.Seconds);
     }
 
     [Theory, MemberData(nameof(LiveMatrix.Versions), MemberType = typeof(LiveMatrix))]

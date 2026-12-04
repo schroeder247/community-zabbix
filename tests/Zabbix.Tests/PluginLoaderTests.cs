@@ -213,7 +213,7 @@ public sealed class PluginLoaderTests : IDisposable
 
             public sealed class Entry : Dependency.Base
             {
-                public override void Register(IZabbixItemsBuilder items, IConfiguration settings) { }
+                public override void Register(IZabbixItemsBuilder items, IConfiguration section) { }
             }
             """, [.. References(), MetadataReference.CreateFromFile(dependency)]);
         File.Delete(dependency);
@@ -275,7 +275,7 @@ public sealed class PluginLoaderTests : IDisposable
 
             public sealed class Entry : ZabbixPluginEntry
             {
-                public override void Register(IZabbixItemsBuilder items, IConfiguration settings) => items.AddItems(new Keys(settings["Prefix"] ?? ""));
+                public override void Register(IZabbixItemsBuilder items, IConfiguration section) => items.AddItems(new Keys(section["Prefix"] ?? ""));
             }
 
             public sealed class Keys(string prefix) : ZabbixItemProvider

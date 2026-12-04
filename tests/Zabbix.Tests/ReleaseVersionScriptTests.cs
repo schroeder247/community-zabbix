@@ -48,7 +48,19 @@ public sealed partial class ReleaseVersionScriptTests
         Assert.Contains(reason, output, StringComparison.Ordinal);
     }
 
-    private static async Task<(int Exit, string Output)> RunAsync(string suffix, string baseline, bool shipped)
+    [Fact]
+    public async Task A_release_without_the_package_identity_section_is_refused()
+    {
+        (int exit, string output) = await RunAsync("", "", true, identity: false);
+
+        Assert.NotEqual(0, exit);
+        Assert.Contains("no '### Package identity' section", output, StringComparison.Ordinal);
+    }
+
+    private static Task<(int Exit, string Output)> RunAsync(string suffix, string baseline, bool shipped)
+        => RunAsync(suffix, baseline, shipped, identity: true);
+
+    private static async Task<(int Exit, string Output)> RunAsync(string suffix, string baseline, bool shipped, bool identity)
     {
         string root = Path.Combine(Path.GetTempPath(), $"zbx-release-{Guid.NewGuid():N}");
         try
@@ -59,6 +71,7 @@ public sealed partial class ReleaseVersionScriptTests
             Write(root, "Directory.Build.props", props);
             Copy(root, "global.json");
             Copy(root, "tools/Test-ZbxReleaseVersion.ps1");
+            if (identity) Copy(root, "docs/design/decisions.md");
             Write(root, "src/Zabbix.Sdk/Zabbix.Sdk.csproj", "<Project Sdk=\"Microsoft.NET.Sdk\" />");
             Write(root, "src/Zabbix.Sdk/PublicAPI.Shipped.txt", shipped ? "#nullable enable\nCommunity.Zabbix.ZabbixClient\n" : "#nullable enable\n");
             string label = suffix.Replace(".", "", StringComparison.Ordinal);

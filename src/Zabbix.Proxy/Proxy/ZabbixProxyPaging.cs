@@ -242,7 +242,7 @@ internal static class ZabbixProxyPaging
         {
             ZabbixValue value = entry.Record;
             if (config.ItemsByKey.TryGetValue((value.HostName, value.Key.ToString()), out ZabbixProxyConfigurationItem? item))
-                history.Add(new ZabbixProxyHistoryItem(entry.Sequence, item.ItemId, value.Clock, value.Value, value.IsSupported ? null : ZabbixItemState.NotSupported));
+                history.Add(new ZabbixProxyHistoryItem(entry.Sequence, item.ItemId, value.Instant, value.Value, value.IsSupported ? null : ZabbixItemState.NotSupported));
             else
                 unmapped++;
         }
@@ -255,7 +255,7 @@ internal static class ZabbixProxyPaging
     /// </summary>
     public static (bool More, long Delay) Behind(ZabbixStore<ZabbixValue> store, TimeProvider time)
         => store.TryPeek(out ZabbixStoreEntry<ZabbixValue> next)
-            ? (true, Math.Max(0, (long)(time.GetUtcNow() - next.Stored).TotalSeconds))
+            ? (true, Math.Max(0, (long)(time.GetUtcNow() - next.Timestamp).TotalSeconds))
             : (false, 0);
 
     /// <summary>
@@ -275,7 +275,7 @@ internal static class ZabbixProxyPaging
     /// <summary>Whether more is held behind a page of <typeparamref name="T"/>, and how old the oldest of it is.</summary>
     public static (bool More, long Delay) Behind<T>(ZabbixStore<T> store, TimeProvider time)
         => store.TryPeek(out ZabbixStoreEntry<T> next)
-            ? (true, Math.Max(0, (long)(time.GetUtcNow() - next.Stored).TotalSeconds))
+            ? (true, Math.Max(0, (long)(time.GetUtcNow() - next.Timestamp).TotalSeconds))
             : (false, 0);
 
     // ----- providers and task handlers: the extension point every proxy host shares (Register-Zbx*ProxyDataProvider) ------

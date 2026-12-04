@@ -385,7 +385,7 @@ internal sealed class ZabbixServerWire : IDisposable
         if (string.Equals(reply.Response, "failed", StringComparison.Ordinal) && reply.Info is not null)
         {
             WireLog.ServerWireRefused(_logger, request, reply.Info);
-            throw new ZabbixServerRefusedException(request, reply.Info);
+            throw ZabbixServerRefusedException.ForRequest(request, reply.Info);
         }
         if (!string.Equals(reply.Response, "success", StringComparison.Ordinal))
             throw Invalid(request, "the reply is neither success nor a failure with info.");

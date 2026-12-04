@@ -215,7 +215,7 @@ internal sealed class ZabbixPollingWatcher : ZabbixWatcher
             (_byKey, _ids) = (null, null);
             _dirty |= _latest.Remove((item.Host, item.Key));
         }
-        foreach (ZabbixValue value in joined.OrderBy(value => value.Clock)) Emit(value);
+        foreach (ZabbixValue value in joined.OrderBy(value => value.Instant)) Emit(value);
         _highWater = high > 0 ? high : Math.Max(_highWater, _time.GetUtcNow().ToUnixTimeSeconds());
         if (collectedSinceWatch) _highWater = Math.Min(_highWater, _started.Seconds + _lateness);   // the read window reaches back to the start
         return collectedSinceWatch;
@@ -235,9 +235,9 @@ internal sealed class ZabbixPollingWatcher : ZabbixWatcher
         await foreach (ZabbixValue value in _node.ReadHistoryAsync(ids, _highWater - _lateness, to: null, stopping).ConfigureAwait(false))
         {
             WatchedItem item = byKey[(value.HostName, value.Key)];
-            if (value.Clock <= item.LastSeen) continue;                                  // read on an earlier tick
-            item.LastSeen = value.Clock;
-            high = Math.Max(high, value.Clock.Seconds);
+            if (value.Instant <= item.LastSeen) continue;                                // read on an earlier tick
+            item.LastSeen = value.Instant;
+            high = Math.Max(high, value.Instant.Seconds);
             Emit(value);
         }
         _highWater = high;                                                                // committed only when the whole read succeeded

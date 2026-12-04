@@ -393,7 +393,7 @@ internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IA
             string reason = response?.Info ?? "no reply";
             AgentLog.ActiveChecksRefused(_logger, _name, reason);
             Status.Refused(reason);
-            throw new ZabbixServerRefusedException(ActiveChecks, reason);
+            throw ZabbixServerRefusedException.ForRequest(ActiveChecks, reason);
         }
         _telemetry.Finish(exchange);
         return response;

@@ -67,7 +67,7 @@ try
     {
         if (await zabbix.Hosts[hostName].FindLastAsync(requests) is { } last)
         {
-            Console.WriteLine($"read:   {last.Value} at {last.Time:u}");
+            Console.WriteLine($"read:   {last.Value} at {last.Clock:u}");
             break;
         }
 

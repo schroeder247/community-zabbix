@@ -15,15 +15,21 @@ public static class ZabbixEndPoint
     /// <summary>Reads <paramref name="text"/>, on the trapper port, 10051, where it names no port.</summary>
     /// <param name="text">A host, <c>host:port</c>, an IPv6 address, or <c>[ipv6]:port</c>.</param>
     /// <returns>The endpoint.</returns>
-    /// <exception cref="ArgumentException"><paramref name="text"/> is empty or isn't an endpoint.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
+    /// <exception cref="FormatException"><paramref name="text"/> is empty or isn't an endpoint.</exception>
     public static DnsEndPoint Parse(string text) => Parse(text, ZabbixWireClient.DefaultServerPort);
 
     /// <summary>Reads <paramref name="text"/>, on <paramref name="defaultPort"/> where it names no port.</summary>
     /// <param name="text">A host, <c>host:port</c>, an IPv6 address, or <c>[ipv6]:port</c>.</param>
     /// <param name="defaultPort">The port when <paramref name="text"/> names none.</param>
     /// <returns>The endpoint.</returns>
-    /// <exception cref="ArgumentException"><paramref name="text"/> is empty or isn't an endpoint.</exception>
-    public static DnsEndPoint Parse(string text, int defaultPort) => ZabbixServerNode.Parse(text, defaultPort, nameof(text));
+    /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
+    /// <exception cref="FormatException"><paramref name="text"/> is empty or isn't an endpoint.</exception>
+    public static DnsEndPoint Parse(string text, int defaultPort)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        return Parse(text.AsSpan(), defaultPort);
+    }
 
     /// <summary>Tries to read <paramref name="text"/>, on the trapper port, 10051, where it names no port.</summary>
     /// <param name="text">A host, <c>host:port</c>, an IPv6 address, or <c>[ipv6]:port</c>.</param>
@@ -43,20 +49,20 @@ public static class ZabbixEndPoint
     /// <summary>Reads a span of characters, on the trapper port, 10051, where it names no port.</summary>
     /// <param name="text">A host, <c>host:port</c>, an IPv6 address, or <c>[ipv6]:port</c>.</param>
     /// <returns>The endpoint.</returns>
-    /// <exception cref="ArgumentException"><paramref name="text"/> is empty or isn't an endpoint.</exception>
+    /// <exception cref="FormatException"><paramref name="text"/> is empty or isn't an endpoint.</exception>
     public static DnsEndPoint Parse(ReadOnlySpan<char> text) => Parse(text, ZabbixWireClient.DefaultServerPort);
 
     /// <summary>Reads a span of characters, on <paramref name="defaultPort"/> where it names no port.</summary>
     /// <param name="text">A host, <c>host:port</c>, an IPv6 address, or <c>[ipv6]:port</c>.</param>
     /// <param name="defaultPort">The port when <paramref name="text"/> names none.</param>
     /// <returns>The endpoint.</returns>
-    /// <exception cref="ArgumentException"><paramref name="text"/> is empty or isn't an endpoint.</exception>
+    /// <exception cref="FormatException"><paramref name="text"/> is empty or isn't an endpoint.</exception>
     public static DnsEndPoint Parse(ReadOnlySpan<char> text, int defaultPort)
     {
-        if (text.IsWhiteSpace()) throw new ArgumentException("The endpoint is empty: write a host, host:port, an IPv6 address, or [ipv6]:port.", nameof(text));
+        if (text.IsWhiteSpace()) throw new FormatException("The endpoint is empty: write a host, host:port, an IPv6 address, or [ipv6]:port.");
         return ZabbixServerNode.TryParse(text, defaultPort, out ZabbixServerNode node)
             ? node
-            : throw new ArgumentException($"'{text}' is not a server node: expected host, host:port, an IPv6 address, or [ipv6]:port.", nameof(text));
+            : throw new FormatException($"'{text}' is not a server node: expected host, host:port, an IPv6 address, or [ipv6]:port.");
     }
 
     /// <summary>Tries to read a span of characters, on the trapper port, 10051, where it names no port.</summary>

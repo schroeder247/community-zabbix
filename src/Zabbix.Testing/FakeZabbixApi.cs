@@ -1,5 +1,6 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+using System.Diagnostics;
 using System.Globalization;
 using System.Net;
 using System.Text;
@@ -30,14 +31,24 @@ namespace Community.Zabbix.Testing;
 /// IReadOnlyList&lt;ZabbixHost&gt; hosts = await zabbix.Hosts.GetAsync(q =&gt; q.Output = [ZabbixHostFields.HostName]);
 /// </code>
 /// </example>
+[DebuggerDisplay("{DebuggerDisplay,nq}")]
 public sealed class FakeZabbixApi
 {
+    private string DebuggerDisplay
+    {
+        get
+        {
+            lock (_gate) return $"FakeZabbixApi: {_replies.Count} replies, {_calls.Count} calls";
+        }
+    }
+
     private const int MethodNotFound = -32601;
 
     private static readonly ZabbixApiMethod s_version = new("apiinfo.version");
 
     private readonly Lock _gate = new();
     private readonly Dictionary<ZabbixApiMethod, Func<JsonElement, string>> _replies = [];
+    private readonly Dictionary<ZabbixApiMethod, HttpStatusCode> _statuses = [];
     private readonly List<ZabbixApiCall> _calls = [];
 
     /// <summary>Initializes a fake of the newest Zabbix version the SDK describes.</summary>
@@ -122,8 +133,50 @@ public sealed class FakeZabbixApi
         return Set(method, _ => written);
     }
 
+    /// <summary>
+    /// Answers <paramref name="method"/> with the error the server writes for <paramref name="kind"/>, from now on: its code,
+    /// message and data, as <see cref="ZabbixApiException.Kind"/> reads them, so a test names the kind and not the server's text.
+    /// </summary>
+    /// <param name="method">The API method.</param>
+    /// <param name="kind">What the error means, such as <see cref="ZabbixApiErrorKind.TokenExpired"/>.</param>
+    /// <returns>The fake.</returns>
+    /// <exception cref="ArgumentException"><paramref name="method"/> is the default value.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="kind"/> is <see cref="ZabbixApiErrorKind.Unknown"/>, which no server writes on purpose, or not a kind.</exception>
+    /// <example>
+    /// <code language="csharp">
+    /// var api = new FakeZabbixApi().ReplyError(ZabbixApiMethod.HostGet, ZabbixApiErrorKind.TokenExpired);
+    /// </code>
+    /// </example>
+    public FakeZabbixApi ReplyError(ZabbixApiMethod method, ZabbixApiErrorKind kind)
+    {
+        ThrowIfDefault(method);
+        (int code, string message, string data) = ErrorOf(method, kind);
+        return ReplyError(method, code, message, data);
+    }
+
+    /// <summary>
+    /// Answers <paramref name="method"/> with an HTTP status and no body, from now on, as a proxy in front of the frontend or
+    /// a frontend that cannot serve does: <c>503</c> is retried for a read, as the client's pipeline retries a transient
+    /// failure, and a write is sent once.
+    /// </summary>
+    /// <param name="method">The API method.</param>
+    /// <param name="status">The status, such as <see cref="HttpStatusCode.ServiceUnavailable"/>.</param>
+    /// <returns>The fake.</returns>
+    /// <exception cref="ArgumentException"><paramref name="method"/> is the default value.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="status"/> is a success (2xx), which carries a reply: use <see cref="Reply{TResult}(ZabbixApiMethod, TResult)"/>.</exception>
+    public FakeZabbixApi ReplyStatus(ZabbixApiMethod method, HttpStatusCode status)
+    {
+        ThrowIfDefault(method);
+        if ((int)status is >= 200 and < 300) throw new ArgumentOutOfRangeException(nameof(status), status, "A success carries a reply: use Reply.");
+        lock (_gate) _statuses[method] = status;
+        return this;
+    }
+
     /// <summary>Answers one JSON-RPC request body, and records it.</summary>
-    internal string Answer(string body)
+    internal string Answer(string body) => AnswerWithStatus(body).Body;
+
+    /// <summary>Answers one JSON-RPC request body with its HTTP status, and records it.</summary>
+    internal (HttpStatusCode Status, string Body) AnswerWithStatus(string body)
     {
         using JsonDocument request = JsonDocument.Parse(body);
         JsonElement root = request.RootElement;
@@ -135,11 +188,14 @@ public sealed class FakeZabbixApi
         if (ZabbixApiMethod.TryParse(name, out ZabbixApiMethod called))
         {
             Func<JsonElement, string>? reply;
+            HttpStatusCode status;
             lock (_gate)
             {
                 _calls.Add(new ZabbixApiCall { Method = called, Parameters = parameters });
                 _replies.TryGetValue(called, out reply);
+                status = _statuses.GetValueOrDefault(called, HttpStatusCode.OK);
             }
+            if (status != HttpStatusCode.OK) return (status, string.Empty);
             member = reply is null ? NotFound(name) : reply(parameters);
         }
         else
@@ -147,7 +203,7 @@ public sealed class FakeZabbixApi
             member = NotFound(name);
         }
 
-        return "{\"jsonrpc\":\"2.0\"," + member + ",\"id\":" + id + "}";
+        return (HttpStatusCode.OK, "{\"jsonrpc\":\"2.0\"," + member + ",\"id\":" + id + "}");
     }
 
     private FakeZabbixApi Set(ZabbixApiMethod method, Func<JsonElement, string> reply)
@@ -202,6 +258,23 @@ public sealed class FakeZabbixApi
         return "\"error\":" + Encoding.UTF8.GetString(buffer.ToArray());
     }
 
+    // What the server writes for each kind (CApiService and CJsonRpc, the texts ZabbixApiException.Kind starts from).
+    private static (int Code, string Message, string Data) ErrorOf(ZabbixApiMethod method, ZabbixApiErrorKind kind) => kind switch
+    {
+        ZabbixApiErrorKind.Validation => (-32602, "Invalid params.", "Invalid parameter \"/1\": unexpected parameter \"probe\"."),
+        ZabbixApiErrorKind.NotAuthorized => (-32602, "Invalid params.", "Not authorized."),
+        ZabbixApiErrorKind.SessionTerminated => (-32602, "Invalid params.", "Session terminated, re-login, please."),
+        ZabbixApiErrorKind.TokenExpired => (-32500, "Application error.", "API token expired."),
+        ZabbixApiErrorKind.LoginFailed => (-32500, "Application error.", "Incorrect user name or password or account is temporarily blocked."),
+        ZabbixApiErrorKind.Permission => (-32500, "Application error.", $"No permissions to call \"{method.Name}\"."),
+        ZabbixApiErrorKind.PermissionOrNotFound => (-32500, "Application error.", "No permissions to referred object or it does not exist!"),
+        ZabbixApiErrorKind.MethodNotFound => (MethodNotFound, "Method not found.", $"Incorrect method \"{method.Name}\"."),
+        ZabbixApiErrorKind.AuthorizationHeaderRefused => (-32602, "Invalid params.", $"The \"{method.Name}\" method must be called without authorization header."),
+        ZabbixApiErrorKind.Transient => (-32603, "Internal error.", "The frontend could not serve the request."),
+        ZabbixApiErrorKind.Database => (-32500, "Application error.", "Database error occurred."),
+        _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "A kind the server writes: every ZabbixApiErrorKind but Unknown."),
+    };
+
     private static void ThrowIfDefault(ZabbixApiMethod method)
     {
         if (method.Name.Length == 0) throw new ArgumentException("The method is the default value, which names no method.", nameof(method));
@@ -220,10 +293,11 @@ public sealed class FakeZabbixApi
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
             string body = request.Content is null ? "{}" : await request.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
-            return new HttpResponseMessage(HttpStatusCode.OK)
+            (HttpStatusCode status, string answer) = api.AnswerWithStatus(body);
+            return new HttpResponseMessage(status)
             {
                 RequestMessage = request,
-                Content = new StringContent(api.Answer(body), Encoding.UTF8, "application/json"),
+                Content = status == HttpStatusCode.OK ? new StringContent(answer, Encoding.UTF8, "application/json") : new ByteArrayContent([]),
             };
         }
     }

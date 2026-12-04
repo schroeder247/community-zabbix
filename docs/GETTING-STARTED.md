@@ -141,7 +141,7 @@ for (int attempt = 0; attempt < 30; attempt++)
 {
     if (await zabbix.Hosts[hostName].FindLastAsync(requests) is { } last)
     {
-        Console.WriteLine($"read:   {last.Value} at {last.Time:u}");
+        Console.WriteLine($"read:   {last.Value} at {last.Clock:u}");
         break;
     }
     await Task.Delay(TimeSpan.FromSeconds(1));
@@ -338,14 +338,14 @@ builder.Services.AddZabbixClients(builder.Configuration);
 ```json
 {
   "Zabbix": {
-    "Servers": {
+    "Clients": {
       "prod": { "Endpoint": "https://zabbix.example/" }
     }
   }
 }
 ```
 
-Keep the token out of the file: set `Zabbix__Servers__prod__ApiToken` in the environment or in user secrets.
+Keep the token out of the file: set `Zabbix__Clients__prod__ApiToken` in the environment or in user secrets.
 
 The wire client registers by name too, with the verbs of its builder. Add this before `builder.Build()`:
 

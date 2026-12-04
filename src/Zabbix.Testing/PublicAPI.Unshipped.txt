@@ -5,14 +5,18 @@ Community.Zabbix.Testing.FakeZabbixApi.FakeZabbixApi() -> void
 Community.Zabbix.Testing.FakeZabbixApi.FakeZabbixApi(System.Version! version) -> void
 Community.Zabbix.Testing.FakeZabbixApi.Reply<TResult>(Community.Zabbix.ZabbixApiMethod method, System.Func<System.Text.Json.JsonElement, TResult>! result) -> Community.Zabbix.Testing.FakeZabbixApi!
 Community.Zabbix.Testing.FakeZabbixApi.Reply<TResult>(Community.Zabbix.ZabbixApiMethod method, TResult result) -> Community.Zabbix.Testing.FakeZabbixApi!
+Community.Zabbix.Testing.FakeZabbixApi.ReplyError(Community.Zabbix.ZabbixApiMethod method, Community.Zabbix.ZabbixApiErrorKind kind) -> Community.Zabbix.Testing.FakeZabbixApi!
 Community.Zabbix.Testing.FakeZabbixApi.ReplyError(Community.Zabbix.ZabbixApiMethod method, int code, string! message) -> Community.Zabbix.Testing.FakeZabbixApi!
 Community.Zabbix.Testing.FakeZabbixApi.ReplyError(Community.Zabbix.ZabbixApiMethod method, int code, string! message, string? data) -> Community.Zabbix.Testing.FakeZabbixApi!
+Community.Zabbix.Testing.FakeZabbixApi.ReplyStatus(Community.Zabbix.ZabbixApiMethod method, System.Net.HttpStatusCode status) -> Community.Zabbix.Testing.FakeZabbixApi!
 Community.Zabbix.Testing.FakeZabbixServer
 Community.Zabbix.Testing.FakeZabbixServer.AddItem(string! hostName, Community.Zabbix.ZabbixItemKey key, System.TimeSpan delay) -> Community.Zabbix.Testing.FakeZabbixServer!
 Community.Zabbix.Testing.FakeZabbixServer.DisposeAsync() -> System.Threading.Tasks.ValueTask
 Community.Zabbix.Testing.FakeZabbixServer.EndPoint.get -> System.Net.DnsEndPoint!
 Community.Zabbix.Testing.FakeZabbixServer.FakeZabbixServer() -> void
+Community.Zabbix.Testing.FakeZabbixServer.FakeZabbixServer(System.TimeProvider! timeProvider) -> void
 Community.Zabbix.Testing.FakeZabbixServer.Received.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixValue!>!
+Community.Zabbix.Testing.FakeZabbixServer.Refuse(string! hostName) -> Community.Zabbix.Testing.FakeZabbixServer!
 Community.Zabbix.Testing.FakeZabbixServer.StartAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 Community.Zabbix.Testing.ZabbixApiCall
 Community.Zabbix.Testing.ZabbixApiCall.<Clone>$() -> Community.Zabbix.Testing.ZabbixApiCall!
@@ -21,6 +25,7 @@ Community.Zabbix.Testing.ZabbixApiCall.Method.get -> Community.Zabbix.ZabbixApiM
 Community.Zabbix.Testing.ZabbixApiCall.Method.init -> void
 Community.Zabbix.Testing.ZabbixApiCall.Parameters.get -> System.Text.Json.JsonElement
 Community.Zabbix.Testing.ZabbixApiCall.Parameters.init -> void
+Community.Zabbix.Testing.ZabbixApiCall.ParametersAs<T>() -> T
 Community.Zabbix.Testing.ZabbixApiCall.ZabbixApiCall() -> void
 Community.Zabbix.Testing.ZabbixTestingBuilderExtensions
 Community.Zabbix.Testing.ZabbixTestingBuilderExtensions.extension<TBuilder>(TBuilder)

@@ -14,3 +14,15 @@ internal static class NamespaceProbeEntries
     public static IServiceCollection AddProbe(this IServiceCollection services, Func<ProbeTask, CancellationToken, ValueTask<ProbeResult?>> handler,
         Action<ProbeOptions> configure, System.Threading.Channels.ChannelWriter<ProbeRecord> records) => services;
 }
+
+/// <summary>A root type a caller builds: its constructor and its settable property name layer types; its read-only one doesn't.</summary>
+internal sealed class NamespaceProbePage
+{
+    public NamespaceProbePage(IReadOnlyList<ProbeRow> rows) => Rows = rows;
+
+    public IReadOnlyList<ProbeRow> Rows { get; }
+
+    public IProgress<ProbeProgress>? Progress { get; init; }
+
+    public ProbeSeen? Seen { get; }
+}

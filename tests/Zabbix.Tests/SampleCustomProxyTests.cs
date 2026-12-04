@@ -94,8 +94,8 @@ public sealed class SampleCustomProxyTests
         Assert.Equal(1, await proxy.Scheduler.CheckDueAsync(Cancel));
         ZabbixValue again = await proxy.NextAsync();
 
-        Assert.Equal(("sites", "site.http.status[web]", "200", true, Noon), (first.HostName, first.Key.ToString(), first.Value, first.IsSupported, first.Time));
-        Assert.Equal(("200", next), (again.Value, again.Time));
+        Assert.Equal(("sites", "site.http.status[web]", "200", true, Noon), (first.HostName, first.Key.ToString(), first.Value, first.IsSupported, first.Clock));
+        Assert.Equal(("200", next), (again.Value, again.Clock));
     }
 
     [Fact]

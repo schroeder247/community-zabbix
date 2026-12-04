@@ -613,8 +613,8 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
 - **`ZabbixClient.GetTrapperNodesAsync`**: the server's trapper as the API names it, the active HA node's address and
   port from `hanode.get`.
 - **The unnamed client has a door on the host builder.** `builder.AddZabbixClient()` registers the client injected as plain
-  `ZabbixClient`, from the row `Zabbix:Server` and then `ConnectionStrings:Zabbix`; with neither, the host fails at start naming
-  both. `AddZabbixClients` registers it too when the document has a `Zabbix:Server` row. A named client stays keyed.
+  `ZabbixClient`, from the row `Zabbix:Client` and then `ConnectionStrings:Zabbix`; with neither, the host fails at start naming
+  both. `AddZabbixClients` registers it too when the document has a `Zabbix:Client` row. A named client stays keyed.
 - **A login can come from configuration.** `ZabbixClientOptions.UserName` and `Password`, and `UserName=…;Password=…` in a
   connection string, log in as `WithLogin` does. A token and a login together, or half a login, fail validation.
 - **Every request names the SDK in its `User-Agent`**, `Community.Zabbix/<version> (.NET <version>; <OS>)`, and
@@ -677,6 +677,20 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
 - **Every activity source and meter carries its library's version.** The agent's, proxy's, listener's and PowerShell
   module's sources and the store's and trapper's meters now name the release that emitted a span or a measurement, as
   the API's, tree's and wire's already did.
+- **The testing package fakes an error by its kind, an HTTP status, a refused host and the server's clock.**
+  `FakeZabbixApi.ReplyError(method, kind)` answers with the error the server writes for a `ZabbixApiErrorKind`, so the client
+  throws a `ZabbixApiException` of that `Kind`; `ReplyStatus(method, status)` answers with an HTTP status and no body.
+  `FakeZabbixServer.Refuse(hostName)` refuses a host as a server refuses one it doesn't know, and
+  `new FakeZabbixServer(timeProvider)` runs the server on your clock. `ZabbixApiCall.ParametersAs<T>()` reads a recorded
+  call's parameters as the request record.
+- **The connector has its doors on the host builder.** `builder.AddZabbixConnector()` binds `Zabbix:Connector` and
+  `builder.AddZabbixConnector(name)` binds `Zabbix:Connectors:{name}`, as every other component's door binds its row; the
+  constants `ZabbixConfigurationSections.Connector` and `Connectors` name them.
+- **The clients, nodes, builders, components and fakes show in the debugger** by their name, endpoint or id, and a client by
+  its credential's kind, never its secret.
+- **A new sample, ProxyHost**: a worker service with an active proxy, an intake listener and a wire client, each registered
+  by its door on the host builder. QueryApi shows the client's builder with `WithProxy`, and the samples index names each
+  sample's entry point.
 
 ### Changed
 
@@ -1411,6 +1425,29 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   `rpc.method_original`, as the API client does. A dashboard that grouped by the caller's request name changes.
 - **New tags split listener series.** A query over `zabbix.listener.*` that groups by every tag sees `network.type`
   (and `tls.protocol.version` on certificate connections) as new dimensions. No instrument, tag or event was renamed.
+- **Breaking:** **The wire's, the agents' and the proxies' exceptions take their message first.** The data constructors are
+  factories: `ZabbixServerRefusedException.ForRequest`, `ZabbixTrapperRefusedException.ForResponse`,
+  `ZabbixAgentRefusedException.ForKey`, `ZabbixItemNotSupportedException.ForKey`, `ZabbixSenderCanceledException.ForBatch`,
+  `ZabbixSenderIncompleteException.ForBatch`, `ZabbixProxyRefusedException.ForRequest`, and in the module
+  `ZabbixParameterException.ForParameter`. The standard constructors take a nullable message and inner exception, so
+  `new ZabbixServerRefusedException("…", null)` compiles.
+- **Breaking:** **An instant of Zabbix's is `Clock`, any other `Timestamp`.** `ZabbixValue.Time` and `ZabbixSample<T>.Time` are
+  `Clock` (and their constructors' `time` is `clock`); `ZabbixSendProgress.At` and `ZabbixStoreEntry<T>.Stored` are
+  `Timestamp`. The module's value view heads its column `Clock`.
+- **Breaking:** **The API clients' section is `Zabbix:Clients`, not `Zabbix:Servers`.** `ZabbixConfigurationSections.Servers` is
+  `Clients`, and an environment variable is `Zabbix__Clients__prod__ApiToken`.
+- **Breaking:** **One spelling for a configuration and a component's name.** A parameter that takes the configuration a
+  method navigates is `configuration` (`AddZabbixClients`, `AddZabbixWireClients`, `AddZabbixAgents`, `AddZabbixProxies`,
+  `AddPlugins(options, configuration)`), and a component's own section is `section` (`ZabbixPluginEntry.Register`).
+  `ZabbixPushAgent`, `ZabbixActiveAgent` and `ZabbixPassiveAgent`'s `CreateBuilder` take `name`, as their doors do.
+- **Breaking:** **`ZabbixEndPoint.Parse` throws `FormatException`** for text that isn't an endpoint, as `IPAddress.Parse`
+  does, where it threw `ArgumentException`.
+- **Breaking:** **The send loop's report and the proxy's page rows are in `Community.Zabbix`.** `ZabbixSendProgress`,
+  `ZabbixSendOutcome`, `ZabbixProxyHistoryItem`, `ZabbixProxyDiscoveryItem`, `ZabbixProxyAutoregistrationItem`,
+  `ZabbixProxyAvailabilityItem` and `ZabbixProxyAutoregistrationConnection` moved from the layer namespaces, because a caller
+  that builds a send loop's context or a proxy's page names them.
+- **The SDK keeps its obsoletion ids on for hand-written code.** The generator package's suppressor switches `ZBX1001` and
+  `ZBX1002` off in System.Text.Json's generated serializer only, where the project switched them off for every file.
 
 ### Known limitations
 

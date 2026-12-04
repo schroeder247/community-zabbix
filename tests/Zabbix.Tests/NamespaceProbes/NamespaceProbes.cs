@@ -31,3 +31,9 @@ internal sealed class ProbeResult;
 internal sealed class ProbeOptions;
 
 internal sealed class ProbeRecord;
+
+internal sealed class ProbeRow;
+
+internal sealed class ProbeProgress;
+
+internal sealed class ProbeSeen;

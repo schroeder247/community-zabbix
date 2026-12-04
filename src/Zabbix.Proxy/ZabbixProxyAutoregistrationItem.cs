@@ -2,8 +2,9 @@
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.Net;
 using System.Text.Json.Serialization;
+using Community.Zabbix.Proxy;
 
-namespace Community.Zabbix.Proxy;
+namespace Community.Zabbix;
 
 /// <summary>One row of <c>auto registration</c>: an unknown active-agent host offered for registration (<c>process_auto_registration_contents</c>).</summary>
 public sealed record ZabbixProxyAutoregistrationItem

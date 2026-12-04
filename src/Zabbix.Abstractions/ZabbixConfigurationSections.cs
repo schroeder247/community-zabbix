@@ -11,7 +11,7 @@ namespace Community.Zabbix;
 /// <remarks>
 /// <para>
 /// Each package binds only the sections it builds, from the same <see cref="Section"/>: <c>Zabbix.Sdk</c>'s
-/// <c>AddZabbixClients</c> binds <see cref="Servers"/>; <c>Zabbix.Wire</c>'s <c>AddZabbixWireClients</c> binds
+/// <c>AddZabbixClients</c> binds <see cref="Clients"/>; <c>Zabbix.Wire</c>'s <c>AddZabbixWireClients</c> binds
 /// <see cref="WireClients"/>; <c>Zabbix.Agent</c>'s <c>AddZabbixAgents</c> binds
 /// <see cref="PushAgents"/> and <see cref="ActiveAgents"/>; <c>Zabbix.Proxy</c>'s <c>AddZabbixProxies</c> binds
 /// <see cref="PushAgents"/>, each agent's <see cref="Trapper"/>, <see cref="PassiveAgents"/> and <see cref="Proxies"/>. A
@@ -28,7 +28,7 @@ namespace Community.Zabbix;
 /// <code language="json">
 /// {
 ///   "Zabbix": {
-///     "Servers": {
+///     "Clients": {
 ///       "prod": { "Endpoint": "https://zbx.example/api_jsonrpc.php", "ApiToken": "...", "Resilience": { "Retry": { "MaxRetryAttempts": 5 } } }
 ///     },
 ///     "WireClients": { "trapper": { "Server": "zbx-server-01;zbx-server-02", "Connection": { "Timeout": "00:00:05" } } },
@@ -47,7 +47,7 @@ namespace Community.Zabbix;
 ///   }
 /// }
 /// </code>
-/// <c>Servers</c> is bound by <c>Zabbix.Sdk</c>'s <c>AddZabbixClients</c>; <c>WireClients</c> by <c>Zabbix.Wire</c>'s
+/// <c>Clients</c> is bound by <c>Zabbix.Sdk</c>'s <c>AddZabbixClients</c>; <c>WireClients</c> by <c>Zabbix.Wire</c>'s
 /// <c>AddZabbixWireClients</c>; <c>PushAgents</c> by <c>Zabbix.Agent</c>'s
 /// <c>AddZabbixAgents</c> and <c>Zabbix.Proxy</c>'s <c>AddZabbixProxies</c>; <c>ActiveAgents</c> by
 /// <c>AddZabbixAgents</c> only; <c>PassiveAgents</c>, <c>Proxies</c> and an agent's <c>Trapper</c> by
@@ -61,13 +61,13 @@ public static class ZabbixConfigurationSections
     public const string Section = "Zabbix";
 
     /// <summary>
-    /// The key of the one unnamed server's row, beside the map of named ones: bound by <c>Zabbix.Sdk</c>'s
+    /// The key of the one unnamed API client's row, beside the map of named ones: bound by <c>Zabbix.Sdk</c>'s
     /// <c>AddZabbixClient()</c> on the host builder, and by <c>AddZabbixClients</c> when the document has it.
     /// </summary>
-    public const string Server = "Server";
+    public const string Client = "Client";
 
-    /// <summary>The key of the servers map; bound by <c>Zabbix.Sdk</c>'s <c>AddZabbixClients</c>.</summary>
-    public const string Servers = "Servers";
+    /// <summary>The key of the API clients map; bound by <c>Zabbix.Sdk</c>'s <c>AddZabbixClients</c>.</summary>
+    public const string Clients = "Clients";
 
     /// <summary>The key of the wire clients map; bound by <c>Zabbix.Wire</c>'s <c>AddZabbixWireClients</c>.</summary>
     public const string WireClients = "WireClients";
@@ -95,13 +95,19 @@ public static class ZabbixConfigurationSections
 
     /// <summary>
     /// The key of the connectors map; bound only by <c>Zabbix.Proxy</c>'s <c>AddZabbixConnector(name)</c> on the host builder: who
-    /// may post to the endpoint <c>MapZabbixConnector</c> maps under that name.
+    /// may post to the endpoint <c>MapZabbixConnector</c> maps under that name, for an application that maps more than one.
     /// </summary>
     public const string Connectors = "Connectors";
+
+    /// <summary>
+    /// The key of the one unnamed connector's row, beside the map of named ones; bound only by <c>Zabbix.Proxy</c>'s
+    /// <c>AddZabbixConnector()</c> on the host builder.
+    /// </summary>
+    public const string Connector = "Connector";
 
     /// <summary>
     /// The keys of every map, by which each root tells the document from the host's whole configuration passed in its
     /// place: a configuration that holds none of them but a <see cref="Section"/> is read from that section.
     /// </summary>
-    internal static IReadOnlyList<string> Maps { get; } = [Servers, WireClients, PushAgents, ActiveAgents, PassiveAgents, Proxies, Listeners, Connectors];
+    internal static IReadOnlyList<string> Maps { get; } = [Clients, WireClients, PushAgents, ActiveAgents, PassiveAgents, Proxies, Listeners, Connectors];
 }

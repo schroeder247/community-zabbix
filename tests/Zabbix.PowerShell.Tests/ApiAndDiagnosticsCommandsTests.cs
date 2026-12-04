@@ -141,7 +141,7 @@ public sealed class ApiAndDiagnosticsCommandsTests
         { new HttpRequestException(HttpRequestError.ConnectionError, "refused"), "ZabbixHttp.ConnectionError" },
         { new HttpRequestException("denied", null, System.Net.HttpStatusCode.Forbidden), "ZabbixHttp.Forbidden" },
         { new JsonException("bad"), "ZabbixApi.InvalidResponse" },
-        { new ZabbixParameterException("ZabbixReferenceNotFound", "Host", "no host"), "ZabbixReferenceNotFound" },
+        { ZabbixParameterException.ForParameter("ZabbixReferenceNotFound", "Host", "no host"), "ZabbixReferenceNotFound" },
         { new TimeoutException("late"), "Zabbix.Timeout" },
         { new InvalidOperationException("no"), "Zabbix.InvalidOperation" },
     };

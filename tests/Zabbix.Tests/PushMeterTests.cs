@@ -515,7 +515,7 @@ public sealed class PushMeterTests
         List<ZabbixValue> grown = await ticks.NextAsync();                            // at an hour: a new series, new rows
         List<ZabbixValue>[] later = [await ticks.NextAsync(), await ticks.NextAsync(), await ticks.NextAsync()];
 
-        Assert.All(first, value => Assert.Equal(("web-01", time.Start + interval), (value.HostName, value.Time)));
+        Assert.All(first, value => Assert.Equal(("web-01", time.Start + interval), (value.HostName, value.Clock)));
         Assert.Equal(["app.sold[red]", $"dotnet.meter.discovery[{name}]", $"dotnet.meter.discovery[{name},app.sold]"], first.Select(value => value.Key.ToString()));
         Assert.Equal(["app.sold[red]"], unchanged.Select(value => value.Key.ToString()));
         Assert.Equal(4, grown.Count);
@@ -542,7 +542,7 @@ public sealed class PushMeterTests
         List<ZabbixValue> last = await ticks.StopAsync();
 
         Assert.Equal("1", first.Single(value => value.Key.ToString() == "app.sold").Value);
-        Assert.Equal([("app.sold", "3", time.Start + interval + TimeSpan.FromSeconds(10))], last.Select(value => (value.Key.ToString(), value.Value, value.Time)));
+        Assert.Equal([("app.sold", "3", time.Start + interval + TimeSpan.FromSeconds(10))], last.Select(value => (value.Key.ToString(), value.Value, value.Clock)));
     }
 
     [Fact]

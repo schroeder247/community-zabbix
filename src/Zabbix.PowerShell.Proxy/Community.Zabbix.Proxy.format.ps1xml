@@ -38,7 +38,7 @@
     </View>
     <View>
       <Name>ZabbixProxyHistoryItem.Table</Name>
-      <ViewSelectedBy><TypeName>Community.Zabbix.Proxy.ZabbixProxyHistoryItem</TypeName></ViewSelectedBy>
+      <ViewSelectedBy><TypeName>Community.Zabbix.ZabbixProxyHistoryItem</TypeName></ViewSelectedBy>
       <TableControl>
         <TableHeaders><TableColumnHeader /><TableColumnHeader /><TableColumnHeader /><TableColumnHeader /><TableColumnHeader /></TableHeaders>
         <TableRowEntries><TableRowEntry><TableColumnItems>
