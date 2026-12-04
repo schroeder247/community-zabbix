@@ -340,7 +340,7 @@ public sealed class SingletonAndUnfilteredCommandsTests
         Run run = shell.Invoke("""
             $icmp = New-ZbxNetworkDiscoveryCheck Icmp
             ($icmp.Keys -join ','), [string]$icmp.type
-            $snmp = New-ZbxNetworkDiscoveryCheck SnmpV2c -Key sysDescr.0 -SnmpCommunity public -Ports 161 -Unique 1
+            $snmp = New-ZbxNetworkDiscoveryCheck SnmpV2c -CheckKey sysDescr.0 -SnmpCommunity public -Ports 161 -Unique 1
             (@($snmp.Keys | Sort-Object) -join ','), [string]$snmp.type, $snmp.key_, $snmp.snmp_community, $snmp.ports, [string]$snmp.uniq
             """);
 
@@ -378,9 +378,9 @@ public sealed class SingletonAndUnfilteredCommandsTests
         Run run = shell.Invoke("""
             $auth = ConvertTo-SecureString 'auth-hush' -AsPlainText -Force
             $priv = ConvertTo-SecureString 'priv-hush' -AsPlainText -Force
-            $v3 = New-ZbxNetworkDiscoveryCheck SnmpV3 -Key sysName.0 -Ports 161 -Snmpv3SecurityName monitor -Snmpv3SecurityLevel AuthenticationAndPrivacy
+            $v3 = New-ZbxNetworkDiscoveryCheck SnmpV3 -CheckKey sysName.0 -Ports 161 -Snmpv3SecurityName monitor -Snmpv3SecurityLevel AuthenticationAndPrivacy
             $own = @{ type = 13; key_ = 'sysDescr.0'; ports = '161'; snmpv3_authpassphrase = 'own-hush' }
-            $agent = New-ZbxNetworkDiscoveryCheck ZabbixAgent -Key system.uname -Ports 10050
+            $agent = New-ZbxNetworkDiscoveryCheck ZabbixAgent -CheckKey system.uname -Ports 10050
             New-ZbxNetworkDiscoveryRule -Name switches -IPRange 10.0.0.1-10 -Check $v3, $own, $agent -Snmpv3AuthenticationPassphrase $auth -Snmpv3PrivacyPassphrase $priv -Confirm:$false | Out-Null
             $v3, $agent | ConvertTo-Json -Compress
             """);
@@ -407,7 +407,7 @@ public sealed class SingletonAndUnfilteredCommandsTests
 
         Run run = shell.Invoke("""
             $auth = ConvertTo-SecureString 'auth-hush' -AsPlainText -Force
-            Set-ZbxNetworkDiscoveryRule -Id 3 -Check (New-ZbxNetworkDiscoveryCheck SnmpV3 -Key sysName.0 -Snmpv3SecurityName monitor) -Snmpv3AuthenticationPassphrase $auth
+            Set-ZbxNetworkDiscoveryRule -Id 3 -Check (New-ZbxNetworkDiscoveryCheck SnmpV3 -CheckKey sysName.0 -Snmpv3SecurityName monitor) -Snmpv3AuthenticationPassphrase $auth
             """);
 
         Assert.Empty(run.Errors);
@@ -439,7 +439,7 @@ public sealed class SingletonAndUnfilteredCommandsTests
     [Theory]
     [InlineData("-Check @(@{ type = 9; key_ = 'system.uname'; ports = 10050 })")]
     [InlineData("-Check @{ type = 9; key_ = 'system.uname'; ports = '10050' }")]
-    [InlineData("-Check (New-ZbxNetworkDiscoveryCheck -Type ZabbixAgent -Key system.uname -Ports 10050)")]
+    [InlineData("-Check (New-ZbxNetworkDiscoveryCheck -Type ZabbixAgent -CheckKey system.uname -Ports 10050)")]
     public async Task New_ZbxNetworkDiscoveryRule_Checks_binds_a_hashtable_or_the_builders_output(string checks)
     {
         // -Check binds a hashtable and the builder's output alike (a bare JsonElement parameter binds neither).

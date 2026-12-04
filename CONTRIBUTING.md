@@ -168,11 +168,6 @@ Also once, before the first stable release, in the code (each is a change of its
 
 - The dependency floors: lower each to the lowest release that builds and passes both suites, or write its measured reason
   in `docs/design/decisions.md` ("Dependency floors move for a reason"); today they are where the first alpha set them.
-- The two default-argument rows of "Documented divergences, to be closed" in `docs/design/decisions.md`: `Zabbix.Agent`'s
-  public constructors and the item-key factories. A default is compiled into the caller, so the overloads that replace them
-  are a break after 1.0 and none before it.
-- A run of both suites on the .NET 11 runtime (`DOTNET_ROLL_FORWARD=Major` on a machine with .NET 11 only, or a CI leg), so
-  that "Yes" in `docs/INSTALL.md`'s table for .NET 11 is measured for the packages as it is for the module.
 - The test floors (`ZabbixTestFloor` in each test project) recomputed from the counts of a green run of each CI leg.
 - Ask nuget.org to reserve the `Community.Zabbix` id prefix, and update "Package identity" in `docs/design/decisions.md`
   with its answer.

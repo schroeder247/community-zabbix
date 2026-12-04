@@ -25,9 +25,15 @@ public sealed class ZabbixProcessItems : ZabbixItemProvider, IDisposable
     private readonly ZabbixItemCollector? _owned;
     private readonly ZabbixHostFiles _files;
 
+    /// <summary>The process keys of the host this process runs on, on the system clock.</summary>
+    public ZabbixProcessItems()
+        : this(time: null)
+    {
+    }
+
     /// <summary>The process keys of the host this process runs on.</summary>
-    /// <param name="time">The clock <c>proc.cpu.util</c> samples on; the system clock by default.</param>
-    public ZabbixProcessItems(TimeProvider? time = null)
+    /// <param name="time">The clock <c>proc.cpu.util</c> samples on; the system clock when null.</param>
+    public ZabbixProcessItems(TimeProvider? time)
         : this(ZabbixHostFiles.Host, time ?? TimeProvider.System)
     {
     }

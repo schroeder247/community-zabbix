@@ -1466,6 +1466,18 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
 - **Known limitations name two items for after 1.0:** a JSON-RPC batch call on the API client, which can be added without a
   break, and a load context of the modules' own for their third-party dependencies, the SDK's types staying in the default
   context so a script's type names resolve.
+- **Breaking: `New-ZbxNetworkDiscoveryCheck -Key` is `-CheckKey`**, so `-Key` has one type, `ZabbixItemKey`, on every
+  command: a discovery check's key is an SNMP OID or an agent key by the check's type, which is text. The hashtable it
+  writes still carries the value as `key_`. No alias keeps `-Key`: the module's alias rule takes no former spelling.
+  The description names the parameter (`cmdlets.builders.parameterNames` in `schema/overlay.json`).
+- **Breaking: the item-key catalogue's factories take overloads, not default arguments** (`ZabbixItemKeys.Cpu.Load()`,
+  `Load(scope)`, `Load(scope, window)`, and so on for every factory). A default is compiled into the caller, an overload
+  is not. A call that named a later argument and skipped earlier ones (`Process.Count(state: ZabbixProcessState.Running)`)
+  now passes the earlier ones (`Process.Count(null, null, ZabbixProcessState.Running)`); the key it writes is the same.
+- **Breaking: the bundled items' classes take a parameterless constructor and one that takes a `TimeProvider?`**
+  (`ZabbixFileItems`, `ZabbixFileSystemItems`, `ZabbixNetworkItems`, `ZabbixProcessItems`, `ZabbixSystemItems`,
+  `ZabbixWebItems`), where each took `TimeProvider? time = null`. Source that calls either form compiles unchanged;
+  a compiled caller rebuilds.
 
 ### Known limitations
 

@@ -47,9 +47,15 @@ public sealed partial class ZabbixNetworkItems : ZabbixItemProvider
     private readonly ZabbixHostFiles _files;
     private readonly TimeProvider _time;
 
+    /// <summary>The network keys of the host this process runs on, on the system clock.</summary>
+    public ZabbixNetworkItems()
+        : this(time: null)
+    {
+    }
+
     /// <summary>The network keys of the host this process runs on.</summary>
-    /// <param name="time">The clock the <c>.perf</c> keys time a check on; the system clock by default.</param>
-    public ZabbixNetworkItems(TimeProvider? time = null)
+    /// <param name="time">The clock the <c>.perf</c> keys time a check on; the system clock when null.</param>
+    public ZabbixNetworkItems(TimeProvider? time)
         : this(ZabbixHostFiles.Host, time ?? TimeProvider.System)
     {
     }

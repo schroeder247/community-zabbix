@@ -34,9 +34,15 @@ public sealed class ZabbixFileItems : ZabbixItemProvider
     private readonly ZabbixItemSet _set = new();
     private readonly TimeProvider _time;
 
+    /// <summary>The file keys of the host this process runs on, on the system clock and time zone.</summary>
+    public ZabbixFileItems()
+        : this(time: null)
+    {
+    }
+
     /// <summary>The file keys of the host this process runs on.</summary>
-    /// <param name="time">The clock <c>vfs.dir.count</c>'s and <c>vfs.dir.get</c>'s age filters read, and the time zone <c>vfs.file.get</c> writes its times in; the system's by default.</param>
-    public ZabbixFileItems(TimeProvider? time = null)
+    /// <param name="time">The clock <c>vfs.dir.count</c>'s and <c>vfs.dir.get</c>'s age filters read, and the time zone <c>vfs.file.get</c> writes its times in; the system's when null.</param>
+    public ZabbixFileItems(TimeProvider? time)
     {
         _time = time ?? TimeProvider.System;
         _set.Add("vfs.file.exists", "Whether a file exists", Exists, "vfs.file.exists[/etc/passwd]")

@@ -35,18 +35,18 @@ public sealed class ZabbixItemKeysTests
         { ZabbixItemKeys.Host.HostName().ToString(), "system.hostname" },
         { ZabbixItemKeys.Host.HostName(ZabbixHostNameKind.ShortHostName).ToString(), "system.hostname[shorthost]" },
         { ZabbixItemKeys.Host.HostName(ZabbixHostNameKind.FullyQualifiedName, lowercase: true).ToString(), "system.hostname[fqdn,lower]" },
-        { ZabbixItemKeys.Host.HostName(lowercase: true).ToString(), "system.hostname[,lower]" },
+        { ZabbixItemKeys.Host.HostName(ZabbixHostNameKind.Default, lowercase: true).ToString(), "system.hostname[,lower]" },
 
         { ZabbixItemKeys.Cpu.Count.ToString(), "system.cpu.num" },
         { ZabbixItemKeys.Cpu.ConfiguredCount.ToString(), "system.cpu.num[max]" },
         { ZabbixItemKeys.Cpu.Discovery.ToString(), "system.cpu.discovery" },
         { ZabbixItemKeys.Cpu.Load().ToString(), "system.cpu.load[all,avg1]" },
         { ZabbixItemKeys.Cpu.Load(ZabbixCpuLoadScope.PerProcessor).ToString(), "system.cpu.load[percpu,avg1]" },
-        { ZabbixItemKeys.Cpu.Load(window: ZabbixAverageWindow.FiveMinutes).ToString(), "system.cpu.load[all,avg5]" },
+        { ZabbixItemKeys.Cpu.Load(ZabbixCpuLoadScope.All, ZabbixAverageWindow.FiveMinutes).ToString(), "system.cpu.load[all,avg5]" },
         { ZabbixItemKeys.Cpu.Load(ZabbixCpuLoadScope.PerProcessor, ZabbixAverageWindow.FifteenMinutes).ToString(), "system.cpu.load[percpu,avg15]" },
         { ZabbixItemKeys.Cpu.UserPercent().ToString(), "system.cpu.util[,user]" },
         { ZabbixItemKeys.Cpu.SystemPercent(3).ToString(), "system.cpu.util[3,system]" },
-        { ZabbixItemKeys.Cpu.IdlePercent(window: ZabbixAverageWindow.FiveMinutes).ToString(), "system.cpu.util[,idle,avg5]" },
+        { ZabbixItemKeys.Cpu.IdlePercent(null, ZabbixAverageWindow.FiveMinutes).ToString(), "system.cpu.util[,idle,avg5]" },
         { ZabbixItemKeys.Cpu.GuestNicePercent(0, ZabbixAverageWindow.FifteenMinutes).ToString(), "system.cpu.util[0,guest_nice,avg15]" },
         { ZabbixItemKeys.Cpu.ContextSwitches.ToString(), "system.cpu.switches" },
         { ZabbixItemKeys.Cpu.Interrupts.ToString(), "system.cpu.intr" },
@@ -87,7 +87,7 @@ public sealed class ZabbixItemKeysTests
         { ZabbixItemKeys.File.Exists("/etc/passwd").ToString(), "vfs.file.exists[/etc/passwd]" },
         { ZabbixItemKeys.File.Exists("/p", ZabbixFileTypes.Directory).ToString(), "vfs.file.exists[/p,dir]" },
         { ZabbixItemKeys.File.Exists("/p", ZabbixFileTypes.File | ZabbixFileTypes.SymbolicLink).ToString(), "vfs.file.exists[/p,\"file,sym\"]" },
-        { ZabbixItemKeys.File.Exists("/p", exclude: ZabbixFileTypes.Device).ToString(), "vfs.file.exists[/p,,dev]" },
+        { ZabbixItemKeys.File.Exists("/p", ZabbixFileTypes.None, ZabbixFileTypes.Device).ToString(), "vfs.file.exists[/p,,dev]" },
         { ZabbixItemKeys.File.Exists("/p", ZabbixFileTypes.All).ToString(), "vfs.file.exists[/p,all]" },
         { ZabbixItemKeys.File.SizeBytes("/p").ToString(), "vfs.file.size[/p,bytes]" },
         { ZabbixItemKeys.File.LineCount("/p").ToString(), "vfs.file.size[/p,lines]" },
@@ -99,35 +99,35 @@ public sealed class ZabbixItemKeysTests
         { ZabbixItemKeys.File.Contents("/p").ToString(), "vfs.file.contents[/p]" },
         { ZabbixItemKeys.File.Contents("/p", "UTF-16").ToString(), "vfs.file.contents[/p,UTF-16]" },
         { ZabbixItemKeys.File.FirstMatchingLine("/p", "^root").ToString(), "vfs.file.regexp[/p,^root]" },
-        { ZabbixItemKeys.File.FirstMatchingLine("/p", "^(a|b),", startLine: 2, output: "\\1").ToString(), "vfs.file.regexp[/p,\"^(a|b),\",,2,,\\1]" },
-        { ZabbixItemKeys.File.HasMatchingLine("/p", "[0-9]+", endLine: 9).ToString(), "vfs.file.regmatch[/p,\"[0-9]+\",,,9]" },
+        { ZabbixItemKeys.File.FirstMatchingLine("/p", "^(a|b),", null, 2, null, "\\1").ToString(), "vfs.file.regexp[/p,\"^(a|b),\",,2,,\\1]" },
+        { ZabbixItemKeys.File.HasMatchingLine("/p", "[0-9]+", null, null, 9).ToString(), "vfs.file.regmatch[/p,\"[0-9]+\",,,9]" },
         { ZabbixItemKeys.File.Md5Sum("/p").ToString(), "vfs.file.md5sum[/p]" },
         { ZabbixItemKeys.File.Crc32Checksum("/p").ToString(), "vfs.file.cksum[/p,crc32]" },
         { ZabbixItemKeys.File.Sha256Checksum("/p").ToString(), "vfs.file.cksum[/p,sha256]" },
         { ZabbixItemKeys.File.Permissions("/p").ToString(), "vfs.file.permissions[/p]" },
         { ZabbixItemKeys.File.DirectoryEntryCount("/d").ToString(), "vfs.dir.count[/d]" },
-        { ZabbixItemKeys.File.DirectoryEntryCount("/d", includeTypes: ZabbixFileTypes.File, maxDepth: 1).ToString(), "vfs.dir.count[/d,,,file,,1]" },
+        { ZabbixItemKeys.File.DirectoryEntryCount("/d", null, null, ZabbixFileTypes.File, ZabbixFileTypes.None, 1).ToString(), "vfs.dir.count[/d,,,file,,1]" },
         {
             ZabbixItemKeys.File.DirectoryEntries("/d", "a", "b", ZabbixFileTypes.Directory, ZabbixFileTypes.Fifo, 2, 10, 20, TimeSpan.FromMinutes(1), TimeSpan.FromHours(1), "c").ToString(),
             "vfs.dir.get[/d,a,b,dir,fifo,2,10,20,60,3600,c]"
         },
         { ZabbixItemKeys.File.DirectorySizeBytes("/d").ToString(), "vfs.dir.size[/d]" },
-        { ZabbixItemKeys.File.DirectorySizeBytes("/d", maxDepth: 1).ToString(), "vfs.dir.size[/d,,,,1]" },
+        { ZabbixItemKeys.File.DirectorySizeBytes("/d", null, null, 1).ToString(), "vfs.dir.size[/d,,,,1]" },
         { ZabbixItemKeys.File.DirectoryDiskBytes("/d").ToString(), "vfs.dir.size[/d,,,disk]" },
 
         { ZabbixItemKeys.Process.Count().ToString(), "proc.num" },
         { ZabbixItemKeys.Process.Count("nginx").ToString(), "proc.num[nginx]" },
-        { ZabbixItemKeys.Process.Count(state: ZabbixProcessState.Running).ToString(), "proc.num[,,run]" },
-        { ZabbixItemKeys.Process.Count("nginx", "www", commandLine: "worker").ToString(), "proc.num[nginx,www,all,worker]" },
+        { ZabbixItemKeys.Process.Count(null, null, ZabbixProcessState.Running).ToString(), "proc.num[,,run]" },
+        { ZabbixItemKeys.Process.Count("nginx", "www", ZabbixProcessState.All, "worker").ToString(), "proc.num[nginx,www,all,worker]" },
         { ZabbixItemKeys.Process.MemoryBytes().ToString(), "proc.mem" },
-        { ZabbixItemKeys.Process.MemoryBytes(memoryType: ZabbixProcessMemoryType.ResidentSet).ToString(), "proc.mem[,,sum,,rss]" },
-        { ZabbixItemKeys.Process.MemoryBytes("nginx", statistic: ZabbixProcessMemoryStatistic.Maximum).ToString(), "proc.mem[nginx,,max]" },
+        { ZabbixItemKeys.Process.MemoryBytes(null, null, ZabbixProcessMemoryStatistic.Sum, null, ZabbixProcessMemoryType.ResidentSet).ToString(), "proc.mem[,,sum,,rss]" },
+        { ZabbixItemKeys.Process.MemoryBytes("nginx", null, ZabbixProcessMemoryStatistic.Maximum).ToString(), "proc.mem[nginx,,max]" },
         { ZabbixItemKeys.Process.AverageMemoryBytes("nginx").ToString(), "proc.mem[nginx,,avg]" },
         { ZabbixItemKeys.Process.MemoryPercent().ToString(), "proc.mem[,,sum,,pmem]" },
         { ZabbixItemKeys.Process.AverageMemoryPercent("nginx").ToString(), "proc.mem[nginx,,avg,,pmem]" },
         { ZabbixItemKeys.Process.CpuPercent().ToString(), "proc.cpu.util" },
-        { ZabbixItemKeys.Process.CpuPercent(window: ZabbixAverageWindow.FiveMinutes).ToString(), "proc.cpu.util[,,total,,avg5]" },
-        { ZabbixItemKeys.Process.CpuPercent("nginx", time: ZabbixProcessCpuTime.Privileged).ToString(), "proc.cpu.util[nginx,,system]" },
+        { ZabbixItemKeys.Process.CpuPercent(null, null, ZabbixProcessCpuTime.Total, null, ZabbixAverageWindow.FiveMinutes).ToString(), "proc.cpu.util[,,total,,avg5]" },
+        { ZabbixItemKeys.Process.CpuPercent("nginx", null, ZabbixProcessCpuTime.Privileged).ToString(), "proc.cpu.util[nginx,,system]" },
         { ZabbixItemKeys.Process.Details().ToString(), "proc.get" },
         { ZabbixItemKeys.Process.ThreadDetails().ToString(), "proc.get[,,,thread]" },
         { ZabbixItemKeys.Process.Summary("nginx").ToString(), "proc.get[nginx,,,summary]" },
@@ -151,21 +151,21 @@ public sealed class ZabbixItemKeysTests
         { ZabbixItemKeys.Network.IsTcpListening(80).ToString(), "net.tcp.listen[80]" },
         { ZabbixItemKeys.Network.IsUdpListening(68).ToString(), "net.udp.listen[68]" },
         { ZabbixItemKeys.Network.TcpSocketCount().ToString(), "net.tcp.socket.count" },
-        { ZabbixItemKeys.Network.TcpSocketCount(localPort: 80, state: TcpState.Established).ToString(), "net.tcp.socket.count[,80,,,established]" },
-        { ZabbixItemKeys.Network.TcpSocketCount(state: TcpState.SynReceived).ToString(), "net.tcp.socket.count[,,,,syn_recv]" },
-        { ZabbixItemKeys.Network.UdpSocketCount(localPort: 68).ToString(), "net.udp.socket.count[,68]" },
-        { ZabbixItemKeys.Network.UdpSocketCount(state: ZabbixUdpSocketState.Unconnected).ToString(), "net.udp.socket.count[,,,,unconn]" },
+        { ZabbixItemKeys.Network.TcpSocketCount(null, 80, null, null, TcpState.Established).ToString(), "net.tcp.socket.count[,80,,,established]" },
+        { ZabbixItemKeys.Network.TcpSocketCount(null, null, null, null, TcpState.SynReceived).ToString(), "net.tcp.socket.count[,,,,syn_recv]" },
+        { ZabbixItemKeys.Network.UdpSocketCount(null, 68).ToString(), "net.udp.socket.count[,68]" },
+        { ZabbixItemKeys.Network.UdpSocketCount(null, null, null, null, ZabbixUdpSocketState.Unconnected).ToString(), "net.udp.socket.count[,,,,unconn]" },
         { ZabbixItemKeys.Network.IsTcpPortOpen(null, 80).ToString(), "net.tcp.port[,80]" },
         { ZabbixItemKeys.Network.IsTcpPortOpen("10.0.0.1", 80).ToString(), "net.tcp.port[10.0.0.1,80]" },
         { ZabbixItemKeys.Network.IsTcpServiceUp(ZabbixTcpService.Ssh).ToString(), "net.tcp.service[ssh]" },
-        { ZabbixItemKeys.Network.IsTcpServiceUp(ZabbixTcpService.Tcp, port: 8080).ToString(), "net.tcp.service[tcp,,8080]" },
+        { ZabbixItemKeys.Network.IsTcpServiceUp(ZabbixTcpService.Tcp, null, 8080).ToString(), "net.tcp.service[tcp,,8080]" },
         { ZabbixItemKeys.Network.TcpServiceResponseTime(ZabbixTcpService.Https, "10.0.0.1", 8443).ToString(), "net.tcp.service.perf[https,10.0.0.1,8443]" },
         { ZabbixItemKeys.Network.IsNtpUp().ToString(), "net.udp.service[ntp]" },
         { ZabbixItemKeys.Network.NtpResponseTime("10.0.0.1").ToString(), "net.udp.service.perf[ntp,10.0.0.1]" },
         { ZabbixItemKeys.Network.DnsResolves("example.com").ToString(), "net.dns[,example.com]" },
-        { ZabbixItemKeys.Network.DnsResolves("example.com", recordType: ZabbixDnsRecordType.IPv6Address).ToString(), "net.dns[,example.com,AAAA]" },
+        { ZabbixItemKeys.Network.DnsResolves("example.com", null, ZabbixDnsRecordType.IPv6Address).ToString(), "net.dns[,example.com,AAAA]" },
         { ZabbixItemKeys.Network.DnsResponseTime("example.com", "10.0.0.2", ZabbixDnsRecordType.Address, TimeSpan.FromSeconds(2), 3, useTcp: true).ToString(), "net.dns.perf[10.0.0.2,example.com,A,2,3,tcp]" },
-        { ZabbixItemKeys.Network.DnsRecords("example.com", useTcp: true).ToString(), "net.dns.record[,example.com,SOA,,,tcp]" },
+        { ZabbixItemKeys.Network.DnsRecords("example.com", null, ZabbixDnsRecordType.StartOfAuthority, null, null, useTcp: true).ToString(), "net.dns.record[,example.com,SOA,,,tcp]" },
         { ZabbixItemKeys.Network.ServerStatistics().ToString(), "zabbix.stats" },
         { ZabbixItemKeys.Network.ServerStatistics("10.0.0.1", 10051).ToString(), "zabbix.stats[10.0.0.1,10051]" },
         { ZabbixItemKeys.Network.ServerQueue().ToString(), "zabbix.stats[,,queue]" },
@@ -173,9 +173,9 @@ public sealed class ZabbixItemKeysTests
 
         { ZabbixItemKeys.Web.Page("localhost").ToString(), "web.page.get[localhost]" },
         { ZabbixItemKeys.Web.Page("localhost", "index.html", 8080).ToString(), "web.page.get[localhost,index.html,8080]" },
-        { ZabbixItemKeys.Web.PageLoadTime("localhost", port: 80).ToString(), "web.page.perf[localhost,,80]" },
-        { ZabbixItemKeys.Web.PageMatch("localhost", "OK", port: 80).ToString(), "web.page.regexp[localhost,,80,OK]" },
-        { ZabbixItemKeys.Web.PageMatch("localhost", "OK", length: 10, output: "\\0").ToString(), "web.page.regexp[localhost,,,OK,10,\\0]" },
+        { ZabbixItemKeys.Web.PageLoadTime("localhost", null, 80).ToString(), "web.page.perf[localhost,,80]" },
+        { ZabbixItemKeys.Web.PageMatch("localhost", "OK", null, 80).ToString(), "web.page.regexp[localhost,,80,OK]" },
+        { ZabbixItemKeys.Web.PageMatch("localhost", "OK", null, null, 10, "\\0").ToString(), "web.page.regexp[localhost,,,OK,10,\\0]" },
         { ZabbixItemKeys.Web.Certificate("example.com").ToString(), "web.certificate.get[example.com]" },
         { ZabbixItemKeys.Web.Certificate("example.com", 8443, "10.0.0.1").ToString(), "web.certificate.get[example.com,8443,10.0.0.1]" },
     };
@@ -284,12 +284,12 @@ public sealed class ZabbixItemKeysTests
         Assert.Throws<ArgumentOutOfRangeException>("port", () => ZabbixItemKeys.Network.IsTcpListening(65_536));
         Assert.Throws<ArgumentOutOfRangeException>("port", () => ZabbixItemKeys.Network.IsTcpListening(-1));
         Assert.Throws<ArgumentOutOfRangeException>("processor", () => ZabbixItemKeys.Cpu.UserPercent(-1));
-        Assert.Throws<ArgumentOutOfRangeException>("startLine", () => ZabbixItemKeys.File.HasMatchingLine("/p", "x", startLine: 0));
-        Assert.Throws<ArgumentOutOfRangeException>("timeout", () => ZabbixItemKeys.Network.DnsResolves("x", timeout: TimeSpan.FromMilliseconds(500)));
-        Assert.Throws<ArgumentOutOfRangeException>("attempts", () => ZabbixItemKeys.Network.DnsResolves("x", attempts: 0));
+        Assert.Throws<ArgumentOutOfRangeException>("startLine", () => ZabbixItemKeys.File.HasMatchingLine("/p", "x", null, 0));
+        Assert.Throws<ArgumentOutOfRangeException>("timeout", () => ZabbixItemKeys.Network.DnsResolves("x", null, ZabbixDnsRecordType.StartOfAuthority, TimeSpan.FromMilliseconds(500)));
+        Assert.Throws<ArgumentOutOfRangeException>("attempts", () => ZabbixItemKeys.Network.DnsResolves("x", null, ZabbixDnsRecordType.StartOfAuthority, null, 0));
         Assert.Throws<ArgumentOutOfRangeException>("scope", () => ZabbixItemKeys.Cpu.Load((ZabbixCpuLoadScope)99));
-        Assert.Throws<ArgumentOutOfRangeException>("window", () => ZabbixItemKeys.Cpu.UserPercent(window: (ZabbixAverageWindow)99));
-        Assert.Throws<ArgumentOutOfRangeException>("state", () => ZabbixItemKeys.Network.TcpSocketCount(state: TcpState.DeleteTcb));
+        Assert.Throws<ArgumentOutOfRangeException>("window", () => ZabbixItemKeys.Cpu.UserPercent(null, (ZabbixAverageWindow)99));
+        Assert.Throws<ArgumentOutOfRangeException>("state", () => ZabbixItemKeys.Network.TcpSocketCount(null, null, null, null, TcpState.DeleteTcb));
         Assert.Throws<ArgumentOutOfRangeException>("include", () => ZabbixItemKeys.File.Exists("/p", (ZabbixFileTypes)1024));
         Assert.Throws<ArgumentException>("port", () => ZabbixItemKeys.Network.IsTcpServiceUp(ZabbixTcpService.Tcp));
         Assert.Throws<FormatException>(() => ZabbixItemKeys.File.Details("C:\\a,b\\"));
@@ -309,10 +309,15 @@ public sealed class ZabbixItemKeysTests
         => Groups().SelectMany(group => group.GetProperties(BindingFlags.Public | BindingFlags.Static)
             .Select(property => ($"{group.Name}.{property.Name}", KeyOf(property.GetValue(null)))));
 
-    /// <summary>Each method called with its required arguments alone: text, a number, or an enumeration's first member.</summary>
+    /// <summary>
+    /// Each method's shortest overload called with its required arguments alone: text, a number, or an enumeration's first
+    /// member.
+    /// </summary>
     private static IEnumerable<(string Member, ZabbixItemKey Key)> MethodEntries()
         => Groups().SelectMany(group => group.GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly)
             .Where(method => !method.IsSpecialName)
+            .GroupBy(method => method.Name)
+            .Select(overloads => overloads.MinBy(method => method.GetParameters().Length)!)
             .Select(method => ($"{group.Name}.{method.Name}", KeyOf(method.Invoke(null, [.. method.GetParameters().Select(Argument)])))));
 
     private static object? Argument(ParameterInfo parameter)

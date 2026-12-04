@@ -11,6 +11,7 @@ namespace Community.Zabbix.Generator;
 /// <param name="What">What the part does in Zabbix, for the help.</param>
 /// <param name="ValueForms">Its fields whose parameters take a shell form of the value.</param>
 /// <param name="OwnerSupplied">Its required fields the owner's command fills when the builder leaves them out, with the help's sentence.</param>
+/// <param name="ParameterNames">Its fields whose parameters take another name than the record's.</param>
 internal sealed record BuilderDescription(
     string Concept,
     string Record,
@@ -19,4 +20,5 @@ internal sealed record BuilderDescription(
     string Use,
     string What,
     EquatableArray<ValueForm> ValueForms,
-    EquatableArray<WireNote> OwnerSupplied);
+    EquatableArray<WireNote> OwnerSupplied,
+    EquatableArray<BuilderParameter> ParameterNames);

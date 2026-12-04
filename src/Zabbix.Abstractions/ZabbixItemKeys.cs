@@ -14,10 +14,11 @@ namespace Community.Zabbix;
 /// </summary>
 /// <remarks>
 /// <para>
-/// A key with nothing to choose is a property, and a key that takes parameters is a method. An optional argument left at its
-/// default stays out of the key, unless a later argument needs its place. The optional arguments are default arguments, not
-/// overloads, a divergence the design register records (docs/design/decisions.md, "Documented divergences"). Where a key's value
-/// changes type with a mode, each mode has a member of its own, and that member's key always names the mode.
+/// A key with nothing to choose is a property, and a key that takes parameters is a method. A method's optional arguments are
+/// left out by its shorter overloads, which call the longest one with each left-out argument's default: <see langword="null"/>,
+/// or the enumeration member the parameter's documentation names. An argument at its default stays out of the key where Zabbix's
+/// own templates leave it out, unless a later argument needs its place. Where a key's value changes type with a mode, each mode has a member of its own, and that
+/// member's key always names the mode.
 /// </para>
 /// <para>
 /// The keys are written as Zabbix's own templates write them, because a read through the API finds an item by its key. A read
@@ -65,11 +66,24 @@ public static class ZabbixItemKeys
     public static class Host
     {
         /// <summary>One of the machine's names: <c>system.hostname[type,transform]</c>.</summary>
+        /// <returns>The item for that name.</returns>
+        /// <remarks>Only Windows answers <see cref="ZabbixHostNameKind.NetBiosName"/>.</remarks>
+        public static ZabbixItemKey<string> HostName()
+            => HostName(ZabbixHostNameKind.Default, false);
+
+        /// <summary>One of the machine's names: <c>system.hostname[type,transform]</c>.</summary>
+        /// <param name="kind">Which of the machine's names to read.</param>
+        /// <returns>The item for that name.</returns>
+        /// <remarks>Only Windows answers <see cref="ZabbixHostNameKind.NetBiosName"/>.</remarks>
+        public static ZabbixItemKey<string> HostName(ZabbixHostNameKind kind)
+            => HostName(kind, false);
+
+        /// <summary>One of the machine's names: <c>system.hostname[type,transform]</c>.</summary>
         /// <param name="kind">Which of the machine's names to read.</param>
         /// <param name="lowercase">Whether the agent writes the name in lowercase.</param>
         /// <returns>The item for that name.</returns>
         /// <remarks>Only Windows answers <see cref="ZabbixHostNameKind.NetBiosName"/>.</remarks>
-        public static ZabbixItemKey<string> HostName(ZabbixHostNameKind kind = ZabbixHostNameKind.Default, bool lowercase = false)
+        public static ZabbixItemKey<string> HostName(ZabbixHostNameKind kind, bool lowercase)
             => Item<string>("system.hostname", Text(kind), lowercase ? "lower" : string.Empty);
 
         /// <summary>One line describing the operating system and the machine: <c>system.uname</c>.</summary>
@@ -134,91 +148,234 @@ public static class ZabbixItemKeys
         public static ZabbixItemKey<string> Discovery { get; } = Item<string>("system.cpu.discovery");
 
         /// <summary>The system's load average: <c>system.cpu.load[cpu,mode]</c>.</summary>
+        /// <returns>The item for that load average.</returns>
+        /// <remarks>Linux and macOS only.</remarks>
+        public static ZabbixItemKey<double> Load()
+            => Load(ZabbixCpuLoadScope.All, ZabbixAverageWindow.OneMinute);
+
+        /// <summary>The system's load average: <c>system.cpu.load[cpu,mode]</c>.</summary>
+        /// <param name="scope">Whether the load is divided among the processors.</param>
+        /// <returns>The item for that load average.</returns>
+        /// <remarks>Linux and macOS only.</remarks>
+        public static ZabbixItemKey<double> Load(ZabbixCpuLoadScope scope)
+            => Load(scope, ZabbixAverageWindow.OneMinute);
+
+        /// <summary>The system's load average: <c>system.cpu.load[cpu,mode]</c>.</summary>
         /// <param name="scope">Whether the load is divided among the processors.</param>
         /// <param name="window">Which of the load averages to read.</param>
         /// <returns>The item for that load average.</returns>
         /// <remarks>Linux and macOS only.</remarks>
-        public static ZabbixItemKey<double> Load(ZabbixCpuLoadScope scope = ZabbixCpuLoadScope.All, ZabbixAverageWindow window = ZabbixAverageWindow.OneMinute)
+        public static ZabbixItemKey<double> Load(ZabbixCpuLoadScope scope, ZabbixAverageWindow window)
             => Item<double>("system.cpu.load", Text(scope), Text(window));
+
+        /// <summary>The percentage of time spent running ordinary user code: <c>system.cpu.util[cpu,user,mode]</c>.</summary>
+        /// <returns>The item for that processor and window.</returns>
+        /// <remarks>Linux and macOS only.</remarks>
+        public static ZabbixItemKey<double> UserPercent()
+            => UserPercent(null, ZabbixAverageWindow.OneMinute);
+
+        /// <summary>The percentage of time spent running ordinary user code: <c>system.cpu.util[cpu,user,mode]</c>.</summary>
+        /// <param name="processor">The processor's number, from zero; all of them when left out.</param>
+        /// <returns>The item for that processor and window.</returns>
+        /// <remarks>Linux and macOS only.</remarks>
+        public static ZabbixItemKey<double> UserPercent(int? processor)
+            => UserPercent(processor, ZabbixAverageWindow.OneMinute);
 
         /// <summary>The percentage of time spent running ordinary user code: <c>system.cpu.util[cpu,user,mode]</c>.</summary>
         /// <param name="processor">The processor's number, from zero; all of them when left out.</param>
         /// <param name="window">How far back the average reaches.</param>
         /// <returns>The item for that processor and window.</returns>
         /// <remarks>Linux and macOS only.</remarks>
-        public static ZabbixItemKey<double> UserPercent(int? processor = null, ZabbixAverageWindow window = ZabbixAverageWindow.OneMinute)
+        public static ZabbixItemKey<double> UserPercent(int? processor, ZabbixAverageWindow window)
             => Utilization("user", processor, window);
+
+        /// <summary>The percentage of time spent running user code at low priority: <c>system.cpu.util[cpu,nice,mode]</c>.</summary>
+        /// <returns>The item for that processor and window.</returns>
+        /// <remarks>Linux and macOS only.</remarks>
+        public static ZabbixItemKey<double> NicePercent()
+            => NicePercent(null, ZabbixAverageWindow.OneMinute);
+
+        /// <summary>The percentage of time spent running user code at low priority: <c>system.cpu.util[cpu,nice,mode]</c>.</summary>
+        /// <param name="processor">The processor's number, from zero; all of them when left out.</param>
+        /// <returns>The item for that processor and window.</returns>
+        /// <remarks>Linux and macOS only.</remarks>
+        public static ZabbixItemKey<double> NicePercent(int? processor)
+            => NicePercent(processor, ZabbixAverageWindow.OneMinute);
 
         /// <summary>The percentage of time spent running user code at low priority: <c>system.cpu.util[cpu,nice,mode]</c>.</summary>
         /// <param name="processor">The processor's number, from zero; all of them when left out.</param>
         /// <param name="window">How far back the average reaches.</param>
         /// <returns>The item for that processor and window.</returns>
         /// <remarks>Linux and macOS only.</remarks>
-        public static ZabbixItemKey<double> NicePercent(int? processor = null, ZabbixAverageWindow window = ZabbixAverageWindow.OneMinute)
+        public static ZabbixItemKey<double> NicePercent(int? processor, ZabbixAverageWindow window)
             => Utilization("nice", processor, window);
+
+        /// <summary>The percentage of time spent running kernel code: <c>system.cpu.util[cpu,system,mode]</c>.</summary>
+        /// <returns>The item for that processor and window.</returns>
+        /// <remarks>On Windows, for all the processors together only, where it is their whole busy time.</remarks>
+        public static ZabbixItemKey<double> SystemPercent()
+            => SystemPercent(null, ZabbixAverageWindow.OneMinute);
+
+        /// <summary>The percentage of time spent running kernel code: <c>system.cpu.util[cpu,system,mode]</c>.</summary>
+        /// <param name="processor">The processor's number, from zero; all of them when left out.</param>
+        /// <returns>The item for that processor and window.</returns>
+        /// <remarks>On Windows, for all the processors together only, where it is their whole busy time.</remarks>
+        public static ZabbixItemKey<double> SystemPercent(int? processor)
+            => SystemPercent(processor, ZabbixAverageWindow.OneMinute);
 
         /// <summary>The percentage of time spent running kernel code: <c>system.cpu.util[cpu,system,mode]</c>.</summary>
         /// <param name="processor">The processor's number, from zero; all of them when left out.</param>
         /// <param name="window">How far back the average reaches.</param>
         /// <returns>The item for that processor and window.</returns>
         /// <remarks>On Windows, for all the processors together only, where it is their whole busy time.</remarks>
-        public static ZabbixItemKey<double> SystemPercent(int? processor = null, ZabbixAverageWindow window = ZabbixAverageWindow.OneMinute)
+        public static ZabbixItemKey<double> SystemPercent(int? processor, ZabbixAverageWindow window)
             => Utilization("system", processor, window);
+
+        /// <summary>The percentage of time spent with nothing to run: <c>system.cpu.util[cpu,idle,mode]</c>.</summary>
+        /// <returns>The item for that processor and window.</returns>
+        /// <remarks>Linux and macOS only.</remarks>
+        public static ZabbixItemKey<double> IdlePercent()
+            => IdlePercent(null, ZabbixAverageWindow.OneMinute);
+
+        /// <summary>The percentage of time spent with nothing to run: <c>system.cpu.util[cpu,idle,mode]</c>.</summary>
+        /// <param name="processor">The processor's number, from zero; all of them when left out.</param>
+        /// <returns>The item for that processor and window.</returns>
+        /// <remarks>Linux and macOS only.</remarks>
+        public static ZabbixItemKey<double> IdlePercent(int? processor)
+            => IdlePercent(processor, ZabbixAverageWindow.OneMinute);
 
         /// <summary>The percentage of time spent with nothing to run: <c>system.cpu.util[cpu,idle,mode]</c>.</summary>
         /// <param name="processor">The processor's number, from zero; all of them when left out.</param>
         /// <param name="window">How far back the average reaches.</param>
         /// <returns>The item for that processor and window.</returns>
         /// <remarks>Linux and macOS only.</remarks>
-        public static ZabbixItemKey<double> IdlePercent(int? processor = null, ZabbixAverageWindow window = ZabbixAverageWindow.OneMinute)
+        public static ZabbixItemKey<double> IdlePercent(int? processor, ZabbixAverageWindow window)
             => Utilization("idle", processor, window);
+
+        /// <summary>The percentage of time spent idle with disk or network input and output pending: <c>system.cpu.util[cpu,iowait,mode]</c>.</summary>
+        /// <returns>The item for that processor and window.</returns>
+        /// <remarks>Linux only.</remarks>
+        public static ZabbixItemKey<double> IOWaitPercent()
+            => IOWaitPercent(null, ZabbixAverageWindow.OneMinute);
+
+        /// <summary>The percentage of time spent idle with disk or network input and output pending: <c>system.cpu.util[cpu,iowait,mode]</c>.</summary>
+        /// <param name="processor">The processor's number, from zero; all of them when left out.</param>
+        /// <returns>The item for that processor and window.</returns>
+        /// <remarks>Linux only.</remarks>
+        public static ZabbixItemKey<double> IOWaitPercent(int? processor)
+            => IOWaitPercent(processor, ZabbixAverageWindow.OneMinute);
 
         /// <summary>The percentage of time spent idle with disk or network input and output pending: <c>system.cpu.util[cpu,iowait,mode]</c>.</summary>
         /// <param name="processor">The processor's number, from zero; all of them when left out.</param>
         /// <param name="window">How far back the average reaches.</param>
         /// <returns>The item for that processor and window.</returns>
         /// <remarks>Linux only.</remarks>
-        public static ZabbixItemKey<double> IOWaitPercent(int? processor = null, ZabbixAverageWindow window = ZabbixAverageWindow.OneMinute)
+        public static ZabbixItemKey<double> IOWaitPercent(int? processor, ZabbixAverageWindow window)
             => Utilization("iowait", processor, window);
+
+        /// <summary>The percentage of time spent serving hardware interrupts: <c>system.cpu.util[cpu,interrupt,mode]</c>.</summary>
+        /// <returns>The item for that processor and window.</returns>
+        /// <remarks>Linux only.</remarks>
+        public static ZabbixItemKey<double> InterruptPercent()
+            => InterruptPercent(null, ZabbixAverageWindow.OneMinute);
+
+        /// <summary>The percentage of time spent serving hardware interrupts: <c>system.cpu.util[cpu,interrupt,mode]</c>.</summary>
+        /// <param name="processor">The processor's number, from zero; all of them when left out.</param>
+        /// <returns>The item for that processor and window.</returns>
+        /// <remarks>Linux only.</remarks>
+        public static ZabbixItemKey<double> InterruptPercent(int? processor)
+            => InterruptPercent(processor, ZabbixAverageWindow.OneMinute);
 
         /// <summary>The percentage of time spent serving hardware interrupts: <c>system.cpu.util[cpu,interrupt,mode]</c>.</summary>
         /// <param name="processor">The processor's number, from zero; all of them when left out.</param>
         /// <param name="window">How far back the average reaches.</param>
         /// <returns>The item for that processor and window.</returns>
         /// <remarks>Linux only.</remarks>
-        public static ZabbixItemKey<double> InterruptPercent(int? processor = null, ZabbixAverageWindow window = ZabbixAverageWindow.OneMinute)
+        public static ZabbixItemKey<double> InterruptPercent(int? processor, ZabbixAverageWindow window)
             => Utilization("interrupt", processor, window);
+
+        /// <summary>The percentage of time spent serving software interrupts: <c>system.cpu.util[cpu,softirq,mode]</c>.</summary>
+        /// <returns>The item for that processor and window.</returns>
+        /// <remarks>Linux only.</remarks>
+        public static ZabbixItemKey<double> SoftIrqPercent()
+            => SoftIrqPercent(null, ZabbixAverageWindow.OneMinute);
+
+        /// <summary>The percentage of time spent serving software interrupts: <c>system.cpu.util[cpu,softirq,mode]</c>.</summary>
+        /// <param name="processor">The processor's number, from zero; all of them when left out.</param>
+        /// <returns>The item for that processor and window.</returns>
+        /// <remarks>Linux only.</remarks>
+        public static ZabbixItemKey<double> SoftIrqPercent(int? processor)
+            => SoftIrqPercent(processor, ZabbixAverageWindow.OneMinute);
 
         /// <summary>The percentage of time spent serving software interrupts: <c>system.cpu.util[cpu,softirq,mode]</c>.</summary>
         /// <param name="processor">The processor's number, from zero; all of them when left out.</param>
         /// <param name="window">How far back the average reaches.</param>
         /// <returns>The item for that processor and window.</returns>
         /// <remarks>Linux only.</remarks>
-        public static ZabbixItemKey<double> SoftIrqPercent(int? processor = null, ZabbixAverageWindow window = ZabbixAverageWindow.OneMinute)
+        public static ZabbixItemKey<double> SoftIrqPercent(int? processor, ZabbixAverageWindow window)
             => Utilization("softirq", processor, window);
+
+        /// <summary>The percentage of time a hypervisor gave this machine's processors to another: <c>system.cpu.util[cpu,steal,mode]</c>.</summary>
+        /// <returns>The item for that processor and window.</returns>
+        /// <remarks>Linux only.</remarks>
+        public static ZabbixItemKey<double> StealPercent()
+            => StealPercent(null, ZabbixAverageWindow.OneMinute);
+
+        /// <summary>The percentage of time a hypervisor gave this machine's processors to another: <c>system.cpu.util[cpu,steal,mode]</c>.</summary>
+        /// <param name="processor">The processor's number, from zero; all of them when left out.</param>
+        /// <returns>The item for that processor and window.</returns>
+        /// <remarks>Linux only.</remarks>
+        public static ZabbixItemKey<double> StealPercent(int? processor)
+            => StealPercent(processor, ZabbixAverageWindow.OneMinute);
 
         /// <summary>The percentage of time a hypervisor gave this machine's processors to another: <c>system.cpu.util[cpu,steal,mode]</c>.</summary>
         /// <param name="processor">The processor's number, from zero; all of them when left out.</param>
         /// <param name="window">How far back the average reaches.</param>
         /// <returns>The item for that processor and window.</returns>
         /// <remarks>Linux only.</remarks>
-        public static ZabbixItemKey<double> StealPercent(int? processor = null, ZabbixAverageWindow window = ZabbixAverageWindow.OneMinute)
+        public static ZabbixItemKey<double> StealPercent(int? processor, ZabbixAverageWindow window)
             => Utilization("steal", processor, window);
+
+        /// <summary>The percentage of time spent running virtual machines: <c>system.cpu.util[cpu,guest,mode]</c>.</summary>
+        /// <returns>The item for that processor and window.</returns>
+        /// <remarks>Linux only.</remarks>
+        public static ZabbixItemKey<double> GuestPercent()
+            => GuestPercent(null, ZabbixAverageWindow.OneMinute);
+
+        /// <summary>The percentage of time spent running virtual machines: <c>system.cpu.util[cpu,guest,mode]</c>.</summary>
+        /// <param name="processor">The processor's number, from zero; all of them when left out.</param>
+        /// <returns>The item for that processor and window.</returns>
+        /// <remarks>Linux only.</remarks>
+        public static ZabbixItemKey<double> GuestPercent(int? processor)
+            => GuestPercent(processor, ZabbixAverageWindow.OneMinute);
 
         /// <summary>The percentage of time spent running virtual machines: <c>system.cpu.util[cpu,guest,mode]</c>.</summary>
         /// <param name="processor">The processor's number, from zero; all of them when left out.</param>
         /// <param name="window">How far back the average reaches.</param>
         /// <returns>The item for that processor and window.</returns>
         /// <remarks>Linux only.</remarks>
-        public static ZabbixItemKey<double> GuestPercent(int? processor = null, ZabbixAverageWindow window = ZabbixAverageWindow.OneMinute)
+        public static ZabbixItemKey<double> GuestPercent(int? processor, ZabbixAverageWindow window)
             => Utilization("guest", processor, window);
+
+        /// <summary>The percentage of time spent running virtual machines at low priority: <c>system.cpu.util[cpu,guest_nice,mode]</c>.</summary>
+        /// <returns>The item for that processor and window.</returns>
+        /// <remarks>Linux only.</remarks>
+        public static ZabbixItemKey<double> GuestNicePercent()
+            => GuestNicePercent(null, ZabbixAverageWindow.OneMinute);
+
+        /// <summary>The percentage of time spent running virtual machines at low priority: <c>system.cpu.util[cpu,guest_nice,mode]</c>.</summary>
+        /// <param name="processor">The processor's number, from zero; all of them when left out.</param>
+        /// <returns>The item for that processor and window.</returns>
+        /// <remarks>Linux only.</remarks>
+        public static ZabbixItemKey<double> GuestNicePercent(int? processor)
+            => GuestNicePercent(processor, ZabbixAverageWindow.OneMinute);
 
         /// <summary>The percentage of time spent running virtual machines at low priority: <c>system.cpu.util[cpu,guest_nice,mode]</c>.</summary>
         /// <param name="processor">The processor's number, from zero; all of them when left out.</param>
         /// <param name="window">How far back the average reaches.</param>
         /// <returns>The item for that processor and window.</returns>
         /// <remarks>Linux only.</remarks>
-        public static ZabbixItemKey<double> GuestNicePercent(int? processor = null, ZabbixAverageWindow window = ZabbixAverageWindow.OneMinute)
+        public static ZabbixItemKey<double> GuestNicePercent(int? processor, ZabbixAverageWindow window)
             => Utilization("guest_nice", processor, window);
 
         /// <summary>How many context switches there have been since the machine started: <c>system.cpu.switches</c>.</summary>
@@ -230,24 +387,42 @@ public static class ZabbixItemKeys
         public static ZabbixItemKey<ulong> Interrupts { get; } = Item<ulong>("system.cpu.intr");
 
         /// <summary>A processor's vendor, model and frequencies in a line of text, or a line for each processor: <c>system.hw.cpu[cpu]</c>.</summary>
+        /// <returns>The item for that processor.</returns>
+        /// <remarks>Linux only.</remarks>
+        public static ZabbixItemKey<string> Description()
+            => Description(null);
+
+        /// <summary>A processor's vendor, model and frequencies in a line of text, or a line for each processor: <c>system.hw.cpu[cpu]</c>.</summary>
         /// <param name="processor">The processor's number, from zero; all of them when left out.</param>
         /// <returns>The item for that processor.</returns>
         /// <remarks>Linux only.</remarks>
-        public static ZabbixItemKey<string> Description(int? processor = null)
+        public static ZabbixItemKey<string> Description(int? processor)
             => Item<string>("system.hw.cpu", Whole(processor, 0));
+
+        /// <summary>A processor's vendor, or a line naming each processor's: <c>system.hw.cpu[cpu,vendor]</c>.</summary>
+        /// <returns>The item for that processor.</returns>
+        /// <remarks>Linux only.</remarks>
+        public static ZabbixItemKey<string> Vendor()
+            => Vendor(null);
 
         /// <summary>A processor's vendor, or a line naming each processor's: <c>system.hw.cpu[cpu,vendor]</c>.</summary>
         /// <param name="processor">The processor's number, from zero; all of them when left out.</param>
         /// <returns>The item for that processor.</returns>
         /// <remarks>Linux only.</remarks>
-        public static ZabbixItemKey<string> Vendor(int? processor = null)
+        public static ZabbixItemKey<string> Vendor(int? processor)
             => Item<string>("system.hw.cpu", Whole(processor, 0), "vendor");
+
+        /// <summary>A processor's model name, or a line naming each processor's: <c>system.hw.cpu[cpu,model]</c>.</summary>
+        /// <returns>The item for that processor.</returns>
+        /// <remarks>Linux only.</remarks>
+        public static ZabbixItemKey<string> Model()
+            => Model(null);
 
         /// <summary>A processor's model name, or a line naming each processor's: <c>system.hw.cpu[cpu,model]</c>.</summary>
         /// <param name="processor">The processor's number, from zero; all of them when left out.</param>
         /// <returns>The item for that processor.</returns>
         /// <remarks>Linux only.</remarks>
-        public static ZabbixItemKey<string> Model(int? processor = null)
+        public static ZabbixItemKey<string> Model(int? processor)
             => Item<string>("system.hw.cpu", Whole(processor, 0), "model");
 
         /// <summary>Every processor's highest frequency, as a line of text in megahertz for each: <c>system.hw.cpu[,maxfreq]</c>.</summary>
@@ -393,28 +568,52 @@ public static class ZabbixItemKeys
         public static ZabbixItemKey<ulong> PagesOut { get; } = Item<ulong>("system.swap.out", string.Empty, "pages");
 
         /// <summary>How many read operations swap devices have done: <c>system.swap.in[device,count]</c>.</summary>
+        /// <returns>The item for that device.</returns>
+        /// <remarks>Linux only.</remarks>
+        public static ZabbixItemKey<ulong> InOperations()
+            => InOperations(null);
+
+        /// <summary>How many read operations swap devices have done: <c>system.swap.in[device,count]</c>.</summary>
         /// <param name="device">The swap device to read; all of them when left out.</param>
         /// <returns>The item for that device.</returns>
         /// <remarks>Linux only.</remarks>
-        public static ZabbixItemKey<ulong> InOperations(string? device = null) => Item<ulong>("system.swap.in", device, "count");
+        public static ZabbixItemKey<ulong> InOperations(string? device) => Item<ulong>("system.swap.in", device, "count");
+
+        /// <summary>How many sectors swap devices have read: <c>system.swap.in[device,sectors]</c>.</summary>
+        /// <returns>The item for that device.</returns>
+        /// <remarks>Linux only.</remarks>
+        public static ZabbixItemKey<ulong> InSectors()
+            => InSectors(null);
 
         /// <summary>How many sectors swap devices have read: <c>system.swap.in[device,sectors]</c>.</summary>
         /// <param name="device">The swap device to read; all of them when left out.</param>
         /// <returns>The item for that device.</returns>
         /// <remarks>Linux only.</remarks>
-        public static ZabbixItemKey<ulong> InSectors(string? device = null) => Item<ulong>("system.swap.in", device, "sectors");
+        public static ZabbixItemKey<ulong> InSectors(string? device) => Item<ulong>("system.swap.in", device, "sectors");
+
+        /// <summary>How many write operations swap devices have done: <c>system.swap.out[device,count]</c>.</summary>
+        /// <returns>The item for that device.</returns>
+        /// <remarks>Linux only.</remarks>
+        public static ZabbixItemKey<ulong> OutOperations()
+            => OutOperations(null);
 
         /// <summary>How many write operations swap devices have done: <c>system.swap.out[device,count]</c>.</summary>
         /// <param name="device">The swap device to read; all of them when left out.</param>
         /// <returns>The item for that device.</returns>
         /// <remarks>Linux only.</remarks>
-        public static ZabbixItemKey<ulong> OutOperations(string? device = null) => Item<ulong>("system.swap.out", device, "count");
+        public static ZabbixItemKey<ulong> OutOperations(string? device) => Item<ulong>("system.swap.out", device, "count");
+
+        /// <summary>How many sectors swap devices have written: <c>system.swap.out[device,sectors]</c>.</summary>
+        /// <returns>The item for that device.</returns>
+        /// <remarks>Linux only.</remarks>
+        public static ZabbixItemKey<ulong> OutSectors()
+            => OutSectors(null);
 
         /// <summary>How many sectors swap devices have written: <c>system.swap.out[device,sectors]</c>.</summary>
         /// <param name="device">The swap device to read; all of them when left out.</param>
         /// <returns>The item for that device.</returns>
         /// <remarks>Linux only.</remarks>
-        public static ZabbixItemKey<ulong> OutSectors(string? device = null) => Item<ulong>("system.swap.out", device, "sectors");
+        public static ZabbixItemKey<ulong> OutSectors(string? device) => Item<ulong>("system.swap.out", device, "sectors");
     }
 
     /// <summary>The mounted file systems, their space and inodes, and the block devices under them.</summary>
@@ -486,60 +685,136 @@ public static class ZabbixItemKeys
         public static ZabbixItemKey<string> DeviceDiscovery { get; } = Item<string>("vfs.dev.discovery");
 
         /// <summary>The average sectors read per second: <c>vfs.dev.read[device,sps,mode]</c>.</summary>
+        /// <returns>The item for that device and window.</returns>
+        /// <remarks>Linux only.</remarks>
+        public static ZabbixItemKey<double> ReadSectorsPerSecond()
+            => ReadSectorsPerSecond(null, ZabbixAverageWindow.OneMinute);
+
+        /// <summary>The average sectors read per second: <c>vfs.dev.read[device,sps,mode]</c>.</summary>
+        /// <param name="device">The block device to read; all of them when left out.</param>
+        /// <returns>The item for that device and window.</returns>
+        /// <remarks>Linux only.</remarks>
+        public static ZabbixItemKey<double> ReadSectorsPerSecond(string? device)
+            => ReadSectorsPerSecond(device, ZabbixAverageWindow.OneMinute);
+
+        /// <summary>The average sectors read per second: <c>vfs.dev.read[device,sps,mode]</c>.</summary>
         /// <param name="device">The block device to read; all of them when left out.</param>
         /// <param name="window">How far back the average reaches.</param>
         /// <returns>The item for that device and window.</returns>
         /// <remarks>Linux only.</remarks>
-        public static ZabbixItemKey<double> ReadSectorsPerSecond(string? device = null, ZabbixAverageWindow window = ZabbixAverageWindow.OneMinute)
+        public static ZabbixItemKey<double> ReadSectorsPerSecond(string? device, ZabbixAverageWindow window)
             => Item<double>("vfs.dev.read", device, "sps", Window(window));
+
+        /// <summary>The average read operations per second: <c>vfs.dev.read[device,ops,mode]</c>.</summary>
+        /// <returns>The item for that device and window.</returns>
+        /// <remarks>Linux only.</remarks>
+        public static ZabbixItemKey<double> ReadOperationsPerSecond()
+            => ReadOperationsPerSecond(null, ZabbixAverageWindow.OneMinute);
+
+        /// <summary>The average read operations per second: <c>vfs.dev.read[device,ops,mode]</c>.</summary>
+        /// <param name="device">The block device to read; all of them when left out.</param>
+        /// <returns>The item for that device and window.</returns>
+        /// <remarks>Linux only.</remarks>
+        public static ZabbixItemKey<double> ReadOperationsPerSecond(string? device)
+            => ReadOperationsPerSecond(device, ZabbixAverageWindow.OneMinute);
 
         /// <summary>The average read operations per second: <c>vfs.dev.read[device,ops,mode]</c>.</summary>
         /// <param name="device">The block device to read; all of them when left out.</param>
         /// <param name="window">How far back the average reaches.</param>
         /// <returns>The item for that device and window.</returns>
         /// <remarks>Linux only.</remarks>
-        public static ZabbixItemKey<double> ReadOperationsPerSecond(string? device = null, ZabbixAverageWindow window = ZabbixAverageWindow.OneMinute)
+        public static ZabbixItemKey<double> ReadOperationsPerSecond(string? device, ZabbixAverageWindow window)
             => Item<double>("vfs.dev.read", device, "ops", Window(window));
+
+        /// <summary>How many sectors have been read since the machine started: <c>vfs.dev.read[device,sectors]</c>.</summary>
+        /// <returns>The item for that device.</returns>
+        /// <remarks>Linux only.</remarks>
+        public static ZabbixItemKey<ulong> ReadSectors()
+            => ReadSectors(null);
 
         /// <summary>How many sectors have been read since the machine started: <c>vfs.dev.read[device,sectors]</c>.</summary>
         /// <param name="device">The block device to read; all of them when left out.</param>
         /// <returns>The item for that device.</returns>
         /// <remarks>Linux only.</remarks>
-        public static ZabbixItemKey<ulong> ReadSectors(string? device = null) => Item<ulong>("vfs.dev.read", device, "sectors");
+        public static ZabbixItemKey<ulong> ReadSectors(string? device) => Item<ulong>("vfs.dev.read", device, "sectors");
+
+        /// <summary>How many read operations there have been since the machine started: <c>vfs.dev.read[device,operations]</c>.</summary>
+        /// <returns>The item for that device.</returns>
+        /// <remarks>Linux only.</remarks>
+        public static ZabbixItemKey<ulong> ReadOperations()
+            => ReadOperations(null);
 
         /// <summary>How many read operations there have been since the machine started: <c>vfs.dev.read[device,operations]</c>.</summary>
         /// <param name="device">The block device to read; all of them when left out.</param>
         /// <returns>The item for that device.</returns>
         /// <remarks>Linux only.</remarks>
-        public static ZabbixItemKey<ulong> ReadOperations(string? device = null) => Item<ulong>("vfs.dev.read", device, "operations");
+        public static ZabbixItemKey<ulong> ReadOperations(string? device) => Item<ulong>("vfs.dev.read", device, "operations");
+
+        /// <summary>The average sectors written per second: <c>vfs.dev.write[device,sps,mode]</c>.</summary>
+        /// <returns>The item for that device and window.</returns>
+        /// <remarks>Linux only.</remarks>
+        public static ZabbixItemKey<double> WriteSectorsPerSecond()
+            => WriteSectorsPerSecond(null, ZabbixAverageWindow.OneMinute);
+
+        /// <summary>The average sectors written per second: <c>vfs.dev.write[device,sps,mode]</c>.</summary>
+        /// <param name="device">The block device to read; all of them when left out.</param>
+        /// <returns>The item for that device and window.</returns>
+        /// <remarks>Linux only.</remarks>
+        public static ZabbixItemKey<double> WriteSectorsPerSecond(string? device)
+            => WriteSectorsPerSecond(device, ZabbixAverageWindow.OneMinute);
 
         /// <summary>The average sectors written per second: <c>vfs.dev.write[device,sps,mode]</c>.</summary>
         /// <param name="device">The block device to read; all of them when left out.</param>
         /// <param name="window">How far back the average reaches.</param>
         /// <returns>The item for that device and window.</returns>
         /// <remarks>Linux only.</remarks>
-        public static ZabbixItemKey<double> WriteSectorsPerSecond(string? device = null, ZabbixAverageWindow window = ZabbixAverageWindow.OneMinute)
+        public static ZabbixItemKey<double> WriteSectorsPerSecond(string? device, ZabbixAverageWindow window)
             => Item<double>("vfs.dev.write", device, "sps", Window(window));
+
+        /// <summary>The average write operations per second: <c>vfs.dev.write[device,ops,mode]</c>.</summary>
+        /// <returns>The item for that device and window.</returns>
+        /// <remarks>Linux only.</remarks>
+        public static ZabbixItemKey<double> WriteOperationsPerSecond()
+            => WriteOperationsPerSecond(null, ZabbixAverageWindow.OneMinute);
+
+        /// <summary>The average write operations per second: <c>vfs.dev.write[device,ops,mode]</c>.</summary>
+        /// <param name="device">The block device to read; all of them when left out.</param>
+        /// <returns>The item for that device and window.</returns>
+        /// <remarks>Linux only.</remarks>
+        public static ZabbixItemKey<double> WriteOperationsPerSecond(string? device)
+            => WriteOperationsPerSecond(device, ZabbixAverageWindow.OneMinute);
 
         /// <summary>The average write operations per second: <c>vfs.dev.write[device,ops,mode]</c>.</summary>
         /// <param name="device">The block device to read; all of them when left out.</param>
         /// <param name="window">How far back the average reaches.</param>
         /// <returns>The item for that device and window.</returns>
         /// <remarks>Linux only.</remarks>
-        public static ZabbixItemKey<double> WriteOperationsPerSecond(string? device = null, ZabbixAverageWindow window = ZabbixAverageWindow.OneMinute)
+        public static ZabbixItemKey<double> WriteOperationsPerSecond(string? device, ZabbixAverageWindow window)
             => Item<double>("vfs.dev.write", device, "ops", Window(window));
+
+        /// <summary>How many sectors have been written since the machine started: <c>vfs.dev.write[device,sectors]</c>.</summary>
+        /// <returns>The item for that device.</returns>
+        /// <remarks>Linux only.</remarks>
+        public static ZabbixItemKey<ulong> WriteSectors()
+            => WriteSectors(null);
 
         /// <summary>How many sectors have been written since the machine started: <c>vfs.dev.write[device,sectors]</c>.</summary>
         /// <param name="device">The block device to read; all of them when left out.</param>
         /// <returns>The item for that device.</returns>
         /// <remarks>Linux only.</remarks>
-        public static ZabbixItemKey<ulong> WriteSectors(string? device = null) => Item<ulong>("vfs.dev.write", device, "sectors");
+        public static ZabbixItemKey<ulong> WriteSectors(string? device) => Item<ulong>("vfs.dev.write", device, "sectors");
+
+        /// <summary>How many write operations there have been since the machine started: <c>vfs.dev.write[device,operations]</c>.</summary>
+        /// <returns>The item for that device.</returns>
+        /// <remarks>Linux only.</remarks>
+        public static ZabbixItemKey<ulong> WriteOperations()
+            => WriteOperations(null);
 
         /// <summary>How many write operations there have been since the machine started: <c>vfs.dev.write[device,operations]</c>.</summary>
         /// <param name="device">The block device to read; all of them when left out.</param>
         /// <returns>The item for that device.</returns>
         /// <remarks>Linux only.</remarks>
-        public static ZabbixItemKey<ulong> WriteOperations(string? device = null) => Item<ulong>("vfs.dev.write", device, "operations");
+        public static ZabbixItemKey<ulong> WriteOperations(string? device) => Item<ulong>("vfs.dev.write", device, "operations");
     }
 
     /// <summary>Single files and what a directory holds.</summary>
@@ -558,10 +833,23 @@ public static class ZabbixItemKeys
 
         /// <summary>Whether a path exists and is of a kind asked for: <c>vfs.file.exists[path,types,excluded types]</c>.</summary>
         /// <param name="path">The path to look at.</param>
+        /// <returns>The item for that path.</returns>
+        public static ZabbixItemKey<bool> Exists(string path)
+            => Exists(path, ZabbixFileTypes.None, ZabbixFileTypes.None);
+
+        /// <summary>Whether a path exists and is of a kind asked for: <c>vfs.file.exists[path,types,excluded types]</c>.</summary>
+        /// <param name="path">The path to look at.</param>
+        /// <param name="include">The kinds that count; only regular files when this and the exclusion are both left out, otherwise every kind.</param>
+        /// <returns>The item for that path.</returns>
+        public static ZabbixItemKey<bool> Exists(string path, ZabbixFileTypes include)
+            => Exists(path, include, ZabbixFileTypes.None);
+
+        /// <summary>Whether a path exists and is of a kind asked for: <c>vfs.file.exists[path,types,excluded types]</c>.</summary>
+        /// <param name="path">The path to look at.</param>
         /// <param name="include">The kinds that count; only regular files when this and the exclusion are both left out, otherwise every kind.</param>
         /// <param name="exclude">The kinds that make the answer <see langword="false"/>, whatever else the path is.</param>
         /// <returns>The item for that path.</returns>
-        public static ZabbixItemKey<bool> Exists(string path, ZabbixFileTypes include = ZabbixFileTypes.None, ZabbixFileTypes exclude = ZabbixFileTypes.None)
+        public static ZabbixItemKey<bool> Exists(string path, ZabbixFileTypes include, ZabbixFileTypes exclude)
             => Item<bool>("vfs.file.exists", Required(path), Text(include), Text(exclude));
 
         /// <summary>A file's size, in bytes: <c>vfs.file.size[path,bytes]</c>.</summary>
@@ -621,9 +909,61 @@ public static class ZabbixItemKeys
 
         /// <summary>The text of a file of up to 16 MB, without a byte order mark or trailing newlines: <c>vfs.file.contents[path,encoding]</c>.</summary>
         /// <param name="path">The path of the file.</param>
+        /// <returns>The item for that file.</returns>
+        public static ZabbixItemKey<string> Contents(string path)
+            => Contents(path, null);
+
+        /// <summary>The text of a file of up to 16 MB, without a byte order mark or trailing newlines: <c>vfs.file.contents[path,encoding]</c>.</summary>
+        /// <param name="path">The path of the file.</param>
         /// <param name="encoding">The name of the file's encoding; when left out, its byte order mark or else UTF-8.</param>
         /// <returns>The item for that file.</returns>
-        public static ZabbixItemKey<string> Contents(string path, string? encoding = null) => Item<string>("vfs.file.contents", Required(path), encoding);
+        public static ZabbixItemKey<string> Contents(string path, string? encoding) => Item<string>("vfs.file.contents", Required(path), encoding);
+
+        /// <summary>
+        /// The first line of a file that matches a regular expression, or empty text when none does:
+        /// <c>vfs.file.regexp[path,pattern,encoding,start line,end line,output]</c>.
+        /// </summary>
+        /// <param name="path">The path of the file.</param>
+        /// <param name="pattern">The regular expression a line must match.</param>
+        /// <returns>The item for that search.</returns>
+        public static ZabbixItemKey<string> FirstMatchingLine(string path, string pattern)
+            => FirstMatchingLine(path, pattern, null, null, null, null);
+
+        /// <summary>
+        /// The first line of a file that matches a regular expression, or empty text when none does:
+        /// <c>vfs.file.regexp[path,pattern,encoding,start line,end line,output]</c>.
+        /// </summary>
+        /// <param name="path">The path of the file.</param>
+        /// <param name="pattern">The regular expression a line must match.</param>
+        /// <param name="encoding">The name of the file's encoding; when left out, its byte order mark or else UTF-8.</param>
+        /// <returns>The item for that search.</returns>
+        public static ZabbixItemKey<string> FirstMatchingLine(string path, string pattern, string? encoding)
+            => FirstMatchingLine(path, pattern, encoding, null, null, null);
+
+        /// <summary>
+        /// The first line of a file that matches a regular expression, or empty text when none does:
+        /// <c>vfs.file.regexp[path,pattern,encoding,start line,end line,output]</c>.
+        /// </summary>
+        /// <param name="path">The path of the file.</param>
+        /// <param name="pattern">The regular expression a line must match.</param>
+        /// <param name="encoding">The name of the file's encoding; when left out, its byte order mark or else UTF-8.</param>
+        /// <param name="startLine">The first line to search, from one; the file's first when left out.</param>
+        /// <returns>The item for that search.</returns>
+        public static ZabbixItemKey<string> FirstMatchingLine(string path, string pattern, string? encoding, int? startLine)
+            => FirstMatchingLine(path, pattern, encoding, startLine, null, null);
+
+        /// <summary>
+        /// The first line of a file that matches a regular expression, or empty text when none does:
+        /// <c>vfs.file.regexp[path,pattern,encoding,start line,end line,output]</c>.
+        /// </summary>
+        /// <param name="path">The path of the file.</param>
+        /// <param name="pattern">The regular expression a line must match.</param>
+        /// <param name="encoding">The name of the file's encoding; when left out, its byte order mark or else UTF-8.</param>
+        /// <param name="startLine">The first line to search, from one; the file's first when left out.</param>
+        /// <param name="endLine">The last line to search, from one; the file's last when left out.</param>
+        /// <returns>The item for that search.</returns>
+        public static ZabbixItemKey<string> FirstMatchingLine(string path, string pattern, string? encoding, int? startLine, int? endLine)
+            => FirstMatchingLine(path, pattern, encoding, startLine, endLine, null);
 
         /// <summary>
         /// The first line of a file that matches a regular expression, or empty text when none does:
@@ -636,8 +976,32 @@ public static class ZabbixItemKeys
         /// <param name="endLine">The last line to search, from one; the file's last when left out.</param>
         /// <param name="output">What to answer instead of the line, where <c>\0</c> is the match and <c>\1</c> to <c>\9</c> its groups.</param>
         /// <returns>The item for that search.</returns>
-        public static ZabbixItemKey<string> FirstMatchingLine(string path, string pattern, string? encoding = null, int? startLine = null, int? endLine = null, string? output = null)
+        public static ZabbixItemKey<string> FirstMatchingLine(string path, string pattern, string? encoding, int? startLine, int? endLine, string? output)
             => Item<string>("vfs.file.regexp", Required(path), Required(pattern), encoding, Whole(startLine, 1), Whole(endLine, 1), output);
+
+        /// <summary>Whether any line of a file matches a regular expression: <c>vfs.file.regmatch[path,pattern,encoding,start line,end line]</c>.</summary>
+        /// <param name="path">The path of the file.</param>
+        /// <param name="pattern">The regular expression a line must match.</param>
+        /// <returns>The item for that search.</returns>
+        public static ZabbixItemKey<bool> HasMatchingLine(string path, string pattern)
+            => HasMatchingLine(path, pattern, null, null, null);
+
+        /// <summary>Whether any line of a file matches a regular expression: <c>vfs.file.regmatch[path,pattern,encoding,start line,end line]</c>.</summary>
+        /// <param name="path">The path of the file.</param>
+        /// <param name="pattern">The regular expression a line must match.</param>
+        /// <param name="encoding">The name of the file's encoding; when left out, its byte order mark or else UTF-8.</param>
+        /// <returns>The item for that search.</returns>
+        public static ZabbixItemKey<bool> HasMatchingLine(string path, string pattern, string? encoding)
+            => HasMatchingLine(path, pattern, encoding, null, null);
+
+        /// <summary>Whether any line of a file matches a regular expression: <c>vfs.file.regmatch[path,pattern,encoding,start line,end line]</c>.</summary>
+        /// <param name="path">The path of the file.</param>
+        /// <param name="pattern">The regular expression a line must match.</param>
+        /// <param name="encoding">The name of the file's encoding; when left out, its byte order mark or else UTF-8.</param>
+        /// <param name="startLine">The first line to search, from one; the file's first when left out.</param>
+        /// <returns>The item for that search.</returns>
+        public static ZabbixItemKey<bool> HasMatchingLine(string path, string pattern, string? encoding, int? startLine)
+            => HasMatchingLine(path, pattern, encoding, startLine, null);
 
         /// <summary>Whether any line of a file matches a regular expression: <c>vfs.file.regmatch[path,pattern,encoding,start line,end line]</c>.</summary>
         /// <param name="path">The path of the file.</param>
@@ -646,7 +1010,7 @@ public static class ZabbixItemKeys
         /// <param name="startLine">The first line to search, from one; the file's first when left out.</param>
         /// <param name="endLine">The last line to search, from one; the file's last when left out.</param>
         /// <returns>The item for that search.</returns>
-        public static ZabbixItemKey<bool> HasMatchingLine(string path, string pattern, string? encoding = null, int? startLine = null, int? endLine = null)
+        public static ZabbixItemKey<bool> HasMatchingLine(string path, string pattern, string? encoding, int? startLine, int? endLine)
             => Item<bool>("vfs.file.regmatch", Required(path), Required(pattern), encoding, Whole(startLine, 1), Whole(endLine, 1));
 
         /// <summary>A file's MD5 sum, in hexadecimal: <c>vfs.file.md5sum[path]</c>.</summary>
@@ -680,6 +1044,141 @@ public static class ZabbixItemKeys
         /// <c>vfs.dir.count[path,pattern,excluded pattern,types,excluded types,depth,least size,most size,least age,most age,excluded directories]</c>.
         /// </summary>
         /// <param name="path">The directory to walk.</param>
+        /// <returns>The item for that walk.</returns>
+        public static ZabbixItemKey<long> DirectoryEntryCount(string path)
+            => DirectoryEntryCount(path, null, null, ZabbixFileTypes.None, ZabbixFileTypes.None, null, null, null, null, null, null);
+
+        /// <summary>
+        /// How many entries under a directory match:
+        /// <c>vfs.dir.count[path,pattern,excluded pattern,types,excluded types,depth,least size,most size,least age,most age,excluded directories]</c>.
+        /// </summary>
+        /// <param name="path">The directory to walk.</param>
+        /// <param name="includePattern">A regular expression an entry's name must match.</param>
+        /// <returns>The item for that walk.</returns>
+        public static ZabbixItemKey<long> DirectoryEntryCount(string path, string? includePattern)
+            => DirectoryEntryCount(path, includePattern, null, ZabbixFileTypes.None, ZabbixFileTypes.None, null, null, null, null, null, null);
+
+        /// <summary>
+        /// How many entries under a directory match:
+        /// <c>vfs.dir.count[path,pattern,excluded pattern,types,excluded types,depth,least size,most size,least age,most age,excluded directories]</c>.
+        /// </summary>
+        /// <param name="path">The directory to walk.</param>
+        /// <param name="includePattern">A regular expression an entry's name must match.</param>
+        /// <param name="excludePattern">A regular expression an entry's name must not match.</param>
+        /// <returns>The item for that walk.</returns>
+        public static ZabbixItemKey<long> DirectoryEntryCount(string path, string? includePattern, string? excludePattern)
+            => DirectoryEntryCount(path, includePattern, excludePattern, ZabbixFileTypes.None, ZabbixFileTypes.None, null, null, null, null, null, null);
+
+        /// <summary>
+        /// How many entries under a directory match:
+        /// <c>vfs.dir.count[path,pattern,excluded pattern,types,excluded types,depth,least size,most size,least age,most age,excluded directories]</c>.
+        /// </summary>
+        /// <param name="path">The directory to walk.</param>
+        /// <param name="includePattern">A regular expression an entry's name must match.</param>
+        /// <param name="excludePattern">A regular expression an entry's name must not match.</param>
+        /// <param name="includeTypes">The kinds of entry that count; every kind when left out.</param>
+        /// <returns>The item for that walk.</returns>
+        public static ZabbixItemKey<long> DirectoryEntryCount(string path, string? includePattern, string? excludePattern, ZabbixFileTypes includeTypes)
+            => DirectoryEntryCount(path, includePattern, excludePattern, includeTypes, ZabbixFileTypes.None, null, null, null, null, null, null);
+
+        /// <summary>
+        /// How many entries under a directory match:
+        /// <c>vfs.dir.count[path,pattern,excluded pattern,types,excluded types,depth,least size,most size,least age,most age,excluded directories]</c>.
+        /// </summary>
+        /// <param name="path">The directory to walk.</param>
+        /// <param name="includePattern">A regular expression an entry's name must match.</param>
+        /// <param name="excludePattern">A regular expression an entry's name must not match.</param>
+        /// <param name="includeTypes">The kinds of entry that count; every kind when left out.</param>
+        /// <param name="excludeTypes">The kinds of entry that don't count.</param>
+        /// <returns>The item for that walk.</returns>
+        public static ZabbixItemKey<long> DirectoryEntryCount(string path, string? includePattern, string? excludePattern, ZabbixFileTypes includeTypes, ZabbixFileTypes excludeTypes)
+            => DirectoryEntryCount(path, includePattern, excludePattern, includeTypes, excludeTypes, null, null, null, null, null, null);
+
+        /// <summary>
+        /// How many entries under a directory match:
+        /// <c>vfs.dir.count[path,pattern,excluded pattern,types,excluded types,depth,least size,most size,least age,most age,excluded directories]</c>.
+        /// </summary>
+        /// <param name="path">The directory to walk.</param>
+        /// <param name="includePattern">A regular expression an entry's name must match.</param>
+        /// <param name="excludePattern">A regular expression an entry's name must not match.</param>
+        /// <param name="includeTypes">The kinds of entry that count; every kind when left out.</param>
+        /// <param name="excludeTypes">The kinds of entry that don't count.</param>
+        /// <param name="maxDepth">How many levels below the directory to walk; all of them when left out.</param>
+        /// <returns>The item for that walk.</returns>
+        public static ZabbixItemKey<long> DirectoryEntryCount(string path, string? includePattern, string? excludePattern, ZabbixFileTypes includeTypes, ZabbixFileTypes excludeTypes, int? maxDepth)
+            => DirectoryEntryCount(path, includePattern, excludePattern, includeTypes, excludeTypes, maxDepth, null, null, null, null, null);
+
+        /// <summary>
+        /// How many entries under a directory match:
+        /// <c>vfs.dir.count[path,pattern,excluded pattern,types,excluded types,depth,least size,most size,least age,most age,excluded directories]</c>.
+        /// </summary>
+        /// <param name="path">The directory to walk.</param>
+        /// <param name="includePattern">A regular expression an entry's name must match.</param>
+        /// <param name="excludePattern">A regular expression an entry's name must not match.</param>
+        /// <param name="includeTypes">The kinds of entry that count; every kind when left out.</param>
+        /// <param name="excludeTypes">The kinds of entry that don't count.</param>
+        /// <param name="maxDepth">How many levels below the directory to walk; all of them when left out.</param>
+        /// <param name="minSize">The smallest size that counts, in bytes.</param>
+        /// <returns>The item for that walk.</returns>
+        public static ZabbixItemKey<long> DirectoryEntryCount(string path, string? includePattern, string? excludePattern, ZabbixFileTypes includeTypes, ZabbixFileTypes excludeTypes, int? maxDepth, long? minSize)
+            => DirectoryEntryCount(path, includePattern, excludePattern, includeTypes, excludeTypes, maxDepth, minSize, null, null, null, null);
+
+        /// <summary>
+        /// How many entries under a directory match:
+        /// <c>vfs.dir.count[path,pattern,excluded pattern,types,excluded types,depth,least size,most size,least age,most age,excluded directories]</c>.
+        /// </summary>
+        /// <param name="path">The directory to walk.</param>
+        /// <param name="includePattern">A regular expression an entry's name must match.</param>
+        /// <param name="excludePattern">A regular expression an entry's name must not match.</param>
+        /// <param name="includeTypes">The kinds of entry that count; every kind when left out.</param>
+        /// <param name="excludeTypes">The kinds of entry that don't count.</param>
+        /// <param name="maxDepth">How many levels below the directory to walk; all of them when left out.</param>
+        /// <param name="minSize">The smallest size that counts, in bytes.</param>
+        /// <param name="maxSize">The largest size that counts, in bytes.</param>
+        /// <returns>The item for that walk.</returns>
+        public static ZabbixItemKey<long> DirectoryEntryCount(string path, string? includePattern, string? excludePattern, ZabbixFileTypes includeTypes, ZabbixFileTypes excludeTypes, int? maxDepth, long? minSize, long? maxSize)
+            => DirectoryEntryCount(path, includePattern, excludePattern, includeTypes, excludeTypes, maxDepth, minSize, maxSize, null, null, null);
+
+        /// <summary>
+        /// How many entries under a directory match:
+        /// <c>vfs.dir.count[path,pattern,excluded pattern,types,excluded types,depth,least size,most size,least age,most age,excluded directories]</c>.
+        /// </summary>
+        /// <param name="path">The directory to walk.</param>
+        /// <param name="includePattern">A regular expression an entry's name must match.</param>
+        /// <param name="excludePattern">A regular expression an entry's name must not match.</param>
+        /// <param name="includeTypes">The kinds of entry that count; every kind when left out.</param>
+        /// <param name="excludeTypes">The kinds of entry that don't count.</param>
+        /// <param name="maxDepth">How many levels below the directory to walk; all of them when left out.</param>
+        /// <param name="minSize">The smallest size that counts, in bytes.</param>
+        /// <param name="maxSize">The largest size that counts, in bytes.</param>
+        /// <param name="minAge">The shortest time since a last modification that counts, in whole seconds.</param>
+        /// <returns>The item for that walk.</returns>
+        public static ZabbixItemKey<long> DirectoryEntryCount(string path, string? includePattern, string? excludePattern, ZabbixFileTypes includeTypes, ZabbixFileTypes excludeTypes, int? maxDepth, long? minSize, long? maxSize, TimeSpan? minAge)
+            => DirectoryEntryCount(path, includePattern, excludePattern, includeTypes, excludeTypes, maxDepth, minSize, maxSize, minAge, null, null);
+
+        /// <summary>
+        /// How many entries under a directory match:
+        /// <c>vfs.dir.count[path,pattern,excluded pattern,types,excluded types,depth,least size,most size,least age,most age,excluded directories]</c>.
+        /// </summary>
+        /// <param name="path">The directory to walk.</param>
+        /// <param name="includePattern">A regular expression an entry's name must match.</param>
+        /// <param name="excludePattern">A regular expression an entry's name must not match.</param>
+        /// <param name="includeTypes">The kinds of entry that count; every kind when left out.</param>
+        /// <param name="excludeTypes">The kinds of entry that don't count.</param>
+        /// <param name="maxDepth">How many levels below the directory to walk; all of them when left out.</param>
+        /// <param name="minSize">The smallest size that counts, in bytes.</param>
+        /// <param name="maxSize">The largest size that counts, in bytes.</param>
+        /// <param name="minAge">The shortest time since a last modification that counts, in whole seconds.</param>
+        /// <param name="maxAge">The longest time since a last modification that counts, in whole seconds.</param>
+        /// <returns>The item for that walk.</returns>
+        public static ZabbixItemKey<long> DirectoryEntryCount(string path, string? includePattern, string? excludePattern, ZabbixFileTypes includeTypes, ZabbixFileTypes excludeTypes, int? maxDepth, long? minSize, long? maxSize, TimeSpan? minAge, TimeSpan? maxAge)
+            => DirectoryEntryCount(path, includePattern, excludePattern, includeTypes, excludeTypes, maxDepth, minSize, maxSize, minAge, maxAge, null);
+
+        /// <summary>
+        /// How many entries under a directory match:
+        /// <c>vfs.dir.count[path,pattern,excluded pattern,types,excluded types,depth,least size,most size,least age,most age,excluded directories]</c>.
+        /// </summary>
+        /// <param name="path">The directory to walk.</param>
         /// <param name="includePattern">A regular expression an entry's name must match.</param>
         /// <param name="excludePattern">A regular expression an entry's name must not match.</param>
         /// <param name="includeTypes">The kinds of entry that count; every kind when left out.</param>
@@ -693,19 +1192,154 @@ public static class ZabbixItemKeys
         /// <returns>The item for that walk.</returns>
         public static ZabbixItemKey<long> DirectoryEntryCount(
             string path,
-            string? includePattern = null,
-            string? excludePattern = null,
-            ZabbixFileTypes includeTypes = ZabbixFileTypes.None,
-            ZabbixFileTypes excludeTypes = ZabbixFileTypes.None,
-            int? maxDepth = null,
-            long? minSize = null,
-            long? maxSize = null,
-            TimeSpan? minAge = null,
-            TimeSpan? maxAge = null,
-            string? excludeDirectoryPattern = null)
+            string? includePattern,
+            string? excludePattern,
+            ZabbixFileTypes includeTypes,
+            ZabbixFileTypes excludeTypes,
+            int? maxDepth,
+            long? minSize,
+            long? maxSize,
+            TimeSpan? minAge,
+            TimeSpan? maxAge,
+            string? excludeDirectoryPattern)
             => Item<long>(
                 "vfs.dir.count", Required(path), includePattern, excludePattern, Text(includeTypes), Text(excludeTypes), Whole(maxDepth, 0),
                 Whole(minSize, 0), Whole(maxSize, 0), Seconds(minAge, 0), Seconds(maxAge, 0), excludeDirectoryPattern);
+
+        /// <summary>
+        /// The entries under a directory that match, each described as <see cref="Details"/> describes a file, as JSON:
+        /// <c>vfs.dir.get[path,pattern,excluded pattern,types,excluded types,depth,least size,most size,least age,most age,excluded directories]</c>.
+        /// </summary>
+        /// <param name="path">The directory to walk.</param>
+        /// <returns>The item for that walk.</returns>
+        public static ZabbixItemKey<string> DirectoryEntries(string path)
+            => DirectoryEntries(path, null, null, ZabbixFileTypes.None, ZabbixFileTypes.None, null, null, null, null, null, null);
+
+        /// <summary>
+        /// The entries under a directory that match, each described as <see cref="Details"/> describes a file, as JSON:
+        /// <c>vfs.dir.get[path,pattern,excluded pattern,types,excluded types,depth,least size,most size,least age,most age,excluded directories]</c>.
+        /// </summary>
+        /// <param name="path">The directory to walk.</param>
+        /// <param name="includePattern">A regular expression an entry's name must match.</param>
+        /// <returns>The item for that walk.</returns>
+        public static ZabbixItemKey<string> DirectoryEntries(string path, string? includePattern)
+            => DirectoryEntries(path, includePattern, null, ZabbixFileTypes.None, ZabbixFileTypes.None, null, null, null, null, null, null);
+
+        /// <summary>
+        /// The entries under a directory that match, each described as <see cref="Details"/> describes a file, as JSON:
+        /// <c>vfs.dir.get[path,pattern,excluded pattern,types,excluded types,depth,least size,most size,least age,most age,excluded directories]</c>.
+        /// </summary>
+        /// <param name="path">The directory to walk.</param>
+        /// <param name="includePattern">A regular expression an entry's name must match.</param>
+        /// <param name="excludePattern">A regular expression an entry's name must not match.</param>
+        /// <returns>The item for that walk.</returns>
+        public static ZabbixItemKey<string> DirectoryEntries(string path, string? includePattern, string? excludePattern)
+            => DirectoryEntries(path, includePattern, excludePattern, ZabbixFileTypes.None, ZabbixFileTypes.None, null, null, null, null, null, null);
+
+        /// <summary>
+        /// The entries under a directory that match, each described as <see cref="Details"/> describes a file, as JSON:
+        /// <c>vfs.dir.get[path,pattern,excluded pattern,types,excluded types,depth,least size,most size,least age,most age,excluded directories]</c>.
+        /// </summary>
+        /// <param name="path">The directory to walk.</param>
+        /// <param name="includePattern">A regular expression an entry's name must match.</param>
+        /// <param name="excludePattern">A regular expression an entry's name must not match.</param>
+        /// <param name="includeTypes">The kinds of entry that count; every kind when left out.</param>
+        /// <returns>The item for that walk.</returns>
+        public static ZabbixItemKey<string> DirectoryEntries(string path, string? includePattern, string? excludePattern, ZabbixFileTypes includeTypes)
+            => DirectoryEntries(path, includePattern, excludePattern, includeTypes, ZabbixFileTypes.None, null, null, null, null, null, null);
+
+        /// <summary>
+        /// The entries under a directory that match, each described as <see cref="Details"/> describes a file, as JSON:
+        /// <c>vfs.dir.get[path,pattern,excluded pattern,types,excluded types,depth,least size,most size,least age,most age,excluded directories]</c>.
+        /// </summary>
+        /// <param name="path">The directory to walk.</param>
+        /// <param name="includePattern">A regular expression an entry's name must match.</param>
+        /// <param name="excludePattern">A regular expression an entry's name must not match.</param>
+        /// <param name="includeTypes">The kinds of entry that count; every kind when left out.</param>
+        /// <param name="excludeTypes">The kinds of entry that don't count.</param>
+        /// <returns>The item for that walk.</returns>
+        public static ZabbixItemKey<string> DirectoryEntries(string path, string? includePattern, string? excludePattern, ZabbixFileTypes includeTypes, ZabbixFileTypes excludeTypes)
+            => DirectoryEntries(path, includePattern, excludePattern, includeTypes, excludeTypes, null, null, null, null, null, null);
+
+        /// <summary>
+        /// The entries under a directory that match, each described as <see cref="Details"/> describes a file, as JSON:
+        /// <c>vfs.dir.get[path,pattern,excluded pattern,types,excluded types,depth,least size,most size,least age,most age,excluded directories]</c>.
+        /// </summary>
+        /// <param name="path">The directory to walk.</param>
+        /// <param name="includePattern">A regular expression an entry's name must match.</param>
+        /// <param name="excludePattern">A regular expression an entry's name must not match.</param>
+        /// <param name="includeTypes">The kinds of entry that count; every kind when left out.</param>
+        /// <param name="excludeTypes">The kinds of entry that don't count.</param>
+        /// <param name="maxDepth">How many levels below the directory to walk; all of them when left out.</param>
+        /// <returns>The item for that walk.</returns>
+        public static ZabbixItemKey<string> DirectoryEntries(string path, string? includePattern, string? excludePattern, ZabbixFileTypes includeTypes, ZabbixFileTypes excludeTypes, int? maxDepth)
+            => DirectoryEntries(path, includePattern, excludePattern, includeTypes, excludeTypes, maxDepth, null, null, null, null, null);
+
+        /// <summary>
+        /// The entries under a directory that match, each described as <see cref="Details"/> describes a file, as JSON:
+        /// <c>vfs.dir.get[path,pattern,excluded pattern,types,excluded types,depth,least size,most size,least age,most age,excluded directories]</c>.
+        /// </summary>
+        /// <param name="path">The directory to walk.</param>
+        /// <param name="includePattern">A regular expression an entry's name must match.</param>
+        /// <param name="excludePattern">A regular expression an entry's name must not match.</param>
+        /// <param name="includeTypes">The kinds of entry that count; every kind when left out.</param>
+        /// <param name="excludeTypes">The kinds of entry that don't count.</param>
+        /// <param name="maxDepth">How many levels below the directory to walk; all of them when left out.</param>
+        /// <param name="minSize">The smallest size that counts, in bytes.</param>
+        /// <returns>The item for that walk.</returns>
+        public static ZabbixItemKey<string> DirectoryEntries(string path, string? includePattern, string? excludePattern, ZabbixFileTypes includeTypes, ZabbixFileTypes excludeTypes, int? maxDepth, long? minSize)
+            => DirectoryEntries(path, includePattern, excludePattern, includeTypes, excludeTypes, maxDepth, minSize, null, null, null, null);
+
+        /// <summary>
+        /// The entries under a directory that match, each described as <see cref="Details"/> describes a file, as JSON:
+        /// <c>vfs.dir.get[path,pattern,excluded pattern,types,excluded types,depth,least size,most size,least age,most age,excluded directories]</c>.
+        /// </summary>
+        /// <param name="path">The directory to walk.</param>
+        /// <param name="includePattern">A regular expression an entry's name must match.</param>
+        /// <param name="excludePattern">A regular expression an entry's name must not match.</param>
+        /// <param name="includeTypes">The kinds of entry that count; every kind when left out.</param>
+        /// <param name="excludeTypes">The kinds of entry that don't count.</param>
+        /// <param name="maxDepth">How many levels below the directory to walk; all of them when left out.</param>
+        /// <param name="minSize">The smallest size that counts, in bytes.</param>
+        /// <param name="maxSize">The largest size that counts, in bytes.</param>
+        /// <returns>The item for that walk.</returns>
+        public static ZabbixItemKey<string> DirectoryEntries(string path, string? includePattern, string? excludePattern, ZabbixFileTypes includeTypes, ZabbixFileTypes excludeTypes, int? maxDepth, long? minSize, long? maxSize)
+            => DirectoryEntries(path, includePattern, excludePattern, includeTypes, excludeTypes, maxDepth, minSize, maxSize, null, null, null);
+
+        /// <summary>
+        /// The entries under a directory that match, each described as <see cref="Details"/> describes a file, as JSON:
+        /// <c>vfs.dir.get[path,pattern,excluded pattern,types,excluded types,depth,least size,most size,least age,most age,excluded directories]</c>.
+        /// </summary>
+        /// <param name="path">The directory to walk.</param>
+        /// <param name="includePattern">A regular expression an entry's name must match.</param>
+        /// <param name="excludePattern">A regular expression an entry's name must not match.</param>
+        /// <param name="includeTypes">The kinds of entry that count; every kind when left out.</param>
+        /// <param name="excludeTypes">The kinds of entry that don't count.</param>
+        /// <param name="maxDepth">How many levels below the directory to walk; all of them when left out.</param>
+        /// <param name="minSize">The smallest size that counts, in bytes.</param>
+        /// <param name="maxSize">The largest size that counts, in bytes.</param>
+        /// <param name="minAge">The shortest time since a last modification that counts, in whole seconds.</param>
+        /// <returns>The item for that walk.</returns>
+        public static ZabbixItemKey<string> DirectoryEntries(string path, string? includePattern, string? excludePattern, ZabbixFileTypes includeTypes, ZabbixFileTypes excludeTypes, int? maxDepth, long? minSize, long? maxSize, TimeSpan? minAge)
+            => DirectoryEntries(path, includePattern, excludePattern, includeTypes, excludeTypes, maxDepth, minSize, maxSize, minAge, null, null);
+
+        /// <summary>
+        /// The entries under a directory that match, each described as <see cref="Details"/> describes a file, as JSON:
+        /// <c>vfs.dir.get[path,pattern,excluded pattern,types,excluded types,depth,least size,most size,least age,most age,excluded directories]</c>.
+        /// </summary>
+        /// <param name="path">The directory to walk.</param>
+        /// <param name="includePattern">A regular expression an entry's name must match.</param>
+        /// <param name="excludePattern">A regular expression an entry's name must not match.</param>
+        /// <param name="includeTypes">The kinds of entry that count; every kind when left out.</param>
+        /// <param name="excludeTypes">The kinds of entry that don't count.</param>
+        /// <param name="maxDepth">How many levels below the directory to walk; all of them when left out.</param>
+        /// <param name="minSize">The smallest size that counts, in bytes.</param>
+        /// <param name="maxSize">The largest size that counts, in bytes.</param>
+        /// <param name="minAge">The shortest time since a last modification that counts, in whole seconds.</param>
+        /// <param name="maxAge">The longest time since a last modification that counts, in whole seconds.</param>
+        /// <returns>The item for that walk.</returns>
+        public static ZabbixItemKey<string> DirectoryEntries(string path, string? includePattern, string? excludePattern, ZabbixFileTypes includeTypes, ZabbixFileTypes excludeTypes, int? maxDepth, long? minSize, long? maxSize, TimeSpan? minAge, TimeSpan? maxAge)
+            => DirectoryEntries(path, includePattern, excludePattern, includeTypes, excludeTypes, maxDepth, minSize, maxSize, minAge, maxAge, null);
 
         /// <summary>
         /// The entries under a directory that match, each described as <see cref="Details"/> describes a file, as JSON:
@@ -725,19 +1359,61 @@ public static class ZabbixItemKeys
         /// <returns>The item for that walk.</returns>
         public static ZabbixItemKey<string> DirectoryEntries(
             string path,
-            string? includePattern = null,
-            string? excludePattern = null,
-            ZabbixFileTypes includeTypes = ZabbixFileTypes.None,
-            ZabbixFileTypes excludeTypes = ZabbixFileTypes.None,
-            int? maxDepth = null,
-            long? minSize = null,
-            long? maxSize = null,
-            TimeSpan? minAge = null,
-            TimeSpan? maxAge = null,
-            string? excludeDirectoryPattern = null)
+            string? includePattern,
+            string? excludePattern,
+            ZabbixFileTypes includeTypes,
+            ZabbixFileTypes excludeTypes,
+            int? maxDepth,
+            long? minSize,
+            long? maxSize,
+            TimeSpan? minAge,
+            TimeSpan? maxAge,
+            string? excludeDirectoryPattern)
             => Item<string>(
                 "vfs.dir.get", Required(path), includePattern, excludePattern, Text(includeTypes), Text(excludeTypes), Whole(maxDepth, 0),
                 Whole(minSize, 0), Whole(maxSize, 0), Seconds(minAge, 0), Seconds(maxAge, 0), excludeDirectoryPattern);
+
+        /// <summary>
+        /// The total size of what a directory holds, in bytes, counting each file's length:
+        /// <c>vfs.dir.size[path,pattern,excluded pattern,,depth,excluded directories]</c>.
+        /// </summary>
+        /// <param name="path">The directory to walk.</param>
+        /// <returns>The item for that walk.</returns>
+        public static ZabbixItemKey<long> DirectorySizeBytes(string path)
+            => DirectorySizeBytes(path, null, null, null, null);
+
+        /// <summary>
+        /// The total size of what a directory holds, in bytes, counting each file's length:
+        /// <c>vfs.dir.size[path,pattern,excluded pattern,,depth,excluded directories]</c>.
+        /// </summary>
+        /// <param name="path">The directory to walk.</param>
+        /// <param name="includePattern">A regular expression an entry's name must match.</param>
+        /// <returns>The item for that walk.</returns>
+        public static ZabbixItemKey<long> DirectorySizeBytes(string path, string? includePattern)
+            => DirectorySizeBytes(path, includePattern, null, null, null);
+
+        /// <summary>
+        /// The total size of what a directory holds, in bytes, counting each file's length:
+        /// <c>vfs.dir.size[path,pattern,excluded pattern,,depth,excluded directories]</c>.
+        /// </summary>
+        /// <param name="path">The directory to walk.</param>
+        /// <param name="includePattern">A regular expression an entry's name must match.</param>
+        /// <param name="excludePattern">A regular expression an entry's name must not match.</param>
+        /// <returns>The item for that walk.</returns>
+        public static ZabbixItemKey<long> DirectorySizeBytes(string path, string? includePattern, string? excludePattern)
+            => DirectorySizeBytes(path, includePattern, excludePattern, null, null);
+
+        /// <summary>
+        /// The total size of what a directory holds, in bytes, counting each file's length:
+        /// <c>vfs.dir.size[path,pattern,excluded pattern,,depth,excluded directories]</c>.
+        /// </summary>
+        /// <param name="path">The directory to walk.</param>
+        /// <param name="includePattern">A regular expression an entry's name must match.</param>
+        /// <param name="excludePattern">A regular expression an entry's name must not match.</param>
+        /// <param name="maxDepth">How many levels below the directory to walk; all of them when left out.</param>
+        /// <returns>The item for that walk.</returns>
+        public static ZabbixItemKey<long> DirectorySizeBytes(string path, string? includePattern, string? excludePattern, int? maxDepth)
+            => DirectorySizeBytes(path, includePattern, excludePattern, maxDepth, null);
 
         /// <summary>
         /// The total size of what a directory holds, in bytes, counting each file's length:
@@ -749,8 +1425,50 @@ public static class ZabbixItemKeys
         /// <param name="maxDepth">How many levels below the directory to walk; all of them when left out.</param>
         /// <param name="excludeDirectoryPattern">A regular expression that leaves out a directory, matched against its path below <paramref name="path"/>.</param>
         /// <returns>The item for that walk.</returns>
-        public static ZabbixItemKey<long> DirectorySizeBytes(string path, string? includePattern = null, string? excludePattern = null, int? maxDepth = null, string? excludeDirectoryPattern = null)
+        public static ZabbixItemKey<long> DirectorySizeBytes(string path, string? includePattern, string? excludePattern, int? maxDepth, string? excludeDirectoryPattern)
             => Item<long>("vfs.dir.size", Required(path), includePattern, excludePattern, string.Empty, Whole(maxDepth, 0), excludeDirectoryPattern);
+
+        /// <summary>
+        /// The disk space what a directory holds takes up, in bytes:
+        /// <c>vfs.dir.size[path,pattern,excluded pattern,disk,depth,excluded directories]</c>.
+        /// </summary>
+        /// <param name="path">The directory to walk.</param>
+        /// <returns>The item for that walk.</returns>
+        public static ZabbixItemKey<long> DirectoryDiskBytes(string path)
+            => DirectoryDiskBytes(path, null, null, null, null);
+
+        /// <summary>
+        /// The disk space what a directory holds takes up, in bytes:
+        /// <c>vfs.dir.size[path,pattern,excluded pattern,disk,depth,excluded directories]</c>.
+        /// </summary>
+        /// <param name="path">The directory to walk.</param>
+        /// <param name="includePattern">A regular expression an entry's name must match.</param>
+        /// <returns>The item for that walk.</returns>
+        public static ZabbixItemKey<long> DirectoryDiskBytes(string path, string? includePattern)
+            => DirectoryDiskBytes(path, includePattern, null, null, null);
+
+        /// <summary>
+        /// The disk space what a directory holds takes up, in bytes:
+        /// <c>vfs.dir.size[path,pattern,excluded pattern,disk,depth,excluded directories]</c>.
+        /// </summary>
+        /// <param name="path">The directory to walk.</param>
+        /// <param name="includePattern">A regular expression an entry's name must match.</param>
+        /// <param name="excludePattern">A regular expression an entry's name must not match.</param>
+        /// <returns>The item for that walk.</returns>
+        public static ZabbixItemKey<long> DirectoryDiskBytes(string path, string? includePattern, string? excludePattern)
+            => DirectoryDiskBytes(path, includePattern, excludePattern, null, null);
+
+        /// <summary>
+        /// The disk space what a directory holds takes up, in bytes:
+        /// <c>vfs.dir.size[path,pattern,excluded pattern,disk,depth,excluded directories]</c>.
+        /// </summary>
+        /// <param name="path">The directory to walk.</param>
+        /// <param name="includePattern">A regular expression an entry's name must match.</param>
+        /// <param name="excludePattern">A regular expression an entry's name must not match.</param>
+        /// <param name="maxDepth">How many levels below the directory to walk; all of them when left out.</param>
+        /// <returns>The item for that walk.</returns>
+        public static ZabbixItemKey<long> DirectoryDiskBytes(string path, string? includePattern, string? excludePattern, int? maxDepth)
+            => DirectoryDiskBytes(path, includePattern, excludePattern, maxDepth, null);
 
         /// <summary>
         /// The disk space what a directory holds takes up, in bytes:
@@ -762,7 +1480,7 @@ public static class ZabbixItemKeys
         /// <param name="maxDepth">How many levels below the directory to walk; all of them when left out.</param>
         /// <param name="excludeDirectoryPattern">A regular expression that leaves out a directory, matched against its path below <paramref name="path"/>.</param>
         /// <returns>The item for that walk.</returns>
-        public static ZabbixItemKey<long> DirectoryDiskBytes(string path, string? includePattern = null, string? excludePattern = null, int? maxDepth = null, string? excludeDirectoryPattern = null)
+        public static ZabbixItemKey<long> DirectoryDiskBytes(string path, string? includePattern, string? excludePattern, int? maxDepth, string? excludeDirectoryPattern)
             => Item<long>("vfs.dir.size", Required(path), includePattern, excludePattern, "disk", Whole(maxDepth, 0), excludeDirectoryPattern);
 
         private static string Text(ZabbixFileTypes types, [CallerArgumentExpression(nameof(types))] string? parameterName = null)
@@ -781,14 +1499,84 @@ public static class ZabbixItemKeys
     public static class Process
     {
         /// <summary>How many processes match: <c>proc.num[name,user,state,command line]</c>.</summary>
+        /// <returns>The item for that match.</returns>
+        /// <remarks>Windows and macOS match by name only, and Windows matches the image name, such as <c>explorer.exe</c>.</remarks>
+        public static ZabbixItemKey<long> Count()
+            => Count(null, null, ZabbixProcessState.All, null);
+
+        /// <summary>How many processes match: <c>proc.num[name,user,state,command line]</c>.</summary>
+        /// <param name="name">The process name to match; every name when left out.</param>
+        /// <returns>The item for that match.</returns>
+        /// <remarks>Windows and macOS match by name only, and Windows matches the image name, such as <c>explorer.exe</c>.</remarks>
+        public static ZabbixItemKey<long> Count(string? name)
+            => Count(name, null, ZabbixProcessState.All, null);
+
+        /// <summary>How many processes match: <c>proc.num[name,user,state,command line]</c>.</summary>
+        /// <param name="name">The process name to match; every name when left out.</param>
+        /// <param name="user">The account that must own the process; any account when left out.</param>
+        /// <returns>The item for that match.</returns>
+        /// <remarks>Windows and macOS match by name only, and Windows matches the image name, such as <c>explorer.exe</c>.</remarks>
+        public static ZabbixItemKey<long> Count(string? name, string? user)
+            => Count(name, user, ZabbixProcessState.All, null);
+
+        /// <summary>How many processes match: <c>proc.num[name,user,state,command line]</c>.</summary>
+        /// <param name="name">The process name to match; every name when left out.</param>
+        /// <param name="user">The account that must own the process; any account when left out.</param>
+        /// <param name="state">The state the process must be in.</param>
+        /// <returns>The item for that match.</returns>
+        /// <remarks>Windows and macOS match by name only, and Windows matches the image name, such as <c>explorer.exe</c>.</remarks>
+        public static ZabbixItemKey<long> Count(string? name, string? user, ZabbixProcessState state)
+            => Count(name, user, state, null);
+
+        /// <summary>How many processes match: <c>proc.num[name,user,state,command line]</c>.</summary>
         /// <param name="name">The process name to match; every name when left out.</param>
         /// <param name="user">The account that must own the process; any account when left out.</param>
         /// <param name="state">The state the process must be in.</param>
         /// <param name="commandLine">A regular expression the command line must match; any command line when left out.</param>
         /// <returns>The item for that match.</returns>
         /// <remarks>Windows and macOS match by name only, and Windows matches the image name, such as <c>explorer.exe</c>.</remarks>
-        public static ZabbixItemKey<long> Count(string? name = null, string? user = null, ZabbixProcessState state = ZabbixProcessState.All, string? commandLine = null)
+        public static ZabbixItemKey<long> Count(string? name, string? user, ZabbixProcessState state, string? commandLine)
             => Item<long>("proc.num", name, user, Text(state), commandLine);
+
+        /// <summary>The memory the matching processes use, in bytes: <c>proc.mem[name,user,statistic,command line,type]</c>.</summary>
+        /// <returns>The item for that match.</returns>
+        /// <remarks>Windows and macOS match by name only, and read only the virtual size and the resident set.</remarks>
+        public static ZabbixItemKey<long> MemoryBytes()
+            => MemoryBytes(null, null, ZabbixProcessMemoryStatistic.Sum, null, ZabbixProcessMemoryType.VirtualSize);
+
+        /// <summary>The memory the matching processes use, in bytes: <c>proc.mem[name,user,statistic,command line,type]</c>.</summary>
+        /// <param name="name">The process name to match; every name when left out.</param>
+        /// <returns>The item for that match.</returns>
+        /// <remarks>Windows and macOS match by name only, and read only the virtual size and the resident set.</remarks>
+        public static ZabbixItemKey<long> MemoryBytes(string? name)
+            => MemoryBytes(name, null, ZabbixProcessMemoryStatistic.Sum, null, ZabbixProcessMemoryType.VirtualSize);
+
+        /// <summary>The memory the matching processes use, in bytes: <c>proc.mem[name,user,statistic,command line,type]</c>.</summary>
+        /// <param name="name">The process name to match; every name when left out.</param>
+        /// <param name="user">The account that must own the process; any account when left out.</param>
+        /// <returns>The item for that match.</returns>
+        /// <remarks>Windows and macOS match by name only, and read only the virtual size and the resident set.</remarks>
+        public static ZabbixItemKey<long> MemoryBytes(string? name, string? user)
+            => MemoryBytes(name, user, ZabbixProcessMemoryStatistic.Sum, null, ZabbixProcessMemoryType.VirtualSize);
+
+        /// <summary>The memory the matching processes use, in bytes: <c>proc.mem[name,user,statistic,command line,type]</c>.</summary>
+        /// <param name="name">The process name to match; every name when left out.</param>
+        /// <param name="user">The account that must own the process; any account when left out.</param>
+        /// <param name="statistic">How the processes' figures combine into one.</param>
+        /// <returns>The item for that match.</returns>
+        /// <remarks>Windows and macOS match by name only, and read only the virtual size and the resident set.</remarks>
+        public static ZabbixItemKey<long> MemoryBytes(string? name, string? user, ZabbixProcessMemoryStatistic statistic)
+            => MemoryBytes(name, user, statistic, null, ZabbixProcessMemoryType.VirtualSize);
+
+        /// <summary>The memory the matching processes use, in bytes: <c>proc.mem[name,user,statistic,command line,type]</c>.</summary>
+        /// <param name="name">The process name to match; every name when left out.</param>
+        /// <param name="user">The account that must own the process; any account when left out.</param>
+        /// <param name="statistic">How the processes' figures combine into one.</param>
+        /// <param name="commandLine">A regular expression the command line must match; any command line when left out.</param>
+        /// <returns>The item for that match.</returns>
+        /// <remarks>Windows and macOS match by name only, and read only the virtual size and the resident set.</remarks>
+        public static ZabbixItemKey<long> MemoryBytes(string? name, string? user, ZabbixProcessMemoryStatistic statistic, string? commandLine)
+            => MemoryBytes(name, user, statistic, commandLine, ZabbixProcessMemoryType.VirtualSize);
 
         /// <summary>The memory the matching processes use, in bytes: <c>proc.mem[name,user,statistic,command line,type]</c>.</summary>
         /// <param name="name">The process name to match; every name when left out.</param>
@@ -799,12 +1587,54 @@ public static class ZabbixItemKeys
         /// <returns>The item for that match.</returns>
         /// <remarks>Windows and macOS match by name only, and read only the virtual size and the resident set.</remarks>
         public static ZabbixItemKey<long> MemoryBytes(
-            string? name = null,
-            string? user = null,
-            ZabbixProcessMemoryStatistic statistic = ZabbixProcessMemoryStatistic.Sum,
-            string? commandLine = null,
-            ZabbixProcessMemoryType memoryType = ZabbixProcessMemoryType.VirtualSize)
+            string? name,
+            string? user,
+            ZabbixProcessMemoryStatistic statistic,
+            string? commandLine,
+            ZabbixProcessMemoryType memoryType)
             => Item<long>("proc.mem", name, user, Text(statistic), commandLine, Text(memoryType));
+
+        /// <summary>
+        /// The average memory per matching process, in bytes, which the agent writes with decimals and so is not a whole number:
+        /// <c>proc.mem[name,user,avg,command line,type]</c>.
+        /// </summary>
+        /// <returns>The item for that match.</returns>
+        /// <remarks>Windows and macOS match by name only, and read only the virtual size and the resident set.</remarks>
+        public static ZabbixItemKey<double> AverageMemoryBytes()
+            => AverageMemoryBytes(null, null, null, ZabbixProcessMemoryType.VirtualSize);
+
+        /// <summary>
+        /// The average memory per matching process, in bytes, which the agent writes with decimals and so is not a whole number:
+        /// <c>proc.mem[name,user,avg,command line,type]</c>.
+        /// </summary>
+        /// <param name="name">The process name to match; every name when left out.</param>
+        /// <returns>The item for that match.</returns>
+        /// <remarks>Windows and macOS match by name only, and read only the virtual size and the resident set.</remarks>
+        public static ZabbixItemKey<double> AverageMemoryBytes(string? name)
+            => AverageMemoryBytes(name, null, null, ZabbixProcessMemoryType.VirtualSize);
+
+        /// <summary>
+        /// The average memory per matching process, in bytes, which the agent writes with decimals and so is not a whole number:
+        /// <c>proc.mem[name,user,avg,command line,type]</c>.
+        /// </summary>
+        /// <param name="name">The process name to match; every name when left out.</param>
+        /// <param name="user">The account that must own the process; any account when left out.</param>
+        /// <returns>The item for that match.</returns>
+        /// <remarks>Windows and macOS match by name only, and read only the virtual size and the resident set.</remarks>
+        public static ZabbixItemKey<double> AverageMemoryBytes(string? name, string? user)
+            => AverageMemoryBytes(name, user, null, ZabbixProcessMemoryType.VirtualSize);
+
+        /// <summary>
+        /// The average memory per matching process, in bytes, which the agent writes with decimals and so is not a whole number:
+        /// <c>proc.mem[name,user,avg,command line,type]</c>.
+        /// </summary>
+        /// <param name="name">The process name to match; every name when left out.</param>
+        /// <param name="user">The account that must own the process; any account when left out.</param>
+        /// <param name="commandLine">A regular expression the command line must match; any command line when left out.</param>
+        /// <returns>The item for that match.</returns>
+        /// <remarks>Windows and macOS match by name only, and read only the virtual size and the resident set.</remarks>
+        public static ZabbixItemKey<double> AverageMemoryBytes(string? name, string? user, string? commandLine)
+            => AverageMemoryBytes(name, user, commandLine, ZabbixProcessMemoryType.VirtualSize);
 
         /// <summary>
         /// The average memory per matching process, in bytes, which the agent writes with decimals and so is not a whole number:
@@ -816,8 +1646,50 @@ public static class ZabbixItemKeys
         /// <param name="memoryType">Which memory figure to read.</param>
         /// <returns>The item for that match.</returns>
         /// <remarks>Windows and macOS match by name only, and read only the virtual size and the resident set.</remarks>
-        public static ZabbixItemKey<double> AverageMemoryBytes(string? name = null, string? user = null, string? commandLine = null, ZabbixProcessMemoryType memoryType = ZabbixProcessMemoryType.VirtualSize)
+        public static ZabbixItemKey<double> AverageMemoryBytes(string? name, string? user, string? commandLine, ZabbixProcessMemoryType memoryType)
             => Item<double>("proc.mem", name, user, "avg", commandLine, Text(memoryType));
+
+        /// <summary>
+        /// The physical memory the matching processes hold, as a percentage of the machine's:
+        /// <c>proc.mem[name,user,statistic,command line,pmem]</c>.
+        /// </summary>
+        /// <returns>The item for that match.</returns>
+        /// <remarks>Linux only.</remarks>
+        public static ZabbixItemKey<double> MemoryPercent()
+            => MemoryPercent(null, null, ZabbixProcessMemoryStatistic.Sum, null);
+
+        /// <summary>
+        /// The physical memory the matching processes hold, as a percentage of the machine's:
+        /// <c>proc.mem[name,user,statistic,command line,pmem]</c>.
+        /// </summary>
+        /// <param name="name">The process name to match; every name when left out.</param>
+        /// <returns>The item for that match.</returns>
+        /// <remarks>Linux only.</remarks>
+        public static ZabbixItemKey<double> MemoryPercent(string? name)
+            => MemoryPercent(name, null, ZabbixProcessMemoryStatistic.Sum, null);
+
+        /// <summary>
+        /// The physical memory the matching processes hold, as a percentage of the machine's:
+        /// <c>proc.mem[name,user,statistic,command line,pmem]</c>.
+        /// </summary>
+        /// <param name="name">The process name to match; every name when left out.</param>
+        /// <param name="user">The account that must own the process; any account when left out.</param>
+        /// <returns>The item for that match.</returns>
+        /// <remarks>Linux only.</remarks>
+        public static ZabbixItemKey<double> MemoryPercent(string? name, string? user)
+            => MemoryPercent(name, user, ZabbixProcessMemoryStatistic.Sum, null);
+
+        /// <summary>
+        /// The physical memory the matching processes hold, as a percentage of the machine's:
+        /// <c>proc.mem[name,user,statistic,command line,pmem]</c>.
+        /// </summary>
+        /// <param name="name">The process name to match; every name when left out.</param>
+        /// <param name="user">The account that must own the process; any account when left out.</param>
+        /// <param name="statistic">How the processes' figures combine into one.</param>
+        /// <returns>The item for that match.</returns>
+        /// <remarks>Linux only.</remarks>
+        public static ZabbixItemKey<double> MemoryPercent(string? name, string? user, ZabbixProcessMemoryStatistic statistic)
+            => MemoryPercent(name, user, statistic, null);
 
         /// <summary>
         /// The physical memory the matching processes hold, as a percentage of the machine's:
@@ -829,8 +1701,38 @@ public static class ZabbixItemKeys
         /// <param name="commandLine">A regular expression the command line must match; any command line when left out.</param>
         /// <returns>The item for that match.</returns>
         /// <remarks>Linux only.</remarks>
-        public static ZabbixItemKey<double> MemoryPercent(string? name = null, string? user = null, ZabbixProcessMemoryStatistic statistic = ZabbixProcessMemoryStatistic.Sum, string? commandLine = null)
+        public static ZabbixItemKey<double> MemoryPercent(string? name, string? user, ZabbixProcessMemoryStatistic statistic, string? commandLine)
             => Item<double>("proc.mem", name, user, Text(statistic), commandLine, "pmem");
+
+        /// <summary>
+        /// The physical memory an average matching process holds, as a percentage of the machine's:
+        /// <c>proc.mem[name,user,avg,command line,pmem]</c>.
+        /// </summary>
+        /// <returns>The item for that match.</returns>
+        /// <remarks>Linux only.</remarks>
+        public static ZabbixItemKey<double> AverageMemoryPercent()
+            => AverageMemoryPercent(null, null, null);
+
+        /// <summary>
+        /// The physical memory an average matching process holds, as a percentage of the machine's:
+        /// <c>proc.mem[name,user,avg,command line,pmem]</c>.
+        /// </summary>
+        /// <param name="name">The process name to match; every name when left out.</param>
+        /// <returns>The item for that match.</returns>
+        /// <remarks>Linux only.</remarks>
+        public static ZabbixItemKey<double> AverageMemoryPercent(string? name)
+            => AverageMemoryPercent(name, null, null);
+
+        /// <summary>
+        /// The physical memory an average matching process holds, as a percentage of the machine's:
+        /// <c>proc.mem[name,user,avg,command line,pmem]</c>.
+        /// </summary>
+        /// <param name="name">The process name to match; every name when left out.</param>
+        /// <param name="user">The account that must own the process; any account when left out.</param>
+        /// <returns>The item for that match.</returns>
+        /// <remarks>Linux only.</remarks>
+        public static ZabbixItemKey<double> AverageMemoryPercent(string? name, string? user)
+            => AverageMemoryPercent(name, user, null);
 
         /// <summary>
         /// The physical memory an average matching process holds, as a percentage of the machine's:
@@ -841,8 +1743,63 @@ public static class ZabbixItemKeys
         /// <param name="commandLine">A regular expression the command line must match; any command line when left out.</param>
         /// <returns>The item for that match.</returns>
         /// <remarks>Linux only.</remarks>
-        public static ZabbixItemKey<double> AverageMemoryPercent(string? name = null, string? user = null, string? commandLine = null)
+        public static ZabbixItemKey<double> AverageMemoryPercent(string? name, string? user, string? commandLine)
             => Item<double>("proc.mem", name, user, "avg", commandLine, "pmem");
+
+        /// <summary>
+        /// The processor time the matching processes use, as a percentage of one processor:
+        /// <c>proc.cpu.util[name,user,type,command line,mode]</c>.
+        /// </summary>
+        /// <returns>The item for that match.</returns>
+        /// <remarks>Windows and macOS match by name only.</remarks>
+        public static ZabbixItemKey<double> CpuPercent()
+            => CpuPercent(null, null, ZabbixProcessCpuTime.Total, null, ZabbixAverageWindow.OneMinute);
+
+        /// <summary>
+        /// The processor time the matching processes use, as a percentage of one processor:
+        /// <c>proc.cpu.util[name,user,type,command line,mode]</c>.
+        /// </summary>
+        /// <param name="name">The process name to match; every name when left out.</param>
+        /// <returns>The item for that match.</returns>
+        /// <remarks>Windows and macOS match by name only.</remarks>
+        public static ZabbixItemKey<double> CpuPercent(string? name)
+            => CpuPercent(name, null, ZabbixProcessCpuTime.Total, null, ZabbixAverageWindow.OneMinute);
+
+        /// <summary>
+        /// The processor time the matching processes use, as a percentage of one processor:
+        /// <c>proc.cpu.util[name,user,type,command line,mode]</c>.
+        /// </summary>
+        /// <param name="name">The process name to match; every name when left out.</param>
+        /// <param name="user">The account that must own the process; any account when left out.</param>
+        /// <returns>The item for that match.</returns>
+        /// <remarks>Windows and macOS match by name only.</remarks>
+        public static ZabbixItemKey<double> CpuPercent(string? name, string? user)
+            => CpuPercent(name, user, ZabbixProcessCpuTime.Total, null, ZabbixAverageWindow.OneMinute);
+
+        /// <summary>
+        /// The processor time the matching processes use, as a percentage of one processor:
+        /// <c>proc.cpu.util[name,user,type,command line,mode]</c>.
+        /// </summary>
+        /// <param name="name">The process name to match; every name when left out.</param>
+        /// <param name="user">The account that must own the process; any account when left out.</param>
+        /// <param name="time">Which of the processes' processor times to read.</param>
+        /// <returns>The item for that match.</returns>
+        /// <remarks>Windows and macOS match by name only.</remarks>
+        public static ZabbixItemKey<double> CpuPercent(string? name, string? user, ZabbixProcessCpuTime time)
+            => CpuPercent(name, user, time, null, ZabbixAverageWindow.OneMinute);
+
+        /// <summary>
+        /// The processor time the matching processes use, as a percentage of one processor:
+        /// <c>proc.cpu.util[name,user,type,command line,mode]</c>.
+        /// </summary>
+        /// <param name="name">The process name to match; every name when left out.</param>
+        /// <param name="user">The account that must own the process; any account when left out.</param>
+        /// <param name="time">Which of the processes' processor times to read.</param>
+        /// <param name="commandLine">A regular expression the command line must match; any command line when left out.</param>
+        /// <returns>The item for that match.</returns>
+        /// <remarks>Windows and macOS match by name only.</remarks>
+        public static ZabbixItemKey<double> CpuPercent(string? name, string? user, ZabbixProcessCpuTime time, string? commandLine)
+            => CpuPercent(name, user, time, commandLine, ZabbixAverageWindow.OneMinute);
 
         /// <summary>
         /// The processor time the matching processes use, as a percentage of one processor:
@@ -856,12 +1813,33 @@ public static class ZabbixItemKeys
         /// <returns>The item for that match.</returns>
         /// <remarks>Windows and macOS match by name only.</remarks>
         public static ZabbixItemKey<double> CpuPercent(
-            string? name = null,
-            string? user = null,
-            ZabbixProcessCpuTime time = ZabbixProcessCpuTime.Total,
-            string? commandLine = null,
-            ZabbixAverageWindow window = ZabbixAverageWindow.OneMinute)
+            string? name,
+            string? user,
+            ZabbixProcessCpuTime time,
+            string? commandLine,
+            ZabbixAverageWindow window)
             => Item<double>("proc.cpu.util", name, user, Text(time), commandLine, Window(window));
+
+        /// <summary>Each matching process's details, as JSON: <c>proc.get[name,user,command line]</c>.</summary>
+        /// <returns>The item for that match.</returns>
+        /// <remarks>Linux only.</remarks>
+        public static ZabbixItemKey<string> Details()
+            => Details(null, null, null);
+
+        /// <summary>Each matching process's details, as JSON: <c>proc.get[name,user,command line]</c>.</summary>
+        /// <param name="name">The process name to match; every name when left out.</param>
+        /// <returns>The item for that match.</returns>
+        /// <remarks>Linux only.</remarks>
+        public static ZabbixItemKey<string> Details(string? name)
+            => Details(name, null, null);
+
+        /// <summary>Each matching process's details, as JSON: <c>proc.get[name,user,command line]</c>.</summary>
+        /// <param name="name">The process name to match; every name when left out.</param>
+        /// <param name="user">The account that must own the process; any account when left out.</param>
+        /// <returns>The item for that match.</returns>
+        /// <remarks>Linux only.</remarks>
+        public static ZabbixItemKey<string> Details(string? name, string? user)
+            => Details(name, user, null);
 
         /// <summary>Each matching process's details, as JSON: <c>proc.get[name,user,command line]</c>.</summary>
         /// <param name="name">The process name to match; every name when left out.</param>
@@ -869,8 +1847,29 @@ public static class ZabbixItemKeys
         /// <param name="commandLine">A regular expression the command line must match; any command line when left out.</param>
         /// <returns>The item for that match.</returns>
         /// <remarks>Linux only.</remarks>
-        public static ZabbixItemKey<string> Details(string? name = null, string? user = null, string? commandLine = null)
+        public static ZabbixItemKey<string> Details(string? name, string? user, string? commandLine)
             => Item<string>("proc.get", name, user, commandLine);
+
+        /// <summary>Each thread of the matching processes, as JSON: <c>proc.get[name,user,command line,thread]</c>.</summary>
+        /// <returns>The item for that match.</returns>
+        /// <remarks>Linux only.</remarks>
+        public static ZabbixItemKey<string> ThreadDetails()
+            => ThreadDetails(null, null, null);
+
+        /// <summary>Each thread of the matching processes, as JSON: <c>proc.get[name,user,command line,thread]</c>.</summary>
+        /// <param name="name">The process name to match; every name when left out.</param>
+        /// <returns>The item for that match.</returns>
+        /// <remarks>Linux only.</remarks>
+        public static ZabbixItemKey<string> ThreadDetails(string? name)
+            => ThreadDetails(name, null, null);
+
+        /// <summary>Each thread of the matching processes, as JSON: <c>proc.get[name,user,command line,thread]</c>.</summary>
+        /// <param name="name">The process name to match; every name when left out.</param>
+        /// <param name="user">The account that must own the process; any account when left out.</param>
+        /// <returns>The item for that match.</returns>
+        /// <remarks>Linux only.</remarks>
+        public static ZabbixItemKey<string> ThreadDetails(string? name, string? user)
+            => ThreadDetails(name, user, null);
 
         /// <summary>Each thread of the matching processes, as JSON: <c>proc.get[name,user,command line,thread]</c>.</summary>
         /// <param name="name">The process name to match; every name when left out.</param>
@@ -878,16 +1877,50 @@ public static class ZabbixItemKeys
         /// <param name="commandLine">A regular expression the command line must match; any command line when left out.</param>
         /// <returns>The item for that match.</returns>
         /// <remarks>Linux only.</remarks>
-        public static ZabbixItemKey<string> ThreadDetails(string? name = null, string? user = null, string? commandLine = null)
+        public static ZabbixItemKey<string> ThreadDetails(string? name, string? user, string? commandLine)
             => Item<string>("proc.get", name, user, commandLine, "thread");
+
+        /// <summary>The matching processes' figures added up by name, as JSON: <c>proc.get[name,user,,summary]</c>. The key takes no command line in this mode.</summary>
+        /// <returns>The item for that match.</returns>
+        /// <remarks>Linux only.</remarks>
+        public static ZabbixItemKey<string> Summary()
+            => Summary(null, null);
+
+        /// <summary>The matching processes' figures added up by name, as JSON: <c>proc.get[name,user,,summary]</c>. The key takes no command line in this mode.</summary>
+        /// <param name="name">The process name to match; every name when left out.</param>
+        /// <returns>The item for that match.</returns>
+        /// <remarks>Linux only.</remarks>
+        public static ZabbixItemKey<string> Summary(string? name)
+            => Summary(name, null);
 
         /// <summary>The matching processes' figures added up by name, as JSON: <c>proc.get[name,user,,summary]</c>. The key takes no command line in this mode.</summary>
         /// <param name="name">The process name to match; every name when left out.</param>
         /// <param name="user">The account that must own the process; any account when left out.</param>
         /// <returns>The item for that match.</returns>
         /// <remarks>Linux only.</remarks>
-        public static ZabbixItemKey<string> Summary(string? name = null, string? user = null)
+        public static ZabbixItemKey<string> Summary(string? name, string? user)
             => Item<string>("proc.get", name, user, string.Empty, "summary");
+
+        /// <summary>
+        /// A counter of the Windows processes of one image, which the agent writes with decimals whatever the counter:
+        /// <c>proc_info[name,attribute,type]</c>.
+        /// </summary>
+        /// <param name="name">The image name, such as <c>explorer.exe</c>.</param>
+        /// <returns>The item for that image.</returns>
+        /// <remarks>Windows only.</remarks>
+        public static ZabbixItemKey<double> Info(string name)
+            => Info(name, ZabbixProcessInfoCounter.VirtualSizeKilobytes, ZabbixProcessInfoStatistic.Average);
+
+        /// <summary>
+        /// A counter of the Windows processes of one image, which the agent writes with decimals whatever the counter:
+        /// <c>proc_info[name,attribute,type]</c>.
+        /// </summary>
+        /// <param name="name">The image name, such as <c>explorer.exe</c>.</param>
+        /// <param name="counter">Which of the processes' counters to read.</param>
+        /// <returns>The item for that image.</returns>
+        /// <remarks>Windows only.</remarks>
+        public static ZabbixItemKey<double> Info(string name, ZabbixProcessInfoCounter counter)
+            => Info(name, counter, ZabbixProcessInfoStatistic.Average);
 
         /// <summary>
         /// A counter of the Windows processes of one image, which the agent writes with decimals whatever the counter:
@@ -898,7 +1931,7 @@ public static class ZabbixItemKeys
         /// <param name="statistic">How the processes' counters combine into one.</param>
         /// <returns>The item for that image.</returns>
         /// <remarks>Windows only.</remarks>
-        public static ZabbixItemKey<double> Info(string name, ZabbixProcessInfoCounter counter = ZabbixProcessInfoCounter.VirtualSizeKilobytes, ZabbixProcessInfoStatistic statistic = ZabbixProcessInfoStatistic.Average)
+        public static ZabbixItemKey<double> Info(string name, ZabbixProcessInfoCounter counter, ZabbixProcessInfoStatistic statistic)
             => Item<double>("proc_info", Required(name), Text(counter), Text(statistic));
 
         private static KeyPart Text(ZabbixProcessState state) => state switch
@@ -1130,10 +2163,21 @@ public static class ZabbixItemKeys
         public static ZabbixItemKey<ulong> Collisions(string interfaceName) => Item<ulong>("net.if.collisions", Required(interfaceName));
 
         /// <summary>The MAC addresses of the interfaces other than loopback: <c>system.hw.macaddr[interface,format]</c>.</summary>
+        /// <returns>The item for those interfaces.</returns>
+        public static ZabbixItemKey<string> MacAddresses()
+            => MacAddresses(null, false);
+
+        /// <summary>The MAC addresses of the interfaces other than loopback: <c>system.hw.macaddr[interface,format]</c>.</summary>
+        /// <param name="interfacePattern">A regular expression an interface's name must match; every interface when left out.</param>
+        /// <returns>The item for those interfaces.</returns>
+        public static ZabbixItemKey<string> MacAddresses(string? interfacePattern)
+            => MacAddresses(interfacePattern, false);
+
+        /// <summary>The MAC addresses of the interfaces other than loopback: <c>system.hw.macaddr[interface,format]</c>.</summary>
         /// <param name="interfacePattern">A regular expression an interface's name must match; every interface when left out.</param>
         /// <param name="addressesOnly">Whether to answer the distinct addresses alone, without the names of their interfaces.</param>
         /// <returns>The item for those interfaces.</returns>
-        public static ZabbixItemKey<string> MacAddresses(string? interfacePattern = null, bool addressesOnly = false)
+        public static ZabbixItemKey<string> MacAddresses(string? interfacePattern, bool addressesOnly)
             => Item<string>("system.hw.macaddr", interfacePattern, addressesOnly ? "short" : string.Empty);
 
         /// <summary>Whether anything listens on a TCP port on this machine: <c>net.tcp.listen[port]</c>.</summary>
@@ -1147,6 +2191,46 @@ public static class ZabbixItemKeys
         public static ZabbixItemKey<bool> IsUdpListening(int port) => Item<bool>("net.udp.listen", Port(port));
 
         /// <summary>How many TCP sockets match: <c>net.tcp.socket.count[local address,local port,remote address,remote port,state]</c>.</summary>
+        /// <returns>The item for those sockets.</returns>
+        /// <remarks>Linux and Windows only.</remarks>
+        public static ZabbixItemKey<long> TcpSocketCount()
+            => TcpSocketCount(null, null, null, null, null);
+
+        /// <summary>How many TCP sockets match: <c>net.tcp.socket.count[local address,local port,remote address,remote port,state]</c>.</summary>
+        /// <param name="localAddress">The local address or CIDR block to match; any address when left out.</param>
+        /// <returns>The item for those sockets.</returns>
+        /// <remarks>Linux and Windows only.</remarks>
+        public static ZabbixItemKey<long> TcpSocketCount(string? localAddress)
+            => TcpSocketCount(localAddress, null, null, null, null);
+
+        /// <summary>How many TCP sockets match: <c>net.tcp.socket.count[local address,local port,remote address,remote port,state]</c>.</summary>
+        /// <param name="localAddress">The local address or CIDR block to match; any address when left out.</param>
+        /// <param name="localPort">The local port to match; any port when left out.</param>
+        /// <returns>The item for those sockets.</returns>
+        /// <remarks>Linux and Windows only.</remarks>
+        public static ZabbixItemKey<long> TcpSocketCount(string? localAddress, int? localPort)
+            => TcpSocketCount(localAddress, localPort, null, null, null);
+
+        /// <summary>How many TCP sockets match: <c>net.tcp.socket.count[local address,local port,remote address,remote port,state]</c>.</summary>
+        /// <param name="localAddress">The local address or CIDR block to match; any address when left out.</param>
+        /// <param name="localPort">The local port to match; any port when left out.</param>
+        /// <param name="remoteAddress">The remote address or CIDR block to match; any address when left out.</param>
+        /// <returns>The item for those sockets.</returns>
+        /// <remarks>Linux and Windows only.</remarks>
+        public static ZabbixItemKey<long> TcpSocketCount(string? localAddress, int? localPort, string? remoteAddress)
+            => TcpSocketCount(localAddress, localPort, remoteAddress, null, null);
+
+        /// <summary>How many TCP sockets match: <c>net.tcp.socket.count[local address,local port,remote address,remote port,state]</c>.</summary>
+        /// <param name="localAddress">The local address or CIDR block to match; any address when left out.</param>
+        /// <param name="localPort">The local port to match; any port when left out.</param>
+        /// <param name="remoteAddress">The remote address or CIDR block to match; any address when left out.</param>
+        /// <param name="remotePort">The remote port to match; any port when left out.</param>
+        /// <returns>The item for those sockets.</returns>
+        /// <remarks>Linux and Windows only.</remarks>
+        public static ZabbixItemKey<long> TcpSocketCount(string? localAddress, int? localPort, string? remoteAddress, int? remotePort)
+            => TcpSocketCount(localAddress, localPort, remoteAddress, remotePort, null);
+
+        /// <summary>How many TCP sockets match: <c>net.tcp.socket.count[local address,local port,remote address,remote port,state]</c>.</summary>
         /// <param name="localAddress">The local address or CIDR block to match; any address when left out.</param>
         /// <param name="localPort">The local port to match; any port when left out.</param>
         /// <param name="remoteAddress">The remote address or CIDR block to match; any address when left out.</param>
@@ -1155,8 +2239,63 @@ public static class ZabbixItemKeys
         /// <returns>The item for those sockets.</returns>
         /// <exception cref="ArgumentOutOfRangeException"><paramref name="state"/> is a state Zabbix has no name for.</exception>
         /// <remarks>Linux and Windows only.</remarks>
-        public static ZabbixItemKey<long> TcpSocketCount(string? localAddress = null, int? localPort = null, string? remoteAddress = null, int? remotePort = null, TcpState? state = null)
+        public static ZabbixItemKey<long> TcpSocketCount(string? localAddress, int? localPort, string? remoteAddress, int? remotePort, TcpState? state)
             => Item<long>("net.tcp.socket.count", localAddress, Port(localPort), remoteAddress, Port(remotePort), Text(state));
+
+        /// <summary>
+        /// How many UDP sockets match: <c>net.udp.socket.count[local address,local port,remote address,remote port,state]</c>. The SDK's
+        /// own agents list a socket by its local end alone, so they refuse a remote end and connected sockets.
+        /// </summary>
+        /// <returns>The item for those sockets.</returns>
+        /// <remarks>Linux and Windows only.</remarks>
+        public static ZabbixItemKey<long> UdpSocketCount()
+            => UdpSocketCount(null, null, null, null, ZabbixUdpSocketState.Any);
+
+        /// <summary>
+        /// How many UDP sockets match: <c>net.udp.socket.count[local address,local port,remote address,remote port,state]</c>. The SDK's
+        /// own agents list a socket by its local end alone, so they refuse a remote end and connected sockets.
+        /// </summary>
+        /// <param name="localAddress">The local address or CIDR block to match; any address when left out.</param>
+        /// <returns>The item for those sockets.</returns>
+        /// <remarks>Linux and Windows only.</remarks>
+        public static ZabbixItemKey<long> UdpSocketCount(string? localAddress)
+            => UdpSocketCount(localAddress, null, null, null, ZabbixUdpSocketState.Any);
+
+        /// <summary>
+        /// How many UDP sockets match: <c>net.udp.socket.count[local address,local port,remote address,remote port,state]</c>. The SDK's
+        /// own agents list a socket by its local end alone, so they refuse a remote end and connected sockets.
+        /// </summary>
+        /// <param name="localAddress">The local address or CIDR block to match; any address when left out.</param>
+        /// <param name="localPort">The local port to match; any port when left out.</param>
+        /// <returns>The item for those sockets.</returns>
+        /// <remarks>Linux and Windows only.</remarks>
+        public static ZabbixItemKey<long> UdpSocketCount(string? localAddress, int? localPort)
+            => UdpSocketCount(localAddress, localPort, null, null, ZabbixUdpSocketState.Any);
+
+        /// <summary>
+        /// How many UDP sockets match: <c>net.udp.socket.count[local address,local port,remote address,remote port,state]</c>. The SDK's
+        /// own agents list a socket by its local end alone, so they refuse a remote end and connected sockets.
+        /// </summary>
+        /// <param name="localAddress">The local address or CIDR block to match; any address when left out.</param>
+        /// <param name="localPort">The local port to match; any port when left out.</param>
+        /// <param name="remoteAddress">The remote address or CIDR block to match; any address when left out.</param>
+        /// <returns>The item for those sockets.</returns>
+        /// <remarks>Linux and Windows only.</remarks>
+        public static ZabbixItemKey<long> UdpSocketCount(string? localAddress, int? localPort, string? remoteAddress)
+            => UdpSocketCount(localAddress, localPort, remoteAddress, null, ZabbixUdpSocketState.Any);
+
+        /// <summary>
+        /// How many UDP sockets match: <c>net.udp.socket.count[local address,local port,remote address,remote port,state]</c>. The SDK's
+        /// own agents list a socket by its local end alone, so they refuse a remote end and connected sockets.
+        /// </summary>
+        /// <param name="localAddress">The local address or CIDR block to match; any address when left out.</param>
+        /// <param name="localPort">The local port to match; any port when left out.</param>
+        /// <param name="remoteAddress">The remote address or CIDR block to match; any address when left out.</param>
+        /// <param name="remotePort">The remote port to match; any port when left out.</param>
+        /// <returns>The item for those sockets.</returns>
+        /// <remarks>Linux and Windows only.</remarks>
+        public static ZabbixItemKey<long> UdpSocketCount(string? localAddress, int? localPort, string? remoteAddress, int? remotePort)
+            => UdpSocketCount(localAddress, localPort, remoteAddress, remotePort, ZabbixUdpSocketState.Any);
 
         /// <summary>
         /// How many UDP sockets match: <c>net.udp.socket.count[local address,local port,remote address,remote port,state]</c>. The SDK's
@@ -1169,7 +2308,7 @@ public static class ZabbixItemKeys
         /// <param name="state">Whether a socket must be connected to count.</param>
         /// <returns>The item for those sockets.</returns>
         /// <remarks>Linux and Windows only.</remarks>
-        public static ZabbixItemKey<long> UdpSocketCount(string? localAddress = null, int? localPort = null, string? remoteAddress = null, int? remotePort = null, ZabbixUdpSocketState state = ZabbixUdpSocketState.Any)
+        public static ZabbixItemKey<long> UdpSocketCount(string? localAddress, int? localPort, string? remoteAddress, int? remotePort, ZabbixUdpSocketState state)
             => Item<long>("net.udp.socket.count", localAddress, Port(localPort), remoteAddress, Port(remotePort), Text(state));
 
         /// <summary>Whether a TCP connection to a port can be made: <c>net.tcp.port[address,port]</c>.</summary>
@@ -1180,12 +2319,48 @@ public static class ZabbixItemKeys
 
         /// <summary>Whether a service answers over TCP: <c>net.tcp.service[service,address,port]</c>.</summary>
         /// <param name="service">The service to check.</param>
+        /// <returns>The item for that service.</returns>
+        /// <exception cref="ArgumentException"><paramref name="service"/> is <see cref="ZabbixTcpService.Tcp"/> and no port is given.</exception>
+        public static ZabbixItemKey<bool> IsTcpServiceUp(ZabbixTcpService service)
+            => IsTcpServiceUp(service, null, null);
+
+        /// <summary>Whether a service answers over TCP: <c>net.tcp.service[service,address,port]</c>.</summary>
+        /// <param name="service">The service to check.</param>
+        /// <param name="address">The address to connect to; 127.0.0.1 when left out.</param>
+        /// <returns>The item for that service.</returns>
+        /// <exception cref="ArgumentException"><paramref name="service"/> is <see cref="ZabbixTcpService.Tcp"/> and no port is given.</exception>
+        public static ZabbixItemKey<bool> IsTcpServiceUp(ZabbixTcpService service, string? address)
+            => IsTcpServiceUp(service, address, null);
+
+        /// <summary>Whether a service answers over TCP: <c>net.tcp.service[service,address,port]</c>.</summary>
+        /// <param name="service">The service to check.</param>
         /// <param name="address">The address to connect to; 127.0.0.1 when left out.</param>
         /// <param name="port">The TCP port to connect to; the service's usual port when left out.</param>
         /// <returns>The item for that service.</returns>
         /// <exception cref="ArgumentException"><paramref name="service"/> is <see cref="ZabbixTcpService.Tcp"/> and no port is given.</exception>
-        public static ZabbixItemKey<bool> IsTcpServiceUp(ZabbixTcpService service, string? address = null, int? port = null)
+        public static ZabbixItemKey<bool> IsTcpServiceUp(ZabbixTcpService service, string? address, int? port)
             => ServiceItem<bool>("net.tcp.service", service, address, port);
+
+        /// <summary>
+        /// How long a service takes to answer over TCP, or zero when it doesn't answer:
+        /// <c>net.tcp.service.perf[service,address,port]</c>.
+        /// </summary>
+        /// <param name="service">The service to check.</param>
+        /// <returns>The item for that service.</returns>
+        /// <exception cref="ArgumentException"><paramref name="service"/> is <see cref="ZabbixTcpService.Tcp"/> and no port is given.</exception>
+        public static ZabbixItemKey<TimeSpan> TcpServiceResponseTime(ZabbixTcpService service)
+            => TcpServiceResponseTime(service, null, null);
+
+        /// <summary>
+        /// How long a service takes to answer over TCP, or zero when it doesn't answer:
+        /// <c>net.tcp.service.perf[service,address,port]</c>.
+        /// </summary>
+        /// <param name="service">The service to check.</param>
+        /// <param name="address">The address to connect to; 127.0.0.1 when left out.</param>
+        /// <returns>The item for that service.</returns>
+        /// <exception cref="ArgumentException"><paramref name="service"/> is <see cref="ZabbixTcpService.Tcp"/> and no port is given.</exception>
+        public static ZabbixItemKey<TimeSpan> TcpServiceResponseTime(ZabbixTcpService service, string? address)
+            => TcpServiceResponseTime(service, address, null);
 
         /// <summary>
         /// How long a service takes to answer over TCP, or zero when it doesn't answer:
@@ -1196,20 +2371,82 @@ public static class ZabbixItemKeys
         /// <param name="port">The TCP port to connect to; the service's usual port when left out.</param>
         /// <returns>The item for that service.</returns>
         /// <exception cref="ArgumentException"><paramref name="service"/> is <see cref="ZabbixTcpService.Tcp"/> and no port is given.</exception>
-        public static ZabbixItemKey<TimeSpan> TcpServiceResponseTime(ZabbixTcpService service, string? address = null, int? port = null)
+        public static ZabbixItemKey<TimeSpan> TcpServiceResponseTime(ZabbixTcpService service, string? address, int? port)
             => ServiceItem<TimeSpan>("net.tcp.service.perf", service, address, port);
+
+        /// <summary>Whether an NTP server answers: <c>net.udp.service[ntp,address,port]</c>.</summary>
+        /// <returns>The item for that server.</returns>
+        public static ZabbixItemKey<bool> IsNtpUp()
+            => IsNtpUp(null, null);
+
+        /// <summary>Whether an NTP server answers: <c>net.udp.service[ntp,address,port]</c>.</summary>
+        /// <param name="address">The address to ask; 127.0.0.1 when left out.</param>
+        /// <returns>The item for that server.</returns>
+        public static ZabbixItemKey<bool> IsNtpUp(string? address)
+            => IsNtpUp(address, null);
 
         /// <summary>Whether an NTP server answers: <c>net.udp.service[ntp,address,port]</c>.</summary>
         /// <param name="address">The address to ask; 127.0.0.1 when left out.</param>
         /// <param name="port">The UDP port to ask on; 123 when left out.</param>
         /// <returns>The item for that server.</returns>
-        public static ZabbixItemKey<bool> IsNtpUp(string? address = null, int? port = null) => Item<bool>("net.udp.service", "ntp", address, Port(port));
+        public static ZabbixItemKey<bool> IsNtpUp(string? address, int? port) => Item<bool>("net.udp.service", "ntp", address, Port(port));
+
+        /// <summary>How long an NTP server takes to answer, or zero when it doesn't answer: <c>net.udp.service.perf[ntp,address,port]</c>.</summary>
+        /// <returns>The item for that server.</returns>
+        public static ZabbixItemKey<TimeSpan> NtpResponseTime()
+            => NtpResponseTime(null, null);
+
+        /// <summary>How long an NTP server takes to answer, or zero when it doesn't answer: <c>net.udp.service.perf[ntp,address,port]</c>.</summary>
+        /// <param name="address">The address to ask; 127.0.0.1 when left out.</param>
+        /// <returns>The item for that server.</returns>
+        public static ZabbixItemKey<TimeSpan> NtpResponseTime(string? address)
+            => NtpResponseTime(address, null);
 
         /// <summary>How long an NTP server takes to answer, or zero when it doesn't answer: <c>net.udp.service.perf[ntp,address,port]</c>.</summary>
         /// <param name="address">The address to ask; 127.0.0.1 when left out.</param>
         /// <param name="port">The UDP port to ask on; 123 when left out.</param>
         /// <returns>The item for that server.</returns>
-        public static ZabbixItemKey<TimeSpan> NtpResponseTime(string? address = null, int? port = null) => Item<TimeSpan>("net.udp.service.perf", "ntp", address, Port(port));
+        public static ZabbixItemKey<TimeSpan> NtpResponseTime(string? address, int? port) => Item<TimeSpan>("net.udp.service.perf", "ntp", address, Port(port));
+
+        /// <summary>Whether a DNS query gets an answer with records in it: <c>net.dns[server,name,type,timeout,count,protocol]</c>.</summary>
+        /// <param name="name">The name to ask about.</param>
+        /// <returns>The item for that query.</returns>
+        public static ZabbixItemKey<bool> DnsResolves(string name)
+            => DnsResolves(name, null, ZabbixDnsRecordType.StartOfAuthority, null, null, false);
+
+        /// <summary>Whether a DNS query gets an answer with records in it: <c>net.dns[server,name,type,timeout,count,protocol]</c>.</summary>
+        /// <param name="name">The name to ask about.</param>
+        /// <param name="server">The address of the DNS server to ask; the system's own servers when left out.</param>
+        /// <returns>The item for that query.</returns>
+        public static ZabbixItemKey<bool> DnsResolves(string name, string? server)
+            => DnsResolves(name, server, ZabbixDnsRecordType.StartOfAuthority, null, null, false);
+
+        /// <summary>Whether a DNS query gets an answer with records in it: <c>net.dns[server,name,type,timeout,count,protocol]</c>.</summary>
+        /// <param name="name">The name to ask about.</param>
+        /// <param name="server">The address of the DNS server to ask; the system's own servers when left out.</param>
+        /// <param name="recordType">The type of record to ask for.</param>
+        /// <returns>The item for that query.</returns>
+        public static ZabbixItemKey<bool> DnsResolves(string name, string? server, ZabbixDnsRecordType recordType)
+            => DnsResolves(name, server, recordType, null, null, false);
+
+        /// <summary>Whether a DNS query gets an answer with records in it: <c>net.dns[server,name,type,timeout,count,protocol]</c>.</summary>
+        /// <param name="name">The name to ask about.</param>
+        /// <param name="server">The address of the DNS server to ask; the system's own servers when left out.</param>
+        /// <param name="recordType">The type of record to ask for.</param>
+        /// <param name="timeout">How long to wait for each try, in whole seconds of at least one.</param>
+        /// <returns>The item for that query.</returns>
+        public static ZabbixItemKey<bool> DnsResolves(string name, string? server, ZabbixDnsRecordType recordType, TimeSpan? timeout)
+            => DnsResolves(name, server, recordType, timeout, null, false);
+
+        /// <summary>Whether a DNS query gets an answer with records in it: <c>net.dns[server,name,type,timeout,count,protocol]</c>.</summary>
+        /// <param name="name">The name to ask about.</param>
+        /// <param name="server">The address of the DNS server to ask; the system's own servers when left out.</param>
+        /// <param name="recordType">The type of record to ask for.</param>
+        /// <param name="timeout">How long to wait for each try, in whole seconds of at least one.</param>
+        /// <param name="attempts">How many times to try; at least one.</param>
+        /// <returns>The item for that query.</returns>
+        public static ZabbixItemKey<bool> DnsResolves(string name, string? server, ZabbixDnsRecordType recordType, TimeSpan? timeout, int? attempts)
+            => DnsResolves(name, server, recordType, timeout, attempts, false);
 
         /// <summary>Whether a DNS query gets an answer with records in it: <c>net.dns[server,name,type,timeout,count,protocol]</c>.</summary>
         /// <param name="name">The name to ask about.</param>
@@ -1219,8 +2456,48 @@ public static class ZabbixItemKeys
         /// <param name="attempts">How many times to try; at least one.</param>
         /// <param name="useTcp">Whether to ask over TCP rather than UDP.</param>
         /// <returns>The item for that query.</returns>
-        public static ZabbixItemKey<bool> DnsResolves(string name, string? server = null, ZabbixDnsRecordType recordType = ZabbixDnsRecordType.StartOfAuthority, TimeSpan? timeout = null, int? attempts = null, bool useTcp = false)
+        public static ZabbixItemKey<bool> DnsResolves(string name, string? server, ZabbixDnsRecordType recordType, TimeSpan? timeout, int? attempts, bool useTcp)
             => DnsItem<bool>("net.dns", name, server, recordType, timeout, attempts, useTcp);
+
+        /// <summary>How long a DNS query takes, or zero when no answer comes: <c>net.dns.perf[server,name,type,timeout,count,protocol]</c>.</summary>
+        /// <param name="name">The name to ask about.</param>
+        /// <returns>The item for that query.</returns>
+        public static ZabbixItemKey<TimeSpan> DnsResponseTime(string name)
+            => DnsResponseTime(name, null, ZabbixDnsRecordType.StartOfAuthority, null, null, false);
+
+        /// <summary>How long a DNS query takes, or zero when no answer comes: <c>net.dns.perf[server,name,type,timeout,count,protocol]</c>.</summary>
+        /// <param name="name">The name to ask about.</param>
+        /// <param name="server">The address of the DNS server to ask; the system's own servers when left out.</param>
+        /// <returns>The item for that query.</returns>
+        public static ZabbixItemKey<TimeSpan> DnsResponseTime(string name, string? server)
+            => DnsResponseTime(name, server, ZabbixDnsRecordType.StartOfAuthority, null, null, false);
+
+        /// <summary>How long a DNS query takes, or zero when no answer comes: <c>net.dns.perf[server,name,type,timeout,count,protocol]</c>.</summary>
+        /// <param name="name">The name to ask about.</param>
+        /// <param name="server">The address of the DNS server to ask; the system's own servers when left out.</param>
+        /// <param name="recordType">The type of record to ask for.</param>
+        /// <returns>The item for that query.</returns>
+        public static ZabbixItemKey<TimeSpan> DnsResponseTime(string name, string? server, ZabbixDnsRecordType recordType)
+            => DnsResponseTime(name, server, recordType, null, null, false);
+
+        /// <summary>How long a DNS query takes, or zero when no answer comes: <c>net.dns.perf[server,name,type,timeout,count,protocol]</c>.</summary>
+        /// <param name="name">The name to ask about.</param>
+        /// <param name="server">The address of the DNS server to ask; the system's own servers when left out.</param>
+        /// <param name="recordType">The type of record to ask for.</param>
+        /// <param name="timeout">How long to wait for each try, in whole seconds of at least one.</param>
+        /// <returns>The item for that query.</returns>
+        public static ZabbixItemKey<TimeSpan> DnsResponseTime(string name, string? server, ZabbixDnsRecordType recordType, TimeSpan? timeout)
+            => DnsResponseTime(name, server, recordType, timeout, null, false);
+
+        /// <summary>How long a DNS query takes, or zero when no answer comes: <c>net.dns.perf[server,name,type,timeout,count,protocol]</c>.</summary>
+        /// <param name="name">The name to ask about.</param>
+        /// <param name="server">The address of the DNS server to ask; the system's own servers when left out.</param>
+        /// <param name="recordType">The type of record to ask for.</param>
+        /// <param name="timeout">How long to wait for each try, in whole seconds of at least one.</param>
+        /// <param name="attempts">How many times to try; at least one.</param>
+        /// <returns>The item for that query.</returns>
+        public static ZabbixItemKey<TimeSpan> DnsResponseTime(string name, string? server, ZabbixDnsRecordType recordType, TimeSpan? timeout, int? attempts)
+            => DnsResponseTime(name, server, recordType, timeout, attempts, false);
 
         /// <summary>How long a DNS query takes, or zero when no answer comes: <c>net.dns.perf[server,name,type,timeout,count,protocol]</c>.</summary>
         /// <param name="name">The name to ask about.</param>
@@ -1230,8 +2507,48 @@ public static class ZabbixItemKeys
         /// <param name="attempts">How many times to try; at least one.</param>
         /// <param name="useTcp">Whether to ask over TCP rather than UDP.</param>
         /// <returns>The item for that query.</returns>
-        public static ZabbixItemKey<TimeSpan> DnsResponseTime(string name, string? server = null, ZabbixDnsRecordType recordType = ZabbixDnsRecordType.StartOfAuthority, TimeSpan? timeout = null, int? attempts = null, bool useTcp = false)
+        public static ZabbixItemKey<TimeSpan> DnsResponseTime(string name, string? server, ZabbixDnsRecordType recordType, TimeSpan? timeout, int? attempts, bool useTcp)
             => DnsItem<TimeSpan>("net.dns.perf", name, server, recordType, timeout, attempts, useTcp);
+
+        /// <summary>The records a DNS query answers, as text: <c>net.dns.record[server,name,type,timeout,count,protocol]</c>.</summary>
+        /// <param name="name">The name to ask about.</param>
+        /// <returns>The item for that query.</returns>
+        public static ZabbixItemKey<string> DnsRecords(string name)
+            => DnsRecords(name, null, ZabbixDnsRecordType.StartOfAuthority, null, null, false);
+
+        /// <summary>The records a DNS query answers, as text: <c>net.dns.record[server,name,type,timeout,count,protocol]</c>.</summary>
+        /// <param name="name">The name to ask about.</param>
+        /// <param name="server">The address of the DNS server to ask; the system's own servers when left out.</param>
+        /// <returns>The item for that query.</returns>
+        public static ZabbixItemKey<string> DnsRecords(string name, string? server)
+            => DnsRecords(name, server, ZabbixDnsRecordType.StartOfAuthority, null, null, false);
+
+        /// <summary>The records a DNS query answers, as text: <c>net.dns.record[server,name,type,timeout,count,protocol]</c>.</summary>
+        /// <param name="name">The name to ask about.</param>
+        /// <param name="server">The address of the DNS server to ask; the system's own servers when left out.</param>
+        /// <param name="recordType">The type of record to ask for.</param>
+        /// <returns>The item for that query.</returns>
+        public static ZabbixItemKey<string> DnsRecords(string name, string? server, ZabbixDnsRecordType recordType)
+            => DnsRecords(name, server, recordType, null, null, false);
+
+        /// <summary>The records a DNS query answers, as text: <c>net.dns.record[server,name,type,timeout,count,protocol]</c>.</summary>
+        /// <param name="name">The name to ask about.</param>
+        /// <param name="server">The address of the DNS server to ask; the system's own servers when left out.</param>
+        /// <param name="recordType">The type of record to ask for.</param>
+        /// <param name="timeout">How long to wait for each try, in whole seconds of at least one.</param>
+        /// <returns>The item for that query.</returns>
+        public static ZabbixItemKey<string> DnsRecords(string name, string? server, ZabbixDnsRecordType recordType, TimeSpan? timeout)
+            => DnsRecords(name, server, recordType, timeout, null, false);
+
+        /// <summary>The records a DNS query answers, as text: <c>net.dns.record[server,name,type,timeout,count,protocol]</c>.</summary>
+        /// <param name="name">The name to ask about.</param>
+        /// <param name="server">The address of the DNS server to ask; the system's own servers when left out.</param>
+        /// <param name="recordType">The type of record to ask for.</param>
+        /// <param name="timeout">How long to wait for each try, in whole seconds of at least one.</param>
+        /// <param name="attempts">How many times to try; at least one.</param>
+        /// <returns>The item for that query.</returns>
+        public static ZabbixItemKey<string> DnsRecords(string name, string? server, ZabbixDnsRecordType recordType, TimeSpan? timeout, int? attempts)
+            => DnsRecords(name, server, recordType, timeout, attempts, false);
 
         /// <summary>The records a DNS query answers, as text: <c>net.dns.record[server,name,type,timeout,count,protocol]</c>.</summary>
         /// <param name="name">The name to ask about.</param>
@@ -1241,14 +2558,59 @@ public static class ZabbixItemKeys
         /// <param name="attempts">How many times to try; at least one.</param>
         /// <param name="useTcp">Whether to ask over TCP rather than UDP.</param>
         /// <returns>The item for that query.</returns>
-        public static ZabbixItemKey<string> DnsRecords(string name, string? server = null, ZabbixDnsRecordType recordType = ZabbixDnsRecordType.StartOfAuthority, TimeSpan? timeout = null, int? attempts = null, bool useTcp = false)
+        public static ZabbixItemKey<string> DnsRecords(string name, string? server, ZabbixDnsRecordType recordType, TimeSpan? timeout, int? attempts, bool useTcp)
             => DnsItem<string>("net.dns.record", name, server, recordType, timeout, attempts, useTcp);
+
+        /// <summary>A Zabbix server's or proxy's internal statistics, as JSON: <c>zabbix.stats[address,port]</c>.</summary>
+        /// <returns>The item for that server or proxy.</returns>
+        public static ZabbixItemKey<string> ServerStatistics()
+            => ServerStatistics(null, null);
+
+        /// <summary>A Zabbix server's or proxy's internal statistics, as JSON: <c>zabbix.stats[address,port]</c>.</summary>
+        /// <param name="address">The address of the server or proxy; 127.0.0.1 when left out.</param>
+        /// <returns>The item for that server or proxy.</returns>
+        public static ZabbixItemKey<string> ServerStatistics(string? address)
+            => ServerStatistics(address, null);
 
         /// <summary>A Zabbix server's or proxy's internal statistics, as JSON: <c>zabbix.stats[address,port]</c>.</summary>
         /// <param name="address">The address of the server or proxy; 127.0.0.1 when left out.</param>
         /// <param name="port">The port it listens on; 10051 when left out.</param>
         /// <returns>The item for that server or proxy.</returns>
-        public static ZabbixItemKey<string> ServerStatistics(string? address = null, int? port = null) => Item<string>("zabbix.stats", address, Port(port));
+        public static ZabbixItemKey<string> ServerStatistics(string? address, int? port) => Item<string>("zabbix.stats", address, Port(port));
+
+        /// <summary>
+        /// How many items a Zabbix server or proxy has waiting, as JSON holding the count: <c>zabbix.stats[address,port,queue,from,to]</c>.
+        /// </summary>
+        /// <returns>The item for that server or proxy.</returns>
+        public static ZabbixItemKey<string> ServerQueue()
+            => ServerQueue(null, null, null, null);
+
+        /// <summary>
+        /// How many items a Zabbix server or proxy has waiting, as JSON holding the count: <c>zabbix.stats[address,port,queue,from,to]</c>.
+        /// </summary>
+        /// <param name="address">The address of the server or proxy; 127.0.0.1 when left out.</param>
+        /// <returns>The item for that server or proxy.</returns>
+        public static ZabbixItemKey<string> ServerQueue(string? address)
+            => ServerQueue(address, null, null, null);
+
+        /// <summary>
+        /// How many items a Zabbix server or proxy has waiting, as JSON holding the count: <c>zabbix.stats[address,port,queue,from,to]</c>.
+        /// </summary>
+        /// <param name="address">The address of the server or proxy; 127.0.0.1 when left out.</param>
+        /// <param name="port">The port it listens on; 10051 when left out.</param>
+        /// <returns>The item for that server or proxy.</returns>
+        public static ZabbixItemKey<string> ServerQueue(string? address, int? port)
+            => ServerQueue(address, port, null, null);
+
+        /// <summary>
+        /// How many items a Zabbix server or proxy has waiting, as JSON holding the count: <c>zabbix.stats[address,port,queue,from,to]</c>.
+        /// </summary>
+        /// <param name="address">The address of the server or proxy; 127.0.0.1 when left out.</param>
+        /// <param name="port">The port it listens on; 10051 when left out.</param>
+        /// <param name="minDelay">The shortest delay that counts, in whole seconds.</param>
+        /// <returns>The item for that server or proxy.</returns>
+        public static ZabbixItemKey<string> ServerQueue(string? address, int? port, TimeSpan? minDelay)
+            => ServerQueue(address, port, minDelay, null);
 
         /// <summary>
         /// How many items a Zabbix server or proxy has waiting, as JSON holding the count: <c>zabbix.stats[address,port,queue,from,to]</c>.
@@ -1258,7 +2620,7 @@ public static class ZabbixItemKeys
         /// <param name="minDelay">The shortest delay that counts, in whole seconds.</param>
         /// <param name="maxDelay">The longest delay that counts, in whole seconds.</param>
         /// <returns>The item for that server or proxy.</returns>
-        public static ZabbixItemKey<string> ServerQueue(string? address = null, int? port = null, TimeSpan? minDelay = null, TimeSpan? maxDelay = null)
+        public static ZabbixItemKey<string> ServerQueue(string? address, int? port, TimeSpan? minDelay, TimeSpan? maxDelay)
             => Item<string>("zabbix.stats", address, Port(port), "queue", Seconds(minDelay, 0), Seconds(maxDelay, 0));
 
         private static ZabbixItemKey<T> ServiceItem<T>(string key, ZabbixTcpService service, string? address, int? port)
@@ -1345,19 +2707,91 @@ public static class ZabbixItemKeys
     {
         /// <summary>A web page's status line and headers, then its body: <c>web.page.get[host,path,port]</c>.</summary>
         /// <param name="host">The host to fetch from, or a whole address starting <c>http://</c> or <c>https://</c>.</param>
+        /// <returns>The item for that page.</returns>
+        public static ZabbixItemKey<string> Page(string host)
+            => Page(host, null, null);
+
+        /// <summary>A web page's status line and headers, then its body: <c>web.page.get[host,path,port]</c>.</summary>
+        /// <param name="host">The host to fetch from, or a whole address starting <c>http://</c> or <c>https://</c>.</param>
+        /// <param name="path">The page's path, left out when <paramref name="host"/> is a whole address.</param>
+        /// <returns>The item for that page.</returns>
+        public static ZabbixItemKey<string> Page(string host, string? path)
+            => Page(host, path, null);
+
+        /// <summary>A web page's status line and headers, then its body: <c>web.page.get[host,path,port]</c>.</summary>
+        /// <param name="host">The host to fetch from, or a whole address starting <c>http://</c> or <c>https://</c>.</param>
         /// <param name="path">The page's path, left out when <paramref name="host"/> is a whole address.</param>
         /// <param name="port">The port to connect to, left out when <paramref name="host"/> is a whole address; 80 otherwise.</param>
         /// <returns>The item for that page.</returns>
-        public static ZabbixItemKey<string> Page(string host, string? path = null, int? port = null)
+        public static ZabbixItemKey<string> Page(string host, string? path, int? port)
             => Item<string>("web.page.get", Required(host), path, Port(port));
+
+        /// <summary>How long a web page takes to load: <c>web.page.perf[host,path,port]</c>.</summary>
+        /// <param name="host">The host to fetch from, or a whole address starting <c>http://</c> or <c>https://</c>.</param>
+        /// <returns>The item for that page.</returns>
+        public static ZabbixItemKey<TimeSpan> PageLoadTime(string host)
+            => PageLoadTime(host, null, null);
+
+        /// <summary>How long a web page takes to load: <c>web.page.perf[host,path,port]</c>.</summary>
+        /// <param name="host">The host to fetch from, or a whole address starting <c>http://</c> or <c>https://</c>.</param>
+        /// <param name="path">The page's path, left out when <paramref name="host"/> is a whole address.</param>
+        /// <returns>The item for that page.</returns>
+        public static ZabbixItemKey<TimeSpan> PageLoadTime(string host, string? path)
+            => PageLoadTime(host, path, null);
 
         /// <summary>How long a web page takes to load: <c>web.page.perf[host,path,port]</c>.</summary>
         /// <param name="host">The host to fetch from, or a whole address starting <c>http://</c> or <c>https://</c>.</param>
         /// <param name="path">The page's path, left out when <paramref name="host"/> is a whole address.</param>
         /// <param name="port">The port to connect to, left out when <paramref name="host"/> is a whole address; 80 otherwise.</param>
         /// <returns>The item for that page.</returns>
-        public static ZabbixItemKey<TimeSpan> PageLoadTime(string host, string? path = null, int? port = null)
+        public static ZabbixItemKey<TimeSpan> PageLoadTime(string host, string? path, int? port)
             => Item<TimeSpan>("web.page.perf", Required(host), path, Port(port));
+
+        /// <summary>
+        /// The first line of a web page that matches a regular expression, or empty text when none does:
+        /// <c>web.page.regexp[host,path,port,pattern,length,output]</c>.
+        /// </summary>
+        /// <param name="host">The host to fetch from, or a whole address starting <c>http://</c> or <c>https://</c>.</param>
+        /// <param name="pattern">The regular expression a line must match.</param>
+        /// <returns>The item for that page.</returns>
+        public static ZabbixItemKey<string> PageMatch(string host, string pattern)
+            => PageMatch(host, pattern, null, null, null, null);
+
+        /// <summary>
+        /// The first line of a web page that matches a regular expression, or empty text when none does:
+        /// <c>web.page.regexp[host,path,port,pattern,length,output]</c>.
+        /// </summary>
+        /// <param name="host">The host to fetch from, or a whole address starting <c>http://</c> or <c>https://</c>.</param>
+        /// <param name="pattern">The regular expression a line must match.</param>
+        /// <param name="path">The page's path, left out when <paramref name="host"/> is a whole address.</param>
+        /// <returns>The item for that page.</returns>
+        public static ZabbixItemKey<string> PageMatch(string host, string pattern, string? path)
+            => PageMatch(host, pattern, path, null, null, null);
+
+        /// <summary>
+        /// The first line of a web page that matches a regular expression, or empty text when none does:
+        /// <c>web.page.regexp[host,path,port,pattern,length,output]</c>.
+        /// </summary>
+        /// <param name="host">The host to fetch from, or a whole address starting <c>http://</c> or <c>https://</c>.</param>
+        /// <param name="pattern">The regular expression a line must match.</param>
+        /// <param name="path">The page's path, left out when <paramref name="host"/> is a whole address.</param>
+        /// <param name="port">The port to connect to, left out when <paramref name="host"/> is a whole address; 80 otherwise.</param>
+        /// <returns>The item for that page.</returns>
+        public static ZabbixItemKey<string> PageMatch(string host, string pattern, string? path, int? port)
+            => PageMatch(host, pattern, path, port, null, null);
+
+        /// <summary>
+        /// The first line of a web page that matches a regular expression, or empty text when none does:
+        /// <c>web.page.regexp[host,path,port,pattern,length,output]</c>.
+        /// </summary>
+        /// <param name="host">The host to fetch from, or a whole address starting <c>http://</c> or <c>https://</c>.</param>
+        /// <param name="pattern">The regular expression a line must match.</param>
+        /// <param name="path">The page's path, left out when <paramref name="host"/> is a whole address.</param>
+        /// <param name="port">The port to connect to, left out when <paramref name="host"/> is a whole address; 80 otherwise.</param>
+        /// <param name="length">The most characters to answer; every character when left out.</param>
+        /// <returns>The item for that page.</returns>
+        public static ZabbixItemKey<string> PageMatch(string host, string pattern, string? path, int? port, int? length)
+            => PageMatch(host, pattern, path, port, length, null);
 
         /// <summary>
         /// The first line of a web page that matches a regular expression, or empty text when none does:
@@ -1370,15 +2804,28 @@ public static class ZabbixItemKeys
         /// <param name="length">The most characters to answer; every character when left out.</param>
         /// <param name="output">What to answer instead of the line, where <c>\0</c> is the match and <c>\1</c> to <c>\9</c> its groups.</param>
         /// <returns>The item for that page.</returns>
-        public static ZabbixItemKey<string> PageMatch(string host, string pattern, string? path = null, int? port = null, int? length = null, string? output = null)
+        public static ZabbixItemKey<string> PageMatch(string host, string pattern, string? path, int? port, int? length, string? output)
             => Item<string>("web.page.regexp", Required(host), path, Port(port), Required(pattern), Whole(length, 1), output);
+
+        /// <summary>A site's TLS certificate and whether it is valid, as JSON: <c>web.certificate.get[host,port,address]</c>.</summary>
+        /// <param name="host">The host the certificate must be good for: its DNS name.</param>
+        /// <returns>The item for that site.</returns>
+        public static ZabbixItemKey<string> Certificate(string host)
+            => Certificate(host, null, null);
+
+        /// <summary>A site's TLS certificate and whether it is valid, as JSON: <c>web.certificate.get[host,port,address]</c>.</summary>
+        /// <param name="host">The host the certificate must be good for: its DNS name.</param>
+        /// <param name="port">The port to connect to; 443 when left out.</param>
+        /// <returns>The item for that site.</returns>
+        public static ZabbixItemKey<string> Certificate(string host, int? port)
+            => Certificate(host, port, null);
 
         /// <summary>A site's TLS certificate and whether it is valid, as JSON: <c>web.certificate.get[host,port,address]</c>.</summary>
         /// <param name="host">The host the certificate must be good for: its DNS name.</param>
         /// <param name="port">The port to connect to; 443 when left out.</param>
         /// <param name="address">The IPv4 address or name to connect to; <paramref name="host"/> when left out.</param>
         /// <returns>The item for that site.</returns>
-        public static ZabbixItemKey<string> Certificate(string host, int? port = null, string? address = null)
+        public static ZabbixItemKey<string> Certificate(string host, int? port, string? address)
             => Item<string>("web.certificate.get", Required(host), Port(port), address);
     }
 

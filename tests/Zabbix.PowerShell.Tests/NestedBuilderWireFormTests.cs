@@ -1,5 +1,6 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+extern alias ZabbixGenerator;
 using System.Collections;
 using System.Management.Automation;
 using System.Numerics;
@@ -7,6 +8,7 @@ using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization.Metadata;
+using ZabbixGenerator::Community.Zabbix.Generator;
 
 namespace Community.Zabbix.PowerShell.Tests;
 
@@ -70,9 +72,12 @@ public sealed class NestedBuilderWireFormTests
         Assert.Empty(powershell.Streams.Error);
         // Every bound parameter is present, under its wire name; a list member's parameter is its singular (Highlights:
         // -Highlight, Dependencies: -Dependency).
+        // A field the description names a parameter for (cmdlets.builders.parameterNames) is present under that name.
         HashSet<string> names = [.. parameters.Select(p => p.Name)];
         static string Singular(string member) => member.EndsWith("ies", StringComparison.Ordinal) ? member[..^3] + "y" : member.EndsWith('s') && !member.EndsWith("ss", StringComparison.Ordinal) && !member.EndsWith("us", StringComparison.Ordinal) ? member[..^1] : member;
-        string[] expected = [.. contract.Properties.Where(p => p.AttributeProvider is MemberInfo m && (names.Contains(m.Name) || names.Contains(Singular(m.Name)))).Select(p => p.Name).Order(StringComparer.Ordinal)];
+        ApiDescription description = ApiDescription.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "schema", "zabbix-api.json")));
+        Dictionary<string, string> named = description.CmdletShape.Builders.Single(b => "NewZbx" + b.Concept + "Command" == builder).ParameterNames.ToDictionary(p => p.Wire, p => p.Parameter, StringComparer.Ordinal);
+        string[] expected = [.. contract.Properties.Where(p => p.AttributeProvider is MemberInfo m && (names.Contains(m.Name) || names.Contains(Singular(m.Name)) || (named.TryGetValue(p.Name, out string? parameter) && names.Contains(parameter)))).Select(p => p.Name).Order(StringComparer.Ordinal)];
         Assert.Equal(expected, table.Keys.Cast<string>().Order(StringComparer.Ordinal));
         AssertWireForm(table, builder);
         // The owner binds it (the PSTypeConverter the types.ps1xml registers), and the record writes the same JSON.

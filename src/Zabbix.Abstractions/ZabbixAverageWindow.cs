@@ -3,8 +3,8 @@
 namespace Community.Zabbix;
 
 /// <summary>
-/// How far back an average reaches: one of the system's load averages, <see cref="ZabbixItemKeys.Cpu.Load"/>, or an agent's
-/// average over its own samples, such as <see cref="ZabbixItemKeys.Cpu.UserPercent"/>.
+/// How far back an average reaches: one of the system's load averages, <see cref="ZabbixItemKeys.Cpu.Load(ZabbixCpuLoadScope, ZabbixAverageWindow)"/>, or an agent's
+/// average over its own samples, such as <see cref="ZabbixItemKeys.Cpu.UserPercent(int?, ZabbixAverageWindow)"/>.
 /// </summary>
 public enum ZabbixAverageWindow
 {

@@ -8,7 +8,7 @@ Builds a network discovery check for the -Check of New-ZbxNetworkDiscoveryRule a
 ## SYNTAX
 
 ```
-New-ZbxNetworkDiscoveryCheck [-Type] <ZabbixNetworkDiscoveryCheckType> [-Key <string>] [-SnmpCommunity <string>] [-Ports <string>] [-Snmpv3SecurityName <string>] [-Snmpv3SecurityLevel <ZabbixSnmpSecurityLevel>] [-Unique <int>] [-Snmpv3AuthenticationProtocol <ZabbixSnmpAuthenticationProtocol>] [-Snmpv3PrivacyProtocol <ZabbixSnmpPrivacyProtocol>] [-Snmpv3ContextName <string>] [-HostSource <int>] [-NameSource <int>] [-AllowRedirect <int>] [<CommonParameters>]
+New-ZbxNetworkDiscoveryCheck [-Type] <ZabbixNetworkDiscoveryCheckType> [-CheckKey <string>] [-SnmpCommunity <string>] [-Ports <string>] [-Snmpv3SecurityName <string>] [-Snmpv3SecurityLevel <ZabbixSnmpSecurityLevel>] [-Unique <int>] [-Snmpv3AuthenticationProtocol <ZabbixSnmpAuthenticationProtocol>] [-Snmpv3PrivacyProtocol <ZabbixSnmpPrivacyProtocol>] [-Snmpv3ContextName <string>] [-HostSource <int>] [-NameSource <int>] [-AllowRedirect <int>] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -28,24 +28,24 @@ A check is a hashtable of the dcheck's wire fields (type, key_, ports, uniq...);
 ### Example 2: Build an agent check that identifies the device
 
 ```powershell
-New-ZbxNetworkDiscoveryCheck -Type ZabbixAgent -Key 'system.hostname' -Ports 10050 -Unique 1
+New-ZbxNetworkDiscoveryCheck -Type ZabbixAgent -CheckKey 'system.hostname' -Ports 10050 -Unique 1
 ```
 
--Key is the item key the agent answers; -Unique 1 makes this check's value decide whether two discovered devices are the same host (uniq). -Ports is the agent's port, or a list or range of ports.
+-CheckKey is the item key the agent answers; -Unique 1 makes this check's value decide whether two discovered devices are the same host (uniq). -Ports is the agent's port, or a list or range of ports.
 
 ### Example 3: Build an SNMPv2c check and a TCP port check
 
 ```powershell
-New-ZbxNetworkDiscoveryCheck -Type SnmpV2c -Key '1.3.6.1.2.1.1.5.0' -SnmpCommunity '{$SNMP_COMMUNITY}' -Ports 161
+New-ZbxNetworkDiscoveryCheck -Type SnmpV2c -CheckKey '1.3.6.1.2.1.1.5.0' -SnmpCommunity '{$SNMP_COMMUNITY}' -Ports 161
 New-ZbxNetworkDiscoveryCheck -Type Tcp -Ports '22,80,443'
 ```
 
-An SNMP check's -Key is the OID it reads, and -SnmpCommunity its community (a macro works as well as a literal); -Ports on a TCP check lists the ports to probe.
+An SNMP check's -CheckKey is the OID it reads, and -SnmpCommunity its community (a macro works as well as a literal); -Ports on a TCP check lists the ports to probe.
 
 ### Example 4: Build an SNMPv3 check
 
 ```powershell
-New-ZbxNetworkDiscoveryCheck -Type SnmpV3 -Key '1.3.6.1.2.1.1.5.0' -Ports 161 -Snmpv3SecurityName 'monitor' `
+New-ZbxNetworkDiscoveryCheck -Type SnmpV3 -CheckKey '1.3.6.1.2.1.1.5.0' -Ports 161 -Snmpv3SecurityName 'monitor' `
     -Snmpv3SecurityLevel AuthenticationAndPrivacy -Snmpv3AuthenticationProtocol Sha256 -Snmpv3PrivacyProtocol Aes128
 ```
 
@@ -56,7 +56,7 @@ The check names the SNMPv3 user, its security level and its protocols. Its passp
 ```powershell
 $checks = @(
     New-ZbxNetworkDiscoveryCheck -Type Icmp
-    New-ZbxNetworkDiscoveryCheck -Type ZabbixAgent -Key 'system.hostname' -Ports 10050 -Unique 1
+    New-ZbxNetworkDiscoveryCheck -Type ZabbixAgent -CheckKey 'system.hostname' -Ports 10050 -Unique 1
 )
 New-ZbxNetworkDiscoveryRule -Name 'Local network' -IPRange '192.0.2.1-254' -Check $checks -Status Disabled | Out-Null
 Get-ZbxNetworkDiscoveryRule -Name 'Local network' -SelectNetworkDiscoveryChecks |
@@ -82,7 +82,7 @@ The kind of service that the check probes.
 | Pipeline input | False |
 | Wildcards | False |
 
-### -Key
+### -CheckKey
 
 The item key queried by Zabbix agent checks, or the OID queried by SNMP checks.
 

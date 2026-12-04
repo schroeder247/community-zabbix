@@ -2525,10 +2525,10 @@ Community.Zabbix.PowerShell.Commands.NewZbxModuleCommand.Status.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxNetworkDiscoveryCheckCommand
 Community.Zabbix.PowerShell.Commands.NewZbxNetworkDiscoveryCheckCommand.AllowRedirect.get -> int?
 Community.Zabbix.PowerShell.Commands.NewZbxNetworkDiscoveryCheckCommand.AllowRedirect.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxNetworkDiscoveryCheckCommand.CheckKey.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxNetworkDiscoveryCheckCommand.CheckKey.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxNetworkDiscoveryCheckCommand.HostSource.get -> int?
 Community.Zabbix.PowerShell.Commands.NewZbxNetworkDiscoveryCheckCommand.HostSource.set -> void
-Community.Zabbix.PowerShell.Commands.NewZbxNetworkDiscoveryCheckCommand.Key.get -> string?
-Community.Zabbix.PowerShell.Commands.NewZbxNetworkDiscoveryCheckCommand.Key.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxNetworkDiscoveryCheckCommand.NameSource.get -> int?
 Community.Zabbix.PowerShell.Commands.NewZbxNetworkDiscoveryCheckCommand.NameSource.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxNetworkDiscoveryCheckCommand.NewZbxNetworkDiscoveryCheckCommand() -> void

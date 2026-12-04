@@ -13,10 +13,9 @@ namespace Community.Zabbix.Tests;
 /// </summary>
 public sealed partial class DesignConformanceTests
 {
-    // Zabbix.Agent joins when the bundled items' classes take overloads (docs/design/decisions.md, "Documented divergences").
     private static readonly HashSet<string> OverloadedLibraries = new(StringComparer.Ordinal)
     {
-        "Community.Zabbix.Abstractions", "Community.Zabbix.Api", "Community.Zabbix.Sdk", "Community.Zabbix.Wire", "Community.Zabbix.Proxy",
+        "Community.Zabbix.Abstractions", "Community.Zabbix.Api", "Community.Zabbix.Sdk", "Community.Zabbix.Wire", "Community.Zabbix.Proxy", "Community.Zabbix.Agent",
         "Community.Zabbix.Agent.Storage.EntityFrameworkCore", "Community.Zabbix.Agent.Plugins", "Community.Zabbix.Agent.DotNet", "Community.Zabbix.Testing",
     };
 
@@ -28,18 +27,16 @@ public sealed partial class DesignConformanceTests
     public void The_overload_rule_finds_a_defaulted_constructor()
         => Assert.Equal(["DefaultedConstructorProbe(System.String, System.Int32)"], DefaultedConstructors([typeof(DefaultedConstructorProbe)]));
 
-    // The libraries whose methods the rule reads: every client library, and Zabbix.Agent, whose divergence is its
-    // constructors only.
-    private static readonly HashSet<string> MethodRuleLibraries = new(OverloadedLibraries, StringComparer.Ordinal) { "Community.Zabbix.Agent" };
+    // The libraries whose methods the rule reads: every client library.
+    private static readonly HashSet<string> MethodRuleLibraries = OverloadedLibraries;
 
-    // The methods whose defaults stay, each with its reason:
-    // - the item-key catalogue, ZabbixItemKeys and its nested classes: a documented divergence (docs/design/decisions.md,
-    //   "Documented divergences"), where an omitted argument stays out of the key;
-    // - the health-check registrations, which keep the shape of Microsoft's own AddCheck(name, failureStatus = null,
-    //   tags = null, timeout = null) that a health-checks builder's caller already knows (Microsoft.Extensions.Diagnostics.HealthChecks).
+    // The methods whose defaults stay, each with its reason: the health-check registrations, which keep the shape of
+    // Microsoft's own AddCheck(name, failureStatus = null, tags = null, timeout = null) that a health-checks builder's
+    // caller already knows (Microsoft.Extensions.DependencyInjection.HealthChecksBuilderAddCheckExtensions, in the
+    // Microsoft.Extensions.Diagnostics.HealthChecks package).
     private static readonly HashSet<string> DefaultedMethodTypes = new(StringComparer.Ordinal)
     {
-        "Community.Zabbix.ZabbixItemKeys", "Community.Zabbix.ZabbixClientHealthChecksBuilderExtensions", "Community.Zabbix.ZabbixAgentHealthChecksBuilderExtensions", "Community.Zabbix.ZabbixProxyHealthChecksBuilderExtensions",
+        "Community.Zabbix.ZabbixClientHealthChecksBuilderExtensions", "Community.Zabbix.ZabbixAgentHealthChecksBuilderExtensions", "Community.Zabbix.ZabbixProxyHealthChecksBuilderExtensions",
     };
 
     /// <summary>

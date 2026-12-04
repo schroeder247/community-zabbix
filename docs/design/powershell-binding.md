@@ -288,8 +288,9 @@ The module implements the verdicts above:
   `Get-ZbxAgentItem`, `Test-ZbxAgentItem`, `Initialize-ZbxAgentHost`), and none completes item names, which are not
   keys: a piped row whose key Zabbix would refuse is that row's one binding error, and the other rows go on. An agent
   handler is registered under a key's name, not a key, so its parameter is `-KeyName`, text (`New-`, `Register-` and
-  `Unregister-ZbxAgentHandler`, and the binding's `KeyName`). One `-Key` stays text: `New-ZbxNetworkDiscoveryCheck`'s,
-  which is an SNMP OID for an SNMP check (`SNMPv2-MIB::sysDescr.0` is no item key).
+  `Unregister-ZbxAgentHandler`, and the binding's `KeyName`). A discovery check's key is `-CheckKey`, text: an SNMP OID
+  for an SNMP check (`SNMPv2-MIB::sysDescr.0` is no item key), so `New-ZbxNetworkDiscoveryCheck` names it apart from
+  every `-Key` (`cmdlets.builders.parameterNames` in `schema/overlay.json`).
 - **Switches and Booleans from text.** A switch a generated command takes by property name (`New-ZbxHost -UseIP`, `New-`/`Set-ZbxTrigger
   -ManualClose`, `New-`/`Set-ZbxTriggerPrototype -ManualClose`) carries `ZabbixSwitchTextAttribute`, because an
   `Import-Csv` row carries every column as text and the binder converts no text to a switch: a row's `False` bound

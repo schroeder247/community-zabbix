@@ -1199,7 +1199,7 @@ class Merger:
                 self.problems.append(f'cmdlets.builders.{concept}: {record} is not a record of the description')
                 continue
             fields = self.records[record].fields
-            for key in ('positional', 'valueForms', 'ownerSupplied'):
+            for key in ('positional', 'valueForms', 'ownerSupplied', 'parameterNames'):
                 for wire in builder.get(key) or []:
                     if wire not in fields:
                         self.problems.append(f'cmdlets.builders.{concept}.{key}: {wire} is not a field of {record}')

@@ -556,24 +556,49 @@ static Community.Zabbix.ZabbixItemKeys.Cpu.ContextSwitches.get -> Community.Zabb
 static Community.Zabbix.ZabbixItemKeys.Cpu.Count.get -> Community.Zabbix.ZabbixItemKey<long>
 static Community.Zabbix.ZabbixItemKeys.Cpu.CurrentFrequencies.get -> Community.Zabbix.ZabbixItemKey<string!>
 static Community.Zabbix.ZabbixItemKeys.Cpu.CurrentFrequencyHertz(int processor) -> Community.Zabbix.ZabbixItemKey<long>
-static Community.Zabbix.ZabbixItemKeys.Cpu.Description(int? processor = null) -> Community.Zabbix.ZabbixItemKey<string!>
+static Community.Zabbix.ZabbixItemKeys.Cpu.Description() -> Community.Zabbix.ZabbixItemKey<string!>
+static Community.Zabbix.ZabbixItemKeys.Cpu.Description(int? processor) -> Community.Zabbix.ZabbixItemKey<string!>
 static Community.Zabbix.ZabbixItemKeys.Cpu.Discovery.get -> Community.Zabbix.ZabbixItemKey<string!>
-static Community.Zabbix.ZabbixItemKeys.Cpu.GuestNicePercent(int? processor = null, Community.Zabbix.ZabbixAverageWindow window = Community.Zabbix.ZabbixAverageWindow.OneMinute) -> Community.Zabbix.ZabbixItemKey<double>
-static Community.Zabbix.ZabbixItemKeys.Cpu.GuestPercent(int? processor = null, Community.Zabbix.ZabbixAverageWindow window = Community.Zabbix.ZabbixAverageWindow.OneMinute) -> Community.Zabbix.ZabbixItemKey<double>
-static Community.Zabbix.ZabbixItemKeys.Cpu.IdlePercent(int? processor = null, Community.Zabbix.ZabbixAverageWindow window = Community.Zabbix.ZabbixAverageWindow.OneMinute) -> Community.Zabbix.ZabbixItemKey<double>
-static Community.Zabbix.ZabbixItemKeys.Cpu.InterruptPercent(int? processor = null, Community.Zabbix.ZabbixAverageWindow window = Community.Zabbix.ZabbixAverageWindow.OneMinute) -> Community.Zabbix.ZabbixItemKey<double>
+static Community.Zabbix.ZabbixItemKeys.Cpu.GuestNicePercent() -> Community.Zabbix.ZabbixItemKey<double>
+static Community.Zabbix.ZabbixItemKeys.Cpu.GuestNicePercent(int? processor) -> Community.Zabbix.ZabbixItemKey<double>
+static Community.Zabbix.ZabbixItemKeys.Cpu.GuestNicePercent(int? processor, Community.Zabbix.ZabbixAverageWindow window) -> Community.Zabbix.ZabbixItemKey<double>
+static Community.Zabbix.ZabbixItemKeys.Cpu.GuestPercent() -> Community.Zabbix.ZabbixItemKey<double>
+static Community.Zabbix.ZabbixItemKeys.Cpu.GuestPercent(int? processor) -> Community.Zabbix.ZabbixItemKey<double>
+static Community.Zabbix.ZabbixItemKeys.Cpu.GuestPercent(int? processor, Community.Zabbix.ZabbixAverageWindow window) -> Community.Zabbix.ZabbixItemKey<double>
+static Community.Zabbix.ZabbixItemKeys.Cpu.IdlePercent() -> Community.Zabbix.ZabbixItemKey<double>
+static Community.Zabbix.ZabbixItemKeys.Cpu.IdlePercent(int? processor) -> Community.Zabbix.ZabbixItemKey<double>
+static Community.Zabbix.ZabbixItemKeys.Cpu.IdlePercent(int? processor, Community.Zabbix.ZabbixAverageWindow window) -> Community.Zabbix.ZabbixItemKey<double>
+static Community.Zabbix.ZabbixItemKeys.Cpu.InterruptPercent() -> Community.Zabbix.ZabbixItemKey<double>
+static Community.Zabbix.ZabbixItemKeys.Cpu.InterruptPercent(int? processor) -> Community.Zabbix.ZabbixItemKey<double>
+static Community.Zabbix.ZabbixItemKeys.Cpu.InterruptPercent(int? processor, Community.Zabbix.ZabbixAverageWindow window) -> Community.Zabbix.ZabbixItemKey<double>
 static Community.Zabbix.ZabbixItemKeys.Cpu.Interrupts.get -> Community.Zabbix.ZabbixItemKey<ulong>
-static Community.Zabbix.ZabbixItemKeys.Cpu.IOWaitPercent(int? processor = null, Community.Zabbix.ZabbixAverageWindow window = Community.Zabbix.ZabbixAverageWindow.OneMinute) -> Community.Zabbix.ZabbixItemKey<double>
-static Community.Zabbix.ZabbixItemKeys.Cpu.Load(Community.Zabbix.ZabbixCpuLoadScope scope = Community.Zabbix.ZabbixCpuLoadScope.All, Community.Zabbix.ZabbixAverageWindow window = Community.Zabbix.ZabbixAverageWindow.OneMinute) -> Community.Zabbix.ZabbixItemKey<double>
+static Community.Zabbix.ZabbixItemKeys.Cpu.IOWaitPercent() -> Community.Zabbix.ZabbixItemKey<double>
+static Community.Zabbix.ZabbixItemKeys.Cpu.IOWaitPercent(int? processor) -> Community.Zabbix.ZabbixItemKey<double>
+static Community.Zabbix.ZabbixItemKeys.Cpu.IOWaitPercent(int? processor, Community.Zabbix.ZabbixAverageWindow window) -> Community.Zabbix.ZabbixItemKey<double>
+static Community.Zabbix.ZabbixItemKeys.Cpu.Load() -> Community.Zabbix.ZabbixItemKey<double>
+static Community.Zabbix.ZabbixItemKeys.Cpu.Load(Community.Zabbix.ZabbixCpuLoadScope scope) -> Community.Zabbix.ZabbixItemKey<double>
+static Community.Zabbix.ZabbixItemKeys.Cpu.Load(Community.Zabbix.ZabbixCpuLoadScope scope, Community.Zabbix.ZabbixAverageWindow window) -> Community.Zabbix.ZabbixItemKey<double>
 static Community.Zabbix.ZabbixItemKeys.Cpu.MaxFrequencies.get -> Community.Zabbix.ZabbixItemKey<string!>
 static Community.Zabbix.ZabbixItemKeys.Cpu.MaxFrequencyHertz(int processor) -> Community.Zabbix.ZabbixItemKey<long>
-static Community.Zabbix.ZabbixItemKeys.Cpu.Model(int? processor = null) -> Community.Zabbix.ZabbixItemKey<string!>
-static Community.Zabbix.ZabbixItemKeys.Cpu.NicePercent(int? processor = null, Community.Zabbix.ZabbixAverageWindow window = Community.Zabbix.ZabbixAverageWindow.OneMinute) -> Community.Zabbix.ZabbixItemKey<double>
-static Community.Zabbix.ZabbixItemKeys.Cpu.SoftIrqPercent(int? processor = null, Community.Zabbix.ZabbixAverageWindow window = Community.Zabbix.ZabbixAverageWindow.OneMinute) -> Community.Zabbix.ZabbixItemKey<double>
-static Community.Zabbix.ZabbixItemKeys.Cpu.StealPercent(int? processor = null, Community.Zabbix.ZabbixAverageWindow window = Community.Zabbix.ZabbixAverageWindow.OneMinute) -> Community.Zabbix.ZabbixItemKey<double>
-static Community.Zabbix.ZabbixItemKeys.Cpu.SystemPercent(int? processor = null, Community.Zabbix.ZabbixAverageWindow window = Community.Zabbix.ZabbixAverageWindow.OneMinute) -> Community.Zabbix.ZabbixItemKey<double>
-static Community.Zabbix.ZabbixItemKeys.Cpu.UserPercent(int? processor = null, Community.Zabbix.ZabbixAverageWindow window = Community.Zabbix.ZabbixAverageWindow.OneMinute) -> Community.Zabbix.ZabbixItemKey<double>
-static Community.Zabbix.ZabbixItemKeys.Cpu.Vendor(int? processor = null) -> Community.Zabbix.ZabbixItemKey<string!>
+static Community.Zabbix.ZabbixItemKeys.Cpu.Model() -> Community.Zabbix.ZabbixItemKey<string!>
+static Community.Zabbix.ZabbixItemKeys.Cpu.Model(int? processor) -> Community.Zabbix.ZabbixItemKey<string!>
+static Community.Zabbix.ZabbixItemKeys.Cpu.NicePercent() -> Community.Zabbix.ZabbixItemKey<double>
+static Community.Zabbix.ZabbixItemKeys.Cpu.NicePercent(int? processor) -> Community.Zabbix.ZabbixItemKey<double>
+static Community.Zabbix.ZabbixItemKeys.Cpu.NicePercent(int? processor, Community.Zabbix.ZabbixAverageWindow window) -> Community.Zabbix.ZabbixItemKey<double>
+static Community.Zabbix.ZabbixItemKeys.Cpu.SoftIrqPercent() -> Community.Zabbix.ZabbixItemKey<double>
+static Community.Zabbix.ZabbixItemKeys.Cpu.SoftIrqPercent(int? processor) -> Community.Zabbix.ZabbixItemKey<double>
+static Community.Zabbix.ZabbixItemKeys.Cpu.SoftIrqPercent(int? processor, Community.Zabbix.ZabbixAverageWindow window) -> Community.Zabbix.ZabbixItemKey<double>
+static Community.Zabbix.ZabbixItemKeys.Cpu.StealPercent() -> Community.Zabbix.ZabbixItemKey<double>
+static Community.Zabbix.ZabbixItemKeys.Cpu.StealPercent(int? processor) -> Community.Zabbix.ZabbixItemKey<double>
+static Community.Zabbix.ZabbixItemKeys.Cpu.StealPercent(int? processor, Community.Zabbix.ZabbixAverageWindow window) -> Community.Zabbix.ZabbixItemKey<double>
+static Community.Zabbix.ZabbixItemKeys.Cpu.SystemPercent() -> Community.Zabbix.ZabbixItemKey<double>
+static Community.Zabbix.ZabbixItemKeys.Cpu.SystemPercent(int? processor) -> Community.Zabbix.ZabbixItemKey<double>
+static Community.Zabbix.ZabbixItemKeys.Cpu.SystemPercent(int? processor, Community.Zabbix.ZabbixAverageWindow window) -> Community.Zabbix.ZabbixItemKey<double>
+static Community.Zabbix.ZabbixItemKeys.Cpu.UserPercent() -> Community.Zabbix.ZabbixItemKey<double>
+static Community.Zabbix.ZabbixItemKeys.Cpu.UserPercent(int? processor) -> Community.Zabbix.ZabbixItemKey<double>
+static Community.Zabbix.ZabbixItemKeys.Cpu.UserPercent(int? processor, Community.Zabbix.ZabbixAverageWindow window) -> Community.Zabbix.ZabbixItemKey<double>
+static Community.Zabbix.ZabbixItemKeys.Cpu.Vendor() -> Community.Zabbix.ZabbixItemKey<string!>
+static Community.Zabbix.ZabbixItemKeys.Cpu.Vendor(int? processor) -> Community.Zabbix.ZabbixItemKey<string!>
 static Community.Zabbix.ZabbixItemKeys.Disk.DeviceDiscovery.get -> Community.Zabbix.ZabbixItemKey<string!>
 static Community.Zabbix.ZabbixItemKeys.Disk.Discovery.get -> Community.Zabbix.ZabbixItemKey<string!>
 static Community.Zabbix.ZabbixItemKeys.Disk.FileSystems.get -> Community.Zabbix.ZabbixItemKey<string!>
@@ -584,31 +609,81 @@ static Community.Zabbix.ZabbixItemKeys.Disk.InodesFreePercent(string! path) -> C
 static Community.Zabbix.ZabbixItemKeys.Disk.InodesTotal(string! path) -> Community.Zabbix.ZabbixItemKey<long>
 static Community.Zabbix.ZabbixItemKeys.Disk.InodesUsed(string! path) -> Community.Zabbix.ZabbixItemKey<long>
 static Community.Zabbix.ZabbixItemKeys.Disk.InodesUsedPercent(string! path) -> Community.Zabbix.ZabbixItemKey<double>
-static Community.Zabbix.ZabbixItemKeys.Disk.ReadOperations(string? device = null) -> Community.Zabbix.ZabbixItemKey<ulong>
-static Community.Zabbix.ZabbixItemKeys.Disk.ReadOperationsPerSecond(string? device = null, Community.Zabbix.ZabbixAverageWindow window = Community.Zabbix.ZabbixAverageWindow.OneMinute) -> Community.Zabbix.ZabbixItemKey<double>
-static Community.Zabbix.ZabbixItemKeys.Disk.ReadSectors(string? device = null) -> Community.Zabbix.ZabbixItemKey<ulong>
-static Community.Zabbix.ZabbixItemKeys.Disk.ReadSectorsPerSecond(string? device = null, Community.Zabbix.ZabbixAverageWindow window = Community.Zabbix.ZabbixAverageWindow.OneMinute) -> Community.Zabbix.ZabbixItemKey<double>
+static Community.Zabbix.ZabbixItemKeys.Disk.ReadOperations() -> Community.Zabbix.ZabbixItemKey<ulong>
+static Community.Zabbix.ZabbixItemKeys.Disk.ReadOperations(string? device) -> Community.Zabbix.ZabbixItemKey<ulong>
+static Community.Zabbix.ZabbixItemKeys.Disk.ReadOperationsPerSecond() -> Community.Zabbix.ZabbixItemKey<double>
+static Community.Zabbix.ZabbixItemKeys.Disk.ReadOperationsPerSecond(string? device) -> Community.Zabbix.ZabbixItemKey<double>
+static Community.Zabbix.ZabbixItemKeys.Disk.ReadOperationsPerSecond(string? device, Community.Zabbix.ZabbixAverageWindow window) -> Community.Zabbix.ZabbixItemKey<double>
+static Community.Zabbix.ZabbixItemKeys.Disk.ReadSectors() -> Community.Zabbix.ZabbixItemKey<ulong>
+static Community.Zabbix.ZabbixItemKeys.Disk.ReadSectors(string? device) -> Community.Zabbix.ZabbixItemKey<ulong>
+static Community.Zabbix.ZabbixItemKeys.Disk.ReadSectorsPerSecond() -> Community.Zabbix.ZabbixItemKey<double>
+static Community.Zabbix.ZabbixItemKeys.Disk.ReadSectorsPerSecond(string? device) -> Community.Zabbix.ZabbixItemKey<double>
+static Community.Zabbix.ZabbixItemKeys.Disk.ReadSectorsPerSecond(string? device, Community.Zabbix.ZabbixAverageWindow window) -> Community.Zabbix.ZabbixItemKey<double>
 static Community.Zabbix.ZabbixItemKeys.Disk.TotalBytes(string! path) -> Community.Zabbix.ZabbixItemKey<long>
 static Community.Zabbix.ZabbixItemKeys.Disk.UsedBytes(string! path) -> Community.Zabbix.ZabbixItemKey<long>
 static Community.Zabbix.ZabbixItemKeys.Disk.UsedPercent(string! path) -> Community.Zabbix.ZabbixItemKey<double>
-static Community.Zabbix.ZabbixItemKeys.Disk.WriteOperations(string? device = null) -> Community.Zabbix.ZabbixItemKey<ulong>
-static Community.Zabbix.ZabbixItemKeys.Disk.WriteOperationsPerSecond(string? device = null, Community.Zabbix.ZabbixAverageWindow window = Community.Zabbix.ZabbixAverageWindow.OneMinute) -> Community.Zabbix.ZabbixItemKey<double>
-static Community.Zabbix.ZabbixItemKeys.Disk.WriteSectors(string? device = null) -> Community.Zabbix.ZabbixItemKey<ulong>
-static Community.Zabbix.ZabbixItemKeys.Disk.WriteSectorsPerSecond(string? device = null, Community.Zabbix.ZabbixAverageWindow window = Community.Zabbix.ZabbixAverageWindow.OneMinute) -> Community.Zabbix.ZabbixItemKey<double>
+static Community.Zabbix.ZabbixItemKeys.Disk.WriteOperations() -> Community.Zabbix.ZabbixItemKey<ulong>
+static Community.Zabbix.ZabbixItemKeys.Disk.WriteOperations(string? device) -> Community.Zabbix.ZabbixItemKey<ulong>
+static Community.Zabbix.ZabbixItemKeys.Disk.WriteOperationsPerSecond() -> Community.Zabbix.ZabbixItemKey<double>
+static Community.Zabbix.ZabbixItemKeys.Disk.WriteOperationsPerSecond(string? device) -> Community.Zabbix.ZabbixItemKey<double>
+static Community.Zabbix.ZabbixItemKeys.Disk.WriteOperationsPerSecond(string? device, Community.Zabbix.ZabbixAverageWindow window) -> Community.Zabbix.ZabbixItemKey<double>
+static Community.Zabbix.ZabbixItemKeys.Disk.WriteSectors() -> Community.Zabbix.ZabbixItemKey<ulong>
+static Community.Zabbix.ZabbixItemKeys.Disk.WriteSectors(string? device) -> Community.Zabbix.ZabbixItemKey<ulong>
+static Community.Zabbix.ZabbixItemKeys.Disk.WriteSectorsPerSecond() -> Community.Zabbix.ZabbixItemKey<double>
+static Community.Zabbix.ZabbixItemKeys.Disk.WriteSectorsPerSecond(string? device) -> Community.Zabbix.ZabbixItemKey<double>
+static Community.Zabbix.ZabbixItemKeys.Disk.WriteSectorsPerSecond(string? device, Community.Zabbix.ZabbixAverageWindow window) -> Community.Zabbix.ZabbixItemKey<double>
 static Community.Zabbix.ZabbixItemKeys.File.AccessedTime(string! path) -> Community.Zabbix.ZabbixItemKey<System.DateTimeOffset>
 static Community.Zabbix.ZabbixItemKeys.File.ChangedTime(string! path) -> Community.Zabbix.ZabbixItemKey<System.DateTimeOffset>
-static Community.Zabbix.ZabbixItemKeys.File.Contents(string! path, string? encoding = null) -> Community.Zabbix.ZabbixItemKey<string!>
+static Community.Zabbix.ZabbixItemKeys.File.Contents(string! path) -> Community.Zabbix.ZabbixItemKey<string!>
+static Community.Zabbix.ZabbixItemKeys.File.Contents(string! path, string? encoding) -> Community.Zabbix.ZabbixItemKey<string!>
 static Community.Zabbix.ZabbixItemKeys.File.Crc32Checksum(string! path) -> Community.Zabbix.ZabbixItemKey<long>
 static Community.Zabbix.ZabbixItemKeys.File.Details(string! path) -> Community.Zabbix.ZabbixItemKey<string!>
-static Community.Zabbix.ZabbixItemKeys.File.DirectoryDiskBytes(string! path, string? includePattern = null, string? excludePattern = null, int? maxDepth = null, string? excludeDirectoryPattern = null) -> Community.Zabbix.ZabbixItemKey<long>
-static Community.Zabbix.ZabbixItemKeys.File.DirectoryEntries(string! path, string? includePattern = null, string? excludePattern = null, Community.Zabbix.ZabbixFileTypes includeTypes = Community.Zabbix.ZabbixFileTypes.None, Community.Zabbix.ZabbixFileTypes excludeTypes = Community.Zabbix.ZabbixFileTypes.None, int? maxDepth = null, long? minSize = null, long? maxSize = null, System.TimeSpan? minAge = null, System.TimeSpan? maxAge = null, string? excludeDirectoryPattern = null) -> Community.Zabbix.ZabbixItemKey<string!>
-static Community.Zabbix.ZabbixItemKeys.File.DirectoryEntryCount(string! path, string? includePattern = null, string? excludePattern = null, Community.Zabbix.ZabbixFileTypes includeTypes = Community.Zabbix.ZabbixFileTypes.None, Community.Zabbix.ZabbixFileTypes excludeTypes = Community.Zabbix.ZabbixFileTypes.None, int? maxDepth = null, long? minSize = null, long? maxSize = null, System.TimeSpan? minAge = null, System.TimeSpan? maxAge = null, string? excludeDirectoryPattern = null) -> Community.Zabbix.ZabbixItemKey<long>
-static Community.Zabbix.ZabbixItemKeys.File.DirectorySizeBytes(string! path, string? includePattern = null, string? excludePattern = null, int? maxDepth = null, string? excludeDirectoryPattern = null) -> Community.Zabbix.ZabbixItemKey<long>
-static Community.Zabbix.ZabbixItemKeys.File.Exists(string! path, Community.Zabbix.ZabbixFileTypes include = Community.Zabbix.ZabbixFileTypes.None, Community.Zabbix.ZabbixFileTypes exclude = Community.Zabbix.ZabbixFileTypes.None) -> Community.Zabbix.ZabbixItemKey<bool>
-static Community.Zabbix.ZabbixItemKeys.File.FirstMatchingLine(string! path, string! pattern, string? encoding = null, int? startLine = null, int? endLine = null, string? output = null) -> Community.Zabbix.ZabbixItemKey<string!>
+static Community.Zabbix.ZabbixItemKeys.File.DirectoryDiskBytes(string! path) -> Community.Zabbix.ZabbixItemKey<long>
+static Community.Zabbix.ZabbixItemKeys.File.DirectoryDiskBytes(string! path, string? includePattern) -> Community.Zabbix.ZabbixItemKey<long>
+static Community.Zabbix.ZabbixItemKeys.File.DirectoryDiskBytes(string! path, string? includePattern, string? excludePattern) -> Community.Zabbix.ZabbixItemKey<long>
+static Community.Zabbix.ZabbixItemKeys.File.DirectoryDiskBytes(string! path, string? includePattern, string? excludePattern, int? maxDepth) -> Community.Zabbix.ZabbixItemKey<long>
+static Community.Zabbix.ZabbixItemKeys.File.DirectoryDiskBytes(string! path, string? includePattern, string? excludePattern, int? maxDepth, string? excludeDirectoryPattern) -> Community.Zabbix.ZabbixItemKey<long>
+static Community.Zabbix.ZabbixItemKeys.File.DirectoryEntries(string! path) -> Community.Zabbix.ZabbixItemKey<string!>
+static Community.Zabbix.ZabbixItemKeys.File.DirectoryEntries(string! path, string? includePattern) -> Community.Zabbix.ZabbixItemKey<string!>
+static Community.Zabbix.ZabbixItemKeys.File.DirectoryEntries(string! path, string? includePattern, string? excludePattern) -> Community.Zabbix.ZabbixItemKey<string!>
+static Community.Zabbix.ZabbixItemKeys.File.DirectoryEntries(string! path, string? includePattern, string? excludePattern, Community.Zabbix.ZabbixFileTypes includeTypes) -> Community.Zabbix.ZabbixItemKey<string!>
+static Community.Zabbix.ZabbixItemKeys.File.DirectoryEntries(string! path, string? includePattern, string? excludePattern, Community.Zabbix.ZabbixFileTypes includeTypes, Community.Zabbix.ZabbixFileTypes excludeTypes) -> Community.Zabbix.ZabbixItemKey<string!>
+static Community.Zabbix.ZabbixItemKeys.File.DirectoryEntries(string! path, string? includePattern, string? excludePattern, Community.Zabbix.ZabbixFileTypes includeTypes, Community.Zabbix.ZabbixFileTypes excludeTypes, int? maxDepth) -> Community.Zabbix.ZabbixItemKey<string!>
+static Community.Zabbix.ZabbixItemKeys.File.DirectoryEntries(string! path, string? includePattern, string? excludePattern, Community.Zabbix.ZabbixFileTypes includeTypes, Community.Zabbix.ZabbixFileTypes excludeTypes, int? maxDepth, long? minSize) -> Community.Zabbix.ZabbixItemKey<string!>
+static Community.Zabbix.ZabbixItemKeys.File.DirectoryEntries(string! path, string? includePattern, string? excludePattern, Community.Zabbix.ZabbixFileTypes includeTypes, Community.Zabbix.ZabbixFileTypes excludeTypes, int? maxDepth, long? minSize, long? maxSize) -> Community.Zabbix.ZabbixItemKey<string!>
+static Community.Zabbix.ZabbixItemKeys.File.DirectoryEntries(string! path, string? includePattern, string? excludePattern, Community.Zabbix.ZabbixFileTypes includeTypes, Community.Zabbix.ZabbixFileTypes excludeTypes, int? maxDepth, long? minSize, long? maxSize, System.TimeSpan? minAge) -> Community.Zabbix.ZabbixItemKey<string!>
+static Community.Zabbix.ZabbixItemKeys.File.DirectoryEntries(string! path, string? includePattern, string? excludePattern, Community.Zabbix.ZabbixFileTypes includeTypes, Community.Zabbix.ZabbixFileTypes excludeTypes, int? maxDepth, long? minSize, long? maxSize, System.TimeSpan? minAge, System.TimeSpan? maxAge) -> Community.Zabbix.ZabbixItemKey<string!>
+static Community.Zabbix.ZabbixItemKeys.File.DirectoryEntries(string! path, string? includePattern, string? excludePattern, Community.Zabbix.ZabbixFileTypes includeTypes, Community.Zabbix.ZabbixFileTypes excludeTypes, int? maxDepth, long? minSize, long? maxSize, System.TimeSpan? minAge, System.TimeSpan? maxAge, string? excludeDirectoryPattern) -> Community.Zabbix.ZabbixItemKey<string!>
+static Community.Zabbix.ZabbixItemKeys.File.DirectoryEntryCount(string! path) -> Community.Zabbix.ZabbixItemKey<long>
+static Community.Zabbix.ZabbixItemKeys.File.DirectoryEntryCount(string! path, string? includePattern) -> Community.Zabbix.ZabbixItemKey<long>
+static Community.Zabbix.ZabbixItemKeys.File.DirectoryEntryCount(string! path, string? includePattern, string? excludePattern) -> Community.Zabbix.ZabbixItemKey<long>
+static Community.Zabbix.ZabbixItemKeys.File.DirectoryEntryCount(string! path, string? includePattern, string? excludePattern, Community.Zabbix.ZabbixFileTypes includeTypes) -> Community.Zabbix.ZabbixItemKey<long>
+static Community.Zabbix.ZabbixItemKeys.File.DirectoryEntryCount(string! path, string? includePattern, string? excludePattern, Community.Zabbix.ZabbixFileTypes includeTypes, Community.Zabbix.ZabbixFileTypes excludeTypes) -> Community.Zabbix.ZabbixItemKey<long>
+static Community.Zabbix.ZabbixItemKeys.File.DirectoryEntryCount(string! path, string? includePattern, string? excludePattern, Community.Zabbix.ZabbixFileTypes includeTypes, Community.Zabbix.ZabbixFileTypes excludeTypes, int? maxDepth) -> Community.Zabbix.ZabbixItemKey<long>
+static Community.Zabbix.ZabbixItemKeys.File.DirectoryEntryCount(string! path, string? includePattern, string? excludePattern, Community.Zabbix.ZabbixFileTypes includeTypes, Community.Zabbix.ZabbixFileTypes excludeTypes, int? maxDepth, long? minSize) -> Community.Zabbix.ZabbixItemKey<long>
+static Community.Zabbix.ZabbixItemKeys.File.DirectoryEntryCount(string! path, string? includePattern, string? excludePattern, Community.Zabbix.ZabbixFileTypes includeTypes, Community.Zabbix.ZabbixFileTypes excludeTypes, int? maxDepth, long? minSize, long? maxSize) -> Community.Zabbix.ZabbixItemKey<long>
+static Community.Zabbix.ZabbixItemKeys.File.DirectoryEntryCount(string! path, string? includePattern, string? excludePattern, Community.Zabbix.ZabbixFileTypes includeTypes, Community.Zabbix.ZabbixFileTypes excludeTypes, int? maxDepth, long? minSize, long? maxSize, System.TimeSpan? minAge) -> Community.Zabbix.ZabbixItemKey<long>
+static Community.Zabbix.ZabbixItemKeys.File.DirectoryEntryCount(string! path, string? includePattern, string? excludePattern, Community.Zabbix.ZabbixFileTypes includeTypes, Community.Zabbix.ZabbixFileTypes excludeTypes, int? maxDepth, long? minSize, long? maxSize, System.TimeSpan? minAge, System.TimeSpan? maxAge) -> Community.Zabbix.ZabbixItemKey<long>
+static Community.Zabbix.ZabbixItemKeys.File.DirectoryEntryCount(string! path, string? includePattern, string? excludePattern, Community.Zabbix.ZabbixFileTypes includeTypes, Community.Zabbix.ZabbixFileTypes excludeTypes, int? maxDepth, long? minSize, long? maxSize, System.TimeSpan? minAge, System.TimeSpan? maxAge, string? excludeDirectoryPattern) -> Community.Zabbix.ZabbixItemKey<long>
+static Community.Zabbix.ZabbixItemKeys.File.DirectorySizeBytes(string! path) -> Community.Zabbix.ZabbixItemKey<long>
+static Community.Zabbix.ZabbixItemKeys.File.DirectorySizeBytes(string! path, string? includePattern) -> Community.Zabbix.ZabbixItemKey<long>
+static Community.Zabbix.ZabbixItemKeys.File.DirectorySizeBytes(string! path, string? includePattern, string? excludePattern) -> Community.Zabbix.ZabbixItemKey<long>
+static Community.Zabbix.ZabbixItemKeys.File.DirectorySizeBytes(string! path, string? includePattern, string? excludePattern, int? maxDepth) -> Community.Zabbix.ZabbixItemKey<long>
+static Community.Zabbix.ZabbixItemKeys.File.DirectorySizeBytes(string! path, string? includePattern, string? excludePattern, int? maxDepth, string? excludeDirectoryPattern) -> Community.Zabbix.ZabbixItemKey<long>
+static Community.Zabbix.ZabbixItemKeys.File.Exists(string! path) -> Community.Zabbix.ZabbixItemKey<bool>
+static Community.Zabbix.ZabbixItemKeys.File.Exists(string! path, Community.Zabbix.ZabbixFileTypes include) -> Community.Zabbix.ZabbixItemKey<bool>
+static Community.Zabbix.ZabbixItemKeys.File.Exists(string! path, Community.Zabbix.ZabbixFileTypes include, Community.Zabbix.ZabbixFileTypes exclude) -> Community.Zabbix.ZabbixItemKey<bool>
+static Community.Zabbix.ZabbixItemKeys.File.FirstMatchingLine(string! path, string! pattern) -> Community.Zabbix.ZabbixItemKey<string!>
+static Community.Zabbix.ZabbixItemKeys.File.FirstMatchingLine(string! path, string! pattern, string? encoding) -> Community.Zabbix.ZabbixItemKey<string!>
+static Community.Zabbix.ZabbixItemKeys.File.FirstMatchingLine(string! path, string! pattern, string? encoding, int? startLine) -> Community.Zabbix.ZabbixItemKey<string!>
+static Community.Zabbix.ZabbixItemKeys.File.FirstMatchingLine(string! path, string! pattern, string? encoding, int? startLine, int? endLine) -> Community.Zabbix.ZabbixItemKey<string!>
+static Community.Zabbix.ZabbixItemKeys.File.FirstMatchingLine(string! path, string! pattern, string? encoding, int? startLine, int? endLine, string? output) -> Community.Zabbix.ZabbixItemKey<string!>
 static Community.Zabbix.ZabbixItemKeys.File.GroupId(string! path) -> Community.Zabbix.ZabbixItemKey<string!>
 static Community.Zabbix.ZabbixItemKeys.File.GroupName(string! path) -> Community.Zabbix.ZabbixItemKey<string!>
-static Community.Zabbix.ZabbixItemKeys.File.HasMatchingLine(string! path, string! pattern, string? encoding = null, int? startLine = null, int? endLine = null) -> Community.Zabbix.ZabbixItemKey<bool>
+static Community.Zabbix.ZabbixItemKeys.File.HasMatchingLine(string! path, string! pattern) -> Community.Zabbix.ZabbixItemKey<bool>
+static Community.Zabbix.ZabbixItemKeys.File.HasMatchingLine(string! path, string! pattern, string? encoding) -> Community.Zabbix.ZabbixItemKey<bool>
+static Community.Zabbix.ZabbixItemKeys.File.HasMatchingLine(string! path, string! pattern, string? encoding, int? startLine) -> Community.Zabbix.ZabbixItemKey<bool>
+static Community.Zabbix.ZabbixItemKeys.File.HasMatchingLine(string! path, string! pattern, string? encoding, int? startLine, int? endLine) -> Community.Zabbix.ZabbixItemKey<bool>
 static Community.Zabbix.ZabbixItemKeys.File.LineCount(string! path) -> Community.Zabbix.ZabbixItemKey<long>
 static Community.Zabbix.ZabbixItemKeys.File.Md5Checksum(string! path) -> Community.Zabbix.ZabbixItemKey<string!>
 static Community.Zabbix.ZabbixItemKeys.File.Md5Sum(string! path) -> Community.Zabbix.ZabbixItemKey<string!>
@@ -620,7 +695,9 @@ static Community.Zabbix.ZabbixItemKeys.File.Sha256Checksum(string! path) -> Comm
 static Community.Zabbix.ZabbixItemKeys.File.SizeBytes(string! path) -> Community.Zabbix.ZabbixItemKey<long>
 static Community.Zabbix.ZabbixItemKeys.Host.Architecture.get -> Community.Zabbix.ZabbixItemKey<string!>
 static Community.Zabbix.ZabbixItemKeys.Host.BootTime.get -> Community.Zabbix.ZabbixItemKey<System.DateTimeOffset>
-static Community.Zabbix.ZabbixItemKeys.Host.HostName(Community.Zabbix.ZabbixHostNameKind kind = Community.Zabbix.ZabbixHostNameKind.Default, bool lowercase = false) -> Community.Zabbix.ZabbixItemKey<string!>
+static Community.Zabbix.ZabbixItemKeys.Host.HostName() -> Community.Zabbix.ZabbixItemKey<string!>
+static Community.Zabbix.ZabbixItemKeys.Host.HostName(Community.Zabbix.ZabbixHostNameKind kind) -> Community.Zabbix.ZabbixItemKey<string!>
+static Community.Zabbix.ZabbixItemKeys.Host.HostName(Community.Zabbix.ZabbixHostNameKind kind, bool lowercase) -> Community.Zabbix.ZabbixItemKey<string!>
 static Community.Zabbix.ZabbixItemKeys.Host.LocalTime.get -> Community.Zabbix.ZabbixItemKey<System.DateTimeOffset>
 static Community.Zabbix.ZabbixItemKeys.Host.LocalTimeText.get -> Community.Zabbix.ZabbixItemKey<string!>
 static Community.Zabbix.ZabbixItemKeys.Host.OSDetails.get -> Community.Zabbix.ZabbixItemKey<string!>
@@ -656,19 +733,42 @@ static Community.Zabbix.ZabbixItemKeys.Network.BytesSent(string! interfaceName) 
 static Community.Zabbix.ZabbixItemKeys.Network.Collisions(string! interfaceName) -> Community.Zabbix.ZabbixItemKey<ulong>
 static Community.Zabbix.ZabbixItemKeys.Network.CompressedReceived(string! interfaceName) -> Community.Zabbix.ZabbixItemKey<ulong>
 static Community.Zabbix.ZabbixItemKeys.Network.CompressedSent(string! interfaceName) -> Community.Zabbix.ZabbixItemKey<ulong>
-static Community.Zabbix.ZabbixItemKeys.Network.DnsRecords(string! name, string? server = null, Community.Zabbix.ZabbixDnsRecordType recordType = Community.Zabbix.ZabbixDnsRecordType.StartOfAuthority, System.TimeSpan? timeout = null, int? attempts = null, bool useTcp = false) -> Community.Zabbix.ZabbixItemKey<string!>
-static Community.Zabbix.ZabbixItemKeys.Network.DnsResolves(string! name, string? server = null, Community.Zabbix.ZabbixDnsRecordType recordType = Community.Zabbix.ZabbixDnsRecordType.StartOfAuthority, System.TimeSpan? timeout = null, int? attempts = null, bool useTcp = false) -> Community.Zabbix.ZabbixItemKey<bool>
-static Community.Zabbix.ZabbixItemKeys.Network.DnsResponseTime(string! name, string? server = null, Community.Zabbix.ZabbixDnsRecordType recordType = Community.Zabbix.ZabbixDnsRecordType.StartOfAuthority, System.TimeSpan? timeout = null, int? attempts = null, bool useTcp = false) -> Community.Zabbix.ZabbixItemKey<System.TimeSpan>
+static Community.Zabbix.ZabbixItemKeys.Network.DnsRecords(string! name) -> Community.Zabbix.ZabbixItemKey<string!>
+static Community.Zabbix.ZabbixItemKeys.Network.DnsRecords(string! name, string? server) -> Community.Zabbix.ZabbixItemKey<string!>
+static Community.Zabbix.ZabbixItemKeys.Network.DnsRecords(string! name, string? server, Community.Zabbix.ZabbixDnsRecordType recordType) -> Community.Zabbix.ZabbixItemKey<string!>
+static Community.Zabbix.ZabbixItemKeys.Network.DnsRecords(string! name, string? server, Community.Zabbix.ZabbixDnsRecordType recordType, System.TimeSpan? timeout) -> Community.Zabbix.ZabbixItemKey<string!>
+static Community.Zabbix.ZabbixItemKeys.Network.DnsRecords(string! name, string? server, Community.Zabbix.ZabbixDnsRecordType recordType, System.TimeSpan? timeout, int? attempts) -> Community.Zabbix.ZabbixItemKey<string!>
+static Community.Zabbix.ZabbixItemKeys.Network.DnsRecords(string! name, string? server, Community.Zabbix.ZabbixDnsRecordType recordType, System.TimeSpan? timeout, int? attempts, bool useTcp) -> Community.Zabbix.ZabbixItemKey<string!>
+static Community.Zabbix.ZabbixItemKeys.Network.DnsResolves(string! name) -> Community.Zabbix.ZabbixItemKey<bool>
+static Community.Zabbix.ZabbixItemKeys.Network.DnsResolves(string! name, string? server) -> Community.Zabbix.ZabbixItemKey<bool>
+static Community.Zabbix.ZabbixItemKeys.Network.DnsResolves(string! name, string? server, Community.Zabbix.ZabbixDnsRecordType recordType) -> Community.Zabbix.ZabbixItemKey<bool>
+static Community.Zabbix.ZabbixItemKeys.Network.DnsResolves(string! name, string? server, Community.Zabbix.ZabbixDnsRecordType recordType, System.TimeSpan? timeout) -> Community.Zabbix.ZabbixItemKey<bool>
+static Community.Zabbix.ZabbixItemKeys.Network.DnsResolves(string! name, string? server, Community.Zabbix.ZabbixDnsRecordType recordType, System.TimeSpan? timeout, int? attempts) -> Community.Zabbix.ZabbixItemKey<bool>
+static Community.Zabbix.ZabbixItemKeys.Network.DnsResolves(string! name, string? server, Community.Zabbix.ZabbixDnsRecordType recordType, System.TimeSpan? timeout, int? attempts, bool useTcp) -> Community.Zabbix.ZabbixItemKey<bool>
+static Community.Zabbix.ZabbixItemKeys.Network.DnsResponseTime(string! name) -> Community.Zabbix.ZabbixItemKey<System.TimeSpan>
+static Community.Zabbix.ZabbixItemKeys.Network.DnsResponseTime(string! name, string? server) -> Community.Zabbix.ZabbixItemKey<System.TimeSpan>
+static Community.Zabbix.ZabbixItemKeys.Network.DnsResponseTime(string! name, string? server, Community.Zabbix.ZabbixDnsRecordType recordType) -> Community.Zabbix.ZabbixItemKey<System.TimeSpan>
+static Community.Zabbix.ZabbixItemKeys.Network.DnsResponseTime(string! name, string? server, Community.Zabbix.ZabbixDnsRecordType recordType, System.TimeSpan? timeout) -> Community.Zabbix.ZabbixItemKey<System.TimeSpan>
+static Community.Zabbix.ZabbixItemKeys.Network.DnsResponseTime(string! name, string? server, Community.Zabbix.ZabbixDnsRecordType recordType, System.TimeSpan? timeout, int? attempts) -> Community.Zabbix.ZabbixItemKey<System.TimeSpan>
+static Community.Zabbix.ZabbixItemKeys.Network.DnsResponseTime(string! name, string? server, Community.Zabbix.ZabbixDnsRecordType recordType, System.TimeSpan? timeout, int? attempts, bool useTcp) -> Community.Zabbix.ZabbixItemKey<System.TimeSpan>
 static Community.Zabbix.ZabbixItemKeys.Network.InterfaceDiscovery.get -> Community.Zabbix.ZabbixItemKey<string!>
 static Community.Zabbix.ZabbixItemKeys.Network.InterfaceList.get -> Community.Zabbix.ZabbixItemKey<string!>
-static Community.Zabbix.ZabbixItemKeys.Network.IsNtpUp(string? address = null, int? port = null) -> Community.Zabbix.ZabbixItemKey<bool>
+static Community.Zabbix.ZabbixItemKeys.Network.IsNtpUp() -> Community.Zabbix.ZabbixItemKey<bool>
+static Community.Zabbix.ZabbixItemKeys.Network.IsNtpUp(string? address) -> Community.Zabbix.ZabbixItemKey<bool>
+static Community.Zabbix.ZabbixItemKeys.Network.IsNtpUp(string? address, int? port) -> Community.Zabbix.ZabbixItemKey<bool>
 static Community.Zabbix.ZabbixItemKeys.Network.IsTcpListening(int port) -> Community.Zabbix.ZabbixItemKey<bool>
 static Community.Zabbix.ZabbixItemKeys.Network.IsTcpPortOpen(string? address, int port) -> Community.Zabbix.ZabbixItemKey<bool>
-static Community.Zabbix.ZabbixItemKeys.Network.IsTcpServiceUp(Community.Zabbix.ZabbixTcpService service, string? address = null, int? port = null) -> Community.Zabbix.ZabbixItemKey<bool>
+static Community.Zabbix.ZabbixItemKeys.Network.IsTcpServiceUp(Community.Zabbix.ZabbixTcpService service) -> Community.Zabbix.ZabbixItemKey<bool>
+static Community.Zabbix.ZabbixItemKeys.Network.IsTcpServiceUp(Community.Zabbix.ZabbixTcpService service, string? address) -> Community.Zabbix.ZabbixItemKey<bool>
+static Community.Zabbix.ZabbixItemKeys.Network.IsTcpServiceUp(Community.Zabbix.ZabbixTcpService service, string? address, int? port) -> Community.Zabbix.ZabbixItemKey<bool>
 static Community.Zabbix.ZabbixItemKeys.Network.IsUdpListening(int port) -> Community.Zabbix.ZabbixItemKey<bool>
-static Community.Zabbix.ZabbixItemKeys.Network.MacAddresses(string? interfacePattern = null, bool addressesOnly = false) -> Community.Zabbix.ZabbixItemKey<string!>
+static Community.Zabbix.ZabbixItemKeys.Network.MacAddresses() -> Community.Zabbix.ZabbixItemKey<string!>
+static Community.Zabbix.ZabbixItemKeys.Network.MacAddresses(string? interfacePattern) -> Community.Zabbix.ZabbixItemKey<string!>
+static Community.Zabbix.ZabbixItemKeys.Network.MacAddresses(string? interfacePattern, bool addressesOnly) -> Community.Zabbix.ZabbixItemKey<string!>
 static Community.Zabbix.ZabbixItemKeys.Network.MulticastReceived(string! interfaceName) -> Community.Zabbix.ZabbixItemKey<ulong>
-static Community.Zabbix.ZabbixItemKeys.Network.NtpResponseTime(string? address = null, int? port = null) -> Community.Zabbix.ZabbixItemKey<System.TimeSpan>
+static Community.Zabbix.ZabbixItemKeys.Network.NtpResponseTime() -> Community.Zabbix.ZabbixItemKey<System.TimeSpan>
+static Community.Zabbix.ZabbixItemKeys.Network.NtpResponseTime(string? address) -> Community.Zabbix.ZabbixItemKey<System.TimeSpan>
+static Community.Zabbix.ZabbixItemKeys.Network.NtpResponseTime(string? address, int? port) -> Community.Zabbix.ZabbixItemKey<System.TimeSpan>
 static Community.Zabbix.ZabbixItemKeys.Network.PacketsReceived(string! interfaceName) -> Community.Zabbix.ZabbixItemKey<ulong>
 static Community.Zabbix.ZabbixItemKeys.Network.PacketsSent(string! interfaceName) -> Community.Zabbix.ZabbixItemKey<ulong>
 static Community.Zabbix.ZabbixItemKeys.Network.ReceiveDrops(string! interfaceName) -> Community.Zabbix.ZabbixItemKey<ulong>
@@ -680,42 +780,109 @@ static Community.Zabbix.ZabbixItemKeys.Network.SendCollisions(string! interfaceN
 static Community.Zabbix.ZabbixItemKeys.Network.SendDrops(string! interfaceName) -> Community.Zabbix.ZabbixItemKey<ulong>
 static Community.Zabbix.ZabbixItemKeys.Network.SendErrors(string! interfaceName) -> Community.Zabbix.ZabbixItemKey<ulong>
 static Community.Zabbix.ZabbixItemKeys.Network.SendOverruns(string! interfaceName) -> Community.Zabbix.ZabbixItemKey<ulong>
-static Community.Zabbix.ZabbixItemKeys.Network.ServerQueue(string? address = null, int? port = null, System.TimeSpan? minDelay = null, System.TimeSpan? maxDelay = null) -> Community.Zabbix.ZabbixItemKey<string!>
-static Community.Zabbix.ZabbixItemKeys.Network.ServerStatistics(string? address = null, int? port = null) -> Community.Zabbix.ZabbixItemKey<string!>
-static Community.Zabbix.ZabbixItemKeys.Network.TcpServiceResponseTime(Community.Zabbix.ZabbixTcpService service, string? address = null, int? port = null) -> Community.Zabbix.ZabbixItemKey<System.TimeSpan>
-static Community.Zabbix.ZabbixItemKeys.Network.TcpSocketCount(string? localAddress = null, int? localPort = null, string? remoteAddress = null, int? remotePort = null, System.Net.NetworkInformation.TcpState? state = null) -> Community.Zabbix.ZabbixItemKey<long>
+static Community.Zabbix.ZabbixItemKeys.Network.ServerQueue() -> Community.Zabbix.ZabbixItemKey<string!>
+static Community.Zabbix.ZabbixItemKeys.Network.ServerQueue(string? address) -> Community.Zabbix.ZabbixItemKey<string!>
+static Community.Zabbix.ZabbixItemKeys.Network.ServerQueue(string? address, int? port) -> Community.Zabbix.ZabbixItemKey<string!>
+static Community.Zabbix.ZabbixItemKeys.Network.ServerQueue(string? address, int? port, System.TimeSpan? minDelay) -> Community.Zabbix.ZabbixItemKey<string!>
+static Community.Zabbix.ZabbixItemKeys.Network.ServerQueue(string? address, int? port, System.TimeSpan? minDelay, System.TimeSpan? maxDelay) -> Community.Zabbix.ZabbixItemKey<string!>
+static Community.Zabbix.ZabbixItemKeys.Network.ServerStatistics() -> Community.Zabbix.ZabbixItemKey<string!>
+static Community.Zabbix.ZabbixItemKeys.Network.ServerStatistics(string? address) -> Community.Zabbix.ZabbixItemKey<string!>
+static Community.Zabbix.ZabbixItemKeys.Network.ServerStatistics(string? address, int? port) -> Community.Zabbix.ZabbixItemKey<string!>
+static Community.Zabbix.ZabbixItemKeys.Network.TcpServiceResponseTime(Community.Zabbix.ZabbixTcpService service) -> Community.Zabbix.ZabbixItemKey<System.TimeSpan>
+static Community.Zabbix.ZabbixItemKeys.Network.TcpServiceResponseTime(Community.Zabbix.ZabbixTcpService service, string? address) -> Community.Zabbix.ZabbixItemKey<System.TimeSpan>
+static Community.Zabbix.ZabbixItemKeys.Network.TcpServiceResponseTime(Community.Zabbix.ZabbixTcpService service, string? address, int? port) -> Community.Zabbix.ZabbixItemKey<System.TimeSpan>
+static Community.Zabbix.ZabbixItemKeys.Network.TcpSocketCount() -> Community.Zabbix.ZabbixItemKey<long>
+static Community.Zabbix.ZabbixItemKeys.Network.TcpSocketCount(string? localAddress) -> Community.Zabbix.ZabbixItemKey<long>
+static Community.Zabbix.ZabbixItemKeys.Network.TcpSocketCount(string? localAddress, int? localPort) -> Community.Zabbix.ZabbixItemKey<long>
+static Community.Zabbix.ZabbixItemKeys.Network.TcpSocketCount(string? localAddress, int? localPort, string? remoteAddress) -> Community.Zabbix.ZabbixItemKey<long>
+static Community.Zabbix.ZabbixItemKeys.Network.TcpSocketCount(string? localAddress, int? localPort, string? remoteAddress, int? remotePort) -> Community.Zabbix.ZabbixItemKey<long>
+static Community.Zabbix.ZabbixItemKeys.Network.TcpSocketCount(string? localAddress, int? localPort, string? remoteAddress, int? remotePort, System.Net.NetworkInformation.TcpState? state) -> Community.Zabbix.ZabbixItemKey<long>
 static Community.Zabbix.ZabbixItemKeys.Network.TotalBytes(string! interfaceName) -> Community.Zabbix.ZabbixItemKey<ulong>
 static Community.Zabbix.ZabbixItemKeys.Network.TotalCompressed(string! interfaceName) -> Community.Zabbix.ZabbixItemKey<ulong>
 static Community.Zabbix.ZabbixItemKeys.Network.TotalDrops(string! interfaceName) -> Community.Zabbix.ZabbixItemKey<ulong>
 static Community.Zabbix.ZabbixItemKeys.Network.TotalErrors(string! interfaceName) -> Community.Zabbix.ZabbixItemKey<ulong>
 static Community.Zabbix.ZabbixItemKeys.Network.TotalOverruns(string! interfaceName) -> Community.Zabbix.ZabbixItemKey<ulong>
 static Community.Zabbix.ZabbixItemKeys.Network.TotalPackets(string! interfaceName) -> Community.Zabbix.ZabbixItemKey<ulong>
-static Community.Zabbix.ZabbixItemKeys.Network.UdpSocketCount(string? localAddress = null, int? localPort = null, string? remoteAddress = null, int? remotePort = null, Community.Zabbix.ZabbixUdpSocketState state = Community.Zabbix.ZabbixUdpSocketState.Any) -> Community.Zabbix.ZabbixItemKey<long>
-static Community.Zabbix.ZabbixItemKeys.Process.AverageMemoryBytes(string? name = null, string? user = null, string? commandLine = null, Community.Zabbix.ZabbixProcessMemoryType memoryType = Community.Zabbix.ZabbixProcessMemoryType.VirtualSize) -> Community.Zabbix.ZabbixItemKey<double>
-static Community.Zabbix.ZabbixItemKeys.Process.AverageMemoryPercent(string? name = null, string? user = null, string? commandLine = null) -> Community.Zabbix.ZabbixItemKey<double>
-static Community.Zabbix.ZabbixItemKeys.Process.Count(string? name = null, string? user = null, Community.Zabbix.ZabbixProcessState state = Community.Zabbix.ZabbixProcessState.All, string? commandLine = null) -> Community.Zabbix.ZabbixItemKey<long>
-static Community.Zabbix.ZabbixItemKeys.Process.CpuPercent(string? name = null, string? user = null, Community.Zabbix.ZabbixProcessCpuTime time = Community.Zabbix.ZabbixProcessCpuTime.Total, string? commandLine = null, Community.Zabbix.ZabbixAverageWindow window = Community.Zabbix.ZabbixAverageWindow.OneMinute) -> Community.Zabbix.ZabbixItemKey<double>
-static Community.Zabbix.ZabbixItemKeys.Process.Details(string? name = null, string? user = null, string? commandLine = null) -> Community.Zabbix.ZabbixItemKey<string!>
-static Community.Zabbix.ZabbixItemKeys.Process.Info(string! name, Community.Zabbix.ZabbixProcessInfoCounter counter = Community.Zabbix.ZabbixProcessInfoCounter.VirtualSizeKilobytes, Community.Zabbix.ZabbixProcessInfoStatistic statistic = Community.Zabbix.ZabbixProcessInfoStatistic.Average) -> Community.Zabbix.ZabbixItemKey<double>
-static Community.Zabbix.ZabbixItemKeys.Process.MemoryBytes(string? name = null, string? user = null, Community.Zabbix.ZabbixProcessMemoryStatistic statistic = Community.Zabbix.ZabbixProcessMemoryStatistic.Sum, string? commandLine = null, Community.Zabbix.ZabbixProcessMemoryType memoryType = Community.Zabbix.ZabbixProcessMemoryType.VirtualSize) -> Community.Zabbix.ZabbixItemKey<long>
-static Community.Zabbix.ZabbixItemKeys.Process.MemoryPercent(string? name = null, string? user = null, Community.Zabbix.ZabbixProcessMemoryStatistic statistic = Community.Zabbix.ZabbixProcessMemoryStatistic.Sum, string? commandLine = null) -> Community.Zabbix.ZabbixItemKey<double>
-static Community.Zabbix.ZabbixItemKeys.Process.Summary(string? name = null, string? user = null) -> Community.Zabbix.ZabbixItemKey<string!>
-static Community.Zabbix.ZabbixItemKeys.Process.ThreadDetails(string? name = null, string? user = null, string? commandLine = null) -> Community.Zabbix.ZabbixItemKey<string!>
+static Community.Zabbix.ZabbixItemKeys.Network.UdpSocketCount() -> Community.Zabbix.ZabbixItemKey<long>
+static Community.Zabbix.ZabbixItemKeys.Network.UdpSocketCount(string? localAddress) -> Community.Zabbix.ZabbixItemKey<long>
+static Community.Zabbix.ZabbixItemKeys.Network.UdpSocketCount(string? localAddress, int? localPort) -> Community.Zabbix.ZabbixItemKey<long>
+static Community.Zabbix.ZabbixItemKeys.Network.UdpSocketCount(string? localAddress, int? localPort, string? remoteAddress) -> Community.Zabbix.ZabbixItemKey<long>
+static Community.Zabbix.ZabbixItemKeys.Network.UdpSocketCount(string? localAddress, int? localPort, string? remoteAddress, int? remotePort) -> Community.Zabbix.ZabbixItemKey<long>
+static Community.Zabbix.ZabbixItemKeys.Network.UdpSocketCount(string? localAddress, int? localPort, string? remoteAddress, int? remotePort, Community.Zabbix.ZabbixUdpSocketState state) -> Community.Zabbix.ZabbixItemKey<long>
+static Community.Zabbix.ZabbixItemKeys.Process.AverageMemoryBytes() -> Community.Zabbix.ZabbixItemKey<double>
+static Community.Zabbix.ZabbixItemKeys.Process.AverageMemoryBytes(string? name) -> Community.Zabbix.ZabbixItemKey<double>
+static Community.Zabbix.ZabbixItemKeys.Process.AverageMemoryBytes(string? name, string? user) -> Community.Zabbix.ZabbixItemKey<double>
+static Community.Zabbix.ZabbixItemKeys.Process.AverageMemoryBytes(string? name, string? user, string? commandLine) -> Community.Zabbix.ZabbixItemKey<double>
+static Community.Zabbix.ZabbixItemKeys.Process.AverageMemoryBytes(string? name, string? user, string? commandLine, Community.Zabbix.ZabbixProcessMemoryType memoryType) -> Community.Zabbix.ZabbixItemKey<double>
+static Community.Zabbix.ZabbixItemKeys.Process.AverageMemoryPercent() -> Community.Zabbix.ZabbixItemKey<double>
+static Community.Zabbix.ZabbixItemKeys.Process.AverageMemoryPercent(string? name) -> Community.Zabbix.ZabbixItemKey<double>
+static Community.Zabbix.ZabbixItemKeys.Process.AverageMemoryPercent(string? name, string? user) -> Community.Zabbix.ZabbixItemKey<double>
+static Community.Zabbix.ZabbixItemKeys.Process.AverageMemoryPercent(string? name, string? user, string? commandLine) -> Community.Zabbix.ZabbixItemKey<double>
+static Community.Zabbix.ZabbixItemKeys.Process.Count() -> Community.Zabbix.ZabbixItemKey<long>
+static Community.Zabbix.ZabbixItemKeys.Process.Count(string? name) -> Community.Zabbix.ZabbixItemKey<long>
+static Community.Zabbix.ZabbixItemKeys.Process.Count(string? name, string? user) -> Community.Zabbix.ZabbixItemKey<long>
+static Community.Zabbix.ZabbixItemKeys.Process.Count(string? name, string? user, Community.Zabbix.ZabbixProcessState state) -> Community.Zabbix.ZabbixItemKey<long>
+static Community.Zabbix.ZabbixItemKeys.Process.Count(string? name, string? user, Community.Zabbix.ZabbixProcessState state, string? commandLine) -> Community.Zabbix.ZabbixItemKey<long>
+static Community.Zabbix.ZabbixItemKeys.Process.CpuPercent() -> Community.Zabbix.ZabbixItemKey<double>
+static Community.Zabbix.ZabbixItemKeys.Process.CpuPercent(string? name) -> Community.Zabbix.ZabbixItemKey<double>
+static Community.Zabbix.ZabbixItemKeys.Process.CpuPercent(string? name, string? user) -> Community.Zabbix.ZabbixItemKey<double>
+static Community.Zabbix.ZabbixItemKeys.Process.CpuPercent(string? name, string? user, Community.Zabbix.ZabbixProcessCpuTime time) -> Community.Zabbix.ZabbixItemKey<double>
+static Community.Zabbix.ZabbixItemKeys.Process.CpuPercent(string? name, string? user, Community.Zabbix.ZabbixProcessCpuTime time, string? commandLine) -> Community.Zabbix.ZabbixItemKey<double>
+static Community.Zabbix.ZabbixItemKeys.Process.CpuPercent(string? name, string? user, Community.Zabbix.ZabbixProcessCpuTime time, string? commandLine, Community.Zabbix.ZabbixAverageWindow window) -> Community.Zabbix.ZabbixItemKey<double>
+static Community.Zabbix.ZabbixItemKeys.Process.Details() -> Community.Zabbix.ZabbixItemKey<string!>
+static Community.Zabbix.ZabbixItemKeys.Process.Details(string? name) -> Community.Zabbix.ZabbixItemKey<string!>
+static Community.Zabbix.ZabbixItemKeys.Process.Details(string? name, string? user) -> Community.Zabbix.ZabbixItemKey<string!>
+static Community.Zabbix.ZabbixItemKeys.Process.Details(string? name, string? user, string? commandLine) -> Community.Zabbix.ZabbixItemKey<string!>
+static Community.Zabbix.ZabbixItemKeys.Process.Info(string! name) -> Community.Zabbix.ZabbixItemKey<double>
+static Community.Zabbix.ZabbixItemKeys.Process.Info(string! name, Community.Zabbix.ZabbixProcessInfoCounter counter) -> Community.Zabbix.ZabbixItemKey<double>
+static Community.Zabbix.ZabbixItemKeys.Process.Info(string! name, Community.Zabbix.ZabbixProcessInfoCounter counter, Community.Zabbix.ZabbixProcessInfoStatistic statistic) -> Community.Zabbix.ZabbixItemKey<double>
+static Community.Zabbix.ZabbixItemKeys.Process.MemoryBytes() -> Community.Zabbix.ZabbixItemKey<long>
+static Community.Zabbix.ZabbixItemKeys.Process.MemoryBytes(string? name) -> Community.Zabbix.ZabbixItemKey<long>
+static Community.Zabbix.ZabbixItemKeys.Process.MemoryBytes(string? name, string? user) -> Community.Zabbix.ZabbixItemKey<long>
+static Community.Zabbix.ZabbixItemKeys.Process.MemoryBytes(string? name, string? user, Community.Zabbix.ZabbixProcessMemoryStatistic statistic) -> Community.Zabbix.ZabbixItemKey<long>
+static Community.Zabbix.ZabbixItemKeys.Process.MemoryBytes(string? name, string? user, Community.Zabbix.ZabbixProcessMemoryStatistic statistic, string? commandLine) -> Community.Zabbix.ZabbixItemKey<long>
+static Community.Zabbix.ZabbixItemKeys.Process.MemoryBytes(string? name, string? user, Community.Zabbix.ZabbixProcessMemoryStatistic statistic, string? commandLine, Community.Zabbix.ZabbixProcessMemoryType memoryType) -> Community.Zabbix.ZabbixItemKey<long>
+static Community.Zabbix.ZabbixItemKeys.Process.MemoryPercent() -> Community.Zabbix.ZabbixItemKey<double>
+static Community.Zabbix.ZabbixItemKeys.Process.MemoryPercent(string? name) -> Community.Zabbix.ZabbixItemKey<double>
+static Community.Zabbix.ZabbixItemKeys.Process.MemoryPercent(string? name, string? user) -> Community.Zabbix.ZabbixItemKey<double>
+static Community.Zabbix.ZabbixItemKeys.Process.MemoryPercent(string? name, string? user, Community.Zabbix.ZabbixProcessMemoryStatistic statistic) -> Community.Zabbix.ZabbixItemKey<double>
+static Community.Zabbix.ZabbixItemKeys.Process.MemoryPercent(string? name, string? user, Community.Zabbix.ZabbixProcessMemoryStatistic statistic, string? commandLine) -> Community.Zabbix.ZabbixItemKey<double>
+static Community.Zabbix.ZabbixItemKeys.Process.Summary() -> Community.Zabbix.ZabbixItemKey<string!>
+static Community.Zabbix.ZabbixItemKeys.Process.Summary(string? name) -> Community.Zabbix.ZabbixItemKey<string!>
+static Community.Zabbix.ZabbixItemKeys.Process.Summary(string? name, string? user) -> Community.Zabbix.ZabbixItemKey<string!>
+static Community.Zabbix.ZabbixItemKeys.Process.ThreadDetails() -> Community.Zabbix.ZabbixItemKey<string!>
+static Community.Zabbix.ZabbixItemKeys.Process.ThreadDetails(string? name) -> Community.Zabbix.ZabbixItemKey<string!>
+static Community.Zabbix.ZabbixItemKeys.Process.ThreadDetails(string? name, string? user) -> Community.Zabbix.ZabbixItemKey<string!>
+static Community.Zabbix.ZabbixItemKeys.Process.ThreadDetails(string? name, string? user, string? commandLine) -> Community.Zabbix.ZabbixItemKey<string!>
 static Community.Zabbix.ZabbixItemKeys.Swap.FreeBytes.get -> Community.Zabbix.ZabbixItemKey<long>
 static Community.Zabbix.ZabbixItemKeys.Swap.FreePercent.get -> Community.Zabbix.ZabbixItemKey<double>
-static Community.Zabbix.ZabbixItemKeys.Swap.InOperations(string? device = null) -> Community.Zabbix.ZabbixItemKey<ulong>
-static Community.Zabbix.ZabbixItemKeys.Swap.InSectors(string? device = null) -> Community.Zabbix.ZabbixItemKey<ulong>
-static Community.Zabbix.ZabbixItemKeys.Swap.OutOperations(string? device = null) -> Community.Zabbix.ZabbixItemKey<ulong>
-static Community.Zabbix.ZabbixItemKeys.Swap.OutSectors(string? device = null) -> Community.Zabbix.ZabbixItemKey<ulong>
+static Community.Zabbix.ZabbixItemKeys.Swap.InOperations() -> Community.Zabbix.ZabbixItemKey<ulong>
+static Community.Zabbix.ZabbixItemKeys.Swap.InOperations(string? device) -> Community.Zabbix.ZabbixItemKey<ulong>
+static Community.Zabbix.ZabbixItemKeys.Swap.InSectors() -> Community.Zabbix.ZabbixItemKey<ulong>
+static Community.Zabbix.ZabbixItemKeys.Swap.InSectors(string? device) -> Community.Zabbix.ZabbixItemKey<ulong>
+static Community.Zabbix.ZabbixItemKeys.Swap.OutOperations() -> Community.Zabbix.ZabbixItemKey<ulong>
+static Community.Zabbix.ZabbixItemKeys.Swap.OutOperations(string? device) -> Community.Zabbix.ZabbixItemKey<ulong>
+static Community.Zabbix.ZabbixItemKeys.Swap.OutSectors() -> Community.Zabbix.ZabbixItemKey<ulong>
+static Community.Zabbix.ZabbixItemKeys.Swap.OutSectors(string? device) -> Community.Zabbix.ZabbixItemKey<ulong>
 static Community.Zabbix.ZabbixItemKeys.Swap.PagesIn.get -> Community.Zabbix.ZabbixItemKey<ulong>
 static Community.Zabbix.ZabbixItemKeys.Swap.PagesOut.get -> Community.Zabbix.ZabbixItemKey<ulong>
 static Community.Zabbix.ZabbixItemKeys.Swap.TotalBytes.get -> Community.Zabbix.ZabbixItemKey<long>
 static Community.Zabbix.ZabbixItemKeys.Swap.UsedBytes.get -> Community.Zabbix.ZabbixItemKey<long>
 static Community.Zabbix.ZabbixItemKeys.Swap.UsedPercent.get -> Community.Zabbix.ZabbixItemKey<double>
-static Community.Zabbix.ZabbixItemKeys.Web.Certificate(string! host, int? port = null, string? address = null) -> Community.Zabbix.ZabbixItemKey<string!>
-static Community.Zabbix.ZabbixItemKeys.Web.Page(string! host, string? path = null, int? port = null) -> Community.Zabbix.ZabbixItemKey<string!>
-static Community.Zabbix.ZabbixItemKeys.Web.PageLoadTime(string! host, string? path = null, int? port = null) -> Community.Zabbix.ZabbixItemKey<System.TimeSpan>
-static Community.Zabbix.ZabbixItemKeys.Web.PageMatch(string! host, string! pattern, string? path = null, int? port = null, int? length = null, string? output = null) -> Community.Zabbix.ZabbixItemKey<string!>
+static Community.Zabbix.ZabbixItemKeys.Web.Certificate(string! host) -> Community.Zabbix.ZabbixItemKey<string!>
+static Community.Zabbix.ZabbixItemKeys.Web.Certificate(string! host, int? port) -> Community.Zabbix.ZabbixItemKey<string!>
+static Community.Zabbix.ZabbixItemKeys.Web.Certificate(string! host, int? port, string? address) -> Community.Zabbix.ZabbixItemKey<string!>
+static Community.Zabbix.ZabbixItemKeys.Web.Page(string! host) -> Community.Zabbix.ZabbixItemKey<string!>
+static Community.Zabbix.ZabbixItemKeys.Web.Page(string! host, string? path) -> Community.Zabbix.ZabbixItemKey<string!>
+static Community.Zabbix.ZabbixItemKeys.Web.Page(string! host, string? path, int? port) -> Community.Zabbix.ZabbixItemKey<string!>
+static Community.Zabbix.ZabbixItemKeys.Web.PageLoadTime(string! host) -> Community.Zabbix.ZabbixItemKey<System.TimeSpan>
+static Community.Zabbix.ZabbixItemKeys.Web.PageLoadTime(string! host, string? path) -> Community.Zabbix.ZabbixItemKey<System.TimeSpan>
+static Community.Zabbix.ZabbixItemKeys.Web.PageLoadTime(string! host, string? path, int? port) -> Community.Zabbix.ZabbixItemKey<System.TimeSpan>
+static Community.Zabbix.ZabbixItemKeys.Web.PageMatch(string! host, string! pattern) -> Community.Zabbix.ZabbixItemKey<string!>
+static Community.Zabbix.ZabbixItemKeys.Web.PageMatch(string! host, string! pattern, string? path) -> Community.Zabbix.ZabbixItemKey<string!>
+static Community.Zabbix.ZabbixItemKeys.Web.PageMatch(string! host, string! pattern, string? path, int? port) -> Community.Zabbix.ZabbixItemKey<string!>
+static Community.Zabbix.ZabbixItemKeys.Web.PageMatch(string! host, string! pattern, string? path, int? port, int? length) -> Community.Zabbix.ZabbixItemKey<string!>
+static Community.Zabbix.ZabbixItemKeys.Web.PageMatch(string! host, string! pattern, string? path, int? port, int? length, string? output) -> Community.Zabbix.ZabbixItemKey<string!>
 static Community.Zabbix.ZabbixItemsBuilderExtensions.AddItems<TBuilder>(this TBuilder builder, Community.Zabbix.ZabbixItemProvider! provider) -> TBuilder
 static Community.Zabbix.ZabbixItemsBuilderExtensions.AddItems<TBuilder>(this TBuilder builder, System.Func<System.IServiceProvider!, Community.Zabbix.ZabbixItemProvider!>! factory) -> TBuilder
 static Community.Zabbix.ZabbixItemsBuilderExtensions.AddItems<TProvider>(this Community.Zabbix.IZabbixItemsBuilder! builder) -> Community.Zabbix.IZabbixItemsBuilder!

@@ -24,9 +24,15 @@ public sealed class ZabbixFileSystemItems : ZabbixItemProvider, IDisposable
     private readonly ZabbixItemCollector? _owned;
     private readonly ZabbixHostFiles _files;
 
+    /// <summary>The file system keys of the host this process runs on, on the system clock.</summary>
+    public ZabbixFileSystemItems()
+        : this(time: null)
+    {
+    }
+
     /// <summary>The file system keys of the host this process runs on.</summary>
-    /// <param name="time">The clock the block devices' per-second types sample on; the system clock by default.</param>
-    public ZabbixFileSystemItems(TimeProvider? time = null)
+    /// <param name="time">The clock the block devices' per-second types sample on; the system clock when null.</param>
+    public ZabbixFileSystemItems(TimeProvider? time)
         : this(ZabbixHostFiles.Host, time ?? TimeProvider.System)
     {
     }

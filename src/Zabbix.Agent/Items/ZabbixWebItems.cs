@@ -31,9 +31,15 @@ public sealed class ZabbixWebItems : ZabbixItemProvider
     private readonly ZabbixItemSet _set = new();
     private readonly TimeProvider _time;
 
+    /// <summary>The web keys, on the system clock.</summary>
+    public ZabbixWebItems()
+        : this(time: null)
+    {
+    }
+
     /// <summary>The web keys.</summary>
-    /// <param name="time">The clock <c>web.page.perf</c> times a page on and certificates are checked against; the system clock by default.</param>
-    public ZabbixWebItems(TimeProvider? time = null)
+    /// <param name="time">The clock <c>web.page.perf</c> times a page on and certificates are checked against; the system clock when null.</param>
+    public ZabbixWebItems(TimeProvider? time)
     {
         _time = time ?? TimeProvider.System;
         _set.Add("web.page.get", "A web page, its headers and body", (key, token) => PageAsync(key, 3, token), "web.page.get[localhost,,80]")

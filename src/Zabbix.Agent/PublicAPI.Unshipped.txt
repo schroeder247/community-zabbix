@@ -72,20 +72,26 @@ Community.Zabbix.ZabbixSendProgress.Outcome.get -> Community.Zabbix.ZabbixSendOu
 Community.Zabbix.ZabbixSendProgress.Outcome.init -> void
 Community.Zabbix.ZabbixSendProgress.ZabbixSendProgress() -> void
 Community.Zabbix.Items.ZabbixFileItems
-Community.Zabbix.Items.ZabbixFileItems.ZabbixFileItems(System.TimeProvider? time = null) -> void
+Community.Zabbix.Items.ZabbixFileItems.ZabbixFileItems() -> void
+Community.Zabbix.Items.ZabbixFileItems.ZabbixFileItems(System.TimeProvider? time) -> void
 Community.Zabbix.Items.ZabbixFileSystemItems
 Community.Zabbix.Items.ZabbixFileSystemItems.Dispose() -> void
-Community.Zabbix.Items.ZabbixFileSystemItems.ZabbixFileSystemItems(System.TimeProvider? time = null) -> void
+Community.Zabbix.Items.ZabbixFileSystemItems.ZabbixFileSystemItems() -> void
+Community.Zabbix.Items.ZabbixFileSystemItems.ZabbixFileSystemItems(System.TimeProvider? time) -> void
 Community.Zabbix.Items.ZabbixNetworkItems
-Community.Zabbix.Items.ZabbixNetworkItems.ZabbixNetworkItems(System.TimeProvider? time = null) -> void
+Community.Zabbix.Items.ZabbixNetworkItems.ZabbixNetworkItems() -> void
+Community.Zabbix.Items.ZabbixNetworkItems.ZabbixNetworkItems(System.TimeProvider? time) -> void
 Community.Zabbix.Items.ZabbixProcessItems
 Community.Zabbix.Items.ZabbixProcessItems.Dispose() -> void
-Community.Zabbix.Items.ZabbixProcessItems.ZabbixProcessItems(System.TimeProvider? time = null) -> void
+Community.Zabbix.Items.ZabbixProcessItems.ZabbixProcessItems() -> void
+Community.Zabbix.Items.ZabbixProcessItems.ZabbixProcessItems(System.TimeProvider? time) -> void
 Community.Zabbix.Items.ZabbixSystemItems
 Community.Zabbix.Items.ZabbixSystemItems.Dispose() -> void
-Community.Zabbix.Items.ZabbixSystemItems.ZabbixSystemItems(System.TimeProvider? time = null) -> void
+Community.Zabbix.Items.ZabbixSystemItems.ZabbixSystemItems() -> void
+Community.Zabbix.Items.ZabbixSystemItems.ZabbixSystemItems(System.TimeProvider? time) -> void
 Community.Zabbix.Items.ZabbixWebItems
-Community.Zabbix.Items.ZabbixWebItems.ZabbixWebItems(System.TimeProvider? time = null) -> void
+Community.Zabbix.Items.ZabbixWebItems.ZabbixWebItems() -> void
+Community.Zabbix.Items.ZabbixWebItems.ZabbixWebItems(System.TimeProvider? time) -> void
 Community.Zabbix.IZabbixActiveAgentBuilder
 Community.Zabbix.IZabbixActiveAgentBuilder.Name.get -> string!
 Community.Zabbix.IZabbixActiveAgentBuilder.Services.get -> Microsoft.Extensions.DependencyInjection.IServiceCollection!

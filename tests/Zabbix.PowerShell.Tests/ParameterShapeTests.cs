@@ -395,9 +395,8 @@ public sealed class ParameterShapeTests
         // group by the string it creates it under, the API's value beside a shell value of the same word (-Port and
         // -InterfacePort are the API's ZabbixPort, which takes a {$MACRO}, where an agent's or a proxy's listening
         // port, and the port Initialize-ZbxAgentHost reads from it, is a number; -Timeout is the API's ZabbixDuration
-        // beside the TimeSpan a command waits; -Key is an item key everywhere but New-ZbxNetworkDiscoveryCheck's, an SNMP
-        // OID or a key by the check's type, and a handler's name is -KeyName; -Address is the API's
-        // text, an address or a DNS name, beside the IPAddress a listener binds), and a list parameter's singular
+        // beside the TimeSpan a command waits; -Address is the API's text, an address or a DNS name, beside the IPAddress
+        // a listener binds), and a list parameter's singular
         // beside another object's scalar of the same word (-Macro: a host's macros, a user macro's name; -Highlight: a
         // map link's highlights, a map's highlight flag).
         string[] reviewed =
@@ -419,7 +418,6 @@ public sealed class ParameterShapeTests
             "InputObject: PSObject, String",
             "Interface: Record, Reference",
             "InterfacePort: Int32, ZabbixPort",
-            "Key: String, ZabbixItemKey",
             "Macro: Record, String",
             "ManualInput: Boolean, String",
             "Parameter: Object, Record",

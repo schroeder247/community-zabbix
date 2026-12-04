@@ -7,22 +7,22 @@ New-ZbxNetworkDiscoveryCheck -Type Icmp
 #endregion
 
 #region Build an agent check that identifies the device
-# -Key is the item key the agent answers; -Unique 1 makes this check's value decide whether two discovered devices
+# -CheckKey is the item key the agent answers; -Unique 1 makes this check's value decide whether two discovered devices
 # are the same host (uniq). -Ports is the agent's port, or a list or range of ports.
-New-ZbxNetworkDiscoveryCheck -Type ZabbixAgent -Key 'system.hostname' -Ports 10050 -Unique 1
+New-ZbxNetworkDiscoveryCheck -Type ZabbixAgent -CheckKey 'system.hostname' -Ports 10050 -Unique 1
 #endregion
 
 #region Build an SNMPv2c check and a TCP port check
-# An SNMP check's -Key is the OID it reads, and -SnmpCommunity its community (a macro works as well as a literal);
+# An SNMP check's -CheckKey is the OID it reads, and -SnmpCommunity its community (a macro works as well as a literal);
 # -Ports on a TCP check lists the ports to probe.
-New-ZbxNetworkDiscoveryCheck -Type SnmpV2c -Key '1.3.6.1.2.1.1.5.0' -SnmpCommunity '{$SNMP_COMMUNITY}' -Ports 161
+New-ZbxNetworkDiscoveryCheck -Type SnmpV2c -CheckKey '1.3.6.1.2.1.1.5.0' -SnmpCommunity '{$SNMP_COMMUNITY}' -Ports 161
 New-ZbxNetworkDiscoveryCheck -Type Tcp -Ports '22,80,443'
 #endregion
 
 #region Build an SNMPv3 check
 # The check names the SNMPv3 user, its security level and its protocols. Its passphrases are not part of it, so the
 # hashtable never holds them: New-ZbxNetworkDiscoveryRule and Set-ZbxNetworkDiscoveryRule take them as SecureStrings.
-New-ZbxNetworkDiscoveryCheck -Type SnmpV3 -Key '1.3.6.1.2.1.1.5.0' -Ports 161 -Snmpv3SecurityName 'monitor' `
+New-ZbxNetworkDiscoveryCheck -Type SnmpV3 -CheckKey '1.3.6.1.2.1.1.5.0' -Ports 161 -Snmpv3SecurityName 'monitor' `
     -Snmpv3SecurityLevel AuthenticationAndPrivacy -Snmpv3AuthenticationProtocol Sha256 -Snmpv3PrivacyProtocol Aes128
 #endregion
 
@@ -31,7 +31,7 @@ New-ZbxNetworkDiscoveryCheck -Type SnmpV3 -Key '1.3.6.1.2.1.1.5.0' -Ports 161 -S
 # disabled here, so the server does not scan the range yet.
 $checks = @(
     New-ZbxNetworkDiscoveryCheck -Type Icmp
-    New-ZbxNetworkDiscoveryCheck -Type ZabbixAgent -Key 'system.hostname' -Ports 10050 -Unique 1
+    New-ZbxNetworkDiscoveryCheck -Type ZabbixAgent -CheckKey 'system.hostname' -Ports 10050 -Unique 1
 )
 New-ZbxNetworkDiscoveryRule -Name 'Local network' -IPRange '192.0.2.1-254' -Check $checks -Status Disabled | Out-Null
 Get-ZbxNetworkDiscoveryRule -Name 'Local network' -SelectNetworkDiscoveryChecks |

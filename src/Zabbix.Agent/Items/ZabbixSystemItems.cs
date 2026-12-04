@@ -38,9 +38,15 @@ public sealed partial class ZabbixSystemItems : ZabbixItemProvider, IDisposable
     private readonly ZabbixHostFiles _files;
     private readonly TimeProvider _time;
 
+    /// <summary>The system keys of the host this process runs on, on the system clock.</summary>
+    public ZabbixSystemItems()
+        : this(time: null)
+    {
+    }
+
     /// <summary>The system keys of the host this process runs on.</summary>
-    /// <param name="time">The clock <c>system.localtime</c> and <c>system.boottime</c> read and <c>system.cpu.util</c> samples on; the system clock by default.</param>
-    public ZabbixSystemItems(TimeProvider? time = null)
+    /// <param name="time">The clock <c>system.localtime</c> and <c>system.boottime</c> read and <c>system.cpu.util</c> samples on; the system clock when null.</param>
+    public ZabbixSystemItems(TimeProvider? time)
         : this(ZabbixHostFiles.Host, time ?? TimeProvider.System)
     {
     }

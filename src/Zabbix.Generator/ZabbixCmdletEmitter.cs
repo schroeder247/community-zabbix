@@ -1263,7 +1263,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         string summary = ownerTemplate is not null
             ? "The host that owns the " + (HelpOf(serviceObject!)?.Noun ?? Prose(_entityByObject[serviceObject!].Noun)) + "."
             : Doc(DocSentences.Field(field.Summary, field.Name, field.Wire), field.Wire);
-        string cmdletProperty = CmdletPropertyName(serviceObject, field, update);
+        string cmdletProperty = builder is not null ? BuilderPropertyName(builder, field) : CmdletPropertyName(serviceObject, field, update);
         bool renames = update && Renames(serviceObject, field);
         code.Append("    /// <summary>");
         if (renames) code.Append("Renames the ").Append(HelpOf(serviceObject!)?.Noun ?? Prose(_entityByObject[serviceObject!].Noun)).Append(" to this name. ");
@@ -1659,7 +1659,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
             // decoded SecureString would sit in clear (decisions.md, "secrets are SecureString", decoded only at the point of
             // use). The owner's New- and Set- take it instead (cmdlets.objects.<object>.nestedSecrets).
             List<(FieldDescription Field, ParamInfo Info)> parameters = [.. record.Fields.Select(f => (f, Param(f, record.Name))).Where(p => p.Item2 is { Secret: false }).Select(p => (p.f, p.Item2!))];
-            EmitBuilderHelp(code, concept, noun, use, what, [.. parameters.Where(p => Array.IndexOf(positional, p.Field.Wire) >= 0).OrderBy(p => Array.IndexOf(positional, p.Field.Wire)).Select(p => CmdletPropertyName(null, p.Field))]);
+            EmitBuilderHelp(code, concept, noun, use, what, [.. parameters.Where(p => Array.IndexOf(positional, p.Field.Wire) >= 0).OrderBy(p => Array.IndexOf(positional, p.Field.Wire)).Select(p => BuilderPropertyName(builder, p.Field))]);
             code.Append("[global::System.Management.Automation.Cmdlet(global::System.Management.Automation.VerbsCommon.New, \"Zbx").Append(concept).Append("\")]\n");
             code.Append("[global::System.Management.Automation.OutputType(typeof(global::System.Collections.Hashtable))]\n");
             code.Append(GeneratedCode).Append("public sealed class NewZbx").Append(concept).Append("Command : ZabbixCmdlet\n{\n");
@@ -1679,16 +1679,21 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
             // not bind the ulong. Only the bound fields are kept: a required member's placeholder below never leaves.
             code.Append("        var record = new ").Append(recordType).Append("\n        {\n");
             foreach ((FieldDescription field, ParamInfo info) in parameters)
-                Obsolete(code, field).Append("            ").Append(field.Name).Append(" = ").Append(BuilderValue(field, info, CmdletPropertyName(null, field))).Append(",\n").Append(Restored(field));
+                Obsolete(code, field).Append("            ").Append(field.Name).Append(" = ").Append(BuilderValue(field, info, BuilderPropertyName(builder, field))).Append(",\n").Append(Restored(field));
             code.Append("        };\n");
             code.Append("        string?[] bound =\n        [\n");
             foreach ((FieldDescription field, ParamInfo _) in parameters)
-                code.Append("            ").Append(CmdletPropertyName(null, field)).Append(" is null ? null : ").Append(Lit(field.Wire)).Append(",\n");
+                code.Append("            ").Append(BuilderPropertyName(builder, field)).Append(" is null ? null : ").Append(Lit(field.Wire)).Append(",\n");
             code.Append("        ];\n");
             code.Append("        WriteObject(global::Community.Zabbix.PowerShell.ZabbixJsonShape.ToWireTable(record, Contract, bound));\n    }\n}\n\n");
         }
         return code.ToString();
     }
+
+    // A builder's parameter is named for its record's member, unless the description names it (cmdlets.builders.parameterNames):
+    // a name keeps one type across the modules, so a field whose member name is another type's elsewhere takes its own.
+    private string BuilderPropertyName(BuilderDescription builder, FieldDescription field)
+        => builder.ParameterNames.FirstOrDefault(named => named.Wire == field.Wire)?.Parameter ?? CmdletPropertyName(null, field);
 
     // One builder parameter as its record member's value. As Assign, minus what a builder does not have: no server to
     // resolve a reference's name through (ZabbixReference.RequireId refuses one), no -AdditionalProperty to supply a required

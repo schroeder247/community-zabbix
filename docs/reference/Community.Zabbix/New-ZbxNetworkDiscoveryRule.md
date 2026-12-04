@@ -40,7 +40,7 @@ New-ZbxNetworkDiscoveryRule -Name 'Local network' -IPRange '192.0.2.1-254' -Dela
 ```powershell
 $checks = @(
     New-ZbxNetworkDiscoveryCheck -Type Icmp
-    New-ZbxNetworkDiscoveryCheck -Type ZabbixAgent -Key 'system.hostname' -Ports 10050 -Unique 1
+    New-ZbxNetworkDiscoveryCheck -Type ZabbixAgent -CheckKey 'system.hostname' -Ports 10050 -Unique 1
     New-ZbxNetworkDiscoveryCheck -Type Tcp -Ports '22,443'
 )
 New-ZbxNetworkDiscoveryRule -Name 'Local network' -IPRange '192.0.2.0/24' -Check $checks -ConcurrencyMax 10 -Status Disabled |
@@ -56,7 +56,7 @@ Each check is one kind of probe; -Unique 1 on one of them decides when two devic
 ```powershell
 $null = New-ZbxProxy -Name 'proxy-01' -OperatingMode Active
 New-ZbxNetworkDiscoveryRule -Name 'Office printers' -IPRange '192.0.2.100-120' -Proxy 'proxy-01' -Status Disabled `
-    -Check (New-ZbxNetworkDiscoveryCheck -Type SnmpV2c -Key '1.3.6.1.2.1.1.1.0' -SnmpCommunity '{$SNMP_COMMUNITY}' -Ports 161) |
+    -Check (New-ZbxNetworkDiscoveryCheck -Type SnmpV2c -CheckKey '1.3.6.1.2.1.1.1.0' -SnmpCommunity '{$SNMP_COMMUNITY}' -Ports 161) |
     Select-Object Name, IPRange, ProxyId
 ```
 
@@ -67,7 +67,7 @@ New-ZbxNetworkDiscoveryRule -Name 'Office printers' -IPRange '192.0.2.100-120' -
 ```powershell
 $auth = ConvertTo-SecureString 'auth-passphrase' -AsPlainText -Force
 $priv = ConvertTo-SecureString 'priv-passphrase' -AsPlainText -Force
-$switch = New-ZbxNetworkDiscoveryCheck -Type SnmpV3 -Key '1.3.6.1.2.1.1.5.0' -Ports 161 -Snmpv3SecurityName 'monitor' `
+$switch = New-ZbxNetworkDiscoveryCheck -Type SnmpV3 -CheckKey '1.3.6.1.2.1.1.5.0' -Ports 161 -Snmpv3SecurityName 'monitor' `
     -Snmpv3SecurityLevel AuthenticationAndPrivacy -Snmpv3AuthenticationProtocol Sha256 -Snmpv3PrivacyProtocol Aes128
 New-ZbxNetworkDiscoveryRule -Name 'Office switches' -IPRange '192.0.2.200-220' -Check $switch -Status Disabled `
     -Snmpv3AuthenticationPassphrase $auth -Snmpv3PrivacyPassphrase $priv |

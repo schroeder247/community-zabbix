@@ -63197,7 +63197,10 @@
     ],
     "noun": "network discovery check",
     "use": "the -Check of New-ZbxNetworkDiscoveryRule and Set-ZbxNetworkDiscoveryRule",
-    "what": "A check is one probe a network discovery rule runs on each address: ICMP ping, a service port such as SSH or HTTP, a Zabbix agent key or an SNMP OID. An SNMPv3 check's passphrases are not part of it: the rule's own command takes them."
+    "what": "A check is one probe a network discovery rule runs on each address: ICMP ping, a service port such as SSH or HTTP, a Zabbix agent key or an SNMP OID. An SNMPv3 check's passphrases are not part of it: the rule's own command takes them.",
+    "parameterNames": {
+     "key_": "CheckKey"
+    }
    },
    {
     "concept": "ServiceProblemTag",
