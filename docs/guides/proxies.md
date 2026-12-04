@@ -353,7 +353,7 @@ The `Community.Zabbix.Proxy` module runs a proxy as a session, kept under its `-
 
 ```powershell
 Start-ZbxPassiveProxy -Name 'dmz-proxy' -AllowedPeer '10.0.0.0/24' -Version '7.4'
-Get-ZbxPassiveProxyStatus -Name 'dmz-proxy'
+Get-ZbxPassiveProxy -Name 'dmz-proxy'
 Stop-ZbxPassiveProxy -Name 'dmz-proxy'
 ```
 

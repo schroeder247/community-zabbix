@@ -39,18 +39,18 @@ public sealed class UnpublishZbxAgentHostCommand : ZabbixAgentHostCommand
     /// <inheritdoc/>
     protected override void ProcessRecord()
     {
-        if (!TryGetSession(out ZabbixAgentSession session)) return;
+        ZabbixAgentSession session = Session;
         if (!TryGetRecord(session, out ZabbixAgentHostRecord? record)) return;
         if (Stale)
         {
             List<KeyValuePair<string, ulong>> stale = [.. ZabbixAgentHostProvisioning.StaleItems(record, session.ProvisionedKeys)
                 .Where(item => ShouldProcessUnlessForced($"item '{item.Key}' ({item.Value}) on host '{record.HostName}'", "Remove stale agent host item", Force))];
-            if (stale.Count > 0) TryRun(cancellationToken => ZabbixAgentHostProvisioning.RemoveItemsAsync(ZabbixClient, record, stale, cancellationToken), Session);
+            if (stale.Count > 0) TryRun(cancellationToken => ZabbixAgentHostProvisioning.RemoveItemsAsync(ZabbixClient, record, stale, cancellationToken), session.Name);
             return;
         }
         if (!ShouldProcessUnlessForced(record.HostName, "Unpublish agent host", Force)) return;
 
-        if (TryRun(cancellationToken => ZabbixAgentHostProvisioning.ClearAsync(ZabbixClient, record, cancellationToken), Session))
+        if (TryRun(cancellationToken => ZabbixAgentHostProvisioning.ClearAsync(ZabbixClient, record, cancellationToken), session.Name))
             session.HostRecord = null;
     }
 }

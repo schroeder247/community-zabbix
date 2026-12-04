@@ -21,7 +21,7 @@ do {
 # proc.num) and pushes the values, in the background of this runspace, until Stop-ZbxActiveAgent or the runspace
 # closes. -Name is only the session's local name; -KeyRule limits the keys it answers, as on Start-ZbxPassiveAgent.
 Start-ZbxActiveAgent -Name 'web-agent' -Hostname 'web-01' -Server 'zabbix.example:10051'
-Get-ZbxActiveAgentStatus -Name 'web-agent' | Select-Object Name, Kind, Started
+Get-ZbxActiveAgent -Name 'web-agent' | Select-Object Name, Kind, Started
 Stop-ZbxActiveAgent -Name 'web-agent'
 #endregion
 
@@ -71,7 +71,7 @@ Stop-ZbxActiveAgent -Name 'web-agent'
 Start-ZbxActiveAgent -Name 'web-agent' -Hostname 'web-01' -Server 'zabbix.example:10051'
 try {
     Start-Sleep -Seconds 6
-    $status = (Get-ZbxActiveAgentStatus -Name 'web-agent').AgentStatus
+    $status = (Get-ZbxActiveAgent -Name 'web-agent').AgentStatus
     'Delivered {0} value(s), {1} rejected' -f $status.DeliveredCount, $status.RejectedCount
 }
 finally {

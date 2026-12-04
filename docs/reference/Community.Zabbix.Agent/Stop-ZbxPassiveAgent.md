@@ -13,7 +13,7 @@ Stop-ZbxPassiveAgent [-Name] <string> [-WhatIf] [-Confirm] [<CommonParameters>]
 
 ## DESCRIPTION
 
-The Stop-ZbxPassiveAgent cmdlet stops the passive agent session named in -Name, or each session piped from Get-ZbxPassiveAgentStatus: it closes the listener, frees the port, and removes the session from the runspace. A session also stops when the runspace closes. -WhatIf shows which session it would stop, and it writes nothing.
+The Stop-ZbxPassiveAgent cmdlet stops the passive agent session named in -Name, or each session piped from Get-ZbxPassiveAgent: it closes the listener, frees the port, and removes the session from the runspace. A session also stops when the runspace closes. -WhatIf shows which session it would stop, and it writes nothing.
 
 ## EXAMPLES
 
@@ -22,7 +22,7 @@ The Stop-ZbxPassiveAgent cmdlet stops the passive agent session named in -Name, 
 ```powershell
 Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-01' -AllowedPeer '127.0.0.1' -Port 30150
 Stop-ZbxPassiveAgent -Name 'web-agent'
-@(Get-ZbxPassiveAgentStatus).Count
+@(Get-ZbxPassiveAgent).Count
 ```
 
 Closes the session's listener (the port is free again) and disposes the session.
@@ -32,11 +32,11 @@ Closes the session's listener (the port is free again) and disposes the session.
 ```powershell
 Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-01' -AllowedPeer '127.0.0.1' -Port 30150
 Start-ZbxPassiveAgent -Name 'db-agent' -Hostname 'db-01' -AllowedPeer '127.0.0.1' -Port 30151
-Get-ZbxPassiveAgentStatus | Stop-ZbxPassiveAgent
-@(Get-ZbxPassiveAgentStatus).Count
+Get-ZbxPassiveAgent | Stop-ZbxPassiveAgent
+@(Get-ZbxPassiveAgent).Count
 ```
 
-Get-ZbxPassiveAgentStatus writes each running session; Stop-ZbxPassiveAgent binds its Name from the pipeline.
+Get-ZbxPassiveAgent writes each running session; Stop-ZbxPassiveAgent binds its Name from the pipeline.
 
 ### Example 3: Preview a stop with -WhatIf
 
@@ -52,7 +52,7 @@ Stop-ZbxPassiveAgent -Name 'web-agent'
 
 ### -Name
 
-The session's name (the -Name it was started with).
+The session's name (Start-ZbxPassiveAgent's -Name), or the session, piped or given.
 
 | | |
 | --- | --- |

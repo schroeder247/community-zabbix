@@ -8,12 +8,12 @@ Unregisters the scriptblocks that answer item keys on a running agent session.
 ## SYNTAX
 
 ```
-Unregister-ZbxAgentHandler [-Session] <string> [-Key] <string[]> [-Force] [-WhatIf] [-Confirm] [<CommonParameters>]
+Unregister-ZbxAgentHandler [-Session] <ZabbixAgentSession> [-Key] <string[]> [-Force] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-The Unregister-ZbxAgentHandler cmdlet removes the scriptblock Register-ZbxAgentHandler, Register-ZbxActiveAgentHandler or Register-ZbxPassiveAgentHandler registered for each -Key on the agent session named in -Session. A key whose scriptblock replaced a built-in, bundled or plugin key of the same name is answered by that key again, and any other key is no longer answered. A key no scriptblock was registered for is an error. It writes nothing.
+The Unregister-ZbxAgentHandler cmdlet removes the scriptblock Register-ZbxAgentHandler registered for each -Key on the agent session given in -Session, as the session object or its name. A key whose scriptblock replaced a built-in, bundled or plugin key of the same name is answered by that key again, and any other key is no longer answered. A key no scriptblock was registered for is an error. It writes nothing.
 
 ## EXAMPLES
 
@@ -62,11 +62,11 @@ A binding from New-ZbxAgentHandler binds -Key by property name, so the catalogue
 
 ### -Session
 
-The running agent session's name (Start-ZbxActiveAgent/Start-ZbxPassiveAgent's -Name).
+The running agent session, active or passive: the session object, or its name (Start-ZbxActiveAgent's or Start-ZbxPassiveAgent's -Name). A name no session has fails the binding.
 
 | | |
 | --- | --- |
-| Type | `string` |
+| Type | `ZabbixAgentSession` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | True |

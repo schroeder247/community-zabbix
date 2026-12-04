@@ -11,15 +11,15 @@ namespace Community.Zabbix.PowerShell.Commands;
 
 /// <summary>
 /// Represents an active or passive agent kept running as a session in the runspace. It is
-/// started by <c>Start-ZbxActiveAgent</c>/<c>Start-ZbxPassiveAgent</c>, found by <c>Get-ZbxActiveAgentStatus</c>/
-/// <c>Get-ZbxPassiveAgentStatus</c>, stopped by <c>Stop-ZbxActiveAgent</c>/<c>Stop-ZbxPassiveAgent</c> — or when the
+/// started by <c>Start-ZbxActiveAgent</c>/<c>Start-ZbxPassiveAgent</c>, found by <c>Get-ZbxActiveAgent</c>/
+/// <c>Get-ZbxPassiveAgent</c>, stopped by <c>Stop-ZbxActiveAgent</c>/<c>Stop-ZbxPassiveAgent</c> — or when the
 /// runspace closes. It builds the SDK's <see cref="ZabbixActiveAgent"/> or <see cref="ZabbixPassiveAgent"/> with its builder,
 /// as an application does (<see cref="ZabbixSessionHost"/>), on the module's logging, bridged to this session's own
 /// <see cref="ZabbixPowerShellLoggerProvider"/> (flushed by every command that touches the session, as
 /// <see cref="ZabbixConnection"/> flushes its own). A scriptblock goes into the agent's <c>Items</c>, so one registered
 /// after the start is answered from the next check on.
 /// </summary>
-public sealed class ZabbixAgentSession : IZabbixSession, IZabbixLoggedSession
+public sealed class ZabbixAgentSession : IZabbixSessionKind<ZabbixAgentSession>, IZabbixLoggedSession
 {
     private readonly ZabbixSessionHost _host;
     private readonly ZabbixItemDictionary _handlers;
@@ -54,8 +54,7 @@ public sealed class ZabbixAgentSession : IZabbixSession, IZabbixLoggedSession
 
     /// <summary>
     /// The keys this session answers: the built-in keys plus every scriptblock registered on it through
-    /// <see cref="RegisterHandler(string, ScriptBlock, IReadOnlyList{object})"/> (<c>Register-ZbxAgentHandler</c> and its kind-checked
-    /// wrappers). The same instance the host reads live on every check, so a registration takes effect on the
+    /// <see cref="RegisterHandler(string, ScriptBlock, IReadOnlyList{object})"/> (<c>Register-ZbxAgentHandler</c>). The same instance the host reads live on every check, so a registration takes effect on the
     /// session's very next dispatch.
     /// </summary>
     internal ZabbixItemDictionary Handlers => _handlers;
@@ -191,6 +190,19 @@ public sealed class ZabbixAgentSession : IZabbixSession, IZabbixLoggedSession
 
     /// <inheritdoc/>
     public string Name { get; }
+
+    /// <summary>The session's name, so the object binds where a name goes and reads as its name in a string.</summary>
+    /// <returns><see cref="Name"/>.</returns>
+    public override string ToString() => Name;
+
+    /// <inheritdoc/>
+    static string IZabbixSessionKind<ZabbixAgentSession>.Kind => "agent";
+
+    // The two kinds share this type: a command named for one kind (Stop-ZbxPassiveAgent) is offered that kind's
+    // sessions, a command for either (Register-ZbxAgentHandler) both.
+    static bool IZabbixSessionKind<ZabbixAgentSession>.Offers(ZabbixAgentSession session, string commandName)
+        => commandName.Contains("PassiveAgent", StringComparison.OrdinalIgnoreCase) ? session.Kind == ZabbixAgentKind.Passive
+            : !commandName.Contains("ActiveAgent", StringComparison.OrdinalIgnoreCase) || session.Kind == ZabbixAgentKind.Active;
 
     /// <summary>The agent the session runs: active or passive.</summary>
     public ZabbixAgentKind Kind { get; }

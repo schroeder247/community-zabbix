@@ -99,7 +99,7 @@ In PowerShell, `Test-ZbxAgentItem` answers a bundled key without a session, and 
 them:
 
 ```powershell
-Register-ZbxPassiveAgentHandler -Session 'web-agent' -Key 'app.disk.alarm' -ScriptBlock {
+Register-ZbxAgentHandler -Session 'web-agent' -Key 'app.disk.alarm' -ScriptBlock {
     if ([double](Test-ZbxAgentItem -Key 'vfs.fs.size[/,pused]' -Raw) -gt 90) { 1 } else { 0 }
 }
 ```

@@ -43,5 +43,5 @@ New-ZbxProxyHistoryItem -ItemId $item.ItemId -Value 'The status file is missing.
 # The entries are what Send-ZbxProxyData -History pushes, and what New-ZbxProxyData -History wraps for inspection.
 $item = Get-ZbxItem -Host 'web-01' | Where-Object Key -eq 'app.requests'
 $history = 1..3 | ForEach-Object { New-ZbxProxyHistoryItem -ItemId $item.ItemId -Value $_ }
-(New-ZbxProxyData -ProxyName 'proxy-01' -Session ([guid]::NewGuid().ToString('N')) -History $history).History.Count
+(New-ZbxProxyData -ProxyName 'proxy-01' -SessionToken ([guid]::NewGuid().ToString('N')) -History $history).History.Count
 #endregion

@@ -9,6 +9,12 @@ namespace Community.Zabbix.PowerShell.Commands;
 [Cmdlet(VerbsCommon.Clear, "ZbxPassiveProxyLog", SupportsShouldProcess = true)]
 public sealed class ClearZbxPassiveProxyLogCommand : ZabbixClearSessionLogCmdlet
 {
+    /// <summary>The session's name (<c>Start-ZbxPassiveProxy</c>'s <c>-Name</c>), or the session, piped or given.</summary>
+    [Parameter(Mandatory = true, Position = 0, ValueFromPipeline = true, ValueFromPipelineByPropertyName = true)]
+    [ValidateNotNullOrWhiteSpace]
+    [ZabbixSessionCompleter<ZabbixPassiveProxySession>]
+    public override string Name { get; set; } = null!;
+
     private protected override string SessionKind => "passive proxy";
 
     private protected override string NotFoundErrorId => "ZabbixPassiveProxyNotFound";

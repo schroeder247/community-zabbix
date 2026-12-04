@@ -126,7 +126,7 @@ public sealed class AgentHostCommandsTests
         shell.Invoke("Start-ZbxPassiveAgent probe web-01 127.0.0.1 -Port 0 -Confirm:$false");
         try
         {
-            shell.Invoke("Register-ZbxPassiveAgentHandler probe -Key 'app.health' -ScriptBlock { 'ok' }");
+            shell.Invoke("Register-ZbxAgentHandler probe -Key 'app.health' -ScriptBlock { 'ok' }");
             Run run = shell.Invoke("Initialize-ZbxAgentHost probe -Confirm:$false" + valueType);
 
             Assert.Empty(run.Errors);
@@ -440,7 +440,7 @@ public sealed class AgentHostCommandsTests
     }
 
     [Fact]
-    public async Task Initialize_ZbxAgentHost_of_an_unknown_session_is_one_non_terminating_error()
+    public async Task Initialize_ZbxAgentHost_of_an_unknown_session_is_one_binding_error()
     {
         await using FakeZabbix server = await FakeZabbix.StartAsync();
         using Shell shell = Shell.Open();
@@ -448,7 +448,7 @@ public sealed class AgentHostCommandsTests
 
         Run run = shell.Invoke("Initialize-ZbxAgentHost nope -Confirm:$false");
 
-        Assert.Contains("ZabbixAgentNotFound", Assert.Single(run.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
+        Assert.Contains("ParameterArgumentTransformationError", Assert.Single(run.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
     }
 
     [Fact]

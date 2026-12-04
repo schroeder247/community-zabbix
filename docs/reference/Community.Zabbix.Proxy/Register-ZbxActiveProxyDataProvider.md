@@ -8,7 +8,7 @@ Registers a scriptblock that supplies values for each upload of a running active
 ## SYNTAX
 
 ```
-Register-ZbxActiveProxyDataProvider [-Session] <string> [-ScriptBlock] <ScriptBlock> [-ArgumentList <object[]>] [-PassThru] [<CommonParameters>]
+Register-ZbxActiveProxyDataProvider [-Session] <ZabbixActiveProxySession> [-ScriptBlock] <ScriptBlock> [-ArgumentList <object[]>] [-PassThru] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -71,11 +71,11 @@ The scriptblock runs from its text alone, so what it needs from this script come
 
 ### -Session
 
-The running session's name: Start-ZbxActiveProxy's or Start-ZbxPassiveProxy's -Name.
+The running active-proxy session: the session object, or its name (Start-ZbxActiveProxy's -Name). A name no session has fails the binding.
 
 | | |
 | --- | --- |
-| Type | `string` |
+| Type | `ZabbixActiveProxySession` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | True |

@@ -40,7 +40,7 @@ Stop-ZbxPassiveAgent -Name 'web-agent'
 #region Answer a key of your own
 # A scriptblock registered on the session answers its key; the server (or Get-ZbxAgentItem) sees an ordinary item.
 Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-01' -AllowedPeer '127.0.0.1' -Port 30150
-Register-ZbxPassiveAgentHandler -Session 'web-agent' -Key 'app.health' -ScriptBlock { 'ok' }
+Register-ZbxAgentHandler -Session 'web-agent' -Key 'app.health' -ScriptBlock { 'ok' }
 Get-ZbxAgentItem -Agent '127.0.0.1:30150' -Key 'app.health' | Select-Object Key, Value, IsSupported
 Stop-ZbxPassiveAgent -Name 'web-agent'
 #endregion

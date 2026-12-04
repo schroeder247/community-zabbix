@@ -12,7 +12,7 @@ $deadline = [DateTime]::UtcNow.AddSeconds(120)
 $assigned = $false
 $config = $null
 while ($true) {
-    if ((Get-ZbxActiveProxyStatus -Name 'cache-wait' -WarningAction SilentlyContinue).Configuration.ConfigurationRevision) {
+    if ((Get-ZbxActiveProxy -Name 'cache-wait' -WarningAction SilentlyContinue).Configuration.ConfigurationRevision) {
         if (-not $assigned) { Set-ZbxProxy 'proxy-01' -Host 'web-01'; $assigned = $true }
         $config = Receive-ZbxProxyConfig -ProxyName 'proxy-01' -Server 'zabbix.example:10051'
         if ($config.HostsByName.ContainsKey('web-01') -and "$($config.HostsByName['web-01'].HostId)" -eq "$($web.HostId)") { break }
@@ -32,7 +32,7 @@ Stop-ZbxActiveProxy -Name 'cache-wait' -WarningAction SilentlyContinue
 # disabled the proxy's uploads.
 Start-ZbxActiveProxy -Name 'uplink' -ProxyName 'proxy-01' -Server 'zabbix.example:10051'
 Start-Sleep -Seconds 2
-Get-ZbxActiveProxyStatus -Name 'uplink' |
+Get-ZbxActiveProxy -Name 'uplink' |
     Select-Object Name, ProxyName, Version, @{ Name = 'Revision'; Expression = { $_.Configuration.ConfigurationRevision } }, IsHeld
 Stop-ZbxActiveProxy -Name 'uplink'
 #endregion

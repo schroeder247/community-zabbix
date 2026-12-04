@@ -26,8 +26,8 @@ Get-ZbxHost -Name web-01 | Show-ZbxPage                  # the host's page in th
 | Module | Commands | What it holds |
 | --- | --- | --- |
 | `Community.Zabbix` | 265 | The per-runspace context, the generated object commands, the admin, `Send-ZbxData`, `Get-ZbxAgentItem`, history, watch, and configuration commands, and `Show-ZbxPage` |
-| `Community.Zabbix.Agent` | 20 | Active and passive agent sessions, scriptblock item handlers, and agent-host provisioning |
-| `Community.Zabbix.Proxy` | 23 | Active and passive proxy sessions, the proxy protocol's builders, and the connector stream |
+| `Community.Zabbix.Agent` | 19 | Active and passive agent sessions, scriptblock item handlers, and agent-host provisioning |
+| `Community.Zabbix.Proxy` | 22 | Active and passive proxy sessions, the proxy protocol's builders, and the connector stream |
 
 - Importing a sibling imports `Community.Zabbix` first, and both share its connections and sessions.
 - A session that only manages a server never loads the hosting and listener libraries.
@@ -200,18 +200,20 @@ Each tries its request once, unless `-MaximumRetryCount` asks for retries, and a
 ## Run agent and proxy sessions
 
 A `Start-` command of a sibling module starts a session that keeps running after it returns, in the background of the runspace, under its `-Name`. The other
-commands find it by that name: as `-Name` when the session is what they act on (`Stop-`, `Get-Zbx*Status`), and as `-Session` when they act on something in
-it (`Register-`, `Initialize-ZbxAgentHost`).
+commands find it by that name: as `-Name` when the session is what they act on (`Stop-`, `Get-`), and as `-Session` when they act on something in
+it (`Register-`, `Initialize-ZbxAgentHost`). Both also take the session object that `Get-` or `-PassThru` writes, and Tab offers the names of the running
+sessions of the kind.
 
 ```powershell
 Import-Module Community.Zabbix.Agent
 Start-ZbxPassiveAgent -Name web-agent -HostName web-02 -AllowedPeer '127.0.0.1', '10.0.0.0/24' -Port 30150
-Register-ZbxPassiveAgentHandler -Session web-agent -Key 'app.queue' -ScriptBlock { param($key) "depth of $($key.Parameters[0])" }
+Register-ZbxAgentHandler -Session web-agent -Key 'app.queue' -ScriptBlock { param($key) "depth of $($key.Parameters[0])" }
 Get-ZbxAgentItem -Agent '127.0.0.1:30150' -Key 'app.queue[orders]', 'agent.version'
 Initialize-ZbxAgentHost -Session web-agent -HostGroup 'Web servers' -InterfaceAddress '10.0.0.7'
 ```
 
-- `Get-Zbx*Status` lists the sessions. `Get-Zbx*Log` and `Clear-Zbx*Log` read and empty each one's log buffer.
+- `Get-ZbxActiveAgent`, `Get-ZbxPassiveAgent`, `Get-ZbxActiveProxy` and `Get-ZbxPassiveProxy` list the sessions, every one or those a name or a
+  wildcard selects (`Get-ZbxPassiveAgent web-*`). `Get-Zbx*Log` and `Clear-Zbx*Log` read and empty each one's log buffer.
 - `Stop-` ends a session, as `Remove-Module` and a closing runspace do.
 - The next command writes any warnings a session logged while no command ran.
 
@@ -225,7 +227,7 @@ Initialize-ZbxAgentHost -Session web-agent -HostGroup 'Web servers' -InterfaceAd
 
 ### Answer a key with a scriptblock
 
-`Register-ZbxActiveAgentHandler`, `Register-ZbxPassiveAgentHandler`, and `Register-ZbxAgentHandler` add a scriptblock for a key, and `Unregister-ZbxAgentHandler`
+`Register-ZbxAgentHandler` adds a scriptblock for a key on an active or a passive agent, and `Unregister-ZbxAgentHandler`
 removes it. `Test-ZbxAgentItem` answers a key without a server.
 
 - The first argument is the parsed key, and the last output, as text, is the value.

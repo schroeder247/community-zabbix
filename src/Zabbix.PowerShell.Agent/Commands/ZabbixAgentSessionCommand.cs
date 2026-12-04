@@ -30,7 +30,7 @@ public abstract class ZabbixAgentSessionCommand : ZabbixTlsCmdlet
 
     /// <summary>
     /// Handlers the agent answers from its first check: <c>New-ZbxAgentHandler</c>'s bindings, put in its table before it
-    /// starts. A handler that <c>Register-Zbx*AgentHandler</c> adds after the start answers from then on, so a check
+    /// starts. A handler that <c>Register-ZbxAgentHandler</c> adds after the start answers from then on, so a check
     /// before it is sent as not supported. A binding for a built-in key answers in its place, as an application's own key
     /// does: unregistering it leaves the key unanswered.
     /// </summary>

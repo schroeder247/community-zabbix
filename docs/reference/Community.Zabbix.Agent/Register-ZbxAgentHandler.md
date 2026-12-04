@@ -10,18 +10,18 @@ Registers a scriptblock that answers an item key on a running agent session.
 ### Direct (Default)
 
 ```
-Register-ZbxAgentHandler [-Session] <string> [-Key] <string> [-ScriptBlock] <ScriptBlock> [-ArgumentList <object[]>] [-PassThru] [<CommonParameters>]
+Register-ZbxAgentHandler [-Session] <ZabbixAgentSession> [-Key] <string> [-ScriptBlock] <ScriptBlock> [-ArgumentList <object[]>] [-PassThru] [<CommonParameters>]
 ```
 
 ### Binding
 
 ```
-Register-ZbxAgentHandler [-Session] <string> [-Binding] <ZabbixAgentHandlerBinding> [-PassThru] [<CommonParameters>]
+Register-ZbxAgentHandler [-Session] <ZabbixAgentSession> [-Binding] <ZabbixAgentHandlerBinding> [-PassThru] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-The Register-ZbxAgentHandler cmdlet adds a handler to the active or passive agent session named in -Session: a scriptblock that answers -Key, run on the session's own runspace with the parsed key as its argument; its last output, as text, is the value. It works on either kind of session; Register-ZbxActiveAgentHandler and Register-ZbxPassiveAgentHandler do the same for one kind and refuse the other. A binding from New-ZbxAgentHandler can be piped in instead of -Key and -ScriptBlock.
+The Register-ZbxAgentHandler cmdlet adds a handler to an active or passive agent session, given in -Session as the session object or its name: a scriptblock that answers -Key, run on the session's own runspace with the parsed key as its argument; its last output, as text, is the value. A binding from New-ZbxAgentHandler can be piped in instead of -Key and -ScriptBlock. It writes the session only with -PassThru.
 
 ## EXAMPLES
 
@@ -50,15 +50,40 @@ Stop-ZbxPassiveAgent -Name 'web-agent'
 
 app.queue[orders] reaches the handler as a key whose Parameters[0] is orders.
 
+### Example 3: Register on the session a start wrote
+
+```powershell
+$agent = Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-01' -AllowedPeer '127.0.0.1' -Port 30150 -PassThru
+Register-ZbxAgentHandler -Session $agent -Key 'app.health' -ScriptBlock { 'ok' }
+Test-ZbxAgentItem -Key 'app.health' -Session $agent | Select-Object Key, Value
+Stop-ZbxPassiveAgent -Name 'web-agent'
+```
+
+-PassThru writes the session; it binds to -Session as its name does.
+
+### Example 4: Register a catalogue of handlers through the pipeline
+
+```powershell
+Start-ZbxActiveAgent -Name 'web-active' -Hostname 'web-01' -Server 'zabbix.example:10051'
+@(
+    New-ZbxAgentHandler -Key 'app.health' -ScriptBlock { 'ok' }
+    New-ZbxAgentHandler -Key 'app.version' -ScriptBlock { '2.4.1' }
+) | Register-ZbxAgentHandler -Session 'web-active'
+'app.health', 'app.version' | Test-ZbxAgentItem -Session 'web-active' | Select-Object Key, Value
+Stop-ZbxActiveAgent -Name 'web-active'
+```
+
+New-ZbxAgentHandler bindings bind to -Binding from the pipeline, so one catalogue serves several sessions, active or passive alike.
+
 ## PARAMETERS
 
 ### -Session
 
-The running agent session's name (Start-ZbxActiveAgent/Start-ZbxPassiveAgent's -Name).
+The running agent session, active or passive: the object Get-ZbxActiveAgent, Get-ZbxPassiveAgent or a start's -PassThru writes, or its name (Start-ZbxActiveAgent's or Start-ZbxPassiveAgent's -Name). A name no session has fails the binding.
 
 | | |
 | --- | --- |
-| Type | `string` |
+| Type | `ZabbixAgentSession` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | True |
@@ -148,7 +173,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ZabbixAgentHandlerBinding`: Bound to -Binding (ByValue). One key/scriptblock binding built by New-ZbxAgentHandler, for piping into the Register-Zbx*AgentHandler commands.
+- `ZabbixAgentHandlerBinding`: Bound to -Binding (ByValue). One key/scriptblock binding built by New-ZbxAgentHandler, for piping into Register-ZbxAgentHandler.
 
 ## OUTPUTS
 

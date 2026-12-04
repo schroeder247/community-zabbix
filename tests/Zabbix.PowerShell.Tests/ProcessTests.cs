@@ -124,7 +124,7 @@ public sealed class ProcessTests
 
     [Theory]
     [InlineData("Community.Zabbix.Agent", "Start-ZbxPassiveAgent -AllowedPeer '127.0.0.1' -Name zbx -Port 0 -Confirm:$false; Stop-ZbxPassiveAgent -Name zbx -Confirm:$false", 21)]
-    [InlineData("Community.Zabbix.Proxy", "New-ZbxProxyData -ProxyName zbx -Session ([guid]::NewGuid().ToString('N')) -History (New-ZbxProxyHistoryItem -ItemId 1 -Value 1) | Out-Null", 22)]
+    [InlineData("Community.Zabbix.Proxy", "New-ZbxProxyData -ProxyName zbx -SessionToken ([guid]::NewGuid().ToString('N')) -History (New-ZbxProxyHistoryItem -ItemId 1 -Value 1) | Out-Null", 22)]
     public async Task A_sibling_module_imports_Zabbix_first_and_runs_from_its_own_folder(string module, string command, int cmdlets)
     {
         // ADR 0003: RequiredModules loads Community.Zabbix; the sibling's folder holds only what Community.Zabbix's does not, and what it
@@ -268,7 +268,7 @@ public sealed class ProcessTests
             Start-ZbxPassiveAgent -AllowedPeer '127.0.0.1' -Name zbx -Port 0 -Confirm:$false | Out-Null; Stop-ZbxPassiveAgent -Name zbx -Confirm:$false
             Import-Module Community.Zabbix.Proxy
             ((Get-Module).Name | Sort-Object) -join ','
-            New-ZbxProxyData -ProxyName zbx -Session ([guid]::NewGuid().ToString('N')) -History (New-ZbxProxyHistoryItem -ItemId 1 -Value 1) | Out-Null
+            New-ZbxProxyData -ProxyName zbx -SessionToken ([guid]::NewGuid().ToString('N')) -History (New-ZbxProxyHistoryItem -ItemId 1 -Value 1) | Out-Null
             'done'
             """, environment: []);
 

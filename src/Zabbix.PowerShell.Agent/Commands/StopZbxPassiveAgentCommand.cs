@@ -9,6 +9,12 @@ namespace Community.Zabbix.PowerShell.Commands;
 [Cmdlet(VerbsLifecycle.Stop, "ZbxPassiveAgent", SupportsShouldProcess = true)]
 public sealed class StopZbxPassiveAgentCommand : ZabbixStopSessionCmdlet
 {
+    /// <summary>The session's name (<c>Start-ZbxPassiveAgent</c>'s <c>-Name</c>), or the session, piped or given.</summary>
+    [Parameter(Mandatory = true, Position = 0, ValueFromPipeline = true, ValueFromPipelineByPropertyName = true)]
+    [ValidateNotNullOrWhiteSpace]
+    [ZabbixSessionCompleter<ZabbixAgentSession>]
+    public override string Name { get; set; } = null!;
+
     private protected override string SessionKind => "passive agent";
 
     private protected override string NotFoundErrorId => "ZabbixAgentNotFound";

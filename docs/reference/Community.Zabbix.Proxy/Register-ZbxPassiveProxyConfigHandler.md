@@ -8,7 +8,7 @@ Registers a scriptblock that checks every configuration the server pushes to a p
 ## SYNTAX
 
 ```
-Register-ZbxPassiveProxyConfigHandler [-Session] <string> [-ScriptBlock] <ScriptBlock> [-ArgumentList <object[]>] [-PassThru] [<CommonParameters>]
+Register-ZbxPassiveProxyConfigHandler [-Session] <ZabbixPassiveProxySession> [-ScriptBlock] <ScriptBlock> [-ArgumentList <object[]>] [-PassThru] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -44,11 +44,11 @@ HostsByName holds the configuration's hosts by technical name; any other name re
 
 ### -Session
 
-The running session's name: Start-ZbxActiveProxy's or Start-ZbxPassiveProxy's -Name.
+The running passive-proxy session: the session object, or its name (Start-ZbxPassiveProxy's -Name). A name no session has fails the binding.
 
 | | |
 | --- | --- |
-| Type | `string` |
+| Type | `ZabbixPassiveProxySession` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | True |

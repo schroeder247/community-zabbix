@@ -51,7 +51,7 @@ Stop-ZbxPassiveAgent -Name 'web-agent'
 
 ```powershell
 Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-01' -AllowedPeer '127.0.0.1' -Port 30150
-Register-ZbxPassiveAgentHandler -Session 'web-agent' -Key 'app.health' -ScriptBlock { 'ok' }
+Register-ZbxAgentHandler -Session 'web-agent' -Key 'app.health' -ScriptBlock { 'ok' }
 Get-ZbxAgentItem -Agent '127.0.0.1:30150' -Key 'app.health' | Select-Object Key, Value, IsSupported
 Stop-ZbxPassiveAgent -Name 'web-agent'
 ```
@@ -196,7 +196,7 @@ Writes the session to the pipeline.
 
 ### -Handler
 
-Handlers the agent answers from its first check: New-ZbxAgentHandler's bindings, put in its table before it starts. A handler that Register-Zbx*AgentHandler adds after the start answers from then on, so a check before it is sent as not supported. A binding for a built-in key answers in its place, as an application's own key does: unregistering it leaves the key unanswered.
+Handlers the agent answers from its first check: New-ZbxAgentHandler's bindings, put in its table before it starts. A handler that Register-ZbxAgentHandler adds after the start answers from then on, so a check before it is sent as not supported. A binding for a built-in key answers in its place, as an application's own key does: unregistering it leaves the key unanswered.
 
 | | |
 | --- | --- |

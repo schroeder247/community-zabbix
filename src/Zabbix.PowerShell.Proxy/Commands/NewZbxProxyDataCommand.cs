@@ -15,10 +15,13 @@ public sealed class NewZbxProxyDataCommand : ZabbixCmdlet
     [ValidateNotNullOrWhiteSpace]
     public string ProxyName { get; set; } = null!;
 
-    /// <summary>The session the server de-duplicates history on.</summary>
+    /// <summary>
+    /// The protocol's session token, the one the server de-duplicates history on (an active-proxy session's
+    /// <c>Session</c> property): text of the protocol, not a session of this runspace.
+    /// </summary>
     [Parameter(Mandatory = true, Position = 1)]
     [ValidateNotNullOrWhiteSpace]
-    public string Session { get; set; } = null!;
+    public string SessionToken { get; set; } = null!;
 
     /// <summary>The values.</summary>
     [Parameter(Position = 2)]
@@ -41,6 +44,6 @@ public sealed class NewZbxProxyDataCommand : ZabbixCmdlet
     protected override void ProcessRecord()
     {
         DateTimeOffset now = ZabbixContext.Time.GetUtcNow();
-        WriteObject(new ZabbixProxyDataRequest("proxy data", ProxyName, Session, History, null, null, null, null, More ? ZabbixProxyBacklog.More : ZabbixProxyBacklog.None, Version, DateTimeOffset.FromUnixTimeSeconds(now.ToUnixTimeSeconds()), ProxyDelay > 0 ? TimeSpan.FromSeconds(ProxyDelay) : null));
+        WriteObject(new ZabbixProxyDataRequest("proxy data", ProxyName, SessionToken, History, null, null, null, null, More ? ZabbixProxyBacklog.More : ZabbixProxyBacklog.None, Version, DateTimeOffset.FromUnixTimeSeconds(now.ToUnixTimeSeconds()), ProxyDelay > 0 ? TimeSpan.FromSeconds(ProxyDelay) : null));
     }
 }

@@ -11,6 +11,12 @@ namespace Community.Zabbix.PowerShell.Commands;
 [OutputType(typeof(ZabbixSessionLogEntry))]
 public sealed class GetZbxActiveAgentLogCommand : ZabbixGetSessionLogCmdlet
 {
+    /// <summary>The session's name (<c>Start-ZbxActiveAgent</c>'s <c>-Name</c>), or the session, piped or given.</summary>
+    [Parameter(Mandatory = true, Position = 0, ValueFromPipeline = true, ValueFromPipelineByPropertyName = true)]
+    [ValidateNotNullOrWhiteSpace]
+    [ZabbixSessionCompleter<ZabbixAgentSession>]
+    public override string Name { get; set; } = null!;
+
     private protected override string SessionKind => "active agent";
 
     private protected override string NotFoundErrorId => "ZabbixAgentNotFound";

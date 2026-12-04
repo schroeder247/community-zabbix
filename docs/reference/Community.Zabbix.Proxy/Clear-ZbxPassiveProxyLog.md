@@ -30,7 +30,7 @@ After the clear, the log holds only what the listener does next.
 
 ### -Name
 
-The session's name (the -Name it was started with).
+The session's name (Start-ZbxPassiveProxy's -Name), or the session, piped or given.
 
 | | |
 | --- | --- |

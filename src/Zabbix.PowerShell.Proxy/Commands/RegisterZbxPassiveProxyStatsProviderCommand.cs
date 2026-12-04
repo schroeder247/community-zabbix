@@ -1,7 +1,7 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
-using System.Diagnostics.CodeAnalysis;
 using System.Management.Automation;
+using Community.Zabbix.PowerShell.Sessions;
 
 namespace Community.Zabbix.PowerShell.Commands;
 
@@ -25,11 +25,11 @@ namespace Community.Zabbix.PowerShell.Commands;
 [OutputType(typeof(ZabbixPassiveProxySession))]
 public sealed class RegisterZbxPassiveProxyStatsProviderCommand : ZabbixRegisterProxyScriptCommand<ZabbixPassiveProxySession>
 {
-    private protected override string Kind => "passive-proxy";
-
-    private protected override string NotFoundErrorId => "ZabbixPassiveProxyNotFound";
-
-    private protected override bool TryGetSession(string name, [NotNullWhen(true)] out ZabbixPassiveProxySession? session) => ZabbixContext.Sessions.TryGet(name, out session);
+    /// <summary>The running passive-proxy session: the session object, or its name (<c>Start-ZbxPassiveProxy</c>'s <c>-Name</c>). A name no session has fails the binding.</summary>
+    [Parameter(Mandatory = true, Position = 0)]
+    [ZabbixSession<ZabbixPassiveProxySession>]
+    [ZabbixSessionCompleter<ZabbixPassiveProxySession>]
+    public override ZabbixPassiveProxySession Session { get; set; } = null!;
 
     private protected override void Register(ZabbixPassiveProxySession session, ScriptBlock scriptBlock, IReadOnlyList<object?> arguments) => session.RegisterStatsProvider(scriptBlock, arguments);
 }

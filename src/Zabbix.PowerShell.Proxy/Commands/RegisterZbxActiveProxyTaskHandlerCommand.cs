@@ -1,7 +1,7 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
-using System.Diagnostics.CodeAnalysis;
 using System.Management.Automation;
+using Community.Zabbix.PowerShell.Sessions;
 using Community.Zabbix.Proxy;
 
 namespace Community.Zabbix.PowerShell.Commands;
@@ -23,11 +23,11 @@ namespace Community.Zabbix.PowerShell.Commands;
 [OutputType(typeof(ZabbixActiveProxySession))]
 public sealed class RegisterZbxActiveProxyTaskHandlerCommand : ZabbixRegisterProxyScriptCommand<ZabbixActiveProxySession>
 {
-    private protected override string Kind => "active-proxy";
-
-    private protected override string NotFoundErrorId => "ZabbixActiveProxyNotFound";
-
-    private protected override bool TryGetSession(string name, [NotNullWhen(true)] out ZabbixActiveProxySession? session) => ZabbixContext.Sessions.TryGet(name, out session);
+    /// <summary>The running active-proxy session: the session object, or its name (<c>Start-ZbxActiveProxy</c>'s <c>-Name</c>). A name no session has fails the binding.</summary>
+    [Parameter(Mandatory = true, Position = 0)]
+    [ZabbixSession<ZabbixActiveProxySession>]
+    [ZabbixSessionCompleter<ZabbixActiveProxySession>]
+    public override ZabbixActiveProxySession Session { get; set; } = null!;
 
     private protected override void Register(ZabbixActiveProxySession session, ScriptBlock scriptBlock, IReadOnlyList<object?> arguments) => session.RegisterTaskHandler(scriptBlock, arguments);
 }

@@ -1,6 +1,7 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.Management.Automation;
+using Community.Zabbix.PowerShell.Sessions;
 
 namespace Community.Zabbix.PowerShell.Commands;
 
@@ -21,9 +22,10 @@ namespace Community.Zabbix.PowerShell.Commands;
 [OutputType(typeof(ZabbixActiveProxySession))]
 public sealed class SetZbxActiveProxyCommand : ZabbixCmdlet
 {
-    /// <summary>The session's name.</summary>
+    /// <summary>The session's name (<c>Start-ZbxActiveProxy</c>'s <c>-Name</c>), or the session: a piped one binds by its <c>Name</c>.</summary>
     [Parameter(Mandatory = true, Position = 0, ValueFromPipelineByPropertyName = true)]
     [ValidateNotNullOrWhiteSpace]
+    [ZabbixSessionCompleter<ZabbixActiveProxySession>]
     public string Name { get; set; } = null!;
 
     /// <summary>How often to re-pull the configuration: Zabbix's time suffix (<c>'1m'</c>), seconds or a time span.</summary>

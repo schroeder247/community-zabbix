@@ -11,10 +11,13 @@ namespace Community.Zabbix.PowerShell.Sessions;
 /// </summary>
 public abstract class ZabbixSessionCmdlet : ZabbixCmdlet
 {
-    /// <summary>The session's name (the <c>-Name</c> it was started with).</summary>
-    [Parameter(Mandatory = true, Position = 0, ValueFromPipeline = true, ValueFromPipelineByPropertyName = true)]
-    [ValidateNotNullOrWhiteSpace]
-    public string Name { get; set; } = null!;
+    /// <summary>
+    /// The session's name (the <c>-Name</c> it was started with), or the session itself: a piped session binds by its
+    /// <c>Name</c>. Abstract so the derived command declares it with <c>[Parameter(Mandatory = true, Position = 0,
+    /// ValueFromPipeline = true, ValueFromPipelineByPropertyName = true)]</c> and the completer of its own kind,
+    /// <c>[ZabbixSessionCompleter&lt;TSession&gt;]</c>, which a base class can't name.
+    /// </summary>
+    public abstract string Name { get; set; }
 
     /// <summary>The kind of session, as a message names it (<c>active-agent</c>, <c>passive-proxy</c>).</summary>
     private protected abstract string SessionKind { get; }

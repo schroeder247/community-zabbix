@@ -37,7 +37,7 @@ public sealed class PublishZbxAgentHostCommand : ZabbixAgentHostCommand
     /// <inheritdoc/>
     protected override void ProcessRecord()
     {
-        if (!TryGetSession(out ZabbixAgentSession session)) return;
+        ZabbixAgentSession session = Session;
         if (!TryGetRecord(session, out ZabbixAgentHostRecord? record)) return;
         if (!ShouldProcess(record.HostName, "Publish agent host")) return;
 

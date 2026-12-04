@@ -63,7 +63,7 @@ Describe 'The PowerShell proxy sample against <_.Label> (<_.Url>)' -ForEach $ser
         } 'a value of the discovered item site.http.status[frontend]' -Seconds 120
 
         $created.HostId | Should -Not -BeNullOrEmpty
-        (Get-ZbxActiveProxyStatus -Name "$run-proxy" -WarningAction SilentlyContinue).ProxyName | Should -Be "$run-proxy"
+        (Get-ZbxActiveProxy -Name "$run-proxy" -WarningAction SilentlyContinue).ProxyName | Should -Be "$run-proxy"
         $value.Value | Should -Be "$expected"
     }
 }

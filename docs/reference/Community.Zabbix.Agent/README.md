@@ -5,12 +5,11 @@ One page per command, the same text `Get-Help <command> -Full` shows; `Get-Help 
 
 | Command | Synopsis |
 | --- | --- |
+| [Get-ZbxActiveAgent](Get-ZbxActiveAgent.md) | Gets the running active agent sessions. |
 | [Start-ZbxActiveAgent](Start-ZbxActiveAgent.md) | Starts an active agent as a session: it asks its servers which items to collect, answers the built-in keys, and pushes agent data until stopped. |
 | [Stop-ZbxActiveAgent](Stop-ZbxActiveAgent.md) | Stops an active agent session. |
-| [Register-ZbxActiveAgentHandler](Register-ZbxActiveAgentHandler.md) | Registers a scriptblock that answers an item key on a running active agent session. |
 | [Clear-ZbxActiveAgentLog](Clear-ZbxActiveAgentLog.md) | Empties the log buffer of a running active agent session. |
 | [Get-ZbxActiveAgentLog](Get-ZbxActiveAgentLog.md) | Gets the recent log entries of a running active agent session. |
-| [Get-ZbxActiveAgentStatus](Get-ZbxActiveAgentStatus.md) | Gets the running active agent sessions. |
 | [New-ZbxAgentHandler](New-ZbxAgentHandler.md) | Builds a handler for an item key, to register on agent sessions. |
 | [Register-ZbxAgentHandler](Register-ZbxAgentHandler.md) | Registers a scriptblock that answers an item key on a running agent session. |
 | [Unregister-ZbxAgentHandler](Unregister-ZbxAgentHandler.md) | Unregisters the scriptblocks that answer item keys on a running agent session. |
@@ -20,9 +19,8 @@ One page per command, the same text `Get-Help <command> -Full` shows; `Get-Help 
 | [Publish-ZbxAgentHost](Publish-ZbxAgentHost.md) | Adds an item to the session's host for every key the session now answers. |
 | [Unpublish-ZbxAgentHost](Unpublish-ZbxAgentHost.md) | Deletes what an agent session provisioned on the server. |
 | [Test-ZbxAgentItem](Test-ZbxAgentItem.md) | Answers an item key the way an agent session would, without a server. |
+| [Get-ZbxPassiveAgent](Get-ZbxPassiveAgent.md) | Gets the running passive agent sessions. |
 | [Start-ZbxPassiveAgent](Start-ZbxPassiveAgent.md) | Starts a passive agent as a session: a listener that answers the built-in keys to whichever server asks, until stopped. |
 | [Stop-ZbxPassiveAgent](Stop-ZbxPassiveAgent.md) | Stops a passive agent session. |
-| [Register-ZbxPassiveAgentHandler](Register-ZbxPassiveAgentHandler.md) | Registers a scriptblock that answers an item key on a running passive agent session. |
 | [Clear-ZbxPassiveAgentLog](Clear-ZbxPassiveAgentLog.md) | Empties the log buffer of a running passive agent session. |
 | [Get-ZbxPassiveAgentLog](Get-ZbxPassiveAgentLog.md) | Gets the recent log entries of a running passive agent session. |
-| [Get-ZbxPassiveAgentStatus](Get-ZbxPassiveAgentStatus.md) | Gets the running passive agent sessions. |

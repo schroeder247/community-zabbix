@@ -13,7 +13,7 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// built-in keys, and pushes <c>agent data</c> until stopped.</para>
 /// <para type="description">
 /// The session is kept in this runspace under
-/// <c>-Name</c> (see <c>Get-ZbxActiveAgentStatus</c>, <c>Stop-ZbxActiveAgent</c>); pass <c>-PassThru</c> to also write
+/// <c>-Name</c> (see <c>Get-ZbxActiveAgent</c>, <c>Stop-ZbxActiveAgent</c>); pass <c>-PassThru</c> to also write
 /// it. Give <c>-PskIdentity</c> and <c>-Psk</c> to connect with a pre-shared key, or <c>-Certificate</c>,
 /// <c>-CertificateKey</c> and <c>-CertificateAuthority</c> to connect with certificates (Zabbix's <c>TLSConnect</c>,
 /// <c>-Tls</c>, chooses when both are given).
@@ -23,7 +23,7 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// collecting. It asks again with backoff for up to <c>-Timeout</c> (30 seconds by default); when the server hasn't
 /// answered by then, or you press Ctrl+C, the agent is stopped and no session is kept, and a timeout ends the command with
 /// an OperationTimeout error. Pass <c>-NoWait</c> to return as soon as the agent runs: it asks for the list in the background, and
-/// the session's <c>AgentStatus.LastConfigured</c> (<c>Get-ZbxActiveAgentStatus</c>) says when it arrived.
+/// the session's <c>AgentStatus.LastConfigured</c> (<c>Get-ZbxActiveAgent</c>) says when it arrived.
 /// </para>
 /// </summary>
 /// <remarks>

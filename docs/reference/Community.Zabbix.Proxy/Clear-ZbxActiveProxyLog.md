@@ -31,7 +31,7 @@ After the clear, the log holds only the pulls and uploads that follow.
 
 ### -Name
 
-The session's name (the -Name it was started with).
+The session's name (Start-ZbxActiveProxy's -Name), or the session, piped or given.
 
 | | |
 | --- | --- |

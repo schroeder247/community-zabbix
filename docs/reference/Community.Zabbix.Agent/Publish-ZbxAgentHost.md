@@ -8,7 +8,7 @@ Adds an item to the session's host for every key the session now answers.
 ## SYNTAX
 
 ```
-Publish-ZbxAgentHost [-Session] <string> [-ValueType <ZabbixItemValueType>] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Publish-ZbxAgentHost [-Session] <ZabbixAgentSession> [-ValueType <ZabbixItemValueType>] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -20,7 +20,7 @@ The Publish-ZbxAgentHost cmdlet compares the keys the agent session named in -Se
 ### Example 1: Publish a handler registered after the host was provisioned
 
 ```powershell
-Register-ZbxActiveAgentHandler -Session 'web-agent' -Key 'app.version' -ScriptBlock { '2.4.1' }
+Register-ZbxAgentHandler -Session 'web-agent' -Key 'app.version' -ScriptBlock { '2.4.1' }
 Publish-ZbxAgentHost -Session 'web-agent' -ValueType Character -PassThru | ForEach-Object Items | Select-Object Key, HasLocalHandler
 ```
 
@@ -60,11 +60,11 @@ Emits the resulting host status.
 
 ### -Session
 
-The running agent session (Start-ZbxActiveAgent/Start-ZbxPassiveAgent's -Name) whose handler keys become items, and which remembers what was created on the server.
+The running agent session whose handler keys become items, and which remembers what was created on the server: the object Get-ZbxActiveAgent, Get-ZbxPassiveAgent or a start's -PassThru writes, or its name (Start-ZbxActiveAgent's or Start-ZbxPassiveAgent's -Name). A name no session has fails the binding.
 
 | | |
 | --- | --- |
-| Type | `string` |
+| Type | `ZabbixAgentSession` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | True |

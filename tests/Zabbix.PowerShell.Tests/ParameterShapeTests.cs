@@ -385,7 +385,8 @@ public sealed class ParameterShapeTests
     {
         // SD03, "Use Consistent Parameter Types": a name keeps its type on every cmdlet. Compared by shape: a nullable is
         // its value type, an array its element, a reference a reference whatever it names, each object's own enum one
-        // enum (-Status, -Type) and each object's own request record or get parameters one record (-Tag, -Filter). The
+        // enum (-Status, -Type), each object's own request record or get parameters one record (-Tag, -Filter) and each
+        // kind's own running session one session (-Session: an agent's, an active proxy's, a passive proxy's). The
         // reviewed differences are listed: the API's own word for two concepts (a report's -ActiveSince is a date, a
         // maintenance's a clock; -ManualInput is a script's flag and the input Invoke-ZbxScript passes), a wire or agent
         // command naming a host group by the string it creates it under, and the API's text beside a typed shell value
@@ -437,6 +438,7 @@ public sealed class ParameterShapeTests
             value = Nullable.GetUnderlyingType(value) ?? value;
             if (value.IsGenericType && value.GetGenericTypeDefinition() == typeof(ZabbixReference<>)) return "Reference";
             if (value.IsEnum && value.Namespace == "Community.Zabbix") return "Enum";
+            if (value.GetInterface("IZabbixSession") is not null) return "Session";
             return value.Namespace == "Community.Zabbix.Requests" && (value.Name.EndsWith("Request", StringComparison.Ordinal) || value.Name.EndsWith("GetParameters", StringComparison.Ordinal)) ? "Record" : value.Name;
         }
 

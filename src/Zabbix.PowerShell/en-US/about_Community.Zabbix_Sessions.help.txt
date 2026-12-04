@@ -94,9 +94,13 @@ LONG DESCRIPTION
         command and stopped by the matching Stop- cmdlet, by Remove-Module,
         or by the runspace closing. A command that acts on the session
         itself takes the name as -Name (Show-ZbxWatch -Name,
-        Get-ZbxActiveAgentStatus -Name); one that acts on something in it
-        takes it as -Session (Register-ZbxActiveAgentHandler -Session,
-        Initialize-ZbxAgentHost -Session). (Get-ZbxContext).SessionCount
+        Get-ZbxActiveAgent -Name); one that acts on something in it
+        takes it as -Session (Register-ZbxAgentHandler -Session,
+        Initialize-ZbxAgentHost -Session). An agent's or proxy's -Name and
+        -Session also take the session object that Get- or -PassThru
+        writes, Tab offers the names of the running sessions of the kind,
+        and the agent and proxy Get- commands take wildcards
+        (Get-ZbxPassiveAgent web-*). (Get-ZbxContext).SessionCount
         counts them.
 
             $w = Start-ZbxWatch -Name cpu -Host 'web-01' -Key 'system.cpu.load'
@@ -110,8 +114,7 @@ LONG DESCRIPTION
 
     Handlers and scriptblocks
         A scriptblock handler registered with an agent or proxy session
-        (Register-ZbxActiveAgentHandler, Register-ZbxPassiveAgentHandler,
-        Register-Zbx*Proxy*Provider/Handler) runs in the session's own
+        (Register-ZbxAgentHandler, Register-Zbx*Proxy*Provider/Handler) runs in the session's own
         runspace, on the session's thread, not in the caller's: variables
         of the calling scope are not visible to it, and neither are the
         Zabbix cmdlets (the runspace starts with PowerShell's default

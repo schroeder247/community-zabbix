@@ -138,6 +138,8 @@ public sealed partial class AdversarialPowerShellConformanceTests
     public void Every_secret_parameter_is_a_secure_string_or_a_credential()
         => AssertNone(CmdletParameters()
             .Where(parameter => SecretParameter().IsMatch(parameter.Property.Name) && !IsSecretType(parameter.Property.PropertyType))
+            // New-ZbxProxyData -SessionToken is the proxy protocol's upload id, sent in clear in every proxy data: not a credential.
+            .Where(parameter => !(parameter.Cmdlet == typeof(Commands.NewZbxProxyDataCommand) && parameter.Property.Name == "SessionToken"))
             .Select(parameter => $"{Noun(parameter.Cmdlet)} -{parameter.Property.Name}: {parameter.Property.PropertyType.Name}"));
 
     /// <summary>

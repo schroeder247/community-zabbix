@@ -8,7 +8,7 @@ Registers a scriptblock that runs the tasks the server gives a running active pr
 ## SYNTAX
 
 ```
-Register-ZbxActiveProxyTaskHandler [-Session] <string> [-ScriptBlock] <ScriptBlock> [-ArgumentList <object[]>] [-PassThru] [<CommonParameters>]
+Register-ZbxActiveProxyTaskHandler [-Session] <ZabbixActiveProxySession> [-ScriptBlock] <ScriptBlock> [-ArgumentList <object[]>] [-PassThru] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -41,11 +41,11 @@ Throwing reports the task as failed, with the message as its reason; -PassThru w
 
 ### -Session
 
-The running session's name: Start-ZbxActiveProxy's or Start-ZbxPassiveProxy's -Name.
+The running active-proxy session: the session object, or its name (Start-ZbxActiveProxy's -Name). A name no session has fails the binding.
 
 | | |
 | --- | --- |
-| Type | `string` |
+| Type | `ZabbixActiveProxySession` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | True |

@@ -10,7 +10,7 @@ Creates the host, interface and items an agent session answers, or reuses those 
 ### Session (Default)
 
 ```
-Initialize-ZbxAgentHost [-Session] <string> [[-HostName] <string>] [-HostGroup <string>] [-InterfaceAddress <string>] [-InterfacePort <int>] [-ValueType <ZabbixItemValueType>] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Initialize-ZbxAgentHost [-Session] <ZabbixAgentSession> [[-HostName] <string>] [-HostGroup <string>] [-InterfaceAddress <string>] [-InterfacePort <int>] [-ValueType <ZabbixItemValueType>] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### Spec
@@ -38,7 +38,7 @@ Creates web-02 (host group -HostGroup, created if missing; 'PowerShell agents' w
 
 ```powershell
 Start-ZbxActiveAgent -Name 'web-agent' -Hostname 'web-02' -Server 'zabbix.example:10051'
-Register-ZbxActiveAgentHandler -Session 'web-agent' -Key 'app.health' -ScriptBlock { 'ok' }
+Register-ZbxAgentHandler -Session 'web-agent' -Key 'app.health' -ScriptBlock { 'ok' }
 Initialize-ZbxAgentHost -Session 'web-agent' -HostGroup 'Web servers' -PassThru | ForEach-Object Items
 Get-ZbxItem -Host 'web-02' | Select-Object Key, ValueType | Sort-Object Key
 Stop-ZbxActiveAgent -Name 'web-agent'
@@ -60,7 +60,7 @@ Idempotent by host name and item key: a second run reuses the host, interface an
 
 ```powershell
 Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-02' -AllowedPeer '10.0.0.0/24' -Port 30150
-Register-ZbxPassiveAgentHandler -Session 'web-agent' -Key 'app.health' -ScriptBlock { 'ok' }
+Register-ZbxAgentHandler -Session 'web-agent' -Key 'app.health' -ScriptBlock { 'ok' }
 Initialize-ZbxAgentHost -Session 'web-agent' -HostGroup 'Web servers' -InterfaceAddress '10.0.0.7' -PassThru | ForEach-Object Items
 Stop-ZbxPassiveAgent -Name 'web-agent'
 ```
@@ -71,11 +71,11 @@ A passive session's keys become Zabbix agent items, which the server polls on th
 
 ### -Session
 
-The running agent session whose handler keys become items, and which remembers what was created on the server.
+The running agent session whose handler keys become items, and which remembers what was created on the server: the session object, or its name. A name no session has fails the binding.
 
 | | |
 | --- | --- |
-| Type | `string` |
+| Type | `ZabbixAgentSession` |
 | Parameter sets | Session |
 | Aliases | none |
 | Required | True |

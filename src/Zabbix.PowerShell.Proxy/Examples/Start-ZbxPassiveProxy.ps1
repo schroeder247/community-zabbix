@@ -5,7 +5,7 @@
 # -AllowedPeer is required: the server's addresses, CIDR blocks or DNS names; anyone else is refused.
 # -Version is required: the server's major.minor, which a server never tells a passive proxy.
 Start-ZbxPassiveProxy -Name 'dmz-proxy' -AllowedPeer '127.0.0.1' -Version '7.4' -Port 30160
-Get-ZbxPassiveProxyStatus -Name 'dmz-proxy' | Select-Object Name, Started
+Get-ZbxPassiveProxy -Name 'dmz-proxy' | Select-Object Name, Started
 Stop-ZbxPassiveProxy -Name 'dmz-proxy'
 #endregion
 
@@ -13,7 +13,7 @@ Stop-ZbxPassiveProxy -Name 'dmz-proxy'
 # -Address binds the addresses it lists instead of every interface. The server polls the proxy object's Address/Port
 # (New-ZbxProxy -OperatingMode Passive); Write-ZbxPassiveProxyHistory then queues values for hosts it has configured.
 Start-ZbxPassiveProxy -Name 'dmz-proxy' -AllowedPeer '127.0.0.1', '10.0.0.0/24' -Version '7.4' -Address '127.0.0.1' -Port 30160
-(Get-ZbxPassiveProxyStatus -Name 'dmz-proxy').Listener | Select-Object LocalEndPoints
+(Get-ZbxPassiveProxy -Name 'dmz-proxy').Listener | Select-Object LocalEndPoints
 Stop-ZbxPassiveProxy -Name 'dmz-proxy'
 #endregion
 

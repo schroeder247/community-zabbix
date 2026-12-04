@@ -1,6 +1,7 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.Management.Automation;
+using Community.Zabbix.PowerShell.Sessions;
 
 namespace Community.Zabbix.PowerShell.Commands;
 
@@ -14,10 +15,11 @@ namespace Community.Zabbix.PowerShell.Commands;
 [Cmdlet(VerbsCommunications.Write, "ZbxPassiveProxyHistory", SupportsShouldProcess = true, ConfirmImpact = ConfirmImpact.Low)]
 public sealed class WriteZbxPassiveProxyHistoryCommand : ZabbixCmdlet
 {
-    /// <summary>The running passive-proxy session's name (<c>Start-ZbxPassiveProxy</c>'s <c>-Name</c>).</summary>
+    /// <summary>The running passive-proxy session: the session object, or its name (<c>Start-ZbxPassiveProxy</c>'s <c>-Name</c>). A name no session has fails the binding.</summary>
     [Parameter(Mandatory = true, Position = 0)]
-    [ValidateNotNullOrWhiteSpace]
-    public string Session { get; set; } = null!;
+    [ZabbixSession<ZabbixPassiveProxySession>]
+    [ZabbixSessionCompleter<ZabbixPassiveProxySession>]
+    public ZabbixPassiveProxySession Session { get; set; } = null!;
 
     /// <summary>The host the value belongs to, as configured in Zabbix.</summary>
     [Parameter(Mandatory = true, Position = 1, ValueFromPipelineByPropertyName = true)]
@@ -49,14 +51,10 @@ public sealed class WriteZbxPassiveProxyHistoryCommand : ZabbixCmdlet
     /// <inheritdoc/>
     protected override void ProcessRecord()
     {
-        if (!ZabbixContext.Sessions.TryGet(Session, out ZabbixPassiveProxySession? session))
-        {
-            WriteError(new ErrorRecord(new ItemNotFoundException($"no passive-proxy session is named '{Session}'"), "ZabbixPassiveProxyNotFound", ErrorCategory.ObjectNotFound, Session));
-            return;
-        }
+        ZabbixPassiveProxySession session = Session;
         if (session.Store is not { } store)
         {
-            WriteError(new ErrorRecord(new InvalidOperationException($"the passive-proxy session '{Session}' has no store (not started, or already stopped)"), "ZabbixPassiveProxyNotStarted", ErrorCategory.InvalidOperation, Session));
+            WriteError(new ErrorRecord(new InvalidOperationException($"the passive-proxy session '{session.Name}' has no store (not started, or already stopped)"), "ZabbixPassiveProxyNotStarted", ErrorCategory.InvalidOperation, session.Name));
             return;
         }
         if (!ShouldProcess($"{HostName}/{Key}", "Write passive-proxy history")) return;
@@ -68,10 +66,10 @@ public sealed class WriteZbxPassiveProxyHistoryCommand : ZabbixCmdlet
         // pipeline goes on to the next value.
         if (!session.Admission.Knows(value))
         {
-            WriteError(new ErrorRecord(new InvalidOperationException($"the configuration of passive-proxy session '{Session}' has no enabled item '{Key}' on a monitored host '{HostName}', so its store refuses the value"),
+            WriteError(new ErrorRecord(new InvalidOperationException($"the configuration of passive-proxy session '{session.Name}' has no enabled item '{Key}' on a monitored host '{HostName}', so its store refuses the value"),
                 "ZabbixProxyValueRefused", ErrorCategory.InvalidData, value));
             return;
         }
-        TryRun(cancellationToken => store.WriteAsync(value, cancellationToken).AsTask(), Session);
+        TryRun(cancellationToken => store.WriteAsync(value, cancellationToken).AsTask(), session.Name);
     }
 }

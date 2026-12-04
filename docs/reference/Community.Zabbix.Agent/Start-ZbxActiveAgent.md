@@ -21,7 +21,7 @@ Start-ZbxActiveAgent [-Name] <string> [[-HostName] <string>] [-Server] <string> 
 
 ## DESCRIPTION
 
-The session is kept in this runspace under -Name (see Get-ZbxActiveAgentStatus, Stop-ZbxActiveAgent); pass -PassThru to also write it. Give -PskIdentity and -Psk to connect with a pre-shared key, or -Certificate, -CertificateKey and -CertificateAuthority to connect with certificates (Zabbix's TLSConnect, -Tls, chooses when both are given).
+The session is kept in this runspace under -Name (see Get-ZbxActiveAgent, Stop-ZbxActiveAgent); pass -PassThru to also write it. Give -PskIdentity and -Psk to connect with a pre-shared key, or -Certificate, -CertificateKey and -CertificateAuthority to connect with certificates (Zabbix's TLSConnect, -Tls, chooses when both are given).
 
 ## EXAMPLES
 
@@ -29,7 +29,7 @@ The session is kept in this runspace under -Name (see Get-ZbxActiveAgentStatus, 
 
 ```powershell
 Start-ZbxActiveAgent -Name 'web-agent' -Hostname 'web-01' -Server 'zabbix.example:10051'
-Get-ZbxActiveAgentStatus -Name 'web-agent' | Select-Object Name, Kind, Started
+Get-ZbxActiveAgent -Name 'web-agent' | Select-Object Name, Kind, Started
 Stop-ZbxActiveAgent -Name 'web-agent'
 ```
 
@@ -86,7 +86,7 @@ Stop-ZbxActiveAgent -Name 'web-agent'
 Start-ZbxActiveAgent -Name 'web-agent' -Hostname 'web-01' -Server 'zabbix.example:10051'
 try {
     Start-Sleep -Seconds 6
-    $status = (Get-ZbxActiveAgentStatus -Name 'web-agent').AgentStatus
+    $status = (Get-ZbxActiveAgent -Name 'web-agent').AgentStatus
     'Delivered {0} value(s), {1} rejected' -f $status.DeliveredCount, $status.RejectedCount
 }
 finally {
@@ -250,7 +250,7 @@ Writes the session to the pipeline.
 
 ### -Handler
 
-Handlers the agent answers from its first check: New-ZbxAgentHandler's bindings, put in its table before it starts. A handler that Register-Zbx*AgentHandler adds after the start answers from then on, so a check before it is sent as not supported. A binding for a built-in key answers in its place, as an application's own key does: unregistering it leaves the key unanswered.
+Handlers the agent answers from its first check: New-ZbxAgentHandler's bindings, put in its table before it starts. A handler that Register-ZbxAgentHandler adds after the start answers from then on, so a check before it is sent as not supported. A binding for a built-in key answers in its place, as an application's own key does: unregistering it leaves the key unanswered.
 
 | | |
 | --- | --- |

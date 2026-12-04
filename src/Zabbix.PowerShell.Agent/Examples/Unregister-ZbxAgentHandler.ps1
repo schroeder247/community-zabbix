@@ -4,8 +4,8 @@
 .SYNOPSIS
 Unregisters the scriptblocks that answer item keys on a running agent session.
 .DESCRIPTION
-The Unregister-ZbxAgentHandler cmdlet removes the scriptblock Register-ZbxAgentHandler, Register-ZbxActiveAgentHandler or
-Register-ZbxPassiveAgentHandler registered for each -Key on the agent session named in -Session. A key whose scriptblock
+The Unregister-ZbxAgentHandler cmdlet removes the scriptblock Register-ZbxAgentHandler registered for each -Key on the
+agent session given in -Session, as the session object or its name. A key whose scriptblock
 replaced a built-in, bundled or plugin key of the same name is answered by that key again, and any other key is no
 longer answered. A key no scriptblock was registered for is an error. It writes nothing.
 #>

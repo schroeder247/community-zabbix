@@ -8,7 +8,7 @@ Builds a proxy data request without sending it.
 ## SYNTAX
 
 ```
-New-ZbxProxyData [-ProxyName] <string> [-Session] <string> [[-History] <ZabbixProxyHistoryItem[]>] [-More] [-ProxyDelay <long>] [-Version <Version>] [<CommonParameters>]
+New-ZbxProxyData [-ProxyName] <string> [-SessionToken] <string> [[-History] <ZabbixProxyHistoryItem[]>] [-More] [-ProxyDelay <long>] [-Version <Version>] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -20,7 +20,7 @@ The New-ZbxProxyData cmdlet builds the proxy data request an active proxy sends 
 ### Example 1: Build a proxy data request
 
 ```powershell
-New-ZbxProxyData -ProxyName 'proxy-01' -Session ([guid]::NewGuid().ToString('N')) | Select-Object Request, Host, Session, Version, Clock
+New-ZbxProxyData -ProxyName 'proxy-01' -SessionToken ([guid]::NewGuid().ToString('N')) | Select-Object Request, Host, Session, Version, Clock
 ```
 
 The 'proxy data' request an active proxy sends, built locally for inspection; nothing is sent. -Session is the 32-hex-digit token the server de-duplicates history on (a new GUID without dashes is one).
@@ -30,7 +30,7 @@ The 'proxy data' request an active proxy sends, built locally for inspection; no
 ```powershell
 $item = Get-ZbxItem -Host 'web-01' | Where-Object Key -eq 'app.requests'
 $history = 1..3 | ForEach-Object { New-ZbxProxyHistoryItem -ItemId $item.ItemId -Value (10 * $_) }
-(New-ZbxProxyData -ProxyName 'proxy-01' -Session ([guid]::NewGuid().ToString('N')) -History $history).History |
+(New-ZbxProxyData -ProxyName 'proxy-01' -SessionToken ([guid]::NewGuid().ToString('N')) -History $history).History |
     Select-Object Id, ItemId, Value
 ```
 
@@ -39,7 +39,7 @@ $history = 1..3 | ForEach-Object { New-ZbxProxyHistoryItem -ItemId $item.ItemId 
 ### Example 3: Describe a backlog and the protocol version
 
 ```powershell
-New-ZbxProxyData -ProxyName 'proxy-01' -Session ([guid]::NewGuid().ToString('N')) -More -ProxyDelay 120 -Version '7.0.0' |
+New-ZbxProxyData -ProxyName 'proxy-01' -SessionToken ([guid]::NewGuid().ToString('N')) -More -ProxyDelay 120 -Version '7.0.0' |
     Select-Object Host, More, ProxyDelay, Version
 ```
 
@@ -62,9 +62,9 @@ The proxy's name.
 | Pipeline input | False |
 | Wildcards | False |
 
-### -Session
+### -SessionToken
 
-The session the server de-duplicates history on.
+The protocol's session token, the one the server de-duplicates history on (an active-proxy session's Session property): text of the protocol, not a session of this runspace.
 
 | | |
 | --- | --- |

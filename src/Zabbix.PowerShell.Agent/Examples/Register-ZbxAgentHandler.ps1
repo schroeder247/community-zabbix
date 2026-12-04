@@ -4,11 +4,10 @@
 .SYNOPSIS
 Registers a scriptblock that answers an item key on a running agent session.
 .DESCRIPTION
-The Register-ZbxAgentHandler cmdlet adds a handler to the active or passive agent session named in -Session: a scriptblock
-that answers -Key, run on the session's own runspace with the parsed key as its argument; its last output, as text, is
-the value. It works on either kind of session; Register-ZbxActiveAgentHandler and Register-ZbxPassiveAgentHandler do the
-same for one kind and refuse the other. A binding from New-ZbxAgentHandler can be piped in instead of -Key and
--ScriptBlock.
+The Register-ZbxAgentHandler cmdlet adds a handler to an active or passive agent session, given in -Session as the
+session object or its name: a scriptblock that answers -Key, run on the session's own runspace with the parsed key as
+its argument; its last output, as text, is the value. A binding from New-ZbxAgentHandler can be piped in instead of
+-Key and -ScriptBlock. It writes the session only with -PassThru.
 #>
 #region Answer a key on a passive agent
 # The handler's argument is the key; Parameters holds its parameters, here none.
@@ -27,4 +26,24 @@ Register-ZbxAgentHandler -Session 'web-agent' -Key 'app.queue' -ScriptBlock {
 }
 Get-ZbxAgentItem -Agent '127.0.0.1:30150' -Key 'app.queue[orders]' | Select-Object Key, Value
 Stop-ZbxPassiveAgent -Name 'web-agent'
+#endregion
+
+#region Register on the session a start wrote
+# -PassThru writes the session; it binds to -Session as its name does.
+$agent = Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-01' -AllowedPeer '127.0.0.1' -Port 30150 -PassThru
+Register-ZbxAgentHandler -Session $agent -Key 'app.health' -ScriptBlock { 'ok' }
+Test-ZbxAgentItem -Key 'app.health' -Session $agent | Select-Object Key, Value
+Stop-ZbxPassiveAgent -Name 'web-agent'
+#endregion
+
+#region Register a catalogue of handlers through the pipeline
+# New-ZbxAgentHandler bindings bind to -Binding from the pipeline, so one catalogue serves several sessions, active or
+# passive alike.
+Start-ZbxActiveAgent -Name 'web-active' -Hostname 'web-01' -Server 'zabbix.example:10051'
+@(
+    New-ZbxAgentHandler -Key 'app.health' -ScriptBlock { 'ok' }
+    New-ZbxAgentHandler -Key 'app.version' -ScriptBlock { '2.4.1' }
+) | Register-ZbxAgentHandler -Session 'web-active'
+'app.health', 'app.version' | Test-ZbxAgentItem -Session 'web-active' | Select-Object Key, Value
+Stop-ZbxActiveAgent -Name 'web-active'
 #endregion

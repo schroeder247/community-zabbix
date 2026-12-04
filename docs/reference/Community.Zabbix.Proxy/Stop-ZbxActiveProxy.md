@@ -13,7 +13,7 @@ Stop-ZbxActiveProxy [-Name] <string> [-WhatIf] [-Confirm] [<CommonParameters>]
 
 ## DESCRIPTION
 
-The Stop-ZbxActiveProxy cmdlet stops the active proxy session named in -Name, or each session piped from Get-ZbxActiveProxyStatus: it stops pulling the configuration and uploading data, and is removed from the runspace. A session also stops when the runspace closes. -WhatIf shows which session it would stop, and it writes nothing.
+The Stop-ZbxActiveProxy cmdlet stops the active proxy session named in -Name, or each session piped from Get-ZbxActiveProxy: it stops pulling the configuration and uploading data, and is removed from the runspace. A session also stops when the runspace closes. -WhatIf shows which session it would stop, and it writes nothing.
 
 ## EXAMPLES
 
@@ -22,7 +22,7 @@ The Stop-ZbxActiveProxy cmdlet stops the active proxy session named in -Name, or
 ```powershell
 Start-ZbxActiveProxy -Name 'uplink' -ProxyName 'proxy-01' -Server 'zabbix.example:10051'
 Stop-ZbxActiveProxy -Name 'uplink' -WarningAction SilentlyContinue
-@(Get-ZbxActiveProxyStatus).Count
+@(Get-ZbxActiveProxy).Count
 ```
 
 Cancels the session's refresh loop, waits for a pull in flight to end, and disposes the session.
@@ -32,11 +32,11 @@ Cancels the session's refresh loop, waits for a pull in flight to end, and dispo
 ```powershell
 Start-ZbxActiveProxy -Name 'uplink-a' -ProxyName 'proxy-01' -Server 'zabbix.example:10051'
 Start-ZbxActiveProxy -Name 'uplink-b' -ProxyName 'proxy-02' -Server 'zabbix.example:10051'
-Get-ZbxActiveProxyStatus | Stop-ZbxActiveProxy -WarningAction SilentlyContinue
-@(Get-ZbxActiveProxyStatus).Count
+Get-ZbxActiveProxy | Stop-ZbxActiveProxy -WarningAction SilentlyContinue
+@(Get-ZbxActiveProxy).Count
 ```
 
-Get-ZbxActiveProxyStatus writes each running session; Stop-ZbxActiveProxy binds its Name from the pipeline.
+Get-ZbxActiveProxy writes each running session; Stop-ZbxActiveProxy binds its Name from the pipeline.
 
 ### Example 3: Preview a stop with -WhatIf
 
@@ -52,7 +52,7 @@ Stop-ZbxActiveProxy -Name 'uplink' -WarningAction SilentlyContinue
 
 ### -Name
 
-The session's name (the -Name it was started with).
+The session's name (Start-ZbxActiveProxy's -Name), or the session, piped or given.
 
 | | |
 | --- | --- |

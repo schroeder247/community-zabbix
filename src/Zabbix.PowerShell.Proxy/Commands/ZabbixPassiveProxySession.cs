@@ -18,7 +18,7 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// (<see cref="ZabbixSessionHost"/>). The proxy's <c>OnConfiguration</c>, <c>OnStatistics</c>, <c>OnQueue</c> and <c>AddProvider</c> answer
 /// with what the <c>Register-ZbxPassiveProxy*</c> commands register while the session runs.
 /// </summary>
-public sealed class ZabbixPassiveProxySession : IZabbixSession, IZabbixLoggedSession
+public sealed class ZabbixPassiveProxySession : IZabbixSessionKind<ZabbixPassiveProxySession>, IZabbixLoggedSession
 {
     private readonly ZabbixSessionHost _session;
     private readonly ZabbixPassiveProxy _host;
@@ -119,6 +119,13 @@ public sealed class ZabbixPassiveProxySession : IZabbixSession, IZabbixLoggedSes
 
     /// <inheritdoc/>
     public string Name { get; }
+
+    /// <summary>The session's name, so the object binds where a name goes and reads as its name in a string.</summary>
+    /// <returns><see cref="Name"/>.</returns>
+    public override string ToString() => Name;
+
+    /// <inheritdoc/>
+    static string IZabbixSessionKind<ZabbixPassiveProxySession>.Kind => "passive-proxy";
 
     /// <inheritdoc/>
     public DateTimeOffset Started { get; }

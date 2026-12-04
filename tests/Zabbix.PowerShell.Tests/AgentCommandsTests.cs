@@ -17,7 +17,7 @@ public sealed class AgentCommandsTests
     private const string Success = """{"response":"success","info":"processed: 0; failed: 0; total: 0; seconds spent: 0.000100"}""";
 
     [Fact]
-    public async Task Start_ZbxActiveAgent_starts_a_session_Get_ZbxActiveAgentStatus_finds_by_name()
+    public async Task Start_ZbxActiveAgent_starts_a_session_Get_ZbxActiveAgent_finds_by_name()
     {
         FakeTrapper server = FakeTrapper.Start();
         server.On("active checks", EmptyChecks).On("agent data", Success);
@@ -30,11 +30,11 @@ public sealed class AgentCommandsTests
             Assert.Equal("probe", session.Name);
             Assert.Equal(ZabbixAgentKind.Active, session.Kind);
 
-            Run found = shell.Invoke("Get-ZbxActiveAgentStatus probe");
+            Run found = shell.Invoke("Get-ZbxActiveAgent probe");
             Assert.Empty(found.Errors);
             Assert.Same(session, Assert.Single(found.Output).BaseObject);
 
-            Run listed = shell.Invoke("Get-ZbxActiveAgentStatus");
+            Run listed = shell.Invoke("Get-ZbxActiveAgent");
             Assert.Same(session, Assert.Single(listed.Output).BaseObject);
         }
         finally
@@ -104,7 +104,7 @@ public sealed class AgentCommandsTests
             Assert.Equal(0, Volatile.Read(ref answered));
             var session = Assert.IsType<ZabbixAgentSession>(Assert.Single(started.Output).BaseObject);
             Assert.Null(session.AgentStatus?.LastConfigured);
-            Assert.Same(session, Assert.Single(shell.Invoke("Get-ZbxActiveAgentStatus").Output).BaseObject);
+            Assert.Same(session, Assert.Single(shell.Invoke("Get-ZbxActiveAgent").Output).BaseObject);
         }
         finally
         {
@@ -142,7 +142,7 @@ public sealed class AgentCommandsTests
             Assert.Contains($"127.0.0.1:{server.Port}", error.Exception.Message, StringComparison.Ordinal);
             Assert.Contains("30 seconds", error.Exception.Message, StringComparison.Ordinal);
             Assert.Contains("-NoWait", error.Exception.Message, StringComparison.Ordinal);
-            Assert.Empty(shell.Invoke("Get-ZbxActiveAgentStatus").Output);
+            Assert.Empty(shell.Invoke("Get-ZbxActiveAgent").Output);
         }
         finally
         {
@@ -174,7 +174,7 @@ public sealed class AgentCommandsTests
                 await Assert.ThrowsAsync<PipelineStoppedException>(() => call.Running.WaitAsync(Guard, TestContext.Current.CancellationToken));
             }
 
-            Assert.Empty(shell.Invoke("Get-ZbxActiveAgentStatus").Output);
+            Assert.Empty(shell.Invoke("Get-ZbxActiveAgent").Output);
         }
         finally
         {
@@ -213,7 +213,7 @@ public sealed class AgentCommandsTests
         Run run = shell.Invoke("Start-ZbxActiveAgent probe web-01 '127.0.0.1:1' -Confirm:$false -NoWait -Timeout 5");
 
         Assert.Contains("AmbiguousParameterSet", Assert.Single(run.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
-        Assert.Empty(shell.Invoke("Get-ZbxActiveAgentStatus").Output);
+        Assert.Empty(shell.Invoke("Get-ZbxActiveAgent").Output);
     }
 
     [Fact]
@@ -229,7 +229,7 @@ public sealed class AgentCommandsTests
             Run again = shell.Invoke($"Start-ZbxActiveAgent probe web-02 '127.0.0.1:{server.Port}' -Confirm:$false");
 
             Assert.Contains("ZabbixAgentNameInUse", Assert.Single(again.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
-            Assert.Single(shell.Invoke("Get-ZbxActiveAgentStatus").Output);
+            Assert.Single(shell.Invoke("Get-ZbxActiveAgent").Output);
         }
         finally
         {
@@ -239,7 +239,7 @@ public sealed class AgentCommandsTests
     }
 
     [Fact]
-    public async Task Stop_ZbxActiveAgent_removes_the_session_so_Get_ZbxActiveAgentStatus_no_longer_finds_it()
+    public async Task Stop_ZbxActiveAgent_removes_the_session_so_Get_ZbxActiveAgent_no_longer_finds_it()
     {
         FakeTrapper server = FakeTrapper.Start();
         server.On("active checks", EmptyChecks).On("agent data", Success);
@@ -251,7 +251,7 @@ public sealed class AgentCommandsTests
             Run stopped = shell.Invoke("Stop-ZbxActiveAgent probe -Confirm:$false");
             Assert.Empty(stopped.Errors);
 
-            Run after = shell.Invoke("Get-ZbxActiveAgentStatus probe");
+            Run after = shell.Invoke("Get-ZbxActiveAgent probe");
             Assert.Contains("ZabbixAgentNotFound", Assert.Single(after.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
         }
         finally
@@ -261,11 +261,11 @@ public sealed class AgentCommandsTests
     }
 
     [Fact]
-    public void Get_ZbxActiveAgentStatus_of_an_unknown_name_is_one_non_terminating_error()
+    public void Get_ZbxActiveAgent_of_an_unknown_name_is_one_non_terminating_error()
     {
         using Shell shell = Shell.Open();
 
-        Run run = shell.Invoke("Get-ZbxActiveAgentStatus nope");
+        Run run = shell.Invoke("Get-ZbxActiveAgent nope");
 
         Assert.Empty(run.Output);
         Assert.Contains("ZabbixAgentNotFound", Assert.Single(run.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
@@ -282,7 +282,7 @@ public sealed class AgentCommandsTests
     }
 
     [Fact]
-    public void Start_ZbxPassiveAgent_listens_and_Get_ZbxPassiveAgentStatus_finds_it_by_name()
+    public void Start_ZbxPassiveAgent_listens_and_Get_ZbxPassiveAgent_finds_it_by_name()
     {
         using Shell shell = Shell.Open();
         try
@@ -293,11 +293,11 @@ public sealed class AgentCommandsTests
             Assert.Equal(ZabbixAgentKind.Passive, session.Kind);
             Assert.NotNull(session.Listener);
 
-            Run found = shell.Invoke("Get-ZbxPassiveAgentStatus probe");
+            Run found = shell.Invoke("Get-ZbxPassiveAgent probe");
             Assert.Same(session, Assert.Single(found.Output).BaseObject);
 
             // The two kinds are kept apart: an active-only lookup does not find a passive session of the same name.
-            Run wrongKind = shell.Invoke("Get-ZbxActiveAgentStatus probe");
+            Run wrongKind = shell.Invoke("Get-ZbxActiveAgent probe");
             Assert.Contains("ZabbixAgentNotFound", Assert.Single(wrongKind.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
         }
         finally
@@ -504,34 +504,93 @@ public sealed class AgentCommandsTests
     }
 
     [Fact]
-    public void Register_ZbxActiveAgentHandler_refuses_a_passive_session_of_the_same_name()
+    public void Register_ZbxAgentHandler_takes_the_session_object_PassThru_wrote_and_Stop_takes_it_piped()
     {
+        // ADR 0023 §3: the object from -PassThru or Get- binds to -Session, where it once looked for a session named after
+        // its type, and a piped one binds to Stop-'s -Name.
         using Shell shell = Shell.Open();
         try
         {
-            shell.Invoke("Start-ZbxPassiveAgent probe web-01 127.0.0.1 -Port 0 -Confirm:$false");
+            Run run = shell.Invoke("""
+                $agent = Start-ZbxPassiveAgent probe web-01 127.0.0.1 -Port 0 -Confirm:$false -PassThru
+                Register-ZbxAgentHandler -Session $agent -Key custom.echo -ScriptBlock { 'x' }
+                Test-ZbxAgentItem custom.echo -Session $agent -Raw
+                Get-ZbxPassiveAgent probe | Stop-ZbxPassiveAgent -Confirm:$false
+                @(Get-ZbxPassiveAgent).Count
+                """);
 
-            Run run = shell.Invoke("Register-ZbxActiveAgentHandler probe custom.echo { 'x' }");
-
-            Assert.Contains("ZabbixAgentNotFound", Assert.Single(run.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
+            Assert.Empty(run.Errors);
+            Assert.Equal(["x", "0"], run.Output.Select(o => o.ToString()));
         }
         finally
         {
-            shell.Invoke("Stop-ZbxPassiveAgent probe -Confirm:$false");
+            shell.Invoke("Get-ZbxPassiveAgent | Stop-ZbxPassiveAgent -Confirm:$false");
         }
     }
 
     [Fact]
-    public void Register_ZbxPassiveAgentHandler_accepts_the_matching_kind()
+    public async Task Register_ZbxAgentHandler_serves_both_kinds()
+    {
+        using Shell shell = Shell.Open();
+        FakeTrapper server = FakeTrapper.Start();
+        server.On("active checks", EmptyChecks).On("agent data", Success);
+        try
+        {
+            shell.Invoke($"Start-ZbxActiveAgent active web-01 '127.0.0.1:{server.Port}' -Confirm:$false");
+            shell.Invoke("Start-ZbxPassiveAgent passive web-01 127.0.0.1 -Port 0 -Confirm:$false");
+
+            Run run = shell.Invoke("Register-ZbxAgentHandler active custom.echo { 'a' }; Register-ZbxAgentHandler passive custom.echo { 'p' }; Test-ZbxAgentItem custom.echo -Session active -Raw; Test-ZbxAgentItem custom.echo -Session passive -Raw");
+
+            Assert.Empty(run.Errors);
+            Assert.Equal(["a", "p"], run.Output.Select(o => o.ToString()));
+        }
+        finally
+        {
+            shell.Invoke("Stop-ZbxActiveAgent active -Confirm:$false; Stop-ZbxPassiveAgent passive -Confirm:$false");
+            await server.DisposeAsync();
+        }
+    }
+
+    [Fact]
+    public void Get_ZbxPassiveAgent_selects_by_wildcard_and_a_pattern_that_matches_none_is_no_error()
     {
         using Shell shell = Shell.Open();
         try
         {
+            shell.Invoke("'alpha', 'alpine', 'beta' | ForEach-Object { Start-ZbxPassiveAgent $_ web-01 127.0.0.1 -Port 0 -Confirm:$false }");
+
+            Run matched = shell.Invoke("Get-ZbxPassiveAgent a* | ForEach-Object Name");
+            Run several = shell.Invoke("Get-ZbxPassiveAgent beta, al* | ForEach-Object Name");
+            Run none = shell.Invoke("Get-ZbxPassiveAgent z*");
+
+            Assert.Empty(matched.Errors);
+            Assert.Equal(["alpha", "alpine"], matched.Output.Select(o => o.ToString()));
+            Assert.Equal(["alpha", "alpine", "beta"], several.Output.Select(o => o.ToString()));
+            Assert.Empty(none.Output);
+            Assert.Empty(none.Errors);
+        }
+        finally
+        {
+            shell.Invoke("Get-ZbxPassiveAgent | Stop-ZbxPassiveAgent -Confirm:$false");
+        }
+    }
+
+    [Fact]
+    public void A_Session_no_agent_has_or_a_stopped_session_fails_the_binding_with_the_running_names()
+    {
+        using Shell shell = Shell.Open();
+        try
+        {
+            shell.Invoke("$script:stopped = Start-ZbxPassiveAgent gone web-01 127.0.0.1 -Port 0 -Confirm:$false -PassThru; Stop-ZbxPassiveAgent gone -Confirm:$false");
             shell.Invoke("Start-ZbxPassiveAgent probe web-01 127.0.0.1 -Port 0 -Confirm:$false");
 
-            Run run = shell.Invoke("Register-ZbxPassiveAgentHandler probe custom.echo { 'x' }");
+            Run unknown = shell.Invoke("Register-ZbxAgentHandler nope custom.echo { 'x' }");
+            Run stopped = shell.Invoke("Register-ZbxAgentHandler $script:stopped custom.echo { 'x' }");
 
-            Assert.Empty(run.Errors);
+            ErrorRecord error = Assert.Single(unknown.Errors);
+            Assert.StartsWith("ParameterArgumentTransformationError,", error.FullyQualifiedErrorId, StringComparison.Ordinal);
+            Assert.Contains("no agent session is named 'nope'; running: probe", error.Exception.Message, StringComparison.Ordinal);
+            Assert.Contains("'gone' is no longer running", Assert.Single(stopped.Errors).Exception.Message, StringComparison.Ordinal);
         }
         finally
         {
@@ -552,7 +611,7 @@ public sealed class AgentCommandsTests
             var bound = (System.Net.IPEndPoint)session.Listener!.LocalEndPoints[0]!;
             using var getter = new ZabbixGetter(new ZabbixServerNode("127.0.0.1", bound.Port));          // it listens on every address
 
-            Assert.Empty(shell.Invoke("Register-ZbxPassiveAgentHandler probe custom.echo { 'x' }").Errors);
+            Assert.Empty(shell.Invoke("Register-ZbxAgentHandler probe custom.echo { 'x' }").Errors);
 
             Assert.Equal("x", (await getter.GetAsync("custom.echo", TestContext.Current.CancellationToken)).Value);
             Assert.Equal("web-01", (await getter.GetAsync("agent.hostname", TestContext.Current.CancellationToken)).Value);
@@ -669,7 +728,7 @@ public sealed class AgentCommandsTests
             Run unknown = shell.Invoke("Unregister-ZbxAgentHandler nope custom.echo");
 
             Assert.Equal("kept", Assert.Single(shell.Invoke("Test-ZbxAgentItem custom.echo -Session probe -Raw").Output).ToString());
-            Assert.Contains("ZabbixAgentNotFound", Assert.Single(unknown.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
+            Assert.Contains("ParameterArgumentTransformationError", Assert.Single(unknown.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
         }
         finally
         {
@@ -678,13 +737,13 @@ public sealed class AgentCommandsTests
     }
 
     [Fact]
-    public void Register_ZbxAgentHandler_of_an_unknown_session_is_one_non_terminating_error()
+    public void Register_ZbxAgentHandler_of_an_unknown_session_is_one_binding_error()
     {
         using Shell shell = Shell.Open();
 
         Run run = shell.Invoke("Register-ZbxAgentHandler nope custom.echo { 'x' }");
 
-        Assert.Contains("ZabbixAgentNotFound", Assert.Single(run.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
+        Assert.Contains("ParameterArgumentTransformationError", Assert.Single(run.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
     }
 
     [Fact]

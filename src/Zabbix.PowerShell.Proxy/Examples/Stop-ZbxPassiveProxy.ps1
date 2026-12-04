@@ -5,7 +5,7 @@
 Stops a passive proxy session.
 .DESCRIPTION
 The Stop-ZbxPassiveProxy cmdlet stops the passive proxy session named in -Name, or each session piped from
-Get-ZbxPassiveProxyStatus: it closes the listener, frees the port and drops the configuration and values the session
+Get-ZbxPassiveProxy: it closes the listener, frees the port and drops the configuration and values the session
 held. -WhatIf shows which session it would stop. It writes nothing.
 #>
 #region Stop a passive proxy
@@ -15,7 +15,7 @@ Stop-ZbxPassiveProxy -Name 'dmz-proxy'
 #endregion
 
 #region Stop every passive proxy session of this runspace
-# Each session piped from Get-ZbxPassiveProxyStatus binds -Name.
+# Each session piped from Get-ZbxPassiveProxy binds -Name.
 Start-ZbxPassiveProxy -Name 'dmz-proxy' -AllowedPeer '127.0.0.1' -Version '7.0' -Port 30160
-Get-ZbxPassiveProxyStatus | Stop-ZbxPassiveProxy
+Get-ZbxPassiveProxy | Stop-ZbxPassiveProxy
 #endregion

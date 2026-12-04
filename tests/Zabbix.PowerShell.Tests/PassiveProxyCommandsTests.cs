@@ -13,7 +13,7 @@ namespace Community.Zabbix.PowerShell.Tests;
 public sealed class PassiveProxyCommandsTests
 {
     [Fact]
-    public void Start_ZbxPassiveProxy_listens_and_Get_ZbxPassiveProxyStatus_finds_it_by_name()
+    public void Start_ZbxPassiveProxy_listens_and_Get_ZbxPassiveProxy_finds_it_by_name()
     {
         using Shell shell = Shell.Open();
         try
@@ -24,7 +24,7 @@ public sealed class PassiveProxyCommandsTests
             Assert.Equal("probe", session.Name);
             Assert.NotNull(session.Listener);
 
-            Run found = shell.Invoke("Get-ZbxPassiveProxyStatus probe");
+            Run found = shell.Invoke("Get-ZbxPassiveProxy probe");
             Assert.Same(session, Assert.Single(found.Output).BaseObject);
         }
         finally
@@ -44,7 +44,7 @@ public sealed class PassiveProxyCommandsTests
             Run again = shell.Invoke("Start-ZbxPassiveProxy probe 127.0.0.1 -Version 7.4 -Port 0 -Confirm:$false");
 
             Assert.Contains("ZabbixPassiveProxyNameInUse", Assert.Single(again.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
-            Assert.Single(shell.Invoke("Get-ZbxPassiveProxyStatus").Output);
+            Assert.Single(shell.Invoke("Get-ZbxPassiveProxy").Output);
         }
         finally
         {
@@ -53,7 +53,7 @@ public sealed class PassiveProxyCommandsTests
     }
 
     [Fact]
-    public void Stop_ZbxPassiveProxy_removes_the_session_so_Get_ZbxPassiveProxyStatus_no_longer_finds_it()
+    public void Stop_ZbxPassiveProxy_removes_the_session_so_Get_ZbxPassiveProxy_no_longer_finds_it()
     {
         using Shell shell = Shell.Open();
         shell.Invoke("Start-ZbxPassiveProxy probe 127.0.0.1 -Version 7.4 -Port 0 -Confirm:$false");
@@ -61,16 +61,16 @@ public sealed class PassiveProxyCommandsTests
         Run stopped = shell.Invoke("Stop-ZbxPassiveProxy probe -Confirm:$false");
         Assert.Empty(stopped.Errors);
 
-        Run after = shell.Invoke("Get-ZbxPassiveProxyStatus probe");
+        Run after = shell.Invoke("Get-ZbxPassiveProxy probe");
         Assert.Contains("ZabbixPassiveProxyNotFound", Assert.Single(after.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
     }
 
     [Fact]
-    public void Get_ZbxPassiveProxyStatus_of_an_unknown_name_is_one_non_terminating_error()
+    public void Get_ZbxPassiveProxy_of_an_unknown_name_is_one_non_terminating_error()
     {
         using Shell shell = Shell.Open();
 
-        Run run = shell.Invoke("Get-ZbxPassiveProxyStatus nope");
+        Run run = shell.Invoke("Get-ZbxPassiveProxy nope");
 
         Assert.Empty(run.Output);
         Assert.Contains("ZabbixPassiveProxyNotFound", Assert.Single(run.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
@@ -157,13 +157,13 @@ public sealed class PassiveProxyCommandsTests
     }
 
     [Fact]
-    public void Send_ZbxPassiveProxyHistory_of_an_unknown_session_is_one_non_terminating_error()
+    public void Write_ZbxPassiveProxyHistory_of_an_unknown_session_is_one_binding_error()
     {
         using Shell shell = Shell.Open();
 
         Run run = shell.Invoke("Write-ZbxPassiveProxyHistory nope web-01 agent.ping 1 -Confirm:$false");
 
-        Assert.Contains("ZabbixPassiveProxyNotFound", Assert.Single(run.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
+        Assert.Contains("ParameterArgumentTransformationError", Assert.Single(run.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
     }
 
     [Fact]

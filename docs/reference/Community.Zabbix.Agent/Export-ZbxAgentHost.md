@@ -10,19 +10,19 @@ Exports the host an agent session provisioned, with its interface and items.
 ### Pipeline (Default)
 
 ```
-Export-ZbxAgentHost [-Session] <string> [-Format <ZabbixConfigurationFormat>] [-Unredacted] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Export-ZbxAgentHost [-Session] <ZabbixAgentSession> [-Format <ZabbixConfigurationFormat>] [-Unredacted] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### Path
 
 ```
-Export-ZbxAgentHost [-Session] <string> [-Format <ZabbixConfigurationFormat>] -Path <string> [-NoClobber] [-Unredacted] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Export-ZbxAgentHost [-Session] <ZabbixAgentSession> [-Format <ZabbixConfigurationFormat>] -Path <string> [-NoClobber] [-Unredacted] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### LiteralPath
 
 ```
-Export-ZbxAgentHost [-Session] <string> [-Format <ZabbixConfigurationFormat>] -LiteralPath <string> [-NoClobber] [-Unredacted] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Export-ZbxAgentHost [-Session] <ZabbixAgentSession> [-Format <ZabbixConfigurationFormat>] -LiteralPath <string> [-NoClobber] [-Unredacted] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -129,11 +129,11 @@ Includes the plaintext secrets (passwords, passphrases, client secrets) in the e
 
 ### -Session
 
-The running agent session (Start-ZbxActiveAgent/Start-ZbxPassiveAgent's -Name) whose handler keys become items, and which remembers what was created on the server.
+The running agent session whose handler keys become items, and which remembers what was created on the server: the object Get-ZbxActiveAgent, Get-ZbxPassiveAgent or a start's -PassThru writes, or its name (Start-ZbxActiveAgent's or Start-ZbxPassiveAgent's -Name). A name no session has fails the binding.
 
 | | |
 | --- | --- |
-| Type | `string` |
+| Type | `ZabbixAgentSession` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | True |

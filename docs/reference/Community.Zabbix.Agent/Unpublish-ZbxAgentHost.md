@@ -8,7 +8,7 @@ Deletes what an agent session provisioned on the server.
 ## SYNTAX
 
 ```
-Unpublish-ZbxAgentHost [-Session] <string> [-Force] [-Stale] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Unpublish-ZbxAgentHost [-Session] <ZabbixAgentSession> [-Force] [-Stale] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -68,11 +68,11 @@ Removes only the items Initialize-/Publish-ZbxAgentHost created for a key the se
 
 ### -Session
 
-The running agent session (Start-ZbxActiveAgent/Start-ZbxPassiveAgent's -Name) whose handler keys become items, and which remembers what was created on the server.
+The running agent session whose handler keys become items, and which remembers what was created on the server: the object Get-ZbxActiveAgent, Get-ZbxPassiveAgent or a start's -PassThru writes, or its name (Start-ZbxActiveAgent's or Start-ZbxPassiveAgent's -Name). A name no session has fails the binding.
 
 | | |
 | --- | --- |
-| Type | `string` |
+| Type | `ZabbixAgentSession` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | True |

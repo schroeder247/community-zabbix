@@ -9,7 +9,7 @@ $server = (Get-ZbxApiInfo).Version
 Start-ZbxPassiveProxy -Name 'dmz-proxy' -AllowedPeer '0.0.0.0/0', '::/0' -Version "$($server.Major).$($server.Minor)" -Port 30160
 # The server pushes the configuration at its next proxy sync: wait on the effect, never a fixed time.
 $deadline = [DateTime]::UtcNow.AddSeconds(180)
-while (-not (Get-ZbxPassiveProxyStatus -Name 'dmz-proxy').Configuration.HostsByName.ContainsKey('web-01')) {
+while (-not (Get-ZbxPassiveProxy -Name 'dmz-proxy').Configuration.HostsByName.ContainsKey('web-01')) {
     if ([DateTime]::UtcNow -gt $deadline) { throw 'the server pushed no configuration that names web-01' }
     Start-Sleep -Milliseconds 500
 }

@@ -55,7 +55,7 @@ public sealed class ExportZbxAgentHostCommand : ZabbixAgentHostCommand
     /// <inheritdoc/>
     protected override void ProcessRecord()
     {
-        if (!TryGetSession(out ZabbixAgentSession session)) return;
+        ZabbixAgentSession session = Session;
         if (!TryGetRecord(session, out ZabbixAgentHostRecord? record)) return;
         string? file = null;
         if ((Path ?? LiteralPath) is { } written)

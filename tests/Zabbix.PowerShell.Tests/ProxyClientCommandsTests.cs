@@ -12,7 +12,7 @@ public sealed class ProxyClientCommandsTests
     private static readonly TimeSpan Guard = TimeSpan.FromSeconds(30);
 
     [Fact]
-    public async Task Start_ZbxActiveProxy_starts_a_session_Get_ZbxActiveProxyStatus_finds_by_name()
+    public async Task Start_ZbxActiveProxy_starts_a_session_Get_ZbxActiveProxy_finds_by_name()
     {
         FakeTrapper server = FakeTrapper.Start();
         server.On("proxy config", "{}");
@@ -28,7 +28,7 @@ public sealed class ProxyClientCommandsTests
 
             Assert.Contains("\"request\":\"proxy config\"", await arrived.Task.WaitAsync(Guard, TestContext.Current.CancellationToken), StringComparison.Ordinal);
 
-            Run found = shell.Invoke("Get-ZbxActiveProxyStatus probe");
+            Run found = shell.Invoke("Get-ZbxActiveProxy probe");
             Assert.Same(session, Assert.Single(found.Output).BaseObject);
         }
         finally
@@ -74,7 +74,7 @@ public sealed class ProxyClientCommandsTests
     }
 
     [Fact]
-    public async Task Stop_ZbxActiveProxy_removes_the_session_so_Get_ZbxActiveProxyStatus_no_longer_finds_it()
+    public async Task Stop_ZbxActiveProxy_removes_the_session_so_Get_ZbxActiveProxy_no_longer_finds_it()
     {
         FakeTrapper server = FakeTrapper.Start();
         server.On("proxy config", "{}");
@@ -86,7 +86,7 @@ public sealed class ProxyClientCommandsTests
             Run stopped = shell.Invoke("Stop-ZbxActiveProxy probe -Confirm:$false");
             Assert.Empty(stopped.Errors);
 
-            Run after = shell.Invoke("Get-ZbxActiveProxyStatus probe");
+            Run after = shell.Invoke("Get-ZbxActiveProxy probe");
             Assert.Contains("ZabbixActiveProxyNotFound", Assert.Single(after.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
         }
         finally
@@ -96,11 +96,11 @@ public sealed class ProxyClientCommandsTests
     }
 
     [Fact]
-    public void Get_ZbxActiveProxyStatus_of_an_unknown_name_is_one_non_terminating_error()
+    public void Get_ZbxActiveProxy_of_an_unknown_name_is_one_non_terminating_error()
     {
         using Shell shell = Shell.Open();
 
-        Run run = shell.Invoke("Get-ZbxActiveProxyStatus nope");
+        Run run = shell.Invoke("Get-ZbxActiveProxy nope");
 
         Assert.Empty(run.Output);
         Assert.Contains("ZabbixActiveProxyNotFound", Assert.Single(run.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);

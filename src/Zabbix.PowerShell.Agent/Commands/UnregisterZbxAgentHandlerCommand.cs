@@ -1,13 +1,14 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.Management.Automation;
+using Community.Zabbix.PowerShell.Sessions;
 
 namespace Community.Zabbix.PowerShell.Commands;
 
 /// <summary>
 /// <para type="synopsis">Unregisters the scriptblock handlers of item keys on a running active or passive agent session.</para>
 /// <para type="description">
-/// Removes the scriptblock a <c>Register-Zbx*AgentHandler</c> registered for each <c>-Key</c>, and gives back the answer it
+/// Removes the scriptblock a <c>Register-ZbxAgentHandler</c> registered for each <c>-Key</c>, and gives back the answer it
 /// replaced: a built-in, bundled or plugin key of the same name answers again from the session's next check, and any other
 /// key is no longer answered. A key no scriptblock was registered for is an <c>ObjectNotFound</c> error. Supports
 /// <c>-WhatIf</c> and <c>-Confirm</c> (ConfirmImpact Medium).
@@ -22,10 +23,14 @@ namespace Community.Zabbix.PowerShell.Commands;
 [Cmdlet(VerbsLifecycle.Unregister, "ZbxAgentHandler", SupportsShouldProcess = true, ConfirmImpact = ConfirmImpact.Medium)]
 public sealed class UnregisterZbxAgentHandlerCommand : ZabbixCmdlet
 {
-    /// <summary>The running agent session's name (<c>Start-ZbxActiveAgent</c>/<c>Start-ZbxPassiveAgent</c>'s <c>-Name</c>).</summary>
+    /// <summary>
+    /// The running agent session, active or passive: the session object, or its name (<c>Start-ZbxActiveAgent</c>'s or
+    /// <c>Start-ZbxPassiveAgent</c>'s <c>-Name</c>). A name no session has fails the binding.
+    /// </summary>
     [Parameter(Mandatory = true, Position = 0)]
-    [ValidateNotNullOrWhiteSpace]
-    public string Session { get; set; } = null!;
+    [ZabbixSession<ZabbixAgentSession>]
+    [ZabbixSessionCompleter<ZabbixAgentSession>]
+    public ZabbixAgentSession Session { get; set; } = null!;
 
     /// <summary>The item keys' names whose scriptblocks to remove; a binding from <c>New-ZbxAgentHandler</c> binds its own key.</summary>
     [Parameter(Mandatory = true, Position = 1, ValueFromPipeline = true, ValueFromPipelineByPropertyName = true)]
@@ -39,20 +44,16 @@ public sealed class UnregisterZbxAgentHandlerCommand : ZabbixCmdlet
     /// <inheritdoc/>
     protected override void ProcessRecord()
     {
-        if (!ZabbixContext.Sessions.TryGet(Session, out ZabbixAgentSession? session))
-        {
-            WriteError(new ErrorRecord(new ItemNotFoundException($"no agent session is named '{Session}'"), "ZabbixAgentNotFound", ErrorCategory.ObjectNotFound, Session));
-            return;
-        }
+        ZabbixAgentSession session = Session;
         foreach (string key in Key)
         {
             if (!session.HasRegisteredHandler(key))
             {
                 WriteError(new ErrorRecord(
-                    new ItemNotFoundException($"no scriptblock is registered for the key '{key}' on the agent session '{Session}'"), "ZabbixAgentHandlerNotFound", ErrorCategory.ObjectNotFound, key));
+                    new ItemNotFoundException($"no scriptblock is registered for the key '{key}' on the agent session '{session.Name}'"), "ZabbixAgentHandlerNotFound", ErrorCategory.ObjectNotFound, key));
                 continue;
             }
-            if (!ShouldProcessUnlessForced($"key '{key}' on agent session '{Session}'", "Unregister agent handler", Force)) continue;
+            if (!ShouldProcessUnlessForced($"key '{key}' on agent session '{session.Name}'", "Unregister agent handler", Force)) continue;
             _ = session.UnregisterHandler(key);
         }
     }

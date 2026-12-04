@@ -9,6 +9,12 @@ namespace Community.Zabbix.PowerShell.Commands;
 [Cmdlet(VerbsLifecycle.Stop, "ZbxActiveProxy", SupportsShouldProcess = true)]
 public sealed class StopZbxActiveProxyCommand : ZabbixStopSessionCmdlet
 {
+    /// <summary>The session's name (<c>Start-ZbxActiveProxy</c>'s <c>-Name</c>), or the session, piped or given.</summary>
+    [Parameter(Mandatory = true, Position = 0, ValueFromPipeline = true, ValueFromPipelineByPropertyName = true)]
+    [ValidateNotNullOrWhiteSpace]
+    [ZabbixSessionCompleter<ZabbixActiveProxySession>]
+    public override string Name { get; set; } = null!;
+
     private protected override string SessionKind => "active proxy";
 
     private protected override string NotFoundErrorId => "ZabbixActiveProxyNotFound";

@@ -4,7 +4,7 @@ using System.Management.Automation;
 
 namespace Community.Zabbix.PowerShell.Commands;
 
-/// <summary>One key/scriptblock binding built by <c>New-ZbxAgentHandler</c>, for piping into the <c>Register-Zbx*AgentHandler</c> commands.</summary>
+/// <summary>One key/scriptblock binding built by <c>New-ZbxAgentHandler</c>, for piping into <c>Register-ZbxAgentHandler</c>.</summary>
 public sealed record ZabbixAgentHandlerBinding
 {
     /// <summary>Gets the item key's name (no wildcards: <see cref="ZabbixItemDictionary"/> keys by exact name).</summary>

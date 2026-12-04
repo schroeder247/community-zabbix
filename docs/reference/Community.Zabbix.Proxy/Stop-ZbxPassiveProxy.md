@@ -13,7 +13,7 @@ Stop-ZbxPassiveProxy [-Name] <string> [-WhatIf] [-Confirm] [<CommonParameters>]
 
 ## DESCRIPTION
 
-The Stop-ZbxPassiveProxy cmdlet stops the passive proxy session named in -Name, or each session piped from Get-ZbxPassiveProxyStatus: it closes the listener, frees the port and drops the configuration and values the session held. -WhatIf shows which session it would stop. It writes nothing.
+The Stop-ZbxPassiveProxy cmdlet stops the passive proxy session named in -Name, or each session piped from Get-ZbxPassiveProxy: it closes the listener, frees the port and drops the configuration and values the session held. -WhatIf shows which session it would stop. It writes nothing.
 
 ## EXAMPLES
 
@@ -30,16 +30,16 @@ Stop-ZbxPassiveProxy -Name 'dmz-proxy'
 
 ```powershell
 Start-ZbxPassiveProxy -Name 'dmz-proxy' -AllowedPeer '127.0.0.1' -Version '7.0' -Port 30160
-Get-ZbxPassiveProxyStatus | Stop-ZbxPassiveProxy
+Get-ZbxPassiveProxy | Stop-ZbxPassiveProxy
 ```
 
-Each session piped from Get-ZbxPassiveProxyStatus binds -Name.
+Each session piped from Get-ZbxPassiveProxy binds -Name.
 
 ## PARAMETERS
 
 ### -Name
 
-The session's name (the -Name it was started with).
+The session's name (Start-ZbxPassiveProxy's -Name), or the session, piped or given.
 
 | | |
 | --- | --- |

@@ -13,7 +13,7 @@ Import-Module Community.Zabbix, Community.Zabbix.Proxy
 Connect-ZbxServer -Uri https://zabbix.example/ -ApiToken (Read-Host -AsSecureString 'API token')
 ./samples/PowerShellProxy/CustomProxy.ps1 -Setup
 ./samples/PowerShellProxy/CustomProxy.ps1 -Server zabbix.example:10051
-Get-ZbxActiveProxyStatus -Name sites-proxy
+Get-ZbxActiveProxy -Name sites-proxy
 Stop-ZbxActiveProxy -Name sites-proxy
 ```
 

@@ -35,6 +35,21 @@ A peer that -AllowedPeer does not list is refused, and logged as a warning.
 
 ## PARAMETERS
 
+### -Name
+
+The session's name (Start-ZbxPassiveAgent's -Name), or the session, piped or given.
+
+| | |
+| --- | --- |
+| Type | `string` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | True |
+| Position | 0 |
+| Default value | None |
+| Pipeline input | True (ByValue, ByPropertyName) |
+| Wildcards | False |
+
 ### -Tail
 
 Only the last N entries.
@@ -63,21 +78,6 @@ Only entries at or above this level.
 | Position | Named |
 | Default value | None |
 | Pipeline input | False |
-| Wildcards | False |
-
-### -Name
-
-The session's name (the -Name it was started with).
-
-| | |
-| --- | --- |
-| Type | `string` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | True |
-| Position | 0 |
-| Default value | None |
-| Pipeline input | True (ByValue, ByPropertyName) |
 | Wildcards | False |
 
 ### CommonParameters

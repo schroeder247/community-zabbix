@@ -19,7 +19,7 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// <c>Register-ZbxActiveProxyTaskHandler</c>, their results uploaded until the server takes them. Each scriptblock runs on
 /// the session's own runspace. <c>Send-ZbxProxyData</c> pushes explicitly, on its own connection.
 /// </summary>
-public sealed class ZabbixActiveProxySession : IZabbixSession, IZabbixLoggedSession
+public sealed class ZabbixActiveProxySession : IZabbixSessionKind<ZabbixActiveProxySession>, IZabbixLoggedSession
 {
     private readonly ZabbixSessionHost _session;
     private readonly ZabbixActiveProxy _host;
@@ -39,6 +39,13 @@ public sealed class ZabbixActiveProxySession : IZabbixSession, IZabbixLoggedSess
 
     /// <inheritdoc/>
     public string Name { get; }
+
+    /// <summary>The session's name, so the object binds where a name goes and reads as its name in a string.</summary>
+    /// <returns><see cref="Name"/>.</returns>
+    public override string ToString() => Name;
+
+    /// <inheritdoc/>
+    static string IZabbixSessionKind<ZabbixActiveProxySession>.Kind => "active-proxy";
 
     /// <inheritdoc/>
     public DateTimeOffset Started { get; }

@@ -6,19 +6,20 @@ Start-ZbxPassiveProxy -Name 'dmz-proxy' -AllowedPeer '127.0.0.1' -Version '7.0' 
 .SYNOPSIS
 Gets the running passive proxy sessions.
 .DESCRIPTION
-The Get-ZbxPassiveProxyStatus cmdlet writes the passive proxy sessions running in this runspace, or the one named in
--Name: each with its name, when it started, its Listener (the address and port the server connects to), and the
-configuration the server last pushed. It reads only the runspace's own sessions and sends nothing.
+The Get-ZbxPassiveProxy cmdlet writes the passive proxy sessions running in this runspace, every one or those -Name
+selects, by name or with wildcards: each with its name, when it started, its Listener (the address and port the
+server connects to), and the configuration the server last pushed. It reads only the runspace's own sessions and sends
+nothing. The session it writes binds to -Session and -Name of the other passive-proxy commands.
 Start-ZbxPassiveProxy starts a session and Stop-ZbxPassiveProxy ends it.
 #>
 #region List the running passive proxy sessions
 # Every passive proxy session of this runspace.
-Get-ZbxPassiveProxyStatus | Select-Object Name, Started
+Get-ZbxPassiveProxy | Select-Object Name, Started
 #endregion
 
 #region Find the port a passive proxy listens on
 # Listener.LocalEndPoints are the addresses and ports to give the proxy object (New-ZbxProxy -Address -Port).
-(Get-ZbxPassiveProxyStatus -Name 'dmz-proxy').Listener.LocalEndPoints
+(Get-ZbxPassiveProxy -Name 'dmz-*').Listener.LocalEndPoints
 #endregion
 
-Stop-ZbxPassiveProxy -Name 'dmz-proxy'
+Get-ZbxPassiveProxy -Name 'dmz-proxy' | Stop-ZbxPassiveProxy

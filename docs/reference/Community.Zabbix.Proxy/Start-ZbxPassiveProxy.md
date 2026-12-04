@@ -21,7 +21,7 @@ Start-ZbxPassiveProxy [-Name] <string> [-AllowedPeer] <string[]> [-Address <IPAd
 
 ```powershell
 Start-ZbxPassiveProxy -Name 'dmz-proxy' -AllowedPeer '127.0.0.1' -Version '7.4' -Port 30160
-Get-ZbxPassiveProxyStatus -Name 'dmz-proxy' | Select-Object Name, Started
+Get-ZbxPassiveProxy -Name 'dmz-proxy' | Select-Object Name, Started
 Stop-ZbxPassiveProxy -Name 'dmz-proxy'
 ```
 
@@ -31,7 +31,7 @@ The session listens on -Port (10051 by default) for the server, which pushes the
 
 ```powershell
 Start-ZbxPassiveProxy -Name 'dmz-proxy' -AllowedPeer '127.0.0.1', '10.0.0.0/24' -Version '7.4' -Address '127.0.0.1' -Port 30160
-(Get-ZbxPassiveProxyStatus -Name 'dmz-proxy').Listener | Select-Object LocalEndPoints
+(Get-ZbxPassiveProxy -Name 'dmz-proxy').Listener | Select-Object LocalEndPoints
 Stop-ZbxPassiveProxy -Name 'dmz-proxy'
 ```
 

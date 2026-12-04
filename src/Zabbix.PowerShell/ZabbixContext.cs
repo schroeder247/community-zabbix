@@ -54,7 +54,7 @@ public sealed class ZabbixContext : IDisposable
 
     /// <summary>
     /// The number of sessions (watches, agents, proxies) running in this runspace; <c>Get-Job</c> lists the watches,
-    /// <c>Get-ZbxActiveAgentStatus</c> and the other session commands the rest.
+    /// <c>Get-ZbxActiveAgent</c> and the other session commands the rest.
     /// </summary>
     public int SessionCount => Sessions.Count;
 

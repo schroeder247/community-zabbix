@@ -33,7 +33,7 @@ Remove-ZbxHost -Name 'web-02' -Confirm:$false
 # -ValueType Unsigned or Float). The agent's own requests log 'host not found' until the server's configuration cache
 # loads the new host (up to CacheUpdateFrequency, 60 s by default).
 Start-ZbxActiveAgent -Name 'web-agent' -Hostname 'web-02' -Server 'zabbix.example:10051'
-Register-ZbxActiveAgentHandler -Session 'web-agent' -Key 'app.health' -ScriptBlock { 'ok' }
+Register-ZbxAgentHandler -Session 'web-agent' -Key 'app.health' -ScriptBlock { 'ok' }
 Initialize-ZbxAgentHost -Session 'web-agent' -HostGroup 'Web servers' -PassThru | ForEach-Object Items
 Get-ZbxItem -Host 'web-02' | Select-Object Key, ValueType | Sort-Object Key
 Stop-ZbxActiveAgent -Name 'web-agent'
@@ -54,7 +54,7 @@ Remove-ZbxHost -Name 'web-02' -Confirm:$false
 # session's listener port, and -InterfaceAddress is where the server reaches this machine (an IP address, or a DNS name
 # the server resolves). The agent answers only the peers -AllowedPeer lets in, so it names the server's network.
 Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-02' -AllowedPeer '10.0.0.0/24' -Port 30150
-Register-ZbxPassiveAgentHandler -Session 'web-agent' -Key 'app.health' -ScriptBlock { 'ok' }
+Register-ZbxAgentHandler -Session 'web-agent' -Key 'app.health' -ScriptBlock { 'ok' }
 Initialize-ZbxAgentHost -Session 'web-agent' -HostGroup 'Web servers' -InterfaceAddress '10.0.0.7' -PassThru | ForEach-Object Items
 Stop-ZbxPassiveAgent -Name 'web-agent'
 #endregion

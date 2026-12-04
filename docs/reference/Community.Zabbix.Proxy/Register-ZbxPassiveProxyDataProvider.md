@@ -8,7 +8,7 @@ Registers a scriptblock that supplies values each time the server pulls a passiv
 ## SYNTAX
 
 ```
-Register-ZbxPassiveProxyDataProvider [-Session] <string> [-ScriptBlock] <ScriptBlock> [-ArgumentList <object[]>] [-PassThru] [<CommonParameters>]
+Register-ZbxPassiveProxyDataProvider [-Session] <ZabbixPassiveProxySession> [-ScriptBlock] <ScriptBlock> [-ArgumentList <object[]>] [-PassThru] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -36,11 +36,11 @@ The provider finds the item in the configuration and returns one value for it.
 
 ### -Session
 
-The running session's name: Start-ZbxActiveProxy's or Start-ZbxPassiveProxy's -Name.
+The running passive-proxy session: the session object, or its name (Start-ZbxPassiveProxy's -Name). A name no session has fails the binding.
 
 | | |
 | --- | --- |
-| Type | `string` |
+| Type | `ZabbixPassiveProxySession` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | True |

@@ -37,7 +37,7 @@ Set-ZbxActiveProxy -Name 'uplink' -RefreshInterval 5 -PassThru | Select-Object N
 
 ### -Name
 
-The session's name.
+The session's name (Start-ZbxActiveProxy's -Name), or the session: a piped one binds by its Name.
 
 | | |
 | --- | --- |

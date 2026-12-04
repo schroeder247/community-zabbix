@@ -80,6 +80,30 @@ public sealed class ValueCompletionTests
     }
 
     [Fact]
+    public void Tab_after_a_session_command_offers_the_running_sessions_of_its_kind_and_no_file()
+    {
+        using Shell shell = Shell.Open();
+        try
+        {
+            shell.Invoke("'web-agent', 'db-agent' | ForEach-Object { Start-ZbxPassiveAgent $_ web-01 127.0.0.1 -Port 0 -Confirm:$false }");
+            shell.Invoke("Start-ZbxPassiveProxy dmz 127.0.0.1 -Version 7.4 -Port 0 -Confirm:$false");
+
+            Run run = shell.Invoke("""
+                foreach ($s in 'Stop-ZbxPassiveAgent ', 'Stop-ZbxActiveAgent ', 'Register-ZbxAgentHandler -Session w', 'Write-ZbxPassiveProxyHistory ') {
+                    (TabExpansion2 -inputScript $s -cursorColumn $s.Length).CompletionMatches.CompletionText -join ','
+                }
+                """);
+
+            Assert.Empty(run.Errors);
+            Assert.Equal(["db-agent,web-agent", string.Empty, "web-agent", "dmz"], run.Output.Select(o => o.ToString()));
+        }
+        finally
+        {
+            shell.Invoke("Get-ZbxPassiveAgent | Stop-ZbxPassiveAgent -Confirm:$false; Stop-ZbxPassiveProxy dmz -Confirm:$false");
+        }
+    }
+
+    [Fact]
     public void Without_a_connection_Method_completes_every_described_method()
     {
         Assert.Contains("apmlog.get", ZabbixApiMethodCompleterAttribute.Methods("apm", version: null));

@@ -10,18 +10,18 @@ Answers an item key the way an agent session would, without a server.
 ### Answer (Default)
 
 ```
-Test-ZbxAgentItem [-Key] <ZabbixItemKey> [-HostName <string>] [-Session <string>] [-Timeout <TimeSpan>] [<CommonParameters>]
+Test-ZbxAgentItem [-Key] <ZabbixItemKey> [-HostName <string>] [-Session <ZabbixAgentSession>] [-Timeout <TimeSpan>] [<CommonParameters>]
 ```
 
 ### Raw
 
 ```
-Test-ZbxAgentItem [-Key] <ZabbixItemKey> [-HostName <string>] [-Session <string>] [-Timeout <TimeSpan>] -Raw [<CommonParameters>]
+Test-ZbxAgentItem [-Key] <ZabbixItemKey> [-HostName <string>] [-Session <ZabbixAgentSession>] [-Timeout <TimeSpan>] -Raw [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-Writes one ZabbixAgentAnswer per key (or, with -Raw, just its value or error text), and no error: a key no handler supports is an answer whose Error is "This agent does not answer the key.", as the agent itself would answer. A key that does not parse is refused by the binder (-Key is a ZabbixItemKey); a -Session that is not running ends the command (ZabbixAgentNotFound).
+Writes one ZabbixAgentAnswer per key (or, with -Raw, just its value or error text), and no error: a key no handler supports is an answer whose Error is "This agent does not answer the key.", as the agent itself would answer. A key that does not parse is refused by the binder (-Key is a ZabbixItemKey), and so is a -Session that is not running.
 
 ## EXAMPLES
 
@@ -46,7 +46,7 @@ Test-ZbxAgentItem -Key 'agent.hostname' -Hostname 'web-01' -Raw
 
 ```powershell
 Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-01' -AllowedPeer '127.0.0.1' -Port 30150
-Register-ZbxPassiveAgentHandler -Session 'web-agent' -Key 'app.health' -ScriptBlock { 'ok' }
+Register-ZbxAgentHandler -Session 'web-agent' -Key 'app.health' -ScriptBlock { 'ok' }
 Test-ZbxAgentItem -Key 'app.health' -Session 'web-agent' | Select-Object Key, Value, IsSupported, Error
 Test-ZbxAgentItem -Key 'no.such.key' -Session 'web-agent' | Select-Object Key, Value, IsSupported, Error
 Stop-ZbxPassiveAgent -Name 'web-agent'
@@ -58,7 +58,7 @@ Stop-ZbxPassiveAgent -Name 'web-agent'
 
 ```powershell
 Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-01' -AllowedPeer '127.0.0.1' -Port 30150
-Register-ZbxPassiveAgentHandler -Session 'web-agent' -Key 'app.disk.alarm' -ScriptBlock {
+Register-ZbxAgentHandler -Session 'web-agent' -Key 'app.disk.alarm' -ScriptBlock {
     if ([double](Test-ZbxAgentItem -Key 'vfs.fs.size[/,pused]' -Raw) -gt 90) { 1 } else { 0 }
 }
 Test-ZbxAgentItem -Key 'app.disk.alarm' -Session 'web-agent' -Raw
@@ -109,11 +109,11 @@ What agent.hostname answers; ignored with -Session (the session's own hostname a
 
 ### -Session
 
-Dispatches through this running agent session's full handler set (scriptblocks, plugins and built-in keys, as its -KeyRule allows) instead of the built-in keys alone.
+Dispatches through this running agent session's full handler set (scriptblocks, plugins and built-in keys, as its -KeyRule allows) instead of the built-in keys alone: the session object, or its name.
 
 | | |
 | --- | --- |
-| Type | `string` |
+| Type | `ZabbixAgentSession` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

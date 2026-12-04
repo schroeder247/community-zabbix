@@ -1,4 +1,6 @@
 #nullable enable
+abstract Community.Zabbix.PowerShell.Sessions.ZabbixSessionCmdlet.Name.get -> string!
+abstract Community.Zabbix.PowerShell.Sessions.ZabbixSessionCmdlet.Name.set -> void
 abstract Community.Zabbix.PowerShell.ZabbixGetCmdlet<TEntity, TParameters>.CountAsync(Community.Zabbix.ZabbixClient! client, TParameters parameters, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<long>!
 abstract Community.Zabbix.PowerShell.ZabbixGetCmdlet<TEntity, TParameters>.Filter.get -> TParameters?
 abstract Community.Zabbix.PowerShell.ZabbixGetCmdlet<TEntity, TParameters>.Filter.set -> void
@@ -5474,8 +5476,6 @@ Community.Zabbix.PowerShell.Sessions.ZabbixScriptRunspaceException.ZabbixScriptR
 Community.Zabbix.PowerShell.Sessions.ZabbixScriptRunspaceException.ZabbixScriptRunspaceException(string! message, System.Exception? innerException) -> void
 Community.Zabbix.PowerShell.Sessions.ZabbixScriptRunspaceException.ZabbixScriptRunspaceException(string! message, System.Exception? innerException, System.Management.Automation.ErrorRecord! errorRecord) -> void
 Community.Zabbix.PowerShell.Sessions.ZabbixSessionCmdlet
-Community.Zabbix.PowerShell.Sessions.ZabbixSessionCmdlet.Name.get -> string!
-Community.Zabbix.PowerShell.Sessions.ZabbixSessionCmdlet.Name.set -> void
 Community.Zabbix.PowerShell.Sessions.ZabbixSessionCmdlet.ZabbixSessionCmdlet() -> void
 Community.Zabbix.PowerShell.Sessions.ZabbixStopSessionCmdlet
 Community.Zabbix.PowerShell.Sessions.ZabbixStopSessionCmdlet.ZabbixStopSessionCmdlet() -> void

@@ -6,6 +6,7 @@ using System.Reflection;
 using System.Security;
 using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
+using Community.Zabbix.PowerShell.Sessions;
 
 namespace Community.Zabbix.PowerShell.Tests;
 
@@ -40,7 +41,7 @@ public sealed partial class ModuleShapeTests
         string[] all = [.. Cmdlets.Select(type => type.GetCustomAttribute<CmdletAttribute>()!).Select(c => $"{c.VerbName}-{c.NounName}")];
 
         Assert.Equal(all.Length, all.Distinct(StringComparer.OrdinalIgnoreCase).Count());
-        Assert.Equal((265, 21, 22), (ModuleUnderTest.Zabbix.Cmdlets.Count(), ModuleUnderTest.Agent.Cmdlets.Count(), ModuleUnderTest.Proxy.Cmdlets.Count()));
+        Assert.Equal((265, 19, 22), (ModuleUnderTest.Zabbix.Cmdlets.Count(), ModuleUnderTest.Agent.Cmdlets.Count(), ModuleUnderTest.Proxy.Cmdlets.Count()));
     }
 
     [Fact]
@@ -205,7 +206,9 @@ public sealed partial class ModuleShapeTests
         foreach ((Type type, PropertyInfo property, ParameterAttribute[] attributes) in parameters)
         {
             bool secretType = property.PropertyType == typeof(SecureString) || property.PropertyType == typeof(PSCredential);
-            bool secretName = SecretName().IsMatch(property.Name);
+            // New-ZbxProxyData -SessionToken is the proxy protocol's upload id, which the server de-duplicates history on
+            // and every proxy data carries in clear: an identifier, not a credential.
+            bool secretName = SecretName().IsMatch(property.Name) && !(type == typeof(Commands.NewZbxProxyDataCommand) && property.Name == "SessionToken");
             Assert.False(secretName && !secretType, $"{type.Name}.{property.Name} carries a secret as {property.PropertyType.Name}; use SecureString or PSCredential");
             Assert.False(secretType && attributes.Any(attribute => attribute.Position != int.MinValue), $"{type.Name}.{property.Name} is a positional secret");
         }
@@ -541,6 +544,36 @@ public sealed partial class ModuleShapeTests
             .Select(c => c.type.Name)];
 
         Assert.True(selecting.Length > 100, $"{selecting.Length} commands");
+        Assert.Empty(offenders);
+    }
+
+    [Fact]
+    public void Every_Session_and_every_session_command_s_Name_completes_the_running_sessions_of_its_kind()
+    {
+        // ADR 0023 §3: Tab after -Session or a session command's -Name offers the running sessions' names, not files; a
+        // -Session also binds the session object or a running session's name, and takes the session's type.
+        var sessionNoun = new Regex("^(Active|Passive)(Agent|Proxy)(Log)?$");
+        List<string> offenders = [];
+        int checkedCount = 0;
+        foreach (Type type in CmdletTypes())
+        {
+            CmdletAttribute cmdlet = type.GetCustomAttribute<CmdletAttribute>()!;
+            string noun = cmdlet.NounName["Zbx".Length..];
+            foreach (PropertyInfo property in type.GetProperties().Where(p => p.GetCustomAttributes<ParameterAttribute>(true).Any()))
+            {
+                bool session = property.Name == "Session";
+                bool name = property.Name == "Name" && sessionNoun.IsMatch(noun) && cmdlet.VerbName != VerbsLifecycle.Start;
+                if (!session && !name) continue;
+                checkedCount++;
+                Type[] attributes = [.. property.GetCustomAttributes(true).Select(attribute => attribute.GetType()).Where(t => t.IsGenericType).Select(t => t.GetGenericTypeDefinition())];
+                string command = $"{cmdlet.VerbName}-{cmdlet.NounName} -{property.Name}";
+                if (!attributes.Contains(typeof(ZabbixSessionCompleterAttribute<>))) offenders.Add($"{command}: no session completer");
+                if (session && (!attributes.Contains(typeof(ZabbixSessionAttribute<>)) || property.PropertyType.GetInterface("IZabbixSession") is null))
+                    offenders.Add($"{command}: not a session bound by [ZabbixSession<T>]");
+            }
+        }
+
+        Assert.True(checkedCount >= 30, $"{checkedCount} parameters");
         Assert.Empty(offenders);
     }
 

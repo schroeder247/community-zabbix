@@ -13,7 +13,7 @@ Stop-ZbxActiveAgent [-Name] <string> [-WhatIf] [-Confirm] [<CommonParameters>]
 
 ## DESCRIPTION
 
-The Stop-ZbxActiveAgent cmdlet stops the active agent session named in -Name, or each session piped from Get-ZbxActiveAgentStatus: the agent stops asking the server for its items and pushing values, and is removed from the runspace. A session also stops when the runspace closes. -WhatIf shows which session it would stop, and it writes nothing.
+The Stop-ZbxActiveAgent cmdlet stops the active agent session named in -Name, or each session piped from Get-ZbxActiveAgent: the agent stops asking the server for its items and pushing values, and is removed from the runspace. A session also stops when the runspace closes. -WhatIf shows which session it would stop, and it writes nothing.
 
 ## EXAMPLES
 
@@ -22,7 +22,7 @@ The Stop-ZbxActiveAgent cmdlet stops the active agent session named in -Name, or
 ```powershell
 Start-ZbxActiveAgent -Name 'web-agent' -Hostname 'web-01' -Server 'zabbix.example:10051'
 Stop-ZbxActiveAgent -Name 'web-agent'
-@(Get-ZbxActiveAgentStatus).Count
+@(Get-ZbxActiveAgent).Count
 ```
 
 Stops the session's send loop and disposes it; values it had not delivered yet are dropped with it.
@@ -32,11 +32,11 @@ Stops the session's send loop and disposes it; values it had not delivered yet a
 ```powershell
 Start-ZbxActiveAgent -Name 'web-agent' -Hostname 'web-01' -Server 'zabbix.example:10051'
 Start-ZbxActiveAgent -Name 'db-agent' -Hostname 'db-01' -Server 'zabbix.example:10051'
-Get-ZbxActiveAgentStatus | Stop-ZbxActiveAgent
-@(Get-ZbxActiveAgentStatus).Count
+Get-ZbxActiveAgent | Stop-ZbxActiveAgent
+@(Get-ZbxActiveAgent).Count
 ```
 
-Get-ZbxActiveAgentStatus writes each running session; Stop-ZbxActiveAgent binds its Name from the pipeline.
+Get-ZbxActiveAgent writes each running session; Stop-ZbxActiveAgent binds its Name from the pipeline.
 
 ### Example 3: Preview a stop with -WhatIf
 
@@ -52,7 +52,7 @@ Stop-ZbxActiveAgent -Name 'web-agent'
 
 ### -Name
 
-The session's name (the -Name it was started with).
+The session's name (Start-ZbxActiveAgent's -Name), or the session, piped or given.
 
 | | |
 | --- | --- |

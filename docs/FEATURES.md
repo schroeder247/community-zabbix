@@ -191,7 +191,7 @@ The PowerShell modules run inside `pwsh`, which isn't trimmed or AOT-compiled.
 - `Show-ZbxPage` opens any object's page in the web frontend.
 - Help with examples for every command.
 
-### `Community.Zabbix.Agent` (21 cmdlets)
+### `Community.Zabbix.Agent` (19 cmdlets)
 
 - Runs an active or a passive agent in a PowerShell session, with item handlers written as scriptblocks, registered and
   unregistered while it runs.

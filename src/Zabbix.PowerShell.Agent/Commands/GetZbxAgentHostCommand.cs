@@ -15,7 +15,7 @@ public sealed class GetZbxAgentHostCommand : ZabbixAgentHostCommand
     /// <inheritdoc/>
     protected override void ProcessRecord()
     {
-        if (!TryGetSession(out ZabbixAgentSession session)) return;
+        ZabbixAgentSession session = Session;
         if (!TryGetRecord(session, out ZabbixAgentHostRecord? record)) return;
 
         var localKeys = new HashSet<string>(session.ProvisionedKeys, StringComparer.Ordinal);

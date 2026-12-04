@@ -22,7 +22,7 @@ The session is kept in this runspace under -Name. It runs the SDK's active proxy
 ```powershell
 Start-ZbxActiveProxy -Name 'uplink' -ProxyName 'proxy-01' -Server 'zabbix.example:10051'
 Start-Sleep -Seconds 2
-Get-ZbxActiveProxyStatus -Name 'uplink' |
+Get-ZbxActiveProxy -Name 'uplink' |
     Select-Object Name, ProxyName, Version, @{ Name = 'Revision'; Expression = { $_.Configuration.ConfigurationRevision } }, IsHeld
 Stop-ZbxActiveProxy -Name 'uplink'
 ```

@@ -1113,6 +1113,26 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   on it. `Get-ZbxWatch`, `Receive-ZbxWatch`, `Stop-ZbxWatch` and `Start-ZbxWatch -PassThru` are removed, and
   `ZabbixWatch` is replaced by `ZabbixWatchJob`. `Receive-Job` returns what arrived at once; `-Wait` follows. A watch
   whose connection closes ends Stopped, and `Remove-Module Community.Zabbix` stops and removes the watch jobs.
+- **Breaking:** `Get-ZbxActiveAgentStatus`, `Get-ZbxPassiveAgentStatus`, `Get-ZbxActiveProxyStatus` and
+  `Get-ZbxPassiveProxyStatus` are `Get-ZbxActiveAgent`, `Get-ZbxPassiveAgent`, `Get-ZbxActiveProxy` and
+  `Get-ZbxPassiveProxy`, the nouns `Start-` and `Stop-` use. `-Name` takes several names and wildcards
+  (`Get-ZbxPassiveAgent web-*`); a pattern that matches nothing writes nothing, a plain name that matches nothing is
+  still an `ObjectNotFound` error.
+- **Breaking:** `Register-ZbxActiveAgentHandler` and `Register-ZbxPassiveAgentHandler` are removed:
+  `Register-ZbxAgentHandler` registers a handler on an agent of either kind. The public base class
+  `ZabbixRegisterAgentHandlerCommand` is gone with them.
+- **Breaking:** `-Session` takes the session itself. On `Register-ZbxAgentHandler`, `Unregister-ZbxAgentHandler`,
+  `Initialize-`, `Get-`, `Publish-`, `Unpublish-` and `Export-ZbxAgentHost`, `Test-ZbxAgentItem`,
+  `Write-ZbxPassiveProxyHistory` and the five proxy `Register-` commands it is typed as the agent's or proxy's session
+  and binds the object `Get-` or `-PassThru` writes, or a running session's name. A name no session has, or a session
+  that was stopped, now fails the binding (`ParameterArgumentTransformationError`, naming the running sessions) instead
+  of writing an `ObjectNotFound` error. Tab after `-Session` and a session command's `-Name` offers the running
+  sessions of the kind, not files.
+- **Breaking:** `New-ZbxProxyData -Session` is `-SessionToken`: it is the proxy protocol's token, not a session of
+  the runspace.
+- **Agent and proxy sessions read as their name.** `ZabbixAgentSession`, `ZabbixActiveProxySession` and
+  `ZabbixPassiveProxySession` return their name from `ToString()`, so a session piped or given where a name goes binds
+  (`Get-ZbxPassiveAgent web-* | Stop-ZbxPassiveAgent`).
 
 ### Known limitations
 

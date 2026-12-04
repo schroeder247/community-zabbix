@@ -1,6 +1,7 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.Management.Automation;
+using Community.Zabbix.PowerShell.Sessions;
 using System.Net;
 
 namespace Community.Zabbix.PowerShell.Commands;
@@ -28,11 +29,13 @@ namespace Community.Zabbix.PowerShell.Commands;
 public sealed class InitializeZbxAgentHostCommand : ZabbixServerCmdlet
 {
     /// <summary>
-    /// The running agent session whose handler keys become items, and which remembers what was created on the server.
+    /// The running agent session whose handler keys become items, and which remembers what was created on the server:
+    /// the session object, or its name. A name no session has fails the binding.
     /// </summary>
     [Parameter(ParameterSetName = ParameterSets.Session, Mandatory = true, Position = 0)]
-    [ValidateNotNullOrWhiteSpace]
-    public string? Session { get; set; }
+    [ZabbixSession<ZabbixAgentSession>]
+    [ZabbixSessionCompleter<ZabbixAgentSession>]
+    public ZabbixAgentSession? Session { get; set; }
 
     /// <summary>
     /// The item keys to create, when there is no running session to read them from. Nothing is remembered about what
@@ -82,15 +85,7 @@ public sealed class InitializeZbxAgentHostCommand : ZabbixServerCmdlet
     /// <inheritdoc/>
     protected override void ProcessRecord()
     {
-        ZabbixAgentSession? session = null;
-        if (ParameterSetName == ParameterSets.Session)
-        {
-            if (!ZabbixContext.Sessions.TryGet(Session!, out session))
-            {
-                WriteError(new ErrorRecord(new ItemNotFoundException($"no agent session is named '{Session}'"), "ZabbixAgentNotFound", ErrorCategory.ObjectNotFound, Session));
-                return;
-            }
-        }
+        ZabbixAgentSession? session = ParameterSetName == ParameterSets.Session ? Session : null;
 
         string? hostName = HostName ?? session?.HostName;
         if (string.IsNullOrWhiteSpace(hostName))

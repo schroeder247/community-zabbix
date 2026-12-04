@@ -8,7 +8,7 @@ Queues a value in a running passive proxy session, for the server to pull.
 ## SYNTAX
 
 ```
-Write-ZbxPassiveProxyHistory [-Session] <string> [-HostName] <string> [-Key] <string> [-Value] <string> [-Clock <DateTimeOffset>] [-Ns <int>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Write-ZbxPassiveProxyHistory [-Session] <ZabbixPassiveProxySession> [-HostName] <string> [-Key] <string> [-Value] <string> [-Clock <DateTimeOffset>] [-Ns <int>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -39,11 +39,11 @@ Each object binds by property name; -Clock takes a date, Unix seconds or a clock
 
 ### -Session
 
-The running passive-proxy session's name (Start-ZbxPassiveProxy's -Name).
+The running passive-proxy session: the session object, or its name (Start-ZbxPassiveProxy's -Name). A name no session has fails the binding.
 
 | | |
 | --- | --- |
-| Type | `string` |
+| Type | `ZabbixPassiveProxySession` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | True |

@@ -31,7 +31,7 @@ After the clear, the log holds only the check made next.
 
 ### -Name
 
-The session's name (the -Name it was started with).
+The session's name (Start-ZbxPassiveAgent's -Name), or the session, piped or given.
 
 | | |
 | --- | --- |
