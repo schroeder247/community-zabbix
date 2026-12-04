@@ -389,13 +389,15 @@ public sealed class ParameterShapeTests
         // reviewed differences are listed: the API's own word for two concepts (a report's -ActiveSince is a date, a
         // maintenance's a clock; -ManualInput is a script's flag and the input Invoke-ZbxScript passes), a wire or agent
         // command naming a host group by the string it creates it under, and the API's text beside a typed shell value
-        // (-Port is the API's text, which takes a {$MACRO}; an agent's or a proxy's listening port is a number), and a list
+        // (-Port is the API's text, which takes a {$MACRO}; an agent's or a proxy's listening port is a number, and -Address
+        // is the API's text, an address or a DNS name, beside the IPAddress a listener binds), and a list
         // parameter's singular beside another object's scalar of the same word (-Macro: a host's macros, a user macro's
         // name; -Highlight: a map link's highlights, a map's highlight flag).
         string[] reviewed =
         [
             "ActiveSince: DateOnly, DateTimeOffset",
             "ActiveTill: DateOnly, DateTimeOffset",
+            "Address: IPAddress, String",
             "Agent: DnsEndPoint, String",
             "AuthenticationType: Enum, Int32",
             "Configuration: JsonElement, Record",
