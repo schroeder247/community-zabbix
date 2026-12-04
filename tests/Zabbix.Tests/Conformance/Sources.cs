@@ -50,7 +50,7 @@ internal static class Sources
         return [.. platform.Split(Path.PathSeparator)
             .Concat(Directory.EnumerateFiles(AppContext.BaseDirectory, "*.dll"))
             .DistinctBy(Path.GetFileName, StringComparer.OrdinalIgnoreCase)
-            .Select(path => MetadataReference.CreateFromFile(path))];
+            .Select(MetadataReferences.Shared)];
     }
 }
 

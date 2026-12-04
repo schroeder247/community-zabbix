@@ -8,3 +8,6 @@ M:System.Threading.Tasks.Task.Delay(System.Int32,System.Threading.CancellationTo
 P:System.DateTime.Now;The machine's local clock: use a FakeTimeProvider or a fixed instant
 P:System.DateTime.Today;The machine's local clock: use a FakeTimeProvider or a fixed instant
 P:System.DateTimeOffset.Now;The machine's local clock: use a FakeTimeProvider or a fixed instant
+# A test compiles against assemblies it opens, not copies: the copies sit in the native heap, which the collector
+# does not count, and held a Linux test process past its container's memory.
+M:Microsoft.CodeAnalysis.MetadataReference.CreateFromFile(System.String,Microsoft.CodeAnalysis.MetadataReferenceProperties,Microsoft.CodeAnalysis.DocumentationProvider);Copies the whole assembly into the native heap until the collector finalizes it: use MetadataReferences.Shared or Built, or a disposed AssemblyMetadata

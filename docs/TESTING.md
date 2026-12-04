@@ -138,7 +138,10 @@ the tests still running.
 Test code is under its own banned-symbol list, `tests/BannedSymbols.txt` (RS0030 is an error): no `Thread.Sleep`, no
 `Task.Delay(int)` polling loop and no local-clock read. A test waits on a signal the code under test gives: a log
 record through `FakeLogCollector.GetLogsAsync`, a `TaskCompletionSource` a fake completes, a channel. A site with no
-signal to wait on carries a `#pragma warning disable RS0030` with the reason beside it.
+signal to wait on carries a `#pragma warning disable RS0030` with the reason beside it. The list also bans
+`MetadataReference.CreateFromFile`, which copies a whole assembly into the native heap until the collector finalizes the
+reference: a test compiles against `MetadataReferences.Shared` (an installed assembly, opened once for the run) and
+`MetadataReferences.Built` (an assembly the test built, held in the managed heap so it can be deleted).
 
 CI's `build` job runs on Linux, Windows and macOS. Linux builds and tests the Release configuration with PostgreSQL;
 Windows and macOS build Debug, so the Debug-only checks run too, and run both suites without PostgreSQL and without the
@@ -156,6 +159,28 @@ your machine, install a .NET 8 runtime into the folder of the SDK `global.json` 
 
 Apart from that PostgreSQL, the default run touches no external system. Every live test reads its servers from the
 environment below; when a variable is unset the test is skipped, with the remedy in the skip message.
+
+### Both suites on the .NET 11 runtime
+
+The suites target `net10.0` and build with the pinned .NET 10 SDK. To run them on the .NET 11 runtime, build as always and
+start each suite's DLL with a `dotnet` host that has the .NET 11 runtime, rolled forward:
+
+```bash
+pinned="$(dirname "$(command -v dotnet)")"   # the dotnet global.json pins, which built the suites
+dotnet11=/path/to/a/dotnet-11/dotnet          # a dotnet host whose shared/Microsoft.NETCore.App holds 11.0
+cd tests/Zabbix.Tests                         # and again from tests/Zabbix.PowerShell.Tests
+DOTNET_HOST_PATH="$pinned/dotnet" DOTNET_ROOT_ARM64="$pinned" "$dotnet11" exec --roll-forward Major \
+  bin/Debug/net10.0/Zabbix.Tests.dll --progress off --zero-tests-policy strict \
+  --diagnostic --diagnostic-output-directory /tmp/net11
+```
+
+Each setting keeps .NET 11 to the test host. `--roll-forward` on the command line, not `DOTNET_ROLL_FORWARD`, reaches
+that process only, not the `pwsh` and `dotnet` processes the tests start. `DOTNET_HOST_PATH` sends the tests that build a
+probe to the pinned SDK, since `global.json` refuses the .NET 11 SDK. `DOTNET_ROOT_ARM64` (`DOTNET_ROOT_X64` on x64)
+points the `pwsh` the release-script tests start at the folder with .NET 10, which plain `DOTNET_ROOT` would point at the
+.NET 11 host's folder. A DLL run applies no floor; pass `--minimum-expected-tests` as above. The proof is the run's
+diagnostic log, which names the runtime: `Runtime information: ... - .NET 11.0.0` and a `Runtime location` under
+`Microsoft.NETCore.App/11.0.0`.
 
 ## Traits
 
@@ -233,6 +258,7 @@ eval "$(tests/lab/lab.sh env)"                    # export the environment contr
 tests/lab/lab.sh status                           # what answers, and what the script created
 tests/lab/lab.sh stop                             # remove only the pods the script created
 tests/lab/live.sh                                 # every live suite against every server, then the leak sweep
+tests/lab/linux.sh                                # CI's Linux leg in the .NET SDK's container
 ```
 
 `tests/lab/Lab.psm1` is the lab from PowerShell, for the Pester live suite and `live.sh`: `Get-LabServer` reads the
@@ -264,6 +290,25 @@ behind; results (CTRF JSON, NUnit XML, examples and sweep JSON) land in `$LIVE_R
 failed and the sweep found nothing. CI's `smoke` job runs `live.sh --versions 8.0 csharp pester sweep` on every push and
 pull request, and its `live` job runs every suite against each version nightly and on demand. The EF store's PostgreSQL
 tests are the `build` job's, on Linux.
+
+`linux.sh [-- <test arguments>]` runs CI's Linux leg on a machine that isn't Linux. It copies the working tree, without
+its `bin` and `obj` folders, into the container image `mcr.microsoft.com/dotnet/sdk` of the version `global.json` pins,
+and runs the `build` job's Linux steps in their order: the .NET 8 runtime for the attach test, restore, the Release build
+under `-warnaserror`, the whitespace check, the clean-tree gate, every test project with the repository's tests, the pack
+with SBOMs, the versions, the modules' install and Gallery checks, and the package smoke. shellcheck runs first, on your
+machine, since the image has none. It is how the paths only Linux reaches run before a push: the bundled items' Linux
+files and calls, a socket peer's credentials, PID namespaces, a case-sensitive file system. With the lab's PostgreSQL up,
+the EF store's tests run against it. Nothing is written back to the tree; NuGet's packages stay in the volume
+`zbx-linux-nuget`. The .NET 8 runtime, PSScriptAnalyzer and the package smoke's restore come from the network, as on CI.
+Test arguments after `--` run only restore, the build and the test projects, the arguments going to each, without the
+floors, and a project the filter leaves empty doesn't fail: `tests/lab/linux.sh -- --filter-class '*.PlatformItemsTests'`.
+
+The container is named `zbx-linux-leg` and its memory is capped, swap included, at `LINUX_MEMORY` (`3g`), so a test
+process that runs away is killed inside it and never beside the lab's pods or anything else the engine's VM runs. The test
+projects run one at a time. No collector setting is passed: a process in the container takes the cap as its machine's
+memory, and the collector's heap limit is 75% of it ([Learn, garbage collector
+settings](https://learn.microsoft.com/dotnet/core/runtime-config/garbage-collector#heap-hard-limit-percent)). The leg uses
+podman, else docker (`CONTAINER_ENGINE`), and `LINUX_BUILD_NODES` MSBuild nodes (3).
 
 ## The environment contract
 

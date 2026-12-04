@@ -42,7 +42,7 @@ public sealed class GeneratedApiTests
 
     private static GeneratorDriverRunResult Run(string json, string part, params AdditionalText[] more)
     {
-        var compilation = CSharpCompilation.Create("probe", references: [MetadataReference.CreateFromFile(typeof(object).Assembly.Location)]);
+        var compilation = CSharpCompilation.Create("probe", references: [MetadataReferences.Shared(typeof(object).Assembly.Location)]);
         GeneratorDriver driver = CSharpGeneratorDriver.Create(
             generators: [new ZabbixApiGenerator().AsSourceGenerator()],
             additionalTexts: [new InMemoryText("/schema/zabbix-api.json", json), .. more],

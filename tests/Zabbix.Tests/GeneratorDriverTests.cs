@@ -43,7 +43,7 @@ public sealed class GeneratorDriverTests
 
     private static GeneratorDriverRunResult Run(IIncrementalGenerator generator, string json, string part)
     {
-        var compilation = CSharpCompilation.Create("probe", references: [MetadataReference.CreateFromFile(typeof(object).Assembly.Location)]);
+        var compilation = CSharpCompilation.Create("probe", references: [MetadataReferences.Shared(typeof(object).Assembly.Location)]);
         GeneratorDriver driver = CSharpGeneratorDriver.Create(
             generators: [generator.AsSourceGenerator()],
             additionalTexts: [new Text("/schema/zabbix-api.json", json)],
@@ -141,7 +141,7 @@ public sealed class GeneratorDriverTests
     [Fact]
     public void An_unchanged_description_is_cached_at_the_first_step_and_nothing_after_it_reruns()
     {
-        var compilation = CSharpCompilation.Create("probe", references: [MetadataReference.CreateFromFile(typeof(object).Assembly.Location)]);
+        var compilation = CSharpCompilation.Create("probe", references: [MetadataReferences.Shared(typeof(object).Assembly.Location)]);
         var first = new Text("/schema/zabbix-api.json", Valid);
         GeneratorDriver driver = CSharpGeneratorDriver.Create(
             [new ZabbixApiGenerator().AsSourceGenerator()],
@@ -168,7 +168,7 @@ public sealed class GeneratorDriverTests
     public void An_options_change_that_leaves_the_part_alone_reads_nothing_again(string part)
     {
         IIncrementalGenerator generator = part == "Cmdlets" ? new ZabbixCmdletGenerator() : new ZabbixApiGenerator();
-        var compilation = CSharpCompilation.Create("probe", references: [MetadataReference.CreateFromFile(typeof(object).Assembly.Location)]);
+        var compilation = CSharpCompilation.Create("probe", references: [MetadataReferences.Shared(typeof(object).Assembly.Location)]);
         GeneratorDriver driver = CSharpGeneratorDriver.Create(
             [generator.AsSourceGenerator()],
             additionalTexts: [new Text(part == "Cmdlets" ? "/obj/zabbix-api.cmdlets.json" : "/schema/zabbix-api.json", Valid), new Text("/src/PublicAPI.Unshipped.txt", "#nullable enable")],
@@ -190,7 +190,7 @@ public sealed class GeneratorDriverTests
     [Fact]
     public void The_cmdlet_generator_caches_an_unchanged_description_and_reads_only_the_description()
     {
-        var compilation = CSharpCompilation.Create("probe", references: [MetadataReference.CreateFromFile(typeof(object).Assembly.Location)]);
+        var compilation = CSharpCompilation.Create("probe", references: [MetadataReferences.Shared(typeof(object).Assembly.Location)]);
         var first = new Text("/obj/zabbix-api.cmdlets.json", Valid);
         GeneratorDriver driver = CSharpGeneratorDriver.Create(
             [new ZabbixCmdletGenerator().AsSourceGenerator()],

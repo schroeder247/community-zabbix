@@ -50,11 +50,9 @@ public sealed class RequestCompileTests
         miscellaneousOptions: SymbolDisplayMiscellaneousOptions.UseSpecialTypes);
 
     private static readonly Lazy<IReadOnlyList<MetadataReference>> s_references = new(() =>
-        [.. ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator)
-            .Where(path => !Path.GetFileName(path).StartsWith("xunit", StringComparison.OrdinalIgnoreCase)
-                && !Path.GetFileName(path).StartsWith("Microsoft.Testing", StringComparison.OrdinalIgnoreCase)
-                && !Path.GetFileName(path).Contains("Zabbix.Tests", StringComparison.Ordinal))
-            .Select(path => MetadataReference.CreateFromFile(path))]);
+        [.. MetadataReferences.Platform(path => !Path.GetFileName(path).StartsWith("xunit", StringComparison.OrdinalIgnoreCase)
+            && !Path.GetFileName(path).StartsWith("Microsoft.Testing", StringComparison.OrdinalIgnoreCase)
+            && !Path.GetFileName(path).Contains("Zabbix.Tests", StringComparison.Ordinal))]);
 
     [Fact]
     public void A_request_initializer_that_leaves_out_a_required_field_does_not_compile()

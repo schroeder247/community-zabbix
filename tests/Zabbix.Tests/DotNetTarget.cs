@@ -152,7 +152,7 @@ internal sealed class DotNetTarget : IAsyncDisposable
         string version = Path.GetFileName(Path.TrimEndingDirectorySeparator(framework));
         string assembly = Path.Combine(folder.FullName, "Target.dll");
         CSharpCompilation compilation = CSharpCompilation.Create("Target", [CSharpSyntaxTree.ParseText(source, new CSharpParseOptions(LanguageVersion.CSharp12))],
-            references.SelectMany(directory => Directory.EnumerateFiles(directory, "*.dll")).Where(IsManaged).Select(path => MetadataReference.CreateFromFile(path)),
+            references.SelectMany(directory => Directory.EnumerateFiles(directory, "*.dll")).Where(IsManaged).Select(MetadataReferences.Shared),
             new CSharpCompilationOptions(OutputKind.ConsoleApplication, nullableContextOptions: NullableContextOptions.Enable));
         EmitResult emitted = compilation.Emit(assembly);
         Assert.True(emitted.Success, string.Join(Environment.NewLine, emitted.Diagnostics.Where(d => d.Severity == DiagnosticSeverity.Error)));

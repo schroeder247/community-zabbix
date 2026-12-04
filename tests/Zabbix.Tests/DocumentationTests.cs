@@ -36,11 +36,9 @@ public sealed partial class DocumentationTests
         """;
 
     private static readonly Lazy<IReadOnlyList<MetadataReference>> s_references = new(() =>
-        [.. ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator)
-            .Where(path => !Path.GetFileName(path).StartsWith("xunit", StringComparison.OrdinalIgnoreCase)
-                && !Path.GetFileName(path).StartsWith("Microsoft.Testing", StringComparison.OrdinalIgnoreCase)
-                && !Path.GetFileName(path).Contains("Zabbix.Tests", StringComparison.Ordinal))
-            .Select(path => MetadataReference.CreateFromFile(path))]);
+        [.. MetadataReferences.Platform(path => !Path.GetFileName(path).StartsWith("xunit", StringComparison.OrdinalIgnoreCase)
+            && !Path.GetFileName(path).StartsWith("Microsoft.Testing", StringComparison.OrdinalIgnoreCase)
+            && !Path.GetFileName(path).Contains("Zabbix.Tests", StringComparison.Ordinal))]);
 
     /// <summary>What a reader follows: the pages with samples to copy, and the samples' own pages.</summary>
     private static IEnumerable<string> ReaderPages()

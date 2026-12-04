@@ -162,7 +162,7 @@ public sealed class PluginLoaderTests : IDisposable
         string future = Compile(Path.Combine(_root.FullName, ".contract"), "Community.Zabbix.Abstractions",
             "[assembly: System.Reflection.AssemblyVersion(\"99.0.0.0\")] namespace Community.Zabbix.Future; public sealed class Marker { }", References());
         Compile(Path.Combine(_root.FullName, "Future"), "Future", "namespace Future; public static class Uses { public static System.Type Type => typeof(Community.Zabbix.Future.Marker); }",
-            [.. References().Where(reference => Path.GetFileName(reference.Display) != "Community.Zabbix.Abstractions.dll"), MetadataReference.CreateFromFile(future)]);
+            [.. References().Where(reference => Path.GetFileName(reference.Display) != "Community.Zabbix.Abstractions.dll"), MetadataReferences.Built(future)]);
         OwnerOnly(_root.FullName);
 
         InvalidOperationException failure = Assert.Throws<InvalidOperationException>(
@@ -215,7 +215,7 @@ public sealed class PluginLoaderTests : IDisposable
             {
                 public override void Register(IZabbixItemsBuilder items, IConfiguration section) { }
             }
-            """, [.. References(), MetadataReference.CreateFromFile(dependency)]);
+            """, [.. References(), MetadataReferences.Built(dependency)]);
         File.Delete(dependency);
         OwnerOnly(folder);
 
@@ -285,7 +285,7 @@ public sealed class PluginLoaderTests : IDisposable
                 public override ValueTask<ZabbixAgentAnswer> GetValueAsync(ZabbixItemKey key, CancellationToken cancellationToken)
                     => ValueTask.FromResult(ZabbixAgentAnswer.Supported(key, prefix + Dependency.Version.Text));
             }
-            """, [.. References(), MetadataReference.CreateFromFile(dependency)]);
+            """, [.. References(), MetadataReferences.Built(dependency)]);
         OwnerOnly(folder);
         return folder;
     }
@@ -303,13 +303,7 @@ public sealed class PluginLoaderTests : IDisposable
 
     // The test process's own assemblies: the framework, the SDK and Microsoft.Extensions, as a plugin is built against them.
     private static List<MetadataReference> References()
-    {
-        string platform = (string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!;
-        return [.. platform.Split(Path.PathSeparator)
-            .Where(path => !Path.GetFileName(path).StartsWith("Dependency", StringComparison.Ordinal))
-            .DistinctBy(Path.GetFileName, StringComparer.OrdinalIgnoreCase)
-            .Select(path => MetadataReference.CreateFromFile(path))];
-    }
+        => [.. MetadataReferences.Platform(path => !Path.GetFileName(path).StartsWith("Dependency", StringComparison.Ordinal))];
 
     // The modes a plugin folder is deployed with, whatever the process's umask: writable by its owner only.
     private static void OwnerOnly(string folder)

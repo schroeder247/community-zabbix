@@ -31,6 +31,7 @@ public sealed class AdversarialStressHostTests
     private static readonly TimeSpan Failsafe = TimeSpan.FromSeconds(20);
     private const int Producers = 8;
     private const int StopAfter = 200;
+    private const int SourceCapacity = 64;
 
     /// <summary>Which scenario covers which hosted service: the enumeration below fails on a type missing here.</summary>
     private static readonly Dictionary<Type, string> Scenarios = new()
@@ -375,7 +376,9 @@ public sealed class AdversarialStressHostTests
     [Fact]
     public async Task A_bare_agent_pump_stopped_mid_traffic_completes_its_storage_and_loses_nothing_it_wrote()
     {
-        Channel<string>[] sources = [.. Enumerable.Range(0, Producers).Select(_ => Channel.CreateUnbounded<string>())];
+        // Bounded: the producers keep writing until the pump has stopped, through its whole drain window, and into
+        // unbounded sources nobody read any more they wrote gigabytes in those seconds. A full source refuses the write.
+        Channel<string>[] sources = [.. Enumerable.Range(0, Producers).Select(_ => Channel.CreateBounded<string>(new BoundedChannelOptions(SourceCapacity) { FullMode = BoundedChannelFullMode.Wait }))];
         var storage = Channel.CreateBounded<string>(new BoundedChannelOptions(64) { FullMode = BoundedChannelFullMode.Wait });
         var pump = new ZabbixSourcePump<string>(storage.Writer, sources.Select(source => source.Reader.ReadAllAsync()));
         using var stopping = new CancellationTokenSource();
@@ -411,6 +414,7 @@ public sealed class AdversarialStressHostTests
 
         await draining.WaitAsync(Failsafe, TestContext.Current.CancellationToken);                   // the storage completed: the reader ended
         Assert.Equal(drained.Count, drained.Distinct(StringComparer.Ordinal).Count());
+        Assert.All(sources, source => Assert.InRange(source.Reader.Count, 0, SourceCapacity));   // what was left unread stayed small
     }
 
     // ----- never started ------------------------------------------------------------------------------------------------

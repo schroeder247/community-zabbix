@@ -101,10 +101,20 @@ public sealed class AgentPluginCommandsTests : IDisposable
                     => ValueTask.FromResult(ZabbixAgentAnswer.Supported(key, prefix + key[0]));
             }
             """;
+        // Opened, not copied: MetadataReference.CreateFromFile reads each assembly into the native heap until the collector
+        // finalizes it (tests/BannedSymbols.txt), and these are disposed as soon as the plugin is emitted.
         string platform = (string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!;
-        MetadataReference[] references = [.. platform.Split(Path.PathSeparator).DistinctBy(Path.GetFileName, StringComparer.OrdinalIgnoreCase).Select(path => MetadataReference.CreateFromFile(path))];
-        EmitResult result = CSharpCompilation.Create(name, [CSharpSyntaxTree.ParseText(source, new CSharpParseOptions(LanguageVersion.Preview))], references,
-            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, nullableContextOptions: NullableContextOptions.Enable)).Emit(Path.Combine(folder, name + ".dll"));
+        AssemblyMetadata[] metadata = [.. platform.Split(Path.PathSeparator).DistinctBy(Path.GetFileName, StringComparer.OrdinalIgnoreCase).Select(AssemblyMetadata.CreateFromFile)];
+        EmitResult result;
+        try
+        {
+            result = CSharpCompilation.Create(name, [CSharpSyntaxTree.ParseText(source, new CSharpParseOptions(LanguageVersion.Preview))], metadata.Select(assembly => assembly.GetReference()),
+                new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, nullableContextOptions: NullableContextOptions.Enable)).Emit(Path.Combine(folder, name + ".dll"));
+        }
+        finally
+        {
+            foreach (AssemblyMetadata assembly in metadata) assembly.Dispose();
+        }
         Assert.True(result.Success, string.Join(Environment.NewLine, result.Diagnostics.Where(d => d.Severity == DiagnosticSeverity.Error)));
         if (OperatingSystem.IsWindows()) return;
         foreach (string path in Directory.EnumerateFileSystemEntries(folder, "*", SearchOption.AllDirectories).Prepend(folder))
