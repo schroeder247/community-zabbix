@@ -18,8 +18,13 @@
          wherever it follows a quote, a slash or an opening parenthesis — so 'web-01', "web-*" and
          last(/web-01/app.requests) all reach the prefixed fixture);
       2. rewriting the placeholder endpoints (https://zabbix.example/api_jsonrpc.php, zabbix.example:10051) to the
-         server under test, and providing $token (a SecureString) from -TokenFile;
+         server under test and dmz-proxy.example, this machine as that server reaches it, to -HostFromServer, and
+         providing $token (a SecureString) from -TokenFile;
       3. connecting (Connect-ZbxServer) and creating the fixtures ($Fixtures below) under their prefixed names.
+
+    The modules are imported as an installed copy has them, each from a folder of its own name on PSModulePath (links to
+    the build's folders, removed when the run ends), so a runspace an example opens itself (ForEach-Object -Parallel, a
+    thread job) finds their commands by name, as a reader's does.
 
     Trapper values: 8.0's default trapper_hosts is {$TRAPPER.ALLOWED_HOSTS} (127.0.0.1,::1), and a container server
     sees the host's sender from its NAT address, so the fixture host sets that macro to 0.0.0.0/0,::/0 (and the
@@ -78,6 +83,10 @@ param(
     # The server's trapper, for the sender examples (never the lab's 10051).
     [Parameter(Mandatory)]
     [string]$Trapper,
+
+    # The name the server uses to reach a listener on this machine, for the examples it must connect to (tests/lab/lab.sh
+    # says it in ZABBIX_TEST_HOST_FROM_SERVER; host.containers.internal under rootless podman).
+    [string]$HostFromServer = ($env:ZABBIX_TEST_HOST_FROM_SERVER ? $env:ZABBIX_TEST_HOST_FROM_SERVER : 'host.containers.internal'),
 
     # Which example files to run (cmdlet names, wildcards allowed).
     [string[]]$Cmdlet = '*',
@@ -189,6 +198,19 @@ $AloneCommands = @(
 # Commands that listen on a local port, which the examples fix (30150, 30151, 30160): one such example at a time.
 $ListenerCommands = @('Start-ZbxPassiveAgent', 'Start-ZbxPassiveProxy')
 
+# The modules as an installed copy has them: each in a folder of its own name on PSModulePath. The build leaves a
+# module in its framework folder (net10.0), which the engine's lookup of a command by name never matches, so a runspace
+# an example opens itself (ForEach-Object -Parallel) would find no Zabbix command.
+$installed = Join-Path ([IO.Path]::GetTempPath()) ('zbx-doc-ex-modules-' + [guid]::NewGuid().ToString('N'))
+$null = New-Item -ItemType Directory -Path $installed
+$ModulePath = @(foreach ($manifest in $ModulePath) {
+    $module = [IO.Path]::GetFileNameWithoutExtension($manifest)
+    $null = New-Item -ItemType ($IsWindows ? 'Junction' : 'SymbolicLink') -Path (Join-Path $installed $module) -Target (Split-Path (Resolve-Path -LiteralPath $manifest).ProviderPath -Parent)
+    Join-Path $installed $module "$module.psd1"
+})
+$modulePathBefore = $env:PSModulePath
+$env:PSModulePath = $installed + [IO.Path]::PathSeparator + $env:PSModulePath
+
 # What one example's run needs: the rewriting, the sweep, the example runspaces and the worker. Defined here and again
 # in each worker's runspace, which ForEach-Object -Parallel gives variables ($using:) but no functions. The sweep reads
 # $Prefix, the namespace of the runspace it runs in; the rewriting reads $Namespace, the example's own inside it.
@@ -202,7 +224,7 @@ $Runner = {
             $Text = [regex]::Replace($Text, "(?<=')" + [regex]::Escape($stem) + "(?=\*?')", { param($m) $Namespace + $m.Value })
         }
         $Text = $Text.Replace('https://zabbix.example/api_jsonrpc.php', $Uri.AbsoluteUri)
-        $Text.Replace('zabbix.example:10051', $Trapper)
+        $Text.Replace('zabbix.example:10051', $Trapper).Replace('dmz-proxy.example', $HostFromServer)
     }
 
     # Calls in one request: the API answers a JSON-RPC batch call by call, in order, each call in a transaction of its own.
@@ -512,7 +534,7 @@ else {
         $ErrorActionPreference = 'Stop'
         # This worker's namespace, and its own copies of what the runner reads.
         $Prefix = $using:Prefix + "$_-"
-        ($Uri, $Trapper, $ModulePath, $Vocabulary, $SweepTypes, $Fixtures) = $using:Uri, $using:Trapper, $using:ModulePath, $using:Vocabulary, $using:SweepTypes, $using:Fixtures
+        ($Uri, $Trapper, $HostFromServer, $ModulePath, $Vocabulary, $SweepTypes, $Fixtures) = $using:Uri, $using:Trapper, $using:HostFromServer, $using:ModulePath, $using:Vocabulary, $using:SweepTypes, $using:Fixtures
         $token = ($using:token).Copy()
         $headers = @{} + $using:headers
         . ([scriptblock]::Create($using:runnerText))
@@ -521,6 +543,10 @@ else {
 }
 $results = @(for ($i = 0; $i -lt $rows.Count; $i++) { $rows[$i] })
 Remove-Prefixed
+# The links only, never what they point at.
+$env:PSModulePath = $modulePathBefore
+Get-ChildItem -LiteralPath $installed | ForEach-Object { [IO.Directory]::Delete($_.FullName, $false) }
+[IO.Directory]::Delete($installed, $false)
 if ($ResultPath) { ConvertTo-Json -InputObject @($results) -Depth 3 | Set-Content -Path $ResultPath }
 # Rendered before exit: a table still waiting on the formatter's delay is lost when the script exits.
 $results | Format-Table -AutoSize -Wrap | Out-String -Width 200

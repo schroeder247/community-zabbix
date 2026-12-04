@@ -1,6 +1,18 @@
 # This Source Code Form is subject to the terms of the Mozilla Public
 # License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
-Start-ZbxPassiveProxy -Name 'dmz-proxy' -AllowedPeer '127.0.0.1' -Version '7.0' -Port 30160
+# The store takes a value only for an item the server's configuration gives the proxy, so the setup has the server give
+# one: a passive proxy at this machine, which monitors web-01, and a session that announces the server's own version.
+# The session lets every peer in, because the address the server connects from depends on the network between them.
+$null = New-ZbxProxy -Name 'proxy-01' -OperatingMode Passive -Address 'dmz-proxy.example' -Port 30160 -Confirm:$false
+Set-ZbxHost -Name 'web-01' -MonitoredBy Proxy -Proxy 'proxy-01' -Confirm:$false
+$server = (Get-ZbxApiInfo).Version
+Start-ZbxPassiveProxy -Name 'dmz-proxy' -AllowedPeer '0.0.0.0/0', '::/0' -Version "$($server.Major).$($server.Minor)" -Port 30160
+# The server pushes the configuration at its next proxy sync: wait on the effect, never a fixed time.
+$deadline = [DateTime]::UtcNow.AddSeconds(180)
+while (-not (Get-ZbxPassiveProxyStatus -Name 'dmz-proxy').Configuration.HostsByName.ContainsKey('web-01')) {
+    if ([DateTime]::UtcNow -gt $deadline) { throw 'the server pushed no configuration that names web-01' }
+    Start-Sleep -Milliseconds 500
+}
 
 <#
 .SYNOPSIS
