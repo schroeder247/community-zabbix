@@ -51,15 +51,6 @@ public sealed class ModulePublicApiTests
         if (module == "Community.Zabbix.PowerShell") Assert.Contains("Community.Zabbix.Diagnostics.ZabbixLayerTelemetry", plumbing);   // the scan sees an internal use
     }
 
-    // Members of the generic bases that the generated commands override as "protected override": they close when the
-    // cmdlet generator emits "private protected override".
-    private static readonly HashSet<string> s_generatedOverrides =
-    [
-        "ZabbixGetCmdlet`2.Query", "ZabbixGetCmdlet`2.CountAsync", "ZabbixGetCmdlet`2.HasReferenceFilters", "ZabbixGetCmdlet`2.ApplyReferenceFiltersAsync",
-        "ZabbixGetCmdlet`2.ApplyEntityFilters", "ZabbixNewCmdlet`1.CreateAsync", "ZabbixNewCmdlet`1.CreatedName", "ZabbixSetCmdlet`2.PrepareRequestAsync",
-        "ZabbixSetCmdlet`2.BuildRequest", "ZabbixSetCmdlet`2.UpdateAsync", "ZabbixRemoveCmdlet`1.DeleteAsync",
-    ];
-
     [Theory]
     [InlineData("Community.Zabbix.PowerShell")]
     [InlineData("Community.Zabbix.PowerShell.Agent")]
@@ -87,7 +78,7 @@ public sealed class ModulePublicApiTests
                     EventInfo add => add.AddMethod is { } adder && Visible(adder),
                     _ => false,
                 };
-                if (!visible || Allowed(type, member) || s_generatedOverrides.Contains($"{type.Name}.{member.Name}")) continue;
+                if (!visible || Allowed(type, member)) continue;
                 offenders.Add($"{type.Name}.{member.Name}");
             }
         }

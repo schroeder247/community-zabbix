@@ -4,6 +4,7 @@ using System.Diagnostics.CodeAnalysis;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Options;
 
 namespace Community.Zabbix;
 
@@ -16,6 +17,44 @@ namespace Community.Zabbix;
     Justification = "The extension block is C# 14 syntax for extension members; the type the compiler emits for it is not one a caller names.")]
 public static class ZabbixWireClientHostApplicationBuilderExtensions
 {
+    // The unnamed wire client's connection string: ConnectionStrings:ZabbixWire. Not ConnectionStrings:Zabbix, which is the
+    // unnamed API client's URL; a wire client's is a server in Zabbix's own spelling.
+    private const string UnnamedConnectionString = "ZabbixWire";
+
+    /// <summary>
+    /// Registers the unnamed wire client, injected as plain <see cref="ZabbixWireClient"/>, as <c>Services.AddZabbixWireClient()</c>
+    /// does, and sets it up from the host's configuration: first the row <c>Zabbix:WireClient</c>, bound and not copied; then
+    /// <c>ConnectionStrings:ZabbixWire</c> when the configuration has one, the client's server in Zabbix's own spelling,
+    /// <c>host:port</c> with the nodes of a cluster separated by <c>;</c>; then the verbs chained on the returned builder. A
+    /// client that ends with no server fails when the host starts, with a message that names both places. For several
+    /// servers, <see cref="AddZabbixWireClient(IHostApplicationBuilder, string)"/> registers each under its name, which is its key.
+    /// </summary>
+    /// <param name="builder">The host's builder.</param>
+    /// <returns>The client's builder, whose verbs apply after the configuration.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="builder"/> is <see langword="null"/>.</exception>
+    /// <example>
+    /// <code language="json">
+    /// { "ConnectionStrings": { "ZabbixWire": "zbx-server-01;zbx-server-02:10051" } }
+    /// </code>
+    /// <code language="csharp">
+    /// builder.AddZabbixWireClient();
+    /// // later: a constructor parameter of type ZabbixWireClient
+    /// </code>
+    /// </example>
+    public static IZabbixWireClientBuilder AddZabbixWireClient(this IHostApplicationBuilder builder)
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+
+        IZabbixWireClientBuilder client = builder.Services.AddZabbixWireClient()
+            .Bind(builder.Configuration.GetSection(ConfigurationPath.Combine(ZabbixConfigurationSections.Section, ZabbixConfigurationSections.WireClient)));
+        ZabbixHostBuilderDoor.ApplyConnectionString<ZabbixWireClientOptions>(builder.Services, builder.Configuration, Options.DefaultName, UnnamedConnectionString,
+            static (options, text) => options.Server = text);
+        ZabbixHostBuilderDoor.RequireServer<ZabbixWireClientOptions>(builder.Services, Options.DefaultName, static options => !string.IsNullOrWhiteSpace(options.Server),
+            $"The unnamed wire client has no server: neither {ConfigurationPath.Combine(ZabbixConfigurationSections.Section, ZabbixConfigurationSections.WireClient, nameof(ZabbixWireClientOptions.Server))} nor "
+            + $"{ZabbixHostBuilderDoor.ConnectionStringPath(UnnamedConnectionString)} sets one, and no verb did.");
+        return client;
+    }
+
     /// <summary>
     /// Registers a wire client named <paramref name="name"/>, as <c>Services.AddZabbixWireClient(name)</c> does, and sets it
     /// up from the host's configuration: first the row <c>Zabbix:WireClients:{name}</c>, bound and not copied, so a reload
@@ -53,7 +92,8 @@ public static class ZabbixWireClientHostApplicationBuilderExtensions
     /// <summary>
     /// Registers a wire client for every row of <c>Zabbix:WireClients</c> in the host's configuration, each as
     /// <see cref="AddZabbixWireClient(IHostApplicationBuilder, string)"/> registers it, so each row's connection string
-    /// applies too. The names are read once, here, so a name a reload adds isn't registered.
+    /// applies too, and the unnamed client as <see cref="AddZabbixWireClient(IHostApplicationBuilder)"/> does when the
+    /// configuration has a <c>Zabbix:WireClient</c> row. The names are read once, here, so a name a reload adds isn't registered.
     /// </summary>
     /// <param name="builder">The host's builder.</param>
     /// <returns>The host's builder, so that calls can be chained.</returns>
@@ -69,6 +109,8 @@ public static class ZabbixWireClientHostApplicationBuilderExtensions
 
         foreach (IConfigurationSection client in builder.Configuration.GetSection(ConfigurationPath.Combine(ZabbixConfigurationSections.Section, ZabbixConfigurationSections.WireClients)).GetChildren())
             builder.AddZabbixWireClient(client.Key);
+        if (builder.Configuration.GetSection(ConfigurationPath.Combine(ZabbixConfigurationSections.Section, ZabbixConfigurationSections.WireClient)).Exists())
+            builder.AddZabbixWireClient();
 
         return builder;
     }

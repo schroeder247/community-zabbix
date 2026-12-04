@@ -211,7 +211,8 @@ internal static class ZabbixHistoryRead
             telemetry.Finish(operation, failure, ZabbixApiErrorType.Of(failure));       // the transport's error type for the same failure
             throw;
         }
-        telemetry.Finish(operation, extra: new System.Diagnostics.TagList { { "zabbix.tree.history.rows", page.Count } });
+        // The page's row count is on the span only: on the duration it would make a series per page size.
+        telemetry.Finish(operation, spanOnly: new System.Diagnostics.TagList { { ZabbixTelemetryNames.Tags.TreeHistoryRows, page.Count } });
 
         var rows = new List<(ZabbixHistoryRecord, ZabbixClock)>(page.Count);
         foreach (ZabbixHistoryRecord record in page)

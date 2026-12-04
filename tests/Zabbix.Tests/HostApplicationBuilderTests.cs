@@ -297,6 +297,46 @@ public sealed class HostApplicationBuilderTests
     }
 
     [Fact]
+    public void The_unnamed_wire_client_reads_its_row_then_its_connection_string_and_is_the_plain_type()
+    {
+        HostApplicationBuilder fromRow = Builder(("Zabbix:WireClient:Server", "zbx-row"));
+        fromRow.AddZabbixWireClient();
+        using IHost rowHost = fromRow.Build();
+        rowHost.Services.GetRequiredService<IStartupValidator>().Validate();
+        Assert.Equal("zbx-row", Monitor<ZabbixWireClientOptions>(rowHost.Services, Options.DefaultName).Server);
+        Assert.NotNull(rowHost.Services.GetRequiredService<ZabbixWireClient>());
+
+        HostApplicationBuilder both = Builder(("Zabbix:WireClient:Server", "zbx-row"), ("ConnectionStrings:ZabbixWire", "zbx-cs-01;zbx-cs-02:10051"));
+        both.AddZabbixWireClient();
+        using IHost bothHost = both.Build();
+        Assert.Equal("zbx-cs-01;zbx-cs-02:10051", Monitor<ZabbixWireClientOptions>(bothHost.Services, Options.DefaultName).Server);
+    }
+
+    [Fact]
+    public async Task The_unnamed_wire_client_with_no_server_fails_at_start_naming_both_places()
+    {
+        HostApplicationBuilder builder = Builder();
+        builder.AddZabbixWireClient();
+        using IHost host = builder.Build();
+
+        OptionsValidationException failed = await Assert.ThrowsAsync<OptionsValidationException>(() => host.StartAsync(TestContext.Current.CancellationToken));
+
+        Assert.Contains(failed.Failures, failure => failure.Contains("Zabbix:WireClient:Server", StringComparison.Ordinal) && failure.Contains("ConnectionStrings:ZabbixWire", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Every_wire_client_on_the_host_builder_registers_the_unnamed_row_too_when_the_document_has_one()
+    {
+        HostApplicationBuilder builder = Builder(("Zabbix:WireClient:Server", "zbx-one"), ("Zabbix:WireClients:trapper:Server", "zbx-trapper"));
+        builder.AddZabbixWireClients();
+        using IHost host = builder.Build();
+
+        Assert.Equal("zbx-one", Monitor<ZabbixWireClientOptions>(host.Services, Options.DefaultName).Server);
+        Assert.Equal("zbx-trapper", Monitor<ZabbixWireClientOptions>(host.Services, "trapper").Server);
+        Assert.NotNull(host.Services.GetRequiredService<ZabbixWireClient>());
+    }
+
+    [Fact]
     public void The_door_adds_no_health_check()
     {
         HostApplicationBuilder builder = Builder(("ConnectionStrings:web-01", "zbx-server-01"), ("ConnectionStrings:prod", "https://prod.example/"));

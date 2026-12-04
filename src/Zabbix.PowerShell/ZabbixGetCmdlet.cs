@@ -204,7 +204,7 @@ public abstract class ZabbixGetCmdlet<TEntity, TParameters> : ZabbixServerCmdlet
     /// <c>Get-</c> cmdlet and the hand-written <c>Get-ZbxHost</c> override it.
     /// </summary>
     /// <param name="parameters">The selection so far.</param>
-    protected virtual TParameters ApplyEntityFilters(TParameters parameters) => parameters;
+    private protected virtual TParameters ApplyEntityFilters(TParameters parameters) => parameters;
 
     /// <summary>The <c>.get</c> parameters the bound parameter set selects.</summary>
     /// <exception cref="ParameterBindingException">A piped object selects nothing (<see cref="InputObject"/>).</exception>
@@ -589,7 +589,7 @@ public abstract class ZabbixGetCmdlet<TEntity, TParameters> : ZabbixServerCmdlet
     /// <summary>The one call: <c>WriteAll(cancellationToken =&gt; client.&lt;Entities&gt;.GetAsync(parameters, cancellationToken), parameters)</c>.</summary>
     /// <param name="client">The server.</param>
     /// <param name="parameters">The selection.</param>
-    protected abstract void Query(ZabbixClient client, TParameters parameters);
+    private protected abstract void Query(ZabbixClient client, TParameters parameters);
 
     /// <summary>
     /// Counts the objects <paramref name="parameters"/> selects (<c>countOutput</c>), for <c>-IncludeTotalCount</c>:
@@ -598,7 +598,7 @@ public abstract class ZabbixGetCmdlet<TEntity, TParameters> : ZabbixServerCmdlet
     /// <param name="client">The server.</param>
     /// <param name="parameters">The selection.</param>
     /// <param name="cancellationToken">The operation's token.</param>
-    protected abstract Task<long> CountAsync(ZabbixClient client, TParameters parameters, CancellationToken cancellationToken);
+    private protected abstract Task<long> CountAsync(ZabbixClient client, TParameters parameters, CancellationToken cancellationToken);
 
     /// <summary>
     /// Whether any reference filter parameter (<c>item.get</c>'s <c>hostids</c>, <c>groupids</c>, ...) is bound — gates the extra resolution round
@@ -606,7 +606,7 @@ public abstract class ZabbixGetCmdlet<TEntity, TParameters> : ZabbixServerCmdlet
     /// second telemetry span. The base answers <see langword="false"/>; a generated <c>Get-</c> cmdlet with at least
     /// one reference filter parameter overrides it (and <see cref="ApplyReferenceFiltersAsync"/>) together.
     /// </summary>
-    protected virtual bool HasReferenceFilters => false;
+    private protected virtual bool HasReferenceFilters => false;
 
     /// <summary>
     /// Resolves this command's reference filter parameters into the matching <c>*Ids</c> member
@@ -621,5 +621,5 @@ public abstract class ZabbixGetCmdlet<TEntity, TParameters> : ZabbixServerCmdlet
     /// </summary>
     /// <param name="parameters">The selection <see cref="Query"/> will run.</param>
     /// <param name="cancellationToken">The operation's token.</param>
-    protected virtual Task<TParameters> ApplyReferenceFiltersAsync(TParameters parameters, CancellationToken cancellationToken) => Task.FromResult(parameters);
+    private protected virtual Task<TParameters> ApplyReferenceFiltersAsync(TParameters parameters, CancellationToken cancellationToken) => Task.FromResult(parameters);
 }

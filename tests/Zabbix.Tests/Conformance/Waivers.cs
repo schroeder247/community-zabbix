@@ -25,12 +25,6 @@ internal static class Waivers
         {
             ["Community.Zabbix.Testing.ZabbixTestingBuilderExtensions: declares extension members"] = "ADR 0022 section 3 (the testing package's namespace)",
         },
-        // ADR 0017 section 1 promises every service-collection door a twin on the host builder. The unnamed wire client's
-        // twin reads an unnamed row and a connection string of its own, as the API client's unnamed door does.
-        ["Every_service_collection_door_has_a_host_builder_twin"] = new Dictionary<string, string>(StringComparer.Ordinal)
-        {
-            ["ZabbixWireClientServiceCollectionExtensions.AddZabbixWireClient(): no IHostApplicationBuilder.AddZabbixWireClient()"] = "ADR 0017 section 1 (the unnamed wire client's door on the host builder, after the API client's)",
-        },
         ["Every_public_struct_is_safe_at_default"] = new Dictionary<string, string>(StringComparer.Ordinal)
         {
             ["ZabbixPipelineKey.Component: null at default, and not annotated nullable"] = "ADR 0018 section 2 (an invalid key; the registry throws ArgumentException for it)",

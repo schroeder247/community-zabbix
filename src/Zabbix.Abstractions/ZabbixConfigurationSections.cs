@@ -69,6 +69,12 @@ public static class ZabbixConfigurationSections
     /// <summary>The key of the API clients map; bound by <c>Zabbix.Sdk</c>'s <c>AddZabbixClients</c>.</summary>
     public const string Clients = "Clients";
 
+    /// <summary>
+    /// The key of the one unnamed wire client's row, beside the map of named ones: bound by <c>Zabbix.Wire</c>'s
+    /// <c>AddZabbixWireClient()</c> on the host builder, and by <c>AddZabbixWireClients</c> when the document has it.
+    /// </summary>
+    public const string WireClient = "WireClient";
+
     /// <summary>The key of the wire clients map; bound by <c>Zabbix.Wire</c>'s <c>AddZabbixWireClients</c>.</summary>
     public const string WireClients = "WireClients";
 

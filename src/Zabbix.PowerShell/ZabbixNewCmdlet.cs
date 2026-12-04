@@ -52,7 +52,7 @@ public abstract class ZabbixNewCmdlet<TEntity> : ZabbixServerCmdlet
     /// <see langword="null"/> when it has none. The generated class returns its name parameter, or the name
     /// <c>-AdditionalProperty</c> gives.
     /// </summary>
-    protected virtual string? CreatedName => null;
+    private protected virtual string? CreatedName => null;
 
     // The parameters written on the command line: what the pipeline binds is what a record adds to them.
     private HashSet<string> _written = [];
@@ -132,5 +132,5 @@ public abstract class ZabbixNewCmdlet<TEntity> : ZabbixServerCmdlet
 
     /// <summary>The one call: <c>ZabbixClient.&lt;Entities&gt;.CreateAsync(new TRequest { ... }, cancellationToken)</c>.</summary>
     /// <param name="cancellationToken">The stop token.</param>
-    protected abstract Task<IReadOnlyList<ulong>> CreateAsync(CancellationToken cancellationToken);
+    private protected abstract Task<IReadOnlyList<ulong>> CreateAsync(CancellationToken cancellationToken);
 }

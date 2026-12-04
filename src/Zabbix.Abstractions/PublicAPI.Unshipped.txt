@@ -861,3 +861,4 @@ const Community.Zabbix.ZabbixTelemetryNames.Tags.TreeOperation = "zabbix.tree.op
 const Community.Zabbix.ZabbixTelemetryNames.Tags.TreeScope = "zabbix.tree.scope" -> string!
 const Community.Zabbix.ZabbixTelemetryNames.Tags.TreeValueType = "zabbix.tree.value_type" -> string!
 const Community.Zabbix.ZabbixTelemetryNames.Tags.WireRedirectReset = "zabbix.wire.redirect.reset" -> string!
+const Community.Zabbix.ZabbixConfigurationSections.WireClient = "WireClient" -> string!

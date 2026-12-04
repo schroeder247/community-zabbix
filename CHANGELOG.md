@@ -691,6 +691,9 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
 - **A new sample, ProxyHost**: a worker service with an active proxy, an intake listener and a wire client, each registered
   by its door on the host builder. QueryApi shows the client's builder with `WithProxy`, and the samples index names each
   sample's entry point.
+- **The unnamed wire client has a door on the host builder.** `builder.AddZabbixWireClient()` registers the client injected
+  as plain `ZabbixWireClient`, from the row `Zabbix:WireClient` and then `ConnectionStrings:ZabbixWire`; with neither, the
+  host fails at start naming both. `AddZabbixWireClients` registers it too when the document has a `Zabbix:WireClient` row.
 
 ### Changed
 
@@ -1394,14 +1397,14 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   that only uploads no longer binds 10051 or needs allowed peers, and a trapper asked for without one fails at start naming
   `AllowPeer` and `UseTrapper`. A passive proxy always opens its trapper and no longer refuses `UseTrapper = false`.
 - **`Bind(path)` on a standalone builder fails at the call.** A builder whose container has no `IConfiguration`, such as
-  a `CreateBuilder`'s, throws `InvalidOperationException` naming `Bind(section)` (agents, proxies, listener, wire client).
+  a `CreateBuilder`'s, throws `InvalidOperationException` naming `Bind(section)` (API client, agents, proxies, listener, wire client).
 - **Guides name only members the SDK has.** `TryCreateClient`, the listener's handler shapes, the proxy's trapper switch
   and the health checks' parameter list are corrected, a documentation test checks every SDK name a guide puts in
   backticks against the public API, and the sender guide puts 8.0's `{$TRAPPER.ALLOWED_HOSTS}` first.
 - **Breaking: the cmdlet base classes are closed to code outside the modules.** `ZabbixCmdlet`, `ZabbixServerCmdlet`,
   `ZabbixGetCmdlet<,>` and the other abstract bases stay public, since a public cmdlet needs an accessible base, but their
   constructors and the members a command calls or overrides are `private protected`; only their parameters are public.
-  The generic bases' members the generated commands override stay `protected` until the generator emits the narrower form.
+  The generated commands override them as `private protected` too.
 - **Breaking: an agent handler's key parameter is `-KeyName`.** `New-`, `Register-` and `Unregister-ZbxAgentHandler` take
   `-KeyName` (a key's name, without parameters) where they took `-Key`, and `ZabbixAgentHandlerBinding.Key` is `KeyName`.
   `Unregister-ZbxAgentHandler` takes key names by property name only (a `New-ZbxAgentHandler` binding still binds); the
@@ -1448,6 +1451,8 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   that builds a send loop's context or a proxy's page names them.
 - **The SDK keeps its obsoletion ids on for hand-written code.** The generator package's suppressor switches `ZBX1001` and
   `ZBX1002` off in System.Text.Json's generated serializer only, where the project switched them off for every file.
+- **A history page's row count is on its span only.** `zabbix.tree.history.rows` is no longer a tag of
+  `zabbix.tree.operation.duration`, where it made a series per page size; the `zabbix.tree.history.page` span still carries it.
 
 ### Known limitations
 

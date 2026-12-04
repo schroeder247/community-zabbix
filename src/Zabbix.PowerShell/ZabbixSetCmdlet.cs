@@ -156,15 +156,15 @@ public abstract class ZabbixSetCmdlet<TEntity, TRequest> : ZabbixTargetCmdlet<TE
     /// cmdlet with a reference-array field overrides it.
     /// </summary>
     /// <param name="cancellationToken">The operation's token.</param>
-    protected virtual Task PrepareRequestAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+    private protected virtual Task PrepareRequestAsync(CancellationToken cancellationToken) => Task.CompletedTask;
 
     /// <summary>The confirmed id's request: <c>new TRequest { IdField = id.ToString(), Field = Field, ... }</c> (only bound parameters set).</summary>
     /// <param name="id">The confirmed id.</param>
-    protected abstract TRequest BuildRequest(ulong id);
+    private protected abstract TRequest BuildRequest(ulong id);
 
     /// <summary>The one call: <c>client.&lt;Entities&gt;.UpdateAsync(requests, cancellationToken)</c>.</summary>
     /// <param name="client">The server.</param>
     /// <param name="requests">One request per confirmed id.</param>
     /// <param name="cancellationToken">The stop token.</param>
-    protected abstract Task<IReadOnlyList<ulong>> UpdateAsync(ZabbixClient client, IReadOnlyList<TRequest> requests, CancellationToken cancellationToken);
+    private protected abstract Task<IReadOnlyList<ulong>> UpdateAsync(ZabbixClient client, IReadOnlyList<TRequest> requests, CancellationToken cancellationToken);
 }

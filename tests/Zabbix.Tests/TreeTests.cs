@@ -4,8 +4,10 @@ using System.Diagnostics;
 using System.Text.Json;
 using Community.Zabbix.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Diagnostics.Metrics.Testing;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Testing;
+using System.Diagnostics.Metrics;
 using Community.Zabbix.Testing;
 
 namespace Community.Zabbix.Tests;
@@ -193,6 +195,33 @@ public sealed class TreeTests
         Assert.Equal((S, S), (whole.GetProperty("time_from").GetInt64(), whole.GetProperty("time_till").GetInt64()));
         Assert.False(whole.TryGetProperty("limit", out _));                                                           // the saturated second, read whole
         Assert.Contains(tree.Logs.GetSnapshot(), record => record.Id.Id == 5006);
+    }
+
+    [Fact]
+    public async Task A_history_page_s_row_count_is_on_its_span_only_and_never_a_tag_of_the_duration()
+    {
+        var table = new FakeHistory();
+        for (int n = 0; n < 3; n++) table.Add("1", ZabbixItemValueType.Float, S, n, $"f{n}");
+        using Tree tree = Build(api => api.On("item.get", Items).On("history.get", table.Answer));
+        var spans = new List<Activity>();
+        using var listener = new ActivityListener
+        {
+            ShouldListenTo = source => source.Name == "Community.Zabbix.Tree",
+            Sample = static (ref ActivityCreationOptions<ActivityContext> _) => ActivitySamplingResult.AllDataAndRecorded,
+            ActivityStopped = span => { lock (spans) spans.Add(span); },
+        };
+        ActivitySource.AddActivityListener(listener);
+        using var durations = new MetricCollector<double>(tree.Provider.GetRequiredService<IMeterFactory>(), "Community.Zabbix.Tree", "zabbix.tree.operation.duration");
+
+        await tree.Server.Hosts["web-01"].GetHistoryAsync(DateTimeOffset.FromUnixTimeSeconds(S), cancellationToken: TestContext.Current.CancellationToken).ToListAsync(cancellationToken: TestContext.Current.CancellationToken);
+
+        Activity[] pages;
+        lock (spans) pages = [.. spans.Where(span => span.OperationName == "zabbix.tree.history.page")];
+        Assert.NotEmpty(pages);
+        Assert.All(pages, page => Assert.NotNull(page.GetTagItem("zabbix.tree.history.rows")));
+        CollectedMeasurement<double>[] pageDurations = [.. durations.GetMeasurementSnapshot().Where(sample => Equals(sample.Tags["zabbix.tree.operation"], "history.page"))];
+        Assert.NotEmpty(pageDurations);
+        Assert.All(pageDurations, sample => Assert.False(sample.Tags.ContainsKey("zabbix.tree.history.rows")));
     }
 
     [Fact]

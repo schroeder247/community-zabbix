@@ -1038,3 +1038,4 @@ static Community.Zabbix.ZabbixWireClientHostApplicationBuilderExtensions.AddZabb
 static Community.Zabbix.ZabbixWireClientHostApplicationBuilderExtensions.Bind<TBuilder>(this TBuilder builder, string! configurationSectionPath) -> TBuilder
 Community.Zabbix.ZabbixWireClientBuilderExtensions.extension<TBuilder>(TBuilder).WithServer(params System.ReadOnlySpan<System.Net.EndPoint!> nodes) -> TBuilder
 static Community.Zabbix.ZabbixWireClientBuilderExtensions.WithServer<TBuilder>(this TBuilder builder, params System.ReadOnlySpan<System.Net.EndPoint!> nodes) -> TBuilder
+static Community.Zabbix.ZabbixWireClientHostApplicationBuilderExtensions.AddZabbixWireClient(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder) -> Community.Zabbix.IZabbixWireClientBuilder!

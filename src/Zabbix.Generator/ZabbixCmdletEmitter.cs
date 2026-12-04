@@ -511,7 +511,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
     private void EmitApplyEntityFilters(StringBuilder code, GetShape get)
     {
         string parametersType = get.ParametersType;
-        code.Append("    /// <inheritdoc/>\n    protected override ").Append(parametersType).Append(" ApplyEntityFilters(").Append(parametersType).Append(" parameters)\n    {\n");
+        code.Append("    /// <inheritdoc/>\n    private protected override ").Append(parametersType).Append(" ApplyEntityFilters(").Append(parametersType).Append(" parameters)\n    {\n");
         code.Append("        if (SortWire(parameters.Sort) is { } sort) parameters = parameters with { Sort = sort };\n");
         code.Append("        if (SearchDictionary() is { } search) parameters = parameters with { Search = new(search) };\n");
         code.Append("        if (SearchByAny.IsPresent) parameters = parameters with { SearchByAny = true };\n");
@@ -543,12 +543,12 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         string parametersType = get.ParametersType;
         ServiceDescription service = get.Service;
         code.Append("    /// <inheritdoc/>\n");
-        code.Append("    protected override void Query(ZabbixClient client, ").Append(parametersType).Append(" parameters)\n    {\n");
+        code.Append("    private protected override void Query(ZabbixClient client, ").Append(parametersType).Append(" parameters)\n    {\n");
         code.Append("        if (CountOutput.IsPresent) { if (TryRun(cancellationToken => client.").Append(service.Property)
             .Append(".CountAsync(parameters, cancellationToken), out long count, parameters)) WriteObject(count); return; }\n");
         code.Append("        WriteAll(cancellationToken => client.").Append(service.Property).Append(".GetAsync(parameters, cancellationToken), parameters);\n    }\n\n");
         code.Append("    /// <inheritdoc/>\n");
-        code.Append("    protected override global::System.Threading.Tasks.Task<long> CountAsync(ZabbixClient client, ").Append(parametersType)
+        code.Append("    private protected override global::System.Threading.Tasks.Task<long> CountAsync(ZabbixClient client, ").Append(parametersType)
             .Append(" parameters, global::System.Threading.CancellationToken cancellationToken)\n    {\n        global::System.ArgumentNullException.ThrowIfNull(client);\n        return client.")
             .Append(service.Property).Append(".CountAsync(parameters, cancellationToken);\n    }\n");
     }
@@ -559,9 +559,9 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         string parametersType = get.ParametersType;
         List<(FieldDescription Field, string Concept, EntityInfo? Target)> idOptions = get.Filters;
         if (idOptions.Count == 0) return;
-        code.Append("\n    /// <inheritdoc/>\n    protected override bool HasReferenceFilters => ")
+        code.Append("\n    /// <inheritdoc/>\n    private protected override bool HasReferenceFilters => ")
             .Append(string.Join(" || ", idOptions.Select(o => (o.Target is not null ? FilterProperty(o.Concept) : Singular(o.Field)) + " is not null"))).Append(";\n\n");
-        code.Append("    /// <inheritdoc/>\n    protected override async global::System.Threading.Tasks.Task<").Append(parametersType)
+        code.Append("    /// <inheritdoc/>\n    private protected override async global::System.Threading.Tasks.Task<").Append(parametersType)
             .Append("> ApplyReferenceFiltersAsync(").Append(parametersType).Append(" parameters, global::System.Threading.CancellationToken cancellationToken)\n    {\n");
         foreach ((FieldDescription field, string concept, EntityInfo? target) in idOptions)
         {
@@ -678,7 +678,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         bool hasReference = parameters.Any(p => p.Info.Reference is not null || p.Info.Scalar is not null);
         if (hasReference)
         {
-            code.Append("    /// <inheritdoc/>\n    protected override async global::System.Threading.Tasks.Task<global::System.Collections.Generic.IReadOnlyList<ulong>> CreateAsync(global::System.Threading.CancellationToken cancellationToken)\n    {\n");
+            code.Append("    /// <inheritdoc/>\n    private protected override async global::System.Threading.Tasks.Task<global::System.Collections.Generic.IReadOnlyList<ulong>> CreateAsync(global::System.Threading.CancellationToken cancellationToken)\n    {\n");
             EmitRequiredFieldValidation(code, "        ", service.Object, requestType, escapableRequired);
             EmitCredentialCheck(code, "        ", service.Object, parameters);
             code.Append("        var request = new ").Append(requestType).Append("\n        {\n");
@@ -703,7 +703,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         }
         else
         {
-            code.Append("    /// <inheritdoc/>\n    protected override async global::System.Threading.Tasks.Task<global::System.Collections.Generic.IReadOnlyList<ulong>> CreateAsync(global::System.Threading.CancellationToken cancellationToken)\n    {\n");
+            code.Append("    /// <inheritdoc/>\n    private protected override async global::System.Threading.Tasks.Task<global::System.Collections.Generic.IReadOnlyList<ulong>> CreateAsync(global::System.Threading.CancellationToken cancellationToken)\n    {\n");
             EmitRequiredFieldValidation(code, "        ", service.Object, requestType, escapableRequired);
             EmitCredentialCheck(code, "        ", service.Object, parameters);
             code.Append("        return [await ZabbixClient.").Append(service.Property).Append(".CreateAsync(global::Community.Zabbix.PowerShell.ZabbixPropertyOverrides.Apply(new ").Append(requestType).Append("\n        {\n");
@@ -715,7 +715,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         // -WhatIf and the prompt name the object to create (host 'web-01'), so a piped row shows what it binds.
         if (parameters.Select(p => p.Field).FirstOrDefault(f => f.Wire == entity.NameField && f.Kind == "string") is { } nameField)
         {
-            code.Append("\n    /// <inheritdoc/>\n    protected override string? CreatedName => ").Append(CmdletPropertyName(service.Object, nameField))
+            code.Append("\n    /// <inheritdoc/>\n    private protected override string? CreatedName => ").Append(CmdletPropertyName(service.Object, nameField))
                 .Append(" ?? AdditionalProperty?[").Append(Lit(nameField.Wire)).Append("]?.ToString();\n");
         }
         code.Append("}\n\n");
@@ -1029,7 +1029,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
             }
             code.Append('\n');
             // Resolved per run of records, each field set again: a record that names none sends none, never the run before's.
-            code.Append("    /// <inheritdoc/>\n    protected override async global::System.Threading.Tasks.Task PrepareRequestAsync(global::System.Threading.CancellationToken cancellationToken)\n    {\n");
+            code.Append("    /// <inheritdoc/>\n    private protected override async global::System.Threading.Tasks.Task PrepareRequestAsync(global::System.Threading.CancellationToken cancellationToken)\n    {\n");
             foreach ((FieldDescription field, ParamInfo info) in references)
             {
                 string property = CmdletPropertyName(service.Object, field, update: true);
@@ -1048,7 +1048,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
             }
             code.Append("    }\n\n");
         }
-        code.Append("    /// <inheritdoc/>\n    protected override ").Append(requestType).Append(" BuildRequest(ulong id)\n    {\n");
+        code.Append("    /// <inheritdoc/>\n    private protected override ").Append(requestType).Append(" BuildRequest(ulong id)\n    {\n");
         EmitRequiredFieldValidation(code, "        ", service.Object, requestType, escapableRequired, update: true);
         EmitCredentialCheck(code, "        ", service.Object, parameters, update: true);
         code.Append("        return global::Community.Zabbix.PowerShell.ZabbixPropertyOverrides.Apply(new ").Append(requestType).Append("\n        {\n");
@@ -1057,7 +1057,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
             Obsolete(code, field).Append("            ").Append(field.Name).Append(" = ").Append(info.Reference is not null || info.Scalar is not null ? "_resolved" + field.Name : NestedSecretsAware(nested, field, CredentialAware(service.Object, field, Assign(service.Object, field, info, CmdletPropertyName(service.Object, field, update: true))))).Append(",\n").Append(Restored(field));
         code.Append("        }, AdditionalProperty);\n    }\n");
         EmitNestedSecretsMethods(code, nested);
-        code.Append("\n    /// <inheritdoc/>\n    protected override global::System.Threading.Tasks.Task<global::System.Collections.Generic.IReadOnlyList<ulong>> UpdateAsync(ZabbixClient client, global::System.Collections.Generic.IReadOnlyList<").Append(requestType).Append("> requests, global::System.Threading.CancellationToken cancellationToken)\n");
+        code.Append("\n    /// <inheritdoc/>\n    private protected override global::System.Threading.Tasks.Task<global::System.Collections.Generic.IReadOnlyList<ulong>> UpdateAsync(ZabbixClient client, global::System.Collections.Generic.IReadOnlyList<").Append(requestType).Append("> requests, global::System.Threading.CancellationToken cancellationToken)\n");
         code.Append("        => client.").Append(service.Property).Append(".UpdateAsync(requests, cancellationToken);\n}\n\n");
     }
 
@@ -1068,7 +1068,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         code.Append("[global::System.Management.Automation.Cmdlet(global::System.Management.Automation.VerbsCommon.Remove, \"Zbx").Append(entity.Noun).Append("\", DefaultParameterSetName = ZabbixParameterSets.Pipeline, SupportsShouldProcess = true, ConfirmImpact = global::System.Management.Automation.ConfirmImpact.High)]\n");
         code.Append(GeneratedCode).Append("public sealed class RemoveZbx").Append(entity.Noun).Append("Command : ZabbixRemoveCmdlet<").Append(entityType).Append(">\n{\n");
         EmitTargetSelection(code, service, entity, entityType, "delete", "deleted");
-        code.Append("    /// <inheritdoc/>\n    protected override global::System.Threading.Tasks.Task DeleteAsync(ZabbixClient client, global::System.Collections.Generic.IReadOnlyList<ulong> ids, global::System.Threading.CancellationToken cancellationToken)\n");
+        code.Append("    /// <inheritdoc/>\n    private protected override global::System.Threading.Tasks.Task DeleteAsync(ZabbixClient client, global::System.Collections.Generic.IReadOnlyList<ulong> ids, global::System.Threading.CancellationToken cancellationToken)\n");
         code.Append("        => client.").Append(service.Property).Append(".DeleteAsync(ids, cancellationToken);\n}\n\n");
     }
 

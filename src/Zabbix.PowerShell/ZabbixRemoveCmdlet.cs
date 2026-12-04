@@ -68,5 +68,5 @@ public abstract class ZabbixRemoveCmdlet<TEntity> : ZabbixTargetCmdlet<TEntity>
     /// <param name="client">The server.</param>
     /// <param name="ids">The confirmed ids.</param>
     /// <param name="cancellationToken">The stop token.</param>
-    protected abstract Task DeleteAsync(ZabbixClient client, IReadOnlyList<ulong> ids, CancellationToken cancellationToken);
+    private protected abstract Task DeleteAsync(ZabbixClient client, IReadOnlyList<ulong> ids, CancellationToken cancellationToken);
 }

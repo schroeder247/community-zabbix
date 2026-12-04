@@ -17,6 +17,7 @@ public sealed class SectionPathBindTests
         { "Zabbix:Proxies:b", () => ZabbixPassiveProxy.CreateBuilder("b").Bind("Zabbix:Proxies:b") },
         { "Zabbix:Listeners:a", () => ZabbixListener.CreateBuilder().Bind("Zabbix:Listeners:a") },
         { "Zabbix:WireClients:a", () => ZabbixWireClient.CreateBuilder().Bind("Zabbix:WireClients:a") },
+        { "Zabbix:Clients:a", () => ZabbixClient.CreateBuilder().Bind("Zabbix:Clients:a") },
     };
 
     [Theory]

@@ -430,7 +430,8 @@ await wire.SendAsync("web-01", new ZabbixItemKey<long>("app.requests"), 42);
 
 On the host builder, `builder.AddZabbixWireClient("prod")` registers the same client and reads the host's configuration itself: the
 row `Zabbix:WireClients:prod`, then `ConnectionStrings:prod`, the server as `host:port` with a cluster's nodes separated by `;`, then
-the verbs you chain. See [Register from the host builder](configuration.md#register-from-the-host-builder).
+the verbs you chain. `builder.AddZabbixWireClient()` registers the unnamed client, injected as plain `ZabbixWireClient`, from the
+row `Zabbix:WireClient` and `ConnectionStrings:ZabbixWire`. See [Register from the host builder](configuration.md#register-from-the-host-builder).
 
 ```csharp
 builder.AddZabbixWireClient("prod").WithTimeout(TimeSpan.FromSeconds(5));

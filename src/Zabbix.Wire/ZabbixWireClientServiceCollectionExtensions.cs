@@ -116,8 +116,11 @@ public static class ZabbixWireClientServiceCollectionExtensions
         ArgumentNullException.ThrowIfNull(services);
         ArgumentNullException.ThrowIfNull(configuration);
 
-        foreach (IConfigurationSection client in DocumentOf(configuration).GetSection(ZabbixConfigurationSections.WireClients).GetChildren())
+        IConfiguration read = DocumentOf(configuration);
+        foreach (IConfigurationSection client in read.GetSection(ZabbixConfigurationSections.WireClients).GetChildren())
             services.AddZabbixWireClient(client.Key).Bind(client);
+        if (read.GetSection(ZabbixConfigurationSections.WireClient) is { } unnamed && unnamed.Exists())
+            services.AddZabbixWireClient().Bind(unnamed);
 
         return services;
     }

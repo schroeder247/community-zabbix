@@ -73,6 +73,7 @@ builder.AddZabbixPushAgent("web-01").AddMeter("Orders");    // Zabbix:PushAgents
 | --- | --- | --- |
 | `AddZabbixClient()` | `Zabbix:Client` | `ConnectionStrings:Zabbix`: an absolute URL, `Endpoint=…;ApiToken=…`, or `Endpoint=…;UserName=…;Password=…` |
 | `AddZabbixClient(name)` | `Zabbix:Clients:{name}` | An absolute URL, `Endpoint=…;ApiToken=…`, or `Endpoint=…;UserName=…;Password=…` |
+| `AddZabbixWireClient()` | `Zabbix:WireClient` | `ConnectionStrings:ZabbixWire`: the server, `host:port`, the nodes of a cluster separated by `;` |
 | `AddZabbixWireClient(name)` | `Zabbix:WireClients:{name}` | The server: `host:port`, the nodes of a cluster separated by `;` |
 | `AddZabbixPushAgent(name)`, `AddZabbixActiveAgent(name)` | `Zabbix:PushAgents:{name}`, `Zabbix:ActiveAgents:{name}` | `ServerActive`, in the same spelling |
 | `AddZabbixActiveProxy(name)` | `Zabbix:Proxies:{name}` | `Server`, in the same spelling |
@@ -94,7 +95,7 @@ builder.AddZabbixPushAgent("web-01").AddMeter("Orders");    // Zabbix:PushAgents
 
   ```csharp
   builder.AddZabbixClients();        // every row of Zabbix:Clients, and Zabbix:Client
-  builder.AddZabbixWireClients();    // every row of Zabbix:WireClients
+  builder.AddZabbixWireClients();    // every row of Zabbix:WireClients, and Zabbix:WireClient
   builder.AddZabbixAgents();         // every row of Zabbix:PushAgents and Zabbix:ActiveAgents
   ```
 
@@ -113,6 +114,7 @@ Every section is a map from a name to one row of options. A row's keys are the o
 | --- | --- | --- |
 | `Zabbix:Client` | `AddZabbixClient()` on the host builder, and `AddZabbixClients` | `ZabbixClientOptions` of the unnamed client, as a named row |
 | `Zabbix:Clients:{name}` | `AddZabbixClients` | `ZabbixClientOptions`, with a `Resilience` subsection in the shape of `HttpStandardResilienceOptions` |
+| `Zabbix:WireClient` | `AddZabbixWireClient()` on the host builder, and `AddZabbixWireClients` | `ZabbixWireClientOptions` of the unnamed wire client, as a named row |
 | `Zabbix:WireClients:{name}` | `AddZabbixWireClients` | `ZabbixWireClientOptions`: the server or proxy, the token, and the `Connection` and `Resilience` subsections |
 | `Zabbix:PushAgents:{name}` | `AddZabbixAgents`, `AddZabbixProxies` | `ZabbixPushAgentOptions` |
 | `Zabbix:PushAgents:{name}:Trapper` | `AddZabbixProxies` only | `ZabbixListenerOptions`: the agent's trapper listener |

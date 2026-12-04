@@ -127,7 +127,7 @@ public sealed class SetZbxHttpTestCommand : ZabbixSetCmdlet<ZabbixHttpTest, Zabb
     public Hashtable? AdditionalProperty { get; set; }
 
     /// <inheritdoc/>
-    protected override ZabbixHttpTestUpdateRequest BuildRequest(ulong id)
+    private protected override ZabbixHttpTestUpdateRequest BuildRequest(ulong id)
     {
         HttpCredentials.Refuse(HttpCredential, HttpUser, HttpPassword);
         return ZabbixPropertyOverrides.Apply(new ZabbixHttpTestUpdateRequest
@@ -156,6 +156,6 @@ public sealed class SetZbxHttpTestCommand : ZabbixSetCmdlet<ZabbixHttpTest, Zabb
     }
 
     /// <inheritdoc/>
-    protected override Task<IReadOnlyList<ulong>> UpdateAsync(ZabbixClient client, IReadOnlyList<ZabbixHttpTestUpdateRequest> requests, CancellationToken cancellationToken)
+    private protected override Task<IReadOnlyList<ulong>> UpdateAsync(ZabbixClient client, IReadOnlyList<ZabbixHttpTestUpdateRequest> requests, CancellationToken cancellationToken)
         => client.HttpTests.UpdateAsync(requests, cancellationToken);
 }
