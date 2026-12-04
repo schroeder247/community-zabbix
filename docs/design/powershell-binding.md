@@ -320,6 +320,17 @@ The module implements the verdicts above:
   is its own set, mandatory there, in which every field parameter is optional: the hashtable may carry the field, and the
   command checks it once merged (`ZabbixRequiredFieldMissing`). A requirement that depends on another field (an item's
   `master_itemid` for a dependent item) stays optional.
+- **A New-'s owner, a host or a template.** `-Host` and `-Template` are one choice that the command checks after
+  binding, not two parameter sets: neither is `Mandatory`, both given is `ZabbixOwnerConflict`, and neither (with no
+  `hostid` in `-AdditionalProperty`) is `ZabbixRequiredFieldMissing`. Sets were built and measured, and they make a
+  piped template impossible. Every generated `New-` takes a piped object by value through the hidden `-InputObject`,
+  which is in every set; the engine's first pipeline pass binds it without coercion, and the set check that follows a
+  successful bind (`CmdletParameterBinderController.BindPipelineParametersPrivate`, then `ValidateParameterSets`)
+  makes the default set current while it is still valid. The by-property-name passes then can't bind the other set's
+  mandatory parameter, so `Get-ZbxTemplate -Id 10001 | New-ZbxItem …` fails per object with
+  `InputObjectMissingMandatory` ("did not contain the information required to bind all mandatory parameters:
+  HostReference"), and a template set as the default fails the same way for a piped host. `Get-Command -Syntax` shows
+  both as optional, so the help of each says that exactly one of them is given.
 - **References to one object and credentials.** `ZabbixReference<T>` carries a `[TypeConverter]` naming
   `ZabbixReferenceConverter`, a `PSTypeConverter` over `ZabbixReference<T>.TryFrom`, so the type casts from a name, an id,
   the object or a row carrying the id, and a script function can declare it; a command's own parameter keeps the

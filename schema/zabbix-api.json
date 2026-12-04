@@ -61836,7 +61836,7 @@
     "noun": "template dashboard",
     "role": "that templates define for their hosts",
     "sample": "Web App overview",
-    "create": "-TemplateId (Get-ZbxTemplate -Name 'Web App').TemplateId -Page (New-ZbxDashboardPage -Widget (New-ZbxDashboardWidget graph -Width 36 -Height 5))",
+    "create": "-Template 'Web App' -Page (New-ZbxDashboardPage -Widget (New-ZbxDashboardWidget graph -Width 36 -Height 5))",
     "change": "-DisplayPeriod 60",
     "changeNote": "Makes {target} show each page for 60 seconds in slide show mode."
    },
@@ -63228,6 +63228,7 @@
   "globalNames": [
    "dashboard",
    "drule",
+   "host",
    "hostgroup",
    "iconmap",
    "image",
@@ -63237,6 +63238,7 @@
    "proxygroup",
    "role",
    "script",
+   "template",
    "templategroup",
    "user",
    "userdirectory",

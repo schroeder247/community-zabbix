@@ -10,36 +10,35 @@ Creates an item.
 ### Fields (Default)
 
 ```
-New-ZbxItem [-Name] <string> [-Type] <ZabbixItemType> -HostId <ulong> [-Uuid <string>] -Key <string> -ValueType <ZabbixItemValueType> [-Units <string>] [-History <string>] [-Trends <string>] [-ValueMapId <ulong>] [-InventoryLink <int>] [-LogTimeFormat <string>] [-Description <string>] [-Status <ZabbixItemStatus>] [-Tag <ZabbixTagRequest[]>] [-Preprocessing <ZabbixPreprocessingStepRequest[]>] [-Parameter <ZabbixItemParameterRequest[]>] [-TypeParameters <string>] [-Timeout <string>] [-Delay <string>] [-UserName <string>] [-Password <SecureString>] [-MasterItemId <ulong>] [-InterfaceId <ulong>] [-Url <string>] [-QueryField <ZabbixItemQueryFieldRequest[]>] [-RequestMethod <ZabbixHttpRequestMethod>] [-PostType <ZabbixItemPostType>] [-Posts <string>] [-Header <ZabbixItemHeaderRequest[]>] [-StatusCodes <string>] [-FollowRedirects <bool>] [-RetrieveMode <ZabbixHttpTestRetrieveMode>] [-OutputFormat <ZabbixItemHttpOutputFormat>] [-HttpProxy <string>] [-AuthenticationType <int>] [-VerifyPeer <bool>] [-VerifyHost <bool>] [-SslCertificateFile <string>] [-SslKeyFile <string>] [-SslKeyPassword <SecureString>] [-AllowTraps <bool>] [-TrapperHosts <string>] [-IpmiSensor <string>] [-JmxEndpoint <string>] [-SnmpOid <string>] [-PublicKey <string>] [-PrivateKey <string>] [-TimeShift <string>] [-LookbackLimit <string>] [-Granularity <string>] [-Query <ZabbixItemQueryRequest>] [-Credential <PSCredential>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxItem [-Name] <string> [-Type] <ZabbixItemType> [-HostReference <ZabbixReference<ZabbixHost>>] [-Template <ZabbixReference<ZabbixTemplate>>] [-Uuid <string>] -Key <string> -ValueType <ZabbixItemValueType> [-Units <string>] [-History <string>] [-Trends <string>] [-ValueMapId <ulong>] [-InventoryLink <int>] [-LogTimeFormat <string>] [-Description <string>] [-Status <ZabbixItemStatus>] [-Tag <ZabbixTagRequest[]>] [-Preprocessing <ZabbixPreprocessingStepRequest[]>] [-Parameter <ZabbixItemParameterRequest[]>] [-TypeParameters <string>] [-Timeout <string>] [-Delay <string>] [-UserName <string>] [-Password <SecureString>] [-MasterItemId <ulong>] [-InterfaceId <ulong>] [-Url <string>] [-QueryField <ZabbixItemQueryFieldRequest[]>] [-RequestMethod <ZabbixHttpRequestMethod>] [-PostType <ZabbixItemPostType>] [-Posts <string>] [-Header <ZabbixItemHeaderRequest[]>] [-StatusCodes <string>] [-FollowRedirects <bool>] [-RetrieveMode <ZabbixHttpTestRetrieveMode>] [-OutputFormat <ZabbixItemHttpOutputFormat>] [-HttpProxy <string>] [-AuthenticationType <int>] [-VerifyPeer <bool>] [-VerifyHost <bool>] [-SslCertificateFile <string>] [-SslKeyFile <string>] [-SslKeyPassword <SecureString>] [-AllowTraps <bool>] [-TrapperHosts <string>] [-IpmiSensor <string>] [-JmxEndpoint <string>] [-SnmpOid <string>] [-PublicKey <string>] [-PrivateKey <string>] [-TimeShift <string>] [-LookbackLimit <string>] [-Granularity <string>] [-Query <ZabbixItemQueryRequest>] [-Credential <PSCredential>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### AdditionalProperty
 
 ```
-New-ZbxItem [[-Name] <string>] [[-Type] <ZabbixItemType>] [-HostId <ulong>] [-Uuid <string>] [-Key <string>] [-ValueType <ZabbixItemValueType>] [-Units <string>] [-History <string>] [-Trends <string>] [-ValueMapId <ulong>] [-InventoryLink <int>] [-LogTimeFormat <string>] [-Description <string>] [-Status <ZabbixItemStatus>] [-Tag <ZabbixTagRequest[]>] [-Preprocessing <ZabbixPreprocessingStepRequest[]>] [-Parameter <ZabbixItemParameterRequest[]>] [-TypeParameters <string>] [-Timeout <string>] [-Delay <string>] [-UserName <string>] [-Password <SecureString>] [-MasterItemId <ulong>] [-InterfaceId <ulong>] [-Url <string>] [-QueryField <ZabbixItemQueryFieldRequest[]>] [-RequestMethod <ZabbixHttpRequestMethod>] [-PostType <ZabbixItemPostType>] [-Posts <string>] [-Header <ZabbixItemHeaderRequest[]>] [-StatusCodes <string>] [-FollowRedirects <bool>] [-RetrieveMode <ZabbixHttpTestRetrieveMode>] [-OutputFormat <ZabbixItemHttpOutputFormat>] [-HttpProxy <string>] [-AuthenticationType <int>] [-VerifyPeer <bool>] [-VerifyHost <bool>] [-SslCertificateFile <string>] [-SslKeyFile <string>] [-SslKeyPassword <SecureString>] [-AllowTraps <bool>] [-TrapperHosts <string>] [-IpmiSensor <string>] [-JmxEndpoint <string>] [-SnmpOid <string>] [-PublicKey <string>] [-PrivateKey <string>] [-TimeShift <string>] [-LookbackLimit <string>] [-Granularity <string>] [-Query <ZabbixItemQueryRequest>] [-Credential <PSCredential>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxItem [[-Name] <string>] [[-Type] <ZabbixItemType>] [-HostReference <ZabbixReference<ZabbixHost>>] [-Template <ZabbixReference<ZabbixTemplate>>] [-Uuid <string>] [-Key <string>] [-ValueType <ZabbixItemValueType>] [-Units <string>] [-History <string>] [-Trends <string>] [-ValueMapId <ulong>] [-InventoryLink <int>] [-LogTimeFormat <string>] [-Description <string>] [-Status <ZabbixItemStatus>] [-Tag <ZabbixTagRequest[]>] [-Preprocessing <ZabbixPreprocessingStepRequest[]>] [-Parameter <ZabbixItemParameterRequest[]>] [-TypeParameters <string>] [-Timeout <string>] [-Delay <string>] [-UserName <string>] [-Password <SecureString>] [-MasterItemId <ulong>] [-InterfaceId <ulong>] [-Url <string>] [-QueryField <ZabbixItemQueryFieldRequest[]>] [-RequestMethod <ZabbixHttpRequestMethod>] [-PostType <ZabbixItemPostType>] [-Posts <string>] [-Header <ZabbixItemHeaderRequest[]>] [-StatusCodes <string>] [-FollowRedirects <bool>] [-RetrieveMode <ZabbixHttpTestRetrieveMode>] [-OutputFormat <ZabbixItemHttpOutputFormat>] [-HttpProxy <string>] [-AuthenticationType <int>] [-VerifyPeer <bool>] [-VerifyHost <bool>] [-SslCertificateFile <string>] [-SslKeyFile <string>] [-SslKeyPassword <SecureString>] [-AllowTraps <bool>] [-TrapperHosts <string>] [-IpmiSensor <string>] [-JmxEndpoint <string>] [-SnmpOid <string>] [-PublicKey <string>] [-PrivateKey <string>] [-TimeShift <string>] [-LookbackLimit <string>] [-Granularity <string>] [-Query <ZabbixItemQueryRequest>] [-Credential <PSCredential>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-An item collects one kind of value from a host, such as CPU load, free disk space or a log line, on a schedule or as values are sent to it. The New-ZbxItem cmdlet sends item.create with one request field per parameter, then reads the new item back with item.get and writes it. -HostId, -Name, -Type, -Key and -ValueType are required, as the server requires them, unless -AdditionalProperty, which sets any other field by its API name and wins over a parameter, carries them. A host or template piped from Get-ZbxHost or Get-ZbxTemplate binds -HostId, so one command creates an item on each. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
+An item collects one kind of value from a host, such as CPU load, free disk space or a log line, on a schedule or as values are sent to it. The New-ZbxItem cmdlet sends item.create with one request field per parameter, then reads the new item back with item.get and writes it. -Host or -Template, -Name, -Type, -Key and -ValueType are required, as the server requires them, unless -AdditionalProperty, which sets any other field by its API name and wins over a parameter, carries them. -Host takes the host and -Template the template, each as a name, an id or the object, and a host or template piped from Get-ZbxHost or Get-ZbxTemplate binds the one it is, so one command creates an item on each. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
 ### Example 1: Create a trapper item on a host
 
 ```powershell
-$hostId = (Get-ZbxHost -Name 'web-01').HostId
-New-ZbxItem -HostId $hostId -Name 'Queue length' -Key 'app.queue' -Type Trapper -ValueType Unsigned |
+New-ZbxItem -Host 'web-01' -Name 'Queue length' -Key 'app.queue' -Type Trapper -ValueType Unsigned |
     Select-Object ItemId, Name, Key, Type, ValueType
 ```
 
-A trapper item receives values pushed with Send-ZbxData (Zabbix 8.0 takes them only from the addresses in the {$TRAPPER.ALLOWED_HOSTS} macro, 127.0.0.1 by default); -HostId is the host's id. The item is read back and written.
+A trapper item receives values pushed with Send-ZbxData (Zabbix 8.0 takes them only from the addresses in the {$TRAPPER.ALLOWED_HOSTS} macro, 127.0.0.1 by default); -Host takes the host's name, its id or the host itself. The item is read back and written.
 
 ### Example 2: Create an agent item that polls every minute
 
 ```powershell
 $h = Get-ZbxHost -Name 'web-01' -SelectInterfaces
-New-ZbxItem -HostId $h.HostId -InterfaceId $h.Interfaces[0].InterfaceId -Name 'Uptime' -Key 'system.uptime' `
+New-ZbxItem -Host $h -InterfaceId $h.Interfaces[0].InterfaceId -Name 'Uptime' -Key 'system.uptime' `
     -Type Zabbix -ValueType Unsigned -Units 'uptime' -Delay '1m' |
     Select-Object Name, Key, Delay, Units
 ```
@@ -51,7 +50,7 @@ A polled agent item needs the host's agent interface (-InterfaceId) and an updat
 ```powershell
 $h = Get-ZbxHost -Name 'web-01' -SelectInterfaces
 $credential = [pscredential]::new('monitor', (ConvertTo-SecureString 'Chang3-me-soon!' -AsPlainText -Force))
-New-ZbxItem -HostId $h.HostId -InterfaceId $h.Interfaces[0].InterfaceId -Name 'Uptime over SSH' -Key 'ssh.run[uptime]' `
+New-ZbxItem -Host $h -InterfaceId $h.Interfaces[0].InterfaceId -Name 'Uptime over SSH' -Key 'ssh.run[uptime]' `
     -Type Ssh -ValueType Text -TypeParameters 'uptime' -Delay '1h' -Credential $credential |
     Select-Object Name, Key, Type
 ```
@@ -66,31 +65,45 @@ Get-ZbxHost -Group 'Linux servers' |
     Select-Object HostId, Key
 ```
 
-A piped host binds -HostId by its HostId property, so each host gets its own item.
+A piped host binds -Host by its HostId property, so each host gets its own item.
 
 ### Example 5: Create a calculated item on a template
 
 ```powershell
-Get-ZbxTemplate -Name 'Web App' |
-    New-ZbxItem -Name 'Requests per minute' -Key 'app.requests.rate' -Type Calculated -ValueType Float `
+New-ZbxItem -Template 'Web App' -Name 'Requests per minute' -Key 'app.requests.rate' -Type Calculated -ValueType Float `
         -TypeParameters 'avg(//app.requests,1m)' -Delay '1m' -Units 'rpm' |
     Select-Object ItemId, Key, TypeParameters
 ```
 
-A piped template binds -HostId through its TemplateId. -TypeParameters is the calculated item's formula; the item is inherited by every host the template is linked to.
+-Template takes the template in place of -Host, by name, id or object (a piped template binds it by its TemplateId). -TypeParameters is the calculated item's formula; the item is inherited by every host the template is linked to.
 
 ## PARAMETERS
 
-### -HostId
+### -HostReference
 
-The host or template that owns the item, by ID.
+The host that owns the item. An id, a name, or the object (e.g. from Get-ZbxHost). -Template takes a template in its place: exactly one of -Host and -Template is given.
 
 | | |
 | --- | --- |
-| Type | `ulong` |
-| Parameter sets | Fields, AdditionalProperty |
+| Type | `ZabbixReference<ZabbixHost>` |
+| Parameter sets | (All) |
+| Aliases | Host, HostId |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | True (ByPropertyName) |
+| Wildcards | False |
+
+### -Template
+
+The template that owns the item, in place of -Host. An id, a name, or the object (e.g. from Get-ZbxTemplate). Exactly one of -Host and -Template is given.
+
+| | |
+| --- | --- |
+| Type | `ZabbixReference<ZabbixTemplate>` |
+| Parameter sets | (All) |
 | Aliases | TemplateId |
-| Required | True, False |
+| Required | False |
 | Position | Named |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
@@ -935,10 +948,12 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ulong`: Bound to -HostId (ByPropertyName), -ValueMapId (ByPropertyName), -MasterItemId (ByPropertyName), -InterfaceId (ByPropertyName).
+- `ZabbixReference<ZabbixHost>`: Bound to -HostReference (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
+- `ZabbixReference<ZabbixTemplate>`: Bound to -Template (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `string`: Bound to -Uuid (ByPropertyName), -Name (ByPropertyName), -Key (ByPropertyName), -Units (ByPropertyName), -History (ByPropertyName), -Trends (ByPropertyName), -LogTimeFormat (ByPropertyName), -Description (ByPropertyName), -TypeParameters (ByPropertyName), -Timeout (ByPropertyName), -Delay (ByPropertyName), -UserName (ByPropertyName), -Url (ByPropertyName), -Posts (ByPropertyName), -StatusCodes (ByPropertyName), -HttpProxy (ByPropertyName), -SslCertificateFile (ByPropertyName), -SslKeyFile (ByPropertyName), -TrapperHosts (ByPropertyName), -IpmiSensor (ByPropertyName), -JmxEndpoint (ByPropertyName), -SnmpOid (ByPropertyName), -PublicKey (ByPropertyName), -PrivateKey (ByPropertyName), -TimeShift (ByPropertyName), -LookbackLimit (ByPropertyName), -Granularity (ByPropertyName). Text.
 - `ZabbixItemType`: Bound to -Type (ByPropertyName). The item type values: ITEM_TYPE_* in defines.inc.php.
 - `ZabbixItemValueType`: Bound to -ValueType (ByPropertyName). The item value type values: ITEM_VALUE_TYPE_* in defines.inc.php.
+- `ulong`: Bound to -ValueMapId (ByPropertyName), -MasterItemId (ByPropertyName), -InterfaceId (ByPropertyName).
 - `int`: Bound to -InventoryLink (ByPropertyName), -AuthenticationType (ByPropertyName). A number.
 - `ZabbixItemStatus`: Bound to -Status (ByPropertyName). The item status values: ITEM_STATUS_* in defines.inc.php.
 - `ZabbixTagRequest[]`: Bound to -Tag (ByPropertyName). A tag to set on an object: a name with an optional value, such as env=prod.

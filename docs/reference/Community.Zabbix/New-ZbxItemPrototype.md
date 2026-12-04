@@ -10,18 +10,18 @@ Creates an item prototype.
 ### Fields (Default)
 
 ```
-New-ZbxItemPrototype [-Name] <string> [-Type] <ZabbixItemType> -HostId <ulong> [-Uuid <string>] -RuleId <ulong> -Key <string> -ValueType <ZabbixItemValueType> [-Units <string>] [-History <string>] [-Trends <string>] [-ValueMapId <ulong>] [-LogTimeFormat <string>] [-Description <string>] [-Status <ZabbixItemStatus>] [-Discover <ZabbixItemDiscoverMode>] [-Tag <ZabbixTagRequest[]>] [-Preprocessing <ZabbixPreprocessingStepRequest[]>] [-Parameter <ZabbixItemPrototypeParameterRequest[]>] [-TypeParameters <string>] [-Timeout <string>] [-Delay <string>] [-UserName <string>] [-Password <SecureString>] [-MasterItemId <ulong>] [-InterfaceId <ulong>] [-Url <string>] [-QueryField <ZabbixItemPrototypeQueryFieldRequest[]>] [-RequestMethod <ZabbixHttpRequestMethod>] [-PostType <ZabbixItemPostType>] [-Posts <string>] [-Header <ZabbixItemPrototypeHeaderRequest[]>] [-StatusCodes <string>] [-FollowRedirects <bool>] [-RetrieveMode <ZabbixHttpTestRetrieveMode>] [-OutputFormat <ZabbixItemHttpOutputFormat>] [-HttpProxy <string>] [-AuthenticationType <int>] [-VerifyPeer <bool>] [-VerifyHost <bool>] [-SslCertificateFile <string>] [-SslKeyFile <string>] [-SslKeyPassword <SecureString>] [-AllowTraps <bool>] [-TrapperHosts <string>] [-IpmiSensor <string>] [-JmxEndpoint <string>] [-SnmpOid <string>] [-PublicKey <string>] [-PrivateKey <string>] [-TimeShift <string>] [-LookbackLimit <string>] [-Granularity <string>] [-Query <ZabbixItemPrototypeQueryRequest>] [-Credential <PSCredential>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxItemPrototype [-Name] <string> [-Type] <ZabbixItemType> [-HostReference <ZabbixReference<ZabbixHost>>] [-Template <ZabbixReference<ZabbixTemplate>>] [-Uuid <string>] -RuleId <ulong> -Key <string> -ValueType <ZabbixItemValueType> [-Units <string>] [-History <string>] [-Trends <string>] [-ValueMapId <ulong>] [-LogTimeFormat <string>] [-Description <string>] [-Status <ZabbixItemStatus>] [-Discover <ZabbixItemDiscoverMode>] [-Tag <ZabbixTagRequest[]>] [-Preprocessing <ZabbixPreprocessingStepRequest[]>] [-Parameter <ZabbixItemPrototypeParameterRequest[]>] [-TypeParameters <string>] [-Timeout <string>] [-Delay <string>] [-UserName <string>] [-Password <SecureString>] [-MasterItemId <ulong>] [-InterfaceId <ulong>] [-Url <string>] [-QueryField <ZabbixItemPrototypeQueryFieldRequest[]>] [-RequestMethod <ZabbixHttpRequestMethod>] [-PostType <ZabbixItemPostType>] [-Posts <string>] [-Header <ZabbixItemPrototypeHeaderRequest[]>] [-StatusCodes <string>] [-FollowRedirects <bool>] [-RetrieveMode <ZabbixHttpTestRetrieveMode>] [-OutputFormat <ZabbixItemHttpOutputFormat>] [-HttpProxy <string>] [-AuthenticationType <int>] [-VerifyPeer <bool>] [-VerifyHost <bool>] [-SslCertificateFile <string>] [-SslKeyFile <string>] [-SslKeyPassword <SecureString>] [-AllowTraps <bool>] [-TrapperHosts <string>] [-IpmiSensor <string>] [-JmxEndpoint <string>] [-SnmpOid <string>] [-PublicKey <string>] [-PrivateKey <string>] [-TimeShift <string>] [-LookbackLimit <string>] [-Granularity <string>] [-Query <ZabbixItemPrototypeQueryRequest>] [-Credential <PSCredential>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### AdditionalProperty
 
 ```
-New-ZbxItemPrototype [[-Name] <string>] [[-Type] <ZabbixItemType>] [-HostId <ulong>] [-Uuid <string>] [-RuleId <ulong>] [-Key <string>] [-ValueType <ZabbixItemValueType>] [-Units <string>] [-History <string>] [-Trends <string>] [-ValueMapId <ulong>] [-LogTimeFormat <string>] [-Description <string>] [-Status <ZabbixItemStatus>] [-Discover <ZabbixItemDiscoverMode>] [-Tag <ZabbixTagRequest[]>] [-Preprocessing <ZabbixPreprocessingStepRequest[]>] [-Parameter <ZabbixItemPrototypeParameterRequest[]>] [-TypeParameters <string>] [-Timeout <string>] [-Delay <string>] [-UserName <string>] [-Password <SecureString>] [-MasterItemId <ulong>] [-InterfaceId <ulong>] [-Url <string>] [-QueryField <ZabbixItemPrototypeQueryFieldRequest[]>] [-RequestMethod <ZabbixHttpRequestMethod>] [-PostType <ZabbixItemPostType>] [-Posts <string>] [-Header <ZabbixItemPrototypeHeaderRequest[]>] [-StatusCodes <string>] [-FollowRedirects <bool>] [-RetrieveMode <ZabbixHttpTestRetrieveMode>] [-OutputFormat <ZabbixItemHttpOutputFormat>] [-HttpProxy <string>] [-AuthenticationType <int>] [-VerifyPeer <bool>] [-VerifyHost <bool>] [-SslCertificateFile <string>] [-SslKeyFile <string>] [-SslKeyPassword <SecureString>] [-AllowTraps <bool>] [-TrapperHosts <string>] [-IpmiSensor <string>] [-JmxEndpoint <string>] [-SnmpOid <string>] [-PublicKey <string>] [-PrivateKey <string>] [-TimeShift <string>] [-LookbackLimit <string>] [-Granularity <string>] [-Query <ZabbixItemPrototypeQueryRequest>] [-Credential <PSCredential>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxItemPrototype [[-Name] <string>] [[-Type] <ZabbixItemType>] [-HostReference <ZabbixReference<ZabbixHost>>] [-Template <ZabbixReference<ZabbixTemplate>>] [-Uuid <string>] [-RuleId <ulong>] [-Key <string>] [-ValueType <ZabbixItemValueType>] [-Units <string>] [-History <string>] [-Trends <string>] [-ValueMapId <ulong>] [-LogTimeFormat <string>] [-Description <string>] [-Status <ZabbixItemStatus>] [-Discover <ZabbixItemDiscoverMode>] [-Tag <ZabbixTagRequest[]>] [-Preprocessing <ZabbixPreprocessingStepRequest[]>] [-Parameter <ZabbixItemPrototypeParameterRequest[]>] [-TypeParameters <string>] [-Timeout <string>] [-Delay <string>] [-UserName <string>] [-Password <SecureString>] [-MasterItemId <ulong>] [-InterfaceId <ulong>] [-Url <string>] [-QueryField <ZabbixItemPrototypeQueryFieldRequest[]>] [-RequestMethod <ZabbixHttpRequestMethod>] [-PostType <ZabbixItemPostType>] [-Posts <string>] [-Header <ZabbixItemPrototypeHeaderRequest[]>] [-StatusCodes <string>] [-FollowRedirects <bool>] [-RetrieveMode <ZabbixHttpTestRetrieveMode>] [-OutputFormat <ZabbixItemHttpOutputFormat>] [-HttpProxy <string>] [-AuthenticationType <int>] [-VerifyPeer <bool>] [-VerifyHost <bool>] [-SslCertificateFile <string>] [-SslKeyFile <string>] [-SslKeyPassword <SecureString>] [-AllowTraps <bool>] [-TrapperHosts <string>] [-IpmiSensor <string>] [-JmxEndpoint <string>] [-SnmpOid <string>] [-PublicKey <string>] [-PrivateKey <string>] [-TimeShift <string>] [-LookbackLimit <string>] [-Granularity <string>] [-Query <ZabbixItemPrototypeQueryRequest>] [-Credential <PSCredential>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-An item prototype is the pattern a discovery rule turns into one item per entity it finds, such as the used space of each file system. The New-ZbxItemPrototype cmdlet sends itemprototype.create with one request field per parameter, then reads the new item prototype back with itemprototype.get and writes it. -HostId, -RuleId, -Name, -Type, -Key and -ValueType are required, as the server requires them, unless -AdditionalProperty, which sets any other field by its API name and wins over a parameter, carries them. A host or template piped from Get-ZbxHost or Get-ZbxTemplate binds -HostId, so one command creates an item prototype on each. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
+An item prototype is the pattern a discovery rule turns into one item per entity it finds, such as the used space of each file system. The New-ZbxItemPrototype cmdlet sends itemprototype.create with one request field per parameter, then reads the new item prototype back with itemprototype.get and writes it. -Host or -Template, -RuleId, -Name, -Type, -Key and -ValueType are required, as the server requires them, unless -AdditionalProperty, which sets any other field by its API name and wins over a parameter, carries them. -Host takes the host and -Template the template, each as a name, an id or the object, and a host or template piped from Get-ZbxHost or Get-ZbxTemplate binds the one it is, so one command creates an item prototype on each. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -29,23 +29,38 @@ An item prototype is the pattern a discovery rule turns into one item per entity
 
 ```powershell
 $rule = Get-ZbxDiscoveryRule -Host 'web-01' -Name 'Mounted filesystems'
-Get-ZbxHost -Name 'web-01' | New-ZbxItemPrototype -Name 'Used space on {#FSNAME}' -RuleId $rule.ItemId -Key 'vfs.fs.size[{#FSNAME},pused]' -Type ZabbixActive -ValueType Float -Units '%' -Delay '5m'
+New-ZbxItemPrototype -Name 'Used space on {#FSNAME}' -Host 'web-01' -RuleId $rule.ItemId -Key 'vfs.fs.size[{#FSNAME},pused]' -Type ZabbixActive -ValueType Float -Units '%' -Delay '5m'
 ```
 
 Creates an item prototype named Used space on {#FSNAME} on the host web-01. The command writes the new item prototype, read back from the server.
 
 ## PARAMETERS
 
-### -HostId
+### -HostReference
 
-The host or template that owns the item prototype, by ID.
+The host that owns the item prototype. An id, a name, or the object (e.g. from Get-ZbxHost). -Template takes a template in its place: exactly one of -Host and -Template is given.
 
 | | |
 | --- | --- |
-| Type | `ulong` |
-| Parameter sets | Fields, AdditionalProperty |
+| Type | `ZabbixReference<ZabbixHost>` |
+| Parameter sets | (All) |
+| Aliases | Host, HostId |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | True (ByPropertyName) |
+| Wildcards | False |
+
+### -Template
+
+The template that owns the item prototype, in place of -Host. An id, a name, or the object (e.g. from Get-ZbxTemplate). Exactly one of -Host and -Template is given.
+
+| | |
+| --- | --- |
+| Type | `ZabbixReference<ZabbixTemplate>` |
+| Parameter sets | (All) |
 | Aliases | TemplateId |
-| Required | True, False |
+| Required | False |
 | Position | Named |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
@@ -905,8 +920,10 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ulong`: Bound to -HostId (ByPropertyName), -RuleId (ByPropertyName), -ValueMapId (ByPropertyName), -MasterItemId (ByPropertyName), -InterfaceId (ByPropertyName).
+- `ZabbixReference<ZabbixHost>`: Bound to -HostReference (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
+- `ZabbixReference<ZabbixTemplate>`: Bound to -Template (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `string`: Bound to -Uuid (ByPropertyName), -Name (ByPropertyName), -Key (ByPropertyName), -Units (ByPropertyName), -History (ByPropertyName), -Trends (ByPropertyName), -LogTimeFormat (ByPropertyName), -Description (ByPropertyName), -TypeParameters (ByPropertyName), -Timeout (ByPropertyName), -Delay (ByPropertyName), -UserName (ByPropertyName), -Url (ByPropertyName), -Posts (ByPropertyName), -StatusCodes (ByPropertyName), -HttpProxy (ByPropertyName), -SslCertificateFile (ByPropertyName), -SslKeyFile (ByPropertyName), -TrapperHosts (ByPropertyName), -IpmiSensor (ByPropertyName), -JmxEndpoint (ByPropertyName), -SnmpOid (ByPropertyName), -PublicKey (ByPropertyName), -PrivateKey (ByPropertyName), -TimeShift (ByPropertyName), -LookbackLimit (ByPropertyName), -Granularity (ByPropertyName). Text.
+- `ulong`: Bound to -RuleId (ByPropertyName), -ValueMapId (ByPropertyName), -MasterItemId (ByPropertyName), -InterfaceId (ByPropertyName).
 - `ZabbixItemType`: Bound to -Type (ByPropertyName). The item type values: ITEM_TYPE_* in defines.inc.php.
 - `ZabbixItemValueType`: Bound to -ValueType (ByPropertyName). The item value type values: ITEM_VALUE_TYPE_* in defines.inc.php.
 - `ZabbixItemStatus`: Bound to -Status (ByPropertyName). The item status values: ITEM_STATUS_* in defines.inc.php.

@@ -452,7 +452,10 @@ public sealed class PipelineMatrixTests
                     && ("Zabbix" + t.Name) == "Zabbix" + noun + "CreateRequest");
                 request ??= description.Types.FirstOrDefault(t => t.Role == "request" && t.Name == noun.Replace("Zbx", string.Empty, StringComparison.Ordinal) + "CreateRequest");
                 if (request is null) return [];
-                return [.. request.Fields.Where(f => f.Required && f.Name != parameter.Name && !parameter.Aliases.Contains(f.Name))
+                // A template is the owner a New- creates on in place of a host (-Template beside -Host): it fills hostid, as
+                // templates share the host table.
+                bool owner = parameter.Entity == typeof(ZabbixTemplate);
+                return [.. request.Fields.Where(f => f.Required && f.Name != parameter.Name && !parameter.Aliases.Contains(f.Name) && !(owner && f.Wire == "hostid"))
                     .Select(f => f.Wire + " = " + Dummy(f.Kind))];
             }
 

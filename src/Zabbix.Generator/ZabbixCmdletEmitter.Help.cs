@@ -166,9 +166,14 @@ internal sealed partial class ZabbixCmdletEmitter
     {
         ServiceHelp help = HelpOf(service, entity);
         string command = "New-Zbx" + entity.Noun;
-        FieldDescription? owner = parameters.Select(p => p.Field).FirstOrDefault(f => f.Wire == "hostid" && parameters.Any(p => p.Field == f && p.Info.IsId && p.Info.Reference is null));
+        FieldDescription? owner = parameters.Select(p => p.Field).FirstOrDefault(f => f.Wire == "hostid" && parameters.Any(p => p.Field == f && (p.Info.IsId || p.Info.Scalar is not null) && p.Info.Reference is null));
+        bool ownerTemplate = owner is not null && OwnerTemplate(service.Object, owner) is not null;
+        // The owner as the user types it: -Host (the property is HostReference, as -Host would hide PSCmdlet.Host), and
+        // -Template beside it where a template can own the object.
+        string ownerName = owner is null ? string.Empty : "-" + (ScalarReference(service.Object, owner) is not null ? ReferenceName(service.Object, owner) : CmdletPropertyName(service.Object, owner));
         // Every mandatory parameter, the owner a piped host or template binds included.
-        List<string> requiredNames = [.. parameters.Where(p => IsEscapableRequired(service.Object, p.Field)).Select(p => "-" + CmdletPropertyName(service.Object, p.Field))];
+        List<string> requiredNames = [.. parameters.Where(p => IsEscapableRequired(service.Object, p.Field))
+            .Select(p => p.Field == owner ? ownerName + (ownerTemplate ? " or -Template" : string.Empty) : "-" + CmdletPropertyName(service.Object, p.Field))];
 
         var description = new List<string>();
         if (SummarySentence(service) is { } summary) description.Add(summary);
@@ -177,17 +182,23 @@ internal sealed partial class ZabbixCmdletEmitter
             ? "-AdditionalProperty sets any other field by its API name and wins over a parameter."
             : Series(requiredNames) + (requiredNames.Count == 1 ? " is" : " are") + " required, as the server requires " + (requiredNames.Count == 1 ? "it" : "them")
                 + ", unless -AdditionalProperty, which sets any other field by its API name and wins over a parameter, carries " + (requiredNames.Count == 1 ? "it" : "them") + ".");
-        if (owner is not null) description.Add("A host or template piped from Get-ZbxHost or Get-ZbxTemplate binds -HostId, so one command creates " + help.WithArticle + " on each.");
+        if (owner is not null)
+        {
+            description.Add(ownerTemplate
+                ? ownerName + " takes the host and -Template the template, each as a name, an id or the object, and a host or template piped from Get-ZbxHost or Get-ZbxTemplate binds the one it is, so one command creates " + help.WithArticle + " on each."
+                : ownerName + " takes the host as a name, an id or the object, and a host piped from Get-ZbxHost binds it, so one command creates " + help.WithArticle + " on each.");
+        }
         description.Add("-WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.");
 
         var examples = new List<(string, string, string)>();
-        if (NewCall(service, entity, help, parameters, siblingNames, owner) is { } call)
+        ServiceHelp? host = HelpOf("host");
+        // The first example names the owner (-Host 'web-01'); the second pipes the hosts of a group.
+        string? ownerArgument = owner is not null && host?.Sample is not null ? ownerName + " '" + host.Sample + "'" : null;
+        if (NewCall(service, entity, help, parameters, siblingNames, owner, ownerArgument) is { } named && NewCall(service, entity, help, parameters, siblingNames, owner, null) is { } call)
         {
-            ServiceHelp? host = HelpOf("host");
-            string on = owner is not null && host?.Sample is not null ? " on the host " + host.Sample : string.Empty;
-            string pipe = owner is not null && host?.Sample is not null ? "Get-ZbxHost -Name '" + host.Sample + "' | " : string.Empty;
+            string on = ownerArgument is not null ? " on the host " + host!.Sample : string.Empty;
             string setup = help.CreateSetup is null ? string.Empty : help.CreateSetup + "\n";
-            examples.Add(("Create " + help.WithArticle, setup + pipe + call,
+            examples.Add(("Create " + help.WithArticle, setup + named,
                 "Creates " + help.WithArticle + (help.Sample is null ? string.Empty : " named " + help.Sample) + on + ". "
                 + (help.CreateNote ?? "The command writes the new " + help.Noun + ", read back from the server.")));
             // Not when the create reads an object of one host first (an item prototype's discovery rule): the other
@@ -195,7 +206,7 @@ internal sealed partial class ZabbixCmdletEmitter
             if (owner is not null && help.Sample is not null && help.CreateSetup is null)
             {
                 examples.Add(("Create " + help.WithArticle + " on every host of a group", setup + "Get-ZbxHost -Group 'Linux servers' | " + call,
-                    "A host piped from Get-ZbxHost binds -HostId, so every host of the group Linux servers gets its own " + help.Noun + "."));
+                    "A host piped from Get-ZbxHost binds " + ownerName + " by its HostId property, so every host of the group Linux servers gets its own " + help.Noun + "."));
             }
         }
         EmitHelp(code, "Creates " + help.WithArticle + ".", description, examples);
@@ -204,7 +215,7 @@ internal sealed partial class ZabbixCmdletEmitter
     // The New call: the name, the overlay's arguments, then whatever required field they leave out that has a value a
     // rule can give (a reference: the referenced object's sample name; an enumeration: its first member). Null when a
     // required field is still missing: an example that the server would refuse is not an example.
-    private string? NewCall(ServiceDescription service, EntityInfo entity, ServiceHelp help, List<(FieldDescription Field, ParamInfo Info)> parameters, HashSet<string> siblingNames, FieldDescription? owner)
+    private string? NewCall(ServiceDescription service, EntityInfo entity, ServiceHelp help, List<(FieldDescription Field, ParamInfo Info)> parameters, HashSet<string> siblingNames, FieldDescription? owner, string? ownerArgument)
     {
         var call = new StringBuilder("New-Zbx").Append(entity.Noun);
         var given = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -216,6 +227,7 @@ internal sealed partial class ZabbixCmdletEmitter
             call.Append(" -").Append(parameter).Append(" '").Append(help.Sample).Append('\'');
             given.Add(parameter);
         }
+        if (ownerArgument is not null) call.Append(' ').Append(ownerArgument);
         if (help.Create is not null)
         {
             call.Append(' ').Append(help.Create);

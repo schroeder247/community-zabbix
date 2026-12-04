@@ -10,30 +10,29 @@ Creates a host interface.
 ### Fields (Default)
 
 ```
-New-ZbxHostInterface [-HostId] <ulong> -Type <ZabbixInterfaceType> [-IP <string>] [-Dns <string>] -Port <string> -UseIP <ZabbixHostInterfaceUseIP> -Main <ZabbixInterfacePriority> [-Details <ZabbixHostInterfaceDetailRequest>] [-InterfaceId <ulong>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxHostInterface [-HostReference] <ZabbixReference<ZabbixHost>> -Type <ZabbixInterfaceType> [-IP <string>] [-Dns <string>] -Port <string> -UseIP <ZabbixHostInterfaceUseIP> -Main <ZabbixInterfacePriority> [-Details <ZabbixHostInterfaceDetailRequest>] [-InterfaceId <ulong>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### AdditionalProperty
 
 ```
-New-ZbxHostInterface [[-HostId] <ulong>] [-Type <ZabbixInterfaceType>] [-IP <string>] [-Dns <string>] [-Port <string>] [-UseIP <ZabbixHostInterfaceUseIP>] [-Main <ZabbixInterfacePriority>] [-Details <ZabbixHostInterfaceDetailRequest>] [-InterfaceId <ulong>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxHostInterface [[-HostReference] <ZabbixReference<ZabbixHost>>] [-Type <ZabbixInterfaceType>] [-IP <string>] [-Dns <string>] [-Port <string>] [-UseIP <ZabbixHostInterfaceUseIP>] [-Main <ZabbixInterfacePriority>] [-Details <ZabbixHostInterfaceDetailRequest>] [-InterfaceId <ulong>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-A host interface is an address a host is polled on: a Zabbix agent, SNMP, IPMI or JMX endpoint with its IP address or DNS name and port. The New-ZbxHostInterface cmdlet sends hostinterface.create with one request field per parameter, then reads the new host interface back with hostinterface.get and writes it. -HostId, -Type, -Port, -UseIP and -Main are required, as the server requires them, unless -AdditionalProperty, which sets any other field by its API name and wins over a parameter, carries them. A host or template piped from Get-ZbxHost or Get-ZbxTemplate binds -HostId, so one command creates a host interface on each. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
+A host interface is an address a host is polled on: a Zabbix agent, SNMP, IPMI or JMX endpoint with its IP address or DNS name and port. The New-ZbxHostInterface cmdlet sends hostinterface.create with one request field per parameter, then reads the new host interface back with hostinterface.get and writes it. -Host, -Type, -Port, -UseIP and -Main are required, as the server requires them, unless -AdditionalProperty, which sets any other field by its API name and wins over a parameter, carries them. -Host takes the host as a name, an id or the object, and a host piped from Get-ZbxHost binds it, so one command creates a host interface on each. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
 ### Example 1: Add a second agent interface to a host
 
 ```powershell
-$hostId = (Get-ZbxHost -Name 'web-01').HostId
-New-ZbxHostInterface -HostId $hostId -Type Agent -IP '10.0.0.21' -Dns '' -Port '10050' -UseIP IP -Main 0 |
+New-ZbxHostInterface -Host 'web-01' -Type Agent -IP '10.0.0.21' -Dns '' -Port '10050' -UseIP IP -Main 0 |
     Select-Object InterfaceId, Type, IP, Port, Main
 ```
 
--HostId takes the host's id; -Main 0 makes it an additional interface of its type (each type has one main interface). The API requires -Dns even when the interface connects by IP, so pass '' for an IP-only interface.
+-Host takes the host's name, id or object; -Main 0 makes it an additional interface of its type (each type has one main interface). The API requires -Dns even when the interface connects by IP, so pass '' for an IP-only interface.
 
 ### Example 2: Add a JMX interface reached by DNS name, through the pipeline
 
@@ -42,13 +41,12 @@ Get-ZbxHost -Name 'db-01' | New-ZbxHostInterface -Type Jmx -Dns 'db-01.example.c
     Select-Object InterfaceId, Type, Dns, Port
 ```
 
-A piped host binds -HostId by its HostId property. -UseIP Dns connects by -Dns, so -IP may be empty.
+A piped host binds -Host by its HostId property. -UseIP Dns connects by -Dns, so -IP may be empty.
 
 ### Example 3: Add an SNMPv2 interface
 
 ```powershell
-$hostId = (Get-ZbxHost -Name 'db-01').HostId
-New-ZbxHostInterface -HostId $hostId -Type Snmp -IP '127.0.0.2' -Dns '' -Port '161' -UseIP IP -Main 1 `
+New-ZbxHostInterface -Host 'db-01' -Type Snmp -IP '127.0.0.2' -Dns '' -Port '161' -UseIP IP -Main 1 `
     -AdditionalProperty @{ details = @{ version = 2; community = '{$SNMP_COMMUNITY}' } } |
     Select-Object InterfaceId, Type, IP, Port, @{ n = 'Community'; e = { $_.Details.Community } }
 ```
@@ -57,15 +55,15 @@ An SNMP interface also needs its SNMP details (version, community); there is no 
 
 ## PARAMETERS
 
-### -HostId
+### -HostReference
 
-The owning host of the interface, by ID.
+The owning host of the interface, by ID. An id, a name, or the object (e.g. from Get-ZbxHost).
 
 | | |
 | --- | --- |
-| Type | `ulong` |
+| Type | `ZabbixReference<ZabbixHost>` |
 | Parameter sets | Fields, AdditionalProperty |
-| Aliases | TemplateId |
+| Aliases | Host, HostId |
 | Required | True, False |
 | Position | 0 |
 | Default value | None |
@@ -251,12 +249,13 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ulong`: Bound to -HostId (ByPropertyName), -InterfaceId (ByPropertyName).
+- `ZabbixReference<ZabbixHost>`: Bound to -HostReference (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixInterfaceType`: Bound to -Type (ByPropertyName). The interface type values: INTERFACE_TYPE_* in defines.inc.php.
 - `string`: Bound to -IP (ByPropertyName), -Dns (ByPropertyName), -Port (ByPropertyName). Text.
 - `ZabbixHostInterfaceUseIP`: Bound to -UseIP (ByPropertyName). The host interface use IP values: INTERFACE_USE_* in defines.inc.php.
 - `ZabbixInterfacePriority`: Bound to -Main (ByPropertyName). The interface priority values: INTERFACE_* in defines.inc.php.
 - `ZabbixHostInterfaceDetailRequest`: Bound to -Details (ByPropertyName). details of a ZabbixHostInterfaceRequest.
+- `ulong`: Bound to -InterfaceId (ByPropertyName).
 
 ## OUTPUTS
 

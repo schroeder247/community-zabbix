@@ -10,36 +10,34 @@ Creates a discovery rule.
 ### Fields (Default)
 
 ```
-New-ZbxDiscoveryRule [-Name] <string> [-Type] <ZabbixItemType> -HostId <ulong> [-Uuid <string>] -Key <string> [-LifetimeType <ZabbixLowLevelDiscoveryLifetimeType>] [-Lifetime <string>] [-EnabledLifetimeType <ZabbixLowLevelDiscoveryEnabledLifetimeType>] [-EnabledLifetime <string>] [-Description <string>] [-Status <ZabbixItemStatus>] [-Preprocessing <ZabbixPreprocessingStepRequest[]>] [-LowLevelDiscoveryMacroPath <ZabbixDiscoveryRuleLowLevelDiscoveryMacroPathRequest[]>] [-Filter <ZabbixDiscoveryRuleFilterRequest>] [-Override <ZabbixDiscoveryRuleOverrideRequest[]>] [-Parameter <ZabbixDiscoveryRuleParameterRequest[]>] [-TypeParameters <string>] [-Timeout <string>] [-Delay <string>] [-UserName <string>] [-Password <SecureString>] [-MasterItemId <ulong>] [-InterfaceId <ulong>] [-Url <string>] [-QueryField <ZabbixDiscoveryRuleQueryFieldRequest[]>] [-RequestMethod <ZabbixHttpRequestMethod>] [-PostType <ZabbixItemPostType>] [-Posts <string>] [-Header <ZabbixDiscoveryRuleHeaderRequest[]>] [-StatusCodes <string>] [-FollowRedirects <bool>] [-RetrieveMode <ZabbixHttpTestRetrieveMode>] [-OutputFormat <ZabbixItemHttpOutputFormat>] [-HttpProxy <string>] [-AuthenticationType <int>] [-VerifyPeer <bool>] [-VerifyHost <bool>] [-SslCertificateFile <string>] [-SslKeyFile <string>] [-SslKeyPassword <SecureString>] [-AllowTraps <bool>] [-TrapperHosts <string>] [-IpmiSensor <string>] [-JmxEndpoint <string>] [-SnmpOid <string>] [-PublicKey <string>] [-PrivateKey <string>] [-TimeShift <string>] [-LookbackLimit <string>] [-Granularity <string>] [-Query <ZabbixDiscoveryRuleQueryRequest>] [-Credential <PSCredential>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxDiscoveryRule [-Name] <string> [-Type] <ZabbixItemType> [-HostReference <ZabbixReference<ZabbixHost>>] [-Template <ZabbixReference<ZabbixTemplate>>] [-Uuid <string>] -Key <string> [-LifetimeType <ZabbixLowLevelDiscoveryLifetimeType>] [-Lifetime <string>] [-EnabledLifetimeType <ZabbixLowLevelDiscoveryEnabledLifetimeType>] [-EnabledLifetime <string>] [-Description <string>] [-Status <ZabbixItemStatus>] [-Preprocessing <ZabbixPreprocessingStepRequest[]>] [-LowLevelDiscoveryMacroPath <ZabbixDiscoveryRuleLowLevelDiscoveryMacroPathRequest[]>] [-Filter <ZabbixDiscoveryRuleFilterRequest>] [-Override <ZabbixDiscoveryRuleOverrideRequest[]>] [-Parameter <ZabbixDiscoveryRuleParameterRequest[]>] [-TypeParameters <string>] [-Timeout <string>] [-Delay <string>] [-UserName <string>] [-Password <SecureString>] [-MasterItemId <ulong>] [-InterfaceId <ulong>] [-Url <string>] [-QueryField <ZabbixDiscoveryRuleQueryFieldRequest[]>] [-RequestMethod <ZabbixHttpRequestMethod>] [-PostType <ZabbixItemPostType>] [-Posts <string>] [-Header <ZabbixDiscoveryRuleHeaderRequest[]>] [-StatusCodes <string>] [-FollowRedirects <bool>] [-RetrieveMode <ZabbixHttpTestRetrieveMode>] [-OutputFormat <ZabbixItemHttpOutputFormat>] [-HttpProxy <string>] [-AuthenticationType <int>] [-VerifyPeer <bool>] [-VerifyHost <bool>] [-SslCertificateFile <string>] [-SslKeyFile <string>] [-SslKeyPassword <SecureString>] [-AllowTraps <bool>] [-TrapperHosts <string>] [-IpmiSensor <string>] [-JmxEndpoint <string>] [-SnmpOid <string>] [-PublicKey <string>] [-PrivateKey <string>] [-TimeShift <string>] [-LookbackLimit <string>] [-Granularity <string>] [-Query <ZabbixDiscoveryRuleQueryRequest>] [-Credential <PSCredential>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### AdditionalProperty
 
 ```
-New-ZbxDiscoveryRule [[-Name] <string>] [[-Type] <ZabbixItemType>] [-HostId <ulong>] [-Uuid <string>] [-Key <string>] [-LifetimeType <ZabbixLowLevelDiscoveryLifetimeType>] [-Lifetime <string>] [-EnabledLifetimeType <ZabbixLowLevelDiscoveryEnabledLifetimeType>] [-EnabledLifetime <string>] [-Description <string>] [-Status <ZabbixItemStatus>] [-Preprocessing <ZabbixPreprocessingStepRequest[]>] [-LowLevelDiscoveryMacroPath <ZabbixDiscoveryRuleLowLevelDiscoveryMacroPathRequest[]>] [-Filter <ZabbixDiscoveryRuleFilterRequest>] [-Override <ZabbixDiscoveryRuleOverrideRequest[]>] [-Parameter <ZabbixDiscoveryRuleParameterRequest[]>] [-TypeParameters <string>] [-Timeout <string>] [-Delay <string>] [-UserName <string>] [-Password <SecureString>] [-MasterItemId <ulong>] [-InterfaceId <ulong>] [-Url <string>] [-QueryField <ZabbixDiscoveryRuleQueryFieldRequest[]>] [-RequestMethod <ZabbixHttpRequestMethod>] [-PostType <ZabbixItemPostType>] [-Posts <string>] [-Header <ZabbixDiscoveryRuleHeaderRequest[]>] [-StatusCodes <string>] [-FollowRedirects <bool>] [-RetrieveMode <ZabbixHttpTestRetrieveMode>] [-OutputFormat <ZabbixItemHttpOutputFormat>] [-HttpProxy <string>] [-AuthenticationType <int>] [-VerifyPeer <bool>] [-VerifyHost <bool>] [-SslCertificateFile <string>] [-SslKeyFile <string>] [-SslKeyPassword <SecureString>] [-AllowTraps <bool>] [-TrapperHosts <string>] [-IpmiSensor <string>] [-JmxEndpoint <string>] [-SnmpOid <string>] [-PublicKey <string>] [-PrivateKey <string>] [-TimeShift <string>] [-LookbackLimit <string>] [-Granularity <string>] [-Query <ZabbixDiscoveryRuleQueryRequest>] [-Credential <PSCredential>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxDiscoveryRule [[-Name] <string>] [[-Type] <ZabbixItemType>] [-HostReference <ZabbixReference<ZabbixHost>>] [-Template <ZabbixReference<ZabbixTemplate>>] [-Uuid <string>] [-Key <string>] [-LifetimeType <ZabbixLowLevelDiscoveryLifetimeType>] [-Lifetime <string>] [-EnabledLifetimeType <ZabbixLowLevelDiscoveryEnabledLifetimeType>] [-EnabledLifetime <string>] [-Description <string>] [-Status <ZabbixItemStatus>] [-Preprocessing <ZabbixPreprocessingStepRequest[]>] [-LowLevelDiscoveryMacroPath <ZabbixDiscoveryRuleLowLevelDiscoveryMacroPathRequest[]>] [-Filter <ZabbixDiscoveryRuleFilterRequest>] [-Override <ZabbixDiscoveryRuleOverrideRequest[]>] [-Parameter <ZabbixDiscoveryRuleParameterRequest[]>] [-TypeParameters <string>] [-Timeout <string>] [-Delay <string>] [-UserName <string>] [-Password <SecureString>] [-MasterItemId <ulong>] [-InterfaceId <ulong>] [-Url <string>] [-QueryField <ZabbixDiscoveryRuleQueryFieldRequest[]>] [-RequestMethod <ZabbixHttpRequestMethod>] [-PostType <ZabbixItemPostType>] [-Posts <string>] [-Header <ZabbixDiscoveryRuleHeaderRequest[]>] [-StatusCodes <string>] [-FollowRedirects <bool>] [-RetrieveMode <ZabbixHttpTestRetrieveMode>] [-OutputFormat <ZabbixItemHttpOutputFormat>] [-HttpProxy <string>] [-AuthenticationType <int>] [-VerifyPeer <bool>] [-VerifyHost <bool>] [-SslCertificateFile <string>] [-SslKeyFile <string>] [-SslKeyPassword <SecureString>] [-AllowTraps <bool>] [-TrapperHosts <string>] [-IpmiSensor <string>] [-JmxEndpoint <string>] [-SnmpOid <string>] [-PublicKey <string>] [-PrivateKey <string>] [-TimeShift <string>] [-LookbackLimit <string>] [-Granularity <string>] [-Query <ZabbixDiscoveryRuleQueryRequest>] [-Credential <PSCredential>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-A low-level discovery rule finds the parts of a host that come and go, such as file systems, network interfaces or databases, and creates items, triggers and graphs for each from prototypes. The New-ZbxDiscoveryRule cmdlet sends discoveryrule.create with one request field per parameter, then reads the new discovery rule back with discoveryrule.get and writes it. -HostId, -Name, -Type and -Key are required, as the server requires them, unless -AdditionalProperty, which sets any other field by its API name and wins over a parameter, carries them. A host or template piped from Get-ZbxHost or Get-ZbxTemplate binds -HostId, so one command creates a discovery rule on each. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
+A low-level discovery rule finds the parts of a host that come and go, such as file systems, network interfaces or databases, and creates items, triggers and graphs for each from prototypes. The New-ZbxDiscoveryRule cmdlet sends discoveryrule.create with one request field per parameter, then reads the new discovery rule back with discoveryrule.get and writes it. -Host or -Template, -Name, -Type and -Key are required, as the server requires them, unless -AdditionalProperty, which sets any other field by its API name and wins over a parameter, carries them. -Host takes the host and -Template the template, each as a name, an id or the object, and a host or template piped from Get-ZbxHost or Get-ZbxTemplate binds the one it is, so one command creates a discovery rule on each. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
 ### Example 1: Create a low-level discovery rule that receives its data
 
 ```powershell
-$web = Get-ZbxHost -Name 'web-01'
-New-ZbxDiscoveryRule -HostId $web.HostId -Name 'App endpoints' -Key 'app.endpoints.discovery' -Type Trapper |
+New-ZbxDiscoveryRule -Host 'web-01' -Name 'App endpoints' -Key 'app.endpoints.discovery' -Type Trapper |
     Select-Object ItemId, Name, Key, Type, Lifetime
 ```
 
-A trapper LLD rule (-Type Trapper) takes discovery JSON sent to its key (Send-ZbxData); -HostId takes the host's id. The created rule is read back and written; Lifetime is how long lost entities are kept (7d by default).
+A trapper LLD rule (-Type Trapper) takes discovery JSON sent to its key (Send-ZbxData); -Host takes the host's name, id or object. The created rule is read back and written; Lifetime is how long lost entities are kept (7d by default).
 
 ### Example 2: Create an agent discovery rule with its own schedule
 
 ```powershell
-$web = Get-ZbxHost -Name 'web-01'
-New-ZbxDiscoveryRule -HostId $web.HostId -Name 'Mounted filesystems' -Key 'vfs.fs.discovery' -Type ZabbixActive -Delay '1h' `
+New-ZbxDiscoveryRule -Host 'web-01' -Name 'Mounted filesystems' -Key 'vfs.fs.discovery' -Type ZabbixActive -Delay '1h' `
     -LifetimeType After -Lifetime '3d' | Select-Object Name, Key, Type, Delay, Lifetime
 ```
 
@@ -48,25 +46,39 @@ An active agent rule (-Type ZabbixActive) runs on the agent every -Delay; -Lifet
 ### Example 3: Create the rule on a template
 
 ```powershell
-$template = Get-ZbxTemplate -Name 'Web App'
-$null = New-ZbxDiscoveryRule -HostId $template.TemplateId -Name 'App endpoints' -Key 'app.endpoints.discovery' -Type Trapper
+$null = New-ZbxDiscoveryRule -Template 'Web App' -Name 'App endpoints' -Key 'app.endpoints.discovery' -Type Trapper
 Get-ZbxDiscoveryRule -Template 'Web App' | Select-Object ItemId, Name, Key, HostId
 ```
 
-On a template the rule is inherited by every host that links it; -HostId takes the template's id.
+On a template the rule is inherited by every host that links it; -Template takes the template in place of -Host.
 
 ## PARAMETERS
 
-### -HostId
+### -HostReference
 
-The host or template that owns the discovery rule, by ID.
+The host that owns the discovery rule. An id, a name, or the object (e.g. from Get-ZbxHost). -Template takes a template in its place: exactly one of -Host and -Template is given.
 
 | | |
 | --- | --- |
-| Type | `ulong` |
-| Parameter sets | Fields, AdditionalProperty |
+| Type | `ZabbixReference<ZabbixHost>` |
+| Parameter sets | (All) |
+| Aliases | Host, HostId |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | True (ByPropertyName) |
+| Wildcards | False |
+
+### -Template
+
+The template that owns the discovery rule, in place of -Host. An id, a name, or the object (e.g. from Get-ZbxTemplate). Exactly one of -Host and -Template is given.
+
+| | |
+| --- | --- |
+| Type | `ZabbixReference<ZabbixTemplate>` |
+| Parameter sets | (All) |
 | Aliases | TemplateId |
-| Required | True, False |
+| Required | False |
 | Position | Named |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
@@ -896,7 +908,8 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ulong`: Bound to -HostId (ByPropertyName), -MasterItemId (ByPropertyName), -InterfaceId (ByPropertyName).
+- `ZabbixReference<ZabbixHost>`: Bound to -HostReference (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
+- `ZabbixReference<ZabbixTemplate>`: Bound to -Template (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `string`: Bound to -Uuid (ByPropertyName), -Name (ByPropertyName), -Key (ByPropertyName), -Lifetime (ByPropertyName), -EnabledLifetime (ByPropertyName), -Description (ByPropertyName), -TypeParameters (ByPropertyName), -Timeout (ByPropertyName), -Delay (ByPropertyName), -UserName (ByPropertyName), -Url (ByPropertyName), -Posts (ByPropertyName), -StatusCodes (ByPropertyName), -HttpProxy (ByPropertyName), -SslCertificateFile (ByPropertyName), -SslKeyFile (ByPropertyName), -TrapperHosts (ByPropertyName), -IpmiSensor (ByPropertyName), -JmxEndpoint (ByPropertyName), -SnmpOid (ByPropertyName), -PublicKey (ByPropertyName), -PrivateKey (ByPropertyName), -TimeShift (ByPropertyName), -LookbackLimit (ByPropertyName), -Granularity (ByPropertyName). Text.
 - `ZabbixItemType`: Bound to -Type (ByPropertyName). The item type values: ITEM_TYPE_* in defines.inc.php.
 - `ZabbixLowLevelDiscoveryLifetimeType`: Bound to -LifetimeType (ByPropertyName). The low level discovery lifetime type values: ZBX_LLD_DELETE_* in defines.inc.php.
@@ -907,6 +920,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 - `ZabbixDiscoveryRuleFilterRequest`: Bound to -Filter (ByPropertyName). filter of a ZabbixDiscoveryRuleCreateRequest.
 - `ZabbixDiscoveryRuleOverrideRequest[]`: Bound to -Override (ByPropertyName). overrides of a ZabbixDiscoveryRuleCreateRequest.
 - `ZabbixDiscoveryRuleParameterRequest[]`: Bound to -Parameter (ByPropertyName). parameters of a ZabbixDiscoveryRuleCreateRequest.
+- `ulong`: Bound to -MasterItemId (ByPropertyName), -InterfaceId (ByPropertyName).
 - `ZabbixDiscoveryRuleQueryFieldRequest[]`: Bound to -QueryField (ByPropertyName). query_fields of a ZabbixDiscoveryRuleCreateRequest.
 - `ZabbixHttpRequestMethod`: Bound to -RequestMethod (ByPropertyName). The HTTP request method values: HTTPCHECK_REQUEST_* in defines.inc.php.
 - `ZabbixItemPostType`: Bound to -PostType (ByPropertyName). The item post type values: ZBX_POSTTYPE_* in defines.inc.php.

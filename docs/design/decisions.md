@@ -765,7 +765,8 @@ set (`Fields`), so PowerShell asks for it; `-AdditionalProperty` is its own set,
 optional and the command checks the requirement after the merge, naming the missing field, so the
 `-AdditionalProperty`-only idiom works. An id field of an object a name identifies on the whole server is a reference to
 that one object (`-Proxy`, `-Role`), its id's name the alias a piped record binds (`-ProxyId`); ids of objects whose names
-repeat across hosts, a `New-`'s owner and a builder's ids stay ids.
+repeat across hosts and a builder's ids stay ids. A `New-`'s owner is `-Host` or `-Template`, each a name, an id or the
+object, as `New-ZbxHttpTest -Host` is (`-HostId` and `-TemplateId` their aliases).
 
 ### PowerShell: help is user text built from source
 

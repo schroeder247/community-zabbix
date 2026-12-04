@@ -1461,8 +1461,10 @@ Community.Zabbix.PowerShell.Commands.NewZbxDiscoveryRuleCommand.Granularity.get 
 Community.Zabbix.PowerShell.Commands.NewZbxDiscoveryRuleCommand.Granularity.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxDiscoveryRuleCommand.Header.get -> Community.Zabbix.Requests.ZabbixDiscoveryRuleHeaderRequest![]?
 Community.Zabbix.PowerShell.Commands.NewZbxDiscoveryRuleCommand.Header.set -> void
-Community.Zabbix.PowerShell.Commands.NewZbxDiscoveryRuleCommand.HostId.get -> ulong?
-Community.Zabbix.PowerShell.Commands.NewZbxDiscoveryRuleCommand.HostId.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxDiscoveryRuleCommand.HostReference.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixHost!>?
+Community.Zabbix.PowerShell.Commands.NewZbxDiscoveryRuleCommand.HostReference.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxDiscoveryRuleCommand.Template.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixTemplate!>?
+Community.Zabbix.PowerShell.Commands.NewZbxDiscoveryRuleCommand.Template.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxDiscoveryRuleCommand.HttpProxy.get -> string?
 Community.Zabbix.PowerShell.Commands.NewZbxDiscoveryRuleCommand.HttpProxy.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxDiscoveryRuleCommand.InterfaceId.get -> ulong?
@@ -1571,8 +1573,10 @@ Community.Zabbix.PowerShell.Commands.NewZbxDiscoveryRulePrototypeCommand.Granula
 Community.Zabbix.PowerShell.Commands.NewZbxDiscoveryRulePrototypeCommand.Granularity.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxDiscoveryRulePrototypeCommand.Header.get -> Community.Zabbix.Requests.ZabbixDiscoveryRulePrototypeHeaderRequest![]?
 Community.Zabbix.PowerShell.Commands.NewZbxDiscoveryRulePrototypeCommand.Header.set -> void
-Community.Zabbix.PowerShell.Commands.NewZbxDiscoveryRulePrototypeCommand.HostId.get -> ulong?
-Community.Zabbix.PowerShell.Commands.NewZbxDiscoveryRulePrototypeCommand.HostId.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxDiscoveryRulePrototypeCommand.HostReference.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixHost!>?
+Community.Zabbix.PowerShell.Commands.NewZbxDiscoveryRulePrototypeCommand.HostReference.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxDiscoveryRulePrototypeCommand.Template.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixTemplate!>?
+Community.Zabbix.PowerShell.Commands.NewZbxDiscoveryRulePrototypeCommand.Template.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxDiscoveryRulePrototypeCommand.HttpProxy.get -> string?
 Community.Zabbix.PowerShell.Commands.NewZbxDiscoveryRulePrototypeCommand.HttpProxy.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxDiscoveryRulePrototypeCommand.InterfaceId.get -> ulong?
@@ -1815,8 +1819,8 @@ Community.Zabbix.PowerShell.Commands.NewZbxHostInterfaceCommand.Details.get -> C
 Community.Zabbix.PowerShell.Commands.NewZbxHostInterfaceCommand.Details.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxHostInterfaceCommand.Dns.get -> string?
 Community.Zabbix.PowerShell.Commands.NewZbxHostInterfaceCommand.Dns.set -> void
-Community.Zabbix.PowerShell.Commands.NewZbxHostInterfaceCommand.HostId.get -> ulong?
-Community.Zabbix.PowerShell.Commands.NewZbxHostInterfaceCommand.HostId.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxHostInterfaceCommand.HostReference.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixHost!>?
+Community.Zabbix.PowerShell.Commands.NewZbxHostInterfaceCommand.HostReference.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxHostInterfaceCommand.InterfaceId.get -> ulong?
 Community.Zabbix.PowerShell.Commands.NewZbxHostInterfaceCommand.InterfaceId.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxHostInterfaceCommand.IP.get -> string?
@@ -1929,8 +1933,10 @@ Community.Zabbix.PowerShell.Commands.NewZbxItemCommand.Header.get -> Community.Z
 Community.Zabbix.PowerShell.Commands.NewZbxItemCommand.Header.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxItemCommand.History.get -> string?
 Community.Zabbix.PowerShell.Commands.NewZbxItemCommand.History.set -> void
-Community.Zabbix.PowerShell.Commands.NewZbxItemCommand.HostId.get -> ulong?
-Community.Zabbix.PowerShell.Commands.NewZbxItemCommand.HostId.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxItemCommand.HostReference.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixHost!>?
+Community.Zabbix.PowerShell.Commands.NewZbxItemCommand.HostReference.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxItemCommand.Template.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixTemplate!>?
+Community.Zabbix.PowerShell.Commands.NewZbxItemCommand.Template.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxItemCommand.HttpProxy.get -> string?
 Community.Zabbix.PowerShell.Commands.NewZbxItemCommand.HttpProxy.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxItemCommand.InterfaceId.get -> ulong?
@@ -2041,8 +2047,10 @@ Community.Zabbix.PowerShell.Commands.NewZbxItemPrototypeCommand.Header.get -> Co
 Community.Zabbix.PowerShell.Commands.NewZbxItemPrototypeCommand.Header.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxItemPrototypeCommand.History.get -> string?
 Community.Zabbix.PowerShell.Commands.NewZbxItemPrototypeCommand.History.set -> void
-Community.Zabbix.PowerShell.Commands.NewZbxItemPrototypeCommand.HostId.get -> ulong?
-Community.Zabbix.PowerShell.Commands.NewZbxItemPrototypeCommand.HostId.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxItemPrototypeCommand.HostReference.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixHost!>?
+Community.Zabbix.PowerShell.Commands.NewZbxItemPrototypeCommand.HostReference.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxItemPrototypeCommand.Template.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixTemplate!>?
+Community.Zabbix.PowerShell.Commands.NewZbxItemPrototypeCommand.Template.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxItemPrototypeCommand.HttpProxy.get -> string?
 Community.Zabbix.PowerShell.Commands.NewZbxItemPrototypeCommand.HttpProxy.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxItemPrototypeCommand.InterfaceId.get -> ulong?
@@ -2880,8 +2888,8 @@ Community.Zabbix.PowerShell.Commands.NewZbxTemplateDashboardCommand.Name.set -> 
 Community.Zabbix.PowerShell.Commands.NewZbxTemplateDashboardCommand.NewZbxTemplateDashboardCommand() -> void
 Community.Zabbix.PowerShell.Commands.NewZbxTemplateDashboardCommand.Page.get -> Community.Zabbix.Requests.ZabbixTemplateDashboardPageRequest![]?
 Community.Zabbix.PowerShell.Commands.NewZbxTemplateDashboardCommand.Page.set -> void
-Community.Zabbix.PowerShell.Commands.NewZbxTemplateDashboardCommand.TemplateId.get -> ulong?
-Community.Zabbix.PowerShell.Commands.NewZbxTemplateDashboardCommand.TemplateId.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxTemplateDashboardCommand.Template.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixTemplate!>?
+Community.Zabbix.PowerShell.Commands.NewZbxTemplateDashboardCommand.Template.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxTemplateDashboardCommand.Uuid.get -> string?
 Community.Zabbix.PowerShell.Commands.NewZbxTemplateDashboardCommand.Uuid.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxTemplateGroupCommand
@@ -3155,8 +3163,10 @@ Community.Zabbix.PowerShell.Commands.NewZbxUserMacroCommand.Configuration.get ->
 Community.Zabbix.PowerShell.Commands.NewZbxUserMacroCommand.Configuration.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxUserMacroCommand.Description.get -> string?
 Community.Zabbix.PowerShell.Commands.NewZbxUserMacroCommand.Description.set -> void
-Community.Zabbix.PowerShell.Commands.NewZbxUserMacroCommand.HostId.get -> ulong?
-Community.Zabbix.PowerShell.Commands.NewZbxUserMacroCommand.HostId.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxUserMacroCommand.HostReference.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixHost!>?
+Community.Zabbix.PowerShell.Commands.NewZbxUserMacroCommand.HostReference.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxUserMacroCommand.Template.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixTemplate!>?
+Community.Zabbix.PowerShell.Commands.NewZbxUserMacroCommand.Template.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxUserMacroCommand.Macro.get -> string?
 Community.Zabbix.PowerShell.Commands.NewZbxUserMacroCommand.Macro.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxUserMacroCommand.NewZbxUserMacroCommand() -> void
@@ -3167,8 +3177,10 @@ Community.Zabbix.PowerShell.Commands.NewZbxUserMacroCommand.Value.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxValueMapCommand
 Community.Zabbix.PowerShell.Commands.NewZbxValueMapCommand.AdditionalProperty.get -> System.Collections.Hashtable?
 Community.Zabbix.PowerShell.Commands.NewZbxValueMapCommand.AdditionalProperty.set -> void
-Community.Zabbix.PowerShell.Commands.NewZbxValueMapCommand.HostId.get -> ulong?
-Community.Zabbix.PowerShell.Commands.NewZbxValueMapCommand.HostId.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxValueMapCommand.HostReference.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixHost!>?
+Community.Zabbix.PowerShell.Commands.NewZbxValueMapCommand.HostReference.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxValueMapCommand.Template.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixTemplate!>?
+Community.Zabbix.PowerShell.Commands.NewZbxValueMapCommand.Template.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxValueMapCommand.Mapping.get -> Community.Zabbix.Requests.ZabbixValueMapMappingRequest![]?
 Community.Zabbix.PowerShell.Commands.NewZbxValueMapCommand.Mapping.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxValueMapCommand.Name.get -> string?
@@ -3761,8 +3773,8 @@ Community.Zabbix.PowerShell.Commands.SetZbxHostInterfaceCommand.Details.get -> C
 Community.Zabbix.PowerShell.Commands.SetZbxHostInterfaceCommand.Details.set -> void
 Community.Zabbix.PowerShell.Commands.SetZbxHostInterfaceCommand.Dns.get -> string?
 Community.Zabbix.PowerShell.Commands.SetZbxHostInterfaceCommand.Dns.set -> void
-Community.Zabbix.PowerShell.Commands.SetZbxHostInterfaceCommand.HostId.get -> ulong?
-Community.Zabbix.PowerShell.Commands.SetZbxHostInterfaceCommand.HostId.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxHostInterfaceCommand.HostReference.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixHost!>?
+Community.Zabbix.PowerShell.Commands.SetZbxHostInterfaceCommand.HostReference.set -> void
 Community.Zabbix.PowerShell.Commands.SetZbxHostInterfaceCommand.IP.get -> string?
 Community.Zabbix.PowerShell.Commands.SetZbxHostInterfaceCommand.IP.set -> void
 Community.Zabbix.PowerShell.Commands.SetZbxHostInterfaceCommand.Main.get -> Community.Zabbix.ZabbixInterfacePriority?

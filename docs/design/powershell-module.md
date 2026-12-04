@@ -135,9 +135,10 @@ checked once it is merged (`ZabbixRequiredFieldMissing`); a `Set-` changes only 
 is mandatory. A reference to other objects → `ZabbixReference<T>[]` with `[ZabbixReference<T>]` + `[ZabbixCompleter<T>]`;
 an id field of an object a name identifies on the whole server (`cmdlets.globalNames`: a proxy, a role, a user group) →
 one `ZabbixReference<T>` named for the object, its id's name kept as the alias the pipeline binds (`-Proxy`, alias
-`ProxyId`), while an object whose names repeat across hosts (`-ValueMapId`, `-MasterItemId`, `-InterfaceId`), the owner a
-`New-` creates on (`-HostId`), a builder's id, and a field whose reference name another of its request's fields takes
-stay ids, unless the description names the reference (`cmdlets.objects.<object>.referenceNames`: a dashboard's, a map's
+`ProxyId`), and the owner a `New-` creates on is `-Host` (alias `HostId`, the property `HostReference`, as `-Host` would
+hide `PSCmdlet.Host`) with `-Template` (alias `TemplateId`) beside it where a template can own the object, one of the two
+required; an object whose names repeat across hosts (`-ValueMapId`, `-MasterItemId`, `-InterfaceId`), a builder's id, and
+a field whose reference name another of its request's fields takes stay ids, unless the description names the reference (`cmdlets.objects.<object>.referenceNames`: a dashboard's, a map's
 and a report's owner is `-Owner`, the frontend's label, beside the `-User` they are shared with); a secret — a name
 ending in `password`, `passwd`, `passphrase`, `secret`, `apikey`, `psk`, `token` or `private_key`, so not a PSK
 identity, a token URL or an SSH check's key file name (`privatekey`) — → `SecureString`; and a user name and password

@@ -53,7 +53,7 @@ public sealed class AdversarialParameterTests
     [InlineData("Remove-ZbxHost -InputObject @{ hostid = '1' } -Confirm:$false")]
     [InlineData("New-ZbxItem -HostId 1 -Name n -Key k -Type NotAType -ValueType Float -Confirm:$false")]
     [InlineData("New-ZbxItem -HostId 1 -Name n -Key k -Type Zabbix -ValueType 'Float; rm -rf' -Confirm:$false")]
-    [InlineData("New-ZbxItem -HostId 'x' -Name n -Key k -Type Zabbix -ValueType Float -Confirm:$false")]
+    [InlineData("New-ZbxItem -HostId (Get-Date) -Name n -Key k -Type Zabbix -ValueType Float -Confirm:$false")]
     [InlineData("Set-ZbxItem -Id 1 -Status Paused -Confirm:$false")]
     [InlineData("Connect-ZbxServer -Uri $null")]
     [InlineData("Connect-ZbxServer -Uri 'http://127.0.0.1:1/' -ApiToken $null")]

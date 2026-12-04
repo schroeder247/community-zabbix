@@ -562,6 +562,10 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   whose page edge reads its second again whole. A caller's lower bound on that field starts the read and its upper bound
   ends it; `Limit` caps the total; setting `Sort` throws `ArgumentException`; cancelling stops the next request.
   `GetAsync` stays one reply, and its remarks name the method.
+- **`-Template` beside `-Host` on the generated `New-` commands.** `New-ZbxItem`, `New-ZbxDiscoveryRule`,
+  `New-ZbxItemPrototype`, `New-ZbxDiscoveryRulePrototype`, `New-ZbxUserMacro` and `New-ZbxValueMap` take the template
+  they create on by name, id or object (`New-ZbxItem -Template 'Web App' ...`), resolved in one `template.get` before the
+  create. A piped template binds it by its `TemplateId`; `-TemplateId` is its alias.
 
 ### Changed
 
@@ -1166,6 +1170,13 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   A node reached by id has its id and no name. One reached by name has its name, and its `Id` stays `null`: a read
   returns the record with its id. Code that read `zabbix.Items[id].Id` as a `ulong` reads `.Id!.Value`, or keeps the id
   it passed.
+- **Breaking: a `New-`'s owner is `-Host`, a name, an id or the object.** The eight generated `New-` commands that create
+  on a host or template take `-Host` (property `HostReference`, aliases `Host` and `HostId`) in place of `-HostId`, so
+  `New-ZbxItem -Host web-01` sends one `host.get` and then `item.create`; `-HostId 10084` and a piped host bind as
+  before. `-Host` and `-Template` are one choice, no longer `Mandatory`: neither given is `ZabbixRequiredFieldMissing`,
+  both is `ZabbixOwnerConflict`. `New-ZbxTemplateDashboard -TemplateId` is `-Template` the same way.
+- **Breaking: `Set-ZbxHostInterface -HostId` is `-Host`.** It moves an interface to a host given by name, id or object
+  (property `HostReference`, aliases `Host` and `HostId`), as every id of a host now is in a `New-` or `Set-` request.
 
 ### Known limitations
 

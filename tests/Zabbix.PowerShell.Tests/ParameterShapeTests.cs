@@ -277,7 +277,7 @@ public sealed class ParameterShapeTests
     [InlineData("New-ZbxUser", "UserName", 0)]
     [InlineData("New-ZbxUserMacro", "Macro", 0)]
     [InlineData("New-ZbxUserMacro", "Value", 1)]
-    [InlineData("New-ZbxHostInterface", "HostId", 0)]
+    [InlineData("New-ZbxHostInterface", "HostReference", 0)]
     [InlineData("New-ZbxTag", "Tag", 0)]
     [InlineData("New-ZbxTag", "Value", 1)]
     [InlineData("New-ZbxHttpTestStep", "Name", 0)]
@@ -686,5 +686,112 @@ public sealed class ParameterShapeTests
         long[] sent = [.. server.ParamsOf("problem.get").Select(request => request.GetProperty("time_from").GetInt64())];
         long local = new DateTimeOffset(new DateTime(2026, 12, 1, 8, 0, 0, DateTimeKind.Unspecified)).ToUnixTimeSeconds();
         Assert.Equal([local, local], sent);
+    }
+
+    [Theory]
+    [InlineData("New-ZbxItem", true, true)]
+    [InlineData("New-ZbxDiscoveryRule", true, true)]
+    [InlineData("New-ZbxItemPrototype", true, true)]
+    [InlineData("New-ZbxDiscoveryRulePrototype", true, true)]
+    [InlineData("New-ZbxUserMacro", true, true)]
+    [InlineData("New-ZbxValueMap", true, true)]
+    [InlineData("New-ZbxHostInterface", true, false)]
+    [InlineData("New-ZbxTemplateDashboard", false, true)]
+    public void A_New_takes_its_owner_by_name_id_or_object_and_keeps_the_ids_name_as_an_alias(string command, bool host, bool template)
+    {
+        // As New-ZbxHttpTest: -Host is a host, -Template a template, each an id, a name or the object; the id's own name is
+        // the alias a piped record or a row binds, so -HostId and -TemplateId still take an id. A host interface has no
+        // template, and a template dashboard no host.
+        Type type = typeof(Commands.NewZbxItemCommand).Assembly.GetType("Community.Zabbix.PowerShell.Commands." + command.Replace("-", "", StringComparison.Ordinal) + "Command", throwOnError: true)!;
+
+        AssertOwner<ZabbixHost>(type.GetProperty("HostReference"), host, ["Host", "HostId"]);
+        AssertOwner<ZabbixTemplate>(type.GetProperty("Template"), template, ["TemplateId"]);
+        Assert.Null(type.GetProperty("HostId"));
+        Assert.Null(type.GetProperty("TemplateId"));
+
+        static void AssertOwner<TEntity>(PropertyInfo? property, bool expected, string[] aliases)
+        {
+            if (!expected)
+            {
+                Assert.Null(property);
+                return;
+            }
+            Assert.NotNull(property);
+            Assert.Equal(typeof(ZabbixReference<TEntity>), property.PropertyType);
+            Assert.Equal(aliases, property.GetCustomAttributes<AliasAttribute>().SelectMany(alias => alias.AliasNames));
+            Assert.NotNull(property.GetCustomAttribute<ZabbixReferenceAttribute<TEntity>>());
+            Assert.NotNull(property.GetCustomAttribute<ZabbixCompleterAttribute<TEntity>>());
+            Assert.All(property.GetCustomAttributes<ParameterAttribute>(), parameter => Assert.True(parameter.ValueFromPipelineByPropertyName));
+        }
+    }
+
+    [Fact]
+    public async Task New_ZbxItem_resolves_its_host_by_name_in_one_host_get_then_creates_on_its_id()
+    {
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("host.get", FakeZabbix.Hosts(("10084", "web-01")));
+        server.On("item.create", """{"itemids":["9"]}""");
+        server.On("item.get", """[{"itemid":"9","name":"i"}]""");
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run run = shell.Invoke("New-ZbxItem -Host web-01 -Name i -Key k -Type Trapper -ValueType Unsigned -Force");
+
+        Assert.Empty(run.Errors);
+        JsonElement lookup = Assert.Single(server.ParamsOf("host.get"));
+        Assert.Equal("web-01", Assert.Single(lookup.GetProperty("filter").GetProperty("host").EnumerateArray()).GetString());
+        Assert.Equal("10084", Assert.Single(server.ParamsOf("item.create")).GetProperty("hostid").GetString());
+        Assert.Equal(["host.get", "item.create", "item.get"], server.Calls.Select(call => call.Method).Where(method => method is not "user.get" and not "apiinfo.version"));
+    }
+
+    [Theory]
+    [InlineData("New-ZbxUserMacro -Template 'Web App' -Macro '{$PORT}' -Value 8080 -Force", "10001", "template.get")]
+    [InlineData("New-ZbxUserMacro -TemplateId 10001 -Macro '{$PORT}' -Value 8080 -Force", "10001", null)]
+    [InlineData("New-ZbxUserMacro -HostId 10084 -Macro '{$PORT}' -Value 8080 -Force", "10084", null)]
+    public async Task A_New_takes_a_template_by_name_or_either_owner_by_its_ids_alias_with_no_lookup(string script, string hostId, string? lookup)
+    {
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("template.get", """[{"templateid":"10001","host":"Web App","name":"Web App"}]""");
+        server.On("usermacro.create", """{"hostmacroids":["5"]}""");
+        server.On("usermacro.get", """[{"hostmacroid":"5","macro":"{$PORT}"}]""");
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run run = shell.Invoke(script);
+
+        Assert.Empty(run.Errors);
+        Assert.Equal(hostId, Assert.Single(server.ParamsOf("usermacro.create")).GetProperty("hostid").GetString());
+        Assert.Equal(lookup is null ? 0 : 1, server.Calls.Count(call => call.Method is "host.get" or "template.get"));
+    }
+
+    [Theory]
+    [InlineData("New-ZbxItem -Name i -Key k -Type Trapper -ValueType Unsigned -Force", "ZabbixRequiredFieldMissing")]
+    [InlineData("New-ZbxItem -HostId 10084 -TemplateId 10001 -Name i -Key k -Type Trapper -ValueType Unsigned -Force", "ZabbixOwnerConflict")]
+    public async Task A_New_needs_one_owner_a_host_or_a_template_and_sends_nothing_without_it(string script, string error)
+    {
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("item.create", """{"itemids":["9"]}""");
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run run = shell.Invoke(script);
+
+        Assert.StartsWith(error + ",", Assert.Single(run.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
+        Assert.Empty(server.ParamsOf("item.create"));
+    }
+
+    [Fact]
+    public async Task An_owner_in_AdditionalProperty_is_the_owner()
+    {
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("item.create", """{"itemids":["9"]}""");
+        server.On("item.get", """[{"itemid":"9","name":"i"}]""");
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run run = shell.Invoke("New-ZbxItem -Name i -Key k -Type Trapper -ValueType Unsigned -AdditionalProperty @{ hostid = '10084' } -Force");
+
+        Assert.Empty(run.Errors);
+        Assert.Equal("10084", Assert.Single(server.ParamsOf("item.create")).GetProperty("hostid").GetString());
     }
 }

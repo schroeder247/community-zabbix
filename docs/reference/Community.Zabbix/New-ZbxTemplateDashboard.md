@@ -10,25 +10,25 @@ Creates a template dashboard.
 ### Fields (Default)
 
 ```
-New-ZbxTemplateDashboard [-Name] <string> [-Uuid <string>] -TemplateId <ulong> [-DisplayPeriod <int>] [-AutoStart <bool>] -Page <ZabbixTemplateDashboardPageRequest[]> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxTemplateDashboard [-Name] <string> [-Uuid <string>] -Template <ZabbixReference<ZabbixTemplate>> [-DisplayPeriod <int>] [-AutoStart <bool>] -Page <ZabbixTemplateDashboardPageRequest[]> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### AdditionalProperty
 
 ```
-New-ZbxTemplateDashboard [[-Name] <string>] [-Uuid <string>] [-TemplateId <ulong>] [-DisplayPeriod <int>] [-AutoStart <bool>] [-Page <ZabbixTemplateDashboardPageRequest[]>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxTemplateDashboard [[-Name] <string>] [-Uuid <string>] [-Template <ZabbixReference<ZabbixTemplate>>] [-DisplayPeriod <int>] [-AutoStart <bool>] [-Page <ZabbixTemplateDashboardPageRequest[]>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-A template dashboard is a dashboard a template defines; each host linked to the template shows it with that host's data. The New-ZbxTemplateDashboard cmdlet sends templatedashboard.create with one request field per parameter, then reads the new template dashboard back with templatedashboard.get and writes it. -Name, -TemplateId and -Page are required, as the server requires them, unless -AdditionalProperty, which sets any other field by its API name and wins over a parameter, carries them. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
+A template dashboard is a dashboard a template defines; each host linked to the template shows it with that host's data. The New-ZbxTemplateDashboard cmdlet sends templatedashboard.create with one request field per parameter, then reads the new template dashboard back with templatedashboard.get and writes it. -Name, -Template and -Page are required, as the server requires them, unless -AdditionalProperty, which sets any other field by its API name and wins over a parameter, carries them. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
 ### Example 1: Create a template dashboard
 
 ```powershell
-New-ZbxTemplateDashboard -Name 'Web App overview' -TemplateId (Get-ZbxTemplate -Name 'Web App').TemplateId -Page (New-ZbxDashboardPage -Widget (New-ZbxDashboardWidget graph -Width 36 -Height 5))
+New-ZbxTemplateDashboard -Name 'Web App overview' -Template 'Web App' -Page (New-ZbxDashboardPage -Widget (New-ZbxDashboardWidget graph -Width 36 -Height 5))
 ```
 
 Creates a template dashboard named Web App overview. The command writes the new template dashboard, read back from the server.
@@ -65,15 +65,15 @@ Name of the template dashboard; must be unique within its template. Required.
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -TemplateId
+### -Template
 
-The owning template of the dashboard, by ID.
+The owning template of the dashboard, by ID. An id, a name, or the object (e.g. from Get-ZbxTemplate).
 
 | | |
 | --- | --- |
-| Type | `ulong` |
+| Type | `ZabbixReference<ZabbixTemplate>` |
 | Parameter sets | Fields, AdditionalProperty |
-| Aliases | none |
+| Aliases | TemplateId |
 | Required | True, False |
 | Position | Named |
 | Default value | None |
@@ -185,7 +185,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 ## INPUTS
 
 - `string`: Bound to -Uuid (ByPropertyName), -Name (ByPropertyName). Text.
-- `ulong`: Bound to -TemplateId (ByPropertyName).
+- `ZabbixReference<ZabbixTemplate>`: Bound to -Template (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `int`: Bound to -DisplayPeriod (ByPropertyName). A number.
 - `bool`: Bound to -AutoStart (ByPropertyName). True or false.
 - `ZabbixTemplateDashboardPageRequest[]`: Bound to -Page (ByPropertyName). pages of a ZabbixTemplateDashboardCreateRequest.

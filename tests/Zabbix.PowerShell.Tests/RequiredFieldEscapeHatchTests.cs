@@ -49,9 +49,10 @@ public sealed class RequiredFieldEscapeHatchTests
         }
 
         // The server's unconditional requirements, as the description derives them: item.create's value_type is required on
-        // every arm, its master item, URL and SNMP OID only for some types, so those stay optional.
+        // every arm, its master item, URL and SNMP OID only for some types, so those stay optional. Its owner, hostid, is one
+        // of -Host and -Template, neither Mandatory: the command requires one after binding (ZabbixRequiredFieldMissing).
         Type item = generatedNew.Single(type => type.Name == "NewZbxItemCommand");
-        Assert.Equal(["HostId", "Key", "Name", "Type", "ValueType"], MandatoryFields(item));
+        Assert.Equal(["Key", "Name", "Type", "ValueType"], MandatoryFields(item));
         Assert.Equal(["Name"], MandatoryFields(generatedNew.Single(type => type.Name == "NewZbxHostGroupCommand")));
     }
 

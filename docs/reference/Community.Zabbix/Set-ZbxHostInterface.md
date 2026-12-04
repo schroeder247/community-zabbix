@@ -10,13 +10,13 @@ Changes a host interface.
 ### Pipeline (Default)
 
 ```
-Set-ZbxHostInterface [-HostId <ulong>] [-Type <ZabbixInterfaceType>] [-IP <string>] [-Dns <string>] [-Port <string>] [-UseIP <ZabbixHostInterfaceUseIP>] [-Main <ZabbixInterfacePriority>] [-Details <ZabbixHostInterfaceDetailRequest>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxHostInterface [-HostReference <ZabbixReference<ZabbixHost>>] [-Type <ZabbixInterfaceType>] [-IP <string>] [-Dns <string>] [-Port <string>] [-UseIP <ZabbixHostInterfaceUseIP>] [-Main <ZabbixInterfacePriority>] [-Details <ZabbixHostInterfaceDetailRequest>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Set-ZbxHostInterface [-Id] <ulong[]> [-HostId <ulong>] [-Type <ZabbixInterfaceType>] [-IP <string>] [-Dns <string>] [-Port <string>] [-UseIP <ZabbixHostInterfaceUseIP>] [-Main <ZabbixInterfacePriority>] [-Details <ZabbixHostInterfaceDetailRequest>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxHostInterface [-Id] <ulong[]> [-HostReference <ZabbixReference<ZabbixHost>>] [-Type <ZabbixInterfaceType>] [-IP <string>] [-Dns <string>] [-Port <string>] [-UseIP <ZabbixHostInterfaceUseIP>] [-Main <ZabbixInterfacePriority>] [-Details <ZabbixHostInterfaceDetailRequest>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -58,15 +58,15 @@ The host interfaces to change, by id. A piped id selects the same way.
 | Pipeline input | False |
 | Wildcards | False |
 
-### -HostId
+### -HostReference
 
-The owning host of the interface, by ID.
+The owning host of the interface, by ID. An id, a name, or the object (e.g. from Get-ZbxHost).
 
 | | |
 | --- | --- |
-| Type | `ulong` |
+| Type | `ZabbixReference<ZabbixHost>` |
 | Parameter sets | (All) |
-| Aliases | none |
+| Aliases | Host, HostId |
 | Required | False |
 | Position | Named |
 | Default value | None |
@@ -252,7 +252,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ulong`: Bound to -HostId (ByPropertyName).
+- `ZabbixReference<ZabbixHost>`: Bound to -HostReference (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixInterfaceType`: Bound to -Type (ByPropertyName). The interface type values: INTERFACE_TYPE_* in defines.inc.php.
 - `string`: Bound to -IP (ByPropertyName), -Dns (ByPropertyName), -Port (ByPropertyName). Text.
 - `ZabbixHostInterfaceUseIP`: Bound to -UseIP (ByPropertyName). The host interface use IP values: INTERFACE_USE_* in defines.inc.php.

@@ -723,7 +723,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         if (name is null)
         {
             // An object with no name of its own (a host interface) is created on its host: that comes first.
-            if (parameters.FirstOrDefault(p => p.Field.Wire == "hostid" && p.Info.IsId && p.Info.Reference is null) is { Field: { } owner }) positions[owner] = 0;
+            if (parameters.FirstOrDefault(p => p.Field.Wire == "hostid" && (p.Info.IsId || p.Info.Scalar is not null) && p.Info.Reference is null) is { Field: { } owner }) positions[owner] = 0;
             return positions;
         }
         positions[name] = 0;
@@ -752,7 +752,13 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         // A reference to one object: resolved in the create's own operation, all or nothing (ResolveFieldAsync); unbound, a
         // required one is the placeholder -AdditionalProperty overwrites (EmitRequiredFieldValidation has checked it is there).
         if (info.Scalar is not null)
-            return cmdletProperty + " is null ? " + (IsEscapableRequired(serviceObject!, field) ? "0UL" : "(ulong?)null") + " : " + ScalarResolution(info, cmdletProperty);
+        {
+            string unbound = IsEscapableRequired(serviceObject!, field) ? "0UL" : "(ulong?)null";
+            // An owner a template can take the place of is the host, else the template.
+            if (OwnerTemplate(serviceObject, field) is { } template)
+                unbound = OwnerTemplateProperty + " is null ? " + unbound + " : " + ScalarResolution(template, OwnerTemplateProperty);
+            return cmdletProperty + " is null ? " + unbound + " : " + ScalarResolution(info.Scalar, cmdletProperty);
+        }
         return field == shorthandField
             ? "MergeInterfaces(" + Assign(serviceObject, field, info, cmdletProperty) + ")"
             : CredentialAware(serviceObject, field, Assign(serviceObject, field, info, cmdletProperty));
@@ -760,8 +766,8 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
 
     // The one id a scalar reference parameter names, resolved as a request field's references are: all of it, or the request
     // is not sent (ResolveFieldAsync names the parameter).
-    private string ScalarResolution(ParamInfo info, string property)
-        => "(await ResolveFieldAsync<" + Qualified(info.Scalar!.Read.Name) + ">([" + property + "], nameof(" + property
+    private string ScalarResolution(EntityInfo referred, string property)
+        => "(await ResolveFieldAsync<" + Qualified(referred.Read.Name) + ">([" + property + "], nameof(" + property
             + "), cancellationToken).ConfigureAwait(false))[0]";
 
     // The object's credential pairs whose two fields the request has, each as (credential parameter, user parameter,
@@ -1014,7 +1020,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
                 }
                 else
                 {
-                    code.Append("        _resolved").Append(field.Name).Append(" = ").Append(property).Append(" is null ? null : ").Append(ScalarResolution(info, property)).Append(";\n");
+                    code.Append("        _resolved").Append(field.Name).Append(" = ").Append(property).Append(" is null ? null : ").Append(ScalarResolution(info.Scalar!, property)).Append(";\n");
                 }
             }
             code.Append("    }\n\n");
@@ -1091,8 +1097,9 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
     {
         if (update && Renames(serviceObject, field)) return "NewName";
         // An id field that takes its object as a reference is named for the object, its id's name kept as the alias the
-        // pipeline binds (-Proxy, alias ProxyId).
-        if (ScalarReference(serviceObject, field) is not null) return ReferenceName(serviceObject!, field);
+        // pipeline binds (-Proxy, alias ProxyId). A name that would hide a PSCmdlet member is <Member>Reference, its
+        // spelling an alias, as the Get- filter and New-ZbxHttpTest's -Host are.
+        if (ScalarReference(serviceObject, field) is not null) return FilterProperty(ReferenceName(serviceObject!, field));
         CmdletObject? shape = CmdletsOf(serviceObject);
         string name = shape?.Names is { } names && field.Kind == "string"
             ? field.Wire == names.Technical ? "Name" : field.Wire == names.Display ? "DisplayName" : field.Name
@@ -1105,8 +1112,8 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
     // A New-'s or Set-'s id field whose object a name identifies on the whole server (cmdlets.globalNames: a proxy, a role, a
     // user group) takes the object as a reference: an id, a name or the object, resolved before the call. An object whose
     // names repeat across hosts (an item, a value map, an interface, a discovery rule) keeps its id, as a name would not say
-    // which; so does the owner a New- creates on (a host or a template, which one reference type cannot resolve) and a
-    // builder's id, which no server resolves. A field whose reference name another field of its request already has keeps
+    // which; so does a builder's id, which no server resolves. The owner a New- creates on (an item's hostid, a host or a
+    // template) is a reference to a host, beside which the command takes a template (OwnerTemplate). A field whose reference name another field of its request already has keeps
     // its id too, unless the description names its parameter (cmdlets.objects.<object>.referenceNames): a dashboard's
     // owner (userid) is -Owner, the frontend's label, beside the users it is shared with (users, -User).
     private EntityInfo? ScalarReference(string? serviceObject, FieldDescription field)
@@ -1118,6 +1125,20 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         bool taken = _byObjectRole[(serviceObject, "request")].Any(request => request.Fields.Contains(field)
             && request.Fields.Any(other => other != field && string.Equals(Singular(other), name, StringComparison.Ordinal)));
         return taken ? null : entity;
+    }
+
+    // The template a New- takes in place of its host (-Template beside -Host): the hostid an item, a discovery rule, a macro
+    // or a value map is created on names a host or a template, which share the host table, and one reference type resolves
+    // one of the two. An object a host's read record lists and a template's does not (an interface) is on hosts only.
+    private EntityInfo? OwnerTemplate(string? serviceObject, FieldDescription field)
+    {
+        if (serviceObject is null || field.Wire != "hostid" || ScalarReference(serviceObject, field) is not { Object: "host" } host) return null;
+        if (!_entityByObject.TryGetValue("template", out EntityInfo? template) || template.NameField is null || !_entityByObject.TryGetValue(serviceObject, out EntityInfo? owned)) return null;
+        string listed = "list:object:" + owned.Read.Name;
+        bool hostsOnly = host.Read.Fields.Any(f => f.Kind == listed) && !template.Read.Fields.Any(f => f.Kind == listed);
+        bool taken = _byObjectRole[(serviceObject, "request")].Any(request => request.Fields.Contains(field)
+            && request.Fields.Any(other => other != field && string.Equals(Singular(other), "Template", StringComparison.Ordinal)));
+        return hostsOnly || taken ? null : template;
     }
 
     // A reference to one object is named for the object: its id field's name without Id (ProxyId: -Proxy), or the name
@@ -1203,8 +1224,14 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         // (New-ZbxProxy -AdditionalProperty @{ operating_mode = ... }) and EmitRequiredFieldValidation checks it once the
         // hashtable is merged, naming the field. A Set- requires nothing an update leaves out.
         bool mandatory = required && serviceObject is null;
-        bool mandatoryInFields = create && serviceObject is not null && IsEscapableRequired(serviceObject, field) && SwitchOf(serviceObject, field) is null;
-        string summary = Doc(DocSentences.Field(field.Summary, field.Name, field.Wire), field.Wire);
+        // An owner a template can take the place of is one of two parameters, neither Mandatory: the check after binding
+        // requires one (EmitRequiredFieldValidation).
+        EntityInfo? ownerTemplate = create ? OwnerTemplate(serviceObject, field) : null;
+        bool mandatoryInFields = create && serviceObject is not null && IsEscapableRequired(serviceObject, field) && SwitchOf(serviceObject, field) is null && ownerTemplate is null;
+        // The field's own sentence names a host or a template; beside -Template the parameter is the host.
+        string summary = ownerTemplate is not null
+            ? "The host that owns the " + (HelpOf(serviceObject!)?.Noun ?? Prose(_entityByObject[serviceObject!].Noun)) + "."
+            : Doc(DocSentences.Field(field.Summary, field.Name, field.Wire), field.Wire);
         string cmdletProperty = CmdletPropertyName(serviceObject, field, update);
         bool renames = update && Renames(serviceObject, field);
         code.Append("    /// <summary>");
@@ -1215,19 +1242,17 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         // stay ids).
         if (info.Reference is not null) code.Append(serviceObject is null ? " Ids or objects (e.g. from Get-Zbx" : " Ids, names, or objects (e.g. from Get-Zbx").Append(info.Reference.EntityNoun).Append(").");
         if (info.Scalar is not null) code.Append(" An id, a name, or the object (e.g. from Get-Zbx").Append(info.Scalar.Noun).Append(").");
+        if (ownerTemplate is not null) code.Append(" -Template takes a template in its place: exactly one of -Host and -Template is given.");
         if (info.Json) code.Append(" Takes a hashtable, an ordered dictionary, a [pscustomobject] or an array of them, JSON text, or a JsonElement.");
         code.Append("</summary>\n");
         // Every generated ZabbixReference<T>[] parameter carries ValueFromPipelineByPropertyName = true, so a piped
         // Get-Zbx<Entity> result's own id property binds by name (New-/Set-'s equivalent of the Get- filter
         // parameters above).
-        // The object a New- creates something ON (an item's, a discovery rule's, a macro's hostid) comes from the
-        // pipeline — Get-ZbxHost | New-ZbxItem ..., and a template's TemplateId the same.
-        bool owner = create && info.Reference is null && info.IsId && field.Wire == "hostid";
         // A generated New-/Set- takes every field by property name, so an Import-Csv row or a [pscustomobject] with Name,
         // InterfaceIP, ... columns creates or changes one object per row; the base unbinds what a piped Zabbix record
         // bound that is not its own (ZabbixPipedRecord). A secret is never taken from a piped object: a SecureString
         // has no conversion from a column's text, and a column of plaintext secrets is what the type exists to prevent.
-        bool byPropertyName = info.Reference is not null || info.Scalar is not null || owner || (serviceObject is not null && !info.Secret);
+        bool byPropertyName = info.Reference is not null || info.Scalar is not null || (serviceObject is not null && !info.Secret);
         string positioned = position is int at ? ", Position = " + at.ToString(global::System.Globalization.CultureInfo.InvariantCulture) : string.Empty;
         string piped = byPropertyName ? ", ValueFromPipelineByPropertyName = true" : string.Empty;
         if (mandatoryInFields)
@@ -1240,18 +1265,21 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
             code.Append("    [global::System.Management.Automation.Parameter(Mandatory = ").Append(mandatory ? "true" : "false").Append(positioned).Append(piped).Append(")]\n");
         }
         // Every alias of the parameter, in one [Alias] (PowerShell takes one per parameter). An alias is kept only where it
-        // binds something a parameter name cannot: a piped template's TemplateId to the hostid a New- creates on, the
+        // binds something a parameter name cannot: a reference's id name, the property a piped record carries it by, the
         // spelling of a name that would hide a PSCmdlet member (-Host), and the one name host-like objects share for the
         // same field (-Name for the technical name, -DisplayName for the visible one).
         List<string> aliases = [];
-        if (owner && siblingNames is not null && !siblingNames.Contains("TemplateId"))
-            aliases.Add("TemplateId");
         // The technical name keeps the wire's word (-Host), the one Send-ZbxData and the agent commands' -HostName say;
         // -NewName takes no alias: on a Set-, -Host would read as the host to change.
         NameFields? names = info.Reference is null && !renames ? CmdletsOf(serviceObject)?.Names : null;
         if (names is not null && field.Wire == names.Technical && field.Kind == "string") aliases.Add("Host");
-        // A reference to one object keeps its id's name, the property a piped record carries it by (-Proxy, ProxyId).
-        if (info.Scalar is not null) aliases.Add(Singular(field));
+        // A reference to one object keeps its id's name, the property a piped record carries it by (-Proxy, ProxyId), after
+        // its own spelling where that would hide a PSCmdlet member (-HostReference: Host, HostId).
+        if (info.Scalar is not null)
+        {
+            aliases.Add(ReferenceName(serviceObject!, field));
+            aliases.Add(Singular(field));
+        }
         if (!renames && cmdletProperty != field.Name && HidesCmdletMember(field.Name)) aliases.Insert(0, field.Name);
         if (!renames && cmdletProperty != Singular(field) && HidesCmdletMember(Singular(field))) aliases.Insert(0, Singular(field));
         aliases.RemoveAll(alias => string.Equals(alias, cmdletProperty, StringComparison.OrdinalIgnoreCase));
@@ -1290,7 +1318,24 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         else if (info.Type == "bool?" && byPropertyName) code.Append("    [global::Community.Zabbix.PowerShell.ZabbixBooleanText]\n");
         if (info.Type == "string?") code.Append(ZabbixApiEmitter.UrlSuppression(cmdletProperty, "    "));
         code.Append("    public ").Append(asSwitch ? "global::System.Management.Automation.SwitchParameter" : info.Type).Append(' ').Append(cmdletProperty).Append(" { get; set; }\n\n");
+        if (ownerTemplate is not null) EmitOwnerTemplateParameter(code, serviceObject!, ownerTemplate, positioned);
     }
+
+    // -Template beside a New-'s -Host (OwnerTemplate): the same reference, to a template, bound from a piped template or a
+    // row by its TemplateId, as -Host is from a host by its HostId.
+    private void EmitOwnerTemplateParameter(StringBuilder code, string serviceObject, EntityInfo template, string positioned)
+    {
+        string entityType = Qualified(template.Read.Name);
+        string noun = HelpOf(serviceObject)?.Noun ?? Prose(_entityByObject[serviceObject].Noun);
+        code.Append("    /// <summary>The template that owns the ").Append(noun).Append(", in place of -Host. An id, a name, or the object (e.g. from Get-Zbx").Append(template.Noun).Append("). Exactly one of -Host and -Template is given.</summary>\n");
+        code.Append("    [global::System.Management.Automation.Parameter(Mandatory = false").Append(positioned).Append(", ValueFromPipelineByPropertyName = true)]\n");
+        code.Append("    [global::System.Management.Automation.Alias(").Append(Lit(template.IdMember)).Append(")]\n");
+        code.Append("    [ZabbixReference<").Append(entityType).Append(">]\n");
+        code.Append("    [ZabbixCompleter<").Append(entityType).Append(">]\n");
+        code.Append("    public global::Community.Zabbix.PowerShell.ZabbixReference<").Append(entityType).Append(">? ").Append(OwnerTemplateProperty).Append(" { get; set; }\n\n");
+    }
+
+    private const string OwnerTemplateProperty = "Template";
 
     // A two-member 0/1 enum taken as a bare switch (New-ZbxTrigger -ManualClose), as the description's
     // cmdlets.objects.<object>.switches names it: the switch sends the first member when present, the second when given
@@ -1521,11 +1566,31 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         foreach ((FieldDescription field, _) in escapableRequired)
         {
             string cmdletProperty = CmdletPropertyName(serviceObject, field, update);
+            if (!update && OwnerTemplate(serviceObject, field) is not null)
+            {
+                EmitOwnerValidation(code, indent, requestType, field, cmdletProperty);
+                continue;
+            }
+            // The message names the parameter as the user types it: -Host, not the property HostReference.
+            string spelled = ScalarReference(serviceObject, field) is not null ? ReferenceName(serviceObject, field) : cmdletProperty;
             code.Append(indent).Append("if (!MyInvocation.BoundParameters.ContainsKey(nameof(").Append(cmdletProperty)
                 .Append(")) && !global::Community.Zabbix.PowerShell.ZabbixPropertyOverrides.SuppliesWireField(AdditionalProperty, nameof(").Append(requestType).Append('.').Append(field.Name).Append("), ").Append(Lit(field.Wire)).Append("))\n");
             code.Append(indent).Append("    throw new global::Community.Zabbix.PowerShell.ZabbixParameterException(\"ZabbixRequiredFieldMissing\", nameof(").Append(cmdletProperty)
-                .Append("), ").Append(Lit("'" + field.Wire + "' (-" + cmdletProperty + ") is required: supply it directly or via -AdditionalProperty.")).Append(");\n");
+                .Append("), ").Append(Lit("'" + field.Wire + "' (-" + spelled + ") is required: supply it directly or via -AdditionalProperty.")).Append(");\n");
         }
+    }
+
+    // A New-'s owner is one of -Host and -Template (OwnerTemplate): both given name it twice, and neither, with no hostid in
+    // -AdditionalProperty, leave the required field out.
+    private static void EmitOwnerValidation(StringBuilder code, string indent, string requestType, FieldDescription field, string cmdletProperty)
+    {
+        code.Append(indent).Append("if (MyInvocation.BoundParameters.ContainsKey(nameof(").Append(cmdletProperty).Append(")) && MyInvocation.BoundParameters.ContainsKey(nameof(").Append(OwnerTemplateProperty).Append(")))\n");
+        code.Append(indent).Append("    throw new global::Community.Zabbix.PowerShell.ZabbixParameterException(\"ZabbixOwnerConflict\", nameof(").Append(OwnerTemplateProperty)
+            .Append("), ").Append(Lit("-Host and -Template both name the owner of '" + field.Wire + "': give one of the two.")).Append(");\n");
+        code.Append(indent).Append("if (!MyInvocation.BoundParameters.ContainsKey(nameof(").Append(cmdletProperty).Append(")) && !MyInvocation.BoundParameters.ContainsKey(nameof(").Append(OwnerTemplateProperty)
+            .Append(")) && !global::Community.Zabbix.PowerShell.ZabbixPropertyOverrides.SuppliesWireField(AdditionalProperty, nameof(").Append(requestType).Append('.').Append(field.Name).Append("), ").Append(Lit(field.Wire)).Append("))\n");
+        code.Append(indent).Append("    throw new global::Community.Zabbix.PowerShell.ZabbixParameterException(\"ZabbixRequiredFieldMissing\", nameof(").Append(cmdletProperty)
+            .Append("), ").Append(Lit("'" + field.Wire + "' (-Host or -Template) is required: supply one of them directly or via -AdditionalProperty.")).Append(");\n");
     }
 
     // ----- nested-record builders ------------------------------------------------------------------------------

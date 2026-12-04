@@ -10,25 +10,25 @@ Creates a value map.
 ### Fields (Default)
 
 ```
-New-ZbxValueMap [-Name] <string> -HostId <ulong> [-Uuid <string>] -Mapping <ZabbixValueMapMappingRequest[]> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxValueMap [-Name] <string> [-HostReference <ZabbixReference<ZabbixHost>>] [-Template <ZabbixReference<ZabbixTemplate>>] [-Uuid <string>] -Mapping <ZabbixValueMapMappingRequest[]> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### AdditionalProperty
 
 ```
-New-ZbxValueMap [[-Name] <string>] [-HostId <ulong>] [-Uuid <string>] [-Mapping <ZabbixValueMapMappingRequest[]>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxValueMap [[-Name] <string>] [-HostReference <ZabbixReference<ZabbixHost>>] [-Template <ZabbixReference<ZabbixTemplate>>] [-Uuid <string>] [-Mapping <ZabbixValueMapMappingRequest[]>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-A value map turns raw item values into words, such as 1 into Up and 0 into Down, for the frontend and notifications. The New-ZbxValueMap cmdlet sends valuemap.create with one request field per parameter, then reads the new value map back with valuemap.get and writes it. -HostId, -Name and -Mapping are required, as the server requires them, unless -AdditionalProperty, which sets any other field by its API name and wins over a parameter, carries them. A host or template piped from Get-ZbxHost or Get-ZbxTemplate binds -HostId, so one command creates a value map on each. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
+A value map turns raw item values into words, such as 1 into Up and 0 into Down, for the frontend and notifications. The New-ZbxValueMap cmdlet sends valuemap.create with one request field per parameter, then reads the new value map back with valuemap.get and writes it. -Host or -Template, -Name and -Mapping are required, as the server requires them, unless -AdditionalProperty, which sets any other field by its API name and wins over a parameter, carries them. -Host takes the host and -Template the template, each as a name, an id or the object, and a host or template piped from Get-ZbxHost or Get-ZbxTemplate binds the one it is, so one command creates a value map on each. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
 ### Example 1: Create a value map
 
 ```powershell
-Get-ZbxHost -Name 'web-01' | New-ZbxValueMap -Name 'Service state' -Mapping @{ value = '0'; newvalue = 'Down' }, @{ value = '1'; newvalue = 'Up' }
+New-ZbxValueMap -Name 'Service state' -Host 'web-01' -Mapping @{ value = '0'; newvalue = 'Down' }, @{ value = '1'; newvalue = 'Up' }
 ```
 
 Creates a value map named Service state on the host web-01. The command writes the new value map, read back from the server.
@@ -39,20 +39,35 @@ Creates a value map named Service state on the host web-01. The command writes t
 Get-ZbxHost -Group 'Linux servers' | New-ZbxValueMap -Name 'Service state' -Mapping @{ value = '0'; newvalue = 'Down' }, @{ value = '1'; newvalue = 'Up' }
 ```
 
-A host piped from Get-ZbxHost binds -HostId, so every host of the group Linux servers gets its own value map.
+A host piped from Get-ZbxHost binds -Host by its HostId property, so every host of the group Linux servers gets its own value map.
 
 ## PARAMETERS
 
-### -HostId
+### -HostReference
 
-The host or template that owns the value map, by ID.
+The host that owns the value map. An id, a name, or the object (e.g. from Get-ZbxHost). -Template takes a template in its place: exactly one of -Host and -Template is given.
 
 | | |
 | --- | --- |
-| Type | `ulong` |
-| Parameter sets | Fields, AdditionalProperty |
+| Type | `ZabbixReference<ZabbixHost>` |
+| Parameter sets | (All) |
+| Aliases | Host, HostId |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | True (ByPropertyName) |
+| Wildcards | False |
+
+### -Template
+
+The template that owns the value map, in place of -Host. An id, a name, or the object (e.g. from Get-ZbxTemplate). Exactly one of -Host and -Template is given.
+
+| | |
+| --- | --- |
+| Type | `ZabbixReference<ZabbixTemplate>` |
+| Parameter sets | (All) |
 | Aliases | TemplateId |
-| Required | True, False |
+| Required | False |
 | Position | Named |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
@@ -162,7 +177,8 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ulong`: Bound to -HostId (ByPropertyName).
+- `ZabbixReference<ZabbixHost>`: Bound to -HostReference (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
+- `ZabbixReference<ZabbixTemplate>`: Bound to -Template (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `string`: Bound to -Uuid (ByPropertyName), -Name (ByPropertyName). Text.
 - `ZabbixValueMapMappingRequest[]`: Bound to -Mapping (ByPropertyName). mappings of a ZabbixValueMapCreateRequest.
 

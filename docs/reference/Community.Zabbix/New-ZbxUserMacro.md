@@ -10,30 +10,29 @@ Creates a user macro.
 ### Fields (Default)
 
 ```
-New-ZbxUserMacro [-Macro] <string> [-Value] <string> -HostId <ulong> [-Type <ZabbixMacroType>] [-Description <string>] [-Configuration <ZabbixUserMacroConfigurationRequest>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxUserMacro [-Macro] <string> [-Value] <string> [-HostReference <ZabbixReference<ZabbixHost>>] [-Template <ZabbixReference<ZabbixTemplate>>] [-Type <ZabbixMacroType>] [-Description <string>] [-Configuration <ZabbixUserMacroConfigurationRequest>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### AdditionalProperty
 
 ```
-New-ZbxUserMacro [[-Macro] <string>] [[-Value] <string>] [-HostId <ulong>] [-Type <ZabbixMacroType>] [-Description <string>] [-Configuration <ZabbixUserMacroConfigurationRequest>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxUserMacro [[-Macro] <string>] [[-Value] <string>] [-HostReference <ZabbixReference<ZabbixHost>>] [-Template <ZabbixReference<ZabbixTemplate>>] [-Type <ZabbixMacroType>] [-Description <string>] [-Configuration <ZabbixUserMacroConfigurationRequest>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-A user macro is a named value, such as {$APP.PORT}, that items, triggers and other fields refer to; a host or template macro overrides a global one. The New-ZbxUserMacro cmdlet sends usermacro.create with one request field per parameter, then reads the new user macro back with usermacro.get and writes it. -HostId, -Macro and -Value are required, as the server requires them, unless -AdditionalProperty, which sets any other field by its API name and wins over a parameter, carries them. A host or template piped from Get-ZbxHost or Get-ZbxTemplate binds -HostId, so one command creates a user macro on each. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
+A user macro is a named value, such as {$APP.PORT}, that items, triggers and other fields refer to; a host or template macro overrides a global one. The New-ZbxUserMacro cmdlet sends usermacro.create with one request field per parameter, then reads the new user macro back with usermacro.get and writes it. -Host or -Template, -Macro and -Value are required, as the server requires them, unless -AdditionalProperty, which sets any other field by its API name and wins over a parameter, carries them. -Host takes the host and -Template the template, each as a name, an id or the object, and a host or template piped from Get-ZbxHost or Get-ZbxTemplate binds the one it is, so one command creates a user macro on each. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
 ### Example 1: Add a macro to a host
 
 ```powershell
-$hostId = (Get-ZbxHost -Name 'web-01').HostId
-New-ZbxUserMacro -HostId $hostId -Macro '{$APP.NAME}' -Value 'shop' -Description 'Application name' |
+New-ZbxUserMacro -Host 'web-01' -Macro '{$APP.NAME}' -Value 'shop' -Description 'Application name' |
     Select-Object HostMacroId, Macro, Value, Description
 ```
 
--HostId is the host's (or template's) id. The created macro is read back and written.
+-Host takes the host's name, id or object. The created macro is read back and written.
 
 ### Example 2: Add the same macro to every host of a group, through the pipeline
 
@@ -42,13 +41,12 @@ Get-ZbxHost -Group 'Linux servers' | New-ZbxUserMacro -Macro '{$APP.TIMEOUT}' -V
     Select-Object HostId, Macro, Value
 ```
 
-A piped host binds -HostId by its HostId property.
+A piped host binds -Host by its HostId property.
 
 ### Example 3: Store a secret in a macro
 
 ```powershell
-$hostId = (Get-ZbxHost -Name 'db-01').HostId
-New-ZbxUserMacro -HostId $hostId -Macro '{$DB.PASSWORD}' -Value 'S3cret!' -Type Secret |
+New-ZbxUserMacro -Host 'db-01' -Macro '{$DB.PASSWORD}' -Value 'S3cret!' -Type Secret |
     Select-Object Macro, Type, Value
 ```
 
@@ -57,24 +55,39 @@ New-ZbxUserMacro -HostId $hostId -Macro '{$DB.PASSWORD}' -Value 'S3cret!' -Type 
 ### Example 4: Add a macro to a template
 
 ```powershell
-Get-ZbxTemplate -Name 'Web App' | New-ZbxUserMacro -Macro '{$APP.PORT}' -Value '80' |
+New-ZbxUserMacro -Template 'Web App' -Macro '{$APP.PORT}' -Value '80' |
     Select-Object HostId, Macro, Value
 ```
 
-A piped template binds -HostId through its TemplateId; hosts linked to the template inherit the macro.
+-Template takes the template in place of -Host; hosts linked to the template inherit the macro.
 
 ## PARAMETERS
 
-### -HostId
+### -HostReference
 
-ID of the host or template the macro is defined on.
+The host that owns the user macro. An id, a name, or the object (e.g. from Get-ZbxHost). -Template takes a template in its place: exactly one of -Host and -Template is given.
 
 | | |
 | --- | --- |
-| Type | `ulong` |
-| Parameter sets | Fields, AdditionalProperty |
+| Type | `ZabbixReference<ZabbixHost>` |
+| Parameter sets | (All) |
+| Aliases | Host, HostId |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | True (ByPropertyName) |
+| Wildcards | False |
+
+### -Template
+
+The template that owns the user macro, in place of -Host. An id, a name, or the object (e.g. from Get-ZbxTemplate). Exactly one of -Host and -Template is given.
+
+| | |
+| --- | --- |
+| Type | `ZabbixReference<ZabbixTemplate>` |
+| Parameter sets | (All) |
 | Aliases | TemplateId |
-| Required | True, False |
+| Required | False |
 | Position | Named |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
@@ -214,7 +227,8 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ulong`: Bound to -HostId (ByPropertyName).
+- `ZabbixReference<ZabbixHost>`: Bound to -HostReference (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
+- `ZabbixReference<ZabbixTemplate>`: Bound to -Template (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `string`: Bound to -Macro (ByPropertyName), -Value (ByPropertyName), -Description (ByPropertyName). Text.
 - `ZabbixMacroType`: Bound to -Type (ByPropertyName). The macro type values: ZBX_MACRO_TYPE_* in defines.inc.php.
 - `ZabbixUserMacroConfigurationRequest`: Bound to -Configuration (ByPropertyName). config of a ZabbixUserMacroCreateRequest.
