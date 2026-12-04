@@ -19,6 +19,15 @@ internal static class DotNetTesting
     /// <summary>A bounded wait for a signal the code under test gives.</summary>
     public static readonly TimeSpan Guard = TimeSpan.FromSeconds(20);
 
+    /// <summary>
+    /// A bounded wait for a child process to start or to exit: a failsafe for a child that hangs, not a measure of how fast
+    /// one starts. A child's first start reads its shared framework from disk, and how long that takes depends on the disk,
+    /// not on the code under test. On CI's two-core Windows runner the first test to start a .NET 8 child took 4.5 to 24.6 s
+    /// in eighteen runs, and once found its child silent for the whole 20 s <see cref="Guard"/>, while the next test to start
+    /// the same child took 2.4 to 3.0 s every time. Two minutes leaves a cold disk that room without hiding a hang.
+    /// </summary>
+    public static readonly TimeSpan StartGuard = TimeSpan.FromMinutes(2);
+
     public static CancellationToken Ct => TestContext.Current.CancellationToken;
 
     /// <summary>Settings from options as a test sets them, validated as the agent validates them.</summary>

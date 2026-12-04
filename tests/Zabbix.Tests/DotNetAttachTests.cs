@@ -167,7 +167,7 @@ public sealed class DotNetAttachTests
     [Fact]
     public async Task A_NET_8_child_is_read_from_its_runtime_s_counters_and_its_meter_through_the_shared_session()
     {
-        Assert.SkipWhen(DotNetTarget.Net8Framework is null, "No .NET 8 runtime beside the running one: CI's Linux leg installs one.");
+        Assert.SkipWhen(DotNetTarget.Net8Framework is null, "No .NET 8 runtime beside the running one: the test needs one in the root of the .NET the tests run on.");
         await using DotNetTarget child = await DotNetTarget.StartAsync(Unique(), DotNetTarget.Net8Framework);
         await using Agent agent = Agent.Create([child.Name]);
 

@@ -2,6 +2,7 @@
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.Diagnostics;
 using System.Runtime.InteropServices;
+using System.Text;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Emit;
@@ -86,12 +87,22 @@ internal sealed class DotNetTarget : IAsyncDisposable
 
     private readonly Process _process;
     private readonly DirectoryInfo _folder;
+    private readonly StringBuilder _errors = new();
 
     private DotNetTarget(Process process, DirectoryInfo folder, string name)
     {
         _process = process;
         _folder = folder;
         Name = name;
+    }
+
+    /// <summary>What it wrote to its standard error so far: the host's or the runtime's own words when it can't start.</summary>
+    public string Errors
+    {
+        get
+        {
+            lock (_errors) return _errors.ToString().Trim();
+        }
     }
 
     /// <summary>The address the ASP.NET Core variant serves at; <see langword="null"/> for the other.</summary>
@@ -124,8 +135,7 @@ internal sealed class DotNetTarget : IAsyncDisposable
         framework ??= CurrentFramework;
         (DotNetTarget target, string ready) = await StartAsync(name, Source, framework, [framework], "Microsoft.NETCore.App");
         if (ready == "ready") return target;
-        await target.DisposeAsync();
-        throw new InvalidOperationException($"The target said '{ready}' rather than ready.");
+        throw new InvalidOperationException($"The target said '{ready}' rather than ready. {await target.AbandonAsync()}");
     }
 
     /// <summary>
@@ -140,14 +150,17 @@ internal sealed class DotNetTarget : IAsyncDisposable
             target.Address = address;
             return target;
         }
-        await target.DisposeAsync();
-        throw new InvalidOperationException($"The target said '{ready}' rather than ready and its address.");
+        throw new InvalidOperationException($"The target said '{ready}' rather than ready and its address. {await target.AbandonAsync()}");
     }
 
     // Compiles source against every managed assembly of the references' folders, names the framework of the folder it runs on
-    // in its runtimeconfig, starts it beside the running runtime, and returns it with the first line it says.
+    // in its runtimeconfig, starts it beside the running runtime, and returns it with the first line it says. A child that
+    // ends its output without a line, or says nothing within the start guard, fails with how long each stage took, whether
+    // its assembly is still on disk, its exit code if it exited, and what it wrote to its standard error, so a slow start,
+    // a stall and a broken child read differently.
     private static async Task<(DotNetTarget Target, string Ready)> StartAsync(string name, string source, string framework, string[] references, string frameworkName)
     {
+        var stage = Stopwatch.StartNew();
         DirectoryInfo folder = Directory.CreateTempSubdirectory("zbx-target-");
         string version = Path.GetFileName(Path.TrimEndingDirectorySeparator(framework));
         string assembly = Path.Combine(folder.FullName, "Target.dll");
@@ -156,40 +169,81 @@ internal sealed class DotNetTarget : IAsyncDisposable
             new CSharpCompilationOptions(OutputKind.ConsoleApplication, nullableContextOptions: NullableContextOptions.Enable));
         EmitResult emitted = compilation.Emit(assembly);
         Assert.True(emitted.Success, string.Join(Environment.NewLine, emitted.Diagnostics.Where(d => d.Severity == DiagnosticSeverity.Error)));
+        TimeSpan compiled = stage.Elapsed;
+        stage.Restart();
         string config = """{"runtimeOptions":{"tfm":"netMAJOR.0","framework":{"name":"NAME","version":"VERSION"},"configProperties":{"System.GC.Server":false,"System.GC.Concurrent":true}}}""";
         await File.WriteAllTextAsync(Path.Combine(folder.FullName, "Target.runtimeconfig.json"),
             config.Replace("MAJOR", version.Split('.')[0], StringComparison.Ordinal).Replace("NAME", frameworkName, StringComparison.Ordinal).Replace("VERSION", version, StringComparison.Ordinal),
             TestContext.Current.CancellationToken);
+        TimeSpan written = stage.Elapsed;
 
         string root = Path.GetFullPath(Path.Combine(framework, "..", "..", ".."));
         var start = new ProcessStartInfo(Path.Combine(root, OperatingSystem.IsWindows() ? "dotnet.exe" : "dotnet"))
         {
             RedirectStandardInput = true,
             RedirectStandardOutput = true,
+            RedirectStandardError = true,
             UseShellExecute = false,
         };
         start.ArgumentList.Add("exec");
         start.ArgumentList.Add(assembly);
         start.Environment["OTEL_SERVICE_NAME"] = name;
-        Process process = Process.Start(start) ?? throw new InvalidOperationException("The target didn't start.");
+        var process = new Process { StartInfo = start };
         var target = new DotNetTarget(process, folder, name);
+        process.ErrorDataReceived += (_, line) =>
+        {
+            if (line.Data is null) return;
+            lock (target._errors) target._errors.AppendLine(line.Data);
+        };
+        stage.Restart();
+        if (!process.Start()) throw new InvalidOperationException("The target didn't start.");
+        process.BeginErrorReadLine();
+        TimeSpan started = stage.Elapsed;
+        stage.Restart();
+        string Stages() => $"Compiling took {compiled.TotalSeconds:0.0} s, writing its configuration {written.TotalSeconds:0.0} s, starting its process "
+            + $"{started.TotalSeconds:0.0} s, and the wait for its first line {stage.Elapsed.TotalSeconds:0.0} s; its assembly is "
+            + (File.Exists(assembly) ? "on disk." : "gone from disk.");
+        string? ready;
         try
         {
-            string? ready = await process.StandardOutput.ReadLineAsync(TestContext.Current.CancellationToken).AsTask().WaitAsync(DotNetTesting.Guard, TestContext.Current.CancellationToken);
-            return (target, ready ?? string.Empty);
+            ready = await process.StandardOutput.ReadLineAsync(TestContext.Current.CancellationToken).AsTask().WaitAsync(DotNetTesting.StartGuard, TestContext.Current.CancellationToken);
+        }
+        catch (TimeoutException timeout)
+        {
+            string stages = Stages();
+            throw new TimeoutException($"The target said nothing within {DotNetTesting.StartGuard.TotalSeconds:0} s of its start. {stages} {await target.AbandonAsync()}", timeout);
         }
         catch
         {
-            await target.DisposeAsync();
+            await target.AbandonAsync();
             throw;
         }
+        if (ready is null)
+        {
+            string stages = Stages();
+            throw new InvalidOperationException($"The target ended its output without saying ready. {stages} {await target.AbandonAsync()}");
+        }
+        return (target, ready);
     }
 
     /// <summary>Closes its standard input, so it exits, and waits for it to.</summary>
     public async Task ExitAsync()
     {
         _process.StandardInput.Close();
-        await _process.WaitForExitAsync(TestContext.Current.CancellationToken).WaitAsync(DotNetTesting.Guard, TestContext.Current.CancellationToken);
+        await _process.WaitForExitAsync(TestContext.Current.CancellationToken).WaitAsync(DotNetTesting.StartGuard, TestContext.Current.CancellationToken);
+    }
+
+    // A child that failed to start is given up at once, without the wait for an exit its closed input would ask for; its
+    // exit is still awaited, so its standard error is read to the end and its folder's files are free to delete. Returns
+    // how it ended and what it wrote to its standard error.
+    private async Task<string> AbandonAsync()
+    {
+        string state = _process.HasExited ? $"It exited with code {_process.ExitCode}" : "It was still running, and was killed";
+        if (!_process.HasExited) _process.Kill(entireProcessTree: true);
+        await _process.WaitForExitAsync(TestContext.Current.CancellationToken).WaitAsync(DotNetTesting.StartGuard, TestContext.Current.CancellationToken);
+        string errors = Errors;
+        await DisposeAsync();
+        return errors.Length == 0 ? $"{state}; it wrote nothing to its standard error." : $"{state}; its standard error:{Environment.NewLine}{errors}";
     }
 
     public async ValueTask DisposeAsync()
