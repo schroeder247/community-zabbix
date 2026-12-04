@@ -597,6 +597,11 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   TLS handshake, tagged `zabbix.tls.accept` and, on failure, `error.type`. They mirror `kestrel.queued_connections`,
   `kestrel.active_tls_handshakes` and `kestrel.tls_handshake.duration`, with the same `network.transport`, `server.address` and
   `server.port` tags.
+- **`Community.Zabbix.Testing`**: fakes for testing code that uses the SDK, with no Zabbix server and no test framework.
+  `FakeZabbixApi` answers the API client by method (`Reply`, `ReplyError`) and records every call (`Calls`);
+  `UseFakeApi(api)` on a client's builder puts it where the connection would be, so the client's serialization, version
+  gate, retries and telemetry run and nothing goes to a network. `FakeZabbixServer` answers `sender data`, `agent data` and
+  `active checks` on a loopback port and records what it takes (`Received`); an agent reaches it with `AddServer(server.EndPoint)`.
 
 ### Changed
 
@@ -1243,6 +1248,9 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   `ParameterArgumentTransformationError` naming the parameter.
 - **Breaking:** `Get-ZbxAgentItem -Key` and `Initialize-ZbxAgentHost -Key` are `ZabbixItemKey[]` and refuse at binding a
   key Zabbix can't read; `Test-ZbxAgentItem -Key` reads an unquoted key as typed (`1y` is the key `1y`).
+- **The testing guide and the ClientTests sample use `Community.Zabbix.Testing`**: the API client is faked with
+  `FakeZabbixApi` and `UseFakeApi`, and the agent sends to a `FakeZabbixServer`; a handler or listener of your own remains
+  the way to answer what the fakes don't.
 
 ### Known limitations
 

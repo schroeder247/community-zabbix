@@ -75,7 +75,7 @@ public sealed class ProxyResilienceTests
     }
 
     // The frames of one kind the server received since it was last asked.
-    private static int Take(FakeZabbixServer server, string request)
+    private static int Take(FakeProxyServer server, string request)
     {
         int frames = 0;
         while (server.Frames.Reader.TryRead(out JsonElement frame))
@@ -106,7 +106,7 @@ public sealed class ProxyResilienceTests
     [Fact]
     public async Task A_refused_configuration_is_asked_for_again_with_backoff_not_at_the_next_tick()
     {
-        await using var server = new FakeZabbixServer();
+        await using var server = new FakeProxyServer();
         server.Configure(Hosts, Items);
         server.RefuseConfigs = 3;
         await server.StartAsync();
@@ -160,7 +160,7 @@ public sealed class ProxyResilienceTests
     [Fact]
     public async Task A_turn_that_failed_goes_again_on_the_upload_pipeline_after_the_proxy_s_delay_with_the_same_ids()
     {
-        await using var server = new FakeZabbixServer();
+        await using var server = new FakeProxyServer();
         server.Configure(Hosts, Items);
         server.DropPages = 1;                                                                // the first page's connection closes with no reply
         await server.StartAsync();

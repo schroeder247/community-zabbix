@@ -6,6 +6,7 @@ using Community.Zabbix.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Testing;
+using Community.Zabbix.Testing;
 
 namespace Community.Zabbix.Tests;
 
@@ -25,21 +26,21 @@ public sealed class TreeTests
         ]
         """;
 
-    private sealed record Tree(ZabbixClient Server, ScriptedApi Api, FakeLogCollector Logs, ServiceProvider Provider) : IDisposable
+    private sealed record Tree(ZabbixClient Server, FakeZabbixApi Api, FakeLogCollector Logs, ServiceProvider Provider) : IDisposable
     {
         public void Dispose() => Provider.Dispose();
     }
 
     /// <summary>A tree over a scripted API; <paramref name="script"/> scripts it (the item list when omitted).</summary>
-    private static Tree Build(Func<ScriptedApi, ScriptedApi>? script = null)
+    private static Tree Build(Func<FakeZabbixApi, FakeZabbixApi>? script = null)
     {
         var services = new ServiceCollection();
-        services.AddSingleton(_ => (script ?? (scripted => scripted.On("item.get", Items)))(new ScriptedApi()));   // the container owns it
+        services.AddSingleton(_ => (script ?? (scripted => scripted.On("item.get", Items)))(new FakeZabbixApi()));   // the container owns it
         services.AddFakeLogging().AddLogging(logging => logging.SetMinimumLevel(LogLevel.Trace));
         services.AddZabbixClient().Configure(options => { options.Endpoint = new Uri("https://zbx.example/api_jsonrpc.php"); options.ApiToken = "tok"; });
-        services.AddHttpClient(ZabbixHttp.GetClientName()).ConfigurePrimaryHttpMessageHandler(provider => provider.GetRequiredService<ScriptedApi>());
+        services.AddHttpClient(ZabbixHttp.GetClientName()).ConfigurePrimaryHttpMessageHandler(provider => provider.GetRequiredService<FakeZabbixApi>().Handler());
         ServiceProvider provider = services.BuildValidated();
-        return new Tree(provider.GetRequiredService<ZabbixClient>(), provider.GetRequiredService<ScriptedApi>(), provider.GetFakeLogCollector(), provider);
+        return new Tree(provider.GetRequiredService<ZabbixClient>(), provider.GetRequiredService<FakeZabbixApi>(), provider.GetFakeLogCollector(), provider);
     }
 
     [Fact]

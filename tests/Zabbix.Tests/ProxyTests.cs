@@ -19,7 +19,7 @@ using Microsoft.Extensions.Logging.Testing;
 namespace Community.Zabbix.Tests;
 
 /// <summary>
-/// The active proxy end to end against <see cref="FakeZabbixServer"/>, a server shaped on its source: the configuration
+/// The active proxy end to end against <see cref="FakeProxyServer"/>, a server shaped on its source: the configuration
 /// pulled and merged, values trapped by Zabbix's admission rules, history uploaded by item id with the store's
 /// sequences as ids, held while the server has uploads disabled, re-sent with the same ids until acknowledged.
 /// </summary>
@@ -70,15 +70,15 @@ public sealed class ProxyTests
         return new Running(provider, provider.GetRequiredKeyedService<ZabbixActiveProxy>("proxy-01"), provider.GetFakeLogCollector());
     }
 
-    private static async Task<FakeZabbixServer> ServerAsync(string version = "7.4.15")
+    private static async Task<FakeProxyServer> ServerAsync(string version = "7.4.15")
     {
-        var server = new FakeZabbixServer(version);
+        var server = new FakeProxyServer(version);
         server.Configure(Hosts, Items);
         await server.StartAsync();
         return server;
     }
 
-    private static async Task<JsonElement> NextPageAsync(FakeZabbixServer server, string? notFrom = null)
+    private static async Task<JsonElement> NextPageAsync(FakeProxyServer server, string? notFrom = null)
     {
         while (true)
         {
@@ -90,7 +90,7 @@ public sealed class ProxyTests
     [Fact]
     public async Task Values_trapped_for_a_configured_item_are_uploaded_by_item_id_and_an_unknown_host_is_refused_at_the_door()
     {
-        await using FakeZabbixServer server = await ServerAsync();
+        await using FakeProxyServer server = await ServerAsync();
         await using Running proxy = await StartAsync(server.Node);
         Assert.Single(proxy.Proxy.Configuration.Items);                                              // pulled before the trapper opened
 
@@ -140,7 +140,7 @@ public sealed class ProxyTests
             if (lookup >= 3) thirdLookup.TrySetResult();
             return ValueTask.FromResult<IReadOnlyList<IPAddress>>(lookup == 1 ? [] : [IPAddress.Loopback]);
         };
-        await using var server = new FakeZabbixServer();
+        await using var server = new FakeProxyServer();
         server.Configure(Hosts, "[100,2,10,\"cpu\",0,\"sender.example\",0]");
         await server.StartAsync();
         await using Running proxy = await StartAsync(server.Node, o => { o.Resolve = resolve; o.ConfigurationInterval = TimeSpan.FromMilliseconds(20); });
@@ -158,7 +158,7 @@ public sealed class ProxyTests
     public async Task An_active_proxy_without_a_trapper_opens_no_listener_and_still_pulls_and_uploads()
     {
         // What the PowerShell module's active-proxy session runs: the uplink and the providers, no port of its own.
-        await using FakeZabbixServer server = await ServerAsync();
+        await using FakeProxyServer server = await ServerAsync();
         await using Running proxy = await StartAsync(server.Node, o => o.UseTrapper = false, builder => builder.AddProvider((_, _) => ValueTask.FromResult<ZabbixProxyDataPage?>(
             new ZabbixProxyDataPage([new ZabbixProxyHistoryItem(1, 100, DateTimeOffset.FromUnixTimeSeconds(1_700_000_000), "provided")]))));
 
@@ -174,7 +174,7 @@ public sealed class ProxyTests
     {
         // The allowed peers are the trapper's, as the rest of its options are: a proxy that opens none admits no one, so it
         // validates and starts without them, as the PowerShell module's session builds it.
-        await using FakeZabbixServer server = await ServerAsync();
+        await using FakeProxyServer server = await ServerAsync();
         await using ZabbixActiveProxy proxy = ZabbixActiveProxy.CreateBuilder("proxy-01").WithServer(server.Node.ToDnsEndPoint())
             .Configure(o => o.UseTrapper = false).Build();
 
@@ -188,7 +188,7 @@ public sealed class ProxyTests
     public async Task An_active_check_heartbeat_is_taken_without_a_reply_or_a_warning()
     {
         // A heartbeat gets no reply (trapper.c), and an agent sends one a minute, so a Warning for each would flood the log.
-        await using FakeZabbixServer server = await ServerAsync();
+        await using FakeProxyServer server = await ServerAsync();
         await using Running proxy = await StartAsync(server.Node);
 
         string? reply = await AskAsync(proxy, """{"request":"active check heartbeat","host":"web-01","heartbeat_freq":60}""");
@@ -200,7 +200,7 @@ public sealed class ProxyTests
     [Fact]
     public async Task Zabbix_stats_is_answered_by_the_active_proxy_s_OnStatistics()
     {
-        await using FakeZabbixServer server = await ServerAsync();
+        await using FakeProxyServer server = await ServerAsync();
         await using Running proxy = await StartAsync(server.Node, compose: builder => builder.OnStatistics((_, _) =>
             ValueTask.FromResult<ZabbixServerStatistics?>(new ZabbixServerStatistics { BootTime = DateTimeOffset.FromUnixTimeSeconds(1_700_000_000) })));
 
@@ -217,7 +217,7 @@ public sealed class ProxyTests
         // An External check is the proxy's own to run (samples/CustomProxy): its value, written to Store, is kept and
         // uploaded by item id as a trapped one is. A value a sender traps for the same item is refused at the intake, as
         // Zabbix's proxy refuses it: sender data takes trapper and HTTP agent items only.
-        await using var server = new FakeZabbixServer();
+        await using var server = new FakeProxyServer();
         server.Configure(Hosts, Items + ",[101,10,10,\"site.check\",0,\"\",0]");
         await server.StartAsync();
         await using Running proxy = await StartAsync(server.Node);
@@ -235,7 +235,7 @@ public sealed class ProxyTests
     [Fact]
     public async Task The_uplink_s_exchanges_report_on_the_host_s_wire_telemetry()
     {
-        await using FakeZabbixServer server = await ServerAsync();
+        await using FakeProxyServer server = await ServerAsync();
         await using Running proxy = await StartAsync(server.Node);
         using var exchanges = new MetricCollector<double>(proxy.Provider.GetRequiredService<IMeterFactory>(), ZabbixTelemetryNames.Wire, ZabbixWireTelemetry.DurationInstrument);
 
@@ -248,7 +248,7 @@ public sealed class ProxyTests
     [Fact]
     public async Task Uploaded_records_are_counted_by_the_proxy_data_kind_they_travel_as()
     {
-        await using FakeZabbixServer server = await ServerAsync();
+        await using FakeProxyServer server = await ServerAsync();
         await using Running proxy = await StartAsync(server.Node);
         using var records = new MetricCollector<long>(proxy.Provider.GetRequiredService<IMeterFactory>(), ZabbixTelemetryNames.Proxy, ZabbixProxyTelemetry.ValuesInstrument);
 
@@ -271,7 +271,7 @@ public sealed class ProxyTests
     [Fact]
     public async Task Discovery_and_autoregistration_entries_written_to_their_stores_are_uploaded_under_their_own_wire_keys()
     {
-        await using FakeZabbixServer server = await ServerAsync();
+        await using FakeProxyServer server = await ServerAsync();
         await using Running proxy = await StartAsync(server.Node);
 
         proxy.Proxy.DiscoveryStore!.TryWrite(new ZabbixProxyDiscoveryItem(DateTimeOffset.FromUnixTimeSeconds(1_700_000_000), networkDiscoveryRuleId: 5, networkDiscoveryCheckId: 6, ip: IPAddress.Parse("10.0.0.1"), dns: null, port: 22, value: "ssh", status: 0));
@@ -285,7 +285,7 @@ public sealed class ProxyTests
         Assert.Single(server.StoredAutoregistration);
     }
 
-    private static async Task<JsonElement> FrameAsync(FakeZabbixServer server, string key)
+    private static async Task<JsonElement> FrameAsync(FakeProxyServer server, string key)
     {
         while (true)
         {
@@ -303,7 +303,7 @@ public sealed class ProxyTests
     [Fact]
     public async Task A_discovered_host_is_uploaded_as_its_service_rows_then_the_row_that_closes_it()
     {
-        await using FakeZabbixServer server = await ServerAsync();
+        await using FakeProxyServer server = await ServerAsync();
         await using Running proxy = await StartAsync(server.Node);
         var found = new ZabbixProxyDiscoveredHost(networkDiscoveryRuleId: 5, ip: IPAddress.Parse("10.0.0.1"), clock: DateTimeOffset.FromUnixTimeSeconds(1_700_000_000),
             services: [new ZabbixProxyDiscoveredService(networkDiscoveryCheckId: 6, port: 22, isUp: true, value: "ssh"), new ZabbixProxyDiscoveredService(networkDiscoveryCheckId: 7, port: 80, isUp: false)],
@@ -331,7 +331,7 @@ public sealed class ProxyTests
     [Fact]
     public async Task A_discovery_page_the_server_cannot_read_is_dropped_and_counted_and_the_history_behind_it_still_flows()
     {
-        await using FakeZabbixServer server = await ServerAsync();
+        await using FakeProxyServer server = await ServerAsync();
         await using Running proxy = await StartAsync(server.Node, o => o.PageSize = 1);
         using var records = new MetricCollector<long>(proxy.Provider.GetRequiredService<IMeterFactory>(), ZabbixTelemetryNames.Proxy, ZabbixProxyTelemetry.ValuesInstrument);
 
@@ -361,7 +361,7 @@ public sealed class ProxyTests
     [Fact]
     public async Task A_refusal_of_the_proxy_itself_keeps_every_page_for_the_next_turn()
     {
-        await using FakeZabbixServer server = await ServerAsync();
+        await using FakeProxyServer server = await ServerAsync();
         server.RefuseProxy = true;
         await using Running proxy = await StartAsync(server.Node);
 
@@ -384,7 +384,7 @@ public sealed class ProxyTests
     [Fact]
     public async Task Values_are_counted_by_outcome_uploaded_and_refused()
     {
-        await using FakeZabbixServer server = await ServerAsync();
+        await using FakeProxyServer server = await ServerAsync();
         await using Running proxy = await StartAsync(server.Node);
         using var values = new Microsoft.Extensions.Diagnostics.Metrics.Testing.MetricCollector<long>(
             proxy.Provider.GetRequiredService<System.Diagnostics.Metrics.IMeterFactory>(), ZabbixProxyTelemetry.Name, ZabbixProxyTelemetry.ValuesInstrument);
@@ -455,7 +455,7 @@ public sealed class ProxyTests
     [Fact]
     public async Task A_proxy_refused_for_its_version_announces_the_server_s_and_receives_the_configuration()
     {
-        await using FakeZabbixServer server = await ServerAsync("7.0.31");
+        await using FakeProxyServer server = await ServerAsync("7.0.31");
         await using Running proxy = await StartAsync(server.Node);                           // announces 7.4.0 first
 
         Assert.Equal(new Version(7, 0, 31), proxy.Proxy.Uplink!.Version);
@@ -470,7 +470,7 @@ public sealed class ProxyTests
     [Fact]
     public async Task Upload_disabled_holds_the_page_probes_without_history_and_loses_nothing()
     {
-        await using FakeZabbixServer server = await ServerAsync();
+        await using FakeProxyServer server = await ServerAsync();
         server.UploadDisabled = true;
         await using Running proxy = await StartAsync(server.Node);
         using ZabbixSender sender = proxy.Sender();
@@ -491,7 +491,7 @@ public sealed class ProxyTests
     [Fact]
     public async Task A_page_the_server_refused_is_sent_again_with_the_same_ids_and_stored_once()
     {
-        await using FakeZabbixServer server = await ServerAsync();
+        await using FakeProxyServer server = await ServerAsync();
         server.RefusePages = 1;
         await using Running proxy = await StartAsync(server.Node);
         using ZabbixSender sender = proxy.Sender();
@@ -511,7 +511,7 @@ public sealed class ProxyTests
     [Fact]
     public async Task A_page_whose_exchange_failed_is_kept_and_sent_again()
     {
-        await using FakeZabbixServer server = await ServerAsync();
+        await using FakeProxyServer server = await ServerAsync();
         server.DropPages = 1;
         await using Running proxy = await StartAsync(server.Node);
         using ZabbixSender sender = proxy.Sender();
@@ -531,7 +531,7 @@ public sealed class ProxyTests
         Action<IZabbixActiveProxyBuilder> durable = proxy => proxy.UseEntityFrameworkStore(o => o.UseSqlite($"Data Source={file};Pooling=False"));
         try
         {
-            await using FakeZabbixServer server = await ServerAsync();
+            await using FakeProxyServer server = await ServerAsync();
             long inFlight;
             string crashed;
             server.RefusePages = int.MaxValue;                                               // nothing is acknowledged before the "crash"
@@ -611,9 +611,9 @@ public sealed class ProxyTests
     private const string AgentItemFields = "\"itemid\",\"type\",\"hostid\",\"key_\",\"status\",\"trapper_hosts\",\"allow_traps\",\"delay\"";
 
     // web-01 holds a trapper item (100) and an active agent item (101); web-02 is not monitored and holds one (102).
-    private static async Task<FakeZabbixServer> AgentServerAsync()
+    private static async Task<FakeProxyServer> AgentServerAsync()
     {
-        var server = new FakeZabbixServer { ItemFields = AgentItemFields };
+        var server = new FakeProxyServer { ItemFields = AgentItemFields };
         server.Configure("[10,\"web-01\",0],[11,\"web-02\",1]", "[100,2,10,\"cpu\",0,\"\",0,\"0\"],[101,7,10,\"agent.answer\",0,\"\",0,\"1s\"],[102,7,11,\"agent.off\",0,\"\",0,\"1s\"]");
         await server.StartAsync();
         return server;
@@ -640,7 +640,7 @@ public sealed class ProxyTests
     private static string Counts(JsonElement reply) => Info(reply)[..Info(reply).IndexOf("; seconds", StringComparison.Ordinal)];
 
     /// <summary>The uploaded history rows until <paramref name="count"/> of <paramref name="itemId"/> have arrived.</summary>
-    private static async Task<List<JsonElement>> UploadedAsync(FakeZabbixServer server, long itemId, int count)
+    private static async Task<List<JsonElement>> UploadedAsync(FakeProxyServer server, long itemId, int count)
     {
         var rows = new List<JsonElement>();
         while (rows.Count < count)
@@ -654,7 +654,7 @@ public sealed class ProxyTests
     [Fact]
     public async Task The_sdk_active_agent_s_values_reach_the_proxy_s_store_and_its_upload_by_item_id()
     {
-        await using FakeZabbixServer server = await AgentServerAsync();
+        await using FakeProxyServer server = await AgentServerAsync();
         await using Running proxy = await StartAsync(server.Node);
         var bound = (IPEndPoint)proxy.Proxy.Listener!.LocalEndPoints[0]!;
         var services = new ServiceCollection();
@@ -686,7 +686,7 @@ public sealed class ProxyTests
     [Fact]
     public async Task A_not_supported_agent_value_is_uploaded_with_its_state_and_its_reason_as_the_value()
     {
-        await using FakeZabbixServer server = await AgentServerAsync();
+        await using FakeProxyServer server = await AgentServerAsync();
         await using Running proxy = await StartAsync(server.Node);
 
         JsonElement reply = await ExchangeAsync(proxy, AgentData("""{"id":1,"itemid":101,"value":"Unsupported item key.","clock":1700000000,"ns":5,"state":1}"""));
@@ -701,7 +701,7 @@ public sealed class ProxyTests
     [Fact]
     public async Task Agent_data_ids_the_session_already_took_are_answered_failed_and_stored_once()
     {
-        await using FakeZabbixServer server = await AgentServerAsync();
+        await using FakeProxyServer server = await AgentServerAsync();
         await using Running proxy = await StartAsync(server.Node);
         static string Row(int id) => $$"""{"id":{{id}},"itemid":101,"value":"v{{id}}","clock":1700000000,"ns":{{id}}}""";
 
@@ -719,7 +719,7 @@ public sealed class ProxyTests
     [Fact]
     public async Task Agent_data_whose_last_id_is_behind_the_session_s_is_refused_and_logged_as_upstream_logs_it()
     {
-        await using FakeZabbixServer server = await AgentServerAsync();
+        await using FakeProxyServer server = await AgentServerAsync();
         await using Running proxy = await StartAsync(server.Node);
 
         await ExchangeAsync(proxy, AgentData("""{"id":5,"itemid":101,"value":"v5"}"""));
@@ -733,7 +733,7 @@ public sealed class ProxyTests
     [Fact]
     public async Task Agent_data_is_answered_at_the_frame_as_upstream_answers_it()
     {
-        await using FakeZabbixServer server = await AgentServerAsync();
+        await using FakeProxyServer server = await AgentServerAsync();
         await using Running proxy = await StartAsync(server.Node);
 
         JsonElement unknown = await ExchangeAsync(proxy, AgentData("""{"id":1,"itemid":101,"value":"1"}""", host: "nobody"));
@@ -752,7 +752,7 @@ public sealed class ProxyTests
     [Fact]
     public async Task Pre_4_4_agent_data_by_host_and_key_is_still_taken_by_an_active_item()
     {
-        await using FakeZabbixServer server = await AgentServerAsync();
+        await using FakeProxyServer server = await AgentServerAsync();
         await using Running proxy = await StartAsync(server.Node);
 
         JsonElement reply = await ExchangeAsync(proxy, """{"request":"agent data","data":[{"host":"web-01","key":"agent.answer","value":"7","clock":1700000000,"ns":0},{"host":"web-01","key":"cpu","value":"8"}]}""");

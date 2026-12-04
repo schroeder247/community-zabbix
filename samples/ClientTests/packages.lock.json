@@ -331,6 +331,13 @@
           "Microsoft.Extensions.Telemetry.Abstractions": "[10.10.0, )"
         }
       },
+      "Community.Zabbix.Testing": {
+        "type": "Project",
+        "dependencies": {
+          "Community.Zabbix.Proxy": "[1.0.0-alpha.1, )",
+          "Community.Zabbix.Sdk": "[1.0.0-alpha.1, )"
+        }
+      },
       "Community.Zabbix.Wire": {
         "type": "Project",
         "dependencies": {

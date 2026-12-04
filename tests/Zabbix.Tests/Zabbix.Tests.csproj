@@ -26,6 +26,8 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
     <ProjectReference Include="../../src/Zabbix.Agent.Storage.EntityFrameworkCore/Zabbix.Agent.Storage.EntityFrameworkCore.csproj" />
     <ProjectReference Include="../../src/Zabbix.Agent.Plugins/Zabbix.Agent.Plugins.csproj" />
     <ProjectReference Include="../../src/Zabbix.Agent.DotNet/Zabbix.Agent.DotNet.csproj" />
+    <!-- The fakes an application tests with: the repository's own tests use them, so every test that does tests them. -->
+    <ProjectReference Include="../../src/Zabbix.Testing/Zabbix.Testing.csproj" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
     <!-- The durable store runs on SQLite in every run (a throwaway file) and on PostgreSQL when ZABBIX_TEST_POSTGRES is set. -->
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />

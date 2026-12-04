@@ -17,7 +17,7 @@ public sealed partial class DesignConformanceTests
     private static readonly HashSet<string> OverloadedLibraries = new(StringComparer.Ordinal)
     {
         "Community.Zabbix.Abstractions", "Community.Zabbix.Api", "Community.Zabbix.Sdk", "Community.Zabbix.Wire", "Community.Zabbix.Proxy",
-        "Community.Zabbix.Agent.Storage.EntityFrameworkCore", "Community.Zabbix.Agent.Plugins", "Community.Zabbix.Agent.DotNet",
+        "Community.Zabbix.Agent.Storage.EntityFrameworkCore", "Community.Zabbix.Agent.Plugins", "Community.Zabbix.Agent.DotNet", "Community.Zabbix.Testing",
     };
 
     [Fact]

@@ -6,6 +6,7 @@ using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
+using Community.Zabbix.Testing;
 
 namespace Community.Zabbix.Tests;
 
@@ -111,8 +112,8 @@ public sealed class AdversarialJsonRpcEnvelopeTests
     public async Task A_count_refuses_a_lone_surrogate_as_the_get_does(int surrogate)
     {
         string lone = "web" + (char)surrogate;                                                  // built here: a lone surrogate does not survive test-case serialization
-        using ScriptedApi api = new ScriptedApi().On("host.get", "[]");
-        using Harness harness = TransportHarness.Build(api);
+        var api = new FakeZabbixApi().On("host.get", "[]");
+        using Harness harness = TransportHarness.Build(api.Handler());
         ZabbixClient client = harness.Provider.GetRequiredService<ZabbixClient>();
 
         await Assert.ThrowsAsync<ArgumentException>(() => client.Hosts.GetAsync(q => q.Tags = [new ZabbixTagFilter { Tag = lone }], TestContext.Current.CancellationToken));
@@ -125,11 +126,11 @@ public sealed class AdversarialJsonRpcEnvelopeTests
     [Fact]
     public async Task An_emulated_write_refuses_a_lone_surrogate_as_the_native_one_does()
     {
-        using ScriptedApi api = new ScriptedApi()
+        var api = new FakeZabbixApi()
             .On("apiinfo.version", "\"8.0.0\"")
             .On("template.get", """[{"templateid":"1","macros":[]}]""")
             .On("template.update", """{"templateids":["1"]}""");
-        using Harness harness = TransportHarness.Build(api);
+        using Harness harness = TransportHarness.Build(api.Handler());
         ZabbixClient client = harness.Provider.GetRequiredService<ZabbixClient>();
 
         await Assert.ThrowsAsync<ArgumentException>(() => client.Templates.MassUpdateAsync(new ZabbixTemplateMassUpdateRequest
@@ -138,7 +139,7 @@ public sealed class AdversarialJsonRpcEnvelopeTests
             Macros = [new ZabbixTemplateMassMacroRequest { Macro = "{$A}", Value = "x" + (char)0xD800 }],
         }, TestContext.Current.CancellationToken));
 
-        Assert.Equal(["apiinfo.version"], api.Calls.Select(call => call.Method));
+        Assert.Equal(["apiinfo.version"], api.Calls.Select(call => call.Method.Name));
     }
 
     [Theory]
@@ -224,8 +225,8 @@ public sealed class AdversarialJsonRpcEnvelopeTests
     [InlineData("7.0.31", false)]
     public async Task A_version_answered_without_its_patch_gates_as_its_major_and_minor(string answered, bool supported)
     {
-        using ScriptedApi api = new ScriptedApi().On("apiinfo.version", "\"" + answered + "\"").On("discoveryruleprototype.get", "[]");
-        using Harness harness = TransportHarness.Build(api);
+        var api = new FakeZabbixApi().On("apiinfo.version", "\"" + answered + "\"").On("discoveryruleprototype.get", "[]");
+        using Harness harness = TransportHarness.Build(api.Handler());
         ZabbixClient client = harness.Provider.GetRequiredService<ZabbixClient>();
 
         Exception? failure = await Record.ExceptionAsync(() => client.DiscoveryRulePrototypes.GetAsync(cancellationToken: TestContext.Current.CancellationToken));
@@ -242,8 +243,8 @@ public sealed class AdversarialJsonRpcEnvelopeTests
     [InlineData("null")]
     public async Task A_version_that_is_not_one_is_invalid_data_and_is_asked_again_next_time(string answered)
     {
-        using ScriptedApi api = new ScriptedApi().On("apiinfo.version", answered);
-        using Harness harness = TransportHarness.Build(api);
+        var api = new FakeZabbixApi().On("apiinfo.version", answered);
+        using Harness harness = TransportHarness.Build(api.Handler());
         ZabbixClient client = harness.Provider.GetRequiredService<ZabbixClient>();
 
         Exception first = await Assert.ThrowsAnyAsync<Exception>(() => client.GetApiVersionAsync(TestContext.Current.CancellationToken));
@@ -256,22 +257,22 @@ public sealed class AdversarialJsonRpcEnvelopeTests
     [Fact]
     public async Task A_method_the_server_s_version_does_not_have_is_refused_before_anything_but_the_version_is_sent()
     {
-        using ScriptedApi api = new ScriptedApi().On("apiinfo.version", "\"7.0.31\"");
-        using Harness harness = TransportHarness.Build(api);
+        var api = new FakeZabbixApi().On("apiinfo.version", "\"7.0.31\"");
+        using Harness harness = TransportHarness.Build(api.Handler());
         ZabbixClient client = harness.Provider.GetRequiredService<ZabbixClient>();
 
         ZabbixVersionException refused = await Assert.ThrowsAsync<ZabbixVersionException>(() => client.CepRules.GetAsync(cancellationToken: TestContext.Current.CancellationToken));
 
-        Assert.Equal(["apiinfo.version"], api.Calls.Select(call => call.Method));
+        Assert.Equal(["apiinfo.version"], api.Calls.Select(call => call.Method.Name));
         Assert.Equal("version_unsupported", Zabbix.Diagnostics.ZabbixErrorType.Of(refused));
     }
 
     [Fact]
     public async Task A_server_that_lies_about_its_version_answers_for_itself_with_its_own_refusal()
     {
-        using ScriptedApi api = new ScriptedApi().On("apiinfo.version", "\"8.0.0\"")
+        var api = new FakeZabbixApi().On("apiinfo.version", "\"8.0.0\"")
             .OnError("ceprule.get", -32601, "Method not found.", "Incorrect API ceprule.");
-        using Harness harness = TransportHarness.Build(api);
+        using Harness harness = TransportHarness.Build(api.Handler());
         ZabbixClient client = harness.Provider.GetRequiredService<ZabbixClient>();
 
         ZabbixApiException refused = await Assert.ThrowsAsync<ZabbixApiException>(() => client.CepRules.GetAsync(cancellationToken: TestContext.Current.CancellationToken));
@@ -282,8 +283,8 @@ public sealed class AdversarialJsonRpcEnvelopeTests
     [Fact]
     public async Task A_login_whose_session_is_not_text_is_a_failed_read_not_a_session()
     {
-        using ScriptedApi api = new ScriptedApi().On("user.login", "{\"userid\":\"1\",\"sessionid\":5,\"mfaid\":0}").On("host.get", "[]");
-        using Harness harness = TransportHarness.Build(api, token: null, configure: services => services.AddKeyedSingleton<ZabbixCredential>(Options.DefaultName, new ZabbixSessionCredential("Admin", "zabbix")));
+        var api = new FakeZabbixApi().On("user.login", "{\"userid\":\"1\",\"sessionid\":5,\"mfaid\":0}").On("host.get", "[]");
+        using Harness harness = TransportHarness.Build(api.Handler(), token: null, configure: services => services.AddKeyedSingleton<ZabbixCredential>(Options.DefaultName, new ZabbixSessionCredential("Admin", "zabbix")));
 
         Exception failure = await Assert.ThrowsAnyAsync<Exception>(() => CallAsync(harness));
 

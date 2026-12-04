@@ -2,6 +2,7 @@
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
+using Community.Zabbix.Testing;
 
 namespace Community.Zabbix.Tests;
 
@@ -12,11 +13,11 @@ namespace Community.Zabbix.Tests;
 /// </summary>
 public sealed class MassUpdateEmulationTests
 {
-    private static (ZabbixClient Server, ScriptedApi Api) Build(ScriptedApi api)
+    private static (ZabbixClient Server, FakeZabbixApi Api) Build(FakeZabbixApi api)
     {
         var services = new ServiceCollection();
         services.AddZabbixClient().Configure(options => { options.Endpoint = new Uri("https://zbx.example/api_jsonrpc.php"); options.ApiToken = "tok"; });
-        services.AddHttpClient(ZabbixHttp.GetClientName()).ConfigurePrimaryHttpMessageHandler(() => api);
+        services.AddZabbixClient().UseFakeApi(api);
         ServiceProvider provider = services.BuildValidated();
         return (provider.GetRequiredService<ZabbixClient>(), api);
     }
@@ -24,7 +25,7 @@ public sealed class MassUpdateEmulationTests
     [Fact]
     public async Task Hostgroup_massupdate_on_8_0_is_two_reads_then_one_write_in_that_order()
     {
-        using ScriptedApi api = new ScriptedApi()
+        var api = new FakeZabbixApi()
             .On("apiinfo.version", "\"8.0.0\"")
             .On("host.get", p => p.TryGetProperty("hostids", out _)
                 ? """[{"hostid":"1","hostgroups":[{"groupid":"7"}]}]"""
@@ -40,10 +41,10 @@ public sealed class MassUpdateEmulationTests
 
         // apiinfo.version is the transport's own version probe; what the composition itself sends is exactly these three,
         // in this order — the membership read by host id, the membership read by group id, then the one batched write.
-        Assert.Equal(["apiinfo.version", "host.get", "host.get", "host.update"], api.Calls.Select(c => c.Method));
-        JsonElement byHosts = api.Calls[1].Params;
+        Assert.Equal(["apiinfo.version", "host.get", "host.get", "host.update"], api.Calls.Select(c => c.Method.Name));
+        JsonElement byHosts = api.Calls[1].Parameters;
         Assert.Equal(["1"], byHosts.GetProperty("hostids").EnumerateArray().Select(e => e.GetString()));
-        JsonElement byGroups = api.Calls[2].Params;
+        JsonElement byGroups = api.Calls[2].Parameters;
         Assert.Equal(["5"], byGroups.GetProperty("groupids").EnumerateArray().Select(e => e.GetString()));
     }
 
@@ -52,7 +53,7 @@ public sealed class MassUpdateEmulationTests
     {
         // No named hosts: the by-hostids read has nothing to ask for and is skipped, so this is one read (by the
         // group's own members) and no write — the refusal is checked entirely against what that read found.
-        using ScriptedApi api = new ScriptedApi()
+        var api = new FakeZabbixApi()
             .On("apiinfo.version", "\"8.0.0\"")
             .On("host.get", """[{"hostid":"2","hostgroups":[{"groupid":"5"}]}]""");
         (ZabbixClient client, _) = Build(api);
@@ -69,14 +70,14 @@ public sealed class MassUpdateEmulationTests
         Assert.Equal("hostgroup.massupdate", refused.Method);
         Assert.Equal("Host \"2\" cannot be without host group.", refused.Detail);
 
-        Assert.Equal(["apiinfo.version", "host.get"], api.Calls.Select(c => c.Method));
+        Assert.Equal(["apiinfo.version", "host.get"], api.Calls.Select(c => c.Method.Name));
         Assert.Empty(api.ParamsOf("host.update"));
     }
 
     [Fact]
     public async Task Templategroup_massupdate_on_8_0_is_two_reads_then_one_write_in_that_order()
     {
-        using ScriptedApi api = new ScriptedApi()
+        var api = new FakeZabbixApi()
             .On("apiinfo.version", "\"8.0.0\"")
             .On("template.get", p => p.TryGetProperty("templateids", out _)
                 ? """[{"templateid":"1","templategroups":[{"groupid":"7"}]}]"""
@@ -90,17 +91,17 @@ public sealed class MassUpdateEmulationTests
             Templates = [new ZabbixTemplateGroupMassTemplateRequest { TemplateId = 1 }],
         }, TestContext.Current.CancellationToken);
 
-        Assert.Equal(["apiinfo.version", "template.get", "template.get", "template.update"], api.Calls.Select(c => c.Method));
-        JsonElement byTemplates = api.Calls[1].Params;
+        Assert.Equal(["apiinfo.version", "template.get", "template.get", "template.update"], api.Calls.Select(c => c.Method.Name));
+        JsonElement byTemplates = api.Calls[1].Parameters;
         Assert.Equal(["1"], byTemplates.GetProperty("templateids").EnumerateArray().Select(e => e.GetString()));
-        JsonElement byGroups = api.Calls[2].Params;
+        JsonElement byGroups = api.Calls[2].Parameters;
         Assert.Equal(["5"], byGroups.GetProperty("groupids").EnumerateArray().Select(e => e.GetString()));
     }
 
     [Fact]
     public async Task Templategroup_massupdate_refuses_a_template_left_without_a_group_before_the_write_is_sent()
     {
-        using ScriptedApi api = new ScriptedApi()
+        var api = new FakeZabbixApi()
             .On("apiinfo.version", "\"8.0.0\"")
             .On("template.get", """[{"templateid":"2","host":"linux","templategroups":[{"groupid":"5"}]}]""");
         (ZabbixClient client, _) = Build(api);
@@ -115,7 +116,7 @@ public sealed class MassUpdateEmulationTests
         Assert.Equal("templategroup.massupdate", refused.Method);
         Assert.Equal("Template \"linux\" cannot be without template group.", refused.Detail);
 
-        Assert.Equal(["apiinfo.version", "template.get"], api.Calls.Select(c => c.Method));
+        Assert.Equal(["apiinfo.version", "template.get"], api.Calls.Select(c => c.Method.Name));
         Assert.Empty(api.ParamsOf("template.update"));
     }
 
@@ -124,7 +125,7 @@ public sealed class MassUpdateEmulationTests
     {
         // No macros named: nothing to read, one write. template.update names the linked templates "templates" where
         // template.massupdate said "templates_link" (CTemplate.php 8.0).
-        using ScriptedApi api = new ScriptedApi()
+        var api = new FakeZabbixApi()
             .On("apiinfo.version", "\"8.0.0\"")
             .On("template.update", """{"templateids":["1","2"]}""");
         (ZabbixClient client, _) = Build(api);
@@ -137,7 +138,7 @@ public sealed class MassUpdateEmulationTests
         }, TestContext.Current.CancellationToken);
 
         Assert.Equal<ulong>([1, 2], ids);
-        Assert.Equal(["apiinfo.version", "template.update"], api.Calls.Select(c => c.Method));
+        Assert.Equal(["apiinfo.version", "template.update"], api.Calls.Select(c => c.Method.Name));
         JsonElement update = api.ParamsOf("template.update").Single();
         Assert.Equal(["1", "2"], update.EnumerateArray().Select(row => row.GetProperty("templateid").GetString()));
         Assert.All(update.EnumerateArray(), row =>
@@ -151,7 +152,7 @@ public sealed class MassUpdateEmulationTests
     [Fact]
     public async Task Template_massupdate_on_8_0_with_macros_reads_the_existing_macro_ids_first_and_attaches_them()
     {
-        using ScriptedApi api = new ScriptedApi()
+        var api = new FakeZabbixApi()
             .On("apiinfo.version", "\"8.0.0\"")
             .On("template.get", """[{"templateid":"1","macros":[{"hostmacroid":"91","macro":"{$A}"}]},{"templateid":"2","macros":[]}]""")
             .On("template.update", """{"templateids":["1","2"]}""");
@@ -163,8 +164,8 @@ public sealed class MassUpdateEmulationTests
             Macros = [new ZabbixTemplateMassMacroRequest { Macro = "{$A}", Value = "x" }],
         }, TestContext.Current.CancellationToken);
 
-        Assert.Equal(["apiinfo.version", "template.get", "template.update"], api.Calls.Select(c => c.Method));
-        Assert.Equal(["1", "2"], api.Calls[1].Params.GetProperty("templateids").EnumerateArray().Select(id => id.GetString()));
+        Assert.Equal(["apiinfo.version", "template.get", "template.update"], api.Calls.Select(c => c.Method.Name));
+        Assert.Equal(["1", "2"], api.Calls[1].Parameters.GetProperty("templateids").EnumerateArray().Select(id => id.GetString()));
         JsonElement update = api.ParamsOf("template.update").Single();
         Assert.Equal("91", update[0].GetProperty("macros")[0].GetProperty("hostmacroid").GetString());
         Assert.False(update[1].GetProperty("macros")[0].TryGetProperty("hostmacroid", out _));
@@ -174,7 +175,7 @@ public sealed class MassUpdateEmulationTests
     [Fact]
     public async Task Template_massupdate_is_sent_as_itself_where_the_server_has_it()
     {
-        using ScriptedApi api = new ScriptedApi().On("apiinfo.version", "\"7.4.15\"").On("template.massupdate", """{"templateids":["1"]}""");
+        var api = new FakeZabbixApi().On("apiinfo.version", "\"7.4.15\"").On("template.massupdate", """{"templateids":["1"]}""");
         (ZabbixClient client, _) = Build(api);
 
         IReadOnlyList<ulong> ids = await client.Templates.MassUpdateAsync(new ZabbixTemplateMassUpdateRequest

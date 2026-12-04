@@ -1,0 +1,230 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+using System.Globalization;
+using System.Net;
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Serialization.Metadata;
+
+namespace Community.Zabbix.Testing;
+
+/// <summary>
+/// Represents a Zabbix API that answers the API client by method, with the results and errors a test gives it, and
+/// records every call. <c>UseFakeApi</c> on the client's builder puts it where the client's connection would be.
+/// </summary>
+/// <remarks>
+/// <para>
+/// The fake answers at the HTTP layer, so the client's own serialization, version gate, retries and telemetry run as they
+/// do against a server. A result is written with <see cref="ZabbixJson.Options"/>, the contract the client reads the API
+/// with, so a record such as <see cref="ZabbixHost"/> arrives as <c>host.get</c> would send it.
+/// </para>
+/// <para>
+/// <c>apiinfo.version</c> answers the version the fake was made with, unless the test gives it another answer. A method
+/// the test gave no answer is answered as the server answers a method it doesn't have: error <c>-32601</c>.
+/// </para>
+/// </remarks>
+/// <example>
+/// <code language="csharp">
+/// var api = new FakeZabbixApi().Reply(ZabbixApiMethod.HostGet, new[] { new ZabbixHost { HostName = "web-01" } });
+/// await using ZabbixClient zabbix = ZabbixClient.CreateBuilder().UseFakeApi(api).Build();
+/// IReadOnlyList&lt;ZabbixHost&gt; hosts = await zabbix.Hosts.GetAsync(q =&gt; q.Output = [ZabbixHostFields.HostName]);
+/// </code>
+/// </example>
+public sealed class FakeZabbixApi
+{
+    private const int MethodNotFound = -32601;
+
+    private static readonly ZabbixApiMethod s_version = new("apiinfo.version");
+
+    private readonly Lock _gate = new();
+    private readonly Dictionary<ZabbixApiMethod, Func<JsonElement, string>> _replies = [];
+    private readonly List<ZabbixApiCall> _calls = [];
+
+    /// <summary>Initializes a fake of the newest Zabbix version the SDK describes.</summary>
+    public FakeZabbixApi()
+        : this(Newest())
+    {
+    }
+
+    /// <summary>Initializes a fake of a Zabbix version.</summary>
+    /// <param name="version">The version <c>apiinfo.version</c> answers, such as <c>new Version(7, 0, 32)</c>.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="version"/> is <see langword="null"/>.</exception>
+    public FakeZabbixApi(Version version)
+    {
+        ArgumentNullException.ThrowIfNull(version);
+        string text = string.Create(CultureInfo.InvariantCulture, $"{version.Major}.{version.Minor}.{Math.Max(version.Build, 0)}");
+        _replies[s_version] = _ => Result(text, Writer(typeof(string)));
+    }
+
+    /// <summary>Gets every call the fake was sent, in order: its method and its parameters.</summary>
+    /// <value>A copy, taken when it's read.</value>
+    public IReadOnlyList<ZabbixApiCall> Calls
+    {
+        get
+        {
+            lock (_gate) return [.. _calls];
+        }
+    }
+
+    /// <summary>Answers <paramref name="method"/> with <paramref name="result"/>, from now on.</summary>
+    /// <typeparam name="TResult">The result's type: a type of the API model, such as <c>ZabbixHost[]</c>, or a <see cref="JsonElement"/>.</typeparam>
+    /// <param name="method">The API method.</param>
+    /// <param name="result">The result, written as the API client reads it.</param>
+    /// <returns>The fake.</returns>
+    /// <exception cref="ArgumentException"><paramref name="method"/> is the default value.</exception>
+    /// <exception cref="NotSupportedException"><typeparamref name="TResult"/> isn't a type <see cref="ZabbixJson.Options"/> can write.</exception>
+    public FakeZabbixApi Reply<TResult>(ZabbixApiMethod method, TResult result)
+    {
+        ThrowIfDefault(method);
+        string written = Result(result, Writer(typeof(TResult)));
+        return Set(method, _ => written);
+    }
+
+    /// <summary>Answers <paramref name="method"/> with what <paramref name="result"/> makes of each call's parameters, from now on.</summary>
+    /// <typeparam name="TResult">The result's type: a type of the API model, such as <c>ZabbixHost[]</c>, or a <see cref="JsonElement"/>.</typeparam>
+    /// <param name="method">The API method.</param>
+    /// <param name="result">Makes the result from the call's <c>params</c>, once for each call.</param>
+    /// <returns>The fake.</returns>
+    /// <exception cref="ArgumentException"><paramref name="method"/> is the default value.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="result"/> is <see langword="null"/>.</exception>
+    /// <exception cref="NotSupportedException"><typeparamref name="TResult"/> isn't a type <see cref="ZabbixJson.Options"/> can write.</exception>
+    public FakeZabbixApi Reply<TResult>(ZabbixApiMethod method, Func<JsonElement, TResult> result)
+    {
+        ThrowIfDefault(method);
+        ArgumentNullException.ThrowIfNull(result);
+        Action<Utf8JsonWriter, object?> writer = Writer(typeof(TResult));
+        return Set(method, parameters => Result(result(parameters), writer));
+    }
+
+    /// <summary>Answers <paramref name="method"/> with an error, as the server writes one, from now on.</summary>
+    /// <param name="method">The API method.</param>
+    /// <param name="code">The error's code, such as <c>-32500</c> for an application error.</param>
+    /// <param name="message">The error's message, such as <c>Application error.</c>.</param>
+    /// <returns>The fake.</returns>
+    /// <exception cref="ArgumentException"><paramref name="method"/> is the default value.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="message"/> is <see langword="null"/>.</exception>
+    public FakeZabbixApi ReplyError(ZabbixApiMethod method, int code, string message)
+        => ReplyError(method, code, message, null);
+
+    /// <summary>Answers <paramref name="method"/> with an error, as the server writes one, from now on.</summary>
+    /// <param name="method">The API method.</param>
+    /// <param name="code">The error's code, such as <c>-32500</c> for an application error.</param>
+    /// <param name="message">The error's message, such as <c>Application error.</c>.</param>
+    /// <param name="data">The error's detail, such as <c>No permissions to referred object or it does not exist!</c>; none when <see langword="null"/>.</param>
+    /// <returns>The fake.</returns>
+    /// <exception cref="ArgumentException"><paramref name="method"/> is the default value.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="message"/> is <see langword="null"/>.</exception>
+    public FakeZabbixApi ReplyError(ZabbixApiMethod method, int code, string message, string? data)
+    {
+        ThrowIfDefault(method);
+        ArgumentNullException.ThrowIfNull(message);
+        string written = Error(code, message, data);
+        return Set(method, _ => written);
+    }
+
+    /// <summary>Answers one JSON-RPC request body, and records it.</summary>
+    internal string Answer(string body)
+    {
+        using JsonDocument request = JsonDocument.Parse(body);
+        JsonElement root = request.RootElement;
+        string name = root.TryGetProperty("method", out JsonElement method) && method.ValueKind == JsonValueKind.String ? method.GetString() ?? string.Empty : string.Empty;
+        string id = root.TryGetProperty("id", out JsonElement identifier) ? identifier.GetRawText() : "null";
+        JsonElement parameters = root.TryGetProperty("params", out JsonElement given) ? given.Clone() : default;
+
+        string member;
+        if (ZabbixApiMethod.TryParse(name, out ZabbixApiMethod called))
+        {
+            Func<JsonElement, string>? reply;
+            lock (_gate)
+            {
+                _calls.Add(new ZabbixApiCall { Method = called, Parameters = parameters });
+                _replies.TryGetValue(called, out reply);
+            }
+            member = reply is null ? NotFound(name) : reply(parameters);
+        }
+        else
+        {
+            member = NotFound(name);
+        }
+
+        return "{\"jsonrpc\":\"2.0\"," + member + ",\"id\":" + id + "}";
+    }
+
+    private FakeZabbixApi Set(ZabbixApiMethod method, Func<JsonElement, string> reply)
+    {
+        lock (_gate) _replies[method] = reply;
+        return this;
+    }
+
+    private static string Result(object? result, Action<Utf8JsonWriter, object?> write)
+    {
+        using var buffer = new MemoryStream();
+        using (var writer = new Utf8JsonWriter(buffer)) write(writer, result);
+        return "\"result\":" + Encoding.UTF8.GetString(buffer.ToArray());
+    }
+
+    // How a result of the type is written: by the contract's own metadata, or, for an array the contract has no entry for
+    // (it lists the API's records and its lists, not every array of them), element by element with the element's. Anything
+    // else fails with the serializer's own exception.
+    private static Action<Utf8JsonWriter, object?> Writer(Type type)
+    {
+        if (ZabbixJson.Options.TryGetTypeInfo(type, out JsonTypeInfo? info)) return (writer, value) => JsonSerializer.Serialize(writer, value, info);
+        if (type.IsSZArray && type.GetElementType() is { } element && ZabbixJson.Options.TryGetTypeInfo(element, out JsonTypeInfo? item))
+        {
+            return (writer, value) =>
+            {
+                if (value is not Array array) { writer.WriteNullValue(); return; }
+                writer.WriteStartArray();
+                foreach (object? one in array) JsonSerializer.Serialize(writer, one, item);
+                writer.WriteEndArray();
+            };
+        }
+
+        JsonTypeInfo unknown = ZabbixJson.Options.GetTypeInfo(type);                     // throws NotSupportedException
+        return (writer, value) => JsonSerializer.Serialize(writer, value, unknown);
+    }
+
+    // The server's own error for a method its router doesn't know (CApiServiceFactory, "Incorrect method").
+    private static string NotFound(string method) => Error(MethodNotFound, "Method not found.", $"Incorrect method \"{method}\".");
+
+    private static string Error(int code, string message, string? data)
+    {
+        using var buffer = new MemoryStream();
+        using (var writer = new Utf8JsonWriter(buffer))
+        {
+            writer.WriteStartObject();
+            writer.WriteNumber("code", code);
+            writer.WriteString("message", message);
+            if (data is not null) writer.WriteString("data", data);
+            writer.WriteEndObject();
+        }
+
+        return "\"error\":" + Encoding.UTF8.GetString(buffer.ToArray());
+    }
+
+    private static void ThrowIfDefault(ZabbixApiMethod method)
+    {
+        if (method.Name.Length == 0) throw new ArgumentException("The method is the default value, which names no method.", nameof(method));
+    }
+
+    // The newest version a method of the SDK's table appears in: the newest the SDK describes.
+    private static Version Newest()
+    {
+        Version? newest = ZabbixApiMethods.All.Values.Select(method => method.Since).Max();
+        return newest is null ? new Version(7, 0, 0) : new Version(newest.Major, newest.Minor, 0);
+    }
+
+    /// <summary>The handler <c>UseFakeApi</c> gives the client: every request is answered here, and nothing reaches a network.</summary>
+    internal sealed class Handler(FakeZabbixApi api) : HttpMessageHandler
+    {
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            string body = request.Content is null ? "{}" : await request.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+            return new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                RequestMessage = request,
+                Content = new StringContent(api.Answer(body), Encoding.UTF8, "application/json"),
+            };
+        }
+    }
+}

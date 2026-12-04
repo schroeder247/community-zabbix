@@ -336,6 +336,8 @@ whose meter listener reads the agent's own process, and TraceEvent for the sessi
 libraries. It speaks every command to a diagnostics port itself, a Windows pipe at the identification level, and bans
 Microsoft's diagnostics client, which TraceEvent brings; it isn't AOT-compatible, so an agent that doesn't read other
 processes leaves it out.
+`Zabbix.Testing` holds the fakes an application tests with ([ADR 0022](../adr/0022-testing.md)): it takes `Zabbix.Sdk` and
+`Zabbix.Proxy` through their public API alone, no package grants it internals, and it takes no test framework.
 `DesignConformanceTests.Dependencies` holds the policy.
 
 ```

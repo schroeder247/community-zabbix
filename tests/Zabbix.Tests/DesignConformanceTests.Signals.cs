@@ -7,6 +7,7 @@ using Community.Zabbix.Tests.Conformance;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.Extensions.DependencyInjection;
+using Community.Zabbix.Testing;
 
 namespace Community.Zabbix.Tests;
 
@@ -64,8 +65,8 @@ public sealed partial class DesignConformanceTests
         var services = new ServiceCollection();
         services.AddSingleton<TimeProvider>(new Microsoft.Extensions.Time.Testing.FakeTimeProvider(DateTimeOffset.FromUnixTimeSeconds(1_700_000_000)));
         services.AddZabbixClient().Configure(options => { options.Endpoint = new Uri("https://zbx.example/api_jsonrpc.php"); options.ApiToken = "tok"; });
-        using ScriptedApi api = new ScriptedApi().On("item.get", "[]");
-        services.AddHttpClient(ZabbixHttp.GetClientName()).ConfigurePrimaryHttpMessageHandler(() => api);
+        var api = new FakeZabbixApi().On("item.get", "[]");
+        services.AddZabbixClient().UseFakeApi(api);
         await using ServiceProvider provider = services.BuildValidated();
         await using IZabbixWatcher watcher = provider.GetRequiredService<ZabbixClient>()
             .Watch(new ZabbixWatchPlan(TimeSpan.FromMinutes(1)));

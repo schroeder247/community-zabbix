@@ -3,9 +3,9 @@
 using System.Diagnostics.Metrics;
 using System.Net;
 using System.Text;
-using System.Threading.Channels;
 using Community.Zabbix.Diagnostics;
 using Community.Zabbix.Listening;
+using Community.Zabbix.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.Metrics.Testing;
 using Microsoft.Extensions.Logging;
@@ -14,8 +14,9 @@ using Microsoft.Extensions.Time.Testing;
 namespace ClientTests;
 
 /// <summary>
-/// An agent against a server of the test's: a <see cref="ZabbixListener"/> on a loopback port, answering as a trapper. The
-/// agent runs on a clock the test moves, and the test reads what it logged and counted.
+/// An agent against a server of the test's on a loopback port: the testing package's <see cref="FakeZabbixServer"/>, which
+/// answers as a trapper and records what it took, or a <see cref="ZabbixListener"/> that answers as the test says. The agent
+/// runs on a clock the test moves, and the test reads what it logged and counted.
 /// </summary>
 public sealed class AgentTests
 {
@@ -25,28 +26,25 @@ public sealed class AgentTests
     public async Task The_agent_sends_the_busy_count_each_minute_and_counts_it_delivered()
     {
         CancellationToken cancellationToken = TestContext.Current.CancellationToken;
-        Channel<ZabbixValue> received = Channel.CreateUnbounded<ZabbixValue>();
-        var trapper = new ZabbixTrapper(received.Writer);
-        await using ZabbixListener server = Loopback(trapper.Handler.Invoke);
+        await using var server = new FakeZabbixServer();
         await server.StartAsync(cancellationToken);
         await using ServiceProvider services = Services();
         using var values = new MetricCollector<long>(services.GetRequiredService<IMeterFactory>(), ZabbixTelemetryNames.Agent, "zabbix.agent.values");
         var time = new FakeTimeProvider();
         long busy = 2;
 
-        await using ZabbixPushAgent agent = Agent(server, () => busy, time, services);
+        await using ZabbixPushAgent agent = Agent(server.EndPoint, () => busy, time, services);
         await agent.StartAsync(cancellationToken);
 
-        // A poll collects when the agent starts, then every minute of its clock.
-        ZabbixValue first = await received.Reader.ReadAsync(cancellationToken);
+        // A poll collects when the agent starts, then every minute of its clock. A value counted delivered is one the
+        // server answered, so it has it.
         await values.WaitForMeasurementsAsync(1, cancellationToken);
         busy = 3;
         time.Advance(TimeSpan.FromMinutes(1));
-        ZabbixValue second = await received.Reader.ReadAsync(cancellationToken);
         await values.WaitForMeasurementsAsync(2, cancellationToken);
 
-        Assert.Equal(("web-01", "app.busy.hosts", "2"), (first.HostName, first.Key.Name, first.Value));
-        Assert.Equal("3", second.Value);
+        Assert.Equal([("web-01", "app.busy.hosts", "2"), ("web-01", "app.busy.hosts", "3")],
+            server.Received.Select(value => (value.HostName, value.Key.Name, value.Value)));
         Assert.All(values.GetMeasurementSnapshot(), measurement => Assert.Equal("delivered", measurement.Tags["zabbix.agent.delivery.outcome"]));
     }
 
@@ -59,7 +57,8 @@ public sealed class AgentTests
         await using ServiceProvider services = Services();
         using var values = new MetricCollector<long>(services.GetRequiredService<IMeterFactory>(), ZabbixTelemetryNames.Agent, "zabbix.agent.values");
 
-        await using ZabbixPushAgent agent = Agent(server, () => 2, new FakeTimeProvider(), services);
+        var bound = (IPEndPoint)server.LocalEndPoints[0];
+        await using ZabbixPushAgent agent = Agent(new DnsEndPoint(bound.Address.ToString(), bound.Port), () => 2, new FakeTimeProvider(), services);
         await agent.StartAsync(cancellationToken);
         await values.WaitForMeasurementsAsync(1, cancellationToken);
 
@@ -69,10 +68,9 @@ public sealed class AgentTests
     }
 
     /// <summary>The application's agent, given the test's clock, logging and meters.</summary>
-    private static ZabbixPushAgent Agent(ZabbixListener server, Func<long> busyCount, TimeProvider time, IServiceProvider services)
+    private static ZabbixPushAgent Agent(DnsEndPoint server, Func<long> busyCount, TimeProvider time, IServiceProvider services)
     {
-        var bound = (IPEndPoint)server.LocalEndPoints[0];
-        return HostReport.Agent("web-01", new DnsEndPoint(bound.Address.ToString(), bound.Port), busyCount)
+        return HostReport.Agent("web-01", server, busyCount)
             // A batch of one goes as soon as it's collected, so only the polls wait on the clock.
             .Configure(options => options.Send.BatchSize = 1)
             .UseTimeProvider(time)

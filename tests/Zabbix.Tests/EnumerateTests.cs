@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
+using Community.Zabbix.Testing;
 
 namespace Community.Zabbix.Tests;
 
@@ -19,19 +20,20 @@ public sealed class EnumerateTests
 
     private static CancellationToken Cancel => TestContext.Current.CancellationToken;
 
-    private sealed record Api(ZabbixClient Zabbix, ScriptedApi Script, ServiceProvider Provider) : IDisposable
+    private sealed record Api(ZabbixClient Zabbix, FakeZabbixApi Script, ServiceProvider Provider) : IDisposable
     {
         public void Dispose() => Provider.Dispose();
     }
 
-    private static Api Build(Func<ScriptedApi, ScriptedApi> script)
+    private static Api Build(Func<FakeZabbixApi, FakeZabbixApi> script)
     {
         var services = new ServiceCollection();
-        services.AddSingleton(_ => script(new ScriptedApi()));
+        FakeZabbixApi fake = script(new FakeZabbixApi());
+        services.AddSingleton(fake);
         services.AddZabbixClient().Configure(options => { options.Endpoint = new Uri("https://zbx.example/api_jsonrpc.php"); options.ApiToken = "tok"; });
-        services.AddHttpClient(ZabbixHttp.GetClientName()).ConfigurePrimaryHttpMessageHandler(provider => provider.GetRequiredService<ScriptedApi>());
+        services.AddZabbixClient().UseFakeApi(fake);
         ServiceProvider provider = services.BuildValidated();
-        return new Api(provider.GetRequiredService<ZabbixClient>(), provider.GetRequiredService<ScriptedApi>(), provider);
+        return new Api(provider.GetRequiredService<ZabbixClient>(), provider.GetRequiredService<FakeZabbixApi>(), provider);
     }
 
     private static long? Number(JsonElement parameters, string name)

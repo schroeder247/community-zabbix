@@ -2,6 +2,7 @@
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
+using Community.Zabbix.Testing;
 
 namespace Community.Zabbix.Tests;
 
@@ -15,11 +16,11 @@ public sealed class AdversarialApiTests
 {
     private const long S = 1_700_000_100;
 
-    private static (ZabbixClient Server, ServiceProvider Provider) Build(ScriptedApi api)
+    private static (ZabbixClient Server, ServiceProvider Provider) Build(FakeZabbixApi api)
     {
         var services = new ServiceCollection();
         services.AddZabbixClient().Configure(options => { options.Endpoint = new Uri("https://zbx.example/api_jsonrpc.php"); options.ApiToken = "tok"; });
-        services.AddHttpClient(ZabbixHttp.GetClientName()).ConfigurePrimaryHttpMessageHandler(() => api);
+        services.AddZabbixClient().UseFakeApi(api);
         ServiceProvider provider = services.BuildValidated();
         return (provider.GetRequiredService<ZabbixClient>(), provider);
     }
@@ -31,7 +32,7 @@ public sealed class AdversarialApiTests
     [InlineData("""{"hostid":"1"}""")]                                                            // a reply that is not rows
     public async Task A_malformed_macro_read_in_the_8_0_host_mass_update_is_invalid_data_not_not_found(string reply)
     {
-        using ScriptedApi api = new ScriptedApi().On("apiinfo.version", "\"8.0.0\"").On("host.get", reply).On("host.update", """{"hostids":["1"]}""");
+        var api = new FakeZabbixApi().On("apiinfo.version", "\"8.0.0\"").On("host.get", reply).On("host.update", """{"hostids":["1"]}""");
         (ZabbixClient client, ServiceProvider provider) = Build(api);
         using ServiceProvider owned = provider;
 
@@ -48,7 +49,7 @@ public sealed class AdversarialApiTests
     [Fact]
     public async Task A_replaced_interface_read_back_without_its_id_is_invalid_data_not_an_empty_id()
     {
-        using ScriptedApi api = new ScriptedApi().On("apiinfo.version", "\"8.0.0\"").On("host.update", """{"hostids":["10"]}""")
+        var api = new FakeZabbixApi().On("apiinfo.version", "\"8.0.0\"").On("host.update", """{"hostids":["10"]}""")
             .On("hostinterface.get", """[{"interfaceid":"31"},{"type":"1"}]""");
         (ZabbixClient client, ServiceProvider provider) = Build(api);
         using ServiceProvider owned = provider;
@@ -66,7 +67,7 @@ public sealed class AdversarialApiTests
     public async Task A_history_row_the_read_did_not_ask_for_is_invalid_data(string rows)
     {
         const string Items = """[{"itemid":"1","hostid":"10","key_":"cpu","name":"CPU","delay":"30s","value_type":"0","lastvalue":"1","lastclock":"1700000000","lastns":"0","hosts":[{"hostid":"10","host":"web-01"}]}]""";
-        using ScriptedApi api = new ScriptedApi().On("apiinfo.version", "\"7.0.0\"").On("item.get", Items)
+        var api = new FakeZabbixApi().On("apiinfo.version", "\"7.0.0\"").On("item.get", Items)
             .On("history.get", parameters => parameters.GetProperty("time_from").GetInt64() <= S ? rows : "[]");
         (ZabbixClient client, ServiceProvider provider) = Build(api);
         using ServiceProvider owned = provider;

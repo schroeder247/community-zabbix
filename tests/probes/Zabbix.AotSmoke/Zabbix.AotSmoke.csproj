@@ -27,6 +27,7 @@
     <ProjectReference Include="../../../src/Zabbix.Wire/Zabbix.Wire.csproj" />
     <ProjectReference Include="../../../src/Zabbix.Agent/Zabbix.Agent.csproj" />
     <ProjectReference Include="../../../src/Zabbix.Proxy/Zabbix.Proxy.csproj" />
+    <ProjectReference Include="../../../src/Zabbix.Testing/Zabbix.Testing.csproj" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
   </ItemGroup>
   <ItemGroup>
@@ -35,6 +36,7 @@
     <TrimmerRootAssembly Include="Community.Zabbix.Api" />
     <TrimmerRootAssembly Include="Community.Zabbix.Proxy" />
     <TrimmerRootAssembly Include="Community.Zabbix.Sdk" />
+    <TrimmerRootAssembly Include="Community.Zabbix.Testing" />
     <TrimmerRootAssembly Include="Community.Zabbix.Wire" />
   </ItemGroup>
 </Project>

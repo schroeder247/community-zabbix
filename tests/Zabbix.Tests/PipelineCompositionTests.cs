@@ -15,6 +15,7 @@ using Microsoft.Extensions.Diagnostics.Metrics.Testing;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Testing;
 using Microsoft.Extensions.Time.Testing;
+using Community.Zabbix.Testing;
 
 namespace Community.Zabbix.Tests;
 
@@ -42,7 +43,7 @@ public sealed class PipelineCompositionTests
         """;
 
     private sealed record Composed<T>(ServiceProvider Provider, FakeLogCollector Logs) : IDisposable
-        where T : HttpMessageHandler
+        where T : class
     {
         public ZabbixClient Server => Provider.GetRequiredService<ZabbixClient>();
 
@@ -53,14 +54,14 @@ public sealed class PipelineCompositionTests
 
     /// <summary>A server over the API double <paramref name="api"/> makes; the container owns the double.</summary>
     private static Composed<T> Build<T>(Func<T> api, TimeProvider? time = null)
-        where T : HttpMessageHandler
+        where T : class
     {
         var services = new ServiceCollection();
         if (time is not null) services.AddSingleton(time);
         services.AddSingleton(_ => api());
         services.AddFakeLogging().AddLogging(logging => logging.SetMinimumLevel(LogLevel.Trace));
         services.AddZabbixClient().Configure(options => { options.Endpoint = new Uri("https://zbx.example/api_jsonrpc.php"); options.ApiToken = "tok"; });
-        services.AddHttpClient(ZabbixHttp.GetClientName()).ConfigurePrimaryHttpMessageHandler(provider => provider.GetRequiredService<T>());
+        services.AddHttpClient(ZabbixHttp.GetClientName()).ConfigurePrimaryHttpMessageHandler(provider => provider.GetRequiredService<T>() switch { FakeZabbixApi fake => fake.Handler(), var handler => (HttpMessageHandler)(object)handler });
         ServiceProvider provider = services.BuildValidated();
         return new Composed<T>(provider, provider.GetFakeLogCollector());
     }
@@ -130,7 +131,7 @@ public sealed class PipelineCompositionTests
         var time = new FakeTimeProvider(DateTimeOffset.FromUnixTimeSeconds(T0 + 5));
         var history = new FakeHistory();
         for (int n = 1; n <= 6; n++) history.Add("1", ZabbixItemValueType.Float, T0 + n * 10, 0, n.ToString(CultureInfo.InvariantCulture));
-        using Composed<ScriptedApi> composed = Build(() => new ScriptedApi().On("item.get", NeverCollected).On("history.get", history.Answer), time);   // no seeded value: six in, six out
+        using Composed<FakeZabbixApi> composed = Build(() => new FakeZabbixApi().On("item.get", NeverCollected).On("history.get", history.Answer), time);   // no seeded value: six in, six out
         IMeterFactory meters = composed.Provider.GetRequiredService<IMeterFactory>();
         using var polls = new MetricCollector<long>(meters, ZabbixTelemetryNames.Tree, ZabbixTreeTelemetry.WatcherPolls);
         (int port, Task<int> received) = MockTrapper.Collect(6);
@@ -226,7 +227,7 @@ public sealed class PipelineCompositionTests
     {
         var time = new FakeTimeProvider(DateTimeOffset.FromUnixTimeSeconds(T0 + 5));
         var history = new FakeHistory().Add("1", ZabbixItemValueType.Float, T0 + 10, 0, "1").Add("1", ZabbixItemValueType.Float, T0 + 20, 0, "2");
-        using Composed<ScriptedApi> composed = Build(() => new ScriptedApi().On("item.get", Item).On("history.get", history.Answer), time);
+        using Composed<FakeZabbixApi> composed = Build(() => new FakeZabbixApi().On("item.get", Item).On("history.get", history.Answer), time);
         using var polls = new MetricCollector<long>(composed.Provider.GetRequiredService<IMeterFactory>(), ZabbixTelemetryNames.Tree, ZabbixTreeTelemetry.WatcherPolls);
         await using IZabbixWatcher watcher = composed.Server.Hosts["web-01"].Watch(new ZabbixWatchPlan(TimeSpan.FromSeconds(10)));
         using var leaving = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
@@ -259,7 +260,7 @@ public sealed class PipelineCompositionTests
     [Fact]
     public async Task A_disposed_server_refuses_a_new_watch()
     {
-        using Composed<ScriptedApi> composed = Build(() => new ScriptedApi().On("item.get", Item).On("history.get", "[]"));
+        using Composed<FakeZabbixApi> composed = Build(() => new FakeZabbixApi().On("item.get", Item).On("history.get", "[]"));
         ZabbixClient client = composed.Server;
 
         await composed.Provider.DisposeAsync();                                                       // the container that shares the client
@@ -270,7 +271,7 @@ public sealed class PipelineCompositionTests
     [Fact]
     public async Task A_null_result_where_a_list_is_expected_is_an_invalid_response_on_every_signal()
     {
-        using Composed<ScriptedApi> composed = Build(() => new ScriptedApi().On("host.get", "null"));
+        using Composed<FakeZabbixApi> composed = Build(() => new FakeZabbixApi().On("host.get", "null"));
 
         JsonException failure = await Assert.ThrowsAsync<JsonException>(() => composed.Server.Hosts.GetAsync(cancellationToken: TestContext.Current.CancellationToken));
 
@@ -281,8 +282,8 @@ public sealed class PipelineCompositionTests
     [Fact]
     public async Task An_empty_first_page_ends_a_history_read_with_one_request_per_value_type()
     {
-        using Composed<ScriptedApi> composed = Build(() => new ScriptedApi().On("item.get", TwoTypes).On("history.get", "[]"));
-        ScriptedApi api = composed.Api;
+        using Composed<FakeZabbixApi> composed = Build(() => new FakeZabbixApi().On("item.get", TwoTypes).On("history.get", "[]"));
+        FakeZabbixApi api = composed.Api;
 
         List<ZabbixValue> values = await composed.Server.Hosts["web-01"].GetHistoryAsync(DateTimeOffset.FromUnixTimeSeconds(T0), cancellationToken: TestContext.Current.CancellationToken)
             .ToListAsync(TestContext.Current.CancellationToken);

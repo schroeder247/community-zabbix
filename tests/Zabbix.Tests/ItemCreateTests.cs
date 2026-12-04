@@ -2,6 +2,7 @@
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
+using Community.Zabbix.Testing;
 
 namespace Community.Zabbix.Tests;
 
@@ -12,7 +13,7 @@ namespace Community.Zabbix.Tests;
 /// </summary>
 public sealed class ItemCreateTests
 {
-    private sealed record Fluent(ZabbixClient Zabbix, ScriptedApi Api, ServiceProvider Provider) : IDisposable
+    private sealed record Fluent(ZabbixClient Zabbix, FakeZabbixApi Api, ServiceProvider Provider) : IDisposable
     {
         public void Dispose() => Provider.Dispose();
     }
@@ -20,11 +21,12 @@ public sealed class ItemCreateTests
     private static Fluent Build()
     {
         var services = new ServiceCollection();
-        services.AddSingleton(_ => new ScriptedApi().On("item.create", """{"itemids":["501"]}"""));
+        FakeZabbixApi fake = new FakeZabbixApi().On("item.create", """{"itemids":["501"]}""");
+        services.AddSingleton(fake);
         services.AddZabbixClient().Configure(options => { options.Endpoint = new Uri("https://zbx.example/api_jsonrpc.php"); options.ApiToken = "tok"; });
-        services.AddHttpClient(ZabbixHttp.GetClientName()).ConfigurePrimaryHttpMessageHandler(provider => provider.GetRequiredService<ScriptedApi>());
+        services.AddZabbixClient().UseFakeApi(fake);
         ServiceProvider provider = services.BuildValidated();
-        return new Fluent(provider.GetRequiredService<ZabbixClient>(), provider.GetRequiredService<ScriptedApi>(), provider);
+        return new Fluent(provider.GetRequiredService<ZabbixClient>(), provider.GetRequiredService<FakeZabbixApi>(), provider);
     }
 
     // The value type item.create carries, as the wire number.

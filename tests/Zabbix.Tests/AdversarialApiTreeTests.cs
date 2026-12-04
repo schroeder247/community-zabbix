@@ -7,6 +7,7 @@ using Community.Zabbix.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.Metrics.Testing;
 using Microsoft.Extensions.Time.Testing;
+using Community.Zabbix.Testing;
 
 namespace Community.Zabbix.Tests;
 
@@ -42,13 +43,13 @@ public sealed class AdversarialApiTreeTests
         }
     }
 
-    private static Harness Build(ScriptedApi api)
+    private static Harness Build(FakeZabbixApi api)
     {
         var time = new FakeTimeProvider(DateTimeOffset.FromUnixTimeSeconds(T0 + 5));
         var services = new ServiceCollection();
         services.AddSingleton<TimeProvider>(time);
         services.AddZabbixClient().Configure(options => { options.Endpoint = new Uri("https://zbx.example/api_jsonrpc.php"); options.ApiToken = "tok"; });
-        services.AddHttpClient(ZabbixHttp.GetClientName()).ConfigurePrimaryHttpMessageHandler(() => api);
+        services.AddZabbixClient().UseFakeApi(api);
         ServiceProvider provider = services.BuildValidated();
         return new Harness
         {
@@ -64,7 +65,7 @@ public sealed class AdversarialApiTreeTests
     [Fact]
     public async Task A_watch_over_a_host_with_no_items_polls_and_holds_nothing()
     {
-        using ScriptedApi api = new ScriptedApi().On("apiinfo.version", "\"7.0.0\"").On("item.get", "[]").On("host.get", """[{"hostid":"10"}]""").On("history.get", "[]");
+        var api = new FakeZabbixApi().On("apiinfo.version", "\"7.0.0\"").On("item.get", "[]").On("host.get", """[{"hostid":"10"}]""").On("history.get", "[]");
         using Harness harness = Build(api);
         await using IZabbixWatcher watcher = harness.Server.Hosts["empty-01"].Watch(new ZabbixWatchPlan(TimeSpan.FromSeconds(30)));
 
@@ -81,7 +82,7 @@ public sealed class AdversarialApiTreeTests
     public async Task An_item_that_disappears_between_refreshes_leaves_the_current_view()
     {
         int refreshes = 0;
-        using ScriptedApi api = new ScriptedApi().On("apiinfo.version", "\"7.0.0\"")
+        var api = new FakeZabbixApi().On("apiinfo.version", "\"7.0.0\"")
             .On("item.get", _ => Interlocked.Increment(ref refreshes) == 1 ? $"[{Item("1", "a")},{Item("2", "b")}]" : $"[{Item("1", "a")}]")
             .On("history.get", "[]");
         using Harness harness = Build(api);
@@ -100,7 +101,7 @@ public sealed class AdversarialApiTreeTests
     {
         string History(JsonElement parameters)
             => parameters.GetProperty("time_from").GetInt64() <= T0 + 10 ? $$"""[{"itemid":"1","clock":"{{T0 + 10}}","ns":"0","value":"7"}]""" : "[]";
-        using ScriptedApi api = new ScriptedApi().On("apiinfo.version", "\"7.0.0\"").On("item.get", $"[{Item("1", "a")}]").On("history.get", History);
+        var api = new FakeZabbixApi().On("apiinfo.version", "\"7.0.0\"").On("item.get", $"[{Item("1", "a")}]").On("history.get", History);
         using Harness harness = Build(api);
         await using IZabbixWatcher first = harness.Server.Hosts["web-01"].Watch(new ZabbixWatchPlan(TimeSpan.FromSeconds(30)));
         await using IZabbixWatcher second = harness.Server.Hosts["web-01"].Items["a"].Watch(new ZabbixWatchPlan(TimeSpan.FromSeconds(30)));
@@ -123,7 +124,7 @@ public sealed class AdversarialApiTreeTests
     {
         var asked = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         using var stop = new CancellationTokenSource();
-        using ScriptedApi api = new ScriptedApi().On("apiinfo.version", "\"7.0.0\"").On("item.get", $"[{Item("1", "a")}]")
+        var api = new FakeZabbixApi().On("apiinfo.version", "\"7.0.0\"").On("item.get", $"[{Item("1", "a")}]")
             .On("history.get", _ =>
             {
                 asked.TrySetResult();

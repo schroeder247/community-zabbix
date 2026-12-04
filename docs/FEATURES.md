@@ -155,6 +155,16 @@ What each package and module does. To choose one, see [Key concepts](../README.m
 - Shares the runtime's metrics session with dotnet-counters and dotnet-monitor when their settings match; the runtime's
   limits, `MaxHistograms` and `MaxTimeSeries`, are options, for an application with more routes than 20 histogram series hold.
 
+### `Community.Zabbix.Testing`: fakes for your tests
+
+- `FakeZabbixApi` answers the API client by method, with the results and errors a test gives it, and records every call:
+  `ZabbixClient.CreateBuilder().UseFakeApi(api)`. The client's serialization, version gate, retries and telemetry run above it,
+  and nothing goes to a network.
+- `FakeZabbixServer` listens on a loopback port and answers `sender data`, `agent data` and an active agent's `active checks`
+  as the server's trapper does, recording every value it takes: `AddServer(server.EndPoint)` on an agent's builder.
+- Built on the other packages' public API only, with no test framework: the fakes record, and a test asserts with the
+  framework it has. A proxy's side of the server isn't answered.
+
 ## Trimming and native AOT
 
 A package marked compatible builds with `IsAotCompatible`, so the trim and AOT analyzers check it alone, and CI publishes
@@ -169,6 +179,7 @@ checked together. An application that leaves out the other packages stays trimma
 | `Community.Zabbix.Wire` | Compatible |
 | `Community.Zabbix.Agent` | Compatible |
 | `Community.Zabbix.Proxy` | Compatible |
+| `Community.Zabbix.Testing` | Compatible |
 | `Community.Zabbix.Agent.Storage.EntityFrameworkCore` | Not compatible: EF Core builds its model by reflection |
 | `Community.Zabbix.Agent.Plugins` | Not compatible: it loads plugin assemblies at run time |
 | `Community.Zabbix.Agent.DotNet` | Not compatible: TraceEvent, which it reads applications with, is neither trimmable nor AOT-compatible |

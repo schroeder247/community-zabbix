@@ -203,7 +203,7 @@ public sealed class AdversarialStressHostTests
         string file = Path.Combine(Path.GetTempPath(), $"zbx-adv-stress-{Guid.NewGuid():N}.db");
         try
         {
-            await using var server = new FakeZabbixServer();
+            await using var server = new FakeProxyServer();
             server.Configure("[10,\"web-01\",0]", "[100,2,10,\"cpu\",0,\"\",0]");
             await server.StartAsync();
             HostApplicationBuilder builder = Builder();

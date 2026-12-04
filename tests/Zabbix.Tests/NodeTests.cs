@@ -2,6 +2,7 @@
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.Reflection;
 using Microsoft.Extensions.DependencyInjection;
+using Community.Zabbix.Testing;
 
 namespace Community.Zabbix.Tests;
 
@@ -20,19 +21,20 @@ public sealed class NodeTests
         ]
         """;
 
-    private sealed record Nodes(ZabbixClient Zabbix, ScriptedApi Api, ServiceProvider Provider) : IDisposable
+    private sealed record Nodes(ZabbixClient Zabbix, FakeZabbixApi Api, ServiceProvider Provider) : IDisposable
     {
         public void Dispose() => Provider.Dispose();
     }
 
-    private static Nodes Build(Func<ScriptedApi, ScriptedApi> script)
+    private static Nodes Build(Func<FakeZabbixApi, FakeZabbixApi> script)
     {
         var services = new ServiceCollection();
-        services.AddSingleton(_ => script(new ScriptedApi()));                                     // the container owns it
+        FakeZabbixApi fake = script(new FakeZabbixApi());
+        services.AddSingleton(fake);
         services.AddZabbixClient().Configure(options => { options.Endpoint = new Uri("https://zbx.example/api_jsonrpc.php"); options.ApiToken = "tok"; });
-        services.AddHttpClient(ZabbixHttp.GetClientName()).ConfigurePrimaryHttpMessageHandler(provider => provider.GetRequiredService<ScriptedApi>());
+        services.AddZabbixClient().UseFakeApi(fake);
         ServiceProvider provider = services.BuildValidated();
-        return new Nodes(provider.GetRequiredService<ZabbixClient>(), provider.GetRequiredService<ScriptedApi>(), provider);
+        return new Nodes(provider.GetRequiredService<ZabbixClient>(), provider.GetRequiredService<FakeZabbixApi>(), provider);
     }
 
     // ----- one node type by id and by name -------------------------------------------------------------------------------

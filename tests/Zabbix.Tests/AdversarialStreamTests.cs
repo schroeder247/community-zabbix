@@ -9,6 +9,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.Metrics.Testing;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Time.Testing;
+using Community.Zabbix.Testing;
 
 namespace Community.Zabbix.Tests;
 
@@ -26,30 +27,30 @@ public sealed class AdversarialStreamTests
         [{"itemid":"1","hostid":"10","key_":"cpu","name":"CPU","delay":"1s","value_type":"0","lastvalue":"1","lastclock":"1700000000","lastns":"0","hosts":[{"hostid":"10","host":"web-01"}]}]
         """;
 
-    private sealed record Tree(ServiceProvider Provider, ScriptedApi Api, FakeTimeProvider Time) : IDisposable
+    private sealed record Tree(ServiceProvider Provider, FakeZabbixApi Api, FakeTimeProvider Time) : IDisposable
     {
         public ZabbixClient Server => Provider.GetRequiredService<ZabbixClient>();
 
         public int Calls(string method)
         {
-            lock (Api.Calls) return Api.Calls.Count(call => call.Method == method);
+            return Api.Calls.Count(call => call.Method.Name == method);
         }
 
         public void Dispose() => Provider.Dispose();
     }
 
     /// <summary>A tree over a scripted API the container owns; <paramref name="script"/> scripts it.</summary>
-    private static Tree Build(Func<ScriptedApi, ScriptedApi> script)
+    private static Tree Build(Func<FakeZabbixApi, FakeZabbixApi> script)
     {
         var time = new FakeTimeProvider(DateTimeOffset.FromUnixTimeSeconds(S + 5));
         var services = new ServiceCollection();
         services.AddSingleton<TimeProvider>(time);
-        services.AddSingleton(_ => script(new ScriptedApi()));
+        services.AddSingleton(_ => script(new FakeZabbixApi()));
         services.AddLogging();
         services.AddZabbixClient().Configure(options => { options.Endpoint = new Uri("https://zbx.example/api_jsonrpc.php"); options.ApiToken = "tok"; });
-        services.AddHttpClient(ZabbixHttp.GetClientName()).ConfigurePrimaryHttpMessageHandler(provider => provider.GetRequiredService<ScriptedApi>());
+        services.AddHttpClient(ZabbixHttp.GetClientName()).ConfigurePrimaryHttpMessageHandler(provider => provider.GetRequiredService<FakeZabbixApi>().Handler());
         ServiceProvider provider = services.BuildValidated();
-        return new Tree(provider, provider.GetRequiredService<ScriptedApi>(), time);
+        return new Tree(provider, provider.GetRequiredService<FakeZabbixApi>(), time);
     }
 
     /// <summary>More rows than one page, one per second, so a full read takes three <c>history.get</c> calls.</summary>

@@ -50,9 +50,9 @@ public sealed class ProxyProviderTests
         return new Running(provider, provider.GetRequiredKeyedService<ZabbixActiveProxy>("proxy-01"), provider.GetFakeLogCollector());
     }
 
-    private static async Task<FakeZabbixServer> ServerAsync()
+    private static async Task<FakeProxyServer> ServerAsync()
     {
-        var server = new FakeZabbixServer();
+        var server = new FakeProxyServer();
         server.Configure(Hosts, Items);
         await server.StartAsync();
         return server;
@@ -61,7 +61,7 @@ public sealed class ProxyProviderTests
     [Fact]
     public async Task A_registered_provider_s_page_reaches_the_server()
     {
-        await using FakeZabbixServer server = await ServerAsync();
+        await using FakeProxyServer server = await ServerAsync();
         await using Running proxy = await StartAsync(server.Node, builder => builder.AddProvider((_, _) => ValueTask.FromResult<ZabbixProxyDataPage?>(
             new ZabbixProxyDataPage { History = [new ZabbixProxyHistoryItem(1, 100, new ZabbixClock(1_700_000_000, 0), "provided")] })));
 
@@ -74,7 +74,7 @@ public sealed class ProxyProviderTests
     [Fact]
     public async Task A_task_in_the_ack_reaches_the_handler_and_its_result_is_uploaded()
     {
-        await using FakeZabbixServer server = await ServerAsync();
+        await using FakeProxyServer server = await ServerAsync();
         server.PendingTasksJson = """[{"type":2,"clock":42,"ttl":0,"command_type":0,"command":"echo hi","execute_on":1,"parent_taskid":7}]""";
         var seen = new TaskCompletionSource<ZabbixProxyTask>();
         await using Running proxy = await StartAsync(server.Node, builder => builder
@@ -99,7 +99,7 @@ public sealed class ProxyProviderTests
     [Fact]
     public async Task A_provider_that_throws_is_logged_and_does_not_stop_the_turn()
     {
-        await using FakeZabbixServer server = await ServerAsync();
+        await using FakeProxyServer server = await ServerAsync();
         await using Running proxy = await StartAsync(server.Node, builder => builder
             .AddProvider((_, _) => throw new InvalidOperationException("boom"))
             .AddProvider((_, _) => ValueTask.FromResult<ZabbixProxyDataPage?>(
@@ -114,7 +114,7 @@ public sealed class ProxyProviderTests
     [Fact]
     public async Task A_task_handler_that_throws_is_logged_and_reports_the_failure_back()
     {
-        await using FakeZabbixServer server = await ServerAsync();
+        await using FakeProxyServer server = await ServerAsync();
         server.PendingTasksJson = """[{"type":2,"clock":42,"ttl":0,"command_type":0,"command":"echo hi","execute_on":1,"parent_taskid":9}]""";
         var handled = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         await using Running proxy = await StartAsync(server.Node, builder => builder
@@ -138,7 +138,7 @@ public sealed class ProxyProviderTests
     [Fact]
     public async Task Providers_are_asked_in_the_order_they_were_added_and_their_pages_go_in_one_upload()
     {
-        await using FakeZabbixServer server = await ServerAsync();
+        await using FakeProxyServer server = await ServerAsync();
         await using Running proxy = await StartAsync(server.Node, builder => builder
             .AddProvider((_, _) => ValueTask.FromResult<ZabbixProxyDataPage?>(
                 new ZabbixProxyDataPage { History = [new ZabbixProxyHistoryItem(1, 100, new ZabbixClock(1_700_000_000, 0), "first")] }))
@@ -154,7 +154,7 @@ public sealed class ProxyProviderTests
     [Fact]
     public async Task Availability_and_task_results_written_to_their_stores_reach_the_server()
     {
-        await using FakeZabbixServer server = await ServerAsync();
+        await using FakeProxyServer server = await ServerAsync();
         await using Running proxy = await StartAsync(server.Node);
 
         await proxy.Proxy.AvailabilityStore!.WriteAsync(new ZabbixProxyAvailabilityItem(interfaceId: 7, available: ZabbixAvailability.True, error: null), TestContext.Current.CancellationToken);
@@ -185,9 +185,9 @@ public sealed class ProxyProviderTests
     public async Task A_provider_s_ids_above_the_store_s_never_make_the_server_drop_the_values_the_store_sends_after_them()
     {
         // The server drops a row whose id is not above the last one it took in the session, and answers success all the
-        // same (FakeZabbixServer, as process_history_data_by_itemids does): the store's own small sequences, sent after a
+        // same (FakeProxyServer, as process_history_data_by_itemids does): the store's own small sequences, sent after a
         // provider's row numbered from the clock, would otherwise be lost without a word.
-        await using FakeZabbixServer server = await ServerAsync();
+        await using FakeProxyServer server = await ServerAsync();
         await using Running proxy = await StartAsync(server.Node, ClockNumberedProvider("provided"));
         JsonElement provided = await WaitForAsync(server, static frame => Carries(frame, "provided"));
 
@@ -202,7 +202,7 @@ public sealed class ProxyProviderTests
     [Fact]
     public async Task A_page_the_server_stored_before_the_connection_was_cut_goes_again_with_the_ids_it_went_with_and_is_stored_once()
     {
-        await using FakeZabbixServer server = await ServerAsync();
+        await using FakeProxyServer server = await ServerAsync();
         await using Running proxy = await StartAsync(server.Node, ClockNumberedProvider("provided"));
         await WaitForAsync(server, static frame => Carries(frame, "provided"));
         server.CutAfterStoring = 1;                                                          // the next page is stored and its reply lost
@@ -220,7 +220,7 @@ public sealed class ProxyProviderTests
     public async Task A_check_now_task_the_handler_answers_with_no_result_uploads_none()
     {
         // A check-now task has no result in Zabbix's protocol (tm_process_check_now): the handler runs, and nothing goes up.
-        await using FakeZabbixServer server = await ServerAsync();
+        await using FakeProxyServer server = await ServerAsync();
         server.PendingTasksJson = """[{"type":6,"clock":42,"ttl":3600,"itemid":100}]""";
         var seen = new TaskCompletionSource<ZabbixProxyTask>(TaskCreationOptions.RunContinuationsAsynchronously);
         await using Running proxy = await StartAsync(server.Node, builder => builder
@@ -246,7 +246,7 @@ public sealed class ProxyProviderTests
     [Fact]
     public async Task A_check_now_task_whose_handler_throws_is_logged_and_reported_to_nobody()
     {
-        await using FakeZabbixServer server = await ServerAsync();
+        await using FakeProxyServer server = await ServerAsync();
         server.PendingTasksJson = """[{"type":6,"clock":42,"ttl":3600,"itemid":100}]""";
         var handled = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         await using Running proxy = await StartAsync(server.Node, builder => builder
@@ -267,7 +267,7 @@ public sealed class ProxyProviderTests
         Assert.Contains(proxy.Logs.GetSnapshot(), record => record.Id.Id == 7018 && record.Level == LogLevel.Warning);
     }
 
-    private static async Task<JsonElement> WaitForAsync(FakeZabbixServer server, Func<JsonElement, bool> matches)
+    private static async Task<JsonElement> WaitForAsync(FakeProxyServer server, Func<JsonElement, bool> matches)
     {
         DateTime deadline = DateTime.UtcNow + Guard;
         while (DateTime.UtcNow < deadline)

@@ -290,9 +290,9 @@ public sealed class AdversarialHostTests
         return new Proxy(provider, provider.GetRequiredKeyedService<ZabbixActiveProxy>("adv-proxy"));
     }
 
-    private static async Task<FakeZabbixServer> ServerAsync()
+    private static async Task<FakeProxyServer> ServerAsync()
     {
-        var server = new FakeZabbixServer();
+        var server = new FakeProxyServer();
         server.Configure("[10,\"web-01\",0]", "[100,2,10,\"cpu\",0,\"\",0]");
         await server.StartAsync();
         return server;
@@ -302,7 +302,7 @@ public sealed class AdversarialHostTests
         => [.. Enumerable.Range(from, count).Select(i => new ZabbixValue("web-01", "cpu", i.ToString(CultureInfo.InvariantCulture), DateTimeOffset.FromUnixTimeSeconds(1_700_000_000 + i)))];
 
     /// <summary>Reads the server's frames, calling <paramref name="onFrame"/> on each, until it has stored <paramref name="count"/> values.</summary>
-    private static async Task UntilStoredAsync(FakeZabbixServer server, int count, Action<JsonElement>? onFrame = null)
+    private static async Task UntilStoredAsync(FakeProxyServer server, int count, Action<JsonElement>? onFrame = null)
     {
         using var failsafe = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         failsafe.CancelAfter(Failsafe);
@@ -327,7 +327,7 @@ public sealed class AdversarialHostTests
     [Fact]
     public async Task Uploads_disabled_on_every_other_cycle_hold_the_data_and_deliver_every_value_exactly_once()
     {
-        await using FakeZabbixServer server = await ServerAsync();
+        await using FakeProxyServer server = await ServerAsync();
         await using Proxy proxy = await ProxyAsync(server.Node, o => o.PageSize = 3);
         int flips = 0;
         Task<ZabbixSenderResponse>? second = null;
@@ -355,7 +355,7 @@ public sealed class AdversarialHostTests
     [Fact]
     public async Task Refused_and_cut_pages_interleaved_deliver_every_value_exactly_once_with_the_same_ids()
     {
-        await using FakeZabbixServer server = await ServerAsync();
+        await using FakeProxyServer server = await ServerAsync();
         server.RefusePages = 2;
         server.DropPages = 2;
         await using Proxy proxy = await ProxyAsync(server.Node, o => o.PageSize = 3);
@@ -453,7 +453,7 @@ public sealed class AdversarialHostTests
     [Fact]
     public async Task Starting_a_proxy_twice_runs_one_configuration_loop_not_two()
     {
-        await using FakeZabbixServer server = await ServerAsync();
+        await using FakeProxyServer server = await ServerAsync();
         var clock = new WatchedClock();
         await using Proxy proxy = await ProxyAsync(server.Node, o =>
         {

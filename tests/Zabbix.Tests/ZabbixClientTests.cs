@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Http.Resilience;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Community.Zabbix.Testing;
 
 namespace Community.Zabbix.Tests;
 
@@ -63,9 +64,9 @@ public sealed class ZabbixClientTests
     [Fact]
     public async Task The_constructor_s_credential_and_options_reach_the_wire()
     {
-        using var api = new ScriptedApi().On("host.get", "[]");
+        var api = new FakeZabbixApi().On("host.get", "[]");
         var authorizations = new List<string?>();
-        using var recording = new Recording(api, authorizations);
+        using var recording = new Recording(api.Handler(), authorizations);
         var services = new ServiceCollection();
         services.AddZabbixClient().Configure(options => options.Endpoint = new Uri("https://zbx.example/api_jsonrpc.php"))
             .WithCredential(new ZabbixApiTokenCredential("given-in-code"))
@@ -223,9 +224,9 @@ public sealed class ZabbixClientTests
     [Fact]
     public async Task The_api_version_is_read_once_without_an_authorization_header_and_kept()
     {
-        using var api = new ScriptedApi().On("apiinfo.version", "\"7.0.31\"");
+        var api = new FakeZabbixApi().On("apiinfo.version", "\"7.0.31\"");
         var authorizations = new List<string?>();
-        using var recording = new Recording(api, authorizations);
+        using var recording = new Recording(api.Handler(), authorizations);
         using Harness harness = TransportHarness.Build(recording);
         ZabbixClient client = harness.Provider.GetRequiredService<ZabbixClient>();
 
@@ -243,8 +244,8 @@ public sealed class ZabbixClientTests
     public async Task A_failed_version_read_is_not_kept()
     {
         int calls = 0;
-        using var api = new ScriptedApi().On("apiinfo.version", _ => ++calls == 1 ? "\"not a version\"" : "\"8.0.0\"");
-        using Harness harness = TransportHarness.Build(api);
+        var api = new FakeZabbixApi().On("apiinfo.version", _ => ++calls == 1 ? "\"not a version\"" : "\"8.0.0\"");
+        using Harness harness = TransportHarness.Build(api.Handler());
         ZabbixClient client = harness.Provider.GetRequiredService<ZabbixClient>();
 
         await Assert.ThrowsAsync<InvalidDataException>(() => client.GetApiVersionAsync(TestContext.Current.CancellationToken));
@@ -255,8 +256,8 @@ public sealed class ZabbixClientTests
     [Fact]
     public async Task The_shared_version_read_is_aborted_at_the_server_only_when_its_last_waiter_stops_waiting()
     {
-        using var api = new ScriptedApi().On("apiinfo.version", "\"7.0.31\"");
-        using var stalling = new Stalling(api);
+        var api = new FakeZabbixApi().On("apiinfo.version", "\"7.0.31\"");
+        using var stalling = new Stalling(api.Handler());
         // A clock that never moves: no attempt timeout can be what aborts the request.
         using Harness harness = TransportHarness.Build(stalling, configure: services => services.AddSingleton<TimeProvider>(new Microsoft.Extensions.Time.Testing.FakeTimeProvider()));
         ZabbixClient client = harness.Provider.GetRequiredService<ZabbixClient>();
@@ -287,9 +288,9 @@ public sealed class ZabbixClientTests
         // http://admin:<secret>@host must not reach the 4005 line or ZabbixClient.Endpoint whole. HttpClient never sends
         // a URI's user info, so the SDK keeps none: every endpoint it holds, logs or traces is the endpoint without it.
         const string Secret = "zbx-test-sdk-fix-URL-SECRET";
-        using var api = new ScriptedApi().On("apiinfo.version", "\"7.0.31\"");
+        var api = new FakeZabbixApi().On("apiinfo.version", "\"7.0.31\"");
         var requests = new List<HttpRequestMessage>();
-        using var recording = new Capturing(api, requests);
+        using var recording = new Capturing(api.Handler(), requests);
         using var spans = new System.Diagnostics.ActivityListener
         {
             ShouldListenTo = source => source.Name.StartsWith("Community.Zabbix", StringComparison.Ordinal),
@@ -335,10 +336,10 @@ public sealed class ZabbixClientTests
         // The DI guidelines: the container disposes what it creates, never an instance it was handed. One vault-backed
         // credential serves two clients, and disposing the first leaves the second working.
         using var vault = new DisposableCredential();
-        using var firstApi = new ScriptedApi().On("host.get", "[]");
-        using var secondApi = new ScriptedApi().On("host.get", "[]");
-        ZabbixClient first = Built(firstApi, vault);
-        using ZabbixClient second = Built(secondApi, vault);
+        var firstApi = new FakeZabbixApi().On("host.get", "[]");
+        var secondApi = new FakeZabbixApi().On("host.get", "[]");
+        ZabbixClient first = Built(firstApi.Handler(), vault);
+        using ZabbixClient second = Built(secondApi.Handler(), vault);
         await first.Hosts.GetAsync(TestContext.Current.CancellationToken);
 
         await first.DisposeAsync();
@@ -352,8 +353,8 @@ public sealed class ZabbixClientTests
     public async Task A_client_disposed_synchronously_leaves_an_async_only_credential_alone()
     {
         await using var vault = new AsyncDisposableCredential();
-        using var api = new ScriptedApi();
-        ZabbixClient client = Built(api, vault);
+        var api = new FakeZabbixApi();
+        ZabbixClient client = Built(api.Handler(), vault);
 
 #pragma warning disable CA1849 // the synchronous disposal is the path under test
         client.Dispose();                                                                         // a container that built it would throw here
@@ -365,8 +366,8 @@ public sealed class ZabbixClientTests
     [Fact]
     public async Task A_disposed_client_s_api_clients_throw_object_disposed_before_anything_is_sent()
     {
-        using var api = new ScriptedApi().On("host.get", "[]");
-        ZabbixClient client = Built(api, new ZabbixApiTokenCredential("tok"));
+        var api = new FakeZabbixApi().On("host.get", "[]");
+        ZabbixClient client = Built(api.Handler(), new ZabbixApiTokenCredential("tok"));
 
         await client.DisposeAsync();
 
@@ -380,11 +381,11 @@ public sealed class ZabbixClientTests
     {
         // The request's synchronous start runs unknown code (activity listeners, logger providers, a caller's handlers),
         // which must not run under the lock every version waiter, IsShared and Dispose take. 4000 is logged there.
-        using var api = new ScriptedApi().On("apiinfo.version", "\"7.0.31\"");
+        var api = new FakeZabbixApi().On("apiinfo.version", "\"7.0.31\"");
         ZabbixClient? client = null;
         bool? heldWhileStarting = null;
         using var probe = new OnEvent(4000, () => heldWhileStarting ??= client is not null && GateOf(client).IsHeldByCurrentThread);
-        using Harness harness = TransportHarness.Build(api, configure: services => services.AddSingleton<ILoggerProvider>(probe));
+        using Harness harness = TransportHarness.Build(api.Handler(), configure: services => services.AddSingleton<ILoggerProvider>(probe));
         client = harness.Provider.GetRequiredService<ZabbixClient>();
 
         await client.GetApiVersionAsync(TestContext.Current.CancellationToken);

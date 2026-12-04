@@ -3,6 +3,7 @@
 using System.Net;
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
+using Community.Zabbix.Testing;
 
 namespace Community.Zabbix.Tests;
 
@@ -15,11 +16,11 @@ namespace Community.Zabbix.Tests;
 /// </summary>
 public sealed class HostInterfaceEmulationTests
 {
-    private static (ZabbixClient Server, ScriptedApi Api) Build(ScriptedApi api)
+    private static (ZabbixClient Server, FakeZabbixApi Api) Build(FakeZabbixApi api)
     {
         var services = new ServiceCollection();
         services.AddZabbixClient().Configure(options => { options.Endpoint = new Uri("https://zbx.example/api_jsonrpc.php"); options.ApiToken = "tok"; });
-        services.AddHttpClient(ZabbixHttp.GetClientName()).ConfigurePrimaryHttpMessageHandler(() => api);
+        services.AddZabbixClient().UseFakeApi(api);
         ServiceProvider provider = services.BuildValidated();
         return (provider.GetRequiredService<ZabbixClient>(), api);
     }
@@ -44,7 +45,7 @@ public sealed class HostInterfaceEmulationTests
     [Fact]
     public async Task An_interface_created_on_8_0_is_a_host_massadd_between_two_reads_and_answers_with_the_id_the_host_gained()
     {
-        using ScriptedApi api = new ScriptedApi()
+        var api = new FakeZabbixApi()
             .On("apiinfo.version", "\"8.0.0\"")
             .On("hostinterface.get", BeforeThenAfter("""[{"interfaceid":"30","hostid":"10084"}]""", """[{"interfaceid":"30","hostid":"10084"},""" + Agent("31", "10.0.0.2") + "]"))
             .On("host.massadd", """{"hostids":["10084"]}""");
@@ -53,7 +54,7 @@ public sealed class HostInterfaceEmulationTests
         ulong id = await client.HostInterfaces.CreateAsync(10084, ZabbixInterface.Agent(IPAddress.Parse("10.0.0.2")), TestContext.Current.CancellationToken);
 
         Assert.Equal(31UL, id);
-        Assert.Equal(["apiinfo.version", "hostinterface.get", "host.massadd", "hostinterface.get"], api.Calls.Select(c => c.Method));
+        Assert.Equal(["apiinfo.version", "hostinterface.get", "host.massadd", "hostinterface.get"], api.Calls.Select(c => c.Method.Name));
         JsonElement add = api.ParamsOf("host.massadd").Single();
         Assert.Equal(["10084"], Texts(add.GetProperty("hosts"), "hostid"));
         JsonElement created = Assert.Single(add.GetProperty("interfaces").EnumerateArray());
@@ -65,7 +66,7 @@ public sealed class HostInterfaceEmulationTests
     [Fact]
     public async Task An_interface_updated_on_8_0_is_one_host_update_naming_the_host_s_other_interfaces_by_id_alone()
     {
-        using ScriptedApi api = new ScriptedApi()
+        var api = new FakeZabbixApi()
             .On("apiinfo.version", "\"8.0.0\"")
             .On("hostinterface.get", p => p.TryGetProperty("interfaceids", out _)
                 ? """[{"interfaceid":"31","hostid":"10084","type":"2","main":"1"}]"""
@@ -76,7 +77,7 @@ public sealed class HostInterfaceEmulationTests
         ulong id = await client.HostInterfaces.UpdateAsync(new ZabbixHostInterfaceUpdateRequest(31) { Port = 10051 }, TestContext.Current.CancellationToken);
 
         Assert.Equal(31UL, id);
-        Assert.Equal(["apiinfo.version", "hostinterface.get", "hostinterface.get", "host.update"], api.Calls.Select(c => c.Method));
+        Assert.Equal(["apiinfo.version", "hostinterface.get", "hostinterface.get", "host.update"], api.Calls.Select(c => c.Method.Name));
         Assert.True(api.ParamsOf("hostinterface.get").First().GetProperty("editable").GetBoolean());
         JsonElement host = Assert.Single(api.ParamsOf("host.update").Single().EnumerateArray());
         Assert.Equal("10084", host.GetProperty("hostid").GetString());
@@ -94,7 +95,7 @@ public sealed class HostInterfaceEmulationTests
     {
         // Upstream checks an interface that names no type or no main with its stored values (CHostInterface.php 8.0:837-866):
         // a main alone would be checked as the stored "not default", and the host would end with two defaults of a type.
-        using ScriptedApi api = new ScriptedApi()
+        var api = new FakeZabbixApi()
             .On("apiinfo.version", "\"8.0.0\"")
             .On("hostinterface.get", p => p.TryGetProperty("interfaceids", out _)
                 ? """[{"interfaceid":"31","hostid":"10084","type":"1","main":"0"}]"""
@@ -113,7 +114,7 @@ public sealed class HostInterfaceEmulationTests
     [Fact]
     public async Task An_update_that_moves_an_interface_to_another_host_is_refused_on_8_0_as_the_removed_method_refused_it()
     {
-        using ScriptedApi api = new ScriptedApi()
+        var api = new FakeZabbixApi()
             .On("apiinfo.version", "\"8.0.0\"")
             .On("hostinterface.get", """[{"interfaceid":"31","hostid":"10084"}]""");
         (ZabbixClient client, _) = Build(api);
@@ -132,7 +133,7 @@ public sealed class HostInterfaceEmulationTests
     {
         // hostinterface.update checked its batch whole; one update after another would refuse the first half of a swap
         // (two defaults of a type), so the batch is one host.update for every host it touches.
-        using ScriptedApi api = new ScriptedApi()
+        var api = new FakeZabbixApi()
             .On("apiinfo.version", "\"8.0.0\"")
             .On("hostinterface.get", p => p.TryGetProperty("interfaceids", out _)
                 ? """[{"interfaceid":"30","hostid":"10084","type":"1","main":"1"},{"interfaceid":"31","hostid":"10084","type":"1","main":"0"},{"interfaceid":"40","hostid":"10085","type":"2","main":"1"}]"""
@@ -149,7 +150,7 @@ public sealed class HostInterfaceEmulationTests
             TestContext.Current.CancellationToken);
 
         Assert.Equal<ulong>([31, 40, 30], ids);
-        Assert.Equal(["apiinfo.version", "hostinterface.get", "hostinterface.get", "host.update"], api.Calls.Select(c => c.Method));
+        Assert.Equal(["apiinfo.version", "hostinterface.get", "hostinterface.get", "host.update"], api.Calls.Select(c => c.Method.Name));
         Assert.Equal(["30", "31", "40"], api.ParamsOf("hostinterface.get").First().GetProperty("interfaceids").EnumerateArray().Select(e => e.GetString()).Order(StringComparer.Ordinal));
         JsonElement[] hosts = [.. api.ParamsOf("host.update").Single().EnumerateArray()];
         Assert.Equal(["10084", "10085"], hosts.Select(h => h.GetProperty("hostid").GetString()));
@@ -168,7 +169,7 @@ public sealed class HostInterfaceEmulationTests
     {
         // The server numbers a host.massadd's interfaces in the order they were sent (DB::insert), so the ids each host
         // gained, in order, are its requests' ids, in order.
-        using ScriptedApi api = new ScriptedApi()
+        var api = new FakeZabbixApi()
             .On("apiinfo.version", "\"8.0.0\"")
             .On("hostinterface.get", BeforeThenAfter(
                 """[{"interfaceid":"30","hostid":"10084"}]""",
@@ -205,7 +206,7 @@ public sealed class HostInterfaceEmulationTests
     public async Task A_create_on_8_0_answers_with_its_own_interface_not_another_writer_s_new_one()
     {
         // Another writer's interface lands between the reads with the lower id; type, address and port tell them apart.
-        using ScriptedApi api = new ScriptedApi()
+        var api = new FakeZabbixApi()
             .On("apiinfo.version", "\"8.0.0\"")
             .On("hostinterface.get", BeforeThenAfter("""[]""", "[" + Agent("31", "10.0.0.9") + "," + Agent("32", "10.0.0.2") + "]"))
             .On("host.massadd", """{"hostids":["10084"]}""");
@@ -217,7 +218,7 @@ public sealed class HostInterfaceEmulationTests
     [Fact]
     public async Task A_create_on_8_0_that_finds_another_identical_new_interface_on_the_host_says_so_rather_than_guess()
     {
-        using ScriptedApi api = new ScriptedApi()
+        var api = new FakeZabbixApi()
             .On("apiinfo.version", "\"8.0.0\"")
             .On("hostinterface.get", BeforeThenAfter("""[]""", "[" + Agent("31", "10.0.0.2") + "," + Agent("32", "10.0.0.2") + "]"))
             .On("host.massadd", """{"hostids":["10084"]}""");
@@ -232,7 +233,7 @@ public sealed class HostInterfaceEmulationTests
     [Fact]
     public async Task Interfaces_deleted_on_8_0_are_one_host_update_with_the_interfaces_each_host_keeps()
     {
-        using ScriptedApi api = new ScriptedApi()
+        var api = new FakeZabbixApi()
             .On("apiinfo.version", "\"8.0.0\"")
             .On("hostinterface.get", p => p.TryGetProperty("interfaceids", out _)
                 ? """[{"interfaceid":"31","hostid":"10084"},{"interfaceid":"40","hostid":"10085"}]"""
@@ -243,7 +244,7 @@ public sealed class HostInterfaceEmulationTests
         IReadOnlyList<ulong> deleted = await client.HostInterfaces.DeleteAsync([31, 40], TestContext.Current.CancellationToken);
 
         Assert.Equal<ulong>([31, 40], deleted);
-        Assert.Equal(["apiinfo.version", "hostinterface.get", "hostinterface.get", "host.update"], api.Calls.Select(c => c.Method));
+        Assert.Equal(["apiinfo.version", "hostinterface.get", "hostinterface.get", "host.update"], api.Calls.Select(c => c.Method.Name));
         JsonElement[] hosts = [.. api.ParamsOf("host.update").Single().EnumerateArray()];
         Assert.Equal(["10084", "10085"], hosts.Select(h => h.GetProperty("hostid").GetString()));
         Assert.Equal(["30"], Texts(hosts[0].GetProperty("interfaces"), "interfaceid"));
@@ -254,7 +255,7 @@ public sealed class HostInterfaceEmulationTests
     [Fact]
     public async Task Deleting_an_interface_that_is_not_there_is_refused_on_8_0_before_anything_is_written()
     {
-        using ScriptedApi api = new ScriptedApi()
+        var api = new FakeZabbixApi()
             .On("apiinfo.version", "\"8.0.0\"")
             .On("hostinterface.get", "[]");
         (ZabbixClient client, _) = Build(api);
@@ -265,14 +266,14 @@ public sealed class HostInterfaceEmulationTests
         Assert.Equal(ZabbixApiErrorKind.PermissionOrNotFound, refused.Kind);
         Assert.Equal("hostinterface.delete", refused.Method);
         Assert.Equal("No permissions to referred object or it does not exist!", refused.Detail);
-        Assert.Equal(["apiinfo.version", "hostinterface.get"], api.Calls.Select(c => c.Method));
+        Assert.Equal(["apiinfo.version", "hostinterface.get"], api.Calls.Select(c => c.Method.Name));
     }
 
     [Fact]
     public async Task A_mass_add_on_8_0_is_a_host_massadd_of_the_same_request_and_answers_with_the_interfaces_it_created_not_another_writer_s()
     {
         // 34 is another writer's, which lands on 10084 between the reads: a mass add tells its own apart as a create does.
-        using ScriptedApi api = new ScriptedApi()
+        var api = new FakeZabbixApi()
             .On("apiinfo.version", "\"8.0.0\"")
             .On("hostinterface.get", BeforeThenAfter("""[{"interfaceid":"30"}]""", "[" + Agent("33", "10.0.0.9", "10085") + """,{"interfaceid":"30"},""" + Agent("32", "10.0.0.9") + "," + Agent("34", "10.0.0.7") + "]"))
             .On("host.massadd", """{"hostids":["10084","10085"]}""");
@@ -294,7 +295,7 @@ public sealed class HostInterfaceEmulationTests
     [Fact]
     public async Task A_mass_add_on_8_0_that_finds_another_identical_new_interface_fails_as_a_create_does()
     {
-        using ScriptedApi api = new ScriptedApi()
+        var api = new FakeZabbixApi()
             .On("apiinfo.version", "\"8.0.0\"")
             .On("hostinterface.get", BeforeThenAfter("""[]""", "[" + Agent("32", "10.0.0.9") + "," + Agent("34", "10.0.0.9") + "]"))
             .On("host.massadd", """{"hostids":["10084"]}""");
@@ -313,7 +314,7 @@ public sealed class HostInterfaceEmulationTests
     [Fact]
     public async Task A_mass_remove_on_8_0_is_a_host_massremove_of_the_same_request_and_answers_with_the_interfaces_the_hosts_lost()
     {
-        using ScriptedApi api = new ScriptedApi()
+        var api = new FakeZabbixApi()
             .On("apiinfo.version", "\"8.0.0\"")
             .On("hostinterface.get", BeforeThenAfter("""[{"interfaceid":"30"},{"interfaceid":"31"},{"interfaceid":"40"}]""", """[{"interfaceid":"30"}]"""))
             .On("host.massremove", """{"hostids":["10084","10085"]}""");
@@ -335,12 +336,12 @@ public sealed class HostInterfaceEmulationTests
     [Fact]
     public async Task A_delete_is_sent_as_itself_where_the_server_has_it()
     {
-        using ScriptedApi api = new ScriptedApi().On("apiinfo.version", "\"7.4.16\"").On("hostinterface.delete", """{"interfaceids":["31"]}""");
+        var api = new FakeZabbixApi().On("apiinfo.version", "\"7.4.16\"").On("hostinterface.delete", """{"interfaceids":["31"]}""");
         (ZabbixClient client, _) = Build(api);
 
         await client.HostInterfaces.DeleteAsync(31, TestContext.Current.CancellationToken);
 
-        Assert.Equal(["apiinfo.version", "hostinterface.delete"], api.Calls.Select(c => c.Method));
+        Assert.Equal(["apiinfo.version", "hostinterface.delete"], api.Calls.Select(c => c.Method.Name));
         Assert.Equal(["31"], api.ParamsOf("hostinterface.delete").Single().EnumerateArray().Select(e => e.GetString()));
     }
 }

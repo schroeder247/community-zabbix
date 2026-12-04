@@ -2,6 +2,7 @@
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
+using Community.Zabbix.Testing;
 
 namespace Community.Zabbix.Tests;
 
@@ -280,8 +281,8 @@ public sealed class ZabbixFrontendTests
     [Fact]
     public async Task The_servers_frontend_carries_its_base_and_the_version_it_reports()
     {
-        using var api = new ScriptedApi().On("apiinfo.version", "\"7.4.15\"");
-        using Harness harness = TransportHarness.Build(api);
+        var api = new FakeZabbixApi().On("apiinfo.version", "\"7.4.15\"");
+        using Harness harness = TransportHarness.Build(api.Handler());
         ZabbixClient client = harness.Provider.GetRequiredService<ZabbixClient>();
 
         ZabbixFrontend frontend = await client.GetFrontendAsync(TestContext.Current.CancellationToken);

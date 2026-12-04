@@ -60,6 +60,7 @@ Pick what you need. Each package brings the ones it depends on.
 | Keep unsent values in a database across restarts | `Community.Zabbix.Agent.Storage.EntityFrameworkCore` | |
 | Load an agent's item keys from a folder | `Community.Zabbix.Agent.Plugins` | `Community.Zabbix.Agent` |
 | Monitor the other .NET applications on an agent's host, with Zabbix templates for [the runtime](https://github.com/schroeder247/community-zabbix/tree/main/templates/dotnet-applications) and for [ASP.NET Core](https://github.com/schroeder247/community-zabbix/tree/main/templates/aspnetcore) | `Community.Zabbix.Agent.DotNet` | |
+| Test code that uses the SDK with no Zabbix server: a fake API and a fake server | `Community.Zabbix.Testing` | |
 
 ```bash
 dotnet add package Community.Zabbix.Sdk

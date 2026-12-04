@@ -59,6 +59,7 @@ libraries=(
   Zabbix.Agent.Storage.EntityFrameworkCore
   Zabbix.Agent.Plugins
   Zabbix.Agent.DotNet
+  Zabbix.Testing
   Zabbix.PowerShell
   Zabbix.PowerShell.Agent
   Zabbix.PowerShell.Proxy

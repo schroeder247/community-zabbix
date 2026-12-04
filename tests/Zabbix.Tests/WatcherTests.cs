@@ -10,6 +10,7 @@ using Microsoft.Extensions.Diagnostics.Metrics.Testing;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Testing;
 using Microsoft.Extensions.Time.Testing;
+using Community.Zabbix.Testing;
 
 namespace Community.Zabbix.Tests;
 
@@ -32,7 +33,7 @@ public sealed class WatcherTests
     {
         public required ServiceProvider Provider { get; init; }
 
-        public required ScriptedApi Api { get; init; }
+        public required FakeZabbixApi Api { get; init; }
 
         public required FakeTimeProvider Time { get; init; }
 
@@ -68,14 +69,14 @@ public sealed class WatcherTests
         }
     }
 
-    private static Watched Build(ScriptedApi api, Func<ScriptedApi, HttpMessageHandler>? primary = null)
+    private static Watched Build(FakeZabbixApi api, Func<HttpMessageHandler, HttpMessageHandler>? primary = null)
     {
         var time = new FakeTimeProvider(DateTimeOffset.FromUnixTimeSeconds(T0 + 5));
         var services = new ServiceCollection();
         services.AddSingleton<TimeProvider>(time);
         services.AddFakeLogging().AddLogging(logging => logging.SetMinimumLevel(LogLevel.Trace));
         services.AddZabbixClient().Configure(options => { options.Endpoint = new Uri("https://zbx.example/api_jsonrpc.php"); options.ApiToken = "tok"; });
-        services.AddHttpClient(ZabbixHttp.GetClientName()).ConfigurePrimaryHttpMessageHandler(() => primary?.Invoke(api) ?? api);
+        services.AddHttpClient(ZabbixHttp.GetClientName()).ConfigurePrimaryHttpMessageHandler(() => primary?.Invoke(api.Handler()) ?? api.Handler());
         ServiceProvider provider = services.BuildValidated();
         IMeterFactory meters = provider.GetRequiredService<IMeterFactory>();
         return new Watched
@@ -101,7 +102,7 @@ public sealed class WatcherTests
     public async Task A_watcher_yields_every_value_the_item_collected_since_the_last_read_whatever_its_delay()
     {
         FakeHistory history = Collected(3);                                                // delay 10 s, interval 30 s: three values per tick
-        using Watched w = Build(new ScriptedApi().On("item.get", $"[{Item()}]").On("history.get", history.Answer));
+        using Watched w = Build(new FakeZabbixApi().On("item.get", $"[{Item()}]").On("history.get", history.Answer));
         await using IZabbixWatcher watcher = w.Server.Hosts["web-01"].Watch(new ZabbixWatchPlan(TimeSpan.FromSeconds(30)));
         await w.TicksAsync(1);
         await using IAsyncEnumerator<ZabbixValue> reading = watcher.GetAsyncEnumerator(TestContext.Current.CancellationToken);
@@ -124,7 +125,7 @@ public sealed class WatcherTests
         FakeHistory history = new FakeHistory().Add("1", ZabbixItemValueType.Float, T0, 0, "1")
             .Add("1", ZabbixItemValueType.Float, T0 + 6, 0, "2").Add("1", ZabbixItemValueType.Float, T0 + 6, 500_000_000, "3").Add("1", ZabbixItemValueType.Float, T0 + 7, 0, "4");
         var attached = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        using Watched w = Build(new ScriptedApi().On("item.get", $"[{Item(lastclock: T0 + 7, lastvalue: "4")}]").On("history.get", history.Answer), api => new Held(api, attached.Task));
+        using Watched w = Build(new FakeZabbixApi().On("item.get", $"[{Item(lastclock: T0 + 7, lastvalue: "4")}]").On("history.get", history.Answer), api => new Held(api, attached.Task));
         await using IZabbixWatcher watcher = w.Server.Hosts["web-01"].Watch(new ZabbixWatchPlan(TimeSpan.FromSeconds(30)));
         await using IAsyncEnumerator<ZabbixValue> reading = watcher.GetAsyncEnumerator(TestContext.Current.CancellationToken);
         attached.SetResult();                                                                // the first poll's item.get answers only now
@@ -150,7 +151,7 @@ public sealed class WatcherTests
     [Fact]
     public async Task Every_reader_gets_every_value()
     {
-        using Watched w = Build(new ScriptedApi().On("item.get", $"[{Item()}]").On("history.get", Collected(1).Answer));
+        using Watched w = Build(new FakeZabbixApi().On("item.get", $"[{Item()}]").On("history.get", Collected(1).Answer));
         await using IZabbixWatcher watcher = w.Server.Hosts["web-01"].Watch(new ZabbixWatchPlan(TimeSpan.FromSeconds(30)));
         await w.TicksAsync(1);
         await using IAsyncEnumerator<ZabbixValue> first = watcher.GetAsyncEnumerator(TestContext.Current.CancellationToken);
@@ -168,7 +169,7 @@ public sealed class WatcherTests
     [Fact]
     public async Task A_slow_reader_loses_counted_values_and_never_delays_the_poll()
     {
-        using Watched w = Build(new ScriptedApi().On("item.get", $"[{Item()}]").On("history.get", Collected(5, every: 5).Answer));
+        using Watched w = Build(new FakeZabbixApi().On("item.get", $"[{Item()}]").On("history.get", Collected(5, every: 5).Answer));
         await using IZabbixWatcher watcher = w.Server.Hosts["web-01"].Watch(new ZabbixWatchPlan(TimeSpan.FromSeconds(30)) { MaxItems = 2 });
         await w.TicksAsync(1);
         await using IAsyncEnumerator<ZabbixValue> reading = watcher.GetAsyncEnumerator(TestContext.Current.CancellationToken);       // attached, never read
@@ -186,7 +187,7 @@ public sealed class WatcherTests
     [Fact]
     public void A_plan_that_waits_on_a_reader_is_refused()
     {
-        using Watched w = Build(new ScriptedApi().On("item.get", "[]"));
+        using Watched w = Build(new FakeZabbixApi().On("item.get", "[]"));
 
         Assert.Throws<ArgumentException>(() => w.Server.Watch(new ZabbixWatchPlan(TimeSpan.FromSeconds(1)) { FullMode = BoundedChannelFullMode.Wait }));
     }
@@ -196,7 +197,7 @@ public sealed class WatcherTests
     [InlineData(-1)]
     public void A_plan_with_no_room_for_a_reader_is_refused_when_the_watch_starts(int capacity)
     {
-        using Watched w = Build(new ScriptedApi().On("item.get", "[]"));
+        using Watched w = Build(new FakeZabbixApi().On("item.get", "[]"));
 
         Assert.Throws<ArgumentOutOfRangeException>(() => w.Server.Watch(new ZabbixWatchPlan(TimeSpan.FromSeconds(1)) { MaxItems = capacity }));
     }
@@ -204,7 +205,7 @@ public sealed class WatcherTests
     [Fact]
     public void A_plan_whose_full_mode_is_not_one_is_refused()
     {
-        using Watched w = Build(new ScriptedApi().On("item.get", "[]"));
+        using Watched w = Build(new FakeZabbixApi().On("item.get", "[]"));
 
         Assert.Throws<ArgumentOutOfRangeException>(() => w.Server.Watch(new ZabbixWatchPlan(TimeSpan.FromSeconds(1)) { FullMode = (BoundedChannelFullMode)42 }));
     }
@@ -212,7 +213,7 @@ public sealed class WatcherTests
     [Fact]
     public async Task A_disposed_server_says_so_on_every_member_instead_of_cancelling()
     {
-        using Watched w = Build(new ScriptedApi().On("apiinfo.version", "\"7.0.0\"").On("item.get", "[]"));
+        using Watched w = Build(new FakeZabbixApi().On("apiinfo.version", "\"7.0.0\"").On("item.get", "[]"));
         ZabbixClient client = w.Server;
         await w.Provider.DisposeAsync();                                                              // the container that shares the client
 
@@ -227,7 +228,7 @@ public sealed class WatcherTests
     [Fact]
     public async Task Disposing_the_watcher_ends_every_reader()
     {
-        using Watched w = Build(new ScriptedApi().On("item.get", "[]"));
+        using Watched w = Build(new FakeZabbixApi().On("item.get", "[]"));
         IZabbixWatcher watcher = w.Server.Watch(new ZabbixWatchPlan(TimeSpan.FromSeconds(30)));
         await using IAsyncEnumerator<ZabbixValue> reading = watcher.GetAsyncEnumerator(TestContext.Current.CancellationToken);
         ValueTask<bool> pending = reading.MoveNextAsync();
@@ -240,7 +241,7 @@ public sealed class WatcherTests
     [Fact]
     public async Task Disposing_the_server_stops_its_watchers_and_ends_their_readers()
     {
-        using Watched w = Build(new ScriptedApi().On("item.get", $"[{Item()}]").On("history.get", "[]"));
+        using Watched w = Build(new FakeZabbixApi().On("item.get", $"[{Item()}]").On("history.get", "[]"));
         ZabbixClient client = w.Server;
         IZabbixWatcher watcher = client.Hosts["web-01"].Watch(new ZabbixWatchPlan(TimeSpan.FromSeconds(30)));
         await w.TicksAsync(1);
@@ -273,7 +274,7 @@ public sealed class WatcherTests
             "lateness" => every with { AllowedLateness = TimeSpan.FromSeconds(-1) },
             _ => every with { MaxItems = 0 },
         };
-        using Watched w = Build(new ScriptedApi());
+        using Watched w = Build(new FakeZabbixApi());
 
         ArgumentOutOfRangeException refused = Assert.Throws<ArgumentOutOfRangeException>(() => w.Server.AllHosts.Watch(plan));
 
@@ -288,7 +289,7 @@ public sealed class WatcherTests
         int type = 0;
         FakeHistory history = new FakeHistory().Add("1", ZabbixItemValueType.Float, T0, 0, "1")
             .Add("1", ZabbixItemValueType.Unsigned, T0 + 20, 0, "7").Add("1", ZabbixItemValueType.Unsigned, T0 + 30, 0, "8");
-        using Watched w = Build(new ScriptedApi()
+        using Watched w = Build(new FakeZabbixApi()
             .On("item.get", _ => type == 0 ? $"[{Item()}]" : $"[{Item(lastclock: T0 + 20, lastvalue: "7", valueType: 3)}]")
             .On("history.get", history.Answer));
         await using IZabbixWatcher watcher = w.Server.Hosts["web-01"].Watch(new ZabbixWatchPlan(TimeSpan.FromSeconds(30)) { RefreshInterval = TimeSpan.FromSeconds(30) });
@@ -307,7 +308,7 @@ public sealed class WatcherTests
     {
         // A reply that isn't JSON-RPC is the transport's invalid_response; the tick sees the failure the transport surfaced,
         // and reports the same, not the framed wire's invalid_frame.
-        using Watched w = Build(new ScriptedApi(), _ => new NotJsonRpc());
+        using Watched w = Build(new FakeZabbixApi(), _ => new NotJsonRpc());
         await using IZabbixWatcher watcher = w.Server.Hosts["web-01"].Watch(new ZabbixWatchPlan(TimeSpan.FromSeconds(30)));
         await w.TicksAsync(1);
 
@@ -329,7 +330,7 @@ public sealed class WatcherTests
     {
         // An operator's filter ("Logging:LogLevel:Community.Zabbix.ZabbixClient") names a public type, which an internal
         // rename never moves, and one layer's events share one category.
-        using Watched w = Build(new ScriptedApi().On("item.get", $"[{Item()}]").On("history.get", "[]"));
+        using Watched w = Build(new FakeZabbixApi().On("item.get", $"[{Item()}]").On("history.get", "[]"));
         await using (IZabbixWatcher watcher = w.Server.Hosts["web-01"].Watch(new ZabbixWatchPlan(TimeSpan.FromSeconds(30))))
             await w.TicksAsync(1);
 
@@ -345,7 +346,7 @@ public sealed class WatcherTests
     {
         FakeHistory history = Collected(1);
         int reads = 0;
-        using Watched w = Build(new ScriptedApi().On("item.get", $"[{Item()}]")
+        using Watched w = Build(new FakeZabbixApi().On("item.get", $"[{Item()}]")
             .On("history.get", parameters => ++reads == 1 ? "\"not rows\"" : history.Answer(parameters)));
         await using IZabbixWatcher watcher = w.Server.Hosts["web-01"].Watch(new ZabbixWatchPlan(TimeSpan.FromSeconds(30)));
         await w.TicksAsync(1);
@@ -368,7 +369,7 @@ public sealed class WatcherTests
     [Fact]
     public async Task An_unreadable_key_is_left_out_and_logged_once_not_every_tick()
     {
-        using Watched w = Build(new ScriptedApi().On("item.get", $"[{Item()},{Item("2", "key[a]]")}]").On("history.get", Collected(2).Answer));
+        using Watched w = Build(new FakeZabbixApi().On("item.get", $"[{Item()},{Item("2", "key[a]]")}]").On("history.get", Collected(2).Answer));
         await using IZabbixWatcher watcher = w.Server.Hosts["web-01"].Watch(new ZabbixWatchPlan(TimeSpan.FromSeconds(10)) { RefreshInterval = TimeSpan.FromSeconds(10) });
         await w.TicksAsync(1);
 
@@ -386,7 +387,7 @@ public sealed class WatcherTests
     [Fact]
     public async Task The_item_set_is_read_once_per_refresh_not_every_tick_and_each_tick_asks_only_for_known_items()
     {
-        using Watched w = Build(new ScriptedApi().On("item.get", $"[{Item()},{Item("7", "mem")}]").On("history.get", "[]"));
+        using Watched w = Build(new FakeZabbixApi().On("item.get", $"[{Item()},{Item("7", "mem")}]").On("history.get", "[]"));
         await using IZabbixWatcher watcher = w.Server.Watch(new ZabbixWatchPlan(TimeSpan.FromSeconds(10)) { RefreshInterval = TimeSpan.FromSeconds(60) });
         await w.TicksAsync(1);
 
@@ -405,7 +406,7 @@ public sealed class WatcherTests
     [Fact]
     public async Task Current_is_one_snapshot_until_a_tick_changes_it()
     {
-        using Watched w = Build(new ScriptedApi().On("item.get", $"[{Item()}]").On("history.get", Collected(1).Answer));
+        using Watched w = Build(new FakeZabbixApi().On("item.get", $"[{Item()}]").On("history.get", Collected(1).Answer));
         await using IZabbixWatcher watcher = w.Server.Hosts["web-01"].Watch(new ZabbixWatchPlan(TimeSpan.FromSeconds(30)));
         await w.TicksAsync(1);
 
@@ -422,7 +423,7 @@ public sealed class WatcherTests
     public async Task Every_tick_is_a_root_span_tagged_with_the_watched_depth()
     {
         using var capture = new TelemetryCapture(ZabbixTelemetryNames.Tree, span => span.OperationName == ZabbixTreeTelemetry.WatcherTickSpan && span.GetTagItem(ZabbixTreeTelemetry.ScopeTag) is "item");
-        using Watched w = Build(new ScriptedApi().On("item.get", $"[{Item()}]").On("history.get", "[]"));
+        using Watched w = Build(new FakeZabbixApi().On("item.get", $"[{Item()}]").On("history.get", "[]"));
         await using IZabbixWatcher watcher = w.Server.Hosts["web-01"].Items["cpu"].Watch(new ZabbixWatchPlan(TimeSpan.FromSeconds(30)));
         await w.TicksAsync(1);
         w.Time.Advance(TimeSpan.FromSeconds(30));

@@ -12,6 +12,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Text;
 using Microsoft.Extensions.DependencyInjection;
 using ZabbixGenerator::Community.Zabbix.Generator;
+using Community.Zabbix.Testing;
 
 namespace Community.Zabbix.Tests;
 
@@ -28,11 +29,11 @@ public sealed class GeneratedApiTests
 
     private static readonly Lazy<JsonDocument> Description = new(() => JsonDocument.Parse(File.ReadAllText(SchemaPath)));
 
-    private static (ZabbixClient Server, ScriptedApi Api) Build(ScriptedApi api)
+    private static (ZabbixClient Server, FakeZabbixApi Api) Build(FakeZabbixApi api)
     {
         var services = new ServiceCollection();
         services.AddZabbixClient().Configure(options => { options.Endpoint = new Uri("https://zbx.example/api_jsonrpc.php"); options.ApiToken = "tok"; });
-        services.AddHttpClient(ZabbixHttp.GetClientName()).ConfigurePrimaryHttpMessageHandler(() => api);
+        services.AddZabbixClient().UseFakeApi(api);
         ServiceProvider provider = services.BuildValidated();
         return (provider.GetRequiredService<ZabbixClient>(), api);
     }
@@ -257,7 +258,7 @@ public sealed class GeneratedApiTests
     [Fact]
     public async Task An_object_node_answers_whether_its_object_exists()
     {
-        using ScriptedApi api = new ScriptedApi().On("template.get", p => p.GetProperty("templateids")[0].GetString() == "10001" ? """[{"templateid":"10001","host":"t"}]""" : "[]");
+        var api = new FakeZabbixApi().On("template.get", p => p.GetProperty("templateids")[0].GetString() == "10001" ? """[{"templateid":"10001","host":"t"}]""" : "[]");
         (ZabbixClient client, _) = Build(api);
 
         Assert.True(await client.Templates[10001].ExistsAsync(TestContext.Current.CancellationToken));
@@ -392,7 +393,7 @@ public sealed class GeneratedApiTests
     [Fact]
     public void Every_client_hangs_off_the_aggregate_and_shares_the_transport()
     {
-        using var scripted = new ScriptedApi();
+        var scripted = new FakeZabbixApi();
         (ZabbixClient client, _) = Build(scripted);
 
         IEnumerable<Type> clients = typeof(ZabbixApi).Assembly.GetExportedTypes().Where(type => type.Name.EndsWith("Client", StringComparison.Ordinal) && type.Name.StartsWith("Zabbix", StringComparison.Ordinal) && type.GetConstructors(BindingFlags.Instance | BindingFlags.NonPublic).Any(c => c.GetParameters().FirstOrDefault()?.ParameterType == typeof(IZabbixTransport)));
@@ -408,7 +409,7 @@ public sealed class GeneratedApiTests
     [Fact]
     public async Task A_get_is_one_reply_as_a_list_typed_in_and_out_with_the_api_s_string_numbers_and_enums()
     {
-        using ScriptedApi api = new ScriptedApi().On("host.get", """[{"hostid":"10","host":"web-01","name":"Web 01","status":"1","tls_connect":"2","flags":"4"}]""");
+        var api = new FakeZabbixApi().On("host.get", """[{"hostid":"10","host":"web-01","name":"Web 01","status":"1","tls_connect":"2","flags":"4"}]""");
         (ZabbixClient client, _) = Build(api);
 
         IReadOnlyList<ZabbixHost> hosts = await client.Hosts.GetAsync(new ZabbixHostGetParameters
@@ -437,7 +438,7 @@ public sealed class GeneratedApiTests
     [Fact]
     public async Task Count_asks_for_countOutput_and_reads_the_api_s_string_count_and_refuses_what_is_not_a_count()
     {
-        using ScriptedApi api = new ScriptedApi().On("item.get", "\"1234\"").On("host.get", "null");
+        var api = new FakeZabbixApi().On("item.get", "\"1234\"").On("host.get", "null");
         (ZabbixClient client, _) = Build(api);
 
         long count = await client.Items.CountAsync(new ZabbixItemGetParameters { HostName = "web-01" }, TestContext.Current.CancellationToken);
@@ -450,7 +451,7 @@ public sealed class GeneratedApiTests
     [Fact]
     public async Task Create_update_and_delete_return_the_ids_the_server_names()
     {
-        using ScriptedApi api = new ScriptedApi()
+        var api = new FakeZabbixApi()
             .On("host.create", """{"hostids":["107"]}""")
             .On("host.update", """{"hostids":["107"]}""")
             .On("host.delete", """{"hostids":["107","108"]}""");
@@ -476,7 +477,7 @@ public sealed class GeneratedApiTests
     [Fact]
     public async Task A_write_of_one_object_answers_its_one_id_and_refuses_a_reply_of_another_count()
     {
-        using ScriptedApi api = new ScriptedApi()
+        var api = new FakeZabbixApi()
             .On("hostgroup.create", """{"groupids":["5","6"]}""")
             .On("hostgroup.delete", """{"groupids":["5"]}""");
         (ZabbixClient client, _) = Build(api);
@@ -490,7 +491,7 @@ public sealed class GeneratedApiTests
     [Fact]
     public async Task FindAsync_answers_the_object_with_the_id_or_null_through_its_own_ids_option()
     {
-        using ScriptedApi api = new ScriptedApi()
+        var api = new FakeZabbixApi()
             .On("template.get", parameters => parameters.GetProperty("templateids")[0].GetString() == "10001" ? """[{"templateid":"10001","host":"Linux"}]""" : "[]");
         (ZabbixClient client, _) = Build(api);
 
@@ -506,7 +507,7 @@ public sealed class GeneratedApiTests
     [Fact]
     public async Task A_batch_create_sends_an_array()
     {
-        using ScriptedApi api = new ScriptedApi().On("hostgroup.create", """{"groupids":["5","6"]}""");
+        var api = new FakeZabbixApi().On("hostgroup.create", """{"groupids":["5","6"]}""");
         (ZabbixClient client, _) = Build(api);
 
         IReadOnlyList<ulong> ids = await client.HostGroups.CreateAsync([new ZabbixHostGroupCreateRequest { Name = "A" }, new ZabbixHostGroupCreateRequest { Name = "B" }], TestContext.Current.CancellationToken);
@@ -518,7 +519,7 @@ public sealed class GeneratedApiTests
     [Fact]
     public async Task Singletons_and_other_methods_are_typed_from_their_rules()
     {
-        using ScriptedApi api = new ScriptedApi()
+        var api = new FakeZabbixApi()
             .On("settings.get", """{"default_theme":"blue-theme","max_in_table":"50","ha_failover_delay":"1m"}""")
             .On("event.acknowledge", """{"eventids":["77"]}""")
             .On("user.unblock", """{"userids":["3"]}""");
@@ -538,7 +539,7 @@ public sealed class GeneratedApiTests
     [Fact]
     public async Task Apiinfo_version_sends_an_empty_object_and_returns_a_version()
     {
-        using ScriptedApi api = new ScriptedApi().On("apiinfo.version", "\"7.4.15\"");
+        var api = new FakeZabbixApi().On("apiinfo.version", "\"7.4.15\"");
         (ZabbixClient client, _) = Build(api);
 
         Version version = await client.ApiInfo.GetVersionAsync(cancellationToken: TestContext.Current.CancellationToken);
@@ -551,7 +552,7 @@ public sealed class GeneratedApiTests
     [Fact]
     public async Task Apiinfo_version_that_is_not_a_version_is_refused()
     {
-        using ScriptedApi api = new ScriptedApi().On("apiinfo.version", "\"seven\"");
+        var api = new FakeZabbixApi().On("apiinfo.version", "\"seven\"");
         (ZabbixClient client, _) = Build(api);
 
         InvalidDataException refused = await Assert.ThrowsAsync<InvalidDataException>(() => client.ApiInfo.GetVersionAsync(cancellationToken: TestContext.Current.CancellationToken));
@@ -569,7 +570,7 @@ public sealed class GeneratedApiTests
     [Fact]
     public async Task A_report_s_date_is_cleared_by_sending_its_empty_text()
     {
-        using ScriptedApi api = new ScriptedApi().On("report.update", """{"reportids":["5"]}""");
+        var api = new FakeZabbixApi().On("report.update", """{"reportids":["5"]}""");
         (ZabbixClient client, _) = Build(api);
         string Update(ZabbixReportUpdateRequest request) => JsonSerializer.Serialize(request, ZabbixApiJson.Default.ZabbixReportUpdateRequest);
         string Create(ZabbixReportCreateRequest request) => JsonSerializer.Serialize(request, ZabbixApiJson.Default.ZabbixReportCreateRequest);
@@ -886,7 +887,7 @@ public sealed class GeneratedApiTests
     [Fact]
     public async Task An_api_error_on_a_typed_call_is_the_designed_exception()
     {
-        using var scripted = new ScriptedApi();                                                   // nothing scripted: every method is "not found"
+        var scripted = new FakeZabbixApi();                                                   // nothing scripted: every method is "not found"
         (ZabbixClient client, _) = Build(scripted);
 
         ZabbixApiException error = await Assert.ThrowsAsync<ZabbixApiException>(() => client.Hosts.GetAsync(cancellationToken: TestContext.Current.CancellationToken));
@@ -934,7 +935,7 @@ public sealed class GeneratedApiTests
     [Fact]
     public async Task Hostdashboard_get_sends_its_required_host_ids()
     {
-        using ScriptedApi api = new ScriptedApi()
+        var api = new FakeZabbixApi()
             .On("hostdashboard.get", """[{"hostid":"10084","dashboardid":"17","name":"System performance","display_period":"30","auto_start":"0","templateid":"10001"}]""");
         (ZabbixClient client, _) = Build(api);
 
@@ -948,7 +949,7 @@ public sealed class GeneratedApiTests
     public async Task Serverinfo_get_answers_the_one_object_it_names()
     {
         // CServerInfo::get returns the object itself ($server_data), not a list of rows.
-        using ScriptedApi api = new ScriptedApi()
+        var api = new FakeZabbixApi()
             .On("apiinfo.version", "\"8.0.0\"")
             .On("serverinfo.get", """{"serverid":"01a0ce65-17a5-73cb-a0c8-e2f82a5b7515","lastaccess":1791323857}""");
         (ZabbixClient client, _) = Build(api);
@@ -985,7 +986,7 @@ public sealed class GeneratedApiTests
     [Fact]
     public async Task A_method_the_server_s_version_lacks_is_refused_before_anything_is_sent()
     {
-        using ScriptedApi api = new ScriptedApi().On("apiinfo.version", "\"7.0.31\"");
+        var api = new FakeZabbixApi().On("apiinfo.version", "\"7.0.31\"");
         (ZabbixClient client, _) = Build(api);
 
         ZabbixVersionException refused = await Assert.ThrowsAsync<ZabbixVersionException>(() => client.DiscoveryRulePrototypes.GetAsync(cancellationToken: TestContext.Current.CancellationToken));
@@ -1102,7 +1103,7 @@ public sealed class GeneratedApiTests
     [Fact]
     public async Task Host_massupdate_is_sent_as_itself_where_the_server_has_it()
     {
-        using ScriptedApi api = new ScriptedApi().On("apiinfo.version", "\"7.4.15\"").On("host.massupdate", """{"hostids":["1"]}""");
+        var api = new FakeZabbixApi().On("apiinfo.version", "\"7.4.15\"").On("host.massupdate", """{"hostids":["1"]}""");
         (ZabbixClient client, _) = Build(api);
 
         IReadOnlyList<ulong> ids = await client.Hosts.MassUpdateAsync(new ZabbixHostMassUpdateRequest { Hosts = [new ZabbixHostMassHostRequest { HostId = 1 }], Status = ZabbixHostStatus.Disabled }, TestContext.Current.CancellationToken);
@@ -1115,7 +1116,7 @@ public sealed class GeneratedApiTests
     [Fact]
     public async Task Host_massupdate_on_8_0_is_one_host_update_array_with_the_existing_macro_ids_attached()
     {
-        using ScriptedApi api = new ScriptedApi()
+        var api = new FakeZabbixApi()
             .On("apiinfo.version", "\"8.0.0\"")
             .On("host.get", """[{"hostid":"1","macros":[{"hostmacroid":"91","macro":"{$A}"}]},{"hostid":"2","macros":[]}]""")
             .On("host.update", """{"hostids":["1","2"]}""");
@@ -1141,7 +1142,7 @@ public sealed class GeneratedApiTests
     [Fact]
     public async Task Hostgroup_massupdate_on_8_0_moves_the_members_in_one_host_update_and_refuses_to_leave_a_host_without_a_group()
     {
-        using ScriptedApi api = new ScriptedApi()
+        var api = new FakeZabbixApi()
             .On("apiinfo.version", "\"8.0.0\"")
             .On("host.get", p => p.TryGetProperty("hostids", out _)
                 ? """[{"hostid":"1","hostgroups":[{"groupid":"7"}]}]"""
@@ -1160,7 +1161,7 @@ public sealed class GeneratedApiTests
         Assert.Equal(["7", "5"], update[0].GetProperty("groups").EnumerateArray().Select(g => g.GetProperty("groupid").GetString()));   // host 1 joins group 5
         Assert.Equal(["8"], update[1].GetProperty("groups").EnumerateArray().Select(g => g.GetProperty("groupid").GetString()));        // host 2 leaves it
 
-        ScriptedApi lonely = new ScriptedApi()
+        FakeZabbixApi lonely = new FakeZabbixApi()
             .On("apiinfo.version", "\"8.0.0\"")
             .On("host.get", p => p.TryGetProperty("hostids", out _) ? "[]" : """[{"hostid":"2","hostgroups":[{"groupid":"5"}]}]""");
         (ZabbixClient refusing, _) = Build(lonely);
@@ -1172,7 +1173,7 @@ public sealed class GeneratedApiTests
     [Fact]
     public async Task Replacehostinterfaces_on_8_0_is_a_host_update_with_the_interfaces_and_answers_with_their_ids()
     {
-        using ScriptedApi api = new ScriptedApi()
+        var api = new FakeZabbixApi()
             .On("apiinfo.version", "\"8.0.0\"")
             .On("host.update", """{"hostids":["1"]}""")
             .On("hostinterface.get", """[{"interfaceid":"30"}]""");
@@ -1282,7 +1283,7 @@ public sealed class GeneratedApiTests
     {
         // CService.php 7.0:740/8.0:717 fills children with array_values(…); status is ZBX_SEVERITY_OK (-1) or a
         // TRIGGER_SEVERITY_* (7.0:1102-1130), never SERVICE_STATUS_* (the frontend filter's -1 "any").
-        using ScriptedApi api = new ScriptedApi().On("service.get", """
+        var api = new FakeZabbixApi().On("service.get", """
             [{"serviceid":"1","name":"root","status":"-1",
               "children":[{"serviceid":"2","name":"leaf","status":"4"}],
               "parents":[],
@@ -1316,7 +1317,7 @@ public sealed class GeneratedApiTests
         // CMaintenance.php 7.4/8.0 validate create/update without hostids/groupids and refuse what they do not list (no
         // API_ALLOW_UNEXPECTED); 7.0 still converts them (zbx_toObject(…, 'hostid'), 7.0:329). An 8.0.0 server answers
         // Invalid parameter "/1": unexpected parameter "hostids".
-        using ScriptedApi api = new ScriptedApi().On("apiinfo.version", "\"" + version + "\"").On("maintenance.create", """{"maintenanceids":["9"]}""");
+        var api = new FakeZabbixApi().On("apiinfo.version", "\"" + version + "\"").On("maintenance.create", """{"maintenanceids":["9"]}""");
         (ZabbixClient client, _) = Build(api);
 #pragma warning disable ZBX1001 // the deprecated field is the subject
         var request = new ZabbixMaintenanceCreateRequest { Name = "m", ActiveSince = ZabbixClock.UnixEpoch.ToDateTimeOffset(), ActiveTill = DateTimeOffset.FromUnixTimeSeconds(1), TimePeriods = [], HostIds = [10] };
@@ -1343,7 +1344,7 @@ public sealed class GeneratedApiTests
     [Fact]
     public async Task A_maintenance_with_hostids_is_sent_to_7_0_which_still_converts_them()
     {
-        using ScriptedApi api = new ScriptedApi().On("apiinfo.version", "\"7.0.31\"").On("maintenance.create", """{"maintenanceids":["9"]}""");
+        var api = new FakeZabbixApi().On("apiinfo.version", "\"7.0.31\"").On("maintenance.create", """{"maintenanceids":["9"]}""");
         (ZabbixClient client, _) = Build(api);
 #pragma warning disable ZBX1001
         var request = new ZabbixMaintenanceCreateRequest { Name = "m", ActiveSince = ZabbixClock.UnixEpoch.ToDateTimeOffset(), ActiveTill = DateTimeOffset.FromUnixTimeSeconds(1), TimePeriods = [], HostIds = [10] };
@@ -1359,7 +1360,7 @@ public sealed class GeneratedApiTests
     [Fact]
     public async Task A_maintenance_without_a_refused_field_does_not_ask_the_server_s_version()
     {
-        using ScriptedApi api = new ScriptedApi().On("maintenance.create", """{"maintenanceids":["9"]}""");
+        var api = new FakeZabbixApi().On("maintenance.create", """{"maintenanceids":["9"]}""");
         (ZabbixClient client, _) = Build(api);
 
         await client.Maintenances.CreateAsync(new ZabbixMaintenanceCreateRequest { Name = "m", ActiveSince = ZabbixClock.UnixEpoch.ToDateTimeOffset(), ActiveTill = DateTimeOffset.FromUnixTimeSeconds(1), TimePeriods = [], Hosts = [new() { HostId = 10 }] }, TestContext.Current.CancellationToken);
@@ -1406,7 +1407,7 @@ public sealed class GeneratedApiTests
     {
         // 7.x's maintenance.get lets an option it doesn't know through, so 8.0's triggerids would be dropped and the read
         // would answer every maintenance; history.get refuses 8.0's maxValueSize ("unexpected parameter").
-        using ScriptedApi api = new ScriptedApi().On("apiinfo.version", "\"" + version + "\"").On("maintenance.get", "[]").On("history.get", "[]");
+        var api = new FakeZabbixApi().On("apiinfo.version", "\"" + version + "\"").On("maintenance.get", "[]").On("history.get", "[]");
         (ZabbixClient client, _) = Build(api);
 
         ZabbixVersionException refused = await Assert.ThrowsAsync<ZabbixVersionException>(() => client.Maintenances.GetAsync(q => q.TriggerIds = [1], TestContext.Current.CancellationToken));
@@ -1424,7 +1425,7 @@ public sealed class GeneratedApiTests
     [Fact]
     public async Task A_get_option_the_server_has_is_sent_and_one_left_unset_does_not_ask_the_version()
     {
-        using ScriptedApi api = new ScriptedApi().On("apiinfo.version", "\"8.0.0\"").On("maintenance.get", "[]").On("history.get", "[]");
+        var api = new FakeZabbixApi().On("apiinfo.version", "\"8.0.0\"").On("maintenance.get", "[]").On("history.get", "[]");
         (ZabbixClient client, _) = Build(api);
 
         await client.Maintenances.GetAsync(q => q.MaintenanceIds = [1], TestContext.Current.CancellationToken);
@@ -1442,7 +1443,7 @@ public sealed class GeneratedApiTests
     public async Task A_get_option_7_4_took_out_and_ignores_is_refused_before_sending_there(string version)
     {
         // 7.4's host.get lets selectGroups through and answers no groups: every host's Groups would read null, silently.
-        using ScriptedApi api = new ScriptedApi().On("apiinfo.version", "\"" + version + "\"").On("host.get", "[]");
+        var api = new FakeZabbixApi().On("apiinfo.version", "\"" + version + "\"").On("host.get", "[]");
         (ZabbixClient client, _) = Build(api);
 
         ZabbixVersionException refused = await Assert.ThrowsAsync<ZabbixVersionException>(() => client.Hosts.GetAsync(q => q.SelectGroups = ZabbixOutput.Extend, TestContext.Current.CancellationToken));
@@ -1455,7 +1456,7 @@ public sealed class GeneratedApiTests
     [Fact]
     public async Task A_get_option_7_4_took_out_is_sent_to_7_0()
     {
-        using ScriptedApi api = new ScriptedApi().On("apiinfo.version", "\"7.0.32\"").On("host.get", "[]");
+        var api = new FakeZabbixApi().On("apiinfo.version", "\"7.0.32\"").On("host.get", "[]");
         (ZabbixClient client, _) = Build(api);
 
         await client.Hosts.GetAsync(q => q.SelectGroups = ZabbixOutput.Extend, TestContext.Current.CancellationToken);
@@ -1470,7 +1471,7 @@ public sealed class GeneratedApiTests
     {
         // host.get's selectParentTemplates takes six fields (CHost.php 8.0:546); a template's vendor_name is refused by
         // every version with "value must be one of"
-        using ScriptedApi api = new ScriptedApi().On("apiinfo.version", "\"8.0.0\"").On("host.get", "[]");
+        var api = new FakeZabbixApi().On("apiinfo.version", "\"8.0.0\"").On("host.get", "[]");
         (ZabbixClient client, _) = Build(api);
 
         ArgumentException refused = await Assert.ThrowsAsync<ArgumentException>(() => client.Hosts.GetAsync(q => q.SelectParentTemplates = [ZabbixTemplateFields.VendorName], TestContext.Current.CancellationToken));
@@ -1486,7 +1487,7 @@ public sealed class GeneratedApiTests
     [Fact]
     public async Task A_select_s_own_fields_and_extend_are_sent_without_asking_the_version()
     {
-        using ScriptedApi api = new ScriptedApi().On("apiinfo.version", "\"8.0.0\"").On("host.get", "[]");
+        var api = new FakeZabbixApi().On("apiinfo.version", "\"8.0.0\"").On("host.get", "[]");
         (ZabbixClient client, _) = Build(api);
 
         await client.Hosts.GetAsync(q => q.SelectParentTemplates = [ZabbixTemplateFields.VisibleName, ZabbixTemplateFields.HostName], TestContext.Current.CancellationToken);
@@ -1503,7 +1504,7 @@ public sealed class GeneratedApiTests
     public async Task A_select_field_one_version_added_is_checked_against_the_server_s_version(string version, bool taken)
     {
         // host.get's selectInheritedTags takes tag and value on 7.4 (CHost.php 7.4:1962), and object and objectid too on 8.0
-        using ScriptedApi api = new ScriptedApi().On("apiinfo.version", "\"" + version + "\"").On("host.get", "[]");
+        var api = new FakeZabbixApi().On("apiinfo.version", "\"" + version + "\"").On("host.get", "[]");
         (ZabbixClient client, _) = Build(api);
 
         Task read = client.Hosts.GetAsync(q => q.SelectInheritedTags = [ZabbixInheritedTagFields.Tag, ZabbixInheritedTagFields.ObjectType], TestContext.Current.CancellationToken);
@@ -2023,7 +2024,7 @@ public sealed class GeneratedApiTests
     [Fact]
     public async Task History_push_answers_one_typed_row_per_value_and_reads_a_numeric_item_id()
     {
-        using ScriptedApi api = new ScriptedApi().On("history.push", """{"response":"success","data":[{"itemid":73184},{"itemid":73184,"error":"Client IP is not in item's allowed hosts list."},{"error":"No permissions to referred object or it does not exist."}]}""");
+        var api = new FakeZabbixApi().On("history.push", """{"response":"success","data":[{"itemid":73184},{"itemid":73184,"error":"Client IP is not in item's allowed hosts list."},{"error":"No permissions to referred object or it does not exist."}]}""");
         (ZabbixClient client, _) = Build(api);
 
         ZabbixHistoryPushResult result = await client.History.PushAsync([new ZabbixHistoryPushRequest { ItemId = 73184, Value = JsonSerializer.SerializeToElement(1) }], TestContext.Current.CancellationToken);

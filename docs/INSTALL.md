@@ -36,6 +36,7 @@ dotnet add package Community.Zabbix.Proxy                               # trappe
 dotnet add package Community.Zabbix.Agent.Storage.EntityFrameworkCore   # a durable store on EF Core
 dotnet add package Community.Zabbix.Agent.Plugins                       # item providers loaded from a folder
 dotnet add package Community.Zabbix.Agent.DotNet                        # the host's .NET applications as an agent's keys
+dotnet add package Community.Zabbix.Testing                             # a fake API and a fake server, for your tests
 ```
 
 Install the modules for the current user:

@@ -10,25 +10,27 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Http.Resilience;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Community.Zabbix.Testing;
 
 namespace Community.Zabbix.Tests;
 
 /// <summary>The API as a caller writes it: no <c>.Api</c>, parameters filled in a lambda, no wrapper for what's only an id.</summary>
 public sealed class FluentApiTests
 {
-    private sealed record Fluent(ZabbixClient Zabbix, ScriptedApi Api, ServiceProvider Provider) : IDisposable
+    private sealed record Fluent(ZabbixClient Zabbix, FakeZabbixApi Api, ServiceProvider Provider) : IDisposable
     {
         public void Dispose() => Provider.Dispose();
     }
 
-    private static Fluent Build(Func<ScriptedApi, ScriptedApi> script)
+    private static Fluent Build(Func<FakeZabbixApi, FakeZabbixApi> script)
     {
         var services = new ServiceCollection();
-        services.AddSingleton(_ => script(new ScriptedApi()));
+        FakeZabbixApi fake = script(new FakeZabbixApi());
+        services.AddSingleton(fake);
         services.AddZabbixClient().Configure(options => { options.Endpoint = new Uri("https://zbx.example/api_jsonrpc.php"); options.ApiToken = "tok"; });
-        services.AddHttpClient(ZabbixHttp.GetClientName()).ConfigurePrimaryHttpMessageHandler(provider => provider.GetRequiredService<ScriptedApi>());
+        services.AddZabbixClient().UseFakeApi(fake);
         ServiceProvider provider = services.BuildValidated();
-        return new Fluent(provider.GetRequiredService<ZabbixClient>(), provider.GetRequiredService<ScriptedApi>(), provider);
+        return new Fluent(provider.GetRequiredService<ZabbixClient>(), provider.GetRequiredService<FakeZabbixApi>(), provider);
     }
 
     [Fact]
@@ -1164,8 +1166,8 @@ public sealed class FluentApiTests
     [Fact]
     public async Task A_later_credential_verb_replaces_an_earlier_one()
     {
-        using var api = new ScriptedApi().On("host.get", "[]");
-        using var bearers = new BearerProbe(api);
+        var api = new FakeZabbixApi().On("host.get", "[]");
+        using var bearers = new BearerProbe(api.Handler());
         await using ZabbixClient second = ZabbixClient.CreateBuilder()
             .WithEndpoint("https://zabbix.example/")
             .WithToken("first")
@@ -1277,7 +1279,7 @@ public sealed class FluentApiTests
 
     // web-01 (10084) is in Linux (7) only; Decommissioned (9) is a group without it. Each get answers what its options and
     // filter select, as the server reads them: an option or a filter field left out selects everything.
-    private static ScriptedApi OneHostInLinux(ScriptedApi api) => api
+    private static FakeZabbixApi OneHostInLinux(FakeZabbixApi api) => api
         .On("hostgroup.get", sent => Rows(
             (Selects(sent, "groupids", "7") && Filters(sent, "name", "Linux"), """{"groupid":"7","name":"Linux"}"""),
             (Selects(sent, "groupids", "9") && Filters(sent, "name", "Decommissioned"), """{"groupid":"9","name":"Decommissioned"}""")))
@@ -1354,7 +1356,7 @@ public sealed class FluentApiTests
         ZabbixHost byName = await fluent.Zabbix.HostGroups["Linux"].Hosts["web-01"].GetAsync(token);
 
         Assert.Equal((10084UL, 10084UL), (byId.HostId, byName.HostId));
-        Assert.Equal(["host.get", "hostgroup.get", "host.get"], fluent.Api.Calls.Select(call => call.Method));
+        Assert.Equal(["host.get", "hostgroup.get", "host.get"], fluent.Api.Calls.Select(call => call.Method.Name));
         Assert.Equal("""["Linux"]""", Assert.Single(fluent.Api.ParamsOf("hostgroup.get")).GetProperty("filter").GetProperty("name").GetRawText());
         Assert.All(fluent.Api.ParamsOf("host.get"), sent =>
         {

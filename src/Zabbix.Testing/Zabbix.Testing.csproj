@@ -1,0 +1,25 @@
+<!--
+This Source Code Form is subject to the terms of the Mozilla Public
+License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+-->
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Fakes for an application's tests (docs/adr/0022-testing.md, section 3): a Zabbix API that answers the API client at
+       its HTTP layer, and a server that answers an agent's trapper and active-checks requests on a loopback port. It is
+       built on the other packages' public API only: no package grants it InternalsVisibleTo, and it grants none
+       (DesignConformanceTests.Testing), so a patch to another package's internals never breaks it. It takes no test
+       framework: it records what it was sent, and a test asserts with the framework it has. -->
+  <PropertyGroup>
+    <RootNamespace>Community.Zabbix.Testing</RootNamespace>
+    <AssemblyName>Community.Zabbix.Testing</AssemblyName>
+    <PackageId>Community.Zabbix.Testing</PackageId>
+    <Description>Fakes for testing code that uses the Community Zabbix SDK: an API that answers the API client by method, and a loopback server that answers an agent's values and active checks, each recording what it was sent.</Description>
+    <PackageTags>zabbix;monitoring;testing;fake</PackageTags>
+    <!-- Not in a browser: the fake server listens on a loopback port, which a browser sandbox has none of (Directory.Build.targets). -->
+    <ZabbixUnsupportedOSPlatforms>browser</ZabbixUnsupportedOSPlatforms>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Zabbix.Sdk/Zabbix.Sdk.csproj" />
+    <!-- The listener the fake server is made of; it brings the agent and the wire. -->
+    <ProjectReference Include="../Zabbix.Proxy/Zabbix.Proxy.csproj" />
+  </ItemGroup>
+</Project>

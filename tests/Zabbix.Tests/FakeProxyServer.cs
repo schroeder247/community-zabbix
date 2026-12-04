@@ -13,7 +13,8 @@ using Microsoft.Extensions.Options;
 namespace Community.Zabbix.Tests;
 
 /// <summary>
-/// A Zabbix server's proxy side, shaped on its source so a test that passes here passes against the real one:
+/// A Zabbix server's proxy side, shaped on its source so a test that passes here passes against the real one. The testing
+/// package's FakeZabbixServer answers agents and senders; a proxy's side stays here (docs/adr/0022-testing.md, section 3):
 /// <list type="bullet">
 /// <item><c>proxy config</c> (<c>zbx_send_proxyconfig</c>): a proxy of another major.minor gets
 /// <c>{"response":"failed","info":"proxy and server major versions do not match","version":…}</c>; a proxy at the current
@@ -31,14 +32,14 @@ namespace Community.Zabbix.Tests;
 /// </list>
 /// Every frame is recorded; a test awaits what it needs on <see cref="Frames"/> rather than sleeping.
 /// </summary>
-internal sealed class FakeZabbixServer : IAsyncDisposable
+internal sealed class FakeProxyServer : IAsyncDisposable
 {
     private readonly ZabbixListener _listener;
     private readonly Lock _gate = new();
     private readonly Dictionary<string, long> _lastIds = new(StringComparer.Ordinal);
     private readonly List<(int Revision, string Hosts, string Items)> _changes = [];
 
-    public FakeZabbixServer(string version = "7.4.15")
+    public FakeProxyServer(string version = "7.4.15")
     {
         Version = version;
         _listener = new ZabbixListener(new ZabbixListenerOptions { Address = "127.0.0.1", Port = 0, AllowedPeers = { "127.0.0.1" } }, HandleAsync, new SocketTransportFactory(Options.Create(new SocketTransportOptions()), NullLoggerFactory.Instance));

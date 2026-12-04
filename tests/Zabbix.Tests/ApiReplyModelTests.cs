@@ -2,6 +2,7 @@
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
+using Community.Zabbix.Testing;
 
 namespace Community.Zabbix.Tests;
 
@@ -16,9 +17,9 @@ public sealed class ApiReplyModelTests
 {
     private static CancellationToken Cancel => TestContext.Current.CancellationToken;
 
-    private static (Harness Harness, ZabbixClient Client) Client(string version, ScriptedApi api)
+    private static (Harness Harness, ZabbixClient Client) Client(string version, FakeZabbixApi api)
     {
-        Harness harness = TransportHarness.Build(api.On("apiinfo.version", $"\"{version}\""));
+        Harness harness = TransportHarness.Build(api.On("apiinfo.version", $"\"{version}\"").Handler());
         return (harness, harness.Provider.GetRequiredService<ZabbixClient>());
     }
 
@@ -32,7 +33,7 @@ public sealed class ApiReplyModelTests
     {
         // CScript::execute: response, the command's output, and CZabbixServer's debug, an empty PHP array for a script that
         // isn't a webhook (CZabbixServer.php: protected $debug = []).
-        using var api = new ScriptedApi().On("script.execute", """{"response":"success","value":"PING 10.0.0.2: 3 packets","debug":[]}""");
+        var api = new FakeZabbixApi().On("script.execute", """{"response":"success","value":"PING 10.0.0.2: 3 packets","debug":[]}""");
         (Harness harness, ZabbixClient client) = Client(version, api);
         using Harness _ = harness;
 
@@ -45,7 +46,7 @@ public sealed class ApiReplyModelTests
     [Theory, MemberData(nameof(Versions))]
     public async Task A_webhook_script_s_result_reads_its_log(string version)
     {
-        using var api = new ScriptedApi().On("script.execute", """
+        var api = new FakeZabbixApi().On("script.execute", """
             {"response":"success","value":"{\"ok\":true}","debug":{"logs":[{"level":4,"ms":1,"message":"start"},{"level":3,"ms":250,"message":"slow reply"}],"ms":251}}
             """);
         (Harness harness, ZabbixClient client) = Client(version, api);
@@ -65,7 +66,7 @@ public sealed class ApiReplyModelTests
     {
         // CSla::getSli: serviceids are the keys of a preservekeys read (array_keys), so PHP writes them as numbers;
         // calculateSli's cells hold seconds, the SLI (-1 without data) and the error budget, negative once spent.
-        using var api = new ScriptedApi().On("sla.getsli", """
+        var api = new FakeZabbixApi().On("sla.getsli", """
             {"periods":[{"period_from":1730419200,"period_to":1731024000},{"period_from":1731024000,"period_to":1731628800}],
             "serviceids":[4,7],
             "sli":[[{"uptime":604800,"downtime":0,"sli":100,"error_budget":3628,"excluded_downtimes":[]},
@@ -94,7 +95,7 @@ public sealed class ApiReplyModelTests
     [Theory, MemberData(nameof(Versions))]
     public async Task Generated_tokens_read_their_ids_and_secrets_which_never_print(string version)
     {
-        using var api = new ScriptedApi().On("token.generate", """[{"tokenid":"3","token":"5e6f2b0c2d0f3b4d7a8c9e1f0a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d"},{"tokenid":"4","token":"00ff"}]""");
+        var api = new FakeZabbixApi().On("token.generate", """[{"tokenid":"3","token":"5e6f2b0c2d0f3b4d7a8c9e1f0a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d"},{"tokenid":"4","token":"00ff"}]""");
         (Harness harness, ZabbixClient client) = Client(version, api);
         using Harness _ = harness;
 
@@ -111,7 +112,7 @@ public sealed class ApiReplyModelTests
         // CUser::checkAuthentication: the users row, the group fields, the authentication and user types, the address,
         // and the session's id and secret; 8.0 adds the user's default maintenance period.
         string maintenance = version.StartsWith('8') ? ",\"default_maintenance_period\":\"1h\"" : string.Empty;
-        using var api = new ScriptedApi().On("user.checkauthentication", $$"""
+        var api = new FakeZabbixApi().On("user.checkauthentication", $$"""
             {"userid":"1","username":"Admin","name":"Zabbix","surname":"Administrator","url":"","autologin":"1","autologout":"0",
             "lang":"en_US","refresh":"30s","theme":"default","attempt_failed":"0","attempt_ip":"","attempt_clock":"0","rows_per_page":"50",
             "timezone":"UTC","roleid":"3","userdirectoryid":"0","ts_provisioned":"0"{{maintenance}},"debug_mode":0,"deprovisioned":false,
@@ -134,7 +135,7 @@ public sealed class ApiReplyModelTests
     public async Task A_login_reads_the_session_id_it_answers_and_the_user_it_answers_with_user_data(string version)
     {
         // CUser::login answers the session id, or the user with userData (CUser.php 8.0:2458).
-        using var api = new ScriptedApi().On("user.login", parameters => parameters.TryGetProperty("userData", out JsonElement asked) && asked.GetBoolean()
+        var api = new FakeZabbixApi().On("user.login", parameters => parameters.TryGetProperty("userData", out JsonElement asked) && asked.GetBoolean()
             ? """{"userid":"1","username":"Admin","mfaid":0,"sessionid":"6c1f0a"}"""
             : "\"0424bd59b807674191e7d77572075f33\"");
         (Harness harness, ZabbixClient client) = Client(version, api);
@@ -150,7 +151,7 @@ public sealed class ApiReplyModelTests
     [Theory, MemberData(nameof(Versions))]
     public async Task A_logout_and_an_update_answered_with_true_complete_and_anything_else_is_invalid_data(string version)
     {
-        using var api = new ScriptedApi().On("user.logout", "true").On("autoregistration.update", "{}");
+        var api = new FakeZabbixApi().On("user.logout", "true").On("autoregistration.update", "{}");
         (Harness harness, ZabbixClient client) = Client(version, api);
         using Harness _ = harness;
 
@@ -164,7 +165,7 @@ public sealed class ApiReplyModelTests
     public async Task A_singleton_s_update_reads_the_names_of_the_parameters_it_changed(string version)
     {
         // CAuthentication::update, CHousekeeping::update and CSettings::update answer array_keys of what they wrote.
-        using var api = new ScriptedApi()
+        var api = new FakeZabbixApi()
             .On("authentication.update", """["authentication_type","passwd_min_length"]""")
             .On("housekeeping.update", """["hk_events_mode"]""")
             .On("settings.update", """["default_theme","work_period"]""");
@@ -182,7 +183,7 @@ public sealed class ApiReplyModelTests
     public async Task A_directory_test_reads_the_test_user_and_what_provisioning_gives_them(string version)
     {
         // CUserDirectory::test: the user name, and with provisioning on what CLdap::getProvisionedData maps.
-        using var api = new ScriptedApi().On("userdirectory.test", """
+        var api = new FakeZabbixApi().On("userdirectory.test", """
             {"username":"jdoe","name":"John","surname":"Doe","medias":[{"name":"Work e-mail","mediatypeid":"1","sendto":["jdoe@example.com"]}],
             "usrgrps":[{"usrgrpid":"7"},{"usrgrpid":"8"}],"roleid":"1","userdirectoryid":"2"}
             """);
@@ -201,7 +202,7 @@ public sealed class ApiReplyModelTests
     [Theory, MemberData(nameof(Versions))]
     public async Task An_import_answered_with_true_reads_as_no_missing_objects(string version)
     {
-        using var api = new ScriptedApi().On("configuration.import", "true");
+        var api = new FakeZabbixApi().On("configuration.import", "true");
         (Harness harness, ZabbixClient client) = Client(version, api);
         using Harness _ = harness;
 
@@ -214,7 +215,7 @@ public sealed class ApiReplyModelTests
     public async Task An_8_0_import_asked_for_its_missing_objects_reads_them_by_type()
     {
         // CConfiguration::import with returnMissingObjects (8.0): CMissingObjectCollector names each object by its fields.
-        using var api = new ScriptedApi().On("configuration.import", """
+        var api = new FakeZabbixApi().On("configuration.import", """
             {"missingObjects":{"hosts":[{"name":"web-02"}],"items":[{"host":"web-02","key":"agent.ping"}],"users":[{"username":"jdoe"}]}}
             """);
         (Harness harness, ZabbixClient client) = Client("8.0.0", api);
@@ -232,7 +233,7 @@ public sealed class ApiReplyModelTests
     {
         // CConfigurationImportcompare::compareByStructure: an entity is before and after, and the changes to what it holds,
         // by type; the entities are the import format's, untyped.
-        using var api = new ScriptedApi().On("configuration.importcompare", """
+        var api = new FakeZabbixApi().On("configuration.importcompare", """
             {"templates":{"updated":[{"before":{"uuid":"a","template":"Web App","description":"Shop"},"after":{"uuid":"a","template":"Web App","description":"Shop, v2"},
             "items":{"added":[{"after":{"uuid":"b","name":"Orders","key":"orders.count"},"triggers":{"added":[{"after":{"uuid":"c","name":"No orders"}}]}}],
             "removed":[{"before":{"uuid":"d","name":"Old","key":"old.key"}}]}}]},
@@ -256,7 +257,7 @@ public sealed class ApiReplyModelTests
     public async Task A_comparison_with_no_differences_reads_as_an_empty_one(string version)
     {
         // An empty PHP array: nothing would change.
-        using var api = new ScriptedApi().On("configuration.importcompare", "[]");
+        var api = new FakeZabbixApi().On("configuration.importcompare", "[]");
         (Harness harness, ZabbixClient client) = Client(version, api);
         using Harness _ = harness;
 
@@ -269,7 +270,7 @@ public sealed class ApiReplyModelTests
     public async Task An_8_0_comparison_reads_global_dashboards_their_pages_and_widgets()
     {
         // 8.0 compares global dashboards, their pages and the pages' widgets (CConfigurationImportcompare.php 8.0:40-140).
-        using var api = new ScriptedApi().On("configuration.importcompare", """
+        var api = new FakeZabbixApi().On("configuration.importcompare", """
             {"dashboards":{"updated":[{"before":{"name":"Ops"},"after":{"name":"Ops"},"pages":{"updated":[{"before":{"name":"p1"},"after":{"name":"p1"},
             "widgets":{"added":[{"after":{"type":"graph"}}]}}]}}]}}
             """);
@@ -286,7 +287,7 @@ public sealed class ApiReplyModelTests
     [Fact]
     public async Task An_8_0_rule_s_reset_and_a_device_s_enrolment_read_their_records_and_keep_the_secrets_out_of_the_text()
     {
-        using var api = new ScriptedApi()
+        var api = new FakeZabbixApi()
             .On("ceprule.resettimewindows", """{"cep_ruleid":"5"}""")
             .On("device.init", """{"uuid":"0b6f6b1e","enrollment_token":"et-secret","enrollment_token_expires_at":1731303600,"mobile_enrollment_token":"mt-secret","bridge_adapter_encryption_key":"key-secret","bridge_enrollment_url":"https://bridge.example/enrol"}""")
             .On("device.onboard", """{"token":"device-secret"}""")
@@ -311,7 +312,7 @@ public sealed class ApiReplyModelTests
     [InlineData("7.4.15")]
     public async Task A_7_x_server_has_no_rule_reset_and_the_call_is_refused_before_it_is_sent(string version)
     {
-        using var api = new ScriptedApi();
+        var api = new FakeZabbixApi();
         (Harness harness, ZabbixClient client) = Client(version, api);
         using Harness _ = harness;
 

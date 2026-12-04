@@ -14,7 +14,8 @@
             "Zabbix.Proxy/Zabbix.Proxy.csproj",
             "Zabbix.Agent.Storage.EntityFrameworkCore/Zabbix.Agent.Storage.EntityFrameworkCore.csproj",
             "Zabbix.Agent.Plugins/Zabbix.Agent.Plugins.csproj",
-            "Zabbix.Agent.DotNet/Zabbix.Agent.DotNet.csproj"
+            "Zabbix.Agent.DotNet/Zabbix.Agent.DotNet.csproj",
+            "Zabbix.Testing/Zabbix.Testing.csproj"
           ]
         }
       ],

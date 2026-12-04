@@ -4,6 +4,7 @@ using System.Reflection;
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
+using Community.Zabbix.Testing;
 
 namespace Community.Zabbix.Tests;
 
@@ -17,19 +18,19 @@ public sealed class HistoryPushAndFlagsTests
 {
     private static CancellationToken Cancel => TestContext.Current.CancellationToken;
 
-    private static ZabbixClient Build(ScriptedApi api, TimeProvider? time = null)
+    private static ZabbixClient Build(FakeZabbixApi api, TimeProvider? time = null)
     {
         var services = new ServiceCollection();
         if (time is not null) services.AddSingleton(time);
         services.AddZabbixClient().Configure(options => { options.Endpoint = new Uri("https://zbx.example/api_jsonrpc.php"); options.ApiToken = "tok"; });
-        services.AddHttpClient(ZabbixHttp.GetClientName()).ConfigurePrimaryHttpMessageHandler(() => api);
+        services.AddZabbixClient().UseFakeApi(api);
         return services.BuildValidated().GetRequiredService<ZabbixClient>();
     }
 
     [Fact]
     public async Task A_value_is_pushed_as_its_host_key_text_clock_and_nanoseconds()
     {
-        using ScriptedApi api = new ScriptedApi().On("history.push", """{"response":"success","data":[{"itemid":7}]}""");
+        var api = new FakeZabbixApi().On("history.push", """{"response":"success","data":[{"itemid":7}]}""");
         ZabbixClient client = Build(api);
         DateTimeOffset time = DateTimeOffset.FromUnixTimeSeconds(1_700_000_000).AddTicks(1_234_567);
 
@@ -42,7 +43,7 @@ public sealed class HistoryPushAndFlagsTests
     [Fact]
     public async Task An_error_in_the_reply_belongs_to_the_value_at_its_index_and_does_not_throw()
     {
-        using ScriptedApi api = new ScriptedApi().On("history.push", """{"response":"success","data":[{"itemid":7},{"error":"No permissions to referred object or it does not exist."}]}""");
+        var api = new FakeZabbixApi().On("history.push", """{"response":"success","data":[{"itemid":7},{"error":"No permissions to referred object or it does not exist."}]}""");
         ZabbixClient client = Build(api);
         ZabbixValue[] values = [new("web-01", "orders.pending", 1, DateTimeOffset.UnixEpoch), new("web-02", "orders.pending", 2, DateTimeOffset.UnixEpoch)];
 
@@ -58,7 +59,7 @@ public sealed class HistoryPushAndFlagsTests
     public async Task A_typed_value_is_stamped_by_the_client_s_clock()
     {
         var time = new FakeTimeProvider(DateTimeOffset.FromUnixTimeSeconds(1_700_000_123));
-        using ScriptedApi api = new ScriptedApi().On("history.push", """{"response":"success","data":[{"itemid":7}]}""");
+        var api = new FakeZabbixApi().On("history.push", """{"response":"success","data":[{"itemid":7}]}""");
         ZabbixClient client = Build(api, time);
         ZabbixItemKey<ulong> pending = new("orders.pending");
 
@@ -70,7 +71,7 @@ public sealed class HistoryPushAndFlagsTests
     [Fact]
     public async Task A_value_of_an_unsupported_item_is_refused_before_anything_is_sent()
     {
-        using ScriptedApi api = new();
+        FakeZabbixApi api = new();
         ZabbixClient client = Build(api);
         ZabbixValue failed = new("web-01", "orders.pending", "Cannot read the queue.", DateTimeOffset.UnixEpoch) { IsSupported = false };
 

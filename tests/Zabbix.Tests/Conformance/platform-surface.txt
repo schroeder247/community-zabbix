@@ -12,4 +12,5 @@ Community.Zabbix.Agent.Storage.EntityFrameworkCore: [UnsupportedOSPlatform("brow
 Community.Zabbix.Agent: [UnsupportedOSPlatform("browser")]
 Community.Zabbix.Proxy: [UnsupportedOSPlatform("browser")]
 Community.Zabbix.Sdk: [UnsupportedOSPlatform("browser")]
+Community.Zabbix.Testing: [UnsupportedOSPlatform("browser")]
 Community.Zabbix.Wire: [UnsupportedOSPlatform("browser")]

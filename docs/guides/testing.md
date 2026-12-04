@@ -5,14 +5,15 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
 # Test code that uses the SDK
 
 Code that calls `ZabbixClient` or `ZabbixWireClient`, or runs an agent, can be tested without a Zabbix server. Each has a public
-seam for it, and none needs a mocking library: a fake is a subclass, a handler or a listener of your own.
+seam for it, and none needs a mocking library: a fake is a subclass, a handler or a listener of your own, or one of the fakes in
+the `Community.Zabbix.Testing` package.
 
 | To test | Use | What runs |
 | --- | --- | --- |
 | Your code's logic, with the answers you choose | A subclass of `ZabbixClient` and of the object clients and nodes your code calls | Your code only |
-| Your code and what the API client sends and reads | An `HttpMessageHandler` that answers the API's calls, given to `ConfigureHttpClientBuilder` | Your code and the API client, retries included |
+| Your code and what the API client sends and reads | `FakeZabbixApi`, given to `UseFakeApi`, or an `HttpMessageHandler` of your own given to `ConfigureHttpClientBuilder` | Your code and the API client, retries included |
 | Your code and what the wire client sends and reads | The `ZabbixWireClient(exchange)` constructor, with an exchange that answers each request | Your code and the wire client, retries included |
-| Your code that runs an agent | A `ZabbixListener` on a loopback port, answering as a trapper | Your code and the agent, its store and its connection |
+| Your code that runs an agent | `FakeZabbixServer`, or a `ZabbixListener` of your own, on a loopback port | Your code and the agent, its store and its connection |
 
 The [ClientTests sample](../../samples/README.md) runs each of these as xunit tests, and the snippets below come from it.
 
@@ -77,10 +78,37 @@ Exception[] failures =
 Below a client, a fake answers what a server would. The client then runs as it does in production: it builds each request, reads
 each reply, retries, and throws what it throws for a server's error.
 
+### Answer the API client from a fake API
+
+`Community.Zabbix.Testing` has `FakeZabbixApi`, which answers the API client by method and records every call. `UseFakeApi`
+puts it where the client's connection would be:
+
+```csharp
+using Community.Zabbix.Testing;
+
+var api = new FakeZabbixApi()
+    .Reply(ZabbixApiMethod.HostGet, new[] { new ZabbixHost { HostId = 10084, HostName = "web-01", VisibleName = "Web 1" } })
+    .ReplyError(ZabbixApiMethod.ItemGet, -32500, "Application error.", "No permissions to referred object or it does not exist!");
+await using ZabbixClient zabbix = ZabbixClient.CreateBuilder().UseFakeApi(api).Build();
+
+IReadOnlyList<ZabbixHost> hosts = await zabbix.Hosts.GetAsync(q => q.Output = [ZabbixHostFields.HostName, ZabbixHostFields.VisibleName]);
+ZabbixApiCall call = api.Calls.Single(call => call.Method == ZabbixApiMethod.HostGet);
+// call.Parameters is the host.get params the client wrote: {"output":["host","name"]}
+```
+
+- `Reply` writes the result with `ZabbixJson.Options`, the contract the client reads the API with, so a record arrives as the
+  server sends it. A type the contract doesn't describe fails when you give it. A `JsonElement` is written as it is.
+- `Reply(method, parameters => …)` makes the result from each call's `params`.
+- `ReplyError` answers with an `error` object, which the client throws as `ZabbixApiException`. A method you gave no answer is
+  answered `-32601`, as a server answers a method it doesn't have.
+- `apiinfo.version` answers the newest version the SDK describes. `new FakeZabbixApi(new Version(7, 0, 32))` answers that one,
+  and the client's version gate refuses what 7.0 doesn't have, as it would against that server.
+- `UseFakeApi` sets the client's endpoint to a loopback address and needs no token. Nothing goes to a network.
+
 
 ### Answer the API client's HTTP calls
 
-Give the client a handler that answers its HTTP requests:
+To answer at the HTTP layer yourself, a status code or a body no server writes, give the client a handler of your own:
 
 ```csharp
 using System.Net;
@@ -148,9 +176,37 @@ ZabbixSenderResponse sent = await wire.SendAsync("web-01", new ZabbixItemKey<lon
   `new ZabbixWireClient(exchange, options, loggers, time, meters)`.
 - `ZabbixSenderResponse` has a public constructor, for a fake of your own type that returns one.
 
-### Run an agent against a loopback listener
+### Run an agent against a fake server
 
-An agent connects to a server, so a test gives it one: a `ZabbixListener` on a loopback port the system picks. A `ZabbixTrapper` as
+An agent connects to a server, so a test gives it one. `FakeZabbixServer` listens on a loopback port the system picks, answers
+`sender data`, `agent data` and `active checks` as the server's trapper does, and records each value it takes:
+
+```csharp
+using Community.Zabbix.Testing;
+
+await using var server = new FakeZabbixServer();
+server.AddItem("web-01", ZabbixItemKey.Parse("app.queue[orders]"), TimeSpan.FromSeconds(30));    // an active agent's check
+await server.StartAsync();
+
+await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("web-01")
+    .AddServer(server.EndPoint)
+    .AddPoll(new ZabbixItemKey<long>("app.busy.hosts"), TimeSpan.FromMinutes(1), () => 2)
+    .Configure(options => options.Send.BatchSize = 1)
+    .Build();
+await agent.StartAsync();
+
+// Once the agent has delivered a value, server.Received holds it: HostName "web-01", Key.Name "app.busy.hosts", Value "2".
+```
+
+- `AddItem` gives an active agent of that host its checks. The agent's `agent data` names each by the id the checks gave it,
+  and `Received` holds it by host and key.
+- `Received` is a copy, read when you read it. Wait for the agent's own signal, such as its delivered count below, before you
+  read it.
+- A proxy's side of the server, `proxy config` and `proxy data`, isn't answered.
+
+### Answer as you choose on a loopback listener
+
+To answer as the fake server doesn't, a refusal or a slow reply, run a `ZabbixListener` on a loopback port. A `ZabbixTrapper` as
 its handler answers `sender data` and `agent data` as the server does, and writes each value it takes to a channel the test reads:
 
 ```csharp
@@ -209,7 +265,7 @@ using var values = new MetricCollector<long>(meters, ZabbixTelemetryNames.Agent,
 var time = new FakeTimeProvider();
 
 await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("web-01")
-    .AddServer(new DnsEndPoint(bound.Address.ToString(), bound.Port))     // the loopback listener above
+    .AddServer(new DnsEndPoint(bound.Address.ToString(), bound.Port))     // the loopback listener above, or a FakeZabbixServer's EndPoint
     .AddPoll(new ZabbixItemKey<long>("app.busy.hosts"), TimeSpan.FromMinutes(1), () => 2)
     .Configure(options => options.Send.BatchSize = 1)
     .UseTimeProvider(time)
@@ -234,8 +290,9 @@ var logged = services.GetFakeLogCollector().GetSnapshot();
 
 ## Limits
 
-- `ZabbixClient` has no exchange constructor: its seam below the API is the HTTP handler.
-- The SDK ships no fake server or scripted API. The handler and the exchange above are yours to write.
+- `ZabbixClient` has no exchange constructor: its seam below the API is the HTTP handler, which `UseFakeApi` fills.
+- The testing package has no fake of the wire client's exchange: the exchange above is yours to write.
+- The fakes record and assert nothing, so they work with any test framework. A test reads `Calls` and `Received`.
 
 ## See also
 
@@ -243,3 +300,4 @@ var logged = services.GetFakeLogCollector().GetSnapshot();
 - [The wire client](wire-client.md#the-link-beneath-the-client): the exchange and the link beneath the client.
 - [Telemetry](telemetry.md): the meters, instruments and log events a test reads.
 - The [ClientTests sample](../../samples/README.md): these seams as an xunit test project.
+- [`Community.Zabbix.Testing`](../../src/Zabbix.Testing/README.md): the package's page.

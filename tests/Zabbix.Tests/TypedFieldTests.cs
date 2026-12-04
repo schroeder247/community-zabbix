@@ -2,6 +2,7 @@
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
+using Community.Zabbix.Testing;
 
 namespace Community.Zabbix.Tests;
 
@@ -63,9 +64,10 @@ public sealed class TypedFieldTests
     public async Task A_reply_keyed_by_the_ids_it_was_asked_about_reads_them_as_ids()
     {
         var services = new ServiceCollection();
-        services.AddSingleton(_ => new ScriptedApi().On("script.getscriptsbyhosts", """{"10084":[{"scriptid":"1","name":"Ping"}],"10085":[]}"""));
+        FakeZabbixApi fake = new FakeZabbixApi().On("script.getscriptsbyhosts", """{"10084":[{"scriptid":"1","name":"Ping"}],"10085":[]}""");
+        services.AddSingleton(fake);
         services.AddZabbixClient().Configure(options => { options.Endpoint = new Uri("https://zbx.example/api_jsonrpc.php"); options.ApiToken = "tok"; });
-        services.AddHttpClient(ZabbixHttp.GetClientName()).ConfigurePrimaryHttpMessageHandler(provider => provider.GetRequiredService<ScriptedApi>());
+        services.AddZabbixClient().UseFakeApi(fake);
         await using ServiceProvider provider = services.BuildValidated();
 
         IReadOnlyDictionary<ulong, IReadOnlyList<ZabbixScript>> scripts = await provider.GetRequiredService<ZabbixClient>().Scripts

@@ -4,7 +4,7 @@
   License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 
   The packages as a consumer gets them. Everything else in the repository references the libraries as projects; this
-  console references the nine packed .nupkg files at the packed version, so a restore shows what only a package can:
+  console references the ten packed .nupkg files at the packed version, so a restore shows what only a package can:
   the exact family pins (ZabbixExactFamilyVersions), the framework reference Community.Zabbix.Proxy passes on, and the
   assets each package holds. tools/Test-ZbxPackages.ps1 copies it out of the repository (no Directory.Build.props,
   central package versions or lock file reach it there, as none reach a consumer), restores from the packed folder
@@ -29,6 +29,7 @@
     <PackageReference Include="Community.Zabbix.Api" Version="$(ZabbixPackageVersion)" />
     <PackageReference Include="Community.Zabbix.Proxy" Version="$(ZabbixPackageVersion)" />
     <PackageReference Include="Community.Zabbix.Sdk" Version="$(ZabbixPackageVersion)" />
+    <PackageReference Include="Community.Zabbix.Testing" Version="$(ZabbixPackageVersion)" />
     <PackageReference Include="Community.Zabbix.Wire" Version="$(ZabbixPackageVersion)" />
   </ItemGroup>
 </Project>

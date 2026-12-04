@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.Metrics.Testing;
 using Microsoft.Extensions.Http;
 using Microsoft.Extensions.Options;
+using Community.Zabbix.Testing;
 
 namespace Community.Zabbix.Tests;
 
@@ -34,13 +35,13 @@ public sealed class NamedServerTests
     {
         // An application's AddHttpClient("Zabbix") (a webhook, a frontend scrape) is its own: the factory merges the
         // configurations of one name, so the SDK's client is named for the SDK's root, not for the vendor.
-        using var api = new ScriptedApi().On("host.get", "[]");
+        var api = new FakeZabbixApi().On("host.get", "[]");
         var seen = new List<Uri?>();
         var services = new ServiceCollection();
         services.AddHttpClient("Zabbix").AddHttpMessageHandler(() => new Marking(seen));
         services.AddZabbixClient().Configure(options => options.Endpoint = new Uri("https://zbx.example/api_jsonrpc.php"))
             .WithToken("tok")
-            .ConfigureHttpClientBuilder(http => http.ConfigurePrimaryHttpMessageHandler(() => api));
+            .UseFakeApi(api);
         await using ServiceProvider provider = services.BuildValidated();
 
         await provider.GetRequiredService<ZabbixClient>().Hosts.GetAsync(TestContext.Current.CancellationToken);

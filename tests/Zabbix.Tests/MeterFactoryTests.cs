@@ -6,6 +6,7 @@ using Community.Zabbix.Diagnostics;
 using Community.Zabbix.Protocol;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.Metrics.Testing;
+using Community.Zabbix.Testing;
 
 namespace Community.Zabbix.Tests;
 
@@ -125,12 +126,12 @@ public sealed class MeterFactoryTests : IDisposable
     public async Task An_api_client_s_builder_counts_its_calls_on_the_meter_factory_it_was_given()
     {
         using var durations = new MetricCollector<double>(Meters, ZabbixApiTelemetry.MeterName, ZabbixApiTelemetry.CallDuration);
-        using var api = new ScriptedApi().On("host.get", "[]");
+        var api = new FakeZabbixApi().On("host.get", "[]");
         await using ZabbixClient zabbix = ZabbixClient.CreateBuilder()
             .WithEndpoint("https://zabbix.example/")
             .WithToken("token")
             .UseMeterFactory(Meters)
-            .ConfigureHttpClientBuilder(http => http.ConfigurePrimaryHttpMessageHandler(() => api))
+            .UseFakeApi(api)
             .Build();
 
         await zabbix.Hosts.GetAsync(Cancel);

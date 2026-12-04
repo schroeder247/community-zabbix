@@ -99,7 +99,6 @@ public sealed record ZabbixApiCall
 public sealed class FakeZabbixServer : IAsyncDisposable
 {
     public FakeZabbixServer();
-    public FakeZabbixServer(Version version);
     public DnsEndPoint EndPoint { get; }
     public FakeZabbixServer AddItem(string hostName, ZabbixItemKey key, TimeSpan delay);   // answers active checks
     public IReadOnlyList<ZabbixValue> Received { get; }                                    // sender data and agent data
@@ -120,7 +119,7 @@ public static class ZabbixTestingBuilderExtensions
   repository's overload rule asks of every client library.
 - `FakeZabbixApi` answers at the HTTP layer, under the client's own serialization, gate and telemetry, so a test
   sees what production sends. `apiinfo.version` answers the version the fake was built
-  with, and the newest the SDK models when none was given, as `FakeZabbixServer` does.
+  with, and the newest the SDK models when none was given.
 - The package uses only public API, and no package gives it `InternalsVisibleTo`. `Reply<TResult>` writes `result`
   with the contract Zabbix.Sdk already makes public for this, the shape the source-generation page shows a context
   reached through:

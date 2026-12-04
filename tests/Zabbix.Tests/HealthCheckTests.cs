@@ -232,7 +232,7 @@ public sealed class HealthCheckTests
     [Fact]
     public async Task An_active_proxy_whose_trapper_stopped_listening_reports_the_failure_status()
     {
-        await using var server = new FakeZabbixServer();
+        await using var server = new FakeProxyServer();
         await server.StartAsync();
         var services = new ServiceCollection();
         // Configured when the start returns, so the trapper alone decides the check.
