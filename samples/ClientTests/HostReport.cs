@@ -1,0 +1,46 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+namespace ClientTests;
+
+/// <summary>The application's code under test: it reads hosts through the API client and sends a value through the wire client.</summary>
+internal sealed class HostReport(ZabbixClient zabbix)
+{
+    public static ZabbixItemKey<long> BusyHostsKey { get; } = new("app.busy.hosts");
+
+    /// <summary>The visible name of every host, sorted.</summary>
+    public async Task<IReadOnlyList<string>> NamesAsync(CancellationToken cancellationToken = default)
+    {
+        IReadOnlyList<ZabbixHost> hosts = await zabbix.Hosts.GetAsync(
+            q => q.Output = [ZabbixHostFields.HostName, ZabbixHostFields.VisibleName], cancellationToken);
+        return [.. hosts.Select(host => host.VisibleName ?? host.HostName ?? "").Order(StringComparer.Ordinal)];
+    }
+
+    /// <summary>The hosts whose one-minute load is above <paramref name="threshold"/>. A host the API refuses to read is left out.</summary>
+    public async Task<IReadOnlyList<string>> BusyAsync(double threshold, CancellationToken cancellationToken = default)
+    {
+        IReadOnlyList<ZabbixHost> hosts = await zabbix.Hosts.GetAsync(q => q.Output = [ZabbixHostFields.HostName], cancellationToken);
+        List<string> busy = [];
+        foreach (ZabbixHost host in hosts)
+        {
+            if (host.HostName is not { } name) continue;
+            try
+            {
+                if (await zabbix.Hosts[name].GetLastAsync(ZabbixItemKeys.Cpu.Load(), cancellationToken) > threshold) busy.Add(name);
+            }
+            catch (ZabbixApiException)
+            {
+                // The host has no load item, or this token may not read it: the report goes on without it.
+            }
+        }
+
+        return busy;
+    }
+
+    /// <summary>Sends how many hosts are busy to a trapper item of <paramref name="hostName"/>.</summary>
+    public static async Task<bool> SendBusyCountAsync(ZabbixWireClient wire, string hostName, int count, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(wire);
+        ZabbixSenderResponse sent = await wire.SendAsync(hostName, BusyHostsKey, count, cancellationToken);
+        return sent.Failed == 0;
+    }
+}

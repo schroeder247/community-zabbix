@@ -175,6 +175,22 @@ app.MapZabbixConnector("/zabbix/events", async (IReadOnlyList<ZabbixConnectorRec
 });
 ```
 
+With a service, name its type. The endpoint resolves it from the request's scope for each batch:
+
+```csharp
+using Community.Zabbix.Connector;
+
+builder.Services.AddScoped<ProblemDesk>();
+// ...
+app.MapZabbixConnector<ProblemDesk>("/zabbix/problems", (desk, batch, cancellationToken) => desk.OpenAsync(batch, cancellationToken));
+
+sealed class ProblemDesk
+{
+    public ValueTask OpenAsync(IReadOnlyList<ZabbixConnectorRecord> batch, CancellationToken cancellationToken)
+        => ValueTask.CompletedTask;          // open a ticket for each ZabbixConnectorEvent
+}
+```
+
 | Reply | When | What the server does |
 | --- | --- | --- |
 | 200 | Every record is in the channel | Moves on |

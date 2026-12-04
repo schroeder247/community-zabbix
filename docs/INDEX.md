@@ -39,6 +39,7 @@ Each guide starts with the piece on its own and, where it registers in a host, e
 | [TLS and PSK](guides/tls-and-psk.md) | Certificate and pre-shared-key encryption for the wire, the agents, and the listeners |
 | [Telemetry](guides/telemetry.md) | Logs, traces, and metrics, OpenTelemetry, redaction, and the modules' OTLP export |
 | [Configuration](guides/configuration.md) | Binding servers, agents, listeners, and plugins from `appsettings.json` and other sources |
+| [Test your code](guides/testing.md) | Testing code that uses the SDK without a server: a subclass, an HTTP handler, or a wire exchange |
 | [PowerShell](guides/powershell.md) | The three modules: connections, the object commands, sessions, and help |
 
 ## Reference

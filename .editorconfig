@@ -198,6 +198,12 @@ dotnet_diagnostic.CA1062.severity = none
 # The chain returns the agent it was given, and using disposes it; the analyzer can't see that through a method.
 dotnet_diagnostic.CA2000.severity = none
 
+[samples/ClientTests/**.cs]
+# An application's tests, as the repository's own are written: sentence names without an Async suffix, and test classes
+# public for xunit.
+dotnet_diagnostic.IDE1006.severity = none
+dotnet_diagnostic.CA1515.severity = none
+
 [**/Zabbix.Generator/Community.Zabbix.Generator.*/**.g.cs]
 generated_code = false
 

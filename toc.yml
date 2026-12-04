@@ -42,6 +42,8 @@
     href: docs/guides/telemetry.md
   - name: Configuration
     href: docs/guides/configuration.md
+  - name: Test your code
+    href: docs/guides/testing.md
   - name: PowerShell
     href: docs/guides/powershell.md
 - name: Troubleshooting

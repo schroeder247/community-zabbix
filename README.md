@@ -69,23 +69,47 @@ Install-PSResource Community.Zabbix
 
 To install from a GitHub release or from source, see [Install](docs/INSTALL.md).
 
-### Create a client
+### Read a host
 
-The API client needs the frontend's address and an API token. Keep the token out of your source:
+The API client needs the frontend's address and an API token. Keep the token out of your source. These five lines read a host:
 
 ```csharp
 using Community.Zabbix;
 
-string token = Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!;
-await using var zabbix = new ZabbixClient("https://zabbix.example/", token);
-
-Console.WriteLine(await zabbix.GetApiVersionAsync());
+await using var zabbix = new ZabbixClient("https://zabbix.example/", Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
+ZabbixHost host = await zabbix.Hosts["web-01"].GetAsync();
+Console.WriteLine($"{host.HostName}: {host.Status}");
 ```
 
-To set more, such as timeouts, retries or logging, start with `ZabbixClient.CreateBuilder()`. See
-[The API client](docs/guides/api-client.md#create-a-client).
-
 For a whole program, follow [Getting started](docs/GETTING-STARTED.md), or [Getting started with PowerShell](src/Zabbix.PowerShell/GETTING-STARTED.md).
+
+### Four ways in
+
+Every client, agent and proxy is created in the same four ways, each with the same verbs:
+
+| Door | Where | Who owns it |
+| --- | --- | --- |
+| `new ZabbixClient(endpoint, token)` | Anywhere: the address and a credential | You: dispose it |
+| `ZabbixClient.CreateBuilder()`, its verbs, and `Build()` | Anywhere: timeouts, retries, a proxy, logging | You: dispose it |
+| `services.AddZabbixClient("prod")`, with the same verbs | A service collection | The container |
+| `builder.AddZabbixClient("prod")`, with the same verbs | The host builder: it reads `Zabbix:Servers:prod`, then `ConnectionStrings:prod` | The container |
+
+```csharp
+await using ZabbixClient built = ZabbixClient.CreateBuilder()
+    .WithEndpoint("https://zabbix.example/")
+    .WithToken(token)
+    .WithTimeout(TimeSpan.FromMinutes(1))
+    .Build();
+
+HostApplicationBuilder builder = Host.CreateApplicationBuilder(args);
+builder.AddZabbixClient("prod");                                     // injected as [FromKeyedServices("prod")] ZabbixClient
+builder.Services.AddHealthChecks().AddZabbixClient("prod");
+```
+
+The agents and proxies have the same doors: `ZabbixPushAgent.CreateBuilder("web-01")`, `services.AddZabbixPushAgent("web-01")`
+and `builder.AddZabbixPushAgent("web-01")`. See [The API client](docs/guides/api-client.md#create-a-client),
+[Register from the host builder](docs/guides/configuration.md#register-from-the-host-builder), and
+[Test code that uses the SDK](docs/guides/testing.md).
 
 ## Key concepts
 
@@ -263,16 +287,14 @@ See [PowerShell](docs/guides/powershell.md) and the [command reference](docs/ref
 
 ### Register in a host
 
-In a worker service or an ASP.NET Core application, bind named clients and hosted agents from configuration, and add in code what
-a file can't hold. `AddZabbixClient` and `AddZabbixActiveAgent` take the verbs their classes' `CreateBuilder` takes:
+In a worker service or an ASP.NET Core application, the host builder's doors read each component's row from configuration, and
+the verbs you chain add what a file can't hold:
 
 ```csharp
 HostApplicationBuilder builder = Host.CreateApplicationBuilder(args);
-builder.Services.AddZabbixClients(builder.Configuration);       // Zabbix:Servers:{name}
-builder.Services.AddZabbixClient("prod")                        // the server the file declares: what code adds
+builder.AddZabbixClient("prod")                                  // Zabbix:Servers:prod, then ConnectionStrings:prod
     .WithTimeout(ZabbixApiMethod.ConfigurationImport, TimeSpan.FromMinutes(5));
-builder.Services.AddZabbixAgents(builder.Configuration);        // Zabbix:ActiveAgents:{name} and the other agents
-builder.Services.AddZabbixActiveAgent("web-01")                 // the agent the file declares: its items
+builder.AddZabbixActiveAgent("web-01")                           // Zabbix:ActiveAgents:web-01, then ConnectionStrings:web-01
     .AddItem(new ZabbixItemKey<string>("app.version"), () => "2.4.1");
 builder.Build().Run();
 ```
@@ -286,8 +308,9 @@ builder.Build().Run();
 }
 ```
 
-Keep the token out of the file: set `Zabbix__Servers__prod__ApiToken` in the environment or in user secrets. See
-[Configuration](docs/guides/configuration.md) and the [worker service sample](samples/README.md).
+Keep the token out of the file: set `Zabbix__Servers__prod__ApiToken` in the environment or in user secrets. `AddZabbixClients()`
+and `AddZabbixAgents()` register every row of their sections. See [Configuration](docs/guides/configuration.md), and the
+[MinimalApi, PushWorker and WorkerService samples](samples/README.md).
 
 ## Troubleshooting
 
@@ -323,6 +346,7 @@ Read these in order. Each guide starts with the piece on its own and, where it r
 | [TLS and PSK](docs/guides/tls-and-psk.md) | Encrypting the wire, the agents, and the listeners |
 | [Telemetry](docs/guides/telemetry.md) | Logs, traces, and metrics |
 | [Configuration](docs/guides/configuration.md) | Binding everything from `appsettings.json` |
+| [Test your code](docs/guides/testing.md) | Testing the code that uses the SDK, without a server |
 | [PowerShell](docs/guides/powershell.md) | The three modules: connections, commands, sessions, and help |
 
 Also see the [samples](samples/README.md), the [feature list](docs/FEATURES.md), and the [documentation map](docs/INDEX.md), which

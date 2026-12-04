@@ -486,6 +486,13 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   id (`ZabbixReferenceConverter`), so a script function can declare the type a command's syntax shows.
 - **Read records have a default key property**, their name or else their id, which a bare `Sort-Object`,
   `Group-Object` or `Compare-Object` uses.
+- **Samples for the host's doors.** `samples/MinimalApi` reads hosts through a keyed `ZabbixClient` from
+  `builder.AddZabbixClient("prod")`, maps a connector whose handler takes a service, and reports the client's health
+  at `/healthz`. `samples/PushWorker` registers a push agent with `builder.AddZabbixPushAgent`: it sends a meter and
+  an item, and reads its server from a connection string.
+- **A sample test project and a testing guide.** `samples/ClientTests` tests code that uses the clients without a
+  server: it fakes `ZabbixClient` by subclass, answers its HTTP calls through `ConfigureHttpClientBuilder`, and runs
+  `ZabbixWireClient` over an exchange. [Test code that uses the SDK](docs/guides/testing.md) shows the three seams.
 
 ### Changed
 
@@ -976,6 +983,11 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   8.0 answered none.
 - **Breaking:** `ZabbixItemType.Snmpv1`, `Snmpv2c`, `Snmpv3` and `Aggregate` are removed: no version takes or
   returns them.
+- **The README starts with the shortest path.** Install, then five lines that read a host, then the four ways in:
+  the constructor, `CreateBuilder`, `services.AddZabbix…` and `builder.AddZabbix…`. "Register in a host" uses the
+  host builder's doors.
+- The API client's guide shows a handler of your own added with `ConfigureHttpClientBuilder`, beside `WithProxy` and
+  `WithClientCertificate`, and the listeners guide maps a connector whose handler takes a service.
 
 ### Known limitations
 

@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+  -->
+  <!-- An application's own tests: the code that uses the SDK, run without a server. An xunit v3 project on
+       Microsoft.Testing.Platform is an executable, so `dotnet test` and `dotnet run` both run it. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsTestProject>true</IsTestProject>
+    <UseMicrosoftTestingPlatformRunner>true</UseMicrosoftTestingPlatformRunner>
+    <!-- Test names are sentences with underscores. -->
+    <NoWarn>$(NoWarn);CA1707</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Zabbix.Sdk/Zabbix.Sdk.csproj" />
+    <ProjectReference Include="../../src/Zabbix.Wire/Zabbix.Wire.csproj" />
+    <PackageReference Include="xunit.v3" />
+    <!-- The repository's CI asks every test project for a TRX file and a GitHub summary; your own project needs neither. -->
+    <PackageReference Include="Microsoft.Testing.Extensions.TrxReport" />
+    <PackageReference Include="Microsoft.Testing.Extensions.GitHubActionsReport" />
+    <Using Include="Community.Zabbix" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+</Project>

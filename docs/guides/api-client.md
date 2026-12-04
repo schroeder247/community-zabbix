@@ -113,6 +113,21 @@ await using ZabbixClient zabbix = ZabbixClient.CreateBuilder()
 - A primary handler you give `ConfigureHttpClientBuilder` replaces the SDK's handler. It then decides the connection lifetime and DNS:
   the client keeps that handler for as long as it runs, so a handler without a `PooledConnectionLifetime` never sees a DNS change.
 
+To add a handler of your own, such as one that adds a header or writes an audit log, keep these verbs for the connection and add it
+with `ConfigureHttpClientBuilder`. It runs inside the SDK's pipeline, once for each attempt:
+
+```csharp
+using System.Net;
+
+builder.Services.AddZabbixClient("prod")
+    .WithProxy(new WebProxy("http://proxy.example:3128"))
+    .WithClientCertificate(certificate)
+    .ConfigureHttpClientBuilder(http => http.AddHttpMessageHandler(() => new AuditHandler()));   // a DelegatingHandler of yours
+```
+
+[Test code that uses the SDK](testing.md#answer-the-api-clients-http-calls) gives `ConfigureHttpClientBuilder` a primary handler
+that answers the API's calls in a test.
+
 ## Authenticate
 
 | Pass | How it authenticates |
@@ -549,4 +564,5 @@ See [PowerShell](powershell.md).
 - [Telemetry](telemetry.md): the API's spans, metrics, and log events, and redaction.
 - [Get started with the SDK](../GETTING-STARTED.md): a program built step by step.
 - [Troubleshooting](../TROUBLESHOOTING.md), [Known limitations](../KNOWN-LIMITATIONS.md), and [SECURITY.md](../../SECURITY.md).
-- The [QueryApi and WorkerService samples](../../samples/README.md).
+- [Test code that uses the SDK](testing.md): fake the client, or answer its HTTP calls.
+- The [QueryApi, MinimalApi, WorkerService and ClientTests samples](../../samples/README.md).
