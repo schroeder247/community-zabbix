@@ -23,7 +23,7 @@ Stop-ZbxPassiveAgent -Name 'web-agent'
 
 #region Let the Zabbix server poll the agent
 # -AllowedPeer is Zabbix's Server= line: IP addresses, CIDR blocks or DNS names. Anything not listed is refused.
-# -Address binds one interface instead of every one; -PassThru writes the session.
+# -Address binds the addresses it lists instead of every interface; -PassThru writes the session.
 Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-01' -AllowedPeer '127.0.0.1', '10.0.0.0/24' -Address '127.0.0.1' `
     -Port 30150 -PassThru | Select-Object Name, Kind, Started
 Stop-ZbxPassiveAgent -Name 'web-agent'

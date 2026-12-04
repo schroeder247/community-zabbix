@@ -24,7 +24,7 @@ public sealed class AgentItemsTests
         try
         {
             ZabbixPassiveAgent agent = host.Services.GetRequiredKeyedService<ZabbixPassiveAgent>("edge");
-            var bound = (IPEndPoint)agent.Listener!.LocalEndPoint!;
+            var bound = (IPEndPoint)agent.Listener!.LocalEndPoints[0]!;
             using var client = new ZabbixGetter(new ZabbixServerNode(bound.Address.ToString(), bound.Port));
             Assert.False((await client.GetAsync("app.late", Ct)).IsSupported);
 

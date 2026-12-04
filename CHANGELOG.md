@@ -528,6 +528,13 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   API too. `PushAsync(hostName, key, value)` pushes one value of a typed key, stamped by the client's `TimeProvider`.
   A refused value keeps its `Error` in `ZabbixHistoryPushResult.Values`, in the order sent, and doesn't throw. The
   generated `ZabbixHistoryPushRequest` overloads stay for an item by id or a value as JSON (ADR 0018, section 4).
+- **Kestrel's `Listen` verbs on every builder that accepts connections.** The listener's, the passive agent's and both
+  proxies' builders have `Listen(IPEndPoint)`, `Listen(IPAddress, int)`, `ListenLocalhost(int)` and `ListenAnyIP(int)`,
+  beside `AllowPeer` and `AllowPsk`. Each call adds an endpoint, a socket of its own, as Kestrel's verbs do.
+  `ListenLocalhost` binds `127.0.0.1` and `::1` and refuses port 0; `ListenAnyIP` binds `[::]`, which takes IPv4 peers too,
+  or `0.0.0.0` on a host without IPv6. On a proxy, a `Listen` verb turns the trapper on.
+- **`ZabbixListenerOptions.EndPoints` and `GetEndPoints()`.** `EndPoints` holds what the verbs add; `GetEndPoints()` is
+  what the listener binds: those endpoints, or else every address of `Address` at `Port`.
 
 ### Changed
 
@@ -1072,6 +1079,21 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   `ZabbixReportCreateRequest` and `ZabbixReportUpdateRequest`, are `ZabbixWeekdays?` and `ZabbixMonths?` instead of
   `int?` bit masks: `DayOfWeek = ZabbixWeekdays.Monday | ZabbixWeekdays.Wednesday` sends `5`. The module's
   `-DayOfWeek`, `-Month` and `-Weekdays` take names (`Monday,Friday`) or the number (ADR 0018, section 7).
+- **Breaking: `UseSocketTransport` is `Listen`.** `UseSocketTransport(endPoint)` is `Listen(endPoint)`, and
+  `UseSocketTransport(port)` is `ListenAnyIP(port)`, which now listens on IPv6 too; `Listen(IPAddress.Any, port)` keeps
+  IPv4 alone.
+- **Breaking: a proxy's `WithTrapper` is gone.** Every form (`WithTrapper(port)`, `WithTrapper(IPEndPoint)`, their
+  `Action<ZabbixListenerOptions>` twins and `WithTrapper(IConfiguration)`) gives way to the `Listen` verbs on the proxy's
+  builder: `.ListenAnyIP(10051).AllowPeer(…)`. The trapper's other options are `Configure(o => o.Trapper…)`, and a document
+  row's `Trapper` section binds through the proxy's `Bind`. A push agent's `WithTrapper` stays.
+- **Breaking: `ZabbixListener.LocalEndPoint` is `LocalEndPoints`.** A listener can hold several sockets, so it names each,
+  with the port the platform picked for port 0; the list is empty before start and after stop. The health check names
+  every endpoint.
+- **Breaking: `ZabbixListenerOptions.ToEndPoint()` is `GetEndPoints()`, and `Address` is a list.** `Address` takes one
+  address or a comma-delimited list, as Zabbix's `ListenIP` does, each bound at `Port`. The modules' `-Address` on
+  `Start-ZbxPassiveAgent` and `Start-ZbxPassiveProxy` takes several addresses.
+- **An IPv4-mapped peer is checked as its IPv4 address.** A peer that reaches a `[::]` socket over IPv4 arrives as
+  `::ffff:10.0.0.5`; the allowed list and the per-peer limit read it as `10.0.0.5`.
 
 ### Known limitations
 

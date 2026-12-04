@@ -161,7 +161,7 @@ public sealed class HostingStoreTests
         (ZabbixStorePolicy<ZabbixValue> Policy, TimeProvider Time, IMeterFactory? Meters)? built = null;
         var services = new ServiceCollection();
         services.AddZabbixPassiveProxy("proxy-01")
-            .WithTrapper(0, o => o.Address = "127.0.0.1")
+            .Listen(IPAddress.Loopback, 0)
             .AllowPeer(System.Net.IPAddress.Loopback)
             .WithVersion("7.4.15")
             .Configure(o => o.MaxItems = 9)

@@ -92,11 +92,12 @@ See [TLS and PSK](tls-and-psk.md), and [Security](../../SECURITY.md) for what th
 ## Set a listener's options
 
 A listener reads `ZabbixListenerOptions` once, at start. A configuration reload doesn't rebind a port or change a running listener's
-peers. `WithTrapper` takes these options on a push agent and on a proxy alike.
+peers. A push agent's `WithTrapper` takes these options, and a proxy's are its `Trapper`.
 
 | Option | Default | Meaning |
 | --- | --- | --- |
-| `Address`, `Port` | `0.0.0.0`, 10051 (10050 for a passive agent) | Where to bind. Port `0` lets the platform pick. |
+| `EndPoints` | None | Where to bind, a socket each: what the `Listen` verbs add. When it has any, `Address` and `Port` aren't read. |
+| `Address`, `Port` | `0.0.0.0`, 10051 (10050 for a passive agent) | Where to bind without `EndPoints`, as Zabbix's `ListenIP` and `ListenPort`: `Address` is one address or a comma-delimited list, each bound at `Port`. Port `0` lets the platform pick. |
 | `AllowedPeers` | None (required) | Who may connect. |
 | `MaxConnectionsPerPeer` | 16 | Beyond it, a peer's connection is refused, not queued. |
 | `MaxConcurrentConnections` | 256 | Beyond it, as many again wait for a slot, and the rest are refused. |
@@ -226,20 +227,24 @@ Channel<ZabbixValue> values = Channel.CreateBounded<ZabbixValue>(
     new BoundedChannelOptions(10_000) { FullMode = BoundedChannelFullMode.Wait });
 
 await using ZabbixListener listener = ZabbixListener.CreateBuilder()
-    .UseSocketTransport(new IPEndPoint(IPAddress.Loopback, 0))      // port 0: the platform picks one
+    .Listen(IPAddress.Loopback, 0)                                   // port 0: the platform picks one
     .AllowPeer(IPAddress.Loopback)
     .OnRequest(new ZabbixTrapper(values.Writer).Handler)
     .Build();
 await listener.StartAsync(cancellationToken);                        // binds the port and starts accepting
-Console.WriteLine(listener.LocalEndPoint);
+Console.WriteLine(string.Join(", ", listener.LocalEndPoints));
 ```
 
 - The listener, its builder, the trapper and the responder are in `Community.Zabbix`, with every component's `CreateBuilder`. A
   handler's parameters, `ZabbixRequest` and `ZabbixConversationContext`, are in `Community.Zabbix.Listening`: a lambda doesn't
   name them, so it needs no `using`.
-- `UseSocketTransport` binds Kestrel's socket transport: on a port of every interface, or on an `IPEndPoint`. You don't build the
+- `Listen`, `ListenLocalhost` and `ListenAnyIP` are Kestrel's verbs, and mean what Kestrel's mean: each call adds an endpoint, a
+  socket of its own on Kestrel's socket transport, with its own port. `Listen` takes an `IPEndPoint`, or an `IPAddress` and a
+  port. `ListenLocalhost(port)` binds `127.0.0.1` and `::1`, and refuses port `0`. `ListenAnyIP(port)` binds `[::]`, which takes
+  IPv4 peers too, or `0.0.0.0` on a host without IPv6; `Listen(IPAddress.Any, port)` is IPv4 alone. You don't build the
   transport yourself.
-- `AllowPeer` and `AllowPsk` are the verbs a passive agent and a proxy have. The connection verbs every component has set how a
+- A peer that reaches `[::]` over IPv4 arrives as `::ffff:10.0.0.5`, and the allowed list reads it as `10.0.0.5`.
+- The `Listen` verbs, `AllowPeer` and `AllowPsk` are the verbs a passive agent and a proxy have too. The connection verbs every component has set how a
   connection is protected and timed: `WithPsk` and `WithCertificate` give the listener the key or the certificate it presents,
   and `WithTimeout` and `WithCompression` set its deadline and its replies' compression. `Configure` and `Bind` set any other
   option, and `UseLogging`, `UseTimeProvider`, and `UseMeterFactory` set its logging, clock, and meters.
@@ -251,9 +256,9 @@ Console.WriteLine(listener.LocalEndPoint);
   that ends with it. A service the container doesn't have is refused when the listener is built, naming it and `OnRequest`.
 - `Build()` checks the options with the rules the listener checks at start, and throws `InvalidOperationException` saying what to
   set. It runs once.
-- `StartAsync` binds the port and starts accepting. After it, `LocalEndPoint` names the bound address, so a listener on port `0`
-  reports the port it got. `StopAsync` stops accepting, waits for the connections in flight until its token is cancelled, and
-  releases the port.
+- `StartAsync` binds the ports and starts accepting. After it, `LocalEndPoints` names each bound socket, so a listener on port
+  `0` reports the port it got. `StopAsync` stops accepting, waits for the connections in flight until its token is cancelled, and
+  releases the ports.
 - To bring a transport of your own, such as an in-memory one in a test, construct the listener with it:
   `new ZabbixListener(options, handler, transport)`.
 
@@ -281,8 +286,11 @@ builder.Services.AddZabbixPushAgent("relay")
   so it starts after it and stops before it. See [Agents](zabbix-agents.md#in-an-application-with-a-host).
 - An agent has one trapper. A later `WithTrapper` for the same agent sets it again, its port and settings applied after the
   earlier call's.
-- A proxy's `WithTrapper` takes the same `ZabbixListenerOptions`, or a configuration section, and sets the proxy's own trapper.
-- Both take a port, for every interface, or an `IPEndPoint` for one address: `WithTrapper(new IPEndPoint(IPAddress.Loopback, 0))`.
+- An agent's `WithTrapper` takes a port, for every interface, or an `IPEndPoint` for one address:
+  `WithTrapper(new IPEndPoint(IPAddress.Loopback, 0))`.
+- A proxy's trapper listens where the proxy builder's `Listen` verbs say, `.ListenAnyIP(10051).AllowPeer(…)`, and a `Listen`
+  verb turns the trapper on. Its other options are the proxy options' `Trapper`, which `Configure` sets and the document row's
+  `Trapper` section binds.
 - Every registration calls `AddZabbixSocketTransport`, which registers the transport under its own service key,
   `ZabbixListener.TransportKey`. To replace it, register another `IConnectionListenerFactory` under that key. A class you construct
   builds the transport itself.
@@ -297,7 +305,7 @@ Channel<ZabbixValue> intake = Channel.CreateBounded<ZabbixValue>(
     new BoundedChannelOptions(10_000) { FullMode = BoundedChannelFullMode.Wait });
 
 builder.Services.AddZabbixListener("intake")
-    .UseSocketTransport(10052)
+    .ListenAnyIP(10052)
     .AllowPeer(IPNetwork.Parse("10.0.0.0/8"))
     .OnRequest(new ZabbixTrapper(intake.Writer).Handler);
 ```

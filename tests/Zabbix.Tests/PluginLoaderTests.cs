@@ -76,7 +76,7 @@ public sealed class PluginLoaderTests : IDisposable
         using IHost host = await TestHost.StartAsync(services => services.AddZabbixPassiveAgent("edge")
             .Configure(o => { o.Address = "127.0.0.1"; o.Port = 0; o.AllowedPeers.Add("127.0.0.1"); })
             .AddPlugins(configuration.GetSection("Plugins")), Ct);
-        var bound = (IPEndPoint)host.Services.GetRequiredKeyedService<ZabbixPassiveAgent>("edge").Listener!.LocalEndPoint!;
+        var bound = (IPEndPoint)host.Services.GetRequiredKeyedService<ZabbixPassiveAgent>("edge").Listener!.LocalEndPoints[0]!;
         using var getter = new ZabbixGetter($"127.0.0.1:{bound.Port}");
 
         Assert.Equal("configured dependency 1", (await getter.GetAsync("plugin.alpha", Ct)).Value);

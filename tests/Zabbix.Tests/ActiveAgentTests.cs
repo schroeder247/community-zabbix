@@ -58,7 +58,7 @@ public sealed class ActiveAgentTests
             return server;
         }
 
-        public ZabbixServerNode Node => new(((IPEndPoint)_listener.LocalEndPoint!).Address.ToString(), ((IPEndPoint)_listener.LocalEndPoint!).Port);
+        public ZabbixServerNode Node => new(((IPEndPoint)_listener.LocalEndPoints[0]!).Address.ToString(), ((IPEndPoint)_listener.LocalEndPoints[0]!).Port);
 
         /// <summary>The request kinds in arrival order.</summary>
         public IReadOnlyList<string> Order

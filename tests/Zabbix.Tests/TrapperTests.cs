@@ -27,7 +27,7 @@ public sealed class TrapperTests
         options.AllowedPeers.Add("127.0.0.1");
         await using var source = new ZabbixTrapperSource(options, ListenerTests.Transport());
         await source.StartAsync(TestContext.Current.CancellationToken);
-        var bound = (IPEndPoint)source.Listener.LocalEndPoint!;
+        var bound = (IPEndPoint)source.Listener.LocalEndPoints[0]!;
         using var sender = new ZabbixSender(bound.Address.ToString(), bound.Port);
 
         ZabbixSenderResponse response = await sender.SendAsync([new ZabbixValue("web01", "cpu", "0.5", DateTimeOffset.FromUnixTimeSeconds(1_700_000_000)), new ZabbixValue("web01", "mem", "42", DateTimeOffset.UnixEpoch)], TestContext.Current.CancellationToken);
@@ -51,7 +51,7 @@ public sealed class TrapperTests
         IHostedLifecycleService[] hosted = [.. provider.GetServices<IHostedService>().Cast<IHostedLifecycleService>()];
         foreach (IHostedLifecycleService service in hosted) await service.StartingAsync(TestContext.Current.CancellationToken);
         foreach (IHostedLifecycleService service in hosted) await service.StartAsync(TestContext.Current.CancellationToken);
-        var bound = (IPEndPoint)provider.GetRequiredKeyedService<ZabbixTrapperSource>(new ZabbixTrapperKey("relay")).Listener.LocalEndPoint!;
+        var bound = (IPEndPoint)provider.GetRequiredKeyedService<ZabbixTrapperSource>(new ZabbixTrapperKey("relay")).Listener.LocalEndPoints[0]!;
 
         using ZabbixSender sender2 = new ZabbixSender(bound.Address.ToString(), bound.Port);
         ZabbixSenderResponse response = await sender2.SendAsync([new ZabbixValue("web01", "a", "1", DateTimeOffset.UnixEpoch), new ZabbixValue("web01", "b", "2", DateTimeOffset.UnixEpoch)], TestContext.Current.CancellationToken);
@@ -234,16 +234,16 @@ public sealed class TrapperTests
             .Configure(o => o.Send.BatchSize = 2)
             .Build();
         ZabbixTrapperSource trapper = Assert.IsType<ZabbixTrapperSource>(Assert.Single(agent.Companions));
-        Assert.Null(trapper.Listener.LocalEndPoint);                                          // nothing listens before the agent starts
+        Assert.Empty(trapper.Listener.LocalEndPoints);                                          // nothing listens before the agent starts
 
         await agent.StartAsync(TestContext.Current.CancellationToken);
-        var bound = (IPEndPoint)trapper.Listener.LocalEndPoint!;
+        var bound = (IPEndPoint)trapper.Listener.LocalEndPoints[0]!;
         using var sender = new ZabbixSender(bound.Address.ToString(), bound.Port);
         ZabbixSenderResponse response = await sender.SendAsync([new ZabbixValue("web01", "a", "1", DateTimeOffset.UnixEpoch), new ZabbixValue("web01", "b", "2", DateTimeOffset.UnixEpoch)], TestContext.Current.CancellationToken);
 
         Assert.Equal(2, response.Processed);
         Assert.Equal(2, await received.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken));
         await agent.StopAsync(TestContext.Current.CancellationToken);
-        Assert.Null(trapper.Listener.LocalEndPoint);                                          // the port closed with the stop
+        Assert.Empty(trapper.Listener.LocalEndPoints);                                          // the port closed with the stop
     }
 }

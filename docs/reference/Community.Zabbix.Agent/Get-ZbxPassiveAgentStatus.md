@@ -28,10 +28,10 @@ Every passive agent session of this runspace.
 ### Example 2: Find the port an agent listens on
 
 ```powershell
-(Get-ZbxPassiveAgentStatus -Name 'web-agent').Listener.LocalEndPoint
+(Get-ZbxPassiveAgentStatus -Name 'web-agent').Listener.LocalEndPoints
 ```
 
-Listener.LocalEndPoint is the address and port the server polls.
+Listener.LocalEndPoints are the addresses and ports the server polls.
 
 ## PARAMETERS
 

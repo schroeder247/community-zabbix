@@ -163,7 +163,7 @@ internal sealed class AdversarialScriptedServer : IAsyncDisposable
         return server;
     }
 
-    public ZabbixServerNode Node => new(((IPEndPoint)_listener.LocalEndPoint!).Address.ToString(), ((IPEndPoint)_listener.LocalEndPoint!).Port);
+    public ZabbixServerNode Node => new(((IPEndPoint)_listener.LocalEndPoints[0]!).Address.ToString(), ((IPEndPoint)_listener.LocalEndPoints[0]!).Port);
 
     /// <summary>How many frames of <paramref name="request"/> arrived.</summary>
     public int Seen(string request) => _seen.TryGetValue(request, out int count) ? count : 0;

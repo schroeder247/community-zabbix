@@ -8,7 +8,7 @@ Starts a passive proxy's listener as a session: the server pushes configuration 
 ## SYNTAX
 
 ```
-Start-ZbxPassiveProxy [-Name] <string> [-AllowedPeer] <string[]> [-Address <IPAddress>] [-Port <int>] -Version <Version> [-TlsAccept <ZabbixTlsAcceptModes[]>] [-PassThru] [-PskIdentity <string>] [-Psk <SecureString>] [-Certificate <string>] [-CertificateKey <string>] [-CertificateAuthority <string>] [-CertificateRevocationList <string>] [-ServerIssuer <string>] [-ServerSubject <string>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Start-ZbxPassiveProxy [-Name] <string> [-AllowedPeer] <string[]> [-Address <IPAddress[]>] [-Port <int>] -Version <Version> [-TlsAccept <ZabbixTlsAcceptModes[]>] [-PassThru] [-PskIdentity <string>] [-Psk <SecureString>] [-Certificate <string>] [-CertificateKey <string>] [-CertificateAuthority <string>] [-CertificateRevocationList <string>] [-ServerIssuer <string>] [-ServerSubject <string>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -31,11 +31,11 @@ The session listens on -Port (10051 by default) for the server, which pushes the
 
 ```powershell
 Start-ZbxPassiveProxy -Name 'dmz-proxy' -AllowedPeer '127.0.0.1', '10.0.0.0/24' -Version '7.4' -Address '127.0.0.1' -Port 30160
-(Get-ZbxPassiveProxyStatus -Name 'dmz-proxy').Listener | Select-Object LocalEndPoint
+(Get-ZbxPassiveProxyStatus -Name 'dmz-proxy').Listener | Select-Object LocalEndPoints
 Stop-ZbxPassiveProxy -Name 'dmz-proxy'
 ```
 
--Address binds one interface instead of every one. The server polls the proxy object's Address/Port (New-ZbxProxy -OperatingMode Passive); Write-ZbxPassiveProxyHistory then queues values for hosts it has configured.
+-Address binds the addresses it lists instead of every interface. The server polls the proxy object's Address/Port (New-ZbxProxy -OperatingMode Passive); Write-ZbxPassiveProxyHistory then queues values for hosts it has configured.
 
 ### Example 3: Keep the listener for the length of a script
 
@@ -85,11 +85,11 @@ Who may connect: IP addresses, CIDR blocks and DNS names (Zabbix's Server= line)
 
 ### -Address
 
-The address to bind; every interface by default.
+The addresses to bind, each at -Port, as Zabbix's ListenIP lists them; every IPv4 interface by default.
 
 | | |
 | --- | --- |
-| Type | `IPAddress` |
+| Type | `IPAddress[]` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

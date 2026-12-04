@@ -76,7 +76,7 @@ public sealed class PassiveAgentTests
         var hosted = (IHostedLifecycleService)provider.GetServices<IHostedService>().Single();
         await hosted.StartingAsync(TestContext.Current.CancellationToken);
         await hosted.StartAsync(TestContext.Current.CancellationToken);
-        var bound = (IPEndPoint)provider.GetRequiredKeyedService<ZabbixPassiveAgent>("edge").Listener!.LocalEndPoint!;
+        var bound = (IPEndPoint)provider.GetRequiredKeyedService<ZabbixPassiveAgent>("edge").Listener!.LocalEndPoints[0]!;
 
         using ZabbixGetter getter = new ZabbixGetter(new ZabbixServerNode(bound.Address.ToString(), bound.Port));
         ZabbixAgentAnswer ping = await getter.GetAsync("agent.ping", TestContext.Current.CancellationToken);
@@ -128,7 +128,7 @@ public sealed class PassiveAgentTests
         await agent.StartAsync(TestContext.Current.CancellationToken);
         using var wire = new ZabbixWireClient();
 
-        ZabbixAgentAnswer answer = await wire.GetAgentItemAsync($"127.0.0.1:{((IPEndPoint)agent.Listener!.LocalEndPoint!).Port}", "custom.none", TestContext.Current.CancellationToken);
+        ZabbixAgentAnswer answer = await wire.GetAgentItemAsync($"127.0.0.1:{((IPEndPoint)agent.Listener!.LocalEndPoints[0]!).Port}", "custom.none", TestContext.Current.CancellationToken);
 
         Assert.Equal(ZabbixAgentAnswer.Supported(ZabbixItemKey.Parse("custom.none"), null), answer);
     }
@@ -195,7 +195,7 @@ public sealed class PassiveAgentTests
         var hosted = (IHostedLifecycleService)provider.GetServices<IHostedService>().Single();
         await hosted.StartingAsync(TestContext.Current.CancellationToken);
         await hosted.StartAsync(TestContext.Current.CancellationToken);
-        var bound = (IPEndPoint)provider.GetRequiredKeyedService<ZabbixPassiveAgent>("edge").Listener!.LocalEndPoint!;
+        var bound = (IPEndPoint)provider.GetRequiredKeyedService<ZabbixPassiveAgent>("edge").Listener!.LocalEndPoints[0]!;
         using var getter = new ZabbixGetter(new ZabbixServerNode(bound.Address.ToString(), bound.Port));
 
         ZabbixAgentAnswer hostname = await getter.GetAsync("agent.hostname", TestContext.Current.CancellationToken);
@@ -263,7 +263,7 @@ public sealed class PassiveAgentTests
             .AddItem(new ZabbixItemKey<long>("custom.answer"), () => 42L)
             .Build();
         await agent.StartAsync(TestContext.Current.CancellationToken);
-        var bound = (IPEndPoint)agent.Listener!.LocalEndPoint!;
+        var bound = (IPEndPoint)agent.Listener!.LocalEndPoints[0]!;
         using var getter = new ZabbixGetter($"127.0.0.1:{bound.Port}");
 
         Assert.Equal("edge-01", (await getter.GetAsync("agent.hostname", TestContext.Current.CancellationToken)).Value);

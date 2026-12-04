@@ -28,10 +28,10 @@ Every passive proxy session of this runspace.
 ### Example 2: Find the port a passive proxy listens on
 
 ```powershell
-(Get-ZbxPassiveProxyStatus -Name 'dmz-proxy').Listener.LocalEndPoint
+(Get-ZbxPassiveProxyStatus -Name 'dmz-proxy').Listener.LocalEndPoints
 ```
 
-Listener.LocalEndPoint is the address and port to give the proxy object (New-ZbxProxy -Address -Port).
+Listener.LocalEndPoints are the addresses and ports to give the proxy object (New-ZbxProxy -Address -Port).
 
 ## PARAMETERS
 

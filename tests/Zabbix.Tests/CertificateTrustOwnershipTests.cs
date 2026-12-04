@@ -187,7 +187,7 @@ public sealed class CertificateTrustOwnershipTests : IDisposable
         var services = new ServiceCollection();
         services.AddLogging();
         services.AddZabbixActiveProxy("proxy-01").WithServer(new System.Net.DnsEndPoint("127.0.0.1", ClosedPort()))
-            .WithTrapper(0, o => o.Address = "127.0.0.1")
+            .Listen(IPAddress.Loopback, 0)
             .AllowPeer(System.Net.IPAddress.Loopback)
             .Configure(o => o.Connection.Tls = _certificate);
         ServiceProvider provider = services.BuildServiceProvider();

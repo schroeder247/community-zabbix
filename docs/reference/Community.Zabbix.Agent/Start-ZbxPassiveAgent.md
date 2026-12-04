@@ -8,7 +8,7 @@ Starts a passive agent as a session: a listener that answers the built-in keys t
 ## SYNTAX
 
 ```
-Start-ZbxPassiveAgent [-Name] <string> [[-HostName] <string>] [-AllowedPeer] <string[]> [-Address <IPAddress>] [-Port <int>] [-CheckTimeout <TimeSpan>] [-TlsAccept <ZabbixTlsAcceptModes[]>] [-PassThru] [-Handler <ZabbixAgentHandlerBinding[]>] [-KeyRule <string[]>] [-NoBundledItems] [-Plugin <string[]>] [-PluginPath <string>] [-PluginSetting <Hashtable>] [-PskIdentity <string>] [-Psk <SecureString>] [-Certificate <string>] [-CertificateKey <string>] [-CertificateAuthority <string>] [-CertificateRevocationList <string>] [-ServerIssuer <string>] [-ServerSubject <string>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Start-ZbxPassiveAgent [-Name] <string> [[-HostName] <string>] [-AllowedPeer] <string[]> [-Address <IPAddress[]>] [-Port <int>] [-CheckTimeout <TimeSpan>] [-TlsAccept <ZabbixTlsAcceptModes[]>] [-PassThru] [-Handler <ZabbixAgentHandlerBinding[]>] [-KeyRule <string[]>] [-NoBundledItems] [-Plugin <string[]>] [-PluginPath <string>] [-PluginSetting <Hashtable>] [-PskIdentity <string>] [-Psk <SecureString>] [-Certificate <string>] [-CertificateKey <string>] [-CertificateAuthority <string>] [-CertificateRevocationList <string>] [-ServerIssuer <string>] [-ServerSubject <string>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -35,7 +35,7 @@ Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-01' -AllowedPeer '127.0.0
 Stop-ZbxPassiveAgent -Name 'web-agent'
 ```
 
--AllowedPeer is Zabbix's Server= line: IP addresses, CIDR blocks or DNS names. Anything not listed is refused. -Address binds one interface instead of every one; -PassThru writes the session.
+-AllowedPeer is Zabbix's Server= line: IP addresses, CIDR blocks or DNS names. Anything not listed is refused. -Address binds the addresses it lists instead of every interface; -PassThru writes the session.
 
 ### Example 3: Answer only the keys you allow
 
@@ -91,11 +91,11 @@ Who may connect: IP addresses, CIDR blocks and DNS names (Zabbix's Server= line)
 
 ### -Address
 
-The address to bind; every interface by default.
+The addresses to bind, each at -Port, as Zabbix's ListenIP lists them; every IPv4 interface by default.
 
 | | |
 | --- | --- |
-| Type | `IPAddress` |
+| Type | `IPAddress[]` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

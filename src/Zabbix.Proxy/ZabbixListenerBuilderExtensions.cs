@@ -1,7 +1,6 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.Diagnostics.CodeAnalysis;
-using System.Net;
 using Community.Zabbix.Hosting;
 using Community.Zabbix.Listening;
 using Microsoft.Extensions.Configuration;
@@ -11,9 +10,9 @@ namespace Community.Zabbix;
 
 /// <summary>
 /// Provides the verbs of a listener's builder, the same on the builder <see cref="ZabbixListener.CreateBuilder"/> returns
-/// and on the one <see cref="ZabbixListenerServiceCollectionExtensions.AddZabbixListener"/> returns: where it binds, what
-/// answers a request, and any of its options. Each verb writes the listener's named options, which apply in the order of
-/// the calls, and returns the builder it was called on. The verbs that say who may connect are
+/// and on the one <see cref="ZabbixListenerServiceCollectionExtensions.AddZabbixListener"/> returns: what answers a
+/// request, and any of its options. Each verb writes the listener's named options, which apply in the order of
+/// the calls, and returns the builder it was called on. The verbs that say where it listens and who may connect are
 /// <see cref="ZabbixPeersBuilderExtensions"/>', and the ones that protect and time a connection
 /// <see cref="ZabbixConnectionBuilderExtensions"/>'.
 /// </summary>
@@ -23,33 +22,6 @@ public static class ZabbixListenerBuilderExtensions
 {
     extension<TBuilder>(TBuilder builder) where TBuilder : IZabbixListenerBuilder
     {
-        /// <summary>Binds Kestrel's socket transport on <paramref name="endPoint"/>. A later call replaces it.</summary>
-        /// <param name="endPoint">The address and port; port <c>0</c> lets the platform pick one.</param>
-        /// <returns>The builder.</returns>
-        /// <exception cref="ArgumentNullException"><paramref name="endPoint"/> is <see langword="null"/>.</exception>
-        public TBuilder UseSocketTransport(IPEndPoint endPoint)
-        {
-            ArgumentNullException.ThrowIfNull(endPoint);
-            string address = endPoint.Address.ToString();
-            int port = endPoint.Port;
-            return builder.Configure(options =>
-            {
-                options.Address = address;
-                options.Port = port;
-            });
-        }
-
-        /// <summary>Binds Kestrel's socket transport on <paramref name="port"/> of every interface. A later call replaces it.</summary>
-        /// <param name="port">The port; <c>0</c> lets the platform pick one.</param>
-        /// <returns>The builder.</returns>
-        /// <exception cref="ArgumentOutOfRangeException"><paramref name="port"/> isn't 0 to 65535.</exception>
-        public TBuilder UseSocketTransport(int port)
-        {
-            ArgumentOutOfRangeException.ThrowIfNegative(port);
-            ArgumentOutOfRangeException.ThrowIfGreaterThan(port, IPEndPoint.MaxPort);
-            return builder.UseSocketTransport(new IPEndPoint(IPAddress.Any, port));
-        }
-
         /// <summary>
         /// Answers each connection's request with <paramref name="handler"/>: one frame in, one frame out, as a trapper and a
         /// passive agent answer. A handler that throws is answered <c>failed</c>. A later <c>OnRequest</c> replaces it.
@@ -132,8 +104,8 @@ public static class ZabbixListenerBuilderExtensions
         }
 
         /// <summary>
-        /// Binds the listener's options to a configuration section, in order with the other verbs: <c>Address</c>,
-        /// <c>Port</c>, <c>AllowedPeers</c>, <c>TlsAccept</c>, the <c>Tls</c> subsection and the rest, as
+        /// Binds the listener's options to a configuration section, in order with the other verbs: <c>Address</c>
+        /// (a comma-delimited list, as Zabbix's <c>ListenIP</c>), <c>Port</c>, <c>AllowedPeers</c>, <c>TlsAccept</c>, the <c>Tls</c> subsection and the rest, as
         /// <see cref="ZabbixListenerOptions"/> names them. The section is read when the listener is built.
         /// </summary>
         /// <param name="section">The listener's section.</param>

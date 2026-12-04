@@ -40,7 +40,7 @@ ZabbixItemDictionary table = SiteChecks.CreateTable(inventory, http, TimeProvide
 // The proxy's values come from its own checks, not its trapper: the trapper listens on a free loopback port only.
 await using ZabbixActiveProxy proxy = ZabbixActiveProxy.CreateBuilder(proxyName)
     .WithServer(server)
-    .WithTrapper(new IPEndPoint(IPAddress.Loopback, 0))
+    .Listen(IPAddress.Loopback, 0)
     .AllowPeer(IPAddress.Loopback)
     .Build();
 await proxy.StartAsync(stop.Token);

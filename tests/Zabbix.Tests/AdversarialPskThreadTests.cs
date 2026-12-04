@@ -53,7 +53,7 @@ public sealed class AdversarialPskThreadTests
             {
                 var client = new TcpClient();
                 clients.Add(client);
-                await client.ConnectAsync((IPEndPoint)listener.LocalEndPoint!, TestContext.Current.CancellationToken);
+                await client.ConnectAsync((IPEndPoint)listener.LocalEndPoints[0]!, TestContext.Current.CancellationToken);
                 await client.GetStream().WriteAsync(new byte[] { 0x16, 0x03, 0x01, 0x00, 0xC8, 0x01, 0x00 }, TestContext.Current.CancellationToken);   // half a ClientHello
             }
             using (var failsafe = new CancellationTokenSource(Failsafe, TimeProvider.System))

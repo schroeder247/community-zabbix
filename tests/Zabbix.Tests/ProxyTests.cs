@@ -32,7 +32,7 @@ public sealed class ProxyTests
     {
         public ZabbixSender Sender()
         {
-            var bound = (IPEndPoint)Proxy.Listener!.LocalEndPoint!;
+            var bound = (IPEndPoint)Proxy.Listener!.LocalEndPoints[0]!;
             return new ZabbixSender(bound.Address.ToString(), bound.Port);
         }
 
@@ -53,7 +53,7 @@ public sealed class ProxyTests
         services.AddMetrics();
         IZabbixActiveProxyBuilder proxy = services.AddZabbixActiveProxy("proxy-01")
             .WithServer(server.ToDnsEndPoint())
-            .WithTrapper(0, o => o.Address = "127.0.0.1")
+            .Listen(IPAddress.Loopback, 0)
             .AllowPeer(IPAddress.Loopback)
             .Configure(o => { o.DataInterval = TimeSpan.FromMilliseconds(20); o.ConfigurationInterval = TimeSpan.FromMinutes(1); configure?.Invoke(o); });
         compose?.Invoke(proxy);
@@ -104,7 +104,7 @@ public sealed class ProxyTests
     // One frame to the trapper, and its reply: null when the proxy closes the connection without one.
     private static async Task<string?> AskAsync(Running proxy, string request)
     {
-        var bound = (IPEndPoint)proxy.Proxy.Listener!.LocalEndPoint!;
+        var bound = (IPEndPoint)proxy.Proxy.Listener!.LocalEndPoints[0]!;
         using var client = new TcpClient();
         await client.ConnectAsync(bound.Address, bound.Port, TestContext.Current.CancellationToken);
         NetworkStream stream = client.GetStream();
@@ -607,7 +607,7 @@ public sealed class ProxyTests
     /// <summary>One frame to the proxy's trapper and its reply, as an agent exchanges it.</summary>
     private static async Task<JsonElement> ExchangeAsync(Running proxy, string json)
     {
-        var bound = (IPEndPoint)proxy.Proxy.Listener!.LocalEndPoint!;
+        var bound = (IPEndPoint)proxy.Proxy.Listener!.LocalEndPoints[0]!;
         using var client = new TcpClient();
         await client.ConnectAsync(bound.Address, bound.Port, TestContext.Current.CancellationToken);
         await using NetworkStream stream = client.GetStream();
@@ -636,7 +636,7 @@ public sealed class ProxyTests
     {
         await using FakeZabbixServer server = await AgentServerAsync();
         await using Running proxy = await StartAsync(server.Node);
-        var bound = (IPEndPoint)proxy.Proxy.Listener!.LocalEndPoint!;
+        var bound = (IPEndPoint)proxy.Proxy.Listener!.LocalEndPoints[0]!;
         var services = new ServiceCollection();
         services.AddLogging();
         services.AddMetrics();

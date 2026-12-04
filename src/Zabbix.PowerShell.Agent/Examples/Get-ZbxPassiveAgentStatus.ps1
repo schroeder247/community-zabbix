@@ -17,8 +17,8 @@ Get-ZbxPassiveAgentStatus | Select-Object Name, Kind, Started
 #endregion
 
 #region Find the port an agent listens on
-# Listener.LocalEndPoint is the address and port the server polls.
-(Get-ZbxPassiveAgentStatus -Name 'web-agent').Listener.LocalEndPoint
+# Listener.LocalEndPoints are the addresses and ports the server polls.
+(Get-ZbxPassiveAgentStatus -Name 'web-agent').Listener.LocalEndPoints
 #endregion
 
 Stop-ZbxPassiveAgent -Name 'web-agent'

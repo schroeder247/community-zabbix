@@ -108,9 +108,9 @@ What each package and module does. To choose one, see [Key concepts](../README.m
   `AddZabbixActiveProxy` and `AddZabbixPassiveProxy` register them in a host, with the same verbs: `WithServer` for the one
   server or HA cluster an active proxy reports to, `WithVersion`, `WithPsk` for the proxy's own key and the other connection
   verbs, `AllowPeer` and
-  `AllowPsk`, the store's verbs, `WithTrapper`, `AddProvider`, and `OnTask`, `OnConfiguration`, `OnStatistics`, and `OnQueue` for what answers the
+  `AllowPsk`, the store's verbs, `Listen`, `ListenLocalhost` and `ListenAnyIP` for the trapper, `AddProvider`, and `OnTask`, `OnConfiguration`, `OnStatistics`, and `OnQueue` for what answers the
   server.
-- `ZabbixListener.CreateBuilder()` builds a listener of your own on Kestrel's socket transport (`UseSocketTransport`), and
+- `ZabbixListener.CreateBuilder()` builds a listener of your own on Kestrel's socket transport (`Listen`, `ListenLocalhost`, `ListenAnyIP`: an endpoint per call), and
   `AddZabbixListener("intake")` registers one in a host, with `AllowPeer`, `AllowPsk`, the connection verbs (`WithPsk`,
   `WithCertificate`), and `OnRequest`. A trapper is a source of a push agent (`WithTrapper`), with the options a proxy's
   trapper takes. The connector endpoint maps into an ASP.NET Core application.

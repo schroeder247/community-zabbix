@@ -388,6 +388,9 @@ await agent.StartAsync();
 - **Who may poll.** You must name them, as Zabbix's `Server=` line does: `AllowPeer` takes an `IPAddress`, an `IPNetwork`, or a DNS
   name, and each call adds one. An agent with no peers fails `Build()`. `AllowPsk` takes a peer's pre-shared key. A proxy's and a
   listener's builders have both verbs too.
+- **Where it listens.** Every interface at port 10050 unless a verb says otherwise. `Listen`, `ListenLocalhost` and `ListenAnyIP`
+  are Kestrel's verbs: each call adds an endpoint, with its own port. `ListenLocalhost(10050)` binds `127.0.0.1` and `::1`, and
+  `ListenAnyIP(10050)` binds `[::]`, which takes IPv4 pollers too.
 - **What it answers.** The four keys every Zabbix agent answers (`agent.ping`, `agent.version`, `agent.hostname`, `system.uname`),
   [Zabbix's own keys](bundled-items.md), as its `KeyRules` allow, and each of its items. The
   [rules every key follows](items.md#the-rules-every-key-follows) apply.
@@ -401,7 +404,7 @@ await agent.StartAsync();
 | `HostName` | The builder's name | What `agent.hostname` answers. An agent you construct has the machine's name. |
 | `Name` | `HostName` | The agent's name in logs, metrics, and status, for an agent you construct. A builder's name takes its place. |
 | `AllowedPeers` | None (required) | Who may poll this agent, as Zabbix's `Server=` text, which `AllowPeer` adds to. |
-| `Address`, `Port` | `0.0.0.0`, 10050 | Where to bind. Port `0` lets the platform pick, and `agent.Listener.LocalEndPoint` then names it. |
+| `Address`, `Port` | `0.0.0.0`, 10050 | Where to bind without a `Listen` verb, as Zabbix's `ListenIP` and `ListenPort`: `Address` is one address or a comma-delimited list. Port `0` lets the platform pick, and `agent.Listener.LocalEndPoints` then names it. |
 | `CheckTimeout` | 3 s | How long one key may take when the request doesn't say. |
 | `KeyRules`, `IncludeBundledItems` | None, `true` | Which keys the agent answers. See [Bundled items](bundled-items.md). |
 

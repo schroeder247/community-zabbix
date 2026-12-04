@@ -179,7 +179,7 @@ public sealed class OptionsTests
             ["Trapper:AllowedPeers:0"] = "10.0.0.0/8",
         }).Build();
         var services = new ServiceCollection();
-        services.AddZabbixActiveProxy("p").Bind(row).WithTrapper(0);
+        services.AddZabbixActiveProxy("p").Bind(row).Listen(System.Net.IPAddress.Any, 0);
         using ServiceProvider provider = services.BuildValidated();
 
         Assert.Equal("zbx1", provider.GetRequiredKeyedService<ZabbixActiveProxy>("p").Options.Server);

@@ -109,7 +109,7 @@ Community.Zabbix.ZabbixListener
 Community.Zabbix.ZabbixListener.Dispose() -> void
 Community.Zabbix.ZabbixListener.DisposeAsync() -> System.Threading.Tasks.ValueTask
 Community.Zabbix.ZabbixListener.InFlight.get -> int
-Community.Zabbix.ZabbixListener.LocalEndPoint.get -> System.Net.EndPoint?
+Community.Zabbix.ZabbixListener.LocalEndPoints.get -> System.Collections.Generic.IReadOnlyList<System.Net.EndPoint!>!
 Community.Zabbix.ZabbixListener.StartAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 Community.Zabbix.ZabbixListener.StopAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 Community.Zabbix.ZabbixListener.ZabbixListener(Community.Zabbix.ZabbixListenerOptions! options, System.Func<Community.Zabbix.Listening.ZabbixConversationContext!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask>! conversation, Microsoft.AspNetCore.Connections.IConnectionListenerFactory! transport) -> void
@@ -525,8 +525,6 @@ Community.Zabbix.ZabbixListenerBuilderExtensions.extension<TBuilder>(TBuilder).B
 Community.Zabbix.ZabbixListenerBuilderExtensions.extension<TBuilder>(TBuilder).Configure(System.Action<Community.Zabbix.ZabbixListenerOptions!>! configure) -> TBuilder
 Community.Zabbix.ZabbixListenerBuilderExtensions.extension<TBuilder>(TBuilder).OnRequest(System.Func<Community.Zabbix.Listening.ZabbixConversationContext!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask>! conversation) -> TBuilder
 Community.Zabbix.ZabbixListenerBuilderExtensions.extension<TBuilder>(TBuilder).OnRequest(System.Func<Community.Zabbix.Listening.ZabbixRequest, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<System.ReadOnlyMemory<byte>>>! handler) -> TBuilder
-Community.Zabbix.ZabbixListenerBuilderExtensions.extension<TBuilder>(TBuilder).UseSocketTransport(int port) -> TBuilder
-Community.Zabbix.ZabbixListenerBuilderExtensions.extension<TBuilder>(TBuilder).UseSocketTransport(System.Net.IPEndPoint! endPoint) -> TBuilder
 Community.Zabbix.ZabbixListenerOptions
 Community.Zabbix.ZabbixListenerOptions.Address.get -> string!
 Community.Zabbix.ZabbixListenerOptions.Address.set -> void
@@ -549,7 +547,8 @@ Community.Zabbix.ZabbixListenerOptions.Tls.get -> Community.Zabbix.ZabbixTlsOpti
 Community.Zabbix.ZabbixListenerOptions.Tls.set -> void
 Community.Zabbix.ZabbixListenerOptions.TlsAccept.get -> Community.Zabbix.ZabbixTlsAcceptModes
 Community.Zabbix.ZabbixListenerOptions.TlsAccept.set -> void
-Community.Zabbix.ZabbixListenerOptions.ToEndPoint() -> System.Net.IPEndPoint!
+Community.Zabbix.ZabbixListenerOptions.EndPoints.get -> System.Collections.Generic.IList<System.Net.IPEndPoint!>!
+Community.Zabbix.ZabbixListenerOptions.GetEndPoints() -> System.Collections.Generic.IReadOnlyList<System.Net.IPEndPoint!>!
 Community.Zabbix.ZabbixListenerOptions.Validate(System.ComponentModel.DataAnnotations.ValidationContext! validationContext) -> System.Collections.Generic.IEnumerable<System.ComponentModel.DataAnnotations.ValidationResult!>!
 Community.Zabbix.ZabbixListenerOptions.ZabbixListenerOptions() -> void
 Community.Zabbix.ZabbixListenerServiceCollectionExtensions
@@ -623,6 +622,10 @@ Community.Zabbix.ZabbixPeersBuilderExtensions.extension<TBuilder>(TBuilder).Allo
 Community.Zabbix.ZabbixPeersBuilderExtensions.extension<TBuilder>(TBuilder).AllowPeer(System.Net.IPAddress! address) -> TBuilder
 Community.Zabbix.ZabbixPeersBuilderExtensions.extension<TBuilder>(TBuilder).AllowPeer(System.Net.IPNetwork network) -> TBuilder
 Community.Zabbix.ZabbixPeersBuilderExtensions.extension<TBuilder>(TBuilder).AllowPsk(string! identity, System.ReadOnlySpan<byte> key) -> TBuilder
+Community.Zabbix.ZabbixPeersBuilderExtensions.extension<TBuilder>(TBuilder).Listen(System.Net.IPAddress! address, int port) -> TBuilder
+Community.Zabbix.ZabbixPeersBuilderExtensions.extension<TBuilder>(TBuilder).Listen(System.Net.IPEndPoint! endPoint) -> TBuilder
+Community.Zabbix.ZabbixPeersBuilderExtensions.extension<TBuilder>(TBuilder).ListenAnyIP(int port) -> TBuilder
+Community.Zabbix.ZabbixPeersBuilderExtensions.extension<TBuilder>(TBuilder).ListenLocalhost(int port) -> TBuilder
 Community.Zabbix.ZabbixProxiesServiceCollectionExtensions
 Community.Zabbix.ZabbixProxyBuilderExtensions
 Community.Zabbix.ZabbixProxyBuilderExtensions.extension<TBuilder>(TBuilder)
@@ -632,11 +635,6 @@ Community.Zabbix.ZabbixProxyBuilderExtensions.extension<TBuilder>(TBuilder).Conf
 Community.Zabbix.ZabbixProxyBuilderExtensions.extension<TBuilder>(TBuilder).OnQueue(System.Func<Community.Zabbix.Proxy.ZabbixProxyStatisticsRequest!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<long?>>! handler) -> TBuilder
 Community.Zabbix.ZabbixProxyBuilderExtensions.extension<TBuilder>(TBuilder).OnStatistics(System.Func<Community.Zabbix.Proxy.ZabbixProxyStatisticsRequest!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<Community.Zabbix.ZabbixServerStatistics?>>! handler) -> TBuilder
 Community.Zabbix.ZabbixProxyBuilderExtensions.extension<TBuilder>(TBuilder).OnTask(System.Func<Community.Zabbix.Proxy.ZabbixProxyTask!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<Community.Zabbix.Proxy.ZabbixProxyTaskResult?>>! handler) -> TBuilder
-Community.Zabbix.ZabbixProxyBuilderExtensions.extension<TBuilder>(TBuilder).WithTrapper(int port, System.Action<Community.Zabbix.ZabbixListenerOptions!>? configure) -> TBuilder
-Community.Zabbix.ZabbixProxyBuilderExtensions.extension<TBuilder>(TBuilder).WithTrapper(int port) -> TBuilder
-Community.Zabbix.ZabbixProxyBuilderExtensions.extension<TBuilder>(TBuilder).WithTrapper(Microsoft.Extensions.Configuration.IConfiguration! section) -> TBuilder
-Community.Zabbix.ZabbixProxyBuilderExtensions.extension<TBuilder>(TBuilder).WithTrapper(System.Net.IPEndPoint! endPoint) -> TBuilder
-Community.Zabbix.ZabbixProxyBuilderExtensions.extension<TBuilder>(TBuilder).WithTrapper(System.Net.IPEndPoint! endPoint, System.Action<Community.Zabbix.ZabbixListenerOptions!>? configure) -> TBuilder
 Community.Zabbix.ZabbixProxyBuilderExtensions.extension<TBuilder>(TBuilder).WithVersion(string! version) -> TBuilder
 Community.Zabbix.ZabbixProxyBuilderExtensions.extension<TBuilder>(TBuilder).WithVersion(System.Version! version) -> TBuilder
 Community.Zabbix.ZabbixProxyHealthChecksBuilderExtensions
@@ -829,8 +827,6 @@ static Community.Zabbix.ZabbixListenerBuilderExtensions.OnRequest<TBuilder, TSer
 static Community.Zabbix.ZabbixListenerBuilderExtensions.OnRequest<TBuilder, TService>(this TBuilder builder, System.Func<TService, Community.Zabbix.Listening.ZabbixRequest, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<System.ReadOnlyMemory<byte>>>! handler) -> TBuilder
 static Community.Zabbix.ZabbixListenerBuilderExtensions.OnRequest<TBuilder>(this TBuilder builder, System.Func<Community.Zabbix.Listening.ZabbixConversationContext!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask>! conversation) -> TBuilder
 static Community.Zabbix.ZabbixListenerBuilderExtensions.OnRequest<TBuilder>(this TBuilder builder, System.Func<Community.Zabbix.Listening.ZabbixRequest, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<System.ReadOnlyMemory<byte>>>! handler) -> TBuilder
-static Community.Zabbix.ZabbixListenerBuilderExtensions.UseSocketTransport<TBuilder>(this TBuilder builder, int port) -> TBuilder
-static Community.Zabbix.ZabbixListenerBuilderExtensions.UseSocketTransport<TBuilder>(this TBuilder builder, System.Net.IPEndPoint! endPoint) -> TBuilder
 static Community.Zabbix.ZabbixListenerServiceCollectionExtensions.AddZabbixListener(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, string! name) -> Community.Zabbix.IZabbixListenerBuilder!
 static Community.Zabbix.ZabbixPassiveAgent.CreateBuilder(string! hostName) -> Community.Zabbix.ZabbixPassiveAgentBuilder!
 static Community.Zabbix.ZabbixPassiveAgentBuilderExtensions.AddItems<TProvider>(this Community.Zabbix.IZabbixPassiveAgentBuilder! builder) -> Community.Zabbix.IZabbixPassiveAgentBuilder!
@@ -846,6 +842,10 @@ static Community.Zabbix.ZabbixPeersBuilderExtensions.AllowPeer<TBuilder>(this TB
 static Community.Zabbix.ZabbixPeersBuilderExtensions.AllowPeer<TBuilder>(this TBuilder builder, System.Net.IPAddress! address) -> TBuilder
 static Community.Zabbix.ZabbixPeersBuilderExtensions.AllowPeer<TBuilder>(this TBuilder builder, System.Net.IPNetwork network) -> TBuilder
 static Community.Zabbix.ZabbixPeersBuilderExtensions.AllowPsk<TBuilder>(this TBuilder builder, string! identity, System.ReadOnlySpan<byte> key) -> TBuilder
+static Community.Zabbix.ZabbixPeersBuilderExtensions.Listen<TBuilder>(this TBuilder builder, System.Net.IPAddress! address, int port) -> TBuilder
+static Community.Zabbix.ZabbixPeersBuilderExtensions.Listen<TBuilder>(this TBuilder builder, System.Net.IPEndPoint! endPoint) -> TBuilder
+static Community.Zabbix.ZabbixPeersBuilderExtensions.ListenAnyIP<TBuilder>(this TBuilder builder, int port) -> TBuilder
+static Community.Zabbix.ZabbixPeersBuilderExtensions.ListenLocalhost<TBuilder>(this TBuilder builder, int port) -> TBuilder
 static Community.Zabbix.ZabbixProxiesServiceCollectionExtensions.AddZabbixProxies(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, Microsoft.Extensions.Configuration.IConfiguration! document) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
 static Community.Zabbix.ZabbixProxyBuilderExtensions.AddProvider<TBuilder, TService>(this TBuilder builder, System.Func<TService, Community.Zabbix.Proxy.ZabbixProxyConfiguration!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<Community.Zabbix.Proxy.ZabbixProxyDataPage?>>! provider) -> TBuilder
 static Community.Zabbix.ZabbixProxyBuilderExtensions.AddProvider<TBuilder>(this TBuilder builder, System.Func<Community.Zabbix.Proxy.ZabbixProxyConfiguration!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<Community.Zabbix.Proxy.ZabbixProxyDataPage?>>! provider) -> TBuilder
@@ -857,11 +857,6 @@ static Community.Zabbix.ZabbixProxyBuilderExtensions.OnStatistics<TBuilder, TSer
 static Community.Zabbix.ZabbixProxyBuilderExtensions.OnStatistics<TBuilder>(this TBuilder builder, System.Func<Community.Zabbix.Proxy.ZabbixProxyStatisticsRequest!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<Community.Zabbix.ZabbixServerStatistics?>>! handler) -> TBuilder
 static Community.Zabbix.ZabbixProxyBuilderExtensions.OnTask<TBuilder, TService>(this TBuilder builder, System.Func<TService, Community.Zabbix.Proxy.ZabbixProxyTask!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<Community.Zabbix.Proxy.ZabbixProxyTaskResult?>>! handler) -> TBuilder
 static Community.Zabbix.ZabbixProxyBuilderExtensions.OnTask<TBuilder>(this TBuilder builder, System.Func<Community.Zabbix.Proxy.ZabbixProxyTask!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<Community.Zabbix.Proxy.ZabbixProxyTaskResult?>>! handler) -> TBuilder
-static Community.Zabbix.ZabbixProxyBuilderExtensions.WithTrapper<TBuilder>(this TBuilder builder, int port, System.Action<Community.Zabbix.ZabbixListenerOptions!>? configure) -> TBuilder
-static Community.Zabbix.ZabbixProxyBuilderExtensions.WithTrapper<TBuilder>(this TBuilder builder, int port) -> TBuilder
-static Community.Zabbix.ZabbixProxyBuilderExtensions.WithTrapper<TBuilder>(this TBuilder builder, Microsoft.Extensions.Configuration.IConfiguration! section) -> TBuilder
-static Community.Zabbix.ZabbixProxyBuilderExtensions.WithTrapper<TBuilder>(this TBuilder builder, System.Net.IPEndPoint! endPoint) -> TBuilder
-static Community.Zabbix.ZabbixProxyBuilderExtensions.WithTrapper<TBuilder>(this TBuilder builder, System.Net.IPEndPoint! endPoint, System.Action<Community.Zabbix.ZabbixListenerOptions!>? configure) -> TBuilder
 static Community.Zabbix.ZabbixProxyBuilderExtensions.WithVersion<TBuilder>(this TBuilder builder, string! version) -> TBuilder
 static Community.Zabbix.ZabbixProxyBuilderExtensions.WithVersion<TBuilder>(this TBuilder builder, System.Version! version) -> TBuilder
 static Community.Zabbix.ZabbixProxyHealthChecksBuilderExtensions.AddZabbixActiveProxy(this Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder! builder, string! proxyName, string? name = null, Microsoft.Extensions.Diagnostics.HealthChecks.HealthStatus? failureStatus = null, System.Collections.Generic.IEnumerable<string!>? tags = null, System.Action<Community.Zabbix.Hosting.ZabbixComponentHealthCheckOptions!>? configure = null) -> Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder!

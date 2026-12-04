@@ -2,7 +2,6 @@
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
-using System.Net;
 using Community.Zabbix.Hosting;
 using Community.Zabbix.Proxy;
 using Microsoft.Extensions.Configuration;
@@ -15,7 +14,8 @@ namespace Community.Zabbix;
 /// <c>AddZabbixActiveProxy</c> or <c>AddZabbixPassiveProxy</c> returns. Each verb writes the proxy's named options, which
 /// apply in the order of the calls, and returns the builder it was called on. Each proxy's own verbs are
 /// <see cref="ZabbixActiveProxyBuilderExtensions"/>' and <see cref="ZabbixPassiveProxyBuilderExtensions"/>'; the store's,
-/// <see cref="ZabbixStoreBuilderExtensions"/>', and the listener's, <see cref="ZabbixListenerBuilderExtensions"/>'.
+/// <see cref="ZabbixStoreBuilderExtensions"/>'. Where the trapper listens and who may connect to it are
+/// <see cref="ZabbixPeersBuilderExtensions"/>': <c>ListenAnyIP(10051)</c> turns the trapper on.
 /// </summary>
 /// <remarks>
 /// The options keep the text that configuration spells, so <see cref="Bind"/> can fill them. A provider and a handler are
@@ -27,81 +27,6 @@ public static class ZabbixProxyBuilderExtensions
 {
     extension<TBuilder>(TBuilder builder) where TBuilder : IZabbixProxyBuilder
     {
-        /// <summary>
-        /// Sets the proxy's trapper on <paramref name="port"/>, the listener that agents and senders reach it on, and the
-        /// server too for a passive proxy, with the trapper's other options as they are; see
-        /// <c>WithTrapper(port, configure)</c>.
-        /// </summary>
-        /// <param name="port">The port; <c>0</c> lets the platform pick one.</param>
-        /// <returns>The builder.</returns>
-        public TBuilder WithTrapper(int port) => builder.WithTrapper(port, configure: null);
-
-        /// <summary>
-        /// Sets the proxy's trapper, the listener that agents and senders reach it on, and the server too for a passive proxy:
-        /// its port, Zabbix's <c>ListenPort</c>, and the rest of its options. A proxy has one trapper: a later
-        /// <c>WithTrapper</c> sets it again, its port and settings applied after the earlier call's. The options are read once,
-        /// at start, so a reload doesn't move the port.
-        /// </summary>
-        /// <param name="port">The port; <c>0</c> lets the platform pick one.</param>
-        /// <param name="configure">The rest of the trapper's options, the ones a push agent's trapper takes too; none when <see langword="null"/>.</param>
-        /// <returns>The builder.</returns>
-        public TBuilder WithTrapper(int port, Action<ZabbixListenerOptions>? configure)
-        {
-            ArgumentNullException.ThrowIfNull(builder);
-            builder.ConfigureListener(options =>
-            {
-                options.Port = port;
-                configure?.Invoke(options);
-            });
-            return builder;
-        }
-
-        /// <summary>
-        /// Sets the proxy's trapper on <paramref name="endPoint"/>, the address and port agents and senders reach it on, with
-        /// the trapper's other options as they are; see <c>WithTrapper(endPoint, configure)</c>.
-        /// </summary>
-        /// <param name="endPoint">The address and port; port <c>0</c> lets the platform pick one.</param>
-        /// <returns>The builder.</returns>
-        /// <exception cref="ArgumentNullException"><paramref name="endPoint"/> is <see langword="null"/>.</exception>
-        public TBuilder WithTrapper(IPEndPoint endPoint) => builder.WithTrapper(endPoint, configure: null);
-
-        /// <summary>
-        /// Sets the proxy's trapper on <paramref name="endPoint"/>, as <c>WithTrapper(port, configure)</c> sets it on every
-        /// interface: its address, Zabbix's <c>ListenIP</c>, its port, <c>ListenPort</c>, and the rest of its options.
-        /// </summary>
-        /// <param name="endPoint">The address and port; port <c>0</c> lets the platform pick one.</param>
-        /// <param name="configure">The rest of the trapper's options, the ones a push agent's trapper takes too; none when <see langword="null"/>.</param>
-        /// <returns>The builder.</returns>
-        /// <exception cref="ArgumentNullException"><paramref name="endPoint"/> is <see langword="null"/>.</exception>
-        public TBuilder WithTrapper(IPEndPoint endPoint, Action<ZabbixListenerOptions>? configure)
-        {
-            ArgumentNullException.ThrowIfNull(builder);
-            ArgumentNullException.ThrowIfNull(endPoint);
-            string address = endPoint.Address.ToString();
-            int port = endPoint.Port;
-            builder.ConfigureListener(options =>
-            {
-                options.Address = address;
-                options.Port = port;
-                configure?.Invoke(options);
-            });
-            return builder;
-        }
-
-        /// <summary>
-        /// Sets the proxy's trapper from a configuration section, as <c>WithTrapper(port, configure)</c> sets it in code: the
-        /// keys of <see cref="ZabbixListenerOptions"/>, the ones a proxy's document row holds under <c>Trapper</c>.
-        /// </summary>
-        /// <param name="section">The trapper's section.</param>
-        /// <returns>The builder.</returns>
-        public TBuilder WithTrapper(IConfiguration section)
-        {
-            ArgumentNullException.ThrowIfNull(builder);
-            ArgumentNullException.ThrowIfNull(section);
-            builder.ConfigureListener(options => section.Bind(options));
-            return builder;
-        }
-
         /// <summary>
         /// Adds a provider of the proxy's own values: before each upload, the proxy asks it for a page and sends what it answers
         /// with what the proxy holds. A history row goes with its <see cref="ZabbixProxyHistoryItem.Sequence"/> while that rises

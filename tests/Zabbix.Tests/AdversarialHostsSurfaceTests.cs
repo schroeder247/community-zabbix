@@ -77,14 +77,14 @@ public sealed class AdversarialHostsSurfaceTests
         await using ServiceProvider provider = services.BuildServiceProvider();
         await using var listener = new ZabbixListener(Loopback(), Never, provider.GetRequiredKeyedService<IConnectionListenerFactory>(ZabbixListener.TransportKey));
 
-        Assert.Null(listener.LocalEndPoint);
+        Assert.Empty(listener.LocalEndPoints);
         await listener.StartAsync(TestContext.Current.CancellationToken);
-        EndPoint? first = listener.LocalEndPoint;
+        EndPoint? first = listener.LocalEndPoints[0];
         await listener.OnStartingAsync(TestContext.Current.CancellationToken);
         await listener.StartAsync(TestContext.Current.CancellationToken);
 
         Assert.NotNull(first);
-        Assert.Equal(first, listener.LocalEndPoint);
+        Assert.Equal(first, listener.LocalEndPoints[0]);
     }
 
     [Fact]
@@ -103,7 +103,7 @@ public sealed class AdversarialHostsSurfaceTests
         var listener = new ZabbixListener(options, Never, provider.GetRequiredKeyedService<IConnectionListenerFactory>(ZabbixListener.TransportKey), loggers: loggers, time: null, meters: provider.GetRequiredService<IMeterFactory>());
         await listener.OnStartingAsync(TestContext.Current.CancellationToken);
         await listener.StartAsync(TestContext.Current.CancellationToken);
-        var bound = (IPEndPoint)listener.LocalEndPoint!;
+        var bound = (IPEndPoint)listener.LocalEndPoints[0]!;
         try
         {
             ZabbixExchangeCallback exchange = ZabbixFrames.Connect(new ZabbixServerNode(bound.Address.ToString(), bound.Port));

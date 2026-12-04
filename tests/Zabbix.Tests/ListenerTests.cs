@@ -44,7 +44,7 @@ public sealed class ListenerTests
         var listener = new ZabbixListener(options, handler, Transport(), loggers, time, meters);
         await listener.OnStartingAsync(default);
         await listener.StartAsync(default);
-        var bound = (IPEndPoint)listener.LocalEndPoint!;
+        var bound = (IPEndPoint)listener.LocalEndPoints[0]!;
         return (listener, new ZabbixServerNode(bound.Address.ToString(), bound.Port));
     }
 
@@ -232,7 +232,7 @@ public sealed class ListenerTests
 
         Assert.Contains(refused.Failures, failure => failure.Contains("empty", StringComparison.Ordinal));
         Assert.DoesNotContain(refused.Failures, failure => failure.Contains("AllowedPeers: AllowedPeers", StringComparison.Ordinal));   // the setting is named once
-        Assert.Null(listener.LocalEndPoint);
+        Assert.Empty(listener.LocalEndPoints);
     }
 
     [Fact]
@@ -276,7 +276,7 @@ public sealed class ListenerTests
         };
         await listener.OnStartingAsync(TestContext.Current.CancellationToken);
         await listener.StartAsync(TestContext.Current.CancellationToken);
-        var bound = (IPEndPoint)listener.LocalEndPoint!;
+        var bound = (IPEndPoint)listener.LocalEndPoints[0]!;
         try
         {
             await Assert.ThrowsAnyAsync<Exception>(async () => await ZabbixFrames.Connect(new ZabbixServerNode("127.0.0.1", bound.Port))("x"u8.ToArray(), TestContext.Current.CancellationToken));

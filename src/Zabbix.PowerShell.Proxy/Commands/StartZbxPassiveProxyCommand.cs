@@ -34,9 +34,12 @@ public sealed class StartZbxPassiveProxyCommand : ZabbixTlsCmdlet
     [ValidateNotNullOrEmpty]
     public string[] AllowedPeer { get; set; } = null!;
 
-    /// <summary>The address to bind; every interface by default.</summary>
+    /// <summary>
+    /// The addresses to bind, each at <c>-Port</c>, as Zabbix's <c>ListenIP</c> lists them; every IPv4 interface by default.
+    /// </summary>
     [Parameter]
-    public IPAddress Address { get; set; } = IPAddress.Any;
+    [ValidateNotNullOrEmpty]
+    public IPAddress[] Address { get; set; } = [IPAddress.Any];
 
     /// <summary>The port; the proxy's trapper port (10051) by default.</summary>
     [Parameter]
@@ -85,7 +88,7 @@ public sealed class StartZbxPassiveProxyCommand : ZabbixTlsCmdlet
         void Configure(ZabbixProxyOptions options)
         {
             options.Version = Version.ToString();
-            options.Trapper.Address = Address.ToString();
+            options.Trapper.Address = string.Join(',', Address.Select(address => address.ToString()));
             options.Trapper.Port = Port;
             foreach (string peer in AllowedPeer) options.Trapper.AllowedPeers.Add(peer);
             (options.Trapper.TlsAccept, options.Trapper.Tls) = (accept, tls);

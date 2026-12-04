@@ -327,13 +327,13 @@ using (Meter smokeMeter = new("Smoke.Meter"))
 
 await using (ZabbixPassiveAgent passive = ZabbixPassiveAgent.CreateBuilder("smoke")
     .AllowPeer(System.Net.IPAddress.Loopback)
-    .Configure(o => { o.Address = "127.0.0.1"; o.Port = 0; })
+    .Listen(IPAddress.Loopback, 0)
     .AddItem(pending, () => 9L)
     .Build())
 {
     await passive.StartAsync().ConfigureAwait(false);
     using var getter = new ZabbixWireClient();
-    long polled = await getter.GetAgentItemAsync($"127.0.0.1:{((System.Net.IPEndPoint)passive.Listener!.LocalEndPoint!).Port}", pending, CancellationToken.None).ConfigureAwait(false);
+    long polled = await getter.GetAgentItemAsync($"127.0.0.1:{((System.Net.IPEndPoint)passive.Listener!.LocalEndPoints[0]).Port}", pending, CancellationToken.None).ConfigureAwait(false);
     if (polled != 9)
     {
         Console.WriteLine($"aot smoke: the passive agent answered {polled}");
@@ -345,13 +345,13 @@ await using (ZabbixPassiveAgent passive = ZabbixPassiveAgent.CreateBuilder("smok
 // A listener built on Kestrel's socket transport, a trapper answering it, and a value the wire client sends there.
 Channel<ZabbixValue> trapped = Channel.CreateBounded<ZabbixValue>(new BoundedChannelOptions(4) { FullMode = BoundedChannelFullMode.Wait });
 await using (ZabbixListener listener = ZabbixListener.CreateBuilder()
-    .UseSocketTransport(new IPEndPoint(IPAddress.Loopback, 0))
+    .Listen(new IPEndPoint(IPAddress.Loopback, 0))
     .AllowPeer(IPAddress.Loopback)
     .OnRequest(new ZabbixTrapper(trapped.Writer).Handler)
     .Build())
 {
     await listener.StartAsync().ConfigureAwait(false);
-    using var sending = new ZabbixWireClient($"127.0.0.1:{((IPEndPoint)listener.LocalEndPoint!).Port}");
+    using var sending = new ZabbixWireClient($"127.0.0.1:{((IPEndPoint)listener.LocalEndPoints[0]).Port}");
     await sending.SendAsync("smoke", pending, 3L, CancellationToken.None).ConfigureAwait(false);
     if (!trapped.Reader.TryRead(out ZabbixValue? value) || value.Value != "3")
     {
@@ -365,7 +365,7 @@ await using (ZabbixListener listener = ZabbixListener.CreateBuilder()
 // passive proxy whose zabbix.stats answer is the builder's OnStatistics.
 await using (ZabbixActiveProxy active = ZabbixActiveProxy.CreateBuilder("smoke")
     .WithServer("127.0.0.1:9")
-    .WithTrapper(0, o => o.Address = "127.0.0.1")
+    .Listen(IPAddress.Loopback, 0)
     .AllowPeer(IPAddress.Loopback)
     .UseMemoryStore()
     .Build())
@@ -376,13 +376,13 @@ await using (ZabbixActiveProxy active = ZabbixActiveProxy.CreateBuilder("smoke")
 
 await using (ZabbixPassiveProxy passive = ZabbixPassiveProxy.CreateBuilder("smoke")
     .WithVersion("7.4")
-    .WithTrapper(0, o => o.Address = "127.0.0.1")
+    .Listen(IPAddress.Loopback, 0)
     .AllowPeer(IPAddress.Loopback)
     .OnStatistics((_, _) => ValueTask.FromResult<ZabbixServerStatistics?>(new ZabbixServerStatistics { HostCount = 1 }))
     .Build())
 {
     await passive.StartAsync().ConfigureAwait(false);
-    string stats = await AskAsync((IPEndPoint)passive.Listener!.LocalEndPoint!, """{"request":"zabbix.stats"}""").ConfigureAwait(false);
+    string stats = await AskAsync((IPEndPoint)passive.Listener!.LocalEndPoints[0], """{"request":"zabbix.stats"}""").ConfigureAwait(false);
     if (!stats.Contains("\"hosts\":1", StringComparison.Ordinal))
     {
         Console.WriteLine($"aot smoke: the passive proxy answered {stats}");
@@ -407,13 +407,13 @@ using (RSA clientKey = RSA.Create(2048))
     X509Certificate2Collection trusted = [trustAnchor];
     await using ZabbixPassiveProxy secured = ZabbixPassiveProxy.CreateBuilder("smoke")
         .WithVersion("7.4")
-        .WithTrapper(0, o => o.Address = "127.0.0.1")
+        .Listen(IPAddress.Loopback, 0)
         .AllowPeer(IPAddress.Loopback)
         .WithCertificate(serverCertificate, trusted)
         .Build();
     await secured.StartAsync().ConfigureAwait(false);
     await using ZabbixWireClient certified = ZabbixWireClient.CreateBuilder()
-        .WithServer(new DnsEndPoint("127.0.0.1", ((IPEndPoint)secured.Listener!.LocalEndPoint!).Port))
+        .WithServer(new DnsEndPoint("127.0.0.1", ((IPEndPoint)secured.Listener!.LocalEndPoints[0]).Port))
         .WithCertificate(clientCertificate, trusted)
         .WithPeerCertificateSubject("CN=Smoke server")
         .Build();

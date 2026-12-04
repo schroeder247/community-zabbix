@@ -406,7 +406,7 @@ public sealed class TlsTests : IDisposable
         await listener.StartAsync(TestContext.Current.CancellationToken);
         try
         {
-            var node = new ZabbixServerNode("127.0.0.1", ((IPEndPoint)listener.LocalEndPoint!).Port);
+            var node = new ZabbixServerNode("127.0.0.1", ((IPEndPoint)listener.LocalEndPoints[0]!).Port);
             await Assert.ThrowsAnyAsync<Exception>(async () => await ZabbixFrames.Connect(node, new ZabbixConnectionOptions { Tls = Client(client) })("hello"u8.ToArray(), TestContext.Current.CancellationToken));
         }
         finally

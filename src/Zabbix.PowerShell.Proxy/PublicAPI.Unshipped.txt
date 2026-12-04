@@ -116,7 +116,7 @@ Community.Zabbix.PowerShell.Commands.StartZbxActiveProxyCommand.Server.get -> Sy
 Community.Zabbix.PowerShell.Commands.StartZbxActiveProxyCommand.Server.set -> void
 Community.Zabbix.PowerShell.Commands.StartZbxActiveProxyCommand.StartZbxActiveProxyCommand() -> void
 Community.Zabbix.PowerShell.Commands.StartZbxPassiveProxyCommand
-Community.Zabbix.PowerShell.Commands.StartZbxPassiveProxyCommand.Address.get -> System.Net.IPAddress!
+Community.Zabbix.PowerShell.Commands.StartZbxPassiveProxyCommand.Address.get -> System.Net.IPAddress![]!
 Community.Zabbix.PowerShell.Commands.StartZbxPassiveProxyCommand.Address.set -> void
 Community.Zabbix.PowerShell.Commands.StartZbxPassiveProxyCommand.AllowedPeer.get -> string![]!
 Community.Zabbix.PowerShell.Commands.StartZbxPassiveProxyCommand.AllowedPeer.set -> void

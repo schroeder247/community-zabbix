@@ -195,7 +195,7 @@ public sealed class HealthCheckTests
     public async Task A_passive_proxy_s_check_reads_its_listening_state()
     {
         var services = new ServiceCollection();
-        services.AddZabbixPassiveProxy("proxy-dmz").WithVersion("7.4").WithTrapper(0, o => o.Address = "127.0.0.1").AllowPeer(IPAddress.Loopback);
+        services.AddZabbixPassiveProxy("proxy-dmz").WithVersion("7.4").Listen(IPAddress.Loopback, 0).AllowPeer(IPAddress.Loopback);
         services.AddHealthChecks().AddZabbixPassiveProxy("proxy-dmz");
         using ServiceProvider provider = services.BuildValidated();
         HealthCheckService checks = provider.GetRequiredService<HealthCheckService>();
@@ -215,7 +215,7 @@ public sealed class HealthCheckTests
     public async Task A_passive_proxy_that_listens_reports_its_status_when_that_is_worse()
     {
         var services = new ServiceCollection();
-        services.AddZabbixPassiveProxy("proxy-dmz").WithVersion("7.4").WithTrapper(0, o => o.Address = "127.0.0.1").AllowPeer(IPAddress.Loopback);
+        services.AddZabbixPassiveProxy("proxy-dmz").WithVersion("7.4").Listen(IPAddress.Loopback, 0).AllowPeer(IPAddress.Loopback);
         services.AddHealthChecks().AddZabbixPassiveProxy("proxy-dmz", failureStatus: HealthStatus.Degraded);
         using ServiceProvider provider = services.BuildValidated();
         ZabbixPassiveProxy proxy = provider.GetRequiredKeyedService<ZabbixPassiveProxy>("proxy-dmz");
@@ -233,7 +233,7 @@ public sealed class HealthCheckTests
     public async Task An_active_proxy_whose_trapper_stopped_listening_reports_the_failure_status()
     {
         var services = new ServiceCollection();
-        services.AddZabbixActiveProxy("proxy-01").WithServer("127.0.0.1:1").WithTrapper(0, o => o.Address = "127.0.0.1").AllowPeer(IPAddress.Loopback);
+        services.AddZabbixActiveProxy("proxy-01").WithServer("127.0.0.1:1").Listen(IPAddress.Loopback, 0).AllowPeer(IPAddress.Loopback);
         services.AddHealthChecks().AddZabbixActiveProxy("proxy-01", failureStatus: HealthStatus.Degraded);
         using ServiceProvider provider = services.BuildValidated();
         ZabbixActiveProxy proxy = provider.GetRequiredKeyedService<ZabbixActiveProxy>("proxy-01");
@@ -255,7 +255,7 @@ public sealed class HealthCheckTests
     public async Task A_listener_s_check_is_healthy_while_it_accepts_and_reports_the_failure_status_otherwise()
     {
         var services = new ServiceCollection();
-        services.AddZabbixListener("intake").UseSocketTransport(new IPEndPoint(IPAddress.Loopback, 0)).AllowPeer(IPAddress.Loopback)
+        services.AddZabbixListener("intake").Listen(new IPEndPoint(IPAddress.Loopback, 0)).AllowPeer(IPAddress.Loopback)
             .OnRequest((ZabbixRequest _, CancellationToken _) => ValueTask.FromResult(ReadOnlyMemory<byte>.Empty));
         services.AddHealthChecks().AddZabbixListener("intake", failureStatus: HealthStatus.Degraded, timeout: TimeSpan.FromSeconds(5));
         await using ServiceProvider provider = services.BuildValidated();
@@ -312,7 +312,7 @@ public sealed class HealthCheckTests
     public async Task A_stopped_passive_proxy_reports_the_failure_status_its_registration_names()
     {
         var services = new ServiceCollection();
-        services.AddZabbixPassiveProxy("proxy-dmz").WithVersion("7.4").WithTrapper(0, o => o.Address = "127.0.0.1").AllowPeer(IPAddress.Loopback);
+        services.AddZabbixPassiveProxy("proxy-dmz").WithVersion("7.4").Listen(IPAddress.Loopback, 0).AllowPeer(IPAddress.Loopback);
         services.AddHealthChecks().AddZabbixPassiveProxy("proxy-dmz", failureStatus: HealthStatus.Degraded);
         using ServiceProvider provider = services.BuildValidated();
         ZabbixPassiveProxy proxy = provider.GetRequiredKeyedService<ZabbixPassiveProxy>("proxy-dmz");
@@ -342,7 +342,7 @@ public sealed class HealthCheckTests
         var services = new ServiceCollection();
         services.AddZabbixPushAgent("edge").AddServer("zbx1").AddServer("zbx2");
         services.AddZabbixActiveAgent("roamer").AddServer("zbx1");
-        services.AddZabbixActiveProxy("proxy").WithServer("zbx1").WithTrapper(0).AllowPeer(System.Net.IPAddress.Loopback);
+        services.AddZabbixActiveProxy("proxy").WithServer("zbx1").Listen(System.Net.IPAddress.Any, 0).AllowPeer(System.Net.IPAddress.Loopback);
         using ServiceProvider provider = services.BuildValidated();
 
         Assert.Equal("edge", Assert.Single(provider.GetRequiredKeyedService<IReadOnlyList<ZabbixComponentStatus>>("edge")).Name);   // one per destination once started

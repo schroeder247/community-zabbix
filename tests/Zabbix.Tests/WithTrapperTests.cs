@@ -9,9 +9,10 @@ using Microsoft.Extensions.Options;
 namespace Community.Zabbix.Tests;
 
 /// <summary>
-/// A push agent and a proxy each have one trapper (ADR 0013's <c>With…</c>: the one value, set again by a later call), from
-/// code or from a section: a second <c>WithTrapper</c>, of either form, applies its port and settings after the first's on
-/// the same trapper, and what it doesn't name stays as the first set it.
+/// A push agent and a proxy each have one trapper. A push agent's is set from code or from a section: a second
+/// <c>WithTrapper</c>, of either form, applies its port and settings after the first's on the same trapper, and what it
+/// doesn't name stays as the first set it. A proxy's listens where its <c>Listen</c> verbs say, each call adding an
+/// endpoint (ADR 0019 §1), or where its document row's <c>Trapper</c> section says.
 /// </summary>
 public sealed class WithTrapperTests
 {
@@ -34,34 +35,36 @@ public sealed class WithTrapperTests
     }
 
     [Fact]
-    public void An_active_proxy_s_later_trapper_in_code_sets_its_one_trapper_again()
+    public void An_active_proxy_s_listen_calls_add_endpoints_to_its_one_trapper()
     {
         var services = new ServiceCollection();
         services.AddZabbixActiveProxy("proxy-01").WithServer("zbx-1")
-            .WithTrapper(10051, o => { o.AllowedPeers.Add("10.0.0.0/8"); o.MaxConcurrentConnections = 5; })
-            .WithTrapper(10052, o => o.MaxConcurrentConnections = 50);
+            .Listen(IPAddress.Any, 10051).AllowPeer(IPNetwork.Parse("10.0.0.0/8")).Configure(o => o.Trapper.MaxConcurrentConnections = 5)
+            .ListenAnyIP(10052).Configure(o => o.Trapper.MaxConcurrentConnections = 50);
         using ServiceProvider provider = services.BuildValidated();
         using ZabbixActiveProxy built = ZabbixActiveProxy.CreateBuilder("proxy-01").WithServer("zbx-1").AllowPeer(IPAddress.Loopback)
-            .WithTrapper(10051).WithTrapper(10052).Build();
+            .ListenAnyIP(10051).ListenAnyIP(10052).Build();
         ZabbixListenerOptions trapper = provider.GetRequiredKeyedService<ZabbixActiveProxy>("proxy-01").Options.Trapper;
 
         Assert.Single(provider.GetServices<IHostedService>());                                   // the proxy, which owns its trapper
-        Assert.Equal((10052, 50), (trapper.Port, trapper.MaxConcurrentConnections));
+        Assert.Equal(["0.0.0.0:10051", "[::]:10052"], trapper.GetEndPoints().Select(e => e.ToString()));
+        Assert.Equal(50, trapper.MaxConcurrentConnections);
         Assert.Equal(["10.0.0.0/8"], trapper.AllowedPeers);
-        Assert.Equal(10052, built.Options.Trapper.Port);
+        Assert.Equal([10051, 10052], built.Options.Trapper.GetEndPoints().Select(e => e.Port));
     }
 
     [Fact]
-    public void A_passive_proxy_s_trapper_from_a_section_after_one_in_code_sets_its_one_trapper_again()
+    public void A_passive_proxy_s_trapper_section_binds_through_the_proxy_s_Bind_after_its_verbs()
     {
         var services = new ServiceCollection();
         services.AddZabbixPassiveProxy("proxy-dmz").WithVersion("7.4")
-            .WithTrapper(10051, o => { o.AllowedPeers.Add("10.0.0.1"); o.MaxConcurrentConnections = 5; })
-            .WithTrapper(Section(("Port", "10061")));
+            .AllowPeer(IPAddress.Parse("10.0.0.1")).Configure(o => o.Trapper.MaxConcurrentConnections = 5)
+            .Bind(Section(("Trapper:Address", "127.0.0.1, ::1"), ("Trapper:Port", "10061")));
         using ServiceProvider provider = services.BuildValidated();
         ZabbixListenerOptions trapper = provider.GetRequiredKeyedService<ZabbixPassiveProxy>("proxy-dmz").Options.Trapper;
 
-        Assert.Equal((10061, 5), (trapper.Port, trapper.MaxConcurrentConnections));
+        Assert.Equal(["127.0.0.1:10061", "[::1]:10061"], trapper.GetEndPoints().Select(e => e.ToString()));   // Zabbix's ListenIP list
+        Assert.Equal(5, trapper.MaxConcurrentConnections);
         Assert.Equal(["10.0.0.1"], trapper.AllowedPeers);
     }
 }

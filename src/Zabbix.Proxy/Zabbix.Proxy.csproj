@@ -20,6 +20,12 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
     <PackageTags>zabbix;monitoring;proxy;trapper;agent</PackageTags>
     <!-- Not in a browser: it needs listeners and sockets, which a browser sandbox has none of (Directory.Build.targets). -->
     <ZabbixUnsupportedOSPlatforms>browser</ZabbixUnsupportedOSPlatforms>
+    <!-- The configuration binder generator can't bind IList<IPEndPoint>, ZabbixListenerOptions.EndPoints, and says so on
+         every Bind of the listener's, the passive agent's and the proxy's options (SYSLIB1100, SYSLIB1101); a pragma doesn't
+         reach a generator's diagnostic. That list is code's, as Kestrel's Listen endpoints are: a configuration document
+         says Address and Port, Zabbix's ListenIP and ListenPort. Since this silences the warning for every type, a test
+         (OptionsGraphTests) binds every other public option from a document and fails on one the binder leaves unbound. -->
+    <NoWarn>$(NoWarn);SYSLIB1100;SYSLIB1101</NoWarn>
   </PropertyGroup>
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />

@@ -110,7 +110,7 @@ public sealed class PassiveProxyCommandsTests
             Run started = shell.Invoke("Start-ZbxPassiveProxy probe 127.0.0.1 -Version 7.4 -Port 0 -Confirm:$false -PassThru");
             var session = Assert.IsType<ZabbixPassiveProxySession>(Assert.Single(started.Output).BaseObject);
             // The store takes values only for an item the server's configuration gives the proxy.
-            JsonElement ack = await RequestAsync(((IPEndPoint)session.Listener!.LocalEndPoint!).Port, """{"request":"proxy config"}""",
+            JsonElement ack = await RequestAsync(((IPEndPoint)session.Listener!.LocalEndPoints[0]!).Port, """{"request":"proxy config"}""",
                 """{"full_sync":1,"config_revision":1,"data":{"hosts":{"fields":["hostid","host","status"],"data":[[10,"web-01",0]]},"items":{"fields":["itemid","type","hostid","key_","status","trapper_hosts","allow_traps"],"data":[[100,2,10,"app.status",0,"",0]]}}}""");
             Assert.Equal("success", ack.GetProperty("response").GetString());
 
@@ -184,7 +184,7 @@ public sealed class PassiveProxyCommandsTests
         Run started = shell.Invoke("Start-ZbxPassiveProxy probe 127.0.0.1 -Version 7.4 -Port 0 -Confirm:$false -PassThru");
         var session = Assert.IsType<ZabbixPassiveProxySession>(Assert.Single(started.Output).BaseObject);
         string items = string.Join(',', keys.Select((key, index) => $"[{100 + index},2,10,{JsonSerializer.Serialize(key)},0,\"\",0]"));
-        JsonElement ack = await RequestAsync(((IPEndPoint)session.Listener!.LocalEndPoint!).Port, """{"request":"proxy config"}""",
+        JsonElement ack = await RequestAsync(((IPEndPoint)session.Listener!.LocalEndPoints[0]!).Port, """{"request":"proxy config"}""",
             """{"full_sync":1,"config_revision":1,"data":{"hosts":{"fields":["hostid","host","status"],"data":[[10,"web-01",0]]},"items":{"fields":["itemid","type","hostid","key_","status","trapper_hosts","allow_traps"],"data":[""" + items + "]}}}");
         Assert.Equal("success", ack.GetProperty("response").GetString());
         return session;
@@ -212,7 +212,7 @@ public sealed class PassiveProxyCommandsTests
         {
             Run started = shell.Invoke("Start-ZbxPassiveProxy probe 127.0.0.1 -Version 7.4 -Port 0 -Confirm:$false -PassThru");
             var session = Assert.IsType<ZabbixPassiveProxySession>(Assert.Single(started.Output).BaseObject);
-            int port = ((IPEndPoint)session.Listener!.LocalEndPoint!).Port;
+            int port = ((IPEndPoint)session.Listener!.LocalEndPoints[0]!).Port;
 
             Run registered = shell.Invoke("""Register-ZbxPassiveProxyConfigHandler probe { 'not today' } -PassThru""");
             Assert.Empty(registered.Errors);
@@ -237,7 +237,7 @@ public sealed class PassiveProxyCommandsTests
         {
             Run started = shell.Invoke("Start-ZbxPassiveProxy probe 127.0.0.1 -Version 7.4 -Port 0 -Confirm:$false -PassThru");
             var session = Assert.IsType<ZabbixPassiveProxySession>(Assert.Single(started.Output).BaseObject);
-            int port = ((IPEndPoint)session.Listener!.LocalEndPoint!).Port;
+            int port = ((IPEndPoint)session.Listener!.LocalEndPoints[0]!).Port;
 
             Run registered = shell.Invoke("""
                 Register-ZbxPassiveProxyDataProvider probe { [Community.Zabbix.Proxy.ZabbixProxyDataPage]::new([Community.Zabbix.Proxy.ZabbixProxyHistoryItem[]]@([Community.Zabbix.Proxy.ZabbixProxyHistoryItem]::new(1, 42, [DateTimeOffset]::FromUnixTimeSeconds(1700000000), 'provided'))) } -PassThru
@@ -264,7 +264,7 @@ public sealed class PassiveProxyCommandsTests
         {
             Run started = shell.Invoke("Start-ZbxPassiveProxy probe 127.0.0.1 -Version 7.4 -Port 0 -Confirm:$false -PassThru");
             var session = Assert.IsType<ZabbixPassiveProxySession>(Assert.Single(started.Output).BaseObject);
-            int port = ((IPEndPoint)session.Listener!.LocalEndPoint!).Port;
+            int port = ((IPEndPoint)session.Listener!.LocalEndPoints[0]!).Port;
             Run registered = shell.Invoke("""Register-ZbxPassiveProxyStatsProvider probe { param($request, $uptime) @{ now = Get-Date; uptime = $uptime } } -ArgumentList 123""");
             Assert.Empty(registered.Errors);
 
@@ -289,7 +289,7 @@ public sealed class PassiveProxyCommandsTests
         {
             Run started = shell.Invoke("Start-ZbxPassiveProxy probe 127.0.0.1 -Version 7.4 -Port 0 -Confirm:$false -PassThru");
             var session = Assert.IsType<ZabbixPassiveProxySession>(Assert.Single(started.Output).BaseObject);
-            int port = ((IPEndPoint)session.Listener!.LocalEndPoint!).Port;
+            int port = ((IPEndPoint)session.Listener!.LocalEndPoints[0]!).Port;
 
             Run registered = shell.Invoke("""Register-ZbxPassiveProxyStatsProvider probe { @{ uptime = 123 } } -PassThru""");
             Assert.Empty(registered.Errors);
@@ -313,7 +313,7 @@ public sealed class PassiveProxyCommandsTests
         {
             Run started = shell.Invoke("Start-ZbxPassiveProxy probe 127.0.0.1 -Version 7.4 -Address 127.0.0.1 -Port 0 -Confirm:$false -PassThru");
             var session = Assert.IsType<ZabbixPassiveProxySession>(Assert.Single(started.Output).BaseObject);
-            var bound = (IPEndPoint)session.Listener!.LocalEndPoint!;
+            var bound = (IPEndPoint)session.Listener!.LocalEndPoints[0]!;
             Run registered = shell.Invoke("""Register-ZbxPassiveProxyStatsProvider probe { param($request) if ($request.Type -eq 'Queue') { 5 } else { @{ hosts = 2 } } }""");
             Assert.Empty(registered.Errors);
 

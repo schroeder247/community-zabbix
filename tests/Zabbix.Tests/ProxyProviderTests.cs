@@ -39,7 +39,7 @@ public sealed class ProxyProviderTests
         services.AddMetrics();
         IZabbixActiveProxyBuilder proxy = services.AddZabbixActiveProxy("proxy-01")
             .WithServer(server.ToDnsEndPoint())
-            .WithTrapper(0, o => o.Address = "127.0.0.1")
+            .Listen(System.Net.IPAddress.Loopback, 0)
             .AllowPeer(System.Net.IPAddress.Loopback)
             .Configure(o => { o.DataInterval = TimeSpan.FromMilliseconds(20); o.ConfigurationInterval = TimeSpan.FromMinutes(1); });
         compose?.Invoke(proxy);

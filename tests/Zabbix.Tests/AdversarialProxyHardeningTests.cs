@@ -86,7 +86,7 @@ public sealed class AdversarialProxyHardeningTests
         };
         await listener.OnStartingAsync(TestContext.Current.CancellationToken);
         await listener.StartAsync(TestContext.Current.CancellationToken);
-        var endPoint = (IPEndPoint)listener.LocalEndPoint!;
+        var endPoint = (IPEndPoint)listener.LocalEndPoints[0]!;
         var clients = new List<TcpClient>();
         try
         {

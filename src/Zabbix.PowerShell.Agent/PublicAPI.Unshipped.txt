@@ -80,7 +80,7 @@ Community.Zabbix.PowerShell.Commands.StartZbxActiveAgentCommand.StartZbxActiveAg
 Community.Zabbix.PowerShell.Commands.StartZbxActiveAgentCommand.Tls.get -> Community.Zabbix.ZabbixTlsConnectMode?
 Community.Zabbix.PowerShell.Commands.StartZbxActiveAgentCommand.Tls.set -> void
 Community.Zabbix.PowerShell.Commands.StartZbxPassiveAgentCommand
-Community.Zabbix.PowerShell.Commands.StartZbxPassiveAgentCommand.Address.get -> System.Net.IPAddress!
+Community.Zabbix.PowerShell.Commands.StartZbxPassiveAgentCommand.Address.get -> System.Net.IPAddress![]!
 Community.Zabbix.PowerShell.Commands.StartZbxPassiveAgentCommand.Address.set -> void
 Community.Zabbix.PowerShell.Commands.StartZbxPassiveAgentCommand.AllowedPeer.get -> string![]!
 Community.Zabbix.PowerShell.Commands.StartZbxPassiveAgentCommand.AllowedPeer.set -> void

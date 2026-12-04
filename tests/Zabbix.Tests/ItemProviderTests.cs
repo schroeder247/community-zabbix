@@ -172,7 +172,7 @@ public sealed class ItemProviderTests
     }
 
     private static int Port(IHost host)
-        => ((IPEndPoint)host.Services.GetRequiredKeyedService<ZabbixPassiveAgent>("edge").Listener!.LocalEndPoint!).Port;
+        => ((IPEndPoint)host.Services.GetRequiredKeyedService<ZabbixPassiveAgent>("edge").Listener!.LocalEndPoints[0]!).Port;
 
     internal sealed class QueueItems : ZabbixItemProvider
     {

@@ -10,10 +10,10 @@ Stop-ZbxPassiveProxy -Name 'dmz-proxy'
 #endregion
 
 #region Listen on one interface for the server's subnet
-# -Address binds one interface instead of every one. The server polls the proxy object's Address/Port
+# -Address binds the addresses it lists instead of every interface. The server polls the proxy object's Address/Port
 # (New-ZbxProxy -OperatingMode Passive); Write-ZbxPassiveProxyHistory then queues values for hosts it has configured.
 Start-ZbxPassiveProxy -Name 'dmz-proxy' -AllowedPeer '127.0.0.1', '10.0.0.0/24' -Version '7.4' -Address '127.0.0.1' -Port 30160
-(Get-ZbxPassiveProxyStatus -Name 'dmz-proxy').Listener | Select-Object LocalEndPoint
+(Get-ZbxPassiveProxyStatus -Name 'dmz-proxy').Listener | Select-Object LocalEndPoints
 Stop-ZbxPassiveProxy -Name 'dmz-proxy'
 #endregion
 

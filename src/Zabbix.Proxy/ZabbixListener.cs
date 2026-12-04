@@ -66,7 +66,7 @@ public sealed class ZabbixListener : IHostedLifecycleService, IAsyncDisposable, 
     private int _disposed;
     private int _shared;                                                                // the container's: a caller's dispose leaves it running
     private int _released;                                                              // the container let it go
-    private IConnectionListener? _listener;
+    private IConnectionListener[]? _listeners;                                          // a socket per endpoint; null before the bind and after the release
     private IDisposable? _container;                                                    // the builder's, disposed with the listener
     private Task _accepting = Task.CompletedTask;
 
@@ -79,7 +79,7 @@ public sealed class ZabbixListener : IHostedLifecycleService, IAsyncDisposable, 
     /// <example>
     /// <code language="csharp">
     /// await using ZabbixListener listener = ZabbixListener.CreateBuilder()
-    ///     .UseSocketTransport(10051)
+    ///     .ListenAnyIP(10051)
     ///     .AllowPeer(IPNetwork.Parse("10.0.0.0/8"))
     ///     .OnRequest(trapper.Handler)
     ///     .Build();
@@ -143,14 +143,17 @@ public sealed class ZabbixListener : IHostedLifecycleService, IAsyncDisposable, 
         _unresolved = new ZabbixLogOnce<string>(1024, TimeSpan.FromHours(1), _time);
     }
 
-    /// <summary>Where the listener is bound; <see langword="null"/> before <see cref="StartAsync"/>.</summary>
-    public EndPoint? LocalEndPoint => _listener?.EndPoint;
+    /// <summary>
+    /// Where the listener is bound: an endpoint per socket, in the order of the options' endpoints, each with the port the
+    /// platform picked for port <c>0</c>. Empty before <see cref="StartAsync"/> and after <see cref="StopAsync"/>.
+    /// </summary>
+    public IReadOnlyList<EndPoint> LocalEndPoints => Volatile.Read(ref _listeners) is { } listeners ? Array.ConvertAll(listeners, listener => listener.EndPoint) : [];
 
     /// <summary>Connections being handled now.</summary>
     public int InFlight => Volatile.Read(ref _active);
 
     /// <summary>Whether the listener is bound and its accept loop runs: started, and neither stopped nor ended by a fault.</summary>
-    internal bool IsAccepting => _listener is not null && Volatile.Read(ref _started) == 1 && !_accepting.IsCompleted;
+    internal bool IsAccepting => _listeners is not null && Volatile.Read(ref _started) == 1 && !_accepting.IsCompleted;
 
     /// <summary>What certificate mode trusts and presents, once started; <see langword="null"/> before or without certificates.</summary>
     internal Protocol.ZabbixCertificateTrust? CertificateTrust => Volatile.Read(ref _admission)?.Acceptor.Certificate;
@@ -159,10 +162,10 @@ public sealed class ZabbixListener : IHostedLifecycleService, IAsyncDisposable, 
     internal Func<string, CancellationToken, Task<IPAddress[]>> Resolver { get; init; } = Dns.GetHostAddressesAsync;
 
     /// <summary>
-    /// Binds the port and starts accepting connections. A second call does nothing: one listener runs one accept loop.
+    /// Binds the ports and starts accepting connections. A second call does nothing: one listener runs one accept loop.
     /// </summary>
     /// <param name="cancellationToken">Cancels the bind.</param>
-    /// <returns>A task that completes when the listener accepts connections; <see cref="LocalEndPoint"/> then names where it's bound.</returns>
+    /// <returns>A task that completes when the listener accepts connections; <see cref="LocalEndPoints"/> then names where it's bound.</returns>
     /// <exception cref="InvalidOperationException">
     /// The options don't validate: the message says what to set, and the <see cref="OptionsValidationException"/> inside holds
     /// each failure.
@@ -188,7 +191,7 @@ public sealed class ZabbixListener : IHostedLifecycleService, IAsyncDisposable, 
     /// <returns>A task that completes when the port is released.</returns>
     public async Task StopAsync(CancellationToken cancellationToken = default)
     {
-        if (Volatile.Read(ref _listener) is null) return;
+        if (Volatile.Read(ref _listeners) is null) return;
         try
         {
             await OnStoppingAsync(cancellationToken).ConfigureAwait(false);
@@ -229,11 +232,51 @@ public sealed class ZabbixListener : IHostedLifecycleService, IAsyncDisposable, 
             admission.Dispose();                                                           // a second start keeps the first's
             return;
         }
-        _listener = await _transport.BindAsync(_options.ToEndPoint(), cancellationToken).ConfigureAwait(false);
+        IConnectionListener[] listeners = await BindAsync(_options.GetEndPoints(), cancellationToken).ConfigureAwait(false);
+        Volatile.Write(ref _listeners, listeners);
         if (_logger.IsEnabled(LogLevel.Information))
         {
-            string bound = _listener.EndPoint.ToString() ?? "an unnamed end point";
-            ListenerLog.ListenerBound(_logger, bound, _options.TlsAccept, admission.Allowed);
+            foreach (IConnectionListener listener in listeners)
+            {
+                string bound = listener.EndPoint.ToString() ?? "an unnamed end point";
+                ListenerLog.ListenerBound(_logger, bound, _options.TlsAccept, admission.Allowed);
+            }
+        }
+    }
+
+    // A socket per endpoint; when one can't bind, the ones already bound are released before the failure propagates.
+    private async Task<IConnectionListener[]> BindAsync(IReadOnlyList<IPEndPoint> endPoints, CancellationToken cancellationToken)
+    {
+        var bound = new List<IConnectionListener>(endPoints.Count);
+        try
+        {
+            foreach (IPEndPoint endPoint in endPoints)
+                if (await BindAsync(endPoint, endPoints, cancellationToken).ConfigureAwait(false) is { } listener) bound.Add(listener);
+        }
+        catch
+        {
+            foreach (IConnectionListener listener in bound) await listener.DisposeAsync().ConfigureAwait(false);
+            throw;
+        }
+        return [.. bound];
+    }
+
+    // Kestrel's own fallbacks on a host without IPv6: ListenAnyIP's [::] binds 0.0.0.0 instead, and ListenLocalhost's ::1
+    // is left out while its 127.0.0.1 binds. A port in use is never a reason to fall back.
+    private async Task<IConnectionListener?> BindAsync(IPEndPoint endPoint, IReadOnlyList<IPEndPoint> endPoints, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await _transport.BindAsync(endPoint, cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exception failure) when (failure is not IOException and not OperationCanceledException
+            && endPoint.Address.AddressFamily == System.Net.Sockets.AddressFamily.InterNetworkV6)
+        {
+            if (endPoint.Address.Equals(IPAddress.IPv6Any))
+                return await _transport.BindAsync(new IPEndPoint(IPAddress.Any, endPoint.Port), cancellationToken).ConfigureAwait(false);
+            if (endPoint.Address.Equals(IPAddress.IPv6Loopback) && endPoints.Contains(new IPEndPoint(IPAddress.Loopback, endPoint.Port)))
+                return null;
+            throw;
         }
     }
 
@@ -241,17 +284,19 @@ public sealed class ZabbixListener : IHostedLifecycleService, IAsyncDisposable, 
     /// <param name="cancellationToken">Cancels a bind this has to do.</param>
     internal async Task OnStartAsync(CancellationToken cancellationToken)
     {
-        if (_listener is null || _admission is null) await OnStartingAsync(cancellationToken).ConfigureAwait(false);
-        if (_listener is not { } listener || _admission is not { } admission) throw new InvalidOperationException("The listener couldn't bind its port.");
+        if (_listeners is null || _admission is null) await OnStartingAsync(cancellationToken).ConfigureAwait(false);
+        if (_listeners is not { } listeners || _admission is not { } admission) throw new InvalidOperationException("The listener couldn't bind its ports.");
         if (Interlocked.Exchange(ref _started, 1) != 0) return;
-        _accepting = AcceptAsync(listener, admission, _stopping.Token);
+        CancellationToken stopping = _stopping.Token;
+        _accepting = Task.WhenAll(Array.ConvertAll(listeners, listener => AcceptAsync(listener, admission, stopping)));
     }
 
     /// <summary>Unbinds, so nothing more is accepted, and waits for the accept loop to end.</summary>
     /// <param name="cancellationToken">Ends the wait.</param>
     internal async Task OnStoppingAsync(CancellationToken cancellationToken)
     {
-        if (_listener is not null) await _listener.UnbindAsync(cancellationToken).ConfigureAwait(false);   // no more accepts; the loop ends
+        if (_listeners is { } listeners)
+            foreach (IConnectionListener listener in listeners) await listener.UnbindAsync(cancellationToken).ConfigureAwait(false);   // no more accepts; the loops end
         try { await _accepting.WaitAsync(cancellationToken).ConfigureAwait(false); }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { /* the host gave up waiting */ }
     }
@@ -265,11 +310,12 @@ public sealed class ZabbixListener : IHostedLifecycleService, IAsyncDisposable, 
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { await _stopping.CancelAsync().ConfigureAwait(false); }
     }
 
-    /// <summary>Releases the port.</summary>
+    /// <summary>Releases the ports.</summary>
     /// <param name="cancellationToken">Not used.</param>
     internal async Task OnStoppedAsync(CancellationToken cancellationToken)
     {
-        if (Interlocked.Exchange(ref _listener, null) is { } listener) await listener.DisposeAsync().ConfigureAwait(false);
+        if (Interlocked.Exchange(ref _listeners, null) is { } listeners)
+            foreach (IConnectionListener listener in listeners) await listener.DisposeAsync().ConfigureAwait(false);
         ListenerLog.ListenerStopped(_logger);
     }
 
@@ -282,14 +328,15 @@ public sealed class ZabbixListener : IHostedLifecycleService, IAsyncDisposable, 
     {
         if (IsKept || Interlocked.Exchange(ref _disposed, 1) != 0) return;            // shared: its container releases it
         await _stopping.CancelAsync().ConfigureAwait(false);
-        if (Interlocked.Exchange(ref _listener, null) is { } listener) await listener.DisposeAsync().ConfigureAwait(false);
+        if (Interlocked.Exchange(ref _listeners, null) is { } listeners)
+            foreach (IConnectionListener listener in listeners) await listener.DisposeAsync().ConfigureAwait(false);
         await _accepting.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
         await Task.WhenAll(_inFlight.Values).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);   // faults were logged where they happened
         ReleaseHeld();
     }
 
     /// <summary>
-    /// The synchronous form, for a container disposed synchronously: it releases the port too. The transport's unbind is
+    /// The synchronous form, for a container disposed synchronously: it releases the ports too. The transport's unbind is
     /// started here; Kestrel's socket listener closes its socket inside that call, so the port is free when this returns
     /// (<c>A_disposed_listener_releases_its_port</c>); a transport that unbinds asynchronously finishes just after.
     /// </summary>
@@ -297,7 +344,7 @@ public sealed class ZabbixListener : IHostedLifecycleService, IAsyncDisposable, 
     {
         if (IsKept || Interlocked.Exchange(ref _disposed, 1) != 0) return;            // shared: its container releases it
         _stopping.Cancel();
-        if (Interlocked.Exchange(ref _listener, null) is { } listener)
+        foreach (IConnectionListener listener in Interlocked.Exchange(ref _listeners, null) ?? [])
         {
             ValueTask unbinding = listener.DisposeAsync();
             if (!unbinding.IsCompletedSuccessfully) _ = ObserveUnbindAsync(unbinding, _logger);   // its fault is logged, never unobserved
@@ -399,6 +446,7 @@ public sealed class ZabbixListener : IHostedLifecycleService, IAsyncDisposable, 
     private async Task HandleAsync(ConnectionContext connection, Admission admission, CancellationToken stopping)
     {
         IPAddress peer = (connection.RemoteEndPoint as IPEndPoint)?.Address ?? IPAddress.None;
+        if (peer.IsIPv4MappedToIPv6) peer = peer.MapToIPv4();                                // over IPv4 to a [::] socket: one peer, one partition
         long started = _time.GetTimestamp();
         using var expiry = new CancellationTokenSource(_options.Timeout, _time);
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(stopping, expiry.Token);

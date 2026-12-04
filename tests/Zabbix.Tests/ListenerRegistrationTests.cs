@@ -44,7 +44,7 @@ public sealed class ListenerRegistrationTests : IDisposable
         Channel<ZabbixValue> values = Channel.CreateUnbounded<ZabbixValue>();
         var services = new ServiceCollection();
         services.AddZabbixListener("intake")
-            .UseSocketTransport(new IPEndPoint(IPAddress.Loopback, 0))
+            .Listen(new IPEndPoint(IPAddress.Loopback, 0))
             .AllowPeer(IPAddress.Loopback)
             .OnRequest(new ZabbixTrapper(values.Writer).Handler);
         await using ServiceProvider provider = services.BuildValidated();
@@ -57,7 +57,7 @@ public sealed class ListenerRegistrationTests : IDisposable
         await hosted.StartAsync(Ct);
         await hosted.StartedAsync(Ct);
         await listener.DisposeAsync();                                                      // the container's: a caller's dispose leaves it running
-        var bound = (IPEndPoint)listener.LocalEndPoint!;
+        var bound = (IPEndPoint)listener.LocalEndPoints[0]!;
         using (var sender = new ZabbixSender(bound.Address.ToString(), bound.Port))
             Assert.Equal(1, (await sender.SendAsync([new ZabbixValue("web-01", "app.requests", "42", DateTimeOffset.UnixEpoch)], Ct)).Processed);
         await hosted.StoppingAsync(Ct);
@@ -66,7 +66,7 @@ public sealed class ListenerRegistrationTests : IDisposable
 
         Assert.True(values.Reader.TryRead(out ZabbixValue? taken));
         Assert.Equal("42", taken.Value);
-        Assert.Null(listener.LocalEndPoint);                                                  // the port is released
+        Assert.Empty(listener.LocalEndPoints);                                                  // the port is released
     }
 
     private sealed class Intake(Channel<ZabbixValue> values) : IAsyncDisposable
@@ -90,7 +90,7 @@ public sealed class ListenerRegistrationTests : IDisposable
         var services = new ServiceCollection();
         services.AddScoped(_ => new Intake(values));
         services.AddZabbixListener("intake")
-            .UseSocketTransport(new IPEndPoint(IPAddress.Loopback, 0))
+            .Listen(new IPEndPoint(IPAddress.Loopback, 0))
             .AllowPeer(IPAddress.Loopback)
             .OnRequest((Intake intake, ZabbixRequest request, CancellationToken cancellationToken) => intake.Trapper.Handler(request, cancellationToken));
         await using ServiceProvider provider = services.BuildValidated();
@@ -98,7 +98,7 @@ public sealed class ListenerRegistrationTests : IDisposable
         var hosted = (IHostedLifecycleService)Assert.Single(provider.GetServices<IHostedService>());
         await hosted.StartingAsync(Ct);
         await hosted.StartAsync(Ct);
-        var bound = (IPEndPoint)listener.LocalEndPoint!;
+        var bound = (IPEndPoint)listener.LocalEndPoints[0]!;
         using (var sender = new ZabbixSender(bound.Address.ToString(), bound.Port))
         {
             Assert.Equal(1, (await sender.SendAsync([new ZabbixValue("web-01", "app.requests", "1", DateTimeOffset.UnixEpoch)], Ct)).Processed);
@@ -114,7 +114,7 @@ public sealed class ListenerRegistrationTests : IDisposable
     public void A_request_handler_s_service_the_container_lacks_is_refused_naming_it_and_OnRequest()
     {
         var services = new ServiceCollection();
-        services.AddZabbixListener("intake").UseSocketTransport(0).AllowPeer(IPAddress.Loopback)
+        services.AddZabbixListener("intake").Listen(IPAddress.Any, 0).AllowPeer(IPAddress.Loopback)
             .OnRequest((Intake intake, ZabbixRequest request, CancellationToken cancellationToken) => intake.Trapper.Handler(request, cancellationToken));
         using ServiceProvider provider = services.BuildServiceProvider();
 
@@ -128,7 +128,7 @@ public sealed class ListenerRegistrationTests : IDisposable
     public void A_registered_listener_without_OnRequest_says_what_to_set_when_it_is_resolved()
     {
         var services = new ServiceCollection();
-        services.AddZabbixListener("bare").UseSocketTransport(0).AllowPeer(IPAddress.Loopback);
+        services.AddZabbixListener("bare").Listen(IPAddress.Any, 0).AllowPeer(IPAddress.Loopback);
         using ServiceProvider provider = services.BuildValidated();
 
         InvalidOperationException refused = Assert.Throws<InvalidOperationException>(() => provider.GetRequiredKeyedService<ZabbixListener>("bare"));
@@ -141,17 +141,17 @@ public sealed class ListenerRegistrationTests : IDisposable
     {
         Channel<ZabbixValue> values = Channel.CreateUnbounded<ZabbixValue>();
         var services = new ServiceCollection();
-        services.AddZabbixListener("intake").UseSocketTransport(10071).OnRequest(new ZabbixTrapper(values.Writer).Handler);
+        services.AddZabbixListener("intake").Listen(IPAddress.Any, 10071).OnRequest(new ZabbixTrapper(values.Writer).Handler);
         services.AddZabbixListener("intake").AllowPeer(IPAddress.Loopback);
-        services.AddZabbixListener("audit").UseSocketTransport(10072).AllowPeer(IPAddress.Loopback).OnRequest(new ZabbixTrapper(values.Writer).Handler);
+        services.AddZabbixListener("audit").Listen(IPAddress.Any, 10072).AllowPeer(IPAddress.Loopback).OnRequest(new ZabbixTrapper(values.Writer).Handler);
         using ServiceProvider provider = services.BuildValidated();
         IOptionsMonitor<ZabbixListenerOptions> options = provider.GetRequiredService<IOptionsMonitor<ZabbixListenerOptions>>();
 
         Assert.Equal(2, services.Count(descriptor => descriptor.IsKeyedService && descriptor.ServiceType == typeof(ZabbixListener)));
         Assert.Equal(2, provider.GetServices<IHostedService>().Count());
-        Assert.Equal(10071, options.Get("intake").Port);
+        Assert.Equal(10071, Assert.Single(options.Get("intake").GetEndPoints()).Port);
         Assert.Equal(["127.0.0.1"], options.Get("intake").AllowedPeers);
-        Assert.Equal(10072, options.Get("audit").Port);
+        Assert.Equal(10072, Assert.Single(options.Get("audit").GetEndPoints()).Port);
         Assert.NotSame(provider.GetRequiredKeyedService<ZabbixListener>("intake"), provider.GetRequiredKeyedService<ZabbixListener>("audit"));
     }
 

@@ -3,18 +3,21 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Net;
 using Community.Zabbix.Listening;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Community.Zabbix;
 
 /// <summary>
-/// Provides the verbs that say who may connect to a listener, the same on every builder of something peers connect to
-/// (<see cref="IZabbixPeersBuilder"/>): a listener's, a passive agent's, and a proxy's, whose listener is its trapper. Each
-/// verb writes the listener's options, in order with the builder's other verbs, and returns the builder it was called on.
+/// Provides the verbs that say where a listener listens and who may connect to it, the same on every builder of something
+/// peers connect to (<see cref="IZabbixPeersBuilder"/>): a listener's, a passive agent's, and a proxy's, whose listener is
+/// its trapper. Each verb writes the listener's options, in order with the builder's other verbs, and returns the builder
+/// it was called on.
 /// </summary>
 /// <remarks>
 /// The options keep the text that configuration spells, Zabbix's <c>Server=</c> line for who may connect and a key as hex
 /// digits, so a configuration section can fill them. The verbs take the .NET types and write that text, each peer as its
-/// <see cref="ZabbixPeer"/> spells it.
+/// <see cref="ZabbixPeer"/> spells it. The <c>Listen</c> verbs are Kestrel's: each call adds one endpoint, with its own
+/// port, to <see cref="ZabbixListenerOptions.EndPoints"/>.
 /// </remarks>
 [SuppressMessage("Design", "CA1034:Nested types should not be visible",
     Justification = "The extension block is C# 14 syntax for extension members; the type the compiler emits for it is not one a caller names.")]
@@ -22,6 +25,68 @@ public static class ZabbixPeersBuilderExtensions
 {
     extension<TBuilder>(TBuilder builder) where TBuilder : IZabbixPeersBuilder
     {
+        /// <summary>
+        /// Listens on <paramref name="endPoint"/>, as Kestrel's <c>Listen</c> does: each call adds an endpoint, a socket of
+        /// its own. A proxy's trapper is turned on.
+        /// </summary>
+        /// <param name="endPoint">The address and port; port <c>0</c> lets the platform pick one.</param>
+        /// <returns>The builder.</returns>
+        /// <exception cref="ArgumentNullException"><paramref name="endPoint"/> is <see langword="null"/>.</exception>
+        /// <example>
+        /// <code language="csharp">
+        /// builder.Listen(new IPEndPoint(IPAddress.Parse("10.0.0.5"), 10051));
+        /// </code>
+        /// </example>
+        public TBuilder Listen(IPEndPoint endPoint)
+        {
+            ArgumentNullException.ThrowIfNull(endPoint);
+            return builder.AddEndPoints(new IPEndPoint(endPoint.Address, endPoint.Port));
+        }
+
+        /// <summary>
+        /// Listens on <paramref name="address"/> at <paramref name="port"/>, as Kestrel's <c>Listen</c> does: each call adds
+        /// an endpoint, a socket of its own. A proxy's trapper is turned on.
+        /// </summary>
+        /// <param name="address">The address: <see cref="IPAddress.Any"/> for every IPv4 interface alone.</param>
+        /// <param name="port">The port; <c>0</c> lets the platform pick one.</param>
+        /// <returns>The builder.</returns>
+        /// <exception cref="ArgumentNullException"><paramref name="address"/> is <see langword="null"/>.</exception>
+        /// <exception cref="ArgumentOutOfRangeException"><paramref name="port"/> isn't 0 to 65535.</exception>
+        public TBuilder Listen(IPAddress address, int port)
+        {
+            ArgumentNullException.ThrowIfNull(address);
+            CheckPort(port);
+            return builder.AddEndPoints(new IPEndPoint(address, port));
+        }
+
+        /// <summary>
+        /// Listens on the loopback addresses at <paramref name="port"/>, <c>127.0.0.1</c> and <c>::1</c>, as Kestrel's
+        /// <c>ListenLocalhost</c> does. A host without IPv6 binds <c>127.0.0.1</c> alone. A proxy's trapper is turned on.
+        /// </summary>
+        /// <param name="port">The port, 1 to 65535: the two addresses share it, so the platform can't pick one.</param>
+        /// <returns>The builder.</returns>
+        /// <exception cref="ArgumentOutOfRangeException"><paramref name="port"/> isn't 1 to 65535.</exception>
+        public TBuilder ListenLocalhost(int port)
+        {
+            ArgumentOutOfRangeException.ThrowIfZero(port);
+            CheckPort(port);
+            return builder.AddEndPoints(new IPEndPoint(IPAddress.Loopback, port), new IPEndPoint(IPAddress.IPv6Loopback, port));
+        }
+
+        /// <summary>
+        /// Listens on every interface at <paramref name="port"/>, as Kestrel's <c>ListenAnyIP</c> does: one socket at
+        /// <c>[::]</c> that takes IPv4 and IPv6 peers, or at <c>0.0.0.0</c> on a host without IPv6. A proxy's trapper is
+        /// turned on.
+        /// </summary>
+        /// <param name="port">The port; <c>0</c> lets the platform pick one.</param>
+        /// <returns>The builder.</returns>
+        /// <exception cref="ArgumentOutOfRangeException"><paramref name="port"/> isn't 0 to 65535.</exception>
+        public TBuilder ListenAnyIP(int port)
+        {
+            CheckPort(port);
+            return builder.AddEndPoints(new IPEndPoint(IPAddress.IPv6Any, port));
+        }
+
         /// <summary>
         /// Lets the addresses of <paramref name="network"/> connect, as a CIDR block on Zabbix's <c>Server=</c> line does. A
         /// <see langword="default"/> network is every IPv4 address, <c>0.0.0.0/0</c>, as .NET reads it.
@@ -82,6 +147,18 @@ public static class ZabbixPeersBuilderExtensions
             return builder;
         }
 
+        // Endpoints the listener binds; on a proxy, the trapper the endpoints belong to opens.
+        private TBuilder AddEndPoints(params IPEndPoint[] endPoints)
+        {
+            ArgumentNullException.ThrowIfNull(builder);
+            builder.ConfigureListener(options =>
+            {
+                foreach (IPEndPoint endPoint in endPoints) options.EndPoints.Add(endPoint);
+            });
+            if (builder is IZabbixProxyBuilder proxy) proxy.Services.Configure<ZabbixProxyOptions>(proxy.Name, options => options.UseTrapper = true);
+            return builder;
+        }
+
         // One entry of the Server= line the options keep.
         private TBuilder AllowPeerText(string peer)
         {
@@ -89,5 +166,12 @@ public static class ZabbixPeersBuilderExtensions
             builder.ConfigureListener(options => options.AllowedPeers.Add(peer));
             return builder;
         }
+    }
+
+    // A port as a socket takes it; every verb's parameter is named port.
+    private static void CheckPort(int port)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(port);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(port, IPEndPoint.MaxPort);
     }
 }

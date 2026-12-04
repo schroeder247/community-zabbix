@@ -247,7 +247,7 @@ await using ZabbixPassiveAgent probe = ZabbixPassiveAgent.CreateBuilder("probe-0
 The builders `AddZabbixWireClient("prod")`, `AddZabbixPushAgent("edge-01")`, `AddZabbixActiveAgent("web-01")`, and the proxies'
 registrations return have the same connection verbs, `WithPsk` and the rest. For a listener, use `WithTrapper` on
 `AddZabbixPushAgent("relay")`, `AllowPsk` or `Configure` on `AddZabbixPassiveAgent("probe-01")`, and `WithPsk` and `AllowPsk` on a
-proxy's builder.
+proxy's builder, whose `Listen` verbs say where its trapper listens.
 
 Configuration binds the same keys, with `AddZabbixAgents(builder.Configuration)`:
 

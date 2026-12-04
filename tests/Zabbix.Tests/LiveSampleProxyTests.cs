@@ -38,7 +38,7 @@ public sealed class LiveSampleProxyTests
 
         await using ZabbixActiveProxy proxy = ZabbixActiveProxy.CreateBuilder(names.Proxy)
             .WithServer(new DnsEndPoint(trapper.Host, trapper.Port))
-            .WithTrapper(0, o => o.Address = "127.0.0.1")
+            .Listen(IPAddress.Loopback, 0)
             .AllowPeer(IPAddress.Loopback)
             .Configure(o =>
             {

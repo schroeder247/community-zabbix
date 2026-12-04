@@ -48,7 +48,7 @@ public sealed class AdversarialTlsTests : IDisposable
         var listener = new ZabbixListener(options, static (request, _) => ValueTask.FromResult(request.Payload), ListenerTests.Transport(), loggers, time, meters);
         await listener.OnStartingAsync(TestContext.Current.CancellationToken);
         await listener.StartAsync(TestContext.Current.CancellationToken);
-        var bound = (IPEndPoint)listener.LocalEndPoint!;
+        var bound = (IPEndPoint)listener.LocalEndPoints[0]!;
         return (listener, new ZabbixServerNode(bound.Address.ToString(), bound.Port));
     }
 

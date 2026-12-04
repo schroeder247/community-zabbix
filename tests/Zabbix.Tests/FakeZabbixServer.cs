@@ -102,7 +102,7 @@ internal sealed class FakeZabbixServer : IAsyncDisposable
     /// <summary>The <c>items</c> table's fields, quoted and comma-separated; every row given to <see cref="Configure"/> follows them.</summary>
     public string ItemFields { get; init; } = "\"itemid\",\"type\",\"hostid\",\"key_\",\"status\",\"trapper_hosts\",\"allow_traps\"";
 
-    public ZabbixServerNode Node => new(((IPEndPoint)_listener.LocalEndPoint!).Address.ToString(), ((IPEndPoint)_listener.LocalEndPoint!).Port);
+    public ZabbixServerNode Node => new(((IPEndPoint)_listener.LocalEndPoints[0]!).Address.ToString(), ((IPEndPoint)_listener.LocalEndPoints[0]!).Port);
 
     /// <summary>The configuration: hosts and items rows as JSON arrays, e.g. <c>[10,"web-01",0]</c> for hostid, host, status.</summary>
     public void Configure(string hosts, string items)

@@ -27,9 +27,12 @@ public sealed class StartZbxPassiveAgentCommand : ZabbixAgentSessionCommand
     [ValidateNotNullOrEmpty]
     public string[] AllowedPeer { get; set; } = null!;
 
-    /// <summary>The address to bind; every interface by default.</summary>
+    /// <summary>
+    /// The addresses to bind, each at <c>-Port</c>, as Zabbix's <c>ListenIP</c> lists them; every IPv4 interface by default.
+    /// </summary>
     [Parameter]
-    public IPAddress Address { get; set; } = IPAddress.Any;
+    [ValidateNotNullOrEmpty]
+    public IPAddress[] Address { get; set; } = [IPAddress.Any];
 
     /// <summary>The port; the agent port (10050) by default.</summary>
     [Parameter]
@@ -69,7 +72,7 @@ public sealed class StartZbxPassiveAgentCommand : ZabbixAgentSessionCommand
         void Configure(ZabbixPassiveAgentOptions options)
         {
             options.HostName = HostName;
-            options.Address = Address.ToString();
+            options.Address = string.Join(',', Address.Select(address => address.ToString()));
             options.Port = Port;
             options.CheckTimeout = CheckTimeout;
             options.TlsAccept = accept;

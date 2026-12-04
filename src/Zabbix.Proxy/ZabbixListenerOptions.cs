@@ -1,6 +1,7 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.ComponentModel.DataAnnotations;
+using System.Diagnostics.CodeAnalysis;
 using System.Net;
 using System.Security.Cryptography;
 using System.Text;
@@ -24,10 +25,25 @@ public class ZabbixListenerOptions : IValidatableObject
     // Upstream's HOST_TLS_PSK_IDENTITY_LEN (include/zbxcommon.h, 7.0/7.4/8.0 alike), as ZabbixTlsOptions holds it.
     private const int MaxPskIdentityBytes = 512;
 
-    /// <summary>The address to bind; every interface by default.</summary>
+    /// <summary>
+    /// The endpoints to bind, a socket each, which the builders' <c>Listen</c>, <c>ListenLocalhost</c> and
+    /// <c>ListenAnyIP</c> add. When it holds any, <see cref="Address"/> and <see cref="Port"/> are not read. An endpoint at
+    /// <c>[::]</c> takes IPv4 peers too, as Kestrel's does, and an endpoint's port <c>0</c> lets the platform pick one.
+    /// </summary>
+    [SuppressMessage("Naming", "CA1721:Property names should not match get methods",
+        Justification = "ADR 0019 names both: EndPoints is what the verbs add, GetEndPoints() what the listener binds, which falls back to Address and Port.")]
+    public IList<IPEndPoint> EndPoints { get; } = [];
+
+    /// <summary>
+    /// The addresses to bind when <see cref="EndPoints"/> is empty, as Zabbix's <c>ListenIP</c> writes them: one address, or
+    /// a comma-delimited list, each bound at <see cref="Port"/>. Every IPv4 interface, <c>0.0.0.0</c>, by default.
+    /// </summary>
     public string Address { get; set; } = "0.0.0.0";
 
-    /// <summary>The port; <c>0</c> lets the platform pick one (tests).</summary>
+    /// <summary>
+    /// The port every address of <see cref="Address"/> is bound at, as Zabbix's <c>ListenPort</c>; <c>0</c> lets the
+    /// platform pick one (tests).
+    /// </summary>
     [Range(0, 65535)]
     public int Port { get; set; } = ZabbixServerNode.DefaultPort;
 
@@ -85,8 +101,20 @@ public class ZabbixListenerOptions : IValidatableObject
     [ZabbixSecret]
     public IDictionary<string, string> AllowedPsks { get; } = new Dictionary<string, string>(StringComparer.Ordinal);
 
-    /// <summary>The endpoint the options describe.</summary>
-    public IPEndPoint ToEndPoint() => new(IPAddress.Parse(Address), Port);
+    /// <summary>
+    /// The endpoints the listener binds: <see cref="EndPoints"/> when it holds any, and otherwise every address of
+    /// <see cref="Address"/> at <see cref="Port"/>.
+    /// </summary>
+    /// <returns>The endpoints, in order.</returns>
+    /// <exception cref="FormatException">An entry of <see cref="Address"/> isn't an IP address.</exception>
+    public IReadOnlyList<IPEndPoint> GetEndPoints()
+    {
+        if (EndPoints.Count > 0) return [.. EndPoints];
+        return [.. Addresses().Select(address => new IPEndPoint(IPAddress.Parse(address), Port))];
+    }
+
+    // The entries of the ListenIP list, trimmed; an empty entry is kept, so validation names it.
+    private string[] Addresses() => Address.Split(',', StringSplitOptions.TrimEntries);
 
     /// <summary>Reads <see cref="AllowedPeers"/> as the listener does: each entry an address, a CIDR block or a DNS name.</summary>
     /// <returns>The entries, in order.</returns>
@@ -115,8 +143,10 @@ public class ZabbixListenerOptions : IValidatableObject
     private IEnumerable<ValidationResult> ValidateEndpoint()
     {
         if (Hosting.ZabbixOptionsRanges.Duration(Timeout, nameof(Timeout)) is { } timeout) yield return timeout;
-        if (!IPAddress.TryParse(Address, out _))
-            yield return new ValidationResult($"Address \"{Address}\" is not an IP address.", [nameof(Address)]);
+        if (EndPoints.Count == 0 && Addresses().FirstOrDefault(address => !IPAddress.TryParse(address, out _)) is { } wrong)
+            yield return new ValidationResult($"Address \"{wrong}\" is not an IP address: Address is a comma-delimited list of them, as Zabbix's ListenIP is.", [nameof(Address)]);
+        if (EndPoints.Any(endPoint => endPoint is null))
+            yield return new ValidationResult("EndPoints holds a null endpoint.", [nameof(EndPoints)]);
         if (!ZabbixAllowedPeers.TryParse(string.Join(',', AllowedPeers), out _, out string? peers))
             yield return new ValidationResult(peers, [nameof(AllowedPeers)]);                  // the validator names the member
     }

@@ -327,7 +327,7 @@ public sealed class WireTlsCommandsTests : IDisposable
         using Shell shell = Shell.Open();
         try
         {
-            Run started = shell.Invoke($"(Start-ZbxPassiveAgent probe web-01 127.0.0.1 -Address 127.0.0.1 -Port 0 -PskIdentity {Identity} -Psk {KeyArgument} -Confirm:$false -PassThru).Listener.LocalEndPoint.Port");
+            Run started = shell.Invoke($"(Start-ZbxPassiveAgent probe web-01 127.0.0.1 -Address 127.0.0.1 -Port 0 -PskIdentity {Identity} -Psk {KeyArgument} -Confirm:$false -PassThru).Listener.LocalEndPoints[0].Port");
             Assert.Empty(started.Errors);
             int port = (int)Assert.Single(started.Output).BaseObject;
 
@@ -350,7 +350,7 @@ public sealed class WireTlsCommandsTests : IDisposable
         using Shell shell = Shell.Open();
         try
         {
-            Run started = shell.Invoke($"(Start-ZbxPassiveAgent probe web-01 127.0.0.1 -Address 127.0.0.1 -Port 0 -TlsAccept Unencrypted,Psk -PskIdentity {Identity} -Psk {KeyArgument} -Confirm:$false -PassThru).Listener.LocalEndPoint.Port");
+            Run started = shell.Invoke($"(Start-ZbxPassiveAgent probe web-01 127.0.0.1 -Address 127.0.0.1 -Port 0 -TlsAccept Unencrypted,Psk -PskIdentity {Identity} -Psk {KeyArgument} -Confirm:$false -PassThru).Listener.LocalEndPoints[0].Port");
             int port = (int)Assert.Single(started.Output).BaseObject;
 
             Run plain = shell.Invoke($"Get-ZbxAgentItem 127.0.0.1:{port} agent.ping");
@@ -375,7 +375,7 @@ public sealed class WireTlsCommandsTests : IDisposable
         {
             Run started = shell.Invoke($"""
                 Set-Location '{_directory}'
-                (Start-ZbxPassiveAgent probe web-01 127.0.0.1 -Address 127.0.0.1 -Port 0 -Certificate agent.crt -CertificateKey agent.key -CertificateAuthority ca.crt -Confirm:$false -PassThru).Listener.LocalEndPoint.Port
+                (Start-ZbxPassiveAgent probe web-01 127.0.0.1 -Address 127.0.0.1 -Port 0 -Certificate agent.crt -CertificateKey agent.key -CertificateAuthority ca.crt -Confirm:$false -PassThru).Listener.LocalEndPoints[0].Port
                 """);
             Assert.Empty(started.Errors);
             int port = (int)Assert.Single(started.Output).BaseObject;

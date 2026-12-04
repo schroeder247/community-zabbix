@@ -40,7 +40,7 @@ public sealed class AdversarialListenerTests
         var listener = new ZabbixListener(options, handler, ListenerTests.Transport(), loggers, time, meters);
         await listener.OnStartingAsync(TestContext.Current.CancellationToken);
         await listener.StartAsync(TestContext.Current.CancellationToken);
-        return (listener, (IPEndPoint)listener.LocalEndPoint!);
+        return (listener, (IPEndPoint)listener.LocalEndPoints[0]!);
     }
 
     private static async Task StopAsync(ZabbixListener listener)

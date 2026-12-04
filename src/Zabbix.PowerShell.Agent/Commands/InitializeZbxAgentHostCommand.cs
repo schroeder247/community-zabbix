@@ -101,10 +101,12 @@ public sealed class InitializeZbxAgentHostCommand : ZabbixServerCmdlet
         IReadOnlyList<string> keys = session is not null ? session.ProvisionedKeys : Key!;
         if (!ShouldProcess(hostName, "Initialize agent host")) return;
 
-        // A passive agent is polled where its listener is; an active one is never polled, so its interface only names it.
-        IPEndPoint? listening = session?.Listener?.LocalEndPoint as IPEndPoint;
-        string address = InterfaceAddress
-            ?? (listening is { } bound && !bound.Address.Equals(IPAddress.Any) && !bound.Address.Equals(IPAddress.IPv6Any) ? bound.Address.ToString() : "127.0.0.1");
+        // A passive agent is polled where its listener is, at its first named address when it has one; an active one is
+        // never polled, so its interface only names it.
+        IPEndPoint[] bound = [.. session?.Listener?.LocalEndPoints.OfType<IPEndPoint>() ?? []];
+        IPEndPoint? named = Array.Find(bound, endPoint => !endPoint.Address.Equals(IPAddress.Any) && !endPoint.Address.Equals(IPAddress.IPv6Any));
+        IPEndPoint? listening = named ?? bound.FirstOrDefault();
+        string address = InterfaceAddress ?? named?.Address.ToString() ?? "127.0.0.1";
         int port = InterfacePort ?? listening?.Port ?? ZabbixAgentHostProvisioning.DefaultInterfacePort;
         if (!TryRun(async cancellationToken =>
         {

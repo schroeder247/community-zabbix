@@ -19,7 +19,7 @@ internal sealed class ZabbixListenerHealthCheck(string name, string role, Func<Z
         => Task.FromResult(listener() switch
         {
             null => HealthCheckResult.Degraded($"{name}: the {role} has not started"),
-            { IsAccepting: true } listening => HealthCheckResult.Healthy($"{name}: listening on {listening.LocalEndPoint}, {listening.InFlight} connection(s) in flight"),
+            { IsAccepting: true } listening => HealthCheckResult.Healthy($"{name}: listening on {string.Join(", ", listening.LocalEndPoints)}, {listening.InFlight} connection(s) in flight"),
             _ => new HealthCheckResult(context?.Registration?.FailureStatus ?? HealthStatus.Unhealthy, $"{name}: the {role} isn't listening"),
         });
 }

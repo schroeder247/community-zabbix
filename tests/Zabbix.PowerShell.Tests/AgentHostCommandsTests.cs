@@ -80,7 +80,7 @@ public sealed class AgentHostCommandsTests
         using Shell shell = Shell.Open();
         shell.Connect(server);
         var session = (ZabbixAgentSession)shell.Invoke("Start-ZbxPassiveAgent probe web-01 127.0.0.1 -Port 0 -Confirm:$false -PassThru").Output[0].BaseObject;
-        int port = ((System.Net.IPEndPoint)session.Listener!.LocalEndPoint!).Port;
+        int port = ((System.Net.IPEndPoint)session.Listener!.LocalEndPoints[0]!).Port;
         try
         {
             Run run = shell.Invoke("Initialize-ZbxAgentHost probe -InterfaceAddress 'agents.example' -Confirm:$false");

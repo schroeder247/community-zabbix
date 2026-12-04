@@ -376,7 +376,7 @@ public sealed class AgentCommandsTests
         {
             Run started = shell.Invoke("Start-ZbxPassiveAgent probe web-01 127.0.0.1 -Port 0 -Confirm:$false -PassThru");
             var session = Assert.IsType<ZabbixAgentSession>(Assert.Single(started.Output).BaseObject);
-            var bound = (System.Net.IPEndPoint)session.Listener!.LocalEndPoint!;
+            var bound = (System.Net.IPEndPoint)session.Listener!.LocalEndPoints[0]!;
             using var getter = new ZabbixGetter(new ZabbixServerNode("127.0.0.1", bound.Port));          // it listens on every address
 
             Assert.Empty(shell.Invoke("Register-ZbxPassiveAgentHandler probe custom.echo { 'x' }").Errors);
@@ -420,7 +420,7 @@ public sealed class AgentCommandsTests
         {
             Run started = shell.Invoke("Start-ZbxPassiveAgent probe web-01 127.0.0.1 -Port 0 -Confirm:$false -PassThru");
             var session = Assert.IsType<ZabbixAgentSession>(Assert.Single(started.Output).BaseObject);
-            var bound = (System.Net.IPEndPoint)session.Listener!.LocalEndPoint!;
+            var bound = (System.Net.IPEndPoint)session.Listener!.LocalEndPoints[0]!;
             using var getter = new ZabbixGetter(new ZabbixServerNode("127.0.0.1", bound.Port));
             Assert.Empty(shell.Invoke("Register-ZbxAgentHandler probe agent.hostname { 'replaced' }").Errors);
             Assert.Equal("replaced", (await getter.GetAsync("agent.hostname", TestContext.Current.CancellationToken)).Value);

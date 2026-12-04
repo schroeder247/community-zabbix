@@ -48,7 +48,7 @@ public sealed class ProxyResilienceTests
         services.AddLogging(logging => logging.AddFakeLogging().SetMinimumLevel(LogLevel.Debug));
         services.AddZabbixActiveProxy("proxy-01")
             .WithServer(server.ToDnsEndPoint())
-            .WithTrapper(0, o => o.Address = "127.0.0.1")
+            .Listen(IPAddress.Loopback, 0)
             .AllowPeer(IPAddress.Loopback)
             .Configure(o =>
             {
@@ -171,7 +171,7 @@ public sealed class ProxyResilienceTests
             resilience.Upload.Retry.BackoffType = DelayBackoffType.Constant;
             resilience.Upload.Retry.UseJitter = false;
         }), time);
-        var trapped = (IPEndPoint)proxy.Proxy.Listener!.LocalEndPoint!;
+        var trapped = (IPEndPoint)proxy.Proxy.Listener!.LocalEndPoints[0]!;
         using var sender = new ZabbixSender(trapped.Address.ToString(), trapped.Port);
 
         await sender.SendAsync([new ZabbixValue("web-01", "cpu", "1", DateTimeOffset.UnixEpoch)], Cancel);

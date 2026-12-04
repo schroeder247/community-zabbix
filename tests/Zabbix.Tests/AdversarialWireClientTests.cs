@@ -121,7 +121,7 @@ public sealed class AdversarialWireClientTests
         await using var listener = new ZabbixListener(options, static (request, _) => ValueTask.FromResult(request.Payload), ListenerTests.Transport());
         await listener.OnStartingAsync(TestContext.Current.CancellationToken);
         await listener.StartAsync(TestContext.Current.CancellationToken);
-        var node = new ZabbixServerNode("127.0.0.1", ((IPEndPoint)listener.LocalEndPoint!).Port);
+        var node = new ZabbixServerNode("127.0.0.1", ((IPEndPoint)listener.LocalEndPoints[0]!).Port);
         var logs = new FakeLogCollector();
         ZabbixExchangeCallback stranger = ZabbixFrames.Connect(node, new ZabbixConnectionOptions { Tls = new ZabbixTlsOptions { Mode = ZabbixTlsConnectMode.Psk, PskIdentity = "edge-99", Psk = Key } }, logger: new FakeLogger(logs));
         ZabbixExchangeCallback known = ZabbixFrames.Connect(node, new ZabbixConnectionOptions { Tls = new ZabbixTlsOptions { Mode = ZabbixTlsConnectMode.Psk, PskIdentity = "edge-01", Psk = Key } });

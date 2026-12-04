@@ -62,14 +62,14 @@ public sealed class LiveDefectTests
 
         IHost app = await LiveHosting.StartAsync(services => services.AddZabbixActiveProxy(proxyName)
             .WithServer(new System.Net.DnsEndPoint(trapper.Host, trapper.Port))
-            .WithTrapper(0, o => o.Address = "127.0.0.1")
+            .Listen(IPAddress.Loopback, 0)
             .AllowPeer(System.Net.IPAddress.Loopback)
             .Configure(o => { o.ConfigurationInterval = TimeSpan.FromSeconds(1); o.DataInterval = TimeSpan.FromSeconds(1); o.DrainTimeout = TimeSpan.FromSeconds(1); o.PageSize = 1; }));
         try
         {
             ZabbixActiveProxy proxy = app.Services.GetRequiredKeyedService<ZabbixActiveProxy>(proxyName);
             await LiveApi.EventuallyAsync(() => Task.FromResult(proxy.Configuration.HostsByName.ContainsKey(host.Host) ? "configured" : null), $"the proxy's configuration to hold {host.Host}");
-            using var sender = new ZabbixSender("127.0.0.1", ((IPEndPoint)proxy.Listener!.LocalEndPoint!).Port);
+            using var sender = new ZabbixSender("127.0.0.1", ((IPEndPoint)proxy.Listener!.LocalEndPoints[0]!).Port);
             await LiveFixtures.UntilProxiedValuesAreStoredAsync(scope, host, probe, sender);
             await proxy.DiscoveryStore!.WriteAsync(new ZabbixProxyDiscoveryItem(DateTimeOffset.FromUnixTimeSeconds(DateTimeOffset.UtcNow.ToUnixTimeSeconds()), ulong.Parse(druleId, System.Globalization.CultureInfo.InvariantCulture), 0UL, null!, null, 0, null, 0), TestContext.Current.CancellationToken);
             await LiveFixtures.SendWhenKnownAsync(sender, [new ZabbixValue(host.Host, "zbxtest.trap", "8.5", DateTimeOffset.UtcNow)]);

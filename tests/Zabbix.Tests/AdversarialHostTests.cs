@@ -250,7 +250,7 @@ public sealed class AdversarialHostTests
     {
         public async Task<ZabbixSenderResponse> SendAsync(params ZabbixValue[] values)
         {
-            var bound = (IPEndPoint)Host.Listener!.LocalEndPoint!;
+            var bound = (IPEndPoint)Host.Listener!.LocalEndPoints[0]!;
             using ZabbixSender sender = new ZabbixSender(bound.Address.ToString(), bound.Port);
             return await sender.SendAsync(values, TestContext.Current.CancellationToken);
         }
@@ -270,7 +270,7 @@ public sealed class AdversarialHostTests
         services?.Invoke(collection);
         IZabbixActiveProxyBuilder proxy = collection.AddZabbixActiveProxy("adv-proxy")
             .WithServer(server.ToDnsEndPoint())
-            .WithTrapper(0, o => o.Address = "127.0.0.1")
+            .Listen(IPAddress.Loopback, 0)
             .AllowPeer(System.Net.IPAddress.Loopback)
             .Configure(o => { o.DataInterval = TimeSpan.FromMilliseconds(20); o.ConfigurationInterval = TimeSpan.FromMinutes(1); configure?.Invoke(o); });
         compose?.Invoke(proxy);
@@ -519,7 +519,7 @@ public sealed class AdversarialHostTests
             .Configure(o => { o.Send.BatchSize = 1; o.Send.DrainTimeout = TimeSpan.FromSeconds(10); });
         using IHost host = builder.Build();
         await host.StartAsync(TestContext.Current.CancellationToken);
-        var bound = (IPEndPoint)host.Services.GetRequiredKeyedService<ZabbixTrapperSource>(new ZabbixTrapperKey("adv")).Listener.LocalEndPoint!;
+        var bound = (IPEndPoint)host.Services.GetRequiredKeyedService<ZabbixTrapperSource>(new ZabbixTrapperKey("adv")).Listener.LocalEndPoints[0]!;
         using ZabbixSender sender = new ZabbixSender(bound.Address.ToString(), bound.Port);
         ZabbixSenderResponse taken = await sender.SendAsync(Values(0, 10), TestContext.Current.CancellationToken);
         Assert.Equal(10, taken.Processed);                                                    // the trapper told the sender it has all ten

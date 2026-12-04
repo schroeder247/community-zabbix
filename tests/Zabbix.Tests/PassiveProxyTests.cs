@@ -39,7 +39,7 @@ public sealed class PassiveProxyTests
 
     private sealed record Running(ServiceProvider Provider, ZabbixPassiveProxy Proxy, FakeLogCollector Logs) : IAsyncDisposable
     {
-        public ZabbixServerNode Node => new(((IPEndPoint)Proxy.Listener!.LocalEndPoint!).Address.ToString(), ((IPEndPoint)Proxy.Listener!.LocalEndPoint!).Port);
+        public ZabbixServerNode Node => new(((IPEndPoint)Proxy.Listener!.LocalEndPoints[0]!).Address.ToString(), ((IPEndPoint)Proxy.Listener!.LocalEndPoints[0]!).Port);
 
         public async ValueTask DisposeAsync()
         {
@@ -57,7 +57,7 @@ public sealed class PassiveProxyTests
         register?.Invoke(services);
         services.AddLogging(logging => logging.AddFakeLogging().SetMinimumLevel(LogLevel.Debug));
         IZabbixPassiveProxyBuilder proxy = services.AddZabbixPassiveProxy("proxy-02")
-            .WithTrapper(0, o => o.Address = "127.0.0.1")
+            .Listen(IPAddress.Loopback, 0)
             .AllowPeer(IPAddress.Loopback)
             .WithVersion("7.4.0")
             .Configure(o => o.PageSize = 2);
@@ -438,7 +438,7 @@ public sealed class PassiveProxyTests
     public void A_passive_proxy_without_a_version_fails_at_start()
     {
         var services = new ServiceCollection();
-        services.AddZabbixPassiveProxy("proxy-02").WithTrapper(0).AllowPeer(IPAddress.Loopback);
+        services.AddZabbixPassiveProxy("proxy-02").Listen(IPAddress.Any, 0).AllowPeer(IPAddress.Loopback);
         using ServiceProvider provider = services.BuildValidated();
 
         // The server never tells a passive proxy its version (proxy.c zbx_get_proxy_compatibility), so none is guessed.

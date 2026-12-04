@@ -62,7 +62,7 @@ public sealed class LiveAgentEdgeTests
         try
         {
             ZabbixListener listener = app.Services.GetRequiredKeyedService<ZabbixPassiveAgent>("zbx").Listener!;
-            int port = ((IPEndPoint)listener.LocalEndPoint!).Port;
+            int port = ((IPEndPoint)listener.LocalEndPoints[0]!).Port;
             LiveFixtures.LiveHost host = await LiveFixtures.HostAsync(scope, "passive-unknown", [], r => r with
             {
                 Interfaces = [new ZabbixHostInterfaceRequest { Type = ZabbixInterfaceType.Agent, Main = ZabbixInterfacePriority.Primary, UseIP = ZabbixHostInterfaceUseIP.Dns, IP = "", Dns = LiveMatrix.HostFromServer, Port = port }],

@@ -48,7 +48,7 @@ public sealed class ZabbixComponentTests
         await using var agent = new ZabbixPassiveAgent(options);
         agent.Items.Add("custom.answer", _ => "42");
         await agent.StartAsync(Ct);
-        var bound = (IPEndPoint)agent.Listener!.LocalEndPoint!;
+        var bound = (IPEndPoint)agent.Listener!.LocalEndPoints[0]!;
         using var client = new ZabbixGetter($"127.0.0.1:{bound.Port}");
 
         Assert.Equal("edge-01", (await client.GetAsync("agent.hostname", Ct)).Value);

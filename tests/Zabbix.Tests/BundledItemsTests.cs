@@ -599,7 +599,7 @@ public sealed class BundledItemsTests : IDisposable
             })
             .Build();
         await agent.StartAsync(Ct);
-        int port = ((IPEndPoint)agent.Listener!.LocalEndPoint!).Port;
+        int port = ((IPEndPoint)agent.Listener!.LocalEndPoints[0]!).Port;
         using var getter = new ZabbixGetter($"127.0.0.1:{port}");
 
         Assert.Equal("2", (await getter.GetAsync("agent.variant", Ct)).Value);
@@ -620,7 +620,7 @@ public sealed class BundledItemsTests : IDisposable
         }).Build();
         await using ZabbixPassiveAgent agent = ZabbixPassiveAgent.CreateBuilder("edge-01").Bind(row).Build();
         await agent.StartAsync(Ct);
-        int port = ((IPEndPoint)agent.Listener!.LocalEndPoint!).Port;
+        int port = ((IPEndPoint)agent.Listener!.LocalEndPoints[0]!).Port;
         using var getter = new ZabbixGetter($"127.0.0.1:{port}");
 
         Assert.False(agent.Options.IncludeBundledItems);

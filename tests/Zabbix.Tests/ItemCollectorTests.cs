@@ -333,7 +333,7 @@ public sealed class ItemCollectorTests : IDisposable
         }), Ct))
         {
             collector = host.Services.GetRequiredService<ZabbixItemCollector>();
-            int port = ((IPEndPoint)host.Services.GetRequiredKeyedService<ZabbixPassiveAgent>("edge").Listener!.LocalEndPoint!).Port;
+            int port = ((IPEndPoint)host.Services.GetRequiredKeyedService<ZabbixPassiveAgent>("edge").Listener!.LocalEndPoints[0]!).Port;
             using var getter = new ZabbixGetter($"127.0.0.1:{port}");
 
             Assert.Equal("0.000000", (await getter.GetAsync("proc.cpu.util[no-such-process-runs]", Ct)).Value);

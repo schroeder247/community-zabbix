@@ -47,7 +47,7 @@ public sealed class AdversarialListenerEdgeTests
             var frame = new ArrayBufferWriter<byte>();
             ZabbixHeader.Write(frame, payload);
             using var client = new TcpClient();
-            await client.ConnectAsync((IPEndPoint)listener.LocalEndPoint!, TestContext.Current.CancellationToken);
+            await client.ConnectAsync((IPEndPoint)listener.LocalEndPoints[0]!, TestContext.Current.CancellationToken);
             NetworkStream stream = client.GetStream();
 
             await stream.WriteAsync(frame.WrittenMemory, TestContext.Current.CancellationToken);
@@ -141,7 +141,7 @@ public sealed class AdversarialListenerEdgeTests
         var listener = new ZabbixListener(options, (_, _) => ValueTask.FromResult<ReadOnlyMemory<byte>>("{\"response\":\"success\"}"u8.ToArray()), transport);
         await listener.OnStartingAsync(TestContext.Current.CancellationToken);
         await listener.StartAsync(TestContext.Current.CancellationToken);
-        var endPoint = (IPEndPoint)listener.LocalEndPoint!;
+        var endPoint = (IPEndPoint)listener.LocalEndPoints[0]!;
         for (int i = 0; i < rounds; i++)
         {
             using var client = new TcpClient();

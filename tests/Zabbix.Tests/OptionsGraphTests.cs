@@ -1,8 +1,12 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+using System.Collections;
+using System.Globalization;
 using System.Reflection;
 using System.Runtime.CompilerServices;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 
 namespace Community.Zabbix.Tests;
 
@@ -103,4 +107,135 @@ public sealed class OptionsGraphTests
     [InlineData(typeof(ZabbixListenerOptions), nameof(ZabbixListenerOptions.AllowedPsks))]
     public void A_known_secret_member_is_classified(Type section, string property)
         => Assert.True(section.GetProperty(property)!.IsDefined(typeof(ZabbixSecretAttribute), inherit: true), $"{section.Name}.{property} lost its [ZabbixSecret] classification");
+
+    /// <summary>
+    /// The members the generated configuration binder may leave unbound, each with why. The Proxy package silences the
+    /// binder's "can't bind this type" warnings (SYSLIB1100, SYSLIB1101) for this list alone, so the test below is what
+    /// catches any other option that a document can't reach.
+    /// </summary>
+    private static readonly IReadOnlyDictionary<string, string> UnboundByDesign = new Dictionary<string, string>(StringComparer.Ordinal)
+    {
+        ["ZabbixListenerOptions.EndPoints"] = "The endpoints are code's, as Kestrel's Listen endpoints are: a document says Address and Port, Zabbix's ListenIP and ListenPort, and the binder can't make an IPEndPoint.",
+    };
+
+    /// <summary>
+    /// Every public option of the proxy, the listener and the passive agent, nested options included, binds from a document
+    /// through the builder's <c>Bind</c>: the test writes a value other than the default for each one, binds, and reads each
+    /// back. A delegate is code's and is passed over; a member of a type the test can't write fails it, as one the binder
+    /// can't bind would.
+    /// </summary>
+    [Fact]
+    public void Every_public_option_of_the_proxy_the_listener_and_the_passive_agent_binds_from_a_document()
+    {
+        List<string> unbound =
+        [
+            .. UnboundOptions<ZabbixProxyOptions>((services, section) => services.AddZabbixActiveProxy("row").Bind(section)),
+            .. UnboundOptions<ZabbixListenerOptions>((services, section) => services.AddZabbixListener("row").Bind(section)),
+            .. UnboundOptions<ZabbixPassiveAgentOptions>((services, section) => services.AddZabbixPassiveAgent("row").Bind(section)),
+        ];
+
+        Assert.Empty(unbound);
+    }
+
+    private sealed record Leaf(PropertyInfo[] Path, string Key, object Expected);
+
+    private static List<string> UnboundOptions<TOptions>(Action<IServiceCollection, IConfiguration> bind)
+        where TOptions : class, new()
+    {
+        var document = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
+        List<Leaf> leaves = [];
+        List<string> unbound = [];
+        Write(typeof(TOptions), new TOptions(), [], document, leaves, unbound);
+
+        var services = new ServiceCollection();
+        bind(services, new ConfigurationBuilder().AddInMemoryCollection(document).Build());
+        using ServiceProvider provider = services.BuildServiceProvider();
+        // The registered setups alone, the Bind among them: the validators would refuse the made-up values, and they are
+        // not what this test reads.
+        TOptions bound = new OptionsFactory<TOptions>(provider.GetServices<IConfigureOptions<TOptions>>(), []).Create("row");
+
+        foreach (Leaf leaf in leaves)
+        {
+            object? value = bound;
+            foreach (PropertyInfo property in leaf.Path)
+                value = value is null ? null : property.GetValue(value);
+            bool holds = value switch
+            {
+                IDictionary<string, string> map => leaf.Expected is KeyValuePair<string, string> pair && map.TryGetValue(pair.Key, out string? text) && text == pair.Value,
+                IList<string> list => list.Contains((string)leaf.Expected),
+                _ => Equals(value, leaf.Expected),
+            };
+            if (!holds)
+                unbound.Add($"{typeof(TOptions).Name}.{leaf.Key.Replace(':', '.')}");
+        }
+
+        return unbound;
+    }
+
+    private static void Write(Type type, object current, PropertyInfo[] path, Dictionary<string, string?> document, List<Leaf> leaves, List<string> unbound)
+    {
+        foreach (PropertyInfo property in type.GetProperties(BindingFlags.Public | BindingFlags.Instance))
+        {
+            if (property.GetIndexParameters().Length > 0 || property.GetMethod is not { IsPublic: true } || typeof(Delegate).IsAssignableFrom(property.PropertyType))
+                continue;
+            if (UnboundByDesign.ContainsKey($"{property.DeclaringType!.Name}.{property.Name}"))
+                continue;
+
+            PropertyInfo[] at = [.. path, property];
+            string key = string.Join(':', at.Select(member => member.Name));
+            bool settable = property.SetMethod is { IsPublic: true };
+            Type propertyType = Nullable.GetUnderlyingType(property.PropertyType) ?? property.PropertyType;
+            object? value = property.GetValue(current);
+            int n = leaves.Count + 7;
+
+            if (propertyType == typeof(IDictionary<string, string>))
+            {
+                document[$"{key}:key{n}"] = $"value{n}";
+                leaves.Add(new Leaf(at, key, new KeyValuePair<string, string>($"key{n}", $"value{n}")));
+            }
+            else if (propertyType == typeof(IList<string>))
+            {
+                document[$"{key}:0"] = $"value{n}";
+                leaves.Add(new Leaf(at, key, $"value{n}"));
+            }
+            else if (settable && TryChoose(propertyType, value, n, out string? text, out object? expected))
+            {
+                document[key] = text;
+                leaves.Add(new Leaf(at, key, expected));
+            }
+            else if (propertyType.IsClass && propertyType != typeof(string) && !typeof(IEnumerable).IsAssignableFrom(propertyType)
+                     && propertyType.GetConstructor(Type.EmptyTypes) is not null)
+            {
+                Write(propertyType, value ?? Activator.CreateInstance(propertyType)!, at, document, leaves, unbound);
+            }
+            else if (settable || typeof(IEnumerable).IsAssignableFrom(propertyType))
+            {
+                unbound.Add($"{type.Name}.{property.Name} ({property.PropertyType.Name}: no value the test can write)");
+            }
+        }
+    }
+
+    private static bool TryChoose(Type type, object? current, int n, out string? text, out object expected)
+    {
+        if (type == typeof(string))
+            expected = $"value{n}";
+        else if (type == typeof(bool))
+            expected = !(current is true);
+        else if (type == typeof(int))
+            expected = current is int same && same == n ? n + 1 : n;
+        else if (type == typeof(long))
+            expected = current is long same && same == n ? n + 1L : (long)n;
+        else if (type == typeof(TimeSpan))
+            expected = current is TimeSpan same && same == TimeSpan.FromSeconds(n) ? TimeSpan.FromSeconds(n + 1) : TimeSpan.FromSeconds(n);
+        else if (type.IsEnum)
+            expected = Enum.GetValues(type).Cast<object>().First(member => !Equals(member, current));
+        else
+        {
+            (text, expected) = (null, null!);
+            return false;
+        }
+
+        text = expected is TimeSpan span ? span.ToString("c", CultureInfo.InvariantCulture) : Convert.ToString(expected, CultureInfo.InvariantCulture);
+        return true;
+    }
 }

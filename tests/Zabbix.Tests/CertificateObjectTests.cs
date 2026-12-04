@@ -134,7 +134,7 @@ public sealed class CertificateObjectTests : IDisposable
         X509Certificate2 client = Issue(_authority, "CN=Zabbix agent", serverAuth: false, serial: 6);
         Channel<ZabbixValue> trapped = Channel.CreateUnbounded<ZabbixValue>();
         await using ZabbixListener listener = ZabbixListener.CreateBuilder()
-            .UseSocketTransport(new IPEndPoint(IPAddress.Loopback, 0))
+            .Listen(new IPEndPoint(IPAddress.Loopback, 0))
             .AllowPeer(IPAddress.Loopback)
             .Configure(o =>
             {
@@ -148,7 +148,7 @@ public sealed class CertificateObjectTests : IDisposable
         await listener.OnStartingAsync(Cancel);
         await listener.StartAsync(Cancel);
         using ZabbixWireClient wire = ZabbixWireClient.CreateBuilder()
-            .WithServer(new DnsEndPoint("127.0.0.1", ((IPEndPoint)listener.LocalEndPoint!).Port))
+            .WithServer(new DnsEndPoint("127.0.0.1", ((IPEndPoint)listener.LocalEndPoints[0]!).Port))
             .WithCertificate(client, _roots)
             .WithPeerCertificateSubject("CN=Zabbix server")
             .Build();
