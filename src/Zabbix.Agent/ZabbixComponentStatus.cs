@@ -27,6 +27,7 @@ public sealed class ZabbixComponentStatus : IProgress<ZabbixSendProgress>
     private long _lastDeliveredTicks;
     private long _lastRejectedTicks;
     private long _lastConfiguredTicks;
+    private string? _lastRefusal;
     private int _expectsConfiguration;
     private readonly Lock _watch = new();
     private TimeProvider? _watchClock;         // the clock the last silence was measured on
@@ -83,6 +84,13 @@ public sealed class ZabbixComponentStatus : IProgress<ZabbixSendProgress>
     /// before the first answer, and always for a component that asks for neither (a push or a passive agent).
     /// </summary>
     public DateTimeOffset? LastConfigured => At(ref _lastConfiguredTicks);
+
+    /// <summary>
+    /// What the server said when it last refused the component's request for its item list or its configuration (Zabbix's
+    /// <c>info</c>, such as "host [web-01] not found"), until it next hands one over; <see langword="null"/> before any
+    /// refusal and after an answer. It is the server's text, not the SDK's.
+    /// </summary>
+    public string? LastRefusal => Volatile.Read(ref _lastRefusal);
 
     /// <summary>Whether the component asks the server for an item list or a configuration and has had no answer yet.</summary>
     internal bool IsAwaitingConfiguration => Volatile.Read(ref _expectsConfiguration) != 0 && LastConfigured is null;
@@ -145,7 +153,15 @@ public sealed class ZabbixComponentStatus : IProgress<ZabbixSendProgress>
 
     /// <summary>The server answered the request for the item list or the configuration.</summary>
     /// <param name="at">The instant.</param>
-    internal void Configured(DateTimeOffset at) => Interlocked.Exchange(ref _lastConfiguredTicks, at.UtcTicks);
+    internal void Configured(DateTimeOffset at)
+    {
+        Interlocked.Exchange(ref _lastConfiguredTicks, at.UtcTicks);
+        Volatile.Write(ref _lastRefusal, null);
+    }
+
+    /// <summary>The server refused the request for the item list or the configuration.</summary>
+    /// <param name="reason">What it said.</param>
+    internal void Refused(string reason) => Volatile.Write(ref _lastRefusal, reason);
 
     /// <summary>
     /// How long since the last proof that the destination works (the last delivery, else the start), measured on

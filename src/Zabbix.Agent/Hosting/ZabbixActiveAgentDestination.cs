@@ -33,8 +33,9 @@ namespace Community.Zabbix.Hosting;
 /// <para>
 /// The start makes no call (docs/adr/0020-start-without-the-server.md): the first <c>active checks</c> is the refresh loop's
 /// first turn, on the same pipeline as every later one, so a server that is down or slow doesn't hold up the host's start.
-/// <see cref="ZabbixActiveAgentOptions.WaitForServerAtStart"/> has <see cref="StartAsync"/> await that turn instead, and fail
-/// with it. Until the first list the status says the agent is waiting for one, which its health check reports.
+/// <see cref="ZabbixActiveAgentOptions.WaitForServerAtStart"/> has <see cref="StartAsync"/> await the server's first answer
+/// instead: an item list, or a refusal (a server that doesn't know the host yet has answered), after which the loop asks
+/// again on its backoff. Until the first list the status says the agent is waiting for one, which its health check reports.
 /// </para>
 /// </remarks>
 internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IAsyncDisposable, IDisposable
@@ -217,9 +218,11 @@ internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IA
     /// <inheritdoc/>
     /// <remarks>
     /// Starts the loops and returns; the refresh loop's first turn asks for the item list. With
-    /// <see cref="ZabbixActiveAgentOptions.WaitForServerAtStart"/> set, it first awaits that turn on the <c>Config</c> pipeline,
-    /// bounded by <paramref name="cancellationToken"/>, and throws what ended it. A second call does nothing: one agent runs
-    /// one set of loops, and the first start's are the ones stopped.
+    /// <see cref="ZabbixActiveAgentOptions.WaitForServerAtStart"/> set, it first awaits the server's first answer on the
+    /// <c>Config</c> pipeline, bounded by <paramref name="cancellationToken"/>: an item list is applied, a refusal is logged and
+    /// asked again by the refresh loop from its first delay, and no answer at all (the pipeline giving up, or the token)
+    /// throws what ended the wait. A second call does nothing: one agent runs one set of loops, and the first start's are
+    /// the ones stopped.
     /// </remarks>
     public async Task StartAsync(CancellationToken cancellationToken)
     {
@@ -227,20 +230,34 @@ internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IA
         if (_store is null) await StartingAsync(cancellationToken).ConfigureAwait(false);
         Status.Started(_time.GetUtcNow());
         bool waited = _options.WaitForServerAtStart;
+        ZabbixServerRefusedException? refused = null;
         if (waited)
         {
-            // The caller asked for the old order: the item list before the loops run. Neither the token's cancellation nor a
-            // failure is the loops' to swallow here: either ends the start.
+            // The caller asked for the old order: the server's first answer before the loops run. A refusal is an answer
+            // (the server was reached, and a host it doesn't know yet may be created next), so it ends the wait as an
+            // attempt that succeeded, and the refresh loop backs off from it. Only no answer is retried here, and neither the
+            // token's cancellation nor the pipeline giving up is the loops' to swallow: either ends the start.
             using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _stoppingLoops.Token);
-            ZabbixActiveChecksResponse response = await ZabbixPipelineExecution.ExecuteAsync(_config, ActiveChecks, AskAsync, linked.Token).ConfigureAwait(false);
-            await ApplyAsync(response).ConfigureAwait(false);
+            ZabbixActiveChecksResponse? response = await ZabbixPipelineExecution.ExecuteAsync(_config, ActiveChecks, async token =>
+            {
+                try
+                {
+                    return await AskAsync(token).ConfigureAwait(false);
+                }
+                catch (ZabbixServerRefusedException refusal)
+                {
+                    refused = refusal;                                                  // logged by the ask
+                    return null;
+                }
+            }, linked.Token).ConfigureAwait(false);
+            if (response is not null) await ApplyAsync(response).ConfigureAwait(false);
         }
         ZabbixStore<ZabbixAgentDataItem> store = _store ?? throw new System.Diagnostics.UnreachableException("StartingAsync builds the store.");
         _draining = ZabbixAgentLoop.PassAsync(_name, "send", Status, _logger,
             async stopping => await ZabbixSendLoop.RunAsync(store, DeliverAsync, new ZabbixSendLoopContext { Send = _options.Send, Time = _time, Logger = _logger, Progress = Status }, _upload, AgentData,
                 stopping, _abandoningDrain.Token).ConfigureAwait(false),
             _stoppingDrain.Token);
-        _refreshing = RefreshLoopAsync(askFirst: !waited, _stoppingLoops.Token);
+        _refreshing = RefreshLoopAsync(askFirst: !waited || refused is not null, refused, _stoppingLoops.Token);
         _heartbeat = _options.HeartbeatInterval > TimeSpan.Zero ? HeartbeatLoopAsync(_stoppingLoops.Token) : Task.CompletedTask;
     }
 
@@ -324,25 +341,26 @@ internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IA
 
     // ----- the item list ---------------------------------------------------------------------------------------
 
-    // The refresh loop. Its first turn, at once, is the first item list unless the start already waited for it; a failed
-    // turn backs off on the Config pipeline from the first delay, as every later turn does, rather than waiting for a tick.
-    private async Task RefreshLoopAsync(bool askFirst, CancellationToken stopping)
+    // The refresh loop. Its first turn is the first item list unless the start already has it: at once, or, after a refusal
+    // the waiting start took as its answer, from the pipeline's first delay. A failed turn backs off on the Config pipeline,
+    // as every later turn does, rather than waiting for a tick.
+    private async Task RefreshLoopAsync(bool askFirst, Exception? refused, CancellationToken stopping)
     {
         using var timer = new PeriodicTimer(_options.RefreshInterval, _time);
         if (askFirst)
-            await ZabbixAgentLoop.PassAsync(_name, "refresh", Status, _logger, RefreshAsync, stopping).ConfigureAwait(false);
+            await ZabbixAgentLoop.PassAsync(_name, "refresh", Status, _logger, token => RefreshAsync(refused, token), stopping).ConfigureAwait(false);
         while (await timer.WaitForNextTickAsync(stopping).ConfigureAwait(false))
-            await ZabbixAgentLoop.PassAsync(_name, "refresh", Status, _logger, RefreshAsync, stopping).ConfigureAwait(false);
+            await ZabbixAgentLoop.PassAsync(_name, "refresh", Status, _logger, token => RefreshAsync(replay: null, token), stopping).ConfigureAwait(false);
     }
 
     // One refresh through the Config pipeline, which asks again after a failure or a refusal, with backoff, until the server
-    // answers. The held list stays meanwhile.
-    private async Task RefreshAsync(CancellationToken cancellationToken)
+    // answers; `replay` is a refusal already answered, which the pipeline backs off from first. The held list stays meanwhile.
+    private async Task RefreshAsync(Exception? replay, CancellationToken cancellationToken)
     {
         ZabbixActiveChecksResponse response;
         try
         {
-            response = await ZabbixPipelineExecution.ExecuteAsync(_config, ActiveChecks, AskAsync, cancellationToken).ConfigureAwait(false);
+            response = await ZabbixPipelineExecution.ExecuteAsync(_config, ActiveChecks, AskAsync, cancellationToken, replay).ConfigureAwait(false);
         }
         catch (Exception failure)
         {
@@ -375,6 +393,7 @@ internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IA
             _telemetry.Finish(exchange, errorType: "refused");
             string reason = response?.Info ?? "no reply";
             AgentLog.ActiveChecksRefused(_logger, _name, reason);
+            Status.Refused(reason);
             throw new ZabbixServerRefusedException(ActiveChecks, reason);
         }
         _telemetry.Finish(exchange);

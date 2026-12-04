@@ -25,10 +25,11 @@ Get-ZbxActiveAgent -Name 'web-agent' | Select-Object Name, Kind, Started
 Stop-ZbxActiveAgent -Name 'web-agent'
 #endregion
 
-#region Wait longer for the first item list, or not at all
-# The command returns once the server has sent the agent its first item list, waiting up to -Timeout (30 seconds by
-# default); past it the agent is stopped and the command fails with an OperationTimeout error. -NoWait returns as soon as
-# the agent runs, and AgentStatus.LastConfigured shows when the list arrives.
+#region Wait longer for the server's first answer, or not at all
+# The command returns once it has the server's first answer, waiting up to -Timeout (30 seconds by default) for a
+# server it can't reach; past it the agent is stopped and the command fails with an OperationTimeout error. A refusal is
+# an answer: for a host the server doesn't know yet the command returns with a warning, and the agent keeps asking.
+# -NoWait returns as soon as the agent runs, and AgentStatus.LastConfigured shows when the item list arrives.
 Start-ZbxActiveAgent -Name 'web-agent' -Hostname 'web-01' -Server 'zabbix.example:10051' -Timeout '2m'
 Stop-ZbxActiveAgent -Name 'web-agent'
 $session = Start-ZbxActiveAgent -Name 'web-agent' -Hostname 'web-01' -Server 'zabbix.example:10051' -NoWait -PassThru

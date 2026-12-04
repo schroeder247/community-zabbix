@@ -38,6 +38,7 @@ public sealed class ActiveAgentStartTests
         private readonly ZabbixListener _listener;
         private readonly TaskCompletionSource _released = new(TaskCreationOptions.RunContinuationsAsynchronously);
         private readonly TaskCompletionSource _asked = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        private readonly SemaphoreSlim _asks = new(0);
         private readonly string _list;
         private int _answered;
 
@@ -64,6 +65,9 @@ public sealed class ActiveAgentStartTests
         /// <summary>How many <c>active checks</c> requests have been answered.</summary>
         public int Answered => Volatile.Read(ref _answered);
 
+        /// <summary>Completes when another <c>active checks</c> arrives (each one releases one wait).</summary>
+        public Task NextAskAsync(CancellationToken cancellationToken) => _asks.WaitAsync(cancellationToken);
+
         public void Release() => _released.TrySetResult();
 
         private async ValueTask<ReadOnlyMemory<byte>> HandleAsync(ZabbixRequest request, CancellationToken cancellationToken)
@@ -72,6 +76,7 @@ public sealed class ActiveAgentStartTests
             if (frame.RootElement.GetProperty("request").GetString() != "active checks")
                 return Encoding.UTF8.GetBytes(ActiveAgentTests.Success);
             _asked.TrySetResult();
+            _asks.Release();
             await _released.Task.WaitAsync(cancellationToken);
             Interlocked.Increment(ref _answered);
             return Encoding.UTF8.GetBytes(_list);
@@ -84,6 +89,7 @@ public sealed class ActiveAgentStartTests
             await _listener.OnStopAsync(default);
             await _listener.OnStoppedAsync(default);
             await _listener.DisposeAsync();
+            _asks.Dispose();
         }
     }
 
@@ -172,19 +178,48 @@ public sealed class ActiveAgentStartTests
     }
 
     [Fact]
-    public async Task With_WaitForServerAtStart_a_first_turn_that_fails_fails_the_start()
+    public async Task With_WaitForServerAtStart_a_refusal_is_the_server_s_first_answer_and_the_agent_keeps_asking()
     {
         await using HoldingServer server = await HoldingServer.StartAsync(Refused);
         server.Release();
-        var time = new FakeTimeProvider();
+        var time = new WatchedClock();
         using var logs = new LogProbe();
         using IHost host = Host(server.Node, time, logs, o =>
         {
             o.WaitForServerAtStart = true;
-            o.Resilience.Config.Retry.ShouldHandle = _ => PredicateResult.False();          // one attempt: its refusal ends the turn
+            o.Resilience.Config.Retry.UseJitter = false;                                       // the loop's first delay: 2 seconds
         });
 
-        await Assert.ThrowsAsync<ZabbixServerRefusedException>(() => host.StartAsync(Cancel).WaitAsync(Guard, Cancel));
+        await host.StartAsync(Cancel).WaitAsync(Guard, Cancel);                               // a host the server doesn't know yet
+        ZabbixActiveAgentDestination agent = Destination(host);
+        await server.NextAskAsync(Cancel).WaitAsync(Guard, Cancel);
+        (string? refusal, DateTimeOffset? configured) = (agent.Status.LastRefusal, agent.Status.LastConfigured);
+        HealthCheckResult health = await HealthAsync(agent, time);
+        await time.WaitForTimerAsync(TimeSpan.FromSeconds(2), Cancel).WaitAsync(Guard, Cancel);
+        time.Advance(TimeSpan.FromSeconds(2));
+        await server.NextAskAsync(Cancel).WaitAsync(Guard, Cancel);                           // asked again on the loop's backoff
+        await host.StopAsync(Cancel);
+
+        Assert.Equal("host [edge-01] not found", refusal);
+        Assert.Null(configured);
+        Assert.Equal(HealthStatus.Degraded, health.Status);
+        Assert.Contains("no item list", health.Description, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task With_WaitForServerAtStart_no_answer_at_all_fails_the_start_when_the_pipeline_gives_up()
+    {
+        var time = new FakeTimeProvider();
+        using var logs = new LogProbe();
+        using IHost host = Host(new ZabbixServerNode("127.0.0.1", FramesTests.ClosedPort()), time, logs, o =>
+        {
+            o.WaitForServerAtStart = true;
+            o.Resilience.Config.Retry.ShouldHandle = _ => PredicateResult.False();          // one attempt: nobody takes it
+        });
+
+        Exception failure = await Assert.ThrowsAnyAsync<Exception>(() => host.StartAsync(Cancel).WaitAsync(Guard, Cancel));
+
+        Assert.True(ZabbixAgentLoop.IsExchangeFailure(failure, Cancel), failure.ToString());
     }
 
     [Fact]

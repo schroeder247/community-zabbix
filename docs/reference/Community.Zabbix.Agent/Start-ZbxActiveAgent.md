@@ -35,7 +35,7 @@ Stop-ZbxActiveAgent -Name 'web-agent'
 
 The agent asks the server's trapper which active items (type ZabbixActive) host web-01 has, answers the built-in keys (agent.ping, agent.version, agent.hostname, system.uname, and Zabbix's own keys such as vfs.fs.size and proc.num) and pushes the values, in the background of this runspace, until Stop-ZbxActiveAgent or the runspace closes. -Name is only the session's local name; -KeyRule limits the keys it answers, as on Start-ZbxPassiveAgent.
 
-### Example 2: Wait longer for the first item list, or not at all
+### Example 2: Wait longer for the server's first answer, or not at all
 
 ```powershell
 Start-ZbxActiveAgent -Name 'web-agent' -Hostname 'web-01' -Server 'zabbix.example:10051' -Timeout '2m'
@@ -45,7 +45,7 @@ $session.AgentStatus | Select-Object Name, StartedAt, LastConfigured
 Stop-ZbxActiveAgent -Name 'web-agent'
 ```
 
-The command returns once the server has sent the agent its first item list, waiting up to -Timeout (30 seconds by default); past it the agent is stopped and the command fails with an OperationTimeout error. -NoWait returns as soon as the agent runs, and AgentStatus.LastConfigured shows when the list arrives.
+The command returns once it has the server's first answer, waiting up to -Timeout (30 seconds by default) for a server it can't reach; past it the agent is stopped and the command fails with an OperationTimeout error. A refusal is an answer: for a host the server doesn't know yet the command returns with a warning, and the agent keeps asking. -NoWait returns as soon as the agent runs, and AgentStatus.LastConfigured shows when the item list arrives.
 
 ### Example 3: Watch the values arrive on the server
 
@@ -175,7 +175,7 @@ How the connection is protected (Zabbix's TLSConnect): Unencrypted, Psk or Certi
 
 ### -Timeout
 
-How long to wait for the server's first item list: Zabbix's time suffix ('30s'), seconds or a time span; 30 seconds by default. When it passes, the agent is stopped and the command ends with an OperationTimeout error. Not with -NoWait.
+How long to wait for the server's first answer: Zabbix's time suffix ('30s'), seconds or a time span; 30 seconds by default. When it passes, the agent is stopped and the command ends with an OperationTimeout error. Not with -NoWait.
 
 | | |
 | --- | --- |
@@ -190,7 +190,7 @@ How long to wait for the server's first item list: Zabbix's time suffix ('30s'),
 
 ### -NoWait
 
-Return as soon as the agent runs, without waiting for the server's first item list (the SDK's WaitForServerAtStart unset).
+Return as soon as the agent runs, without waiting for the server's first answer (the SDK's WaitForServerAtStart unset).
 
 | | |
 | --- | --- |

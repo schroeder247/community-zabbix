@@ -78,7 +78,8 @@ public sealed class ZabbixProxyOptions
 ```
 
 - When set, `StartAsync` awaits the first turn, as `StartingAsync` did before this record, and a failure of that turn fails the
-  start. The host's `StartupTimeout` and the token bound the wait.
+  start. The host's `StartupTimeout` and the token bound the wait. The wait ends with the server's first answer, a refusal
+  included: a server that doesn't know the host yet has answered.
 - The options bind from configuration (`"WaitForServerAtStart": true`), and are read once, at start.
 - A passive proxy reads no configuration at start, so the option has no effect there, and its summary says so.
 - A batch job or a test that needs the item list before it continues sets the option. A web application leaves it.

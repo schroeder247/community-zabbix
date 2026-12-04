@@ -307,10 +307,12 @@ On the server, `web-01` must have items of type "Zabbix agent (active)" with the
 - **The start.** `StartAsync` makes no call to the server and returns once the agent runs, so an application's own endpoints
   don't wait on Zabbix. The first item list is the refresh loop's first turn, asked for at once and retried like any other.
   Until it arrives, the agent's health check reports Degraded and `Status.LastConfigured` is `null`. A batch job or a test that
-  needs the list before it goes on sets `WaitForServerAtStart`: `StartAsync` then waits for the first list from each
-  destination, and a failure of that turn fails the start. The `Config` pipeline retries until the server answers, so the
-  wait ends with the server's first answer, the host's `StartupTimeout`, or the cancellation of the start's token.
-  `Start-ZbxActiveAgent` waits by default, up to `-Timeout` (30 seconds), and `-NoWait` returns at once.
+  needs the server reached before it goes on sets `WaitForServerAtStart`: `StartAsync` then waits for the server's first
+  answer from each destination. A refusal is an answer: a server that doesn't know the host yet has answered, so the start
+  returns, `Status.LastRefusal` holds what the server said, and the agent keeps asking with backoff. The `Config` pipeline
+  retries until the server answers, so the wait ends with the server's first answer, the host's `StartupTimeout`, or the
+  cancellation of the start's token. `Start-ZbxActiveAgent` waits by default, up to `-Timeout` (30 seconds), writes a
+  warning with the server's words when its first answer is a refusal, and `-NoWait` returns at once.
 - **The item list.** Every `RefreshInterval`, the agent asks for its item list. When the list changes, the new schedule replaces
   the old, and an item whose key and delay didn't change keeps its next due time. A refused request is logged (event 3201), and a
   list that can't be refreshed is kept (event 3202). Either way, the agent asks again on its `Config` pipeline, from 2 seconds
@@ -335,7 +337,7 @@ On the server, `web-01` must have items of type "Zabbix agent (active)" with the
 | `Name` | `HostName` | The agent's name in logs, metrics, and status, for an agent you construct. A builder's name takes its place. |
 | `HostMetadata` | None | What autoregistration matches on. |
 | `RefreshInterval` | 5 s | How often the item list is refreshed. Zabbix's `RefreshActiveChecks`. |
-| `WaitForServerAtStart` | `false` | Whether `StartAsync` waits for the first item list. Read once, at start. |
+| `WaitForServerAtStart` | `false` | Whether `StartAsync` waits for the server's first answer, an item list or a refusal. Read once, at start. |
 | `HeartbeatInterval` | 60 s | How often a heartbeat goes: whole seconds, 1 to 3600. Zero turns it off. |
 | `CheckTimeout` | 3 s | How long a check may take when the server doesn't say. |
 | `MaxConcurrentChecks` | 4 per processor | How many checks run at once. |

@@ -152,6 +152,32 @@ public sealed class AgentCommandsTests
     }
 
     [Fact]
+    public async Task Start_ZbxActiveAgent_takes_a_refusal_as_the_server_s_first_answer_and_warns_with_the_server_s_words()
+    {
+        FakeTrapper server = FakeTrapper.Start();
+        server.On("active checks", """{"response":"failed","info":"host [web-01] not found"}""").On("agent data", Success);
+        using Shell shell = Shell.Open();
+        shell.Context.Time = new FakeTimeProvider();                                            // never advanced: no timeout can fire
+        try
+        {
+            Run started = shell.Invoke($"Start-ZbxActiveAgent probe web-01 '127.0.0.1:{server.Port}' -Confirm:$false -PassThru");
+
+            Assert.Empty(started.Errors);
+            var session = Assert.IsType<ZabbixAgentSession>(Assert.Single(started.Output).BaseObject);
+            string warning = Assert.Single(started.Warnings);
+            Assert.Contains("first answer", warning, StringComparison.Ordinal);
+            Assert.Contains("host [web-01] not found", warning, StringComparison.Ordinal);
+            Assert.Contains("Initialize-ZbxAgentHost", warning, StringComparison.Ordinal);
+            Assert.Same(session, Assert.Single(shell.Invoke("Get-ZbxActiveAgent").Output).BaseObject);
+        }
+        finally
+        {
+            shell.Invoke("Stop-ZbxActiveAgent probe -Confirm:$false");
+            await server.DisposeAsync();
+        }
+    }
+
+    [Fact]
     public async Task Start_ZbxActiveAgent_stopped_while_it_waits_keeps_no_session()
     {
         FakeTrapper server = FakeTrapper.Start();

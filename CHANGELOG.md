@@ -1143,6 +1143,11 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   `ZabbixNotFoundException(string, ulong)` are public, and check their arguments for null. Conformance tests hold that every
   public exception's get-only data has a public constructor that sets it, and that every type a client returns can be
   created by public code.
+- **A waiting start ends with the server's first answer, a refusal included.** With `WaitForServerAtStart`, `StartAsync`
+  returns when the server answers the first `active checks`, with an item list or a refusal such as "host not found": the
+  server was reached, the agent keeps asking with backoff, and the new `ZabbixComponentStatus.LastRefusal` holds what the
+  server said. Only no answer at all keeps the start waiting. `Start-ZbxActiveAgent` likewise returns its session for a host
+  the server doesn't know yet, with a warning in the server's words that names `Initialize-ZbxAgentHost`.
 
 ### Known limitations
 

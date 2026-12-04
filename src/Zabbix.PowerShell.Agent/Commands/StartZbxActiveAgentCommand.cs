@@ -19,11 +19,14 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// <c>-Tls</c>, chooses when both are given).
 /// </para>
 /// <para type="description">
-/// The command returns once the server has sent the first item list, so the next line of a script finds the agent
-/// collecting. It asks again with backoff for up to <c>-Timeout</c> (30 seconds by default); when the server hasn't
-/// answered by then, or you press Ctrl+C, the agent is stopped and no session is kept, and a timeout ends the command with
-/// an OperationTimeout error. Pass <c>-NoWait</c> to return as soon as the agent runs: it asks for the list in the background, and
-/// the session's <c>AgentStatus.LastConfigured</c> (<c>Get-ZbxActiveAgent</c>) says when it arrived.
+/// The command returns once it has the server's first answer, so the next line of a script finds the agent connected.
+/// The answer is the item list, or a refusal: a server that doesn't know the host yet has answered, so the command returns
+/// the session, writes a warning with the server's words, and the agent keeps asking until the host exists
+/// (<c>Initialize-ZbxAgentHost</c> creates it). When the server can't be reached it asks again with backoff for up to
+/// <c>-Timeout</c> (30 seconds by default); when there is still no answer, or you press Ctrl+C, the agent is stopped and no
+/// session is kept, and a timeout ends the command with an OperationTimeout error. Pass <c>-NoWait</c> to return as soon
+/// as the agent runs: it asks for the list in the background, and the session's <c>AgentStatus.LastConfigured</c>
+/// (<c>Get-ZbxActiveAgent</c>) says when it arrived.
 /// </para>
 /// </summary>
 /// <remarks>
@@ -70,7 +73,7 @@ public sealed class StartZbxActiveAgentCommand : ZabbixAgentSessionCommand
     public ZabbixTlsConnectMode? Tls { get; set; }
 
     /// <summary>
-    /// How long to wait for the server's first item list: Zabbix's time suffix (<c>'30s'</c>), seconds or a time span; 30
+    /// How long to wait for the server's first answer: Zabbix's time suffix (<c>'30s'</c>), seconds or a time span; 30
     /// seconds by default. When it passes, the agent is stopped and the command ends with an OperationTimeout error. Not with
     /// <c>-NoWait</c>.
     /// </summary>
@@ -79,7 +82,7 @@ public sealed class StartZbxActiveAgentCommand : ZabbixAgentSessionCommand
     public TimeSpan Timeout { get; set; } = TimeSpan.FromSeconds(30);
 
     /// <summary>
-    /// Return as soon as the agent runs, without waiting for the server's first item list (the SDK's
+    /// Return as soon as the agent runs, without waiting for the server's first answer (the SDK's
     /// <c>WaitForServerAtStart</c> unset).
     /// </summary>
     [Parameter(ParameterSetName = ParameterSets.NoWait, Mandatory = true)]
@@ -142,7 +145,7 @@ public sealed class StartZbxActiveAgentCommand : ZabbixAgentSessionCommand
         {
             ThrowTerminatingError(new ErrorRecord(
                 new TimeoutException(string.Create(System.Globalization.CultureInfo.InvariantCulture,
-                    $"the server '{Server}' sent no item list within {Timeout.TotalSeconds:0.###} seconds, so the agent was stopped: pass -Timeout to wait longer, or -NoWait to start without waiting")),
+                    $"the server '{Server}' did not answer within {Timeout.TotalSeconds:0.###} seconds (no first answer, not even a refusal), so the agent was stopped: pass -Timeout to wait longer, or -NoWait to start without waiting")),
                 "ZabbixAgentStartTimeout", ErrorCategory.OperationTimeout, Name));
             return;
         }
@@ -152,6 +155,9 @@ public sealed class StartZbxActiveAgentCommand : ZabbixAgentSessionCommand
             WriteError(new ErrorRecord(new InvalidOperationException($"an agent session named '{Name}' is already running"), "ZabbixAgentNameInUse", ErrorCategory.ResourceExists, Name));
             return;
         }
+        // A refusal was the server's first answer: the session runs and keeps asking, and the server's words say why.
+        if (session?.AgentStatus is { LastConfigured: null, LastRefusal: { } refusal })
+            WriteWarning($"the server's first answer, from '{Server}' for host '{HostName}', was a refusal: {refusal}. The agent keeps asking; if the host doesn't exist yet, Initialize-ZbxAgentHost -Session '{Name}' creates it with the agent's items.");
         if (session is not null && PassThru) WriteObject(session);
     }
 

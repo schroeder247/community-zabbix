@@ -522,3 +522,4 @@ static Community.Zabbix.ZabbixPushAgentHostApplicationBuilderExtensions.Bind<TBu
 Community.Zabbix.ZabbixActiveAgentOptions.WaitForServerAtStart.get -> bool
 Community.Zabbix.ZabbixActiveAgentOptions.WaitForServerAtStart.set -> void
 Community.Zabbix.ZabbixComponentStatus.LastConfigured.get -> System.DateTimeOffset?
+Community.Zabbix.ZabbixComponentStatus.LastRefusal.get -> string?
