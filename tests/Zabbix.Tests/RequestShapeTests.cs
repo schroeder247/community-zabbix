@@ -497,7 +497,10 @@ public sealed class RequestShapeTests
 
     // ----- the reflection beneath the rules -----------------------------------------------------------------------------
 
-    private static IEnumerable<Type> Records() => ApiModel.GetExportedTypes().Where(type => type is { IsClass: true, IsAbstract: false } && type.GetMethod("<Clone>$") is not null);
+    // The generated records. The catalogue's two hand-written records are built by their required members alone, with no
+    // constructor that takes them, so the catalogue can gain a fact without a break (ADR 0018 section 3).
+    private static IEnumerable<Type> Records() => ApiModel.GetExportedTypes().Where(type => type is { IsClass: true, IsAbstract: false } && type.GetMethod("<Clone>$") is not null
+        && type != typeof(ZabbixApiField) && type != typeof(ZabbixApiMethodInfo));
 
     private static IEnumerable<PropertyInfo> RequiredMembers(Type record)
         => record.GetProperties(BindingFlags.Public | BindingFlags.Instance).Where(property => property.IsDefined(typeof(RequiredMemberAttribute)));

@@ -110,10 +110,13 @@ public sealed class AdversarialApiTests
     [InlineData("D9")]
     public void A_format_the_sdk_s_values_do_not_know_is_a_format_exception(string format)
     {
-        IFormattable[] values = [new ZabbixClock(1, 2), ZabbixComponentVersion.Parse("7.0.1", null), ZabbixItemKey.Parse("agent.ping"), new ZabbixServerNode("zbx", 10051)];
+        IFormattable key = ZabbixItemKey.Parse("agent.ping");
+        IFormattable[] general = [new ZabbixClock(1, 2), ZabbixComponentVersion.Parse("7.0.1", null), new ZabbixServerNode("zbx", 10051)];
+        IFormattable[] values = [.. general, key];
 
         Assert.All(values, value => Assert.Throws<FormatException>(() => value.ToString(format, null)));
-        Assert.All(values, value => Assert.Equal(value.ToString(), value.ToString("G", null)));
+        Assert.All(general, value => Assert.Equal(value.ToString(), value.ToString("G", null)));
+        Assert.Throws<FormatException>(() => key.ToString("G", null));     // a text value takes the empty format alone, as IPAddress does (ADR 0018)
         Assert.All(values, value => Assert.Equal(value.ToString(), $"{value}"));
     }
 
