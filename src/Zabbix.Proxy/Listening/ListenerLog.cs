@@ -119,4 +119,8 @@ internal static partial class ListenerLog
     /// <summary>A connector POST was refused by the endpoint's admission (a missing or wrong token, a peer outside the list); answered 401 or 403.</summary>
     [LoggerMessage(EventId = 6303, Level = LogLevel.Warning, Message = "Connector refused a request from {Peer}: {Reason}")]
     public static partial void ConnectorRefused(ILogger logger, IPAddress peer, string reason);
+
+    /// <summary>A connector endpoint's handler threw while it took a body's records; the server was answered 503 and sends the whole body again.</summary>
+    [LoggerMessage(EventId = 6304, Level = LogLevel.Warning, Message = "Connector handler failed on {Count} record(s); answered 503, the server re-sends the whole body")]
+    public static partial void ConnectorHandlerFailed(ILogger logger, Exception exception, int count);
 }

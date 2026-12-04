@@ -230,6 +230,38 @@ public sealed class HealthCheckTests
     }
 
     [Fact]
+    public async Task A_failing_agent_check_reports_the_failure_status_its_registration_names()
+    {
+        var status = new ZabbixComponentStatus("edge");
+        status.Faulted("send", new InvalidOperationException("the loop broke"));
+        var check = new ZabbixComponentHealthCheck(status, new FakeTimeProvider());
+        var context = new HealthCheckContext { Registration = new HealthCheckRegistration("edge", check, HealthStatus.Degraded, tags: null) };
+
+        HealthCheckResult reported = await check.CheckHealthAsync(context, TestContext.Current.CancellationToken);
+        HealthCheckResult unregistered = await check.CheckHealthAsync(Context, TestContext.Current.CancellationToken);
+
+        Assert.Equal(HealthStatus.Degraded, reported.Status);
+        Assert.IsType<InvalidOperationException>(reported.Exception);
+        Assert.Equal(HealthStatus.Unhealthy, unregistered.Status);                              // no registration: the default
+    }
+
+    [Fact]
+    public async Task A_stopped_passive_proxy_reports_the_failure_status_its_registration_names()
+    {
+        var services = new ServiceCollection();
+        services.AddZabbixPassiveProxy("proxy-dmz").WithVersion("7.4").WithTrapper(0, o => o.Address = "127.0.0.1").AllowPeer(IPAddress.Loopback);
+        services.AddHealthChecks().AddZabbixPassiveProxy("proxy-dmz", failureStatus: HealthStatus.Degraded);
+        using ServiceProvider provider = services.BuildValidated();
+        ZabbixPassiveProxy proxy = provider.GetRequiredKeyedService<ZabbixPassiveProxy>("proxy-dmz");
+        await proxy.StartAsync(TestContext.Current.CancellationToken);
+        await proxy.StopAsync(TestContext.Current.CancellationToken);
+
+        HealthReportEntry stopped = (await provider.GetRequiredService<HealthCheckService>().CheckHealthAsync(TestContext.Current.CancellationToken)).Entries["zabbix-passive-proxy-proxy-dmz"];
+
+        Assert.Equal(HealthStatus.Degraded, stopped.Status);
+    }
+
+    [Fact]
     public void A_check_s_arguments_and_thresholds_are_checked_where_they_are_set()
     {
         IHealthChecksBuilder checks = new ServiceCollection().AddHealthChecks();

@@ -1,6 +1,7 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.Diagnostics.CodeAnalysis;
+using Community.Zabbix.Hosting;
 using Community.Zabbix.Proxy;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -42,6 +43,23 @@ public static class ZabbixPassiveProxyBuilderExtensions
             ArgumentNullException.ThrowIfNull(handler);
             builder.Services.Configure<ZabbixProxyOptions>(builder.Name, options => options.ConfigurationHandler = handler);
             return builder;
+        }
+
+        /// <summary>
+        /// Shows each configuration the server pushes to <paramref name="handler"/>, which takes a service from the proxy's
+        /// container, resolved for each push in a scope of its own that ends when the handler returns; otherwise as
+        /// <c>OnConfiguration(handler)</c>. A later <c>OnConfiguration</c> replaces it.
+        /// </summary>
+        /// <typeparam name="TService">The service the handler takes.</typeparam>
+        /// <param name="handler">Takes the service, the configuration pushed and the one held, and answers whether to take it.</param>
+        /// <returns>The builder.</returns>
+        /// <exception cref="ArgumentNullException"><paramref name="handler"/> is <see langword="null"/>.</exception>
+        public TBuilder OnConfiguration<TService>(Func<TService, ZabbixProxyConfiguration, ZabbixProxyConfiguration, CancellationToken, ValueTask<ZabbixProxyConfigurationVerdict>> handler)
+            where TService : notnull
+        {
+            ArgumentNullException.ThrowIfNull(handler);
+            return builder.WithServices<TBuilder, TService>("OnConfiguration", (options, services) => options.ConfigurationHandler = (incoming, held, cancellationToken)
+                => ZabbixServiceDelegates.ReadAsync<TService, ZabbixProxyConfigurationVerdict>(services, (service, token) => handler(service, incoming, held, token), cancellationToken));
         }
     }
 }

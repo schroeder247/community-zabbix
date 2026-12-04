@@ -58,6 +58,12 @@ internal sealed class ZabbixProxyTelemetry : ZabbixLayerTelemetry
     /// </summary>
     public const string Invalid = "invalid";
 
+    /// <summary>The span's tag for the configuration revision an exchange ended on.</summary>
+    public const string RevisionTag = "zabbix.proxy.config_revision";
+
+    /// <summary>The span's tag for how many history values a page carried; not <see cref="ValuesInstrument"/>, an instrument's name.</summary>
+    public const string PageValuesTag = "zabbix.proxy.page.values";
+
     /// <summary>The tag that names the <c>proxy data</c> kind a record travels as.</summary>
     public const string KindTag = "zabbix.proxy.kind";
 
@@ -104,7 +110,7 @@ internal sealed class ZabbixProxyTelemetry : ZabbixLayerTelemetry
     /// <param name="peer">The server, when known.</param>
     /// <returns>The operation.</returns>
     internal ZabbixOperation StartConfig(string proxy, bool passive, EndPoint? peer = null)
-        => Start(ConfigSpan, passive ? ActivityKind.Server : ActivityKind.Client, Tags(proxy, "config", passive, peer));
+        => Start(ConfigSpan, passive ? ActivityKind.Server : ActivityKind.Client, Tags(proxy, "config", passive), Peer(peer));
 
     /// <summary>Opens a history page.</summary>
     /// <param name="proxy">The proxy's name.</param>
@@ -112,14 +118,24 @@ internal sealed class ZabbixProxyTelemetry : ZabbixLayerTelemetry
     /// <param name="peer">The server, when known.</param>
     /// <returns>The operation.</returns>
     internal ZabbixOperation StartData(string proxy, bool passive, EndPoint? peer = null)
-        => Start(DataSpan, passive ? ActivityKind.Server : ActivityKind.Client, Tags(proxy, "data", passive, peer));
+        => Start(DataSpan, passive ? ActivityKind.Server : ActivityKind.Client, Tags(proxy, "data", passive), Peer(peer));
 
     /// <summary>Opens a passive proxy's <c>proxy tasks</c> pull.</summary>
     /// <param name="proxy">The proxy's name.</param>
     /// <param name="peer">The server, when known.</param>
     /// <returns>The operation.</returns>
     internal ZabbixOperation StartTasks(string proxy, EndPoint? peer)
-        => Start(TasksSpan, ActivityKind.Server, Tags(proxy, "tasks", passive: true, peer));
+        => Start(TasksSpan, ActivityKind.Server, Tags(proxy, "tasks", passive: true), Peer(peer));
+
+    /// <summary>The span's tag for the configuration revision an exchange ended on; on the span only, as each revision would be a new series.</summary>
+    /// <param name="revision">The revision.</param>
+    /// <returns>The tag.</returns>
+    internal static TagList Revision(long revision) => new() { { RevisionTag, revision } };
+
+    /// <summary>The span's tag for how many values a page carried; on the span only, as each count would be a new series.</summary>
+    /// <param name="values">The count.</param>
+    /// <returns>The tag.</returns>
+    internal static TagList PageValues(long values) => new() { { PageValuesTag, values } };
 
     /// <summary>Counts records by outcome and kind.</summary>
     /// <param name="proxy">The proxy's name.</param>
@@ -131,13 +147,17 @@ internal sealed class ZabbixProxyTelemetry : ZabbixLayerTelemetry
         if (count > 0) _values.Add(count, new TagList { { "zabbix.proxy.name", proxy }, { "zabbix.proxy.outcome", outcome }, { KindTag, kind } });
     }
 
-    private static TagList Tags(string proxy, string operation, bool passive, EndPoint? peer)
+    private static TagList Tags(string proxy, string operation, bool passive)
+        => new() { { "zabbix.proxy.name", proxy }, { "zabbix.proxy.operation", operation }, { "zabbix.proxy.mode", passive ? "passive" : "active" } };
+
+    private static TagList Peer(EndPoint? peer)
     {
-        var tags = new TagList { { "zabbix.proxy.name", proxy }, { "zabbix.proxy.operation", operation }, { "zabbix.proxy.mode", passive ? "passive" : "active" } };
+        // The Zabbix server is the TCP client of a passive proxy, so the peer is named by the socket (semconv
+        // network.peer.*), not server.* (which on a server span names this side). The span only: the port is the server's
+        // ephemeral one, new on each connection, so on the duration histogram it would make a series per connection.
+        TagList tags = default;
         if (peer is IPEndPoint address)
         {
-            // The Zabbix server is the TCP client of a passive proxy, so the peer is named by the socket (semconv
-            // network.peer.*), not server.* (which on a server span names this side).
             tags.Add("network.peer.address", address.Address.ToString());
             tags.Add("network.peer.port", address.Port);
         }

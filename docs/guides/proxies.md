@@ -194,6 +194,39 @@ await using ZabbixActiveProxy proxy = ZabbixActiveProxy.CreateBuilder("proxy-01"
 A later `OnTask`, `OnConfiguration`, `OnStatistics`, or `OnQueue` replaces an earlier one, and each `AddProvider` adds one. A proxy's handlers are set when
 it's built.
 
+### Take a service in a handler
+
+Each of these verbs also takes a delegate whose first parameter is a service from the proxy's container. The service is resolved
+for each call in a scope of its own, which ends when the handler returns, so a scoped service such as a `DbContext` works:
+
+```csharp
+using System.Net;
+using Community.Zabbix.Proxy;
+
+HostApplicationBuilder builder = Host.CreateApplicationBuilder(args);
+builder.Services.AddScoped<ITaskRunner, TaskRunner>();
+builder.Services.AddZabbixActiveProxy("proxy-01")
+    .WithServer("zbx-server-01")
+    .AllowPeer(IPNetwork.Parse("10.0.0.0/8"))
+    .OnTask((ITaskRunner runner, ZabbixProxyTask task, CancellationToken cancellationToken) => runner.RunAsync(task, cancellationToken));
+await builder.Build().RunAsync();
+
+interface ITaskRunner
+{
+    ValueTask<ZabbixProxyTaskResult?> RunAsync(ZabbixProxyTask task, CancellationToken cancellationToken);
+}
+
+sealed class TaskRunner : ITaskRunner
+{
+    public ValueTask<ZabbixProxyTaskResult?> RunAsync(ZabbixProxyTask task, CancellationToken cancellationToken)
+        => ValueTask.FromResult<ZabbixProxyTaskResult?>(null);
+}
+```
+
+- Write the service's type on the lambda's first parameter, and the compiler infers it.
+- A service the container doesn't have fails the start, with an `InvalidOperationException` that names the service and the verb.
+- The same forms are on `CreateBuilder`'s builder, whose `Services` is the proxy's own container.
+
 A provider's history rows go with their `Sequence` while it rises above every id the proxy has sent in its session, and with the
 next id otherwise. The server drops a row whose id isn't above the last one it took in the session, and still answers `success`,
 so whatever ids a provider gives, none of its values or the proxy's own is lost. A page sent again because its exchange failed

@@ -30,6 +30,18 @@ internal static class ZabbixServiceDelegates
             throw new InvalidOperationException($"The item '{keyName}' reads the service {service.Name}, which the agent's container doesn't have: register it in the builder's Services.");
     }
 
+    /// <summary>Refuses a service the container doesn't have when a handler that takes it is set up, naming the verb that took it.</summary>
+    /// <typeparam name="TService">The service the handler takes.</typeparam>
+    /// <param name="provider">The container.</param>
+    /// <param name="verb">The verb the handler was given to: <c>OnTask</c>.</param>
+    /// <exception cref="InvalidOperationException">The container has no <typeparamref name="TService"/>.</exception>
+    public static void RequireFor<TService>(IServiceProvider provider, string verb)
+        where TService : notnull
+    {
+        if (provider.GetService<IServiceProviderIsService>() is { } services && !services.IsService(typeof(TService)))
+            throw new InvalidOperationException($"The handler given to {verb} takes the service {typeof(TService).Name}, which the container doesn't have: register it in the container's services.");
+    }
+
     /// <summary>
     /// Reads a value from the service, in a scope of its own that ends asynchronously: Microsoft's container refuses to end a
     /// scope synchronously over a service that only implements <see cref="IAsyncDisposable"/>.

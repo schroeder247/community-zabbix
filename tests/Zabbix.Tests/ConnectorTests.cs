@@ -9,6 +9,9 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Hosting.Server;
 using Microsoft.AspNetCore.Hosting.Server.Features;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Testing;
@@ -211,6 +214,190 @@ public sealed class ConnectorTests
 
             Assert.Equal(HttpStatusCode.Forbidden, refused.StatusCode);
             Assert.False(sink.Reader.TryRead(out _));
+            await app.StopAsync(TestContext.Current.CancellationToken);
+        }
+    }
+
+    // ----- the endpoint over AddZabbixConnector's named, reloadable options -------------------------------------------------
+
+    private static async Task<(WebApplication App, Uri Endpoint, FakeLogCollector Logs)> HostAsync(Action<WebApplicationBuilder> register, Func<WebApplication, ZabbixConnectorEndpointConventionBuilder> map)
+    {
+        var logs = new FakeLogCollector();
+        WebApplicationBuilder builder = WebApplication.CreateSlimBuilder();
+        builder.WebHost.UseUrls("http://127.0.0.1:0");
+        builder.Logging.ClearProviders();
+        builder.Services.AddSingleton<ILoggerProvider>(_ => new FakeLoggerProvider(logs));
+        register(builder);
+        WebApplication app = builder.Build();
+        map(app);
+        await app.StartAsync();
+        string address = app.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!.Addresses.First();
+        return (app, new Uri(address + "/zabbix/connector"), logs);
+    }
+
+    private static HttpRequestMessage Post(Uri endpoint, string? token)
+    {
+        var request = new HttpRequestMessage(HttpMethod.Post, endpoint) { Content = new StringContent(Lines, Encoding.UTF8, "application/x-ndjson") };
+        if (token is not null) request.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
+        return request;
+    }
+
+    [Fact]
+    public void Mapping_without_AddZabbixConnector_throws_naming_it()
+    {
+        WebApplication app = WebApplication.CreateSlimBuilder().Build();
+        Channel<ZabbixConnectorRecord> sink = Channel.CreateUnbounded<ZabbixConnectorRecord>();
+
+        InvalidOperationException missing = Assert.Throws<InvalidOperationException>(() => app.MapZabbixConnector("/zabbix/connector", sink.Writer));
+        InvalidOperationException unnamed = Assert.Throws<InvalidOperationException>(() => app.MapZabbixConnector("/zabbix/connector", "audit", (_, _) => ValueTask.CompletedTask));
+
+        Assert.Contains("AddZabbixConnector", missing.Message, StringComparison.Ordinal);
+        Assert.Contains("AddZabbixConnector", unnamed.Message, StringComparison.Ordinal);
+        Assert.Contains("audit", unnamed.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Options_that_name_no_admission_rule_are_refused_at_mapping()
+    {
+        WebApplicationBuilder builder = WebApplication.CreateSlimBuilder();
+        builder.Services.AddZabbixConnector(_ => { });
+        WebApplication app = builder.Build();
+
+        Assert.Throws<Microsoft.Extensions.Options.OptionsValidationException>(() => app.MapZabbixConnector("/zabbix/connector", Channel.CreateUnbounded<ZabbixConnectorRecord>().Writer));
+    }
+
+    [Fact]
+    public void The_endpoint_s_builder_is_sealed_takes_the_application_s_conventions_and_stays_out_of_the_api_description()
+    {
+        WebApplicationBuilder builder = WebApplication.CreateSlimBuilder();
+        builder.Services.AddZabbixConnector(options => options.AllowAnonymous = true);
+        WebApplication app = builder.Build();
+
+        ZabbixConnectorEndpointConventionBuilder mapped = app.MapZabbixConnector("/zabbix/connector", Channel.CreateUnbounded<ZabbixConnectorRecord>().Writer)
+            .RequireAuthorization()
+            .WithName("zabbix-connector");
+        Endpoint endpoint = Assert.Single(((IEndpointRouteBuilder)app).DataSources.SelectMany(source => source.Endpoints));
+
+        Assert.True(typeof(ZabbixConnectorEndpointConventionBuilder).IsSealed);
+        Assert.NotNull(mapped);
+        Assert.NotNull(endpoint.Metadata.GetMetadata<Microsoft.AspNetCore.Authorization.IAuthorizeData>());
+        Assert.True(endpoint.Metadata.GetMetadata<IExcludeFromDescriptionMetadata>()?.ExcludeFromDescription);
+        Assert.Equal("Community.Zabbix", typeof(ZabbixConnectorEndpointRouteBuilderExtensions).Namespace);
+    }
+
+    [Fact]
+    public async Task A_handler_is_answered_200_once_it_returns_and_503_when_it_throws()
+    {
+        var taken = new List<ZabbixConnectorRecord>();
+        bool fail = false;
+        (WebApplication app, Uri endpoint, FakeLogCollector logs) = await HostAsync(
+            builder => builder.Services.AddZabbixConnector(options => options.AllowAnonymous = true),
+            app => app.MapZabbixConnector("/zabbix/connector", async (records, cancellationToken) =>
+            {
+                await Task.Yield();
+                if (fail) throw new InvalidOperationException("the application's own fault");
+                taken.AddRange(records);
+            }));
+        await using (app)
+        {
+            using var http = new HttpClient();
+
+            using HttpRequestMessage first = Post(endpoint, token: null);
+            using HttpResponseMessage ok = await http.SendAsync(first, TestContext.Current.CancellationToken);
+            int afterOk = taken.Count;
+            fail = true;
+            using HttpRequestMessage second = Post(endpoint, token: null);
+            using HttpResponseMessage failed = await http.SendAsync(second, TestContext.Current.CancellationToken);
+
+            Assert.Equal(HttpStatusCode.OK, ok.StatusCode);
+            Assert.Equal(2, afterOk);                                                             // every record was taken before the 200
+            Assert.Equal(HttpStatusCode.ServiceUnavailable, failed.StatusCode);
+            using JsonDocument error = JsonDocument.Parse(await failed.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+            Assert.True(error.RootElement.TryGetProperty("error", out _));
+            Assert.DoesNotContain("own fault", error.RootElement.GetProperty("error").GetString(), StringComparison.Ordinal);
+            Assert.Equal(LogLevel.Warning, Assert.Single(logs.GetSnapshot(), record => record.Id.Id == 6304).Level);
+            await app.StopAsync(TestContext.Current.CancellationToken);
+        }
+    }
+
+    private sealed class Inbox : IAsyncDisposable
+    {
+        public static int Disposed;
+
+        public List<ZabbixConnectorRecord> Records { get; } = [];
+
+        public ValueTask DisposeAsync()
+        {
+            Interlocked.Increment(ref Disposed);
+            return ValueTask.CompletedTask;
+        }
+    }
+
+    [Fact]
+    public async Task A_handler_takes_a_service_from_the_request_s_scope()
+    {
+        var seen = new List<Inbox>();
+        int disposedBefore = Volatile.Read(ref Inbox.Disposed);
+        (WebApplication app, Uri endpoint, _) = await HostAsync(
+            builder => builder.Services.AddScoped<Inbox>().AddZabbixConnector("audit", options => options.AllowAnonymous = true),
+            app => app.MapZabbixConnector("/zabbix/connector", "audit", (Inbox inbox, IReadOnlyList<ZabbixConnectorRecord> records, CancellationToken _) =>
+            {
+                inbox.Records.AddRange(records);
+                lock (seen) seen.Add(inbox);
+                return ValueTask.CompletedTask;
+            }));
+        await using (app)
+        {
+            using var http = new HttpClient();
+            using HttpRequestMessage first = Post(endpoint, token: null);
+            using HttpRequestMessage second = Post(endpoint, token: null);
+
+            using HttpResponseMessage one = await http.SendAsync(first, TestContext.Current.CancellationToken);
+            using HttpResponseMessage two = await http.SendAsync(second, TestContext.Current.CancellationToken);
+
+            Assert.Equal((HttpStatusCode.OK, HttpStatusCode.OK), (one.StatusCode, two.StatusCode));
+            Assert.Equal(2, seen.Distinct().Count());                                            // a scope per request
+            Assert.All(seen, inbox => Assert.Equal(2, inbox.Records.Count));
+            Assert.True(Volatile.Read(ref Inbox.Disposed) - disposedBefore >= 2);
+            await app.StopAsync(TestContext.Current.CancellationToken);
+        }
+    }
+
+    [Fact]
+    public void A_handler_s_service_the_container_lacks_is_refused_at_mapping()
+    {
+        WebApplicationBuilder builder = WebApplication.CreateSlimBuilder();
+        builder.Services.AddZabbixConnector(options => options.AllowAnonymous = true);
+        WebApplication app = builder.Build();
+
+        InvalidOperationException refused = Assert.Throws<InvalidOperationException>(() => app.MapZabbixConnector("/zabbix/connector", (Inbox inbox, IReadOnlyList<ZabbixConnectorRecord> records, CancellationToken _) => ValueTask.CompletedTask));
+
+        Assert.Contains(nameof(Inbox), refused.Message, StringComparison.Ordinal);
+        Assert.Contains("MapZabbixConnector", refused.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Reloading_the_section_changes_the_accepted_token_with_no_restart()
+    {
+        Channel<ZabbixConnectorRecord> sink = Channel.CreateUnbounded<ZabbixConnectorRecord>();
+        IConfigurationRoot configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { ["Zabbix:Connector:BearerToken"] = "first-token" }).Build();
+        (WebApplication app, Uri endpoint, _) = await HostAsync(
+            builder => builder.Services.AddZabbixConnector(configuration.GetSection("Zabbix:Connector")),
+            app => app.MapZabbixConnector("/zabbix/connector", sink.Writer));
+        await using (app)
+        {
+            using var http = new HttpClient();
+            using HttpRequestMessage before = Post(endpoint, "first-token");
+            using HttpResponseMessage accepted = await http.SendAsync(before, TestContext.Current.CancellationToken);
+
+            configuration["Zabbix:Connector:BearerToken"] = "second-token";
+            configuration.Reload();
+            using HttpRequestMessage stale = Post(endpoint, "first-token");
+            using HttpRequestMessage rotated = Post(endpoint, "second-token");
+            using HttpResponseMessage refused = await http.SendAsync(stale, TestContext.Current.CancellationToken);
+            using HttpResponseMessage taken = await http.SendAsync(rotated, TestContext.Current.CancellationToken);
+
+            Assert.Equal((HttpStatusCode.OK, HttpStatusCode.Unauthorized, HttpStatusCode.OK), (accepted.StatusCode, refused.StatusCode, taken.StatusCode));
             await app.StopAsync(TestContext.Current.CancellationToken);
         }
     }

@@ -110,6 +110,7 @@
 6301	Community.Zabbix.Proxy	Warning	ConnectorLineRejected
 6302	Community.Zabbix.Proxy	Warning	ConnectorSinkClosed
 6303	Community.Zabbix.Proxy	Warning	ConnectorRefused
+6304	Community.Zabbix.Proxy	Warning	ConnectorHandlerFailed
 7000	Community.Zabbix.Proxy	Information	ProxyConfigReceived
 7001	Community.Zabbix.Proxy	Warning	ProxyConfigPullFailed
 7002	Community.Zabbix.Proxy	Warning	ProxyConfigRefused

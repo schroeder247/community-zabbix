@@ -6,7 +6,8 @@ namespace Community.Zabbix.Listening;
 
 /// <summary>
 /// The health of a component that answers only while it listens, a passive agent or a passive proxy: healthy while its
-/// listener accepts, degraded before it starts, and unhealthy when it stopped listening.
+/// listener accepts, degraded before it starts, and unhealthy, or the failure status its registration names, when it stopped
+/// listening.
 /// </summary>
 /// <param name="name">The component's name.</param>
 /// <param name="role">What it is, for the message: <c>agent</c> or <c>proxy</c>.</param>
@@ -18,6 +19,6 @@ internal sealed class ZabbixListenerHealthCheck(string name, string role, Func<Z
         {
             null => HealthCheckResult.Degraded($"{name}: the {role} has not started"),
             { IsAccepting: true } listening => HealthCheckResult.Healthy($"{name}: listening on {listening.LocalEndPoint}, {listening.InFlight} connection(s) in flight"),
-            _ => HealthCheckResult.Unhealthy($"{name}: the {role} isn't listening"),
+            _ => new HealthCheckResult(context?.Registration?.FailureStatus ?? HealthStatus.Unhealthy, $"{name}: the {role} isn't listening"),
         });
 }

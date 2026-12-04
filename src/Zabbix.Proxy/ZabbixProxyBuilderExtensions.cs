@@ -3,6 +3,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Net;
+using Community.Zabbix.Hosting;
 using Community.Zabbix.Proxy;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -119,6 +120,23 @@ public static class ZabbixProxyBuilderExtensions
         }
 
         /// <summary>
+        /// Adds a provider of the proxy's own values that takes a service from the proxy's container, resolved for each upload
+        /// in a scope of its own that ends when the provider returns; otherwise as <c>AddProvider(provider)</c>.
+        /// </summary>
+        /// <typeparam name="TService">The service the provider takes.</typeparam>
+        /// <param name="provider">Answers a page for the configuration held, or <see langword="null"/> for nothing this turn:
+        /// <c>(OrdersDb db, ZabbixProxyConfiguration configuration, CancellationToken ct) =&gt; db.PageAsync(configuration, ct)</c>.</param>
+        /// <returns>The builder.</returns>
+        /// <exception cref="ArgumentNullException"><paramref name="provider"/> is <see langword="null"/>.</exception>
+        public TBuilder AddProvider<TService>(Func<TService, ZabbixProxyConfiguration, CancellationToken, ValueTask<ZabbixProxyDataPage?>> provider)
+            where TService : notnull
+        {
+            ArgumentNullException.ThrowIfNull(provider);
+            return builder.WithServices<TBuilder, TService>("AddProvider", (options, services) => options.Providers.Add((configuration, cancellationToken)
+                => ZabbixServiceDelegates.ReadAsync<TService, ZabbixProxyDataPage?>(services, (service, token) => provider(service, configuration, token), cancellationToken)));
+        }
+
+        /// <summary>
         /// Runs each task the server hands back, a remote command among them, with <paramref name="handler"/>, and uploads the
         /// result it returns, or nothing when it returns <see langword="null"/>: a check-now task has no result in Zabbix's
         /// protocol. Without it, the proxy logs a task and leaves it unrun. A handler that throws is logged, and a remote
@@ -134,6 +152,24 @@ public static class ZabbixProxyBuilderExtensions
             ArgumentNullException.ThrowIfNull(handler);
             builder.Services.Configure<ZabbixProxyOptions>(builder.Name, options => options.TaskHandler = handler);
             return builder;
+        }
+
+        /// <summary>
+        /// Runs each task the server hands back with <paramref name="handler"/>, which takes a service from the proxy's
+        /// container, resolved for each task in a scope of its own that ends when the handler returns; otherwise as
+        /// <c>OnTask(handler)</c>. A later <c>OnTask</c> replaces it.
+        /// </summary>
+        /// <typeparam name="TService">The service the handler takes.</typeparam>
+        /// <param name="handler">Runs one task and returns its result, or <see langword="null"/> for a task that has none:
+        /// <c>(ITaskRunner runner, ZabbixProxyTask task, CancellationToken ct) =&gt; runner.RunAsync(task, ct)</c>.</param>
+        /// <returns>The builder.</returns>
+        /// <exception cref="ArgumentNullException"><paramref name="handler"/> is <see langword="null"/>.</exception>
+        public TBuilder OnTask<TService>(Func<TService, ZabbixProxyTask, CancellationToken, ValueTask<ZabbixProxyTaskResult?>> handler)
+            where TService : notnull
+        {
+            ArgumentNullException.ThrowIfNull(handler);
+            return builder.WithServices<TBuilder, TService>("OnTask", (options, services) => options.TaskHandler = (task, cancellationToken)
+                => ZabbixServiceDelegates.ReadAsync<TService, ZabbixProxyTaskResult?>(services, (service, token) => handler(service, task, token), cancellationToken));
         }
 
         /// <summary>
@@ -155,6 +191,23 @@ public static class ZabbixProxyBuilderExtensions
         }
 
         /// <summary>
+        /// Answers the <c>zabbix.stats</c> requests with the statistics <paramref name="handler"/> returns, which takes a service
+        /// from the proxy's container, resolved for each request in a scope of its own that ends when the handler returns;
+        /// otherwise as <c>OnStatistics(handler)</c>. A later <c>OnStatistics</c> replaces it.
+        /// </summary>
+        /// <typeparam name="TService">The service the handler takes.</typeparam>
+        /// <param name="handler">Takes the service and the request, and answers the proxy's statistics.</param>
+        /// <returns>The builder.</returns>
+        /// <exception cref="ArgumentNullException"><paramref name="handler"/> is <see langword="null"/>.</exception>
+        public TBuilder OnStatistics<TService>(Func<TService, ZabbixProxyStatisticsRequest, CancellationToken, ValueTask<ZabbixServerStatistics?>> handler)
+            where TService : notnull
+        {
+            ArgumentNullException.ThrowIfNull(handler);
+            return builder.WithServices<TBuilder, TService>("OnStatistics", (options, services) => options.StatisticsHandler = (request, cancellationToken)
+                => ZabbixServiceDelegates.ReadAsync<TService, ZabbixServerStatistics?>(services, (service, token) => handler(service, request, token), cancellationToken));
+        }
+
+        /// <summary>
         /// Answers the <c>zabbix.stats</c> requests for the queue (<see cref="ZabbixProxyStatisticsType.Queue"/>) the proxy
         /// receives with the count <paramref name="handler"/> returns, the reply's <c>queue</c>, as the wire client's
         /// <c>GetQueueSizeAsync</c> reads it. Without it, or when it answers <see langword="null"/> or throws, the reply is
@@ -170,6 +223,23 @@ public static class ZabbixProxyBuilderExtensions
             ArgumentNullException.ThrowIfNull(handler);
             builder.Services.Configure<ZabbixProxyOptions>(builder.Name, options => options.QueueHandler = handler);
             return builder;
+        }
+
+        /// <summary>
+        /// Answers the <c>zabbix.stats</c> requests for the queue with the count <paramref name="handler"/> returns, which takes
+        /// a service from the proxy's container, resolved for each request in a scope of its own that ends when the handler
+        /// returns; otherwise as <c>OnQueue(handler)</c>. A later <c>OnQueue</c> replaces it.
+        /// </summary>
+        /// <typeparam name="TService">The service the handler takes.</typeparam>
+        /// <param name="handler">Takes the service and the request, and answers how many items are overdue in its window.</param>
+        /// <returns>The builder.</returns>
+        /// <exception cref="ArgumentNullException"><paramref name="handler"/> is <see langword="null"/>.</exception>
+        public TBuilder OnQueue<TService>(Func<TService, ZabbixProxyStatisticsRequest, CancellationToken, ValueTask<long?>> handler)
+            where TService : notnull
+        {
+            ArgumentNullException.ThrowIfNull(handler);
+            return builder.WithServices<TBuilder, TService>("OnQueue", (options, services) => options.QueueHandler = (request, cancellationToken)
+                => ZabbixServiceDelegates.ReadAsync<TService, long?>(services, (service, token) => handler(service, request, token), cancellationToken));
         }
 
         /// <summary>
@@ -236,5 +306,22 @@ public static class ZabbixProxyBuilderExtensions
             builder.Services.AddOptions<ZabbixProxyOptions>(builder.Name).Bind(section);
             return builder;
         }
+    }
+
+    /// <summary>
+    /// Sets a handler that takes a service: the proxy's options, made when the proxy is built, reach the container, refuse a
+    /// service it doesn't have, naming <paramref name="verb"/>, and give the handler the container to make a scope in.
+    /// </summary>
+    internal static TBuilder WithServices<TBuilder, TService>(this TBuilder builder, string verb, Action<ZabbixProxyOptions, IServiceProvider> configure)
+        where TBuilder : IZabbixProxyBuilder
+        where TService : notnull
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+        builder.Services.AddOptions<ZabbixProxyOptions>(builder.Name).Configure<IServiceProvider>((options, services) =>
+        {
+            ZabbixServiceDelegates.RequireFor<TService>(services, verb);
+            configure(options, services);
+        });
+        return builder;
     }
 }

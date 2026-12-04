@@ -7,7 +7,9 @@ using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
 using Community.Zabbix.Protocol;
 using Community.Zabbix.Proxy;
+using System.Diagnostics.Metrics;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Diagnostics.Metrics.Testing;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Testing;
@@ -49,9 +51,10 @@ public sealed class PassiveProxyTests
         }
     }
 
-    private static async Task<Running> StartAsync(Action<IZabbixPassiveProxyBuilder>? compose = null)
+    private static async Task<Running> StartAsync(Action<IZabbixPassiveProxyBuilder>? compose = null, Action<IServiceCollection>? register = null)
     {
         var services = new ServiceCollection();
+        register?.Invoke(services);
         services.AddLogging(logging => logging.AddFakeLogging().SetMinimumLevel(LogLevel.Debug));
         IZabbixPassiveProxyBuilder proxy = services.AddZabbixPassiveProxy("proxy-02")
             .WithTrapper(0, o => o.Address = "127.0.0.1")
@@ -98,6 +101,25 @@ public sealed class PassiveProxyTests
         await server.ReceiveAsync();
         await server.SendAsync(config);
         await server.ReceiveAsync();
+    }
+
+    // A push right after another can find the first one's sync still marked in progress, answered failed with no
+    // exchange measured: the server pushes again, and so does this.
+    private static async Task ConfigureAgainAsync(Running proxy, string config)
+    {
+        while (true)
+        {
+            await using ServerSide server = await ServerSide.ConnectAsync(proxy.Node);
+            await server.SendAsync("""{"request":"proxy config"}""");
+            if ((await server.ReceiveAsync()).TryGetProperty("response", out _))
+            {
+                await Task.Yield();                                                      // the first push's finally is a few instructions away
+                continue;
+            }
+            await server.SendAsync(config);
+            await server.ReceiveAsync();
+            return;
+        }
     }
 
     private static async Task<JsonElement> PullAsync(Running proxy, string? ack)
@@ -266,6 +288,28 @@ public sealed class PassiveProxyTests
 
         Assert.Equal([1_700_000_000_001L], Ids(unanswered));
         Assert.Equal(Ids(unanswered), Ids(again));
+    }
+
+    [Fact]
+    public async Task The_duration_histogram_carries_only_bounded_tags_whatever_the_peer_s_port_the_revision_or_the_page()
+    {
+        await using Running proxy = await StartAsync(register: services => services.AddMetrics());
+        using var durations = new MetricCollector<double>(proxy.Provider.GetRequiredService<IMeterFactory>(), ZabbixProxyTelemetry.Name, ZabbixProxyTelemetry.DurationInstrument);
+        await ConfigureAsync(proxy);
+        await ConfigureAgainAsync(proxy, Config.Replace("\"config_revision\":9", "\"config_revision\":10", StringComparison.Ordinal));
+        using ZabbixSender sender = new ZabbixSender([proxy.Node]);
+        await sender.SendAsync([new ZabbixValue("web-01", "cpu", "1", DateTimeOffset.UnixEpoch), new ZabbixValue("web-01", "cpu", "2", DateTimeOffset.UnixEpoch), new ZabbixValue("web-01", "cpu", "3", DateTimeOffset.UnixEpoch)], TestContext.Current.CancellationToken);
+        await PullAsync(proxy, """{"response":"success"}""");                                // a page of two values, on one connection
+        await PullAsync(proxy, """{"response":"success"}""");                                // a page of one, on another
+
+        IReadOnlyList<CollectedMeasurement<double>> measured = durations.GetMeasurementSnapshot();
+        string[] bounded = ["zabbix.proxy.name", "zabbix.proxy.operation", "zabbix.proxy.mode", "zabbix.proxy.upload", "error.type"];
+
+        Assert.Equal(4, measured.Count);
+        Assert.All(measured, measurement => Assert.All(measurement.Tags.Keys, key => Assert.Contains(key, bounded)));
+        Assert.Equal(
+            measured.Select(measurement => (measurement.Tags["zabbix.proxy.operation"], measurement.Tags.GetValueOrDefault("error.type"))).Distinct().Count(),
+            measured.Select(measurement => string.Join(';', measurement.Tags.OrderBy(tag => tag.Key, StringComparer.Ordinal).Select(tag => $"{tag.Key}={tag.Value}"))).Distinct().Count());
     }
 
     [Fact]
@@ -726,5 +770,104 @@ public sealed class PassiveProxyTests
 
         Assert.Equal("uptime", task.Command);
         Assert.Equal("ran", Assert.Single(next.GetProperty("tasks").EnumerateArray()).GetProperty("info").GetString());
+    }
+
+    // ----- handlers that take a service from the proxy's container -------------------------------------------------------
+
+    private interface ITaskRunner
+    {
+        ValueTask<ZabbixProxyTaskResult?> RunAsync(ZabbixProxyTask task, CancellationToken cancellationToken);
+    }
+
+    private sealed class ScopedRunner : ITaskRunner, IAsyncDisposable
+    {
+        public static int Made;
+        public static int Disposed;
+
+        public ScopedRunner() => Interlocked.Increment(ref Made);
+
+        public bool IsDisposed { get; private set; }
+
+        public ValueTask<ZabbixProxyTaskResult?> RunAsync(ZabbixProxyTask task, CancellationToken cancellationToken)
+            => ValueTask.FromResult<ZabbixProxyTaskResult?>(new ZabbixProxyTaskResult(ZabbixProxyTaskType.RemoteCommandResult, task.Clock, task.Ttl, status: 0, "from the scope", task.ParentTaskId ?? 0UL));
+
+        public ValueTask DisposeAsync()
+        {
+            IsDisposed = true;
+            Interlocked.Increment(ref Disposed);
+            return ValueTask.CompletedTask;
+        }
+    }
+
+    [Fact]
+    public async Task A_task_handler_takes_its_service_from_a_scope_of_its_own_that_ends_when_it_returns()
+    {
+        var seen = new TaskCompletionSource<ScopedRunner>();
+        int madeBefore = Volatile.Read(ref ScopedRunner.Made);
+        await using Running proxy = await StartAsync(
+            builder => builder.OnTask(async (ITaskRunner runner, ZabbixProxyTask task, CancellationToken cancellationToken) =>
+            {
+                ZabbixProxyTaskResult? result = await runner.RunAsync(task, cancellationToken);
+                seen.TrySetResult((ScopedRunner)runner);
+                return result;
+            }),
+            services => services.AddScoped<ITaskRunner, ScopedRunner>());
+
+        await TasksAsync(proxy, """{"response":"success","tasks":[{"type":2,"clock":9,"ttl":0,"command_type":0,"command":"uptime","execute_on":1,"parent_taskid":4}]}""");
+        ScopedRunner runner = await seen.Task.WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken);
+        JsonElement next = await TasksAsync(proxy, """{"response":"success"}""");
+
+        Assert.Equal("from the scope", Assert.Single(next.GetProperty("tasks").EnumerateArray()).GetProperty("info").GetString());
+        Assert.Equal(1, Volatile.Read(ref ScopedRunner.Made) - madeBefore);                      // one task, one scope
+        Assert.True(runner.IsDisposed);                                                           // the scope ended with the task
+    }
+
+    [Fact]
+    public async Task A_handler_s_service_the_container_lacks_fails_the_start_naming_the_service_and_the_verb()
+    {
+        InvalidOperationException refused = await Assert.ThrowsAsync<InvalidOperationException>(() => StartAsync(
+            builder => builder.OnTask((ITaskRunner runner, ZabbixProxyTask task, CancellationToken cancellationToken) => runner.RunAsync(task, cancellationToken))));
+
+        Assert.Contains(nameof(ITaskRunner), refused.Message, StringComparison.Ordinal);
+        Assert.Contains("OnTask", refused.Message, StringComparison.Ordinal);
+    }
+
+    private sealed class Counter
+    {
+        public static int Made;
+
+        public Counter() => Interlocked.Increment(ref Made);
+    }
+
+    [Fact]
+    public async Task Statistics_queue_configuration_and_provider_handlers_take_a_service_from_a_scope_per_call()
+    {
+        int madeBefore = Volatile.Read(ref Counter.Made);
+        await using Running proxy = await StartAsync(
+            builder => builder
+                .OnConfiguration((Counter _, ZabbixProxyConfiguration incoming, ZabbixProxyConfiguration held, CancellationToken _) => ValueTask.FromResult(ZabbixProxyConfigurationVerdict.Accepted))
+                .OnStatistics((Counter _, ZabbixProxyStatisticsRequest request, CancellationToken _) => ValueTask.FromResult<ZabbixServerStatistics?>(new ZabbixServerStatistics { HostCount = 7 }))
+                .OnQueue((Counter _, ZabbixProxyStatisticsRequest request, CancellationToken _) => ValueTask.FromResult<long?>(5))
+                .AddProvider((Counter _, ZabbixProxyConfiguration configuration, CancellationToken _) => ValueTask.FromResult<ZabbixProxyDataPage?>(
+                    new ZabbixProxyDataPage { History = [new ZabbixProxyHistoryItem(1, 100, new ZabbixClock(1_700_000_000, 0), "provided")] })),
+            services => services.AddScoped<Counter>());
+        await ConfigureAsync(proxy);
+        JsonElement page = await PullAsync(proxy, """{"response":"success"}""");
+        JsonElement statistics, queue;
+        await using (ServerSide server = await ServerSide.ConnectAsync(proxy.Node))
+        {
+            await server.SendAsync("""{"request":"zabbix.stats"}""");
+            statistics = await server.ReceiveAsync();
+        }
+        await using (ServerSide server = await ServerSide.ConnectAsync(proxy.Node))
+        {
+            await server.SendAsync("""{"request":"zabbix.stats","type":"queue","params":{"from":"10m"}}""");
+            queue = await server.ReceiveAsync();
+        }
+
+        Assert.Equal("provided", page.GetProperty("history data")[0].GetProperty("value").GetString());
+        Assert.Equal(7, statistics.GetProperty("data").GetProperty("hosts").GetInt32());
+        Assert.Equal(5, queue.GetProperty("data").GetProperty("queue").GetInt64());
+        Assert.True(Volatile.Read(ref Counter.Made) - madeBefore >= 4);                           // the configuration, the page, the two requests
     }
 }

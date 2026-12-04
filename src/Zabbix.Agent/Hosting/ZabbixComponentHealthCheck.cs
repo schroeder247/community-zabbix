@@ -10,7 +10,7 @@ namespace Community.Zabbix.Hosting;
 /// Reports an agent's or a proxy's health to the host's health checks: the component's own dependency, the server it
 /// delivers to, never the things it monitors. In order:
 /// <list type="bullet">
-/// <item><b>Unhealthy</b> when one of its loops is faulting (<see cref="ZabbixComponentStatus.Fault"/>), or when values are
+/// <item><b>Unhealthy</b>, or the failure status its registration names, when one of its loops is faulting (<see cref="ZabbixComponentStatus.Fault"/>), or when values are
 /// waiting (in the store or held by the send loop) and nothing has been delivered for longer than
 /// <see cref="StaleAfter"/> (counted from the start when nothing ever was): the destination is down and the loss window
 /// is approaching;</item>
@@ -74,13 +74,16 @@ public sealed class ZabbixComponentHealthCheck : IHealthCheck
         if (_status.LastRejected is { } rejected) data["lastRejected"] = rejected;
 
         string name = _status.Name;
+        // A failure reports what the registration says it should, so the application decides what a failing agent means
+        // to its probe; a check run outside a registration reports Unhealthy.
+        HealthStatus failure = context?.Registration?.FailureStatus ?? HealthStatus.Unhealthy;
         DateTimeOffset? since = _status.LastDelivered ?? _status.StartedAt;       // the last proof that the destination works
         bool silent = _status.Silence(_time) > StaleAfter;                         // on the monotonic clock: a wall step moves nothing
 
         if (_status.Fault is { } fault)
-            return ReportAsync(HealthCheckResult.Unhealthy($"{name}: a loop is faulting: {fault.Message}", fault, data));
+            return ReportAsync(new HealthCheckResult(failure, $"{name}: a loop is faulting: {fault.Message}", fault, data));
         if (silent && stored + held > 0)
-            return ReportAsync(HealthCheckResult.Unhealthy($"{name}: {stored + held} value(s) waiting, nothing delivered since {since:u}", data: data));
+            return ReportAsync(new HealthCheckResult(failure, $"{name}: {stored + held} value(s) waiting, nothing delivered since {since:u}", data: data));
         if (_status.MaxItems is { } cap && stored >= cap * DegradedFillFraction)
             return ReportAsync(HealthCheckResult.Degraded($"{name}: store {stored}/{cap}", data: data));
         if (held > 0)

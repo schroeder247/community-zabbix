@@ -1,6 +1,5 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
-using System.Diagnostics;
 using System.Diagnostics.Metrics;
 using System.Security.Cryptography;
 using System.Text.Json;
@@ -382,7 +381,7 @@ public class ZabbixPassiveProxy : ZabbixComponent
                 unchanged = held;
             }
             await conversation.WriteAsync(JsonSerializer.SerializeToUtf8Bytes(new ZabbixProxyResponse("success", null, uploadDisabled: false, ProtocolVersion.ToVersion(), null), ZabbixProxyJson.Default.ZabbixProxyResponse), cancellationToken).ConfigureAwait(false);
-            _telemetry.Finish(operation, extra: new TagList { { "zabbix.proxy.config_revision", merged.ConfigurationRevision } });
+            _telemetry.Finish(operation, spanOnly: ZabbixProxyTelemetry.Revision(merged.ConfigurationRevision));
         }
         catch (Exception failure) when (ZabbixProxyPaging.IsTransient(failure, cancellationToken))
         {
@@ -440,7 +439,7 @@ public class ZabbixPassiveProxy : ZabbixComponent
                 acknowledged = ack;
                 return ack;
             }, cancellationToken).ConfigureAwait(false);
-            if (acknowledged is { IsSuccess: true }) _telemetry.Finish(operation, extra: new TagList { { "zabbix.proxy.values", values } });
+            if (acknowledged is { IsSuccess: true }) _telemetry.Finish(operation, spanOnly: ZabbixProxyTelemetry.PageValues(values));
             else _telemetry.Finish(operation, errorType: "refused");
         }
         catch (Exception failure) when (ZabbixProxyPaging.IsTransient(failure, cancellationToken))

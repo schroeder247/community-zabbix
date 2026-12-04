@@ -69,6 +69,61 @@ public sealed class ListenerRegistrationTests : IDisposable
         Assert.Null(listener.LocalEndPoint);                                                  // the port is released
     }
 
+    private sealed class Intake(Channel<ZabbixValue> values) : IAsyncDisposable
+    {
+        public static int Disposed;
+
+        public ZabbixTrapper Trapper { get; } = new(values.Writer);
+
+        public ValueTask DisposeAsync()
+        {
+            Interlocked.Increment(ref Disposed);
+            return ValueTask.CompletedTask;
+        }
+    }
+
+    [Fact]
+    public async Task A_request_handler_takes_its_service_from_a_scope_per_request()
+    {
+        Channel<ZabbixValue> values = Channel.CreateUnbounded<ZabbixValue>();
+        int disposedBefore = Volatile.Read(ref Intake.Disposed);
+        var services = new ServiceCollection();
+        services.AddScoped(_ => new Intake(values));
+        services.AddZabbixListener("intake")
+            .UseSocketTransport(new IPEndPoint(IPAddress.Loopback, 0))
+            .AllowPeer(IPAddress.Loopback)
+            .OnRequest((Intake intake, ZabbixRequest request, CancellationToken cancellationToken) => intake.Trapper.Handler(request, cancellationToken));
+        await using ServiceProvider provider = services.BuildValidated();
+        ZabbixListener listener = provider.GetRequiredKeyedService<ZabbixListener>("intake");
+        var hosted = (IHostedLifecycleService)Assert.Single(provider.GetServices<IHostedService>());
+        await hosted.StartingAsync(Ct);
+        await hosted.StartAsync(Ct);
+        var bound = (IPEndPoint)listener.LocalEndPoint!;
+        using (var sender = new ZabbixSender(bound.Address.ToString(), bound.Port))
+        {
+            Assert.Equal(1, (await sender.SendAsync([new ZabbixValue("web-01", "app.requests", "1", DateTimeOffset.UnixEpoch)], Ct)).Processed);
+            Assert.Equal(1, (await sender.SendAsync([new ZabbixValue("web-01", "app.requests", "2", DateTimeOffset.UnixEpoch)], Ct)).Processed);
+        }
+        await hosted.StopAsync(Ct);
+
+        Assert.Equal(2, Volatile.Read(ref Intake.Disposed) - disposedBefore);                     // a scope per request, ended with it
+        Assert.Equal(2, values.Reader.Count);
+    }
+
+    [Fact]
+    public void A_request_handler_s_service_the_container_lacks_is_refused_naming_it_and_OnRequest()
+    {
+        var services = new ServiceCollection();
+        services.AddZabbixListener("intake").UseSocketTransport(0).AllowPeer(IPAddress.Loopback)
+            .OnRequest((Intake intake, ZabbixRequest request, CancellationToken cancellationToken) => intake.Trapper.Handler(request, cancellationToken));
+        using ServiceProvider provider = services.BuildServiceProvider();
+
+        InvalidOperationException refused = Assert.ThrowsAny<InvalidOperationException>(() => provider.GetRequiredKeyedService<ZabbixListener>("intake"));
+
+        Assert.Contains(nameof(Intake), refused.Message, StringComparison.Ordinal);
+        Assert.Contains("OnRequest", refused.Message, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void A_registered_listener_without_OnRequest_says_what_to_set_when_it_is_resolved()
     {

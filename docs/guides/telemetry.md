@@ -74,12 +74,15 @@ await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("web-01")
 These hold across layers:
 
 - Durations are histograms in seconds, with bucket boundaries from 5 ms to 60 s.
-- A span and its duration sample carry the same tags.
+- A span and its duration sample carry the same tags, except the ones a span carries alone, below.
 - A failure adds `error.type` to both and sets the span's status to that type, never to the message. A peer's refusal isn't attached as an
   exception, because its text echoes the request. A caller's cancellation isn't an error.
 - An exchange with a peer carries `server.address` and `server.port`.
 - A wire span carries `network.transport`, `zabbix.tls.mode`, and the Zabbix request as `rpc.method`.
 - A listener span carries the peer as `client.address`. A metric doesn't, because a tag per peer has no bound.
+- A proxy span carries the server as `network.peer.address` and `network.peer.port`, the configuration revision as
+  `zabbix.proxy.config_revision`, and a page's count of values as `zabbix.proxy.page.values`. The duration sample doesn't: each would
+  make a series per connection, per revision, or per page size.
 - The API follows the OpenTelemetry RPC conventions (`rpc.system.name` = `jsonrpc`, `rpc.method`). A server error sets `error.type` and
   `rpc.response.status_code` to the JSON-RPC code, and adds `zabbix.api.error.code` and `zabbix.api.error.kind` (`validation`,
   `session_terminated`, `transient`, and others). A pipeline timeout is `timeout`.

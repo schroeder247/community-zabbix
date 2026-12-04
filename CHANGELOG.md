@@ -459,6 +459,15 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   validator's `Invalid parameter "/2/interfaces/1/ip": …`, and `Error` is the error object as the server sent it,
   its `debug` included.
 - **`[StringSyntax(Uri)]`** on the API client's string endpoint parameters.
+- **`services.AddZabbixConnector(…)`** registers a connector's options, named and reloadable, from code or a
+  configuration section. `MapZabbixConnector(pattern, sink)` reads them for each request, so a rotated token needs no
+  restart. Mapping without the registration throws, naming it, and options that say no one may post fail at start and
+  at mapping.
+- **`MapZabbixConnector` takes a handler**, `(records, ct) => …` or `(TService service, records, ct) => …` with a
+  service from the request's scope. It answers 200 once the handler returns and 503 when it throws (event 6304).
+- **Handlers take a service.** `OnTask`, `OnStatistics`, `OnQueue`, `OnConfiguration`, `OnRequest` and `AddProvider`
+  take a delegate whose first parameter is a service from the container, resolved per call in a scope that ends when
+  the handler returns. A missing service fails the start, naming the service and the verb.
 
 ### Changed
 
@@ -914,6 +923,14 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   client under such defaults.
 - **Breaking:** `IZabbixClientFactory.Create` and `TryCreate` are `CreateClient` and `TryCreateClient`, as
   `IHttpClientFactory` names its method.
+- **Breaking:** `MapZabbixConnector` moved from `Community.Zabbix.Connector.ZabbixConnectorFeed` to
+  `ZabbixConnectorEndpointRouteBuilderExtensions` in `Community.Zabbix`, and returns a sealed
+  `ZabbixConnectorEndpointConventionBuilder`. Its pattern carries `[StringSyntax("Route")]`, and the endpoint stays
+  out of the API description. `ZabbixConnectorFeed` keeps `Parse` and `ReadAsync`.
+- **Every health check reports its registration's `failureStatus`** when it fails. It always reported Unhealthy.
+- **`zabbix.proxy.operation.duration` carries only bounded tags.** The server's address and port, the configuration
+  revision and the page count are on the span only, so the histogram's series no longer grow without bound. The
+  count's span tag is `zabbix.proxy.page.values`.
 
 ### Known limitations
 

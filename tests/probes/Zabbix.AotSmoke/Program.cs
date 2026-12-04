@@ -13,6 +13,7 @@ using System.Text.Json.Serialization.Metadata;
 using System.Threading.Channels;
 using Community.Zabbix;
 using Community.Zabbix.Listening;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -538,6 +539,33 @@ await using (ServiceProvider redactors = redacting.BuildServiceProvider())
     }
 }
 
+// The connector's endpoint on a slim web host: its options from AddZabbixConnector, and a handler that takes a service
+// from the request's scope. One posted line is answered 200 once the handler took it.
+Microsoft.AspNetCore.Builder.WebApplicationBuilder web = Microsoft.AspNetCore.Builder.WebApplication.CreateSlimBuilder();
+web.WebHost.UseUrls("http://127.0.0.1:0");
+web.Services.AddScoped(_ => new ConnectorInbox()).AddZabbixConnector(options => options.AllowAnonymous = true);
+await using (Microsoft.AspNetCore.Builder.WebApplication site = web.Build())
+{
+    int received = 0;
+    site.MapZabbixConnector("/zabbix/connector", (ConnectorInbox inbox, IReadOnlyList<Community.Zabbix.Connector.ZabbixConnectorRecord> records, CancellationToken _) =>
+    {
+        Interlocked.Add(ref received, inbox.Take(records));
+        return ValueTask.CompletedTask;
+    });
+    await site.StartAsync().ConfigureAwait(false);
+    string address = site.Urls.First();
+    using var http = new HttpClient();
+    using var line = new StringContent("""{"clock":1700000001,"ns":0,"value":1,"eventid":77,"name":"smoke","severity":3,"hosts":[],"groups":[],"tags":[]}""", Encoding.UTF8, "application/x-ndjson");
+    using HttpResponseMessage posted = await http.PostAsync(new Uri(address + "/zabbix/connector"), line).ConfigureAwait(false);
+    await site.StopAsync().ConfigureAwait(false);
+    if (posted.StatusCode != HttpStatusCode.OK || received != 1)
+    {
+        Console.WriteLine($"aot smoke: the connector answered {(int)posted.StatusCode} with {received} record(s) taken");
+        return 1;
+    }
+    Console.WriteLine("connector: took a line");
+}
+
 Console.WriteLine("aot smoke: ok");
 return 0;
 
@@ -577,4 +605,11 @@ static X509Certificate2 Issue(X509Certificate2 authority, RSA key, string subjec
 internal sealed class Counter(long value)
 {
     public long Value => value;
+}
+
+sealed class ConnectorInbox
+{
+    private int _taken;
+
+    public int Take(IReadOnlyList<Community.Zabbix.Connector.ZabbixConnectorRecord> records) => _taken += records.Count;
 }

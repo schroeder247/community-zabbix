@@ -38,6 +38,7 @@ public sealed class OptionsGraphTests
     /// </summary>
     private static readonly IReadOnlyDictionary<string, string> WithoutADocumentSection = new Dictionary<string, string>(StringComparer.Ordinal)
     {
+        ["AddZabbixConnector"] = "A connector's endpoint is mapped in code, MapZabbixConnector, which a document can't hold; its options bind through AddZabbixConnector(name, section).",   // Zabbix.Proxy
         ["AddZabbixListener"] = "A listener answers with code, OnRequest, which a document can't hold; its options bind through its builder's Bind(section).",   // Zabbix.Proxy
     };
 
@@ -77,7 +78,7 @@ public sealed class OptionsGraphTests
     [Fact]
     public void A_secret_in_a_document_binds_as_classified()
     {
-        Type[] sections = [typeof(ZabbixClientOptions), typeof(ZabbixPushAgentOptions), typeof(ZabbixActiveAgentOptions), typeof(ZabbixPassiveAgentOptions), typeof(ZabbixProxyOptions), typeof(ZabbixListenerOptions), typeof(ZabbixWireClientOptions)];
+        Type[] sections = [typeof(ZabbixClientOptions), typeof(ZabbixPushAgentOptions), typeof(ZabbixActiveAgentOptions), typeof(ZabbixPassiveAgentOptions), typeof(ZabbixProxyOptions), typeof(ZabbixListenerOptions), typeof(Community.Zabbix.Connector.ZabbixConnectorOptions), typeof(ZabbixWireClientOptions)];
         string[] secretShaped = ["Token", "Psk", "Password", "PreSharedKey", "PreSharedKeys", "Secret"];
 
         List<string> unclassified = [];

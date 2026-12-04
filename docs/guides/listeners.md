@@ -130,20 +130,21 @@ counts and the seconds spent in `info`. A sender reads it as [Read the reply](wi
 ## Receive a connector's stream
 
 A Zabbix connector (`New-ZbxConnector`, or `connector.create`) streams item values and events as newline-delimited JSON over HTTP.
-`MapZabbixConnector` maps the endpoint it posts to, in a `Microsoft.NET.Sdk.Web` project, and writes each record into a channel:
+`MapZabbixConnector` maps the endpoint it posts to, in a `Microsoft.NET.Sdk.Web` project, and writes each record into a channel.
+`AddZabbixConnector` registers who may post, from code or a configuration section, and the endpoint reads it again after a reload,
+so a rotated token needs no restart:
 
 ```csharp
 using System.Threading.Channels;
 using Community.Zabbix.Connector;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
+builder.Services.AddZabbixConnector(builder.Configuration.GetSection("Zabbix:Connector"));   // BearerToken, AllowedPeers
 WebApplication app = builder.Build();
 
 Channel<ZabbixConnectorRecord> records = Channel.CreateBounded<ZabbixConnectorRecord>(
     new BoundedChannelOptions(10_000) { FullMode = BoundedChannelFullMode.Wait });    // Wait paces the server and loses nothing
-var connector = new ZabbixConnectorOptions { BearerToken = builder.Configuration["Zabbix:ConnectorToken"] };
-connector.AllowedPeers.Add("192.0.2.10");                                             // with a token as well, a request needs both
-app.MapZabbixConnector("/zabbix/connector", records.Writer, connector);
+app.MapZabbixConnector("/zabbix/connector", records.Writer);
 await app.RunAsync();
 ```
 
@@ -151,8 +152,28 @@ Read `records.Reader`. Each record is a `ZabbixConnectorValue` (an item value: `
 `ZabbixConnectorEvent` (an event: `EventId`, `Name`, `Severity`, `Hosts`, `Tags`). A value's `Value` is its text, as the API's
 `history.get` answers it, and a log value's `Timestamp` is a `DateTimeOffset`.
 
-The endpoint fails closed: mapping it with no `BearerToken`, no `AllowedPeers`, and no explicit `AllowAnonymous = true` throws
-`ArgumentException`. The peer is the connection's remote address, so behind a reverse proxy, configure forwarded headers.
+The endpoint fails closed: options with no `BearerToken`, no `AllowedPeers`, and no explicit `AllowAnonymous = true` fail
+validation, with `OptionsValidationException`, when the host starts and when the endpoint is mapped. With a token and a peer list,
+a request needs both. The peer is the connection's remote address, so behind a reverse proxy, configure forwarded headers.
+
+- `MapZabbixConnector` without `AddZabbixConnector` throws `InvalidOperationException` that names it.
+- `AddZabbixConnector(name, …)` and `MapZabbixConnector(pattern, name, …)` register and map more than one connector.
+- `MapZabbixConnector(pattern, sink, options)` reads options you build once, and needs no `AddZabbixConnector`.
+- It returns a `ZabbixConnectorEndpointConventionBuilder`, so `.RequireAuthorization()` and your other conventions apply. The
+  endpoint stays out of the API description, and the SDK maps nothing by default.
+
+To take the records in your own code, give a handler. The answer is 200 once it returns, and 503 when it throws (event 6304). Its
+first parameter can be a service, which comes from the request's scope:
+
+```csharp
+using Community.Zabbix.Connector;
+
+app.MapZabbixConnector("/zabbix/events", async (IReadOnlyList<ZabbixConnectorRecord> batch, CancellationToken cancellationToken) =>
+{
+    foreach (ZabbixConnectorEvent problem in batch.OfType<ZabbixConnectorEvent>())
+        await Console.Out.WriteLineAsync(problem.Name.AsMemory(), cancellationToken);
+});
+```
 
 | Reply | When | What the server does |
 | --- | --- | --- |
@@ -160,7 +181,7 @@ The endpoint fails closed: mapping it with no `BearerToken`, no `AllowedPeers`, 
 | 400 | A line is neither an item value nor an event, and nothing is written (event 6301) | Logs the `error` and drops the batch |
 | 401 | The bearer token is missing or wrong (event 6303) | Doesn't retry |
 | 403 | The peer is outside `AllowedPeers` (event 6303) | Doesn't retry |
-| 503 | The channel completed while records were being written (event 6302) | Sends the whole body again |
+| 503 | The channel completed while records were being written (event 6302), or the handler threw (event 6304) | Sends the whole body again |
 
 Delivery is at least once. The server sends a body again after a 503 or a transport failure, so de-duplicate by `ItemId` and `Clock`,
 or by `EventId`.
@@ -199,7 +220,9 @@ Console.WriteLine(listener.LocalEndPoint);
 - The builder holds a container of its own, `Services`, as a proxy's and an agent's builders do: the verbs write the listener's
   options there, and the listener that `Build()` returns owns that container and disposes it.
 - `OnRequest` takes a `ZabbixRequestCallback`, one frame in and one out, or a `ZabbixConversationCallback`, for a protocol of
-  several frames. A later call replaces it.
+  several frames. A later call replaces it. Either can take a service from the listener's container as its first parameter,
+  `(IntakeQueue queue, ZabbixRequest request, CancellationToken ct) => …`, resolved for each connection in a scope of its own
+  that ends with it. A service the container doesn't have is refused when the listener is built, naming it and `OnRequest`.
 - `Build()` checks the options with the rules the listener checks at start, and throws `InvalidOperationException` saying what to
   set. It runs once.
 - `StartAsync` binds the port and starts accepting. After it, `LocalEndPoint` names the bound address, so a listener on port `0`

@@ -69,22 +69,28 @@ internal abstract class ZabbixLayerTelemetry : IDisposable
     /// <summary>The clock durations are measured on.</summary>
     protected TimeProvider Time { get; }
 
-    /// <summary>Opens an operation: a span named <paramref name="name"/> carrying <paramref name="tags"/>, and a start time.</summary>
+    /// <summary>
+    /// Opens an operation: a span named <paramref name="name"/> carrying <paramref name="tags"/> and
+    /// <paramref name="spanOnly"/>, and a start time.
+    /// </summary>
     /// <param name="name">The span name.</param>
     /// <param name="kind">The span kind.</param>
-    /// <param name="tags">The tags shared by the span and the duration sample.</param>
+    /// <param name="tags">The tags shared by the span and the duration sample: bounded, since each combination is a series.</param>
+    /// <param name="spanOnly">The tags only the span carries: a peer's address and port, which would make a series per connection.</param>
     /// <returns>The operation, to pass to <see cref="Finish"/>.</returns>
-    public ZabbixOperation Start(string name, ActivityKind kind, TagList tags)
+    public ZabbixOperation Start(string name, ActivityKind kind, TagList tags, TagList spanOnly = default)
     {
         // The tags go in with the start, not after it, so a sampler deciding on the span sees them (an unset parent
         // context is the ambient Activity.Current, as the two-argument overload uses).
-        Activity? activity = Source.StartActivity(name, kind, parentContext: default, tags: tags);
+        TagList spanTags = tags;
+        foreach (KeyValuePair<string, object?> tag in spanOnly) spanTags.Add(tag);
+        Activity? activity = Source.StartActivity(name, kind, parentContext: default, tags: spanTags);
         return new ZabbixOperation(activity, Time.GetTimestamp(), tags);
     }
 
     /// <summary>
     /// Closes an operation: records the duration sample (seconds) with the operation's tags plus <paramref name="extra"/>,
-    /// and sets the same tags on the span. A <paramref name="failure"/> adds <c>error.type</c> (from
+    /// and sets the same tags, and <paramref name="spanOnly"/>, on the span. A <paramref name="failure"/> adds <c>error.type</c> (from
     /// <see cref="ZabbixErrorType.Of"/> unless <paramref name="errorType"/> is given) to both, sets the span status to
     /// Error with the error type as its description and records the exception, unless it is a peer's refusal, whose
     /// message carries the peer's words. Cancellation by the caller is not an error: the span ends Unset.
@@ -92,8 +98,9 @@ internal abstract class ZabbixLayerTelemetry : IDisposable
     /// <param name="operation">The operation <see cref="Start"/> returned.</param>
     /// <param name="failure">The exception, when the operation failed.</param>
     /// <param name="errorType">An explicit <c>error.type</c> for a failure that is not an exception (a refusal reply).</param>
-    /// <param name="extra">Tags known only at the end (a result code, a byte count).</param>
-    public void Finish(in ZabbixOperation operation, Exception? failure = null, string? errorType = null, TagList extra = default)
+    /// <param name="extra">Tags known only at the end, for the span and the duration sample: bounded, as the start's are.</param>
+    /// <param name="spanOnly">Tags known only at the end that only the span carries: a revision, a count, each a new series on a metric.</param>
+    public void Finish(in ZabbixOperation operation, Exception? failure = null, string? errorType = null, TagList extra = default, TagList spanOnly = default)
     {
         TagList tags = operation.Tags;
         foreach (KeyValuePair<string, object?> tag in extra) tags.Add(tag);
@@ -105,6 +112,7 @@ internal abstract class ZabbixLayerTelemetry : IDisposable
         Activity? activity = operation.Activity;
         if (activity is null) return;
         foreach (KeyValuePair<string, object?> tag in extra) activity.SetTag(tag.Key, tag.Value);
+        foreach (KeyValuePair<string, object?> tag in spanOnly) activity.SetTag(tag.Key, tag.Value);
         if (type is not null)
         {
             activity.SetTag("error.type", type);

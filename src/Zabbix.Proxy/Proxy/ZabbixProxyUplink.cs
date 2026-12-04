@@ -168,7 +168,7 @@ public sealed class ZabbixProxyUplink
         try
         {
             ZabbixProxyConfiguration config = await PullAsync(held, adopt: true, cancellationToken).ConfigureAwait(false);
-            _telemetry.Finish(operation, extra: new TagList { { "zabbix.proxy.config_revision", config.ConfigurationRevision } });
+            _telemetry.Finish(operation, spanOnly: ZabbixProxyTelemetry.Revision(config.ConfigurationRevision));
             return config;
         }
         catch (Exception failure)
@@ -281,7 +281,7 @@ public sealed class ZabbixProxyUplink
             if (_logger.IsEnabled(LogLevel.Debug))
                 ProxyLog.ProxyDataSent(_logger, ProxyName, history?.Count ?? 0, history is [.., var last] ? last.Sequence : 0, more, response.Response ?? "none", response.UploadDisabled ? "disabled" : "enabled");
             _telemetry.Finish(operation, errorType: response.IsSuccess ? null : "refused",
-                extra: new TagList { { "zabbix.proxy.values", history?.Count ?? 0 }, { "zabbix.proxy.upload", response.UploadDisabled ? "disabled" : "enabled" } });
+                extra: new TagList { { "zabbix.proxy.upload", response.UploadDisabled ? "disabled" : "enabled" } }, spanOnly: ZabbixProxyTelemetry.PageValues(history?.Count ?? 0));
             return response;
         }
         catch (Exception failure)
