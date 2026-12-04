@@ -9,8 +9,8 @@ Community.Zabbix.IZabbixWireClientBuilder
 Community.Zabbix.IZabbixWireClientBuilder.Name.get -> string!
 Community.Zabbix.IZabbixWireClientBuilder.Services.get -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
 Community.Zabbix.IZabbixWireClientFactory
-Community.Zabbix.IZabbixWireClientFactory.Create(string! name) -> Community.Zabbix.ZabbixWireClient!
-Community.Zabbix.IZabbixWireClientFactory.TryCreate(string! name, out Community.Zabbix.ZabbixWireClient? client) -> bool
+Community.Zabbix.IZabbixWireClientFactory.CreateClient(string! name) -> Community.Zabbix.ZabbixWireClient!
+Community.Zabbix.IZabbixWireClientFactory.TryCreateClient(string! name, out Community.Zabbix.ZabbixWireClient? client) -> bool
 Community.Zabbix.Protocol.ZabbixExchangeOptions
 Community.Zabbix.Protocol.ZabbixExchangeOptions.AcceptLargeReplies = 2 -> Community.Zabbix.Protocol.ZabbixExchangeOptions
 Community.Zabbix.Protocol.ZabbixExchangeOptions.FollowRedirects = 1 -> Community.Zabbix.Protocol.ZabbixExchangeOptions

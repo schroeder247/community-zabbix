@@ -13,11 +13,14 @@ namespace Community.Zabbix.Listening;
 /// </summary>
 internal static partial class ListenerLog
 {
+    /// <summary>What an event says for a peer its transport didn't name, where the text would otherwise read "(null)".</summary>
+    public const string UnknownPeer = "an unknown peer";
+
     // ----- 6000: the listener ---------------------------------------------------------------------------------
 
     /// <summary>A listener is bound and accepting.</summary>
     [LoggerMessage(EventId = 6000, Level = LogLevel.Information, Message = "Listening on {EndPoint}, accepting {TlsAccept}, peers {AllowedPeers}")]
-    public static partial void ListenerBound(ILogger logger, string? endPoint, ZabbixTlsAcceptModes tlsAccept, ZabbixAllowedPeers allowedPeers);
+    public static partial void ListenerBound(ILogger logger, string endPoint, ZabbixTlsAcceptModes tlsAccept, ZabbixAllowedPeers allowedPeers);
 
     /// <summary>A listener has stopped and released its port.</summary>
     [LoggerMessage(EventId = 6001, Level = LogLevel.Information, Message = "Listener stopped")]
@@ -45,12 +48,12 @@ internal static partial class ListenerLog
     /// </summary>
     public static void HandlerFaulted(ILogger logger, IPAddress peer, Exception failure)
     {
-        Exception? exception = ZabbixLoggableFailure.Of(failure, out string? detail);
+        Exception? exception = ZabbixLoggableFailure.Of(failure, out string detail);
         HandlerFaulted(logger, peer, exception, detail);
     }
 
     [LoggerMessage(EventId = 6005, Level = LogLevel.Error, Message = "The handler failed on a request from {Peer}; answered failed: {Detail}")]
-    private static partial void HandlerFaulted(ILogger logger, IPAddress peer, Exception? exception, [ZabbixPeerText] string? detail);
+    private static partial void HandlerFaulted(ILogger logger, IPAddress peer, Exception? exception, [ZabbixPeerText] string detail);
 
     /// <summary>
     /// A handler that ignored its deadline failed after its connection was released; nobody was answered, and the request's
@@ -59,12 +62,12 @@ internal static partial class ListenerLog
     /// </summary>
     public static void HandlerFaultedLate(ILogger logger, IPAddress peer, Exception failure)
     {
-        Exception? exception = ZabbixLoggableFailure.Of(failure, out string? detail);
+        Exception? exception = ZabbixLoggableFailure.Of(failure, out string detail);
         HandlerFaultedLate(logger, peer, exception, detail);
     }
 
     [LoggerMessage(EventId = 6007, Level = LogLevel.Error, Message = "The handler for a request from {Peer} failed after the connection's deadline released it: {Detail}")]
-    private static partial void HandlerFaultedLate(ILogger logger, IPAddress peer, Exception? exception, [ZabbixPeerText] string? detail);
+    private static partial void HandlerFaultedLate(ILogger logger, IPAddress peer, Exception? exception, [ZabbixPeerText] string detail);
 
     /// <summary>Accepting a connection failed; the listener backs off and goes on accepting, so nothing it took is lost (Warning).</summary>
     [LoggerMessage(EventId = 6008, Level = LogLevel.Warning, Message = "Accepting a connection failed ({Failures} in a row); the listener goes on")]
@@ -82,15 +85,15 @@ internal static partial class ListenerLog
 
     /// <summary>A trapper took a frame's values.</summary>
     [LoggerMessage(EventId = 6100, Level = LogLevel.Debug, Message = "Trapper took {Processed} value(s) from {Peer}, refused {Failed}")]
-    public static partial void TrapperFrameReceived(ILogger logger, string? peer, int processed, int failed);
+    public static partial void TrapperFrameReceived(ILogger logger, string peer, int processed, int failed);
 
     /// <summary>A frame the trapper could not read as sender data.</summary>
     [LoggerMessage(EventId = 6101, Level = LogLevel.Warning, Message = "Trapper rejected a frame from {Peer}: {Reason}")]
-    public static partial void TrapperFrameRejected(ILogger logger, string? peer, [ZabbixPeerText] string reason);
+    public static partial void TrapperFrameRejected(ILogger logger, string peer, [ZabbixPeerText] string reason);
 
     /// <summary>The writer threw on values of a frame (a store's backend fault); they were answered failed, the rest processed.</summary>
     [LoggerMessage(EventId = 6102, Level = LogLevel.Error, Message = "Trapper's writer failed on {Failed} value(s) from {Peer}; answered them failed")]
-    public static partial void TrapperWriteFaulted(ILogger logger, string? peer, int failed, Exception exception);
+    public static partial void TrapperWriteFaulted(ILogger logger, string peer, int failed, Exception exception);
 
     /// <summary>An agent's session sent a last value id below the one it already delivered: a network anomaly, as upstream logs it.</summary>
     [LoggerMessage(EventId = 6103, Level = LogLevel.Warning, Message = "Trapper received value identifier {Id} from agent {Host} lower than the last processed value identifier {LastId}")]

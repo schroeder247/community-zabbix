@@ -23,12 +23,12 @@ internal static partial class TreeLog
     /// </summary>
     public static void WatcherTickFailed(ILogger logger, string scope, string errorType, Exception failure)
     {
-        Exception? exception = ZabbixLoggableFailure.Of(failure, out string? detail);
+        Exception? exception = ZabbixLoggableFailure.Of(failure, out string detail);
         WatcherTickFailed(logger, scope, errorType, exception, detail);
     }
 
     [LoggerMessage(EventId = 5003, Level = LogLevel.Warning, Message = "Watcher tick on the {Scope} failed ({ErrorType}); skipping this tick: {Detail}")]
-    private static partial void WatcherTickFailed(ILogger logger, string scope, string errorType, Exception? exception, [ZabbixPeerText] string? detail);
+    private static partial void WatcherTickFailed(ILogger logger, string scope, string errorType, Exception? exception, [ZabbixPeerText] string detail);
 
     /// <summary>A watcher stopped: it was disposed, or its client was.</summary>
     [LoggerMessage(EventId = 5004, Level = LogLevel.Information, Message = "Watcher on the {Scope} stopped: {Reason}")]

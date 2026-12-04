@@ -162,14 +162,14 @@ public sealed class ZabbixTrapper
         }
         catch (JsonException failure)
         {
-            ListenerLog.TrapperFrameRejected(_logger, request.Peer?.ToString(), failure.Message);
+            ListenerLog.TrapperFrameRejected(_logger, request.Peer?.ToString() ?? ListenerLog.UnknownPeer, failure.Message);
             return s_notATrapperRequest;
         }
         if (frame is { Request: "agent data" } && _agentItems is not null && IsByItemId(frame.Version))
             return await AgentDataAsync(request, frame, _agentItems, started, cancellationToken).ConfigureAwait(false);
         if (frame?.Request is not ("sender data" or "agent data") || frame.Data is null)
         {
-            ListenerLog.TrapperFrameRejected(_logger, request.Peer?.ToString(), frame?.Request ?? "no request");
+            ListenerLog.TrapperFrameRejected(_logger, request.Peer?.ToString() ?? ListenerLog.UnknownPeer, frame?.Request ?? "no request");
             return s_notATrapperRequest;
         }
 
@@ -269,14 +269,14 @@ public sealed class ZabbixTrapper
             if (durable is not null) writes = [];
         }
         foreach (Task<bool> write in writes ?? []) Count(await write.ConfigureAwait(false));
-        if (fault is not null) ListenerLog.TrapperWriteFaulted(_logger, request.Peer?.ToString(), faulted, fault);
+        if (fault is not null) ListenerLog.TrapperWriteFaulted(_logger, request.Peer?.ToString() ?? ListenerLog.UnknownPeer, faulted, fault);
         Interlocked.Add(ref _received, processed);
         Interlocked.Add(ref _failed, failed);
         if (processed > 0) _counted?.Add(processed, new KeyValuePair<string, object?>(OutcomeTag, "processed"));
         if (failed > 0) _counted?.Add(failed, new KeyValuePair<string, object?>(OutcomeTag, "failed"));
         if (_logger.IsEnabled(LogLevel.Debug))
         {
-            string? peer = request.Peer?.ToString();
+            string peer = request.Peer?.ToString() ?? ListenerLog.UnknownPeer;
             ListenerLog.TrapperFrameReceived(_logger, peer, processed, failed);
         }
         return (processed, failed);
@@ -329,7 +329,7 @@ public sealed class ZabbixTrapper
     /// <summary>A frame upstream answers <c>failed</c> and logs as invalid agent history data.</summary>
     private ReadOnlyMemory<byte> Refuse(ZabbixRequest request, string info)
     {
-        ListenerLog.TrapperFrameRejected(_logger, request.Peer?.ToString(), info);
+        ListenerLog.TrapperFrameRejected(_logger, request.Peer?.ToString() ?? ListenerLog.UnknownPeer, info);
         return JsonSerializer.SerializeToUtf8Bytes(new ZabbixTrapperResponse("failed", info), ZabbixTrapperJson.Default.ZabbixTrapperResponse);
     }
 }

@@ -7,10 +7,10 @@ namespace Community.Zabbix;
 
 internal sealed class ZabbixWireClientFactory(IServiceProvider provider) : IZabbixWireClientFactory
 {
-    public ZabbixWireClient Create(string name)
-        => TryCreate(name, out ZabbixWireClient? client) ? client : throw new KeyNotFoundException($"No wire client is registered as '{name}'.");
+    public ZabbixWireClient CreateClient(string name)
+        => TryCreateClient(name, out ZabbixWireClient? client) ? client : throw new KeyNotFoundException($"No wire client is registered as '{name}'.");
 
-    public bool TryCreate(string name, [NotNullWhen(true)] out ZabbixWireClient? client)
+    public bool TryCreateClient(string name, [NotNullWhen(true)] out ZabbixWireClient? client)
     {
         ArgumentNullException.ThrowIfNull(name);
         client = provider.GetKeyedService<ZabbixWireClient>(name);

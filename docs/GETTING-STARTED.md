@@ -353,7 +353,7 @@ The wire client registers by name too, with the verbs of its builder. Add this b
 builder.Services.AddZabbixWireClient("prod").WithServer("zabbix.example:10051");
 ```
 
-Then `app.Services.GetRequiredService<IZabbixWireClientFactory>().Create("prod")` returns it.
+Then `app.Services.GetRequiredService<IZabbixWireClientFactory>().CreateClient("prod")` returns it.
 
 An agent is a hosted service in the same application. Add this before `builder.Build()`, and end the program with `await app.RunAsync()`:
 

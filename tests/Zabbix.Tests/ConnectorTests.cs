@@ -257,6 +257,24 @@ public sealed class ConnectorTests
     }
 
     [Fact]
+    public void The_connector_s_peers_take_the_verbs_a_listener_s_take_and_write_the_same_text()
+    {
+        var services = new ServiceCollection();
+        services.AddZabbixConnector(options => options
+            .AllowPeer(IPNetwork.Parse("10.0.0.0/8"))
+            .AllowPeer(IPAddress.Loopback)
+            .AllowPeer("monitor.example"));
+        services.AddZabbixListener("intake").AllowPeer(IPNetwork.Parse("10.0.0.0/8")).AllowPeer(IPAddress.Loopback).AllowPeer("monitor.example");
+        using ServiceProvider provider = services.BuildServiceProvider();
+
+        IList<string> peers = provider.GetRequiredService<Microsoft.Extensions.Options.IOptions<ZabbixConnectorOptions>>().Value.AllowedPeers;
+
+        Assert.Equal(["10.0.0.0/8", "127.0.0.1", "monitor.example"], peers);
+        Assert.Equal(peers, provider.GetRequiredService<Microsoft.Extensions.Options.IOptionsMonitor<ZabbixListenerOptions>>().Get("intake").AllowedPeers);
+        Assert.Throws<ArgumentException>(() => new ZabbixConnectorOptions().AllowPeer("10.0.0.1"));
+    }
+
+    [Fact]
     public void Options_that_name_no_admission_rule_are_refused_at_mapping()
     {
         WebApplicationBuilder builder = WebApplication.CreateSlimBuilder();

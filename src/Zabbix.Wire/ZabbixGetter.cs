@@ -155,7 +155,7 @@ internal sealed class ZabbixGetter : IDisposable
         }
         catch (ZabbixAgentRefusedException refused)
         {
-            WireLog.GetterRefused(_logger, Destination, key, refused.Error);
+            WireLog.GetterRefused(_logger, Destination, key, refused.Error ?? "");
             throw;
         }
         catch (Exception failure) when (ZabbixFrames.IsExchangeFailure(failure))

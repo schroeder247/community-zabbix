@@ -30,17 +30,22 @@ internal static class ZabbixComponentHealthChecks
     /// <param name="failureStatus">What a failing check reports; <see cref="HealthStatus.Unhealthy"/> when <see langword="null"/>.</param>
     /// <param name="tags">The check's tags; <c>zabbix</c> and <paramref name="role"/> when <see langword="null"/>.</param>
     /// <param name="role">The role's tag: <see cref="Agent"/> or <see cref="Proxy"/>.</param>
+    /// <param name="alongside">
+    /// Reads, from the container, a check of something else the component needs, a proxy's listener, whose state counts as
+    /// a destination's does; the reader gives <see langword="null"/> when there's nothing to check. None when <see langword="null"/>.
+    /// </param>
     /// <returns>The health checks.</returns>
     /// <exception cref="OptionsValidationException">The thresholds don't validate.</exception>
     public static IHealthChecksBuilder AddStatuses(IHealthChecksBuilder builder, string name, Func<IServiceProvider, IReadOnlyList<ZabbixComponentStatus>> statuses,
-        Action<ZabbixComponentHealthCheckOptions>? configure, HealthStatus? failureStatus, IEnumerable<string>? tags, string role)
+        Action<ZabbixComponentHealthCheckOptions>? configure, HealthStatus? failureStatus, IEnumerable<string>? tags, string role,
+        Func<IServiceProvider, Func<IHealthCheck?>>? alongside = null)
     {
         var options = new ZabbixComponentHealthCheckOptions();
         configure?.Invoke(options);
         List<string> failures = [.. new IValidateOptions<ZabbixComponentHealthCheckOptions>[] { new ZabbixComponentHealthCheckOptionsValidator(), new ZabbixComponentHealthCheckStaleAfterValidator() }
             .Select(validator => validator.Validate(name, options)).Where(result => result.Failed).SelectMany(result => result.Failures ?? [])];
         if (failures.Count > 0) throw new OptionsValidationException(name, typeof(ZabbixComponentHealthCheckOptions), failures);
-        return Add(builder, name, provider => new Destinations(() => statuses(provider), provider.GetService<TimeProvider>(), options, role), failureStatus, tags, role);
+        return Add(builder, name, provider => new Destinations(() => statuses(provider), alongside?.Invoke(provider), provider.GetService<TimeProvider>(), options, role), failureStatus, tags, role);
     }
 
     /// <summary>A check of the caller's own, under the caller's name and tags or the defaults.</summary>
@@ -61,7 +66,10 @@ internal static class ZabbixComponentHealthChecks
     /// <returns>The check's name.</returns>
     public static string NameOf(string? name, string kind, string component) => name ?? $"zabbix-{kind}-{component}";
 
-    private sealed class Destinations(Func<IReadOnlyList<ZabbixComponentStatus>> statuses, TimeProvider? time, ZabbixComponentHealthCheckOptions options, string role) : IHealthCheck
+    // The worst of the destinations and of what the component needs alongside them; the first of equals, so a healthy
+    // report carries a destination's data.
+    private sealed class Destinations(Func<IReadOnlyList<ZabbixComponentStatus>> statuses, Func<IHealthCheck?>? alongside, TimeProvider? time,
+        ZabbixComponentHealthCheckOptions options, string role) : IHealthCheck
     {
         public async Task<HealthCheckResult> CheckHealthAsync(HealthCheckContext context, CancellationToken cancellationToken = default)
         {
@@ -70,6 +78,11 @@ internal static class ZabbixComponentHealthChecks
             {
                 HealthCheckResult result = await new ZabbixComponentHealthCheck(status, time) { DegradedFillFraction = options.DegradedFillFraction, StaleAfter = options.StaleAfter }
                     .CheckHealthAsync(context, cancellationToken).ConfigureAwait(false);
+                if (worst is not { } held || result.Status < held.Status) worst = result;
+            }
+            if (alongside?.Invoke() is { } check)
+            {
+                HealthCheckResult result = await check.CheckHealthAsync(context, cancellationToken).ConfigureAwait(false);
                 if (worst is not { } held || result.Status < held.Status) worst = result;
             }
             return worst ?? HealthCheckResult.Degraded($"the {role} has not started");

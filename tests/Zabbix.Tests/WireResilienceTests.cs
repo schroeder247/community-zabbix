@@ -309,7 +309,7 @@ public sealed class WireResilienceTests
         var services = new ServiceCollection();
         services.AddZabbixWireClient("bound").Bind(section);
         await using ServiceProvider provider = services.BuildValidated();
-        ZabbixWireClient registered = provider.GetRequiredService<IZabbixWireClientFactory>().Create("bound");
+        ZabbixWireClient registered = provider.GetRequiredService<IZabbixWireClientFactory>().CreateClient("bound");
 
         await Record.ExceptionAsync(() => built.GetStatusAsync(Cancel));
         int fromTheBuilder = Take(cut);
@@ -363,7 +363,7 @@ public sealed class WireResilienceTests
         services.AddZabbixWireClient("telemetry-names").WithServer(answering.Node.ToString());
         await using ServiceProvider provider = services.BuildValidated();
 
-        await provider.GetRequiredService<IZabbixWireClientFactory>().Create("telemetry-names").PingAsync(Cancel);
+        await provider.GetRequiredService<IZabbixWireClientFactory>().CreateClient("telemetry-names").PingAsync(Cancel);
 
         CollectedMeasurement<double> attempt = Assert.Single(attempts.GetMeasurementSnapshot(), measurement => "telemetry-names".Equals(measurement.Tags.GetValueOrDefault("pipeline.instance")));
         Assert.Equal(("ZabbixWireClient.Request", "status.get"), (attempt.Tags["pipeline.name"], attempt.Tags["operation.key"]));
@@ -379,7 +379,7 @@ public sealed class WireResilienceTests
         services.AddResiliencePipeline("the-application-s", pipeline => pipeline.AddRetry(new RetryStrategyOptions { Delay = TimeSpan.Zero, MaxRetryAttempts = 1 }));
         await using ServiceProvider provider = services.BuildValidated();
 
-        await Record.ExceptionAsync(() => provider.GetRequiredService<IZabbixWireClientFactory>().Create("quiet").GetStatusAsync(Cancel));
+        await Record.ExceptionAsync(() => provider.GetRequiredService<IZabbixWireClientFactory>().CreateClient("quiet").GetStatusAsync(Cancel));
         await Record.ExceptionAsync(async () => await provider.GetRequiredService<Polly.Registry.ResiliencePipelineProvider<string>>().GetPipeline("the-application-s")
             .ExecuteAsync(static _ => ValueTask.FromException(new IOException("down")), Cancel));
 

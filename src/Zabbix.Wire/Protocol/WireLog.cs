@@ -33,14 +33,14 @@ internal static partial class WireLog
 
     /// <summary>The trapper answered, but not with a success it could count: <c>failed</c>, or an <c>info</c> line that is not upstream's.</summary>
     [LoggerMessage(EventId = 1007, Level = LogLevel.Warning, Message = "{Destination} refused the values: response {Response}, info {Info}")]
-    public static partial void SenderRefused(ILogger logger, string destination, [ZabbixPeerText] string response, [ZabbixPeerText] string? info);
+    public static partial void SenderRefused(ILogger logger, string destination, [ZabbixPeerText] string response, [ZabbixPeerText] string info);
 
     /// <summary>
     /// A proxy group sent the values elsewhere and the sender's exchange does not follow redirects; nothing was taken. Debug:
     /// the failure is handed back, as 1003's is.
     /// </summary>
     [LoggerMessage(EventId = 1008, Level = LogLevel.Debug, Message = "{Destination} redirected the values ({Redirect}) and the sender's exchange does not follow redirects; nothing was taken")]
-    public static partial void SenderRedirected(ILogger logger, string destination, ZabbixRedirect? redirect);
+    public static partial void SenderRedirected(ILogger logger, string destination, string redirect);
 
     /// <summary>
     /// A send of several frames stopped at a failed one (logged above it) after earlier frames were taken. Debug: the caller
@@ -125,7 +125,7 @@ internal static partial class WireLog
 
     /// <summary>The agent refused the request as a whole (a root <c>error</c>), not one key.</summary>
     [LoggerMessage(EventId = 1202, Level = LogLevel.Warning, Message = "Agent {Destination} refused the request for item key \"{Key}\": {Info}")]
-    public static partial void GetterRefused(ILogger logger, string destination, [ZabbixItemKeyData] ZabbixItemKey key, [ZabbixPeerText] string? info);
+    public static partial void GetterRefused(ILogger logger, string destination, [ZabbixItemKeyData] ZabbixItemKey key, [ZabbixPeerText] string info);
 
     // ----- 1300: the server wire ------------------------------------------------------------------------------
 

@@ -377,6 +377,6 @@ internal static class ZabbixProxyAdmissionLogging
             telemetry.Values(proxy, ZabbixProxyTelemetry.Refused, 1);
             if (!logger.IsEnabled(LogLevel.Warning)) return;
             string key = value.Key.ToString();
-            if (telemetry.RefusedValues.ShouldLog((value.HostName, key, reason))) ProxyLog.ProxyValueRefused(logger, proxy, value.HostName, key, peer, reason);
+            if (telemetry.RefusedValues.ShouldLog((value.HostName, key, reason))) ProxyLog.ProxyValueRefused(logger, proxy, value.HostName, key, peer?.ToString() ?? Listening.ListenerLog.UnknownPeer, reason);
         };
 }

@@ -209,7 +209,7 @@ IConfiguration wireSection = new ConfigurationBuilder().AddInMemoryCollection(ne
     ["Resilience:Request:Retry:Delay"] = "00:00:00",
     ["Resilience:Request:Retry:MaxRetryAttempts"] = "2",
 }).Build();
-ZabbixWireClient registered = provider.GetRequiredService<IZabbixWireClientFactory>().Create("smoke");
+ZabbixWireClient registered = provider.GetRequiredService<IZabbixWireClientFactory>().CreateClient("smoke");
 int builtRetries = 0;
 await using ZabbixWireClient built = ZabbixWireClient.CreateBuilder().Bind(wireSection).WithTimeout(TimeSpan.FromSeconds(5))
     .ConfigureResilience(resilience => resilience.Request.Retry.OnRetry = _ =>

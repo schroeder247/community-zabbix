@@ -231,7 +231,7 @@ public sealed class ZabbixListener : IHostedLifecycleService, IAsyncDisposable, 
         _listener = await _transport.BindAsync(_options.ToEndPoint(), cancellationToken).ConfigureAwait(false);
         if (_logger.IsEnabled(LogLevel.Information))
         {
-            string? bound = _listener.EndPoint.ToString();
+            string bound = _listener.EndPoint.ToString() ?? "an unnamed end point";
             ListenerLog.ListenerBound(_logger, bound, _options.TlsAccept, admission.Allowed);
         }
     }

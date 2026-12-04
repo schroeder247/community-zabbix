@@ -535,11 +535,12 @@ builder.AddZabbixClient("prod")
 builder.Services.AddHealthChecks().AddZabbixClient("prod");
 ```
 
-- The check answers from the client's own calls. When one ended in the last 30 seconds, the newest decides: an answer from the
-  server is healthy, a refusal included, and a call that got none (a failed connection, a timeout, an open circuit) is not.
+- The check answers from the client's own calls. When one ended in the last 30 seconds, the newest decides. A call that got no
+  answer (a failed connection, a timeout, an open circuit) is not healthy. Neither is a call the server refused for the client's
+  credential, `NotAuthorized` or `SessionTerminated`: the check says which. Any other answer is healthy, another refusal included.
 - When the client has been idle longer, the check calls `apiinfo.version`. It takes no credential and prolongs no session, and its
   answer counts as a call, so checks less than 30 seconds apart send one request.
-- When the server doesn't answer, the check reports `failureStatus`, `Unhealthy` unless you pass another.
+- When the server doesn't answer or refuses the credential, the check reports `failureStatus`, `Unhealthy` unless you pass another.
 - Its name is `zabbix-client-prod`, or `zabbix-client` for the unnamed client, and its tags are `zabbix` and `api`, unless you pass
   `name` and `tags`. `timeout` limits how long it may take.
 

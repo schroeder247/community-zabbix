@@ -31,6 +31,9 @@ public sealed class ApiClientHealthCheckTests
 
         public Exception? Refusal { get; set; }
 
+        /// <summary>The error object's <c>data</c> every call but <c>apiinfo.version</c> is answered with, when set.</summary>
+        public string? Error { get; set; }
+
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
             Interlocked.Increment(ref _requests);
@@ -40,7 +43,10 @@ public sealed class ApiClientHealthCheckTests
             lock (Methods) Methods.Add(method);
             Authorized |= request.Headers.Authorization is not null && method == "apiinfo.version";
             string result = method == "apiinfo.version" ? "\"7.0.0\"" : "[]";
-            string reply = string.Create(CultureInfo.InvariantCulture, $$"""{"jsonrpc":"2.0","result":{{result}},"id":{{envelope.RootElement.GetProperty("id").GetInt64()}}}""");
+            long id = envelope.RootElement.GetProperty("id").GetInt64();
+            string reply = Error is { } error && method != "apiinfo.version"
+                ? string.Create(CultureInfo.InvariantCulture, $$"""{"jsonrpc":"2.0","error":{"code":-32602,"message":"Invalid params.","data":"{{error}}"},"id":{{id}}}""")
+                : string.Create(CultureInfo.InvariantCulture, $$"""{"jsonrpc":"2.0","result":{{result}},"id":{{id}}}""");
             return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(reply, Encoding.UTF8, "application/json") };
         }
     }
@@ -132,5 +138,35 @@ public sealed class ApiClientHealthCheckTests
 
         Assert.Equal(HealthStatus.Degraded, entry.Status);
         Assert.Equal(sent, server.Requests);
+    }
+
+    [Theory]
+    [InlineData("Not authorized.", "NotAuthorized")]
+    [InlineData("Session terminated, re-login, please.", "SessionTerminated")]
+    public async Task A_recent_call_refused_for_its_credential_reports_the_failure_status_and_says_which(string data, string kind)
+    {
+        using var server = new Server { Error = data };
+        using ServiceProvider provider = Build(server);
+        await Assert.ThrowsAsync<ZabbixApiException>(async () =>
+            await provider.GetRequiredKeyedService<ZabbixClient>("prod").Hosts.GetAsync(cancellationToken: TestContext.Current.CancellationToken));
+
+        HealthReportEntry entry = await CheckAsync(provider);
+
+        Assert.Equal(HealthStatus.Degraded, entry.Status);
+        Assert.Contains(kind, entry.Description, StringComparison.Ordinal);
+        Assert.DoesNotContain("apiinfo.version", server.Methods);
+    }
+
+    [Fact]
+    public async Task A_recent_call_refused_for_anything_but_its_credential_is_healthy()
+    {
+        using var server = new Server { Error = "No permissions to referred object or it does not exist!" };
+        using ServiceProvider provider = Build(server);
+        await Assert.ThrowsAsync<ZabbixApiException>(async () =>
+            await provider.GetRequiredKeyedService<ZabbixClient>("prod").Hosts.GetAsync(cancellationToken: TestContext.Current.CancellationToken));
+
+        HealthReportEntry entry = await CheckAsync(provider);
+
+        Assert.Equal(HealthStatus.Healthy, entry.Status);
     }
 }

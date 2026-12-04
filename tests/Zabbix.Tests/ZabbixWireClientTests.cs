@@ -521,7 +521,7 @@ public sealed class ZabbixWireClientTests
         var services = new ServiceCollection();
         services.AddZabbixWireClient("prod").WithServer($"127.0.0.1:{port}");
         await using ServiceProvider provider = services.BuildServiceProvider();
-        ZabbixWireClient wire = provider.GetRequiredService<IZabbixWireClientFactory>().Create("prod");
+        ZabbixWireClient wire = provider.GetRequiredService<IZabbixWireClientFactory>().CreateClient("prod");
         ZabbixWireClient injected = provider.GetRequiredKeyedService<ZabbixWireClient>("prod");
         await using ZabbixWireClient built = ZabbixWireClient.CreateBuilder().WithServer($"127.0.0.1:{port}").Build();
 

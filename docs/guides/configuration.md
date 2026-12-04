@@ -112,7 +112,7 @@ Every section is a map from a name to one row of options. A row's keys are the o
 - A process that hosts active agents and listeners calls both hosting roots. One that also calls the API adds `AddZabbixClients`.
 - Each root reads the names once, when you call it. A name that a configuration reload adds isn't registered.
 - A wire client's row is `AddZabbixWireClient(name).Bind(row)`, so a call of the same name in code adds to it, and
-  `IZabbixWireClientFactory.Create(name)` returns it. See [Register it in a host](wire-client.md#register-it-in-a-host).
+  `IZabbixWireClientFactory.CreateClient(name)` returns it. See [Register it in a host](wire-client.md#register-it-in-a-host).
 
 ## Configure a server
 

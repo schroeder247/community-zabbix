@@ -83,8 +83,12 @@ builder.AddZabbixPushAgent("web-01").AddMeter("Orders");
 - The client gets `AddZabbixClient(this IHealthChecksBuilder, string clientName = "", string? name = null,
   HealthStatus? failureStatus = null, IEnumerable<string>? tags = null, TimeSpan? timeout = null)`, with the
   parameter order of the agents' checks. It answers from the client's own traffic, and probes only when the client has
-  been idle, with `apiinfo.version`, which takes no credential and prolongs no session.
+  been idle, with `apiinfo.version`, which takes no credential and prolongs no session. A call the server refused for
+  its credential (`NotAuthorized`, `SessionTerminated`) is a failure: the application can't use the client until the
+  credential is replaced.
 - Every check the SDK ships reports `context.Registration.FailureStatus` when it fails.
+- A proxy's check reports the worse of its listener and its status, and a listener has a check of its own,
+  `AddZabbixListener`.
 - The host-builder door adds no health check by itself: an application adds checks where it adds its others.
 
 ### 4. Endpoints
@@ -93,6 +97,7 @@ builder.AddZabbixPushAgent("web-01").AddMeter("Orders");
   Its pattern carries `[StringSyntax("Route")]`, and it returns a sealed `ZabbixConnectorEndpointConventionBuilder`.
 - `services.AddZabbixConnector(…)` registers the connector's options, named and reloadable, and `MapZabbixConnector`
   throws naming it when it's missing.
+- The connector's options take the peers verbs a listener has (`AllowPeer`), inside `AddZabbixConnector(options => …)`.
 - Beside the overload that writes to a `ChannelWriter<ZabbixConnectorRecord>`, an overload takes a handler, which may
   take a service from the request's scope.
 - The SDK maps nothing by default.

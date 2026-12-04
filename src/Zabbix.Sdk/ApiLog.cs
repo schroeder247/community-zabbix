@@ -19,7 +19,7 @@ internal static partial class ApiLog
 
     /// <summary>The API answered with an error object; the caller gets a <see cref="ZabbixApiException"/>.</summary>
     [LoggerMessage(EventId = 4001, Level = LogLevel.Warning, Message = "JSON-RPC {Method} #{RequestId} answered error {Code} ({Kind}): {ErrorMessage} {Detail}")]
-    public static partial void ApiError(ILogger logger, string method, long requestId, int code, ZabbixApiErrorKind kind, string errorMessage, [ZabbixPeerText] string? detail);
+    public static partial void ApiError(ILogger logger, string method, long requestId, int code, ZabbixApiErrorKind kind, string errorMessage, [ZabbixPeerText] string detail);
 
     /// <summary>The API answered with a result, and the result was read.</summary>
     [LoggerMessage(EventId = 4002, Level = LogLevel.Debug, Message = "JSON-RPC {Method} #{RequestId} ← result in {ElapsedMs:F1} ms")]
@@ -32,12 +32,12 @@ internal static partial class ApiLog
     /// <remarks>Debug: the exception is the caller's, who decides what it means and logs it once at the level it chooses.</remarks>
     public static void Failed(ILogger logger, string method, long requestId, string errorType, Exception failure)
     {
-        Exception? exception = ZabbixLoggableFailure.Of(failure, out string? detail);
+        Exception? exception = ZabbixLoggableFailure.Of(failure, out string detail);
         Failed(logger, method, requestId, errorType, exception, detail);
     }
 
     [LoggerMessage(EventId = 4003, Level = LogLevel.Debug, Message = "JSON-RPC {Method} #{RequestId} failed ({ErrorType}): {Detail}")]
-    private static partial void Failed(ILogger logger, string method, long requestId, string errorType, Exception? exception, [ZabbixPeerText] string? detail);
+    private static partial void Failed(ILogger logger, string method, long requestId, string errorType, Exception? exception, [ZabbixPeerText] string detail);
 
     /// <summary>The server refused the session before running the method; the credential logs in again and the call is sent once more.</summary>
     [LoggerMessage(EventId = 4004, Level = LogLevel.Information, Message = "JSON-RPC {Method} #{RequestId}: the session was refused ({Kind}); logging in again and re-sending once")]
@@ -54,10 +54,10 @@ internal static partial class ApiLog
     /// <summary>A disposed client could not end its credential's login session; the server expires it.</summary>
     public static void LogoutFailed(ILogger logger, string server, string errorType, Exception failure)
     {
-        Exception? exception = ZabbixLoggableFailure.Of(failure, out string? detail);
+        Exception? exception = ZabbixLoggableFailure.Of(failure, out string detail);
         LogoutFailed(logger, server, errorType, exception, detail);
     }
 
     [LoggerMessage(EventId = 4007, Level = LogLevel.Debug, Message = "Zabbix server {Server}: user.logout failed ({ErrorType}); the login session is left to expire: {Detail}")]
-    private static partial void LogoutFailed(ILogger logger, string server, string errorType, Exception? exception, [ZabbixPeerText] string? detail);
+    private static partial void LogoutFailed(ILogger logger, string server, string errorType, Exception? exception, [ZabbixPeerText] string detail);
 }

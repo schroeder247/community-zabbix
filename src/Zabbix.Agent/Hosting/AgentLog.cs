@@ -33,12 +33,12 @@ internal static partial class AgentLog
     /// </summary>
     public static void AgentSourceFailed(ILogger logger, Exception failure)
     {
-        Exception? exception = ZabbixLoggableFailure.Of(failure, out string? detail);
+        Exception? exception = ZabbixLoggableFailure.Of(failure, out string detail);
         AgentSourceFailed(logger, exception, detail);
     }
 
     [LoggerMessage(EventId = 3002, Level = LogLevel.Error, Message = "A source faulted; the agent's other sources continue: {Detail}")]
-    private static partial void AgentSourceFailed(ILogger logger, Exception? exception, [ZabbixPeerText] string? detail);
+    private static partial void AgentSourceFailed(ILogger logger, Exception? exception, [ZabbixPeerText] string detail);
 
     /// <summary>
     /// One pass of an agent loop threw something no contract names (a defect, not a network failure): logged, and shown by
@@ -58,12 +58,12 @@ internal static partial class AgentLog
     /// </summary>
     public static void PollCycleFailed(ILogger logger, Exception failure)
     {
-        Exception? exception = ZabbixLoggableFailure.Of(failure, out string? detail);
+        Exception? exception = ZabbixLoggableFailure.Of(failure, out string detail);
         PollCycleFailed(logger, exception, detail);
     }
 
     [LoggerMessage(EventId = 3005, Level = LogLevel.Error, Message = "Poll cycle failed; skipping this tick: {Detail}")]
-    private static partial void PollCycleFailed(ILogger logger, Exception? exception, [ZabbixPeerText] string? detail);
+    private static partial void PollCycleFailed(ILogger logger, Exception? exception, [ZabbixPeerText] string detail);
 
     /// <summary>A poll's reader is losing records to the poll's buffer: logged at the 1st, 10th, 100th, … drop.</summary>
     [LoggerMessage(EventId = 3006, Level = LogLevel.Warning, Message = "Poll has dropped {Dropped} record(s): its reader is slower than the cadence")]
@@ -121,12 +121,12 @@ internal static partial class AgentLog
     /// </summary>
     public static void MeterObserveFaulted(ILogger logger, string agent, Exception failure)
     {
-        Exception? exception = ZabbixLoggableFailure.Of(failure, out string? detail);
+        Exception? exception = ZabbixLoggableFailure.Of(failure, out string detail);
         MeterObserveFaulted(logger, agent, exception, detail);
     }
 
     [LoggerMessage(EventId = 3019, Level = LogLevel.Warning, Message = "Agent {Agent}: an observable instrument's callback threw; the agent read the others: {Detail}")]
-    private static partial void MeterObserveFaulted(ILogger logger, string agent, Exception? exception, [ZabbixPeerText] string? detail);
+    private static partial void MeterObserveFaulted(ILogger logger, string agent, Exception? exception, [ZabbixPeerText] string detail);
 
     // ----- 31xx: the send loop's outcomes --------------------------------------------------------------------------------
 
@@ -137,12 +137,12 @@ internal static partial class AgentLog
     /// </summary>
     public static void DeliveryFaulted(ILogger logger, int count, int attempt, Exception failure)
     {
-        Exception? exception = ZabbixLoggableFailure.Of(failure, out string? detail);
+        Exception? exception = ZabbixLoggableFailure.Of(failure, out string detail);
         DeliveryFaulted(logger, count, attempt, exception, detail);
     }
 
     [LoggerMessage(EventId = 3100, Level = LogLevel.Warning, Message = "Delivery of {Count} value(s) threw (attempt {Attempt}); the batch is kept and retried: {Detail}")]
-    private static partial void DeliveryFaulted(ILogger logger, int count, int attempt, Exception? exception, [ZabbixPeerText] string? detail);
+    private static partial void DeliveryFaulted(ILogger logger, int count, int attempt, Exception? exception, [ZabbixPeerText] string detail);
 
     /// <summary>The destination paused uploads (Zabbix's <c>upload: disabled</c>): the batch is held, not failed.</summary>
     [LoggerMessage(EventId = 3101, Level = LogLevel.Information, Message = "Delivery of {Count} value(s) held: the destination has paused uploads")]
@@ -159,12 +159,12 @@ internal static partial class AgentLog
     /// </summary>
     public static void DeliveryDefect(ILogger logger, int count, int attempts, Exception failure)
     {
-        Exception? exception = ZabbixLoggableFailure.Of(failure, out string? detail);
+        Exception? exception = ZabbixLoggableFailure.Of(failure, out string detail);
         DeliveryDefect(logger, count, attempts, exception, detail);
     }
 
     [LoggerMessage(EventId = 3103, Level = LogLevel.Error, Message = "Delivery of {Count} value(s) threw on all {Attempts} attempt(s), not an exchange failure; the batch is rejected: {Detail}")]
-    private static partial void DeliveryDefect(ILogger logger, int count, int attempts, Exception? exception, [ZabbixPeerText] string? detail);
+    private static partial void DeliveryDefect(ILogger logger, int count, int attempts, Exception? exception, [ZabbixPeerText] string detail);
 
     /// <summary>A batch was not delivered and will be retried; the loop holds it.</summary>
     [LoggerMessage(EventId = 3104, Level = LogLevel.Warning, Message = "Delivery of {Count} value(s) not acknowledged (attempt {Attempt}); retrying in {DelaySeconds:F1} s")]
@@ -185,12 +185,12 @@ internal static partial class AgentLog
     /// </summary>
     public static void SourceReleaseFaulted(ILogger logger, Exception failure)
     {
-        Exception? exception = ZabbixLoggableFailure.Of(failure, out string? detail);
+        Exception? exception = ZabbixLoggableFailure.Of(failure, out string detail);
         SourceReleaseFaulted(logger, exception, detail);
     }
 
     [LoggerMessage(EventId = 3107, Level = LogLevel.Warning, Message = "A source's reader faulted when it was released after the stop: {Detail}")]
-    private static partial void SourceReleaseFaulted(ILogger logger, Exception? exception, [ZabbixPeerText] string? detail);
+    private static partial void SourceReleaseFaulted(ILogger logger, Exception? exception, [ZabbixPeerText] string detail);
 
     /// <summary>
     /// The Upload pipeline stopped retrying a batch it would have kept, because a <c>ShouldHandle</c> or a
@@ -199,13 +199,13 @@ internal static partial class AgentLog
     /// </summary>
     public static void DeliveryGivenUp(ILogger logger, int count, int attempts, Exception? failure)
     {
-        string? detail = null;
+        string detail = "";
         Exception? exception = failure is null ? null : ZabbixLoggableFailure.Of(failure, out detail);
         DeliveryGivenUp(logger, count, attempts, exception, detail);
     }
 
     [LoggerMessage(EventId = 3108, Level = LogLevel.Error, Message = "Delivery of {Count} value(s) not acknowledged after {Attempts} attempt(s), and the retry stopped there; dropping the batch: {Detail}")]
-    private static partial void DeliveryGivenUp(ILogger logger, int count, int attempts, Exception? exception, [ZabbixPeerText] string? detail);
+    private static partial void DeliveryGivenUp(ILogger logger, int count, int attempts, Exception? exception, [ZabbixPeerText] string detail);
 
     // ----- 32xx: the active agent ---------------------------------------------------------------------------------------
 
@@ -260,12 +260,12 @@ internal static partial class AgentLog
     /// </summary>
     public static void ItemHandlerFaulted(ILogger logger, string keyName, Exception failure)
     {
-        Exception? exception = ZabbixLoggableFailure.Of(failure, out string? detail);
+        Exception? exception = ZabbixLoggableFailure.Of(failure, out string detail);
         ItemHandlerFaulted(logger, keyName, exception, detail);
     }
 
     [LoggerMessage(EventId = 3211, Level = LogLevel.Warning, Message = "The handler for item key {KeyName} threw; the check is answered not supported with its message: {Detail}")]
-    private static partial void ItemHandlerFaulted(ILogger logger, string keyName, Exception? exception, [ZabbixPeerText] string? detail);
+    private static partial void ItemHandlerFaulted(ILogger logger, string keyName, Exception? exception, [ZabbixPeerText] string detail);
 
     // ----- 33xx: the runner -------------------------------------------------------------------------------------------
 

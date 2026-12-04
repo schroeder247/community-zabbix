@@ -13,16 +13,19 @@ internal static class ZabbixLoggableFailure
 {
     /// <summary>Splits <paramref name="failure"/> into what its log site writes.</summary>
     /// <param name="failure">The failure the log site was handed.</param>
-    /// <param name="detail">The refusal's message, to log as <see cref="ZabbixPeerTextAttribute"/>; <see langword="null"/> for any other failure.</param>
+    /// <param name="detail">
+    /// The refusal's message, to log as <see cref="ZabbixPeerTextAttribute"/>; empty for any other failure, so the event's text
+    /// omits it rather than writing "(null)".
+    /// </param>
     /// <returns>The exception to log: <paramref name="failure"/>, or <see langword="null"/> for a refusal.</returns>
-    public static Exception? Of(Exception failure, out string? detail)
+    public static Exception? Of(Exception failure, out string detail)
     {
         if (HoldsRefusal(failure))
         {
             detail = failure.Message;
             return null;
         }
-        detail = null;
+        detail = "";
         return failure;
     }
 

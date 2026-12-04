@@ -900,3 +900,12 @@ static Community.Zabbix.ZabbixProxiesHostApplicationBuilderExtensions.AddZabbixP
 static Community.Zabbix.ZabbixProxyHostApplicationBuilderExtensions.AddZabbixActiveProxy(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder, string! name) -> Community.Zabbix.IZabbixActiveProxyBuilder!
 static Community.Zabbix.ZabbixProxyHostApplicationBuilderExtensions.AddZabbixPassiveProxy(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder, string! name) -> Community.Zabbix.IZabbixPassiveProxyBuilder!
 static Community.Zabbix.ZabbixProxyHostApplicationBuilderExtensions.Bind<TBuilder>(this TBuilder builder, string! configurationSectionPath) -> TBuilder
+Community.Zabbix.ZabbixConnectorOptionsExtensions
+Community.Zabbix.ZabbixConnectorOptionsExtensions.extension(Community.Zabbix.Connector.ZabbixConnectorOptions!)
+Community.Zabbix.ZabbixConnectorOptionsExtensions.extension(Community.Zabbix.Connector.ZabbixConnectorOptions!).AllowPeer(System.Net.IPNetwork network) -> Community.Zabbix.Connector.ZabbixConnectorOptions!
+Community.Zabbix.ZabbixConnectorOptionsExtensions.extension(Community.Zabbix.Connector.ZabbixConnectorOptions!).AllowPeer(System.Net.IPAddress! address) -> Community.Zabbix.Connector.ZabbixConnectorOptions!
+Community.Zabbix.ZabbixConnectorOptionsExtensions.extension(Community.Zabbix.Connector.ZabbixConnectorOptions!).AllowPeer(string! hostName) -> Community.Zabbix.Connector.ZabbixConnectorOptions!
+static Community.Zabbix.ZabbixConnectorOptionsExtensions.AllowPeer(this Community.Zabbix.Connector.ZabbixConnectorOptions! options, System.Net.IPNetwork network) -> Community.Zabbix.Connector.ZabbixConnectorOptions!
+static Community.Zabbix.ZabbixConnectorOptionsExtensions.AllowPeer(this Community.Zabbix.Connector.ZabbixConnectorOptions! options, System.Net.IPAddress! address) -> Community.Zabbix.Connector.ZabbixConnectorOptions!
+static Community.Zabbix.ZabbixConnectorOptionsExtensions.AllowPeer(this Community.Zabbix.Connector.ZabbixConnectorOptions! options, string! hostName) -> Community.Zabbix.Connector.ZabbixConnectorOptions!
+static Community.Zabbix.ZabbixProxyHealthChecksBuilderExtensions.AddZabbixListener(this Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder! builder, string! listenerName, string? name = null, Microsoft.Extensions.Diagnostics.HealthChecks.HealthStatus? failureStatus = null, System.Collections.Generic.IEnumerable<string!>? tags = null, System.TimeSpan? timeout = null) -> Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder!

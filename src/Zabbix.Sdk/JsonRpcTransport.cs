@@ -115,9 +115,9 @@ internal sealed class JsonRpcTransport(
         }
         catch (ZabbixApiException refusal)
         {
-            ApiLog.ApiError(logger, method, id, refusal.Code, refusal.Kind, refusal.ServerMessage ?? refusal.Message, refusal.Detail);
+            ApiLog.ApiError(logger, method, id, refusal.Code, refusal.Kind, refusal.ServerMessage ?? refusal.Message, refusal.Detail ?? "");
             telemetry.Finish(operation, refusal);
-            activity.Answered(time.GetTimestamp());                 // a refusal is the server answering
+            activity.Answered(time.GetTimestamp(), refusal);        // a refusal is the server answering
             throw;
         }
         catch (OperationCanceledException cancelled) when (cancellationToken.IsCancellationRequested)

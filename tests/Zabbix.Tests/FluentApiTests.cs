@@ -346,14 +346,14 @@ public sealed class FluentApiTests
         using ServiceProvider provider = services.BuildValidated();
         IZabbixWireClientFactory clients = provider.GetRequiredService<IZabbixWireClientFactory>();
 
-        ZabbixWireClient wire = clients.Create("prod");
+        ZabbixWireClient wire = clients.CreateClient("prod");
 
         Assert.Equal("prod", prod.Name);
         Assert.Equal(("zbx-1:10051;zbx-2:10052", "token", 10), (wire.Options.Server, wire.Options.Token, wire.Options.BatchSize));
         Assert.Same(wire, provider.GetRequiredKeyedService<ZabbixWireClient>("prod"));
         Assert.Equal("zbx-lab:10051", provider.GetRequiredKeyedService<ZabbixWireClient>("lab").Options.Server);
-        Assert.False(clients.TryCreate("other", out _));
-        Assert.Throws<KeyNotFoundException>(() => clients.Create("other"));
+        Assert.False(clients.TryCreateClient("other", out _));
+        Assert.Throws<KeyNotFoundException>(() => clients.CreateClient("other"));
         Assert.Null(provider.GetService<ZabbixWireClient>());     // only the unnamed client is the plain service
     }
 
@@ -367,7 +367,7 @@ public sealed class FluentApiTests
 
         ZabbixWireClient wire = provider.GetRequiredService<ZabbixWireClient>();
 
-        Assert.Same(wire, provider.GetRequiredService<IZabbixWireClientFactory>().Create(Options.DefaultName));
+        Assert.Same(wire, provider.GetRequiredService<IZabbixWireClientFactory>().CreateClient(Options.DefaultName));
         Assert.Equal("zbx-2:10051", wire.Options.Server);                 // the second registration's verb replaces the first's server
         Assert.Single(services, descriptor => descriptor.IsKeyedService && descriptor.ServiceType == typeof(ZabbixWireClient));
     }

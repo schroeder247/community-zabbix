@@ -347,12 +347,16 @@ internal sealed partial class ZabbixSender : IDisposable
         }
         catch (ZabbixRedirectException redirected)
         {
-            WireLog.SenderRedirected(_logger, Destination, redirected.Redirect);
+            if (_logger.IsEnabled(LogLevel.Debug))
+            {
+                string redirect = redirected.Redirect?.ToString() ?? "no address";
+                WireLog.SenderRedirected(_logger, Destination, redirect);
+            }
             throw;
         }
         catch (ZabbixTrapperRefusedException refused)
         {
-            WireLog.SenderRefused(_logger, Destination, refused.Response ?? "none", refused.Info);
+            WireLog.SenderRefused(_logger, Destination, refused.Response ?? "none", refused.Info ?? "none");
             throw;
         }
         catch (Exception failure) when (ZabbixFrames.IsExchangeFailure(failure))

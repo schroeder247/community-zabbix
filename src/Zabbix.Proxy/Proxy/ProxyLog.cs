@@ -1,7 +1,7 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
-using System.Net;
 using Community.Zabbix.Diagnostics;
+using Community.Zabbix.Listening;
 using Microsoft.Extensions.Logging;
 
 namespace Community.Zabbix.Proxy;
@@ -25,7 +25,7 @@ internal static partial class ProxyLog
 
     /// <summary>The server answered the configuration request with a refusal: nothing was received.</summary>
     [LoggerMessage(EventId = 7002, Level = LogLevel.Warning, Message = "Proxy {Proxy}: the server (version {ServerVersion}) refused configuration to proxy version {Version}: {Info}")]
-    public static partial void ProxyConfigRefused(ILogger logger, string proxy, string version, string? serverVersion, [ZabbixPeerText] string info);
+    public static partial void ProxyConfigRefused(ILogger logger, string proxy, string version, string serverVersion, [ZabbixPeerText] string info);
 
     /// <summary>The server's refusal named its version; the proxy now announces it, because config is served only to the server's own major.minor.</summary>
     [LoggerMessage(EventId = 7003, Level = LogLevel.Information, Message = "Proxy {Proxy} now announces protocol version {Version} (was {Previous}): the server runs {ServerVersion}")]
@@ -68,12 +68,12 @@ internal static partial class ProxyLog
     /// </summary>
     public static void ProxyProviderFailed(ILogger logger, string proxy, Exception failure)
     {
-        Exception? exception = ZabbixLoggableFailure.Of(failure, out string? detail);
+        Exception? exception = ZabbixLoggableFailure.Of(failure, out string detail);
         ProxyProviderFailed(logger, proxy, exception, detail);
     }
 
     [LoggerMessage(EventId = 7017, Level = LogLevel.Warning, Message = "Proxy {Proxy}: a data provider failed and was skipped for this turn: {Detail}")]
-    private static partial void ProxyProviderFailed(ILogger logger, string proxy, Exception? exception, [ZabbixPeerText] string? detail);
+    private static partial void ProxyProviderFailed(ILogger logger, string proxy, Exception? exception, [ZabbixPeerText] string detail);
 
     /// <summary>
     /// A registered <see cref="ZabbixProxyTaskCallback"/> threw running a task the server sent; a remote command's failure
@@ -82,12 +82,12 @@ internal static partial class ProxyLog
     /// </summary>
     public static void ProxyTaskHandlerFailed(ILogger logger, string proxy, ZabbixProxyTaskType type, Exception failure)
     {
-        Exception? exception = ZabbixLoggableFailure.Of(failure, out string? detail);
+        Exception? exception = ZabbixLoggableFailure.Of(failure, out string detail);
         ProxyTaskHandlerFailed(logger, proxy, type, exception, detail);
     }
 
     [LoggerMessage(EventId = 7018, Level = LogLevel.Warning, Message = "Proxy {Proxy}: the task handler failed on a type {Type} task: {Detail}")]
-    private static partial void ProxyTaskHandlerFailed(ILogger logger, string proxy, ZabbixProxyTaskType type, Exception? exception, [ZabbixPeerText] string? detail);
+    private static partial void ProxyTaskHandlerFailed(ILogger logger, string proxy, ZabbixProxyTaskType type, Exception? exception, [ZabbixPeerText] string detail);
 
     /// <summary>
     /// The tasks store did not keep a task's result (full under its policy, or closed): the server is never told the task ran.
@@ -100,7 +100,7 @@ internal static partial class ProxyLog
 
     /// <summary>A trapped value was refused by Zabbix's own rules (item type, allowed hosts, a disabled item): upstream logs the same per value; this once per host, key and reason an hour, every one counted (<c>zabbix.proxy.values</c>, refused).</summary>
     [LoggerMessage(EventId = 7020, Level = LogLevel.Warning, Message = "Proxy {Proxy} cannot process item \"{Key}\" on host \"{Host}\" from {Peer}: {Reason}")]
-    public static partial void ProxyValueRefused(ILogger logger, string proxy, string host, [ZabbixItemKeyData] string key, IPAddress? peer, string reason);
+    public static partial void ProxyValueRefused(ILogger logger, string proxy, string host, [ZabbixItemKeyData] string key, string peer, string reason);
 
     // ----- 703x: loops and conversations ---------------------------------------------------------------------------
 
@@ -115,17 +115,17 @@ internal static partial class ProxyLog
     /// </summary>
     public static void ProxyConversationFailed(ILogger logger, string proxy, string request, string? peer, string reason, Exception? failure = null)
     {
-        string? detail = null;
+        string detail = "";
         Exception? exception = failure is null ? null : ZabbixLoggableFailure.Of(failure, out detail);
-        ProxyConversationFailed(logger, proxy, request, peer, reason, exception, detail);
+        ProxyConversationFailed(logger, proxy, request, peer ?? ListenerLog.UnknownPeer, reason, exception, detail);
     }
 
     /// <summary>The server answered a passive conversation with a refusal: its <c>info</c> is the classified detail.</summary>
     public static void ProxyConversationRefused(ILogger logger, string proxy, string request, string? peer, string info)
-        => ProxyConversationFailed(logger, proxy, request, peer, "refused", null, info);
+        => ProxyConversationFailed(logger, proxy, request, peer ?? ListenerLog.UnknownPeer, "refused", null, info);
 
     [LoggerMessage(EventId = 7031, Level = LogLevel.Warning, Message = "Proxy {Proxy}: the {Request} conversation with {Peer} failed ({Reason}): {Detail}")]
-    private static partial void ProxyConversationFailed(ILogger logger, string proxy, string request, string? peer, string reason, Exception? exception, [ZabbixPeerText] string? detail);
+    private static partial void ProxyConversationFailed(ILogger logger, string proxy, string request, string peer, string reason, Exception? exception, [ZabbixPeerText] string detail);
 
     /// <summary>A registered <see cref="ZabbixPassiveProxyConfigurationCallback"/> vetoed an incoming configuration; the held configuration is kept.</summary>
     [LoggerMessage(EventId = 7032, Level = LogLevel.Warning, Message = "Proxy {Proxy}: the configuration handler vetoed revision {Revision}: {Reason}")]
@@ -138,12 +138,12 @@ internal static partial class ProxyLog
     /// </summary>
     public static void ProxyStatsProviderFailed(ILogger logger, string proxy, Exception failure)
     {
-        Exception? exception = ZabbixLoggableFailure.Of(failure, out string? detail);
+        Exception? exception = ZabbixLoggableFailure.Of(failure, out string detail);
         ProxyStatsProviderFailed(logger, proxy, exception, detail);
     }
 
     [LoggerMessage(EventId = 7033, Level = LogLevel.Warning, Message = "Proxy {Proxy}: the stats provider failed: {Detail}")]
-    private static partial void ProxyStatsProviderFailed(ILogger logger, string proxy, Exception? exception, [ZabbixPeerText] string? detail);
+    private static partial void ProxyStatsProviderFailed(ILogger logger, string proxy, Exception? exception, [ZabbixPeerText] string detail);
 
     /// <summary>
     /// A registered <see cref="ZabbixPassiveProxyConfigurationCallback"/> threw on an incoming configuration; the server is
@@ -152,12 +152,12 @@ internal static partial class ProxyLog
     /// </summary>
     public static void ProxyConfigHandlerFailed(ILogger logger, string proxy, long revision, Exception failure)
     {
-        Exception? exception = ZabbixLoggableFailure.Of(failure, out string? detail);
+        Exception? exception = ZabbixLoggableFailure.Of(failure, out string detail);
         ProxyConfigHandlerFailed(logger, proxy, revision, exception, detail);
     }
 
     [LoggerMessage(EventId = 7034, Level = LogLevel.Warning, Message = "Proxy {Proxy}: the configuration handler failed on revision {Revision}; the held configuration is kept: {Detail}")]
-    private static partial void ProxyConfigHandlerFailed(ILogger logger, string proxy, long revision, Exception? exception, [ZabbixPeerText] string? detail);
+    private static partial void ProxyConfigHandlerFailed(ILogger logger, string proxy, long revision, Exception? exception, [ZabbixPeerText] string detail);
 
     // ----- 704x: pages the server refuses for their content -------------------------------------------------------
 

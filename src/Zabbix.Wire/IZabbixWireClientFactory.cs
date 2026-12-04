@@ -18,11 +18,11 @@ public interface IZabbixWireClientFactory
     /// <param name="name">The name given to <c>AddZabbixWireClient</c>.</param>
     /// <returns>The client registered under the name, built once and shared; the container disposes it.</returns>
     /// <exception cref="KeyNotFoundException">No client is registered under <paramref name="name"/>.</exception>
-    ZabbixWireClient Create(string name);
+    ZabbixWireClient CreateClient(string name);
 
     /// <summary>The client registered as <paramref name="name"/>, if there's one.</summary>
     /// <param name="name">The name given to <c>AddZabbixWireClient</c>.</param>
     /// <param name="client">The client, when one is registered.</param>
     /// <returns>Whether a client is registered under <paramref name="name"/>.</returns>
-    bool TryCreate(string name, [NotNullWhen(true)] out ZabbixWireClient? client);
+    bool TryCreateClient(string name, [NotNullWhen(true)] out ZabbixWireClient? client);
 }

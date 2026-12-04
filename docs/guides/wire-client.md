@@ -403,13 +403,13 @@ builder.Services.AddZabbixWireClient("prod")
     .WithTimeout(TimeSpan.FromSeconds(5));
 
 using IHost app = builder.Build();
-ZabbixWireClient wire = app.Services.GetRequiredService<IZabbixWireClientFactory>().Create("prod");
+ZabbixWireClient wire = app.Services.GetRequiredService<IZabbixWireClientFactory>().CreateClient("prod");
 await wire.SendAsync("web-01", new ZabbixItemKey<long>("app.requests"), 42);
 ```
 
 - `AddZabbixWireClient` returns an `IZabbixWireClientBuilder`, which takes the verbs of [Create a client](#create-a-client) except
   `UseLogging`, `UseTimeProvider`, and `UseMeterFactory`: the client uses the container's logging, clock, and meters.
-- `IZabbixWireClientFactory.Create(name)` returns the client registered under the name, built once and shared. It throws
+- `IZabbixWireClientFactory.CreateClient(name)` returns the client registered under the name, built once and shared. It throws
   `KeyNotFoundException` for a name nobody registered, and `TryCreate` asks first.
 - The container owns the client. A `Dispose` or `DisposeAsync` on the client it hands out leaves it running for everyone else, as
   disposing an `HttpClient` from `IHttpClientFactory` leaves its handler, and the container disposes it at shutdown.

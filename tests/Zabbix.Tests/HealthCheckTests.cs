@@ -2,6 +2,7 @@
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.Net;
 using Community.Zabbix.Hosting;
+using Community.Zabbix.Listening;
 using Community.Zabbix.Storage;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
@@ -211,6 +212,67 @@ public sealed class HealthCheckTests
     }
 
     [Fact]
+    public async Task A_passive_proxy_that_listens_reports_its_status_when_that_is_worse()
+    {
+        var services = new ServiceCollection();
+        services.AddZabbixPassiveProxy("proxy-dmz").WithVersion("7.4").WithTrapper(0, o => o.Address = "127.0.0.1").AllowPeer(IPAddress.Loopback);
+        services.AddHealthChecks().AddZabbixPassiveProxy("proxy-dmz", failureStatus: HealthStatus.Degraded);
+        using ServiceProvider provider = services.BuildValidated();
+        ZabbixPassiveProxy proxy = provider.GetRequiredKeyedService<ZabbixPassiveProxy>("proxy-dmz");
+        await proxy.StartAsync(TestContext.Current.CancellationToken);
+        proxy.Status.Faulted("send", new InvalidOperationException("the store broke"));
+
+        HealthReportEntry entry = (await provider.GetRequiredService<HealthCheckService>().CheckHealthAsync(TestContext.Current.CancellationToken)).Entries["zabbix-passive-proxy-proxy-dmz"];
+        await proxy.StopAsync(TestContext.Current.CancellationToken);
+
+        Assert.Equal(HealthStatus.Degraded, entry.Status);
+        Assert.IsType<InvalidOperationException>(entry.Exception);
+    }
+
+    [Fact]
+    public async Task An_active_proxy_whose_trapper_stopped_listening_reports_the_failure_status()
+    {
+        var services = new ServiceCollection();
+        services.AddZabbixActiveProxy("proxy-01").WithServer("127.0.0.1:1").WithTrapper(0, o => o.Address = "127.0.0.1").AllowPeer(IPAddress.Loopback);
+        services.AddHealthChecks().AddZabbixActiveProxy("proxy-01", failureStatus: HealthStatus.Degraded);
+        using ServiceProvider provider = services.BuildValidated();
+        ZabbixActiveProxy proxy = provider.GetRequiredKeyedService<ZabbixActiveProxy>("proxy-01");
+        HealthCheckService checks = provider.GetRequiredService<HealthCheckService>();
+        await proxy.StartAsync(TestContext.Current.CancellationToken);
+        ZabbixListener trapper = Assert.IsType<ZabbixListener>(proxy.Listener);
+
+        HealthReportEntry listening = (await checks.CheckHealthAsync(TestContext.Current.CancellationToken)).Entries["zabbix-active-proxy-proxy-01"];
+        await trapper.StopAsync(TestContext.Current.CancellationToken);
+        HealthReportEntry stopped = (await checks.CheckHealthAsync(TestContext.Current.CancellationToken)).Entries["zabbix-active-proxy-proxy-01"];
+        await proxy.StopAsync(TestContext.Current.CancellationToken);
+
+        Assert.Equal(HealthStatus.Healthy, listening.Status);
+        Assert.Equal(HealthStatus.Degraded, stopped.Status);
+        Assert.Contains("isn't listening", stopped.Description, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task A_listener_s_check_is_healthy_while_it_accepts_and_reports_the_failure_status_otherwise()
+    {
+        var services = new ServiceCollection();
+        services.AddZabbixListener("intake").UseSocketTransport(new IPEndPoint(IPAddress.Loopback, 0)).AllowPeer(IPAddress.Loopback)
+            .OnRequest((ZabbixRequest _, CancellationToken _) => ValueTask.FromResult(ReadOnlyMemory<byte>.Empty));
+        services.AddHealthChecks().AddZabbixListener("intake", failureStatus: HealthStatus.Degraded, timeout: TimeSpan.FromSeconds(5));
+        await using ServiceProvider provider = services.BuildValidated();
+        HealthCheckService checks = provider.GetRequiredService<HealthCheckService>();
+        ZabbixListener listener = provider.GetRequiredKeyedService<ZabbixListener>("intake");
+
+        HealthReportEntry before = (await checks.CheckHealthAsync(TestContext.Current.CancellationToken)).Entries["zabbix-listener-intake"];
+        await listener.StartAsync(TestContext.Current.CancellationToken);
+        HealthReportEntry accepting = (await checks.CheckHealthAsync(TestContext.Current.CancellationToken)).Entries["zabbix-listener-intake"];
+        await listener.StopAsync(TestContext.Current.CancellationToken);
+        HealthReportEntry stopped = (await checks.CheckHealthAsync(TestContext.Current.CancellationToken)).Entries["zabbix-listener-intake"];
+
+        Assert.Equal((HealthStatus.Degraded, HealthStatus.Healthy, HealthStatus.Degraded), (before.Status, accepting.Status, stopped.Status));
+        Assert.Equal(["listener", "zabbix"], accepting.Tags.Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
     public void A_check_takes_the_caller_s_name_failure_status_and_tags_for_every_component()
     {
         var services = new ServiceCollection();
@@ -219,12 +281,13 @@ public sealed class HealthCheckTests
             .AddZabbixActiveAgent("active", name: "b", failureStatus: HealthStatus.Degraded, tags: ["ready"])
             .AddZabbixPassiveAgent("passive", name: "c", failureStatus: HealthStatus.Degraded, tags: ["ready"])
             .AddZabbixActiveProxy("proxy", name: "d", failureStatus: HealthStatus.Degraded, tags: ["ready"])
-            .AddZabbixPassiveProxy("dmz", name: "e", failureStatus: HealthStatus.Degraded, tags: ["ready"]);
+            .AddZabbixPassiveProxy("dmz", name: "e", failureStatus: HealthStatus.Degraded, tags: ["ready"])
+            .AddZabbixListener("intake", name: "f", failureStatus: HealthStatus.Degraded, tags: ["ready"]);
         using ServiceProvider provider = services.BuildServiceProvider();
 
         IReadOnlyList<HealthCheckRegistration> registrations = [.. provider.GetRequiredService<Microsoft.Extensions.Options.IOptions<HealthCheckServiceOptions>>().Value.Registrations];
 
-        Assert.Equal(["a", "b", "c", "d", "e"], registrations.Select(registration => registration.Name));
+        Assert.Equal(["a", "b", "c", "d", "e", "f"], registrations.Select(registration => registration.Name));
         Assert.All(registrations, registration => Assert.Equal(HealthStatus.Degraded, registration.FailureStatus));
         Assert.All(registrations, registration => Assert.Equal(["ready"], registration.Tags));
     }

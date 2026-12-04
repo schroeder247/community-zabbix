@@ -327,7 +327,8 @@ await builder.Build().RunAsync();
 - `UseStore` also takes the container, as `(provider, policy, loggers, time, meters)`.
 - `AddZabbixActiveProxy` and `AddZabbixPassiveProxy` on `services.AddHealthChecks()` add `zabbix-active-proxy-{name}` or
   `zabbix-passive-proxy-{name}`, with the `zabbix` and `proxy` tags, unless you pass a `name` and `tags` of your own. An active
-  proxy's check reports its uploads as an agent's check does, and a passive proxy's check reports whether it listens.
+  proxy's check reports its uploads as an agent's check does, and a passive proxy's its store and the pages the server took. Each
+  also reads the proxy's listener, an active proxy's trapper once it runs, and reports the worse of the two.
 - Options that can't be used throw `OptionsValidationException` at start.
 
 From a configuration file, `AddZabbixProxies` registers every `Zabbix:Proxies:{name}` row and chooses the class by the row's `Mode`

@@ -152,6 +152,14 @@ Read `records.Reader`. Each record is a `ZabbixConnectorValue` (an item value: `
 `ZabbixConnectorEvent` (an event: `EventId`, `Name`, `Severity`, `Hosts`, `Tags`). A value's `Value` is its text, as the API's
 `history.get` answers it, and a log value's `Timestamp` is a `DateTimeOffset`.
 
+In code, `AllowPeer` adds to `AllowedPeers` as a listener's verb does: an `IPNetwork`, an `IPAddress`, or a DNS name.
+
+```csharp
+builder.Services.AddZabbixConnector(options => options
+    .AllowPeer(IPNetwork.Parse("10.0.0.0/8"))
+    .AllowPeer("zbx-01.example"));
+```
+
 The endpoint fails closed: options with no `BearerToken`, no `AllowedPeers`, and no explicit `AllowAnonymous = true` fail
 validation, with `OptionsValidationException`, when the host starts and when the endpoint is mapped. With a token and a peer list,
 a request needs both. The peer is the connection's remote address, so behind a reverse proxy, configure forwarded headers.
@@ -306,6 +314,14 @@ reads no connection string, and its `OnRequest` is still yours to set. See
 
 ```csharp
 builder.AddZabbixListener("intake").OnRequest(new ZabbixTrapper(intake.Writer).Handler);
+```
+
+`AddZabbixListener(name)` on `services.AddHealthChecks()` adds `zabbix-listener-{name}`, with the `zabbix` and `listener` tags. It's
+healthy while the listener accepts connections, and reports `failureStatus`, `Unhealthy` unless you pass another, before the host
+starts it and after it stops. `name`, `tags` and `timeout` work as on the other checks.
+
+```csharp
+builder.Services.AddHealthChecks().AddZabbixListener("intake");
 ```
 
 ## Use it from PowerShell

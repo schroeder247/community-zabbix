@@ -14,20 +14,22 @@ namespace Community.Zabbix;
 /// </summary>
 /// <remarks>
 /// The check answers from the client's own traffic: when a call ended in the last 30 seconds, the newest one decides.
-/// A server that answered, a refusal included, is healthy, and a call that got no answer (a failed connection, a timeout, an
-/// open circuit, a reply that isn't the API's) reports the registration's failure status. When the client has been idle
+/// A call that got no answer (a failed connection, a timeout, an open circuit, a reply that isn't the API's) reports the
+/// registration's failure status, and so does a call the server refused for the client's credential
+/// (<see cref="ZabbixApiErrorKind.NotAuthorized"/> or <see cref="ZabbixApiErrorKind.SessionTerminated"/>): the application
+/// can't use the server with it. Any other answer, another refusal included, is healthy. When the client has been idle
 /// longer, the check calls <c>apiinfo.version</c>, which takes no credential and prolongs no session, and its answer counts
 /// as traffic, so checks closer together than that send one request.
 /// </remarks>
 public static class ZabbixClientHealthChecksBuilderExtensions
 {
     /// <summary>
-    /// Adds a check of the API client registered as <paramref name="clientName"/>: whether its server answers.
+    /// Adds a check of the API client registered as <paramref name="clientName"/>: whether its server answers and takes its credential.
     /// </summary>
     /// <param name="builder">The application's health checks.</param>
     /// <param name="clientName">The client's name, as <c>AddZabbixClient</c> registered it; empty for the unnamed client.</param>
     /// <param name="name">The check's name; <c>zabbix-client</c>, or <c>zabbix-client-{clientName}</c> for a named client, when <see langword="null"/>.</param>
-    /// <param name="failureStatus">What the check reports when the server doesn't answer; <see cref="HealthStatus.Unhealthy"/> when <see langword="null"/>.</param>
+    /// <param name="failureStatus">What the check reports when the server doesn't answer or refuses the credential; <see cref="HealthStatus.Unhealthy"/> when <see langword="null"/>.</param>
     /// <param name="tags">The check's tags, to filter checks by; <c>zabbix</c> and <c>api</c> when <see langword="null"/>.</param>
     /// <param name="timeout">How long the check may take, its probe included; the health check service's default when <see langword="null"/>.</param>
     /// <returns>The health checks.</returns>
@@ -52,12 +54,12 @@ public static class ZabbixClientHealthChecksBuilderExtensions
     {
         // How long the client's own last call speaks for it. Long enough that a check every few seconds costs a busy
         // client nothing; short enough that a server that went away shows within a usual probe interval.
-        private static readonly TimeSpan s_fresh = TimeSpan.FromSeconds(30);
+        private static readonly TimeSpan s_activityWindow = TimeSpan.FromSeconds(30);
 
         public async Task<HealthCheckResult> CheckHealthAsync(HealthCheckContext context, CancellationToken cancellationToken = default)
         {
             ArgumentNullException.ThrowIfNull(context);
-            if (activity.Last is { } last && time.GetElapsedTime(last.Timestamp) < s_fresh)
+            if (activity.Last is { } last && time.GetElapsedTime(last.Timestamp) < s_activityWindow)
                 return Of(last, context, $"the client's last call, {Seconds(time.GetElapsedTime(last.Timestamp))} s ago");
 
             // The probe goes through the client's pipeline, so the transport records its outcome as it records any call's.
@@ -76,10 +78,14 @@ public static class ZabbixClientHealthChecksBuilderExtensions
             }
         }
 
-        private static HealthCheckResult Of(ZabbixClientActivity.Outcome outcome, HealthCheckContext context, string which)
-            => outcome.Failure is { } failure
-                ? new HealthCheckResult(context.Registration.FailureStatus, $"{which}, got no answer: {failure.Message}", failure)
-                : HealthCheckResult.Healthy($"{which}, was answered");
+        // The refusal's kind is said and its message isn't: the server's words can echo the request.
+        private static HealthCheckResult Of(ZabbixClientActivity.Outcome outcome, HealthCheckContext context, string which) => outcome switch
+        {
+            { Failure: { } failure } => new HealthCheckResult(context.Registration.FailureStatus, $"{which}, got no answer: {failure.Message}", failure),
+            { Refusal.Kind: ZabbixApiErrorKind.NotAuthorized or ZabbixApiErrorKind.SessionTerminated } => new HealthCheckResult(context.Registration.FailureStatus,
+                $"{which}, was refused for the client's credential ({outcome.Refusal.Kind})"),
+            _ => HealthCheckResult.Healthy($"{which}, was answered"),
+        };
 
         private static string Seconds(TimeSpan age) => age.TotalSeconds.ToString("0", CultureInfo.InvariantCulture);
     }

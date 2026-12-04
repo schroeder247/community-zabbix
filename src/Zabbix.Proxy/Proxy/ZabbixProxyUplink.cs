@@ -193,7 +193,7 @@ public sealed class ZabbixProxyUplink
             // The server logs why and sends nothing (zbx_send_proxyconfig); say what that means from here.
             string reason = $"the server closed the connection without answering; it does so when it does not know proxy '{ProxyName}' "
                 + "(not created yet, or not yet in its configuration cache: CacheUpdateFrequency) or does not allow its address or encryption; its log says which";
-            ProxyLog.ProxyConfigRefused(_logger, ProxyName, announced, null, reason);
+            ProxyLog.ProxyConfigRefused(_logger, ProxyName, announced, "unknown", reason);
             throw new ZabbixProxyRefusedException($"The server refused proxy config: {reason}.", silent);
         }
         using JsonDocument document = JsonDocument.Parse(reply);
@@ -203,7 +203,7 @@ public sealed class ZabbixProxyUplink
             string? info = root.TryGetProperty("info", out JsonElement text) ? TextOf(text) : null;
             string? serverVersion = root.TryGetProperty("version", out JsonElement named) ? TextOf(named) : null;
             string reason = info ?? "no reason given";
-            ProxyLog.ProxyConfigRefused(_logger, ProxyName, announced, serverVersion, reason);
+            ProxyLog.ProxyConfigRefused(_logger, ProxyName, announced, serverVersion ?? "unknown", reason);
             if (adopt && ZabbixComponentVersion.TryParse(serverVersion, CultureInfo.InvariantCulture, out ZabbixComponentVersion server) && !ZabbixProxyProtocol.ServesConfig(server, version))
             {
                 lock (_versionGate) _version = server;

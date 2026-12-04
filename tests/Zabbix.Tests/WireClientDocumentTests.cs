@@ -25,11 +25,11 @@ public sealed class WireClientDocumentTests
     private static void AssertTheRows(ServiceProvider provider)
     {
         IZabbixWireClientFactory factory = provider.GetRequiredService<IZabbixWireClientFactory>();
-        ZabbixWireClientOptions trapper = factory.Create("trapper").Options;
+        ZabbixWireClientOptions trapper = factory.CreateClient("trapper").Options;
 
         Assert.Equal(("zbx-server-01;zbx-server-02:10052", "tok-wire", TimeSpan.FromSeconds(4)), (trapper.Server, trapper.Token, trapper.Connection.Timeout));
         Assert.Equal("zbx-dmz", provider.GetRequiredKeyedService<ZabbixWireClient>("dmz").Options.Server);
-        Assert.False(factory.TryCreate("prod", out _));
+        Assert.False(factory.TryCreateClient("prod", out _));
     }
 
     [Fact]
@@ -59,7 +59,7 @@ public sealed class WireClientDocumentTests
         services.AddZabbixWireClients(Root());
         services.AddZabbixWireClient("dmz").WithCompression();
         using ServiceProvider provider = services.BuildValidated();
-        ZabbixWireClientOptions dmz = provider.GetRequiredService<IZabbixWireClientFactory>().Create("dmz").Options;
+        ZabbixWireClientOptions dmz = provider.GetRequiredService<IZabbixWireClientFactory>().CreateClient("dmz").Options;
 
         Assert.Equal(("zbx-dmz", true), (dmz.Server, dmz.Connection.Compress));
         Assert.Single(services, descriptor => descriptor.IsKeyedService && descriptor.ServiceType == typeof(ZabbixWireClient) && Equals(descriptor.ServiceKey, "dmz"));
