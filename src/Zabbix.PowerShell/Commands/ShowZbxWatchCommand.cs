@@ -8,13 +8,14 @@ namespace Community.Zabbix.PowerShell.Commands;
 
 /// <summary>
 /// <para type="synopsis">Renders a running <c>Start-ZbxWatch</c> watch's current values as a console table, once, or with <c>-Live</c> redrawn until stopped.</para>
+/// <para type="description">The job commands read, wait for and stop a watch; a live view has no job command, so this one stays. It finds the watch by its job's name, or by the job piped to it.</para>
 /// </summary>
 [Cmdlet(VerbsCommon.Show, "ZbxWatch")]
 [OutputType(typeof(string))]
 public sealed class ShowZbxWatchCommand : ZabbixCmdlet
 {
-    /// <summary>The watch's name.</summary>
-    [Parameter(Mandatory = true, Position = 0)]
+    /// <summary>The watch's name: the name of the job <c>Start-ZbxWatch</c> wrote, which binds from the pipeline.</summary>
+    [Parameter(Mandatory = true, Position = 0, ValueFromPipelineByPropertyName = true)]
     [ValidateNotNullOrWhiteSpace]
     public string? Name { get; set; }
 
@@ -30,7 +31,7 @@ public sealed class ShowZbxWatchCommand : ZabbixCmdlet
     /// <inheritdoc/>
     protected override void ProcessRecord()
     {
-        if (!ZabbixContext.Sessions.TryGet(Name!, out ZabbixWatch? watch))
+        if (!ZabbixContext.Sessions.TryGet(Name!, out ZabbixWatchJob? watch))
         {
             WriteError(new ErrorRecord(new ItemNotFoundException($"no watch is named '{Name}'"), "ZabbixWatchNotFound", ErrorCategory.ObjectNotFound, Name));
             return;
@@ -38,7 +39,7 @@ public sealed class ShowZbxWatchCommand : ZabbixCmdlet
         WriteAll(RenderAsync(watch, ZabbixContext.Time), watch);
     }
 
-    private async IAsyncEnumerable<string> RenderAsync(ZabbixWatch watch, TimeProvider time, [EnumeratorCancellation] CancellationToken cancellationToken = default)
+    private async IAsyncEnumerable<string> RenderAsync(ZabbixWatchJob watch, TimeProvider time, [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
         using PeriodicTimer? timer = Live ? new PeriodicTimer(Interval, time) : null;
         do
@@ -48,12 +49,12 @@ public sealed class ShowZbxWatchCommand : ZabbixCmdlet
         while (Live && timer is not null && await timer.WaitForNextTickAsync(cancellationToken).ConfigureAwait(false));
     }
 
-    private static string Render(ZabbixWatch watch)
+    private static string Render(ZabbixWatchJob watch)
     {
         var rows = watch.Current
-            .OrderBy(entry => entry.Key.HostName, StringComparer.Ordinal)
-            .ThenBy(entry => entry.Key.Key.ToString(), StringComparer.Ordinal)
-            .Select(entry => new string?[] { entry.Key.HostName, entry.Key.Key.ToString(), entry.Value.Value, entry.Value.Time.ToString("O", CultureInfo.InvariantCulture) })
+            .OrderBy(value => value.HostName, StringComparer.Ordinal)
+            .ThenBy(value => value.Key.ToString(), StringComparer.Ordinal)
+            .Select(value => new string?[] { value.HostName, value.Key.ToString(), value.Value, value.Time.ToString("O", CultureInfo.InvariantCulture) })
             .ToList();
         string table = ZabbixAnsiRendering.Table(["Host", "Key", "Value", "Clock"], rows);
         return $"{watch.Name}  (succeeded={watch.SucceededPollCount} failed={watch.FailedPollCount} dropped={watch.DroppedCount})\n{table}";

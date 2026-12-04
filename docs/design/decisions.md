@@ -55,8 +55,8 @@ ADRs: a lower document may add to a higher one and never contradicts it. Where t
   ([.NET Azure SDK guidelines](https://azure.github.io/azure-sdk/dotnet_introduction.html)), and
   `IZabbixClientFactory` keeps the `IHttpClientFactory` shape. Not `ZabbixServer`: it reads as the server itself, which
   this library never runs.
-- **`Watch` is the one word for continuous observation** (`node.Watch(plan)`, and the watch the `*-ZbxWatch` commands
-  start, read and stop: `Start-ZbxWatch` begins it, as `Start-Job` begins a job). **`Send` is the
+- **`Watch` is the one word for continuous observation** (`node.Watch(plan)`, and the watch `Start-ZbxWatch` starts:
+  a job, which `Receive-Job` reads and `Stop-Job` stops, ADR 0023). **`Send` is the
   verb on the push seam** (`zabbix_sender` is the tool, `sender data` the request). A proxy *uploads* (`proxy data`).
   A store is **drained** by the sender and **pumped** into by an agent; "block", "link", "post" and "offer" are not in
   the vocabulary.

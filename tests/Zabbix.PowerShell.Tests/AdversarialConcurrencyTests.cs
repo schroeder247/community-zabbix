@@ -281,11 +281,11 @@ public sealed class AdversarialConcurrencyTests
         Assert.Empty(shell.Invoke("Start-ZbxWatch probe web-01 -Interval 01:00:00").Errors);
         shell.Invoke("Disconnect-ZbxServer");
 
-        await using Call call = shell.Start("Receive-ZbxWatch probe");
+        await using Call call = shell.Start("Receive-Job -Name probe -Wait");
         PSDataCollection<PSObject> read = await call.Running.WaitAsync(Failsafe, TestContext.Current.CancellationToken);
 
-        // A closed connection retires its watches: the reader gets "no watch is named", at once.
-        Assert.StartsWith("ZabbixWatchNotFound,", Assert.Single(call.Streams.Error).FullyQualifiedErrorId, StringComparison.Ordinal);
+        // A closed connection stops its watches: Receive-Job -Wait writes what the job holds and ends, at once.
+        Assert.Empty(call.Streams.Error);
         Assert.All(read, value => Assert.IsType<ZabbixValue>(value.BaseObject));
     }
 
@@ -293,18 +293,17 @@ public sealed class AdversarialConcurrencyTests
     public async Task A_watch_that_stopped_with_its_disconnected_connection_is_no_longer_listed_as_running()
     {
         // After Disconnect-ZbxServer the watcher has stopped ("its client was disposed": the container the watch polled
-        // through is gone, and Receive-ZbxWatch ends at once, the test above), so Get-ZbxWatch no longer lists it as
-        // running: a stopped watch still listed in ZabbixContext.Sessions, with no state that says it is no longer polling,
-        // would mislead whoever reads the list.
+        // through is gone, and Receive-Job -Wait ends at once, the test above), so its job says Stopped: a stopped watch
+        // listed as running would mislead whoever reads the list.
         await using FakeZabbix server = await FakeZabbix.StartAsync();
         server.On("item.get", WatchedItem).On("host.get", FakeZabbix.Hosts(("10084", "web-01"))).On("history.get", "[]");
         using Shell shell = Shell.Open();
         shell.Connect(server);
         Assert.Empty(shell.Invoke("Start-ZbxWatch probe web-01 -Interval 01:00:00").Errors);
 
-        Run listed = shell.Invoke("Disconnect-ZbxServer; Get-ZbxWatch");
+        Run listed = shell.Invoke("Disconnect-ZbxServer; (Get-Job -Name probe).JobStateInfo.State");
 
-        Assert.Empty(listed.Output);
+        Assert.Equal(JobState.Stopped, Assert.Single(listed.Output).BaseObject);
     }
 
     private static string WatchedItem(JsonElement parameters)

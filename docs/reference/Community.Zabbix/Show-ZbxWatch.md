@@ -13,7 +13,7 @@ Show-ZbxWatch [-Name] <string> [-Live] [-Interval <TimeSpan>] [<CommonParameters
 
 ## DESCRIPTION
 
-The Show-ZbxWatch cmdlet draws the newest value of each item the watch named in -Name collects, as a console table, one row per item. Without -Live it draws the table once and returns; with -Live it redraws every -Interval until Ctrl+C. It reads only what the watch holds and sends nothing to the server. Start-ZbxWatch starts the watch.
+The Show-ZbxWatch cmdlet draws the newest value of each item the watch named in -Name collects, as a console table, one row per item. Without -Live it draws the table once and returns; with -Live it redraws every -Interval until Ctrl+C. It reads only what the watch holds and sends nothing to the server. Start-ZbxWatch starts the watch and writes its job, which binds to -Name from the pipeline; the job commands read and stop it.
 
 ## EXAMPLES
 
@@ -29,7 +29,7 @@ The table shows the newest value of each item of web-01 the watch has collected 
 
 ### -Name
 
-The watch's name.
+The watch's name: the name of the job Start-ZbxWatch wrote, which binds from the pipeline.
 
 | | |
 | --- | --- |
@@ -39,7 +39,7 @@ The watch's name.
 | Required | True |
 | Position | 0 |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -Live
@@ -78,7 +78,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-None.
+- `string`: Bound to -Name (ByPropertyName). Text.
 
 ## OUTPUTS
 

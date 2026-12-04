@@ -4962,10 +4962,6 @@ Community.Zabbix.PowerShell.Commands.GetZbxTrendCommand.Limit.get -> int?
 Community.Zabbix.PowerShell.Commands.GetZbxTrendCommand.Limit.set -> void
 Community.Zabbix.PowerShell.Commands.GetZbxTrendCommand.Till.get -> System.DateTimeOffset?
 Community.Zabbix.PowerShell.Commands.GetZbxTrendCommand.Till.set -> void
-Community.Zabbix.PowerShell.Commands.GetZbxWatchCommand
-Community.Zabbix.PowerShell.Commands.GetZbxWatchCommand.GetZbxWatchCommand() -> void
-Community.Zabbix.PowerShell.Commands.GetZbxWatchCommand.Name.get -> string?
-Community.Zabbix.PowerShell.Commands.GetZbxWatchCommand.Name.set -> void
 Community.Zabbix.PowerShell.Commands.ImportZbxConfigurationCommand
 Community.Zabbix.PowerShell.Commands.ImportZbxConfigurationCommand.Force.get -> System.Management.Automation.SwitchParameter
 Community.Zabbix.PowerShell.Commands.ImportZbxConfigurationCommand.Force.set -> void
@@ -5096,10 +5092,6 @@ Community.Zabbix.PowerShell.Commands.PublishZbxDashboardCommand.PassThru.set -> 
 Community.Zabbix.PowerShell.Commands.PublishZbxDashboardCommand.Path.get -> string![]?
 Community.Zabbix.PowerShell.Commands.PublishZbxDashboardCommand.Path.set -> void
 Community.Zabbix.PowerShell.Commands.PublishZbxDashboardCommand.PublishZbxDashboardCommand() -> void
-Community.Zabbix.PowerShell.Commands.ReceiveZbxWatchCommand
-Community.Zabbix.PowerShell.Commands.ReceiveZbxWatchCommand.Name.get -> string?
-Community.Zabbix.PowerShell.Commands.ReceiveZbxWatchCommand.Name.set -> void
-Community.Zabbix.PowerShell.Commands.ReceiveZbxWatchCommand.ReceiveZbxWatchCommand() -> void
 Community.Zabbix.PowerShell.Commands.RemoveZbxHostGroupMemberCommand
 Community.Zabbix.PowerShell.Commands.RemoveZbxHostGroupMemberCommand.Force.get -> System.Management.Automation.SwitchParameter
 Community.Zabbix.PowerShell.Commands.RemoveZbxHostGroupMemberCommand.Force.set -> void
@@ -5331,15 +5323,7 @@ Community.Zabbix.PowerShell.Commands.StartZbxWatchCommand.Key.get -> string?
 Community.Zabbix.PowerShell.Commands.StartZbxWatchCommand.Key.set -> void
 Community.Zabbix.PowerShell.Commands.StartZbxWatchCommand.Name.get -> string?
 Community.Zabbix.PowerShell.Commands.StartZbxWatchCommand.Name.set -> void
-Community.Zabbix.PowerShell.Commands.StartZbxWatchCommand.PassThru.get -> System.Management.Automation.SwitchParameter
-Community.Zabbix.PowerShell.Commands.StartZbxWatchCommand.PassThru.set -> void
 Community.Zabbix.PowerShell.Commands.StartZbxWatchCommand.StartZbxWatchCommand() -> void
-Community.Zabbix.PowerShell.Commands.StopZbxWatchCommand
-Community.Zabbix.PowerShell.Commands.StopZbxWatchCommand.Force.get -> System.Management.Automation.SwitchParameter
-Community.Zabbix.PowerShell.Commands.StopZbxWatchCommand.Force.set -> void
-Community.Zabbix.PowerShell.Commands.StopZbxWatchCommand.Name.get -> string?
-Community.Zabbix.PowerShell.Commands.StopZbxWatchCommand.Name.set -> void
-Community.Zabbix.PowerShell.Commands.StopZbxWatchCommand.StopZbxWatchCommand() -> void
 Community.Zabbix.PowerShell.Commands.SyncZbxProxyConfigCommand
 Community.Zabbix.PowerShell.Commands.SyncZbxProxyConfigCommand.Force.get -> System.Management.Automation.SwitchParameter
 Community.Zabbix.PowerShell.Commands.SyncZbxProxyConfigCommand.Force.set -> void
@@ -5464,14 +5448,6 @@ Community.Zabbix.PowerShell.Commands.ZabbixTrapperEndpoint.Port.init -> void
 Community.Zabbix.PowerShell.Commands.ZabbixTrapperEndpoint.ProxyId.get -> ulong?
 Community.Zabbix.PowerShell.Commands.ZabbixTrapperEndpoint.ProxyId.init -> void
 Community.Zabbix.PowerShell.Commands.ZabbixTrapperEndpoint.ZabbixTrapperEndpoint() -> void
-Community.Zabbix.PowerShell.Commands.ZabbixWatch
-Community.Zabbix.PowerShell.Commands.ZabbixWatch.Current.get -> System.Collections.Generic.IReadOnlyDictionary<(string! HostName, Community.Zabbix.ZabbixItemKey Key), Community.Zabbix.ZabbixValue!>!
-Community.Zabbix.PowerShell.Commands.ZabbixWatch.DroppedCount.get -> long
-Community.Zabbix.PowerShell.Commands.ZabbixWatch.FailedPollCount.get -> long
-Community.Zabbix.PowerShell.Commands.ZabbixWatch.Name.get -> string!
-Community.Zabbix.PowerShell.Commands.ZabbixWatch.Plan.get -> Community.Zabbix.ZabbixWatchPlan!
-Community.Zabbix.PowerShell.Commands.ZabbixWatch.Started.get -> System.DateTimeOffset
-Community.Zabbix.PowerShell.Commands.ZabbixWatch.SucceededPollCount.get -> long
 Community.Zabbix.PowerShell.Diagnostics.ZabbixSessionLogEntry
 Community.Zabbix.PowerShell.Diagnostics.ZabbixSessionLogEntry.<Clone>$() -> Community.Zabbix.PowerShell.Diagnostics.ZabbixSessionLogEntry!
 Community.Zabbix.PowerShell.Diagnostics.ZabbixSessionLogEntry.Category.get -> string!
@@ -6642,3 +6618,13 @@ override Community.Zabbix.PowerShell.ZabbixReferenceConverter.ConvertFrom(object
 override Community.Zabbix.PowerShell.ZabbixReferenceConverter.ConvertTo(object! sourceValue, System.Type! destinationType, System.IFormatProvider! formatProvider, bool ignoreCase) -> object!
 Community.Zabbix.PowerShell.Commands.SetZbxContextCommand.Force.get -> System.Management.Automation.SwitchParameter
 Community.Zabbix.PowerShell.Commands.SetZbxContextCommand.Force.set -> void
+Community.Zabbix.PowerShell.Commands.ZabbixWatchJob
+Community.Zabbix.PowerShell.Commands.ZabbixWatchJob.Current.get -> System.Collections.Generic.IReadOnlyCollection<Community.Zabbix.ZabbixValue!>!
+Community.Zabbix.PowerShell.Commands.ZabbixWatchJob.DroppedCount.get -> long
+Community.Zabbix.PowerShell.Commands.ZabbixWatchJob.FailedPollCount.get -> long
+Community.Zabbix.PowerShell.Commands.ZabbixWatchJob.Plan.get -> Community.Zabbix.ZabbixWatchPlan!
+Community.Zabbix.PowerShell.Commands.ZabbixWatchJob.SucceededPollCount.get -> long
+override Community.Zabbix.PowerShell.Commands.ZabbixWatchJob.HasMoreData.get -> bool
+override Community.Zabbix.PowerShell.Commands.ZabbixWatchJob.Location.get -> string!
+override Community.Zabbix.PowerShell.Commands.ZabbixWatchJob.StatusMessage.get -> string!
+override Community.Zabbix.PowerShell.Commands.ZabbixWatchJob.StopJob() -> void

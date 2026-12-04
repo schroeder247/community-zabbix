@@ -229,14 +229,15 @@ public sealed class AdversarialCancellationTests
         shell.Connect(server);
         Assert.Empty(shell.Invoke("Start-ZbxWatch probe web-01").Errors);
 
-        await using Call call = shell.Start("Receive-ZbxWatch probe");
+        await using Call call = shell.Start("Receive-Job -Name probe -Wait");
         await call.StopAsync().WaitAsync(Failsafe, TestContext.Current.CancellationToken);
 
         await Assert.ThrowsAsync<PipelineStoppedException>(() => call.Running.WaitAsync(Failsafe, TestContext.Current.CancellationToken));
-        Run found = shell.Invoke("Get-ZbxWatch probe");
+        Run found = shell.Invoke("Get-Job -Name probe");
         Assert.Empty(found.Errors);
-        Assert.IsType<ZabbixWatch>(Assert.Single(found.Output).BaseObject);
-        shell.Invoke("Stop-ZbxWatch probe -Confirm:$false");
+        var watch = Assert.IsType<ZabbixWatchJob>(Assert.Single(found.Output).BaseObject);
+        Assert.Equal(JobState.Running, watch.JobStateInfo.State);
+        shell.Invoke("Stop-Job -Name probe");
     }
 
     [Fact]

@@ -87,19 +87,22 @@ LONG DESCRIPTION
         Some cmdlets start something that keeps running after they return:
         Start-ZbxWatch (a watcher), Start-ZbxActiveAgent,
         Start-ZbxPassiveAgent, Start-ZbxActiveProxy, Start-ZbxPassiveProxy.
-        Each is kept in the runspace's context under the -Name it was
+        A watch is a job: Start-ZbxWatch writes it, and Get-Job,
+        Receive-Job, Wait-Job, Stop-Job and Remove-Job act on it as on any
+        job. Each is kept in the runspace's context under the -Name it was
         started with (unique per kind), found by that name by the next
         command and stopped by the matching Stop- cmdlet, by Remove-Module,
         or by the runspace closing. A command that acts on the session
-        itself takes the name as -Name (Receive-ZbxWatch -Name,
+        itself takes the name as -Name (Show-ZbxWatch -Name,
         Get-ZbxActiveAgentStatus -Name); one that acts on something in it
         takes it as -Session (Register-ZbxActiveAgentHandler -Session,
         Initialize-ZbxAgentHost -Session). (Get-ZbxContext).SessionCount
         counts them.
 
-            Start-ZbxWatch -Name cpu -Host 'web-01' -Key 'system.cpu.load'
-            Receive-ZbxWatch -Name cpu | Select-Object -First 5   # waits for each value
-            Stop-ZbxWatch -Name cpu
+            $w = Start-ZbxWatch -Name cpu -Host 'web-01' -Key 'system.cpu.load'
+            Receive-Job $w                                # what arrived so far
+            Receive-Job $w -Wait | Select-Object -First 5 # waits for each value
+            Stop-Job $w; Remove-Job $w
 
         The agent and proxy cmdlets are the modules Community.Zabbix.Agent and
         Community.Zabbix.Proxy; see about_Community.Zabbix. Their sessions live in

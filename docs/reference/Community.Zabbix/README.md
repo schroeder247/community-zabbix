@@ -268,8 +268,5 @@ One page per command, the same text `Get-Help <command> -Full` shows; `Get-Help 
 | [New-ZbxValueMap](New-ZbxValueMap.md) | Creates a value map. |
 | [Remove-ZbxValueMap](Remove-ZbxValueMap.md) | Removes value maps. |
 | [Set-ZbxValueMap](Set-ZbxValueMap.md) | Changes a value map. |
-| [Get-ZbxWatch](Get-ZbxWatch.md) | Gets the running watches of the session. |
-| [Receive-ZbxWatch](Receive-ZbxWatch.md) | Reads the values a watch collects, as they arrive. |
 | [Show-ZbxWatch](Show-ZbxWatch.md) | Draws a watch's current values as a table in the console. |
-| [Start-ZbxWatch](Start-ZbxWatch.md) | Starts a watch that collects every value the items in its scope report, in the background. |
-| [Stop-ZbxWatch](Stop-ZbxWatch.md) | Stops a watch. |
+| [Start-ZbxWatch](Start-ZbxWatch.md) | Starts a watch, as a job, that collects every value the items in its scope report. |

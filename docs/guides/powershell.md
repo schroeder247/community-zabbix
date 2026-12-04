@@ -25,7 +25,7 @@ Get-ZbxHost -Name web-01 | Show-ZbxPage                  # the host's page in th
 
 | Module | Commands | What it holds |
 | --- | --- | --- |
-| `Community.Zabbix` | 268 | The per-runspace context, the generated object commands, the admin, `Send-ZbxData`, `Get-ZbxAgentItem`, history, watch, and configuration commands, and `Show-ZbxPage` |
+| `Community.Zabbix` | 265 | The per-runspace context, the generated object commands, the admin, `Send-ZbxData`, `Get-ZbxAgentItem`, history, watch, and configuration commands, and `Show-ZbxPage` |
 | `Community.Zabbix.Agent` | 20 | Active and passive agent sessions, scriptblock item handlers, and agent-host provisioning |
 | `Community.Zabbix.Proxy` | 23 | Active and passive proxy sessions, the proxy protocol's builders, and the connector stream |
 
@@ -164,10 +164,14 @@ and the tasks a server administrator scripts, have commands of their own:
 ## Send, read, and watch values
 
 ```powershell
-Start-ZbxWatch -Name cpu -Host 'web-01' -Key 'system.cpu.load'
-Receive-ZbxWatch -Name cpu | Select-Object -First 5      # waits for each value
-Stop-ZbxWatch -Name cpu
+$watch = Start-ZbxWatch -Name cpu -Host 'web-01' -Key 'system.cpu.load'
+Receive-Job $watch                                       # the values that arrived so far
+Receive-Job $watch -Wait | Select-Object -First 5        # waits for each value
+Stop-Job $watch; Remove-Job $watch
 ```
+
+A watch is a job. `Get-Job` lists it, `Receive-Job` reads its values, `Wait-Job` waits for it to end, and `Stop-Job`
+stops it. It also stops when its connection closes. `Remove-Module Community.Zabbix` stops and removes every watch job.
 
 | Commands | What they do |
 | --- | --- |
@@ -175,7 +179,7 @@ Stop-ZbxWatch -Name cpu
 | `Send-ZbxHistory` | Write values with their own clocks through the API's `history.push`, to backfill. |
 | `Get-ZbxAgentItem` | Ask a passive agent for keys, as `zabbix_get` does. It needs no server. |
 | `Get-ZbxHistory`, `Get-ZbxTrend` | Read history and trends. A piped item gives its id and value type. |
-| `Start-ZbxWatch`, `Receive-ZbxWatch`, `Show-ZbxWatch`, `Get-ZbxWatch`, `Stop-ZbxWatch` | Run a watch session: new values of an item, a host, a group, or every host, each `-Interval`. |
+| `Start-ZbxWatch`, `Show-ZbxWatch` | Start a watch job: new values of an item, a host, a group, or every host, each `-Interval`. Show the newest values as a table. |
 | `Get-ZbxQueue`, `Get-ZbxServerStatus`, `Test-ZbxItem`, `Test-ZbxMediaType` | Send the server's own requests over its trapper: `queue.get` and `status.get` with a Super admin's token, `item.test` and `alert.send`. Each writes the reply's record, such as `ZabbixServerStatus` or `ZabbixItemTestResult`. |
 | `Export-`, `Import-`, `Compare-`, `Test-ZbxConfiguration` | Move a configuration document in JSON, XML, or YAML, and back. |
 

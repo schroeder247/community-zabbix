@@ -250,12 +250,13 @@ internal sealed class GroupWatch(IZabbixClientFactory clients) : BackgroundServi
 
 ## Use it from PowerShell
 
-`Start-ZbxWatch` in the `Community.Zabbix` module is built on this watcher, and keeps the watch running as a session under `-Name`:
+`Start-ZbxWatch` in the `Community.Zabbix` module is built on this watcher. It writes the watch as a job, which the
+job commands read and stop:
 
 ```powershell
-Start-ZbxWatch -Name cpu -Host 'web-01' -Key 'system.cpu.load[all,avg1]' -Interval '30s'
-Receive-ZbxWatch -Name cpu | Select-Object -First 5      # waits for each value
-Stop-ZbxWatch -Name cpu
+$watch = Start-ZbxWatch -Name cpu -Host 'web-01' -Key 'system.cpu.load[all,avg1]' -Interval '30s'
+Receive-Job $watch -Wait | Select-Object -First 5        # waits for each value
+Stop-Job $watch; Remove-Job $watch
 ```
 
 See [PowerShell](powershell.md).

@@ -1108,6 +1108,11 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   `WaitForServerAtStart`.
 - **The components' health check reports Degraded while an active agent has had no item list since the start**, so a
   readiness probe sees the wait the start no longer shows.
+- **Breaking: a watch is a job.** `Start-ZbxWatch` writes a `ZabbixWatchJob` (a `System.Management.Automation.Job`)
+  and adds it to the session's job repository, so `Get-Job`, `Receive-Job`, `Wait-Job`, `Stop-Job` and `Remove-Job` act
+  on it. `Get-ZbxWatch`, `Receive-ZbxWatch`, `Stop-ZbxWatch` and `Start-ZbxWatch -PassThru` are removed, and
+  `ZabbixWatch` is replaced by `ZabbixWatchJob`. `Receive-Job` returns what arrived at once; `-Wait` follows. A watch
+  whose connection closes ends Stopped, and `Remove-Module Community.Zabbix` stops and removes the watch jobs.
 
 ### Known limitations
 

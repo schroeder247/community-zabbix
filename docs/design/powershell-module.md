@@ -12,12 +12,12 @@ output is its module folder:
 
 | Module | Project | Cmdlets | What |
 | --- | --- | --- | --- |
-| `Community.Zabbix` | `src/Zabbix.PowerShell` (`Community.Zabbix.PowerShell.dll`) | 268 | the API (generated CRUD), connections, `Send-ZbxData` and `Get-ZbxAgentItem`, the server's diagnostics, history, watches, configuration documents, frontend page links (`Show-ZbxPage`); the shared infrastructure below |
+| `Community.Zabbix` | `src/Zabbix.PowerShell` (`Community.Zabbix.PowerShell.dll`) | 265 | the API (generated CRUD), connections, `Send-ZbxData` and `Get-ZbxAgentItem`, the server's diagnostics, history, watches, configuration documents, frontend page links (`Show-ZbxPage`); the shared infrastructure below |
 | `Community.Zabbix.Agent` | `src/Zabbix.PowerShell.Agent` (`Community.Zabbix.PowerShell.Agent.dll`) | 21 | active and passive agent sessions, item handlers, agent-host provisioning |
 | `Community.Zabbix.Proxy` | `src/Zabbix.PowerShell.Proxy` (`Community.Zabbix.PowerShell.Proxy.dll`) | 22 | active and passive proxy sessions, proxy protocol builders, the connector stream |
 
 `Import-Module src/Zabbix.PowerShell/bin/Debug/net10.0/Community.Zabbix.psd1` (pwsh 7.6+, the first PowerShell on .NET 10); the siblings declare
-`RequiredModules = Community.Zabbix`, pinned to the same version in a release build, and no command is hidden behind an experimental feature. Together the three export 311 cmdlets, each documented in its module's built MAML and in one reference page (built under each project's `obj/`, published by docfx).
+`RequiredModules = Community.Zabbix`, pinned to the same version in a release build, and no command is hidden behind an experimental feature. Together the three export 308 cmdlets, each documented in its module's built MAML and in one reference page (built under each project's `obj/`, published by docfx).
 `tools/Stage-ZbxModules.ps1` lays the three out as installed module folders (what the release publishes).
 
 ```powershell
@@ -230,7 +230,7 @@ reads come from two seams, never a template:
   written and reviewed apart from the command's C#. The script's `#region` blocks are the examples: the leading `#` lines
   are the remarks (a wrapped comment is one paragraph, a bare `#` starts the next) and the rest is the code; the text
   before the first region is setup and after the last is teardown, which `tools/Test-ZbxHelpExamples.ps1` runs with
-  the examples against a live server. Every hand-written command has one: 190 help scripts across the three modules.
+  the examples against a live server. Every hand-written command has one: 187 help scripts across the three modules.
 - **A generated command** gets its synopsis, description and examples from `Zabbix.Generator`
   (`ZabbixCmdletEmitter.Help.cs`), written as the class's doc comment (`<para type="synopsis">`,
   `<para type="description">`, `<example title="..."><code>...</code><para>...</para></example>`). They are composed from
@@ -273,7 +273,7 @@ where supported) with typed values, positions, pipeline input and globbing, INPU
 Version" link. A parameter whose every `[Parameter]` says `DontShow` (the `-InputObject` a `Get-`, `New-`, `Set-` or
 `Remove-` takes piped objects through) is hidden from the user, so no syntax line, parameter entry or input type
 names it. The same run writes **one Markdown reference page per command** (PlatyPS's section order) into
-`docs/reference/<module>/` (268, 21 and 22 pages, each folder with its `README.md` index), committed so it reads on GitHub;
+`docs/reference/<module>/` (265, 21 and 22 pages, each folder with its `README.md` index), committed so it reads on GitHub;
 docfx publishes it as `reference/<module>/`, the page `Get-Help <cmdlet> -Online` opens.
 Six `about_` topics ship in `en-US/`: `about_Community.Zabbix` (the module in one page), `about_Community.Zabbix_Sessions`,
 `about_Community.Zabbix_Properties`, `about_Community.Zabbix_Pipeline`, `about_Community.Zabbix_Filters`, and
@@ -418,7 +418,8 @@ each module's compiled metadata, generated code included, and holds it to that.
   keys, so `Get-Member` and `Format-List` see both (`ZabbixAdditionalFieldsAdapter.cs:46-57`).
 - **Anything that keeps running between commands** (a watcher, an agent, a proxy) is an `IZabbixSession` in the
   runspace's `ZabbixContext.Sessions`, found by kind and name, stopped by its `Stop-` command, by `Remove-Module` or by
-  the runspace closing — no process-wide registry.
+  the runspace closing — no process-wide registry. A watch is also a `Job` in the session's job repository
+  (`ZabbixWatchJob`, ADR 0023): `Stop-Job` stops it, and `Remove-Module` stops it and takes it out of the repository.
 - **Log events** are the one `ZabbixPowerShellLog` class (`Diagnostics/ZabbixPowerShellLog.cs`), ids in the
   module's 14xxx block: 140xx connections, 141xx completion, 142xx sessions and watches, 143xx script-handler
   invocations; 144xx and above are unassigned.

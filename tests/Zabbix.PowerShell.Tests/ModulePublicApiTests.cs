@@ -54,7 +54,8 @@ public sealed class ModulePublicApiTests
     {
         // (Get-ZbxContext).Dispose() closed the runspace's context and left it in place, so the next Connect-ZbxServer
         // failed with ObjectDisposedException; a session disposed this way stayed listed. Each is closed by its command
-        // (Disconnect-ZbxServer, Stop-ZbxWatch, ...), and its IDisposable is the module's, implemented explicitly.
+        // (Disconnect-ZbxServer, Stop-ZbxActiveAgent, ...), and its IDisposable is the module's, implemented explicitly. A
+        // job is the exception: Job.Dispose is the engine's contract, which Remove-Job calls, and the job repository lists it.
         Type[] written = [.. ModuleUnderTest.AllCmdlets
             .SelectMany(type => type.GetCustomAttributes<System.Management.Automation.OutputTypeAttribute>(true))
             .SelectMany(output => output.Type)
@@ -62,6 +63,7 @@ public sealed class ModulePublicApiTests
             .OfType<Type>()
             .Distinct()];
         string[] offenders = [.. written
+            .Where(type => !type.IsSubclassOf(typeof(System.Management.Automation.Job)))
             .Where(type => type.GetMethod("Dispose", BindingFlags.Public | BindingFlags.Instance, Type.EmptyTypes) is not null
                 || type.GetMethod("DisposeAsync", BindingFlags.Public | BindingFlags.Instance, Type.EmptyTypes) is not null)
             .Select(type => type.FullName!)];
@@ -69,7 +71,7 @@ public sealed class ModulePublicApiTests
         Assert.Empty(offenders);
         Assert.Contains(typeof(ZabbixContext), written);
         Assert.Contains(typeof(ZabbixConnection), written);
-        Assert.Contains(typeof(Commands.ZabbixWatch), written);
+        Assert.Contains(typeof(Commands.ZabbixWatchJob), written);
         Assert.Contains(typeof(Commands.ZabbixAgentSession), written);
         Assert.Contains(typeof(Commands.ZabbixActiveProxySession), written);
         Assert.Contains(typeof(Commands.ZabbixPassiveProxySession), written);

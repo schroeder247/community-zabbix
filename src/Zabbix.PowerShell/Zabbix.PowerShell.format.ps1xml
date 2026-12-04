@@ -124,13 +124,16 @@
       </ListItems></ListEntry></ListEntries></ListControl>
     </View>
     <View>
-      <Name>ZabbixWatch.Table</Name>
-      <ViewSelectedBy><TypeName>Community.Zabbix.PowerShell.Commands.ZabbixWatch</TypeName></ViewSelectedBy>
+      <Name>ZabbixWatchJob.Table</Name>
+      <ViewSelectedBy><TypeName>Community.Zabbix.PowerShell.Commands.ZabbixWatchJob</TypeName></ViewSelectedBy>
       <TableControl>
-        <TableHeaders><TableColumnHeader /><TableColumnHeader /><TableColumnHeader /><TableColumnHeader /><TableColumnHeader /></TableHeaders>
+        <TableHeaders><TableColumnHeader /><TableColumnHeader /><TableColumnHeader><Label>State</Label></TableColumnHeader><TableColumnHeader /><TableColumnHeader /><TableColumnHeader /><TableColumnHeader /><TableColumnHeader /></TableHeaders>
         <TableRowEntries><TableRowEntry><TableColumnItems>
+          <TableColumnItem><PropertyName>Id</PropertyName></TableColumnItem>
           <TableColumnItem><PropertyName>Name</PropertyName></TableColumnItem>
-          <TableColumnItem><PropertyName>Started</PropertyName></TableColumnItem>
+          <TableColumnItem><ScriptBlock>$_.JobStateInfo.State</ScriptBlock></TableColumnItem>
+          <TableColumnItem><PropertyName>HasMoreData</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>Location</PropertyName></TableColumnItem>
           <TableColumnItem><PropertyName>SucceededPollCount</PropertyName></TableColumnItem>
           <TableColumnItem><PropertyName>FailedPollCount</PropertyName></TableColumnItem>
           <TableColumnItem><PropertyName>DroppedCount</PropertyName></TableColumnItem>

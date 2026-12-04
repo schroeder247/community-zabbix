@@ -53,8 +53,8 @@ public sealed class ZabbixContext : IDisposable
     public ZabbixConnection? Current => Volatile.Read(ref _current);
 
     /// <summary>
-    /// The number of sessions (watches, agents, proxies) running in this runspace; <c>Get-ZbxWatch</c>,
-    /// <c>Get-ZbxActiveAgentStatus</c> and the other session commands list them.
+    /// The number of sessions (watches, agents, proxies) running in this runspace; <c>Get-Job</c> lists the watches,
+    /// <c>Get-ZbxActiveAgentStatus</c> and the other session commands the rest.
     /// </summary>
     public int SessionCount => Sessions.Count;
 
@@ -179,7 +179,7 @@ public sealed class ZabbixContext : IDisposable
     private void Close(ZabbixConnection connection)
     {
         connection.Close();
-        foreach (Commands.ZabbixWatch watch in Sessions.OfType<Commands.ZabbixWatch>())
+        foreach (Commands.ZabbixWatchJob watch in Sessions.OfType<Commands.ZabbixWatchJob>())
             if (ReferenceEquals(watch.Connection, connection)) Sessions.Retire(watch);
     }
 

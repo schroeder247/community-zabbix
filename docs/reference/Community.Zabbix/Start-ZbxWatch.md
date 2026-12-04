@@ -3,58 +3,60 @@
 
 ## SYNOPSIS
 
-Starts a watch that collects every value the items in its scope report, in the background.
+Starts a watch, as a job, that collects every value the items in its scope report.
 
 ## SYNTAX
 
 ### Every (Default)
 
 ```
-Start-ZbxWatch [-Name] <string> [-Interval <TimeSpan>] [-PassThru] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Start-ZbxWatch [-Name] <string> [-Interval <TimeSpan>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### Host
 
 ```
-Start-ZbxWatch [-Name] <string> [-HostReference] <ZabbixReference<ZabbixHost>> [[-Key] <string>] [-Interval <TimeSpan>] [-PassThru] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Start-ZbxWatch [-Name] <string> [-HostReference] <ZabbixReference<ZabbixHost>> [[-Key] <string>] [-Interval <TimeSpan>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### Group
 
 ```
-Start-ZbxWatch [-Name] <string> -HostGroup <ZabbixReference<ZabbixHostGroup>> [-Interval <TimeSpan>] [-PassThru] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Start-ZbxWatch [-Name] <string> -HostGroup <ZabbixReference<ZabbixHostGroup>> [-Interval <TimeSpan>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-The Start-ZbxWatch cmdlet starts a watch: a session of this runspace that reads, every -Interval, the values the items in its scope collected since the last read, and keeps the newest value of each. The scope is one item (-Host and -Key), a host's items (-Host), a host group's items (-HostGroup), or every host; -Host and -HostGroup take a name, an id or the object. Receive-ZbxWatch reads the values as they arrive, Show-ZbxWatch draws the current ones as a table, and Stop-ZbxWatch ends the watch; it writes the watch only with -PassThru.
+The Start-ZbxWatch cmdlet starts a watch and writes it as a job, as Start-Job does: every -Interval it reads the values the items in its scope collected since the last read, and keeps the newest value of each. The scope is one item (-Host and -Key), a host's items (-Host), a host group's items (-HostGroup), or every host; -Host and -HostGroup take a name, an id or the object. Get-Job lists the watch, Receive-Job reads the values that arrived, Stop-Job ends it and Remove-Job removes it; Show-ZbxWatch draws the current values as a table. The job holds up to 4096 values nobody has received and then drops the oldest, counted in DroppedCount.
 
 ## EXAMPLES
 
 ### Example 1: Watch one item and read its values as they arrive
 
 ```powershell
-Start-ZbxWatch -Name 'items' -Host 'web-01' -Key 'zabbix[host,,items]' -Interval '2s'
-Receive-ZbxWatch -Name 'items' | Select-Object -First 1 | Select-Object HostName, Key, Value
-Stop-ZbxWatch -Name 'items'
+$watch = Start-ZbxWatch -Name 'items' -Host 'web-01' -Key 'zabbix[host,,items]' -Interval '2s'
+Receive-Job $watch -Wait | Select-Object -First 1 | Select-Object HostName, Key, Value
+Stop-Job $watch
+Remove-Job $watch
 ```
 
--Interval takes Zabbix's time suffixes ('2s', '1m'), seconds or a time span; the watch reads every two seconds and Receive-ZbxWatch writes each new value until Select-Object -First ends it.
+-Interval takes Zabbix's time suffixes ('2s', '1m'), seconds or a time span; the watch reads every two seconds and Receive-Job -Wait writes each new value until Select-Object -First ends it.
 
 ### Example 2: Watch every item of a host group
 
 ```powershell
-Start-ZbxWatch -Name 'linux' -HostGroup 'Linux servers' -Interval '30s' -PassThru | Select-Object Name, Started
-Stop-ZbxWatch -Name 'linux'
+$watch = Start-ZbxWatch -Name 'linux' -HostGroup 'Linux servers' -Interval '30s'
+$watch | Select-Object Name, Location, PSBeginTime
+Remove-Job $watch -Force
 ```
 
--HostGroup watches each item of each host in the group; -PassThru writes the watch.
+-HostGroup watches each item of each host in the group; Location is the connection the watch reads through.
 
 ## PARAMETERS
 
 ### -Name
 
-The name this watch is kept under; unique among the runspace's watches.
+The job's name; unique among the runspace's running watches.
 
 | | |
 | --- | --- |
@@ -127,21 +129,6 @@ How often to read what the items collected; 30 seconds by default. Takes Zabbix'
 | Pipeline input | False |
 | Wildcards | False |
 
-### -PassThru
-
-Writes the watch to the pipeline.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
 ### -Force
 
 Starts the watch without the confirmation prompt a lowered $ConfirmPreference would raise; -WhatIf and an explicit -Confirm still apply.
@@ -190,7 +177,7 @@ None.
 
 ## OUTPUTS
 
-- `ZabbixWatch`: Represents a running IZabbixWatcher, kept in the runspace's Sessions by name: started by Start-ZbxWatch, found by Get-ZbxWatch, read by Receive-ZbxWatch, stopped by Stop-ZbxWatch — or when the runspace closes.
+- `ZabbixWatchJob`: Represents a running IZabbixWatcher as a PowerShell job.
 
 ## RELATED LINKS
 

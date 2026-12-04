@@ -177,7 +177,7 @@ The PowerShell modules run inside `pwsh`, which isn't trimmed or AOT-compiled.
 
 ## PowerShell modules
 
-### `Community.Zabbix` (268 cmdlets)
+### `Community.Zabbix` (265 cmdlets)
 
 - `Connect-ZbxServer` with an API token or a user name and password, and several named connections in one session;
   `Set-ZbxContext` makes one of them the current server.
