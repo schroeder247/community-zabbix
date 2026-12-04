@@ -5,13 +5,14 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <!-- The cases this project executes today on each system, exactly, skipped ones not counted (as the platform counts them,
-         and as the TRX's "passed" does): Linux counts the PostgreSQL tests CI runs there and the attach test of a .NET 8
-         application, whose runtime CI installs there, and each system skips the platform calls of the others. Without the repository's own tests (ZabbixRepositoryTests=false, CI's Windows and macOS legs)
+         and as the TRX's "passed" does): Linux counts the PostgreSQL tests CI runs there; every system counts the attach
+         test of a .NET 8 application, whose runtime CI installs on each leg; and each system skips the platform calls of
+         the others. Without the repository's own tests (ZabbixRepositoryTests=false, CI's Windows and macOS legs)
          each system runs that many fewer: the Scope=Repository cases, which run on every system alike. A run that executes
          fewer fails: a deleted or silently undiscovered test is a deliberate edit here, never a quiet shrink. -->
-    <ZabbixTestFloor Condition="$([MSBuild]::IsOSPlatform('Linux'))">4771</ZabbixTestFloor>
-    <ZabbixTestFloor Condition="$([MSBuild]::IsOSPlatform('Windows'))">4760</ZabbixTestFloor>
-    <ZabbixTestFloor Condition="$([MSBuild]::IsOSPlatform('OSX'))">4758</ZabbixTestFloor>
+    <ZabbixTestFloor Condition="$([MSBuild]::IsOSPlatform('Linux'))">4803</ZabbixTestFloor>
+    <ZabbixTestFloor Condition="$([MSBuild]::IsOSPlatform('Windows'))">4794</ZabbixTestFloor>
+    <ZabbixTestFloor Condition="$([MSBuild]::IsOSPlatform('OSX'))">4790</ZabbixTestFloor>
     <ZabbixRepositoryTestCount>727</ZabbixRepositoryTestCount>
     <ZabbixTestFloor Condition="'$(ZabbixRepositoryTests)' == 'false'">$([MSBuild]::Subtract($(ZabbixTestFloor), $(ZabbixRepositoryTestCount)))</ZabbixTestFloor>
     <TestingPlatformCommandLineArguments Condition="'$(ZabbixInnerLoop)' != 'true'">$(TestingPlatformCommandLineArguments) --minimum-expected-tests $(ZabbixTestFloor)</TestingPlatformCommandLineArguments>
