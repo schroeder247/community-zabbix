@@ -240,7 +240,6 @@ internal static class DotNetTemplate
     public static ZabbixTemplateItem HealthItem { get; } = new("item:health.status", ".NET health: overall status", ZabbixHealthReportPublisher.StatusKey)
     {
         Kind = ZabbixTemplateItemKind.Agent,
-        Delay = "1m",
         Description = "The overall status of the health checks of the application the agent runs in, from its last health report: 0 unhealthy, 1 degraded, 2 healthy. The agent answers it when it's built with AddHealthChecks(); before the first report the item is not supported.",
         Component = "health",
         ValueMap = HealthStatus,
@@ -269,7 +268,6 @@ internal static class DotNetTemplate
             new("item:health.check.status", "status", ZabbixHealthReportPublisher.StatusKey + "[{#NAME}]")
             {
                 Kind = ZabbixTemplateItemKind.Agent,
-                Delay = "1m",
                 Description = "The check's status in the last health report: 0 unhealthy, 1 degraded, 2 healthy.",
                 Component = "health",
                 ValueMap = HealthStatus,
@@ -277,7 +275,6 @@ internal static class DotNetTemplate
             new("item:health.check.duration", "duration", ZabbixHealthReportPublisher.DurationKey + "[{#NAME}]")
             {
                 Kind = ZabbixTemplateItemKind.Agent,
-                Delay = "1m",
                 ValueType = "FLOAT",
                 Units = "s",
                 Description = "How long the check took in the last health report.",

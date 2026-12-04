@@ -36,7 +36,6 @@ zabbix_export:
           name: '.NET health: overall status'
           type: ZABBIX_ACTIVE
           key: dotnet.health.status
-          delay: 1m
           description: 'The overall status of the health checks of the application the agent runs in, from its last health report: 0 unhealthy, 1 degraded, 2 healthy. The agent answers it when it''s built with AddHealthChecks(); before the first report the item is not supported.'
           valuemap:
             name: '.NET health status'
@@ -877,7 +876,6 @@ zabbix_export:
               name: '.NET health check {#NAME}: duration'
               type: ZABBIX_ACTIVE
               key: 'dotnet.health.duration[{#NAME}]'
-              delay: 1m
               value_type: FLOAT
               units: s
               description: 'How long the check took in the last health report.'
@@ -890,7 +888,6 @@ zabbix_export:
               name: '.NET health check {#NAME}: status'
               type: ZABBIX_ACTIVE
               key: 'dotnet.health.status[{#NAME}]'
-              delay: 1m
               description: 'The check''s status in the last health report: 0 unhealthy, 1 degraded, 2 healthy.'
               valuemap:
                 name: '.NET health status'
