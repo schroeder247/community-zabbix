@@ -44,7 +44,7 @@ builder.Logging.EnableRedaction();
 builder.Services.AddRedaction(redaction => redaction.SetZabbixRedactors());
 
 using IHost app = builder.Build();
-ZabbixClient prod = app.Services.GetRequiredService<IZabbixClientFactory>().Create("prod");
+ZabbixClient prod = app.Services.GetRequiredService<IZabbixClientFactory>().CreateClient("prod");
 Console.WriteLine(await prod.GetApiVersionAsync());
 ```
 

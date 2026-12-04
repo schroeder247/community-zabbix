@@ -325,7 +325,7 @@ builder.Logging.EnableRedaction();
 builder.Services.AddRedaction(redaction => redaction.SetZabbixRedactors());   // erases the token from logs
 
 using IHost app = builder.Build();
-ZabbixClient zabbix = app.Services.GetRequiredService<IZabbixClientFactory>().Create("prod");
+ZabbixClient zabbix = app.Services.GetRequiredService<IZabbixClientFactory>().CreateClient("prod");
 Console.WriteLine($"API version: {await zabbix.GetApiVersionAsync()}");
 ```
 

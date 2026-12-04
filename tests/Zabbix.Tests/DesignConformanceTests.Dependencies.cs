@@ -25,12 +25,13 @@ public sealed partial class DesignConformanceTests
     /// What the API package must never pull in, as package-id prefixes. <c>Microsoft.Extensions.Hosting</c> is matched
     /// exactly: <c>Microsoft.Extensions.Hosting.Abstractions</c> arrives through dotnet/extensions' own telemetry packages
     /// (<c>AmbientMetadata.Application</c>, <c>DependencyInjection.AutoActivation</c>) and is an abstraction; the generic
-    /// host itself is a hosting package's choice.
+    /// host itself is a hosting package's choice. <c>Microsoft.Extensions.Diagnostics.HealthChecks</c> is allowed: the client's
+    /// health check is the package's own (docs/adr/0017-host-entry-points.md, section 3).
     /// </summary>
     private static readonly string[] ApiForbiddenPrefixes =
     [
         "BouncyCastle", "Microsoft.AspNetCore", "Microsoft.EntityFrameworkCore", "Microsoft.Extensions.ServiceDiscovery",
-        "Microsoft.Extensions.Diagnostics.HealthChecks", "Npgsql", "SQLitePCLRaw", "YamlDotNet", "OpenTelemetry",
+        "Npgsql", "SQLitePCLRaw", "YamlDotNet", "OpenTelemetry",
         "Community.Zabbix.Wire", "Community.Zabbix.Agent", "Community.Zabbix.Proxy",
     ];
 
@@ -40,6 +41,7 @@ public sealed partial class DesignConformanceTests
         IReadOnlyList<string> closure = Closure("Zabbix.Sdk");
 
         Assert.Contains("Microsoft.Extensions.Http.Resilience", closure);
+        Assert.Contains("Microsoft.Extensions.Diagnostics.HealthChecks", closure);
         Assert.Equal([], [.. closure.Where(name => ApiForbiddenPrefixes.Any(prefix => name.StartsWith(prefix, StringComparison.Ordinal)))]);
         Assert.DoesNotContain("Microsoft.Extensions.Hosting", closure);
         Assert.Equal(["Microsoft.NETCore.App"], FrameworkReferences("Zabbix.Sdk"));

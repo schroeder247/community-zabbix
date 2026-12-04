@@ -238,7 +238,7 @@ internal sealed class GroupWatch(IZabbixClientFactory clients) : BackgroundServi
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        ZabbixHostGroupNode group = clients.Create("prod").HostGroups["Linux servers"];
+        ZabbixHostGroupNode group = clients.CreateClient("prod").HostGroups["Linux servers"];
         await using IZabbixWatcher watcher = group.Watch(new ZabbixWatchPlan(TimeSpan.FromSeconds(30)));
 
         await foreach (ZabbixValue value in watcher.WithCancellation(stoppingToken))

@@ -46,7 +46,7 @@ services.AddZabbixWireClient("smoke").WithServer("127.0.0.1:9").WithTimeout(Time
         };
     });
 await using ServiceProvider provider = services.BuildServiceProvider();
-ZabbixClient client = provider.GetRequiredService<IZabbixClientFactory>().Create("smoke");
+ZabbixClient client = provider.GetRequiredService<IZabbixClientFactory>().CreateClient("smoke");
 try
 {
     var hosts = await client.Hosts.GetAsync(q =>

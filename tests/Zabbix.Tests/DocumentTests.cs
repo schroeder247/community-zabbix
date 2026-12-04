@@ -99,7 +99,7 @@ public sealed class DocumentTests
         Assert.Equal("7.4.15", proxy.Version);
 
         Assert.Equal(5, provider.GetServices<IHostedService>().Count());   // the agent, its trapper, the active agent, the passive agent, the passive proxy
-        Assert.Equal("prod.example", provider.GetRequiredService<IZabbixClientFactory>().Create("prod").Endpoint.Host);
+        Assert.Equal("prod.example", provider.GetRequiredService<IZabbixClientFactory>().CreateClient("prod").Endpoint.Host);
         provider.GetRequiredService<IStartupValidator>().Validate();
     }
 
@@ -135,8 +135,8 @@ public sealed class DocumentTests
         }).Build());
         using ServiceProvider provider = services.BuildValidated();
 
-        Assert.Equal("prod.example", provider.GetRequiredService<IZabbixClientFactory>().Create("prod").Endpoint.Host);
-        Assert.False(provider.GetRequiredService<IZabbixClientFactory>().TryCreate("other", out _));
+        Assert.Equal("prod.example", provider.GetRequiredService<IZabbixClientFactory>().CreateClient("prod").Endpoint.Host);
+        Assert.False(provider.GetRequiredService<IZabbixClientFactory>().TryCreateClient("other", out _));
     }
 
     [Fact]

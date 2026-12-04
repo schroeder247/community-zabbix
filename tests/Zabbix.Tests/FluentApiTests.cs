@@ -1059,7 +1059,7 @@ public sealed class FluentApiTests
         }
 
         await using ZabbixClient built = standalone.Build();
-        ZabbixClient prod = application.GetRequiredService<IZabbixClientFactory>().Create("prod");
+        ZabbixClient prod = application.GetRequiredService<IZabbixClientFactory>().CreateClient("prod");
         Assert.Equal("prod", registered.Name);
         Assert.Equal((built.Endpoint, built.FrontendUri), (prod.Endpoint, prod.FrontendUri));
         Assert.Equal("https://zabbix.example/api_jsonrpc.php", built.Endpoint.AbsoluteUri);
@@ -1138,7 +1138,7 @@ public sealed class FluentApiTests
 
         Assert.Equal("prod", prod.Name);
         Assert.Equal((new Uri("https://zabbix.example/"), 7, true), (options.Endpoint, options.MaxConnectionsPerServer, options.AllowUnencryptedCredentials));
-        Assert.Equal("https://zabbix.example/api_jsonrpc.php", provider.GetRequiredService<IZabbixClientFactory>().Create("prod").Endpoint.AbsoluteUri);
+        Assert.Equal("https://zabbix.example/api_jsonrpc.php", provider.GetRequiredService<IZabbixClientFactory>().CreateClient("prod").Endpoint.AbsoluteUri);
     }
 
     [Fact]

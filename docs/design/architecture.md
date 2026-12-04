@@ -67,7 +67,7 @@ ZabbixClient                 the root — one API endpoint + one credential; wha
 
 **One root.** A `ZabbixClient` is modelled on the Azure client triad (`new ZabbixClient(endpoint, credential)`, and
 `ZabbixClient.CreateBuilder()` for the rest; immutable, thread-safe, a singleton; sub-clients reached as properties share its
-pipeline and cost no call), and it is what `AddZabbixClient("prod")` registers and `IZabbixClientFactory.Create("prod")`
+pipeline and cost no call), and it is what `AddZabbixClient("prod")` registers and `IZabbixClientFactory.CreateClient("prod")`
 mints. The container shares the client it builds: it holds it through an owner, which releases it when the container is
 disposed, and a caller's dispose leaves it running. The constructor and the standalone builder run the same registration on a
 container of their own, and that client is the caller's ([ADR 0013](../adr/0013-builders-verbs-and-typed-values.md)). The request/reply transport beneath it is the platform's own: `IHttpClientFactory` with one

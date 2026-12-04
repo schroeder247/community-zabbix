@@ -3,8 +3,8 @@ Community.Zabbix.IZabbixClientBuilder
 Community.Zabbix.IZabbixClientBuilder.Name.get -> string!
 Community.Zabbix.IZabbixClientBuilder.Services.get -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
 Community.Zabbix.IZabbixClientFactory
-Community.Zabbix.IZabbixClientFactory.Create(string! name) -> Community.Zabbix.ZabbixClient!
-Community.Zabbix.IZabbixClientFactory.TryCreate(string! name, out Community.Zabbix.ZabbixClient? client) -> bool
+Community.Zabbix.IZabbixClientFactory.CreateClient(string! name) -> Community.Zabbix.ZabbixClient!
+Community.Zabbix.IZabbixClientFactory.TryCreateClient(string! name, out Community.Zabbix.ZabbixClient? client) -> bool
 Community.Zabbix.IZabbixNode
 Community.Zabbix.IZabbixReadable
 Community.Zabbix.IZabbixReadable.GetHistoryAsync(System.DateTimeOffset from, System.DateTimeOffset? to, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<Community.Zabbix.ZabbixValue!>!
@@ -1267,3 +1267,11 @@ virtual Community.Zabbix.ZabbixValueMapClient.GetAsync(System.Action<Community.Z
 virtual Community.Zabbix.ZabbixValueMapClient.this[ulong id].get -> Community.Zabbix.ZabbixUpdatableObjectNode<Community.Zabbix.ZabbixValueMap!, Community.Zabbix.ZabbixValueMapUpdateRequest!>!
 virtual Community.Zabbix.ZabbixValueMapClient.UpdateAsync(Community.Zabbix.ZabbixValueMapUpdateRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<ulong>!
 virtual Community.Zabbix.ZabbixValueMapClient.UpdateAsync(System.Collections.Generic.IEnumerable<Community.Zabbix.ZabbixValueMapUpdateRequest!>! requests, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<ulong>!>!
+Community.Zabbix.ZabbixClientBuilderExtensions.extension<TBuilder>(TBuilder).ConfigureSocketsHttpHandler(System.Action<System.Net.Http.SocketsHttpHandler!>! configure) -> TBuilder
+Community.Zabbix.ZabbixClientBuilderExtensions.extension<TBuilder>(TBuilder).WithClientCertificate(System.Security.Cryptography.X509Certificates.X509Certificate2! certificate) -> TBuilder
+Community.Zabbix.ZabbixClientBuilderExtensions.extension<TBuilder>(TBuilder).WithProxy(System.Net.IWebProxy! proxy) -> TBuilder
+Community.Zabbix.ZabbixClientHealthChecksBuilderExtensions
+static Community.Zabbix.ZabbixClientBuilderExtensions.ConfigureSocketsHttpHandler<TBuilder>(this TBuilder builder, System.Action<System.Net.Http.SocketsHttpHandler!>! configure) -> TBuilder
+static Community.Zabbix.ZabbixClientBuilderExtensions.WithClientCertificate<TBuilder>(this TBuilder builder, System.Security.Cryptography.X509Certificates.X509Certificate2! certificate) -> TBuilder
+static Community.Zabbix.ZabbixClientBuilderExtensions.WithProxy<TBuilder>(this TBuilder builder, System.Net.IWebProxy! proxy) -> TBuilder
+static Community.Zabbix.ZabbixClientHealthChecksBuilderExtensions.AddZabbixClient(this Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder! builder, string! clientName = "", string? name = null, Microsoft.Extensions.Diagnostics.HealthChecks.HealthStatus? failureStatus = null, System.Collections.Generic.IEnumerable<string!>? tags = null, System.TimeSpan? timeout = null) -> Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder!

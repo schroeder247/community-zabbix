@@ -76,6 +76,7 @@ The builder's verbs apply in the order you call them:
 | `AllowUnencryptedCredentials` | Lets the credential go over plain `http` to another host. |
 | `WithFrontend` | Where the web frontend is, when it isn't at the endpoint's folder. |
 | `WithMaxConnectionsPerServer`, `WithMaxResponseContentBytes` | The most connections to the server, and the largest reply the client reads. |
+| `WithProxy`, `WithClientCertificate`, `ConfigureSocketsHttpHandler` | A proxy, a client certificate for mutual TLS, or any other setting of the client's `SocketsHttpHandler`. See [Use a proxy or a client certificate](#use-a-proxy-or-a-client-certificate). |
 | `WithTimeout` | How long a call may take, retries included, or how long one method's calls may take. See [Change retries and timeouts](#change-retries-and-timeouts). |
 | `ConfigureResilience`, `AddResilience`, `ConfigureHttpClientBuilder` | The standard resilience handler's options, a strategy that runs inside it, and the builder of the client's `HttpClient`. See [Change retries and timeouts](#change-retries-and-timeouts). |
 | `Configure` | Any option, through a delegate. [Configuration](configuration.md) lists the options. |
@@ -90,6 +91,27 @@ The builder's verbs apply in the order you call them:
 - Without `UseLogging`, the client logs nowhere. Its traces and metrics still flow, because activity sources and meters are
   process-wide. With `UseMeterFactory`, its instruments are created on your meter factory.
 - `AddConsole` comes from the `Microsoft.Extensions.Logging.Console` package.
+
+### Use a proxy or a client certificate
+
+```csharp
+using System.Net;
+
+await using ZabbixClient zabbix = ZabbixClient.CreateBuilder()
+    .WithEndpoint("https://zabbix.example/")
+    .WithToken(token)
+    .WithProxy(new WebProxy("http://proxy.example:3128"))
+    .WithClientCertificate(certificate)   // an X509Certificate2 with its private key
+    .Build();
+```
+
+- The client has one long-lived `SocketsHttpHandler`. Its connections are renewed every 5 minutes, so a DNS change reaches it.
+  It doesn't follow redirects, and it holds at most `MaxConnectionsPerServer` connections.
+- `WithProxy`, `WithClientCertificate` and `ConfigureSocketsHttpHandler` change that handler after the SDK's settings, so those stay.
+  `ConfigureSocketsHttpHandler` sets anything else, such as `SslOptions.RemoteCertificateValidationCallback` for your own trust.
+- The certificate stays yours: the client never disposes it.
+- A primary handler you give `ConfigureHttpClientBuilder` replaces the SDK's handler. It then decides the connection lifetime and DNS:
+  the client keeps that handler for as long as it runs, so a handler without a `PooledConnectionLifetime` never sees a DNS change.
 
 ## Authenticate
 
@@ -321,7 +343,7 @@ catch (ZabbixApiException e) when (e.Kind == ZabbixApiErrorKind.Validation)
 
 | Failure | Exception |
 | --- | --- |
-| The server answered with an error object | `ZabbixApiException`: `Kind`, `Code`, `ServerMessage`, `Detail`, `Method`, `IsTransient` |
+| The server answered with an error object | `ZabbixApiException`: `Kind`, `Code`, `ServerMessage`, `Detail`, `ParameterPath`, `Reason`, `Error`, `Method`, `IsTransient` |
 | The server's version lacks the method or field | `ZabbixVersionException`, before the request |
 | The request couldn't be sent, the reply is an HTTP error status, the circuit is open, or the concurrency limit is reached | `HttpRequestException` |
 | The call passed its deadline | `TimeoutException` |
@@ -333,6 +355,22 @@ Filter on `Kind` (`ZabbixApiErrorKind`) instead of parsing the message. It comes
 `data` text, which the API always writes in English. Its values are `Validation`, `NotAuthorized`, `SessionTerminated`, `TokenExpired`,
 `LoginFailed`, `Permission`, `PermissionOrNotFound`, `MethodNotFound`, `AuthorizationHeaderRefused`, `Transient`, `Database`, and
 `Unknown`. [Troubleshooting](../TROUBLESHOOTING.md) says what to do about them.
+
+When the server refuses a parameter, `ParameterPath` and `Reason` say which and why, from `Invalid parameter "/2/interfaces/1/ip": an IP
+address is expected.` The path counts from 1, as the server writes it, so `/2/...` is the second object of a batch:
+
+```csharp
+try
+{
+    await zabbix.HostGroups.CreateAsync("Linux servers");
+}
+catch (ZabbixApiException e) when (e.ParameterPath is not null)
+{
+    Console.WriteLine($"{e.ParameterPath}: {e.Reason}");   // /2/interfaces/1/ip: an IP address is expected
+}
+```
+
+`Error` is the error object as the server sent it: `code`, `message`, `data`, and the `debug` member a frontend in debug mode adds.
 
 ## Change retries and timeouts
 
@@ -372,7 +410,9 @@ The pipeline keeps the standard handler's defaults:
 - `AddResilience` adds a strategy inside the standard handler, so it runs once for each attempt: a timeout of your own, or a chaos fault
   in a test. It never replaces the standard handler or its gate. Don't add a retry there, because it would retry inside the standard
   handler's own.
-- `ConfigureHttpClientBuilder` adds a delegating handler inside the SDK's pipeline. A primary handler given there replaces the SDK's own.
+- `ConfigureHttpClientBuilder` adds a delegating handler inside the SDK's pipeline. A primary handler given there replaces the SDK's own,
+  and with it the connection lifetime that follows DNS. Use `WithProxy`, `WithClientCertificate` or `ConfigureSocketsHttpHandler` to
+  keep it.
 - Nothing limits the request rate per endpoint ([known limitations](../KNOWN-LIMITATIONS.md#behaviour)).
 
 ### What gets retried
@@ -389,6 +429,9 @@ may still have happened, so it isn't sent again.
   `ConnectionError`, or `SecureConnectionError`.
 - An application error (`-32500`, `Database` included) is never retried.
 - When the retries run out, you get the last outcome, such as the `ZabbixApiException` itself.
+- An application's defaults don't reach the client. A resilience handler that `ConfigureHttpClientDefaults` adds to every `HttpClient`,
+  as Aspire's service defaults do, is removed from the client's pipeline, so it can't send a write again. Change the client's retries
+  with `ConfigureResilience`.
 
 ## Link to a page in the web frontend
 
@@ -434,7 +477,7 @@ builder.Logging.EnableRedaction();
 builder.Services.AddRedaction(redaction => redaction.SetZabbixRedactors());   // erases [ZabbixSecret] values from logs
 
 using IHost app = builder.Build();
-ZabbixClient zabbix = app.Services.GetRequiredService<IZabbixClientFactory>().Create("prod");
+ZabbixClient zabbix = app.Services.GetRequiredService<IZabbixClientFactory>().CreateClient("prod");
 ```
 
 - `AddZabbixClient("prod")` registers one client under a name and returns an `IZabbixClientBuilder`, which takes the verbs of
@@ -444,14 +487,28 @@ ZabbixClient zabbix = app.Services.GetRequiredService<IZabbixClientFactory>().Cr
 - `Bind` reads the options from a section, keyed by their names. `AddZabbixClients` registers every server a configuration
   declares. See [Configuration](configuration.md).
 - Giving both `ZabbixClientOptions.ApiToken` and a credential verb fails validation.
-- `IZabbixClientFactory.Create(name)` returns the client registered under the name, built once and shared. It throws
-  `KeyNotFoundException` for a name nobody registered, and `TryCreate` asks first.
+- `IZabbixClientFactory.CreateClient(name)` returns the client registered under the name, built once and shared. It throws
+  `KeyNotFoundException` for a name nobody registered, and `TryCreateClient` asks first.
 - A client from the container, injected or returned by the factory, is the container's. Your `Dispose` or `DisposeAsync` leaves
   it running, as disposing an `HttpClient` from `IHttpClientFactory` leaves its handler, and the container's disposal ends it and
   its login session. A client you construct or build is yours to dispose.
 - The client is also a keyed singleton: `[FromKeyedServices("prod")] ZabbixClient zabbix`.
 - The options are validated when the host starts. A missing `Endpoint`, a token holding whitespace (a token read from a file keeps its
   line end), or a credential bound for plain `http` fails with `OptionsValidationException`.
+
+### Report the client's health
+
+```csharp
+builder.Services.AddHealthChecks().AddZabbixClient("prod");
+```
+
+- The check answers from the client's own calls. When one ended in the last 30 seconds, the newest decides: an answer from the
+  server is healthy, a refusal included, and a call that got none (a failed connection, a timeout, an open circuit) is not.
+- When the client has been idle longer, the check calls `apiinfo.version`. It takes no credential and prolongs no session, and its
+  answer counts as a call, so checks less than 30 seconds apart send one request.
+- When the server doesn't answer, the check reports `failureStatus`, `Unhealthy` unless you pass another.
+- Its name is `zabbix-client-prod`, or `zabbix-client` for the unnamed client, and its tags are `zabbix` and `api`, unless you pass
+  `name` and `tags`. `timeout` limits how long it may take.
 
 ## Use it from PowerShell
 

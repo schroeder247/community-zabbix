@@ -19,7 +19,7 @@ public sealed class NamedServerTests
         services.AddZabbixClient("staging").Configure(options => options.Endpoint = new Uri("https://staging.example/api_jsonrpc.php"));
         using ServiceProvider provider = services.BuildValidated();
 
-        ZabbixClient prod = provider.GetRequiredService<IZabbixClientFactory>().Create("prod");
+        ZabbixClient prod = provider.GetRequiredService<IZabbixClientFactory>().CreateClient("prod");
         ZabbixClient staging = provider.GetRequiredKeyedService<ZabbixClient>("staging");
 
         Assert.Same(prod, provider.GetRequiredKeyedService<ZabbixClient>("prod"));
@@ -148,13 +148,13 @@ public sealed class NamedServerTests
         using ServiceProvider provider = services.BuildValidated();
         IZabbixClientFactory factory = provider.GetRequiredService<IZabbixClientFactory>();
 
-        Assert.Throws<KeyNotFoundException>(() => factory.Create("typo"));
+        Assert.Throws<KeyNotFoundException>(() => factory.CreateClient("typo"));
 #pragma warning disable CA2000 // TryCreate hands out the container's instance (asserted Same below): the provider disposes it
-        Assert.False(factory.TryCreate("typo", out ZabbixClient? none));
+        Assert.False(factory.TryCreateClient("typo", out ZabbixClient? none));
         Assert.Null(none);
-        Assert.True(factory.TryCreate("prod", out ZabbixClient? prod));
+        Assert.True(factory.TryCreateClient("prod", out ZabbixClient? prod));
 #pragma warning restore CA2000
-        Assert.Same(factory.Create("prod"), prod);
+        Assert.Same(factory.CreateClient("prod"), prod);
     }
 
     private sealed class AlwaysFailing : HttpMessageHandler

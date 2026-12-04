@@ -1,6 +1,7 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.Globalization;
+using System.Text.Json;
 using Community.Zabbix.Diagnostics;
 
 namespace Community.Zabbix;
@@ -61,6 +62,22 @@ public sealed class ZabbixApiException : ZabbixRefusedException, IZabbixErrorTyp
         Detail = detail;
         Method = method;
         Kind = Classify(code, detail);
+        (ParameterPath, Reason) = Locate(detail);
+    }
+
+    /// <summary>
+    /// The API's own error object, with the object as the server sent it (<see cref="Error"/>): what isn't text in its
+    /// <c>data</c>, and the <c>debug</c> member a frontend in debug mode adds, are kept there.
+    /// </summary>
+    /// <param name="code">The JSON-RPC error code.</param>
+    /// <param name="message">The server's message.</param>
+    /// <param name="detail">The server's <c>data</c>, when it sent text.</param>
+    /// <param name="method">The method that was called.</param>
+    /// <param name="error">The error object as sent. Keep it past its document's disposal with <see cref="JsonElement.Clone"/>.</param>
+    /// <param name="innerException">The failure this one repeats, or <see langword="null"/>.</param>
+    public ZabbixApiException(int code, string message, string? detail, string? method, JsonElement error, Exception? innerException) : this(code, message, detail, method, innerException)
+    {
+        Error = error;
     }
 
     /// <summary>The JSON-RPC error code; 0 when the failure did not come from an error object.</summary>
@@ -71,6 +88,25 @@ public sealed class ZabbixApiException : ZabbixRefusedException, IZabbixErrorTyp
 
     /// <summary>The server's <c>data</c> detail, if any: the text that says what was wrong.</summary>
     public string? Detail { get; }
+
+    /// <summary>
+    /// Which parameter the server's validator refused, as it writes it in <c>Invalid parameter "…": …</c>: <c>/</c> for the
+    /// parameters as a whole, <c>/1/host</c> for the first object's <c>host</c>, <c>/2/interfaces/1/ip</c>. The indexes count
+    /// from 1, as the server writes them. <see langword="null"/> when <see cref="Detail"/> isn't in that form.
+    /// </summary>
+    public string? ParameterPath { get; }
+
+    /// <summary>
+    /// Why the server's validator refused <see cref="ParameterPath"/>, without the final full stop: <c>an IP address is expected</c>.
+    /// <see langword="null"/> when <see cref="Detail"/> isn't in that form.
+    /// </summary>
+    public string? Reason { get; }
+
+    /// <summary>
+    /// The error object as the server sent it (<c>code</c>, <c>message</c>, <c>data</c>, and <c>debug</c> from a frontend in
+    /// debug mode); <see langword="null"/> when the failure wasn't read from one.
+    /// </summary>
+    public JsonElement? Error { get; }
 
     /// <summary>The method that failed, if known.</summary>
     public string? Method { get; }
@@ -121,6 +157,19 @@ public sealed class ZabbixApiException : ZabbixRefusedException, IZabbixErrorTyp
         };
 
         static bool Starts(string text, string prefix) => text.StartsWith(prefix, StringComparison.Ordinal);
+    }
+
+    // CApiInputValidator writes every refusal of a parameter as `Invalid parameter "<path>": <reason>.`, the path from the
+    // parameters' root, its indexes 1-based. A frontend in debug mode may append text after it, which stays in the reason.
+    private static (string? Path, string? Reason) Locate(string? detail)
+    {
+        const string Opening = "Invalid parameter \"/";
+        const string Closing = "\": ";
+        if (detail is null || !detail.StartsWith(Opening, StringComparison.Ordinal)) return (null, null);
+        int close = detail.IndexOf(Closing, Opening.Length - 1, StringComparison.Ordinal);
+        if (close < 0) return (null, null);
+        string reason = detail[(close + Closing.Length)..];
+        return (detail[(Opening.Length - 1)..close], reason.EndsWith('.') ? reason[..^1] : reason);
     }
 
     private static string Compose(string message, string? detail, string? method)

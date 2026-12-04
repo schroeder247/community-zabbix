@@ -34,7 +34,7 @@ public sealed class ZabbixConnection : IDisposable
         Endpoint = endpoint;
         Credential = credential;
         _services = services;
-        Client = services.GetRequiredService<IZabbixClientFactory>().Create(name);
+        Client = services.GetRequiredService<IZabbixClientFactory>().CreateClient(name);
         Telemetry = services.GetRequiredService<ZabbixPowerShellTelemetry>();
         Logs = services.GetRequiredService<ZabbixPowerShellLoggerProvider>();
         _log = services.GetRequiredService<ILoggerFactory>().CreateLogger<ZabbixConnection>();

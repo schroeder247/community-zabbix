@@ -1,0 +1,136 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+using System.Globalization;
+using System.Net;
+using System.Text;
+using System.Text.Json;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
+using Microsoft.Extensions.Time.Testing;
+
+namespace Community.Zabbix.Tests;
+
+/// <summary>
+/// The API client's health check answers from the client's own traffic, and probes an idle client with
+/// <c>apiinfo.version</c>, which carries no credential.
+/// </summary>
+public sealed class ApiClientHealthCheckTests
+{
+    private const string Check = "zabbix-client-prod";
+
+    /// <summary>A server that answers every call with an empty result, or fails each with <see cref="Refusal"/>.</summary>
+    private sealed class Server : HttpMessageHandler
+    {
+        private int _requests;
+
+        public int Requests => Volatile.Read(ref _requests);
+
+        public List<string> Methods { get; } = [];
+
+        public bool Authorized { get; private set; }
+
+        public Exception? Refusal { get; set; }
+
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            Interlocked.Increment(ref _requests);
+            if (Refusal is { } refusal) throw refusal;
+            using JsonDocument envelope = JsonDocument.Parse(await request.Content!.ReadAsStringAsync(cancellationToken));
+            string method = envelope.RootElement.GetProperty("method").GetString()!;
+            lock (Methods) Methods.Add(method);
+            Authorized |= request.Headers.Authorization is not null && method == "apiinfo.version";
+            string result = method == "apiinfo.version" ? "\"7.0.0\"" : "[]";
+            string reply = string.Create(CultureInfo.InvariantCulture, $$"""{"jsonrpc":"2.0","result":{{result}},"id":{{envelope.RootElement.GetProperty("id").GetInt64()}}}""");
+            return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(reply, Encoding.UTF8, "application/json") };
+        }
+    }
+
+    private static ServiceProvider Build(Server server, FakeTimeProvider? time = null)
+    {
+        var services = new ServiceCollection();
+        if (time is not null) services.AddSingleton<TimeProvider>(time);
+        services.AddZabbixClient("prod")
+            .WithEndpoint("https://zabbix.example/")
+            .WithToken("tok")
+            .ConfigureResilience(options => options.Retry.Delay = TimeSpan.FromMilliseconds(1))
+            .ConfigureHttpClientBuilder(http => http.ConfigurePrimaryHttpMessageHandler(() => server));
+        services.AddHealthChecks().AddZabbixClient("prod", failureStatus: HealthStatus.Degraded);
+        return services.BuildValidated();
+    }
+
+    private static async Task<HealthReportEntry> CheckAsync(ServiceProvider provider)
+        => (await provider.GetRequiredService<HealthCheckService>().CheckHealthAsync(TestContext.Current.CancellationToken)).Entries[Check];
+
+    [Fact]
+    public async Task An_idle_client_whose_server_answers_apiinfo_version_is_healthy_and_the_probe_carries_no_credential()
+    {
+        using var server = new Server();
+        using ServiceProvider provider = Build(server);
+
+        HealthReportEntry entry = await CheckAsync(provider);
+
+        Assert.Equal(HealthStatus.Healthy, entry.Status);
+        Assert.Equal(["apiinfo.version"], server.Methods);
+        Assert.False(server.Authorized);
+        Assert.Equal(["zabbix", "api"], entry.Tags);
+    }
+
+    [Fact]
+    public async Task A_refused_connection_reports_the_registrations_failure_status()
+    {
+        using var server = new Server { Refusal = new HttpRequestException(HttpRequestError.ConnectionError, "Connection refused") };
+        using ServiceProvider provider = Build(server);
+
+        HealthReportEntry entry = await CheckAsync(provider);
+
+        Assert.Equal(HealthStatus.Degraded, entry.Status);
+        Assert.IsType<HttpRequestException>(entry.Exception);
+    }
+
+    [Fact]
+    public async Task Two_checks_within_the_window_send_one_request_and_a_later_one_probes_again()
+    {
+        var time = new FakeTimeProvider();
+        using var server = new Server();
+        using ServiceProvider provider = Build(server, time);
+
+        await CheckAsync(provider);
+        time.Advance(TimeSpan.FromSeconds(10));
+        HealthReportEntry second = await CheckAsync(provider);
+        int withinTheWindow = server.Requests;
+        time.Advance(TimeSpan.FromMinutes(1));
+        await CheckAsync(provider);
+
+        Assert.Equal(HealthStatus.Healthy, second.Status);
+        Assert.Equal(1, withinTheWindow);
+        Assert.Equal(2, server.Requests);
+    }
+
+    [Fact]
+    public async Task A_busy_client_is_checked_by_its_own_calls_without_a_probe()
+    {
+        using var server = new Server();
+        using ServiceProvider provider = Build(server);
+        await provider.GetRequiredKeyedService<ZabbixClient>("prod").Hosts.GetAsync(cancellationToken: TestContext.Current.CancellationToken);
+
+        HealthReportEntry entry = await CheckAsync(provider);
+
+        Assert.Equal(HealthStatus.Healthy, entry.Status);
+        Assert.DoesNotContain("apiinfo.version", server.Methods);
+    }
+
+    [Fact]
+    public async Task A_recent_call_that_got_no_answer_reports_the_failure_status_without_a_probe()
+    {
+        using var server = new Server { Refusal = new HttpRequestException(HttpRequestError.ConnectionError, "Connection refused") };
+        using ServiceProvider provider = Build(server);
+        await Assert.ThrowsAsync<HttpRequestException>(async () =>
+            await provider.GetRequiredKeyedService<IZabbixTransport>("prod").SendAsync("host.create", new OutputParameters("extend"), TestJson.Default.OutputParameters, TestContext.Current.CancellationToken));
+        int sent = server.Requests;
+
+        HealthReportEntry entry = await CheckAsync(provider);
+
+        Assert.Equal(HealthStatus.Degraded, entry.Status);
+        Assert.Equal(sent, server.Requests);
+    }
+}

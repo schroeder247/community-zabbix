@@ -1,5 +1,6 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+using System.Diagnostics.CodeAnalysis;
 using System.Net;
 using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
@@ -85,7 +86,7 @@ public partial class ZabbixClient : IZabbixNode, IDisposable, IAsyncDisposable
     /// <exception cref="ArgumentException"><paramref name="token"/> is empty, or <paramref name="endpoint"/> is plain <c>http</c> to another host (<see cref="ZabbixClientOptions.AllowUnencryptedCredentials"/>).</exception>
     /// <exception cref="ArgumentNullException"><paramref name="endpoint"/> or <paramref name="token"/> is <see langword="null"/>.</exception>
     /// <exception cref="UriFormatException"><paramref name="endpoint"/> isn't an absolute URL.</exception>
-    public ZabbixClient(string endpoint, [ZabbixSecret] string token)
+    public ZabbixClient([StringSyntax(StringSyntaxAttribute.Uri)] string endpoint, [ZabbixSecret] string token)
         : this(AbsoluteUri(endpoint), ZabbixCredential.FromApiToken(token))
     {
     }
@@ -106,7 +107,7 @@ public partial class ZabbixClient : IZabbixNode, IDisposable, IAsyncDisposable
     /// <exception cref="ArgumentException">The user's name or password is empty, or <paramref name="endpoint"/> is plain <c>http</c> to another host (<see cref="ZabbixClientOptions.AllowUnencryptedCredentials"/>).</exception>
     /// <exception cref="ArgumentNullException"><paramref name="endpoint"/> or <paramref name="login"/> is <see langword="null"/>.</exception>
     /// <exception cref="UriFormatException"><paramref name="endpoint"/> isn't an absolute URL.</exception>
-    public ZabbixClient(string endpoint, NetworkCredential login)
+    public ZabbixClient([StringSyntax(StringSyntaxAttribute.Uri)] string endpoint, NetworkCredential login)
         : this(AbsoluteUri(endpoint), FromLogin(login))
     {
     }
@@ -127,7 +128,7 @@ public partial class ZabbixClient : IZabbixNode, IDisposable, IAsyncDisposable
     /// <exception cref="ArgumentException"><paramref name="endpoint"/> is plain <c>http</c> to another host and the credential isn't anonymous (<see cref="ZabbixClientOptions.AllowUnencryptedCredentials"/>).</exception>
     /// <exception cref="ArgumentNullException"><paramref name="endpoint"/> or <paramref name="credential"/> is <see langword="null"/>.</exception>
     /// <exception cref="UriFormatException"><paramref name="endpoint"/> isn't an absolute URL.</exception>
-    public ZabbixClient(string endpoint, ZabbixCredential credential)
+    public ZabbixClient([StringSyntax(StringSyntaxAttribute.Uri)] string endpoint, ZabbixCredential credential)
         : this(AbsoluteUri(endpoint), credential)
     {
     }

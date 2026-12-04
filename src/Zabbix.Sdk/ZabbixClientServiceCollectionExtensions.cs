@@ -42,7 +42,7 @@ public static class ZabbixClientServiceCollectionExtensions
     /// <code language="csharp">
     /// builder.Services.AddZabbixClients(builder.Configuration.GetSection(ZabbixConfigurationSections.Section));
     /// // later, from the container
-    /// ZabbixClient prod = services.GetRequiredService&lt;IZabbixClientFactory&gt;().Create("prod");
+    /// ZabbixClient prod = services.GetRequiredService&lt;IZabbixClientFactory&gt;().CreateClient("prod");
     /// </code>
     /// </example>
     public static IServiceCollection AddZabbixClients(this IServiceCollection services, IConfiguration document)
@@ -94,7 +94,7 @@ public static class ZabbixClientServiceCollectionExtensions
     ///     .WithToken(token)
     ///     .WithTimeout(ZabbixApiMethod.ConfigurationImport, TimeSpan.FromMinutes(5));
     /// // later, from the container
-    /// ZabbixClient prod = services.GetRequiredService&lt;IZabbixClientFactory&gt;().Create("prod");
+    /// ZabbixClient prod = services.GetRequiredService&lt;IZabbixClientFactory&gt;().CreateClient("prod");
     /// </code>
     /// </example>
     public static IZabbixClientBuilder AddZabbixClient(this IServiceCollection services, string name)
@@ -115,6 +115,8 @@ public static class ZabbixClientServiceCollectionExtensions
         services.AddZabbixTelemetry();
         services.AddRedaction();
         services.TryAddSingleton<IZabbixClientFactory, ZabbixClientFactory>();
+        // What the client's calls last met: its health check answers from it, and probes only when it's old.
+        services.TryAddKeyedSingleton<ZabbixClientActivity>(name);
 
         // The credential is a keyed service: the builder's credential verbs replace this default, a file's ApiToken, or
         // anonymous without one.
@@ -147,7 +149,8 @@ public static class ZabbixClientServiceCollectionExtensions
                 // never names an internal class.
                 provider.GetRequiredService<ILoggerFactory>().CreateLogger<ZabbixClient>(),
                 provider.GetRequiredService<ZabbixApiTelemetry>(),
-                provider.GetRequiredService<TimeProvider>());
+                provider.GetRequiredService<TimeProvider>(),
+                provider.GetRequiredKeyedService<ZabbixClientActivity>(name));
         });
         // The container holds the client through its owner, which releases it when the container is disposed; the client it
         // hands out is shared, so a caller's dispose leaves it running.
@@ -185,7 +188,7 @@ public static class ZabbixClientServiceCollectionExtensions
             .ConfigurePrimaryHttpMessageHandler(provider =>
             {
                 ZabbixClientOptions options = provider.GetRequiredService<IOptionsMonitor<ZabbixClientOptions>>().Get(name);
-                return new SocketsHttpHandler
+                var handler = new SocketsHttpHandler
                 {
                     MaxConnectionsPerServer = options.MaxConnectionsPerServer > 0 ? options.MaxConnectionsPerServer : int.MaxValue,
                     PooledConnectionLifetime = TimeSpan.FromMinutes(5),                          // DNS rotation without handler rotation
@@ -194,6 +197,11 @@ public static class ZabbixClientServiceCollectionExtensions
                     // body, whose answer then reads as "not JSON"; the redirect status is the caller's answer instead.
                     AllowAutoRedirect = false,
                 };
+                // WithProxy, WithClientCertificate and ConfigureSocketsHttpHandler change this handler after the SDK's
+                // settings, so a proxy or a certificate keeps the pooled lifetime, the redirect rule and the connection cap.
+                foreach (Action<SocketsHttpHandler> change in provider.GetRequiredService<IOptionsMonitor<ZabbixHandlerChanges>>().Get(name).Changes)
+                    change(handler);
+                return handler;
             })
             // One primary handler for the client's lifetime: the socket cap is one pool, never fragmented by the
             // factory's rotation, without skipping the factory.
@@ -205,6 +213,15 @@ public static class ZabbixClientServiceCollectionExtensions
             // the token. The SDK's own events (ApiLog 4000-4007), the Polly events and System.Net.Http's own metrics and
             // spans still describe every exchange.
             .RemoveAllLoggers()
+            // An application's ConfigureHttpClientDefaults may have put a resilience handler on every client, as Aspire's
+            // service defaults do. Outside the gate, its stock predicate would send a write again after a 5xx or an
+            // attempt timeout; removed here, the one handler below decides what is sent again, behind the gate. This is
+            // what RemoveAllResilienceHandlers does, on the factory's stable API: that method is marked for evaluation only.
+            .ConfigureAdditionalHttpMessageHandlers(static (handlers, _) =>
+            {
+                for (int i = handlers.Count - 1; i >= 0; i--)
+                    if (handlers[i] is ResilienceHandler) handlers.RemoveAt(i);
+            })
             .AddStandardResilienceHandler()
             .Configure(options =>
             {

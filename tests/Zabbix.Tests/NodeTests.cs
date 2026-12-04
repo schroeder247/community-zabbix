@@ -220,7 +220,7 @@ public sealed class NodeTests
     {
         using Nodes nodes = Build(api => api.On("host.get", "[]"));
         ZabbixClient injected = nodes.Zabbix;
-        ZabbixClient created = nodes.Provider.GetRequiredService<IZabbixClientFactory>().Create(Microsoft.Extensions.Options.Options.DefaultName);
+        ZabbixClient created = nodes.Provider.GetRequiredService<IZabbixClientFactory>().CreateClient(Microsoft.Extensions.Options.Options.DefaultName);
 
 #pragma warning disable CA1849 // both disposals are what this pins
         injected.Dispose();
@@ -242,7 +242,7 @@ public sealed class NodeTests
         var services = new ServiceCollection();
         services.AddZabbixClient("prod").WithEndpoint("https://zabbix.example/").WithToken("token");
         using ServiceProvider provider = services.BuildValidated();
-        ZabbixClient prod = provider.GetRequiredService<IZabbixClientFactory>().Create("prod");
+        ZabbixClient prod = provider.GetRequiredService<IZabbixClientFactory>().CreateClient("prod");
 
         using (prod)
         {

@@ -39,7 +39,7 @@ public sealed partial class DesignConformanceTests
     //   tags = null, timeout = null) that a health-checks builder's caller already knows (Microsoft.Extensions.Diagnostics.HealthChecks).
     private static readonly HashSet<string> DefaultedMethodTypes = new(StringComparer.Ordinal)
     {
-        "Community.Zabbix.ZabbixItemKeys", "Community.Zabbix.ZabbixAgentHealthChecksBuilderExtensions", "Community.Zabbix.ZabbixProxyHealthChecksBuilderExtensions",
+        "Community.Zabbix.ZabbixItemKeys", "Community.Zabbix.ZabbixClientHealthChecksBuilderExtensions", "Community.Zabbix.ZabbixAgentHealthChecksBuilderExtensions", "Community.Zabbix.ZabbixProxyHealthChecksBuilderExtensions",
     };
 
     /// <summary>

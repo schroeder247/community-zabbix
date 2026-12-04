@@ -35,7 +35,8 @@ internal sealed class JsonRpcTransport(
     IReadOnlyDictionary<string, TimeSpan> timeouts,
     ILogger logger,
     ZabbixApiTelemetry telemetry,
-    TimeProvider time) : IZabbixTransport
+    TimeProvider time,
+    ZabbixClientActivity activity) : IZabbixTransport
 {
     private static readonly MediaTypeHeaderValue s_jsonRpc = new("application/json-rpc") { CharSet = "utf-8" };
     private readonly FrozenDictionary<string, TimeSpan> _timeouts = timeouts.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase);
@@ -95,6 +96,7 @@ internal sealed class JsonRpcTransport(
                 }
             }
             telemetry.Finish(operation);
+            activity.Answered(time.GetTimestamp());
             if (logger.IsEnabled(LogLevel.Debug))
             {
                 double elapsed = time.GetElapsedTime(operation.StartTimestamp).TotalMilliseconds;
@@ -115,6 +117,7 @@ internal sealed class JsonRpcTransport(
         {
             ApiLog.ApiError(logger, method, id, refusal.Code, refusal.Kind, refusal.ServerMessage ?? refusal.Message, refusal.Detail);
             telemetry.Finish(operation, refusal);
+            activity.Answered(time.GetTimestamp());                 // a refusal is the server answering
             throw;
         }
         catch (OperationCanceledException cancelled) when (cancellationToken.IsCancellationRequested)
@@ -135,6 +138,7 @@ internal sealed class JsonRpcTransport(
             Exception surfaced = Translate(failure, method);
             ApiLog.Failed(logger, method, id, errorType, surfaced);
             telemetry.Finish(operation, surfaced, errorType);
+            activity.Failed(time.GetTimestamp(), surfaced);
             if (ReferenceEquals(surfaced, failure)) throw;
             throw surfaced;
         }
@@ -308,7 +312,9 @@ internal sealed class JsonRpcTransport(
         string message = !refusal.TryGetProperty("message", out JsonElement m) || m.ValueKind == JsonValueKind.Null ? "Zabbix API error"
             : m.ValueKind == JsonValueKind.String ? m.GetString() ?? string.Empty : throw NotTheReply(method, id, "carries an error message that is not text");
         string? detail = refusal.TryGetProperty("data", out JsonElement d) && d.ValueKind == JsonValueKind.String ? d.GetString() : null;
-        return new ZabbixApiException(code, message, detail, method);
+        // The error object as sent, cloned out of the document this method disposes: a data that isn't text, and the
+        // debug member a frontend in debug mode adds, are kept there.
+        return new ZabbixApiException(code, message, detail, method, refusal.Clone(), null);
     }
 
     private static InvalidDataException NotTheReply(string method, long id, string why)

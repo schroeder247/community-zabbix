@@ -6,10 +6,10 @@ namespace Community.Zabbix;
 
 internal sealed class ZabbixClientFactory(IServiceProvider provider) : IZabbixClientFactory
 {
-    public ZabbixClient Create(string name)
-        => TryCreate(name, out ZabbixClient? client) ? client : throw new KeyNotFoundException($"No Zabbix client is registered as '{name}'.");
+    public ZabbixClient CreateClient(string name)
+        => TryCreateClient(name, out ZabbixClient? client) ? client : throw new KeyNotFoundException($"No Zabbix client is registered as '{name}'.");
 
-    public bool TryCreate(string name, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out ZabbixClient? client)
+    public bool TryCreateClient(string name, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out ZabbixClient? client)
     {
         ArgumentNullException.ThrowIfNull(name);
         client = provider.GetKeyedService<ZabbixClient>(name);

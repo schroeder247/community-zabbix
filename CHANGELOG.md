@@ -447,6 +447,18 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   `PowerShellProxy` is the same proxy as a PowerShell session. The Windows samples build on every system, their types
   marked `[SupportedOSPlatform("windows")]` behind a check CA1416 holds. Their tests run in `Zabbix.Tests`, on Windows
   for the Windows types, and both proxies run against the lab's servers in the smoke and the nightly.
+- **A proxy, a client certificate and the handler itself, on the API client's builder.** `WithProxy`,
+  `WithClientCertificate` and `ConfigureSocketsHttpHandler` change the client's own `SocketsHttpHandler` after its
+  settings, so the pooled connection lifetime, the redirect rule and the connection cap stay. A primary handler given
+  through `ConfigureHttpClientBuilder` takes over connection lifetime and DNS, and its documentation now says so.
+- **A health check for the API client.** `services.AddHealthChecks().AddZabbixClient("prod")` answers from the
+  client's own calls of the last 30 seconds and probes an idle client with `apiinfo.version`, which sends no
+  credential and prolongs no session. A failure reports the registration's `FailureStatus`. `Zabbix.Sdk` references
+  `Microsoft.Extensions.Diagnostics.HealthChecks`.
+- **What the validator refused, as data.** `ZabbixApiException.ParameterPath` and `Reason` are read from the
+  validator's `Invalid parameter "/2/interfaces/1/ip": …`, and `Error` is the error object as the server sent it,
+  its `debug` included.
+- **`[StringSyntax(Uri)]`** on the API client's string endpoint parameters.
 
 ### Changed
 
@@ -895,6 +907,13 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
 - `New-ZbxProxyHistoryItem -NotSupported` builds a not-supported row whose value is the reason.
   `Write-ZbxPassiveProxyHistory` writes an error (`ZabbixProxyValueRefused`) for a value the session's configuration
   doesn't name, which the store dropped silently.
+- **One resilience handler decides what the API client sends again.** An application's
+  `ConfigureHttpClientDefaults(b => b.AddStandardResilienceHandler())`, which .NET Aspire's service defaults add,
+  wrapped the client's pipeline outside the gate that reads the method: a `host.create` that met a 5xx was sent four
+  times. The client's registration now removes those handlers, whichever is registered first, and a test runs the
+  client under such defaults.
+- **Breaking:** `IZabbixClientFactory.Create` and `TryCreate` are `CreateClient` and `TryCreateClient`, as
+  `IHttpClientFactory` names its method.
 
 ### Known limitations
 

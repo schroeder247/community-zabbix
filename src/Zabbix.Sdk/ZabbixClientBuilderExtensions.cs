@@ -2,6 +2,8 @@
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.Diagnostics.CodeAnalysis;
 using System.Net;
+using System.Net.Security;
+using System.Security.Cryptography.X509Certificates;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -51,7 +53,7 @@ public static class ZabbixClientBuilderExtensions
         /// <exception cref="ArgumentException"><paramref name="endpoint"/> is empty.</exception>
         /// <exception cref="ArgumentNullException"><paramref name="endpoint"/> is <see langword="null"/>.</exception>
         /// <exception cref="UriFormatException"><paramref name="endpoint"/> isn't an absolute address.</exception>
-        public TBuilder WithEndpoint(string endpoint)
+        public TBuilder WithEndpoint([StringSyntax(StringSyntaxAttribute.Uri)] string endpoint)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(endpoint);
             return builder.WithEndpoint(new Uri(endpoint, UriKind.Absolute));
@@ -235,11 +237,72 @@ public static class ZabbixClientBuilderExtensions
         }
 
         /// <summary>
-        /// Configures the builder of the client's named <see cref="HttpClient"/>, as <c>ConfigureHttpClientDefaults</c> takes one: a
-        /// delegating handler (<c>AddHttpMessageHandler</c>), a proxy or a client certificate on the primary handler
-        /// (<c>ConfigurePrimaryHttpMessageHandler</c>). The SDK's own pipeline
+        /// Sends the client's requests through <paramref name="proxy"/>. It changes the client's own
+        /// <see cref="SocketsHttpHandler"/>, after the SDK's settings, so the pooled connection lifetime, the redirect rule and
+        /// the connection cap stay. A later <see cref="WithProxy"/> replaces it.
+        /// </summary>
+        /// <param name="proxy">The proxy, such as <c>new WebProxy("http://proxy.example:3128")</c>.</param>
+        /// <returns>The builder.</returns>
+        /// <exception cref="ArgumentNullException"><paramref name="proxy"/> is <see langword="null"/>.</exception>
+        public TBuilder WithProxy(IWebProxy proxy)
+        {
+            ArgumentNullException.ThrowIfNull(proxy);
+            return builder.ConfigureSocketsHttpHandler(handler =>
+            {
+                handler.Proxy = proxy;
+                handler.UseProxy = true;
+            });
+        }
+
+        /// <summary>
+        /// Presents <paramref name="certificate"/> when the server asks for one: mutual TLS. It's added to the client's own
+        /// <see cref="SocketsHttpHandler"/>, after the SDK's settings, so the pooled connection lifetime, the redirect rule and
+        /// the connection cap stay. Each call adds one more certificate.
+        /// </summary>
+        /// <param name="certificate">The client certificate, with its private key. It stays yours: the client never disposes it.</param>
+        /// <returns>The builder.</returns>
+        /// <exception cref="ArgumentNullException"><paramref name="certificate"/> is <see langword="null"/>.</exception>
+        public TBuilder WithClientCertificate(X509Certificate2 certificate)
+        {
+            ArgumentNullException.ThrowIfNull(certificate);
+            return builder.ConfigureSocketsHttpHandler(handler =>
+            {
+                handler.SslOptions ??= new SslClientAuthenticationOptions();
+                (handler.SslOptions.ClientCertificates ??= []).Add(certificate);
+            });
+        }
+
+        /// <summary>
+        /// Changes the client's own <see cref="SocketsHttpHandler"/>, after the SDK's settings and the verbs before it: its
+        /// <see cref="SocketsHttpHandler.SslOptions"/> for a custom trust, HTTP/2, or a setting no verb names. What it doesn't
+        /// change stays the SDK's: the pooled connection lifetime, which follows DNS changes, the redirect rule and the
+        /// connection cap.
+        /// </summary>
+        /// <param name="configure">Changes the handler. It runs once, when the client's pipeline is built.</param>
+        /// <returns>The builder.</returns>
+        /// <exception cref="ArgumentNullException"><paramref name="configure"/> is <see langword="null"/>.</exception>
+        /// <example>
+        /// <code language="csharp">
+        /// builder.ConfigureSocketsHttpHandler(handler =&gt; handler.SslOptions.RemoteCertificateValidationCallback = ValidateAgainstOurCa);
+        /// </code>
+        /// </example>
+        public TBuilder ConfigureSocketsHttpHandler(Action<SocketsHttpHandler> configure)
+        {
+            ArgumentNullException.ThrowIfNull(builder);
+            ArgumentNullException.ThrowIfNull(configure);
+            builder.Services.Configure<ZabbixHandlerChanges>(builder.Name, changes => changes.Changes.Add(configure));
+            return builder;
+        }
+
+        /// <summary>
+        /// Configures the builder of the client's named <see cref="HttpClient"/>, as <c>ConfigureHttpClientDefaults</c> takes one,
+        /// for what no other verb does, such as a delegating handler (<c>AddHttpMessageHandler</c>). The SDK's own pipeline
         /// (one long-lived <see cref="SocketsHttpHandler"/>, the standard resilience handler, the response buffering handler)
-        /// is already in place; a handler added here runs inside it, and a primary handler given here replaces the SDK's.
+        /// is already in place, and a handler added here runs inside it. A primary handler given here
+        /// (<c>ConfigurePrimaryHttpMessageHandler</c>) replaces the SDK's, and takes over the connection lifetime and DNS: the
+        /// client keeps one handler for its lifetime, so a handler without a pooled connection lifetime never sees a DNS change.
+        /// For a proxy, a client certificate or the handler's settings, use <see cref="WithProxy"/>,
+        /// <see cref="WithClientCertificate"/> or <see cref="ConfigureSocketsHttpHandler"/>, which keep the SDK's handler.
         /// </summary>
         /// <param name="configure">Configures the client's <see cref="IHttpClientBuilder"/>.</param>
         /// <returns>The builder.</returns>

@@ -164,9 +164,10 @@ public sealed partial class ModuleShapeTests
     {
         // The module must not carry EF Core, Npgsql, SQLite, Kestrel or the hosts to every user. It
         // speaks two protocols, the API (Community.Zabbix.Sdk) and the framed wire (Community.Zabbix.Wire, with BouncyCastle for PSK), and
-        // carries nothing of the hosting packages or of the dependencies ADR 0006 removed (service discovery, YAML).
+        // carries nothing of the hosting packages or of the dependencies ADR 0006 removed (service discovery, YAML). The
+        // health-check abstractions arrive with the SDK, whose client has its own check (ADR 0017, section 3).
         string[] forbidden = ["Community.Zabbix.Agent.dll", "Community.Zabbix.Proxy.dll", "Community.Zabbix.Agent.Storage.EntityFrameworkCore.dll", "Microsoft.EntityFrameworkCore", "Npgsql",
-            "SQLitePCLRaw", "Microsoft.Data.Sqlite", "Microsoft.AspNetCore.", "Microsoft.Extensions.Diagnostics.HealthChecks",
+            "SQLitePCLRaw", "Microsoft.Data.Sqlite", "Microsoft.AspNetCore.",
             "Microsoft.Extensions.ServiceDiscovery", "YamlDotNet", "Zabbix.Configuration.Yaml"];
         string[] files = [.. Directory.EnumerateFiles(ModuleUnderTest.Zabbix.BuildDirectory, "*", SearchOption.AllDirectories).Select(Path.GetFileName)!];
 
