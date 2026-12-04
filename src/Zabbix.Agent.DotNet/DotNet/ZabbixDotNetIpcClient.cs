@@ -9,6 +9,10 @@ using System.Net.Sockets;
 using System.Runtime.InteropServices;
 using System.Security.Principal;
 using System.Text;
+using Microsoft.Win32.SafeHandles;
+
+// A DLL the platform calls name comes from the system's own directory, never from beside the application.
+[assembly: DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
 
 namespace Community.Zabbix.DotNet;
 
@@ -26,7 +30,7 @@ namespace Community.Zabbix.DotNet;
 /// UTF-16 code units, its terminating NUL included, then the units ("Headers", "Payloads"). A runtime that doesn't know a
 /// command answers the error header, <c>0xFF</c>/<c>0xFF</c>, with an <c>HRESULT</c>, and closes ("Errors").
 /// </remarks>
-internal static class ZabbixDotNetIpcClient
+internal static partial class ZabbixDotNetIpcClient
 {
     /// <summary>The size of every message's header.</summary>
     internal const int HeaderSize = 20;
@@ -100,24 +104,30 @@ internal static class ZabbixDotNetIpcClient
     private const int MacLocalLevel = 0;
     private const int MacPeerProcessId = 2;
 
+    // Windows' library for the process behind a named pipe (GetNamedPipeServerProcessId).
+    private const string Kernel32 = "kernel32.dll";
+
     /// <summary>
     /// Connects to <paramref name="endpoint"/>'s exact address: the Unix domain socket's path, or the named pipe. A pipe is
     /// opened at the identification level: its server may learn who the agent is, never act as the agent. Anyone can create
     /// a pipe of a runtime's name, and the agent may run as LocalSystem, so impersonation would hand an account with
     /// <c>SeImpersonatePrivilege</c> the agent's token; a runtime's own pipe server never impersonates (dotnet/runtime,
-    /// <c>src/native/eventpipe/ds-ipc-pal-namedpipe.c</c>, which also refuses remote clients). A socket is used only when the
-    /// process at its other end is the one its name gives (<see cref="IsNamedProcess"/>), on Linux and macOS, as
-    /// dotnet/diagnostics' client checks a socket it found for a process (<c>UnixSocketPeer.cs</c>): anyone who can write
-    /// to the temporary directory can bind a socket of a runtime's name.
+    /// <c>src/native/eventpipe/ds-ipc-pal-namedpipe.c</c>, which also refuses remote clients). Neither is used unless the
+    /// process behind it is the one the port's name gives (<see cref="IsNamedProcess"/>): a socket's peer on Linux and macOS
+    /// (<see cref="PeerProcessId"/>), as dotnet/diagnostics' client checks a socket it found for a process
+    /// (<c>UnixSocketPeer.cs</c>), and a pipe's server on Windows (<see cref="ServerProcessId"/>). Anyone who can write to
+    /// the temporary directory can bind a socket of a runtime's name, and anyone who may create a pipe can create one of a
+    /// runtime's name, so a port another process holds is refused before a command reaches it.
     /// </summary>
     /// <param name="endpoint">The port.</param>
     /// <param name="time">The agent's clock, which a pipe's <see cref="ConnectDeadline"/> runs on.</param>
     /// <param name="cancellationToken">The deadline.</param>
     /// <returns>The connection, which the caller disposes.</returns>
     /// <exception cref="SocketException">The socket refused the connection: no process listens there any more.</exception>
-    /// <exception cref="ZabbixDotNetIpcException">Another process holds the socket (<see cref="ZabbixDotNetIpcException.PeerProcessId"/>).</exception>
-    /// <exception cref="IOException">The pipe can't be opened.</exception>
+    /// <exception cref="ZabbixDotNetIpcException">Another process holds the socket or serves the pipe (<see cref="ZabbixDotNetIpcException.PeerProcessId"/>).</exception>
+    /// <exception cref="IOException">The pipe can't be opened, or Windows can't say which process serves it.</exception>
     /// <exception cref="TimeoutException">The pipe accepted no connection within <see cref="ConnectDeadline"/>: it's busy, or gone.</exception>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope", Justification = "The pipe goes to the caller once it's connected and its server is the named process; every other path disposes it in a catch.")]
     internal static async Task<Stream> ConnectAsync(ZabbixDotNetEndpoint endpoint, TimeProvider time, CancellationToken cancellationToken)
     {
         if (endpoint.IsPipe)
@@ -129,6 +139,11 @@ internal static class ZabbixDotNetIpcClient
             try
             {
                 await pipe.ConnectAsync(linked.Token).ConfigureAwait(false);
+                // Checked before a command is written, as a socket's peer is. Windows has no PID namespaces, so the name's
+                // id is the server's own or the pipe is another process's.
+                int server = ServerProcessId(pipe);
+                if (!IsNamedProcess(server, endpoint.ProcessId, ownNamespaceId: null))
+                    throw ZabbixDotNetIpcException.HeldByAnother(endpoint.Address, endpoint.ProcessId, server);
                 return pipe;
             }
             catch (OperationCanceledException late) when (expiry.IsCancellationRequested && !cancellationToken.IsCancellationRequested)
@@ -214,7 +229,35 @@ internal static class ZabbixDotNetIpcClient
     }
 
     /// <summary>
-    /// Whether a socket's peer is the process the port's name gives: the same id; on Linux, also a peer the agent sees from an
+    /// The process that created the server end of a connected pipe, as Windows recorded it
+    /// (<c>GetNamedPipeServerProcessId</c>): the Windows counterpart of <see cref="PeerProcessId"/>. A runtime's pipe server
+    /// never impersonates, and the client allows identification only, so this is all a client can learn of who it reached.
+    /// </summary>
+    /// <param name="pipe">The connected pipe.</param>
+    /// <returns>The server's process id.</returns>
+    /// <exception cref="IOException">Windows didn't answer, so the caller refuses the pipe instead of writing to it.</exception>
+    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
+    internal static int ServerProcessId(NamedPipeClientStream pipe)
+    {
+        ArgumentNullException.ThrowIfNull(pipe);
+        if (!WindowsCalls.GetNamedPipeServerProcessId(pipe.SafePipeHandle, out uint server))
+            throw new IOException(string.Create(CultureInfo.InvariantCulture,
+                $"The process that serves the diagnostics pipe can't be read: {Marshal.GetPInvokeErrorMessage(Marshal.GetLastPInvokeError())}"));
+        return (int)server;
+    }
+
+    // kernel32's GetNamedPipeServerProcessId: the id of the process that created the server end this client reached. In a
+    // type of its own, so the platform is on the call the generator emits as well as on its stub.
+    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
+    private static partial class WindowsCalls
+    {
+        [LibraryImport(Kernel32, EntryPoint = "GetNamedPipeServerProcessId", SetLastError = true)]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        internal static partial bool GetNamedPipeServerProcessId(SafePipeHandle pipe, out uint serverProcessId);
+    }
+
+    /// <summary>
+    /// Whether a port's holder (a socket's peer, a pipe's server) is the process the port's name gives: the same id; on Linux, also a peer the agent sees from an
     /// ancestor PID namespace whose id in its own namespace, the last of its <c>NSpid</c>, is the name's (an agent on the host
     /// that reads a container's shared <c>/tmp</c>), and a peer the agent's namespace can't see at all, id 0: a sidecar's
     /// application in a namespace of its own, for which the shared directory is the boundary of trust. The runtime names its

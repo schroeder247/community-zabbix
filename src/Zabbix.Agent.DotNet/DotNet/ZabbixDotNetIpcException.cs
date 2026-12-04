@@ -42,10 +42,10 @@ internal sealed class ZabbixDotNetIpcException : IOException
     /// </summary>
     public int? PeerProcessId { get; private init; }
 
-    /// <summary>A port whose socket another process holds: no command reached it.</summary>
-    /// <param name="address">The socket's path.</param>
+    /// <summary>A port another process holds, its socket's peer or its pipe's server: no command reached it.</summary>
+    /// <param name="address">The socket's path, or the pipe's name.</param>
     /// <param name="processId">The process its name gives.</param>
-    /// <param name="peerProcessId">The process at its other end, as the agent's PID namespace sees it.</param>
+    /// <param name="peerProcessId">The process behind it: a socket's peer as the agent's PID namespace sees it, or a pipe's server.</param>
     /// <returns>The failure.</returns>
     public static ZabbixDotNetIpcException HeldByAnother(string address, int processId, int peerProcessId)
         => new(string.Create(CultureInfo.InvariantCulture, $"The diagnostics port {address} is named for process {processId}, and process {peerProcessId} holds it.")) { PeerProcessId = peerProcessId };

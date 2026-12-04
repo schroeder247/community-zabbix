@@ -21,6 +21,10 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
          this package's, and its verbs carry the trimming attributes, so an application that leaves it out stays
          AOT-compatible. -->
     <IsAotCompatible>false</IsAotCompatible>
+    <!-- The source-generated P/Invoke stub for GetNamedPipeServerProcessId, which says which process serves a diagnostics
+         pipe (ADR 0016 §6; LibraryImport, as ADR 0009 §6 has platform calls). The package's own code has no unsafe
+         blocks. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Zabbix.Agent/Zabbix.Agent.csproj" />

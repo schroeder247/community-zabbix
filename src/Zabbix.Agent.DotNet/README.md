@@ -45,9 +45,11 @@ reads the same settings from a file, and the passive agent takes the same verbs.
   it reports. Anyone who can write to the temporary directory can make a socket of a runtime's name, so the agent leaves
   out links and files that can't be sockets, and uses a socket only when the process at its other end is the one its name
   gives, on Linux and macOS (event 8007). On Linux it also reads a sidecar's application, which its PID namespace can't see:
-  the shared directory is the boundary there. On Windows the process that serves a pipe isn't checked yet. A session keeps
-  at most `MaxTimeSeries` series and as many instruments, and 64 event counters (event 8205). On a host with other accounts
-  and a shared `/tmp`, run the agent as the applications' account, and narrow it with the `Applications` filter.
+  the shared directory is the boundary there. On Windows it uses a pipe only when the process that serves it is the one
+  the port's name gives, as Windows records it (event 8007): anyone who may create a pipe can create one of a runtime's
+  name. A session keeps at most `MaxTimeSeries` series and as many instruments, and 64 event counters (event 8205). On a
+  host with other accounts and a shared `/tmp`, run the agent as the applications' account, and narrow it with the
+  `Applications` filter.
 - **Read-only, and on its own connections.** No key takes a dump or a trace, starts a profiler, or changes an application.
   Every command the agent sends to a port is the package's own, written from the protocol's documentation: the process's
   facts, its environment, and a session's start and stop. Microsoft's diagnostics client, which TraceEvent brings, is a

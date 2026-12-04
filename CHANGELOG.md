@@ -878,6 +878,10 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   discovered host, `ZabbixProxyResponse.UploadDisabled`. The builders gain `WithTrapper(IPEndPoint)`, the modules'
   `Start-` commands take `-Address` as an `IPAddress`, `item.test`'s `TlsConnect` is a `ZabbixTlsConnectMode`, and an
   agent session's `Kind` is `ZabbixAgentKind`.
+- **A Windows diagnostics pipe is used only when the named process serves it.** After connecting, the .NET application
+  monitor asks Windows which process created the pipe's server end (`GetNamedPipeServerProcessId`) and sends a pipe
+  another process serves nothing (event 8007), as it already treats a socket whose peer is another process on Linux
+  and macOS. A server id Windows won't give refuses the pipe.
 
 ### Known limitations
 

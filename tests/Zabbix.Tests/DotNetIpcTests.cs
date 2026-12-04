@@ -358,7 +358,7 @@ public sealed class DotNetIpcTests
     [Fact]
     public async Task A_socket_another_process_holds_under_a_port_s_name_is_refused_before_any_command()
     {
-        Assert.SkipWhen(OperatingSystem.IsWindows(), "A Windows port is a named pipe, whose server's process the agent doesn't check yet.");
+        Assert.SkipWhen(OperatingSystem.IsWindows(), "A Windows port is a named pipe, whose server's process has a test of its own.");
         // The test's own process listens, under a name that gives another process: a port planted for that process.
         int named = Environment.ProcessId + 1;
         await using FakeDiagnosticsPort port = FakeDiagnosticsPort.Start(_ => Reply(ZabbixDotNetIpcClient.Ok, ProcessInfo(1, (ulong)named, Guid.NewGuid(), "c", "Linux", "x64", "A", "8.0.1", "r")), named);
@@ -384,6 +384,40 @@ public sealed class DotNetIpcTests
 
         Assert.Equal(OperatingSystem.IsLinux() || OperatingSystem.IsMacOS() ? Environment.ProcessId : null, peer);
         Assert.Equal(9L, (await ZabbixDotNetIpcClient.ProcessInfoAsync(port.Endpoint, TimeProvider.System, Ct)).ProcessId);
+    }
+
+    // The Windows counterpart of the socket's peer: the fake's pipe server is this test's own process, and the port's name
+    // gives this process, so the agent may ask it. The attribute is for the analyzer, which doesn't read SkipUnless.
+    [Fact]
+    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
+    public async Task A_pipe_the_named_process_serves_is_used()
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "A diagnostics port is a named pipe on Windows only.");
+        await using FakeDiagnosticsPort port = FakeDiagnosticsPort.Start(_ => Reply(ZabbixDotNetIpcClient.Ok, ProcessInfo(1, 9, Guid.NewGuid(), "c", "Windows", "x64", "A", "10.0.1", "win-x64")));
+        int server;
+        using (var pipe = new NamedPipeClientStream(".", port.Endpoint.Address, PipeDirection.InOut, PipeOptions.Asynchronous, TokenImpersonationLevel.Identification))
+        {
+            await pipe.ConnectAsync(Ct);
+            server = ZabbixDotNetIpcClient.ServerProcessId(pipe);
+        }
+
+        Assert.Equal(Environment.ProcessId, server);
+        Assert.Equal(9L, (await ZabbixDotNetIpcClient.ProcessInfoAsync(port.Endpoint, TimeProvider.System, Ct)).ProcessId);
+    }
+
+    // Anyone who may create a pipe can create one of a runtime's name, so the name alone doesn't say who serves it.
+    [Fact]
+    public async Task A_pipe_another_process_serves_under_a_port_s_name_is_refused_before_any_command()
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "A diagnostics port is a named pipe on Windows only.");
+        // The test's own process serves, under a name that gives another process: a port planted for that process.
+        int named = Environment.ProcessId + 1;
+        await using FakeDiagnosticsPort port = FakeDiagnosticsPort.Start(_ => Reply(ZabbixDotNetIpcClient.Ok, ProcessInfo(1, (ulong)named, Guid.NewGuid(), "c", "Windows", "x64", "A", "10.0.1", "win-x64")), named);
+
+        ZabbixDotNetIpcException refused = await Assert.ThrowsAsync<ZabbixDotNetIpcException>(() => ZabbixDotNetIpcClient.ProcessInfoAsync(port.Endpoint, TimeProvider.System, Ct));
+
+        Assert.Equal(Environment.ProcessId, refused.PeerProcessId);
+        Assert.Empty(port.Commands);
     }
 
     // The sidecar's peer, 0, needs a process in a PID namespace the agent's can't see: the rule is tested, not the kernel.

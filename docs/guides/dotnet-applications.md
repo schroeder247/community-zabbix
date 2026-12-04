@@ -460,8 +460,11 @@ builder.Services.AddZabbixActiveAgent("web-01")
   is the one its name gives, as Microsoft's diagnostics client now checks it. Otherwise it sends the socket nothing, warns
   once (event 8007), and asks again at later scans. On Linux an agent on the host also reads a container's process by its id
   inside the container, and a sidecar reads its application, which its PID namespace can't see: the shared directory is the
-  boundary there. On Windows the process that serves a pipe isn't checked yet, and the identification level is the
-  protection. A session keeps at most `MaxTimeSeries` series, as many instruments, and 64 event counters, and drops the rest
+  boundary there. On Windows the agent uses a pipe only when the process that serves it is the one the port's name gives,
+  as Windows records it. It sends a pipe another process serves nothing, warns once (event 8007), and asks again at later
+  scans, as it does for a socket: anyone who may create a pipe can create one of a runtime's name. The identification
+  level is the other half of that protection: a pipe's server may learn who the agent is, and never act as it.
+  A session keeps at most `MaxTimeSeries` series, as many instruments, and 64 event counters, and drops the rest
   with one warning (event 8205), so a process that reports ever-new names costs the agent no more. On a host with other
   accounts and a shared `/tmp`, run the agent as the applications' account, and narrow it with the `Applications` filter.
 

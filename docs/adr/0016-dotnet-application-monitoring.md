@@ -204,8 +204,10 @@ applications it attaches to (50 by default).
   - On Linux, a socket is also used when the peer's id in its own PID namespace (the last `NSpid`) is the name's. So is
     one whose peer the agent's namespace can't see (pid 0): a sidecar's application, where the shared volume is the
     boundary of trust.
-  - Otherwise the agent sends the socket nothing (event 8007).
-  - A Windows pipe's server process isn't checked yet; the identification level is the protection there.
+  - A Windows pipe is used only when the process that created its server end is the one its name gives, as Windows
+    records it (`GetNamedPipeServerProcessId`, the package's one platform call, through `LibraryImport`). Windows has
+    no PID namespaces, so the ids must be equal; a server id Windows won't give refuses the pipe.
+  - Otherwise the agent sends the port nothing (event 8007).
   - Within that trust a process still names itself and reports what it likes, so the agent bounds a session's state
     itself rather than through the runtime's limits: at most `MaxTimeSeries` series and as many instruments, and 64
     event counters, the rest dropped with one warning a session (event 8205).
